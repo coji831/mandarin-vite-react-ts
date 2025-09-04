@@ -1,10 +1,6 @@
 /**
- * VocabularyListSelector component
- *
- * - Allows user to select a vocabulary list and loads sample words for preview.
- * - Uses MandarinContext for list selection.
- * - Handles localStorage tracking for new lists.
- * - Ensures wordId uniqueness in loaded words.
+ * @deprecated VocabularyListSelector component has been replaced by VocabularyListPage route subpage.
+ * See src/features/mandarin/pages/VocabularyListPage.tsx for the updated implementation.
  */
 import { useEffect, useState } from "react";
 import { useMandarinContext } from "../context/useMandarinContext";
@@ -18,9 +14,7 @@ type VocabularyListSelectorProps = {
   onListSelected?: () => void;
 };
 
-function VocabularyListSelector({
-  onListSelected,
-}: VocabularyListSelectorProps) {
+function VocabularyListSelector({ onListSelected }: VocabularyListSelectorProps) {
   const { selectVocabularyList } = useMandarinContext();
   const [lists, setLists] = useState<VocabularyList[]>([]);
   const [samples, setSamples] = useState<Record<string, Word[]>>({});
@@ -64,9 +58,7 @@ function VocabularyListSelector({
       const res = await fetch(`/data/${list.file}`);
       if (!res.ok) throw new Error(`Failed to fetch ${list.file}`);
       const words: Word[] = await res.json();
-      const uniqueWords: Word[] = Array.from(
-        new Map(words.map((w) => [w.wordId, w])).values(),
-      );
+      const uniqueWords: Word[] = Array.from(new Map(words.map((w) => [w.wordId, w])).values());
       selectVocabularyList(list.name, uniqueWords);
       if (onListSelected) onListSelected();
     } catch (error) {
@@ -79,10 +71,7 @@ function VocabularyListSelector({
   return (
     <div>
       {lists.map((list) => (
-        <div
-          key={list.name}
-          style={{ border: "1px solid #ccc", margin: "1em 0", padding: "1em" }}
-        >
+        <div key={list.name} style={{ border: "1px solid #ccc", margin: "1em 0", padding: "1em" }}>
           <h3>{list.name}</h3>
           <p>{list.description}</p>
           <div>
