@@ -1,6 +1,6 @@
 // TTS Controller
 import express from "express";
-import { ROUTE_PATTERNS } from "../../shared/constants/apiPaths.js";
+import { ROUTE_PATTERNS } from "@mandarin/shared-constants";
 
 import { config } from "../config/index.js";
 import { synthesizeSpeech } from "../services/ttsService.js";

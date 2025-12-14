@@ -3,7 +3,7 @@
 import express from "express";
 import path from "path";
 import { fileURLToPath } from "url";
-import { ROUTE_PATTERNS } from "../../shared/constants/apiPaths.js";
+import { ROUTE_PATTERNS } from "@mandarin/shared-constants";
 import { config } from "../config/index.js";
 import { createLogger } from "../utils/logger.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";

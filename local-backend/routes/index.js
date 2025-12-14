@@ -1,6 +1,6 @@
 // Main router entry point
 import express from "express";
-import { ROUTE_PATTERNS } from "../../shared/constants/apiPaths.js";
+import { ROUTE_PATTERNS } from "@mandarin/shared-constants";
 import ttsRouter from "../controllers/ttsController.js";
 import conversationRouter from "../controllers/conversationController.js";
 import healthRouter from "../controllers/healthController.js";
