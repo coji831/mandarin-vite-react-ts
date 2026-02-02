@@ -2,7 +2,7 @@
 
 **Category:** Testing  
 **Last Updated:** February 2, 2026  
-**Related:** Epic 13 (Backend), Epic 14 Story 14.1 (Frontend Vitest Migration)  
+**Related:** Epic 13 (Backend), Epic 14 Story 14.1 (Frontend Vitest Migration)
 
 > **Note**: Both frontend and backend use **Vitest**. This guide covers Jest patterns from Epic 13 migration and current Vitest patterns.
 
