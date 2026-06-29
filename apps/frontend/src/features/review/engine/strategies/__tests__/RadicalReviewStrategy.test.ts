@@ -1,8 +1,8 @@
-import { radicalReviewStrategy } from "../RadicalReviewStrategy";
-import { pinyinReviewStrategy } from "../PinyinReviewStrategy";
+import { radicalMeaningReviewStrategy } from "../RadicalMeaningReviewStrategy";
+import { characterRadicalReviewStrategy } from "../CharacterRadicalReviewStrategy";
 import type { ReviewItem } from "../../../types/review";
 
-describe("RadicalReviewStrategy", () => {
+describe("RadicalMeaningReviewStrategy", () => {
   const mockItem: ReviewItem = {
     id: "radical-rad_0001",
     itemType: "radical",
@@ -16,42 +16,141 @@ describe("RadicalReviewStrategy", () => {
   };
 
   it("has correct metadata", () => {
-    expect(radicalReviewStrategy.itemType).toBe("radical");
-    expect(radicalReviewStrategy.initialStep).toBe("pinyin");
-    expect(radicalReviewStrategy.feedbackLabel).toBe("Radical");
+    expect(radicalMeaningReviewStrategy.itemType).toBe("radical");
+    expect(radicalMeaningReviewStrategy.initialStep).toBe("option");
+    expect(radicalMeaningReviewStrategy.feedbackLabel).toBe("Radical");
   });
 
-  it("hides meaning during review", () => {
-    expect(radicalReviewStrategy.showMeaning).toBe(false);
+  it("shows meaning during review (glyph + meaning visible, user picks from options)", () => {
+    expect(radicalMeaningReviewStrategy.showMeaning).toBe(true);
   });
 
-  it("shows meaning for pinyin strategy", () => {
-    expect(pinyinReviewStrategy.showMeaning).toBe(true);
-  });
-
-  it("evaluates correct pinyin as correct", () => {
-    const result = radicalReviewStrategy.evaluate(mockItem, { type: "pinyin", value: "yi" });
+  it("evaluates correct option as correct", () => {
+    const result = radicalMeaningReviewStrategy.evaluate(mockItem, {
+      type: "option",
+      value: "yi",
+    });
     expect(result.correct).toBe(true);
   });
 
-  it("evaluates incorrect pinyin as incorrect", () => {
-    const result = radicalReviewStrategy.evaluate(mockItem, { type: "pinyin", value: "er" });
+  it("evaluates incorrect option as incorrect", () => {
+    const result = radicalMeaningReviewStrategy.evaluate(mockItem, {
+      type: "option",
+      value: "er",
+    });
     expect(result.correct).toBe(false);
   });
 
-  it("returns false for non-pinyin input type", () => {
-    const result = radicalReviewStrategy.evaluate(mockItem, { type: "tone", value: 1 });
-    expect(result.correct).toBe(false);
-  });
-
-  it("matches pinyin case-sensitively (hook lowercases before calling)", () => {
-    const result = radicalReviewStrategy.evaluate(mockItem, { type: "pinyin", value: "yi" });
+  it("is case-insensitive", () => {
+    const result = radicalMeaningReviewStrategy.evaluate(mockItem, {
+      type: "option",
+      value: "YI",
+    });
     expect(result.correct).toBe(true);
+  });
+
+  it("trims whitespace", () => {
+    const result = radicalMeaningReviewStrategy.evaluate(mockItem, {
+      type: "option",
+      value: "  yi  ",
+    });
+    expect(result.correct).toBe(true);
+  });
+
+  it("returns false for non-option input type", () => {
+    const result = radicalMeaningReviewStrategy.evaluate(mockItem, { type: "tone", value: 1 });
+    expect(result.correct).toBe(false);
   });
 
   it("handles empty pinyinPlain gracefully", () => {
-    const noPinyinItem: ReviewItem = { ...mockItem, pinyinPlain: "" };
-    const result = radicalReviewStrategy.evaluate(noPinyinItem, { type: "pinyin", value: "yi" });
+    const noPlainItem: ReviewItem = { ...mockItem, pinyinPlain: "" };
+    const result = radicalMeaningReviewStrategy.evaluate(noPlainItem, {
+      type: "option",
+      value: "yi",
+    });
+    expect(result.correct).toBe(false);
+  });
+});
+
+describe("CharacterRadicalReviewStrategy", () => {
+  const mockItem: ReviewItem = {
+    id: "char-rad-test",
+    itemType: "character-radical",
+    itemId: "rad_0018",
+    front: "吃",
+    back: "eat",
+    category: "character-radical",
+    character: "吃",
+    pinyinPlain: "rad_0018",
+    meaning: "eat",
+    options: [
+      { glyph: "口", meaning: "mouth", id: "rad_0018" },
+      { glyph: "氵", meaning: "water", id: "rad_0008" },
+      { glyph: "心", meaning: "heart", id: "rad_0061" },
+    ],
+  };
+
+  it("has correct metadata", () => {
+    expect(characterRadicalReviewStrategy.itemType).toBe("character-radical");
+    expect(characterRadicalReviewStrategy.initialStep).toBe("pinyin");
+    expect(characterRadicalReviewStrategy.feedbackLabel).toBe("Character→Radical");
+  });
+
+  it("shows meaning during review", () => {
+    expect(characterRadicalReviewStrategy.showMeaning).toBe(true);
+  });
+
+  it("evaluates correct meaning match via pinyin input", () => {
+    const result = characterRadicalReviewStrategy.evaluate(mockItem, {
+      type: "pinyin",
+      value: "mouth",
+    });
+    expect(result.correct).toBe(true);
+  });
+
+  it("evaluates incorrect meaning as incorrect", () => {
+    const result = characterRadicalReviewStrategy.evaluate(mockItem, {
+      type: "pinyin",
+      value: "water",
+    });
+    expect(result.correct).toBe(false);
+  });
+
+  it("is case-insensitive", () => {
+    const result = characterRadicalReviewStrategy.evaluate(mockItem, {
+      type: "pinyin",
+      value: "MOUTH",
+    });
+    expect(result.correct).toBe(true);
+  });
+
+  it("evaluates option input correctly", () => {
+    const result = characterRadicalReviewStrategy.evaluate(mockItem, {
+      type: "option",
+      value: "rad_0018",
+    });
+    expect(result.correct).toBe(true);
+  });
+
+  it("evaluates wrong option as incorrect", () => {
+    const result = characterRadicalReviewStrategy.evaluate(mockItem, {
+      type: "option",
+      value: "rad_0008",
+    });
+    expect(result.correct).toBe(false);
+  });
+
+  it("returns false for tone input type", () => {
+    const result = characterRadicalReviewStrategy.evaluate(mockItem, { type: "tone", value: 1 });
+    expect(result.correct).toBe(false);
+  });
+
+  it("handles missing options gracefully", () => {
+    const noOptionItem: ReviewItem = { ...mockItem, options: undefined };
+    const result = characterRadicalReviewStrategy.evaluate(noOptionItem, {
+      type: "pinyin",
+      value: "mouth",
+    });
     expect(result.correct).toBe(false);
   });
 });
