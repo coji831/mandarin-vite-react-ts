@@ -372,7 +372,7 @@ const OPTIONAL_USER_ID_SIGNATURES: OptionalUserIdRow[] = [
     // dispatch site, which passes NO identity (`generateQuestions(/*userId*/)`).
     declaresAt: "src/modules/quiz/types/quiz.ts:15",
     declares: "userId?: string",
-    disposition: "guest-safe-no-user-scope:src/modules/quiz/services/QuizService.ts:274",
+    disposition: "guest-safe-no-user-scope:src/modules/quiz/services/QuizService.ts:283",
     evidence: "await strategy.generateQuestions(/*userId*/);",
   },
 ];
