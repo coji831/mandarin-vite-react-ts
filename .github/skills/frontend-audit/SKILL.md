@@ -6,7 +6,7 @@ user-invocable: true
 
 # Frontend Audit Skill
 
-The umbrella audit procedure for ALL frontend work, built on `docs/guides/design/uiux-fundamentals.md` (the 12 fundamentals + QA pyramid + AI-slop list) and `frontend-component-architecture.instructions.md` (structure/state/logic). **UIUX + AI-slop is Part 1 (the headline); Parts 2–4 keep every other frontend concern covered** — this is the lean-but-complete frontend audit. It supersedes the `uiux-audit` skill (renamed + broadened) and the older `frontend-audit`/`component-decomposition` skills.
+The umbrella audit procedure for ALL frontend work, built on `docs/guides/design/uiux-fundamentals.md` (the 12 fundamentals + QA pyramid + AI-slop list) and `frontend-component-architecture.instructions.md` (structure/state/logic). **UIUX + AI-slop is Part 1; Parts 2–4 cover the rest.** Supersedes `uiux-audit` and the older `frontend-audit`/`component-decomposition`.
 
 ## When to Use
 
@@ -27,7 +27,7 @@ The umbrella audit procedure for ALL frontend work, built on `docs/guides/design
 
 ## 1. Machine Gates (run first — L1/L2/L3 of the QA pyramid)
 
-- `npm run design-audit` → **0 errors** (token violations, slop, magic values, color-role leaks, elevation/z-index, line-height/weight literals)
+- `npm run design-audit:foundation` → **0 findings** (gate 9: tokens, slop, magic values, color-role leaks, elevation/z-index, line-height/weight literals). `--full` is a pinned baseline, not this gate: compare to the base, never chase zero.
 - `npx @google/design.md lint DESIGN.md` → 0
 - `npm run lint` + `npm run typecheck` → 0
 - `npm test` (changed scope) → pass
