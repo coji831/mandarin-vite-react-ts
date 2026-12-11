@@ -53,7 +53,7 @@
 
 ## Quality Gates / Testing
 
-<!-- [BOTH] Run applicable gates. Tier 2 applies at merge / story-complete / epic-close. Canonical table (source of truth): `.github/instructions/project-workflow.instructions.md` — no doc may define its own gate set. -->
+<!-- [BOTH] Run applicable gates. Tier 2 applies at merge / story-complete / epic-close. Canonical tables (source of truth): `.github/skills/quality-gates-tier-1/SKILL.md` and `-tier-2` — no doc may define its own gate set. -->
 
 ### Tier 1 — per-change / pre-commit
 
@@ -85,7 +85,7 @@
 
 ## Pre-Delivery UI Checklist
 
-<!-- [UI-ONLY] Only for PRs touching UI. `.github/instructions/frontend-pre-delivery-checklist.instructions.md` (token compliance, states, a11y, layout, z-index/CLS, no console/TODO, Storybook story present, registry consulted). NOTE: `verification-artifacts/` is gitignored — paste verification summaries inline, do not reference by path. -->
+<!-- [UI-ONLY] Only for PRs touching UI. `.github/skills/frontend-audit/SKILL.md` Parts 2–4 (token compliance, states, a11y, layout, z-index/CLS, no console/TODO, Storybook story present, registry consulted). NOTE: `verification-artifacts/` is gitignored — paste verification summaries inline, do not reference by path. -->
 
 - [ ] Design tokens used (no hardcoded values)
 - [ ] All states covered (empty / loading / error / data)
@@ -107,6 +107,7 @@
 
 - [Project Overview](../docs/guides/getting-started/project-overview.md)
 - [Documentation Home](../docs/README.md)
-- [Quality Gates (canonical)](../.github/instructions/project-workflow.instructions.md)
+- [Quality Gates, Tier 1 (canonical)](../.github/skills/quality-gates-tier-1/SKILL.md)
+- [Quality Gates, Tier 2 (canonical)](../.github/skills/quality-gates-tier-2/SKILL.md)
 - [Known Failures Registry](../docs/guides/testing/known-failures.md)
 - [Review Checklist](../docs/guides/operations/review.md)

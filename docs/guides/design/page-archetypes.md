@@ -12,7 +12,7 @@ audience: all
 **Audience:** AI Coding Agents
 **Purpose:** The page-level contract that makes cross-page consistency _structural_. A finite set of named page skeletons — every page is a parameterization of one archetype. Read this before designing any new page; the archetype _is_ the consistency contract, and the ledger (`.github/page-inventory.json`) is the living catalog.
 
-> **How to use this file:** (1) pick the archetype for your page from the mode/page table in §0; (2) fill its anatomy, states, CTA slot, and composition map from the YAML block — "none invented"; (3) write the per-epic design spec (`per-epic-design-spec.md`) naming `archetype: <id>`; (4) generate the Step 1 story conforming to the skeleton; (5) score against the design-quality rubric (`design-quality-rubric.md`).
+> **How to use this file:** (1) pick the archetype for your page from the mode/page table in §0; (2) fill its anatomy, states, CTA slot, and composition map from the YAML block — "none invented"; (3) generate the Step 1 story conforming to the skeleton.
 
 ---
 
@@ -39,7 +39,7 @@ Every route declares its mode as part of its page archetype — never ad hoc.
 5. **Density + spacing contract** — Focus surfaces stay consumer-comfortable (`gap-lg/md/sm/xs` hierarchy per `design-reasoning.md` §5.3; never the same gap at different levels); density rises only in Browse indexes and the HSK exam scan surface.
 6. **No page-scoped layout CSS, ever (page-anatomy law)** - every page composes PageShell
    (per-archetype `--page-measure-*`) -> PageStack (section rhythm) -> PageGrid (card home). No
-   page max-width / `margin:...auto` wrapper / `grid-template-columns` in `*Page.css`
+   page max-width / `margin:...auto` wrapper / `grid-template-columns` in a page's own stylesheet
    (`design-audit`: `missing-layout-token` / `page-scoped-layout-css` / `page-scoped-grid`). The
    anatomy ledger (`.github/page-inventory.json` shell/measure/gutter/header) is the machine
    contract; drift leaders converge in the S2 wave order (D5).
@@ -158,7 +158,7 @@ composition-map:
   search: SearchInput
   filters: FilterChip | FilterControls
   list: ContentBrowser | Box variant="item"
-  row-selected: Box variant="item" + left border --color-primary-border
+  row-selected: Box variant="item" + left border --accent-fill
   detail-link: TextLink
   meta: Badge | ClassificationBadge
 states: [loading, empty, error, disabled, edge]
@@ -197,7 +197,7 @@ cta-slot:
   secondary: Button variant="ghost" | variant="icon"
 composition-map:
   progress: ProgressBar
-  task-card: Card (--surface-dark, --surface-border, flat)
+  task-card: Card (--card, --hairline, flat)
   rating: Button variant="rating-again" | "rating-good" | "rating-easy"
   feedback: Box variant="pass" | "fail" (with text, not color alone)
   audio: Button variant="ghost"
@@ -769,8 +769,7 @@ gates  = user preview gate → design-audit · check:page-inventory ·
 
 ## Ledger & Gates
 
-- **`.github/page-inventory.json`** — one entry per page container: `{ route, component, archetype, story, states[], status: conforms|diverges }`. This is the machine-readable page contract and the divergence snapshot.
-- **`check:page-inventory`** (gate #7 in `project-workflow.instructions.md`) fails if a page lacks an entry, uses an unregistered archetype, names a non-registry component in its composition map, is missing its `Full` story, or declares no/illegal states.
-- **`design-quality-rubric.md`** — the human scoring companion (what "good" means, how to measure it).
+- **`.github/page-inventory.json`** — one entry per page container: `{ route, component, archetype, mode, chrome, anatomy, status: conforms|diverges }`. This is the machine-readable page contract and the divergence snapshot.
+- **`check:page-inventory`** (gate #7 in the `quality-gates-tier-2` skill) fails if a page lacks an entry or uses an unregistered archetype.
 
-**See also:** `design-reasoning.md` (design philosophy + token freeze + external borrowing) • `per-epic-design-spec.md` (the spec template that consumes this library) • `design-quality-rubric.md` (the scoring companion) • `frontend-pre-delivery-checklist.instructions.md` (shipped gate artifact).
+**See also:** `design-reasoning.md` (design philosophy + token freeze + external borrowing) • `uiux-fundamentals.md` (the 12 fundamentals the archetypes encode).

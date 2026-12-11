@@ -22,7 +22,7 @@ audience: agents
 
 ### Token Freeze (standing rule)
 
-**New design tokens are only added via the `DESIGN.md` + `globals.css` + `design-audit` ADR path** (gates #8/#9 in `project-workflow.instructions.md` enforce token parity — this makes the rule explicit). Concretely:
+**New design tokens are only added via the `DESIGN.md` + `globals.css` + `design-audit` ADR path** (gates #8/#9 in the `quality-gates-tier-2` skill enforce token parity — this makes the rule explicit). Concretely:
 
 - A new token must land in **both** `DESIGN.md` (spec) and `apps/frontend/src/styles/globals.css` (CSS var) — parity.
 - It must pass `npx @google/design.md lint DESIGN.md` and `npm run design-audit`.
@@ -55,7 +55,7 @@ PinyinPal borrows **patterns and principles** from external sources, re-expresse
 1. **Extract** — state the principle in one sentence, free of the source's visual language (e.g. "the rating decision must cost <1s and one glance").
 2. **Translate** — map it onto `DESIGN.md`/`globals.css` tokens (`--space-*`, `--font-*`, `--color-*`) + registry components (`Button variant='rating-again/good/easy'`, `Card`, `ProgressBar`) — "none invented".
 3. **Register + story + test + a11y** — if the pattern needs a new shared component, it takes the exact internal path: `component-registry.json` entry + story + states + tests + a11y.
-4. **Gate** — `design-audit` · `check:registry-stories` · `check:page-inventory` · `test-storybook` · addon-a11y · pre-delivery · user preview. Record the borrow's origin in the design spec's `provenance:` field (`per-epic-design-spec.md`).
+4. **Gate** — `design-audit` · `check:registry-stories` · `check:page-inventory` · `test-storybook` · addon-a11y · pre-delivery · user preview. Record the borrow's origin in the design brief's `provenance:` field.
 
 **Eligibility filter:** a borrow must map onto an existing archetype's anatomy/CTA-slot/composition map (or it forces an _archetype change_ = a bigger decision) and serve a Browse or Focus moment — anything that straddles or invents a third mode is rejected.
 
@@ -173,18 +173,18 @@ These rules apply to **every** feature, **every** component, **every** screen:
 
 ### 4.1 Quiz (All Modes)
 
-| Rule                    | Specification                                                                                |
-| ----------------------- | -------------------------------------------------------------------------------------------- |
-| **Card background**     | `--surface-dark` with `--surface-border`                                                     |
-| **No shadows on cards** | Quiz cards are flat — shadows add visual noise during focus                                  |
-| **Character glyph**     | `--font-4xl` (32px) minimum, centered                                                        |
-| **Question text**       | `--font-lg` (18px), `--text-primary`                                                         |
-| **Timer**               | `--font-xl` (20px) bold, `--text-warning` when <5s                                           |
-| **Correct feedback**    | Emerald glow: `--color-success` border + `--color-success-bg` background                     |
-| **Incorrect feedback**  | Warm red pulse: `--color-error` border + `--color-error-bg` background                       |
-| **Phase badge**         | Primary amber for active phase, muted for locked                                             |
-| **Audio button**        | Ghost treatment — subtle, not competing with content                                         |
-| **Answer input**        | `--surface-light-5` background, `--surface-border` border, focus ring uses `--color-primary` |
+| Rule                    | Specification                                                                        |
+| ----------------------- | ------------------------------------------------------------------------------------ |
+| **Card background**     | `--card` with `--hairline`                                                           |
+| **No shadows on cards** | Quiz cards are flat — shadows add visual noise during focus                          |
+| **Character glyph**     | `--font-4xl` (32px) minimum, centered                                                |
+| **Question text**       | `--font-lg` (18px), `--text-primary`                                                 |
+| **Timer**               | `--font-xl` (20px) bold, `--text-warning` when <5s                                   |
+| **Correct feedback**    | Emerald glow: `--color-success` border + `--color-success-bg` background             |
+| **Incorrect feedback**  | Warm red pulse: `--color-error` border + `--color-error-bg` background               |
+| **Phase badge**         | Primary amber for active phase, muted for locked                                     |
+| **Audio button**        | Ghost treatment — subtle, not competing with content                                 |
+| **Answer input**        | `--surface-light-5` background, `--hairline` border, focus ring uses `--accent-fill` |
 
 **Anti-patterns:**
 
@@ -217,8 +217,8 @@ These rules apply to **every** feature, **every** component, **every** screen:
 
 | Rule                  | Specification                                                                             |
 | --------------------- | ----------------------------------------------------------------------------------------- |
-| **Tab headers**       | Use `Tabs` shared component, active tab uses `--color-primary` border                     |
-| **Pinyin grid cells** | `--surface-dark` background, hover shows `--color-primary-bg-medium`                      |
+| **Tab headers**       | Use `Tabs` shared component, active tab uses `--accent-fill` border                       |
+| **Pinyin grid cells** | `--card` background, hover shows `--accent-tint`                                          |
 | **Tone cards**        | Tone colors (`--tone-1` through `--tone-5`) for accent only — text stays `--text-primary` |
 | **Stroke animations** | Full-width canvas, no competing UI near the stroke area                                   |
 | **Section spacing**   | `--space-lg` (24px) between major sections, `--space-md` (16px) between related items     |
@@ -231,13 +231,13 @@ These rules apply to **every** feature, **every** component, **every** screen:
 
 ### 4.4 Content Browser (Characters, Words, Radicals)
 
-| Rule               | Specification                                               |
-| ------------------ | ----------------------------------------------------------- |
-| **List items**     | Consistent height, `--surface-dark` background, hover state |
-| **Selected state** | `--color-primary-border` left border indicator              |
-| **Search input**   | Standard `Input` shared component                           |
-| **Filter chips**   | `FilterChip` shared component, amber when active            |
-| **Pagination**     | Use `gap-sm` between page buttons                           |
+| Rule               | Specification                                       |
+| ------------------ | --------------------------------------------------- |
+| **List items**     | Consistent height, `--card` background, hover state |
+| **Selected state** | `--accent-fill` left border indicator               |
+| **Search input**   | Standard `Input` shared component                   |
+| **Filter chips**   | `FilterChip` shared component, amber when active    |
+| **Pagination**     | Use `gap-sm` between page buttons                   |
 
 **Anti-patterns:**
 
@@ -325,17 +325,17 @@ These have been caught in previous code reviews. Don't reintroduce them:
 
 ### When to Use Which Token
 
-| Need                      | Use                            | Don't Use                                               |
-| ------------------------- | ------------------------------ | ------------------------------------------------------- |
-| Primary action background | `--color-primary`              | Raw `#b45309`                                           |
-| Card background           | `--surface-dark`               | `--surface-dark-alt` (that's for panels)                |
-| Page background           | `--surface-dark-alt`           | `--surface-dark`                                        |
-| Primary text              | `--text-primary` (95% white)   | `white` or `#fff`                                       |
-| Secondary text            | `--text-secondary` (85% white) | `--text-primary` (would be too strong)                  |
-| Hover background          | `--surface-hover`              | Manual `rgba()`                                         |
-| Border on cards           | `--surface-border`             | `--color-primary-border` (that's for highlighted items) |
-| Success feedback          | `--color-success`              | `--color-primary`                                       |
-| Error feedback            | `--color-error`                | `--color-warning`                                       |
+| Need                      | Use                            | Don't Use                                      |
+| ------------------------- | ------------------------------ | ---------------------------------------------- |
+| Primary action background | `--accent-fill`                | Raw `#b45309`                                  |
+| Card background           | `--card`                       | `--canvas` (that's for panels)                 |
+| Page background           | `--canvas`                     | `--card`                                       |
+| Primary text              | `--text-primary` (95% white)   | `white` or `#fff`                              |
+| Secondary text            | `--text-secondary` (85% white) | `--text-primary` (would be too strong)         |
+| Hover background          | `--surface-hover`              | Manual `rgba()`                                |
+| Border on cards           | `--hairline`                   | `--accent-fill` (that's for highlighted items) |
+| Success feedback          | `--color-success`              | `--accent-fill`                                |
+| Error feedback            | `--color-error`                | `--color-warning`                              |
 
 ### Heirarchy of Spacing Tokens
 
@@ -464,7 +464,7 @@ Before reporting any UI code as complete, verify every item:
 
 **Date:** 2026-07-18  
 **Context:** Earlier quiz implementations used elevated cards with shadows (`--shadow-md`).  
-**Decision:** Quiz cards use `--surface-dark` with `--surface-border` — no shadows.  
+**Decision:** Quiz cards use `--card` with `--hairline` — no shadows.  
 **Rationale:** Shadows create visual depth that competes with the quiz content for attention. During a quiz, the user should focus on the question, not the card.
 
 ### ADR-005: Token Freeze
@@ -482,7 +482,7 @@ Before reporting any UI code as complete, verify every item:
 **Date:** 2026-08-18  
 **Status:** Ratified (owner vote, 2026-08-18 — Wave-1 UIUX; previously pending)  
 **Context:** Warm Minimalism was defined, but the two north-star exemplars (ReviewView = focus-task, DashboardPage = hub-launcher) were canonized by choice, never measured; resting Browse surfaces used the amber-tinted `--shadow-md/lg` (glow family), creating an "amber glow adjacency" on surfaces meant to read as neutral; the amber budget (≤1 filled amber per viewport) was policy prose only, enforced nowhere.  
-**Decision:** Ratify the precision-minimal north-star identity: (a) a neutral elevation shadow family `--shadow-elevated-1/2/3` for all resting Browse surfaces; (b) `--surface-border-subtle` hairline on every elevated surface (elevation-no-hairline rule); (c) amber `--shadow-md/lg` + `--shadow-xp-glow` restricted to hover-lift feedback and XP-completion only (the Amber Restriction); (d) a single shared typography role map (DESIGN.md § Typography Role Map); (e) the saturation budget — ≤1 filled saturated element per viewport, extended to all hues (Q10). North-star exemplars are validated by the 8-gate canonization protocol, not declared.  
+**Decision:** Ratify the precision-minimal north-star identity: (a) a neutral elevation shadow family `--shadow-elevated-1/2/3` for all resting Browse surfaces; (b) `--hairline-subtle` hairline on every elevated surface (elevation-no-hairline rule); (c) amber `--shadow-md/lg` + `--shadow-xp-glow` restricted to hover-lift feedback and XP-completion only (the Amber Restriction); (d) a single shared typography role map (DESIGN.md § Typography Role Map); (e) the saturation budget — ≤1 filled saturated element per viewport, extended to all hues (Q10). North-star exemplars are validated by the 8-gate canonization protocol, not declared.  
 **Rationale:** Vercel-refined precision-minimalism keeps the content-first focus, removes the glow adjacency from resting surfaces, and makes "north star" a measured claim (rubric + a11y + visual baseline + owner sign-off) instead of a chosen one.  
 **Consequences:** Resting amber shadows are forbidden (hover/XP only); new pages are built and reviewed against the exemplars; exemplar retro-validation is recorded in `verification-artifacts/northstar-canonization-review.md`; Vercel joins the curated external-borrow shortlist (quality-bar row, alongside Linear/Stripe).
 
@@ -490,8 +490,8 @@ Before reporting any UI code as complete, verify every item:
 
 **Date:** 2026-08-18  
 **Status:** Ratified (owner vote — Q4)  
-**Context:** The `--text-*` ladder was a relative opacity scale (0.95/0.85/0.7/0.5/0.2/0.05) unverified against `--surface-dark` (#262321). `text-muted` (0.5 white) was used for information-bearing body meta in many features and likely landed ~3.5–4:1 → failed WCAG small-text AA. WCAG 2.2 SC 1.4.3 explicitly covers placeholder text, so a "placeholder-exempt" tier was not available.  
-**Decision:** Reclassify text into **role tiers** — `text-primary`/`text-secondary` = body (≥4.5:1); `text-muted` = information-bearing meta, **bumped to ≥4.5:1** (`rgba(255,255,255,0.6)` ≈ 6.5:1 on `--surface-dark`); `text-subtle`/`text-ghost` = **decorative-only + large**, never placeholder text. Placeholder text must use `muted` (≥4.5:1).  
+**Context:** The `--text-*` ladder was a relative opacity scale (0.95/0.85/0.7/0.5/0.2/0.05) unverified against `--card` (#262321). `text-muted` (0.5 white) was used for information-bearing body meta in many features and likely landed ~3.5–4:1 → failed WCAG small-text AA. WCAG 2.2 SC 1.4.3 explicitly covers placeholder text, so a "placeholder-exempt" tier was not available.  
+**Decision:** Reclassify text into **role tiers** — `text-primary`/`text-secondary` = body (≥4.5:1); `text-muted` = information-bearing meta, **bumped to ≥4.5:1** (`rgba(255,255,255,0.6)` ≈ 6.5:1 on `--card`); `text-subtle`/`text-ghost` = **decorative-only + large**, never placeholder text. Placeholder text must use `muted` (≥4.5:1).  
 **Rationale:** Contrast is a token-pair property; every information-bearing text must meet AA. A small decorative-only tier is exempt by role (audited per usage), preserving the faint-text affordance where it carries no meaning.  
 **Consequences:** Existing `text-subtle`/`text-ghost` usages are re-audited (decorative vs. information-bearing); the axe gate on `<Page>Full` stories (non-blocking → hard) enforces it; `text-muted` is now AA-safe.
 

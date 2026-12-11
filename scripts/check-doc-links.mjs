@@ -5,7 +5,7 @@
  *
  * Standalone link-target companion to check:system-map (C2). Walks docs/**,
  * .github/** and repo-root *.md, reports relative markdown links whose targets
- * do not resolve, and exits 0/1 with a summary count.
+ * do not resolve, and compares that set against the pinned baseline below.
  *
  * Rules:
  *   - Only RELATIVE links are checked (http(s)://, mailto:, tel:, data:,
@@ -20,12 +20,33 @@
  *   - build artifacts (node_modules, dist, storybook-static, .git, .terraform)
  *     are not scanned.
  *
+ * THE RATCHET
+ *   The tree carries 128 unresolved relative links that predate this check, so "red on any break"
+ *   made the gate permanently red and therefore uninformative: a new break looked exactly like the
+ *   debt already there. `.github/doc-links-baseline.json` pins the accepted set as link IDENTITIES
+ *   (containing file + raw target), not as a count. A count lets a fix in one file pay for a new
+ *   break in another - the number stays 128, the gate stays green, the regression ships. Identities
+ *   make both directions visible:
+ *     - a break that is not in the baseline is a NEW BREAK: named individually, exit 1;
+ *     - a baseline entry that is no longer broken is a STALE entry: named, exit 1, lower the
+ *       baseline. A baseline that never expires is a rubber stamp. Same both-ways rule as the
+ *       pinned-dead probes in check-gate-liveness.mjs;
+ *     - neither means exit 0, with one line carrying current, baseline, new and stale counts so it
+ *       is obvious a real measurement happened.
+ *
  * Usage:
- *   node scripts/check-doc-links.mjs
+ *   node scripts/check-doc-links.mjs                  # ratchet verdict against the pinned baseline
+ *   node scripts/check-doc-links.mjs --print-baseline # print the current set as baseline JSON
+ *
+ * `--print-baseline` writes to stdout and nowhere else, on purpose: a legitimate change is made by
+ * redirecting into `.github/doc-links-baseline.json` and REVIEWING THE DIFF. A flag that rewrote the
+ * file in place would let a break be accepted by rerunning the check, which is how a ratchet stops
+ * ratcheting. The provenance fields are carried over from the committed baseline when it parses.
  *
  * Exit codes:
- *   0 = no unresolved relative links
- *   1 = at least one unresolved relative link
+ *   0 = the current set matches the baseline
+ *   1 = at least one new break, or at least one stale baseline entry
+ *   2 = the baseline is missing, is not valid JSON, or is not shaped like a baseline
  */
 
 import fs from "node:fs";
@@ -33,6 +54,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const BASELINE = path.join(ROOT, ".github", "doc-links-baseline.json");
+const printBaseline = process.argv.includes("--print-baseline");
 
 // Directories/files never scanned (build artifacts + gitignored governance dirs).
 const SKIP_DIRS = new Set([
@@ -72,6 +95,94 @@ function collectScannedFiles() {
     }
   }
   return [...files].sort();
+}
+
+/**
+ * Backticked document paths, resolved uniquely or not at all.
+ *
+ * Why this exists: a skill cites the files it depends on in backticks - `backend-error-messages.instructions.md`
+ * - and nothing validated those. `extractLinks` only reads markdown links, so a renamed instruction file left
+ * six citations pointing at nothing while every gate stayed green. This is the same defect class as a
+ * `last-verified:` label naming a dead key, and it recurred four times before this was written.
+ *
+ * Scope is the RULE surface only: the files an agent is told to obey. Prose docs cite code paths in
+ * backticks constantly and those are shorthand (`paths.ts`), not contracts, so scanning them would trade a
+ * real signal for a hundred false ones. Only document extensions are checked - a `.md`, `.json` or `.yml`
+ * under `.github/` or `docs/` is a thing a reader is expected to open.
+ *
+ * Resolution order: relative to the citing file, then the repo root, then `.github/`, then a unique basename
+ * anywhere outside the skipped dirs. Bare filenames are the case that matters most - they resolve today only
+ * because the reader knows to prepend a directory.
+ */
+const DOC_EXT = /\.(md|json|ya?ml)$/i;
+const RULE_SURFACE = [
+  path.join(ROOT, ".github", "skills"),
+  path.join(ROOT, ".github", "instructions"),
+];
+
+function collectRuleSurface() {
+  const out = [];
+  for (const base of RULE_SURFACE) {
+    if (!fs.existsSync(base)) continue;
+    for (const entry of fs.readdirSync(base, { withFileTypes: true })) {
+      const full = path.join(base, entry.name);
+      if (entry.isDirectory()) {
+        const skill = path.join(full, "SKILL.md");
+        if (fs.existsSync(skill)) out.push(skill);
+      } else if (entry.name.endsWith(".md")) {
+        out.push(full);
+      }
+    }
+  }
+  // T0 as well: it is the file that points at everything else.
+  const t0 = path.join(ROOT, ".github", "copilot-instructions.md");
+  if (fs.existsSync(t0)) out.push(t0);
+  return out.sort();
+}
+
+let basenameIndex = null;
+function uniqueBasename(name) {
+  if (!basenameIndex) {
+    basenameIndex = new Map();
+    const walk = (dir) => {
+      if (!fs.existsSync(dir)) return;
+      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        if (entry.isDirectory()) {
+          if (!SKIP_DIRS.has(entry.name)) walk(path.join(dir, entry.name));
+        } else if (DOC_EXT.test(entry.name)) {
+          const list = basenameIndex.get(entry.name) ?? [];
+          list.push(path.join(dir, entry.name));
+          basenameIndex.set(entry.name, list);
+        }
+      }
+    };
+    walk(ROOT);
+  }
+  const hits = basenameIndex.get(name) ?? [];
+  return hits.length === 1 ? hits[0] : null;
+}
+
+function extractDocPaths(text) {
+  const targets = [];
+  const re = /`([A-Za-z0-9_][\w./-]*\.(?:md|json|ya?ml))`/gi;
+  let m;
+  while ((m = re.exec(text)) !== null) {
+    const raw = m[1];
+    if (raw.startsWith("http")) continue;
+    targets.push(raw);
+  }
+  return targets;
+}
+
+/** A doc path is a break only when none of the four resolutions finds it. */
+function docPathResolves(file, raw) {
+  const candidates = [
+    path.resolve(path.dirname(file), raw),
+    path.resolve(ROOT, raw),
+    path.resolve(ROOT, ".github", raw),
+  ];
+  if (candidates.some((c) => fs.existsSync(c))) return true;
+  return !raw.includes("/") && uniqueBasename(raw) !== null;
 }
 
 /**
@@ -130,11 +241,97 @@ function linkIgnores(text) {
   return out;
 }
 
+/** A stable identity for one unresolved link: containing file + raw target, forward-slashed. */
+function identity(relFile, target) {
+  return { file: relFile.replace(/\\/g, "/"), target };
+}
+
+/**
+ * Ordinal compare, not localeCompare: the baseline is a committed artefact, so its entry order must
+ * be the same on every machine that reprints it.
+ */
+function compareEntries(a, b) {
+  if (a.file !== b.file) return a.file < b.file ? -1 : 1;
+  if (a.target !== b.target) return a.target < b.target ? -1 : 1;
+  return 0;
+}
+
+const keyOf = (entry) => `${entry.file}\n${entry.target}`;
+const BASELINE_REL = path.relative(ROOT, BASELINE).replace(/\\/g, "/");
+const PLACEHOLDER_REASON = "TODO: why these links are accepted, and what clears them";
+
+function failBaseline(message) {
+  console.error(`doc-links: ${message}`);
+  process.exit(2);
+}
+
+/** Read and validate the pinned baseline. A bad baseline is exit 2, never a silent empty set. */
+function loadBaseline() {
+  if (!fs.existsSync(BASELINE)) {
+    failBaseline(
+      `baseline missing at ${BASELINE_REL} - create it with: node scripts/check-doc-links.mjs --print-baseline > ${BASELINE_REL}`,
+    );
+  }
+  let parsed;
+  try {
+    parsed = JSON.parse(fs.readFileSync(BASELINE, "utf8"));
+  } catch (err) {
+    failBaseline(`baseline is not valid JSON at ${BASELINE_REL} - ${err.message}`);
+  }
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    failBaseline(`baseline at ${BASELINE_REL} is not a JSON object`);
+  }
+  if (typeof parsed.reason !== "string" || !parsed.reason.trim()) {
+    failBaseline(`baseline at ${BASELINE_REL} declares no "reason" string`);
+  }
+  if (typeof parsed.pinned !== "string" || !parsed.pinned.trim()) {
+    failBaseline(`baseline at ${BASELINE_REL} declares no "pinned" string`);
+  }
+  if (!Array.isArray(parsed.entries)) {
+    failBaseline(`baseline at ${BASELINE_REL} declares no "entries" array`);
+  }
+  const entries = [];
+  const seen = new Set();
+  for (let i = 0; i < parsed.entries.length; i += 1) {
+    const entry = parsed.entries[i];
+    if (!entry || typeof entry.file !== "string" || typeof entry.target !== "string") {
+      failBaseline(
+        `baseline entry ${i} at ${BASELINE_REL} is not { "file": <string>, "target": <string> }`,
+      );
+    }
+    const one = identity(entry.file, entry.target);
+    const key = keyOf(one);
+    if (seen.has(key)) {
+      failBaseline(`baseline entry ${i} at ${BASELINE_REL} repeats ${one.file} -> ${one.target}`);
+    }
+    seen.add(key);
+    entries.push(one);
+  }
+  return entries.sort(compareEntries);
+}
+
+/** The current set, printed in the baseline's exact shape so it can be redirected and reviewed. */
+function printCurrent(entries) {
+  let reason = PLACEHOLDER_REASON;
+  let pinned = new Date().toISOString().slice(0, 10);
+  if (fs.existsSync(BASELINE)) {
+    try {
+      const parsed = JSON.parse(fs.readFileSync(BASELINE, "utf8"));
+      if (typeof parsed.reason === "string" && parsed.reason.trim()) reason = parsed.reason;
+      if (typeof parsed.pinned === "string" && parsed.pinned.trim()) pinned = parsed.pinned;
+    } catch {
+      // An unreadable baseline is the ratchet's exit 2; printing the current set must not depend on it.
+    }
+  }
+  process.stdout.write(`${JSON.stringify({ reason, pinned, entries }, null, 2)}\n`);
+  process.exit(0);
+}
+
 function main() {
   const files = collectScannedFiles();
-  console.log(`\n🔍 Doc link checker — ${files.length} markdown file(s) scanned\n`);
-
-  const broken = []; // { file, target }
+  const current = [];
+  const ruleSurface = new Set(collectRuleSurface());
+  let docPathsChecked = 0;
 
   for (const file of files) {
     let text;
@@ -159,39 +356,68 @@ function main() {
       // link-ignore escape: exact raw target or normalized path exempts it.
       if (ignores.includes(abs)) continue;
 
-      broken.push({ file: path.relative(ROOT, file), target, abs });
+      current.push(identity(path.relative(ROOT, file), target));
+    }
+
+    // Backticked doc paths, rule surface only. Same baseline, same identity shape, so an accepted
+    // citation costs nothing new to maintain.
+    if (ruleSurface.has(file)) {
+      for (const target of extractDocPaths(body)) {
+        docPathsChecked += 1;
+        if (docPathResolves(file, target)) continue;
+        current.push(identity(path.relative(ROOT, file), target));
+      }
     }
   }
+  current.sort(compareEntries);
 
-  // ── Report ────────────────────────────────────────────────────────────────
-  const byFile = new Map();
-  for (const b of broken) {
-    if (!byFile.has(b.file)) byFile.set(b.file, []);
-    byFile.get(b.file).push(b.target);
+  // Only `--print-baseline` may emit JSON, and it must be the only thing on stdout.
+  if (printBaseline) printCurrent(current);
+
+  const baseline = loadBaseline();
+  console.log(
+    `\n🔍 Doc link checker — ${files.length} markdown file(s) scanned, ${docPathsChecked} backticked rule-surface path(s) resolved`,
+  );
+
+  const baselineKeys = new Set(baseline.map(keyOf));
+  const currentKeys = new Set(current.map(keyOf));
+  const added = current.filter((entry) => !baselineKeys.has(keyOf(entry)));
+  const stale = baseline.filter((entry) => !currentKeys.has(keyOf(entry)));
+  const findings = [];
+
+  for (const entry of added) console.log(`  ❌ new break: ${entry.file} → ${entry.target}`);
+  for (const entry of stale) {
+    console.log(`  ⚠ stale baseline entry: ${entry.file} → ${entry.target}`);
+  }
+  if (added.length) {
+    findings.push(
+      `${added.length} new break(s) not in ${BASELINE_REL} - fix the link, or accept it on purpose ` +
+        `with --print-baseline and review the diff`,
+    );
+  }
+  if (stale.length) {
+    findings.push(
+      `${stale.length} stale baseline entr(ies) no longer broken - lower ${BASELINE_REL} to match`,
+    );
   }
 
-  let shown = 0;
-  const maxShown = 120;
-  for (const [file, targets] of byFile) {
-    for (const t of targets) {
-      if (shown >= maxShown) continue;
-      console.log(`  ❌ ${file} → ${t}`);
-      shown++;
-    }
-  }
-  if (broken.length > maxShown) {
-    console.log(`  … and ${broken.length - maxShown} more`);
-  }
-
-  console.log(`\n${"─".repeat(60)}`);
-  if (broken.length > 0) {
-    console.log(`  ${broken.length} unresolved relative link(s) across ${byFile.size} file(s)`);
-    console.log(`${"─".repeat(60)}\n`);
-    process.exit(1);
-  }
-  console.log("  All relative links resolve");
-  console.log(`${"─".repeat(60)}\n`);
-  process.exit(0);
+  const uniqueFiles = new Set(current.map((entry) => entry.file)).size;
+  console.log(`\n${"─".repeat(72)}`);
+  console.log(
+    `  doc links: ${current.length} current · ${baseline.length} baseline · ${added.length} new · ` +
+      `${stale.length} stale · ${files.length} scanned · ${uniqueFiles} file(s) with breaks · ` +
+      `${findings.length ? "FAIL" : "ok"}`,
+  );
+  for (const finding of findings) console.log(`  ✗ ${finding}`);
+  console.log(
+    `  ${
+      findings.length
+        ? `❌ ${findings.length} finding(s): the pinned baseline and the tree disagree`
+        : `✅ every one of the ${current.length} unresolved link(s) is pinned in ${BASELINE_REL}`
+    }`,
+  );
+  console.log(`${"─".repeat(72)}\n`);
+  process.exit(findings.length ? 1 : 0);
 }
 
 main();

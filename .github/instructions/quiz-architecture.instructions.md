@@ -41,16 +41,7 @@ QuizPage (?type=) → QuizSessionPage → useQuizEngine → quizSessionStore →
 
 ### Component Reuse
 
-Always reuse these existing quiz components instead of reimplementing:
-
-| Component         | File                                                  | Purpose                                 |
-| ----------------- | ----------------------------------------------------- | --------------------------------------- |
-| `Timer`           | `features/quiz/components/Timer.tsx`                  | Countdown timer display                 |
-| `QuizProgressBar` | `features/quiz/components/QuizProgressBar.tsx`        | Progress bar                            |
-| `QuizResults`     | `features/quiz/components/results/QuizResults.tsx`    | Score/pass/fail/results screen          |
-| `FeedbackView`    | `features/quiz/components/FeedbackView.tsx`           | Answer feedback display                 |
-| `PhaseGateBadge`  | `features/quiz/components/results/PhaseGateBadge.tsx` | Pass/fail badge with configurable phase |
-| `QuizRouter`      | `features/quiz/components/QuizRouter.tsx`             | Phase-based component routing           |
+Always reuse these existing quiz components instead of reimplementing: `Timer` (countdown display), `QuizProgressBar` (progress bar), `QuizResults` (score/pass/fail screen), `FeedbackView` (answer feedback), `PhaseGateBadge` (pass/fail badge), `QuizRouter` (phase-based routing).
 
 ### Dynamic Values (Not Hardcoded)
 
@@ -64,7 +55,6 @@ The quiz system supports dynamic values per strategy:
 ## ✅ DO
 
 ```typescript
-// features/quiz/engine/strategies/IMEQuizStrategy.ts
 export const imeQuizStrategy: QuizStrategy = {
   type: "ime-simulator",
   generateQuestions() {
@@ -85,43 +75,9 @@ export const imeQuizStrategy: QuizStrategy = {
 
 ## File Location Rules
 
-- Quiz strategy files → `features/quiz/engine/strategies/`
-- Quiz custom input views → `features/quiz/components/<name>/`
 - Quiz pages → `pages/practices/` (only QuizPage, QuizSessionPage)
-- Quiz services → `features/quiz/services/`
-- Quiz stores → `features/quiz/stores/`
 
-## Grading Normalization (Tone & Pinyin)
-
-All quiz grading funnels through the shared normalization helpers in
-`packages/shared-utils/src/pinyin/pinyinNormalization.ts`. Backend
-`QuizService.submitAnswer` and the backend strategies' `validateAnswer` use them;
-frontend strategies follow the same conventions for the `correctPinyin` field.
-
-1. **Neutral tone `0` ≡ `5`** — `areTonesEquivalent(a, b)` maps `5` → `0`
-   (`normalizeTone(5) === 0`). The UI neutral-tone button sends tone `0`, but
-   lexical data / `PinyinSyllable` may store neutral as `5` — treat them equal.
-   - ✅ DO grade tones with `areTonesEquivalent(selectedTone, correctTone)`.
-   - ❌ DON'T compare tone numbers with `===`.
-2. **Pinyin comparison** — `normalizePinyinForComparison(pinyin)` lowercases,
-   trims, NFKC-normalizes, strips tone marks, and drops a trailing digit `0-5`.
-   So `"xiang"`, `"xiang4"`, and `"xiàng"` all compare equal.
-   - ✅ DO compare with `normalizePinyinForComparison(a) === normalizePinyinForComparison(b)`.
-   - ❌ DON'T compare raw strings, or do a bare `toLowerCase()`, when
-     tone-marked / digit-suffixed input is possible.
-3. **`correctPinyin` is the USER-INPUT form, per strategy** — it is not always
-   a pinyin string:
-   - `audio-to-pinyin-tone` → typed pinyin (digitless).
-   - `ime-simulator` → the character **glyph** (`question.character`); the
-     "pinyin" param carries the typed glyph, not pinyin.
-   - `radical-gate` → the correct **option ID**; the "pinyin" param carries the
-     selected option ID.
-   - ❌ DON'T assume `correctPinyin` is a pinyin string for every strategy.
-4. **Previously-correct answers stay correct** — normalization is conservative:
-   any answer that graded correct under a strict comparison still grades correct
-   after normalization (e.g. typed "xiang" when the key is "xiang"; tone `0`
-   vs stored `5` both neutral). A "fix" to grading must never mark a
-   previously-passing answer wrong.
+> Grading (tone/pinyin normalization) moved to `quiz-grading-normalization.instructions.md`.
 
 ---
 

@@ -6,7 +6,7 @@ user-invocable: true
 
 # Frontend Audit Skill
 
-The umbrella audit procedure for ALL frontend work, built on `docs/guides/design/uiux-fundamentals.md` (the 12 fundamentals + QA pyramid + AI-slop list) and `frontend-component-architecture.instructions.md` (structure/state/logic). **UIUX + AI-slop is Part 1 (the headline); Parts 2–4 keep every other frontend concern covered** — this is the lean-but-complete frontend audit. It supersedes the `uiux-audit` skill (renamed + broadened) and the older `frontend-audit`/`component-decomposition` skills.
+The umbrella audit procedure for ALL frontend work, built on `docs/guides/design/uiux-fundamentals.md` (the 12 fundamentals + QA pyramid + AI-slop list) and `frontend-component-architecture.instructions.md` (structure/state/logic). **UIUX + AI-slop is Part 1; Parts 2–4 cover the rest.** Supersedes `uiux-audit` and the older `frontend-audit`/`component-decomposition`.
 
 ## When to Use
 
@@ -27,7 +27,7 @@ The umbrella audit procedure for ALL frontend work, built on `docs/guides/design
 
 ## 1. Machine Gates (run first — L1/L2/L3 of the QA pyramid)
 
-- `npm run design-audit` → **0 errors** (token violations, slop, magic values, color-role leaks, elevation/z-index, line-height/weight literals)
+- `npm run design-audit:foundation` → **0 findings** (gate 9: tokens, slop, magic values, color-role leaks, elevation/z-index, line-height/weight literals). `--full` is a pinned baseline, not this gate: compare to the base, never chase zero.
 - `npx @google/design.md lint DESIGN.md` → 0
 - `npm run lint` + `npm run typecheck` → 0
 - `npm test` (changed scope) → pass
@@ -39,24 +39,16 @@ The umbrella audit procedure for ALL frontend work, built on `docs/guides/design
 
 ## Part 1 — UIUX Fundamentals + AI-Slop (first-class)
 
-### 1A. The 12 fundamentals (human audit items)
+### 1A. The 12 fundamentals (read the guide, then judge)
 
-Score each against the applied form in `uiux-fundamentals.md` §1 (per-page + per-component where noted).
+The twelve fundamentals, their applied form for PinyinPal, and the per-page / per-component split are in
+`docs/guides/design/uiux-fundamentals.md` section 1. **Read it, do not score from memory.** The guide is
+the definition; this skill is the sequence.
 
-| #   | Fundamental           | Human check                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| --- | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | WCAG contrast         | Muted/subtle text legible on `--surface-dark` and elevated surfaces; text-role tiers respected (primary/secondary = body ≥4.5:1; muted = large/decorative only); hairline borders decorative-exempt OK                                                                                                                                                                                                                                                                             |
-| 2   | Typography discipline | ≤4–5 active type sizes per surface; weight/color over size; bold only for metrics/emphasis; no ad-hoc line-height/weight (tokens only); display headings carry `tracking-tight`                                                                                                                                                                                                                                                                                                    |
-| 3   | Semantic color roles  | Color carries meaning (status/feedback via `--success/error/warning/info`); pinyin `--tone-*` only in sanctioned tone surfaces; no decorative saturated fills                                                                                                                                                                                                                                                                                                                      |
-| 4   | Spacing & grids       | 8pt-scale tokens only; nesting tightens (outer > inner > card > chip); section gap > item gap; no same-gap collapse; no raw margins                                                                                                                                                                                                                                                                                                                                                |
-| 5   | Elevation & layering  | Resting elevation = `--shadow-elevated-1/2/3` only + hairline; amber family hover/XP only; z-index from the `--z-*` ladder; ≤2–3 competing elevated surfaces per viewport (depth budget). **Ladder-vs-render check:** open the rendered surface and confirm its shadow + hairline match the DESIGN.md Elevation Usage Ladder row for its tier (Browse card / popover / modal / focus-flat) — do NOT trust a 0-error `design-audit` alone (it misses the compat `--shadow-sm` tier) |
-| 6   | Cognitive load        | Advanced options behind a reveal, not stacked on the shell (progressive disclosure); hub-launcher quick-access grid capped ~8–9 targets per group (Hick's law); one primary CTA per view                                                                                                                                                                                                                                                                                           |
-| 7   | Layout physics        | Single-scroll shell respected (`100dvh`/`min-height:0` chain); no nested scroll containers; `min-w-0`/`flex-shrink:0` where flex children could blow out; no horizontal scroll at 320/768/1024                                                                                                                                                                                                                                                                                     |
-| 8   | Quality bar           | Side-by-side vs the archetype's Golden Template (ReviewView focus-task / DashboardPage hub-launcher) — no structural drift (canonization gate 8)                                                                                                                                                                                                                                                                                                                                   |
-| 9   | Deep hierarchy        | **Squint test**: blur/zoom-out → top 3 visible elements = intended hierarchy; depth budget ≤2–3 elevated surfaces; generous padding > borders                                                                                                                                                                                                                                                                                                                                      |
-| 10  | Data density          | (Dense surfaces only) scan-friendly rows, tabular numerals for counts, status via roles not saturation                                                                                                                                                                                                                                                                                                                                                                             |
-| 11  | Composition & focus   | Focus order = visual order; focus-visible ring on every interactive; Modal/Dropdown focus trap correct; compose via sub-parts, no parent-injected styles                                                                                                                                                                                                                                                                                                                           |
-| 12  | Tailwind-ref          | No Tailwind classes or arbitrary values anywhere; "no magic numbers" discipline holds                                                                                                                                                                                                                                                                                                                                                                                              |
+For each fundamental, record what you checked and the evidence (a selector, a measured value, or a
+screenshot region). A fundamental scored with no evidence is a fundamental not checked. Machine-checkable
+substitutes are preferred where they exist: the `design-audit` rules in `spine://rules` cover token
+compliance, slop tells, elevation and z-index, so do not re-derive those by eye.
 
 ### 1B. AI-Slop checklist (12 items — `uiux-fundamentals.md` §3)
 
@@ -110,7 +102,9 @@ Score each against the applied form in `uiux-fundamentals.md` §1 (per-page + pe
 - **External DOM libs** — canvas/animation libs (hanzi-writer, D3) integrated per `react-external-libs.instructions.md`: ref stability, DOM ownership, lifecycle coordination; no direct DOM writes fighting React.
 - **Feature conventions** — quiz/review follow `quiz-architecture.instructions.md` (strategy pattern, routing, component reuse); no feature logic in stories.
 - **No business logic in stories** — stories are thin visual shells over real data flow; no home-grown data fetching/state machines inside a story.
-- **Doc ↔ code truth-check** — for changed components/features, verify the feature `docs/design.md` + BR/impl still match (renamed components reflected, endpoints accurate).
+- **Doc ↔ code truth-check** — for changed components/features, verify the feature's own
+  `apps/frontend/src/features/<feature>/docs/design.md` plus its BR/impl still match (renamed components
+  reflected, endpoints accurate).
 
 ## Output Format
 

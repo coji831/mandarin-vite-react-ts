@@ -19,12 +19,13 @@
  * and the flags strip. `docs/branches/` was deleted — a stale `docs/branches/`
  * dir is caught by `runCheck` as a linkage note, never a hard fail.
  *
- * Agentic layer (A10): enumerated from `.github/AGENTS.md` front-matter
- * (`instructions:` minus project-workflow · `agents:` · `skills:`), with a
- * directory-scan fallback + linkage note when a list is missing/out of sync.
- * Freshness is layer-level via AGENTS.md `last-verified:`; per-file freshness
- * applies only to conventions (prose `**Last Updated:**`) and control-plane
- * (native markers); `decision-log.json` is exempt.
+ * Agentic layer (A10): enumerated FROM DISK (`.github/instructions/` · `agents/` ·
+ * `skills/`), each unit's purpose taken from the leaf's own front-matter
+ * `description:`.
+ * Freshness is layer-level via the `**Last updated:**` marker in
+ * `.github/copilot-instructions.md`; per-file freshness applies only to
+ * conventions (prose `**Last Updated:**`) and control-plane (native markers);
+ * `decision-log.json` is exempt.
  *
  * Two modes:
  *   --emit   Reads the sources of truth and writes the generated blocks into
@@ -47,8 +48,8 @@
  *     `.github/decision-log.json` (optional — handled gracefully when absent)
  *   - area-index presence (knowledge-base/README.md, getting-started/README.md,
  *     templates/README.md, archive READMEs, …)
- *   - `.github/AGENTS.md` front-matter — the single enumerator for the agentic
- *     layer (instructions 17 · agents 7 · skills 6) + its `last-verified` marker
+ *   - `.github/copilot-instructions.md`'s `**Last updated:**` — the layer-level
+ *     freshness marker for the agentic layer
  *
  * Usage:
  *   node scripts/generate-system-map.mjs --emit
@@ -120,7 +121,7 @@ const EXCLUDED_REL_PATTERNS = [
 // docs, feature docs). `catalog`/`pointer` mark special-format leaves (JSON
 // catalogs / pointer rows) that carry no docs front-matter.
 // L6 (Agentic System) is intentionally absent here — it is fed from
-// `collectAgentic` in the AGENTS.md special format.
+// `collectAgentic`, which scans the rule surface on disk.
 const LAYER_ROOTS = {
   1: {
     name: "Product / Business",
@@ -228,12 +229,8 @@ const LAYER_ORDER = [1, 2, 3, 4, 5, 6, 7];
 // Control-plane purposes (L6) — constant so the agentic branch never needs docs
 // front-matter on .github/ files. decision-log.json moved to the L3 tree leaf.
 const AGENTIC_PURPOSES = {
-  ".github/AGENTS.md":
-    "Agent roles, behavior rules, prohibited patterns, and the agentic-layer enumerator",
   ".github/copilot-instructions.md":
     "Operational playbook for AI agents — quick start, architecture, rule index",
-  ".github/instructions/project-workflow.instructions.md":
-    "Canonical two-tier quality gates (Tier 1 / Tier 2) — development workflow, epic/story closing",
   "docs/guides/dev-flow-visualization.html":
     "Visualized dev flow — generation stages, verification, gates",
 };
@@ -755,8 +752,8 @@ function collectTooling() {
     {
       unit: "scripts/",
       code: true,
-      docPath: ".github/instructions/project-workflow.instructions.md",
-      docDisplay: "project-workflow gate table",
+      docPath: ".github/skills/quality-gates-tier-2/SKILL.md",
+      docDisplay: "gate tables (quality-gates skills)",
       meta: null,
       klass: {
         cat: CAT.PARTIAL,
@@ -782,13 +779,10 @@ function collectTooling() {
 /**
  * A10 — Docs + agentic + working (the agentic/dev-flow freshness area).
  * 5 groups, units are their OWN docs (docPath === the file itself):
- *   17 instructions (excl. project-workflow.instructions.md — the gate table
- *      control-plane row) · 7 agents · 6 skills · 8 conventions · 5 control-plane.
+ *   16 instructions · 9 agents · 15 skills · 8 conventions · 2 control-plane.
  *
- * Enumeration comes from `.github/AGENTS.md` front-matter (the single
- * enumerator for instructions/agents/skills); a missing/out-of-sync list falls
- * back to the directory scan and emits a linkage note (never a hard fail).
- * Returns { units, notes }.
+ * Enumeration is DERIVED FROM DISK: every rule, agent and skill on disk is a
+ * unit, so a new file needs no list edited anywhere. Returns { units, notes }.
  */
 function collectAgentic() {
   const units = [];
@@ -806,37 +800,26 @@ function collectAgentic() {
       area: "A10",
     });
 
-  const agentsMeta = readAgentsFrontMatter();
-
-  // 1. Instructions (17) — from AGENTS.md `instructions:[].file`, filtered to
-  //    `/instructions/*.instructions.md`, minus project-workflow (control-plane).
-  const instrOnDisk = listFiles(
-    path.join(ROOT, ".github", "instructions"),
-    (f) => f.endsWith(".instructions.md") && f !== "project-workflow.instructions.md",
+  // 1. Instructions (16) — every `/instructions/*.instructions.md` on disk.
+  //    Purpose is the rule's own front-matter `description:`.
+  const instrOnDisk = listFiles(path.join(ROOT, ".github", "instructions"), (f) =>
+    f.endsWith(".instructions.md"),
   ).map((f) => `.github/instructions/${f}`);
-  const instrFromAgents = (agentsMeta?.instructions ?? [])
-    .filter(
-      (f) =>
-        /instructions\/.*\.instructions\.md$/.test(f) &&
-        !f.endsWith("project-workflow.instructions.md"),
-    )
-    .sort();
-  for (const rel of agentsList(instrFromAgents, instrOnDisk, "instructions", notes)) {
+  for (const rel of instrOnDisk) {
     const slug = rel
       .split("/")
       .pop()
       .replace(/\.instructions\.md$/, "");
-    const desc = agentsMeta?.instructionDescs?.[rel];
-    if (!desc) notes.push(`instructions/${slug}: no description in AGENTS.md — using unit name`);
+    const desc = readLeafMeta(rel)?.description;
+    if (!desc) notes.push(`instructions/${slug}: no native description — using unit name`);
     push(`instructions/${slug}`, rel, "instructions", desc ?? `${slug} (no description)`);
   }
 
-  // 2. Review agents (7) — from AGENTS.md `agents:`.
+  // 2. Review agents (9) — every `.github/agents/*.agent.md` on disk.
   const agentsOnDisk = listFiles(path.join(ROOT, ".github", "agents"), (f) =>
     f.endsWith(".agent.md"),
   ).map((f) => `.github/agents/${f}`);
-  const agentsFromAgents = [...(agentsMeta?.agents ?? [])].sort();
-  for (const rel of agentsList(agentsFromAgents, agentsOnDisk, "agents", notes)) {
+  for (const rel of agentsOnDisk) {
     const slug = rel
       .split("/")
       .pop()
@@ -846,12 +829,11 @@ function collectAgentic() {
     push(`agents/${slug}`, rel, "agents", desc ?? `${slug} (no description)`);
   }
 
-  // 3. Skills (6) — from AGENTS.md `skills:` (SKILL.md inside each skill dir).
+  // 3. Skills (15) — every `.github/skills/*/SKILL.md` on disk.
   const skillsOnDisk = listDirs(path.join(ROOT, ".github", "skills")).map(
     (n) => `.github/skills/${n}/SKILL.md`,
   );
-  const skillsFromAgents = [...(agentsMeta?.skills ?? [])].sort();
-  for (const rel of agentsList(skillsFromAgents, skillsOnDisk, "skills", notes)) {
+  for (const rel of skillsOnDisk) {
     const slug = rel.split("/").slice(-2, -1)[0];
     const desc = readLeafMeta(rel)?.description;
     if (!desc) notes.push(`skills/${slug}: no native description — using unit name`);
@@ -869,12 +851,12 @@ function collectAgentic() {
     );
   }
 
-  // 5. Control-plane (4): AGENTS.md · copilot-instructions.md · gate table ·
-  //    dev-flow-visualization.html. (decision-log.json moved to the L3 tree leaf.)
+  // 5. Control-plane (2): copilot-instructions.md · dev-flow-visualization.html.
+  //    The gate table is no longer here: it lives in the quality-gates skills,
+  //    which the skills scan above already enumerates. (decision-log.json moved
+  //    to the L3 tree leaf.)
   const controlPlane = [
-    [".github/AGENTS.md", "AGENTS.md"],
     [".github/copilot-instructions.md", "copilot-instructions.md"],
-    [".github/instructions/project-workflow.instructions.md", "gate table (project-workflow)"],
     ["docs/guides/dev-flow-visualization.html", "dev-flow-visualization.html"],
   ];
   for (const [rel, unit] of controlPlane)
@@ -885,27 +867,6 @@ function collectAgentic() {
     u.klass = classifyUnit({ codeExists: true, docPath: u.docPath, meta: u.meta });
   }
   return { units, notes };
-}
-
-/**
- * Pick the enumeration list for an AGENTS.md-tracked group. Returns the
- * AGENTS.md list when it is present and in sync with the on-disk scan; on a
- * missing/out-of-sync list, falls back to the dir scan and records a linkage
- * note (never a hard fail).
- */
-function agentsList(fromAgents, onDisk, group, notes) {
-  const norm = (p) => path.normalize(p).replace(/\\/g, "/");
-  const diskSet = new Set(onDisk.map(norm));
-  const missing = fromAgents.filter((p) => !diskSet.has(norm(p)));
-  const inSync =
-    fromAgents.length > 0 && missing.length === 0 && fromAgents.length === onDisk.length;
-  if (!inSync) {
-    notes.push(
-      `AGENTS.md ${group} list missing/out of sync — falling back to dir scan (${fromAgents.length} in AGENTS.md vs ${onDisk.length} on disk)`,
-    );
-    return onDisk;
-  }
-  return fromAgents;
 }
 
 // ─── Classification pass + scoreboard ────────────────────────────────────────
@@ -1004,9 +965,9 @@ function buildFlags(areas) {
   // A10 freshness — restricted rules:
   //   conventions   → native prose `**Last Updated:**` staleness.
   //   control-plane → native markers only; `decision-log.json` is exempt (JSON
-  //     machine catalog); the gate table has no native marker → layer-tracked,
-  //     so NO "no last-verified" flag. instructions/agents/skills are tracked at
-  //     layer level via AGENTS.md — no per-file freshness claims.
+  //     machine catalog), and a unit with no native marker is layer-tracked, so
+  //     it earns NO "no last-verified" flag. instructions/agents/skills are
+  //     tracked at layer level — no per-file freshness claims.
   const a10 = areas.find((a) => a.id === "A10");
   for (const u of a10?.units ?? []) {
     const g = u.group ?? "other";
@@ -1017,12 +978,12 @@ function buildFlags(areas) {
       flags.push(`${u.area} ${u.unit}: review (${u.meta?.["last-verified"]} > 6 weeks)`);
     }
   }
-  // A10 layer-level marker (AGENTS.md last-verified) staleness.
-  const agentsMarker = readAgentsFrontMatter()?.["last-verified"];
+  // A10 layer-level marker (`**Last updated:**` in the always-on file) staleness.
+  const agentsMarker = readT0Marker();
   const markerDate = agentsMarker ? parseDate(agentsMarker) : null;
   if (markerDate && daysSince(markerDate) > STALE_DAYS) {
     flags.push(
-      `A10 agentic layer: AGENTS.md last-verified ${agentsMarker} > 6 weeks — layer-level review`,
+      `A10 agentic layer: copilot-instructions.md \`**Last updated:** ${agentsMarker}\` > 6 weeks — layer-level review`,
     );
   }
 
@@ -1433,11 +1394,10 @@ function compareLeaves(a, b) {
   return a.rel < b.rel ? -1 : a.rel > b.rel ? 1 : 0;
 }
 
-/** L6 agentic branch — AGENTS.md special format, leaves with purposes. */
+/** L6 agentic branch — the rule surface on disk, leaves with purposes. */
 function collectAgenticTree() {
   const { units } = collectAgentic();
-  const agentsMeta = readAgentsFrontMatter();
-  const marker = agentsMeta?.["last-verified"];
+  const marker = readT0Marker();
   const d = marker ? parseDate(marker) : null;
   const layerStale = !!d && daysSince(d) > STALE_DAYS;
   // Tree L6 = instructions · agents · skills · control-plane. Conventions live
@@ -1571,13 +1531,13 @@ function renderTree(treeArg) {
         lines.push(renderLeafTable(leaves));
         lines.push("");
         if (layer === 6 && branch === "instructions") {
-          // 18/17 instruction reconcile — machine-emitted from on-disk count.
+          // Every instruction on disk is a leaf since the gate table moved to a
+          // skill; the reconcile line stays machine-emitted so a stray instruction
+          // shows up rather than being assumed.
           const onDisk = listFiles(path.join(ROOT, ".github", "instructions"), (f) =>
             f.endsWith(".instructions.md"),
           ).length;
-          lines.push(
-            `_${leaves.length} instruction leaves · ${onDisk} on disk — project-workflow is the control-plane gate table._`,
-          );
+          lines.push(`_${leaves.length} instruction leaves · ${onDisk} on disk._`);
           lines.push("");
         }
       }
@@ -1589,54 +1549,16 @@ function renderTree(treeArg) {
 }
 
 /**
- * Parse `.github/AGENTS.md` front-matter for the agentic-layer enumeration:
- * `instructions:` (list of `file:` paths) · `agents:` (paths) · `skills:`
- * (paths) · `last-verified:` (scalar). Returns null when AGENTS.md or its
- * front-matter is missing; lists default to empty arrays.
+ * Read the layer-level freshness marker for the agentic layer, from the one
+ * always-on file that survives. Returns the date string, or null when the file
+ * or its marker is missing.
  */
-function readAgentsFrontMatter() {
-  const abs = path.join(ROOT, ".github", "AGENTS.md");
+function readT0Marker() {
+  const abs = path.join(ROOT, ".github", "copilot-instructions.md");
   if (!fs.existsSync(abs)) return null;
   const text = fs.readFileSync(abs, "utf-8");
-  const fm = text.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n/);
-  if (!fm) return null;
-  const meta = { instructions: [], agents: [], skills: [], "last-verified": null };
-  const instructionDescs = {};
-  let currentKey = null;
-  let currentFile = null;
-  for (const line of fm[1].split(/\r?\n/)) {
-    const kv = line.match(/^([a-zA-Z][a-zA-Z0-9_-]*):\s*(.*)$/);
-    if (kv) {
-      currentKey = kv[1];
-      currentFile = null;
-      const val = kv[2].trim();
-      if (val) meta[currentKey] = val.replace(/^["']|["']$/g, "");
-    } else if (currentKey === "instructions") {
-      // `- file: "..."` + `description: "..."` pairs — capture the purpose.
-      const fileKv = line.match(/^\s*-\s+file:\s*["']?(.+?)["']?\s*$/);
-      if (fileKv) {
-        currentFile = fileKv[1].trim().replace(/["']$/g, "");
-        if (!Array.isArray(meta.instructions)) meta.instructions = [];
-        meta.instructions.push(currentFile);
-        continue;
-      }
-      const descKv = line.match(/^\s+description:\s*(.+?)\s*$/);
-      if (descKv && currentFile) {
-        instructionDescs[currentFile] = descKv[1].trim().replace(/^["']|["']$/g, "");
-      }
-    } else {
-      const item = line.match(/^\s*-\s+(.+)$/);
-      if (item && currentKey) {
-        const raw = item[1].trim();
-        const fileKv2 = raw.match(/^file:\s*["']?(.+?)["']?$/);
-        const val = fileKv2 ? fileKv2[1].trim() : raw.replace(/^["']|["']$/g, "").trim();
-        if (!Array.isArray(meta[currentKey])) meta[currentKey] = [];
-        meta[currentKey].push(val);
-      }
-    }
-  }
-  meta.instructionDescs = instructionDescs;
-  return meta;
+  const m = text.match(/^\*\*Last updated:\*\*\s*([0-9]{4}-[0-9]{2}-[0-9]{2})/m);
+  return m ? m[1] : null;
 }
 
 // ─── Markdown rendering ──────────────────────────────────────────────────────
@@ -1744,17 +1666,19 @@ function renderCoverageBlock(areas, flags) {
     ]);
     if (area.id === "A10") {
       // Layer-level summary row first (not scored — the scoreboard counts the
-      // 43 per-unit rows only). Presence is derived from AGENTS.md enumeration;
-      // no per-file freshness claims for instructions/agents/skills.
+      // per-unit rows only). Presence is derived from the disk scan; freshness is
+      // the layer-level `**Last updated:**` marker in the always-on file.
       const instrN = area.units.filter((u) => u.group === "instructions").length;
       const agentN = area.units.filter((u) => u.group === "agents").length;
       const skillN = area.units.filter((u) => u.group === "skills").length;
-      const layerMarker = readAgentsFrontMatter()?.["last-verified"] ?? "—";
+      const layerMarker = readT0Marker() ?? "—";
+      const layerDate = layerMarker === "—" ? null : parseDate(layerMarker);
+      const layerStale = !!layerDate && daysSince(layerDate) > STALE_DAYS;
       rows.unshift([
         `**Agentic layer (instructions ${instrN} + agents ${agentN} + skills ${skillN})**`,
         "✅",
-        ".github/AGENTS.md",
-        `**documented** ⚠️ layer-level: AGENTS.md \`last-verified: ${layerMarker}\``,
+        ".github/copilot-instructions.md",
+        `**documented**${layerStale ? " ⚠️" : ""} layer-level: \`**Last updated:** ${layerMarker}\``,
         "—",
         "check:system-map",
       ]);
@@ -1898,6 +1822,17 @@ function extractBlock(content, open, close) {
 
 // ─── Check: in-memory emit + diff + linkage/count-truth ─────────────────────
 
+/**
+ * Drop the generation-date stamp before comparing blocks.
+ *
+ * The stamp is emitted INSIDE the compared region, so a byte-exact comparison goes red at the first
+ * midnight after any regeneration and reports "stale" for a file that differs only by its date. A
+ * check that cries wolf every day is a check people learn to skip, and the real drift it exists to
+ * catch is indistinguishable from the noise.
+ */
+const stripStamp = (s) =>
+  s.replace(/<!-- generated \d{4}-\d{2}-\d{2} by scripts\/generate-system-map\.mjs[^>]*-->/g, "");
+
 function runCheck(areas, flags, agenticNotes) {
   const failures = [];
 
@@ -1922,7 +1857,7 @@ function runCheck(areas, flags, agenticNotes) {
       failures.push(
         `${label}: generated block missing — run \`npm run generate:system-map\` to emit it`,
       );
-    } else if (existing !== body.trim()) {
+    } else if (stripStamp(existing) !== stripStamp(body.trim())) {
       failures.push(
         `${label}: generated block is stale — run \`npm run generate:system-map\` (drift from sources)`,
       );
@@ -1967,7 +1902,7 @@ function runCheck(areas, flags, agenticNotes) {
     }
   }
 
-  // Linkage notes collect the AGENTS.md enumeration fallbacks plus the
+  // Linkage notes collect the agentic enumeration notes plus the
   // linkage/count-truth notes below; declared here so the paths below push to a
   // defined array (no temporal-dead-zone ReferenceError).
   const linkageNotes = [...agenticNotes];
