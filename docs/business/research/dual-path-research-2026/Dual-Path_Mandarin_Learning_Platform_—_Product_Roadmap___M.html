@@ -1,0 +1,2584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="carbon">
+  <title>Dual-Path Mandarin Learning Platform — Product Roadmap &amp; Milestone Tracker</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Carbon Page and surfaces */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+
+      /* Ink */
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      /* Rules */
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      /* Accents */
+      --primary: #0f62fe;
+      --primary-hover: #0353e9;
+      --on-primary: #ffffff;
+      --primary-container: #d0e2ff;
+      --on-primary-container: #161616;
+      --secondary: #6f6f6f;
+      --tertiary: #198038;
+      --error: #da1e28;
+      --on-error: #ffffff;
+
+      /* Semantic & tag containers (Carbon-aligned, AA contrast with --on-surface) */
+      --positive: #198038;
+      --positive-container: #defbe6;
+      --warning: #735300;
+      --warning-container: #fcf4d6;
+      --warning-bar: #b28600;
+      --error-container: #fff1f1;
+      --purple-container: #e8daff;
+      --teal-container: #d9fbfb;
+      --magenta-container: #ffd6e8;
+
+      /* Data series */
+      --data-1: #0f62fe;
+      --data-2: #6929c4;
+      --data-3: #005d5d;
+      --data-4: #9f1853;
+      --data-context: #8d8d8d;
+
+      /* Fonts */
+      --font-headline: 'IBM Plex Sans', sans-serif;
+      --font-body: 'IBM Plex Sans', sans-serif;
+      --font-label: 'IBM Plex Mono', monospace;
+
+      /* Focus */
+      --focus: #0f62fe;
+
+      /* Type scale (Dashboard / Data Explorer) */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Style effects */
+      --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+      --shadow-2: 0 4px 12px rgb(0 0 0 / 0.12);
+      --rule: 1px solid var(--outline-variant);
+      --rule-strong: 2px solid var(--on-surface);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+      --status-bar-done: 3px solid var(--positive);
+      --status-bar-active: 3px solid var(--primary);
+      --status-bar-warn: 3px solid var(--warning-bar);
+      --status-bar-error: 3px solid var(--error);
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    button, input, select, textarea { font-family: inherit; }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1320px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Carbon Typography helpers */
+    .label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--on-surface-variant);
+      display: block;
+    }
+    .mono {
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+    .headline-display {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 300;
+      line-height: 1.18;
+      letter-spacing: 0;
+      margin: 0;
+    }
+    .headline-display strong { font-weight: 600; }
+    .section-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 300;
+      line-height: 1.25;
+      margin: 0;
+    }
+    .section-title strong { font-weight: 600; }
+    .small-heading {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      line-height: 1.3;
+      margin: 0;
+    }
+
+    /* Header & Top Action Bar */
+    .masthead {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-md) var(--space-xl);
+      align-items: end;
+      padding-bottom: var(--space-lg);
+      border-bottom: var(--rule);
+    }
+    .masthead-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm) var(--space-md);
+      margin-bottom: var(--space-xs);
+    }
+    .masthead-sub {
+      margin: var(--space-sm) 0 0 0;
+      color: var(--on-surface-variant);
+      max-width: 68ch;
+      font-size: var(--body-size);
+    }
+    .masthead-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    /* Buttons (Carbon: square, left-aligned label, 40px row height) */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg) var(--space-sm) var(--space-md);
+      border-radius: 0;
+      border: 1px solid transparent;
+      font-size: 0.875rem;
+      font-weight: 400;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+      text-align: left;
+      white-space: nowrap;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+    .btn-secondary {
+      background: var(--background);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn-secondary:hover {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .btn-ghost {
+      background: var(--surface-container);
+      color: var(--on-surface);
+      border-color: var(--outline-variant);
+    }
+    .btn-ghost:hover {
+      background: var(--surface-container-high);
+    }
+    .btn-danger-armed {
+      background: var(--error);
+      color: var(--on-error);
+      border-color: var(--error);
+    }
+    .btn-compact {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-md);
+      font-size: 0.8125rem;
+    }
+    .btn svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    /* Tags & Status Pills (Carbon: --rounded-full 24px pills for tags only) */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      height: 24px;
+      padding: 0 var(--space-sm);
+      border-radius: var(--rounded-full);
+      font-size: 0.75rem;
+      font-weight: 500;
+      line-height: 1;
+      white-space: nowrap;
+      color: var(--on-surface);
+      background: var(--surface-container-high);
+    }
+    .tag-core { background: var(--primary-container); color: var(--on-primary-container); }
+    .tag-hsk { background: var(--purple-container); color: var(--on-surface); }
+    .tag-casual { background: var(--teal-container); color: var(--on-surface); }
+    .tag-bridge { background: var(--magenta-container); color: var(--on-surface); }
+    .tag-done { background: var(--positive-container); color: var(--on-surface); }
+    .tag-progress { background: var(--primary-container); color: var(--on-primary-container); }
+    .tag-warn { background: var(--warning-container); color: var(--on-surface); }
+    .tag-blocked { background: var(--error-container); color: var(--on-surface); }
+    .tag-neutral { background: var(--surface-container-high); color: var(--on-surface); }
+
+    /* Inline status notification strip */
+    .status-banner {
+      background: var(--surface-container);
+      border-left: var(--status-bar-done);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      font-size: 0.875rem;
+    }
+    .status-banner.is-info { border-left: var(--status-bar-active); }
+    .status-banner.is-warn { border-left: var(--status-bar-warn); }
+
+    /* KPI Strip (4 flat gray tiles, 2px blue indicator on key tile) */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .kpi-tile {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+    .kpi-tile.is-indicated {
+      border-bottom: var(--indicator);
+    }
+    .kpi-value {
+      font-family: var(--font-label);
+      font-size: clamp(1.5rem, 1.2rem + 0.9vw, 2rem);
+      font-weight: 300;
+      line-height: 1.15;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi-sub {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: var(--surface-container-high);
+      margin-top: var(--space-xs);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+    .progress-fill.is-done { background: var(--positive); }
+
+    /* Section Header */
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-sm) var(--space-md);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--rule);
+      margin-bottom: var(--space-md);
+    }
+
+    /* Stage 0-7 Lifecycle Pipeline Rail */
+    .pipeline-zones {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 1.6fr) minmax(0, 2.4fr);
+      gap: var(--space-md);
+    }
+    .zone-box {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .zone-box.zone-mvp {
+      background: var(--surface-container);
+      border-top: var(--indicator);
+    }
+    .zone-box.zone-post {
+      background: var(--surface-container);
+      border-top: 2px solid var(--outline);
+    }
+    .zone-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-xs);
+      border-bottom: var(--rule);
+    }
+    .stage-rail {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+      gap: var(--space-xs);
+    }
+    .stage-node {
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      padding: var(--space-sm);
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-xs);
+      min-height: 92px;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .stage-node:hover {
+      background: var(--surface-container-high);
+    }
+    .stage-node.is-selected {
+      border-color: var(--primary);
+      border-bottom: var(--indicator);
+      background: var(--primary-container);
+    }
+    .stage-node-title {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      line-height: 1.25;
+      color: var(--on-surface);
+    }
+    .stage-node-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+
+    /* Filter Bar */
+    .filter-panel {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr)) auto;
+      gap: var(--space-sm) var(--space-md);
+      align-items: end;
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-control {
+      height: 40px;
+      background: var(--background);
+      border: 0;
+      border-bottom: var(--field-rule);
+      border-radius: var(--rounded) var(--rounded) 0 0;
+      padding: 0 var(--space-md);
+      font-size: 0.875rem;
+      color: var(--on-surface);
+      width: 100%;
+    }
+    select.field-control {
+      padding-right: var(--space-xl);
+      cursor: pointer;
+    }
+    .field-control:focus {
+      border-bottom: 2px solid var(--primary);
+    }
+
+    /* Track Filter Chip Bar */
+    .track-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0;
+      border-bottom: var(--rule);
+    }
+    .track-tab {
+      background: transparent;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      font-size: 0.875rem;
+      font-weight: 400;
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      transition: color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    .track-tab:hover {
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+    .track-tab.is-active {
+      border-bottom: var(--indicator);
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+
+    /* Pre-coding Stage 0-4 Grid */
+    .precoding-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .precoding-card {
+      background: var(--surface-container);
+      border-left: var(--status-bar-done);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .precoding-card ul {
+      margin: 0;
+      padding-left: var(--space-md);
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+    .precoding-card li + li {
+      margin-top: var(--space-xs);
+    }
+
+    /* Stage 5 Sprint Blocks & MVP Milestone Table */
+    .sprint-block {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .sprint-block-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm) var(--space-md);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--rule);
+    }
+    .sprint-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .milestone-table-wrap {
+      overflow-x: auto;
+      background: var(--background);
+    }
+    table.milestone-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.875rem;
+    }
+    table.milestone-table thead th {
+      background: var(--surface-container-high);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface);
+      padding: var(--space-sm) var(--space-md);
+      white-space: nowrap;
+      border-bottom: var(--rule);
+    }
+    table.milestone-table tbody tr.item-row {
+      border-bottom: var(--rule);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    table.milestone-table tbody tr.item-row:nth-child(4n+3),
+    table.milestone-table tbody tr.item-row:nth-child(4n+4) {
+      background: var(--surface-container-low);
+    }
+    table.milestone-table tbody tr.item-row:hover {
+      background: var(--primary-container);
+    }
+    table.milestone-table td {
+      padding: var(--space-sm) var(--space-md);
+      vertical-align: top;
+    }
+    .item-id {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 0.8125rem;
+      white-space: nowrap;
+      color: var(--on-surface);
+    }
+    .item-title {
+      font-weight: 600;
+      color: var(--on-surface);
+      margin-bottom: var(--space-xs);
+    }
+    .item-desc {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      max-width: 60ch;
+    }
+    .status-control-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      min-width: 148px;
+    }
+    .status-select {
+      height: 36px;
+      background: var(--surface-container);
+      border: 0;
+      border-bottom: var(--field-rule);
+      padding: 0 var(--space-sm);
+      font-size: 0.8125rem;
+      color: var(--on-surface);
+      cursor: pointer;
+    }
+    .status-cycle-btn {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+      border: 1px solid var(--outline-variant);
+      background: var(--background);
+      color: var(--on-surface);
+      font-size: 0.75rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+    .status-cycle-btn:hover {
+      background: var(--surface-container-high);
+    }
+
+    /* Expandable Detail Row */
+    .detail-row {
+      background: var(--surface-container-high);
+      border-bottom: var(--rule);
+    }
+    .detail-row[hidden] {
+      display: none;
+    }
+    .detail-inner {
+      padding: var(--space-md);
+      display: grid;
+      grid-template-columns: 2fr 1.2fr;
+      gap: var(--space-md);
+    }
+    .detail-list {
+      margin: var(--space-xs) 0 0 0;
+      padding-left: var(--space-md);
+      font-size: 0.8125rem;
+      color: var(--on-surface);
+    }
+    .detail-list li + li {
+      margin-top: var(--space-xs);
+    }
+    .note-textarea {
+      width: 100%;
+      min-height: 68px;
+      background: var(--background);
+      border: 0;
+      border-bottom: var(--field-rule);
+      padding: var(--space-sm);
+      font-size: 0.8125rem;
+      color: var(--on-surface);
+      resize: vertical;
+    }
+
+    /* Post-MVP Boundary Separator */
+    .boundary-divider {
+      border-top: var(--rule-strong);
+      padding-top: var(--space-lg);
+      margin-top: var(--space-sm);
+    }
+    .boundary-banner {
+      background: var(--surface-container);
+      border-left: 3px solid var(--on-surface);
+      padding: var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+    }
+    .post-mvp-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+      gap: var(--space-md);
+    }
+    .stage-panel {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .stage-panel .layer-card {
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .stage-panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--rule);
+    }
+
+    /* Skill-Weighting & HSK 3.0 Analytics Grid */
+    .analytics-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-md);
+    }
+    .chart-panel {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .chart-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--rule);
+    }
+    .slider-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      min-width: 220px;
+    }
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .slider-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .chart-box {
+      background: var(--background);
+      padding: var(--space-md);
+      min-height: 320px;
+      position: relative;
+    }
+    .guardrail-callout {
+      background: var(--background);
+      border-left: var(--status-bar-done);
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.8125rem;
+    }
+    .guardrail-callout.is-warn {
+      border-left: var(--status-bar-error);
+    }
+
+    /* HSK 3.0 Syllabus Reference Table */
+    .ref-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8125rem;
+      background: var(--background);
+    }
+    .ref-table th {
+      background: var(--surface-container-high);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: var(--space-sm);
+      text-align: left;
+      border-bottom: var(--rule);
+    }
+    .ref-table th.num, .ref-table td.num {
+      text-align: right;
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+    .ref-table td {
+      padding: var(--space-sm);
+      border-bottom: var(--rule);
+    }
+    .ref-table tr.is-v1 {
+      background: var(--background);
+    }
+    .ref-table tr.is-stage7 {
+      background: var(--surface-container-low);
+    }
+
+    /* Footer / Sources note */
+    .sources-footer {
+      border-top: var(--rule);
+      padding-top: var(--space-md);
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .empty-state {
+      background: var(--surface-container);
+      padding: var(--space-xl);
+      border-left: var(--status-bar-warn);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      align-items: flex-start;
+    }
+
+    @media (max-width: 1024px) {
+      .pipeline-zones { grid-template-columns: 1fr; }
+      .filter-panel { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .analytics-grid { grid-template-columns: 1fr; }
+      .post-mvp-grid { grid-template-columns: 1fr; }
+      .detail-inner { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid { padding: var(--space-sm); gap: var(--space-md); }
+      .masthead { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: 1fr; }
+      .filter-panel { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+    <!-- Masthead -->
+    <header class="masthead">
+      <div>
+        <div class="masthead-meta">
+          <span class="label">Dual-Path Mandarin Learning Platform</span>
+          <span class="tag tag-done">Stages 0–4 Completed · Ready for Sprint 1 Kickoff</span>
+          <span class="tag tag-core mono">v1 MVP: 8 Sprints / 16 Weeks</span>
+        </div>
+        <h1 class="headline-display">Product Roadmap &amp; <strong>Milestone Tracker</strong></h1>
+        <p class="masthead-sub">
+          End-to-end delivery control across Pre-Coding Gates (Stages 0–4), the locked 17-item v1 MVP build (Stage 5: Standard HSK, Fast Casual &amp; Path-Switcher Bridge), Verification &amp; Launch (Stage 6), and the 5–9 Month Mid-Size Expansion (Stage 7).
+        </p>
+      </div>
+      <div class="masthead-actions">
+        <button type="button" class="btn btn-primary" onclick="exportRoadmapCSV()">
+          <i data-lucide="download" aria-hidden="true"></i>
+          <span>Export Milestones CSV</span>
+        </button>
+        <button type="button" id="reset-tracker-btn" class="btn btn-ghost" onclick="handleResetTracker(this)">
+          <i data-lucide="rotate-ccw" aria-hidden="true"></i>
+          <span>Reset Tracker</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Inline notification strip -->
+    <div id="tracker-feedback" class="status-banner is-info" role="status" aria-live="polite">
+      <span id="tracker-feedback-text">
+        Pre-coding Stages 0–4 signed off. Sprint 1–2 Foundation (MVP-01 through MVP-04) is queued for immediate kickoff.
+      </span>
+      <span class="mono" style="font-size: 0.75rem; color: var(--on-surface-variant);">
+        Target v1 Scope: HSK 3.0 Levels 1–2 + Top 200 Glue Words
+      </span>
+    </div>
+
+    <!-- Top-Line KPI Hierarchy -->
+    <section aria-label="Key delivery metrics" class="kpi-grid">
+      <div class="kpi-tile is-indicated">
+        <span class="label">Pre-Coding Gate Status</span>
+        <div class="kpi-value">5 / 5</div>
+        <div class="kpi-sub">Stages 0–4 completed · Ready for Sprint 1 kickoff</div>
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-fill is-done" style="width: 100%;"></div>
+        </div>
+      </div>
+
+      <div class="kpi-tile">
+        <span class="label">v1 MVP Backlog (Stage 5)</span>
+        <div class="kpi-value" id="kpi-mvp-completed">0 / 17</div>
+        <div class="kpi-sub" id="kpi-mvp-breakdown">0 completed · 0 in progress · 17 queued</div>
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-fill" id="kpi-mvp-bar" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <div class="kpi-tile">
+        <span class="label">Locked Build Cadence</span>
+        <div class="kpi-value">8 Sprints</div>
+        <div class="kpi-sub">16 weeks (2-week sprints) · MVP-01 to MVP-17</div>
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-fill" id="kpi-sprint-bar" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <div class="kpi-tile">
+        <span class="label">Post-MVP Horizon (Stages 6–7)</span>
+        <div class="kpi-value" id="kpi-post-count">9 Gates</div>
+        <div class="kpi-sub">4 launch gates (S6) + 5 expansion epics (S7, Mos 5–9)</div>
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-fill" id="kpi-post-bar" style="width: 0%;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Stage 0-7 Lifecycle Pipeline Rail -->
+    <section aria-labelledby="pipeline-heading">
+      <div class="section-head">
+        <div>
+          <span class="label">End-to-End Product Lifecycle (Stages 0–7)</span>
+          <h2 id="pipeline-heading" class="section-title">Stage Gate Overview &amp; <strong>v1 MVP Boundary</strong></h2>
+        </div>
+        <button type="button" class="btn btn-ghost btn-compact" onclick="selectStageFilter('all')">
+          Show All Stages (0–7)
+        </button>
+      </div>
+
+      <div class="pipeline-zones">
+        <!-- Zone A: Stages 0-4 Completed -->
+        <div class="zone-box">
+          <div class="zone-header">
+            <span class="label">Pre-Coding Gates · Stages 0–4</span>
+            <span class="tag tag-done">5 / 5 Completed</span>
+          </div>
+          <div class="stage-rail" id="rail-precoding"></div>
+        </div>
+
+        <!-- Zone B: Stage 5 v1 MVP -->
+        <div class="zone-box zone-mvp">
+          <div class="zone-header">
+            <span class="label">v1 MVP Execution · Stage 5</span>
+            <span class="tag tag-progress" id="rail-s5-tag">Sprint 1 Ready</span>
+          </div>
+          <div class="stage-rail" id="rail-mvp"></div>
+        </div>
+
+        <!-- Zone C: Stage 6 & 7 Post-MVP -->
+        <div class="zone-box zone-post">
+          <div class="zone-header">
+            <span class="label">Post-MVP · Stages 6–7</span>
+            <span class="tag tag-neutral">Separated Scope</span>
+          </div>
+          <div class="stage-rail" id="rail-post"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Track Tabs + Multi-Facet Filter Bar -->
+    <section aria-labelledby="filters-heading">
+      <div class="section-head">
+        <div>
+          <span class="label">Interactive Filtering &amp; Scope Controls</span>
+          <h2 id="filters-heading" class="section-title">Track &amp; Sprint <strong>Explorer</strong></h2>
+        </div>
+        <div class="mono" style="font-size: 0.8125rem; color: var(--on-surface-variant);" id="visible-count-readout">
+          Showing all milestones
+        </div>
+      </div>
+
+      <!-- Track Tabs -->
+      <div class="track-tabs" role="tablist" aria-label="Filter by product track">
+        <button type="button" class="track-tab is-active" data-track="all" onclick="setTrackFilter('all')">
+          All Tracks
+        </button>
+        <button type="button" class="track-tab" data-track="Core Platform" onclick="setTrackFilter('Core Platform')">
+          Core Platform
+        </button>
+        <button type="button" class="track-tab" data-track="Standard HSK" onclick="setTrackFilter('Standard HSK')">
+          Standard HSK
+        </button>
+        <button type="button" class="track-tab" data-track="Fast Casual" onclick="setTrackFilter('Fast Casual')">
+          Fast Casual
+        </button>
+        <button type="button" class="track-tab" data-track="Path Bridge" onclick="setTrackFilter('Path Bridge')">
+          Path-Switcher Bridge
+        </button>
+      </div>
+
+      <!-- Multi-Facet Controls -->
+      <div class="filter-panel">
+        <div class="field-group">
+          <label for="filter-stage" class="label">Stage / Scope</label>
+          <select id="filter-stage" class="field-control" onchange="applyFilterControls()">
+            <option value="all">All Stages (0–7)</option>
+            <option value="precoding">Stages 0–4: Pre-Coding (Completed)</option>
+            <option value="stage5">Stage 5: v1 MVP (Sprints 1–8)</option>
+            <option value="stage6">Stage 6: Verification &amp; Launch</option>
+            <option value="stage7">Stage 7: 5–9 Mo Expansion</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="filter-sprint" class="label">v1 Sprint Block</label>
+          <select id="filter-sprint" class="field-control" onchange="applyFilterControls()">
+            <option value="all">All Sprint Blocks</option>
+            <option value="S1-2">Sprints 1–2 · Foundation</option>
+            <option value="S3-5">Sprints 3–5 · Dual-Track Loops</option>
+            <option value="S6-7">Sprints 6–7 · Month-4 Pivot &amp; Bridge</option>
+            <option value="S8">Sprint 8 · Release Readiness</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="filter-track" class="label">Product Track</label>
+          <select id="filter-track" class="field-control" onchange="applyFilterControls()">
+            <option value="all">All Tracks</option>
+            <option value="Core Platform">Core Platform</option>
+            <option value="Standard HSK">Standard HSK</option>
+            <option value="Fast Casual">Fast Casual</option>
+            <option value="Path Bridge">Path Bridge</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="filter-status" class="label">Milestone Status</label>
+          <select id="filter-status" class="field-control" onchange="applyFilterControls()">
+            <option value="all">All Statuses</option>
+            <option value="Not Started">Not Started</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Completed">Completed</option>
+            <option value="Blocked">Blocked</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="filter-search" class="label">Search ID, Screen or Keyword</label>
+          <input id="filter-search" type="text" class="field-control" placeholder="e.g. MVP-08, S-11, HSK 3.0…" oninput="applyFilterControls()">
+        </div>
+
+        <button type="button" class="btn btn-secondary" style="height: 40px; min-height: 40px;" onclick="clearAllFilters()">
+          Clear Filters
+        </button>
+      </div>
+    </section>
+
+    <!-- Pre-Coding Stages 0-4 Sign-off Ledger -->
+    <section id="section-precoding" aria-labelledby="precoding-heading">
+      <div class="section-head">
+        <div>
+          <span class="label">Stages 0–4 · Pre-Coding Sign-Off Ledger</span>
+          <h2 id="precoding-heading" class="section-title">Completed Foundation &amp; <strong>Kickoff Readiness</strong></h2>
+        </div>
+        <span class="tag tag-done">All 5 Gates Approved</span>
+      </div>
+      <div class="precoding-grid" id="precoding-cards-container"></div>
+    </section>
+
+    <!-- Stage 5: Locked 8-Sprint (16-Week) v1 MVP Backlog -->
+    <section id="section-stage5" aria-labelledby="stage5-heading">
+      <div class="section-head">
+        <div>
+          <span class="label">Stage 5 · Locked v1 MVP Execution (Weeks 1–16)</span>
+          <h2 id="stage5-heading" class="section-title">8-Sprint v1 MVP Backlog <strong>(MVP-01 through MVP-17)</strong></h2>
+        </div>
+        <div class="mono" style="font-size: 0.8125rem; color: var(--on-surface-variant);" id="stage5-summary-counter">
+          0 / 17 Completed
+        </div>
+      </div>
+
+      <div id="sprint-blocks-container" style="display: flex; flex-direction: column; gap: var(--space-md);"></div>
+    </section>
+
+    <!-- Empty state when filters return 0 items across visible sections -->
+    <div id="filter-empty-state" class="empty-state" hidden>
+      <div class="small-heading">No milestones match the active filters</div>
+      <p style="margin: 0; color: var(--on-surface-variant);">
+        Your current combination of Stage, Sprint Block, Track, Status, or Search query returned zero items.
+      </p>
+      <button type="button" class="btn btn-primary btn-compact" onclick="clearAllFilters()">
+        Reset Active Filters
+      </button>
+    </div>
+
+    <!-- Separated Scope: Stage 6 & Stage 7 -->
+    <section id="section-post-mvp" class="boundary-divider" aria-labelledby="post-mvp-heading">
+      <div class="boundary-banner">
+        <div>
+          <span class="label">Strict Scope Boundary · Excluded from v1 MVP (Weeks 1–16)</span>
+          <h2 id="post-mvp-heading" class="section-title">Stage 6 (Launch) &amp; <strong>Stage 7 (5–9 Month Mid-Size Expansion)</strong></h2>
+        </div>
+        <span class="tag tag-neutral">Separated from MVP-01..17</span>
+      </div>
+
+      <div class="post-mvp-grid" style="margin-top: var(--space-md);">
+        <!-- Stage 6 -->
+        <div id="panel-stage6" class="stage-panel">
+          <div class="stage-panel-head">
+            <div>
+              <span class="label">Stage 6 · Verification &amp; Launch</span>
+              <h3 class="small-heading">Production Cutover &amp; Gated Release</h3>
+            </div>
+            <span class="tag tag-neutral" id="stage6-counter">0 / 4 Completed</span>
+          </div>
+          <div id="stage6-list" style="display: flex; flex-direction: column; gap: var(--space-sm);"></div>
+        </div>
+
+        <!-- Stage 7 -->
+        <div id="panel-stage7" class="stage-panel" style="border-top: 2px solid var(--data-2);">
+          <div class="stage-panel-head">
+            <div>
+              <span class="label">Stage 7 · Post-Launch &amp; Months 5–9 Mid-Size Expansion</span>
+              <h3 class="small-heading">HSK 3–4, Bidirectional Bridge &amp; Advanced Engines</h3>
+            </div>
+            <span class="tag tag-neutral" id="stage7-counter">0 / 5 Completed</span>
+          </div>
+          <div id="stage7-list" style="display: flex; flex-direction: column; gap: var(--space-sm);"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Visual Skill-Weighting Comparison & HSK 3.0 Alignment -->
+    <section aria-labelledby="analytics-heading">
+      <div class="section-head">
+        <div>
+          <span class="label">Pedagogical Architecture &amp; Guardrail Modeling</span>
+          <h2 id="analytics-heading" class="section-title">Skill-Weighting Comparison <strong>Across Tracks</strong></h2>
+        </div>
+        <span class="mono" style="font-size: 0.75rem; color: var(--on-surface-variant);">
+          Grounded in HSK 3.0 (Nov 2025 Syllabus) &amp; Dual-Path Architecture
+        </span>
+      </div>
+
+      <div class="analytics-grid">
+        <!-- Chart Panel -->
+        <div class="chart-panel">
+          <div class="chart-controls">
+            <div>
+              <h3 class="small-heading">Track Skill Allocation &amp; Speaking Guardrail</h3>
+              <span class="label" id="chart-unit-label">Share of Weekly Study Time (% Split)</span>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: var(--space-md); align-items: flex-end;">
+              <div class="field-group">
+                <label for="chart-mode-select" class="label">Display Unit</label>
+                <select id="chart-mode-select" class="field-control" style="height: 36px;" onchange="updateSkillChart()">
+                  <option value="percent">Percentage Mix (%)</option>
+                  <option value="hours">Weekly Study Hours (hrs/wk)</option>
+                </select>
+              </div>
+              <div class="slider-wrap">
+                <label for="weekly-hours-slider" class="label">
+                  Learner Pace: <span id="weekly-hours-readout" class="mono">7.0 hrs/wk</span>
+                </label>
+                <div class="slider-row">
+                  <input type="range" id="weekly-hours-slider" min="3" max="15" step="0.5" value="7" oninput="syncHoursFromSlider(this.value)">
+                  <input type="number" id="weekly-hours-number" min="3" max="15" step="0.5" value="7" class="field-control" style="width: 72px; height: 36px; padding: 0 var(--space-sm);" aria-label="Weekly study hours numeric input" oninput="syncHoursFromNumber(this.value)">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="chart-box">
+            <canvas id="skillWeightingChart"></canvas>
+          </div>
+
+          <div id="guardrail-status-box" class="guardrail-callout">
+            <strong>Speaking Guardrail Check (MVP-08):</strong> Loading calculation…
+          </div>
+        </div>
+
+        <!-- Track Matrix + HSK 3.0 Syllabus Table -->
+        <div class="chart-panel">
+          <div>
+            <h3 class="small-heading">HSK 3.0 Syllabus Scope: v1 MVP vs. Stage 7 Expansion</h3>
+            <span class="label">Cumulative Nov 2025 Syllabus Targets (Silk Mandarin / HSKTest.ai)</span>
+          </div>
+
+          <div style="overflow-x: auto;">
+            <table class="ref-table">
+              <thead>
+                <tr>
+                  <th>Level &amp; Scope</th>
+                  <th class="num">Words</th>
+                  <th class="num">Grammar</th>
+                  <th class="num">Recog. Chars</th>
+                  <th class="num">Write Chars</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="is-v1">
+                  <td><strong>HSK 1</strong> <span class="tag tag-core">v1 MVP</span></td>
+                  <td class="num">300</td>
+                  <td class="num">70</td>
+                  <td class="num">246</td>
+                  <td class="num">—*</td>
+                </tr>
+                <tr class="is-v1">
+                  <td><strong>HSK 2</strong> <span class="tag tag-core">v1 MVP</span></td>
+                  <td class="num">500</td>
+                  <td class="num">148</td>
+                  <td class="num">371</td>
+                  <td class="num">100*</td>
+                </tr>
+                <tr class="is-stage7">
+                  <td><strong>HSK 3</strong> <span class="tag tag-neutral">Stage 7</span></td>
+                  <td class="num">1,000</td>
+                  <td class="num">244</td>
+                  <td class="num">655</td>
+                  <td class="num">250</td>
+                </tr>
+                <tr class="is-stage7">
+                  <td><strong>HSK 4</strong> <span class="tag tag-neutral">Stage 7</span></td>
+                  <td class="num">2,000</td>
+                  <td class="num">339</td>
+                  <td class="num">1,096</td>
+                  <td class="num">400</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p style="margin: 0; font-size: 0.75rem; color: var(--on-surface-variant);">
+            *HSK 3.0 assigns a single shared 100-character writing list across Levels 1–2. In v1 Standard HSK (MVP-06), character exposure enforces an 80% recognition / 20% writing split across that 100-char subset; Fast Casual enforces 0% handwriting even post-Month-4 pivot.
+          </p>
+
+          <div style="border-top: var(--rule); padding-top: var(--space-sm);">
+            <h4 class="small-heading" style="font-size: 0.9375rem; margin-bottom: var(--space-xs);">Track Mechanics &amp; Carryover Rules</h4>
+            <div style="display: grid; gap: var(--space-xs); font-size: 0.8125rem;">
+              <div style="background: var(--background); padding: var(--space-sm); border-left: 3px solid var(--data-2);">
+                <strong>Standard HSK (v1):</strong> 40–50% Listening/Speaking · 40–45% Reading/Vocab · 10–15% Writing (trace &amp; self-grade) + 2+ hrs/wk speaking guardrail.
+              </div>
+              <div style="background: var(--background); padding: var(--space-sm); border-left: 3px solid var(--data-3);">
+                <strong>Fast Casual (v1):</strong> 80% Listening/Speaking · 20% Digital Reading (Pinyin-first Wks 1–12 → Clean Hanzi + tap-to-reveal + typing at Month 4) · 0% Handwriting.
+              </div>
+              <div style="background: var(--background); padding: var(--space-sm); border-left: 3px solid var(--data-4);">
+                <strong>Path-Switcher Bridge (v1):</strong> Unidirectional Fast Casual → HSK 1–2 via Carryover Summary (<code>S-11</code>) and 4-Tier Gap Queue (<code>S-12A</code>). Bidirectional switching deferred to Stage 7.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sources & Grounding Note -->
+    <footer class="sources-footer">
+      <span>
+        Grounded in HSK 3.0 (Nov 2025 Syllabus) data from Silk Mandarin, Literate Chinese, and HSKTest.ai; learner pain points &amp; tool comparisons from r/ChineseLanguage, Hacking Chinese, HanYuAce, and Hanzi Express; SDLC &amp; discovery lifecycle frameworks from SDS USA, Agency Partner Interactive, iMarwar, Disrupsoft, Asana, and Atlassian.
+      </span>
+      <span class="mono">State synced via Gemini Notebook App API</span>
+    </footer>
+  </main>
+
+  <api-shim></api-shim>
+  <script>
+    // =========================================================================
+    // DATA DEFINITIONS (All strings use backtick template literals for safety)
+    // =========================================================================
+
+    const PRECODING_STAGES = [
+      {
+        stageNum: 0,
+        code: `STAGE 0`,
+        title: `Problem & Learner Research`,
+        status: `Completed`,
+        owner: `Product & Pedagogy`,
+        summary: `Synthesized Reddit r/ChineseLanguage and non-Reddit learner evidence on "Mute Chinese" syndrome, Pinyin-only Month-4 ceilings, and HSK 3.0 recognition vs. handwriting splits.`,
+        deliverables: [
+          `Validated 700-char recognition trap (78% text coverage ≠ spoken fluency)`,
+          `Documented <300ms real-time conversational latency gap vs. passive HSK testing`,
+          `Confirmed HSK 3.0 split: 3,088 recognition vs. 1,200 writing (100 shared L1–2)`,
+          `Mapped 4–6 app fragmentation (Hanly, Pleco, DuChinese, Anki, Skritter, iTalki)`
+        ]
+      },
+      {
+        stageNum: 1,
+        code: `STAGE 1`,
+        title: `Discovery & Product Scoping`,
+        status: `Completed`,
+        owner: `Product Management`,
+        summary: `Locked the v1 MVP scope to 17 backlog items (MVP-01 through MVP-17) over 8 two-week sprints, cleanly separating Stage 6 launch and Stage 7 mid-size expansion.`,
+        deliverables: [
+          `Vision & Scope Doc: Dual-path architecture (Standard HSK + Fast Casual + Bridge)`,
+          `Locked v1 syllabus boundary: HSK 1–2 (500 words) + Top 200 spoken glue words`,
+          `Deferred HSK 3–4, bidirectional switch, 60fps strokes & speech scoring to Stage 7`,
+          `Defined Month 3–4 Pinyin-wall churn and CR/PS KPIs`
+        ]
+      },
+      {
+        stageNum: 2,
+        code: `STAGE 2`,
+        title: `UX/UI Design & Prototype`,
+        status: `Completed`,
+        owner: `Product Design`,
+        summary: `Validated clickable wireframes and user flows for onboarding routing, daily loops, Month-4 literacy pivot, and Path-Switcher Bridge screens S-11, S-12A, and S-12B.`,
+        deliverables: [
+          `Goal-Based Onboarding Router & Shared Pinyin/Tone-Pair Gate flows`,
+          `Standard HSK trace-and-self-grade canvas & speaking prompt drawer`,
+          `Fast Casual tap-to-lookup reader & Month-4 clean Hanzi reveal UI`,
+          `Path-Switcher Carryover Summary (S-11), 4-Tier Gap Queue (S-12A) & Admin (S-12B)`
+        ]
+      },
+      {
+        stageNum: 3,
+        code: `STAGE 3`,
+        title: `Architecture & Data Modeling`,
+        status: `Completed`,
+        owner: `Systems Architecture`,
+        summary: `Finalized canonical LanguageItem + 4-state UserItemState database schema, RBAC model, telemetry pipeline contracts, and feature-flag specification.`,
+        deliverables: [
+          `Canonical LanguageItem model (char, compound word, tone-pair, glue-word tags)`,
+          `4-state UserItemState machine (Unseen → Learning → Recognized → Productive)`,
+          `Learner vs. Admin RBAC matrix for S-12B Admin Console`,
+          `Event schema for Completion Rate (CR), Persistence Score (PS) & churn telemetry`
+        ]
+      },
+      {
+        stageNum: 4,
+        code: `STAGE 4`,
+        title: `Technical Setup & Kickoff Gate`,
+        status: `Completed`,
+        owner: `Engineering Lead`,
+        summary: `Provisioned repositories, CI/CD pipelines, staging environment, and locked Sprint 1–8 execution tickets. All pre-coding gates signed off for Sprint 1 kickoff.`,
+        deliverables: [
+          `Monorepo, automated CI test suite & staging deployment environment`,
+          `Feature-flag service provisioned for Sprint 8 soft-launch cutover`,
+          `Seed pipeline validated for HSK 1–2 & Top 200 glue-word JSON manifests`,
+          `Sprint 1–2 backlog groomed and ready for immediate kickoff`
+        ]
+      }
+    ];
+
+    const STAGE_PIPELINE_NODES = [
+      { id: `S0`, stageKey: `precoding`, code: `Stage 0`, title: `Problem Research`, status: `Completed`, zone: `precoding` },
+      { id: `S1`, stageKey: `precoding`, code: `Stage 1`, title: `Discovery & Scope`, status: `Completed`, zone: `precoding` },
+      { id: `S2`, stageKey: `precoding`, code: `Stage 2`, title: `UX/UI Prototype`, status: `Completed`, zone: `precoding` },
+      { id: `S3`, stageKey: `precoding`, code: `Stage 3`, title: `Architecture & Data`, status: `Completed`, zone: `precoding` },
+      { id: `S4`, stageKey: `precoding`, code: `Stage 4`, title: `Tech Setup & Gate`, status: `Completed`, zone: `precoding` },
+      { id: `S5`, stageKey: `stage5`, code: `Stage 5`, title: `v1 MVP (Sprints 1–8)`, status: `Sprint 1 Ready`, zone: `mvp` },
+      { id: `S6`, stageKey: `stage6`, code: `Stage 6`, title: `Verification & Launch`, status: `Post-Sprint 8`, zone: `post` },
+      { id: `S7`, stageKey: `stage7`, code: `Stage 7`, title: `5–9 Mo Expansion`, status: `Months 5–9`, zone: `post` }
+    ];
+
+    const SPRINT_BLOCKS = [
+      {
+        id: `S1-2`,
+        name: `Sprints 1–2 · Foundation`,
+        weeks: `Weeks 1–4`,
+        goal: `Establish shared canonical data model, HSK 1–2 + Top 200 glue-word corpus, Goal-Based Onboarding Router, and mandatory Pinyin & Tone-Pair Gate.`
+      },
+      {
+        id: `S3-5`,
+        name: `Sprints 3–5 · Dual-Track Daily Loops & Guardrails`,
+        weeks: `Weeks 5–10`,
+        goal: `Ship divergent Standard HSK (40–50/40–45/10–15, 80/20 recognition/writing, 2+ hr speaking guardrail) and Fast Casual (80/20/0 audio + tap-to-lookup reader) daily engines.`
+      },
+      {
+        id: `S6-7`,
+        name: `Sprints 6–7 · Month-4 Pivot & Path-Switcher Bridge`,
+        weeks: `Weeks 11–14`,
+        goal: `Prevent the Month-4 Pinyin ceiling via Week-4 rolling lag preview, clean Hanzi + tap-to-reveal Pinyin + typing pivot, and unidirectional Fast Casual → HSK 1–2 bridge (S-11 & S-12A).`
+      },
+      {
+        id: `S8`,
+        name: `Sprint 8 · Release Readiness`,
+        weeks: `Weeks 15–16`,
+        goal: `Harden Learner/Admin RBAC on S-12B Admin Console, verify KPI & Month 3–4 churn telemetry, execute E2E CR/PS verification, and enable feature-flagged soft launch.`
+      }
+    ];
+
+    const MVP_MILESTONES = [
+      // Sprints 1-2: Foundation
+      {
+        id: `MVP-01`,
+        stage: `stage5`,
+        sprint: `S1-2`,
+        sprintLabel: `Sprint 1–2 (Wks 1–4)`,
+        track: `Core Platform`,
+        title: `Canonical LanguageItem + 4-State UserItemState Schema`,
+        description: `Implement unified relational/document schema separating canonical lexical/character entities (LanguageItem) from per-learner mastery states (Unseen, Learning, Recognized, Productive).`,
+        acceptance: [
+          `Supports single chars, multi-char compounds, spoken phrases, and glue-word tags without duplication`,
+          `Tracks independent recognition vs. handwriting/production state transitions per user`,
+          `Enables lossless carryover queries for S-11 Path-Switcher calculations`
+        ],
+        surface: `Core DB & API v1`,
+        defaultStatus: `Not Started`
+      },
+      {
+        id: `MVP-02`,
+        stage: `stage5`,
+        sprint: `S1-2`,
+        sprintLabel: `Sprint 1–2 (Wks 1–4)`,
+        track: `Core Platform`,
+        title: `HSK 1–2 + Top 200 Glue-Word Dataset`,
+        description: `Ingest and validate curated HSK 3.0 Level 1–2 dataset (500 words, 371 recognition chars, 100 shared writing chars, 148 grammar points) merged with Top 200 high-frequency spoken glue words.`,
+        acceptance: [
+          `Cross-links all 500 HSK 1–2 words to their constituent 371 recognition characters`,
+          `Flags the exact 100-character HSK 3.0 shared Levels 1–2 writing subset`,
+          `Includes native-speed + learner-speed audio metadata for Top 200 glue words (yào, xiǎng, kěyǐ, question particles)`
+        ],
+        surface: `Content Seed & Manifest`,
+        defaultStatus: `Not Started`
+      },
+      {
+        id: `MVP-03`,
+        stage: `stage5`,
+        sprint: `S1-2`,
+        sprintLabel: `Sprint 1–2 (Wks 1–4)`,
+        track: `Core Platform`,
+        title: `Goal-Based Onboarding Router`,
+        description: `Route new learners at Day 0 into Standard HSK or Fast Casual based on exam/literacy intent, target travel/conversation timeline, and handwriting preference.`,
+        acceptance: [
+          `Explicitly surfaces trade-offs (12–24 mo balanced literacy vs. 4–8 mo spoken survival)`,
+          `Persists selected track and weekly study hour target to UserProfile`,
+          `Allows learners to preview both track loops before committing`
+        ],
+        surface: `Onboarding Flow`,
+        defaultStatus: `Not Started`
+      },
+      {
+        id: `MVP-04`,
+        stage: `stage5`,
+        sprint: `S1-2`,
+        sprintLabel: `Sprint 1–2 (Wks 1–4)`,
+        track: `Core Platform`,
+        title: `Shared Pinyin & Tone-Pair Gate`,
+        description: `Mandatory early pronunciation foundation covering all Pinyin initials/finals, 4 tones + neutral tone, and 20-combination tone-pair drills before track divergence.`,
+        acceptance: [
+          `Interactive audio discrimination & tone-pair minimal-pair verification`,
+          `Gates progression into track-specific loops until baseline tone accuracy threshold is met`,
+          `Shared asset reuse across both Standard HSK and Fast Casual tracks`
+        ],
+        surface: `Shared Gate Module`,
+        defaultStatus: `Not Started`
+      },
+      // Sprints 3-5: Dual-Track Daily Loops & Guardrails
+      {
+        id: `MVP-05`,
+        stage: `stage5`,
+        sprint: `S3-5`,
+        sprintLabel: `Sprint 3–5 (Wks 5–10)`,
+        track: `Standard HSK`,
+        title: `Standard HSK Daily Loop (40–50 / 40–45 / 10–15 Split)`,
+        description: `Build the Standard HSK daily session scheduler enforcing balanced skill weighting: 40–50% Listening & Speaking, 40–45% Reading & Vocabulary, and 10–15% Writing.`,
+        acceptance: [
+          `Daily queue dynamically balances audio/oral, reading/SRS, and writing blocks within target percentage bands`,
+          `Aligns grammar progression to HSK 3.0 Levels 1–2 (70 → 148 structures)`,
+          `Prevents flashcard-only passive grinding by locking speaking & reading blocks in sequence`
+        ],
+        surface: `Standard HSK Home & Loop`,
+        defaultStatus: `Not Started`
+      },
+      {
+        id: `MVP-06`,
+        stage: `stage5`,
+        sprint: `S3-5`,
+        sprintLabel: `Sprint 3–5 (Wks 5–10)`,
+        track: `Standard HSK`,
+        title: `80/20 Recognition vs. 100-Char HSK 3.0 Writing Subset`,
+        description: `Enforce HSK 3.0's recognition-vs-writing split in Standard HSK queues: 80% of character drills build recognition across 371 HSK 1–2 chars, while 20% target the 100-char writing subset.`,
+        acceptance: [
+          `Queues strictly separate recognition-only items from the 100-char handwriting pool`,
+          `Displays component/radical breakdowns to prevent rote memorization fatigue`,
+          `Tracks recognition vs. writing mastery independently in UserItemState`
+        ],
+        surface: `HSK SRS & Character Engine`,
+        defaultStatus: `Not Started`
+      },
+      {
+        id: `MVP-07`,
+        stage: `stage5`,
+        sprint: `S3-5`,
+        sprintLabel: `Sprint 3–5 (Wks 5–10)`,
+        track: `Standard HSK`,
+        title: `Guided Trace-and-Self-Grade Canvas`,
+        description: `Ship an HTML5/SVG guided stroke-trace and self-grade canvas for the 100-char writing subset (intentionally scoped to self-grading in v1; 60fps stroke validation deferred to Stage 7).`,
+        acceptance: [
+          `Renders step-by-step animated stroke order guides with ghost trace overlay`,
+          `Supports touch/pointer freehand drawing + side-by-side reference reveal for learner self-grading`,
+          `Logs self-grade pass/retry telemetry directly to UserItemState`
+        ],
+        surface: `Writing Canvas Component`,
+        defaultStatus: `Not Started`
+      },
+      {
+        id: `MVP-08`,
+        stage: `stage5`,
+        sprint: `S3-5`,
+        sprintLabel: `Sprint 3–5 (Wks 5–10)`,
+        track: `Standard HSK`,
+        title: `2+ Hrs/Week Speaking Guardrail Timer & Prompts`,
+        description: `Anti-"Mute Chinese" guardrail tracking active weekly spoken output against a 2+ hrs/week target via 15-minute structured oral prompts and curated external tutor links.`,
+        acceptance: [
+          `Tracks cumulative weekly speaking minutes across in-app 15-min oral prompts and logged external sessions`,
+          `Surfaces curated external tutor links (iTalki / Preply conversation prompts) inside weekly guardrail drawer`,
+          `Triggers proactive nudge when weekly spoken output falls below pace for 2+ hrs/week`
+        ],
+        surface: `Speaking Guardrail Drawer`,
+        defaultStatus: `Not Started`
+      },
+      {
+        id: `MVP-09`,
+        stage: `stage5`,
+        sprint: `S3-5`,
+        sprintLabel: `Sprint 3–5 (Wks 5–10)`,
+        track: `Fast Casual`,
+        title: `Fast Casual 80/20/0 Audio-First Daily Loop`,
+        description: `Implement the Fast Casual daily loop with 80% Listening & Speaking, 20% Digital Reading (Pinyin-first), and 0% Handwriting, prioritizing survival phrases and Top 200 glue words.`,
+        acceptance: [
+          `Delivers audio-first call-and-response chunks and natural spoken phrasing (e.g., nǐ chī le ma? over stiff textbook forms)`,
+          `Hard-enforces 0% handwriting tasks across all Fast Casual sessions`,
+          `Drives immediate conversational turn practice under timed response windows`
+        ],
+        surface: `Fast Casual Home & Audio Loop`,
+        defaultStatus: `Not Started`
+      },
+      {
+        id: `MVP-10`,
+        stage: `stage5`,
+        sprint: `S3-5`,
+        sprintLabel: `Sprint 3–5 (Wks 5–10)`,
+        track: `Fast Casual`,
+        title: `Tap-to-Lookup Comprehensible Reader`,
+        description: `Provide a bite-sized graded conversational reader with dual audio playback and instant tap-to-lookup glosses, Pinyin, and word-level breakdown.`,
+        acceptance: [
+          `Tap any word or phrase for instant floating definition, Pinyin with tone marks, and audio snippet`,
+          `Supports toggleable Pinyin display during Months 1–3 onboarding`,
+          `Allows 1-tap saving of unfamiliar spoken words into UserItemState active review`
+        ],
+        surface: `Graded Reader View`,
+        defaultStatus: `Not Started`
+      },
+      // Sprints 6-7: Month-4 Pivot & Path-Switcher Bridge
+      {
+        id: `MVP-11`,
+        stage: `stage5`,
+        sprint: `S6-7`,
+        sprintLabel: `Sprint 6–7 (Wks 11–14)`,
+        track: `Fast Casual`,
+        title: `Week-4 Rolling Lag Preview`,
+        description: `Launch an automated Week-4 diagnostic preview measuring Pinyin-only reliance and homophone confusion risk to prepare Fast Casual learners for the Month-4 character pivot.`,
+        acceptance: [
+          `Computes rolling 7-day Pinyin dependency ratio and homophone error clusters from Week 4 onward`,
+          `Previews upcoming Month-4 clean-Hanzi mode without abruptly breaking active streaks`,
+          `Surfaces personalized readiness indicator ahead of Week 12 literacy transition`
+        ],
+        surface: `Progress & Lag Diagnostic`,
+        defaultStatus: `Not Started`
+      },
+      {
+        id: `MVP-12`,
+        stage: `stage5`,
+        sprint: `S6-7`,
+        sprintLabel: `Sprint 6–7 (Wks 11–14)`,
+        track: `Fast Casual`,
+        title: `Month-4 Clean Hanzi + Tap-to-Reveal Pinyin + Pinyin Typing`,
+        description: `Execute the scheduled Month-4 literacy pivot in Fast Casual: hides default Pinyin rails in favor of clean Hanzi, tap-to-reveal Pinyin hints, and digital Pinyin keyboard typing (0% handwriting).`,
+        acceptance: [
+          `Removes continuous Pinyin furigana at Month 4 while keeping 1-tap Pinyin reveal available per token`,
+          `Adds Pinyin-to-Hanzi IME selection drills for digital messaging (WeChat/menus) with zero handwriting`,
+          `Logs Pinyin-reveal tap rate as a leading indicator of Month 3–4 churn risk`
+        ],
+        surface: `Reader & Pinyin-IME Drill`,
+        defaultStatus: `Not Started`
+      },
+      {
+        id: `MVP-13`,
+        stage: `stage5`,
+        sprint: `S6-7`,
+        sprintLabel: `Sprint 6–7 (Wks 11–14)`,
+        track: `Path Bridge`,
+        title: `Unidirectional Path-Switcher Bridge (S-11 & S-12A)`,
+        description: `Build the unidirectional Fast Casual → Standard HSK 1–2 bridge: Carryover Summary Screen (S-11) crediting spoken mastery and 4-Tier Gap Queue (S-12A) closing literacy/grammar deltas.`,
+        acceptance: [
+          `S-11 Carryover Summary computes exact credit from UserItemState (spoken lexicon + Top 200 glue overlap)`,
+          `S-12A Gap Queue sequences 4 tiers: (1) Missing HSK 1–2 Recognition Chars, (2) Core HSK Grammar, (3) Formal/Written HSK Lexicon, (4) Optional 100-Char Writing Ramp`,
+          `Strictly unidirectional (Fast Casual → HSK 1–2) in v1; preserves streaks and oral hours`
+        ],
+        surface: `Screens S-11 & S-12A`,
+        defaultStatus: `Not Started`
+      },
+      // Sprint 8: Release Readiness
+      {
+        id: `MVP-14`,
+        stage: `stage5`,
+        sprint: `S8`,
+        sprintLabel: `Sprint 8 (Wks 15–16)`,
+        track: `Core Platform`,
+        title: `Learner/Admin RBAC on S-12B Admin Console`,
+        description: `Implement strict role-based access control separating Learner sessions from Admin/Curriculum operator privileges on Admin Console screen S-12B.`,
+        acceptance: [
+          `Enforces server-side RBAC guards protecting S-12B dataset, HSK mapping, and feature-flag routes`,
+          `Provides audit log of curriculum edits, carryover weight changes, and flag toggles`,
+          `Verifies zero privilege-escalation paths from Learner tokens`
+        ],
+        surface: `Screen S-12B Admin Console`,
+        defaultStatus: `Not Started`
+      },
+      {
+        id: `MVP-15`,
+        stage: `stage5`,
+        sprint: `S8`,
+        sprintLabel: `Sprint 8 (Wks 15–16)`,
+        track: `Core Platform`,
+        title: `KPI & Month 3–4 Churn Telemetry Pipeline`,
+        description: `Instrument end-to-end event telemetry capturing Completion Rate (CR), Path-Switch / Persistence Score (PS), 2+ hr speaking compliance, and Month 3–4 Pinyin-pivot churn cohorts.`,
+        acceptance: [
+          `Tracks daily loop CR, speaking guardrail hit rate, and S-11/S-12A bridge conversion`,
+          `Segments retention cohorts around Week-4 lag preview and Month-4 clean-Hanzi pivot`,
+          `Surfaces real-time funnel metrics in S-12B telemetry view`
+        ],
+        surface: `Telemetry & S-12B Analytics`,
+        defaultStatus: `Not Started`
+      },
+      {
+        id: `MVP-16`,
+        stage: `stage5`,
+        sprint: `S8`,
+        sprintLabel: `Sprint 8 (Wks 15–16)`,
+        track: `Core Platform`,
+        title: `End-to-End CR/PS & Regression Verification`,
+        description: `Execute full E2E verification across onboarding routing, tone gate, dual-track loops, speaking timer, Month-4 pivot, and S-11/S-12A carryover calculations.`,
+        acceptance: [
+          `Automated E2E suite covers all 4 UserItemState transitions and S-11/S-12A tier generation`,
+          `Validates mobile touch targets for trace canvas and tap-to-lookup reader`,
+          `Zero P0/P1 defects remaining across CR/PS critical paths`
+        ],
+        surface: `QA & Staging Suite`,
+        defaultStatus: `Not Started`
+      },
+      {
+        id: `MVP-17`,
+        stage: `stage5`,
+        sprint: `S8`,
+        sprintLabel: `Sprint 8 (Wks 15–16)`,
+        track: `Core Platform`,
+        title: `Feature-Flagged Soft Launch Cutover`,
+        description: `Prepare production environment with granular feature flags for a controlled soft-launch cohort, including automated error monitoring and rollback procedures.`,
+        acceptance: [
+          `Per-feature flags active for Month-4 pivot, Path-Switcher Bridge, and speaking guardrail nudges`,
+          `Production health dashboards, alerting thresholds, and 1-click rollback runbook tested`,
+          `Ready for Stage 6 Verification & Launch sign-off`
+        ],
+        surface: `Prod Infra & Release Flags`,
+        defaultStatus: `Not Started`
+      }
+    ];
+
+    const STAGE6_ITEMS = [
+      {
+        id: `VER-01`,
+        stage: `stage6`,
+        track: `Core Platform`,
+        title: `Staging UAT & Pedagogical Sign-Off`,
+        description: `External Mandarin tutor and beta-learner acceptance testing across HSK 1–2 alignment, 15-min speaking prompts, and Fast Casual audio pacing.`,
+        defaultStatus: `Not Started`
+      },
+      {
+        id: `VER-02`,
+        stage: `stage6`,
+        track: `Path Bridge`,
+        title: `Carryover Accuracy & Lag Threshold Audit`,
+        description: `Verify S-11 carryover credit calculations and Week-4 / Month-4 pivot telemetry under realistic simulated 16-week learner histories.`,
+        defaultStatus: `Not Started`
+      },
+      {
+        id: `VER-03`,
+        stage: `stage6`,
+        track: `Core Platform`,
+        title: `Load, Security & RBAC Penetration Check`,
+        description: `Confirm S-12B Admin Console RBAC isolation, audio CDN caching latency, and API rate-limiting before opening public beta.`,
+        defaultStatus: `Not Started`
+      },
+      {
+        id: `VER-04`,
+        stage: `stage6`,
+        track: `Core Platform`,
+        title: `Gated v1 Production Launch & Rollback Drill`,
+        description: `Progressive cohort rollout (10% → 50% → 100%) monitored against CR, PS, and Month 3–4 retention baselines.`,
+        defaultStatus: `Not Started`
+      }
+    ];
+
+    const STAGE7_ITEMS = [
+      {
+        id: `EXP-01`,
+        stage: `stage7`,
+        track: `Standard HSK`,
+        title: `HSK 3–4 Curriculum Expansion (HSK 3.0)`,
+        description: `Scale dataset and grammar engine from HSK 1–2 (500 words) to HSK 3–4 (2,000 cumulative words, 1,096 recognition chars, 400 writing chars, 339 grammar points) with mandatory HSKK Level 3+ oral prep.`,
+        defaultStatus: `Not Started`
+      },
+      {
+        id: `EXP-02`,
+        stage: `stage7`,
+        track: `Path Bridge`,
+        title: `Bidirectional Path Switching (HSK ↔ Fast Casual)`,
+        description: `Extend v1's unidirectional bridge into full bidirectional switching so burned-out HSK learners can pivot into Fast Casual audio immersion while retaining character credit.`,
+        defaultStatus: `Not Started`
+      },
+      {
+        id: `EXP-03`,
+        stage: `stage7`,
+        track: `Standard HSK`,
+        title: `60fps Real-Time Stroke Validation Engine`,
+        description: `Upgrade v1's trace-and-self-grade canvas to real-time 60fps stroke direction, order, and proportion vector validation for the 400-character HSK 3–4 writing set.`,
+        defaultStatus: `Not Started`
+      },
+      {
+        id: `EXP-04`,
+        stage: `stage7`,
+        track: `Fast Casual`,
+        title: `Casual-Speed Speech Scoring & Regional Cadence`,
+        description: `Introduce real-time (<300ms latency) conversational speech scoring, tone-sandhi evaluation, and casual native-speed / Beijing erhua listening drills.`,
+        defaultStatus: `Not Started`
+      },
+      {
+        id: `EXP-05`,
+        stage: `stage7`,
+        track: `Core Platform`,
+        title: `Embedded Tutor Booking & Dual-Subtitle Media Player`,
+        description: `Replace external tutor links with native 1:1 tutor scheduling and embed a dual-subtitle (Hanzi + Pinyin + EN) C-drama/YouTube video player with 1-click SRS mining.`,
+        defaultStatus: `Not Started`
+      }
+    ];
+
+    // =========================================================================
+    // APPLICATION STATE (Persisted via window.notebookAppApi)
+    // =========================================================================
+
+    const VALID_STATUSES = [`Not Started`, `In Progress`, `Completed`, `Blocked`];
+
+    const appState = {
+      statuses: {},       // { [id]: 'Not Started' | 'In Progress' | 'Completed' | 'Blocked' }
+      notes: {},          // { [id]: string }
+      expandedIds: {},    // { [id]: boolean }
+      filters: {
+        stage: `all`,
+        sprint: `all`,
+        track: `all`,
+        status: `all`,
+        search: ``
+      },
+      weeklyHours: 7,
+      chartMode: `percent`
+    };
+
+    let skillChartInstance = null;
+
+    function getAllTrackableItems() {
+      return [...MVP_MILESTONES, ...STAGE6_ITEMS, ...STAGE7_ITEMS];
+    }
+
+    function initDefaultStatuses() {
+      getAllTrackableItems().forEach(function (item) {
+        if (!appState.statuses[item.id]) {
+          appState.statuses[item.id] = item.defaultStatus;
+        }
+      });
+    }
+
+    async function persistState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        try {
+          await window.notebookAppApi.setAppState({
+            statuses: appState.statuses,
+            notes: appState.notes,
+            expandedIds: appState.expandedIds,
+            filters: appState.filters,
+            weeklyHours: appState.weeklyHours,
+            chartMode: appState.chartMode
+          });
+        } catch (err) {
+          showFeedback(`State sync warning: changes active in session.`, `warn`);
+        }
+      }
+    }
+
+    async function loadPersistedState() {
+      initDefaultStatuses();
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            if (saved.statuses && typeof saved.statuses === `object`) {
+              Object.keys(saved.statuses).forEach(function (k) {
+                if (VALID_STATUSES.includes(saved.statuses[k])) {
+                  appState.statuses[k] = saved.statuses[k];
+                }
+              });
+            }
+            if (saved.notes && typeof saved.notes === `object`) {
+              appState.notes = saved.notes;
+            }
+            if (saved.expandedIds && typeof saved.expandedIds === `object`) {
+              appState.expandedIds = saved.expandedIds;
+            }
+            if (saved.filters && typeof saved.filters === `object`) {
+              appState.filters = Object.assign({}, appState.filters, saved.filters);
+            }
+            if (typeof saved.weeklyHours === `number`) {
+              appState.weeklyHours = saved.weeklyHours;
+            }
+            if (saved.chartMode === `percent` || saved.chartMode === `hours`) {
+              appState.chartMode = saved.chartMode;
+            }
+          }
+        } catch (err) {
+          // Graceful fallback to defaults
+        }
+      }
+    }
+
+    function showFeedback(message, tone) {
+      const box = document.getElementById(`tracker-feedback`);
+      const text = document.getElementById(`tracker-feedback-text`);
+      if (!box || !text) return;
+      box.classList.remove(`is-info`, `is-warn`);
+      if (tone === `warn`) {
+        box.classList.add(`is-warn`);
+      } else if (tone === `info`) {
+        box.classList.add(`is-info`);
+      }
+      text.textContent = message;
+    }
+
+    // =========================================================================
+    // HELPERS FOR TAGS & FILTER MATCHING
+    // =========================================================================
+
+    function getTrackTagClass(track) {
+      if (track === `Core Platform`) return `tag-core`;
+      if (track === `Standard HSK`) return `tag-hsk`;
+      if (track === `Fast Casual`) return `tag-casual`;
+      if (track === `Path Bridge`) return `tag-bridge`;
+      return `tag-neutral`;
+    }
+
+    function getStatusTagClass(status) {
+      if (status === `Completed`) return `tag-done`;
+      if (status === `In Progress`) return `tag-progress`;
+      if (status === `Blocked`) return `tag-blocked`;
+      return `tag-neutral`;
+    }
+
+    function matchesFilters(item) {
+      const f = appState.filters;
+      if (f.stage !== `all` && item.stage !== f.stage) return false;
+      if (f.sprint !== `all`) {
+        if (item.stage !== `stage5` || item.sprint !== f.sprint) return false;
+      }
+      if (f.track !== `all` && item.track !== f.track) return false;
+      const currentStatus = appState.statuses[item.id] || item.defaultStatus;
+      if (f.status !== `all` && currentStatus !== f.status) return false;
+
+      if (f.search && f.search.trim().length > 0) {
+        const q = f.search.trim().toLowerCase();
+        const haystack = [
+          item.id,
+          item.title,
+          item.description,
+          item.track,
+          item.sprintLabel || ``,
+          item.surface || ``,
+          ...(item.acceptance || [])
+        ].join(` `).toLowerCase();
+        if (!haystack.includes(q)) return false;
+      }
+      return true;
+    }
+
+    function matchesPrecodingFilters(stageObj) {
+      const f = appState.filters;
+      if (f.stage !== `all` && f.stage !== `precoding`) return false;
+      if (f.sprint !== `all`) return false;
+      if (f.track !== `all` && f.track !== `Core Platform`) return false;
+      if (f.status !== `all` && f.status !== `Completed`) return false;
+      if (f.search && f.search.trim().length > 0) {
+        const q = f.search.trim().toLowerCase();
+        const hay = [stageObj.code, stageObj.title, stageObj.summary, ...stageObj.deliverables].join(` `).toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    }
+
+    // =========================================================================
+    // RENDERING FUNCTIONS
+    // =========================================================================
+
+    function renderLifecyclePipeline() {
+      const railPrecoding = document.getElementById(`rail-precoding`);
+      const railMvp = document.getElementById(`rail-mvp`);
+      const railPost = document.getElementById(`rail-post`);
+      if (!railPrecoding || !railMvp || !railPost) return;
+
+      const mvpDone = MVP_MILESTONES.filter(function (m) { return appState.statuses[m.id] === `Completed`; }).length;
+      const mvpInProg = MVP_MILESTONES.filter(function (m) { return appState.statuses[m.id] === `In Progress`; }).length;
+      const s5DynamicStatus = mvpDone === MVP_MILESTONES.length
+        ? `17 / 17 Done`
+        : (mvpInProg > 0 || mvpDone > 0 ? `${mvpDone}/17 Done` : `Sprint 1 Ready`);
+
+      const s5Tag = document.getElementById(`rail-s5-tag`);
+      if (s5Tag) {
+        s5Tag.textContent = s5DynamicStatus;
+        s5Tag.className = mvpDone === MVP_MILESTONES.length ? `tag tag-done` : `tag tag-progress`;
+      }
+
+      function buildNodeHTML(node) {
+        const isSelected = appState.filters.stage === node.stageKey;
+        const badgeText = node.id === `S5` ? s5DynamicStatus : node.status;
+        const badgeClass = node.zone === `precoding`
+          ? `tag-done`
+          : (node.zone === `mvp` ? (mvpDone === 17 ? `tag-done` : `tag-progress`) : `tag-neutral`);
+        return `
+          <button type="button" class="stage-node ${isSelected ? `is-selected` : ``}" onclick="selectStageFilter('${node.stageKey}')" aria-pressed="${isSelected}">
+            <div>
+              <span class="label" style="font-size: 0.6875rem;">${node.code}</span>
+              <div class="stage-node-title">${node.title}</div>
+            </div>
+            <div class="stage-node-foot">
+              <span class="tag ${badgeClass}" style="height: 20px; font-size: 0.6875rem;">${badgeText}</span>
+            </div>
+          </button>
+        `;
+      }
+
+      railPrecoding.innerHTML = STAGE_PIPELINE_NODES.filter(function (n) { return n.zone === `precoding`; }).map(buildNodeHTML).join(``);
+      railMvp.innerHTML = STAGE_PIPELINE_NODES.filter(function (n) { return n.zone === `mvp`; }).map(buildNodeHTML).join(``);
+      railPost.innerHTML = STAGE_PIPELINE_NODES.filter(function (n) { return n.zone === `post`; }).map(buildNodeHTML).join(``);
+    }
+
+    function renderKPIs() {
+      const mvpCompleted = MVP_MILESTONES.filter(function (m) { return appState.statuses[m.id] === `Completed`; }).length;
+      const mvpInProgress = MVP_MILESTONES.filter(function (m) { return appState.statuses[m.id] === `In Progress`; }).length;
+      const mvpBlocked = MVP_MILESTONES.filter(function (m) { return appState.statuses[m.id] === `Blocked`; }).length;
+      const mvpNotStarted = MVP_MILESTONES.length - mvpCompleted - mvpInProgress - mvpBlocked;
+
+      const kpiMvpComp = document.getElementById(`kpi-mvp-completed`);
+      const kpiMvpBreak = document.getElementById(`kpi-mvp-breakdown`);
+      const kpiMvpBar = document.getElementById(`kpi-mvp-bar`);
+      const kpiSprintBar = document.getElementById(`kpi-sprint-bar`);
+
+      if (kpiMvpComp) kpiMvpComp.textContent = `${mvpCompleted} / 17`;
+      if (kpiMvpBreak) {
+        const parts = [`${mvpCompleted} completed`, `${mvpInProgress} in progress`, `${mvpNotStarted} queued`];
+        if (mvpBlocked > 0) parts.push(`${mvpBlocked} blocked`);
+        kpiMvpBreak.textContent = parts.join(` · `);
+      }
+      const pct = Math.round((mvpCompleted / 17) * 100);
+      if (kpiMvpBar) {
+        kpiMvpBar.style.width = `${pct}%`;
+        kpiMvpBar.classList.toggle(`is-done`, mvpCompleted === 17);
+      }
+
+      // Compute completed sprint blocks
+      const completedBlocks = SPRINT_BLOCKS.filter(function (sb) {
+        const items = MVP_MILESTONES.filter(function (m) { return m.sprint === sb.id; });
+        return items.length > 0 && items.every(function (m) { return appState.statuses[m.id] === `Completed`; });
+      }).length;
+      if (kpiSprintBar) {
+        kpiSprintBar.style.width = `${Math.round((completedBlocks / 4) * 100)}%`;
+      }
+
+      const postItems = [...STAGE6_ITEMS, ...STAGE7_ITEMS];
+      const postDone = postItems.filter(function (i) { return appState.statuses[i.id] === `Completed`; }).length;
+      const kpiPostCount = document.getElementById(`kpi-post-count`);
+      const kpiPostBar = document.getElementById(`kpi-post-bar`);
+      if (kpiPostCount) kpiPostCount.textContent = `${postDone} / 9 Done`;
+      if (kpiPostBar) kpiPostBar.style.width = `${Math.round((postDone / 9) * 100)}%`;
+
+      const s5Summary = document.getElementById(`stage5-summary-counter`);
+      if (s5Summary) s5Summary.textContent = `${mvpCompleted} / 17 Completed (${pct}%)`;
+    }
+
+    function renderPrecodingSection() {
+      const section = document.getElementById(`section-precoding`);
+      const container = document.getElementById(`precoding-cards-container`);
+      if (!section || !container) return;
+
+      const visible = PRECODING_STAGES.filter(matchesPrecodingFilters);
+      if (visible.length === 0) {
+        section.hidden = true;
+        return;
+      }
+      section.hidden = false;
+
+      container.innerHTML = visible.map(function (st) {
+        return `
+          <article class="precoding-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-xs);">
+              <span class="label">${st.code} · ${st.owner}</span>
+              <span class="tag tag-done">${st.status}</span>
+            </div>
+            <h3 class="small-heading" style="font-size: 1rem;">${st.title}</h3>
+            <p style="margin: 0; font-size: 0.8125rem; color: var(--on-surface-variant);">${st.summary}</p>
+            <ul>
+              ${st.deliverables.map(function (d) { return `<li>${d}</li>`; }).join(``)}
+            </ul>
+          </article>
+        `;
+      }).join(``);
+    }
+
+    function renderStage5Backlog() {
+      const section = document.getElementById(`section-stage5`);
+      const container = document.getElementById(`sprint-blocks-container`);
+      if (!section || !container) return;
+
+      let totalVisibleMvp = 0;
+      const blocksHTML = SPRINT_BLOCKS.map(function (sb) {
+        const allInSprint = MVP_MILESTONES.filter(function (m) { return m.sprint === sb.id; });
+        const visibleInSprint = allInSprint.filter(matchesFilters);
+        if (visibleInSprint.length === 0) return ``;
+        totalVisibleMvp += visibleInSprint.length;
+
+        const doneCount = allInSprint.filter(function (m) { return appState.statuses[m.id] === `Completed`; }).length;
+        const pct = Math.round((doneCount / allInSprint.length) * 100);
+
+        const rowsHTML = visibleInSprint.map(function (item) {
+          const st = appState.statuses[item.id] || item.defaultStatus;
+          const isExpanded = Boolean(appState.expandedIds[item.id]);
+          const noteVal = appState.notes[item.id] || ``;
+          const escapedNote = noteVal.replace(/&/g, `&amp;`).replace(/</g, `&lt;`).replace(/>/g, `&gt;`);
+
+          return `
+            <tr class="item-row" data-item-id="${item.id}">
+              <td>
+                <div class="item-id">${item.id}</div>
+                <div class="mono" style="font-size: 0.75rem; color: var(--on-surface-variant); margin-top: 2px;">${item.sprintLabel}</div>
+              </td>
+              <td>
+                <div class="item-title">${item.title}</div>
+                <div class="item-desc">${item.description}</div>
+                <div style="margin-top: var(--space-xs); display: flex; flex-wrap: wrap; gap: var(--space-sm); align-items: center;">
+                  <span class="mono" style="font-size: 0.75rem; color: var(--on-surface-variant);">Surface: ${item.surface}</span>
+                  <button type="button" class="btn btn-ghost btn-compact" style="min-height: 28px; padding: 2px 8px;" onclick="toggleDetails('${item.id}')" aria-expanded="${isExpanded}">
+                    ${isExpanded ? `Hide Specs` : `Acceptance Specs &amp; Notes`}
+                  </button>
+                </div>
+              </td>
+              <td>
+                <span class="tag ${getTrackTagClass(item.track)}">${item.track}</span>
+              </td>
+              <td>
+                <div class="status-control-wrap">
+                  <button type="button" class="status-cycle-btn" onclick="cycleMilestoneStatus('${item.id}')" title="Click to cycle status">
+                    <span class="tag ${getStatusTagClass(st)}" style="height: 20px;">${st}</span>
+                    <span class="mono" style="font-size: 0.6875rem; color: var(--on-surface-variant);">Cycle ↻</span>
+                  </button>
+                  <label for="sel-${item.id}" class="label" style="position: absolute; width: 1px; height: 1px; overflow: hidden;">Status for ${item.id}</label>
+                  <select id="sel-${item.id}" class="status-select" onchange="setMilestoneStatus('${item.id}', this.value)">
+                    ${VALID_STATUSES.map(function (opt) {
+                      return `<option value="${opt}" ${st === opt ? `selected` : ``}>${opt}</option>`;
+                    }).join(``)}
+                  </select>
+                </div>
+              </td>
+            </tr>
+            <tr class="detail-row" id="detail-${item.id}" ${isExpanded ? `` : `hidden`}>
+              <td colspan="4">
+                <div class="detail-inner">
+                  <div>
+                    <span class="label">Locked Acceptance Criteria (${item.id})</span>
+                    <ul class="detail-list">
+                      ${item.acceptance.map(function (ac) { return `<li>${ac}</li>`; }).join(``)}
+                    </ul>
+                  </div>
+                  <div>
+                    <label for="note-${item.id}" class="label">Sprint / Engineering Note</label>
+                    <textarea id="note-${item.id}" class="note-textarea" placeholder="Add sprint owner, blocker, or verification note…" oninput="saveItemNote('${item.id}', this.value)">${escapedNote}</textarea>
+                  </div>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join(``);
+
+        return `
+          <div class="sprint-block">
+            <div class="sprint-block-head">
+              <div>
+                <span class="label">${sb.weeks} · ${doneCount}/${allInSprint.length} Completed (${pct}%)</span>
+                <h3 class="small-heading">${sb.name}</h3>
+                <p style="margin: var(--space-xs) 0 0 0; font-size: 0.8125rem; color: var(--on-surface-variant); max-width: 72ch;">${sb.goal}</p>
+              </div>
+              <div class="sprint-actions">
+                <button type="button" class="btn btn-secondary btn-compact" onclick="batchSprintStatus('${sb.id}', 'In Progress')">
+                  Start Sprint Block
+                </button>
+                <button type="button" class="btn btn-ghost btn-compact" onclick="batchSprintStatus('${sb.id}', 'Completed')">
+                  Mark Block Completed
+                </button>
+              </div>
+            </div>
+            <div class="milestone-table-wrap">
+              <table class="milestone-table">
+                <thead>
+                  <tr>
+                    <th style="width: 140px;">ID / Sprint</th>
+                    <th>Deliverable &amp; Scope</th>
+                    <th style="width: 130px;">Track</th>
+                    <th style="width: 170px;">Status Toggle</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${rowsHTML}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }).join(``);
+
+      if (totalVisibleMvp === 0) {
+        section.hidden = true;
+      } else {
+        section.hidden = false;
+        container.innerHTML = blocksHTML;
+      }
+      return totalVisibleMvp;
+    }
+
+    function renderPostMvpSections() {
+      const section = document.getElementById(`section-post-mvp`);
+      const panel6 = document.getElementById(`panel-stage6`);
+      const panel7 = document.getElementById(`panel-stage7`);
+      const list6 = document.getElementById(`stage6-list`);
+      const list7 = document.getElementById(`stage7-list`);
+      if (!section || !panel6 || !panel7 || !list6 || !list7) return;
+
+      const vis6 = STAGE6_ITEMS.filter(matchesFilters);
+      const vis7 = STAGE7_ITEMS.filter(matchesFilters);
+
+      const done6 = STAGE6_ITEMS.filter(function (i) { return appState.statuses[i.id] === `Completed`; }).length;
+      const done7 = STAGE7_ITEMS.filter(function (i) { return appState.statuses[i.id] === `Completed`; }).length;
+
+      const cnt6 = document.getElementById(`stage6-counter`);
+      const cnt7 = document.getElementById(`stage7-counter`);
+      if (cnt6) cnt6.textContent = `${done6} / ${STAGE6_ITEMS.length} Completed`;
+      if (cnt7) cnt7.textContent = `${done7} / ${STAGE7_ITEMS.length} Completed`;
+
+      function buildPostCard(item) {
+        const st = appState.statuses[item.id] || item.defaultStatus;
+        return `
+          <div class="layer-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-xs); flex-wrap: wrap;">
+              <div style="display: flex; align-items: center; gap: var(--space-sm);">
+                <span class="item-id">${item.id}</span>
+                <span class="tag ${getTrackTagClass(item.track)}">${item.track}</span>
+              </div>
+              <button type="button" class="status-cycle-btn" onclick="cycleMilestoneStatus('${item.id}')" title="Click to toggle status">
+                <span class="tag ${getStatusTagClass(st)}" style="height: 20px;">${st}</span>
+                <span class="mono" style="font-size: 0.6875rem; color: var(--on-surface-variant);">↻</span>
+              </button>
+            </div>
+            <div class="item-title" style="margin-bottom: 0;">${item.title}</div>
+            <p class="item-desc" style="margin: 0;">${item.description}</p>
+          </div>
+        `;
+      }
+
+      panel6.hidden = vis6.length === 0;
+      panel7.hidden = vis7.length === 0;
+      list6.innerHTML = vis6.map(buildPostCard).join(``);
+      list7.innerHTML = vis7.map(buildPostCard).join(``);
+
+      section.hidden = (vis6.length === 0 && vis7.length === 0);
+      return vis6.length + vis7.length;
+    }
+
+    function syncFilterInputsToState() {
+      const f = appState.filters;
+      const elStage = document.getElementById(`filter-stage`);
+      const elSprint = document.getElementById(`filter-sprint`);
+      const elTrack = document.getElementById(`filter-track`);
+      const elStatus = document.getElementById(`filter-status`);
+      const elSearch = document.getElementById(`filter-search`);
+
+      if (elStage) elStage.value = f.stage;
+      if (elSprint) elSprint.value = f.sprint;
+      if (elTrack) elTrack.value = f.track;
+      if (elStatus) elStatus.value = f.status;
+      if (elSearch) elSearch.value = f.search;
+
+      document.querySelectorAll(`.track-tab`).forEach(function (tab) {
+        const active = tab.dataset.track === f.track;
+        tab.classList.toggle(`is-active`, active);
+      });
+    }
+
+    function renderAll() {
+      syncFilterInputsToState();
+      renderLifecyclePipeline();
+      renderKPIs();
+      renderPrecodingSection();
+      const visibleMvp = renderStage5Backlog() || 0;
+      const visiblePost = renderPostMvpSections() || 0;
+      const visiblePrecoding = PRECODING_STAGES.filter(matchesPrecodingFilters).length;
+
+      const totalVisible = visiblePrecoding + visibleMvp + visiblePost;
+      const emptyBox = document.getElementById(`filter-empty-state`);
+      if (emptyBox) {
+        emptyBox.hidden = totalVisible > 0;
+      }
+
+      const readout = document.getElementById(`visible-count-readout`);
+      if (readout) {
+        readout.textContent = `Showing ${visiblePrecoding} Pre-Coding Stages · ${visibleMvp}/17 v1 MVP · ${visiblePost}/9 Post-MVP Gates`;
+      }
+
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+    }
+
+    // =========================================================================
+    // INTERACTIVE HANDLERS (All declared with hoisted `function`)
+    // =========================================================================
+
+    function selectStageFilter(stageKey) {
+      appState.filters.stage = stageKey;
+      if (stageKey !== `stage5` && stageKey !== `all`) {
+        appState.filters.sprint = `all`;
+      }
+      renderAll();
+      persistState();
+    }
+
+    function setTrackFilter(trackName) {
+      appState.filters.track = trackName;
+      renderAll();
+      persistState();
+    }
+
+    function applyFilterControls() {
+      const elStage = document.getElementById(`filter-stage`);
+      const elSprint = document.getElementById(`filter-sprint`);
+      const elTrack = document.getElementById(`filter-track`);
+      const elStatus = document.getElementById(`filter-status`);
+      const elSearch = document.getElementById(`filter-search`);
+
+      appState.filters.stage = elStage ? elStage.value : `all`;
+      appState.filters.sprint = elSprint ? elSprint.value : `all`;
+      appState.filters.track = elTrack ? elTrack.value : `all`;
+      appState.filters.status = elStatus ? elStatus.value : `all`;
+      appState.filters.search = elSearch ? elSearch.value : ``;
+
+      if (appState.filters.sprint !== `all` && appState.filters.stage === `all`) {
+        appState.filters.stage = `stage5`;
+      }
+
+      renderAll();
+      persistState();
+    }
+
+    function clearAllFilters() {
+      appState.filters = {
+        stage: `all`,
+        sprint: `all`,
+        track: `all`,
+        status: `all`,
+        search: ``
+      };
+      renderAll();
+      persistState();
+      showFeedback(`All stage, sprint, and track filters cleared.`, `info`);
+    }
+
+    function setMilestoneStatus(id, newStatus) {
+      if (!VALID_STATUSES.includes(newStatus)) return;
+      appState.statuses[id] = newStatus;
+      renderAll();
+      persistState();
+      showFeedback(`Updated ${id} status to "${newStatus}".`, newStatus === `Blocked` ? `warn` : `info`);
+    }
+
+    function cycleMilestoneStatus(id) {
+      const current = appState.statuses[id] || `Not Started`;
+      const idx = VALID_STATUSES.indexOf(current);
+      const next = VALID_STATUSES[(idx + 1) % VALID_STATUSES.length];
+      setMilestoneStatus(id, next);
+    }
+
+    function batchSprintStatus(sprintId, newStatus) {
+      const items = MVP_MILESTONES.filter(function (m) { return m.sprint === sprintId; });
+      items.forEach(function (item) {
+        appState.statuses[item.id] = newStatus;
+      });
+      renderAll();
+      persistState();
+      showFeedback(`Marked all ${items.length} milestones in ${sprintId} as "${newStatus}".`, `info`);
+    }
+
+    function toggleDetails(id) {
+      appState.expandedIds[id] = !appState.expandedIds[id];
+      const row = document.getElementById(`detail-${id}`);
+      if (row) {
+        row.hidden = !appState.expandedIds[id];
+      }
+      renderStage5Backlog();
+      persistState();
+    }
+
+    function saveItemNote(id, value) {
+      appState.notes[id] = value;
+      persistState();
+    }
+
+    function handleResetTracker(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.classList.remove(`btn-ghost`);
+        btn.classList.add(`btn-danger-armed`);
+        btn.innerHTML = `<span>Click again to confirm reset</span>`;
+        setTimeout(function () {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.classList.remove(`btn-danger-armed`);
+            btn.classList.add(`btn-ghost`);
+            btn.innerHTML = `<i data-lucide="rotate-ccw" aria-hidden="true"></i><span>Reset Tracker</span>`;
+            if (window.lucide && typeof window.lucide.createIcons === `function`) {
+              window.lucide.createIcons();
+            }
+          }
+        }, 4000);
+        return;
+      }
+
+      btn.dataset.armed = `false`;
+      btn.classList.remove(`btn-danger-armed`);
+      btn.classList.add(`btn-ghost`);
+      btn.innerHTML = `<i data-lucide="rotate-ccw" aria-hidden="true"></i><span>Reset Tracker</span>`;
+
+      appState.statuses = {};
+      appState.notes = {};
+      appState.expandedIds = {};
+      initDefaultStatuses();
+      clearAllFilters();
+      showFeedback(`Tracker reset to default Sprint 1 Kickoff baseline (Stages 0–4 Completed, MVP-01..17 queued).`, `info`);
+    }
+
+    function exportRoadmapCSV() {
+      const headers = [`Scope`, `ID`, `Sprint`, `Track`, `Title`, `Status`, `Notes`];
+      const rows = [];
+
+      PRECODING_STAGES.forEach(function (st) {
+        rows.push([`Pre-Coding`, st.code, `Pre-Sprint 1`, `Core Platform`, st.title, st.status, st.summary]);
+      });
+      MVP_MILESTONES.forEach(function (m) {
+        rows.push([`v1 MVP (Stage 5)`, m.id, m.sprintLabel, m.track, m.title, appState.statuses[m.id] || m.defaultStatus, appState.notes[m.id] || ``]);
+      });
+      STAGE6_ITEMS.forEach(function (g) {
+        rows.push([`Stage 6 Launch`, g.id, `Post-Sprint 8`, g.track, g.title, appState.statuses[g.id] || g.defaultStatus, ``]);
+      });
+      STAGE7_ITEMS.forEach(function (e) {
+        rows.push([`Stage 7 Expansion`, e.id, `Months 5–9`, e.track, e.title, appState.statuses[e.id] || e.defaultStatus, ``]);
+      });
+
+      const csvEscape = function (val) {
+        const s = String(val || ``).replace(/"/g, `""`);
+        return `"${s}"`;
+      };
+      const csvContent = [headers.map(csvEscape).join(`,`), ...rows.map(function (r) { return r.map(csvEscape).join(`,`); })].join(`\n`);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: csvContent,
+          contentType: `text/csv`,
+          encoding: `UTF-8`,
+          filename: `dual-path-mandarin-roadmap.csv`
+        });
+        showFeedback(`Exported 31 roadmap items (Stages 0–7) to dual-path-mandarin-roadmap.csv.`, `info`);
+      } else {
+        showFeedback(`CSV generated in memory (${rows.length} rows).`, `info`);
+      }
+    }
+
+    // =========================================================================
+    // SKILL-WEIGHTING CHART & DUAL-INPUT SLIDER SYNC
+    // =========================================================================
+
+    function syncHoursFromSlider(val) {
+      const parsed = Math.min(15, Math.max(3, parseFloat(val) || 7));
+      appState.weeklyHours = parsed;
+      const numInput = document.getElementById(`weekly-hours-number`);
+      if (numInput) numInput.value = parsed;
+      updateSkillChart();
+      persistState();
+    }
+
+    function syncHoursFromNumber(val) {
+      const parsed = Math.min(15, Math.max(3, parseFloat(val) || 7));
+      appState.weeklyHours = parsed;
+      const sliderInput = document.getElementById(`weekly-hours-slider`);
+      if (sliderInput) sliderInput.value = parsed;
+      updateSkillChart();
+      persistState();
+    }
+
+    function getCSSVar(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    function updateSkillChart() {
+      const modeSelect = document.getElementById(`chart-mode-select`);
+      const mode = modeSelect ? modeSelect.value : appState.chartMode;
+      appState.chartMode = mode;
+
+      const hrs = appState.weeklyHours;
+      const hrsReadout = document.getElementById(`weekly-hours-readout`);
+      const unitLabel = document.getElementById(`chart-unit-label`);
+      if (hrsReadout) hrsReadout.textContent = `${hrs.toFixed(1)} hrs/wk`;
+      if (unitLabel) {
+        unitLabel.textContent = mode === `hours`
+          ? `Allocated Weekly Study Hours at ${hrs.toFixed(1)} hrs/wk Total Pace`
+          : `Share of Weekly Study Time (% Split)`;
+      }
+
+      // Guardrail evaluation: Standard HSK speaking share is ~22.5% of total (half of 45% Listening/Speaking), plus explicit speaking guardrail floor of 2.0 hrs/wk
+      // Actually in Standard HSK: 40-50% is Listening & Speaking (midpoint 45%). Speaking alone targets >= 2.0 hrs/wk via MVP-08 guardrail!
+      const stdListenSpeakHrs = +(hrs * 0.45).toFixed(2);
+      const stdOralTargetMet = stdListenSpeakHrs >= 2.0;
+      const guardrailBox = document.getElementById(`guardrail-status-box`);
+      if (guardrailBox) {
+        if (stdOralTargetMet) {
+          guardrailBox.classList.remove(`is-warn`);
+          guardrailBox.innerHTML = `<strong>Speaking Guardrail Check (MVP-08):</strong> At <strong>${hrs.toFixed(1)} hrs/wk</strong>, Standard HSK allocates <strong>${stdListenSpeakHrs} hrs/wk</strong> to Listening &amp; Speaking (45% midpoint) — satisfying the <strong>2.0+ hrs/week</strong> oral output guardrail via 15-min prompts &amp; external tutor sessions.`;
+        } else {
+          guardrailBox.classList.add(`is-warn`);
+          const deficit = +(2.0 - stdListenSpeakHrs).toFixed(2);
+          guardrailBox.innerHTML = `<strong>Speaking Guardrail Triggered (MVP-08):</strong> At <strong>${hrs.toFixed(1)} hrs/wk</strong>, 45% Listening &amp; Speaking yields only <strong>${stdListenSpeakHrs} hrs/wk</strong> (short by <strong>${deficit} hrs</strong>). MVP-08's guardrail timer triggers an extra 15-min oral prompt / iTalki nudge to protect the 2.0 hrs/wk floor.`;
+        }
+      }
+
+      // Skill datasets (midpoint values matching prompt specs: Standard HSK 40-50 / 40-45 / 10-15 -> 45 / 42.5 / 12.5; Fast Casual -> 80 / 20 / 0; Month-4 Pivot -> 70 / 30 / 0)
+      const listenSpeakPct = [45, 80, 70, 35];
+      const readVocabPct   = [42.5, 20, 30, 55];
+      const writingPct     = [12.5, 0, 0, 10];
+
+      const factor = mode === `hours` ? (hrs / 100) : 1;
+      const d1 = listenSpeakPct.map(function (v) { return +(v * factor).toFixed(2); });
+      const d2 = readVocabPct.map(function (v) { return +(v * factor).toFixed(2); });
+      const d3 = writingPct.map(function (v) { return +(v * factor).toFixed(2); });
+
+      const canvas = document.getElementById(`skillWeightingChart`);
+      if (!canvas || typeof Chart === `undefined`) return;
+
+      const cBlue = getCSSVar(`--data-1`);
+      const cPurple = getCSSVar(`--data-2`);
+      const cTeal = getCSSVar(`--data-3`);
+      const cInk = getCSSVar(`--on-surface`);
+      const cMuted = getCSSVar(`--on-surface-variant`);
+      const cGrid = getCSSVar(`--outline-variant`);
+      const cBg = getCSSVar(`--background`);
+
+      const labels = [
+        `Standard HSK (v1: 45 / 42.5 / 12.5)`,
+        `Fast Casual Wks 1–12 (80 / 20 / 0)`,
+        `Fast Casual Month 4+ (70 / 30 / 0)`,
+        `Bridge Gap Queue S-12A (Focus Mix)`
+      ];
+
+      if (skillChartInstance) {
+        skillChartInstance.data.datasets[0].data = d1;
+        skillChartInstance.data.datasets[1].data = d2;
+        skillChartInstance.data.datasets[2].data = d3;
+        skillChartInstance.options.scales.x.max = mode === `hours` ? hrs : 100;
+        skillChartInstance.options.scales.x.title.text = mode === `hours` ? `Hours per Week (at ${hrs.toFixed(1)} hrs/wk)` : `Percentage of Track Workload (%)`;
+        skillChartInstance.update();
+        return;
+      }
+
+      skillChartInstance = new Chart(canvas, {
+        type: `bar`,
+        data: {
+          labels: labels,
+          datasets: [
+            {
+              label: `Listening & Speaking`,
+              data: d1,
+              backgroundColor: cBlue,
+              borderWidth: 0,
+              barThickness: 28
+            },
+            {
+              label: `Reading, Chars & Vocab (80% Recog / Digital)`,
+              data: d2,
+              backgroundColor: cPurple,
+              borderWidth: 0,
+              barThickness: 28
+            },
+            {
+              label: `Handwriting (100-Char HSK 3.0 Subset)`,
+              data: d3,
+              backgroundColor: cTeal,
+              borderWidth: 0,
+              barThickness: 28
+            }
+          ]
+        },
+        options: {
+          indexAxis: `y`,
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: {
+              stacked: true,
+              min: 0,
+              max: mode === `hours` ? hrs : 100,
+              grid: { color: cGrid },
+              ticks: {
+                color: cMuted,
+                font: { family: `IBM Plex Mono`, size: 11 }
+              },
+              title: {
+                display: true,
+                text: mode === `hours` ? `Hours per Week` : `Percentage of Track Workload (%)`,
+                color: cMuted,
+                font: { family: `IBM Plex Mono`, size: 11 }
+              }
+            },
+            y: {
+              stacked: true,
+              grid: { display: false },
+              ticks: {
+                color: cInk,
+                font: { family: `IBM Plex Sans`, size: 12, weight: `600` }
+              }
+            }
+          },
+          plugins: {
+            legend: {
+              position: `top`,
+              align: `start`,
+              labels: {
+                boxWidth: 12,
+                boxHeight: 12,
+                color: cInk,
+                font: { family: `IBM Plex Sans`, size: 12 }
+              }
+            },
+            tooltip: {
+              backgroundColor: cBg,
+              titleColor: cInk,
+              bodyColor: cInk,
+              borderColor: cGrid,
+              borderWidth: 1,
+              cornerRadius: 0,
+              titleFont: { family: `IBM Plex Sans`, weight: `600` },
+              bodyFont: { family: `IBM Plex Mono`, size: 12 },
+              callbacks: {
+                label: function (ctx) {
+                  const unit = appState.chartMode === `hours` ? ` hrs/wk` : `%`;
+                  return ` ${ctx.dataset.label}: ${ctx.parsed.x}${unit}`;
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // INITIALIZATION
+    // =========================================================================
+
+    async function bootstrapApp() {
+      await loadPersistedState();
+
+      const slider = document.getElementById(`weekly-hours-slider`);
+      const num = document.getElementById(`weekly-hours-number`);
+      const modeSel = document.getElementById(`chart-mode-select`);
+      if (slider) slider.value = appState.weeklyHours;
+      if (num) num.value = appState.weeklyHours;
+      if (modeSel) modeSel.value = appState.chartMode;
+
+      renderAll();
+      updateSkillChart();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, bootstrapApp);
+  </script>
+</body>
+</html>

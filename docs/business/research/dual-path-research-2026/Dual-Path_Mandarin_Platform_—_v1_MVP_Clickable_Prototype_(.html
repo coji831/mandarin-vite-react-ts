@@ -1,0 +1,3044 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="kiln">
+  <title>Dual-Path Mandarin Studio — V1 MVP Prototype (S-01 to S-12B)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600&family=Shippori+Mincho:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces: unbleached linen and river clay */
+      --background: #f4f1ea;
+      --surface-container-low: #ebe6db;
+      --surface-container: #e3ddd0;
+      --surface-container-high: #d9d1c2;
+
+      /* Ink */
+      --on-surface: #1c1b18;
+      --on-surface-variant: #5e5a51;
+
+      /* Rules */
+      --outline: #1c1b18;
+      --outline-variant: #d2cbbd;
+      --canvas-ghost: rgba(28, 27, 24, 0.14);
+
+      /* Accents */
+      --primary: #1c1b18;
+      --on-primary: #f4f1ea;
+      --primary-container: #ebe6db;
+      --on-primary-container: #1c1b18;
+      --secondary: #4a5d46;
+      --tertiary: #9e3b2b;
+      --error: #9e2a22;
+      --on-error: #f4f1ea;
+
+      /* Data series */
+      --data-1: #4a5d46;
+      --data-2: #9e3b2b;
+      --data-3: #1c1b18;
+      --data-4: #8a6f48;
+      --data-context: #c7bfb0;
+
+      /* Semantic & Focus */
+      --positive: #3b5737;
+      --warning: #8a5e1e;
+      --focus: #9e3b2b;
+
+      /* Fonts */
+      --font-headline: 'Shippori Mincho', 'Noto Sans SC', serif;
+      --font-body: 'Plus Jakarta Sans', 'Noto Sans SC', sans-serif;
+      --font-label: 'Geist Mono', 'Noto Sans SC', monospace;
+      --font-hanzi: 'Noto Sans SC', 'Shippori Mincho', sans-serif;
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.125rem;
+      --rounded-full: 0.125rem;
+
+      /* Style effects */
+      --rule-sumi-left: 2px solid var(--outline);
+      --rule-sumi: 1px solid var(--outline);
+      --rule-linen: 1px solid var(--outline-variant);
+      --rule-moss-left: 2px solid var(--secondary);
+      --rule-cinnabar-left: 2px solid var(--tertiary);
+      --label-tracking: 0.14em;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1240px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Header & Kiln Masthead */
+    .masthead {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-lg);
+      padding-bottom: var(--space-lg);
+      border-bottom: var(--rule-sumi);
+    }
+    .masthead-left {
+      flex: 1 1 360px;
+    }
+    .kicker {
+      font-family: var(--font-label);
+      font-weight: 500;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+      color: var(--secondary);
+      margin-bottom: var(--space-xs);
+    }
+    .display {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: var(--display-size);
+      line-height: 1.12;
+      letter-spacing: -0.01em;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .subhead-moss {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: var(--subhead-size);
+      line-height: 1.35;
+      color: var(--secondary);
+      margin: var(--space-xs) 0 0 0;
+    }
+    .masthead-right {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-md);
+      flex-wrap: wrap;
+    }
+    .seal-stamp {
+      border: 1px solid var(--tertiary);
+      color: var(--tertiary);
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      letter-spacing: var(--label-tracking);
+      padding: 0.45rem 0.35rem;
+      writing-mode: vertical-rl;
+      text-transform: uppercase;
+      line-height: 1.1;
+      user-select: none;
+    }
+
+    .role-control-box {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      align-items: flex-end;
+    }
+    .segmented {
+      display: inline-flex;
+      border: var(--rule-sumi);
+      border-radius: var(--rounded);
+      background-color: var(--surface-container-low);
+    }
+    .segmented button {
+      border: none;
+      background: transparent;
+      padding: 0.55rem 0.85rem;
+      min-height: 44px;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-in-out), color var(--dur-micro) var(--ease-in-out);
+    }
+    .segmented button[aria-pressed="true"] {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+
+    /* Screen Map Rail */
+    .screen-nav {
+      display: grid;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--rule-linen);
+    }
+    .nav-group-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .nav-group-label {
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+      color: var(--on-surface-variant);
+      min-width: 110px;
+    }
+    .nav-pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      flex: 1 1 auto;
+    }
+    .screen-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      min-height: 44px;
+      padding: 0.45rem 0.75rem;
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .screen-btn:hover {
+      background-color: var(--surface-container-high);
+    }
+    .screen-btn[aria-current="page"] {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .screen-btn.is-done::after {
+      content: "✓";
+      color: var(--secondary);
+      font-weight: 700;
+    }
+    .screen-btn[aria-current="page"].is-done::after {
+      color: var(--on-primary);
+    }
+    .screen-btn.is-admin-locked {
+      border-style: dashed;
+      color: var(--on-surface-variant);
+    }
+
+    /* Telemetry Strip */
+    .telemetry-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    /* Kiln Washi Card */
+    .washi-card {
+      background-color: var(--surface-container-low);
+      border-left: var(--rule-sumi-left);
+      border-radius: var(--rounded);
+      padding: var(--space-md) var(--space-lg);
+    }
+    .washi-card.accent-moss { border-left: var(--rule-moss-left); }
+    .washi-card.accent-cinnabar { border-left: var(--rule-cinnabar-left); }
+    .washi-card .label {
+      font-family: var(--font-label);
+      font-weight: 500;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+      color: var(--on-surface-variant);
+      display: block;
+    }
+    .washi-card .value {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--headline-size);
+      color: var(--on-surface);
+      font-variant-numeric: lining-nums tabular-nums;
+      margin-top: var(--space-xs);
+    }
+    .washi-card .note {
+      color: var(--secondary);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      margin-top: var(--space-xs);
+    }
+
+    /* Typography & Sectioning */
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--rule-linen);
+      margin-bottom: var(--space-lg);
+    }
+    .section-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--headline-size);
+      line-height: 1.2;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .section-sub {
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+      margin: var(--space-xs) 0 0 0;
+    }
+    .prose {
+      max-width: 65ch;
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: 0.6rem 1.15rem;
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: 0.78rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      border: var(--rule-sumi);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), opacity var(--dur-micro) var(--ease-out);
+    }
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--secondary);
+      border-color: var(--secondary);
+    }
+    .btn-secondary {
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background-color: var(--surface-container-high);
+    }
+    .btn-cinnabar {
+      background-color: var(--tertiary);
+      color: var(--on-primary);
+      border-color: var(--tertiary);
+    }
+    .btn-cinnabar:hover:not(:disabled) {
+      opacity: 0.92;
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Tags & Badges */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline-variant);
+      background-color: var(--surface-container-low);
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--secondary);
+    }
+    .tag-cinnabar {
+      border-color: var(--tertiary);
+      color: var(--tertiary);
+      background-color: var(--background);
+    }
+    .tag-sumi {
+      border-color: var(--primary);
+      color: var(--on-primary);
+      background-color: var(--primary);
+    }
+    .tag-moss {
+      border-color: var(--secondary);
+      color: var(--on-primary);
+      background-color: var(--secondary);
+    }
+
+    /* Non-color-only Tone Badge (Number + Pitch Contour SVG) */
+    .tone-cue {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.15rem 0.45rem;
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      background-color: var(--background);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--on-surface);
+      vertical-align: middle;
+    }
+    .tone-cue svg {
+      width: 22px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+
+    /* Grids & Cards */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .two-col-asymmetric {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .card-wrapper { container-type: inline-size; }
+    @container (min-width: 440px) {
+      .split-inner { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-md); }
+    }
+    @container (max-width: 439px) {
+      .split-inner { display: grid; grid-template-columns: 1fr; gap: var(--space-md); }
+    }
+
+    /* Choice Cards */
+    .choice-card {
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      padding: var(--space-lg);
+      background-color: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-left: 3px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .choice-card:hover {
+      background-color: var(--surface-container);
+    }
+    .choice-card[aria-pressed="true"] {
+      background-color: var(--surface-container);
+      border-color: var(--outline);
+      border-left: 4px solid var(--tertiary);
+    }
+
+    /* Inputs & Labels */
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+      color: var(--on-surface-variant);
+    }
+    .input-box, .select-box {
+      min-height: 44px;
+      padding: 0.55rem 0.85rem;
+      background-color: var(--background);
+      border: var(--rule-sumi);
+      border-radius: var(--rounded);
+      font-size: var(--body-size);
+      color: var(--on-surface);
+    }
+    .select-box {
+      padding-right: 2rem;
+    }
+    .input-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      align-items: end;
+    }
+
+    /* Tables */
+    .kiln-table-wrap {
+      overflow-x: auto;
+    }
+    .kiln-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    .kiln-table th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+      text-align: left;
+      padding: 0.7rem 0.6rem;
+      border-top: var(--rule-sumi);
+      border-bottom: var(--rule-sumi);
+      color: var(--on-surface-variant);
+    }
+    .kiln-table td {
+      padding: 0.75rem 0.6rem;
+      border-bottom: var(--rule-linen);
+      vertical-align: middle;
+    }
+    .kiln-table tr:hover td {
+      background-color: var(--surface-container-low);
+    }
+
+    /* Banners & Callouts */
+    .callout-banner {
+      padding: var(--space-md) var(--space-lg);
+      border-radius: var(--rounded);
+      background-color: var(--surface-container);
+      border-left: 3px solid var(--secondary);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+    }
+    .callout-banner.is-alert {
+      border-left-color: var(--tertiary);
+      background-color: var(--surface-container-low);
+      border-top: 1px solid var(--tertiary);
+      border-right: 1px solid var(--outline-variant);
+      border-bottom: 1px solid var(--outline-variant);
+    }
+
+    /* Hanzi-first Reader Tokens (Zero Permanent Ruby Text, Generous Tap Padding) */
+    .hanzi-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem;
+      padding: var(--space-md) 0;
+      border-bottom: var(--rule-linen);
+    }
+    .hanzi-token {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 46px;
+      min-height: 46px;
+      padding: 10px 12px;
+      font-family: var(--font-hanzi);
+      font-size: 1.75rem;
+      font-weight: 500;
+      line-height: 1.1;
+      background-color: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .hanzi-token:hover {
+      background-color: var(--surface-container);
+      border-color: var(--outline);
+    }
+    .hanzi-token[aria-expanded="true"] {
+      background-color: var(--surface-container-high);
+      border-color: var(--tertiary);
+      box-shadow: inset 0 -2px 0 var(--tertiary);
+    }
+    .hanzi-token.is-punct {
+      min-width: 24px;
+      padding: 10px 4px;
+      border-color: transparent;
+      background: transparent;
+      cursor: default;
+    }
+
+    .token-popover {
+      margin-top: var(--space-md);
+      padding: var(--space-md) var(--space-lg);
+      background-color: var(--surface-container-low);
+      border: var(--rule-sumi);
+      border-left: 3px solid var(--tertiary);
+      border-radius: var(--rounded);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+    }
+
+    /* Canvas Trace Area */
+    .trace-stage {
+      position: relative;
+      width: 280px;
+      height: 280px;
+      min-height: 280px;
+      background-color: var(--background);
+      border: var(--rule-sumi);
+      border-radius: var(--rounded);
+      touch-action: none;
+    }
+    .trace-stage canvas {
+      display: block;
+      width: 280px;
+      height: 280px;
+      cursor: crosshair;
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background-color: var(--surface-container-high);
+      border-radius: var(--rounded);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background-color: var(--secondary);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+    .progress-fill.is-cinnabar {
+      background-color: var(--tertiary);
+    }
+
+    /* Tooltip Box */
+    .tooltip-anchor {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .tooltip-panel {
+      margin-top: var(--space-sm);
+      padding: var(--space-md);
+      background-color: var(--background);
+      border: var(--rule-sumi);
+      border-left: 3px solid var(--secondary);
+      border-radius: var(--rounded);
+      font-size: 0.875rem;
+      max-width: 48ch;
+    }
+
+    /* Footer Flow Navigation */
+    .screen-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      margin-top: var(--space-xl);
+      padding-top: var(--space-lg);
+      border-top: var(--rule-sumi);
+    }
+
+    .source-note {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      color: var(--on-surface-variant);
+      padding-top: var(--space-md);
+      border-top: var(--rule-linen);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      border: 0;
+    }
+
+    /* Evaluating indicator */
+    .eval-box {
+      padding: var(--space-md);
+      border: 1px dashed var(--outline);
+      background-color: var(--background);
+      border-radius: var(--rounded);
+    }
+    .eval-spinner {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border: 2px solid var(--outline-variant);
+      border-top-color: var(--tertiary);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: middle;
+      margin-right: 0.4rem;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        grid-template-columns: 1fr;
+        padding: var(--space-md);
+      }
+      .two-col-asymmetric {
+        grid-template-columns: 1fr;
+      }
+      .nav-group-label {
+        min-width: 100%;
+      }
+      .role-control-box {
+        align-items: flex-start;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <!-- Top Masthead -->
+    <header class="masthead">
+      <div class="masthead-left">
+        <div class="kicker">Dual-Path Mandarin Learning Platform · V1 Clickable Prototype</div>
+        <h1 class="display">Hanzi-First &amp; Spoken-First Mandarin Studio</h1>
+        <p class="subhead-moss">13-Screen Interactive Architecture (S-01 – S-12B) · Non-Color-Only Tone Cues · Zero Permanent Ruby</p>
+      </div>
+      <div class="masthead-right">
+        <div class="role-control-box">
+          <span class="field-label" id="role-toggle-label">Active Prototype Role</span>
+          <div class="segmented" role="group" aria-labelledby="role-toggle-label">
+            <button type="button" id="btn-role-learner" aria-pressed="true" onclick="setRole(`learner`)">Learner View</button>
+            <button type="button" id="btn-role-admin" aria-pressed="false" onclick="setRole(`admin`)">Admin Role</button>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-secondary" id="btn-reset-demo" onclick="handleResetDemo(this)">Reset Demo State</button>
+          </div>
+        </div>
+        <div class="seal-stamp" aria-hidden="true">双轨中文 · V1</div>
+      </div>
+    </header>
+
+    <!-- 13-Screen Stepper Navigation -->
+    <nav class="screen-nav" aria-label="Prototype screens S-01 through S-12B">
+      <div class="nav-group-row">
+        <span class="nav-group-label">Shared Entry</span>
+        <div class="nav-pill-row" id="nav-shared"></div>
+      </div>
+      <div class="nav-group-row">
+        <span class="nav-group-label">Track A · HSK</span>
+        <div class="nav-pill-row" id="nav-track-a"></div>
+      </div>
+      <div class="nav-group-row">
+        <span class="nav-group-label">Track B · Casual</span>
+        <div class="nav-pill-row" id="nav-track-b"></div>
+      </div>
+      <div class="nav-group-row">
+        <span class="nav-group-label">Bridge &amp; Admin</span>
+        <div class="nav-pill-row" id="nav-bridge-admin"></div>
+      </div>
+    </nav>
+
+    <!-- Live State Telemetry Strip (Respects 0% Handwriting Suppression on Track B) -->
+    <section class="telemetry-strip" id="telemetry-strip" aria-label="Live Learner State"></section>
+
+    <!-- Main Dynamic Screen Stage -->
+    <main id="screen-stage" aria-live="polite"></main>
+
+    <!-- Grounding Source Note -->
+    <footer class="source-note">
+      Grounded in HSK 3.0 Nov 2025 Exam Syllabus (246 / 371 / 655 / 1,096 recognition chars; 100 HSK 1–2 writing subset; 300 / 500 / 1,000 / 2,000 words; mandatory HSKK from Level 3), Mandarin Learning Paths comparison, HanYuAce conversational latency guidelines (&lt;300ms), and learner progression benchmarks.
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    /* =========================================================================
+       DATA & STATE SCHEMA
+       ========================================================================= */
+    const SCREENS = [
+      { id: `S-01`, short: `S-01 Onboarding`, group: `shared` },
+      { id: `S-02`, short: `S-02 Tone Gate`, group: `shared` },
+      { id: `S-03`, short: `S-03 Baseline`, group: `shared` },
+      { id: `S-04`, short: `S-04 HSK Home`, group: `trackA` },
+      { id: `S-05`, short: `S-05 Grammar`, group: `trackA` },
+      { id: `S-06`, short: `S-06 Trace Canvas`, group: `trackA` },
+      { id: `S-07`, short: `S-07 Speaking`, group: `trackA` },
+      { id: `S-08`, short: `S-08 Casual Home`, group: `trackB` },
+      { id: `S-09`, short: `S-09 Tap Reader`, group: `trackB` },
+      { id: `S-10`, short: `S-10 M4 Pivot`, group: `trackB` },
+      { id: `S-11`, short: `S-11 Carryover`, group: `bridge` },
+      { id: `S-12A`, short: `S-12A 4-Tier Queue`, group: `bridge` },
+      { id: `S-12B`, short: `S-12B Admin Console`, group: `bridge` }
+    ];
+
+    const TONE_PAIRS = [
+      { id: `tp1`, hanzi: `妈麻`, pinyin: `mā má`, tones: [1, 2], gloss: `mother / hemp`, label: `T1 (55) + T2 (35)` },
+      { id: `tp2`, hanzi: `老师`, pinyin: `lǎo shī`, tones: [3, 1], gloss: `teacher`, label: `T3 (214) + T1 (55)` },
+      { id: `tp3`, hanzi: `中国`, pinyin: `zhōng guó`, tones: [1, 2], gloss: `China`, label: `T1 (55) + T2 (35)` },
+      { id: `tp4`, hanzi: `喜欢`, pinyin: `xǐ huan`, tones: [3, 0], gloss: `to like`, label: `T3 (214) + T0 (Neutral)` },
+      { id: `tp5`, hanzi: `可以`, pinyin: `kě yǐ (ké yǐ)`, tones: [2, 3], gloss: `can / may (3+3 sandhi)`, label: `T2 (35 sandhi) + T3 (214)` },
+      { id: `tp6`, hanzi: `不是`, pinyin: `bù shì (bú shì)`, tones: [2, 4], gloss: `is not (bu sandhi)`, label: `T2 (35 sandhi) + T4 (51)` }
+    ];
+
+    const TRACE_CHARS = [
+      { char: `人`, pinyin: `rén`, tone: 2, gloss: `person`, strokes: 2, hint: `1. Left-falling撇 (piě)  2. Right-falling捺 (nà)` },
+      { char: `大`, pinyin: `dà`, tone: 4, gloss: `big`, strokes: 3, hint: `1. Horizontal横  2. Left-falling撇  3. Right-falling捺` },
+      { char: `中`, pinyin: `zhōng`, tone: 1, gloss: `middle / China`, strokes: 4, hint: `1. Left vertical  2. Top-right hook  3. Bottom close  4. Center vertical` },
+      { char: `水`, pinyin: `shuǐ`, tone: 3, gloss: `water`, strokes: 4, hint: `1. Center hook竖钩  2. Left angle  3. Right short撇  4. Right捺` },
+      { char: `好`, pinyin: `hǎo`, tone: 3, gloss: `good`, strokes: 6, hint: `Left radical 女 (3 strokes) + Right component 子 (3 strokes)` },
+      { char: `说`, pinyin: `shuō`, tone: 1, gloss: `to speak`, strokes: 9, hint: `Left speech radical 讠 (2 strokes) + Right 兑 (7 strokes)` }
+    ];
+
+    const READER_LINES = [
+      {
+        id: `l1`,
+        speaker: `Local Vendor`,
+        en: `Hello! What would you like to eat today?`,
+        tokens: [
+          { h: `你`, p: `nǐ`, t: 3, g: `you (sandhi → T2 before 好)` },
+          { h: `好`, p: `hǎo`, t: 3, g: `good` },
+          { h: `！`, punct: true },
+          { h: `今`, p: `jīn`, t: 1, g: `today (part 1)` },
+          { h: `天`, p: `tiān`, t: 1, g: `day` },
+          { h: `想`, p: `xiǎng`, t: 3, g: `would like / think` },
+          { h: `吃`, p: `chī`, t: 1, g: `to eat` },
+          { h: `什`, p: `shén`, t: 2, g: `what (part 1)` },
+          { h: `么`, p: `me`, t: 0, g: `what (particle)` },
+          { h: `？`, punct: true }
+        ]
+      },
+      {
+        id: `l2`,
+        speaker: `You`,
+        en: `I want one bowl of beef noodles, not spicy please.`,
+        tokens: [
+          { h: `我`, p: `wǒ`, t: 3, g: `I / me` },
+          { h: `要`, p: `yào`, t: 4, g: `want` },
+          { h: `一`, p: `yī`, t: 1, g: `one (T4 before 碗)` },
+          { h: `碗`, p: `wǎn`, t: 3, g: `bowl (measure word)` },
+          { h: `牛`, p: `niú`, t: 2, g: `cow / beef` },
+          { h: `肉`, p: `ròu`, t: 4, g: `meat` },
+          { h: `面`, p: `miàn`, t: 4, g: `noodles` },
+          { h: `，`, punct: true },
+          { h: `不`, p: `bù`, t: 4, g: `not` },
+          { h: `要`, p: `yào`, t: 4, g: `want` },
+          { h: `辣`, p: `là`, t: 4, g: `spicy` },
+          { h: `。`, punct: true }
+        ]
+      },
+      {
+        id: `l3`,
+        speaker: `Local Vendor`,
+        en: `No problem! Eat here or take away?`,
+        tokens: [
+          { h: `没`, p: `méi`, t: 2, g: `no / not have` },
+          { h: `关`, p: `guān`, t: 1, g: `relation / concern` },
+          { h: `系`, p: `xi`, t: 0, g: `system (没关系 = no problem)` },
+          { h: `！`, punct: true },
+          { h: `在`, p: `zài`, t: 4, g: `at / in` },
+          { h: `这`, p: `zhè`, t: 4, g: `this / here` },
+          { h: `里`, p: `lǐ`, t: 3, g: `inside` },
+          { h: `吃`, p: `chī`, t: 1, g: `eat` },
+          { h: `还`, p: `hái`, t: 2, g: `or (in questions)` },
+          { h: `是`, p: `shì`, t: 4, g: `be` },
+          { h: `打`, p: `dǎ`, t: 3, g: `pack (part 1)` },
+          { h: `包`, p: `bāo`, t: 1, g: `bag / wrap (打包 = takeout)` },
+          { h: `？`, punct: true }
+        ]
+      },
+      {
+        id: `l4`,
+        speaker: `You`,
+        en: `Eat here. How much is it?`,
+        tokens: [
+          { h: `在`, p: `zài`, t: 4, g: `at` },
+          { h: `这`, p: `zhè`, t: 4, g: `here` },
+          { h: `吃`, p: `chī`, t: 1, g: `eat` },
+          { h: `。`, punct: true },
+          { h: `多`, p: `duō`, t: 1, g: `many / much` },
+          { h: `少`, p: `shǎo`, t: 3, g: `few / little` },
+          { h: `钱`, p: `qián`, t: 2, g: `money` },
+          { h: `？`, punct: true }
+        ]
+      }
+    ];
+
+    const WEEK4_PREVIEWS = [
+      { char: `吃`, pinyin: `chī`, tone: 1, gloss: `eat`, spokenWeeks: 4 },
+      { char: `饭`, pinyin: `fàn`, tone: 4, gloss: `meal / rice`, spokenWeeks: 4 },
+      { char: `钱`, pinyin: `qián`, tone: 2, gloss: `money`, spokenWeeks: 4 },
+      { char: `水`, pinyin: `shuǐ`, tone: 3, gloss: `water`, spokenWeeks: 3 },
+      { char: `买`, pinyin: `mǎi`, tone: 3, gloss: `buy`, spokenWeeks: 3 },
+      { char: `去`, pinyin: `qù`, tone: 4, gloss: `go`, spokenWeeks: 2 }
+    ];
+
+    const IME_PROMPTS = [
+      {
+        id: `ime1`,
+        prompt: `Tell the hostel host: "I have arrived."`,
+        targetPinyin: `wodaole`,
+        targetHanzi: `我到了`,
+        toneArr: [3, 4, 0],
+        candidates: [`我到了`, `我倒了`, `握刀了`]
+      },
+      {
+        id: `ime2`,
+        prompt: `Ask a local: "How much does this cost?"`,
+        targetPinyin: `duoshaoqian`,
+        targetHanzi: `多少钱`,
+        toneArr: [1, 3, 2],
+        candidates: [`多少钱`, `多少前`, `多烧钱`]
+      },
+      {
+        id: `ime3`,
+        prompt: `Tell the restaurant: "I don't want it spicy."`,
+        targetPinyin: `buyaola`,
+        targetHanzi: `不要辣`,
+        toneArr: [2, 4, 4],
+        candidates: [`不要辣`, `不要拉`, `不药啦`]
+      }
+    ];
+
+    const DEFAULT_CURRICULUM = [
+      { id: `c1`, hanzi: `吃`, word: `吃饭`, pinyin: `chī fàn`, tones: [1, 4], hsk2: `HSK 1`, hsk3: `HSK 1`, subset100: true, carryover: true },
+      { id: `c2`, hanzi: `钱`, word: `多少钱`, pinyin: `duō shǎo qián`, tones: [1, 3, 2], hsk2: `HSK 1`, hsk3: `HSK 1`, subset100: true, carryover: true },
+      { id: `c3`, hanzi: `知`, word: `知道`, pinyin: `zhī dào`, tones: [1, 4], hsk2: `HSK 2`, hsk3: `HSK 2`, subset100: false, carryover: true },
+      { id: `c4`, hanzi: `把`, word: `把…给`, pinyin: `bǎ … gěi`, tones: [3, 3], hsk2: `HSK 3`, hsk3: `HSK 2`, subset100: false, carryover: false },
+      { id: `c5`, hanzi: `说`, word: `说话`, pinyin: `shuō huà`, tones: [1, 4], hsk2: `HSK 1`, hsk3: `HSK 1`, subset100: true, carryover: true },
+      { id: `c6`, hanzi: `觉`, word: `觉得`, pinyin: `jué de`, tones: [2, 0], hsk2: `HSK 2`, hsk3: `HSK 2`, subset100: false, carryover: true }
+    ];
+
+    const DEFAULT_STATE = {
+      currentScreen: `S-01`,
+      role: `learner`,
+      goalPath: `trackA`,
+      syllabusChoice: `hsk3_default`,
+      completedScreens: [],
+      toneGatePassedIds: [`tp1`],
+      toneEvalState: `idle`,
+      toneEvalFailSimulated: false,
+      baselineHanzi: 700,
+      baselineSpokenWords: 100,
+      weeklyHours: 6,
+      hskRecogCount: 246,
+      hskWritingDone: [`人`, `大`],
+      grammarBuiltCount: 1,
+      inactivitySimOn: true,
+      guidedSpeakingActive: false,
+      guidedSpeakingSecondsLeft: 900,
+      guidedPromptStep: 0,
+      spokenHoursLogged: 14,
+      casualSpokenWords: 300,
+      coachmarkDismissed: false,
+      selectedReaderTokenKey: null,
+      selectedS10CharIndex: null,
+      imeIndex: 0,
+      imeSolvedIds: [],
+      dailyBridgeCap: 20,
+      tooltipOpen: false,
+      tier1Items: [
+        { id: `t1_1`, word: `东西`, pinyin: `dōng xi`, tones: [1, 0], gloss: `thing / stuff`, done: true },
+        { id: `t1_2`, word: `知道`, pinyin: `zhī dào`, tones: [1, 4], gloss: `to know`, done: true },
+        { id: `t1_3`, word: `时候`, pinyin: `shí hou`, tones: [2, 0], gloss: `time / moment`, done: false },
+        { id: `t1_4`, word: `觉得`, pinyin: `jué de`, tones: [2, 0], gloss: `to feel / think`, done: false },
+        { id: `t1_5`, word: `准备`, pinyin: `zhǔn bèi`, tones: [3, 4], gloss: `to prepare`, done: false }
+      ],
+      tier2Subset: [
+        { id: `t2_1`, char: `人`, pinyin: `rén`, tone: 2, linkedTier1Id: `t1_1`, baseReadiness: 100 },
+        { id: `t2_2`, char: `知`, pinyin: `zhī`, tone: 1, linkedTier1Id: `t1_2`, baseReadiness: 100 },
+        { id: `t2_3`, char: `时`, pinyin: `shí`, tone: 2, linkedTier1Id: `t1_3`, baseReadiness: 75 },
+        { id: `t2_4`, char: `觉`, pinyin: `jué`, tone: 2, linkedTier1Id: `t1_4`, baseReadiness: 60 },
+        { id: `t2_5`, char: `准`, pinyin: `zhǔn`, tone: 3, linkedTier1Id: `t1_5`, baseReadiness: 40 }
+      ],
+      flags: {
+        hsk3_default_for_unsure: true,
+        tone_pair_gate_required: true,
+        week4_rolling_hanzi_preview: true,
+        suppress_track_b_handwriting: true,
+        daily_bridge_cap_enforced: true
+      },
+      curriculum: DEFAULT_CURRICULUM,
+      selectedTraceCharIndex: 0,
+      showTraceGhost: true,
+      traceFeedbackMsg: ``,
+      grammarSelection: [`我`, `把`, `茶`, `喝了`],
+      grammarFeedback: ``,
+      curriculumFilter: `all`,
+      activeTonePairId: `tp1`
+    };
+
+    let appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+    let evalTimer = null;
+    let speakingTimer = null;
+    let audioCtx = null;
+
+    /* =========================================================================
+       PERSISTENCE (notebookAppApi)
+       ========================================================================= */
+    async function saveState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          await window.notebookAppApi.setAppState(appState);
+        }
+      } catch (err) {
+        console.warn(`State save skipped:`, err);
+      }
+    }
+
+    async function loadInitialState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            appState = Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), saved);
+            if (!Array.isArray(appState.curriculum)) {
+              appState.curriculum = DEFAULT_CURRICULUM;
+            }
+            if (!appState.flags) {
+              appState.flags = JSON.parse(JSON.stringify(DEFAULT_STATE.flags));
+            }
+          }
+        }
+      } catch (err) {
+        console.warn(`State load fallback to defaults:`, err);
+      }
+    }
+
+    /* =========================================================================
+       AUDIO & NON-COLOR-ONLY TONE RENDERERS
+       ========================================================================= */
+    function playMandarinContour(tones, spokenText) {
+      try {
+        if (window.speechSynthesis && spokenText) {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(spokenText);
+          utter.lang = `zh-CN`;
+          utter.rate = 0.85;
+          const voices = window.speechSynthesis.getVoices();
+          const zhVoice = voices.find(function (v) { return v.lang && v.lang.toLowerCase().indexOf(`zh`) === 0; });
+          if (zhVoice) {
+            utter.voice = zhVoice;
+            window.speechSynthesis.speak(utter);
+            return;
+          }
+        }
+      } catch (e) {
+        /* Fallback to Web Audio pitch synthesis */
+      }
+
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === `suspended`) audioCtx.resume();
+
+        const toneList = Array.isArray(tones) ? tones : [tones];
+        let start = audioCtx.currentTime + 0.02;
+
+        toneList.forEach(function (t) {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = `sine`;
+          const dur = t === 0 ? 0.14 : 0.32;
+
+          gain.gain.setValueAtTime(0.001, start);
+          gain.gain.exponentialRampToValueAtTime(0.14, start + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
+
+          if (t === 1) {
+            osc.frequency.setValueAtTime(320, start);
+            osc.frequency.linearRampToValueAtTime(320, start + dur);
+          } else if (t === 2) {
+            osc.frequency.setValueAtTime(215, start);
+            osc.frequency.linearRampToValueAtTime(330, start + dur);
+          } else if (t === 3) {
+            osc.frequency.setValueAtTime(195, start);
+            osc.frequency.linearRampToValueAtTime(148, start + dur * 0.45);
+            osc.frequency.linearRampToValueAtTime(255, start + dur);
+          } else if (t === 4) {
+            osc.frequency.setValueAtTime(350, start);
+            osc.frequency.linearRampToValueAtTime(160, start + dur);
+          } else {
+            osc.frequency.setValueAtTime(210, start);
+          }
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(start);
+          osc.stop(start + dur + 0.02);
+          start += dur + 0.09;
+        });
+      } catch (err) {
+        /* Silent fallback if audio blocked */
+      }
+    }
+
+    function renderPitchContourSvg(toneNum) {
+      let pathD = `M2 8 L20 8`;
+      let strokeVar = `var(--on-surface-variant)`;
+      if (toneNum === 1) {
+        pathD = `M2 3 L20 3`;
+        strokeVar = `var(--secondary)`;
+      } else if (toneNum === 2) {
+        pathD = `M2 12 Q11 9 20 3`;
+        strokeVar = `var(--tertiary)`;
+      } else if (toneNum === 3) {
+        pathD = `M2 9 Q10 15 20 5`;
+        strokeVar = `var(--on-surface)`;
+      } else if (toneNum === 4) {
+        pathD = `M2 3 L20 13`;
+        strokeVar = `var(--data-4)`;
+      } else {
+        return `<svg viewBox="0 0 22 14" aria-hidden="true"><circle cx="11" cy="7" r="2.5" fill="var(--on-surface-variant)"/></svg>`;
+      }
+      return `<svg viewBox="0 0 22 14" aria-hidden="true"><line x1="1" y1="13" x2="21" y2="13" stroke="var(--outline-variant)" stroke-width="1"/><path d="${pathD}" fill="none" stroke="${strokeVar}" stroke-width="2" stroke-linecap="round"/></svg>`;
+    }
+
+    function renderToneCueBadge(toneNum) {
+      const label = toneNum === 0 ? `T0` : `T${toneNum}`;
+      return `<span class="tone-cue" title="Tone ${toneNum}"><span>${label}</span>${renderPitchContourSvg(toneNum)}</span>`;
+    }
+
+    function renderToneListBadges(tones) {
+      return (tones || []).map(function (t) { return renderToneCueBadge(t); }).join(` `);
+    }
+
+    /* =========================================================================
+       NAVIGATION & ROLE CONTROLS
+       ========================================================================= */
+    function goToScreen(screenId) {
+      if (appState.currentScreen && appState.completedScreens.indexOf(appState.currentScreen) === -1) {
+        appState.completedScreens.push(appState.currentScreen);
+      }
+      appState.currentScreen = screenId;
+      saveState();
+      renderAll();
+      const stage = document.getElementById(`screen-stage`);
+      if (stage) stage.scrollIntoView({ behavior: `smooth`, block: `nearest` });
+    }
+
+    function setRole(newRole) {
+      appState.role = newRole;
+      saveState();
+      renderAll();
+    }
+
+    function handleResetDemo(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Click Again to Confirm Reset`;
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.textContent = `Reset Demo State`;
+      clearInterval(speakingTimer);
+      clearTimeout(evalTimer);
+      appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      saveState();
+      renderAll();
+    }
+
+    function getSyllabusLabel() {
+      if (appState.syllabusChoice === `hsk2`) return `HSK 2.0 (Legacy 6-Level)`;
+      if (appState.syllabusChoice === `hsk3`) return `HSK 3.0 (Nov 2025 Syllabus)`;
+      return `HSK 3.0 Default (Changeable Later)`;
+    }
+
+    /* =========================================================================
+       RENDER HEADER, NAV, TELEMETRY
+       ========================================================================= */
+    function renderNav() {
+      const btnLearner = document.getElementById(`btn-role-learner`);
+      const btnAdmin = document.getElementById(`btn-role-admin`);
+      if (btnLearner) btnLearner.setAttribute(`aria-pressed`, appState.role === `learner` ? `true` : `false`);
+      if (btnAdmin) btnAdmin.setAttribute(`aria-pressed`, appState.role === `admin` ? `true` : `false`);
+
+      const groups = {
+        shared: document.getElementById(`nav-shared`),
+        trackA: document.getElementById(`nav-track-a`),
+        trackB: document.getElementById(`nav-track-b`),
+        bridge: document.getElementById(`nav-bridge-admin`)
+      };
+
+      Object.keys(groups).forEach(function (k) {
+        if (groups[k]) groups[k].innerHTML = ``;
+      });
+
+      SCREENS.forEach(function (scr) {
+        const container = groups[scr.group];
+        if (!container) return;
+        const isCurrent = appState.currentScreen === scr.id;
+        const isDone = appState.completedScreens.indexOf(scr.id) !== -1;
+        const isAdminLocked = scr.id === `S-12B` && appState.role !== `admin`;
+        const classes = [`screen-btn`];
+        if (isDone) classes.push(`is-done`);
+        if (isAdminLocked) classes.push(`is-admin-locked`);
+
+        const btn = document.createElement(`button`);
+        btn.type = `button`;
+        btn.className = classes.join(` `);
+        btn.setAttribute(`aria-current`, isCurrent ? `page` : `false`);
+        btn.textContent = isAdminLocked ? `${scr.short} (Admin)` : scr.short;
+        btn.onclick = function () { goToScreen(scr.id); };
+        container.appendChild(btn);
+      });
+    }
+
+    function renderTelemetry() {
+      const strip = document.getElementById(`telemetry-strip`);
+      if (!strip) return;
+
+      const isTrackBScreen = [`S-08`, `S-09`, `S-10`].indexOf(appState.currentScreen) !== -1;
+      const isTrackBMode = isTrackBScreen || (appState.goalPath === `trackB` && [`S-04`, `S-05`, `S-06`, `S-07`].indexOf(appState.currentScreen) === -1);
+
+      if (isTrackBScreen || (isTrackBMode && appState.flags.suppress_track_b_handwriting)) {
+        strip.innerHTML = `
+          <div class="washi-card accent-moss">
+            <span class="label">Active Learning Track</span>
+            <div class="value">Track B · Fast Casual</div>
+            <div class="note">80% Listening &amp; Speaking · 20% Digital Reading</div>
+          </div>
+          <div class="washi-card">
+            <span class="label">Handwriting Policy</span>
+            <div class="value">0% Handwriting</div>
+            <div class="note">Suppressed across S-08, S-09, S-10</div>
+          </div>
+          <div class="washi-card">
+            <span class="label">Mastered Spoken Words</span>
+            <div class="value">${appState.casualSpokenWords}</div>
+            <div class="note">Carried-over pool ready for Month-4 &amp; S-11</div>
+          </div>
+          <div class="washi-card accent-cinnabar">
+            <span class="label">Week-4 Hanzi Previews</span>
+            <div class="value">${appState.flags.week4_rolling_hanzi_preview ? `Active (6 chars)` : `Paused by Flag`}</div>
+            <div class="note">Clean Hanzi · Zero permanent ruby Pinyin</div>
+          </div>
+        `;
+      } else {
+        strip.innerHTML = `
+          <div class="washi-card accent-moss">
+            <span class="label">Active Track &amp; Syllabus</span>
+            <div class="value">${appState.goalPath === `trackB` ? `Track B` : `Track A · HSK`}</div>
+            <div class="note">${getSyllabusLabel()}</div>
+          </div>
+          <div class="washi-card">
+            <span class="label">Character Recognition</span>
+            <div class="value">${appState.hskRecogCount} chars</div>
+            <div class="note">80% of study focuses on recognition</div>
+          </div>
+          <div class="washi-card">
+            <span class="label">HSK 1–2 Writing Subset</span>
+            <div class="value">${appState.hskWritingDone.length} / 100</div>
+            <div class="note">Official HSK 1–2 subset (20% time)</div>
+          </div>
+          <div class="washi-card accent-cinnabar">
+            <span class="label">Spoken Output Logged</span>
+            <div class="value">${appState.spokenHoursLogged} / 70 hrs</div>
+            <div class="note">Target: 60–80h to bridge HSK &rarr; fluent speech</div>
+          </div>
+        `;
+      }
+    }
+
+    /* =========================================================================
+       SCREEN RENDERERS (S-01 through S-12B)
+       ========================================================================= */
+    function renderAll() {
+      renderNav();
+      renderTelemetry();
+      const stage = document.getElementById(`screen-stage`);
+      if (!stage) return;
+
+      const s = appState.currentScreen;
+      if (s === `S-01`) renderS01(stage);
+      else if (s === `S-02`) renderS02(stage);
+      else if (s === `S-03`) renderS03(stage);
+      else if (s === `S-04`) renderS04(stage);
+      else if (s === `S-05`) renderS05(stage);
+      else if (s === `S-06`) renderS06(stage);
+      else if (s === `S-07`) renderS07(stage);
+      else if (s === `S-08`) renderS08(stage);
+      else if (s === `S-09`) renderS09(stage);
+      else if (s === `S-10`) renderS10(stage);
+      else if (s === `S-11`) renderS11(stage);
+      else if (s === `S-12A`) renderS12A(stage);
+      else if (s === `S-12B`) renderS12B(stage);
+
+      if (s === `S-06`) initTraceCanvas();
+    }
+
+    /* --- S-01: Onboarding Router --- */
+    function selectGoalPath(path) {
+      appState.goalPath = path;
+      saveState();
+      renderAll();
+    }
+
+    function selectSyllabus(choice) {
+      appState.syllabusChoice = choice;
+      saveState();
+      renderAll();
+    }
+
+    function renderS01(stage) {
+      const isTrackA = appState.goalPath === `trackA`;
+      stage.innerHTML = `
+        <section>
+          <div class="section-head">
+            <div>
+              <div class="kicker">S-01 · Onboarding Router</div>
+              <h2 class="section-title">Choose Your Mandarin Learning Path</h2>
+              <p class="section-sub">Start by choosing between structured HSK certification literacy or fast casual conversation. Both paths clear the shared Tone-Pair Gate next.</p>
+            </div>
+            <span class="tag">Step 1 of 3 · Shared Entry</span>
+          </div>
+
+          <div class="card-grid">
+            <button type="button" class="choice-card" aria-pressed="${isTrackA ? `true` : `false`}" onclick="selectGoalPath('trackA')">
+              <span class="tag tag-sumi">Track A · Certification / Standard HSK</span>
+              <h3 class="section-title">Structured Literacy &amp; Exam Readiness</h3>
+              <p class="prose">Balanced reading, listening, speaking (HSKK), and bounded handwriting. Built for university admission, career credentials, or long-term native reading.</p>
+              <span class="kicker">12–24 months to casual fluency · 80% recognition / 20% writing subset</span>
+            </button>
+
+            <button type="button" class="choice-card" aria-pressed="${!isTrackA ? `true` : `false`}" onclick="selectGoalPath('trackB')">
+              <span class="tag tag-moss">Track B · Fast Casual Conversation</span>
+              <h3 class="section-title">Speak &amp; Understand Locals Quickly</h3>
+              <p class="prose">Audio-first Mandarin for travel, daily chatting, and watching dramas. Cuts handwriting to 0% and pivots to clean digital Hanzi + Pinyin typing at Month 4.</p>
+              <span class="kicker">4–8 months survival/casual · 80% audio-oral · 0% handwriting</span>
+            </button>
+          </div>
+
+          ${isTrackA ? `
+            <div class="washi-card accent-cinnabar" style="margin-top: var(--space-lg);">
+              <div class="kicker">Certification Syllabus Preference (Fix #1)</div>
+              <h3 class="section-title" style="margin-bottom: var(--space-sm);">Which HSK exam track are you targeting?</h3>
+              <div class="card-grid">
+                <button type="button" class="choice-card" aria-pressed="${appState.syllabusChoice === `hsk2` ? `true` : `false`}" onclick="selectSyllabus('hsk2')">
+                  <span class="tag">HSK 2.0</span>
+                  <strong>Legacy 6-Level Exam</strong>
+                  <span>Used on standard 2026 Level 1–6 test dates; 150–5,000 words, separate optional HSKK speaking.</span>
+                </button>
+                <button type="button" class="choice-card" aria-pressed="${appState.syllabusChoice === `hsk3` ? `true` : `false`}" onclick="selectSyllabus('hsk3')">
+                  <span class="tag">HSK 3.0</span>
+                  <strong>Nov 2025 / 2026 9-Level Syllabus</strong>
+                  <span>300–11,000 words; splits 3,088 recognition vs 1,200 writing chars; mandatory HSKK from Level 3.</span>
+                </button>
+                <button type="button" class="choice-card" aria-pressed="${appState.syllabusChoice === `hsk3_default` ? `true` : `false`}" onclick="selectSyllabus('hsk3_default')">
+                  <span class="tag tag-cinnabar">Helper Default</span>
+                  <strong>Not sure yet — use HSK 3.0 default, changeable later</strong>
+                  <span>Recommended if you have no fixed test date yet. Switches cleanly to HSK 2.0 anytime in S-04.</span>
+                </button>
+              </div>
+            </div>
+          ` : `
+            <div class="callout-banner" style="margin-top: var(--space-lg);">
+              <div>
+                <strong>Track B Policy Active: 0% Handwriting</strong>
+                <p style="margin: var(--space-xs) 0 0 0;">You will focus on spoken chunks and tone pairs now, unlock Week-4 rolling character previews, and transition to clean Hanzi &amp; Pinyin typing at Month 4. You can bridge to HSK later via S-11.</p>
+              </div>
+              <span class="tag tag-moss">0% Handwriting</span>
+            </div>
+          `}
+
+          <div class="kiln-table-wrap" style="margin-top: var(--space-lg);">
+            <table class="kiln-table">
+              <thead>
+                <tr>
+                  <th>Dimension</th>
+                  <th>Track A · Standard HSK</th>
+                  <th>Track B · Fast Casual</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Skill Weighting</strong></td>
+                  <td>Balanced 4 skills + bounded subset writing</td>
+                  <td>80% Listening &amp; Speaking · 20% Digital Reading · 0% Handwriting</td>
+                </tr>
+                <tr>
+                  <td><strong>Character Strategy</strong></td>
+                  <td>Recognition + Official 100-char HSK 1–2 writing subset</td>
+                  <td>Spoken-first, Week-4 rolling Hanzi previews, Month-4 Pinyin typing</td>
+                </tr>
+                <tr>
+                  <td><strong>Time to Casual Chat</strong></td>
+                  <td>12–24 months (if paired with speaking output)</td>
+                  <td>4–8 months survival/casual; 10–14 months comfortable daily</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="screen-footer">
+            <span class="kicker">Selected: ${isTrackA ? `Track A (${getSyllabusLabel()})` : `Track B (Fast Casual · 0% Handwriting)`}</span>
+            <button type="button" class="btn btn-primary" onclick="goToScreen('S-02')">Continue to Shared Tone-Pair Gate (S-02) &rarr;</button>
+          </div>
+        </section>
+      `;
+    }
+
+    /* --- S-02: Shared Tone-Pair Gate --- */
+    function selectTonePair(id) {
+      appState.activeTonePairId = id;
+      appState.toneEvalState = `idle`;
+      saveState();
+      renderAll();
+    }
+
+    function runToneEvaluation(simulateFailure) {
+      clearTimeout(evalTimer);
+      appState.toneEvalFailSimulated = Boolean(simulateFailure);
+      appState.toneEvalState = `evaluating`;
+      renderAll();
+
+      evalTimer = setTimeout(function () {
+        if (appState.toneEvalFailSimulated) {
+          appState.toneEvalState = `retry_fallback`;
+        } else {
+          appState.toneEvalState = `passed`;
+          if (appState.toneGatePassedIds.indexOf(appState.activeTonePairId) === -1) {
+            appState.toneGatePassedIds.push(appState.activeTonePairId);
+          }
+        }
+        saveState();
+        renderAll();
+      }, 1050);
+    }
+
+    function verifyFallbackSelfCheck(pickedLabel) {
+      const pair = TONE_PAIRS.find(function (p) { return p.id === appState.activeTonePairId; }) || TONE_PAIRS[0];
+      if (pickedLabel === pair.label) {
+        appState.toneEvalState = `self_check_passed`;
+        if (appState.toneGatePassedIds.indexOf(pair.id) === -1) {
+          appState.toneGatePassedIds.push(pair.id);
+        }
+      } else {
+        appState.toneEvalState = `self_check_wrong`;
+      }
+      saveState();
+      renderAll();
+    }
+
+    function renderS02(stage) {
+      const activePair = TONE_PAIRS.find(function (p) { return p.id === appState.activeTonePairId; }) || TONE_PAIRS[0];
+      const passedCount = appState.toneGatePassedIds.length;
+      const gateMet = passedCount >= 3 || !appState.flags.tone_pair_gate_required;
+
+      let evalMarkup = ``;
+      if (appState.toneEvalState === `evaluating`) {
+        evalMarkup = `
+          <div class="eval-box" role="status">
+            <span class="eval-spinner" aria-hidden="true"></span>
+            <strong>Evaluating (&lt;1.5s)...</strong> Checking F0 pitch contour against ${activePair.label}
+          </div>
+        `;
+      } else if (appState.toneEvalState === `passed`) {
+        evalMarkup = `
+          <div class="callout-banner" role="status">
+            <div>
+              <strong>Contour Matched (${activePair.label})</strong>
+              <p style="margin: 0;">Pitch slope verified within target Chao 1–5 band. ${passedCount} / 3 pairs cleared.</p>
+            </div>
+            <span class="tag tag-moss">Verified</span>
+          </div>
+        `;
+      } else if (appState.toneEvalState === `retry_fallback`) {
+        evalMarkup = `
+          <div class="callout-banner is-alert" role="alert">
+            <div>
+              <strong>Audio Signal Unclear — Retry or Use Self-Check Fallback</strong>
+              <p style="margin: var(--space-xs) 0 0 0;">Background noise or microphone timeout prevented automatic scoring. Retry recording above, or use the 2-tap Ear-Training Self-Check below so your gate never stalls.</p>
+            </div>
+            <span class="tag tag-cinnabar">Fallback Ready</span>
+          </div>
+        `;
+      } else if (appState.toneEvalState === `self_check_passed`) {
+        evalMarkup = `
+          <div class="callout-banner" role="status">
+            <div>
+              <strong>Self-Check Ear Training Passed</strong>
+              <p style="margin: 0;">Correctly matched ${activePair.label} by ear. Pair logged toward gate.</p>
+            </div>
+            <span class="tag tag-moss">Self-Checked</span>
+          </div>
+        `;
+      } else if (appState.toneEvalState === `self_check_wrong`) {
+        evalMarkup = `
+          <div class="callout-banner is-alert" role="alert">
+            <div>
+              <strong>Contour Mismatch — Listen Again</strong>
+              <p style="margin: 0;">Target is ${activePair.label}. Replay the contour audio and match the pitch curve shape.</p>
+            </div>
+          </div>
+        `;
+      }
+
+      const fallbackOptions = [activePair.label, `T4 (51) + T1 (55)`, `T1 (55) + T4 (51)`].filter(function (v, idx, arr) {
+        return arr.indexOf(v) === idx;
+      });
+
+      stage.innerHTML = `
+        <section>
+          <div class="section-head">
+            <div>
+              <div class="kicker">S-02 · Shared Tone-Pair Gate</div>
+              <h2 class="section-title">Calibrate Tone-Pair Contours Before Words Pile Up</h2>
+              <p class="section-sub">Tones are encoded with both tone numbers and pitch-contour SVGs (never color alone). Clear 3 pairs via acoustic evaluation or self-check fallback.</p>
+            </div>
+            <span class="tag ${gateMet ? `tag-moss` : `tag-cinnabar`}">${passedCount} / 3 Gate Pairs Verified</span>
+          </div>
+
+          <div class="two-col-asymmetric">
+            <div class="washi-card">
+              <span class="label">Select a Tone Pair to Drill</span>
+              <div class="card-grid" style="margin-top: var(--space-md); gap: var(--space-sm);">
+                ${TONE_PAIRS.map(function (tp) {
+                  const isDone = appState.toneGatePassedIds.indexOf(tp.id) !== -1;
+                  const isActive = tp.id === activePair.id;
+                  return `
+                    <button type="button" class="choice-card" style="padding: var(--space-md);" aria-pressed="${isActive ? `true` : `false`}" onclick="selectTonePair('${tp.id}')">
+                      <div style="display:flex; justify-content:space-between; align-items:center; width:100%;">
+                        <span style="font-family:var(--font-hanzi); font-size:1.5rem; font-weight:600;">${tp.hanzi}</span>
+                        ${isDone ? `<span class="tag tag-moss">Cleared</span>` : `<span class="tag">Pending</span>`}
+                      </div>
+                      <div><strong>${tp.pinyin}</strong> &middot; ${tp.gloss}</div>
+                      <div>${renderToneListBadges(tp.tones)}</div>
+                    </button>
+                  `;
+                }).join(``)}
+              </div>
+            </div>
+
+            <div class="washi-card accent-cinnabar">
+              <span class="label">Active Pair Evaluation (Fix #2)</span>
+              <div style="margin: var(--space-sm) 0 var(--space-md) 0;">
+                <div style="font-family:var(--font-hanzi); font-size:2.4rem; font-weight:600; line-height:1.1;">${activePair.hanzi}</div>
+                <div style="margin-top:var(--space-xs);"><strong>${activePair.pinyin}</strong> &mdash; "${activePair.gloss}"</div>
+                <div style="margin-top:var(--space-sm);">${renderToneListBadges(activePair.tones)} <span class="kicker" style="margin-left:0.35rem;">${activePair.label}</span></div>
+              </div>
+
+              <div class="btn-row" style="margin-bottom: var(--space-md);">
+                <button type="button" class="btn btn-secondary" onclick="playMandarinContour([${activePair.tones.join(`,`)}], '${activePair.hanzi}')">Play Contour Audio</button>
+                <button type="button" class="btn btn-primary" onclick="runToneEvaluation(false)">Record &amp; Evaluate (&lt;1.5s)</button>
+                <button type="button" class="btn btn-secondary" onclick="runToneEvaluation(true)">Simulate Mic Timeout</button>
+              </div>
+
+              ${evalMarkup}
+
+              <div style="margin-top: var(--space-md); padding-top: var(--space-md); border-top: var(--rule-linen);">
+                <span class="label">Ear-Training Self-Check Fallback</span>
+                <p style="margin: var(--space-xs) 0 var(--space-sm) 0; font-size:0.875rem;">If mic input fails, listen to the prompt and tap the matching pitch contour:</p>
+                <div class="btn-row">
+                  ${fallbackOptions.map(function (opt) {
+                    return `<button type="button" class="btn btn-secondary" onclick="verifyFallbackSelfCheck('${opt}')">${opt}</button>`;
+                  }).join(``)}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="screen-footer">
+            <button type="button" class="btn btn-secondary" onclick="goToScreen('S-01')">&larr; Back to S-01 Router</button>
+            <button type="button" class="btn btn-primary" ${gateMet ? `` : `disabled`} onclick="goToScreen('S-03')">
+              ${gateMet ? `Continue to Baseline Calibration (S-03) &rarr;` : `Clear ${3 - passedCount} More Pair(s) to Unlock S-03`}
+            </button>
+          </div>
+        </section>
+      `;
+    }
+
+    /* --- S-03: Path Diagnostic & Baseline Calibration --- */
+    function applyBaselinePreset(hanzi, spoken, hours, targetPath) {
+      appState.baselineHanzi = hanzi;
+      appState.baselineSpokenWords = spoken;
+      appState.weeklyHours = hours;
+      appState.hskRecogCount = hanzi;
+      appState.casualSpokenWords = spoken > 0 ? spoken : 300;
+      if (targetPath) appState.goalPath = targetPath;
+      saveState();
+      renderAll();
+    }
+
+    function syncHanziFromSlider(val) {
+      const n = Number(val) || 0;
+      appState.baselineHanzi = n;
+      appState.hskRecogCount = n;
+      const numEl = document.getElementById(`num-hanzi`);
+      if (numEl) numEl.value = n;
+      updateDiagnosticReadout();
+      saveState();
+    }
+
+    function syncHanziFromNumber(val) {
+      const n = Math.max(0, Math.min(1500, Number(val) || 0));
+      appState.baselineHanzi = n;
+      appState.hskRecogCount = n;
+      const sliderEl = document.getElementById(`slider-hanzi`);
+      if (sliderEl) sliderEl.value = n;
+      updateDiagnosticReadout();
+      saveState();
+    }
+
+    function syncWordsFromSlider(val) {
+      const n = Number(val) || 0;
+      appState.baselineSpokenWords = n;
+      const numEl = document.getElementById(`num-words`);
+      if (numEl) numEl.value = n;
+      updateDiagnosticReadout();
+      saveState();
+    }
+
+    function syncWordsFromNumber(val) {
+      const n = Math.max(0, Math.min(1200, Number(val) || 0));
+      appState.baselineSpokenWords = n;
+      const sliderEl = document.getElementById(`slider-words`);
+      if (sliderEl) sliderEl.value = n;
+      updateDiagnosticReadout();
+      saveState();
+    }
+
+    function updateDiagnosticReadout() {
+      const box = document.getElementById(`diagnostic-verdict`);
+      if (!box) return;
+      const h = appState.baselineHanzi;
+      const w = appState.baselineSpokenWords;
+      let cov = Math.min(92, Math.round((h / 700) * 78));
+      if (h > 700) cov = Math.min(94, 78 + Math.round(((h - 700) / 500) * 10));
+
+      let diagnosis = `Balanced starter baseline.`;
+      if (h >= 500 && w <= 180) {
+        diagnosis = `Character-Heavy Gap Detected (like the Reddit 700-char / 100-word learner): ${h} characters cover ~${cov}% of text characters, but multi-character words cannot be guessed like Lego blocks. Stop isolated character grinding and pivot to spoken words, chunks, and graded readers.`;
+      } else if (w >= 250 && h < 200) {
+        diagnosis = `Spoken-First Traveler Profile: Strong oral momentum (${w} spoken words). Track B Fast Casual preserves speed with 0% handwriting while introducing Week-4 rolling character previews.`;
+      } else if (h >= 700 && w >= 600) {
+        diagnosis = `Lower-Intermediate Bridge Profile: Ready for HSK 3–4 graded reading and timed <300ms conversational output.`;
+      }
+
+      box.innerHTML = `
+        <span class="label">Diagnostic Verdict</span>
+        <div class="value" style="font-size:1.35rem;">~${cov}% Character Text Coverage &middot; ${w} Spoken Words</div>
+        <p style="margin: var(--space-sm) 0 0 0;">${diagnosis}</p>
+      `;
+    }
+
+    function renderS03(stage) {
+      stage.innerHTML = `
+        <section>
+          <div class="section-head">
+            <div>
+              <div class="kicker">S-03 · Path Diagnostic &amp; Baseline Calibration</div>
+              <h2 class="section-title">Calibrate Characters vs. Active Words</h2>
+              <p class="section-sub">Load a real learner scenario or tune your baseline. Covering 78% of characters does not give 78% word comprehension.</p>
+            </div>
+            <span class="tag">Step 3 of 3 · Routing</span>
+          </div>
+
+          <div class="btn-row" style="margin-bottom: var(--space-lg);">
+            <button type="button" class="btn btn-secondary" onclick="applyBaselinePreset(700, 100, 6, 'trackA')">Preset: 700 Chars / 100 Words (Reddit Case)</button>
+            <button type="button" class="btn btn-secondary" onclick="applyBaselinePreset(0, 0, 5, 'trackB')">Preset: Zero Beginner</button>
+            <button type="button" class="btn btn-secondary" onclick="applyBaselinePreset(45, 300, 5, 'trackB')">Preset: 300 Spoken Words / 0 Writing</button>
+          </div>
+
+          <div class="two-col-asymmetric">
+            <div class="washi-card">
+              <div class="field-group" style="margin-bottom: var(--space-lg);">
+                <label class="field-label" for="slider-hanzi">Recognized Hanzi Characters (0–1,500)</label>
+                <div class="input-row">
+                  <input type="range" id="slider-hanzi" min="0" max="1500" step="25" value="${appState.baselineHanzi}" oninput="syncHanziFromSlider(this.value)" style="flex:1 1 200px; min-height:44px;">
+                  <input type="number" id="num-hanzi" class="input-box" min="0" max="1500" value="${appState.baselineHanzi}" oninput="syncHanziFromNumber(this.value)" style="width:110px;">
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="slider-words">Active Spoken Words (0–1,200)</label>
+                <div class="input-row">
+                  <input type="range" id="slider-words" min="0" max="1200" step="25" value="${appState.baselineSpokenWords}" oninput="syncWordsFromSlider(this.value)" style="flex:1 1 200px; min-height:44px;">
+                  <input type="number" id="num-words" class="input-box" min="0" max="1200" value="${appState.baselineSpokenWords}" oninput="syncWordsFromNumber(this.value)" style="width:110px;">
+                </div>
+              </div>
+            </div>
+
+            <div class="washi-card accent-cinnabar" id="diagnostic-verdict"></div>
+          </div>
+
+          <div class="screen-footer">
+            <button type="button" class="btn btn-secondary" onclick="goToScreen('S-02')">&larr; Back to S-02 Tone Gate</button>
+            <div class="btn-row">
+              <button type="button" class="btn btn-secondary" onclick="appState.goalPath='trackB'; saveState(); goToScreen('S-08');">Enter Track B Fast Casual (S-08) &rarr;</button>
+              <button type="button" class="btn btn-primary" onclick="appState.goalPath='trackA'; saveState(); goToScreen('S-04');">Enter Track A Standard HSK (S-04) &rarr;</button>
+            </div>
+          </div>
+        </section>
+      `;
+      updateDiagnosticReadout();
+    }
+
+    /* --- S-04: Standard HSK Home (Track A) --- */
+    function switchSyllabusInline(val) {
+      appState.syllabusChoice = val;
+      saveState();
+      renderAll();
+    }
+
+    function renderS04(stage) {
+      const isHsk2 = appState.syllabusChoice === `hsk2`;
+      const targetRecog = isHsk2 ? 300 : 371;
+      const targetWords = isHsk2 ? 300 : 500;
+      const targetGrammar = isHsk2 ? 80 : 148;
+
+      stage.innerHTML = `
+        <section>
+          <div class="section-head">
+            <div>
+              <div class="kicker">S-04 · Track A Standard HSK Home</div>
+              <h2 class="section-title">HSK Literacy &amp; Exam Dashboard</h2>
+              <p class="section-sub">Structured around cumulative recognition, grammar patterns, speaking output, and a bounded handwriting subset.</p>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="s04-syllabus-select">Active Syllabus</label>
+              <select id="s04-syllabus-select" class="select-box" onchange="switchSyllabusInline(this.value)">
+                <option value="hsk3_default" ${appState.syllabusChoice === `hsk3_default` ? `selected` : ``}>HSK 3.0 Default (Changeable)</option>
+                <option value="hsk3" ${appState.syllabusChoice === `hsk3` ? `selected` : ``}>HSK 3.0 (Nov 2025 Syllabus)</option>
+                <option value="hsk2" ${appState.syllabusChoice === `hsk2` ? `selected` : ``}>HSK 2.0 (Legacy 6-Level)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="callout-banner" style="margin-bottom: var(--space-lg);">
+            <div>
+              <strong>Official HSK 1–2 Writing Subset: 100 chars (80% of study focuses on recognition)</strong>
+              <p style="margin: var(--space-xs) 0 0 0;">Recognition and handwriting are graded separately under HSK 3.0. Spend 80% of study time reading, listening, and recognizing characters inside real words.</p>
+            </div>
+            <span class="tag tag-sumi">80 / 20 Split</span>
+          </div>
+
+          <div class="card-grid" style="margin-bottom: var(--space-lg);">
+            <div class="washi-card accent-moss">
+              <span class="label">Recognition Pool (HSK 1–2)</span>
+              <div class="value">${appState.hskRecogCount} / ${targetRecog}</div>
+              <div class="note">HSK 3.0 targets 246 (L1) &rarr; 371 (L2) &rarr; 655 (L3)</div>
+            </div>
+            <div class="washi-card">
+              <span class="label">Writing Subset Progress</span>
+              <div class="value">${appState.hskWritingDone.length} / 100</div>
+              <div class="note">Official HSK 1–2 Writing Subset: 100 chars</div>
+            </div>
+            <div class="washi-card">
+              <span class="label">Vocabulary &amp; Grammar</span>
+              <div class="value">${targetWords} words &middot; ${targetGrammar} pts</div>
+              <div class="note">${appState.grammarBuiltCount} grammar chunks practiced today</div>
+            </div>
+          </div>
+
+          <div class="card-grid">
+            <div class="washi-card">
+              <span class="label">Module S-05</span>
+              <h3 class="section-title">Grammar &amp; Chunk Builder</h3>
+              <p>Combine words in grammatical contexts (把, 了, measure words) instead of isolated character cards.</p>
+              <button type="button" class="btn btn-primary" onclick="goToScreen('S-05')">Open S-05 Builder &rarr;</button>
+            </div>
+            <div class="washi-card">
+              <span class="label">Module S-06</span>
+              <h3 class="section-title">Trace-and-Self-Grade Canvas</h3>
+              <p>Practice stroke structure strictly from the 100-char HSK 1–2 writing subset.</p>
+              <button type="button" class="btn btn-primary" onclick="goToScreen('S-06')">Open S-06 Canvas &rarr;</button>
+            </div>
+            <div class="washi-card accent-cinnabar">
+              <span class="label">Module S-07 · Guardrail</span>
+              <h3 class="section-title">Weekly Speaking Guardrail</h3>
+              <p>Prevent "Mute Chinese" syndrome with 15-minute guided prompts toward HSKK fluency.</p>
+              <button type="button" class="btn btn-cinnabar" onclick="goToScreen('S-07')">Check S-07 Guardrail &rarr;</button>
+            </div>
+          </div>
+
+          <div class="callout-banner is-alert" style="margin-top: var(--space-lg);">
+            <div>
+              <div class="btn-row" style="margin-bottom: var(--space-xs);">
+                <strong>Switch to Immersion / Fast Casual Mode</strong>
+                <span class="tag tag-cinnabar">Mid-Size Roadmap</span>
+              </div>
+              <p style="margin: 0;">Want to drop handwriting and prioritize spoken conversation for an upcoming trip? Preview Track B without losing your character progress.</p>
+            </div>
+            <button type="button" class="btn btn-secondary" onclick="appState.goalPath='trackB'; saveState(); goToScreen('S-08');">Switch to Immersion [Mid-Size Roadmap] &rarr;</button>
+          </div>
+
+          <div class="screen-footer">
+            <button type="button" class="btn btn-secondary" onclick="goToScreen('S-03')">&larr; Back to S-03 Baseline</button>
+            <button type="button" class="btn btn-primary" onclick="goToScreen('S-05')">Next: S-05 Grammar Builder &rarr;</button>
+          </div>
+        </section>
+      `;
+    }
+
+    /* --- S-05: HSK Context & Grammar Sentence Builder --- */
+    const GRAMMAR_CHUNKS = [
+      { h: `我`, p: `wǒ`, t: 3, role: `Subject` },
+      { h: `把`, p: `bǎ`, t: 3, role: `Disposal Marker` },
+      { h: `茶`, p: `chá`, t: 2, role: `Object` },
+      { h: `喝了`, p: `hē le`, t: 1, role: `Verb + Aspect` },
+      { h: `这本`, p: `zhè běn`, t: 4, role: `Demonstrative + Measure` },
+      { h: `书`, p: `shū`, t: 1, role: `Noun` },
+      { h: `看了`, p: `kàn le`, t: 4, role: `Verb + Aspect` }
+    ];
+
+    function toggleGrammarChunk(hanzi) {
+      const idx = appState.grammarSelection.indexOf(hanzi);
+      if (idx === -1) {
+        appState.grammarSelection.push(hanzi);
+      } else {
+        appState.grammarSelection.splice(idx, 1);
+      }
+      appState.grammarFeedback = ``;
+      saveState();
+      renderAll();
+    }
+
+    function checkGrammarSentence() {
+      const joined = appState.grammarSelection.join(``);
+      if (joined === `我把茶喝了` || joined === `我把这本书看了`) {
+        appState.grammarBuiltCount += 1;
+        appState.grammarFeedback = `Valid 把 (bǎ³) Disposal Structure: Subject + 把 + Definite Object + Verb + 了. You placed the completed action after the object!`;
+      } else if (appState.grammarSelection.length < 3) {
+        appState.grammarFeedback = `Select at least Subject + 把 + Object + Verb+了 (for example: 我 + 把 + 茶 + 喝了).`;
+      } else {
+        appState.grammarFeedback = `Order check: Keep Subject first (我), then 把 (bǎ³), then the specific Object (茶 or 这本书), and finish with the Verb+了 (喝了 or 看了).`;
+      }
+      saveState();
+      renderAll();
+    }
+
+    function renderS05(stage) {
+      const joined = appState.grammarSelection.join(``);
+      stage.innerHTML = `
+        <section>
+          <div class="section-head">
+            <div>
+              <div class="kicker">S-05 · HSK Context &amp; Grammar Builder</div>
+              <h2 class="section-title">Assemble Formulaic Chunks in Context</h2>
+              <p class="section-sub">Clean hanzi-first tokens with zero permanent ruby text. Tap any chunk to inspect its tone contour or assemble a 把 (bǎ³) sentence.</p>
+            </div>
+            <span class="tag">HSK 2–3 · Pattern Practice</span>
+          </div>
+
+          <div class="two-col-asymmetric">
+            <div class="washi-card">
+              <span class="label">Target Pattern: Subject + 把 + Object + Verb + 了</span>
+              <p style="margin: var(--space-xs) 0 var(--space-md) 0;">Tap chunks in order to build <strong>"I drank the tea"</strong> (我把茶喝了) or <strong>"I read this book"</strong> (我把这本书看了):</p>
+
+              <div class="hanzi-line" style="border-top: var(--rule-linen);">
+                ${GRAMMAR_CHUNKS.map(function (ch) {
+                  const selected = appState.grammarSelection.indexOf(ch.h) !== -1;
+                  return `
+                    <button type="button" class="hanzi-token" aria-expanded="${selected ? `true` : `false`}" onclick="toggleGrammarChunk('${ch.h}'); playMandarinContour([${ch.t}], '${ch.h}');">
+                      ${ch.h}
+                    </button>
+                  `;
+                }).join(``)}
+              </div>
+
+              <div style="margin-top: var(--space-md);">
+                <span class="label">Your Assembled Clean Hanzi Sentence</span>
+                <div style="font-family: var(--font-hanzi); font-size: 2rem; font-weight: 600; min-height: 2.8rem; padding: var(--space-sm) 0;">
+                  ${joined || `—`}
+                </div>
+                <div class="btn-row">
+                  <button type="button" class="btn btn-primary" onclick="checkGrammarSentence()">Check Grammar Structure</button>
+                  <button type="button" class="btn btn-secondary" onclick="playMandarinContour([3,3,2,1], '${joined || `我把茶喝了`}')">Play Sentence Audio</button>
+                  <button type="button" class="btn btn-secondary" onclick="appState.grammarSelection=[]; appState.grammarFeedback=''; saveState(); renderAll();">Clear</button>
+                </div>
+              </div>
+
+              ${appState.grammarFeedback ? `
+                <div class="callout-banner" style="margin-top: var(--space-md);" role="status">
+                  <span>${appState.grammarFeedback}</span>
+                </div>
+              ` : ``}
+            </div>
+
+            <div class="washi-card accent-moss">
+              <span class="label">Chunk Reference &amp; Tone Contours</span>
+              <div style="display:flex; flex-direction:column; gap:var(--space-sm); margin-top:var(--space-sm);">
+                ${GRAMMAR_CHUNKS.map(function (ch) {
+                  return `
+                    <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:var(--space-xs); border-bottom:var(--rule-linen);">
+                      <div>
+                        <strong style="font-family:var(--font-hanzi); font-size:1.15rem;">${ch.h}</strong>
+                        <span style="margin-left:0.4rem;">${ch.p}</span>
+                        <div style="font-size:0.78rem; color:var(--on-surface-variant);">${ch.role}</div>
+                      </div>
+                      ${renderToneCueBadge(ch.t)}
+                    </div>
+                  `;
+                }).join(``)}
+              </div>
+            </div>
+          </div>
+
+          <div class="screen-footer">
+            <button type="button" class="btn btn-secondary" onclick="goToScreen('S-04')">&larr; Back to S-04 HSK Home</button>
+            <button type="button" class="btn btn-primary" onclick="goToScreen('S-06')">Next: S-06 Trace Canvas &rarr;</button>
+          </div>
+        </section>
+      `;
+    }
+
+    /* --- S-06: Trace-and-Self-Grade Canvas (Track A) --- */
+    function selectTraceChar(idx) {
+      appState.selectedTraceCharIndex = idx;
+      appState.traceFeedbackMsg = ``;
+      saveState();
+      renderAll();
+    }
+
+    function toggleTraceGhost() {
+      appState.showTraceGhost = !appState.showTraceGhost;
+      saveState();
+      renderAll();
+    }
+
+    function clearTraceCanvas() {
+      const canvas = document.getElementById(`trace-canvas`);
+      if (!canvas) return;
+      const ctx = canvas.getContext(`2d`);
+      drawTraceGrid(ctx, canvas.width, canvas.height);
+    }
+
+    function drawTraceGrid(ctx, w, h) {
+      const active = TRACE_CHARS[appState.selectedTraceCharIndex] || TRACE_CHARS[0];
+      const styles = getComputedStyle(document.documentElement);
+      const gridColor = styles.getPropertyValue(`--outline-variant`).trim() || `currentColor`;
+      const ghostColor = styles.getPropertyValue(`--canvas-ghost`).trim() || `currentColor`;
+      ctx.clearRect(0, 0, w, h);
+      ctx.strokeStyle = gridColor;
+      ctx.lineWidth = 1;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(w / 2, 0); ctx.lineTo(w / 2, h);
+      ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2);
+      ctx.moveTo(0, 0); ctx.lineTo(w, h);
+      ctx.moveTo(w, 0); ctx.lineTo(0, h);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      if (appState.showTraceGhost) {
+        ctx.fillStyle = ghostColor;
+        ctx.font = `600 190px "Noto Sans SC", serif`;
+        ctx.textAlign = `center`;
+        ctx.textBaseline = `middle`;
+        ctx.fillText(active.char, w / 2, h / 2 + 8);
+      }
+    }
+
+    function initTraceCanvas() {
+      const canvas = document.getElementById(`trace-canvas`);
+      if (!canvas) return;
+      const ctx = canvas.getContext(`2d`);
+      const styles = getComputedStyle(document.documentElement);
+      const inkColor = styles.getPropertyValue(`--on-surface`).trim() || `currentColor`;
+      canvas.width = 280;
+      canvas.height = 280;
+      drawTraceGrid(ctx, canvas.width, canvas.height);
+
+      let drawing = false;
+      function getPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: (e.clientX - rect.left) * (canvas.width / rect.width),
+          y: (e.clientY - rect.top) * (canvas.height / rect.height)
+        };
+      }
+
+      canvas.onpointerdown = function (e) {
+        drawing = true;
+        canvas.setPointerCapture(e.pointerId);
+        const p = getPos(e);
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+        ctx.strokeStyle = inkColor;
+        ctx.lineWidth = 10;
+        ctx.lineCap = `round`;
+        ctx.lineJoin = `round`;
+      };
+      canvas.onpointermove = function (e) {
+        if (!drawing) return;
+        const p = getPos(e);
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+      };
+      canvas.onpointerup = function () { drawing = false; };
+      canvas.onpointercancel = function () { drawing = false; };
+    }
+
+    function gradeTraceChar(grade) {
+      const active = TRACE_CHARS[appState.selectedTraceCharIndex] || TRACE_CHARS[0];
+      if (grade === `mastered` || grade === `good`) {
+        if (appState.hskWritingDone.indexOf(active.char) === -1) {
+          appState.hskWritingDone.push(active.char);
+        }
+        appState.traceFeedbackMsg = `Logged "${active.char}" (${grade}) into your Official HSK 1–2 100-char subset (${appState.hskWritingDone.length}/100).`;
+      } else {
+        appState.traceFeedbackMsg = `Marked "${active.char}" for stroke-order review: ${active.hint}`;
+      }
+      saveState();
+      renderAll();
+    }
+
+    function renderS06(stage) {
+      const active = TRACE_CHARS[appState.selectedTraceCharIndex] || TRACE_CHARS[0];
+      stage.innerHTML = `
+        <section>
+          <div class="section-head">
+            <div>
+              <div class="kicker">S-06 · Track A Trace-and-Self-Grade Canvas</div>
+              <h2 class="section-title">Subset Character Production</h2>
+              <p class="section-sub"><strong>Official HSK 1–2 Writing Subset: 100 chars (80% of study focuses on recognition).</strong> Keep handwriting strictly bounded to core component characters.</p>
+            </div>
+            <span class="tag tag-sumi">${appState.hskWritingDone.length} / 100 Subset Mastered</span>
+          </div>
+
+          <div class="btn-row" style="margin-bottom: var(--space-lg);">
+            ${TRACE_CHARS.map(function (c, i) {
+              const done = appState.hskWritingDone.indexOf(c.char) !== -1;
+              return `
+                <button type="button" class="btn ${i === appState.selectedTraceCharIndex ? `btn-primary` : `btn-secondary`}" onclick="selectTraceChar(${i})">
+                  <span style="font-family:var(--font-hanzi); font-size:1.15rem;">${c.char}</span>
+                  <span>${done ? `✓` : ``}</span>
+                </button>
+              `;
+            }).join(``)}
+          </div>
+
+          <div class="two-col-asymmetric">
+            <div class="washi-card" style="display:flex; flex-direction:column; align-items:flex-start; gap:var(--space-md);">
+              <span class="label">Draw inside the Mi-Grid (米字格)</span>
+              <div class="trace-stage">
+                <canvas id="trace-canvas" aria-label="Character tracing canvas for ${active.char}"></canvas>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn btn-secondary" onclick="clearTraceCanvas()">Clear Stroke</button>
+                <button type="button" class="btn btn-secondary" onclick="toggleTraceGhost()">${appState.showTraceGhost ? `Hide Ghost Guide` : `Show Ghost Guide`}</button>
+              </div>
+            </div>
+
+            <div class="washi-card accent-moss">
+              <span class="label">Specimen Metadata &amp; Self-Grade</span>
+              <div style="display:flex; align-items:center; gap:var(--space-md); margin: var(--space-sm) 0;">
+                <span style="font-family:var(--font-hanzi); font-size:2.75rem; font-weight:600;">${active.char}</span>
+                <div>
+                  <div><strong>${active.pinyin}</strong> &middot; "${active.gloss}"</div>
+                  <div style="margin-top:var(--space-xs);">${renderToneCueBadge(active.tone)} <span class="tag">${active.strokes} Strokes</span></div>
+                </div>
+              </div>
+              <p style="font-size:0.875rem; color:var(--on-surface-variant);"><strong>Stroke Order Hint:</strong> ${active.hint}</p>
+
+              <div class="btn-row" style="margin-top:var(--space-md);">
+                <button type="button" class="btn btn-secondary" onclick="playMandarinContour([${active.tone}], '${active.char}')">Play Audio</button>
+                <button type="button" class="btn btn-secondary" onclick="gradeTraceChar('again')">Needs Stroke Order</button>
+                <button type="button" class="btn btn-primary" onclick="gradeTraceChar('mastered')">Self-Grade: Mastered</button>
+              </div>
+
+              ${appState.traceFeedbackMsg ? `
+                <div class="callout-banner" style="margin-top:var(--space-md);" role="status">
+                  <span>${appState.traceFeedbackMsg}</span>
+                </div>
+              ` : ``}
+            </div>
+          </div>
+
+          <div class="screen-footer">
+            <button type="button" class="btn btn-secondary" onclick="goToScreen('S-05')">&larr; Back to S-05 Grammar</button>
+            <button type="button" class="btn btn-primary" onclick="goToScreen('S-07')">Next: S-07 Weekly Speaking Guardrail &rarr;</button>
+          </div>
+        </section>
+      `;
+    }
+
+    /* --- S-07: Weekly Speaking Guardrail --- */
+    const SPEAKING_PROMPTS = [
+      { title: `Prompt 1: Ordering at a Local Noodle Shop`, prompt: `Ask the vendor for one bowl of beef noodles without spice, and ask how much it costs.`, chunks: [`我要一碗…`, `不要辣`, `多少钱？`], tones: [3, 4, 1] },
+      { title: `Prompt 2: Talking with a Hostel Host`, prompt: `Say you just arrived from the train station and ask where the nearest subway is.`, chunks: [`我刚到`, `地铁站在哪儿？`, `谢谢！`], tones: [3, 4, 2] },
+      { title: `Prompt 3: Explaining a Small Schedule Change`, prompt: `Tell a friend you cannot meet today because you have to study Chinese.`, chunks: [`今天不能去`, `因为我要学习中文`, `明天见`], tones: [1, 1, 2] }
+    ];
+
+    function toggleInactivitySim() {
+      appState.inactivitySimOn = !appState.inactivitySimOn;
+      saveState();
+      renderAll();
+    }
+
+    function startGuidedSpeakingNow() {
+      appState.guidedSpeakingActive = true;
+      appState.guidedSpeakingSecondsLeft = 900;
+      clearInterval(speakingTimer);
+      speakingTimer = setInterval(function () {
+        if (!appState.guidedSpeakingActive || appState.currentScreen !== `S-07`) return;
+        if (appState.guidedSpeakingSecondsLeft > 0) {
+          appState.guidedSpeakingSecondsLeft -= 1;
+          const timerEl = document.getElementById(`guided-timer-display`);
+          if (timerEl) {
+            const mins = String(Math.floor(appState.guidedSpeakingSecondsLeft / 60)).padStart(2, `0`);
+            const secs = String(appState.guidedSpeakingSecondsLeft % 60).padStart(2, `0`);
+            timerEl.textContent = `${mins}:${secs}`;
+          }
+        }
+      }, 1000);
+      saveState();
+      renderAll();
+    }
+
+    function completeSpeakingTurn() {
+      appState.spokenHoursLogged += 1;
+      appState.inactivitySimOn = false;
+      appState.guidedPromptStep = (appState.guidedPromptStep + 1) % SPEAKING_PROMPTS.length;
+      appState.guidedSpeakingActive = false;
+      clearInterval(speakingTimer);
+      saveState();
+      renderAll();
+    }
+
+    function showTutorBookingNote(platform) {
+      const box = document.getElementById(`tutor-booking-note`);
+      if (box) {
+        box.innerHTML = `<div class="callout-banner" style="margin-top:var(--space-md);"><span><strong>Secondary External Booking (${platform}):</strong> Prepared your HSK 1–2 spoken chunk brief (14 hrs logged, target: conversational repair &lt;300ms turns) to paste into your ${platform} community tutor request.</span></div>`;
+      }
+    }
+
+    function renderS07(stage) {
+      const promptObj = SPEAKING_PROMPTS[appState.guidedPromptStep % SPEAKING_PROMPTS.length];
+      const mins = String(Math.floor(appState.guidedSpeakingSecondsLeft / 60)).padStart(2, `0`);
+      const secs = String(appState.guidedSpeakingSecondsLeft % 60).padStart(2, `0`);
+
+      stage.innerHTML = `
+        <section>
+          <div class="section-head">
+            <div>
+              <div class="kicker">S-07 · Track A Weekly Speaking Guardrail</div>
+              <h2 class="section-title">Prevent "Mute Chinese" &amp; Bridge to HSKK</h2>
+              <p class="section-sub">Passing HSK 4 without speaking freezes in real conversation. Bridging passive vocabulary to speech takes 60–80 hours of timed output (&lt;300ms response latency).</p>
+            </div>
+            <button type="button" class="btn btn-secondary" onclick="toggleInactivitySim()">
+              ${appState.inactivitySimOn ? `Simulating: 2-Week Inactivity` : `Simulating: Active Weekly Streak`}
+            </button>
+          </div>
+
+          ${appState.inactivitySimOn ? `
+            <div class="callout-banner is-alert" style="margin-bottom: var(--space-lg);" role="alert">
+              <div style="flex:1 1 360px;">
+                <span class="tag tag-cinnabar">2-Week Speaking Inactivity Banner (Fix #4)</span>
+                <h3 class="section-title" style="margin-top: var(--space-xs);">14 Days Without Spoken Output — Your Passive Gap Is Widening</h3>
+                <p style="margin: var(--space-xs) 0 0 0;">Don't wait for an external tutor slot to speak. Activate your passive vocabulary immediately with a 15-minute guided drill.</p>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn btn-cinnabar" onclick="startGuidedSpeakingNow()">Start 15-Min Guided Prompt Now</button>
+                <button type="button" class="btn btn-secondary" onclick="showTutorBookingNote('iTalki')">iTalki Booking (Secondary)</button>
+                <button type="button" class="btn btn-secondary" onclick="showTutorBookingNote('Preply')">Preply Booking (Secondary)</button>
+              </div>
+            </div>
+          ` : `
+            <div class="callout-banner" style="margin-bottom: var(--space-lg);">
+              <div>
+                <strong>Speaking Streak Active</strong>
+                <p style="margin:0;">${appState.spokenHoursLogged} of 60–80 deliberate spoken output hours logged. HSKK mandatory from Level 3.</p>
+              </div>
+              <button type="button" class="btn btn-primary" onclick="startGuidedSpeakingNow()">Start 15-Min Guided Prompt Now</button>
+            </div>
+          `}
+
+          <div id="tutor-booking-note"></div>
+
+          ${appState.guidedSpeakingActive ? `
+            <div class="washi-card accent-cinnabar" style="margin-top: var(--space-md);">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-sm);">
+                <span class="label">Live 15-Min Guided Prompt Session</span>
+                <span class="tag tag-sumi" id="guided-timer-display">${mins}:${secs}</span>
+              </div>
+              <h3 class="section-title" style="margin-top:var(--space-xs);">${promptObj.title}</h3>
+              <p>${promptObj.prompt}</p>
+              <div class="btn-row" style="margin-bottom:var(--space-md);">
+                ${promptObj.chunks.map(function (c, i) {
+                  return `<button type="button" class="btn btn-secondary" onclick="playMandarinContour([${promptObj.tones[i] || 1}], '${c}')"><span style="font-family:var(--font-hanzi); font-size:1.1rem;">${c}</span> ${renderToneCueBadge(promptObj.tones[i] || 1)}</button>`;
+                }).join(``)}
+              </div>
+              <button type="button" class="btn btn-primary" onclick="completeSpeakingTurn()">Log Completed 15-Min Spoken Session (+1 hr)</button>
+            </div>
+          ` : `
+            <div class="card-grid" style="margin-top: var(--space-md);">
+              <div class="washi-card accent-moss">
+                <span class="label">Output Hours Logged</span>
+                <div class="value">${appState.spokenHoursLogged} / 70 hrs</div>
+                <div class="note">Target: 60–80 hrs deliberate output for fluency</div>
+              </div>
+              <div class="washi-card">
+                <span class="label">HSKK Alignment</span>
+                <div class="value">Intermediate (HSK 3–4)</div>
+                <div class="note">Speaking is mandatory with written HSK 3+</div>
+              </div>
+            </div>
+          `}
+
+          <div class="screen-footer">
+            <button type="button" class="btn btn-secondary" onclick="goToScreen('S-06')">&larr; Back to S-06 Trace Canvas</button>
+            <button type="button" class="btn btn-primary" onclick="goToScreen('S-08')">Preview Track B Fast Casual (S-08) &rarr;</button>
+          </div>
+        </section>
+      `;
+    }
+
+    /* --- S-08: Fast Casual Home (Track B — 0% Handwriting) --- */
+    const GLUE_WORDS = [
+      { h: `要`, p: `yào`, t: 4, g: `want / need` },
+      { h: `想`, p: `xiǎng`, t: 3, g: `would like / think` },
+      { h: `可以`, p: `kě yǐ`, t: 3, g: `can / may` },
+      { h: `怎么`, p: `zěn me`, t: 3, g: `how` },
+      { h: `多少钱`, p: `duō shǎo qián`, t: 1, g: `how much money` },
+      { h: `听不懂`, p: `tīng bù dǒng`, t: 1, g: `don't understand (hearing)` }
+    ];
+
+    function renderS08(stage) {
+      stage.innerHTML = `
+        <section>
+          <div class="section-head">
+            <div>
+              <div class="kicker">S-08 · Track B Fast Casual Home</div>
+              <h2 class="section-title">Speak First, Read Digitally, Zero Handwriting</h2>
+              <p class="section-sub">Optimized for travel, local conversations, and C-dramas: 80% Listening &amp; Speaking, 20% clean digital reading, and 0% stroke memorization.</p>
+            </div>
+            <span class="tag tag-moss">0% Handwriting · Track B</span>
+          </div>
+
+          <div class="card-grid" style="margin-bottom: var(--space-lg);">
+            <div class="washi-card accent-moss">
+              <span class="label">Spoken Glue Words</span>
+              <div class="value">${appState.casualSpokenWords} words</div>
+              <div class="note">Survival &amp; daily chat achieved in 4–8 months</div>
+            </div>
+            <div class="washi-card">
+              <span class="label">Week-4 Rolling Previews</span>
+              <div class="value">${appState.flags.week4_rolling_hanzi_preview ? `6 Spoken Chars Unlocked` : `Disabled by Admin Flag`}</div>
+              <div class="note">Prevents Month-4 Pinyin debt before it hits</div>
+            </div>
+            <div class="washi-card accent-cinnabar">
+              <span class="label">Month-4 Pivot Readiness</span>
+              <div class="value">${appState.imeSolvedIds.length} / 3 IME Tasks</div>
+              <div class="note">Pinyin typing &amp; clean Hanzi only (0% handwriting)</div>
+            </div>
+          </div>
+
+          <div class="washi-card" style="margin-bottom: var(--space-lg);">
+            <span class="label">Top Conversational Glue Words (Tap to Hear Tone Contours)</span>
+            <div class="card-grid" style="margin-top: var(--space-md); gap: var(--space-sm);">
+              ${GLUE_WORDS.map(function (gw) {
+                return `
+                  <button type="button" class="choice-card" style="padding: var(--space-md);" onclick="playMandarinContour([${gw.t}], '${gw.h}')">
+                    <div style="display:flex; justify-content:space-between; width:100%; align-items:center;">
+                      <span style="font-family:var(--font-hanzi); font-size:1.4rem; font-weight:600;">${gw.h}</span>
+                      ${renderToneCueBadge(gw.t)}
+                    </div>
+                    <div><strong>${gw.p}</strong> &middot; ${gw.g}</div>
+                  </button>
+                `;
+              }).join(``)}
+            </div>
+          </div>
+
+          <div class="card-grid">
+            <div class="washi-card">
+              <span class="label">Screen S-09</span>
+              <h3 class="section-title">Tap-to-Lookup Reader</h3>
+              <p>Read natural dialogues with zero permanent Pinyin ruby text and Week-4 rolling character previews.</p>
+              <button type="button" class="btn btn-primary" onclick="goToScreen('S-09')">Open S-09 Reader &rarr;</button>
+            </div>
+            <div class="washi-card">
+              <span class="label">Screen S-10</span>
+              <h3 class="section-title">Month-4 Clean Hanzi &amp; Pinyin Typing Pivot</h3>
+              <p>Break the Pinyin literacy ceiling via digital Pinyin IME typing — still 0% handwriting.</p>
+              <button type="button" class="btn btn-primary" onclick="goToScreen('S-10')">Open S-10 Pivot &rarr;</button>
+            </div>
+            <div class="washi-card accent-cinnabar">
+              <span class="label">Screen S-11</span>
+              <h3 class="section-title">Bridge to Standard HSK</h3>
+              <p>Carry over your ${appState.casualSpokenWords} spoken words into HSK certification without starting from zero.</p>
+              <button type="button" class="btn btn-secondary" onclick="goToScreen('S-11')">View S-11 Carryover &rarr;</button>
+            </div>
+          </div>
+
+          <div class="screen-footer">
+            <button type="button" class="btn btn-secondary" onclick="goToScreen('S-03')">&larr; Back to S-03 Baseline</button>
+            <button type="button" class="btn btn-primary" onclick="goToScreen('S-09')">Next: S-09 Tap-to-Lookup Reader &rarr;</button>
+          </div>
+        </section>
+      `;
+    }
+
+    /* --- S-09: Tap-to-Lookup Reader (Track B — 0% Handwriting, Generous Tap Padding, Coachmark) --- */
+    function tapReaderToken(key) {
+      appState.selectedReaderTokenKey = appState.selectedReaderTokenKey === key ? null : key;
+      saveState();
+      renderAll();
+    }
+
+    function dismissCoachmark() {
+      appState.coachmarkDismissed = true;
+      saveState();
+      renderAll();
+    }
+
+    function restoreCoachmark() {
+      appState.coachmarkDismissed = false;
+      saveState();
+      renderAll();
+    }
+
+    function findTokenByKey(key) {
+      if (!key) return null;
+      const parts = key.split(`_`);
+      if (parts.length !== 2) return null;
+      const line = READER_LINES.find(function (l) { return l.id === parts[0]; });
+      if (!line) return null;
+      return line.tokens[Number(parts[1])] || null;
+    }
+
+    function renderS09(stage) {
+      const activeTok = findTokenByKey(appState.selectedReaderTokenKey);
+
+      stage.innerHTML = `
+        <section>
+          <div class="section-head">
+            <div>
+              <div class="kicker">S-09 · Track B Tap-to-Lookup Reader</div>
+              <h2 class="section-title">Clean Hanzi Dialogue &amp; Week-4 Character Previews</h2>
+              <p class="section-sub">Zero permanent Pinyin ruby text above characters. All handwriting controls are suppressed.</p>
+            </div>
+            <div class="btn-row">
+              <span class="tag tag-moss">0% Handwriting</span>
+              ${appState.coachmarkDismissed ? `<button type="button" class="btn btn-secondary" onclick="restoreCoachmark()">Show Tip</button>` : ``}
+            </div>
+          </div>
+
+          ${!appState.coachmarkDismissed ? `
+            <div class="callout-banner is-alert" style="margin-bottom: var(--space-lg);" role="status">
+              <div>
+                <strong>Tap any character for Pinyin &amp; audio</strong>
+                <p style="margin: 0;">Characters stay clean by default so your eyes read Hanzi, not training wheels. Tap any generously padded character tile below to reveal its Pinyin, tone contour, and TTS audio.</p>
+              </div>
+              <button type="button" class="btn btn-primary" onclick="dismissCoachmark()">Dismiss Tip</button>
+            </div>
+          ` : ``}
+
+          ${appState.flags.week4_rolling_hanzi_preview ? `
+            <div class="washi-card accent-moss" style="margin-bottom: var(--space-lg);">
+              <span class="label">Week-4 Rolling Character Previews (Unlocked from Spoken Mastery)</span>
+              <p style="margin: var(--space-xs) 0 var(--space-sm) 0;">High-frequency characters from words you already speak fluently — tap to hear:</p>
+              <div class="btn-row">
+                ${WEEK4_PREVIEWS.map(function (w, idx) {
+                  return `
+                    <button type="button" class="hanzi-token" onclick="playMandarinContour([${w.tone}], '${w.char}'); tapReaderToken('w4_${idx}');" title="${w.pinyin} — ${w.gloss}">
+                      ${w.char}
+                    </button>
+                  `;
+                }).join(``)}
+              </div>
+            </div>
+          ` : ``}
+
+          <div class="washi-card">
+            <span class="label">Graded Dialogue: Ordering Beef Noodles (Clean Hanzi · Generous Tap Targets)</span>
+            ${READER_LINES.map(function (line) {
+              return `
+                <div style="margin-top: var(--space-md);">
+                  <div class="kicker">${line.speaker} &mdash; "${line.en}"</div>
+                  <div class="hanzi-line">
+                    ${line.tokens.map(function (tok, idx) {
+                      if (tok.punct) {
+                        return `<span class="hanzi-token is-punct">${tok.h}</span>`;
+                      }
+                      const key = `${line.id}_${idx}`;
+                      const isExpanded = appState.selectedReaderTokenKey === key;
+                      return `
+                        <button type="button" class="hanzi-token" aria-expanded="${isExpanded ? `true` : `false`}" onclick="tapReaderToken('${key}'); playMandarinContour([${tok.t}], '${tok.h}');">
+                          ${tok.h}
+                        </button>
+                      `;
+                    }).join(``)}
+                  </div>
+                </div>
+              `;
+            }).join(``)}
+
+            ${activeTok ? `
+              <div class="token-popover" role="region" aria-label="Character lookup popover">
+                <div style="display:flex; align-items:center; gap:var(--space-md);">
+                  <span style="font-family:var(--font-hanzi); font-size:2.4rem; font-weight:600;">${activeTok.h}</span>
+                  <div>
+                    <div><strong style="font-size:1.15rem;">${activeTok.p}</strong> &middot; ${activeTok.g}</div>
+                    <div style="margin-top:var(--space-xs);">${renderToneCueBadge(activeTok.t)}</div>
+                  </div>
+                </div>
+                <div class="btn-row">
+                  <button type="button" class="btn btn-primary" onclick="playMandarinContour([${activeTok.t}], '${activeTok.h}')">Play TTS Audio</button>
+                  <button type="button" class="btn btn-secondary" onclick="tapReaderToken(null)">Close Popover</button>
+                </div>
+              </div>
+            ` : (appState.selectedReaderTokenKey && appState.selectedReaderTokenKey.indexOf(`w4_`) === 0 ? (() => {
+              const w4 = WEEK4_PREVIEWS[Number(appState.selectedReaderTokenKey.split(`_`)[1])];
+              if (!w4) return ``;
+              return `
+                <div class="token-popover" role="region" aria-label="Week-4 preview popover">
+                  <div style="display:flex; align-items:center; gap:var(--space-md);">
+                    <span style="font-family:var(--font-hanzi); font-size:2.4rem; font-weight:600;">${w4.char}</span>
+                    <div>
+                      <div><strong style="font-size:1.15rem;">${w4.pinyin}</strong> &middot; ${w4.gloss} (Spoken ${w4.spokenWeeks} wks)</div>
+                      <div style="margin-top:var(--space-xs);">${renderToneCueBadge(w4.tone)}</div>
+                    </div>
+                  </div>
+                  <div class="btn-row">
+                    <button type="button" class="btn btn-primary" onclick="playMandarinContour([${w4.tone}], '${w4.char}')">Play TTS Audio</button>
+                    <button type="button" class="btn btn-secondary" onclick="tapReaderToken(null)">Close Popover</button>
+                  </div>
+                </div>
+              `;
+            })() : ``)}
+          </div>
+
+          <div class="screen-footer">
+            <button type="button" class="btn btn-secondary" onclick="goToScreen('S-08')">&larr; Back to S-08 Casual Home</button>
+            <button type="button" class="btn btn-primary" onclick="goToScreen('S-10')">Next: S-10 Month-4 Typing Pivot &rarr;</button>
+          </div>
+        </section>
+      `;
+    }
+
+    /* --- S-10: Month-4 Clean Hanzi & Pinyin Typing Pivot --- */
+    function setImePrompt(idx) {
+      appState.imeIndex = idx;
+      appState.selectedS10CharIndex = null;
+      saveState();
+      renderAll();
+    }
+
+    function tapS10Token(idx) {
+      appState.selectedS10CharIndex = appState.selectedS10CharIndex === idx ? null : idx;
+      saveState();
+      renderAll();
+    }
+
+    function updateImeTyping(val) {
+      const candBox = document.getElementById(`ime-candidates-live`);
+      if (!candBox) return;
+      const item = IME_PROMPTS[appState.imeIndex] || IME_PROMPTS[0];
+      const cleaned = val.toLowerCase().replace(/[^a-z]/g, ``);
+      if (cleaned.length >= 3 && item.targetPinyin.indexOf(cleaned) === 0) {
+        candBox.innerHTML = item.candidates.map(function (c, i) {
+          return `<button type="button" class="btn btn-secondary" onclick="selectImeCandidate('${c}')">${i + 1}. <span style="font-family:var(--font-hanzi); font-size:1.2rem;">${c}</span></button>`;
+        }).join(``);
+      } else if (cleaned.length === 0) {
+        candBox.innerHTML = `<span class="kicker">Type Pinyin (hint: ${item.targetPinyin}) to surface Hanzi IME candidates...</span>`;
+      } else {
+        candBox.innerHTML = `<span class="kicker">Keep typing "${item.targetPinyin}" to match candidate bank...</span>`;
+      }
+    }
+
+    function selectImeCandidate(chosen) {
+      const item = IME_PROMPTS[appState.imeIndex] || IME_PROMPTS[0];
+      const feedback = document.getElementById(`ime-feedback`);
+      if (chosen === item.targetHanzi) {
+        if (appState.imeSolvedIds.indexOf(item.id) === -1) {
+          appState.imeSolvedIds.push(item.id);
+        }
+        playMandarinContour(item.toneArr, item.targetHanzi);
+        saveState();
+        renderAll();
+      } else if (feedback) {
+        feedback.innerHTML = `<div class="callout-banner is-alert" style="margin-top:var(--space-sm);"><span>"${chosen}" is a homophone trap! Pick the candidate matching "${item.prompt}".</span></div>`;
+      }
+    }
+
+    function renderS10(stage) {
+      const item = IME_PROMPTS[appState.imeIndex] || IME_PROMPTS[0];
+      const isSolved = appState.imeSolvedIds.indexOf(item.id) !== -1;
+
+      stage.innerHTML = `
+        <section>
+          <div class="section-head">
+            <div>
+              <div class="kicker">S-10 · Track B Month-4 Clean Hanzi &amp; Pinyin Typing Pivot</div>
+              <h2 class="section-title">Overcome Pinyin Debt via Digital Pinyin IME</h2>
+              <p class="section-sub">Around Month 4, spoken learners add digital Hanzi recognition to message on WeChat, read menus, and break homophone ceilings — with zero handwriting.</p>
+            </div>
+            <span class="tag tag-cinnabar" style="font-size:0.82rem; padding:0.45rem 0.85rem;">0% Handwriting</span>
+          </div>
+
+          <div class="btn-row" style="margin-bottom: var(--space-lg);">
+            ${IME_PROMPTS.map(function (p, i) {
+              const done = appState.imeSolvedIds.indexOf(p.id) !== -1;
+              return `<button type="button" class="btn ${i === appState.imeIndex ? `btn-primary` : `btn-secondary`}" onclick="setImePrompt(${i})">Task ${i + 1} ${done ? `✓` : ``}</button>`;
+            }).join(``)}
+          </div>
+
+          <div class="two-col-asymmetric">
+            <div class="washi-card">
+              <span class="label">Digital Pinyin IME Simulator (No Stroke Input)</span>
+              <h3 class="section-title" style="margin-top:var(--space-xs);">${item.prompt}</h3>
+              <p style="margin: var(--space-xs) 0 var(--space-md) 0;">Target Pinyin (no spaces): <code>${item.targetPinyin}</code> &middot; Tones: ${renderToneListBadges(item.toneArr)}</p>
+
+              <div class="field-group">
+                <label class="field-label" for="ime-input-box">Type Pinyin to Generate Hanzi Candidates</label>
+                <input type="text" id="ime-input-box" class="input-box" value="${isSolved ? item.targetPinyin : ``}" oninput="updateImeTyping(this.value)">
+              </div>
+
+              <div style="margin-top:var(--space-md);">
+                <span class="label">Simulated IME Candidate Bar (Tap Correct Hanzi)</span>
+                <div class="btn-row" id="ime-candidates-live" style="margin-top:var(--space-sm);">
+                  ${isSolved ? `<span class="tag tag-moss">Solved: ${item.targetHanzi}</span>` : `<span class="kicker">Type "${item.targetPinyin}" above to reveal candidates...</span>`}
+                </div>
+              </div>
+              <div id="ime-feedback"></div>
+            </div>
+
+            <div class="washi-card accent-moss">
+              <span class="label">Tap-to-Reveal Clean Hanzi Check</span>
+              <p style="margin: var(--space-xs) 0 var(--space-sm) 0;">Tap any character from this task's phrase to reveal Pinyin, tone contour, &amp; TTS audio:</p>
+              <div class="hanzi-line">
+                ${item.targetHanzi.split(``).map(function (ch, idx) {
+                  const toneNum = item.toneArr[idx] !== undefined ? item.toneArr[idx] : 1;
+                  const expanded = appState.selectedS10CharIndex === idx;
+                  return `<button type="button" class="hanzi-token" aria-expanded="${expanded ? `true` : `false`}" onclick="tapS10Token(${idx}); playMandarinContour([${toneNum}], '${ch}')">${ch}</button>`;
+                }).join(``)}
+              </div>
+              ${appState.selectedS10CharIndex !== null && item.targetHanzi[appState.selectedS10CharIndex] ? (() => {
+                const idx = appState.selectedS10CharIndex;
+                const ch = item.targetHanzi[idx];
+                const toneNum = item.toneArr[idx] !== undefined ? item.toneArr[idx] : 1;
+                return `
+                  <div class="token-popover" role="region" aria-label="Task Hanzi popover">
+                    <div style="display:flex; align-items:center; gap:var(--space-sm);">
+                      <strong style="font-family:var(--font-hanzi); font-size:2rem;">${ch}</strong>
+                      <div>
+                        <div>Target IME: <code>${item.targetPinyin}</code></div>
+                        <div style="margin-top:0.2rem;">${renderToneCueBadge(toneNum)}</div>
+                      </div>
+                    </div>
+                    <button type="button" class="btn btn-secondary" onclick="tapS10Token(null)">Close</button>
+                  </div>
+                `;
+              })() : ``}
+              <div style="margin-top:var(--space-md);">
+                <span class="tag tag-moss">0% Handwriting Enforced</span>
+                <p style="margin: var(--space-xs) 0 0 0; font-size:0.875rem;">Digital typing matches Pinyin to recognized Hanzi, eliminating stroke-order friction while expanding your reading vocabulary.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="screen-footer">
+            <button type="button" class="btn btn-secondary" onclick="goToScreen('S-09')">&larr; Back to S-09 Reader</button>
+            <button type="button" class="btn btn-primary" onclick="goToScreen('S-11')">Next: S-11 Carryover Summary &rarr;</button>
+          </div>
+        </section>
+      `;
+    }
+
+    /* --- S-11: Carryover Summary Screen --- */
+    function toggleBridgeTooltip() {
+      appState.tooltipOpen = !appState.tooltipOpen;
+      saveState();
+      renderAll();
+    }
+
+    function renderS11(stage) {
+      stage.innerHTML = `
+        <section>
+          <div class="section-head">
+            <div>
+              <div class="kicker">S-11 · Track B &rarr; Track A Carryover Summary</div>
+              <h2 class="section-title">Bring Your ${appState.casualSpokenWords} Carried-Over Spoken Words Into HSK</h2>
+              <p class="section-sub">Transitioning from Fast Casual to HSK certification never resets your progress. Here is how your active oral vocabulary maps onto HSK 3.0.</p>
+            </div>
+            <span class="tag tag-sumi">Path Convergence</span>
+          </div>
+
+          <div class="card-grid" style="margin-bottom: var(--space-lg);">
+            <div class="washi-card accent-moss">
+              <span class="label">Carryover Credit (Fix #6)</span>
+              <div class="value">${appState.casualSpokenWords} carried-over spoken words</div>
+              <div class="note">Covers 100% of HSK 1 spoken meanings &amp; ~60% of HSK 2</div>
+            </div>
+            <div class="washi-card">
+              <span class="label">Tier 1 Recognition Needed</span>
+              <div class="value">185 Words to Bridge</div>
+              <div class="note">Pair oral memory with clean Hanzi recognition</div>
+            </div>
+            <div class="washi-card accent-cinnabar">
+              <span class="label">Pacing Protection</span>
+              <div class="value">${appState.dailyBridgeCap} items / day cap</div>
+              <div class="tooltip-anchor" style="margin-top:var(--space-xs);">
+                <button type="button" class="btn btn-secondary" style="min-height:36px; padding:0.3rem 0.65rem;" onclick="toggleBridgeTooltip()" aria-expanded="${appState.tooltipOpen ? `true` : `false`}">
+                  Daily Bridge Cap Info ?
+                </button>
+              </div>
+            </div>
+          </div>
+
+          ${appState.tooltipOpen ? `
+            <div class="tooltip-panel" role="status" style="margin-bottom: var(--space-lg);">
+              <strong>Daily Bridge Cap (Pacing Protection):</strong> Capping newly bridged items at ${appState.dailyBridgeCap}/day prevents all 300 carried-over spoken words from flooding your spaced-repetition queue on Day 1, keeping daily reviews sustainable and protecting retention.
+            </div>
+          ` : ``}
+
+          <div class="washi-card">
+            <span class="label">4-Tier Gap Mapping Preview</span>
+            <div class="kiln-table-wrap" style="margin-top:var(--space-sm);">
+              <table class="kiln-table">
+                <thead>
+                  <tr>
+                    <th>Tier</th>
+                    <th>Gap Domain</th>
+                    <th>Carryover Status</th>
+                    <th>Gating Rule</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Tier 1</strong></td>
+                    <td>Hanzi Recognition from Spoken Pool</td>
+                    <td>115 / 300 mapped</td>
+                    <td>Active now (${appState.dailyBridgeCap}/day cap)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Tier 2</strong></td>
+                    <td>Official HSK 1–2 Writing Subset (100 Chars)</td>
+                    <td>2 / 100 practiced</td>
+                    <td><span class="tag">Unlocks after Tier 1 Recognition</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Tier 3</strong></td>
+                    <td>HSK Grammar &amp; Measure Words</td>
+                    <td>14 / 70 points</td>
+                    <td>Contextual chunks in S-05</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Tier 4</strong></td>
+                    <td>HSKK Timed Output (&lt;300ms latency)</td>
+                    <td>Strong oral baseline</td>
+                    <td>Ready for S-07 prompt verification</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="screen-footer">
+            <button type="button" class="btn btn-secondary" onclick="goToScreen('S-10')">&larr; Back to S-10 Month-4 Pivot</button>
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" onclick="goToScreen('S-12A')">Open Learner 4-Tier Gap Queue (S-12A) &rarr;</button>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    /* --- S-12A: Learner 4-Tier Gap Queue --- */
+    function toggleTier1Item(id) {
+      const item = appState.tier1Items.find(function (x) { return x.id === id; });
+      if (!item) return;
+      item.done = !item.done;
+      if (item.done) {
+        appState.hskRecogCount += 1;
+      } else {
+        appState.hskRecogCount = Math.max(0, appState.hskRecogCount - 1);
+      }
+      saveState();
+      renderAll();
+    }
+
+    function updateDailyBridgeCap(val) {
+      appState.dailyBridgeCap = Number(val) || 20;
+      saveState();
+      renderAll();
+    }
+
+    function renderS12A(stage) {
+      const tier1DoneCount = appState.tier1Items.filter(function (i) { return i.done; }).length;
+      stage.innerHTML = `
+        <section>
+          <div class="section-head">
+            <div>
+              <div class="kicker">S-12A · Learner 4-Tier Gap Queue</div>
+              <h2 class="section-title">Bridge ${appState.casualSpokenWords} Carried-Over Spoken Words Safely</h2>
+              <p class="section-sub">Complete Tier 1 Recognition items to automatically unlock Tier 2 Handwriting Subset rows — no guesswork and no SRS avalanche.</p>
+            </div>
+            <div class="tooltip-anchor">
+              <span class="tag tag-moss">${appState.casualSpokenWords} Carried-Over Spoken Words</span>
+              <button type="button" class="btn btn-secondary" style="min-height:38px; padding:0.3rem 0.65rem;" onclick="toggleBridgeTooltip()" aria-expanded="${appState.tooltipOpen ? `true` : `false`}">
+                Daily Bridge Cap: ${appState.dailyBridgeCap}/day ?
+              </button>
+            </div>
+          </div>
+
+          ${appState.tooltipOpen ? `
+            <div class="tooltip-panel" role="status" style="margin-bottom: var(--space-lg);">
+              <strong>Daily Bridge Cap Pacing Protection:</strong> Even with ${appState.casualSpokenWords} carried-over spoken words, the queue introduces at most <strong>${appState.dailyBridgeCap} new Hanzi recognition &amp; grammar cards per day</strong> (adjustable below) so your review load stays under 20 minutes/day.
+            </div>
+          ` : ``}
+
+          <div class="washi-card" style="margin-bottom: var(--space-lg);">
+            <div class="input-row" style="justify-content:space-between;">
+              <div class="field-group" style="flex:1 1 260px;">
+                <label class="field-label" for="bridge-cap-select">Daily Bridge Cap (Pacing Protection)</label>
+                <select id="bridge-cap-select" class="select-box" onchange="updateDailyBridgeCap(this.value)">
+                  <option value="10" ${appState.dailyBridgeCap === 10 ? `selected` : ``}>10 items / day (Gentle)</option>
+                  <option value="20" ${appState.dailyBridgeCap === 20 ? `selected` : ``}>20 items / day (Recommended Default)</option>
+                  <option value="30" ${appState.dailyBridgeCap === 30 ? `selected` : ``}>30 items / day (Intensive)</option>
+                </select>
+              </div>
+              <div>
+                <span class="label">Tier 1 Progress</span>
+                <div class="value" style="font-size:1.35rem;">${tier1DoneCount} / ${appState.tier1Items.length} Sampled Words Bridged</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="two-col-asymmetric">
+            <div class="washi-card accent-moss">
+              <span class="label">Tier 1 · Hanzi Recognition (Active Queue)</span>
+              <p style="margin: var(--space-xs) 0 var(--space-md) 0;">Tap a spoken word you know by ear to confirm Hanzi recognition and advance its paired Tier 2 character:</p>
+              <div style="display:flex; flex-direction:column; gap:var(--space-sm);">
+                ${appState.tier1Items.map(function (it) {
+                  return `
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-sm); padding:var(--space-sm); background:var(--background); border:1px solid var(--outline-variant); border-radius:var(--rounded);">
+                      <div>
+                        <strong style="font-family:var(--font-hanzi); font-size:1.35rem;">${it.word}</strong>
+                        <span style="margin-left:0.4rem;">${it.pinyin} &mdash; ${it.gloss}</span>
+                        <div style="margin-top:0.2rem;">${renderToneListBadges(it.tones)}</div>
+                      </div>
+                      <button type="button" class="btn ${it.done ? `btn-secondary` : `btn-primary`}" onclick="toggleTier1Item('${it.id}'); playMandarinContour([${it.tones.join(`,`)}], '${it.word}');">
+                        ${it.done ? `Recognized ✓` : `Verify Recognition`}
+                      </button>
+                    </div>
+                  `;
+                }).join(``)}
+              </div>
+            </div>
+
+            <div class="washi-card accent-cinnabar">
+              <span class="label">Tier 2 · Official HSK 1–2 Writing Subset (Fix #6)</span>
+              <p style="margin: var(--space-xs) 0 var(--space-md) 0;">Progress badges replace lock icons — characters unlock automatically once Tier 1 recognition is verified:</p>
+              <div style="display:flex; flex-direction:column; gap:var(--space-md);">
+                ${appState.tier2Subset.map(function (row) {
+                  const linked = appState.tier1Items.find(function (t1) { return t1.id === row.linkedTier1Id; });
+                  const pct = (linked && linked.done) ? 100 : row.baseReadiness;
+                  const unlocked = pct >= 100;
+                  return `
+                    <div style="padding:var(--space-sm); background:var(--background); border:1px solid var(--outline-variant); border-radius:var(--rounded);">
+                      <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-sm); margin-bottom:var(--space-xs);">
+                        <div>
+                          <strong style="font-family:var(--font-hanzi); font-size:1.35rem;">${row.char}</strong>
+                          <span style="margin-left:0.35rem;">${row.pinyin}</span>
+                          ${renderToneCueBadge(row.tone)}
+                        </div>
+                        ${unlocked
+                          ? `<button type="button" class="btn btn-primary" style="min-height:36px; padding:0.25rem 0.6rem;" onclick="goToScreen('S-06')">Unlocked · Trace in S-06 &rarr;</button>`
+                          : `<span class="tag tag-cinnabar">Unlocks after Tier 1 Recognition (${pct}%)</span>`
+                        }
+                      </div>
+                      <div class="progress-track">
+                        <div class="progress-fill ${unlocked ? `` : `is-cinnabar`}" style="width:${pct}%;"></div>
+                      </div>
+                    </div>
+                  `;
+                }).join(``)}
+              </div>
+
+              <div style="margin-top:var(--space-lg); padding-top:var(--space-md); border-top:var(--rule-linen);">
+                <span class="label">Tier 3 &amp; Tier 4 Summary</span>
+                <p style="margin:var(--space-xs) 0 0 0; font-size:0.875rem;"><strong>Tier 3 Grammar:</strong> 4 把/比/了 constructions queued in S-05. &middot; <strong>Tier 4 HSKK Output:</strong> 15-min timed latency drills queued in S-07.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="screen-footer">
+            <button type="button" class="btn btn-secondary" onclick="goToScreen('S-11')">&larr; Back to S-11 Carryover</button>
+            <button type="button" class="btn btn-primary" onclick="goToScreen('S-12B')">Inspect S-12B Admin Console &rarr;</button>
+          </div>
+        </section>
+      `;
+    }
+
+    /* --- S-12B: Admin Curriculum & Flags Console --- */
+    function toggleAdminFlag(flagKey) {
+      appState.flags[flagKey] = !appState.flags[flagKey];
+      saveState();
+      renderAll();
+    }
+
+    function toggleCurriculumTag(id, field) {
+      const row = appState.curriculum.find(function (r) { return r.id === id; });
+      if (!row) return;
+      if (field === `subset100`) row.subset100 = !row.subset100;
+      else if (field === `carryover`) row.carryover = !row.carryover;
+      else if (field === `hsk3`) {
+        const order = [`HSK 1`, `HSK 2`, `HSK 3`];
+        row.hsk3 = order[(order.indexOf(row.hsk3) + 1) % order.length];
+      }
+      saveState();
+      renderAll();
+    }
+
+    function setCurriculumFilter(val) {
+      appState.curriculumFilter = val;
+      saveState();
+      renderAll();
+    }
+
+    function renderS12B(stage) {
+      if (appState.role !== `admin`) {
+        stage.innerHTML = `
+          <section>
+            <div class="section-head">
+              <div>
+                <div class="kicker">S-12B · Admin Role Required (Fix #7)</div>
+                <h2 class="section-title">Admin Curriculum &amp; Flags Console Is Role-Separated</h2>
+                <p class="section-sub">Curriculum HSK 2.0/3.0 tagging, feature flags, and cohort churn telemetry are separated from the Learner workspace.</p>
+              </div>
+              <span class="tag tag-cinnabar">Learner Role Active</span>
+            </div>
+
+            <div class="washi-card accent-cinnabar">
+              <span class="label">Access Control</span>
+              <h3 class="section-title" style="margin-top:var(--space-xs);">Switch to Admin Role to Inspect S-12B</h3>
+              <p class="prose">You are currently viewing the prototype as a Learner. Toggle to Admin Role below (or in the header) to edit HSK 2.0/3.0 syllabus tags, flip live prototype feature flags, and inspect KPI &amp; churn telemetry.</p>
+              <button type="button" class="btn btn-cinnabar" onclick="setRole('admin')">Switch to Admin Role &amp; Open S-12B</button>
+            </div>
+
+            <div class="screen-footer">
+              <button type="button" class="btn btn-secondary" onclick="goToScreen('S-12A')">&larr; Back to S-12A Gap Queue</button>
+              <button type="button" class="btn btn-primary" onclick="goToScreen('S-01')">Return to S-01 Router</button>
+            </div>
+          </section>
+        `;
+        return;
+      }
+
+      const filteredRows = appState.curriculum.filter(function (row) {
+        if (appState.curriculumFilter === `subset`) return row.subset100;
+        if (appState.curriculumFilter === `carryover`) return row.carryover;
+        return true;
+      });
+
+      const FLAG_META = [
+        { key: `hsk3_default_for_unsure`, label: `Default Unsure S-01 Learners to HSK 3.0`, desc: `Enables the 3rd helper option on S-01.` },
+        { key: `tone_pair_gate_required`, label: `Enforce S-02 Tone-Pair Gate (3 Pairs)`, desc: `Requires acoustic pass or self-check fallback before S-03.` },
+        { key: `week4_rolling_hanzi_preview`, label: `Week-4 Rolling Hanzi Previews (S-08 / S-09)`, desc: `Surfaces spoken-word Hanzi previews early to prevent Month-4 Pinyin debt.` },
+        { key: `suppress_track_b_handwriting`, label: `Suppress All Handwriting UI on Track B`, desc: `Enforces 0% handwriting across S-08, S-09, and S-10.` },
+        { key: `daily_bridge_cap_enforced`, label: `Enforce Daily Bridge Cap (S-11 / S-12A)`, desc: `Caps daily carryover unlocks to protect learner pacing.` }
+      ];
+
+      stage.innerHTML = `
+        <section>
+          <div class="section-head">
+            <div>
+              <div class="kicker">S-12B · Admin Curriculum &amp; Flags Console</div>
+              <h2 class="section-title">HSK 2.0 / 3.0 Tagging, Feature Flags &amp; Churn Telemetry</h2>
+              <p class="section-sub">Live administrative controls affecting prototype behavior and cohort retention metrics.</p>
+            </div>
+            <div class="btn-row">
+              <span class="tag tag-cinnabar">Admin Role Active</span>
+              <button type="button" class="btn btn-secondary" onclick="setRole('learner')">Return to Learner View</button>
+            </div>
+          </div>
+
+          <div class="two-col-asymmetric" style="margin-bottom: var(--space-lg);">
+            <div class="washi-card">
+              <span class="label">Live Feature Flags</span>
+              <div style="display:flex; flex-direction:column; gap:var(--space-sm); margin-top:var(--space-sm);">
+                ${FLAG_META.map(function (fm) {
+                  const on = Boolean(appState.flags[fm.key]);
+                  return `
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-md); padding:var(--space-sm); background:var(--background); border:1px solid var(--outline-variant); border-radius:var(--rounded);">
+                      <div>
+                        <strong>${fm.label}</strong>
+                        <div style="font-size:0.8rem; color:var(--on-surface-variant);">${fm.desc}</div>
+                      </div>
+                      <button type="button" class="btn ${on ? `btn-primary` : `btn-secondary`}" aria-pressed="${on ? `true` : `false`}" onclick="toggleAdminFlag('${fm.key}')">
+                        ${on ? `ON` : `OFF`}
+                      </button>
+                    </div>
+                  `;
+                }).join(``)}
+              </div>
+            </div>
+
+            <div class="washi-card accent-moss">
+              <span class="label">KPI &amp; Churn Telemetry (Simulated Cohort Benchmark)</span>
+              <p style="margin: var(--space-xs) 0 var(--space-md) 0; font-size:0.875rem;">Track A "Mute Chinese" Drop-off vs Track B Month-4 Pinyin Debt Recovery:</p>
+              <div style="min-height: 210px;">
+                <svg viewBox="0 0 420 200" style="width:100%; height:auto; display:block;" aria-label="Cohort Retention and Churn Comparison Chart">
+                  <line x1="40" y1="20" x2="40" y2="160" stroke="var(--outline)" stroke-width="1"/>
+                  <line x1="40" y1="160" x2="400" y2="160" stroke="var(--outline)" stroke-width="1"/>
+                  <line x1="40" y1="90" x2="400" y2="90" stroke="var(--outline-variant)" stroke-width="1"/>
+                  <text x="8" y="25" font-size="10" fill="var(--on-surface-variant)" font-family="var(--font-label)">100%</text>
+                  <text x="14" y="94" font-size="10" fill="var(--on-surface-variant)" font-family="var(--font-label)">50%</text>
+
+                  <!-- Bar 1: Tone Gate <1.5s Completion -->
+                  <rect x="65" y="34" width="38" height="126" fill="var(--data-1)"/>
+                  <text x="84" y="28" text-anchor="middle" font-size="10" fill="var(--on-surface)" font-family="var(--font-label)">90%</text>
+                  <text x="84" y="176" text-anchor="middle" font-size="9" fill="var(--on-surface-variant)" font-family="var(--font-label)">S-02 Gate</text>
+
+                  <!-- Bar 2: Guardrail Recovery -->
+                  <rect x="145" y="55" width="38" height="105" fill="var(--data-1)"/>
+                  <text x="164" y="49" text-anchor="middle" font-size="10" fill="var(--on-surface)" font-family="var(--font-label)">75%</text>
+                  <text x="164" y="176" text-anchor="middle" font-size="9" fill="var(--on-surface-variant)" font-family="var(--font-label)">S-07 Prompt</text>
+
+                  <!-- Bar 3: Legacy HSK Mute Churn -->
+                  <rect x="225" y="101" width="38" height="59" fill="var(--data-2)"/>
+                  <text x="244" y="95" text-anchor="middle" font-size="10" fill="var(--tertiary)" font-family="var(--font-label)">42% Churn</text>
+                  <text x="244" y="176" text-anchor="middle" font-size="9" fill="var(--on-surface-variant)" font-family="var(--font-label)">Legacy HSK3</text>
+
+                  <!-- Bar 4: M4 Pivot Retention -->
+                  <rect x="305" y="45" width="38" height="115" fill="var(--data-1)"/>
+                  <text x="324" y="39" text-anchor="middle" font-size="10" fill="var(--on-surface)" font-family="var(--font-label)">82%</text>
+                  <text x="324" y="176" text-anchor="middle" font-size="9" fill="var(--on-surface-variant)" font-family="var(--font-label)">M4 Pivot</text>
+                </svg>
+              </div>
+              <div class="btn-row" style="margin-top:var(--space-sm);">
+                <span class="tag tag-moss">S-07 Guided Prompt: +33% Retention</span>
+                <span class="tag tag-cinnabar">S-02 Self-Check Fallback: 11% Usage</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="washi-card">
+            <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:var(--space-md); margin-bottom:var(--space-md);">
+              <div>
+                <span class="label">HSK 2.0 / 3.0 Curriculum Tagging Matrix</span>
+                <h3 class="section-title">Click tags to recalibrate HSK 3.0 tier, 100-Char Writing Subset, or Carryover Eligibility</h3>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="admin-filter-select">Filter Curriculum</label>
+                <select id="admin-filter-select" class="select-box" onchange="setCurriculumFilter(this.value)">
+                  <option value="all" ${appState.curriculumFilter === `all` ? `selected` : ``}>All Curriculum Items</option>
+                  <option value="subset" ${appState.curriculumFilter === `subset` ? `selected` : ``}>HSK 1–2 Writing Subset Only</option>
+                  <option value="carryover" ${appState.curriculumFilter === `carryover` ? `selected` : ``}>Carryover Spoken Eligible</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="kiln-table-wrap">
+              <table class="kiln-table">
+                <thead>
+                  <tr>
+                    <th>Hanzi / Word</th>
+                    <th>Pinyin &amp; Tones</th>
+                    <th>HSK 2.0</th>
+                    <th>HSK 3.0 Tag</th>
+                    <th>100-Char Writing Subset</th>
+                    <th>Carryover Eligible</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${filteredRows.map(function (r) {
+                    return `
+                      <tr>
+                        <td><strong style="font-family:var(--font-hanzi); font-size:1.2rem;">${r.hanzi}</strong> (${r.word})</td>
+                        <td>${r.pinyin} ${renderToneListBadges(r.tones)}</td>
+                        <td>${r.hsk2}</td>
+                        <td><button type="button" class="btn btn-secondary" style="min-height:36px; padding:0.2rem 0.5rem;" onclick="toggleCurriculumTag('${r.id}', 'hsk3')">${r.hsk3}</button></td>
+                        <td><button type="button" class="btn ${r.subset100 ? `btn-primary` : `btn-secondary`}" style="min-height:36px; padding:0.2rem 0.5rem;" onclick="toggleCurriculumTag('${r.id}', 'subset100')">${r.subset100 ? `In 100-Char Subset` : `Recognition Only`}</button></td>
+                        <td><button type="button" class="btn ${r.carryover ? `btn-primary` : `btn-secondary`}" style="min-height:36px; padding:0.2rem 0.5rem;" onclick="toggleCurriculumTag('${r.id}', 'carryover')">${r.carryover ? `Yes (S-11)` : `No`}</button></td>
+                      </tr>
+                    `;
+                  }).join(``)}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="screen-footer">
+            <button type="button" class="btn btn-secondary" onclick="goToScreen('S-12A')">&larr; Back to S-12A Gap Queue</button>
+            <button type="button" class="btn btn-primary" onclick="goToScreen('S-01')">Jump to S-01 Onboarding Router &rarr;</button>
+          </div>
+        </section>
+      `;
+    }
+
+    /* =========================================================================
+       BOOT
+       ========================================================================= */
+    document.addEventListener(`DOMContentLoaded`, async function () {
+      await loadInitialState();
+      renderAll();
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    });
+  </script>
+</body>
+</html>
