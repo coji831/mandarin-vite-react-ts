@@ -8,7 +8,7 @@ user-invocable: true
 
 One PR per epic, not one per story.
 
-1. **Use `.github/pull_request_template.md` verbatim** — its headings, checklist items and ordering — then
+1. **Use `.github/PULL_REQUEST_TEMPLATE.md` verbatim** — its headings, checklist items and ordering — then
    replace the placeholders with the epic's real detail.
 2. **Paste evidence, not claims.** The template asks for validation: give each command it names and the
    result it returned. A command listed without its result is not evidence.

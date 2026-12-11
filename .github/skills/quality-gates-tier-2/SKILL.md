@@ -39,8 +39,8 @@ Notes that cost a run when missed:
   `page-anatomy findings: 0 of 639 total`). The unfiltered `--full` run (`npm run design-audit`) is a
   **pinned-baseline measurement, not a gate**: it exits 1 at `219 error(s), 420 warning(s) in 639
   finding(s)` against a floor of 249/436/685, and stays out of CI on purpose.
-- **`check:system-map`** is red at times on pre-existing debt. Compare against the base commit, do not
-  chase zero.
+- **`check:system-map`**: a *generated block is stale* red is always yours — run
+  `npm run generate:system-map`. Any other red is pre-existing debt: compare against the base, never chase zero.
 - **`check:doc-links` is a ratchet against a pinned baseline, not a chase to zero.** The unresolved
   relative links accepted as pre-existing debt are pinned by identity (`file` + `target`) in
   `.github/doc-links-baseline.json`, whose size and `pinned` date are the record. A break that is not
