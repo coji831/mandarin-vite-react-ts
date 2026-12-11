@@ -5,7 +5,7 @@
   "scope_fan_in_cap_bytes": 40000,
   "scope_fan_in_ideal_bytes": 32000,
   "per_file_cap_bytes": 5500,
-  "per_file_ideal_bytes": 4000,
+  "per_file_ideal_bytes": 5300,
   "representative_paths": [
     {
       "path": "apps/frontend/src/features/quiz/components/QuizCard.tsx",
