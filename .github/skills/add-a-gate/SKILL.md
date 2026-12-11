@@ -1,6 +1,6 @@
 ---
 name: add-a-gate
-description: "The procedure for adding a quality gate without breaking parity: which skill the row goes in, the npm script, the solar command, and the checks that prove it is runnable."
+description: "Adding a quality gate without breaking parity: which skill the row goes in, the npm script, the solar command, and the checks that prove it is runnable."
 user-invocable: true
 ---
 
