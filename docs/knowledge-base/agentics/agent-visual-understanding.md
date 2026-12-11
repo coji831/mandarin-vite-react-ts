@@ -69,7 +69,7 @@ Design tokens are the shared vocabulary between design and code. The token syste
 
 | Category      | Pattern                                | Example                   |
 | ------------- | -------------------------------------- | ------------------------- |
-| Colors        | `--color-*`, `--surface-*`, `--text-*` | `var(--color-primary)`    |
+| Colors        | `--color-*`, `--surface-*`, `--text-*` | `var(--accent-fill)`      |
 | Spacing       | `--space-*`                            | `var(--space-md)`         |
 | Border radius | `--radius-*`                           | `var(--radius-sm)`        |
 | Shadows       | `--shadow-*`                           | `var(--shadow-md)`        |
@@ -168,7 +168,7 @@ See `docs/guides/design/design-reasoning.md` for the full design philosophy docu
 
 ## Pre-Delivery Checklist
 
-Before reporting any UI as complete, run through the [Pre-Delivery Checklist](../../../.github/instructions/frontend-pre-delivery-checklist.instructions.md). It covers:
+Before reporting any UI as complete, run through the [Frontend Audit skill, Parts 2–4](../../../.github/skills/frontend-audit/SKILL.md). It covers:
 
 - Token compliance
 - States coverage (loading, empty, error)

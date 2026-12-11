@@ -30,17 +30,17 @@ graph TD
 - **Epics:** ratified roadmap + decision records in [planning](planning/) · archived back-catalog in [archive](business-requirements/archive/README.md).
 - **Ratified decisions:** BM-1 business model · epic plan 25–40 + OI-1…OI-10 · D1/D7 (NestJS 11 shell-swap) · ADR-001…005 design ADRs · ADR-006 `proposed`. Full list in `.github/decision-log.json`.
 - **Design system:** `DESIGN.md` tokens machine-linted (`green`) · component registry `green` (`check:registry-stories` green) · page inventory **13/18 conform · 5/18 diverges** — the living divergence tracker.
-- **Gates:** canonical two-tier gate table in `project-workflow.instructions.md`; local solo-dev gates (`check:registry-stories`, `check:page-inventory`, `design-audit`).
+- **Gates:** canonical two-tier gate tables in the `quality-gates-tier-1` / `quality-gates-tier-2` skills; local solo-dev gates (`check:registry-stories`, `check:page-inventory`, `design-audit`).
 
 ## What are you here for?
 
 | You are…             | Start here                                                                                                                                                                      |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | New developer        | [`guides/getting-started/quickstart.md`](guides/getting-started/quickstart.md) → `project-overview.md` → this map's Docs/Guides layer                                           |
-| Agent writing code   | [`.github/AGENTS.md`](../.github/AGENTS.md) + [`copilot-instructions.md`](../.github/copilot-instructions.md) → file-scoped `.instructions.md` (auto-attach)                    |
+| Agent writing code   | [`copilot-instructions.md`](../.github/copilot-instructions.md) (always on) → file-scoped `.instructions.md` (auto-attach)                                                      |
 | Design work          | [`DESIGN.md`](../DESIGN.md) → [`guides/design/page-archetypes.md`](guides/design/page-archetypes.md) → [`guides/design/design-reasoning.md`](guides/design/design-reasoning.md) |
 | Business / planning  | [`business/business-model.md`](business/business-model.md) (BM-1) → [`planning/epics-25-40.md`](planning/epics-25-40.md)                                                        |
-| Auditing / freshness | this map → [`project-workflow.instructions.md`](../.github/instructions/project-workflow.instructions.md) gate table → `check:*` scripts                                        |
+| Auditing / freshness | this map → [`quality-gates-tier-2`](../.github/skills/quality-gates-tier-2/SKILL.md) gate tables → `check:*` scripts                                        |
 
 ---
 
@@ -55,18 +55,18 @@ The per-class status vocabulary lives in
 **Last Updated:** August 24, 2026
 
 <!-- system-map:generated -->
-<!-- generated 2026-10-31 by scripts/generate-system-map.mjs — DO NOT EDIT; run `npm run generate:system-map` -->
+<!-- generated 2026-12-12 by scripts/generate-system-map.mjs — DO NOT EDIT; run `npm run generate:system-map` -->
 
 ## The tree
 
 Generated full tree — every tracked leaf (purpose · status · link), nested layer → small branch. `review` = stale > 6 weeks (machine override); scanned .md leaves must carry YAML front-matter (purpose/status/last-verified) — absence is a hard `check:system-map` failure; HTML leaves use a `<!-- last-verified: -->` marker.
 
 - [Layer 1 · Product / Business — review · 5 leaves](#layer-1)
-- [Layer 2 · Planning — planned · 8 leaves](#layer-2)
+- [Layer 2 · Planning — review · 26 leaves](#layer-2)
 - [Layer 3 · Architecture / Decisions — planned · 8 leaves](#layer-3)
-- [Layer 4 · Design System — review · 11 leaves](#layer-4)
-- [Layer 5 · Docs / Guides — review · 130 leaves](#layer-5)
-- [Layer 6 · Agentic System — review · 40 leaves](#layer-6)
+- [Layer 4 · Design System — review · 9 leaves](#layer-4)
+- [Layer 5 · Docs / Guides — review · 128 leaves](#layer-5)
+- [Layer 6 · Agentic System — active · 42 leaves](#layer-6)
 - [Layer 7 · Working / Evidence — active · 1 leaves](#layer-7)
 
 <details id="layer-1"><summary>Layer 1 · Product / Business — review · 5 leaves</summary>
@@ -83,19 +83,42 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | Purpose | Status | Link |
 | --- | --- | --- |
 | Official ratified feature inventory — post-calibration feature set for a registered user (all phases unlocked) | **review** | [docs/business/research/feature-inventory.md](business/research/feature-inventory.md) |
-| 2026 trend/standard fact-check × LLM/RAG-readiness audit of the feature inventory (Axes 1–2) | active | [docs/business/research/feature-validation-2026.md](business/research/feature-validation-2026.md) |
+| 2026 trend/standard fact-check × LLM/RAG-readiness audit of the feature inventory (Axes 1–2) | **review** | [docs/business/research/feature-validation-2026.md](business/research/feature-validation-2026.md) |
 | 2026 research round parsed findings (M1–M19) — source data for the business model validation | **review** | [docs/business/research/research-findings-2026.md](business/research/research-findings-2026.md) |
 
 </details>
 
-<details id="layer-2"><summary>Layer 2 · Planning — planned · 8 leaves</summary>
+<details id="layer-2"><summary>Layer 2 · Planning — review · 26 leaves</summary>
+
+#### Epics
+
+| Purpose | Status | Link |
+| --- | --- | --- |
+| Secure Guest Identity & Route Gating | ratified | [docs/planning/epics/epic-25.md](planning/epics/epic-25.md) |
+| Practice Calibration: Engine Fixes + Guest Lane + Phase-B Formats | ratified | [docs/planning/epics/epic-26.md](planning/epics/epic-26.md) |
+| Gate & Data Calibration incl. HSK 2025-Rebase | ratified | [docs/planning/epics/epic-27.md](planning/epics/epic-27.md) |
+| Review & SRS Integrity + Comprehension | ratified | [docs/planning/epics/epic-28.md](planning/epics/epic-28.md) |
+| AI Gateway, Observability & Cost Governance | ratified | [docs/planning/epics/epic-29.md](planning/epics/epic-29.md) |
+| Assistant Explain + Deterministic Retrieval Seam | ratified | [docs/planning/epics/epic-30.md](planning/epics/epic-30.md) |
+| Assistant Conversation (Text SSE) | ratified | [docs/planning/epics/epic-31.md](planning/epics/epic-31.md) |
+| Suggestions Recommender v0 | ratified | [docs/planning/epics/epic-32.md](planning/epics/epic-32.md) |
+| Guardian Content + Agent Contract | ratified | [docs/planning/epics/epic-33.md](planning/epics/epic-33.md) |
+| FSRS Deep Modeling: `srs-core` + Fitting | ratified | [docs/planning/epics/epic-34.md](planning/epics/epic-34.md) |
+| Eval Harness & Fine-Tuning | ratified | [docs/planning/epics/epic-35.md](planning/epics/epic-35.md) |
+| ASR Pronunciation & Tone Feedback | ratified | [docs/planning/epics/epic-36.md](planning/epics/epic-36.md) |
+| HSK Exam-Prep Mode | ratified | [docs/planning/epics/epic-37.md](planning/epics/epic-37.md) |
+| ActivityEvent Substrate | ratified | [docs/planning/epics/epic-38.md](planning/epics/epic-38.md) |
+| Observability & Production Hardening | ratified | [docs/planning/epics/epic-39.md](planning/epics/epic-39.md) |
+| Data-Driven Learning Road: `LearnerProfile` + "Next for You" | ratified | [docs/planning/epics/epic-40.md](planning/epics/epic-40.md) |
 
 #### Planning
 
 | Purpose | Status | Link |
 | --- | --- | --- |
-| Area index for ratified planning docs — epics 25–40 + the D7 backend shell-swap track | active | [docs/planning/README.md](planning/README.md) |
-| Ratified re-sliced epic plan 25–40 (calibration + AI roadmap) + OI-1…OI-10 decision record | ratified | [docs/planning/epics-25-40.md](planning/epics-25-40.md) |
+| Area index for ratified planning docs — epics 25–40 + the D7 backend shell-swap track | **review** | [docs/planning/README.md](planning/README.md) |
+| Ratified re-sliced epic plan 25–40 (calibration + AI roadmap) + OI-1…OI-10 decision record | **review** | [docs/planning/epics-25-40.md](planning/epics-25-40.md) |
+| Decision record for open items OI-1 to OI-10 raised during the 25-40 re-slice | ratified | [docs/planning/open-items-oi-1-10.md](planning/open-items-oi-1-10.md) |
+| How the 25-40 plan differs from the earlier slice, and why each change was made | historical | [docs/planning/re-slice-notes.md](planning/re-slice-notes.md) |
 
 #### Business requirements
 
@@ -103,7 +126,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | --- | --- | --- |
 | Area index for business requirements, epics, user stories, and planning docs | active | [docs/business-requirements/README.md](business-requirements/README.md) |
 | NestJS 11 shell-swap — full-scoped serial Epic 24 runs FIRST to completion (15 stories), then epics 25–28 land on NestJS; 24-16 BLOCKING pre-merge release gate | **review** | [docs/business-requirements/epic-24-nestjs-shell-migration/README.md](business-requirements/epic-24-nestjs-shell-migration/README.md) |
-| Global Simplified↔Traditional character toggle for Phase 4 learners | deferred | [docs/business-requirements/epic-41-traditional-characters/README.md](business-requirements/epic-41-traditional-characters/README.md) |
+| Global Simplified↔Traditional character toggle for Phase 4 learners | **review** | [docs/business-requirements/epic-41-traditional-characters/README.md](business-requirements/epic-41-traditional-characters/README.md) |
 
 #### Issue implementation
 
@@ -119,30 +142,28 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 
 | Purpose | Status | Link |
 | --- | --- | --- |
-| Index of Architecture Decision Records (ADRs) — ADR-001…005 in design-reasoning.md, ADR-006 and ADR-011/012 here, plus the machine decision-log catalog | active | [docs/guides/adr/README.md](guides/adr/README.md) |
+| Index of Architecture Decision Records (ADRs) — ADR-001…005 in design-reasoning.md, ADR-006 and ADR-011/012 here, plus the machine decision-log catalog | **review** | [docs/guides/adr/README.md](guides/adr/README.md) |
 | Machine catalog of ADR/D/OI/BM decisions | planned | [.github/decision-log.json](../.github/decision-log.json) |
 | High-level system design decisions, architectural patterns, and technology choices | active | [docs/architecture.md](architecture.md) |
-| ADR-013 — composition and portals/focus: extract a shared useFocusTrap hook instead of adopting Radix at epic 31, and the rule for when a portal is allowed | ratified | [docs/guides/adr/composition-portals-focus.md](guides/adr/composition-portals-focus.md) |
+| ADR-013 — composition and portals/focus: extract a shared useFocusTrap hook instead of adopting Radix at epic 31, and the rule for when a portal is allowed | **review** | [docs/guides/adr/composition-portals-focus.md](guides/adr/composition-portals-focus.md) |
 | 4 data tiers — storage, cache, and module dependency rules for content vs user data | **review** | [docs/guides/adr/data-tiering-architecture.md](guides/adr/data-tiering-architecture.md) |
-| ADR-011 — the ratified North Star visual direction for PinyinPal: 'Night Bench' (dark instrument register + a light paper surface for long-form reading only), and the status of the light 'Reading Room' alternative. | ratified | [docs/guides/adr/design-direction-night-bench.md](guides/adr/design-direction-night-bench.md) |
-| ADR-014 — the lexical hub is a navigator, not a session: it becomes a standalone cross-page peek sheet in the popover layer (no route, one history entry per open), and --size-hub-sheet lands through ADR-005's token route. | ratified | [docs/guides/adr/lexical-hub-sheet.md](guides/adr/lexical-hub-sheet.md) |
-| ADR-012 — lands ADR-011 consequence 3's paper surface token family through ADR-005's route: the nine names, their values, why they are PinyinPal domain names rather than spine generics, and how the reading page selects the register. | ratified | [docs/guides/adr/paper-surface-tokens.md](guides/adr/paper-surface-tokens.md) |
+| ADR-011 — the ratified North Star visual direction for PinyinPal: 'Night Bench' (dark instrument register + a light paper surface for long-form reading only), and the status of the light 'Reading Room' alternative. | **review** | [docs/guides/adr/design-direction-night-bench.md](guides/adr/design-direction-night-bench.md) |
+| ADR-014 — the lexical hub is a navigator, not a session: it becomes a standalone cross-page peek sheet in the popover layer (no route, one history entry per open), and --size-hub-sheet lands through ADR-005's token route. | **review** | [docs/guides/adr/lexical-hub-sheet.md](guides/adr/lexical-hub-sheet.md) |
+| ADR-012 — lands ADR-011 consequence 3's paper surface token family through ADR-005's route: the nine names, their values, why they are PinyinPal domain names rather than spine generics, and how the reading page selects the register. | **review** | [docs/guides/adr/paper-surface-tokens.md](guides/adr/paper-surface-tokens.md) |
 
 </details>
 
-<details id="layer-4"><summary>Layer 4 · Design System — review · 11 leaves</summary>
+<details id="layer-4"><summary>Layer 4 · Design System — review · 9 leaves</summary>
 
 #### Design docs
 
 | Purpose | Status | Link |
 | --- | --- | --- |
-| Design tokens and component specifications for the PinyinPal Mandarin learning platform. Amber primary on warm slate backgrounds. | active | [DESIGN.md](../DESIGN.md) |
-| The dense-data spec (uiux fundamental #10) — the row/column density contract, tabular numerals, status-via-roles, and how the reports and timed-scan surfaces compose with the archetypes; written ahead of epics 36/37 so dense lists are never invented ad hoc | active | [docs/guides/design/data-density-spec.md](guides/design/data-density-spec.md) |
-| Define "good" operationally — criteria × measurement × threshold — the scored quality bar for designs | **review** | [docs/guides/design/design-quality-rubric.md](guides/design/design-quality-rubric.md) |
+| Design tokens and component specifications for the PinyinPal Mandarin learning platform. Warm gold accent (rgba(216,164,92)) on a near-black warm canvas (#17130f). | active | [DESIGN.md](../DESIGN.md) |
+| Every utility, pattern and animation class the three stylesheets declare, with its first declarations | active | [docs/guides/design/css-class-catalog.md](guides/design/css-class-catalog.md) |
 | Enable design decision-making — not just _what_ tokens exist, but _why_ and _when_ to use them | **review** | [docs/guides/design/design-reasoning.md](guides/design/design-reasoning.md) |
-| Per-epic design revalidation guide — each UI epic revalidates the surfaces in its scope against the ratified contract, and reworks from scratch when revalidation fails. | active | [docs/guides/design/design-revalidation-guide.md](guides/design/design-revalidation-guide.md) |
-| The page-level contract — a finite set of named Focus-First page skeletons every page parameterizes | active | [docs/guides/design/page-archetypes.md](guides/design/page-archetypes.md) |
-| The canonical per-epic design-spec template — one doc per UI epic (e.g. `features/*/docs/design.md`), replacing each `UI: … — design spec TBD` line | **review** | [docs/guides/design/per-epic-design-spec.md](guides/design/per-epic-design-spec.md) |
+| The flex scroll chain and the layout failure modes it prevents, with the worked examples | active | [docs/guides/design/layout-physics.md](guides/design/layout-physics.md) |
+| The page-level contract — a finite set of named Focus-First page skeletons every page parameterizes | **review** | [docs/guides/design/page-archetypes.md](guides/design/page-archetypes.md) |
 | The 12 UIUX fundamentals applied to PinyinPal, the 7-layer QA pyramid, the consolidated AI-slop checklist, and the 2026 fact-check corrections — the committed source of record for UI quality | **review** | [docs/guides/design/uiux-fundamentals.md](guides/design/uiux-fundamentals.md) |
 | Reference index of the 29 verified UI/UX study resources (what each teaches, its PinyinPal application, and adoption status) — the entry point for future UI research | **review** | [docs/guides/design/uiux-resources.md](guides/design/uiux-resources.md) |
 
@@ -155,7 +176,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 
 </details>
 
-<details id="layer-5"><summary>Layer 5 · Docs / Guides — review · 130 leaves</summary>
+<details id="layer-5"><summary>Layer 5 · Docs / Guides — review · 128 leaves</summary>
 
 #### Getting started
 
@@ -198,10 +219,10 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | Purpose | Status | Link |
 | --- | --- | --- |
 | Patterns, examples, and configuration for testing backend services (apps/backend) | **review** | [docs/guides/testing/backend.md](guides/testing/backend.md) |
-| How to pin a security or coverage audit as a test that re-derives its subject from source, and how to leave tripwires when a feature is deliberately removed | active | [docs/guides/testing/executable-audits.md](guides/testing/executable-audits.md) |
+| How to pin a security or coverage audit as a test that re-derives its subject from source, and how to leave tripwires when a feature is deliberately removed | **review** | [docs/guides/testing/executable-audits.md](guides/testing/executable-audits.md) |
 | Patterns, examples, and configuration for testing frontend code | **review** | [docs/guides/testing/frontend.md](guides/testing/frontend.md) |
 | Maintained, versioned list of KNOWN pre-existing failures so agents don't re-triage the same known-broken items | active | [docs/guides/testing/known-failures.md](guides/testing/known-failures.md) |
-| Reusable per-surface human visual-QA procedure — the judgment layer of the QA pyramid. Who runs it, on which stories, against which exemplar, and where the evidence lands. | **review** | [docs/guides/testing/visual-qa.md](guides/testing/visual-qa.md) |
+| How to run, view, mock and verify a Storybook story for a shared component | active | [docs/guides/testing/storybook.md](guides/testing/storybook.md) |
 
 #### Integrations
 
@@ -209,7 +230,6 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | --- | --- | --- |
 | Unified guide for cookie-based authentication, CORS setup, API communication, and frontend-backend sync | **review** | [docs/guides/integrations/frontend-backend.md](guides/integrations/frontend-backend.md) |
 | Step-by-step guide for integrating the Google Gemini API for natural language generation, text analysis, and AI-powered features | **review** | [docs/guides/integrations/gemini-api.md](guides/integrations/gemini-api.md) |
-| Narrative companion to the storybook-production-alignment instruction — why the rules keep stories and pages in sync | **review** | [docs/guides/integrations/storybook-alignment.md](guides/integrations/storybook-alignment.md) |
 | How spoken audio is delivered to the browser — the unified audio capability and per-sentence resolution | **review** | [docs/guides/integrations/tts-audio-pipeline.md](guides/integrations/tts-audio-pipeline.md) |
 
 #### Data
@@ -307,7 +327,6 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | Conventional Commits message format reference — type(scope): description | **review** | [docs/templates/commit-message-template.md](templates/commit-message-template.md) |
 | Copyable epic business-requirements template | **review** | [docs/templates/epic-business-requirements-template.md](templates/epic-business-requirements-template.md) |
 | Copyable epic implementation template | active | [docs/templates/epic-implementation-template.md](templates/epic-implementation-template.md) |
-| Copyable feature design-spec template — archetype + provenance-led design docs for `features/*/docs/design.md` | **review** | [docs/templates/feature-design-spec-template.md](templates/feature-design-spec-template.md) |
 | Copyable file-summary template | **review** | [docs/templates/file-summary-template.md](templates/file-summary-template.md) |
 | Copyable story business-requirements template | **review** | [docs/templates/story-business-requirements-template.md](templates/story-business-requirements-template.md) |
 | Copyable story implementation template | **review** | [docs/templates/story-implementation-template.md](templates/story-implementation-template.md) |
@@ -355,10 +374,10 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | Design spec for login/register pages and JWT token-based authentication UI | **review** | [apps/frontend/src/features/auth/docs/design.md](../apps/frontend/src/features/auth/docs/design.md) |
 | Design spec for the slide-up character detail hub (glyph, readings, radicals, mnemonics, common words) | **review** | [apps/frontend/src/features/character-hub/docs/design.md](../apps/frontend/src/features/character-hub/docs/design.md) |
 | Design spec for the Dashboard demo (overview) — guest + authenticated landing | **review** | [apps/frontend/src/features/dashboard/docs/design.md](../apps/frontend/src/features/dashboard/docs/design.md) |
-| Design doc for the Phase-1 foundations learning path — the Blueprint wizard plus the pinyin/tones/strokes/animations/pictographs reference index | active | [apps/frontend/src/features/foundations/docs/design.md](../apps/frontend/src/features/foundations/docs/design.md) |
-| Design spec for strategy-pattern quiz sessions — phase-gated assessment across quiz modes | active | [apps/frontend/src/features/quiz/docs/design.md](../apps/frontend/src/features/quiz/docs/design.md) |
+| Design doc for the Phase-1 foundations learning path — the Blueprint wizard plus the pinyin/tones/strokes/animations/pictographs reference index | **review** | [apps/frontend/src/features/foundations/docs/design.md](../apps/frontend/src/features/foundations/docs/design.md) |
+| Quiz feature design spec: layout, strategy architecture, components, tokens and visual acceptance | active | [apps/frontend/src/features/quiz/docs/design.md](../apps/frontend/src/features/quiz/docs/design.md) |
 | Design spec for the radicals browser, trees, and detail views (phase 2/3) | **review** | [apps/frontend/src/features/radicals/docs/design.md](../apps/frontend/src/features/radicals/docs/design.md) |
-| Design spec for graded readers — passage library, sentence-by-sentence reading, per-sentence audio, progress autosave | active | [apps/frontend/src/features/readers/docs/design.md](../apps/frontend/src/features/readers/docs/design.md) |
+| Design spec for graded readers — passage library, sentence-by-sentence reading, per-sentence audio, progress autosave | **review** | [apps/frontend/src/features/readers/docs/design.md](../apps/frontend/src/features/readers/docs/design.md) |
 | Design spec for strategy-pattern SRS review sessions — flip-card practice across content types | **review** | [apps/frontend/src/features/review/docs/design.md](../apps/frontend/src/features/review/docs/design.md) |
 
 #### Shared docs
@@ -369,69 +388,71 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 
 </details>
 
-<details id="layer-6"><summary>Layer 6 · Agentic System — review · 40 leaves</summary>
+<details id="layer-6"><summary>Layer 6 · Agentic System — active · 42 leaves</summary>
 
 #### Instructions
 
 | Purpose | Status | Link |
 | --- | --- | --- |
-| a11y-floor (no description) | **review** | [.github/instructions/a11y-floor.instructions.md](../.github/instructions/a11y-floor.instructions.md) |
-| Consistent error response format for API controllers | **review** | [.github/instructions/backend-error-messages.instructions.md](../.github/instructions/backend-error-messages.instructions.md) |
-| Documentation template compliance, technical challenges, KB extraction | **review** | [.github/instructions/documentation-standards.instructions.md](../.github/instructions/documentation-standards.instructions.md) |
-| API calls go through service layer, never direct | **review** | [.github/instructions/frontend-api-client.instructions.md](../.github/instructions/frontend-api-client.instructions.md) |
-| Component architecture — state colocation, logic placement, 3-tier hierarchy, design-system drift prevention | **review** | [.github/instructions/frontend-component-architecture.instructions.md](../.github/instructions/frontend-component-architecture.instructions.md) |
-| CSS conventions — use design tokens, never hardcode values | **review** | [.github/instructions/frontend-css-styling.instructions.md](../.github/instructions/frontend-css-styling.instructions.md) |
-| Input debounce, timer edge cases | **review** | [.github/instructions/frontend-input-handling.instructions.md](../.github/instructions/frontend-input-handling.instructions.md) |
-| Pre-ship UI quality checklist — tokens, states, interaction, layout | **review** | [.github/instructions/frontend-pre-delivery-checklist.instructions.md](../.github/instructions/frontend-pre-delivery-checklist.instructions.md) |
-| Database schema change safety checks and migration commands | **review** | [.github/instructions/prisma-schema-changes.instructions.md](../.github/instructions/prisma-schema-changes.instructions.md) |
-| Quiz strategy pattern, routing, component reuse | **review** | [.github/instructions/quiz-architecture.instructions.md](../.github/instructions/quiz-architecture.instructions.md) |
-| Hanzi-writer, D3, canvas library integration with React | **review** | [.github/instructions/react-external-libs.instructions.md](../.github/instructions/react-external-libs.instructions.md) |
-| SOLAR v5 driver-orchestrated chain contract — the coordinator (Governor v5 / --auto) runs each link in order; you are ONE link. Never spawn or compose downstream links yourself (nested agents lack the spawn tool). | **review** | [.github/instructions/solar-agent-chain.instructions.md](../.github/instructions/solar-agent-chain.instructions.md) |
-| Page-container delegation, MSW mocking, state parity, drift prevention | **review** | [.github/instructions/storybook-production-alignment.instructions.md](../.github/instructions/storybook-production-alignment.instructions.md) |
-| Testing requirements for frontend and backend | **review** | [.github/instructions/testing-standards.instructions.md](../.github/instructions/testing-standards.instructions.md) |
-| theme-delta (no description) | **review** | [.github/instructions/theme-delta.instructions.md](../.github/instructions/theme-delta.instructions.md) |
-| token-discipline (no description) | **review** | [.github/instructions/token-discipline.instructions.md](../.github/instructions/token-discipline.instructions.md) |
-| Visual hierarchy, spacing rhythm, CTA clarity, container discipline, preview-vs-detail master-detail law | **review** | [.github/instructions/ui-composition.instructions.md](../.github/instructions/ui-composition.instructions.md) |
-| UIUX design protocol — Storybook-first pipeline, 12 UIUX fundamentals, AI-slop checklist, data-resilient shells, verification | **review** | [.github/instructions/uiux-design-protocol.instructions.md](../.github/instructions/uiux-design-protocol.instructions.md) |
+| The WCAG 2.2 floors every component and page must clear, and the one rule each floor implies. Applies to every file. | active | [.github/instructions/a11y-floor.instructions.md](../.github/instructions/a11y-floor.instructions.md) |
+| Use when writing backend API controllers, services, or error handling. Covers consistent error response format and message conventions. | active | [.github/instructions/backend-error-messages.instructions.md](../.github/instructions/backend-error-messages.instructions.md) |
+| Use when writing or updating a doc under docs/. Covers the leaf front-matter contract, template compliance, and the doc-to-code truth-check. | active | [.github/instructions/documentation-standards.instructions.md](../.github/instructions/documentation-standards.instructions.md) |
+| Use when making API calls from frontend code. Mandates service layer pattern — never call apiClient directly from hooks or components. | active | [.github/instructions/frontend-api-client.instructions.md](../.github/instructions/frontend-api-client.instructions.md) |
+| Where React state and logic belong: the three-layer hierarchy, colocation, service and store placement. Read when building or refactoring a component. | active | [.github/instructions/frontend-component-architecture.instructions.md](../.github/instructions/frontend-component-architecture.instructions.md) |
+| CSS rules for PinyinPal: the token law, the three-file split, and the prohibitions. Read before writing any stylesheet or className. | active | [.github/instructions/frontend-css-styling.instructions.md](../.github/instructions/frontend-css-styling.instructions.md) |
+| Use when building input components with debounce, auto-submit, or timer functionality. Covers edge cases like multi-character input and countdown completion. | active | [.github/instructions/frontend-input-handling.instructions.md](../.github/instructions/frontend-input-handling.instructions.md) |
+| Use when editing Prisma schema, adding database models, changing columns, or running migrations. Covers safety checks and required commands. | active | [.github/instructions/prisma-schema-changes.instructions.md](../.github/instructions/prisma-schema-changes.instructions.md) |
+| Use when creating or modifying quiz modes, quiz strategies, quiz pages, or quiz routing. Covers strategy pattern compliance, routing conventions, and component reuse rules. | active | [.github/instructions/quiz-architecture.instructions.md](../.github/instructions/quiz-architecture.instructions.md) |
+| Use when changing answer grading, tone comparison, or pinyin normalization in quiz or review code. Covers neutral tone 0 and 5, mark and digit insensitive pinyin comparison, per-strategy correctPinyin forms, and never regressing a correct answer. | active | [.github/instructions/quiz-grading-normalization.instructions.md](../.github/instructions/quiz-grading-normalization.instructions.md) |
+| Use when integrating external DOM-manipulating libraries (hanzi-writer, D3, charts, canvas libraries) with React components. Covers ref stability, DOM ownership, and lifecycle coordination. | active | [.github/instructions/react-external-libs.instructions.md](../.github/instructions/react-external-libs.instructions.md) |
+| Storybook is for shared components only. Read before adding or changing a shared component or its story. | active | [.github/instructions/storybook-production-alignment.instructions.md](../.github/instructions/storybook-production-alignment.instructions.md) |
+| Minimum testing requirements per tier: what must be tested, at what level, before a story closes. Read when adding logic, writing tests, or completing a story. | active | [.github/instructions/testing-standards.instructions.md](../.github/instructions/testing-standards.instructions.md) |
+| A theme is a delta overlay over the same semantic token names: no new names, no component overrides, no fork. Applies to the live token layer and the design spec. | active | [.github/instructions/theme-delta.instructions.md](../.github/instructions/theme-delta.instructions.md) |
+| Composition rules for laying out a surface: hierarchy, spacing rhythm, container choice, CTA clarity, density. Read before composing a page or layout surface. | active | [.github/instructions/ui-composition.instructions.md](../.github/instructions/ui-composition.instructions.md) |
+| UIUX mandate and the design-system contract for any UI work: spine first, compose from the registry, every state designed. Read before writing UI code. | active | [.github/instructions/uiux-design-protocol.instructions.md](../.github/instructions/uiux-design-protocol.instructions.md) |
 
-_18 instruction leaves · 19 on disk — project-workflow is the control-plane gate table._
+_16 instruction leaves · 16 on disk._
 
 #### Agents
 
 | Purpose | Status | Link |
 | --- | --- | --- |
-| Use when: designing system architecture, reviewing technical designs, evaluating architectural tradeoffs, defining tech strategy, or producing implementation plans. | **review** | [.github/agents/architect.agent.md](../.github/agents/architect.agent.md) |
-| Use when: building backend APIs, writing NestJS routes/controllers/services/modules, modifying Prisma schema and running migrations, implementing database queries, writing backend tests, performing backend audits, or ensuring database safety. | **review** | [.github/agents/backend-engineer.agent.md](../.github/agents/backend-engineer.agent.md) |
-| Review code for convention compliance, architecture violations, dead code, barrel pollution, and hardcoded values. Use when: code review, quality audit, PR review, checking for violations. | **review** | [.github/agents/code-reviewer.agent.md](../.github/agents/code-reviewer.agent.md) |
-| Design lead for the PinyinPal design system. SYNTHESIS pass: use when synthesising the per-route design reviews into cross-route calls - which routes need ALIGNMENT (against ADR-011, an archetype, or their peers), what needs FIXING and in what order, and where a decided thing should be CONDENSED (a decision promoted to the live token layer, or a live artefact demoted to a receipt). EXTRACTION pass: use when leading the lift of a shared component out of routes that have already been judged. The two passes read different things: the synthesis pass is barred from route source and stylesheets, the extraction pass is not. | **review** | [.github/agents/design-lead.agent.md](../.github/agents/design-lead.agent.md) |
-| Use when: writing or updating BR/implementation docs, creating knowledge base articles or guides, documenting technical challenges, creating verification artifacts, running doc↔code truth-checks, checking template compliance, or auditing documentation for staleness. | **review** | [.github/agents/docs-writer.agent.md](../.github/agents/docs-writer.agent.md) |
-| Use when: building frontend UI, writing React components/hooks/stores, creating pages/screens from wireframes, implementing frontend features, writing frontend tests, or auditing frontend code for convention compliance. | **review** | [.github/agents/frontend-engineer.agent.md](../.github/agents/frontend-engineer.agent.md) |
-| Use when: running a task through the SOLAR v5 governor graph — ONE entry point that deterministically routes to a specialist (or orchestrates an epic as a chain of specialist runs), gates the result, and completes with run-cards (v5 pilot, e.g. epic 25). Also use when the user asks for 'governor', 'v5 run', 'graph-governed', 'run the chain', or wants the same orchestrator UX but with durable checkpoints + run-cards. For ad-hoc single-agent requests with no governor need, delegate straight to the matching specialist instead. | **review** | [.github/agents/governor-v5.agent.md](../.github/agents/governor-v5.agent.md) |
-| Use when: decoding the user's request into an intent + flow before a SOLAR run (intake only). Governor v5 calls Hermes as the FIRST step of every new task. Also answers 'what would you route this as?'. Do NOT use for executing, coding, or designing — Hermes only classifies. | **review** | [.github/agents/hermes.agent.md](../.github/agents/hermes.agent.md) |
-| Use when: researching codebase structure, tracing code paths, finding all usages of a symbol, investigating bugs, collecting context before implementing, or understanding how a feature works. | **review** | [.github/agents/investigator.agent.md](../.github/agents/investigator.agent.md) |
-| Design critic for ONE route of the PinyinPal app. Use when: reviewing one route VISUALLY against ADR-011 (the ratified Night Bench direction) and the page archetype it belongs to, and returning, per finding, either a BRIEF update (the direction/archetype is wrong or silent) or a VISUAL update (the page does not deliver it). Looks at the rendered route only - never the route's source, never a measurement table, never another route's report. Parallel-safe: one route per spawn, one output file per route. External research allowed and must be cited. | **review** | [.github/agents/layout-critic.agent.md](../.github/agents/layout-critic.agent.md) |
-| Use when: designing UI — wireframes, Storybook Step 1 (no logic), design-token/registry compliance, running the User Preview Gate, or auditing a design against the 12 UIUX fundamentals + AI-slop checklist before handoff to engineering. | **review** | [.github/agents/uiux-designer.agent.md](../.github/agents/uiux-designer.agent.md) |
+| Use when: designing system architecture, reviewing technical designs, evaluating architectural tradeoffs, defining tech strategy, or producing implementation plans. | active | [.github/agents/architect.agent.md](../.github/agents/architect.agent.md) |
+| Use when: building backend APIs, writing NestJS routes/controllers/services/modules, modifying Prisma schema and running migrations, implementing database queries, writing backend tests, performing backend audits, or ensuring database safety. | active | [.github/agents/backend-engineer.agent.md](../.github/agents/backend-engineer.agent.md) |
+| Review code for convention compliance, architecture violations, dead code, barrel pollution, and hardcoded values. Use when: code review, quality audit, PR review, checking for violations. | active | [.github/agents/code-reviewer.agent.md](../.github/agents/code-reviewer.agent.md) |
+| Use when: writing or updating BR/implementation docs, creating knowledge base articles or guides, documenting technical challenges, creating verification artifacts, running doc↔code truth-checks, checking template compliance, or auditing documentation for staleness. | active | [.github/agents/docs-writer.agent.md](../.github/agents/docs-writer.agent.md) |
+| Use when: building frontend UI, writing React components/hooks/stores, creating pages/screens from wireframes, implementing frontend features, writing frontend tests, or auditing frontend code for convention compliance. | active | [.github/agents/frontend-engineer.agent.md](../.github/agents/frontend-engineer.agent.md) |
+| Use when: running a task through the SOLAR v5 governor graph — ONE entry point that deterministically routes to a specialist (or orchestrates an epic as a chain of specialist runs), gates the result, and completes with run-cards (v5 pilot, e.g. epic 25). Also use when the user asks for 'governor', 'v5 run', 'graph-governed', 'run the chain', or wants the same orchestrator UX but with durable checkpoints + run-cards. For ad-hoc single-agent requests with no governor need, delegate straight to the matching specialist instead. | active | [.github/agents/governor-v5.agent.md](../.github/agents/governor-v5.agent.md) |
+| Use when: decoding the user's request into an intent + flow before a SOLAR run (intake only). Governor v5 calls Hermes as the FIRST step of every new task. Also answers 'what would you route this as?'. Do NOT use for executing, coding, or designing — Hermes only classifies. | active | [.github/agents/hermes.agent.md](../.github/agents/hermes.agent.md) |
+| Use when: researching codebase structure, tracing code paths, finding all usages of a symbol, investigating bugs, collecting context before implementing, or understanding how a feature works. | active | [.github/agents/investigator.agent.md](../.github/agents/investigator.agent.md) |
+| Use when: specifying the component set for a surface, resolving a need to a spine or shared component, or checking that every visual state is designed before engineering starts. | active | [.github/agents/uiux-designer.agent.md](../.github/agents/uiux-designer.agent.md) |
 
 #### Skills
 
 | Purpose | Status | Link |
 | --- | --- | --- |
-| Extract a lesson from recent agent struggles and create a .instructions.md file to prevent recurrence. Use when: agent made a mistake, discovered a new convention, found a recurring issue pattern. | **review** | [.github/skills/add-instruction/SKILL.md](../.github/skills/add-instruction/SKILL.md) |
-| > | **review** | [.github/skills/add-theme/SKILL.md](../.github/skills/add-theme/SKILL.md) |
-| Run this skill when auditing backend code. Covers error message format, architecture boundaries, input validation, DI compliance, Prisma safety, test coverage, API contracts, and security. | **review** | [.github/skills/backend-audit/SKILL.md](../.github/skills/backend-audit/SKILL.md) |
-| > | **review** | [.github/skills/design-review/SKILL.md](../.github/skills/design-review/SKILL.md) |
-| Run this skill when auditing documentation or verification artifacts. Covers template compliance, doc↔code truth-check (endpoints, names, counts, data source, links, dates, tooling), rename hygiene, cross-linking, KB extraction format, and Technical Challenges & Solutions format. | **review** | [.github/skills/docs-audit/SKILL.md](../.github/skills/docs-audit/SKILL.md) |
-| Run this skill when auditing frontend code — UI, components, pages, or full userflows. Part 1 covers the 12 UIUX fundamentals + the AI-slop checklist (first-class); Parts 2–4 cover architecture & data, verification, and integration so ALL frontend development is audited. Use after implementing a frontend feature, before closing a UI story, or when reviewing any frontend change. | **review** | [.github/skills/frontend-audit/SKILL.md](../.github/skills/frontend-audit/SKILL.md) |
-| Run Prisma schema changes safely after editing schema.prisma. Use when: editing schema.prisma, adding new models, changing columns, database migration. | **review** | [.github/skills/prisma-migration/SKILL.md](../.github/skills/prisma-migration/SKILL.md) |
+| Adding a quality gate without breaking parity: which skill the row goes in, the npm script, the solar command, and the checks that prove it is runnable. | active | [.github/skills/add-a-gate/SKILL.md](../.github/skills/add-a-gate/SKILL.md) |
+| Run this skill when auditing backend code. Covers error message format, architecture boundaries, input validation, DI compliance, Prisma safety, test coverage, API contracts, and security. | active | [.github/skills/backend-audit/SKILL.md](../.github/skills/backend-audit/SKILL.md) |
+| Run this skill when auditing documentation or verification artifacts. Covers template compliance, doc↔code truth-check (endpoints, names, counts, data source, links, dates, tooling), rename hygiene, cross-linking, KB extraction format, and Technical Challenges & Solutions format. | active | [.github/skills/docs-audit/SKILL.md](../.github/skills/docs-audit/SKILL.md) |
+| Run this skill when auditing frontend code — UI, components, pages, or full userflows. Part 1 covers the 12 UIUX fundamentals + the AI-slop checklist (first-class); Parts 2–4 cover architecture & data, verification, and integration so ALL frontend development is audited. Use after implementing a frontend feature, before closing a UI story, or when reviewing any frontend change. | active | [.github/skills/frontend-audit/SKILL.md](../.github/skills/frontend-audit/SKILL.md) |
+| Phase 7 of the lifecycle: archiving closed epics in one deferred batch — which folders move and the exemptions. | active | [.github/skills/phase-archive-epic/SKILL.md](../.github/skills/phase-archive-epic/SKILL.md) |
+| Phase 3 of the lifecycle: building one story — the pre-implementation checks, the code-change checklist, the Tier 1 gates, the implementation record, and the commit gate. | active | [.github/skills/phase-build-story/SKILL.md](../.github/skills/phase-build-story/SKILL.md) |
+| Phase 1 of the lifecycle: an epic's business requirements — the README, one story file per story with an AC and a status, and the BR/implementation name pairing. | active | [.github/skills/phase-business-requirements/SKILL.md](../.github/skills/phase-business-requirements/SKILL.md) |
+| Phase 5 of the lifecycle: closing an epic — the Phase 5 surface table by name, close sections, KB extraction, the map, the review verdict and the carry-forward. | active | [.github/skills/phase-close-epic/SKILL.md](../.github/skills/phase-close-epic/SKILL.md) |
+| Phase 4 of the lifecycle: closing a story — boxing the acceptance criteria, the BR/IMP pair and its doc-code truth-check, and the status and date the freshness scan reads. | active | [.github/skills/phase-close-story/SKILL.md](../.github/skills/phase-close-story/SKILL.md) |
+| Phase 2 of the lifecycle: the design gate before code — the component set per surface, each component's state list, spine resolution, and the human preview that ends the phase. | active | [.github/skills/phase-design-gate/SKILL.md](../.github/skills/phase-design-gate/SKILL.md) |
+| Phase 0 of the lifecycle: cutting an epic's scope before code — the binding text, re-measuring every premise an audit amendment names, and the deferral record. | active | [.github/skills/phase-scope-epic/SKILL.md](../.github/skills/phase-scope-epic/SKILL.md) |
+| Phase 6 of the lifecycle: shipping an epic as one pull request — the PR template, the gate evidence it asks for, and the CI-green exit gate. | active | [.github/skills/phase-ship-pr/SKILL.md](../.github/skills/phase-ship-pr/SKILL.md) |
+| Tier 1 quality gates: the five commands every code change runs before a commit, each gate's scope and what it counts. Read before committing, or when a change needs its gates named. | active | [.github/skills/quality-gates-tier-1/SKILL.md](../.github/skills/quality-gates-tier-1/SKILL.md) |
+| Tier 2 quality gates: the thirteen pre-merge, story-close and epic-close gates with their commands, scope and what each counts, plus the notes that decide when a red result is pre-existing debt. Read when closing a story or epic, or preparing to merge. | active | [.github/skills/quality-gates-tier-2/SKILL.md](../.github/skills/quality-gates-tier-2/SKILL.md) |
+| Deciding what comes next in the lifecycle: what each phase produces, its exit gate, and the skill that owns the step. Read when scoping an epic, writing requirements, opening or closing a story, closing an epic, shipping or archiving, or when unsure what comes next. | active | [.github/skills/workflow/SKILL.md](../.github/skills/workflow/SKILL.md) |
 
 #### Control plane
 
 | Purpose | Status | Link |
 | --- | --- | --- |
-| Agent roles, behavior rules, prohibited patterns, and the agentic-layer enumerator | **review** | [.github/AGENTS.md](../.github/AGENTS.md) |
-| Operational playbook for AI agents — quick start, architecture, rule index | **review** | [.github/copilot-instructions.md](../.github/copilot-instructions.md) |
-| Canonical two-tier quality gates (Tier 1 / Tier 2) — development workflow, epic/story closing | **review** | [.github/instructions/project-workflow.instructions.md](../.github/instructions/project-workflow.instructions.md) |
-| Visualized dev flow — generation stages, verification, gates | **review** | [docs/guides/dev-flow-visualization.html](guides/dev-flow-visualization.html) |
+| Operational playbook for AI agents — quick start, architecture, rule index | active | [.github/copilot-instructions.md](../.github/copilot-instructions.md) |
+| Visualized dev flow — generation stages, verification, gates | active | [docs/guides/dev-flow-visualization.html](guides/dev-flow-visualization.html) |
 
 </details>
 
@@ -450,7 +471,7 @@ Full-system documentation coverage per area. Detail + doc-debt queue live in the
 
 | Area | Documented | Partial | Undocumented | Active | Deep-link |
 | --- | --- | --- | --- | --- | --- |
-| A1 Frontend Features | 3 | 5 | 7 | 15 | [coverage.md](coverage.md#a1) |
+| A1 Frontend Features | 1 | 7 | 7 | 15 | [coverage.md](coverage.md#a1) |
 | A2 Frontend Pages | 18 | 0 | 0 | 18 | [coverage.md](coverage.md#a2) |
 | A3 Frontend Shared | 0 | 1 | 10 | 11 | [coverage.md](coverage.md#a3) |
 | A4 Backend Modules | 3 | 12 | 0 | 15 | [coverage.md](coverage.md#a4) |
@@ -459,7 +480,7 @@ Full-system documentation coverage per area. Detail + doc-debt queue live in the
 | A7 Content / Data | 0 | 9 | 0 | 9 | [coverage.md](coverage.md#a7) |
 | A8 Infra | 1 | 2 | 0 | 3 | [coverage.md](coverage.md#a8) |
 | A9 Tooling / Scripts | 0 | 2 | 0 | 2 | [coverage.md](coverage.md#a9) |
-| A10 Agentic / Dev-Flow | 38 | 10 | 0 | 48 | [coverage.md](coverage.md#a10) |
+| A10 Agentic / Dev-Flow | 41 | 9 | 0 | 50 | [coverage.md](coverage.md#a10) |
 
 ## Flags
 
@@ -467,7 +488,9 @@ Full-system documentation coverage per area. Detail + doc-debt queue live in the
 - ⚠️ A1 auth: review (2026-07-20 > 6 weeks)
 - ⚠️ A1 character-hub: review (2026-07-22 > 6 weeks)
 - ⚠️ A1 dashboard: review (2026-08-18 > 6 weeks)
+- ⚠️ A1 foundations: review (2026-10-30 > 6 weeks)
 - ⚠️ A1 radicals: review (2026-07-08 > 6 weeks)
+- ⚠️ A1 readers: review (2026-10-29 > 6 weeks)
 - ⚠️ A1 review: review (2026-07-20 > 6 weeks)
 - ⚠️ A3 components: review (2026-08-18 > 6 weeks)
 - ⚠️ A5 app: review (2026-08-23 > 6 weeks)
@@ -488,8 +511,6 @@ Full-system documentation coverage per area. Detail + doc-debt queue live in the
 - ⚠️ A10 conventions/naming-standards: review (2026-06-08 > 6 weeks)
 - ⚠️ A10 conventions/security: review (2026-06-07 > 6 weeks)
 - ⚠️ A10 conventions/state-management: review (2026-06-03 > 6 weeks)
-- ⚠️ A10 AGENTS.md: review (2026-09-06 > 6 weeks)
 - ⚠️ A10 dev-flow-visualization.html: review (2026-08-18 > 6 weeks)
-- ⚠️ A10 agentic layer: AGENTS.md last-verified 2026-09-06 > 6 weeks — layer-level review
 - ⚠️ features/README.md declares a docs/ per-feature convention; 7 feature(s) lack docs/design.md (chengyu, grammar, lexical-hub, library, phonetic-clusters, progress, word-hub)
 <!-- /system-map:generated -->
