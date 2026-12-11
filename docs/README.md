@@ -431,7 +431,7 @@ _16 instruction leaves · 16 on disk._
 
 | Purpose | Status | Link |
 | --- | --- | --- |
-| The procedure for adding a quality gate without breaking parity: which skill the row goes in, the npm script, the solar command, and the checks that prove it is runnable. | active | [.github/skills/add-a-gate/SKILL.md](../.github/skills/add-a-gate/SKILL.md) |
+| Adding a quality gate without breaking parity: which skill the row goes in, the npm script, the solar command, and the checks that prove it is runnable. | active | [.github/skills/add-a-gate/SKILL.md](../.github/skills/add-a-gate/SKILL.md) |
 | Run this skill when auditing backend code. Covers error message format, architecture boundaries, input validation, DI compliance, Prisma safety, test coverage, API contracts, and security. | active | [.github/skills/backend-audit/SKILL.md](../.github/skills/backend-audit/SKILL.md) |
 | Run this skill when auditing documentation or verification artifacts. Covers template compliance, doc↔code truth-check (endpoints, names, counts, data source, links, dates, tooling), rename hygiene, cross-linking, KB extraction format, and Technical Challenges & Solutions format. | active | [.github/skills/docs-audit/SKILL.md](../.github/skills/docs-audit/SKILL.md) |
 | Run this skill when auditing frontend code — UI, components, pages, or full userflows. Part 1 covers the 12 UIUX fundamentals + the AI-slop checklist (first-class); Parts 2–4 cover architecture & data, verification, and integration so ALL frontend development is audited. Use after implementing a frontend feature, before closing a UI story, or when reviewing any frontend change. | active | [.github/skills/frontend-audit/SKILL.md](../.github/skills/frontend-audit/SKILL.md) |
@@ -445,7 +445,7 @@ _16 instruction leaves · 16 on disk._
 | Phase 6 of the lifecycle: shipping an epic as one pull request — the PR template, the gate evidence it asks for, and the CI-green exit gate. | active | [.github/skills/phase-ship-pr/SKILL.md](../.github/skills/phase-ship-pr/SKILL.md) |
 | Tier 1 quality gates: the five commands every code change runs before a commit, each gate's scope and what it counts. Read before committing, or when a change needs its gates named. | active | [.github/skills/quality-gates-tier-1/SKILL.md](../.github/skills/quality-gates-tier-1/SKILL.md) |
 | Tier 2 quality gates: the thirteen pre-merge, story-close and epic-close gates with their commands, scope and what each counts, plus the notes that decide when a red result is pre-existing debt. Read when closing a story or epic, or preparing to merge. | active | [.github/skills/quality-gates-tier-2/SKILL.md](../.github/skills/quality-gates-tier-2/SKILL.md) |
-| The eight-phase epic and story lifecycle: what each phase produces, its exit gate, and the skill that owns the step. Read when scoping an epic, writing requirements, opening or closing a story, closing an epic, shipping or archiving, or when unsure what comes next. | active | [.github/skills/workflow/SKILL.md](../.github/skills/workflow/SKILL.md) |
+| Deciding what comes next in the lifecycle: what each phase produces, its exit gate, and the skill that owns the step. Read when scoping an epic, writing requirements, opening or closing a story, closing an epic, shipping or archiving, or when unsure what comes next. | active | [.github/skills/workflow/SKILL.md](../.github/skills/workflow/SKILL.md) |
 
 #### Control plane
 

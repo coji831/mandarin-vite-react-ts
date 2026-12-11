@@ -1,6 +1,6 @@
 ---
 name: workflow
-description: "The eight-phase epic and story lifecycle: what each phase produces, its exit gate, and the skill that owns the step. Read when scoping an epic, writing requirements, opening or closing a story, closing an epic, shipping or archiving, or when unsure what comes next."
+description: "Deciding what comes next in the lifecycle: what each phase produces, its exit gate, and the skill that owns the step. Read when scoping an epic, writing requirements, opening or closing a story, closing an epic, shipping or archiving, or when unsure what comes next."
 user-invocable: true
 ---
 
