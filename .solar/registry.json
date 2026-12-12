@@ -179,5 +179,6 @@
       "role": "code-reviewer",
       "note": "audit / cross-cutting review"
     }
-  }
+  },
+  "_chains_note": "Chains are driver-orchestrated by the Governor agent (2026-12-12: the CLI graph is off the task path). Read `chains` and run each link as its own agent dispatch, in order; a nested list is a parallel group. Agents never self-chain. There is no orchestrator role: orchestration is the Governor agent, not a registry entry."
 }

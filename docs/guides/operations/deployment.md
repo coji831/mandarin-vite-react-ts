@@ -225,6 +225,8 @@ Preview deployments allow testing changes in a production-like environment befor
 
 ### Trigger Preview Deployment
 
+**PARKED 2026-12-12 — there is no automated per-PR provisioning right now.** The `Preview Environment` workflow (`.github/workflows/preview.yml`) no longer triggers on PRs: its `provision → Wait for Railway PR Environment` step failed three times between 2026-10-31 and 2026-12-12 (300 s poll, then red, while Railway's own check reported the environment up; a re-run goes green). Until it is restored, no Neon `preview/<branch>` branch and no Railway `pr-<n>` var upserts are created automatically — set them by hand, or test the FE preview against a manually deployed backend. Why it was parked, and the restore steps, are at the top of `preview.yml`.
+
 **Frontend (Vercel):**
 
 1. Create pull request on GitHub
@@ -277,7 +279,9 @@ Preview deployments allow testing changes in a production-like environment befor
   no additional var cleanup (no per-PR `VITE_API_URL` automation exists to prune — removed
   2026-09-04)
 - Railway `pr-<n>` environments are deprovisioned on PR close, and the Neon `preview/<head>`
-  branch is deleted by `preview.yml` `cleanup` (Neon-only)
+  branch is deleted by `preview.yml` `cleanup` (Neon-only) — **both are inert while the workflow is
+  parked (see the banner above)**: delete a leftover `preview/<head>` branch with
+  `neonctl branches delete preview/<head> --project-id <project>`
 
 ---
 

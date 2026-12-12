@@ -54,3 +54,9 @@ docs/guides/design/css-class-catalog.md
 .github/agents/**
 .github/instructions/**
 .github/skills/**
+
+# Written by `solar-governor init`, which merges and rewrites these two files in place — so any reformat
+# here is undone on the next `init`. `format:check`'s globs never covered `.solar/` (its `*.json` is
+# root-only); this entry keeps `format:check:changed` in agreement with it, because that script asks
+# prettier directly instead of walking the gate's globs.
+.solar/

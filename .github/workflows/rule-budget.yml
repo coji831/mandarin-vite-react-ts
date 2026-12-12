@@ -14,8 +14,9 @@
 #   • always_on_cap_bytes — LOOSER in CI. The cap counts the user-level
 #     `~/.copilot/instructions` layer (7,411 B on the owner's machine), which
 #     does not exist on a runner. CI therefore measures repo-controlled
-#     always-on (11,218 B) against a cap that includes a layer it cannot see,
-#     so it catches repo-side growth only and cannot fail on a user-level one.
+#     always-on (9,865 B, remeasured 2026-12-12; the earlier 11,218 predates the
+#     PR #63 rule-surface slim) against a cap that includes a layer it cannot
+#     see, so it catches repo-side growth only and cannot fail on a user-level one.
 #   • scope_fan_in_cap_bytes — LOOSER in CI for the same reason: every fan-in
 #     total is 7,411 B lower than local. It catches a new broad glob; it will
 #     not catch a path that is only over because of the user layer.
@@ -23,21 +24,24 @@
 
 name: Rule-Surface Budget
 
+# ── PARKED 2026-12-12 (dev-throughput: a lightweight CI) ─────────────────────
+# Off the automatic path by owner decision. State it plainly, because this one
+# costs 13 s and is the cheapest gate in the repo: **nothing in CI now guards the
+# rule surface.** A `.github/**` PR that grows the always-on layer or a fan-in path
+# past its ceiling will go green. `npm run check:load` on the developer's machine
+# is the only enforcement until this is restored — and it measures LOOSER locally
+# (the numbers above explain why), so a local pass is the stronger reading.
+#
+# RESTORE: replace `workflow_dispatch:` with the `pull_request:` + `push:` blocks:
+#     on:
+#       pull_request:
+#         branches: [main]
+#         paths: [".github/**", "scripts/check-load.mjs", "package.json", ".github/workflows/rule-budget.yml"]
+#       push:
+#         branches: [main]
+#         paths: [".github/**", "scripts/check-load.mjs", "package.json", ".github/workflows/rule-budget.yml"]
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - ".github/**"
-      - "scripts/check-load.mjs"
-      - "package.json"
-      - ".github/workflows/rule-budget.yml"
-  push:
-    branches: [main]
-    paths:
-      - ".github/**"
-      - "scripts/check-load.mjs"
-      - "package.json"
-      - ".github/workflows/rule-budget.yml"
+  workflow_dispatch:
 
 jobs:
   budget:
