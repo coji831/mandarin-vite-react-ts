@@ -54,7 +54,9 @@ name: CI Quality Gates
 # check (set 2026-12-12), so the decision of what to build belongs INSIDE the run:
 #   changes job  → did any code path change? (~15 s, always runs)
 #   static/build/test jobs → the heavy suite, split so a long test run is not queued
-#                    behind a short build, and only when `changes` says yes
+#                    behind a short build. `code` paths run all three; `rule` paths
+#                    (scripts/, tools/, workflows) run `static` only, because no other
+#                    check in this repo covers them at all.
 #   ci job       → the single verdict, ALWAYS reported, and the required check
 # A docs-only PR therefore pays ~20 s instead of ~2m, and still reports `ci`.
 on:
@@ -80,6 +82,7 @@ jobs:
       contents: read
     outputs:
       code: ${{ steps.filter.outputs.code }}
+      rule: ${{ steps.filter.outputs.rule }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -107,15 +110,26 @@ jobs:
           if [ -z "$CHANGED" ]; then
             echo "no files differ from the base - nothing to build"
             echo "code=false" >> "$GITHUB_OUTPUT"
+            echo "rule=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
           echo "changed files:"
           printf '%s\n' "$CHANGED"
+          # `code` = the heavy suite (build + tests) is worth running.
           if printf '%s\n' "$CHANGED" | grep -qE '^(apps/|packages/|content/|package\.json$|package-lock\.json$|\.github/workflows/ci\.yml$)'; then
             echo "code=true" >> "$GITHUB_OUTPUT"
           else
             echo "code=false" >> "$GITHUB_OUTPUT"
+          fi
+          # `rule` = run the static checks only. `scripts/` and `tools/` hold every gate script in
+          # this repo and are covered by NO other check: `npm run lint` is workspace-scoped, so it
+          # never sees them, and there are no tests under either. Without this, a broken
+          # `check-*.mjs` merged silently — it would fail only the next time a human ran that gate.
+          if printf '%s\n' "$CHANGED" | grep -qE '^(scripts/|tools/|\.github/workflows/)'; then
+            echo "rule=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "rule=false" >> "$GITHUB_OUTPUT"
           fi
 
   # ── The heavy suite, split so a long test run does not wait behind a short build ─────────────
@@ -133,7 +147,7 @@ jobs:
   # What each job asserts is unchanged; only the wall clock moves. A red job still names its gate.
   static:
     needs: changes
-    if: needs.changes.outputs.code == 'true'
+    if: needs.changes.outputs.code == 'true' || needs.changes.outputs.rule == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -264,29 +278,42 @@ jobs:
         env:
           CHANGES: ${{ needs.changes.result }}
           CODE: ${{ needs.changes.outputs.code }}
+          RULE: ${{ needs.changes.outputs.rule }}
           STATIC: ${{ needs.static.result }}
           BUILD: ${{ needs.build.result }}
           TEST: ${{ needs.test.result }}
         run: |
-          echo "changes=$CHANGES  code=$CODE  static=$STATIC  build=$BUILD  test=$TEST"
+          echo "changes=$CHANGES  code=$CODE  rule=$RULE"
+          echo "static=$STATIC  build=$BUILD  test=$TEST"
           if [ "$CHANGES" != "success" ]; then
             echo "::error::changed-file detection did not succeed ($CHANGES)"
             exit 1
           fi
-          for pair in "static:$STATIC" "build:$BUILD" "test:$TEST"; do
-            name="${pair%%:*}"
-            result="${pair#*:}"
-            case "$result" in
-              success)
-                echo "::notice::$name passed" ;;
-              skipped)
-                if [ "$CODE" = "true" ]; then
-                  echo "::error::$name was skipped even though code paths changed"
-                  exit 1
-                fi ;;
-              *)
-                echo "::error::$name ended '$result'"
-                exit 1 ;;
-            esac
-          done
+
+          # Which jobs this change class REQUIRES, and which it must leave skipped. A job that ran
+          # although nothing it covers changed is as wrong as one that was skipped when it was
+          # needed: both mean the decision disagreed with the change.
+          static_required=false
+          if [ "$CODE" = "true" ] || [ "$RULE" = "true" ]; then static_required=true; fi
+
+          verdict() {
+            name="$1"; result="$2"; required="$3"
+            if [ "$required" = "true" ]; then
+              if [ "$result" != "success" ]; then
+                echo "::error::$name ended '$result' but this change requires it"
+                exit 1
+              fi
+              echo "::notice::$name passed"
+            else
+              if [ "$result" != "skipped" ]; then
+                echo "::error::$name ended '$result' although nothing it covers changed"
+                exit 1
+              fi
+              echo "::notice::$name correctly skipped"
+            fi
+          }
+
+          verdict static "$STATIC" "$static_required"
+          verdict build  "$BUILD"  "$CODE"
+          verdict test   "$TEST"   "$CODE"
           echo "::notice::verdict: green"
