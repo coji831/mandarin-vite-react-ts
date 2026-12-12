@@ -1,33 +1,34 @@
 ---
-purpose: "Suggestions Recommender v0"
+purpose: "ActivityEvent Substrate"
 status: ratified
 last-verified: 2026-10-31
 type: planning
 ---
 
-# Epic 32 — Suggestions Recommender v0 _(E.3)_ _(Tier 1)_
+# Epic 32 — ActivityEvent Substrate _(Phase D substrate)_
 
-**Goal:** Ship the rule/score recommender — weak-item signals, 3 surfaces, "why" transparency — FSRS-free, with the FSRS-weighted version explicitly deferred.
+**Goal:** Land the append-only event log — the learning-behavior + AI/analytics truth spine — with retention, taxonomy, conversation events, and sample capture.
 
-**Boundary — IN:** `modules/recommendations/` rule/score-first (score = w1·urgency + w2·weakness + w3·recency + w4·phaseFit; no LLM ranking, no CF); weak-item rule = ≥3 lapses/30d OR (relearning AND accuracy < 0.7 last 5) via the **T19 signal** (live `QuizAttemptAnswer` + `review_rating(source)` pre-FSRS; `SrsCardState.lapses` post-28); surfaces dashboard / in-review / post-quiz, 1–3, dismissible, "why"; LLM rationale only (rule-default + validated polish); Redis-cached; guests session-scoped, generation under demo quota (L5).
+**Boundary — IN:** `ActivityEvent` (M0/M1) — Zod typed union at a single write path (`ActivityService`); retention/partition (monthly by `createdAt`, 12–24 mo TTL), no-PII (T12); taxonomy (`object.action`, past tense, in `shared-types`) + **P6 conversation events** (`conversation_started`, `conversation_turn`, `topic_coverage`, `vocab_produced`); index set (btree `(type, createdAt)`, GIN optional); **T20 leg-1** conversation-sample capture (low-confidence/redirect tags); `responseMs` (G2); **T18 amendment** (`experimentId`/`variant` payloads); `review_rating` events same-tx with the SrsCardState write (rides the 28 migration); T11/T16 pin + parity fixture.
 
-**Boundary — NON-GOALS (OUT):** FSRS-weighted recommender → after T2.1 (34); daily plan + Made-for-You → 33 (E.4); nudges/A-B → 33/40; ML bandit / collaborative filtering → not v1.
+**Boundary — NON-GOALS (OUT):** `AICallLog` → 29 (deliberately separate); funnels/analytics split → deferred (T18); FSRS/DSR engine → 34; guest server rows without consent → none (T12/Q-C, client-side v1).
 
-**Rough AC (4):**
+**Rough AC (5):**
 
-1. BE: `GET /v1/recommendations/weak` returns 1–3 scored items with "why" (rule/score — no LLM ranking); Redis-cached.
-2. BE: weak-item rule matches T19 (≥3 lapses/30d OR relearning + acc<0.7) — unit test on fixtures.
-3. FE: suggestions render on all 3 surfaces, dismissible, guest-session-scoped (no server rows).
-4. BE: guest suggestion generation under demo quota (L5); users free within daily cap.
+1. BE: `ActivityEvent` table + typed union migrated (M0/M1 additive); single write path enforced (no feature writes another's events).
+2. BE: retention — monthly partition + TTL/archival config; no-PII rule validated (test on event payloads).
+3. BE: taxonomy includes the P6 conversation events; sample capture tagged (low-confidence/redirect).
+4. BE: `review_rating` events written same-tx with `SrsCardState` (coordination with 28); parity fixture + server-time anchor (T16).
+5. BE: T18 amendment — `experimentId`/`variant` accepted on event payloads.
 
-**UI scope:** `UI: suggestions cards on 3 surfaces (dashboard / in-review / post-quiz) with dismiss + why — design spec TBD`.
+**UI scope:** `UI: none` (backend substrate; guest-consent UX deferred — Q-N).
 
-**Dependencies:** needs 26 (quiz-failure signals), 28 (`SrsCardState`/lapses T19), 29 (flags/S11/quota). Parallel: 30/31.
+**Dependencies:** needs 25 (shipped) and 27 (it rides the same migration). **Must precede 34** (outcome linkage), **42/43** (conversation capture), **45** (fitting harvest) and **47** (KPIs).
 
-**Close criteria:** BR/impl + Storybook-first suggestion surfaces; Tier 1 + Tier 2; verification artifact with weak-item-rule fixture evidence.
+**Close criteria:** substrate BR/impl; Tier 1 + Tier 2 (backend type-check, full suite, backend-audit); verification artifact with the migration + parity evidence.
 
 ---
 
 ---
 
-Back to the index: [Epic Plan 25-40](../epics-25-40.md) | sequencing: [Sequencing Summary](../epics-25-40.md#sequencing-summary)
+Back to the index: [Epic Plan 25-49](../epics-25-49.md) | sequencing: [Sequencing Summary](../epics-25-49.md#sequencing-summary)

@@ -57,7 +57,7 @@ surface table rather than summarising it, and a carry-forward goes into the rece
 
 React + TypeScript via Vite in `apps/frontend`, NestJS 11 + Prisma in `apps/backend`, JWT in httpOnly
 cookies. Routes are constants in `apps/frontend/src/shared/constants/paths.ts`. Business truth:
-`docs/business/business-model.md`. The epic plan: `docs/planning/epics-25-40.md` and one file per epic
+`docs/business/business-model.md`. The epic plan: `docs/planning/epics-25-49.md` and one file per epic
 under `docs/planning/epics/`.
 
 ## Naming and commits

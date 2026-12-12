@@ -8,15 +8,17 @@ type: business
 # PinyinPal Business Model — Demo-Guest + Data-Driven Learning Road
 
 **Status:** RATIFIED — owner-approved 2026-08-14
-**Last Updated:** October 26, 2026
+**Last Updated:** December 12, 2026
 **Change policy:** RATIFIED rules change only on owner approval → new BM-<n> decision → Change Log row → Last Updated bump, all in one commit. OPEN (planning-reference) items editable with a Last Updated bump only.
 
 ## Change Log
 
-| Date       | Change                                                                                                                                 | Decision ID | Approval           |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ------------------ |
-| 2026-08-15 | Initial ratified version — demo-guest + data-driven learning road                                                                      | BM-1        | Owner (2026-08-14) |
-| 2026-10-26 | Premium surface → per-syllable tone measurement; pricing direction (tone-grading = paywall anchor, 17+ day trial, demo-quota-as-trial) | BM-2        | Owner (2026-10-26) |
+| Date       | Change                                                                                                                                     | Decision ID | Approval           |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ----------- | ------------------ |
+| 2026-08-15 | Initial ratified version — demo-guest + data-driven learning road                                                                          | BM-1        | Owner (2026-08-14) |
+| 2026-10-26 | Premium surface → per-syllable tone measurement; pricing direction (tone-grading = paywall anchor, 17+ day trial, demo-quota-as-trial)     | BM-2        | Owner (2026-10-26) |
+| 2026-12-12 | One-time foundation prerequisite permitted: the Pinyin/tone module before track-specific study queues. Not a content wall, not a paid wall | BM-3        | Owner (2026-12-12) |
+| 2026-12-12 | Dual-path product shape adopted: two tracks over one vocabulary layer, data-threshold pivot, L3/L4 unbuilt in v1, L7 clarified             | BM-4        | Owner (2026-12-12) |
 
 ---
 
@@ -40,7 +42,7 @@ This document is the **RATIFIED business model** for PinyinPal, owner-approved *
 
 **Owned HSK-aligned depth** (grammar/tone/characters — 2025 finalized-syllabus rebase) that casual-first Duolingo Chinese doesn't cover, with **conversation + per-syllable tone measurement as the premium AI surface** — the one thing no rival documents (HelloChinese/SuperChinese ship pronunciation help; tone grading is the unoccupied wedge) — exactly where the market puts the paywall (Duolingo Max, Speak, Praktika). **The demo of those premium surfaces IS the acquisition story**: guests can _feel_ tone-graded ASR, run a conversation session, and use AI generation before registering — converting at the premium surfaces.
 
-- **Wedge:** "bridge casual + serious HSK," Mandarin-specific, 2025-syllabus aligned.
+- **Wedge:** "bridge casual + serious HSK," Mandarin-specific, 2025-syllabus aligned. **BM-4 makes the bridge a product shape, not a slogan:** two tracks over one vocabulary layer (Fast Casual, 80/20/0 and spoken-first; Standard HSK, balanced and certification-first), with a pivot at 200–300 mastered spoken words and a one-way bridge into HSK. The evidence base is desk research — 16 sources, no learner interviews — so the pedagogy is adopted and the three product shapes are held provisionally.
 - **Framing:** a **deliberate departure toward the Speak/Praktika free-trial pattern** — a _bounded demo_, not "durable free full access" (V3 not violated).
 
 ---
@@ -51,8 +53,8 @@ The ratified access model (finalized §2.1-style; replaces the earlier Phase-1-l
 
 | Capability                                                         | Guest — **demo quota** (session-local)             | Registered user                                | Future Pro (reference only, O1) |
 | ------------------------------------------------------------------ | -------------------------------------------------- | ---------------------------------------------- | ------------------------------- |
-| Learn — all content (foundations → chengyu, all 4 stages)          | ✅ browse/demo (no lock)                           | ✅ all                                         | ✅                              |
-| Practices — all 10 quiz formats                                    | ✅ demo, session-local (bounded)                   | ✅ persisted attempts                          | ✅ advanced formats             |
+| Learn — all content (both tracks; foundations → chengyu)           | ✅ browse/demo (no lock)                           | ✅ all                                         | ✅                              |
+| Practices — every quiz format                                      | ✅ demo, session-local (bounded)                   | ✅ persisted attempts                          | ✅ advanced formats             |
 | Review (SRS)                                                       | ✅ session-local, all item types (bounded)         | ✅ full persisted queue                        | ✅                              |
 | AI generation (mnemonics · quiz-feedback · passage · Made-for-You) | 🔀 **demo quota** (5 / 3 / 1 / 1 per day)          | ✅ free-for-now (per-user daily caps, AS6/P14) | unlimited                       |
 | ASR speaking (N1: A1 shadowing + A2 read-aloud)                    | 🔀 **demo quota** (3 + 3 tries/day)                | ✅ free scoring                                | unlimited                       |
@@ -96,7 +98,7 @@ Worst-case guest spend/day at the ratified quotas = **penny-scale**; cost-per-gu
 
 **Ratified quota numbers:** ASR **3+3** tries/day · AI generation **5/3/1/1** per day · Conversation **1 session ≤ 5 turns/day** · TTS **quota'd** (generated audio).
 
-**Enforcement:** server-side per-guest counters (**deviceUserId + IP + browser fingerprint**, Redis short-TTL via Upstash, rolled per-day) + the **`AICallLog`** write path + a **global guest-spend circuit breaker** (epic-29 scope — noted, not planned). Per-IP caps as secondary ring; existing per-route rate limits stay. **Client-side quota is UX only — the server counter is the enforcement.**
+**Enforcement:** server-side per-guest counters (**deviceUserId + IP + browser fingerprint**, Redis short-TTL via Upstash, rolled per-day) + the **`AICallLog`** write path + a **global guest-spend circuit breaker** (epic-34 scope — noted, not planned). Per-IP caps as secondary ring; existing per-route rate limits stay. **Client-side quota is UX only — the server counter is the enforcement.**
 
 **Registered users:** free-for-now (O1) with per-user daily caps (AS6/P14 5/day precedent) + a **unified cross-feature per-user budget via `AICallLog`** (LOCKED policy).
 
@@ -122,7 +124,7 @@ Worst-case guest spend/day at the ratified quotas = **penny-scale**; cost-per-gu
 ## 8. Risk Posture
 
 - **Demo-spend abuse** bounded by quota + circuit breaker (L5).
-- **Beginner overwhelm** mitigated by cold-start "Next for you" defaulting to the roadmap sequence (L6/L3).
+- **Beginner overwhelm** mitigated by the goal-based router (epic 30) committing the learner to one track's pacing, and by track weighting composing the queue (epics 35, 38). L3/L4 stock no v1 build — see BM-4.
 - **P0-1 severity increases** (guests touch more surfaces — repo-level `undefined`-userId rejection is more urgent).
 - **P0-2 re-based** to a data prerequisite for the learning road (not a progression blocker).
 
@@ -132,30 +134,31 @@ Worst-case guest spend/day at the ratified quotas = **penny-scale**; cost-per-gu
 
 ### A.1 The L-series — LOCKED (owner-approved 2026-08-14)
 
-| ID     | Decision                                                                                                                                    | Status     | Amends                                              | Business consequence                                                                                                                  |
-| ------ | ------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| **L1** | Access = guest **demo quota of ALL features** (bounded, session-local); persistence is the primary register incentive                       | **LOCKED** | D1, D4, override-1, O4/FV23                         | Guests can try any surface; the demo of premium features becomes the acquisition story; the fuzzy Phase-2 free-set question dissolves |
-| **L2** | Progression = **soft readiness**; `PhaseGate` lock removed for registered users; `LearnerState` keeps data; gates → recommendations         | **LOCKED** | D8, D9 (lock semantics), D1/D4/D7 (registered side) | No hard walls; gate-threshold machinery becomes readiness heuristics; P3→4 no longer structurally unsatisfiable                       |
-| **L3** | **"Next for you" sequencing engine** (learn-lane) with roadmap-theory priority scoring; rule/score-first                                    | **LOCKED** | NEW — epic-40                                       | Replaces the phase gate as the de-facto sequencing; beginner scaffold preserved as recommendation, not wall                           |
-| **L4** | **`LearnerProfile` projection** (known-set/coverage/weakness/readiness) powers coach + sequencing                                           | **LOCKED** | Extends T6/`LearnerState`                           | AI coaching (AS4/C15) scopes by studied-set + readiness, not phase; feeds the data-driven learning loop                               |
-| **L5** | **Cost-bearing demo quota** enforced via `AICallLog` + server-side counters + global guest circuit-breaker; = bounded marketing-budget line | **LOCKED** | **P11**, S11, AS4/AS5, P8/P10/P16/P18               | The one hard reversal: guests now incur _bounded_ vendor cost; spend is controllable (pennies/day)                                    |
-| **L6** | Roadmap theory = **priority scoring layer, not a lock**; phase metadata retained for sequencing                                             | **LOCKED** | D6 (metadata registry)                              | 4-phase pedagogy survives as signals, not walls; `PHASE_CONFIGS` still fixed as metadata                                              |
-| **L7** | N3/HSK-prep structured on **HSK levels**, independent of the learning road                                                                  | **LOCKED** | V9 (confirmed), FV3                                 | No phase dependency to break; N3 sells on HSK levels (300/500/…/5400)                                                                 |
-| **L8** | P1 90/10 retained as **"foundations ready" readiness signal** (re-frames D8); skip/qualification quizzes dropped                            | **LOCKED** | D8 (re-framed)                                      | P1 flag kept as the onboarding/readiness hook; R4 register trigger keys off the readiness pass signal                                 |
+| ID       | Decision                                                                                                                                                                                                                                                                                                                                                                                                                                 | Status                                 | Amends                                                                               | Business consequence                                                                                                                  |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| **L1**   | Access = guest **demo quota of ALL features** (bounded, session-local); persistence is the primary register incentive                                                                                                                                                                                                                                                                                                                    | **LOCKED**                             | D1, D4, override-1, O4/FV23                                                          | Guests can try any surface; the demo of premium features becomes the acquisition story; the fuzzy Phase-2 free-set question dissolves |
+| **L2**   | Progression = **soft readiness**; `PhaseGate` lock removed for registered users; `LearnerState` keeps data; gates → recommendations                                                                                                                                                                                                                                                                                                      | **LOCKED**                             | D8, D9 (lock semantics), D1/D4/D7 (registered side)                                  | No hard walls; gate-threshold machinery becomes readiness heuristics; P3→4 no longer structurally unsatisfiable                       |
+| **L3**   | **"Next for you" sequencing engine** (learn-lane) with roadmap-theory priority scoring; rule/score-first                                                                                                                                                                                                                                                                                                                                 | **LOCKED**                             | NEW — epic-40                                                                        | Replaces the phase gate as the de-facto sequencing; beginner scaffold preserved as recommendation, not wall                           |
+| **L4**   | **`LearnerProfile` projection** (known-set/coverage/weakness/readiness) powers coach + sequencing                                                                                                                                                                                                                                                                                                                                        | **LOCKED**                             | Extends T6/`LearnerState`                                                            | AI coaching (AS4/C15) scopes by studied-set + readiness, not phase; feeds the data-driven learning loop                               |
+| **L5**   | **Cost-bearing demo quota** enforced via `AICallLog` + server-side counters + global guest circuit-breaker; = bounded marketing-budget line                                                                                                                                                                                                                                                                                              | **LOCKED**                             | **P11**, S11, AS4/AS5, P8/P10/P16/P18                                                | The one hard reversal: guests now incur _bounded_ vendor cost; spend is controllable (pennies/day)                                    |
+| **L6**   | Roadmap theory = **priority scoring layer, not a lock**; phase metadata retained for sequencing                                                                                                                                                                                                                                                                                                                                          | **LOCKED**                             | D6 (metadata registry)                                                               | 4-phase pedagogy survives as signals, not walls; `PHASE_CONFIGS` still fixed as metadata                                              |
+| **L7**   | N3/HSK-prep structured on **HSK levels**, independent of track weighting and of any pivot state (BM-4: it is the exam end of the Standard track)                                                                                                                                                                                                                                                                                         | **LOCKED**                             | V9 (confirmed), FV3                                                                  | No phase dependency to break; N3 sells on HSK levels (300/500/…/5400)                                                                 |
+| **L8**   | P1 90/10 retained as **"foundations ready" readiness signal** (re-frames D8); skip/qualification quizzes dropped. BM-4 adds the tone gate as the _prerequisite_ signal; P1 remains the readiness signal                                                                                                                                                                                                                                  | **LOCKED**                             | D8 (re-framed)                                                                       | P1 flag kept as the onboarding/readiness hook; R4 register trigger keys off the readiness pass signal                                 |
+| **BM-3** | **One-time foundation prerequisite permitted**: the shared Pinyin and tone-pair module must be completed before track-specific study queues open. It is **not a content wall and not a paid wall** — every visitor, guest included, may pass it, and no payment unlocks it. L2's prohibition on phase and progression walls is **unchanged**; enforcement is server-side (`tone_gate_passed` on the learner record), never a client flag | **LOCKED** (owner-approved 2026-12-12) | L2's lock semantics (narrowed, not reversed); L1 (guest access) explicitly preserved | A gate that measures nothing is worse than no gate — it ships with the ASR tone-pair scorer, not before                               |
 
 ### A.2 P11 amendment — explicit record
 
 | Decision                                                                                                                                                                                                                                                                                                                          | Status                                          | Amends                                                                                                                                                                |
 | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **P11-AMEND** — guests **may incur BOUNDED vendor cost** under the demo quota: **"never" → "bounded demo quota"**. The demo quota is a deliberate, budgeted marketing expense (penny-scale/day), not an open tap; enforced by `AICallLog` + server-side per-guest counters + a global guest-spend circuit breaker (epic-29 scope) | **LOCKED** (owner-approved reversal of §22 P11) | P11 "guests never incur cost"; product-side S11; AS5 "guest generation locked" → "guest generation under quota"; P12–P15, P17 re-framed the same way (locked → quota) |
+| **P11-AMEND** — guests **may incur BOUNDED vendor cost** under the demo quota: **"never" → "bounded demo quota"**. The demo quota is a deliberate, budgeted marketing expense (penny-scale/day), not an open tap; enforced by `AICallLog` + server-side per-guest counters + a global guest-spend circuit breaker (epic-34 scope) | **LOCKED** (owner-approved reversal of §22 P11) | P11 "guests never incur cost"; product-side S11; AS5 "guest generation locked" → "guest generation under quota"; P12–P15, P17 re-framed the same way (locked → quota) |
 
 ### A.3 Retirements & re-framings — explicit record
 
 | Item                                                                                                                                                                | Disposition                  | Amends                                                                                                         |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- | -------------------------------------------------------------------------------------------------------------- |
 | **FV23 / O4 retirement** — guest Phase-2 free-set ("exact subset still open") is **subsumed by the demo quota** and retired                                         | **LOCKED**                   | §6.3 item 1, §24 O4 (re-annotated), FV23; §6.3 open list updated (item removed)                                |
-| **P8 / P18 re-framing** — ASR (N1) guest cell **"🔒 locked" → "🔀 demo quota"** (3× A1 + 3× A2 tries/day)                                                           | **LOCKED**                   | §2.1/§2.2 ASR rows, P8/P18, epic-36 scope                                                                      |
-| **P10 / P16 re-framing** — Conversation (E.2) guest cell **"🔒 hidden" → "🔀 demo quota"** (1 session ≤5 turns/day); no longer hidden, no read-only fallback needed | **LOCKED**                   | §2.1/§2.2 conversation rows, P10/P16, S2/S11 (product-side), epic-31 scope                                     |
+| **P8 / P18 re-framing** — ASR (N1) guest cell **"🔒 locked" → "🔀 demo quota"** (3× A1 + 3× A2 tries/day)                                                           | **LOCKED**                   | §2.1/§2.2 ASR rows, P8/P18, epic-31 scope                                                                      |
+| **P10 / P16 re-framing** — Conversation (E.2) guest cell **"🔒 hidden" → "🔀 demo quota"** (1 session ≤5 turns/day); no longer hidden, no read-only fallback needed | **LOCKED**                   | §2.1/§2.2 conversation rows, P10/P16, S2/S11 (product-side), epic-43 scope                                     |
 | **TTS guest stance** — cache-first free reads stay; generated audio **quota'd** (under L5, not locked)                                                              | **LOCKED** (business stance) | P11 flag; §6.3 TTS-surface item re-framed from "lock vs cap" → "quota mechanics" (cost-side detail OPEN, §6.3) |
 | **Cross-feature per-user daily generation budget** — unified cap via `AICallLog` (5/day precedent P14) governs "free-for-users" cost control                        | **LOCKED** (policy)          | §6.3 cross-feature budget item; AS6/P14 precedent                                                              |
 
@@ -171,10 +174,12 @@ Worst-case guest spend/day at the ratified quotas = **penny-scale**; cost-per-gu
 - **Free-for-now launch** — no paywall (O1).
 - Tiers — Guest / Registered (all features) / **Future Pro (reference only)**.
 - Demo framing — Speak/Praktika-style bounded trial, documented (decision 9).
-- N3 on HSK levels — independent of the learning road (L7).
+- N3 on HSK levels — independent of track weighting (L7, clarified by BM-4).
+- **Dual-path product shape (BM-4)** — two tracks, a data-threshold pivot, and no adaptive sequencer in v1.
 - **FV23 retirement** — guest Phase-2 free-set subsumed (L1).
 - **P8/P10/P16/P18 re-framing** — ASR/conversation guest cell → demo quota.
 - Soft-readiness / P1-flag-kept (L2/L8).
+- **Foundation prerequisite permitted (BM-3)** — one onboarding gate, passable by every visitor, no payment involved; L2 unchanged.
 - P0-2 re-based (decision 8).
 
 ### B.2 STILL OPEN (business — to confirm/close before or during future planning)
@@ -186,20 +191,20 @@ Worst-case guest spend/day at the ratified quotas = **penny-scale**; cost-per-gu
 | **G7 funnel measurement**               | OPEN until costing feature                         | Unmeasurable at launch (O3); accepted risk                                                                      |
 | **Q11 ASR test run**                    | Business-validation track                          | Design + budget + vendor set LOCKED (FV4–FV6); the run itself is pending (can start in parallel)                |
 | **TTS guest surfaces**                  | Cost-side (P11 flag)                               | Cache-first verification + quota mechanics for `POST /v1/tts` + passage-audio — stance LOCKED, mechanics open   |
-| **Global guest-spend budget figure**    | Cost-side                                          | Set once real costing data exists (post-epic-29); the circuit-breaker cap value                                 |
+| **Global guest-spend budget figure**    | Cost-side                                          | Set once real costing data exists (post-epic-34); the circuit-breaker cap value                                 |
 | **Cross-feature per-user daily budget** | Cost-side                                          | Unified cap figure via `AICallLog` (policy LOCKED; number pending costing data)                                 |
 
-> **P11 amendment note (L5):** the earlier "guests never incur cost" framing is **superseded** — guests may incur **BOUNDED** vendor cost under the demo quota. The demo quota is a deliberate, budgeted **marketing line** (penny-scale/day), not an open tap; enforced by `AICallLog` + server-side per-guest counters + a global guest-spend circuit breaker (epic-29 scope — noted, not planned).
+> **P11 amendment note (L5):** the earlier "guests never incur cost" framing is **superseded** — guests may incur **BOUNDED** vendor cost under the demo quota. The demo quota is a deliberate, budgeted **marketing line** (penny-scale/day), not an open tap; enforced by `AICallLog` + server-side per-guest counters + a global guest-spend circuit breaker (epic-34 scope — noted, not planned).
 
 ### B.3 Deferred to planning — NOT business (flagged here only)
 
 These are implementation/planning items, deliberately excluded from the ratified business model; they move to later epic planning:
 
-- **Epic re-scoping (25–40)** — including the new **epic-40** (L3/L4) and epic-29's guest-quota enforcement growth.
+- **Epic re-scoping (25–40)** — including the new **epic-40** (L3/L4) and epic-34's guest-quota enforcement growth.
 - **Soft-readiness implementation** — gate→recommendation mechanics, readiness-signal service.
 - **`LearnerProfile` / "Next for you" build** — projection + sequencing service (L3/L4).
 - **P0-2 re-basing detail** — `CharacterMastery` write-path sequencing as a learning-road prerequisite.
-- **T-series extensions** — `CharacterMastery`/`LearnerState` new consumers, epic-38 substrate growth, T18-amendment usage.
+- **T-series extensions** — `CharacterMastery`/`LearnerState` new consumers, epic-32 substrate growth, T18-amendment usage.
 
 > **Bottom line:** the business layer is now **CLEARED and RATIFIED**. The only hard reversal (P11) is explicitly owner-approved and bounded; the only unvalidated lever (funnel) is a documented accepted risk until the costing feature lands. The remaining business open items are confirmations/figure-settings that require no further design.
 
@@ -216,7 +221,7 @@ These are implementation/planning items, deliberately excluded from the ratified
 | 3   | Quota numbers (ASR 3+3 · AI gen 5/3/1/1 · conv 1×≤5 turns · TTS quota) | **Defaults accepted**; final sign-off = confirm item (business OPEN, Appendix B)                   | ✅ Accepted          |
 | 4   | Phase-gate removal                                                     | **Soft-readiness only** — remove locks, keep signals                                               | ✅ LOCKED            |
 | 5   | P1 90/10 quiz                                                          | **Keep** as free onboarding + "foundations ready" flag                                             | ✅ LOCKED            |
-| 6   | "Next for you" (L3) + `LearnerProfile` (L4) placement                  | **New epic-40** (reuse epic-32 infra)                                                              | ✅ LOCKED (planning) |
+| 6   | "Next for you" (L3) + `LearnerProfile` (L4) placement                  | **New epic-40** (reuse epic-39 infra)                                                              | ✅ LOCKED (planning) |
 | 7   | N3 on HSK levels (independent of learning road)                        | **Confirm** — no phase coupling                                                                    | ✅ LOCKED            |
 | 8   | P0-2 re-based (data-integrity prerequisite, not progression blocker)   | **Accept** — keep `CharacterMastery` write path; drop only gate enforcement                        | ✅ LOCKED            |
 | 9   | Demo-model framing (vs V3 competitor norm)                             | **Document** as deliberate Speak/Praktika-style free-trial pattern; not "durable free full access" | ✅ LOCKED            |
@@ -246,10 +251,12 @@ These are implementation/planning items, deliberately excluded from the ratified
 
 ### C.4 Change Log
 
-| Date       | Change                                                                                                                                 | Decision ID | Approval           |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ------------------ |
-| 2026-08-15 | Initial ratified version — demo-guest + data-driven learning road                                                                      | BM-1        | Owner (2026-08-14) |
-| 2026-10-26 | Premium surface → per-syllable tone measurement; pricing direction (tone-grading = paywall anchor, 17+ day trial, demo-quota-as-trial) | BM-2        | Owner (2026-10-26) |
+| Date       | Change                                                                                                                                     | Decision ID | Approval           |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ----------- | ------------------ |
+| 2026-08-15 | Initial ratified version — demo-guest + data-driven learning road                                                                          | BM-1        | Owner (2026-08-14) |
+| 2026-10-26 | Premium surface → per-syllable tone measurement; pricing direction (tone-grading = paywall anchor, 17+ day trial, demo-quota-as-trial)     | BM-2        | Owner (2026-10-26) |
+| 2026-12-12 | One-time foundation prerequisite permitted: the Pinyin/tone module before track-specific study queues. Not a content wall, not a paid wall | BM-3        | Owner (2026-12-12) |
+| 2026-12-12 | Dual-path product shape adopted: two tracks over one vocabulary layer, data-threshold pivot, L3/L4 unbuilt in v1, L7 clarified             | BM-4        | Owner (2026-12-12) |
 
 ---
 

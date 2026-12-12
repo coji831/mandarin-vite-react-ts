@@ -1,33 +1,55 @@
 ---
-purpose: "Observability & Production Hardening"
+purpose: "Reader with progressive reveal — today's tap-to-lookup reader plus the three render modes and no permanent ruby text. Carries MVP-10 and absorbs epic 32."
 status: ratified
-last-verified: 2026-10-31
+last-verified: 2026-12-12
 type: planning
 ---
 
-# Epic 39 — Observability & Production Hardening
+# Epic 39 — Reader with Progressive Reveal _(Sprint 3-5, Core Loop)_
 
-**Goal:** Close the P1–P6/P10 observability gaps with a lightweight spine — structured logs, health split, ErrorBoundary, metrics/alerting — so `AICallLog`/SSE are interpretable. **In-repo = the deliverable** (no satellite).
+**Goal:** reading that does not train the eye away from characters. The reader exists and its word
+popover already works; this epic makes the _render mode_ a server decision from the learner's state, and
+folds the retired Epic 32's suggestion surface into it.
 
-**Boundary — IN:** structured JSON logging + levels + requestId/traceId (**P1**); request/access-log middleware (**P2**); health liveness/readiness split — `/live` (no deps) vs `/ready` (deps), stop billing Gemini per probe (**P3**); frontend global ErrorBoundary + consent-gated client error capture, PII-safe, reusing requestId (**P4**); metrics surface (request rate/errors/latency, Redis hit-rate via exported `withCache` metrics, cost-per-feature from `AICallLog`) (**P5-app**); alerting (error-rate, Redis connectivity, Gemini/TTS failure, AI-cost thresholds) (**P6**); console hygiene + feature-flag rollout safety (**P10**).
+**Carries:** MVP-10. **Absorbs:** epic 32 (suggestions) — one recommendation surface on the reader, not a
+separate engine.
 
-**Boundary — NON-GOALS (OUT):** `usageMetadata` parsing → 29 (P7); AI-cost metrics capture → 29; funnel/activation capture (**P9/G7**) → **deferred by O3** until the costing feature (owner-decision item, not built here); full OTel/Sentry → over-investment at this scale (documented in `LIMITATIONS.md` per C5).
+**Boundary — IN:**
 
-**Rough AC (4):**
+- **Three render modes, computed server-side:** `pinyin_assisted` (early Fast Casual), `rolling_preview`
+  (Week-4 equivalent, inline pills only on mastered words), `clean_hanzi` (default for Standard HSK and
+  after the pivot).
+- **Zero permanent ruby text** anywhere: Pinyin appears only in a popover or a per-token reveal.
+- **Tap-to-reveal** with TTS, tone numbers and gloss in the existing `WordPopover`, plus one-tap save into
+  the active review queue.
+- **Rolling preview eligibility is a state query, not a date:** a pill appears only where
+  `audio_spoken == mastered`, with `is_foundational_anchor` characters prioritised.
+- **Absorbed recommendations:** up to three next-reading suggestions drawn from studied words, dismissible
+  with a stated reason. Rule and score only — no LLM ranking.
 
-1. BE: all logs structured JSON with level + requestId/traceId; access-log middleware records method/path/status/duration/requestId.
-2. BE: `/live` (no deps) vs `/ready` (deps) split; health no longer bills Gemini per probe.
-3. FE: global ErrorBoundary renders a fallback + captures consent-gated, PII-safe client errors (`window.onerror`/`unhandledrejection`) with requestId.
-4. BE: metrics endpoint exposes request rate/errors/latency + Redis hit-rate + cost-per-feature (from `AICallLog`); alerting wired on error-rate + AI-cost thresholds.
+**Boundary — NON-GOALS (OUT):** the pivot itself and IME drills (40); dual-subtitle media (pack Deferred);
+generation of new passages (existing behaviour, unchanged); a vector/embedding recommender.
 
-**UI scope:** `UI: ErrorBoundary fallback screen + error-capture consent banner — design spec TBD`.
+**Rough AC (5):**
 
-**Dependencies:** parallel to 25–29; **must land P1/P2 (and P7 via 29) before 29 closes**. No hard dep on feature epics.
+1. The render mode is derived server-side from `track` and state; a client cannot request `clean_hanzi`
+   while its state says assisted, and cannot leak a pill onto an unmastered word.
+2. No passage renders permanent Pinyin in any mode (a DOM assertion across the three modes).
+3. Tap reveals Pinyin, tone numbers, gloss and audio for any token, and saving adds to the review queue
+   for the correct skill dimension.
+4. Rolling preview shows pills only on mastered words; removing a word's mastery removes its pill on the
+   next read.
+5. Recommendations render at most three, each with a reason, and dismissal is remembered.
 
-**Close criteria:** BR/impl; Tier 1 + Tier 2 (both apps); verification artifact confirming the log/health/metrics evidence; live-ops doc updated (per production-readiness convention).
+**UI scope:** `UI: detail archetype for the reading surface (existing) + the popover; the suggestion strip
+reuses the existing card surface.` Needs spine's `TokenizedText` and `TokenPopover`; Mandarin keeps the
+reading semantics behind them.
+
+**Dependencies:** needs 27 (dimensions), 28 (content) and 38 (the assisted mode is the Fast Casual reader). **Blocks:** 40, which changes the mode at the threshold.
+
+**Close criteria:** story docs + impls; Tier 1 + Tier 2; verification artifact with the three-mode matrix
+and the no-permanent-ruby assertion.
 
 ---
 
----
-
-Back to the index: [Epic Plan 25-40](../epics-25-40.md) | sequencing: [Sequencing Summary](../epics-25-40.md#sequencing-summary)
+Back to the index: [Epic Plan 25-49](../epics-25-49.md)

@@ -39,7 +39,7 @@ graph TD
 | New developer        | [`guides/getting-started/quickstart.md`](guides/getting-started/quickstart.md) → `project-overview.md` → this map's Docs/Guides layer                                           |
 | Agent writing code   | [`copilot-instructions.md`](../.github/copilot-instructions.md) (always on) → file-scoped `.instructions.md` (auto-attach)                                                      |
 | Design work          | [`DESIGN.md`](../DESIGN.md) → [`guides/design/page-archetypes.md`](guides/design/page-archetypes.md) → [`guides/design/design-reasoning.md`](guides/design/design-reasoning.md) |
-| Business / planning  | [`business/business-model.md`](business/business-model.md) (BM-1) → [`planning/epics-25-40.md`](planning/epics-25-40.md)                                                        |
+| Business / planning  | [`business/business-model.md`](business/business-model.md) (BM-1) → [`planning/epics-25-49.md`](planning/epics-25-49.md)                                                        |
 | Auditing / freshness | this map → [`quality-gates-tier-2`](../.github/skills/quality-gates-tier-2/SKILL.md) gate tables → `check:*` scripts                                        |
 
 ---
@@ -62,7 +62,7 @@ The per-class status vocabulary lives in
 Generated full tree — every tracked leaf (purpose · status · link), nested layer → small branch. `review` = stale > 6 weeks (machine override); scanned .md leaves must carry YAML front-matter (purpose/status/last-verified) — absence is a hard `check:system-map` failure; HTML leaves use a `<!-- last-verified: -->` marker.
 
 - [Layer 1 · Product / Business — review · 5 leaves](#layer-1)
-- [Layer 2 · Planning — review · 26 leaves](#layer-2)
+- [Layer 2 · Planning — review · 33 leaves](#layer-2)
 - [Layer 3 · Architecture / Decisions — planned · 8 leaves](#layer-3)
 - [Layer 4 · Design System — review · 9 leaves](#layer-4)
 - [Layer 5 · Docs / Guides — review · 128 leaves](#layer-5)
@@ -88,7 +88,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 
 </details>
 
-<details id="layer-2"><summary>Layer 2 · Planning — review · 26 leaves</summary>
+<details id="layer-2"><summary>Layer 2 · Planning — review · 33 leaves</summary>
 
 #### Epics
 
@@ -96,27 +96,36 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | --- | --- | --- |
 | Secure Guest Identity & Route Gating | ratified | [docs/planning/epics/epic-25.md](planning/epics/epic-25.md) |
 | Practice Calibration: Engine Fixes + Guest Lane + Phase-B Formats | ratified | [docs/planning/epics/epic-26.md](planning/epics/epic-26.md) |
-| Gate & Data Calibration incl. HSK 2025-Rebase | ratified | [docs/planning/epics/epic-27.md](planning/epics/epic-27.md) |
-| Review & SRS Integrity + Comprehension | ratified | [docs/planning/epics/epic-28.md](planning/epics/epic-28.md) |
-| AI Gateway, Observability & Cost Governance | ratified | [docs/planning/epics/epic-29.md](planning/epics/epic-29.md) |
-| Assistant Explain + Deterministic Retrieval Seam | ratified | [docs/planning/epics/epic-30.md](planning/epics/epic-30.md) |
-| Assistant Conversation (Text SSE) | ratified | [docs/planning/epics/epic-31.md](planning/epics/epic-31.md) |
-| Suggestions Recommender v0 | ratified | [docs/planning/epics/epic-32.md](planning/epics/epic-32.md) |
-| Guardian Content + Agent Contract | ratified | [docs/planning/epics/epic-33.md](planning/epics/epic-33.md) |
-| FSRS Deep Modeling: `srs-core` + Fitting | ratified | [docs/planning/epics/epic-34.md](planning/epics/epic-34.md) |
-| Eval Harness & Fine-Tuning | ratified | [docs/planning/epics/epic-35.md](planning/epics/epic-35.md) |
-| ASR Pronunciation & Tone Feedback | ratified | [docs/planning/epics/epic-36.md](planning/epics/epic-36.md) |
-| HSK Exam-Prep Mode | ratified | [docs/planning/epics/epic-37.md](planning/epics/epic-37.md) |
-| ActivityEvent Substrate | ratified | [docs/planning/epics/epic-38.md](planning/epics/epic-38.md) |
-| Observability & Production Hardening | ratified | [docs/planning/epics/epic-39.md](planning/epics/epic-39.md) |
-| Data-Driven Learning Road: `LearnerProfile` + "Next for You" | ratified | [docs/planning/epics/epic-40.md](planning/epics/epic-40.md) |
+| Lexical & mastery spine — one canonical word, four independent skill dimensions, a per-learner track, and the HSK 3.0 rebase. Absorbs epics 27 and 28. | ratified | [docs/planning/epics/epic-27.md](planning/epics/epic-27.md) |
+| HSK 1-2 + Top 200 dataset — re-tag and complete the existing corpus to the pack's dataset definition. Carries MVP-02. | ratified | [docs/planning/epics/epic-28.md](planning/epics/epic-28.md) |
+| Shared Pinyin & tone gate — the onboarding foundation that both tracks pass through, scored on isolated tone pairs. Carries MVP-04 and BM-3. | ratified | [docs/planning/epics/epic-29.md](planning/epics/epic-29.md) |
+| Goal-based router — three questions that set the track, with both loops previewable before committing. Carries MVP-03. | ratified | [docs/planning/epics/epic-30.md](planning/epics/epic-30.md) |
+| ASR Pronunciation & Tone Feedback | ratified | [docs/planning/epics/epic-31.md](planning/epics/epic-31.md) |
+| ActivityEvent Substrate | ratified | [docs/planning/epics/epic-32.md](planning/epics/epic-32.md) |
+| Observability & Production Hardening | ratified | [docs/planning/epics/epic-33.md](planning/epics/epic-33.md) |
+| AI Gateway, Observability & Cost Governance | ratified | [docs/planning/epics/epic-34.md](planning/epics/epic-34.md) |
+| Standard HSK loop — weighted queue composition over the existing review and quiz lanes, with the 80/20 recognition-vs-writing split. Carries MVP-05 and MVP-06. | ratified | [docs/planning/epics/epic-35.md](planning/epics/epic-35.md) |
+| Writing practice surface — a trace-and-self-grade mode over the existing stroke player, plus the handwriting rating path. Carries MVP-07. Net-new UI. | ratified | [docs/planning/epics/epic-36.md](planning/epics/epic-36.md) |
+| Speaking guardrail — weekly minutes, 15-minute prompts, external tutor links and the two-week nudge that prevents Mute Chinese. Carries MVP-08. Net-new UI. | ratified | [docs/planning/epics/epic-37.md](planning/epics/epic-37.md) |
+| Fast Casual loop — 80/20/0 audio-first composition with writing suppressed server-side. Carries MVP-09. | ratified | [docs/planning/epics/epic-38.md](planning/epics/epic-38.md) |
+| Reader with progressive reveal — today's tap-to-lookup reader plus the three render modes and no permanent ruby text. Carries MVP-10 and absorbs epic 32. | ratified | [docs/planning/epics/epic-39.md](planning/epics/epic-39.md) |
+| Rolling lag and the digital-reading pivot — the readiness diagnostic and the data-threshold switch to clean hànzi plus Pinyin typing. Carries MVP-11, MVP-12 and supersedes epic 40. | ratified | [docs/planning/epics/epic-40.md](planning/epics/epic-40.md) |
+| Path-switch bridge — carryover summary and the four-tier gap queue, unidirectional in v1. Carries MVP-13. | ratified | [docs/planning/epics/epic-41.md](planning/epics/epic-41.md) |
+| Assistant Explain + Deterministic Retrieval Seam | ratified | [docs/planning/epics/epic-42.md](planning/epics/epic-42.md) |
+| Assistant Conversation (Text SSE) | ratified | [docs/planning/epics/epic-43.md](planning/epics/epic-43.md) |
+| Guardian Content + Agent Contract | ratified | [docs/planning/epics/epic-44.md](planning/epics/epic-44.md) |
+| FSRS Deep Modeling: `srs-core` + Fitting | ratified | [docs/planning/epics/epic-45.md](planning/epics/epic-45.md) |
+| HSK Exam-Prep Mode | ratified | [docs/planning/epics/epic-46.md](planning/epics/epic-46.md) |
+| Telemetry & KPIs — retention, pivot churn, switch adoption and speaking compliance on the activity log. Carries MVP-15. | ratified | [docs/planning/epics/epic-47.md](planning/epics/epic-47.md) |
+| Release readiness — minimal RBAC, end-to-end verification across every CR/PS path, feature flags, gated rollout and rollback. Carries MVP-14, 16, 17 and VER-01..04. | ratified | [docs/planning/epics/epic-48.md](planning/epics/epic-48.md) |
+| Traditional Characters — the pre-existing deferred epic, renumbered from 41. Not scheduled; kept so its scope and its re-derivation condition survive the rescope. | ratified | [docs/planning/epics/epic-49.md](planning/epics/epic-49.md) |
 
 #### Planning
 
 | Purpose | Status | Link |
 | --- | --- | --- |
 | Area index for ratified planning docs — epics 25–40 + the D7 backend shell-swap track | **review** | [docs/planning/README.md](planning/README.md) |
-| Ratified re-sliced epic plan 25–40 (calibration + AI roadmap) + OI-1…OI-10 decision record | **review** | [docs/planning/epics-25-40.md](planning/epics-25-40.md) |
+| Ratified epic plan 25–49 — dual-path product track + retained platform track, with the OI-1…OI-10 decision record | ratified | [docs/planning/epics-25-49.md](planning/epics-25-49.md) |
 | Decision record for open items OI-1 to OI-10 raised during the 25-40 re-slice | ratified | [docs/planning/open-items-oi-1-10.md](planning/open-items-oi-1-10.md) |
 | How the 25-40 plan differs from the earlier slice, and why each change was made | historical | [docs/planning/re-slice-notes.md](planning/re-slice-notes.md) |
 
@@ -126,7 +135,6 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | --- | --- | --- |
 | Area index for business requirements, epics, user stories, and planning docs | active | [docs/business-requirements/README.md](business-requirements/README.md) |
 | NestJS 11 shell-swap — full-scoped serial Epic 24 runs FIRST to completion (15 stories), then epics 25–28 land on NestJS; 24-16 BLOCKING pre-merge release gate | **review** | [docs/business-requirements/epic-24-nestjs-shell-migration/README.md](business-requirements/epic-24-nestjs-shell-migration/README.md) |
-| Global Simplified↔Traditional character toggle for Phase 4 learners | **review** | [docs/business-requirements/epic-41-traditional-characters/README.md](business-requirements/epic-41-traditional-characters/README.md) |
 
 #### Issue implementation
 
@@ -134,7 +142,6 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | --- | --- | --- |
 | Area index for technical implementation docs (epics and stories) | active | [docs/issue-implementation/README.md](issue-implementation/README.md) |
 | Epic 24 implementation — full-scoped serial NestJS 11 shell-swap (D7), runs first; 25–28 after on NestJS | **review** | [docs/issue-implementation/epic-24-nestjs-shell-migration/README.md](issue-implementation/epic-24-nestjs-shell-migration/README.md) |
-| Epic 41 implementation — 简体/繁體 global toggle (Phase 4, deferred) | **review** | [docs/issue-implementation/epic-41-traditional-characters/README.md](issue-implementation/epic-41-traditional-characters/README.md) |
 
 </details>
 
@@ -145,7 +152,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | Index of Architecture Decision Records (ADRs) — ADR-001…005 in design-reasoning.md, ADR-006 and ADR-011/012 here, plus the machine decision-log catalog | **review** | [docs/guides/adr/README.md](guides/adr/README.md) |
 | Machine catalog of ADR/D/OI/BM decisions | planned | [.github/decision-log.json](../.github/decision-log.json) |
 | High-level system design decisions, architectural patterns, and technology choices | active | [docs/architecture.md](architecture.md) |
-| ADR-013 — composition and portals/focus: extract a shared useFocusTrap hook instead of adopting Radix at epic 31, and the rule for when a portal is allowed | **review** | [docs/guides/adr/composition-portals-focus.md](guides/adr/composition-portals-focus.md) |
+| ADR-013 — composition and portals/focus: extract a shared useFocusTrap hook instead of adopting Radix at epic 43, and the rule for when a portal is allowed | **review** | [docs/guides/adr/composition-portals-focus.md](guides/adr/composition-portals-focus.md) |
 | 4 data tiers — storage, cache, and module dependency rules for content vs user data | **review** | [docs/guides/adr/data-tiering-architecture.md](guides/adr/data-tiering-architecture.md) |
 | ADR-011 — the ratified North Star visual direction for PinyinPal: 'Night Bench' (dark instrument register + a light paper surface for long-form reading only), and the status of the light 'Reading Room' alternative. | **review** | [docs/guides/adr/design-direction-night-bench.md](guides/adr/design-direction-night-bench.md) |
 | ADR-014 — the lexical hub is a navigator, not a session: it becomes a standalone cross-page peek sheet in the popover layer (no route, one history entry per open), and --size-hub-sheet lands through ADR-005's token route. | **review** | [docs/guides/adr/lexical-hub-sheet.md](guides/adr/lexical-hub-sheet.md) |

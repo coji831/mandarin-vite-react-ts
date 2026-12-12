@@ -1,33 +1,51 @@
 ---
-purpose: "HSK Exam-Prep Mode"
+purpose: "Speaking guardrail — weekly minutes, 15-minute prompts, external tutor links and the two-week nudge that prevents Mute Chinese. Carries MVP-08. Net-new UI."
 status: ratified
-last-verified: 2026-10-31
+last-verified: 2026-12-12
 type: planning
 ---
 
-# Epic 37 — HSK Exam-Prep Mode _(N3)_ _(product lane)_
+# Epic 37 — Speaking Guardrail _(Sprint 3-5, Core Loop)_
 
-**Goal:** Ship HSK exam-prep on HSK levels (independent of the learning road — L7), split by exam parts, after the HSK 2025-rebase data lands.
+**Goal:** stop the Standard track producing HSK passers who cannot speak. Track a weekly spoken-output
+target, offer the cheapest way to hit it, and surface the gap before the exam rather than after it.
 
-**Boundary — IN:** HSK-prep mode (mock exams split by listening / reading / writing(+speaking where applicable) — each part independently repeatable, P9); score prediction + thin LLM summary; free for guests (deterministic content — P11 N/A), persisted scores for users; builds on the 27-M2 rebase data.
+**Carries:** MVP-08. **Net-new:** no speaking-time surface exists today.
 
-**Boundary — NON-GOALS (OUT):** HSK "Bands 1–9" structure → deferred; learning-road phase coupling → none (L7); Pro gating → free-for-now (O1).
+**Boundary — IN:**
 
-**Rough AC (4):**
+- **Weekly target and timer:** cumulative minutes against 2 h/week, composed of in-app 15-minute prompts
+  and self-logged external sessions.
+- **15-minute structured prompts** — unscripted, timed, with a topic and a self-assessed completion; the
+  prompt is the task and the timer is the only control.
+- **External tutor links** (iTalki, Preply) surfaced inside the guardrail, with the session logged
+  manually afterwards. No embedded video, no calendar integration.
+- **Two-week nudge:** if SRS and reading progress while spoken output stays at zero for two consecutive
+  weeks, the rail surfaces the guardrail before the next level tier opens — a prompt, not a wall (L2).
+- **Guest parity:** guests get the timer and prompts; only the log is session-local.
 
-1. Data: HSK-prep consumes the rebased syllabus (L1–6 300/500/…/5400; char 3,088) from 27-M2 — no stale 2021-draft labels.
-2. BE: mock exams by exam part with deterministic scoring; scores persisted for users, session-local for guests.
-3. FE: HSK-prep mode UI (part picker, timed mock, results + score prediction); story/e2e.
-4. BE: LLM summary (thin; Guardian-validated if generated) under daily cap; guest = deterministic only (no generated cost).
+**Boundary — NON-GOALS (OUT):** automated conversation scoring (36 owns scoring; this epic does not
+grade speech); peer matching or tutor marketplace (post-v1, pack Deferred); voice rooms; streak
+mechanics.
 
-**UI scope:** `UI: HSK exam-prep mode (part picker, timed mock, results + score prediction) — design spec TBD`.
+**Rough AC (5):**
 
-**Dependencies:** needs 27-M2 (rebase) only.
+1. Minutes accumulate across in-app prompts and manual external logs, and the weekly total is correct
+   across a week boundary (unit test with time travel).
+2. Zero spoken output for two weeks raises the rail once, not repeatedly, and does not block any route.
+3. A guest's log is session-local — no server row is written for a guest session.
+4. The tutor links are plain outbound links labelled as external; no tracking parameter is required for
+   them to work.
+5. The target is configurable per learner (`weeklyStudyHours` from 30), and the default is 2 h.
 
-**Close criteria:** BR/impl + Storybook-first prep UI; Tier 1 + Tier 2; verification artifact confirming rebase-consistency (no stale labels).
+**UI scope:** `UI: settings-and-reports hybrid — the weekly gauge is a dashboard signal, the timer is a
+detail surface. Resolves at BR against spine.` Needs `AudioTransport` for the timer's audio cue.
+
+**Dependencies:** needs 27, 30 (`weeklyStudyHours`) and 35 (the loop that surfaces the rail). Independent of 31 — this epic tracks minutes, it does not grade audio.
+
+**Close criteria:** story docs + impls; Tier 1 + Tier 2; verification artifact with the week-boundary test
+and the guest-session evidence.
 
 ---
 
----
-
-Back to the index: [Epic Plan 25-40](../epics-25-40.md) | sequencing: [Sequencing Summary](../epics-25-40.md#sequencing-summary)
+Back to the index: [Epic Plan 25-49](../epics-25-49.md)
