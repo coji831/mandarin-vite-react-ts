@@ -1,5 +1,5 @@
 ---
-purpose: "ADR-013 — composition and portals/focus: extract a shared useFocusTrap hook instead of adopting Radix at epic 31, and the rule for when a portal is allowed"
+purpose: "ADR-013 — composition and portals/focus: extract a shared useFocusTrap hook instead of adopting Radix at epic 43, and the rule for when a portal is allowed"
 status: ratified
 last-verified: 2026-10-26
 type: decision
@@ -14,16 +14,16 @@ evidence: "apps/frontend/package.json (dependencies) · apps/frontend/src grep f
 this item before the conversation panel is specced; owner acknowledgement is recorded at the epic-31
 design-spec preview)
 **Supersedes:** nothing. **Settles:** `uiux-fundamentals.md` fundamental **#11**, previously "deferred to
-epic 31".
+epic 43".
 
 ## Context
 
 Fundamental **#11 composition & portals/focus** was the last unbuilt prerequisite in the design set. The
-conversation panel (epic 31) is the first surface that is both **compositional** (a scrollable turn list
+conversation panel (epic 43) is the first surface that is both **compositional** (a scrollable turn list
 
 - an anchored composer + transient overlays) and a **Focus** surface, so the item had to be settled
   before that panel is specced. Two candidates were on the table: extract a shared `useFocusTrap` hook, or
-  adopt Radix at epic 31.
+  adopt Radix at epic 43.
 
 The repository state, measured rather than assumed (2026-10-26):
 
@@ -58,7 +58,7 @@ catalogs presentational components, and `check:page-inventory` composition maps 
 
 ### 2. Composition rule — sub-parts, never parent-injected styles
 
-Unchanged from `frontend-component-architecture.instructions.md` (lands epic 31 as composition of
+Unchanged from `frontend-component-architecture.instructions.md` (lands epic 43 as composition of
 **existing registry components only**: the turn list, the composer, the quota notice). No new styling
 seam, no second composition model beside the registry's.
 
@@ -100,7 +100,7 @@ A portal is **never** a fix for a stacking bug: the ladder + stacking-context di
 1. **Zero new dependencies.** The `apps/frontend` dependency list is unchanged; no vendored code, no
    license surface.
 2. **The hook lands ahead of its first consumer.** It is covered by its own unit test (focus-in, cycle in
-   both directions, Escape, focus return, and the no-tabbable-descendant edge). Epic 31 is its first
+   both directions, Escape, focus return, and the no-tabbable-descendant edge). Epic 43 is its first
    consumer, and the retrofit list is: `Modal` (gains trap + focus-in + focus-return, **no restyle**),
    then the conversation panel.
 3. **`WordPopover` keeps its hand-written focus-in/return for now** — it is a non-modal popover whose
@@ -139,6 +139,6 @@ provenance:
 
 ## Open items
 
-1. Epic 31 retrofit: `Modal` adopts `useFocusTrap` (behavior only). Not done in this pass — this pass is
+1. Epic 43 retrofit: `Modal` adopts `useFocusTrap` (behavior only). Not done in this pass — this pass is
    decisions + spec + the shared hook.
 2. `WordPopover` conversion — optional, unscheduled; decide at the readers' next pass.

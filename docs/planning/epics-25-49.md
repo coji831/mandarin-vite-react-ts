@@ -1,0 +1,306 @@
+---
+purpose: Ratified epic plan 25–49 — dual-path product track + retained platform track, with the OI-1…OI-10 decision record
+status: ratified
+last-verified: 2026-12-12
+type: planning
+---
+
+# Epic Plan 25–49 — Dual-Path Product + Retained Platform
+
+**Status:** ✅ RATIFIED — owner-approved 2026-08-17; **D7 serial sequencing re-ratified 2026-08-21 (D10)** — full-scoped Epic 24 runs first to completion; epics 25–28 land on NestJS after
+
+**Last Updated:** 2026-10-31 (Epic 26 close: as-shipped pointer added to §Epic 26, carrying the corrected A26 premise; Epic 25 close 2026-10-27: A25 supersession pointers added to §Epic 25; 2026 PO × Designer audit amendments — see §2026 Audit Amendments)
+
+**Provenance:** Built from the Architect re-slice (epics 25–40, all blocks + sequencing + re-slice notes) + the OI-1…OI-10 decision record; anchored to the RATIFIED business model BM-1 + tech-mapping D1/D7 DECIDED. Promoted to `docs/planning/` as the committed source of record (2026-08-17); BRs for epics 25+ build against this plan. **2026-08-21 re-ratification:** the D7 execution model is **serial**, not parallel-with-25–28 (decision-log **D10**); this supersedes the earlier "D7 ∥ 25–28, P0-1 first gate" framing (see the Context Summary reversal note + OI-1).
+
+> ⚠️ **Re-ratification (2026-08-21, D10):** the earlier **"D7 shell-swap parallel with 25–28; P0-1 first gate"** constraints are deliberately **reversed** — **full-scoped serial Epic 24 runs FIRST to completion (15 stories, including the P0-1 security stopgap as 24-1); epics 25–28 START AFTER, all on NestJS.** Every former B-gate becomes A (absorb) or C (declare). This is an owner decision (owner re-ratification), not an editorial change.
+
+---
+
+## Dual-path rescope (2026-12-12)
+
+The owner adopted the dual-path research pack as the product's base and **replaced the planned product
+epics with the research's roadmap**. The 27–40 plans were never built — no business requirements, no
+implementation folders, no branches — so the numbering is reused: one sequence, **27 to 49**, in build
+order. Only epics 24, 25 and 26 are shipped history.
+
+Two tracks run on the same repo. The **product track (27–41, 47–48)** is the dual-path build; the
+**platform & AI track (31–34, 42–46)** is retained, and four of its epics block product work (31 scores the
+tone gate, 32 carries the event log, 33 makes logs readable, 34 enforces quotas).
+
+### Old to new
+
+| Old | New    | What happened                                                                                                                                 |
+| --- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| 27  | **27** | Gate & data calibration → the rebase and counts move into 27; M1's phoneme layer and radical path are **carried, not absorbed** (see epic-27) |
+| 28  | **27** | Review & SRS integrity → the mastery vector and migration; its review-calibration and Q8 scope is **carried, not absorbed**                   |
+| 29  | **34** | AI gateway — unchanged scope, new number                                                                                                      |
+| 30  | **42** | Assistant Explain — unchanged                                                                                                                 |
+| 31  | **43** | Assistant Conversation — unchanged                                                                                                            |
+| 32  | **39** | Suggestions → folded into the reader as one recommendation surface                                                                            |
+| 33  | **44** | Guardian + agent contract — unchanged                                                                                                         |
+| 34  | **45** | FSRS `srs-core` — unchanged                                                                                                                   |
+| 35  | —      | Eval harness — dropped, already deferred by A35                                                                                               |
+| 36  | **31** | ASR + tone — unchanged, and now a hard blocker of 29                                                                                          |
+| 37  | **46** | HSK exam-prep — unchanged, and now the exam end of the Standard track                                                                         |
+| 38  | **32** | ActivityEvent — unchanged, and now a hard blocker of 47                                                                                       |
+| 39  | **33** | Observability — unchanged                                                                                                                     |
+| 40  | **40** | "Next for you" → replaced by the readiness diagnostic and the data-threshold pivot; no adaptive sequencer in v1                               |
+| 41  | **49** | Traditional characters — unchanged, still deferred                                                                                            |
+
+### Decisions in force
+
+- **BM-3** permits one onboarding prerequisite: the Pinyin/tone module, passable by every visitor and
+  never paid for. L1 and L2 are otherwise unchanged.
+- **The pivot fires on data** — 200–300 mastered spoken words — never a calendar date. "Month 4" is
+  authoring language only.
+- **The gap queue runs** recognition → handwriting subset → grammar → unseen vocabulary.
+- **BM-4** makes the learn lane two tracks over one vocabulary layer; L3/L4 stay ratified with no v1 build, and L7 is clarified as HSK-level organization independent of track weighting.
+- **Number order is the default build order**, not a hard dependency order; the dependency line in each
+  epic is authoritative.
+
+## Context Summary
+
+Reviewed: `docs/business/business-model.md` (ratified L-series, P11-AMEND, Appendix B) plus the calibrated guest-access, tech-mapping, and production-readiness working specs. Locked constraints honored unchanged: D1=NestJS 11, **D7=full-scoped serial Epic 24 first; 25–28 after, on NestJS** (29/30/31 land on NestJS) — ⚠️ deliberate owner re-ratification 2026-08-21 (D10) **reversing** the earlier "D7=shell-swap parallel with 25–28" + "P0-1 first gate" framing; **P0-1 absorbed into Epic 24 (24-1 stopgap)** instead of being epic-25's gate 1; P0-2 re-based as data prerequisite, 4 satellite carve-outs, business-deferred items kept out of scope.
+
+## Re-Slicing Principles
+
+1. **Epic numbers 25–40 are kept stable** — every decision-log anchor (`epic-25` P0-1, `epic-27` rebase, `epic-29` quota, `epic-31` conversation demo-quota, `epic-36` Q11-gated, `epic-37` after rebase, `epic-38` ActivityEvent, `epic-39` observability, `epic-40` L3/L4) stays valid. No renumbering, no merges.
+2. **Re-slicing is done by re-bounding** — sub-scope moved between epics so each has a single closable purpose with explicit non-goals.
+3. **The four widest epics (26, 27, 29, 33) are structured as two gated milestones each** — each milestone is a closable horizontal/vertical slice with its own AC set, so no epic feels like a mega-epic. Each is flagged with a _recommended split_ if it grows.
+4. **UI is folded into its epic** as `UI: <what> — design spec TBD`. Backend-only epics say `UI: none` explicitly.
+5. **ACs are testable and gate-aligned** — backend → integration test / endpoint contract; frontend → component/story or e2e; close criteria reference the repo's two-tier gates (Tier 1 per-change, Tier 2 at story/epic-close).
+
+---
+
+## Design-System (Spine) Adoption Track
+
+**Status:** ADDED 2026-10-24 — formalizes how the remaining spine adoption attaches to this plan. Spine
+(`C:\CodeProjects\Personal\spine`) is the generic design-system source of truth; this repo owns only the
+theme overlay and `domain.pinyinpal` support tokens.
+
+**Current state (2026-10-21, commit `5b9f6012`):** foundation layer only — 5 `--page-measure-*` tokens plus
+pad / rhythm / gutter, `PageShell` as the single archetype→measure map (16/18 routes conform),
+`design-audit:foundation` gate, spine MCP wired. **Still open:** the Night Bench theme (ADR-011 ratified
+2026-09-12, unapplied), semantic token-name alignment, the component model (closed variants + 12 states +
+spec-first registry entries), full-scope gates in CI, and spine's review governance.
+
+**Why this section exists:** 11 of the 16 epics below carry UI, all tagged "design spec TBD" and none
+naming spine. The foundation-first principle still holds: a page conforms to the spine law BEFORE the epic
+builds on it.
+
+**Adoption mapping:**
+
+| Adoption item                                                                                                                                                               | Owned by                                                             |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| Token consolidation, semantic name alignment, Night Bench paint, **mode-aware chrome (rail collapse + recessed top bar + `mode`/`chrome` fields in `page-inventory.json`)** | **Pre-26 spine epic** (insert before Epic 26)                        |
+| Gate/CI repair + doc/config alignment                                                                                                                                       | same pre-26 spine epic                                               |
+| Component model (spec-first registry entries, per new surface)                                                                                                              | **each UI-carrying epic at BR time** (26, 28, 30–33, 36, 37, 39, 40) |
+| Review governance (R0→R3 + rubric)                                                                                                                                          | process epic, reused at every UI epic close                          |
+
+**Amends Re-Slicing Principle 4:** a UI-carrying epic's `UI:` line resolves at BR time against spine — it
+names the page **archetype** (and its `--page-measure-*`), the **components** (existing spine registry or a
+new spec-first entry), and the **states** (12-state set). "design spec TBD" means "design spec via spine
+registry — see this track", not "to be invented per epic".
+
+**Sequencing rule (spine `docs/design-process.md`):** semantic names before paint; paint before component
+migration. Never restyle a surface before its tokens are aligned to spine's names.
+
+---
+
+## 2026 Audit Amendments (PO × Designer, 2026-10-26)
+
+> **Re-pointed 2026-12-12.** The dual-path rescope moved epics, so each amendment below names the epic
+> that now owns its subject — A28 to 35, A30 to 42, A31 to 43, A32 to 39, A33 to 44, A34 to 45, A36 to 31,
+> A37 to 46, A41 to 49. Two are no longer live: **A35** (eval harness) targets a dropped epic, and **A40**
+> ("Next for you" replacing the phase gate) is superseded by epic 40's data-threshold pivot, which keeps no
+> adaptive sequencer. Everything else stands unchanged.
+
+**Provenance:** the 2026 Product-Owner × Designer × market-data audit (working record: Resume repo
+`context/topics/pinyinpal-vision/audit-2026/`). These amend the ratified plan above at the scope level.
+They do **not** renumber epics (Re-Slicing Principle 1 holds); nothing is dropped. Each amendment is the
+scope delta to apply at that epic's BR; where an amendment conflicts with the body above, the amendment
+wins at BR time.
+
+**A0 — Insert the pre-26 spine epic (mode-aware chrome).** The Design-System track names a "pre-26 spine
+epic" for token consolidation + Night Bench paint; it must additionally own the **unimplemented half of
+the design system: mode-aware chrome** — rail collapse + recessed top bar in Focus, plus `mode` and
+`chrome` fields in `page-inventory.json` so the anatomy gate can enforce what it cannot currently even
+represent. Without it, every Focus surface fails the dual-mode chrome law (NN1) and the two canonized
+exemplars (`/practices/review`, `/practices/quiz`) ship one-mode. The chrome **build** is deferred to epic
+execution; this section names the owner and scope. (Audit: Designer cross-epic summary; PO note 9.)
+
+**A25 — Epic 25: re-bound the gate scope.** Remove the six phase-gated Learn routes from 25's boundary:
+`business-model.md` §3 ratifies "Learn = no lock" for guests and L6 makes roadmap theory "signals, not
+walls". Guest scarcity = session-local progress + demo quotas, not content walls. The guest-state region
+also moves out of `AppLayout` (persistent) into a Browse-only surface. Keep P0-1, guest identity lockstep,
+and guest cost-surface verification.
+
+**A26 — Epic 26: precondition — quiz shell chrome first.** `/practices/quiz` fails the Focus chrome law
+today (rail open, completion CTA outside a completion slot, `window.location.href` escape hatch). Fix the
+shell before multiplying its surface by four formats; otherwise 26 propagates the defect.
+
+**A27 — Epic 27-M2: HSK 3.0 confirmation + verify-at-BR.** The rebase is correctly pinned to the 2025
+syllabus (3,088 chars / 10,943 words / 300–5,400 cumulative); the audit's market check confirms HSK 3.0
+is 9 levels, released 2025-11, **worldwide launch 2026-12-13**, speaking compulsory from L3. Add to the
+BR: re-verify the per-level counts against the official syllabus PDF (the audit could not load it), and
+drop any residual "2026 revision" language — there is no further revision; "2026" refers to the 3.0
+rollout date.
+
+**A28 — Epic 35: two preconditions (moved from the retired Epic 28).** (1) Split the session picker out of `ReviewView` before the
+comprehension surface lands — Review is the canonized North Star and must not host its own picker inside
+the Focus column. (2) Scope interleaving to **confusable-similar categories only**: the interleaving
+meta-analysis cautions against it for words generally; only discrimination learning benefits.
+
+**A29 — no amendment.** The gateway/cost-governance epic (now 34) is sound and is a hard dependency of 31/36.
+
+**A30 — Epic 42: Explain slot must be mode-aware.** Keep the deterministic retrieval module (reused by
+31/33). The Explain slot is an in-card Focus surface; it must collapse into the Focus chrome, not render
+as an always-on card, and definitions are L2-only (matches the 2026 learning-science evidence).
+
+**A31 — Epic 43: gate the spec on the #11 decision.** Before the conversation panel is specced, record
+the composition/portals decision (extract `useFocusTrap` vs adopt Radix at 31). The panel is the first
+compositional Focus surface and cannot be specced against a pattern that does not exist.
+
+**A32 — Epic 39: split hosts by mode.** Recommendation cards are Browse (dashboard) only; the in-review
+host is removed (it violates the one-task/one-CTA Focus law). Keep dismiss + why.
+
+**A33 — Epic 44: defer M2, constrain M1.** Keep the E.4 content lane; the Made-for-You lesson is a
+`detail` archetype with a single primary CTA (not a multi-CTA dashboard). **Defer M2 (G6 machine-token /
+agent contract)** — lowest business value in the Tier-1 critical path; re-sequence it after Q11/37.
+
+**A34 — no amendment.** Build on FSRS-6 (now 45) (21 params, trainable decay) as planned.
+
+**A35 — dropped epic: defer.** ML-ops eval/fine-tuning is `UI: none` and invisible to the demo funnel; defer
+until the north-star metric exists and 34/40 have produced something to fit against.
+
+**A36 — Epic 31: defer on Q11 (tightened to tone) + pitch-contour-first.** Q11 must validate **tone
+grading**, not generic ASR (see the OI-7 caveat below). On pickup, the speaking UI must be
+**pitch-contour-first** (visual F0 overlay — the only feedback with direct tone-efficacy evidence), and it
+must consume the pre-written #10 dense-data spec rather than inventing it. Until Q11 passes, the §2
+premium-AI pair ships conversation-only.
+
+**A37 — Epic 46: name the archetypes + #10 dense spec ahead.** The exam-prep mode is `list` (part
+picker) / `detail` (timed mock) / `reports` (results); `reports` is currently an unused closed-set
+archetype. Write the #10 data-density spec before the timed-mock surface so the dense scan pattern is
+designed once, not invented per page.
+
+**A38/A39 — add the v0 north-star metric.** Define the metric in 38/39: **week-1 (D7) registered
+retention** — % of new registered users active in their second week, computable from `account_registered`
+
+- `ActivityEvent` (no guest telemetry required). The growth metric (demo→register) is added when guest
+  telemetry unblocks. This closes the "no north-star" gap; 34/35/40 sequence against it.
+
+**A40 — Epic 40: superseded 2026-12-12.** "Next for you" **replaces** the phase gate as the default sequencing
+rail; it does not sit beside it. Sequence 40 after the v0 north-star exists so its value is judgeable.
+
+**A41 — Epic 49: re-derive against BM-1.** The traditional-character toggle was written before L1/L2; its
+"gated to Phase 4+" and backend-persisted preference must be re-derived against the current model (demo
+quota; no hard walls; persistence = the only lock), and the control moves out of the global nav into a
+`settings`-archetype surface.
+
+**Held out of this doc (BM-1's own gate):** the §2 positioning reframe (premium surface = "conversation +
+per-syllable tone measurement") and the free-tier-vs-paywall pricing question are business-model changes;
+they go through BM-1's change gate, not this plan.
+
+**Execution is epic-distributed (2026-10-26).** The surface-level rework is NOT a separate shared-shell
+program: it rides each UI-carrying epic at design-spec time. Every UI epic runs its surfaces through
+revalidation and **reworks a surface
+from scratch when revalidation fails** — the shared mode-aware chrome shell (rail collapse + recessed top
+bar, PR #56) is the baseline each epic consumes, and the pre-26 spine epic (A0) finishes it. The
+"session = route, not modal" rule (no third mode) is part of that guide and binds every session surface.
+
+---
+
+## Epic files
+
+One file per epic, ordered by build sequence.
+
+| Sprint   | Epic                                                          | Role                                                  |
+| -------- | ------------------------------------------------------------- | ----------------------------------------------------- |
+| 1–2      | [27 — Lexical & Mastery Spine](epics/epic-27.md)              | One word, four skill dimensions, `track`, HSK rebase  |
+| 1–2      | [28 — HSK 1–2 + Top 200 Dataset](epics/epic-28.md)            | Re-tag the existing corpus to the pack's dataset      |
+| 1–2      | [29 — Shared Pinyin & Tone Gate](epics/epic-29.md)            | BM-3's one prerequisite; scored on tone pairs         |
+| 1–2      | [30 — Goal-Based Router](epics/epic-30.md)                    | Three questions set the track; both loops previewable |
+| parallel | [31 — ASR Pronunciation & Tone Feedback](epics/epic-31.md)    | **Blocks 29** — the tone gate's scorer                |
+| parallel | [32 — ActivityEvent Substrate](epics/epic-32.md)              | **Blocks 47** — the event log                         |
+| parallel | [33 — Observability & Production Hardening](epics/epic-33.md) | **Must precede 34's close**                           |
+| parallel | [34 — AI Gateway, Cost Governance](epics/epic-34.md)          | Guest quota enforcement                               |
+| 3–5      | [35 — Standard HSK Loop](epics/epic-35.md)                    | Weighted composition, 80/20 split                     |
+| 3–5      | [36 — Writing Practice Surface](epics/epic-36.md)             | Net-new: trace-and-self-grade                         |
+| 3–5      | [37 — Speaking Guardrail](epics/epic-37.md)                   | Net-new: weekly minutes, prompts, nudge               |
+| 3–5      | [38 — Fast Casual Loop](epics/epic-38.md)                     | 80/20/0, writing suppressed server-side               |
+| 3–5      | [39 — Reader with Progressive Reveal](epics/epic-39.md)       | Three render modes, no permanent ruby                 |
+| 6–7      | [40 — Rolling Lag & the Pivot](epics/epic-40.md)              | Readiness diagnostic, data-threshold pivot            |
+| 6–7      | [41 — Path-Switch Bridge](epics/epic-41.md)                   | Carryover summary, four-tier gap queue                |
+| after 34 | [42 — Assistant Explain + Retrieval](epics/epic-42.md)        | Retained                                              |
+| after 42 | [43 — Assistant Conversation (SSE)](epics/epic-43.md)         | Retained                                              |
+| after 43 | [44 — Guardian Content + Agent Contract](epics/epic-44.md)    | Retained                                              |
+| after 27 | [45 — FSRS Deep Modeling](epics/epic-45.md)                   | Retained; replaces interval-doubling                  |
+| after 28 | [46 — HSK Exam-Prep Mode](epics/epic-46.md)                   | Retained; the exam end of the Standard track          |
+| 8        | [47 — Telemetry & KPIs](epics/epic-47.md)                     | Retention, pivot churn, switch adoption               |
+| 8        | [48 — Release Readiness](epics/epic-48.md)                    | RBAC, E2E, flags, rollout, rollback                   |
+| deferred | [49 — Traditional Characters](epics/epic-49.md)               | Unchanged, still deferred                             |
+
+Shipped history: [Epic 25](epics/epic-25.md) (PR #61) · [Epic 26](epics/epic-26.md) (PR #62).
+Also here: [Re-slice Notes](re-slice-notes.md) · [Resolved Open Items OI-1…OI-10](open-items-oi-1-10.md).
+
+### Coverage — every research artefact has a home
+
+**The 12 v1 screens** (the pack's S-01…S-12):
+
+| Screen                                                                          | Epic       | Note                                                            |
+| ------------------------------------------------------------------------------- | ---------- | --------------------------------------------------------------- |
+| S-01 goal router · S-02 tone gate · S-03 track confirmation                     | 30, 29     | 30 is the wizard; 29 is its pronunciation step                  |
+| S-04 HSK home · S-05 lesson/chunk · S-06 trace canvas · S-07 speaking guardrail | 35, 36, 37 | The daily queue is a composition rule, not a home screen        |
+| S-08 Fast Casual home · S-09 reader · S-10 Month-4 pivot reader                 | 38, 39, 40 | Same, and the pivot is the reader's third mode                  |
+| S-11 carryover summary · S-12A gap queue                                        | 41         | Both halves of the bridge                                       |
+| S-12B admin console                                                             | 48         | Deliberately not built — tagging is seed data, flags are config |
+
+**The 4 launch gates:** VER-01…VER-04 sit in **48**.
+
+**Post-v1, recorded so nothing is silently lost** (the pack's Stage 7):
+
+| Item   | What it is                                                                              |
+| ------ | --------------------------------------------------------------------------------------- |
+| EXP-01 | HSK 3-4 curriculum expansion (2,000 words, 1,096 recognition, 400 writing, 339 grammar) |
+| EXP-02 | Bidirectional switching (the reverse of 41)                                             |
+| EXP-03 | 60 fps automated stroke validation (replaces 36's self-grade)                           |
+| EXP-04 | Casual-speed speech scoring and regional cadence                                        |
+| EXP-05 | Embedded tutor booking and dual-subtitle media player                                   |
+
+**The 4 PoC gates:** PoC 1 (tone grading) is 31 and its fallback is 29's tone-pair scope; PoC 2 (handwriting)
+is 36, whose self-grade flow _is_ the fallback; PoC 3 (shared-object model) is 27, with 41's manual-placement
+degradation as its fallback; PoC 4 (media/tutoring) is 37's external links now and EXP-05 later.
+
+**The 6 architecture decisions:** ADR-01/02/03 describe the app as it already is (modular monolith, one
+relational store, responsive SPA); ADR-04 is 31/36's PoC-gated fallbacks; ADR-05 is 37's tutor deep-links;
+ADR-06 is 48's feature-flag governance.
+
+Deliberately deferred from the pack's own v1: the Admin RBAC console (S-12B), CSAT/NPS, the Month 3-4
+churn dashboard, and the S-04/S-08 daily-queue home screens.
+
+## Sequencing Summary
+
+| Block             | Epics              | Gate into the block                                       |
+| ----------------- | ------------------ | --------------------------------------------------------- |
+| Foundation        | 27 → 28 → 29 → 30  | 27's migration band must land before anything reads state |
+| Parallel platform | 31, 32, 33, 34     | 31 blocks 29; 32 blocks 47; 33 precedes 34's close        |
+| Loops             | 35, 36, 37, 38, 39 | The gate (29) must open first                             |
+| Differentiator    | 40 → 41            | 41 cannot start before 27 has four dimensions             |
+| Retained AI       | 42 → 43 → 44       | Behind 34                                                 |
+| Retained engines  | 45, 46             | 45 after 27; 46 after 28                                  |
+| Release           | 47, 48             | 47 after 32; 48 after everything                          |
+
+**Critical path:** 27 → 28 → 29 → (35 ∥ 38) → 39 → 40 → 41 → 48, with 31 → 29 at the front and
+32 → 47 at the back.
+
+## What Still Genuinely Needs the Owner at BR Time (near-empty shortlist)
+
+1. **epic-39 approval (Q1)** — the observability epic's **existence** is still a PROPOSAL pending owner sign-off (OB1–OB5 series). All content decisions (OI-8, OI-10) assume it exists; one tick confirms it.
+2. **OB-series ratification (OB1–OB6)** — formally still PROPOSED; a single "confirm OB1–OB6" resolves the last formal-open series (they are baked into OI-4/OI-5/OI-6/OI-10 already).
+3. **Q11 pass record review** — not a now-decision; the parallel run produces the record, and epic-36's BR gates on the owner's acceptance of it (OI-7).
+
+Everything else in OI-1…OI-10 is now decided. The plan can be promoted with the Docs Writer folding this record into "Resolved Open Items" — no further back-and-forth beyond the three ticks above.
+
+**Residual note (non-blocking):** the "studied-item" definition (Q3/G3) does not appear in the 10-item list; it was flagged as a pre-epic-30 need in feature-validation — confirm the re-sliced plan has resolved it before epic-30's BR locks, or carry it as a one-line BR-time item in epic-30 only.

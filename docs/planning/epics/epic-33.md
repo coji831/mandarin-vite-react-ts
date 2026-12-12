@@ -1,37 +1,33 @@
 ---
-purpose: "Guardian Content + Agent Contract"
+purpose: "Observability & Production Hardening"
 status: ratified
 last-verified: 2026-10-31
 type: planning
 ---
 
-# Epic 33 — Guardian Content + Agent Contract _(E.4 + E.5)_ _(Tier 1)_
+# Epic 33 — Observability & Production Hardening
 
-**Goal:** Ship the deterministic Content-Guardian content lane + daily plan (E.4) and the stable agent contract with machine tokens (E.5) — the end of the Tier-1 critical path.
+**Goal:** Close the P1–P6/P10 observability gaps with a lightweight spine — structured logs, health split, ErrorBoundary, metrics/alerting — so `AICallLog`/SSE are interpretable. **In-repo = the deliverable** (no satellite).
 
-**Boundary — IN:**
+**Boundary — IN:** structured JSON logging + levels + requestId/traceId (**P1**); request/access-log middleware (**P2**); health liveness/readiness split — `/live` (no deps) vs `/ready` (deps), stop billing Gemini per probe (**P3**); frontend global ErrorBoundary + consent-gated client error capture, PII-safe, reusing requestId (**P4**); metrics surface (request rate/errors/latency, Redis hit-rate via exported `withCache` metrics, cost-per-feature from `AICallLog`) (**P5-app**); alerting (error-rate, Redis connectivity, Gemini/TTS failure, AI-cost thresholds) (**P6**); console hygiene + feature-flag rollout safety (**P10**).
 
-- **M1 (E.4):** `POST /v1/assistant/generate/content` with deterministic Content-Guardian (vocab whitelist ⊆ studied-set, content_id existence, grammar constraints, sanitize); rule-scheduler daily plan + thin cached LLM summary; Made-for-You lesson builder (N2); nudges (rule + A/B, quiet-hours, opt-in).
-- **M2 (E.5):** agent contract — `GET /v1/review/due`, `GET /v1/progress`, `GET /v1/recommendations/weak` (proposed) + **machine-token infra (G6)** — token store, scoping, rate limits; REST, not MCP (V8).
+**Boundary — NON-GOALS (OUT):** `usageMetadata` parsing → 29 (P7); AI-cost metrics capture → 29; funnel/activation capture (**P9/G7**) → **deferred by O3** until the costing feature (owner-decision item, not built here); full OTel/Sentry → over-investment at this scale (documented in `LIMITATIONS.md` per C5).
 
-**Boundary — NON-GOALS (OUT):** autonomous/LangGraph agent → satellite (`agents-pinyinpal`; PinyinPal keeps the E.4/E.5 contract + Guardian); ML-bandit nudges → not v1; RAG embeddings → satellite.
+**Rough AC (4):**
 
-**Rough AC (5):**
+1. BE: all logs structured JSON with level + requestId/traceId; access-log middleware records method/path/status/duration/requestId.
+2. BE: `/live` (no deps) vs `/ready` (deps) split; health no longer bills Gemini per probe.
+3. FE: global ErrorBoundary renders a fallback + captures consent-gated, PII-safe client errors (`window.onerror`/`unhandledrejection`) with requestId.
+4. BE: metrics endpoint exposes request rate/errors/latency + Redis hit-rate + cost-per-feature (from `AICallLog`); alerting wired on error-rate + AI-cost thresholds.
 
-1. BE: Guardian rejects out-of-whitelist vocab + non-existent content_id (integration test); generated content sanitized.
-2. BE: daily plan = rule scheduler + thin LLM summary (no autonomous agent); cached; per-user daily cap.
-3. BE: Made-for-You builder generates Guardian-validated content (guest under demo quota, users free).
-4. BE: the 3 agent-contract endpoints work under machine-token auth (scoped + rate-limited); REST contract tests.
-5. FE: daily-plan strip + Made-for-You surface render (story).
+**UI scope:** `UI: ErrorBoundary fallback screen + error-capture consent banner — design spec TBD`.
 
-**UI scope:** `UI: daily-plan strip + Made-for-You lesson surface — design spec TBD` (E.5 = none — API + token).
+**Dependencies:** parallel to 27-34. **Must land its P1/P2 before 34 closes**, because AI-call logs are unreadable without structured logging. No hard dependency on a feature epic.
 
-**Dependencies:** needs 32 (suggestions infra + daily-plan), 30 (retrieval/PhaseScope), 29, 28 (studied-set/SRS). M2 additionally needs 28 (stable SRS) + 32 (weak recs).
-
-**Close criteria:** BR/impl + Storybook-first daily-plan/Made-for-You UI; Tier 1 + Tier 2; verification artifact incl. Guardian rejection tests + machine-token contract evidence. **Recommended split:** promote M2 (agent contract) to its own epic if it grows — it is self-contained (3 GETs + token infra).
+**Close criteria:** BR/impl; Tier 1 + Tier 2 (both apps); verification artifact confirming the log/health/metrics evidence; live-ops doc updated (per production-readiness convention).
 
 ---
 
 ---
 
-Back to the index: [Epic Plan 25-40](../epics-25-40.md) | sequencing: [Sequencing Summary](../epics-25-40.md#sequencing-summary)
+Back to the index: [Epic Plan 25-49](../epics-25-49.md) | sequencing: [Sequencing Summary](../epics-25-49.md#sequencing-summary)

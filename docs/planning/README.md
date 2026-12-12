@@ -15,7 +15,7 @@ Ratified planning documents for the 25+ epic arc (calibration + AI roadmap). The
 
 | Document                          | Description                                                                                                  |
 | --------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| [Epic Plan 25–40](epics-25-40.md) | Ratified epic plan: re-sliced epics 25–40 (calibration + AI roadmap), sequencing, decision record OI-1…OI-10 |
+| [Epic Plan 25–40](epics-25-49.md) | Ratified epic plan: re-sliced epics 25–40 (calibration + AI roadmap), sequencing, decision record OI-1…OI-10 |
 
 ## Ratified anchors
 

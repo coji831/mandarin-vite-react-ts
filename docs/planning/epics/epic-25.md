@@ -35,7 +35,7 @@ type: planning
 
 **UI scope:** ~~`UI: guest-mode shell (isGuest badge/banner in AppLayout) + route-gate fallback screen (locked-surface placeholder) — design spec TBD`~~ — **A25: both reversed.** No guest region in `AppLayout` (the guest affordance lives on the Browse dashboard, `DashboardGuest`) and no route-gate fallback screen exists. _(CTA/copy deliberately not here — see 26.)_
 
-**Dependencies:** none (first post-24 epic). **Lands on NestJS after Epic 24 completes (serial)**; P0-1 + guest-auth semantics are absorbed into Epic 24 (24-1 stopgap + 24-7 identity + 24-11 structural), so epic-25's residual = FE route gating + guest-shell UI + TTS-surface verification on Nest.
+**Dependencies:** none (first post-24 epic). **Lands on NestJS after Epic 24 completes (serial)**; P0-1 and the guest-auth semantics were absorbed into Epic 24 (24-1, 24-7, 24-11), so this epic's residual was FE route gating, guest-shell UI and TTS-surface verification. Shipped 2026-10-27 (PR #61).
 
 **Close criteria:** story BRs + impls (25-1 P0-1 guard, 25-2 guest-gate lockstep, 25-3 Learn un-gating + Browse-only guest state, 25-4 TTS cost surface) with Status/Last-Update + all ACs boxed; the guest cost-surface evidence in `verification-artifacts/epic-25-tts-guest-cost-surface.md` (local) plus its committed condensation in the 25-4 impl doc; Tier 1 + Tier 2 gates (backend type-check, full suite, backend-audit skill).
 
@@ -43,4 +43,4 @@ type: planning
 
 ---
 
-Back to the index: [Epic Plan 25-40](../epics-25-40.md) | sequencing: [Sequencing Summary](../epics-25-40.md#sequencing-summary)
+Back to the index: [Epic Plan 25-40](../epics-25-49.md) | sequencing: [Sequencing Summary](../epics-25-49.md#sequencing-summary)

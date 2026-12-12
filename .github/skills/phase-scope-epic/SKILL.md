@@ -8,7 +8,7 @@ user-invocable: true
 
 Output is the epic's binding text plus any audit amendment, and a record the next phase inherits.
 
-1. **Read the binding text in both places** — the roadmap row in `docs/planning/epics-25-40.md` and the
+1. **Read the binding text in both places** — the roadmap row in `docs/planning/epics-25-49.md` and the
    per-epic file under `docs/planning/epics/`. Where they disagree the per-epic file wins; say so.
 2. **Re-measure every premise an amendment names.** An audit amendment **overrides** the epic body, so a
    premise it names is read again from the tree before it is scoped. A stale number in the epic is the

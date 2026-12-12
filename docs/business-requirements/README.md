@@ -26,7 +26,7 @@ Controlled vocabulary for epic status in BR docs:
 | Completed   | All ACs met, closed                                                                             |
 | Parked      | Halted pending revalidation (gate unmet)                                                        |
 | Retired     | Superseded/abandoned; preserved for traceability                                                |
-| Deferred    | Real, committed scope intentionally scheduled outside the current plan (e.g., epic-41, Phase-4) |
+| Deferred    | Real, committed scope intentionally scheduled outside the current plan (e.g., epic-49, Phase-4) |
 
 ## Active Epics
 
@@ -35,7 +35,7 @@ Controlled vocabulary for epic status in BR docs:
 | [Epic 24: NestJS Shell Migration](./epic-24-nestjs-shell-migration/README.md)                               | Completed          |
 | [Epic 25: Secure Guest Identity & Route Gating](./epic-25-secure-guest-identity-and-route-gating/README.md) | Completed          |
 | [Epic 26: Practice Calibration](./epic-26-practice-calibration/README.md)                                   | Completed          |
-| [Epic 41: Traditional Character Toggle](./epic-41-traditional-characters/README.md)                         | Deferred (Phase-4) |
+| [Epic 49: Traditional Character Toggle](./epic-49-traditional-characters/README.md)                         | Deferred (Phase-4) |
 
 ## Archived Epics
 

@@ -1,33 +1,67 @@
 ---
-purpose: "Eval Harness & Fine-Tuning"
+purpose: "Standard HSK loop — weighted queue composition over the existing review and quiz lanes, with the 80/20 recognition-vs-writing split. Carries MVP-05 and MVP-06."
 status: ratified
-last-verified: 2026-10-31
+last-verified: 2026-12-12
 type: planning
 ---
 
-# Epic 35 — Eval Harness & Fine-Tuning _(T2.5 + T2.6)_ _(Tier 2)_
+# Epic 35 — Standard HSK Loop _(Sprint 3-5, Core Loop)_
 
-**Goal:** Stand up the evaluation substrate (in-repo TS) + judge/runner (Python `evals-pinyinpal`) and run the fine-tuning harvests before TTL expiry.
+**Goal:** the Standard track's daily study is the existing review and quiz lanes, composed differently.
+This epic makes `track = standard_hsk` select the balanced four-skill mix, splits recognition from writing
+80/20, and adds no new page.
 
-**Boundary — IN:** in-repo TS substrate (golden-set fixtures, eval-capture plumbing, `AICallLog`/`ActivityEvent` harvest points) + satellite `evals-pinyinpal` (Python judge + runner + CI `eval.yml`) — **no second TS harness**; T2.6 fine-tuning harvest **two-track** (review_rating before `ActivityEvent` TTL T12 **+** AI prompts/responses before `AICallLog` TTL, gated on OB6 retention — open Q4). Minimal eval already rode 29/33.
+**Carries:** MVP-05, MVP-06. **Implements BM-4** for the Standard track: the balanced four-skill shape.
 
-**Boundary — NON-GOALS (OUT):** judge/runner live in the satellite (no in-repo Python harness); autonomous agents → satellite; from-scratch fitter (reuse ts-fsrs Rust binding).
+**Boundary — IN:**
 
-**Rough AC (4):**
+- **Composition rule, not a new screen.** Weighting is enforced by what the queue composer admits:
+  40-50% listening and speaking, 40-45% reading and recognition, 10-15% writing. The pack's S-04 "Home &
+  Daily Queue" is deliberately not built; the dashboard rail is the surface.
+- **Recognition queue** covers 100% of HSK 1-2 words through `digital_recognition`; **writing queue** is
+  filtered strictly by `is_hsk_handwriting_subset`, never a non-subset character.
+- **Grammar in sequence:** 70 → 148 HSK 1-2 structures, weighted alongside reading once the learner is
+  past the foundation block; Pinyin removed from default textbook dialogues at that point.
+- **Speaking surfaces into the loop** — formulaic chunk frames appear alongside new vocabulary, and the
+  weekly speaking target from 37 is visible from here rather than discovered later.
+- **Review wiring repair** (carried from the retired Epic 28-M1): quiz-failure → review through
+  `failedItemType`/`failedItemId` on the answer row and a `quiz_failure` rating source, plus item-type
+  unification across the four names currently in use (`char`, `char-radical`, `character`,
+  `character-radical`). Two of four review queues are empty today because of that fracture, so this is a
+  defect repair, not a refinement.
+- **Interleaved mixed-type sessions** for confusable-similar categories only — the interleaving
+  meta-analysis cautions against it for words generally.
+- **Q8 comprehension** (carried from the retired Epic 28-M2): at least one typed answer, and the P3→4
+  gate made reachable — L8 keeps P1 90/10 as the readiness signal, and Q8 is what makes the gate's far
+  side reachable at all.
+- **Anti-passive-grind guard:** the composer refuses a queue that is 100% recognition when speaking and
+  reading blocks are available, so an all-flashcard day is not reachable by accident.
 
-1. Substrate: golden-set fixtures + eval-capture plumbing in-repo (TS); 38's sample capture + 29's outcome linkage feed the harness.
-2. Satellite: `evals-pinyinpal` judge + runner + `eval.yml` green on the committed fixtures (CI).
-3. Data: fine-tuning harvest runs before TTL for both tracks (review_rating + AICallLog), retention-respecting (no-PII).
-4. Metrics: drift/cost metrics (from 29/39) reported per eval run.
+**Boundary — NON-GOALS (OUT):** the writing canvas (36); the speaking timer and prompts (37); mock exams
+(37); FSRS-weighted ordering (34); any change to the 9 existing quiz formats.
 
-**UI scope:** `UI: none` (substrate + satellite).
+**Rough AC (8):**
 
-**Dependencies:** needs 29/30–33 (stable AI contracts), 38 (conversation capture), 34 (optional). Satellite = parallel track.
+1. For `standard_hsk`, the composed queue's blocks fall inside the three bands across a simulated week
+   (property test over generated learner states).
+2. No non-subset character can enter the writing queue — a seeded non-subset character is rejected.
+3. Recognition coverage: every HSK 1-2 word is reachable through `digital_recognition`.
+4. Grammar patterns appear in level order, and a learner cannot be given a 148-level pattern before a
+   70-level one.
+5. A queue request that would yield 100% recognition is re-balanced rather than served.
+6. `track = fast_casual` produces none of these blocks — the composer is closed over the two tracks.
+7. A failed quiz answer creates a review item carrying `failedItemType` and `failedItemId`, and all four
+   review item types yield non-empty sessions (integration test) — the two empty queues are gone.
+8. Q8 renders with at least one typed answer, and a learner can pass P3 comprehension and reach P4.
 
-**Close criteria:** substrate BR/impl + satellite CI evidence; Tier 1 + Tier 2 (backend type-check, full suite); verification artifact recording the two-track harvest run.
+**UI scope:** `UI: dashboard daily-plan strip (existing overview archetype) + the two existing session
+routes. No new page archetype.`
+
+**Dependencies:** needs 27 (dimensions, `track`), 28 (dataset) and 29 (the gate that opens the queue). **Blocks:** 36, 39, 47.
+
+**Close criteria:** story docs + impls; Tier 1 + Tier 2; verification artifact with the band property test
+and the non-subset rejection evidence.
 
 ---
 
----
-
-Back to the index: [Epic Plan 25-40](../epics-25-40.md) | sequencing: [Sequencing Summary](../epics-25-40.md#sequencing-summary)
+Back to the index: [Epic Plan 25-49](../epics-25-49.md)

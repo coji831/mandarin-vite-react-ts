@@ -1,34 +1,51 @@
 ---
-purpose: "ActivityEvent Substrate"
+purpose: "Fast Casual loop — 80/20/0 audio-first composition with writing suppressed server-side. Carries MVP-09."
 status: ratified
-last-verified: 2026-10-31
+last-verified: 2026-12-12
 type: planning
 ---
 
-# Epic 38 — ActivityEvent Substrate _(Phase D substrate)_
+# Epic 38 — Fast Casual Loop _(Sprint 3-5, Core Loop)_
 
-**Goal:** Land the append-only event log — the learning-behavior + AI/analytics truth spine — with retention, taxonomy, conversation events, and sample capture.
+**Goal:** a spoken-first track that is genuinely 0% writing. The same review and quiz lanes, composed
+from `audio_spoken` and `digital_recognition` only, with every writing surface closed at the server.
 
-**Boundary — IN:** `ActivityEvent` (M0/M1) — Zod typed union at a single write path (`ActivityService`); retention/partition (monthly by `createdAt`, 12–24 mo TTL), no-PII (T12); taxonomy (`object.action`, past tense, in `shared-types`) + **P6 conversation events** (`conversation_started`, `conversation_turn`, `topic_coverage`, `vocab_produced`); index set (btree `(type, createdAt)`, GIN optional); **T20 leg-1** conversation-sample capture (low-confidence/redirect tags); `responseMs` (G2); **T18 amendment** (`experimentId`/`variant` payloads); `review_rating` events same-tx with the SrsCardState write (rides the 28 migration); T11/T16 pin + parity fixture.
+**Carries:** MVP-09. **Implements BM-4** for the Fast Casual track: 80/20/0 with writing closed.
 
-**Boundary — NON-GOALS (OUT):** `AICallLog` → 29 (deliberately separate); funnels/analytics split → deferred (T18); FSRS/DSR engine → 34; guest server rows without consent → none (T12/Q-C, client-side v1).
+**Boundary — IN:**
+
+- **Composition:** ~80% listening and speaking, ~20% Pinyin-supported reading, 0% handwriting, over the
+  Top 200 glue words, survival phrases and natural phrasing (`nǐ chī le ma?` rather than textbook
+  `nǐ hǎo ma?`).
+- **Writing suppressed server-side:** any handwriting rating or writing-format quiz request returns
+  `HANDWRITING_SUPPRESSED` for `track = fast_casual`. The client hides it too, but the server is the
+  enforcement — the pack's CR-04 read as an invariant.
+- **Audio-first session shape:** call-and-response chunks, timed response windows, and commute-friendly
+  playback that needs no screen attention.
+- **Same page, different content:** no Fast Casual home screen. The existing session routes serve it.
+
+**Boundary — NON-GOALS (OUT):** the pivot and rolling preview (40); the reader's render modes
+(39); any handwriting content whatsoever; a separate navigational structure.
 
 **Rough AC (5):**
 
-1. BE: `ActivityEvent` table + typed union migrated (M0/M1 additive); single write path enforced (no feature writes another's events).
-2. BE: retention — monthly partition + TTL/archival config; no-PII rule validated (test on event payloads).
-3. BE: taxonomy includes the P6 conversation events; sample capture tagged (low-confidence/redirect).
-4. BE: `review_rating` events written same-tx with `SrsCardState` (coordination with 28); parity fixture + server-time anchor (T16).
-5. BE: T18 amendment — `experimentId`/`variant` accepted on event payloads.
+1. For `fast_casual`, no queue response contains a handwriting item, and no writing format appears in the
+   quiz pool (integration test over a generated learner).
+2. A direct API call to rate handwriting while `fast_casual` returns `HANDWRITING_SUPPRESSED` — the
+   suppression is not client-only.
+3. The listening-and-speaking share of a session lands inside the 80% band across a simulated week.
+4. Glue words with `casual_spoken_rank` ≤ 200 are reachable and prioritised over lower-ranked words.
+5. Switching the learner's track to `standard_hsk` re-admits writing on the next request, with no
+   restart or logout.
 
-**UI scope:** `UI: none` (backend substrate; guest-consent UX deferred — Q-N).
+**UI scope:** `UI: the two existing session routes with track-aware content; dashboard rail shows the
+audio-first mix. No new archetype.`
 
-**Dependencies:** needs 25 (P0-1 before `optionalAuth` reads). Parallel: 26/27. **Must precede 29 (outcome linkage), 31 (conversation capture), 34 (fitting harvest), 35 (fine-tune harvest).** Coordinates with 28 (rides the migration).
+**Dependencies:** needs 27, 28 and 29. **Blocks:** 39 (its assisted reading mode), 40 and 41.
 
-**Close criteria:** substrate BR/impl; Tier 1 + Tier 2 (backend type-check, full suite, backend-audit); verification artifact with the migration + parity evidence.
+**Close criteria:** story docs + impls; Tier 1 + Tier 2; verification artifact with the suppression matrix
+and the band test.
 
 ---
 
----
-
-Back to the index: [Epic Plan 25-40](../epics-25-40.md) | sequencing: [Sequencing Summary](../epics-25-40.md#sequencing-summary)
+Back to the index: [Epic Plan 25-49](../epics-25-49.md)

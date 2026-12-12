@@ -41,7 +41,7 @@ type: business
 | **M14** Question-gen quality | LLM-as-judge ~**85%** agreement; **generate-then-validate** (LAK'26); DailyMed retrieval-grounded loop                                                                                                                        | **S15-amended** (**C17** Guardian eval)                                       |
 | **M15** Conversational AI    | Duolingo Max = **GPT-4**, prototype in a day; memory/state-injection patterns (OpenAI context-personalization)                                                                                                                | **AS12** (**C15** learner context); **C9**/E.2                                |
 | **M16** Personalization      | HLR **p=2^(−Δ/h)**; cold-start LLM-as-difficulty-rater = **emerging**, not finished                                                                                                                                           | **T2.3/D7** adaptive difficulty; **C10** recommender                          |
-| **M17** LLM/voice costs      | Gemini ladder: 3.1 Pro **$2/$12**, 3.5 Flash-Lite **$0.30/$2.50**, 2.5 Flash-Lite **$0.10/$0.40** floor; batch **−50%**; caching **10%**; **2.5 family retires Oct 16 2026**                                                  | **V11** (voice cost), **Q11**, **C7** (epic-29 AI gateway)                    |
+| **M17** LLM/voice costs      | Gemini ladder: 3.1 Pro **$2/$12**, 3.5 Flash-Lite **$0.30/$2.50**, 2.5 Flash-Lite **$0.10/$0.40** floor; batch **−50%**; caching **10%**; **2.5 family retires Oct 16 2026**                                                  | **V11** (voice cost), **Q11**, **C7** (epic-34 AI gateway)                    |
 | **M18** GDPR/consent         | EDPB **Art 5(3)** tech-neutral **incl. IndexedDB/fingerprinting/local storage**; "legitimate interest" ≠ analytics consent; **Consent Mode v2 mandatory 2026**                                                                | **T12/G7/OB6** (privacy/consent); **T15** guest IndexedDB                     |
 | **M19** Observability        | OTel GenAI semconv still **"Development"** (May 2026); PII-safe by default, content capture opt-in; liveness ≠ readiness                                                                                                      | **OB1–OB6** (G-series), **E9/G3** health split                                |
 
@@ -221,7 +221,7 @@ type: business
 
 **Validates**: **T3/T11/T14** (FSRS-6 via pinned `ts-fsrs`; **not `py-fsrs`** — do-not-trust item), retention 0.85–0.90, and **S5/B16** (interleaved mixed-type review). The pronunciation-blocking finding directly informs **tone-drill sequencing** (B10 tone-judgment / tone review).
 
-**Actionable takeaway**: FSRS's 15–20% efficiency + 0.85–0.90 retention + ~400-review Optimize threshold give concrete targets for `srs-core`/`ts-fsrs` integration (epic-34). **Do-not-trust reconciliation**: the do-not-trust list bans citing g=0.74 (a **misattribution belonging to Latimier 2021**); the correct Kim & Webb (2022) spaced-vs-massed figure is **g=1.15** (see Flags §c). For tone drills, **blocked/high-similarity sequencing is the evidence-backed default** — a design nuance for tone-review/quiz.
+**Actionable takeaway**: FSRS's 15–20% efficiency + 0.85–0.90 retention + ~400-review Optimize threshold give concrete targets for `srs-core`/`ts-fsrs` integration (epic-45). **Do-not-trust reconciliation**: the do-not-trust list bans citing g=0.74 (a **misattribution belonging to Latimier 2021**); the correct Kim & Webb (2022) spaced-vs-massed figure is **g=1.15** (see Flags §c). For tone drills, **blocked/high-similarity sequencing is the evidence-backed default** — a design nuance for tone-review/quiz.
 
 ---
 
@@ -319,9 +319,9 @@ type: business
 - **Retirement watch: Gemini 2.0 Flash/Flash-Lite shut down Jun 1, 2026; the entire 2.5 family retires Oct 16, 2026** → plan 3.x for anything long-term. [Curlscape](https://curlscape.com/blog/google-gemini-api-pricing-guide-2026)
 - **Azure ASR** (builds on M9): real-time standard **$1/audio hr (~$0.0167/min)**, fast $0.36/hr (~$0.006/min), batch $0.18/hr (~$0.003/min); **zh-CN pronunciation assessment = same price as standard STT**; enhanced features (diarization/language ID) +$0.30/hr/feature real-time (free batch); F0 free tier 5 hrs/mo.
 
-**Validates**: **V11** (voice/AI cost assumptions — $0.12-hr-voice vs Azure $0.0167/min raw STT and Gemini audio input rates), **Q11** (ASR cost envelope), and **C7** (AI gateway model choice, epic-29 — the **2.5 retirement Oct 16 2026 affects the AI-gateway model choice**; see Flags §d).
+**Validates**: **V11** (voice/AI cost assumptions — $0.12-hr-voice vs Azure $0.0167/min raw STT and Gemini audio input rates), **Q11** (ASR cost envelope), and **C7** (AI gateway model choice, epic-34 — the **2.5 retirement Oct 16 2026 affects the AI-gateway model choice**; see Flags §d).
 
-**Actionable takeaway**: pin the AI-gateway (C7/epic-29) to the **3.x line** (3.1 Pro for quality, 3.5 Flash-Lite as the cheap workhorse, 2.5 Flash-Lite only until Oct 16 2026); **batch −50%** for async content-gen (C4/passage-gen); caching (10%) for repeated system-prompt/context reads (C15/AS12 injection). Voice cost headroom: even Gemini audio input ($0.50–1.00/M tokens) + Azure STT ($0.0167/min) stays well under V11's $0.12-hr-voice.
+**Actionable takeaway**: pin the AI-gateway (C7/epic-34) to the **3.x line** (3.1 Pro for quality, 3.5 Flash-Lite as the cheap workhorse, 2.5 Flash-Lite only until Oct 16 2026); **batch −50%** for async content-gen (C4/passage-gen); caching (10%) for repeated system-prompt/context reads (C15/AS12 injection). Voice cost headroom: even Gemini audio input ($0.50–1.00/M tokens) + Azure STT ($0.0167/min) stays well under V11's $0.12-hr-voice.
 
 ### M18 — GDPR / Consent Mode & Analytics Guidance
 
@@ -375,7 +375,7 @@ The following items are **open, uncertain, or require reconciliation** — the f
 
 **RESOLVED by §23 (2026-08-14):** **g=1.15 confirmed as the corrected Kim & Webb (2022) headline** (98 effect sizes, 48 experiments, N=3,411, delayed post-tests; FV16); **g=0.74 stays do-not-cite** (Latimier 2021); the g 0.58/0.80 sub-figures remain valid but secondary. No change to T11/T14 (FV17).
 
-**(d) Gemini 2.5 family retires Oct 16, 2026.** Affects the **AI-gateway model choice (epic-29, C7)** — pin to the 3.x line. It does **NOT** affect the **ts-fsrs pin** (T11) — unrelated technology. 2.0 Flash/Flash-Lite already shut down Jun 1, 2026.
+**(d) Gemini 2.5 family retires Oct 16, 2026.** Affects the **AI-gateway model choice (epic-34, C7)** — pin to the 3.x line. It does **NOT** affect the **ts-fsrs pin** (T11) — unrelated technology. 2.0 Flash/Flash-Lite already shut down Jun 1, 2026.
 
 **(e) EDPB 2/2023 Art 5(3) tech-neutral scope explicitly covers IndexedDB, fingerprinting, and local storage.** Directly relevant to the **T12/T15 guest IndexedDB + consent design** — a session-local IndexedDB queue and any local-storage-based tracking are within scope of ePrivacy consent, not outside it.
 
