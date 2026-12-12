@@ -48,6 +48,9 @@
     "check:load": "node scripts/check-load.mjs",
     "check:gate-liveness": "node scripts/check-gate-liveness.mjs",
     "gates": "node scripts/run-gate-set.mjs",
+    "gates:changed": "node scripts/gates-changed.mjs",
+    "test:changed:frontend": "node scripts/test-changed.mjs apps/frontend --project=!storybook",
+    "test:changed:backend": "node scripts/test-changed.mjs apps/backend",
     "logs:capture": "node scripts/capture-log.mjs",
     "logs:prune": "node scripts/capture-log.mjs --prune"
   },
