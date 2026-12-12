@@ -1,0 +1,50 @@
+---
+purpose: "Telemetry & KPIs — retention, pivot churn, switch adoption and speaking compliance on the activity log. Carries MVP-15."
+status: ratified
+last-verified: 2026-12-12
+type: planning
+---
+
+# Epic 47 — Telemetry & KPIs _(Sprint 8, Release Readiness)_
+
+**Goal:** make the product's own claims measurable — the north star, the pivot's churn effect, whether
+anyone switches, and whether the speaking guardrail is obeyed. All of it on the append-only event log, so
+there is one write path and one retention rule.
+
+**Carries:** MVP-15.
+
+**Boundary — IN:**
+
+- **North star:** week-1 registered retention (D5), computable from registration and activity events with
+  no guest telemetry.
+- **Pivot instrument:** reveal-tap rate and clean-hànzi adoption around the threshold; the month 3-4
+  churn cohort that the pack predicts.
+- **Switch instrument:** `track_preference_selected`, `track_switch_intent`, and completed switches, so
+  the bridge's value is data rather than assumption.
+- **Guardrail compliance:** weekly speaking minutes against target, and the two-week zero-output flag.
+- **Composition sanity:** the served mix vs the intended bands, so a weighting bug is visible as data.
+- **No PII**, on the retention rule epic 38 already sets.
+
+**Boundary — NON-GOALS (OUT):** CSAT/NPS surveys; an admin analytics console; funnel capture for guests
+(still deferred by O3); a third-party analytics vendor.
+
+**Rough AC (4):**
+
+1. Week-1 registered retention is computable from committed events alone, and the definition is in the
+   artifact, not only in code.
+2. Every event named above is emitted from the single write path; a test asserts no feature writes its
+   own event type outside the taxonomy.
+3. Guest activity leaves no server-side event rows without consent (T12 holds).
+4. The cohort query for pivot churn returns a number on seeded fixtures, and returns zero rather than an
+   error when the cohort is empty.
+
+**UI scope:** `UI: reports archetype — one internal metrics surface.`
+
+**Dependencies:** needs 32 (the event log — hard gate), 33 (observability), 27, 35, 38, 40 and 41. **Blocks:** nothing; last in the v1 block.
+
+**Close criteria:** story docs + impls; Tier 1 + Tier 2; verification artifact with the retention
+definition, the taxonomy assertion and the empty-cohort test.
+
+---
+
+Back to the index: [Epic Plan 25-49](../epics-25-49.md)

@@ -55,7 +55,7 @@ type: planning
 
 **UI scope:** `UI: guest practice lane + post-quiz value-moment CTA + 4 new quiz-format surfaces (Q6 cloze, Q7 sentence-building, Q9 listening-dictation, Q10 tone-judgment) — design spec TBD`.
 
-**Dependencies:** needs 25. **Lands after Epic 24 (serial)** — 24-13 ports the correct backend quiz engine shape (M1 backend); the FE quiz-engine fixes stay in this epic (C-declared by 24-13). Parallel: 27, 38, 39.
+**Dependencies:** needs 25. Shipped 2026-10-31 (PR #62). Parallel at the time: 27, 32, 33.
 
 **Close criteria:** story docs + impls; Storybook-first UI design per protocol (stories for each new format); Tier 1 + Tier 2 (story tests, design audit, frontend-audit); verification artifact. **Recommended split:** promote M2 (formats) to its own epic if it grows — it is self-contained (strategies + curated banks + stories).
 
@@ -63,4 +63,4 @@ type: planning
 
 ---
 
-Back to the index: [Epic Plan 25-40](../epics-25-40.md) | sequencing: [Sequencing Summary](../epics-25-40.md#sequencing-summary)
+Back to the index: [Epic Plan 25-40](../epics-25-49.md) | sequencing: [Sequencing Summary](../epics-25-49.md#sequencing-summary)
