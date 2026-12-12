@@ -146,8 +146,32 @@ jobs:
         env:
           DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
 
-      - name: Format
-        run: npm run format:check
+      - name: Format (changed files, fail-open to the full sweep)
+        # `format:check` costs 13 s warm because it walks every glob, to re-check files a given PR did
+        # not touch. `format:check:changed` asks the narrower question in ~1.5 s. Measured 2026-12-12.
+        #
+        # It is a NARROWING of gate 1's scope for CI, not a replacement for the gate: the local Tier-1
+        # pass still uses the script, a close still runs the full sweep, and an unresolvable base (a
+        # force-push, a first push, an unknown SHA) falls back to `format:check` — "the default stays
+        # run everything", the same invariant `changes` follows above.
+        #
+        # The script diffs with TWO dots (`git diff <base>`), not a merge-base, so a depth-1 fetch of the
+        # base branch is enough — no full history is needed in this job.
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            BASE="origin/${{ github.base_ref }}"
+            git fetch --depth=1 --no-tags origin \
+              "+refs/heads/${{ github.base_ref }}:refs/remotes/origin/${{ github.base_ref }}"
+          else
+            BASE="${{ github.event.before }}"
+          fi
+          if git rev-parse --verify -q "${BASE}^{commit}" >/dev/null 2>&1; then
+            node scripts/check-format-changed.mjs --base "$BASE"
+          else
+            echo "cannot resolve '$BASE' — running the full format sweep (fail open)"
+            npm run format:check
+          fi
 
       - name: Lint
         run: npm run lint
