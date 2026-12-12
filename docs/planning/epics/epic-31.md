@@ -1,34 +1,34 @@
 ---
-purpose: "Assistant Conversation (Text SSE)"
+purpose: "ASR Pronunciation & Tone Feedback"
 status: ratified
 last-verified: 2026-10-31
 type: planning
 ---
 
-# Epic 31 — Assistant Conversation (Text SSE) _(E.2)_ _(Tier 1)_
+# Epic 31 — ASR Pronunciation & Tone Feedback _(N1)_ _(product-gated)_
 
-**Goal:** Ship the streaming conversation surface — auth + guest demo-quota (1 session ≤ 5 turns/day), read-only `Retriever` tools, and land the RAG-1/FV14 decision point before close.
+**Goal:** Ship hybrid F0 + ASR speaking practice (A1 shadowing + A2 read-aloud) with scoring — product-gated on the Q11 validation pass.
 
-**Boundary — IN:** SSE conversation (NestJS `@Sse`); Redis short-TTL conv memory (`assistant:conv:<user>:<session>`, no `AssistantConversation` model v1); auth-only + guest under demo quota (**P10/P16 re-framed** — no longer hidden); read-only tools reusing the `Retriever` interface (injection-safe, no write surface); per-turn token budget ~1024; **RAG-1 instrumentation + FV14 decision** (hit-rate/redirect-share from 29's `AICallLog` + 38's conversation capture) — decision recorded in the close artifact.
+**Boundary — IN:** hybrid F0 + ASR scoring seam (client YIN/WebAudio F0 + ASR phoneme alignment); formats A1 shadowing + A2 read-aloud (P7); pitch-overlay UI + score feedback; scoring auth-only + guest **demo quota 3+3 tries/day** (**P8/P18 re-framed**); product-gate = Q11 pass (iFlytek ISE / Azure zh-CN / FunASR / in-house hybrid shortlist — FV4/FV6; run approved, parallel).
 
-**Boundary — NON-GOALS (OUT):** voice/video/avatar → not v1; autonomous agent → satellite (`agents-pinyinpal`); RAG embeddings build → satellite (decision made here, build there if fired).
+**Boundary — NON-GOALS (OUT):** phoneme-level analytics → not v1; voice/video calls/avatar → not v1; vendor tone-error-rate promise → measured in-house (Q11), not a vendor claim.
 
 **Rough AC (5):**
 
-1. BE: SSE streams tokens; session memory TTL'd in Redis; reconnect-safe client (`sseClient.ts`).
-2. BE: guests capped at 1 session ≤ 5 turns/day (server-enforced quota — integration test); registered users free within daily cap.
-3. BE: read-only tools call only `Retriever`-based reads; no write surface exposed to the model (prompt-injection test).
-4. FE: conversation panel renders streaming turns + guest turn counter; story/e2e.
-5. BE: RAG-1 trigger computed from outcome linkage + conversation capture; fire-vs-hold recorded (FV14) in the close artifact.
+1. BE: ASR scoring endpoint (auth + guest 3+3/day server-enforced) returns pronunciation/tone feedback for A1 + A2.
+2. FE: recording UI (mic, playback, pitch overlay) + score display for both formats; story/e2e with mocked ASR.
+3. BE: hybrid seam — client F0 extracted and combined with ASR alignment; neutral-tone/tone-sandhi handling documented.
+4. Gate: epic closes only after the Q11 validation-pass record is attached (per-vendor tone accuracy, F0 reliability, whisper degradation, safe threshold).
+5. Guest: ASR scoring under demo quota (3+3) — no unbounded guest cost (L5).
 
-**UI scope:** `UI: conversation chat panel (SSE streaming, text) + guest turn counter/demo-quota notice — design spec TBD`.
+**UI scope:** `UI: A1 shadowing + A2 read-aloud speaking UI (record/playback + pitch overlay + score feedback) — design spec TBD`.
 
-**Dependencies:** needs 30 (Retriever reuse), 29 (outcome linkage + quota), 38 (conversation-sample capture, T20 leg 1). Lands on NestJS.
+**Dependencies:** needs 34 (gateway and quota) and 33 (soft: logs for debugging), and the Q11 validation pass. **Blocks:** 29 — the tone gate has no scorer without it.
 
-**Close criteria:** BR/impl + Storybook-first chat UI; Tier 1 + Tier 2; verification artifact recording the **RAG-1/FV14 decision** (explicitly an AC — cannot close without it).
-
----
+**Close criteria:** BR/impl + Storybook-first speaking UI; Tier 1 + Tier 2; verification artifact = the Q11 evidence + threshold record (blocking AC 4).
 
 ---
 
-Back to the index: [Epic Plan 25-40](../epics-25-40.md) | sequencing: [Sequencing Summary](../epics-25-40.md#sequencing-summary)
+---
+
+Back to the index: [Epic Plan 25-49](../epics-25-49.md) | sequencing: [Sequencing Summary](../epics-25-49.md#sequencing-summary)

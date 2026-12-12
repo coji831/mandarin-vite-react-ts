@@ -1,34 +1,58 @@
 ---
-purpose: "Data-Driven Learning Road: `LearnerProfile` + "Next for You""
+purpose: "Rolling lag and the digital-reading pivot — the readiness diagnostic and the data-threshold switch to clean hànzi plus Pinyin typing. Carries MVP-11, MVP-12 and supersedes epic 40."
 status: ratified
-last-verified: 2026-10-31
+last-verified: 2026-12-12
 type: planning
 ---
 
-# Epic 40 — Data-Driven Learning Road: `LearnerProfile` + "Next for You" _(L3/L4)_
+# Epic 40 — Rolling Lag & the Pivot _(Sprint 6-7, Differentiator)_
 
-**Goal:** Replace hard phase walls with soft readiness — `LearnerProfile` projection + rule/score "Next for you" sequencing + readiness UI — reusing epic-32's recommender infra.
+**Goal:** get a Pinyin-first learner to character literacy without a wall and without a calendar. The
+pivot fires on **200-300 mastered spoken words**, because that is the only trigger that fits a learner who
+studies faster or slower than an hour a day.
 
-**Boundary — IN:** `LearnerProfile` projection (known-set/coverage/weakness/readiness — extends T6/`LearnerState`); "Next for you" sequencing engine (rule/score-first priority scoring; roadmap theory = scoring layer, not a lock — L3/L6; cold-start defaults to the roadmap sequence); reuses `modules/recommendations` (epic-32 infra); soft-readiness implementation (**L2/L8** — `PhaseGate` lock removed for registered users; gates → readiness recommendations; P1 90/10 kept as "foundations ready" signal; skip/qualification quizzes dropped); readiness UI (dashboard signals + recommendations rail). FSRS-weighted sequencing after T2.1 (34) — v1 is rule/score.
+**Carries:** MVP-11, MVP-12. **Supersedes:** epic 40 (`LearnerProfile` + "Next for you"). There is no
+adaptive sequencer: the track's weighting composes the queue, and this diagnostic is the only thing that
+changes it.
 
-**Boundary — NON-GOALS (OUT):** pricing/monetization (V10) → deferred; funnel capture (G7) → deferred (O3); ML-bandit nudges → not v1; autonomous study-plan agent → satellite.
+**Boundary — IN:**
+
+- **Readiness diagnostic:** rolling 7-day dependency on Pinyin reveals and a homophone-confusion cluster
+  count, surfaced as a readiness indicator — not a score to chase.
+- **Preview before the switch:** the learner sees the clean-hànzi mode before it becomes default, so the
+  change does not break a streak without warning.
+- **The pivot trigger is data:** `audio_spoken` mastered ≥ 200-300 (threshold a BR-time value in
+  `GATE_THRESHOLDS`). **No calendar date may enter the scheduler** — "Month 4" is authoring language.
+- **At the threshold:** the reader's default mode becomes `clean_hanzi`, tap-to-reveal stays per token,
+  and the Fast Casual composition re-weights to roughly 65-70 listening and speaking / 30-35 digital
+  reading / 0 writing.
+- **Pinyin-IME drills:** choose the right character from Pinyin candidates — the skill WeChat and search
+  actually need. No handwriting, ever, on this track.
+- **Reveal-tap rate** is logged as the leading churn indicator (feeds 47).
+
+**Boundary — NON-GOALS (OUT):** a calendar-based pivot; diagnostic placement tests; adaptive difficulty;
+anything that removes tap-to-reveal.
 
 **Rough AC (5):**
 
-1. BE: `LearnerProfile` projection computed (known-set/coverage/weakness/readiness) from `ActivityEvent` + `SrsCardState` + `CharacterMastery`; endpoint contract.
-2. BE: "Next for you" returns a scored, ordered sequence (rule/score, FSRS-free v1); cold-start defaults to the roadmap sequence; cached.
-3. FE: Dashboard shows readiness signals + "Next for you" rail (replaces hard phase walls); story/e2e.
-4. FE: no hard `PhaseGate` lock for registered users (gates = recommendations); P1 "foundations ready" flag surfaces.
-5. FE: recommendation/daily-plan surfaces reuse epic-32 infra (no duplicated suggestion logic).
+1. The pivot fires at the configured mastered-word threshold in both directions of the boundary (just
+   below, just at), and never on elapsed time — asserted with a learner whose state is unchanged across
+   120 simulated days.
+2. After the pivot, the reader's default is clean hànzi and tap-to-reveal still works per token.
+3. Composition shifts into the 65-70 / 30-35 / 0 bands and writing stays at zero.
+4. IME drills present a Pinyin prompt and accept only the correct candidate; a wrong candidate is
+   recorded against `digital_recognition`.
+5. The readiness indicator explains itself in one sentence naming the measured signals, and never blocks
+   the pivot.
 
-**UI scope:** `UI: "Next for you" rail + readiness signals on Dashboard + soft-readiness recommendations UI — design spec TBD`.
+**UI scope:** `UI: reports archetype for the readiness diagnostic; the pivot is a state change in the
+existing reader, not a new page.`
 
-**Dependencies:** needs 28 (SrsCardState/CharacterMastery/LearnerState), 38 (`ActivityEvent` known-set/coverage), 27 (phase metadata + readiness data), 32 (recommendations infra). FSRS-weighted after 34 (optional).
+**Dependencies:** needs 27 (the mastery query), 38 (the Fast Casual composition) and 39 (the reader modes). **Blocks:** 41's carryover accuracy assumes the pivot has happened.
 
-**Close criteria:** BR/impl + Storybook-first readiness UI; Tier 1 + Tier 2 (story tests, design audit, frontend-audit); verification artifact confirming the gate→recommendation behavior change.
+**Close criteria:** story docs + impls; Tier 1 + Tier 2; verification artifact with the threshold boundary
+test and the calendar-independence test.
 
 ---
 
----
-
-Back to the index: [Epic Plan 25-40](../epics-25-40.md) | sequencing: [Sequencing Summary](../epics-25-40.md#sequencing-summary)
+Back to the index: [Epic Plan 25-49](../epics-25-49.md)

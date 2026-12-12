@@ -1,39 +1,61 @@
 ---
-purpose: "Review & SRS Integrity + Comprehension"
+purpose: "HSK 1-2 + Top 200 dataset — re-tag and complete the existing corpus to the pack's dataset definition. Carries MVP-02."
 status: ratified
-last-verified: 2026-10-31
+last-verified: 2026-12-12
 type: planning
 ---
 
-# Epic 28 — Review & SRS Integrity + Comprehension _(Phase B, part 2 + Phase D)_
+# Epic 28 — HSK 1-2 + Top 200 Dataset _(Sprint 1-2, Foundation)_
 
-**Goal:** Wire the review engine correctly (quiz-failure→review, item-type unification, interleaving, guest session-local review), resolve P0-2 via the `SrsCardState`/`CharacterMastery` migration, and make comprehension (Q8) + the P3→4 gate reachable.
+**Goal:** the corpus already has 82 MB of words, characters, radicals, strokes, pinyin, grammar and
+chengyu. This epic makes it _answer the pack's questions_: 500 HSK 1-2 words, 371 recognition characters,
+the 100-character writing subset, 148 grammar points, and the Top 200 spoken glue words with casual rank
+and audio metadata. It adds no new learning content.
+
+**Carries:** MVP-02.
 
 **Boundary — IN:**
 
-- **M1 — review calibration + SRS data integrity:** quiz-failure→review (additive `failedItemType`/`failedItemId` on `QuizAttemptAnswer`; `recordRating` source widened to `quiz_failure`; controller-orchestrated); review item-type vocabulary unification (char/char-radical/character/character-radical fracture → canonical backend itemTypes — fixes 2/4 empty queues); interleaved mixed-type review sessions; guest session-local review (IndexedDB guest queue + client-side engine parity v0 — T15/T16, zero server rows).
-- **M1 — P0-2:** `ReviewItem → SrsCardState` 4-state migration (display columns dropped, 4-state FSRS enum T14); `CharacterMastery` writer-only projection; `LearnerState` consolidation (dead columns dropped); `review_rating → ActivityEvent` same-tx (coordinates with 38); **reserved pgvector `vector` column (empty, FV14 hedge)**.
-- **M2 — comprehension:** Q8 comprehension quiz strategy (≥1 typed answer per P2) + P3→4 gate made reachable (D9) + gate UI.
+- **Cross-link** every HSK 1-2 word to its constituent recognition characters through the existing
+  `WordCharacter` junction, and assert coverage rather than assuming it.
+- **Verify the 100-character writing subset** against the official HSK 3.0 list, with the count and the
+  source recorded; re-verify at BR, since A27 could not load the syllabus PDF.
+- **Top 200 glue words** flagged with `casual_spoken_rank` 1-200, each with native-speed and
+  learner-speed audio metadata (`audio_asset_uri` presence asserted, not assumed).
+- **Grammar** tagged to HSK 1-2 (70 → 148 structures) over the existing `GrammarPattern` rows.
+- **Seed manifest** updated so `verify-seed-counts` fails when any of these counts regresses.
+- **Overlap is shared, not duplicated:** a glue word that is also HSK 1-2 keeps one `Word` row.
 
-**Boundary — NON-GOALS (OUT):** ts-fsrs engine swap + T16 parity test → epic-34 (28 ships schema/enum only — avoids double-build); full `ActivityEvent` table + retention → epic-38; FSRS fitting → 34; `srs-core` package → 34.
+- **Pinyin phoneme layer** (carried from the retired Epic 27-M1): 18+32 symptoms → **21+38 = 59**,
+  adding c/s/z, er/üan/ün/ueng/ê/apical-i and dropping `io`. Content-affecting: every pronunciation drill
+  and the tone gate's own model read it, so it lands with the dataset, not after.
+- **Radical expansion path** (carried from the retired Epic 27-M1): 20 → 50 → 100 content-validated
+  radicals, plus Core-300 derived from the top 300 by `frequencyRank`, with `@@index([frequencyRank])` on
+  `Character`. The research keeps radicals as authoring material rather than a track, which is exactly why
+  this is a data job here.
 
-**Rough AC (6):**
+**Boundary — NON-GOALS (OUT):** HSK 3-4 content (post-v1, EXP-01); new readings, new chengyu, new readers; any UI.
 
-1. BE: failed quiz answers create review items with `source:"quiz_failure"` + `failedItemType`/`failedItemId` populated (integration test).
-2. FE e2e: all 4 real review item types yield non-empty sessions; interleaved session renders mixed types.
-3. BE: guest review is session-local — no server SRS row written for guests; guest-queue parity fixture (T16) committed.
-4. BE: `SrsCardState` migration applied (4-state), `CharacterMastery` write path ships same-tx with the review write; no gate reads a writer-less projection (§19 invariant).
-5. FE/BE: Q8 renders with ≥1 typed answer; P3→4 gate reachable end-to-end (pass P3 comprehension → P4).
-6. Regression: existing quiz/review flows pass the full suite after the additive migration (M0/M1).
+**Rough AC (7):**
 
-**UI scope:** `UI: Q8 comprehension surface + P3→4 gate-reachability UI + interleaved review-session UI + guest review lane (session-local) — design spec TBD`.
+1. Every HSK 1-2 word resolves to constituent characters; the junction count is reported, not inferred.
+2. Exactly 100 characters carry the writing-subset flag, with the syllabus source cited in the artifact.
+3. The Top 200 carry casual rank 1-200 with no gap and no duplicate rank; each has an audio reference.
+4. 148 grammar patterns are tagged HSK 1-2 and are queryable by level.
+5. `verify-seed-counts` fails on any of the five counts above being reduced — proven by a deliberate
+   reduction in the test fixture.
+6. `PinyinPhoneme` holds 21 initials and 38 finals (59 total), `io` is absent, and the seed + manifest
+   counts agree.
+7. `Character` carries `@@index([frequencyRank])`, and the Core-300 set is derivable by query in the
+   verification artifact.
 
-**Dependencies:** needs 26 (M1 quiz engine + quiz-failure source), 27 (M1 phase/gate data; M2 for P3→4), P0-2. **Lands after Epic 24 (serial)** — the `SrsCardState` additive schema/enum + reserved pgvector is **absorbed into Epic 24** (24-11, additive-only), so 28's residual = review-behavior calibration + data-integrity net-new + comprehension (destructive `ReviewItem` cleanup post-34). Coordinates with 38 (event taxonomy rides the migration). Parallel: 39.
+**UI scope:** `UI: none` (content and seed).
 
-**Close criteria:** backend-heavy epic with one UI slice; story docs + impls; Tier 1 + Tier 2 (full suite, backend type-check, story tests, design audit); verification artifact incl. the migration truth-check + P0-2 closure record.
+**Dependencies:** needs 27 (the widened `WordHskLevel` key and the three seed tags). **Blocks:** 29, 30, 35-41, 46, 47.
+
+**Close criteria:** content verification artifact with the counts, the sources and the negative test on
+`verify-seed-counts`; Tier 1 + Tier 2.
 
 ---
 
----
-
-Back to the index: [Epic Plan 25-40](../epics-25-40.md) | sequencing: [Sequencing Summary](../epics-25-40.md#sequencing-summary)
+Back to the index: [Epic Plan 25-49](../epics-25-49.md)

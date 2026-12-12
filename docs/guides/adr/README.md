@@ -44,4 +44,4 @@ add a decision to the JSON, and its record file lives here or in `design-reasoni
 3. Mark the status per the Decisions vocabulary: `proposed` · `ratified` · `superseded`.
 
 **See also:** `design-reasoning.md` (ADR-001…005 + External Borrowing Protocol) · `decision-log.json`
-(machine catalog) · `docs/planning/epics-25-40.md` (D-tracker + OI record).
+(machine catalog) · `docs/planning/epics-25-49.md` (D-tracker + OI record).

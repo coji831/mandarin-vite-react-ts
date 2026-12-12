@@ -1,38 +1,59 @@
 ---
-purpose: "AI Gateway, Observability & Cost Governance"
+purpose: "Shared Pinyin & tone gate — the onboarding foundation that both tracks pass through, scored on isolated tone pairs. Carries MVP-04 and BM-3."
 status: ratified
-last-verified: 2026-10-31
+last-verified: 2026-12-12
 type: planning
 ---
 
-# Epic 29 — AI Gateway, Observability & Cost Governance _(E.0)_ _(Tier 1)_
+# Epic 29 — Shared Pinyin & Tone Gate _(Sprint 1-2, Foundation)_
 
-**Goal:** Land the single AI seam — `IAIGateway` + `AICallLog` + prompt/Zod discipline — and enforce the P11-AMEND/L5 demo-quota cost governance that makes guest-facing AI safe.
+**Goal:** every learner, guest included, passes one short pronunciation foundation before choosing a
+track: Pinyin initials and finals, the four tones plus neutral, and 20 tone-pair drills. Passing it is
+what unlocks track-specific study queues — and it is the only gate the product has.
+
+**Carries:** MVP-04, and the BM-3 amendment it depends on.
 
 **Boundary — IN:**
 
-- **M1 — gateway + observability:** `IAIGateway` over `GeminiClient` (task-based routing + provider fallback); `AICallLog` (model/latency/tokens/schemaValid/fallback) with **`usageMetadata` parsing (P7 — hard prereq)**; prompt versioning (`apps/backend/src/prompts/`) + Zod-validated structured outputs applied to the 3 existing seams (mnemonics, quiz-feedback, passage-gen); server-side AI feature-flag store (T18 amendment); S11 guest AI policy codified.
-- **M2 — cost governance + eval substrate:** server-side per-guest demo-quota counters (deviceUserId + IP + fingerprint, Redis short-TTL, rolled daily) + global guest-spend circuit breaker; cross-feature per-user daily generation budget via `AICallLog` (5/day precedent P14); **T20/OB6 leg-2** outcome linkage (AI-call→user-outcome: schemaValid/retrieval-hit/low-confidence/redirect) + golden-set authoring (S15/C7) + RAG-1 hit-rate/redirect-share computation **(must land before epic-31)**; `AICallLog` retention/no-PII (window = open Q4).
+- **Wizard surface:** initials/finals reference, four tones plus neutral, then 20 tone-pair drills as
+  minimal pairs. One task per step, one primary CTA, resumable.
+- **Scoring from epic 31, tone-pair slice only.** `tone_gate_passed` derives from 31's scoring surface
+  restricted to isolated two-syllable pairs. **No pass/fail stub may ship** — a gate that measures
+  nothing is worse than no gate, so if 36 is not ready this epic waits.
+- **The lock is narrow:** unpassed learners may browse, read, practise freeform, and retry the gate. Only
+  track-specific study queues (`/study`-equivalent) are closed. Browsing is never gated, per L1's demo of
+  all features.
+- **Guests can pass it and are never blocked by quota.** 31's 3+3 daily quota applies to scoring calls,
+  so the gate must succeed within three attempts or convert to a self-check fallback rather than
+  trapping a guest.
+- **Server-side enforcement** on the learner record; a client flag is not enforcement.
+- **Failure path:** a learner who cannot hit the threshold after N attempts gets an explicit
+  "review the tone pairs" path, not a dead end. The threshold value is a BR-time decision recorded in
+  `GATE_THRESHOLDS`.
 
-**Boundary — NON-GOALS (OUT):** E.1–E.5 → 30–33; retrieval seam → 30; conversation SSE → 31; structured-logging spine → 39 (soft dep — 29 needs 39's P1/P2 + its own P7); RAG embeddings → satellite (`rag-mandarin-search`); autonomous agent → satellite.
+**Boundary — NON-GOALS (OUT):** A1 shadowing and A2 read-aloud (those stay 31's own tier); phoneme
+analytics; any per-tone grading of connected speech.
 
-**Rough AC (6):**
+**Rough AC (5):**
 
-1. BE: all AI generation routes route through `IAIGateway`; a provider-fallback path is integration-tested (mock primary fail → fallback).
-2. BE: every AI call writes an `AICallLog` row (model/latency/tokens/schemaValid/fallback; `usageMetadata` parsed — cost computable); no orphan calls.
-3. BE: guest AI calls under demo quota — server counters reject over-quota (integration test on the `AICallLog`-backed counter); circuit breaker trips on the global threshold (mock).
-4. BE: per-user daily generation budget enforced across mnemonics + quiz-feedback + passage-gen (P14 precedent).
-5. BE: `AICallLog` carries outcome linkage + retention/no-PII (24-mo hard-delete or owner-set window); golden-set fixtures committed.
-6. Release gates green; cost dashboards feed epic-39 metrics.
+1. A new learner cannot reach a track-specific study queue without `tone_gate_passed`; every other route
+   stays open (integration test on both halves).
+2. The score comes from audio. With 36 unavailable, the epic does not close — asserted by a test that the
+   gate has no fallback scoring path.
+3. A guest completes the gate inside the 3+3 quota, on the third attempt at worst; a fourth attempt
+   offers the self-check path rather than a hard stop.
+4. A learner below threshold gets `retry with guidance`, and the guidance names the failing tone pairs.
+5. BM-3 is in `business-model.md` in the same commit; a doc test asserts the gate's wording matches it.
 
-**UI scope:** `UI: none` (backend spine). _(29 defines the quota-exhausted error contract; the value-moment CTAs that consume it land with 26/31/36.)_
+**UI scope:** `UI: wizard archetype (one task per step, resumable) — resolves at BR against spine.`
+Needs spine's `Stepper`, `AudioTransport`, `Waveform` and `ToneContour`; see the spine topic's gap Tier 1.
 
-**Dependencies:** needs 25, 28 (A–D before SRS-touching AI), 39 (P1/P2 structured logs before AICallLog interpretation), and the **D7 shell-swap complete (29 lands on NestJS)**. Parallel: 26/27/38.
+**Dependencies:** needs 28 (tone-pair and glue-word data) and 31 (the scorer), and BM-3 ratified in the same
+commit. **Blocks:** 35 and 38 — the queues the gate opens.
 
-**Close criteria:** BR/impl; Tier 1 + Tier 2 (backend type-check, full suite, backend-audit); verification artifact incl. quota-enforcement evidence + circuit-breaker test. **Recommended split:** promote M2 (cost governance) to its own epic if it grows — it is coherent and independently closable.
+**Close criteria:** story docs + impls; Storybook-first wizard; Tier 1 + Tier 2; verification artifact with
+the gate-open/closed matrix, the guest quota evidence, and the BM-3 doc assertion.
 
 ---
 
----
-
-Back to the index: [Epic Plan 25-40](../epics-25-40.md) | sequencing: [Sequencing Summary](../epics-25-40.md#sequencing-summary)
+Back to the index: [Epic Plan 25-49](../epics-25-49.md)

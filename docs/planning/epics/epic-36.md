@@ -1,34 +1,53 @@
 ---
-purpose: "ASR Pronunciation & Tone Feedback"
+purpose: "Writing practice surface — a trace-and-self-grade mode over the existing stroke player, plus the handwriting rating path. Carries MVP-07. Net-new UI."
 status: ratified
-last-verified: 2026-10-31
+last-verified: 2026-12-12
 type: planning
 ---
 
-# Epic 36 — ASR Pronunciation & Tone Feedback _(N1)_ _(product-gated)_
+# Epic 36 — Writing Practice Surface _(Sprint 3-5, Core Loop)_
 
-**Goal:** Ship hybrid F0 + ASR speaking practice (A1 shadowing + A2 read-aloud) with scoring — product-gated on the Q11 validation pass.
+**Goal:** handwriting becomes a studied skill rather than an animation the learner watches. The app
+already renders stroke order; this epic adds the part that is missing — a guided trace with a
+self-grade, and a rating that writes the `handwriting` dimension.
 
-**Boundary — IN:** hybrid F0 + ASR scoring seam (client YIN/WebAudio F0 + ASR phoneme alignment); formats A1 shadowing + A2 read-aloud (P7); pitch-overlay UI + score feedback; scoring auth-only + guest **demo quota 3+3 tries/day** (**P8/P18 re-framed**); product-gate = Q11 pass (iFlytek ISE / Azure zh-CN / FunASR / in-house hybrid shortlist — FV4/FV6; run approved, parallel).
+**Carries:** MVP-07. **Net-new:** the only user surface the tracks require that has zero coverage today.
 
-**Boundary — NON-GOALS (OUT):** phoneme-level analytics → not v1; voice/video calls/avatar → not v1; vendor tone-error-rate promise → measured in-house (Q11), not a vendor claim.
+**Boundary — IN:**
+
+- **Trace-and-self-grade canvas** for the 100-character HSK 1-2 subset: ghost trace overlay, animated
+  stroke guide, freehand drawing, side-by-side reference reveal, then a two-state self-grade
+  (`needs practice` / `got it`).
+- **Reuses `CharacterStrokePlayer`** rather than a second hanzi-writer wrapper: the existing component
+  owns the library and its cleanup, and this epic adds a quiz mode around it.
+- **Rating path** writes `handwriting` for `itemType: "word"` where the word's characters are all in the
+  subset, and for the character itself where it is in the subset.
+- **Subset enforcement at the API**, not only in the UI: a non-subset request is rejected, matching 35's
+  queue rule.
+- **Mobile touch is the primary target** — generous hit area, no precision requirement, and a portrait
+  layout that does not clip the grid.
+
+**Boundary — NON-GOALS (OUT):** 60 fps automated stroke validation (pack EXP-03, post-v1); stroke-order
+error detection; proportion scoring; calligraphy or radical etymology views.
 
 **Rough AC (5):**
 
-1. BE: ASR scoring endpoint (auth + guest 3+3/day server-enforced) returns pronunciation/tone feedback for A1 + A2.
-2. FE: recording UI (mic, playback, pitch overlay) + score display for both formats; story/e2e with mocked ASR.
-3. BE: hybrid seam — client F0 extracted and combined with ASR alignment; neutral-tone/tone-sandhi handling documented.
-4. Gate: epic closes only after the Q11 validation-pass record is attached (per-vendor tone accuracy, F0 reliability, whisper degradation, safe threshold).
-5. Guest: ASR scoring under demo quota (3+3) — no unbounded guest cost (L5).
+1. A learner completes a trace-and-self-grade cycle for any of the 100 subset characters on mobile, and
+   the grade writes the `handwriting` dimension only.
+2. A non-subset character is rejected at the API, not merely hidden in the UI.
+3. The canvas works at 320 px width without clipping the grid or the controls (e2e at that viewport).
+4. Self-grade is the only grading mechanism in v1; no stroke-coordinate validation exists in the code
+   path (asserted, so a later reader can see the fallback was deliberate).
+5. The recognisable-character count in the dataset (100) matches the reachable set in the canvas.
 
-**UI scope:** `UI: A1 shadowing + A2 read-aloud speaking UI (record/playback + pitch overlay + score feedback) — design spec TBD`.
+**UI scope:** `UI: wizard archetype (one task, one CTA: practise → grade → done) — resolves at BR against
+spine.` Needs spine's `InkCanvas` frame; Mandarin keeps the hanzi-writer internals.
 
-**Dependencies:** needs 29 (gateway/quota), Q11 pass (parallel — **de-gates 36**), 39 (soft: logs for debugging).
+**Dependencies:** needs 27 (the dimension and the rating path), 28 (subset tags) and 35 (the queue that schedules writing). **Blocks:** 41's optional writing tier.
 
-**Close criteria:** BR/impl + Storybook-first speaking UI; Tier 1 + Tier 2; verification artifact = the Q11 evidence + threshold record (blocking AC 4).
+**Close criteria:** story docs + impls including one mobile story; Tier 1 + Tier 2; verification artifact
+with the API rejection and the 320 px evidence.
 
 ---
 
----
-
-Back to the index: [Epic Plan 25-40](../epics-25-40.md) | sequencing: [Sequencing Summary](../epics-25-40.md#sequencing-summary)
+Back to the index: [Epic Plan 25-49](../epics-25-49.md)
