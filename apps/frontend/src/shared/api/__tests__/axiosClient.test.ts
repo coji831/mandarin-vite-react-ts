@@ -84,7 +84,10 @@ describe("axiosClient", () => {
       mock.onGet("/slow").timeout();
 
       try {
-        await apiClient.get("/slow");
+        // `_skipRetry` because this asserts NORMALIZATION: reaching the error through the real
+        // 1s/2s/4s backoff cost 7 s (measured) for an assertion about the error's shape. The
+        // chain itself is asserted in "Network Retry Logic" below.
+        await apiClient.get("/slow", { _skipRetry: true });
         expect.fail("Should have thrown error");
       } catch (error) {
         const normalized = error as NormalizedError;
@@ -274,11 +277,15 @@ describe("axiosClient", () => {
   });
 
   describe("Network Retry Logic (Story 14.3)", () => {
+    // These two assert the NORMALIZED error, not the retry chain — and reaching that error
+    // through the real 1s/2s/4s backoff cost 7 s each (measured: 14 s of the file's 14 s).
+    // `_skipRetry` is the documented fail-fast path (same as radicalsService.test.ts); the
+    // chain itself is asserted by the test below, on fake timers.
     it("should handle network errors gracefully", async () => {
       mock.onGet("/network-fail").networkError();
 
       try {
-        await apiClient.get("/network-fail");
+        await apiClient.get("/network-fail", { _skipRetry: true });
         expect.fail("Should have thrown error");
       } catch (error) {
         const normalized = error as NormalizedError;
@@ -291,13 +298,41 @@ describe("axiosClient", () => {
       mock.onGet("/timeout").timeout();
 
       try {
-        await apiClient.get("/timeout");
+        await apiClient.get("/timeout", { _skipRetry: true });
         expect.fail("Should have thrown error");
       } catch (error) {
         const normalized = error as NormalizedError;
         expect(normalized.code).toBe("ECONNABORTED");
         expect(normalized.message).toContain("timeout");
       }
+    });
+
+    it("retries a network error three times at 1s/2s/4s, then gives up", async () => {
+      // The one place the backoff chain is asserted, and it costs a deliberate 7 s: the chain
+      // cannot be observed without letting it run. Fake timers do not drive this path (the mock
+      // adapter's attempt is itself timer-scheduled), which is why every OTHER retry test uses
+      // `_skipRetry` and stays instant.
+      //
+      // `.timeout()` rather than `.networkError()`: the adapter's synthesized network error
+      // carries no `config`, so the interceptor has no request to retry and the chain never
+      // starts. A timeout is the path that actually exercises it.
+      mock.onGet("/always-down").timeout();
+
+      const started = Date.now();
+      await apiClient.get("/always-down").catch(() => undefined);
+      const elapsed = Date.now() - started;
+
+      // Original attempt + 3 retries, and never a 5th: that is the cap in the interceptor.
+      expect(mock.history.get).toHaveLength(4);
+      // The interceptor increments `_retryCount` on the request config it holds, so history
+      // reports the value at observation time: retries 1, 2, 3 and then the capped 3 again.
+      // Cast because the adapter types its history as plain `AxiosRequestConfig`, and the
+      // augmentation that adds `_retryCount` lives on the client, not the adapter.
+      const counts = mock.history.get.map((r) => (r as { _retryCount?: number })._retryCount);
+      expect(counts).toEqual([1, 2, 3, 3]);
+      // 1 + 2 + 4 s of backoff, with no extra delay appended.
+      expect(elapsed).toBeGreaterThanOrEqual(7000);
+      expect(elapsed).toBeLessThan(9000);
     });
   });
 

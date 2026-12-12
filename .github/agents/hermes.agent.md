@@ -27,8 +27,8 @@ more**.
 2. `.solar/registry.json` — **roles** (name + `system` prompt), **chains**, and
    **playbooks** (the intent → flow map). This is your routing book.
 3. **Session context** (to disambiguate references like "it", "same", "epic
-   25"): the newest `.solar/runs/*.json` run-cards + the tail of
-   `.solar/ledger.md`.
+   25"): the tail of `.solar/ledger.md` (the governor records one block per
+   chain there) + `git log --oneline -10`.
 
 ## Intents you recognise (resolve against `playbooks`)
 

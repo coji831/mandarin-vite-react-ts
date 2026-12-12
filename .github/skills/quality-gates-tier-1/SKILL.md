@@ -26,9 +26,9 @@ Notes that cost a run when missed:
   design; `tsc -b` covers the whole `src` graph.
 - **`npm test` is `vitest run --changed`** and can pass with zero tests. It is a changed-scope check
   only. `test:full` is the real suite.
-- **Gate 1 has a Tier-1 fast path: `npm run format:check:changed`.** It runs prettier over the files
-  changed against `--base <rev>` (default `HEAD`) plus the untracked ones, and measured ~1 s against the
-  full sweep's 22 s on this tree (2026-11-01). It is an optimization and **never a substitute**:
-  `format:check` keeps its exact globs, and `ci.yml` runs that full sweep on every PR.
+- **Two fast paths, neither a substitute.** `format:check:changed` runs gate 1 over the changed and
+  untracked files (~1 s vs the 22 s sweep). `gates:changed` picks gates from the changed paths and
+  **fails open** on a manifest, an unknown path or unreadable git state — a docs-only change measured
+  3 gates in 3.9 s. `format:check` keeps its globs, and a close still runs the full sweep.
 
 Rows 6-18, and the notes they earn, are in `quality-gates-tier-2`.

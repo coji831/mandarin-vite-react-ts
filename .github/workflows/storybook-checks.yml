@@ -1,12 +1,26 @@
 name: Storybook Checks
 
+# ── PARKED 2026-12-12 (dev-throughput: a lightweight CI) ─────────────────────
+# Off the PR path by owner decision. It ran on EVERY pull request with no path
+# filter and cost 1m54: build Storybook, install Chromium, run the story project,
+# then stylelint. A docs-only PR paid the same bill as a UI PR.
+#
+# Still covered while parked: `ci.yml` runs `test:full`, which includes
+# `pages.a11y.test.tsx` (page-level axe, all routes in `.github/page-inventory.json`)
+# and every unit test. NOT covered: component-level axe in stories, and the story
+# render project. Locally: `npm run test-storybook --workspace=@mandarin/frontend`
+# then `npm run lint:css --workspace=@mandarin/frontend`.
+#
+# RESTORE: replace `workflow_dispatch:` with
+#     pull_request:
+#       branches: [main]
 on:
-  pull_request:
-    branches: [main]
+  workflow_dispatch:
 
 jobs:
   storybook:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
