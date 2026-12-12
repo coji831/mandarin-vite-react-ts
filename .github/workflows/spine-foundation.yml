@@ -16,22 +16,23 @@
 
 name: Spine Foundation
 
+# ── PARKED 2026-12-12 (dev-throughput: a lightweight CI) ─────────────────────
+# Off the automatic path by owner decision — and this one was never measuring
+# anything hosted. `SPINE_ROOT` is a local checkout path, so on a GitHub runner the
+# locate step always writes `present=false`, prints "spine gate skipped", and the
+# only audit step is skipped: every run since 2026-10-31 reported **success**
+# without auditing a single file (verified in the 2026-12-11 run log).
+#
+# That is a green check that measures nothing, which is worse than no check: it
+# makes a red local `npm run design-audit:foundation` look like CI disagreement.
+#
+# RESTORE, when spine is reachable from a runner (it now publishes
+# `@coji831/spine-tokens|react|fonts` to GitHub Packages, so this is the moment to
+# re-point the gate at the package instead of a local path): add back
+#     pull_request:
+#       paths: [apps/frontend/src/**, DESIGN.md, tools/design-audit-foundation.mjs, package.json]
 on:
-  pull_request:
-    paths:
-      - "apps/frontend/src/**"
-      - "DESIGN.md"
-      - "tools/design-audit-foundation.mjs"
-      - "package.json"
-      - ".github/workflows/spine-foundation.yml"
-  push:
-    branches: [main]
-    paths:
-      - "apps/frontend/src/**"
-      - "DESIGN.md"
-      - "tools/design-audit-foundation.mjs"
-      - "package.json"
-      - ".github/workflows/spine-foundation.yml"
+  workflow_dispatch:
 
 jobs:
   page-anatomy:

@@ -1,6 +1,7 @@
 # Chromatic Visual Regression (Wave 4 — Q1/Q7 wiring)
-# Every story is snapshotted against the accepted "last known good" baseline on
-# each push; the per-diff accept/deny decision IS the human manual-test gate.
+# Snapshots every story against the accepted "last known good" baseline when the
+# workflow runs — which since 2026-12-12 is manual only (see PARKED below). The
+# per-diff accept/deny decision IS the human manual-test gate.
 # The Visual Tests addon
 # (@chromatic-com/storybook, registered in .storybook/main.ts) powers local
 # accept/deny once the project is linked.
@@ -14,10 +15,9 @@
 #     @latest runs the current CLI. To freeze the CLI instead, pin the action
 #     tag to a major (`@vX`) or a full version (`@vX.Y.Z`).
 #
-# NOTE — `on: push` (NOT `pull_request`): TurboSnap (`onlyChanged`) is
-# incompatible with the `pull_request` trigger, and it unlocks only after 10
-# successful builds — see the `onlyChanged: false` comment below. The repo's
-# existing `storybook-checks.yml` keeps its `pull_request` trigger untouched.
+# NOTE — `on: push` (when restored), NOT `pull_request`: TurboSnap (`onlyChanged`)
+# is incompatible with the `pull_request` trigger, and it unlocks only after 10
+# successful builds — see the `onlyChanged: false` comment below.
 #
 # OWNER ACTIVATION (blocking — this workflow is inert until done):
 #   1. Create the project at https://www.chromatic.com (free tier: 5,000 billed
@@ -30,17 +30,27 @@
 
 name: Chromatic
 
+# ── PARKED 2026-12-12 (dev-throughput: a lightweight CI) ─────────────────────
+# Off the automatic path entirely: no branch pushes, and no merge to main either.
+# Two reasons, both measured: its `UI Tests` verdict sits `pending` on 14
+# visual/accessibility baselines nobody has accepted — a check pending on every
+# unrelated PR trains everyone to ignore it — and each run costs 3m34 against
+# billed snapshots (free tier 5,000/mo). Its own `exitZeroOnChanges: true` means
+# it never gated a merge anyway.
+#
+# Consequence while parked: visual regressions are caught by a human or not at
+# all, and the 14 pending baselines stay pending.
+#
+# RESTORE: add `push.branches` back (`main`, `epic-*`, `feature/**`, `fix/**`) once
+# the 14 baselines have been accepted or reverted in their own reviewed PR. Keep
+# `on: push`, not `pull_request` — TurboSnap needs it (note above).
 on:
-  push:
-    branches:
-      - main
-      - "epic-*"
-      - "feature/**"
-      - "fix/**"
+  workflow_dispatch:
 
 jobs:
   chromatic:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
         with:

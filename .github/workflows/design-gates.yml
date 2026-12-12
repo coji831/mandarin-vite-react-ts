@@ -33,23 +33,21 @@
 
 name: Design Gates
 
+# ── PARKED 2026-12-12 (dev-throughput: a lightweight CI) ─────────────────────
+# Off the automatic path by owner decision. It was already narrowed to the two
+# files that define the design truth, but it still paid `npm ci` (both scripts
+# need `node_modules`: `design-lint.mjs` spawns the `@google/design.md` CLI,
+# `check-design-parity.mjs` imports `yaml`) for two script runs — 1m21 on the
+# 2026-12-11 main run.
+#
+# While parked, a DESIGN.md or globals.css edit is unguarded in CI. Run
+# `npm run design:lint && npm run check:design-parity` before pushing one.
+#
+# RESTORE: replace `workflow_dispatch:` with the `pull_request:` + `push:` blocks
+# below (paths: DESIGN.md, apps/frontend/src/styles/globals.css, package.json,
+# package-lock.json, .github/workflows/design-gates.yml).
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - "DESIGN.md"
-      - "apps/frontend/src/styles/globals.css"
-      - "package.json"
-      - "package-lock.json"
-      - ".github/workflows/design-gates.yml"
-  push:
-    branches: [main]
-    paths:
-      - "DESIGN.md"
-      - "apps/frontend/src/styles/globals.css"
-      - "package.json"
-      - "package-lock.json"
-      - ".github/workflows/design-gates.yml"
+  workflow_dispatch:
 
 jobs:
   design-gates:

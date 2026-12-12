@@ -21,6 +21,11 @@ Use these commands when working with Storybook:
 | `npm run build-storybook --workspace=@mandarin/frontend` | Build static Storybook output                                                              | —    |
 | `npm run test-storybook --workspace=@mandarin/frontend`  | Run story tests: vitest run --project storybook (via @storybook/addon-vitest), no coverage | —    |
 
+> **2026-12-12: `storybook-checks.yml` is parked, so story tests no longer run in CI.** A green PR
+> says nothing about the story project, the component-level axe checks, or `lint:css` any more — run
+> the command above locally before pushing a component change. Page-level axe still runs in CI:
+> `pages.a11y.test.tsx` is part of `test:full`.
+
 **cwd note:** `storybook` / `test-storybook` / `build-storybook` live in the `@mandarin/frontend` workspace only. The table shows the canonical repo-root command forms with `--workspace=@mandarin/frontend` (as `storybook-checks.yml` does). Running bare `npm run storybook` at the root fails.
 
 **Do not start Storybook with `npm --prefix apps/frontend run storybook`.** `--prefix` resolves the package but leaves the shell's working directory in place, and `@storybook/builder-vite` generates the iframe import map with `path.relative(process.cwd(), importPath)` — so the map keys come out absolute and **every** story dies with `TypeError: importers[path] is not a function`, even though the build "succeeds". `.storybook/main.ts` now fails fast with an actionable message when `process.cwd()` is not the workspace root (Vitest story runs are exempt — `@storybook/addon-vitest` uses its own resolution). Use `--workspace=@mandarin/frontend`, or run `npm run storybook` from `apps/frontend`.

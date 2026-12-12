@@ -1,17 +1,39 @@
 # Preview Environment
 # Creates a Neon preview branch + overrides Railway PR env DATABASE_URL.
 # Cleans up Neon branch when PR is merged/closed.
+#
+# ── PARKED 2026-12-12 (dev-throughput: fast delivery) ───────────────────────
+# The `pull_request` trigger is OFF. This workflow runs no jobs; a manual
+# dispatch is a no-op by design (every job is guarded on `pull_request`).
+#
+# Why it is parked:
+#   • `provision → Wait for Railway PR Environment` is the broken step. It polls
+#     for 300 s, then fails. Measured on PR #64 (2026-12-12): 12 polls, each
+#     `jq: error (at <stdin>:1): Cannot iterate over null (null)`, 13 min red —
+#     while Railway's own check reported the environment UP. A re-run went green
+#     in 19 s. Third such failure (2026-10-31 ×2, 2026-12-12).
+#   • Nothing here blocks a merge: `main` has no branch protection, so a red
+#     `provision` is a false alarm that costs every PR up to 13 minutes.
+#
+# RESTORE (when the step is fixed):
+#   1. Delete the `workflow_dispatch:` line below and re-add:
+#          pull_request:
+#            types: [opened, synchronize, reopened, closed]
+#   2. Drop the `github.event_name == 'pull_request'` guards from the three jobs.
+#   3. Fix the wait step first: it pipes `curl` into `jq` and DISCARDS the
+#      response, so one message means *not created yet* / *GraphQL error* /
+#      *auth rejected*. A longer wait hides an auth failure behind a timeout.
+# Record: context/topics/railway-preview-env/ in the hub repo.
 
 name: Preview Environment
 
 on:
-  pull_request:
-    types: [opened, synchronize, reopened, closed]
+  workflow_dispatch:
 
 jobs:
   # ── Provision preview environment ──────────────────────────────────────
   provision:
-    if: github.event.action != 'closed'
+    if: github.event_name == 'pull_request' && github.event.action != 'closed'
     runs-on: ubuntu-latest
     steps:
       - name: Create Neon Preview Branch
@@ -120,9 +142,9 @@ jobs:
   # gate. Skips on close so the teardown path (cleanup job) is unaffected.
   # Runs even when `provision` fails — the first step exits 1 unless
   # needs.provision.result == success, so a failed provision reports FAILED
-  # (not Success-as-skipped) for the required merge check.
+  # (not Success-as-skipped) for the merge check.
   smoke:
-    if: ${{ !cancelled() && github.event.action != 'closed' }}
+    if: ${{ !cancelled() && github.event_name == 'pull_request' && github.event.action != 'closed' }}
     needs: provision
     runs-on: ubuntu-latest
     continue-on-error: false
@@ -210,7 +232,7 @@ jobs:
   # ("already gone / not found" = SUCCESS). The `provision` create step is
   # untouched (`branch_name` IS correct for create-branch-action@v6).
   cleanup:
-    if: github.event.action == 'closed'
+    if: github.event_name == 'pull_request' && github.event.action == 'closed'
     runs-on: ubuntu-latest
     steps:
       - name: Setup Node

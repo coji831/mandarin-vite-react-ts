@@ -57,12 +57,6 @@ const NPM = process.platform === "win32" ? "npm.cmd" : "npm";
  */
 const EXEMPT = new Map([
   [
-    "check-custom-property-closure.mjs",
-    "a design-internal receipt (its own header): it scans apps/frontend/src for var() names that " +
-      "resolve nowhere and exits on dangling names or cycles, printing 13 declared-but-unread names " +
-      "as informational. Making it a numbered Tier 2 gate is its own decision, not this gate's.",
-  ],
-  [
     "check-reflow.mjs",
     "probed below as PINNED DEAD instead of numbered: page stories were retired, so its selector " +
       "yields 0 of 20 ledger entries and it has no denominator to be a gate over (its own header). " +
