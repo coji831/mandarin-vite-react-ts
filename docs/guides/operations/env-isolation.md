@@ -64,11 +64,13 @@ It is written from the approved 24-17 plan (2026-08-25) and cross-references the
 The owner (release captain) verifies the following before/around the merge. Items 5–7 are the **new upsert/secret/demo checks** added by the approved final plan.
 
 > **Two-fold merge gate:** the merge PR gates on `preview.yml` smoke green (machine) + the **R1/R2 upserts verified** (human) — the former Layer-1 rollback rehearsal leg was dropped (the rollback model was retired in 24-17). The post-flip prod smoke + T+0→24h watch remains the **T+0 rollback-decision point**: owner judgment → redeploy the previous Railway release or `git revert`, per `deployment.md` §Rollback.
+>
+> **Parked 2026-12-12:** `preview.yml` no longer triggers on PRs (its Railway wait step failed 3 times in 6 weeks), so the machine half of this gate is currently **manual** — `node apps/backend/scripts/pr-smoke.mjs <preview-url>` — and nothing upserts the per-PR vars. Restore steps: top of `.github/workflows/preview.yml`.
 
 1. **Railway/Neon secrets/vars present** — `RAILWAY_API_TOKEN`, `NEON_API_TOKEN`, `RAILWAY_PROJECT_ID`, `RAILWAY_BACKEND_SERVICE_ID`, `NEON_PROJECT_ID`.
 2. **PR deployments + overrides** — Railway PR deployments enabled; no conflicting Preview environment overrides; Vercel preview `VITE_API_URL` resolves.
 3. **Neon preview branch parent = prod** — the preview branch migrates a prod-schema copy, not a stale branch.
-4. **Branch protection** — `smoke` added as a **required status check**.
+4. **Branch protection** — `smoke` added as a **required status check**. Measured 2026-12-12: `main` has **no branch protection at all** (`GET /branches/main/protection` → 404), so every check — `smoke` included — is advisory today. Note `smoke` cannot be required while `preview.yml` is parked; protect `main` with the checks that actually run (`budget`, `storybook`, `CI Quality Gates`) first.
 5. **Terraform pre-apply + secret (NEW)** — owner runs `terraform apply` on the branch BEFORE the release PR (C2b live) and stores `GCP_PREVIEW_SA_KEY` as a GitHub secret.
 6. **Per-env upserts verified live (NEW)** — the preview env carries per-PR `JWT_SECRET`/`JWT_REFRESH_SECRET` (`openssl rand -hex 48`) + `APP_ENV=pr-<n>`, the GCP preview SA key (`GCP_PREVIEW_SA_KEY`) mapped to all three `*_CREDENTIALS_RAW` + `GCS_BUCKET_NAME` → sandbox bucket `pinyin-pal-preview-data` (`GCP_PREVIEW_BUCKET_NAME` var), and `HEALTH_PROBE_EXTERNAL=false`.
 7. **Neon demo branch (NEW)** — the Neon `demo` parent branch (`parent_branch: demo`) created/seeded (non-blocking; fallback if not ready).

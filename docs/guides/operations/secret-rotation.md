@@ -91,6 +91,8 @@ These had no workflow consumers (Vercel is Terraform-managed). **Pruned 2026-09-
 
 **Do NOT set these manually.** On every PR, `preview.yml` provisions the Railway `pr-<n>` environment and auto-upserts:
 
+> **Parked 2026-12-12:** `preview.yml` no longer triggers on PRs (its Railway wait step failed 3 times in 6 weeks), so **nothing is auto-upserted today**. Until it is restored, a `pr-<n>` environment needs the vars below set by hand, and rotate them per PR yourself — the isolation argument still holds, the automation does not. Restore steps: top of `.github/workflows/preview.yml`.
+
 | Per-PR var                                                                          | Value                                                                                                         |
 | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | `JWT_SECRET`                                                                        | `openssl rand -hex 48` generated in-workflow (fresh per PR)                                                   |

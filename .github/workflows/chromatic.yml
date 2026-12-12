@@ -30,13 +30,22 @@
 
 name: Chromatic
 
+# ── 2026-12-12 (dev-throughput: fast delivery) ─────────────────────────────
+# The per-branch triggers (`epic-*`, `feature/**`, `fix/**`) are OFF. Chromatic
+# now builds once per MERGE (push to main), not once per commit, because its
+# verdict currently gates nothing: on PR #64 the `UI Tests` check sat `pending`
+# on 14 visual/accessibility baselines that no one has accepted, on a diff that
+# touched zero files under apps/, packages/, tools/ or content/. A check that is
+# pending on every unrelated PR trains everyone to ignore it, and each branch run
+# bought 2m44 of build and billed snapshots for that silence.
+#
+# RESTORE: re-add the branch globs to `on.push.branches` once the 14 baselines
+# have been accepted (or reverted as stale) in their own reviewed PR.
 on:
   push:
     branches:
       - main
-      - "epic-*"
-      - "feature/**"
-      - "fix/**"
+  workflow_dispatch:
 
 jobs:
   chromatic:

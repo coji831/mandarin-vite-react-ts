@@ -302,7 +302,7 @@ Copy that **entire one-line JSON** (it is long — capture it all) into:
 | `GCP_PREVIEW_SA_KEY`         | Secret   | yes (mapped to all three `*_CREDENTIALS_RAW` per-PR) | **now set (this runbook)**                                              |
 | `GCP_PREVIEW_BUCKET_NAME`    | Variable | **optional**                                         | defaults to `pinyin-pal-preview-data` — only set for a non-default name |
 
-After the secret is set, open a PR and confirm the `Preview Environment` job provisions a Neon `preview/<branch>` branch and upserts Railway PR env vars without auth/GCS errors.
+After the secret is set, confirm the per-PR wiring end to end. **`preview.yml` is parked as of 2026-12-12** (no PR trigger), so this is a manual check: create the Neon branch with `neonctl branches create --name preview/<branch> --parent demo`, upsert the Railway `pr-<n>` vars by hand (table in `secret-rotation.md` §3), then run `node apps/backend/scripts/pr-smoke.mjs <preview-url>`. Re-enable the automated path with the restore steps at the top of `.github/workflows/preview.yml`, then repeat this check on a throwaway PR.
 
 ---
 
