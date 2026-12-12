@@ -48,32 +48,78 @@
 
 name: CI Quality Gates
 
+# No `paths:` filter, deliberately. A filtered-out workflow creates NO check run,
+# so a required status check would sit at "Expected — waiting for status" and the
+# PR could never merge. `main` is protected with the `ci` job below as its required
+# check (set 2026-12-12), so the decision of what to build belongs INSIDE the run:
+#   changes job  → did any code path change? (~15 s, always runs)
+#   quality job  → the 2m17 heavy suite, only when `changes` says yes
+#   ci job       → the single verdict, ALWAYS reported, and the required check
+# A docs-only PR therefore pays ~20 s instead of 2m17, and still reports `ci`.
 on:
   pull_request:
     branches: [main]
-    paths:
-      - "apps/**"
-      - "packages/**"
-      - "package.json"
-      - "package-lock.json"
-      - ".github/workflows/ci.yml"
   push:
     branches: [main]
-    paths:
-      - "apps/**"
-      - "packages/**"
-      - "package.json"
-      - "package-lock.json"
-      - ".github/workflows/ci.yml"
 
-# One run per ref: a second push supersedes the first instead of paying 3m14 twice.
+# One run per ref: a second push supersedes the first instead of paying 2m17 twice.
 # Never cancels a main run — that one is the only record a direct hotfix was green.
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # Which files this change touched. Fails open: if the base cannot be diffed (a
+  # force-push, an unknown SHA, a fresh branch) it reports `code=true` and the full
+  # suite runs — "the default stays run everything" (dev-throughput lane rule).
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      code: ${{ steps.filter.outputs.code }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Decide whether code paths changed
+        id: filter
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            BASE="origin/${{ github.base_ref }}"
+          else
+            BASE="${{ github.event.before }}"
+          fi
+          echo "base=$BASE"
+
+          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ] \
+             || ! git rev-parse --verify -q "${BASE}^{commit}" >/dev/null; then
+            echo "cannot diff against '$BASE' - running the full suite"
+            echo "code=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          CHANGED="$(git diff --name-only "${BASE}...HEAD")"
+          if [ -z "$CHANGED" ]; then
+            echo "no files differ from the base - nothing to build"
+            echo "code=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          echo "changed files:"
+          printf '%s\n' "$CHANGED"
+          if printf '%s\n' "$CHANGED" | grep -qE '^(apps/|packages/|package\.json$|package-lock\.json$|\.github/workflows/ci\.yml$)'; then
+            echo "code=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "code=false" >> "$GITHUB_OUTPUT"
+          fi
+
   quality:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -114,3 +160,41 @@ jobs:
 
       - name: Tests (full suite)
         run: npm run test:full
+
+  # The verdict, and the branch-protection requirement (settings on `main` require
+  # exactly this context: `ci`). It is ALWAYS reported, so a PR that legitimately
+  # skipped the heavy job still has a check to show. Fails closed: anything other
+  # than "quality succeeded" or "quality was skipped because nothing code-related
+  # changed" is red.
+  ci:
+    needs: [changes, quality]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Verdict
+        env:
+          CHANGES: ${{ needs.changes.result }}
+          CODE: ${{ needs.changes.outputs.code }}
+          QUALITY: ${{ needs.quality.result }}
+        run: |
+          echo "changes=$CHANGES  code=$CODE  quality=$QUALITY"
+          if [ "$CHANGES" != "success" ]; then
+            echo "::error::changed-file detection did not succeed ($CHANGES)"
+            exit 1
+          fi
+          case "$QUALITY" in
+            success)
+              echo "::notice::full suite passed" ;;
+            skipped)
+              if [ "$CODE" = "true" ]; then
+                echo "::error::the full suite was skipped even though code paths changed"
+                exit 1
+              fi
+              echo "::notice::no code paths changed - full suite not required" ;;
+            *)
+              echo "::error::the full suite ended '$QUALITY'"
+              exit 1 ;;
+          esac
