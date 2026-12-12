@@ -1,8 +1,22 @@
 # ── CI Quality Gates ─────────────────────────────────────────────────────────
 # Runs the repo's canonical quality gates (lint, type-check/build, full tests)
-# on PRs to main and pushes to main, scoped to code changes. Story tests + CSS
-# lint stay in storybook-checks.yml; visual regression in chromatic.yml; the PR
-# preview smoke in preview.yml.
+# on PRs to main and pushes to main, scoped to code changes.
+#
+# 2026-12-12 — of the nine workflows, only TWO still run automatically: this one
+# and `terraform-apply.yml` (push to main, `terraform/**` only — it is the deploy).
+# The other seven are manual, six of them parked for fast delivery today
+# (dev-throughput, hub repo `context/topics/dev-throughput/`). Each carries its own
+# reason and restore steps in its header. What that costs, and the local command
+# that stands in:
+#   • storybook-checks.yml    story project + CSS lint + component axe
+#                             → npm run test-storybook --workspace=@mandarin/frontend
+#                               (page-level axe still runs here, in test:full)
+#   • design-gates.yml        → npm run design:lint && npm run check:design-parity
+#   • rule-budget.yml         → npm run check:load
+#   • spine-foundation.yml    → npm run design-audit:foundation (never ran on a runner)
+#   • chromatic.yml           visual regression (its verdict was already pending)
+#   • preview.yml             per-PR Neon branch + Railway vars + smoke
+#   • terraform-plan.yml      was already manual before today
 #
 # Wired (canonical tables: .github/skills/quality-gates-tier-1/SKILL.md + quality-gates-tier-2/SKILL.md):
 #   • Format           → npm run format:check  (gate #1, both)
@@ -23,13 +37,14 @@
 #   • `npm test` (Tier-1 changed scope) — `vitest run --changed` diffs working
 #     tree vs local git base → 0 tests on a clean CI checkout, always green.
 #     test:full is the reliable CI gate.
-#   • Story tests + CSS lint (gates #3/#7) — already in storybook-checks.yml.
+#   • Story tests + CSS lint (gates #3/#7) — storybook-checks.yml, parked 2026-12-12;
+#     run `npm run test-storybook` locally.
 #   • Design audit (#9) — Tier-2, known pre-existing backlog (the intentional 15
 #     page-anatomy deviations ARE the S2 wave list); stays documented-only until
 #     the debt clears.
-#   • Design lint (#8) — now wired as its own DESIGN.md-only spec gate
-#     (design-gates.yml); not here because it needs no frontend build.
-#   • Chromatic visual regression / preview smoke — separate workflows.
+#   • Design lint (#8) — its own DESIGN.md-only spec gate (design-gates.yml),
+#     parked 2026-12-12; run `npm run design:lint && npm run check:design-parity`.
+#   • Chromatic visual regression / preview smoke — parked 2026-12-12.
 
 name: CI Quality Gates
 
@@ -50,6 +65,12 @@ on:
       - "package.json"
       - "package-lock.json"
       - ".github/workflows/ci.yml"
+
+# One run per ref: a second push supersedes the first instead of paying 3m14 twice.
+# Never cancels a main run — that one is the only record a direct hotfix was green.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   quality:

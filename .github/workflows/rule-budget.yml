@@ -23,21 +23,24 @@
 
 name: Rule-Surface Budget
 
+# ── PARKED 2026-12-12 (dev-throughput: a lightweight CI) ─────────────────────
+# Off the automatic path by owner decision. State it plainly, because this one
+# costs 13 s and is the cheapest gate in the repo: **nothing in CI now guards the
+# rule surface.** A `.github/**` PR that grows the always-on layer or a fan-in path
+# past its ceiling will go green. `npm run check:load` on the developer's machine
+# is the only enforcement until this is restored — and it measures LOOSER locally
+# (the numbers above explain why), so a local pass is the stronger reading.
+#
+# RESTORE: replace `workflow_dispatch:` with the `pull_request:` + `push:` blocks:
+#     on:
+#       pull_request:
+#         branches: [main]
+#         paths: [".github/**", "scripts/check-load.mjs", "package.json", ".github/workflows/rule-budget.yml"]
+#       push:
+#         branches: [main]
+#         paths: [".github/**", "scripts/check-load.mjs", "package.json", ".github/workflows/rule-budget.yml"]
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - ".github/**"
-      - "scripts/check-load.mjs"
-      - "package.json"
-      - ".github/workflows/rule-budget.yml"
-  push:
-    branches: [main]
-    paths:
-      - ".github/**"
-      - "scripts/check-load.mjs"
-      - "package.json"
-      - ".github/workflows/rule-budget.yml"
+  workflow_dispatch:
 
 jobs:
   budget:
