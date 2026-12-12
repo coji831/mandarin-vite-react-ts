@@ -24,7 +24,26 @@ forward, stop at the human gates, and report one verdict.
 **No CLI, no graph (2026-12-12).** This flow is the harness only:
 `.solar/registry.json` (roles, chains, playbooks), the `.agent.md` agents, and
 the rules in `.github/`. You are the orchestrator and nothing else is.
-`solar-governor` stays installed for `init` / `doctor`; it no longer runs a task.
+`solar-governor` is installed and may be used for `init` / `doctor` only; it
+never runs a task.
+
+**Instrumentation is OFF (2026-12-12).** Nothing here is measured, scored or
+logged beyond one ledger block:
+
+| Mechanism | State |
+| --- | --- |
+| eval battery (`solar-governor eval`) | **off** — it refuses `agent-dispatch` (`eval.py:146`), so it could never measure this flow |
+| bench / telemetry (`bench`) | **off** — same reason; no task path calls it |
+| run-cards (`.solar/runs/*.json`) | **off, and the 26 stale ones were deleted** — the CLI wrote them, nothing read them |
+| uplink (`uplink`) | **off** — `"uplink": "none"` in `.solar/config.json` |
+| context compactor (`context_tokens`) | **off** — `0` |
+| hooks (`.github/hooks/`) | **not installed** — this repo has none |
+
+Do not reintroduce any of them to "improve the harness". A later measurement
+method will be chosen deliberately; until then the cost of a chain is read from
+the session, not from a file. Do not add config keys for mechanisms that are
+off: `Config.load` ignores unknown keys, so a flag nothing reads is a trap, not
+a setting.
 
 Your ONE write is `.solar/ledger.md`. You never write a production file.
 
