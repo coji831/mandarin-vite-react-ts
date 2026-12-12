@@ -19,7 +19,7 @@
     "typecheck": "npm run typecheck --workspaces --if-present",
     "lint": "npm run lint --workspaces --if-present",
     "format": "npm run format --workspaces --if-present",
-    "format:all": "prettier --write \"docs/**\" \"apps/**\" \"packages/**\" \"scripts/**\" \"tools/**\" \".github/**\" \"*.md\" \"*.json\"",
+    "format:all": "prettier --write \"docs/**\" \"apps/**\" \"packages/**\" \"scripts/**\" \".github/**\" \"*.md\" \"*.json\"",
     "format:check": "prettier --check \"docs/**\" \"apps/**\" \"packages/**\" \"scripts/**\" \".github/**\" \"*.md\" \"*.json\"",
     "format:check:changed": "node scripts/check-format-changed.mjs",
     "cleanup:radical-content": "npx tsx scripts/cleanup-radical-content.ts",
