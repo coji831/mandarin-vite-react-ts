@@ -27,9 +27,16 @@ defines its own gate set. Row numbers are permanent; a new gate takes the next f
 | 16 | Class catalog | `npm run check:class-catalog` | the three stylesheets | classes from globals.css, components.css and animations.css |
 | 17 | Rule surface budget | `npm run check:load` | `.github/instructions/**`, `copilot-instructions.md` | instruction files and representative paths from `.github/instructions` and `agent-surface.json` |
 | 18 | Solar parity | `npm run check:solar-parity` | `.solar/commands.json`, `.solar/registry.json`, `.github/agents/` | gate commands parsed from the numbered rows of the gate tables |
+| 19 | Content seed validation | `npm run validate:radical-content; npm run validate:grammar-content; npm run validate:chengyu-content` | `content/**` | records validated from `content/radicals/radicals.json` and `content/seed/phase2/{grammar-patterns,chengyu}.json` |
+| 20 | Custom-property closure | `npm run check:closure` | `apps/frontend/src` | `var(--name)` references resolved against a declared name |
 
 Notes that cost a run when missed:
 
+- **Two scripts are deliberately NOT gates.** `check:token-values` needs `--before <rev>`: it proves a
+  migration moved a name without moving its value, which is one change's question, not every close. Run it
+  in that change. `check:reflow` is pinned red until a served-app measurement source exists (0 of 20 pages
+  carry a `story`); do not green it by editing the ledger. `check:gate-liveness` is an on-demand audit, not
+  a gate — run it after adding a check script.
 - **`check:load` is the one gate that also runs when you change a rule file, not code.** It fails when the
   always-on layer or any representative path exceeds its ceiling in `.github/agent-surface.json`, and it
   prints the full table either way. A new instruction with a broad `applyTo` is a finding on the next run.
@@ -39,32 +46,20 @@ Notes that cost a run when missed:
   `page-anatomy findings: 0 of 639 total`). The unfiltered `--full` run (`npm run design-audit`) is a
   **pinned-baseline measurement, not a gate**: it exits 1 at `219 error(s), 420 warning(s) in 639
   finding(s)` against a floor of 249/436/685, and stays out of CI on purpose.
-- **`check:system-map`**: a *generated block is stale* red is always yours — run
-  `npm run generate:system-map`. Any other red is pre-existing debt: compare against the base, never chase zero.
-- **`check:doc-links` is a ratchet against a pinned baseline, not a chase to zero.** The unresolved
-  relative links accepted as pre-existing debt are pinned by identity (`file` + `target`) in
-  `.github/doc-links-baseline.json`, whose size and `pinned` date are the record. A break that is not
-  in the baseline is red and named on its own; a baseline entry that is no longer broken is red and
-  asks you to lower the baseline; an unchanged tree is green, with the current and baseline counts on
-  one line. Re-pin deliberately with `npm run check:doc-links -- --print-baseline`, review the diff,
-  and never re-pin just to get green.
+- **`check:system-map`**: a *generated block is stale* red is always yours — run `npm run generate:system-map`.
+  Any other red is pre-existing debt: compare against the base, never chase zero.
+- **`check:doc-links` is a ratchet, not a chase to zero.** Debt is pinned by identity (`file` + `target`) in
+  `.github/doc-links-baseline.json`. A break not in the baseline is red and named on its own; a pinned entry
+  that no longer breaks is red and asks you to lower it. Re-pin deliberately with
+  `npm run check:doc-links -- --print-baseline` and review the diff — never just to get green.
 - **`check:solar-parity` is driven by the gate tables above, not by a list of its own.** It reads every
   `npm run` in a numbered row and fails when the script does not exist, when no command in
   `.solar/commands.json` runs it, or when a solar command names a script nobody has. Adding a gate here
   and forgetting the solar command is exactly the failure it catches, so it runs after every table edit.
-- **`check:gate-liveness` is an on-demand audit, not a numbered gate.** It checks that each row
-  declares a denominator and each check script is registered, which is not the class that recurs
-  (rules loading on the wrong files is), and it took 3.7 s of the 7.2 s cheap Tier-2 sweep (median of
-  three runs, 2026-11-02). The `Measures` column on rows 1-18 stays as documentation that nothing
-  enforces, so a new `scripts/check-*.mjs` can be added without a table row and no governed run will
-  notice: run `npm run check:gate-liveness` after adding one.
-- **The Tier-2 gate commands have the same fast path: `npm run gates -- <gate> <gate> ...`.** It runs a
-  `node <file>` script as that node process and every other script through `npm run`, all under one outer
-  npm invocation, and prints each gate's name, exit code and duration, with a failing gate's output under
-  it. Measured 2026-11-01: the npm wrapper is ~540 ms per invocation and 45% of a multi-gate run, so the
-  13 cheap Tier-2 commands take **16.2 s run one by one against 9.3 s**, gates unchanged; a script that
-  needs `npm run` still pays its own wrapper. It is an optimization and **never a substitute**: the rows
-  above keep the individual commands, `ci.yml` runs those, and a red sweep still names the gate that is
-  red.
+- **The Tier-2 commands share a fast path: `npm run gates -- <gate> ...`.** It runs each `node <file>` script
+  as that process and the rest through `npm run`, under one npm invocation, printing each gate's exit code
+  and duration. Measured 2026-11-01: the wrapper is ~540 ms per call, so the 13 cheap commands take **16.2 s
+  one by one against 9.3 s**, gates unchanged. `npm run gates:changed` narrows the set first. Optimization,
+  **never a substitute**: a close still runs them all.
 
 Rows 1-5, and their notes, are in `quality-gates-tier-1`.

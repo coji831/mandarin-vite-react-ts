@@ -69,6 +69,7 @@ const CLASSES = [
       "check:design-parity",
       "check:spine-parity",
       "check:class-catalog",
+      "check:closure",
       "design-audit:foundation",
     ],
   },
@@ -79,6 +80,12 @@ const CLASSES = [
     gates: ["check:load", "check:solar-parity"],
   },
   {
+    name: "content",
+    why: "seed content: the three authoring-time validators are its only gate",
+    match: (f) => f.startsWith("content/"),
+    gates: ["validate:radical-content", "validate:grammar-content", "validate:chengyu-content"],
+  },
+  {
     name: "frontend",
     why: "frontend code: lint, its three ledgers, modules, and its own tests",
     match: (f) => f.startsWith("apps/frontend/"),
@@ -87,6 +94,7 @@ const CLASSES = [
       "check:registry-stories",
       "check:page-inventory",
       "check:module-boundaries",
+      "check:closure",
       "test:changed:frontend",
     ],
   },
