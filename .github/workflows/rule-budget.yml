@@ -14,8 +14,9 @@
 #   • always_on_cap_bytes — LOOSER in CI. The cap counts the user-level
 #     `~/.copilot/instructions` layer (7,411 B on the owner's machine), which
 #     does not exist on a runner. CI therefore measures repo-controlled
-#     always-on (11,218 B) against a cap that includes a layer it cannot see,
-#     so it catches repo-side growth only and cannot fail on a user-level one.
+#     always-on (9,865 B, remeasured 2026-12-12; the earlier 11,218 predates the
+#     PR #63 rule-surface slim) against a cap that includes a layer it cannot
+#     see, so it catches repo-side growth only and cannot fail on a user-level one.
 #   • scope_fan_in_cap_bytes — LOOSER in CI for the same reason: every fan-in
 #     total is 7,411 B lower than local. It catches a new broad glob; it will
 #     not catch a path that is only over because of the user layer.
