@@ -53,9 +53,10 @@ name: CI Quality Gates
 # PR could never merge. `main` is protected with the `ci` job below as its required
 # check (set 2026-12-12), so the decision of what to build belongs INSIDE the run:
 #   changes job  → did any code path change? (~15 s, always runs)
-#   quality job  → the 2m17 heavy suite, only when `changes` says yes
+#   static/build/test jobs → the heavy suite, split so a long test run is not queued
+#                    behind a short build, and only when `changes` says yes
 #   ci job       → the single verdict, ALWAYS reported, and the required check
-# A docs-only PR therefore pays ~20 s instead of 2m17, and still reports `ci`.
+# A docs-only PR therefore pays ~20 s instead of ~2m, and still reports `ci`.
 on:
   pull_request:
     branches: [main]
@@ -117,11 +118,24 @@ jobs:
             echo "code=false" >> "$GITHUB_OUTPUT"
           fi
 
-  quality:
+  # ── The heavy suite, split so a long test run does not wait behind a short build ─────────────
+  # Measured 2026-12-12, warm: install 23 s · prisma 2 s · format 2 s · lint 7 s · typecheck 5 s ·
+  # build 18 s · tests 67 s. Serially that is ~124 s and the tests dominate it either way, so these
+  # three jobs cost the test job the same wall clock (23 + 2 + 67 ≈ 92 s) while moving everything
+  # else off its critical path.
+  #
+  # THREE jobs, not five, on purpose: each job pays its own `npm ci`, so five jobs would buy a few
+  # seconds for two more installs. The grouping is by shared prerequisite, not by concept:
+  #   static → format + lint + backend typecheck (nothing needs a build output)
+  #   build  → the workspace build, which IS the frontend typecheck
+  #   test   → the full suite
+  #
+  # What each job asserts is unchanged; only the wall clock moves. A red job still names its gate.
+  static:
     needs: changes
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
     permissions:
       contents: read
     steps:
@@ -179,19 +193,67 @@ jobs:
       - name: Type-check (backend full)
         run: npm run typecheck
 
+  build:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate Prisma client (backend)
+        run: npm run db:generate --workspace=@mandarin/backend
+        env:
+          DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
+
       - name: Type-check + build
         run: npm run build
+
+  test:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate Prisma client (backend)
+        run: npm run db:generate --workspace=@mandarin/backend
+        env:
+          DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
 
       - name: Tests (full suite)
         run: npm run test:full
 
   # The verdict, and the branch-protection requirement (settings on `main` require
   # exactly this context: `ci`). It is ALWAYS reported, so a PR that legitimately
-  # skipped the heavy job still has a check to show. Fails closed: anything other
-  # than "quality succeeded" or "quality was skipped because nothing code-related
-  # changed" is red.
+  # skipped the heavy jobs still has a check to show. Fails closed: anything other
+  # than "every heavy job succeeded" or "every heavy job was skipped because
+  # nothing code-related changed" is red.
   ci:
-    needs: [changes, quality]
+    needs: [changes, static, build, test]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -202,23 +264,29 @@ jobs:
         env:
           CHANGES: ${{ needs.changes.result }}
           CODE: ${{ needs.changes.outputs.code }}
-          QUALITY: ${{ needs.quality.result }}
+          STATIC: ${{ needs.static.result }}
+          BUILD: ${{ needs.build.result }}
+          TEST: ${{ needs.test.result }}
         run: |
-          echo "changes=$CHANGES  code=$CODE  quality=$QUALITY"
+          echo "changes=$CHANGES  code=$CODE  static=$STATIC  build=$BUILD  test=$TEST"
           if [ "$CHANGES" != "success" ]; then
             echo "::error::changed-file detection did not succeed ($CHANGES)"
             exit 1
           fi
-          case "$QUALITY" in
-            success)
-              echo "::notice::full suite passed" ;;
-            skipped)
-              if [ "$CODE" = "true" ]; then
-                echo "::error::the full suite was skipped even though code paths changed"
-                exit 1
-              fi
-              echo "::notice::no code paths changed - full suite not required" ;;
-            *)
-              echo "::error::the full suite ended '$QUALITY'"
-              exit 1 ;;
-          esac
+          for pair in "static:$STATIC" "build:$BUILD" "test:$TEST"; do
+            name="${pair%%:*}"
+            result="${pair#*:}"
+            case "$result" in
+              success)
+                echo "::notice::$name passed" ;;
+              skipped)
+                if [ "$CODE" = "true" ]; then
+                  echo "::error::$name was skipped even though code paths changed"
+                  exit 1
+                fi ;;
+              *)
+                echo "::error::$name ended '$result'"
+                exit 1 ;;
+            esac
+          done
+          echo "::notice::verdict: green"
