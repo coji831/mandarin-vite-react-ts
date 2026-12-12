@@ -124,8 +124,9 @@ jobs:
           fi
           # `rule` = run the static checks only. `scripts/` and `tools/` hold every gate script in
           # this repo and are covered by NO other check: `npm run lint` is workspace-scoped, so it
-          # never sees them, and there are no tests under either. Without this, a broken
-          # `check-*.mjs` merged silently — it would fail only the next time a human ran that gate.
+          # never sees them, and there are no tests under either. What catches a broken one is
+          # `format:check:changed`, because prettier must PARSE a file to check it — measured: a
+          # syntax error exits 2 there. Without this job such a file merged silently.
           if printf '%s\n' "$CHANGED" | grep -qE '^(scripts/|tools/|\.github/workflows/)'; then
             echo "rule=true" >> "$GITHUB_OUTPUT"
           else

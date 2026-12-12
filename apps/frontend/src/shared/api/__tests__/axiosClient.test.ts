@@ -326,7 +326,10 @@ describe("axiosClient", () => {
       expect(mock.history.get).toHaveLength(4);
       // The interceptor increments `_retryCount` on the request config it holds, so history
       // reports the value at observation time: retries 1, 2, 3 and then the capped 3 again.
-      expect(mock.history.get.map((r) => r._retryCount)).toEqual([1, 2, 3, 3]);
+      // Cast because the adapter types its history as plain `AxiosRequestConfig`, and the
+      // augmentation that adds `_retryCount` lives on the client, not the adapter.
+      const counts = mock.history.get.map((r) => (r as { _retryCount?: number })._retryCount);
+      expect(counts).toEqual([1, 2, 3, 3]);
       // 1 + 2 + 4 s of backoff, with no extra delay appended.
       expect(elapsed).toBeGreaterThanOrEqual(7000);
       expect(elapsed).toBeLessThan(9000);

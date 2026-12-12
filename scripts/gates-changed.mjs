@@ -95,6 +95,9 @@ const CLASSES = [
       "check:page-inventory",
       "check:module-boundaries",
       "check:closure",
+      // `build` IS the frontend type-check (tsc -b); without it a type error in a test file
+      // passed every local gate and was caught by CI instead — measured 2026-12-12.
+      "build",
       "test:changed:frontend",
     ],
   },
@@ -105,9 +108,15 @@ const CLASSES = [
     gates: ["lint", "typecheck", "check:module-boundaries", "test:changed:backend"],
   },
   {
+    name: "gate-tooling",
+    why: "gate scripts: prettier's parse is their only check; lint is workspace-scoped and skips them",
+    match: (f) => f.startsWith("scripts/") || f.startsWith("tools/"),
+    gates: [],
+  },
+  {
     name: "packages",
     why: "a shared package rebuilds every consumer",
-    match: (f) => f.startsWith("packages/") || f.startsWith("scripts/"),
+    match: (f) => f.startsWith("packages/"),
     gates: ["lint", "build", "test:full"],
   },
 ];
