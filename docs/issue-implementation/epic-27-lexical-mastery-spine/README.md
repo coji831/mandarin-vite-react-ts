@@ -52,7 +52,7 @@ The measured starting state (2026-12-13) that the stories must move:
 | ----- | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------- | ------- |
 | 27.1  | SRS Skill Dimension Migration             | [`story-27-1-srs-skill-dimension-migration.md`](story-27-1-srs-skill-dimension-migration.md)               | In Progress |
 | 27.2  | Word as a Subject and the Four-Dimension Set | [`story-27-2-word-subject-four-dimensions.md`](story-27-2-word-subject-four-dimensions.md)              | In Progress |
-| 27.3  | Learner Track and Append-Only History     | [`story-27-3-learner-track-and-history.md`](story-27-3-learner-track-and-history.md)                       | Planned |
+| 27.3  | Learner Track and Append-Only History     | [`story-27-3-learner-track-and-history.md`](story-27-3-learner-track-and-history.md)                       | In Progress |
 | 27.4  | Character Progress: One Writer and a Parity Proof | [`story-27-4-character-progress-single-writer.md`](story-27-4-character-progress-single-writer.md) | Planned |
 | 27.5  | HSK Counts and the Syllabus Flag          | [`story-27-5-hsk-counts-and-syllabus-flag.md`](story-27-5-hsk-counts-and-syllabus-flag.md)                 | Planned |
 | 27.6  | Word–HSK Junction: Multi-Level Tags Survive | [`story-27-6-word-hsk-junction-multilevel.md`](story-27-6-word-hsk-junction-multilevel.md)               | Planned |

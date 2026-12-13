@@ -167,3 +167,12 @@ export {
 
 // SRS skill dimensions (Epic 27)
 export { SKILL_DIMENSIONS, SKILL_DIMENSION_VALUES, SRS_ITEM_TYPES, isSkillDimension } from "./srs.js";
+
+// Learning tracks (Epic 27)
+export {
+  LEARNING_TRACKS,
+  LEARNING_TRACK_VALUES,
+  TRACK_SOURCES,
+  TRACK_SOURCE_VALUES,
+  isLearningTrack,
+} from "./learning-tracks.js";

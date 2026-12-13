@@ -21,7 +21,9 @@ import { Module, forwardRef } from "@nestjs/common";
 import { ProgressionNestController } from "./progression-nest.controller.js";
 import { ProgressionQuizBridge } from "./progression-quiz-bridge.js";
 import { ProgressionRepository } from "../repositories/ProgressionRepository.js";
+import { LearnerTrackRepository } from "../repositories/LearnerTrackRepository.js";
 import { ProgressionService } from "../services/ProgressionService.js";
+import { LearnerTrackService } from "../services/LearnerTrackService.js";
 import { SharedModule } from "../../../nest/shared/shared.module.js";
 import { GuardsModule } from "../../../nest/guards/guards.module.js";
 import { ReviewModule } from "../../review/nest/review.module.js";
@@ -47,7 +49,13 @@ import { QuizModule } from "../../quiz/nest/quiz.module.js";
       inject: [ProgressionRepository, ReadersService],
     },
     ProgressionQuizBridge,
+    { provide: LearnerTrackRepository, useFactory: () => new LearnerTrackRepository() },
+    {
+      provide: LearnerTrackService,
+      useFactory: (repository: LearnerTrackRepository) => new LearnerTrackService(repository),
+      inject: [LearnerTrackRepository],
+    },
   ],
-  exports: [ProgressionService],
+  exports: [ProgressionService, LearnerTrackService],
 })
 export class ProgressionModule {}

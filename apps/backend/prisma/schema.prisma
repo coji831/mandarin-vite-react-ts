@@ -248,6 +248,10 @@ model Character {
 model PhaseGate {
   id                 String   @id @default(uuid())
   userId             String   @unique
+  // Epic 27 (Story 27-3): the learner's chosen path. Null = not chosen yet;
+  // the goal-based router (epic 30) writes the first value. History is append-only
+  // in `LearnerTrackHistory`, never a mutable timestamp here.
+  track              String? // "fast_casual" | "standard_hsk"
   currentPhase       Int      @default(1)
   phase1Passed       Boolean  @default(false)
   phase2Passed       Boolean  @default(false)
@@ -263,6 +267,20 @@ model PhaseGate {
   updatedAt          DateTime @updatedAt
 
   @@index([userId])
+}
+
+// ── LearnerTrackHistory: append-only record of every track switch (Epic 27) ──
+// Insert-only by contract: a correction is a new row with its own `source`, never
+// an update. `previousTrack` null means the learner's first choice.
+model LearnerTrackHistory {
+  id            String   @id @default(uuid())
+  userId        String
+  track         String // "fast_casual" | "standard_hsk"
+  previousTrack String?
+  source        String   @default("manual")
+  createdAt     DateTime @default(now())
+
+  @@index([userId, createdAt])
 }
 
 // ── PinyinCombination: init × fin × tone → syllable + character mapping ──
