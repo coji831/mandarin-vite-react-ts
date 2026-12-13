@@ -70,7 +70,6 @@ const CLASSES = [
       "check:spine-parity",
       "check:class-catalog",
       "check:closure",
-      "design-audit:foundation",
     ],
   },
   {
@@ -136,7 +135,6 @@ const FAIL_OPEN = [
  */
 const KNOWN_UNRUNNABLE = {
   "check:token-values": "requires --before <rev>; exit 2 is a usage error",
-  "check:reflow": "denominator pinned at 0 (red by design) until a new measurement source exists",
 };
 
 function git(argv) {

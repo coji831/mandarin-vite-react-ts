@@ -51,7 +51,11 @@ Before writing code, the agent must gather context across four dimensions:
 ### 1.3 Existing Codebase Context
 
 - Check `apps/frontend/src/shared/components/` for reusable components (never re-implement)
-- Check `component-registry.json` for component API documentation
+- Check `component-registry.json` for **which** components exist and where they live (`importPath`) — not
+  for their API. Component APIs live in spine (`spine://components/{name}`) for shared components and in
+  the component's exported `XxxProps` for local ones; the registry stopped mirroring `props` on 2026-12-13
+  because a second copy of an API goes stale (it described 22 migrated components' retired variants for the
+  whole migration).
 - Read `DESIGN.md` for design tokens
 - Use codegraph MCP for code intelligence (faster than grep+read loops)
 

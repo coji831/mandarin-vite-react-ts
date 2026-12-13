@@ -9,7 +9,15 @@
 .side-nav {
   width: 220px;
   height: 100%;
+  /* Padding lives here, not in a `p-md` utility: at 72px the rail has to narrow it, and
+     a utility of equal specificity that lands later in the bundle would silently win. */
+  padding: var(--space-md);
   overflow-y: auto; /* rail clips/scrolls internally instead of spilling the page */
+  /* `overflow-y: auto` makes the other axis compute to `auto` too, so 3px of content
+     margin (measured: scrollWidth 73 in a 70px content box, no child's rect exceeding
+     it) grew a horizontal scrollbar in both rail widths. A vertical rail has nothing to
+     scroll sideways, and every child measures inside the box, so pin the axis shut. */
+  overflow-x: hidden;
   overscroll-behavior-y: contain; /* no wheel chaining from the rail */
   transition: width var(--transition-normal);
   /* Precision-minimal rail (Phase A B.2): muted surface + hairline divider vs
@@ -180,6 +188,12 @@
 
 /* Chevron accordion toggle (Story 22.5) — the only interactive part of the
    header that expands/collapses the group; `aria-expanded` lives here. */
+/* Desktop this is a 32x32 control (16px glyph + 8px padding). At <=768 it is hidden
+   outright — see the media query below — because its children are hidden there too, so
+   the toggle had no visible effect while still being a focusable disclosure that
+   announced a region absent from the tree. It was briefly reported as a WCAG 2.5.8
+   target-size defect at that width; the measurement said the spacing exception covered
+   it, but the control should not have existed at all, and hiding it is the smaller fix. */
 .side-nav__group-chevron-btn {
   font-family: inherit;
   background: transparent;
@@ -245,9 +259,26 @@
    Collapsed rail (desktop, via `collapsed` prop)
    =========================== */
 
+/* spine pads for a 72px rail (`--sp-size-rail-collapsed`); at 60px the aside measured
+   scrollWidth 67 and grew a stray horizontal scrollbar. 72px is the library's contract,
+   so the consumer adopts it rather than re-padding every child to save 12px.
+
+   Padding narrows to 12px here so the rail's own content box fits: 72 - 2 border - 24
+   padding = 46px, which clears the 44px figure the a11y pass measured against (the repo's
+   AA floor is `--size-touch` at 28px, so 44 is the stricter HIG/2.5.5 number — free to
+   meet here, and it removes the last 3px of hidden overflow). */
 .side-nav--collapsed {
-  width: 60px;
+  width: 72px;
+  padding: var(--space-sm);
   align-items: center;
+}
+
+.side-nav--collapsed .side-nav__link,
+.side-nav--collapsed .side-nav__group-header,
+.side-nav--collapsed .side-nav__collapse-toggle {
+  min-width: 44px;
+  min-height: 44px;
+  justify-content: center;
 }
 
 .side-nav--collapsed .side-nav__title {
@@ -283,8 +314,15 @@
 
 @media (max-width: 768px) {
   .side-nav {
-    width: 60px;
+    width: 72px;
+    padding: var(--space-sm);
     align-items: center;
+  }
+
+  .side-nav .side-nav__link,
+  .side-nav .side-nav__group-header {
+    min-width: 44px;
+    min-height: 44px;
   }
 
   .side-nav .side-nav__title {
@@ -306,9 +344,15 @@
     font-size: var(--font-lg);
   }
 
+  /* The chevron BUTTON goes with its glyph. With the children hidden at this width the
+     toggle has no visible effect, and its aria-expanded/aria-controls describe a region
+     that is not in the tree — it was a blank 16x16 focus stop announcing a disclosure
+     over nothing. Hiding it is the fix; enlarging it (the 2.5.8 reading) would have grown
+     the nav's min-content to make a dead control easier to hit. */
   .side-nav .side-nav__label,
   .side-nav .side-nav__group-children,
-  .side-nav .side-nav__group-chevron {
+  .side-nav .side-nav__group-chevron,
+  .side-nav .side-nav__group-chevron-btn {
     display: none;
   }
 }

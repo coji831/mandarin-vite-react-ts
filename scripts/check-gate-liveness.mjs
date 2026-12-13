@@ -4,7 +4,8 @@
  * check-gate-liveness.mjs - is each gate still measuring anything?
  *
  * WHY THIS EXISTS
- *   `scripts/check-reflow.mjs` printed `0/0 pass` and exited 0 for weeks. Every gate in the
+ *   `scripts/check-reflow.mjs` printed `0/0 pass` and exited 0 for weeks (it was deleted 2026-12-13,
+ *   still measuring nothing). Every gate in the
  *   numbered gate tables measured something; nothing asked whether the thing it measured was still
  *   there. A denominator that quietly reaches zero is indistinguishable from a pass, and the only
  *   reader that noticed was a human reading the output line. This gate asks
@@ -57,12 +58,6 @@ const NPM = process.platform === "win32" ? "npm.cmd" : "npm";
  */
 const EXEMPT = new Map([
   [
-    "check-reflow.mjs",
-    "probed below as PINNED DEAD instead of numbered: page stories were retired, so its selector " +
-      "yields 0 of 20 ledger entries and it has no denominator to be a gate over (its own header). " +
-      "The zero is declared in PROBES rather than left invisible here.",
-  ],
-  [
     "check-token-values.mjs",
     "not an unattended gate: it takes --before <rev> and --after <worktree> and exits 2 on a bare " +
       "invocation, so it proves one token rename inside the change that makes it. A table row would " +
@@ -95,15 +90,6 @@ const PROBES = [
     script: "check:doc-links",
     denominator: [at(/(\d+) markdown file\(s\) scanned/)],
     note: "623 scanned files is the denominator; its 128 unresolved links are pinned in the baseline",
-  },
-  {
-    script: "check:reflow",
-    denominator: [at(/(\d+) selected/), at(/(\d+)\/(\d+) pass/, 2)],
-    note: "two shapes: the dead one names what the selector yielded, the live one the rows measured",
-    pinned:
-      "dead on purpose - .github/page-inventory.json has 20 entries and 0 carrying a story, so the " +
-      "selector yields nothing (7d32983c made that zero fail closed). Cleared by the page-measurement " +
-      "batch, which restores a served-app measurement source; unpin when the denominator is non-zero.",
   },
   {
     script: "check:class-catalog",

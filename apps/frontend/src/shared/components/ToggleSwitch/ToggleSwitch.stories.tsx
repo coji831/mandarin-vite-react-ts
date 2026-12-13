@@ -1,58 +1,26 @@
 /**
- * Tokens used: --accent-fill, --surface-input, --transition-fast
- * See: DESIGN.md
+ * ToggleSwitch stories — the labelled switch. `onChange` receives the next
+ * boolean, not the event. The label is the accessible name; there is no
+ * icon-only form.
  */
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { userEvent, within } from "storybook/test";
-import { ToggleSwitch } from "./ToggleSwitch";
+import { ToggleSwitch } from "shared/components";
 
 const meta: Meta<typeof ToggleSwitch> = {
   title: "Shared/ToggleSwitch",
   component: ToggleSwitch,
   tags: ["autodocs"],
-  parameters: {
-    layout: "centered",
-  },
-  argTypes: {
-    checked: { control: "boolean" },
-    onChange: { action: "toggled" },
-    label: { control: "text" },
-  },
+  parameters: { layout: "centered" },
+  argTypes: { checked: { control: "boolean" }, disabled: { control: "boolean" } },
 };
 
 export default meta;
 type Story = StoryObj<typeof ToggleSwitch>;
 
-export const Off: Story = {
-  args: {
-    checked: false,
-    label: "Show top 20 only",
-  },
-};
+export const Default: Story = { args: { label: "Daily reminders", checked: true } };
 
-export const On: Story = {
-  args: {
-    checked: true,
-    label: "Show top 20 only",
-  },
-};
+export const Off: Story = { args: { label: "Daily reminders", checked: false } };
 
-export const WithoutLabel: Story = {
-  args: {
-    checked: false,
-    "aria-label": "Unlabeled toggle",
-  },
-};
-
-export const WithInteraction: Story = {
-  name: "ToggleSwitch — Toggle Interaction",
-  args: {
-    checked: false,
-    label: "Toggle me",
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const checkbox = canvas.getByRole("checkbox");
-    await userEvent.click(checkbox);
-  },
+export const Disabled: Story = {
+  args: { label: "Daily reminders", checked: true, disabled: true },
 };

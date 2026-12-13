@@ -51,9 +51,11 @@ describe("UserMenu", () => {
       // The amber budget is ONE primary per viewport, and it belongs to the
       // page's own task CTA — a filled Login beside a filled page CTA is two.
       renderUserMenu(guestProps);
-      expect(screen.getByRole("button", { name: "Login" }).className).not.toContain("btn-primary");
+      expect(screen.getByRole("button", { name: "Login" }).className).not.toContain(
+        "sp-btn-primary",
+      );
       expect(screen.getByRole("button", { name: "Register" }).className).not.toContain(
-        "btn-primary",
+        "sp-btn-primary",
       );
     });
 

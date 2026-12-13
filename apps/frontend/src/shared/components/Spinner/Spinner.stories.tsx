@@ -1,66 +1,59 @@
 /**
- * Spinner Component Stories
- * Reusable loading spinner with size (xs–lg) and color (primary/white) variants.
- * Tokens used: --accent-fill, --text-on-accent / color tokens
- * See: DESIGN.md
+ * Spinner stories — four sizes on the canvas and on a saturated fill, plus the
+ * labelled loading form that announces itself with `role="status"`.
  */
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Spinner } from "./Spinner";
+import { Spinner, type SpinnerProps } from "shared/components";
+
+const SIZES: NonNullable<SpinnerProps["size"]>[] = ["xs", "sm", "md", "lg"];
 
 const meta: Meta<typeof Spinner> = {
   title: "Shared/Spinner",
   component: Spinner,
   tags: ["autodocs"],
-  parameters: {
-    layout: "centered",
-  },
+  parameters: { layout: "centered" },
   argTypes: {
-    size: { control: "select", options: ["xs", "sm", "md", "lg"] },
-    color: { control: "select", options: ["primary", "white"] },
-    hidden: { control: "boolean" },
+    size: { control: "select", options: SIZES },
+    color: { control: "select", options: ["primary", "on-accent"] },
   },
 };
 
 export default meta;
 type Story = StoryObj<typeof Spinner>;
 
-/**
- * Sizes — all size variants (xs → lg) rendered together.
- */
-export const Sizes: Story = {
-  name: "Spinner — Sizes",
+export const VariantCatalog: Story = {
+  name: "Variant catalog",
   render: () => (
-    <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-      <Spinner size="xs" />
-      <Spinner size="sm" />
-      <Spinner size="md" />
-      <Spinner size="lg" />
+    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+      <div style={{ display: "flex", gap: 16, alignItems: "center" }}>
+        {SIZES.map((size) => (
+          <Spinner key={size} size={size} />
+        ))}
+      </div>
+      <div
+        style={{
+          display: "flex",
+          gap: 16,
+          alignItems: "center",
+          background: "var(--accent-fill)",
+          padding: 12,
+          borderRadius: 8,
+        }}
+      >
+        {SIZES.map((size) => (
+          <Spinner key={size} size={size} color="on-accent" />
+        ))}
+      </div>
     </div>
   ),
 };
 
-/**
- * Colors — primary (default) and white (for accent/dark surfaces).
- */
-export const Colors: Story = {
-  name: "Spinner — Colors",
-  render: () => (
-    <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-      <Spinner size="md" color="primary" />
-      <Spinner size="md" color="white" />
-    </div>
-  ),
-};
-
-/**
- * Loading — a spinner as it appears during an in-flight request.
- */
 export const Loading: Story = {
-  name: "Spinner — Loading",
+  name: "Loading — announced",
   render: () => (
-    <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-      <Spinner size="sm" />
-      <span className="font-sm text-muted">Loading…</span>
+    <div role="status" aria-live="polite" style={{ display: "flex", gap: 8, alignItems: "center" }}>
+      <Spinner size="sm" hidden />
+      <span className="font-sm">Loading your review…</span>
     </div>
   ),
 };

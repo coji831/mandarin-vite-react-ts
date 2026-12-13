@@ -14,3 +14,18 @@
      alignment for this header is a pending North Star demo decision. */
   align-items: flex-start;
 }
+
+/* The CTA slot is `shrink-0`, so without this the heading sets the row's minimum width
+   and pushes the button past the container edge. */
+.page-header > :first-child {
+  min-width: 0;
+}
+
+/* Below 768 the header stacks. Measured at 375: a 208px `shrink-0` CTA in a nowrap row
+   with a `font-3xl` heading put the button's right edge 105px past the header's, and the
+   label clipped to "Start the Blue". Wrapping gives the CTA its own line instead. */
+@media (max-width: 768px) {
+  .page-header {
+    flex-wrap: wrap;
+  }
+}

@@ -81,10 +81,10 @@ function ReviewCardPinyinInputComponent({
             {"\uD83D\uDD0A"}
           </Button>
 
-          <div className="flex-center gap-sm w-full max-w-320">
+          <div className="review-card__pinyin-row flex-center gap-sm w-full max-w-320">
             <Input
               ref={inputRef}
-              className="review-card__pinyin-input text-center bg-surface-dark-alt flex-1"
+              className="review-card__pinyin-input text-center bg-surface-dark-alt"
               placeholder={inputPlaceholder}
               value={localPinyin}
               onChange={(e) => setLocalPinyin(e.target.value)}

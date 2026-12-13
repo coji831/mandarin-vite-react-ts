@@ -114,6 +114,36 @@ function main() {
             `invalid state(s): ${invalid.join(", ")} (allowed: ${ALLOWED_STATES.join(", ")})`,
           );
         }
+
+        // 1c. every declared state exists as an export in that file.
+        //     Before 2026-12-13 this gate only checked that the FILE existed, so an
+        //     empty story or one renamed export satisfied it: it printed the state
+        //     list it had never looked for. `variant-catalog` -> `VariantCatalog`,
+        //     `with-icon` -> `WithIcon`.
+        if (typeof storyFile === "string" && storyFile.length > 0) {
+          const absPath = path.resolve(ROOT, storyFile);
+          if (fs.existsSync(absPath)) {
+            const source = fs.readFileSync(absPath, "utf-8");
+            const exported = new Set(
+              [...source.matchAll(/^\s*export\s+const\s+([A-Za-z0-9_]+)\s*:/gm)].map((m) => m[1]),
+            );
+            for (const state of states) {
+              if (invalid.includes(state)) continue;
+              const expected = state
+                .split("-")
+                .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+                .join("");
+              if (!exported.has(expected)) {
+                problems.push(
+                  `state "${state}" has no export "${expected}" in the story file` +
+                    (exported.size
+                      ? ` (found: ${[...exported].join(", ")})`
+                      : " (no story exports)"),
+                );
+              }
+            }
+          }
+        }
       }
     }
 

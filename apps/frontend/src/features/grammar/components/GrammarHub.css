@@ -48,7 +48,13 @@
   color: var(--ink-2);
 }
 
-/* Linked word/character token — clickable, opens the hub. */
+/* Linked word/character token — clickable, opens the hub.
+   `btn-base` resets `font-family: inherit` and lands later in the bundle, so the hanzi
+   face needs the compound selector to win on specificity rather than source order. */
+.grammar-hub__segment-token.btn-base {
+  font-family: var(--font-hanzi);
+}
+
 .grammar-hub__segment-token {
   padding: 0;
   color: var(--accent-ink);

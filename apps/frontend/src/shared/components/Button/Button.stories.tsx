@@ -191,7 +191,7 @@ export const InlineTextInContext: Story = {
 };
 
 /** All 17 variants rendered together for side-by-side comparison */
-export const AllVariants: Story = {
+export const VariantCatalog: Story = {
   render: () => (
     <div style={{ display: "flex", flexDirection: "column", gap: "8px", alignItems: "flex-start" }}>
       <Button variant="primary">primary</Button>

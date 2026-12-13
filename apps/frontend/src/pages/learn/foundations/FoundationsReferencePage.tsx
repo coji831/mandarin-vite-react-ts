@@ -92,7 +92,10 @@ export function FoundationsReferencePage({
           </Button>
         </PageHeader>
         <div className="flex-col">
-          <Tabs tabs={TABS_CONFIG} activeTab={activeTab} onTabChange={setActiveTab} align="center">
+          {/* `align="center"` centred five long labels in a 741px container: the bar
+              overflowed BOTH sides, and flex centring leaves the start unreachable, so the
+              first tab rendered as "ers Pinyin". Start-aligned, the bar scrolls. */}
+          <Tabs tabs={TABS_CONFIG} activeTab={activeTab} onTabChange={setActiveTab} align="start">
             {activeTab === "pinyin" && <PinyinTab />}
             {activeTab === "tones" && <TonesTab />}
             {activeTab === "strokes" && <StrokeReferenceTab />}

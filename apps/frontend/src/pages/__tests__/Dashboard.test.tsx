@@ -96,7 +96,7 @@ describe("Dashboard Page", () => {
     // The phase title is an eyebrow, not a card.
     expect(screen.getByText("The Core 300")).toBeInTheDocument();
     // Exactly one primary action on the page.
-    const primaries = document.querySelectorAll(".btn-primary");
+    const primaries = document.querySelectorAll(".sp-btn-primary");
     expect(primaries).toHaveLength(1);
   });
 

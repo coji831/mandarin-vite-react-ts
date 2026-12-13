@@ -22,7 +22,7 @@ const meta: Meta<typeof FilterChip> = {
 export default meta;
 type Story = StoryObj<typeof FilterChip>;
 
-export const Unselected: Story = {
+export const Default: Story = {
   args: {
     label: "Radical",
     selected: false,

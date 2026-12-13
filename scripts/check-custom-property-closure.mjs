@@ -31,6 +31,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -82,6 +83,39 @@ const declarations = new Map(); // name -> { file, line }
 const values = new Map(); // name -> value text (for the cycle walk)
 const references = new Map(); // name -> { file, line, fallback }
 
+// ─── Library declarations ───────────────────────────────────────────────────
+// A consumer reads names the library declares, and those are by definition not in
+// the scanned tree: `styles/spine-overrides.css` calling `var(--sp-font-hanzi)` is
+// correct, and the name lives in `@coji831/spine-tokens`. Resolve them from the
+// installed packages — the same two stylesheets `src/main.tsx` imports — so a
+// legitimate `--sp-*` read closes while a typo in that namespace still fails.
+
+const LIBRARY_SOURCES = ["@coji831/spine-tokens/spine.css", "@coji831/spine-react/style.css"];
+const libraryDeclarations = new Map(); // name -> resolved stylesheet
+const libraryMissing = [];
+
+// `require.resolve` from the app, not a relative path: it honours the packages'
+// `exports` and picks the copy the bundler picks, which is not always the hoisted
+// one (here `spine-react` installs app-local while `spine-tokens` hoists).
+const appRequire = createRequire(path.join(ROOT, "apps/frontend/package.json"));
+
+for (const spec of LIBRARY_SOURCES) {
+  let abs;
+  try {
+    abs = appRequire.resolve(spec);
+  } catch {
+    libraryMissing.push(spec);
+    continue;
+  }
+  for (const line of blankOut(fs.readFileSync(abs, "utf8")).split("\n")) {
+    if (/[{\,]\s*$/.test(line)) continue;
+    const decl = line.match(DECL_RE);
+    if (decl && !libraryDeclarations.has(decl[1])) {
+      libraryDeclarations.set(decl[1], path.relative(ROOT, abs).replace(/\\/g, "/"));
+    }
+  }
+}
+
 for (const file of files) {
   const raw = fs.readFileSync(file, "utf8");
   const isCss = file.endsWith(".css");
@@ -123,7 +157,7 @@ for (const file of files) {
 
 const unresolved = [];
 for (const [name, ref] of references) {
-  if (declarations.has(name)) continue;
+  if (declarations.has(name) || libraryDeclarations.has(name)) continue;
   unresolved.push({ name, ...ref });
 }
 unresolved.sort((a, b) => a.name.localeCompare(b.name));
@@ -175,6 +209,10 @@ console.log(
   `custom-property closure — ${SCAN_REL} (${cssCount} css, ${tsCount} ts/tsx; comments stripped)`,
 );
 console.log(`  declared      ${declarations.size}`);
+console.log(
+  `  from spine    ${libraryDeclarations.size}` +
+    (libraryMissing.length ? `  (NOT INSTALLED: ${libraryMissing.join(", ")})` : ""),
+);
 console.log(`  referenced    ${references.size}`);
 console.log(`  dangling      ${dangling.length}`);
 console.log(`  cycles        ${cycleGroups.length}`);

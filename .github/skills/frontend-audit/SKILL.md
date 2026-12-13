@@ -79,7 +79,7 @@ compliance, slop tells, elevation and z-index, so do not re-derive those by eye.
 - **Input / timer edge cases** — countdown timers have an explicit "time's up" transition; auto-submit inputs account for multi-syllable input (longer debounce or explicit submit). Per `frontend-input-handling.instructions.md`.
 - **Extraction triggers** — JSX branch >50–80 lines; new local state in a render branch; props changing together; same JSX in 2+ places; file under `components/` past ~250 lines (`large-component` advisory).
 - **Named `XxxProps`** for >2 props; data down / `onXxx` up; composition over prop-drilling.
-- **Design-system drift** — any shared-component API change (props/variants/path) or token change must update `DESIGN.md` + `.github/component-registry.json` **in the same commit**.
+- **Design-system drift** — an API, path or token change must update `DESIGN.md` + `.github/component-registry.json` in the same commit; the API lives in the TS type or spine.
 - **CSS import bypass** — no `eslint-disable-next-line no-restricted-imports` to bypass CSS import restrictions.
 - **Global CSS bleed** — no component styles leaking via global `button`/`input`/`select` resets.
 

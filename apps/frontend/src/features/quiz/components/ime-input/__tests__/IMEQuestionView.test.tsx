@@ -175,7 +175,7 @@ describe("IMEQuestionView live candidates (VisFix W6a)", () => {
     );
     // Candidate chips use the shared Chip component (interactive buttons)
     const candidateChip = screen.getByLabelText("家 — jiā — home");
-    expect(candidateChip).toHaveClass("chip");
+    expect(candidateChip).toHaveClass("sp-chip");
     expect(candidateChip.tagName).toBe("BUTTON");
     expect(screen.getByLabelText("加 — jiā — to add")).toBeInTheDocument();
     // Post-submit feedback is not shown yet.

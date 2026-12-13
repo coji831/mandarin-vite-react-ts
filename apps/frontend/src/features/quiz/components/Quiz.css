@@ -70,7 +70,7 @@
  *     honest target;
  *   - the row must be at least --size-touch (28px) to satisfy WCAG 2.5.8.
  */
-.quiz-select__options .radio-group__option {
+.quiz-select__options .sp-radio-group__option {
   min-height: var(--size-touch);
 }
 
@@ -79,7 +79,7 @@
    it, so only a `:has(:focus-visible)` descendant selector can express it.
    A utility class on the row would never match. Values are the utility's own
    (2px solid var(--focus-ring), offset 2px), so the two cannot drift apart. */
-.quiz-select__options .radio-group__option:has(.radio-group__input:focus-visible) {
+.quiz-select__options .sp-radio-group__option:has(.sp-radio-group__input:focus-visible) {
   /* The ring must land on the option ROW, while focus lands on the opacity:0,
      0x0 input inside it — so the `focus-ring-primary` utility (which targets the
      focused element itself) can never match here. A token-coloured box-shadow
@@ -92,7 +92,7 @@
    Contrast (WCAG 2.2 2.4.7). `Highlight` is the system colour reserved for
    exactly this; the pattern matches Spinner/Skeleton/ProgressBar. */
 @media (forced-colors: active) {
-  .quiz-select__options .radio-group__option:has(.radio-group__input:focus-visible) {
+  .quiz-select__options .sp-radio-group__option:has(.sp-radio-group__input:focus-visible) {
     outline-color: Highlight;
     outline-style: solid;
   }

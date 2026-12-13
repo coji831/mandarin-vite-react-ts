@@ -1,61 +1,29 @@
 /**
- * Tokens used: --gradient-success, --color-warn, --radius-pill,
- * --hairline, --space-xs
- * See: DESIGN.md
+ * ProgressBar stories — determinate, the empty form, and the indeterminate form
+ * (`value` null, where the amount is not known).
+ *
+ * Named imports keep the consumer's vocabulary: the app says `ProgressBar`,
+ * spine ships `Progress`.
  */
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { ProgressBar } from "./ProgressBar";
+import { ProgressBar } from "shared/components";
 
 const meta: Meta<typeof ProgressBar> = {
   title: "Shared/ProgressBar",
   component: ProgressBar,
   tags: ["autodocs"],
-  parameters: {
-    layout: "padded",
-  },
-  argTypes: {
-    value: { control: { type: "number", min: 0, max: 100 } },
-    threshold: { control: { type: "number", min: 0, max: 100 } },
-  },
+  parameters: { layout: "padded" },
+  argTypes: { value: { control: { type: "range", min: 0, max: 100 } } },
 };
 
 export default meta;
 type Story = StoryObj<typeof ProgressBar>;
 
-export const QuarterWay: Story = {
-  args: {
-    value: 25,
-  },
-};
-
-export const HalfWay: Story = {
-  args: {
-    value: 50,
-  },
-};
-
-export const AlmostDone: Story = {
-  args: {
-    value: 83,
-  },
-};
-
-export const Complete: Story = {
-  args: {
-    value: 100,
-  },
-};
+export const Default: Story = { args: { value: 62, label: "Lesson progress" } };
 
 export const Empty: Story = {
-  args: {
-    value: 0,
-  },
+  name: "Empty — nothing completed",
+  args: { value: 0, label: "Lesson progress" },
 };
 
-/** Pass marker — used by the sandhi drill (threshold sits inside the pill track) */
-export const WithThreshold: Story = {
-  args: {
-    value: 62,
-    threshold: 80,
-  },
-};
+export const Indeterminate: Story = { args: { value: null, label: "Loading progress" } };

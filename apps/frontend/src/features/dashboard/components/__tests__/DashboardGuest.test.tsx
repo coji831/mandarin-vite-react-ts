@@ -37,7 +37,7 @@ describe("DashboardGuest", () => {
 
   it("renders ONE primary CTA — start the Blueprint", () => {
     renderWithRouter();
-    const primaries = document.querySelectorAll(".btn-primary");
+    const primaries = document.querySelectorAll(".sp-btn-primary");
     expect(primaries).toHaveLength(1);
     expect(screen.getByRole("button", { name: "Start the Blueprint" })).toBeInTheDocument();
   });

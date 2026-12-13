@@ -29,6 +29,7 @@ export function GrammarFilterBar({
   return (
     <div className="grammar-filter-bar flex-col gap-sm">
       <SearchInput
+        label="Search grammar"
         value={search}
         onChange={onSearchChange}
         placeholder="Search grammar by keyword or pattern name..."

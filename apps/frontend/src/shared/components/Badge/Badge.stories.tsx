@@ -1,56 +1,32 @@
 /**
- * Badge Component Stories
- * Shared token pill for inline metadata labels (HSK level, tags, counts).
- * Variants: primary (bg-primary-bg/text-primary), surface (bg-surface-hover/text-primary),
- * accent (bg-primary-bg-medium/text-accent).
- * Tokens used: --color-primary-*, --surface-*, --text-*
- * See: DESIGN.md
+ * Badge stories — the three variants, at the sizes they are actually used at
+ * (a count on an icon, a label on a card corner).
  */
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Badge } from "./Badge";
+import { Badge, type BadgeVariant } from "shared/components";
+
+const VARIANTS: BadgeVariant[] = ["primary", "surface", "accent"];
 
 const meta: Meta<typeof Badge> = {
   title: "Shared/Badge",
   component: Badge,
   tags: ["autodocs"],
-  parameters: {
-    layout: "centered",
-  },
-  argTypes: {
-    variant: {
-      control: "select",
-      options: ["primary", "surface", "accent"],
-    },
-    children: { control: "text" },
-  },
+  parameters: { layout: "centered" },
+  argTypes: { variant: { control: "select", options: VARIANTS } },
 };
 
 export default meta;
 type Story = StoryObj<typeof Badge>;
 
-export const Primary: Story = {
-  args: { variant: "primary", children: "HSK 1" },
-};
-
-export const Surface: Story = {
-  args: { variant: "surface", children: "HSK 2" },
-};
-
-export const Accent: Story = {
-  args: { variant: "accent", children: "HSK 3" },
-};
-
-/**
- * VariantCatalog — all three token pill styles side by side, as used across
- * readers (primary), word-hub (surface), and phonetic-clusters (accent).
- */
 export const VariantCatalog: Story = {
-  name: "Badge — Variant Catalog",
+  name: "Variant catalog",
   render: () => (
-    <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
-      <Badge variant="primary">Primary</Badge>
-      <Badge variant="surface">Surface</Badge>
-      <Badge variant="accent">Accent</Badge>
+    <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
+      {VARIANTS.map((variant) => (
+        <Badge key={variant} variant={variant}>
+          {variant}
+        </Badge>
+      ))}
     </div>
   ),
 };

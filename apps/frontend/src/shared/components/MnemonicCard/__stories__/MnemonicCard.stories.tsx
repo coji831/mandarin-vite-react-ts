@@ -33,7 +33,7 @@ export const PictographPopulated: Story = {
   },
 };
 
-export const PictographEmpty: Story = {
+export const Empty: Story = {
   args: {
     character: "山",
     classification: "pictograph",
@@ -56,7 +56,7 @@ export const PhonoSemanticPopulated: Story = {
   },
 };
 
-export const PhonoSemanticLoading: Story = {
+export const Loading: Story = {
   args: {
     character: "河",
     classification: "phono_semantic",
@@ -117,7 +117,7 @@ export const SimpleIdeographLoading: Story = {
 
 // ── Default ───────────────────────────────────
 
-export const DefaultLayout: Story = {
+export const Default: Story = {
   args: {
     character: "猫",
     classification: null,
@@ -128,7 +128,33 @@ export const DefaultLayout: Story = {
   },
 };
 
-export const ErrorState: Story = {
+/** All four classification treatments side by side, populated. */
+export const VariantCatalog: Story = {
+  name: "Variant catalog — four classifications",
+  render: () => (
+    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+      {(
+        [
+          ["日", "pictograph", "The sun: a circle with its equator marked."],
+          ["江", "phono_semantic", "Water gives the meaning, 工 gives the sound."],
+          ["明", "compound_ideograph", "Sun and moon together: brightness."],
+          ["上", "ideograph", "A mark above a reference line: above."],
+        ] as const
+      ).map(([character, classification, story]) => (
+        <MnemonicCard
+          key={character}
+          character={character}
+          classification={classification}
+          radicalIds={[]}
+          story={story}
+          isEdited={false}
+        />
+      ))}
+    </div>
+  ),
+};
+
+export const Error: Story = {
   args: {
     character: "无",
     classification: null,

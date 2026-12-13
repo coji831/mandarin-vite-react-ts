@@ -35,7 +35,7 @@ const authedArgs = {
   logout: async () => {},
 };
 
-export const Authed: Story = {
+export const Default: Story = {
   name: "Authed — UserMenu",
   args: authedArgs,
 };

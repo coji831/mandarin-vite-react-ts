@@ -1,61 +1,30 @@
+/**
+ * SearchInput stories — the visible label is required (a magnifier glyph is not
+ * a name), and the empty form is the resting state of a filter.
+ */
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { userEvent, within } from "storybook/test";
-import { SearchInput } from "./SearchInput";
+import { SearchInput } from "shared/components";
 
 const meta: Meta<typeof SearchInput> = {
   title: "Shared/SearchInput",
   component: SearchInput,
   tags: ["autodocs"],
-  parameters: {
-    layout: "padded",
-  },
-  argTypes: {
-    value: { control: "text" },
-    onChange: { action: "changed" },
-    placeholder: { control: "text" },
-  },
+  parameters: { layout: "centered" },
+  decorators: [
+    (Story) => (
+      <div style={{ width: 320 }}>
+        <Story />
+      </div>
+    ),
+  ],
 };
 
 export default meta;
 type Story = StoryObj<typeof SearchInput>;
 
+export const Default: Story = { args: { label: "Search lessons", defaultValue: "radicals" } };
+
 export const Empty: Story = {
-  name: "SearchInput — Empty",
-  args: {
-    value: "",
-    placeholder: "Search...",
-    onChange: () => {},
-  },
-};
-
-export const WithQuery: Story = {
-  name: "SearchInput — With Query",
-  args: {
-    value: "search term",
-    placeholder: "Search...",
-    onChange: () => {},
-  },
-};
-
-export const CustomPlaceholder: Story = {
-  name: "SearchInput — Custom Placeholder",
-  args: {
-    value: "",
-    placeholder: "Type to filter...",
-    onChange: () => {},
-  },
-};
-
-export const WithInteraction: Story = {
-  name: "SearchInput — Typing Interaction",
-  args: {
-    value: "",
-    placeholder: "Search...",
-    onChange: () => {},
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const input = canvas.getByRole("textbox");
-    await userEvent.type(input, "search term");
-  },
+  name: "Empty — no query",
+  args: { label: "Search lessons", defaultValue: "" },
 };

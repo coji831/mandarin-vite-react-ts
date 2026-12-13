@@ -175,7 +175,7 @@ export const ActiveMiddle: Story = {
   },
 };
 
-export const WithLocked: Story = {
+export const Edge: Story = {
   name: "With Locked — Phase 1, Some Locked",
   args: {
     items: SAMPLE_ITEMS,
