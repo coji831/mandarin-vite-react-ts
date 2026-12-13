@@ -23,8 +23,7 @@ import {
   PageHeader,
   PageShell,
   PageStack,
-  Skeleton,
-} from "shared/components";
+  Skeleton, Icon } from "shared/components";
 import { practices_review } from "shared/constants";
 import { ProgressSummaryCard, useProgressSummary } from "features/progress";
 
@@ -49,7 +48,7 @@ function ProgressPage() {
             <ProgressSummaryCard summary={summary} />
             <Box variant="dashed" radius="lg" padding="2xl">
               <EmptyState
-                icon="star"
+                icon={<Icon name="star" />}
                 iconTone="accent"
                 title="Badges appear after your first review"
                 description="Milestone badges are not built yet. Reviewed items and masteries are what they will be counted from."
@@ -64,7 +63,7 @@ function ProgressPage() {
         ) : (
           <Box variant="dashed" radius="lg" padding="2xl">
             <EmptyState
-              icon="progress"
+              icon={<Icon name="progress" />}
               iconTone="accent"
               title="Nothing to show yet"
               description="Finish a review or a foundation section and your numbers appear here."

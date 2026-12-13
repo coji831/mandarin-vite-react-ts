@@ -129,7 +129,7 @@ export function ToneJudgmentView({
     return (
       <Box variant="dark" padding="lg" className="quiz-tone flex-col gap-md">
         <EmptyState
-          icon="quiz"
+          icon={<Icon name="quiz" />}
           title="No tone-judgment questions yet"
           description="This phase has no rule-anchored items available right now."
           action={

@@ -99,8 +99,9 @@ describe("ChengyuPage (integration + MSW)", () => {
     await waitFor(() => expect(screen.getByText("破釜沉舟")).toBeInTheDocument());
 
     // Open the theme Dropdown and pick "hypocrisy" (only 叶公好龙 carries it)
-    fireEvent.click(screen.getByRole("button", { name: "Filter by theme" }));
-    fireEvent.click(screen.getByRole("option", { name: "hypocrisy" }));
+    fireEvent.change(screen.getByRole("combobox", { name: "Filter by theme" }), {
+      target: { value: "hypocrisy" },
+    });
 
     await waitFor(() => expect(screen.getByText("叶公好龙")).toBeInTheDocument());
     expect(screen.queryByText("破釜沉舟")).not.toBeInTheDocument();

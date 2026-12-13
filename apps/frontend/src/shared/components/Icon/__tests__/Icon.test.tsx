@@ -38,8 +38,8 @@ describe("Icon", () => {
 
   it("applies size from the sanctioned range", () => {
     const { container } = render(<Icon name="play" size={16} />);
-    const svg = container.querySelector("svg");
-    expect(svg).toHaveAttribute("width", "16");
+    // spine's frame sizes by type-scale class; Lucide's own width/height is not the contract here.
+    expect(container.querySelector("svg")).toHaveClass("sp-icon--sm");
   });
 
   it("accepts an explicit aria-hidden override with a label", () => {

@@ -200,7 +200,7 @@ export function ReaderLibrary({
         )}
         <div className="reader-library w-full flex-col-center gap-lg p-2xl text-center">
           <EmptyState
-            icon="book"
+            icon={<Icon name="book" />}
             title="No passages yet"
             description="Generate your first graded reading passage tailored to your HSK level. Passages are created based on the characters and words you already know."
             action={
