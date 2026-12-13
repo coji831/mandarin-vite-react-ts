@@ -121,8 +121,8 @@
 
   /* ===== Tone Contour Colors ===== */
 
-  --tone-contour-bg: rgba(58, 58, 94, 1);
-  --tone-contour-axis: rgba(26, 26, 46, 1);
+  --md-tone-contour-bg: rgba(58, 58, 94, 1);
+  --md-tone-contour-axis: rgba(26, 26, 46, 1);
 
   /* ===== Surfaces ===== */
 
@@ -328,12 +328,16 @@
   --fw-700: 700; /* bold — display emphasis */
   --fw-800: 800; /* extrabold — hero display */
 
-  /* ===== Tone Colors (standard convention) ===== */
-  --tone-1: rgba(255, 68, 68, 1);
-  --tone-2: rgba(255, 140, 0, 1);
-  --tone-3: rgba(76, 175, 80, 1);
-  --tone-4: rgba(33, 150, 243, 1);
-  --tone-5: rgba(158, 158, 158, 1);
+  /* ===== Tone Colors — Mandarin's vocabulary, not spine's =====
+   * The SRS tone ramp is product meaning, so it lives here and nowhere else. The `md-` prefix says
+   * whose it is: spine emits only `--sp-*` (its token build fails on any other name), so a library
+   * token can never shadow this ramp. Consumers of these are Mandarin's own surfaces and the
+   * `.box-tone-*` / `.btn-tone-*` rules, never a spine component. */
+  --md-tone-1: rgba(255, 68, 68, 1);
+  --md-tone-2: rgba(255, 140, 0, 1);
+  --md-tone-3: rgba(76, 175, 80, 1);
+  --md-tone-4: rgba(33, 150, 243, 1);
+  --md-tone-5: rgba(158, 158, 158, 1);
 
   /* ===== Base Typography & Color (from index.css :root) ===== */
   font-family: var(--font-latin);
@@ -788,19 +792,19 @@ body {
    Utility: Tone Colors
    ═══════════════════════════════════════════════ */
 .tone-1 {
-  color: var(--tone-1);
+  color: var(--md-tone-1);
 }
 .tone-2 {
-  color: var(--tone-2);
+  color: var(--md-tone-2);
 }
 .tone-3 {
-  color: var(--tone-3);
+  color: var(--md-tone-3);
 }
 .tone-4 {
-  color: var(--tone-4);
+  color: var(--md-tone-4);
 }
 .tone-5 {
-  color: var(--tone-5);
+  color: var(--md-tone-5);
 }
 
 /* ═══════════════════════════════════════════════

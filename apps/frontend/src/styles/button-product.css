@@ -9,41 +9,41 @@
 /* Tone variants - Pinyin tone selection (border-2) */
 .btn-tone-1 {
   background: transparent;
-  border: 2px solid var(--tone-1);
+  border: 2px solid var(--md-tone-1);
   border-radius: var(--radius-sm);
-  color: var(--tone-1);
+  color: var(--md-tone-1);
   padding: var(--space-xs);
 }
 
 .btn-tone-2 {
   background: transparent;
-  border: 2px solid var(--tone-2);
+  border: 2px solid var(--md-tone-2);
   border-radius: var(--radius-sm);
-  color: var(--tone-2);
+  color: var(--md-tone-2);
   padding: var(--space-xs);
 }
 
 .btn-tone-3 {
   background: transparent;
-  border: 2px solid var(--tone-3);
+  border: 2px solid var(--md-tone-3);
   border-radius: var(--radius-sm);
-  color: var(--tone-3);
+  color: var(--md-tone-3);
   padding: var(--space-xs);
 }
 
 .btn-tone-4 {
   background: transparent;
-  border: 2px solid var(--tone-4);
+  border: 2px solid var(--md-tone-4);
   border-radius: var(--radius-sm);
-  color: var(--tone-4);
+  color: var(--md-tone-4);
   padding: var(--space-xs);
 }
 
 .btn-tone-5 {
   background: transparent;
-  border: 2px solid var(--tone-5);
+  border: 2px solid var(--md-tone-5);
   border-radius: var(--radius-sm);
-  color: var(--tone-5);
+  color: var(--md-tone-5);
   padding: var(--space-xs);
 }
 
