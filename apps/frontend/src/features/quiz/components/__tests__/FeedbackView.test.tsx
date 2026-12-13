@@ -67,13 +67,13 @@ describe("FeedbackView", () => {
     seed(WRONG_ANSWER);
     const { container } = render(<FeedbackView />);
 
-    const primaries = Array.from(container.querySelectorAll(".btn-primary")).map((el) =>
+    const primaries = Array.from(container.querySelectorAll(".sp-btn-primary")).map((el) =>
       (el.textContent ?? "").trim(),
     );
     expect(primaries).toHaveLength(1);
     expect(primaries[0]).toContain("Next Question");
     expect(screen.getByRole("button", { name: /Play Again/i }).className).not.toContain(
-      "btn-primary",
+      "sp-btn-primary",
     );
   });
 

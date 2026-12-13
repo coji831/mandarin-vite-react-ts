@@ -1,13 +1,16 @@
 /**
- * Button Component
- * Story 15.10: Quiz UX Polish - Shared UI Components
+ * Button — Mandarin's API on spine's button.
  *
- * Standardized button with variants (primary/secondary), sizes, and loading states.
- * Replaces scattered button styling across quiz and other features.
+ * Spine owns the frame and the thirteen generic variants. This keeps Mandarin's vocabulary whole:
+ * `tone-1..5`, `rating-again|good|easy` and `inline-text` are product meaning, so they render on a
+ * neutral spine base and repaint it from `styles/button-product.css`. That file is unlayered, so it
+ * wins over `@layer spine` without `!important`.
+ *
+ * The public API does not change, so no call site does.
  */
+import type { CSSProperties, KeyboardEvent, MouseEvent, ReactNode } from "react";
 
-import React from "react";
-import "./Button.css";
+import { Button as SpineButton } from "@coji831/spine-react";
 
 export type ButtonVariant =
   | "primary"
@@ -32,6 +35,7 @@ export type ButtonVariant =
   | "rating-good"
   | "rating-easy"
   | "inline-text";
+
 export type ButtonSize = "sm" | "md" | "lg";
 
 export type ButtonProps = {
@@ -41,29 +45,39 @@ export type ButtonProps = {
   height?: number;
   loading?: boolean;
   disabled?: boolean;
-  onClick?: (e: React.MouseEvent<HTMLButtonElement>) => void;
-  onKeyDown?: (e: React.KeyboardEvent<HTMLButtonElement>) => void;
-  onKeyUp?: (e: React.KeyboardEvent<HTMLButtonElement>) => void;
-  children: React.ReactNode;
+  onClick?: (e: MouseEvent<HTMLButtonElement>) => void;
+  onKeyDown?: (e: KeyboardEvent<HTMLButtonElement>) => void;
+  onKeyUp?: (e: KeyboardEvent<HTMLButtonElement>) => void;
+  children: ReactNode;
   className?: string;
   type?: "button" | "submit" | "reset";
-  style?: React.CSSProperties;
+  style?: CSSProperties;
   title?: string;
   "aria-label"?: string;
   "aria-selected"?: boolean;
   "aria-expanded"?: boolean;
-  /**
-   * Unavailable-but-operable state (WCAG 4.1.2 / 2.4.3): the button stays in the
-   * tab order and keeps focus, so a keyboard user is never dropped to <body> by
-   * an in-flight lock. The consumer guards its own handler — this prop never
-   * blocks activation the way the `disabled` attribute does.
-   */
   "aria-disabled"?: boolean;
   role?: string;
   id?: string;
   "aria-controls"?: string;
   "data-rating"?: string;
 };
+
+/** The nine product variants, and the neutral spine base each one repaints. */
+const PRODUCT_CLASS: Partial<Record<ButtonVariant, string>> = {
+  "tone-1": "btn-tone-1",
+  "tone-2": "btn-tone-2",
+  "tone-3": "btn-tone-3",
+  "tone-4": "btn-tone-4",
+  "tone-5": "btn-tone-5",
+  "rating-again": "btn-rating-again",
+  "rating-good": "btn-rating-good",
+  "rating-easy": "btn-rating-easy",
+  "inline-text": "btn-inline-text",
+};
+
+/** Everything else is a spine variant with the same name. */
+type SharedVariant = Exclude<ButtonVariant, keyof typeof PRODUCT_CLASS | "tone-1">;
 
 export function Button({
   variant = "primary",
@@ -76,7 +90,7 @@ export function Button({
   onKeyDown,
   onKeyUp,
   children,
-  className = "",
+  className,
   type = "button",
   style,
   title,
@@ -89,69 +103,34 @@ export function Button({
   "aria-controls": ariaControls,
   "data-rating": dataRating,
 }: ButtonProps) {
-  const isDisabled = disabled || loading;
-
-  const VARIANT_CLASSES: Record<string, string> = {
-    primary: "btn-primary",
-    secondary: "btn-secondary",
-    ghost: "btn-ghost",
-    icon: "btn-icon",
-    control: "btn-control",
-    "control-active": "btn-control-active",
-    circle: "btn-circle",
-    tag: "btn-tag",
-    "tag-active": "btn-tag-active",
-    "primary-active": "btn-primary-active",
-    tab: "btn-tab",
-    "tab-active": "btn-tab-active",
-    "tone-1": "btn-tone-1",
-    "tone-2": "btn-tone-2",
-    "tone-3": "btn-tone-3",
-    "tone-4": "btn-tone-4",
-    "tone-5": "btn-tone-5",
-    "ghost-primary": "btn-ghost-primary",
-    "rating-again": "btn-rating-again",
-    "rating-good": "btn-rating-good",
-    "rating-easy": "btn-rating-easy",
-    "inline-text": "btn-inline-text",
-  };
-
-  const buttonClass = [
-    "btn",
-    VARIANT_CLASSES[variant],
-    `btn-${size}`,
-    loading ? "btn-loading" : "",
-    className,
-  ]
-    .filter(Boolean)
-    .join(" ");
+  const product = PRODUCT_CLASS[variant];
+  const classes = [product, className].filter(Boolean).join(" ");
 
   return (
-    <button
-      type={type}
-      className={buttonClass}
+    <SpineButton
+      variant={(product ? "secondary" : variant) as SharedVariant}
+      size={size}
+      width={width}
+      height={height}
+      loading={loading}
+      disabled={disabled}
       onClick={onClick}
       onKeyDown={onKeyDown}
       onKeyUp={onKeyUp}
-      disabled={isDisabled}
-      aria-busy={loading}
+      type={type}
+      style={style}
+      title={title}
+      className={classes || undefined}
       aria-label={ariaLabel}
       aria-selected={ariaSelected}
       aria-expanded={ariaExpanded}
-      aria-disabled={ariaDisabled || undefined}
-      aria-controls={ariaControls}
-      data-rating={dataRating}
-      title={title}
+      aria-disabled={ariaDisabled}
       role={role}
       id={id}
-      style={{
-        ...(width !== undefined ? { width } : {}),
-        ...(height !== undefined ? { height } : {}),
-        ...style,
-      }}
+      aria-controls={ariaControls}
+      {...{ "data-rating": dataRating }}
     >
-      {loading && <span className="btn-content-loading op-80" aria-hidden="true" />}
-      {loading ? <span className="sr-only">{children}</span> : children}
-    </button>
+      {children}
+    </SpineButton>
   );
 }
