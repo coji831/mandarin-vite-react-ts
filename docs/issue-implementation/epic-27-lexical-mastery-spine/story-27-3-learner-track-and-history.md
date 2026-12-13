@@ -70,13 +70,13 @@ login — `null` is the only honest representation of "not chosen".
 
 ## Testing Implementation
 
-| Check | Result |
-| --- | --- |
-| `npx vitest run src/modules/progression` | 5 files / 64 tests pass (7 new) |
-| `npm test` (`packages/shared-constants`) | track constant test green |
+| Check                                          | Result                                                                                              |
+| ---------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `npx vitest run src/modules/progression`       | 5 files / 64 tests pass (7 new)                                                                     |
+| `npm test` (`packages/shared-constants`)       | track constant test green                                                                           |
 | `RUN_DB_WRITE_TESTS=1 … learner-track.test.ts` | 1/1 pass — null before choice, one row per real switch, repeat is a no-op, `currentPhase` untouched |
-| `npm run build` | exit 0 |
-| `npm run lint` | 0 errors |
+| `npm run build`                                | exit 0                                                                                              |
+| `npm run lint`                                 | 0 errors                                                                                            |
 
 The unit suite also pins the repository surface (`findTrack`, `listHistory`, `setTrack` only), so an update or
 delete path for history cannot be added without failing a test.

@@ -31,9 +31,9 @@ works without a special case. The 2021 draft keeps its recorded cumulative serie
 because the recorded 2021 table does not separate writing from recognition characters.
 
 ```js
-HSK_COUNTS["2025"].words             = [0, 300, 500, 1000, 2000, 3600, 5400, 11000, 11000, 11000]
-HSK_COUNTS["2025"].recognitionChars  = [0, 246, 371, 655, 1096, 1527, 1940, 3088, 3088, 3088]
-HSK_COUNTS["2025"].writingChars      = [0, 0, 100, 250, 400, 550, 700, 1200, 1200, 1200]
+HSK_COUNTS["2025"].words = [0, 300, 500, 1000, 2000, 3600, 5400, 11000, 11000, 11000];
+HSK_COUNTS["2025"].recognitionChars = [0, 246, 371, 655, 1096, 1527, 1940, 3088, 3088, 3088];
+HSK_COUNTS["2025"].writingChars = [0, 0, 100, 250, 400, 550, 700, 1200, 1200, 1200];
 ```
 
 Every getter reads a recorded value; `getNew*` subtracts two recorded values. There is no code path that sums
@@ -67,13 +67,13 @@ outside 0..9, and the test suite pins it.
 
 ## Testing Implementation
 
-| Check | Result |
-| --- | --- |
-| `npm test` (`packages/shared-constants`) | 4 files / 25 tests pass (13 new) |
-| Independent values | L6 words 5400, L9 11000; L6 chars 1940, L9 3088; writing 0/100/250/400/550/700/1200; L2 new words 200; 2021-draft L6 5456 |
-| `npm run build` | exit 0 |
-| `npm run lint` | 0 errors |
-| `npm run check:doc-links` | 0 new breaks |
+| Check                                    | Result                                                                                                                    |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `npm test` (`packages/shared-constants`) | 4 files / 25 tests pass (13 new)                                                                                          |
+| Independent values                       | L6 words 5400, L9 11000; L6 chars 1940, L9 3088; writing 0/100/250/400/550/700/1200; L2 new words 200; 2021-draft L6 5456 |
+| `npm run build`                          | exit 0                                                                                                                    |
+| `npm run lint`                           | 0 errors                                                                                                                  |
+| `npm run check:doc-links`                | 0 new breaks                                                                                                              |
 
 **Primary-source outcome:** the syllabus PDF was not opened (image-only; not loadable in this environment). The
 figures come from the secondary table recorded in the epic BR, whose row sums check out arithmetically. No claim

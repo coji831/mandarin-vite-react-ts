@@ -138,9 +138,12 @@ describe("one writer for CharacterProgress (Story 27-4)", () => {
 
   it("is the only module that mutates the table", () => {
     const root = path.resolve(process.cwd(), "src");
-    const mutating = /\.characterProgress\.(createMany|create|upsert|updateMany|update|deleteMany|delete)\(/;
+    const mutating =
+      /\.characterProgress\.(createMany|create|upsert|updateMany|update|deleteMany|delete)\(/;
 
-    const writers = sourceFiles(root).filter((file) => mutating.test(fs.readFileSync(file, "utf-8")));
+    const writers = sourceFiles(root).filter((file) =>
+      mutating.test(fs.readFileSync(file, "utf-8")),
+    );
 
     expect(writers.map((file) => path.relative(root, file).replace(/\\/g, "/"))).toEqual([
       "modules/review/services/RecognitionProjection.ts",

@@ -26,104 +26,113 @@ async function clean(userId: string) {
   await prisma.characterProgress.deleteMany({ where: { userId } });
 }
 
-describe.skipIf(!db.available || !writesAllowed)("CharacterProgress projection (Story 27-4, DB)", () => {
-  const review = new ReviewService(new ReviewRepository());
-  const progression = new ProgressionService(new ProgressionRepository());
-  let USER = "";
+describe.skipIf(!db.available || !writesAllowed)(
+  "CharacterProgress projection (Story 27-4, DB)",
+  () => {
+    const review = new ReviewService(new ReviewRepository());
+    const progression = new ProgressionService(new ProgressionRepository());
+    let USER = "";
 
-  beforeAll(async () => {
-    const user = await prisma.user.upsert({
-      where: { email: USER_EMAIL },
-      update: {},
-      create: { email: USER_EMAIL, passwordHash: "not-a-real-hash" },
-      select: { id: true },
-    });
-    USER = user.id;
-  });
-
-  afterAll(async () => {
-    await clean(USER);
-    await prisma.user.deleteMany({ where: { email: USER_EMAIL } });
-    await disconnectDatabase();
-  });
-
-  it("projects one row per character, equal to a fresh recomputation", async () => {
-    await clean(USER);
-
-    const link = await prisma.wordCharacter.findFirst({ select: { wordId: true } });
-    if (!link) throw new Error("seed data missing: no WordCharacter rows");
-
-    const characters = await prisma.wordCharacter.findMany({
-      where: { wordId: link.wordId },
-      select: { characterId: true },
+    beforeAll(async () => {
+      const user = await prisma.user.upsert({
+        where: { email: USER_EMAIL },
+        update: {},
+        create: { email: USER_EMAIL, passwordHash: "not-a-real-hash" },
+        select: { id: true },
+      });
+      USER = user.id;
     });
 
-    await review.recordRating(USER, {
-      itemType: "word",
-      itemId: link.wordId,
-      rating: "good",
-      skillDimension: "digital_recognition",
-    });
-    await review.recordRating(USER, {
-      itemType: "word",
-      itemId: link.wordId,
-      rating: "again",
-      skillDimension: "digital_recognition",
+    afterAll(async () => {
+      await clean(USER);
+      await prisma.user.deleteMany({ where: { email: USER_EMAIL } });
+      await disconnectDatabase();
     });
 
-    const stored = await prisma.characterProgress.findMany({ where: { userId: USER } });
-    expect(stored).toHaveLength(characters.length);
-    expect(stored.every((row) => row.confidence > 0)).toBe(true);
+    it("projects one row per character, equal to a fresh recomputation", async () => {
+      await clean(USER);
 
-    const sourceRows = await prisma.srsCardState.findMany({
-      where: {
-        userId: USER,
+      const link = await prisma.wordCharacter.findFirst({ select: { wordId: true } });
+      if (!link) throw new Error("seed data missing: no WordCharacter rows");
+
+      const characters = await prisma.wordCharacter.findMany({
+        where: { wordId: link.wordId },
+        select: { characterId: true },
+      });
+
+      await review.recordRating(USER, {
         itemType: "word",
-        skillDimension: "digital_recognition",
         itemId: link.wordId,
-      },
-      select: { studyCount: true, correctCount: true, lapses: true, nextReview: true, intervalDays: true },
+        rating: "good",
+        skillDimension: "digital_recognition",
+      });
+      await review.recordRating(USER, {
+        itemType: "word",
+        itemId: link.wordId,
+        rating: "again",
+        skillDimension: "digital_recognition",
+      });
+
+      const stored = await prisma.characterProgress.findMany({ where: { userId: USER } });
+      expect(stored).toHaveLength(characters.length);
+      expect(stored.every((row) => row.confidence > 0)).toBe(true);
+
+      const sourceRows = await prisma.srsCardState.findMany({
+        where: {
+          userId: USER,
+          itemType: "word",
+          skillDimension: "digital_recognition",
+          itemId: link.wordId,
+        },
+        select: {
+          studyCount: true,
+          correctCount: true,
+          lapses: true,
+          nextReview: true,
+          intervalDays: true,
+        },
+      });
+      const recomputed = recomputeCharacterProgress(sourceRows);
+
+      for (const row of stored) {
+        expect({
+          studyCount: row.studyCount,
+          correctCount: row.correctCount,
+          confidence: row.confidence,
+          nextReview: row.nextReview,
+          currentDelay: row.currentDelay,
+          lapseCount: row.lapseCount,
+        }).toEqual(recomputed);
+      }
     });
-    const recomputed = recomputeCharacterProgress(sourceRows);
 
-    for (const row of stored) {
-      expect({
-        studyCount: row.studyCount,
-        correctCount: row.correctCount,
-        confidence: row.confidence,
-        nextReview: row.nextReview,
-        currentDelay: row.currentDelay,
-        lapseCount: row.lapseCount,
-      }).toEqual(recomputed);
-    }
-  });
+    it("leaves the projection untouched for a non-recognition dimension", async () => {
+      const before = await prisma.characterProgress.findMany({
+        where: { userId: USER },
+        orderBy: { characterId: "asc" },
+      });
+      const link = await prisma.wordCharacter.findFirst({ select: { wordId: true } });
 
-  it("leaves the projection untouched for a non-recognition dimension", async () => {
-    const before = await prisma.characterProgress.findMany({
-      where: { userId: USER },
-      orderBy: { characterId: "asc" },
-    });
-    const link = await prisma.wordCharacter.findFirst({ select: { wordId: true } });
+      await review.recordRating(USER, {
+        itemType: "word",
+        itemId: link!.wordId,
+        rating: "easy",
+        skillDimension: "audio_spoken",
+      });
 
-    await review.recordRating(USER, {
-      itemType: "word",
-      itemId: link!.wordId,
-      rating: "easy",
-      skillDimension: "audio_spoken",
+      const after = await prisma.characterProgress.findMany({
+        where: { userId: USER },
+        orderBy: { characterId: "asc" },
+      });
+
+      expect(after).toEqual(before);
     });
 
-    const after = await prisma.characterProgress.findMany({
-      where: { userId: USER },
-      orderBy: { characterId: "asc" },
+    it("makes the character-count gate see a non-zero learned count", async () => {
+      const gate = await progression.checkCharacterCountGate(USER);
+
+      const learned = Number(/Characters learned: (\d+)/.exec(gate.details ?? "")?.[1] ?? "0");
+      expect(learned).toBeGreaterThan(0);
     });
-
-    expect(after).toEqual(before);
-  });
-
-  it("makes the character-count gate see a non-zero learned count", async () => {
-    const gate = await progression.checkCharacterCountGate(USER);
-
-    const learned = Number(/Characters learned: (\d+)/.exec(gate.details ?? "")?.[1] ?? "0");
-    expect(learned).toBeGreaterThan(0);
-  });
-});
+  },
+);

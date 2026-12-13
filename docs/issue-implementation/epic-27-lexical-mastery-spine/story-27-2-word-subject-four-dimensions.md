@@ -48,7 +48,7 @@ so the four existing item types behave exactly as before.
 `@mandarin/shared-constants` so epics 35/36/38 read the same strings as the API, and `SRS_ITEM_TYPES` names
 `word` beside the four Phase-1 types.
 
-**Deliberate AC amendment:** `"word"` is *not* added to the `getReviewItems` SRS-prefetch list yet. That list
+**Deliberate AC amendment:** `"word"` is _not_ added to the `getReviewItems` SRS-prefetch list yet. That list
 keys rows as `${itemType}:${itemId}`, which would collapse four dimension rows into one — a latent bug. The
 list gains `"word"` in the story that builds word review items (27.8 / epic 35), together with a
 dimension-aware key. Recorded here rather than shipped as a defect.
@@ -68,13 +68,13 @@ bad dimension fails with the same error shape and never reaches Prisma.
 
 ## Testing Implementation
 
-| Check | Result |
-| --- | --- |
-| `npx vitest run src/modules/review` | 3 files / 32 tests pass (4 new rating cases) |
-| `npm test` (`packages/shared-constants`) | 2 files / 9 tests pass |
+| Check                                                | Result                                                                                                                   |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `npx vitest run src/modules/review`                  | 3 files / 32 tests pass (4 new rating cases)                                                                             |
+| `npm test` (`packages/shared-constants`)             | 2 files / 9 tests pass                                                                                                   |
 | `RUN_DB_WRITE_TESTS=1 … srs-word-dimensions.test.ts` | 3/3 pass — recognition untouched by an audio rating, four rows coexist, duplicate `null` → P2002; synthetic rows deleted |
-| `npm run build` | exit 0 |
-| `npm run lint` | 0 errors |
+| `npm run build`                                      | exit 0                                                                                                                   |
+| `npm run lint`                                       | 0 errors                                                                                                                 |
 
 The DB proof is opt-in (`RUN_DB_WRITE_TESTS=1`) because the integration helper forbids pointing write tests at
 the dev database; it ran once against the dev database under a synthetic userId and cleaned up.

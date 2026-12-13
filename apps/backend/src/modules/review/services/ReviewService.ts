@@ -12,7 +12,11 @@ import type { Tone } from "@prisma/client";
 import { prisma } from "../../../shared/infrastructure/database/client.js";
 import { stripToneMarks, shuffleArray } from "../../../shared/utils/contentUtils.js";
 import { normalizeTone, stripToneAndDigits } from "@mandarin/shared-utils";
-import { SKILL_DIMENSION_VALUES, SKILL_DIMENSIONS, isSkillDimension } from "@mandarin/shared-constants";
+import {
+  SKILL_DIMENSION_VALUES,
+  SKILL_DIMENSIONS,
+  isSkillDimension,
+} from "@mandarin/shared-constants";
 import { projectWordRecognition } from "./RecognitionProjection.js";
 import type {
   ContentItem,
@@ -409,7 +413,11 @@ export class ReviewService {
         `Failed to record rating: source must be one of '${validSources.join("', '")}'`,
       );
     }
-    if (skillDimension !== undefined && skillDimension !== null && !isSkillDimension(skillDimension)) {
+    if (
+      skillDimension !== undefined &&
+      skillDimension !== null &&
+      !isSkillDimension(skillDimension)
+    ) {
       throw new Error(
         `Failed to record rating: skillDimension must be one of '${SKILL_DIMENSION_VALUES.join("', '")}'`,
       );

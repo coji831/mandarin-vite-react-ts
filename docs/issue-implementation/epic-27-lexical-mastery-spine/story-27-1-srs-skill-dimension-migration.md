@@ -82,16 +82,16 @@ is unavailable until the applied-file edit is reconciled.
 
 ## Testing Implementation
 
-| Check                                       | Result                                                                                     |
-| ------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `npx prisma validate`                       | schema valid                                                                                |
-| `npx prisma migrate deploy`                 | `20261213225000_add_srs_skill_dimension` applied (31 migrations found)                      |
-| `npx vitest run src/modules/review`         | 3 files / 28 tests pass                                                                     |
-| `tests/integration/srs-skill-dimension.test.ts` | 3/3 pass — index has `NULLS NOT DISTINCT`, column nullable, 3-column key gone           |
+| Check                                                   | Result                                                                           |
+| ------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `npx prisma validate`                                   | schema valid                                                                     |
+| `npx prisma migrate deploy`                             | `20261213225000_add_srs_skill_dimension` applied (31 migrations found)           |
+| `npx vitest run src/modules/review`                     | 3 files / 28 tests pass                                                          |
+| `tests/integration/srs-skill-dimension.test.ts`         | 3/3 pass — index has `NULLS NOT DISTINCT`, column nullable, 3-column key gone    |
 | Behavioural proof (direct Prisma, temp script, deleted) | duplicate dimension → P2002; duplicate `NULL` → P2002; second dimension coexists |
-| `npm run build` (both workspaces)           | exit 0                                                                                      |
-| `npm run lint`                              | 0 errors (29 pre-existing warnings)                                                         |
-| `npm run test:full` (backend)               | **60 files / 694 tests pass**                                                               |
+| `npm run build` (both workspaces)                       | exit 0                                                                           |
+| `npm run lint`                                          | 0 errors (29 pre-existing warnings)                                              |
+| `npm run test:full` (backend)                           | **60 files / 694 tests pass**                                                    |
 
 **The P0-1 coverage ledger moved with the code.** `src/nest/guards/__tests__/optional-auth-coverage.test.ts`
 pins each optional-`userId` declaration by file and line. Adding lines above `findByUserAndTypes` and

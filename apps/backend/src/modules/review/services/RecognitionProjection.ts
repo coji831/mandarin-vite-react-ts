@@ -45,7 +45,8 @@ export function recomputeCharacterProgress(rows: RecognitionSourceRow[]): Charac
     studyCount,
     correctCount,
     confidence: studyCount > 0 ? correctCount / studyCount : 0,
-    nextReview: rows.length > 0 ? new Date(Math.min(...rows.map((row) => row.nextReview.getTime()))) : null,
+    nextReview:
+      rows.length > 0 ? new Date(Math.min(...rows.map((row) => row.nextReview.getTime()))) : null,
     currentDelay: rows.length > 0 ? Math.min(...rows.map((row) => row.intervalDays)) : null,
     lapseCount: rows.reduce((total, row) => total + row.lapses, 0),
   };
@@ -78,7 +79,13 @@ export async function projectWordRecognition(
         skillDimension: SKILL_DIMENSIONS.DIGITAL_RECOGNITION,
         itemId: { in: containingWords.map((link) => link.wordId) },
       },
-      select: { studyCount: true, correctCount: true, lapses: true, nextReview: true, intervalDays: true },
+      select: {
+        studyCount: true,
+        correctCount: true,
+        lapses: true,
+        nextReview: true,
+        intervalDays: true,
+      },
     });
 
     const projection = recomputeCharacterProgress(sourceRows);

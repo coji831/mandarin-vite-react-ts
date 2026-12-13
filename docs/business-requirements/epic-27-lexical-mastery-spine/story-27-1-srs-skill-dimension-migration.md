@@ -41,8 +41,9 @@ migration is hand-edited and then proven by an empty `prisma migrate diff`.
       keep their existing signatures valid for every current caller. _Verify: no caller changes behaviour; the
       repository suite passes unedited._
 - [ ] The migration applies and the reversal is proven on a scratch database. _Verify: `prisma migrate deploy`;
-      the reversal (hand-written down SQL or `prisma migrate reset`) recorded with its run; `prisma migrate
-      diff --from-migrations --to-schema-datamodel` with a shadow database prints "No difference detected"._
+      the reversal (hand-written down SQL or `prisma migrate reset`) recorded with its run;
+      `prisma migrate diff --from-migrations --to-schema-datamodel` with a shadow database prints "No
+      difference detected"._
 - [x] The full backend suite is green before and after, with identical file/test counts. _Verify: both
       readings recorded in the implementation doc._
 - [x] `ReviewItem` is byte-identical after the migration. _Verify: the schema block is untouched in the diff._

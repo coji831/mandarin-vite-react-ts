@@ -79,12 +79,12 @@ database — pre-existing dev accounts, unrelated to this change and not touched
 
 ## Testing Implementation
 
-| Check | Result |
-| --- | --- |
-| `word-hsk-level-seed.test.ts` (data only) | 3/3 pass — 11,042 unique pairs, 白 keeps [1,3], every word tagged 1–9 |
-| `npx prisma migrate deploy` | `20261213232000_word_hsk_level_composite_pk` applied |
-| `npx tsx prisma/seed.ts` | completed; derived rebuild wrote the junction |
-| `verify-seed-counts.ts` | `WordHskLevel 11042 ✅` (all other counts match except the pre-existing `User` drift) |
-| DB read | `w_00006` → levels `1,3` |
-| `npm run build` | exit 0 |
-| `npm run lint` | 0 errors |
+| Check                                     | Result                                                                                |
+| ----------------------------------------- | ------------------------------------------------------------------------------------- |
+| `word-hsk-level-seed.test.ts` (data only) | 3/3 pass — 11,042 unique pairs, 白 keeps [1,3], every word tagged 1–9                 |
+| `npx prisma migrate deploy`               | `20261213232000_word_hsk_level_composite_pk` applied                                  |
+| `npx tsx prisma/seed.ts`                  | completed; derived rebuild wrote the junction                                         |
+| `verify-seed-counts.ts`                   | `WordHskLevel 11042 ✅` (all other counts match except the pre-existing `User` drift) |
+| DB read                                   | `w_00006` → levels `1,3`                                                              |
+| `npm run build`                           | exit 0                                                                                |
+| `npm run lint`                            | 0 errors                                                                              |

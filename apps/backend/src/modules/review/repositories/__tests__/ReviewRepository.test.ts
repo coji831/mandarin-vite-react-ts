@@ -32,8 +32,9 @@ vi.mock("../../../../shared/infrastructure/database/client.js", () => {
   return {
     prisma: {
       srsCardState,
-      $transaction: vi.fn(async (callback: (tx: { srsCardState: typeof srsCardState }) => unknown) =>
-        callback({ srsCardState }),
+      $transaction: vi.fn(
+        async (callback: (tx: { srsCardState: typeof srsCardState }) => unknown) =>
+          callback({ srsCardState }),
       ),
     },
   };

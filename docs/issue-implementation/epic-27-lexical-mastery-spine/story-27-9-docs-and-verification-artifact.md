@@ -25,17 +25,17 @@ No production code. The epic's evidence, collected as command output rather than
 
 The artifact records, each with the command or query behind it:
 
-| Reading | Value |
-| --- | --- |
-| Migrations applied | 4 (`skill_dimension`, `learner_track`, `word_hsk_composite_pk`, `study_tags`) |
-| `NULLS NOT DISTINCT` | duplicate `null` insert → **P2002**; second dimension coexists |
-| Four dimensions | audio leaves recognition's counts/interval/date unchanged |
-| Projection parity | stored `CharacterProgress` == `recomputeCharacterProgress(rows)` |
-| Word count at L6 / L9 | 5,400 / 11,000 (was 17,034 at L6) |
-| Junction rows | 11,042 = 10,943 distinct + 99 multi-level; 白 → L1+L3 |
-| Study tags | 100 handwriting (0 outside L1–2) / 200 ranks / 100 anchors |
-| Character labels | 2,971 vs the 3,088 ceiling → 117 short, carried forward |
-| Primary source | not opened; secondary table only, stated as such |
+| Reading               | Value                                                                         |
+| --------------------- | ----------------------------------------------------------------------------- |
+| Migrations applied    | 4 (`skill_dimension`, `learner_track`, `word_hsk_composite_pk`, `study_tags`) |
+| `NULLS NOT DISTINCT`  | duplicate `null` insert → **P2002**; second dimension coexists                |
+| Four dimensions       | audio leaves recognition's counts/interval/date unchanged                     |
+| Projection parity     | stored `CharacterProgress` == `recomputeCharacterProgress(rows)`              |
+| Word count at L6 / L9 | 5,400 / 11,000 (was 17,034 at L6)                                             |
+| Junction rows         | 11,042 = 10,943 distinct + 99 multi-level; 白 → L1+L3                         |
+| Study tags            | 100 handwriting (0 outside L1–2) / 200 ranks / 100 anchors                    |
+| Character labels      | 2,971 vs the 3,088 ceiling → 117 short, carried forward                       |
+| Primary source        | not opened; secondary table only, stated as such                              |
 
 ## Architecture Integration
 

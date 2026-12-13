@@ -31,7 +31,10 @@ level, and the branch says so.
 if ((await this.repository.countKnownCharacters(userId)) > 0) {
   const links = await this.repository.findWordCharacters(wordIds);
   const knownCharacterIds = new Set(
-    await this.repository.findKnownCharacterIds(userId, links.map((l) => l.characterId)),
+    await this.repository.findKnownCharacterIds(
+      userId,
+      links.map((l) => l.characterId),
+    ),
   );
   return deriveKnownWordIds(links, knownCharacterIds);
 }
@@ -78,12 +81,12 @@ must be known — so a disagreement can only be the strictness of one word, neve
 
 ## Testing Implementation
 
-| Check | Result |
-| --- | --- |
-| `npx vitest run src/modules/readers` | 4 files / 54 tests pass (7 new) |
+| Check                                               | Result                                                    |
+| --------------------------------------------------- | --------------------------------------------------------- |
+| `npx vitest run src/modules/readers`                | 4 files / 54 tests pass (7 new)                           |
 | `RUN_DB_WRITE_TESTS=1 … reader-known-words.test.ts` | 2/2 — projected word marked known; cold learner reports 0 |
-| `npm run build` | exit 0 |
-| `npm run lint` | 0 errors |
+| `npm run build`                                     | exit 0                                                    |
+| `npm run lint`                                      | 0 errors                                                  |
 
 The unit suite pins the branch: with recognition rows the segmenter is never consulted, and with none the
 derived level answers — so a future edit cannot silently restore the static-level path as the default.
