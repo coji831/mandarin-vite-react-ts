@@ -43,7 +43,7 @@ review flow's behaviour.
   1,800). It is exported from the shared-constants barrel and **consumed nowhere in `apps/`**, so the rebase
   must either name a consumer or scope itself to the constant.
 - **The 100-character handwriting subset is derived, not invented.** The syllabus carries a
-  *characters (writing)* column distinct from *characters (recognition)*: 0 at L1, 100 at L2, 1,200 across all
+  _characters (writing)_ column distinct from _characters (recognition)_: 0 at L1, 100 at L2, 1,200 across all
   bands. `is_hsk_handwriting_subset = true` is a projection of that list; this epic scopes it to the L1–2
   hundred and hands the remaining 1,100 to the writing surface (epic 36).
 
@@ -74,18 +74,18 @@ router that writes `track` (30); any user-visible surface.
 > The binding text is [epic-27.md](../../planning/epics/epic-27.md) (the per-epic file wins over the
 > [roadmap row](../../planning/epics-25-49.md); here they agree). Amendment **A27**
 > ([epics-25-49.md](../../planning/epics-25-49.md)) overrides the epic body and adds two premises:
-> *"re-verify the per-level counts against the official syllabus PDF (the audit could not load it), and drop
-> any residual '2026 revision' language — there is no further revision."*
+> _"re-verify the per-level counts against the official syllabus PDF (the audit could not load it), and drop
+> any residual '2026 revision' language — there is no further revision."_
 >
 > **Measured against the tree on 2026-12-13, and against a secondary rendering of the syllabus:**
 >
-> | Premise A27 names        | Measured result                                                                                                                                                                                                                              |
-> | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-> | Per-level counts         | The tree's [hsk-word-counts.js](../../../packages/shared-constants/src/hsk-word-counts.js) matches the **2021 draft** exactly (500/1,272/2,245/3,245/4,316/5,456; chars 300/600/900/1,200/1,500/1,800). The 2025 syllabus differs at every band. |
-> | The 3,088 / 10,943 pair  | `3,088` is corroborated as the syllabus's L7–9 cumulative **recognition** character total. `10,943` is not a syllabus figure: it is 11,092 corpus rows minus 149 multi-level duplicates, and it is **57 short of the syllabus's 11,000 words**.  |
-> | "2026 revision" language | One occurrence in the entire tree, inside A27's own text. No code, seed, or `content/` file carries it. The BR rule is therefore a writing rule: say **"2025-syllabus aligned"**, never "2026 revision".                                        |
-> | "149 valid multi-level tags" | Measured: 139 duplicated words, 149 extra rows — **99** are genuine distinct-level tags and **50** are same-level duplicates at a different `hskNo`. The widened junction's correct size is **11,042** rows, so the epic's "149 preserved" is an overstatement of 50.          |
-> | Handwriting subset of 100 | Derived: the syllabus's *characters (writing)* column is 0 at L1 and 100 at L2. The 100 is the syllabus's own L1–2 writing list, not a product guess.                                                                                        |
+> | Premise A27 names            | Measured result                                                                                                                                                                                                                                                       |
+> | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+> | Per-level counts             | The tree's [hsk-word-counts.js](../../../packages/shared-constants/src/hsk-word-counts.js) matches the **2021 draft** exactly (500/1,272/2,245/3,245/4,316/5,456; chars 300/600/900/1,200/1,500/1,800). The 2025 syllabus differs at every band.                      |
+> | The 3,088 / 10,943 pair      | `3,088` is corroborated as the syllabus's L7–9 cumulative **recognition** character total. `10,943` is not a syllabus figure: it is 11,092 corpus rows minus 149 multi-level duplicates, and it is **57 short of the syllabus's 11,000 words**.                       |
+> | "2026 revision" language     | One occurrence in the entire tree, inside A27's own text. No code, seed, or `content/` file carries it. The BR rule is therefore a writing rule: say **"2025-syllabus aligned"**, never "2026 revision".                                                              |
+> | "149 valid multi-level tags" | Measured: 139 duplicated words, 149 extra rows — **99** are genuine distinct-level tags and **50** are same-level duplicates at a different `hskNo`. The widened junction's correct size is **11,042** rows, so the epic's "149 preserved" is an overstatement of 50. |
+> | Handwriting subset of 100    | Derived: the syllabus's _characters (writing)_ column is 0 at L1 and 100 at L2. The 100 is the syllabus's own L1–2 writing list, not a product guess.                                                                                                                 |
 >
 > **Numbers recorded from the 2025 syllabus** (secondary rendering of the official table; new / cumulative
 > per band):
@@ -179,7 +179,7 @@ This epic is divided into stories based on the following approach:
   after any dimension-aware code would mean two migrations instead of one, and the `NULLS NOT DISTINCT`
   question has to be answered before a single row is written against it.
 - **27.2 is the contract on top of the migration.** It declares `itemType: "word"`, the closed dimension set
-  and the write path; its AC2 integration test is the only place the four-dimension claim is *proved* rather
+  and the write path; its AC2 integration test is the only place the four-dimension claim is _proved_ rather
   than asserted. 27.1 without 27.2 is a schema change with no caller; 27.2 without 27.1 cannot exist.
 - **27.3 and 27.4 are independent of 27.2** and of each other, and are sequenced after it only so the epic
   has one schema band per milestone. 27.3 adds a nullable column and a log table; 27.4 adds a writer and
@@ -199,17 +199,17 @@ Each story is independently committable on the epic branch; together they satisf
 
 **Story table.**
 
-| Story | Scope                                                                                                                       | AC                  | Depends on     | Status  | Close criterion                                                                                     |
-| ----- | --------------------------------------------------------------------------------------------------------------------------- | ------------------- | -------------- | ------- | --------------------------------------------------------------------------------------------------- |
-| 27-1  | `skillDimension String?`, 4-column unique with `NULLS NOT DISTINCT`, repository signatures, additive migration                | AC1                 | —              | Completed | applies on a scratch DB; empty `migrate diff`; suite parity before/after                        |
-| 27-2  | `itemType: "word"`, `SKILL_DIMENSIONS` closed set, dimension-aware upsert, review-queue type list                              | AC2                 | 27-1           | Completed | integration test: four rows coexist, a write to one leaves the others byte-identical              |
-| 27-3  | `PhaseGate.track` (nullable) + `LearnerTrackHistory` append-only + a service with no UI                                        | boundary            | 27-1           | Completed | history is insert-only (no update/delete path); `null` reads as "not chosen", never as a default      |
-| 27-4  | `CharacterProgress` written only by `digital_recognition`; projection recomputation; the two dead gates unblocked             | AC6                 | 27-1, 27-2     | Completed | parity test after an arbitrary rating sequence; no other module writes the table; gates return > 0    |
-| 27-5  | Count utility rewritten as new/cumulative pairs; 2025 + 2021-draft sets; `HSK_SYLLABUS` from config; primary-source record     | AC3 (arithmetic)    | —              | Completed | `getCumulative*` returns 300…5,400 / 246…3,088 / 0…1,200; no double-sum; flag default documented     |
-| 27-6  | `WordHskLevel @@id([wordId, hskLevel])`, generator preserves the 99 multi-level tags, 50 same-level dups resolved, manifest + verifier, delta named | AC3 (multi-level)   | 27-5           | Completed | junction holds 11,042 rows; 白 keeps L1+L3; reconciliation table reproduces in the artifact             |
-| 27-7  | Character per-level labels, 3,088 ceiling, `is_hsk_handwriting_subset` (100), `casual_spoken_rank` (200), `is_foundational_anchor` | AC4, AC5            | 27-6           | Completed | exactly 100 flagged with resolvable stroke reference; rank is the top 200 by `frequencyRank`          |
-| 27-8  | `ProgressionService.computeKnownWordRatio` + `ReadersService.computeKnownWordIds` read the recognition dimension              | AC6 (consumer)      | 27-2, 27-4     | Completed | same learner yields the same answer in library and gate; no Phase-3 regression in the suite           |
-| 27-9  | BR/impl pair, as-built record, the verification artifact (migration shape, 3,088/11,000/10,943 arithmetic, parity proof)      | close               | all            | Completed | links resolve; system map regenerated; no invented numbers                                            |
+| Story | Scope                                                                                                                                               | AC                | Depends on | Status    | Close criterion                                                                                    |
+| ----- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- | ---------- | --------- | -------------------------------------------------------------------------------------------------- |
+| 27-1  | `skillDimension String?`, 4-column unique with `NULLS NOT DISTINCT`, repository signatures, additive migration                                      | AC1               | —          | Completed | applies on a scratch DB; empty `migrate diff`; suite parity before/after                           |
+| 27-2  | `itemType: "word"`, `SKILL_DIMENSIONS` closed set, dimension-aware upsert, review-queue type list                                                   | AC2               | 27-1       | Completed | integration test: four rows coexist, a write to one leaves the others byte-identical               |
+| 27-3  | `PhaseGate.track` (nullable) + `LearnerTrackHistory` append-only + a service with no UI                                                             | boundary          | 27-1       | Completed | history is insert-only (no update/delete path); `null` reads as "not chosen", never as a default   |
+| 27-4  | `CharacterProgress` written only by `digital_recognition`; projection recomputation; the two dead gates unblocked                                   | AC6               | 27-1, 27-2 | Completed | parity test after an arbitrary rating sequence; no other module writes the table; gates return > 0 |
+| 27-5  | Count utility rewritten as new/cumulative pairs; 2025 + 2021-draft sets; `HSK_SYLLABUS` from config; primary-source record                          | AC3 (arithmetic)  | —          | Completed | `getCumulative*` returns 300…5,400 / 246…3,088 / 0…1,200; no double-sum; flag default documented   |
+| 27-6  | `WordHskLevel @@id([wordId, hskLevel])`, generator preserves the 99 multi-level tags, 50 same-level dups resolved, manifest + verifier, delta named | AC3 (multi-level) | 27-5       | Completed | junction holds 11,042 rows; 白 keeps L1+L3; reconciliation table reproduces in the artifact        |
+| 27-7  | Character per-level labels, 3,088 ceiling, `is_hsk_handwriting_subset` (100), `casual_spoken_rank` (200), `is_foundational_anchor`                  | AC4, AC5          | 27-6       | Completed | exactly 100 flagged with resolvable stroke reference; rank is the top 200 by `frequencyRank`       |
+| 27-8  | `ProgressionService.computeKnownWordRatio` + `ReadersService.computeKnownWordIds` read the recognition dimension                                    | AC6 (consumer)    | 27-2, 27-4 | Completed | same learner yields the same answer in library and gate; no Phase-3 regression in the suite        |
+| 27-9  | BR/impl pair, as-built record, the verification artifact (migration shape, 3,088/11,000/10,943 arithmetic, parity proof)                            | close             | all        | Completed | links resolve; system map regenerated; no invented numbers                                         |
 
 ## Acceptance Criteria
 
@@ -217,8 +217,9 @@ Each story is independently committable on the epic branch; together they satisf
       legacy writer for Phase-1 item types; no existing review flow changes behaviour; the full suite is green
       before and after the migration. _Verify: the migration applies on a scratch database with
       `prisma migrate deploy`; the reversal (hand-written down SQL or `prisma migrate reset`) is recorded with
-      the run; the suite's file/test counts are identical on both sides; `prisma migrate diff
-      --from-migrations --to-schema-datamodel` (shadow database) prints "No difference detected"._
+      the run; the suite's file/test counts are identical on both sides;
+      `prisma migrate diff --from-migrations --to-schema-datamodel` (shadow database) prints "No difference
+      detected"._
 - [x] **AC2 — A word holds four independent dimensions.** Writing `audio_spoken` for a word leaves the
       `digital_recognition` row's `intervalDays`, `nextReview` and `studyCount` unchanged, and all four rows
       coexist for one `(userId, "word", wordId)`. _Verify: a DB-backed integration test that inserts four
@@ -403,7 +404,7 @@ Each story is independently committable on the epic branch; together they satisf
   released 2025-11-15, effective 2025-11-18, trial exam 2026-01-31, speaking compulsory from L3, full rollout
   incomplete as of July 2026. Row sums were verified arithmetically in this epic's Phase 0.
 - **Unverified:** the primary syllabus PDF (image-only; the 2026 audit could not load it). The per-level
-  *writing* list (the 100) is a count, not a transcription. Story 27.5 records the primary-source attempt and
+  _writing_ list (the 100) is a count, not a transcription. Story 27.5 records the primary-source attempt and
   its outcome; nothing here claims the PDF was read.
 
 ## Implementation notes
@@ -421,16 +422,16 @@ Each story is independently committable on the epic branch; together they satisf
   BM-3.
 - **Deferrals and their receivers** (Phase 0 gate: nothing deferred is homeless):
 
-  | Deferred item                                             | Receiver                                                    |
-  | --------------------------------------------------------- | ----------------------------------------------------------- |
-  | The 1,100 writing characters above L2                     | Epic 36 (writing surface) — content arrives via epic 28      |
-  | The 57-word corpus delta against the syllabus's 11,000    | Epic 28 (content completion)                                |
-  | Track-weighted queue composition reading `track`          | Epics 35, 38                                                |
-  | The goal-based router that writes the first `track` value | Epic 30                                                     |
-  | P3→4 gate calibration once the ratio is measurable        | Epic 35 (A28)                                               |
-  | L7–9 label surface and HSK exam-prep framing              | Epic 46 (consumes the rebased data)                         |
-  | A settings surface for the syllabus flag, if one lands    | Epic 30                                                     |
-  | FSRS scheduling over the four dimensions                  | Epics 34, 45                                                |
+  | Deferred item                                             | Receiver                                                |
+  | --------------------------------------------------------- | ------------------------------------------------------- |
+  | The 1,100 writing characters above L2                     | Epic 36 (writing surface) — content arrives via epic 28 |
+  | The 57-word corpus delta against the syllabus's 11,000    | Epic 28 (content completion)                            |
+  | Track-weighted queue composition reading `track`          | Epics 35, 38                                            |
+  | The goal-based router that writes the first `track` value | Epic 30                                                 |
+  | P3→4 gate calibration once the ratio is measurable        | Epic 35 (A28)                                           |
+  | L7–9 label surface and HSK exam-prep framing              | Epic 46 (consumes the rebased data)                     |
+  | A settings surface for the syllabus flag, if one lands    | Epic 30                                                 |
+  | FSRS scheduling over the four dimensions                  | Epics 34, 45                                            |
 
 - **Gates at close:** Tier 1 on every story commit; Tier 2 plus `backend-audit` at epic close; the
   verification artifact at `verification-artifacts/epic-27-lexical-mastery-spine.md` (gitignored — the

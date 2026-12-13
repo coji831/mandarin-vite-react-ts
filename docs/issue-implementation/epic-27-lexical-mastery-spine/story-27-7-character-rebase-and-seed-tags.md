@@ -50,12 +50,12 @@ rather than 200 round trips.
 
 Measured `content/seed/phase2/character-hsk-levels.json`:
 
-| Figure | Value |
-| --- | --- |
-| Labelled characters | **2,971** |
-| Syllabus recognition ceiling (2025) | **3,088** |
-| Gap | **117** |
-| Distribution | L1 300 · L2 299 · L3 300 · L4 301 · L5 300 · L6 300 · L7 1,171 |
+| Figure                              | Value                                                          |
+| ----------------------------------- | -------------------------------------------------------------- |
+| Labelled characters                 | **2,971**                                                      |
+| Syllabus recognition ceiling (2025) | **3,088**                                                      |
+| Gap                                 | **117**                                                        |
+| Distribution                        | L1 300 · L2 299 · L3 300 · L4 301 · L5 300 · L6 300 · L7 1,171 |
 
 The corpus cannot be relabelled to the 2025 per-level counts from the tree: the syllabus character list lives
 in the image-only PDF that was not transcribed, and the current labels are the 2021-derived unique set (2,971 —
@@ -94,11 +94,11 @@ epic 36/28. Relabelling without the syllabus list would invent level assignments
 
 ## Testing Implementation
 
-| Check | Result |
-| --- | --- |
-| `study-tags-seed.test.ts` (files only) | derivation pinned: 100 L1–2 by rank, ranks 1..200, anchors = first 100 |
-| `word-hsk-level-seed.test.ts` | still green (7 tests across both files) |
-| `npx tsx prisma/seed.ts` | step 34 reports 100 / 200 / 100 |
-| DB read | `{handwriting:100, outsideL12:0, ranked:200, anchors:100, top:w_00001}` |
-| `npm run build` | exit 0 |
-| `npm run lint` | 0 errors |
+| Check                                  | Result                                                                  |
+| -------------------------------------- | ----------------------------------------------------------------------- |
+| `study-tags-seed.test.ts` (files only) | derivation pinned: 100 L1–2 by rank, ranks 1..200, anchors = first 100  |
+| `word-hsk-level-seed.test.ts`          | still green (7 tests across both files)                                 |
+| `npx tsx prisma/seed.ts`               | step 34 reports 100 / 200 / 100                                         |
+| DB read                                | `{handwriting:100, outsideL12:0, ranked:200, anchors:100, top:w_00001}` |
+| `npm run build`                        | exit 0                                                                  |
+| `npm run lint`                         | 0 errors                                                                |

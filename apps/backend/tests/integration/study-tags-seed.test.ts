@@ -43,7 +43,9 @@ const words: WordRow[] = JSON.parse(fs.readFileSync(path.join(CONTENT, "words.js
 const characterTags: CharacterTags = JSON.parse(
   fs.readFileSync(path.join(CONTENT, "character-tags.json"), "utf-8"),
 );
-const wordTags: WordTags = JSON.parse(fs.readFileSync(path.join(CONTENT, "word-tags.json"), "utf-8"));
+const wordTags: WordTags = JSON.parse(
+  fs.readFileSync(path.join(CONTENT, "word-tags.json"), "utf-8"),
+);
 
 function byFrequency<T extends { frequencyRank: number | null }>(rows: T[]): T[] {
   return [...rows].sort((a, b) => {
@@ -65,7 +67,9 @@ describe("study tags (Story 27-7)", () => {
   });
 
   it("derives the subset from frequencyRank within L1-2, not by arbitrary ids", () => {
-    const expected = byFrequency(characters.filter((row) => row.hskLevel === 1 || row.hskLevel === 2))
+    const expected = byFrequency(
+      characters.filter((row) => row.hskLevel === 1 || row.hskLevel === 2),
+    )
       .slice(0, 100)
       .map((row) => row.id);
 

@@ -23,15 +23,15 @@ schema cannot say so.
 
 **Measured on 2026-12-13**, which sharpens the epic's premise:
 
-| Figure                                            | Value  |
-| ------------------------------------------------- | ------ |
-| Source entries (`content/seed/phase1/hsk-words.json`) | 11,092 |
-| Distinct words                                    | 10,943 |
-| Words appearing more than once                    | 139    |
-| Extra rows                                        | 149    |
-| — of which genuine distinct-level tags            | **99** |
-| — of which same-level duplicates (`hskNo` differs) | **50** |
-| Distinct `(word, level)` pairs                    | **11,042** |
+| Figure                                                | Value      |
+| ----------------------------------------------------- | ---------- |
+| Source entries (`content/seed/phase1/hsk-words.json`) | 11,092     |
+| Distinct words                                        | 10,943     |
+| Words appearing more than once                        | 139        |
+| Extra rows                                            | 149        |
+| — of which genuine distinct-level tags                | **99**     |
+| — of which same-level duplicates (`hskNo` differs)    | **50**     |
+| Distinct `(word, level)` pairs                        | **11,042** |
 
 So the epic's "149 duplicate `wordId`s preserved as valid multi-level tags" is 50 rows too generous: 50 extras
 are the same word listed twice at one level (地 at L1 twice; 干 at L1 twice; 长 at L2 twice), which is a source

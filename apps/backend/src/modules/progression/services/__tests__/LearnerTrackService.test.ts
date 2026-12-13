@@ -19,7 +19,9 @@ describe("LearnerTrackService (Epic 27 / Story 27-3)", () => {
     repository = {
       findTrack: vi.fn().mockResolvedValue(null),
       listHistory: vi.fn().mockResolvedValue([]),
-      setTrack: vi.fn().mockResolvedValue({ changed: true, track: "standard_hsk", previousTrack: null }),
+      setTrack: vi
+        .fn()
+        .mockResolvedValue({ changed: true, track: "standard_hsk", previousTrack: null }),
     };
     service = new LearnerTrackService(repository as never);
   });

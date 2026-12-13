@@ -20,7 +20,9 @@ interface HskRow {
   hskLevel: number;
 }
 
-const words: WordRow[] = JSON.parse(fs.readFileSync(path.join(CONTENT, "phase2/words.json"), "utf-8"));
+const words: WordRow[] = JSON.parse(
+  fs.readFileSync(path.join(CONTENT, "phase2/words.json"), "utf-8"),
+);
 const junction: HskRow[] = JSON.parse(
   fs.readFileSync(path.join(CONTENT, "phase2/word-hsk-levels.json"), "utf-8"),
 );

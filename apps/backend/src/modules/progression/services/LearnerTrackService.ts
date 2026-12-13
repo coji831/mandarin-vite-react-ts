@@ -13,7 +13,10 @@ import {
   TRACK_SOURCES,
   isLearningTrack,
 } from "@mandarin/shared-constants";
-import { LearnerTrackRepository, type TrackChangeResult } from "../repositories/LearnerTrackRepository.js";
+import {
+  LearnerTrackRepository,
+  type TrackChangeResult,
+} from "../repositories/LearnerTrackRepository.js";
 import type { LearnerTrackHistory } from "@prisma/client";
 
 export class LearnerTrackService {

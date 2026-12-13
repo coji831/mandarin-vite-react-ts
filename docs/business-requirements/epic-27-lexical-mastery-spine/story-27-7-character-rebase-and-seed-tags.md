@@ -24,8 +24,8 @@ Three separate claims currently live only in documents:
 - **The character ceiling is 3,088.** The corpus holds a 2021-derived level label per character, and nothing
   reconciles the labels with the syllabus's cumulative recognition counts (246 / 371 / 655 / 1,096 / 1,527 /
   1,940 / 3,088).
-- **A learner writes a hundred characters before anything else.** The syllabus publishes a *characters
-  (writing)* column beside the recognition column: 0 at L1, 100 at L2, 1,200 across all bands. The 100 is
+- **A learner writes a hundred characters before anything else.** The syllabus publishes a _characters
+  (writing)_ column beside the recognition column: 0 at L1, 100 at L2, 1,200 across all bands. The 100 is
   therefore a real, derived list — not a product guess — but the repo has no flag for it and no stroke
   reference to point at.
 - **"Casual spoken" and "foundational" are ordering hints.** Both are derivable from data already in the repo
@@ -36,8 +36,8 @@ would be unindexable or unversioned, and the composers in 35 and 38 filter on al
 
 **The stroke reference is the hard part.** Stroke vectors are not in the repo: `CharacterStroke` fetches them
 from `hanzi-writer-data` on jsDelivr at runtime, and the package is not installed. `unihan-strokes.json` holds
-glyph → stroke count only. A "valid stroke-vector reference" therefore means *the glyph resolves in the stroke
-data source*, and the seed must validate that claim without a network call — or the AC must say it does not.
+glyph → stroke count only. A "valid stroke-vector reference" therefore means _the glyph resolves in the stroke
+data source_, and the seed must validate that claim without a network call — or the AC must say it does not.
 
 ## Acceptance Criteria
 
@@ -78,12 +78,12 @@ data source*, and the seed must validate that claim without a network call — o
   `isFoundationalAnchor` marks the first 100 of that ordering. Both data files carry a `derivedFrom` string,
   and the seed validates the sets before writing.
 - **Character labels: measured, not relabelled.**
-- **Two boxes stay open, deliberately.** (1) *Labels reconcile with the 2025 per-level counts* — impossible
+- **Two boxes stay open, deliberately.** (1) _Labels reconcile with the 2025 per-level counts_ — impossible
   without the syllabus character list; measured at 2,971 labelled vs 3,088 and carried to epic 36/28.
-  (3) *Every flagged glyph resolves in the stroke data source* — no offline stroke-vector source exists in the
+  (3) _Every flagged glyph resolves in the stroke data source_ — no offline stroke-vector source exists in the
   repo (`hanzi-writer-data` is fetched from a CDN at runtime), so that reference check needs a network call the
   seed does not make.
- The corpus holds **2,971** labels (L1 300 · L2 299 · L3 300 ·
+  The corpus holds **2,971** labels (L1 300 · L2 299 · L3 300 ·
   L4 301 · L5 300 · L6 300 · L7 1,171) against the 2025 ceiling of **3,088** — a **117-character gap**. The
   syllabus list needed to relabel is image-only and was not transcribed, so relabelling carries forward to
   **epic 36** (writing surface) with content completion in **epic 28**. Recorded rather than faked.

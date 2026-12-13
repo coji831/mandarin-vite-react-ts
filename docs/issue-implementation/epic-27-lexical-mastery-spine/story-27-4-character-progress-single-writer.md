@@ -79,12 +79,12 @@ sums, and the DB test compares the stored row to `recomputeCharacterProgress` fi
 
 ## Testing Implementation
 
-| Check | Result |
-| --- | --- |
-| `npx vitest run src/modules/review` | 4 files / 39 tests pass (incl. one-writer source scan) |
+| Check                                                          | Result                                                                                            |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `npx vitest run src/modules/review`                            | 4 files / 39 tests pass (incl. one-writer source scan)                                            |
 | `RUN_DB_WRITE_TESTS=1 … character-progress-projection.test.ts` | 3/3 pass — one row per character, stored == recomputed, audio leaves it untouched, count gate > 0 |
-| `npm run build` | exit 0 |
-| `npm run lint` | 0 errors |
+| `npm run build`                                                | exit 0                                                                                            |
+| `npm run lint`                                                 | 0 errors                                                                                          |
 
 The one-writer check is a source scan over `src/**` for `.characterProgress.(create|upsert|update|delete…)`; it
 asserts the only match is `RecognitionProjection.ts`, so a second writer fails a test rather than a review.
