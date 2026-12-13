@@ -56,6 +56,44 @@ function upsertCreate(data: SrsUpsertData) {
   };
 }
 
+/**
+ * Write one scheduling row inside an existing transaction.
+ *
+ * A dimension row uses the atomic compound-key upsert; the legacy (`null`) row
+ * cannot, because Prisma's compound-unique input types the nullable member as
+ * `string` and rejects `null`.
+ */
+async function writeWithin(
+  tx: Prisma.TransactionClient,
+  userId: string,
+  itemType: string,
+  itemId: string,
+  data: SrsUpsertData,
+  skillDimension: string | null,
+): Promise<SrsCardState> {
+  if (skillDimension !== null) {
+    return tx.srsCardState.upsert({
+      where: {
+        userId_itemType_itemId_skillDimension: { userId, itemType, itemId, skillDimension },
+      },
+      update: upsertUpdate(data),
+      create: { userId, itemType, itemId, skillDimension, ...upsertCreate(data) },
+    });
+  }
+
+  const existing = await tx.srsCardState.findFirst({
+    where: { userId, itemType, itemId, skillDimension: null },
+  });
+
+  if (existing) {
+    return tx.srsCardState.update({ where: { id: existing.id }, data: upsertUpdate(data) });
+  }
+
+  return tx.srsCardState.create({
+    data: { userId, itemType, itemId, skillDimension: null, ...upsertCreate(data) },
+  });
+}
+
 export class ReviewRepository {
   async findDueItems(
     userId: string,
@@ -184,20 +222,15 @@ export class ReviewRepository {
     itemId: string,
     data: SrsUpsertData,
     skillDimension: string | null = null,
+    afterWrite?: (tx: Prisma.TransactionClient) => Promise<void>,
   ): Promise<SrsCardState> {
-    if (skillDimension === null) {
+    if (skillDimension === null || afterWrite) {
       return prisma.$transaction(async (tx) => {
-        const existing = await tx.srsCardState.findFirst({
-          where: { userId, itemType, itemId, skillDimension: null },
-        });
-
-        if (existing) {
-          return tx.srsCardState.update({ where: { id: existing.id }, data: upsertUpdate(data) });
+        const row = await writeWithin(tx, userId, itemType, itemId, data, skillDimension);
+        if (afterWrite) {
+          await afterWrite(tx);
         }
-
-        return tx.srsCardState.create({
-          data: { userId, itemType, itemId, skillDimension: null, ...upsertCreate(data) },
-        });
+        return row;
       });
     }
 

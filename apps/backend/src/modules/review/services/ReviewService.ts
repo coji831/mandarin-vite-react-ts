@@ -12,7 +12,8 @@ import type { Tone } from "@prisma/client";
 import { prisma } from "../../../shared/infrastructure/database/client.js";
 import { stripToneMarks, shuffleArray } from "../../../shared/utils/contentUtils.js";
 import { normalizeTone, stripToneAndDigits } from "@mandarin/shared-utils";
-import { SKILL_DIMENSION_VALUES, isSkillDimension } from "@mandarin/shared-constants";
+import { SKILL_DIMENSION_VALUES, SKILL_DIMENSIONS, isSkillDimension } from "@mandarin/shared-constants";
+import { projectWordRecognition } from "./RecognitionProjection.js";
 import type {
   ContentItem,
   IReviewRepository,
@@ -439,6 +440,9 @@ export class ReviewService {
     // If "again", it's marked as incorrect (doesn't increment correctCount)
     const correctCount = (current?.correctCount || 0) + (rating !== "again" ? 1 : 0);
 
+    const projectsRecognition =
+      itemType === "word" && skillDimension === SKILL_DIMENSIONS.DIGITAL_RECOGNITION;
+
     await this.reviewRepository.upsert(
       userId,
       itemType,
@@ -452,6 +456,9 @@ export class ReviewService {
         source: source || "viewed",
       },
       skillDimension ?? null,
+      projectsRecognition
+        ? (tx) => projectWordRecognition(tx, { userId, wordId: itemId })
+        : undefined,
     );
 
     return { nextReview, intervalDays, studyCount: (current?.studyCount || 0) + 1 };

@@ -1,6 +1,6 @@
 ---
 purpose: "Give CharacterProgress exactly one writer — the recognition dimension — and prove the projection agrees with a recomputation"
-status: planned
+status: in-progress
 last-verified: 2026-12-13
 type: story
 ---
