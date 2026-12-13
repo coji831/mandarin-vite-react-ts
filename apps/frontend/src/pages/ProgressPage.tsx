@@ -23,7 +23,9 @@ import {
   PageHeader,
   PageShell,
   PageStack,
-  Skeleton, Icon } from "shared/components";
+  Skeleton,
+  Icon,
+} from "shared/components";
 import { practices_review } from "shared/constants";
 import { ProgressSummaryCard, useProgressSummary } from "features/progress";
 

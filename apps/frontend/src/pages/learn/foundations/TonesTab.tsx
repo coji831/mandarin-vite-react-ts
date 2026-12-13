@@ -27,7 +27,6 @@ import type { PinyinTonesPool } from "features/foundations";
 
 import "./TonesTab.css";
 
-
 export function TonesTab() {
   const [data, setData] = useState<PinyinTonesPool | null>(null);
   const [loadingPinyin, setLoadingPinyin] = useState<string | null>(null);

@@ -93,7 +93,6 @@
   right: var(--space-sm);
 }
 
-
 /* ─── Empty State ─── */
 .content-grid__empty {
   min-height: 200px;
