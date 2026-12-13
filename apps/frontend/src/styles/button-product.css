@@ -1,0 +1,146 @@
+/**
+ * Button product variants — Mandarin's, never spine's.
+ *
+ * `tone-1..5`, `rating-again|good|easy` and `inline-text` are product meaning. Spine owns the frame
+ * (`.sp-btn`) and the thirteen generic variants; these rules only repaint the base. Unlayered, so they
+ * win over `@layer spine` without `!important`. Rating rules come from the hand-off copy at
+ * spine/migration/mandarin/Button.rating.css.
+ */
+/* Tone variants - Pinyin tone selection (border-2) */
+.btn-tone-1 {
+  background: transparent;
+  border: 2px solid var(--md-tone-1);
+  border-radius: var(--radius-sm);
+  color: var(--md-tone-1);
+  padding: var(--space-xs);
+}
+
+.btn-tone-2 {
+  background: transparent;
+  border: 2px solid var(--md-tone-2);
+  border-radius: var(--radius-sm);
+  color: var(--md-tone-2);
+  padding: var(--space-xs);
+}
+
+.btn-tone-3 {
+  background: transparent;
+  border: 2px solid var(--md-tone-3);
+  border-radius: var(--radius-sm);
+  color: var(--md-tone-3);
+  padding: var(--space-xs);
+}
+
+.btn-tone-4 {
+  background: transparent;
+  border: 2px solid var(--md-tone-4);
+  border-radius: var(--radius-sm);
+  color: var(--md-tone-4);
+  padding: var(--space-xs);
+}
+
+.btn-tone-5 {
+  background: transparent;
+  border: 2px solid var(--md-tone-5);
+  border-radius: var(--radius-sm);
+  color: var(--md-tone-5);
+  padding: var(--space-xs);
+}
+
+.btn-tone-1:hover:not(:disabled) {
+  background: var(--surface-light-8);
+}
+
+.btn-tone-2:hover:not(:disabled) {
+  background: var(--surface-light-8);
+}
+
+.btn-tone-3:hover:not(:disabled) {
+  background: var(--surface-light-8);
+}
+
+.btn-tone-4:hover:not(:disabled) {
+  background: var(--surface-light-8);
+}
+
+.btn-tone-5:hover:not(:disabled) {
+  background: var(--surface-light-8);
+}
+
+/* ═══════════════════════════════════════════════
+   Inline-Text — flows inline with surrounding text
+   Self-contained: no dependency on .btn or .btn-base
+   ═══════════════════════════════════════════════ */
+.btn-inline-text {
+  /* Reset — self-contained, no dependency on btn-base */
+  display: inline;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  min-width: unset;
+  min-height: unset;
+  border-radius: 0;
+  transition: none;
+
+  /* Visual: dotted underline for unknown-word affordance */
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 2px;
+  text-decoration-color: var(--edge-control);
+}
+
+.btn-inline-text:hover {
+  color: var(--accent-ink);
+  text-decoration-style: solid;
+  text-decoration-color: var(--accent-ink);
+}
+
+.btn-inline-text:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* Rating variants - SRS feedback buttons */
+.btn-rating-again {
+  background: transparent;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-sm);
+  padding: var(--space-sm);
+}
+
+.btn-rating-again:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--color-error) calc(var(--status-tint) * 100%), transparent);
+  color: var(--color-error);
+}
+
+.btn-rating-good {
+  background: transparent;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-sm);
+  padding: var(--space-sm);
+}
+
+.btn-rating-good:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--color-warn) calc(var(--status-tint) * 100%), transparent);
+  color: var(--color-warn);
+}
+
+.btn-rating-easy {
+  background: transparent;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-sm);
+  padding: var(--space-sm);
+}
+
+.btn-rating-easy:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--color-success) calc(var(--status-tint) * 100%), transparent);
+  color: var(--color-success);
+}

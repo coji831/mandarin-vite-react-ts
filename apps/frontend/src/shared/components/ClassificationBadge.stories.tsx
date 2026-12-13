@@ -38,6 +38,19 @@ const meta: Meta<typeof ClassificationBadge> = {
 export default meta;
 type Story = StoryObj<typeof ClassificationBadge>;
 
+const TYPES = ["pictograph", "phono_semantic", "compound_ideograph", "ideograph"] as const;
+
+export const VariantCatalog: Story = {
+  name: "Variant catalog — all four types",
+  render: () => (
+    <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
+      {TYPES.map((classification) => (
+        <ClassificationBadge key={classification} classification={classification} />
+      ))}
+    </div>
+  ),
+};
+
 export const Pictograph: Story = {
   args: {
     classification: "pictograph",
@@ -69,7 +82,7 @@ export const PictographWithEtymology: Story = {
   },
 };
 
-export const NullClassification: Story = {
+export const Edge: Story = {
   args: {
     classification: null,
   },

@@ -1,6 +1,6 @@
 {
   "description": "Mandarin-Vite-React-TS shared component registry. The agent MUST check this before creating any UI structure. Do not invent components not listed here.",
-  "scope": "Catalogs shared presentational components AND registered feature/domain components (e.g. CharacterHub, HubMnemonicSection, TreeRootNode, BranchNode, PhoneticFamilyNode, ClusterCard, ConstituentCharacterChips) documented in their feature docs/design.md. Other feature containers (components that call hooks/services) live in feature folders only. (Architect decision D1)",
+  "scope": "Catalogs shared presentational components AND registered feature/domain components (e.g. CharacterHub, HubMnemonicSection, TreeRootNode, BranchNode, PhoneticFamilyNode, ClusterCard, ConstituentCharacterChips) documented in their feature docs/design.md. Other feature containers (components that call hooks/services) live in feature folders only. (Architect decision D1) Component APIs are deliberately NOT mirrored here, and a `props` block must not be re-added: for the 22 components that moved to @coji831/spine-react the source is spine (`spine://components/{name}`) plus the exported TS types, and for local components it is the component's own props interface. A second copy of an API is a copy that goes stale — these blocks did, describing retired variants and renamed props for the whole migration. What IS machine-checked here is `importPath` and `storybook` (`npm run check:registry-stories`); all 40 `props` blocks were removed 2026-12-13.",
   "version": "1.0",
   "components": {
     "Box": {
@@ -9,46 +9,6 @@
       "storybook": {
         "storyFile": "apps/frontend/src/shared/components/Box/Box.stories.tsx",
         "states": ["variant-catalog"]
-      },
-      "props": {
-        "variant": {
-          "type": "enum",
-          "values": [
-            "dark",
-            "dark-alt",
-            "dark-accent",
-            "dark-accent-primary",
-            "surface",
-            "elevated",
-            "error",
-            "card",
-            "divider",
-            "header",
-            "dashed",
-            "chip",
-            "item",
-            "pass",
-            "fail",
-            "tone-1",
-            "tone-2",
-            "tone-3",
-            "tone-4",
-            "tone-5"
-          ],
-          "default": "dark"
-        },
-        "padding": {
-          "type": "enum",
-          "values": ["none", "xs", "sm", "md", "lg", "xl", "2xl"],
-          "default": "none"
-        },
-        "as": {
-          "type": "elementType",
-          "description": "HTML element to render as (div, section, span, etc.)",
-          "default": "div"
-        },
-        "className": { "type": "string" },
-        "children": { "type": "reactNode" }
       }
     },
     "Button": {
@@ -57,61 +17,6 @@
       "storybook": {
         "storyFile": "apps/frontend/src/shared/components/Button/Button.stories.tsx",
         "states": ["variant-catalog", "loading", "disabled"]
-      },
-      "props": {
-        "variant": {
-          "type": "enum",
-          "values": [
-            "primary",
-            "secondary",
-            "icon",
-            "ghost",
-            "control",
-            "control-active",
-            "circle",
-            "tag",
-            "tag-active",
-            "primary-active",
-            "tab",
-            "tab-active",
-            "tone-1",
-            "tone-2",
-            "tone-3",
-            "tone-4",
-            "tone-5",
-            "ghost-primary",
-            "rating-again",
-            "rating-good",
-            "rating-easy"
-          ],
-          "default": "primary"
-        },
-        "size": { "type": "enum", "values": ["sm", "md", "lg"], "default": "md" },
-        "width": { "type": "number", "description": "Override variant's default width (px)" },
-        "height": { "type": "number", "description": "Override variant's default height (px)" },
-        "loading": { "type": "boolean", "default": false },
-        "disabled": { "type": "boolean", "default": false },
-        "onClick": { "type": "function" },
-        "onKeyDown": {
-          "type": "function",
-          "description": "Keyboard handler forwarded to the underlying <button> (Enter/Space activation)."
-        },
-        "onKeyUp": {
-          "type": "function",
-          "description": "Keyboard handler forwarded to the underlying <button>."
-        },
-        "aria-expanded": {
-          "type": "boolean",
-          "description": "Exposes expand/collapse state for accordion/tree toggle buttons."
-        },
-        "children": { "type": "reactNode" },
-        "className": { "type": "string" },
-        "type": { "type": "enum", "values": ["button", "submit", "reset"], "default": "button" },
-        "aria-label": { "type": "string" },
-        "aria-disabled": {
-          "type": "boolean",
-          "description": "Unavailable-but-operable state: the button stays in the tab order and keeps focus (WCAG 4.1.2 / 2.4.3) and the consumer guards its own handler. Never pair with `disabled` on a control that holds focus."
-        }
       }
     },
     "CompletionSlot": {
@@ -121,76 +26,15 @@
       "tokens": ["--space-md", "--size-touch"],
       "storybook": {
         "storyFile": "apps/frontend/src/shared/components/completion-slot/CompletionSlot.stories.tsx",
-        "states": ["default", "with-action", "edge"]
-      },
-      "props": {
-        "primary": {
-          "type": "reactNode",
-          "required": true,
-          "description": "Exactly one Button variant=\"primary\". A single ReactNode prop, so a second primary has no slot to fill."
-        },
-        "secondary": {
-          "type": "reactNode",
-          "description": "At most two Button variant=\"ghost\" | \"icon\" nodes. Never a second primary."
-        },
-        "label": {
-          "type": "string",
-          "default": "Next step",
-          "description": "Accessible name of the role=\"group\" region"
-        },
-        "note": {
-          "type": "string",
-          "description": "Optional supporting line explaining why this is the next step"
-        },
-        "className": { "type": "string" }
+        "states": ["default", "edge"]
       }
     },
     "Chip": {
-      "description": "Shared chip with interactive (<button> + aria-pressed + hover/focus-visible) and non-interactive (<span>) modes. Composes glyph/pinyin/label/icon/count slots. No-motion: hover/focus-visible only when interactive; transitions limited to colors.",
+      "description": "Shared chip with interactive (<button> + aria-pressed + hover/focus-visible) and non-interactive (<span>) modes. Composes glyph/subtitle/label/icon/count slots. No-motion: hover/focus-visible only when interactive; transitions limited to colors.",
       "importPath": "shared/components",
       "storybook": {
         "storyFile": "apps/frontend/src/shared/components/Chip/Chip.stories.tsx",
         "states": ["variant-catalog"]
-      },
-      "props": {
-        "variant": {
-          "type": "enum",
-          "values": [
-            "outline",
-            "surface",
-            "solid",
-            "primary",
-            "tone-1",
-            "tone-2",
-            "tone-3",
-            "tone-4",
-            "tone-5"
-          ],
-          "default": "outline"
-        },
-        "interactive": {
-          "type": "boolean",
-          "description": "true → <button>; false → <span>. Defaults to !!onClick."
-        },
-        "active": {
-          "type": "boolean",
-          "default": "false",
-          "description": "Selected/pressed → aria-pressed + active visual (interactive only; purely visual when non-interactive)."
-        },
-        "size": { "type": "enum", "values": ["sm", "md", "lg"], "default": "md" },
-        "glyph": { "type": "reactNode", "description": "Leading large glyph (character)" },
-        "pinyin": { "type": "reactNode", "description": "Italic subtitle" },
-        "label": { "type": "reactNode", "description": "Primary text" },
-        "icon": { "type": "reactNode", "description": "Leading emoji/icon" },
-        "count": { "type": "reactNode", "description": "Trailing count pill (e.g. '5')" },
-        "children": {
-          "type": "reactNode",
-          "description": "Fallback content when no slots provided"
-        },
-        "onClick": { "type": "function", "description": "Click handler; implies interactive" },
-        "ariaLabel": { "type": "string" },
-        "title": { "type": "string" },
-        "className": { "type": "string" }
       }
     },
     "Badge": {
@@ -199,16 +43,6 @@
       "storybook": {
         "storyFile": "apps/frontend/src/shared/components/Badge/Badge.stories.tsx",
         "states": ["variant-catalog"]
-      },
-      "props": {
-        "variant": {
-          "type": "enum",
-          "values": ["primary", "surface", "accent"],
-          "default": "primary",
-          "description": "Token pill color scheme. primary = bg-primary-bg/text-primary, surface = bg-surface-hover/text-primary, accent = bg-primary-bg-medium/text-primary-light"
-        },
-        "className": { "type": "string" },
-        "children": { "type": "reactNode" }
       }
     },
     "Input": {
@@ -217,16 +51,6 @@
       "storybook": {
         "storyFile": "apps/frontend/src/shared/components/Input/Input.stories.tsx",
         "states": ["default", "error", "disabled"]
-      },
-      "props": {
-        "value": { "type": "string", "required": true },
-        "onChange": { "type": "function", "required": true },
-        "onKeyDown": { "type": "function" },
-        "placeholder": { "type": "string" },
-        "className": { "type": "string" },
-        "maxLength": { "type": "number" },
-        "disabled": { "type": "boolean" },
-        "aria-label": { "type": "string" }
       }
     },
     "TextLink": {
@@ -235,12 +59,6 @@
       "storybook": {
         "storyFile": "apps/frontend/src/shared/components/TextLink/TextLink.stories.tsx",
         "states": ["default", "disabled"]
-      },
-      "props": {
-        "onClick": { "type": "function" },
-        "disabled": { "type": "boolean", "default": false },
-        "children": { "type": "reactNode" },
-        "className": { "type": "string" }
       }
     },
     "Card": {
@@ -249,15 +67,6 @@
       "storybook": {
         "storyFile": "apps/frontend/src/shared/components/Card/Card.stories.tsx",
         "states": ["default", "edge"]
-      },
-      "props": {
-        "title": { "type": "string", "required": true },
-        "subtitle": { "type": "string" },
-        "supportingText": { "type": "string" },
-        "icon": { "type": "string" },
-        "badge": { "type": "string" },
-        "isLocked": { "type": "boolean", "default": false },
-        "onClick": { "type": "function" }
       }
     },
     "Modal": {
@@ -266,14 +75,6 @@
       "storybook": {
         "storyFile": "apps/frontend/src/shared/components/Modal/Modal.stories.tsx",
         "states": ["variant-catalog"]
-      },
-      "props": {
-        "isOpen": { "type": "boolean", "required": true },
-        "onClose": { "type": "function", "required": true },
-        "title": { "type": "string" },
-        "children": { "type": "reactNode" },
-        "footer": { "type": "reactNode" },
-        "size": { "type": "enum", "values": ["sm", "md", "lg"], "default": "md" }
       }
     },
     "Tabs": {
@@ -282,21 +83,6 @@
       "storybook": {
         "storyFile": "apps/frontend/src/shared/components/Tabs/Tabs.stories.tsx",
         "states": ["default", "edge"]
-      },
-      "props": {
-        "tabs": { "type": "TabConfig[]", "required": true },
-        "activeTab": { "type": "string", "required": true },
-        "onTabChange": { "type": "function", "required": true },
-        "children": { "type": "reactNode" },
-        "lockedTabs": { "type": "string[]" },
-        "getLockPhase": { "type": "function" },
-        "align": { "type": "enum", "values": ["start", "center"] },
-        "variant": {
-          "type": "string",
-          "description": "Tab style variant",
-          "options": ["default", "underline"],
-          "default": "default"
-        }
       }
     },
     "ProgressBar": {
@@ -305,11 +91,6 @@
       "storybook": {
         "storyFile": "apps/frontend/src/shared/components/ProgressBar/ProgressBar.stories.tsx",
         "states": ["default", "empty"]
-      },
-      "props": {
-        "value": { "type": "number", "required": true, "description": "0-100" },
-        "threshold": { "type": "number", "description": "Marker position 0-100" },
-        "className": { "type": "string" }
       }
     },
     "ToggleSwitch": {
@@ -318,12 +99,6 @@
       "storybook": {
         "storyFile": "apps/frontend/src/shared/components/ToggleSwitch/ToggleSwitch.stories.tsx",
         "states": ["default"]
-      },
-      "props": {
-        "label": { "type": "string", "required": true },
-        "checked": { "type": "boolean", "required": true },
-        "onChange": { "type": "function", "required": true },
-        "aria-label": { "type": "string" }
       }
     },
     "FilterChip": {
@@ -332,11 +107,6 @@
       "storybook": {
         "storyFile": "apps/frontend/src/shared/components/FilterChip/FilterChip.stories.tsx",
         "states": ["default"]
-      },
-      "props": {
-        "label": { "type": "string", "required": true },
-        "selected": { "type": "boolean", "required": true },
-        "onClick": { "type": "function", "required": true }
       }
     },
     "LoadingScreen": {
@@ -345,9 +115,6 @@
       "storybook": {
         "storyFile": "apps/frontend/src/shared/components/LoadingScreen/LoadingScreen.stories.tsx",
         "states": ["default"]
-      },
-      "props": {
-        "message": { "type": "string", "default": "Loading..." }
       }
     },
     "ErrorScreen": {
@@ -356,11 +123,6 @@
       "storybook": {
         "storyFile": "apps/frontend/src/shared/components/ErrorScreen/ErrorScreen.stories.tsx",
         "states": ["error"]
-      },
-      "props": {
-        "error": { "type": "string", "required": true },
-        "onRetry": { "type": "function", "required": true },
-        "title": { "type": "string", "default": "Something went wrong" }
       }
     },
     "Spinner": {
@@ -369,11 +131,6 @@
       "storybook": {
         "storyFile": "apps/frontend/src/shared/components/Spinner/Spinner.stories.tsx",
         "states": ["variant-catalog", "loading"]
-      },
-      "props": {
-        "size": { "type": "enum", "values": ["sm", "md", "lg"] },
-        "color": { "type": "string" },
-        "hidden": { "type": "boolean" }
       }
     },
     "Skeleton": {
@@ -390,20 +147,6 @@
       "storybook": {
         "storyFile": "apps/frontend/src/shared/components/ClassificationBadge.stories.tsx",
         "states": ["variant-catalog", "edge"]
-      },
-      "props": {
-        "classification": {
-          "type": "enum",
-          "values": ["pictograph", "phono_semantic", "compound_ideograph", "ideograph", null],
-          "required": false,
-          "description": "Classification type; component renders nothing when null/undefined"
-        },
-        "etymology": {
-          "type": "string | null | undefined",
-          "description": "Etymology text used for pictograph tooltip (optional)"
-        },
-        "showLabel": { "type": "boolean", "default": true },
-        "size": { "type": "enum", "values": ["sm", "md", "lg"], "default": "sm" }
       }
     },
     "MnemonicCard": {
@@ -412,47 +155,6 @@
       "storybook": {
         "storyFile": "apps/frontend/src/shared/components/MnemonicCard/__stories__/MnemonicCard.stories.tsx",
         "states": ["variant-catalog", "default", "loading", "error", "empty"]
-      },
-      "props": {
-        "character": {
-          "type": "string",
-          "required": true,
-          "description": "The character glyph the mnemonic is for"
-        },
-        "classification": {
-          "type": "string",
-          "required": true,
-          "description": "Character classification (pictograph, phono_semantic, compound_ideograph, simple_ideograph); null falls back to the default layout"
-        },
-        "radicalIds": {
-          "type": "string[]",
-          "default": "[]",
-          "description": "Radical/component IDs used by phono-semantic and compound layouts"
-        },
-        "story": { "type": "string", "required": true, "description": "The mnemonic story text" },
-        "isEdited": {
-          "type": "boolean",
-          "default": "false",
-          "description": "Shows an '(edited)' tag on the story"
-        },
-        "onEdit": {
-          "type": "function",
-          "description": "Edit action — renders edit button when provided"
-        },
-        "onRegenerate": {
-          "type": "function",
-          "description": "Regenerate action — renders regenerate button + guidance tip when provided"
-        },
-        "isLoading": {
-          "type": "boolean",
-          "default": "false",
-          "description": "Shows loading skeleton"
-        },
-        "isGenerating": {
-          "type": "boolean",
-          "default": "false",
-          "description": "Shows generating skeleton with 'Creating mnemonic story…'"
-        }
       },
       "subComponents": {
         "PictographLayout": {
@@ -499,12 +201,6 @@
       "storybook": {
         "storyFile": "apps/frontend/src/shared/components/RadioGroup/RadioGroup.stories.tsx",
         "states": ["default", "disabled"]
-      },
-      "props": {
-        "options": { "type": "RadioOption[]", "required": true },
-        "value": { "type": "string", "required": true },
-        "onChange": { "type": "function", "required": true },
-        "name": { "type": "string", "required": true }
       }
     },
     "Grid": {
@@ -521,24 +217,6 @@
       "storybook": {
         "storyFile": "apps/frontend/src/shared/components/GuestUpsell/GuestUpsell.stories.tsx",
         "states": ["default"]
-      },
-      "props": {
-        "title": { "type": "string", "required": true, "description": "Card heading" },
-        "description": {
-          "type": "string",
-          "required": true,
-          "description": "Supporting copy explaining the registered-user benefit"
-        },
-        "icon": {
-          "type": "string",
-          "description": "Leading emoji/icon glyph shown before the title"
-        },
-        "ctaLabel": { "type": "string", "default": "Create an account to unlock ▸" },
-        "to": {
-          "type": "string",
-          "default": "register_page",
-          "description": "Route to navigate to on CTA click"
-        }
       }
     },
     "Icon": {
@@ -547,19 +225,6 @@
       "storybook": {
         "storyFile": "apps/frontend/src/shared/components/Icon/Icon.stories.tsx",
         "states": ["default", "decorative", "with-title"]
-      },
-      "props": {
-        "name": {
-          "type": "IconName",
-          "required": true,
-          "description": "Sanctioned icon name from the explicit map in Icon.tsx"
-        },
-        "size": { "type": "enum", "values": [16, 20, 24], "default": 20 },
-        "strokeWidth": { "type": "number", "default": 1.5 },
-        "label": {
-          "type": "string",
-          "description": "Accessible label → role=img + <title>. Omit for decorative."
-        }
       }
     },
     "EmptyState": {
@@ -568,15 +233,6 @@
       "storybook": {
         "storyFile": "apps/frontend/src/shared/components/EmptyState/EmptyState.stories.tsx",
         "states": ["default", "with-icon", "with-action"]
-      },
-      "props": {
-        "icon": { "type": "IconName", "description": "Decorative leading icon (optional)" },
-        "title": { "type": "string", "required": true },
-        "description": { "type": "string" },
-        "action": {
-          "type": "reactNode",
-          "description": "Action slot — typically one secondary Button"
-        }
       }
     },
     "FilterControls": {
@@ -593,12 +249,6 @@
       "storybook": {
         "storyFile": "apps/frontend/src/shared/components/SideNav/SideNav.stories.tsx",
         "states": ["default", "edge"]
-      },
-      "props": {
-        "navItems": { "type": "NavItem[]", "required": true },
-        "currentPath": { "type": "string", "required": true },
-        "collapsed": { "type": "boolean", "description": "Desktop icon-rail mode" },
-        "onToggleCollapse": { "type": "function" }
       }
     },
     "UserMenu": {
@@ -607,8 +257,7 @@
       "storybook": {
         "storyFile": "apps/frontend/src/shared/components/UserMenu/UserMenu.stories.tsx",
         "states": ["default", "edge"]
-      },
-      "props": {}
+      }
     },
     "AppTopBar": {
       "description": "Slim global top bar hosting the UserMenu on the right; auth threaded in via props (AppLayout → AppTopBar → UserMenu).",
@@ -616,12 +265,6 @@
       "storybook": {
         "storyFile": "apps/frontend/src/shared/components/AppTopBar/AppTopBar.stories.tsx",
         "states": ["default"]
-      },
-      "props": {
-        "user": { "type": "UserMenuUser | null", "required": true },
-        "isAuthenticated": { "type": "boolean", "required": true },
-        "logout": { "type": "function", "required": true },
-        "className": { "type": "string" }
       }
     },
     "PageHeader": {
@@ -630,12 +273,6 @@
       "storybook": {
         "storyFile": "apps/frontend/src/shared/components/PageHeader/PageHeader.stories.tsx",
         "states": ["default", "with-description", "with-cta", "with-eyebrow"]
-      },
-      "props": {
-        "title": { "type": "string", "required": true },
-        "eyebrow": { "type": "string" },
-        "description": { "type": "string" },
-        "children": { "type": "reactNode" }
       }
     },
     "PageShell": {
@@ -644,35 +281,6 @@
       "storybook": {
         "storyFile": "apps/frontend/src/shared/components/PageShell/PageShell.stories.tsx",
         "states": ["default", "variant-catalog", "reading-surface"]
-      },
-      "props": {
-        "archetype": {
-          "type": "enum",
-          "values": [
-            "overview",
-            "list",
-            "detail",
-            "create-edit",
-            "settings",
-            "auth",
-            "search",
-            "profile",
-            "notifications",
-            "reports",
-            "empty",
-            "not-found",
-            "wizard"
-          ],
-          "default": "overview"
-        },
-        "surface": {
-          "type": "enum",
-          "values": ["instrument", "paper"],
-          "default": "instrument"
-        },
-        "as": { "type": "elementType", "default": "main" },
-        "children": { "type": "reactNode" },
-        "className": { "type": "string" }
       }
     },
     "PageStack": {
@@ -681,16 +289,6 @@
       "storybook": {
         "storyFile": "apps/frontend/src/shared/components/PageStack/PageStack.stories.tsx",
         "states": ["default", "variant-catalog"]
-      },
-      "props": {
-        "size": {
-          "type": "enum",
-          "values": ["sm", "default", "lg"],
-          "default": "default"
-        },
-        "as": { "type": "elementType", "default": "div" },
-        "children": { "type": "reactNode" },
-        "className": { "type": "string" }
       }
     },
     "PageGrid": {
@@ -699,21 +297,6 @@
       "storybook": {
         "storyFile": "apps/frontend/src/shared/components/PageGrid/PageGrid.stories.tsx",
         "states": ["default", "variant-catalog"]
-      },
-      "props": {
-        "columns": {
-          "type": "enum",
-          "values": ["1", "2", "3", "4"],
-          "default": "3",
-          "description": "Column count at desktop: tiles=4, cards=3, wide=2"
-        },
-        "gutter": {
-          "type": "enum",
-          "values": ["sm", "default", "lg"],
-          "default": "default"
-        },
-        "children": { "type": "reactNode" },
-        "className": { "type": "string" }
       }
     },
     "CharacterStrokePlayer": {
@@ -722,21 +305,11 @@
       "storybook": {
         "storyFile": "apps/frontend/src/shared/components/CharacterStroke/CharacterStroke.stories.tsx",
         "states": ["default", "loading", "empty"]
-      },
-      "props": {
-        "character": { "type": "string", "required": true },
-        "mode": { "type": "enum", "values": ["full", "mini"], "default": "full" },
-        "placeholderSize": {
-          "type": "string",
-          "description": "Font utility class for placeholder character"
-        },
-        "className": { "type": "string" }
       }
     },
     "CharacterHub": {
       "description": "Character Detail Hub overlay — modal with character info, stroke animation, audio, radicals, and actions.",
       "importPath": "features/character-hub/components/CharacterHub",
-      "props": {},
       "subComponents": {
         "HubCharacterCard": {
           "description": "Character hero card with stroke player, pinyin, and audio button."
@@ -764,13 +337,6 @@
       "storybook": {
         "storyFile": "apps/frontend/src/shared/components/CharacterStroke/CharacterStroke.stories.tsx",
         "states": ["default", "loading", "empty"]
-      },
-      "props": {
-        "character": { "type": "string", "required": true },
-        "onComplete": { "type": "function" },
-        "strokeColor": { "type": "string" },
-        "strokeWidth": { "type": "number" },
-        "className": { "type": "string" }
       }
     },
     "TopNav": {
@@ -779,13 +345,6 @@
       "storybook": {
         "storyFile": "apps/frontend/src/shared/components/TopNav/TopNav.stories.tsx",
         "states": ["default", "edge"]
-      },
-      "props": {
-        "items": { "type": "TopNavItem[]", "required": true },
-        "phaseGate": { "type": "number" },
-        "requiredPhase": { "type": "function" },
-        "aria-label": { "type": "string" },
-        "align": { "type": "enum", "values": ["start", "center", "end"] }
       }
     },
     "Textarea": {
@@ -794,79 +353,31 @@
       "storybook": {
         "storyFile": "apps/frontend/src/shared/components/Textarea/Textarea.stories.tsx",
         "states": ["default", "disabled"]
-      },
-      "props": {
-        "value": { "type": "string", "required": true },
-        "onChange": { "type": "function", "required": true },
-        "placeholder": { "type": "string" },
-        "maxLength": { "type": "number" },
-        "disabled": { "type": "boolean" },
-        "rows": { "type": "number" },
-        "className": { "type": "string" },
-        "aria-label": { "type": "string" }
       }
     },
     "HubMnemonicSection": {
       "description": "Feature component — Phase-gated mnemonic story section for CharacterHub. Displays, generates, and edits AI-powered mnemonic stories.",
-      "importPath": "features/character-hub/components/HubMnemonicSection",
-      "props": {
-        "character": { "type": "string", "required": true }
-      }
+      "importPath": "features/character-hub/components/HubMnemonicSection"
     },
     "TreeRootNode": {
       "description": "Radical tree root node — a mastered radical with expandable character branches. Tree EXCEPTION: chevron rotate(90deg) + grid-rows expand/collapse animation (documented in DESIGN.md). The character-count pill delegates to the shared Chip component (non-interactive, count slot).",
-      "importPath": "features/radicals/components",
-      "props": {
-        "radical": { "type": "RadicalData", "required": true },
-        "characters": {
-          "type": "Array<{glyph, pinyin, meaning}>",
-          "required": true,
-          "description": "Character branches rendered as BranchNode rows"
-        }
-      }
+      "importPath": "features/radicals/components"
     },
     "BranchNode": {
       "description": "Character branch node in the radical mastery tree — horizontal row with glyph, pinyin, meaning, audio button, and Hub link. Tree EXCEPTION: ::before rail + corner connector tree lines (documented in DESIGN.md).",
-      "importPath": "features/radicals/components",
-      "props": {
-        "character": { "type": "string", "required": true },
-        "pinyin": { "type": "string", "required": true },
-        "meaning": { "type": "string", "required": true },
-        "showConnector": {
-          "type": "boolean",
-          "default": false,
-          "description": "Render tree connector lines via ::before/connector spans"
-        },
-        "ariaRole": { "type": "string", "default": "listitem" }
-      }
+      "importPath": "features/radicals/components"
     },
     "PhoneticFamilyNode": {
       "description": "Expandable phonetic family node — phonetic glyph, pinyin, meaning, character count, and expandable member list with ClassificationBadge. Tree EXCEPTION: arrow rotate(90deg) + border-left member rail (documented in DESIGN.md).",
-      "importPath": "features/radicals/components",
-      "props": {
-        "family": {
-          "type": "PhoneticFamily",
-          "required": true,
-          "description": "Phonetic family data (phoneticPattern, pinyin, description, members, memberCount)"
-        }
-      }
+      "importPath": "features/radicals/components"
     },
     "ClusterCard": {
       "description": "Phonetic cluster card — large pattern glyph, pinyin/description, pronunciation note, HSK badges (shared Badge accent variant), a member character grid using the shared Chip component (interactive, opens hub), and a member-count chip using the shared Chip component (non-interactive, count slot).",
-      "importPath": "features/phonetic-clusters/components",
-      "props": {
-        "cluster": { "type": "PhoneticClusterDetail", "required": true }
-      }
+      "importPath": "features/phonetic-clusters/components"
     },
     "ConstituentCharacterChips": {
       "description": "Character chips for a word's constituent characters. Each chip is the shared Chip component (interactive, surface variant) — glyph + pinyin + meaning — and opens the Character Detail Hub via openHub.",
-      "importPath": "features/word-hub/components",
-      "props": {
-        "characters": {
-          "type": "Array<{ glyph: string; pinyin: string; meaning: string }>",
-          "required": true
-        }
-      }
+      "importPath": "features/word-hub/components"
     }
   },
   "rules": [

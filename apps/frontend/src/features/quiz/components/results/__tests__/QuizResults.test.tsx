@@ -118,12 +118,12 @@ describe("QuizResults — guest lane (Epic 26 §26.4.5)", () => {
   it("gives the guest exactly one primary and one ghost, and claims nothing was saved", () => {
     renderResults();
 
-    const primaries = Array.from(document.querySelectorAll(".btn-primary")).map((el) =>
+    const primaries = Array.from(document.querySelectorAll(".sp-btn-primary")).map((el) =>
       (el.textContent ?? "").trim(),
     );
     expect(primaries).toEqual(["Create an account to save your progress"]);
     expect(screen.getByRole("button", { name: "Back to Practices" }).className).toContain(
-      "btn-ghost",
+      "sp-btn-ghost",
     );
     expect(screen.getByText(/not saved anywhere/i)).toBeInTheDocument();
   });
@@ -143,10 +143,10 @@ describe("QuizResults — registered identities (Epic 26 §26.2.3)", () => {
     renderResults();
 
     const slot = screen.getByRole("group", { name: "Next step" });
-    const primaries = Array.from(slot.querySelectorAll(".btn-primary"));
+    const primaries = Array.from(slot.querySelectorAll(".sp-btn-primary"));
     expect(primaries).toHaveLength(1);
     expect(primaries[0]).toHaveTextContent("Review what you missed");
-    expect(slot.querySelectorAll(".btn-ghost")).toHaveLength(1);
+    expect(slot.querySelectorAll(".sp-btn-ghost")).toHaveLength(1);
     expect(screen.getByText(/3 of 10 answers were wrong/i)).toBeInTheDocument();
   });
 
@@ -156,8 +156,8 @@ describe("QuizResults — registered identities (Epic 26 §26.2.3)", () => {
 
     const slot = screen.getByRole("group", { name: "Next step" });
     expect(slot.querySelectorAll("button")).toHaveLength(1);
-    expect(slot.querySelector(".btn-primary")).toHaveTextContent("Back to Practices");
-    expect(slot.querySelector(".btn-ghost")).toBeNull();
+    expect(slot.querySelector(".sp-btn-primary")).toHaveTextContent("Back to Practices");
+    expect(slot.querySelector(".sp-btn-ghost")).toBeNull();
   });
 
   it("moves focus to the results heading, and the first Tab reaches the slot's primary", async () => {

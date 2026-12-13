@@ -27,7 +27,7 @@ describe("ConstituentCharacterChips", () => {
     expect(screen.getByText("子")).toBeInTheDocument();
     // Chips are the shared Chip component (interactive buttons)
     const chip = screen.getByLabelText("Character: 女");
-    expect(chip).toHaveClass("chip");
+    expect(chip).toHaveClass("sp-chip");
     expect(chip.tagName).toBe("BUTTON");
   });
 

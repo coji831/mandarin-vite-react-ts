@@ -133,8 +133,8 @@ describe("RadicalsPage", () => {
       const treesBtn = screen.getAllByText("Trees")[0].closest("button")!;
 
       // Browse is active by default (shared Button primary-active variant), Trees is not
-      expect(browseBtn.className).toContain("btn-primary-active");
-      expect(treesBtn.className).not.toContain("btn-primary-active");
+      expect(browseBtn.className).toContain("sp-btn-primary-active");
+      expect(treesBtn.className).not.toContain("sp-btn-primary-active");
     });
 
     it('clicking "Trees" switches heading to "Radical Trees"', async () => {

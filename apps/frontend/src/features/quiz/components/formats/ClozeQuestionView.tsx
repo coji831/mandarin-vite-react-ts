@@ -118,7 +118,7 @@ export function ClozeQuestionView({
     return (
       <Box variant="dark" padding="lg" className="quiz-cloze flex-col gap-md">
         <EmptyState
-          icon="quiz"
+          icon={<Icon name="quiz" />}
           title="No cloze questions yet"
           description="This phase has no cloze items available right now."
           action={

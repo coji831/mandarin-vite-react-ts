@@ -87,7 +87,7 @@ export function PhoneticTreeView({ isPhase3 }: PhoneticTreeViewProps) {
       <div className="phonetic-tree-view w-full">
         <div className="phonetic-tree-view__empty flex-col flex-center p-xl gap-sm">
           <EmptyState
-            icon="home"
+            icon={<Icon name="home" />}
             title="No phonetic families found."
             description="Phonetic cluster data may not be available yet."
           />

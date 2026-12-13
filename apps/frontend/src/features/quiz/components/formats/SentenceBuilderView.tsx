@@ -92,7 +92,7 @@ export function SentenceBuilderView({
     return (
       <Box variant="dark" padding="lg" className="quiz-sentence flex-col gap-md">
         <EmptyState
-          icon="quiz"
+          icon={<Icon name="quiz" />}
           title="No sentence-building questions yet"
           description="This phase has no sentences available to assemble right now."
           action={

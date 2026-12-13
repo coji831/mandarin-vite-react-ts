@@ -19,7 +19,7 @@ import { chengyuService } from "features/chengyu";
 
 const CHENGYU_URL = "http://localhost:3001/api/v1/chengyu/idioms";
 
-const SEARCH_LABEL = "Search idioms by keyword, pinyin, or meaning...";
+const SEARCH_LABEL = "Search idioms";
 
 /** Minimal summary item factory for paginated datasets (25 idioms, 2 pages). */
 function makeIdiom(n: number) {
@@ -99,8 +99,9 @@ describe("ChengyuPage (integration + MSW)", () => {
     await waitFor(() => expect(screen.getByText("破釜沉舟")).toBeInTheDocument());
 
     // Open the theme Dropdown and pick "hypocrisy" (only 叶公好龙 carries it)
-    fireEvent.click(screen.getByRole("button", { name: "Filter by theme" }));
-    fireEvent.click(screen.getByRole("option", { name: "hypocrisy" }));
+    fireEvent.change(screen.getByRole("combobox", { name: "Filter by theme" }), {
+      target: { value: "hypocrisy" },
+    });
 
     await waitFor(() => expect(screen.getByText("叶公好龙")).toBeInTheDocument());
     expect(screen.queryByText("破釜沉舟")).not.toBeInTheDocument();
@@ -157,7 +158,9 @@ describe("ChengyuPage (integration + MSW)", () => {
     renderWithProviders(<ChengyuPage />, { route: "/learn/chengyu" });
     await waitFor(() => expect(screen.getByText("破釜沉舟")).toBeInTheDocument());
 
-    fireEvent.change(screen.getByLabelText(SEARCH_LABEL), { target: { value: "叶公好龙" } });
+    fireEvent.change(screen.getByRole("searchbox", { name: SEARCH_LABEL }), {
+      target: { value: "叶公好龙" },
+    });
 
     // Debounce (500ms) → refetch with ?search=叶公好龙 → only 叶公好龙 remains.
     // Waiting for 破釜沉舟 to DISAPPEAR proves the debounced refetch completed.

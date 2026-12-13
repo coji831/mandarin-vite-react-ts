@@ -1,61 +1,57 @@
+/**
+ * Dropdown stories — the app's generic select, which keeps a `null` option
+ * ("All levels") that spine's own select does not model. `onChange` receives
+ * the value, not the event.
+ */
+import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { userEvent, within } from "storybook/test";
-import { Dropdown } from "./Dropdown";
+import { Dropdown } from "shared/components";
 
-const meta: Meta<typeof Dropdown> = {
+type Level = "hsk1" | "hsk2" | "hsk3";
+
+const OPTIONS: { value: Level; label: string; disabled?: boolean }[] = [
+  { value: "hsk1", label: "HSK 1" },
+  { value: "hsk2", label: "HSK 2" },
+  { value: "hsk3", label: "HSK 3 (locked)", disabled: true },
+];
+
+const meta: Meta<typeof Dropdown<Level>> = {
   title: "Shared/Dropdown",
   component: Dropdown,
   tags: ["autodocs"],
-  parameters: {
-    layout: "padded",
-  },
-  argTypes: {
-    value: { control: "text" },
-    onChange: { action: "changed" },
-    label: { control: "text" },
-  },
+  parameters: { layout: "centered" },
 };
 
 export default meta;
-type Story = StoryObj<typeof Dropdown>;
+type Story = StoryObj<typeof Dropdown<Level>>;
 
-const sampleOptions = [
-  { value: 1, label: "Option 1" },
-  { value: 2, label: "Option 2" },
-  { value: 3, label: "Option 3" },
-];
+function Controlled() {
+  const [value, setValue] = useState<Level | null>("hsk1");
+  return (
+    <div style={{ width: 260 }}>
+      <Dropdown
+        label="Level"
+        value={value}
+        options={[{ value: null, label: "All levels" }, ...OPTIONS]}
+        onChange={setValue}
+      />
+    </div>
+  );
+}
 
-export const Default: Story = {
-  args: {
-    value: 1,
-    onChange: () => {},
-    options: sampleOptions,
-    label: "Select option",
-  },
-};
+export const Default: Story = { render: () => <Controlled /> };
 
-export const WithNullOption: Story = {
-  args: {
-    value: null,
-    onChange: () => {},
-    options: [{ value: null, label: "All items" }, ...sampleOptions],
-    label: "Filter by",
-  },
-};
-
-export const WithInteraction: Story = {
-  name: "Dropdown — Open and Select",
-  args: {
-    value: null,
-    onChange: () => {},
-    options: sampleOptions,
-    label: "Select option",
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const trigger = canvas.getByText("Select...");
-    await userEvent.click(trigger);
-    const option = await canvas.findByText("Option 2");
-    await userEvent.click(option);
-  },
+export const Edge: Story = {
+  name: "Edge — disabled option and no selection",
+  render: () => (
+    <div style={{ width: 260 }}>
+      <Dropdown
+        label="Level"
+        value={null}
+        options={OPTIONS}
+        onChange={() => {}}
+        placeholder="Choose a level"
+      />
+    </div>
+  ),
 };

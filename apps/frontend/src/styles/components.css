@@ -5,13 +5,11 @@
  *
  * Contains:
  * - .btn-base — base button reset (padding, font, background, cursor)
- * - .btn-icon-circle — Small circular icon button (22×22 play buttons)
  * - .btn-close — Close button for modals/popups (absolute position, transparent)
  * - .input-base — Generic input field styling
  * - .alert-success/error/warning/info — State feedback containers
  * - .overlay — Fullscreen backdrop/overlay
  * - .progress-container/text/bar/fill — Progress bar structure
- * - .hover-lift/hover-lift-sm/hover-lift-md/hover-scale — Interactive hover effects
  * - .card-interactive — Clickable card surfaces with hover lift
  */
 
@@ -86,24 +84,6 @@
   transform: translateY(-2px);
 }
 
-/* Medium lift on hover */
-.hover-lift-md {
-  transition:
-    transform var(--transition-fast),
-    box-shadow var(--transition-fast);
-}
-.hover-lift-md:hover:not(:disabled) {
-  transform: translateY(-4px);
-}
-
-/* Scale on hover */
-.hover-scale {
-  transition: transform var(--transition-fast);
-}
-.hover-scale:hover:not(:disabled) {
-  transform: scale(1.05);
-}
-
 /* ═══════════════════════════════════════════════
    Component: Input Base
    Generic input field styling.
@@ -159,18 +139,6 @@
    Component: Overlay
    Fullscreen backdrop for modals/popups.
    ═══════════════════════════════════════════════ */
-.overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: var(--scrim);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: var(--z-modal);
-}
 
 /* ═══════════════════════════════════════════════
    Component: Progress Bar
@@ -206,32 +174,6 @@
   border: 1px solid var(--hairline);
   border-radius: var(--radius-md);
   /* 2026-10-25, S10: the elevated-2 neutral shadow retired with the elevation family */
-}
-
-/* ═══════════════════════════════════════════════
-   Component: Icon Circle Button
-   Small circular button for play/action icons (22×22).
-   Used by tone contour cards, pair drills, change rules.
-   ═══════════════════════════════════════════════ */
-.btn-icon-circle {
-  width: 22px;
-  height: 22px;
-  background: var(--surface-light-8);
-  color: var(--ink-2);
-  font-size: var(--font-xs);
-  transition:
-    background var(--transition-fast),
-    color var(--transition-fast);
-}
-.btn-icon-circle:hover:not(:disabled) {
-  background: var(--accent-tint);
-  color: var(--ink-1);
-}
-/* .btn-icon-circle:disabled — migrated to disabled:op-60 utility */
-
-.btn-icon-circle:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
 }
 
 /* ═══════════════════════════════════════════════

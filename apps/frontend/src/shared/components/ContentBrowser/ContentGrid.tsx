@@ -81,7 +81,7 @@ function ContentGrid({
     return (
       <Box variant="dashed" padding="2xl" className="content-grid__empty" role="status">
         <EmptyState
-          icon="search-x"
+          icon={<Icon name="search-x" />}
           title="No content found"
           description="Try adjusting your search or filters to discover more content."
           action={

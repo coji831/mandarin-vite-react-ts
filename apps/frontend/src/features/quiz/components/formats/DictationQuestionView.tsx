@@ -101,7 +101,7 @@ export function DictationQuestionView({
     return (
       <Box variant="dark" padding="lg" className="quiz-dictation flex-col gap-md">
         <EmptyState
-          icon="quiz"
+          icon={<Icon name="quiz" />}
           title="No dictation questions yet"
           description="This phase has no audio items available right now."
           action={

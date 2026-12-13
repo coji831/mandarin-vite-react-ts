@@ -71,11 +71,11 @@ describe("RadicalChipPicker", () => {
     );
     const chips = screen.getAllByRole("button");
     // First chip (一) - not selected
-    expect(chips[0]).not.toHaveClass("btn-tag-active");
+    expect(chips[0]).not.toHaveClass("sp-btn-tag-active");
     // Second chip (口) - selected
-    expect(chips[1]).toHaveClass("btn-tag-active");
+    expect(chips[1]).toHaveClass("sp-btn-tag-active");
     // Third chip (心) - not selected
-    expect(chips[2]).not.toHaveClass("btn-tag-active");
+    expect(chips[2]).not.toHaveClass("sp-btn-tag-active");
   });
 
   it("chip click fires onChipClick callback with correct id", () => {
