@@ -24,7 +24,7 @@ import type { StrategyType } from "features/quiz";
 import { getStrategy } from "features/quiz";
 import { SEARCH_PARAMS, practices_page } from "shared/constants";
 import { useSearchParamState } from "shared/hooks";
-import { Button, EmptyState, PageShell, PageStack } from "shared/components";
+import { Button, EmptyState, PageShell, PageStack, Icon } from "shared/components";
 import { useNavigate } from "react-router-dom";
 import { QuizSessionPage } from "./QuizSessionPage";
 
@@ -47,7 +47,7 @@ export function QuizPage() {
     <PageShell archetype="empty">
       <PageStack size="default">
         <EmptyState
-          icon="quiz"
+          icon={<Icon name="quiz" />}
           iconTone="accent"
           title="No quiz selected"
           description="Quizzes are started from Practices, where you pick the mode and the phase."

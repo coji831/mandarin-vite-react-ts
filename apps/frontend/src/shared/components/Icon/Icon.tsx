@@ -55,6 +55,7 @@ import {
   X,
   Zap,
 } from "lucide-react";
+import { Icon as SpineIcon } from "@coji831/spine-react";
 import "./Icon.css";
 
 /** Explicit name→component map — the sanctioned icon set (ADR-010 / Q8). */
@@ -133,14 +134,14 @@ export function Icon({
   const LucideIcon = ICON_MAP[name];
   const isDecorative = ariaHidden ?? !label;
   return (
-    <LucideIcon
+    <SpineIcon
       size={size}
       strokeWidth={strokeWidth}
       className={["icon", className].filter(Boolean).join(" ")}
+      label={isDecorative ? undefined : label}
       aria-hidden={isDecorative ? true : undefined}
-      role={isDecorative ? undefined : "img"}
     >
-      {isDecorative ? null : <title>{label}</title>}
-    </LucideIcon>
+      <LucideIcon strokeWidth={strokeWidth} />
+    </SpineIcon>
   );
 }

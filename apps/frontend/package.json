@@ -21,7 +21,7 @@
     "test-storybook": "vitest run --project storybook"
   },
   "dependencies": {
-    "@coji831/spine-react": "^0.9.0",
+    "@coji831/spine-react": "^0.10.0",
     "@coji831/spine-tokens": "^0.4.0",
     "@mandarin/shared-constants": "*",
     "@mandarin/shared-types": "*",
@@ -50,8 +50,8 @@
     "@vitest/browser-playwright": "^4.1.9",
     "@vitest/coverage-v8": "^4.0.18",
     "@vitest/ui": "^4.0.18",
-    "axios-mock-adapter": "^1.22.0",
     "axe-core": "^4.12.1",
+    "axios-mock-adapter": "^1.22.0",
     "eslint": "^9.25.1",
     "eslint-plugin-react-hooks": "^5.2.0",
     "eslint-plugin-react-refresh": "^0.4.20",
