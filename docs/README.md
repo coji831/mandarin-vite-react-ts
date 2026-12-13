@@ -55,7 +55,7 @@ The per-class status vocabulary lives in
 **Last Updated:** August 24, 2026
 
 <!-- system-map:generated -->
-<!-- generated 2026-12-12 by scripts/generate-system-map.mjs — DO NOT EDIT; run `npm run generate:system-map` -->
+<!-- generated 2026-12-13 by scripts/generate-system-map.mjs — DO NOT EDIT; run `npm run generate:system-map` -->
 
 ## The tree
 
@@ -64,7 +64,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 - [Layer 1 · Product / Business — review · 5 leaves](#layer-1)
 - [Layer 2 · Planning — review · 33 leaves](#layer-2)
 - [Layer 3 · Architecture / Decisions — planned · 8 leaves](#layer-3)
-- [Layer 4 · Design System — review · 9 leaves](#layer-4)
+- [Layer 4 · Design System — review · 10 leaves](#layer-4)
 - [Layer 5 · Docs / Guides — review · 128 leaves](#layer-5)
 - [Layer 6 · Agentic System — active · 42 leaves](#layer-6)
 - [Layer 7 · Working / Evidence — active · 1 leaves](#layer-7)
@@ -94,16 +94,16 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 
 | Purpose | Status | Link |
 | --- | --- | --- |
-| Secure Guest Identity & Route Gating | ratified | [docs/planning/epics/epic-25.md](planning/epics/epic-25.md) |
-| Practice Calibration: Engine Fixes + Guest Lane + Phase-B Formats | ratified | [docs/planning/epics/epic-26.md](planning/epics/epic-26.md) |
+| Secure Guest Identity & Route Gating | **review** | [docs/planning/epics/epic-25.md](planning/epics/epic-25.md) |
+| Practice Calibration: Engine Fixes + Guest Lane + Phase-B Formats | **review** | [docs/planning/epics/epic-26.md](planning/epics/epic-26.md) |
 | Lexical & mastery spine — one canonical word, four independent skill dimensions, a per-learner track, and the HSK 3.0 rebase. Absorbs epics 27 and 28. | ratified | [docs/planning/epics/epic-27.md](planning/epics/epic-27.md) |
 | HSK 1-2 + Top 200 dataset — re-tag and complete the existing corpus to the pack's dataset definition. Carries MVP-02. | ratified | [docs/planning/epics/epic-28.md](planning/epics/epic-28.md) |
 | Shared Pinyin & tone gate — the onboarding foundation that both tracks pass through, scored on isolated tone pairs. Carries MVP-04 and BM-3. | ratified | [docs/planning/epics/epic-29.md](planning/epics/epic-29.md) |
 | Goal-based router — three questions that set the track, with both loops previewable before committing. Carries MVP-03. | ratified | [docs/planning/epics/epic-30.md](planning/epics/epic-30.md) |
-| ASR Pronunciation & Tone Feedback | ratified | [docs/planning/epics/epic-31.md](planning/epics/epic-31.md) |
-| ActivityEvent Substrate | ratified | [docs/planning/epics/epic-32.md](planning/epics/epic-32.md) |
-| Observability & Production Hardening | ratified | [docs/planning/epics/epic-33.md](planning/epics/epic-33.md) |
-| AI Gateway, Observability & Cost Governance | ratified | [docs/planning/epics/epic-34.md](planning/epics/epic-34.md) |
+| ASR Pronunciation & Tone Feedback | **review** | [docs/planning/epics/epic-31.md](planning/epics/epic-31.md) |
+| ActivityEvent Substrate | **review** | [docs/planning/epics/epic-32.md](planning/epics/epic-32.md) |
+| Observability & Production Hardening | **review** | [docs/planning/epics/epic-33.md](planning/epics/epic-33.md) |
+| AI Gateway, Observability & Cost Governance | **review** | [docs/planning/epics/epic-34.md](planning/epics/epic-34.md) |
 | Standard HSK loop — weighted queue composition over the existing review and quiz lanes, with the 80/20 recognition-vs-writing split. Carries MVP-05 and MVP-06. | ratified | [docs/planning/epics/epic-35.md](planning/epics/epic-35.md) |
 | Writing practice surface — a trace-and-self-grade mode over the existing stroke player, plus the handwriting rating path. Carries MVP-07. Net-new UI. | ratified | [docs/planning/epics/epic-36.md](planning/epics/epic-36.md) |
 | Speaking guardrail — weekly minutes, 15-minute prompts, external tutor links and the two-week nudge that prevents Mute Chinese. Carries MVP-08. Net-new UI. | ratified | [docs/planning/epics/epic-37.md](planning/epics/epic-37.md) |
@@ -111,11 +111,11 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | Reader with progressive reveal — today's tap-to-lookup reader plus the three render modes and no permanent ruby text. Carries MVP-10 and absorbs epic 32. | ratified | [docs/planning/epics/epic-39.md](planning/epics/epic-39.md) |
 | Rolling lag and the digital-reading pivot — the readiness diagnostic and the data-threshold switch to clean hànzi plus Pinyin typing. Carries MVP-11, MVP-12 and supersedes epic 40. | ratified | [docs/planning/epics/epic-40.md](planning/epics/epic-40.md) |
 | Path-switch bridge — carryover summary and the four-tier gap queue, unidirectional in v1. Carries MVP-13. | ratified | [docs/planning/epics/epic-41.md](planning/epics/epic-41.md) |
-| Assistant Explain + Deterministic Retrieval Seam | ratified | [docs/planning/epics/epic-42.md](planning/epics/epic-42.md) |
-| Assistant Conversation (Text SSE) | ratified | [docs/planning/epics/epic-43.md](planning/epics/epic-43.md) |
-| Guardian Content + Agent Contract | ratified | [docs/planning/epics/epic-44.md](planning/epics/epic-44.md) |
-| FSRS Deep Modeling: `srs-core` + Fitting | ratified | [docs/planning/epics/epic-45.md](planning/epics/epic-45.md) |
-| HSK Exam-Prep Mode | ratified | [docs/planning/epics/epic-46.md](planning/epics/epic-46.md) |
+| Assistant Explain + Deterministic Retrieval Seam | **review** | [docs/planning/epics/epic-42.md](planning/epics/epic-42.md) |
+| Assistant Conversation (Text SSE) | **review** | [docs/planning/epics/epic-43.md](planning/epics/epic-43.md) |
+| Guardian Content + Agent Contract | **review** | [docs/planning/epics/epic-44.md](planning/epics/epic-44.md) |
+| FSRS Deep Modeling: `srs-core` + Fitting | **review** | [docs/planning/epics/epic-45.md](planning/epics/epic-45.md) |
+| HSK Exam-Prep Mode | **review** | [docs/planning/epics/epic-46.md](planning/epics/epic-46.md) |
 | Telemetry & KPIs — retention, pivot churn, switch adoption and speaking compliance on the activity log. Carries MVP-15. | ratified | [docs/planning/epics/epic-47.md](planning/epics/epic-47.md) |
 | Release readiness — minimal RBAC, end-to-end verification across every CR/PS path, feature flags, gated rollout and rollback. Carries MVP-14, 16, 17 and VER-01..04. | ratified | [docs/planning/epics/epic-48.md](planning/epics/epic-48.md) |
 | Traditional Characters — the pre-existing deferred epic, renumbered from 41. Not scheduled; kept so its scope and its re-derivation condition survive the rescope. | ratified | [docs/planning/epics/epic-49.md](planning/epics/epic-49.md) |
@@ -126,8 +126,8 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | --- | --- | --- |
 | Area index for ratified planning docs — epics 25–40 + the D7 backend shell-swap track | **review** | [docs/planning/README.md](planning/README.md) |
 | Ratified epic plan 25–49 — dual-path product track + retained platform track, with the OI-1…OI-10 decision record | ratified | [docs/planning/epics-25-49.md](planning/epics-25-49.md) |
-| Decision record for open items OI-1 to OI-10 raised during the 25-40 re-slice | ratified | [docs/planning/open-items-oi-1-10.md](planning/open-items-oi-1-10.md) |
-| How the 25-40 plan differs from the earlier slice, and why each change was made | historical | [docs/planning/re-slice-notes.md](planning/re-slice-notes.md) |
+| Decision record for open items OI-1 to OI-10 raised during the 25-40 re-slice | **review** | [docs/planning/open-items-oi-1-10.md](planning/open-items-oi-1-10.md) |
+| How the 25-40 plan differs from the earlier slice, and why each change was made | **review** | [docs/planning/re-slice-notes.md](planning/re-slice-notes.md) |
 
 #### Business requirements
 
@@ -151,7 +151,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | --- | --- | --- |
 | Index of Architecture Decision Records (ADRs) — ADR-001…005 in design-reasoning.md, ADR-006 and ADR-011/012 here, plus the machine decision-log catalog | **review** | [docs/guides/adr/README.md](guides/adr/README.md) |
 | Machine catalog of ADR/D/OI/BM decisions | planned | [.github/decision-log.json](../.github/decision-log.json) |
-| High-level system design decisions, architectural patterns, and technology choices | active | [docs/architecture.md](architecture.md) |
+| High-level system design decisions, architectural patterns, and technology choices | **review** | [docs/architecture.md](architecture.md) |
 | ADR-013 — composition and portals/focus: extract a shared useFocusTrap hook instead of adopting Radix at epic 43, and the rule for when a portal is allowed | **review** | [docs/guides/adr/composition-portals-focus.md](guides/adr/composition-portals-focus.md) |
 | 4 data tiers — storage, cache, and module dependency rules for content vs user data | **review** | [docs/guides/adr/data-tiering-architecture.md](guides/adr/data-tiering-architecture.md) |
 | ADR-011 — the ratified North Star visual direction for PinyinPal: 'Night Bench' (dark instrument register + a light paper surface for long-form reading only), and the status of the light 'Reading Room' alternative. | **review** | [docs/guides/adr/design-direction-night-bench.md](guides/adr/design-direction-night-bench.md) |
@@ -160,7 +160,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 
 </details>
 
-<details id="layer-4"><summary>Layer 4 · Design System — review · 9 leaves</summary>
+<details id="layer-4"><summary>Layer 4 · Design System — review · 10 leaves</summary>
 
 #### Design docs
 
@@ -169,8 +169,9 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | Design tokens and component specifications for the PinyinPal Mandarin learning platform. Warm gold accent (rgba(216,164,92)) on a near-black warm canvas (#17130f). | active | [DESIGN.md](../DESIGN.md) |
 | Every utility, pattern and animation class the three stylesheets declare, with its first declarations | active | [docs/guides/design/css-class-catalog.md](guides/design/css-class-catalog.md) |
 | Enable design decision-making — not just _what_ tokens exist, but _why_ and _when_ to use them | **review** | [docs/guides/design/design-reasoning.md](guides/design/design-reasoning.md) |
-| The flex scroll chain and the layout failure modes it prevents, with the worked examples | active | [docs/guides/design/layout-physics.md](guides/design/layout-physics.md) |
+| The flex scroll chain and the layout failure modes it prevents, with the worked examples | **review** | [docs/guides/design/layout-physics.md](guides/design/layout-physics.md) |
 | The page-level contract — a finite set of named Focus-First page skeletons every page parameterizes | **review** | [docs/guides/design/page-archetypes.md](guides/design/page-archetypes.md) |
+| The consumption contract for the installed design system: which components are spine's, how spine's CSS layer resolves against ours, whose each token namespace is, and where to look before writing UI. | active | [docs/guides/design/spine-usage.md](guides/design/spine-usage.md) |
 | The 12 UIUX fundamentals applied to PinyinPal, the 7-layer QA pyramid, the consolidated AI-slop checklist, and the 2026 fact-check corrections — the committed source of record for UI quality | **review** | [docs/guides/design/uiux-fundamentals.md](guides/design/uiux-fundamentals.md) |
 | Reference index of the 29 verified UI/UX study resources (what each teaches, its PinyinPal application, and adoption status) — the entry point for future UI research | **review** | [docs/guides/design/uiux-resources.md](guides/design/uiux-resources.md) |
 
@@ -228,8 +229,8 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | Patterns, examples, and configuration for testing backend services (apps/backend) | **review** | [docs/guides/testing/backend.md](guides/testing/backend.md) |
 | How to pin a security or coverage audit as a test that re-derives its subject from source, and how to leave tripwires when a feature is deliberately removed | **review** | [docs/guides/testing/executable-audits.md](guides/testing/executable-audits.md) |
 | Patterns, examples, and configuration for testing frontend code | **review** | [docs/guides/testing/frontend.md](guides/testing/frontend.md) |
-| Maintained, versioned list of KNOWN pre-existing failures so agents don't re-triage the same known-broken items | active | [docs/guides/testing/known-failures.md](guides/testing/known-failures.md) |
-| How to run, view, mock and verify a Storybook story for a shared component | active | [docs/guides/testing/storybook.md](guides/testing/storybook.md) |
+| Maintained, versioned list of KNOWN pre-existing failures so agents don't re-triage the same known-broken items | **review** | [docs/guides/testing/known-failures.md](guides/testing/known-failures.md) |
+| How to run, view, mock and verify a Storybook story for a shared component | **review** | [docs/guides/testing/storybook.md](guides/testing/storybook.md) |
 
 #### Integrations
 
@@ -287,7 +288,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | TypeScript error handling best practices | **review** | [docs/knowledge-base/backend/typescript-error-handling.md](knowledge-base/backend/typescript-error-handling.md) |
 | Shared data model across packages | **review** | [docs/knowledge-base/data/shared-data-model.md](knowledge-base/data/shared-data-model.md) |
 | Discriminated union state machines with useReducer | **review** | [docs/knowledge-base/frontend/discriminated-union-state-machine.md](knowledge-base/frontend/discriminated-union-state-machine.md) |
-| Focus rings on controls whose input is visually hidden — :has(), the design-audit duplicate-utility rule, and forced-colors survival | active | [docs/knowledge-base/frontend/focus-ring-hidden-input.md](knowledge-base/frontend/focus-ring-hidden-input.md) |
+| Focus rings on controls whose input is visually hidden — :has(), the design-audit duplicate-utility rule, and forced-colors survival | **review** | [docs/knowledge-base/frontend/focus-ring-hidden-input.md](knowledge-base/frontend/focus-ring-hidden-input.md) |
 | Advanced React patterns | **review** | [docs/knowledge-base/frontend/frontend-advanced-patterns.md](knowledge-base/frontend/frontend-advanced-patterns.md) |
 | Data migration & versioning on the frontend | **review** | [docs/knowledge-base/frontend/frontend-data-migration.md](knowledge-base/frontend/frontend-data-migration.md) |
 | Frontend development server concepts | **review** | [docs/knowledge-base/frontend/frontend-development-server.md](knowledge-base/frontend/frontend-development-server.md) |
@@ -298,7 +299,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | URL search-param persistence rule | **review** | [docs/knowledge-base/frontend/frontend-url-search-params.md](knowledge-base/frontend/frontend-url-search-params.md) |
 | Hub entity-ID contract | **review** | [docs/knowledge-base/frontend/hub-entity-id-contract.md](knowledge-base/frontend/hub-entity-id-contract.md) |
 | Storybook MSW handler factories | **review** | [docs/knowledge-base/frontend/storybook-msw-handlers.md](knowledge-base/frontend/storybook-msw-handlers.md) |
-| Strategy pattern on the frontend | active | [docs/knowledge-base/frontend/strategy-pattern-frontend.md](knowledge-base/frontend/strategy-pattern-frontend.md) |
+| Strategy pattern on the frontend | **review** | [docs/knowledge-base/frontend/strategy-pattern-frontend.md](knowledge-base/frontend/strategy-pattern-frontend.md) |
 | IaC migration — Phase 1 deployment runbook | **review** | [docs/knowledge-base/infrastructure/iac-phase1-migration-runbook.md](knowledge-base/infrastructure/iac-phase1-migration-runbook.md) |
 | Infrastructure configuration management | **review** | [docs/knowledge-base/infrastructure/infra-configuration-management.md](knowledge-base/infrastructure/infra-configuration-management.md) |
 | Deployment & infrastructure | **review** | [docs/knowledge-base/infrastructure/infra-deployment.md](knowledge-base/infrastructure/infra-deployment.md) |
@@ -333,7 +334,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | Prompt templates for HSK-graded reading passage generation via Gemini (Graded Readers passage-generation feature) | **review** | [docs/guides/prompt-templates.md](guides/prompt-templates.md) |
 | Conventional Commits message format reference — type(scope): description | **review** | [docs/templates/commit-message-template.md](templates/commit-message-template.md) |
 | Copyable epic business-requirements template | **review** | [docs/templates/epic-business-requirements-template.md](templates/epic-business-requirements-template.md) |
-| Copyable epic implementation template | active | [docs/templates/epic-implementation-template.md](templates/epic-implementation-template.md) |
+| Copyable epic implementation template | **review** | [docs/templates/epic-implementation-template.md](templates/epic-implementation-template.md) |
 | Copyable file-summary template | **review** | [docs/templates/file-summary-template.md](templates/file-summary-template.md) |
 | Copyable story business-requirements template | **review** | [docs/templates/story-business-requirements-template.md](templates/story-business-requirements-template.md) |
 | Copyable story implementation template | **review** | [docs/templates/story-implementation-template.md](templates/story-implementation-template.md) |
@@ -382,7 +383,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | Design spec for the slide-up character detail hub (glyph, readings, radicals, mnemonics, common words) | **review** | [apps/frontend/src/features/character-hub/docs/design.md](../apps/frontend/src/features/character-hub/docs/design.md) |
 | Design spec for the Dashboard demo (overview) — guest + authenticated landing | **review** | [apps/frontend/src/features/dashboard/docs/design.md](../apps/frontend/src/features/dashboard/docs/design.md) |
 | Design doc for the Phase-1 foundations learning path — the Blueprint wizard plus the pinyin/tones/strokes/animations/pictographs reference index | **review** | [apps/frontend/src/features/foundations/docs/design.md](../apps/frontend/src/features/foundations/docs/design.md) |
-| Quiz feature design spec: layout, strategy architecture, components, tokens and visual acceptance | active | [apps/frontend/src/features/quiz/docs/design.md](../apps/frontend/src/features/quiz/docs/design.md) |
+| Quiz feature design spec: layout, strategy architecture, components, tokens and visual acceptance | **review** | [apps/frontend/src/features/quiz/docs/design.md](../apps/frontend/src/features/quiz/docs/design.md) |
 | Design spec for the radicals browser, trees, and detail views (phase 2/3) | **review** | [apps/frontend/src/features/radicals/docs/design.md](../apps/frontend/src/features/radicals/docs/design.md) |
 | Design spec for graded readers — passage library, sentence-by-sentence reading, per-sentence audio, progress autosave | **review** | [apps/frontend/src/features/readers/docs/design.md](../apps/frontend/src/features/readers/docs/design.md) |
 | Design spec for strategy-pattern SRS review sessions — flip-card practice across content types | **review** | [apps/frontend/src/features/review/docs/design.md](../apps/frontend/src/features/review/docs/design.md) |
@@ -478,7 +479,7 @@ Full-system documentation coverage per area. Detail + doc-debt queue live in the
 
 | Area | Documented | Partial | Undocumented | Active | Deep-link |
 | --- | --- | --- | --- | --- | --- |
-| A1 Frontend Features | 1 | 7 | 7 | 15 | [coverage.md](coverage.md#a1) |
+| A1 Frontend Features | 0 | 8 | 7 | 15 | [coverage.md](coverage.md#a1) |
 | A2 Frontend Pages | 18 | 0 | 0 | 18 | [coverage.md](coverage.md#a2) |
 | A3 Frontend Shared | 0 | 1 | 10 | 11 | [coverage.md](coverage.md#a3) |
 | A4 Backend Modules | 3 | 12 | 0 | 15 | [coverage.md](coverage.md#a4) |
@@ -496,6 +497,7 @@ Full-system documentation coverage per area. Detail + doc-debt queue live in the
 - ⚠️ A1 character-hub: review (2026-07-22 > 6 weeks)
 - ⚠️ A1 dashboard: review (2026-08-18 > 6 weeks)
 - ⚠️ A1 foundations: review (2026-10-30 > 6 weeks)
+- ⚠️ A1 quiz: review (2026-10-31 > 6 weeks)
 - ⚠️ A1 radicals: review (2026-07-08 > 6 weeks)
 - ⚠️ A1 readers: review (2026-10-29 > 6 weeks)
 - ⚠️ A1 review: review (2026-07-20 > 6 weeks)

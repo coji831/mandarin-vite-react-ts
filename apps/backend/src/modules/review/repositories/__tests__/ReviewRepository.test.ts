@@ -18,14 +18,26 @@
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-vi.mock("../../../../shared/infrastructure/database/client.js", () => ({
-  prisma: {
-    srsCardState: {
-      findMany: vi.fn(),
-      count: vi.fn(),
+vi.mock("../../../../shared/infrastructure/database/client.js", () => {
+  const srsCardState = {
+    findMany: vi.fn(),
+    findUnique: vi.fn(),
+    findFirst: vi.fn(),
+    upsert: vi.fn(),
+    update: vi.fn(),
+    create: vi.fn(),
+    count: vi.fn(),
+  };
+
+  return {
+    prisma: {
+      srsCardState,
+      $transaction: vi.fn(async (callback: (tx: { srsCardState: typeof srsCardState }) => unknown) =>
+        callback({ srsCardState }),
+      ),
     },
-  },
-}));
+  };
+});
 
 import { prisma } from "../../../../shared/infrastructure/database/client.js";
 import { ReviewRepository } from "../ReviewRepository.js";
@@ -80,6 +92,99 @@ describe("ReviewRepository — P0-1 cross-tenant leak stopgap (Story 24-1 + 24-1
         },
       });
       expect(result).toBe(3);
+    });
+  });
+
+  describe("skill dimension (Epic 27 / Story 27-1)", () => {
+    it("reads the legacy row with a null dimension when none is given", async () => {
+      vi.mocked(prisma.srsCardState.findFirst).mockResolvedValue(null);
+
+      await repository.findByUserAndItem("user123", "radical", "rad_0001");
+
+      expect(prisma.srsCardState.findFirst).toHaveBeenCalledWith({
+        where: {
+          userId: "user123",
+          itemType: "radical",
+          itemId: "rad_0001",
+          skillDimension: null,
+        },
+      });
+      expect(prisma.srsCardState.findUnique).not.toHaveBeenCalled();
+    });
+
+    it("reads one dimension's row without touching the others", async () => {
+      vi.mocked(prisma.srsCardState.findUnique).mockResolvedValue(null);
+
+      await repository.findByUserAndItem("user123", "word", "w_00001", "digital_recognition");
+
+      expect(prisma.srsCardState.findUnique).toHaveBeenCalledWith({
+        where: {
+          userId_itemType_itemId_skillDimension: {
+            userId: "user123",
+            itemType: "word",
+            itemId: "w_00001",
+            skillDimension: "digital_recognition",
+          },
+        },
+      });
+      expect(prisma.srsCardState.findFirst).not.toHaveBeenCalled();
+    });
+
+    it("upserts a dimension row on the four-column key", async () => {
+      vi.mocked(prisma.srsCardState.upsert).mockResolvedValue({} as never);
+
+      await repository.upsert(
+        "user123",
+        "word",
+        "w_00001",
+        { studyCount: 1, correctCount: 1, intervalDays: 2, source: "due" },
+        "audio_spoken",
+      );
+
+      const call = vi.mocked(prisma.srsCardState.upsert).mock.calls[0][0];
+      expect(call.where).toEqual({
+        userId_itemType_itemId_skillDimension: {
+          userId: "user123",
+          itemType: "word",
+          itemId: "w_00001",
+          skillDimension: "audio_spoken",
+        },
+      });
+      expect(call.create.skillDimension).toBe("audio_spoken");
+      expect(prisma.$transaction).not.toHaveBeenCalled();
+    });
+
+    it("updates the existing legacy row in a transaction when no dimension is given", async () => {
+      vi.mocked(prisma.srsCardState.findFirst).mockResolvedValue({ id: "srs-1" } as never);
+      vi.mocked(prisma.srsCardState.update).mockResolvedValue({} as never);
+
+      await repository.upsert("user123", "radical", "rad_0001", { studyCount: 2 });
+
+      expect(prisma.$transaction).toHaveBeenCalledTimes(1);
+      expect(prisma.srsCardState.update).toHaveBeenCalledWith({
+        where: { id: "srs-1" },
+        data: expect.objectContaining({ studyCount: 2 }),
+      });
+      expect(prisma.srsCardState.create).not.toHaveBeenCalled();
+      expect(prisma.srsCardState.upsert).not.toHaveBeenCalled();
+    });
+
+    it("creates the legacy row with a null dimension when none exists", async () => {
+      vi.mocked(prisma.srsCardState.findFirst).mockResolvedValue(null);
+      vi.mocked(prisma.srsCardState.create).mockResolvedValue({} as never);
+
+      await repository.upsert("user123", "radical", "rad_0001", { studyCount: 1, source: "due" });
+
+      expect(prisma.srsCardState.create).toHaveBeenCalledWith({
+        data: expect.objectContaining({
+          userId: "user123",
+          itemType: "radical",
+          itemId: "rad_0001",
+          skillDimension: null,
+          source: "due",
+        }),
+      });
+      expect(prisma.srsCardState.update).not.toHaveBeenCalled();
     });
   });
 });

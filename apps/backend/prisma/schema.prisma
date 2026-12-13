@@ -376,6 +376,11 @@ model SrsCardState {
   userId       String
   itemType     String // same business-key vocabulary as ReviewItem ("pinyin-syllable" | "tone-syllable" | "radical" | "character-radical" | ...)
   itemId       String // identifier within the type (e.g., "b-a", "mā", "rad_0001", a glyph)
+  // Epic 27 (Story 27-1): the skill this row schedules, so one word/character holds
+  // independent schedules. Nullable = a row studied before dimensions existed.
+  // The unique index is NULLS NOT DISTINCT (hand-edited migration): Postgres treats
+  // NULL as distinct in a plain unique index, which would permit duplicate legacy rows.
+  skillDimension String?
   state        SrsState  @default(New)
   studyCount   Int       @default(0)
   correctCount Int       @default(0)
@@ -389,7 +394,7 @@ model SrsCardState {
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 
-  @@unique([userId, itemType, itemId])
+  @@unique([userId, itemType, itemId, skillDimension])
   @@index([userId, nextReview])
   @@index([userId, phaseId])
   @@index([userId, source])

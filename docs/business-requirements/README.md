@@ -1,13 +1,13 @@
 ---
 purpose: "Area index for business requirements, epics, user stories, and planning docs"
 status: active
-last-verified: 2026-10-31
+last-verified: 2026-12-13
 type: area-index
 ---
 
 # Business Requirements
 
-**Last Updated:** October 31, 2026
+**Last Updated:** December 13, 2026
 
 This folder contains business requirements, epics, user stories, and project planning documents for the project.
 
@@ -35,6 +35,7 @@ Controlled vocabulary for epic status in BR docs:
 | [Epic 24: NestJS Shell Migration](./epic-24-nestjs-shell-migration/README.md)                               | Completed          |
 | [Epic 25: Secure Guest Identity & Route Gating](./epic-25-secure-guest-identity-and-route-gating/README.md) | Completed          |
 | [Epic 26: Practice Calibration](./epic-26-practice-calibration/README.md)                                   | Completed          |
+| [Epic 27: Lexical & Mastery Spine](./epic-27-lexical-mastery-spine/README.md)                               | In Progress        |
 | [Epic 49: Traditional Character Toggle](./epic-49-traditional-characters/README.md)                         | Deferred (Phase-4) |
 
 ## Archived Epics

@@ -37,7 +37,12 @@ export interface ReviewItemOutput {
  */
 export interface IReviewRepository {
   findByUserAndTypes(userId: string | undefined, types: string[]): Promise<SrsRecord[]>;
-  findByUserAndItem(userId: string, itemType: string, itemId: string): Promise<SrsRecord | null>;
+  findByUserAndItem(
+    userId: string,
+    itemType: string,
+    itemId: string,
+    skillDimension?: string | null,
+  ): Promise<SrsRecord | null>;
   upsert(
     userId: string,
     itemType: string,
@@ -50,6 +55,7 @@ export interface IReviewRepository {
       intervalDays: number;
       source: string;
     },
+    skillDimension?: string | null,
   ): Promise<SrsCardState>;
   countDue(userId: string | undefined, type: string): Promise<number>;
 }

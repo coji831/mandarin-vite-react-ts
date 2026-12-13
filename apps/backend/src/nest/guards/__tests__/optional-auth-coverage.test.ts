@@ -228,15 +228,15 @@ interface OptionalUserIdRow {
 
 const OPTIONAL_USER_ID_SIGNATURES: OptionalUserIdRow[] = [
   {
-    declaresAt: "src/modules/review/repositories/ReviewRepository.ts:83",
+    declaresAt: "src/modules/review/repositories/ReviewRepository.ts:131",
     declares: "userId: string | undefined",
-    disposition: "structural-reject:src/modules/review/repositories/ReviewRepository.ts:86",
+    disposition: "structural-reject:src/modules/review/repositories/ReviewRepository.ts:134",
     evidence: "if (userId === undefined) {",
   },
   {
-    declaresAt: "src/modules/review/repositories/ReviewRepository.ts:165",
+    declaresAt: "src/modules/review/repositories/ReviewRepository.ts:220",
     declares: "userId: string | undefined",
-    disposition: "structural-reject:src/modules/review/repositories/ReviewRepository.ts:166",
+    disposition: "structural-reject:src/modules/review/repositories/ReviewRepository.ts:221",
     evidence: "if (userId === undefined) {",
   },
   {
@@ -244,14 +244,14 @@ const OPTIONAL_USER_ID_SIGNATURES: OptionalUserIdRow[] = [
     // declares the shape, the implementation carries (and rejects) it.
     declaresAt: "src/modules/review/types/review.ts:39",
     declares: "userId: string | undefined",
-    disposition: "structural-reject:src/modules/review/repositories/ReviewRepository.ts:86",
+    disposition: "structural-reject:src/modules/review/repositories/ReviewRepository.ts:134",
     evidence: "if (userId === undefined) {",
   },
   {
     // Contract mirror of `ReviewRepository.countDue`.
-    declaresAt: "src/modules/review/types/review.ts:54",
+    declaresAt: "src/modules/review/types/review.ts:60",
     declares: "userId: string | undefined",
-    disposition: "structural-reject:src/modules/review/repositories/ReviewRepository.ts:166",
+    disposition: "structural-reject:src/modules/review/repositories/ReviewRepository.ts:221",
     evidence: "if (userId === undefined) {",
   },
   {
