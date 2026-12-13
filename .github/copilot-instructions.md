@@ -14,9 +14,11 @@ the user already approved for commit earlier in the same session.
 ## Never do these
 
 - Never hardcode a colour, spacing, font-size, duration or `z-index`. Every value reads `var(--token)`.
-- Never invent a generic token, component or page-anatomy measure. Spine owns the generic layer.
-- Never reimplement `Button`, `Input`, `LoadingScreen`, `ErrorScreen`, `ProgressBar`, `FilterChip`,
-  `ToggleSwitch` or `ContentBrowser`. Import from `src/shared/components`.
+- Never invent or rebuild a generic token, component or page-anatomy measure: spine owns the generic
+  layer. Generic components arrive through `src/shared/components/index.tsx` (re-exports of
+  `@coji831/spine-react`); four names are deliberate aliases and must not be renamed: `ProgressBar`,
+  `ToggleSwitch`, `SearchInput`, `EmptyState`. Ownership, CSS layers and token namespaces:
+  `docs/guides/design/spine-usage.md`.
 - Never set a page `max-width`, a centring wrapper or a page grid in page CSS; the page-anatomy law below
   owns the measure.
 - Never store state inside a `components/` directory, and never call `apiClient` from a component or hook.
