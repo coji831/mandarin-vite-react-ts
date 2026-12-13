@@ -1,0 +1,11 @@
+/**
+ * Mandarin's overrides on spine's components — the consumer half of each boundary.
+ *
+ * Spine cannot know what script a glyph contains, so its chip slot inherits the surrounding font.
+ * Mandarin does know: its chips carry Han glyphs, and the hanzi face is Mandarin's typographic
+ * choice. This file is unlayered, so it wins over `@layer spine` without `!important`.
+ */
+
+.sp-chip__glyph {
+  font-family: var(--sp-font-hanzi);
+}
