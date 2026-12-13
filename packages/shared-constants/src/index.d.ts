@@ -146,3 +146,14 @@ export declare const ERROR_MESSAGES: {
   readonly TTS_ERROR: string;
   readonly CONVERSATION_ERROR: string;
 };
+
+// SRS skill dimensions (Epic 27)
+export declare const SKILL_DIMENSIONS: {
+  readonly AUDIO_SPOKEN: "audio_spoken";
+  readonly DIGITAL_RECOGNITION: "digital_recognition";
+  readonly HANDWRITING: "handwriting";
+  readonly GRAMMAR_USAGE: "grammar_usage";
+};
+export declare const SKILL_DIMENSION_VALUES: readonly string[];
+export declare const SRS_ITEM_TYPES: readonly string[];
+export declare function isSkillDimension(value: unknown): boolean;

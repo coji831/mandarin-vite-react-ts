@@ -12,6 +12,7 @@ import type { Tone } from "@prisma/client";
 import { prisma } from "../../../shared/infrastructure/database/client.js";
 import { stripToneMarks, shuffleArray } from "../../../shared/utils/contentUtils.js";
 import { normalizeTone, stripToneAndDigits } from "@mandarin/shared-utils";
+import { SKILL_DIMENSION_VALUES, isSkillDimension } from "@mandarin/shared-constants";
 import type {
   ContentItem,
   IReviewRepository,
@@ -393,7 +394,7 @@ export class ReviewService {
    */
   async recordRating(
     userId: string,
-    { itemType, itemId, rating, source }: RatingInput,
+    { itemType, itemId, rating, source, skillDimension }: RatingInput,
   ): Promise<RatingResult> {
     if (!itemType || !itemId || !rating) {
       throw new Error("itemType, itemId, and rating are required");
@@ -407,8 +408,18 @@ export class ReviewService {
         `Failed to record rating: source must be one of '${validSources.join("', '")}'`,
       );
     }
+    if (skillDimension !== undefined && skillDimension !== null && !isSkillDimension(skillDimension)) {
+      throw new Error(
+        `Failed to record rating: skillDimension must be one of '${SKILL_DIMENSION_VALUES.join("', '")}'`,
+      );
+    }
 
-    const current = await this.reviewRepository.findByUserAndItem(userId, itemType, itemId);
+    const current = await this.reviewRepository.findByUserAndItem(
+      userId,
+      itemType,
+      itemId,
+      skillDimension ?? null,
+    );
 
     let intervalDays: number = 1;
     switch (rating) {
@@ -428,14 +439,20 @@ export class ReviewService {
     // If "again", it's marked as incorrect (doesn't increment correctCount)
     const correctCount = (current?.correctCount || 0) + (rating !== "again" ? 1 : 0);
 
-    await this.reviewRepository.upsert(userId, itemType, itemId, {
-      studyCount: (current?.studyCount || 0) + 1,
-      correctCount,
-      lastReviewed: new Date(),
-      nextReview,
-      intervalDays,
-      source: source || "viewed",
-    });
+    await this.reviewRepository.upsert(
+      userId,
+      itemType,
+      itemId,
+      {
+        studyCount: (current?.studyCount || 0) + 1,
+        correctCount,
+        lastReviewed: new Date(),
+        nextReview,
+        intervalDays,
+        source: source || "viewed",
+      },
+      skillDimension ?? null,
+    );
 
     return { nextReview, intervalDays, studyCount: (current?.studyCount || 0) + 1 };
   }
