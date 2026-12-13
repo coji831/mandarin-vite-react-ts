@@ -1,0 +1,48 @@
+/**
+ * Tone surfaces — Mandarin's own vocabulary, not spine's.
+ *
+ * These five variants were `Box`'s `variant="tone-N"` before the component moved to spine, which
+ * deliberately carries no tone semantics (they are SRS product meaning, not a generic surface).
+ * The class names are unchanged, so a call site only had to move from `variant` to `className`.
+ * Reads the unprefixed `--tone-*` variables that stay in globals.css.
+ */
+
+.box-tone-1 {
+  border: 1px solid var(--tone-1);
+  border-radius: var(--radius-sm);
+  color: var(--tone-1);
+  padding: var(--space-xs);
+  transition: all var(--transition-fast);
+}
+
+.box-tone-2 {
+  border: 1px solid var(--tone-2);
+  border-radius: var(--radius-sm);
+  color: var(--tone-2);
+  padding: var(--space-xs);
+  transition: all var(--transition-fast);
+}
+
+.box-tone-3 {
+  border: 1px solid var(--tone-3);
+  border-radius: var(--radius-sm);
+  color: var(--tone-3);
+  padding: var(--space-xs);
+  transition: all var(--transition-fast);
+}
+
+.box-tone-4 {
+  border: 1px solid var(--tone-4);
+  border-radius: var(--radius-sm);
+  color: var(--tone-4);
+  padding: var(--space-xs);
+  transition: all var(--transition-fast);
+}
+
+.box-tone-5 {
+  border: 1px solid var(--tone-5);
+  border-radius: var(--radius-sm);
+  color: var(--tone-5);
+  padding: var(--space-xs);
+  transition: all var(--transition-fast);
+}

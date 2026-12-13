@@ -30,7 +30,6 @@ function countValidCombinations(combinations: PinyinTonesPool["combinations"]): 
   return count;
 }
 
-const TONE_BOX_VARIANTS = ["tone-1", "tone-2", "tone-3", "tone-4", "tone-5"] as const;
 
 export function PinyinTab() {
   const [data, setData] = useState<PinyinTonesPool | null>(null);
@@ -96,8 +95,7 @@ export function PinyinTab() {
           return (
             <Box
               key={toneNum}
-              variant={TONE_BOX_VARIANTS[toneCss - 1]}
-              className="pinyin-tab-legend-chip inline-flex items-center radius-pill bg-surface-dark lh-1 gap-4px"
+              className={`box-tone-${toneCss} pinyin-tab-legend-chip inline-flex items-center radius-pill bg-surface-dark lh-1 gap-4px`}
               title={TONE_LABELS[toneNum]}
             >
               <span className="font-sm fw-600">{TONE_SYMBOLS[toneNum]}</span>
