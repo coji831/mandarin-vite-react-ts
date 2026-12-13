@@ -180,14 +180,12 @@
 
 /* Chevron accordion toggle (Story 22.5) — the only interactive part of the
    header that expands/collapses the group; `aria-expanded` lives here. */
-/* At ≤768 the glyph inside this button is display:none (line ~311), so the control is
-   just its 8px padding: a 16x16 hit box. That is BELOW 2.5.8's 24x24 minimum, but the
-   spacing exception covers it — measured 2026-12-13: the 24px circle centred on the
-   button clears the Learn label link by 8px and the adjacent rows by ≥22px, and axe's
-   `target-size` rule passes on `layouts-applayout--mobile`. Do not "fix" it by growing
-   the box: min-inline-size: var(--size-touch) raises the nav's min-content and shifts
-   the centred icon. If this CSS is touched, the honest change is to hide the button at
-   ≤768 (it is an otherwise invisible tab stop), not to enlarge it. */
+/* Desktop this is a 32x32 control (16px glyph + 8px padding). At <=768 it is hidden
+   outright — see the media query below — because its children are hidden there too, so
+   the toggle had no visible effect while still being a focusable disclosure that
+   announced a region absent from the tree. It was briefly reported as a WCAG 2.5.8
+   target-size defect at that width; the measurement said the spacing exception covered
+   it, but the control should not have existed at all, and hiding it is the smaller fix. */
 .side-nav__group-chevron-btn {
   font-family: inherit;
   background: transparent;
@@ -314,9 +312,15 @@
     font-size: var(--font-lg);
   }
 
+  /* The chevron BUTTON goes with its glyph. With the children hidden at this width the
+     toggle has no visible effect, and its aria-expanded/aria-controls describe a region
+     that is not in the tree — it was a blank 16x16 focus stop announcing a disclosure
+     over nothing. Hiding it is the fix; enlarging it (the 2.5.8 reading) would have grown
+     the nav's min-content to make a dead control easier to hit. */
   .side-nav .side-nav__label,
   .side-nav .side-nav__group-children,
-  .side-nav .side-nav__group-chevron {
+  .side-nav .side-nav__group-chevron,
+  .side-nav .side-nav__group-chevron-btn {
     display: none;
   }
 }
