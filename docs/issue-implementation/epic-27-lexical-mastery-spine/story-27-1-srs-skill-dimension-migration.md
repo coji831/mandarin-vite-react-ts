@@ -1,6 +1,6 @@
 ---
 purpose: "Implementation record for story 27.1 — the nullable skill dimension and the widened SRS unique key"
-status: in-progress
+status: completed
 last-verified: 2026-12-13
 type: story
 ---

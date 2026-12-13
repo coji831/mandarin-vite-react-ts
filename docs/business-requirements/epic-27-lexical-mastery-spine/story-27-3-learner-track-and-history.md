@@ -1,6 +1,6 @@
 ---
 purpose: "Add a nullable learning track to the learner record and an append-only switch history, with no UI and no reader"
-status: in-progress
+status: completed
 last-verified: 2026-12-13
 type: story
 ---
@@ -35,21 +35,21 @@ Nothing in this epic reads the track. It is storage plus a service, which is why
 
 ## Acceptance Criteria
 
-- [ ] `PhaseGate` carries `track String?`; the permitted values are exactly `fast_casual` and `standard_hsk`,
+- [x] `PhaseGate` carries `track String?`; the permitted values are exactly `fast_casual` and `standard_hsk`,
       declared once as a frozen constant and exported from `packages/shared-constants` (`src/index.js` and
       `src/index.d.ts`). _Verify: a unit test on the constant; a service test rejecting any other value._
-- [ ] `LearnerTrackHistory` records `id`, `userId`, `track`, `previousTrack?`, `source`, `createdAt`, with an
+- [x] `LearnerTrackHistory` records `id`, `userId`, `track`, `previousTrack?`, `source`, `createdAt`, with an
       index on `(userId, createdAt)`. _Verify: the migration adds one table and one index._
-- [ ] The history is **append-only**: the repository exposes insert and list only — no update, no delete, no
+- [x] The history is **append-only**: the repository exposes insert and list only — no update, no delete, no
       upsert. _Verify: the repository interface has no mutating method beside `create`; a source scan finds
       no `learnerTrackHistory.update` or `.delete`._
-- [ ] Setting a track writes the new value and one history row in a single transaction. _Verify: a
+- [x] Setting a track writes the new value and one history row in a single transaction. _Verify: a
       transaction test that fails the history insert and asserts the `PhaseGate` update rolled back._
-- [ ] Setting the track to its current value is a no-op and writes no history row. _Verify: a test that calls
+- [x] Setting the track to its current value is a no-op and writes no history row. _Verify: a test that calls
       the setter twice and asserts one history row._
-- [ ] A learner with no choice reads `null`, and nothing writes a default at signup, guest creation or first
+- [x] A learner with no choice reads `null`, and nothing writes a default at signup, guest creation or first
       login. _Verify: tests for the registered and guest paths asserting `track === null`._
-- [ ] No route, component, page or composer reads the track in this story. _Verify: a source scan for
+- [x] No route, component, page or composer reads the track in this story. _Verify: a source scan for
       `track` outside the module, the constant and the schema._
 
 ## Business Rules

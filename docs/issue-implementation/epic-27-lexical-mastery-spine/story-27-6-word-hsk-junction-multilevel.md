@@ -1,6 +1,6 @@
 ---
 purpose: "Implementation record for story 27.6 — the (wordId, hskLevel) key, the generator fix and the 11,042-row reconciliation"
-status: in-progress
+status: completed
 last-verified: 2026-12-13
 type: story
 ---

@@ -228,15 +228,15 @@ interface OptionalUserIdRow {
 
 const OPTIONAL_USER_ID_SIGNATURES: OptionalUserIdRow[] = [
   {
-    declaresAt: "src/modules/review/repositories/ReviewRepository.ts:131",
+    declaresAt: "src/modules/review/repositories/ReviewRepository.ts:169",
     declares: "userId: string | undefined",
-    disposition: "structural-reject:src/modules/review/repositories/ReviewRepository.ts:134",
+    disposition: "structural-reject:src/modules/review/repositories/ReviewRepository.ts:172",
     evidence: "if (userId === undefined) {",
   },
   {
-    declaresAt: "src/modules/review/repositories/ReviewRepository.ts:220",
+    declaresAt: "src/modules/review/repositories/ReviewRepository.ts:253",
     declares: "userId: string | undefined",
-    disposition: "structural-reject:src/modules/review/repositories/ReviewRepository.ts:221",
+    disposition: "structural-reject:src/modules/review/repositories/ReviewRepository.ts:254",
     evidence: "if (userId === undefined) {",
   },
   {
@@ -244,14 +244,14 @@ const OPTIONAL_USER_ID_SIGNATURES: OptionalUserIdRow[] = [
     // declares the shape, the implementation carries (and rejects) it.
     declaresAt: "src/modules/review/types/review.ts:39",
     declares: "userId: string | undefined",
-    disposition: "structural-reject:src/modules/review/repositories/ReviewRepository.ts:134",
+    disposition: "structural-reject:src/modules/review/repositories/ReviewRepository.ts:172",
     evidence: "if (userId === undefined) {",
   },
   {
     // Contract mirror of `ReviewRepository.countDue`.
-    declaresAt: "src/modules/review/types/review.ts:60",
+    declaresAt: "src/modules/review/types/review.ts:61",
     declares: "userId: string | undefined",
-    disposition: "structural-reject:src/modules/review/repositories/ReviewRepository.ts:221",
+    disposition: "structural-reject:src/modules/review/repositories/ReviewRepository.ts:254",
     evidence: "if (userId === undefined) {",
   },
   {
@@ -294,16 +294,16 @@ const OPTIONAL_USER_ID_SIGNATURES: OptionalUserIdRow[] = [
     evidence: "if (userId) {",
   },
   {
-    declaresAt: "src/modules/readers/services/ReadersService.ts:70",
+    declaresAt: "src/modules/readers/services/ReadersService.ts:71",
     declares: "userId?: string",
     disposition:
       "guest-safe-no-user-scope:src/modules/readers/repositories/ReadersRepository.ts:21",
     evidence: "async findPassages(hskLevel?: number)",
   },
   {
-    declaresAt: "src/modules/readers/services/ReadersService.ts:89",
+    declaresAt: "src/modules/readers/services/ReadersService.ts:90",
     declares: "userId?: string",
-    disposition: "guest-safe-no-user-scope:src/modules/readers/services/ReadersService.ts:139",
+    disposition: "guest-safe-no-user-scope:src/modules/readers/services/ReadersService.ts:140",
     evidence: "const knownWordIds = userId ?",
   },
   {

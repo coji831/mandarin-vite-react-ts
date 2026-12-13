@@ -1,6 +1,6 @@
 ---
 purpose: "Rewrite the HSK count utility as new/cumulative pairs over the 2025 syllabus and the 2021 draft, selected by a named HSK_SYLLABUS flag"
-status: in-progress
+status: completed
 last-verified: 2026-12-13
 type: story
 ---
@@ -41,22 +41,22 @@ claim the PDF was read.
 
 ## Acceptance Criteria
 
-- [ ] The count module declares, per band 1–9 (7–9 as one band unless the syllabus separates them), **new** and
+- [x] The count module declares, per band 1–9 (7–9 as one band unless the syllabus separates them), **new** and
       **cumulative** counts for words and for recognition characters, plus cumulative **writing** characters.
       _Verify: a unit test asserting every band against the table in the epic BR._
-- [ ] `getCumulativeWordCount(6) === 5400` and `(9) === 11000`; `getCumulativeCharCount(6) === 1940` and
+- [x] `getCumulativeWordCount(6) === 5400` and `(9) === 11000`; `getCumulativeCharCount(6) === 1940` and
       `(9) === 3088`; writing characters return `0 / 100 / 250 / 400 / 550 / 700 / 1200`. _Verify: one test per
       band; no path sums a cumulative value._
-- [ ] The 2021-draft set remains available and named, and the current corpus's level tags are documented as
+- [x] The 2021-draft set remains available and named, and the current corpus's level tags are documented as
       2021-derived until story 27.6 relabels them. _Verify: both sets exported; a doc line states which one the
       corpus means today._
-- [ ] `HSK_SYLLABUS` is resolved once from configuration at module load, defaults to the 2025 syllabus, and
+- [x] `HSK_SYLLABUS` is resolved once from configuration at module load, defaults to the 2025 syllabus, and
       fails fast on an unknown value. _Verify: tests for the default and the invalid value._
-- [ ] Every new export appears in `packages/shared-constants/src/index.js` **and** `src/index.d.ts`.
+- [x] Every new export appears in `packages/shared-constants/src/index.js` **and** `src/index.d.ts`.
       _Verify: a type-level or import test that consumes each export._
-- [ ] The primary-source check is recorded in the implementation doc as an outcome: resolved (with the figure
+- [x] The primary-source check is recorded in the implementation doc as an outcome: resolved (with the figure
       source) or unresolved (with the secondary source and its arithmetic). _Verify: the doc line exists._
-- [ ] The flag's consumer is named, or "constant only, consumed by epic 46" is recorded. _Verify: the same doc
+- [x] The flag's consumer is named, or "constant only, consumed by epic 46" is recorded. _Verify: the same doc
       line exists; the story does not close without one of the two._
 
 ## Business Rules

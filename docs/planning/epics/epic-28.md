@@ -56,6 +56,14 @@ and audio metadata. It adds no new learning content.
 **Close criteria:** content verification artifact with the counts, the sources and the negative test on
 `verify-seed-counts`; Tier 1 + Tier 2.
 
+## Incoming from Epic 27 (recorded 2026-12-13)
+
+- The word corpus is **57 distinct words short** of the syllabus's 11,000 (10,943 today). The delta is named and
+  assigned here; do not add synthetic rows to close it.
+- 50 same-level duplicate rows in `content/seed/phase1/hsk-words.json` are collapsed by the
+  `(wordId, hskLevel)` key, not repaired at the source.
+- The character corpus is **117 characters short** of the 3,088 ceiling (2,971 labelled).
+
 ---
 
 Back to the index: [Epic Plan 25-49](../epics-25-49.md)

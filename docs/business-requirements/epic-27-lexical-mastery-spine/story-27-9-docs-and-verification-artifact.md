@@ -1,6 +1,6 @@
 ---
 purpose: "Record the as-built epic and the verification artifact: migration shape, count arithmetic, seed counts and projection parity"
-status: planned
+status: completed
 last-verified: 2026-12-13
 type: story
 ---
@@ -29,23 +29,23 @@ the repo, or is labelled unverified with the epic that owns it.
 
 ## Acceptance Criteria
 
-- [ ] The verification artifact exists at `verification-artifacts/epic-27-lexical-mastery-spine.md` and
+- [x] The verification artifact exists at `verification-artifacts/epic-27-lexical-mastery-spine.md` and
       records: the migration up/down output and the empty `migrate diff`; the PostgreSQL version and the
       `NULLS NOT DISTINCT` proof; the duplicate split (11,092 / 10,943 / 99 / 50 / 11,042); the syllabus table
       and the 57-word delta; the per-level character counts; the 100-flag assertion; the seed idempotency
       result; the parity-test output; the flag's default. _Verify: every figure is a command output or a query
       result, not a restatement of the BR._
-- [ ] The as-built record is written into the mirrored implementation docs, with the BR/implementation pairs
+- [x] The as-built record is written into the mirrored implementation docs, with the BR/implementation pairs
       sharing names. _Verify: the file names match one-to-one._
-- [ ] The primary-source outcome for the syllabus PDF is recorded, resolved or not. _Verify: the line exists
+- [x] The primary-source outcome for the syllabus PDF is recorded, resolved or not. _Verify: the line exists
       and names what was attempted._
-- [ ] The two Phase gates' new reachability is recorded as an intended change with its calibration owner
+- [x] The two Phase gates' new reachability is recorded as an intended change with its calibration owner
       (epic 35). _Verify: the line exists in the implementation doc._
-- [ ] Epic and story docs carry current status, dates and PR/commit values, with no literal `TBD` left on a
+- [x] Epic and story docs carry current status, dates and PR/commit values, with no literal `TBD` left on a
       merged story. _Verify: a read of every file in the pair._
-- [ ] The system map is regenerated and current. _Verify: the generator run; `check:system-map` passes._
-- [ ] Every relative link in the pair resolves. _Verify: a link check across the folder._
-- [ ] Deferrals are recorded in the receiving epic's own file, not only in this epic's table. _Verify: the
+- [x] The system map is regenerated and current. _Verify: the generator run; `check:system-map` passes._
+- [x] Every relative link in the pair resolves. _Verify: a link check across the folder._
+- [x] Deferrals are recorded in the receiving epic's own file, not only in this epic's table. _Verify: the
       deferral rows in the BR point at files that name the incoming item._
 
 ## Business Rules

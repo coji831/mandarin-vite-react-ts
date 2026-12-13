@@ -1,6 +1,6 @@
 ---
 purpose: "Give CharacterProgress exactly one writer — the recognition dimension — and prove the projection agrees with a recomputation"
-status: in-progress
+status: completed
 last-verified: 2026-12-13
 type: story
 ---
@@ -35,23 +35,23 @@ and nothing to reconcile later.
 
 ## Acceptance Criteria
 
-- [ ] `CharacterProgress` is written only by the `digital_recognition` write path. _Verify: a source scan
+- [x] `CharacterProgress` is written only by the `digital_recognition` write path. _Verify: a source scan
       finds exactly one `prisma.characterProgress.(create|createMany|upsert|update|updateMany|delete)` call
       site in `apps/backend/src`, inside the recognition service._
-- [ ] The projection write and the SRS row write share one transaction; a failure in either leaves neither.
+- [x] The projection write and the SRS row write share one transaction; a failure in either leaves neither.
       _Verify: a transaction test that throws after the SRS write and asserts no `CharacterProgress` change._
-- [ ] **Parity:** after an arbitrary rating sequence over recognition rows, `CharacterProgress` equals a full
+- [x] **Parity:** after an arbitrary rating sequence over recognition rows, `CharacterProgress` equals a full
       recomputation from those rows. _Verify: a property-style test over a generated sequence (mixed ratings,
       repeated words, a lapse) comparing every projected field, with the field mapping documented in one
       place._
-- [ ] `checkCharacterCountGate` returns a non-zero learned count for a learner with 500 recognition rows.
+- [x] `checkCharacterCountGate` returns a non-zero learned count for a learner with 500 recognition rows.
       _Verify: the gate test with the real writer, not a mocked count._
-- [ ] `computeKnownWordRatio` returns a ratio above zero for a passage whose characters the learner has
+- [x] `computeKnownWordRatio` returns a ratio above zero for a passage whose characters the learner has
       recognition rows for. _Verify: the gate test with the real writer._
-- [ ] The thresholds are unchanged. _Verify: `GATE_THRESHOLDS` is untouched in the diff._
-- [ ] The `audio_spoken`, `handwriting` and `grammar_usage` dimensions write SRS rows only and leave
+- [x] The thresholds are unchanged. _Verify: `GATE_THRESHOLDS` is untouched in the diff._
+- [x] The `audio_spoken`, `handwriting` and `grammar_usage` dimensions write SRS rows only and leave
       `CharacterProgress` untouched. _Verify: a test per dimension asserting no projection change._
-- [ ] No fourth state layer. _Verify: the migration adds no table._
+- [x] No fourth state layer. _Verify: the migration adds no table._
 
 ## Business Rules
 

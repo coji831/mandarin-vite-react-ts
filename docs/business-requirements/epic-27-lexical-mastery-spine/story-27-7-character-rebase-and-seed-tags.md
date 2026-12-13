@@ -1,6 +1,6 @@
 ---
 purpose: "Relabel the character corpus against the 2025 per-level counts and populate the three study tags from stated derivations"
-status: in-progress
+status: completed
 last-verified: 2026-12-13
 type: story
 ---
@@ -45,21 +45,21 @@ data source*, and the seed must validate that claim without a network call — o
       246 / 371 / 655 / 1,096 / 1,527 / 1,940 / 3,088 over the labelled corpus, and the reconciliation is
       recorded (labelled vs. ceiling, with the derived-unique legacy set explicitly re-labelled or retired).
       _Verify: a query-based count per level in the implementation doc; the numbers reproduce._
-- [ ] `Character.isHskHandwritingSubset Boolean @default(false)` exists and is indexed. _Verify: the migration._
+- [x] `Character.isHskHandwritingSubset Boolean @default(false)` exists and is indexed. _Verify: the migration._
 - [ ] Exactly **100** L1–2 characters carry the flag, zero characters outside the curated list carry it, and
       every flagged glyph resolves in the stroke data source. _Verify: a seed-time assertion on the count and
       the reference; a test that fails on a 99th/101st row and on a dangling glyph._
-- [ ] The full 1,200-entry writing list is recorded as the source of the curated 100, and its L3–9 remainder is
+- [x] The full 1,200-entry writing list is recorded as the source of the curated 100, and its L3–9 remainder is
       deferred to epic 36. _Verify: the data file's provenance note and the deferral row in the epic BR._
-- [ ] `Word.casualSpokenRank Int?` is populated for exactly the **Top 200** words by `frequencyRank`, is
+- [x] `Word.casualSpokenRank Int?` is populated for exactly the **Top 200** words by `frequencyRank`, is
       monotonic with `frequencyRank`, and is documented **in the same commit** as derived from `frequencyRank`
       — not measured spoken frequency. _Verify: the generator's comment; the seed-pipeline guide row; a test on
       the 200 bound and monotonicity._
-- [ ] `Word.isFoundationalAnchor Boolean @default(false)` is populated from one stated rule, and the resulting
+- [x] `Word.isFoundationalAnchor Boolean @default(false)` is populated from one stated rule, and the resulting
       count is recorded. _Verify: the rule in the generator; the count in the implementation doc._
-- [ ] Data files, manifest entries (count + SHA-256) and the seed-pipeline guide's table move in the same
+- [x] Data files, manifest entries (count + SHA-256) and the seed-pipeline guide's table move in the same
       commit. _Verify: the seed suite's manifest case._
-- [ ] No user-visible surface changes. _Verify: `check:page-inventory` unchanged; no `.tsx` in the diff._
+- [x] No user-visible surface changes. _Verify: `check:page-inventory` unchanged; no `.tsx` in the diff._
 
 ## Business Rules
 
@@ -77,7 +77,13 @@ data source*, and the seed must validate that claim without a network call — o
   HSK 1–2 characters chosen by `frequencyRank`; `casualSpokenRank` ranks the top 200 by `frequencyRank`;
   `isFoundationalAnchor` marks the first 100 of that ordering. Both data files carry a `derivedFrom` string,
   and the seed validates the sets before writing.
-- **Character labels: measured, not relabelled.** The corpus holds **2,971** labels (L1 300 · L2 299 · L3 300 ·
+- **Character labels: measured, not relabelled.**
+- **Two boxes stay open, deliberately.** (1) *Labels reconcile with the 2025 per-level counts* — impossible
+  without the syllabus character list; measured at 2,971 labelled vs 3,088 and carried to epic 36/28.
+  (3) *Every flagged glyph resolves in the stroke data source* — no offline stroke-vector source exists in the
+  repo (`hanzi-writer-data` is fetched from a CDN at runtime), so that reference check needs a network call the
+  seed does not make.
+ The corpus holds **2,971** labels (L1 300 · L2 299 · L3 300 ·
   L4 301 · L5 300 · L6 300 · L7 1,171) against the 2025 ceiling of **3,088** — a **117-character gap**. The
   syllabus list needed to relabel is image-only and was not transcribed, so relabelling carries forward to
   **epic 36** (writing surface) with content completion in **epic 28**. Recorded rather than faked.

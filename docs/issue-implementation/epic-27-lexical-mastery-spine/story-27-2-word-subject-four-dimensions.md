@@ -1,6 +1,6 @@
 ---
 purpose: "Implementation record for story 27.2 — word as an SRS subject and the closed four-dimension set"
-status: in-progress
+status: completed
 last-verified: 2026-12-13
 type: story
 ---

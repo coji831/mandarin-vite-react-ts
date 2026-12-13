@@ -1,6 +1,6 @@
 ---
 purpose: "Implementation record for story 27.5 — new/cumulative HSK counts for two named syllabuses and the HSK_SYLLABUS flag"
-status: in-progress
+status: completed
 last-verified: 2026-12-13
 type: story
 ---

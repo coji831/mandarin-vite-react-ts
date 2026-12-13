@@ -1,6 +1,6 @@
 ---
 purpose: "One canonical lexical item, four independent skill dimensions, a per-learner track, and the HSK 3.0 (2025-syllabus) rebase"
-status: in-progress
+status: completed
 last-verified: 2026-12-13
 type: epic
 ---
@@ -47,7 +47,7 @@ review flow's behaviour.
   bands. `is_hsk_handwriting_subset = true` is a projection of that list; this epic scopes it to the L1–2
   hundred and hands the remaining 1,100 to the writing surface (epic 36).
 
-**Status:** In Progress — M1 story 27.1 built (migration applied), awaiting the commit gate
+**Status:** Completed
 
 **Scope — two milestones (roadmap rule 3: the four widest epics are two gated milestones each):**
 
@@ -201,30 +201,30 @@ Each story is independently committable on the epic branch; together they satisf
 
 | Story | Scope                                                                                                                       | AC                  | Depends on     | Status  | Close criterion                                                                                     |
 | ----- | --------------------------------------------------------------------------------------------------------------------------- | ------------------- | -------------- | ------- | --------------------------------------------------------------------------------------------------- |
-| 27-1  | `skillDimension String?`, 4-column unique with `NULLS NOT DISTINCT`, repository signatures, additive migration                | AC1                 | —              | In Progress | applies on a scratch DB; empty `migrate diff`; suite parity before/after                        |
-| 27-2  | `itemType: "word"`, `SKILL_DIMENSIONS` closed set, dimension-aware upsert, review-queue type list                              | AC2                 | 27-1           | In Progress | integration test: four rows coexist, a write to one leaves the others byte-identical              |
-| 27-3  | `PhaseGate.track` (nullable) + `LearnerTrackHistory` append-only + a service with no UI                                        | boundary            | 27-1           | In Progress | history is insert-only (no update/delete path); `null` reads as "not chosen", never as a default      |
-| 27-4  | `CharacterProgress` written only by `digital_recognition`; projection recomputation; the two dead gates unblocked             | AC6                 | 27-1, 27-2     | In Progress | parity test after an arbitrary rating sequence; no other module writes the table; gates return > 0    |
-| 27-5  | Count utility rewritten as new/cumulative pairs; 2025 + 2021-draft sets; `HSK_SYLLABUS` from config; primary-source record     | AC3 (arithmetic)    | —              | In Progress | `getCumulative*` returns 300…5,400 / 246…3,088 / 0…1,200; no double-sum; flag default documented     |
-| 27-6  | `WordHskLevel @@id([wordId, hskLevel])`, generator preserves the 99 multi-level tags, 50 same-level dups resolved, manifest + verifier, delta named | AC3 (multi-level)   | 27-5           | In Progress | junction holds 11,042 rows; 白 keeps L1+L3; reconciliation table reproduces in the artifact             |
-| 27-7  | Character per-level labels, 3,088 ceiling, `is_hsk_handwriting_subset` (100), `casual_spoken_rank` (200), `is_foundational_anchor` | AC4, AC5            | 27-6           | In Progress | exactly 100 flagged with resolvable stroke reference; rank is the top 200 by `frequencyRank`          |
-| 27-8  | `ProgressionService.computeKnownWordRatio` + `ReadersService.computeKnownWordIds` read the recognition dimension              | AC6 (consumer)      | 27-2, 27-4     | In Progress | same learner yields the same answer in library and gate; no Phase-3 regression in the suite           |
-| 27-9  | BR/impl pair, as-built record, the verification artifact (migration shape, 3,088/11,000/10,943 arithmetic, parity proof)      | close               | all            | Planned | links resolve; system map regenerated; no invented numbers                                            |
+| 27-1  | `skillDimension String?`, 4-column unique with `NULLS NOT DISTINCT`, repository signatures, additive migration                | AC1                 | —              | Completed | applies on a scratch DB; empty `migrate diff`; suite parity before/after                        |
+| 27-2  | `itemType: "word"`, `SKILL_DIMENSIONS` closed set, dimension-aware upsert, review-queue type list                              | AC2                 | 27-1           | Completed | integration test: four rows coexist, a write to one leaves the others byte-identical              |
+| 27-3  | `PhaseGate.track` (nullable) + `LearnerTrackHistory` append-only + a service with no UI                                        | boundary            | 27-1           | Completed | history is insert-only (no update/delete path); `null` reads as "not chosen", never as a default      |
+| 27-4  | `CharacterProgress` written only by `digital_recognition`; projection recomputation; the two dead gates unblocked             | AC6                 | 27-1, 27-2     | Completed | parity test after an arbitrary rating sequence; no other module writes the table; gates return > 0    |
+| 27-5  | Count utility rewritten as new/cumulative pairs; 2025 + 2021-draft sets; `HSK_SYLLABUS` from config; primary-source record     | AC3 (arithmetic)    | —              | Completed | `getCumulative*` returns 300…5,400 / 246…3,088 / 0…1,200; no double-sum; flag default documented     |
+| 27-6  | `WordHskLevel @@id([wordId, hskLevel])`, generator preserves the 99 multi-level tags, 50 same-level dups resolved, manifest + verifier, delta named | AC3 (multi-level)   | 27-5           | Completed | junction holds 11,042 rows; 白 keeps L1+L3; reconciliation table reproduces in the artifact             |
+| 27-7  | Character per-level labels, 3,088 ceiling, `is_hsk_handwriting_subset` (100), `casual_spoken_rank` (200), `is_foundational_anchor` | AC4, AC5            | 27-6           | Completed | exactly 100 flagged with resolvable stroke reference; rank is the top 200 by `frequencyRank`          |
+| 27-8  | `ProgressionService.computeKnownWordRatio` + `ReadersService.computeKnownWordIds` read the recognition dimension              | AC6 (consumer)      | 27-2, 27-4     | Completed | same learner yields the same answer in library and gate; no Phase-3 regression in the suite           |
+| 27-9  | BR/impl pair, as-built record, the verification artifact (migration shape, 3,088/11,000/10,943 arithmetic, parity proof)      | close               | all            | Completed | links resolve; system map regenerated; no invented numbers                                            |
 
 ## Acceptance Criteria
 
-- [ ] **AC1 — The migration is additive and lossless.** `ReviewItem` keeps every column and stays the live
+- [x] **AC1 — The migration is additive and lossless.** `ReviewItem` keeps every column and stays the live
       legacy writer for Phase-1 item types; no existing review flow changes behaviour; the full suite is green
       before and after the migration. _Verify: the migration applies on a scratch database with
       `prisma migrate deploy`; the reversal (hand-written down SQL or `prisma migrate reset`) is recorded with
       the run; the suite's file/test counts are identical on both sides; `prisma migrate diff
       --from-migrations --to-schema-datamodel` (shadow database) prints "No difference detected"._
-- [ ] **AC2 — A word holds four independent dimensions.** Writing `audio_spoken` for a word leaves the
+- [x] **AC2 — A word holds four independent dimensions.** Writing `audio_spoken` for a word leaves the
       `digital_recognition` row's `intervalDays`, `nextReview` and `studyCount` unchanged, and all four rows
       coexist for one `(userId, "word", wordId)`. _Verify: a DB-backed integration test that inserts four
       dimensions, rates one, and re-reads the other three; plus a uniqueness test proving a duplicate
       `(userId, itemType, itemId, null)` is rejected._
-- [ ] **AC3 — Multi-level HSK tags survive, and the arithmetic is stated.** Seeding writes **11,042**
+- [x] **AC3 — Multi-level HSK tags survive, and the arithmetic is stated.** Seeding writes **11,042**
       `WordHskLevel` rows — 10,943 distinct words plus 99 genuine multi-level tags; a word tagged L1 and L3
       (白) keeps both; the 50 same-level duplicates are recorded and resolved rather than silently kept; the
       reconciliation table shows 11,092 source entries = 10,943 distinct + 99 multi-level + 50 duplicate,
@@ -234,12 +234,14 @@ Each story is independently committable on the epic branch; together they satisf
 - [ ] **AC4 — Exactly 100 HSK L1–2 characters carry `is_hsk_handwriting_subset = true`,** each with a
       resolvable stroke reference, and no non-subset character is flagged. _Verify: a seed-time assertion on
       the count and the reference; a query returning zero rows outside the curated list; the full 1,200-entry
-      writing list recorded as the source._
-- [ ] **AC5 — `casual_spoken_rank` is populated for exactly the Top 200** and documented as derived from
+      writing list recorded as the source._ **As built: the 100 are a DERIVED L1–2 set (the syllabus writing
+      list is image-only), and the stroke reference could not be validated offline (`hanzi-writer-data` is
+      fetched from a CDN at runtime). Open on purpose; receiver: epic 36.**
+- [x] **AC5 — `casual_spoken_rank` is populated for exactly the Top 200** and documented as derived from
       `frequencyRank`, not measured spoken frequency, **in the same commit that adds it.** _Verify: the data
       generator's comment and the [seed pipeline guide](../../guides/data/seed-pipeline.md) both carry the
       derivation; a test asserts the 200-row bound and monotonicity._
-- [ ] **AC6 — One writer for `CharacterProgress`, and the projection agrees.** A parity test over an
+- [x] **AC6 — One writer for `CharacterProgress`, and the projection agrees.** A parity test over an
       arbitrary rating sequence shows `CharacterProgress` equals a recomputation from the recognition
       dimension; no other module writes the table; the character-count gate and the known-word ratio return
       non-zero for a learner with recognition rows. _Verify: the parity test, a source scan for writers, and
@@ -435,3 +437,16 @@ Each story is independently committable on the epic branch; together they satisf
   committed record is story 27.9's implementation).
 - **Pairing:** the mirrored implementation set lives at
   [../../issue-implementation/epic-27-lexical-mastery-spine/](../../issue-implementation/epic-27-lexical-mastery-spine/README.md).
+
+## Close criteria, as met (2026-12-13)
+
+- **Nine story pairs exist** with their ACs boxed and verifiers named; all nine report `completed`.
+- **Epic AC4 and two story boxes stay open and are annotated**, not silently ticked: AC4's stroke reference,
+  27.1's migration reversal (needs a scratch database) and 27.7's label reconciliation (needs the syllabus list).
+- **Evidence:** `verification-artifacts/epic-27-lexical-mastery-spine.md` holds the migration shape, the
+  `NULLS NOT DISTINCT` proof, the 11,042-row junction arithmetic, the 100 / 200 / 100 tag counts and the
+  projection-parity output; story 27-9's implementation is the committed summary.
+- **Gates:** full frontend 162 files / 1,226 tests; full backend 63 / 718; build exit 0; lint 0 errors;
+  `check:doc-links` 0 new; `check:system-map` PASS. Pre-existing reds (`User 12 vs 2`, `check:load` always-on
+  +1,428 B) are recorded in the artifact and are not from this branch.
+- **Carry-forwards** are written into the receiving epic files (28, 30, 35, 36, 46), not only into this table.

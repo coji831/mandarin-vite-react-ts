@@ -48,6 +48,13 @@ spine.` Needs spine's `InkCanvas` frame; Mandarin keeps the hanzi-writer interna
 **Close criteria:** story docs + impls including one mobile story; Tier 1 + Tier 2; verification artifact
 with the API rejection and the 320 px evidence.
 
+## Incoming from Epic 27 (recorded 2026-12-13)
+
+- `Character.isHskHandwritingSubset` currently flags a **derived** 100 (L1–2 by `frequencyRank`). The syllabus's
+  own writing list is 1,200 entries (0 at L1, 100 at L2) and is image-only; relabel the tag from that list when
+  it is transcribed, and take the remaining 1,100 writing characters here.
+- The stroke reference could not be validated offline: `hanzi-writer-data` is fetched from a CDN at runtime.
+
 ---
 
 Back to the index: [Epic Plan 25-49](../epics-25-49.md)
