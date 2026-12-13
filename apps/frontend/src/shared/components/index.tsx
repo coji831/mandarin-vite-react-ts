@@ -57,8 +57,7 @@ export type { CharacterStrokePlayerProps, CharacterStrokeMode } from "./Characte
 export { useHanziWriter } from "./CharacterStroke/useHanziWriter";
 export { TextLink } from "./TextLink/TextLink";
 export type { TextLinkProps } from "./TextLink/TextLink";
-export { Textarea } from "./Textarea";
-export type { TextareaProps } from "./Textarea";
+export { Textarea, type TextareaProps } from "@coji831/spine-react";
 export { ToggleSwitch } from "./ToggleSwitch/ToggleSwitch";
 export { TopNav } from "./TopNav/TopNav";
 export type { TopNavItem, TopNavProps } from "./TopNav/TopNav";
