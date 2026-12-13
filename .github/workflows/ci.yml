@@ -168,9 +168,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
         env:
-          # GitHub Packages needs auth even for a private package's own consumers: the committed
-          # .npmrc sets the scope only, so the token comes from the job's packages: read grant.
-          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # The committed .npmrc reads _authToken=${NPM_TOKEN}, so the name has to match: the
+          # job's own packages: read grant is what the token carries, never a stored secret.
+          NPM_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       # @prisma/client@7 has NO postinstall hook — after a clean `npm ci` the
       # generated client is gone and backend typecheck/build/tests fail until
@@ -237,9 +237,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
         env:
-          # GitHub Packages needs auth even for a private package's own consumers: the committed
-          # .npmrc sets the scope only, so the token comes from the job's packages: read grant.
-          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # The committed .npmrc reads _authToken=${NPM_TOKEN}, so the name has to match: the
+          # job's own packages: read grant is what the token carries, never a stored secret.
+          NPM_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Generate Prisma client (backend)
         run: npm run db:generate --workspace=@mandarin/backend
@@ -271,9 +271,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
         env:
-          # GitHub Packages needs auth even for a private package's own consumers: the committed
-          # .npmrc sets the scope only, so the token comes from the job's packages: read grant.
-          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # The committed .npmrc reads _authToken=${NPM_TOKEN}, so the name has to match: the
+          # job's own packages: read grant is what the token carries, never a stored secret.
+          NPM_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Generate Prisma client (backend)
         run: npm run db:generate --workspace=@mandarin/backend
