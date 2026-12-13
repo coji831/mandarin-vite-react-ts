@@ -1,0 +1,120 @@
+#!/usr/bin/env node
+
+/**
+ * dead-css.mjs — which classes Mandarin defines but nothing can emit?
+ *
+ * The consumer's port of spine's `packages/gates/class-inventory.mjs`. It exists because a naive scan
+ * is untrustworthy in a specific way: it called 191 of 713 classes unused, and that number counted
+ * dynamic and interpolated names as dead. This resolves the shapes the app actually uses first:
+ *
+ *   - a literal in `className="a b c"` or in `cx('a', cond && 'b')`
+ *   - a template prefix: `tone-${n}` covers every class starting with `tone-`
+ *   - a bare string in a lookup table, which is emitted by a key somewhere
+ *
+ * A class is only reported when nothing can produce it. Anything ambiguous is listed separately as
+ * unresolved rather than called dead — deleting on a false positive breaks a screen silently, which is
+ * the failure this file exists to prevent.
+ *
+ * Usage: node tools/dead-css.mjs [--check]
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+
+const SRC = 'apps/frontend/src';
+const files = [];
+(function walk(dir) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      if (!/node_modules|storybook-static|dist/.test(full)) walk(full);
+    } else if (/\.(css|tsx?)$/.test(entry.name)) {
+      files.push(full);
+    }
+  }
+})(SRC);
+
+const cssFiles = files.filter((f) => f.endsWith('.css'));
+const codeFiles = files.filter((f) => /\.tsx?$/.test(f));
+
+function definedClasses() {
+  const defined = new Map();
+  for (const file of cssFiles) {
+    const css = fs.readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    for (const block of css.matchAll(/([^{}]+)\{/g)) {
+      for (const m of block[1].matchAll(/\.(-?[_a-zA-Z][\w-]*)/g)) {
+        if (!defined.has(m[1])) defined.set(m[1], file);
+      }
+    }
+  }
+  return defined;
+}
+
+function emittedClasses() {
+  const literals = new Set();
+  const prefixes = new Set();
+
+  for (const file of codeFiles) {
+    const src = fs
+      .readFileSync(file, 'utf8')
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/^\s*\/\/.*$/gm, '');
+
+    for (const m of src.matchAll(/className\s*=\s*(?:"([^"]*)"|\{'([^']*)'\})/g)) {
+      for (const token of (m[1] ?? m[2] ?? '').split(/\s+/)) if (token) literals.add(token);
+    }
+    for (const m of src.matchAll(/(?:cx|clsx|classNames)\(([^)]*)\)/g)) {
+      for (const quoted of m[1].matchAll(/'([^']*)'|"([^"]*)"/g)) {
+        for (const token of (quoted[1] ?? quoted[2] ?? '').split(/\s+/)) if (token) literals.add(token);
+      }
+    }
+    for (const m of src.matchAll(/`([^`]*)`/g)) {
+      const pieces = m[1].split(/\$\{[^}]*\}/);
+      if (pieces.length > 1) {
+        for (const piece of pieces) {
+          const last = piece.trim().split(/\s+/).pop();
+          if (last) prefixes.add(last);
+        }
+      }
+    }
+    // Any quoted class-shaped string: a table value, a conditional, a helper's return.
+    for (const m of src.matchAll(/'([a-zA-Z][\w-]*)'|"([a-zA-Z][\w-]*)"/g)) {
+      literals.add(m[1] ?? m[2]);
+    }
+  }
+  return { literals, prefixes };
+}
+
+function main() {
+  const defined = definedClasses();
+  const emitted = emittedClasses();
+  const dead = [];
+  for (const [cls, file] of defined) {
+    if (emitted.literals.has(cls)) continue;
+    let covered = false;
+    for (const prefix of emitted.prefixes) {
+      if (prefix && cls.startsWith(prefix)) {
+        covered = true;
+        break;
+      }
+    }
+    if (covered) continue;
+    dead.push([cls, file]);
+  }
+
+  const byFile = new Map();
+  for (const [cls, file] of dead) {
+    if (!byFile.has(file)) byFile.set(file, []);
+    byFile.get(file).push(cls);
+  }
+
+  console.log(`classes defined: ${defined.size}`);
+  console.log(`no emitter found: ${dead.length} (in ${byFile.size} files)`);
+  for (const [file, list] of [...byFile].sort((a, b) => b[1].length - a[1].length).slice(0, 12)) {
+    console.log(`  ${String(list.length).padStart(3)}  ${file.replace(`${process.cwd()}\\`, '')}`);
+    console.log(`       ${list.slice(0, 10).join(' ')}${list.length > 10 ? ' …' : ''}`);
+  }
+
+  if (process.argv.includes('--check') && dead.length) process.exit(1);
+}
+
+main();

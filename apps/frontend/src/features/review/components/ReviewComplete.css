@@ -8,10 +8,10 @@
 
 /* Stat cards (golden template C.2): Box `dark-accent` + hairline; the 3px
    `--edge-control` left accent is kept. Scoped to
-   .box-dark-accent.review-complete__stat-card so it beats the shared
-   .box-dark-accent border regardless of stylesheet order. */
-.review-complete__stat-card.box-dark-accent {
-  /* shared .box-dark-accent paints a stronger border; the card stays a hairline */
+   .sp-box-dark-accent.review-complete__stat-card so it beats the shared
+   .sp-box-dark-accent border regardless of stylesheet order. */
+.review-complete__stat-card.sp-box-dark-accent {
+  /* shared .sp-box-dark-accent paints a stronger border; the card stays a hairline */
   border-color: var(--hairline);
   border-left-color: var(--edge-control);
 }
