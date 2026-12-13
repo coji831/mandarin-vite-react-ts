@@ -131,7 +131,7 @@ function SideNav({
 
   return (
     <aside
-      className={`side-nav flex flex-col shrink-0 gap-xl bg-surface-dark p-md border-1 border-surface ${
+      className={`side-nav flex flex-col shrink-0 gap-xl bg-surface-dark border-1 border-surface ${
         collapsed ? "side-nav--collapsed" : ""
       }`}
     >
