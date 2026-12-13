@@ -24,6 +24,10 @@
     "hskLevel": 1
   },
   {
+    "wordId": "w_00006",
+    "hskLevel": 3
+  },
+  {
     "wordId": "w_00007",
     "hskLevel": 1
   },
@@ -88,6 +92,10 @@
     "hskLevel": 1
   },
   {
+    "wordId": "w_00022",
+    "hskLevel": 6
+  },
+  {
     "wordId": "w_00023",
     "hskLevel": 1
   },
@@ -98,6 +106,10 @@
   {
     "wordId": "w_00025",
     "hskLevel": 1
+  },
+  {
+    "wordId": "w_00025",
+    "hskLevel": 4
   },
   {
     "wordId": "w_00026",
@@ -212,6 +224,10 @@
     "hskLevel": 1
   },
   {
+    "wordId": "w_00053",
+    "hskLevel": 4
+  },
+  {
     "wordId": "w_00054",
     "hskLevel": 1
   },
@@ -222,6 +238,14 @@
   {
     "wordId": "w_00056",
     "hskLevel": 1
+  },
+  {
+    "wordId": "w_00056",
+    "hskLevel": 4
+  },
+  {
+    "wordId": "w_00056",
+    "hskLevel": 5
   },
   {
     "wordId": "w_00057",
@@ -272,12 +296,20 @@
     "hskLevel": 1
   },
   {
+    "wordId": "w_00068",
+    "hskLevel": 2
+  },
+  {
     "wordId": "w_00070",
     "hskLevel": 1
   },
   {
     "wordId": "w_00071",
     "hskLevel": 1
+  },
+  {
+    "wordId": "w_00071",
+    "hskLevel": 4
   },
   {
     "wordId": "w_00072",
@@ -364,12 +396,20 @@
     "hskLevel": 1
   },
   {
+    "wordId": "w_00092",
+    "hskLevel": 2
+  },
+  {
     "wordId": "w_00093",
     "hskLevel": 1
   },
   {
     "wordId": "w_00094",
     "hskLevel": 1
+  },
+  {
+    "wordId": "w_00094",
+    "hskLevel": 2
   },
   {
     "wordId": "w_00095",
@@ -432,6 +472,10 @@
     "hskLevel": 1
   },
   {
+    "wordId": "w_00109",
+    "hskLevel": 2
+  },
+  {
     "wordId": "w_00110",
     "hskLevel": 1
   },
@@ -492,6 +536,10 @@
     "hskLevel": 1
   },
   {
+    "wordId": "w_00125",
+    "hskLevel": 4
+  },
+  {
     "wordId": "w_00126",
     "hskLevel": 1
   },
@@ -514,6 +562,10 @@
   {
     "wordId": "w_00131",
     "hskLevel": 1
+  },
+  {
+    "wordId": "w_00131",
+    "hskLevel": 2
   },
   {
     "wordId": "w_00132",
@@ -542,6 +594,14 @@
   {
     "wordId": "w_00138",
     "hskLevel": 1
+  },
+  {
+    "wordId": "w_00138",
+    "hskLevel": 2
+  },
+  {
+    "wordId": "w_00138",
+    "hskLevel": 4
   },
   {
     "wordId": "w_00139",
@@ -592,6 +652,14 @@
     "hskLevel": 1
   },
   {
+    "wordId": "w_00150",
+    "hskLevel": 2
+  },
+  {
+    "wordId": "w_00150",
+    "hskLevel": 4
+  },
+  {
     "wordId": "w_00151",
     "hskLevel": 1
   },
@@ -602,6 +670,10 @@
   {
     "wordId": "w_00154",
     "hskLevel": 1
+  },
+  {
+    "wordId": "w_00154",
+    "hskLevel": 2
   },
   {
     "wordId": "w_00155",
@@ -626,6 +698,10 @@
   {
     "wordId": "w_00160",
     "hskLevel": 1
+  },
+  {
+    "wordId": "w_00160",
+    "hskLevel": 2
   },
   {
     "wordId": "w_00161",
@@ -664,6 +740,10 @@
     "hskLevel": 1
   },
   {
+    "wordId": "w_00169",
+    "hskLevel": 2
+  },
+  {
     "wordId": "w_00170",
     "hskLevel": 1
   },
@@ -690,6 +770,10 @@
   {
     "wordId": "w_00176",
     "hskLevel": 1
+  },
+  {
+    "wordId": "w_00176",
+    "hskLevel": 3
   },
   {
     "wordId": "w_00177",
@@ -756,6 +840,10 @@
     "hskLevel": 1
   },
   {
+    "wordId": "w_00192",
+    "hskLevel": 6
+  },
+  {
     "wordId": "w_00193",
     "hskLevel": 1
   },
@@ -816,6 +904,10 @@
     "hskLevel": 1
   },
   {
+    "wordId": "w_00207",
+    "hskLevel": 2
+  },
+  {
     "wordId": "w_00208",
     "hskLevel": 1
   },
@@ -826,6 +918,10 @@
   {
     "wordId": "w_00210",
     "hskLevel": 1
+  },
+  {
+    "wordId": "w_00210",
+    "hskLevel": 3
   },
   {
     "wordId": "w_00211",
@@ -846,6 +942,10 @@
   {
     "wordId": "w_00215",
     "hskLevel": 1
+  },
+  {
+    "wordId": "w_00215",
+    "hskLevel": 2
   },
   {
     "wordId": "w_00216",
@@ -910,6 +1010,10 @@
   {
     "wordId": "w_00231",
     "hskLevel": 1
+  },
+  {
+    "wordId": "w_00231",
+    "hskLevel": 3
   },
   {
     "wordId": "w_00232",
@@ -988,6 +1092,10 @@
     "hskLevel": 1
   },
   {
+    "wordId": "w_00250",
+    "hskLevel": 4
+  },
+  {
     "wordId": "w_00251",
     "hskLevel": 1
   },
@@ -1002,6 +1110,10 @@
   {
     "wordId": "w_00254",
     "hskLevel": 1
+  },
+  {
+    "wordId": "w_00254",
+    "hskLevel": 2
   },
   {
     "wordId": "w_00255",
@@ -1544,6 +1656,10 @@
     "hskLevel": 1
   },
   {
+    "wordId": "w_00389",
+    "hskLevel": 2
+  },
+  {
     "wordId": "w_00390",
     "hskLevel": 1
   },
@@ -1590,6 +1706,10 @@
   {
     "wordId": "w_00401",
     "hskLevel": 1
+  },
+  {
+    "wordId": "w_00401",
+    "hskLevel": 2
   },
   {
     "wordId": "w_00402",
@@ -1652,6 +1772,10 @@
     "hskLevel": 1
   },
   {
+    "wordId": "w_00416",
+    "hskLevel": 3
+  },
+  {
     "wordId": "w_00417",
     "hskLevel": 1
   },
@@ -1678,6 +1802,10 @@
   {
     "wordId": "w_00423",
     "hskLevel": 1
+  },
+  {
+    "wordId": "w_00423",
+    "hskLevel": 4
   },
   {
     "wordId": "w_00424",
@@ -1716,12 +1844,20 @@
     "hskLevel": 1
   },
   {
+    "wordId": "w_00432",
+    "hskLevel": 2
+  },
+  {
     "wordId": "w_00433",
     "hskLevel": 1
   },
   {
     "wordId": "w_00434",
     "hskLevel": 1
+  },
+  {
+    "wordId": "w_00434",
+    "hskLevel": 5
   },
   {
     "wordId": "w_00435",
@@ -1832,6 +1968,10 @@
     "hskLevel": 1
   },
   {
+    "wordId": "w_00461",
+    "hskLevel": 2
+  },
+  {
     "wordId": "w_00462",
     "hskLevel": 1
   },
@@ -1864,6 +2004,10 @@
     "hskLevel": 1
   },
   {
+    "wordId": "w_00469",
+    "hskLevel": 4
+  },
+  {
     "wordId": "w_00470",
     "hskLevel": 1
   },
@@ -1874,6 +2018,10 @@
   {
     "wordId": "w_00472",
     "hskLevel": 1
+  },
+  {
+    "wordId": "w_00472",
+    "hskLevel": 3
   },
   {
     "wordId": "w_00473",
@@ -1918,6 +2066,10 @@
   {
     "wordId": "w_00483",
     "hskLevel": 1
+  },
+  {
+    "wordId": "w_00483",
+    "hskLevel": 3
   },
   {
     "wordId": "w_00484",
@@ -1992,6 +2144,10 @@
     "hskLevel": 2
   },
   {
+    "wordId": "w_00501",
+    "hskLevel": 4
+  },
+  {
     "wordId": "w_00502",
     "hskLevel": 2
   },
@@ -2054,6 +2210,10 @@
   {
     "wordId": "w_00517",
     "hskLevel": 2
+  },
+  {
+    "wordId": "w_00517",
+    "hskLevel": 3
   },
   {
     "wordId": "w_00518",
@@ -2172,6 +2332,10 @@
     "hskLevel": 2
   },
   {
+    "wordId": "w_00546",
+    "hskLevel": 4
+  },
+  {
     "wordId": "w_00547",
     "hskLevel": 2
   },
@@ -2208,6 +2372,10 @@
     "hskLevel": 2
   },
   {
+    "wordId": "w_00555",
+    "hskLevel": 6
+  },
+  {
     "wordId": "w_00556",
     "hskLevel": 2
   },
@@ -2236,8 +2404,16 @@
     "hskLevel": 2
   },
   {
+    "wordId": "w_00562",
+    "hskLevel": 5
+  },
+  {
     "wordId": "w_00563",
     "hskLevel": 2
+  },
+  {
+    "wordId": "w_00563",
+    "hskLevel": 6
   },
   {
     "wordId": "w_00564",
@@ -2266,6 +2442,10 @@
   {
     "wordId": "w_00570",
     "hskLevel": 2
+  },
+  {
+    "wordId": "w_00570",
+    "hskLevel": 4
   },
   {
     "wordId": "w_00571",
@@ -2416,6 +2596,10 @@
     "hskLevel": 2
   },
   {
+    "wordId": "w_00607",
+    "hskLevel": 6
+  },
+  {
     "wordId": "w_00608",
     "hskLevel": 2
   },
@@ -2442,6 +2626,10 @@
   {
     "wordId": "w_00615",
     "hskLevel": 2
+  },
+  {
+    "wordId": "w_00615",
+    "hskLevel": 4
   },
   {
     "wordId": "w_00616",
@@ -2530,6 +2718,10 @@
   {
     "wordId": "w_00639",
     "hskLevel": 2
+  },
+  {
+    "wordId": "w_00639",
+    "hskLevel": 7
   },
   {
     "wordId": "w_00640",
@@ -2640,6 +2832,10 @@
     "hskLevel": 2
   },
   {
+    "wordId": "w_00669",
+    "hskLevel": 5
+  },
+  {
     "wordId": "w_00670",
     "hskLevel": 2
   },
@@ -2650,6 +2846,10 @@
   {
     "wordId": "w_00672",
     "hskLevel": 2
+  },
+  {
+    "wordId": "w_00672",
+    "hskLevel": 7
   },
   {
     "wordId": "w_00673",
@@ -2798,6 +2998,10 @@
   {
     "wordId": "w_00709",
     "hskLevel": 2
+  },
+  {
+    "wordId": "w_00709",
+    "hskLevel": 3
   },
   {
     "wordId": "w_00711",
@@ -3092,6 +3296,10 @@
     "hskLevel": 2
   },
   {
+    "wordId": "w_00788",
+    "hskLevel": 6
+  },
+  {
     "wordId": "w_00789",
     "hskLevel": 2
   },
@@ -3102,6 +3310,10 @@
   {
     "wordId": "w_00791",
     "hskLevel": 2
+  },
+  {
+    "wordId": "w_00791",
+    "hskLevel": 7
   },
   {
     "wordId": "w_00792",
@@ -3176,6 +3388,10 @@
     "hskLevel": 2
   },
   {
+    "wordId": "w_00809",
+    "hskLevel": 7
+  },
+  {
     "wordId": "w_00810",
     "hskLevel": 2
   },
@@ -3234,6 +3450,10 @@
   {
     "wordId": "w_00824",
     "hskLevel": 2
+  },
+  {
+    "wordId": "w_00824",
+    "hskLevel": 5
   },
   {
     "wordId": "w_00825",
@@ -3432,6 +3652,10 @@
     "hskLevel": 2
   },
   {
+    "wordId": "w_00876",
+    "hskLevel": 3
+  },
+  {
     "wordId": "w_00877",
     "hskLevel": 2
   },
@@ -3544,8 +3768,16 @@
     "hskLevel": 2
   },
   {
+    "wordId": "w_00906",
+    "hskLevel": 3
+  },
+  {
     "wordId": "w_00907",
     "hskLevel": 2
+  },
+  {
+    "wordId": "w_00907",
+    "hskLevel": 3
   },
   {
     "wordId": "w_00908",
@@ -3828,6 +4060,10 @@
     "hskLevel": 2
   },
   {
+    "wordId": "w_00977",
+    "hskLevel": 3
+  },
+  {
     "wordId": "w_00978",
     "hskLevel": 2
   },
@@ -4076,6 +4312,10 @@
     "hskLevel": 2
   },
   {
+    "wordId": "w_01041",
+    "hskLevel": 4
+  },
+  {
     "wordId": "w_01042",
     "hskLevel": 2
   },
@@ -4106,6 +4346,10 @@
   {
     "wordId": "w_01049",
     "hskLevel": 2
+  },
+  {
+    "wordId": "w_01049",
+    "hskLevel": 3
   },
   {
     "wordId": "w_01051",
@@ -4188,6 +4432,10 @@
     "hskLevel": 2
   },
   {
+    "wordId": "w_01070",
+    "hskLevel": 3
+  },
+  {
     "wordId": "w_01071",
     "hskLevel": 2
   },
@@ -4202,6 +4450,10 @@
   {
     "wordId": "w_01074",
     "hskLevel": 2
+  },
+  {
+    "wordId": "w_01074",
+    "hskLevel": 4
   },
   {
     "wordId": "w_01075",
@@ -4308,6 +4560,10 @@
     "hskLevel": 2
   },
   {
+    "wordId": "w_01101",
+    "hskLevel": 7
+  },
+  {
     "wordId": "w_01103",
     "hskLevel": 2
   },
@@ -4366,6 +4622,10 @@
   {
     "wordId": "w_01117",
     "hskLevel": 2
+  },
+  {
+    "wordId": "w_01117",
+    "hskLevel": 3
   },
   {
     "wordId": "w_01118",
@@ -4808,6 +5068,10 @@
     "hskLevel": 2
   },
   {
+    "wordId": "w_01230",
+    "hskLevel": 3
+  },
+  {
     "wordId": "w_01231",
     "hskLevel": 2
   },
@@ -5064,6 +5328,10 @@
     "hskLevel": 3
   },
   {
+    "wordId": "w_01296",
+    "hskLevel": 7
+  },
+  {
     "wordId": "w_01297",
     "hskLevel": 3
   },
@@ -5166,6 +5434,10 @@
   {
     "wordId": "w_01324",
     "hskLevel": 3
+  },
+  {
+    "wordId": "w_01324",
+    "hskLevel": 4
   },
   {
     "wordId": "w_01325",
@@ -5386,6 +5658,10 @@
   {
     "wordId": "w_01381",
     "hskLevel": 3
+  },
+  {
+    "wordId": "w_01381",
+    "hskLevel": 7
   },
   {
     "wordId": "w_01382",
@@ -6188,6 +6464,10 @@
     "hskLevel": 3
   },
   {
+    "wordId": "w_01583",
+    "hskLevel": 4
+  },
+  {
     "wordId": "w_01584",
     "hskLevel": 3
   },
@@ -6616,6 +6896,10 @@
     "hskLevel": 3
   },
   {
+    "wordId": "w_01692",
+    "hskLevel": 4
+  },
+  {
     "wordId": "w_01693",
     "hskLevel": 3
   },
@@ -6706,6 +6990,10 @@
   {
     "wordId": "w_01715",
     "hskLevel": 3
+  },
+  {
+    "wordId": "w_01715",
+    "hskLevel": 6
   },
   {
     "wordId": "w_01716",
@@ -6982,6 +7270,10 @@
   {
     "wordId": "w_01787",
     "hskLevel": 3
+  },
+  {
+    "wordId": "w_01787",
+    "hskLevel": 5
   },
   {
     "wordId": "w_01788",
@@ -7672,6 +7964,10 @@
     "hskLevel": 3
   },
   {
+    "wordId": "w_01963",
+    "hskLevel": 6
+  },
+  {
     "wordId": "w_01964",
     "hskLevel": 3
   },
@@ -7792,6 +8088,10 @@
     "hskLevel": 3
   },
   {
+    "wordId": "w_01994",
+    "hskLevel": 7
+  },
+  {
     "wordId": "w_01995",
     "hskLevel": 3
   },
@@ -7818,6 +8118,10 @@
   {
     "wordId": "w_02002",
     "hskLevel": 3
+  },
+  {
+    "wordId": "w_02002",
+    "hskLevel": 6
   },
   {
     "wordId": "w_02003",
@@ -7978,6 +8282,10 @@
   {
     "wordId": "w_02044",
     "hskLevel": 3
+  },
+  {
+    "wordId": "w_02044",
+    "hskLevel": 4
   },
   {
     "wordId": "w_02045",
@@ -8492,6 +8800,10 @@
     "hskLevel": 3
   },
   {
+    "wordId": "w_02174",
+    "hskLevel": 4
+  },
+  {
     "wordId": "w_02175",
     "hskLevel": 3
   },
@@ -8604,6 +8916,10 @@
     "hskLevel": 3
   },
   {
+    "wordId": "w_02203",
+    "hskLevel": 4
+  },
+  {
     "wordId": "w_02204",
     "hskLevel": 3
   },
@@ -8674,6 +8990,10 @@
   {
     "wordId": "w_02221",
     "hskLevel": 3
+  },
+  {
+    "wordId": "w_02221",
+    "hskLevel": 6
   },
   {
     "wordId": "w_02222",
@@ -9150,6 +9470,10 @@
   {
     "wordId": "w_02344",
     "hskLevel": 4
+  },
+  {
+    "wordId": "w_02344",
+    "hskLevel": 6
   },
   {
     "wordId": "w_02345",
@@ -9676,6 +10000,10 @@
     "hskLevel": 4
   },
   {
+    "wordId": "w_02481",
+    "hskLevel": 7
+  },
+  {
     "wordId": "w_02482",
     "hskLevel": 4
   },
@@ -9878,6 +10206,10 @@
   {
     "wordId": "w_02532",
     "hskLevel": 4
+  },
+  {
+    "wordId": "w_02532",
+    "hskLevel": 5
   },
   {
     "wordId": "w_02534",
@@ -10316,6 +10648,10 @@
     "hskLevel": 4
   },
   {
+    "wordId": "w_02647",
+    "hskLevel": 7
+  },
+  {
     "wordId": "w_02648",
     "hskLevel": 4
   },
@@ -10394,6 +10730,10 @@
   {
     "wordId": "w_02667",
     "hskLevel": 4
+  },
+  {
+    "wordId": "w_02667",
+    "hskLevel": 6
   },
   {
     "wordId": "w_02668",
@@ -10700,6 +11040,10 @@
     "hskLevel": 4
   },
   {
+    "wordId": "w_02745",
+    "hskLevel": 5
+  },
+  {
     "wordId": "w_02746",
     "hskLevel": 4
   },
@@ -10888,6 +11232,10 @@
     "hskLevel": 4
   },
   {
+    "wordId": "w_02793",
+    "hskLevel": 7
+  },
+  {
     "wordId": "w_02794",
     "hskLevel": 4
   },
@@ -11064,6 +11412,10 @@
     "hskLevel": 4
   },
   {
+    "wordId": "w_02838",
+    "hskLevel": 7
+  },
+  {
     "wordId": "w_02839",
     "hskLevel": 4
   },
@@ -11122,6 +11474,10 @@
   {
     "wordId": "w_02853",
     "hskLevel": 4
+  },
+  {
+    "wordId": "w_02853",
+    "hskLevel": 5
   },
   {
     "wordId": "w_02854",
@@ -11330,6 +11686,10 @@
   {
     "wordId": "w_02905",
     "hskLevel": 4
+  },
+  {
+    "wordId": "w_02905",
+    "hskLevel": 6
   },
   {
     "wordId": "w_02906",
@@ -12216,6 +12576,10 @@
     "hskLevel": 4
   },
   {
+    "wordId": "w_03130",
+    "hskLevel": 5
+  },
+  {
     "wordId": "w_03131",
     "hskLevel": 4
   },
@@ -12566,6 +12930,10 @@
   {
     "wordId": "w_03221",
     "hskLevel": 4
+  },
+  {
+    "wordId": "w_03221",
+    "hskLevel": 6
   },
   {
     "wordId": "w_03222",
@@ -13338,6 +13706,10 @@
   {
     "wordId": "w_03417",
     "hskLevel": 5
+  },
+  {
+    "wordId": "w_03417",
+    "hskLevel": 7
   },
   {
     "wordId": "w_03418",
@@ -14944,6 +15316,10 @@
     "hskLevel": 5
   },
   {
+    "wordId": "w_03824",
+    "hskLevel": 7
+  },
+  {
     "wordId": "w_03825",
     "hskLevel": 5
   },
@@ -16510,6 +16886,10 @@
   {
     "wordId": "w_04221",
     "hskLevel": 5
+  },
+  {
+    "wordId": "w_04221",
+    "hskLevel": 6
   },
   {
     "wordId": "w_04222",
@@ -18384,6 +18764,10 @@
     "hskLevel": 6
   },
   {
+    "wordId": "w_04694",
+    "hskLevel": 7
+  },
+  {
     "wordId": "w_04695",
     "hskLevel": 6
   },
@@ -18694,6 +19078,10 @@
   {
     "wordId": "w_04774",
     "hskLevel": 6
+  },
+  {
+    "wordId": "w_04774",
+    "hskLevel": 7
   },
   {
     "wordId": "w_04775",
@@ -19206,6 +19594,10 @@
   {
     "wordId": "w_04908",
     "hskLevel": 6
+  },
+  {
+    "wordId": "w_04908",
+    "hskLevel": 7
   },
   {
     "wordId": "w_04909",
@@ -20954,6 +21346,10 @@
   {
     "wordId": "w_05348",
     "hskLevel": 6
+  },
+  {
+    "wordId": "w_05348",
+    "hskLevel": 7
   },
   {
     "wordId": "w_05349",

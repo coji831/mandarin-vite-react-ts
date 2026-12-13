@@ -44,6 +44,14 @@ spine.` Needs spine's `Stepper`; the choices are `RadioGroup` and `Box`.
 **Close criteria:** story docs + impls; Storybook-first wizard; Tier 1 + Tier 2; verification artifact with
 the full decision matrix and the preview-does-not-commit test.
 
+## Incoming from Epic 27 (recorded 2026-12-13)
+
+- The learner record now carries `PhaseGate.track` (nullable) and an append-only `LearnerTrackHistory`.
+  `LearnerTrackService.setTrack` is the only writer and is registered in `ProgressionModule`; this epic writes
+  the first value through it. `null` means "not chosen" — never default it.
+- If a settings surface for `HSK_SYLLABUS` is wanted, it belongs here; the flag currently resolves from the
+  environment at backend module load.
+
 ---
 
 Back to the index: [Epic Plan 25-49](../epics-25-49.md)

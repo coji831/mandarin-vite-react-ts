@@ -62,6 +62,15 @@ routes. No new page archetype.`
 **Close criteria:** story docs + impls; Tier 1 + Tier 2; verification artifact with the band property test
 and the non-subset rejection evidence.
 
+## Incoming from Epic 27 (recorded 2026-12-13)
+
+- Compose from `SKILL_DIMENSIONS` (`audio_spoken`, `digital_recognition`, `handwriting`, `grammar_usage`),
+  `PhaseGate.track`, `Word.casualSpokenRank` and `Character.isHskHandwritingSubset` / `Word.isFoundationalAnchor`.
+- `CharacterProgress` now has exactly one writer (the recognition dimension), so the P3→4 gate can finally pass;
+  its thresholds are unchanged and its calibration is this epic's (A28).
+- `word` is deliberately absent from `getReviewItems`' SRS prefetch because its map key ignores the dimension;
+  adding it needs a dimension-aware key.
+
 ---
 
 Back to the index: [Epic Plan 25-49](../epics-25-49.md)

@@ -32,7 +32,10 @@ Required: `purpose`, `status`, `last-verified`, `type`. **No `title` field**: th
 | Components | `green` `red` |
 
 Use the vocabulary verbatim. Never invent a word; a status nobody can enumerate is a status nobody can
-query. Prose markers (`**Status:**`, `**Last Updated:**`) are archive-only, never used on a new leaf.
+query. Prose markers (`**Status:**`, `**Last Updated:**`) are archive-only **except where a template declares
+them**: the epic/story business-requirements templates and the epic/story implementation templates each carry
+a marker (`**Last Updated:**`, or `**Last Update:**` on the epic implementation), and the close phase reads it.
+Follow the template — include the marker it declares, and never add one to a leaf whose template lacks it.
 
 **Never hand-sync the map.** `scripts/generate-system-map.mjs` emits it. Fix the leaf, then regenerate;
 `npm run check:system-map` will tell you if you forgot.

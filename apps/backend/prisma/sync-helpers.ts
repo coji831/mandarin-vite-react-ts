@@ -37,6 +37,7 @@
 
 import { createHash } from "node:crypto";
 import { Prisma } from "@prisma/client";
+import type { PrismaClient } from "@prisma/client";
 import {
   QUIZ_FORMAT_METADATA_KEY,
   type QuizFormatBankFile,
@@ -1383,4 +1384,122 @@ export function mapWordHskLevels(
     hskLevel: r.hskLevel,
     hskVersion: r.hskVersion || "3.0",
   }));
+}
+
+// ── Study tags (Epic 27 / Story 27-7) ─────────────────────────────────────
+
+/** `content/seed/phase2/character-tags.json` — the L1-2 handwriting subset. */
+export interface CharacterTagsFile {
+  derivedFrom: string;
+  isHskHandwritingSubset: string[];
+}
+
+/** `content/seed/phase2/word-tags.json` — the casual rank and foundation anchors. */
+export interface WordTagsFile {
+  derivedFrom: string;
+  casualSpokenRank: Array<{ wordId: string; rank: number }>;
+  isFoundationalAnchor: string[];
+}
+
+export interface StudyTagResult {
+  handwritingSubset: number;
+  casualRanks: number;
+  foundationalAnchors: number;
+}
+
+const HANDWRITING_SUBSET_SIZE = 100;
+const CASUAL_RANK_SIZE = 200;
+const FOUNDATIONAL_ANCHOR_SIZE = 100;
+
+/**
+ * Validate the curated tag sets against the corpus, then apply them atomically.
+ *
+ * Validation runs BEFORE any write: a dangling id, an out-of-range size or a
+ * character outside HSK 1-2 aborts the seed rather than half-tagging the corpus.
+ * Clearing first makes a re-run idempotent — a flag that moved out of the
+ * curated list cannot survive.
+ */
+export async function applyStudyTags(
+  prisma: PrismaClient,
+  characterTags: CharacterTagsFile,
+  wordTags: WordTagsFile,
+): Promise<StudyTagResult> {
+  const handwriting = characterTags.isHskHandwritingSubset;
+  const ranks = wordTags.casualSpokenRank;
+  const anchors = wordTags.isFoundationalAnchor;
+
+  if (handwriting.length !== HANDWRITING_SUBSET_SIZE) {
+    throw new Error(
+      `character-tags: expected ${HANDWRITING_SUBSET_SIZE} handwriting characters, got ${handwriting.length}`,
+    );
+  }
+  if (ranks.length !== CASUAL_RANK_SIZE) {
+    throw new Error(`word-tags: expected ${CASUAL_RANK_SIZE} casual ranks, got ${ranks.length}`);
+  }
+  if (anchors.length !== FOUNDATIONAL_ANCHOR_SIZE) {
+    throw new Error(
+      `word-tags: expected ${FOUNDATIONAL_ANCHOR_SIZE} foundational anchors, got ${anchors.length}`,
+    );
+  }
+
+  const characters = await prisma.character.findMany({
+    where: { id: { in: handwriting } },
+    select: { id: true, hskLevel: true },
+  });
+  if (characters.length !== handwriting.length) {
+    throw new Error("character-tags: references a character that is not in the corpus");
+  }
+  const outsideL12 = characters.filter((row) => row.hskLevel !== 1 && row.hskLevel !== 2);
+  if (outsideL12.length > 0) {
+    throw new Error(`character-tags: ${outsideL12.length} characters are outside HSK 1-2`);
+  }
+
+  const wordIds = Array.from(new Set([...ranks.map((row) => row.wordId), ...anchors]));
+  const wordCount = await prisma.word.count({ where: { id: { in: wordIds } } });
+  if (wordCount !== wordIds.length) {
+    throw new Error("word-tags: references a word that is not in the corpus");
+  }
+
+  const rankValues = Prisma.join(
+    ranks.map((row) => Prisma.sql`(${row.wordId}::text, ${row.rank}::int)`),
+  );
+
+  await prisma.$transaction(
+    async (tx) => {
+      await tx.character.updateMany({
+        where: { isHskHandwritingSubset: true },
+        data: { isHskHandwritingSubset: false },
+      });
+      await tx.character.updateMany({
+        where: { id: { in: handwriting } },
+        data: { isHskHandwritingSubset: true },
+      });
+
+      await tx.word.updateMany({
+        where: { isFoundationalAnchor: true },
+        data: { isFoundationalAnchor: false },
+      });
+      await tx.word.updateMany({
+        where: { id: { in: anchors } },
+        data: { isFoundationalAnchor: true },
+      });
+
+      await tx.word.updateMany({
+        where: { casualSpokenRank: { not: null } },
+        data: { casualSpokenRank: null },
+      });
+      await tx.$executeRaw(
+        Prisma.sql`UPDATE "Word" AS w SET "casualSpokenRank" = v."rank"
+          FROM (VALUES ${rankValues}) AS v("wordId", "rank")
+          WHERE w."id" = v."wordId"`,
+      );
+    },
+    { timeout: 60_000 },
+  );
+
+  return {
+    handwritingSubset: handwriting.length,
+    casualRanks: ranks.length,
+    foundationalAnchors: anchors.length,
+  };
 }
