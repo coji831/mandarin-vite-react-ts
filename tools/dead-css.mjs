@@ -39,10 +39,20 @@ const codeFiles = files.filter((f) => /\.tsx?$/.test(f));
 function definedClasses() {
   const defined = new Map();
   for (const file of cssFiles) {
-    const css = fs.readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    // Strip comments, then anything a class selector cannot live in: `url(...)`, quoted attribute
+    // values, and at-rule preludes. Without this, `.css` in `@import "./x.css"` reads as a class.
+    const css = fs
+      .readFileSync(file, 'utf8')
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/url\([^)]*\)/g, '')
+      .replace(/"[^"]*"|'[^']*'/g, '""')
+      .replace(/@[a-z-]+[^;{]*;/gi, '');
     for (const block of css.matchAll(/([^{}]+)\{/g)) {
-      for (const m of block[1].matchAll(/\.(-?[_a-zA-Z][\w-]*)/g)) {
-        if (!defined.has(m[1])) defined.set(m[1], file);
+      // Utility classes escape their punctuation (`.disabled\:op-30`); capture the whole name and
+      // unescape it, or the fragment before the backslash is taken for the class.
+      for (const m of block[1].matchAll(/\.((?:[_a-zA-Z-]|\\.)(?:[\w-]|\\.)*)/g)) {
+        const name = m[1].replace(/\\(.)/g, '$1');
+        if (!defined.has(name)) defined.set(name, file);
       }
     }
   }
@@ -80,6 +90,9 @@ function emittedClasses() {
     for (const m of src.matchAll(/'([a-zA-Z][\w-]*)'|"([a-zA-Z][\w-]*)"/g)) {
       literals.add(m[1] ?? m[2]);
     }
+    // Concatenation builds classes too: `'m-' + size`, `'bg-' + tone + '-bg'`.
+    for (const m of src.matchAll(/'([a-z][\w-]*-)'\s*\+/g)) prefixes.add(m[1]);
+    for (const m of src.matchAll(/\+\s*'([a-z][\w-]*-)'/g)) prefixes.add(m[1]);
   }
   return { literals, prefixes };
 }

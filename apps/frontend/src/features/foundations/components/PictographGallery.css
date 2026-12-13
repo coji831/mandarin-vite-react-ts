@@ -47,14 +47,3 @@
   font-size: var(--font-3xl);
   margin-bottom: var(--space-sm);
 }
-
-.pictograph-gallery__error {
-  text-align: center;
-  padding: var(--space-xl) var(--space-md);
-  color: var(--color-error);
-}
-
-.pictograph-gallery__error-message {
-  margin: 0 0 var(--space-md);
-  font-size: var(--font-sm);
-}

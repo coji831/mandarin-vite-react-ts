@@ -388,9 +388,6 @@ body {
 .gap-xl {
   gap: var(--space-xl);
 }
-.gap-2xl {
-  gap: var(--space-2xl);
-}
 
 /* ═══════════════════════════════════════════════
    Utility: Text Color
@@ -407,9 +404,6 @@ body {
 }
 .text-muted {
   color: var(--ink-quiet);
-}
-.text-subtle {
-  color: var(--ink-wash-subtle);
 }
 .text-success {
   color: var(--color-success);
@@ -499,9 +493,6 @@ body {
 .m-0 {
   margin: 0;
 }
-.m-xs {
-  margin: var(--space-xs);
-}
 .m-sm {
   margin: var(--space-sm);
 }
@@ -524,9 +515,6 @@ body {
 }
 .mb-md {
   margin-bottom: var(--space-md);
-}
-.mb-xl {
-  margin-bottom: var(--space-xl);
 }
 
 /* Max-width utilities */
@@ -654,9 +642,6 @@ body {
 .w-full {
   width: 100%;
 }
-.height-full {
-  height: 100%;
-}
 .h-full {
   height: 100%;
 }
@@ -714,9 +699,6 @@ body {
   background: color-mix(in srgb, var(--color-warn) calc(var(--status-tint) * 100%), transparent);
 }
 .bg-primary-bg {
-  background: var(--accent-tint);
-}
-.bg-primary-bg-medium {
   background: var(--accent-tint);
 }
 .bg-surface-hover {

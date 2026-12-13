@@ -81,12 +81,6 @@
   right: var(--space-sm);
 }
 
-/* ─── Pagination ─── */
-.content-grid__page-btn {
-  transition: all var(--transition-normal);
-}
-
-/* .content-grid__page-btn:disabled — migrated to disabled:op-40 utility */
 
 /* ─── Empty State ─── */
 .content-grid__empty {
