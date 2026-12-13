@@ -1,6 +1,6 @@
 ---
 purpose: "Re-point the reader's known-word ratio and known-word set onto the recognition dimension, so one definition of known serves the library and the Phase 3→4 gate"
-status: in-progress
+status: completed
 last-verified: 2026-12-13
 type: story
 ---
@@ -34,20 +34,20 @@ stories and runs with the Phase-3 regression suite in the same commit.
 
 ## Acceptance Criteria
 
-- [ ] `computeKnownWordRatio` computes from the recognition dimension's projection, not from a static level or
+- [x] `computeKnownWordRatio` computes from the recognition dimension's projection, not from a static level or
       a second table. _Verify: unit tests over a fixed projection; the query shape is the projection's._
-- [ ] `computeKnownWordIds` uses the same definition, with the derived level as an explicit fallback when the
+- [x] `computeKnownWordIds` uses the same definition, with the derived level as an explicit fallback when the
       learner has no recognition rows. _Verify: two tests — one learner with rows, one without — asserting
       which definition answered._
-- [ ] A learner with recognition rows clears the character-count gate and yields a non-zero known-word ratio
+- [x] A learner with recognition rows clears the character-count gate and yields a non-zero known-word ratio
       for a passage built from those characters. _Verify: a gate test with the real writer from 27.4._
-- [ ] A learner with no rows sees exactly today's answer. _Verify: a regression test pinned to the current
+- [x] A learner with no rows sees exactly today's answer. _Verify: a regression test pinned to the current
       derived-level behaviour._
-- [ ] The library card and the gate agree on the same passage for the same learner, within the ratio's
+- [x] The library card and the gate agree on the same passage for the same learner, within the ratio's
       rounding. _Verify: a parity test asserting both readings against one fixture._
-- [ ] No Phase-3 route or gate regresses. _Verify: the full backend suite plus the Phase-3 slice green; no
+- [x] No Phase-3 route or gate regresses. _Verify: the full backend suite plus the Phase-3 slice green; no
       change to `GATE_THRESHOLDS`._
-- [ ] No user-visible copy changes; the reader still prints no known-word percentage. _Verify: no `.tsx` in the
+- [x] No user-visible copy changes; the reader still prints no known-word percentage. _Verify: no `.tsx` in the
       diff; `check:page-inventory` unchanged._
 
 ## Business Rules

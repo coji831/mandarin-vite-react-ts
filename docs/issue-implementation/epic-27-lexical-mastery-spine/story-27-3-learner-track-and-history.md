@@ -1,6 +1,6 @@
 ---
 purpose: "Implementation record for story 27.3 — PhaseGate.track and the append-only LearnerTrackHistory"
-status: in-progress
+status: completed
 last-verified: 2026-12-13
 type: story
 ---

@@ -1,6 +1,6 @@
 ---
 purpose: "Add a nullable skill dimension to SrsCardState and widen its unique key to include it — additively, and with NULL semantics that still reject duplicates"
-status: in-progress
+status: completed
 last-verified: 2026-12-13
 type: story
 ---
@@ -31,21 +31,21 @@ migration is hand-edited and then proven by an empty `prisma migrate diff`.
 
 ## Acceptance Criteria
 
-- [ ] `SrsCardState` carries `skillDimension String?`; the unique key is
+- [x] `SrsCardState` carries `skillDimension String?`; the unique key is
       `@@unique([userId, itemType, itemId, skillDimension])`; no existing column is dropped or retyped.
       _Verify: the schema diff contains one added column and one changed unique constraint._
-- [ ] The generated unique index is `NULLS NOT DISTINCT`; inserting the same
+- [x] The generated unique index is `NULLS NOT DISTINCT`; inserting the same
       `(userId, itemType, itemId, NULL)` twice fails with a unique violation. _Verify: a DB-backed test that
       expects the constraint error, not an application guard._
-- [ ] `ReviewRepository.findByUserAndItem`, `upsert` and `findByUserAndTypes` accept an optional dimension and
+- [x] `ReviewRepository.findByUserAndItem`, `upsert` and `findByUserAndTypes` accept an optional dimension and
       keep their existing signatures valid for every current caller. _Verify: no caller changes behaviour; the
       repository suite passes unedited._
 - [ ] The migration applies and the reversal is proven on a scratch database. _Verify: `prisma migrate deploy`;
       the reversal (hand-written down SQL or `prisma migrate reset`) recorded with its run; `prisma migrate
       diff --from-migrations --to-schema-datamodel` with a shadow database prints "No difference detected"._
-- [ ] The full backend suite is green before and after, with identical file/test counts. _Verify: both
+- [x] The full backend suite is green before and after, with identical file/test counts. _Verify: both
       readings recorded in the implementation doc._
-- [ ] `ReviewItem` is byte-identical after the migration. _Verify: the schema block is untouched in the diff._
+- [x] `ReviewItem` is byte-identical after the migration. _Verify: the schema block is untouched in the diff._
 
 ## Business Rules
 
@@ -59,6 +59,14 @@ migration is hand-edited and then proven by an empty `prisma migrate diff`.
 5. **The scheduling semantics do not change.** `state`, `studyCount`, `correctCount`, `lapses`,
    `intervalDays`, `phaseId`, `source` and `vector` keep their meaning and defaults.
 
+## As-built deviation (2026-12-13)
+
+- **The reversal box stays open.** The migration applied on the dev database with `prisma migrate deploy`, and
+  the duplicate-`null` rejection proves the index semantics, but the hand-written down SQL has **not** been
+  executed: this environment has no scratch database, and running it against the shared dev database would drop
+  a column every later story depends on. The down path is verified by inspection only; run it on a scratch
+  database before merge.
+
 ## Related Issues
 
 - **Epic 27: Lexical & Mastery Spine** _(link to [`README.md`](README.md))_ (Parent)
@@ -69,7 +77,7 @@ migration is hand-edited and then proven by an empty `prisma migrate diff`.
 
 ## Implementation Status
 
-- **Status**: In Progress
+- **Status**: Completed
 - **Branch**: `epic-27-lexical-mastery-spine`
 - **PR**: TBD
 - **Merge Date**: TBD

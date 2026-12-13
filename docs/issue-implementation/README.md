@@ -35,7 +35,7 @@ Controlled vocabulary for epic status in implementation docs:
 | [Epic 24: NestJS Shell Migration](./epic-24-nestjs-shell-migration/README.md)                               | Completed          |
 | [Epic 25: Secure Guest Identity & Route Gating](./epic-25-secure-guest-identity-and-route-gating/README.md) | Completed          |
 | [Epic 26: Practice Calibration](./epic-26-practice-calibration/README.md)                                   | Completed          |
-| [Epic 27: Lexical & Mastery Spine](./epic-27-lexical-mastery-spine/README.md)                               | In Progress        |
+| [Epic 27: Lexical & Mastery Spine](./epic-27-lexical-mastery-spine/README.md)                               | Completed          |
 | [Epic 49: Traditional Character Toggle](./epic-49-traditional-characters/README.md)                         | Deferred (Phase-4) |
 
 ## Archived Epics

@@ -1,6 +1,6 @@
 ---
 purpose: "Implementation record for story 27.8 — the reader's known-word rule reads the recognition projection, with a labelled cold-start fallback"
-status: in-progress
+status: completed
 last-verified: 2026-12-13
 type: story
 ---

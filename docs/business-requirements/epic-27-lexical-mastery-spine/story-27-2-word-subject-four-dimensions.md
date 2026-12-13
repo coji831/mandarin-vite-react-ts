@@ -1,6 +1,6 @@
 ---
 purpose: "Declare word as a first-class SRS subject and the four skill dimensions as a closed set, with a write path that keeps the dimensions independent"
-status: in-progress
+status: completed
 last-verified: 2026-12-13
 type: story
 ---
@@ -34,23 +34,23 @@ a claim about the learner (that they have four schedules) that nothing measured.
 
 ## Acceptance Criteria
 
-- [ ] `SKILL_DIMENSIONS` is declared once, frozen, and exported from `packages/shared-constants` in both
+- [x] `SKILL_DIMENSIONS` is declared once, frozen, and exported from `packages/shared-constants` in both
       `src/index.js` and `src/index.d.ts`; its members are exactly `audio_spoken`, `digital_recognition`,
       `handwriting`, `grammar_usage`. _Verify: a unit test asserts the set and its frozen-ness; the barrel
       exports both names._
-- [ ] `"word"` is accepted as an `itemType` by the review service and appears in the schema's item-type
+- [x] `"word"` is accepted as an `itemType` by the review service and appears in the schema's item-type
       comment and in the review queue's type list. _Verify: a service test that reads and writes a word item._
-- [ ] Writing one dimension does not change another dimension's row. After rating `audio_spoken` for
+- [x] Writing one dimension does not change another dimension's row. After rating `audio_spoken` for
       `(user, "word", wordId)`, the `digital_recognition` row's `studyCount`, `intervalDays` and `nextReview`
       are unchanged. _Verify: a DB-backed integration test that creates all four rows, rates one, and
       re-reads the other three field by field._
-- [ ] All four rows coexist for one `(userId, "word", wordId)`. _Verify: the same integration test asserts
+- [x] All four rows coexist for one `(userId, "word", wordId)`. _Verify: the same integration test asserts
       four distinct rows by dimension._
-- [ ] A dimension value outside the closed set is rejected at the service boundary with the project's
+- [x] A dimension value outside the closed set is rejected at the service boundary with the project's
       standard error shape, never stored. _Verify: a negative test per unknown value._
-- [ ] No eager fan-out: reading a word that has one studied dimension returns one row. _Verify: a test that
+- [x] No eager fan-out: reading a word that has one studied dimension returns one row. _Verify: a test that
       asserts the row count after a first rating is 1._
-- [ ] No second lexical table is introduced. _Verify: the migration adds no table._
+- [x] No second lexical table is introduced. _Verify: the migration adds no table._
 
 ## Business Rules
 
@@ -72,7 +72,7 @@ a claim about the learner (that they have four schedules) that nothing measured.
 
 ## Implementation Status
 
-- **Status**: In Progress
+- **Status**: Completed
 - **Branch**: `epic-27-lexical-mastery-spine`
 - **PR**: TBD
 - **Merge Date**: TBD

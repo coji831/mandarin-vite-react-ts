@@ -1,6 +1,6 @@
 ---
 purpose: "Implementation record for story 27.7 — the three study tags (applied, derived) and the character-label reconciliation"
-status: in-progress
+status: completed
 last-verified: 2026-12-13
 type: story
 ---

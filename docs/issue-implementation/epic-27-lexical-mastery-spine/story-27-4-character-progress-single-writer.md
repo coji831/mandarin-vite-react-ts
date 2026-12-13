@@ -1,6 +1,6 @@
 ---
 purpose: "Implementation record for story 27.4 — CharacterProgress becomes a pure projection with exactly one writer"
-status: in-progress
+status: completed
 last-verified: 2026-12-13
 type: story
 ---

@@ -1,6 +1,6 @@
 ---
 purpose: "Widen the WordHskLevel key to (wordId, hskLevel), preserve the 99 genuine multi-level tags, resolve the 50 same-level duplicates, and state the reconciliation against the syllabus"
-status: in-progress
+status: completed
 last-verified: 2026-12-13
 type: story
 ---
@@ -44,23 +44,23 @@ without fixing the generator would change nothing measurable — which is why th
 
 ## Acceptance Criteria
 
-- [ ] `WordHskLevel` is keyed `@@id([wordId, hskLevel])`; the migration replaces the primary key and adds no
+- [x] `WordHskLevel` is keyed `@@id([wordId, hskLevel])`; the migration replaces the primary key and adds no
       column. _Verify: the migration diff shows one constraint change._
-- [ ] The phase-2 generator preserves a word's distinct levels and emits **11,042** junction rows, with the 50
+- [x] The phase-2 generator preserves a word's distinct levels and emits **11,042** junction rows, with the 50
       same-level duplicates resolved by a stated rule (one row per word per level; the retained `hskNo` chosen
       and recorded). _Verify: a generator test over a two-level fixture and over the real source count._
-- [ ] A word at two levels keeps both after seeding. 白 holds L1 and L3; 打 holds L1, L4 and L5. _Verify: the
+- [x] A word at two levels keeps both after seeding. 白 holds L1 and L3; 打 holds L1, L4 and L5. _Verify: the
       seed suite's junction case against a real database._
-- [ ] `WordHskLevel` holds 11,042 rows after a seed. _Verify: the seed-count verifier's updated expectation
+- [x] `WordHskLevel` holds 11,042 rows after a seed. _Verify: the seed-count verifier's updated expectation
       and a query._
-- [ ] The manifest entry records 11,042 with a re-derived SHA-256, and
+- [x] The manifest entry records 11,042 with a re-derived SHA-256, and
       [`docs/guides/data/seed-pipeline.md`](../../guides/data/seed-pipeline.md)'s table agrees, **in the same
       commit** as the schema and the generator. _Verify: the seed suite's manifest case._
-- [ ] Seeding twice is idempotent. _Verify: the second run writes zero rows._
-- [ ] The reconciliation table is recorded: 11,092 entries = 10,943 distinct + 99 multi-level + 50 duplicate,
+- [x] Seeding twice is idempotent. _Verify: the second run writes zero rows._
+- [x] The reconciliation table is recorded: 11,092 entries = 10,943 distinct + 99 multi-level + 50 duplicate,
       against the syllabus's 11,000 words, with the 57-word delta assigned to epic 28. _Verify: the table
       exists in the implementation doc and the numbers reproduce from the files._
-- [ ] No synthetic word is added. _Verify: `Word` count is still 10,943 after the seed._
+- [x] No synthetic word is added. _Verify: `Word` count is still 10,943 after the seed._
 
 ## Business Rules
 
