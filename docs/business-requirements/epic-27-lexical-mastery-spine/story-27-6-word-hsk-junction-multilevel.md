@@ -1,6 +1,6 @@
 ---
 purpose: "Widen the WordHskLevel key to (wordId, hskLevel), preserve the 99 genuine multi-level tags, resolve the 50 same-level duplicates, and state the reconciliation against the syllabus"
-status: planned
+status: in-progress
 last-verified: 2026-12-13
 type: story
 ---
