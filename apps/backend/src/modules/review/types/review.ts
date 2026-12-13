@@ -3,7 +3,7 @@
  * @description Type definitions for the Review module
  */
 
-import type { SrsCardState } from "@prisma/client";
+import type { Prisma, SrsCardState } from "@prisma/client";
 import type { ContentFile } from "../../../shared/utils/contentUtils.js";
 
 /** A review item as returned by the service (after merging content + SRS state). */
@@ -56,6 +56,7 @@ export interface IReviewRepository {
       source: string;
     },
     skillDimension?: string | null,
+    afterWrite?: (tx: Prisma.TransactionClient) => Promise<void>,
   ): Promise<SrsCardState>;
   countDue(userId: string | undefined, type: string): Promise<number>;
 }

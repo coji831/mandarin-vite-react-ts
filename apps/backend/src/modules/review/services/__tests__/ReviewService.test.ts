@@ -420,6 +420,57 @@ describe("ReviewService - recordRating skill dimension (Epic 27 / Story 27-2)", 
       "w_00001",
       expect.objectContaining({ studyCount: 1, correctCount: 1 }),
       "audio_spoken",
+      undefined,
+    );
+  });
+
+  it("projects character progress only for word + digital_recognition", async () => {
+    await reviewService.recordRating("user123", {
+      itemType: "word",
+      itemId: "w_00001",
+      rating: "good",
+      skillDimension: "digital_recognition",
+    });
+
+    expect(mockReviewRepository.upsert).toHaveBeenLastCalledWith(
+      "user123",
+      "word",
+      "w_00001",
+      expect.anything(),
+      "digital_recognition",
+      expect.any(Function),
+    );
+
+    await reviewService.recordRating("user123", {
+      itemType: "word",
+      itemId: "w_00001",
+      rating: "good",
+      skillDimension: "handwriting",
+    });
+
+    expect(mockReviewRepository.upsert).toHaveBeenLastCalledWith(
+      "user123",
+      "word",
+      "w_00001",
+      expect.anything(),
+      "handwriting",
+      undefined,
+    );
+
+    await reviewService.recordRating("user123", {
+      itemType: "radical",
+      itemId: "rad_0001",
+      rating: "good",
+      skillDimension: "digital_recognition",
+    });
+
+    expect(mockReviewRepository.upsert).toHaveBeenLastCalledWith(
+      "user123",
+      "radical",
+      "rad_0001",
+      expect.anything(),
+      "digital_recognition",
+      undefined,
     );
   });
 
@@ -442,6 +493,7 @@ describe("ReviewService - recordRating skill dimension (Epic 27 / Story 27-2)", 
       "rad_0001",
       expect.objectContaining({ studyCount: 1 }),
       null,
+      undefined,
     );
   });
 
