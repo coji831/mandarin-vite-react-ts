@@ -9,6 +9,9 @@
 .side-nav {
   width: 220px;
   height: 100%;
+  /* Padding lives here, not in a `p-md` utility: at 72px the rail has to narrow it, and
+     a utility of equal specificity that lands later in the bundle would silently win. */
+  padding: var(--space-md);
   overflow-y: auto; /* rail clips/scrolls internally instead of spilling the page */
   /* `overflow-y: auto` makes the other axis compute to `auto` too, so 3px of content
      margin (measured: scrollWidth 73 in a 70px content box, no child's rect exceeding
@@ -258,10 +261,24 @@
 
 /* spine pads for a 72px rail (`--sp-size-rail-collapsed`); at 60px the aside measured
    scrollWidth 67 and grew a stray horizontal scrollbar. 72px is the library's contract,
-   so the consumer adopts it rather than re-padding every child to save 12px. */
+   so the consumer adopts it rather than re-padding every child to save 12px.
+
+   Padding narrows to 12px here so the rail's own content box fits: 72 - 2 border - 24
+   padding = 46px, which clears the 44px figure the a11y pass measured against (the repo's
+   AA floor is `--size-touch` at 28px, so 44 is the stricter HIG/2.5.5 number — free to
+   meet here, and it removes the last 3px of hidden overflow). */
 .side-nav--collapsed {
   width: 72px;
+  padding: var(--space-sm);
   align-items: center;
+}
+
+.side-nav--collapsed .side-nav__link,
+.side-nav--collapsed .side-nav__group-header,
+.side-nav--collapsed .side-nav__collapse-toggle {
+  min-width: 44px;
+  min-height: 44px;
+  justify-content: center;
 }
 
 .side-nav--collapsed .side-nav__title {
@@ -298,7 +315,14 @@
 @media (max-width: 768px) {
   .side-nav {
     width: 72px;
+    padding: var(--space-sm);
     align-items: center;
+  }
+
+  .side-nav .side-nav__link,
+  .side-nav .side-nav__group-header {
+    min-width: 44px;
+    min-height: 44px;
   }
 
   .side-nav .side-nav__title {
