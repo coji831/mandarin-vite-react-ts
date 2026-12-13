@@ -1,6 +1,6 @@
 ---
 purpose: "Rewrite the HSK count utility as new/cumulative pairs over the 2025 syllabus and the 2021 draft, selected by a named HSK_SYLLABUS flag"
-status: planned
+status: in-progress
 last-verified: 2026-12-13
 type: story
 ---

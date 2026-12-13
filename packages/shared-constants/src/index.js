@@ -157,12 +157,17 @@ export const ERROR_MESSAGES = {
   CONVERSATION_ERROR: "Conversation service error",
 };
 
-// HSK Word/Character Counts
+// HSK counts and the syllabus flag (Epic 27 / Story 27.5)
 export {
-  HSK_WORD_COUNTS,
-  HSK_CHAR_COUNTS,
+  HSK_SYLLABUSES,
+  DEFAULT_HSK_SYLLABUS,
+  HSK_COUNTS,
   getCumulativeWordCount,
   getCumulativeCharCount,
+  getCumulativeWritingCharCount,
+  getNewWordCount,
+  getNewCharCount,
+  getNewWritingCharCount,
 } from "./hsk-word-counts.js";
 
 // SRS skill dimensions (Epic 27)
