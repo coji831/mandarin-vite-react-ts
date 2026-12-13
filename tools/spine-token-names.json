@@ -151,10 +151,7 @@
     "--color-primary": "--accent-fill",
     "--color-primary-bg": "--accent-tint"
   },
-  "themeDelta": [
-    "--font-latin",
-    "--font-hanzi"
-  ],
+  "themeDelta": ["--font-latin", "--font-hanzi"],
   "domain": [
     "--color-category-blue",
     "--color-category-blue-bg",
