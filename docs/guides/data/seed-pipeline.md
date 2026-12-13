@@ -67,7 +67,7 @@ The legacy runtime readers (`readContentDir`, `readContentFile`,
 | 16    | `CharacterReading`        | 15,582            | → `Character`                          | SeedCheckpoint rebuild               |
 | 17    | `CharacterRadical`        | 2,798             | → `Character` + `Radical`              | hash-gate diff (composite)           |
 | 18    | `CharacterHskLevel`       | 2,971             | → `Character`                          | SeedCheckpoint rebuild               |
-| 19    | `WordHskLevel`            | 10,943            | → `Word`                               | SeedCheckpoint rebuild               |
+| 19    | `WordHskLevel`            | 11,042            | → `Word`                               | SeedCheckpoint rebuild               |
 | 20    | `WordCharacter`           | 21,715            | → `Word` + `Character`                 | SeedCheckpoint rebuild               |
 | 21    | `PinyinCharacterMapping`  | 11,798            | → `PinyinSyllable` + `Character`       | SeedCheckpoint rebuild               |
 | 22    | `MeasureWordWord`         | 135               | → `MeasureWord` + `Word`               | hash-gate diff (composite)           |
@@ -313,7 +313,7 @@ npx tsx scripts/verify/health-check.ts         # env, migrations, schema, counts
 | `CharacterReading`       | 15,582  |
 | `CharacterRadical`       | 2,798   |
 | `CharacterHskLevel`      | 2,971   |
-| `WordHskLevel`           | 10,943  |
+| `WordHskLevel`           | 11,042  |
 | `WordCharacter`          | 21,715  |
 | `PinyinCharacterMapping` | 11,798  |
 | `MeasureWordWord`        | 135     |

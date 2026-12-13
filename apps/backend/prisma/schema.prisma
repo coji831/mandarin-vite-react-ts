@@ -473,7 +473,9 @@ model WordHskLevel {
 
   word Word @relation(fields: [wordId], references: [id], onDelete: Cascade)
 
-  @@id([wordId])
+  // Epic 27 (Story 27-6): a word may be tagged at several levels (白 at L1 and L3),
+  // so the key is the pair. It was @@id([wordId]), which silently dropped 99 tags.
+  @@id([wordId, hskLevel])
   @@index([hskLevel])
 }
 

@@ -6,9 +6,11 @@ import { prisma } from "../../scripts/client.js";
 
 async function main() {
   // Expected counts:
-  // Phase 2 has 149 duplicate word IDs (same word in multiple HSK levels) and
-  // 332 duplicate WordCharacter @@unique([wordId, characterId]) violations.
-  // skipDuplicates: true correctly handles these, so actual counts are lower.
+  // Phase 2 has 149 extra junction rows (139 words appear more than once in the
+  // HSK source): 99 are distinct-level tags and 50 are same-level duplicates.
+  // Since Epic 27 / Story 27-6 the key is @@id([wordId, hskLevel]), so the 99
+  // multi-level tags survive and only the 50 same-level duplicates collapse:
+  // 10,943 words + 99 = 11,042 rows. skipDuplicates handles the rest.
   const expected: Record<string, number> = {
     Character: 103006,
     Radical: 20,
@@ -24,7 +26,7 @@ async function main() {
     CharacterReading: 15582,
     CharacterRadical: 2798,
     CharacterHskLevel: 2971,
-    WordHskLevel: 10943, // 11092 entries - 149 duplicate wordIds
+    WordHskLevel: 11042, // 10,943 distinct words + 99 multi-level tags (Epic 27)
     WordCharacter: 21715, // 22047 entries - 332 @@unique violations
     PinyinCharacterMapping: 11798, // 11797 genuine CEDICT-derived + 1 synthesized curated row (bai → 掰)
     MeasureWordWord: 135,

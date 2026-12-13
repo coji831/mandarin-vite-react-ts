@@ -330,14 +330,16 @@ function main(): void {
   const words = Array.from(simplifiedWordMap.values());
   words.sort((a, b) => a.id.localeCompare(b.id));
 
-  // Build wordHskLevels — emit only the LOWEST (primary) HSK level per word
-  // Schema uses @@id([wordId]), so only one level per word is supported.
+  // Build wordHskLevels — emit ONE ROW PER (word, level). A word introduced at L1
+  // and revisited at L3 keeps BOTH tags: the schema key is @@id([wordId, hskLevel])
+  // (Epic 27 / Story 27-6). Emitting only the lowest level silently dropped 99 tags.
   const wordHskLevels: WordHskLevelEntry[] = [];
   for (const [simplified, levels] of hskLevelsBySimplified) {
     const word = simplifiedWordMap.get(simplified);
     if (!word) continue; // Should never happen
-    const primaryLevel = Math.min(...Array.from(levels));
-    wordHskLevels.push({ wordId: word.id, hskLevel: primaryLevel });
+    for (const hskLevel of Array.from(levels).sort((a, b) => a - b)) {
+      wordHskLevels.push({ wordId: word.id, hskLevel });
+    }
   }
   wordHskLevels.sort((a, b) => {
     if (a.wordId !== b.wordId) return a.wordId.localeCompare(b.wordId);
