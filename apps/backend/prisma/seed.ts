@@ -68,6 +68,7 @@ import {
   syncGrammar,
   syncChengyu,
   syncQuizFormats,
+  applyStudyTags,
   mapWordHskLevels,
   mapWordRows,
   wordCfg,
@@ -245,9 +246,14 @@ async function main() {
     strokeExtendedTypes: loadJson<any>("strokes-extended-types.json"),
     strokeOrderRules: loadJson<any>("strokes-order-rules.json"),
     strokeCategoryRules: loadJson<any>("strokes-category-rules.json"),
+    characterTags: loadJson<any>("character-tags.json"),
+    wordTags: loadJson<any>("word-tags.json"),
   };
-  const totalEntries = Object.values(phase2).reduce((sum, arr) => sum + arr.length, 0);
-  console.log(`   Loaded ${totalEntries} total entries across 25 files\n`);
+  const totalEntries = Object.values(phase2).reduce(
+    (sum: number, value) => sum + (Array.isArray(value) ? value.length : 0),
+    0,
+  );
+  console.log(`   Loaded ${totalEntries} total entries across 27 files\n`);
 
   // ──────────────────────────────────────────────────────────────────────────
   // 1. Character (103K — bulk hash-gate) — no FK deps.
@@ -565,6 +571,20 @@ async function main() {
   } else {
     console.log("  ⏭️  quiz-formats.json not found — skipping quiz bank seed\n");
   }
+
+  // ──────────────────────────────────────────────────────────────────────────
+  // 34. Study tags (Epic 27 / Story 27-7) — valid rows first, then flags.
+  //     Two derivations, both labelled in the files: the handwriting subset is
+  //     the L1-2 characters by frequencyRank (the syllabus's own L1-2 writing
+  //     list is 100 but its contents are not transcribed), and the casual rank /
+  //     foundational anchor come from frequencyRank.
+  // ──────────────────────────────────────────────────────────────────────────
+  console.log("🏷️  Step 34: Applying study tags...");
+  const studyTags = await applyStudyTags(prisma, phase2.characterTags, phase2.wordTags);
+  console.log(
+    `  ✅ Study tags: ${studyTags.handwritingSubset} handwriting characters, ` +
+      `${studyTags.casualRanks} casual ranks, ${studyTags.foundationalAnchors} foundational anchors\n`,
+  );
 
   // ── Post-seed chengyu verification (counts + FK integrity) ──
   // Counts are informational — the seed stays safe to re-run regardless. The

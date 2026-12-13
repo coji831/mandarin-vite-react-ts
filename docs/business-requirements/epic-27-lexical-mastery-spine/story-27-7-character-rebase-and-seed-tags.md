@@ -1,6 +1,6 @@
 ---
 purpose: "Relabel the character corpus against the 2025 per-level counts and populate the three study tags from stated derivations"
-status: planned
+status: in-progress
 last-verified: 2026-12-13
 type: story
 ---
@@ -70,6 +70,17 @@ data source*, and the seed must validate that claim without a network call — o
 4. **A label is never silently re-pointed.** Re-labelling a character to the 2025 bands is recorded per file,
    with the legacy set named.
 5. **No content above HSK 2 is added.** This story relabels and tags what exists.
+
+## As-built outcome (2026-12-13)
+
+- **Tags: implemented, derived, and labelled as derived.** `isHskHandwritingSubset` flags exactly 100
+  HSK 1–2 characters chosen by `frequencyRank`; `casualSpokenRank` ranks the top 200 by `frequencyRank`;
+  `isFoundationalAnchor` marks the first 100 of that ordering. Both data files carry a `derivedFrom` string,
+  and the seed validates the sets before writing.
+- **Character labels: measured, not relabelled.** The corpus holds **2,971** labels (L1 300 · L2 299 · L3 300 ·
+  L4 301 · L5 300 · L6 300 · L7 1,171) against the 2025 ceiling of **3,088** — a **117-character gap**. The
+  syllabus list needed to relabel is image-only and was not transcribed, so relabelling carries forward to
+  **epic 36** (writing surface) with content completion in **epic 28**. Recorded rather than faked.
 
 ## Related Issues
 
