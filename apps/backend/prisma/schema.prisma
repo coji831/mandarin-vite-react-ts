@@ -217,6 +217,9 @@ model Character {
   readings            Json     @default("[]") // [{pinyin, tone, type, meaning}]
   etymology           String? // Story of character origin
   commonWords         String[] @default([]) // ["很好", "爱好"]
+  // Epic 27 (Story 27-7): the syllabus's characters (writing) list, scoped to L1-2
+  // (100 characters). Indexed because the writing surface (epic 36) filters on it.
+  isHskHandwritingSubset Boolean @default(false)
   content_version     Int      @default(1)
   content_hash        String?  @db.Char(64) // delta-sync diff key (EXCLUDES phoneticComponentId — deferred 2-pass FK)
   metadata            Json? // Flexible metadata from content/characters/*.json
@@ -243,6 +246,7 @@ model Character {
   @@index([classification])
   @@index([phoneticComponentId])
   @@index([hskLevel])
+  @@index([isHskHandwritingSubset])
 }
 
 model PhaseGate {
@@ -450,6 +454,11 @@ model Word {
   hskLevel      Int? // Direct HSK level for fast filtering
   frequencyRank Int? // Corpus frequency rank
   wordClass     String? // POS tag: "noun", "verb", etc.
+  // Epic 27 (Story 27-7): casual-track ordering hint, DERIVED from frequencyRank
+  // (top 200) — not a measured spoken frequency. Consumed by epics 35/38.
+  casualSpokenRank Int?
+  // Epic 27 (Story 27-7): the foundation-first anchor set (top 100 by frequencyRank).
+  isFoundationalAnchor Boolean @default(false)
   content_hash  String? @db.Char(64) // delta-sync diff key
 
   wordCharacters   WordCharacter[]
@@ -463,6 +472,8 @@ model Word {
   @@index([simplified])
   @@index([hskLevel])
   @@index([frequencyRank])
+  @@index([casualSpokenRank])
+  @@index([isFoundationalAnchor])
 }
 
 // ── WordHskLevel: Which HSK level(s) a word belongs to ──

@@ -56,7 +56,7 @@ The measured starting state (2026-12-13) that the stories must move:
 | 27.4  | Character Progress: One Writer and a Parity Proof | [`story-27-4-character-progress-single-writer.md`](story-27-4-character-progress-single-writer.md) | In Progress |
 | 27.5  | HSK Counts and the Syllabus Flag          | [`story-27-5-hsk-counts-and-syllabus-flag.md`](story-27-5-hsk-counts-and-syllabus-flag.md)                 | In Progress |
 | 27.6  | Word–HSK Junction: Multi-Level Tags Survive | [`story-27-6-word-hsk-junction-multilevel.md`](story-27-6-word-hsk-junction-multilevel.md)               | In Progress |
-| 27.7  | Character Rebase and the Three Seed Tags  | [`story-27-7-character-rebase-and-seed-tags.md`](story-27-7-character-rebase-and-seed-tags.md)             | Planned |
+| 27.7  | Character Rebase and the Three Seed Tags  | [`story-27-7-character-rebase-and-seed-tags.md`](story-27-7-character-rebase-and-seed-tags.md)             | In Progress |
 | 27.8  | Reader Known-Word Re-Point                | [`story-27-8-reader-known-word-repoint.md`](story-27-8-reader-known-word-repoint.md)                       | Planned |
 | 27.9  | Docs and Verification Artifact            | [`story-27-9-docs-and-verification-artifact.md`](story-27-9-docs-and-verification-artifact.md)             | Planned |
 
