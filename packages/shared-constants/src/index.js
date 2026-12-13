@@ -164,3 +164,6 @@ export {
   getCumulativeWordCount,
   getCumulativeCharCount,
 } from "./hsk-word-counts.js";
+
+// SRS skill dimensions (Epic 27)
+export { SKILL_DIMENSIONS, SKILL_DIMENSION_VALUES, SRS_ITEM_TYPES, isSkillDimension } from "./srs.js";

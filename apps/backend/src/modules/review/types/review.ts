@@ -65,6 +65,7 @@ export interface SrsRecord {
   id: string;
   itemType: string;
   itemId: string;
+  skillDimension?: string | null;
   studyCount: number;
   correctCount: number;
   lastReviewed: Date | null;
@@ -78,6 +79,8 @@ export interface RatingInput {
   itemId: string;
   rating: string;
   source?: string;
+  /** One of `SKILL_DIMENSIONS`; omitted/undefined = the legacy (null) row. */
+  skillDimension?: string | null;
 }
 
 /** Result returned after recording a rating. */

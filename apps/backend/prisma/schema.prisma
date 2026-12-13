@@ -374,8 +374,8 @@ enum SrsState {
 model SrsCardState {
   id           String    @id @default(uuid())
   userId       String
-  itemType     String // same business-key vocabulary as ReviewItem ("pinyin-syllable" | "tone-syllable" | "radical" | "character-radical" | ...)
-  itemId       String // identifier within the type (e.g., "b-a", "mā", "rad_0001", a glyph)
+  itemType     String // same business-key vocabulary as ReviewItem ("pinyin-syllable" | "tone-syllable" | "radical" | "character-radical" | "word" | ...)
+  itemId       String // identifier within the type (e.g., "b-a", "mā", "rad_0001", a glyph, or a Word id for "word")
   // Epic 27 (Story 27-1): the skill this row schedules, so one word/character holds
   // independent schedules. Nullable = a row studied before dimensions existed.
   // The unique index is NULLS NOT DISTINCT (hand-edited migration): Postgres treats

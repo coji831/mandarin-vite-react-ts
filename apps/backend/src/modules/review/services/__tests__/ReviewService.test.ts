@@ -370,3 +370,96 @@ describe("ReviewService - buildRadicalItem", () => {
     });
   });
 });
+
+describe("ReviewService - recordRating skill dimension (Epic 27 / Story 27-2)", () => {
+  let reviewService: ReviewService;
+  let mockReviewRepository: any;
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+
+    mockReviewRepository = {
+      findByUserAndItem: vi.fn().mockResolvedValue(null),
+      upsert: vi.fn().mockResolvedValue({}),
+    };
+
+    reviewService = new ReviewService(mockReviewRepository);
+  });
+
+  it("rejects a dimension outside the closed set before touching the repository", async () => {
+    await expect(
+      reviewService.recordRating("user123", {
+        itemType: "word",
+        itemId: "w_00001",
+        rating: "good",
+        skillDimension: "pronunciation" as never,
+      }),
+    ).rejects.toThrow(/skillDimension must be one of/);
+
+    expect(mockReviewRepository.findByUserAndItem).not.toHaveBeenCalled();
+    expect(mockReviewRepository.upsert).not.toHaveBeenCalled();
+  });
+
+  it("reads and writes the given dimension", async () => {
+    await reviewService.recordRating("user123", {
+      itemType: "word",
+      itemId: "w_00001",
+      rating: "good",
+      skillDimension: "audio_spoken",
+    });
+
+    expect(mockReviewRepository.findByUserAndItem).toHaveBeenCalledWith(
+      "user123",
+      "word",
+      "w_00001",
+      "audio_spoken",
+    );
+    expect(mockReviewRepository.upsert).toHaveBeenCalledWith(
+      "user123",
+      "word",
+      "w_00001",
+      expect.objectContaining({ studyCount: 1, correctCount: 1 }),
+      "audio_spoken",
+    );
+  });
+
+  it("keeps the legacy null row when no dimension is given", async () => {
+    await reviewService.recordRating("user123", {
+      itemType: "radical",
+      itemId: "rad_0001",
+      rating: "easy",
+    });
+
+    expect(mockReviewRepository.findByUserAndItem).toHaveBeenCalledWith(
+      "user123",
+      "radical",
+      "rad_0001",
+      null,
+    );
+    expect(mockReviewRepository.upsert).toHaveBeenCalledWith(
+      "user123",
+      "radical",
+      "rad_0001",
+      expect.objectContaining({ studyCount: 1 }),
+      null,
+    );
+  });
+
+  it("accepts every member of the closed set", async () => {
+    for (const skillDimension of [
+      "audio_spoken",
+      "digital_recognition",
+      "handwriting",
+      "grammar_usage",
+    ]) {
+      await reviewService.recordRating("user123", {
+        itemType: "word",
+        itemId: "w_00002",
+        rating: "good",
+        skillDimension,
+      });
+    }
+
+    expect(mockReviewRepository.upsert).toHaveBeenCalledTimes(4);
+  });
+});

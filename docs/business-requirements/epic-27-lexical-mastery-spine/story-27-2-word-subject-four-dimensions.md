@@ -1,6 +1,6 @@
 ---
 purpose: "Declare word as a first-class SRS subject and the four skill dimensions as a closed set, with a write path that keeps the dimensions independent"
-status: planned
+status: in-progress
 last-verified: 2026-12-13
 type: story
 ---
@@ -72,7 +72,8 @@ a claim about the learner (that they have four schedules) that nothing measured.
 
 ## Implementation Status
 
-- **Status**: Planned
+- **Status**: In Progress
+- **Branch**: `epic-27-lexical-mastery-spine`
 - **PR**: TBD
 - **Merge Date**: TBD
 - **Key Commit**: TBD
