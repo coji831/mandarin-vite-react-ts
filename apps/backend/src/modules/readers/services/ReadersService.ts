@@ -26,6 +26,7 @@ import type {
   EnrichedSentence,
 } from "../types/readers.js";
 import type { PassageAudioResponse } from "../types/readers-audio.js";
+import { deriveKnownWordIds } from "./knownWords.js";
 
 const logger = createLogger("ReadersService");
 
@@ -245,10 +246,36 @@ export class ReadersService {
   }
 
   /**
-   * Compute a set of known word IDs for a user based on their derived HSK level.
-   * A word is considered "known" if its HSK level <= the user's known HSK level.
+   * Compute the set of words a learner knows in these segments.
+   *
+   * The rule is the same predicate the Phase 3→4 gate counts: a character is
+   * known when `CharacterProgress.confidence > 0`, and a word is known when all
+   * of its characters are (Epic 27 / Story 27-8). A learner with no recognition
+   * rows at all falls back to the derived HSK level, explicitly labelled below,
+   * so a brand-new reader still gets a sensible answer.
    */
   private async computeKnownWordIds(userId: string, segments: WordSegment[]): Promise<Set<string>> {
+    const wordIds = Array.from(
+      new Set(segments.map((segment) => segment.wordId).filter((id): id is string => Boolean(id))),
+    );
+
+    if (wordIds.length === 0) {
+      return new Set();
+    }
+
+    if ((await this.repository.countKnownCharacters(userId)) > 0) {
+      const links = await this.repository.findWordCharacters(wordIds);
+      const knownCharacterIds = new Set(
+        await this.repository.findKnownCharacterIds(
+          userId,
+          Array.from(new Set(links.map((link) => link.characterId))),
+        ),
+      );
+
+      return deriveKnownWordIds(links, knownCharacterIds);
+    }
+
+    // Cold-start fallback: no recognition rows yet, so answer from the derived level.
     const knownHskLevel = await this.getUserKnownLevel(userId);
     const knownWordIds = new Set<string>();
 

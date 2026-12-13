@@ -1,6 +1,6 @@
 ---
 purpose: "Re-point the reader's known-word ratio and known-word set onto the recognition dimension, so one definition of known serves the library and the Phase 3→4 gate"
-status: planned
+status: in-progress
 last-verified: 2026-12-13
 type: story
 ---

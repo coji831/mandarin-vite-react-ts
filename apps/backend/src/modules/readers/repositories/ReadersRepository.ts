@@ -119,6 +119,41 @@ export class ReadersRepository {
   }
 
   /**
+   * Count the characters the learner has any recognition on (Epic 27 / Story 27-8).
+   * Zero means the learner has no mastery data yet, so callers fall back to the
+   * derived HSK level rather than reporting everything unknown.
+   */
+  async countKnownCharacters(userId: string): Promise<number> {
+    return prisma.characterProgress.count({
+      where: { userId, confidence: { gt: 0 } },
+    });
+  }
+
+  /** Subset of `characterIds` the learner has recognition on — the gate's predicate. */
+  async findKnownCharacterIds(userId: string, characterIds: string[]): Promise<string[]> {
+    if (characterIds.length === 0) return [];
+
+    const rows = await prisma.characterProgress.findMany({
+      where: { userId, characterId: { in: characterIds }, confidence: { gt: 0 } },
+      select: { characterId: true },
+    });
+
+    return rows.map((row) => row.characterId);
+  }
+
+  /** The characters of the given words, for deciding whether a word is known. */
+  async findWordCharacters(
+    wordIds: string[],
+  ): Promise<Array<{ wordId: string; characterId: string }>> {
+    if (wordIds.length === 0) return [];
+
+    return prisma.wordCharacter.findMany({
+      where: { wordId: { in: wordIds } },
+      select: { wordId: true, characterId: true },
+    });
+  }
+
+  /**
    * Get the maximum passageIndex for a given HSK level (for assigning next index).
    */
   async getMaxPassageIndex(hskLevel: number): Promise<number> {
