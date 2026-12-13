@@ -14,10 +14,10 @@
 
 /* Task surface (golden template C.2): the Box `dark` border is a hairline —
    detail cards stay FLAT (no elevation, ADR-004). Scoped to
-   .box-dark.review-card so it beats the shared .box-dark border regardless of
+   .sp-box-dark.review-card so it beats the shared .sp-box-dark border regardless of
    stylesheet order. */
-.review-card.box-dark {
-  /* shared .box-dark paints a stronger border; the card stays a hairline */
+.review-card.sp-box-dark {
+  /* shared .sp-box-dark paints a stronger border; the card stays a hairline */
   border-color: var(--hairline);
 }
 
