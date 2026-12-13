@@ -79,7 +79,7 @@ function SearchBar({
       </span>
       <input
         type="search"
-        className="search-bar__input focus-ring"
+        className="sp-input search-bar__input"
         value={localValue}
         onChange={handleChange}
         placeholder={placeholder}

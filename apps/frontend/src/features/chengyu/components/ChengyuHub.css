@@ -34,6 +34,7 @@
   border-radius: var(--radius-sm);
   background: var(--accent-tint);
   color: var(--accent-fill);
+  font-family: var(--font-hanzi);
   font-size: var(--font-md);
   line-height: var(--lh-tight);
   cursor: pointer;
@@ -90,7 +91,13 @@
   color: var(--ink-2);
 }
 
-/* Linked word/character token — clickable, opens the hub. */
+/* Linked word/character token — clickable, opens the hub.
+   `btn-base` resets `font-family: inherit` and lands later in the bundle than this file,
+   so the hanzi face needs the compound selector: specificity, not order, has to win. */
+.chengyu-hub__segment-token.btn-base {
+  font-family: var(--font-hanzi);
+}
+
 .chengyu-hub__segment-token {
   padding: 0;
   color: var(--accent-fill);
