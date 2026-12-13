@@ -55,7 +55,7 @@ const meta: Meta<typeof SideNav> = {
 export default meta;
 type Story = StoryObj<typeof SideNav>;
 
-export const ExpandedDashboard: Story = {
+export const Default: Story = {
   name: "Expanded — Dashboard active",
   decorators: [withRouter(["/"])],
   args: {
@@ -71,7 +71,7 @@ export const ExpandedLearnActive: Story = {
   },
 };
 
-export const CollapsedRail: Story = {
+export const Edge: Story = {
   name: "Collapsed rail (desktop) — bottom icon-only toggle",
   decorators: [withRouter(["/"])],
   args: {

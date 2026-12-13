@@ -27,7 +27,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /** Registered learner, missed answers — the review queue is the real next step. */
-export const RegisteredWithMisses: Story = {
+export const Default: Story = {
   args: {
     label: "Next step",
     note: "3 of 10 answers were wrong. The review queue holds exactly those.",

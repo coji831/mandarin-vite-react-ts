@@ -7,6 +7,12 @@ import { LearnLayout } from "../src/shared/layouts/LearnLayout";
 import { AuthContext } from "../src/features/auth";
 import type { AuthContextValue } from "../src/features/auth";
 import { mswHandlers } from "./msw-handlers";
+// Spine's stylesheets, in the same order as `src/main.tsx`. Without them every `sp-*`
+// primitive in a story renders as an unstyled UA element: a `<button>` then paints the
+// default `buttonface` (#f0f0f0), which is a light background no app token asks for, and
+// the shell stories failed axe on contrast for that reason alone.
+import "@coji831/spine-tokens/spine.css";
+import "@coji831/spine-react/style.css";
 import "../src/index.css";
 
 initialize({ onUnhandledRequest: "bypass" });
