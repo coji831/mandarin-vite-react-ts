@@ -55,12 +55,17 @@ Notes that cost a run when missed:
   and exits 0 — `page-anatomy findings: 0 of 665 total`. The unfiltered `--full` run
   (`npm run design-audit`) is a **pinned-baseline measurement, not a gate**: it exits 1 at
   `269 error(s), 396 warning(s) in 665 finding(s)` against a floor of 249/436/685.
-- **`check:system-map` is known-red (2026-12-13) and regenerating it is not yours to do.** It reports
-  `docs/README.md` and `docs/coverage.md` stale, and `npm run generate:system-map` flips **eight epics
-  from `ratified` to `review`** — a status-derivation question owned by the epic-status records, not a
-  doc refresh (measured: epic-25, 26, 31, 32, 33, 34, 42, 43 and the two beside them). Leave it red and
-  name the owner of those epics; do not green it by accepting the status change. Any *other* red in that
-  gate is pre-existing debt: compare against the base, never chase zero.
+- **`check:system-map` is known-red and deferred to the epic-status work (owner decision, 2026-12-13).** It
+  reports `docs/README.md` and `docs/coverage.md` stale, and `npm run generate:system-map` emits **155 lines of
+  status flips** (`ratified` → `review`, `active` → `review`, …) with **no** drift from code or docs — measured
+  by emitting and diffing, then reverting. That is a status-derivation question owned by the epic records, so
+  it is fixed there, not here. Do not green it by accepting the status changes, and do not read the red as
+  drift from your change: emitting and diffing is how you tell the two apart.
+- **Which gates run automatically is a decision, not an oversight (owner, 2026-12-13).** Only gates 1-6 run on
+  push/PR through `ci.yml`. The rest are deliberately off — `design-gates`, `rule-budget`, `storybook-checks`
+  and `frontend-audit` workflows are dispatch-only, and `closure`, `solar-parity`, `spine-parity`, `doc-links`
+  and the content validators are run by hand. Run the ones your change touches; do not "fix" this by wiring
+  them all into CI, which is how the gate surface grew past what anyone ran.
 - **`check:doc-links` is a ratchet, not a chase to zero.** Debt is pinned by identity (`file` + `target`) in
   `.github/doc-links-baseline.json`. A break not in the baseline is red and named on its own; a pinned entry
   that no longer breaks is red and asks you to lower it. Re-pin deliberately with
