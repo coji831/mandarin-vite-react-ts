@@ -17,7 +17,6 @@ defines its own gate set. Row numbers are permanent; a new gate takes the next f
 | 6 | Full tests | `npm run test:full` | both | tests from the non-storybook frontend, backend and shared-utils vitest suites |
 | 7 | Story tests + ledgers | `npm run test-storybook --workspace=@mandarin/frontend; npm run check:registry-stories; npm run check:module-boundaries; npm run check:page-inventory` | stories, always at merge | stories from the frontend storybook project; imports from shared dirs; pages from page-inventory.json |
 | 8 | Design lint | `npm run design:lint` | `DESIGN.md` | linted DESIGN.md sections; none printed |
-| 9 | Design audit | `npm run design-audit:foundation` | frontend | page-anatomy, mode/chrome and session/route findings from spine's audit of `apps/frontend/src`; prints `page-anatomy findings: N of M total`, and N must be 0 |
 | 10 | Backend type-check | `npm run typecheck --workspace=@mandarin/backend` | backend | program files from the backend tsconfig; none printed |
 | 11 | Frontend audit skill | `.github/skills/frontend-audit/SKILL.md` | frontend | UI, components, pages and userflows against uiux-fundamentals.md |
 | 12 | Backend audit skill | `.github/skills/backend-audit/SKILL.md` | backend | backend modules against the boundary, validation and DI rules |
@@ -32,22 +31,36 @@ defines its own gate set. Row numbers are permanent; a new gate takes the next f
 
 Notes that cost a run when missed:
 
-- **Two scripts are deliberately NOT gates.** `check:token-values` needs `--before <rev>`: it proves a
-  migration moved a name without moving its value, which is one change's question, not every close. Run it
-  in that change. `check:reflow` is pinned red until a served-app measurement source exists (0 of 20 pages
-  carry a `story`); do not green it by editing the ledger. `check:gate-liveness` is an on-demand audit, not
-  a gate — run it after adding a check script.
+- **Gate 9 (Design audit) is parked, 2026-12-13.** It passed (`page-anatomy findings: 0 of 665 total`)
+  but it reads `SPINE_ROOT`, defaulting to `C:/CodeProjects/Personal/spine`: it only runs on a machine
+  with a spine checkout, so as a numbered gate it was a local habit wearing a CI row. Parked until spine
+  publishes the audit in a form a consumer can resolve — the way `check:closure` now resolves the two
+  installed stylesheets through their `exports`. On demand it still works: `spine-foundation.yml` is
+  dispatch-only for exactly that.
+- **`check:reflow` was deleted, 2026-12-13.** Its selector read a `story` field that
+  `.github/page-inventory.json` has never carried (20 entries, 0 with `story`), so it printed
+  `0 selected` and could not measure. It had been pinned dead rather than fixed. The WCAG 1.4.10
+  requirement stays in `docs/guides/design/page-archetypes.md`; the assertion left with the gate, and
+  reviving it needs a served measurement source, not a ledger edit.
+- **One script is deliberately NOT a gate.** `check:token-values` needs `--before <rev>`: it proves a
+  migration moved a name without moving its value, which is one change's question, not every close. Run
+  it in that change. `check:gate-liveness` is an on-demand audit, not a gate — run it after adding a
+  check script.
 - **`check:load` is the one gate that also runs when you change a rule file, not code.** It fails when the
   always-on layer or any representative path exceeds its ceiling in `.github/agent-surface.json`, and it
   prints the full table either way. A new instruction with a broad `applyTo` is a finding on the next run.
   The ceilings are a ratchet: lower one in the commit that earns it, never raise one to make room.
-- **Gate 9 is the foundation variant, and it passes**: `design-audit:foundation` filters spine's audit
-  to the page-anatomy, mode/chrome and session/route laws and exits 0 (measured 2026-11-01:
-  `page-anatomy findings: 0 of 639 total`). The unfiltered `--full` run (`npm run design-audit`) is a
-  **pinned-baseline measurement, not a gate**: it exits 1 at `219 error(s), 420 warning(s) in 639
-  finding(s)` against a floor of 249/436/685, and stays out of CI on purpose.
-- **`check:system-map`**: a *generated block is stale* red is always yours — run `npm run generate:system-map`.
-  Any other red is pre-existing debt: compare against the base, never chase zero.
+- **Gate 9's foundation measurement, kept as a record** (measured 2026-11-01 and again 2026-12-13):
+  `design-audit:foundation` filters spine's audit to the page-anatomy, mode/chrome and session/route laws
+  and exits 0 — `page-anatomy findings: 0 of 665 total`. The unfiltered `--full` run
+  (`npm run design-audit`) is a **pinned-baseline measurement, not a gate**: it exits 1 at
+  `269 error(s), 396 warning(s) in 665 finding(s)` against a floor of 249/436/685.
+- **`check:system-map` is known-red (2026-12-13) and regenerating it is not yours to do.** It reports
+  `docs/README.md` and `docs/coverage.md` stale, and `npm run generate:system-map` flips **eight epics
+  from `ratified` to `review`** — a status-derivation question owned by the epic-status records, not a
+  doc refresh (measured: epic-25, 26, 31, 32, 33, 34, 42, 43 and the two beside them). Leave it red and
+  name the owner of those epics; do not green it by accepting the status change. Any *other* red in that
+  gate is pre-existing debt: compare against the base, never chase zero.
 - **`check:doc-links` is a ratchet, not a chase to zero.** Debt is pinned by identity (`file` + `target`) in
   `.github/doc-links-baseline.json`. A break not in the baseline is red and named on its own; a pinned entry
   that no longer breaks is red and asks you to lower it. Re-pin deliberately with
