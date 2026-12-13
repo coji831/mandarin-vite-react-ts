@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "lint": "eslint .",
     "lint:css": "stylelint \"src/**/*.css\"",
+    "dead-css": "node ../../tools/dead-css.mjs",
     "format": "prettier --write \"src/**/*.{ts,tsx,css,json}\"",
     "test": "vitest run --changed --project='!storybook'",
     "test:full": "vitest run --project='!storybook'",

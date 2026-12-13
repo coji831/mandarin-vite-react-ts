@@ -11,16 +11,26 @@
  *   - a template prefix: `tone-${n}` covers every class starting with `tone-`
  *   - a bare string in a lookup table, which is emitted by a key somewhere
  *
- * A class is only reported when nothing can produce it. Anything ambiguous is listed separately as
- * unresolved rather than called dead — deleting on a false positive breaks a screen silently, which is
- * the failure this file exists to prevent.
+ * A class is only reported when nothing can produce it. That is still not permission to delete: the
+ * rule used on 2026-12-13 was stricter than this report — a class was removed only when its name
+ * appeared **nowhere outside its own stylesheet** (12 of 46 candidates). The 13 that a helper or a
+ * lookup table produced were kept, because a report is a hypothesis and a deletion is a fact.
+ *
+ * State: 34 findings remain and are deliberately untouched — 25 utilities in `globals.css` and 4
+ * feature classes reached through helpers. `--check` therefore stays out of CI; wire it once those
+ * are resolved, not by teaching it to ignore them.
+ *
+ * Run: `npm run dead-css -w apps/frontend` (paths resolve from this file, so cwd does not matter).
  *
  * Usage: node tools/dead-css.mjs [--check]
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const SRC = 'apps/frontend/src';
+// Resolved from this file, not the cwd: the script is invoked from a workspace (`apps/frontend`).
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const SRC = path.join(ROOT, 'apps/frontend/src');
 const files = [];
 (function walk(dir) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -123,7 +133,7 @@ function main() {
   console.log(`classes defined: ${defined.size}`);
   console.log(`no emitter found: ${dead.length} (in ${byFile.size} files)`);
   for (const [file, list] of [...byFile].sort((a, b) => b[1].length - a[1].length).slice(0, 12)) {
-    console.log(`  ${String(list.length).padStart(3)}  ${file.replace(`${process.cwd()}\\`, '')}`);
+    console.log(`  ${String(list.length).padStart(3)}  ${path.relative(ROOT, file)}`);
     console.log(`       ${list.slice(0, 10).join(' ')}${list.length > 10 ? ' …' : ''}`);
   }
 
