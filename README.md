@@ -42,6 +42,7 @@ PinyinPal is an interactive web application designed to help new learners master
 ```bash
 git clone https://github.com/coji831/mandarin-vite-react-ts.git
 cd mandarin-vite-react-ts
+export NPM_TOKEN=<GitHub token with read:packages>   # private @coji831 packages; PowerShell: $env:NPM_TOKEN="..."
 npm install
 npm run dev    # Frontend: http://localhost:5173  Backend: http://localhost:3001
 ```
