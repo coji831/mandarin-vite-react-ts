@@ -32,4 +32,6 @@ jobs:
       - name: Install Playwright browser (storybook tests)
         run: npx playwright install --with-deps chromium
       - run: npm run test-storybook --workspace=@mandarin/frontend
+      - name: Registry storybook contract (every declared state exists as an export)
+        run: npm run check:registry-stories
       - run: npm run lint:css --workspace=@mandarin/frontend

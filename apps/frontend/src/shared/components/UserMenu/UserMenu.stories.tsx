@@ -43,7 +43,7 @@ const guestArgs = {
   logout: async () => {},
 };
 
-export const Authed: Story = {
+export const Default: Story = {
   name: "Authed — trigger",
   args: authedArgs,
 };
@@ -57,7 +57,7 @@ export const AuthedMenuOpen: Story = {
   },
 };
 
-export const Guest: Story = {
+export const Edge: Story = {
   name: "Guest — Login / Register",
   args: guestArgs,
 };

@@ -18,7 +18,7 @@ const meta: Meta<typeof ErrorScreen> = {
 export default meta;
 type Story = StoryObj<typeof ErrorScreen>;
 
-export const Default: Story = {
+export const Error: Story = {
   args: {
     error: "Something went wrong. Please try again.",
   },

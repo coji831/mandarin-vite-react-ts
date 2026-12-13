@@ -22,18 +22,14 @@
             "elevated",
             "error",
             "card",
+            "card-elevated",
             "divider",
             "header",
             "dashed",
             "chip",
             "item",
             "pass",
-            "fail",
-            "tone-1",
-            "tone-2",
-            "tone-3",
-            "tone-4",
-            "tone-5"
+            "fail"
           ],
           "default": "dark"
         },
@@ -121,7 +117,7 @@
       "tokens": ["--space-md", "--size-touch"],
       "storybook": {
         "storyFile": "apps/frontend/src/shared/components/completion-slot/CompletionSlot.stories.tsx",
-        "states": ["default", "with-action", "edge"]
+        "states": ["default", "edge"]
       },
       "props": {
         "primary": {
@@ -146,7 +142,7 @@
       }
     },
     "Chip": {
-      "description": "Shared chip with interactive (<button> + aria-pressed + hover/focus-visible) and non-interactive (<span>) modes. Composes glyph/pinyin/label/icon/count slots. No-motion: hover/focus-visible only when interactive; transitions limited to colors.",
+      "description": "Shared chip with interactive (<button> + aria-pressed + hover/focus-visible) and non-interactive (<span>) modes. Composes glyph/subtitle/label/icon/count slots. No-motion: hover/focus-visible only when interactive; transitions limited to colors.",
       "importPath": "shared/components",
       "storybook": {
         "storyFile": "apps/frontend/src/shared/components/Chip/Chip.stories.tsx",
@@ -155,17 +151,7 @@
       "props": {
         "variant": {
           "type": "enum",
-          "values": [
-            "outline",
-            "surface",
-            "solid",
-            "primary",
-            "tone-1",
-            "tone-2",
-            "tone-3",
-            "tone-4",
-            "tone-5"
-          ],
+          "values": ["outline", "surface", "solid", "primary"],
           "default": "outline"
         },
         "interactive": {
@@ -179,7 +165,10 @@
         },
         "size": { "type": "enum", "values": ["sm", "md", "lg"], "default": "md" },
         "glyph": { "type": "reactNode", "description": "Leading large glyph (character)" },
-        "pinyin": { "type": "reactNode", "description": "Italic subtitle" },
+        "subtitle": {
+          "type": "reactNode",
+          "description": "Italic subtitle (was `pinyin` before Chip moved to spine — the library does not name a script)"
+        },
         "label": { "type": "reactNode", "description": "Primary text" },
         "icon": { "type": "reactNode", "description": "Leading emoji/icon" },
         "count": { "type": "reactNode", "description": "Trailing count pill (e.g. '5')" },
@@ -187,6 +176,7 @@
           "type": "reactNode",
           "description": "Fallback content when no slots provided"
         },
+        "disabled": { "type": "boolean", "description": "Non-interactive and dimmed" },
         "onClick": { "type": "function", "description": "Click handler; implies interactive" },
         "ariaLabel": { "type": "string" },
         "title": { "type": "string" },
