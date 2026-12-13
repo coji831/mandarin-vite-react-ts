@@ -4,7 +4,8 @@
  * check-gate-liveness.mjs - is each gate still measuring anything?
  *
  * WHY THIS EXISTS
- *   `scripts/check-reflow.mjs` printed `0/0 pass` and exited 0 for weeks. Every gate in the
+ *   `scripts/check-reflow.mjs` printed `0/0 pass` and exited 0 for weeks (it was deleted 2026-12-13,
+ *   still measuring nothing). Every gate in the
  *   numbered gate tables measured something; nothing asked whether the thing it measured was still
  *   there. A denominator that quietly reaches zero is indistinguishable from a pass, and the only
  *   reader that noticed was a human reading the output line. This gate asks
