@@ -67,3 +67,5 @@ jobs:
         run: npm run design:lint
       - name: Design parity (gate #14 — DESIGN.md <-> globals.css)
         run: npm run check:design-parity
+      - name: Dead CSS (classes nothing can emit)
+        run: npm run check:dead-css

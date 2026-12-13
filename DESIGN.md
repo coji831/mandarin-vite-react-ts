@@ -392,18 +392,22 @@ Rules:
 
 ## Utility Classes Added
 
-| Class                                                                                        | Purpose                                                                                                     |
-| -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `.mt-xs`                                                                                     | `margin-top: var(--space-xs)`                                                                               |
-| `.mt-md`                                                                                     | `margin-top: var(--space-md)`                                                                               |
-| `.mb-xl`                                                                                     | `margin-bottom: var(--space-xl)`                                                                            |
-| `.max-w-320`                                                                                 | `max-width: 320px`                                                                                          |
-| `.max-w-450`                                                                                 | `max-width: 450px`                                                                                          |
-| `.border-surface-subtle`                                                                     | `border-color: var(--surface-border-subtle)`                                                                |
-| `.tracking-tight`                                                                            | `letter-spacing: var(--tracking-tight)`                                                                     |
-| `.lh-1` / `.lh-tight` / `.lh-normal` / `.lh-1-3` / `.lh-1-4` / `.lh-relaxed` / `.lh-display` | `line-height: var(--lh-*)` ladder (ADR-009)                                                                 |
-| `.fw-400` … `.fw-800`                                                                        | `font-weight: var(--fw-*)` ladder — 400 body / 500 medium / 600 semibold / 700 display / 800 hero (ADR-009) |
-| `.font-3xl` … `.font-6xl`                                                                    | `font-size: var(--font-*)` fluid display tiers (`clamp()`) — ADR-009                                        |
+| Class                                                        | Purpose                                                                                                     |
+| ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| `.mt-xs`                                                     | `margin-top: var(--space-xs)`                                                                               |
+| `.mt-md`                                                     | `margin-top: var(--space-md)`                                                                               |
+| `.mb-xl`                                                     | `margin-bottom: var(--space-xl)`                                                                            |
+| `.max-w-320`                                                 | `max-width: 320px`                                                                                          |
+| `.max-w-450`                                                 | `max-width: 450px`                                                                                          |
+| `.border-surface-subtle`                                     | `border-color: var(--surface-border-subtle)`                                                                |
+| `.tracking-tight`                                            | `letter-spacing: var(--tracking-tight)`                                                                     |
+| `.lh-1` / `.lh-tight` / `.lh-normal` / `.lh-1-3` / `.lh-1-4` | `line-height: var(--lh-*)` ladder (ADR-009)                                                                 |
+| `.fw-400` … `.fw-800`                                        | `font-weight: var(--fw-*)` ladder — 400 body / 500 medium / 600 semibold / 700 display / 800 hero (ADR-009) |
+| `.font-3xl` … `.font-5xl`                                    | `font-size: var(--font-*)` fluid display tiers (`clamp()`) — ADR-009                                        |
+
+> **Pruned rungs (2026-12-13):** `.lh-relaxed`, `.lh-display` and `.font-6xl` were removed because nothing emitted
+> them. The **tokens** stay — `--lh-relaxed` and `--font-6xl` are still read directly by component CSS, which is the
+> vocabulary that matters; only the unused accessor class went. Re-add a rung when a feature needs the class name.
 
 > **Machine-enforced (error):** `utility-duplicate` in `tools/design-audit-foundation.mjs` reports any local CSS property that repeats one of the global utility classes above as an **error** — prefer the global `className`, don't re-declare tokens in local CSS. Two sanctioned escapes: (1) **shared-component CSS** (`shared/components/`) bundles multi-property variant classes and is exempt; (2) a **custom case** may carry a preceding comment explaining why the local override is needed.
 
