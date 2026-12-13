@@ -95,7 +95,14 @@ export function ToneContourCard({ tone, onPlay, isLoading = false }: ToneContour
         aria-label={`${tone.name} pitch contour`}
       >
         {/* Background grid lines */}
-        <line x1="10" y1="10" x2="10" y2="90" stroke="var(--md-tone-contour-bg)" strokeWidth="0.5" />
+        <line
+          x1="10"
+          y1="10"
+          x2="10"
+          y2="90"
+          stroke="var(--md-tone-contour-bg)"
+          strokeWidth="0.5"
+        />
         <line
           x1="10"
           y1="50"
@@ -105,7 +112,14 @@ export function ToneContourCard({ tone, onPlay, isLoading = false }: ToneContour
           strokeWidth="0.5"
           strokeDasharray="2,2"
         />
-        <line x1="90" y1="10" x2="90" y2="90" stroke="var(--md-tone-contour-bg)" strokeWidth="0.5" />
+        <line
+          x1="90"
+          y1="10"
+          x2="90"
+          y2="90"
+          stroke="var(--md-tone-contour-bg)"
+          strokeWidth="0.5"
+        />
         {/* Contour path */}
         <path
           d={contourPath}

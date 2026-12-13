@@ -145,7 +145,9 @@ describe("GrammarPage (integration + MSW)", () => {
     renderWithProviders(<GrammarPage />, { route: "/learn/grammar" });
     await waitFor(() => expect(screen.getByText("吗 yes/no questions")).toBeInTheDocument());
 
-    fireEvent.change(screen.getByRole("searchbox", { name: SEARCH_LABEL }), { target: { value: "把" } });
+    fireEvent.change(screen.getByRole("searchbox", { name: SEARCH_LABEL }), {
+      target: { value: "把" },
+    });
 
     // Debounce (500ms) → refetch with ?search=把 → 吗 no longer matches. Waiting
     // for it to DISAPPEAR is what proves the debounced refetch completed (the

@@ -30,7 +30,6 @@ function countValidCombinations(combinations: PinyinTonesPool["combinations"]): 
   return count;
 }
 
-
 export function PinyinTab() {
   const [data, setData] = useState<PinyinTonesPool | null>(null);
   const [hasError, setHasError] = useState(false);

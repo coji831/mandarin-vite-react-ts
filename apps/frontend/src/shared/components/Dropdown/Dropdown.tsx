@@ -1,4 +1,3 @@
-
 /**
  * Dropdown — Mandarin's generic-value select, on spine's Select frame.
  *
@@ -26,7 +25,8 @@ export interface DropdownProps<TValue = string | number | null> {
   className?: string;
 }
 
-const toKey = (value: unknown): string => (value === null || value === undefined ? "" : String(value));
+const toKey = (value: unknown): string =>
+  value === null || value === undefined ? "" : String(value);
 
 export function Dropdown<TValue = string | number | null>({
   value,
