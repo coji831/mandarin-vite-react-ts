@@ -21,6 +21,8 @@
     "test-storybook": "vitest run --project storybook"
   },
   "dependencies": {
+    "@coji831/spine-react": "^0.9.0",
+    "@coji831/spine-tokens": "^0.4.0",
     "@mandarin/shared-constants": "*",
     "@mandarin/shared-types": "*",
     "@mandarin/shared-utils": "*",
