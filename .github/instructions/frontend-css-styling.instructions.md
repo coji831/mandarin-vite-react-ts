@@ -41,8 +41,8 @@ example of that boundary. Do not invent a token per px; that bloats the token su
 
 ## Which token a value may read
 
-- **Read only the token paths the registry entry declares.** `.github/component-registry.json` is the
-  component contract; a path read outside it is an undeclared dependency that nobody documented.
+- **A component reads only tokens it declares.** Its own stylesheet is the declaration; a token read
+  anywhere else is an undeclared dependency nobody documented.
 - **A variant's look comes from its declared token value, not from a branch of literals.** The closed
   variant set and the token map are one decision; split them and one moves without the other.
 - **Motion and layering read their own tokens.** Durations and easing come from `--duration-*` and

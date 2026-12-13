@@ -38,6 +38,13 @@
  *   node scripts/check-doc-links.mjs                  # ratchet verdict against the pinned baseline
  *   node scripts/check-doc-links.mjs --print-baseline # print the current set as baseline JSON
  *
+ * The spine canary
+ *   `docs/guides/design/spine-usage.md` states five facts about the installed design system. A doc that
+ *   states numbers it does not verify is how DESIGN.md listed sixteen component files the migration had
+ *   deleted while every gate stayed green, so its `spine-canary:` line is re-derived here from the
+ *   package manifest, the barrel and the component registry. A disagreement is a finding, and the
+ *   printed `derived:` line is the replacement text.
+ *
  * `--print-baseline` writes to stdout and nowhere else, on purpose: a legitimate change is made by
  * redirecting into `.github/doc-links-baseline.json` and REVIEWING THE DIFF. A flag that rewrote the
  * file in place would let a break be accepted by rerunning the check, which is how a ratchet stops
@@ -200,6 +207,83 @@ function extractContractPaths(text) {
     targets.push(raw);
   }
   return targets;
+}
+
+/**
+ * The spine canary: the five facts `docs/guides/design/spine-usage.md` states about the installed
+ * design system, each re-derived from the file that owns it. Not a theory of the repo - a comparison
+ * against three files that already exist, so it can disagree and be wrong in exactly one direction.
+ */
+const SPINE_DOC = path.join(ROOT, "docs", "guides", "design", "spine-usage.md");
+const BARREL = path.join(ROOT, "apps", "frontend", "src", "shared", "components", "index.tsx");
+const MANIFEST = path.join(ROOT, "apps", "frontend", "package.json");
+const REGISTRY = path.join(ROOT, ".github", "component-registry.json");
+const CANARY_RE = /spine-canary:[^\S\n]*([^\n]*)/;
+const EXPORT_STATEMENT_RE = /^\s*export\s+(type\s+)?\{/;
+
+function readJson(file) {
+  try {
+    return JSON.parse(fs.readFileSync(file, "utf-8"));
+  } catch {
+    return null;
+  }
+}
+
+/** A specifier -> the version it names, so `^0.10.0` and `0.10.0` compare equal. */
+const versionOf = (spec) =>
+  String(spec ?? "?")
+    .replace(/^[~^>=<\s]+/, "")
+    .trim();
+
+function deriveSpineCanary() {
+  const manifest = readJson(MANIFEST);
+  const registry = readJson(REGISTRY);
+  if (!manifest || !registry || !fs.existsSync(BARREL)) return null;
+  const deps = {
+    ...manifest.dependencies,
+    ...manifest.devDependencies,
+    ...manifest.peerDependencies,
+  };
+  const statements = fs
+    .readFileSync(BARREL, "utf-8")
+    .split("\n")
+    .filter((line) => EXPORT_STATEMENT_RE.test(line));
+  const valueStatements = statements.filter((line) => !EXPORT_STATEMENT_RE.exec(line)[1]);
+  const spineValue = valueStatements.filter((line) => /@coji831\/spine-react/.test(line));
+  const localValue = valueStatements.filter((line) => !/@coji831\/spine-react/.test(line));
+  const entries = Object.keys(registry.components ?? {}).length;
+  return (
+    `spine-react ${versionOf(deps["@coji831/spine-react"])} · ` +
+    `spine-tokens ${versionOf(deps["@coji831/spine-tokens"])} · ` +
+    `${spineValue.length} spine re-exports · ${localValue.length} local exports · ` +
+    `${entries} registry entries`
+  );
+}
+
+/** The doc's stated line against the derived one. Returns findings; an absent doc states nothing. */
+function checkSpineCanary() {
+  if (!fs.existsSync(SPINE_DOC)) return { findings: [], derived: null, stated: null };
+  const stated = CANARY_RE.exec(fs.readFileSync(SPINE_DOC, "utf-8"))?.[1]?.trim() ?? null;
+  const derived = deriveSpineCanary();
+  if (!derived) {
+    return {
+      findings: [
+        "the spine canary could not be derived - a package manifest or the barrel is unreadable",
+      ],
+      derived: null,
+      stated,
+    };
+  }
+  if (stated === derived) return { findings: [], derived, stated };
+  return {
+    findings: [
+      stated === null
+        ? `no \`spine-canary:\` line in ${path.relative(ROOT, SPINE_DOC).replace(/\\/g, "/")}`
+        : `the spine canary no longer matches its sources: stated \`${stated}\``,
+    ],
+    derived,
+    stated,
+  };
 }
 
 /**
@@ -405,6 +489,8 @@ function main() {
   }
   current.sort(compareEntries);
 
+  const canary = checkSpineCanary();
+
   // Only `--print-baseline` may emit JSON, and it must be the only thing on stdout.
   if (printBaseline) printCurrent(current);
 
@@ -415,6 +501,11 @@ function main() {
   console.log(
     `   contract paths: ${contractPathsChecked} backticked repo path(s) in DESIGN.md, ${missingContractPaths.length} missing`,
   );
+  if (canary.derived) {
+    console.log(
+      `   spine canary: ${canary.stated === canary.derived ? "matches" : "MISMATCH"} - ${canary.derived}`,
+    );
+  }
 
   const baselineKeys = new Set(baseline.map(keyOf));
   const currentKeys = new Set(current.map(keyOf));
@@ -433,6 +524,16 @@ function main() {
     findings.push(
       `${missingContractPaths.length} repo path(s) cited in DESIGN.md do not exist - a catalogue row ` +
         `that names a deleted file is a contract the tree no longer honours`,
+    );
+  }
+  for (const finding of canary.findings) {
+    console.log(`  ❌ spine canary: ${finding}`);
+    if (canary.derived) console.log(`     derived: ${canary.derived}`);
+  }
+  if (canary.findings.length) {
+    findings.push(
+      `${canary.findings.length} spine canary finding(s) - the doc states values its own sources ` +
+        `no longer agree with`,
     );
   }
   if (added.length) {
