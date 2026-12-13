@@ -186,6 +186,23 @@ function docPathResolves(file, raw) {
 }
 
 /**
+ * Full repo-relative code paths cited in a contract doc. Deliberately narrow: it
+ * matches only a backticked path that starts at a repo root directory, so prose
+ * shorthand (`Chip.tsx`, `paths.ts`) is never pulled in.
+ */
+const CONTRACT_PATH_RE = /`((?:apps|scripts|tools|content|packages)\/[^`\s]+|\.github\/[^`\s]+)`/g;
+
+function extractContractPaths(text) {
+  const targets = [];
+  for (const m of text.matchAll(CONTRACT_PATH_RE)) {
+    const raw = m[1].replace(/[.,;:)]+$/, "");
+    if (/[*{}$]/.test(raw)) continue;
+    targets.push(raw);
+  }
+  return targets;
+}
+
+/**
  * Remove fenced code blocks (``` or ~~~) so markdown-looking text inside code
  * (prompt templates, shell/PowerShell snippets) is not treated as links.
  */
@@ -332,6 +349,10 @@ function main() {
   const current = [];
   const ruleSurface = new Set(collectRuleSurface());
   let docPathsChecked = 0;
+  // The docs whose backticked code paths are contracts, not shorthand.
+  const contractDocs = new Set([path.join(ROOT, "DESIGN.md")]);
+  let contractPathsChecked = 0;
+  const missingContractPaths = [];
 
   for (const file of files) {
     let text;
@@ -368,6 +389,19 @@ function main() {
         current.push(identity(path.relative(ROOT, file), target));
       }
     }
+
+    // Backticked CODE paths in a contract doc, no baseline. Prose cites code paths as shorthand and
+    // the check above deliberately ignores them; a contract doc does the opposite - DESIGN.md's
+    // component catalogue writes full `apps/frontend/src/...` paths, and on 2026-12-13 sixteen of
+    // them pointed at files the spine migration had deleted while every gate stayed green. Only a
+    // full repo-relative path counts, so `Chip.tsx` here is still shorthand and still ignored.
+    if (contractDocs.has(file)) {
+      for (const target of extractContractPaths(body)) {
+        contractPathsChecked += 1;
+        if (fs.existsSync(path.resolve(ROOT, target))) continue;
+        missingContractPaths.push({ file: path.relative(ROOT, file), target });
+      }
+    }
   }
   current.sort(compareEntries);
 
@@ -377,6 +411,9 @@ function main() {
   const baseline = loadBaseline();
   console.log(
     `\n🔍 Doc link checker — ${files.length} markdown file(s) scanned, ${docPathsChecked} backticked rule-surface path(s) resolved`,
+  );
+  console.log(
+    `   contract paths: ${contractPathsChecked} backticked repo path(s) in DESIGN.md, ${missingContractPaths.length} missing`,
   );
 
   const baselineKeys = new Set(baseline.map(keyOf));
@@ -388,6 +425,15 @@ function main() {
   for (const entry of added) console.log(`  ❌ new break: ${entry.file} → ${entry.target}`);
   for (const entry of stale) {
     console.log(`  ⚠ stale baseline entry: ${entry.file} → ${entry.target}`);
+  }
+  for (const miss of missingContractPaths) {
+    console.log(`  ❌ missing contract path: ${miss.file} → ${miss.target}`);
+  }
+  if (missingContractPaths.length) {
+    findings.push(
+      `${missingContractPaths.length} repo path(s) cited in DESIGN.md do not exist - a catalogue row ` +
+        `that names a deleted file is a contract the tree no longer honours`,
+    );
   }
   if (added.length) {
     findings.push(
