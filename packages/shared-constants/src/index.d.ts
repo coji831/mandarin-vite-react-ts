@@ -157,3 +157,17 @@ export declare const SKILL_DIMENSIONS: {
 export declare const SKILL_DIMENSION_VALUES: readonly string[];
 export declare const SRS_ITEM_TYPES: readonly string[];
 export declare function isSkillDimension(value: unknown): boolean;
+
+// Learning tracks (Epic 27)
+export declare const LEARNING_TRACKS: {
+  readonly FAST_CASUAL: "fast_casual";
+  readonly STANDARD_HSK: "standard_hsk";
+};
+export declare const LEARNING_TRACK_VALUES: readonly string[];
+export declare const TRACK_SOURCES: {
+  readonly GOAL_ROUTER: "goal_router";
+  readonly MANUAL: "manual";
+  readonly MIGRATION: "migration";
+};
+export declare const TRACK_SOURCE_VALUES: readonly string[];
+export declare function isLearningTrack(value: unknown): boolean;

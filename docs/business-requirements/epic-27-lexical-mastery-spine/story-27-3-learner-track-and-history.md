@@ -1,6 +1,6 @@
 ---
 purpose: "Add a nullable learning track to the learner record and an append-only switch history, with no UI and no reader"
-status: planned
+status: in-progress
 last-verified: 2026-12-13
 type: story
 ---
