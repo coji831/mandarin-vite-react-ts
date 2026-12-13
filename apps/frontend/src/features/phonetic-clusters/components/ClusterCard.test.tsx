@@ -74,7 +74,7 @@ describe("ClusterCard", () => {
     expect(screen.getByText("情")).toBeInTheDocument();
     // Member chips are the shared Chip component (interactive button)
     const memberChip = screen.getByLabelText("请 — qǐng — please");
-    expect(memberChip).toHaveClass("chip");
+    expect(memberChip).toHaveClass("sp-chip");
     expect(memberChip.tagName).toBe("BUTTON");
 
     // Collapse again

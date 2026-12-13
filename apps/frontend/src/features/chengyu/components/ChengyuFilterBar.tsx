@@ -39,6 +39,7 @@ export function ChengyuFilterBar({
   return (
     <div className="chengyu-filter-bar flex-col gap-sm">
       <SearchInput
+        label="Search idioms"
         value={search}
         onChange={onSearchChange}
         placeholder="Search idioms by keyword, pinyin, or meaning..."
