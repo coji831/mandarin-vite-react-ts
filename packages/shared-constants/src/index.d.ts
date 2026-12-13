@@ -147,6 +147,33 @@ export declare const ERROR_MESSAGES: {
   readonly CONVERSATION_ERROR: string;
 };
 
+// HSK counts and the syllabus flag (Epic 27 / Story 27.5)
+export declare const HSK_SYLLABUSES: {
+  readonly HSK_2025: "2025";
+  readonly HSK_2021_DRAFT: "2021-draft";
+};
+export type HskSyllabus = (typeof HSK_SYLLABUSES)[keyof typeof HSK_SYLLABUSES];
+export declare const DEFAULT_HSK_SYLLABUS: "2025";
+export declare const HSK_COUNTS: {
+  readonly [syllabus: string]: {
+    readonly words: readonly number[];
+    readonly recognitionCharacters: readonly number[];
+    readonly writingCharacters: readonly number[] | null;
+  };
+};
+export declare function getCumulativeWordCount(level: number, syllabus?: HskSyllabus): number;
+export declare function getCumulativeCharCount(level: number, syllabus?: HskSyllabus): number;
+export declare function getCumulativeWritingCharCount(
+  level: number,
+  syllabus?: HskSyllabus,
+): number | null;
+export declare function getNewWordCount(level: number, syllabus?: HskSyllabus): number;
+export declare function getNewCharCount(level: number, syllabus?: HskSyllabus): number;
+export declare function getNewWritingCharCount(
+  level: number,
+  syllabus?: HskSyllabus,
+): number | null;
+
 // SRS skill dimensions (Epic 27)
 export declare const SKILL_DIMENSIONS: {
   readonly AUDIO_SPOKEN: "audio_spoken";
