@@ -10,6 +10,11 @@
   width: 220px;
   height: 100%;
   overflow-y: auto; /* rail clips/scrolls internally instead of spilling the page */
+  /* `overflow-y: auto` makes the other axis compute to `auto` too, so 3px of content
+     margin (measured: scrollWidth 73 in a 70px content box, no child's rect exceeding
+     it) grew a horizontal scrollbar in both rail widths. A vertical rail has nothing to
+     scroll sideways, and every child measures inside the box, so pin the axis shut. */
+  overflow-x: hidden;
   overscroll-behavior-y: contain; /* no wheel chaining from the rail */
   transition: width var(--transition-normal);
   /* Precision-minimal rail (Phase A B.2): muted surface + hairline divider vs
@@ -251,8 +256,11 @@
    Collapsed rail (desktop, via `collapsed` prop)
    =========================== */
 
+/* spine pads for a 72px rail (`--sp-size-rail-collapsed`); at 60px the aside measured
+   scrollWidth 67 and grew a stray horizontal scrollbar. 72px is the library's contract,
+   so the consumer adopts it rather than re-padding every child to save 12px. */
 .side-nav--collapsed {
-  width: 60px;
+  width: 72px;
   align-items: center;
 }
 
@@ -289,7 +297,7 @@
 
 @media (max-width: 768px) {
   .side-nav {
-    width: 60px;
+    width: 72px;
     align-items: center;
   }
 

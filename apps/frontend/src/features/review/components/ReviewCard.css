@@ -74,7 +74,17 @@
 }
 
 /* ── Pinyin input ────────────────────────────────── */
+/* The answer field used to sit beside Submit in a 158px shrink-to-fit row and
+   `flex-1` (basis 0) had nothing to distribute, so at 375 it measured 48x50 with the
+   placeholder cut to "Type". A basis that cannot go below 8rem makes the row wrap the
+   Submit button instead, and the field then takes the full line on its own. */
+.review-card__pinyin-row {
+  flex-wrap: wrap;
+}
+
 .review-card__pinyin-input {
+  flex: 1 1 8rem;
+  min-width: 0;
   /* spaced typing reads as syllables; short placeholder avoids clipping */
   letter-spacing: 0.1em;
 }
