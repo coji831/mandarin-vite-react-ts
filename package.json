@@ -47,6 +47,7 @@
     "check:solar-parity": "node scripts/check-solar-parity.mjs",
     "check:load": "node scripts/check-load.mjs",
     "check:gate-liveness": "node scripts/check-gate-liveness.mjs",
+    "check:dead-css": "node tools/dead-css.mjs --check",
     "gates": "node scripts/run-gate-set.mjs",
     "gates:changed": "node scripts/gates-changed.mjs",
     "test:changed:frontend": "node scripts/test-changed.mjs apps/frontend --project=!storybook",
