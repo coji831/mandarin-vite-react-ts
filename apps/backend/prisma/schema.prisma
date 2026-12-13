@@ -217,6 +217,9 @@ model Character {
   readings            Json     @default("[]") // [{pinyin, tone, type, meaning}]
   etymology           String? // Story of character origin
   commonWords         String[] @default([]) // ["很好", "爱好"]
+  // Epic 27 (Story 27-7): the syllabus's characters (writing) list, scoped to L1-2
+  // (100 characters). Indexed because the writing surface (epic 36) filters on it.
+  isHskHandwritingSubset Boolean @default(false)
   content_version     Int      @default(1)
   content_hash        String?  @db.Char(64) // delta-sync diff key (EXCLUDES phoneticComponentId — deferred 2-pass FK)
   metadata            Json? // Flexible metadata from content/characters/*.json
@@ -243,11 +246,16 @@ model Character {
   @@index([classification])
   @@index([phoneticComponentId])
   @@index([hskLevel])
+  @@index([isHskHandwritingSubset])
 }
 
 model PhaseGate {
   id                 String   @id @default(uuid())
   userId             String   @unique
+  // Epic 27 (Story 27-3): the learner's chosen path. Null = not chosen yet;
+  // the goal-based router (epic 30) writes the first value. History is append-only
+  // in `LearnerTrackHistory`, never a mutable timestamp here.
+  track              String? // "fast_casual" | "standard_hsk"
   currentPhase       Int      @default(1)
   phase1Passed       Boolean  @default(false)
   phase2Passed       Boolean  @default(false)
@@ -263,6 +271,20 @@ model PhaseGate {
   updatedAt          DateTime @updatedAt
 
   @@index([userId])
+}
+
+// ── LearnerTrackHistory: append-only record of every track switch (Epic 27) ──
+// Insert-only by contract: a correction is a new row with its own `source`, never
+// an update. `previousTrack` null means the learner's first choice.
+model LearnerTrackHistory {
+  id            String   @id @default(uuid())
+  userId        String
+  track         String // "fast_casual" | "standard_hsk"
+  previousTrack String?
+  source        String   @default("manual")
+  createdAt     DateTime @default(now())
+
+  @@index([userId, createdAt])
 }
 
 // ── PinyinCombination: init × fin × tone → syllable + character mapping ──
@@ -374,8 +396,13 @@ enum SrsState {
 model SrsCardState {
   id           String    @id @default(uuid())
   userId       String
-  itemType     String // same business-key vocabulary as ReviewItem ("pinyin-syllable" | "tone-syllable" | "radical" | "character-radical" | ...)
-  itemId       String // identifier within the type (e.g., "b-a", "mā", "rad_0001", a glyph)
+  itemType     String // same business-key vocabulary as ReviewItem ("pinyin-syllable" | "tone-syllable" | "radical" | "character-radical" | "word" | ...)
+  itemId       String // identifier within the type (e.g., "b-a", "mā", "rad_0001", a glyph, or a Word id for "word")
+  // Epic 27 (Story 27-1): the skill this row schedules, so one word/character holds
+  // independent schedules. Nullable = a row studied before dimensions existed.
+  // The unique index is NULLS NOT DISTINCT (hand-edited migration): Postgres treats
+  // NULL as distinct in a plain unique index, which would permit duplicate legacy rows.
+  skillDimension String?
   state        SrsState  @default(New)
   studyCount   Int       @default(0)
   correctCount Int       @default(0)
@@ -389,7 +416,7 @@ model SrsCardState {
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 
-  @@unique([userId, itemType, itemId])
+  @@unique([userId, itemType, itemId, skillDimension])
   @@index([userId, nextReview])
   @@index([userId, phaseId])
   @@index([userId, source])
@@ -427,6 +454,11 @@ model Word {
   hskLevel      Int? // Direct HSK level for fast filtering
   frequencyRank Int? // Corpus frequency rank
   wordClass     String? // POS tag: "noun", "verb", etc.
+  // Epic 27 (Story 27-7): casual-track ordering hint, DERIVED from frequencyRank
+  // (top 200) — not a measured spoken frequency. Consumed by epics 35/38.
+  casualSpokenRank Int?
+  // Epic 27 (Story 27-7): the foundation-first anchor set (top 100 by frequencyRank).
+  isFoundationalAnchor Boolean @default(false)
   content_hash  String? @db.Char(64) // delta-sync diff key
 
   wordCharacters   WordCharacter[]
@@ -440,6 +472,8 @@ model Word {
   @@index([simplified])
   @@index([hskLevel])
   @@index([frequencyRank])
+  @@index([casualSpokenRank])
+  @@index([isFoundationalAnchor])
 }
 
 // ── WordHskLevel: Which HSK level(s) a word belongs to ──
@@ -450,7 +484,9 @@ model WordHskLevel {
 
   word Word @relation(fields: [wordId], references: [id], onDelete: Cascade)
 
-  @@id([wordId])
+  // Epic 27 (Story 27-6): a word may be tagged at several levels (白 at L1 and L3),
+  // so the key is the pair. It was @@id([wordId]), which silently dropped 99 tags.
+  @@id([wordId, hskLevel])
   @@index([hskLevel])
 }
 

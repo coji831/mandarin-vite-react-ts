@@ -28,6 +28,13 @@ type: planning
 
 ---
 
+## Incoming from Epic 27 (recorded 2026-12-13)
+
+- Consume the 2025 count series (`getCumulativeWordCount`, `getCumulativeCharCount`,
+  `getCumulativeWritingCharCount`, `getNew*`) and the resolved `HSK_SYLLABUS`; do not re-measure them.
+- L1–6 word labels are 300 / 500 / 1,000 / 2,000 / 3,600 / 5,400; recognition characters end at 3,088.
+  The primary syllabus PDF was never opened — the figures come from a recorded secondary table.
+
 ---
 
 Back to the index: [Epic Plan 25-49](../epics-25-49.md) | sequencing: [Sequencing Summary](../epics-25-49.md#sequencing-summary)

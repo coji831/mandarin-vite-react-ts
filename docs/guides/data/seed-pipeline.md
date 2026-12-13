@@ -67,13 +67,14 @@ The legacy runtime readers (`readContentDir`, `readContentFile`,
 | 16    | `CharacterReading`        | 15,582            | → `Character`                          | SeedCheckpoint rebuild               |
 | 17    | `CharacterRadical`        | 2,798             | → `Character` + `Radical`              | hash-gate diff (composite)           |
 | 18    | `CharacterHskLevel`       | 2,971             | → `Character`                          | SeedCheckpoint rebuild               |
-| 19    | `WordHskLevel`            | 10,943            | → `Word`                               | SeedCheckpoint rebuild               |
+| 19    | `WordHskLevel`            | 11,042            | → `Word`                               | SeedCheckpoint rebuild               |
 | 20    | `WordCharacter`           | 21,715            | → `Word` + `Character`                 | SeedCheckpoint rebuild               |
 | 21    | `PinyinCharacterMapping`  | 11,798            | → `PinyinSyllable` + `Character`       | SeedCheckpoint rebuild               |
 | 22    | `MeasureWordWord`         | 135               | → `MeasureWord` + `Word`               | hash-gate diff (composite)           |
 | 23    | `CharacterComponent`      | 15,742            | → `Character` + `Component`            | SeedCheckpoint rebuild               |
 | 24    | `PhoneticCluster`         | 12                | → `Component`                          | hash-gate diff                       |
 | 25    | `PhoneticClusterMember`   | 254               | → `PhoneticCluster` + `Character`      | SeedCheckpoint rebuild               |
+| 34    | Study tags 🆕             | 100 / 200 / 100   | → `Character` + `Word`                 | validate-then-flag (idempotent)      |
 | 26    | Test users                | 2                 | none                                   | dev only (upsert)                    |
 | 27 🆕 | `GrammarPattern`          | 21                | none                                   | hash-gate diff (+ `content_version`) |
 | 28 🆕 | `GrammarExample`          | 63                | → `GrammarPattern.content_id`          | hash-gate diff (+ `content_version`) |
@@ -313,12 +314,27 @@ npx tsx scripts/verify/health-check.ts         # env, migrations, schema, counts
 | `CharacterReading`       | 15,582  |
 | `CharacterRadical`       | 2,798   |
 | `CharacterHskLevel`      | 2,971   |
-| `WordHskLevel`           | 10,943  |
+| `WordHskLevel`           | 11,042  |
 | `WordCharacter`          | 21,715  |
 | `PinyinCharacterMapping` | 11,798  |
 | `MeasureWordWord`        | 135     |
 | `CharacterComponent`     | 15,742  |
 | `User`                   | 2       |
+
+**Study tags (added December 2026, Epic 27 / Story 27-7):** step 34 applies two
+`content/seed/phase2/` files whose values are **derived, not measured**, and each
+file's `derivedFrom` string says so:
+
+- `character-tags.json` — `isHskHandwritingSubset` for exactly **100** HSK 1–2
+  characters, ordered by `frequencyRank`. The 2025 syllabus's own L1–2 writing
+  list is 100 entries, but its contents are image-only and were not transcribed;
+  relabel from the syllabus when it is (epic 36). The seed asserts the count, that
+  every id exists, and that no flagged character is outside HSK 1–2.
+- `word-tags.json` — `casualSpokenRank` for the top **200** words by
+  `frequencyRank` (a frequency-derived ordering, **not** a spoken-corpus
+  measurement), and `isFoundationalAnchor` for the top **100** by the same order.
+
+Clearing runs before flagging, so a re-run cannot leave a stale tag.
 
 **Grammar (added August 2026):** the post-seed verification in `seed.ts` asserts
 `GrammarPattern ≥ 21`, `GrammarExample ≥ 63`, `GrammarPatternRelation ≥ 0`, and

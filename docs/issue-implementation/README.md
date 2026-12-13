@@ -1,13 +1,13 @@
 ---
 purpose: Area index for technical implementation docs (epics and stories)
 status: active
-last-verified: 2026-10-31
+last-verified: 2026-12-13
 type: area-index
 ---
 
 # Issue Implementation
 
-**Last Updated:** October 31, 2026
+**Last Updated:** December 13, 2026
 
 This folder contains technical implementation documents for epics and stories.
 
@@ -35,6 +35,7 @@ Controlled vocabulary for epic status in implementation docs:
 | [Epic 24: NestJS Shell Migration](./epic-24-nestjs-shell-migration/README.md)                               | Completed          |
 | [Epic 25: Secure Guest Identity & Route Gating](./epic-25-secure-guest-identity-and-route-gating/README.md) | Completed          |
 | [Epic 26: Practice Calibration](./epic-26-practice-calibration/README.md)                                   | Completed          |
+| [Epic 27: Lexical & Mastery Spine](./epic-27-lexical-mastery-spine/README.md)                               | Completed          |
 | [Epic 49: Traditional Character Toggle](./epic-49-traditional-characters/README.md)                         | Deferred (Phase-4) |
 
 ## Archived Epics

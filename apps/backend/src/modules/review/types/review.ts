@@ -3,7 +3,7 @@
  * @description Type definitions for the Review module
  */
 
-import type { SrsCardState } from "@prisma/client";
+import type { Prisma, SrsCardState } from "@prisma/client";
 import type { ContentFile } from "../../../shared/utils/contentUtils.js";
 
 /** A review item as returned by the service (after merging content + SRS state). */
@@ -37,7 +37,12 @@ export interface ReviewItemOutput {
  */
 export interface IReviewRepository {
   findByUserAndTypes(userId: string | undefined, types: string[]): Promise<SrsRecord[]>;
-  findByUserAndItem(userId: string, itemType: string, itemId: string): Promise<SrsRecord | null>;
+  findByUserAndItem(
+    userId: string,
+    itemType: string,
+    itemId: string,
+    skillDimension?: string | null,
+  ): Promise<SrsRecord | null>;
   upsert(
     userId: string,
     itemType: string,
@@ -50,6 +55,8 @@ export interface IReviewRepository {
       intervalDays: number;
       source: string;
     },
+    skillDimension?: string | null,
+    afterWrite?: (tx: Prisma.TransactionClient) => Promise<void>,
   ): Promise<SrsCardState>;
   countDue(userId: string | undefined, type: string): Promise<number>;
 }
@@ -59,6 +66,7 @@ export interface SrsRecord {
   id: string;
   itemType: string;
   itemId: string;
+  skillDimension?: string | null;
   studyCount: number;
   correctCount: number;
   lastReviewed: Date | null;
@@ -72,6 +80,8 @@ export interface RatingInput {
   itemId: string;
   rating: string;
   source?: string;
+  /** One of `SKILL_DIMENSIONS`; omitted/undefined = the legacy (null) row. */
+  skillDimension?: string | null;
 }
 
 /** Result returned after recording a rating. */

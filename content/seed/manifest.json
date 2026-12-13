@@ -111,6 +111,14 @@
       "entries": 5,
       "sha256": "ca20d6eec2e6b84b62e5638bd0d70c982abd9ff4b2277287274b4288c997b2a1"
     },
+    "character-tags.json": {
+      "entries": 100,
+      "sha256": "c8099baf22d39eaafaf1c181074d048e9dc52d2579552efaf043ac144f24f3ab"
+    },
+    "word-tags.json": {
+      "entries": 200,
+      "sha256": "c57cf9159a50ebe070b5f1d26076011431b3fe8a59e4b7188cc1564d131ce2e9"
+    },
     "tone-pairs.json": {
       "entries": 6,
       "sha256": "d8f28699229eb9b2c41221a327444739cdb37b0fd7876009d971de58554a6d4f"
@@ -128,8 +136,8 @@
       "sha256": "d942c3974b1fb1e91d1599652a997acc36354f6fcda385f35377420459adb3e9"
     },
     "word-hsk-levels.json": {
-      "entries": 10943,
-      "sha256": "3d0901d4689ade4747a836e1a5e4b78eeaee043e3a021fb0edd334cc5c8dc7c4"
+      "entries": 11042,
+      "sha256": "0b4d21659325f2e3adb69e719e73929b55d8d3733795edc76a3c51fa93e60108"
     },
     "words.json": {
       "entries": 10943,

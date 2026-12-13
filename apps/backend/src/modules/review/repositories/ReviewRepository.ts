@@ -25,6 +25,75 @@
 import { prisma } from "../../../shared/infrastructure/database/client.js";
 import type { SrsCardState, Prisma } from "@prisma/client";
 
+/** The study fields an SRS upsert may set. */
+interface SrsUpsertData {
+  studyCount?: number;
+  correctCount?: number;
+  lastReviewed?: Date;
+  nextReview?: Date;
+  intervalDays?: number;
+  source?: string;
+}
+
+function upsertUpdate(data: SrsUpsertData) {
+  return {
+    studyCount: data.studyCount,
+    correctCount: data.correctCount,
+    lastReviewed: data.lastReviewed,
+    nextReview: data.nextReview,
+    intervalDays: data.intervalDays,
+  };
+}
+
+function upsertCreate(data: SrsUpsertData) {
+  return {
+    studyCount: data.studyCount,
+    correctCount: data.correctCount,
+    lastReviewed: data.lastReviewed,
+    nextReview: data.nextReview,
+    intervalDays: data.intervalDays,
+    source: data.source || "viewed",
+  };
+}
+
+/**
+ * Write one scheduling row inside an existing transaction.
+ *
+ * A dimension row uses the atomic compound-key upsert; the legacy (`null`) row
+ * cannot, because Prisma's compound-unique input types the nullable member as
+ * `string` and rejects `null`.
+ */
+async function writeWithin(
+  tx: Prisma.TransactionClient,
+  userId: string,
+  itemType: string,
+  itemId: string,
+  data: SrsUpsertData,
+  skillDimension: string | null,
+): Promise<SrsCardState> {
+  if (skillDimension !== null) {
+    return tx.srsCardState.upsert({
+      where: {
+        userId_itemType_itemId_skillDimension: { userId, itemType, itemId, skillDimension },
+      },
+      update: upsertUpdate(data),
+      create: { userId, itemType, itemId, skillDimension, ...upsertCreate(data) },
+    });
+  }
+
+  const existing = await tx.srsCardState.findFirst({
+    where: { userId, itemType, itemId, skillDimension: null },
+  });
+
+  if (existing) {
+    return tx.srsCardState.update({ where: { id: existing.id }, data: upsertUpdate(data) });
+  }
+
+  return tx.srsCardState.create({
+    data: { userId, itemType, itemId, skillDimension: null, ...upsertCreate(data) },
+  });
+}
+
 export class ReviewRepository {
   async findDueItems(
     userId: string,
@@ -60,13 +129,30 @@ export class ReviewRepository {
     });
   }
 
+  /**
+   * Read one scheduling row for an item + skill.
+   *
+   * `skillDimension = null` is the legacy row (an item studied before Epic 27).
+   * Prisma types the compound-unique input's nullable member as `string`, so a
+   * `null` lookup cannot use `findUnique`; it uses `findFirst` instead, which is
+   * safe because the unique index is NULLS NOT DISTINCT (see the migration).
+   */
   async findByUserAndItem(
     userId: string,
     itemType: string,
     itemId: string,
+    skillDimension: string | null = null,
   ): Promise<SrsCardState | null> {
+    if (skillDimension === null) {
+      return prisma.srsCardState.findFirst({
+        where: { userId, itemType, itemId, skillDimension: null },
+      });
+    }
+
     return prisma.srsCardState.findUnique({
-      where: { userId_itemType_itemId: { userId, itemType, itemId } },
+      where: {
+        userId_itemType_itemId_skillDimension: { userId, itemType, itemId, skillDimension },
+      },
     });
   }
 
@@ -119,39 +205,41 @@ export class ReviewRepository {
     });
   }
 
+  /**
+   * Create or update one SRS scheduling row.
+   *
+   * `skillDimension` defaults to `null` — the legacy row for an item studied
+   * before the Epic 27 dimension existed. The unique index is NULLS NOT
+   * DISTINCT, so two `null` rows for the same item cannot both exist.
+   *
+   * Prisma's compound-unique input cannot carry `null`, so the legacy path uses
+   * a transactional find-then-write instead of `upsert`; the dimension path uses
+   * the atomic `upsert` on the four-column key.
+   */
   async upsert(
     userId: string,
     itemType: string,
     itemId: string,
-    data: {
-      studyCount?: number;
-      correctCount?: number;
-      lastReviewed?: Date;
-      nextReview?: Date;
-      intervalDays?: number;
-      source?: string;
-    },
+    data: SrsUpsertData,
+    skillDimension: string | null = null,
+    afterWrite?: (tx: Prisma.TransactionClient) => Promise<void>,
   ): Promise<SrsCardState> {
+    if (skillDimension === null || afterWrite) {
+      return prisma.$transaction(async (tx) => {
+        const row = await writeWithin(tx, userId, itemType, itemId, data, skillDimension);
+        if (afterWrite) {
+          await afterWrite(tx);
+        }
+        return row;
+      });
+    }
+
     return prisma.srsCardState.upsert({
-      where: { userId_itemType_itemId: { userId, itemType, itemId } },
-      update: {
-        studyCount: data.studyCount,
-        correctCount: data.correctCount,
-        lastReviewed: data.lastReviewed,
-        nextReview: data.nextReview,
-        intervalDays: data.intervalDays,
+      where: {
+        userId_itemType_itemId_skillDimension: { userId, itemType, itemId, skillDimension },
       },
-      create: {
-        userId,
-        itemType,
-        itemId,
-        studyCount: data.studyCount,
-        correctCount: data.correctCount,
-        lastReviewed: data.lastReviewed,
-        nextReview: data.nextReview,
-        intervalDays: data.intervalDays,
-        source: data.source || "viewed",
-      },
+      update: upsertUpdate(data),
+      create: { userId, itemType, itemId, skillDimension, ...upsertCreate(data) },
     });
   }
 
