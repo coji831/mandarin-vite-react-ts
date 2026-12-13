@@ -211,7 +211,7 @@ tokens:
 
 - **2026-10-26** — Paper surface token family landed (ADR-011 consequence 3 via ADR-012): `tokens.colors.paper` (`--surface-paper`, `--surface-paper-alt`, `--surface-paper-border`, `--surface-paper-track`, `--text-paper-primary/-secondary/-tertiary`) and `tokens.size.well` (`40px`) / `tokens.size.focal-glyph` (`48px`) added to the frontmatter + globals.css in the same change. `PageShell` gained the `surface="paper"` register (the long-form reading page); no page consumes it yet. The `size` family of gate #14 now covers all three `--size-*` vars. Body § Color Roles + § Text-role tiers were aligned to the live ink/accent vocabulary in the same pass (names only — the rest of `tokens.colors` is still the deferred palette rewrite).
 
-- **2026-10-24** — Step 1b of the spine-hybrid migration: Night Bench paint landed (ADR-011 and `context/topics/spine-mandarin/design-lead-1b-scope-ruling.md`). The three parity-covered families moved in this frontmatter only — `tokens.radii` → `0px`, the six elevation shadows → `none` (`xp-glow` survives), `tokens.transitions` → `120ms/240ms/360ms ease-out`. `tokens.colors` is untouched here; the palette rewrite is the deferred `design-md` step. Body sections still describing the Amber Stone elevation/amber-glow policy are stale until that step.
+- **2026-10-24** — Step 1b of the spine-hybrid migration: Night Bench paint landed (ADR-011 and `context/topics/spine-mandarin/design-lead-1b-scope-ruling.md`). The three parity-covered families moved in this frontmatter only — `tokens.radii` → `0px`, the six elevation shadows → `none` (`xp-glow` survives), `tokens.transitions` → `120ms/240ms/360ms ease-out`. `tokens.colors` is untouched here; the palette rewrite is the deferred `design-md` step. Body sections still described the Amber Stone elevation/amber-glow policy as live until **2026-12-13**, when they were restated on `none` plus the hairline and the retired shadow names were dropped.
 
 - **2026-09-10** — CJK-first identity (S1′a-1, blueprint P0-1): added `tokens.typography.font-families` (`--font-latin` = Manrope, `--font-hanzi` = Noto Sans SC stack) to DESIGN.md + globals.css; base `font-family` switched from `Inter` → `var(--font-latin)` — kills the "Inter = AI default" tell. Hanzi never gets letter-spacing (`--tracking-tight` stays Latin-only).
 
@@ -331,7 +331,7 @@ Stacking order is a **named ladder**, never raw values:
 
 **Rule:** raw `z-index` is **forbidden** in component CSS — use the `--z-*` ladder only. Pair the ladder with stacking-context discipline (`min-width: 0` on flex/grid children, explicit `isolation` where layers meet).
 
-> **Machine-enforced (error):** `z-index-raw` in `tools/design-audit-foundation.mjs` reports any raw `z-index` literal as an **error** — the ladder is enforced by the audit, not just convention.
+> **Machine-enforced (error):** the `z-index-raw` rule reports any raw `z-index` literal as an **error** — the ladder is enforced by spine's audit (`design-audit.mjs`, which `tools/design-audit-foundation.mjs` spawns), not just by convention.
 
 ## Icon System
 
@@ -372,25 +372,26 @@ Rules:
 
 ## Elevation Usage Ladder & Amber Restriction
 
-**Policy (A.2/A.3 — precision-minimal refinement):** the amber `--shadow-md/lg` + `--shadow-xp-glow` are used **only** for (a) hover-lift feedback and (b) XP-completion celebration. All **resting** elevation uses the new neutral family:
+**Policy (A.2/A.3 — precision-minimal refinement, corrected 2026-12-13):** the amber family is **`--shadow-xp-glow` only**, and it is spent on XP-completion celebration (sole read: `ExampleCharCell.css:42`). **Resting elevation is `none`**: the six elevation shadows moved to `none` on 2026-10-24 (`tokens.elevation` above), so there is no neutral shadow family left to assign, and `--shadow-md/lg/sm`, `--shadow-elevated-1..3` and `--surface-border-subtle` are **retired names** recorded in `tools/spine-token-names.json`.
 
-| Surface                                                                                  | Elevation                                    | Hairline?                    |
-| ---------------------------------------------------------------------------------------- | -------------------------------------------- | ---------------------------- |
-| Browse cards (Box `dark`/`card`, quick-access tiles, focal cards)                        | `--shadow-elevated-1`                        | ✅ `--surface-border-subtle` |
-| UserMenu popover, Dropdown menu, WordPopover, `box-elevated`, `card-raised`              | `--shadow-elevated-2`                        | ✅                           |
-| Modal surface, future toasts                                                             | `--shadow-elevated-3`                        | ✅                           |
-| Focus-task surfaces (Review/Quiz task cards)                                             | **none** (flat — ADR-004)                    | ✅ `--surface-border-subtle` |
-| Hover-lift (Card/`content-card`/quick tiles/rating/audio/`.hover-lift`/`.hover-lift-md`) | amber `--shadow-md/lg`                       | —                            |
-| XP completion (`.progress-fill[100%]`, `ExampleCharCell`)                                | amber `--shadow-md` / `--shadow-xp-glow`     | —                            |
-| `--shadow-sm`                                                                            | neutral (retained — compat; `hover-lift-sm`) | —                            |
+| Surface                                                                     | Elevation                                                  | Hairline?       |
+| --------------------------------------------------------------------------- | ---------------------------------------------------------- | --------------- |
+| Browse cards (Box `dark`/`card`, quick-access tiles, focal cards)           | **none**                                                   | ✅ `--hairline` |
+| UserMenu popover, Dropdown menu, WordPopover, `box-elevated`, `card-raised` | **none**                                                   | ✅ `--hairline` |
+| Modal surface, future toasts                                                | **none**                                                   | ✅ `--hairline` |
+| Focus-task surfaces (Review/Quiz task cards)                                | **none** (flat — ADR-004)                                  | ✅ `--hairline` |
+| Hover-lift (`.hover-lift`, `.hover-lift-md`, `.hover-lift-sm`)              | **none** — `translateY(-2px)`, and the rules set no shadow | —               |
+| XP completion (`.progress-fill[100%]`, `ExampleCharCell`)                   | amber `--shadow-xp-glow`                                   | —               |
 
-**Amber-restriction rule (machine-enforced):** every **resting** amber-shadow usage is forbidden; only hover/XP states may carry the amber family. The complete redefinition list (Phase A) is recorded in `docs/guides/design/design-reasoning.md` ADR-007.
+The hairline column is `--hairline` for Mandarin's own CSS (`globals.css`) and `--sp-hairline` inside spine's components; both are the same role, and `.border-surface-subtle` emits the former.
 
-> **Machine-enforced (error):** `resting-amber-shadow` in `tools/design-audit-foundation.mjs` reports the amber `--shadow-md/lg`/`--shadow-xp-glow` family in any rule that isn't a `:hover` / `.hover-lift*` / XP-completion class as an **error** — the Amber Restriction is enforced by the audit, not just policy.
+**Amber-restriction rule (machine-enforced):** every **resting** amber-shadow usage is forbidden; only XP-completion states may carry the amber family. The complete redefinition list (Phase A) is recorded in `docs/guides/design/design-reasoning.md` ADR-007.
 
-**Elevation-no-hairline rule (ADR-007):** every elevated surface in the rows above (Browse cards, popovers/dropdowns, modal/toasts) **must carry `--surface-border-subtle`** — an elevation token without its hairline border is a violation. Focus-task flat surfaces (ADR-004) also carry the hairline to separate the task card from the canvas.
+> **Machine-enforced (error):** the `resting-amber-shadow` rule reports the amber `--shadow-xp-glow` family in any rule that isn't an XP-completion class as an **error**. The rule is implemented in spine's audit — `design-audit.mjs` in the spine repo — which `tools/design-audit-foundation.mjs` spawns and forwards to; the wrapper adds no rules of its own.
 
-> **Machine-enforced (error):** `elevation-no-hairline` in `tools/design-audit-foundation.mjs` reports an elevated surface without `--surface-border-subtle` in the same rule as an **error** — the hairline rule is enforced by the audit, not just convention.
+**Elevation-no-hairline rule (ADR-007):** every elevated surface in the rows above (Browse cards, popovers/dropdowns, modal/toasts) **must carry the hairline** — an elevation token without its hairline border is a violation. Focus-task flat surfaces (ADR-004) also carry the hairline to separate the task card from the canvas.
+
+> **Machine-enforced, with no subjects today:** the `elevation-no-hairline` rule exists (spine's `design-audit.mjs`) and its predicate keys on `var(--elevated)`, accepting `--hairline` or the retired `--surface-border-subtle` in the same rule. But spine ships `--sp-elevated: none` and **no rule in this app reads `var(--elevated)`** — measured 2026-12-13: zero occurrences — so the rule has nothing to inspect and the obligation is carried by this table, not by the audit. Binding it for real needs an `--elevated` alias in Mandarin's token layer; that is a follow-up, not a rename.
 
 ## Utility Classes Added
 
@@ -401,7 +402,7 @@ Rules:
 | `.mb-xl`                                                     | `margin-bottom: var(--space-xl)`                                                                            |
 | `.max-w-320`                                                 | `max-width: 320px`                                                                                          |
 | `.max-w-450`                                                 | `max-width: 450px`                                                                                          |
-| `.border-surface-subtle`                                     | `border-color: var(--surface-border-subtle)`                                                                |
+| `.border-surface-subtle`                                     | `border-color: var(--hairline)` (the class kept its name; the token it reads is `--hairline`)               |
 | `.tracking-tight`                                            | `letter-spacing: var(--tracking-tight)`                                                                     |
 | `.lh-1` / `.lh-tight` / `.lh-normal` / `.lh-1-3` / `.lh-1-4` | `line-height: var(--lh-*)` ladder (ADR-009)                                                                 |
 | `.fw-400` … `.fw-800`                                        | `font-weight: var(--fw-*)` ladder — 400 body / 500 medium / 600 semibold / 700 display / 800 hero (ADR-009) |
@@ -411,7 +412,7 @@ Rules:
 > them. The **tokens** stay — `--lh-relaxed` and `--font-6xl` are still read directly by component CSS, which is the
 > vocabulary that matters; only the unused accessor class went. Re-add a rung when a feature needs the class name.
 
-> **Machine-enforced (error):** `utility-duplicate` in `tools/design-audit-foundation.mjs` reports any local CSS property that repeats one of the global utility classes above as an **error** — prefer the global `className`, don't re-declare tokens in local CSS. Two sanctioned escapes: (1) **shared-component CSS** (`shared/components/`) bundles multi-property variant classes and is exempt; (2) a **custom case** may carry a preceding comment explaining why the local override is needed.
+> **Machine-enforced (error):** the `utility-duplicate` rule reports any local CSS property that repeats one of the global utility classes above as an **error** — prefer the global `className`, don't re-declare tokens in local CSS. The rule lives in spine's audit (`design-audit.mjs`), which `tools/design-audit-foundation.mjs` spawns; it is not implemented in the wrapper, which is why grepping this repo for the rule name finds only prose. Two sanctioned escapes: (1) **shared-component CSS** (`shared/components/`) bundles multi-property variant classes and is exempt; (2) a **custom case** may carry a preceding comment explaining why the local override is needed.
 
 ---
 
@@ -420,7 +421,7 @@ Rules:
 **No animation, transition, transform, or pseudo-element motion in feature/component CSS** unless it is one of:
 
 1. A **shared component variant** — interaction styles owned by shared components (`Button`, `Chip`, etc.) and their CSS.
-2. The **two documented exceptions** — (a) the Radical / Phonetic Trees expand/collapse animation (next section) and (b) the Dashboard quick-tile hover-lift (`.dashboard-quick-btn.btn-tag:hover` — `translateY(-2px)` + amber `--shadow-md`, spec D.6; being migrated to the shared `.hover-lift` utility).
+2. The **two documented exceptions** — (a) the Radical / Phonetic Trees expand/collapse animation (next section) and (b) hover-lift: the shared `.hover-lift` / `.hover-lift-sm` utilities, which set `transform: translateY(-2px)` on hover and **no shadow** (their rules transition `box-shadow` but never declare one). They are used by the pictograph gallery card, the pinyin tone input, the quiz audio button and the passage card. The `.dashboard-quick-btn.btn-tag:hover` rule this exception used to name no longer exists in the tree (measured 2026-12-13: zero occurrences), and its amber `--shadow-md` went with the elevation family.
 
 Concretely: never add `transition:`, `animation:`, `@keyframes`, `transform:`, or `::before`/`::after` motion to feature-local CSS. The only motion resources available are `--transition-fast` (0.2s ease), `--transition-normal` (0.3s ease), and `--transition-slow` (0.4s ease — ToggleSwitch knob slide) plus the `transition-transform` / `transition-width` utilities in `animations.css` — reserved for shared variants and the two documented exceptions below.
 
