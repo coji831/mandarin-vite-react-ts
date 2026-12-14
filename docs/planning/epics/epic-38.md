@@ -59,6 +59,18 @@ and the band test.
   Epic 28's story 28.6 asserted the resolved `POST /v1/tts` reference only (input gate + route, no live
   synthesis, no billable assets).
 
+## Incoming from Epic 29 (recorded 2026-12-14)
+
+- Epic 29 owns `RequireToneGateGuard`, the `TONE_GATE_REQUIRED` error contract and the tone-gate
+  study-queue contract (Story 29.4). Per BM-3 (`docs/business/business-model.md:147`), the shared
+  Pinyin & tone gate must be passed before track-specific study queues open, so this epic's
+  track-specific study-queue routes apply `RequireToneGateGuard`; browsing, reading, freeform practice
+  and gate retry stay open.
+- Guard contract: a registered learner is checked against `PhaseGate.toneGatePassed`; a guest presents
+  a server-signed, HttpOnly gate token; a deny returns `TONE_GATE_REQUIRED`. Epic 29 ships the guard
+  (blocked on 34 → 31 → Q11); this epic does not build it.
+- Epic 29's AC1 queue-half integration test closes with this epic's first study-queue route.
+
 ---
 
 Back to the index: [Epic Plan 25-49](../epics-25-49.md)
