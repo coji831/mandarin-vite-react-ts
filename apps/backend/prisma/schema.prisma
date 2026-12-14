@@ -277,6 +277,11 @@ model PhaseGate {
   // the goal-based router (epic 30) writes the first value. History is append-only
   // in `LearnerTrackHistory`, never a mutable timestamp here.
   track              String? // "fast_casual" | "standard_hsk"
+  // Epic 29 (Story 29-2): server-side tone-gate pass (BM-3 `tone_gate_passed`).
+  // Default false so every existing learner stays unpassed until the gate
+  // orchestrator (Story 29.3) writes it; never set from a client request body.
+  toneGatePassed     Boolean  @default(false)
+  toneGatePassedAt   DateTime?
   currentPhase       Int      @default(1)
   phase1Passed       Boolean  @default(false)
   phase2Passed       Boolean  @default(false)

@@ -1,6 +1,6 @@
 ---
 purpose: "Story 29.2 — server-side toneGatePassed field on the learner record and the GATE_THRESHOLDS tone-gate constant"
-status: planned
+status: completed
 last-verified: 2026-12-14
 type: story
 ---
@@ -28,26 +28,35 @@ story closes for the fields the gate relies on.
 The epic also requires the pass threshold to be "a BR-time decision recorded in `GATE_THRESHOLDS`".
 `GATE_THRESHOLDS` (`apps/backend/src/config/gate-thresholds.ts`) currently holds six phase-gate
 constants (IME score, character count, comprehension score/ratio/question count, qualification
-question count) and **no tone-gate key**. The threshold value is an open owner decision (TBD) and is
-not invented in this doc.
+question count) and **no tone-gate key**. **Owner decision (2026-12-14):**
+`GATE_THRESHOLDS.TONE_GATE_MIN_CORRECT_PAIRS = 16` (16 of 20 = 80%); pass = `correctPairs >= threshold`.
 
 ## Acceptance Criteria
 
-- [ ] `PhaseGate` gains `toneGatePassed` (Boolean, default `false`) and `toneGatePassedAt` (DateTime?),
+- [x] `PhaseGate` gains `toneGatePassed` (Boolean, default `false`) and `toneGatePassedAt` (DateTime?),
       added by one hand-written migration; no other table gains a tone field. _Verify: `schema.prisma` +
-      migration SQL; existing rows read `false`._
-- [ ] `GATE_THRESHOLDS` gains the tone-gate threshold constant(s) and the value is the owner's BR-time
+      migration SQL; existing rows read `false`._ **2026-12-14:** schema + additive migration
+      `20261214122000_add_tone_gate_passed` added; default false keeps existing rows unpassed. Migration
+      apply was not run (no test DB; `prisma migrate dev` refuses on this repo).
+- [x] `GATE_THRESHOLDS` gains the tone-gate threshold constant(s) and the value is the owner's BR-time
       decision (TBD); no literal threshold appears in service code. _Verify: grep for the constant use;
-      code review._
-- [ ] The shared `PhaseGate` type in `packages/shared-types/src/index.ts` reflects `track` and
+      code review._ **2026-12-14:** `TONE_GATE_MIN_CORRECT_PAIRS: 16` added (owner-approved); the six
+      existing constants are unchanged and the test pins the single declaration.
+- [x] The shared `PhaseGate` type in `packages/shared-types/src/index.ts` reflects `track` and
       `toneGatePassed` (and `toneGatePassedAt` if exposed), closing the Prisma/shared drift for the gate.
-      _Verify: type-check + shared type test._
-- [ ] The field is never set from a client request body; only the gate orchestrator (29.3) writes it
+      _Verify: type-check + shared type test._ **2026-12-14:** optional additive fields
+      `track?: string | null`, `toneGatePassed?: boolean`, `toneGatePassedAt?: string | null`;
+      `isPhaseGate` unchanged; shared-types `tsc --noEmit` exit 0.
+- [x] The field is never set from a client request body; only the gate orchestrator (29.3) writes it
       server-side. _Verify: controller/service review; test that a client-supplied boolean is ignored._
-- [ ] A unit/integration test asserts the default `false` and that the threshold is read from
-      `GATE_THRESHOLDS`. _Verify: Vitest run._
-- [ ] No route is added by this story; `ROUTE_PATTERNS` is unchanged. _Verify: grep
-      `packages/shared-constants/src/index.js`._
+      **2026-12-14:** no tone-gate write route exists; test passes an extra `toneGatePassed` through the
+      existing phase-gate update path and asserts the repository payload never contains it.
+- [x] A unit/integration test asserts the default `false` and that the threshold is read from
+      `GATE_THRESHOLDS`. _Verify: Vitest run._ **2026-12-14:**
+      `src/modules/tone-gate/__tests__/tone-gate-config.test.ts` — 8 tests passed.
+- [x] No route is added by this story; `ROUTE_PATTERNS` is unchanged. _Verify: grep
+      `packages/shared-constants/src/index.js`._ **2026-12-14:** `ROUTE_PATTERNS` untouched by this
+      story (no diff to `packages/shared-constants`).
 
 ## Business Rules
 
@@ -69,7 +78,7 @@ not invented in this doc.
 
 ## Implementation Status
 
-- **Status**: planned
+- **Status**: completed
 - **PR**: TBD
 - **Merge Date**: TBD
-- **Key Commit**: TBD
+- **Key Commit**: TBD — `feat(story-29-2): add toneGatePassed field and tone-gate thresholds` (hash backfilled from git history)
