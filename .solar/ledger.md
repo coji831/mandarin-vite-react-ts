@@ -88,3 +88,14 @@ verdict: APPROVED - Epic 29 Phase 0 (29-0 completed; 29-1/29-2/29-4 in-progress 
 | 6 | code-reviewer  | APPROVED - 11/11 findings PASS, 0 violations |
 
 verdict: APPROVED - 29-0/29-1/29-2 completed and DB-verified; 29-4 in-progress (AC2 queue half -> Epics 35/38, AC3 issuance -> 29-3); 29-3/29-5 blocked on 34 -> 31 -> Q11; 29-6/29-7 planned; not pushed.
+
+## 2026-12-15 00:03 - epic - Epic 29 cleanup + Phase 5 close-epic playbook
+
+| # | link           | result                                                                                                  |
+| - | -------------- | ------------------------------------------------------------------------------------------------------- |
+| 1 | backend-engineer | `4960516` fix(system-map): shared openapi.yaml counted in module coverage — A4 3/16 -> 16/16 documented; flags 21 -> 21 |
+| 2 | tier2 gates    | all green on `4960516`: test:full (be 78/817, fe 162/1226), storybook 40/158, registry/module-boundaries/page-inventory, design:lint, typecheck, system-map, doc-links (128/128), design-parity, spine-parity, class-catalog, solar-parity, content validators, closure, lint, build; gate 17 check:load exit 1 PRE-EXISTING on main (quality-gates-tier-2 skill 8,440 B > 6,700 budget); gate 11 N/A (no UI) |
+| 3 | docs-writer    | `62677303` close-readiness record (NOT CLOSED, blocked 34 -> 31 -> Q11), review verdicts, Phase 5 surface audit, KB article `docs/knowledge-base/backend/neon-dev-db-verification.md`; `9e8e2c55` fixed 4 close-pass truth-check findings (README TL;DR inventory + date, project-overview NestJS/15 features, seed-pipeline 35-step table) |
+| 4 | code-reviewer  | APPROVED - close-pass review REJECTED (4 doc findings) -> fixes `9e8e2c55` -> re-check APPROVED (0 violations) |
+
+verdict: APPROVED with epic close NOT ATTAINABLE - Phase 5 playbook ran (gates, docs audit, map, KB, carry-forward); Epic 29 remains in-progress, blocked on Epic 34 -> 31 -> Q11 (29-3/29-5/29-6/29-7 unbuilt).
