@@ -99,3 +99,11 @@ verdict: APPROVED - 29-0/29-1/29-2 completed and DB-verified; 29-4 in-progress (
 | 4 | code-reviewer  | APPROVED - close-pass review REJECTED (4 doc findings) -> fixes `9e8e2c55` -> re-check APPROVED (0 violations) |
 
 verdict: APPROVED with epic close NOT ATTAINABLE - Phase 5 playbook ran (gates, docs audit, map, KB, carry-forward); Epic 29 remains in-progress, blocked on Epic 34 -> 31 -> Q11 (29-3/29-5/29-6/29-7 unbuilt).
+
+## 2026-12-15 00:06 - epic - Epic 29 Phase 6 ship PR
+
+| # | link           | result                                                                                                  |
+| - | -------------- | ------------------------------------------------------------------------------------------------------- |
+| 1 | ship-pr        | pushed `epic-29-shared-pinyin-tone-gate`; opened draft PR #71 `EPIC-29: Shared Pinyin & Tone Gate (Phase 0 slice)` against `main` with the PR template filled (gates + results, honest partial-AC state); CI not watched per owner |
+
+verdict: PR OPEN (draft #71) - Epic 29 still NOT CLOSED (blocked on 34 -> 31 -> Q11); await owner's CI report.
