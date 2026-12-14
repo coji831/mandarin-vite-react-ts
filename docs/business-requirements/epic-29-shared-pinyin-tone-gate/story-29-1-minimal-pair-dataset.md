@@ -91,4 +91,6 @@ syllable; audio reference). The threshold decision is not part of this story (St
 - **PR**: TBD
 - **Merge Date**: TBD
 - **Key Commit**: b08577f4 — `feat(story-29-1): add 20-item tone-gate minimal-pair dataset`; fixes
-  `684b9b8a` — `fix(story-29-1): test drill migration and pipeline counting`
+  `684b9b8a` — `fix(story-29-1): test drill migration and pipeline counting`; verification
+  `b1f61ef3` — `docs(story-29-1): record dev-db seed verification` (`2716aadf` is Story 29-2's
+  verification commit)

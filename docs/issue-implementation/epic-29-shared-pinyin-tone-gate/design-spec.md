@@ -11,10 +11,10 @@ audience: agents
 > **Source:** BM-3 ([`business-model.md:147`](../../business/business-model.md)) + Epic 29 ACs 1–5
 > ([`epic-29.md`](../../planning/epics/epic-29.md)) + investigator findings measured 2026-12-14.
 > **BR Reference:** [`docs/business-requirements/epic-29-shared-pinyin-tone-gate/README.md`](../../business-requirements/epic-29-shared-pinyin-tone-gate/README.md)
-> **Status:** in-progress — 29-0 completed 2026-12-14; 29-1/29-2/29-4 landed 2026-12-14 and are
-> `in-progress` pending DB verification / cross-epic queue half / 29-3 issuance (owner proceed
-> decision); 29-3/29-5 remain blocked on **34 → 31 → Q11**; 29-6/29-7 are M2 (planned). Phase 2
-> design gate owner-approved 2026-12-14.
+> **Status:** in-progress — 29-0/29-1/29-2 completed 2026-12-14 (29-1/29-2 verified against the Neon
+> dev branch 2026-12-14); 29-4 landed 2026-12-14 and is `in-progress` only for the cross-epic items
+> (AC2 queue half → Epics 35/38; AC3 issuance-on-pass → Story 29-3); 29-3/29-5 remain blocked on
+> **34 → 31 → Q11**; 29-6/29-7 are M2 (planned). Phase 2 design gate owner-approved 2026-12-14.
 
 ---
 
@@ -36,10 +36,10 @@ Epic 29 **cannot close** (and 29-3/29-5 cannot implement) until 34 → 31 → Q1
 proceed decision (2026-12-14):** the owner approved the User Preview Gate and directed implementing
 the non-scorer stories in order, one commit each — **29-0 → 29-1 → 29-2 → 29-4** (landed 2026-12-14);
 29-3 (scorer orchestrator) and 29-5 (guest attempt budget) remain blocked on 34 → 31 → Q11; 29-6/29-7
-stay M2. Story statuses: 29-0 `completed`; 29-1/29-2/29-4 `in-progress` (implementation landed
-2026-12-14; remaining ACs await a seeded test DB, Epics 35/38 queue routes and Story 29-3);
-29-3/29-5/29-6/29-7 `planned`. The Phase 2 design gate was owner-approved on 2026-12-14 (see the last
-section).
+stay M2. Story statuses: 29-0/29-1/29-2 `completed` (29-1/29-2 verified against the Neon dev branch
+2026-12-14); 29-4 `in-progress` (implementation landed 2026-12-14; remaining ACs are cross-epic —
+AC2 queue half in Epics 35/38, AC3 issuance-on-pass in Story 29-3); 29-3/29-5/29-6/29-7 `planned`.
+The Phase 2 design gate was owner-approved on 2026-12-14 (see the last section).
 
 ## Premise corrections (applied to `docs/planning/epics/epic-29.md` on 2026-12-14)
 
@@ -65,7 +65,7 @@ guard, threshold or dataset and 15 backend modules. Re-measured against the tree
 | --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | Tone-gate code / schema / route / guard / threshold | **Landed for 29-0/29-1/29-2/29-4.** `apps/backend/src/modules/tone-gate/` (repository, service, Nest controller, types); `PhaseGate.toneGatePassed` / `toneGatePassedAt`; `GATE_THRESHOLDS.TONE_GATE_MIN_CORRECT_PAIRS = 16`; `RequireToneGateGuard`; `ToneGateTokenService`; `ToneGatePassRepository`. **Not built:** scoring orchestrator (29-3), guest attempt budget (29-5), gate surface (29-6); no quota code (Epic 34) | `apps/backend/src/modules/tone-gate/`, `schema.prisma`, `gate-thresholds.ts`, `src/nest/guards/`, `src/shared/infrastructure/` |
 | Prisma learner record                               | `PhaseGate` (`schema.prisma:273`) has `userId @unique`, `track String?`, `toneGatePassed Boolean @default(false)` (`:283`), `toneGatePassedAt DateTime?` (`:284`)                                                                                                                                                                                                                                                             | `apps/backend/prisma/schema.prisma:273,283-284`                                                                                |
-| Migrations                                          | `20261214121000_add_tone_gate_drill` (ToneGateDrill table) + `20261214122000_add_tone_gate_passed` (two PhaseGate columns); hand-written additive SQL with commented reversal. DB apply skipped (no test DB)                                                                                                                                                                                                                  | `apps/backend/prisma/migrations/`                                                                                              |
+| Migrations                                          | `20261214121000_add_tone_gate_drill` (ToneGateDrill table) + `20261214122000_add_tone_gate_passed` (two PhaseGate columns); hand-written additive SQL with commented reversal. Both applied to the Neon dev branch 2026-12-14 (`prisma migrate deploy`, exit 0; `prisma migrate status` up to date)                                                                                                                           | `apps/backend/prisma/migrations/`                                                                                              |
 | Shared `PhaseGate` type                             | `packages/shared-types/src/index.ts:13-49` — optional additive `track?` (`:20`), `toneGatePassed?` (`:31`), `toneGatePassedAt?` (`:33`); `isPhaseGate` unchanged                                                                                                                                                                                                                                                              | `packages/shared-types/src/index.ts`                                                                                           |
 | `GATE_THRESHOLDS`                                   | 7 constants: the six phase-gate constants + `TONE_GATE_MIN_CORRECT_PAIRS: 16` (owner-approved 16 of 20 = 80%; pass = `correctPairs >= threshold`)                                                                                                                                                                                                                                                                             | `apps/backend/src/config/gate-thresholds.ts:31`                                                                                |
 | Backend modules                                     | **16**: audio, auth, characters, chengyu, foundations, grammar, health, mnemonics, phonetic-clusters, progression, quiz, radicals, readers, review, **tone-gate**, words — still no ASR/scoring or quota module                                                                                                                                                                                                               | `apps/backend/src/modules/` listing                                                                                            |
@@ -90,14 +90,18 @@ guard, threshold or dataset and 15 backend modules. Re-measured against the tree
 
 **Slice 1 — M1 Gate engine (29-3/29-5 blocked on 34 → 31 → Q11):**
 
-- **29.1** — IN PROGRESS 2026-12-14 (`b08577f4`; fix `684b9b8a`): 20-item minimal-pair drill dataset
-  (`content/seed/phase2/tone-gate-drills.json`, `gate-01`…`gate-20`), Prisma `ToneGateDrill`, new
-  `tone-gate` backend module (`GET /v1/tone-gate/drills`); the 6 sandhi `TonePair` rows stay
-  untouched. Remaining: seeded-table count = 20 and seed idempotency await a seeded test DB.
-- **29.2** — IN PROGRESS 2026-12-14 (`a5d1cbcf`): `toneGatePassed` / `toneGatePassedAt` on `PhaseGate`
-  migration; `GATE_THRESHOLDS.TONE_GATE_MIN_CORRECT_PAIRS = 16`; shared `PhaseGate` type alignment
-  (optional additive `track`, `toneGatePassed`, `toneGatePassedAt`). Remaining: migration apply and
-  existing-row default check await a test DB.
+- **29.1** — COMPLETED 2026-12-14 (`b08577f4`; fix `684b9b8a`; DB verification `b1f61ef3`): 20-item
+  minimal-pair drill dataset (`content/seed/phase2/tone-gate-drills.json`, `gate-01`…`gate-20`),
+  Prisma `ToneGateDrill`, new `tone-gate` backend module (`GET /v1/tone-gate/drills`); the 6 sandhi
+  `TonePair` rows stay untouched. Seeded-table count = 20 and seed idempotency verified against the
+  Neon dev branch 2026-12-14 (`prisma migrate deploy`, seed run + second run, DB counts,
+  `db:verify:counts`, `db:verify:pipeline:phase2`, DB integration test).
+- **29.2** — COMPLETED 2026-12-14 (`a5d1cbcf`; DB verification `2716aadf`): `toneGatePassed` /
+  `toneGatePassedAt` on `PhaseGate` migration; `GATE_THRESHOLDS.TONE_GATE_MIN_CORRECT_PAIRS = 16`;
+  shared `PhaseGate` type alignment (optional additive `track`, `toneGatePassed`, `toneGatePassedAt`).
+  Migration apply and existing-row default check (`toneGatePassed = false`, `toneGatePassedAt = null`)
+  verified against the Neon dev branch 2026-12-14 (`prisma migrate deploy`, `prisma migrate status`,
+  `information_schema` query + `PhaseGate` row query).
 - **29.3** — PLANNED (blocked on 34 → 31 → Q11): gate scoring orchestrator over Epic 31's tone-pair
   seam — pass computation, per-pair verdict, **guidance names failing pairs**; test asserts **no
   fallback scoring path** (AC2). Owner-approved endpoint decision: `toneGateAttempts =
@@ -122,7 +126,7 @@ guard, threshold or dataset and 15 backend modules. Re-measured against the tree
   evidence (AC3/AC4), BM-3 doc assertion, no-fallback test evidence.
 
 ```
-29.0 ─► 29.1 ─► 29.2 ─► 29.4 (landed 2026-12-14; 29-1/29-2/29-4 in-progress pending DB/cross-epic checks)
+29.0 ─► 29.1 ─► 29.2 ─► 29.4 (29-0/29-1/29-2 completed 2026-12-14; 29-4 in-progress for Epics 35/38 + Story 29-3)
   └─► [34 → 31 → Q11 green] ─► 29.3 ─► 29.5 ─► 29.6 ─► 29.7
 ```
 
