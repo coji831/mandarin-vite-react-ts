@@ -48,8 +48,9 @@
  *
  *   Post-seed: VALIDATE "CharacterRadical_radicalId_fkey" (created NOT VALID by
  *   migration 20260731045648_add_reference_tables — see docs/guides/data/seed-pipeline.md §2).
- *   Post-seed: Grammar verification (patterns ≥ 21 / examples ≥ 63 / relations ≥ 0
- *   + FK-orphan check) — see the SQL block near the end of main().
+ *   Post-seed: Grammar verification (patterns ≥ 21 / examples ≥ 63 / relations ≥ 0,
+ *   FK-orphan check, and hskLevel coverage — 0 null levels or the seed throws) —
+ *   see the SQL block near the end of main().
  *   Post-seed: Chengyu verification (idioms ≥ 50 / examples ≥ 50 / relations ≥ 0
  *   + FK-orphan check) — see the SQL block near the end of main().
  *   Post-seed: quiz-format bank verification (each format's stored anchor count
@@ -629,9 +630,10 @@ async function main() {
     console.log("  ✅ Chengyu FK integrity OK: 0 orphan examples\n");
   }
 
-  // ── Post-seed grammar verification (counts + FK integrity) ──
+  // ── Post-seed grammar verification (counts + FK integrity + hskLevel coverage) ──
   // Counts are informational — the seed stays safe to re-run regardless. The
   // FK-orphan check must return 0 rows or the seed data has a referential bug.
+  // Every GrammarPattern must carry a non-null hskLevel, or the seed throws.
   console.log("📊 Post-seed: Grammar counts + FK integrity...");
   const grammarCounts = await prisma.$queryRaw<
     Array<{
@@ -639,6 +641,7 @@ async function main() {
       exampleCount: bigint;
       relationCount: bigint;
       orphanCount: bigint;
+      nullHskLevelCount: bigint;
     }>
   >`
     SELECT
@@ -647,13 +650,15 @@ async function main() {
       (SELECT COUNT(*) FROM "GrammarPatternRelation") AS "relationCount",
       (SELECT COUNT(*) FROM "GrammarExample" e
         LEFT JOIN "GrammarPattern" p ON e."patternContentId" = p."content_id"
-        WHERE p."content_id" IS NULL) AS "orphanCount"
+        WHERE p."content_id" IS NULL) AS "orphanCount",
+      (SELECT COUNT(*) FROM "GrammarPattern" WHERE "hskLevel" IS NULL) AS "nullHskLevelCount"
   `;
   const gc = grammarCounts[0] ?? {
     patternCount: 0n,
     exampleCount: 0n,
     relationCount: 0n,
     orphanCount: 0n,
+    nullHskLevelCount: 0n,
   };
   const toNum = (v: bigint): number => Number(v);
   if (toNum(gc.patternCount) < 21 || toNum(gc.exampleCount) < 63) {
@@ -670,8 +675,14 @@ async function main() {
       `  ⚠️  ${toNum(gc.orphanCount)} orphan GrammarExample rows (patternContentId has no GrammarPattern)`,
     );
   } else {
-    console.log("  ✅ Grammar FK integrity OK: 0 orphan examples\n");
+    console.log("  ✅ Grammar FK integrity OK: 0 orphan examples");
   }
+  if (toNum(gc.nullHskLevelCount) > 0) {
+    throw new Error(
+      `GrammarPattern hskLevel coverage failed: ${toNum(gc.nullHskLevelCount)} pattern(s) have a null hskLevel`,
+    );
+  }
+  console.log("  ✅ Grammar hskLevel coverage OK: 0 null levels\n");
 
   // ── Post-seed quiz-format bank verification (anchor resolution + counts) ──
   // The items live ON the anchor row, so an orphan is structurally impossible —
