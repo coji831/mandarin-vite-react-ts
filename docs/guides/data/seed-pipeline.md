@@ -292,11 +292,20 @@ cd apps/backend
 npm run db:verify                # verify-data-lifecycle.ts — data lifecycle sanity
 npm run db:verify:deep           # verify-data-lifecycle.ts --deep — deep integrity checks
 npm run db:verify:pipeline       # verify-pipeline.ts — checksum + pipeline integrity
-npx tsx scripts/verify/verify-seed-counts.ts   # exact per-table counts (see below)
+npm run db:verify:counts         # verify-seed-counts.ts — five dataset counts + manifest agreement (see below)
 npx tsx scripts/verify/health-check.ts         # env, migrations, schema, counts, content
 ```
 
-`verify-seed-counts.ts` expects (matching `content/seed/phase2/`):
+From the repo root, the same command is `npm run db:verify:counts --workspace=@mandarin/backend`.
+`verify-seed-counts.ts` exits non-zero on any mismatch; `-- --actual <path>` reads a JSON snapshot
+(`{ tables, dataset }`) instead of querying Prisma for deterministic negative tests. Besides the 26
+table totals it asserts five dataset counts (59 phonemes = 21 initials + 38 finals, 100 handwriting
+flags, 200 casual ranks, HSK 1–2 coverage against the ≥500 floor, 16 HSK 1–2 grammar rows with 0 null
+levels) and agrees with `content/seed/manifest.json` on the three file-representable counts plus the
+grammar-patterns total; the two filtered counts (coverage and the 16-of-21 grammar subset) are excluded
+because the manifest records only a per-file `{ entries, sha256 }` pair (open architect question).
+
+`verify-seed-counts.ts` expects the 26 unfiltered table totals below (matching `content/seed/phase2/`):
 
 | Table                    | Count   |
 | ------------------------ | ------- |

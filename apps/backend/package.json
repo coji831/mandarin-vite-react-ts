@@ -69,6 +69,7 @@
     "db:verify:pipeline:phase1": "npx tsx scripts/verify/verify-pipeline.ts --phase1",
     "db:verify:pipeline:phase2": "npx tsx scripts/verify/verify-pipeline.ts --phase2",
     "db:verify:pipeline:phase3": "npx tsx scripts/verify/verify-pipeline.ts --phase3",
+    "db:verify:counts": "npx tsx scripts/verify/verify-seed-counts.ts",
     "db:checksum": "npx tsx scripts/verify/verify-pipeline.ts --checksum",
     "db:studio": "prisma studio",
     "db:reset": "prisma migrate reset"
