@@ -80,4 +80,4 @@ Notes that cost a run when missed:
   one by one against 9.3 s**, gates unchanged. `npm run gates:changed` narrows the set first. Optimization,
   **never a substitute**: a close still runs them all.
 
-Rows 1-5, and their notes, are in `quality-gates-tier-1`.
+Rows 1-5 and 21, and their notes, are in `quality-gates-tier-1`.

@@ -144,6 +144,12 @@
     "timeout": 120,
     "describe": "Every numbered gate declares what it measures, every scripts/check-*.mjs is a table gate or a stated exemption, and each probed gate prints a non-zero denominator."
   },
+  "check_commit_message": {
+    "argv": ["npm", "--silent", "run", "check:commit-message"],
+    "kind": "check",
+    "timeout": 120,
+    "describe": "Conventional Commits format on the branch's authored commits: type, scope, description and the 72-character subject limit."
+  },
   "validate_radical_content": {
     "argv": ["npm", "--silent", "run", "validate:radical-content"],
     "kind": "check",
