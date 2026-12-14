@@ -1,6 +1,6 @@
 ---
 purpose: "Story 29.1 — the 20-item minimal-pair tone-pair drill dataset owned by Epic 29 as inert reference data"
-status: in-progress
+status: completed
 last-verified: 2026-12-14
 type: story
 ---
@@ -34,12 +34,14 @@ syllable; audio reference). The threshold decision is not part of this story (St
 
 ## Acceptance Criteria
 
-- [ ] A 20-item minimal-pair drill dataset is authored and seeded through the existing hash-gated seed
+- [x] A 20-item minimal-pair drill dataset is authored and seeded through the existing hash-gated seed
       pipeline; before this story `TonePair` holds exactly 6 sandhi rows and no tone-pair drill model
       exists. _Verify: count over the seed file and the seeded table = 20; manifest entry present._
-      **Partially delivered (2026-12-14):** seed file = 20 rows; `manifest.json` entry = 20 with
-      matching sha256; seeded-table count = 20 is **not yet verified** — the DB integration test is
-      written and skipped in this environment (no test DATABASE_URL — see Testing Implementation).
+      **Verified against the Neon dev branch (2026-12-14):** migration `20261214121000_add_tone_gate_drill`
+      applied; seed exit 0; DB query `ToneGateDrill` = 20 and `TonePair` = 6; `manifest.json`
+      `phase2["tone-gate-drills.json"].entries` = 20; `db:verify:counts` reports `ToneGateDrill 20`,
+      `TonePair 6`, manifest entries 20 (the gate's only ❌ is the pre-existing dev `User` count
+      12 vs expected 2); `db:verify:pipeline:phase2` exit 0 (31/31).
 - [x] Each item carries the two-syllable pair, its tone pattern per syllable, an audio reference, and a
       stable id; it carries **no scoring fields** (per-drill scoring belongs to Epic 31).
       _Verify: file-shape guard test; no pass/fail field in the model._ **2026-12-14:**
@@ -47,9 +49,12 @@ syllable; audio reference). The threshold decision is not part of this story (St
 - [x] The 6 existing sandhi `TonePair` rows are untouched; the new dataset is not derived from them.
       _Verify: `content/seed/phase2/tone-pairs.json` diff is empty; seed count `TonePair` stays 6._
       **2026-12-14:** file diff empty; guard test pins 6 rows; `EXPECTED_TABLE_COUNTS.TonePair` stays 6.
-- [ ] Re-running the seed is idempotent (0 inserted on the second run). _Verify: seed output._
-      **2026-12-14:** integration proof `tests/integration/tone-gate-seed.test.ts` added; not executed —
-      requires a seeded test DB (`RUN_DB_WRITE_TESTS=1`), none available in this environment.
+- [x] Re-running the seed is idempotent (0 inserted on the second run). _Verify: seed output._
+      **Verified (2026-12-14, Neon dev branch):** second seed run exit 0 —
+      `ToneGateDrill: 0 inserted, 0 updated, 0 reconciled, 20 unchanged`;
+      `TonePair: 0 inserted, 0 updated, 0 reconciled, 6 unchanged`; DB-backed integration test
+      `tests/integration/tone-gate-seed.test.ts` (with `RUN_DB_WRITE_TESTS=1`) passed 1/1, asserting
+      second sync inserted 0 and `ToneGateDrill` = 20, `TonePair` = 6.
 - [x] The gate surface reads the 20 items through a declared path: an existing route in `ROUTE_PATTERNS`
       or a new endpoint declared there before documentation. No endpoint is documented that is not in
       `ROUTE_PATTERNS`. _Verify: grep `packages/shared-constants/src/index.js`._ **2026-12-14:**
@@ -79,8 +84,10 @@ syllable; audio reference). The threshold decision is not part of this story (St
 
 ## Implementation Status
 
-- **Status**: in-progress — seed file, manifest, model and endpoint landed 2026-12-14; remaining:
-  seeded-table count = 20 (AC1) and seed idempotency (AC4) await a seeded test database.
+- **Status**: completed — seed file, manifest, model and endpoint landed 2026-12-14; seeded-table
+  count = 20 (AC1) and seed idempotency (AC4) verified against the Neon dev branch 2026-12-14
+  (`prisma migrate deploy`, seed run + second run, DB counts, `db:verify:counts`,
+  `db:verify:pipeline:phase2`, DB integration test).
 - **PR**: TBD
 - **Merge Date**: TBD
 - **Key Commit**: b08577f4 — `feat(story-29-1): add 20-item tone-gate minimal-pair dataset`; fixes
