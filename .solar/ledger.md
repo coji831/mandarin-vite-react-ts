@@ -78,3 +78,13 @@ verdict: REJECTED - fixes outstanding; re-run engineer only if the user asks.
 | 6 | code-reviewer  | APPROVED - 14/14 prior findings PASS, 0 regressions, 0 violations |
 
 verdict: APPROVED - Epic 29 Phase 0 (29-0 completed; 29-1/29-2/29-4 in-progress pending DB verification and 29-3/35/38) reviewed and clean. 29-3/29-5 blocked on 34 -> 31 -> Q11; 29-6/29-7 planned.
+
+## 2026-12-14 23:42 - epic - Epic 29 dev-DB (Neon) verification pass
+
+| # | link           | result                                                                                                  |
+| - | -------------- | ------------------------------------------------------------------------------------------------------- |
+| 4 | backend-engineer | Neon dev branch: 2 migrations applied (deploy exit 0, status up to date); PhaseGate 6/6 false/null; seed ToneGateDrill 20, TonePair 6; second seed 0 inserted / 20 unchanged; pipeline phase2 31/31; DB integration tests pass; `db:verify:counts` exit 1 sole pre-existing `User` drift (12 vs 2). Docs commits `b1f61ef3` (29-1), `2716aadf` (29-2); 29-1/29-2 completed |
+| 5 | docs-writer    | `fecb96ce` fixed 11 doc-consistency findings (stale pending-DB text, index rows, Key Commit verification hashes, 26/27 wording, information_schema attribution) |
+| 6 | code-reviewer  | APPROVED - 11/11 findings PASS, 0 violations |
+
+verdict: APPROVED - 29-0/29-1/29-2 completed and DB-verified; 29-4 in-progress (AC2 queue half -> Epics 35/38, AC3 issuance -> 29-3); 29-3/29-5 blocked on 34 -> 31 -> Q11; 29-6/29-7 planned; not pushed.
