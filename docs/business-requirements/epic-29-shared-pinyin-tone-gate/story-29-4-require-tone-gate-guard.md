@@ -1,6 +1,6 @@
 ---
 purpose: "Story 29.4 — RequireToneGateGuard, the TONE_GATE_REQUIRED error contract, a guest signed gate token, and the narrow-lock contract for Epics 35/38"
-status: completed
+status: in-progress
 last-verified: 2026-12-14
 type: story
 ---
@@ -46,15 +46,17 @@ contract is recorded in both epics' `Incoming from Epic 29` sections (2026-12-14
       **2026-12-14:** guard exported by `GuardsModule`; deny 403
       `{ code: "TONE_GATE_REQUIRED", message: "Failed to access gated study queue" }`; registered
       with pass allowed; guest valid token allowed; tests pass.
-- [x] The guard is applied to track-specific study-queue routes **only**; browsing, reading, freeform
+- [ ] The guard is applied to track-specific study-queue routes **only**; browsing, reading, freeform
       practice and gate retry stay open — asserted by a route-matrix test on both halves. _Verify: the
       queue half closes when a study-queue route exists (Epics 35/38); the open half is testable now
-      once the guard exists._ **2026-12-14:** the open half is asserted (ungated probe route 200 for
-      an unpassed guest); the guard is NOT global; the queue-half contract is recorded for Epics
-      35/38 and closes with their first study-queue route.
-- [x] Guests receive a server-signed, HttpOnly gate token on pass; the guard validates signature and
+      once the guard exists._ **Partially delivered (2026-12-14) — open half verified, queue half
+      pending Epics 35/38:** the open half is asserted (ungated probe route 200 for an unpassed guest);
+      the guard is NOT global; the queue-half contract is recorded for Epics 35/38 and closes with
+      their first study-queue route.
+- [ ] Guests receive a server-signed, HttpOnly gate token on pass; the guard validates signature and
       TTL; no client-supplied boolean is accepted. _Verify: token issue/verify tests; tampered/expired
-      token rejected._ **2026-12-14:** owner-approved HttpOnly cookie `toneGateToken` with
+      token rejected._ **Partially delivered (2026-12-14) — signing and guard validation landed;
+      issuance-on-pass pending Story 29-3:** owner-approved HttpOnly cookie `toneGateToken` with
       `{ scope: "tone_gate", env }` claims and 24 h TTL (`TONE_GATE_TOKEN_TTL_SECONDS = 86400`),
       SameSite=Lax, Secure outside dev; tampered/expired/wrong-scope/wrong-env rejected; guard accepts
       only the signed cookie. Issuance-on-pass cookie set is Story 29-3 (per owner scope — not now).
@@ -78,8 +80,9 @@ contract is recorded in both epics' `Incoming from Epic 29` sections (2026-12-14
    signed token.
 4. **Epic 29 ships the guard and contract; Epics 35/38 apply it** — the adoption contract is recorded
    in each epic's `Incoming from Epic 29` section (2026-12-14).
-5. **AC1's queue half is cross-epic:** it closes when a queue route exists; the carry-forward is
-   recorded in `epic-35.md` and `epic-38.md` under `Incoming from Epic 29` (2026-12-14).
+5. **The route-matrix queue half is cross-epic:** it closes when a queue route exists; the
+   carry-forward is recorded in `epic-35.md` and `epic-38.md` under `Incoming from Epic 29`
+   (2026-12-14).
 
 ## Related Issues
 
@@ -93,7 +96,10 @@ contract is recorded in both epics' `Incoming from Epic 29` sections (2026-12-14
 
 ## Implementation Status
 
-- **Status**: completed
+- **Status**: in-progress — guard, error contract and guest token service landed 2026-12-14; AC2's
+  queue half remains open pending Epics 35/38 study-queue routes and AC3's issuance-on-pass remains
+  open pending Story 29-3.
 - **PR**: TBD
 - **Merge Date**: TBD
-- **Key Commit**: TBD — `feat(story-29-4): add RequireToneGateGuard and guest gate token` (hash backfilled from git history)
+- **Key Commit**: b771b3b4 — `feat(story-29-4): add RequireToneGateGuard and guest gate token`;
+  fixes `5d84b4a8` — `fix(story-29-4): drop record casts, add status openapi and comments`

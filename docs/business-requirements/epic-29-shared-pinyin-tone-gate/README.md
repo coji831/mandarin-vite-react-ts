@@ -19,10 +19,12 @@ queues open, with the pass enforced server-side on the learner record.
   The scorer is **Epic 31**, product-gated on the Q11 validation pass and needing **Epic 34**'s quota
   substrate; the chain is **34 → 31 → Q11 → 29**. Under the **owner proceed decision (2026-12-14)** the
   owner approved the User Preview Gate and directed implementing the non-scorer stories in order, one
-  commit per story — **29-0, 29-1, 29-2 and 29-4 are `completed`** (tone-gate module, `ToneGateDrill`
-  dataset, `PhaseGate` fields + `GATE_THRESHOLDS.TONE_GATE_MIN_CORRECT_PAIRS = 16`,
-  `RequireToneGateGuard` + guest token). **29-3** (scoring orchestrator) and **29-5** (guest attempt
-  budget) remain `planned` and blocked until 34 → 31 → Q11 are green; **29-6/29-7** are M2.
+  commit per story — **29-0 is `completed`; 29-1, 29-2 and 29-4 are `in-progress`** (implementation
+  landed: tone-gate module, `ToneGateDrill` dataset, `PhaseGate` fields +
+  `GATE_THRESHOLDS.TONE_GATE_MIN_CORRECT_PAIRS = 16`, `RequireToneGateGuard` + guest token; remaining
+  ACs await DB verification, Epics 35/38 queue routes and Story 29-3 issuance). **29-3** (scoring
+  orchestrator) and **29-5** (guest attempt budget) remain `planned` and blocked until 34 → 31 → Q11
+  are green; **29-6/29-7** are M2.
 - **The gate measures audio or it does not ship.** A gate that measures nothing is worse than no gate
   (BM-3, `business-model.md:147`). The score comes from 31's tone-pair scoring seam; Epic 29 owns the
   aggregation, the threshold, and the guidance that names the failing tone pairs. There is **no fallback
@@ -47,8 +49,8 @@ queues open, with the pass enforced server-side on the learner record.
   asserting the gate wording matches the locked rule text. Story 29-0 delivered the test
   (`apps/backend/scripts/__tests__/bm3-tone-gate-wording.test.ts`, 6 tests pass, 2026-12-14).
 
-**Status:** In Progress — 29-0/29-1/29-2/29-4 completed 2026-12-14; 29-3/29-5 blocked on 34 → 31 →
-Q11; 29-6/29-7 planned (M2).
+**Status:** In Progress — 29-0 completed 2026-12-14; 29-1/29-2/29-4 in progress (landed, DB/cross-epic
+ACs pending); 29-3/29-5 blocked on 34 → 31 → Q11; 29-6/29-7 planned (M2).
 
 **Last Update:** December 14, 2026
 
@@ -68,7 +70,7 @@ the [design spec](../../issue-implementation/epic-29-shared-pinyin-tone-gate/des
 **16** modules including `tone-gate`; `apps/frontend/src/features/` has **15** features (no tone-gate
 feature yet). Prisma `PhaseGate` (`apps/backend/prisma/schema.prisma:273`) now has `toneGatePassed`
 (`:283`) and `toneGatePassedAt` (`:284`); the shared TS `PhaseGate`
-(`packages/shared-types/src/index.ts:13-35`) has the optional additive fields `track?`,
+(`packages/shared-types/src/index.ts:13-49`) has the optional additive fields `track?`,
 `toneGatePassed?`, `toneGatePassedAt?`. `GATE_THRESHOLDS`
 (`apps/backend/src/config/gate-thresholds.ts:31`) holds the six phase-gate constants plus
 `TONE_GATE_MIN_CORRECT_PAIRS: 16`. `ROUTE_PATTERNS` declares `toneGateDrills: "/v1/tone-gate/drills"`
@@ -191,8 +193,10 @@ structure (`epics-25-49.md:70`), plus a Slice 0 documentation story:
 
 - **Slice 0 — Story 29.0** (`completed` 2026-12-14): this BR pack, the mirrored implementation docs,
   the design spec, and the BM-3 doc test (Vitest — the repo is Vitest-only).
-- **Slice 1 — M1 Gate engine:** 29.1 (`completed` 2026-12-14), 29.2 (`completed` 2026-12-14), 29.3
-  (`planned` — blocked on 34 → 31 → Q11), 29.4 (`completed` 2026-12-14), 29.5 (`planned` — blocked on
+- **Slice 1 — M1 Gate engine:** 29.1 (`in-progress` 2026-12-14 — landed; seeded-table count and
+  idempotency await a test DB), 29.2 (`in-progress` 2026-12-14 — landed; migration apply awaits a test
+  DB), 29.3 (`planned` — blocked on 34 → 31 → Q11), 29.4 (`in-progress` 2026-12-14 — guard/token
+  landed; queue half awaits Epics 35/38, issuance-on-pass awaits 29.3), 29.5 (`planned` — blocked on
   34 → 31 → Q11). Under the owner proceed decision (2026-12-14) the non-scorer stories landed one
   commit each; 29.3/29.5 wait for the scorer chain.
 - **Slice 2 — M2 Gate surface + verification (Stories 29.6–29.7; `planned`, after M1):** the gate
@@ -200,7 +204,8 @@ structure (`epics-25-49.md:70`), plus a Slice 0 documentation story:
   `ProgressBar` + step-position text) and the verification artifact (29.7).
 
 Stories build in dependency order: 29.1 → 29.2 → 29.3 → 29.4 → 29.5 → 29.6 → 29.7. Story statuses are
-set from the tree: 29-0/29-1/29-2/29-4 `completed` (2026-12-14); 29-3/29-5/29-6/29-7 `planned`.
+set from the tree: 29-0 `completed` (2026-12-14); 29-1/29-2/29-4 `in-progress` (implementation landed
+2026-12-14, remaining ACs pending DB verification / Epics 35/38 / 29-3); 29-3/29-5/29-6/29-7 `planned`.
 
 ## Acceptance Criteria
 
@@ -305,13 +310,16 @@ only when verified against shipped code.
 2. Wait for Epic 34 (quota counters / `AICallLog`) → Epic 31 (tone-pair scorer) → Q11 validation pass to
    be green for 29-3/29-5. **Owner proceed decision 2026-12-14** authorised the non-scorer stories
    29-0/29-1/29-2/29-4 now; the gate still stands for 29-3/29-5.
-3. M1 — 20-item minimal-pair dataset (29.1). **Completed 2026-12-14** (`b08577f4`).
+3. M1 — 20-item minimal-pair dataset (29.1). **Landed 2026-12-14** (`b08577f4`, fix `684b9b8a`) —
+   status `in-progress` (seeded-table count and seed idempotency await a test DB).
 4. M1 — `toneGatePassed` / `toneGatePassedAt` migration + `GATE_THRESHOLDS` tone-gate constant + shared
-   `PhaseGate` type alignment (29.2). **Completed 2026-12-14** (`a5d1cbcf`).
+   `PhaseGate` type alignment (29.2). **Landed 2026-12-14** (`a5d1cbcf`) — status `in-progress`
+   (migration apply and existing-row default check await a test DB).
 5. M1 — scoring orchestrator over 31's tone-pair seam, no fallback scoring path, guidance names failing
    pairs (29.3). **Planned — blocked on 34 → 31 → Q11.**
 6. M1 — `RequireToneGateGuard` + `TONE_GATE_REQUIRED` error contract + guest signed gate token; contract
-   for Epics 35/38 to apply the guard to study queues only (29.4). **Completed 2026-12-14** (`b771b3b4`).
+   for Epics 35/38 to apply the guard to study queues only (29.4). **Landed 2026-12-14** (`b771b3b4`,
+   fix `5d84b4a8`) — status `in-progress` (queue half awaits Epics 35/38; issuance-on-pass awaits 29-3).
 7. M1 — guest attempt budget: ≤3 scored attempts inside 3+3; 4th attempt → self-check fallback (29.5).
    **Planned — blocked on 34 → 31 → Q11.**
 8. M2 — gate wizard surface (`wizard`/focus; route `/learn/tone-gate`; shared-component stories only,
@@ -367,7 +375,7 @@ Epic 29`, 2026-12-14).
 - Risk: **shared `PhaseGate` type drift** (Prisma has `track`, the shared TS type does not; neither has
   `toneGatePassed`) — Severity: Medium
   - Mitigation: closed by 29-2 — optional additive `track?`, `toneGatePassed?`, `toneGatePassedAt?`
-    on `packages/shared-types/src/index.ts:13-35`; `isPhaseGate` unchanged.
+    on `packages/shared-types/src/index.ts:13-49`; `isPhaseGate` unchanged.
   - Rollback: additive type change only; no consumer breaks on added fields.
 
 - Risk: **no 20-item dataset, and dataset ownership unsigned** — Severity: Medium
@@ -407,8 +415,11 @@ Epic 29`, 2026-12-14).
   signed guest token for guests. `RequireToneGateGuard` (with `TONE_GATE_REQUIRED`) landed in 29-4;
   Epics 35/38 mount it on study-queue routes only. No client flag may grant the pass. Browsing,
   reading, freeform practice and gate retry stay open.
-- **Status honesty.** 29-0/29-1/29-2/29-4 landed under the owner proceed decision (2026-12-14) and are
-  `completed`; 29-3/29-5 stay `planned` until `34 → 31 → Q11` are green. DB-dependent checks skipped in
-  the Backend Engineer run (migration apply, seed idempotency) are recorded as skipped, not verified.
+- **Status honesty.** 29-0 is `completed`; 29-1/29-2/29-4 landed under the owner proceed decision
+  (2026-12-14) and stay `in-progress` while their remaining ACs await DB verification (seeded-table
+  count, seed idempotency, migration apply), Epics 35/38 queue routes (29-4 AC2) and Story 29-3
+  issuance-on-pass (29-4 AC3); 29-3/29-5 stay `planned` until `34 → 31 → Q11` are green. Those ACs are
+  left unticked; DB-dependent checks skipped in the Backend Engineer run are recorded as skipped, not
+  verified.
 - **Tooling.** Tests are Vitest (the repo is Vitest-only); the BM-3 doc test uses the same runner.
 - **Template.** This BR follows [`docs/templates/epic-business-requirements-template.md`](../../templates/epic-business-requirements-template.md).

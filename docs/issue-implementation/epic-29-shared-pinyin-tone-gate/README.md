@@ -9,8 +9,9 @@ type: epic
 
 **BR Reference:** [`docs/business-requirements/epic-29-shared-pinyin-tone-gate/README.md`](../../business-requirements/epic-29-shared-pinyin-tone-gate/README.md)
 
-**Status:** In Progress — 29-0/29-1/29-2/29-4 completed 2026-12-14 (owner proceed decision); 29-3/29-5
-blocked on **34 → 31 → Q11**; 29-6/29-7 planned (M2)
+**Status:** In Progress — 29-0 completed 2026-12-14; 29-1/29-2/29-4 in progress (landed 2026-12-14;
+remaining ACs pending DB verification / Epics 35/38 / 29-3); 29-3/29-5 blocked on **34 → 31 → Q11**;
+29-6/29-7 planned (M2)
 
 **Last Update:** December 14, 2026
 
@@ -29,19 +30,20 @@ by RTL integration + a11y) and the verification artifact.
 - **Dependency verdict: WAIT for the scorer (34 → 31 → Q11); non-scorer stories landed 2026-12-14.**
   The scorer is **Epic 31**, product-gated on the **Q11** validation pass and dependent on **Epic 34**'s
   quota substrate. The chain is **34 → 31 → Q11 → 29**. Under the **owner proceed decision
-  (2026-12-14)** the non-scorer stories **29-0, 29-1, 29-2 and 29-4 are `completed`**; 29-3/29-5 stay
-  `planned` and blocked until the chain is green; 29-6/29-7 are M2.
+  (2026-12-14)** the non-scorer stories **29-0 is `completed`; 29-1, 29-2 and 29-4 are `in-progress`**
+  (implementation landed; remaining ACs pending DB verification, Epics 35/38 queue routes and 29-3
+  issuance); 29-3/29-5 stay `planned` and blocked until the chain is green; 29-6/29-7 are M2.
 - **Measured tree (2026-12-14).** `apps/backend/src/modules/` has **16** modules including `tone-gate`;
   `apps/frontend/src/features/` has **15** features (no tone-gate feature yet). Prisma `PhaseGate`
   (`apps/backend/prisma/schema.prisma:273`) has `toneGatePassed` (`:283`) / `toneGatePassedAt`
   (`:284`); `GATE_THRESHOLDS` (`apps/backend/src/config/gate-thresholds.ts:31`) holds
   `TONE_GATE_MIN_CORRECT_PAIRS: 16`; `ROUTE_PATTERNS` declares `toneGateDrills` (`:36`) and
   `toneGateStatus` (`:37`). `toneGateAttempts` is not yet declared; no `/study` route exists.
-- **Two gated milestones.** **M1 Gate engine** = 29.1 dataset (`completed`), 29.2 field +
-  `GATE_THRESHOLDS` (`completed`), 29.3 scoring orchestrator (no fallback, `planned`), 29.4
-  `RequireToneGateGuard` + error contract + guest signed token (`completed`), 29.5 guest attempt budget
-  (`planned`). **M2 Gate surface + verification** = 29.6 gate wizard surface, 29.7 verification
-  artifact (`planned`).
+- **Two gated milestones.** **M1 Gate engine** = 29.1 dataset (`in-progress` — landed), 29.2 field +
+  `GATE_THRESHOLDS` (`in-progress` — landed), 29.3 scoring orchestrator (no fallback, `planned`), 29.4
+  `RequireToneGateGuard` + error contract + guest signed token (`in-progress` — landed), 29.5 guest
+  attempt budget (`planned`). **M2 Gate surface + verification** = 29.6 gate wizard surface, 29.7
+  verification artifact (`planned`).
 - **The lock is narrow and server-side.** `toneGatePassed` on the learner record (registered) plus a
   server-signed HttpOnly guest gate token; never a client flag. Only track-specific study queues are
   gated; browsing, reading, freeform practice and gate retry stay open. Epics 35/38 build the queues
@@ -114,7 +116,7 @@ The design brief and confirmed component list live in [design-spec.md](design-sp
 4. **Dataset ownership (owner-approved 2026-12-14; landed in 29-1).** Epic 29 owns the 20-item
    minimal-pair dataset (`content/seed/phase2/tone-gate-drills.json`, `gate-01`…`gate-20`; Prisma
    `ToneGateDrill`) as inert reference data; Epic 28 is not reopened.
-5. **Shared type alignment (closed in 29-2).** `packages/shared-types/src/index.ts:13-35` `PhaseGate`
+5. **Shared type alignment (closed in 29-2).** `packages/shared-types/src/index.ts:13-49` `PhaseGate`
    now carries optional additive `track?`, `toneGatePassed?`, `toneGatePassedAt?`; `isPhaseGate` is
    unchanged so existing fixtures stay valid.
 6. **Threshold (owner-approved 2026-12-14; landed in 29-2).**
@@ -271,20 +273,43 @@ must be declared in `ROUTE_PATTERNS` in the same commit that adds it. No study-q
 
 ## Code Review Outcome
 
+### Documentation pack review — REJECTED (2026-12-14)
+
 **REJECTED (2026-12-14)** — the documentation reviewer returned 7 findings against the Slice 0
-documentation pack: **1 high, 2 medium, 4 low**. All seven are fixed in this pass (2026-12-14). No
-code exists to review, so implementation review runs when the first M1 story is built (after
-34 → 31 → Q11).
+documentation pack: **1 high, 2 medium, 4 low**. All seven were fixed in that pass (2026-12-14).
 
 | #   | Severity | Finding                                                                                         | Resolution                                                                                                                              |
 | --- | -------- | ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
 | 1   | High     | Carry-forward claim not recorded in the receiving epics; open-decision TBD contradicted it      | Added `Incoming from Epic 29` to `docs/planning/epics/epic-35.md` and `epic-38.md` (2026-12-14); reconciled the TBD in the Epic 29 docs |
-| 2   | Medium   | Stale `packages/shared-types/src/index.ts` line range (`:13-32` vs actual `:13-35`) in 5 places | Updated all 5 citations to `:13-35`                                                                                                     |
+| 2   | Medium   | Stale `packages/shared-types/src/index.ts` line range (`:13-32` vs actual `:13-35`) in 5 places | Updated all 5 citations to `:13-35`; corrected to `:13-49` in the 2026-12-14 implementation-review fix pass                             |
 | 3   | Medium   | System-map claim and unrecorded `check:system-map` result                                       | Corrected wording (new leaves excluded by generator design) and recorded fresh check results                                            |
 | 4   | Low      | Template residue in the BR epic summary (PR/Branch line, scope-authority blockquote)            | Removed the PR/Branch line; moved the premise/baseline prose into `## Background`                                                       |
 | 5   | Low      | Leftover template severity placeholder in this table                                            | Replaced with the real review outcome and findings table                                                                                |
 | 6   | Low      | Story 29.0 verification table promised results; Doc Truth-Check boxes pre-ticked                | Re-ran the checks and recorded exact results; boxes ticked only for checks run and passing                                              |
 | 7   | Low      | Incomplete auth-guard baseline (missing `AuthGuard` and `auth-guard.shared.ts`)                 | Added `AuthGuard` and `auth-guard.shared.ts` to the measured baseline in the four affected docs                                         |
+
+### Implementation review — REJECTED (2026-12-14)
+
+**REJECTED (2026-12-14)** — the code reviewer returned **14 findings (1 high, 6 medium, 7 low)** against
+the landed non-scorer stories and their docs. The code fixes are committed in `684b9b8a`
+(29-1: drill-migration test, pipeline-counting test + validation entry, verify-seed-counts header,
+openapi `/v1/tone-gate/drills`) and `5d84b4a8` (29-4: record-cast removal, openapi
+`/v1/tone-gate/status`, header comments, `apps/backend/docs/api/README.md` 56 route paths); the
+documentation fixes are in `docs(epic-29): fix review truth-check findings` (this commit). Re-review is
+pending. The raw findings are grouped below by fix.
+
+| #   | Severity | Finding (grouped)                                                                                           | Resolution                                                                                                                                                                                                                             |
+| --- | -------- | ----------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | High     | AC honesty for 29-4: AC2 (queue half) and AC3 (issuance-on-pass) ticked though partially deferred           | Unticked AC2/AC3 as partially delivered; story status `in-progress` in BR + IMP; remaining work recorded (Epics 35/38; Story 29-3)                                                                                                     |
+| 2   | Medium   | AC honesty for 29-1: AC1 seeded-table count unverified (DB test skipped)                                    | Unticked AC1 as partially delivered; status `in-progress` in BR + IMP; DB-pending recorded alongside AC4                                                                                                                               |
+| 3   | Medium   | AC honesty for 29-2: AC1 "existing rows read `false`" while migration apply was unrun                       | Unticked AC1 as partially delivered; status `in-progress` in BR + IMP; migration apply recorded as pending                                                                                                                             |
+| 4   | Medium   | Stale `packages/shared-types/src/index.ts` `PhaseGate` range `:13-35` (now `:13-49`)                        | Updated every Epic 29 citation to `:13-49` (BR/IMP READMEs, design-spec, 29-2 stories); prior review-table row annotated                                                                                                               |
+| 5   | Medium   | Stale carry-forward in `epic-35.md` / `epic-38.md` ("Epic 29 ships the guard, blocked on 34 → 31 → Q11")    | Updated: guard, error contract, guest token and pass repository are in the tree (`b771b3b4`, fixes `5d84b4a8`); only 29-3 and 29-5 remain blocked                                                                                      |
+| 6   | Medium   | `Key Commit: TBD` in 8 story docs (BR + IMP for 29-0/29-1/29-2/29-4)                                        | Backfilled `11877874`, `b08577f4` (+ fix `684b9b8a`), `a5d1cbcf`, `b771b3b4` (+ fix `5d84b4a8`)                                                                                                                                        |
+| 7   | Medium   | `docs/coverage.md` tone-gate "no API spec" vs existing OpenAPI entries; `api/README.md` 56 paths unverified | Verified `docs/coverage.md` is generated (`collectBackendModules` `apiSpecModules` = auth/audio/health only) — re-ran generator, not hand-edited; verified `openapi.yaml` has 56 path items incl. both tone-gate routes and 16 modules |
+| 8   | Low      | System-map line counts disagreeing (460/326 vs 468/340)                                                     | Re-ran `npm run generate:system-map` and `npm run check:system-map`; recorded 460/326 in this README and the 29-0 IMP doc                                                                                                              |
+| 9   | Low      | Story 29-7 stale "BM-3 doc assertion (Vitest) — not run (blocked)"                                          | Updated to delivered by 29-0 (`apps/backend/scripts/__tests__/bm3-tone-gate-wording.test.ts`, 6 tests passed, 2026-12-14)                                                                                                              |
+| 10  | Low      | Stale Code Review Outcome note ("No code exists to review")                                                 | Replaced with the implementation-review outcome, fix commits and this resolution table (re-review pending)                                                                                                                             |
 
 ### Carry-forward (recorded, deliberately not fixed here)
 
@@ -309,10 +334,10 @@ code exists to review, so implementation review runs when the first M1 story is 
 The Phase 5 surface table in `.github/skills/phase-close-epic/SKILL.md` enumerates what must be
 re-verified at close. This epic is not closed; the current state of each surface is recorded below.
 
-| Surface                                | Outcome                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `docs/architecture.md`                 | updated 2026-12-14 — backend module count 15→16 (`tone-gate`) in the module list; `Last Updated` bumped. `apps/backend/docs/design.md` likewise updated (module tree + 16-module counts, `last-verified` bumped) to clear the system-map count-truth flag                                                                                                                                                                                                                                                                                 |
-| `README.md`, `apps/*/README.md`        | not updated — no user-facing or command change yet; re-check at close                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| `docs/knowledge-base/`, `docs/guides/` | none needed now — no >3h struggle or reusable pattern yet; the design spec is the extracted artifact; extract after M1 if warranted                                                                                                                                                                                                                                                                                                                                                                                                       |
-| `docs/coverage.md`, `docs/README.md`   | `npm run generate:system-map` exit 0 (emit complete: `docs/README.md` 460 lines, `docs/coverage.md` 326 lines); `npm run check:system-map` exit 0 — `System map CHECK PASS — docs/README.md + docs/coverage.md match sources`, `✓ no linkage/count-truth findings` (2026-12-14). By design the generator includes only the area-index READMEs and the `epic-24` / `epic-41` READMEs (`scripts/generate-system-map.mjs:146,153`; `docs/README.md:137,144`), so the Epic 29 BR/IMP leaves and design-spec are excluded, not added as leaves |
-| Epic + story docs                      | BR + IMP pairs created 2026-12-14; 29-0/29-1/29-2/29-4 `completed`, 29-3/29-5/29-6/29-7 `planned`; ACs ticked only for checks run; PR/Merge/Key Commit TBD; design spec + Phase 2 design gate recorded                                                                                                                                                                                                                                                                                                                                    |
+| Surface                                | Outcome                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `docs/architecture.md`                 | updated 2026-12-14 — backend module count 15→16 (`tone-gate`) in the module list; `Last Updated` bumped. `apps/backend/docs/design.md` likewise updated (module tree + 16-module counts, `last-verified` bumped) to clear the system-map count-truth flag                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `README.md`, `apps/*/README.md`        | not updated — no user-facing or command change yet; re-check at close                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `docs/knowledge-base/`, `docs/guides/` | none needed now — no >3h struggle or reusable pattern yet; the design spec is the extracted artifact; extract after M1 if warranted                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `docs/coverage.md`, `docs/README.md`   | `npm run generate:system-map` exit 0 (emit complete: `docs/README.md` 460 lines, `docs/coverage.md` 326 lines; re-run 2026-12-14); `npm run check:system-map` exit 0 — `System map CHECK PASS — docs/README.md + docs/coverage.md match sources`, `✓ no linkage/count-truth findings` (2026-12-14). By design the generator includes only the area-index READMEs and the `epic-24` / `epic-41` READMEs (`scripts/generate-system-map.mjs:146,153`; `docs/README.md:137,144`), so the Epic 29 BR/IMP leaves and design-spec are excluded, not added as leaves. The tone-gate "no API spec" coverage flag is generator-owned (`collectBackendModules` `apiSpecModules` = auth/audio/health, the per-module domain API files) even though `src/shared/docs/openapi.yaml` carries `GET /v1/tone-gate/drills` and `GET /v1/tone-gate/status`; it is not hand-edited |
+| Epic + story docs                      | BR + IMP pairs created 2026-12-14; 29-0 `completed`; 29-1/29-2/29-4 `in-progress` (implementation landed, remaining ACs unticked: 29-1 AC1/AC4 DB-pending, 29-2 AC1 DB-pending, 29-4 AC2 queue half Epics 35/38 and AC3 issuance-on-pass Story 29-3); 29-3/29-5/29-6/29-7 `planned`; ACs ticked only for checks run; Key Commit backfilled in all 8 story docs (fix commits `684b9b8a`, `5d84b4a8` recorded); PR/Merge TBD; design spec + Phase 2 design gate recorded                                                                                                                                                                                                                                                                                                                                                                                         |

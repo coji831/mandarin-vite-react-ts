@@ -1,6 +1,6 @@
 ---
 purpose: "Implementation spec for story 29.4 — RequireToneGateGuard, the TONE_GATE_REQUIRED error contract, guest signed gate token and the narrow-lock contract for Epics 35/38"
-status: completed
+status: in-progress
 last-verified: 2026-12-14
 type: story
 ---
@@ -9,7 +9,7 @@ type: story
 
 > **BR Reference:** [`docs/business-requirements/epic-29-shared-pinyin-tone-gate/story-29-4-require-tone-gate-guard.md`](../../business-requirements/epic-29-shared-pinyin-tone-gate/story-29-4-require-tone-gate-guard.md)
 > **Last Updated:** December 14, 2026
-> **Status:** completed — owner-approved guest token TTL/route decisions 2026-12-14
+> **Status:** in-progress — guard, error contract and guest token service landed 2026-12-14 (owner-approved guest token TTL/route decisions); remaining: AC2's queue half (Epics 35/38 study-queue routes) and AC3's issuance-on-pass cookie set (Story 29-3)
 
 ## Technical Scope
 
@@ -150,28 +150,31 @@ branch (`ToneGatePassRepository.isToneGatePassed`) are recorded; the inventory t
 
 ## Testing Implementation
 
-| Check                                                                                                                                                     | Result                                                                                                                                             |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `npx vitest run` on the 29-4 suite (`ToneGateTokenService`, `ToneGatePassRepository`, guard unit + HTTP, optional-auth coverage, `src/modules/tone-gate`) | 9 files, 63 tests passed, exit 0 (2026-12-14)                                                                                                      |
-| Registered without `toneGatePassed` → 403 `TONE_GATE_REQUIRED` (unit + HTTP)                                                                              | pass — exact `{ code, message }`; HTTP envelope `{ code, message, requestId }`                                                                     |
-| Registered with `toneGatePassed` → allowed                                                                                                                | pass — 200 `{ allowed: true, userId }`                                                                                                             |
-| Guest with valid signed token → allowed; tampered/expired → denied                                                                                        | pass — real token service; valid cookie 200; tampered/expired 403                                                                                  |
-| Client-supplied boolean/header/query/unsigned cookie never grants the pass                                                                                | pass — unit + HTTP denied 403                                                                                                                      |
-| Token claims/TTL: `scope: "tone_gate"`, `env`, 24 h (`86400`); wrong scope/env rejected                                                                   | pass — `ToneGateTokenService.test.ts` (7 tests)                                                                                                    |
-| Status endpoint both branches (`GET /v1/tone-gate/status`)                                                                                                | pass — controller unit tests + hermetic HTTP tests (registered 200 `{passed:true}`, guest cookie 200 `{passed:true}`, guest none `{passed:false}`) |
-| Guard coverage inventory (`optional-auth-coverage.test.ts`)                                                                                               | pass — 11 tests; `GET /v1/tone-gate/status` row added                                                                                              |
-| `npm run typecheck --workspace=@mandarin/backend`                                                                                                         | exit 0                                                                                                                                             |
-| `npx vitest run src/nest/shared/__tests__/shared-module.providers.test.ts src/nest/guards/__tests__/auth-guards.test.ts`                                  | 2 files, 21 tests passed, exit 0                                                                                                                   |
-| `npm test --workspace=@mandarin/shared-constants`                                                                                                         | 4 files, 25 tests passed, exit 0                                                                                                                   |
-| `npm run check:module-boundaries` / `npm run format:check:changed`                                                                                        | exit 0 / exit 0                                                                                                                                    |
-| Route matrix: study-queue gated, browse/read/freeform/retry stay open                                                                                     | open half pass (hermetic probe route 200 for unpassed guest); queue half closes with Epics 35/38 (contract documented)                             |
+| Check                                                                                                                                                     | Result                                                                                                                                                   |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npx vitest run` on the 29-4 suite (`ToneGateTokenService`, `ToneGatePassRepository`, guard unit + HTTP, optional-auth coverage, `src/modules/tone-gate`) | 9 files, 63 tests passed, exit 0 (2026-12-14)                                                                                                            |
+| Registered without `toneGatePassed` → 403 `TONE_GATE_REQUIRED` (unit + HTTP)                                                                              | pass — exact `{ code, message }`; HTTP envelope `{ code, message, requestId }`                                                                           |
+| Registered with `toneGatePassed` → allowed                                                                                                                | pass — 200 `{ allowed: true, userId }`                                                                                                                   |
+| Guest with valid signed token → allowed; tampered/expired → denied                                                                                        | pass — real token service; valid cookie 200; tampered/expired 403                                                                                        |
+| Client-supplied boolean/header/query/unsigned cookie never grants the pass                                                                                | pass — unit + HTTP denied 403                                                                                                                            |
+| Token claims/TTL: `scope: "tone_gate"`, `env`, 24 h (`86400`); wrong scope/env rejected                                                                   | pass — `ToneGateTokenService.test.ts` (7 tests)                                                                                                          |
+| Status endpoint both branches (`GET /v1/tone-gate/status`)                                                                                                | pass — controller unit tests + hermetic HTTP tests (registered 200 `{passed:true}`, guest cookie 200 `{passed:true}`, guest none `{passed:false}`)       |
+| Guard coverage inventory (`optional-auth-coverage.test.ts`)                                                                                               | pass — 11 tests; `GET /v1/tone-gate/status` row added                                                                                                    |
+| `npm run typecheck --workspace=@mandarin/backend`                                                                                                         | exit 0                                                                                                                                                   |
+| `npx vitest run src/nest/shared/__tests__/shared-module.providers.test.ts src/nest/guards/__tests__/auth-guards.test.ts`                                  | 2 files, 21 tests passed, exit 0                                                                                                                         |
+| `npm test --workspace=@mandarin/shared-constants`                                                                                                         | 4 files, 25 tests passed, exit 0                                                                                                                         |
+| `npm run check:module-boundaries` / `npm run format:check:changed`                                                                                        | exit 0 / exit 0                                                                                                                                          |
+| Route matrix: study-queue gated, browse/read/freeform/retry stay open                                                                                     | open half pass (hermetic probe route 200 for unpassed guest); queue half closes with Epics 35/38 (contract documented) — AC2 remains partially delivered |
+| Fix pass `5d84b4a8`                                                                                                                                       | record casts removed; `GET /v1/tone-gate/status` added to OpenAPI; header comments added                                                                 |
 
 ## Implementation Status
 
-- **Status**: completed
+- **Status**: in-progress — implementation landed 2026-12-14; remaining: AC2's queue half (Epics
+  35/38 study-queue routes adopt the guard) and AC3's issuance-on-pass cookie set (Story 29-3).
 - **PR**: TBD
 - **Merge Date**: TBD
-- **Key Commit**: TBD — `feat(story-29-4): add RequireToneGateGuard and guest gate token` (hash backfilled from git history)
+- **Key Commit**: b771b3b4 — `feat(story-29-4): add RequireToneGateGuard and guest gate token`;
+  fixes `5d84b4a8` — `fix(story-29-4): drop record casts, add status openapi and comments`
 
 > **Note:** PR / Merge Date stay literal `TBD` until the epic ships as one PR; Key Commit is backfilled
 > from git history.

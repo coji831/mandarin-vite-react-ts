@@ -67,9 +67,13 @@ and the band test.
   track-specific study-queue routes apply `RequireToneGateGuard`; browsing, reading, freeform practice
   and gate retry stay open.
 - Guard contract: a registered learner is checked against `PhaseGate.toneGatePassed`; a guest presents
-  a server-signed, HttpOnly gate token; a deny returns `TONE_GATE_REQUIRED`. Epic 29 ships the guard
-  (blocked on 34 → 31 → Q11); this epic does not build it.
-- Epic 29's AC1 queue-half integration test closes with this epic's first study-queue route.
+  a server-signed, HttpOnly gate token; a deny returns `TONE_GATE_REQUIRED`. The guard is **already in
+  the tree** (Story 29-4, landed 2026-12-14 in `b771b3b4`, fixes `5d84b4a8`): `RequireToneGateGuard`,
+  `TONE_GATE_REQUIRED` error contract, `ToneGateTokenService` and `ToneGatePassRepository`; this epic
+  adopts it and does not build it. Only Story 29-3 (scoring orchestrator) and Story 29-5 (guest
+  attempt budget) remain blocked on 34 → 31 → Q11.
+- Epic 29's queue-half route-matrix check (Story 29-4 AC2) closes with this epic's first study-queue
+  route.
 
 ---
 
