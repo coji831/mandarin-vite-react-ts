@@ -329,6 +329,7 @@ function runPhase2Checks(): Record<string, number> {
     { name: "demo-passages.json", canBeEmpty: false },
     { name: "component-entries.json", canBeEmpty: true },
     { name: "character-components.json", canBeEmpty: true },
+    { name: "tone-gate-drills.json", canBeEmpty: false },
   ];
 
   const phase2EntryCounts: Record<string, number> = {};
@@ -979,7 +980,7 @@ async function runPhase3Checks(phase2Counts: Record<string, number>): Promise<vo
  * (grammar-patterns 21, character-tags 100, word-tags 200, quiz-formats 40)
  * without hand-editing `manifest.json`.
  */
-function countManifestEntries(data: unknown): number {
+export function countManifestEntries(data: unknown): number {
   if (Array.isArray(data)) return data.length;
   if (!data || typeof data !== "object") return 0;
   let max = 0;
@@ -1176,7 +1177,12 @@ async function main(): Promise<void> {
   process.exit(totalFailed > 0 ? 1 : 0);
 }
 
-main().catch((e: Error) => {
-  console.error(`\n  ❌ Script failed: ${e.message}`);
-  process.exit(1);
-});
+// Only run the CLI when executed directly (not when imported by tests).
+const isMain =
+  !!process.argv[1] && path.resolve(process.argv[1]).toLowerCase() === __filename.toLowerCase();
+if (isMain) {
+  main().catch((e: Error) => {
+    console.error(`\n  ❌ Script failed: ${e.message}`);
+    process.exit(1);
+  });
+}
