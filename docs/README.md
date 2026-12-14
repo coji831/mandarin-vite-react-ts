@@ -29,7 +29,7 @@ graph TD
 - **State:** Context + reducers + shared Zustand stores (`userStore`, `uiStore`, `hubStore`) plus feature stores (mnemonic, quizSession, reading, audio).
 - **Epics:** ratified roadmap + decision records in [planning](planning/) · archived back-catalog in [archive](business-requirements/archive/README.md).
 - **Ratified decisions:** BM-1 business model · epic plan 25–40 + OI-1…OI-10 · D1/D7 (NestJS 11 shell-swap) · ADR-001…005 design ADRs · ADR-006 `proposed`. Full list in `.github/decision-log.json`.
-- **Design system:** `DESIGN.md` tokens machine-linted (`green`) · component registry `green` (`check:registry-stories` green) · page inventory **13/18 conform · 5/18 diverges** — the living divergence tracker.
+- **Design system:** `DESIGN.md` tokens machine-linted (`green`) · component registry `green` (`check:registry-stories` green) · page inventory **18/20 conform · 2/20 diverges** — the living divergence tracker.
 - **Gates:** canonical two-tier gate tables in the `quality-gates-tier-1` / `quality-gates-tier-2` skills; local solo-dev gates (`check:registry-stories`, `check:page-inventory`, `design-audit`).
 
 ## What are you here for?
@@ -52,10 +52,10 @@ The per-class status vocabulary lives in
 
 ---
 
-**Last Updated:** August 24, 2026
+**Last Updated:** December 14, 2026
 
 <!-- system-map:generated -->
-<!-- generated 2026-12-14 by scripts/generate-system-map.mjs — DO NOT EDIT; run `npm run generate:system-map` -->
+<!-- generated 2026-12-15 by scripts/generate-system-map.mjs — DO NOT EDIT; run `npm run generate:system-map` -->
 
 ## The tree
 

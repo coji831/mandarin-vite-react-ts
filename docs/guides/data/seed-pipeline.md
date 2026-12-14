@@ -76,7 +76,6 @@ inert `ToneGateDrill` dataset.
 | 23    | `CharacterComponent`      | 15,742            | → `Character` + `Component`            | SeedCheckpoint rebuild               |
 | 24    | `PhoneticCluster`         | 12                | → `Component`                          | hash-gate diff                       |
 | 25    | `PhoneticClusterMember`   | 254               | → `PhoneticCluster` + `Character`      | SeedCheckpoint rebuild               |
-| 34    | Study tags 🆕             | 100 / 200 / 100   | → `Character` + `Word`                 | validate-then-flag (idempotent)      |
 | 26    | Test users                | 2                 | none                                   | dev only (upsert)                    |
 | 27 🆕 | `GrammarPattern`          | 21                | none                                   | hash-gate diff (+ `content_version`) |
 | 28 🆕 | `GrammarExample`          | 63                | → `GrammarPattern.content_id`          | hash-gate diff (+ `content_version`) |
@@ -84,6 +83,8 @@ inert `ToneGateDrill` dataset.
 | 30 🆕 | `Chengyu`                 | 55                | none                                   | hash-gate diff (+ `content_version`) |
 | 31 🆕 | `ChengyuExample`          | 55                | → `Chengyu.content_id`                 | hash-gate diff (+ `content_version`) |
 | 32 🆕 | `ChengyuRelation`         | 18                | → `Chengyu.content_id` (both)          | hash-gate diff (+ `content_version`) |
+| 33 🆕 | `metadata.quizFormats` (curated quiz banks) | 40 items / 4 formats | → `GrammarExample` + `Character` (anchor rows) | canonical-JSON diff (idempotent) |
+| 34 🆕 | Study tags                | 100 / 200 / 100   | → `Character` + `Word`                 | validate-then-flag (idempotent)      |
 
 > **New reference tables (steps 2–6)** back the refactored read sites:
 >
@@ -120,7 +121,7 @@ inert `ToneGateDrill` dataset.
 > deterministic content diff — see §3. Steady-state re-runs make **0 writes**
 > to every content table (~8s total).
 
-> **Post-seed FK validation (post-seed verification, after step 32):** Step 17
+> **Post-seed FK validation (post-seed verification, after step 34):** Step 17
 > (`CharacterRadical`) is the only step whose foreign key was created `NOT VALID`
 > (migration `20260731045648_add_reference_tables`) — `Radical` is empty at
 > migration time, so a validated FK would fail on the 2,798 pre-existing rows.
