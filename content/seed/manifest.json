@@ -80,8 +80,8 @@
       "sha256": "d2d3feea4a8a3ab3d098a2fd7ca7e54c44a61c879dd010b8f659ccc4e790ceea"
     },
     "pinyin-phonemes.json": {
-      "entries": 50,
-      "sha256": "f12d3777942024fa9c4eefa4a66c74f82934332b5e6221e9dab26ed2d774c30f"
+      "entries": 59,
+      "sha256": "ee7a9c6c59f1b79933de90d06a5d00a61178d05f097dc4c41d49d89f6cbca88c"
     },
     "pinyin-syllables.json": {
       "entries": 2045,

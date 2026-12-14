@@ -27,9 +27,9 @@ describe.skipIf(!db.available)("FoundationsService.getPinyinTonesPool (integrati
   it("builds the pool from the reference tables (all-in-DB)", async () => {
     const pool = await service.getPinyinTonesPool();
 
-    // PinyinPhoneme: 18 initials + 32 finals
-    expect(pool.initials.length).toBe(18);
-    expect(pool.finals.length).toBe(32);
+    // PinyinPhoneme: 21 initials + 38 finals
+    expect(pool.initials.length).toBe(21);
+    expect(pool.finals.length).toBe(38);
     // Tone: 5 rows (tn_0..tn_4)
     expect(pool.toneInfo.length).toBe(5);
     // TonePair: 6 rows, ToneRule: 3 rows (from tone-reference.json)
@@ -66,5 +66,22 @@ describe.skipIf(!db.available)("FoundationsService.getPinyinTonesPool (integrati
     const finA = pool.finals.find((f) => f.pinyin === "a");
     expect(finA).toBeDefined();
     expect(["simple", "compound"]).toContain(finA!.type);
+  });
+
+  it("includes the nine phonemes added by Story 28.8", async () => {
+    const pool = await service.getPinyinTonesPool();
+
+    for (const pinyin of ["c", "s", "z"]) {
+      expect(
+        pool.initials.some((i) => i.pinyin === pinyin),
+        `initial ${pinyin}`,
+      ).toBe(true);
+    }
+    for (const pinyin of ["er", "üan", "ün", "ueng", "ê", "-i"]) {
+      expect(
+        pool.finals.some((f) => f.pinyin === pinyin),
+        `final ${pinyin}`,
+      ).toBe(true);
+    }
   });
 });

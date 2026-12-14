@@ -148,8 +148,8 @@ model Tone {
   @@index([number])
 }
 
-// ── PinyinPhoneme: initials + finals reference (50 rows) ──
-// Initials: 18, Finals: 32. Rows carry phonemeType ("initial" | "final").
+// ── PinyinPhoneme: initials + finals reference (59 rows) ──
+// Initials: 21, Finals: 38. Rows carry phonemeType ("initial" | "final").
 model PinyinPhoneme {
   id                 String  @id // "init_b" | "fin_a"
   pinyin             String
