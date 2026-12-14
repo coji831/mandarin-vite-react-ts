@@ -1,6 +1,6 @@
 ---
 purpose: "Implementation spec for story 29.2 — PhaseGate.toneGatePassed/toneGatePassedAt migration, GATE_THRESHOLDS tone-gate constant and shared PhaseGate type alignment"
-status: planned
+status: completed
 last-verified: 2026-12-14
 type: story
 ---
@@ -9,7 +9,7 @@ type: story
 
 > **BR Reference:** [`docs/business-requirements/epic-29-shared-pinyin-tone-gate/story-29-2-tone-gate-field-and-thresholds.md`](../../business-requirements/epic-29-shared-pinyin-tone-gate/story-29-2-tone-gate-field-and-thresholds.md)
 > **Last Updated:** December 14, 2026
-> **Status:** planned — blocked on 34 → 31 → Q11
+> **Status:** completed — owner-approved threshold 2026-12-14
 
 ## Technical Scope
 
@@ -26,36 +26,43 @@ no tone-gate key.
 **Files:**
 
 - `apps/backend/prisma/schema.prisma` — update: `toneGatePassed Boolean @default(false)`,
-  `toneGatePassedAt DateTime?` on `PhaseGate`
-- `apps/backend/prisma/migrations/<timestamp>_add_tone_gate_passed/migration.sql` — **NEW**:
-  hand-written migration (the repo's migration practice; path fixed at implementation)
-- `apps/backend/src/config/gate-thresholds.ts` — update: tone-gate threshold constant(s); value TBD
-- `packages/shared-types/src/index.ts` — update: add `track`, `toneGatePassed` (and
-  `toneGatePassedAt` if exposed) to `PhaseGate`
-- tests for the default value and the constant read — **NEW** (paths fixed at implementation)
+  `toneGatePassedAt DateTime?` on `PhaseGate` (as built)
+- `apps/backend/prisma/migrations/20261214122000_add_tone_gate_passed/migration.sql` — **NEW**:
+  hand-written additive migration (header + commented reversal)
+- `apps/backend/src/config/gate-thresholds.ts` — update: `TONE_GATE_MIN_CORRECT_PAIRS: 16`
+  (owner-approved 2026-12-14); six existing constants unchanged
+- `packages/shared-types/src/index.ts` — update: optional additive `track`, `toneGatePassed`,
+  `toneGatePassedAt` on `PhaseGate`; `isPhaseGate` unchanged
+- `apps/backend/src/modules/tone-gate/__tests__/tone-gate-config.test.ts` — **NEW**: 8 tests for the
+  threshold, schema/migration defaults, shared type and ignored client-supplied boolean
 
 ## Implementation Details
 
-### Schema delta (planned)
+### Schema delta (as built)
 
 | Model       | Field              | Type      | Default | Purpose                                         |
 | ----------- | ------------------ | --------- | ------- | ----------------------------------------------- |
 | `PhaseGate` | `toneGatePassed`   | Boolean   | `false` | server-side gate pass (BM-3 `tone_gate_passed`) |
 | `PhaseGate` | `toneGatePassedAt` | DateTime? | null    | when the pass was recorded (audit/ordering)     |
 
-Written only by the gate orchestrator (Story 29.3); never set from a client request body.
+Written only by the gate orchestrator (Story 29.3); never set from a client request body. The
+hand-written migration is additive-only and the default `false` means every existing row reads
+unpassed without a backfill.
 
-### Threshold constant (planned)
+### Threshold constant (as built)
 
 `GATE_THRESHOLDS` is the single home for the threshold ("no magic numbers in service code" — the
-file's own contract). The tone-gate constant name and **value** are fixed at BR time — the value is an
-open owner decision and is **TBD** here.
+file's own contract). **Owner-approved 2026-12-14:**
+`GATE_THRESHOLDS.TONE_GATE_MIN_CORRECT_PAIRS = 16` (16 of 20 = 80%); pass rule
+`correctPairs >= threshold`. The six existing phase-gate constants are unchanged.
 
-### Shared type alignment (planned)
+### Shared type alignment (as built)
 
-`PhaseGate` in `packages/shared-types/src/index.ts` gains the fields it is missing relative to the
-Prisma model for the gate: `track` and `toneGatePassed` (and the timestamp if exposed). Additive only;
-the guest sentinel (`createGuestPhaseGate()` → `id: "guest-unlocked"`, `isGuest: true`) stays valid.
+`PhaseGate` in `packages/shared-types/src/index.ts` gains the fields it was missing relative to the
+Prisma model for the gate: `track?: string | null`, `toneGatePassed?: boolean`,
+`toneGatePassedAt?: string | null`. Additive/optional only, so `isPhaseGate` and the existing
+~15 fixture literals need no churn; the guest sentinel (`createGuestPhaseGate()` →
+`id: "guest-unlocked"`, `isGuest: true`) stays valid.
 
 ## Architecture Integration
 
@@ -74,19 +81,29 @@ packages/shared-types PhaseGate  ──consumed by──►  frontend + backend 
 (`schema.prisma:259`) while `packages/shared-types/src/index.ts:13-35` does not, and neither has a
 tone-gate field. **Solution:** Story 29.2 aligns the shared type additively (`track`,
 `toneGatePassed`, optional timestamp) so the gate field and the track field the router uses share one
-shape.
+shape without fixture churn.
 
 **Problem:** BM-3 names `tone_gate_passed` while the TypeScript/Prisma convention is camelCase.
 **Solution:** the Prisma field is `toneGatePassed` (camelCase model field); the docs use the BM-3 name
 when quoting BM-3 and the code name when describing code.
 
+**Problem:** the threshold value was an open owner decision. **Solution:** the owner fixed
+`TONE_GATE_MIN_CORRECT_PAIRS = 16` on 2026-12-14; it is recorded once in `GATE_THRESHOLDS` and pinned
+by the test.
+
+**Problem:** `prisma migrate dev` refuses on this repo and there is no test DB here to apply the
+migration. **Solution:** the migration is hand-written additive SQL with a commented reversal and
+validated by `npx prisma validate` + the schema/migration assertion test; live apply stays deferred to
+an environment with a test database.
+
 ### Doc Truth-Check
 
 - [x] Endpoints match `ROUTE_PATTERNS` in `packages/shared-constants/src/index.js` (path + verb copied
-      verbatim) — no route added; `ROUTE_PATTERNS` unchanged
-- [x] Feature/module/component names verified against `apps/backend/src/modules/` and
-      `apps/frontend/src/features/` — `PhaseGate` is in `apps/backend/prisma/schema.prisma`; config in
-      `apps/backend/src/config/gate-thresholds.ts`; no module named
+      verbatim) — no route added; `ROUTE_PATTERNS` unchanged by this story
+- [x] Feature/module/component names verified against `apps/backend/src/modules/` (16 modules) and
+      `apps/frontend/src/features/` (15 features) — `PhaseGate` is in
+      `apps/backend/prisma/schema.prisma`; config in `apps/backend/src/config/gate-thresholds.ts`; tests
+      in the existing `tone-gate` module
 - [x] Data source (static JSON vs Postgres/API) matches the backing service/repository code — Postgres
       `PhaseGate` via Prisma; threshold from the TS config constant
 - [x] All relative markdown links resolve
@@ -94,12 +111,26 @@ when quoting BM-3 and the code name when describing code.
 
 ## Testing Implementation
 
-Planned verification (not yet run — blocked on 34 → 31 → Q11):
+| Check                                                                                           | Result                                                                                                                                  |
+| ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `npx vitest run src/modules/tone-gate/__tests__/tone-gate-config.test.ts` (from `apps/backend`) | 1 file, 8 tests passed, exit 0 (2026-12-14)                                                                                             |
+| `npx prisma validate` (from `apps/backend`)                                                     | exit 0 — schema valid                                                                                                                   |
+| `npx prisma generate` (from `apps/backend`)                                                     | exit 0 — Prisma Client v7.8.0 regenerated with the new `PhaseGate` fields                                                               |
+| `npm run typecheck --workspace=@mandarin/backend`                                               | exit 0                                                                                                                                  |
+| `npx tsc --noEmit -p tsconfig.json` (from `packages/shared-types`)                              | exit 0 — shared `PhaseGate` type-checks; type test passes                                                                               |
+| `npm run typecheck:prisma --workspace=@mandarin/backend`                                        | exit 2 — pre-existing unrelated failure `prisma/seed.ts(595,50)` (`loadJson<any>` → `CharacterTagsFile`); no new error from this change |
+| Test: default `false` + migration SQL additive/reversal                                         | pass — schema block regex + migration assertions in the 8-test file                                                                     |
+| Test: threshold read from `GATE_THRESHOLDS` (single home, value 16)                             | pass — threshold + six legacy constants pinned                                                                                          |
+| Test: client-supplied `toneGatePassed` is ignored by the existing update path                   | pass — repository payload asserted without `toneGatePassed`/`toneGatePassedAt`                                                          |
+| Migration applies; existing `PhaseGate` rows read `false` (DB)                                  | **skipped** — no test DATABASE_URL; `prisma migrate dev` refuses on this repo (hand-written migration)                                  |
+| `npm run check:module-boundaries` / `npm run format:check:changed`                              | exit 0 / exit 0                                                                                                                         |
 
-| Check                                                               | Result            |
-| ------------------------------------------------------------------- | ----------------- |
-| `npx prisma validate`                                               | not run (blocked) |
-| Migration applies; existing `PhaseGate` rows read `false`           | not run (blocked) |
-| Test: client-supplied `toneGatePassed` is ignored                   | not run (blocked) |
-| Test: threshold read from `GATE_THRESHOLDS` (no literal in service) | not run (blocked) |
-| Shared `PhaseGate` type-check passes                                | not run (blocked) |
+## Implementation Status
+
+- **Status**: completed
+- **PR**: TBD
+- **Merge Date**: TBD
+- **Key Commit**: TBD — `feat(story-29-2): add toneGatePassed field and tone-gate thresholds` (hash backfilled from git history)
+
+> **Note:** PR / Merge Date stay literal `TBD` until the epic ships as one PR; Key Commit is backfilled
+> from git history.
