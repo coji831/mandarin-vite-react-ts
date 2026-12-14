@@ -1,11 +1,56 @@
 ---
 purpose: "HSK 1-2 + Top 200 dataset — re-tag and complete the existing corpus to the pack's dataset definition. Carries MVP-02."
 status: ratified
-last-verified: 2026-12-12
+last-verified: 2026-12-14
 type: planning
 ---
 
 # Epic 28 — HSK 1-2 + Top 200 Dataset _(Sprint 1-2, Foundation)_
+
+> **Measured premise corrected 2026-12-14 — four of this epic's six headline numbers describe the
+> syllabus or have no source in the tree; the other two (100 writing flags, 200 casual ranks) are already
+> true in the corpus.** The Goal and boundary below were re-measured on 2026-12-14 against the phase-2
+> seed and the schema: `content/seed/phase2/word-hsk-levels.json` holds 11,042 `WordHskLevel` rows with
+> **1,261 already tagged L1–L2** (497 + 764); `content/seed/phase2/character-hsk-levels.json` labels
+> 2,971 characters, **599 of them L1–L2** (300 + 299); `content/seed/phase2/character-tags.json` already
+> carries **exactly 100** writing-subset ids and `content/seed/phase2/word-tags.json` already populates
+> `casualSpokenRank` for **200** rows; `content/seed/phase2/grammar-patterns.json` holds **21**
+> `GrammarPattern` rows — L1 8 · L2 8 · L3 2 · L4 3 — every one HSK-tagged;
+> `content/seed/phase2/pinyin-phonemes.json` holds **50** rows (18 initials + 32 finals) and **no `io`
+> row**; `content/seed/phase2/pinyin-syllables.json` holds **2,045** syllables. `audioAssetUri` appears
+> nowhere in `apps/backend/prisma/schema.prisma`, the seed or the code, and `Character` carries **no**
+> `@@index([frequencyRank])` — the only such index is on `Word` (`schema.prisma:475`). The owner settled
+> six decisions on those measurements:
+>
+> - **D1 — HSK 1–2 words are a floor of ≥500**, asserted over the **1,261 existing L1–L2 `WordHskLevel`
+>   junction rows**, not an exact target of 500. Decided 2026-12-14 (owner).
+> - **D2 — recognition characters are a floor of ≥371**, asserted over the **599 labelled L1–L2
+>   characters**; no recognition column exists and none is added. Decided 2026-12-14 (owner).
+> - **D3 — the 148 grammar figure is withdrawn.** The tree holds **21** `GrammarPattern` rows, all
+>   HSK-tagged, in `content/seed/phase2/grammar-patterns.json`; the 148 is `deferred` to **Epic 35 —
+>   HSK 1–2 grammar authoring (recorded 2026-12-14)**. Decided 2026-12-14 (owner).
+> - **D4 — no `audioAssetUri` column is added.** The Top 200 resolve to audio through the existing
+>   `ttsAudio: "/v1/tts"` reference (`packages/shared-constants/src/index.js:9`), asserted in the
+>   verification artifact. Decided 2026-12-14 (owner).
+> - **D5 — phonemes go 50 → 59 by adding nine rows** (c, s, z; er, üan, ün, ueng, ê, apical-i); **`io`
+>   never existed**, so AC6's "dropping `io`" clause is withdrawn. `PinyinSyllable` parity is measured by
+>   query — the 2,045 rows are not regenerated. Decided 2026-12-14 (owner).
+> - **D6 — the `Character` `@@index([frequencyRank])` migration is in scope** as the epic's one
+>   migration; Core-300 stays an artifact query. Decided 2026-12-14 (owner).
+>
+> How the seven rough ACs read now — every number stays in place and nothing is renumbered: **AC1** and
+> **AC2** survive as **floors** (AC1 asserts coverage over ≥500 of the 1,261 junction rows and reports
+> the 21,715-row junction total; AC2 keeps the 100 writing flags exact and guarded, drawn from a **≥371**
+> floor over the 599 labelled characters, with the citation as the work); **AC3** keeps its rank
+> invariants and its audio half becomes the existing `ttsAudio` reference, never a column; **AC4** is the
+> **21** patterns, HSK-tagged and queryable by level, with the 148 withdrawn; **AC5** is unchanged;
+> **AC6** is 59 by nine-row addition, the `io` clause withdrawn and syllable parity measured rather than
+> regenerated; **AC7** is unchanged — the index migration plus Core-300 as a query. The body below stands
+> as the original plan.
+>
+> **Scope record:** [`docs/business-requirements/epic-28-hsk-dataset/README.md`](../../business-requirements/epic-28-hsk-dataset/README.md)
+> carries the D1–D6 decisions, the A1–A15 measurement table and the deferral table, and it **supersedes
+> the rough ACs in this file** — read it for the resolved expectation behind each AC above.
 
 **Goal:** the corpus already has 82 MB of words, characters, radicals, strokes, pinyin, grammar and
 chengyu. This epic makes it _answer the pack's questions_: 500 HSK 1-2 words, 371 recognition characters,

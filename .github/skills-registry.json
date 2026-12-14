@@ -123,7 +123,7 @@
       "phase": null,
       "family": "workflow",
       "path": ".github/skills/quality-gates-tier-1/SKILL.md",
-      "trigger": "Tier 1 gates: the five commands every code change runs, and what each counts",
+      "trigger": "Tier 1 gates: the commands every code change runs, and what each counts",
       "when": "Before every commit, and while working to see whether a change is still clean.",
       "ideal_bytes": 2000,
       "budget_bytes": 2200,

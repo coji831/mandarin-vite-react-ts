@@ -1,7 +1,7 @@
 
 
 <!-- coverage:generated -->
-<!-- generated 2026-12-13 by scripts/generate-system-map.mjs — DO NOT EDIT; run `npm run generate:system-map` -->
+<!-- generated 2026-12-14 by scripts/generate-system-map.mjs — DO NOT EDIT; run `npm run generate:system-map` -->
 
 # Coverage Ledger (generated)
 
@@ -20,7 +20,7 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 | A7 Content / Data | 0 | 9 | 0 | 9 | 9 |
 | A8 Infra | 1 | 2 | 0 | 3 | 4 |
 | A9 Tooling / Scripts | 0 | 2 | 0 | 2 | 2 |
-| A10 Agentic / Dev-Flow | 41 | 9 | 0 | 50 | 50 |
+| A10 Agentic / Dev-Flow | 42 | 8 | 0 | 50 | 50 |
 
 
 <a id="a1"></a>
@@ -175,7 +175,7 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 
 <a id="a10"></a>
 
-## A10 — Agentic / Dev-Flow (50)  ·  score 41/50 documented · 9 partial · 0 undocumented
+## A10 — Agentic / Dev-Flow (50)  ·  score 42/50 documented · 8 partial · 0 undocumented
 
 | Unit | Code | Doc | Status | Debt | Gate |
 | --- | --- | --- | --- | --- | --- |
@@ -224,7 +224,7 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 | conventions/backend | ✅ | docs/guides/conventions/backend.md | **partial** ⚠️ review (last-verified 2026-09-03 > 6 weeks) | — | check:system-map |
 | conventions/data-import-scripts | ✅ | docs/guides/conventions/data-import-scripts.md | **partial** ⚠️ review (last-verified 2026-07-24 > 6 weeks) | — | check:system-map |
 | conventions/frontend | ✅ | docs/guides/conventions/frontend.md | **partial** ⚠️ review (last-verified 2026-08-18 > 6 weeks) | — | check:system-map |
-| conventions/git | ✅ | docs/guides/conventions/git.md | **partial** ⚠️ review (last-verified 2026-08-02 > 6 weeks) | — | check:system-map |
+| conventions/git | ✅ | docs/guides/conventions/git.md | documented | — | check:system-map |
 | conventions/naming-standards | ✅ | docs/guides/conventions/naming-standards.md | **partial** ⚠️ review (last-verified 2026-06-08 > 6 weeks) | — | check:system-map |
 | conventions/security | ✅ | docs/guides/conventions/security.md | **partial** ⚠️ review (last-verified 2026-06-07 > 6 weeks) | — | check:system-map |
 | conventions/state-management | ✅ | docs/guides/conventions/state-management.md | **partial** ⚠️ review (last-verified 2026-06-03 > 6 weeks) | — | check:system-map |
@@ -303,13 +303,12 @@ Priority: (1) shipped + `undocumented` → (2) `partial` with declared gaps → 
 | 64 | conventions/backend | A10 | docs/guides/conventions/backend.md | — | — |
 | 65 | conventions/data-import-scripts | A10 | docs/guides/conventions/data-import-scripts.md | — | — |
 | 66 | conventions/frontend | A10 | docs/guides/conventions/frontend.md | — | — |
-| 67 | conventions/git | A10 | docs/guides/conventions/git.md | — | — |
-| 68 | conventions/naming-standards | A10 | docs/guides/conventions/naming-standards.md | — | — |
-| 69 | conventions/security | A10 | docs/guides/conventions/security.md | — | — |
-| 70 | conventions/state-management | A10 | docs/guides/conventions/state-management.md | — | — |
-| 71 | dev-flow-visualization.html | A10 | docs/guides/dev-flow-visualization.html | — | — |
-| 72 | /learn | A2 | docs/guides/design/page-archetypes.md | — | — |
-| 73 | /learn/basic | A2 | — | — | — |
+| 67 | conventions/naming-standards | A10 | docs/guides/conventions/naming-standards.md | — | — |
+| 68 | conventions/security | A10 | docs/guides/conventions/security.md | — | — |
+| 69 | conventions/state-management | A10 | docs/guides/conventions/state-management.md | — | — |
+| 70 | dev-flow-visualization.html | A10 | docs/guides/dev-flow-visualization.html | — | — |
+| 71 | /learn | A2 | docs/guides/design/page-archetypes.md | — | — |
+| 72 | /learn/basic | A2 | — | — | — |
 
 ## Flags
 
@@ -337,7 +336,6 @@ Priority: (1) shipped + `undocumented` → (2) `partial` with declared gaps → 
 - ⚠️ A10 conventions/backend: review (2026-09-03 > 6 weeks)
 - ⚠️ A10 conventions/data-import-scripts: review (2026-07-24 > 6 weeks)
 - ⚠️ A10 conventions/frontend: review (2026-08-18 > 6 weeks)
-- ⚠️ A10 conventions/git: review (2026-08-02 > 6 weeks)
 - ⚠️ A10 conventions/naming-standards: review (2026-06-08 > 6 weeks)
 - ⚠️ A10 conventions/security: review (2026-06-07 > 6 weeks)
 - ⚠️ A10 conventions/state-management: review (2026-06-03 > 6 weeks)

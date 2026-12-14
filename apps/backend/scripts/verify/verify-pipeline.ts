@@ -20,6 +20,7 @@ import crypto from "crypto";
 import { fileURLToPath } from "url";
 import { writeJsonAtomic } from "../utils.js";
 import { checkRepresentativeInvariant } from "./representative-invariant.js";
+import { checkHskWordCharacterCoverage, HSK_COVERAGE_FLOOR } from "./word-character-coverage.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -917,6 +918,50 @@ async function runPhase3Checks(phase2Counts: Record<string, number>): Promise<vo
       "P3: representativeRank invariant (one rank-0 + contiguous 0..n per syllable)",
       `DB query failed: ${(e as Error).message}`,
     );
+  }
+
+  // HSK 1-2 word -> character coverage against the DB: every HSK 1-2 word has
+  // WordCharacter rows and every glyph of its simplified form resolves to a
+  // Character.glyph. Verdict: FAIL on any violation or below the >=500 floor.
+  try {
+    const hskWordLevels = await prisma.wordHskLevel.findMany({
+      where: { hskLevel: { in: [1, 2] } },
+      select: { wordId: true, hskLevel: true },
+    });
+    const hskWordIds = [...new Set(hskWordLevels.map((r) => r.wordId))];
+
+    const words = await prisma.word.findMany({
+      where: { id: { in: hskWordIds } },
+      select: { id: true, simplified: true },
+    });
+    const wordCharacters = await prisma.wordCharacter.findMany({
+      where: { wordId: { in: hskWordIds } },
+      select: { wordId: true, characterId: true },
+    });
+    const characterIds = [...new Set(wordCharacters.map((wc) => wc.characterId))];
+    const characters = await prisma.character.findMany({
+      where: { id: { in: characterIds } },
+      select: { id: true, glyph: true },
+    });
+
+    const coverage = checkHskWordCharacterCoverage({
+      hskWordLevels,
+      words,
+      wordCharacters,
+      characters,
+    });
+    const checkName = "P3: HSK 1-2 word→character coverage";
+    if (coverage.ok) {
+      pass(
+        3,
+        checkName,
+        `DB: ${coverage.coveredWords.toLocaleString()}/${coverage.hskDistinctWords.toLocaleString()} HSK 1-2 words covered (floor ≥${HSK_COVERAGE_FLOOR}) from ${coverage.hskJunctionRows.toLocaleString()} junction rows; unlinked=${coverage.unlinkedWordIds.length}, unresolved=${coverage.unresolvedWordIds.length}`,
+      );
+    } else {
+      fail(3, checkName, coverage.failures.join("; "));
+    }
+  } catch (e) {
+    fail(3, "P3: HSK 1-2 word→character coverage", `DB query failed: ${(e as Error).message}`);
   }
 
   await prisma.$disconnect();

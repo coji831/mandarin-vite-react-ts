@@ -178,7 +178,7 @@ describe.skipIf(!db.available)("Grammar seed (integration, DB)", () => {
       expect(p!.metadata).toEqual(expect.objectContaining({ family: "word-order-tense" }));
     });
 
-    it("all 21 seeded patterns carry gr_XXXX content_ids (uuid ids, never business-key PKs)", async () => {
+    it("all seeded patterns carry gr_XXXX content_ids and a non-null hskLevel in 1–6", async () => {
       const patterns = await prisma.grammarPattern.findMany({
         orderBy: { sortOrder: "asc" },
         select: { id: true, content_id: true, phase: true, hskLevel: true },
@@ -188,7 +188,9 @@ describe.skipIf(!db.available)("Grammar seed (integration, DB)", () => {
         expect(p.content_id).toMatch(/^gr_\d{4}$/);
         expect(p.id).toMatch(UUID_RE);
         expect([2, 3, 4]).toContain(p.phase);
-        expect(p.hskLevel === null || (p.hskLevel! >= 1 && p.hskLevel! <= 6)).toBe(true);
+        expect(p.hskLevel).not.toBeNull();
+        expect(p.hskLevel!).toBeGreaterThanOrEqual(1);
+        expect(p.hskLevel!).toBeLessThanOrEqual(6);
       }
     });
 
@@ -240,6 +242,33 @@ describe.skipIf(!db.available)("Grammar seed (integration, DB)", () => {
         WHERE p."content_id" IS NULL
       `;
       expect(Number(orphans[0].count)).toBe(0);
+    });
+
+    it("has zero null hskLevel values and a level split at least 8/8/2/3 (L1–L4)", async () => {
+      const nullCount = await prisma.grammarPattern.count({ where: { hskLevel: null } });
+      expect(nullCount).toBe(0);
+
+      const grouped = await prisma.grammarPattern.groupBy({
+        by: ["hskLevel"],
+        _count: { _all: true },
+      });
+      const split: Record<number, number> = {};
+      for (const row of grouped) {
+        expect(row.hskLevel).not.toBeNull();
+        expect(row.hskLevel!).toBeGreaterThanOrEqual(1);
+        expect(row.hskLevel!).toBeLessThanOrEqual(6);
+        split[row.hskLevel!] = row._count._all;
+      }
+
+      // Today's measured split (artifact §28.7): L1 8 · L2 8 · L3 2 · L4 3.
+      // Floors, so Epic 35 authoring can add patterns without breaking this test.
+      expect(split[1]).toBeGreaterThanOrEqual(8);
+      expect(split[2]).toBeGreaterThanOrEqual(8);
+      expect(split[3]).toBeGreaterThanOrEqual(2);
+      expect(split[4]).toBeGreaterThanOrEqual(3);
+
+      const total = Object.values(split).reduce((sum, n) => sum + n, 0);
+      expect(await prisma.grammarPattern.count()).toBe(total);
     });
   });
 
