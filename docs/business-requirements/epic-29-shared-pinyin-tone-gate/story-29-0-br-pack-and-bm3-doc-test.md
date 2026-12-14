@@ -51,9 +51,10 @@ of 20), dataset ownership (`ToneGateDrill` + `content/seed/phase2/tone-gate-dril
 - [x] Every story carries an AC and a status from the epic vocabulary (`planned`), and no story is
       marked `completed` while the 34 → 31 → Q11 blocker stands. _Verify: front-matter `status:` and
       the `Implementation Status` line of every story._ (Owner proceed decision 2026-12-14 scopes
-      implementation to the non-scorer stories 29-0/29-1/29-2/29-4; 29-0 is `completed`,
-      29-1/29-2/29-4 are `in-progress` pending DB/cross-epic verification, and 29-3/29-5/29-6/29-7
-      remain `planned`.)
+      implementation to the non-scorer stories 29-0/29-1/29-2/29-4; 29-0/29-1/29-2 are `completed`
+      (29-1/29-2 DB-verified on the Neon dev branch 2026-12-14), 29-4 is `in-progress` only for the
+      cross-epic items (AC2 queue half → Epics 35/38; AC3 issuance-on-pass → Story 29-3), and
+      29-3/29-5/29-6/29-7 remain `planned`.)
 - [x] `design-spec.md` materialises the architect's plan: dependency verdict WAIT, wizard/focus brief,
       confirmed component composition, states, a11y, ownership boundaries and open owner decisions as
       TBD. _Verify: read the file against the architect plan sections._

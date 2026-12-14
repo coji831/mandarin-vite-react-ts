@@ -37,8 +37,9 @@ question count) and **no tone-gate key**. **Owner decision (2026-12-14):**
       added by one hand-written migration; no other table gains a tone field. _Verify: `schema.prisma` +
       migration SQL; existing rows read `false`._ **Verified against the Neon dev branch (2026-12-14):**
       `20261214122000_add_tone_gate_passed` applied via `prisma migrate deploy` (exit 0);
-      `prisma migrate status` exit 0 (`Database schema is up to date!`); `information_schema` shows
-      `toneGatePassed` boolean NOT NULL default `false` and `toneGatePassedAt` nullable timestamp; DB
+      `prisma migrate status` exit 0 (`Database schema is up to date!`); `information_schema` query
+      (Backend Engineer DB verification, 2026-12-14) shows `toneGatePassed` boolean NOT NULL default
+      `false` and `toneGatePassedAt` nullable timestamp; DB
       query over all 6 existing `PhaseGate` rows: 6/6 `toneGatePassed = false`, 6/6
       `toneGatePassedAt = null`; only `PhaseGate` gained tone fields.
 - [x] `GATE_THRESHOLDS` gains the tone-gate threshold constant(s) and the value is the owner's BR-time
@@ -84,8 +85,9 @@ question count) and **no tone-gate key**. **Owner decision (2026-12-14):**
 
 - **Status**: completed — schema, migration, threshold constant and shared type landed 2026-12-14;
   migration apply and existing-row default verification (AC1) verified against the Neon dev branch
-  2026-12-14 (`prisma migrate deploy`, `prisma migrate status`, `information_schema` + `PhaseGate`
-  row query).
+  2026-12-14: `prisma migrate deploy`, `prisma migrate status`, `PhaseGate` row query, and the
+  `information_schema` query (Backend Engineer DB verification, 2026-12-14).
 - **PR**: TBD
 - **Merge Date**: TBD
-- **Key Commit**: a5d1cbcf — `feat(story-29-2): add toneGatePassed field and tone-gate thresholds`
+- **Key Commit**: a5d1cbcf — `feat(story-29-2): add toneGatePassed field and tone-gate thresholds`;
+  verification `2716aadf` — `docs(story-29-2): record dev-db migration verification`
