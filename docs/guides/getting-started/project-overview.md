@@ -1,13 +1,13 @@
 ---
 purpose: "High-level overview of the monorepo structure, tech stack, and development workflow"
 status: active
-last-verified: 2026-08-07
+last-verified: 2026-12-14
 type: guide
 ---
 
 # Project Overview
 
-**Last Updated:** August 7, 2026
+**Last Updated:** December 14, 2026
 **Purpose:** High-level overview of the monorepo structure, tech stack, and development workflow
 **Audience:** New developers joining the project
 
@@ -48,7 +48,7 @@ mandarin-vite-react-ts/
 │   └── backend/           # Express API server (port 3001)
 │       ├── src/
 │       │   ├── app/       # Entry point, DI container, routes
-│       │   ├── modules/   # Business modules (audio, auth, characters, foundations, grammar, health, mnemonics, phonetic-clusters, progression, quiz, radicals, readers, review, words)
+│       │   ├── modules/   # Business modules (audio, auth, characters, chengyu, foundations, grammar, health, mnemonics, phonetic-clusters, progression, quiz, radicals, readers, review, tone-gate, words)
 │       │   └── shared/    # Cross-cutting: infrastructure, middleware, config, utils
 │       └── prisma/        # Schema, migrations, seeds
 ├── packages/

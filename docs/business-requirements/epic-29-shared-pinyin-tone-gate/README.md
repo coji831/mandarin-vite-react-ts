@@ -52,7 +52,10 @@ queues open, with the pass enforced server-side on the learner record.
 
 **Status:** In Progress — 29-0/29-1/29-2 completed 2026-12-14 (29-1/29-2 DB-verified on the Neon dev
 branch); 29-4 in progress (cross-epic ACs pending: Epics 35/38 queue routes, Story 29-3 issuance);
-29-3/29-5 blocked on 34 → 31 → Q11; 29-6/29-7 planned (M2).
+29-3/29-5 blocked on 34 → 31 → Q11; 29-6/29-7 planned (M2). **Close readiness (2026-12-14): NOT
+CLOSED** — Phase 5 close is blocked on Epic 34 → 31 → Q11; epic AC1–AC4 and stories 29-3/29-5/29-6/29-7
+remain open (carry-forward recorded in `docs/planning/epics/epic-35.md` / `epic-38.md`); remains
+`in-progress`.
 
 **Last Update:** December 14, 2026
 
