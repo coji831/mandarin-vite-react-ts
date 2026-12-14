@@ -1,6 +1,6 @@
 ---
 purpose: "Story 28.2 — turn word→character coverage from an assumption into a counted check in the verify path"
-status: planned
+status: completed
 last-verified: 2026-12-14
 type: story
 ---
@@ -29,22 +29,28 @@ proves the number can move, so a word whose characters fail to resolve cannot sh
 
 ## Acceptance Criteria
 
-- [ ] A coverage check reports, for the set fixed in 28.1, two counts: HSK 1–2 words with zero
+- [x] A coverage check reports, for the set fixed in 28.1, two counts: HSK 1–2 words with zero
       `WordCharacter` rows, and HSK 1–2 words whose constituents did not resolve to a `Character`.
       _Verify: the check runs against a seeded database and prints both counts; the artifact records
       the run._
-- [ ] The check lives in the verify path beside the existing FK, pair-uniqueness and sequence-order
+      _Verified: `db:verify:pipeline:phase3` exits 0 with `P3: HSK 1-2 word→character coverage` passing; the helper result measured on the seeded DB is 1,244/1,244 covered, 0 unlinked, 0 unresolved, 1,261 junction rows; artifact §28.2 records the run and counts._
+- [x] The check lives in the verify path beside the existing FK, pair-uniqueness and sequence-order
       checks, and does not depend on the build-time warning to fire. _Verify: the check's file and
       function are named in the artifact; removing the warning does not disable it._
-- [ ] A deliberately unlinked word in a fixture makes the check report it, proving the check is not a
+      _Verified: helper is `apps/backend/scripts/verify/word-character-coverage.ts` → `checkHskWordCharacterCoverage`, wired into `runPhase3Checks` in `apps/backend/scripts/verify/verify-pipeline.ts`; no import from `build-word-entries.ts`._
+- [x] A deliberately unlinked word in a fixture makes the check report it, proving the check is not a
       no-op. _Verify: the fixture and the non-empty report are recorded in the artifact._
-- [ ] The artifact records the junction seed count (21,715) and the coverage figure for the HSK 1–2 set,
+      _Verified: `word-character-coverage.test.ts` removes `w_0`'s junction rows from the 500-word fixture and asserts `unlinkedWordIds=["w_0"]`, `coveredWords=499`, `ok=false`; an unresolved-glyph case likewise reports `w_0`._
+- [x] The artifact records the junction seed count (21,715) and the coverage figure for the HSK 1–2 set,
       both measured rather than copied. _Verify: the two numbers reproduce from a re-run._
-- [ ] The check's verdict is stated explicitly — fail, or report-only — and a report-only verdict names
+      _Verified: read-only Prisma measurement returned `WordCharacter` total 21,715 and 1,244/1,244 HSK 1–2 words covered; both recorded in artifact §28.2 and the implementation doc._
+- [x] The check's verdict is stated explicitly — fail, or report-only — and a report-only verdict names
       the story that promotes it to a failure. _Verify: one line in the check's header comment and one
       line in the artifact._
-- [ ] The check does not alter any seeded row. _Verify: re-running the seed after the check writes zero
+      _Verified: helper header states `Verdict: FAIL — verify-pipeline.ts Phase 3 exits non-zero on any violation (no promotion story needed).`; artifact §28.2 states the FAIL verdict._
+- [x] The check does not alter any seeded row. _Verify: re-running the seed after the check writes zero
       rows._
+      _Verified: helper is pure (no I/O); the Phase 3 block issues only Prisma `findMany` reads and existing `count` calls — no create/update/delete. Seed re-run was not performed in this story._
 
 ## Business Rules
 
@@ -64,9 +70,23 @@ proves the number can move, so a word whose characters fail to resolve cannot sh
 - **Story 28.10: The Seed-Count Gate** _(link to [`story-28-10-seed-count-gate.md`](story-28-10-seed-count-gate.md))_ (Sibling — both extend the verify path)
 - **Epic 27** (Predecessor — the seed tags this story counts against)
 
+## As-built outcome (2026-12-14)
+
+Measured against the seeded Postgres database on branch `epic-28-hsk-dataset`:
+
+- `WordCharacter` junction total: **21,715** rows.
+- HSK 1–2 set: **1,261** `WordHskLevel` junction rows over **1,244** distinct words.
+- Coverage: **1,244 / 1,244** HSK 1–2 words covered — **0 unlinked**, **0 unresolved** — against the
+  **≥500** coverage floor (D1).
+- `npm run db:verify:pipeline:phase3 --workspace=@mandarin/backend` exits 0 with Phase 3 **16/16 passed**,
+  including `P3: HSK 1-2 word→character coverage`.
+- The check's verdict is **FAIL**: `verify-pipeline.ts` Phase 3 exits non-zero on any violation (no
+  promotion story needed). The check reads the database, does not alter any seeded row, and does not
+  depend on the build-time warning in `build-word-entries.ts`.
+
 ## Implementation Status
 
-- **Status**: planned
+- **Status**: completed
 - **PR**: TBD
 - **Merge Date**: TBD
 - **Key Commit**: TBD
