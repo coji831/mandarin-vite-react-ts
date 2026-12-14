@@ -87,8 +87,11 @@ import { AppExceptionFilter } from "./exception.filter.js";
     // module.
     ProgressionModule,
     // Tone gate (Epic 29): `GET /v1/tone-gate/drills` (public 20-item
-    // minimal-pair reference dataset). Path /v1/tone-gate/* shares no prefix
-    // with any other module.
+    // minimal-pair reference dataset) + `GET /v1/tone-gate/status`
+    // (OptionalAuthGuard — registered callers read PhaseGate.toneGatePassed,
+    // guests verify the signed HttpOnly toneGateToken cookie; returns
+    // `{ passed: boolean }` with no scores). Path /v1/tone-gate/* shares no
+    // prefix with any other module.
     ToneGateModule,
     SharedModule,
     GuardsModule,
