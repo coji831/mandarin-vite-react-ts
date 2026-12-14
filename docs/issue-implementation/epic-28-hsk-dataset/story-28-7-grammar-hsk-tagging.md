@@ -10,6 +10,7 @@ type: story
 > **BR Reference:** [`docs/business-requirements/epic-28-hsk-dataset/story-28-7-grammar-hsk-tagging.md`](../../business-requirements/epic-28-hsk-dataset/story-28-7-grammar-hsk-tagging.md)
 > **Last Updated:** December 14, 2026
 > **Status:** Completed
+> **Key Commit:** `fdc8b9a8` — feat(story-28-7): assert grammar hskLevel and level filter
 
 ## Technical Scope
 
@@ -125,7 +126,7 @@ None of note — the filter and route already existed; the work was the seed-tim
 - [x] All relative markdown links resolve
 - [x] Last Updated / Last Update date is current (same commit as the edit)
 
-> **Note:** PR / Merge Date / Key Commit stay literal `TBD` until commit, filled same-commit; never merge with TBD.
+> **Note:** PR / Merge Date stay literal `TBD` until the epic ships as one PR; Key Commit is backfilled from git history.
 
 ## Testing Implementation
 

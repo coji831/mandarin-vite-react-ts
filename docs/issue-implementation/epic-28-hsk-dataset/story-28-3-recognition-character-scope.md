@@ -10,6 +10,7 @@ type: story
 > **BR Reference:** [`docs/business-requirements/epic-28-hsk-dataset/story-28-3-recognition-character-scope.md`](../../business-requirements/epic-28-hsk-dataset/story-28-3-recognition-character-scope.md)
 > **Last Updated:** December 14, 2026
 > **Status:** Completed
+> **Key Commit:** `73ca85f5` — docs(story-28-3): record recognition character scope and floor
 
 ## Technical Scope
 

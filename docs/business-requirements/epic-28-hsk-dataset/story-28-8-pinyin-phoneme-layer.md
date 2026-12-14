@@ -108,4 +108,4 @@ Measured against the seeded Postgres database on branch `epic-28-hsk-dataset`:
 - **Status**: completed
 - **PR**: TBD
 - **Merge Date**: TBD
-- **Key Commit**: TBD
+- **Key Commit**: `395db90b` — feat(story-28-8): add nine pinyin phonemes to reach 59

@@ -10,6 +10,7 @@ type: story
 > **BR Reference:** [`docs/business-requirements/epic-28-hsk-dataset/story-28-1-hsk-1-2-word-scope.md`](../../business-requirements/epic-28-hsk-dataset/story-28-1-hsk-1-2-word-scope.md)
 > **Last Updated:** December 14, 2026
 > **Status:** Completed
+> **Key Commit:** `b065f483` — docs(story-28-1): record HSK 1-2 word scope and floor
 
 ## Technical Scope
 

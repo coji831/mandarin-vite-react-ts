@@ -1,6 +1,6 @@
 ---
 purpose: "Epic 28 implementation design spec — per-story files, exact assertions/queries, commit boundaries and the measured baseline for the HSK 1–2 + Top 200 dataset"
-status: planned
+status: in-progress
 last-verified: 2026-12-14
 type: epic
 ---
@@ -9,7 +9,7 @@ type: epic
 
 **BR Reference:** [`docs/business-requirements/epic-28-hsk-dataset/README.md`](../../business-requirements/epic-28-hsk-dataset/README.md)
 
-**Status:** Planned (design spec — no code, content or schema has been changed by this file)
+**Status:** In Progress — stories 28.1–28.10 implemented and committed; this file remains the design spec, each story's implementation doc is the record
 
 **Last Update:** December 14, 2026
 
@@ -24,7 +24,7 @@ as assertion, query, citation and one nine-row seed addition, with no new learni
 
 **Key Points:**
 
-- **Only four commits change tracked code/content beyond their implementation doc:** 28.2 (coverage check
+- **Only five commits change tracked code/content beyond their implementation doc:** 28.2 (coverage check
   - unit test), 28.7 (seed-time grammar `hskLevel` assertion + tests), 28.8 (nine phoneme rows + manifest +
     test), 28.9 (one index migration + schema comment + DB test), 28.10 (seed-count gate + fixture test).
     **28.1, 28.3, 28.4, 28.5 and 28.6 are artifact-only records** (queries run against a seeded database and
@@ -41,10 +41,13 @@ as assertion, query, citation and one nine-row seed addition, with no new learni
 
 ## Technical Overview
 
-### Measured baseline (re-verified against the tree on 2026-12-14, branch `epic-28-hsk-dataset`)
+### Pre-epic measured baseline (re-verified against the tree on 2026-12-14, branch `epic-28-hsk-dataset`)
 
-Every number below was re-read from the file named in the Evidence column; where the BR story differs,
-the difference is listed under **Measured disagreements** and the design applies the measured value.
+Every number below was re-read from the file named in the Evidence column before the stories landed;
+where the BR story differs, the difference is listed under **Measured disagreements** and the design
+applies the measured value. Post-story state is recorded in each story's implementation doc (e.g.
+`PinyinPhoneme` = 59 after 28.8, `Character.frequencyRank` indexed after 28.9, `verify-seed-counts.ts`
+packaged with `db:verify:counts` after 28.10).
 
 | Fact                                                                    | Measured value                                                                                                                                               | Evidence                                                 |
 | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------- |
@@ -56,9 +59,9 @@ the difference is listed under **Measured disagreements** and the design applies
 | Writing-subset flags                                                    | 100 ids, all L1–L2                                                                                                                                           | `character-tags.json` + `study-tags-seed.test.ts`        |
 | Top 200 casual ranks                                                    | 200 rows, ranks 1..200, 200 distinct, 0 null; all 200 ranked words are L1–2                                                                                  | `word-tags.json`, `word-hsk-levels.json`                 |
 | `GrammarPattern`                                                        | 21 rows — L1 8 · L2 8 · L3 2 · L4 3 — all HSK-tagged (L1–2 = 16)                                                                                             | `grammar-patterns.json`                                  |
-| `PinyinPhoneme`                                                         | 50 rows — 18 initials + 32 finals (6 simple + 13 compound + 13 nasal); `io` absent                                                                           | `pinyin-phonemes.json`                                   |
+| `PinyinPhoneme`                                                         | 50 rows — 18 initials + 32 finals (6 simple + 13 compound + 13 nasal); `io` absent (pre-epic; 59 after 28.8)                                                 | `pinyin-phonemes.json`                                   |
 | `PinyinSyllable`                                                        | 2,045 rows; contains `c` 85, `s` 85, `z` 85; `er` 5, `üan` 5, `ün` 5; `ueng`/`ê`/apical-i 0; **`io` 5 rows**                                                 | `pinyin-syllables.json`                                  |
-| `Character` `frequencyRank`                                             | 2,971 non-null, ranks 1..2,971 (exactly 300 at rank ≤ 300); **no `@@index([frequencyRank])`**                                                                | `characters.json`, `schema.prisma:207-249`               |
+| `Character` `frequencyRank`                                             | 2,971 non-null, ranks 1..2,971 (exactly 300 at rank ≤ 300); **no `@@index([frequencyRank])`** (pre-epic; added by 28.9)                                      | `characters.json`, `schema.prisma:207-249`               |
 | Radicals                                                                | 20 records                                                                                                                                                   | `content/radicals/radicals.json`, `phase2/radicals.json` |
 | `audioAssetUri` / `audio_asset_uri` in `apps/`, `content/`, `packages/` | **0 matches** (docs excluded)                                                                                                                                | repo grep                                                |
 | `verify-seed-counts.ts`                                                 | 26 literal table totals; **no npm script**; **no manifest read**; never sets a non-zero exit code on mismatch                                                | `apps/backend/scripts/verify/verify-seed-counts.ts`      |
@@ -115,18 +118,18 @@ One commit per story. Branches: working branch `epic-28-hsk-dataset`. Suggested 
 28.10 (last — asserts the outputs of all nine)
 ```
 
-| Story | Depends on | Commit subject (≤72)                                             | Tracked files in the commit (besides the story implementation doc)                                                                                                                                                                                                                                                           |
-| ----- | ---------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 28.1  | —          | `docs(story-28-1): record HSK 1-2 word scope and floor`          | **none** (artifact-only; implementation doc is the committed record)                                                                                                                                                                                                                                                         |
-| 28.2  | 28.1       | `feat(story-28-2): add HSK 1-2 word-character coverage check`    | `scripts/verify/word-character-coverage.ts` (NEW), `scripts/verify/verify-pipeline.ts`, `scripts/__tests__/word-character-coverage.test.ts` (NEW)                                                                                                                                                                            |
-| 28.3  | —          | `docs(story-28-3): record recognition character scope and floor` | **none**                                                                                                                                                                                                                                                                                                                     |
-| 28.4  | 28.3       | `docs(story-28-4): cite writing subset source and count`         | **none**                                                                                                                                                                                                                                                                                                                     |
-| 28.5  | —          | `docs(story-28-5): prove Top 200 casual rank invariants`         | **none**                                                                                                                                                                                                                                                                                                                     |
-| 28.6  | 28.5       | `docs(story-28-6): record Top 200 resolved TTS audio reference`  | **none**                                                                                                                                                                                                                                                                                                                     |
-| 28.7  | —          | `feat(story-28-7): assert grammar hskLevel and level filter`     | `prisma/seed.ts`, `tests/integration/grammar-seed.test.ts`, `tests/integration/grammar-api.test.ts`, `src/modules/grammar/nest/__tests__/grammar-nest.controller.test.ts` (NEW)                                                                                                                                              |
-| 28.8  | —          | `feat(story-28-8): add nine pinyin phonemes to reach 59`         | `content/seed/phase2/pinyin-phonemes.json`, `content/pinyin/pinyin.json`, `content/seed/manifest.json`, `prisma/schema.prisma` (comment only), `prisma/seed.ts` (comment only), `tests/integration/foundations-service.test.ts`, `tests/integration/pinyin-phonemes-seed.test.ts` (NEW), `docs/guides/data/seed-pipeline.md` |
-| 28.9  | —          | `feat(story-28-9): add Character frequencyRank index migration`  | `prisma/schema.prisma`, `prisma/migrations/20261214120000_add_character_frequency_rank_index/migration.sql` (NEW), `tests/integration/character-frequency-index.test.ts` (NEW)                                                                                                                                               |
-| 28.10 | 28.1–28.9  | `feat(story-28-10): add five dataset counts to seed-count gate`  | `scripts/verify/verify-seed-counts.ts`, `scripts/__tests__/verify-seed-counts.test.ts` (NEW), `scripts/__tests__/fixtures/verify-seed-counts.reduced.json` (NEW), `package.json` (backend), `content/seed/manifest.json`, `docs/guides/data/seed-pipeline.md`                                                                |
+| Story                                                   | Depends on | Commit subject (≤72)                                             | Tracked files in the commit (besides the story implementation doc)                                                                                                                                                                                                                                                           |
+| ------------------------------------------------------- | ---------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [28.1](story-28-1-hsk-1-2-word-scope.md)                | —          | `docs(story-28-1): record HSK 1-2 word scope and floor`          | **none** (artifact-only; implementation doc is the committed record)                                                                                                                                                                                                                                                         |
+| [28.2](story-28-2-word-character-coverage.md)           | 28.1       | `feat(story-28-2): add HSK 1-2 word-character coverage check`    | `scripts/verify/word-character-coverage.ts` (NEW), `scripts/verify/verify-pipeline.ts`, `scripts/__tests__/word-character-coverage.test.ts` (NEW)                                                                                                                                                                            |
+| [28.3](story-28-3-recognition-character-scope.md)       | —          | `docs(story-28-3): record recognition character scope and floor` | **none**                                                                                                                                                                                                                                                                                                                     |
+| [28.4](story-28-4-writing-subset-source.md)             | 28.3       | `docs(story-28-4): cite writing subset source and count`         | **none**                                                                                                                                                                                                                                                                                                                     |
+| [28.5](story-28-5-top-200-casual-rank.md)               | —          | `docs(story-28-5): prove Top 200 casual rank invariants`         | **none**                                                                                                                                                                                                                                                                                                                     |
+| [28.6](story-28-6-top-200-audio-metadata.md)            | 28.5       | `docs(story-28-6): record Top 200 resolved TTS audio reference`  | **none**                                                                                                                                                                                                                                                                                                                     |
+| [28.7](story-28-7-grammar-hsk-tagging.md)               | —          | `feat(story-28-7): assert grammar hskLevel and level filter`     | `prisma/seed.ts`, `tests/integration/grammar-seed.test.ts`, `tests/integration/grammar-api.test.ts`, `src/modules/grammar/nest/__tests__/grammar-nest.controller.test.ts` (NEW)                                                                                                                                              |
+| [28.8](story-28-8-pinyin-phoneme-layer.md)              | —          | `feat(story-28-8): add nine pinyin phonemes to reach 59`         | `content/seed/phase2/pinyin-phonemes.json`, `content/pinyin/pinyin.json`, `content/seed/manifest.json`, `prisma/schema.prisma` (comment only), `prisma/seed.ts` (comment only), `tests/integration/foundations-service.test.ts`, `tests/integration/pinyin-phonemes-seed.test.ts` (NEW), `docs/guides/data/seed-pipeline.md` |
+| [28.9](story-28-9-character-index-core-300-radicals.md) | —          | `feat(story-28-9): add Character frequencyRank index migration`  | `prisma/schema.prisma`, `prisma/migrations/20261214120000_add_character_frequency_rank_index/migration.sql` (NEW), `tests/integration/character-frequency-index.test.ts` (NEW)                                                                                                                                               |
+| [28.10](story-28-10-seed-count-gate.md)                 | 28.1–28.9  | `feat(story-28-10): add five dataset counts to seed-count gate`  | `scripts/verify/verify-seed-counts.ts`, `scripts/__tests__/verify-seed-counts.test.ts` (NEW), `scripts/__tests__/fixtures/verify-seed-counts.reduced.json` (NEW), `package.json` (backend), `content/seed/manifest.json`, `docs/guides/data/seed-pipeline.md`                                                                |
 
 > Paths in the table are relative to `apps/backend/` except `content/…` and `docs/…`, which are repo-root
 > paths (so `scripts/verify/verify-pipeline.ts` = `apps/backend/scripts/verify/verify-pipeline.ts`, and
@@ -1190,8 +1193,8 @@ Word.casualSpokenRank (200) ◄── 28.5 seeded-table invariants; 28.6 route-l
 
 ## Code Review Outcome
 
-Not yet applicable — this file is the design spec and no story has been implemented. The review verdict and
-findings table are filled at Phase 5 (epic close).
+Not yet applicable — stories 28.1–28.10 are implemented and committed, and this file remains the design
+spec. The review verdict and findings table are filled at Phase 5 (epic close).
 
 ### Carry-forward (recorded, deliberately not fixed here)
 
