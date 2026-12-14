@@ -1,0 +1,42 @@
+{
+  "tables": {
+    "Character": 103006,
+    "Radical": 20,
+    "Tone": 5,
+    "PinyinPhoneme": 59,
+    "TonePair": 6,
+    "ToneRule": 3,
+    "PinyinSyllable": 2045,
+    "MeasureWord": 52,
+    "Component": 1777,
+    "Passage": 6,
+    "Word": 10943,
+    "CharacterReading": 15582,
+    "CharacterRadical": 2798,
+    "CharacterHskLevel": 2971,
+    "WordHskLevel": 11042,
+    "WordCharacter": 21715,
+    "PinyinCharacterMapping": 11798,
+    "MeasureWordWord": 135,
+    "CharacterComponent": 15742,
+    "PhoneticCluster": 12,
+    "PhoneticClusterMember": 254,
+    "StrokeCategory": 5,
+    "StrokeExtendedType": 8,
+    "StrokeOrderRule": 5,
+    "StrokeCategoryOrderRule": 9,
+    "User": 2
+  },
+  "dataset": {
+    "phonemeTotal": 59,
+    "phonemeInitials": 21,
+    "phonemeFinals": 38,
+    "handwritingSubset": 99,
+    "casualSpokenRank": 200,
+    "hskCoverageWords": 1244,
+    "hskCoverageUnlinked": 0,
+    "hskCoverageUnresolved": 0,
+    "grammarHsk1To2": 16,
+    "grammarNullHskLevel": 0
+  }
+}

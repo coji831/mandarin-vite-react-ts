@@ -1,13 +1,13 @@
 ---
 purpose: How spoken audio is delivered to the browser — the unified audio capability and per-sentence resolution
 status: active
-last-verified: 2026-08-03
+last-verified: 2026-12-14
 type: guide
 ---
 
 # TTS Audio Pipeline Guide
 
-**Last Updated:** 2026-08-03
+**Last Updated:** 2026-12-14
 
 **Purpose:** How spoken audio is delivered to the browser — the unified audio capability (`modules/audio` on the backend, `shared/audio` as the frontend transport) and how the readers feature resolves per-sentence audio as data.
 
@@ -37,7 +37,7 @@ GoogleTTS synthesize → GCS upload → sign 1h URL → record path in Redis →
 
 ## Backend capability: `modules/audio` (HTTP-free)
 
-`apps/backend/src/modules/audio/` is a self-contained capability module (renamed from the scaffolded `modules/tts` — capability modules are named after the capability, never the provider). The HTTP mapping lives in `modules/audio/api/` (mounts `POST /v1/tts`):
+`apps/backend/src/modules/audio/` is a self-contained capability module (renamed from the scaffolded `modules/tts` — capability modules are named after the capability, never the provider). The HTTP mapping lives in `modules/audio/nest/` (`AudioNestController`, `@Controller("v1/tts")`, `@Post()`):
 
 - **`AudioService`** (`services/AudioService.ts`) — facade implementing `AudioServiceLike`. `getTtsUrl(text, voice)` validates input (1–`maxWords` words) then delegates to `synthesizeToPath` on the default word path `tts/{hash}.mp3`. `synthesizeToPath(text, path, voice)` is the unified primitive modules consume (e.g. `ReadersAudioService`).
 - **`AudioSynthesizer`** (`services/AudioSynthesizer.ts`) — the exists-or-synthesize primitive: GCS exists-check → hit: re-sign + `cached:true`; miss: GoogleTTS synthesize → GCS upload → sign → record path in Redis → `cached:false`. Wrapped in a per-path single-flight so N concurrent calls for the same path trigger exactly ONE upstream synthesize. It passes `{ voice, languageCode, audioEncoding }` **explicitly** from `modules/audio/config.ts` to the Tier-0 `GoogleTTSClient` — shared never imports a module.
@@ -47,7 +47,17 @@ GoogleTTS synthesize → GCS upload → sign 1h URL → record path in Redis →
 
 ## Unified namespace: `tts/{passageHash}/{i}.mp3`
 
-On-demand passage audio writes to `tts/{passageHash}/{i}.mp3` (`passageHash` = SHA256 of the concatenated sentence texts; `i` = sentence index) — **identical** to the paths a future batch pre-gen would write (`D4`). On-demand and pre-gen therefore share one namespace. Older on-demand objects lived under the word namespace (`tts/{hash}.mp3`) and are simply no longer referenced — a harmless cold cache, **no migration needed**.
+On-demand passage audio writes to `tts/{passageHash}/{i}.mp3` (`passageHash` = SHA256 of the concatenated sentence texts; `i` = sentence index) — **identical** to the paths a future batch pre-gen would write (`D4`). On-demand and pre-gen therefore share one namespace. The word namespace `tts/{hash}.mp3` remains live alongside it: word audio resolved by `POST /v1/tts` still goes through `AudioService.getTtsUrl` → `defaultWordPath` → `tts/{hash}.mp3`. The two namespaces coexist, so no migration of existing objects is needed.
+
+## Top 200 resolved-reference assertion (Story 28.6)
+
+The Top 200 spoken glue words (`Word.casualSpokenRank` 1–200) carry **no stored audio column** — no `audioAssetUri` column exists in the schema and none was added. Their audio is a **resolved reference** through the existing word-audio path, asserted by Story 28.6:
+
+- **Route:** `POST /v1/tts` (`ROUTE_PATTERNS.ttsAudio`, `packages/shared-constants/src/index.js:9`).
+- **Default voice:** `cmn-CN-Wavenet-B` from `audioConfig.voiceDefault` (`apps/backend/src/modules/audio/config.ts`).
+- **Input gate:** `AudioService.getTtsUrl` (`apps/backend/src/modules/audio/services/AudioService.ts`) requires non-empty text, 1–15 whitespace-separated words, and `isHanziText(text)` true.
+- **Resolved reference:** `computeTTSHash(text, voice)` → `defaultWordPath` → `tts/{hash}.mp3`.
+- **Assertion:** all 200 `Word.casualSpokenRank` words satisfy the input gate → **200/200 resolve, 0 failures** (`unresolvedWords = []`). The raw record is in `verification-artifacts/epic-28-hsk-dataset.md` §28.6; because `verification-artifacts/` is gitignored, the committed record is `docs/issue-implementation/epic-28-hsk-dataset/story-28-6-top-200-audio-metadata.md`.
 
 ## Why signed URLs (not public buckets)
 
@@ -91,7 +101,7 @@ Playback is transport-only: the shared `AudioManager` (`shared/audio/`) plays `P
 - `apps/backend/src/shared/infrastructure/external/GCSClient.ts` — `getSignedUrl`, `fileExists`, `uploadFile`
 - `apps/backend/src/shared/infrastructure/external/GoogleTTSClient.ts` — Tier-0 raw TTS client (explicit options only, no capability config)
 - `apps/backend/src/modules/readers/services/ReadersAudioService.ts` — per-passage resolution + `source` semantics
-- `apps/backend/src/modules/audio/api/audioRoutes.ts` + `AudioController.ts` — `POST /v1/tts`
+- `apps/backend/src/modules/audio/nest/audio-nest.controller.ts` — `AudioNestController` (`@Controller("v1/tts")`, `@Post()`, `@HttpCode(200)`, `OptionalAuthGuard`) — `POST /v1/tts`
 - `apps/frontend/src/features/readers/audio/PassageAudioBehavior.ts` — `buildPassageAudioBehavior`
 - `apps/frontend/src/features/readers/services/passageService.ts` — `fetchPassageAudio`
 - `apps/frontend/src/shared/hooks/useAudioManager.ts` — playback orchestration

@@ -1,14 +1,14 @@
 ---
 purpose: Canonical reference for the 32-step hash-gated delta seed pipeline (all-in-DB content)
 status: active
-last-verified: 2026-09-03
+last-verified: 2026-12-14
 type: data-doc
 ---
 
 # Seed Pipeline (All-in-DB)
 
 **Category:** Data & Content  
-**Last Updated:** September 3, 2026
+**Last Updated:** December 14, 2026
 
 > Canonical reference for how static learning content gets into PostgreSQL and
 > how it is regenerated. Applies to the **all-in-DB** architecture: production
@@ -52,7 +52,7 @@ The legacy runtime readers (`readContentDir`, `readContentFile`,
 | 1     | `Character`               | 103,006           | none                                   | hash-gate diff (bulk >5K)            |
 | 2 🆕  | `Radical`                 | 20                | none                                   | hash-gate diff                       |
 | 3 🆕  | `Tone`                    | 5                 | none                                   | hash-gate diff                       |
-| 4 🆕  | `PinyinPhoneme`           | 50                | none                                   | hash-gate diff                       |
+| 4 🆕  | `PinyinPhoneme`           | 59                | none                                   | hash-gate diff                       |
 | 5 🆕  | `TonePair`                | 6                 | none                                   | hash-gate diff                       |
 | 6 🆕  | `ToneRule`                | 3                 | none                                   | hash-gate diff                       |
 | 7     | `PinyinSyllable`          | 2,045             | none                                   | hash-gate diff                       |
@@ -292,18 +292,27 @@ cd apps/backend
 npm run db:verify                # verify-data-lifecycle.ts — data lifecycle sanity
 npm run db:verify:deep           # verify-data-lifecycle.ts --deep — deep integrity checks
 npm run db:verify:pipeline       # verify-pipeline.ts — checksum + pipeline integrity
-npx tsx scripts/verify/verify-seed-counts.ts   # exact per-table counts (see below)
+npm run db:verify:counts         # verify-seed-counts.ts — five dataset counts + manifest agreement (see below)
 npx tsx scripts/verify/health-check.ts         # env, migrations, schema, counts, content
 ```
 
-`verify-seed-counts.ts` expects (matching `content/seed/phase2/`):
+From the repo root, the same command is `npm run db:verify:counts --workspace=@mandarin/backend`.
+`verify-seed-counts.ts` exits non-zero on any mismatch; `-- --actual <path>` reads a JSON snapshot
+(`{ tables, dataset }`) instead of querying Prisma for deterministic negative tests. Besides the 26
+table totals it asserts five dataset counts (59 phonemes = 21 initials + 38 finals, 100 handwriting
+flags, 200 casual ranks, HSK 1–2 coverage against the ≥500 floor, 16 HSK 1–2 grammar rows with 0 null
+levels) and agrees with `content/seed/manifest.json` on the three file-representable counts plus the
+grammar-patterns total; the two filtered counts (coverage and the 16-of-21 grammar subset) are excluded
+because the manifest records only a per-file `{ entries, sha256 }` pair (open architect question).
+
+`verify-seed-counts.ts` expects the 26 unfiltered table totals below (matching `content/seed/phase2/`):
 
 | Table                    | Count   |
 | ------------------------ | ------- |
 | `Character`              | 103,006 |
 | `Radical` 🆕             | 20      |
 | `Tone` 🆕                | 5       |
-| `PinyinPhoneme` 🆕       | 50      |
+| `PinyinPhoneme` 🆕       | 59      |
 | `TonePair` 🆕            | 6       |
 | `ToneRule` 🆕            | 3       |
 | `PinyinSyllable`         | 2,045   |
@@ -319,6 +328,12 @@ npx tsx scripts/verify/health-check.ts         # env, migrations, schema, counts
 | `PinyinCharacterMapping` | 11,798  |
 | `MeasureWordWord`        | 135     |
 | `CharacterComponent`     | 15,742  |
+| `PhoneticCluster`        | 12      |
+| `PhoneticClusterMember`  | 254     |
+| `StrokeCategory`         | 5       |
+| `StrokeExtendedType`     | 8       |
+| `StrokeOrderRule`        | 5       |
+| `StrokeCategoryOrderRule` | 9      |
 | `User`                   | 2       |
 
 **Study tags (added December 2026, Epic 27 / Story 27-7):** step 34 applies two

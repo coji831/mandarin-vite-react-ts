@@ -59,6 +59,10 @@
       "entries": 6,
       "sha256": "7af42424269eaaea4e5eb650c1f353db935e9d57f2acee6a7550603947178dba"
     },
+    "grammar-patterns.json": {
+      "entries": 21,
+      "sha256": "3531b7a0700c4fab464f8c904f0db8d1612d2a84982d4c11156b57c2b2086933"
+    },
     "measure-word-words.json": {
       "entries": 135,
       "sha256": "ac31be7f7d445aa0290278f8faba36660fd78bf6862696af17785421aae85cc0"
@@ -80,8 +84,8 @@
       "sha256": "d2d3feea4a8a3ab3d098a2fd7ca7e54c44a61c879dd010b8f659ccc4e790ceea"
     },
     "pinyin-phonemes.json": {
-      "entries": 50,
-      "sha256": "f12d3777942024fa9c4eefa4a66c74f82934332b5e6221e9dab26ed2d774c30f"
+      "entries": 59,
+      "sha256": "ee7a9c6c59f1b79933de90d06a5d00a61178d05f097dc4c41d49d89f6cbca88c"
     },
     "pinyin-syllables.json": {
       "entries": 2045,
@@ -89,7 +93,7 @@
     },
     "quiz-formats.json": {
       "entries": 40,
-      "sha256": "7244e453ae3a0d596ec4c1005e21a2ace88a6c54ac61581b544ff9d3429e30cb"
+      "sha256": "7a582760339737206f578bb6dae51f4b6d898ac09d0dd49085c187dbdab586d8"
     },
     "radicals.json": {
       "entries": 20,

@@ -1,7 +1,7 @@
 ---
 purpose: "Fast Casual loop — 80/20/0 audio-first composition with writing suppressed server-side. Carries MVP-09."
 status: ratified
-last-verified: 2026-12-12
+last-verified: 2026-12-14
 type: planning
 ---
 
@@ -45,6 +45,19 @@ audio-first mix. No new archetype.`
 
 **Close criteria:** story docs + impls; Tier 1 + Tier 2; verification artifact with the suppression matrix
 and the band test.
+
+## Incoming from Epic 28 (recorded 2026-12-14)
+
+- Pre-generated per-word audio assets at native and learner speed for the Top 200 are deferred here. Epic 28
+  decision D4 added **no** `audioAssetUri` column and asserts only the resolved `POST /v1/tts` reference
+  (`ttsAudio: "/v1/tts"`, `packages/shared-constants/src/index.js:9`).
+- The audio capability (`apps/backend/src/modules/audio/`) uses the `tts/{hash}.mp3` path template
+  (`TTS_STORAGE_PATH`) and the guide records one shared path namespace for on-demand and batch pre-gen
+  (`docs/guides/integrations/tts-audio-pipeline.md`). The speed parameter and the asset store are an
+  architect question at this epic's BR.
+- Whether a live-synthesis probe is wanted for the Top 200 audio is an open question for this epic's BR:
+  Epic 28's story 28.6 asserted the resolved `POST /v1/tts` reference only (input gate + route, no live
+  synthesis, no billable assets).
 
 ---
 

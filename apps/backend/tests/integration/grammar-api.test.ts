@@ -15,6 +15,7 @@
  */
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { checkDatabase, disconnectDatabase } from "./helpers/db.js";
+import { prisma } from "../../src/shared/infrastructure/database/client.js";
 import { GrammarRepository } from "../../src/modules/grammar/repositories/GrammarRepository.js";
 import { GrammarService } from "../../src/modules/grammar/services/GrammarService.js";
 import {
@@ -59,11 +60,34 @@ describe.skipIf(!db.available)("Grammar API (integration, DB)", () => {
       expect(items.every((i) => i.phase === 2)).toBe(true);
     });
 
-    it("filters by hskLevel", async () => {
-      const { items } = await repository.findPatterns({ hskLevel: 1, page: 1, pageSize: 100 });
+    it("filters by hskLevel=1 returning only L1 rows (items.length === total === DB count)", async () => {
+      const level = 1;
+      const { items, total } = await repository.findPatterns({
+        hskLevel: level,
+        page: 1,
+        pageSize: 100,
+      });
+      const expected = await prisma.grammarPattern.count({ where: { hskLevel: level } });
 
-      expect(items.length).toBeGreaterThan(0);
-      expect(items.every((i) => i.hskLevel === 1)).toBe(true);
+      expect(expected).toBeGreaterThan(0);
+      expect(total).toBe(expected);
+      expect(items.length).toBe(total);
+      expect(items.every((i) => i.hskLevel === level)).toBe(true);
+    });
+
+    it("filters by hskLevel=2 returning only L2 rows (items.length === total === DB count)", async () => {
+      const level = 2;
+      const { items, total } = await repository.findPatterns({
+        hskLevel: level,
+        page: 1,
+        pageSize: 100,
+      });
+      const expected = await prisma.grammarPattern.count({ where: { hskLevel: level } });
+
+      expect(expected).toBeGreaterThan(0);
+      expect(total).toBe(expected);
+      expect(items.length).toBe(total);
+      expect(items.every((i) => i.hskLevel === level)).toBe(true);
     });
 
     it("search matches the pattern name (case-insensitive contains)", async () => {
@@ -183,6 +207,30 @@ describe.skipIf(!db.available)("Grammar API (integration, DB)", () => {
 
       expect(b.total).toBe(a.total);
       expect(b.items).toEqual(a.items);
+    });
+
+    it("unfiltered list returns every pattern in phase/sortOrder order with the summary shape", async () => {
+      const { items, total } = await service.listPatterns({ page: 1, pageSize: 100 });
+      const rows = await prisma.grammarPattern.findMany({
+        orderBy: [{ phase: "asc" }, { sortOrder: "asc" }],
+        select: { content_id: true },
+      });
+
+      expect(total).toBe(rows.length);
+      expect(items.map((i) => i.id)).toEqual(rows.map((r) => r.content_id));
+      const summaryKeys = [
+        "exampleCount",
+        "hskLevel",
+        "id",
+        "name",
+        "phase",
+        "previewExample",
+        "sortOrder",
+        "structure",
+      ];
+      for (const item of items) {
+        expect(Object.keys(item).sort()).toEqual(summaryKeys);
+      }
     });
   });
 });
