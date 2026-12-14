@@ -10,6 +10,7 @@ type: story
 > **BR Reference:** [`docs/business-requirements/epic-28-hsk-dataset/story-28-6-top-200-audio-metadata.md`](../../business-requirements/epic-28-hsk-dataset/story-28-6-top-200-audio-metadata.md)
 > **Last Updated:** December 14, 2026
 > **Status:** Completed
+> **Key Commit:** `c3a1f727` — docs(story-28-6): record Top 200 resolved TTS audio reference
 
 ## Technical Scope
 

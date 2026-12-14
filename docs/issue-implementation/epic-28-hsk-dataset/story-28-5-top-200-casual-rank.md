@@ -10,6 +10,7 @@ type: story
 > **BR Reference:** [`docs/business-requirements/epic-28-hsk-dataset/story-28-5-top-200-casual-rank.md`](../../business-requirements/epic-28-hsk-dataset/story-28-5-top-200-casual-rank.md)
 > **Last Updated:** December 14, 2026
 > **Status:** Completed
+> **Key Commit:** `c54e8da5` — docs(story-28-5): prove Top 200 casual rank invariants
 
 ## Technical Scope
 

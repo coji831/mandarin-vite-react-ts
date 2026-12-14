@@ -139,4 +139,4 @@ Measured on branch `epic-28-hsk-dataset`:
 - **Status**: completed
 - **PR**: TBD
 - **Merge Date**: TBD
-- **Key Commit**: TBD
+- **Key Commit**: `c2218511` — feat(story-28-10): add five dataset counts to seed-count gate

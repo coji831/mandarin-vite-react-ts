@@ -120,4 +120,4 @@ NOT NULL ORDER BY "frequencyRank" ASC LIMIT 300;` → **300 rows**, non-null, st
 - **Status**: completed
 - **PR**: TBD
 - **Merge Date**: TBD
-- **Key Commit**: TBD
+- **Key Commit**: `8d0b0345` — feat(story-28-9): add Character frequencyRank index migration

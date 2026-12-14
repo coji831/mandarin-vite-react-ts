@@ -1,6 +1,6 @@
 ---
 purpose: "Epic 28 business requirements — re-tagging the existing HSK corpus to the pack's dataset definition, with every Phase-0 premise re-measured against the tree"
-status: planned
+status: in-progress
 last-verified: 2026-12-14
 type: epic
 ---
@@ -18,7 +18,7 @@ without adding new learning content.
 
 - **The corpus already holds the data; this epic's deliverable is proof, not entry.** Measured on
   2026-12-14: 11,042 `WordHskLevel` junction rows (1,261 of them HSK L1–L2), 2,971 labelled characters
-  (599 at L1–L2), exactly 100 writing-subset flags, 200 casual ranks, 50 phonemes and 21 grammar
+  (599 at L1–L2), exactly 100 writing-subset flags, 200 casual ranks, 50 phonemes (59 after 28.8) and 21 grammar
   patterns. Four of the epic's six headline numbers describe the syllabus or have no source in the
   tree; the other two (100 writing flags, 200 ranks) are already true.
 - **500 and 371 are syllabus labels, not corpus states.** Both are the 2025 syllabus's cumulative L2
@@ -44,7 +44,7 @@ without adding new learning content.
   deferral table): the ~127 grammar patterns → Epic 35 — HSK 1–2 grammar authoring, the 80 radical
   records → EXP-01 — post-v1 content expansion.
 
-**Status:** planned
+**Status:** In Progress — stories 28.1–28.10 implemented and committed; the epic-level acceptance criteria below stay unticked until the Phase 5 epic close.
 
 **PR:** TBD · **Branch:** `epic-28-hsk-dataset`
 
@@ -236,18 +236,18 @@ ACs plus the phoneme, radical and overlap boundary items.
 
 **Story table.**
 
-| Story | Scope                                                                                                                     | AC                     | Depends on | Status  | Close criterion                                                                                   |
-| ----- | ------------------------------------------------------------------------------------------------------------------------- | ---------------------- | ---------- | ------- | ------------------------------------------------------------------------------------------------- |
-| 28-1  | HSK 1–2 set by query over `WordHskLevel`; ≥500 floor over the 1,261 junction rows; overlap shared                         | AC1 (denominator)      | —          | planned | the set and its size are recorded; junction totals unchanged; no tag pruned                       |
-| 28-2  | Coverage check in the verify path: words without characters, words with unresolved glyphs, both counted                   | AC1                    | 28-1       | planned | the check reports on today's data, fires on a fixture, coverage asserted ≥500                     |
-| 28-3  | Recognition set from `CharacterHskLevel`; ≥371 floor over the 599 labelled; no label removed                              | AC2 (parent set)       | —          | planned | per-level counts before and after are identical; the definition is written down                   |
-| 28-4  | The 100 flags stay 100 and L1–L2; the artifact cites the source or records it derived with its receiver                   | AC2                    | 28-3       | planned | artifact carries the source line; guard test unchanged and green                                  |
-| 28-5  | Top 200 ranks: 200 rows, 1–200, no gap, no duplicate, asserted on the seeded table                                        | AC3 (rank)             | 28-1       | planned | a query proves density and uniqueness against the seeded table                                    |
-| 28-6  | Audio reference resolved through the existing TTS capability (`ttsAudio`); no column; resolution asserted in the artifact | AC3 (audio)            | 28-5       | planned | 200 resolutions asserted; the schema diff is empty                                                |
-| 28-7  | Every `GrammarPattern` carries `hskLevel`; L1–2 queryable via `grammarPatterns`; 21 rows, no authoring                    | AC4                    | —          | planned | unfiltered listing unchanged; L1 filter returns 8; the 148 recorded as deferred                   |
-| 28-8  | Nine phoneme rows added (21 initials + 38 finals = 59); `io` untouched; `PinyinSyllable` parity measured by query         | AC6                    | —          | planned | seed holds 59; the pool endpoint still serves a complete payload                                  |
-| 28-9  | `Character` frequency index by migration; Core-300 by query in the artifact; radical rule stated; no new radical records  | AC7 + radical boundary | —          | planned | one index in the migration diff; the query and its plan are in the artifact                       |
-| 28-10 | Five counts in `verify-seed-counts`, a packaged entry point, the negative test, the manifest entry                        | AC5                    | 28-1…28-9  | planned | deliberate reduction fails the gate; manifest and verifier agree on the file-representable counts |
+| Story | Scope                                                                                                                     | AC                     | Depends on | Status    | Close criterion                                                                                   |
+| ----- | ------------------------------------------------------------------------------------------------------------------------- | ---------------------- | ---------- | --------- | ------------------------------------------------------------------------------------------------- |
+| 28-1  | HSK 1–2 set by query over `WordHskLevel`; ≥500 floor over the 1,261 junction rows; overlap shared                         | AC1 (denominator)      | —          | completed | the set and its size are recorded; junction totals unchanged; no tag pruned                       |
+| 28-2  | Coverage check in the verify path: words without characters, words with unresolved glyphs, both counted                   | AC1                    | 28-1       | completed | the check reports on today's data, fires on a fixture, coverage asserted ≥500                     |
+| 28-3  | Recognition set from `CharacterHskLevel`; ≥371 floor over the 599 labelled; no label removed                              | AC2 (parent set)       | —          | completed | per-level counts before and after are identical; the definition is written down                   |
+| 28-4  | The 100 flags stay 100 and L1–L2; the artifact cites the source or records it derived with its receiver                   | AC2                    | 28-3       | completed | artifact carries the source line; guard test unchanged and green                                  |
+| 28-5  | Top 200 ranks: 200 rows, 1–200, no gap, no duplicate, asserted on the seeded table                                        | AC3 (rank)             | 28-1       | completed | a query proves density and uniqueness against the seeded table                                    |
+| 28-6  | Audio reference resolved through the existing TTS capability (`ttsAudio`); no column; resolution asserted in the artifact | AC3 (audio)            | 28-5       | completed | 200 resolutions asserted; the schema diff is empty                                                |
+| 28-7  | Every `GrammarPattern` carries `hskLevel`; L1–2 queryable via `grammarPatterns`; 21 rows, no authoring                    | AC4                    | —          | completed | unfiltered listing unchanged; L1 filter returns 8; the 148 recorded as deferred                   |
+| 28-8  | Nine phoneme rows added (21 initials + 38 finals = 59); `io` untouched; `PinyinSyllable` parity measured by query         | AC6                    | —          | completed | seed holds 59; the pool endpoint still serves a complete payload                                  |
+| 28-9  | `Character` frequency index by migration; Core-300 by query in the artifact; radical rule stated; no new radical records  | AC7 + radical boundary | —          | completed | one index in the migration diff; the query and its plan are in the artifact                       |
+| 28-10 | Five counts in `verify-seed-counts`, a packaged entry point, the negative test, the manifest entry                        | AC5                    | 28-1…28-9  | completed | deliberate reduction fails the gate; manifest and verifier agree on the file-representable counts |
 
 ## Acceptance Criteria
 

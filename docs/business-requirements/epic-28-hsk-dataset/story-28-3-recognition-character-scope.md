@@ -97,4 +97,4 @@ Measured against the seeded Postgres database on branch `epic-28-hsk-dataset`:
 - **Status**: completed
 - **PR**: TBD
 - **Merge Date**: TBD
-- **Key Commit**: TBD
+- **Key Commit**: `73ca85f5` — docs(story-28-3): record recognition character scope and floor

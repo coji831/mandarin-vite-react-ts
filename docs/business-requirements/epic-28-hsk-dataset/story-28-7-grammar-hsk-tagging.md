@@ -107,4 +107,4 @@ prisma.grammarPattern.count({ where: { hskLevel } })`, `items.length === total`,
 - **Status**: completed
 - **PR**: TBD
 - **Merge Date**: TBD
-- **Key Commit**: TBD
+- **Key Commit**: `fdc8b9a8` — feat(story-28-7): assert grammar hskLevel and level filter

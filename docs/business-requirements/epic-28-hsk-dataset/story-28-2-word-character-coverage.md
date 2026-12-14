@@ -89,4 +89,4 @@ Measured against the seeded Postgres database on branch `epic-28-hsk-dataset`:
 - **Status**: completed
 - **PR**: TBD
 - **Merge Date**: TBD
-- **Key Commit**: TBD
+- **Key Commit**: `1113585d` — feat(story-28-2): add HSK 1-2 word-character coverage check

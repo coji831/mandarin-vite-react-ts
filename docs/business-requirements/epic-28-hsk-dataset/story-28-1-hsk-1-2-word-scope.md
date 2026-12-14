@@ -102,4 +102,4 @@ Measured against the seeded Postgres database on branch `epic-28-hsk-dataset`:
 - **Status**: completed
 - **PR**: TBD
 - **Merge Date**: TBD
-- **Key Commit**: TBD
+- **Key Commit**: `b065f483` — docs(story-28-1): record HSK 1-2 word scope and floor

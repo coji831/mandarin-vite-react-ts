@@ -10,6 +10,7 @@ type: story
 > **BR Reference:** [`docs/business-requirements/epic-28-hsk-dataset/story-28-4-writing-subset-source.md`](../../business-requirements/epic-28-hsk-dataset/story-28-4-writing-subset-source.md)
 > **Last Updated:** December 14, 2026
 > **Status:** Completed
+> **Key Commit:** `1447f32a` — docs(story-28-4): cite writing subset source and count
 
 ## Technical Scope
 
