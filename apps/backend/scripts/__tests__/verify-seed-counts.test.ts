@@ -5,6 +5,9 @@
  *   dataset counts reduced one at a time, and a manifest disagreement.
  */
 import { describe, it, expect } from "vitest";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import {
   evaluateSeedCounts,
   EXPECTED_DATASET_COUNTS,
@@ -13,6 +16,8 @@ import {
   type SeedCountsSnapshot,
   type SeedManifest,
 } from "../verify/verify-seed-counts.js";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 function passingSnapshot(): SeedCountsSnapshot {
   return {
@@ -145,6 +150,19 @@ describe("evaluateSeedCounts", () => {
     expect(result.ok).toBe(false);
     expect(result.failures.join("\n")).toContain(
       'manifest phase2["grammar-patterns.json"].entries missing (expected 21)',
+    );
+  });
+
+  it("fails the committed reduced fixture on handwritingSubset against the real manifest", () => {
+    const fixturePath = path.resolve(__dirname, "fixtures/verify-seed-counts.reduced.json");
+    const manifestPath = path.resolve(__dirname, "../../../../content/seed/manifest.json");
+    const snapshot = JSON.parse(fs.readFileSync(fixturePath, "utf-8")) as SeedCountsSnapshot;
+    const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf-8")) as SeedManifest;
+
+    const result = evaluateSeedCounts(snapshot, manifest);
+    expect(result.ok).toBe(false);
+    expect(result.failures.join("\n")).toContain(
+      "Character isHskHandwritingSubset 99 (expected 100, diff -1)",
     );
   });
 });

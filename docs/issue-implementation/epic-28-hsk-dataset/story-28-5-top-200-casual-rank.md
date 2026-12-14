@@ -117,7 +117,7 @@ replacement.
 ## Architecture Integration
 
 `content/seed/phase2/word-tags.json` feeds `applyStudyTags` (`sync-helpers.ts:1425`) through seed step 34
-(`seed.ts:582-589`), which writes `Word.casualSpokenRank` (schema `:459`, index `:475`) with one
+(`seed.ts:582-589`), which writes `Word.casualSpokenRank` (schema `:460`, index `:476`) with one
 `UPDATE … FROM (VALUES …)` over the 200 ids. The guard test is file-level; the table query is the
 database-level half. Story 28.6 consumes this ranked set for audio resolution; Story 28.10 asserts the 200;
 epics 35 and 38 consume or replace the ordering; `WordHskLevel` gives the HSK 1–2 overlap without

@@ -27,7 +27,7 @@ casual ranks, HSK 1–2 coverage, the 59 phonemes — is among them.
 
 The epic also assumes the script reads a seed manifest. It reads **none**: it queries Prisma against
 in-memory literals. A manifest does exist — `content/seed/manifest.json`, written by
-`verify-pipeline.ts:926-993` and refreshed by `npm run db:checksum` — but it **lacks
+`verify-pipeline.ts:971-1039` and refreshed by `npm run db:checksum` — but it **lacks
 `grammar-patterns.json`**, so "seed manifest updated so `verify-seed-counts` fails when any of these
 counts regresses" describes a chain with two missing links.
 
@@ -83,7 +83,7 @@ agrees with them wherever a per-file `{entries, sha256}` record can carry the co
    their expectations, and the other three (100 flags, 200 ranks, 59 phonemes) are unchanged.
 6. **Open implementation question for the architect — the two filtered counts have no manifest entry.**
    `content/seed/manifest.json` records only a per-file `{entries, sha256}` pair
-   (`verify-pipeline.ts:929-993`), so the 1,261-of-11,042 HSK 1–2 coverage figure and the 16-of-21 grammar
+   (`verify-pipeline.ts:971-1039`), so the 1,261-of-11,042 HSK 1–2 coverage figure and the 16-of-21 grammar
    subset have nothing in the manifest to agree with. Narrowing the agreement clause to the counts a
    per-file record can carry is this story's whole response (owner-directed, 2026-12-14): teaching the
    checksum generator to emit filtered counts is a change to that generator, which is outside this

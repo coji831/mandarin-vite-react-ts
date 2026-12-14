@@ -78,7 +78,7 @@ packaged with `db:verify:counts` after 28.10).
    `toneVariants` on the six finals, and defines which keys are required non-empty.
 2. **28.10 AC4 "`npm run db:checksum` is re-run".** Measured: the checksum generator writes
    `entries: Array.isArray(data) ? data.length : 0` for every phase-2 file
-   (`verify-pipeline.ts:977-989`), so a re-run would replace the committed `character-tags.json: 100` and
+   (`verify-pipeline.ts:1022-1033`), so a re-run would replace the committed `character-tags.json: 100` and
    `word-tags.json: 200` with `0`, and write `0` for object-rooted `grammar-patterns.json`. The generator
    is not modified here (epic risk); the manifest must be hand-corrected for the object-rooted entries
    after any checksum run.
@@ -158,7 +158,7 @@ One commit per story. Branches: working branch `epic-28-hsk-dataset`. Suggested 
 
 ### Challenge 1 — checksum generator writes `0` for object-rooted phase-2 files
 
-`verify-pipeline.ts:977-989` computes `entries = Array.isArray(data) ? data.length : 0`. Object-rooted files
+`verify-pipeline.ts:1022-1033` computes `entries = Array.isArray(data) ? data.length : 0`. Object-rooted files
 (`character-tags.json`, `word-tags.json`, `quiz-formats.json`, `grammar-patterns.json`, `chengyu.json`)
 would be recorded as `0` on a re-run. **Solution:** leave the generator unchanged (epic risk); after any
 `npm run db:checksum` run, restore the four object-rooted entries (100 / 200 / 40 / 21), record the diff in
@@ -1198,7 +1198,7 @@ spec. The review verdict and findings table are filled at Phase 5 (epic close).
 
 ### Carry-forward (recorded, deliberately not fixed here)
 
-- **Checksum generator defect:** `verify-pipeline.ts:977-989` records `entries: 0` for object-rooted
+- **Checksum generator defect:** `verify-pipeline.ts:1022-1033` records `entries: 0` for object-rooted
   phase-2 files; a `npm run db:checksum` re-run zeroes `character-tags.json` (100), `word-tags.json` (200),
   `quiz-formats.json` (40) and would zero `grammar-patterns.json` (21). Not fixed here (epic risk); the
   manifest is hand-restored after any checksum run.

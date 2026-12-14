@@ -9,8 +9,10 @@
 import { describe, it, expect } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
-const CONTENT = path.resolve(process.cwd(), "../../content/seed/phase2");
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const CONTENT = path.resolve(__dirname, "../../../../content/seed/phase2");
 
 interface PinyinPhonemeRow {
   id: string;

@@ -19,7 +19,7 @@ type: planning
 > `content/seed/phase2/pinyin-phonemes.json` holds **50** rows (18 initials + 32 finals) and **no `io`
 > row**; `content/seed/phase2/pinyin-syllables.json` holds **2,045** syllables. `audioAssetUri` appears
 > nowhere in `apps/backend/prisma/schema.prisma`, the seed or the code, and `Character` carries **no**
-> `@@index([frequencyRank])` — the only such index is on `Word` (`schema.prisma:474`). The owner settled
+> `@@index([frequencyRank])` — the only such index is on `Word` (`schema.prisma:475`). The owner settled
 > six decisions on those measurements:
 >
 > - **D1 — HSK 1–2 words are a floor of ≥500**, asserted over the **1,261 existing L1–L2 `WordHskLevel`
@@ -27,8 +27,8 @@ type: planning
 > - **D2 — recognition characters are a floor of ≥371**, asserted over the **599 labelled L1–L2
 >   characters**; no recognition column exists and none is added. Decided 2026-12-14 (owner).
 > - **D3 — the 148 grammar figure is withdrawn.** The tree holds **21** `GrammarPattern` rows, all
->   HSK-tagged, in `content/seed/phase2/grammar-patterns.json`; the 148 is `deferred` with **no
->   receiver**. Decided 2026-12-14 (owner).
+>   HSK-tagged, in `content/seed/phase2/grammar-patterns.json`; the 148 is `deferred` to **Epic 35 —
+>   HSK 1–2 grammar authoring (recorded 2026-12-14)**. Decided 2026-12-14 (owner).
 > - **D4 — no `audioAssetUri` column is added.** The Top 200 resolve to audio through the existing
 >   `ttsAudio: "/v1/tts"` reference (`packages/shared-constants/src/index.js:9`), asserted in the
 >   verification artifact. Decided 2026-12-14 (owner).
