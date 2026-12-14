@@ -59,3 +59,22 @@ verdict: PAUSED - awaiting owner answer at the User Preview Gate (design-gate re
 | 5 | docs-writer    | applied approved design-gate amendments to design-spec + story-29-6; recorded owner-approved decisions; truth-checked docs vs code (16 modules, routes, schema, guards); doc checks green |
 
 verdict: IN PROGRESS - awaiting Code Reviewer link.
+
+## 2026-12-14 23:21 - epic - Epic 29 Phase 0 review verdict
+
+| # | link           | result                                                                                                  |
+| - | -------------- | ------------------------------------------------------------------------------------------------------- |
+| 5b | commit        | `831bd0ee` `docs(epic-29,story-29-6): record design gate and owner decisions` (26 files) |
+| 6 | code-reviewer | REJECTED - 14 violations (1 high, 6 medium, 7 low): unchecked AC ticked as completed (29-4 AC2/AC3, 29-1 AC1, 29-2 AC1); stale `PhaseGate` :13-35 (now :13-49); stale epic-35/38 carry-forward; missing OpenAPI entries; story Key Commit TBD; doc-count/stale review text; `Record<string, unknown>` casts; missing ToneGateDrill migration test; verify-pipeline heuristic untested; stale header comments |
+
+verdict: REJECTED - fixes outstanding; re-run engineer only if the user asks.
+
+## 2026-12-14 23:32 - epic - Epic 29 Phase 0 review fix pass and re-review
+
+| # | link           | result                                                                                                  |
+| - | -------------- | ------------------------------------------------------------------------------------------------------- |
+| 4b | backend-engineer | `684b9b8a` fix(story-29-1) migration test + pipeline counting; `5d84b4a8` fix(story-29-4) casts, status openapi, comments |
+| 5b | docs-writer    | `b2b45628` fix review truth-check findings: AC honesty + statuses, shared-types :13-49, epic-35/38 carry-forward, Key Commit hashes, counts, review outcome |
+| 6 | code-reviewer  | APPROVED - 14/14 prior findings PASS, 0 regressions, 0 violations |
+
+verdict: APPROVED - Epic 29 Phase 0 (29-0 completed; 29-1/29-2/29-4 in-progress pending DB verification and 29-3/35/38) reviewed and clean. 29-3/29-5 blocked on 34 -> 31 -> Q11; 29-6/29-7 planned.
