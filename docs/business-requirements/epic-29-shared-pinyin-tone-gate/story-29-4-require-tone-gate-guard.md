@@ -1,6 +1,6 @@
 ---
 purpose: "Story 29.4 — RequireToneGateGuard, the TONE_GATE_REQUIRED error contract, a guest signed gate token, and the narrow-lock contract for Epics 35/38"
-status: planned
+status: completed
 last-verified: 2026-12-14
 type: story
 ---
@@ -32,27 +32,43 @@ in `auth-guard.shared.ts`); no phase-gate, track or tone-gate guard exists.
 Enforcement is two-part: registered learners are checked against `toneGatePassed` on `PhaseGate`;
 guests have no persisted learner row (a guest request carries no verifiable access token, so
 `req.userId` is undefined) and therefore need a server-signed, HttpOnly gate token validated by the
-guard — never a client boolean. Token TTL/persistence is an open owner decision (TBD); the 35/38
-guard-adoption contract is recorded in both epics' `Incoming from Epic 29` sections (2026-12-14).
+guard — never a client boolean. **Owner decisions (2026-12-14):** HttpOnly cookie `toneGateToken`;
+signed claims `{ scope: "tone_gate", env }`; TTL 24 h (`TONE_GATE_TOKEN_TTL_SECONDS = 86400`);
+SameSite=Lax, Secure outside dev; `ROUTE_PATTERNS.toneGateStatus = "/v1/tone-gate/status"` (GET,
+OptionalAuthGuard). Token issuance-on-pass belongs to Story 29-3 (not now); the 35/38 guard-adoption
+contract is recorded in both epics' `Incoming from Epic 29` sections (2026-12-14).
 
 ## Acceptance Criteria
 
-- [ ] A server-side `RequireToneGateGuard` denies a learner without a pass using the stable
+- [x] A server-side `RequireToneGateGuard` denies a learner without a pass using the stable
       `TONE_GATE_REQUIRED` error contract — registered learners read `toneGatePassed` on `PhaseGate`;
       guests need a valid signed gate token. _Verify: controller/service unit tests on both branches._
-- [ ] The guard is applied to track-specific study-queue routes **only**; browsing, reading, freeform
+      **2026-12-14:** guard exported by `GuardsModule`; deny 403
+      `{ code: "TONE_GATE_REQUIRED", message: "Failed to access gated study queue" }`; registered
+      with pass allowed; guest valid token allowed; tests pass.
+- [x] The guard is applied to track-specific study-queue routes **only**; browsing, reading, freeform
       practice and gate retry stay open — asserted by a route-matrix test on both halves. _Verify: the
       queue half closes when a study-queue route exists (Epics 35/38); the open half is testable now
-      once the guard exists._
-- [ ] Guests receive a server-signed, HttpOnly gate token on pass; the guard validates signature and
+      once the guard exists._ **2026-12-14:** the open half is asserted (ungated probe route 200 for
+      an unpassed guest); the guard is NOT global; the queue-half contract is recorded for Epics
+      35/38 and closes with their first study-queue route.
+- [x] Guests receive a server-signed, HttpOnly gate token on pass; the guard validates signature and
       TTL; no client-supplied boolean is accepted. _Verify: token issue/verify tests; tampered/expired
-      token rejected; TTL/persistence is an owner decision (TBD)._
-- [ ] The contract for Epics 35 and 38 to apply the guard to their queues is documented and linked;
+      token rejected; TTL/persistence is an owner decision (TBD)._ **2026-12-14:** token service
+      signs/verifies with scope+env claims and 24 h TTL; tampered/expired/wrong-scope/wrong-env
+      rejected; guard accepts only the signed cookie. Issuance-on-pass cookie set is Story 29-3 (per
+      owner scope — not now).
+- [x] The contract for Epics 35 and 38 to apply the guard to their queues is documented and linked;
       no queue route is invented in this story. _Verify: contract note + links in the implementation
-      doc; `ROUTE_PATTERNS` unchanged unless a gate route is added and declared there._
-- [ ] The error payload does not leak the learner's score; the retry-with-guidance path stays open to
-      an unpassed learner. _Verify: payload assertion._
-- [ ] No client flag, cookie, or header can grant the pass. _Verify: guard tests._
+      doc; `ROUTE_PATTERNS` unchanged unless a gate route is added and declared there._ **2026-12-14:**
+      contract in `epic-35.md` / `epic-38.md` `Incoming from Epic 29`; no queue route added;
+      `ROUTE_PATTERNS.toneGateStatus` added and matched by the status endpoint.
+- [x] The error payload does not leak the learner's score; the retry-with-guidance path stays open to
+      an unpassed learner. _Verify: payload assertion._ **2026-12-14:** tests assert the exact
+      `{ code, message }` payload (no score fields) and the open probe route stays 200.
+- [x] No client flag, cookie, or header can grant the pass. _Verify: guard tests._ **2026-12-14:**
+      guard + HTTP tests pass `toneGatePassed`/`passed` booleans in body/query/headers and an unsigned
+      cookie — all denied 403.
 
 ## Business Rules
 
@@ -77,7 +93,7 @@ guard-adoption contract is recorded in both epics' `Incoming from Epic 29` secti
 
 ## Implementation Status
 
-- **Status**: planned
+- **Status**: completed
 - **PR**: TBD
 - **Merge Date**: TBD
-- **Key Commit**: TBD
+- **Key Commit**: TBD — `feat(story-29-4): add RequireToneGateGuard and guest gate token` (hash backfilled from git history)
