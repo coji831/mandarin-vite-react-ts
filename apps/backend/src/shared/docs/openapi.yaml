@@ -63,6 +63,8 @@ tags:
     description: Chengyu (four-character idiom) reference data
   - name: Readers
     description: Reading passages, sessions, and bookmarks
+  - name: Tone Gate
+    description: Shared Pinyin & tone gate drills and server-side pass status
 
 components:
   securitySchemes:
@@ -132,6 +134,52 @@ components:
       required:
         - id
         - email
+
+    ToneGateDrill:
+      type: object
+      description: One inert minimal-pair tone-gate drill (no scoring fields)
+      properties:
+        id:
+          type: string
+          description: Stable drill id, gate-01 … gate-20
+          example: gate-01
+        chinese:
+          type: string
+          description: Two-syllable minimal-pair text
+          example: 妈麻
+        firstPinyin:
+          type: string
+          description: Dictionary pinyin for the first syllable (tone-marked)
+          example: mā
+        secondPinyin:
+          type: string
+          description: Dictionary pinyin for the second syllable (tone-marked)
+          example: má
+        firstTone:
+          type: integer
+          description: Tone number (1–4) of the first syllable
+          example: 1
+        secondTone:
+          type: integer
+          description: Tone number (1–4) of the second syllable
+          example: 2
+        tonePattern:
+          type: string
+          description: The drilled tone contrast, e.g. "1+2"
+          example: "1+2"
+        audioRef:
+          type: string
+          description: Reference audio path for the prompt
+          example: audio/tone-gate/gate-01.mp3
+      required:
+        - id
+        - chinese
+        - firstPinyin
+        - secondPinyin
+        - firstTone
+        - secondTone
+        - tonePattern
+        - audioRef
 
     HealthResponse:
       type: object
@@ -2828,6 +2876,34 @@ paths:
                 $ref: "#/components/schemas/ErrorEnvelope"
         "500":
           description: Failed to remove bookmark (INTERNAL_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  # ══════════════════════════════════════════════════════════════════
+  # Tone Gate
+  # ══════════════════════════════════════════════════════════════════
+  /v1/tone-gate/drills:
+    get:
+      summary: List tone-gate minimal-pair drills
+      tags:
+        - Tone Gate
+      description: |
+        Returns the 20 inert minimal-pair drills (`gate-01` … `gate-20`) owned
+        by the shared Pinyin & tone gate. Public — no authentication. Reference
+        data only: no score, pass or threshold fields are exposed.
+      responses:
+        "200":
+          description: The 20 tone-gate drills
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ToneGateDrill"
+        "500":
+          description: Failed to load tone gate drills (LOAD_ERROR)
           content:
             application/json:
               schema:

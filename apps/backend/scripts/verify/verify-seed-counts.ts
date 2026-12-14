@@ -22,7 +22,8 @@
  *
  * Manifest agreement covers the counts a per-file `{ entries, sha256 }` record
  * can carry: pinyin-phonemes.json (59), character-tags.json (100),
- * word-tags.json (200) and grammar-patterns.json (21 total patterns). The two
+ * word-tags.json (200), grammar-patterns.json (21 total patterns) and
+ * tone-gate-drills.json (20 drills, Epic 29 / Story 29.1). The two
  * filtered counts — the HSK 1-2 coverage figure and the 16-of-21 grammar
  * subset — are NOT asserted against the manifest and remain an open
  * implementation question for the architect: the manifest records only
