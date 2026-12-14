@@ -1,6 +1,6 @@
 ---
 purpose: "Implementation record for story 29.0 — the Slice 0 BR/implementation pack, design spec and the BM-3 wording doc test"
-status: planned
+status: completed
 last-verified: 2026-12-14
 type: story
 ---
@@ -9,7 +9,7 @@ type: story
 
 > **BR Reference:** [`docs/business-requirements/epic-29-shared-pinyin-tone-gate/story-29-0-br-pack-and-bm3-doc-test.md`](../../business-requirements/epic-29-shared-pinyin-tone-gate/story-29-0-br-pack-and-bm3-doc-test.md)
 > **Last Updated:** December 14, 2026
-> **Status:** planned — documentation delivered 2026-12-14; the BM-3 doc test lands when the commit gate opens
+> **Status:** completed — documentation delivered 2026-12-14; BM-3 doc test delivered 2026-12-14
 
 ## Technical Scope
 
@@ -33,7 +33,26 @@ Vitest doc test asserting the gate wording matches the locked BM-3 rule text at
 - `docs/business-requirements/README.md`, `docs/issue-implementation/README.md` — update: Epic 29 row
 - `docs/README.md`, `docs/coverage.md` — regenerated via `npm run generate:system-map` (the Epic 29
   leaves are excluded by generator design, `scripts/generate-system-map.mjs:146,153`)
-- BM-3 doc test (`*.test.ts`, path fixed at implementation) — **NEW**, not yet written
+- `apps/backend/scripts/__tests__/bm3-tone-gate-wording.test.ts` — **NEW**: the BM-3 wording doc test
+  (6 tests), the one Slice 0 engineering deliverable
+
+### Owner proceed decision (2026-12-14)
+
+The owner approved the User Preview Gate and directed implementing the non-scorer stories in order,
+one commit per story: **29-0 → 29-1 → 29-2 → 29-4**. The 34 → 31 → Q11 blocker remains for 29-3 and
+29-5; 29-6/29-7 stay untouched. Owner-approved decisions recorded for the implementation stories:
+
+- Threshold: `GATE_THRESHOLDS.TONE_GATE_MIN_CORRECT_PAIRS = 16` (16 of 20 = 80%); pass =
+  `correctPairs >= threshold` (Story 29-2).
+- Dataset ownership: Epic 29 owns `content/seed/phase2/tone-gate-drills.json` (`gate-01`…`gate-20`),
+  Prisma `ToneGateDrill`, inert with no scoring fields (Story 29-1).
+- Guest token: HttpOnly cookie `toneGateToken`; signed claims `{ scope: "tone_gate", env }`; TTL 24 h
+  (`TONE_GATE_TOKEN_TTL_SECONDS = 86400`); SameSite=Lax, Secure outside dev (Story 29-4).
+- Routes: `ROUTE_PATTERNS.toneGateDrills = "/v1/tone-gate/drills"` (GET, public); `toneGateStatus =
+"/v1/tone-gate/status"` (GET, OptionalAuthGuard); `toneGateAttempts = "/v1/tone-gate/attempts"`
+  (POST, OptionalAuthGuard — Story 29-3, not now).
+- Shared `PhaseGate` type: optional additive fields `track?: string | null`,
+  `toneGatePassed?: boolean`, `toneGatePassedAt?: string | null`; `isPhaseGate` unchanged.
 
 ## Implementation Details
 
@@ -119,16 +138,29 @@ Re-verified 2026-12-14 after the review fixes:
 
 ## Testing Implementation
 
-The BM-3 doc test is not yet written. The documentation checks below were re-run on 2026-12-14 after
-the review fixes; the exact command results are recorded. No test result is claimed for unimplemented
-code.
+The BM-3 doc test is delivered at `apps/backend/scripts/__tests__/bm3-tone-gate-wording.test.ts`.
+It reads `docs/business/business-model.md` (line 147, the canonical locked BM-3 row), the BR pack
+README, this implementation doc's five-element table and `docs/planning/epics/epic-29.md`, and fails
+when any of the five elements drifts (two negative tests mutate the canonical line and the BR quote to
+prove the failure path). The documentation checks below were re-run on 2026-12-14 after the review
+fixes; the exact command results are recorded. No test result is claimed for unimplemented code.
 
 | Check                            | Result                                                                                                                                                                     |
 | -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| BM-3 doc test (Vitest)           | not yet written — Slice 0 engineering deliverable, pending commit gate                                                                                                     |
+| BM-3 doc test (Vitest)           | `npx vitest run scripts/__tests__/bm3-tone-gate-wording.test.ts` (from `apps/backend`) → 1 file, 6 tests passed, exit 0 (2026-12-14)                                       |
 | `npm run check:doc-links`        | exit 0 — 706 markdown files scanned; 128 current · 128 baseline · 0 new · 0 stale (48 files with pre-existing pinned breaks, none from Epic 29)                            |
 | `npm run check:registry-stories` | exit 0 — 46 components (39 shared, 7 feature skipped); all 39 shared components PASS the storybook contract                                                                |
 | `npm run check:page-inventory`   | exit 0 — 20 entries, 18 conforms, 2 diverges (pre-existing `/learn`, `/learn/basic`), 0 failed                                                                             |
 | `npm run generate:system-map`    | exit 0 — emit complete (`docs/README.md` 468 lines, `docs/coverage.md` 340 lines); Epic 29 leaves excluded by generator design (`scripts/generate-system-map.mjs:146,153`) |
 | `npm run check:system-map`       | exit 0 — `System map CHECK PASS — docs/README.md + docs/coverage.md match sources`; no linkage/count-truth findings                                                        |
-| Epic 29 implementation tests     | not run — blocked on 34 → 31 → Q11                                                                                                                                         |
+| Epic 29 implementation tests     | not run for 29-3/29-5/29-6/29-7 — still blocked/out of scope; 29-0/29-1/29-2/29-4 tests recorded in their own story docs                                                   |
+
+## Implementation Status
+
+- **Status**: completed
+- **PR**: TBD
+- **Merge Date**: TBD
+- **Key Commit**: TBD — `test(story-29-0): assert gate wording matches locked BM-3` (hash backfilled from git history)
+
+> **Note:** PR / Merge Date stay literal `TBD` until the epic ships as one PR; Key Commit is backfilled
+> from git history.

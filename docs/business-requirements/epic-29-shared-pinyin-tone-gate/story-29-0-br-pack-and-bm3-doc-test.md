@@ -1,6 +1,6 @@
 ---
 purpose: "Story 29.0 — Slice 0 docs/spec pack and the BM-3 wording doc test; the only Slice 0 work permitted before 34 → 31 → Q11"
-status: planned
+status: completed
 last-verified: 2026-12-14
 type: story
 ---
@@ -32,34 +32,45 @@ already LOCKED at [business-model.md:147](../../business/business-model.md) (own
 2026-12-12), AC5 reduces from "BM-3 in the same commit" to a test asserting the gate's wording matches
 the locked rule text at line 147.
 
+**Owner proceed decision (2026-12-14).** The owner approved the User Preview Gate and directed
+implementing the non-scorer stories in order with one commit per story — **29-0 → 29-1 → 29-2 → 29-4**.
+The 34 → 31 → Q11 blocker remains for 29-3 (scorer orchestrator) and 29-5 (guest attempt budget);
+29-6/29-7 stay untouched (M2). The owner also fixed the threshold (`TONE_GATE_MIN_CORRECT_PAIRS = 16`
+of 20), dataset ownership (`ToneGateDrill` + `content/seed/phase2/tone-gate-drills.json`), guest token
+(HttpOnly `toneGateToken`, signed `{ scope: "tone_gate", env }`, TTL 24 h) and route constants
+(`toneGateDrills`, `toneGateStatus`, `toneGateAttempts`).
+
 ## Acceptance Criteria
 
-- [ ] The BR pack exists at `docs/business-requirements/epic-29-shared-pinyin-tone-gate/` (README plus
+- [x] The BR pack exists at `docs/business-requirements/epic-29-shared-pinyin-tone-gate/` (README plus
       one story file per story) and the mirrored implementation docs exist at
       `docs/issue-implementation/epic-29-shared-pinyin-tone-gate/` with the same file basenames.
       _Verify: directory listing; each story README link resolves._
-- [ ] Every story carries an AC and a status from the epic vocabulary (`planned`), and no story is
+- [x] Every story carries an AC and a status from the epic vocabulary (`planned`), and no story is
       marked `completed` while the 34 → 31 → Q11 blocker stands. _Verify: front-matter `status:` and
-      the `Implementation Status` line of every story._
-- [ ] `design-spec.md` materialises the architect's plan: dependency verdict WAIT, wizard/focus brief,
+      the `Implementation Status` line of every story._ (Owner proceed decision 2026-12-14 scopes
+      completion to the non-scorer stories 29-0/29-1/29-2/29-4; 29-3/29-5/29-6/29-7 remain `planned`.)
+- [x] `design-spec.md` materialises the architect's plan: dependency verdict WAIT, wizard/focus brief,
       confirmed component composition, states, a11y, ownership boundaries and open owner decisions as
       TBD. _Verify: read the file against the architect plan sections._
-- [ ] A Vitest doc test asserts the gate wording in the BR/epic matches the locked BM-3 text at
+- [x] A Vitest doc test asserts the gate wording in the BR/epic matches the locked BM-3 text at
       `docs/business/business-model.md:147` (line 147 is canonical; the change-log rows at lines 20 and
-      258 are not the rule text). _Verify: the test fails if BM-3's wording changes; not yet written —
-      it is the one Slice 0 engineering deliverable and lands when the commit gate opens._
-- [ ] The premise corrections are applied to `docs/planning/epics/epic-29.md`: scorer is **31** (not 36);
+      258 are not the rule text). _Verify: the test fails if BM-3's wording changes._ **Delivered
+      2026-12-14:** `apps/backend/scripts/__tests__/bm3-tone-gate-wording.test.ts` (6 tests passed).
+- [x] The premise corrections are applied to `docs/planning/epics/epic-29.md`: scorer is **31** (not 36);
       Blocks = 30, 35, 38 direct with 36/37/39 transitive; milestones M1 Gate engine and M2 Gate surface
       added; AC5 reduced to the doc test against locked BM-3; Epic 29 owns the 20-item minimal-pair
       dataset; the spine "gap Tier 1" pointer is replaced by the confirmed component list;
       `last-verified` bumped to 2026-12-14 with status kept `ratified`.
       _Verify: read the edited epic file; grep for `36` in the dependency/AC context._
-- [ ] Every open owner decision is captured as TBD with no invented value: threshold value, `3+3`
+- [x] Every open owner decision is captured as TBD with no invented value: threshold value, `3+3`
       sub-budget semantics, guest token TTL/persistence, route path/position, dataset ownership
       sign-off, route-level guard placement in Epics 35/38 (the adoption contract is recorded in each
       epic's `Incoming from Epic 29` section, 2026-12-14), `Stepper` reconciliation, local component
       registration, and whether spine `Stepper` joins the shared barrel. _Verify: the open-decisions
-      list in the BR README and design spec._
+      list in the BR README and design spec._ (Owner decisions of 2026-12-14 resolved the threshold,
+      dataset ownership, guest token and route paths in stories 29-1/29-2/29-4; the remaining TBDs
+      stay recorded in the BR README and design spec.)
 
 ## Business Rules
 
@@ -81,7 +92,7 @@ the locked rule text at line 147.
 
 ## Implementation Status
 
-- **Status**: planned
+- **Status**: completed
 - **PR**: TBD
 - **Merge Date**: TBD
-- **Key Commit**: TBD
+- **Key Commit**: TBD — `test(story-29-0): assert gate wording matches locked BM-3` (hash backfilled from git history)
