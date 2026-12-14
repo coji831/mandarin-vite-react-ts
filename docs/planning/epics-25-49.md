@@ -1,7 +1,7 @@
 ---
 purpose: Ratified epic plan 25–49 — dual-path product track + retained platform track, with the OI-1…OI-10 decision record
 status: ratified
-last-verified: 2026-12-12
+last-verified: 2026-12-14
 type: planning
 ---
 
@@ -9,7 +9,7 @@ type: planning
 
 **Status:** ✅ RATIFIED — owner-approved 2026-08-17; **D7 serial sequencing re-ratified 2026-08-21 (D10)** — full-scoped Epic 24 runs first to completion; epics 25–28 land on NestJS after
 
-**Last Updated:** 2026-10-31 (Epic 26 close: as-shipped pointer added to §Epic 26, carrying the corrected A26 premise; Epic 25 close 2026-10-27: A25 supersession pointers added to §Epic 25; 2026 PO × Designer audit amendments — see §2026 Audit Amendments)
+**Last Updated:** 2026-12-14 (Epic 35 + 28: dated measured-premise pointers added to `epics/epic-35.md` and to `epic-28.md` — the inherited "70 → 148" grammar premise is withdrawn on Epic 28 decision D3, measured 21 rows, and `epic-28.md` now carries D1–D6; Epic 26 close 2026-10-31: as-shipped pointer added to §Epic 26, carrying the corrected A26 premise; Epic 25 close 2026-10-27: A25 supersession pointers added to §Epic 25; 2026 PO × Designer audit amendments — see §2026 Audit Amendments; Epic 28 deferral receivers recorded 2026-12-14: HSK 1–2 grammar authoring → Epic 35, radicals 21–100 → EXP-01, pre-generated two-speed audio → Epic 38)
 
 **Provenance:** Built from the Architect re-slice (epics 25–40, all blocks + sequencing + re-slice notes) + the OI-1…OI-10 decision record; anchored to the RATIFIED business model BM-1 + tech-mapping D1/D7 DECIDED. Promoted to `docs/planning/` as the committed source of record (2026-08-17); BRs for epics 25+ build against this plan. **2026-08-21 re-ratification:** the D7 execution model is **serial**, not parallel-with-25–28 (decision-log **D10**); this supersedes the earlier "D7 ∥ 25–28, P0-1 first gate" framing (see the Context Summary reversal note + OI-1).
 
@@ -261,13 +261,13 @@ Also here: [Re-slice Notes](re-slice-notes.md) · [Resolved Open Items OI-1…OI
 
 **Post-v1, recorded so nothing is silently lost** (the pack's Stage 7):
 
-| Item   | What it is                                                                              |
-| ------ | --------------------------------------------------------------------------------------- |
-| EXP-01 | HSK 3-4 curriculum expansion (2,000 words, 1,096 recognition, 400 writing, 339 grammar) |
-| EXP-02 | Bidirectional switching (the reverse of 41)                                             |
-| EXP-03 | 60 fps automated stroke validation (replaces 36's self-grade)                           |
-| EXP-04 | Casual-speed speech scoring and regional cadence                                        |
-| EXP-05 | Embedded tutor booking and dual-subtitle media player                                   |
+| Item   | What it is                                                                                                                                                                        |
+| ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| EXP-01 | HSK 3-4 curriculum expansion (2,000 words, 1,096 recognition, 400 writing, 339 grammar), plus the 80 radical records (radicals 21–100) carried from Epic 28 (recorded 2026-12-14) |
+| EXP-02 | Bidirectional switching (the reverse of 41)                                                                                                                                       |
+| EXP-03 | 60 fps automated stroke validation (replaces 36's self-grade)                                                                                                                     |
+| EXP-04 | Casual-speed speech scoring and regional cadence                                                                                                                                  |
+| EXP-05 | Embedded tutor booking and dual-subtitle media player                                                                                                                             |
 
 **The 4 PoC gates:** PoC 1 (tone grading) is 31 and its fallback is 29's tone-pair scope; PoC 2 (handwriting)
 is 36, whose self-grade flow _is_ the fallback; PoC 3 (shared-object model) is 27, with 41's manual-placement

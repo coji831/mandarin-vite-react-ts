@@ -1,11 +1,25 @@
 ---
 purpose: "Standard HSK loop — weighted queue composition over the existing review and quiz lanes, with the 80/20 recognition-vs-writing split. Carries MVP-05 and MVP-06."
 status: ratified
-last-verified: 2026-12-12
+last-verified: 2026-12-14
 type: planning
 ---
 
 # Epic 35 — Standard HSK Loop _(Sprint 3-5, Core Loop)_
+
+> **Measured premise corrected 2026-12-14 — the "70 → 148" grammar figures are withdrawn.** The boundary
+> bullet below ("Grammar in sequence: 70 → 148 HSK 1-2 structures") and AC4 ("a learner cannot be given a
+> 148-level pattern before a 70-level one") were inherited from the pre-rescope plan and never had a source
+> in this tree. Measured on 2026-12-14 against `content/seed/phase2/grammar-patterns.json`: **21
+> `GrammarPattern` rows** — L1 8 · L2 8 · L3 2 · L4 3 — every one HSK-tagged. `70` has no source anywhere in
+> the repository; `148` appeared only in epic text (here and in Epic 28). **Epic 28's decision D3 (owner,
+> 2026-12-14) withdrew the 148 from that epic** and records it as `deferred`; the owner assigned the
+> remaining ~127 patterns to this epic on 2026-12-14 (see `## Incoming from Epic 28` below), so this
+> epic's BR carries the authoring story.
+>
+> Consequence for this epic: AC4's 70 and 148 are placeholders — read AC4 as an ordering property over the
+> rows that exist (no level-2 pattern before a level-1 one), not as a 70/148 threshold. AC4 keeps its number,
+> no other AC changes, and the body below stands as the original plan.
 
 **Goal:** the Standard track's daily study is the existing review and quiz lanes, composed differently.
 This epic makes `track = standard_hsk` select the balanced four-skill mix, splits recognition from writing
@@ -70,6 +84,15 @@ and the non-subset rejection evidence.
   its thresholds are unchanged and its calibration is this epic's (A28).
 - `word` is deliberately absent from `getReviewItems`' SRS prefetch because its map key ignores the dimension;
   adding it needs a dimension-aware key.
+
+## Incoming from Epic 28 (recorded 2026-12-14)
+
+- The ~127 HSK 1–2 grammar patterns are authored here, not in Epic 28. The measured baseline is **21 rows**
+  (L1 8 · L2 8 · L3 2 · L4 3) in `content/seed/phase2/grammar-patterns.json`, with the validator
+  `scripts/validate-grammar-content.ts`; reaching the 148 target means authoring ~127 new patterns, and this
+  epic's BR carries the authoring story.
+- The 148 target stays `deferred` in Epic 28 pending this epic's BR; the dated measured-premise block above
+  already withdrew the figure from Epic 28 (decision D3).
 
 ---
 
