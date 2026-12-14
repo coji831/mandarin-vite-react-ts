@@ -13,7 +13,9 @@
  *     — resolves the Express container's top-level await before first request.
  *   - `CONTENT_UTILS` (the `contentUtils` module namespace), the shared
  *     `WordRepository` (implements `IWordRepository`), `JwtService`,
- *     `PasswordService`.
+ *     `PasswordService`, and the Epic 29 / Story 29-4 tone-gate providers
+ *     `ToneGatePassRepository` (server-side pass read) and
+ *     `ToneGateTokenService` (guest signed gate token; injects `JwtService`).
  *   - External clients (`GeminiClient`, `GCSClient`, `GoogleTTSClient`,
  *     `GeminiService`) and `GcsFileStore` as lazy-singleton providers —
  *     constructors take nothing / read `config` at call time, so there is NO

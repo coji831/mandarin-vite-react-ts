@@ -6,10 +6,11 @@ info:
     Production backend API for Mandarin vocabulary learning and AI-powered
     conversation generation. All endpoints are versioned under /api/v1.
 
-    This reference documents the full NestJS 11 route surface: 54 route paths
-    across the 15 backend modules (audio, auth, characters, chengyu,
+    This reference documents the full NestJS 11 route surface: 56 route paths
+    across the 16 backend modules (audio, auth, characters, chengyu,
     foundations, grammar, health, mnemonics, phonetic-clusters, progression,
-    quiz, radicals, readers, review, words — pinyin lives under foundations).
+    quiz, radicals, readers, review, tone-gate, words — pinyin lives under
+    foundations).
 
     Authentication model (per route):
       - Public — no auth required (static reference data, health, auth
@@ -180,6 +181,16 @@ components:
         - secondTone
         - tonePattern
         - audioRef
+
+    ToneGateStatus:
+      type: object
+      description: Server-side tone-gate pass status — no scores exposed
+      properties:
+        passed:
+          type: boolean
+          description: True when the caller has passed the shared tone gate
+      required:
+        - passed
 
     HealthResponse:
       type: object
@@ -2904,6 +2915,31 @@ paths:
                   $ref: "#/components/schemas/ToneGateDrill"
         "500":
           description: Failed to load tone gate drills (LOAD_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /v1/tone-gate/status:
+    get:
+      summary: Get tone-gate pass status
+      tags:
+        - Tone Gate
+      description: |
+        Returns `{ passed: boolean }` — no scores are exposed. Optional auth:
+        a registered caller's status is read server-side from
+        `PhaseGate.toneGatePassed`; a guest is verified from the server-signed
+        HttpOnly `toneGateToken` cookie. No client-supplied boolean, header or
+        query parameter can grant the pass.
+      responses:
+        "200":
+          description: Tone-gate status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ToneGateStatus"
+        "500":
+          description: Failed to load tone gate status (LOAD_ERROR)
           content:
             application/json:
               schema:

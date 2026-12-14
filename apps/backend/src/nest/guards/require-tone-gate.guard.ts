@@ -62,9 +62,7 @@ export class RequireToneGateGuard implements CanActivate {
       throw new ForbiddenException(TONE_GATE_REQUIRED_ERROR);
     }
 
-    const rawCookie = (req.cookies as Record<string, unknown> | undefined)?.[
-      TONE_GATE_TOKEN_COOKIE
-    ];
+    const rawCookie: unknown = req.cookies?.[TONE_GATE_TOKEN_COOKIE];
     const token = typeof rawCookie === "string" ? rawCookie : undefined;
     if (this.toneGateTokenService.isValidToken(token)) return true;
 

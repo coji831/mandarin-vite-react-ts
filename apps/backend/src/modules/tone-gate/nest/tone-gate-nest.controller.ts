@@ -61,9 +61,7 @@ export class ToneGateNestController {
       if (userId) {
         return await this.toneGateService.getStatusForRegisteredUser(userId);
       }
-      const rawCookie = (req.cookies as Record<string, unknown> | undefined)?.[
-        TONE_GATE_TOKEN_COOKIE
-      ];
+      const rawCookie: unknown = req.cookies?.[TONE_GATE_TOKEN_COOKIE];
       const token = typeof rawCookie === "string" ? rawCookie : undefined;
       return this.toneGateService.getStatusForGuestToken(token);
     } catch (err) {
