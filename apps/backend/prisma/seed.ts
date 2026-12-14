@@ -16,6 +16,7 @@
  *   4. PinyinPhoneme          ← no FK deps (59 records)
  *   5. TonePair               ← no FK deps (6 records)
  *   6. ToneRule               ← no FK deps (3 records)
+ *   5b. ToneGateDrill         ← no FK deps (20 records, Epic 29 inert drills)
  *   7. PinyinSyllable         ← no FK deps (hash-gated delta sync)
  *   8. MeasureWord            ← no FK deps
  *   9. Component              ← no FK deps (1,777 records)
@@ -88,6 +89,7 @@ import {
   strokeExtendedTypeCfg,
   strokeOrderRuleCfg,
   toneCfg,
+  toneGateDrillCfg,
   tonePairCfg,
   toneRuleCfg,
 } from "./sync-helpers.js";
@@ -228,6 +230,7 @@ async function main() {
     pinyinPhonemes: loadJson<any>("pinyin-phonemes.json"),
     tonePairs: loadJson<any>("tone-pairs.json"),
     toneRules: loadJson<any>("tone-rules.json"),
+    toneGateDrills: loadJson<any>("tone-gate-drills.json"),
     pinyinSyllables: loadJson<any>("pinyin-syllables.json"),
     measureWords: loadJson<any>("measure-words.json"),
     componentEntries: loadJson<any>("component-entries.json"),
@@ -254,7 +257,7 @@ async function main() {
     (sum: number, value) => sum + (Array.isArray(value) ? value.length : 0),
     0,
   );
-  console.log(`   Loaded ${totalEntries} total entries across 27 files\n`);
+  console.log(`   Loaded ${totalEntries} total entries across 28 files\n`);
 
   // ──────────────────────────────────────────────────────────────────────────
   // 1. Character (103K — bulk hash-gate) — no FK deps.
@@ -293,6 +296,14 @@ async function main() {
   // ──────────────────────────────────────────────────────────────────────────
   console.log("🎚️ Step 5/29: Syncing TonePair...");
   await syncTable(prisma, tonePairCfg, phase2.tonePairs);
+  console.log("");
+
+  // ──────────────────────────────────────────────────────────────────────────
+  // 5b. ToneGateDrill (20) — no FK deps. Epic 29 / Story 29.1 inert minimal
+  //     pairs for the shared Pinyin & tone gate (no scoring fields).
+  // ──────────────────────────────────────────────────────────────────────────
+  console.log("🎚️ Step 5b/29: Syncing ToneGateDrill...");
+  await syncTable(prisma, toneGateDrillCfg, phase2.toneGateDrills);
   console.log("");
 
   // ──────────────────────────────────────────────────────────────────────────

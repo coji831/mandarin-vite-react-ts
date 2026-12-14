@@ -35,6 +35,7 @@ import { ReviewModule } from "../modules/review/nest/review.module.js";
 import { ReadersModule } from "../modules/readers/nest/readers.module.js";
 import { QuizModule } from "../modules/quiz/nest/quiz.module.js";
 import { ProgressionModule } from "../modules/progression/nest/progression.module.js";
+import { ToneGateModule } from "../modules/tone-gate/nest/tone-gate.module.js";
 import { SharedModule } from "./shared/shared.module.js";
 import { GuardsModule } from "./guards/guards.module.js";
 import { AppExceptionFilter } from "./exception.filter.js";
@@ -85,6 +86,10 @@ import { AppExceptionFilter } from "./exception.filter.js";
     // (circular-DI ADR). Path /v1/progression/* shares no prefix with any other
     // module.
     ProgressionModule,
+    // Tone gate (Epic 29): `GET /v1/tone-gate/drills` (public 20-item
+    // minimal-pair reference dataset). Path /v1/tone-gate/* shares no prefix
+    // with any other module.
+    ToneGateModule,
     SharedModule,
     GuardsModule,
   ],
