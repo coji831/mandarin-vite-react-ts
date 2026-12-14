@@ -11,7 +11,8 @@ type: epic
 
 **Status:** In Progress — 29-0/29-1/29-2 completed 2026-12-14 (29-1/29-2 DB-verified on the Neon dev
 branch); 29-4 in progress (remaining ACs pending Epics 35/38 queue routes and Story 29-3 issuance);
-29-3/29-5 blocked on **34 → 31 → Q11**; 29-6/29-7 planned (M2)
+29-3/29-5 blocked on **34 → 31 → Q11**; 29-6/29-7 planned (M2). **Phase 5 close — NOT CLOSED
+(blocked on Epic 34 → 31 → Q11); remains `in-progress`** — see `## Phase 5 close — blocked (2026-12-14)`
 
 **Last Update:** December 14, 2026
 
@@ -179,7 +180,7 @@ Non-trivial challenges from planning and from the landed 29-0/29-1/29-2/29-4 imp
   `toneGatePassedAt = null`, `tone-gate-seed.test.ts` (with `RUN_DB_WRITE_TESTS=1`) passed 1/1,
   `foundations-service.test.ts` passed 4/4, and `db:verify:pipeline:phase2` passed 31/31.
   `db:verify:counts` passes every Epic 29 check; its sole ❌ is the pre-existing dev `User` count 12
-  vs expected 2.
+  vs expected 2. Extracted practice: [Neon Dev-Branch DB Verification](../../knowledge-base/backend/neon-dev-db-verification.md).
 - **Spine gap.** `AudioTransport`, `Waveform`, `ToneContour` are absent from spine-react 0.10.0 and
   `Stepper` is not re-exported via the shared barrel; local foundations components are unregistered.
   Solution: the design gate (owner-approved 2026-12-14) names only the 14 registry components
@@ -280,6 +281,20 @@ must be declared in `ROUTE_PATTERNS` in the same commit that adds it. No study-q
 
 ## Code Review Outcome
 
+**Final verdicts (2026-12-14):** the documentation pack review was REJECTED (7 findings) and fixed in
+that pass; the implementation review was REJECTED (14 findings), fixed in `684b9b8a` / `5d84b4a8` /
+`b2b45628` and **re-check APPROVED (14/14 PASS, 0 violations)**; the DB-verification re-check was
+REJECTED (11 doc-consistency findings), fixed in `fecb96ce` and **final re-check APPROVED (11/11 PASS,
+0 violations)**; the coverage follow-up landed in `4960516` (shared OpenAPI spec now counted; A4
+16/16 documented).
+
+| Review pass               | Verdict                                | Resolution / commits                                                                                                   |
+| ------------------------- | -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Documentation pack review | REJECTED (7: 1 high, 2 medium, 4 low)  | all 7 fixed 2026-12-14 in that pass                                                                                    |
+| Implementation review     | REJECTED (14: 1 high, 6 medium, 7 low) | re-check **APPROVED** (14/14 PASS) — code `684b9b8a`, `5d84b4a8`; docs `b2b45628`; DB proof `b1f61ef3`, `2716aadf`     |
+| DB-verification re-check  | REJECTED (11 doc-consistency findings) | final re-check **APPROVED** (11/11 PASS) — docs fix `fecb96ce`; verification commits `b1f61ef3`, `2716aadf`            |
+| Coverage follow-up (A4)   | flag fixed                             | `4960516` — `scripts/generate-system-map.mjs` counts `apps/backend/src/shared/docs/openapi.yaml` path slugs (A4 16/16) |
+
 ### Documentation pack review — REJECTED (2026-12-14)
 
 **REJECTED (2026-12-14)** — the documentation reviewer returned 7 findings against the Slice 0
@@ -295,28 +310,39 @@ documentation pack: **1 high, 2 medium, 4 low**. All seven were fixed in that pa
 | 6   | Low      | Story 29.0 verification table promised results; Doc Truth-Check boxes pre-ticked                | Re-ran the checks and recorded exact results; boxes ticked only for checks run and passing                                              |
 | 7   | Low      | Incomplete auth-guard baseline (missing `AuthGuard` and `auth-guard.shared.ts`)                 | Added `AuthGuard` and `auth-guard.shared.ts` to the measured baseline in the four affected docs                                         |
 
-### Implementation review — REJECTED (2026-12-14)
+### Implementation review — REJECTED → re-check APPROVED (2026-12-14)
 
 **REJECTED (2026-12-14)** — the code reviewer returned **14 findings (1 high, 6 medium, 7 low)** against
 the landed non-scorer stories and their docs. The code fixes are committed in `684b9b8a`
 (29-1: drill-migration test, pipeline-counting test + validation entry, verify-seed-counts header,
 openapi `/v1/tone-gate/drills`) and `5d84b4a8` (29-4: record-cast removal, openapi
 `/v1/tone-gate/status`, header comments, `apps/backend/docs/api/README.md` 56 route paths); the
-documentation fixes are in `docs(epic-29): fix review truth-check findings` (this commit). Re-review is
-pending. The raw findings are grouped below by fix.
+documentation fixes are in `b2b45628` (`docs(epic-29): fix review truth-check findings`). **Re-check:
+APPROVED (2026-12-14) — 14/14 findings PASS, 0 violations.** The raw findings are grouped below by
+fix; each resolution shows the final state after `b2b45628`, the DB-verification commits `b1f61ef3`
+(29-1) and `2716aadf` (29-2), the DB-verification docs fix `fecb96ce`, and the coverage follow-up
+`4960516`.
 
-| #   | Severity | Finding (grouped)                                                                                           | Resolution                                                                                                                                                                                                                             |
-| --- | -------- | ----------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | High     | AC honesty for 29-4: AC2 (queue half) and AC3 (issuance-on-pass) ticked though partially deferred           | Unticked AC2/AC3 as partially delivered; story status `in-progress` in BR + IMP; remaining work recorded (Epics 35/38; Story 29-3)                                                                                                     |
-| 2   | Medium   | AC honesty for 29-1: AC1 seeded-table count unverified (DB test skipped)                                    | Unticked AC1 as partially delivered; status `in-progress` in BR + IMP; DB-pending recorded alongside AC4. Closed 2026-12-14 by Neon dev-branch DB verification (AC1/AC4 ticked, status `completed`)                                    |
-| 3   | Medium   | AC honesty for 29-2: AC1 "existing rows read `false`" while migration apply was unrun                       | Unticked AC1 as partially delivered; status `in-progress` in BR + IMP; migration apply recorded as pending. Closed 2026-12-14 by Neon dev-branch migration apply + row query (AC1 ticked, status `completed`)                          |
-| 4   | Medium   | Stale `packages/shared-types/src/index.ts` `PhaseGate` range `:13-35` (now `:13-49`)                        | Updated every Epic 29 citation to `:13-49` (BR/IMP READMEs, design-spec, 29-2 stories); prior review-table row annotated                                                                                                               |
-| 5   | Medium   | Stale carry-forward in `epic-35.md` / `epic-38.md` ("Epic 29 ships the guard, blocked on 34 → 31 → Q11")    | Updated: guard, error contract, guest token and pass repository are in the tree (`b771b3b4`, fixes `5d84b4a8`); only 29-3 and 29-5 remain blocked                                                                                      |
-| 6   | Medium   | `Key Commit: TBD` in 8 story docs (BR + IMP for 29-0/29-1/29-2/29-4)                                        | Backfilled `11877874`, `b08577f4` (+ fix `684b9b8a`, DB verification `b1f61ef3`), `a5d1cbcf` (+ DB verification `2716aadf`), `b771b3b4` (+ fix `5d84b4a8`)                                                                             |
-| 7   | Medium   | `docs/coverage.md` tone-gate "no API spec" vs existing OpenAPI entries; `api/README.md` 56 paths unverified | Verified `docs/coverage.md` is generated (`collectBackendModules` `apiSpecModules` = auth/audio/health only) — re-ran generator, not hand-edited; verified `openapi.yaml` has 56 path items incl. both tone-gate routes and 16 modules |
-| 8   | Low      | System-map line counts disagreeing (460/326 vs 468/340)                                                     | Re-ran `npm run generate:system-map` and `npm run check:system-map`; recorded 460/326 in this README and the 29-0 IMP doc                                                                                                              |
-| 9   | Low      | Story 29-7 stale "BM-3 doc assertion (Vitest) — not run (blocked)"                                          | Updated to delivered by 29-0 (`apps/backend/scripts/__tests__/bm3-tone-gate-wording.test.ts`, 6 tests passed, 2026-12-14)                                                                                                              |
-| 10  | Low      | Stale Code Review Outcome note ("No code exists to review")                                                 | Replaced with the implementation-review outcome, fix commits and this resolution table (re-review pending)                                                                                                                             |
+| #   | Severity | Finding (grouped)                                                                                           | Resolution                                                                                                                                                                                                                                                                               |
+| --- | -------- | ----------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | High     | AC honesty for 29-4: AC2 (queue half) and AC3 (issuance-on-pass) ticked though partially deferred           | Unticked AC2/AC3 as partially delivered; story status `in-progress` in BR + IMP; remaining work recorded (Epics 35/38; Story 29-3)                                                                                                                                                       |
+| 2   | Medium   | AC honesty for 29-1: AC1 seeded-table count unverified (DB test skipped)                                    | Unticked AC1 as partially delivered; status `in-progress` in BR + IMP; DB-pending recorded alongside AC4. Closed 2026-12-14 by Neon dev-branch DB verification (AC1/AC4 ticked, status `completed`)                                                                                      |
+| 3   | Medium   | AC honesty for 29-2: AC1 "existing rows read `false`" while migration apply was unrun                       | Unticked AC1 as partially delivered; status `in-progress` in BR + IMP; migration apply recorded as pending. Closed 2026-12-14 by Neon dev-branch migration apply + row query (AC1 ticked, status `completed`)                                                                            |
+| 4   | Medium   | Stale `packages/shared-types/src/index.ts` `PhaseGate` range `:13-35` (now `:13-49`)                        | Updated every Epic 29 citation to `:13-49` (BR/IMP READMEs, design-spec, 29-2 stories); prior review-table row annotated                                                                                                                                                                 |
+| 5   | Medium   | Stale carry-forward in `epic-35.md` / `epic-38.md` ("Epic 29 ships the guard, blocked on 34 → 31 → Q11")    | Updated: guard, error contract, guest token and pass repository are in the tree (`b771b3b4`, fixes `5d84b4a8`); only 29-3 and 29-5 remain blocked                                                                                                                                        |
+| 6   | Medium   | `Key Commit: TBD` in 8 story docs (BR + IMP for 29-0/29-1/29-2/29-4)                                        | Backfilled `11877874`, `b08577f4` (+ fix `684b9b8a`, DB verification `b1f61ef3`), `a5d1cbcf` (+ DB verification `2716aadf`), `b771b3b4` (+ fix `5d84b4a8`)                                                                                                                               |
+| 7   | Medium   | `docs/coverage.md` tone-gate "no API spec" vs existing OpenAPI entries; `api/README.md` 56 paths unverified | **Fixed in `4960516`** — `scripts/generate-system-map.mjs` now counts route slugs from `apps/backend/src/shared/docs/openapi.yaml`, so the A4 `tone-gate` row points at the shared spec and A4 is 16/16 documented; `openapi.yaml` verified at 56 path items incl. both tone-gate routes |
+| 8   | Low      | System-map line counts disagreeing (460/326 vs 468/340)                                                     | Re-ran `npm run generate:system-map` and `npm run check:system-map`; after `4960516` + the KB row the emitter prints `docs/README.md` **461** lines and `docs/coverage.md` **313** lines (total files 519 / 317 lines; recorded in this README and the 29-0 IMP doc)                     |
+| 9   | Low      | Story 29-7 stale "BM-3 doc assertion (Vitest) — not run (blocked)"                                          | Updated to delivered by 29-0 (`apps/backend/scripts/__tests__/bm3-tone-gate-wording.test.ts`, 6 tests passed, 2026-12-14)                                                                                                                                                                |
+| 10  | Low      | Stale Code Review Outcome note ("No code exists to review")                                                 | Replaced with the implementation-review outcome, fix commits and this resolution table (re-check APPROVED 2026-12-14, 14/14 PASS)                                                                                                                                                        |
+
+### DB-verification re-check — REJECTED → APPROVED (2026-12-14)
+
+The DB verification against the Neon dev branch (29-1 seed counts/idempotency, `b1f61ef3`; 29-2
+migration apply + row defaults, `2716aadf`) went through a reviewer re-check that returned **11
+doc-consistency findings** and was REJECTED. All 11 were fixed in `fecb96ce`
+(`docs(epic-29): fix db-verification truth-check findings`). **Final re-check: APPROVED (2026-12-14)
+— 11/11 findings PASS, 0 violations.**
 
 ### Carry-forward (recorded, deliberately not fixed here)
 
@@ -343,10 +369,81 @@ pending. The raw findings are grouped below by fix.
 The Phase 5 surface table in `.github/skills/phase-close-epic/SKILL.md` enumerates what must be
 re-verified at close. This epic is not closed; the current state of each surface is recorded below.
 
-| Surface                                | Outcome                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `docs/architecture.md`                 | updated 2026-12-14 — backend module count 15→16 (`tone-gate`) in the module list; `Last Updated` bumped. `apps/backend/docs/design.md` likewise updated (module tree + 16-module counts, `last-verified` bumped) to clear the system-map count-truth flag                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| `README.md`, `apps/*/README.md`        | not updated — no user-facing or command change yet; re-check at close                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| `docs/knowledge-base/`, `docs/guides/` | none needed now — no >3h struggle or reusable pattern yet; the design spec is the extracted artifact; extract after M1 if warranted                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| `docs/coverage.md`, `docs/README.md`   | `npm run generate:system-map` exit 0 (emit complete: `docs/README.md` 460 lines, `docs/coverage.md` 326 lines; re-run 2026-12-14); `npm run check:system-map` exit 0 — `System map CHECK PASS — docs/README.md + docs/coverage.md match sources`, `✓ no linkage/count-truth findings` (2026-12-14). By design the generator includes only the area-index READMEs and the `epic-24` / `epic-41` READMEs (`scripts/generate-system-map.mjs:146,153`; `docs/README.md:137,144`), so the Epic 29 BR/IMP leaves and design-spec are excluded, not added as leaves. The tone-gate "no API spec" coverage flag is generator-owned (`collectBackendModules` `apiSpecModules` = auth/audio/health, the per-module domain API files) even though `src/shared/docs/openapi.yaml` carries `GET /v1/tone-gate/drills` and `GET /v1/tone-gate/status`; it is not hand-edited |
-| Epic + story docs                      | BR + IMP pairs created 2026-12-14; 29-0/29-1/29-2 `completed` (29-1/29-2 DB-verified on the Neon dev branch 2026-12-14: migration apply, row defaults, seed counts/idempotency, integration tests); 29-4 `in-progress` (remaining ACs unticked: AC2 queue half Epics 35/38 and AC3 issuance-on-pass Story 29-3); 29-3/29-5/29-6/29-7 `planned`; ACs ticked only for checks run; Key Commit backfilled in all 8 story docs (fix commits `684b9b8a`, `5d84b4a8` and DB-verification commits `b1f61ef3`, `2716aadf` recorded); PR/Merge TBD; design spec + Phase 2 design gate recorded                                                                                                                                                                                                                                                                           |
+| Surface                                | Outcome                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `docs/architecture.md`                 | verified current 2026-12-14 — backend module list **16** includes `tone-gate`; seed-pipeline summary corrected for the Epic 29 `ToneGateDrill` Step 5b row (35-step pipeline, 25 Bucket-A tables, `ToneGateDrill` 20); `Last Updated` bumped. `apps/backend/docs/design.md` likewise current (module tree + 16-module counts)                                                                                                                                                                                                                                                                                                     |
+| `README.md`, `apps/*/README.md`        | verified current 2026-12-14 — root `README.md` has no Epic 29 drift (no module/feature counts or tone-gate route claims); `apps/backend/README.md` API table updated with `GET /v1/tone-gate/drills` and `GET /v1/tone-gate/status`; `apps/frontend/README.md` verified current (no tone-gate feature yet — 15 features, unchanged)                                                                                                                                                                                                                                                                                               |
+| `docs/knowledge-base/`, `docs/guides/` | extracted `docs/knowledge-base/backend/neon-dev-db-verification.md` (added to the KB area index). Guides audit fixed Epic 29 drift: `docs/guides/setup/backend-development.md` modules 15→16; `docs/guides/getting-started/project-overview.md` backend module list re-derived (16 incl. `tone-gate`); `docs/guides/data/seed-pipeline.md` `ToneGateDrill` Step 5b row, 27 table totals, 25 Bucket-A tables, manifest entries incl. `tone-gate-drills.json` (20), 35-step pipeline. All three `Last Updated`/`last-verified` bumped 2026-12-14                                                                                    |
+| `docs/coverage.md`, `docs/README.md`   | **fixed in `4960516`** — `scripts/generate-system-map.mjs` now reads path slugs from `apps/backend/src/shared/docs/openapi.yaml`, so A4 is 16/16 documented and the `tone-gate` row points at the shared spec. `npm run generate:system-map` exit 0 (emit complete: `docs/README.md` 461 lines, `docs/coverage.md` 313 lines, re-run 2026-12-14); `npm run check:system-map` exit 0 — `System map CHECK PASS — docs/README.md + docs/coverage.md match sources`, `✓ no linkage/count-truth findings`. Epic 29 BR/IMP leaves and design-spec remain excluded by generator design (area-index READMEs + `epic-24` / `epic-41` only) |
+| Epic + story docs                      | BR + IMP pairs created 2026-12-14; 29-0/29-1/29-2 `completed` (29-1/29-2 DB-verified on the Neon dev branch 2026-12-14: migration apply, row defaults, seed counts/idempotency, integration tests); 29-4 `in-progress` (remaining ACs unticked: AC2 queue half Epics 35/38 and AC3 issuance-on-pass Story 29-3); 29-3/29-5/29-6/29-7 `planned`; ACs ticked only for checks run; Key Commit backfilled in all 8 story docs (fix commits `684b9b8a`, `5d84b4a8` and DB-verification commits `b1f61ef3`, `2716aadf` recorded); design spec verified current (no stale coverage/flag statement from `4960516`); PR/Merge TBD          |
+| `.github/` rules                       | none changed on the `epic-29-shared-pinyin-tone-gate` branch (verified with `git diff --name-only main...HEAD` — no `.github/` path) — no rule audit needed; Gate 17 red is pre-existing (see below)                                                                                                                                                                                                                                                                                                                                                                                                                              |
+
+## Phase 5 close — blocked (2026-12-14)
+
+**Close verdict: NOT CLOSED — blocked on Epic 34 → 31 → Q11.** Epic 29 remains `in-progress`; no
+epic/story/doc status was set to `completed` and no unmet AC was ticked in this pass. The checks below
+were run on HEAD `4960516` (`fix(system-map): count shared openapi spec in module coverage`) with a
+clean tree.
+
+**Phase 5 surface table (by name, re-opened 2026-12-14):**
+
+- `docs/architecture.md` — verified current after audit: module list 16 includes `tone-gate`; seed
+  summary corrected for `ToneGateDrill` Step 5b (35-step pipeline, 25 Bucket-A tables); date bumped.
+- `README.md`, `apps/backend/README.md`, `apps/frontend/README.md` — root and frontend verified
+  current (no Epic 29 drift); backend API table updated with the two tone-gate routes.
+- `docs/knowledge-base/` — extracted `backend/neon-dev-db-verification.md`, indexed in
+  `docs/knowledge-base/README.md`; cross-linked from the 29-1 IMP doc and this README.
+- `docs/guides/` — `seed-pipeline.md`, `setup/backend-development.md`, `getting-started/project-overview.md`
+  corrected for Epic 29 drift; other guides verified current or pre-existing unrelated drift only.
+- `docs/coverage.md`, `docs/README.md` — regenerated and current after `4960516` (A4 16|0|0|16;
+  check:system-map exit 0).
+- Epic and story files — BR/IMP pairs, design spec, all 8 stories re-opened; statuses and AC boxes
+  match the tree (29-0/29-1/29-2 completed; 29-4 in-progress; 29-3/29-5/29-6/29-7 planned).
+- `.github/` rules — none changed by Epic 29; no rule surface audit needed.
+
+**Tier 2 results (HEAD `4960516`; all gates from `.github/skills/quality-gates-tier-2/SKILL.md`):**
+
+| #   | Gate                    | Result                                                                                                                                                                                                                                                          |
+| --- | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 6   | Full tests              | `npm run test:full` — **exit 0**: backend 78 files / 817 tests; frontend 162 files / 1226 tests                                                                                                                                                                 |
+| 7   | Story tests + ledgers   | `npm run test-storybook --workspace=@mandarin/frontend` — **exit 0**: 40 files / 158 tests; `check:registry-stories` exit 0 (39 shared pass); `check:module-boundaries` exit 0; `check:page-inventory` exit 0 (20 entries, 18 conform, 2 pre-existing diverges) |
+| 8   | Design lint             | `npm run design:lint` — **exit 0** (0/0/0)                                                                                                                                                                                                                      |
+| 10  | Backend type-check      | `npm run typecheck --workspace=@mandarin/backend` — **exit 0**; root `npm run typecheck` exit 0                                                                                                                                                                 |
+| 11  | Frontend audit          | **N/A** — no UI/frontend changes in Epic 29 (no tone-gate feature; 29-6 planned)                                                                                                                                                                                |
+| 12  | Backend audit           | handled by the reviewer (see `## Code Review Outcome`)                                                                                                                                                                                                          |
+| 13  | Docs + AC + truth-check | `check:system-map` exit 0; `check:doc-links` exit 0 (128 current = 128 baseline, 0 new, 0 stale)                                                                                                                                                                |
+| 14  | Design parity           | `check:design-parity` — **exit 0**                                                                                                                                                                                                                              |
+| 15  | Name discipline         | `check:spine-parity` — **exit 0**                                                                                                                                                                                                                               |
+| 16  | Class catalog           | `check:class-catalog` — **exit 0**                                                                                                                                                                                                                              |
+| 17  | Rule surface budget     | `check:load` — **exit 1, pre-existing on main**: `skill quality-gates-tier-2 8,440 B over its registry budget 6,700` — Epic 29 changed no skill, registry entry or agent-surface file, so this is pre-existing debt, not Epic 29 drift                          |
+| 18  | Solar parity            | `check:solar-parity` — **exit 0**                                                                                                                                                                                                                               |
+| 19  | Content seed validation | `validate:radical-content`, `validate:grammar-content` (21), `validate:chengyu-content` (55) — **exit 0**                                                                                                                                                       |
+| 20  | Custom-property closure | `check:closure` — **exit 0**                                                                                                                                                                                                                                    |
+| —   | Extra                   | `npm run lint` exit 0 (29 pre-existing warnings); `npm run build` exit 0                                                                                                                                                                                        |
+
+**What is met:**
+
+- Stories 29-0, 29-1 and 29-2 `completed`; 29-1/29-2 DB-verified on the Neon dev branch 2026-12-14
+  (migration deploy + row defaults; seed count 20 + idempotent second run; integration tests).
+- 29-4 guard, `TONE_GATE_REQUIRED` error contract, guest signed token and `GET /v1/tone-gate/status`
+  are in the tree (`b771b3b4`, fix `5d84b4a8`).
+- Epic AC5 (BM-3 doc test, 29-0), AC6 (threshold `TONE_GATE_MIN_CORRECT_PAIRS = 16`, 29-2), AC7
+  (20-item dataset, 29-1) are delivered and verified.
+- Tier 2 gates green at HEAD `4960516` except the pre-existing Gate 17 red; coverage A4 16/16 via the
+  shared OpenAPI spec.
+
+**What is NOT met and why (chain: Epic 34 → 31 → Q11 → 29):**
+
+- Epic **AC1** — the queue half needs track-specific study-queue routes from **Epics 35/38**
+  (carry-forward recorded in `epic-35.md` / `epic-38.md`).
+- Epic **AC2** — the no-fallback scoring test needs Story **29-3** (scorer orchestrator, blocked on
+  Epic 31 / Q11).
+- Epic **AC3** — guest quota evidence needs Story **29-5** plus **Epic 31** and **Epic 34**.
+- Epic **AC4** — `retry with guidance` naming failing pairs needs Story **29-3**.
+- **29-4 AC2** (queue half, Epics 35/38) and **AC3** (issuance-on-pass, Story 29-3) remain unticked.
+- **29-6** gate wizard surface — planned (M2, after M1).
+- **29-7** verification artifact (gate-open/closed matrix, guest quota evidence, no-fallback evidence)
+  — planned (M2, blocked on the same chain).
+
+**Decision needed:** none for this pass — Epic 29 waits on Epic 34 → Epic 31 → Q11; resume 29-3/29-5
+when the chain is green, then close 29-4/29-6/29-7.

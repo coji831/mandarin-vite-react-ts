@@ -147,15 +147,15 @@ when any of the five elements drifts (two negative tests mutate the canonical li
 prove the failure path). The documentation checks below were re-run on 2026-12-14 after the review
 fixes; the exact command results are recorded. No test result is claimed for unimplemented code.
 
-| Check                            | Result                                                                                                                                                                                        |
-| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| BM-3 doc test (Vitest)           | `npx vitest run scripts/__tests__/bm3-tone-gate-wording.test.ts` (from `apps/backend`) → 1 file, 6 tests passed, exit 0 (2026-12-14)                                                          |
-| `npm run check:doc-links`        | exit 0 — 706 markdown files scanned; 128 current · 128 baseline · 0 new · 0 stale (48 files with pre-existing pinned breaks, none from Epic 29)                                               |
-| `npm run check:registry-stories` | exit 0 — 46 components (39 shared, 7 feature skipped); all 39 shared components PASS the storybook contract                                                                                   |
-| `npm run check:page-inventory`   | exit 0 — 20 entries, 18 conforms, 2 diverges (pre-existing `/learn`, `/learn/basic`), 0 failed                                                                                                |
-| `npm run generate:system-map`    | exit 0 — emit complete (`docs/README.md` 460 lines, `docs/coverage.md` 326 lines; re-run 2026-12-14); Epic 29 leaves excluded by generator design (`scripts/generate-system-map.mjs:146,153`) |
-| `npm run check:system-map`       | exit 0 — `System map CHECK PASS — docs/README.md + docs/coverage.md match sources`; no linkage/count-truth findings                                                                           |
-| Epic 29 implementation tests     | not run for 29-3/29-5/29-6/29-7 — still blocked/out of scope; 29-0/29-1/29-2/29-4 tests recorded in their own story docs                                                                      |
+| Check                            | Result                                                                                                                                                                                                                                         |
+| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| BM-3 doc test (Vitest)           | `npx vitest run scripts/__tests__/bm3-tone-gate-wording.test.ts` (from `apps/backend`) → 1 file, 6 tests passed, exit 0 (2026-12-14)                                                                                                           |
+| `npm run check:doc-links`        | exit 0 — 706 markdown files scanned; 128 current · 128 baseline · 0 new · 0 stale (48 files with pre-existing pinned breaks, none from Epic 29)                                                                                                |
+| `npm run check:registry-stories` | exit 0 — 46 components (39 shared, 7 feature skipped); all 39 shared components PASS the storybook contract                                                                                                                                    |
+| `npm run check:page-inventory`   | exit 0 — 20 entries, 18 conforms, 2 diverges (pre-existing `/learn`, `/learn/basic`), 0 failed                                                                                                                                                 |
+| `npm run generate:system-map`    | exit 0 — emit complete (`docs/README.md` 461 lines, `docs/coverage.md` 313 lines; re-measured 2026-12-14 after coverage follow-up `4960516` + KB row); Epic 29 leaves excluded by generator design (`scripts/generate-system-map.mjs:146,153`) |
+| `npm run check:system-map`       | exit 0 — `System map CHECK PASS — docs/README.md + docs/coverage.md match sources`; no linkage/count-truth findings                                                                                                                            |
+| Epic 29 implementation tests     | not run for 29-3/29-5/29-6/29-7 — still blocked/out of scope; 29-0/29-1/29-2/29-4 tests recorded in their own story docs                                                                                                                       |
 
 ## Implementation Status
 

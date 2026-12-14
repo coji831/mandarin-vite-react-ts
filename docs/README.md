@@ -65,7 +65,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 - [Layer 2 · Planning — review · 33 leaves](#layer-2)
 - [Layer 3 · Architecture / Decisions — planned · 8 leaves](#layer-3)
 - [Layer 4 · Design System — review · 10 leaves](#layer-4)
-- [Layer 5 · Docs / Guides — review · 130 leaves](#layer-5)
+- [Layer 5 · Docs / Guides — review · 131 leaves](#layer-5)
 - [Layer 6 · Agentic System — active · 42 leaves](#layer-6)
 - [Layer 7 · Working / Evidence — active · 1 leaves](#layer-7)
 
@@ -184,7 +184,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 
 </details>
 
-<details id="layer-5"><summary>Layer 5 · Docs / Guides — review · 130 leaves</summary>
+<details id="layer-5"><summary>Layer 5 · Docs / Guides — review · 131 leaves</summary>
 
 #### Getting started
 
@@ -192,14 +192,14 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | --- | --- | --- |
 | Comprehensive setup and workflow documentation for the PinyinPal project | **review** | [docs/guides/getting-started/README.md](guides/getting-started/README.md) |
 | Single source of truth for all environment variables used by the system | **review** | [docs/guides/getting-started/environment-setup.md](guides/getting-started/environment-setup.md) |
-| High-level overview of the monorepo structure, tech stack, and development workflow | **review** | [docs/guides/getting-started/project-overview.md](guides/getting-started/project-overview.md) |
+| High-level overview of the monorepo structure, tech stack, and development workflow | active | [docs/guides/getting-started/project-overview.md](guides/getting-started/project-overview.md) |
 | Get the frontend running in 5 minutes | **review** | [docs/guides/getting-started/quickstart.md](guides/getting-started/quickstart.md) |
 
 #### Setup
 
 | Purpose | Status | Link |
 | --- | --- | --- |
-| Complete guide for running the NestJS backend locally, understanding architecture, and following development best practices | **review** | [docs/guides/setup/backend-development.md](guides/setup/backend-development.md) |
+| Complete guide for running the NestJS backend locally, understanding architecture, and following development best practices | active | [docs/guides/setup/backend-development.md](guides/setup/backend-development.md) |
 | Comprehensive PostgreSQL and Prisma setup for local development and production | **review** | [docs/guides/setup/database.md](guides/setup/database.md) |
 | Comprehensive guide for frontend development with React, TypeScript, and Vite | **review** | [docs/guides/setup/frontend-development.md](guides/setup/frontend-development.md) |
 | Configure ESLint, Prettier, and TypeScript checking in the project | **review** | [docs/guides/setup/linting.md](guides/setup/linting.md) |
@@ -244,7 +244,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 
 | Purpose | Status | Link |
 | --- | --- | --- |
-| Canonical reference for the 32-step hash-gated delta seed pipeline (all-in-DB content) | active | [docs/guides/data/seed-pipeline.md](guides/data/seed-pipeline.md) |
+| Canonical reference for the 35-step hash-gated delta seed pipeline (all-in-DB content) | active | [docs/guides/data/seed-pipeline.md](guides/data/seed-pipeline.md) |
 
 #### Conventions
 
@@ -284,6 +284,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | Shared / kernel layer in a modular monolith | **review** | [docs/knowledge-base/backend/backend-shared-kernel-layer.md](knowledge-base/backend/backend-shared-kernel-layer.md) |
 | Character-level SRS with reading context | **review** | [docs/knowledge-base/backend/character-level-srs-reading-context.md](knowledge-base/backend/character-level-srs-reading-context.md) |
 | Module-level container pattern | retired | [docs/knowledge-base/backend/module-level-containers.md](knowledge-base/backend/module-level-containers.md) |
+| Verify hand-written Prisma migrations and hash-gated seed idempotency against the Neon dev branch without destructive cleanup — migrate status/deploy, row-defaults check, seed ×2, verify:counts/pipeline, RUN_DB_WRITE_TESTS integration tests | active | [docs/knowledge-base/backend/neon-dev-db-verification.md](knowledge-base/backend/neon-dev-db-verification.md) |
 | Pre-adaptation rules for static/dynamic data separation | **review** | [docs/knowledge-base/backend/pre-adaptation-static-dynamic-separation.md](knowledge-base/backend/pre-adaptation-static-dynamic-separation.md) |
 | TypeScript error handling best practices | **review** | [docs/knowledge-base/backend/typescript-error-handling.md](knowledge-base/backend/typescript-error-handling.md) |
 | How to verify a dataset claim against the corpus — measure before quoting a syllabus, prove coverage with a fail-verdict check, and prove the gate with a negative fixture | active | [docs/knowledge-base/data/hsk-dataset-verification.md](knowledge-base/data/hsk-dataset-verification.md) |

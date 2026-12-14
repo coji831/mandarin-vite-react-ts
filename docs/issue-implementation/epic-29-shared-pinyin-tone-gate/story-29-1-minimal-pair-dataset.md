@@ -117,7 +117,8 @@ Neon dev branch; the seed-idempotency proof needs a writable seeded DB.
 **dev** branch (isolated from prod) using additive `prisma migrate deploy` only: the migration applied,
 the seed ran twice (second run `0 inserted, 20 unchanged`), direct DB counts read
 `ToneGateDrill` = 20 / `TonePair` = 6, and `tests/integration/tone-gate-seed.test.ts` (gated on
-reachable DB + `RUN_DB_WRITE_TESTS=1`) passed 1/1.
+reachable DB + `RUN_DB_WRITE_TESTS=1`) passed 1/1. Extracted practice:
+[Neon Dev-Branch DB Verification](../../knowledge-base/backend/neon-dev-db-verification.md).
 
 ### Doc Truth-Check
 
