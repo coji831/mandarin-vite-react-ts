@@ -17,14 +17,14 @@ type: guide
 
 ## Tech Stack
 
-| Layer          | Technology                            | Purpose                                          |
-| -------------- | ------------------------------------- | ------------------------------------------------ |
-| **Frontend**   | React + TypeScript (Vite)             | UI components, state management, routing         |
-| **Backend**    | Express.js + TypeScript               | REST API, authentication, business logic         |
-| **Database**   | PostgreSQL + Prisma ORM               | Data persistence, migrations, type-safe queries  |
-| **Cache**      | Redis (optional)                      | TTS caching, conversation caching, rate limiting |
-| **Auth**       | JWT (access + refresh tokens)         | Cookie-based authentication                      |
-| **Deployment** | Vercel (frontend) + Railway (backend) | Production hosting                               |
+| Layer          | Technology                                        | Purpose                                          |
+| -------------- | ------------------------------------------------- | ------------------------------------------------ |
+| **Frontend**   | React + TypeScript (Vite)                         | UI components, state management, routing         |
+| **Backend**    | NestJS 11 (Express platform adapter) + TypeScript | REST API, authentication, business logic         |
+| **Database**   | PostgreSQL + Prisma ORM                           | Data persistence, migrations, type-safe queries  |
+| **Cache**      | Redis (optional)                                  | TTS caching, conversation caching, rate limiting |
+| **Auth**       | JWT (access + refresh tokens)                     | Cookie-based authentication                      |
+| **Deployment** | Vercel (frontend) + Railway (backend)             | Production hosting                               |
 
 ---
 
@@ -35,7 +35,7 @@ mandarin-vite-react-ts/
 ├── apps/
 │   ├── frontend/          # React + Vite SPA (port 5173)
 │   │   ├── src/
-│   │   │   ├── features/  # Feature modules (auth, character-hub, dashboard, foundations, grammar, lexical-hub, phonetic-clusters, quiz, radicals, readers, review, word-hub)
+│   │   │   ├── features/  # Feature modules (auth, character-hub, chengyu, dashboard, foundations, grammar, lexical-hub, library, phonetic-clusters, progress, quiz, radicals, readers, review, word-hub)
 │   │   │   ├── shared/
 │   │   │   │   ├── components/  # Shared UI components
 │   │   │   │   ├── hooks/       # Shared custom hooks
@@ -45,9 +45,9 @@ mandarin-vite-react-ts/
 │   │   │   ├── router/    # Route definitions
 │   │   │   └── styles/    # Global CSS variables
 │   │   └── public/data/vocabulary/   # HSK vocabulary CSV files (legacy, not read at runtime — no references in src)
-│   └── backend/           # Express API server (port 3001)
+│   └── backend/           # NestJS 11 API server (port 3001)
 │       ├── src/
-│       │   ├── app/       # Entry point, DI container, routes
+│       │   ├── nest/      # NestJS shell — bootstrap, app.module, guards, filters (production entry)
 │       │   ├── modules/   # Business modules (audio, auth, characters, chengyu, foundations, grammar, health, mnemonics, phonetic-clusters, progression, quiz, radicals, readers, review, tone-gate, words)
 │       │   └── shared/    # Cross-cutting: infrastructure, middleware, config, utils
 │       └── prisma/        # Schema, migrations, seeds
@@ -84,15 +84,15 @@ mandarin-vite-react-ts/
 
 ## Where to Put Code
 
-| What                     | Where                                                       |
-| ------------------------ | ----------------------------------------------------------- |
-| Frontend feature         | `apps/frontend/src/features/<feature>/`                     |
-| Character Hub feature    | `apps/frontend/src/features/character-hub/`                 |
-| Shared UI component      | `apps/frontend/src/shared/components/`                      |
-| Backend route/controller | `apps/backend/src/modules/<name>/api/`                      |
-| Backend service          | `apps/backend/src/modules/<name>/services/` or `use-cases/` |
-| Shared types             | `packages/shared-types/src/`                                |
-| Documentation            | `docs/guides/` or `docs/knowledge-base/`                    |
+| What                     | Where                                                                            |
+| ------------------------ | -------------------------------------------------------------------------------- |
+| Frontend feature         | `apps/frontend/src/features/<feature>/`                                          |
+| Character Hub feature    | `apps/frontend/src/features/character-hub/`                                      |
+| Shared UI component      | `apps/frontend/src/shared/components/`                                           |
+| Backend route/controller | `apps/backend/src/modules/<name>/nest/` (NestJS shell: `apps/backend/src/nest/`) |
+| Backend service          | `apps/backend/src/modules/<name>/services/` or `use-cases/`                      |
+| Shared types             | `packages/shared-types/src/`                                                     |
+| Documentation            | `docs/guides/` or `docs/knowledge-base/`                                         |
 
 ---
 
