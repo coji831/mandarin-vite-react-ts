@@ -62,9 +62,10 @@ carries the command and its real exit code; the artifact is never pre-filled.
 ### Doc Truth-Check
 
 - [x] Endpoints match `ROUTE_PATTERNS` in `packages/shared-constants/src/index.js` (path + verb copied
-      verbatim) — no tone-gate/study endpoint exists there; none is documented as existing
-- [x] Feature/module/component names verified against `apps/backend/src/modules/` and
-      `apps/frontend/src/features/` — no module/feature named
+      verbatim) — verified 2026-12-14: `toneGateDrills` (`:36`) and `toneGateStatus` (`:37`) exist;
+      `toneGateAttempts` is not yet declared (29-3); no study endpoint exists
+- [x] Feature/module/component names verified against `apps/backend/src/modules/` (16 modules) and
+      `apps/frontend/src/features/` (15 features) — no module/feature named
 - [x] Data source (static JSON vs Postgres/API) matches the backing service/repository code — the
       artifact records measured commands; no data source is claimed
 - [x] All relative markdown links resolve

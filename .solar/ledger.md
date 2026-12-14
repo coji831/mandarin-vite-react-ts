@@ -39,3 +39,23 @@ verdict: REJECTED - Epic 29 doc pack truth-check found a false carry-forward cla
 | 2 | code-reviewer | APPROVED - 7/7 findings PASS, 0 regressions, docs checks green |
 
 verdict: APPROVED - Epic 29 documentation pack (BR + IMP + design spec, epic premise corrections) is truth-checked and complete; no commit made (commit gate closed).
+
+## 2026-12-14 22:11 - epic - implement Epic 29 (Shared Pinyin & Tone Gate) - 1 commit per story
+
+| # | link          | result                                                                                                  |
+| - | ------------- | ------------------------------------------------------------------------------------------------------- |
+| 0 | commit        | docs commit `ec51e451` on branch `epic-29-shared-pinyin-tone-gate` (25 files); pushed: no                |
+| 1 | investigator  | implementation ground truth: BM-3 doc test must live in `apps/backend/scripts/__tests__`; seed/manifest/gate/threshold/guard/storybook patterns cited |
+| 2 | architect     | Phase 0 implementable now: 29-0, 29-1, 29-2, 29-4 (one commit each); 29-3/29-5 blocked on 34→31→Q11; 29-6/29-7 M2; proposed TBD values for owner |
+| 3 | uiux-designer | design gate deliverable (14-component set + state matrix, ProgressBar over Stepper, shared-component stories only); STATUS: AWAITING User Preview Gate |
+
+verdict: PAUSED - awaiting owner answer at the User Preview Gate (design-gate resolutions + TBD confirmations).
+
+## 2026-12-14 23:14 - epic - implement Epic 29 Phase 0 (owner approved gate, 1 commit per story)
+
+| # | link           | result                                                                                                  |
+| - | -------------- | ------------------------------------------------------------------------------------------------------- |
+| 4 | backend-engineer | 29-0 `11877874`, 29-1 `b08577f4`, 29-2 `a5d1cbcf`, 29-4 `b771b3b4` — one commit per story; 29-3/29-5 untouched; DB checks honestly skipped |
+| 5 | docs-writer    | applied approved design-gate amendments to design-spec + story-29-6; recorded owner-approved decisions; truth-checked docs vs code (16 modules, routes, schema, guards); doc checks green |
+
+verdict: IN PROGRESS - awaiting Code Reviewer link.

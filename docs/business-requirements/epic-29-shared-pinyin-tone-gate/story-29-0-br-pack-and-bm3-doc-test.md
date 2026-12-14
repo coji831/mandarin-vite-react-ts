@@ -19,10 +19,12 @@ silently.
 
 ## Business Value
 
-Epic 29 is blocked on the scorer chain (**34 → 31 → Q11**): Epic 31 is the scorer and is product-gated
-on Q11; Epic 34 owns the quota substrate. No tone-gate code, schema field, route, guard, threshold or
-20-item minimal-pair dataset exists in the tree, so the only work that can proceed now is
-documentation and specification.
+Epic 29's scorer chain (**34 → 31 → Q11**) is still unbuilt: Epic 31 is the scorer and is product-gated
+on Q11; Epic 34 owns the quota substrate. When Slice 0 was written (2026-12-14) no tone-gate code,
+schema field, route, guard, threshold or 20-item minimal-pair dataset existed in the tree, so the only
+work that could proceed then was documentation and specification. The owner proceed decision later on
+2026-12-14 scoped completion to the non-scorer stories 29-0/29-1/29-2/29-4 (all landed); 29-3/29-5
+remain blocked on the scorer chain.
 
 This story delivers that Slice 0 pack: the epic BR README, one story file per story with an AC and a
 status, the mirrored implementation docs sharing the same file names, the design spec materialised
@@ -68,9 +70,10 @@ of 20), dataset ownership (`ToneGateDrill` + `content/seed/phase2/tone-gate-dril
       sign-off, route-level guard placement in Epics 35/38 (the adoption contract is recorded in each
       epic's `Incoming from Epic 29` section, 2026-12-14), `Stepper` reconciliation, local component
       registration, and whether spine `Stepper` joins the shared barrel. _Verify: the open-decisions
-      list in the BR README and design spec._ (Owner decisions of 2026-12-14 resolved the threshold,
-      dataset ownership, guest token and route paths in stories 29-1/29-2/29-4; the remaining TBDs
-      stay recorded in the BR README and design spec.)
+      list in the BR README and design spec._ (Owner decisions of 2026-12-14 resolved all of them:
+      threshold, dataset ownership, guest token, route/API, `3+3` semantics, guard placement, and the
+      design-gate resolutions — `ProgressBar` over `Stepper`, shared-component stories only, no local
+      component registration, `provenance: none`; no owner TBDs remain.)
 
 ## Business Rules
 

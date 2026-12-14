@@ -364,7 +364,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 
 | Purpose | Status | Link |
 | --- | --- | --- |
-| Backend API reference — 7 domains (auth, health, caching, TTS, AI feedback, errors, env) | **review** | [apps/backend/docs/api/README.md](../apps/backend/docs/api/README.md) |
+| Backend API reference — 7 domains (auth, health, caching, TTS, AI feedback, errors, env) | active | [apps/backend/docs/api/README.md](../apps/backend/docs/api/README.md) |
 | Legacy monolithic API spec — superseded by the per-domain api/ files | superseded | [apps/backend/docs/api-spec.md](../apps/backend/docs/api-spec.md) |
 | AI feedback endpoints — Gemini-based error explanations with Redis caching | **review** | [apps/backend/docs/api/ai-feedback.md](../apps/backend/docs/api/ai-feedback.md) |
 | Authentication endpoints — register/login at /api/v1/auth | **review** | [apps/backend/docs/api/auth.md](../apps/backend/docs/api/auth.md) |
@@ -373,7 +373,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | Error response format — the unified error structure | **review** | [apps/backend/docs/api/errors.md](../apps/backend/docs/api/errors.md) |
 | Health check endpoint — /api/v1/health with Redis status | **review** | [apps/backend/docs/api/health.md](../apps/backend/docs/api/health.md) |
 | TTS endpoints — POST /v1/tts | **review** | [apps/backend/docs/api/tts.md](../apps/backend/docs/api/tts.md) |
-| Backend modulith architecture — modules, shared infrastructure, layer responsibilities | **review** | [apps/backend/docs/design.md](../apps/backend/docs/design.md) |
+| Backend modulith architecture — modules, shared infrastructure, layer responsibilities | active | [apps/backend/docs/design.md](../apps/backend/docs/design.md) |
 
 #### Feature docs
 
@@ -484,8 +484,8 @@ Full-system documentation coverage per area. Detail + doc-debt queue live in the
 | A1 Frontend Features | 0 | 8 | 7 | 15 | [coverage.md](coverage.md#a1) |
 | A2 Frontend Pages | 18 | 0 | 0 | 18 | [coverage.md](coverage.md#a2) |
 | A3 Frontend Shared | 0 | 1 | 10 | 11 | [coverage.md](coverage.md#a3) |
-| A4 Backend Modules | 3 | 12 | 0 | 15 | [coverage.md](coverage.md#a4) |
-| A5 Backend Shared / Infra | 0 | 8 | 0 | 8 | [coverage.md](coverage.md#a5) |
+| A4 Backend Modules | 3 | 13 | 0 | 16 | [coverage.md](coverage.md#a4) |
+| A5 Backend Shared / Infra | 8 | 0 | 0 | 8 | [coverage.md](coverage.md#a5) |
 | A6 Packages | 0 | 0 | 3 | 3 | [coverage.md](coverage.md#a6) |
 | A7 Content / Data | 0 | 9 | 0 | 9 | [coverage.md](coverage.md#a7) |
 | A8 Infra | 1 | 2 | 0 | 3 | [coverage.md](coverage.md#a8) |
@@ -504,14 +504,6 @@ Full-system documentation coverage per area. Detail + doc-debt queue live in the
 - ⚠️ A1 readers: review (2026-10-29 > 6 weeks)
 - ⚠️ A1 review: review (2026-07-20 > 6 weeks)
 - ⚠️ A3 components: review (2026-08-18 > 6 weeks)
-- ⚠️ A5 app: review (2026-08-23 > 6 weeks)
-- ⚠️ A5 shared/config: review (2026-08-23 > 6 weeks)
-- ⚠️ A5 shared/docs: review (2026-08-23 > 6 weeks)
-- ⚠️ A5 shared/errors: review (2026-08-23 > 6 weeks)
-- ⚠️ A5 shared/infrastructure: review (2026-08-23 > 6 weeks)
-- ⚠️ A5 shared/middleware: review (2026-08-23 > 6 weeks)
-- ⚠️ A5 shared/types: review (2026-08-23 > 6 weeks)
-- ⚠️ A5 shared/utils: review (2026-08-23 > 6 weeks)
 - ⚠️ A8 terraform/: review (2026-09-04 > 6 weeks)
 - ⚠️ A8 .github/workflows/: review (2026-06-12 > 6 weeks)
 - ⚠️ A10 conventions/api-client: review (2026-08-07 > 6 weeks)

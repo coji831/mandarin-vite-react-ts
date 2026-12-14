@@ -23,8 +23,9 @@ gate-open/closed matrix, the guest quota evidence, and the BM-3 doc assertion." 
 structured record that closes AC1–AC5 against measured commands and results, following the repo's
 artifact naming convention `<type>-<epic>-<story>.<ext>`.
 
-Nothing is measured yet: the epic is blocked on 34 → 31 → Q11, no tone-gate code exists, and the
-track-specific study-queue routes AC1's closed half needs arrive in Epics 35/38. The artifact is
+Not all evidence exists yet: 29-0/29-1/29-2/29-4 landed 2026-12-14 (BM-3 doc test, dataset, schema +
+threshold, guard + token), but 29-3/29-5 remain blocked on 34 → 31 → Q11, 29-6 (the surface) is M2, and
+the track-specific study-queue routes AC1's closed half needs arrive in Epics 35/38. The artifact is
 written only after the evidence runs — never pre-filled with claimed passes.
 
 ## Acceptance Criteria

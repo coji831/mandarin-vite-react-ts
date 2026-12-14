@@ -19,17 +19,22 @@ server-side for a registered learner, and returns `retry with guidance` naming t
 on a below-threshold result. When the scorer is unavailable, it returns an error and **never** a pass:
 there is no fallback scoring path.
 
-Measured 2026-12-14: `apps/backend/src/modules/` has 15 modules and none is an ASR/scoring module;
-`ROUTE_PATTERNS` has no scoring endpoint; Epic 31 is unbuilt and Q11-gated. The module folder for the
-orchestrator and any endpoint path are fixed in the implementation commit — this spec names neither.
+Measured 2026-12-14: `apps/backend/src/modules/` has **16** modules including `tone-gate` (landed in
+29-1/29-4: drills + status) and none is an ASR/scoring module; `ROUTE_PATTERNS` declares
+`toneGateDrills` (`:36`) and `toneGateStatus` (`:37`) but no scoring endpoint; Epic 31 is unbuilt and
+Q11-gated. The orchestrator extends the existing `apps/backend/src/modules/tone-gate/` module. The
+owner-approved endpoint decision (2026-12-14) is `toneGateAttempts = "/v1/tone-gate/attempts"` (POST,
+`OptionalAuthGuard`); it is **not yet declared in `ROUTE_PATTERNS`** and must be added in the 29-3
+commit before it is documented as existing.
 
 **Files:**
 
-- `apps/backend/src/modules/<gate module>/…` — **NEW** (module folder fixed at implementation; no
-  module for scoring/tone-gate exists under `apps/backend/src/modules/` today)
-- `packages/shared-constants/src/index.js` — update: any gate endpoint key, declared before it is
-  documented (path fixed at implementation)
-- `apps/backend/src/config/gate-thresholds.ts` — consumed (constant added by 29.2)
+- `apps/backend/src/modules/tone-gate/…` — update: orchestrator over Epic 31's seam, pass write,
+  guidance payload, guest token issuance-on-pass (module exists from 29-1/29-4)
+- `packages/shared-constants/src/index.js` — update: declare `toneGateAttempts =
+"/v1/tone-gate/attempts"` (owner-approved decision) in the same commit
+- `apps/backend/src/config/gate-thresholds.ts` — consumed: `TONE_GATE_MIN_CORRECT_PAIRS = 16`
+  (owner-approved 2026-12-14, added by 29.2)
 - tests for pass, below-threshold guidance and no-fallback — **NEW**
 
 ## Implementation Details
@@ -40,7 +45,8 @@ orchestrator and any endpoint path are fixed in the implementation commit — th
 2. Call **Epic 31's** tone-pair scoring seam per drill (Epic 29 owns aggregation, threshold and
    guidance; 31 owns per-drill scoring). The 31 → 29 contract must carry per-syllable tone verdict and
    the failing-pair identity.
-3. Compare the aggregate against `GATE_THRESHOLDS` (value TBD, Story 29.2).
+3. Compare the aggregate against `GATE_THRESHOLDS.TONE_GATE_MIN_CORRECT_PAIRS = 16` (16 of 20 = 80%;
+   pass = `correctPairs >= threshold`; owner-approved 2026-12-14, Story 29.2).
 4. Pass → write `toneGatePassed = true`, `toneGatePassedAt = now` on `PhaseGate` (registered path).
 5. Below threshold → return `retry with guidance`. Guidance payload names every failing pair:
 
@@ -61,9 +67,10 @@ orchestrator and any endpoint path are fixed in the implementation commit — th
 
 ### Endpoints
 
-None exists today. If the orchestrator is exposed over HTTP, the endpoint must be declared in
-`ROUTE_PATTERNS` (`packages/shared-constants/src/index.js`) in the same commit; this doc does not
-invent a path.
+`toneGateDrills` (`GET /v1/tone-gate/drills`) and `toneGateStatus` (`GET /v1/tone-gate/status`) already
+exist from 29-1/29-4. Owner-approved 2026-12-14: `toneGateAttempts = "/v1/tone-gate/attempts"` (POST,
+`OptionalAuthGuard`) for this story — **not yet declared in `ROUTE_PATTERNS`**, must be added there in
+the same commit that adds the endpoint; no other path is invented.
 
 ## Architecture Integration
 
@@ -97,10 +104,11 @@ guidance payload carries failing pair id + pair text + tone pattern (AC4).
 ### Doc Truth-Check
 
 - [x] Endpoints match `ROUTE_PATTERNS` in `packages/shared-constants/src/index.js` (path + verb copied
-      verbatim) — no scoring endpoint exists in `ROUTE_PATTERNS`; none is documented as existing; any
-      new endpoint must be declared there before documentation
-- [x] Feature/module/component names verified against `apps/backend/src/modules/` (15 modules, no
-      scoring module) and `apps/frontend/src/features/` (15 features) — no module is named as existing
+      verbatim) — verified 2026-12-14: `toneGateDrills` (`:36`) and `toneGateStatus` (`:37`) exist from
+      29-1/29-4; `toneGateAttempts` is **not** in `ROUTE_PATTERNS` and is documented only as the
+      owner-approved 29-3 decision, never as existing; no scoring endpoint exists
+- [x] Feature/module/component names verified against `apps/backend/src/modules/` (16 modules including
+      `tone-gate`, no ASR/scoring module) and `apps/frontend/src/features/` (15 features)
 - [x] Data source (static JSON vs Postgres/API) matches the backing service/repository code — the pass
       is written to Postgres `PhaseGate`; scoring comes from Epic 31's seam (unbuilt)
 - [x] All relative markdown links resolve

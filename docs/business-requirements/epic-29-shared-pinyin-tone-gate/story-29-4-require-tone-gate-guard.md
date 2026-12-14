@@ -54,10 +54,10 @@ contract is recorded in both epics' `Incoming from Epic 29` sections (2026-12-14
       35/38 and closes with their first study-queue route.
 - [x] Guests receive a server-signed, HttpOnly gate token on pass; the guard validates signature and
       TTL; no client-supplied boolean is accepted. _Verify: token issue/verify tests; tampered/expired
-      token rejected; TTL/persistence is an owner decision (TBD)._ **2026-12-14:** token service
-      signs/verifies with scope+env claims and 24 h TTL; tampered/expired/wrong-scope/wrong-env
-      rejected; guard accepts only the signed cookie. Issuance-on-pass cookie set is Story 29-3 (per
-      owner scope — not now).
+      token rejected._ **2026-12-14:** owner-approved HttpOnly cookie `toneGateToken` with
+      `{ scope: "tone_gate", env }` claims and 24 h TTL (`TONE_GATE_TOKEN_TTL_SECONDS = 86400`),
+      SameSite=Lax, Secure outside dev; tampered/expired/wrong-scope/wrong-env rejected; guard accepts
+      only the signed cookie. Issuance-on-pass cookie set is Story 29-3 (per owner scope — not now).
 - [x] The contract for Epics 35 and 38 to apply the guard to their queues is documented and linked;
       no queue route is invented in this story. _Verify: contract note + links in the implementation
       doc; `ROUTE_PATTERNS` unchanged unless a gate route is added and declared there._ **2026-12-14:**

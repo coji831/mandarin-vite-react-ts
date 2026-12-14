@@ -20,10 +20,10 @@ type: story
 
 BM-3 ([business-model.md:147](../../business/business-model.md)) requires enforcement "server-side
 (`tone_gate_passed` on the learner record), never a client flag". The learner record is the Prisma
-`PhaseGate` model (`apps/backend/prisma/schema.prisma:253-275`): it has `userId`, `track` and the
-phase fields, but **no** tone-gate field. The shared TypeScript `PhaseGate` interface
-(`packages/shared-types/src/index.ts:13-35`) lacks both `track` and any tone-gate field — a drift this
-story closes for the fields the gate relies on.
+`PhaseGate` model (`apps/backend/prisma/schema.prisma:273`, line after this story's additive fields):
+before this story it had `userId`, `track` and the phase fields, but **no** tone-gate field. The shared
+TypeScript `PhaseGate` interface (`packages/shared-types/src/index.ts:13-35`) lacked both `track` and
+any tone-gate field — a drift this story closes for the fields the gate relies on.
 
 The epic also requires the pass threshold to be "a BR-time decision recorded in `GATE_THRESHOLDS`".
 `GATE_THRESHOLDS` (`apps/backend/src/config/gate-thresholds.ts`) currently holds six phase-gate
@@ -39,9 +39,10 @@ question count) and **no tone-gate key**. **Owner decision (2026-12-14):**
       `20261214122000_add_tone_gate_passed` added; default false keeps existing rows unpassed. Migration
       apply was not run (no test DB; `prisma migrate dev` refuses on this repo).
 - [x] `GATE_THRESHOLDS` gains the tone-gate threshold constant(s) and the value is the owner's BR-time
-      decision (TBD); no literal threshold appears in service code. _Verify: grep for the constant use;
-      code review._ **2026-12-14:** `TONE_GATE_MIN_CORRECT_PAIRS: 16` added (owner-approved); the six
-      existing constants are unchanged and the test pins the single declaration.
+      decision; no literal threshold appears in service code. _Verify: grep for the constant use;
+      code review._ **2026-12-14:** `TONE_GATE_MIN_CORRECT_PAIRS: 16` added (owner-approved 16 of 20 =
+      80%; pass = `correctPairs >= threshold`); the six existing constants are unchanged and the test
+      pins the single declaration.
 - [x] The shared `PhaseGate` type in `packages/shared-types/src/index.ts` reflects `track` and
       `toneGatePassed` (and `toneGatePassedAt` if exposed), closing the Prisma/shared drift for the gate.
       _Verify: type-check + shared type test._ **2026-12-14:** optional additive fields
@@ -62,8 +63,8 @@ question count) and **no tone-gate key**. **Owner decision (2026-12-14):**
 
 1. **Server-side only.** `toneGatePassed` lives on the learner record; a client flag is never
    enforcement (BM-3).
-2. **One threshold home.** The value is recorded in `GATE_THRESHOLDS`, never hard-coded; the value is
-   TBD pending owner decision.
+2. **One threshold home.** The value is recorded in `GATE_THRESHOLDS`, never hard-coded; owner-approved
+   2026-12-14: `TONE_GATE_MIN_CORRECT_PAIRS = 16` (16 of 20 = 80%; pass = `correctPairs >= threshold`).
 3. **Narrow schema change.** Only `PhaseGate` changes; guests keep no persisted learner row.
 4. **Additive and default-safe.** Every existing learner reads `false` until they pass the gate.
 5. **No route here.** The guard and any gate endpoint are Stories 29.3/29.4.
@@ -71,7 +72,7 @@ question count) and **no tone-gate key**. **Owner decision (2026-12-14):**
 ## Related Issues
 
 - **Epic 29: Shared Pinyin & Tone Gate** _(link to [`README.md`](README.md))_ (Parent)
-- **Story 29.0: Slice 0 — BR Pack, Design Spec and BM-3 Doc Test** _(link to [`story-29-0-br-pack-and-bm3-doc-test.md`](story-29-0-br-pack-and-bm3-doc-test.md))_ (Predecessor — records the threshold TBD)
+- **Story 29.0: Slice 0 — BR Pack, Design Spec and BM-3 Doc Test** _(link to [`story-29-0-br-pack-and-bm3-doc-test.md`](story-29-0-br-pack-and-bm3-doc-test.md))_ (Predecessor — Slice 0 pack + BM-3 doc test)
 - **Story 29.3: Gate Scoring Orchestrator (No Fallback)** _(link to [`story-29-3-scoring-orchestrator.md`](story-29-3-scoring-orchestrator.md))_ (Consumer — writes the field)
 - **Story 29.4: `RequireToneGateGuard`, Error Contract and Guest Gate Token** _(link to [`story-29-4-require-tone-gate-guard.md`](story-29-4-require-tone-gate-guard.md))_ (Consumer — reads the field)
 - **Story 27.3: Learner Track and Append-Only History** _(link to [`../epic-27-lexical-mastery-spine/story-27-3-learner-track-and-history.md`](../epic-27-lexical-mastery-spine/story-27-3-learner-track-and-history.md))_ (Precedent — `PhaseGate.track` migration)

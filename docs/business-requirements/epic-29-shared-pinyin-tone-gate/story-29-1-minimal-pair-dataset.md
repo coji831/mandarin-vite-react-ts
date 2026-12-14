@@ -55,9 +55,9 @@ syllable; audio reference). The threshold decision is not part of this story (St
       `ROUTE_PATTERNS`. _Verify: grep `packages/shared-constants/src/index.js`._ **2026-12-14:**
       `ROUTE_PATTERNS.toneGateDrills = "/v1/tone-gate/drills"` added; `GET /v1/tone-gate/drills` returns
       the 20 drills (hermetic HTTP test passes).
-- [x] Content authorship and the decision that Epic 29 owns the dataset are recorded (owner sign-off,
-      currently TBD). _Verify: BR/owner note in the implementation doc._ **Owner sign-off 2026-12-14**
-      recorded above and in the implementation doc.
+- [x] Content authorship and the decision that Epic 29 owns the dataset are recorded. _Verify:
+      BR/owner note in the implementation doc._ **Owner sign-off 2026-12-14** recorded above and in the
+      implementation doc.
 
 ## Business Rules
 
@@ -74,7 +74,7 @@ syllable; audio reference). The threshold decision is not part of this story (St
 - **Epic 29: Shared Pinyin & Tone Gate** _(link to [`README.md`](README.md))_ (Parent)
 - **Story 29.2: `toneGatePassed` Field and `GATE_THRESHOLDS`** _(link to [`story-29-2-tone-gate-field-and-thresholds.md`](story-29-2-tone-gate-field-and-thresholds.md))_ (Successor)
 - **Story 29.3: Gate Scoring Orchestrator (No Fallback)** _(link to [`story-29-3-scoring-orchestrator.md`](story-29-3-scoring-orchestrator.md))_ (Consumer — scores the 20 drills)
-- **Story 29.6: Storybook-First Gate Wizard Surface** _(link to [`story-29-6-wizard-surface.md`](story-29-6-wizard-surface.md))_ (Consumer — renders the 20 drills)
+- **Story 29.6: Gate Wizard Surface** _(link to [`story-29-6-wizard-surface.md`](story-29-6-wizard-surface.md))_ (Consumer — renders the 20 drills)
 - **Epic 28: HSK 1–2 + Top 200 Dataset** _(link to [`../epic-28-hsk-dataset/README.md`](../epic-28-hsk-dataset/README.md))_ (Related — did not build this dataset)
 
 ## Implementation Status
