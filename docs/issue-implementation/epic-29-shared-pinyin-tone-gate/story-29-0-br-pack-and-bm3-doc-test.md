@@ -113,21 +113,23 @@ as dependents. **Solution:** corrected `epic-29.md` before writing the pack (31;
 
 **Problem:** the `TonePair` model holds only 6 sandhi reference rows and Epic 28 never built the
 20-drill set the epic assumed. **Solution:** assign the 20-item minimal-pair dataset to Epic 29
-(Story 29.1) as inert reference data; record owner sign-off as TBD.
+(Story 29.1) as inert reference data; owner sign-off recorded 2026-12-14 (`ToneGateDrill` +
+`content/seed/phase2/tone-gate-drills.json`, `gate-01`…`gate-20`; landed in 29-1).
 
 ### Doc Truth-Check
 
 Re-verified 2026-12-14 after the review fixes:
 
 - [x] Endpoints match `ROUTE_PATTERNS` in `packages/shared-constants/src/index.js` (path + verb copied
-      verbatim) — no tone-gate/scoring/study endpoint exists; the pack cites only existing routes
-      (`foundationsPinyinTones` = `/v1/foundations/data/pinyin-tones`) and documents none as new.
-      Re-verified 2026-12-14: `ROUTE_PATTERNS` has `progressionPhaseGate`,
-      `progressionGates`, `foundationsPinyinTones` and `quizSandhiDrill`, and no tone-gate, scoring or
-      study key
-- [x] Feature/module/component names verified against `apps/backend/src/modules/` (15 modules, none
-      for scoring/quota/study) and `apps/frontend/src/features/` (15 features). Re-verified
-      2026-12-14: directory listings = 15 backend modules and 15 frontend features
+      verbatim) — when Slice 0 was written no tone-gate/scoring/study endpoint existed and the pack
+      documented none as new. Re-verified 2026-12-14 after 29-1/29-4 landed:
+      `ROUTE_PATTERNS` has `toneGateDrills: "/v1/tone-gate/drills"` (`:36`, GET, public) and
+      `toneGateStatus: "/v1/tone-gate/status"` (`:37`, GET, `OptionalAuthGuard`), plus
+      `progressionPhaseGate`, `progressionGates`, `foundationsPinyinTones` and `quizSandhiDrill`;
+      `toneGateAttempts` is not yet declared (29-3 decision); no scoring or study key
+- [x] Feature/module/component names verified against `apps/backend/src/modules/` (15 modules at
+      Slice 0) and `apps/frontend/src/features/` (15 features). Re-verified 2026-12-14 after 29-1:
+      directory listings = 16 backend modules (including `tone-gate`) and 15 frontend features
 - [x] Data source (static JSON vs Postgres/API) matches the backing service/repository code —
       `TonePair` is Postgres via `FoundationsService.getPinyinTonesPool`; 6 rows seeded from
       `content/seed/phase2/tone-pairs.json`. Re-verified 2026-12-14: `getPinyinTonesPool` reads via

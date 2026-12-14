@@ -7,11 +7,13 @@ type: planning
 
 # Epic 29 — Shared Pinyin & Tone Gate _(Sprint 1-2, Foundation)_
 
-> **Premise corrections applied 2026-12-14 — dependency verdict: WAIT.** No tone-gate code, schema
-> field, route, guard, threshold or 20-item minimal-pair dataset exists in the tree. The scorer is
+> **Premise corrections applied 2026-12-14 — dependency verdict: WAIT for the scorer.** The scorer is
 > **Epic 31** (not 36 — 36 is the Writing Practice Surface), and 31 needs Epic 34 and the Q11
-> validation pass; the chain is **34 → 31 → Q11 → 29**, so only documentation/specification may
-> proceed until it is green. BM-3 is already LOCKED in
+> validation pass; the chain is **34 → 31 → Q11 → 29**. Under the owner proceed decision (2026-12-14)
+> the non-scorer stories **29-0, 29-1, 29-2 and 29-4 landed** (measured 2026-12-14: `tone-gate` backend
+> module, `ToneGateDrill` 20-row dataset, `PhaseGate.toneGatePassed`/`toneGatePassedAt`,
+> `GATE_THRESHOLDS.TONE_GATE_MIN_CORRECT_PAIRS = 16`, `RequireToneGateGuard` + guest token; 16 backend
+> modules); 29-3/29-5 remain blocked on 34 → 31 → Q11 and 29-6/29-7 are M2. BM-3 is already LOCKED in
 > [business-model.md](../../business/business-model.md) (`:147`, owner-approved 2026-12-12). BR pack:
 > [business requirements](../../business-requirements/epic-29-shared-pinyin-tone-gate/README.md) ·
 > [implementation spec](../../issue-implementation/epic-29-shared-pinyin-tone-gate/README.md) ·
@@ -52,12 +54,14 @@ analytics; any per-tone grading of connected speech.
   over 31's tone-pair seam with no fallback scoring path; 29-4 `RequireToneGateGuard` + error contract
   - guest signed token; 29-5 guest attempt budget (≤3 scored attempts inside 3+3; 4th → self-check
     fallback).
-- **M2 — Gate surface + verification (after M1):** 29-6 Storybook-first wizard surface; 29-7
-  verification artifact (gate-open/closed matrix, guest quota evidence, BM-3 doc assertion,
-  no-fallback test evidence).
+- **M2 — Gate surface + verification (after M1):** 29-6 gate wizard surface (route `/learn/tone-gate`;
+  shared-component stories only; surface state matrix via RTL integration + a11y; `ProgressBar` +
+  step-position text per the Phase 2 design gate, owner-approved 2026-12-14); 29-7 verification
+  artifact (gate-open/closed matrix, guest quota evidence, BM-3 doc assertion, no-fallback test
+  evidence).
 
-Slice 0 (29-0 — BR/implementation pack, design spec and the BM-3 doc test) is the only part that may
-proceed now.
+Slice 0 (29-0) is completed. The owner proceed decision (2026-12-14) scoped completion to the
+non-scorer stories 29-0/29-1/29-2/29-4; 29-3/29-5 wait on 34 → 31 → Q11.
 
 **Rough AC (5):**
 
@@ -77,6 +81,10 @@ re-exported through `apps/frontend/src/shared/components/index.tsx`) and does no
 `Waveform` or `ToneContour`, so the drill-step recording/pitch overlay is Epic 31's UI; local
 `ToneContourCard`, `TonePairDrills` and `BlueprintStepper` exist under
 `apps/frontend/src/features/foundations/components/` but are not in `.github/component-registry.json`.
+The Phase 2 design gate (owner-approved 2026-12-14) resolves the surface: `ProgressBar` + step-position
+text instead of spine `Stepper`; 14 registry components; no local component registration;
+shared-component stories only (no page/feature story; surface states via RTL integration + a11y);
+Epic 31's recording/pitch-overlay UI via a provider slot; `provenance: none`; route `/learn/tone-gate`.
 The "spine topic gap Tier 1" pointer is superseded by the confirmed list in the
 [design spec](../../issue-implementation/epic-29-shared-pinyin-tone-gate/design-spec.md).
 
@@ -85,8 +93,9 @@ the chain is 34 → 31 → Q11 → 29; BM-3 is already locked (`business-model.m
 owns the 20-item minimal-pair dataset (Epic 28 never built it). **Blocks:** 30, 35 and 38 direct; 36 and
 39 transitively via 35; 37 transitively via 30.
 
-**Close criteria:** story docs + impls; Storybook-first wizard; Tier 1 + Tier 2; verification artifact with
-the gate-open/closed matrix, the guest quota evidence, and the BM-3 doc assertion.
+**Close criteria:** story docs + impls; gate wizard surface (shared-component stories only; surface
+state matrix via RTL integration + a11y); Tier 1 + Tier 2; verification artifact with the gate-open/closed
+matrix, the guest quota evidence, and the BM-3 doc assertion.
 
 ---
 

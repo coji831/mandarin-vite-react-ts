@@ -71,7 +71,7 @@ mandarin-vite-react-ts/
 
 - **App Layer** (`src/nest/`): NestJS 11 shell — entry (`main.ts`), composition root (`app.module.ts`), shared app config (`configure-app.ts`), HTTP-layer parity (exception filter, requestId middleware, rate-limit). The Express `src/app/` (index/routes/container) is retired.
 - **Module Layer** (`src/modules/*/`): Per-domain modules containing `nest/` (Nest controllers/modules), `services/` or `use-cases/` (business logic), `repositories/` (data access), `types/` (typed interfaces)
-  - Current modules (15): `audio`, `auth`, `characters`, `chengyu`, `foundations`, `grammar`, `health`, `mnemonics`, `phonetic-clusters`, `progression`, `quiz`, `radicals`, `readers`, `review`, `words`
+  - Current modules (16): `audio`, `auth`, `characters`, `chengyu`, `foundations`, `grammar`, `health`, `mnemonics`, `phonetic-clusters`, `progression`, `quiz`, `radicals`, `readers`, `review`, `tone-gate`, `words`
   - **`modules/audio/`** — the audio capability (renamed from the scaffolded `modules/tts` — capability modules are named after the capability, never the provider): HTTP-free `AudioService` facade → `AudioSynthesizer.synthesizeToPath` (path-parameterized exists-or-synthesize primitive) → `AudioPathCache` (Redis path cache + per-key single-flight) → `AudioUrlSigner` (signed URLs). HTTP mapping lives in `modules/audio/nest/` and mounts the public `POST /v1/tts` wire path.
 - **Shared Layer** (`src/shared/`): Cross-cutting — `infrastructure/` (external clients, cache, database, security), `middleware/`, `utils/`, `config/`. **Never contains capability logic**: `shared/infrastructure/external/` holds Tier-0 raw clients (`GCSClient`, `GoogleTTSClient`, `GeminiClient`) and the Tier-1 resilient `GeminiService` (relocated from `shared/services/`). `shared/services/` and `shared/tts/` are retired.
 
@@ -496,4 +496,4 @@ Personalized error explanations for incorrect quiz answers via Gemini API, with 
 
 ---
 
-**Last Updated:** October 31, 2026
+**Last Updated:** December 14, 2026

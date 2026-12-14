@@ -17,9 +17,10 @@ Add the server-side gate state to the learner record, add the gate threshold con
 threshold config, and align the shared `PhaseGate` TypeScript type with the fields the gate relies on.
 No route and no client change.
 
-Measured 2026-12-14: Prisma `PhaseGate` (`apps/backend/prisma/schema.prisma:253-275`) has `userId @unique`,
-`track String?`, phase fields and retention fields — no tone-gate field. The shared `PhaseGate`
-interface (`packages/shared-types/src/index.ts:13-35`) has neither `track` nor a tone-gate field.
+Measured 2026-12-14 (before this story's additive fields): Prisma `PhaseGate`
+(`apps/backend/prisma/schema.prisma:273`) has `userId @unique`, `track String?`, phase fields and
+retention fields — no tone-gate field. The shared `PhaseGate` interface
+(`packages/shared-types/src/index.ts:13-35`) has neither `track` nor a tone-gate field.
 `GATE_THRESHOLDS` (`apps/backend/src/config/gate-thresholds.ts`) holds six phase-gate constants and
 no tone-gate key.
 
@@ -78,7 +79,7 @@ packages/shared-types PhaseGate  ──consumed by──►  frontend + backend 
 ## Technical Challenges & Solutions
 
 **Problem:** the shared `PhaseGate` type has drifted from Prisma — Prisma has `track`
-(`schema.prisma:259`) while `packages/shared-types/src/index.ts:13-35` does not, and neither has a
+(`schema.prisma:279`) while `packages/shared-types/src/index.ts:13-35` does not, and neither has a
 tone-gate field. **Solution:** Story 29.2 aligns the shared type additively (`track`,
 `toneGatePassed`, optional timestamp) so the gate field and the track field the router uses share one
 shape without fixture churn.

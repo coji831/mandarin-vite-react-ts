@@ -44,9 +44,9 @@ readers' daily generation cap. Epic 31 defines the 3+3 quota; Epic 34 enforces t
 
 - Registered learner below threshold: `retry with guidance` naming the failing tone pairs (never the
   guest fallback).
-- Exact sub-budget semantics — whether the gate's 3 scored attempts are its own cap or a slice of
-  Epic 31's six daily scoring calls — is an **open owner decision (TBD)**; the implementation consumes
-  the semantics 34/31 expose, and this doc invents no numbers beyond the epic's own 3 and 3+3.
+- **Owner-approved 2026-12-14:** the gate's 3 scored attempts are its own cap within the daily 3+3
+  quota; the 4th attempt = 0 scorer calls → self-check fallback. The implementation consumes the
+  semantics 34/31 expose, and this doc invents no numbers beyond the epic's own 3 and 3+3.
 - Constant names come from Epic 34's quota API at implementation.
 
 ## Architecture Integration
@@ -63,8 +63,9 @@ Guest attempt → 29.3 orchestrator
 **Problem:** the epic says the gate must succeed "within three attempts or convert to a self-check
 fallback", while 31 defines "3+3" and 34 owns enforcement; the exact mapping is unspecified.
 **Solution:** Epic 29 implements the 3-attempt consumption contract and the 4th-attempt fallback, and
-delegates counters to 34; the sub-budget semantics and constant names are recorded as an owner
-decision (TBD) to confirm before implementation.
+delegates counters to 34; the sub-budget semantics are owner-approved (2026-12-14): the gate's 3 scored
+attempts are its own cap within the daily 3+3 quota; the 4th attempt = 0 scorer calls → self-check.
+Constant names come from Epic 34's quota API at implementation.
 
 **Problem:** the self-check fallback must not trap a guest or produce unbounded cost. **Solution:** the
 4th attempt performs zero scoring calls; the fallback is a review path that remains passable.
@@ -72,9 +73,12 @@ decision (TBD) to confirm before implementation.
 ### Doc Truth-Check
 
 - [x] Endpoints match `ROUTE_PATTERNS` in `packages/shared-constants/src/index.js` (path + verb copied
-      verbatim) — no tone-gate/study endpoint exists there; none is documented as existing
-- [x] Feature/module/component names verified against `apps/backend/src/modules/` (15 modules) and
-      `apps/frontend/src/features/` (15 features) — no quota module exists; quota is Epic 34's
+      verbatim) — verified 2026-12-14: `toneGateDrills: "/v1/tone-gate/drills"` (`:36`, GET, public) and
+      `toneGateStatus: "/v1/tone-gate/status"` (`:37`, GET, `OptionalAuthGuard`) exist from 29-1/29-4;
+      `toneGateAttempts` is **not** in `ROUTE_PATTERNS` (29-3 decision only); no study endpoint exists
+- [x] Feature/module/component names verified against `apps/backend/src/modules/` (16 modules including
+      `tone-gate`) and `apps/frontend/src/features/` (15 features) — no quota module exists; quota is
+      Epic 34's
 - [x] Data source (static JSON vs Postgres/API) matches the backing service/repository code — no quota
       store exists in the tree today; quota counters are planned in Epic 34
 - [x] All relative markdown links resolve

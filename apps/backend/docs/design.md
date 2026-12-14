@@ -1,14 +1,14 @@
 ---
 purpose: "Backend modulith architecture — modules, shared infrastructure, layer responsibilities"
 status: active
-last-verified: 2026-08-23
-covers: auth, characters, chengyu, foundations, grammar, health, mnemonics, phonetic-clusters, progression, quiz, radicals, readers, review, audio, words
+last-verified: 2026-12-14
+covers: auth, characters, chengyu, foundations, grammar, health, mnemonics, phonetic-clusters, progression, quiz, radicals, readers, review, audio, tone-gate, words
 type: architecture
 ---
 
 # Backend Design
 
-**Last Updated:** August 23, 2026
+**Last Updated:** December 14, 2026
 
 ## Purpose
 
@@ -46,6 +46,7 @@ src/
 │   ├── radicals/                 ← Simple CRUD (radical data)
 │   ├── readers/                  ← Graded readers: passages, sessions, bookmarks, audio
 │   ├── review/                   ← Clean Architecture (SRS review)
+│   ├── tone-gate/                ← Shared Pinyin & tone gate: 20 inert drills + status read (29-1/29-4)
 │   ├── audio/                    ← Audio (TTS) capability: exists-or-synthesize, Redis path index → GCS → Google TTS
 │   └── words/                    ← Word + measure-word data APIs
 └── shared/
@@ -105,7 +106,7 @@ src/
 
 ### Key Features
 
-- **Modular Monolith**: 15 self-contained modules, each owning its domain
+- **Modular Monolith**: 16 self-contained modules, each owning its domain
 - **Dependency Injection**: NestJS `@Module` DI — feature modules declare their controllers/providers and import shared infrastructure via `SharedModule`/`DatabaseModule`; services receive dependencies via constructor injection
 - **Fail-Open Caching**: Redis failures degrade gracefully to live API calls
 - **Repository Pattern**: All database access through repositories (abstracts Prisma)
@@ -186,7 +187,7 @@ hand-rolled `container.ts` composition root:
 
 - `src/nest/main.ts` — production entry (`node dist/nest/main.js`): runs
   `validateConfig()`, then `NestFactory.create(AppModule, { bodyParser: false })`
-- `src/nest/app.module.ts` — root module: wires the 15 feature modules plus
+- `src/nest/app.module.ts` — root module: wires the 16 feature modules plus
   `SharedModule` (which imports `DatabaseModule`) and `GuardsModule` (auth
   guards); registers the global `AppExceptionFilter` via `APP_FILTER`
 - `src/nest/configure-app.ts` — Express-adapter config: `/api` prefix, CORS

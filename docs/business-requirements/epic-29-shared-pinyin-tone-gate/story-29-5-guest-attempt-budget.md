@@ -28,8 +28,8 @@ The quota is defined by Epic 31 ([epic-31.md](../../planning/epics/epic-31.md): 
 **3+3 tries/day**) and enforced by Epic 34's server-side per-guest counters and `AICallLog`
 ([epic-34.md](../../planning/epics/epic-34.md)). Neither exists in code: there is no quota service,
 counter, `AICallLog` model or `3+3` constant in `apps/` or `packages/` today. Epic 29 consumes the
-quota contract; it owns no counters. The exact meaning of the gate's three attempts — its own cap, or
-a sub-budget of the six daily scoring calls — is an open owner decision (TBD) and is not invented here.
+quota contract; it owns no counters. **Owner-approved 2026-12-14:** the gate's 3 scored attempts are
+its own cap within the daily 3+3 quota; the 4th attempt = 0 scorer calls → self-check fallback.
 
 ## Acceptance Criteria
 
@@ -43,9 +43,10 @@ a sub-budget of the six daily scoring calls — is an open owner decision (TBD) 
       (not the guest fallback path). _Verify: orchestrator test on the registered branch._
 - [ ] Epic 29 owns no quota counter, `AICallLog` model or circuit breaker; quota accounting stays with
       Epic 34. _Verify: schema/code review — no quota model is added by this story._
-- [ ] The sub-budget semantics (own cap vs slice of the 6 daily scoring calls) and the exact constant
-      names from 34's quota API are recorded before implementation; the owner decision is currently
-      TBD. _Verify: BR/owner note in the implementation doc._
+- [ ] The sub-budget semantics and the exact constant names from 34's quota API are recorded before
+      implementation. **Owner-approved 2026-12-14:** the gate's 3 scored attempts are its own cap
+      within the daily 3+3 quota; 4th attempt = 0 scorer calls → self-check. _Verify: BR/owner note in
+      the implementation doc._
 - [ ] Any endpoint used is declared in `ROUTE_PATTERNS`; no endpoint is invented. _Verify: grep
       `packages/shared-constants/src/index.js`._
 
@@ -55,14 +56,15 @@ a sub-budget of the six daily scoring calls — is an open owner decision (TBD) 
 2. **4th attempt = self-check fallback:** no scoring call, no vendor cost.
 3. **Quota substrate is Epic 34's; quota numbers are Epic 31's 3+3.** Epic 29 consumes, never owns.
 4. **Registered failure path stays `retry with guidance`** naming failing pairs.
-5. **Blocked until 34 → 31 → Q11 are green**, and the `3+3` sub-budget semantics are owner-confirmed.
+5. **Blocked until 34 → 31 → Q11 are green**; the `3+3` sub-budget semantics are owner-confirmed
+   (2026-12-14).
 
 ## Related Issues
 
 - **Epic 29: Shared Pinyin & Tone Gate** _(link to [`README.md`](README.md))_ (Parent)
 - **Story 29.3: Gate Scoring Orchestrator (No Fallback)** _(link to [`story-29-3-scoring-orchestrator.md`](story-29-3-scoring-orchestrator.md))_ (Predecessor — scored attempts)
 - **Story 29.4: `RequireToneGateGuard`, Error Contract and Guest Gate Token** _(link to [`story-29-4-require-tone-gate-guard.md`](story-29-4-require-tone-gate-guard.md))_ (Sibling — guest identity and token)
-- **Story 29.6: Storybook-First Gate Wizard Surface** _(link to [`story-29-6-wizard-surface.md`](story-29-6-wizard-surface.md))_ (Consumer — renders the self-check state)
+- **Story 29.6: Gate Wizard Surface** _(link to [`story-29-6-wizard-surface.md`](story-29-6-wizard-surface.md))_ (Consumer — renders the self-check state)
 - **Epic 31: ASR Pronunciation & Tone Feedback** _(link to [`../../planning/epics/epic-31.md`](../../planning/epics/epic-31.md))_ (Dependency — defines the 3+3 quota)
 - **Epic 34: AI Gateway, Cost Governance** _(link to [`../../planning/epics/epic-34.md`](../../planning/epics/epic-34.md))_ (Dependency — enforces the quota counters)
 

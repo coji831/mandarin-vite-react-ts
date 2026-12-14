@@ -1,17 +1,17 @@
 ---
 purpose: "Backend API reference — 7 domains (auth, health, caching, TTS, AI feedback, errors, env)"
 status: active
-last-verified: 2026-08-22
+last-verified: 2026-12-14
 type: guide
 ---
 
 # Backend API Specification
 
-**Last Updated:** August 22, 2026
+**Last Updated:** December 14, 2026
 
 API reference for the NestJS backend server, covering the following domains. Each domain has its own specification file.
 
-> ⚠️ **Scope note:** This reference covers the 7 operational domains listed below (auth, health, caching, TTS, AI feedback, error format, environment). The modulith has **15 modules** (audio, auth, characters, chengyu, foundations, grammar, health, mnemonics, phonetic-clusters, progression, quiz, radicals, readers, review, words — pinyin lives under foundations). The **complete** machine-readable API surface — all 54 route paths across every module — is captured in the OpenAPI spec at [`src/shared/docs/openapi.yaml`](../../src/shared/docs/openapi.yaml). Module-specific endpoint details live there (plus the per-module epic/feature docs); the domain files here document the cross-cutting operational concerns.
+> ⚠️ **Scope note:** This reference covers the 7 operational domains listed below (auth, health, caching, TTS, AI feedback, error format, environment). The modulith has **16 modules** (audio, auth, characters, chengyu, foundations, grammar, health, mnemonics, phonetic-clusters, progression, quiz, radicals, readers, review, tone-gate, words — pinyin lives under foundations). The machine-readable API surface — 54 route paths in the OpenAPI spec at [`src/shared/docs/openapi.yaml`](../../src/shared/docs/openapi.yaml) at its last update; the tone-gate routes `GET /v1/tone-gate/drills` and `GET /v1/tone-gate/status` are declared in `ROUTE_PATTERNS` and implemented in `apps/backend/src/modules/tone-gate/` — is captured there. Module-specific endpoint details live there (plus the per-module epic/feature docs); the domain files here document the cross-cutting operational concerns.
 
 ## Domain Index
 

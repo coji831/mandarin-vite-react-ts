@@ -1,6 +1,6 @@
 ---
-purpose: "Epic 29 implementation spec — the tone-gate engine and surface, planned as two gated milestones and blocked on 34 → 31 → Q11; Slice 0 docs/spec only"
-status: planned
+purpose: "Epic 29 implementation spec — the tone-gate engine and surface: 29-0/29-1/29-2/29-4 landed 2026-12-14, 29-3/29-5 blocked on 34 → 31 → Q11, 29-6/29-7 M2"
+status: in-progress
 last-verified: 2026-12-14
 type: epic
 ---
@@ -9,7 +9,8 @@ type: epic
 
 **BR Reference:** [`docs/business-requirements/epic-29-shared-pinyin-tone-gate/README.md`](../../business-requirements/epic-29-shared-pinyin-tone-gate/README.md)
 
-**Status:** Planned — Slice 0 documentation/specification only; implementation blocked on **34 → 31 → Q11**
+**Status:** In Progress — 29-0/29-1/29-2/29-4 completed 2026-12-14 (owner proceed decision); 29-3/29-5
+blocked on **34 → 31 → Q11**; 29-6/29-7 planned (M2)
 
 **Last Update:** December 14, 2026
 
@@ -20,54 +21,67 @@ type: epic
 **Goal:** ship the server-enforced Shared Pinyin & Tone Gate — a 20-item minimal-pair dataset, the
 `toneGatePassed` field and threshold constant, a scoring orchestrator over Epic 31's tone-pair seam
 with no fallback path, the `RequireToneGateGuard` + error contract + guest signed token, the guest
-attempt budget, the Storybook-first wizard surface and the verification artifact.
+attempt budget, the gate wizard surface (shared-component stories only; surface state matrix verified
+by RTL integration + a11y) and the verification artifact.
 
 **Key Points:**
 
-- **Dependency verdict: WAIT.** The scorer is **Epic 31**, product-gated on the **Q11** validation
-  pass and dependent on **Epic 34**'s quota substrate. The chain is **34 → 31 → Q11 → 29**. Only
-  Slice 0 (Story 29.0 — docs, design spec, BM-3 doc test) may proceed now; no implementation story
-  may start or be marked `completed` until the chain is green.
-- **Nothing exists in code yet (measured 2026-12-14).** No tone-gate code, schema field, route, guard,
-  threshold or quota counter; no 20-item minimal-pair dataset; no `/study` route. `PhaseGate`
-  (`apps/backend/prisma/schema.prisma:253-275`) has `track` but no tone gate; `GATE_THRESHOLDS`
-  (`apps/backend/src/config/gate-thresholds.ts`) holds six phase constants and no tone-gate key;
-  `ROUTE_PATTERNS` has no tone-gate, scoring or study endpoint.
-- **Two gated milestones.** **M1 Gate engine** = 29.1 dataset, 29.2 field + `GATE_THRESHOLDS`, 29.3
-  scoring orchestrator (no fallback), 29.4 `RequireToneGateGuard` + error contract + guest signed
-  token, 29.5 guest attempt budget. **M2 Gate surface + verification** = 29.6 Storybook-first wizard,
-  29.7 verification artifact.
+- **Dependency verdict: WAIT for the scorer (34 → 31 → Q11); non-scorer stories landed 2026-12-14.**
+  The scorer is **Epic 31**, product-gated on the **Q11** validation pass and dependent on **Epic 34**'s
+  quota substrate. The chain is **34 → 31 → Q11 → 29**. Under the **owner proceed decision
+  (2026-12-14)** the non-scorer stories **29-0, 29-1, 29-2 and 29-4 are `completed`**; 29-3/29-5 stay
+  `planned` and blocked until the chain is green; 29-6/29-7 are M2.
+- **Measured tree (2026-12-14).** `apps/backend/src/modules/` has **16** modules including `tone-gate`;
+  `apps/frontend/src/features/` has **15** features (no tone-gate feature yet). Prisma `PhaseGate`
+  (`apps/backend/prisma/schema.prisma:273`) has `toneGatePassed` (`:283`) / `toneGatePassedAt`
+  (`:284`); `GATE_THRESHOLDS` (`apps/backend/src/config/gate-thresholds.ts:31`) holds
+  `TONE_GATE_MIN_CORRECT_PAIRS: 16`; `ROUTE_PATTERNS` declares `toneGateDrills` (`:36`) and
+  `toneGateStatus` (`:37`). `toneGateAttempts` is not yet declared; no `/study` route exists.
+- **Two gated milestones.** **M1 Gate engine** = 29.1 dataset (`completed`), 29.2 field +
+  `GATE_THRESHOLDS` (`completed`), 29.3 scoring orchestrator (no fallback, `planned`), 29.4
+  `RequireToneGateGuard` + error contract + guest signed token (`completed`), 29.5 guest attempt budget
+  (`planned`). **M2 Gate surface + verification** = 29.6 gate wizard surface, 29.7 verification
+  artifact (`planned`).
 - **The lock is narrow and server-side.** `toneGatePassed` on the learner record (registered) plus a
   server-signed HttpOnly guest gate token; never a client flag. Only track-specific study queues are
   gated; browsing, reading, freeform practice and gate retry stay open. Epics 35/38 build the queues
   that apply the guard (carry-forward recorded in both epics' `Incoming from Epic 29` sections,
   2026-12-14).
-- **Epic 29 owns the 20-item dataset.** Epic 28 never built it; the tree holds 6 sandhi `TonePair`
-  rows (`schema.prisma:177-187`) only. The 20-drill dataset is inert reference data (no scoring
-  fields).
-- **Open owner decisions are TBD:** threshold value, `3+3` sub-budget semantics, guest token
-  TTL/persistence, route path/position, dataset ownership sign-off, route-level guard placement in
-  Epics 35/38, `Stepper` reconciliation, local component registration, and whether spine `Stepper`
-  joins the shared barrel.
+- **Epic 29 owns the 20-item dataset (owner-approved 2026-12-14).** Epic 28 never built it; the tree
+  holds 6 sandhi `TonePair` rows (`schema.prisma:177-187`) only and the new 20-row `ToneGateDrill`
+  (`content/seed/phase2/tone-gate-drills.json`, `gate-01`…`gate-20`, inert).
+- **Owner decisions recorded 2026-12-14 (no owner TBDs remain):** threshold
+  `TONE_GATE_MIN_CORRECT_PAIRS = 16`; `3+3` semantics (gate's 3 scored attempts are its own cap; 4th =
+  0 scorer calls → self-check); guest token (`toneGateToken`, `{ scope: "tone_gate", env }`, 24 h TTL,
+  SameSite=Lax, Secure outside dev); route `/learn/tone-gate`; dataset ownership; guard placement in
+  Epics 35/38 (study-queue routes only); design gate (`ProgressBar` over `Stepper`, shared-component
+  stories only, no local registration, `provenance: none`).
 
 ## Technical Overview
 
 The epic delivers three backend capabilities and one surface:
 
-1. **Reference data** — a 20-item minimal-pair tone-pair dataset seeded via the hash-gated pipeline,
-   separate from the 6 existing sandhi `TonePair` rows.
-2. **State + threshold** — `toneGatePassed Boolean @default(false)` and `toneGatePassedAt DateTime?`
-   on Prisma `PhaseGate` (one hand-written migration), the tone-gate constant(s) in
-   `GATE_THRESHOLDS`, and shared `PhaseGate` type alignment in `packages/shared-types/src/index.ts`.
-3. **Scoring + enforcement + guest budget** — a gate orchestrator that calls Epic 31's tone-pair
-   scoring seam per drill, computes the pass against `GATE_THRESHOLDS`, writes the pass server-side,
-   and returns `retry with guidance` naming failing pairs (never a pass when the scorer is
-   unavailable); `RequireToneGateGuard` with the `TONE_GATE_REQUIRED` error contract and the
-   guest signed token; at most 3 scored guest attempts with the 4th attempt converting to a
-   self-check fallback.
-4. **Surface** — the gate `wizard` surface (`archetype: wizard`, `mode: focus`, `measure: wizard`),
-   resumable, one task per step, composing registry/spine components and reusing Epic 31's
-   recording/pitch-overlay UI; Storybook-first.
+1. **Reference data (landed, 29-1)** — a 20-item minimal-pair tone-pair dataset
+   (`content/seed/phase2/tone-gate-drills.json`, `gate-01`…`gate-20`) seeded via the hash-gated
+   pipeline into Postgres `ToneGateDrill`, separate from the 6 existing sandhi `TonePair` rows;
+   served by `GET /v1/tone-gate/drills`.
+2. **State + threshold (landed, 29-2)** — `toneGatePassed Boolean @default(false)` and
+   `toneGatePassedAt DateTime?` on Prisma `PhaseGate` (hand-written additive migration
+   `20261214122000_add_tone_gate_passed`), `GATE_THRESHOLDS.TONE_GATE_MIN_CORRECT_PAIRS = 16`, and
+   shared `PhaseGate` type alignment in `packages/shared-types/src/index.ts` (optional additive
+   `track`, `toneGatePassed`, `toneGatePassedAt`).
+3. **Scoring + enforcement + guest budget** — **enforcement landed (29-4):** `RequireToneGateGuard`
+   with the `TONE_GATE_REQUIRED` error contract, `ToneGateTokenService` guest signed token,
+   `ToneGatePassRepository`, `GuardsModule`/`SharedModule` wiring and `GET /v1/tone-gate/status`.
+   **Planned:** the gate orchestrator (29-3) that calls Epic 31's tone-pair scoring seam per drill,
+   computes the pass against `GATE_THRESHOLDS`, writes the pass server-side, and returns `retry with
+guidance` naming failing pairs (never a pass when the scorer is unavailable); at most 3 scored
+   guest attempts with the 4th attempt converting to a self-check fallback (29-5).
+4. **Surface (planned, 29-6)** — the gate `wizard` surface (`archetype: wizard`, `mode: focus`,
+   `measure: wizard`; route `/learn/tone-gate`), resumable, one task per step, composing 14 registry
+   components (`ProgressBar` + step-position text, no spine `Stepper`) and reusing Epic 31's
+   recording/pitch-overlay UI via a provider slot; shared-component stories only, surface state matrix
+   verified by RTL integration + a11y (no page/feature story).
 
 The design brief and confirmed component list live in [design-spec.md](design-spec.md).
 
@@ -85,61 +99,108 @@ The design brief and confirmed component list live in [design-spec.md](design-sp
    tone-pair endpoint on 31 (blurs ownership of the gate rule); B3 a local fallback scorer (forbidden
    by the epic and BM-3; AC2 asserts its absence).
 3. **C1 — Epic 29 owns the gate wizard surface; drill step reuses Epic 31's recording/pitch-overlay
-   UI.** Spine-react 0.10.0 ships `Stepper` (not re-exported through
+   UI via a provider slot.** Spine-react 0.10.0 ships `Stepper` (not re-exported through
    `apps/frontend/src/shared/components/index.tsx`) and does not ship `AudioTransport`, `Waveform` or
    `ToneContour`; local `ToneContourCard`, `TonePairDrills` and `BlueprintStepper` exist in
    `apps/frontend/src/features/foundations/components/` but are not in `.github/component-registry.json`.
+   The design gate (owner-approved 2026-12-14) resolves the surface: `ProgressBar` + step-position text
+   (`PageHeader` eyebrow "Step N of 4" + live region) instead of spine `Stepper`; 14 registry
+   components; no spine `Stepper` re-export; no local component registration; shared-component stories
+   only (no page/feature story; surface states via RTL integration + a11y); Epic 31's recording/pitch
+   overlay via a provider slot; `provenance: none`.
    Alternatives: C2 promote the missing primitives to spine first (external package change, out of
    scope); C3 build local recording/contour components (invents unregistered components, duplicates
    31).
-4. **Dataset ownership.** Epic 29 owns the 20-item minimal-pair dataset (Story 29.1) as inert
-   reference data; Epic 28 is not reopened.
-5. **Shared type alignment.** `packages/shared-types/src/index.ts` `PhaseGate` currently lacks `track`
-   and any tone-gate field; Story 29.2 adds the fields the gate relies on.
+4. **Dataset ownership (owner-approved 2026-12-14; landed in 29-1).** Epic 29 owns the 20-item
+   minimal-pair dataset (`content/seed/phase2/tone-gate-drills.json`, `gate-01`…`gate-20`; Prisma
+   `ToneGateDrill`) as inert reference data; Epic 28 is not reopened.
+5. **Shared type alignment (closed in 29-2).** `packages/shared-types/src/index.ts:13-35` `PhaseGate`
+   now carries optional additive `track?`, `toneGatePassed?`, `toneGatePassedAt?`; `isPhaseGate` is
+   unchanged so existing fixtures stay valid.
+6. **Threshold (owner-approved 2026-12-14; landed in 29-2).**
+   `GATE_THRESHOLDS.TONE_GATE_MIN_CORRECT_PAIRS = 16` (16 of 20 = 80%); pass =
+   `correctPairs >= threshold`; single home, never hard-coded.
+7. **Guest token (owner-approved 2026-12-14; landed in 29-4).** HttpOnly cookie `toneGateToken`,
+   signed claims `{ scope: "tone_gate", env }`, TTL 24 h (`TONE_GATE_TOKEN_TTL_SECONDS = 86400`),
+   SameSite=Lax, Secure outside dev; issuance-on-pass belongs to 29-3.
+8. **Guard placement (owner-approved 2026-12-14).** `RequireToneGateGuard` is mounted on track-specific
+   study-queue routes only (`@UseGuards(OptionalAuthGuard, RequireToneGateGuard)`); Epics 35/38 adopt it
+   (carry-forward in `epic-35.md` / `epic-38.md`).
+9. **Design gate (owner-approved 2026-12-14).** `ProgressBar` + step-position text over spine `Stepper`;
+   shared-component stories only; no local component registration; 14 registry components; Epic 31
+   recording/pitch-overlay UI via a provider slot; `provenance: none`; route `/learn/tone-gate`.
 
 ## Technical Challenges & Solutions
 
-Non-trivial challenges recorded at planning time (the epic has not been implemented yet):
+Non-trivial challenges from planning and from the landed 29-0/29-1/29-2/29-4 implementation:
 
 - **No route exists to lock yet (AC1's queue half is cross-epic).** The narrow lock targets
   track-specific study queues, which Epics 35/38 build; `apps/frontend/src/shared/constants/paths.ts`
-  has no `/study` constant and `ROUTE_PATTERNS` has no study endpoint. Solution: Epic 29 ships the
-  field, the `RequireToneGateGuard`, the `TONE_GATE_REQUIRED` error contract and the guest token;
-  Epics 35/38 apply the guard to their queues (carry-forward recorded in `docs/planning/epics/epic-35.md`
-  and `epic-38.md`, `Incoming from Epic 29`, 2026-12-14); AC1's queue-half integration test closes
-  with the first queue route.
+  has no `/study` constant and `ROUTE_PATTERNS` has no study endpoint. Solution: Epic 29 shipped the
+  field, the `RequireToneGateGuard`, the `TONE_GATE_REQUIRED` error contract and the guest token
+  (29-2/29-4); Epics 35/38 apply the guard to their queues (carry-forward recorded in
+  `docs/planning/epics/epic-35.md` and `epic-38.md`, `Incoming from Epic 29`, 2026-12-14); AC1's
+  queue-half integration test closes with the first queue route.
 - **Enforcement is two-part (registered vs guest).** Guests have no persisted learner row (a guest
   request carries no verifiable token; `req.userId` is undefined), and BM-3 forbids a client flag.
   Solution: `toneGatePassed` on `PhaseGate` for registered learners; a server-signed HttpOnly token
-  validated by the guard for guests; TTL/persistence is an owner decision (TBD).
+  validated by the guard for guests. Owner-approved 2026-12-14: HttpOnly `toneGateToken`, signed
+  `{ scope: "tone_gate", env }`, TTL 24 h (`TONE_GATE_TOKEN_TTL_SECONDS = 86400`), SameSite=Lax,
+  Secure outside dev; landed in 29-4.
 - **Scorer and quota are unbuilt.** Epic 31 (scorer, Q11-gated) and Epic 34 (quota counters,
-  `AICallLog`) do not exist. Solution: dependency verdict WAIT; no fallback scoring path; the guest
-  attempt budget consumes 34's quota contract and owns no counters; AC2's test asserts an error, never
-  a pass, when the scorer is unavailable.
+  `AICallLog`) do not exist. Solution: dependency verdict WAIT for 29-3/29-5; only the non-scorer
+  stories landed under the owner proceed decision; no fallback scoring path; the guest attempt budget
+  consumes 34's quota contract and owns no counters; AC2's test asserts an error, never a pass, when
+  the scorer is unavailable.
+- **Guard ↔ tone-gate module circular dependency (29-4).** `GuardsModule` needs the `PhaseGate` read
+  and token service, while `ToneGateModule` imports `GuardsModule` for `OptionalAuthGuard`. Solution:
+  `ToneGatePassRepository` and `ToneGateTokenService` live in `src/shared/infrastructure/` and are
+  provided/exported by `SharedModule`; `GuardsModule` already imports `SharedModule`, so no cycle
+  exists and Prisma stays behind the repository abstraction.
+- **Optional-auth coverage inventory (29-4).** Adding `GET /v1/tone-gate/status` with
+  `OptionalAuthGuard` would trip the Story 25-1 static inventory. Solution: the route row was added to
+  `OPTIONAL_AUTH_ROUTES` in the same commit (guest cookie branch, registered DB branch), and
+  `optional-auth-coverage.test.ts` passes (11 tests).
+- **Seed-count gate and manifest ripple (29-1).** The new `ToneGateDrill` table changes
+  `EXPECTED_TABLE_COUNTS` 26→27; `verify-seed-counts.test.ts` asserts 27 tables and the reduced fixture
+  adds `ToneGateDrill: 20`. `runChecksumGeneration` now counts object-envelope files' primary item
+  collection so regenerating `manifest.json` preserves existing entries and adds
+  `tone-gate-drills.json: 20`.
+- **Hand-written migrations; DB-dependent checks skipped (29-1/29-2).** `prisma migrate dev` refuses
+  on this repo and no seeded test DB exists in the Backend Engineer environment. Solution: additive
+  hand-written SQL with a commented reversal, validated by `prisma validate` + schema/migration
+  assertion tests; the seed-idempotency integration test is gated on `RUN_DB_WRITE_TESTS=1` and
+  skipped. Migration apply and seed idempotency are **not** marked verified.
 - **Spine gap.** `AudioTransport`, `Waveform`, `ToneContour` are absent from spine-react 0.10.0 and
   `Stepper` is not re-exported via the shared barrel; local foundations components are unregistered.
-  Solution: the design spec names only confirmed components and reuses Epic 31's UI for the drill step;
-  reconciliation/registration are owner/designer decisions (TBD).
-- **Shared `PhaseGate` type drift.** Prisma `PhaseGate` has `track`; the shared TS interface does not
-  (and neither has `toneGatePassed`). Solution: Story 29.2 aligns the shared type additively.
+  Solution: the design gate (owner-approved 2026-12-14) names only the 14 registry components
+  (`ProgressBar` + step-position text, no spine `Stepper`), no local registration, and reuses Epic 31's
+  UI for the drill step via a provider slot.
+- **Shared `PhaseGate` type drift.** Prisma `PhaseGate` has `track`; the shared TS interface did not
+  (and neither had `toneGatePassed`). Solution: Story 29.2 aligned the shared type additively
+  (`track?`, `toneGatePassed?`, `toneGatePassedAt?`); `isPhaseGate` unchanged.
 
 ### Doc Truth-Check
 
 - [x] Endpoints match `ROUTE_PATTERNS` in `packages/shared-constants/src/index.js` (path + verb copied
-      verbatim) — no tone-gate, scoring or study endpoint exists there (verified 2026-12-14); none is
-      documented as existing; only existing routes cited verbatim: `foundationsPinyinTones` =
-      `/v1/foundations/data/pinyin-tones`
-- [x] Feature/module/component names verified against `apps/backend/src/modules/` (15 modules: audio,
-      auth, characters, chengyu, foundations, grammar, health, mnemonics, phonetic-clusters,
-      progression, quiz, radicals, readers, review, words — none for scoring/quota/study) and
-      `apps/frontend/src/features/` (15 features: auth, character-hub, chengyu, dashboard, foundations,
-      grammar, lexical-hub, library, phonetic-clusters, progress, quiz, radicals, readers, review,
-      word-hub)
+      verbatim) — verified 2026-12-14: `toneGateDrills: "/v1/tone-gate/drills"` (`:36`, GET, public) and
+      `toneGateStatus: "/v1/tone-gate/status"` (`:37`, GET, `OptionalAuthGuard`) match
+      `ToneGateNestController`; `ERROR_MESSAGES.TONE_GATE_REQUIRED` (`:160`). `toneGateAttempts` is
+      **not** in `ROUTE_PATTERNS` and is documented only as a 29-3 decision, never as existing; no
+      scoring or study endpoint exists; existing routes cited verbatim: `foundationsPinyinTones` =
+      `/v1/foundations/data/pinyin-tones`, `progressionPhaseGate`, `progressionGates`, `quizSandhiDrill`
+- [x] Feature/module/component names verified against `apps/backend/src/modules/` (**16** modules:
+      audio, auth, characters, chengyu, foundations, grammar, health, mnemonics, phonetic-clusters,
+      progression, quiz, radicals, readers, review, **tone-gate**, words — no ASR/scoring or quota
+      module) and `apps/frontend/src/features/` (**15** features: auth, character-hub, chengyu,
+      dashboard, foundations, grammar, lexical-hub, library, phonetic-clusters, progress, quiz,
+      radicals, readers, review, word-hub — no tone-gate feature yet)
 - [x] Data source (static JSON vs Postgres/API) matches the backing service/repository code —
-      `TonePair` is Postgres, read via Prisma by `FoundationsService.getPinyinTonesPool`
-      (`apps/backend/src/modules/foundations/services/FoundationsService.ts`), seeded from
-      `content/seed/phase2/tone-pairs.json` (6 rows); the 20-drill dataset is planned under
-      `content/seed/phase2/` (file name fixed at implementation)
+      `ToneGateDrill` is Postgres, seeded from `content/seed/phase2/tone-gate-drills.json` (20 rows,
+      `gate-01`…`gate-20`) and read via Prisma by `ToneGateRepository.findAllDrills`
+      (`ToneGateService.getDrills` → `GET /v1/tone-gate/drills`); `PhaseGate.toneGatePassed` is read via
+      `ToneGatePassRepository.isToneGatePassed`; `TonePair` remains Postgres, read via Prisma by
+      `FoundationsService.getPinyinTonesPool` from `content/seed/phase2/tone-pairs.json` (6 rows)
 - [x] All relative markdown links resolve
 - [x] Last Updated / Last Update date is current (same commit as the edit) — 2026-12-14
 
@@ -151,40 +212,57 @@ Non-trivial challenges recorded at planning time (the epic has not been implemen
 ### Architecture
 
 ```
-content/seed/phase2/<20-drill dataset> (planned)
-        ↓ hash-gated seed
-Postgres TonePairDrill (model TBD in 29.1 — no model exists today)
+content/seed/phase2/tone-gate-drills.json (20 rows, gate-01…gate-20) — landed 29-1
+        ↓ hash-gated seed (syncTable)
+Postgres ToneGateDrill (inert, no scoring fields) — landed 29-1
+        ↓ ToneGateRepository.findAllDrills() → ToneGateService.getDrills()
+GET /v1/tone-gate/drills (public) — landed 29-1
+        ↓ consumer
+Gate scoring orchestrator (29.3, planned) ──calls──► Epic 31 tone-pair scoring seam (unbuilt)
+        ↓ aggregates per-pair verdicts, compares GATE_THRESHOLDS.TONE_GATE_MIN_CORRECT_PAIRS (16)
+PhaseGate.toneGatePassed / toneGatePassedAt (landed 29-2, registered)
+        + HttpOnly toneGateToken (ToneGateTokenService, landed 29-4, guest)
+        ↓ read by
+RequireToneGateGuard (landed 29-4) ──applied by──► Epics 35/38 study-queue routes (unbuilt)
         ↓
-Gate scoring orchestrator (29.3) ──calls──► Epic 31 tone-pair scoring seam (unbuilt)
-        ↓ aggregates per-pair verdicts, compares GATE_THRESHOLDS
-PhaseGate.toneGatePassed / toneGatePassedAt (29.2, registered)
-        + server-signed guest gate token (29.4, guest)
-        ↓
-RequireToneGateGuard (29.4) ──applied by──► Epics 35/38 study-queue routes (unbuilt)
-        ↓
-Gate wizard surface (29.6) renders server state; client never computes the pass
+GET /v1/tone-gate/status ({ passed }) — landed 29-4
+Gate wizard surface (29.6, planned) renders server state; client never computes the pass
 ```
 
 ### API Endpoints (if applicable)
 
-**No tone-gate endpoint exists.** `ROUTE_PATTERNS` (`packages/shared-constants/src/index.js`) contains
-no tone-gate, scoring, ASR or study entry (verified 2026-12-14). The closest existing routes are:
+Implemented tone-gate endpoints (verified 2026-12-14, copied verbatim from `ROUTE_PATTERNS`,
+`packages/shared-constants/src/index.js`):
 
-- `foundationsPinyinTones` — `GET /v1/foundations/data/pinyin-tones` (serves the existing tone-pair
-  reference data from Postgres via `FoundationsService.getPinyinTonesPool`).
-- `progressionPhaseGate` — `/v1/progression/phase-gate` (existing learner-record route; no tone gate).
-- `progressionGates` — `/v1/progression/gates`.
-- `quizSandhiDrill` — `/v1/quiz/sandhi-drill/questions`.
+- `toneGateDrills` — `GET /v1/tone-gate/drills` (public; `ToneGateNestController.getDrills`,
+  `@Controller("v1/tone-gate")` + `@Get("drills")`). Returns the 20 inert `ToneGateDrillDto` items from
+  Postgres `ToneGateDrill` via `ToneGateService.getDrills` → `ToneGateRepository.findAllDrills`.
+- `toneGateStatus` — `GET /v1/tone-gate/status` (`OptionalAuthGuard`;
+  `ToneGateNestController.getStatus` → `ToneGateService`). Returns `{ passed: boolean }`: registered
+  callers read `PhaseGate.toneGatePassed` via `ToneGatePassRepository.isToneGatePassed`; guests verify
+  the server-signed HttpOnly `toneGateToken` cookie via `ToneGateTokenService.isValidToken`. No scores
+  exposed.
 
-Any endpoint introduced by 29.3/29.4 (scoring submit, gate status, guest token issuance) must be
-declared in `ROUTE_PATTERNS` in the same commit that adds it; paths are not invented here.
+Related existing routes (unchanged): `foundationsPinyinTones` — `GET /v1/foundations/data/pinyin-tones`
+(Postgres `TonePair` via `FoundationsService.getPinyinTonesPool`); `progressionPhaseGate` —
+`/v1/progression/phase-gate`; `progressionGates` — `/v1/progression/gates`; `quizSandhiDrill` —
+`/v1/quiz/sandhi-drill/questions`.
+
+**Planned (not implemented, not in `ROUTE_PATTERNS` yet):** `toneGateAttempts =
+"/v1/tone-gate/attempts"` (POST, `OptionalAuthGuard`) is the owner-approved decision for Story 29-3 and
+must be declared in `ROUTE_PATTERNS` in the same commit that adds it. No study-queue endpoint exists.
 
 ### Component Relationships
 
-- **Planned backend stories:** 29.1 (dataset), 29.2 (`PhaseGate` fields + `GATE_THRESHOLDS` +
-  shared type alignment), 29.3 (orchestrator), 29.4 (guard + error contract + guest token), 29.5
-  (guest attempt budget).
-- **Planned surface story:** 29.6 (`wizard`/focus surface; components per [design-spec.md](design-spec.md)).
+- **Completed backend stories (2026-12-14):** 29.1 (dataset + `tone-gate` module +
+  `GET /v1/tone-gate/drills`), 29.2 (`PhaseGate` fields + `GATE_THRESHOLDS.TONE_GATE_MIN_CORRECT_PAIRS`
+  - shared type alignment), 29.4 (`RequireToneGateGuard` + `TONE_GATE_REQUIRED` + guest token +
+    `GET /v1/tone-gate/status`).
+- **Planned backend stories:** 29.3 (orchestrator; endpoint decision `toneGateAttempts =
+"/v1/tone-gate/attempts"`), 29.5 (guest attempt budget).
+- **Planned surface story:** 29.6 (`wizard`/focus surface at `/learn/tone-gate`; 14 registry
+  components per [design-spec.md](design-spec.md); shared-component stories only, surface states via
+  RTL integration + a11y).
 - **Verification:** 29.7 (artifact with gate-open/closed matrix, guest quota evidence, BM-3 doc
   assertion, no-fallback test evidence).
 - **External epics:** Epic 34 (quota substrate), Epic 31 (scorer + recording/pitch-overlay UI), Q11
@@ -214,14 +292,15 @@ code exists to review, so implementation review runs when the first M1 story is 
   Epic 29 ships the guard contract; AC1's queue-half test cannot close until a queue route exists.
   The carry-forward is recorded in `docs/planning/epics/epic-35.md` and `epic-38.md` under
   `Incoming from Epic 29` (2026-12-14); route-level placement lands with each epic's BR.
-- **The BM-3 doc test** (Story 29.0) is the one Slice 0 engineering deliverable and lands when the
-  commit gate opens.
-- **Shared `PhaseGate` type drift** (`track` missing in `packages/shared-types/src/index.ts`) is
-  closed by Story 29.2, not here.
-- **Open owner decisions** (threshold value, `3+3` sub-budget semantics, guest token TTL, route
-  path/position, dataset ownership sign-off, route-level guard placement in Epics 35/38, `Stepper`
-  reconciliation, local component registration, `Stepper` barrel re-export) stay TBD; no values are
-  invented.
+- **The BM-3 doc test** (Story 29.0) was delivered 2026-12-14 (`11877874`; 6 tests pass).
+- **Shared `PhaseGate` type drift** (`track` missing in `packages/shared-types/src/index.ts`) was
+  closed by Story 29.2 (`a5d1cbcf`).
+- **Owner decisions** (threshold, `3+3` sub-budget semantics, guest token TTL, route path/position,
+  dataset ownership, route-level guard placement in Epics 35/38, `Stepper` reconciliation, local
+  component registration, `Stepper` barrel re-export) were all recorded 2026-12-14 — no owner TBDs
+  remain. 29-3/29-5 remain blocked on 34 → 31 → Q11.
+- **DB-dependent checks skipped** in the Backend Engineer run (migration apply, seed idempotency) are
+  recorded as skipped, not verified; they run in an environment with a seeded test database.
 - **Epic 31's status drift** (`docs/README.md` lists Epic 31 as review while `epic-31.md` front-matter
   is `ratified`) is noted, not fixed here — it belongs to the Epic 31 owner.
 
@@ -230,10 +309,10 @@ code exists to review, so implementation review runs when the first M1 story is 
 The Phase 5 surface table in `.github/skills/phase-close-epic/SKILL.md` enumerates what must be
 re-verified at close. This epic is not closed; the current state of each surface is recorded below.
 
-| Surface                                | Outcome                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `docs/architecture.md`                 | not updated — no architectural change yet (no code exists); re-check at close                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| `README.md`, `apps/*/README.md`        | not updated — no user-facing or command change yet; re-check at close                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| `docs/knowledge-base/`, `docs/guides/` | none needed now — no >3h struggle or reusable pattern yet; the design spec is the extracted artifact; extract after M1 if warranted                                                                                                                                                                                                                                                                                                                                                                  |
-| `docs/coverage.md`, `docs/README.md`   | `npm run generate:system-map` exit 0 (emit complete: `docs/README.md` 468 lines, `docs/coverage.md` 340 lines); `npm run check:system-map` exit 0 — `System map CHECK PASS — docs/README.md + docs/coverage.md match sources` (2026-12-14). By design the generator includes only the area-index READMEs and the `epic-24` / `epic-41` READMEs (`scripts/generate-system-map.mjs:146,153`; `docs/README.md:137,144`), so the Epic 29 BR/IMP leaves and design-spec are excluded, not added as leaves |
-| Epic + story docs                      | BR + IMP pairs created 2026-12-14; every story `planned`; ACs unticked; PR/Merge/Key Commit TBD; design spec created                                                                                                                                                                                                                                                                                                                                                                                 |
+| Surface                                | Outcome                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `docs/architecture.md`                 | updated 2026-12-14 — backend module count 15→16 (`tone-gate`) in the module list; `Last Updated` bumped. `apps/backend/docs/design.md` likewise updated (module tree + 16-module counts, `last-verified` bumped) to clear the system-map count-truth flag                                                                                                                                                                                                                                                                                 |
+| `README.md`, `apps/*/README.md`        | not updated — no user-facing or command change yet; re-check at close                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `docs/knowledge-base/`, `docs/guides/` | none needed now — no >3h struggle or reusable pattern yet; the design spec is the extracted artifact; extract after M1 if warranted                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `docs/coverage.md`, `docs/README.md`   | `npm run generate:system-map` exit 0 (emit complete: `docs/README.md` 460 lines, `docs/coverage.md` 326 lines); `npm run check:system-map` exit 0 — `System map CHECK PASS — docs/README.md + docs/coverage.md match sources`, `✓ no linkage/count-truth findings` (2026-12-14). By design the generator includes only the area-index READMEs and the `epic-24` / `epic-41` READMEs (`scripts/generate-system-map.mjs:146,153`; `docs/README.md:137,144`), so the Epic 29 BR/IMP leaves and design-spec are excluded, not added as leaves |
+| Epic + story docs                      | BR + IMP pairs created 2026-12-14; 29-0/29-1/29-2/29-4 `completed`, 29-3/29-5/29-6/29-7 `planned`; ACs ticked only for checks run; PR/Merge/Key Commit TBD; design spec + Phase 2 design gate recorded                                                                                                                                                                                                                                                                                                                                    |
