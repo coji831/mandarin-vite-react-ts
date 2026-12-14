@@ -25,7 +25,7 @@ and the manifest agreement. The 26 unfiltered table totals keep their literals e
   `EXPECTED_DATASET_COUNTS`, `EXPECTED_MANIFEST_ENTRIES` and the pure `evaluateSeedCounts`; lazy
   Prisma import in the CLI collector; `--actual <path>` snapshot seam; `process.exitCode` from the
   verdict.
-- `apps/backend/scripts/__tests__/verify-seed-counts.test.ts` — **NEW**: 10 unit tests over the pure
+- `apps/backend/scripts/__tests__/verify-seed-counts.test.ts` — **NEW**: 11 unit tests over the pure
   evaluator (passing snapshot, each of the five counts reduced, manifest disagreement, missing entry).
 - `apps/backend/scripts/__tests__/fixtures/verify-seed-counts.reduced.json` — **NEW**: full `--actual`
   snapshot with `dataset.handwritingSubset: 99` as the one reduced count.
@@ -145,7 +145,7 @@ Solution: recorded as pre-existing, not fixed — the live run exits 1 solely on
 
 | Check                                                                                                                           | Result                                                                                                                            |
 | ------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `npx vitest run scripts/__tests__/verify-seed-counts.test.ts` (from `apps/backend`)                                             | 1 file, 10 tests passed, exit 0                                                                                                   |
+| `npx vitest run scripts/__tests__/verify-seed-counts.test.ts` (from `apps/backend`)                                             | 1 file, 11 tests passed, exit 0                                                                                                   |
 | `npm run db:verify:counts --workspace=@mandarin/backend`                                                                        | exit 1 — only pre-existing `❌ User 12 (expected 2, diff 10)`; 25/26 tables + all five dataset lines + all four manifest lines ✅ |
 | `npm run db:verify:counts --workspace=@mandarin/backend -- --actual scripts/__tests__/fixtures/verify-seed-counts.reduced.json` | exit 1 — `❌ Character isHskHandwritingSubset 99 (expected 100, diff -1)`                                                         |
 | `npm run db:verify:pipeline:phase3 --workspace=@mandarin/backend`                                                               | PASS 16/16, 0 failed, exit 0                                                                                                      |
