@@ -52,7 +52,7 @@ The legacy runtime readers (`readContentDir`, `readContentFile`,
 | 1     | `Character`               | 103,006           | none                                   | hash-gate diff (bulk >5K)            |
 | 2 🆕  | `Radical`                 | 20                | none                                   | hash-gate diff                       |
 | 3 🆕  | `Tone`                    | 5                 | none                                   | hash-gate diff                       |
-| 4 🆕  | `PinyinPhoneme`           | 50                | none                                   | hash-gate diff                       |
+| 4 🆕  | `PinyinPhoneme`           | 59                | none                                   | hash-gate diff                       |
 | 5 🆕  | `TonePair`                | 6                 | none                                   | hash-gate diff                       |
 | 6 🆕  | `ToneRule`                | 3                 | none                                   | hash-gate diff                       |
 | 7     | `PinyinSyllable`          | 2,045             | none                                   | hash-gate diff                       |
@@ -303,7 +303,7 @@ npx tsx scripts/verify/health-check.ts         # env, migrations, schema, counts
 | `Character`              | 103,006 |
 | `Radical` 🆕             | 20      |
 | `Tone` 🆕                | 5       |
-| `PinyinPhoneme` 🆕       | 50      |
+| `PinyinPhoneme` 🆕       | 59      |
 | `TonePair` 🆕            | 6       |
 | `ToneRule` 🆕            | 3       |
 | `PinyinSyllable`         | 2,045   |

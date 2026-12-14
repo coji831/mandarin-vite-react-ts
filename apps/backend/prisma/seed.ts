@@ -13,7 +13,7 @@
  *   1. Character              ← no FK deps
  *   2. Radical                ← no FK deps (20 records)
  *   3. Tone                   ← no FK deps (5 records)
- *   4. PinyinPhoneme          ← no FK deps (50 records)
+ *   4. PinyinPhoneme          ← no FK deps (59 records)
  *   5. TonePair               ← no FK deps (6 records)
  *   6. ToneRule               ← no FK deps (3 records)
  *   7. PinyinSyllable         ← no FK deps (hash-gated delta sync)
@@ -282,7 +282,7 @@ async function main() {
   console.log("");
 
   // ──────────────────────────────────────────────────────────────────────────
-  // 4. PinyinPhoneme (50) — no FK deps. Reference table (18 init + 32 fin).
+  // 4. PinyinPhoneme (59) — no FK deps. Reference table (21 init + 38 fin).
   // ──────────────────────────────────────────────────────────────────────────
   console.log("🔡 Step 4/29: Syncing PinyinPhoneme...");
   await syncTable(prisma, pinyinPhonemeCfg, phase2.pinyinPhonemes);

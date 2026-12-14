@@ -14,6 +14,20 @@
     "phonemeType": "initial"
   },
   {
+    "id": "init_c",
+    "pinyin": "c",
+    "ipa": "/tsʰ/",
+    "description": "aspirated ts, like 'ca**ts**'",
+    "mouthPosition": "alveolar",
+    "category": "affricate_aspirated",
+    "voiced": false,
+    "aspirated": true,
+    "type": "initial",
+    "pronunciationGuide": "c — aspirated ts, like 'ca**ts**'",
+    "commonIssues": "aspirated — strong puff of air, unlike z",
+    "phonemeType": "initial"
+  },
+  {
     "id": "init_ch",
     "pinyin": "ch",
     "ipa": "/ʈʂʰ/",
@@ -196,6 +210,20 @@
     "phonemeType": "initial"
   },
   {
+    "id": "init_s",
+    "pinyin": "s",
+    "ipa": "/s/",
+    "description": "like '**s**un'",
+    "mouthPosition": "alveolar",
+    "category": "fricative",
+    "voiced": false,
+    "aspirated": false,
+    "type": "initial",
+    "pronunciationGuide": "s — like '**s**un'",
+    "commonIssues": "",
+    "phonemeType": "initial"
+  },
+  {
     "id": "init_sh",
     "pinyin": "sh",
     "ipa": "/ʂ/",
@@ -235,6 +263,20 @@
     "type": "initial",
     "pronunciationGuide": "x — like 'sh**e**'",
     "commonIssues": "",
+    "phonemeType": "initial"
+  },
+  {
+    "id": "init_z",
+    "pinyin": "z",
+    "ipa": "/ts/",
+    "description": "unaspirated ts, like 'ca**ts**'",
+    "mouthPosition": "alveolar",
+    "category": "affricate_unaspirated",
+    "voiced": false,
+    "aspirated": false,
+    "type": "initial",
+    "pronunciationGuide": "z — unaspirated ts, like 'ca**ts**'",
+    "commonIssues": "unaspirated — no puff of air, unlike c",
     "phonemeType": "initial"
   },
   {
@@ -327,6 +369,27 @@
     "phonemeType": "final"
   },
   {
+    "id": "fin_apical_i",
+    "pinyin": "-i",
+    "ipa": "/ɹ̩/",
+    "description": "syllabic apical vowel after z/c/s/zh/ch/sh/r",
+    "mouthPosition": null,
+    "category": "simple_final",
+    "voiced": null,
+    "aspirated": null,
+    "type": "simple",
+    "toneVariants": {
+      "tone1": "zī",
+      "tone2": "zí",
+      "tone3": "zǐ",
+      "tone4": "zì",
+      "tone0": "zi"
+    },
+    "pronunciationGuide": "-i — like 'z**i**' in '**zi**' (no ee)",
+    "commonIssues": "syllabic apical vowel in zi/ci/si/zhi/chi/shi/ri",
+    "phonemeType": "final"
+  },
+  {
     "id": "fin_e",
     "pinyin": "e",
     "type": "simple",
@@ -339,6 +402,27 @@
       "tone0": "e"
     },
     "pronunciationGuide": "e — like '**u**' in '**u**p' or '**ur**' in 'b**ur**n'",
+    "phonemeType": "final"
+  },
+  {
+    "id": "fin_ecirc",
+    "pinyin": "ê",
+    "ipa": "/ɛ/",
+    "description": "open e as in 'eh'",
+    "mouthPosition": null,
+    "category": "simple_final",
+    "voiced": null,
+    "aspirated": null,
+    "type": "simple",
+    "toneVariants": {
+      "tone1": "ê̄",
+      "tone2": "ế",
+      "tone3": "ể",
+      "tone4": "ề",
+      "tone0": "ê"
+    },
+    "pronunciationGuide": "ê — like '**e**h'",
+    "commonIssues": "",
     "phonemeType": "final"
   },
   {
@@ -384,6 +468,27 @@
       "tone0": "zheng"
     },
     "pronunciationGuide": "eng — like '**young**'",
+    "phonemeType": "final"
+  },
+  {
+    "id": "fin_er",
+    "pinyin": "er",
+    "ipa": "/ɚ/",
+    "description": "retroflex vowel, like '**ar**' in 'c**ar**'",
+    "mouthPosition": null,
+    "category": "simple_final",
+    "voiced": null,
+    "aspirated": null,
+    "type": "simple",
+    "toneVariants": {
+      "tone1": "ēr",
+      "tone2": "ér",
+      "tone3": "ěr",
+      "tone4": "èr",
+      "tone0": "er"
+    },
+    "pronunciationGuide": "er — retroflex '**ar**' (no initial)",
+    "commonIssues": "",
     "phonemeType": "final"
   },
   {
@@ -657,6 +762,27 @@
     "phonemeType": "final"
   },
   {
+    "id": "fin_ueng",
+    "pinyin": "ueng",
+    "ipa": "/uəŋ/",
+    "description": "u + eng (written weng as a whole syllable)",
+    "mouthPosition": null,
+    "category": "nasal_final",
+    "voiced": null,
+    "aspirated": null,
+    "type": "nasal",
+    "toneVariants": {
+      "tone1": "wēng",
+      "tone2": "wéng",
+      "tone3": "wěng",
+      "tone4": "wèng",
+      "tone0": "weng"
+    },
+    "pronunciationGuide": "ueng — like 'w**oo**ng'",
+    "commonIssues": "",
+    "phonemeType": "final"
+  },
+  {
     "id": "fin_ui",
     "pinyin": "ui",
     "type": "compound",
@@ -717,6 +843,27 @@
     "phonemeType": "final"
   },
   {
+    "id": "fin_van",
+    "pinyin": "üan",
+    "ipa": "/yɛn/",
+    "description": "ü + an (written yuan- with no initial)",
+    "mouthPosition": null,
+    "category": "nasal_final",
+    "voiced": null,
+    "aspirated": null,
+    "type": "nasal",
+    "toneVariants": {
+      "tone1": "yuān",
+      "tone2": "yuán",
+      "tone3": "yuǎn",
+      "tone4": "yuàn",
+      "tone0": "yuan"
+    },
+    "pronunciationGuide": "üan — like 'y**oo**-**en**'",
+    "commonIssues": "",
+    "phonemeType": "final"
+  },
+  {
     "id": "fin_ve",
     "pinyin": "üe",
     "type": "compound",
@@ -729,6 +876,27 @@
       "tone0": "xue"
     },
     "pronunciationGuide": "üe — like '**yueh**'",
+    "phonemeType": "final"
+  },
+  {
+    "id": "fin_vn",
+    "pinyin": "ün",
+    "ipa": "/yn/",
+    "description": "ü + n (written yun- with no initial)",
+    "mouthPosition": null,
+    "category": "nasal_final",
+    "voiced": null,
+    "aspirated": null,
+    "type": "nasal",
+    "toneVariants": {
+      "tone1": "yūn",
+      "tone2": "yún",
+      "tone3": "yǔn",
+      "tone4": "yùn",
+      "tone0": "yun"
+    },
+    "pronunciationGuide": "ün — like French 'u' + 'n'",
+    "commonIssues": "",
     "phonemeType": "final"
   }
 ]
