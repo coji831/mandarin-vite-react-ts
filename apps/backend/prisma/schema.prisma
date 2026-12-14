@@ -212,7 +212,7 @@ model Character {
   classification      String? // "pictograph" | "ideograph" | "phono_semantic" | "compound_ideograph" | null
   phoneticComponentId String? // References another Character that provides the sound hint
   hskLevel            Int? // 1-6
-  frequencyRank       Int? // e.g. 22
+  frequencyRank       Int? // e.g. 22 — derived rank over per-character word counts (build-word-character-junction.ts:186-191), not corpus frequency
   definition          String? // Core meaning from primary reading's gloss
   readings            Json     @default("[]") // [{pinyin, tone, type, meaning}]
   etymology           String? // Story of character origin
@@ -246,6 +246,7 @@ model Character {
   @@index([classification])
   @@index([phoneticComponentId])
   @@index([hskLevel])
+  @@index([frequencyRank])
   @@index([isHskHandwritingSubset])
 }
 
