@@ -328,6 +328,12 @@ because the manifest records only a per-file `{ entries, sha256 }` pair (open ar
 | `PinyinCharacterMapping` | 11,798  |
 | `MeasureWordWord`        | 135     |
 | `CharacterComponent`     | 15,742  |
+| `PhoneticCluster`        | 12      |
+| `PhoneticClusterMember`  | 254     |
+| `StrokeCategory`         | 5       |
+| `StrokeExtendedType`     | 8       |
+| `StrokeOrderRule`        | 5       |
+| `StrokeCategoryOrderRule` | 9      |
 | `User`                   | 2       |
 
 **Study tags (added December 2026, Epic 27 / Story 27-7):** step 34 applies two
