@@ -1,6 +1,6 @@
 ---
 purpose: "Implementation spec for story 29.2 — PhaseGate.toneGatePassed/toneGatePassedAt migration, GATE_THRESHOLDS tone-gate constant and shared PhaseGate type alignment"
-status: in-progress
+status: completed
 last-verified: 2026-12-14
 type: story
 ---
@@ -9,7 +9,7 @@ type: story
 
 > **BR Reference:** [`docs/business-requirements/epic-29-shared-pinyin-tone-gate/story-29-2-tone-gate-field-and-thresholds.md`](../../business-requirements/epic-29-shared-pinyin-tone-gate/story-29-2-tone-gate-field-and-thresholds.md)
 > **Last Updated:** December 14, 2026
-> **Status:** in-progress — owner-approved threshold 2026-12-14; schema, migration, threshold constant and shared type landed; remaining: migration apply and existing-row default verification (AC1) await a test database
+> **Status:** completed — owner-approved threshold 2026-12-14; schema, migration, threshold constant and shared type landed; migration apply and existing-row default verification (AC1) verified against the Neon dev branch 2026-12-14
 
 ## Technical Scope
 
@@ -92,10 +92,11 @@ when quoting BM-3 and the code name when describing code.
 `TONE_GATE_MIN_CORRECT_PAIRS = 16` on 2026-12-14; it is recorded once in `GATE_THRESHOLDS` and pinned
 by the test.
 
-**Problem:** `prisma migrate dev` refuses on this repo and there is no test DB here to apply the
+**Problem:** `prisma migrate dev` refuses on this repo and there was no test DB to apply the
 migration. **Solution:** the migration is hand-written additive SQL with a commented reversal and
-validated by `npx prisma validate` + the schema/migration assertion test; live apply stays deferred to
-an environment with a test database.
+validated by `npx prisma validate` + the schema/migration assertion test; under the owner direction
+(2026-12-14) it was applied to the Neon **dev** branch (isolated from prod) with
+`prisma migrate deploy` only, and the existing-row defaults were verified by direct DB query.
 
 ### Doc Truth-Check
 
@@ -112,24 +113,26 @@ an environment with a test database.
 
 ## Testing Implementation
 
-| Check                                                                                           | Result                                                                                                                                  |
-| ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `npx vitest run src/modules/tone-gate/__tests__/tone-gate-config.test.ts` (from `apps/backend`) | 1 file, 8 tests passed, exit 0 (2026-12-14)                                                                                             |
-| `npx prisma validate` (from `apps/backend`)                                                     | exit 0 — schema valid                                                                                                                   |
-| `npx prisma generate` (from `apps/backend`)                                                     | exit 0 — Prisma Client v7.8.0 regenerated with the new `PhaseGate` fields                                                               |
-| `npm run typecheck --workspace=@mandarin/backend`                                               | exit 0                                                                                                                                  |
-| `npx tsc --noEmit -p tsconfig.json` (from `packages/shared-types`)                              | exit 0 — shared `PhaseGate` type-checks; type test passes                                                                               |
-| `npm run typecheck:prisma --workspace=@mandarin/backend`                                        | exit 2 — pre-existing unrelated failure `prisma/seed.ts(595,50)` (`loadJson<any>` → `CharacterTagsFile`); no new error from this change |
-| Test: default `false` + migration SQL additive/reversal                                         | pass — schema block regex + migration assertions in the 8-test file                                                                     |
-| Test: threshold read from `GATE_THRESHOLDS` (single home, value 16)                             | pass — threshold + six legacy constants pinned                                                                                          |
-| Test: client-supplied `toneGatePassed` is ignored by the existing update path                   | pass — repository payload asserted without `toneGatePassed`/`toneGatePassedAt`                                                          |
-| Migration applies; existing `PhaseGate` rows read `false` (DB)                                  | **skipped** — no test DATABASE_URL; `prisma migrate dev` refuses on this repo (hand-written migration)                                  |
-| `npm run check:module-boundaries` / `npm run format:check:changed`                              | exit 0 / exit 0                                                                                                                         |
+| Check                                                                                           | Result                                                                                                                                                                                                  |
+| ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npx vitest run src/modules/tone-gate/__tests__/tone-gate-config.test.ts` (from `apps/backend`) | 1 file, 8 tests passed, exit 0 (2026-12-14)                                                                                                                                                             |
+| `npx prisma validate` (from `apps/backend`)                                                     | exit 0 — schema valid                                                                                                                                                                                   |
+| `npx prisma generate` (from `apps/backend`)                                                     | exit 0 — Prisma Client v7.8.0 regenerated with the new `PhaseGate` fields                                                                                                                               |
+| `npm run typecheck --workspace=@mandarin/backend`                                               | exit 0                                                                                                                                                                                                  |
+| `npx tsc --noEmit -p tsconfig.json` (from `packages/shared-types`)                              | exit 0 — shared `PhaseGate` type-checks; type test passes                                                                                                                                               |
+| `npm run typecheck:prisma --workspace=@mandarin/backend`                                        | exit 2 — pre-existing unrelated failure `prisma/seed.ts(595,50)` (`loadJson<any>` → `CharacterTagsFile`); no new error from this change                                                                 |
+| Test: default `false` + migration SQL additive/reversal                                         | pass — schema block regex + migration assertions in the 8-test file                                                                                                                                     |
+| Test: threshold read from `GATE_THRESHOLDS` (single home, value 16)                             | pass — threshold + six legacy constants pinned                                                                                                                                                          |
+| Test: client-supplied `toneGatePassed` is ignored by the existing update path                   | pass — repository payload asserted without `toneGatePassed`/`toneGatePassedAt`                                                                                                                          |
+| `npx prisma migrate status` → `npm run db:migrate:deploy` (dev branch, 2026-12-14)              | 2 pending migrations (`add_tone_gate_drill`, `add_tone_gate_passed`); deploy exit 0 — both applied; re-run status exit 0 (`Database schema is up to date!`)                                             |
+| Migration applies; existing `PhaseGate` rows read `false` (DB)                                  | **passed** (2026-12-14) — `information_schema` shows `toneGatePassed` boolean NOT NULL default `false`, `toneGatePassedAt` nullable timestamp; all 6 existing `PhaseGate` rows: 6/6 `false`, 6/6 `null` |
+| `npm run db:seed` second run + DB integration test (`RUN_DB_WRITE_TESTS=1`)                     | exit 0 — `ToneGateDrill: 0 inserted, 20 unchanged`; `tone-gate-seed.test.ts` 1/1 passed; `foundations-service.test.ts` 4/4 passed (incl. `tonePairs` = 6)                                               |
+| `npm run check:module-boundaries` / `npm run format:check:changed`                              | exit 0 / exit 0                                                                                                                                                                                         |
 
 ## Implementation Status
 
-- **Status**: in-progress — implementation landed 2026-12-14; remaining: migration apply and the
-  existing-row default check (AC1) await a test database.
+- **Status**: completed — implementation landed 2026-12-14; migration apply and the existing-row
+  default check (AC1) verified against the Neon dev branch 2026-12-14.
 - **PR**: TBD
 - **Merge Date**: TBD
 - **Key Commit**: a5d1cbcf — `feat(story-29-2): add toneGatePassed field and tone-gate thresholds`
