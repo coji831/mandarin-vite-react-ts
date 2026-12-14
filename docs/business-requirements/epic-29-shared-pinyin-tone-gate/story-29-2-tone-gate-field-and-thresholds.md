@@ -1,6 +1,6 @@
 ---
 purpose: "Story 29.2 — server-side toneGatePassed field on the learner record and the GATE_THRESHOLDS tone-gate constant"
-status: in-progress
+status: completed
 last-verified: 2026-12-14
 type: story
 ---
@@ -33,12 +33,14 @@ question count) and **no tone-gate key**. **Owner decision (2026-12-14):**
 
 ## Acceptance Criteria
 
-- [ ] `PhaseGate` gains `toneGatePassed` (Boolean, default `false`) and `toneGatePassedAt` (DateTime?),
+- [x] `PhaseGate` gains `toneGatePassed` (Boolean, default `false`) and `toneGatePassedAt` (DateTime?),
       added by one hand-written migration; no other table gains a tone field. _Verify: `schema.prisma` +
-      migration SQL; existing rows read `false`._ **Partially delivered (2026-12-14):** schema +
-      additive migration `20261214122000_add_tone_gate_passed` added; default false is declared in the
-      schema/migration, but migration apply and "existing rows read `false`" are **not yet verified** —
-      migration apply was not run (no test DB; `prisma migrate dev` refuses on this repo).
+      migration SQL; existing rows read `false`._ **Verified against the Neon dev branch (2026-12-14):**
+      `20261214122000_add_tone_gate_passed` applied via `prisma migrate deploy` (exit 0);
+      `prisma migrate status` exit 0 (`Database schema is up to date!`); `information_schema` shows
+      `toneGatePassed` boolean NOT NULL default `false` and `toneGatePassedAt` nullable timestamp; DB
+      query over all 6 existing `PhaseGate` rows: 6/6 `toneGatePassed = false`, 6/6
+      `toneGatePassedAt = null`; only `PhaseGate` gained tone fields.
 - [x] `GATE_THRESHOLDS` gains the tone-gate threshold constant(s) and the value is the owner's BR-time
       decision; no literal threshold appears in service code. _Verify: grep for the constant use;
       code review._ **2026-12-14:** `TONE_GATE_MIN_CORRECT_PAIRS: 16` added (owner-approved 16 of 20 =
@@ -80,8 +82,10 @@ question count) and **no tone-gate key**. **Owner decision (2026-12-14):**
 
 ## Implementation Status
 
-- **Status**: in-progress — schema, migration, threshold constant and shared type landed 2026-12-14;
-  remaining: migration apply and existing-row default verification (AC1) await a test database.
+- **Status**: completed — schema, migration, threshold constant and shared type landed 2026-12-14;
+  migration apply and existing-row default verification (AC1) verified against the Neon dev branch
+  2026-12-14 (`prisma migrate deploy`, `prisma migrate status`, `information_schema` + `PhaseGate`
+  row query).
 - **PR**: TBD
 - **Merge Date**: TBD
 - **Key Commit**: a5d1cbcf — `feat(story-29-2): add toneGatePassed field and tone-gate thresholds`

@@ -1,5 +1,5 @@
 ---
-purpose: "Epic 29 implementation spec — the tone-gate engine and surface: 29-0/29-1/29-2/29-4 landed 2026-12-14, 29-3/29-5 blocked on 34 → 31 → Q11, 29-6/29-7 M2"
+purpose: "Epic 29 implementation spec — the tone-gate engine and surface: 29-0/29-1/29-2 completed and 29-4 in-progress 2026-12-14, 29-3/29-5 blocked on 34 → 31 → Q11, 29-6/29-7 M2"
 status: in-progress
 last-verified: 2026-12-14
 type: epic
@@ -9,9 +9,9 @@ type: epic
 
 **BR Reference:** [`docs/business-requirements/epic-29-shared-pinyin-tone-gate/README.md`](../../business-requirements/epic-29-shared-pinyin-tone-gate/README.md)
 
-**Status:** In Progress — 29-0 completed 2026-12-14; 29-1/29-2/29-4 in progress (landed 2026-12-14;
-remaining ACs pending DB verification / Epics 35/38 / 29-3); 29-3/29-5 blocked on **34 → 31 → Q11**;
-29-6/29-7 planned (M2)
+**Status:** In Progress — 29-0/29-1/29-2 completed 2026-12-14 (29-1/29-2 DB-verified on the Neon dev
+branch); 29-4 in progress (remaining ACs pending Epics 35/38 queue routes and Story 29-3 issuance);
+29-3/29-5 blocked on **34 → 31 → Q11**; 29-6/29-7 planned (M2)
 
 **Last Update:** December 14, 2026
 
@@ -30,20 +30,21 @@ by RTL integration + a11y) and the verification artifact.
 - **Dependency verdict: WAIT for the scorer (34 → 31 → Q11); non-scorer stories landed 2026-12-14.**
   The scorer is **Epic 31**, product-gated on the **Q11** validation pass and dependent on **Epic 34**'s
   quota substrate. The chain is **34 → 31 → Q11 → 29**. Under the **owner proceed decision
-  (2026-12-14)** the non-scorer stories **29-0 is `completed`; 29-1, 29-2 and 29-4 are `in-progress`**
-  (implementation landed; remaining ACs pending DB verification, Epics 35/38 queue routes and 29-3
-  issuance); 29-3/29-5 stay `planned` and blocked until the chain is green; 29-6/29-7 are M2.
+  (2026-12-14)** the non-scorer stories **29-0, 29-1 and 29-2 are `completed`; 29-4 is `in-progress`**
+  (implementation landed; 29-1/29-2 DB-verified on the Neon dev branch 2026-12-14; remaining 29-4 ACs
+  pending Epics 35/38 queue routes and Story 29-3 issuance); 29-3/29-5 stay `planned` and blocked
+  until the chain is green; 29-6/29-7 are M2.
 - **Measured tree (2026-12-14).** `apps/backend/src/modules/` has **16** modules including `tone-gate`;
   `apps/frontend/src/features/` has **15** features (no tone-gate feature yet). Prisma `PhaseGate`
   (`apps/backend/prisma/schema.prisma:273`) has `toneGatePassed` (`:283`) / `toneGatePassedAt`
   (`:284`); `GATE_THRESHOLDS` (`apps/backend/src/config/gate-thresholds.ts:31`) holds
   `TONE_GATE_MIN_CORRECT_PAIRS: 16`; `ROUTE_PATTERNS` declares `toneGateDrills` (`:36`) and
   `toneGateStatus` (`:37`). `toneGateAttempts` is not yet declared; no `/study` route exists.
-- **Two gated milestones.** **M1 Gate engine** = 29.1 dataset (`in-progress` — landed), 29.2 field +
-  `GATE_THRESHOLDS` (`in-progress` — landed), 29.3 scoring orchestrator (no fallback, `planned`), 29.4
-  `RequireToneGateGuard` + error contract + guest signed token (`in-progress` — landed), 29.5 guest
-  attempt budget (`planned`). **M2 Gate surface + verification** = 29.6 gate wizard surface, 29.7
-  verification artifact (`planned`).
+- **Two gated milestones.** **M1 Gate engine** = 29.1 dataset (`completed` — DB-verified), 29.2 field +
+  `GATE_THRESHOLDS` (`completed` — migration applied + row defaults verified), 29.3 scoring
+  orchestrator (no fallback, `planned`), 29.4 `RequireToneGateGuard` + error contract + guest signed
+  token (`in-progress` — landed), 29.5 guest attempt budget (`planned`). **M2 Gate surface +
+  verification** = 29.6 gate wizard surface, 29.7 verification artifact (`planned`).
 - **The lock is narrow and server-side.** `toneGatePassed` on the learner record (registered) plus a
   server-signed HttpOnly guest gate token; never a client flag. Only track-specific study queues are
   gated; browsing, reading, freeform practice and gate retry stay open. Epics 35/38 build the queues
@@ -168,11 +169,17 @@ Non-trivial challenges from planning and from the landed 29-0/29-1/29-2/29-4 imp
   adds `ToneGateDrill: 20`. `runChecksumGeneration` now counts object-envelope files' primary item
   collection so regenerating `manifest.json` preserves existing entries and adds
   `tone-gate-drills.json: 20`.
-- **Hand-written migrations; DB-dependent checks skipped (29-1/29-2).** `prisma migrate dev` refuses
-  on this repo and no seeded test DB exists in the Backend Engineer environment. Solution: additive
-  hand-written SQL with a commented reversal, validated by `prisma validate` + schema/migration
-  assertion tests; the seed-idempotency integration test is gated on `RUN_DB_WRITE_TESTS=1` and
-  skipped. Migration apply and seed idempotency are **not** marked verified.
+- **Hand-written migrations; DB checks verified on the Neon dev branch (29-1/29-2, 2026-12-14).**
+  `prisma migrate dev` refuses on this repo, so migrations are additive hand-written SQL with a
+  commented reversal, validated by `prisma validate` + schema/migration assertion tests. Under the
+  owner direction the DB-dependent checks ran on the Neon **dev** branch (isolated from prod) with
+  `prisma migrate deploy` only: both Epic 29 migrations applied (status up to date), seed ran twice
+  with `ToneGateDrill: 0 inserted, 20 unchanged` on the second run, DB counts read `ToneGateDrill` =
+  20 / `TonePair` = 6, all 6 existing `PhaseGate` rows read `toneGatePassed = false` /
+  `toneGatePassedAt = null`, `tone-gate-seed.test.ts` (with `RUN_DB_WRITE_TESTS=1`) passed 1/1,
+  `foundations-service.test.ts` passed 4/4, and `db:verify:pipeline:phase2` passed 31/31.
+  `db:verify:counts` passes every Epic 29 check; its sole ❌ is the pre-existing dev `User` count 12
+  vs expected 2.
 - **Spine gap.** `AudioTransport`, `Waveform`, `ToneContour` are absent from spine-react 0.10.0 and
   `Stepper` is not re-exported via the shared barrel; local foundations components are unregistered.
   Solution: the design gate (owner-approved 2026-12-14) names only the 14 registry components
@@ -301,8 +308,8 @@ pending. The raw findings are grouped below by fix.
 | #   | Severity | Finding (grouped)                                                                                           | Resolution                                                                                                                                                                                                                             |
 | --- | -------- | ----------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1   | High     | AC honesty for 29-4: AC2 (queue half) and AC3 (issuance-on-pass) ticked though partially deferred           | Unticked AC2/AC3 as partially delivered; story status `in-progress` in BR + IMP; remaining work recorded (Epics 35/38; Story 29-3)                                                                                                     |
-| 2   | Medium   | AC honesty for 29-1: AC1 seeded-table count unverified (DB test skipped)                                    | Unticked AC1 as partially delivered; status `in-progress` in BR + IMP; DB-pending recorded alongside AC4                                                                                                                               |
-| 3   | Medium   | AC honesty for 29-2: AC1 "existing rows read `false`" while migration apply was unrun                       | Unticked AC1 as partially delivered; status `in-progress` in BR + IMP; migration apply recorded as pending                                                                                                                             |
+| 2   | Medium   | AC honesty for 29-1: AC1 seeded-table count unverified (DB test skipped)                                    | Unticked AC1 as partially delivered; status `in-progress` in BR + IMP; DB-pending recorded alongside AC4. Closed 2026-12-14 by Neon dev-branch DB verification (AC1/AC4 ticked, status `completed`)                                    |
+| 3   | Medium   | AC honesty for 29-2: AC1 "existing rows read `false`" while migration apply was unrun                       | Unticked AC1 as partially delivered; status `in-progress` in BR + IMP; migration apply recorded as pending. Closed 2026-12-14 by Neon dev-branch migration apply + row query (AC1 ticked, status `completed`)                          |
 | 4   | Medium   | Stale `packages/shared-types/src/index.ts` `PhaseGate` range `:13-35` (now `:13-49`)                        | Updated every Epic 29 citation to `:13-49` (BR/IMP READMEs, design-spec, 29-2 stories); prior review-table row annotated                                                                                                               |
 | 5   | Medium   | Stale carry-forward in `epic-35.md` / `epic-38.md` ("Epic 29 ships the guard, blocked on 34 → 31 → Q11")    | Updated: guard, error contract, guest token and pass repository are in the tree (`b771b3b4`, fixes `5d84b4a8`); only 29-3 and 29-5 remain blocked                                                                                      |
 | 6   | Medium   | `Key Commit: TBD` in 8 story docs (BR + IMP for 29-0/29-1/29-2/29-4)                                        | Backfilled `11877874`, `b08577f4` (+ fix `684b9b8a`), `a5d1cbcf`, `b771b3b4` (+ fix `5d84b4a8`)                                                                                                                                        |
@@ -324,8 +331,10 @@ pending. The raw findings are grouped below by fix.
   dataset ownership, route-level guard placement in Epics 35/38, `Stepper` reconciliation, local
   component registration, `Stepper` barrel re-export) were all recorded 2026-12-14 — no owner TBDs
   remain. 29-3/29-5 remain blocked on 34 → 31 → Q11.
-- **DB-dependent checks skipped** in the Backend Engineer run (migration apply, seed idempotency) are
-  recorded as skipped, not verified; they run in an environment with a seeded test database.
+- **DB-dependent checks verified 2026-12-14** against the Neon dev branch (isolated from prod):
+  migration apply + existing-row defaults (29-2) and seed counts + idempotency (29-1) are verified;
+  `db:verify:counts` still reports the pre-existing dev `User` count drift (12 vs expected 2), noted
+  and left untouched (no destructive operations).
 - **Epic 31's status drift** (`docs/README.md` lists Epic 31 as review while `epic-31.md` front-matter
   is `ratified`) is noted, not fixed here — it belongs to the Epic 31 owner.
 
@@ -340,4 +349,4 @@ re-verified at close. This epic is not closed; the current state of each surface
 | `README.md`, `apps/*/README.md`        | not updated — no user-facing or command change yet; re-check at close                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | `docs/knowledge-base/`, `docs/guides/` | none needed now — no >3h struggle or reusable pattern yet; the design spec is the extracted artifact; extract after M1 if warranted                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | `docs/coverage.md`, `docs/README.md`   | `npm run generate:system-map` exit 0 (emit complete: `docs/README.md` 460 lines, `docs/coverage.md` 326 lines; re-run 2026-12-14); `npm run check:system-map` exit 0 — `System map CHECK PASS — docs/README.md + docs/coverage.md match sources`, `✓ no linkage/count-truth findings` (2026-12-14). By design the generator includes only the area-index READMEs and the `epic-24` / `epic-41` READMEs (`scripts/generate-system-map.mjs:146,153`; `docs/README.md:137,144`), so the Epic 29 BR/IMP leaves and design-spec are excluded, not added as leaves. The tone-gate "no API spec" coverage flag is generator-owned (`collectBackendModules` `apiSpecModules` = auth/audio/health, the per-module domain API files) even though `src/shared/docs/openapi.yaml` carries `GET /v1/tone-gate/drills` and `GET /v1/tone-gate/status`; it is not hand-edited |
-| Epic + story docs                      | BR + IMP pairs created 2026-12-14; 29-0 `completed`; 29-1/29-2/29-4 `in-progress` (implementation landed, remaining ACs unticked: 29-1 AC1/AC4 DB-pending, 29-2 AC1 DB-pending, 29-4 AC2 queue half Epics 35/38 and AC3 issuance-on-pass Story 29-3); 29-3/29-5/29-6/29-7 `planned`; ACs ticked only for checks run; Key Commit backfilled in all 8 story docs (fix commits `684b9b8a`, `5d84b4a8` recorded); PR/Merge TBD; design spec + Phase 2 design gate recorded                                                                                                                                                                                                                                                                                                                                                                                         |
+| Epic + story docs                      | BR + IMP pairs created 2026-12-14; 29-0/29-1/29-2 `completed` (29-1/29-2 DB-verified on the Neon dev branch 2026-12-14: migration apply, row defaults, seed counts/idempotency, integration tests); 29-4 `in-progress` (remaining ACs unticked: AC2 queue half Epics 35/38 and AC3 issuance-on-pass Story 29-3); 29-3/29-5/29-6/29-7 `planned`; ACs ticked only for checks run; Key Commit backfilled in all 8 story docs (fix commits `684b9b8a`, `5d84b4a8` recorded); PR/Merge TBD; design spec + Phase 2 design gate recorded                                                                                                                                                                                                                                                                                                                              |

@@ -1,5 +1,5 @@
 ---
-purpose: "Epic 29 business requirements — the shared Pinyin & tone gate: one-time foundation prerequisite scored on 20 minimal tone-pair drills; non-scorer stories 29-0/29-1/29-2/29-4 landed 2026-12-14, 29-3/29-5 blocked on 34 → 31 → Q11"
+purpose: "Epic 29 business requirements — the shared Pinyin & tone gate: one-time foundation prerequisite scored on 20 minimal tone-pair drills; 29-0/29-1/29-2 completed and 29-4 in-progress 2026-12-14, 29-3/29-5 blocked on 34 → 31 → Q11"
 status: in-progress
 last-verified: 2026-12-14
 type: epic
@@ -19,10 +19,11 @@ queues open, with the pass enforced server-side on the learner record.
   The scorer is **Epic 31**, product-gated on the Q11 validation pass and needing **Epic 34**'s quota
   substrate; the chain is **34 → 31 → Q11 → 29**. Under the **owner proceed decision (2026-12-14)** the
   owner approved the User Preview Gate and directed implementing the non-scorer stories in order, one
-  commit per story — **29-0 is `completed`; 29-1, 29-2 and 29-4 are `in-progress`** (implementation
+  commit per story — **29-0, 29-1 and 29-2 are `completed`; 29-4 is `in-progress`** (implementation
   landed: tone-gate module, `ToneGateDrill` dataset, `PhaseGate` fields +
-  `GATE_THRESHOLDS.TONE_GATE_MIN_CORRECT_PAIRS = 16`, `RequireToneGateGuard` + guest token; remaining
-  ACs await DB verification, Epics 35/38 queue routes and Story 29-3 issuance). **29-3** (scoring
+  `GATE_THRESHOLDS.TONE_GATE_MIN_CORRECT_PAIRS = 16`, `RequireToneGateGuard` + guest token; 29-1/29-2
+  DB checks verified on the Neon dev branch 2026-12-14; remaining 29-4 ACs await Epics 35/38 queue
+  routes and Story 29-3 issuance). **29-3** (scoring
   orchestrator) and **29-5** (guest attempt budget) remain `planned` and blocked until 34 → 31 → Q11
   are green; **29-6/29-7** are M2.
 - **The gate measures audio or it does not ship.** A gate that measures nothing is worse than no gate
@@ -49,8 +50,9 @@ queues open, with the pass enforced server-side on the learner record.
   asserting the gate wording matches the locked rule text. Story 29-0 delivered the test
   (`apps/backend/scripts/__tests__/bm3-tone-gate-wording.test.ts`, 6 tests pass, 2026-12-14).
 
-**Status:** In Progress — 29-0 completed 2026-12-14; 29-1/29-2/29-4 in progress (landed, DB/cross-epic
-ACs pending); 29-3/29-5 blocked on 34 → 31 → Q11; 29-6/29-7 planned (M2).
+**Status:** In Progress — 29-0/29-1/29-2 completed 2026-12-14 (29-1/29-2 DB-verified on the Neon dev
+branch); 29-4 in progress (cross-epic ACs pending: Epics 35/38 queue routes, Story 29-3 issuance);
+29-3/29-5 blocked on 34 → 31 → Q11; 29-6/29-7 planned (M2).
 
 **Last Update:** December 14, 2026
 
@@ -80,8 +82,13 @@ feature yet). Prisma `PhaseGate` (`apps/backend/prisma/schema.prisma:273`) now h
 (`content/seed/phase2/tone-gate-drills.json`; manifest entry 20; seed-count gate 26→27). The
 `RequireToneGateGuard`, `ToneGateTokenService` and `ToneGatePassRepository` landed in 29-4. Epic 28's
 BR records "No tone-gate code exists (Epic 29)" ([epic-28 README](../epic-28-hsk-dataset/README.md)).
-Database-dependent checks (migration apply, seed idempotency) were skipped in the Backend Engineer
-run — no seeded test DB in that environment.
+DB-dependent checks verified against the Neon dev branch 2026-12-14: `prisma migrate deploy` applied
+`20261214121000_add_tone_gate_drill` and `20261214122000_add_tone_gate_passed` (status up to date);
+seed exit 0 and second run `0 inserted, 20 unchanged`; direct DB counts `ToneGateDrill` = 20,
+`TonePair` = 6, and all 6 existing `PhaseGate` rows read `toneGatePassed = false` /
+`toneGatePassedAt = null`; `db:verify:pipeline:phase2` exit 0 (31/31), `tone-gate-seed.test.ts` 1/1
+and `foundations-service.test.ts` 4/4 passed; `db:verify:counts` passes every Epic 29 check (sole ❌
+is the pre-existing dev `User` count 12 vs expected 2).
 
 **Owner decisions recorded 2026-12-14 (no owner TBDs remain):** threshold
 `GATE_THRESHOLDS.TONE_GATE_MIN_CORRECT_PAIRS = 16` (16 of 20 = 80%; pass = `correctPairs >=
@@ -193,19 +200,21 @@ structure (`epics-25-49.md:70`), plus a Slice 0 documentation story:
 
 - **Slice 0 — Story 29.0** (`completed` 2026-12-14): this BR pack, the mirrored implementation docs,
   the design spec, and the BM-3 doc test (Vitest — the repo is Vitest-only).
-- **Slice 1 — M1 Gate engine:** 29.1 (`in-progress` 2026-12-14 — landed; seeded-table count and
-  idempotency await a test DB), 29.2 (`in-progress` 2026-12-14 — landed; migration apply awaits a test
-  DB), 29.3 (`planned` — blocked on 34 → 31 → Q11), 29.4 (`in-progress` 2026-12-14 — guard/token
-  landed; queue half awaits Epics 35/38, issuance-on-pass awaits 29.3), 29.5 (`planned` — blocked on
-  34 → 31 → Q11). Under the owner proceed decision (2026-12-14) the non-scorer stories landed one
-  commit each; 29.3/29.5 wait for the scorer chain.
+- **Slice 1 — M1 Gate engine:** 29.1 (`completed` 2026-12-14 — seeded-table count 20 and seed
+  idempotency verified on the Neon dev branch), 29.2 (`completed` 2026-12-14 — migration applied and
+  existing-row defaults verified on the Neon dev branch), 29.3 (`planned` — blocked on 34 → 31 →
+  Q11), 29.4 (`in-progress` 2026-12-14 — guard/token landed; queue half awaits Epics 35/38,
+  issuance-on-pass awaits 29.3), 29.5 (`planned` — blocked on 34 → 31 → Q11). Under the owner proceed
+  decision (2026-12-14) the non-scorer stories landed one commit each; 29.3/29.5 wait for the scorer
+  chain.
 - **Slice 2 — M2 Gate surface + verification (Stories 29.6–29.7; `planned`, after M1):** the gate
   wizard surface (29.6; shared-component stories only, surface states via RTL integration + a11y;
   `ProgressBar` + step-position text) and the verification artifact (29.7).
 
 Stories build in dependency order: 29.1 → 29.2 → 29.3 → 29.4 → 29.5 → 29.6 → 29.7. Story statuses are
-set from the tree: 29-0 `completed` (2026-12-14); 29-1/29-2/29-4 `in-progress` (implementation landed
-2026-12-14, remaining ACs pending DB verification / Epics 35/38 / 29-3); 29-3/29-5/29-6/29-7 `planned`.
+set from the tree: 29-0/29-1/29-2 `completed` (2026-12-14; 29-1/29-2 DB-verified on the Neon dev
+branch); 29-4 `in-progress` (remaining ACs pending Epics 35/38 / 29-3); 29-3/29-5/29-6/29-7
+`planned`.
 
 ## Acceptance Criteria
 
@@ -311,10 +320,11 @@ only when verified against shipped code.
    be green for 29-3/29-5. **Owner proceed decision 2026-12-14** authorised the non-scorer stories
    29-0/29-1/29-2/29-4 now; the gate still stands for 29-3/29-5.
 3. M1 — 20-item minimal-pair dataset (29.1). **Landed 2026-12-14** (`b08577f4`, fix `684b9b8a`) —
-   status `in-progress` (seeded-table count and seed idempotency await a test DB).
+   status `completed` (seeded-table count 20 and seed idempotency DB-verified on the Neon dev branch
+   2026-12-14).
 4. M1 — `toneGatePassed` / `toneGatePassedAt` migration + `GATE_THRESHOLDS` tone-gate constant + shared
-   `PhaseGate` type alignment (29.2). **Landed 2026-12-14** (`a5d1cbcf`) — status `in-progress`
-   (migration apply and existing-row default check await a test DB).
+   `PhaseGate` type alignment (29.2). **Landed 2026-12-14** (`a5d1cbcf`) — status `completed`
+   (migration applied and existing-row defaults verified on the Neon dev branch 2026-12-14).
 5. M1 — scoring orchestrator over 31's tone-pair seam, no fallback scoring path, guidance names failing
    pairs (29.3). **Planned — blocked on 34 → 31 → Q11.**
 6. M1 — `RequireToneGateGuard` + `TONE_GATE_REQUIRED` error contract + guest signed gate token; contract
@@ -415,11 +425,10 @@ Epic 29`, 2026-12-14).
   signed guest token for guests. `RequireToneGateGuard` (with `TONE_GATE_REQUIRED`) landed in 29-4;
   Epics 35/38 mount it on study-queue routes only. No client flag may grant the pass. Browsing,
   reading, freeform practice and gate retry stay open.
-- **Status honesty.** 29-0 is `completed`; 29-1/29-2/29-4 landed under the owner proceed decision
-  (2026-12-14) and stay `in-progress` while their remaining ACs await DB verification (seeded-table
-  count, seed idempotency, migration apply), Epics 35/38 queue routes (29-4 AC2) and Story 29-3
-  issuance-on-pass (29-4 AC3); 29-3/29-5 stay `planned` until `34 → 31 → Q11` are green. Those ACs are
-  left unticked; DB-dependent checks skipped in the Backend Engineer run are recorded as skipped, not
-  verified.
+- **Status honesty.** 29-0, 29-1 and 29-2 are `completed` (29-1/29-2 landed under the owner proceed
+  decision 2026-12-14 and their DB checks verified against the Neon dev branch 2026-12-14); 29-4 stays
+  `in-progress` while its remaining ACs await Epics 35/38 queue routes (29-4 AC2) and Story 29-3
+  issuance-on-pass (29-4 AC3); 29-3/29-5 stay `planned` until `34 → 31 → Q11` are green. Those 29-4
+  ACs are left unticked.
 - **Tooling.** Tests are Vitest (the repo is Vitest-only); the BM-3 doc test uses the same runner.
 - **Template.** This BR follows [`docs/templates/epic-business-requirements-template.md`](../../templates/epic-business-requirements-template.md).
