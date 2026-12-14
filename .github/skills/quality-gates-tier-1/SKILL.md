@@ -1,6 +1,6 @@
 ---
 name: quality-gates-tier-1
-description: "Tier 1 quality gates: the five commands every code change runs before a commit, each gate's scope and what it counts. Read before committing, or when a change needs its gates named."
+description: "Tier 1 quality gates: the commands every code change runs before a commit, each gate's scope and what it counts. Read before committing, or when a change needs its gates named."
 user-invocable: true
 ---
 
@@ -19,16 +19,15 @@ verbatim. No doc defines its own gate set. Row numbers are permanent; a new gate
 | 3 | CSS lint | `npm run lint:css --workspace=@mandarin/frontend` | frontend | linted stylesheets from the `src/**/*.css` glob; none printed |
 | 4 | Type-check + build | `npm run build` | both | workspace builds from the package.json workspaces list; none printed |
 | 5 | Tests, changed scope | `npm test` | both | changed-scope tests from the non-storybook frontend and backend vitest projects |
+| 21 | Commit message | `npm run check:commit-message` | both | non-merge commits in <merge-base(main, HEAD)>..HEAD: type, scope, description and the 72-character subject limit |
 
 Notes that cost a run when missed:
 
-- **`npm run build` IS the frontend type-check.** The frontend has no separate `typecheck` script by
-  design; `tsc -b` covers the whole `src` graph.
-- **`npm test` is `vitest run --changed`** and can pass with zero tests. It is a changed-scope check
-  only. `test:full` is the real suite.
-- **Two fast paths, neither a substitute.** `format:check:changed` runs gate 1 over the changed and
-  untracked files (~1 s vs the 22 s sweep). `gates:changed` picks gates from the changed paths and
-  **fails open** on a manifest, an unknown path or unreadable git state — a docs-only change measured
-  3 gates in 3.9 s. `format:check` keeps its globs, and a close still runs the full sweep.
+- **`npm run build` IS the frontend type-check**; `tsc -b` covers the whole `src` graph.
+- **`npm test` is `vitest run --changed`**: changed-scope only, and can pass with zero tests; `test:full` is the real suite.
+- **Gate 21 reads git history, not the working tree**; an empty range passes.
+- **Two fast paths, neither a substitute.** `format:check:changed` runs gate 1 over changed and
+  untracked files (~1 s vs 22 s). `gates:changed` picks gates from changed paths and **fails open**
+  on a manifest, unknown path or unreadable git state. A close still runs the full sweep.
 
-Rows 6-18, and the notes they earn, are in `quality-gates-tier-2`.
+The remaining rows, and the notes they earn, are in `quality-gates-tier-2`.

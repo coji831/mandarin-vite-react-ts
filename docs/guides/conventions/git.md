@@ -1,14 +1,14 @@
 ﻿---
 purpose: "Branch management strategy, commit conventions (Conventional Commits), and PR workflow"
 status: active
-last-verified: 2026-08-02
+last-verified: 2026-12-14
 type: convention
 audience: all
 ---
 
 # Branch Strategy and Git Workflow
 
-**Last Updated:** 2026-08-02  
+**Last Updated:** 2026-12-14  
 **Purpose:** Branch management strategy, commit conventions (Conventional Commits), and PR workflow  
 **Audience:** All developers
 
@@ -46,6 +46,8 @@ For incomplete epics that need early merging, use feature flags:
 ## Commit Message Conventions
 
 All commits **must** follow the [Conventional Commits format](../templates/commit-message-template.md)
+
+- Enforced by gate 21 — `npm run check:commit-message` (rule set in the [commit message template](../../templates/commit-message-template.md)).
 
 ### Types
 

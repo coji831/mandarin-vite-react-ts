@@ -46,7 +46,11 @@ if (baseIdx >= 0 && !base) {
 }
 
 /** Every gate this selector may choose. Kept as data so a new gate is one line, not a new branch. */
-const ALWAYS = ["format:check:changed"];
+const ALWAYS = [
+  "format:check:changed",
+  // a commit-message check reads git history, not the changed files
+  "check:commit-message",
+];
 
 const CLASSES = [
   {
