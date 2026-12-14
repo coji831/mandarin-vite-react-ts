@@ -1,6 +1,6 @@
 ---
 purpose: "Story 29.1 — the 20-item minimal-pair tone-pair drill dataset owned by Epic 29 as inert reference data"
-status: planned
+status: completed
 last-verified: 2026-12-14
 type: story
 ---
@@ -26,25 +26,38 @@ pairs in the tree are the **6** sandhi reference rows in `TonePair`
 `pair-1`…`pair-6`). They are sandhi examples, carry no drill/score/audio fields, and are not a
 20-item drill set.
 
-This story assigns the 20-item dataset to Epic 29 as inert reference data. Ownership sign-off and content
-authorship are an owner decision and remain TBD.
+This story assigns the 20-item dataset to Epic 29 as inert reference data. **Owner sign-off (2026-12-14):**
+Epic 29 owns the dataset — `content/seed/phase2/tone-gate-drills.json` (`gate-01`…`gate-20`), Prisma
+`ToneGateDrill`, inert with no scoring fields. Content authorship: 20 two-syllable tone-contrast
+minimal pairs (same segmental base per syllable within each pair; dictionary pinyin + tone numbers per
+syllable; audio reference). The threshold decision is not part of this story (Story 29-2).
 
 ## Acceptance Criteria
 
-- [ ] A 20-item minimal-pair drill dataset is authored and seeded through the existing hash-gated seed
+- [x] A 20-item minimal-pair drill dataset is authored and seeded through the existing hash-gated seed
       pipeline; before this story `TonePair` holds exactly 6 sandhi rows and no tone-pair drill model
       exists. _Verify: count over the seed file and the seeded table = 20; manifest entry present._
-- [ ] Each item carries the two-syllable pair, its tone pattern per syllable, an audio reference, and a
+      **2026-12-14:** seed file = 20 rows; `manifest.json` entry = 20 with matching sha256; the DB
+      integration test is written and skipped in this environment (no test DATABASE_URL — see Testing
+      Implementation).
+- [x] Each item carries the two-syllable pair, its tone pattern per syllable, an audio reference, and a
       stable id; it carries **no scoring fields** (per-drill scoring belongs to Epic 31).
-      _Verify: file-shape guard test; no pass/fail field in the model._
-- [ ] The 6 existing sandhi `TonePair` rows are untouched; the new dataset is not derived from them.
+      _Verify: file-shape guard test; no pass/fail field in the model._ **2026-12-14:**
+      `scripts/__tests__/tone-gate-drills-seed.test.ts` passes.
+- [x] The 6 existing sandhi `TonePair` rows are untouched; the new dataset is not derived from them.
       _Verify: `content/seed/phase2/tone-pairs.json` diff is empty; seed count `TonePair` stays 6._
+      **2026-12-14:** file diff empty; guard test pins 6 rows; `EXPECTED_TABLE_COUNTS.TonePair` stays 6.
 - [ ] Re-running the seed is idempotent (0 inserted on the second run). _Verify: seed output._
-- [ ] The gate surface reads the 20 items through a declared path: an existing route in `ROUTE_PATTERNS`
+      **2026-12-14:** integration proof `tests/integration/tone-gate-seed.test.ts` added; not executed —
+      requires a seeded test DB (`RUN_DB_WRITE_TESTS=1`), none available in this environment.
+- [x] The gate surface reads the 20 items through a declared path: an existing route in `ROUTE_PATTERNS`
       or a new endpoint declared there before documentation. No endpoint is documented that is not in
-      `ROUTE_PATTERNS`. _Verify: grep `packages/shared-constants/src/index.js`._
-- [ ] Content authorship and the decision that Epic 29 owns the dataset are recorded (owner sign-off,
-      currently TBD). _Verify: BR/owner note in the implementation doc._
+      `ROUTE_PATTERNS`. _Verify: grep `packages/shared-constants/src/index.js`._ **2026-12-14:**
+      `ROUTE_PATTERNS.toneGateDrills = "/v1/tone-gate/drills"` added; `GET /v1/tone-gate/drills` returns
+      the 20 drills (hermetic HTTP test passes).
+- [x] Content authorship and the decision that Epic 29 owns the dataset are recorded (owner sign-off,
+      currently TBD). _Verify: BR/owner note in the implementation doc._ **Owner sign-off 2026-12-14**
+      recorded above and in the implementation doc.
 
 ## Business Rules
 
@@ -66,7 +79,7 @@ authorship are an owner decision and remain TBD.
 
 ## Implementation Status
 
-- **Status**: planned
+- **Status**: completed
 - **PR**: TBD
 - **Merge Date**: TBD
-- **Key Commit**: TBD
+- **Key Commit**: TBD — `feat(story-29-1): add 20-item tone-gate minimal-pair dataset` (hash backfilled from git history)

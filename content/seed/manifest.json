@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-30T15:49:30.234Z",
+  "generatedAt": "2026-12-14T15:55:42.154Z",
   "phase1": {
     "cc-cedict-entries.json": {
       "entries": 124457,
@@ -47,9 +47,17 @@
       "entries": 15582,
       "sha256": "ef6aa4d543c7bb88c7a1e0cafce1e8b398d4c74bf7a74aa91ea66a31530f2406"
     },
+    "character-tags.json": {
+      "entries": 100,
+      "sha256": "c8099baf22d39eaafaf1c181074d048e9dc52d2579552efaf043ac144f24f3ab"
+    },
     "characters.json": {
       "entries": 103006,
       "sha256": "a64a484465d86d9a0804c1b11e15b6b1011a2e5f81346b28a0922503b8abba3c"
+    },
+    "chengyu.json": {
+      "entries": 55,
+      "sha256": "d6770b0f65a98e880d667ce1c26c14de4bf03fea96673d543d59a636eb7d6255"
     },
     "component-entries.json": {
       "entries": 1777,
@@ -115,13 +123,9 @@
       "entries": 5,
       "sha256": "ca20d6eec2e6b84b62e5638bd0d70c982abd9ff4b2277287274b4288c997b2a1"
     },
-    "character-tags.json": {
-      "entries": 100,
-      "sha256": "c8099baf22d39eaafaf1c181074d048e9dc52d2579552efaf043ac144f24f3ab"
-    },
-    "word-tags.json": {
-      "entries": 200,
-      "sha256": "c57cf9159a50ebe070b5f1d26076011431b3fe8a59e4b7188cc1564d131ce2e9"
+    "tone-gate-drills.json": {
+      "entries": 20,
+      "sha256": "08eeb72d010bb7eee1d61aa299dfdb33fb5300f1c6d325532ed9aa14a585dfb2"
     },
     "tone-pairs.json": {
       "entries": 6,
@@ -142,6 +146,10 @@
     "word-hsk-levels.json": {
       "entries": 11042,
       "sha256": "0b4d21659325f2e3adb69e719e73929b55d8d3733795edc76a3c51fa93e60108"
+    },
+    "word-tags.json": {
+      "entries": 200,
+      "sha256": "c57cf9159a50ebe070b5f1d26076011431b3fe8a59e4b7188cc1564d131ce2e9"
     },
     "words.json": {
       "entries": 10943,

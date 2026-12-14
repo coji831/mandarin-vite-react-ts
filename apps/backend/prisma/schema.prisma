@@ -186,6 +186,26 @@ model TonePair {
   updatedAt        DateTime @updatedAt
 }
 
+// ── ToneGateDrill: the 20 inert minimal-pair drills for the shared tone gate ──
+// From content/seed/phase2/tone-gate-drills.json (20 rows, gate-01…gate-20,
+// Epic 29 / Story 29.1). Each row is one two-syllable tone-contrast pair with
+// its dictionary pinyin and tone number per syllable plus an audio reference.
+// INERT reference data: no score, pass/fail, threshold or attempt field lives
+// here — per-drill scoring belongs to Epic 31 and the gate rule to Story 29.3.
+model ToneGateDrill {
+  id           String   @id // "gate-01"
+  chinese      String // two-syllable minimal-pair text
+  firstPinyin  String // dictionary pinyin, first syllable (tone-marked)
+  secondPinyin String // dictionary pinyin, second syllable (tone-marked)
+  firstTone    Int // tone number 1–4 for the first syllable
+  secondTone   Int // tone number 1–4 for the second syllable
+  tonePattern  String // "1+2" — the tone contrast being drilled
+  audioRef     String // reference audio for the prompt
+  content_hash String? @db.Char(64) // delta-sync diff key
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
 // ── ToneRule: tone-sandhi rules ──
 // From content/references/tone-reference.json "toneRules" (3 rows).
 // `examples` is a nested array of {chinese, dictionary, spoken} — stored as

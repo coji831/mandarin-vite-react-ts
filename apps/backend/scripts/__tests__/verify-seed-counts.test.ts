@@ -49,14 +49,23 @@ function passingManifest(): SeedManifest {
 }
 
 describe("evaluateSeedCounts", () => {
-  it("passes when all 26 tables, five dataset counts and manifest entries agree", () => {
+  it("passes when all 27 tables, five dataset counts and manifest entries agree", () => {
     const result = evaluateSeedCounts(passingSnapshot(), passingManifest());
     expect(result.ok).toBe(true);
     expect(result.failures).toEqual([]);
     expect(result.lines.every((line) => line.includes("✅"))).toBe(true);
     expect(EXPECTED_TABLE_COUNTS.PinyinPhoneme).toBe(59);
-    expect(Object.keys(EXPECTED_TABLE_COUNTS)).toHaveLength(26);
+    expect(EXPECTED_TABLE_COUNTS.ToneGateDrill).toBe(20);
+    expect(Object.keys(EXPECTED_TABLE_COUNTS)).toHaveLength(27);
     expect(EXPECTED_DATASET_COUNTS.hskCoverageFloor).toBe(500);
+  });
+
+  it("fails when ToneGateDrill is reduced to 19", () => {
+    const snapshot = passingSnapshot();
+    snapshot.tables.ToneGateDrill = 19;
+    const result = evaluateSeedCounts(snapshot, passingManifest());
+    expect(result.ok).toBe(false);
+    expect(result.failures.join("\n")).toContain("ToneGateDrill 19 (expected 20, diff -1)");
   });
 
   it("fails when handwritingSubset is reduced to 99", () => {
