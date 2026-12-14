@@ -65,7 +65,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 - [Layer 2 · Planning — review · 33 leaves](#layer-2)
 - [Layer 3 · Architecture / Decisions — planned · 8 leaves](#layer-3)
 - [Layer 4 · Design System — review · 10 leaves](#layer-4)
-- [Layer 5 · Docs / Guides — review · 129 leaves](#layer-5)
+- [Layer 5 · Docs / Guides — review · 130 leaves](#layer-5)
 - [Layer 6 · Agentic System — active · 42 leaves](#layer-6)
 - [Layer 7 · Working / Evidence — active · 1 leaves](#layer-7)
 
@@ -184,7 +184,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 
 </details>
 
-<details id="layer-5"><summary>Layer 5 · Docs / Guides — review · 129 leaves</summary>
+<details id="layer-5"><summary>Layer 5 · Docs / Guides — review · 130 leaves</summary>
 
 #### Getting started
 
@@ -244,7 +244,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 
 | Purpose | Status | Link |
 | --- | --- | --- |
-| Canonical reference for the 32-step hash-gated delta seed pipeline (all-in-DB content) | **review** | [docs/guides/data/seed-pipeline.md](guides/data/seed-pipeline.md) |
+| Canonical reference for the 32-step hash-gated delta seed pipeline (all-in-DB content) | active | [docs/guides/data/seed-pipeline.md](guides/data/seed-pipeline.md) |
 
 #### Conventions
 
@@ -269,7 +269,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 
 | Purpose | Status | Link |
 | --- | --- | --- |
-| Area index for deep-dive concepts, patterns, and reference materials | **review** | [docs/knowledge-base/README.md](knowledge-base/README.md) |
+| Area index for deep-dive concepts, patterns, and reference materials | active | [docs/knowledge-base/README.md](knowledge-base/README.md) |
 | Area index for agent-operations articles — development pipeline, design workflows, tooling, prompting | **review** | [docs/knowledge-base/agentics/README.md](knowledge-base/agentics/README.md) |
 | Conceptual deep-dive into the full development lifecycle — requirements to commit, and the why behind each phase | **review** | [docs/knowledge-base/agentics/agent-development-pipeline.md](knowledge-base/agentics/agent-development-pipeline.md) |
 | Deep-dive into how agents handle visual design — Storybook-first, token integrity, MCP toolchain, verification | **review** | [docs/knowledge-base/agentics/agent-visual-understanding.md](knowledge-base/agentics/agent-visual-understanding.md) |
@@ -286,6 +286,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | Module-level container pattern | retired | [docs/knowledge-base/backend/module-level-containers.md](knowledge-base/backend/module-level-containers.md) |
 | Pre-adaptation rules for static/dynamic data separation | **review** | [docs/knowledge-base/backend/pre-adaptation-static-dynamic-separation.md](knowledge-base/backend/pre-adaptation-static-dynamic-separation.md) |
 | TypeScript error handling best practices | **review** | [docs/knowledge-base/backend/typescript-error-handling.md](knowledge-base/backend/typescript-error-handling.md) |
+| How to verify a dataset claim against the corpus — measure before quoting a syllabus, prove coverage with a fail-verdict check, and prove the gate with a negative fixture | active | [docs/knowledge-base/data/hsk-dataset-verification.md](knowledge-base/data/hsk-dataset-verification.md) |
 | How one lexical item carries four independent skill schedules, one learner track, and a syllabus-selected count series | active | [docs/knowledge-base/data/lexical-mastery-spine.md](knowledge-base/data/lexical-mastery-spine.md) |
 | Shared data model across packages | **review** | [docs/knowledge-base/data/shared-data-model.md](knowledge-base/data/shared-data-model.md) |
 | Discriminated union state machines with useReducer | **review** | [docs/knowledge-base/frontend/discriminated-union-state-machine.md](knowledge-base/frontend/discriminated-union-state-machine.md) |

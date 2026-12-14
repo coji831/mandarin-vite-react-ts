@@ -1,13 +1,13 @@
 ---
 purpose: "Area index for deep-dive concepts, patterns, and reference materials"
 status: active
-last-verified: 2026-08-17
+last-verified: 2026-12-14
 type: area-index
 ---
 
 # Knowledge Base
 
-**Last Updated:** August 17, 2026
+**Last Updated:** December 14, 2026
 
 Central repository for deep-dive concepts, patterns, and reference materials.
 
@@ -100,9 +100,10 @@ Central repository for deep-dive concepts, patterns, and reference materials.
 
 ## Data
 
-| Article                                          | Description                                           |
-| ------------------------------------------------ | ----------------------------------------------------- |
-| [Shared Data Model](./data/shared-data-model.md) | Content, progress, and junction entities across epics |
+| Article                                                        | Description                                                        |
+| -------------------------------------------------------------- | ------------------------------------------------------------------ |
+| [Shared Data Model](./data/shared-data-model.md)               | Content, progress, and junction entities across epics              |
+| [HSK Dataset Verification](./data/hsk-dataset-verification.md) | Measuring the corpus before quoting a syllabus; fail-verdict gates |
 
 ## Related
 

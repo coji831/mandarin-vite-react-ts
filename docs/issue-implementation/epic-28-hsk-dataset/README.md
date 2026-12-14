@@ -1,6 +1,6 @@
 ---
 purpose: "Epic 28 implementation design spec — per-story files, exact assertions/queries, commit boundaries and the measured baseline for the HSK 1–2 + Top 200 dataset"
-status: in-progress
+status: completed
 last-verified: 2026-12-14
 type: epic
 ---
@@ -9,7 +9,7 @@ type: epic
 
 **BR Reference:** [`docs/business-requirements/epic-28-hsk-dataset/README.md`](../../business-requirements/epic-28-hsk-dataset/README.md)
 
-**Status:** In Progress — stories 28.1–28.10 implemented and committed; this file remains the design spec, each story's implementation doc is the record
+**Status:** Completed — stories 28.1–28.10 implemented, committed and reviewed; this file is the design spec and close record, each story's implementation doc is the committed evidence
 
 **Last Update:** December 14, 2026
 
@@ -1193,27 +1193,45 @@ Word.casualSpokenRank (200) ◄── 28.5 seeded-table invariants; 28.6 route-l
 
 ## Code Review Outcome
 
-Not yet applicable — stories 28.1–28.10 are implemented and committed, and this file remains the design
-spec. The review verdict and findings table are filled at Phase 5 (epic close).
+**Verdict: APPROVED** — three review rounds, `REJECTED` ×2 then `APPROVED`; the findings were fixed in
+`d012a6a5` (`docs(epic-28): fix review truth-check findings`, the amended review-fix commit). What that
+commit corrected, traced to the rules the reviews applied:
+
+| #   | Class                | Finding                                                                                                         | Resolution                                                                                           |
+| --- | -------------------- | --------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| 1   | doc↔code truth-check | `docs/architecture.md` still named `PinyinPhoneme` 50                                                           | updated to 59 (`d012a6a5`)                                                                           |
+| 2   | doc↔code truth-check | the TTS guide called the word namespace retired, and did not record 28.6's assertion mechanism                  | word namespace restated as live; the Top 200 resolved-reference assertion recorded (`d012a6a5`)      |
+| 3   | doc↔code truth-check | the D3 deferral receiver was not named as Epic 35                                                               | receiver corrected to Epic 35 — HSK 1–2 grammar authoring (`d012a6a5`)                               |
+| 4   | reference freshness  | stale `verify-pipeline`/`schema.prisma`/`seed.ts` line references in the Epic 28 docs                           | references refreshed (`d012a6a5`)                                                                    |
+| 5   | doc↔code truth-check | the seed-pipeline count table listed fewer than the 26 totals the verifier asserts                              | table widened to all 26 totals (`d012a6a5`)                                                          |
+| 6   | test hardening       | the phoneme seed test's path resolution and the reduced fixture's use in the seed-count unit test were untested | path resolution hardened; the reduced fixture exercised in `verify-seed-counts.test.ts` (`d012a6a5`) |
 
 ### Carry-forward (recorded, deliberately not fixed here)
 
-- **Checksum generator defect:** `verify-pipeline.ts:1022-1033` records `entries: 0` for object-rooted
-  phase-2 files; a `npm run db:checksum` re-run zeroes `character-tags.json` (100), `word-tags.json` (200),
-  `quiz-formats.json` (40) and would zero `grammar-patterns.json` (21). Not fixed here (epic risk); the
-  manifest is hand-restored after any checksum run.
+- **Checksum generator defect (pre-existing; no receiver nominated — architect question):**
+  `verify-pipeline.ts` records `entries: 0` for object-rooted phase-2 seed files; a `npm run db:checksum`
+  re-run zeroes `character-tags.json` (100), `word-tags.json` (200), `quiz-formats.json` (40) and would
+  zero `grammar-patterns.json` (21) and `chengyu.json`. Not fixed here (epic risk); the manifest is
+  hand-restored after any checksum run, and the generator's fix has no nominated receiver yet.
 - **Architect question — filtered counts in the manifest:** the manifest records only per-file
   `{entries, sha256}`; the HSK 1–2 coverage figure (1,244 distinct / 1,261 junction rows out of 11,042) and
   the grammar L1–2 subset (16 of 21) have no manifest entry to agree with. Teaching the checksum generator
   to emit filtered counts is the architect's call (28.10 Business Rule 6).
-- **Architect question — live TTS probe for the Top 200:** 28.6 asserts resolution through the existing
-  capability's deterministic input gate + route reference (artifact-only). Whether to run a live
-  `POST /v1/tts` synthesis for all 200 words (real signed URLs; 200 billable assets; live credentials) is
-  deferred to the architect / Epic 38 (pre-generated two-speed assets).
+- **Architect question — live-synthesis probe for the Top 200 audio (Epic 38 BR):** 28.6 asserts
+  resolution through the existing capability's deterministic input gate + route reference (artifact-only).
+  Whether to run a live `POST /v1/tts` synthesis for all 200 words (real signed URLs; 200 billable assets;
+  live credentials) is recorded as an open question for Epic 38's BR (pre-generated two-speed assets).
+- **Pre-existing dev-DB `User` mismatch:** `verify-seed-counts` reports `❌ User 12 (expected 2, diff 10)`
+  and `npm run db:verify:counts` therefore exits 1 on it alone — 25/26 table totals and all five dataset
+  lines pass. Recorded in Epic 27's carry-forward; not fixed here, and no expectation was lowered.
+- **Pre-existing `check:load` red (gate 17):** the only finding is the tier-2 skill
+  `quality-gates-tier-2` at 8,440 B against its 6,700 B registry budget. Not from this branch; no rule or
+  doc file this epic touched is in the rule surface.
+- **Pre-existing `typecheck:scripts` errors:** `npm run typecheck:scripts --workspace=@mandarin/backend`
+  exits 2 on errors in `scripts/enrich/*` and `scripts/generate/*`;
+  `scripts/verify/verify-seed-counts.ts` has none (recorded in the artifact §28.10 gates table).
 - **`chengyu.json` absent from the manifest** (pre-existing, like `grammar-patterns.json` was); not in
   scope for this epic's three-count agreement.
-- **Pre-existing dev-DB `User` mismatch** (`12 vs 2` in `verify-seed-counts`) recorded in Epic 27's
-  carry-forward; recorded as pre-existing, not fixed.
 - **`docs/guides/data/seed-pipeline.md` has no manifest table** despite 28.10's reference; the guide edits
   are the runbook command and the phoneme count row.
 - **Epic 35 / EXP-01 deferrals** (127 grammar patterns; 80 radical records) and the 57-word / 117-character
@@ -1221,10 +1239,15 @@ spec. The review verdict and findings table are filled at Phase 5 (epic close).
 
 ## Epic Close — Documentation Duty
 
-| Surface                                | Outcome (planned — design spec only)                                                                                                                                                      |
-| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `docs/architecture.md`                 | checked at implementation — no route/table/component change beyond one index and nine reference rows; update if the schema map names `Character` indexes                                  |
-| `README.md`, `apps/*/README.md`        | pending — no route added; the endpoint list should need no change                                                                                                                         |
-| `docs/knowledge-base/`, `docs/guides/` | planned: `docs/guides/data/seed-pipeline.md` (PinyinPhoneme 50→59 in 28.8; runbook `db:verify:counts` in 28.10); KB extraction at Phase 5                                                 |
-| `docs/coverage.md`, `docs/README.md`   | `npm run generate:system-map` at implementation close (note `check:system-map` is known-red/deferred, owner 2026-12-13; emit + diff to confirm no drift)                                  |
-| Epic + story docs                      | all ten implementation docs paired one-to-one with the BR story files; ACs boxed with verifiers; statuses/dates backfilled at close; `.github/page-inventory.json` unchanged (`UI: none`) |
+Phase 5 close, 2026-12-14 — every surface re-opened by name (`.github/skills/phase-close-epic/SKILL.md`):
+
+| Surface                                  | Outcome                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `docs/architecture.md`                   | re-opened and verified current for Epic 28: `PinyinPhoneme` 59 in the seed-pipeline paragraph (fixed in `d012a6a5`), `GrammarPattern` 21 patterns, the additive `hskLevel` filter and `GET /v1/grammar/patterns` accurate, `last-verified` 2026-12-14. **Pre-existing, not fixed:** "32-step" seed (`seed.ts` logs `Step n/29`) and "Bucket A — 24 tables" — unrelated to Epic 28 and recorded only                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `README.md`, `apps/*/README.md`          | re-opened — no stale dataset counts: no phoneme count is printed anywhere; `README.md` says "21 KB-sourced grammar patterns" (matches the seeded 21); `apps/backend/README.md` and `apps/frontend/README.md` list the grammar `hskLevel` filter and HSK filtering with no count; no route added, so no endpoint-list change. Verified current, no edit                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `docs/knowledge-base/`, `docs/guides/`   | extracted: [hsk-dataset-verification.md](../../knowledge-base/data/hsk-dataset-verification.md) (new, index row added to `docs/knowledge-base/README.md`). Guides re-opened: `docs/guides/data/seed-pipeline.md` verified current (PinyinPhoneme 59 in the step table and the 26-total table, `db:verify:counts` runbook, five-count paragraph; dates bumped to 2026-12-14 in-commit because 28.8/28.10 edited the content without them) and `docs/guides/integrations/tts-audio-pipeline.md` verified current (word namespace live, §Top 200 resolved-reference assertion)                                                                                                                                                                                                                                                                |
+| `docs/coverage.md`, `docs/README.md`     | `npm run generate:system-map` run then `npm run check:system-map` PASS; the generated diff is limited to the Epic 28 docs this close touched (status + KB row + date bumps)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| Epic + story docs                        | all ten story BR + implementation pairs exist and report `completed`, every story AC boxed with a `_Verified` clause; epic AC1–AC7 ticked with measured verifiers and `## Close criteria, as met (2026-12-14)` added; BR and implementation front-matter `status: completed`; `.github/page-inventory.json` unchanged (`UI: none`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `.github/` rules the epic changed        | gate 21 verified present: Tier 1 row 21 in `.github/skills/quality-gates-tier-1/SKILL.md` (`npm run check:commit-message`), the enforced rule block in `docs/templates/commit-message-template.md`, the enforcement line in `docs/guides/conventions/git.md`, the `check:commit-message` script in `package.json` and `scripts/check-commit-message.mjs`; 0 findings PASS (15 checked at the Gate 13 evidence pass, 16 after this close commit)                                                                                                                                                                                                                                                                                                                                                                                            |
+| Carry-forward receivers                  | verified already recorded: Epic 35 (`epic-35.md` `## Incoming from Epic 28`, ~127 patterns), EXP-01 (`epics-25-49.md`, radicals 21–100), Epic 36 (under its `## Incoming from Epic 27 (recorded 2026-12-13)`, the derived 100 + remaining 1,100), Epic 38 (two-speed audio assets already present). Added this close: the live-synthesis probe question as one bullet in `docs/planning/epics/epic-38.md` `## Incoming from Epic 28`                                                                                                                                                                                                                                                                                                                                                                                                       |
+| Docs audit (`.github/skills/docs-audit`) | 12 checks run over the Epic 28 docs surface — endpoints (`ttsAudio` `/v1/tts`, `foundationsPinyinTones` `/v1/foundations/data/pinyin-tones`, `grammarPatterns` `/v1/grammar/patterns`), module names (`audio`, `foundations`, `grammar`), data source (Prisma; `content/` authoring only), tooling (no non-Vitest runner named), rename hygiene, links (`check:doc-links` 0 new) all clean. Findings: (1) MEDIUM — the ten story BRs carry an `## As-built outcome (2026-12-14)` section not in the story BR template, matching the Epic 27 precedent (`story-27-1`'s `## As-built deviation`), accepted and not restructured at close; (2) MEDIUM — `docs/guides/data/seed-pipeline.md` content edited by 28.8/28.10 without a date bump, fixed in this commit; (3) LOW — epic BR had no link to the implementation mirror, added. 0 HIGH |

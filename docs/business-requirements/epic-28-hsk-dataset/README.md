@@ -1,6 +1,6 @@
 ---
 purpose: "Epic 28 business requirements — re-tagging the existing HSK corpus to the pack's dataset definition, with every Phase-0 premise re-measured against the tree"
-status: in-progress
+status: completed
 last-verified: 2026-12-14
 type: epic
 ---
@@ -44,7 +44,7 @@ without adding new learning content.
   deferral table): the ~127 grammar patterns → Epic 35 — HSK 1–2 grammar authoring, the 80 radical
   records → EXP-01 — post-v1 content expansion.
 
-**Status:** In Progress — stories 28.1–28.10 implemented and committed; the epic-level acceptance criteria below stay unticked until the Phase 5 epic close.
+**Status:** Completed — stories 28.1–28.10 implemented and committed; the seven epic-level acceptance criteria are ticked below with their measured verifiers (Phase 5 close, 2026-12-14).
 
 **PR:** TBD · **Branch:** `epic-28-hsk-dataset`
 
@@ -251,7 +251,7 @@ ACs plus the phoneme, radical and overlap boundary items.
 
 ## Acceptance Criteria
 
-- [ ] **AC1 — Every HSK 1–2 word resolves to its constituent characters, asserted as coverage over a
+- [x] **AC1 — Every HSK 1–2 word resolves to its constituent characters, asserted as coverage over a
       floor of ≥500.** For the set fixed by 28.1 (1,261 junction rows today: 497 L1 + 764 L2), each word
       either resolves through `WordCharacter` to at least one character or appears on the artifact's
       unresolved list with its count; coverage is reported as a measured number and asserted against the
@@ -259,7 +259,12 @@ ACs plus the phoneme, radical and overlap boundary items.
       _Verify: a coverage check in the verify path, beside the existing FK/pair/sequence checks
       (`verify-pipeline.ts:390-421`, `:674-746`), emits both counts and its verdict against the floor; a
       fixture word with no junction row makes the check report it; the artifact records the run._
-- [ ] **AC2 — Exactly 100 L1–L2 characters carry the writing-subset flag, drawn from a recognition set
+      _Verified: `verify-pipeline.ts` Phase 3 reports `P3: HSK 1-2 word→character coverage` — PASS 16/16,
+      exit 0 — over 1,261 junction rows / 1,244 distinct HSK 1–2 words: **1,244 covered, 0 unlinked, 0
+      unresolved**, asserted against the ≥500 word floor over 21,715 `WordCharacter` rows; the unit
+      fixture (7 tests) returns `ok=false` for an unlinked and for an unresolved word; artifact §28.2,
+      story 28-2 implementation record._
+- [x] **AC2 — Exactly 100 L1–L2 characters carry the writing-subset flag, drawn from a recognition set
       of ≥371 asserted over the 599 labelled characters, and the artifact cites where the list came
       from.** The count and the level membership are already true and guarded
       (`study-tags-seed.test.ts:59-67`); what this AC adds is the citation — the syllabus table, or the
@@ -268,7 +273,13 @@ ACs plus the phoneme, radical and overlap boundary items.
       artifact's source line; the coverage figure reported against the ≥371 floor; the guard test still
       passes unchanged; no character added to or removed from the list unless a transcribed source
       exists._
-- [ ] **AC3 — The Top 200 ranks are dense and unique, and each of the 200 resolves an audio reference
+      _Verified: **100 flags** (100 distinct, 100 at L1–L2 — L1 72 + L2 28) over **599** labelled L1–2
+      characters (300 + 299 of 2,971 `CharacterHskLevel` labels), asserted as a floor of ≥371; the source
+      line is quoted verbatim from `character-tags.json` `derivedFrom` ("DERIVED, not official … Relabel
+      it from the syllabus list when that list is transcribed (epic 36)"); guard test
+      `study-tags-seed.test.ts` 4 tests passed, unchanged; no data-file diff; artifact §28.3–28.4, story
+      28-4 implementation record._
+- [x] **AC3 — The Top 200 ranks are dense and unique, and each of the 200 resolves an audio reference
       through the existing TTS capability.** 200 rows, minimum 1, maximum 200, 200 distinct ranks, no
       null (`Word.casualSpokenRank`, `schema.prisma:460`). The audio half is a resolved reference, not a
       stored one: each ranked word resolves through the unified TTS capability (route key `ttsAudio`,
@@ -277,14 +288,27 @@ ACs plus the phoneme, radical and overlap boundary items.
       and none is added. _Verify: a query over the seeded table for the four rank invariants; the
       artifact's resolution record for all 200 words, naming its assertion mechanism; the derivation
       (`frequencyRank` ordering, not measured speech) restated wherever the count is printed._
-- [ ] **AC4 — All 21 `GrammarPattern` rows carry an HSK level and are queryable by level; the 148 figure
+      _Verified: seeded-table query — 200 non-null ranks, min 1, max 200, 200 distinct (of 10,943 `Word`
+      rows), all 200 ranked words HSK 1–2; mutation fixtures (null rank, duplicate rank) inside
+      `BEGIN … ROLLBACK` each fired the check; **200/200** words resolved through
+      `AudioService.getTtsUrl` → `tts/{hash}.mp3` for `POST /v1/tts` (route-level resolved-reference
+      assertion, default voice `cmn-CN-Wavenet-B`), 0 failures; the derivation line is quoted from
+      `word-tags.json` `derivedFrom`; no `audioAssetUri` column; artifact §28.5–28.6, story 28-6
+      implementation record._
+- [x] **AC4 — All 21 `GrammarPattern` rows carry an HSK level and are queryable by level; the 148 figure
       is withdrawn.** All 21 rows carry `hskLevel` (L1 8 · L2 8 · L3 2 · L4 3 today), and the L1–2 subset
       is reachable through `GET /v1/grammar/patterns` with the additive `hskLevel` filter (route key
       `grammarPatterns`, `packages/shared-constants/src/index.js:61`). No grammar pattern is authored by
       this epic. _Verify: a seed-time assertion that no row has a null level; the filtered request
       returns only the requested level; the unfiltered listing is byte-identical to today's; the
       artifact records 21 and the withdrawal of the 148._
-- [ ] **AC5 — The seed-count gate fails when any of the five counts regresses, proven by a deliberate
+      _Verified: 21 rows — L1 8 · L2 8 · L3 2 · L4 3 — **0 null `hskLevel`** (the seed-time aggregate
+      throws when the null count is > 0), L1–2 = **16**; the unfiltered listing is identical before and
+      after (`UNFILTERED_IDENTICAL = True`); `hskLevel=1` → 8 items and `hskLevel=2` → 8 items
+      (grammar-api + grammar-seed 25 tests, controller unit test 6 tests, all passed); no pattern
+      authored; the 148 withdrawn, deferred to Epic 35; artifact §28.7, story 28-7 implementation
+      record._
+- [x] **AC5 — The seed-count gate fails when any of the five counts regresses, proven by a deliberate
       reduction.** `verify-seed-counts` is reachable from `package.json`, asserts the 59 phonemes, the
       100 writing flags, the 200 ranks, HSK 1–2 coverage and the grammar L1–2 rows, and a fixture that
       reduces one of them produces a non-zero exit. The manifest and the verifier agree on the counts a
@@ -296,7 +320,17 @@ ACs plus the phoneme, radical and overlap boundary items.
       against its three file-representable counts with the two exclusions listed beside it; today the
       script asserts 26 unfiltered table totals, none of them these five (A14), and reads no manifest
       while `content/seed/manifest.json` lacks `grammar-patterns.json` (A15)._
-- [ ] **AC6 — `PinyinPhoneme` holds 21 initials and 38 finals (59 total), reached by adding nine rows;
+      _Verified: `npm run db:verify:counts --workspace=@mandarin/backend` (new packaged script) asserts
+      59 phonemes = 21 initials + 38 finals, 100 writing flags, 200 ranks, HSK 1–2 coverage (1,244
+      covered, floor ≥500, 0 unlinked, 0 unresolved) and 16 grammar L1–2 rows / 0 null levels, and agrees
+      with `content/seed/manifest.json` on `pinyin-phonemes.json` 59, `character-tags.json` 100,
+      `word-tags.json` 200 and `grammar-patterns.json` 21; the negative fixture
+      (`scripts/__tests__/fixtures/verify-seed-counts.reduced.json`, handwritingSubset 99) exits 1 with
+      `❌ Character isHskHandwritingSubset 99 (expected 100, diff -1)`; unit tests 11 passed; the live run
+      exits 1 on the pre-existing `❌ User 12 (expected 2, diff 10)` only — 25/26 table totals ✅; the two
+      filtered counts are excluded as the recorded architect question; artifact §28.10, story 28-10
+      implementation record._
+- [x] **AC6 — `PinyinPhoneme` holds 21 initials and 38 finals (59 total), reached by adding nine rows;
       `io` is absent because it never existed.** The epic's "dropping `io`" is corrected: 18 + 32 = 50 →
       21 + 38 = 59 is a pure addition of nine rows (c, s, z; er, üan, ün, ueng, ê, apical-i). Nothing is
       deleted and nothing is swapped. `PinyinSyllable` parity (2,045 rows today) is **measured by query**
@@ -304,15 +338,32 @@ ACs plus the phoneme, radical and overlap boundary items.
       and on both type totals (21 initials + 38 finals); a presence check per added phoneme; a query
       confirming no `io` row exists (none does today); the syllable parity query and its result; seed and
       manifest agree on 59._
-- [ ] **AC7 — `Character` carries `@@index([frequencyRank])` by migration, and the Core-300 set is a
+      _Verified: `PinyinPhoneme` **59 = 21 initials + 38 finals** (was 50 = 18 + 32), the nine rows
+      `init_c`, `init_s`, `init_z`, `fin_er`, `fin_van`, `fin_vn`, `fin_ueng`, `fin_ecirc`,
+      `fin_apical_i`; `WHERE pinyin = 'io'` → **0** before and after; `PinyinSyllable` **2,045 rows**
+      unchanged (empty diff, measured not regenerated — parity for the nine: c/s/z 85 each; er/üan/ün 5
+      each; -i/ueng/ê 0); manifest `pinyin-phonemes.json` entries 59, sha `ee7a9c6c…`; seed output "9
+      inserted, 0 updated, 50 unchanged"; `pinyin-phonemes-seed.test.ts` 7 tests +
+      `foundations-service.test.ts` (21 initials / 38 finals in the pool payload) passed; artifact §28.8,
+      story 28-8 implementation record._
+- [x] **AC7 — `Character` carries `@@index([frequencyRank])` by migration, and the Core-300 set is a
       query recorded in the verification artifact rather than a table.** _Verify: the migration diff
       names exactly one index and no column change; the artifact holds the query text, its 300 rows and
       the planner's verdict; `Character.frequencyRank` keeps its derivation stated as per-character word
       counts (`build-word-character-junction.ts:186-191`); no new model appears in `schema.prisma`._
+      _Verified: hand-written migration `20261214120000_add_character_frequency_rank_index` holds exactly
+      `CREATE INDEX "Character_frequencyRank_idx" ON "Character"("frequencyRank")` (with the reversal
+      comment; no column, constraint or model), applied in 3,969 ms; `pg_indexes` confirms the btree
+      index; the Core-300 query returned **300** non-null ascending rows (ranks 1..300, `不` rank 1 …
+      `效` rank 300) and `EXPLAIN (ANALYZE, BUFFERS)` chose `Index Scan using
+"Character_frequencyRank_idx"`; the `frequencyRank` derivation restated as per-character word
+      counts; `character-frequency-index.test.ts` 2 tests passed; no new model in `schema.prisma`;
+      artifact §28.9, story 28-9 implementation record._
 
 > D1–D6 were settled by the owner on 2026-12-14, and every AC above states its resolved expectation.
-> None of these boxes is ticked at Phase 1 — a settled decision does not start a story — and none may be
-> ticked before its code is verified.
+> None of these boxes was ticked at Phase 1 — a settled decision does not start a story — and none was
+> ticked before its code was verified; all seven were ticked at the Phase 5 close (2026-12-14), each
+> with its measured `_Verified` clause.
 
 ## Architecture Decisions
 
@@ -592,7 +643,8 @@ not a table.**
   created at Phase 1. Epic 27's mirror was created by its first build commit (story 27.1), not by its BR
   phase, and the only placeholder under `docs/issue-implementation/` is the deferred epic-49 README,
   added by the 2026-12-12 rescope commit — so the mirror opens at Phase 3 with the same ten file names
-  as this directory.
+  as this directory. It now lives at
+  [../../issue-implementation/epic-28-hsk-dataset/](../../issue-implementation/epic-28-hsk-dataset/README.md).
 - **Deferrals and their receivers.** Statuses below use the epic vocabulary (`deferred`); every deferral
   now names a receiver (owner, recorded 2026-12-14), so the deferral register is closed and no item
   remains unassigned.
@@ -611,3 +663,37 @@ not a table.**
 - **Gates at close:** Tier 1 on every story commit; Tier 2 at epic close; the verification artifact under
   `verification-artifacts/` (gitignored, so the committed record is 28.10's implementation); the full
   story set paired one-to-one with the implementation mirror.
+
+## Close criteria, as met (2026-12-14)
+
+- **Ten story pairs exist** — a BR story file and an implementation doc for each of 28.1–28.10 — with
+  their ACs boxed and verifiers named, all ten reporting `completed`; the epic ACs AC1–AC7 are ticked
+  above, each with a measured `_Verified` clause.
+- **Evidence:** `verification-artifacts/epic-28-hsk-dataset.md` holds the queries, results and exit codes
+  for the seven ACs — 1,261 junction rows / 1,244 distinct / 1,244 covered against the ≥500 floor, 100
+  writing flags over 599 labels against the ≥371 floor, 200 dense ranks with 200/200 resolved TTS
+  references, 21 grammar rows / 16 at L1–2, 50 → 59 phonemes with 2,045 syllables unchanged, the
+  `Character_frequencyRank_idx` migration with its Core-300 `EXPLAIN`, and the five-count gate with its
+  negative fixture. The committed record is the ten story implementation docs under
+  [../../issue-implementation/epic-28-hsk-dataset/](../../issue-implementation/epic-28-hsk-dataset/README.md).
+- **Gates:** Tier 1 PASS — `format:check`, `lint` (backend 0 errors; frontend 0 errors / 29 warnings),
+  `lint:css`, `build`, `npm test`, targeted backend unit 2 files / 18 tests + integration 6 files / 42
+  tests, and gate 21 `check:commit-message` (0 findings; 15 checked at the evidence pass, 16 including
+  this close commit). Tier 2 PASS — `test:full` backend
+  66 files / 742 tests and frontend 162 files / 1,226 tests, 0 failed; storybook 40 files / 158 tests plus
+  registry-stories 39 and module-boundaries; page-inventory 20 entries, 18 conform / 2 diverge
+  (`/learn`, `/learn/basic`) and unchanged (`UI: none`); design:lint; backend typecheck; backend-audit
+  (no findings); design-parity; spine-parity; class-catalog (160 classes); solar-parity (25/25);
+  validators (radicals clean, 21 grammar patterns, 55 idioms); closure (0 dangling, 0 cycles);
+  `db:verify:pipeline:phase3` 16/16. Two **pre-existing reds** are recorded and neither comes from this
+  branch: gate 17 `check:load` (only finding — skill `quality-gates-tier-2` 8,440 B against its 6,700 B
+  registry budget) and `db:verify:counts` exit 1 on `❌ User 12 (expected 2, diff 10)` only (25/26 table
+  totals ✅, all five dataset lines ✅, manifest agreement ✅).
+- **Carry-forwards** are written into the receiving files, not only into this record: the ~127 grammar
+  patterns → Epic 35 ([`epic-35.md`](../../planning/epics/epic-35.md), `## Incoming from Epic 28`), the
+  two-speed audio assets and the live-synthesis probe question → Epic 38
+  ([`epic-38.md`](../../planning/epics/epic-38.md), `## Incoming from Epic 28`), radicals 21–100 → EXP-01
+  ([`epics-25-49.md`](../../planning/epics-25-49.md)), and the writing-list transcription → Epic 36
+  (recorded under its `## Incoming from Epic 27`, 2026-12-13). The close carry-forwards — the checksum
+  generator's `entries: 0` defect, the `User` mismatch, the `check:load` red and the `typecheck:scripts`
+  errors — are recorded in the implementation record's `### Carry-forward`.

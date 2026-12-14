@@ -49,7 +49,7 @@ agrees with them wherever a per-file `{entries, sha256}` record can carry the co
 - [x] A negative test reduces one count in a fixture and expects a non-zero exit; the fixture and the
       output are recorded. _Verify: the reduced count, the expected message and the exit code are in the
       artifact._
-      _Verified: `apps/backend/scripts/__tests__/fixtures/verify-seed-counts.reduced.json` reduces `handwritingSubset` to 99; `npm run db:verify:counts --workspace=@mandarin/backend -- --actual scripts/__tests__/fixtures/verify-seed-counts.reduced.json` printed `❌ Character isHskHandwritingSubset 99 (expected 100, diff -1)` and exited 1. Unit tests `verify-seed-counts.test.ts` (10 passed) reduce each of the five counts and a manifest entry._
+      _Verified: `apps/backend/scripts/__tests__/fixtures/verify-seed-counts.reduced.json` reduces `handwritingSubset` to 99; `npm run db:verify:counts --workspace=@mandarin/backend -- --actual scripts/__tests__/fixtures/verify-seed-counts.reduced.json` printed `❌ Character isHskHandwritingSubset 99 (expected 100, diff -1)` and exited 1. Unit tests `verify-seed-counts.test.ts` (11 passed) reduce each of the five counts and a manifest entry._
 - [x] `content/seed/manifest.json` gains a `grammar-patterns.json` entry, and the verifier's counts agree
       with the manifest's entries for the counts a per-file record can carry — the 59 phonemes
       (`pinyin-phonemes.json`), the 100 flags (`character-tags.json`) and the 200 ranks
@@ -129,7 +129,7 @@ Measured on branch `epic-28-hsk-dataset`:
 - **Pre-existing failure (not fixed):** the live run exits 1 solely on `❌ User 12 (expected 2, diff 10)`
   — the Epic 27 carry-forward dev-DB mismatch; all 25 other tables, all five dataset lines and all four
   manifest lines are ✅.
-- **Tests/gates:** `npx vitest run scripts/__tests__/verify-seed-counts.test.ts` → 10 passed;
+- **Tests/gates:** `npx vitest run scripts/__tests__/verify-seed-counts.test.ts` → 11 passed;
   negative fixture run → exit 1 with `❌ Character isHskHandwritingSubset 99 (expected 100, diff -1)`;
   `db:verify:pipeline:phase3` → PASS 16/16; backend typecheck/lint, root format:check, doc links,
   system map, gate liveness, solar parity → see artifact §28.10.

@@ -55,6 +55,9 @@ and the band test.
   (`TTS_STORAGE_PATH`) and the guide records one shared path namespace for on-demand and batch pre-gen
   (`docs/guides/integrations/tts-audio-pipeline.md`). The speed parameter and the asset store are an
   architect question at this epic's BR.
+- Whether a live-synthesis probe is wanted for the Top 200 audio is an open question for this epic's BR:
+  Epic 28's story 28.6 asserted the resolved `POST /v1/tts` reference only (input gate + route, no live
+  synthesis, no billable assets).
 
 ---
 
