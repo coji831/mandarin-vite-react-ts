@@ -14,7 +14,7 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 | A1 Frontend Features | 0 | 8 | 7 | 15 | 15 |
 | A2 Frontend Pages | 18 | 0 | 0 | 18 | 20 |
 | A3 Frontend Shared | 0 | 1 | 10 | 11 | 11 |
-| A4 Backend Modules | 3 | 13 | 0 | 16 | 16 |
+| A4 Backend Modules | 16 | 0 | 0 | 16 | 16 |
 | A5 Backend Shared / Infra | 8 | 0 | 0 | 8 | 8 |
 | A6 Packages | 0 | 0 | 3 | 3 | 3 |
 | A7 Content / Data | 0 | 9 | 0 | 9 | 9 |
@@ -92,26 +92,26 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 
 <a id="a4"></a>
 
-## A4 — Backend Modules (16)  ·  score 3/16 documented · 13 partial · 0 undocumented
+## A4 — Backend Modules (16)  ·  score 16/16 documented · 0 partial · 0 undocumented
 
 | Unit | Code | Doc | Status | Debt | Gate |
 | --- | --- | --- | --- | --- | --- |
 | audio | ✅ | apps/backend/docs/api/tts.md | documented | — | module-boundaries |
 | auth | ✅ | apps/backend/docs/api/auth.md | documented | — | module-boundaries |
-| characters | ✅ | apps/backend/docs/design.md | **partial** ⚠️ design.md line + epic docs; no API spec (api/README.md self-declares this) | — | module-boundaries |
-| chengyu | ✅ | apps/backend/docs/design.md | **partial** ⚠️ design.md line + epic docs; no API spec (api/README.md self-declares this) | — | module-boundaries |
-| foundations | ✅ | apps/backend/docs/design.md | **partial** ⚠️ design.md line + epic docs; no API spec (api/README.md self-declares this) | — | module-boundaries |
-| grammar | ✅ | apps/backend/docs/design.md | **partial** ⚠️ design.md line + epic docs; no API spec (api/README.md self-declares this) | — | module-boundaries |
+| characters | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |
+| chengyu | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |
+| foundations | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |
+| grammar | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |
 | health | ✅ | apps/backend/docs/api/health.md | documented | — | module-boundaries |
-| mnemonics | ✅ | apps/backend/docs/design.md | **partial** ⚠️ design.md line + epic docs; no API spec (api/README.md self-declares this) | — | module-boundaries |
-| phonetic-clusters | ✅ | apps/backend/docs/design.md | **partial** ⚠️ design.md line + epic docs; no API spec (api/README.md self-declares this) | — | module-boundaries |
-| progression | ✅ | apps/backend/docs/design.md | **partial** ⚠️ design.md line + epic docs; no API spec (api/README.md self-declares this) | — | module-boundaries |
-| quiz | ✅ | apps/backend/docs/design.md | **partial** ⚠️ design.md line + epic docs; no API spec (api/README.md self-declares this) | — | module-boundaries |
-| radicals | ✅ | apps/backend/docs/design.md | **partial** ⚠️ design.md line + epic docs; no API spec (api/README.md self-declares this) | — | module-boundaries |
-| readers | ✅ | apps/backend/docs/design.md | **partial** ⚠️ design.md line + epic docs; no API spec (api/README.md self-declares this) | — | module-boundaries |
-| review | ✅ | apps/backend/docs/design.md | **partial** ⚠️ design.md line + epic docs; no API spec (api/README.md self-declares this) | — | module-boundaries |
-| tone-gate | ✅ | apps/backend/docs/design.md | **partial** ⚠️ design.md line + epic docs; no API spec (api/README.md self-declares this) | — | module-boundaries |
-| words | ✅ | apps/backend/docs/design.md | **partial** ⚠️ design.md line + epic docs; no API spec (api/README.md self-declares this) | — | module-boundaries |
+| mnemonics | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |
+| phonetic-clusters | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |
+| progression | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |
+| quiz | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |
+| radicals | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |
+| readers | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |
+| review | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |
+| tone-gate | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |
+| words | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |
 
 <a id="a5"></a>
 
@@ -267,42 +267,29 @@ Priority: (1) shipped + `undocumented` → (2) `partial` with declared gaps → 
 | 27 | readers | A1 | apps/frontend/src/features/readers/docs/design.md | — | — |
 | 28 | review | A1 | apps/frontend/src/features/review/docs/design.md | — | — |
 | 29 | components | A3 | apps/frontend/src/shared/components/README.md | — | — |
-| 30 | characters | A4 | apps/backend/docs/design.md | — | — |
-| 31 | chengyu | A4 | apps/backend/docs/design.md | — | — |
-| 32 | foundations | A4 | apps/backend/docs/design.md | — | — |
-| 33 | grammar | A4 | apps/backend/docs/design.md | — | — |
-| 34 | mnemonics | A4 | apps/backend/docs/design.md | — | — |
-| 35 | phonetic-clusters | A4 | apps/backend/docs/design.md | — | — |
-| 36 | progression | A4 | apps/backend/docs/design.md | — | — |
-| 37 | quiz | A4 | apps/backend/docs/design.md | — | — |
-| 38 | radicals | A4 | apps/backend/docs/design.md | — | — |
-| 39 | readers | A4 | apps/backend/docs/design.md | — | — |
-| 40 | review | A4 | apps/backend/docs/design.md | — | — |
-| 41 | tone-gate | A4 | apps/backend/docs/design.md | — | — |
-| 42 | words | A4 | apps/backend/docs/design.md | — | — |
-| 43 | characters | A7 | docs/guides/data/seed-pipeline.md | — | — |
-| 44 | pinyin | A7 | docs/guides/data/seed-pipeline.md | — | — |
-| 45 | radicals | A7 | docs/guides/data/seed-pipeline.md | — | — |
-| 46 | references | A7 | docs/guides/data/seed-pipeline.md | — | — |
-| 47 | seed | A7 | docs/guides/data/seed-pipeline.md | — | — |
-| 48 | strokes | A7 | docs/guides/data/seed-pipeline.md | — | — |
-| 49 | tones | A7 | docs/guides/data/seed-pipeline.md | — | — |
-| 50 | words | A7 | docs/guides/data/seed-pipeline.md | — | — |
-| 51 | manifest.json | A7 | docs/guides/data/seed-pipeline.md | — | — |
-| 52 | terraform/ | A8 | terraform/README.md | — | — |
-| 53 | .github/workflows/ | A8 | docs/guides/operations/infrastructure.md | — | — |
-| 54 | scripts/ | A9 | gate tables (quality-gates skills) | — | — |
-| 55 | tools/ | A9 | — | — | — |
-| 56 | conventions/api-client | A10 | docs/guides/conventions/api-client.md | — | — |
-| 57 | conventions/backend | A10 | docs/guides/conventions/backend.md | — | — |
-| 58 | conventions/data-import-scripts | A10 | docs/guides/conventions/data-import-scripts.md | — | — |
-| 59 | conventions/frontend | A10 | docs/guides/conventions/frontend.md | — | — |
-| 60 | conventions/naming-standards | A10 | docs/guides/conventions/naming-standards.md | — | — |
-| 61 | conventions/security | A10 | docs/guides/conventions/security.md | — | — |
-| 62 | conventions/state-management | A10 | docs/guides/conventions/state-management.md | — | — |
-| 63 | dev-flow-visualization.html | A10 | docs/guides/dev-flow-visualization.html | — | — |
-| 64 | /learn | A2 | docs/guides/design/page-archetypes.md | — | — |
-| 65 | /learn/basic | A2 | — | — | — |
+| 30 | characters | A7 | docs/guides/data/seed-pipeline.md | — | — |
+| 31 | pinyin | A7 | docs/guides/data/seed-pipeline.md | — | — |
+| 32 | radicals | A7 | docs/guides/data/seed-pipeline.md | — | — |
+| 33 | references | A7 | docs/guides/data/seed-pipeline.md | — | — |
+| 34 | seed | A7 | docs/guides/data/seed-pipeline.md | — | — |
+| 35 | strokes | A7 | docs/guides/data/seed-pipeline.md | — | — |
+| 36 | tones | A7 | docs/guides/data/seed-pipeline.md | — | — |
+| 37 | words | A7 | docs/guides/data/seed-pipeline.md | — | — |
+| 38 | manifest.json | A7 | docs/guides/data/seed-pipeline.md | — | — |
+| 39 | terraform/ | A8 | terraform/README.md | — | — |
+| 40 | .github/workflows/ | A8 | docs/guides/operations/infrastructure.md | — | — |
+| 41 | scripts/ | A9 | gate tables (quality-gates skills) | — | — |
+| 42 | tools/ | A9 | — | — | — |
+| 43 | conventions/api-client | A10 | docs/guides/conventions/api-client.md | — | — |
+| 44 | conventions/backend | A10 | docs/guides/conventions/backend.md | — | — |
+| 45 | conventions/data-import-scripts | A10 | docs/guides/conventions/data-import-scripts.md | — | — |
+| 46 | conventions/frontend | A10 | docs/guides/conventions/frontend.md | — | — |
+| 47 | conventions/naming-standards | A10 | docs/guides/conventions/naming-standards.md | — | — |
+| 48 | conventions/security | A10 | docs/guides/conventions/security.md | — | — |
+| 49 | conventions/state-management | A10 | docs/guides/conventions/state-management.md | — | — |
+| 50 | dev-flow-visualization.html | A10 | docs/guides/dev-flow-visualization.html | — | — |
+| 51 | /learn | A2 | docs/guides/design/page-archetypes.md | — | — |
+| 52 | /learn/basic | A2 | — | — | — |
 
 ## Flags
 
