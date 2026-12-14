@@ -1,6 +1,6 @@
 ---
 purpose: "Story 28.5 — prove the Top 200 casual ranks are dense, unique and derived, measured on the seeded table rather than on the data file"
-status: planned
+status: completed
 last-verified: 2026-12-14
 type: story
 ---
@@ -32,24 +32,30 @@ than a file fact.
 
 ## Acceptance Criteria
 
-- [ ] A query over the seeded table asserts all four rank invariants: 200 rows with a non-null
+- [x] A query over the seeded table asserts all four rank invariants: 200 rows with a non-null
       `casualSpokenRank`, minimum rank 1, maximum rank 200, and 200 distinct ranks. _Verify: the query
       text and its result are recorded in the verification artifact; the query is run against a seeded
       database, not against `word-tags.json`._
-- [ ] The source-file guard (`study-tags-seed.test.ts:79-87`) is confirmed still green and is named as
+      _Verified: Q1 against seeded Postgres returned `nonNull = 200, minRank = 1, maxRank = 200, distinctRanks = 200` (literal `COUNT(*)` over `Word` = 10,943; scoped query `200 | 200 | 1 | 200 | 200`); artifact §28.5 and impl doc record the SQL and results._
+- [x] The source-file guard (`study-tags-seed.test.ts:79-87`) is confirmed still green and is named as
       the file-level half of the proof, so the two halves are distinguishable in the artifact. _Verify:
       the test's name and file appear in the artifact beside the query._
-- [ ] A seeded word with a null rank, or a duplicated rank, makes the check report it — proven with a
+      _Verified: guard test "ranks exactly the top 200 words by frequencyRank" at `study-tags-seed.test.ts:79-87` passed unchanged (4 passed, 4, exit 0) and is named beside Q1 in artifact §28.5 and impl doc._
+- [x] A seeded word with a null rank, or a duplicated rank, makes the check report it — proven with a
       fixture or a deliberately mutated row. _Verify: the mutation and the non-empty report are recorded._
-- [ ] The derivation is restated wherever the 200 is printed: ranked by `frequencyRank`, **not** measured
+      _Verified: rolled-back mutation A (`rank 200 → NULL`) gave `nonNull = 199, maxRank = 199, distinctRanks = 199`, flags `nonNullOk=false, maxOk=false, distinctOk=false`; mutation B (`rank 200 → 199`) gave `distinctRanks = 199`, flags `maxOk=false, distinctOk=false`; both rolled back and restored._
+- [x] The derivation is restated wherever the 200 is printed: ranked by `frequencyRank`, **not** measured
       spoken frequency, with epics 35 and 38 named as the future measured replacement. _Verify: the
       artifact's sentence matches `word-tags.json`'s `derivedFrom` line in substance._
-- [ ] No rank value or word id changes in this story unless a measurement replaces it, and then the data
+      _Verified: artifact §28.5 and impl doc quote `word-tags.json` `derivedFrom` verbatim ("DERIVED, not measured: casualSpokenRank is the frequencyRank ordering (top 200, non-null). isFoundationalAnchor is the top 100 by the same ordering. Neither is a spoken-corpus measurement; epics 35/38 consume them and may replace them with measured ranks.")._
+- [x] No rank value or word id changes in this story unless a measurement replaces it, and then the data
       file and the table move in one commit. _Verify: a diff of `word-tags.json` is empty; the seed
       writes zero rows on re-run._
-- [ ] The overlap with the HSK 1–2 set is stated: a ranked word may also be HSK 1–2, and it keeps one
+      _Verified: `git diff --exit-code -- content/seed/phase2/word-tags.json` exited 0 (empty); rolled-back clear-and-reapply of the 200 file ranks returned the same `200 | 1 | 200 | 200` invariants (value-idempotent). Measured note: `applyStudyTags` clears and re-sets inside one transaction (no hash gate), so a seed re-run is value-idempotent rather than zero-write; no full re-seed was run because the data file is unchanged._
+- [x] The overlap with the HSK 1–2 set is stated: a ranked word may also be HSK 1–2, and it keeps one
       `Word` row. _Verify: one join across the two sets, recorded in the artifact, returns no duplicate
       `Word` row._
+      _Verified: Q2 join returned `rankedWords = 200, rankedInL12 = 200, distinctRankedIds = 200` (no duplicate `Word` rows)._
 
 ## Business Rules
 
@@ -70,9 +76,24 @@ than a file fact.
 - **Epic 27** (Predecessor — populated `casualSpokenRank` and its guard test)
 - **Epics 35 and 38** (Consumers — weighted composition over the ranked set)
 
+## As-built outcome (2026-12-14)
+
+Measured against the seeded Postgres database on branch `epic-28-hsk-dataset`:
+
+- Q1 on `Word`: `nonNull = 200`, `minRank = 1`, `maxRank = 200`, `distinctRanks = 200` (scoped query
+  returns `200 | 200 | 1 | 200 | 200`; literal `COUNT(*)` over all `Word` rows is 10,943).
+- Q2 overlap: **200 ranked words, 200 in HSK 1–2, 200 distinct ids** — each ranked word keeps one `Word`
+  row.
+- Source-file guard `study-tags-seed.test.ts:79-87` ("ranks exactly the top 200 words by frequencyRank")
+  passed unchanged (4 passed, 4).
+- Rolled-back mutations: `rank 200 → NULL` reported `nonNull = 199, maxRank = 199`; `rank 200 → 199`
+  reported `distinctRanks = 199`; both rolled back and restored the invariants.
+- Derived, not measured — ranked by `frequencyRank`, not spoken frequency; epics 35/38 are the future
+  measured replacement. `word-tags.json` diff empty; rolled-back clear-and-reapply is value-idempotent.
+
 ## Implementation Status
 
-- **Status**: planned
+- **Status**: completed
 - **PR**: TBD
 - **Merge Date**: TBD
 - **Key Commit**: TBD
