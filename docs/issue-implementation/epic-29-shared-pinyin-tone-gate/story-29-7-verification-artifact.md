@@ -75,10 +75,10 @@ carries the command and its real exit code; the artifact is never pre-filled.
 
 The artifact is itself the verification record. Planned checks it must capture (not yet run):
 
-| Check                                                      | Result                                  |
-| ---------------------------------------------------------- | --------------------------------------- |
-| Gate-open/closed matrix (both halves)                      | not run — queue half awaits Epics 35/38 |
-| Guest quota evidence (attempt 3 worst case; 4th = 0 calls) | not run (blocked)                       |
-| BM-3 doc assertion (Vitest)                                | not run (blocked)                       |
-| No-fallback test with scorer unavailable                   | not run (blocked)                       |
-| Guidance payload names failing tone pairs                  | not run (blocked)                       |
+| Check                                                      | Result                                                                                                          |
+| ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Gate-open/closed matrix (both halves)                      | not run — queue half awaits Epics 35/38                                                                         |
+| Guest quota evidence (attempt 3 worst case; 4th = 0 calls) | not run (blocked)                                                                                               |
+| BM-3 doc assertion (Vitest)                                | delivered by 29-0 — `apps/backend/scripts/__tests__/bm3-tone-gate-wording.test.ts`, 6 tests passed (2026-12-14) |
+| No-fallback test with scorer unavailable                   | not run (blocked)                                                                                               |
+| Guidance payload names failing tone pairs                  | not run (blocked)                                                                                               |

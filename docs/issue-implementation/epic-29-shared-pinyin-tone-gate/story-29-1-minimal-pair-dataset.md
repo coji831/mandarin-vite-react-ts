@@ -1,6 +1,6 @@
 ---
 purpose: "Implementation spec for story 29.1 — the 20-item minimal-pair drill dataset owned by Epic 29, separate from the 6 sandhi TonePair rows"
-status: completed
+status: in-progress
 last-verified: 2026-12-14
 type: story
 ---
@@ -9,7 +9,7 @@ type: story
 
 > **BR Reference:** [`docs/business-requirements/epic-29-shared-pinyin-tone-gate/story-29-1-minimal-pair-dataset.md`](../../business-requirements/epic-29-shared-pinyin-tone-gate/story-29-1-minimal-pair-dataset.md)
 > **Last Updated:** December 14, 2026
-> **Status:** completed — owner-approved 2026-12-14 (dataset ownership + content authorship)
+> **Status:** in-progress — owner-approved 2026-12-14 (dataset ownership + content authorship); seed file, manifest, model and endpoint landed; remaining: seeded-table count = 20 (AC1) and seed idempotency (AC4) require a seeded test database
 
 ## Technical Scope
 
@@ -135,28 +135,31 @@ manifest, module and HTTP checks ran.
 
 ## Testing Implementation
 
-| Check                                                                                                                      | Result                                                                                                                                              |
-| -------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `npx vitest run scripts/__tests__/tone-gate-drills-seed.test.ts` (+ `verify-seed-counts.test.ts`, `src/modules/tone-gate`) | 5 files, 25 tests passed, exit 0 (2026-12-14)                                                                                                       |
-| Seed-file count guard = 20; no scoring fields (file-shape test)                                                            | pass — `tone-gate-drills-seed.test.ts` (20 items, exact key allowlist, forbidden-key regex, minimal-pair base + tone-mark checks)                   |
-| `TonePair` stays 6 / `content/seed/phase2/tone-pairs.json` diff empty                                                      | pass — guard test pins 6 rows; `git diff -- content/seed/phase2/tone-pairs.json` empty                                                              |
-| Manifest agrees (`tone-gate-drills.json` entries 20 + sha256; existing entries preserved)                                  | pass — guard test checks real manifest entries/sha256; manifest regenerated with `npm run db:checksum --workspace=@mandarin/backend` (exit 0)       |
-| Endpoint returns 20 drills (unit + hermetic HTTP)                                                                          | pass — repository/service/controller tests + `GET /v1/tone-gate/drills` hermetic supertest (200, 20 items)                                          |
-| Idempotent sync: second run inserts 0; `TonePair` stays 6 (DB)                                                             | **skipped** — `tests/integration/tone-gate-seed.test.ts` written; no seeded test DB + `RUN_DB_WRITE_TESTS=1` in this environment                    |
-| `npx prisma validate` / `npx prisma generate` (from `apps/backend`)                                                        | both exit 0 — schema valid; client regenerated v7.8.0                                                                                               |
-| `npm run typecheck --workspace=@mandarin/backend`                                                                          | exit 0                                                                                                                                              |
-| `npm run typecheck:prisma --workspace=@mandarin/backend`                                                                   | exit 2 — pre-existing unrelated failure `prisma/seed.ts(595,50)` (`loadJson<any>` → `CharacterTagsFile`); no new error in ToneGateDrill schema/code |
-| `npm run check:module-boundaries`                                                                                          | exit 0 — shared imports respect direction rule; naming guard clean                                                                                  |
-| `npx vitest run src/nest/guards/__tests__/optional-auth-coverage.test.ts`                                                  | 11 tests passed, exit 0                                                                                                                             |
-| `npm test --workspace=@mandarin/shared-constants`                                                                          | 4 files, 25 tests passed, exit 0                                                                                                                    |
-| `npm run format:check:changed`                                                                                             | exit 0 — every changed file is formatted                                                                                                            |
+| Check                                                                                                                      | Result                                                                                                                                                                                   |
+| -------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npx vitest run scripts/__tests__/tone-gate-drills-seed.test.ts` (+ `verify-seed-counts.test.ts`, `src/modules/tone-gate`) | 5 files, 25 tests passed, exit 0 (2026-12-14)                                                                                                                                            |
+| Seed-file count guard = 20; no scoring fields (file-shape test)                                                            | pass — `tone-gate-drills-seed.test.ts` (20 items, exact key allowlist, forbidden-key regex, minimal-pair base + tone-mark checks)                                                        |
+| `TonePair` stays 6 / `content/seed/phase2/tone-pairs.json` diff empty                                                      | pass — guard test pins 6 rows; `git diff -- content/seed/phase2/tone-pairs.json` empty                                                                                                   |
+| Manifest agrees (`tone-gate-drills.json` entries 20 + sha256; existing entries preserved)                                  | pass — guard test checks real manifest entries/sha256; manifest regenerated with `npm run db:checksum --workspace=@mandarin/backend` (exit 0)                                            |
+| Endpoint returns 20 drills (unit + hermetic HTTP)                                                                          | pass — repository/service/controller tests + `GET /v1/tone-gate/drills` hermetic supertest (200, 20 items)                                                                               |
+| Idempotent sync: second run inserts 0; `TonePair` stays 6 (DB)                                                             | **skipped** — `tests/integration/tone-gate-seed.test.ts` written; no seeded test DB + `RUN_DB_WRITE_TESTS=1` in this environment                                                         |
+| `npx prisma validate` / `npx prisma generate` (from `apps/backend`)                                                        | both exit 0 — schema valid; client regenerated v7.8.0                                                                                                                                    |
+| `npm run typecheck --workspace=@mandarin/backend`                                                                          | exit 0                                                                                                                                                                                   |
+| `npm run typecheck:prisma --workspace=@mandarin/backend`                                                                   | exit 2 — pre-existing unrelated failure `prisma/seed.ts(595,50)` (`loadJson<any>` → `CharacterTagsFile`); no new error in ToneGateDrill schema/code                                      |
+| `npm run check:module-boundaries`                                                                                          | exit 0 — shared imports respect direction rule; naming guard clean                                                                                                                       |
+| `npx vitest run src/nest/guards/__tests__/optional-auth-coverage.test.ts`                                                  | 11 tests passed, exit 0                                                                                                                                                                  |
+| `npm test --workspace=@mandarin/shared-constants`                                                                          | 4 files, 25 tests passed, exit 0                                                                                                                                                         |
+| `npm run format:check:changed`                                                                                             | exit 0 — every changed file is formatted                                                                                                                                                 |
+| Fix pass `684b9b8a`                                                                                                        | drill-migration test (`tone-gate-drill-migration.test.ts`) + pipeline-counting test (`verify-pipeline.test.ts`) added; `verify-seed-counts` header; `/v1/tone-gate/drills` OpenAPI entry |
 
 ## Implementation Status
 
-- **Status**: completed
+- **Status**: in-progress — implementation landed 2026-12-14; remaining: seeded-table count = 20
+  (AC1) and seed idempotency (AC4) await a seeded test database (`RUN_DB_WRITE_TESTS=1`).
 - **PR**: TBD
 - **Merge Date**: TBD
-- **Key Commit**: TBD — `feat(story-29-1): add 20-item tone-gate minimal-pair dataset` (hash backfilled from git history)
+- **Key Commit**: b08577f4 — `feat(story-29-1): add 20-item tone-gate minimal-pair dataset`; fixes
+  `684b9b8a` — `fix(story-29-1): test drill migration and pipeline counting`
 
 > **Note:** PR / Merge Date stay literal `TBD` until the epic ships as one PR; Key Commit is backfilled
 > from git history.

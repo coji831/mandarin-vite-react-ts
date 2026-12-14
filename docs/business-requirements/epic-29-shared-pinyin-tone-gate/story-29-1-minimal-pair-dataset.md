@@ -1,6 +1,6 @@
 ---
 purpose: "Story 29.1 — the 20-item minimal-pair tone-pair drill dataset owned by Epic 29 as inert reference data"
-status: completed
+status: in-progress
 last-verified: 2026-12-14
 type: story
 ---
@@ -34,12 +34,12 @@ syllable; audio reference). The threshold decision is not part of this story (St
 
 ## Acceptance Criteria
 
-- [x] A 20-item minimal-pair drill dataset is authored and seeded through the existing hash-gated seed
+- [ ] A 20-item minimal-pair drill dataset is authored and seeded through the existing hash-gated seed
       pipeline; before this story `TonePair` holds exactly 6 sandhi rows and no tone-pair drill model
       exists. _Verify: count over the seed file and the seeded table = 20; manifest entry present._
-      **2026-12-14:** seed file = 20 rows; `manifest.json` entry = 20 with matching sha256; the DB
-      integration test is written and skipped in this environment (no test DATABASE_URL — see Testing
-      Implementation).
+      **Partially delivered (2026-12-14):** seed file = 20 rows; `manifest.json` entry = 20 with
+      matching sha256; seeded-table count = 20 is **not yet verified** — the DB integration test is
+      written and skipped in this environment (no test DATABASE_URL — see Testing Implementation).
 - [x] Each item carries the two-syllable pair, its tone pattern per syllable, an audio reference, and a
       stable id; it carries **no scoring fields** (per-drill scoring belongs to Epic 31).
       _Verify: file-shape guard test; no pass/fail field in the model._ **2026-12-14:**
@@ -79,7 +79,9 @@ syllable; audio reference). The threshold decision is not part of this story (St
 
 ## Implementation Status
 
-- **Status**: completed
+- **Status**: in-progress — seed file, manifest, model and endpoint landed 2026-12-14; remaining:
+  seeded-table count = 20 (AC1) and seed idempotency (AC4) await a seeded test database.
 - **PR**: TBD
 - **Merge Date**: TBD
-- **Key Commit**: TBD — `feat(story-29-1): add 20-item tone-gate minimal-pair dataset` (hash backfilled from git history)
+- **Key Commit**: b08577f4 — `feat(story-29-1): add 20-item tone-gate minimal-pair dataset`; fixes
+  `684b9b8a` — `fix(story-29-1): test drill migration and pipeline counting`

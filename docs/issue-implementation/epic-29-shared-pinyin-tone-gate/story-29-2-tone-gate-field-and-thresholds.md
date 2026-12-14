@@ -1,6 +1,6 @@
 ---
 purpose: "Implementation spec for story 29.2 — PhaseGate.toneGatePassed/toneGatePassedAt migration, GATE_THRESHOLDS tone-gate constant and shared PhaseGate type alignment"
-status: completed
+status: in-progress
 last-verified: 2026-12-14
 type: story
 ---
@@ -9,7 +9,7 @@ type: story
 
 > **BR Reference:** [`docs/business-requirements/epic-29-shared-pinyin-tone-gate/story-29-2-tone-gate-field-and-thresholds.md`](../../business-requirements/epic-29-shared-pinyin-tone-gate/story-29-2-tone-gate-field-and-thresholds.md)
 > **Last Updated:** December 14, 2026
-> **Status:** completed — owner-approved threshold 2026-12-14
+> **Status:** in-progress — owner-approved threshold 2026-12-14; schema, migration, threshold constant and shared type landed; remaining: migration apply and existing-row default verification (AC1) await a test database
 
 ## Technical Scope
 
@@ -20,7 +20,7 @@ No route and no client change.
 Measured 2026-12-14 (before this story's additive fields): Prisma `PhaseGate`
 (`apps/backend/prisma/schema.prisma:273`) has `userId @unique`, `track String?`, phase fields and
 retention fields — no tone-gate field. The shared `PhaseGate` interface
-(`packages/shared-types/src/index.ts:13-35`) has neither `track` nor a tone-gate field.
+(`packages/shared-types/src/index.ts:13-49`) has neither `track` nor a tone-gate field.
 `GATE_THRESHOLDS` (`apps/backend/src/config/gate-thresholds.ts`) holds six phase-gate constants and
 no tone-gate key.
 
@@ -79,7 +79,7 @@ packages/shared-types PhaseGate  ──consumed by──►  frontend + backend 
 ## Technical Challenges & Solutions
 
 **Problem:** the shared `PhaseGate` type has drifted from Prisma — Prisma has `track`
-(`schema.prisma:279`) while `packages/shared-types/src/index.ts:13-35` does not, and neither has a
+(`schema.prisma:279`) while `packages/shared-types/src/index.ts:13-49` does not, and neither has a
 tone-gate field. **Solution:** Story 29.2 aligns the shared type additively (`track`,
 `toneGatePassed`, optional timestamp) so the gate field and the track field the router uses share one
 shape without fixture churn.
@@ -128,10 +128,11 @@ an environment with a test database.
 
 ## Implementation Status
 
-- **Status**: completed
+- **Status**: in-progress — implementation landed 2026-12-14; remaining: migration apply and the
+  existing-row default check (AC1) await a test database.
 - **PR**: TBD
 - **Merge Date**: TBD
-- **Key Commit**: TBD — `feat(story-29-2): add toneGatePassed field and tone-gate thresholds` (hash backfilled from git history)
+- **Key Commit**: a5d1cbcf — `feat(story-29-2): add toneGatePassed field and tone-gate thresholds`
 
 > **Note:** PR / Merge Date stay literal `TBD` until the epic ships as one PR; Key Commit is backfilled
 > from git history.
