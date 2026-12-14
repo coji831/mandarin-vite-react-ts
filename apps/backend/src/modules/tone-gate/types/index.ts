@@ -22,3 +22,8 @@ export interface ToneGateDrillDto {
   /** Reference audio for the prompt. */
   audioRef: string;
 }
+
+/** Status response for `GET /v1/tone-gate/status` — no scores exposed. */
+export interface ToneGateStatusDto {
+  passed: boolean;
+}

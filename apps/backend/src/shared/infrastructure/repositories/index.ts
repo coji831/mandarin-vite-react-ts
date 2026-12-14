@@ -4,3 +4,4 @@
  */
 
 export { WordRepository } from "./WordRepository.js";
+export { ToneGatePassRepository } from "./ToneGatePassRepository.js";

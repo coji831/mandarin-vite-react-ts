@@ -170,6 +170,15 @@ const OPTIONAL_AUTH_ROUTES: OptionalAuthRouteRow[] = [
   },
   {
     verb: "GET",
+    path: "/v1/tone-gate/status",
+    handler: "src/modules/tone-gate/nest/tone-gate-nest.controller.ts#getStatus",
+    guestBehaviour:
+      "`{ passed: false }` unless the server-signed HttpOnly `toneGateToken` cookie verifies; registered callers read `PhaseGate.toneGatePassed`",
+    reaches:
+      "ToneGateService.getStatusForRegisteredUser → ToneGatePassRepository.isToneGatePassed (registered branch only); guest branch verifies the cookie with no DB read",
+  },
+  {
+    verb: "GET",
     path: "/v1/readers/passages",
     handler: "src/modules/readers/nest/readers-nest.controller.ts#listPassages",
     guestBehaviour:

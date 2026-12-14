@@ -17,10 +17,11 @@ import { SharedModule } from "../shared/shared.module.js";
 import { AuthGuard } from "./auth-guard.js";
 import { OptionalAuthGuard } from "./optional-auth.guard.js";
 import { RequireAuthGuard } from "./require-auth.guard.js";
+import { RequireToneGateGuard } from "./require-tone-gate.guard.js";
 
 @Module({
   imports: [SharedModule],
-  providers: [AuthGuard, OptionalAuthGuard, RequireAuthGuard],
-  exports: [SharedModule, AuthGuard, OptionalAuthGuard, RequireAuthGuard],
+  providers: [AuthGuard, OptionalAuthGuard, RequireAuthGuard, RequireToneGateGuard],
+  exports: [SharedModule, AuthGuard, OptionalAuthGuard, RequireAuthGuard, RequireToneGateGuard],
 })
 export class GuardsModule {}
