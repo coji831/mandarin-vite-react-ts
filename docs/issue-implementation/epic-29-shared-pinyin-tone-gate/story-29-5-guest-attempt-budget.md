@@ -83,7 +83,7 @@ Constant names come from Epic 34's quota API at implementation.
 - [x] Data source (static JSON vs Postgres/API) matches the backing service/repository code — no quota
       store exists in the tree today; quota counters are planned in Epic 34
 - [x] All relative markdown links resolve
-- [x] Last Updated / Last Update date is current (same commit as the edit) — 2026-12-14
+- [x] Last Updated / Last Update date is current (same commit as the edit) — 2026-12-14; re-verified 2026-12-15 (Epic 27–30 reconciliation pass — date still current)
 
 ## Testing Implementation
 

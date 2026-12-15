@@ -113,7 +113,7 @@ guidance payload carries failing pair id + pair text + tone pattern (AC4).
 - [x] Data source (static JSON vs Postgres/API) matches the backing service/repository code — the pass
       is written to Postgres `PhaseGate`; scoring comes from Epic 31's seam (unbuilt)
 - [x] All relative markdown links resolve
-- [x] Last Updated / Last Update date is current (same commit as the edit) — 2026-12-14
+- [x] Last Updated / Last Update date is current (same commit as the edit) — 2026-12-14; re-verified 2026-12-15 (Epic 27–30 reconciliation pass — date still current)
 
 ## Testing Implementation
 

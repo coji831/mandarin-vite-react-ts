@@ -137,7 +137,7 @@ Re-verified 2026-12-14 after the review fixes:
       `prisma` and the seed file holds 6 rows
 - [x] All relative markdown links resolve. Re-verified 2026-12-14: `npm run check:doc-links` exit 0
       (0 new breaks; no Epic 29 entry in `.github/doc-links-baseline.json`)
-- [x] Last Updated / Last Update date is current (same commit as the edit) — 2026-12-14
+- [x] Last Updated / Last Update date is current (same commit as the edit) — 2026-12-14; re-verified 2026-12-15 (Epic 27–30 reconciliation pass — date still current)
 
 ## Testing Implementation
 

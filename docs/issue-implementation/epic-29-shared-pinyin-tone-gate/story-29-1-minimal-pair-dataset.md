@@ -135,7 +135,7 @@ reachable DB + `RUN_DB_WRITE_TESTS=1`) passed 1/1. Extracted practice:
       `ToneGateRepository.findAllDrills` behind `ToneGateService.getDrills`; the 6-row `TonePair` read
       via Prisma by `FoundationsService.getPinyinTonesPool`
 - [x] All relative markdown links resolve
-- [x] Last Updated / Last Update date is current (same commit as the edit) — 2026-12-14
+- [x] Last Updated / Last Update date is current (same commit as the edit) — 2026-12-14; re-verified 2026-12-15 (Epic 27–30 reconciliation pass — date still current)
 
 ## Testing Implementation
 
