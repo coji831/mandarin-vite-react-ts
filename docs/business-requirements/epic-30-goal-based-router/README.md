@@ -234,11 +234,11 @@ M2 structure, plus a Slice 0 documentation story:
   and types + exhaustive 36-row table test; `610cd825`), 30.2 (`in-progress` — storage migration,
   shared type, OpenAPI; Q4 approved 2026-12-15, option A1; `7c769956`; migration apply/row check
   pending on Neon), 30.3 (`in-progress` — goal-router backend API through
-  `LearnerTrackService.setTrack(..., "goal_router")`; `49989efd`; opt-in DB integration test not
-  executed), 30.4 (`in-progress` — guest and session-boundary semantics; Q5 approved 2026-12-15,
-  option (a); `e4a73209`; AC5 DB evidence pending), 30.5 (`in-progress` — goal-router wizard surface
-  at `/learn/goal-router`; `1c384706`; design gate owner-approved 2026-12-15; M2 preview real sample
-  and post-gate link unticked).
+  `LearnerTrackService.setTrack(..., "goal_router")`; `49989efd`, fix `ed7210bd`; opt-in DB
+  integration test not executed), 30.4 (`in-progress` — guest and session-boundary semantics; Q5
+  approved 2026-12-15, option (a); `e4a73209`, fix `b00fa4d5`; AC4 DB evidence pending), 30.5
+  (`in-progress` — goal-router wizard surface at `/learn/goal-router`; `1c384706`, fix `f5582d20`;
+  design gate owner-approved 2026-12-15; M2 preview real sample and post-gate link unticked).
 - **Slice 2 — M2 Blocked slice (preview, gate integration, verification):** 30.6 (`planned` — blocked
   on Epics 35/38 exposing preview providers; M1 seam `useLoopPreviews` returns null), 30.7 (`planned`
   — blocked on Story 29-6 `/learn/tone-gate` and real pass state from 29-3/29-5, themselves blocked
@@ -371,24 +371,29 @@ only when verified against shipped code.
    architect's design brief, and the 12 premise corrections in `docs/planning/epics/epic-30.md`
    (Story 30.0). **Completed 2026-12-15.**
 2. M1 — decision matrix, shared constants and types + exhaustive 36-row table test (Story 30.1).
-   **Completed 2026-12-15 (`610cd825`) — shared constants 5 files / 42 tests passed.**
+   **Completed 2026-12-15 (`610cd825`) — shared constants 5 files / 42 tests passed; shared types
+   narrowed to closed unions in fix `ed7210bd` (2026-12-15).**
 3. M1 — storage migration, shared type and OpenAPI for the phase-gate payload + proposed goal-router
    endpoints (Story 30.2). **In Progress 2026-12-15 (`7c769956`) — schema, hand-written migration,
    OpenAPI `PhaseGate` schema and contract tests landed; migration apply + row check pending on Neon
    (no authorized test DB).**
 4. M1 — goal-router backend API calling `LearnerTrackService.setTrack(userId, track, "goal_router")`
    as the sole writer (single transaction, history row, same-value no-op) (Story 30.3). **In Progress
-   2026-12-15 (`49989efd`) — module + `POST /v1/goal-router/decisions` landed; backend 84 files / 861
-   tests passed; opt-in DB integration test not executed.**
+   2026-12-15 (`49989efd`, fix `ed7210bd`) — module + `POST /v1/goal-router/decisions` landed; fix
+   removed dead `GoalAnswerDto` and tightened `GoalProfile` / shared unions; shared-types tsc,
+   backend typecheck/lint and backend unit 84 files / 861 tests passed; opt-in DB integration test
+   not executed.**
 5. M1 — guest and session-boundary semantics: session-local guest choice + sign-in handoff; registered
-   read path via `GET /v1/progression/phase-gate` (Story 30.4). **In Progress 2026-12-15 (`e4a73209`)
-   — storage/handoff/read-path tests pass (frontend 167 files / 1266 tests); AC5 DB evidence
-   pending.**
+   read path via `GET /v1/progression/phase-gate` (Story 30.4). **In Progress 2026-12-15 (`e4a73209`,
+   fix `b00fa4d5`) — storage/handoff/read-path tests pass (targeted 8 files / 53 tests; frontend 169
+   files / 1274 tests); handoff gated on matching draft, key cleared after any successful server
+   write, auth return path kept; AC4 DB evidence pending.**
 6. M1 — goal-router wizard surface at `/learn/goal-router` (four steps, `Step N of 4`, "not sure"
    option, certification-gated syllabus field, confirm/commit; preview step wired to a provider seam
    with an honest `EmptyState`; page-inventory entry when the route lands) (Story 30.5). **In
-   Progress 2026-12-15 (`1c384706`) — wizard surface landed; design gate owner-approved 2026-12-15;
-   AC1–AC8 verified; preview real sample blocked (30.6); post-gate link blocked (30.7).**
+   Progress 2026-12-15 (`1c384706`, fix `f5582d20`) — wizard surface landed; barrel trimmed and hook
+   tests added; design gate owner-approved 2026-12-15; AC1–AC8 verified; preview real sample blocked
+   (30.6); post-gate link blocked (30.7); browser capture pending Story 30.8.**
 7. M2 — preview-both-loops provider seam + real sample of both loops (Story 30.6). **Planned —
    blocked on Epics 35/38.**
 8. M2 — post-gate flow wiring (router link to `/learn/tone-gate`, gate pass → router; no guard on the
@@ -509,17 +514,23 @@ only when verified against shipped code.
   points at the shared Neon dev branch; 30-5's M2 AC pending); 30-6…30-8 are `planned` (M2 blocked on
   Epics 35/38 and Story 29-6; and 29-3/29-5 → 34 → 31 → Q11). The 12 owner decisions were approved
   2026-12-15 (owner: "approve with the recommendation"); the Phase 2 design gate was owner-approved
-  2026-12-15. Epic close waits for M2.
-- **M1 verification record (reported by engineers, 2026-12-15).** Shared constants 5 files / 42 tests
-  passed; backend full unit 84 files / 861 tests passed; backend typecheck/lint/build passed; root
-  typecheck passed; frontend build passed; frontend full suite 167 files / 1266 tests passed;
+  2026-12-15. The M1 implementation review was REJECTED with 9 findings (1 HIGH, 2 MEDIUM, 6 LOW),
+  all resolved in the same-day fix commits `ed7210bd`, `b00fa4d5`, `f5582d20` (see the
+  [implementation README](../../issue-implementation/epic-30-goal-based-router/README.md)
+  `## Code Review Outcome`). Epic close waits for M2.
+- **M1 verification record (reported by engineers after the 2026-12-15 fix pass).** Shared constants
+  5 files / 42 tests passed; shared-types tsc passed; backend typecheck/lint passed; backend full
+  unit 84 files / 861 tests passed; frontend targeted tests 8 files / 53 tests passed; frontend full
+  suite 169 files / 1274 tests passed; frontend build passed; eslint on touched files reported 0;
   `format:check` passed; `design:lint` passed (0 findings); `design-audit:foundation` PASS;
-  `design-audit` 271 errors / 394 warnings / 665 findings identical to pre-change baseline (0 new);
+  `design-audit` full run 271 errors / 394 warnings / 665 findings identical to the pre-existing
+  baseline (no goal-router findings; pre-existing `GuestUpsell` heading warning at line 45);
   `check:page-inventory` PASS (21 entries, 19 conforms, 2 existing diverges);
-  `check:registry-stories` PASS (39 shared components); `check:module-boundaries` PASS;
-  `check:dead-css` PASS. **Skipped honestly:** DB migration not applied to Neon;
+  `check:module-boundaries` PASS; `check:registry-stories` PASS (39 shared components).
+  **Skipped honestly:** DB migration not applied to Neon;
   `tests/integration/goal-router.test.ts` not executed (no authorized test DB); `test-storybook` not
-  run (no shared component/story changes).
+  run (no shared component/story changes); design-gate post-implementation browser capture of
+  `/learn/goal-router` remains pending for Story 30.8.
 - **Tooling.** Tests are Vitest (the repo is Vitest-only); DB write tests are opt-in
   (`RUN_DB_WRITE_TESTS=1`).
 - **Template.** This BR follows

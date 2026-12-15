@@ -11,8 +11,10 @@ type: story
 > **Last Updated:** December 15, 2026
 > **Status:** in-progress — schema, hand-written migration SQL, OpenAPI `PhaseGate` payload and
 > contract tests landed 2026-12-15 (`7c769956`; endpoint OpenAPI docs completed in `49989efd`);
-> migration apply + existing-row check pending on the Neon dev branch (no authorized test DB —
-> `.env.local` points at the shared Neon dev branch)
+> shared-type `syllabusPreference` narrowed in fix `ed7210bd` (2026-12-15); shared-types tsc,
+> backend typecheck/lint and backend unit 84 files / 861 tests passed; migration apply +
+> existing-row check pending on the Neon dev branch (no authorized test DB — `.env.local` points at
+> the shared Neon dev branch)
 
 ## Technical Scope
 
@@ -41,7 +43,9 @@ carries `track String?` (`:279`), `weeklyStudyHours Int?` (`:282`), `syllabusPre
   / `User` untouched)
 - `apps/backend/src/modules/goal-router/__tests__/goal-router-openapi.test.ts` — **NEW**: OpenAPI
   contract test (PhaseGate schema + GET/PUT refs; goal-router endpoint assertions added in 30-3)
-- `packages/shared-types/src/index.ts` — update: optional `PhaseGate` fields (landed in 30.1 commit)
+- `packages/shared-types/src/index.ts` — update: optional `PhaseGate` fields (landed in 30.1 commit);
+  fix `ed7210bd` narrows `PhaseGate.syllabusPreference` to `GoalSyllabusPreference | null`
+  (`"2025"`)
 - `apps/backend/src/shared/docs/openapi.yaml` — update: `PhaseGate` schema + GET/PUT 200 refs;
   `POST /v1/goal-router/decisions` documented in 30-3 (`:3148`); preview endpoint remains M2
 - no seed-count change — columns only, no new table (`EXPECTED_TABLE_COUNTS` unchanged)
@@ -112,25 +116,28 @@ responses reference it; the goal-router decision endpoint is documented in 30.3.
 
 Verification (2026-12-15):
 
-| Check                                                                   | Result                                                                                                             |
-| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Backend full unit suite (includes migration + OpenAPI contract tests)   | 84 files / 861 tests passed (engineer gate, 2026-12-15)                                                            |
-| Schema + migration assertion test (`goal-router-fields-migration.test`) | pass — five nullable columns (`Int?` / `String?`), additive-only SQL, commented reversal, `track`/`User` untouched |
-| OpenAPI contract test (`goal-router-openapi.test.ts`)                   | pass — `PhaseGate` schema + GET/PUT refs; goal-router endpoint assertions (added in 30-3)                          |
-| Shared type alignment typecheck                                         | pass — root `npm run typecheck` passed (engineer gate)                                                             |
-| Backend typecheck / lint / build                                        | pass — backend typecheck/lint/build passed (engineer gate)                                                         |
-| Migration apply + existing-row check on the Neon dev branch (opt-in)    | **skipped** — no authorized test DB; `.env.local` points at the shared Neon dev branch; pending                    |
-| `EXPECTED_TABLE_COUNTS` ripple                                          | none — columns only, no new table                                                                                  |
+| Check                                                                   | Result                                                                                                                 |
+| ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Backend full unit suite (includes migration + OpenAPI contract tests)   | 84 files / 861 tests passed (engineer gate after fix, 2026-12-15)                                                      |
+| Schema + migration assertion test (`goal-router-fields-migration.test`) | pass — five nullable columns (`Int?` / `String?`), additive-only SQL, commented reversal, `track`/`User` untouched     |
+| OpenAPI contract test (`goal-router-openapi.test.ts`)                   | pass — `PhaseGate` schema + GET/PUT refs; goal-router endpoint assertions (added in 30-3)                              |
+| Shared type alignment typecheck                                         | pass — root `npm run typecheck` passed; shared-types tsc passed after fix `ed7210bd` (engineer gate)                   |
+| Backend typecheck / lint                                                | passed (engineer gate after fix, 2026-12-15)                                                                           |
+| Migration apply + existing-row check on the Neon dev branch (opt-in)    | **skipped** — no authorized test DB; `.env.local` points at the shared Neon dev branch; migration not applied; pending |
+| `EXPECTED_TABLE_COUNTS` ripple                                          | none — columns only, no new table                                                                                      |
 
 ## Implementation Status
 
-- **Status**: in-progress — implementation landed 2026-12-15; schema/migration/OpenAPI/type checks
-  pass; migration apply + existing-row query on the Neon dev branch are pending (still no authorized
-  test DB — `.env.local` points at the shared Neon dev branch)
+- **Status**: in-progress — implementation landed 2026-12-15 (`7c769956`); shared-type narrowing
+  in fix `ed7210bd` (2026-12-15); schema/migration/OpenAPI/type checks pass (shared-types tsc,
+  backend typecheck/lint and backend unit 84 files / 861 tests passed); migration apply +
+  existing-row query on the Neon dev branch are pending (still no authorized test DB — `.env.local`
+  points at the shared Neon dev branch)
 - **PR**: TBD
 - **Merge Date**: TBD
 - **Key Commit**: 7c769956 — `feat(story-30-2): add goal-router PhaseGate migration and OpenAPI`
-  (goal-router endpoint OpenAPI documentation completed in 49989efd, Story 30-3)
+  (goal-router endpoint OpenAPI documentation completed in 49989efd, Story 30-3; shared-type
+  narrowing in fix `ed7210bd`, 2026-12-15)
 
 > **Note:** PR / Merge Date stay literal `TBD` until the epic ships as one PR; Key Commit is backfilled
 > from git history.

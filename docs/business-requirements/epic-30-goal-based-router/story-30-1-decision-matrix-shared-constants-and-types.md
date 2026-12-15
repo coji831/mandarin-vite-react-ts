@@ -66,7 +66,12 @@ on Epic 27's constants (`LEARNING_TRACKS`, `TRACK_SOURCES`, `isLearningTrack`).
       `isPhaseGate` stays backward-compatible. _Verify: typecheck + existing fixtures._
       **2026-12-15:** implemented — `LearningTrack`, `GoalObjective`, `GoalHorizon`,
       `HandwritingTolerance`, `GoalAnswers`, `GoalDecision`, `GoalDecisionResponse` and optional
-      `PhaseGate` fields in `packages/shared-types/src/index.ts`; root typecheck passed.
+      `PhaseGate` fields in `packages/shared-types/src/index.ts`; root typecheck passed. **Fix pass
+      (`ed7210bd`, 2026-12-15):** added closed union `GoalSyllabusPreference = "2025"` and narrowed
+      `GoalAnswers.syllabusPreference`, `GoalDecision.syllabusPreference` and
+      `PhaseGate.syllabusPreference` to it; `GoalProfile` in `LearnerTrackRepository` uses the
+      shared union types; frontend `normalizeSyllabusPreference` (`b00fa4d5`) narrows the
+      shared-constants string to the closed union.
 - [x] The module consumes the landed Epic 27 constants (`LEARNING_TRACKS`, `TRACK_SOURCES`,
       `isLearningTrack`) and introduces no new track value. _Verify: code review + test._
       **2026-12-15:** verified — `goal-router.js` imports `LEARNING_TRACKS` (and `HSK_SYLLABUSES`);
@@ -102,7 +107,11 @@ on Epic 27's constants (`LEARNING_TRACKS`, `TRACK_SOURCES`, `isLearningTrack`).
 
 - **Status**: completed — decision matrix, shared constants and typed shared fields landed 2026-12-15;
   36-row table test (30 `standard_hsk`, 6 `fast_casual`), not-sure/syllabus rules and validation
-  negatives verified by the shared-constants suite (5 files / 42 tests passed); root typecheck passed
+  negatives verified by the shared-constants suite (5 files / 42 tests passed); shared-types tsc,
+  backend typecheck/lint and backend unit (84 files / 861 tests) passed after the fix pass; root
+  typecheck passed; shared types narrowed in `ed7210bd` (2026-12-15)
 - **PR**: TBD
 - **Merge Date**: TBD
 - **Key Commit**: 610cd825 — `feat(story-30-1): add goal-router decision matrix and shared types`
+  (types tightened in fix `ed7210bd` — `fix(story-30-3): tighten goal-router types and remove dead
+export`; frontend narrowing in fix `b00fa4d5`)

@@ -56,7 +56,10 @@ story is **M1**, unblocked for implementation (Q4 and Q8 approved 2026-12-15).
 - [x] The shared `PhaseGate` type fields (from 30.1) match the migrated columns; `isPhaseGate` is
       unchanged so existing fixtures stay valid. _Verify: typecheck + tests._ **2026-12-15:**
       verified — shared type optional fields match the five columns; `isPhaseGate` unchanged; root
-      typecheck and existing fixtures pass.
+      typecheck and existing fixtures pass. **Fix pass (`ed7210bd`, 2026-12-15):** shared-type
+      `syllabusPreference` narrowed to `GoalSyllabusPreference | null` (`"2025"`), matching the
+      approved closed set; shared-types tsc and backend typecheck/lint passed; backend unit 84 files
+      / 861 tests passed.
 - [x] OpenAPI documents the `GET /v1/progression/phase-gate` returned fields (currently a bare
       `type: object` at `openapi.yaml:637-638`, with `track` and `toneGatePassed` undocumented) and
       the proposed goal-router endpoints once implemented (30.3/30.6). _Verify: OpenAPI schema +
@@ -92,10 +95,12 @@ story is **M1**, unblocked for implementation (Q4 and Q8 approved 2026-12-15).
 ## Implementation Status
 
 - **Status**: in-progress — schema, hand-written migration SQL, OpenAPI `PhaseGate` payload and
-  contract tests landed 2026-12-15 (backend 84 files / 861 tests passed); migration apply and
-  existing-row check on the Neon dev branch are pending (no authorized test DB — `.env.local` points
-  at the shared Neon dev branch); AC1/AC2 remain unticked for that reason
+  contract tests landed 2026-12-15 (backend 84 files / 861 tests passed; shared-types tsc and
+  backend typecheck/lint passed after fix `ed7210bd`); migration apply and existing-row check on
+  the Neon dev branch are pending (no authorized test DB — `.env.local` points at the shared Neon
+  dev branch); AC1/AC2 remain unticked for that reason
 - **PR**: TBD
 - **Merge Date**: TBD
 - **Key Commit**: 7c769956 — `feat(story-30-2): add goal-router PhaseGate migration and OpenAPI`
-  (goal-router endpoint OpenAPI documentation completed in 49989efd, Story 30-3)
+  (goal-router endpoint OpenAPI documentation completed in 49989efd, Story 30-3; shared-type
+  narrowing in fix `ed7210bd`, 2026-12-15)

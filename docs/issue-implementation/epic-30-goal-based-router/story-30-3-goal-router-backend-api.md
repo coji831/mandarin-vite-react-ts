@@ -10,9 +10,10 @@ type: story
 > **BR Reference:** [`docs/business-requirements/epic-30-goal-based-router/story-30-3-goal-router-backend-api.md`](../../business-requirements/epic-30-goal-based-router/story-30-3-goal-router-backend-api.md)
 > **Last Updated:** December 15, 2026
 > **Status:** in-progress — goal-router module and `POST /v1/goal-router/decisions` landed
-> 2026-12-15 (`49989efd`); backend full unit 84 files / 861 tests passed; opt-in DB integration test
-> written but not executed (no authorized test DB — `.env.local` points at the shared Neon dev
-> branch)
+> 2026-12-15 (`49989efd`); types tightened and dead export removed 2026-12-15 (`ed7210bd`);
+> shared-types tsc, backend typecheck/lint and backend full unit 84 files / 861 tests passed;
+> opt-in DB integration test written but not executed (no authorized test DB — `.env.local` points
+> at the shared Neon dev branch)
 
 ## Technical Scope
 
@@ -35,16 +36,19 @@ signature; `goalProfile` requires source `'goal_router'` at `:54-55`);
 **Files:**
 
 - `apps/backend/src/modules/goal-router/services/GoalRouterService.ts` — **NEW**: validate,
-  recompute via shared `decideGoal`, call `LearnerTrackService.setTrack(..., GOAL_ROUTER, goalProfile)`,
-  map the response
+  recompute via shared `decideGoal`, narrow `syllabusPreference` via `toSyllabusPreferenceOrNull`
+  (fix `ed7210bd`), call
+  `LearnerTrackService.setTrack(..., GOAL_ROUTER, goalProfile)`, map the response
 - `apps/backend/src/modules/goal-router/nest/goal-router-nest.controller.ts` — **NEW**:
   `@Controller("v1/goal-router")` + `@Post("decisions")` (`@HttpCode(200)`,
   `@UseGuards(RequireAuthGuard)`); 400 `VALIDATION_ERROR` / 500 `UPDATE_FAILED`
 - `apps/backend/src/modules/goal-router/nest/goal-router.module.ts` — **NEW**: imports `GuardsModule`
   - `ProgressionModule`, provides `GoalRouterService` via `useFactory` + `@Inject(LearnerTrackService)`
-- `apps/backend/src/modules/goal-router/types/index.ts` — **NEW**: `GoalAnswerDto`,
-  `GoalDecisionResponseDto`, `GoalAnswersValidationError`
-- `apps/backend/src/modules/goal-router/index.ts` — **NEW**: barrel exports (service, types)
+- `apps/backend/src/modules/goal-router/types/index.ts` — **NEW**: `GoalDecisionResponseDto`,
+  `GoalAnswersValidationError`; dead `GoalAnswerDto` removed in fix `ed7210bd`
+- `apps/backend/src/modules/goal-router/index.ts` — **NEW**: barrel exports (`GoalRouterService`,
+  `GoalAnswersValidationError`, `GoalDecisionResponseDto`; dead `GoalAnswerDto` removed in fix
+  `ed7210bd`)
 - `apps/backend/src/modules/progression/index.ts` — update: export `LearnerTrackService` and
   `GoalProfile` (`:24-25`)
 - `apps/backend/src/modules/progression/services/LearnerTrackService.ts` — update: optional
@@ -52,7 +56,12 @@ signature; `goalProfile` requires source `'goal_router'` at `:54-55`);
   write
 - `apps/backend/src/modules/progression/repositories/LearnerTrackRepository.ts` — update: optional
   `GoalProfile` upserted in the same `prisma.$transaction`; a same-track re-run upserts goal fields
-  only and appends no history row
+  only and appends no history row; fix `ed7210bd` types `GoalProfile` fields with the shared union
+  types (`GoalObjective`, `GoalHorizon`, `HandwritingTolerance`, `GoalSyllabusPreference`)
+- `packages/shared-types/src/index.ts` — update (fix `ed7210bd`): closed
+  `GoalSyllabusPreference = "2025"` union applied to `GoalAnswers`, `GoalDecision` and `PhaseGate`
+- `apps/backend/src/modules/progression/services/__tests__/LearnerTrackService.test.ts` — update
+  (fix `ed7210bd`): typed `GoalProfile` fixtures
 - `packages/shared-constants/src/index.js`, `index.d.ts` — update:
   `ROUTE_PATTERNS.goalRouterDecisions = "/v1/goal-router/decisions"`
 - `apps/backend/src/shared/docs/openapi.yaml` — update: `GoalRouterDecisionRequest` /
@@ -135,6 +144,16 @@ integration test is written at `apps/backend/tests/integration/goal-router.test.
 `RUN_DB_WRITE_TESTS=1`) but was **not executed**; AC3 remains unticked and the story stays
 `in-progress` until it runs.
 
+**Problem (fix `ed7210bd`):** the goal profile and shared types carried loose `string` fields, the
+backend goal-router types/barrel exported a dead `GoalAnswerDto`, and the `it.each` title
+hard-coded "everyday" while interpolating all three answers. **Solution:** added
+`GoalSyllabusPreference = "2025"` and narrowed `GoalAnswers` / `GoalDecision` / `PhaseGate` /
+`GoalProfile` to closed union types; `GoalRouterService` maps the decision syllabus through
+`toSyllabusPreferenceOrNull`; removed `GoalAnswerDto`; corrected the `it.each` title to
+`"recomputes %s/%s/%s → %s with %i hours"`. `GoalRouterService.test.ts` has **9 `it` blocks
+expanding to 14 test cases**. Shared-types tsc, backend typecheck/lint and backend unit 84 files /
+861 tests passed.
+
 ### Doc Truth-Check
 
 - [x] Endpoints match `ROUTE_PATTERNS` in `packages/shared-constants/src/index.js` (path + verb copied
@@ -155,25 +174,28 @@ integration test is written at `apps/backend/tests/integration/goal-router.test.
 
 Verification (2026-12-15):
 
-| Check                                                                                         | Result                                                                                                                  |
-| --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| Backend full unit suite (`npm test --workspace=@mandarin/backend`)                            | 84 files / 861 tests passed (engineer gate, 2026-12-15)                                                                 |
-| Unit tests: validation, recompute, syllabus rule, not-sure, client-track ignored              | pass — `GoalRouterService.test.ts` (8 tests) + controller HTTP tests                                                    |
-| Same-value re-run → `changed: false`, no history row; goal fields upsert                      | pass — `LearnerTrackRepository.test.ts` + `GoalRouterService.test.ts`                                                   |
-| Guest auth rejection / invalid token                                                          | pass — 401 `AUTH_REQUIRED` / 403 `INVALID_TOKEN`, no write (hermetic HTTP tests)                                        |
-| Module wiring (`LearnerTrackService` reachable)                                               | pass — `goal-router.module.test.ts`; progression barrel exports `LearnerTrackService` + `GoalProfile`                   |
-| OpenAPI contract (path matches `ROUTE_PATTERNS`, schemas, closed option sets)                 | pass — `goal-router-openapi.test.ts`                                                                                    |
-| Backend typecheck / lint / build; root typecheck                                              | pass (engineer gate, 2026-12-15)                                                                                        |
-| DB integration test (opt-in `RUN_DB_WRITE_TESTS=1`) — `tests/integration/goal-router.test.ts` | **not executed** — no authorized test DB; `.env.local` points at the shared Neon dev branch; written and gated, pending |
+| Check                                                                                         | Result                                                                                                                                                 |
+| --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Shared-types tsc                                                                              | passed (engineer gate after fix, 2026-12-15)                                                                                                           |
+| Backend typecheck / lint                                                                      | passed (engineer gate after fix, 2026-12-15)                                                                                                           |
+| Backend full unit suite (`npm test --workspace=@mandarin/backend`)                            | 84 files / 861 tests passed (engineer gate after fix, 2026-12-15)                                                                                      |
+| Unit tests: validation, recompute, syllabus rule, not-sure, client-track ignored              | pass — `GoalRouterService.test.ts` (9 `it` blocks / 14 test cases) + controller HTTP tests                                                             |
+| Same-value re-run → `changed: false`, no history row; goal fields upsert                      | pass — `LearnerTrackRepository.test.ts` + `GoalRouterService.test.ts`                                                                                  |
+| Guest auth rejection / invalid token                                                          | pass — 401 `AUTH_REQUIRED` / 403 `INVALID_TOKEN`, no write (hermetic HTTP tests)                                                                       |
+| Module wiring (`LearnerTrackService` reachable)                                               | pass — `goal-router.module.test.ts`; progression barrel exports `LearnerTrackService` + `GoalProfile`                                                  |
+| OpenAPI contract (path matches `ROUTE_PATTERNS`, schemas, closed option sets)                 | pass — `goal-router-openapi.test.ts`                                                                                                                   |
+| DB integration test (opt-in `RUN_DB_WRITE_TESTS=1`) — `tests/integration/goal-router.test.ts` | **not executed** — no authorized test DB; `.env.local` points at the shared Neon dev branch; migration not applied to Neon; written and gated, pending |
 
 ## Implementation Status
 
-- **Status**: in-progress — implementation landed 2026-12-15; unit/controller/module/HTTP and
-  OpenAPI tests pass; the opt-in DB integration test is written but not executed (no authorized test
-  DB). AC3 remains unticked for that reason.
+- **Status**: in-progress — implementation landed 2026-12-15 (`49989efd`); types tightened and dead
+  export removed in fix `ed7210bd` (2026-12-15); unit/controller/module/HTTP and OpenAPI tests pass
+  (backend 84 files / 861 tests); the opt-in DB integration test is written but not executed (no
+  authorized test DB; migration not applied to Neon). AC3 remains unticked for that reason.
 - **PR**: TBD
 - **Merge Date**: TBD
 - **Key Commit**: 49989efd — `feat(story-30-3): add goal-router decisions API`
+  (fix: `ed7210bd` — `fix(story-30-3): tighten goal-router types and remove dead export`)
 
 > **Note:** PR / Merge Date stay literal `TBD` until the epic ships as one PR; Key Commit is backfilled
 > from git history.

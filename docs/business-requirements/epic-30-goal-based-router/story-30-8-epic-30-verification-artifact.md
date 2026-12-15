@@ -84,8 +84,9 @@ post-gate evidence requires 30.6/30.7. Epic close waits for M2; no verification 
 ## Implementation Status
 
 - **Status**: planned — partially M1, fully M2. M1 landed 2026-12-15 (30-1 completed; 30-2…30-5
-  in-progress — opt-in DB verification pending); no Epic 30 verification artifact has been written
-  yet.
+  in-progress — opt-in DB verification pending); the M1 fix pass (`ed7210bd`, `b00fa4d5`,
+  `f5582d20`) and the design-gate post-implementation browser capture of `/learn/goal-router` remain
+  to be recorded in Story 30.8; no Epic 30 verification artifact has been written yet.
 - **PR**: TBD
 - **Merge Date**: TBD
 - **Key Commit**: TBD

@@ -54,7 +54,11 @@ this story is **M1**, unblocked for implementation (Q8) and green on Epic 27's l
       `"2025"`), and rejects unknown values with a structured validation error. _Verify: unit + HTTP
       tests._ **2026-12-15:** verified — `GoalRouterService.test.ts` + controller HTTP tests cover
       validation, recompute, syllabus rule, a client-provided `track` being ignored, and 400
-      `VALIDATION_ERROR` (`"Failed to validate goal answers"`); passed.
+      `VALIDATION_ERROR` (`"Failed to validate goal answers"`); passed. **Fix pass (`ed7210bd`,
+      2026-12-15):** dead `GoalAnswerDto` export removed; `GoalSyllabusPreference = "2025"` and
+      closed union types applied to `GoalProfile` / response mapping; `it.each` title corrected;
+      `GoalRouterService.test.ts` has 9 `it` blocks expanding to 14 test cases; shared-types tsc,
+      backend typecheck/lint and backend unit (84 files / 861 tests) passed.
 - [ ] The write goes through
       `LearnerTrackService.setTrack(userId, track, TRACK_SOURCES.GOAL_ROUTER, goalProfile)` — the
       only track writer — in the single `prisma.$transaction` that upserts `PhaseGate` (track + goal
@@ -106,9 +110,11 @@ this story is **M1**, unblocked for implementation (Q8) and green on Epic 27's l
 ## Implementation Status
 
 - **Status**: in-progress — goal-router module and `POST /v1/goal-router/decisions` landed 2026-12-15
-  (backend 84 files / 861 tests passed); opt-in DB integration test written
-  (`apps/backend/tests/integration/goal-router.test.ts`) but not executed — no authorized test DB
-  (`.env.local` points at the shared Neon dev branch); AC3 remains unticked for that reason
+  (`49989efd`), types tightened and dead export removed 2026-12-15 (`ed7210bd`); shared-types tsc,
+  backend typecheck/lint and backend unit 84 files / 861 tests passed; opt-in DB integration test
+  written (`apps/backend/tests/integration/goal-router.test.ts`) but not executed — no authorized
+  test DB (`.env.local` points at the shared Neon dev branch); AC3 remains unticked for that reason
 - **PR**: TBD
 - **Merge Date**: TBD
 - **Key Commit**: 49989efd — `feat(story-30-3): add goal-router decisions API`
+  (fix: `ed7210bd` — `fix(story-30-3): tighten goal-router types and remove dead export`)

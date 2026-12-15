@@ -10,8 +10,11 @@ type: story
 > **BR Reference:** [`docs/business-requirements/epic-30-goal-based-router/story-30-5-goal-router-wizard-surface.md`](../../business-requirements/epic-30-goal-based-router/story-30-5-goal-router-wizard-surface.md)
 > **Last Updated:** December 15, 2026
 > **Status:** in-progress — M1 wizard surface landed at `/learn/goal-router` 2026-12-15
-> (`1c384706`); design gate owner-approved 2026-12-15; AC1–AC8 verified by code/tests; AC9 (M2
-> preview content 30.6 + `/learn/tone-gate` link 30.7) remains unticked
+> (`1c384706`); handoff/return-path fixes and hook tests 2026-12-15 (`b00fa4d5`, `f5582d20`);
+> design gate owner-approved 2026-12-15; AC1–AC8 verified by code/tests (targeted 8 files / 53
+> tests; frontend full suite 169 files / 1274 tests); AC9 (M2 preview content 30.6 +
+> `/learn/tone-gate` link 30.7) remains unticked; design-gate post-implementation browser capture
+> pending Story 30.8; `apps/frontend/src/features/goal-router/docs/design.md` does not exist
 
 ## Technical Scope
 
@@ -35,6 +38,8 @@ Measured 2026-12-15 (after landing): `.github/component-registry.json` has 46 co
   diverges) with **2** wizard entries (`/learn/foundations` and `/learn/goal-router`);
   `apps/frontend/src/shared/constants/paths.ts` has `learn_goal_router` (`:32,56`);
   `apps/frontend/src/features/` has **16** features including `goal-router`.
+  `apps/frontend/src/features/goal-router/docs/design.md` **does not exist** (verified 2026-12-15 —
+  no `docs/` folder in the feature; the design record is the Epic 30 design spec).
 
 **Files:**
 
@@ -47,15 +52,25 @@ Measured 2026-12-15 (after landing): `.github/component-registry.json` has 46 co
   display-only summary (`Box variant="card"`) + read-only preview panel / honest `EmptyState`
 - `apps/frontend/src/features/goal-router/components/GoalRouterCommitArea.tsx` — **NEW**: commit CTA,
   inline error + retry (`role="alert"`), guest saved + `GuestUpsell`, authenticated handoff,
-  registered success confirmation
+  registered success confirmation; fix `b00fa4d5` gates the handoff on `handoffChoice` and passes
+  `state={{ from: learn_goal_router }}` to `GuestUpsell`
 - `apps/frontend/src/features/goal-router/components/index.ts` — **NEW**: component barrel
 - `apps/frontend/src/features/goal-router/constants/steps.ts` — **NEW**: step copy/options/helper
   text/CTA labels; `constants/index.ts` — update: re-export
 - `apps/frontend/src/features/goal-router/hooks/useGoalRouter.ts` — **NEW**: four-step state machine,
-  display decision, registered submit/guest commit/handoff/retry, focus management, prefill
+  display decision, registered submit/guest commit/handoff/retry, focus management, prefill; fix
+  `b00fa4d5` gates handoff on `draftMatchesChoice`, clears `pinyinpal.goalRouter.v1` after any
+  successful server write, and opens on step 4 when an authenticated visitor returns with a
+  matching local choice
 - `apps/frontend/src/features/goal-router/hooks/useLoopPreviews.ts` — **NEW**: M1 preview seam
   (both previews `null`, no network call); `hooks/index.ts`
-- `apps/frontend/src/features/goal-router/index.ts` — update: export the new surface/hooks/constants
+- `apps/frontend/src/features/goal-router/index.ts` — **update**: feature barrel trimmed in fix
+  `f5582d20` to `GoalRouterWizard`, the storage helpers (`GOAL_ROUTER_STORAGE_KEY`,
+  `readGuestGoalChoice`, `saveGuestGoalChoice`), guest/handoff copy constants and
+  `studyHoursHelperText` (consumer-facing surface actually used by the page and tests)
+- `apps/frontend/src/shared/components/GuestUpsell/GuestUpsell.tsx` — update (fix `b00fa4d5`):
+  optional router `state` forwarded to `navigate(to, { state })`; `.github/component-registry.json`
+  description updated
 - `apps/frontend/src/pages/learn/goal-router/GoalRouterPage.tsx` — **NEW**: thin route container
   (no guard)
 - `apps/frontend/src/router/LearnRoutes.tsx` — update: route `goal-router` → `GoalRouterPage` (`:54`)
@@ -66,7 +81,16 @@ Measured 2026-12-15 (after landing): `.github/component-registry.json` has 46 co
   `focus`, `rail: collapsed`, `topbar: recessed`, `PageShell`/`wizard`/`default`/`PageHeader`,
   `conforms`)
 - `apps/frontend/src/features/goal-router/components/__tests__/GoalRouterWizard.integration.test.tsx`
-  — **NEW**: RTL integration tests over all steps/states
+  — **NEW**: RTL integration tests over all steps/states; fixes `b00fa4d5`/`f5582d20` add register
+  return path, immediate handoff offer and edited-draft commit coverage
+- `apps/frontend/src/features/goal-router/hooks/__tests__/useGoalRouter.test.tsx` — **NEW** (fix
+  `f5582d20`): edited-draft branch and handoff retry target
+- `apps/frontend/src/features/goal-router/hooks/__tests__/useLoopPreviews.test.ts` — **NEW** (fix
+  `f5582d20`): both previews `null` with no network call
+- `apps/frontend/src/shared/components/GuestUpsell/__tests__/GuestUpsell.test.tsx` — update: router
+  `state` forwarding
+- `apps/frontend/src/pages/__tests__/RegisterPage.test.tsx` — update: return to
+  `/learn/goal-router` for `from: /learn/goal-router`
 - `apps/frontend/src/router/__tests__/LearnRoutes.goalRouter.test.tsx` — **NEW**: route test (guest
 
 * registered, no guard)
@@ -93,8 +117,12 @@ Measured 2026-12-15 (after landing): `.github/component-registry.json` has 46 co
 
 Back is `Button variant="ghost"`; the confirm CTA is the only commit; the preview step never POSTs.
 Guests commit to `pinyinpal.goalRouter.v1` only and see `Saved on this device — sign in to save your
-track` + `GuestUpsell`; an authenticated visitor with a device-local choice sees the handoff
-`Box variant="card"` + `Save my choice`; registered success replaces the CTA with a confirmation
+track` + `GuestUpsell` (register CTA passes `state={{ from: learn_goal_router }}`; the shared
+component forwards optional router `state`); an authenticated visitor with a device-local choice
+sees the handoff `Box variant="card"` + `Save my choice` — offered immediately on step 4 on return
+when the draft matches the local choice, and only while the draft still matches it (an edited draft
+commits as a normal registered write and clears the local key after success); registered success
+replaces the CTA with a confirmation
 `Box variant="pass"` (focus target, `Back to dashboard` link); failures show inline
 `Box variant="error"` (`role="alert"`) + `Try again`.
 
@@ -127,7 +155,8 @@ aria-atomic="true"`); focus moves to the feature focus anchor on step change (ne
   `RadioGroup`; colour never the sole signal; keyboard operable; 320px reflow; touch targets sized;
   one saturated primary fill per step.
 - Storybook: shared-component stories only (no page/feature story; 39 shared components pass
-  `check:registry-stories` unchanged).
+  `check:registry-stories` unchanged). **Fix pass:** `GuestUpsell`'s registry description now notes
+  the optional `to` and router location `state` override.
 - No client-side authority: display/prefill from the shared matrix only; commit is server-validated.
 
 ## Architecture Integration
@@ -168,7 +197,23 @@ endpoint exists (M2, Story 30.6).
 **Problem:** the design gate's deliverable required a post-implementation browser capture of the
 running app at `/learn/goal-router` (steps/states). **Solution (honest deferral):** this pass records
 the implementation + test evidence; browser captures of the running surface remain for the Story
-30.8 verification artifact (M2) — not claimed here.
+30.8 verification artifact (M2) — not claimed here. **Still pending after the fix pass (2026-12-15).**
+
+**Problem (fix `b00fa4d5`):** an authenticated learner returning with a device-local choice had to
+re-answer steps 1–3; editing answers still surfaced the stale handoff; a normal registered commit
+left `pinyinpal.goalRouter.v1` behind; and `GuestUpsell` could not carry the register return path.
+**Solution:** `useGoalRouter` initialises on step 4 (or moves there once auth resolves) when the
+draft matches the local choice; `handoffChoice` is non-null only while authenticated, local choice
+present and `draftMatchesChoice(draft, localChoice)`; `clearGuestGoalChoice()` runs after any
+successful server write; `GuestUpsell` accepts optional `state` and `GoalRouterCommitArea` passes
+`{ from: "/learn/goal-router" }`. Covered by `useGoalRouter.test.tsx`, the wizard integration tests,
+`GuestUpsell.test.tsx` and `RegisterPage.test.tsx`.
+
+**Problem (fix `f5582d20`):** the feature barrel re-exported internal step copy, prop/result types
+and hooks, and the hook/preview seam lacked focused tests. **Solution:** the barrel now exports only
+the consumer-facing surface (`GoalRouterWizard`, storage helpers, guest/handoff copy constants,
+`studyHoursHelperText`); added `useGoalRouter.test.tsx` and `useLoopPreviews.test.ts` plus the
+integration cases above.
 
 ### Doc Truth-Check
 
@@ -190,29 +235,38 @@ the implementation + test evidence; browser captures of the running surface rema
 
 Verification (2026-12-15):
 
-| Check                                                              | Result                                                                                                                                                                        |
-| ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Frontend full suite (`npm test --workspace=@mandarin/frontend`)    | 167 files / 1266 tests passed (engineer gate, 2026-12-15)                                                                                                                     |
-| RTL integration + a11y tests cover the surface state matrix        | pass — `GoalRouterWizard.integration.test.tsx` (steps 1–4, preview/no-write, commit/retry, guest/handoff, no guard); `pages.a11y.test.tsx` auto-includes `/learn/goal-router` |
-| `npm run check:page-inventory`                                     | PASS — 21 entries (19 conforms, 2 existing diverges: `/learn`, `/learn/basic`); `/learn/goal-router` conforms                                                                 |
-| `npm run check:registry-stories`                                   | PASS — 39 shared components (46 registry total); no shared component/story change                                                                                             |
-| Route test (`LearnRoutes.goalRouter.test.tsx`)                     | pass — route constant `/learn/goal-router`; renders for guest and registered; no guard/redirect                                                                               |
-| Preview/back paths: no decision POST, no storage write             | pass — RTL test asserts zero POSTs and no local write                                                                                                                         |
-| Confirm CTA: one POST, double-submit guarded, errors never advance | pass — single POST; `submittingRef` guard; 400/500 → inline alert + `Try again` retry; guest local failure + handoff failure retry; focus moves to confirmation               |
-| `npm run design:lint` / `design-audit:foundation` / `design-audit` | design:lint passed (0 findings); design-audit:foundation PASS; design-audit 271 errors / 394 warnings / 665 findings identical to pre-change baseline (0 new)                 |
-| `npm run check:module-boundaries` / `check:dead-css`               | PASS (engineer gate)                                                                                                                                                          |
-| Frontend build / root typecheck / format:check                     | passed (engineer gate)                                                                                                                                                        |
-| `test-storybook`                                                   | **not run** — no shared component/story changes (Vitest-only repo; `test-storybook` optional)                                                                                 |
-| Browser capture of the running surface at `/learn/goal-router`     | **pending** — Story 30.8 verification artifact                                                                                                                                |
+| Check                                                              | Result                                                                                                                                                                                                                                      |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Frontend targeted tests (8 files)                                  | 8 files / 53 tests passed (engineer gate after fix, 2026-12-15)                                                                                                                                                                             |
+| Frontend full suite (`npm test --workspace=@mandarin/frontend`)    | 169 files / 1274 tests passed (engineer gate after fix, 2026-12-15)                                                                                                                                                                         |
+| RTL integration + a11y tests cover the surface state matrix        | pass — `GoalRouterWizard.integration.test.tsx` (steps 1–4, preview/no-write, commit/retry, guest/handoff, register return path, immediate handoff, edited-draft commit, no guard); `pages.a11y.test.tsx` auto-includes `/learn/goal-router` |
+| Hook tests (`useGoalRouter.test.tsx`, `useLoopPreviews.test.ts`)   | pass — 2 hook tests (`useGoalRouter`) + 1 test (`useLoopPreviews`: both `null`, no network call)                                                                                                                                            |
+| GuestUpsell / RegisterPage tests                                   | pass — state forwarding in `GuestUpsell.test.tsx`; RegisterPage returns to `/learn/goal-router` for `from`                                                                                                                                  |
+| `npm run check:page-inventory`                                     | PASS — 21 entries (19 conforms, 2 existing diverges: `/learn`, `/learn/basic`); `/learn/goal-router` conforms                                                                                                                               |
+| `npm run check:registry-stories`                                   | PASS — 39 shared components (46 registry total); no shared component/story change (GuestUpsell registry description updated)                                                                                                                |
+| Route test (`LearnRoutes.goalRouter.test.tsx`)                     | pass — route constant `/learn/goal-router`; renders for guest and registered; no guard/redirect                                                                                                                                             |
+| Preview/back paths: no decision POST, no storage write             | pass — RTL test asserts zero POSTs and no local write                                                                                                                                                                                       |
+| Confirm CTA: one POST, double-submit guarded, errors never advance | pass — single POST; `submittingRef` guard; 400/500 → inline alert + `Try again` retry; guest local failure + handoff failure retry; focus moves to confirmation                                                                             |
+| `npm run design:lint` / `design-audit:foundation` / `design-audit` | design:lint 0 findings; design-audit:foundation PASS; design-audit full run 271 errors / 394 warnings / 665 findings pre-existing baseline (no goal-router findings; pre-existing GuestUpsell heading warning line 45)                      |
+| `npm run check:module-boundaries`                                  | PASS (engineer gate)                                                                                                                                                                                                                        |
+| Frontend build / eslint touched files / format:check               | build passed; eslint on touched files 0; format:check passed (engineer gate, 2026-12-15)                                                                                                                                                    |
+| Shared-types tsc / backend typecheck / lint / backend unit         | shared-types tsc passed; backend typecheck/lint passed; backend unit 84 files / 861 tests passed (engineer gate, 2026-12-15)                                                                                                                |
+| `test-storybook`                                                   | **not run** — no shared component/story changes (Vitest-only repo; `test-storybook` optional)                                                                                                                                               |
+| Browser capture of the running surface at `/learn/goal-router`     | **pending** — design-gate post-implementation browser capture remains for Story 30.8 verification artifact                                                                                                                                  |
 
 ## Implementation Status
 
-- **Status**: in-progress — M1 wizard surface landed 2026-12-15; design gate owner-approved
-  2026-12-15; AC1–AC8 verified by code/tests; AC9 (M2 preview content + tone-gate link) remains
-  unticked; browser capture pending Story 30.8.
+- **Status**: in-progress — M1 wizard surface landed 2026-12-15 (`1c384706`); handoff/return-path
+  fixes and hook tests landed 2026-12-15 (`b00fa4d5`, `f5582d20`); design gate owner-approved
+  2026-12-15; AC1–AC8 verified by code/tests (targeted 8 files / 53 tests; full suite 169 files /
+  1274 tests); AC9 (M2 preview content + tone-gate link) remains unticked; design-gate
+  post-implementation browser capture pending Story 30.8;
+  `apps/frontend/src/features/goal-router/docs/design.md` does not exist.
 - **PR**: TBD
 - **Merge Date**: TBD
 - **Key Commit**: 1c384706 — `feat(story-30-5): add goal-router wizard surface`
+  (fixes: `b00fa4d5` — `fix(story-30-4): gate handoff on draft and keep auth return path`;
+  `f5582d20` — `fix(story-30-5): trim goal-router barrel and cover fixes with tests`)
 
 > **Note:** PR / Merge Date stay literal `TBD` until the epic ships as one PR; Key Commit is backfilled
 > from git history.
