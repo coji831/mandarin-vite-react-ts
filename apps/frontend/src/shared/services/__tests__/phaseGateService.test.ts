@@ -93,6 +93,28 @@ describe("fetchPhaseGate — cache key per identity class", () => {
     expect(localStorage.getItem("phaseGate:user")).toBeNull();
   });
 
+  it("preserves the goal-router PhaseGate fields through the one GET path (Story 30-4)", async () => {
+    const goalRouterGate = {
+      ...USER_GATE,
+      track: "standard_hsk",
+      weeklyStudyHours: 7,
+      syllabusPreference: "2025",
+      goalObjective: "certification",
+      goalHorizon: "within_3m",
+      handwritingTolerance: "want",
+    };
+    localStorage.setItem("accessToken", USER_TOKEN);
+    server.use(http.get(PHASE_GATE_URL, () => HttpResponse.json(goalRouterGate)));
+
+    const gate = await fetchPhaseGate();
+
+    expect(gate).toEqual(goalRouterGate);
+    expect(gate.track).toBe("standard_hsk");
+    expect(gate.weeklyStudyHours).toBe(7);
+    expect(gate.syllabusPreference).toBe("2025");
+    expect(JSON.parse(localStorage.getItem("phaseGate:user")!)).toEqual(goalRouterGate);
+  });
+
   it("caches a logged-in response under `phaseGate:user` only", async () => {
     localStorage.setItem("accessToken", USER_TOKEN);
     server.use(http.get(PHASE_GATE_URL, () => HttpResponse.json(USER_GATE)));
