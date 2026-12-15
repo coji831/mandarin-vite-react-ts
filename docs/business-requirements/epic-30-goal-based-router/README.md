@@ -515,9 +515,12 @@ only when verified against shipped code.
   Epics 35/38 and Story 29-6; and 29-3/29-5 → 34 → 31 → Q11). The 12 owner decisions were approved
   2026-12-15 (owner: "approve with the recommendation"); the Phase 2 design gate was owner-approved
   2026-12-15. The M1 implementation review was REJECTED with 9 findings (1 HIGH, 2 MEDIUM, 6 LOW),
-  all resolved in the same-day fix commits `ed7210bd`, `b00fa4d5`, `f5582d20` (see the
+  all resolved in the same-day fix commits `ed7210bd`, `b00fa4d5`, `f5582d20`, with docs fix
+  `f48affb7`; the M1 fix re-review returned **APPROVED** (9/9 prior findings PASS, 0 HIGH,
+  0 MEDIUM, 2 new LOW — one doc wording fixed in the docs follow-up commit, one optional
+  `GuestGoalChoice.syllabusPreference` typing note carried forward). See the
   [implementation README](../../issue-implementation/epic-30-goal-based-router/README.md)
-  `## Code Review Outcome`). Epic close waits for M2.
+  `## Code Review Outcome`. Epic close waits for M2.
 - **M1 verification record (reported by engineers after the 2026-12-15 fix pass).** Shared constants
   5 files / 42 tests passed; shared-types tsc passed; backend typecheck/lint passed; backend full
   unit 84 files / 861 tests passed; frontend targeted tests 8 files / 53 tests passed; frontend full
@@ -529,8 +532,9 @@ only when verified against shipped code.
   `check:module-boundaries` PASS; `check:registry-stories` PASS (39 shared components).
   **Skipped honestly:** DB migration not applied to Neon;
   `tests/integration/goal-router.test.ts` not executed (no authorized test DB); `test-storybook` not
-  run (no shared component/story changes); design-gate post-implementation browser capture of
-  `/learn/goal-router` remains pending for Story 30.8.
+  run (shared component `GuestUpsell` changed in `b00fa4d5` — optional `state` prop + registry
+  description — while no shared story file changed); design-gate post-implementation browser
+  capture of `/learn/goal-router` remains pending for Story 30.8.
 - **Tooling.** Tests are Vitest (the repo is Vitest-only); DB write tests are opt-in
   (`RUN_DB_WRITE_TESTS=1`).
 - **Template.** This BR follows
