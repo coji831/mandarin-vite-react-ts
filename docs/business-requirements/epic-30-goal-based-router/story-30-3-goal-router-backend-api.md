@@ -1,6 +1,6 @@
 ---
 purpose: "Story 30.3 — the goal-router backend API: validate and recompute the decision, write through LearnerTrackService.setTrack with source goal_router in one transaction, history row, same-value no-op"
-status: in-progress
+status: completed
 last-verified: 2026-12-15
 type: story
 ---
@@ -59,17 +59,20 @@ this story is **M1**, unblocked for implementation (Q8) and green on Epic 27's l
       closed union types applied to `GoalProfile` / response mapping; `it.each` title corrected;
       `GoalRouterService.test.ts` has 9 `it` blocks expanding to 14 test cases; shared-types tsc,
       backend typecheck/lint and backend unit (84 files / 861 tests) passed.
-- [ ] The write goes through
+- [x] The write goes through
       `LearnerTrackService.setTrack(userId, track, TRACK_SOURCES.GOAL_ROUTER, goalProfile)` — the
       only track writer — in the single `prisma.$transaction` that upserts `PhaseGate` (track + goal
       fields) and inserts
       `LearnerTrackHistory`; the history row has `source = "goal_router"` and `previousTrack = null`
       for a first choice. _Verify: unit test + DB integration test (opt-in `RUN_DB_WRITE_TESTS=1`)._
-      **2026-12-15 (partial):** code implemented and unit-tested (repository/service tests assert the
-      explicit `TRACK_SOURCES.GOAL_ROUTER` source, goal fields in the same transaction, and the
-      history payload); the opt-in DB integration test
-      `apps/backend/tests/integration/goal-router.test.ts` was written but **not executed** — no
-      authorized test DB (`.env.local` points at the shared Neon dev branch).
+      **Verified against the Neon dev branch (2026-12-15):** code implemented and unit-tested
+      (repository/service tests assert the explicit `TRACK_SOURCES.GOAL_ROUTER` source, goal fields
+      in the same transaction, and the history payload); the opt-in DB integration test
+      `apps/backend/tests/integration/goal-router.test.ts` ran with `RUN_DB_WRITE_TESTS=1` and passed
+      4/4 — first commit writes track + all five goal fields and one `goal_router` history row
+      (`previousTrack = null`), a same-track re-run updates goal fields with no history row, a real
+      switch appends a second `goal_router` row with `previousTrack`, and "not sure" stores
+      `goalObjective = "not_sure"` with `track = "standard_hsk"`; synthetic test rows cleaned up.
 - [x] A same-value re-run returns `{ changed: false }` and appends no history row; the goal fields
       still upsert. _Verify: test._ **2026-12-15:** verified —
       `LearnerTrackRepository.test.ts` (goal fields upserted, no history row) and
@@ -109,11 +112,11 @@ this story is **M1**, unblocked for implementation (Q8) and green on Epic 27's l
 
 ## Implementation Status
 
-- **Status**: in-progress — goal-router module and `POST /v1/goal-router/decisions` landed 2026-12-15
+- **Status**: completed — goal-router module and `POST /v1/goal-router/decisions` landed 2026-12-15
   (`49989efd`), types tightened and dead export removed 2026-12-15 (`ed7210bd`); shared-types tsc,
   backend typecheck/lint and backend unit 84 files / 861 tests passed; opt-in DB integration test
-  written (`apps/backend/tests/integration/goal-router.test.ts`) but not executed — no authorized
-  test DB (`.env.local` points at the shared Neon dev branch); AC3 remains unticked for that reason
+  `apps/backend/tests/integration/goal-router.test.ts` passed 4/4 against the Neon dev branch
+  2026-12-15 (`RUN_DB_WRITE_TESTS=1`; synthetic rows cleaned up)
 - **PR**: TBD
 - **Merge Date**: TBD
 - **Key Commit**: 49989efd — `feat(story-30-3): add goal-router decisions API`
