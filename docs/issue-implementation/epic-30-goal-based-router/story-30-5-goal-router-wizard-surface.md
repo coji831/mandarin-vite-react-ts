@@ -261,7 +261,9 @@ Verification (2026-12-15):
   2026-12-15; AC1–AC8 verified by code/tests (targeted 8 files / 53 tests; full suite 169 files /
   1274 tests); AC9 (M2 preview content + tone-gate link) remains unticked; design-gate
   post-implementation browser capture pending Story 30.8;
-  `apps/frontend/src/features/goal-router/docs/design.md` does not exist.
+  `apps/frontend/src/features/goal-router/docs/design.md` does not exist. M1 dependencies verified:
+  30-2…30-4 `completed` and DB-verified on the Neon dev branch 2026-12-15 (`goal-router.test.ts`
+  4/4); 30-5 stays `in-progress` for AC9 (M2) and the browser capture.
 - **PR**: TBD
 - **Merge Date**: TBD
 - **Key Commit**: 1c384706 — `feat(story-30-5): add goal-router wizard surface`

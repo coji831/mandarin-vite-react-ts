@@ -149,7 +149,9 @@ and the post-gate link (30.7) are M2.
   frontend full suite 169 files / 1274 tests passed; page-inventory/registry-stories/design checks
   pass); AC9 (M2 preview content + gate link) remains unticked; design-gate post-implementation
   browser capture of `/learn/goal-router` remains pending for Story 30.8;
-  `apps/frontend/src/features/goal-router/docs/design.md` does not exist
+  `apps/frontend/src/features/goal-router/docs/design.md` does not exist. M1 dependencies verified:
+  30-2…30-4 `completed` and DB-verified on the Neon dev branch 2026-12-15; 30-5 stays `in-progress`
+  for AC9 (M2) and the browser capture
 - **PR**: TBD
 - **Merge Date**: TBD
 - **Key Commit**: 1c384706 — `feat(story-30-5): add goal-router wizard surface`

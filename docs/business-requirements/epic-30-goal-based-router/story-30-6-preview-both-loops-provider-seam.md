@@ -79,7 +79,8 @@ their preview providers**; the M1 seam/types may be defined without content.
 ## Implementation Status
 
 - **Status**: planned — M2; blocked on Epics 35/38 exposing preview providers. M1 landed 2026-12-15
-  (30-1 completed; 30-2…30-5 in-progress — opt-in DB verification and M2 ACs pending); the
+  (30-1…30-4 completed — 30-2…30-4 DB-verified on the Neon dev branch 2026-12-15; 30-5 in-progress
+  — M2 AC pending); the
   frontend seam `useLoopPreviews` exists and returns both previews as `null` (honest `EmptyState`);
   no preview endpoint exists.
 - **PR**: TBD

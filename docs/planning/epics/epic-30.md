@@ -99,6 +99,12 @@ completed 2026-12-15. Milestone slicing is owner-approved (Q8, 2026-12-15, optio
 (30-1…30-5) is **unblocked for M1 implementation**; M2 (30-6…30-8) remains blocked on Epics 35/38
 and Story 29-6 (and 29-3/29-5 → 34 → 31 → Q11). Epic close waits for M2.
 
+**Status (2026-12-15):** M1 landed — 30-1…30-4 `completed` (30-2 migration and 30-3/30-4 DB
+integration tests verified against the Neon dev branch 2026-12-15; epic AC2/AC4 DB-verified, AC3
+still M2); 30-5 `in-progress` (M2 AC9 + browser capture pending); 30-6…30-8 `planned`/blocked.
+**Epic 30 is NOT CLOSED** — close waits for M2 (Epics 35/38 preview providers and Story 29-6 / real
+pass state from 29-3/29-5 → 34 → 31 → Q11).
+
 **UI scope:** `UI: wizard archetype (three questions + preview/confirm, "Step N of 4") — resolved by the design brief; no spine change, no new component.`
 `wizard` archetype, `focus` mode, measure `wizard` (720px), route `/learn/goal-router` (owner-approved
 Q7, 2026-12-15; a separate settings card is deferred), 18 registry components; step position =
