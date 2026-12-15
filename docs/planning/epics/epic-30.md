@@ -107,6 +107,17 @@ still M2); 30-5 `in-progress` (M2 AC9 + browser capture pending); 30-6…30-8 `p
 **Epic 30 is NOT CLOSED** — close waits for M2 (Epics 35/38 preview providers and Story 29-6 / real
 pass state from 29-3/29-5 → 34 → 31 → Q11).
 
+**Phase 5 close-readiness (2026-12-15, branch `epic-30-goal-based-router`, HEAD `5e98b7cd`):**
+**NOT CLOSED.** Tier 2 gates green except two pre-existing reds — `check:load` (Gate 17: skill
+`quality-gates-tier-2` 8,440 B over its 6,700 B budget, recorded at Epic 29) and `design-audit` full
+(exit 1, 271 errors / 394 warnings / 665 findings, the pre-existing KF-006 baseline; zero goal-router
+findings). The Phase 5 surface audit, Tier 2 results and the blocker chain (30-5 `in-progress`; 30-6
+blocked on Epics 35/38 preview providers; 30-7 blocked on Story 29-6 → 34 → 31 → Q11; 30-8 planned,
+partially M1) are recorded in the
+[implementation README](../../issue-implementation/epic-30-goal-based-router/README.md#phase-5-close--blocked-2026-12-15).
+Carry-forward is recorded in `## Incoming from Epic 30 (recorded 2026-12-15)` in `epic-35.md`,
+`epic-38.md`, `epic-40.md`, `epic-41.md` and `epic-37.md`. Planning status stays `ratified`.
+
 **UI scope:** `UI: wizard archetype (three questions + preview/confirm, "Step N of 4") — resolved by the design brief; no spine change, no new component.`
 `wizard` archetype, `focus` mode, measure `wizard` (720px), route `/learn/goal-router` (owner-approved
 Q7, 2026-12-15; a separate settings card is deferred), 18 registry components; step position =

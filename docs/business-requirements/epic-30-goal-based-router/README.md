@@ -78,7 +78,12 @@ type: epic
 M1 (30-1…30-5) implementation landed 2026-12-15 — 30-1…30-4 `completed` (30-2 migration apply/row
 check and 30-3/30-4 DB integration tests verified against the Neon dev branch 2026-12-15); 30-5
 `in-progress` (M2 AC pending). M2 (30-6…30-8) remains blocked on Epics 35/38 and Story 29-6 (and
-29-3/29-5 → 34 → 31 → Q11). **close readiness: NOT CLOSED**.
+29-3/29-5 → 34 → 31 → Q11). **Phase 5 close-readiness (2026-12-15, HEAD `5e98b7cd`): NOT CLOSED** —
+30-5 in-progress (M2 AC9 + browser capture pending); 30-6…30-8 blocked on Epics 35/38 preview
+providers and Story 29-6 (→ 29-3/29-5 → 34 → 31 → Q11). Tier 2 gates green except two pre-existing
+reds (`check:load` Gate 17 and the `design-audit` full baseline 271/394/665, KF-006; zero goal-router
+findings). AC3 remains unticked; no unmet AC was boxed. The Phase 5 surface audit and gate table are
+recorded in the [implementation README](../../issue-implementation/epic-30-goal-based-router/README.md#phase-5-close--blocked-2026-12-15).
 
 **Last Update:** December 15, 2026
 
@@ -551,10 +556,25 @@ only when verified against shipped code.
   `check:page-inventory` PASS (21 entries, 19 conforms, 2 existing diverges);
   `check:module-boundaries` PASS; `check:registry-stories` PASS (39 shared components).
   **DB verification completed 2026-12-15 on the Neon dev branch** (see the DB verification record
-  below). **Skipped honestly:** `test-storybook` not run (shared component `GuestUpsell` changed in
+  below). **Skipped honestly at M1:** `test-storybook` not run (shared component `GuestUpsell` changed in
   `b00fa4d5` — optional `state` prop + registry description — while no shared story file changed);
   design-gate post-implementation browser capture of `/learn/goal-router` remains pending for
-  Story 30.8.
+  Story 30.8. **Tier 2 (2026-12-15, HEAD `5e98b7cd`)** ran `test-storybook`: exit 0 — 40 files / 158
+  tests.
+- **Phase 5 close-readiness record (2026-12-15, HEAD `5e98b7cd`).** Tier 2 gates green except
+  `check:load` (Gate 17: skill `quality-gates-tier-2` 8,440 B over its 6,700 B budget — pre-existing,
+  recorded Epic 29) and `design-audit` full (exit 1 — 271 errors / 394 warnings / 665 findings, the
+  pre-existing KF-006 baseline; zero goal-router findings); Tier 2 evidence: `test:full` exit 0
+  (frontend 169 files / 1274 tests, backend 84 files / 861 tests — 253 files / 2135),
+  `test-storybook` exit 0 (40 files / 158 tests), build exit 0 (18.04 s), all doc/design/parity checks
+  exit 0. Practice extracted to
+  [Single-Source Decision Matrix](../../knowledge-base/practices/single-source-decision-matrix.md);
+  Phase 5 surface audit fixed guide drift (`docs/guides/getting-started/project-overview.md`,
+  `docs/guides/setup/backend-development.md`, `docs/guides/conventions/frontend.md`,
+  `docs/guides/design/page-archetypes.md` wizard mapping, `apps/backend/docs/design.md` module count);
+  carry-forward recorded in `## Incoming from Epic 30 (recorded 2026-12-15)` in `epic-35.md`,
+  `epic-38.md`, `epic-40.md`, `epic-41.md` and `epic-37.md`. **NOT CLOSED** — see the implementation
+  README `## Phase 5 close — blocked (2026-12-15)`.
 - **M1 DB verification record (2026-12-15, Neon dev branch).** Target confirmed as the Neon dev
   branch (PostgreSQL `neondb`, dev per `docs/guides/operations/secret-inventory.md`; never
   production). `prisma migrate status` initially reported 1 pending migration

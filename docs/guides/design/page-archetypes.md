@@ -1,14 +1,14 @@
 ---
 purpose: The page-level contract — a finite set of named Focus-First page skeletons every page parameterizes
 status: active
-last-verified: 2026-10-26
+last-verified: 2026-12-15
 type: design
 audience: all
 ---
 
 # PinyinPal Page Archetypes — Focus-First Page Library
 
-**Last Updated:** 2026-10-29
+**Last Updated:** 2026-12-15
 **Audience:** AI Coding Agents
 **Purpose:** The page-level contract that makes cross-page consistency _structural_. A finite set of named page skeletons — every page is a parameterization of one archetype. Read this before designing any new page; the archetype _is_ the consistency contract, and the ledger (`.github/page-inventory.json`) is the living catalog.
 
@@ -46,23 +46,24 @@ Every route declares its mode as part of its page archetype — never ad hoc.
 
 ### Mode / page mapping (epics 25–40)
 
-| Page type                                               | Epic(s)            | Mode                  | Archetype  | Key paradigm rules                                                                                      |
-| ------------------------------------------------------- | ------------------ | --------------------- | ---------- | ------------------------------------------------------------------------------------------------------- |
-| Learn home / dashboard                                  | 26, 40             | **Browse**            | `overview` | expanded rail; value-moment CTA top; card family; one focal point/section                               |
-| Lists / browse (Library, ContentBrowser)                | 26·28·32·33·40     | **Browse**            | `list`     | expanded rail; preview rows; row→Focus; density to consumer max                                         |
-| Review session                                          | North Star         | **Focus**             | `detail`   | collapsed rail; completion CTA; flat cards (§4.1); fixed shell                                          |
-| Quiz                                                    | 26, 28             | **Focus**             | `detail`   | same skeleton as Review (consistency by archetype)                                                      |
-| Chat / assistant                                        | 30, 31             | **Focus**             | `detail` * | collapsed rail; fixed shell + inner scroll; anchored composer; live region (4.1.3); one CTA = send      |
-| HSK exam                                                | 37                 | **Focus**             | `detail` * | most chrome-recessed; timer in top bar; dense scan; 2.2.1 timing                                        |
-| Speaking / ASR                                          | 36                 | **Focus**             | `detail` * | full-bleed; media controls; non-color feedback (1.4.1)                                                  |
-| Lexical detail (character/word/radical/chengyu/grammar) | 28·32·33           | **Browse** (peek)     | —          | a navigator, not a session: a cross-page right-edge SHEET in the popover layer, never a route (ADR-014) |
-| Settings / account                                      | 25/39 shell family | **Browse** (settings) | `settings` | expanded rail; standard settings anatomy; one primary per section                                       |
-| Auth                                                    | 25/39 shell family | neither (exception)   | `auth`     | no rail; centered single-column; one CTA                                                                |
+| Page type                                               | Epic(s)            | Mode                  | Archetype  | Key paradigm rules                                                                                                 |
+| ------------------------------------------------------- | ------------------ | --------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------ |
+| Learn home / dashboard                                  | 26, 40             | **Browse**            | `overview` | expanded rail; value-moment CTA top; card family; one focal point/section                                          |
+| Lists / browse (Library, ContentBrowser)                | 26·28·32·33·40     | **Browse**            | `list`     | expanded rail; preview rows; row→Focus; density to consumer max                                                    |
+| Review session                                          | North Star         | **Focus**             | `detail`   | collapsed rail; completion CTA; flat cards (§4.1); fixed shell                                                     |
+| Quiz                                                    | 26, 28             | **Focus**             | `detail`   | same skeleton as Review (consistency by archetype)                                                                 |
+| Chat / assistant                                        | 30, 31             | **Focus**             | `detail` * | collapsed rail; fixed shell + inner scroll; anchored composer; live region (4.1.3); one CTA = send                 |
+| HSK exam                                                | 37                 | **Focus**             | `detail` * | most chrome-recessed; timer in top bar; dense scan; 2.2.1 timing                                                   |
+| Speaking / ASR                                          | 36                 | **Focus**             | `detail` * | full-bleed; media controls; non-color feedback (1.4.1)                                                             |
+| Lexical detail (character/word/radical/chengyu/grammar) | 28·32·33           | **Browse** (peek)     | —          | a navigator, not a session: a cross-page right-edge SHEET in the popover layer, never a route (ADR-014)            |
+| Goal router (track selection wizard)                    | 30                 | **Focus**             | `wizard`   | collapsed rail; step position = ProgressBar + text (`Step N of 4`); one step visible at a time; no spine `Stepper` |
+| Settings / account                                      | 25/39 shell family | **Browse** (settings) | `settings` | expanded rail; standard settings anatomy; one primary per section                                                  |
+| Auth                                                    | 25/39 shell family | neither (exception)   | `auth`     | no rail; centered single-column; one CTA                                                                           |
 
 \* Chat, the HSK exam and speaking/ASR were `focus-chat` / `focus-timed` / `focus-media`; those names
-are RETIRED (spine `registry/renames.md`) and they are all `detail` with a different body. The eight
+are RETIRED (spine `registry/renames.md`) and they are all `detail` with a different body. The seven
 remaining spine archetypes (`create-edit`, `search`, `profile`, `notifications`, `reports`, `empty`,
-`not-found`, `wizard`) have no PinyinPal page mapped yet — see the library below.
+`not-found`) have no PinyinPal page mapped yet — see the library below.
 
 **The paper surface is a register, not a mode, and not an archetype.** ADR-011 decision 4 makes the
 register per-archetype: the dark instrument surface carries data, wayfinding and tasks; the **paper
@@ -569,8 +570,8 @@ generation: "pick archetype → per-epic design spec (archetype: not-found) → 
 ```yaml
 archetype: wizard
 mode: focus
-epics: []
-pages: none yet (onboarding / placement test are the likely first consumers)
+epics: [30]
+pages: /learn/goal-router (GoalRouterPage — first wizard consumer; `conforms` in `.github/page-inventory.json`)
 chrome:
   rail: collapsed (icon rail)
   top-bar: recessed; step position in the top bar

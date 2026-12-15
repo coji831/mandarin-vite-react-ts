@@ -84,3 +84,9 @@ Planned verification (story is `planned`; no artifact written yet — M1 evidenc
 | Session/history + not-sure intent evidence (AC2/AC4) | not-sure RTL/unit evidence passes; DB history evidence verified on the Neon dev branch 2026-12-15 (`goal-router.test.ts` 4/4, `learner-track.test.ts` 1/1, progression parity 41/41; app-level read; cleanup audit 0 synthetic rows); artifact not yet written (30.8 planned) |
 | Guest semantics + a11y/RTL evidence                  | sources pass in M1 after the fix pass (targeted 8 files / 53 tests; frontend full suite 169 files / 1274 tests, `pages.a11y`); artifact not yet written; design-gate browser capture pending                                                                                  |
 | Premise-correction doc check                         | not run (planned; 30-0 completed 2026-12-15)                                                                                                                                                                                                                                  |
+
+**Phase 5 close pass (2026-12-15, HEAD `5e98b7cd`):** no verification artifact was written —
+Story 30.8 remains `planned` (partially M1, fully M2). The Epic 30 close-readiness is **NOT CLOSED**
+and is recorded in the [implementation README](README.md#phase-5-close--blocked-2026-12-15); the
+design-gate browser capture of `/learn/goal-router` is still pending for this story, and AC3
+evidence must wait for the Epics 35/38 preview providers (Story 30.6).

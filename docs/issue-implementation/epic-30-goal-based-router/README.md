@@ -85,9 +85,10 @@ TRACK_SOURCES.MANUAL, goalProfile?)` defaults `source` to `"manual"` (`:42`); `G
   (schema up to date); `tests/integration/goal-router.test.ts` 4/4, `learner-track.test.ts` 1/1,
   `quiz-progression-parity.test.ts -t "progression"` 41/41 (`RUN_DB_WRITE_TESTS=1`); app-level read
   returned the full goal-row fields; cleanup audit 0 synthetic rows. **Skipped honestly:**
-  `test-storybook` not run (shared component `GuestUpsell` changed in `b00fa4d5` — optional `state`
-  prop + registry description — while no shared story file changed); design-gate
-  post-implementation browser capture of `/learn/goal-router` remains pending for Story 30.8.
+  `test-storybook` not run at M1 (shared component `GuestUpsell` changed in `b00fa4d5` — optional
+  `state` prop + registry description — while no shared story file changed); Tier 2 re-ran it
+  2026-12-15: exit 0 — 40 files / 158 tests; design-gate post-implementation browser capture of
+  `/learn/goal-router` remains pending for Story 30.8.
   `apps/frontend/src/features/goal-router/docs/design.md` does not exist.
 
 ## Technical Overview
@@ -252,7 +253,8 @@ Verified 2026-12-15 against the tree (after M1 landed):
       `GET /v1/progression/phase-gate` / `usePhaseGate`; guest choice is browser `localStorage`
       (`pinyinpal.goalRouter.v1`); no preview data source exists (no static sample claimed).
 - [x] All relative markdown links resolve — verified by `npm run check:doc-links` (128 current ·
-      128 baseline · 0 new · 0 stale; 728 files scanned, exit 0).
+      128 baseline · 0 new · 0 stale; 729 files scanned, exit 0 — re-run after the Phase 5 doc pass
+      2026-12-15).
 - [x] Last Updated / Last Update date is current (same commit as the edit) — 2026-12-15
 
 > **Note:** PR / Merge Date / Key Commit stay literal `TBD` until commit, filled same-commit; never
@@ -391,11 +393,12 @@ migration `20261215120000_add_goal_router_fields` applied (`prisma migrate deplo
 (`RUN_DB_WRITE_TESTS=1`); app-level read returned `track=standard_hsk`, `weeklyStudyHours=5`,
 `syllabusPreference="2025"`, `goalObjective="certification"`, `goalHorizon="3_to_6m"`,
 `handwritingTolerance="some"`, history rows 1; cleanup audit 0 synthetic rows, 6 total `PhaseGate`
-rows, 0 non-null goal fields. **Skipped honestly:** `test-storybook` not run (shared component
+rows, 0 non-null goal fields. **Skipped honestly:** `test-storybook` not run at M1 (shared component
 `GuestUpsell` changed in `b00fa4d5` — optional `state` prop + registry description — while no
 shared story file changed); design-gate post-implementation browser capture of `/learn/goal-router`
 remains pending for Story 30.8.
-`apps/frontend/src/features/goal-router/docs/design.md` does not exist.
+`apps/frontend/src/features/goal-router/docs/design.md` does not exist. (Tier 2 on 2026-12-15
+re-ran `test-storybook`: exit 0 — 40 files / 158 tests; see `## Phase 5 close — blocked (2026-12-15)`.)
 
 **M1 implementation review (2026-12-15, branch `epic-30-goal-based-router`):**
 
@@ -472,10 +475,13 @@ all nine pass. The re-review raised two new LOW findings:
 - **Story 30.8 verification artifact** — no `verification-artifacts/` file for Epic 30 exists yet;
   M1 evidence sources exist (36-row test, unit/RTL/a11y suites), the real-preview and post-gate
   evidence needs 30.6/30.7, and the design gate's browser capture of `/learn/goal-router` remains
-  pending.
-- **Cross-reference gap** — `epic-35.md`, `epic-38.md` and `epic-40.md` consume `track` /
-  `weeklyStudyHours` but their dependency lines do not list Epic 30 (only `epic-37.md:44` does); an
-  `Incoming from Epic 30` cross-reference should be recorded in those epics at their next docs pass.
+  pending. **Phase 5 (2026-12-15):** unchanged — 30-8 is `planned` and no artifact was written in the
+  close pass.
+- **Cross-reference gap** — `epic-35.md`, `epic-38.md`, `epic-40.md` and `epic-41.md` consume `track`
+  / `weeklyStudyHours` but their dependency lines do not list Epic 30 (only `epic-37.md` does);
+  **recorded 2026-12-15** as `## Incoming from Epic 30 (recorded 2026-12-15)` in `epic-35.md`,
+  `epic-38.md`, `epic-40.md`, `epic-41.md` and `epic-37.md` (the dependency lines themselves are left
+  unchanged).
 - **Settings surface for `HSK_SYLLABUS` / `weeklyStudyHours`** — assigned to Epic 30 by Epic 27's
   receiver table (`docs/business-requirements/epic-27-lexical-mastery-spine/README.md:433`);
   owner-approved deferral (Q7, 2026-12-15: re-run the router for now; no separate settings card).
@@ -497,10 +503,90 @@ all nine pass. The re-review raised two new LOW findings:
 
 ## Epic Close — Documentation Duty
 
-| Surface                                | Outcome                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `docs/architecture.md`                 | updated 2026-12-15 — backend module list **17** includes `goal-router` (landed in 30-3); frontend feature list adds **Goal Router** (`features/goal-router`); backend modules section adds the goal-router module; `last-verified` bumped; feature/page counts re-derived                                                                                                                                                                                                                                                                                                                |
-| `README.md`, `apps/*/README.md`        | verified/updated 2026-12-15 — root `README.md` has no Epic 30 count/route drift; `apps/backend/docs/design.md` (17-module `covers` + goal-router tree row) and `apps/backend/docs/api/README.md` (17 modules, 57 route paths, `POST /v1/goal-router/decisions`) updated in 30-3; `apps/backend/README.md` API table adds `POST /v1/goal-router/decisions`; `apps/frontend/README.md` Features adds Goal Router; `apps/frontend/src/features/README.md` adds goal-router (+ library/progress rows) and corrects its count to 16 features (8 documented)                                   |
-| `docs/knowledge-base/`, `docs/guides/` | none extracted at M1 — no debugging >3 h / no reusable new pattern beyond the design spec; the design gate and M1 record live in [design-spec.md](design-spec.md) and the story docs; design-gate implementation change (`Box variant="card"` because spine `Card` has no children slot) recorded in design spec + 30-5 docs                                                                                                                                                                                                                                                             |
-| `docs/coverage.md`, `docs/README.md`   | `npm run generate:system-map` regenerated 2026-12-15 after the M1 code landed (A1 16 features, A2 21 pages, A4 17 modules); `npm run check:system-map` exit 0 — `System map CHECK PASS — docs/README.md + docs/coverage.md match sources`, `✓ no linkage/count-truth findings`; `docs/README.md` preamble page-inventory TL;DR corrected to 19/21 conform · 2/21 diverges and `Last Updated` bumped (Epic 30 BR/impl leaves and design-spec remain excluded by generator design: `scripts/generate-system-map.mjs` includes only `README.md` + `epic-(24\|41)` READMEs in those folders) |
-| Epic + story docs                      | `epic-30.md` corrected 2026-12-15 (`last-verified` bumped; `status: ratified` kept); 12 owner decisions approved 2026-12-15; Phase 2 design gate owner-approved 2026-12-15; BR/impl READMEs + 9 stories per pack re-opened for M1: 30-0…30-4 `completed` (30-2…30-4 DB-verified on the Neon dev branch 2026-12-15; ACs ticked only where verified), 30-5 `in-progress` (M2 AC9 + browser capture pending), 30-6…30-8 `planned`; Key Commit backfilled 30-1…30-5; PR/Merge TBD                                                                                                            |
+| Surface                                | Outcome                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `docs/architecture.md`                 | verified current 2026-12-15 — backend module list **17** includes `goal-router`; the backend modules section carries the goal-router module; the frontend features list includes **Goal Router** (`features/goal-router`) and `GoalRouterPage` at `/learn/goal-router`; the documented route `POST /v1/goal-router/decisions` matches `ROUTE_PATTERNS.goalRouterDecisions` (`:38`, POST); `last-verified: 2026-12-15`; no Epic 30 drift found in the Phase 5 pass (no edit needed)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `README.md`, `apps/*/README.md`        | audited 2026-12-15 — root `README.md`: added a Goal Router bullet to Key Features and corrected two stale `Express API` claims to `NestJS 11 API` (Project Structure tree + Workspaces table); commands checked against root `package.json` scripts (all present). `apps/backend/README.md` verified current (API table carries `POST /v1/goal-router/decisions`); `apps/frontend/README.md` verified current (Goal Router section describes `/learn/goal-router`, `POST /v1/goal-router/decisions`, `pinyinpal.goalRouter.v1`, honest `EmptyState`, no route guard)                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `docs/knowledge-base/`, `docs/guides/` | extracted `docs/knowledge-base/practices/single-source-decision-matrix.md` (indexed in `docs/knowledge-base/README.md`, cross-linked from Stories 30-1 and 30-3) — the one pure shared matrix (client display/prefill, server validate + recompute; 36-row table test). Guides audit fixed Epic 30 drift: `getting-started/project-overview.md` feature/module lists now include `goal-router`; `setup/backend-development.md` modules (16)→(17); `conventions/frontend.md` feature list re-derived (16 features); `design/page-archetypes.md` maps the `wizard` archetype to `/learn/goal-router` (`epics: [30]`, first wizard consumer); `testing/known-failures.md` re-verified against Tier 2 (KF-004 moved to Resolved — `format:check` exit 0; KF-005 pinned-baseline wording (128/128); KF-006 re-measured 271/394/665; KF-009 added for pre-existing `check:load`); `apps/backend/docs/design.md` module counts 16→17. `operations/secret-inventory.md` verified current (Epic 30 adds no env var or secret). All dates bumped 2026-12-15 |
+| `docs/coverage.md`, `docs/README.md`   | `npm run generate:system-map` regenerated 2026-12-15 after this pass; `npm run check:system-map` exit 0 (see `## Phase 5 close — blocked`). Scoreboard re-derived: A1 16 features (8 partial · 8 undocumented; `goal-router` undocumented — no `features/goal-router/docs/design.md`), A2 21 pages (19 conforms, 2 existing diverges), A4 17/17 modules documented; A10 43 documented · 7 partial (the `conventions/frontend` date bump cleared its >6-week review flag). Epic 30 BR/impl leaves stay excluded by generator design (`README.md` + `epic-(24\|41)` READMEs only)                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| Epic + story docs                      | BR/impl READMEs + 9 stories re-opened 2026-12-15: 30-0…30-4 `completed` (30-2…30-4 DB-verified on the Neon dev branch 2026-12-15); 30-5 `in-progress` (AC9 M2 + browser capture unticked); 30-6…30-8 `planned` (M2 blocked on Epics 35/38 and Story 29-6 → 29-3/29-5 → 34 → 31 → Q11); no unmet AC boxed; `epic-30.md` keeps `status: ratified` with the Phase 5 close-readiness note; area-index rows updated (`docs/business-requirements/README.md`, `docs/issue-implementation/README.md`); Key Commit backfilled 30-1…30-5; PR/Merge TBD; carry-forward recorded in `epic-35/38/40/41/37.md`                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `.github/` rules                       | none changed on the `epic-30-goal-based-router` branch — `git diff --name-only main...HEAD -- .github` shows only data registries (`.github/component-registry.json`, `.github/page-inventory.json`, from 30-5); no rule, instruction, skill or agent file changed                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+
+## Phase 5 close — blocked (2026-12-15)
+
+**Close verdict: NOT CLOSED — 30-5 is `in-progress` and M2 is blocked.** Epic 30 remains
+`in-progress`; no epic/story/doc status was set to `completed` and no unmet AC was ticked in this
+pass. Gates ran on branch `epic-30-goal-based-router` at HEAD `5e98b7cd`.
+
+**Phase 5 surface table (by name, re-opened 2026-12-15):**
+
+- `docs/architecture.md` — verified current (17 modules incl. `goal-router`; frontend features include
+  `features/goal-router` / `GoalRouterPage`; the documented route matches `ROUTE_PATTERNS`).
+- `README.md`, `apps/backend/README.md`, `apps/frontend/README.md` — root fixed two stale `Express API`
+  claims and gained a Goal Router bullet; backend and frontend READMEs verified current.
+- `docs/knowledge-base/` — extracted `practices/single-source-decision-matrix.md`, indexed and
+  cross-linked from Stories 30-1/30-3.
+- `docs/guides/` — drift fixed in `getting-started/project-overview.md`, `setup/backend-development.md`,
+  `conventions/frontend.md`, `design/page-archetypes.md` (`wizard` → `/learn/goal-router`) and
+  `testing/known-failures.md` (KF-004 resolved; KF-005/KF-006 re-measured; KF-009 added);
+  `operations/secret-inventory.md` verified current.
+- `docs/coverage.md`, `docs/README.md` — regenerated; `check:system-map` exit 0.
+- Epic and story files — BR/impl READMEs, `epic-30.md` (`status: ratified`), area-index rows;
+  30-0…30-4 `completed`, 30-5 `in-progress`, 30-6…30-8 `planned`; AC3 unticked.
+- `.github/` rules — none changed (branch diff: only `component-registry.json` and
+  `page-inventory.json` data files; no rule/instruction/skill/agent file).
+
+**Tier 2 results (HEAD `5e98b7cd`; gate table from `.github/skills/quality-gates-tier-2/SKILL.md`):**
+
+| #   | Gate                                               | Result                                                                                                                                                                                                                                                                         |
+| --- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 6   | Full tests                                         | `npm run test:full` — **exit 0**: frontend 169 files / 1274 tests; backend 84 files / 861 tests (total 253 files / 2135)                                                                                                                                                       |
+| 7   | Story tests + ledgers                              | `test-storybook` — **exit 0**: 40 files / 158 tests; `check:registry-stories` exit 0 (39 shared); `check:module-boundaries` exit 0; `check:page-inventory` exit 0 (21 entries, 19 conforms, 2 pre-existing diverges)                                                           |
+| 8   | Design lint                                        | `design:lint` — **exit 0**                                                                                                                                                                                                                                                     |
+| 9   | Design audit (parked; foundation measurement kept) | `design-audit:foundation` **exit 0** (0/665 page-anatomy findings); `design-audit` full run **exit 1** — 271 errors / 394 warnings / 665 findings, the exact pre-existing KF-006 baseline (zero goal-router findings)                                                          |
+| 10  | Backend type-check                                 | `typecheck --workspace=@mandarin/backend` — **exit 0**; root `typecheck` **exit 0**                                                                                                                                                                                            |
+| 11  | Frontend audit skill                               | code reviewer runs next (governor); M1 reviews are recorded in `## Code Review Outcome`                                                                                                                                                                                        |
+| 12  | Backend audit skill                                | code reviewer runs next (governor); M1 reviews are recorded in `## Code Review Outcome`                                                                                                                                                                                        |
+| 13  | Docs + AC + truth-check                            | `check:system-map` exit 0; `check:doc-links` exit 0 (128 pinned baseline, 0 new, 0 stale, 728 scanned at the Tier 2 run)                                                                                                                                                       |
+| 14  | Design parity                                      | `check:design-parity` — **exit 0**                                                                                                                                                                                                                                             |
+| 15  | Name discipline                                    | `check:spine-parity` — **exit 0**                                                                                                                                                                                                                                              |
+| 16  | Class catalog                                      | `check:class-catalog` — **exit 0** (160 classes)                                                                                                                                                                                                                               |
+| 17  | Rule surface budget                                | `check:load` — **exit 1, pre-existing** (recorded Epic 29; now KF-009): skill `quality-gates-tier-2` 8,440 B over its registry budget 6,700 B; Epic 30 changed no skill, registry entry or agent-surface file                                                                  |
+| 18  | Solar parity                                       | `check:solar-parity` — **exit 0**                                                                                                                                                                                                                                              |
+| 19  | Content seed validation                            | `validate:radical-content` / `validate:grammar-content` (21 patterns) / `validate:chengyu-content` (55 idioms) — **exit 0**                                                                                                                                                    |
+| 20  | Custom-property closure                            | `check:closure` — **exit 0**                                                                                                                                                                                                                                                   |
+| —   | Extra                                              | `format:check` exit 0; `lint` exit 0 (0 errors, 29 pre-existing frontend warnings); `lint:css` exit 0 (6 pre-existing warnings `SandhiDrill.css`); `build` exit 0 (18.04 s); `check:commit-message` exit 0 (19 checked); `check:dead-css` exit 0; `check:gate-liveness` exit 0 |
+
+**What is met:**
+
+- Stories 30-0…30-4 `completed`; 30-2 migration apply/row check and 30-3/30-4 DB integration tests
+  verified on the Neon dev branch 2026-12-15 (`goal-router.test.ts` 4/4, `learner-track.test.ts` 1/1,
+  progression parity 41/41; app-level read; cleanup audit 0 synthetic rows).
+- 30-5 M1 wizard surface landed at `/learn/goal-router`: AC1–AC8 verified by code/tests, design gate
+  owner-approved 2026-12-15.
+- Epic AC1 (36-row table test), AC2 (not-sure intent + `goal_router` history row, DB-verified) and
+  AC4 (session boundary + switch history, DB-verified) are met.
+- Tier 2 green except the two pre-existing reds — Gate 17 `check:load` and the `design-audit` full
+  KF-006 baseline; `test-storybook` ran at Tier 2: exit 0, 40 files / 158 tests.
+- Practice extracted; guide drift fixed; system map regenerated; carry-forward recorded in the
+  receiving epics.
+
+**What is NOT met and why (blocker chain: Epics 35/38 and 29-6 → 29-3/29-5 → 34 → 31 → Q11):**
+
+- **Story 30-5** remains `in-progress`: AC9 (M2 preview content + `/learn/tone-gate` link) is
+  unticked; the design-gate post-implementation browser capture of `/learn/goal-router` remains
+  pending for Story 30.8.
+- **Epic AC3** is unticked — the real preview sample needs Epics 35/38 preview providers (Story
+  30.6, M2); M1 renders an honest `EmptyState` only.
+- **30-6** `planned` — blocked on Epics 35/38 exposing preview providers (`useLoopPreviews` returns
+  both `null` in M1; no preview endpoint in `ROUTE_PATTERNS`).
+- **30-7** `planned` — blocked on Story 29-6 `/learn/tone-gate` (planned) and real pass state from
+  29-3/29-5, themselves blocked on 34 → 31 → Q11.
+- **30-8** `planned` (partially M1, fully M2) — no verification artifact exists yet; the artifact
+  must not claim AC3 before the real preview providers exist.
+- **Docs debt carried:** `apps/frontend/src/features/goal-router/docs/design.md` does not exist
+  (coverage A1 lists `goal-router` as undocumented); optional typing narrowing
+  `GuestGoalChoice.syllabusPreference` (`string | null`) is deferred (M1 re-review LOW).
+
+**Decision needed:** none for this pass — resume 30-6 when Epics 35/38 expose preview providers, and
+30-7 when Story 29-6 lands; write the 30-8 verification artifact with the browser capture then.

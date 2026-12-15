@@ -155,6 +155,11 @@ hard-coded "everyday" while interpolating all three answers. **Solution:** added
 expanding to 14 test cases**. Shared-types tsc, backend typecheck/lint and backend unit 84 files /
 861 tests passed.
 
+Extracted practice:
+[Single-Source Decision Matrix](../../knowledge-base/practices/single-source-decision-matrix.md) —
+the server validates and recomputes from the one shared matrix and never trusts a client-provided
+track.
+
 ### Doc Truth-Check
 
 - [x] Endpoints match `ROUTE_PATTERNS` in `packages/shared-constants/src/index.js` (path + verb copied

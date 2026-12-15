@@ -108,7 +108,8 @@ server (authoritative recompute) cannot drift, while the closed option sets and 
 must match the owner decisions. **Solution:** `goal-router.js` is the single pure module — closed
 option arrays + `validateGoalAnswers` + `decideGoal` — re-exported through the
 `@mandarin/shared-constants` barrel; `GOAL_ROUTER_SYLLABUSES` derives from `HSK_SYLLABUSES` so only
-the modelled `"2025"` exists; no second copy exists in component/service code.
+the modelled `"2025"` exists; no second copy exists in component/service code. Extracted practice:
+[Single-Source Decision Matrix](../../knowledge-base/practices/single-source-decision-matrix.md).
 
 ### Doc Truth-Check
 

@@ -65,7 +65,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 - [Layer 2 · Planning — review · 33 leaves](#layer-2)
 - [Layer 3 · Architecture / Decisions — planned · 8 leaves](#layer-3)
 - [Layer 4 · Design System — review · 10 leaves](#layer-4)
-- [Layer 5 · Docs / Guides — review · 131 leaves](#layer-5)
+- [Layer 5 · Docs / Guides — review · 132 leaves](#layer-5)
 - [Layer 6 · Agentic System — active · 42 leaves](#layer-6)
 - [Layer 7 · Working / Evidence — active · 1 leaves](#layer-7)
 
@@ -170,7 +170,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | Every utility, pattern and animation class the three stylesheets declare, with its first declarations | active | [docs/guides/design/css-class-catalog.md](guides/design/css-class-catalog.md) |
 | Enable design decision-making — not just _what_ tokens exist, but _why_ and _when_ to use them | **review** | [docs/guides/design/design-reasoning.md](guides/design/design-reasoning.md) |
 | The flex scroll chain and the layout failure modes it prevents, with the worked examples | **review** | [docs/guides/design/layout-physics.md](guides/design/layout-physics.md) |
-| The page-level contract — a finite set of named Focus-First page skeletons every page parameterizes | **review** | [docs/guides/design/page-archetypes.md](guides/design/page-archetypes.md) |
+| The page-level contract — a finite set of named Focus-First page skeletons every page parameterizes | active | [docs/guides/design/page-archetypes.md](guides/design/page-archetypes.md) |
 | The consumption contract for the installed design system: which components are spine's, how spine's CSS layer resolves against ours, whose each token namespace is, and where to look before writing UI. | active | [docs/guides/design/spine-usage.md](guides/design/spine-usage.md) |
 | The 12 UIUX fundamentals applied to PinyinPal, the 7-layer QA pyramid, the consolidated AI-slop checklist, and the 2026 fact-check corrections — the committed source of record for UI quality | **review** | [docs/guides/design/uiux-fundamentals.md](guides/design/uiux-fundamentals.md) |
 | Reference index of the 29 verified UI/UX study resources (what each teaches, its PinyinPal application, and adoption status) — the entry point for future UI research | **review** | [docs/guides/design/uiux-resources.md](guides/design/uiux-resources.md) |
@@ -184,7 +184,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 
 </details>
 
-<details id="layer-5"><summary>Layer 5 · Docs / Guides — review · 131 leaves</summary>
+<details id="layer-5"><summary>Layer 5 · Docs / Guides — review · 132 leaves</summary>
 
 #### Getting started
 
@@ -229,7 +229,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | Patterns, examples, and configuration for testing backend services (apps/backend) | **review** | [docs/guides/testing/backend.md](guides/testing/backend.md) |
 | How to pin a security or coverage audit as a test that re-derives its subject from source, and how to leave tripwires when a feature is deliberately removed | **review** | [docs/guides/testing/executable-audits.md](guides/testing/executable-audits.md) |
 | Patterns, examples, and configuration for testing frontend code | **review** | [docs/guides/testing/frontend.md](guides/testing/frontend.md) |
-| Maintained, versioned list of KNOWN pre-existing failures so agents don't re-triage the same known-broken items | **review** | [docs/guides/testing/known-failures.md](guides/testing/known-failures.md) |
+| Maintained, versioned list of KNOWN pre-existing failures so agents don't re-triage the same known-broken items | active | [docs/guides/testing/known-failures.md](guides/testing/known-failures.md) |
 | How to run, view, mock and verify a Storybook story for a shared component | **review** | [docs/guides/testing/storybook.md](guides/testing/storybook.md) |
 
 #### Integrations
@@ -253,7 +253,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | API client conventions, error handling, and service layer patterns for frontend-backend communication | **review** | [docs/guides/conventions/api-client.md](guides/conventions/api-client.md) |
 | Standard for creating and maintaining backend modules in the modular monolith | **review** | [docs/guides/conventions/backend.md](guides/conventions/backend.md) |
 | Standard pattern for creating one-time data seeding, migration, and external dataset import scripts using Prisma | **review** | [docs/guides/conventions/data-import-scripts.md](guides/conventions/data-import-scripts.md) |
-| Frontend coding standards, conventions, and patterns | **review** | [docs/guides/conventions/frontend.md](guides/conventions/frontend.md) |
+| Frontend coding standards, conventions, and patterns | active | [docs/guides/conventions/frontend.md](guides/conventions/frontend.md) |
 | Branch management strategy, commit conventions (Conventional Commits), and PR workflow | active | [docs/guides/conventions/git.md](guides/conventions/git.md) |
 | File, folder, and naming conventions for both frontend and backend code across the monorepo | **review** | [docs/guides/conventions/naming-standards.md](guides/conventions/naming-standards.md) |
 | Mandatory security standards for all backend and frontend code across the monorepo | **review** | [docs/guides/conventions/security.md](guides/conventions/security.md) |
@@ -324,6 +324,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | Git workflow & conventions | **review** | [docs/knowledge-base/practices/git-workflow.md](knowledge-base/practices/git-workflow.md) |
 | Integration gap diagnosis checklist | **review** | [docs/knowledge-base/practices/integration-gap-diagnosis.md](knowledge-base/practices/integration-gap-diagnosis.md) |
 | Planning & estimation strategies | **review** | [docs/knowledge-base/practices/planning-estimation-strategies.md](knowledge-base/practices/planning-estimation-strategies.md) |
+| One pure shared decision matrix — the client displays and pre-fills from it, the server validates and recomputes from the same module and never trusts a client-provided track | active | [docs/knowledge-base/practices/single-source-decision-matrix.md](knowledge-base/practices/single-source-decision-matrix.md) |
 | SOLID principles for React and TypeScript | **review** | [docs/knowledge-base/practices/solid-principles.md](knowledge-base/practices/solid-principles.md) |
 | Storybook story tests via @storybook/addon-vitest | **review** | [docs/knowledge-base/testing/storybook-addon-vitest.md](knowledge-base/testing/storybook-addon-vitest.md) |
 | ES modules + testing patterns (Jest/Vitest) | **review** | [docs/knowledge-base/testing/testing-es-modules-vitest.md](knowledge-base/testing/testing-es-modules-vitest.md) |
@@ -491,7 +492,7 @@ Full-system documentation coverage per area. Detail + doc-debt queue live in the
 | A7 Content / Data | 0 | 9 | 0 | 9 | [coverage.md](coverage.md#a7) |
 | A8 Infra | 1 | 2 | 0 | 3 | [coverage.md](coverage.md#a8) |
 | A9 Tooling / Scripts | 0 | 2 | 0 | 2 | [coverage.md](coverage.md#a9) |
-| A10 Agentic / Dev-Flow | 42 | 8 | 0 | 50 | [coverage.md](coverage.md#a10) |
+| A10 Agentic / Dev-Flow | 43 | 7 | 0 | 50 | [coverage.md](coverage.md#a10) |
 
 ## Flags
 
@@ -510,7 +511,6 @@ Full-system documentation coverage per area. Detail + doc-debt queue live in the
 - ⚠️ A10 conventions/api-client: review (2026-08-07 > 6 weeks)
 - ⚠️ A10 conventions/backend: review (2026-09-03 > 6 weeks)
 - ⚠️ A10 conventions/data-import-scripts: review (2026-07-24 > 6 weeks)
-- ⚠️ A10 conventions/frontend: review (2026-08-18 > 6 weeks)
 - ⚠️ A10 conventions/naming-standards: review (2026-06-08 > 6 weeks)
 - ⚠️ A10 conventions/security: review (2026-06-07 > 6 weeks)
 - ⚠️ A10 conventions/state-management: review (2026-06-03 > 6 weeks)
