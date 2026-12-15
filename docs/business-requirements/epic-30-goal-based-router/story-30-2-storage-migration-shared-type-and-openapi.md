@@ -27,9 +27,11 @@ types, the API or OpenAPI (measured 2026-12-15).
 The approved shape (Q4 APPROVED 2026-12-15, option A1 — owner approved the recommended default) is
 an additive nullable extension of `PhaseGate`, which already carries `track`
 (`apps/backend/prisma/schema.prisma:279`) and is already read by `GET /v1/progression/phase-gate`
-and `usePhaseGate`. That GET currently returns the full row with `track` (and `toneGatePassed`) on
-the wire but OpenAPI's 200 schema is a bare `type: object`
-(`apps/backend/src/shared/docs/openapi.yaml:637-638`) — this story closes that drift too. The shared
+and `usePhaseGate`. That GET returns the full row with `track` (and `toneGatePassed`) on the wire;
+at the pre-M1 baseline OpenAPI's 200 schema was a bare `type: object`
+(`apps/backend/src/shared/docs/openapi.yaml:637-638` — that range is now the `/v1/auth/logout`
+response schema) — this story closed that drift too with the `PhaseGate` schema (`:141`, GET/PUT
+refs at `:835`/`:868`, path `:820`). The shared
 `PhaseGate` type (`packages/shared-types/src/index.ts:13-49`) must match the migrated columns.
 Migrations are hand-written additive SQL with a commented reversal, per the repo's practice. This
 story is **M1**, unblocked for implementation (Q4 and Q8 approved 2026-12-15).
@@ -66,13 +68,14 @@ story is **M1**, unblocked for implementation (Q4 and Q8 approved 2026-12-15).
       `syllabusPreference` narrowed to `GoalSyllabusPreference | null` (`"2025"`), matching the
       approved closed set; shared-types tsc and backend typecheck/lint passed; backend unit 84 files
       / 861 tests passed.
-- [x] OpenAPI documents the `GET /v1/progression/phase-gate` returned fields (currently a bare
-      `type: object` at `openapi.yaml:637-638`, with `track` and `toneGatePassed` undocumented) and
-      the proposed goal-router endpoints once implemented (30.3/30.6). _Verify: OpenAPI schema +
-      test._ **2026-12-15:** verified — `PhaseGate` schema added and referenced from GET and PUT
-      `/v1/progression/phase-gate` (`openapi.yaml:820`, refs at `:835` / `:868`); the implemented
-      `POST /v1/goal-router/decisions` endpoint is documented (30.3, `:3148`); the preview endpoint
-      remains M2/unimplemented and is not documented.
+- [x] OpenAPI documents the `GET /v1/progression/phase-gate` returned fields (pre-M1 baseline: a
+      bare `type: object` at `openapi.yaml:637-638` — now the `/v1/auth/logout` response schema —
+      with `track` and `toneGatePassed` undocumented; closed by the `PhaseGate` schema at `:141`)
+      and the proposed goal-router endpoints once implemented (30.3/30.6). _Verify: OpenAPI schema +
+      test._ **2026-12-15:** verified — `PhaseGate` schema added (`:141`) and referenced from GET and
+      PUT `/v1/progression/phase-gate` (`openapi.yaml:820`, refs at `:835` / `:868`); the
+      implemented `POST /v1/goal-router/decisions` endpoint is documented (30.3, `:3148`); the
+      preview endpoint remains M2/unimplemented and is not documented.
 - [x] Any schema/table-count ripple is accounted for (Epic 29 precedent: `EXPECTED_TABLE_COUNTS`
       26→27 for the new model); the relevant test suites stay green. _Verify: check suite output._
       **2026-12-15:** verified — columns only (no new table; `EXPECTED_TABLE_COUNTS` unchanged);
