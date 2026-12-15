@@ -35,13 +35,14 @@ and `ToneContour` do not exist in spine-react 0.10.0; local `ToneContourCard`, `
 `BlueprintStepper` exist under `apps/frontend/src/features/foundations/components/` but are not in
 `.github/component-registry.json`. `/learn/foundations` (`FoundationsPage`) is the in-repo wizard
 exemplar in `.github/page-inventory.json` (`archetype: wizard`, `measure: wizard`). Backend state for
-the surface landed in 29-1/29-2/29-4 (`apps/backend/src/modules/` now has 16 modules including
-`tone-gate`; `apps/frontend/src/features/` has 15 features, none for the tone gate).
+the surface landed in 29-1/29-2/29-4 (`apps/backend/src/modules/` now has 17 modules including
+`tone-gate` and `goal-router`; `apps/frontend/src/features/` has 16 features including `goal-router`,
+none for the tone gate — refreshed 2026-12-15; 16 modules / 15 features at the 2026-12-14 measurement).
 
 **Files:**
 
 - gate feature surface — **NEW** (feature folder and component names fixed at implementation;
-  `apps/frontend/src/features/` currently lists 15 features, none for the tone gate)
+  `apps/frontend/src/features/` currently lists 16 features including `goal-router`, none for the tone gate)
 - `apps/frontend/src/shared/constants/paths.ts` — update: add `learn_tone_gate = learn_page +
 "/tone-gate"` (route `/learn/tone-gate`; Epic 30 links to it)
 - router entry + `.github/page-inventory.json` — update: route row (`route: "/learn/tone-gate"`,
@@ -125,15 +126,16 @@ integration + a11y tests; no registry state additions.
       `toneGateStatus: "/v1/tone-gate/status"` (`:37`, GET, `OptionalAuthGuard`) exist and are consumed
       by this surface; `toneGateAttempts` is **not** in `ROUTE_PATTERNS` (29-3 decision only); the
       route `/learn/tone-gate` is an owner decision, not yet in paths.ts; no page/feature story exists
-- [x] Feature/module/component names verified against `apps/backend/src/modules/` (16 modules including
-      `tone-gate`) and `apps/frontend/src/features/` (15 features; `foundations` is the only one holding
+- [x] Feature/module/component names verified against `apps/backend/src/modules/` (17 modules including
+      `tone-gate` and `goal-router` — refreshed 2026-12-15; 16 at the 2026-12-14 verification) and
+      `apps/frontend/src/features/` (16 features; `foundations` is the only one holding
       the local components named); spine exports verified in
       `apps/frontend/node_modules/@coji831/spine-react/dist/index.d.ts`
 - [x] Data source (static JSON vs Postgres/API) matches the backing service/repository code — the
       surface renders server state; drills read via Postgres `ToneGateDrill` → `GET /v1/tone-gate/drills`
       (29-1); status via `GET /v1/tone-gate/status` (29-4); no client pass computation
 - [x] All relative markdown links resolve
-- [x] Last Updated / Last Update date is current (same commit as the edit) — 2026-12-14
+- [x] Last Updated / Last Update date is current (same commit as the edit) — 2026-12-15
 
 ## Testing Implementation
 

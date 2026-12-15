@@ -17,9 +17,9 @@ type: story
 
 ## Business Value
 
-`Word.casualSpokenRank` (`apps/backend/prisma/schema.prisma:460`, indexed at `:476`) is populated for
+`Word.casualSpokenRank` (`apps/backend/prisma/schema.prisma:492`, indexed at `:508`) is populated for
 exactly 200 words, seeded from `content/seed/phase2/word-tags.json` by the tag writer
-(`apps/backend/prisma/sync-helpers.ts:1488-1496`). The data file is explicit that this is **derived,
+(`apps/backend/prisma/sync-helpers.ts:1503-1511`). The data file is explicit that this is **derived,
 not measured**: its `derivedFrom` line says the rank is the `frequencyRank` ordering and names epics 35
 and 38 as the consumers who may replace it with a measured spoken ranking.
 

@@ -1,13 +1,13 @@
 ---
 purpose: "Story 28.7 — assert that the existing grammar patterns are HSK-tagged and queryable by level, and settle the 148 question instead of inheriting it"
 status: completed
-last-verified: 2026-12-14
+last-verified: 2026-12-15
 type: story
 ---
 
 # Story 28.7: Grammar Tagged HSK 1–2 and Queryable by Level
 
-**Last Updated:** December 14, 2026
+**Last Updated:** December 15, 2026
 
 ## Description
 
@@ -19,10 +19,10 @@ type: story
 
 The epic's boundary says "Grammar tagged to HSK 1-2 (70 → 148 structures) over the existing
 `GrammarPattern` rows", and its AC4 says "148 grammar patterns are tagged HSK 1-2 and are queryable by
-level". Measured on 2026-12-14: `GrammarPattern` (`apps/backend/prisma/schema.prisma:902-925`) holds
+level". Measured on 2026-12-14: `GrammarPattern` (`apps/backend/prisma/schema.prisma:935-957`) holds
 **21 rows**, already HSK-tagged — **L1 8 · L2 8 · L3 2 · L4 3** — seeded from
 `content/seed/phase2/grammar-patterns.json` and served by the `grammar` module through the
-`grammarPatterns` route (`packages/shared-constants/src/index.js:61`).
+`grammarPatterns` route (`packages/shared-constants/src/index.js:64`).
 
 `70` has **no source anywhere in the tree**. `148` appears only in epic text — in this epic and twice in
 `epic-35.md` (its boundary bullet and AC4), where it is also an acceptance criterion. So "70 → 148" is not
@@ -45,8 +45,8 @@ visible so the recorded boundary is legible, not so the choice can be re-made.
       exists server-side (`apps/backend/src/modules/grammar/nest/grammar-nest.controller.ts:43-55`,
       `repositories/GrammarRepository.ts:108-109`), so this AC is proof and regression cover, not new
       surface. _Verify: the route key `grammarPatterns` and its path are copied from
-      `packages/shared-constants/src/index.js:61`; the test's assertions are recorded in the artifact._
-      _Verified: route key `grammarPatterns` = `/v1/grammar/patterns` (`packages/shared-constants/src/index.js:61`); `grammar-api.test.ts` `hskLevel=1` and `hskLevel=2` tests assert `total === prisma.grammarPattern.count({ where: { hskLevel: level } })`, `items.length === total`, every item `hskLevel === level` (8 each today); `grammar-nest.controller.test.ts` asserts `"1"`→1 and `"2"`→2 coercion (6 tests passed); assertions recorded in artifact §28.7._
+      `packages/shared-constants/src/index.js:64`; the test's assertions are recorded in the artifact._
+      _Verified: route key `grammarPatterns` = `/v1/grammar/patterns` (`packages/shared-constants/src/index.js:64`); `grammar-api.test.ts` `hskLevel=1` and `hskLevel=2` tests assert `total === prisma.grammarPattern.count({ where: { hskLevel: level } })`, `items.length === total`, every item `hskLevel === level` (8 each today); `grammar-nest.controller.test.ts` asserts `"1"`→1 and `"2"`→2 coercion (6 tests passed); assertions recorded in artifact §28.7._
 - [x] The unfiltered listing is unchanged by this story: 21 patterns, same order, same payload shape.
       _Verify: a before/after comparison of the unfiltered response is recorded in the artifact._
       _Verified: unfiltered `page=1&pageSize=100` snapshot captured before and after the change is identical JSON (`UNFILTERED_IDENTICAL = True`): 21 items `gr_0001`…`gr_0021` in phase/sortOrder order, summary keys `{id,name,structure,phase,hskLevel,sortOrder,exampleCount,previewExample}`; recorded in artifact §28.7 and asserted by the new unfiltered integration test._
@@ -100,7 +100,7 @@ prisma.grammarPattern.count({ where: { hskLevel } })`, `items.length === total`,
   authored. `db:verify:pipeline:phase3` PASS 16/16.
 - `70` recorded as unsourced; the 148 half is withdrawn by D3 and recorded as `deferred` to **Epic 35 —
   HSK 1–2 grammar authoring (recorded 2026-12-14)**. No new endpoint: route key `grammarPatterns` =
-  `/v1/grammar/patterns` from `packages/shared-constants/src/index.js:61`.
+  `/v1/grammar/patterns` from `packages/shared-constants/src/index.js:64`.
 
 ## Implementation Status
 

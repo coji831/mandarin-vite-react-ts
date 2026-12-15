@@ -213,13 +213,16 @@ Each story is independently committable on the epic branch; together they satisf
 
 ## Acceptance Criteria
 
-- [x] **AC1 — The migration is additive and lossless.** `ReviewItem` keeps every column and stays the live
+- [ ] **AC1 — The migration is additive and lossless.** `ReviewItem` keeps every column and stays the live
       legacy writer for Phase-1 item types; no existing review flow changes behaviour; the full suite is green
       before and after the migration. _Verify: the migration applies on a scratch database with
       `prisma migrate deploy`; the reversal (hand-written down SQL or `prisma migrate reset`) is recorded with
       the run; the suite's file/test counts are identical on both sides;
       `prisma migrate diff --from-migrations --to-schema-datamodel` (shadow database) prints "No difference
-      detected"._
+      detected"._ **Recorded 2026-12-15: remains open — the reversal was not executed (no scratch
+      database); deferred verification gap, not delivered (same as 27-1 AC4). The additive migration
+      itself applied and is proven (`prisma migrate deploy`, `NULLS NOT DISTINCT`, empty
+      `prisma migrate diff`). Epic 27 stays closed/completed and is not reopened.**
 - [x] **AC2 — A word holds four independent dimensions.** Writing `audio_spoken` for a word leaves the
       `digital_recognition` row's `intervalDays`, `nextReview` and `studyCount` unchanged, and all four rows
       coexist for one `(userId, "word", wordId)`. _Verify: a DB-backed integration test that inserts four
@@ -447,6 +450,8 @@ Each story is independently committable on the epic branch; together they satisf
 - **Nine story pairs exist** with their ACs boxed and verifiers named; all nine report `completed`.
 - **Epic AC4 and two story boxes stay open and are annotated**, not silently ticked: AC4's stroke reference,
   27.1's migration reversal (needs a scratch database) and 27.7's label reconciliation (needs the syllabus list).
+  _(Recorded 2026-12-15: Epic AC1 is also unticked — its reversal clause is the same unexecuted scratch-DB
+  reversal; see the scope reconciliation note below.)_
 - **Evidence:** `verification-artifacts/epic-27-lexical-mastery-spine.md` holds the migration shape, the
   `NULLS NOT DISTINCT` proof, the 11,042-row junction arithmetic, the 100 / 200 / 100 tag counts and the
   projection-parity output; story 27-9's implementation is the committed summary.
@@ -458,6 +463,7 @@ Each story is independently committable on the epic branch; together they satisf
 > **Scope reconciliation (recorded 2026-12-15, owner-approved fix pass).** Epic 27 stays `completed`/closed (not reopened); dated history is preserved.
 >
 > - **Epic AC4 — scope moved, not delivered.** The untranscribed 1,200-entry writing list and the stroke-reference check (CDN `hanzi-writer-data`) move to **Epic 36**; the 117-character content gap moves to **Epic 28 → EXP-01** (recorded in the EXP-01 row of `epics-25-49.md`, 2026-12-15). Story 27-7 AC1/AC3 stay unticked as scope-moved; 27-7 AC4 is unticked and split (derived 100 delivered; source-list transcription → Epic 36).
-> - **27-1 AC4** (migration reversal on a scratch DB) remains an open/deferred verification gap — not delivered.
+> - **Epic AC1 and 27-1 AC4** — the migration reversal on a scratch DB remains an open/deferred verification gap — not delivered. Epic AC1 was unticked 2026-12-15 to match 27-1 AC4 (the additive migration applied and is proven; the reversal was not executed — no scratch database).
 > - **27-9 AC5 corrected** (unticked 2026-12-15): PR/Merge/Key Commit stay literal `TBD` at close.
 > - **Internal status contradictions corrected in the pack (2026-12-15):** BR story bodies 27-3…27-9 read `Completed` (matching front-matter/README), implementation story headers 27-1…27-8 read `Completed` with the earlier "In Progress — awaiting the commit gate" text preserved as history, and the implementation README 27.9 row reads `Completed`.
+> - **Review findings pass (recorded 2026-12-15):** the 12 Code Reviewer findings on commit `854aa426` (3 HIGH, 6 MEDIUM, 3 LOW) are fixed across the epics 27–30 planning/BR/impl docs; epic-27/28/30 stay closed, 29 stays in-progress/not closed. Doc checks on this commit: `format:check` exit 0 (all matched files use Prettier code style); `check:doc-links` exit 0 (128 current = 128 baseline, 0 new, 0 stale, 729 scanned); `check:system-map` PASS; `check:registry-stories` exit 0 (39 shared components PASS); `check:page-inventory` exit 0 (21 entries, 19 conforms, 2 diverges); `check:commit-message` subject pre-checked exit 0 and re-run post-commit. Logs under `logs/docs-reconcile-*.log` (gitignored, local).

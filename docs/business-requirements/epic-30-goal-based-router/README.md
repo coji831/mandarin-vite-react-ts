@@ -38,7 +38,7 @@ type: epic
   `weeklyStudyHours`, `syllabusPreference`, `goalObjective`, `goalHorizon`, `handwritingTolerance`
   (`apps/backend/prisma/schema.prisma:282-286`) via hand-written migration
   `20261215120000_add_goal_router_fields`; `weeklyStudyHours` is also Epic 37's dependency
-  (configurable, default 2 h — `docs/planning/epics/epic-37.md:39,44`). The migration was applied to
+  (configurable, default 2 h — `docs/planning/epics/epic-37.md:39,47`). The migration was applied to
   the Neon **dev** branch on 2026-12-15 (`npm run db:migrate:deploy --workspace=@mandarin/backend`
   exit 0; `prisma migrate status` reports the schema up to date; `_prisma_migrations` shows
   `finished=true`, `rolled_back=false`); `information_schema` confirms all five columns nullable,
@@ -192,7 +192,7 @@ Owner decision Q6 was approved 2026-12-15 (option (a)): the router re-run is all
 record level; Fast Casual → Standard routes through Epic 41's bridge when available; the reverse
 bridge remains post-v1 EXP-02.
 
-**Residual studied-item note (recorded 2026-12-15).** `epics-25-49.md:306` flagged the "studied-item"
+**Residual studied-item note (recorded 2026-12-15).** `epics-25-49.md:308` flagged the "studied-item"
 definition (Q3/G3) as a pre-epic-30 need. Feature-validation records G3 as needed before **Epic 42**
 (proposed predicate: `SrsCardState.state != New` OR a successful quiz attempt —
 `docs/business/research/feature-validation-2026.md:89,156`). Owner decision Q12 approved 2026-12-15:

@@ -521,7 +521,7 @@ all nine pass. The re-review raised two new LOW findings:
   **Ownership recorded 2026-12-15:** the deferred settings surface is owned by **Epic 37** (the
   configurable `weeklyStudyHours` target + `syllabusPreference` settings entry); **Epic 46** is the
   consumer of the per-learner `syllabusPreference` (recorded in `epic-37.md` and `epic-46.md` incoming).
-- **Studied-item definition (Q3/G3)** — `epics-25-49.md:306` residual; owner-approved Q12
+- **Studied-item definition (Q3/G3)** — `epics-25-49.md:308` residual; owner-approved Q12
   (2026-12-15): no Epic 30 story blocked (a 42-facing definition — `feature-validation-2026.md:89,156`);
   carried as a one-line BR-time note.
 - **Feature design doc for `features/goal-router`** — verified 2026-12-15:

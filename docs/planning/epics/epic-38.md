@@ -41,7 +41,7 @@ from `audio_spoken` and `digital_recognition` only, with every writing surface c
 **UI scope:** `UI: the two existing session routes with track-aware content; dashboard rail shows the
 audio-first mix. No new archetype.`
 
-**Dependencies:** needs 27, 28, 29 and 30 (`track`, goal state). **Blocks:** 39 (its assisted reading mode), 40 and 41. _(Dependency line updated 2026-12-15: 30 added.)_
+**Dependencies:** needs 27, 28, 29 and 30 (`track`, goal state). **Blocks:** the epics whose dependency lines declare this epic — 39 (its assisted reading mode), 40 and 47, plus 48 (`needs 35-47 complete`); 41 follows transitively via 39/40. _(Dependency line updated 2026-12-15: 30 added; Blocks reconciled with the dependency lines 2026-12-15: 47 added, 41 marked transitive.)_
 
 **Close criteria:** story docs + impls; Tier 1 + Tier 2; verification artifact with the suppression matrix
 and the band test.
@@ -140,8 +140,8 @@ and the band test.
 - **Receiving obligation — moved Story 30.6 scope (recorded 2026-12-15).** Epic 38's BR must carry
   story ACs for the `fast_casual` provider against Epic 35's `LoopPreview` contract, the real sample
   of the `fast_casual` loop rendered from providers, the null-provider honest `EmptyState`, and
-  preview-does-not-commit with real providers (AC list shared with Epic 35's `## Incoming from Epic
-30 (recorded 2026-12-15)`).
+  preview-does-not-commit with real providers (AC list shared with Epic 35's
+  `## Incoming from Epic 30 (recorded 2026-12-15)`).
 - **Cross-reference gap — closed 2026-12-15.** The `Dependencies` line now lists 30 (updated
   2026-12-15 from `needs 27, 28 and 29`); this section remains the incoming record.
 

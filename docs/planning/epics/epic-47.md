@@ -1,7 +1,7 @@
 ---
 purpose: "Telemetry & KPIs — retention, pivot churn, switch adoption and speaking compliance on the activity log. Carries MVP-15."
 status: ratified
-last-verified: 2026-12-12
+last-verified: 2026-12-15
 type: planning
 ---
 
@@ -23,7 +23,7 @@ there is one write path and one retention rule.
   the bridge's value is data rather than assumption.
 - **Guardrail compliance:** weekly speaking minutes against target, and the two-week zero-output flag.
 - **Composition sanity:** the served mix vs the intended bands, so a weighting bug is visible as data.
-- **No PII**, on the retention rule epic 38 already sets.
+- **No PII**, on the retention rule epic 32 already sets. _(Premise correction 2026-12-15: "epic 38" was old-numbering residue — old 38 → new 32, the ActivityEvent substrate that owns the retention rule; see [Old to new](../epics-25-49.md#old-to-new).)_
 
 **Boundary — NON-GOALS (OUT):** CSAT/NPS surveys; an admin analytics console; funnel capture for guests
 (still deferred by O3); a third-party analytics vendor.

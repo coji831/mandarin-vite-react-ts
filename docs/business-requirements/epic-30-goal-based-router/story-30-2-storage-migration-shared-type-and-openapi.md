@@ -19,7 +19,7 @@ documented phase-gate payload,
 ## Business Value
 
 The router's four new concepts have no storage slot today: `weeklyStudyHours` (also Epic 37's
-dependency — configurable, default 2 h, `docs/planning/epics/epic-37.md:39,44`), the syllabus
+dependency — configurable, default 2 h, `docs/planning/epics/epic-37.md:39,47`), the syllabus
 preference, the "not sure" intent, and the raw answers needed for re-run prefill/telemetry. Neither
 `weeklyStudyHours` nor `syllabusPreference` nor `goalObjective` exists in `schema.prisma`, the shared
 types, the API or OpenAPI (measured 2026-12-15).

@@ -65,7 +65,9 @@ without adding new learning content.
 > categories — belongs to the loop epic, not to a dataset epic. Epic 28 therefore carries **no
 > amendment**, and its ratified body is simultaneously the binding text and the scope record.
 >
-> **Re-measured on 2026-12-14** against the tree on branch `epic-28-hsk-dataset`, cut from `main` at
+> **Re-measured on 2026-12-14** (the `casualSpokenRank` and `grammarPatterns` line refs were refreshed
+> 2026-12-15 after subsequent migrations shifted the schema lines; other line refs in the 2026-12-14
+> measurement table are recorded as measured then) against the tree on branch `epic-28-hsk-dataset`, cut from `main` at
 > `4cdde903` with Epic 27 merged. Each premise was read from the file named in its Evidence column; no
 > number in the epic body is carried forward on trust. Re-running these reads is story 28.10's job, not
 > the next reader's.
@@ -81,7 +83,7 @@ without adding new learning content.
 | A5  | 371 recognition characters for HSK 1–2                        | **Contested.** 371 is the syllabus cumulative L2 target; the tree holds **599 labelled L1–2** (300 + 299). Recognition exists only as `hskLevel` / `CharacterHskLevel` — there is no recognition flag                                                                                                                     | `hsk-word-counts.js:36`; `schema.prisma:207-250`, model at `:494`                      |
 | A6  | Exactly 100 carry the writing-subset flag                     | Confirmed: `Character.isHskHandwritingSubset` (`schema.prisma:222`, index `:249`); 100 ids in `character-tags.json`, whose `derivedFrom` line already labels them **derived**; guard test `study-tags-seed.test.ts:59-67`. The open work is AC2's citation, not the flag                                                  | as listed                                                                              |
 | A7  | `WordCharacter` cross-link; assert coverage                   | Junction at `schema.prisma:505-516`, 21,715 seed rows. **No coverage assertion exists** — checks are FK existence, pair uniqueness and sequence order only (`verify-pipeline.ts:390-421`, `:674-746`); unresolved glyphs are a warning (`build-word-entries.ts:272,377`)                                                  | as listed                                                                              |
-| A8  | Top 200 carry `casualSpokenRank` + audio metadata             | **Half false.** `casualSpokenRank` populated for exactly 200 rows (`schema.prisma:460`, index `:476`; `word-tags.json`; writer `sync-helpers.ts:1422-1496`). **`audioAssetUri` does not exist** in schema, seed or code — its only occurrence is the epic text                                                            | repo-wide search                                                                       |
+| A8  | Top 200 carry `casualSpokenRank` + audio metadata             | **Half false.** `casualSpokenRank` populated for exactly 200 rows (`schema.prisma:492`, index `:508`; `word-tags.json`; writer `sync-helpers.ts:1422-1496`). **`audioAssetUri` does not exist** in schema, seed or code — its only occurrence is the epic text                                                            | repo-wide search                                                                       |
 | A9  | Grammar 70 → 148 structures, HSK-tagged                       | **Contested.** 21 rows today (L1 8 · L2 8 · L3 2 · L4 3), all HSK-tagged (`schema.prisma:902-925`). `70` has **no source in the tree**; `148` appears only in epic text (here and `epic-35.md:36`,`:62`). Reaching 148 means authoring ~127 patterns                                                                      | `content/seed/phase2/grammar-patterns.json`                                            |
 | A10 | 18+32 = 50 → 21+38 = 59, dropping `io`                        | **Partly false.** 50 confirmed: 18 initials, 32 finals (6 simple + 13 compound + 13 nasal). `io` **never existed**; all nine additions (c, s, z; er, üan, ün, ueng, ê, apical-i) are absent. It is 50 → 59 pure addition — nine rows, though the epic calls them eight                                                    | `content/seed/phase2/pinyin-phonemes.json`; `schema.prisma:153-173`                    |
 | A11 | Drills + tone gate read `PinyinPhoneme`                       | **False as stated.** Only `FoundationsService.getPinyinTonesPool` (`:55`) reads it → `GET /v1/foundations/data/pinyin-tones` (route key `foundationsPinyinTones`) → Pinyin/Tones tabs. Quiz drills read `PinyinSyllable` (`AudioToPinyinAndToneStrategy`, `ToneJudgmentStrategy`). **No tone-gate code exists** (Epic 29) | as listed                                                                              |
@@ -281,7 +283,7 @@ ACs plus the phoneme, radical and overlap boundary items.
       28-4 implementation record._
 - [x] **AC3 — The Top 200 ranks are dense and unique, and each of the 200 resolves an audio reference
       through the existing TTS capability.** 200 rows, minimum 1, maximum 200, 200 distinct ranks, no
-      null (`Word.casualSpokenRank`, `schema.prisma:460`). The audio half is a resolved reference, not a
+      null (`Word.casualSpokenRank`, `schema.prisma:492`). The audio half is a resolved reference, not a
       stored one: each ranked word resolves through the unified TTS capability (route key `ttsAudio`,
       `packages/shared-constants/src/index.js:9` → `/v1/tts`), and that resolution is **asserted in the
       verification artifact**, never assumed. No `audioAssetUri` / `audio_asset_uri` column exists today
@@ -298,7 +300,7 @@ ACs plus the phoneme, radical and overlap boundary items.
 - [x] **AC4 — All 21 `GrammarPattern` rows carry an HSK level and are queryable by level; the 148 figure
       is withdrawn.** All 21 rows carry `hskLevel` (L1 8 · L2 8 · L3 2 · L4 3 today), and the L1–2 subset
       is reachable through `GET /v1/grammar/patterns` with the additive `hskLevel` filter (route key
-      `grammarPatterns`, `packages/shared-constants/src/index.js:61`). No grammar pattern is authored by
+      `grammarPatterns`, `packages/shared-constants/src/index.js:64`). No grammar pattern is authored by
       this epic. _Verify: a seed-time assertion that no row has a null level; the filtered request
       returns only the requested level; the unfiltered listing is byte-identical to today's; the
       artifact records 21 and the withdrawal of the 148._

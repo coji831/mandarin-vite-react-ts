@@ -19,7 +19,8 @@ type: story
 ## Business Value
 
 Epic 27 landed the track substrate and named `LearnerTrackService.setTrack` the only writer
-(`apps/backend/src/modules/progression/services/LearnerTrackService.ts:22-52`). Before this story no
+(`apps/backend/src/modules/progression/services/LearnerTrackService.ts:22-52` at planning; after
+this story's goal-profile addition `setTrack` is `:42-62`). Before this story no
 route read or wrote `track` and no `goal-router` backend module existed (measured at planning,
 2026-12-15: 16 modules, none goal-router). This story adds the commit path: the implemented decision
 endpoint `POST /v1/goal-router/decisions` (`ROUTE_PATTERNS.goalRouterDecisions`), which validates
@@ -32,8 +33,9 @@ defaults `source` to `"manual"` — the router **must** pass `TRACK_SOURCES.GOAL
 `LearnerTrackRepository.setTrack` runs one `prisma.$transaction` (`LearnerTrackRepository.ts:43-44`)
 that upserts `PhaseGate` and inserts the history row; the goal-profile payload must join that
 transaction to stay atomic. The service is exported from `ProgressionModule`
-(`nest/progression.module.ts:59`), not from the `progression` module barrel (`index.ts:20-21`) — a
-micro-task makes it reachable from the new module. The owner decisions affecting this story are
+(`nest/progression.module.ts:59`), not from the `progression` module barrel (`index.ts:20-21` at
+planning) — a micro-task makes it reachable from the new module. _(Pre-change history: Story 30-3
+added the barrel export — `index.ts:24`, block `:22-25`.)_ The owner decisions affecting this story are
 APPROVED (2026-12-15): Q4 storage option A1, Q10 no router guard, Q11 field name `goalObjective`;
 this story is **M1**, unblocked for implementation (Q8) and green on Epic 27's landed substrate.
 
