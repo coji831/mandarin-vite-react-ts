@@ -142,6 +142,34 @@ describe("usePhaseGate", () => {
     await waitFor(() => expect(result.current.phaseGate).toBeNull());
   });
 
+  it("exposes the goal-router fields on the gate with a single fetch (Story 30-4)", async () => {
+    const goalRouterGate = {
+      ...USER_GATE,
+      track: "fast_casual",
+      weeklyStudyHours: 5,
+      syllabusPreference: null,
+      goalObjective: "everyday",
+      goalHorizon: "3_to_6m",
+      handwritingTolerance: "some",
+    };
+    let calls = 0;
+    server.use(
+      http.get(PHASE_GATE_URL, () => {
+        calls += 1;
+        return HttpResponse.json(goalRouterGate);
+      }),
+    );
+
+    const { result } = renderHook(() => usePhaseGate());
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    expect(result.current.phaseGate).toEqual(goalRouterGate);
+    expect(result.current.phaseGate?.track).toBe("fast_casual");
+    expect(result.current.phaseGate?.weeklyStudyHours).toBe(5);
+    expect(result.current.phaseGate?.goalObjective).toBe("everyday");
+    expect(calls).toBe(1);
+  });
+
   it("never exposes the previous identity's gate while the new fetch is in flight", async () => {
     server.use(http.get(PHASE_GATE_URL, () => HttpResponse.json(GUEST_GATE)));
 
