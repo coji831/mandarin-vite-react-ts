@@ -35,6 +35,7 @@ export const ROUTE_PATTERNS = {
   foundationsStrokes: "/v1/foundations/data/strokes",
   toneGateDrills: "/v1/tone-gate/drills",
   toneGateStatus: "/v1/tone-gate/status",
+  goalRouterDecisions: "/v1/goal-router/decisions",
   charactersByGlyph: (glyph) => `/v1/characters/${glyph}`,
   wordsByGlyph: (glyph) => `/v1/words/${glyph}`,
   wordsMeasureWords: (wordId) => `/v1/words/${wordId}/measure-words`,

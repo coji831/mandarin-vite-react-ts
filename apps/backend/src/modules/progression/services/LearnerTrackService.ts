@@ -15,6 +15,7 @@ import {
 } from "@mandarin/shared-constants";
 import {
   LearnerTrackRepository,
+  type GoalProfile,
   type TrackChangeResult,
 } from "../repositories/LearnerTrackRepository.js";
 import type { LearnerTrackHistory } from "@prisma/client";
@@ -34,11 +35,15 @@ export class LearnerTrackService {
   /**
    * Switch the learner's track. Validates the closed set and the source before
    * any write; a same-value set returns `changed: false` and appends nothing.
+   *
+   * An optional goal profile (Epic 30) joins the same transaction as the track
+   * and history write; it is accepted only when the source is `goal_router`.
    */
   async setTrack(
     userId: string,
     track: string,
     source: string = TRACK_SOURCES.MANUAL,
+    goalProfile?: GoalProfile,
   ): Promise<TrackChangeResult> {
     if (!isLearningTrack(track)) {
       throw new Error(`track must be one of '${LEARNING_TRACK_VALUES.join("', '")}'`);
@@ -46,7 +51,13 @@ export class LearnerTrackService {
     if (!TRACK_SOURCE_VALUES.includes(source)) {
       throw new Error(`source must be one of '${TRACK_SOURCE_VALUES.join("', '")}'`);
     }
+    if (goalProfile !== undefined && source !== TRACK_SOURCES.GOAL_ROUTER) {
+      throw new Error("goalProfile requires source 'goal_router'");
+    }
 
+    if (goalProfile !== undefined) {
+      return this.repository.setTrack(userId, track, source, goalProfile);
+    }
     return this.repository.setTrack(userId, track, source);
   }
 }

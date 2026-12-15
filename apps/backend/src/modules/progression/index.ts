@@ -6,6 +6,8 @@
  * Exports:
  * - ProgressionService: Progression business logic
  * - ProgressionRepository: Prisma-based data access
+ * - LearnerTrackService: the sole track writer (consumed by the goal-router module)
+ * - GoalProfile: goal-router payload type written atomically with the track
  *
  * NOT exported: `buildGuestGateStatus` / `GuestGateIdentity` / `GuestGateStatus`
  * (`services/gateStatus.factory.ts`). This module's own controller and tests
@@ -19,3 +21,5 @@
 
 export { ProgressionService } from "./services/ProgressionService.js";
 export { ProgressionRepository } from "./repositories/ProgressionRepository.js";
+export { LearnerTrackService } from "./services/LearnerTrackService.js";
+export type { GoalProfile } from "./repositories/LearnerTrackRepository.js";
