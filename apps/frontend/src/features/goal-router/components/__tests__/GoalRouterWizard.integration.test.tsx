@@ -555,6 +555,22 @@ describe("GoalRouterWizard — guest semantics and sign-in handoff", () => {
     expect(lastLocation?.state).toEqual({ from: "/learn/goal-router" });
   });
 
+  it("guest upsell CTA navigates to register with the goal-router return path", async () => {
+    const user = userEvent.setup();
+    renderWizard();
+    await advanceToPreview(user, {
+      objective: OBJECTIVE.everyday,
+      horizon: HORIZON["3_to_6m"],
+      handwriting: HANDWRITING.avoid,
+    });
+
+    await user.click(screen.getByRole("button", { name: "Start Fast Casual" }));
+    await user.click(screen.getByRole("button", { name: GUEST_UPSELL_CTA }));
+
+    await waitFor(() => expect(lastLocation?.pathname).toBe("/auth/register"));
+    expect(lastLocation?.state).toEqual({ from: "/learn/goal-router" });
+  });
+
   it("keeps the guest choice across a session boundary and shows it saved on return", async () => {
     const user = userEvent.setup();
     const first = renderWizard();
@@ -623,6 +639,86 @@ describe("GoalRouterWizard — guest semantics and sign-in handoff", () => {
     expect(readGuestGoalChoice()?.track).toBe("fast_casual");
   });
 
+  it("surfaces the handoff immediately when an authenticated visitor returns with a local choice", async () => {
+    saveGuestGoalChoice({
+      objective: "everyday",
+      horizon: "3_to_6m",
+      handwriting: "avoid",
+    });
+
+    renderWizard({ authenticated: true });
+
+    await screen.findByRole("heading", { level: 1, name: "Preview both loops, then choose" });
+    expect(screen.getByText("Step 4 of 4")).toBeInTheDocument();
+    expect(
+      screen.getByText("You chose Fast Casual on this device. Save it to your account?"),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: HANDOFF_CTA })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Continue" })).not.toBeInTheDocument();
+  });
+
+  it("treats an edited draft as a normal registered commit and clears the local key on success", async () => {
+    const user = userEvent.setup();
+    saveGuestGoalChoice({
+      objective: "everyday",
+      horizon: "within_3m",
+      handwriting: "avoid",
+    });
+
+    let calls = 0;
+    let postedBody: Record<string, unknown> | undefined;
+    server.use(
+      http.post(DECISIONS_URL, async ({ request }) => {
+        calls += 1;
+        postedBody = (await request.json()) as Record<string, unknown>;
+        return HttpResponse.json({
+          track: "standard_hsk",
+          previousTrack: null,
+          changed: true,
+          weeklyStudyHours: 7,
+          syllabusPreference: "2025",
+          goalObjective: "certification",
+          historyEntryCreated: true,
+        });
+      }),
+    );
+
+    renderWizard({ authenticated: true });
+    await screen.findByRole("heading", { level: 1, name: "Preview both loops, then choose" });
+    expect(screen.getByRole("button", { name: HANDOFF_CTA })).toBeInTheDocument();
+
+    // Go back to step 1 and change the objective: the draft no longer matches
+    // the device-local choice, so the handoff must not be offered.
+    await user.click(screen.getByRole("button", { name: "Back" }));
+    await user.click(screen.getByRole("button", { name: "Back" }));
+    await user.click(screen.getByRole("button", { name: "Back" }));
+    await chooseOption(user, OBJECTIVE.certification);
+    await clickContinue(user);
+    await clickContinue(user);
+    await clickContinue(user);
+
+    await screen.findByRole("heading", { level: 1, name: "Preview both loops, then choose" });
+    expect(screen.getByText("Standard HSK")).toBeInTheDocument();
+    expect(screen.getByText("Weekly study target: 7 hours.")).toBeInTheDocument();
+    expect(screen.getByText("Syllabus: HSK 3.0 (2025).")).toBeInTheDocument();
+    expect(
+      screen.queryByText("You chose Fast Casual on this device. Save it to your account?"),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: HANDOFF_CTA })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Start Standard HSK" }));
+
+    await screen.findByRole("link", { name: "Back to dashboard" });
+    expect(calls).toBe(1);
+    expect(postedBody).toEqual({
+      objective: "certification",
+      horizon: "within_3m",
+      handwriting: "avoid",
+      syllabusPreference: "2025",
+    });
+    expect(localStorage.getItem(GOAL_ROUTER_STORAGE_KEY)).toBeNull();
+  });
+
   it("offers the authenticated handoff, keeps the local choice on failure, and clears it after retry succeeds", async () => {
     const user = userEvent.setup();
     saveGuestGoalChoice({
@@ -660,11 +756,6 @@ describe("GoalRouterWizard — guest semantics and sign-in handoff", () => {
     );
 
     renderWizard({ authenticated: true });
-    expect(await screen.findByRole("radio", { name: OBJECTIVE.everyday })).toBeChecked();
-
-    await clickContinue(user);
-    await clickContinue(user);
-    await clickContinue(user);
 
     await screen.findByRole("heading", { level: 1, name: "Preview both loops, then choose" });
     expect(
