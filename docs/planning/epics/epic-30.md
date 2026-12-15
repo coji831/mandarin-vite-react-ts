@@ -138,9 +138,10 @@ study queues only); wiring the gate ↔ router navigation is M2 on Story 29-6 (`
 planned) and real pass state from 29-3/29-5 (blocked on 34 → 31 → Q11). **35/38** own the real
 preview content (AC3, M2). **37** consumes `weeklyStudyHours` (configurable, default 2 h —
 `docs/planning/epics/epic-37.md:39,44`). **Blocks:** 35, 37, 38 read `track`; 40 and 41 branch on
-it. Cross-reference note (premise correction 11): the dependency lines in `epic-35.md`,
-`epic-38.md` and `epic-40.md` do not list 30 (only `epic-37.md:44` does) — record an
-`Incoming from Epic 30` cross-reference in those epics at their next docs pass.
+it. Cross-reference note (premise correction 11, resolved 2026-12-15): the dependency lines in
+`epic-35.md`, `epic-38.md`, `epic-40.md` and `epic-41.md` did not list 30 (only `epic-37.md:44`
+does); `## Incoming from Epic 30 (recorded 2026-12-15)` cross-reference sections were recorded in
+all four receiving epics (the dependency lines themselves were left unchanged).
 
 **Close criteria:** story docs + impls; goal-router wizard surface (shared-component stories only,
 no page/feature story; surface state matrix via RTL integration + a11y; no spine `Stepper`);
