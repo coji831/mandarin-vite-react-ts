@@ -136,6 +136,119 @@ components:
         - id
         - email
 
+    PhaseGate:
+      type: object
+      description: |
+        The learner's persisted phase-gate record (registered) or the
+        calibrated guest gate (`id: guest-unlocked`, `currentPhase: 1`,
+        `isGuest: true`). `track` is null until the goal router writes it;
+        the goal-router fields are null until a goal-router commit.
+      properties:
+        id:
+          type: string
+        track:
+          type: string
+          nullable: true
+          enum:
+            - fast_casual
+            - standard_hsk
+          description: Chosen learning track (null = not chosen yet)
+        currentPhase:
+          type: integer
+        phase1Passed:
+          type: boolean
+        phase2Passed:
+          type: boolean
+        phase3Passed:
+          type: boolean
+        phase4Unlocked:
+          type: boolean
+        toneGatePassed:
+          type: boolean
+          description: Server-side tone-gate pass (absent on the guest gate)
+        toneGatePassedAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: ISO timestamp of the tone-gate pass (absent on the guest gate)
+        weeklyStudyHours:
+          type: integer
+          nullable: true
+          description: Goal-router weekly study-hour target (7/5/3/2), null until set
+        syllabusPreference:
+          type: string
+          nullable: true
+          enum:
+            - "2025"
+          description: Only HSK 3.0 ("2025") is offered; null unless certification
+        goalObjective:
+          type: string
+          nullable: true
+          enum:
+            - certification
+            - everyday
+            - not_sure
+          description: Goal-router objective answer ("not_sure" records the intent)
+        goalHorizon:
+          type: string
+          nullable: true
+          enum:
+            - within_3m
+            - 3_to_6m
+            - 6_to_12m
+            - open
+          description: Raw goal-router horizon answer (prefill / telemetry)
+        handwritingTolerance:
+          type: string
+          nullable: true
+          enum:
+            - avoid
+            - some
+            - want
+          description: Raw goal-router handwriting-tolerance answer (prefill / telemetry)
+        isGuest:
+          type: boolean
+          description: Present only on the session-local guest gate
+        qualificationScore:
+          type: integer
+          nullable: true
+        placedPhase:
+          type: integer
+          nullable: true
+        phase1Retention:
+          type: number
+          nullable: true
+        phase2Retention:
+          type: number
+          nullable: true
+        phase3Retention:
+          type: number
+          nullable: true
+        gateCriteria:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - currentPhase
+        - phase1Passed
+        - phase2Passed
+        - phase3Passed
+        - phase4Unlocked
+        - qualificationScore
+        - placedPhase
+        - phase1Retention
+        - phase2Retention
+        - phase3Retention
+        - gateCriteria
+        - createdAt
+        - updatedAt
+
     ToneGateDrill:
       type: object
       description: One inert minimal-pair tone-gate drill (no scoring fields)
@@ -635,7 +748,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
+                $ref: "#/components/schemas/PhaseGate"
         "500":
           description: Failed to fetch phase gate (LOAD_FAILED)
           content:
@@ -668,7 +781,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
+                $ref: "#/components/schemas/PhaseGate"
         "401":
           description: Missing or invalid JWT (AUTH_REQUIRED)
           content:
