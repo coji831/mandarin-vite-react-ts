@@ -23,10 +23,11 @@ after the evidence runs — never pre-filled with claimed passes.
 
 Measured 2026-12-15: `verification-artifacts/` holds per-epic artifact files (e.g.
 `epic-27-lexical-mastery-spine.md`, `epic-28-hsk-dataset.md`); no Epic 30 artifact exists yet.
-Slice 0 (30.0 docs) landed 2026-12-15; M1 (30.1–30.5) landed 2026-12-15 (30-1 completed; 30-2…30-5
-in-progress — opt-in DB verification pending); M2 (30.6, 30.7) is blocked. The M1 evidence sources
-exist (36-row matrix test, backend unit suite, frontend RTL/a11y suite; the opt-in DB integration
-test is written but not executed).
+Slice 0 (30.0 docs) landed 2026-12-15; M1 (30.1–30.5) landed 2026-12-15 (30-1…30-4 completed,
+30-2…30-4 DB-verified on the Neon dev branch 2026-12-15; 30-5 in-progress); M2 (30.6, 30.7) is
+blocked. The M1 evidence sources exist (36-row matrix test, backend unit suite, frontend RTL/a11y
+suite, and the opt-in DB integration tests run on the Neon dev branch 2026-12-15: `goal-router.test.ts`
+4/4, `learner-track.test.ts` 1/1, progression parity 41/41).
 
 **Files:**
 
@@ -76,10 +77,10 @@ real Epic 35/38 preview providers exist; the artifact must not claim a pass befo
 
 Planned verification (story is `planned`; no artifact written yet — M1 evidence sources exist):
 
-| Check                                                | Result                                                                                                                                                                                       |
-| ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 36-row matrix evidence (AC1)                         | source test passed (shared constants 5 files / 42 tests); artifact not yet written (30.8 planned)                                                                                            |
-| Preview-does-not-commit evidence (AC3)               | M1 RTL no-POST/no-write path passes; real-preview evidence blocked on Epics 35/38 / 30.6                                                                                                     |
-| Session/history + not-sure intent evidence (AC2/AC4) | not-sure RTL/unit evidence passes; DB history evidence pending — opt-in integration test not executed (no authorized test DB)                                                                |
-| Guest semantics + a11y/RTL evidence                  | sources pass in M1 after the fix pass (targeted 8 files / 53 tests; frontend full suite 169 files / 1274 tests, `pages.a11y`); artifact not yet written; design-gate browser capture pending |
-| Premise-correction doc check                         | not run (planned; 30-0 completed 2026-12-15)                                                                                                                                                 |
+| Check                                                | Result                                                                                                                                                                                                                                                                        |
+| ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 36-row matrix evidence (AC1)                         | source test passed (shared constants 5 files / 42 tests); artifact not yet written (30.8 planned)                                                                                                                                                                             |
+| Preview-does-not-commit evidence (AC3)               | M1 RTL no-POST/no-write path passes; real-preview evidence blocked on Epics 35/38 / 30.6                                                                                                                                                                                      |
+| Session/history + not-sure intent evidence (AC2/AC4) | not-sure RTL/unit evidence passes; DB history evidence verified on the Neon dev branch 2026-12-15 (`goal-router.test.ts` 4/4, `learner-track.test.ts` 1/1, progression parity 41/41; app-level read; cleanup audit 0 synthetic rows); artifact not yet written (30.8 planned) |
+| Guest semantics + a11y/RTL evidence                  | sources pass in M1 after the fix pass (targeted 8 files / 53 tests; frontend full suite 169 files / 1274 tests, `pages.a11y`); artifact not yet written; design-gate browser capture pending                                                                                  |
+| Premise-correction doc check                         | not run (planned; 30-0 completed 2026-12-15)                                                                                                                                                                                                                                  |

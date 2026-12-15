@@ -26,13 +26,14 @@ convention `<type>-<epic>-<story>.<ext>`.
 
 Not all evidence exists yet: Slice 0 (30.0 docs) landed 2026-12-15 and the 12 owner decisions were
 APPROVED 2026-12-15 (Q8: M1 30-1…30-5 unblocked for implementation; M2 30-6…30-8 blocked). M1
-(30.1–30.5) landed 2026-12-15 — 30.1 `completed`; 30.2…30.5 `in-progress` (opt-in DB verification
-and M2 ACs pending) — with the 36-row matrix, decision API, guest storage and wizard surface in the
-tree; M2 (30.6 preview, 30.7 post-gate wiring) is blocked on Epics 35/38 and Story 29-6 (and
-29-3/29-5 → 34 → 31 → Q11). The artifact is written only after the evidence runs — never pre-filled
-with claimed passes. Matrix, intent and guest evidence can be recorded from M1 test output (the
-registered DB history evidence still needs the opt-in integration test run); the real preview and
-post-gate evidence requires 30.6/30.7. Epic close waits for M2; no verification artifact exists yet.
+(30.1–30.5) landed 2026-12-15 — 30.1…30.4 `completed` and DB-verified on the Neon dev branch
+2026-12-15 (30.5 `in-progress` — M2 AC) — with the 36-row matrix, decision API, guest storage and
+wizard surface in the tree; M2 (30.6 preview, 30.7 post-gate wiring) is blocked on Epics 35/38 and
+Story 29-6 (and 29-3/29-5 → 34 → 31 → Q11). The artifact is written only after the evidence runs —
+never pre-filled with claimed passes. Matrix, not-sure intent, guest and registered DB history
+evidence exist from M1 test output (`goal-router.test.ts` 4/4, `learner-track.test.ts` 1/1,
+progression parity 41/41 on the Neon dev branch 2026-12-15); the real preview and post-gate
+evidence requires 30.6/30.7. Epic close waits for M2; no verification artifact exists yet.
 
 ## Acceptance Criteria
 
@@ -64,8 +65,9 @@ post-gate evidence requires 30.6/30.7. Epic close waits for M2; no verification 
 4. **Carry-forwards go into the receiving epic's own file** (Epics 35/38 for preview providers; Epic
    29 for the gate link), not only into this artifact.
 5. **M2 remains blocked (Q8 approved 2026-12-15):** M1 evidence may be recorded from the landed M1
-   stories (30-1…30-5, 2026-12-15; opt-in DB verification still pending); full close waits for M2
-   (Epics 35/38 and Story 29-6, and 29-3/29-5 → 34 → 31 → Q11).
+   stories (30-1…30-4 `completed`, 30-2…30-4 DB-verified on the Neon dev branch 2026-12-15; 30-5
+   `in-progress`); full close waits for M2 (Epics 35/38 and Story 29-6, and 29-3/29-5 → 34 → 31 →
+   Q11).
 
 ## Related Issues
 
@@ -83,10 +85,11 @@ post-gate evidence requires 30.6/30.7. Epic close waits for M2; no verification 
 
 ## Implementation Status
 
-- **Status**: planned — partially M1, fully M2. M1 landed 2026-12-15 (30-1 completed; 30-2…30-5
-  in-progress — opt-in DB verification pending); the M1 fix pass (`ed7210bd`, `b00fa4d5`,
-  `f5582d20`) and the design-gate post-implementation browser capture of `/learn/goal-router` remain
-  to be recorded in Story 30.8; no Epic 30 verification artifact has been written yet.
+- **Status**: planned — partially M1, fully M2. M1 landed 2026-12-15 (30-1…30-4 completed, 30-2…30-4
+  DB-verified on the Neon dev branch 2026-12-15; 30-5 in-progress — M2 AC + browser capture); the M1
+  fix pass (`ed7210bd`, `b00fa4d5`, `f5582d20`) and the design-gate post-implementation browser
+  capture of `/learn/goal-router` remain to be recorded in Story 30.8; no Epic 30 verification
+  artifact has been written yet.
 - **PR**: TBD
 - **Merge Date**: TBD
 - **Key Commit**: TBD

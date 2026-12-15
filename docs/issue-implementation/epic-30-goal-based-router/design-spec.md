@@ -13,11 +13,11 @@ audience: agents
 > architect plan and design brief (2026-12-15).
 > **BR Reference:** [`docs/business-requirements/epic-30-goal-based-router/README.md`](../../business-requirements/epic-30-goal-based-router/README.md)
 > **Status:** in-progress — Slice 0 (docs) completed 2026-12-15; M1 (30-1…30-5) implementation landed
-> 2026-12-15 (30-1 `completed`; 30-2…30-5 `in-progress` — opt-in DB verification and M2 ACs pending);
-> M2 (30-6…30-8) blocked on Epics 35/38 and Story 29-6. **12 owner decisions are APPROVED (2026-12-15,
-> owner approved the recommended default — owner: "approve with the recommendation").** Phase 2
-> design gate owner-approved 2026-12-15 (see the "Phase 2 design gate — component set and states"
-> section at the end).
+> 2026-12-15 (30-1…30-4 `completed` — 30-2…30-4 DB-verified on the Neon dev branch 2026-12-15; 30-5
+> `in-progress` — M2 AC pending); M2 (30-6…30-8) blocked on Epics 35/38 and Story 29-6. **12 owner
+> decisions are APPROVED (2026-12-15, owner approved the recommended default — owner: "approve with
+> the recommendation").** Phase 2 design gate owner-approved 2026-12-15 (see the "Phase 2 design
+> gate — component set and states" section at the end).
 
 ---
 
@@ -96,29 +96,32 @@ Status stays `ratified`; `last-verified` bumped to 2026-12-15.
   decisions recorded and approved 2026-12-15 with the recommended defaults. Docs only; no production
   code.
 
-**Slice 1 — M1 Router engine, commit path and wizard surface (unblocked for M1 implementation — Q8
-approved 2026-12-15):**
+**Slice 1 — M1 Router engine, commit path and wizard surface (landed 2026-12-15 — Q8 approved
+2026-12-15; 30-1…30-4 completed, 30.5 in-progress):**
 
-- **30.1** — PLANNED — unblocked for M1 implementation (Q1/Q2/Q3 approved 2026-12-15): decision
-  matrix, option constants, timeline → hours table, `decideGoal`, validation in one pure shared
-  module; shared types; exhaustive 36-row table test.
-- **30.2** — PLANNED — unblocked for M1 implementation (Q4 approved 2026-12-15, option A1): additive
-  storage migration on `PhaseGate`; shared `PhaseGate` type fields; OpenAPI for the phase-gate
-  payload and the proposed goal-router endpoints.
-- **30.3** — PLANNED — unblocked for M1 implementation (Q8 approved 2026-12-15): goal-router backend
+- **30.1** — COMPLETED 2026-12-15 (`610cd825`) — decision matrix, option constants, timeline → hours
+  table, `decideGoal`, validation in one pure shared module; shared types; exhaustive 36-row table
+  test (Q1/Q2/Q3 approved 2026-12-15).
+- **30.2** — COMPLETED 2026-12-15 (`7c769956`) — additive storage migration on `PhaseGate`; shared
+  `PhaseGate` type fields; OpenAPI for the phase-gate payload and the proposed goal-router
+  endpoints (Q4 approved 2026-12-15, option A1). DB-verified on the Neon dev branch 2026-12-15:
+  migration applied, columns nullable, 6/6 existing rows null.
+- **30.3** — COMPLETED 2026-12-15 (`49989efd`, fix `ed7210bd`) — goal-router backend
   module/controller/service; validates + recomputes the matrix; calls
   `LearnerTrackService.setTrack(userId, track, "goal_router", goalProfile)` as sole writer (single
   transaction); same-value no-op; history row; `ROUTE_PATTERNS` + OpenAPI; unit + DB integration
-  tests (opt-in `RUN_DB_WRITE_TESTS=1`).
-- **30.4** — PLANNED — unblocked for M1 implementation (Q5 approved 2026-12-15, option (a)): guest
-  session-local choice + sign-in handoff; registered read path via
-  `GET /v1/progression/phase-gate` / `usePhaseGate`.
-- **30.5** — PLANNED — unblocked for M1 implementation for questions/confirm/commit (Q7/Q8 approved
-  2026-12-15); preview real sample blocked on 30.6; post-gate link blocked on 30.7:
-  `/learn/goal-router` route + page-inventory entry + `paths.ts`; wizard archetype, focus, wizard
-  measure; four steps; shared-component stories only; RTL + a11y state matrix; `ProgressBar` + step
-  text; preview step wired to the provider seam with an honest `EmptyState`; commit CTA → API; guest
-  `GuestUpsell`.
+  tests (opt-in `RUN_DB_WRITE_TESTS=1`). DB-verified on the Neon dev branch 2026-12-15:
+  `goal-router.test.ts` 4/4, `learner-track.test.ts` 1/1, progression parity 41/41; app-level read;
+  cleanup audit 0 synthetic rows.
+- **30.4** — COMPLETED 2026-12-15 (`e4a73209`, fix `b00fa4d5`) — guest session-local choice +
+  sign-in handoff; registered read path via `GET /v1/progression/phase-gate` / `usePhaseGate`
+  (Q5 approved 2026-12-15, option (a)). AC4 DB evidence verified on the Neon dev branch 2026-12-15.
+- **30.5** — IN PROGRESS 2026-12-15 (`1c384706`, fix `f5582d20`) — `/learn/goal-router` route +
+  page-inventory entry + `paths.ts`; wizard archetype, focus, wizard measure; four steps;
+  shared-component stories only; RTL + a11y state matrix; `ProgressBar` + step text; preview step
+  wired to the provider seam with an honest `EmptyState`; commit CTA → API; guest `GuestUpsell`
+  (Q7/Q8 approved 2026-12-15); preview real sample blocked on 30.6; post-gate link blocked on 30.7;
+  browser capture pending Story 30.8.
 
 **Slice 2 — M2 Blocked slice (preview, gate integration, verification — Q8 approved 2026-12-15:
 30-6…30-8 remain blocked on Epics 35/38 and Story 29-6, and 29-3/29-5 → 34 → 31 → Q11):**
@@ -136,12 +139,12 @@ approved 2026-12-15):**
 
 **AC mapping (Epic 30 ACs 1–4):**
 
-| Epic AC                                                                                | Stories                      | Notes                                                              |
-| -------------------------------------------------------------------------------------- | ---------------------------- | ------------------------------------------------------------------ |
-| **AC1 — deterministic matrix, table test**                                             | 30.1, 30.3, 30.5, 30.8       | Green in M1.                                                       |
-| **AC2 — "not sure" → Standard HSK, labelled changeable, intent written**               | 30.1, 30.2, 30.3, 30.5, 30.8 | Green in M1.                                                       |
-| **AC3 — preview renders a real sample of both loops, returns without writing `track`** | 30.5, 30.6, 30.8             | **Blocked M2 on Epics 35/38.** Do not claim AC3 with fake content. |
-| **AC4 — chosen track survives a session boundary, appears in switch history**          | 30.2, 30.3, 30.4, 30.5, 30.8 | Green in M1 for registered learners; DB write test is opt-in.      |
+| Epic AC                                                                                | Stories                      | Notes                                                                               |
+| -------------------------------------------------------------------------------------- | ---------------------------- | ----------------------------------------------------------------------------------- |
+| **AC1 — deterministic matrix, table test**                                             | 30.1, 30.3, 30.5, 30.8       | Green in M1.                                                                        |
+| **AC2 — "not sure" → Standard HSK, labelled changeable, intent written**               | 30.1, 30.2, 30.3, 30.5, 30.8 | Green in M1.                                                                        |
+| **AC3 — preview renders a real sample of both loops, returns without writing `track`** | 30.5, 30.6, 30.8             | **Blocked M2 on Epics 35/38.** Do not claim AC3 with fake content.                  |
+| **AC4 — chosen track survives a session boundary, appears in switch history**          | 30.2, 30.3, 30.4, 30.5, 30.8 | Green in M1 for registered learners; DB-verified on the Neon dev branch 2026-12-15. |
 
 ## Design Brief (Product → UIUX Designer handoff)
 
@@ -721,9 +724,12 @@ capture of the running app at `/learn/goal-router` remains for the Story 30.8 ve
 - **Storage field list:** five nullable `PhaseGate` columns landed in
   `apps/backend/prisma/schema.prisma:282-286` — `weeklyStudyHours Int?`, `syllabusPreference String?`,
   `goalObjective String?`, `goalHorizon String?`, `handwritingTolerance String?` — via hand-written
-  migration `20261215120000_add_goal_router_fields` (additive SQL, commented reversal). **Not applied
-  to Neon** (no authorized test DB; `.env.local` points at the shared Neon dev branch); opt-in DB
-  verification pending. OpenAPI `PhaseGate` schema + GET/PUT refs (`openapi.yaml:820,835,868`).
+  migration `20261215120000_add_goal_router_fields` (additive SQL, commented reversal). **Applied and
+  verified on the Neon dev branch 2026-12-15** (`npm run db:migrate:deploy
+--workspace=@mandarin/backend` exit 0; `prisma migrate status` reports the schema up to date;
+  `_prisma_migrations` `finished=true`, `rolled_back=false`; `information_schema` shows all five
+  columns nullable and the 6 existing `PhaseGate` rows null on the new fields). OpenAPI `PhaseGate`
+  schema + GET/PUT refs (`openapi.yaml:820,835,868`).
 - **API:** `POST /v1/goal-router/decisions` (`ROUTE_PATTERNS.goalRouterDecisions = "/v1/goal-router/decisions"`,
   `RequireAuthGuard`, 200; 400 `VALIDATION_ERROR`; 500 `UPDATE_FAILED`; 401/403 from the guard);
   response fields `{ track, previousTrack, changed, weeklyStudyHours, syllabusPreference,
@@ -758,9 +764,16 @@ TRACK_SOURCES.GOAL_ROUTER, goalProfile)` in one `prisma.$transaction`; `goalProf
   271 errors / 394 warnings / 665 findings identical to the pre-existing baseline (no goal-router
   findings; pre-existing `GuestUpsell` heading warning line 45); `check:page-inventory` PASS (21
   entries, 19 conforms, 2 existing diverges); `check:module-boundaries` PASS;
-  `check:registry-stories` PASS (39 shared components). **Skipped honestly:** DB migration not
-  applied to Neon; `apps/backend/tests/integration/goal-router.test.ts` not executed (no authorized
-  test DB); `test-storybook` not run (shared component `GuestUpsell` changed in `b00fa4d5` —
-  optional `state` prop + registry description — while no shared story file changed); design-gate
-  post-implementation browser capture of `/learn/goal-router` remains pending for Story 30.8.
+  `check:registry-stories` PASS (39 shared components). **DB verification completed 2026-12-15 on
+  the Neon dev branch:** migration applied (`prisma migrate deploy` exit 0; status "Database schema
+  is up to date!"); `apps/backend/tests/integration/goal-router.test.ts` 1 file / 4 tests passed;
+  `tests/integration/learner-track.test.ts` 1 file / 1 test passed;
+  `tests/integration/nest/quiz-progression-parity.test.ts -t "progression"` 1 file / 41 tests passed
+  (`RUN_DB_WRITE_TESTS=1`); app-level read after a goal-router commit returned `track=standard_hsk`,
+  `weeklyStudyHours=5`, `syllabusPreference="2025"`, `goalObjective="certification"`,
+  `goalHorizon="3_to_6m"`, `handwritingTolerance="some"`, history rows 1; cleanup audit 0 synthetic
+  rows, 6 total `PhaseGate` rows, 0 non-null goal fields. **Skipped honestly:** `test-storybook` not
+  run (shared component `GuestUpsell` changed in `b00fa4d5` — optional `state` prop + registry
+  description — while no shared story file changed); design-gate post-implementation browser capture
+  of `/learn/goal-router` remains pending for Story 30.8.
   `apps/frontend/src/features/goal-router/docs/design.md` does not exist.
