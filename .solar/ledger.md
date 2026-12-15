@@ -132,3 +132,19 @@ verdict: APPROVED - Epic 30 doc pack (BR + IMP + design spec, epic premise corre
 | 5 | uiux-designer | Story 30-5 design gate: 18-component registry set, full state matrix + copy + a11y/focus rules, per-step wireframes, shared-component stories only (0 additions), no fake preview, no router guard; STATUS: AWAITING User Preview Gate |
 
 verdict: PAUSED - awaiting owner approval at the User Preview Gate before engineers implement M1 (30-1..30-5); M2 (30-6..30-8) blocked on Epics 35/38 and Story 29-6.
+
+## 2026-12-15 19:59 - epic - implement Epic 30 M1 (stories 30-1..30-5), 1 commit per story
+
+| # | link              | result                                                                                                  |
+| - | ----------------- | ------------------------------------------------------------------------------------------------------- |
+| 0 | gate              | owner approved User Preview Gate + implementation ("proceed to implement epic, 1 commit per story") 2026-12-15 |
+| 1 | backend-engineer  | `610cd825` 30-1 decision matrix + shared constants/types (36-row test, 42/42); `7c769956` 30-2 PhaseGate migration + OpenAPI; `49989efd` 30-3 `POST /v1/goal-router/decisions` via `setTrack(..., goal_router)` atomic; backend unit 84/861; DB migration/test skipped (no authorized test DB) |
+| 2 | frontend-engineer | `e4a73209` 30-4 guest storage `pinyinpal.goalRouter.v1` + handoff; `1c384706` 30-5 `/learn/goal-router` wizard (4 steps, ProgressBar + step text, honest preview EmptyState, Box variant="card"), page inventory 21 entries; frontend 167/1266; design-audit baseline 271/394/665 (0 new) |
+| 3 | docs-writer       | `f1f3f194` M1 implementation + design gate record (30-1..30-5 docs, design-spec design gate, system map regenerate 17 modules / 16 features / 21 pages); 30-1 completed, 30-2..30-5 in-progress (DB/browser/M2), 30-6..30-8 blocked |
+| 4 | code-reviewer     | REJECTED: 1 high (handoff ignores edited draft -> POSTs stale guest choice), 2 medium (register return path/immediate offer, AC5 vs AC4 docs), 6 low |
+| 5 | backend-engineer  | `ed7210bd` fix(story-30-3): remove dead GoalAnswerDto, closed-set GoalSyllabusPreference + union types in GoalProfile, it.each title; backend 84/861 |
+| 6 | frontend-engineer | `b00fa4d5` fix(story-30-4) handoff gated on draft match + key cleared after any write + auth return path/immediate step 4; `f5582d20` fix(story-30-5) barrel trim + hook tests + GuestUpsell optional state; frontend 169/1274 |
+| 7 | docs-writer       | `f48affb7` AC5->AC4, test count, Code Review Outcome REJECTED history + post-fix gates; `8865fe88` appended re-review APPROVED, fixed test-storybook wording; doc checks green |
+| 8 | code-reviewer     | APPROVED - 9/9 prior findings PASS, 0 high, 0 medium, 2 new LOW (1 doc wording fixed, 1 optional GuestGoalChoice typing note) |
+
+verdict: APPROVED - Epic 30 M1 (30-1 completed; 30-2..30-5 in-progress pending DB verification, browser capture and M2); M2 (30-6..30-8) blocked on Epics 35/38 and Story 29-6; branch `epic-30-goal-based-router`, not pushed.
