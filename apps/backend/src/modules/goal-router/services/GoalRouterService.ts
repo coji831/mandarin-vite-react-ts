@@ -8,13 +8,25 @@
  * `LearnerTrackService.setTrack(..., TRACK_SOURCES.GOAL_ROUTER, goalProfile)`.
  */
 import {
+  DEFAULT_GOAL_ROUTER_SYLLABUS,
   LEARNING_TRACKS,
   TRACK_SOURCES,
   decideGoal,
   validateGoalAnswers,
 } from "@mandarin/shared-constants";
+import type { GoalSyllabusPreference } from "@mandarin/shared-types";
 import type { GoalProfile, LearnerTrackService } from "../../progression/index.js";
 import { GoalAnswersValidationError, type GoalDecisionResponseDto } from "../types/index.js";
+
+function toSyllabusPreferenceOrNull(value: string | null): GoalSyllabusPreference | null {
+  if (value === null) {
+    return null;
+  }
+  if (value === DEFAULT_GOAL_ROUTER_SYLLABUS) {
+    return value;
+  }
+  throw new Error(`Unexpected syllabusPreference '${value}'`);
+}
 
 function toLearningTrackOrNull(value: string | null): GoalDecisionResponseDto["previousTrack"] {
   if (value === null) {
@@ -41,9 +53,10 @@ export class GoalRouterService {
     }
 
     const decision = decideGoal(validated.value);
+    const syllabusPreference = toSyllabusPreferenceOrNull(decision.syllabusPreference);
     const goalProfile: GoalProfile = {
       weeklyStudyHours: decision.weeklyStudyHours,
-      syllabusPreference: decision.syllabusPreference,
+      syllabusPreference,
       goalObjective: decision.goalObjective,
       goalHorizon: validated.value.horizon,
       handwritingTolerance: validated.value.handwriting,
@@ -61,7 +74,7 @@ export class GoalRouterService {
       previousTrack: toLearningTrackOrNull(result.previousTrack),
       changed: result.changed,
       weeklyStudyHours: decision.weeklyStudyHours,
-      syllabusPreference: decision.syllabusPreference,
+      syllabusPreference,
       goalObjective: decision.goalObjective,
       historyEntryCreated: result.changed,
     };
