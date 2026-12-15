@@ -302,6 +302,23 @@
       "status": "conforms"
     },
     {
+      "route": "/learn/goal-router",
+      "component": "GoalRouterPage",
+      "archetype": "wizard",
+      "mode": "focus",
+      "chrome": {
+        "rail": "collapsed",
+        "topbar": "recessed"
+      },
+      "anatomy": {
+        "shell": "PageShell",
+        "measure": "wizard",
+        "gutter": "default",
+        "header": "PageHeader"
+      },
+      "status": "conforms"
+    },
+    {
       "route": "/learn/phonetic-clusters",
       "component": "PhoneticClustersPage",
       "archetype": "list",

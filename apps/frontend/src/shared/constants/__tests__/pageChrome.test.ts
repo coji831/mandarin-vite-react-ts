@@ -4,7 +4,7 @@
  * page-archetypes.md §0). Mode derives from archetype; chrome follows mode.
  */
 import { describe, it, expect } from "vitest";
-import { modeForArchetype, chromeForMode, resolvePageMode } from "../pageChrome";
+import { modeForArchetype, chromeForMode, resolveArchetype, resolvePageMode } from "../pageChrome";
 
 describe("modeForArchetype", () => {
   it("maps focus archetypes (detail, wizard) to focus", () => {
@@ -58,6 +58,8 @@ describe("resolvePageMode", () => {
     expect(resolvePageMode("/practices/review", "?type=pinyin&filter=due")).toBe("focus");
     expect(resolvePageMode("/practices/quiz", "?type=audio-to-pinyin-tone")).toBe("focus");
     expect(resolvePageMode("/learn/foundations")).toBe("focus"); // Blueprint = wizard
+    expect(resolvePageMode("/learn/goal-router")).toBe("focus"); // Goal Router = wizard
+    expect(resolveArchetype("/learn/goal-router")).toBe("wizard");
     expect(resolvePageMode("/learn/readers/p_00001")).toBe("focus"); // reading = detail
   });
 

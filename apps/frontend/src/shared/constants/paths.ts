@@ -28,6 +28,8 @@ const learn_foundations = learn_page + "/foundations";
 // a sub-route of it (rework-proposal §3): one is the guided task, the other is
 // the lookup. Both are first-class; neither is a dead end.
 const learn_foundations_reference = learn_foundations + "/reference";
+// Goal-based router wizard (Epic 30, Story 30-5; owner-approved Q7 route).
+const learn_goal_router = learn_page + "/goal-router";
 const learn_radicals = learn_page + "/radicals";
 const learn_grammar = learn_page + "/grammar";
 const learn_phonetic_clusters = learn_page + "/phonetic-clusters";
@@ -51,6 +53,7 @@ export {
   learn_page,
   learn_foundations,
   learn_foundations_reference,
+  learn_goal_router,
   learn_radicals,
   learn_grammar,
   learn_phonetic_clusters,
