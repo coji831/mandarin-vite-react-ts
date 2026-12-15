@@ -49,8 +49,12 @@ readiness score; analytics dashboards.
 
 **UI scope:** `UI: reports archetype for the carryover summary; list archetype for the gap queue.` Needs
 spine's `Stepper` for the transition flow; the queue rows reuse the existing list surface.
+_(Premise corrected 2026-12-15: `Stepper` is shipped by spine-react 0.10.0 but is not re-exported by
+`apps/frontend/src/shared/components/index.tsx` and is not in `.github/component-registry.json`; the
+wizard archetype composes `ProgressBar` + step-position text — resolve the transition-flow stepper
+against the registry / design gate at BR time. Scope unchanged.)_
 
-**Dependencies:** needs 27 (four dimensions — the hard gate), 35, 36 (the writing tier), 39 and 40.
+**Dependencies:** needs 27 (four dimensions — the hard gate), 30 (`track`, goal state), 35, 36 (the writing tier), 39 and 40. _(Dependency line updated 2026-12-15: 30 added.)_
 
 **Close criteria:** story docs + impls; Tier 1 + Tier 2; verification artifact with the zero-duplicate
 evidence, the lock evidence and the degradation-path test.
@@ -73,10 +77,11 @@ evidence, the lock evidence and the degradation-path test.
   `.github/component-registry.json`. The wizard archetype (`docs/guides/design/page-archetypes.md`
   §13) composes `ProgressBar` + step-position text, and Epic 30's wizard at `/learn/goal-router` does
   not adopt or re-export `Stepper`. Resolve the transition-flow stepper against the registry at BR
-  time.
-- **Cross-reference gap.** This epic's `Dependencies` line does not list 30 (it reads `needs 27 (four
-dimensions — the hard gate), 35, 36 (the writing tier), 39 and 40`) — this section is the incoming
-  cross-reference.
+  time. _(Body UI scope annotated 2026-12-15 with the same premise correction; resolve at the design
+  gate / BR.)_
+  - **Cross-reference gap — closed 2026-12-15.** The `Dependencies` line now lists 30 (updated
+    2026-12-15 from `needs 27 (four dimensions — the hard gate), 35, 36 (the writing tier), 39 and
+40`); this section remains the incoming record.
 
 ---
 

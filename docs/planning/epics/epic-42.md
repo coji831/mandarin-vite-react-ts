@@ -1,7 +1,7 @@
 ---
 purpose: "Assistant Explain + Deterministic Retrieval Seam"
 status: ratified
-last-verified: 2026-10-31
+last-verified: 2026-12-15
 type: planning
 ---
 
@@ -9,7 +9,7 @@ type: planning
 
 **Goal:** Ship Assistant Slot 1 (Explain) on a first-class deterministic retrieval module — cache-first, phase-scoped, no embeddings.
 
-**Boundary — IN:** first-class `modules/retrieval` (**C14**) — `Retriever` interface + `DeterministicRetriever` (content_id → glyph → pinyin → fuzzy/NFKC → BM25) + `PhaseScope` filter + low-confidence candidate fallback; E.1 Explain slot (curated→cache→shared-DB→generate chain; per-turn token budget ~512; per-user daily cap; `POST /v1/assistant/feedback` "report a mistake"); Explain UI surface; golden-set authoring rides 29 (S15). Guest = reads-only, cache/DB-first, no generation (S11), any generated segment under demo quota (L5).
+**Boundary — IN:** first-class `modules/retrieval` (**C14**) — `Retriever` interface + `DeterministicRetriever` (content_id → glyph → pinyin → fuzzy/NFKC → BM25) + `PhaseScope` filter + low-confidence candidate fallback; E.1 Explain slot (curated→cache→shared-DB→generate chain; per-turn token budget ~512; per-user daily cap; `POST /v1/assistant/feedback` "report a mistake"); Explain UI surface; golden-set authoring rides 34 (S15) _(premise correction 2026-12-15: was "29", old numbering; `AICallLog`/golden-set authoring live in Epic 34's M2)_. Guest = reads-only, cache/DB-first, no generation (S11), any generated segment under demo quota (L5).
 
 **Boundary — NON-GOALS (OUT):** conversation SSE → 31; RAG vector/embeddings → satellite (PinyinPal reserves the pgvector column only); suggestions → 32; Guardian content/daily-plan → 33; autonomous agent → satellite.
 

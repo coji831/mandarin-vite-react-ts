@@ -40,6 +40,9 @@ mechanics.
 
 **UI scope:** `UI: settings-and-reports hybrid — the weekly gauge is a dashboard signal, the timer is a
 detail surface. Resolves at BR against spine.` Needs `AudioTransport` for the timer's audio cue.
+_(Premise corrected 2026-12-15: `AudioTransport` is not shipped by spine-react 0.10.0, not re-exported
+by `apps/frontend/src/shared/components/index.tsx` and not in `.github/component-registry.json` — resolve
+the timer's audio cue via the spine registry / design gate at BR time. Scope unchanged.)_
 
 **Dependencies:** needs 27, 30 (`weeklyStudyHours`) and 35 (the loop that surfaces the rail). Independent of 31 — this epic tracks minutes, it does not grade audio.
 
@@ -60,9 +63,13 @@ and the guest-session evidence.
   additive and the 6 existing `PhaseGate` rows were null on every new field (Neon dev-branch check
   2026-12-15). This epic's AC5 ("configurable per learner, default 2 h") must handle
   `weeklyStudyHours === null` (the router stores `open` as 2 when it does run).
-- **Settings surface deferred (owner decision Q7, approved 2026-12-15).** Epic 30 ships the router at
-  `/learn/goal-router` only; a separate settings card for `weeklyStudyHours` / syllabus preference is
-  deferred. A configurable target beyond re-running the router belongs to this epic's own BR.
+- **Settings surface deferred (owner decision Q7, approved 2026-12-15) — explicit owner recorded
+  2026-12-15.** Epic 30 ships the router at `/learn/goal-router` only; a separate settings card for
+  `weeklyStudyHours` / syllabus preference is deferred. **Epic 37 owns the deferred settings surface**
+  (this epic's settings-and-reports hybrid: the configurable `weeklyStudyHours` target and the
+  `syllabusPreference` settings entry); **Epic 46 is the consumer** of the per-learner
+  `syllabusPreference`. A configurable target beyond re-running the router belongs to this epic's own
+  BR.
 - **No router guard.** `/learn/goal-router` is not guarded and has no `/learn/tone-gate` link (owner
   decision Q10 approved 2026-12-15 — UX sequencing only).
 - **Incoming link exists.** Unlike Epics 35/38/40/41, this epic's `Dependencies` line already lists

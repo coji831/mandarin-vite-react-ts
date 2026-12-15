@@ -1,13 +1,13 @@
 ---
 purpose: "Widen the WordHskLevel key to (wordId, hskLevel), preserve the 99 genuine multi-level tags, resolve the 50 same-level duplicates, and state the reconciliation against the syllabus"
 status: completed
-last-verified: 2026-12-13
+last-verified: 2026-12-15
 type: story
 ---
 
 # Story 27.6: Word–HSK Junction: Multi-Level Tags Survive
 
-**Last Updated:** December 13, 2026
+**Last Updated:** December 15, 2026
 
 ## Description
 
@@ -82,7 +82,7 @@ without fixing the generator would change nothing measurable — which is why th
 
 ## Implementation Status
 
-- **Status**: Planned
+- **Status**: Completed _(corrected 2026-12-15 from body `Planned` to match front-matter/README)_
 - **PR**: TBD
 - **Merge Date**: TBD
-- **Key Commit**: TBD
+- **Key Commit**: TBD (literal TBD carried at Epic 27's close; recorded 2026-12-15)

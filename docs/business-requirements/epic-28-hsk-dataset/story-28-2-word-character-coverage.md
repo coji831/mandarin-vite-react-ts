@@ -1,13 +1,13 @@
 ---
 purpose: "Story 28.2 — turn word→character coverage from an assumption into a counted check in the verify path"
 status: completed
-last-verified: 2026-12-14
+last-verified: 2026-12-15
 type: story
 ---
 
 # Story 28.2: Word→Character Coverage as an Assertion
 
-**Last Updated:** December 14, 2026
+**Last Updated:** December 15, 2026
 
 ## Description
 
@@ -48,9 +48,9 @@ proves the number can move, so a word whose characters fail to resolve cannot sh
       the story that promotes it to a failure. _Verify: one line in the check's header comment and one
       line in the artifact._
       _Verified: helper header states `Verdict: FAIL — verify-pipeline.ts Phase 3 exits non-zero on any violation (no promotion story needed).`; artifact §28.2 states the FAIL verdict._
-- [x] The check does not alter any seeded row. _Verify: re-running the seed after the check writes zero
+- [ ] The check does not alter any seeded row. _Verify: re-running the seed after the check writes zero
       rows._
-      _Verified: helper is pure (no I/O); the Phase 3 block issues only Prisma `findMany` reads and existing `count` calls — no create/update/delete. Seed re-run was not performed in this story._
+      _Verified: helper is pure (no I/O); the Phase 3 block issues only Prisma `findMany` reads and existing `count` calls — no create/update/delete. Seed re-run was not performed in this story._ **Unticked and annotated as partial (recorded 2026-12-15):** the named verification (seed re-run writes zero rows) was not performed; the delivered claim (no write path in the check) stands, no false claim. Epic 28 stays closed/completed.
 
 ## Business Rules
 

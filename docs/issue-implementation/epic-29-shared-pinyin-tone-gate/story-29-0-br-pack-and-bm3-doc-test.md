@@ -1,14 +1,14 @@
 ---
 purpose: "Implementation record for story 29.0 — the Slice 0 BR/implementation pack, design spec and the BM-3 wording doc test"
 status: completed
-last-verified: 2026-12-14
+last-verified: 2026-12-15
 type: story
 ---
 
 # Implementation 29-0: Slice 0 — BR Pack, Design Spec and BM-3 Doc Test
 
 > **BR Reference:** [`docs/business-requirements/epic-29-shared-pinyin-tone-gate/story-29-0-br-pack-and-bm3-doc-test.md`](../../business-requirements/epic-29-shared-pinyin-tone-gate/story-29-0-br-pack-and-bm3-doc-test.md)
-> **Last Updated:** December 14, 2026
+> **Last Updated:** December 15, 2026
 > **Status:** completed — documentation delivered 2026-12-14; BM-3 doc test delivered 2026-12-14
 
 ## Technical Scope
@@ -75,7 +75,7 @@ The locked wording requires the test to fail if any of these BM-3 elements drift
 ### Premise corrections applied to the ruling epic text
 
 - Scorer is **31** (not 36) at the WAIT line and in AC2.
-- Blocks: **30, 35, 38 direct**; 36/37/39 transitive (36/39 via 35; 37 via 30).
+- Blocks: **35 and 38 direct**; 36/39 transitive via 35; **30 is post-gate sequencing only** (not an authorization dependency — the router is unguarded), and 37 is not blocked via 30. _(Premise correction 2026-12-15: was "30, 35, 38 direct; 36/37/39 transitive (36/39 via 35; 37 via 30)".)_
 - Milestones **M1 Gate engine** and **M2 Gate surface** added (roadmap `epics-25-49.md:70`).
 - AC5 reduced to the doc test against locked BM-3.
 - Epic 29 owns the 20-item minimal-pair dataset.

@@ -1,7 +1,7 @@
 ---
 purpose: "Lexical & mastery spine — one canonical word, four independent skill dimensions, a per-learner track, and the HSK 3.0 rebase. Absorbs epics 27 and 28."
 status: ratified
-last-verified: 2026-12-12
+last-verified: 2026-12-15
 type: planning
 ---
 
@@ -49,7 +49,10 @@ pivot and bridge (40, 41); any user-visible surface except the `track` value; `s
    rows; the reconciliation total equals 10,943 or the rebased figure, with the arithmetic in the
    verification artifact.
 4. **Exactly 100 HSK 1-2 characters** carry `is_hsk_handwriting_subset = true` with a valid stroke-vector
-   reference; no non-subset character is flagged.
+   reference; no non-subset character is flagged. _(Recorded 2026-12-15 — **scope moved, not delivered in
+   Epic 27**: the syllabus writing-list transcription and the stroke-resolution check are carried to
+   **Epic 36**; the 117-character content gap to **Epic 28 → EXP-01**. Epic 27 stays closed/completed on
+   its delivered scope; see `## Planning reconciliation (recorded 2026-12-15)`.)_
 5. **`casual_spoken_rank` is populated for the Top 200 and is documented as derived from
    `frequencyRank`**, not measured spoken frequency, in the same commit that adds it.
 6. **One writer for `CharacterProgress`.** A parity test shows the projection agreeing with the
@@ -57,7 +60,7 @@ pivot and bridge (40, 41); any user-visible surface except the `track` value; `s
 
 **UI scope:** `UI: none` (data and substrate).
 
-**Dependencies:** none — this is the first epic of the dual-path plan. **Blocks:** 28-48; nothing else can be built on an unstaged model.
+**Dependencies:** none — this is the first epic of the dual-path plan. **Blocks:** every later epic whose dependency line declares this epic — 28, 30, 32, 34, 35, 36, 37, 38, 39, 40, 41, 42, 44, 45, 46, 47 (plus 43, 48 and 49 transitively); not a declared dependency of 29, 31 or 33. _(Corrected 2026-12-15: the former "Blocks: 28-48" was overbroad and contradicted those dependency lines.)_
 
 **Close criteria:** story docs + impls; Tier 1 + Tier 2 (backend type-check, full suite, backend-audit);
 verification artifact recording the migration shape, the 3,088 / 10,943 reconciliation and the
@@ -84,5 +87,15 @@ Nothing is deleted without a line saying where it went. If a later decision drop
 here rather than removing the row.
 
 ---
+
+## Planning reconciliation (recorded 2026-12-15)
+
+Owner-approved fix pass on the Epic 27–30 planning docs (2026-12-15). **Epic 27 stays closed/completed and is not reopened**; the dated history is kept, and the scope that was not delivered is recorded as moved.
+
+- **Epic AC4 (100-flag + stroke reference) — scope moved, not delivered.** The 2025 syllabus writing list is image-only and was not transcribed in Epic 27; the transcription and a network-capable stroke-resolution check (CDN `hanzi-writer-data`) move to **Epic 36** (writing surface). The 117-character content gap (2,971 labelled vs 3,088) moves to **Epic 28 → EXP-01**; the EXP-01 row in [epics-25-49.md](../epics-25-49.md) now records both the 57-word and 117-character shortfalls (2026-12-15). Story 27-7 AC1/AC3 stay unticked as scope-moved; 27-7 AC4 is unticked and split — the derived 100 is delivered and documented, the 1,200-entry source-list transcription → **Epic 36**.
+- **27-1 AC4 (migration reversal on a scratch DB) — remains an open/deferred verification gap** (not delivered; no scratch database). Recorded honestly at epic close; no new owner assigned.
+- **27-9 AC5 corrected** (unticked 2026-12-15): PR/Merge/Key Commit are literal `TBD` on the story pairs at close, so "no literal `TBD` left on a merged story" was not met.
+- **Internal status contradictions corrected in the BR/implementation pack (2026-12-15):** BR story bodies 27-3…27-9 read `Completed` (matching front-matter/README), implementation story headers 27-1…27-8 read `Completed` with the earlier "In Progress — awaiting the commit gate" text preserved as history, and the implementation README 27.9 row reads `Completed`.
+- **Receiving records:** `## Incoming from Epic 27 (recorded 2026-12-15)` added to [epic-38.md](epic-38.md) for track-weighted composition. The deferral rows are reconciled: the 57-word delta → Epic 28 → EXP-01; the settings surface for the syllabus flag → Epic 30 deferred it (Q7, 2026-12-15) and the explicit owner is now **Epic 37** (settings surface / configurable target), with **Epic 46** consuming the per-learner `syllabusPreference`; FSRS scheduling over the four dimensions → Epics 34, 45.
 
 Back to the index: [Epic Plan 25-49](../epics-25-49.md)

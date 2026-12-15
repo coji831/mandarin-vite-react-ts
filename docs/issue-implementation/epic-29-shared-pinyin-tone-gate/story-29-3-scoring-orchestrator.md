@@ -1,15 +1,15 @@
 ---
 purpose: "Implementation spec for story 29.3 — the gate scoring orchestrator over Epic 31's tone-pair seam, with no fallback scoring path and guidance naming failing pairs"
 status: planned
-last-verified: 2026-12-14
+last-verified: 2026-12-15
 type: story
 ---
 
 # Implementation 29-3: Gate Scoring Orchestrator (No Fallback)
 
 > **BR Reference:** [`docs/business-requirements/epic-29-shared-pinyin-tone-gate/story-29-3-scoring-orchestrator.md`](../../business-requirements/epic-29-shared-pinyin-tone-gate/story-29-3-scoring-orchestrator.md)
-> **Last Updated:** December 14, 2026
-> **Status:** planned — blocked on 34 → 31 → Q11
+> **Last Updated:** December 15, 2026
+> **Status:** planned — blocked on 34 → 31 → Q11; ACs added 2026-12-15 for the moved clauses: sole server-side writer of `toneGatePassed` (from Story 29-2 AC4) and guest-token issuance-on-pass (from Story 29-4 AC3)
 
 ## Technical Scope
 

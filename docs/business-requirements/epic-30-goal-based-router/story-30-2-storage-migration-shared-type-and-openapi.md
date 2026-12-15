@@ -75,7 +75,12 @@ story is **M1**, unblocked for implementation (Q4 and Q8 approved 2026-12-15).
       test._ **2026-12-15:** verified — `PhaseGate` schema added (`:141`) and referenced from GET and
       PUT `/v1/progression/phase-gate` (`openapi.yaml:820`, refs at `:835` / `:868`); the
       implemented `POST /v1/goal-router/decisions` endpoint is documented (30.3, `:3148`); the
-      preview endpoint remains M2/unimplemented and is not documented.
+      preview endpoint remains M2/unimplemented and is not documented. **Re-sliced 2026-12-15
+      (completed for its delivered part; AC stays ticked for that part):** the delivered OpenAPI
+      scope — `PhaseGate` schema + the implemented `POST /v1/goal-router/decisions` — is verified;
+      the "proposed goal-router endpoints once implemented (30.6)" preview-endpoint documentation
+      clause moved to **Epics 35/38** with the deferred Story 30.6 (no preview endpoint is
+      implemented or documented; original clause preserved above).
 - [x] Any schema/table-count ripple is accounted for (Epic 29 precedent: `EXPECTED_TABLE_COUNTS`
       26→27 for the new model); the relevant test suites stay green. _Verify: check suite output._
       **2026-12-15:** verified — columns only (no new table; `EXPECTED_TABLE_COUNTS` unchanged);

@@ -71,7 +71,7 @@ This epic makes `track = standard_hsk` select the balanced four-skill mix, split
 **UI scope:** `UI: dashboard daily-plan strip (existing overview archetype) + the two existing session
 routes. No new page archetype.`
 
-**Dependencies:** needs 27 (dimensions, `track`), 28 (dataset) and 29 (the gate that opens the queue). **Blocks:** 36, 39, 47.
+**Dependencies:** needs 27 (dimensions, `track`), 28 (dataset), 29 (the gate that opens the queue) and 30 (`track`, goal state). **Blocks:** 36, 39, 47. _(Dependency line updated 2026-12-15: 30 added — the earlier "needs 27..., 28... and 29" omitted the cross-reference.)_
 
 **Close criteria:** story docs + impls; Tier 1 + Tier 2; verification artifact with the band property test
 and the non-subset rejection evidence.
@@ -93,6 +93,11 @@ and the non-subset rejection evidence.
   epic's BR carries the authoring story.
 - The 148 target stays `deferred` in Epic 28 pending this epic's BR; the dated measured-premise block above
   already withdrew the figure from Epic 28 (decision D3).
+- **Measured spoken frequency replacing the `frequencyRank` order (recorded 2026-12-15).** Epic 28's
+  deferral register (`docs/business-requirements/epic-28-hsk-dataset/README.md`) names Epics 35 and 38
+  as receivers for replacing the derived `casualSpokenRank`/`isFoundationalAnchor` ordering
+  (`word-tags.json` `derivedFrom`) with measured spoken frequency. Recorded here as a receiving
+  obligation; the composer consumes the derived order until a measured source exists.
 
 ## Incoming from Epic 29 (recorded 2026-12-14)
 
@@ -109,6 +114,10 @@ and the non-subset rejection evidence.
   attempt budget) remain blocked on 34 → 31 → Q11.
 - Epic 29's queue-half route-matrix check (Story 29-4 AC2) closes with this epic's first study-queue
   route.
+- **Receiving obligation (recorded 2026-12-15):** Story 29-4 was re-sliced and completed for its
+  delivered scope; its AC2 queue-half route-matrix verification moved here. Epic 35's first
+  study-queue story must add the route-matrix queue-half test proving `RequireToneGateGuard` denies
+  an unpassed learner on the track-specific study-queue route and returns `TONE_GATE_REQUIRED`.
 
 ## Incoming from Epic 30 (recorded 2026-12-15)
 
@@ -145,8 +154,19 @@ and the non-subset rejection evidence.
 - **No router guard.** Epic 30's router is not guarded and has no `/learn/tone-gate` link (owner
   decision Q10 approved 2026-12-15 — UX sequencing only); `RequireToneGateGuard` stays on this epic's
   track-specific study queues.
-- **Cross-reference gap.** This epic's `Dependencies` line does not list 30 (it reads `needs 27
-(dimensions, track), 28 (dataset) and 29`) — this section is the incoming cross-reference.
+- **Receiving obligation — moved Story 30.6 scope (recorded 2026-12-15).** Epic 35's BR must carry
+  story ACs for: (a) the `LoopPreview` provider contract (`{ standardHsk, fastCasual }` with
+  `LoopPreview | null` per loop); (b) the read-only proposed `GET /v1/goal-router/preview` endpoint
+  and its `ROUTE_PATTERNS` / OpenAPI wiring (no route is declared today); (c) the `standard_hsk`
+  provider; (d) the goal-router preview step consuming real providers (replacing the M1
+  `useLoopPreviews` null seam); (e) a real sample of both loops rendered from the providers, with a
+  null provider rendering the honest `EmptyState`; (f) preview-does-not-commit with real providers
+  (preview leaves `PhaseGate.track` unchanged / no `LearnerTrackHistory` row; RTL no decision POST,
+  no storage write; commit → one POST + one `goal_router` history row); (g) AC3 evidence recorded
+  against the real providers.
+- **Cross-reference gap — closed 2026-12-15.** The `Dependencies` line now lists 30 (updated
+  2026-12-15 from `needs 27 (dimensions, track), 28 (dataset) and 29`); this section remains the
+  incoming record.
 
 ---
 

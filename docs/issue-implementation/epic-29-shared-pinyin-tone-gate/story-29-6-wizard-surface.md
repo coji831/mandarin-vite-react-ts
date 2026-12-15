@@ -9,7 +9,7 @@ type: story
 
 > **BR Reference:** [`docs/business-requirements/epic-29-shared-pinyin-tone-gate/story-29-6-wizard-surface.md`](../../business-requirements/epic-29-shared-pinyin-tone-gate/story-29-6-wizard-surface.md)
 > **Last Updated:** December 15, 2026
-> **Status:** planned — M2; blocked until M1 and the Epic 31 UI seam
+> **Status:** planned — M2; blocked until M1 and the Epic 31 UI seam; ACs added 2026-12-15 for the moved Epic 30 Story 30.7 clauses (gate/router links, router-side edit noted, no guard); Epic 31 registered recording/pitch-overlay component obligation recorded in `epic-31.md` `## Incoming from Epic 29 (recorded 2026-12-15)`
 
 ## Technical Scope
 

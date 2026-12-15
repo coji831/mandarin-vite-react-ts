@@ -1,15 +1,15 @@
 ---
 purpose: "Implementation record for story 27.7 — the three study tags (applied, derived) and the character-label reconciliation"
 status: completed
-last-verified: 2026-12-13
+last-verified: 2026-12-15
 type: story
 ---
 
 # Implementation 27-7: Character Rebase and the Three Seed Tags
 
 > **BR Reference:** [`docs/business-requirements/epic-27-lexical-mastery-spine/story-27-7-character-rebase-and-seed-tags.md`](../../business-requirements/epic-27-lexical-mastery-spine/story-27-7-character-rebase-and-seed-tags.md)
-> **Last Updated:** December 13, 2026
-> **Status:** In Progress — tags built and applied; character relabelling carried forward (see below)
+> **Last Updated:** December 15, 2026
+> **Status:** Completed — closed with Epic 27 (2026-12-13). Preserved history (superseded; corrected 2026-12-15): "In Progress — tags built and applied; character relabelling carried forward (see below)". Scope-moved clauses (BR 27-7 AC1/AC3/AC4 list transcription) → Epic 36 (recorded 2026-12-15).
 
 ## Technical Scope
 

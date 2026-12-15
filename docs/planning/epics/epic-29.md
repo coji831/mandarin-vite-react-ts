@@ -90,8 +90,7 @@ The "spine topic gap Tier 1" pointer is superseded by the confirmed list in the
 
 **Dependencies:** needs 31 (the scorer), which needs 34 (quota substrate) and the Q11 validation pass —
 the chain is 34 → 31 → Q11 → 29; BM-3 is already locked (`business-model.md:147`, 2026-12-12). Epic 29
-owns the 20-item minimal-pair dataset (Epic 28 never built it). **Blocks:** 30, 35 and 38 direct; 36 and
-39 transitively via 35; 37 transitively via 30.
+owns the 20-item minimal-pair dataset (Epic 28 never built it). **Blocks:** 35 and 38 direct (the gate opens their track-specific study queues); 36 and 39 transitively via 35. Epic 29 is **not** an authorization dependency for 30 — the goal router is unguarded (post-gate sequencing only, Q10 approved 2026-12-15); 37 is not transitively blocked via 30. _(Corrected 2026-12-15: the former "Blocks: 30, 35 and 38 direct; 36 and 39 transitively via 35; 37 transitively via 30" was stale.)_
 
 **Close criteria:** story docs + impls; gate wizard surface (shared-component stories only; surface
 state matrix via RTL integration + a11y); Tier 1 + Tier 2; verification artifact with the gate-open/closed
@@ -120,5 +119,43 @@ matrix, the guest quota evidence, and the BM-3 doc assertion.
   Epics 35/38 track-specific study queues only.
 
 ---
+
+## Incoming from Epic 28 (recorded 2026-12-15)
+
+- **The tone gate's own model — deferred from Epic 28 to Epic 29.** The Epic 28 deferral register
+  (`docs/business-requirements/epic-28-hsk-dataset/README.md`, recorded 2026-12-14) recorded "The tone
+  gate's own model (which does not exist yet)" with receiver **Epic 29**. This section is the receiving
+  record (added 2026-12-15). No tone-gate model exists in the tree; the model/receiver work is this
+  epic's Story 29-3 orchestrator over Epic 31's tone-pair scoring seam (blocked on 34 → 31 → Q11).
+  Epic 29 still owns its own 20-item minimal-pair dataset (Epic 28 never built it).
+
+## Planning reconciliation (recorded 2026-12-15)
+
+Owner-approved fix pass on the Epic 27–30 planning docs (2026-12-15). **Epic 29 stays `in-progress` and
+NOT CLOSED** (blocked on 34 → 31 → Q11). The scope re-slices below follow the Epic 30 Story 30-5 AC9
+precedent.
+
+- **29-2 AC4 re-sliced:** the delivered part ("never set from a client request body; no client write")
+  stays in Story 29-2 (completed); the "only the gate orchestrator (29.3) writes it server-side" clause
+  moved to **Story 29-3 ACs** (planned, blocked).
+- **29-4 re-sliced and completed for its delivered scope:** the guard, `TONE_GATE_REQUIRED` error
+  contract, guest gate token signing/validation and `GET /v1/tone-gate/status` shipped (verified in the
+  tree 2026-12-15: `apps/backend/src/nest/guards/require-tone-gate.guard.ts`,
+  `guards.module.ts:29-30`; the guard is mounted on no production route yet). AC2's queue-half
+  route-matrix verification moved to **Epics 35/38** first study-queue stories (receiving note recorded
+  in their `## Incoming from Epic 29` sections); AC3's guest-token issuance-on-pass moved to
+  **Story 29-3 ACs**.
+- **29-6 ACs added for the moved Epic 30 Story 30.7 clauses:** while the gate is unpassed the router
+  links to `/learn/tone-gate`; the gate pass CTA links to `/learn/goal-router` when `track` is null;
+  the router-side edit is noted; no router guard (Q10 approved 2026-12-15). The Epic 31 registered
+  recording/pitch-overlay component obligation is recorded in [epic-31.md](epic-31.md)
+  `## Incoming from Epic 29 (recorded 2026-12-15)`; 29-6 stays `planned`/blocked.
+- **29-3 ACs added for the moved clauses** (sole server-side writer of `toneGatePassed`; guest token
+  issuance-on-pass) — still blocked on 31/34/Q11.
+- **Epic AC5–AC7 under-claim corrected (2026-12-15):** AC5 (BM-3 doc test, 29-0), AC6
+  (`GATE_THRESHOLDS.TONE_GATE_MIN_CORRECT_PAIRS = 16`, 29-2) and AC7 (20-row
+  `content/seed/phase2/tone-gate-drills.json`, 29-1) are ticked in the BR README with their delivered
+  evidence; Epic 29 stays in-progress and NOT CLOSED.
+- **`Blocks:` line corrected** (above).
 
 Back to the index: [Epic Plan 25-49](../epics-25-49.md)

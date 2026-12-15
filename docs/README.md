@@ -99,11 +99,11 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | Lexical & mastery spine — one canonical word, four independent skill dimensions, a per-learner track, and the HSK 3.0 rebase. Absorbs epics 27 and 28. | ratified | [docs/planning/epics/epic-27.md](planning/epics/epic-27.md) |
 | HSK 1-2 + Top 200 dataset — re-tag and complete the existing corpus to the pack's dataset definition. Carries MVP-02. | ratified | [docs/planning/epics/epic-28.md](planning/epics/epic-28.md) |
 | Shared Pinyin & tone gate — the onboarding foundation that both tracks pass through, scored on isolated tone pairs. Carries MVP-04 and BM-3. | ratified | [docs/planning/epics/epic-29.md](planning/epics/epic-29.md) |
-| Goal-based router — three questions that set the track, with both loops previewable before committing. Carries MVP-03. | ratified | [docs/planning/epics/epic-30.md](planning/epics/epic-30.md) |
-| ASR Pronunciation & Tone Feedback | **review** | [docs/planning/epics/epic-31.md](planning/epics/epic-31.md) |
-| ActivityEvent Substrate | **review** | [docs/planning/epics/epic-32.md](planning/epics/epic-32.md) |
+| Goal-based router — three questions that set the track; closed 2026-12-15 on M1 scope (real loop preview moved to Epics 35/38; post-gate wiring moved to Epic 29). Carries MVP-03. | ratified | [docs/planning/epics/epic-30.md](planning/epics/epic-30.md) |
+| ASR Pronunciation & Tone Feedback | ratified | [docs/planning/epics/epic-31.md](planning/epics/epic-31.md) |
+| ActivityEvent Substrate | ratified | [docs/planning/epics/epic-32.md](planning/epics/epic-32.md) |
 | Observability & Production Hardening | **review** | [docs/planning/epics/epic-33.md](planning/epics/epic-33.md) |
-| AI Gateway, Observability & Cost Governance | **review** | [docs/planning/epics/epic-34.md](planning/epics/epic-34.md) |
+| AI Gateway, Observability & Cost Governance | ratified | [docs/planning/epics/epic-34.md](planning/epics/epic-34.md) |
 | Standard HSK loop — weighted queue composition over the existing review and quiz lanes, with the 80/20 recognition-vs-writing split. Carries MVP-05 and MVP-06. | ratified | [docs/planning/epics/epic-35.md](planning/epics/epic-35.md) |
 | Writing practice surface — a trace-and-self-grade mode over the existing stroke player, plus the handwriting rating path. Carries MVP-07. Net-new UI. | ratified | [docs/planning/epics/epic-36.md](planning/epics/epic-36.md) |
 | Speaking guardrail — weekly minutes, 15-minute prompts, external tutor links and the two-week nudge that prevents Mute Chinese. Carries MVP-08. Net-new UI. | ratified | [docs/planning/epics/epic-37.md](planning/epics/epic-37.md) |
@@ -111,11 +111,11 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | Reader with progressive reveal — today's tap-to-lookup reader plus the three render modes and no permanent ruby text. Carries MVP-10 and absorbs epic 32. | ratified | [docs/planning/epics/epic-39.md](planning/epics/epic-39.md) |
 | Rolling lag and the digital-reading pivot — the readiness diagnostic and the data-threshold switch to clean hànzi plus Pinyin typing. Carries MVP-11, MVP-12 and supersedes epic 40. | ratified | [docs/planning/epics/epic-40.md](planning/epics/epic-40.md) |
 | Path-switch bridge — carryover summary and the four-tier gap queue, unidirectional in v1. Carries MVP-13. | ratified | [docs/planning/epics/epic-41.md](planning/epics/epic-41.md) |
-| Assistant Explain + Deterministic Retrieval Seam | **review** | [docs/planning/epics/epic-42.md](planning/epics/epic-42.md) |
-| Assistant Conversation (Text SSE) | **review** | [docs/planning/epics/epic-43.md](planning/epics/epic-43.md) |
+| Assistant Explain + Deterministic Retrieval Seam | ratified | [docs/planning/epics/epic-42.md](planning/epics/epic-42.md) |
+| Assistant Conversation (Text SSE) | ratified | [docs/planning/epics/epic-43.md](planning/epics/epic-43.md) |
 | Guardian Content + Agent Contract | **review** | [docs/planning/epics/epic-44.md](planning/epics/epic-44.md) |
 | FSRS Deep Modeling: `srs-core` + Fitting | **review** | [docs/planning/epics/epic-45.md](planning/epics/epic-45.md) |
-| HSK Exam-Prep Mode | **review** | [docs/planning/epics/epic-46.md](planning/epics/epic-46.md) |
+| HSK Exam-Prep Mode | ratified | [docs/planning/epics/epic-46.md](planning/epics/epic-46.md) |
 | Telemetry & KPIs — retention, pivot churn, switch adoption and speaking compliance on the activity log. Carries MVP-15. | ratified | [docs/planning/epics/epic-47.md](planning/epics/epic-47.md) |
 | Release readiness — minimal RBAC, end-to-end verification across every CR/PS path, feature flags, gated rollout and rollback. Carries MVP-14, 16, 17 and VER-01..04. | ratified | [docs/planning/epics/epic-48.md](planning/epics/epic-48.md) |
 | Traditional Characters — the pre-existing deferred epic, renumbered from 41. Not scheduled; kept so its scope and its re-derivation condition survive the rescope. | ratified | [docs/planning/epics/epic-49.md](planning/epics/epic-49.md) |

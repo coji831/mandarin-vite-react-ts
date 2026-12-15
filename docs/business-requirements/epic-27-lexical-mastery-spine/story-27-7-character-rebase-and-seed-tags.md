@@ -1,13 +1,13 @@
 ---
 purpose: "Relabel the character corpus against the 2025 per-level counts and populate the three study tags from stated derivations"
 status: completed
-last-verified: 2026-12-13
+last-verified: 2026-12-15
 type: story
 ---
 
 # Story 27.7: Character Rebase and the Three Seed Tags
 
-**Last Updated:** December 13, 2026
+**Last Updated:** December 15, 2026
 
 ## Description
 
@@ -45,12 +45,21 @@ data source_, and the seed must validate that claim without a network call — o
       246 / 371 / 655 / 1,096 / 1,527 / 1,940 / 3,088 over the labelled corpus, and the reconciliation is
       recorded (labelled vs. ceiling, with the derived-unique legacy set explicitly re-labelled or retired).
       _Verify: a query-based count per level in the implementation doc; the numbers reproduce._
+      **Scope moved to Epic 36 (recorded 2026-12-15):** not delivered by Epic 27 — the syllabus
+      transcription + relabel is Epic 36's; the 117-character content gap → **Epic 28 → EXP-01**.
+      Epic 27 stays closed/completed; history kept.
 - [x] `Character.isHskHandwritingSubset Boolean @default(false)` exists and is indexed. _Verify: the migration._
 - [ ] Exactly **100** L1–2 characters carry the flag, zero characters outside the curated list carry it, and
       every flagged glyph resolves in the stroke data source. _Verify: a seed-time assertion on the count and
       the reference; a test that fails on a 99th/101st row and on a dangling glyph._
-- [x] The full 1,200-entry writing list is recorded as the source of the curated 100, and its L3–9 remainder is
+      **Scope moved to Epic 36 (recorded 2026-12-15):** the stroke resolution needs a network-capable
+      check (`hanzi-writer-data` CDN at runtime); not delivered here.
+- [ ] The full 1,200-entry writing list is recorded as the source of the curated 100, and its L3–9 remainder is
       deferred to epic 36. _Verify: the data file's provenance note and the deferral row in the epic BR._
+      **Partially delivered / scope-moved (recorded 2026-12-15):** the 100-flag set is derived (L1–2 by
+      `frequencyRank`) and labelled derived; the full 1,200-entry writing list was NOT transcribed (the
+      syllabus is image-only), so this AC is unticked — the source-list transcription moves to **Epic 36**
+      (content gap → **Epic 28 → EXP-01**).
 - [x] `Word.casualSpokenRank Int?` is populated for exactly the **Top 200** words by `frequencyRank`, is
       monotonic with `frequencyRank`, and is documented **in the same commit** as derived from `frequencyRank`
       — not measured spoken frequency. _Verify: the generator's comment; the seed-pipeline guide row; a test on
@@ -99,7 +108,7 @@ data source_, and the seed must validate that claim without a network call — o
 
 ## Implementation Status
 
-- **Status**: Planned
+- **Status**: Completed _(corrected 2026-12-15 from body `Planned` to match front-matter/README; scope-moved AC1/AC3/AC4 recorded above)_
 - **PR**: TBD
 - **Merge Date**: TBD
-- **Key Commit**: TBD
+- **Key Commit**: TBD (literal TBD carried at Epic 27's close; recorded 2026-12-15)

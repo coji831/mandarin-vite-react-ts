@@ -1,7 +1,7 @@
 ---
 purpose: "Epic 29 design spec — dependency verdict, premise corrections, measured state, slice/milestone roadmap, the gate wizard design brief, and the Phase 2 design gate (component set and states)"
 status: in-progress
-last-verified: 2026-12-14
+last-verified: 2026-12-15
 type: implementation
 audience: agents
 ---
@@ -15,6 +15,10 @@ audience: agents
 > dev branch 2026-12-14); 29-4 landed 2026-12-14 and is `in-progress` only for the cross-epic items
 > (AC2 queue half → Epics 35/38; AC3 issuance-on-pass → Story 29-3); 29-3/29-5 remain blocked on
 > **34 → 31 → Q11**; 29-6/29-7 are M2 (planned). Phase 2 design gate owner-approved 2026-12-14.
+> **Updated 2026-12-15:** 29-4 is `completed` for its delivered scope after the 2026-12-15 re-slice
+> (AC2 queue-half route-matrix → Epics 35/38 first study-queue stories; AC3 issuance-on-pass →
+> Story 29-3 ACs); 29-2 AC4 re-sliced (orchestrator-writes clause → Story 29-3); epic stays
+> in-progress and NOT CLOSED.
 
 ---
 
@@ -29,7 +33,7 @@ product-gated on the **Q11** validation pass; it needs **Epic 34**'s quota subst
 Epic 34 (quota counters, AICallLog, circuit breaker)
    → Epic 31 (tone-pair scoring seam) + Q11 validation pass
        → Epic 29 (this epic: gate engine and surface)
-           → Epics 30, 35, 38 (router runs after the gate; loops open after the gate)
+           → Epics 35, 38 (loops open after the gate); Epic 30 is post-gate sequencing only (router unguarded; corrected 2026-12-15)
 ```
 
 Epic 29 **cannot close** (and 29-3/29-5 cannot implement) until 34 → 31 → Q11 are green. **Owner
@@ -39,6 +43,8 @@ the non-scorer stories in order, one commit each — **29-0 → 29-1 → 29-2 �
 stay M2. Story statuses: 29-0/29-1/29-2 `completed` (29-1/29-2 verified against the Neon dev branch
 2026-12-14); 29-4 `in-progress` (implementation landed 2026-12-14; remaining ACs are cross-epic —
 AC2 queue half in Epics 35/38, AC3 issuance-on-pass in Story 29-3); 29-3/29-5/29-6/29-7 `planned`.
+_(Updated 2026-12-15: 29-4 `completed` for its delivered scope after the re-slice; AC2 queue half →
+Epics 35/38, AC3 issuance-on-pass → Story 29-3.)_
 The Phase 2 design gate was owner-approved on 2026-12-14 (see the last section).
 
 ## Premise corrections (applied to `docs/planning/epics/epic-29.md` on 2026-12-14)
@@ -126,7 +132,7 @@ guard, threshold or dataset and 15 backend modules. Re-measured against the tree
   evidence (AC3/AC4), BM-3 doc assertion, no-fallback test evidence.
 
 ```
-29.0 ─► 29.1 ─► 29.2 ─► 29.4 (29-0/29-1/29-2 completed 2026-12-14; 29-4 in-progress for Epics 35/38 + Story 29-3)
+29.0 ─► 29.1 ─► 29.2 ─► 29.4 (29-0/29-1/29-2 completed 2026-12-14; 29-4 completed for delivered scope, re-sliced 2026-12-15 — Epics 35/38 + Story 29-3)
   └─► [34 → 31 → Q11 green] ─► 29.3 ─► 29.5 ─► 29.6 ─► 29.7
 ```
 
