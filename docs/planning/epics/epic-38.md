@@ -1,7 +1,7 @@
 ---
 purpose: "Fast Casual loop — 80/20/0 audio-first composition with writing suppressed server-side. Carries MVP-09."
 status: ratified
-last-verified: 2026-12-14
+last-verified: 2026-12-15
 type: planning
 ---
 
@@ -74,6 +74,33 @@ and the band test.
   attempt budget) remain blocked on 34 → 31 → Q11.
 - Epic 29's queue-half route-matrix check (Story 29-4 AC2) closes with this epic's first study-queue
   route.
+
+## Incoming from Epic 30 (recorded 2026-12-15)
+
+- **Track and goal state are in the tree.** `PhaseGate.track` (nullable) plus the five goal-router
+  columns (`weeklyStudyHours`, `syllabusPreference`, `goalObjective`, `goalHorizon`,
+  `handwritingTolerance`; `apps/backend/prisma/schema.prisma:279,282-286`, migration
+  `20261215120000_add_goal_router_fields`, applied to the Neon dev branch 2026-12-15) are written only
+  through `LearnerTrackService.setTrack(userId, track, TRACK_SOURCES.GOAL_ROUTER, goalProfile)` (one
+  `prisma.$transaction`; append-only `LearnerTrackHistory` with `source = "goal_router"`).
+  `GET /v1/progression/phase-gate` returns the full row (documented via the `PhaseGate` OpenAPI
+  schema).
+- **The goal router writes `track = "fast_casual"`** for everyday + handwriting `avoid`, or everyday +
+  handwriting `some` with a horizon of `within_3m` / `3_to_6m` (`decideGoal` in
+  `packages/shared-constants/src/goal-router.js`); every write goes through
+  `LearnerTrackService.setTrack(..., TRACK_SOURCES.GOAL_ROUTER, goalProfile)`. Read `track`; do not
+  write it. The endpoint is `POST /v1/goal-router/decisions`
+  (`ROUTE_PATTERNS.goalRouterDecisions`, `RequireAuthGuard`).
+- **Preview provider seam (Story 30.6, M2).** Epic 30's preview step calls `useLoopPreviews`
+  (`apps/frontend/src/features/goal-router/hooks/useLoopPreviews.ts`), which returns both previews as
+  `null` in M1 (honest `EmptyState`, no network call). The loop-owned read-only preview provider
+  (Epic 30 AC3) belongs here and in Epic 35; no preview endpoint exists in `ROUTE_PATTERNS` today
+  (the proposed `GET /v1/goal-router/preview` in Story 30.6 is not implemented).
+- **No router guard.** Epic 30's router is not guarded and has no `/learn/tone-gate` link (owner
+  decision Q10 approved 2026-12-15 — UX sequencing only); `RequireToneGateGuard` stays on this epic's
+  track-specific study queues.
+- **Cross-reference gap.** This epic's `Dependencies` line does not list 30 (it reads `needs 27, 28
+and 29`) — this section is the incoming cross-reference.
 
 ---
 

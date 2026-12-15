@@ -20,6 +20,7 @@ PinyinPal is an interactive web application designed to help new learners master
 - **Grammar Pattern Library:** DB-driven searchable reference of 21 KB-sourced grammar patterns with HSK/phase filtering, example-sentence TTS audio, and character cross-linking via the LexicalHub.
 - **Word Hub:** Word detail panel with definitions, HSK level, and measure words (量词).
 - **Lexical Hub:** Entity overlay hosting character and word detail panels, openable from anywhere.
+- **Goal Router:** three-question track-selection wizard at `/learn/goal-router` that sets the learning track and weekly study-hour target; guests save the choice on the device with a sign-in handoff; the preview step shows an honest empty state until the loops expose preview samples.
 - **Unified Navigation & Account:** persistent collapsible sidebar Learn group, single top-bar user menu, and shareable search-param deep links.
 - **Performance-Optimized State:** Split contexts with normalized state and granular selectors for scalability.
 
@@ -89,7 +90,7 @@ This project uses a **monorepo structure** with npm workspaces:
 mandarin-vite-react-ts/
 ├── apps/
 │   ├── frontend/          # React + Vite (port 5173)
-│   └── backend/           # Express API (port 3001)
+│   └── backend/           # NestJS 11 API (port 3001)
 ├── packages/
 │   ├── shared-types/      # Shared TypeScript types
 │   ├── shared-utils/      # Shared utilities
@@ -104,7 +105,7 @@ mandarin-vite-react-ts/
 | Package                      | Location                     | Purpose                     |
 | ---------------------------- | ---------------------------- | --------------------------- |
 | `@mandarin/frontend`         | `apps/frontend/`             | React + Vite SPA            |
-| `@mandarin/backend`          | `apps/backend/`              | Express API server          |
+| `@mandarin/backend`          | `apps/backend/`              | NestJS 11 API server        |
 | `@mandarin/shared-types`     | `packages/shared-types/`     | TypeScript type definitions |
 | `@mandarin/shared-utils`     | `packages/shared-utils/`     | Shared utility functions    |
 | `@mandarin/shared-constants` | `packages/shared-constants/` | Shared constants            |

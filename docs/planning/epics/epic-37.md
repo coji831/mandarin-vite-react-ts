@@ -1,7 +1,7 @@
 ---
 purpose: "Speaking guardrail — weekly minutes, 15-minute prompts, external tutor links and the two-week nudge that prevents Mute Chinese. Carries MVP-08. Net-new UI."
 status: ratified
-last-verified: 2026-12-12
+last-verified: 2026-12-15
 type: planning
 ---
 
@@ -45,6 +45,28 @@ detail surface. Resolves at BR against spine.` Needs `AudioTransport` for the ti
 
 **Close criteria:** story docs + impls; Tier 1 + Tier 2; verification artifact with the week-boundary test
 and the guest-session evidence.
+
+## Incoming from Epic 30 (recorded 2026-12-15)
+
+- **`weeklyStudyHours` is landed and nullable.** `PhaseGate.weeklyStudyHours Int?`
+  (`apps/backend/prisma/schema.prisma:282`) is written by the goal router from the timeline answer —
+  `within_3m` 7 / `3_to_6m` 5 / `6_to_12m` 3 / `open` 2 (`GOAL_STUDY_HOURS` in
+  `packages/shared-constants/src/goal-router.js`; owner decision Q2 approved 2026-12-15) — through
+  `LearnerTrackService.setTrack(..., TRACK_SOURCES.GOAL_ROUTER, goalProfile)`. The same row carries
+  `track`, `syllabusPreference`, `goalObjective`, `goalHorizon` and `handwritingTolerance`
+  (`schema.prisma:279,282-286`); `GET /v1/progression/phase-gate` returns the full row (frontend
+  `usePhaseGate`).
+- **Null means the router has not run.** The migration `20261215120000_add_goal_router_fields` is
+  additive and the 6 existing `PhaseGate` rows were null on every new field (Neon dev-branch check
+  2026-12-15). This epic's AC5 ("configurable per learner, default 2 h") must handle
+  `weeklyStudyHours === null` (the router stores `open` as 2 when it does run).
+- **Settings surface deferred (owner decision Q7, approved 2026-12-15).** Epic 30 ships the router at
+  `/learn/goal-router` only; a separate settings card for `weeklyStudyHours` / syllabus preference is
+  deferred. A configurable target beyond re-running the router belongs to this epic's own BR.
+- **No router guard.** `/learn/goal-router` is not guarded and has no `/learn/tone-gate` link (owner
+  decision Q10 approved 2026-12-15 — UX sequencing only).
+- **Incoming link exists.** Unlike Epics 35/38/40/41, this epic's `Dependencies` line already lists
+  30 (`weeklyStudyHours`).
 
 ---
 

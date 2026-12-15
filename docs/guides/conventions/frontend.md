@@ -1,14 +1,14 @@
 ---
 purpose: "Frontend coding standards, conventions, and patterns"
 status: active
-last-verified: 2026-08-18
+last-verified: 2026-12-15
 type: convention
 audience: frontend
 ---
 
 # Frontend Conventions
 
-**Last Updated:** August 18, 2026  
+**Last Updated:** December 15, 2026  
 **Purpose:** Frontend coding standards, conventions, and patterns  
 **Audience:** Frontend developers
 
@@ -298,7 +298,7 @@ import { AuthService } from "./services/AuthService";
 
 ## Project Structure
 
-- `apps/frontend/src/features/`: Feature modules (auth, character-hub, dashboard, foundations, grammar, lexical-hub, phonetic-clusters, quiz, radicals, readers, review, word-hub)
+- `apps/frontend/src/features/`: Feature modules (auth, character-hub, chengyu, dashboard, foundations, goal-router, grammar, lexical-hub, library, phonetic-clusters, progress, quiz, radicals, readers, review, word-hub)
 - `apps/frontend/src/pages/`: Route-level page orchestrators
 - `apps/frontend/src/router/`: React Router configuration
 - `apps/frontend/src/shared/`: Cross-cutting layer (api, components, config, constants, layouts)

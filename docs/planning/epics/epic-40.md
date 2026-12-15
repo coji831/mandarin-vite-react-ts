@@ -1,7 +1,7 @@
 ---
 purpose: "Rolling lag and the digital-reading pivot — the readiness diagnostic and the data-threshold switch to clean hànzi plus Pinyin typing. Carries MVP-11, MVP-12 and supersedes epic 40."
 status: ratified
-last-verified: 2026-12-12
+last-verified: 2026-12-15
 type: planning
 ---
 
@@ -52,6 +52,29 @@ existing reader, not a new page.`
 
 **Close criteria:** story docs + impls; Tier 1 + Tier 2; verification artifact with the threshold boundary
 test and the calendar-independence test.
+
+## Incoming from Epic 30 (recorded 2026-12-15)
+
+- **Track and goal state are in the tree.** `PhaseGate.track` (nullable) plus the five goal-router
+  columns (`weeklyStudyHours`, `syllabusPreference`, `goalObjective`, `goalHorizon`,
+  `handwritingTolerance`; `apps/backend/prisma/schema.prisma:279,282-286`, migration
+  `20261215120000_add_goal_router_fields`, applied to the Neon dev branch 2026-12-15) are written only
+  through `LearnerTrackService.setTrack(userId, track, TRACK_SOURCES.GOAL_ROUTER, goalProfile)` (one
+  `prisma.$transaction`; append-only `LearnerTrackHistory` with `source = "goal_router"`).
+  `GET /v1/progression/phase-gate` returns the full row (documented via the `PhaseGate` OpenAPI
+  schema).
+- **Re-run direction (owner decision Q6, approved 2026-12-15).** The goal router re-run is allowed
+  either way at record level; Fast Casual → Standard routes through Epic 41's bridge when available;
+  the reverse bridge remains post-v1 EXP-02.
+- **Preview seam is Epic 30's, not this epic's.** Epic 30's `useLoopPreviews`
+  (`apps/frontend/src/features/goal-router/hooks/useLoopPreviews.ts`) returns both previews as `null`
+  in M1 (honest `EmptyState`); the loop preview providers belong to Epics 35/38. This epic's
+  "preview before the switch" (the clean-hànzi mode) is a separate reader-mode preview.
+- **Router guard.** Epic 30's router is not guarded and has no `/learn/tone-gate` link (owner decision
+  Q10 approved 2026-12-15 — UX sequencing only).
+- **Cross-reference gap.** This epic's `Dependencies` line does not list 30 (it reads `needs 27 (the
+mastery query), 38 (the Fast Casual composition) and 39 (the reader modes)`) — this section is the
+  incoming cross-reference.
 
 ---
 

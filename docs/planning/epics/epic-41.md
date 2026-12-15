@@ -1,7 +1,7 @@
 ---
 purpose: "Path-switch bridge — carryover summary and the four-tier gap queue, unidirectional in v1. Carries MVP-13."
 status: ratified
-last-verified: 2026-12-12
+last-verified: 2026-12-15
 type: planning
 ---
 
@@ -54,6 +54,29 @@ spine's `Stepper` for the transition flow; the queue rows reuse the existing lis
 
 **Close criteria:** story docs + impls; Tier 1 + Tier 2; verification artifact with the zero-duplicate
 evidence, the lock evidence and the degradation-path test.
+
+## Incoming from Epic 30 (recorded 2026-12-15)
+
+- **Track and goal state are in the tree.** `PhaseGate.track` (nullable) plus the five goal-router
+  columns (`weeklyStudyHours`, `syllabusPreference`, `goalObjective`, `goalHorizon`,
+  `handwritingTolerance`; `apps/backend/prisma/schema.prisma:279,282-286`, migration
+  `20261215120000_add_goal_router_fields`, applied to the Neon dev branch 2026-12-15) are written only
+  through `LearnerTrackService.setTrack(userId, track, TRACK_SOURCES.GOAL_ROUTER, goalProfile)`
+  (append-only `LearnerTrackHistory` with `source = "goal_router"`). `GET /v1/progression/phase-gate`
+  returns the full row (documented via the `PhaseGate` OpenAPI schema).
+- **Re-run direction (owner decision Q6, approved 2026-12-15).** The goal router re-run is allowed
+  either way at record level; Fast Casual → Standard routes through this epic's bridge when
+  available; the reverse bridge remains post-v1 EXP-02.
+- **Stale UI premise — spine `Stepper`.** This epic's UI scope says "Needs spine's `Stepper` for the
+  transition flow"; measured 2026-12-15: spine-react 0.10.0 ships `Stepper` but
+  `apps/frontend/src/shared/components/index.tsx` does not re-export it and it is not in
+  `.github/component-registry.json`. The wizard archetype (`docs/guides/design/page-archetypes.md`
+  §13) composes `ProgressBar` + step-position text, and Epic 30's wizard at `/learn/goal-router` does
+  not adopt or re-export `Stepper`. Resolve the transition-flow stepper against the registry at BR
+  time.
+- **Cross-reference gap.** This epic's `Dependencies` line does not list 30 (it reads `needs 27 (four
+dimensions — the hard gate), 35, 36 (the writing tier), 39 and 40`) — this section is the incoming
+  cross-reference.
 
 ---
 
