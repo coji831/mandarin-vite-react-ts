@@ -1,7 +1,7 @@
 ---
 purpose: "Epic 29 business requirements — the shared Pinyin & tone gate: one-time foundation prerequisite scored on 20 minimal tone-pair drills; 29-0/29-1/29-2 completed and 29-4 in-progress 2026-12-14, 29-3/29-5 blocked on 34 → 31 → Q11"
 status: in-progress
-last-verified: 2026-12-14
+last-verified: 2026-12-15
 type: epic
 ---
 
@@ -57,7 +57,7 @@ CLOSED** — Phase 5 close is blocked on Epic 34 → 31 → Q11; epic AC1–AC4 
 remain open (carry-forward recorded in `docs/planning/epics/epic-35.md` / `epic-38.md`); remains
 `in-progress`.
 
-**Last Update:** December 14, 2026
+**Last Update:** December 15, 2026
 
 ## Background
 
@@ -151,9 +151,10 @@ client.
 
 **Why no route exists to lock yet.** The narrow lock targets track-specific study queues. Epic 29 ships
 the guard contract + the field; Epics 35/38 apply it (recorded in their `Incoming from Epic 29`
-sections, 2026-12-14); Epic 30's goal router depends on 29 ("the router runs after the gate",
-[epic-30.md:42](../../planning/epics/epic-30.md)) and Epic 31 owns the recording/pitch-overlay UI the
-drill step reuses. Ownership boundaries are recorded in the design spec.
+sections, 2026-12-14); Epic 30's goal router depends on 29 as post-gate sequencing, not authorization
+— the router is not guarded
+([epic-30.md:116-117](../../planning/epics/epic-30.md)) — and Epic 31 owns the recording/pitch-overlay
+UI the drill step reuses. Ownership boundaries are recorded in the design spec.
 
 ## User Stories
 

@@ -1,11 +1,25 @@
 ---
 purpose: "Goal-based router — three questions that set the track, with both loops previewable before committing. Carries MVP-03."
 status: ratified
-last-verified: 2026-12-12
+last-verified: 2026-12-15
 type: planning
 ---
 
 # Epic 30 — Goal-Based Router _(Sprint 1-2, Foundation)_
+
+> **Premise corrections applied 2026-12-15 — M1 implementable now, M2 blocked; design resolved.**
+> Twelve stale or measured-false premises were corrected against the tree on 2026-12-15: spine
+> `Stepper` → `ProgressBar` + step-position text (wizard archetype §13); "Storybook-first wizard" →
+> shared-component stories only; Epic 28 carries **no** preview content (Epics 35/38 own the real
+> preview; AC3 is M2-gated); the HSK editions are the modelled `HSK_SYLLABUSES` values (`"2025"`
+> default, `"2021-draft"`), not "HSK 2.0 / 3.0"; `weeklyStudyHours` needs a new additive field + API;
+> `setTrack` defaults `source` to `"manual"`, so this epic must pass `TRACK_SOURCES.GOAL_ROUTER`;
+> "changeable later" vs Epic 41's unidirectional bridge is recorded as an owner decision (Q6,
+> approved 2026-12-15); the `Incoming from Epic 29` section is added. The design brief, the 12-row
+> correction table and the 12 owner-approved decisions (2026-12-15) are in the
+> [design spec](../../issue-implementation/epic-30-goal-based-router/design-spec.md). BR pack:
+> [business requirements](../../business-requirements/epic-30-goal-based-router/README.md) ·
+> [implementation spec](../../issue-implementation/epic-30-goal-based-router/README.md).
 
 **Goal:** choose a track honestly. Three questions — objective, timeline, handwriting tolerance — set
 `track` and a weekly study-hour target, and the learner may preview both loops before committing,
@@ -15,15 +29,38 @@ because the pack's own evidence base cannot say which track a given learner need
 
 **Boundary — IN:**
 
-- **Wizard, three steps:** primary objective (certification/academic vs travel/family/everyday); target
-  horizon; handwriting tolerance. Plus an explicit **"not sure — start Standard HSK, changeable later"**
-  option, per the pack's UI-FIX-01.
-- **Syllabus preference** (HSK 2.0 / 3.0) surfaced only when certification is chosen, defaulting to 3.0.
+- **Wizard, three question steps + a preview/confirm step (`Step N of 4`):** primary objective
+  (certification/academic vs travel/family/everyday); target horizon; handwriting tolerance. Plus an
+  explicit **"not sure — start Standard HSK, changeable later"** option, per the pack's UI-FIX-01
+  (UI-FIX-01 is an external pack reference with no definition in this repository — the behaviour
+  stands as stated; the source is unverified).
+- **Syllabus preference** surfaced only when certification is chosen; default `"2025"` (HSK 3.0).
+  Only values from `HSK_SYLLABUSES` (`packages/shared-constants/src/hsk-word-counts.js:19-24`) may
+  be offered. **HSK 2.0 is not modelled** in the tree and must not be presented as a selectable
+  option — owner decision Q3 approved 2026-12-15 (option (a)): show/default `"2025"` (HSK 3.0) only,
+  never an unmodelled "HSK 2.0" choice. Per-learner storage is new
+  (the `HSK_SYLLABUS` flag is environment-only at backend module load,
+  `apps/backend/src/config/hsk.ts:12-20`); Epic 46 consumes the per-learner preference, not the env
+  flag.
 - **Preview both loops** — a short, honest sample of each pacing before the commitment, because the
-  shapes are inferences and the learner is the cheapest test of them.
-- **Writes** `track` and `weeklyStudyHours`; the switch history starts here.
-- **Changeable later**: the router is the first switch, not a permanent verdict. Re-running it is the
-  same operation as 41's track change minus the bridge work.
+  shapes are inferences and the learner is the cheapest test of them. **AC3 is M2-gated on Epics
+  35/38 preview providers** (Epic 28 has no preview content; the loops are unbuilt); in M1 the
+  preview step renders an honest no-content state (`EmptyState`), never a fabricated sample. Preview
+  is read-only — only the explicit confirm CTA commits.
+- **Writes** `track` and `weeklyStudyHours`; the switch history starts here. `weeklyStudyHours` has
+  no storage or API today — it requires a new additive field and API. `track` is written only
+  through `LearnerTrackService.setTrack(userId, track, TRACK_SOURCES.GOAL_ROUTER)` (the service
+  defaults `source` to `"manual"`, so the router must pass `"goal_router"`;
+  `LearnerTrackService.ts:38-51`); `LearnerTrackHistory` already exists from Epic 27, so the switch
+  history _starts_ with this epic's first write. `GET /v1/progression/phase-gate` already returns
+  `track` undocumented (OpenAPI 200 is a bare `type: object`, `openapi.yaml:637-638`).
+- **Changeable later**: the router is the first switch, not a permanent verdict. **Owner decision
+  Q6 — APPROVED (2026-12-15, owner approved the recommended default):** Epic 41's bridge is
+  unidirectional in v1 (Fast Casual → Standard HSK; the reverse is the post-v1 reverse bridge,
+  EXP-02 — `docs/planning/epics/epic-41.md:14`), and Story 27-3 BR rule 4 leaves "whether returning
+  to `fast_casual` is offered" to Epic 30. Approved: the router re-run is allowed either way at
+  record level; Fast Casual → Standard routes through Epic 41's bridge when available; the reverse
+  bridge remains post-v1 EXP-02.
 
 **Boundary — NON-GOALS (OUT):** diagnostic placement tests for returning learners (post-v1, pack
 Mid-Size); adaptive profiling; any recommendation engine (there is none in v1 — see 40).
@@ -31,18 +68,83 @@ Mid-Size); adaptive profiling; any recommendation engine (there is none in v1 �
 **Rough AC (4):**
 
 1. Each path through the three questions produces exactly one of the two tracks, deterministically
-   (table test over the decision matrix).
-2. "Not sure" routes to Standard HSK, is labelled as changeable, and writes that intent to the record.
+   (table test over the decision matrix; 36 paths: 3 objectives × 4 horizons × 3 handwriting values —
+   30 `standard_hsk`, 6 `fast_casual`; the server recomputes and validates).
+2. "Not sure" routes to Standard HSK, is labelled as changeable, and writes that intent to the record
+   (`goalObjective = "not_sure"` — field name approved Q11, 2026-12-15 — with
+   `source = "goal_router"`).
 3. Preview mode renders a real sample of both loops and returns without writing `track`.
+   **M2-gated on Epics 35/38 preview providers** — no preview content source exists today; the
+   honest interim state is no fabricated preview. Preview-does-not-commit = read-only GET (no POST,
+   no `setTrack`, no history row) + explicit commit boundary.
 4. The chosen track survives a session boundary, and the choice appears in the switch history.
+   Asserted for registered learners (`LearnerTrackHistory` row with `source = "goal_router"`,
+   `previousTrack = null`); guest evidence is session-local only (owner-approved Q5, 2026-12-15).
 
-**UI scope:** `UI: wizard archetype (step indicator, three choices, preview) — resolves at BR against
-spine.` Needs spine's `Stepper`; the choices are `RadioGroup` and `Box`.
+**Gated milestones:**
 
-**Dependencies:** needs 27 (`track`), 28 (preview content) and 29 (the router runs after the gate). **Blocks:** 35, 37, 38 read `track`; 40 and 41 branch on it.
+- **M1 — Router engine, commit path and wizard surface (implementable now on Epic 27's substrate):**
+  30-1 decision matrix, shared constants and types + 36-row table test; 30-2 storage migration,
+  shared type, OpenAPI; 30-3 goal-router API calling
+  `LearnerTrackService.setTrack(..., "goal_router")`; 30-4 guest and session-boundary semantics;
+  30-5 wizard surface (`/learn/goal-router`, four steps, preview provider seam with an honest
+  `EmptyState`).
+- **M2 — Blocked slice (real preview, post-gate wiring, verification):** 30-6 preview-both-loops
+  provider seam + real sample (blocked on Epics 35/38); 30-7 post-gate flow wiring (blocked on Story
+  29-6 `/learn/tone-gate` and real pass state 29-3/29-5, themselves blocked on 34 → 31 → Q11); 30-8
+  verification artifact (partially M1, fully M2).
 
-**Close criteria:** story docs + impls; Storybook-first wizard; Tier 1 + Tier 2; verification artifact with
-the full decision matrix and the preview-does-not-commit test.
+Slice 0 (30-0) — BR pack, implementation spec, design spec and these premise corrections — is
+completed 2026-12-15. Milestone slicing is owner-approved (Q8, 2026-12-15, option (a)): M1
+(30-1…30-5) is **unblocked for M1 implementation**; M2 (30-6…30-8) remains blocked on Epics 35/38
+and Story 29-6 (and 29-3/29-5 → 34 → 31 → Q11). Epic close waits for M2.
+
+**UI scope:** `UI: wizard archetype (three questions + preview/confirm, "Step N of 4") — resolved by the design brief; no spine change, no new component.`
+`wizard` archetype, `focus` mode, measure `wizard` (720px), route `/learn/goal-router` (owner-approved
+Q7, 2026-12-15; a separate settings card is deferred), 18 registry components; step position =
+`ProgressBar` +
+step-position text (`PageHeader` eyebrow "Step N of 4" + live region); the questions use `RadioGroup`
+inside `Box variant="dark"`; do not adopt or re-export spine `Stepper` (spine-react 0.10.0 ships
+`Stepper` but `apps/frontend/src/shared/components/index.tsx` does not re-export it and it is not
+in `.github/component-registry.json`; wizard archetype §13 composes `ProgressBar`); registry
+components only, no local component registration; shared-component stories only (no page/feature
+story; surface state matrix via RTL integration + a11y); `provenance: none`. The full composition is
+in the [design spec](../../issue-implementation/epic-30-goal-based-router/design-spec.md).
+
+**Dependencies:** needs 27 (`track`) — **landed**: `PhaseGate.track`, `LearnerTrackHistory`,
+`LearnerTrackService.setTrack` exported from `ProgressionModule`. Epic 28 carries **no** preview
+content (`UI: none`) — the "needs 28 (preview content)" premise is withdrawn. **29** is post-gate
+sequencing, not authorization: the router is not guarded (BM-3's lock applies to track-specific
+study queues only); wiring the gate ↔ router navigation is M2 on Story 29-6 (`/learn/tone-gate`,
+planned) and real pass state from 29-3/29-5 (blocked on 34 → 31 → Q11). **35/38** own the real
+preview content (AC3, M2). **37** consumes `weeklyStudyHours` (configurable, default 2 h —
+`docs/planning/epics/epic-37.md:39,44`). **Blocks:** 35, 37, 38 read `track`; 40 and 41 branch on
+it. Cross-reference note (premise correction 11): the dependency lines in `epic-35.md`,
+`epic-38.md` and `epic-40.md` do not list 30 (only `epic-37.md:44` does) — record an
+`Incoming from Epic 30` cross-reference in those epics at their next docs pass.
+
+**Close criteria:** story docs + impls; goal-router wizard surface (shared-component stories only,
+no page/feature story; surface state matrix via RTL integration + a11y; no spine `Stepper`);
+Tier 1 + Tier 2; verification artifact with the full 36-row decision matrix (30 `standard_hsk`,
+6 `fast_casual`) and the preview-does-not-commit test. Epic close waits for M2.
+
+**Owner-approved decisions (12, APPROVED 2026-12-15 — owner: "approve with the recommendation";
+owner approved the architect's recommended default on every item):** (Q1) decision matrix as
+proposed — certification → `standard_hsk`; not_sure → `standard_hsk` + `goalObjective = not_sure`;
+everyday → `fast_casual` when handwriting = avoid, or handwriting = some with horizon ≤ 6 months,
+else `standard_hsk`; (Q2) timeline → `weeklyStudyHours`: within_3m = 7, 3_to_6m = 5, 6_to_12m = 3,
+open = 2; (Q3) syllabus option (a) — show/default `"2025"` (HSK 3.0) only, never present an
+unmodelled "HSK 2.0" choice; (Q4) storage option A1 — extend `PhaseGate` with nullable columns
+(`weeklyStudyHours`, `syllabusPreference`, `goalObjective`; raw answers optional), `track` written
+only via `LearnerTrackService.setTrack(..., TRACK_SOURCES.GOAL_ROUTER)`; (Q5) guest option (a) —
+session-local, sign-in handoff; (Q6) re-run option (a) — router re-run allowed either way at record
+level, Fast Casual → Standard routes through Epic 41's bridge when available, reverse bridge post-v1
+EXP-02; (Q7) route `/learn/goal-router`, defer the separate settings card; (Q8) milestone option (a)
+— approve M1 now (30-1…30-5), M2 blocked (30-6…30-8); (Q9) preview option B1 — loop-owned preview
+provider seam, real sample in M2, never a fabricated preview; (Q10) ordering option C1 — UX
+sequencing only, no router guard; (Q11) field naming `goalObjective`; (Q12) studied-item residual —
+no Epic 30 story blocked, carried as a one-line BR-time note. The full record is in the
+[design spec](../../issue-implementation/epic-30-goal-based-router/design-spec.md) §11.
 
 ## Incoming from Epic 27 (recorded 2026-12-13)
 
@@ -51,6 +153,43 @@ the full decision matrix and the preview-does-not-commit test.
   the first value through it. `null` means "not chosen" — never default it.
 - If a settings surface for `HSK_SYLLABUS` is wanted, it belongs here; the flag currently resolves from the
   environment at backend module load.
+- `setTrack(userId, track, source = TRACK_SOURCES.MANUAL)` defaults `source` to `"manual"`
+  (`LearnerTrackService.ts:38-51`) — Epic 30 must pass `TRACK_SOURCES.GOAL_ROUTER` (`"goal_router"`,
+  `packages/shared-constants/src/learning-tracks.js:21-25`), or every router write is misattributed.
+  A same-value set returns `{ changed: false }` and appends no history row.
+- `LearnerTrackRepository.setTrack` performs one `prisma.$transaction` (upsert `PhaseGate` + insert
+  `LearnerTrackHistory`, `LearnerTrackRepository.ts:43-44`); any goal-profile payload must join that
+  transaction to stay atomic.
+- `LearnerTrackService` is exported from `ProgressionModule`
+  (`apps/backend/src/modules/progression/nest/progression.module.ts:59`), not from the `progression`
+  module barrel (`apps/backend/src/modules/progression/index.ts:20-21`).
+- `GET /v1/progression/phase-gate` already returns the full `PhaseGate` row (including `track`) and
+  is undocumented in OpenAPI (`apps/backend/src/shared/docs/openapi.yaml:637-638` is a bare
+  `type: object`); the shared `PhaseGate.track` is an optional untyped `string?`
+  (`packages/shared-types/src/index.ts:20`).
+
+## Incoming from Epic 29 (recorded 2026-12-14)
+
+- Epic 29 owns `RequireToneGateGuard`, the `TONE_GATE_REQUIRED` error contract and the tone-gate
+  study-queue contract (Story 29.4). The gate substrate is landed (29-0/29-1/29-2/29-4):
+  `PhaseGate.toneGatePassed` / `toneGatePassedAt`,
+  `GATE_THRESHOLDS.TONE_GATE_MIN_CORRECT_PAIRS = 16`, `RequireToneGateGuard`, `TONE_GATE_REQUIRED`,
+  the guest gate token, `GET /v1/tone-gate/drills` (`ROUTE_PATTERNS:36`) and
+  `GET /v1/tone-gate/status` (`:37`).
+- Ownership: Epic 29 owns the gate surface at `/learn/tone-gate` (owner-approved 2026-12-14); Epic 30
+  owns the goal router and links to it. The gate route is Story 29-6 (`planned`, M2) and is not in
+  `apps/frontend/src/shared/constants/paths.ts` yet.
+- The guard applies to track-specific study queues only (BM-3's narrow lock; Epics 35/38 adopt it).
+  Epic 30 must not guard the router: no `RequireToneGateGuard` on `/learn/goal-router`, no redirect
+  on `toneGatePassed` (owner decision Q10 approved 2026-12-15 — option C1: UX sequencing only).
+- Stories 29-3 (scoring orchestrator) and 29-5 (guest attempt budget) remain blocked on
+  34 → 31 → Q11, so real gate pass state is not available yet; post-gate wiring is M2, Story 30-7.
+
+**Residual note — studied-item definition (Q3/G3, recorded 2026-12-15):** `epics-25-49.md:306`
+flagged the "studied-item" definition as a pre-epic-30 need. Feature-validation records G3 as needed
+before Epic 42 (`docs/business/research/feature-validation-2026.md:89,156`). Recommended: not an
+Epic 30 blocker; carried as a one-line BR-time item — owner decision Q12 approved 2026-12-15: no
+Epic 30 story is blocked.
 
 ---
 
