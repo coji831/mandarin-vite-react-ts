@@ -23,8 +23,8 @@ The epic names "371 recognition characters". Measured on 2026-12-14, `CharacterH
 (`packages/shared-constants/src/hsk-word-counts.js:36`).
 
 There is also no recognition flag to query. `Character` carries `hskLevel`
-(`apps/backend/prisma/schema.prisma:244-249` block, model at `:207`), and the junction
-`CharacterHskLevel` (model at `:494`) carries the per-level rows — so "a recognition character at HSK
+(`apps/backend/prisma/schema.prisma:264-271` block, model at `:227`), and the junction
+`CharacterHskLevel` (model at `:527`) carries the per-level rows — so "a recognition character at HSK
 1–2" is a query result, not a stored property. Writing the epic's 371 as if it were a seeded count
 would be a doc-level fiction; writing it as a target for pruning would delete 228 real labels.
 

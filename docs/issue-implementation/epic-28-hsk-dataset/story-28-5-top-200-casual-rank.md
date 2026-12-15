@@ -1,14 +1,14 @@
 ---
 purpose: "Implementation record for story 28.5 — the four Top 200 casual-rank invariants measured on the seeded table, the rolled-back mutation fixtures, the named guard test and the overlap join"
 status: completed
-last-verified: 2026-12-14
+last-verified: 2026-12-15
 type: story
 ---
 
 # Implementation 28-5: Top 200 Casual Rank Without Gap or Duplicate
 
 > **BR Reference:** [`docs/business-requirements/epic-28-hsk-dataset/story-28-5-top-200-casual-rank.md`](../../business-requirements/epic-28-hsk-dataset/story-28-5-top-200-casual-rank.md)
-> **Last Updated:** December 14, 2026
+> **Last Updated:** December 15, 2026
 > **Status:** Completed
 > **Key Commit:** `c54e8da5` — docs(story-28-5): prove Top 200 casual rank invariants
 
@@ -109,15 +109,15 @@ replacement.
 - Rolled-back clear-and-reapply of the 200 file ranks inside one transaction returned Q1
   `nonNull = 200, minRank = 1, maxRank = 200, distinctRanks = 200` before rollback — the re-applied set is
   value-idempotent.
-- Measured code note: `applyStudyTags` (`apps/backend/prisma/sync-helpers.ts:1425-1508`) is **not**
+- Measured code note: `applyStudyTags` (`apps/backend/prisma/sync-helpers.ts:1438-1521`) is **not**
   hash-gated — it clears and re-sets flags/ranks inside one transaction on every seed run. A seed re-run
   would therefore be value-idempotent but would not write zero rows; the full `prisma db seed` was not
   re-run because no data file changed.
 
 ## Architecture Integration
 
-`content/seed/phase2/word-tags.json` feeds `applyStudyTags` (`sync-helpers.ts:1425`) through seed step 34
-(`seed.ts:582-589`), which writes `Word.casualSpokenRank` (schema `:460`, index `:476`) with one
+`content/seed/phase2/word-tags.json` feeds `applyStudyTags` (`sync-helpers.ts:1438`) through seed step 34
+(`seed.ts:587-595`), which writes `Word.casualSpokenRank` (schema `:492`, index `:508`) with one
 `UPDATE … FROM (VALUES …)` over the 200 ids. The guard test is file-level; the table query is the
 database-level half. Story 28.6 consumes this ranked set for audio resolution; Story 28.10 asserts the 200;
 epics 35 and 38 consume or replace the ordering; `WordHskLevel` gives the HSK 1–2 overlap without

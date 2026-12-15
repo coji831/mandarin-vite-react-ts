@@ -1,14 +1,14 @@
 ---
 purpose: "Implementation record for story 28.4 — the 100-character writing subset with its verbatim cited source, the quoted 28.3 parent definition, the unchanged guard test and the Epic 36 deferrals"
 status: completed
-last-verified: 2026-12-14
+last-verified: 2026-12-15
 type: story
 ---
 
 # Implementation 28-4: The 100-Character Writing Subset and Its Cited Source
 
 > **BR Reference:** [`docs/business-requirements/epic-28-hsk-dataset/story-28-4-writing-subset-source.md`](../../business-requirements/epic-28-hsk-dataset/story-28-4-writing-subset-source.md)
-> **Last Updated:** December 14, 2026
+> **Last Updated:** December 15, 2026
 > **Status:** Completed
 > **Key Commit:** `1447f32a` — docs(story-28-4): cite writing subset source and count
 
@@ -53,7 +53,7 @@ ORDER BY "level";
 ```
 
 Result: L1 **72**, L2 **28** (72 + 28 = 100). Grouped on `Character.hskLevel` alone the split is also
-72 / 28. `CharacterHskLevel` is keyed by `@@id([characterId])` (`schema.prisma:494-502`), so the join
+72 / 28. `CharacterHskLevel` is keyed by `@@id([characterId])` (`schema.prisma:527-535`), so the join
 cannot multiply rows.
 
 ### Recorded source (verbatim from `character-tags.json` `derivedFrom`)
@@ -81,7 +81,7 @@ The derived set is not presented as the official syllabus list.
 - `study-tags-seed.test.ts:69-77` — "derives the subset from frequencyRank within L1-2, not by arbitrary
   ids".
 
-The seed-facing writer is `applyStudyTags` (`apps/backend/prisma/sync-helpers.ts:1425-1508`): validates
+The seed-facing writer is `applyStudyTags` (`apps/backend/prisma/sync-helpers.ts:1438-1521`): validates
 100/200/100 and every character L1–2 before writing 100 flags in the same transaction.
 
 ### No-change evidence
@@ -101,8 +101,8 @@ The seed-facing writer is `applyStudyTags` (`apps/backend/prisma/sync-helpers.ts
 
 ## Architecture Integration
 
-`content/seed/phase2/character-tags.json` feeds `applyStudyTags` (`sync-helpers.ts:1425`) through seed
-step 34 (`seed.ts:582-589`), which sets `Character.isHskHandwritingSubset` (schema `:222`, index `:249`).
+`content/seed/phase2/character-tags.json` feeds `applyStudyTags` (`sync-helpers.ts:1438`) through seed
+step 34 (`seed.ts:587-595`), which sets `Character.isHskHandwritingSubset` (schema `:242`, index `:270`).
 The guard test is file-level and reads the source JSONs only. Story 28.10 (seed-count gate) asserts the
 100; Epic 36 consumes the transcription and the remaining writing characters.
 

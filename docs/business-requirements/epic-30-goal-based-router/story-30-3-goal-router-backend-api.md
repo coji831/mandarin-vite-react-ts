@@ -30,7 +30,7 @@ answers against the shared constants, recomputes `decideGoal`, and writes once (
 Two traps make this non-trivial. First, `setTrack(userId, track, source = TRACK_SOURCES.MANUAL)`
 defaults `source` to `"manual"` — the router **must** pass `TRACK_SOURCES.GOAL_ROUTER`
 (`"goal_router"`), or every router write is misattributed in `LearnerTrackHistory`. Second,
-`LearnerTrackRepository.setTrack` runs one `prisma.$transaction` (`LearnerTrackRepository.ts:43-44`)
+`LearnerTrackRepository.setTrack` runs one `prisma.$transaction` (`LearnerTrackRepository.ts:65`, transaction `:71`)
 that upserts `PhaseGate` and inserts the history row; the goal-profile payload must join that
 transaction to stay atomic. The service is exported from `ProgressionModule`
 (`nest/progression.module.ts:59`), not from the `progression` module barrel (`index.ts:20-21` at

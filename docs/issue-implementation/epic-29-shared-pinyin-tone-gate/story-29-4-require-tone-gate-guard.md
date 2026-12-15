@@ -139,8 +139,9 @@ branch (`ToneGatePassRepository.isToneGatePassed`) are recorded; the inventory t
 - [x] Endpoints match `ROUTE_PATTERNS` in `packages/shared-constants/src/index.js` (path + verb copied
       verbatim) — `toneGateStatus: "/v1/tone-gate/status"` matches `GET /v1/tone-gate/status`;
       `toneGateDrills` from 29-1 remains `GET /v1/tone-gate/drills`; no study-queue endpoint exists
-- [x] Feature/module/component names verified against `apps/backend/src/modules/` (16 modules,
-      including `tone-gate`) and `apps/frontend/src/features/` (15 features) — guards live in
+- [x] Feature/module/component names verified against `apps/backend/src/modules/` (17 modules,
+      including `tone-gate` and `goal-router`; 16 modules / 15 features at the 2026-12-14 check) and
+      `apps/frontend/src/features/` (16 features; 15 at the 2026-12-14 check) — guards live in
       `apps/backend/src/nest/guards/`; token/pass infra in `src/shared/infrastructure/`
 - [x] Data source (static JSON vs Postgres/API) matches the backing service/repository code — Postgres
       `PhaseGate.toneGatePassed` via `ToneGatePassRepository` (registered); signed cookie token via

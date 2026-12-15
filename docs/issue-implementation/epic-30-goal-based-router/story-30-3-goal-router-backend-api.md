@@ -26,8 +26,8 @@ writes through `LearnerTrackService.setTrack(userId, track, TRACK_SOURCES.GOAL_R
 Measured 2026-12-15 (after landing): `apps/backend/src/modules/` has **17** modules including
 `goal-router`. `LearnerTrackService.setTrack(userId, track, source = TRACK_SOURCES.MANUAL,
 goalProfile?)` is at
-`apps/backend/src/modules/progression/services/LearnerTrackService.ts:42` (default source in the
-signature; `goalProfile` requires source `'goal_router'` at `:54-55`);
+`apps/backend/src/modules/progression/services/LearnerTrackService.ts:42-47` (signature; default
+source `:45`; `goalProfile` requires source `'goal_router'` at `:54-55`);
 `LearnerTrackRepository.setTrack` is one `prisma.$transaction` (`:65`); the service is exported from
 `ProgressionModule` (`nest/progression.module.ts:59`) and now also from the module barrel
 (`apps/backend/src/modules/progression/index.ts:24-25`). `ROUTE_PATTERNS.goalRouterDecisions =

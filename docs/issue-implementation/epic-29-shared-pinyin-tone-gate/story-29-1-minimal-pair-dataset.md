@@ -1,14 +1,14 @@
 ---
 purpose: "Implementation spec for story 29.1 — the 20-item minimal-pair drill dataset owned by Epic 29, separate from the 6 sandhi TonePair rows"
 status: completed
-last-verified: 2026-12-14
+last-verified: 2026-12-15
 type: story
 ---
 
 # Implementation 29-1: 20-Item Minimal-Pair Drill Dataset
 
 > **BR Reference:** [`docs/business-requirements/epic-29-shared-pinyin-tone-gate/story-29-1-minimal-pair-dataset.md`](../../business-requirements/epic-29-shared-pinyin-tone-gate/story-29-1-minimal-pair-dataset.md)
-> **Last Updated:** December 14, 2026
+> **Last Updated:** December 15, 2026
 > **Status:** completed — owner-approved 2026-12-14 (dataset ownership + content authorship); seed file, manifest, model and endpoint landed; seeded-table count = 20 (AC1) and seed idempotency (AC4) verified against the Neon dev branch 2026-12-14
 
 ## Technical Scope
@@ -126,8 +126,9 @@ reachable DB + `RUN_DB_WRITE_TESTS=1`) passed 1/1. Extracted practice:
       verbatim) — added `toneGateDrills: "/v1/tone-gate/drills"`; controller route
       `@Controller("v1/tone-gate")` + `@Get("drills")` matches; existing route cited is
       `foundationsPinyinTones` = `/v1/foundations/data/pinyin-tones`
-- [x] Feature/module/component names verified against `apps/backend/src/modules/` (16 modules now,
-      including `tone-gate`) and `apps/frontend/src/features/` (15 features) — new module
+- [x] Feature/module/component names verified against `apps/backend/src/modules/` (17 modules now,
+      including `tone-gate` and `goal-router`; 16 modules / 15 features at the 2026-12-14 check) and
+      `apps/frontend/src/features/` (16 features; 15 at the 2026-12-14 check) — new module
       `apps/backend/src/modules/tone-gate/` exists
 - [x] Data source (static JSON vs Postgres/API) matches the backing service/repository code — seed JSON
       under `content/seed/phase2/` read into Postgres `ToneGateDrill`; read via Prisma by

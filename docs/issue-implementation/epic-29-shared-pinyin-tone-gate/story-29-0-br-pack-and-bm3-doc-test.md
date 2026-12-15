@@ -130,6 +130,7 @@ Re-verified 2026-12-14 after the review fixes:
 - [x] Feature/module/component names verified against `apps/backend/src/modules/` (15 modules at
       Slice 0) and `apps/frontend/src/features/` (15 features). Re-verified 2026-12-14 after 29-1:
       directory listings = 16 backend modules (including `tone-gate`) and 15 frontend features
+      (2026-12-14 snapshot; 17 modules / 16 features on 2026-12-15)
 - [x] Data source (static JSON vs Postgres/API) matches the backing service/repository code —
       `TonePair` is Postgres via `FoundationsService.getPinyinTonesPool`; 6 rows seeded from
       `content/seed/phase2/tone-pairs.json`. Re-verified 2026-12-14: `getPinyinTonesPool` reads via
@@ -152,7 +153,7 @@ fixes; the exact command results are recorded. No test result is claimed for uni
 | BM-3 doc test (Vitest)           | `npx vitest run scripts/__tests__/bm3-tone-gate-wording.test.ts` (from `apps/backend`) → 1 file, 6 tests passed, exit 0 (2026-12-14)                                                                                                           |
 | `npm run check:doc-links`        | exit 0 — 706 markdown files scanned; 128 current · 128 baseline · 0 new · 0 stale (48 files with pre-existing pinned breaks, none from Epic 29)                                                                                                |
 | `npm run check:registry-stories` | exit 0 — 46 components (39 shared, 7 feature skipped); all 39 shared components PASS the storybook contract                                                                                                                                    |
-| `npm run check:page-inventory`   | exit 0 — 20 entries, 18 conforms, 2 diverges (pre-existing `/learn`, `/learn/basic`), 0 failed                                                                                                                                                 |
+| `npm run check:page-inventory`   | exit 0 — 20 entries, 18 conforms, 2 diverges (pre-existing `/learn`, `/learn/basic`), 0 failed (2026-12-14 snapshot; 21 entries, 19 conforms, 2 diverges on 2026-12-15)                                                                        |
 | `npm run generate:system-map`    | exit 0 — emit complete (`docs/README.md` 461 lines, `docs/coverage.md` 313 lines; re-measured 2026-12-14 after coverage follow-up `4960516` + KB row); Epic 29 leaves excluded by generator design (`scripts/generate-system-map.mjs:146,153`) |
 | `npm run check:system-map`       | exit 0 — `System map CHECK PASS — docs/README.md + docs/coverage.md match sources`; no linkage/count-truth findings                                                                                                                            |
 | Epic 29 implementation tests     | not run for 29-3/29-5/29-6/29-7 — still blocked/out of scope; 29-0/29-1/29-2/29-4 tests recorded in their own story docs                                                                                                                       |

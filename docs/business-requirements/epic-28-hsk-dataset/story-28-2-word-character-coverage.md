@@ -19,7 +19,7 @@ type: story
 
 The epic's first boundary item is "cross-link every HSK 1–2 word to its constituent recognition
 characters … and assert coverage rather than assuming it". The junction exists and is populated —
-`WordCharacter` (`apps/backend/prisma/schema.prisma:505-516`) holds 21,715 seed rows — but **nothing
+`WordCharacter` (`apps/backend/prisma/schema.prisma:538-549`) holds 21,715 seed rows — but **nothing
 asserts coverage**. The pipeline's checks are foreign-key existence, pair uniqueness and sequence order
 (`apps/backend/scripts/verify/verify-pipeline.ts:390-421`, `:674-746`), and an unresolved glyph is a
 build-time warning (`apps/backend/scripts/enrich/build-word-entries.ts:272,377`) that no gate reads.

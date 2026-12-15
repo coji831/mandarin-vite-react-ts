@@ -32,7 +32,7 @@ at the pre-M1 baseline OpenAPI's 200 schema was a bare `type: object`
 (`apps/backend/src/shared/docs/openapi.yaml:637-638` — that range is now the `/v1/auth/logout`
 response schema) — this story closed that drift too with the `PhaseGate` schema (`:141`, GET/PUT
 refs at `:835`/`:868`, path `:820`). The shared
-`PhaseGate` type (`packages/shared-types/src/index.ts:13-49`) must match the migrated columns.
+`PhaseGate` type (`packages/shared-types/src/index.ts:55-102`) must match the migrated columns.
 Migrations are hand-written additive SQL with a commented reversal, per the repo's practice. This
 story is **M1**, unblocked for implementation (Q4 and Q8 approved 2026-12-15).
 

@@ -64,7 +64,7 @@ because the pack's own evidence base cannot say which track a given learner need
   no storage or API today — it requires a new additive field and API. `track` is written only
   through `LearnerTrackService.setTrack(userId, track, TRACK_SOURCES.GOAL_ROUTER)` (the service
   defaults `source` to `"manual"`, so the router must pass `"goal_router"`;
-  `LearnerTrackService.ts:38-51`); `LearnerTrackHistory` already exists from Epic 27, so the switch
+  `LearnerTrackService.ts:42-62`, default source `:45`); `LearnerTrackHistory` already exists from Epic 27, so the switch
   history _starts_ with this epic's first write. `GET /v1/progression/phase-gate` already returns
   `track`, now documented in Story 30-2 as the `PhaseGate` schema
   (`apps/backend/src/shared/docs/openapi.yaml:141`, GET/PUT refs `:835`/`:868`, path `:820`; the
@@ -246,11 +246,11 @@ no Epic 30 story blocked, carried as a one-line BR-time note. The full record is
 - If a settings surface for `HSK_SYLLABUS` is wanted, it belongs here; the flag currently resolves from the
   environment at backend module load.
 - `setTrack(userId, track, source = TRACK_SOURCES.MANUAL)` defaults `source` to `"manual"`
-  (`LearnerTrackService.ts:38-51`) — Epic 30 must pass `TRACK_SOURCES.GOAL_ROUTER` (`"goal_router"`,
+  (`LearnerTrackService.ts:42-62`, default source `:45`) — Epic 30 must pass `TRACK_SOURCES.GOAL_ROUTER` (`"goal_router"`,
   `packages/shared-constants/src/learning-tracks.js:21-25`), or every router write is misattributed.
   A same-value set returns `{ changed: false }` and appends no history row.
 - `LearnerTrackRepository.setTrack` performs one `prisma.$transaction` (upsert `PhaseGate` + insert
-  `LearnerTrackHistory`, `LearnerTrackRepository.ts:43-44`); any goal-profile payload must join that
+  `LearnerTrackHistory`, `LearnerTrackRepository.ts:65`, transaction `:71`); any goal-profile payload must join that
   transaction to stay atomic.
 - `LearnerTrackService` was exported from `ProgressionModule`
   (`apps/backend/src/modules/progression/nest/progression.module.ts:59`), not from the `progression`

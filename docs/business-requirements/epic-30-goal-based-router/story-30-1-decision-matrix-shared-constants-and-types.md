@@ -22,7 +22,8 @@ the server can recompute the decision rather than trusting a client.
 Epic 30's AC1 requires that each path through the three questions produces exactly one of the two
 tracks deterministically, "table test over the decision matrix"; AC2 requires that "not sure" routes
 to Standard HSK. The matrix, the option values and the timeline → hours mapping exist nowhere in the
-tree today, and `PhaseGate.track` is an untyped `string?` in `packages/shared-types/src/index.ts:20`.
+tree today, and `PhaseGate.track` is an untyped `string?` in `packages/shared-types/src/index.ts`
+(`:20` at planning; this story typed it as `LearningTrack | null` at `:62`).
 
 The design brief puts the matrix in **one pure shared module** (recommended
 `packages/shared-constants/src/goal-router.js` + `index.d.ts`), alongside the landed

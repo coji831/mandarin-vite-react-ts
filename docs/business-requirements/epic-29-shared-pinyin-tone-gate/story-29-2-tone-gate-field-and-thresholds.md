@@ -22,8 +22,9 @@ BM-3 ([business-model.md:147](../../business/business-model.md)) requires enforc
 (`tone_gate_passed` on the learner record), never a client flag". The learner record is the Prisma
 `PhaseGate` model (`apps/backend/prisma/schema.prisma:273`, line after this story's additive fields):
 before this story it had `userId`, `track` and the phase fields, but **no** tone-gate field. The shared
-TypeScript `PhaseGate` interface (`packages/shared-types/src/index.ts:13-49`) lacked both `track` and
-any tone-gate field — a drift this story closes for the fields the gate relies on.
+TypeScript `PhaseGate` interface (`packages/shared-types/src/index.ts:55-102` at current lines; then
+`:13-49`) lacked both `track` and any tone-gate field — a drift this story closes for the fields the
+gate relies on (`track?` `:62`, `toneGatePassed?` `:84`, `toneGatePassedAt?` `:86`).
 
 The epic also requires the pass threshold to be "a BR-time decision recorded in `GATE_THRESHOLDS`".
 `GATE_THRESHOLDS` (`apps/backend/src/config/gate-thresholds.ts`) currently holds six phase-gate
