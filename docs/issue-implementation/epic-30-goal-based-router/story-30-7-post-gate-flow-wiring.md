@@ -20,15 +20,20 @@ surface links to it in the unpassed state, and the gate pass CTA links to `/lear
 `track` is null. Gate pass state is read from the existing `GET /v1/tone-gate/status` when needed.
 No redirect loops; no automatic first-run redirect is added to login/register in M1.
 
-Measured 2026-12-15: `ROUTE_PATTERNS` has `toneGateStatus: "/v1/tone-gate/status"` (`:37`, GET) and
-`toneGateDrills: "/v1/tone-gate/drills"` (`:36`, GET); `/learn/tone-gate` is owner-approved (Epic 29
-design gate, 2026-12-14) but Story 29-6 is `planned` and the route is not in
-`apps/frontend/src/shared/constants/paths.ts` or `.github/page-inventory.json`; `RequireToneGateGuard`
-is mounted on no route today; 29-3/29-5 are blocked on 34 → 31 → Q11.
+Measured 2026-12-15: `ROUTE_PATTERNS` has `toneGateStatus: "/v1/tone-gate/status"` (`:37`, GET),
+`toneGateDrills: "/v1/tone-gate/drills"` (`:36`, GET) and `goalRouterDecisions:
+"/v1/goal-router/decisions"` (`:38`, POST); `/learn/tone-gate` is owner-approved (Epic 29 design
+gate, 2026-12-14) but Story 29-6 is `planned` and the route is not in
+`apps/frontend/src/shared/constants/paths.ts` or `.github/page-inventory.json`;
+`/learn/goal-router` now exists (`learn_goal_router`, `paths.ts:32`; `LearnRoutes.tsx:54`; page
+inventory `conforms`); `RequireToneGateGuard` is mounted on no route today; 29-3/29-5 are blocked on
+34 → 31 → Q11. M1 30-5 RTL test asserts the router renders for a guest even when
+`toneGatePassed: true` and shows no tone-gate link.
 
 **Files:**
 
-- goal-router surface (30.5) — update: `/learn/tone-gate` link/copy in the unpassed state
+- `apps/frontend/src/features/goal-router/components/GoalRouterCommitArea.tsx` (and the wizard) —
+  update: `/learn/tone-gate` link/copy in the unpassed state (reserved slot; not rendered in M1)
 - gate surface (Story 29-6, Epic 29) — update: pass CTA → `/learn/goal-router` when `track` is null
 - gate status client read (existing `GET /v1/tone-gate/status` consumer) — update if needed
 - navigation integration tests — **NEW**
@@ -63,9 +68,11 @@ is narrow); the wiring waits for Story 29-6 and real pass state (29-3/29-5 → 3
 
 - [x] Endpoints match `ROUTE_PATTERNS` in `packages/shared-constants/src/index.js` (path + verb copied
       verbatim) — verified 2026-12-15: `toneGateStatus: "/v1/tone-gate/status"` (`:37`, GET) exists;
-      `/learn/tone-gate` is a frontend route not yet in `paths.ts`; the goal-router route is proposed
-- [x] Feature/module/component names verified against `apps/backend/src/modules/` (16 modules
-      including `tone-gate`) and `apps/frontend/src/features/` (15 features)
+      `/learn/tone-gate` is a frontend route not yet in `paths.ts`; `/learn/goal-router` exists
+      (`paths.ts:32`, `LearnRoutes.tsx:54`) and is unguarded (30-5)
+- [x] Feature/module/component names verified against `apps/backend/src/modules/` (**17** modules
+      including `tone-gate` and `goal-router`) and `apps/frontend/src/features/` (**16** features
+      including `goal-router`)
 - [x] Data source (static JSON vs Postgres/API) matches the backing service/repository code — gate
       pass state is server state read via the status endpoint; no new data source claimed
 - [x] All relative markdown links resolve
@@ -73,11 +80,11 @@ is narrow); the wiring waits for Story 29-6 and real pass state (29-3/29-5 → 3
 
 ## Testing Implementation
 
-Planned verification (not yet run — story is `planned`, blocked on Story 29-6):
+Planned verification (M2 not run — story is `planned`, blocked on Story 29-6):
 
-| Check                                                           | Result            |
-| --------------------------------------------------------------- | ----------------- |
-| RTL navigation test: router → gate link; gate pass CTA → router | not run (blocked) |
-| Status read via `GET /v1/tone-gate/status`                      | not run (blocked) |
-| Router not guarded / no redirect on `toneGatePassed`            | not run (blocked) |
-| No redirect loops; login/register behaviour unchanged           | not run (blocked) |
+| Check                                                           | Result                                                                                                                                                       |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| RTL navigation test: router → gate link; gate pass CTA → router | not run (blocked)                                                                                                                                            |
+| Status read via `GET /v1/tone-gate/status`                      | not run (blocked)                                                                                                                                            |
+| Router not guarded / no redirect on `toneGatePassed`            | pass in M1 — 30-5 RTL test renders the router for a guest with `toneGatePassed: true`; `LearnRoutes.goalRouter.test.tsx` covers guest + registered, no guard |
+| No redirect loops; login/register behaviour unchanged           | not run (blocked)                                                                                                                                            |

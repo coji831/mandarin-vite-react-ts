@@ -1,6 +1,6 @@
 ---
 purpose: "Story 30.2 — additive storage migration for goal-router state on the learner record, shared PhaseGate type fields, and OpenAPI for the phase-gate payload and proposed goal-router endpoints"
-status: planned
+status: in-progress
 last-verified: 2026-12-15
 type: story
 ---
@@ -42,18 +42,32 @@ story is **M1**, unblocked for implementation (Q4 and Q8 approved 2026-12-15).
       `handwritingTolerance String?`; `track` stays written only via
       `LearnerTrackService.setTrack(..., TRACK_SOURCES.GOAL_ROUTER)`. Hand-written SQL with a
       commented reversal. _Verify: `prisma validate` + schema/migration assertion test; migration
-      apply verified on the Neon dev branch._
+      apply verified on the Neon dev branch._ **2026-12-15 (partial):** schema
+      (`apps/backend/prisma/schema.prisma:282-286`), hand-written migration
+      `20261215120000_add_goal_router_fields` (commented reversal) and the
+      `goal-router-fields-migration.test.ts` assertion test landed; backend 84 files / 861 tests
+      passed. **Migration was not applied to Neon** — no authorized test DB (`.env.local` points at
+      the shared Neon dev branch); opt-in DB verification pending.
 - [ ] Existing rows keep valid defaults (nullable = null); `PhaseGate.track` is untouched; no `track`
       (or pedagogy) column is added to `User`; `LearnerProfile` is not revived. _Verify: row query on
-      the dev branch + schema review._
-- [ ] The shared `PhaseGate` type fields (from 30.1) match the migrated columns; `isPhaseGate` is
-      unchanged so existing fixtures stay valid. _Verify: typecheck + tests._
-- [ ] OpenAPI documents the `GET /v1/progression/phase-gate` returned fields (currently a bare
+      the dev branch + schema review._ **2026-12-15 (partial):** nullable columns (no defaults),
+      `track`/`User` untouched and `LearnerProfile` not revived verified by schema/code review;
+      **dev-branch row query not run** (opt-in DB verification pending).
+- [x] The shared `PhaseGate` type fields (from 30.1) match the migrated columns; `isPhaseGate` is
+      unchanged so existing fixtures stay valid. _Verify: typecheck + tests._ **2026-12-15:**
+      verified — shared type optional fields match the five columns; `isPhaseGate` unchanged; root
+      typecheck and existing fixtures pass.
+- [x] OpenAPI documents the `GET /v1/progression/phase-gate` returned fields (currently a bare
       `type: object` at `openapi.yaml:637-638`, with `track` and `toneGatePassed` undocumented) and
       the proposed goal-router endpoints once implemented (30.3/30.6). _Verify: OpenAPI schema +
-      test._
-- [ ] Any schema/table-count ripple is accounted for (Epic 29 precedent: `EXPECTED_TABLE_COUNTS`
+      test._ **2026-12-15:** verified — `PhaseGate` schema added and referenced from GET and PUT
+      `/v1/progression/phase-gate` (`openapi.yaml:820`, refs at `:835` / `:868`); the implemented
+      `POST /v1/goal-router/decisions` endpoint is documented (30.3, `:3148`); the preview endpoint
+      remains M2/unimplemented and is not documented.
+- [x] Any schema/table-count ripple is accounted for (Epic 29 precedent: `EXPECTED_TABLE_COUNTS`
       26→27 for the new model); the relevant test suites stay green. _Verify: check suite output._
+      **2026-12-15:** verified — columns only (no new table; `EXPECTED_TABLE_COUNTS` unchanged);
+      backend full unit 84 files / 861 tests passed; schema/migration and OpenAPI contract tests pass.
 
 ## Business Rules
 
@@ -77,7 +91,11 @@ story is **M1**, unblocked for implementation (Q4 and Q8 approved 2026-12-15).
 
 ## Implementation Status
 
-- **Status**: planned
+- **Status**: in-progress — schema, hand-written migration SQL, OpenAPI `PhaseGate` payload and
+  contract tests landed 2026-12-15 (backend 84 files / 861 tests passed); migration apply and
+  existing-row check on the Neon dev branch are pending (no authorized test DB — `.env.local` points
+  at the shared Neon dev branch); AC1/AC2 remain unticked for that reason
 - **PR**: TBD
 - **Merge Date**: TBD
-- **Key Commit**: TBD
+- **Key Commit**: 7c769956 — `feat(story-30-2): add goal-router PhaseGate migration and OpenAPI`
+  (goal-router endpoint OpenAPI documentation completed in 49989efd, Story 30-3)

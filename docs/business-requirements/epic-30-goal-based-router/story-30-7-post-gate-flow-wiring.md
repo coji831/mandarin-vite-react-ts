@@ -28,8 +28,10 @@ The wiring itself is blocked: Epic 29 owns the gate surface at `/learn/tone-gate
 2026-12-14), but Story 29-6 is `planned`, the route is not in
 `apps/frontend/src/shared/constants/paths.ts` or `.github/page-inventory.json`, and 29-3/29-5 (real
 pass state) are blocked on 34 → 31 → Q11. The gate's status read exists:
-`toneGateStatus: "/v1/tone-gate/status"` (`packages/shared-constants/src/index.js:37`, GET). This
-story is **M2, blocked on Story 29-6** (and real pass state from 29-3/29-5).
+`toneGateStatus: "/v1/tone-gate/status"` (`packages/shared-constants/src/index.js:37`, GET). M1
+(30-1…30-5) landed 2026-12-15: `/learn/goal-router` exists (`paths.ts:32`, `LearnRoutes.tsx:54`)
+with no guard and no `/learn/tone-gate` link. This story is **M2, blocked on Story 29-6** (and real
+pass state from 29-3/29-5).
 
 ## Acceptance Criteria
 
@@ -57,7 +59,8 @@ story is **M2, blocked on Story 29-6** (and real pass state from 29-3/29-5).
    linked.
 4. **No redirect loops / no forced first-run redirect** in M1.
 5. **M2 remains blocked (Q8 approved 2026-12-15; Q10 approved 2026-12-15 — UX sequencing only):**
-   blocked on Story 29-6 and real pass state (29-3/29-5 → 34 → 31 → Q11).
+   blocked on Story 29-6 and real pass state (29-3/29-5 → 34 → 31 → Q11); M1 (30-1…30-5) landed
+   2026-12-15 with the router unguarded and no gate link.
 
 ## Related Issues
 
@@ -71,7 +74,9 @@ story is **M2, blocked on Story 29-6** (and real pass state from 29-3/29-5).
 
 ## Implementation Status
 
-- **Status**: planned — M2; blocked on Story 29-6 (and 29-3/29-5 → 34 → 31 → Q11)
+- **Status**: planned — M2; blocked on Story 29-6 (and 29-3/29-5 → 34 → 31 → Q11). M1 landed
+  2026-12-15: `/learn/goal-router` renders unguarded for guest and registered visitors, and no
+  `/learn/tone-gate` link exists.
 - **PR**: TBD
 - **Merge Date**: TBD
 - **Key Commit**: TBD

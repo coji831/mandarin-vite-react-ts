@@ -66,6 +66,10 @@ Radical browser, detail cards, and dual radical/phonetic trees.
 
 Graded readers — passage browsing/reading, reading sessions, bookmarks, and in-text word lookup via `WordPopover` → LexicalHub.
 
+### Goal Router
+
+Goal-based track router wizard at `/learn/goal-router` — four steps (`Step N of 4`: objective, timeline, handwriting tolerance, preview/confirm) with an explicit "not sure" option and a certification-gated syllabus line. The shared decision matrix is display/prefill only; registered learners commit through `POST /v1/goal-router/decisions`, guests save to `localStorage` (`pinyinpal.goalRouter.v1`) with a sign-in handoff. The preview step renders an honest `EmptyState` in M1 (no fabricated sample). No route guard.
+
 ### Word Hub
 
 Word detail panel — pinyin, definitions, HSK badge, constituent character chips, and measure words (量词).
