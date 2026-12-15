@@ -463,10 +463,11 @@ Epic 30 endpoint (proposed): GET /v1/goal-router/preview -> { standardHsk: LoopP
   gate; **Epics 35/38** own the loops and therefore the preview providers and composition truth;
   **Epic 37** consumes `weeklyStudyHours`; **Epic 41** owns the path-switch bridge (unidirectional
   in v1).
-- **Cross-reference gap (premise correction 11):** `docs/planning/epics/epic-35.md`,
-  `epic-38.md` and `epic-40.md` consume `track` / `weeklyStudyHours` but their dependency lines do not
-  list Epic 30 (only `epic-37.md:44` does). Record an `Incoming from Epic 30` cross-reference in those
-  epics at their next docs pass.
+- **Cross-reference gap (premise correction 11, resolved 2026-12-15):** `docs/planning/epics/epic-35.md`,
+  `epic-38.md`, `epic-40.md` and `epic-41.md` consume `track` / `weeklyStudyHours` but their dependency
+  lines did not list Epic 30 (only `epic-37.md:44` does); `## Incoming from Epic 30 (recorded
+2026-12-15)` cross-reference sections were recorded in all four receiving epics (dependency lines left
+  unchanged).
 - **Epic 27 receiver obligations:** goal router → Epic 30; a settings surface for the `HSK_SYLLABUS`
   flag, if one lands → Epic 30 (`docs/business-requirements/epic-27-lexical-mastery-spine/README.md:430,433`).
   Q7 approved 2026-12-15: defer the settings card and re-run the router instead.
