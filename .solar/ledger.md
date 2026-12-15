@@ -148,3 +148,14 @@ verdict: PAUSED - awaiting owner approval at the User Preview Gate before engine
 | 8 | code-reviewer     | APPROVED - 9/9 prior findings PASS, 0 high, 0 medium, 2 new LOW (1 doc wording fixed, 1 optional GuestGoalChoice typing note) |
 
 verdict: APPROVED - Epic 30 M1 (30-1 completed; 30-2..30-5 in-progress pending DB verification, browser capture and M2); M2 (30-6..30-8) blocked on Epics 35/38 and Story 29-6; branch `epic-30-goal-based-router`, not pushed.
+
+## 2026-12-15 20:57 - epic - Epic 30 M1 dev-DB (Neon) verification pass
+
+| # | link             | result                                                                                                  |
+| - | ---------------- | ------------------------------------------------------------------------------------------------------- |
+| 1 | backend-engineer | Neon dev branch (non-prod): `db:migrate:deploy` exit 0, 1 pending migration `20261215120000_add_goal_router_fields` applied, status up to date; 5 nullable columns on `PhaseGate` verified, 6 existing rows all null, `track` unchanged; DB tests `goal-router.test.ts` 4/4, `learner-track.test.ts` 1/1, `quiz-progression-parity` 41/41; app-level phase-gate read returned full goal row; commit `e3ff14a2`, `b7aba324`, `1f7a9d0f` (30-2/30-3/30-4 -> completed) |
+| 2 | docs-writer      | `2cf16b24` recorded M1 dev-DB verification across epic docs (BR/impl READMEs, design-spec, epic-30 status block, area index rows, 30-5/30-6/30-8 notes); doc checks green |
+| 3 | code-reviewer    | APPROVED - 0 high, 0 medium, 2 low (index row DB-verified scope wording; stale pre-M1 OpenAPI `:637-638` baseline refs) |
+| 4 | docs-writer      | `bb43547a` fixed both low findings (index row says 30-2..30-4 DB-verified; OpenAPI refs updated to current `:141`/`:820`/`:835`/`:868`, historical baseline labeled); doc checks green |
+
+verdict: APPROVED - Epic 30 M1 30-1..30-4 completed and DB-verified; 30-5 in-progress (browser capture / M2 AC9); 30-6..30-8 blocked on Epics 35/38 and Story 29-6; Epic 30 NOT CLOSED; branch `epic-30-goal-based-router`, not pushed.
