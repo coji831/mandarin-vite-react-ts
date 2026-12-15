@@ -25,11 +25,14 @@ that closes AC1–AC4 against measured commands and results, following the repo'
 convention `<type>-<epic>-<story>.<ext>`.
 
 Not all evidence exists yet: Slice 0 (30.0 docs) landed 2026-12-15 and the 12 owner decisions were
-APPROVED 2026-12-15 (Q8: M1 30-1…30-5 unblocked for implementation; M2 30-6…30-8 blocked), but M1
-(30.1–30.5) is `planned` and M2 (30.6 preview, 30.7 post-gate wiring) is blocked on Epics 35/38 and
-Story 29-6 (and 29-3/29-5 → 34 → 31 → Q11). The artifact is written only after the evidence runs —
-never pre-filled with claimed passes. Matrix, history, intent and guest evidence can land in M1 using
-fixtures; the real preview and post-gate evidence requires 30.6/30.7. Epic close waits for M2.
+APPROVED 2026-12-15 (Q8: M1 30-1…30-5 unblocked for implementation; M2 30-6…30-8 blocked). M1
+(30.1–30.5) landed 2026-12-15 — 30.1 `completed`; 30.2…30.5 `in-progress` (opt-in DB verification
+and M2 ACs pending) — with the 36-row matrix, decision API, guest storage and wizard surface in the
+tree; M2 (30.6 preview, 30.7 post-gate wiring) is blocked on Epics 35/38 and Story 29-6 (and
+29-3/29-5 → 34 → 31 → Q11). The artifact is written only after the evidence runs — never pre-filled
+with claimed passes. Matrix, intent and guest evidence can be recorded from M1 test output (the
+registered DB history evidence still needs the opt-in integration test run); the real preview and
+post-gate evidence requires 30.6/30.7. Epic close waits for M2; no verification artifact exists yet.
 
 ## Acceptance Criteria
 
@@ -60,9 +63,9 @@ fixtures; the real preview and post-gate evidence requires 30.6/30.7. Epic close
 3. **Do not claim AC3 with fake content.** Preview evidence requires the real Epic 35/38 providers.
 4. **Carry-forwards go into the receiving epic's own file** (Epics 35/38 for preview providers; Epic
    29 for the gate link), not only into this artifact.
-5. **M2 remains blocked (Q8 approved 2026-12-15):** M1 evidence may be recorded once M1 stories
-   (30-1…30-5) exist; this story stays blocked until M1 exists and full close waits for M2 (Epics
-   35/38 and Story 29-6, and 29-3/29-5 → 34 → 31 → Q11).
+5. **M2 remains blocked (Q8 approved 2026-12-15):** M1 evidence may be recorded from the landed M1
+   stories (30-1…30-5, 2026-12-15; opt-in DB verification still pending); full close waits for M2
+   (Epics 35/38 and Story 29-6, and 29-3/29-5 → 34 → 31 → Q11).
 
 ## Related Issues
 
@@ -80,7 +83,9 @@ fixtures; the real preview and post-gate evidence requires 30.6/30.7. Epic close
 
 ## Implementation Status
 
-- **Status**: planned — partially M1, fully M2
+- **Status**: planned — partially M1, fully M2. M1 landed 2026-12-15 (30-1 completed; 30-2…30-5
+  in-progress — opt-in DB verification pending); no Epic 30 verification artifact has been written
+  yet.
 - **PR**: TBD
 - **Merge Date**: TBD
 - **Key Commit**: TBD

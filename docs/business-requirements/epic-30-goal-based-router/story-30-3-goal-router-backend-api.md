@@ -1,6 +1,6 @@
 ---
 purpose: "Story 30.3 — the goal-router backend API: validate and recompute the decision, write through LearnerTrackService.setTrack with source goal_router in one transaction, history row, same-value no-op"
-status: planned
+status: in-progress
 last-verified: 2026-12-15
 type: story
 ---
@@ -19,12 +19,12 @@ type: story
 ## Business Value
 
 Epic 27 landed the track substrate and named `LearnerTrackService.setTrack` the only writer
-(`apps/backend/src/modules/progression/services/LearnerTrackService.ts:22-52`), but **no route reads or
-writes `track` today** and no `goal-router` backend module exists (measured 2026-12-15: 16 modules,
-none goal-router). This story adds the commit path: a proposed decision endpoint (recommended
-`POST /v1/goal-router/decisions`, proposed and not in `ROUTE_PATTERNS`) that validates answers against
-the shared
-constants, recomputes `decideGoal`, and writes once.
+(`apps/backend/src/modules/progression/services/LearnerTrackService.ts:22-52`). Before this story no
+route read or wrote `track` and no `goal-router` backend module existed (measured at planning,
+2026-12-15: 16 modules, none goal-router). This story adds the commit path: the implemented decision
+endpoint `POST /v1/goal-router/decisions` (`ROUTE_PATTERNS.goalRouterDecisions`), which validates
+answers against the shared constants, recomputes `decideGoal`, and writes once (landed 2026-12-15,
+`49989efd`; module count is now 17 including `goal-router`).
 
 Two traps make this non-trivial. First, `setTrack(userId, track, source = TRACK_SOURCES.MANUAL)`
 defaults `source` to `"manual"` — the router **must** pass `TRACK_SOURCES.GOAL_ROUTER`
@@ -39,28 +39,48 @@ this story is **M1**, unblocked for implementation (Q8) and green on Epic 27's l
 
 ## Acceptance Criteria
 
-- [ ] A backend module (proposed `goal-router`; does not exist today) exposes the proposed decision
+- [x] A backend module (proposed `goal-router`; does not exist today) exposes the proposed decision
       endpoint (proposed `POST /v1/goal-router/decisions`, declared in `ROUTE_PATTERNS` when
       implemented) under
       `RequireAuthGuard`; the route key is declared in `ROUTE_PATTERNS`
       (`packages/shared-constants/src/index.js`) and documented in OpenAPI in the same change.
-      _Verify: `ROUTE_PATTERNS` diff + controller test + OpenAPI._
-- [ ] The service validates answers against the shared constants, recomputes `decideGoal` (never
+      _Verify: `ROUTE_PATTERNS` diff + controller test + OpenAPI._ **2026-12-15:** implemented —
+      `apps/backend/src/modules/goal-router/` (`GoalRouterService`, controller, module, barrel),
+      `ROUTE_PATTERNS.goalRouterDecisions = "/v1/goal-router/decisions"` (`index.js:38`),
+      `@Post("decisions")` + `@HttpCode(200)` + `@UseGuards(RequireAuthGuard)`; OpenAPI documents the
+      endpoint (`openapi.yaml:3148`); controller + OpenAPI tests pass.
+- [x] The service validates answers against the shared constants, recomputes `decideGoal` (never
       trusts a client-provided track), enforces the syllabus rule (certification only; default
       `"2025"`), and rejects unknown values with a structured validation error. _Verify: unit + HTTP
-      tests._
+      tests._ **2026-12-15:** verified — `GoalRouterService.test.ts` + controller HTTP tests cover
+      validation, recompute, syllabus rule, a client-provided `track` being ignored, and 400
+      `VALIDATION_ERROR` (`"Failed to validate goal answers"`); passed.
 - [ ] The write goes through
       `LearnerTrackService.setTrack(userId, track, TRACK_SOURCES.GOAL_ROUTER, goalProfile)` — the
       only track writer — in the single `prisma.$transaction` that upserts `PhaseGate` (track + goal
       fields) and inserts
       `LearnerTrackHistory`; the history row has `source = "goal_router"` and `previousTrack = null`
       for a first choice. _Verify: unit test + DB integration test (opt-in `RUN_DB_WRITE_TESTS=1`)._
-- [ ] A same-value re-run returns `{ changed: false }` and appends no history row; the goal fields
-      still upsert. _Verify: test._
-- [ ] "Not sure" writes `goalObjective = "not_sure"` with `track = "standard_hsk"`. _Verify: test._
-- [ ] `LearnerTrackService` is reachable from the new module (add the barrel export or inject via
-      `ProgressionModule`). _Verify: module wiring test._
-- [ ] Guests get no write endpoint (auth rejection). _Verify: HTTP test._
+      **2026-12-15 (partial):** code implemented and unit-tested (repository/service tests assert the
+      explicit `TRACK_SOURCES.GOAL_ROUTER` source, goal fields in the same transaction, and the
+      history payload); the opt-in DB integration test
+      `apps/backend/tests/integration/goal-router.test.ts` was written but **not executed** — no
+      authorized test DB (`.env.local` points at the shared Neon dev branch).
+- [x] A same-value re-run returns `{ changed: false }` and appends no history row; the goal fields
+      still upsert. _Verify: test._ **2026-12-15:** verified —
+      `LearnerTrackRepository.test.ts` (goal fields upserted, no history row) and
+      `GoalRouterService.test.ts` (`changed: false`, `historyEntryCreated: false`); passed.
+- [x] "Not sure" writes `goalObjective = "not_sure"` with `track = "standard_hsk"`. _Verify: test._
+      **2026-12-15:** verified — `GoalRouterService.test.ts` asserts `goalObjective: "not_sure"`,
+      `track: "standard_hsk"`, `syllabusPreference: null`; passed.
+- [x] `LearnerTrackService` is reachable from the new module (add the barrel export or inject via
+      `ProgressionModule`). _Verify: module wiring test._ **2026-12-15:** verified —
+      `apps/backend/src/modules/progression/index.ts:24-25` exports `LearnerTrackService` and
+      `GoalProfile`; `GoalRouterModule` injects it via `useFactory`; `goal-router.module.test.ts`
+      resolves controller + service + `LearnerTrackService`; passed.
+- [x] Guests get no write endpoint (auth rejection). _Verify: HTTP test._ **2026-12-15:** verified —
+      hermetic HTTP tests: guest without token → 401 `AUTH_REQUIRED`, invalid token → 403
+      `INVALID_TOKEN`, no write happens; passed.
 
 ## Business Rules
 
@@ -85,7 +105,10 @@ this story is **M1**, unblocked for implementation (Q8) and green on Epic 27's l
 
 ## Implementation Status
 
-- **Status**: planned
+- **Status**: in-progress — goal-router module and `POST /v1/goal-router/decisions` landed 2026-12-15
+  (backend 84 files / 861 tests passed); opt-in DB integration test written
+  (`apps/backend/tests/integration/goal-router.test.ts`) but not executed — no authorized test DB
+  (`.env.local` points at the shared Neon dev branch); AC3 remains unticked for that reason
 - **PR**: TBD
 - **Merge Date**: TBD
-- **Key Commit**: TBD
+- **Key Commit**: 49989efd — `feat(story-30-3): add goal-router decisions API`

@@ -1,5 +1,5 @@
 ---
-purpose: "Epic 30 design spec — dependency verdict, 12 premise corrections, measured state, slice/milestone roadmap, the goal-router wizard design brief (archetype wizard, focus, wizard measure, provenance none), decision matrix, data/API contract, preview contract, and 12 owner-approved decisions (2026-12-15)"
+purpose: "Epic 30 design spec — dependency verdict, 12 premise corrections, measured state, slice/milestone roadmap, the goal-router wizard design brief (archetype wizard, focus, wizard measure, provenance none), decision matrix, data/API contract, preview contract, 12 owner-approved decisions (2026-12-15), the Phase 2 design gate (owner-approved 2026-12-15) and the M1 implementation notes"
 status: in-progress
 last-verified: 2026-12-15
 type: implementation
@@ -12,10 +12,12 @@ audience: agents
 > ACs 1–4 ([`epic-30.md`](../../planning/epics/epic-30.md)) + investigator findings (2026-12-15) +
 > architect plan and design brief (2026-12-15).
 > **BR Reference:** [`docs/business-requirements/epic-30-goal-based-router/README.md`](../../business-requirements/epic-30-goal-based-router/README.md)
-> **Status:** in-progress — Slice 0 (docs) completed 2026-12-15; M1 planned; M2 blocked on Epics 35/38
-> and Story 29-6. **12 owner decisions are APPROVED (2026-12-15, owner approved the recommended
-> default — owner: "approve with the recommendation").** The Phase 2 design gate has not run for
-> Epic 30 — this brief is the handoff for it.
+> **Status:** in-progress — Slice 0 (docs) completed 2026-12-15; M1 (30-1…30-5) implementation landed
+> 2026-12-15 (30-1 `completed`; 30-2…30-5 `in-progress` — opt-in DB verification and M2 ACs pending);
+> M2 (30-6…30-8) blocked on Epics 35/38 and Story 29-6. **12 owner decisions are APPROVED (2026-12-15,
+> owner approved the recommended default — owner: "approve with the recommendation").** Phase 2
+> design gate owner-approved 2026-12-15 (see the "Phase 2 design gate — component set and states"
+> section at the end).
 
 ---
 
@@ -158,18 +160,21 @@ at `/learn/foundations` (`wizard`/`focus` in `.github/page-inventory.json`) and 
 design spec (`docs/issue-implementation/epic-29-shared-pinyin-tone-gate/design-spec.md`). Any external
 pattern must pass the External Borrowing Protocol and be recorded here. `provenance: none`.
 
-**Design gate status:** the Phase 2 design gate has **not** run for Epic 30. This brief is the handoff;
-the 12 owner decisions in §11 are APPROVED (2026-12-15, owner approved the recommended default).
+**Design gate status:** the Phase 2 design gate was **owner-approved 2026-12-15** (see the "Phase 2
+design gate — component set and states" section at the end); the 12 owner decisions in §11 are APPROVED
+(2026-12-15, owner approved the recommended default).
 
 ### 1. Surface(s) and routes
 
 - **Primary surface — Goal Router wizard:** route `/learn/goal-router` (APPROVED 2026-12-15 — Q7),
   `archetype: wizard`, `mode: focus`, `measure: wizard` (720px), chrome
-  rail collapsed / top-bar recessed. Page-inventory entry when the route lands: `archetype: "wizard"`,
+  rail collapsed / top-bar recessed. **Landed in 30.5 (2026-12-15):** page component `GoalRouterPage`
+  (`apps/frontend/src/pages/learn/goal-router/GoalRouterPage.tsx`), route constant `learn_goal_router`
+  (`apps/frontend/src/shared/constants/paths.ts:32`, exported `:56`), route
+  `LearnRoutes.tsx:54`; page-inventory entry `/learn/goal-router` (`archetype: "wizard"`,
   `mode: "focus"`, `measure: "wizard"`, `gutter: "default"`, `header: "PageHeader"`,
-  `status: "conforms"`. Page component name fixed at implementation (candidate `GoalRouterPage`). Neither the
-  route nor the page exists today (`apps/frontend/src/shared/constants/paths.ts:10-63` has no
-  goal-router constant; `.github/page-inventory.json` has 1 wizard entry, `/learn/foundations`).
+  `status: "conforms"`); `.github/page-inventory.json` now has 21 entries (19 conforms, 2 existing
+  diverges) with 2 wizard entries (`/learn/foundations`, `/learn/goal-router`).
 - **Optional surface — learning preferences on `/settings`** (deferred — Q7 approved 2026-12-15): a
   separate settings surface for `HSK_SYLLABUS` / `weeklyStudyHours` is deferred; if one is ever added
   it belongs on the existing `/settings` route (`settings` archetype, browse mode, measure `settings`
@@ -263,7 +268,13 @@ per-learner editing.
 ### 5. Component composition (all 18 confirmed in `.github/component-registry.json`)
 
 No component is invented; no spine `Stepper`; no local component registration. Registry count
-measured 2026-12-15: 46 components.
+measured 2026-12-15: 46 components (39 shared). **M1 implementation note (30.5):** the surface
+renders 12 of the 18 approved components (`PageShell`, `PageStack`, `ProgressBar`, `PageHeader`,
+`Box`, `RadioGroup`, `Badge`, `Button`, `TextLink`, `Icon`, `EmptyState`, `GuestUpsell`). The step-4
+result summary and handoff card use `Box variant="card"` rather than `Card`: spine `Card` is a fixed
+title/subtitle/supportingText tile with **no `children` slot** (`CardProps` in
+`@coji831/spine-react`), so it cannot host the pinned summary lines plus the track `Badge` — see the
+implementation notes section.
 
 | Role                                                | Component                                 | Registry state set / note                                                                 |
 | --------------------------------------------------- | ----------------------------------------- | ----------------------------------------------------------------------------------------- |
@@ -367,20 +378,25 @@ client-provided track); the frontend may import it only for display/prefill. Add
 (`LearningTrack = "fast_casual" | "standard_hsk"` and the new optional `PhaseGate` fields); keep
 `isPhaseGate` backward-compatible.
 
-**Existing endpoint (verbatim from `ROUTE_PATTERNS`):** `GET /v1/progression/phase-gate` and
+**Phase-gate endpoint (verbatim from `ROUTE_PATTERNS`):** `GET /v1/progression/phase-gate` and
 `PUT /v1/progression/phase-gate` — `progressionPhaseGate: "/v1/progression/phase-gate"`
 (`packages/shared-constants/src/index.js:19`; `@Get("phase-gate")`
 `progression-nest.controller.ts:147`, `@Put("phase-gate")` `:202`). The GET returns the full
-`PhaseGate` row, so `track` is already on the wire; `PUT` accepts only
-`{phase?, passed?, gateCriteria?}` and cannot set track. OpenAPI's 200 schema is a bare `type: object`
-(`openapi.yaml:637-638`) — Story 30.2 documents the returned fields.
+`PhaseGate` row; `PUT` accepts only `{phase?, passed?, gateCriteria?}` and cannot set track.
+**Landed in 30.2:** OpenAPI now documents a `PhaseGate` schema (including the five goal-router
+fields) referenced by both GET (`openapi.yaml:835`) and PUT (`:868`) 200 responses.
 
-**Proposed endpoints — NOT in `ROUTE_PATTERNS`, NOT implemented (endpoint name proposed and declared in `ROUTE_PATTERNS` when implemented; not among the 12 owner decisions):**
+**Implemented endpoint — verbatim from `ROUTE_PATTERNS` (30.3, 2026-12-15):**
 
-| Proposed                                       | Auth                                      | Request / response                                                                                                                                                                        | Behaviour                                                                                                                                                                                                                                                                                                                                                                                                  |
-| ---------------------------------------------- | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `POST /v1/goal-router/decisions`               | `RequireAuthGuard` (registered)           | Body: `{ objective, horizon, handwriting, syllabusPreference? }`; response: `{ track, previousTrack, changed, weeklyStudyHours, syllabusPreference, goalObjective, historyEntryCreated }` | Validates answers against the shared constants; enforces `syllabusPreference` only when `objective = certification` (reject otherwise; default `"2025"` when omitted for certification); recomputes `decideGoal`; calls `LearnerTrackService.setTrack(userId, track, "goal_router", goalProfile)`; returns the resolved decision. Same track → `changed: false`, no history row; goal fields still upsert. |
-| `GET /v1/goal-router/preview` (M2, Story 30.6) | `OptionalAuthGuard` or public (read-only) | Response: `{ standardHsk: LoopPreview \| null, fastCasual: LoopPreview \| null }`                                                                                                         | Read-only; no writes, no `setTrack`; delegates to Epics 35/38 preview providers; returns null for providers not yet available.                                                                                                                                                                                                                                                                             |
+| Endpoint                         | Auth                            | Request / response                                                                                                                                                                        | Behaviour                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| -------------------------------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /v1/goal-router/decisions` | `RequireAuthGuard` (registered) | Body: `{ objective, horizon, handwriting, syllabusPreference? }`; response: `{ track, previousTrack, changed, weeklyStudyHours, syllabusPreference, goalObjective, historyEntryCreated }` | Validates answers against the shared constants; enforces `syllabusPreference` only when `objective = certification` (reject otherwise; default `"2025"` when omitted for certification); recomputes `decideGoal`; calls `LearnerTrackService.setTrack(userId, track, TRACK_SOURCES.GOAL_ROUTER, goalProfile)`; returns the resolved decision. Same track → `changed: false`, no history row; goal fields still upsert. 400 `VALIDATION_ERROR`; 500 `UPDATE_FAILED`; guests 401 `AUTH_REQUIRED` / 403 `INVALID_TOKEN`. `ROUTE_PATTERNS.goalRouterDecisions` (`index.js:38`); OpenAPI `openapi.yaml:3148`. |
+
+**Proposed endpoint — NOT in `ROUTE_PATTERNS`, NOT implemented (M2, Story 30.6):**
+
+| Proposed                                       | Auth                                      | Request / response                                                                | Behaviour                                                                                                                      |
+| ---------------------------------------------- | ----------------------------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `GET /v1/goal-router/preview` (M2, Story 30.6) | `OptionalAuthGuard` or public (read-only) | Response: `{ standardHsk: LoopPreview \| null, fastCasual: LoopPreview \| null }` | Read-only; no writes, no `setTrack`; delegates to Epics 35/38 preview providers; returns null for providers not yet available. |
 
 - **Guests:** no server write endpoint for guests; guest commit is frontend local storage only (§4).
   The preview endpoint may be public; the decision endpoint requires auth.
@@ -555,3 +571,183 @@ definition (Q3/G3) was flagged as a pre-epic-30 need in feature-validation. It d
 Owner decision Q12 approved 2026-12-15: it is **not** an Epic 30 blocker; it is carried here and in
 the BR README as a one-line BR-time note; no Epic 30 story is blocked; the definition is a 42-facing
 decision.
+
+---
+
+## Phase 2 design gate — component set and states
+
+Owner-approved 2026-12-15 (User Preview Gate; uiux-designer deliverable — delivered inline, not
+persisted, Epic 29 precedent). No production code, logic, API wiring, or CSS was written by the
+design gate; the design record lands here.
+
+### Archetype confirmation
+
+`wizard` — [`docs/guides/design/page-archetypes.md`](../../guides/design/page-archetypes.md) §13:
+mode `focus`, measure `wizard` (720px), chrome rail collapsed / top-bar recessed, fixed shell, one
+step visible at a time, inner scroll. `provenance: none` (in-repo exemplars only —
+`FoundationsPage` at `/learn/foundations`, Epic 29's gate wizard design spec). Composition-law tier:
+task session (wizard) → detail tier throughout; the step-4 preview panel is a read-only teaser inside
+the detail-tier wizard, not a peek surface.
+
+Page-inventory target (landed 30.5): route `/learn/goal-router`, archetype `wizard`, mode `focus`,
+chrome `{ rail: "collapsed", topbar: "recessed" }`, anatomy `{ shell: "PageShell", measure: "wizard",
+gutter: "default", header: "PageHeader" }`, status `conforms`; page component `GoalRouterPage`;
+`ROUTE_ARCHETYPES` carries the exact wizard entry as `/learn/foundations`.
+`provenance: none` — no External Borrowing Protocol entry.
+
+### Component set and state lists (18 registry components — story contract)
+
+| Component       | Tier   | States on this surface · registry story states                                                                                                                                                                                            |
+| --------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PageShell`     | detail | frame owns 720px measure/pad (`archetype="wizard"`) on every step · `default`, `variant-catalog`, `reading-surface`                                                                                                                       |
+| `PageHeader`    | detail | single `h1`; `eyebrow="Step N of 4"`; `description`; CTA slot unused · `default`, `with-description`, `with-cta`, `with-eyebrow`                                                                                                          |
+| `PageStack`     | detail | vertical section rhythm (`size="default"`) · `default`, `variant-catalog`                                                                                                                                                                 |
+| `ProgressBar`   | detail | 4-step position `value={(step/4)*100}` (25/50/75/100), `label="Goal router progress"` · `default`, `empty` (+ indeterminate)                                                                                                              |
+| `Box`           | detail | step body `variant="dark"`; inline error `variant="error"`; confirmation `variant="pass"`; summary/handoff `variant="card"` · `variant-catalog`                                                                                           |
+| `RadioGroup`    | detail | steps 1–3 questions, `layout="vertical"`; native selected; defensive `disabled`/`error` inline; `label` is the question legend · `default`, `disabled`                                                                                    |
+| `Card`          | detail | planned for summary/preview panels; **not rendered in M1** — spine `Card` has no children slot, summary/handoff use `Box variant="card"` · `default`, `edge`                                                                              |
+| `Badge`         | detail | track label (`Standard HSK` / `Fast Casual`); non-colour signal · `variant-catalog`                                                                                                                                                       |
+| `Chip`          | detail | optional non-interactive metadata labels only; no interactive Chip on this surface; not rendered in M1 · `variant-catalog`                                                                                                                |
+| `Button`        | detail | `primary` (Continue, commit CTA `Start Standard HSK` / `Start Fast Casual`, `Try again`, `Save my choice`), `ghost` (Back); loading + disabled in flight · `variant-catalog`, `loading`, `disabled`                                       |
+| `TextLink`      | detail | `Back to dashboard` (registered success); `Sign in` (guest saved → login with `state: { from: learn_goal_router }`) · `default`, `disabled`                                                                                               |
+| `Icon`          | detail | decorative `book` (empty preview), `check` (confirmation), `save` (guest upsell) · `default`, `decorative`, `with-title`                                                                                                                  |
+| `Spinner`       | detail | inline loading in spinner/loading states; not rendered in M1 · `variant-catalog`, `loading`                                                                                                                                               |
+| `LoadingScreen` | detail | preview-panel provider-pending block only (`message="Loading loop previews…"`); never gates step 1; not rendered in M1 · `default`                                                                                                        |
+| `ErrorScreen`   | detail | reserved route-level fallback only; step-4 commit/preview errors use inline `Box variant="error"`; not rendered in M1 · `error`                                                                                                           |
+| `EmptyState`    | detail | honest preview-unavailable state; `with-icon` (`Icon name="book"`); no action inside (controls row owns Back/commit) · `default`, `with-icon`, `with-action`                                                                              |
+| `GuestUpsell`   | detail | guest saved state only; title `Save your track`, description `Your track is saved on this device. Sign in to keep it across devices.`, `icon="save"`, `ctaLabel="Create an account to save your track"`, `to={register_page}` · `default` |
+| `Tabs`          | detail | optional preview switcher (`Standard HSK` \| `Fast Casual`) when both previews exist in M2; not rendered in M1 (both null) · `default`, `edge`                                                                                            |
+
+**Not used:** spine `Stepper` (not barrelled/registered), local `BlueprintStepper`, any new
+preview/loop component, any new token or measure.
+
+### Surface state matrix (integration/a11y verified — no story)
+
+| Surface state              | Where it lives                                                                                                                                                                                                                                                                                                                                                          | Verification                |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| `default`                  | step rendered, nothing submitted; Continue disabled until answered; no Back on step 1                                                                                                                                                                                                                                                                                   | RTL integration + a11y      |
+| `hover` / `focus-visible`  | shared component states only; focus ring ≥2px / 3:1; step change moves focus to the feature focus anchor                                                                                                                                                                                                                                                                | component story + RTL       |
+| `active`                   | Button pressed                                                                                                                                                                                                                                                                                                                                                          | component story             |
+| `selected`                 | native radio checked; syllabus line appears only for `certification`; timeline helper linked via `aria-describedby`                                                                                                                                                                                                                                                     | RTL integration             |
+| `disabled`                 | Continue disabled until current step answered; Back stays keyboard-reachable; commit disabled while in flight                                                                                                                                                                                                                                                           | RTL integration             |
+| `submitting`               | primary `Button loading` + disabled; `submittingRef` double-submit guard; exactly one POST for registered / one local write for guest                                                                                                                                                                                                                                   | RTL integration             |
+| `error`                    | inline `Box variant="error"` (`role="alert"`) `Failed to save your track` + `Try again`; preview error copy; stay on step 4, never advance, no local write on error                                                                                                                                                                                                     | RTL integration + a11y      |
+| `empty`                    | both provider results `null` → `EmptyState` (`Preview of both loops arrives with the loops` / `The real sample appears when the study loops are built — nothing here is a placeholder.`) with decorative `Icon name="book"`; no fabricated sample; no network; no write                                                                                                 | RTL integration             |
+| `committed / result`       | registered success replaces the CTA with confirmation `Box variant="pass"` (server fields, `changed:false` → `No change — you're still on {label}.`, `Back to dashboard`, focus moves to the container); guest saved → `Saved on this device — sign in to save your track` + `GuestUpsell` + `Sign in`; handoff success clears the local key and shows the confirmation | RTL integration + a11y      |
+| `guest / handoff`          | steps 1–4 usable as guest; commit local-only; sign-in returns with a local choice → handoff `Box variant="card"` + `Save my choice`; failure keeps the local key + retry                                                                                                                                                                                                | RTL integration             |
+| `blocked / post-gate link` | none in M1: no `/learn/tone-gate` link (route absent), no `RequireToneGateGuard`, no redirect on `toneGatePassed`, no auto first-run redirect; router reachable by guest and registered                                                                                                                                                                                 | route test + RTL            |
+| `edge`                     | re-run with existing track shows `Current track: {label}.`; `changed:false` no-change copy; not_sure copy; certification syllabus line toggles; 320px reflow; labels wrap                                                                                                                                                                                               | RTL + design-audit baseline |
+
+### Pinned copy (as built)
+
+- Step 1 — `Your main goal` / `Choose what you're working toward — changeable later.`; `RadioGroup`
+  `What is your main goal?`: `certification` — `Certification or academic — HSK exams, formal study`;
+  `everyday` — `Travel, family, or everyday speaking`; `not_sure` — `Not sure — start with Standard
+HSK, changeable later`; conditional line `Syllabus: HSK 3.0 (2025)` (certification only; never
+  `HSK 2.0`).
+- Step 2 — `Your timeline` / `Your timeline sets a weekly study target.`; `When do you want to reach
+your goal?`: `Within 3 months`, `3–6 months`, `6–12 months`, `No fixed timeline`; helper
+  `About {7|5|3|2} hours of study a week.` (`aria-describedby`).
+- Step 3 — `Handwriting` / `Tell us how much handwriting fits your goal.`; `How do you feel about
+handwriting?`: `avoid` — `Prefer to avoid handwriting for now`; `some` — `Willing to handwrite the
+HSK subset`; `want` — `Want handwriting / writing practice`.
+- Step 4 — `Preview both loops, then choose` / `Review your choice, then confirm — nothing is saved
+until you confirm.`; summary lines (`Badge` track, `Weekly study target: {n} hours.`, `Syllabus:
+HSK 3.0 (2025).` iff certification, `You chose not sure, so we started you on Standard HSK —
+changeable later.` iff not_sure, `Current track: {label}.` on re-run, `Changeable later — re-run
+this router any time.`); `EmptyState` title/description above; commit CTA `Start Standard HSK` /
+  `Start Fast Casual`; success `Back to dashboard`; guest `Saved on this device — sign in to save
+your track`; handoff `You chose {track} on this device. Save it to your account?` + `Save my
+choice`; error `Failed to save your track` + `Try again`; live region `Step {n} of 4: {title}`.
+
+### Keyboard, focus and a11y rules
+
+Persistent visually hidden live region (`role="status" aria-live="polite" aria-atomic="true"`,
+`Step {n} of 4: {title}`); focus moves to a feature-owned visually hidden focus anchor
+(`<span tabIndex={-1} ref>`) on step change only, never on mount; `PageHeader` keeps no ref API;
+focus moves to the confirmation/guest-saved container when the CTA unmounts; native radios with
+arrow keys; logical tab order; no focus traps; Escape unused; colour never the sole signal; targets
+follow `--size-touch` and primary clears 44px; 320px reflow; reduced-motion is global-token only;
+no feature-local custom-drawn indicators; `pages.a11y.test.tsx` auto-includes `/learn/goal-router`
+from the page inventory (guest state, axe WCAG tags).
+
+### Brief defects resolved (designer decision, owner-confirmed 2026-12-15)
+
+1. **`Stepper` not briefable** → `ProgressBar` + step-position text (`PageHeader` eyebrow "Step N of
+   4" + live region). No spine `Stepper` adoption/re-export, no local registration.
+2. **"Storybook-first" contradicts repo rules** (page/feature stories retired; `ALLOWED_STATES` lacks
+   surface states) → shared-component stories only; the surface gets no page/feature story; surface
+   states via RTL integration + a11y; no registry state additions.
+3. **Copy reconciliation** — the `not_sure` label uses the architect-brief string `Not sure — start
+with Standard HSK, changeable later`; step-4 recoverable errors use inline `Box variant="error"`
+   (preserving context and the single-primary rule), with `ErrorScreen` reserved for a route-level
+   fallback.
+
+### Resolution confirmations
+
+| Item                                | Resolution                                                                                                                                                   |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `ProgressBar` + text over `Stepper` | Confirmed — wizard archetype §13 composition; step position stated in text; no spine `Stepper` adoption/re-export/registration                               |
+| Focus mode                          | Confirmed — rail collapsed, top-bar recessed, fixed shell, inner scroll, one step visible; `pageChrome.ts` `ROUTE_ARCHETYPES` carries the exact wizard entry |
+| Wizard measure 720px                | Confirmed — `PageShell archetype="wizard"` owns `--page-measure-wizard`; no page max-width/centring wrapper                                                  |
+| `provenance: none`                  | Confirmed — no External Borrowing Protocol entry; in-repo exemplars only                                                                                     |
+| No fake preview                     | Confirmed — M1 provider seam returns `{ standardHsk: null, fastCasual: null }`; honest `EmptyState`; no network call, no write                               |
+| No router guard                     | Confirmed — no `RequireToneGateGuard`, no redirect on `toneGatePassed`, reachable by guest and registered; post-gate link is M2 Story 30.7                   |
+
+**Open design questions:** none.
+
+### Owner approval (2026-12-15)
+
+The owner approved the Story 30-5 design-gate deliverable (User Preview Gate) on **2026-12-15**: the
+18-component set (12 rendered in M1), pinned copy, state matrix, a11y rules, per-step wireframes and
+the resolution confirmations above — with shared-component stories only, no new component, no spine
+change, `provenance: none`, no fake preview, and no router guard. The post-implementation browser
+capture of the running app at `/learn/goal-router` remains for the Story 30.8 verification artifact.
+
+---
+
+## Implementation notes — M1 landed (2026-12-15)
+
+- **Decision matrix:** `packages/shared-constants/src/goal-router.js` + barrel/typings exports;
+  `validateGoalAnswers` + `decideGoal`; 36-row table test (30 `standard_hsk`, 6 `fast_casual`);
+  shared-constants suite 5 files / 42 tests passed. Shared types in `packages/shared-types/src/index.ts`
+  (`LearningTrack`, `GoalObjective`, `GoalHorizon`, `HandwritingTolerance`, `GoalAnswers`,
+  `GoalDecision`, `GoalDecisionResponse`, optional `PhaseGate` fields).
+- **Storage field list:** five nullable `PhaseGate` columns landed in
+  `apps/backend/prisma/schema.prisma:282-286` — `weeklyStudyHours Int?`, `syllabusPreference String?`,
+  `goalObjective String?`, `goalHorizon String?`, `handwritingTolerance String?` — via hand-written
+  migration `20261215120000_add_goal_router_fields` (additive SQL, commented reversal). **Not applied
+  to Neon** (no authorized test DB; `.env.local` points at the shared Neon dev branch); opt-in DB
+  verification pending. OpenAPI `PhaseGate` schema + GET/PUT refs (`openapi.yaml:820,835,868`).
+- **API:** `POST /v1/goal-router/decisions` (`ROUTE_PATTERNS.goalRouterDecisions = "/v1/goal-router/decisions"`,
+  `RequireAuthGuard`, 200; 400 `VALIDATION_ERROR`; 500 `UPDATE_FAILED`; 401/403 from the guard);
+  response fields `{ track, previousTrack, changed, weeklyStudyHours, syllabusPreference,
+goalObjective, historyEntryCreated }`; `LearnerTrackService.setTrack(userId, track,
+TRACK_SOURCES.GOAL_ROUTER, goalProfile)` in one `prisma.$transaction`; `goalProfile` requires
+  source `'goal_router'`; same-track re-run upserts goal fields and appends no history row.
+- **Frontend surface:** `/learn/goal-router` (`learn_goal_router`, `LearnRoutes` → `GoalRouterPage` →
+  `GoalRouterWizard`); 4 steps; `ProgressBar` + `Step N of 4` eyebrow + live region; 12 of the 18
+  approved components rendered; `useGoalRouter` state/commit orchestration; `useLoopPreviews` M1
+  seam returns `{ isLoading: false, error: false, standardHsk: null, fastCasual: null, retry: noop }`
+  (no preview endpoint exists — `GET /v1/goal-router/preview` remains proposed/M2); no router guard;
+  no `/learn/tone-gate` link; page-inventory `/learn/goal-router` conforms (21 entries, 19 conforms,
+  2 existing diverges).
+- **Design-gate implementation change:** the step-4 result summary and the handoff card use
+  `Box variant="card"` instead of `Card`, because spine `Card` has no `children` slot (`CardProps`
+  exposes `title`, `subtitle`, `supportingText`, `icon`, `badge`, `isLocked`, destination — no
+  children). `Box` is in the approved 18-component pool; no new component/spine change/registry
+  addition. `Card`, `Chip`, `Spinner`, `LoadingScreen`, `ErrorScreen`, `Tabs` are not rendered in M1.
+- **Guest semantics:** `localStorage` key `pinyinpal.goalRouter.v1` (`readGuestGoalChoice`,
+  `saveGuestGoalChoice`, `clearGuestGoalChoice`); guest commit writes the local key only; handoff
+  `persistGuestGoalChoice` clears the key only after a successful POST (kept on failure); registered
+  prefill/read via the existing `GET /v1/progression/phase-gate` / `usePhaseGate` (single fetch).
+- **Verification (engineer-reported, 2026-12-15):** shared constants 5 files / 42 tests passed;
+  backend full unit 84 files / 861 tests passed; backend typecheck/lint/build passed; root typecheck
+  passed; frontend build passed; frontend full suite 167 files / 1266 tests passed; `format:check`
+  passed; `design:lint` passed (0 findings); `design-audit:foundation` PASS; `design-audit` 271
+  errors / 394 warnings / 665 findings identical to pre-change baseline (0 new);
+  `check:page-inventory` PASS (21 entries, 19 conforms, 2 existing diverges);
+  `check:registry-stories` PASS (39 shared components); `check:module-boundaries` PASS;
+  `check:dead-css` PASS. **Skipped honestly:** DB migration not applied to Neon;
+  `apps/backend/tests/integration/goal-router.test.ts` not executed (no authorized test DB);
+  `test-storybook` not run (no shared component/story changes).

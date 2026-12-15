@@ -1,7 +1,7 @@
 ---
 purpose: "High-level system design decisions, architectural patterns, and technology choices"
 status: active
-last-verified: 2026-12-14
+last-verified: 2026-12-15
 type: architecture
 ---
 
@@ -113,8 +113,9 @@ mandarin-vite-react-ts/
   - **Word Hub** (`features/word-hub`): Word detail panel — pinyin, definitions, HSK badge, constituent character chips, and measure words (量词) fetched via `GET /v1/words/:id/measure-words`
   - **LexicalHub** (`features/lexical-hub`): Entity detail hub — modal overlay hosting a registry of entity-specific detail panels (CharacterHub, WordHub); opened from anywhere via `openHub()` in `shared/hub-entry`
   - **Readers** (`features/readers`): Graded readers — passage browsing/reading, reading sessions, bookmarks, and in-text word lookup via `WordPopover` → LexicalHub
+  - **Goal Router** (`features/goal-router`): goal-based track router wizard at `/learn/goal-router` — four steps (objective, timeline, handwriting tolerance, preview/confirm), display-only decision from the shared matrix, commit through `POST /v1/goal-router/decisions` (registered) or device-local `pinyinpal.goalRouter.v1` (guest, sign-in handoff); preview seam returns `null` in M1 (honest `EmptyState`); no route guard and no `/learn/tone-gate` link yet
 - **Pages** (`src/pages/`): Route-level page orchestrators
-  - `pages/learn/`: Learn section pages (FoundationsPage with 4 sub-tabs; `ContentPlaceholderPage` is a retained "Coming in a future update" placeholder with no current route consumer — Learn sections are not locked)
+  - `pages/learn/`: Learn section pages (FoundationsPage with 4 sub-tabs; GoalRouterPage wizard at `/learn/goal-router`; `ContentPlaceholderPage` is a retained "Coming in a future update" placeholder with no current route consumer — Learn sections are not locked)
 - **Router** (`src/router/`): React Router configuration
   - `LearnRoutes.tsx`: Route definitions for the `/learn/*` section with redirects from deprecated routes — **no phase gate**: every Learn route renders for every visitor (including a Phase-1 guest)
 - **Navigation & Account**: persistent collapsible `SideNav` (auth-free; "Learn" group where phase is sequencing metadata only — no locked or disabled children) + `AppTopBar` → `UserMenu` as the single account surface (Profile/Settings/Logout; guest Login/Register), present on all routes; thin `/profile` + `/settings` pages. URL state follows a single search-param convention (`SEARCH_PARAMS`/`buildSearchParams` in `shared/constants/searchParams.ts` + `useSearchParamState`/`useSearchParamsBatch` in `shared/hooks/useSearchParamState.ts`): route-scoped params, `replace: true` sub-state writes, shareable deep links.
@@ -378,6 +379,7 @@ Items with repeated failures are flagged as "leeches" for targeted Pareto-based 
 - **Review module**: Builds review items from content files and SRS state, manages SM-2 scheduling
 - **Grammar module**: searchable, HSK/phase-tagged grammar pattern reference — `GET /v1/grammar/patterns` (list with additive `search`/`hskLevel`/`phase` filters + `page`/`pageSize`) and `GET /v1/grammar/patterns/:id` (detail by `content_id` `gr_XXXX`, with `examples[].segments[]` + `relatedPatterns[]`); `optionalAuth`. Seeded from `content/seed/phase2/grammar-patterns.json` (21 patterns, `gr_XXXX` business keys) via `syncGrammar`.
 - **Chengyu module**: searchable idiom reference — `GET /v1/chengyu/idioms` (list with additive `search`/`theme`/`era` filters + `page`/`pageSize`) and `GET /v1/chengyu/idioms/:id` (detail by `content_id` `cy_XXXX`, with `examples[].segments[]` + `relatedIdioms[]`); public (no auth). Seeded from `content/seed/phase2/chengyu.json` (55 idioms, `cy_XXXX` business keys) via `syncChengyu`.
+- **Goal-router module**: goal-based track decision — `POST /v1/goal-router/decisions` (`RequireAuthGuard`): validates and recomputes the shared three-question decision matrix, writes `track` + goal fields (`weeklyStudyHours`, `syllabusPreference`, `goalObjective`, `goalHorizon`, `handwritingTolerance`) through `LearnerTrackService.setTrack(..., TRACK_SOURCES.GOAL_ROUTER, goalProfile)` in one `prisma.$transaction` (history row `source = "goal_router"`); same-track re-run upserts goal fields without a history row; guests rejected (401/403).
 
 **See detailed documentation:**
 
@@ -496,4 +498,4 @@ Personalized error explanations for incorrect quiz answers via Gemini API, with 
 
 ---
 
-**Last Updated:** December 14, 2026
+**Last Updated:** December 15, 2026

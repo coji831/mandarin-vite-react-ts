@@ -1,6 +1,6 @@
 ---
 purpose: "Story 30.4 — guest and session-boundary semantics: session-local guest choice with sign-in handoff, no guest server write, registered read path via GET /v1/progression/phase-gate; AC4 evidence"
-status: planned
+status: in-progress
 last-verified: 2026-12-15
 type: story
 ---
@@ -34,20 +34,34 @@ unblocked for implementation (Q5 and Q8 approved 2026-12-15).
 
 ## Acceptance Criteria
 
-- [ ] Guests can complete the three questions and view the preview (read-only) and commit
+- [x] Guests can complete the three questions and view the preview (read-only) and commit
       session-locally; no server learner row, no `PhaseGate` write, no `LearnerTrackHistory` write is
-      attempted for a guest. _Verify: RTL/integration test._
-- [ ] The guest choice survives a session boundary on the device (local storage key, e.g.
+      attempted for a guest. _Verify: RTL/integration test._ **2026-12-15:** verified —
+      `goalRouterStorage.test.ts` + `goalRouterService.test.ts` (no POST, local key only) and the
+      wizard RTL integration test (`GoalRouterWizard.integration.test.tsx`: guest commit → zero
+      POSTs, local key written).
+- [x] The guest choice survives a session boundary on the device (local storage key, e.g.
       `pinyinpal.goalRouter.v1`) and is labelled "saved on this device — sign in to save your track"
-      (`GuestUpsell` or an inline prompt). _Verify: storage test + rendered copy._
-- [ ] On sign-in/register, a local guest choice offers to persist through the router submit; the
+      (`GuestUpsell` or an inline prompt). _Verify: storage test + rendered copy._ **2026-12-15:**
+      verified — `GOAL_ROUTER_STORAGE_KEY = "pinyinpal.goalRouter.v1"`; storage "survives a session
+      boundary" test; `copy.test.ts` pins `GUEST_SAVED_LABEL` + `GuestUpsell` copy; wizard RTL test
+      renders both.
+- [x] On sign-in/register, a local guest choice offers to persist through the router submit; the
       server is authoritative; the local value is cleared after successful persistence. _Verify:
-      integration test._
-- [ ] Registered learners read the chosen track from `GET /v1/progression/phase-gate` via
-      `usePhaseGate`; no second fetch is added. _Verify: hook/service test._
+      integration test._ **2026-12-15:** verified — `persistGuestGoalChoice` clears the local key
+      only after a successful `POST /v1/goal-router/decisions` (keeps it on failure);
+      `goalRouterService.test.ts` + wizard RTL handoff test (failure keeps key, retry succeeds and
+      clears it).
+- [x] Registered learners read the chosen track from `GET /v1/progression/phase-gate` via
+      `usePhaseGate`; no second fetch is added. _Verify: hook/service test._ **2026-12-15:** verified
+      — `usePhaseGate.test.tsx` asserts the goal-router fields are exposed with a single fetch;
+      `phaseGateService.test.ts` preserves the goal fields through the one GET path.
 - [ ] AC4 evidence for registered learners: `track` survives a session boundary and the choice
       appears in `LearnerTrackHistory` with `source = "goal_router"`; guest evidence is local-only
       (Q5 approved 2026-12-15). _Verify: DB integration test (opt-in `RUN_DB_WRITE_TESTS=1`) + RTL._
+      **2026-12-15 (partial):** guest RTL evidence verified; the registered-learner DB evidence
+      (`apps/backend/tests/integration/goal-router.test.ts`) was **not executed** — no authorized
+      test DB (`.env.local` points at the shared Neon dev branch).
 
 ## Business Rules
 
@@ -73,7 +87,10 @@ unblocked for implementation (Q5 and Q8 approved 2026-12-15).
 
 ## Implementation Status
 
-- **Status**: planned
+- **Status**: in-progress — guest storage, handoff service, types and copy landed 2026-12-15
+  (`e4a73209`); guest/handoff/read-path tests pass (frontend full suite 167 files / 1266 tests
+  passed); AC5's registered DB evidence pending (opt-in integration test not executed — no
+  authorized test DB; `.env.local` points at the shared Neon dev branch)
 - **PR**: TBD
 - **Merge Date**: TBD
-- **Key Commit**: TBD
+- **Key Commit**: e4a73209 — `feat(story-30-4): add goal-router guest storage and handoff semantics`

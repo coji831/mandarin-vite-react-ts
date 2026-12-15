@@ -1,5 +1,5 @@
 ---
-purpose: "Epic 30 implementation spec — the goal-based router: Slice 0 docs completed 2026-12-15; 12 owner decisions approved 2026-12-15; M1 (30-1…30-5) unblocked for implementation on Epic 27's track substrate; M2 (30-6 preview, 30-7 post-gate wiring, 30-8 verification) blocked on Epics 35/38 and Story 29-6"
+purpose: "Epic 30 implementation spec — the goal-based router: Slice 0 docs completed 2026-12-15; 12 owner decisions approved 2026-12-15; Phase 2 design gate owner-approved 2026-12-15; M1 (30-1…30-5) landed 2026-12-15 (30-1 completed; 30-2…30-5 in-progress — opt-in DB verification and M2 ACs pending); M2 (30-6 preview, 30-7 post-gate wiring, 30-8 verification) blocked on Epics 35/38 and Story 29-6"
 status: in-progress
 last-verified: 2026-12-15
 type: epic
@@ -10,9 +10,11 @@ type: epic
 **BR Reference:** [`docs/business-requirements/epic-30-goal-based-router/README.md`](../../business-requirements/epic-30-goal-based-router/README.md)
 
 **Status:** In Progress — Slice 0 (Story 30.0 docs pack, design spec, premise corrections) completed
-2026-12-15; 12 owner decisions approved 2026-12-15; M1 (30-1…30-5) unblocked for M1 implementation
-on Epic 27's landed track substrate; M2 (30-6…30-8) remains blocked on Epics 35/38 and Story 29-6
-(and 29-3/29-5 → 34 → 31 → Q11). No implementation story has started; **phase 5 close — NOT
+2026-12-15; 12 owner decisions approved 2026-12-15; Phase 2 design gate owner-approved 2026-12-15;
+M1 (30-1…30-5) implementation landed 2026-12-15 — 30-1 `completed`; 30-2…30-5 `in-progress` (30-2
+migration apply / row check and 30-3/30-4 opt-in DB integration tests pending — no authorized test DB,
+`.env.local` points at the shared Neon dev branch; 30-5's M2 AC pending). M2 (30-6…30-8) remains
+blocked on Epics 35/38 and Story 29-6 (and 29-3/29-5 → 34 → 31 → Q11). **phase 5 close — NOT
 CLOSED**.
 
 **Last Updated:** December 15, 2026
@@ -28,61 +30,80 @@ through `LearnerTrackService.setTrack` with `source = "goal_router"`, guest/sess
 
 **Key Points:**
 
-- **Slice verdict: M1 is implementable now on Epic 27's substrate; M2 is blocked.** Epic 27 landed
-  `PhaseGate.track` (`schema.prisma:279`), append-only `LearnerTrackHistory` (`:305-314`),
+- **Slice verdict: M1 landed 2026-12-15 on Epic 27's substrate; M2 is blocked.** Epic 27 landed
+  `PhaseGate.track` (`schema.prisma:279`), append-only `LearnerTrackHistory` (`:312-321`),
   `LEARNING_TRACKS` / `TRACK_SOURCES` (`packages/shared-constants/src/learning-tracks.js:12-25`) and
-  `LearnerTrackService.setTrack` as the only writer (`LearnerTrackService.ts:22-52`, exported from
-  `ProgressionModule` at `nest/progression.module.ts:59`). Epic 28 carries no preview content
-  (`UI: none`), Epics 35/38 are unbuilt, and Story 29-6 (`/learn/tone-gate`) is `planned`.
-- **Measured tree (2026-12-15).** `apps/backend/src/modules/` has **16** modules — no `goal-router`
-  module; `apps/frontend/src/features/` has **15** features — no goal-router feature.
-  `ROUTE_PATTERNS` has no goal-router, track or preview route; `paths.ts` has no goal-router,
-  tone-gate or onboarding constant; `.github/page-inventory.json` has **1** wizard entry
-  (`/learn/foundations`); `.github/component-registry.json` has **46** components (the 18 in the
-  design brief all exist).
-- **The source-default trap.** `LearnerTrackService.setTrack(userId, track, source =
-TRACK_SOURCES.MANUAL)` defaults `source` to `"manual"` (`:41`); Epic 30 **must** pass
-  `TRACK_SOURCES.GOAL_ROUTER` (`"goal_router"`) or every router write is misattributed. The
-  repository's `setTrack` is one `prisma.$transaction` (`LearnerTrackRepository.ts:43-44`); the goal
-  payload joins that transaction. A same-value set returns `{ changed: false }` with no history row.
-- **No storage for the new concepts yet.** `weeklyStudyHours`, `syllabusPreference` and
-  `goalObjective` exist nowhere in schema/API/shared types; `GET /v1/progression/phase-gate` already
-  returns `track` undocumented (OpenAPI 200 is a bare `type: object`, `openapi.yaml:637-638`).
+  `LearnerTrackService.setTrack` as the only writer (`LearnerTrackService.ts:42`, exported from
+  `ProgressionModule` at `nest/progression.module.ts:59` and from `progression/index.ts:24-25`).
+  Epic 28 carries no preview content (`UI: none`), Epics 35/38 are unbuilt, and Story 29-6
+  (`/learn/tone-gate`) is `planned`. M1 commits: `610cd825` (30-1), `7c769956` (30-2), `49989efd`
+  (30-3), `e4a73209` (30-4), `1c384706` (30-5).
+- **Measured tree (2026-12-15, after M1).** `apps/backend/src/modules/` has **17** modules including
+  `goal-router`; `apps/frontend/src/features/` has **16** features including `goal-router`.
+  `ROUTE_PATTERNS` has `goalRouterDecisions: "/v1/goal-router/decisions"` (`:38`, POST) — no preview
+  route; `paths.ts` has `learn_goal_router` (`:32,56`) — no tone-gate or onboarding constant;
+  `.github/page-inventory.json` has **21** entries (19 conforms, 2 existing diverges) with **2**
+  wizard entries (`/learn/foundations`, `/learn/goal-router`); `.github/component-registry.json` has
+  **46** components (39 shared; the 18 in the design-gate pool all exist).
+- **The source-default trap is closed in code.** `LearnerTrackService.setTrack(userId, track, source =
+TRACK_SOURCES.MANUAL, goalProfile?)` defaults `source` to `"manual"` (`:42`); `GoalRouterService`
+  passes `TRACK_SOURCES.GOAL_ROUTER` explicitly and `setTrack` rejects a `goalProfile` with any other
+  source (`:54-55`). The repository's `setTrack` is one `prisma.$transaction`
+  (`LearnerTrackRepository.ts:65`); the goal payload joins that transaction. A same-value set returns
+  `{ changed: false }` with no history row (goal fields still upsert).
+- **Goal state storage and OpenAPI landed (migration not applied).** Five nullable `PhaseGate`
+  columns — `weeklyStudyHours`, `syllabusPreference`, `goalObjective`, `goalHorizon`,
+  `handwritingTolerance` (`schema.prisma:282-286`) — via hand-written migration
+  `20261215120000_add_goal_router_fields`; `GET /v1/progression/phase-gate` is documented via the
+  `PhaseGate` OpenAPI schema (`openapi.yaml:820,835,868`). Migration apply + row check pending on the
+  Neon dev branch (no authorized test DB).
 - **Preview is honest or absent (AC3 is M2).** No preview content exists; the design is a loop-owned
   preview provider seam (Epics 35/38) with an honest `EmptyState` in M1 — never a fabricated sample;
-  preview is read-only, only the confirm CTA writes.
-- **Design brief materialised; 12 owner decisions approved (2026-12-15).** `wizard`/`focus`, measure
-  `wizard` 720px, `ProgressBar` + step-position text (no spine `Stepper`), 18 registry components,
-  shared-component stories only, `provenance: none`, route `/learn/goal-router` (owner-approved Q7,
-  separate settings card deferred). All 12 owner decisions are APPROVED 2026-12-15 (owner: "approve
-  with the recommendation"; owner approved the architect's recommended default on every item; design
-  spec §11); no open owner decision remains.
+  `useLoopPreviews` (M1) returns both previews as `null` with no network call; preview is read-only,
+  only the confirm CTA writes.
+- **Design brief materialised; Phase 2 design gate owner-approved 2026-12-15.** `wizard`/`focus`,
+  measure `wizard` 720px, `ProgressBar` + step-position text (no spine `Stepper`), 18 registry
+  components in the approved pool (M1 renders 12; the step-4 summary and handoff cards use
+  `Box variant="card"` because spine `Card` has no children slot), shared-component stories only,
+  `provenance: none`, route `/learn/goal-router` (owner-approved Q7, separate settings card
+  deferred). All 12 owner decisions are APPROVED 2026-12-15 (owner: "approve with the
+  recommendation"; design spec §11); no open owner decision remains.
+- **M1 verification summary (reported by engineers, 2026-12-15).** Shared constants 5 files / 42
+  tests passed; backend full unit 84 files / 861 tests passed; backend typecheck/lint/build passed;
+  root typecheck passed; frontend build passed; frontend full suite 167 files / 1266 tests passed;
+  `format:check` passed; `design:lint` passed (0 findings); `design-audit:foundation` PASS;
+  `design-audit` 271 errors / 394 warnings / 665 findings identical to pre-change baseline (0 new);
+  `check:page-inventory` PASS (21 entries, 19 conforms, 2 existing diverges);
+  `check:registry-stories` PASS (39 shared components); `check:module-boundaries` PASS;
+  `check:dead-css` PASS; `check:commit-message` 4/4 at the backend step. **Skipped honestly:** DB
+  migration not applied to Neon; `tests/integration/goal-router.test.ts` not executed (no authorized
+  test DB; `.env.local` points at shared Neon dev branch); `test-storybook` not run (no shared
+  component/story changes).
 
 ## Technical Overview
 
 The epic delivers four capabilities and one surface:
 
-1. **Decision matrix + shared types (30.1, planned)** — one pure shared module (proposed
-   `packages/shared-constants/src/goal-router.js` + `index.d.ts`) with option constants, the timeline
+1. **Decision matrix + shared types (30.1, completed 2026-12-15)** — one pure shared module
+   `packages/shared-constants/src/goal-router.js` + `index.d.ts` with option constants, the timeline
    → hours table, `decideGoal(answers)` and validation; exhaustive 36-row table test (30
    `standard_hsk`, 6 `fast_casual`); typed `LearningTrack` and optional `PhaseGate` fields.
-2. **Storage + contract (30.2, planned)** — an additive nullable migration on `PhaseGate` (owner
-   decision Q4 approved 2026-12-15, option A1) for `weeklyStudyHours`, `syllabusPreference`,
-   `goalObjective` and optional raw answers; shared type alignment; OpenAPI documents the
-   phase-gate payload and the proposed goal-router endpoints.
-3. **Goal-router API + semantics (30.3, 30.4, planned)** — a proposed decision endpoint (recommended
-   `POST /v1/goal-router/decisions`, proposed and not in `ROUTE_PATTERNS`) that validates and
-   recomputes the matrix,
-   then writes through `LearnerTrackService.setTrack(userId, track, TRACK_SOURCES.GOAL_ROUTER,
-goalProfile)` in the single transaction; guest session-local choice + sign-in handoff; registered
-   read path via `GET /v1/progression/phase-gate` / `usePhaseGate`.
-4. **Surface + preview + gate link (30.5 M1; 30.6, 30.7 M2)** — the `wizard` surface at
-   `/learn/goal-router` (four steps, `Step N of 4`), 18 registry components, preview step wired to
-   the provider seam with an honest `EmptyState`; the real preview sample (Epics 35/38) and the
-   post-gate navigation wiring (Story 29-6) are M2.
-
-The design brief and owner-approved decisions (2026-12-15) live in [design-spec.md](design-spec.md). The BR pack lives
-at [`docs/business-requirements/epic-30-goal-based-router/README.md`](../../business-requirements/epic-30-goal-based-router/README.md).
+2. **Storage + contract (30.2, in-progress 2026-12-15)** — an additive nullable migration on
+   `PhaseGate` (owner decision Q4 approved 2026-12-15, option A1) for `weeklyStudyHours`,
+   `syllabusPreference`, `goalObjective` and optional raw answers; shared type alignment; OpenAPI
+   documents the `PhaseGate` payload and the implemented decision endpoint (preview endpoint M2).
+   Migration apply/row check pending on the Neon dev branch.
+3. **Goal-router API + semantics (30.3, 30.4, in-progress 2026-12-15)** — the implemented decision
+   endpoint `POST /v1/goal-router/decisions` (`ROUTE_PATTERNS.goalRouterDecisions`) validates and
+   recomputes the matrix, then writes through `LearnerTrackService.setTrack(userId, track,
+TRACK_SOURCES.GOAL_ROUTER, goalProfile)` in the single transaction; guest session-local choice +
+   sign-in handoff; registered read path via `GET /v1/progression/phase-gate` / `usePhaseGate`.
+   Opt-in DB integration test written but not executed.
+4. **Surface + preview + gate link (30.5 in-progress 2026-12-15; 30.6, 30.7 M2)** — the `wizard`
+   surface at `/learn/goal-router` (four steps, `Step N of 4`), 12 of the 18 approved registry
+   components rendered, preview step wired to `useLoopPreviews` (M1 null seam) with an honest
+   `EmptyState`; the real preview sample (Epics 35/38) and the post-gate navigation wiring
+   (Story 29-6) are M2. AC9 unticked.
 
 ## Architecture Decisions
 
@@ -124,70 +145,86 @@ at [`docs/business-requirements/epic-30-goal-based-router/README.md`](../../busi
 
 ## Technical Challenges & Solutions
 
-Non-trivial challenges recorded at planning time (no implementation has landed yet — implementation
-challenges are recorded in the story docs when each story runs):
+Challenges recorded at planning time (resolved in M1 unless noted) and during the M1 implementation:
 
-- **Source attribution trap.** `LearnerTrackService.setTrack` defaults `source = "manual"`
-  (`LearnerTrackService.ts:41`). Solution: Story 30.3 passes `TRACK_SOURCES.GOAL_ROUTER` explicitly
-  and the integration test asserts `source = "goal_router"`, `previousTrack = null`; a same-value
-  re-run returns `{ changed: false }` and appends no history row, so the AC4 test must start from
-  `track === null`.
-- **`setTrack` is not in the progression module barrel.** `LearnerTrackService` is exported from
-  `ProgressionModule` (`nest/progression.module.ts:59`), not from
-  `apps/backend/src/modules/progression/index.ts:20-21`. Solution: 30.3 adds the barrel export or
-  injects via the module export — a micro-task recorded in the story.
-- **No preview content source.** Epic 28 is dataset-only (`UI: none`); Epics 35/38 are unbuilt; no
-  preview/sample/loop endpoint exists. Solution: AC3 is M2-gated; the owner-approved B1 provider seam
-  (Q9 approved 2026-12-15) returns null until a provider exists and M1 renders an honest `EmptyState`
-  — never a fabricated sample.
-- **Storage gap and OpenAPI drift.** `weeklyStudyHours`, syllabus preference and "not sure" intent
-  exist nowhere; `GET /v1/progression/phase-gate` returns `track` (and `toneGatePassed`)
-  undocumented (`openapi.yaml:637-638`). Solution: 30.2 adds the additive storage, aligns the shared
-  `PhaseGate` type and documents the payload; the shared `track` stays written only via `setTrack`.
+- **Source attribution trap (closed in M1).** `LearnerTrackService.setTrack` defaults `source =
+"manual"` (`LearnerTrackService.ts:42`). `GoalRouterService` passes
+  `TRACK_SOURCES.GOAL_ROUTER` explicitly; `setTrack` rejects a `goalProfile` with any other source
+  before any write (`:54-55`); unit/repository tests assert the source and history payload; the
+  opt-in DB integration test (`tests/integration/goal-router.test.ts`) asserts `source =
+"goal_router"`, `previousTrack = null` — written but not executed. A same-value re-run returns
+  `{ changed: false }`, appends no history row and still upserts the goal fields.
+- **`setTrack` barrel export (closed in M1).** `LearnerTrackService` is exported from
+  `ProgressionModule` (`nest/progression.module.ts:59`) and now also from the `progression` module
+  barrel (`modules/progression/index.ts:24-25`); `GoalRouterModule` imports `ProgressionModule` and
+  constructs `GoalRouterService` via `useFactory` + `@Inject(LearnerTrackService)`
+  (tsx/esbuild emits no decorator metadata). `goal-router.module.test.ts` resolves the wiring.
+- **No preview content source (M2).** Epic 28 is dataset-only (`UI: none`); Epics 35/38 are
+  unbuilt; no preview/sample/loop endpoint exists. `useLoopPreviews` (M1) returns
+  `{ isLoading: false, error: false, standardHsk: null, fastCasual: null, retry }` with no network
+  call; the preview step renders an honest `EmptyState`. AC3 stays M2-gated.
+- **Storage gap and OpenAPI drift (closed in M1, migration apply pending).** Five nullable columns
+  added on `PhaseGate` (`schema.prisma:282-286`) via hand-written migration
+  `20261215120000_add_goal_router_fields` with a commented reversal; shared `PhaseGate` type aligned;
+  OpenAPI `PhaseGate` schema + GET/PUT refs (`openapi.yaml:820,835,868`) and the decision endpoint
+  (`:3148`) documented. The migration has **not** been applied to the Neon dev branch (no authorized
+  test DB).
 - **HSK naming mismatch.** The tree models `"2025"` and `"2021-draft"` (no HSK 2.0;
   `hsk-word-counts.js:19-24`), and the `HSK_SYLLABUS` flag resolves from the environment once at
-  backend module load (`apps/backend/src/config/hsk.ts:12-20`). Solution: the epic wording is
-  corrected to the modelled editions; Q3 approved 2026-12-15 (option (a)): offer only `"2025"` (HSK
-  3.0) and never present an unmodelled "HSK 2.0" option; per-learner preference is new and Epic 46
-  consumes it.
+  backend module load (`apps/backend/src/config/hsk.ts:12-20`). Q3 approved 2026-12-15 (option
+  (a)): `GOAL_ROUTER_SYLLABUSES` exposes only `"2025"` (HSK 3.0); `"HSK 2.0"` is never offered.
 - **Guest semantics.** Guests have no learner row, no `track` in `createGuestPhaseGate()` and no
-  history. Solution: Q5 approved 2026-12-15 (option (a)): session-local guest commit + sign-in
-  handoff; AC4's history evidence is asserted for registered learners; no guest row is invented.
-- **Re-run direction vs Epic 41.** Epic 41's bridge is unidirectional in v1 (`epic-41.md:14`) and
-  Story 27-3 BR rule 4 leaves the return-to-`fast_casual` question to Epic 30. Solution: owner
-  decision Q6 approved 2026-12-15 (option (a)): the router re-run is allowed either way at record
-  level; Fast Casual → Standard routes through Epic 41's bridge when available; the reverse bridge
-  stays post-v1 EXP-02.
+  history. Q5 approved 2026-12-15 (option (a)): session-local guest commit
+  (`pinyinpal.goalRouter.v1`) + sign-in handoff (`persistGuestGoalChoice` clears the key only after a
+  successful POST); AC4's history evidence is asserted for registered learners; no guest row is
+  invented.
+- **Re-run direction vs Epic 41.** Q6 approved 2026-12-15 (option (a)): the router re-run is allowed
+  either way at record level; Fast Casual → Standard routes through Epic 41's bridge when available;
+  the reverse bridge stays post-v1 EXP-02.
+- **Design-gate implementation change — spine `Card` has no children slot.** Spine `CardProps`
+  exposes `title`/`subtitle`/`supportingText`/`icon`/`badge`/destination only, not `children`, so it
+  cannot host the step-4 summary lines + track `Badge`. The summary and handoff cards use
+  `Box variant="card"` (in the approved 18-component pool); no new component, no spine change, no
+  local registration. M1 renders 12 of the 18 approved components.
 - **Design premise conflicts** (`Stepper`, "Storybook-first", missing `Incoming from Epic 29`) —
-  corrected in `epic-30.md` on 2026-12-15 and recorded in the design spec's premise table.
+  corrected in `epic-30.md` on 2026-12-15 and recorded in the design spec's premise table; the Phase 2
+  design gate was owner-approved 2026-12-15 (component set, pinned copy, state matrix, a11y rules,
+  per-step wireframes — design spec's design-gate section).
+- **DB verification deferred honestly.** No authorized test database is available in this
+  environment; `.env.local` points at the shared Neon dev branch. 30-2's migration apply/row check
+  and 30-3/30-4's opt-in DB integration test
+  (`apps/backend/tests/integration/goal-router.test.ts`, gated on `RUN_DB_WRITE_TESTS=1`) were not
+  executed; stories 30-2/30-3/30-4 stay `in-progress` with the affected ACs unticked.
 
 ### Doc Truth-Check
 
-Verified 2026-12-15 against the tree:
+Verified 2026-12-15 against the tree (after M1 landed):
 
 - [x] Endpoints match `ROUTE_PATTERNS` in `packages/shared-constants/src/index.js` (path + verb copied
-      verbatim) — existing routes cited: `progressionPhaseGate: "/v1/progression/phase-gate"`
-      (`:19`; GET `@Get("phase-gate")` `progression-nest.controller.ts:147`, PUT
-      `@Put("phase-gate")` `:202`), `toneGateDrills: "/v1/tone-gate/drills"` (`:36`, GET),
-      `toneGateStatus: "/v1/tone-gate/status"` (`:37`, GET). `POST /v1/goal-router/decisions` and
-      `GET /v1/goal-router/preview` are documented only as **proposed** (not in `ROUTE_PATTERNS`, not
-      implemented); no goal-router, track or preview route exists.
-- [x] Feature/module/component names verified against `apps/backend/src/modules/` (**16** modules:
-      audio, auth, characters, chengyu, foundations, grammar, health, mnemonics, phonetic-clusters,
-      progression, quiz, radicals, readers, review, tone-gate, words — no `goal-router`) and
-      `apps/frontend/src/features/` (**15** features: auth, character-hub, chengyu, dashboard,
-      foundations, grammar, lexical-hub, library, phonetic-clusters, progress, quiz, radicals,
-      readers, review, word-hub — no goal-router). All 18 components named in the design brief exist
-      in `.github/component-registry.json` (46 components); `Stepper` is not in the registry and is
-      not re-exported by `apps/frontend/src/shared/components/index.tsx`.
-- [x] Data source (static JSON vs Postgres/API) matches the backing service/repository code — `track`
-      is Postgres on Prisma `PhaseGate` (`schema.prisma:279`), written only by
-      `LearnerTrackRepository.setTrack` (one `prisma.$transaction`,
-      `LearnerTrackRepository.ts:43-44`) and read via the existing
-      `GET /v1/progression/phase-gate`; history is Postgres `LearnerTrackHistory`
-      (`schema.prisma:305-314`). No preview data source exists; no static sample is claimed.
-- [x] All relative markdown links resolve — verified by `npm run check:doc-links` (result recorded in
-      the story 30-0 implementation doc).
+      verbatim) — `progressionPhaseGate: "/v1/progression/phase-gate"` (`:19`; GET
+      `@Get("phase-gate")` `progression-nest.controller.ts:147`, PUT `@Put("phase-gate")` `:202`),
+      `toneGateDrills: "/v1/tone-gate/drills"` (`:36`, GET),
+      `toneGateStatus: "/v1/tone-gate/status"` (`:37`, GET),
+      `goalRouterDecisions: "/v1/goal-router/decisions"` (`:38`, POST, `@Post("decisions")`
+      `goal-router-nest.controller.ts:41`,
+      `@UseGuards(RequireAuthGuard)`, OpenAPI `:3148`). `GET /v1/goal-router/preview` remains
+      **proposed** (M2, not in `ROUTE_PATTERNS`, not implemented).
+- [x] Feature/module/component names verified against `apps/backend/src/modules/` (**17** modules:
+      audio, auth, characters, chengyu, foundations, goal-router, grammar, health, mnemonics,
+      phonetic-clusters, progression, quiz, radicals, readers, review, tone-gate, words) and
+      `apps/frontend/src/features/` (**16** features: auth, character-hub, chengyu, dashboard,
+      foundations, goal-router, grammar, lexical-hub, library, phonetic-clusters, progress, quiz,
+      radicals, readers, review, word-hub). The 18 components in the design-gate pool exist in
+      `.github/component-registry.json` (46 components, 39 shared); `Stepper` is not in the registry
+      and is not re-exported by `apps/frontend/src/shared/components/index.tsx`.
+- [x] Data source (static JSON vs Postgres/API) matches the backing service/repository code — `track`,
+      the five goal columns and history are Postgres via Prisma
+      (`schema.prisma:279-286,312-321`), written only by `LearnerTrackRepository.setTrack` (one
+      `prisma.$transaction`, `LearnerTrackRepository.ts:65`) and read via
+      `GET /v1/progression/phase-gate` / `usePhaseGate`; guest choice is browser `localStorage`
+      (`pinyinpal.goalRouter.v1`); no preview data source exists (no static sample claimed).
+- [x] All relative markdown links resolve — verified by `npm run check:doc-links` (128 current ·
+      128 baseline · 0 new · 0 stale; 728 files scanned, exit 0).
 - [x] Last Updated / Last Update date is current (same commit as the edit) — 2026-12-15
 
 > **Note:** PR / Merge Date / Key Commit stay literal `TBD` until commit, filled same-commit; never
@@ -198,62 +235,77 @@ Verified 2026-12-15 against the tree:
 ### Architecture
 
 ```
-Epic 27 substrate (landed)                         Epic 30 (M1 unblocked 2026-12-15; M2 blocked)
+Epic 27 substrate (landed)                         Epic 30 (M1 landed 2026-12-15; M2 blocked)
 ──────────────────────────                         ──────────────────
-PhaseGate.track String? (schema.prisma:279)  ◄── 30.1 shared matrix + decideGoal (pure, shared-constants)
-LearnerTrackHistory (:305-314)                    30.2 additive storage + shared type + OpenAPI
-LearnerTrackService.setTrack(userId, track,   ◄── 30.3 goal-router API (proposed POST /v1/goal-router/decisions)
-  source = "manual") — ONLY writer                 validates + recomputes → setTrack(..., "goal_router", goalProfile)
-  exported by ProgressionModule (:59)             one prisma.$transaction → PhaseGate upsert + history row
-GET /v1/progression/phase-gate (full row)     ◄── 30.4 registered read via usePhaseGate; guest session-local
-                                                    choice + sign-in handoff (no guest row)
-                                                 30.5 /learn/goal-router wizard (wizard/focus, Step N of 4,
-                                                    18 registry components, ProgressBar + step text)
+PhaseGate.track String? (schema.prisma:279)  ◄── 30.1 shared matrix + decideGoal (goal-router.js, pure)
+  + 5 goal columns (:282-286)                      30.2 additive storage + shared type + OpenAPI
+LearnerTrackHistory (:312-321)                    30.3 goal-router API (POST /v1/goal-router/decisions)
+LearnerTrackService.setTrack(userId, track,   ◄──    validates + recomputes → setTrack(..., "goal_router", goalProfile)
+  source = "manual", goalProfile?) — ONLY writer     one prisma.$transaction → PhaseGate upsert + history row
+  exported by ProgressionModule (:59) + barrel  30.4 registered read via usePhaseGate; guest session-local
+  (progression/index.ts:24-25)                       choice + sign-in handoff (no guest row)
+GET /v1/progression/phase-gate (PhaseGate)    ◄── 30.5 /learn/goal-router wizard (wizard/focus, Step N of 4,
+                                                    12 of 18 approved components, ProgressBar + step text,
+                                                    useLoopPreviews M1 null seam → honest EmptyState)
 Epics 35/38 preview providers (unbuilt)       ──► 30.6 proposed GET /v1/goal-router/preview (read-only)
 Story 29-6 /learn/tone-gate (planned)          ──► 30.7 post-gate link wiring (no guard on the router)
                                                  30.8 verification artifact (36-row matrix, no-commit, history,
-                                                    intent, guest, a11y)
+                                                    intent, guest, a11y — not written yet)
 ```
 
 ### API Endpoints (if applicable)
 
-**Existing (verbatim from `ROUTE_PATTERNS`):**
+**Implemented (verbatim from `ROUTE_PATTERNS`):**
 
-- `GET /v1/progression/phase-gate` — `progressionPhaseGate` (`packages/shared-constants/src/index.js:19`);
-  `@Get("phase-gate")` in `progression-nest.controller.ts:147`. Returns the full `PhaseGate` row
-  (including `track`, `toneGatePassed`, `toneGatePassedAt`); OpenAPI 200 schema is currently a bare
-  `type: object` (`openapi.yaml:637-638`) — to be documented in 30.2.
+- `POST /v1/goal-router/decisions` — `goalRouterDecisions`
+  (`packages/shared-constants/src/index.js:38`); `@Controller("v1/goal-router")` +
+  `@Post("decisions")` (`goal-router-nest.controller.ts:41`), `@HttpCode(200)`,
+  `@UseGuards(RequireAuthGuard)`. Body `{ objective, horizon, handwriting, syllabusPreference? }`;
+  200 response `{ track, previousTrack, changed, weeklyStudyHours, syllabusPreference, goalObjective,
+historyEntryCreated }`; 400 `VALIDATION_ERROR`; 401 `AUTH_REQUIRED` / 403 `INVALID_TOKEN`
+  (guard); 500 `UPDATE_FAILED`. Validates + recomputes `decideGoal`; writes through
+  `LearnerTrackService.setTrack(userId, track, TRACK_SOURCES.GOAL_ROUTER, goalProfile)` in one
+  transaction; same track → `changed: false`, no history row, goal fields upserted. OpenAPI
+  (`openapi.yaml:3148`).
+- `GET /v1/progression/phase-gate` — `progressionPhaseGate`
+  (`packages/shared-constants/src/index.js:19`); `@Get("phase-gate")`
+  (`progression-nest.controller.ts:147`). Returns the full `PhaseGate` row (including `track`, the
+  five goal fields, `toneGatePassed`, `toneGatePassedAt`); OpenAPI 200 schema references
+  `#/components/schemas/PhaseGate` (`openapi.yaml:835`).
 - `PUT /v1/progression/phase-gate` — `@Put("phase-gate")` (`progression-nest.controller.ts:202`);
-  accepts only `{phase?, passed?, gateCriteria?}` and **cannot** set `track`.
-- `GET /v1/tone-gate/status` — `toneGateStatus` (`ROUTE_PATTERNS:37`), used by 30.7 when the gate
-  link lands.
+  accepts only `{phase?, passed?, gateCriteria?}` and **cannot** set `track`; OpenAPI 200 references
+  the `PhaseGate` schema (`:868`).
+- `GET /v1/tone-gate/status` — `toneGateStatus` (`ROUTE_PATTERNS:37`), reserved for 30.7 when the
+  gate link lands.
 
-**Proposed (NOT in `ROUTE_PATTERNS`, NOT implemented; endpoint names remain proposed and are set at implementation):**
+**Proposed (NOT in `ROUTE_PATTERNS`, NOT implemented — M2):**
 
-| Proposed                                 | Auth                                      | Request / response                                                                                                                                                                        | Behaviour                                                                                                                                                                                                                                                                         |
-| ---------------------------------------- | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `POST /v1/goal-router/decisions`         | `RequireAuthGuard` (registered)           | Body: `{ objective, horizon, handwriting, syllabusPreference? }`; response: `{ track, previousTrack, changed, weeklyStudyHours, syllabusPreference, goalObjective, historyEntryCreated }` | Validates answers; enforces syllabus only for certification (default `"2025"`); recomputes `decideGoal`; calls `LearnerTrackService.setTrack(userId, track, "goal_router", goalProfile)` (single transaction); same track → `changed: false`, no history row, goal fields upsert. |
-| `GET /v1/goal-router/preview` (M2, 30.6) | `OptionalAuthGuard` or public (read-only) | `{ standardHsk: LoopPreview \| null, fastCasual: LoopPreview \| null }`                                                                                                                   | Read-only; no writes, no `setTrack`; delegates to Epics 35/38 preview providers; null when a provider is absent.                                                                                                                                                                  |
+| Proposed                                 | Auth                                      | Request / response                                                      | Behaviour                                                                                                        |
+| ---------------------------------------- | ----------------------------------------- | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `GET /v1/goal-router/preview` (M2, 30.6) | `OptionalAuthGuard` or public (read-only) | `{ standardHsk: LoopPreview \| null, fastCasual: LoopPreview \| null }` | Read-only; no writes, no `setTrack`; delegates to Epics 35/38 preview providers; null when a provider is absent. |
 
-Guests: no server write endpoint; guest commit is frontend local storage only (Q5 approved
-2026-12-15 — option (a): session-local + sign-in handoff). Validation errors: structured rejection
-for unknown option values, syllabus on non-certification, invalid hours.
+Guests: no server write endpoint; guest commit is frontend local storage only
+(`pinyinpal.goalRouter.v1`, Q5 approved 2026-12-15 — option (a): session-local + sign-in handoff).
+Validation errors: structured rejection for unknown option values, syllabus on non-certification,
+invalid hours (400 `VALIDATION_ERROR`).
 
 ### Component Relationships
 
 ```
-GoalRouterPage (/learn/goal-router, 30.5) — wizard / focus / measure wizard (720px)
-  PageShell(archetype="wizard") → PageStack → PageHeader (eyebrow "Step N of 4" + live region)
-  → ProgressBar (4 steps) → Box variant="dark" → RadioGroup (choices) → Card (summary / preview)
-  → Badge / Chip / Icon (labels, never colour alone) → Button (primary / ghost) / TextLink
-  → Spinner / LoadingScreen (loading) → ErrorScreen (submit/preview failure + retry)
+GoalRouterPage (/learn/goal-router, 30.5) → GoalRouterWizard — wizard / focus / measure wizard (720px)
+  PageShell(archetype="wizard") → PageStack → live region (role="status")
+  → ProgressBar (4 steps) → PageHeader (eyebrow "Step N of 4") → focus anchor (sr-only)
+  → Box variant="dark" (steps 1–3) → RadioGroup (choices) + conditional syllabus line + hours helper
+  → Box variant="card" (step-4 summary + handoff; spine Card has no children slot)
+  → Badge / Icon (labels, never colour alone) → Button (primary / ghost) / TextLink
   → EmptyState (no preview provider — honest, never fake) → GuestUpsell (guest sign-in handoff)
-  → Tabs (optional preview switcher)
+  → Box variant="error" (inline commit/preview error + retry, role="alert")
+  → Box variant="pass" (registered confirmation, focus target)
   Consumes: shared goal-router constants (30.1, display/prefill only);
-            proposed decision endpoint (30.3, confirm CTA only);
-            proposed preview endpoint (30.6, read-only);
+            POST /v1/goal-router/decisions (30.3, confirm CTA only);
+            useLoopPreviews (M1 null seam; preview endpoint 30.6 — M2);
             GET /v1/progression/phase-gate / usePhaseGate (30.4, registered read);
-            GET /v1/tone-gate/status (30.7, post-gate wiring — M2)
+            localStorage `pinyinpal.goalRouter.v1` (30.4, guest only)
 ```
 
 No component is invented; no spine `Stepper`; no local component registration; shared-component
@@ -281,12 +333,47 @@ resolved → owner-approved); the history is not erased. M1 (30-1…30-5) is unb
 implementation; M2 (30-6…30-8) remains blocked on Epics 35/38 and Story 29-6 (and 29-3/29-5 → 34 →
 31 → Q11). See design spec §11 for the decision record.
 
+**Design gate owner approval (2026-12-15):** the owner approved the Story 30-5 design-gate
+deliverable (component set, pinned copy, state matrix, a11y rules, per-step wireframes; delivered
+inline, Epic 29 precedent) on 2026-12-15; the record is in the design spec's "Phase 2 design gate —
+component set and states" section.
+
+**M1 implementation record (2026-12-15, branch `epic-30-goal-based-router`):**
+
+| Story | Commit     | Outcome                                                                                                                                                                                                                                                                                                                                                       |
+| ----- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 30.1  | `610cd825` | `completed` — shared decision matrix (`goal-router.js`, exports + `index.d.ts`), typed shared fields; 36-row table test (30 `standard_hsk`, 6 `fast_casual`); shared constants 5 files / 42 tests passed                                                                                                                                                      |
+| 30.2  | `7c769956` | `in-progress` — `PhaseGate` five nullable columns + hand-written migration `20261215120000_add_goal_router_fields`, OpenAPI `PhaseGate` schema/get/put refs + contract tests; migration apply/row check pending on Neon                                                                                                                                       |
+| 30.3  | `49989efd` | `in-progress` — `goal-router` module, `POST /v1/goal-router/decisions` (`RequireAuthGuard`, 200, 400 `VALIDATION_ERROR`, 500 `UPDATE_FAILED`), `setTrack(..., GOAL_ROUTER, goalProfile)` atomic write; opt-in DB integration test not executed                                                                                                                |
+| 30.4  | `e4a73209` | `in-progress` — guest storage `pinyinpal.goalRouter.v1` (`read/save/clearGuestGoalChoice`), handoff `persistGuestGoalChoice` (clears key only after POST success), phase-gate goal-field coverage; AC5 DB evidence pending                                                                                                                                    |
+| 30.5  | `1c384706` | `in-progress` — `/learn/goal-router` (`learn_goal_router`, `LearnRoutes` → `GoalRouterPage`), page-inventory entry (`conforms`), `pageChrome` wizard entry, wizard components/hooks, 4 steps, honest preview `EmptyState`, commit/retry/guest/handoff/success, no guard, no `/learn/tone-gate` link; design gate owner-approved 2026-12-15; AC9 (M2) unticked |
+
+Engineer-reported gate results (2026-12-15): shared constants 5 files / 42 tests passed; backend
+full unit 84 files / 861 tests passed; backend typecheck/lint/build passed; root typecheck passed;
+frontend build passed; frontend full suite 167 files / 1266 tests passed; `format:check` passed;
+`design:lint` passed (0 findings); `design-audit:foundation` PASS; `design-audit` 271 errors / 394
+warnings / 665 findings identical to pre-change baseline (0 new); `check:page-inventory` PASS (21
+entries, 19 conforms, 2 existing diverges); `check:registry-stories` PASS (39 shared components);
+`check:module-boundaries` PASS; `check:dead-css` PASS; `check:commit-message` 4/4 at the backend
+step. **Skipped honestly:** DB migration not applied to Neon;
+`tests/integration/goal-router.test.ts` not executed (no authorized test DB; `.env.local` points at
+shared Neon dev branch); `test-storybook` not run (no shared component/story changes).
+
 ### Carry-forward (recorded, deliberately not fixed here)
 
+- **Opt-in DB verification pending** — 30-2 migration apply + existing-row check and 30-3/30-4 DB
+  integration evidence (`apps/backend/tests/integration/goal-router.test.ts`, gated on
+  `RUN_DB_WRITE_TESTS=1`) were not executed (no authorized test DB; `.env.local` points at the
+  shared Neon dev branch); unresolved ACs stay unticked and 30-2…30-4 stay `in-progress`.
 - **Epics 35/38 preview providers** — AC3's real preview sample (Story 30.6) waits for Epics 35/38 to
-  expose read-only `LoopPreview` providers; recorded here and in the design spec.
+  expose read-only `LoopPreview` providers; M1 `useLoopPreviews` returns both `null` and renders an
+  honest `EmptyState`; recorded here and in the design spec.
 - **Story 29-6 `/learn/tone-gate` route** — post-gate wiring (Story 30.7) waits for Story 29-6 and
-  real pass state from 29-3/29-5 (blocked on 34 → 31 → Q11).
+  real pass state from 29-3/29-5 (blocked on 34 → 31 → Q11); M1 renders no gate link and no guard.
+- **Story 30.8 verification artifact** — no `verification-artifacts/` file for Epic 30 exists yet;
+  M1 evidence sources exist (36-row test, unit/RTL/a11y suites), the real-preview and post-gate
+  evidence needs 30.6/30.7, and the design gate's browser capture of `/learn/goal-router` remains
+  pending.
 - **Cross-reference gap** — `epic-35.md`, `epic-38.md` and `epic-40.md` consume `track` /
   `weeklyStudyHours` but their dependency lines do not list Epic 30 (only `epic-37.md:44` does); an
   `Incoming from Epic 30` cross-reference should be recorded in those epics at their next docs pass.
@@ -296,13 +383,16 @@ implementation; M2 (30-6…30-8) remains blocked on Epics 35/38 and Story 29-6 (
 - **Studied-item definition (Q3/G3)** — `epics-25-49.md:306` residual; owner-approved Q12
   (2026-12-15): no Epic 30 story blocked (a 42-facing definition — `feature-validation-2026.md:89,156`);
   carried as a one-line BR-time note.
+- **Feature design doc for `features/goal-router`** — no `apps/frontend/src/features/goal-router/docs/design.md`
+  exists yet (coverage A1 lists goal-router as undocumented); the Epic 30 design spec carries the
+  design record; a feature doc remains a docs debt.
 
 ## Epic Close — Documentation Duty
 
-| Surface                                | Outcome                                                                                                                                                                                                                                                                            |
-| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `docs/architecture.md`                 | n/a at Slice 0 — no application code changed (docs only); to be re-checked at epic close                                                                                                                                                                                           |
-| `README.md`, `apps/*/README.md`        | n/a at Slice 0 — no command, route or feature surface landed                                                                                                                                                                                                                       |
-| `docs/knowledge-base/`, `docs/guides/` | none needed at Slice 0 — no extracted struggle (no debugging >3 h, no reusable code pattern yet); the design material is in [design-spec.md](design-spec.md)                                                                                                                       |
-| `docs/coverage.md`, `docs/README.md`   | `npm run check:system-map` run 2026-12-15 — result recorded in the story 30-0 implementation doc (Epic 30 BR/impl leaves are excluded by generator design: `scripts/generate-system-map.mjs` includes only `README.md` + `epic-(24\|41)` READMEs in those folders)                 |
-| Epic + story docs                      | `epic-30.md` corrected 2026-12-15 (`last-verified` bumped; `status: ratified` kept); 12 owner decisions approved 2026-12-15 (M1 30-1…30-5 unblocked for implementation; M2 30-6…30-8 blocked); BR/impl READMEs + 9 stories per pack; AC boxes unticked (no implementation); PR TBD |
+| Surface                                | Outcome                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `docs/architecture.md`                 | updated 2026-12-15 — backend module list **17** includes `goal-router` (landed in 30-3); frontend feature list adds **Goal Router** (`features/goal-router`); backend modules section adds the goal-router module; `last-verified` bumped; feature/page counts re-derived                                                                                                                                                                                                                                                                                                                |
+| `README.md`, `apps/*/README.md`        | verified/updated 2026-12-15 — root `README.md` has no Epic 30 count/route drift; `apps/backend/docs/design.md` (17-module `covers` + goal-router tree row) and `apps/backend/docs/api/README.md` (17 modules, 57 route paths, `POST /v1/goal-router/decisions`) updated in 30-3; `apps/backend/README.md` API table adds `POST /v1/goal-router/decisions`; `apps/frontend/README.md` Features adds Goal Router; `apps/frontend/src/features/README.md` adds goal-router (+ library/progress rows) and corrects its count to 16 features (8 documented)                                   |
+| `docs/knowledge-base/`, `docs/guides/` | none extracted at M1 — no debugging >3 h / no reusable new pattern beyond the design spec; the design gate and M1 record live in [design-spec.md](design-spec.md) and the story docs; design-gate implementation change (`Box variant="card"` because spine `Card` has no children slot) recorded in design spec + 30-5 docs                                                                                                                                                                                                                                                             |
+| `docs/coverage.md`, `docs/README.md`   | `npm run generate:system-map` regenerated 2026-12-15 after the M1 code landed (A1 16 features, A2 21 pages, A4 17 modules); `npm run check:system-map` exit 0 — `System map CHECK PASS — docs/README.md + docs/coverage.md match sources`, `✓ no linkage/count-truth findings`; `docs/README.md` preamble page-inventory TL;DR corrected to 19/21 conform · 2/21 diverges and `Last Updated` bumped (Epic 30 BR/impl leaves and design-spec remain excluded by generator design: `scripts/generate-system-map.mjs` includes only `README.md` + `epic-(24\|41)` READMEs in those folders) |
+| Epic + story docs                      | `epic-30.md` corrected 2026-12-15 (`last-verified` bumped; `status: ratified` kept); 12 owner decisions approved 2026-12-15; Phase 2 design gate owner-approved 2026-12-15; BR/impl READMEs + 9 stories per pack re-opened for M1: 30-0/30-1 `completed`, 30-2…30-5 `in-progress` (ACs ticked only where verified; DB-pending ACs unticked), 30-6…30-8 `planned`; Key Commit backfilled 30-1…30-5; PR/Merge TBD                                                                                                                                                                          |

@@ -20,7 +20,9 @@ type: story
 Epic 30's AC3 asks that "preview mode renders a real sample of both loops and returns without writing
 `track`". No such content source exists today: Epic 28 is dataset-only with `UI: none`
 (`docs/planning/epics/epic-28.md:97`) and records no preview; Epics 35/38 (the loop composers) are
-unbuilt; no preview/sample/loop endpoint exists in `ROUTE_PATTERNS` (measured 2026-12-15). Shipping
+unbuilt; no preview/sample/loop endpoint exists in `ROUTE_PATTERNS` (measured 2026-12-15; M1
+30-1…30-5 landed the decision API `goalRouterDecisions` and the frontend `useLoopPreviews` seam,
+which returns both previews as `null`). Shipping
 a static "sample session" inside Epic 30 would duplicate Epics 35/38's composition truth and label an
 inference as a real sample — the design brief rejects that (B2) and recommends the loop-owned preview
 provider seam (B1), which the owner APPROVED on 2026-12-15 (Q9 — option B1, owner approved the
@@ -62,7 +64,7 @@ their preview providers**; the M1 seam/types may be defined without content.
    If ever revisited, it must be labelled a summary and its bands must come from the shared 35/38
    constants.
 5. **M2 remains blocked (Q8 approved 2026-12-15):** this story cannot start until Epics 35/38 expose
-   preview providers; M1 (30-1…30-5) is unblocked, M2 (30-6…30-8) stays blocked.
+   preview providers; M1 (30-1…30-5) landed 2026-12-15, M2 (30-6…30-8) stays blocked.
 
 ## Related Issues
 
@@ -76,7 +78,10 @@ their preview providers**; the M1 seam/types may be defined without content.
 
 ## Implementation Status
 
-- **Status**: planned — M2; blocked on Epics 35/38 exposing preview providers
+- **Status**: planned — M2; blocked on Epics 35/38 exposing preview providers. M1 landed 2026-12-15
+  (30-1 completed; 30-2…30-5 in-progress — opt-in DB verification and M2 ACs pending); the
+  frontend seam `useLoopPreviews` exists and returns both previews as `null` (honest `EmptyState`);
+  no preview endpoint exists.
 - **PR**: TBD
 - **Merge Date**: TBD
 - **Key Commit**: TBD

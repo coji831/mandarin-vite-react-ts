@@ -22,9 +22,11 @@ intent, guest semantics, a11y/RTL state matrix, and the premise-correction doc c
 after the evidence runs — never pre-filled with claimed passes.
 
 Measured 2026-12-15: `verification-artifacts/` holds per-epic artifact files (e.g.
-`epic-29`-era artifacts such as `epic-27-lexical-mastery-spine.md`, `epic-28-hsk-dataset.md`); no
-Epic 30 artifact exists yet. Slice 0 (30.0 docs) landed 2026-12-15; M1 (30.1–30.5) is `planned`;
-M2 (30.6, 30.7) is blocked.
+`epic-27-lexical-mastery-spine.md`, `epic-28-hsk-dataset.md`); no Epic 30 artifact exists yet.
+Slice 0 (30.0 docs) landed 2026-12-15; M1 (30.1–30.5) landed 2026-12-15 (30-1 completed; 30-2…30-5
+in-progress — opt-in DB verification pending); M2 (30.6, 30.7) is blocked. The M1 evidence sources
+exist (36-row matrix test, backend unit suite, frontend RTL/a11y suite; the opt-in DB integration
+test is written but not executed).
 
 **Files:**
 
@@ -60,10 +62,11 @@ real Epic 35/38 preview providers exist; the artifact must not claim a pass befo
 ### Doc Truth-Check
 
 - [x] Endpoints match `ROUTE_PATTERNS` in `packages/shared-constants/src/index.js` (path + verb copied
-      verbatim) — verified 2026-12-15: no goal-router route exists; the artifact will record proposed
-      endpoints as proposed, existing ones verbatim
-- [x] Feature/module/component names verified against `apps/backend/src/modules/` (16 modules) and
-      `apps/frontend/src/features/` (15 features)
+      verbatim) — verified 2026-12-15: `goalRouterDecisions: "/v1/goal-router/decisions"` (`:38`, POST)
+      exists (M1, 30-3); the preview endpoint remains proposed (M2, 30-6)
+- [x] Feature/module/component names verified against `apps/backend/src/modules/` (**17** modules,
+      including `goal-router`) and `apps/frontend/src/features/` (**16** features, including
+      `goal-router`)
 - [x] Data source (static JSON vs Postgres/API) matches the backing service/repository code —
       evidence is command output + DB integration test (opt-in `RUN_DB_WRITE_TESTS=1`)
 - [x] All relative markdown links resolve
@@ -71,12 +74,12 @@ real Epic 35/38 preview providers exist; the artifact must not claim a pass befo
 
 ## Testing Implementation
 
-Planned verification (not yet run — story is `planned`):
+Planned verification (story is `planned`; no artifact written yet — M1 evidence sources exist):
 
-| Check                                                | Result                                  |
-| ---------------------------------------------------- | --------------------------------------- |
-| 36-row matrix evidence (AC1)                         | not run (blocked on 30.1)               |
-| Preview-does-not-commit evidence (AC3)               | not run (blocked on Epics 35/38 / 30.6) |
-| Session/history + not-sure intent evidence (AC2/AC4) | not run (blocked on 30.2/30.3)          |
-| Guest semantics + a11y/RTL evidence                  | not run (blocked on 30.4/30.5)          |
-| Premise-correction doc check                         | not run (planned; 30-0 completed)       |
+| Check                                                | Result                                                                                                                        |
+| ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| 36-row matrix evidence (AC1)                         | source test passed (shared constants 5 files / 42 tests); artifact not yet written (30.8 planned)                             |
+| Preview-does-not-commit evidence (AC3)               | M1 RTL no-POST/no-write path passes; real-preview evidence blocked on Epics 35/38 / 30.6                                      |
+| Session/history + not-sure intent evidence (AC2/AC4) | not-sure RTL/unit evidence passes; DB history evidence pending — opt-in integration test not executed (no authorized test DB) |
+| Guest semantics + a11y/RTL evidence                  | sources pass in M1 (frontend 167 files / 1266 tests, `pages.a11y`); artifact not yet written                                  |
+| Premise-correction doc check                         | not run (planned; 30-0 completed 2026-12-15)                                                                                  |

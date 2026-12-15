@@ -1,6 +1,6 @@
 ---
 purpose: "Story 30.1 — the goal-router decision matrix, option constants, timeline → weeklyStudyHours table, decideGoal and validation in one pure shared module, plus typed shared fields; exhaustive 36-row table test"
-status: planned
+status: completed
 last-verified: 2026-12-15
 type: story
 ---
@@ -35,27 +35,44 @@ on Epic 27's constants (`LEARNING_TRACKS`, `TRACK_SOURCES`, `isLearningTrack`).
 
 ## Acceptance Criteria
 
-- [ ] A pure shared module (proposed `packages/shared-constants/src/goal-router.js` + `index.d.ts`,
-      exported from `@mandarin/shared-constants`) exports the option constants (`GOAL_OBJECTIVES`,
-      `GOAL_HORIZONS`, `HANDWRITING_TOLERANCES`), the timeline → `weeklyStudyHours` table
-      (`GOAL_STUDY_HOURS`) and `decideGoal(answers)` returning
+- [x] A pure shared module (`packages/shared-constants/src/goal-router.js` + `index.d.ts`, exported
+      from `@mandarin/shared-constants`) exports the option constants (`GOAL_OBJECTIVES`,
+      `GOAL_HORIZONS`, `HANDWRITING_TOLERANCES` and the `*_VALUES` arrays), `GOAL_STUDY_HOURS`,
+      `GOAL_ROUTER_SYLLABUSES`, `GOAL_ROUTER_SYLLABUS_VALUES`, `DEFAULT_GOAL_ROUTER_SYLLABUS`, the
+      `isGoalObjective` / `isGoalHorizon` / `isHandwritingTolerance` / `isGoalSyllabus` predicates,
+      `validateGoalAnswers(answers)` and `decideGoal(answers)` returning
       `{ track, weeklyStudyHours, syllabusPreference, goalObjective }` — deterministic, with no I/O.
-      _Verify: unit test + export check._
-- [ ] The exhaustive **36-row table test** (3 objectives × 4 horizons × 3 handwriting values) asserts
+      _Verify: unit test + export check._ **2026-12-15:** implemented and verified —
+      `goal-router.test.js` (re-export + determinism + validation tests); shared-constants suite
+      5 files / 42 tests passed.
+- [x] The exhaustive **36-row table test** (3 objectives × 4 horizons × 3 handwriting values) asserts
       30 `standard_hsk` and 6 `fast_casual` and the rule precedence of the approved matrix (Q1
-      approved 2026-12-15). _Verify: Vitest table test._
-- [ ] "Not sure" → `standard_hsk` with intent `not_sure`; certification surfaces
+      approved 2026-12-15). _Verify: Vitest table test._ **2026-12-15:** implemented —
+      `goal-router.test.js` asserts all 36 rows (30/6 totals) and determinism across the full space;
+      passed.
+- [x] "Not sure" → `standard_hsk` with intent `not_sure`; certification surfaces
       `syllabusPreference` only, offering `"2025"` (HSK 3.0) only — Q3 approved 2026-12-15, option
       (a); never an unmodelled "HSK 2.0" choice; `everyday` / `not_sure` produce a null syllabus.
-      _Verify: rule tests._
-- [ ] Validation helpers reject unknown objective / horizon / handwriting / syllabus values and
+      _Verify: rule tests._ **2026-12-15:** implemented — `decideGoal` + `validateGoalAnswers` tests
+      cover not_sure, default/explicit `"2025"`, null syllabus for everyday/not_sure, and no HSK 2.0
+      value; passed.
+- [x] Validation helpers reject unknown objective / horizon / handwriting / syllabus values and
       reject a syllabus supplied for a non-certification objective. _Verify: negative tests._
-- [ ] Shared types add `LearningTrack = "fast_casual" | "standard_hsk"` and the new optional
+      **2026-12-15:** implemented — `validateGoalAnswers` tests cover unknown/missing values and the
+      non-certification syllabus rejection; `decideGoal` throws `RangeError` on invalid input; passed.
+- [x] Shared types add `LearningTrack = "fast_casual" | "standard_hsk"` and the new optional
       `PhaseGate` fields (Q4/Q11 approved 2026-12-15: `weeklyStudyHours?`, `syllabusPreference?`,
       `goalObjective?`, with raw answers `goalHorizon?` / `handwritingTolerance?` optional);
       `isPhaseGate` stays backward-compatible. _Verify: typecheck + existing fixtures._
-- [ ] The module consumes the landed Epic 27 constants (`LEARNING_TRACKS`, `TRACK_SOURCES`,
+      **2026-12-15:** implemented — `LearningTrack`, `GoalObjective`, `GoalHorizon`,
+      `HandwritingTolerance`, `GoalAnswers`, `GoalDecision`, `GoalDecisionResponse` and optional
+      `PhaseGate` fields in `packages/shared-types/src/index.ts`; root typecheck passed.
+- [x] The module consumes the landed Epic 27 constants (`LEARNING_TRACKS`, `TRACK_SOURCES`,
       `isLearningTrack`) and introduces no new track value. _Verify: code review + test._
+      **2026-12-15:** verified — `goal-router.js` imports `LEARNING_TRACKS` (and `HSK_SYLLABUSES`);
+      `TRACK_SOURCES` / `isLearningTrack` are consumed on the write path (`GoalRouterService` /
+      `LearnerTrackService`, Story 30-3); no new track value was introduced (`LearningTrack` is the
+      two-value union).
 
 ## Business Rules
 
@@ -83,7 +100,9 @@ on Epic 27's constants (`LEARNING_TRACKS`, `TRACK_SOURCES`, `isLearningTrack`).
 
 ## Implementation Status
 
-- **Status**: planned
+- **Status**: completed — decision matrix, shared constants and typed shared fields landed 2026-12-15;
+  36-row table test (30 `standard_hsk`, 6 `fast_casual`), not-sure/syllabus rules and validation
+  negatives verified by the shared-constants suite (5 files / 42 tests passed); root typecheck passed
 - **PR**: TBD
 - **Merge Date**: TBD
-- **Key Commit**: TBD
+- **Key Commit**: 610cd825 — `feat(story-30-1): add goal-router decision matrix and shared types`

@@ -1,6 +1,6 @@
 ---
-purpose: "Story 30.5 — the goal-router wizard surface at /learn/goal-router: wizard/focus, Step N of 4, three questions, not-sure option, certification-gated syllabus field, preview/confirm; 18 registry components, shared-component stories only"
-status: planned
+purpose: "Story 30.5 — the goal-router wizard surface at /learn/goal-router: wizard/focus, Step N of 4, three questions, not-sure option, certification-gated syllabus field, preview/confirm; 18-component approved pool (12 rendered), shared-component stories only"
+status: in-progress
 last-verified: 2026-12-15
 type: story
 ---
@@ -21,53 +21,87 @@ certification-gated syllabus field and a confirm step,
 The epic's UI scope is a wizard archetype. The design brief
 ([design-spec.md](../../issue-implementation/epic-30-goal-based-router/design-spec.md)) sets
 `archetype: wizard`, `mode: focus`, `measure: wizard` (720px) — the same archetype/measure the
-in-repo `FoundationsPage` already uses at `/learn/foundations` (the only wizard entry in
-`.github/page-inventory.json`). The design is resolved in the brief; the Phase 2 design gate has not
-run, and the owner decisions are APPROVED (2026-12-15) — route `/learn/goal-router` and a deferred
-separate settings card (Q7); M1 unblocked for implementation (Q8).
+in-repo `FoundationsPage` already uses at `/learn/foundations` (`.github/page-inventory.json` now
+has **2** wizard entries: `/learn/foundations` and `/learn/goal-router`). The **Phase 2 design gate
+was owner-approved 2026-12-15** (component set, pinned copy, state matrix, a11y rules and
+per-step wireframes — recorded in the design spec's design-gate section). The owner decisions are
+APPROVED (2026-12-15) — route `/learn/goal-router` and a deferred separate settings card (Q7); M1
+unblocked for implementation (Q8).
 
-The surface composes 18 registry components (all present in `.github/component-registry.json`, 46
-components measured 2026-12-15): `PageShell`, `PageHeader`, `PageStack`, `ProgressBar`, `Box`,
-`RadioGroup`, `Card`, `Badge`, `Chip`, `Button`, `TextLink`, `Icon`, `Spinner`, `LoadingScreen`,
-`ErrorScreen`, `EmptyState`, `GuestUpsell`, `Tabs`. Step position is `ProgressBar` + step-position
-text (`PageHeader` eyebrow "Step N of 4" + live region) per the wizard archetype §13 — no spine
-`Stepper` (not re-exported by the shared barrel and not in the registry), no local component
+The design-gate component pool is 18 registry components (all present in
+`.github/component-registry.json`, 46 components measured 2026-12-15): `PageShell`, `PageHeader`,
+`PageStack`, `ProgressBar`, `Box`, `RadioGroup`, `Card`, `Badge`, `Chip`, `Button`, `TextLink`,
+`Icon`, `Spinner`, `LoadingScreen`, `ErrorScreen`, `EmptyState`, `GuestUpsell`, `Tabs`. M1 renders
+12 of them (`PageShell`, `PageStack`, `ProgressBar`, `PageHeader`, `Box`, `RadioGroup`, `Badge`,
+`Button`, `TextLink`, `Icon`, `EmptyState`, `GuestUpsell`); the step-4 summary and handoff cards use
+`Box variant="card"` because spine `Card` has no children slot. Step position is `ProgressBar` +
+step-position text (`PageHeader` eyebrow "Step N of 4" + live region) per the wizard archetype §13 —
+no spine `Stepper` (not re-exported by the shared barrel and not in the registry), no local component
 registration, no new loop-preview component. Shared-component stories only (no page/feature story);
 the surface state matrix is covered by RTL integration + a11y tests. The preview step is wired to the
-provider seam and renders an honest `EmptyState` when no provider exists — never a fabricated sample.
-The surface is M1-green for questions/confirm/commit; the real preview sample (30.6) and the post-gate
-link (30.7) are M2.
+provider seam (`useLoopPreviews`, M1 null) and renders an honest `EmptyState` — never a fabricated
+sample. The surface is M1-delivered (in-progress; AC9 M2 unticked); the real preview sample (30.6)
+and the post-gate link (30.7) are M2.
 
 ## Acceptance Criteria
 
-- [ ] Route `/learn/goal-router` added to `apps/frontend/src/shared/constants/paths.ts` and the
+- [x] Route `/learn/goal-router` added to `apps/frontend/src/shared/constants/paths.ts` and the
       router, with a `.github/page-inventory.json` entry (`archetype: wizard`, `mode: focus`,
       `measure: wizard`, `gutter: default`, `header: PageHeader`, `status: conforms`), when it lands.
-      _Verify: `npm run check:page-inventory`; route test._
-- [ ] The surface implements `wizard` archetype, `focus` mode, `wizard` measure (720px) with four
+      _Verify: `npm run check:page-inventory`; route test._ **2026-12-15:** verified —
+      `learn_goal_router` (`paths.ts:32,56`), `LearnRoutes.tsx` `goal-router` route (`:54`) →
+      `GoalRouterPage`, page-inventory entry (`/learn/goal-router`, `GoalRouterPage`, `wizard`/
+      `focus`, `conforms`); `check:page-inventory` PASS (21 entries, 19 conforms, 2 existing
+      diverges); route test `LearnRoutes.goalRouter.test.tsx` passed.
+- [x] The surface implements `wizard` archetype, `focus` mode, `wizard` measure (720px) with four
       steps (`Step N of 4`): objective + conditional syllabus field; timeline (+ hours hint);
-      handwriting tolerance; preview + confirm/result. _Verify: RTL integration test._
-- [ ] The "not sure — start with Standard HSK (changeable later)" option is first-class on step 1
-      and the confirm copy states it is changeable later. _Verify: rendered copy + RTL._
-- [ ] The syllabus field renders only when `objective = certification`, offers only `"2025"` (HSK
+      handwriting tolerance; preview + confirm/result. _Verify: RTL integration test._ **2026-12-15:**
+      verified — `GoalRouterWizard` + `GoalRouterQuestionStep` + `GoalRouterPreviewStep` +
+      `GoalRouterCommitArea`; `GoalRouterWizard.integration.test.tsx` passed.
+- [x] The "not sure — start with Standard HSK (changeable later)" option is first-class on step 1
+      and the confirm copy states it is changeable later. _Verify: rendered copy + RTL._ **2026-12-15:**
+      verified — pinned `not_sure` option label + `NOT_SURE_COPY` / `CHANGEABLE_LATER_COPY`; RTL
+      tests cover the not-sure path on step 4.
+- [x] The syllabus field renders only when `objective = certification`, offers only `"2025"` (HSK
       3.0) — Q3 approved 2026-12-15, option (a); never an unmodelled "HSK 2.0" choice — and is
-      absent/null otherwise. _Verify: RTL test._
-- [ ] Only confirmed registry components are used (the 18 in the design spec); step position is
+      absent/null otherwise. _Verify: RTL test._ **2026-12-15:** verified — conditional
+      `CERTIFICATION_SYLLABUS_LINE`; RTL test "shows the syllabus line only for certification and
+      never offers HSK 2.0"; passed.
+- [x] Only confirmed registry components are used (the 18 in the design spec); step position is
       `ProgressBar` + step-position text (`PageHeader` eyebrow "Step N of 4" + live region); no spine
       `Stepper`; no new/unregistered component; shared-component stories only (no page/feature
       story). _Verify: component review against `.github/component-registry.json` +
-      `npm run check:registry-stories`._
-- [ ] The preview step uses only the provider seam and renders an honest `EmptyState` when no
+      `npm run check:registry-stories`._ **2026-12-15:** verified — 12 of the 18-component approved
+      pool are rendered (`PageShell`, `PageStack`, `ProgressBar`, `PageHeader`, `Box`,
+      `RadioGroup`, `Badge`, `Button`, `TextLink`, `Icon`, `EmptyState`, `GuestUpsell`); no new
+      component/spine change/registry addition; `check:registry-stories` PASS (39 shared components);
+      no page/feature story.
+- [x] The preview step uses only the provider seam and renders an honest `EmptyState` when no
       provider returns content; never a fabricated sample; no write occurs from preview. _Verify:
-      RTL test — no decision POST/storage write on preview/back paths._
-- [ ] The confirm CTA calls the decision endpoint once (double-submit guarded, `submitting` state)
+      RTL test — no decision POST/storage write on preview/back paths._ **2026-12-15:** verified —
+      `useLoopPreviews` (M1) returns both previews as `null` with no network call;
+      `GoalRouterPreviewStep` renders the honest `EmptyState`; RTL test asserts no decision POST and
+      no storage write on preview/back paths.
+- [x] The confirm CTA calls the decision endpoint once (double-submit guarded, `submitting` state)
       and only the server response resolves the track; errors show `ErrorScreen`/inline error +
-      retry and never advance. _Verify: RTL test + API mock._
-- [ ] A11y (WCAG 2.2 AA): live-region step announcement, focus moves to the new step heading,
+      retry and never advance. _Verify: RTL test + API mock._ **2026-12-15:** verified — `useGoalRouter`
+      `submittingRef` double-submit guard + inline `Box variant="error"` (`role="alert"`) + retry;
+      RTL tests cover 400/500 failure + retry, single POST, guest local error + retry, handoff
+      failure/retry; server response renders the confirmation and moves focus to it.
+- [x] A11y (WCAG 2.2 AA): live-region step announcement, focus moves to the new step heading,
       position stated in text, colour never the sole signal, keyboard operable, 320px reflow, touch
-      targets sized. _Verify: RTL a11y checks + review._
+      targets sized. _Verify: RTL a11y checks + review._ **2026-12-15:** verified — live region
+      (`role="status"` + `aria-atomic`), feature focus anchor on step change, `Step N of 4`
+      eyebrow/text; RTL checks pass; `pages.a11y.test.tsx` auto-includes the route from the page
+      inventory and passed in the full frontend suite; `design:lint` passed (0 findings),
+      `design-audit:foundation` PASS, `design-audit` identical to pre-change baseline (0 new).
+      Browser screenshot capture of the running app remains for the Story 30.8 verification
+      artifact.
 - [ ] M2 additions wired when unblocked: real preview content (30.6) and the `/learn/tone-gate` link
-      (30.7); the router itself is not guarded. _Verify: follow-up stories._
+      (30.7); the router itself is not guarded. _Verify: follow-up stories._ **2026-12-15
+      (partial):** no router guard and no `/learn/tone-gate` link landed in M1 (route renders for
+      guests regardless of `toneGatePassed`; RTL test passes); the real preview (30.6) and gate link
+      (30.7) remain M2 and unticked.
 
 ## Business Rules
 
@@ -97,7 +131,10 @@ link (30.7) are M2.
 
 ## Implementation Status
 
-- **Status**: planned
+- **Status**: in-progress — M1 wizard surface landed at `/learn/goal-router` 2026-12-15
+  (`1c384706`); design gate owner-approved 2026-12-15; AC1–AC8 verified by code/tests (frontend full
+  suite 167 files / 1266 tests passed; page-inventory/registry-stories/design checks pass); AC9
+  (M2 preview content + gate link) remains unticked
 - **PR**: TBD
 - **Merge Date**: TBD
-- **Key Commit**: TBD
+- **Key Commit**: 1c384706 — `feat(story-30-5): add goal-router wizard surface`

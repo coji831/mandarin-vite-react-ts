@@ -23,8 +23,9 @@ provider seam composes to an honest `EmptyState` when a provider returns null.
 
 Measured 2026-12-15: no preview/sample/loop endpoint exists in `ROUTE_PATTERNS`; Epic 28 is
 dataset-only (`UI: none`, `docs/planning/epics/epic-28.md:97`) and records no preview; Epics 35/38 are
-unbuilt; `apps/backend/src/modules/` has 16 modules — none lesson/loop/preview; `apps/frontend/src/
-features/` has 15 features — none study-loop.
+unbuilt; `apps/backend/src/modules/` has **17** modules — including `goal-router` (decision endpoint
+only, no preview route); `apps/frontend/src/features/` has **16** features — including `goal-router`
+whose M1 `useLoopPreviews` seam returns both previews as `null` (honest `EmptyState`).
 
 **Files:**
 
@@ -35,8 +36,9 @@ features/` has 15 features — none study-loop.
 - `packages/shared-constants/src/index.js` — update: route key once the endpoint name is set at
   implementation
 - `apps/backend/src/shared/docs/openapi.yaml` — update: document the preview endpoint
-- preview-step UI in the goal-router feature — update: render the real sample; honest `EmptyState`
-- integration + RTL tests (preview-does-not-commit, commit-once) — **NEW**
+- `apps/frontend/src/features/goal-router/hooks/useLoopPreviews.ts` — update: replace the M1 null
+  seam with the real provider fetch; preview step renders the real sample / honest `EmptyState`
+- integration + RTL tests (preview-does-not-commit, commit-once) — **NEW/update**
 
 ## Implementation Details
 
@@ -67,8 +69,8 @@ Epic 30 endpoint (proposed): GET /v1/goal-router/preview
 
 ```
 Epics 35/38 preview providers (unbuilt) ──► Epic 30 proposed GET /v1/goal-router/preview (read-only)
-        └──► preview step in GoalRouterPage (30.5) — Card / Tabs / Badge composite; no new component
-                └──► confirm CTA (only commit path) → proposed decision endpoint (30.3)
+        └──► preview step in GoalRouterWizard (30.5) via useLoopPreviews seam — Box/Card/Tabs/Badge composite; no new component
+                └──► confirm CTA (only commit path) → POST /v1/goal-router/decisions (30.3, implemented)
 ```
 
 ## Technical Challenges & Solutions
@@ -80,9 +82,11 @@ Epics 35/38 preview providers (unbuilt) ──► Epic 30 proposed GET /v1/goal-
 
 - [x] Endpoints match `ROUTE_PATTERNS` in `packages/shared-constants/src/index.js` (path + verb copied
       verbatim) — verified 2026-12-15: `GET /v1/goal-router/preview` is **proposed** (not in
-      `ROUTE_PATTERNS`, not implemented); no preview route exists
-- [x] Feature/module/component names verified against `apps/backend/src/modules/` (16 modules — no
-      goal-router) and `apps/frontend/src/features/` (15 features — none study-loop)
+      `ROUTE_PATTERNS`, not implemented); no preview route exists; `goalRouterDecisions`
+      (`"/v1/goal-router/decisions"`, `:38`, POST) is implemented (M1, 30-3)
+- [x] Feature/module/component names verified against `apps/backend/src/modules/` (**17** modules,
+      including `goal-router` — decision only) and `apps/frontend/src/features/` (**16** features,
+      including `goal-router`)
 - [x] Data source (static JSON vs Postgres/API) matches the backing service/repository code — no
       preview data source exists; the preview will be provider-backed, never a static sample
 - [x] All relative markdown links resolve
@@ -90,11 +94,11 @@ Epics 35/38 preview providers (unbuilt) ──► Epic 30 proposed GET /v1/goal-
 
 ## Testing Implementation
 
-Planned verification (not yet run — story is `planned`, blocked on Epics 35/38):
+Planned verification (M2 not run — story is `planned`, blocked on Epics 35/38):
 
-| Check                                                         | Result            |
-| ------------------------------------------------------------- | ----------------- |
-| Provider contract tests (`LoopPreview`)                       | not run (blocked) |
-| Preview endpoint read-only (no mutating Prisma call)          | not run (blocked) |
-| Preview-does-not-commit integration + RTL + commit-once tests | not run (blocked) |
-| Honest `EmptyState` when a provider returns null              | not run (blocked) |
+| Check                                                         | Result                                                                                             |
+| ------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Provider contract tests (`LoopPreview`)                       | not run (blocked)                                                                                  |
+| Preview endpoint read-only (no mutating Prisma call)          | not run (blocked)                                                                                  |
+| Preview-does-not-commit integration + RTL + commit-once tests | M1 RTL no-write/no-POST path passes (30-5); real-preview integration + commit-once DB test pending |
+| Honest `EmptyState` when a provider returns null              | pass in M1 (30-5 RTL: `useLoopPreviews` both null → honest `EmptyState`)                           |
