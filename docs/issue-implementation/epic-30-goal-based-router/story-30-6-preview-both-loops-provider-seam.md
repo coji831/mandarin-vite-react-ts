@@ -1,0 +1,100 @@
+---
+purpose: "Implementation spec for story 30.6 — the preview-both-loops provider seam and real sample: LoopPreview contract, proposed GET /v1/goal-router/preview, Epic 35/38 providers, preview-does-not-commit tests; AC3, blocked on Epics 35/38"
+status: planned
+last-verified: 2026-12-15
+type: story
+---
+
+# Implementation 30-6: Preview-Both-Loops Provider Seam and Real Sample
+
+> **BR Reference:** [`docs/business-requirements/epic-30-goal-based-router/story-30-6-preview-both-loops-provider-seam.md`](../../business-requirements/epic-30-goal-based-router/story-30-6-preview-both-loops-provider-seam.md)
+> **Last Updated:** December 15, 2026
+> **Status:** planned — M2; blocked on Epics 35/38 exposing preview providers; Q9 approved 2026-12-15
+> (option B1 — loop-owned preview provider seam, real sample in M2, never a fabricated preview); M2
+> remains blocked (Q8)
+
+## Technical Scope
+
+The preview-both-loops contract and endpoint: `LoopPreview` types, a proposed read-only
+`GET /v1/goal-router/preview` returning `{ standardHsk: LoopPreview | null, fastCasual: LoopPreview
+| null }`, consumption of the Epics 35/38 preview providers, the real-sample render in the wizard's
+preview step, and the preview-does-not-commit tests (AC3). Epic 30 never computes composition; M1's
+provider seam composes to an honest `EmptyState` when a provider returns null.
+
+Measured 2026-12-15: no preview/sample/loop endpoint exists in `ROUTE_PATTERNS`; Epic 28 is
+dataset-only (`UI: none`, `docs/planning/epics/epic-28.md:97`) and records no preview; Epics 35/38 are
+unbuilt; `apps/backend/src/modules/` has 16 modules — none lesson/loop/preview; `apps/frontend/src/
+features/` has 15 features — none study-loop.
+
+**Files:**
+
+- `packages/shared-types/src/index.ts` — update: `LoopPreview` types (contract; may co-locate with
+  the provider seam types)
+- `apps/backend/src/modules/goal-router/` preview endpoint (controller/service) — **NEW/update**:
+  proposed `GET /v1/goal-router/preview` (read-only; delegates to the providers)
+- `packages/shared-constants/src/index.js` — update: route key once the endpoint name is set at
+  implementation
+- `apps/backend/src/shared/docs/openapi.yaml` — update: document the preview endpoint
+- preview-step UI in the goal-router feature — update: render the real sample; honest `EmptyState`
+- integration + RTL tests (preview-does-not-commit, commit-once) — **NEW**
+
+## Implementation Details
+
+### `LoopPreview` contract (proposed)
+
+```
+LoopPreview {
+  track: "standard_hsk" | "fast_casual"
+  title: string
+  summary: string
+  composition: { audioSpeaking: [number, number], reading: [number, number], writing: [number, number] }
+  sampleItems: Array<{ id, kind: "word" | "chunk" | "phrase", text, pinyin?, gloss?, audioRef? }>
+}
+Provider: Epic 35 (standard_hsk) and Epic 38 (fast_casual) each expose a read-only preview provider
+Epic 30 endpoint (proposed): GET /v1/goal-router/preview
+  -> { standardHsk: LoopPreview | null, fastCasual: LoopPreview | null }
+```
+
+### Preview-does-not-commit tests (AC3)
+
+1. Integration: call preview, then assert `PhaseGate.track` unchanged and no `LearnerTrackHistory`
+   row.
+2. RTL: exercise all preview/back paths; assert no decision POST and no storage write.
+3. Commit: assert exactly one POST and one `goal_router` history row.
+4. Read-only scan/spy: the preview endpoint performs no mutating Prisma call.
+
+## Architecture Integration
+
+```
+Epics 35/38 preview providers (unbuilt) ──► Epic 30 proposed GET /v1/goal-router/preview (read-only)
+        └──► preview step in GoalRouterPage (30.5) — Card / Tabs / Badge composite; no new component
+                └──► confirm CTA (only commit path) → proposed decision endpoint (30.3)
+```
+
+## Technical Challenges & Solutions
+
+**None yet** — this is a planned story. Known constraint: no fabricated preview sample; provider null
+→ honest `EmptyState`; composition truth stays in Epics 35/38.
+
+### Doc Truth-Check
+
+- [x] Endpoints match `ROUTE_PATTERNS` in `packages/shared-constants/src/index.js` (path + verb copied
+      verbatim) — verified 2026-12-15: `GET /v1/goal-router/preview` is **proposed** (not in
+      `ROUTE_PATTERNS`, not implemented); no preview route exists
+- [x] Feature/module/component names verified against `apps/backend/src/modules/` (16 modules — no
+      goal-router) and `apps/frontend/src/features/` (15 features — none study-loop)
+- [x] Data source (static JSON vs Postgres/API) matches the backing service/repository code — no
+      preview data source exists; the preview will be provider-backed, never a static sample
+- [x] All relative markdown links resolve
+- [x] Last Updated / Last Update date is current (same commit as the edit) — 2026-12-15
+
+## Testing Implementation
+
+Planned verification (not yet run — story is `planned`, blocked on Epics 35/38):
+
+| Check                                                         | Result            |
+| ------------------------------------------------------------- | ----------------- |
+| Provider contract tests (`LoopPreview`)                       | not run (blocked) |
+| Preview endpoint read-only (no mutating Prisma call)          | not run (blocked) |
+| Preview-does-not-commit integration + RTL + commit-once tests | not run (blocked) |
+| Honest `EmptyState` when a provider returns null              | not run (blocked) |

@@ -1,0 +1,83 @@
+---
+purpose: "Story 30.2 — additive storage migration for goal-router state on the learner record, shared PhaseGate type fields, and OpenAPI for the phase-gate payload and proposed goal-router endpoints"
+status: planned
+last-verified: 2026-12-15
+type: story
+---
+
+# Story 30.2: Storage Migration, Shared Type and OpenAPI
+
+**Last Updated:** December 15, 2026
+
+## Description
+
+**As the** platform,
+**I want** the router's goal state stored on the learner record with typed shared fields and a
+documented phase-gate payload,
+**So that** the router has a persistent home and the contract does not drift.
+
+## Business Value
+
+The router's four new concepts have no storage slot today: `weeklyStudyHours` (also Epic 37's
+dependency — configurable, default 2 h, `docs/planning/epics/epic-37.md:39,44`), the syllabus
+preference, the "not sure" intent, and the raw answers needed for re-run prefill/telemetry. Neither
+`weeklyStudyHours` nor `syllabusPreference` nor `goalObjective` exists in `schema.prisma`, the shared
+types, the API or OpenAPI (measured 2026-12-15).
+
+The approved shape (Q4 APPROVED 2026-12-15, option A1 — owner approved the recommended default) is
+an additive nullable extension of `PhaseGate`, which already carries `track`
+(`apps/backend/prisma/schema.prisma:279`) and is already read by `GET /v1/progression/phase-gate`
+and `usePhaseGate`. That GET currently returns the full row with `track` (and `toneGatePassed`) on
+the wire but OpenAPI's 200 schema is a bare `type: object`
+(`apps/backend/src/shared/docs/openapi.yaml:637-638`) — this story closes that drift too. The shared
+`PhaseGate` type (`packages/shared-types/src/index.ts:13-49`) must match the migrated columns.
+Migrations are hand-written additive SQL with a commented reversal, per the repo's practice. This
+story is **M1**, unblocked for implementation (Q4 and Q8 approved 2026-12-15).
+
+## Acceptance Criteria
+
+- [ ] An additive nullable migration on `PhaseGate` adds the approved goal-router columns (Q4
+      approved 2026-12-15, option A1): `weeklyStudyHours Int?`, `syllabusPreference String?`,
+      `goalObjective String?`, plus optional raw answers `goalHorizon String?` and
+      `handwritingTolerance String?`; `track` stays written only via
+      `LearnerTrackService.setTrack(..., TRACK_SOURCES.GOAL_ROUTER)`. Hand-written SQL with a
+      commented reversal. _Verify: `prisma validate` + schema/migration assertion test; migration
+      apply verified on the Neon dev branch._
+- [ ] Existing rows keep valid defaults (nullable = null); `PhaseGate.track` is untouched; no `track`
+      (or pedagogy) column is added to `User`; `LearnerProfile` is not revived. _Verify: row query on
+      the dev branch + schema review._
+- [ ] The shared `PhaseGate` type fields (from 30.1) match the migrated columns; `isPhaseGate` is
+      unchanged so existing fixtures stay valid. _Verify: typecheck + tests._
+- [ ] OpenAPI documents the `GET /v1/progression/phase-gate` returned fields (currently a bare
+      `type: object` at `openapi.yaml:637-638`, with `track` and `toneGatePassed` undocumented) and
+      the proposed goal-router endpoints once implemented (30.3/30.6). _Verify: OpenAPI schema +
+      test._
+- [ ] Any schema/table-count ripple is accounted for (Epic 29 precedent: `EXPECTED_TABLE_COUNTS`
+      26→27 for the new model); the relevant test suites stay green. _Verify: check suite output._
+
+## Business Rules
+
+1. **Additive only.** Nullable columns (or a new table); no change to existing columns.
+2. **Hand-written migration.** Additive SQL with a commented reversal; `prisma validate` and the
+   schema/migration assertion tests validate it.
+3. **The single track writer is unchanged.** `track` is still written only through
+   `LearnerTrackService.setTrack`.
+4. **DB checks stay on the Neon dev branch** (never production), opt-in as Epic 29 did.
+5. **Owner decision Q4 is approved (2026-12-15).** The migration ships the approved option A1
+   shape (nullable `PhaseGate` columns); the alternative `LearnerGoal` table was not chosen.
+
+## Related Issues
+
+- **Epic 30: Goal-Based Router** _(link to [`README.md`](README.md))_ (Parent)
+- **Story 30.1: Decision Matrix, Shared Constants and Types** _(link to [`story-30-1-decision-matrix-shared-constants-and-types.md`](story-30-1-decision-matrix-shared-constants-and-types.md))_ (Predecessor — shared types)
+- **Story 30.3: Goal-Router Backend API** _(link to [`story-30-3-goal-router-backend-api.md`](story-30-3-goal-router-backend-api.md))_ (Successor — writes the new fields)
+- **Implementation 30.2** _(link to [`../../issue-implementation/epic-30-goal-based-router/story-30-2-storage-migration-shared-type-and-openapi.md`](../../issue-implementation/epic-30-goal-based-router/story-30-2-storage-migration-shared-type-and-openapi.md))_ (Mirrored implementation record)
+- **Epic 27: Lexical & Mastery Spine** _(link to [`../epic-27-lexical-mastery-spine/README.md`](../epic-27-lexical-mastery-spine/README.md))_ (Dependency — `PhaseGate` and `LearnerTrackHistory` substrate)
+- **Epic 37: Speaking Guardrail** _(link to [`../../planning/epics/epic-37.md`](../../planning/epics/epic-37.md))_ (Consumer — `weeklyStudyHours`)
+
+## Implementation Status
+
+- **Status**: planned
+- **PR**: TBD
+- **Merge Date**: TBD
+- **Key Commit**: TBD

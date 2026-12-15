@@ -107,3 +107,16 @@ verdict: APPROVED with epic close NOT ATTAINABLE - Phase 5 playbook ran (gates, 
 | 1 | ship-pr        | pushed `epic-29-shared-pinyin-tone-gate`; opened draft PR #71 `EPIC-29: Shared Pinyin & Tone Gate (Phase 0 slice)` against `main` with the PR template filled (gates + results, honest partial-AC state); CI not watched per owner |
 
 verdict: PR OPEN (draft #71) - Epic 29 still NOT CLOSED (blocked on 34 -> 31 -> Q11); await owner's CI report.
+
+## 2026-12-15 18:59 - epic - start Epic 30 (Goal-Based Router) epic doc playbook
+
+| # | link          | result                                                                                                  |
+| - | ------------- | ------------------------------------------------------------------------------------------------------- |
+| 1 | investigator  | ground truth: 27 track substrate live; 28 no preview content; 29 gate substrate but no `/learn/tone-gate`; no weeklyStudyHours/onboarding/track consumer; HSK "2025"/"2021-draft"; Stepper unbarreled vs wizard YAML ProgressBar |
+| 2 | architect     | verdict SLICE M1 (30-1..30-5) / M2 (30-6..30-8); design brief `/learn/goal-router` wizard/ProgressBar, PhaseGate extension, B1 preview seam, C1 no guard, 12 owner decisions; 12 premise corrections |
+| 3 | docs-writer   | `docs/business-requirements/epic-30-goal-based-router/` (README + 30-0..30-8, 10 files), `docs/issue-implementation/epic-30-goal-based-router/` (README, design-spec, 30-0..30-8, 11 files); `docs/planning/epics/epic-30.md` 12 corrections; index rows; doc checks green |
+| 4 | code-reviewer | REJECTED: 0 high, 3 medium, 4 low (stale UI-FIX-01 cite, index status, Epic 29 quote, goalIntent naming, OpenAPI range, review outcome, heading) |
+| 5 | docs-writer   | fixed all 7 findings (11 OpenAPI citations, goalObjective sweep, Epic 29 README cite, Code Review Outcome table); doc checks green |
+| 6 | code-reviewer | APPROVED - 7/7 prior findings PASS, 0 regressions, 1 non-blocking LOW wording nit |
+
+verdict: APPROVED - Epic 30 doc pack (BR + IMP + design spec, epic premise corrections, M1/M2 slice) truth-checked and complete; 12 owner decisions pending; no commit made (commit gate closed).
