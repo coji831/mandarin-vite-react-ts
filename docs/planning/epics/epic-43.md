@@ -1,7 +1,7 @@
 ---
 purpose: "Assistant Conversation (Text SSE)"
 status: ratified
-last-verified: 2026-10-31
+last-verified: 2026-12-15
 type: planning
 ---
 
@@ -9,7 +9,7 @@ type: planning
 
 **Goal:** Ship the streaming conversation surface — auth + guest demo-quota (1 session ≤ 5 turns/day), read-only `Retriever` tools, and land the RAG-1/FV14 decision point before close.
 
-**Boundary — IN:** SSE conversation (NestJS `@Sse`); Redis short-TTL conv memory (`assistant:conv:<user>:<session>`, no `AssistantConversation` model v1); auth-only + guest under demo quota (**P10/P16 re-framed** — no longer hidden); read-only tools reusing the `Retriever` interface (injection-safe, no write surface); per-turn token budget ~1024; **RAG-1 instrumentation + FV14 decision** (hit-rate/redirect-share from 29's `AICallLog` + 38's conversation capture) — decision recorded in the close artifact.
+**Boundary — IN:** SSE conversation (NestJS `@Sse`); Redis short-TTL conv memory (`assistant:conv:<user>:<session>`, no `AssistantConversation` model v1); auth-only + guest under demo quota (**P10/P16 re-framed** — no longer hidden); read-only tools reusing the `Retriever` interface (injection-safe, no write surface); per-turn token budget ~1024; **RAG-1 instrumentation + FV14 decision** (hit-rate/redirect-share from 34's `AICallLog` + 32's conversation capture — premise correction 2026-12-15: was "29's" and "38's", old numbering; `AICallLog` is Epic 34, conversation capture is Epic 32) — decision recorded in the close artifact.
 
 **Boundary — NON-GOALS (OUT):** voice/video/avatar → not v1; autonomous agent → satellite (`agents-pinyinpal`); RAG embeddings build → satellite (decision made here, build there if fired).
 

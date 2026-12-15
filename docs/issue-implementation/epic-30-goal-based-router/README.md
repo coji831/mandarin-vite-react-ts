@@ -511,10 +511,16 @@ all nine pass. The re-review raised two new LOW findings:
   / `weeklyStudyHours` but their dependency lines do not list Epic 30 (only `epic-37.md` does);
   **recorded 2026-12-15** as `## Incoming from Epic 30 (recorded 2026-12-15)` in `epic-35.md`,
   `epic-38.md`, `epic-40.md`, `epic-41.md` and `epic-37.md` (the dependency lines themselves are left
-  unchanged); `epic-29.md` gained the same section for the moved 30.7 scope.
+  unchanged); `epic-29.md` gained the same section for the moved 30.7 scope. **Updated 2026-12-15:**
+  the dependency lines in `epic-35.md`, `epic-38.md`, `epic-40.md` and `epic-41.md` now list 30;
+  `epic-46.md` now needs 27, 28 and 30 and carries `## Incoming from Epic 30 (recorded 2026-12-15)`;
+  Epic 29's `Blocks:` line corrected (29 is not an authorization dependency for 30).
 - **Settings surface for `HSK_SYLLABUS` / `weeklyStudyHours`** — assigned to Epic 30 by Epic 27's
   receiver table (`docs/business-requirements/epic-27-lexical-mastery-spine/README.md:433`);
   owner-approved deferral (Q7, 2026-12-15: re-run the router for now; no separate settings card).
+  **Ownership recorded 2026-12-15:** the deferred settings surface is owned by **Epic 37** (the
+  configurable `weeklyStudyHours` target + `syllabusPreference` settings entry); **Epic 46** is the
+  consumer of the per-learner `syllabusPreference` (recorded in `epic-37.md` and `epic-46.md` incoming).
 - **Studied-item definition (Q3/G3)** — `epics-25-49.md:306` residual; owner-approved Q12
   (2026-12-15): no Epic 30 story blocked (a 42-facing definition — `feature-validation-2026.md:89,156`);
   carried as a one-line BR-time note.
@@ -716,4 +722,10 @@ completed`; area-index rows updated; `npm run generate:system-map` regenerated `
 `epic-29.md` and the Story 29.6 BR + impl); remaining docs debt — no
 `apps/frontend/src/features/goal-router/docs/design.md` (the Epic 30 design spec carries the design
 record); optional typing narrowing `GuestGoalChoice.syllabusPreference` (`string | null`) deferred
-(M1 re-review LOW); design-gate browser capture of `/learn/goal-router` not captured.
+(M1 re-review LOW); design-gate browser capture of `/learn/goal-router` not captured. **Explicit
+ownership (recorded 2026-12-15):** these three residual items remain **unowned** — browser capture
+(known limitation, not captured, no later owner); `features/goal-router/docs/design.md` (docs debt,
+no later owner; the Epic 30 design spec carries the design record); optional
+`GuestGoalChoice.syllabusPreference` narrowing to `GoalSyllabusPreference | null` (optional typing
+fix, M1 re-review LOW, no later owner). Q7 deferred settings surface ownership is recorded in
+`epic-37.md` (owner) and `epic-46.md` (consumer) (2026-12-15).

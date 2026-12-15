@@ -1,13 +1,13 @@
 ---
 purpose: "Story 28.1 — define the HSK 1–2 word set by query over the tags that already exist, and record both the corpus figure and the syllabus label"
 status: completed
-last-verified: 2026-12-14
+last-verified: 2026-12-15
 type: story
 ---
 
 # Story 28.1: HSK 1–2 Word Scope and the Coverage Floor
 
-**Last Updated:** December 14, 2026
+**Last Updated:** December 15, 2026
 
 ## Description
 
@@ -59,7 +59,7 @@ source rows.
 - [x] The 57-distinct-word shortfall against the syllabus's 11,000 is restated as named-and-unfilled,
       with its receiver (EXP-01, post-v1 content expansion). _Verify: the row exists in the artifact's
       deferral table._
-      _Verified: deferral row "57-distinct-word shortfall → EXP-01 — post-v1 content expansion" recorded in the artifact's Deferrals table._
+      _Verified: deferral row "57-distinct-word shortfall → EXP-01 — post-v1 content expansion" recorded in the artifact's Deferrals table._ _(Recorded 2026-12-15: the EXP-01 row in `docs/planning/epics-25-49.md` now names the 57-word and 117-character shortfalls.)_
 
 ## Business Rules
 

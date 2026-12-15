@@ -13,7 +13,10 @@ type: story
 > contract tests landed 2026-12-15 (`7c769956`; endpoint OpenAPI docs completed in `49989efd`);
 > shared-type `syllabusPreference` narrowed in fix `ed7210bd` (2026-12-15); shared-types tsc,
 > backend typecheck/lint and backend unit 84 files / 861 tests passed; migration apply +
-> existing-row check verified against the Neon dev branch 2026-12-15
+> existing-row check verified against the Neon dev branch 2026-12-15. **Re-slice note (2026-12-15):**
+> BR 30-2 AC4 was re-sliced to its delivered part (`PhaseGate` schema + the implemented
+> `POST /v1/goal-router/decisions`); the preview-endpoint documentation clause moved to Epics 35/38
+> with the deferred Story 30.6.
 
 ## Technical Scope
 

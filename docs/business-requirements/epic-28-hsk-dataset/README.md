@@ -1,7 +1,7 @@
 ---
 purpose: "Epic 28 business requirements — re-tagging the existing HSK corpus to the pack's dataset definition, with every Phase-0 premise re-measured against the tree"
 status: completed
-last-verified: 2026-12-14
+last-verified: 2026-12-15
 type: epic
 ---
 
@@ -48,7 +48,7 @@ without adding new learning content.
 
 **PR:** TBD · **Branch:** `epic-28-hsk-dataset`
 
-**Last Update:** December 14, 2026
+**Last Update:** December 15, 2026
 
 > **Scope authority — the binding text, A28's re-point, and what Phase-0 re-measurement changed.**
 >
@@ -647,7 +647,10 @@ not a table.**
   [../../issue-implementation/epic-28-hsk-dataset/](../../issue-implementation/epic-28-hsk-dataset/README.md).
 - **Deferrals and their receivers.** Statuses below use the epic vocabulary (`deferred`); every deferral
   now names a receiver (owner, recorded 2026-12-14), so the deferral register is closed and no item
-  remains unassigned.
+  remains unassigned. _(Verified 2026-12-15: the receivers are now recorded in the receiving files —
+  EXP-01 row in `epics-25-49.md`; `epic-29.md` `## Incoming from Epic 28 (recorded 2026-12-15)`;
+  `epic-35.md`/`epic-38.md` incoming sections; `epic-36.md` `## Incoming from Epic 28 (recorded
+2026-12-15)`. See `epic-28.md` `## Planning reconciliation (recorded 2026-12-15)`.)_
 
   | Deferred item                                                 | Status     | Receiver                                                                                                                                |
   | ------------------------------------------------------------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------- |
@@ -694,6 +697,13 @@ not a table.**
   two-speed audio assets and the live-synthesis probe question → Epic 38
   ([`epic-38.md`](../../planning/epics/epic-38.md), `## Incoming from Epic 28`), radicals 21–100 → EXP-01
   ([`epics-25-49.md`](../../planning/epics-25-49.md)), and the writing-list transcription → Epic 36
-  (recorded under its `## Incoming from Epic 27`, 2026-12-13). The close carry-forwards — the checksum
+  (recorded under its `## Incoming from Epic 27`, 2026-12-13; dedicated `## Incoming from Epic 28
+(recorded 2026-12-15)` added 2026-12-15). The close carry-forwards — the checksum
   generator's `entries: 0` defect, the `User` mismatch, the `check:load` red and the `typecheck:scripts`
   errors — are recorded in the implementation record's `### Carry-forward`.
+
+> **Scope & verification reconciliation (recorded 2026-12-15, owner-approved fix pass).** **Epic 28 stays `completed`/closed and is not reopened**; dated history is preserved.
+>
+> - **Receiving records completed:** the 57-word and 117-character shortfalls are recorded in the EXP-01 row of [`epics-25-49.md`](../../planning/epics-25-49.md) (2026-12-15); the tone gate's own model → Epic 29 `## Incoming from Epic 28 (recorded 2026-12-15)`; measured spoken frequency → Epics 35/38 incoming; the writing-list transcription/1,100 characters → Epic 36 `## Incoming from Epic 28 (recorded 2026-12-15)`; the 28-6 AC4 report-only verdict promotion story → Epic 38 incoming.
+> - **Verification honesty (2026-12-15):** three BR story ACs were ticked while the named verification was explicitly not performed — 28-2 AC6 (seed re-run not performed), 28-5 AC5 (no full re-seed; the seed is value-idempotent rather than zero-write), 28-8 AC5 (`npm run db:checksum` was not re-run). They are unticked and annotated as partial in the BR stories; the delivered implementation claims are unchanged and no false claim is made.
+> - **Unowned architect questions/defects (dated note, no receiver assigned):** the pre-existing checksum-generator defect (`verify-pipeline.ts` writes `entries: 0` for object-rooted phase-2 seed files) and the filtered-counts manifest question (1,244 distinct / 1,261 junction rows of 11,042; grammar 16 of 21) remain **unowned architect questions** — recorded in the implementation README `### Carry-forward` (2026-12-15).

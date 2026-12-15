@@ -1,5 +1,5 @@
 ---
-purpose: "Goal-based router — three questions that set the track, with both loops previewable before committing. Carries MVP-03."
+purpose: "Goal-based router — three questions that set the track; closed 2026-12-15 on M1 scope (real loop preview moved to Epics 35/38; post-gate wiring moved to Epic 29). Carries MVP-03."
 status: ratified
 last-verified: 2026-12-15
 type: planning
@@ -178,12 +178,14 @@ study queues only); the gate ↔ router navigation wiring (formerly Story 30.7, 
 2026-12-15)` there. **35/38** own the real preview content (AC3) — **moved to Epics 35/38** with
 Story 30.6 on 2026-12-15 (recorded in their `## Incoming from Epic 30 (recorded 2026-12-15)`
 sections). **37** consumes `weeklyStudyHours` (configurable, default 2 h —
-`docs/planning/epics/epic-37.md:39,44`). **Blocks:** 35, 37, 38 read `track`; 40 and 41 branch on
-it. Cross-reference note (premise correction 11, resolved 2026-12-15): the dependency lines in
-`epic-35.md`, `epic-38.md`, `epic-40.md` and `epic-41.md` did not list 30 (only `epic-37.md:44`
-does); `## Incoming from Epic 30 (recorded 2026-12-15)` cross-reference sections were recorded in
-all four receiving epics (the dependency lines themselves were left unchanged), and the Epic 29
-incoming section was added 2026-12-15 with the moved 30.7 scope.
+`docs/planning/epics/epic-37.md:39,44`). **Blocks:** 35, 37, 38, 40, 41 (their dependency lines now
+list 30 — updated 2026-12-15) and 46 consumes the per-learner `syllabusPreference`; 35/38/40/41 read
+`track`, and 40/41 branch on it. Cross-reference note (premise correction 11, resolved 2026-12-15;
+dependency lines updated 2026-12-15): the dependency lines in `epic-35.md`, `epic-38.md`,
+`epic-40.md` and `epic-41.md` did not list 30 (only `epic-37.md:44` does);
+`## Incoming from Epic 30 (recorded 2026-12-15)` cross-reference sections were recorded in all four
+receiving epics, the dependency lines now list 30 (recorded 2026-12-15), and the Epic 29 incoming
+section was added 2026-12-15 with the moved 30.7 scope.
 
 **Close criteria:** story docs + impls; goal-router wizard surface (shared-component stories only,
 no page/feature story; surface state matrix via RTL integration + a11y; no spine `Stepper`);
@@ -285,5 +287,36 @@ Epic 30 blocker; carried as a one-line BR-time item — owner decision Q12 appro
 Epic 30 story is blocked.
 
 ---
+
+## Planning reconciliation (recorded 2026-12-15)
+
+Owner-approved fix pass on the Epic 27–30 planning docs (2026-12-15). **Epic 30 remains closed on its
+M1 scope; no reopen.**
+
+- **30-2 AC4 re-sliced:** the delivered part (PhaseGate schema + the implemented
+  `POST /v1/goal-router/decisions` documented in OpenAPI) stays in Story 30-2 (`completed`); the
+  "proposed goal-router endpoints once implemented (30.6)" preview-openapi clause moved to
+  **Epics 35/38** with the deferred Story 30.6. Recorded in the BR story 30-2 (2026-12-15).
+- **30-5 AC9 wording corrected:** the parenthetical referring to Stories 30.6/30.7 as "both
+  `planned`, M2" now reads `deferred` (moved 2026-12-15); the preserved original text keeps the
+  earlier wording for history.
+- **30.6 receiving obligations explicit:** `## Incoming from Epic 30 (recorded 2026-12-15)` in
+  [epic-35.md](epic-35.md) and [epic-38.md](epic-38.md) now carries the explicit `LoopPreview`
+  obligation + AC list; 30.7's moved clauses are Story 29-6 ACs in the Epic 29 BR pack.
+- **Q7 deferred settings surface — explicit owner (recorded 2026-12-15):** **Epic 37** owns the
+  deferred settings surface (settings-and-reports hybrid: configurable `weeklyStudyHours` target and
+  the `syllabusPreference` settings entry); **Epic 46** consumes the per-learner `syllabusPreference`.
+  Recorded in `epic-37.md` and `epic-46.md` `## Incoming from Epic 30 (recorded 2026-12-15)`.
+- **Residual debt (recorded 2026-12-15, explicit unowned notes):** design-gate post-implementation
+  browser capture of `/learn/goal-router` — not captured, unowned known limitation; missing
+  `apps/frontend/src/features/goal-router/docs/design.md` — unowned docs debt (the design spec
+  carries the design record); optional `GuestGoalChoice.syllabusPreference` narrowing to
+  `GoalSyllabusPreference | null` — unowned optional typing fix (M1 re-review LOW). Recorded in the
+  Epic 30 implementation README `## Epic close — 2026-12-15` (2026-12-15).
+- **Graph edges:** `epic-35.md`, `epic-38.md`, `epic-40.md`, `epic-41.md` dependency lines now list
+  30; `epic-46.md` dependency line now needs 27, 28 and 30 and carries
+  `## Incoming from Epic 30 (recorded 2026-12-15)`; Epic 34's "Unblocks" now lists 29.
+- **Roadmap:** the Epic 30 row in [epics-25-49.md](../epics-25-49.md) now records the reduced M1
+  closure + moved items (recorded 2026-12-15).
 
 Back to the index: [Epic Plan 25-49](../epics-25-49.md)

@@ -1,13 +1,13 @@
 ---
 purpose: "Re-point the reader's known-word ratio and known-word set onto the recognition dimension, so one definition of known serves the library and the Phase 3→4 gate"
 status: completed
-last-verified: 2026-12-13
+last-verified: 2026-12-15
 type: story
 ---
 
 # Story 27.8: Reader Known-Word Re-Point
 
-**Last Updated:** December 13, 2026
+**Last Updated:** December 15, 2026
 
 ## Description
 
@@ -71,7 +71,7 @@ stories and runs with the Phase-3 regression suite in the same commit.
 
 ## Implementation Status
 
-- **Status**: Planned
+- **Status**: Completed _(corrected 2026-12-15 from body `Planned` to match front-matter/README)_
 - **PR**: TBD
 - **Merge Date**: TBD
-- **Key Commit**: TBD
+- **Key Commit**: TBD (literal TBD carried at Epic 27's close; recorded 2026-12-15)

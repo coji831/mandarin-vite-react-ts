@@ -1,7 +1,7 @@
 ---
 purpose: "AI Gateway, Observability & Cost Governance"
 status: ratified
-last-verified: 2026-10-31
+last-verified: 2026-12-15
 type: planning
 ---
 
@@ -27,11 +27,17 @@ type: planning
 
 **UI scope:** `UI: none` (backend spine). _(29 defines the quota-exhausted error contract; the value-moment CTAs that consume it land with 26/31/36.)_
 
-**Dependencies:** needs 27, 32 and 33. **Unblocks:** 31, 42, 43, 44.
+**Dependencies:** needs 27, 32 and 33. **Unblocks:** 29 (via 31's scorer — the chain is 34 → 31 → Q11 → 29), 31, 42, 43, 44. _(Unblocks updated 2026-12-15: 29 added.)_
 
 **Close criteria:** BR/impl; Tier 1 + Tier 2 (backend type-check, full suite, backend-audit); verification artifact incl. quota-enforcement evidence + circuit-breaker test. **Recommended split:** promote M2 (cost governance) to its own epic if it grows — it is coherent and independently closable.
 
 ---
+
+## Planning reconciliation (recorded 2026-12-15)
+
+- **Unblocks 29 added.** The dependency chain is **34 → 31 → Q11 → 29** (Epic 31 is the tone-gate
+  scorer; Epic 29 blocks on its chain). The former "Unblocks: 31, 42, 43, 44" list omitted 29 and
+  is updated (2026-12-15).
 
 ---
 

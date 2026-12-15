@@ -1,13 +1,13 @@
 ---
 purpose: "Story 29.3 — the gate scoring orchestrator over Epic 31's tone-pair scoring seam, with no fallback scoring path and guidance naming failing pairs"
 status: planned
-last-verified: 2026-12-14
+last-verified: 2026-12-15
 type: story
 ---
 
 # Story 29.3: Gate Scoring Orchestrator (No Fallback)
 
-**Last Updated:** December 14, 2026
+**Last Updated:** December 15, 2026
 
 ## Description
 
@@ -49,6 +49,12 @@ stays 31's.
 - [ ] Any endpoint used by the gate is declared in `ROUTE_PATTERNS`
       (`packages/shared-constants/src/index.js`) before it is documented; no endpoint is invented here.
       _Verify: grep `ROUTE_PATTERNS`._
+- [ ] **Sole server-side writer of `toneGatePassed`** — only this orchestrator sets
+      `toneGatePassed`/`toneGatePassedAt` on the learner record. **Re-sliced from Story 29-2 AC4
+      (recorded 2026-12-15).** _Verify: controller/service review; no other module writes the field._
+- [ ] **Guest token issuance-on-pass** — on a pass, the orchestrator issues the server-signed HttpOnly
+      guest gate token (`toneGateToken`, `{ scope: "tone_gate", env }`, 24 h TTL). **Re-sliced from
+      Story 29-4 AC3 (recorded 2026-12-15).** _Verify: token issue/verify tests; cookie set only on pass._
 
 ## Business Rules
 

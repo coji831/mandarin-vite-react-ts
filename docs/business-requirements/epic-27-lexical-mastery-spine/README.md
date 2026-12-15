@@ -1,7 +1,7 @@
 ---
 purpose: "One canonical lexical item, four independent skill dimensions, a per-learner track, and the HSK 3.0 (2025-syllabus) rebase"
 status: completed
-last-verified: 2026-12-13
+last-verified: 2026-12-15
 type: epic
 ---
 
@@ -67,7 +67,7 @@ router that writes `track` (30); any user-visible surface.
 
 **PR:** TBD · **Branch:** `epic-27-lexical-mastery-spine` (created at Phase 3, story 27.1)
 
-**Last Update:** December 13, 2026
+**Last Update:** December 15, 2026
 
 > **Scope authority — A27, and what re-measuring it changed.**
 >
@@ -237,7 +237,10 @@ Each story is independently committable on the epic branch; together they satisf
       the count and the reference; a query returning zero rows outside the curated list; the full 1,200-entry
       writing list recorded as the source._ **As built: the 100 are a DERIVED L1–2 set (the syllabus writing
       list is image-only), and the stroke reference could not be validated offline (`hanzi-writer-data` is
-      fetched from a CDN at runtime). Open on purpose; receiver: epic 36.**
+      fetched from a CDN at runtime). Open on purpose; receiver: epic 36.** **Scope moved (recorded
+      2026-12-15):** the 1,200-entry writing-list transcription and the stroke-resolution check → **Epic
+      36**; the 117-character content gap → **Epic 28 → EXP-01** (recorded in the EXP-01 row of
+      `epics-25-49.md`). Epic 27 stays closed/completed; this AC is not claimed as delivered.
 - [x] **AC5 — `casual_spoken_rank` is populated for exactly the Top 200** and documented as derived from
       `frequencyRank`, not measured spoken frequency, **in the same commit that adds it.** _Verify: the data
       generator's comment and the [seed pipeline guide](../../guides/data/seed-pipeline.md) both carry the
@@ -422,16 +425,16 @@ Each story is independently committable on the epic branch; together they satisf
   BM-3.
 - **Deferrals and their receivers** (Phase 0 gate: nothing deferred is homeless):
 
-  | Deferred item                                             | Receiver                                                |
-  | --------------------------------------------------------- | ------------------------------------------------------- |
-  | The 1,100 writing characters above L2                     | Epic 36 (writing surface) — content arrives via epic 28 |
-  | The 57-word corpus delta against the syllabus's 11,000    | Epic 28 (content completion)                            |
-  | Track-weighted queue composition reading `track`          | Epics 35, 38                                            |
-  | The goal-based router that writes the first `track` value | Epic 30                                                 |
-  | P3→4 gate calibration once the ratio is measurable        | Epic 35 (A28)                                           |
-  | L7–9 label surface and HSK exam-prep framing              | Epic 46 (consumes the rebased data)                     |
-  | A settings surface for the syllabus flag, if one lands    | Epic 30                                                 |
-  | FSRS scheduling over the four dimensions                  | Epics 34, 45                                            |
+  | Deferred item                                             | Receiver                                                                                                                                                                                |
+  | --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | The 1,100 writing characters above L2                     | Epic 36 (writing surface) — content arrives via epic 28; transcription + 1,100 writing characters (scope moved 2026-12-15: 27-7 AC1/AC3 + AC4 list transcription → Epic 36)             |
+  | The 57-word corpus delta against the syllabus's 11,000    | Epic 28 (content completion) → recorded in EXP-01 (2026-12-15)                                                                                                                          |
+  | Track-weighted queue composition reading `track`          | Epics 35, 38 (Epic 38 `## Incoming from Epic 27 (recorded 2026-12-15)` added)                                                                                                           |
+  | The goal-based router that writes the first `track` value | Epic 30 (closed on M1 scope 2026-12-15)                                                                                                                                                 |
+  | P3→4 gate calibration once the ratio is measurable        | Epic 35 (A28)                                                                                                                                                                           |
+  | L7–9 label surface and HSK exam-prep framing              | Epic 46 (consumes the rebased data; dependency line now lists 27, 28, 30 — 2026-12-15)                                                                                                  |
+  | A settings surface for the syllabus flag, if one lands    | Epic 30 deferred Q7 (2026-12-15) — explicit owner **Epic 37** (settings surface / configurable target); **Epic 46** consumes the per-learner `syllabusPreference` (recorded 2026-12-15) |
+  | FSRS scheduling over the four dimensions                  | Epics 34, 45                                                                                                                                                                            |
 
 - **Gates at close:** Tier 1 on every story commit; Tier 2 plus `backend-audit` at epic close; the
   verification artifact at `verification-artifacts/epic-27-lexical-mastery-spine.md` (gitignored — the
@@ -450,4 +453,11 @@ Each story is independently committable on the epic branch; together they satisf
 - **Gates:** full frontend 162 files / 1,226 tests; full backend 63 / 718; build exit 0; lint 0 errors;
   `check:doc-links` 0 new; `check:system-map` PASS. Pre-existing reds (`User 12 vs 2`, `check:load` always-on
   +1,428 B) are recorded in the artifact and are not from this branch.
-- **Carry-forwards** are written into the receiving epic files (28, 30, 35, 36, 46), not only into this table.
+- **Carry-forwards** are written into the receiving epic files (28, 30, 35, 36, 46), not only into this table. _(Recorded 2026-12-15: Epic 38 added for track-weighted composition — `## Incoming from Epic 27 (recorded 2026-12-15)`; Epics 34/45 for FSRS scheduling; Epic 37/46 for the Q7 settings surface.)_
+
+> **Scope reconciliation (recorded 2026-12-15, owner-approved fix pass).** Epic 27 stays `completed`/closed (not reopened); dated history is preserved.
+>
+> - **Epic AC4 — scope moved, not delivered.** The untranscribed 1,200-entry writing list and the stroke-reference check (CDN `hanzi-writer-data`) move to **Epic 36**; the 117-character content gap moves to **Epic 28 → EXP-01** (recorded in the EXP-01 row of `epics-25-49.md`, 2026-12-15). Story 27-7 AC1/AC3 stay unticked as scope-moved; 27-7 AC4 is unticked and split (derived 100 delivered; source-list transcription → Epic 36).
+> - **27-1 AC4** (migration reversal on a scratch DB) remains an open/deferred verification gap — not delivered.
+> - **27-9 AC5 corrected** (unticked 2026-12-15): PR/Merge/Key Commit stay literal `TBD` at close.
+> - **Internal status contradictions corrected in the pack (2026-12-15):** BR story bodies 27-3…27-9 read `Completed` (matching front-matter/README), implementation story headers 27-1…27-8 read `Completed` with the earlier "In Progress — awaiting the commit gate" text preserved as history, and the implementation README 27.9 row reads `Completed`.

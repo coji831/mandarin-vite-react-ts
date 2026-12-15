@@ -1,7 +1,7 @@
 ---
 purpose: "Epic 28 implementation design spec — per-story files, exact assertions/queries, commit boundaries and the measured baseline for the HSK 1–2 + Top 200 dataset"
 status: completed
-last-verified: 2026-12-14
+last-verified: 2026-12-15
 type: epic
 ---
 
@@ -11,7 +11,7 @@ type: epic
 
 **Status:** Completed — stories 28.1–28.10 implemented, committed and reviewed; this file is the design spec and close record, each story's implementation doc is the committed evidence
 
-**Last Update:** December 14, 2026
+**Last Update:** December 15, 2026
 
 ---
 
@@ -1208,15 +1208,20 @@ commit corrected, traced to the rules the reviews applied:
 
 ### Carry-forward (recorded, deliberately not fixed here)
 
-- **Checksum generator defect (pre-existing; no receiver nominated — architect question):**
+- **Checksum generator defect (pre-existing; no receiver nominated — architect question; unowned, recorded 2026-12-15):**
   `verify-pipeline.ts` records `entries: 0` for object-rooted phase-2 seed files; a `npm run db:checksum`
   re-run zeroes `character-tags.json` (100), `word-tags.json` (200), `quiz-formats.json` (40) and would
   zero `grammar-patterns.json` (21) and `chengyu.json`. Not fixed here (epic risk); the manifest is
   hand-restored after any checksum run, and the generator's fix has no nominated receiver yet.
-- **Architect question — filtered counts in the manifest:** the manifest records only per-file
+- **Architect question — filtered counts in the manifest (unowned, recorded 2026-12-15):** the manifest records only per-file
   `{entries, sha256}`; the HSK 1–2 coverage figure (1,244 distinct / 1,261 junction rows out of 11,042) and
   the grammar L1–2 subset (16 of 21) have no manifest entry to agree with. Teaching the checksum generator
-  to emit filtered counts is the architect's call (28.10 Business Rule 6).
+  to emit filtered counts is the architect's call (28.10 Business Rule 6). **Unowned — recorded
+  2026-12-15, no receiver assigned.**
+- **Verification honesty (recorded 2026-12-15):** 28-2 AC6 (seed re-run not performed), 28-5 AC5 (no
+  full re-seed; seed value-idempotent), 28-8 AC5 (`db:checksum` not re-run) were ticked without the
+  named verification; unticked/annotated partial in the BR stories. Epic 28 stays closed — no false
+  claim.
 - **Architect question — live-synthesis probe for the Top 200 audio (Epic 38 BR):** 28.6 asserts
   resolution through the existing capability's deterministic input gate + route reference (artifact-only).
   Whether to run a live `POST /v1/tts` synthesis for all 200 words (real signed URLs; 200 billable assets;

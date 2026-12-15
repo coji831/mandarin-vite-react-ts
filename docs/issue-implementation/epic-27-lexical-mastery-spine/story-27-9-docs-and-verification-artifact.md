@@ -1,15 +1,15 @@
 ---
 purpose: "Implementation record for story 27.9 — the as-built record and the verification artifact"
 status: completed
-last-verified: 2026-12-13
+last-verified: 2026-12-15
 type: story
 ---
 
 # Implementation 27-9: Docs and Verification Artifact
 
 > **BR Reference:** [`docs/business-requirements/epic-27-lexical-mastery-spine/story-27-9-docs-and-verification-artifact.md`](../../business-requirements/epic-27-lexical-mastery-spine/story-27-9-docs-and-verification-artifact.md)
-> **Last Updated:** December 13, 2026
-> **Status:** Completed
+> **Last Updated:** December 15, 2026
+> **Status:** Completed (BR 27-9 AC5 corrected 2026-12-15: PR/Merge/Key Commit `TBD` carried at close)
 
 ## Technical Scope
 

@@ -41,10 +41,23 @@ from `audio_spoken` and `digital_recognition` only, with every writing surface c
 **UI scope:** `UI: the two existing session routes with track-aware content; dashboard rail shows the
 audio-first mix. No new archetype.`
 
-**Dependencies:** needs 27, 28 and 29. **Blocks:** 39 (its assisted reading mode), 40 and 41.
+**Dependencies:** needs 27, 28, 29 and 30 (`track`, goal state). **Blocks:** 39 (its assisted reading mode), 40 and 41. _(Dependency line updated 2026-12-15: 30 added.)_
 
 **Close criteria:** story docs + impls; Tier 1 + Tier 2; verification artifact with the suppression matrix
 and the band test.
+
+## Incoming from Epic 27 (recorded 2026-12-15)
+
+- **Track-weighted queue composition reading `track` was deferred to Epics 35 and 38** (Epic 27 BR
+  deferral table; Epic 27's close record omitted 38 — recorded here 2026-12-15). Compose from
+  `SKILL_DIMENSIONS` (`audio_spoken`, `digital_recognition`, `handwriting`, `grammar_usage`),
+  `PhaseGate.track` (null = not chosen; never default), `Word.casualSpokenRank`,
+  `Character.isHskHandwritingSubset` and `Word.isFoundationalAnchor`.
+- `PhaseGate.track` and append-only `LearnerTrackHistory` landed in Epic 27; the goal router (Epic 30)
+  writes the first value through `LearnerTrackService.setTrack(..., TRACK_SOURCES.GOAL_ROUTER)`.
+- `word` is deliberately absent from `getReviewItems`' SRS prefetch (`ReviewService.ts:282-287`)
+  because its map key ignores the dimension; adding it needs a dimension-aware key (Epic 27
+  carry-forward).
 
 ## Incoming from Epic 28 (recorded 2026-12-14)
 
@@ -58,6 +71,14 @@ and the band test.
 - Whether a live-synthesis probe is wanted for the Top 200 audio is an open question for this epic's BR:
   Epic 28's story 28.6 asserted the resolved `POST /v1/tts` reference only (input gate + route, no live
   synthesis, no billable assets).
+- **Measured spoken frequency replacing the `frequencyRank` order (recorded 2026-12-15).** Epic 28's
+  deferral register names Epics 35 and 38 as receivers for replacing the derived
+  `casualSpokenRank`/`isFoundationalAnchor` ordering with measured spoken frequency; recorded here as
+  a receiving obligation.
+- **Promotion story for the report-only audio verdict (28-6 AC4, recorded 2026-12-15).** Epic 28's
+  Story 28-6 AC4 records a report-only verdict and names **Epic 38** as the promotion story for the
+  runtime/gate check; no Epic 38 AC carries it yet — recorded here as a receiving obligation for this
+  epic's BR.
 
 ## Incoming from Epic 29 (recorded 2026-12-14)
 
@@ -74,6 +95,10 @@ and the band test.
   attempt budget) remain blocked on 34 → 31 → Q11.
 - Epic 29's queue-half route-matrix check (Story 29-4 AC2) closes with this epic's first study-queue
   route.
+- **Receiving obligation (recorded 2026-12-15):** Story 29-4 was re-sliced and completed for its
+  delivered scope; its AC2 queue-half route-matrix verification moved here. Epic 38's first
+  study-queue story must add the route-matrix queue-half test proving `RequireToneGateGuard` denies
+  an unpassed learner on the track-specific study-queue route and returns `TONE_GATE_REQUIRED`.
 
 ## Incoming from Epic 30 (recorded 2026-12-15)
 
@@ -112,8 +137,13 @@ and the band test.
 - **No router guard.** Epic 30's router is not guarded and has no `/learn/tone-gate` link (owner
   decision Q10 approved 2026-12-15 — UX sequencing only); `RequireToneGateGuard` stays on this epic's
   track-specific study queues.
-- **Cross-reference gap.** This epic's `Dependencies` line does not list 30 (it reads `needs 27, 28
-and 29`) — this section is the incoming cross-reference.
+- **Receiving obligation — moved Story 30.6 scope (recorded 2026-12-15).** Epic 38's BR must carry
+  story ACs for the `fast_casual` provider against Epic 35's `LoopPreview` contract, the real sample
+  of the `fast_casual` loop rendered from providers, the null-provider honest `EmptyState`, and
+  preview-does-not-commit with real providers (AC list shared with Epic 35's `## Incoming from Epic
+30 (recorded 2026-12-15)`).
+- **Cross-reference gap — closed 2026-12-15.** The `Dependencies` line now lists 30 (updated
+  2026-12-15 from `needs 27, 28 and 29`); this section remains the incoming record.
 
 ---
 

@@ -1,15 +1,15 @@
 ---
 purpose: "Implementation spec for story 29.2 — PhaseGate.toneGatePassed/toneGatePassedAt migration, GATE_THRESHOLDS tone-gate constant and shared PhaseGate type alignment"
 status: completed
-last-verified: 2026-12-14
+last-verified: 2026-12-15
 type: story
 ---
 
 # Implementation 29-2: `toneGatePassed` Field and `GATE_THRESHOLDS`
 
 > **BR Reference:** [`docs/business-requirements/epic-29-shared-pinyin-tone-gate/story-29-2-tone-gate-field-and-thresholds.md`](../../business-requirements/epic-29-shared-pinyin-tone-gate/story-29-2-tone-gate-field-and-thresholds.md)
-> **Last Updated:** December 14, 2026
-> **Status:** completed — owner-approved threshold 2026-12-14; schema, migration, threshold constant and shared type landed; migration apply and existing-row default verification (AC1) verified against the Neon dev branch 2026-12-14
+> **Last Updated:** December 15, 2026
+> **Status:** completed — owner-approved threshold 2026-12-14; schema, migration, threshold constant and shared type landed; migration apply and existing-row default verification (AC1) verified against the Neon dev branch 2026-12-14; AC4 re-sliced 2026-12-15 (delivered "no client write" part kept; orchestrator-writes clause → Story 29-3 ACs)
 
 ## Technical Scope
 

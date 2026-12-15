@@ -1,13 +1,13 @@
 ---
 purpose: "Story 28.10 — make the seed-count verifier assert the five dataset counts, reachable from package.json, with a negative test and a manifest entry"
 status: completed
-last-verified: 2026-12-14
+last-verified: 2026-12-15
 type: story
 ---
 
 # Story 28.10: The Seed-Count Gate: Five Counts and a Negative Test
 
-**Last Updated:** December 14, 2026
+**Last Updated:** December 15, 2026
 
 ## Description
 
@@ -89,7 +89,9 @@ agrees with them wherever a per-file `{entries, sha256}` record can carry the co
    checksum generator to emit filtered counts is a change to that generator, which is outside this
    story's scope and left to the architect. The generator's separate defect — it writes `0` for every
    object-rooted phase-2 seed file, so the manifest cannot be trusted for those files until it is fixed —
-   is recorded as a risk in the epic README and is likewise not fixed here.
+   is recorded as a risk in the epic README and is likewise not fixed here. _(Recorded 2026-12-15: both
+   questions remain **unowned architect questions**; no receiver assigned — see the Epic 28
+   implementation README `### Carry-forward`.)_
 
 ## Related Issues
 

@@ -125,7 +125,8 @@ successor stories; move it to the owner story. The earlier dated record is kept 
       shows no tone-gate link" in `GoalRouterWizard.integration.test.tsx`);
       `features/goal-router/` renders no `/learn/tone-gate` link and `paths.ts` has no
       `learn_tone_gate` constant; real preview content → Story 30.6 AC3; `/learn/tone-gate` link
-      and no-guard wiring → Story 30.7 AC1/AC3 (both `planned`, M2).
+      and no-guard wiring → Story 30.7 AC1/AC3 (both `deferred`, M2 — moved 2026-12-15; earlier
+      wording `planned` corrected 2026-12-15).
 
 ## Business Rules
 

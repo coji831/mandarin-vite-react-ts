@@ -1,7 +1,7 @@
 ---
 purpose: "HSK 1-2 + Top 200 dataset — re-tag and complete the existing corpus to the pack's dataset definition. Carries MVP-02."
 status: ratified
-last-verified: 2026-12-14
+last-verified: 2026-12-15
 type: planning
 ---
 
@@ -96,7 +96,7 @@ and audio metadata. It adds no new learning content.
 
 **UI scope:** `UI: none` (content and seed).
 
-**Dependencies:** needs 27 (the widened `WordHskLevel` key and the three seed tags). **Blocks:** 29, 30, 35-41, 46, 47.
+**Dependencies:** needs 27 (the widened `WordHskLevel` key and the three seed tags). **Blocks:** the epics whose dependency lines declare this epic — 35 (dataset), 36 (subset tags), 38 (audio/tags), 39 (content) and 46 (HSK 1–2 dataset). Epic 29 owns its own 20-item dataset (Epic 28 never built it) and Epic 30 withdrew the preview-content dependency. _(Corrected 2026-12-15: the former "Blocks: 29, 30, 35-41, 46, 47" was stale; the dependency lines of 37, 40, 41 and 47 do not list 28.)_
 
 **Close criteria:** content verification artifact with the counts, the sources and the negative test on
 `verify-seed-counts`; Tier 1 + Tier 2.
@@ -110,5 +110,20 @@ and audio metadata. It adds no new learning content.
 - The character corpus is **117 characters short** of the 3,088 ceiling (2,971 labelled).
 
 ---
+
+## Planning reconciliation (recorded 2026-12-15)
+
+Owner-approved fix pass on the Epic 27–30 planning docs (2026-12-15). **Epic 28 stays closed/completed and is not reopened.** The deferral register in the BR README is reconciled against the receiving files; verification honesty and unowned architect questions are recorded.
+
+- **Receiving records completed (audit gaps closed):**
+  - 57-distinct-word and 117-character shortfalls → **EXP-01** row in [epics-25-49.md](../epics-25-49.md) (recorded 2026-12-15).
+  - The tone gate's own model (does not exist yet) → [epic-29.md](epic-29.md) `## Incoming from Epic 28 (recorded 2026-12-15)`.
+  - Measured spoken frequency replacing the `frequencyRank` order → [epic-35.md](epic-35.md) and [epic-38.md](epic-38.md) `## Incoming from Epic 28` (recorded 2026-12-15).
+  - The 28-4 AC5 writing-list transcription and the 1,100 writing characters → [epic-36.md](epic-36.md) `## Incoming from Epic 28 (recorded 2026-12-15)`.
+  - The 28-6 AC4 report-only verdict's promotion story (Epic 38) → [epic-38.md](epic-38.md) `## Incoming from Epic 28` (recorded 2026-12-15).
+  - 28-7 AC4 grammar authoring (~127 patterns) → Epic 35 (existing incoming, 2026-12-14); radicals 21–100 → EXP-01 (existing).
+  - The BR deferral register's claim that "every deferral now names a receiver" is now backed by actual receiving records (2026-12-15).
+- **Verification honesty (2026-12-15):** three BR story ACs were ticked while the named verification was explicitly not performed — 28-2 AC6 (seed re-run not performed), 28-5 AC5 (no full re-seed; the seed is value-idempotent, not zero-write), 28-8 AC5 (`npm run db:checksum` was not re-run). They are unticked and annotated as partial in the BR stories; the delivered implementation claims are unchanged and **Epic 28 stays closed** — no false claim.
+- **Unowned architect questions/defects (dated note, no receiver assigned):** the pre-existing checksum-generator defect (`verify-pipeline.ts` writes `entries: 0` for object-rooted phase-2 seed files) and the filtered-counts manifest question (HSK 1–2 coverage 1,244 distinct / 1,261 junction rows of 11,042; grammar 16 of 21 — the manifest stores per-file `{entries, sha256}` only) remain **unowned architect questions**; recorded in the implementation README `### Carry-forward` (2026-12-15).
 
 Back to the index: [Epic Plan 25-49](../epics-25-49.md)

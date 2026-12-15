@@ -48,7 +48,7 @@ anything that removes tap-to-reveal.
 **UI scope:** `UI: reports archetype for the readiness diagnostic; the pivot is a state change in the
 existing reader, not a new page.`
 
-**Dependencies:** needs 27 (the mastery query), 38 (the Fast Casual composition) and 39 (the reader modes). **Blocks:** 41's carryover accuracy assumes the pivot has happened.
+**Dependencies:** needs 27 (the mastery query), 30 (`track`, goal state), 38 (the Fast Casual composition) and 39 (the reader modes). **Blocks:** 41's carryover accuracy assumes the pivot has happened. _(Dependency line updated 2026-12-15: 30 added.)_
 
 **Close criteria:** story docs + impls; Tier 1 + Tier 2; verification artifact with the threshold boundary
 test and the calendar-independence test.
@@ -72,9 +72,9 @@ test and the calendar-independence test.
   "preview before the switch" (the clean-hànzi mode) is a separate reader-mode preview.
 - **Router guard.** Epic 30's router is not guarded and has no `/learn/tone-gate` link (owner decision
   Q10 approved 2026-12-15 — UX sequencing only).
-- **Cross-reference gap.** This epic's `Dependencies` line does not list 30 (it reads `needs 27 (the
-mastery query), 38 (the Fast Casual composition) and 39 (the reader modes)`) — this section is the
-  incoming cross-reference.
+  - **Cross-reference gap — closed 2026-12-15.** The `Dependencies` line now lists 30 (updated
+    2026-12-15 from `needs 27 (the mastery query), 38 (the Fast Casual composition) and 39 (the reader
+modes)`); this section remains the incoming record.
 
 ---
 
