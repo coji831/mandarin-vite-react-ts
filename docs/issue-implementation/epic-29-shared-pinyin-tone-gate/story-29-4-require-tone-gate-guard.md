@@ -147,7 +147,7 @@ branch (`ToneGatePassRepository.isToneGatePassed`) are recorded; the inventory t
       `PhaseGate.toneGatePassed` via `ToneGatePassRepository` (registered); signed cookie token via
       `ToneGateTokenService` (guest)
 - [x] All relative markdown links resolve
-- [x] Last Updated / Last Update date is current (same commit as the edit) — 2026-12-14
+- [x] Last Updated / Last Update date is current (same commit as the edit) — 2026-12-14; re-verified 2026-12-15 (Epic 27–30 reconciliation pass — date still current)
 
 ## Testing Implementation
 

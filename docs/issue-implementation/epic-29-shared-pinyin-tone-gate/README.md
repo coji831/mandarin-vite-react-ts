@@ -219,7 +219,7 @@ Non-trivial challenges from planning and from the landed 29-0/29-1/29-2/29-4 imp
       `ToneGatePassRepository.isToneGatePassed`; `TonePair` remains Postgres, read via Prisma by
       `FoundationsService.getPinyinTonesPool` from `content/seed/phase2/tone-pairs.json` (6 rows)
 - [x] All relative markdown links resolve
-- [x] Last Updated / Last Update date is current (same commit as the edit) — 2026-12-14
+- [x] Last Updated / Last Update date is current (same commit as the edit) — 2026-12-14; re-verified 2026-12-15 (Epic 27–30 reconciliation pass — date still current)
 
 > **Note:** PR / Merge Date / Key Commit stay literal `TBD` until commit, filled same-commit; never
 > merge with TBD.
