@@ -1,13 +1,13 @@
 ---
 purpose: "Story 29.6 — gate wizard surface (wizard archetype, one task per step, resumable) with reference steps, 20 drills, guidance and self-check states; shared-component stories only"
 status: planned
-last-verified: 2026-12-14
+last-verified: 2026-12-15
 type: story
 ---
 
 # Story 29.6: Gate Wizard Surface
 
-**Last Updated:** December 14, 2026
+**Last Updated:** December 15, 2026
 
 ## Description
 
@@ -32,6 +32,12 @@ spine `Stepper` adoption or re-export; no local component registration (`ToneCon
 shared-component stories only (no page/feature story; the 12 surface states are covered by RTL
 integration + a11y tests); Epic 31's recording/pitch-overlay UI is composed via a provider slot; no
 component is invented; `provenance: none`.
+
+**Cross-reference — moved from Epic 30 Story 30.7 (recorded 2026-12-15).** Epic 30 closed its M1
+scope and moved Story 30.7 (post-gate flow wiring) to Epic 29. When the gate surface lands, the gate
+surface links to `/learn/goal-router` when `track` is null, and the router links back to
+`/learn/tone-gate` when the gate is unpassed (Epic 30's router is not guarded — owner-approved Q10
+option C1, 2026-12-15: UX sequencing only). Story 29.6 stays `planned`; no 29.6 AC is ticked.
 
 ## Acceptance Criteria
 

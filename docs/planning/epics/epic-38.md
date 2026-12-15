@@ -91,11 +91,24 @@ and the band test.
   `LearnerTrackService.setTrack(..., TRACK_SOURCES.GOAL_ROUTER, goalProfile)`. Read `track`; do not
   write it. The endpoint is `POST /v1/goal-router/decisions`
   (`ROUTE_PATTERNS.goalRouterDecisions`, `RequireAuthGuard`).
-- **Preview provider seam (Story 30.6, M2).** Epic 30's preview step calls `useLoopPreviews`
-  (`apps/frontend/src/features/goal-router/hooks/useLoopPreviews.ts`), which returns both previews as
-  `null` in M1 (honest `EmptyState`, no network call). The loop-owned read-only preview provider
-  (Epic 30 AC3) belongs here and in Epic 35; no preview endpoint exists in `ROUTE_PATTERNS` today
-  (the proposed `GET /v1/goal-router/preview` in Story 30.6 is not implemented).
+- **Scope moved from Epic 30 (2026-12-15).** Story 30.6 (preview-both-loops provider seam and real
+  sample) was moved here when Epic 30 closed its M1 scope (Story 30.6 is `deferred` in the Epic 30
+  pack). Epic 38 owns the `fast_casual` provider against the same `LoopPreview` contract; Epic 35
+  owns the contract itself, the read-only proposed `GET /v1/goal-router/preview` endpoint and its
+  `ROUTE_PATTERNS` / OpenAPI wiring, the `standard_hsk` provider, and the goal-router preview step
+  consuming real providers (replacing the M1 `useLoopPreviews` null seam). Story 30.6 AC summary
+  carried here: (1) a real sample of both loops rendered from the providers; (2) a null provider
+  renders the honest `EmptyState`, never a fabricated sample; (3) preview-does-not-commit with real
+  providers (preview → `PhaseGate.track` unchanged / no `LearnerTrackHistory` row; RTL no decision
+  POST, no storage write; commit → one POST and one `goal_router` history row); (4) AC3 evidence
+  recorded against the real providers.
+- **Preview provider seam (Story 30.6 — moved to Epics 35/38, 2026-12-15).** Epic 30's preview step
+  calls `useLoopPreviews` (`apps/frontend/src/features/goal-router/hooks/useLoopPreviews.ts`), which
+  returns both previews as `null` in M1 (honest `EmptyState`, no network call). The loop-owned
+  read-only preview provider (Epic 30 AC3) is owned here (`fast_casual` provider) and in Epic 35
+  (contract + endpoint/wiring + `standard_hsk` provider); no preview endpoint exists in
+  `ROUTE_PATTERNS` today (the proposed `GET /v1/goal-router/preview` in Story 30.6 is not
+  implemented).
 - **No router guard.** Epic 30's router is not guarded and has no `/learn/tone-gate` link (owner
   decision Q10 approved 2026-12-15 — UX sequencing only); `RequireToneGateGuard` stays on this epic's
   track-specific study queues.

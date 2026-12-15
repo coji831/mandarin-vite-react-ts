@@ -1,6 +1,6 @@
 ---
-purpose: "Epic 30 design spec — dependency verdict, 12 premise corrections, measured state, slice/milestone roadmap, the goal-router wizard design brief (archetype wizard, focus, wizard measure, provenance none), decision matrix, data/API contract, preview contract, 12 owner-approved decisions (2026-12-15), the Phase 2 design gate (owner-approved 2026-12-15) and the M1 implementation notes"
-status: in-progress
+purpose: "Epic 30 design spec — dependency verdict, 12 premise corrections, measured state, slice/milestone roadmap, the goal-router wizard design brief (archetype wizard, focus, wizard measure, provenance none), decision matrix, data/API contract, preview contract, 12 owner-approved decisions (2026-12-15), the Phase 2 design gate (owner-approved 2026-12-15), the M1 implementation notes and the 2026-12-15 scope transfer / epic close"
+status: completed
 last-verified: 2026-12-15
 type: implementation
 audience: agents
@@ -12,18 +12,23 @@ audience: agents
 > ACs 1–4 ([`epic-30.md`](../../planning/epics/epic-30.md)) + investigator findings (2026-12-15) +
 > architect plan and design brief (2026-12-15).
 > **BR Reference:** [`docs/business-requirements/epic-30-goal-based-router/README.md`](../../business-requirements/epic-30-goal-based-router/README.md)
-> **Status:** in-progress — Slice 0 (docs) completed 2026-12-15; M1 (30-0…30-5) `completed`
-> 2026-12-15 (30-2…30-4 DB-verified on the Neon dev branch 2026-12-15; 30-5 `completed` 2026-12-15
-> after the AC9 re-slice — its former M2 additions are owned by 30.6/30.7); M2 (30-6…30-8) blocked
-> on Epics 35/38 and Story 29-6. **12 owner
+> **Status:** completed — **Epic 30 closed 2026-12-15** on the M1 scope after the owner-directed
+> scope transfer (30-6 → Epics 35/38; 30-7 → Epic 29; 30-8 completed for the M1 evidence). Slice 0
+> (docs) completed 2026-12-15; M1 (30-0…30-5) `completed` 2026-12-15 (30-2…30-4 DB-verified on the
+> Neon dev branch 2026-12-15; 30-5 `completed` 2026-12-15 after the AC9 re-slice); 30-6 and 30-7
+> `deferred` (moved); 30-8 `completed` 2026-12-15. **12 owner
 > decisions are APPROVED (2026-12-15, owner approved the recommended default — owner: "approve with
 > the recommendation").** Phase 2 design gate owner-approved 2026-12-15 (see the "Phase 2 design
-> gate — component set and states" section at the end). Epic 30 is **NOT CLOSED** (AC3 M2-gated;
-> 30-6…30-8 unbuilt).
+> gate — component set and states" section at the end). **Preserved history (before the scope
+> transfer):** "Epic 30 is NOT CLOSED (AC3 M2-gated; 30-6…30-8 unbuilt)."
 
 ---
 
 ## Dependency verdict — SLICE (M1 now, M2 blocked)
+
+> **Scope transfer (recorded 2026-12-15):** the blocked M2 scope was moved to its natural owners —
+> 30.6 → Epics 35/38, 30.7 → Epic 29 — and 30.8 completed for the M1 evidence, so **Epic 30 closed
+> 2026-12-15**. The verdict below is preserved as the 2026-12-15 pre-transfer record.
 
 Epic 30 cannot close today. Epic 27's track substrate is landed, but Epic 28 carries no preview
 content, the loops (Epics 35/38) are unbuilt, and Epic 29's gate surface (`/learn/tone-gate`, Story
@@ -129,36 +134,50 @@ Status stays `ratified`; `last-verified` bumped to 2026-12-15.
   and ticked; AC1–AC9 verified. Planning lesson: a story AC must not bundle blocked work already
   owned by successor stories — move it to the owner story. Browser capture pending Story 30.8.
 
-**Slice 2 — M2 Blocked slice (preview, gate integration, verification — Q8 approved 2026-12-15:
-30-6…30-8 remain blocked on Epics 35/38 and Story 29-6, and 29-3/29-5 → 34 → 31 → Q11):**
+**Slice 2 — M2 scope transferred 2026-12-15 (preview, gate integration, verification — 30-6 → Epics
+35/38; 30-7 → Epic 29; 30-8 COMPLETED here for the M1 evidence):**
 
-- **30.6** — PLANNED (blocked on Epics 35/38): contract types + proposed `GET /v1/goal-router/preview`;
-  consume the Epic 35/38 preview providers; render a real sample of both loops; preview-does-not-commit
-  integration + RTL tests; AC3 verification.
-- **30.7** — PLANNED (blocked on Story 29-6 `/learn/tone-gate` and real pass state from 29-3/29-5,
-  themselves blocked on 34 → 31 → Q11): router link to `/learn/tone-gate` (unpassed), gate pass →
-  router; read `GET /v1/tone-gate/status` if needed; no guard on the router; navigation integration
-  test.
-- **30.8** — PLANNED (partially M1, fully M2): verification artifact — full 36-row matrix,
-  preview-does-not-commit, session-boundary + `goal_router` history, not-sure intent, guest
-  semantics, a11y/RTL evidence. Epic close waits for M2.
+- **30.6** — DEFERRED (2026-12-15) — moved to **Epics 35/38** (`status: deferred` in the Epic 30
+  pack; ACs unticked with a pointer). Epic 35 owns the `LoopPreview` contract, the read-only proposed
+  `GET /v1/goal-router/preview` endpoint/wiring, the `standard_hsk` provider and the preview step
+  consuming real providers (replacing the M1 `useLoopPreviews` null seam); Epic 38 owns the
+  `fast_casual` provider. Recorded in `## Incoming from Epic 30 (recorded 2026-12-15)` in
+  `docs/planning/epics/epic-35.md` and `epic-38.md`.
+- **30.7** — DEFERRED (2026-12-15) — moved to **Epic 29** (`status: deferred`; ACs unticked with a
+  pointer). Owner-approved Q10 C1: UX sequencing only, no router guard — gate pass CTA links to
+  `/learn/goal-router` when `track` is null; router links to `/learn/tone-gate` when unpassed once
+  Story 29-6 lands; `GET /v1/tone-gate/status` read; no new route; no redirect loops; blocked on
+  29-6 and 29-3/29-5 → 34 → 31 → Q11. Recorded in `docs/planning/epics/epic-29.md` and
+  cross-referenced in the Story 29.6 BR + impl docs.
+- **30.8** — COMPLETED 2026-12-15 (M1 evidence; ACs re-scoped 2026-12-15): verification-artifact
+  record — full 36-row matrix, M1 preview-does-not-commit, session-boundary + `goal_router` history,
+  not-sure intent, guest semantics, a11y/RTL evidence, premise-correction doc check; the
+  real-provider preview evidence is carried to Epics 35/38. Record:
+  [`story-30-8-epic-30-verification-artifact.md`](story-30-8-epic-30-verification-artifact.md).
 
 **AC mapping (Epic 30 ACs 1–4):**
 
-| Epic AC                                                                                | Stories                      | Notes                                                                               |
-| -------------------------------------------------------------------------------------- | ---------------------------- | ----------------------------------------------------------------------------------- |
-| **AC1 — deterministic matrix, table test**                                             | 30.1, 30.3, 30.5, 30.8       | Green in M1.                                                                        |
-| **AC2 — "not sure" → Standard HSK, labelled changeable, intent written**               | 30.1, 30.2, 30.3, 30.5, 30.8 | Green in M1.                                                                        |
-| **AC3 — preview renders a real sample of both loops, returns without writing `track`** | 30.5, 30.6, 30.8             | **Blocked M2 on Epics 35/38.** Do not claim AC3 with fake content.                  |
-| **AC4 — chosen track survives a session boundary, appears in switch history**          | 30.2, 30.3, 30.4, 30.5, 30.8 | Green in M1 for registered learners; DB-verified on the Neon dev branch 2026-12-15. |
+| Epic AC                                                                                                        | Stories                                  | Notes                                                                                                                                                                                                              |
+| -------------------------------------------------------------------------------------------------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **AC1 — deterministic matrix, table test**                                                                     | 30.1, 30.3, 30.5, 30.8                   | Green in M1.                                                                                                                                                                                                       |
+| **AC2 — "not sure" → Standard HSK, labelled changeable, intent written**                                       | 30.1, 30.2, 30.3, 30.5, 30.8             | Green in M1.                                                                                                                                                                                                       |
+| **AC3 — preview is read-only, returns without writing `track`; real sample moved to Epics 35/38 (2026-12-15)** | 30.5, 30.8 (30.6 deferred → Epics 35/38) | **Verified for the M1 read-only preview scope** (honest `EmptyState` via `useLoopPreviews`, no POST, no storage write); the real sample is carried to Epics 35/38. Do not claim the real sample with fake content. |
+| **AC4 — chosen track survives a session boundary, appears in switch history**                                  | 30.2, 30.3, 30.4, 30.5, 30.8             | Green in M1 for registered learners; DB-verified on the Neon dev branch 2026-12-15.                                                                                                                                |
 
 **Re-slice note (2026-12-15):** Story 30.5 is `COMPLETED` (M1) — its AC9 was refined to the verified
 M1-scope guarantee (the router is not guarded and no `/learn/tone-gate` link is rendered in M1) and
 ticked; the M2 additions formerly bundled there are owned by the successor stories — 30.6 AC3 (real
 preview sample of both loops from the providers; null provider → honest `EmptyState`) and 30.7
 AC1/AC3 (router links to `/learn/tone-gate` when unpassed; gate pass CTA links to
-`/learn/goal-router` when `track` is null; no guard). 30.6 and 30.7 stay `PLANNED`, M2-blocked on
-Epics 35/38 and Story 29-6 respectively; Epic AC3 remains M2-gated and Epic 30 is NOT CLOSED.
+`/learn/goal-router` when `track` is null; no guard).
+
+**Scope transfer + close (recorded 2026-12-15):** owner instruction — "move the scope to a better
+home (other epic), so we can close epic 30". 30.6 → Epics 35/38 (`deferred`), 30.7 → Epic 29
+(`deferred`), 30.8 `COMPLETED` here for the M1 evidence. Epic AC3 was amended to the M1 read-only
+preview scope (original text preserved in `docs/planning/epics/epic-30.md`), and **Epic 30 closed
+2026-12-15**. _Preserved history (before the scope transfer): "30.6 and 30.7 stay `PLANNED`,
+M2-blocked on Epics 35/38 and Story 29-6 respectively; Epic AC3 remains M2-gated and Epic 30 is NOT
+CLOSED."_
 
 ## Design Brief (Product → UIUX Designer handoff)
 
@@ -265,10 +284,11 @@ per-learner editing.
 - **No guard on the router:** `RequireToneGateGuard` stays on track-specific study queues only (Epics
   35/38). `/learn/goal-router` remains reachable like browsing (guest included). BM-3's lock is narrow
   and must not be widened.
-- **Wiring (M2, Story 30.7, blocked on Story 29-6):** gate pass CTA → `/learn/goal-router` (when
-  `track` is null); router result/commit CTA when gate unpassed → link/route to `/learn/tone-gate`; if
-  `GET /v1/tone-gate/status` reports passed, go to the post-commit destination (dashboard/learn). No
-  redirect loops; no automatic first-run redirect in M1 (login/register keep current behaviour).
+- **Wiring (Story 30.7 — moved to Epic 29, 2026-12-15; blocked on Story 29-6):** gate pass CTA →
+  `/learn/goal-router` (when `track` is null); router result/commit CTA when gate unpassed →
+  link/route to `/learn/tone-gate`; if `GET /v1/tone-gate/status` reports passed, go to the
+  post-commit destination (dashboard/learn). No redirect loops; no automatic first-run redirect in
+  M1 (login/register keep current behaviour).
 - **Guest semantics (Q5 approved 2026-12-15, option (a) — session-local, sign-in handoff):**
   - Guests may complete the three questions and view the preview (read-only). They **cannot write a
     server learner record** (no `PhaseGate` row, no `LearnerTrackHistory`).
@@ -413,11 +433,11 @@ fields) referenced by both GET (`openapi.yaml:835`) and PUT (`:868`) 200 respons
 | -------------------------------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `POST /v1/goal-router/decisions` | `RequireAuthGuard` (registered) | Body: `{ objective, horizon, handwriting, syllabusPreference? }`; response: `{ track, previousTrack, changed, weeklyStudyHours, syllabusPreference, goalObjective, historyEntryCreated }` | Validates answers against the shared constants; enforces `syllabusPreference` only when `objective = certification` (reject otherwise; default `"2025"` when omitted for certification); recomputes `decideGoal`; calls `LearnerTrackService.setTrack(userId, track, TRACK_SOURCES.GOAL_ROUTER, goalProfile)`; returns the resolved decision. Same track → `changed: false`, no history row; goal fields still upsert. 400 `VALIDATION_ERROR`; 500 `UPDATE_FAILED`; guests 401 `AUTH_REQUIRED` / 403 `INVALID_TOKEN`. `ROUTE_PATTERNS.goalRouterDecisions` (`index.js:38`); OpenAPI `openapi.yaml:3148`. |
 
-**Proposed endpoint — NOT in `ROUTE_PATTERNS`, NOT implemented (M2, Story 30.6):**
+**Proposed endpoint — NOT in `ROUTE_PATTERNS`, NOT implemented (Story 30.6, moved to Epics 35/38, 2026-12-15):**
 
-| Proposed                                       | Auth                                      | Request / response                                                                | Behaviour                                                                                                                      |
-| ---------------------------------------------- | ----------------------------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `GET /v1/goal-router/preview` (M2, Story 30.6) | `OptionalAuthGuard` or public (read-only) | Response: `{ standardHsk: LoopPreview \| null, fastCasual: LoopPreview \| null }` | Read-only; no writes, no `setTrack`; delegates to Epics 35/38 preview providers; returns null for providers not yet available. |
+| Proposed                                                                         | Auth                                      | Request / response                                                                | Behaviour                                                                                                                      |
+| -------------------------------------------------------------------------------- | ----------------------------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `GET /v1/goal-router/preview` (moved to Epics 35/38 with Story 30.6, 2026-12-15) | `OptionalAuthGuard` or public (read-only) | Response: `{ standardHsk: LoopPreview \| null, fastCasual: LoopPreview \| null }` | Read-only; no writes, no `setTrack`; delegates to Epics 35/38 preview providers; returns null for providers not yet available. |
 
 - **Guests:** no server write endpoint for guests; guest commit is frontend local storage only (§4).
   The preview endpoint may be public; the decision endpoint requires auth.
@@ -465,7 +485,8 @@ Epic 30 endpoint (proposed): GET /v1/goal-router/preview -> { standardHsk: LoopP
      `PhaseGate.track` unchanged / no history row; (b) RTL test exercises all preview/back paths and
      asserts no decision POST and no storage write; (c) commit test asserts exactly one POST and one
      `goal_router` history row; (d) preview endpoint has no mutating Prisma call (code scan / spy).
-- **M2 dependency:** real preview sample content is blocked on Epics 35/38 exposing the provider seam.
+- **M2 dependency:** real preview sample content is blocked on Epics 35/38 exposing the provider seam
+  — **moved to Epics 35/38 with Story 30.6 (recorded 2026-12-15)**; M1 renders the honest `EmptyState`.
   Q9 approved 2026-12-15 (option B1): never ship a fabricated preview sample. A band-only "pacing
   summary" (B3) was not chosen; if ever wanted it must be labelled as a summary, not AC3's real sample,
   and its bands must come from the shared 35/38 constants.
@@ -707,14 +728,14 @@ with Standard HSK, changeable later`; step-4 recoverable errors use inline `Box 
 
 ### Resolution confirmations
 
-| Item                                | Resolution                                                                                                                                                   |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `ProgressBar` + text over `Stepper` | Confirmed — wizard archetype §13 composition; step position stated in text; no spine `Stepper` adoption/re-export/registration                               |
-| Focus mode                          | Confirmed — rail collapsed, top-bar recessed, fixed shell, inner scroll, one step visible; `pageChrome.ts` `ROUTE_ARCHETYPES` carries the exact wizard entry |
-| Wizard measure 720px                | Confirmed — `PageShell archetype="wizard"` owns `--page-measure-wizard`; no page max-width/centring wrapper                                                  |
-| `provenance: none`                  | Confirmed — no External Borrowing Protocol entry; in-repo exemplars only                                                                                     |
-| No fake preview                     | Confirmed — M1 provider seam returns `{ standardHsk: null, fastCasual: null }`; honest `EmptyState`; no network call, no write                               |
-| No router guard                     | Confirmed — no `RequireToneGateGuard`, no redirect on `toneGatePassed`, reachable by guest and registered; post-gate link is M2 Story 30.7                   |
+| Item                                | Resolution                                                                                                                                                                   |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ProgressBar` + text over `Stepper` | Confirmed — wizard archetype §13 composition; step position stated in text; no spine `Stepper` adoption/re-export/registration                                               |
+| Focus mode                          | Confirmed — rail collapsed, top-bar recessed, fixed shell, inner scroll, one step visible; `pageChrome.ts` `ROUTE_ARCHETYPES` carries the exact wizard entry                 |
+| Wizard measure 720px                | Confirmed — `PageShell archetype="wizard"` owns `--page-measure-wizard`; no page max-width/centring wrapper                                                                  |
+| `provenance: none`                  | Confirmed — no External Borrowing Protocol entry; in-repo exemplars only                                                                                                     |
+| No fake preview                     | Confirmed — M1 provider seam returns `{ standardHsk: null, fastCasual: null }`; honest `EmptyState`; no network call, no write                                               |
+| No router guard                     | Confirmed — no `RequireToneGateGuard`, no redirect on `toneGatePassed`, reachable by guest and registered; the post-gate link (Story 30.7) was moved to Epic 29 (2026-12-15) |
 
 **Open design questions:** none.
 
@@ -724,7 +745,8 @@ The owner approved the Story 30-5 design-gate deliverable (User Preview Gate) on
 18-component set (12 rendered in M1), pinned copy, state matrix, a11y rules, per-step wireframes and
 the resolution confirmations above — with shared-component stories only, no new component, no spine
 change, `provenance: none`, no fake preview, and no router guard. The post-implementation browser
-capture of the running app at `/learn/goal-router` remains for the Story 30.8 verification artifact.
+capture of the running app at `/learn/goal-router` was to be recorded in the Story 30.8 verification
+artifact — **not captured** (recorded honestly as a known limitation in Story 30.8, 2026-12-15).
 
 ---
 
@@ -790,5 +812,5 @@ TRACK_SOURCES.GOAL_ROUTER, goalProfile)` in one `prisma.$transaction`; `goalProf
   rows, 6 total `PhaseGate` rows, 0 non-null goal fields. **Skipped honestly:** `test-storybook` not
   run (shared component `GuestUpsell` changed in `b00fa4d5` — optional `state` prop + registry
   description — while no shared story file changed); design-gate post-implementation browser capture
-  of `/learn/goal-router` remains pending for Story 30.8.
+  of `/learn/goal-router` was pending for Story 30.8 — **not captured** (Story 30.8 record, 2026-12-15).
   `apps/frontend/src/features/goal-router/docs/design.md` does not exist.
