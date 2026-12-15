@@ -85,6 +85,7 @@ function renderRegisterPage(entry: string | { pathname: string; state?: { from?:
         <Route path="/auth/login" element={<LoginStateProbe />} />
         <Route path="/" element={<div>Dashboard Page</div>} />
         <Route path="/learn/grammar" element={<div>Grammar Page</div>} />
+        <Route path="/learn/goal-router" element={<div>Goal Router Page</div>} />
       </Routes>
     </MemoryRouter>,
   );
@@ -100,6 +101,13 @@ describe("RegisterPage return-to-origin", () => {
     renderRegisterPage({ pathname: "/auth/register", state: { from: "/learn/grammar" } });
     await user.click(screen.getByRole("button", { name: "register-success" }));
     expect(await screen.findByText("Grammar Page")).toBeInTheDocument();
+  });
+
+  it("returns to the goal router after registration when `from` is /learn/goal-router", async () => {
+    const user = userEvent.setup();
+    renderRegisterPage({ pathname: "/auth/register", state: { from: "/learn/goal-router" } });
+    await user.click(screen.getByRole("button", { name: "register-success" }));
+    expect(await screen.findByText("Goal Router Page")).toBeInTheDocument();
   });
 
   it("falls back to the dashboard when `from` is absent", async () => {

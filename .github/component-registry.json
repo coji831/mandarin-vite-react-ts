@@ -212,7 +212,7 @@
       }
     },
     "GuestUpsell": {
-      "description": "Presentational sign-in upsell card for guest-gated features. Callers gate on useAuth().isAuthenticated; the card itself has no auth logic and its CTA navigates to the register page by default.",
+      "description": "Presentational sign-in upsell card for guest-gated features. Callers gate on useAuth().isAuthenticated; the card itself has no auth logic and its CTA navigates to the register page by default (optional `to` and router location `state` override).",
       "importPath": "shared/components",
       "storybook": {
         "storyFile": "apps/frontend/src/shared/components/GuestUpsell/GuestUpsell.stories.tsx",
