@@ -2,7 +2,7 @@
 purpose: "Backend modulith architecture — modules, shared infrastructure, layer responsibilities"
 status: active
 last-verified: 2026-12-14
-covers: auth, characters, chengyu, foundations, grammar, health, mnemonics, phonetic-clusters, progression, quiz, radicals, readers, review, audio, tone-gate, words
+covers: auth, characters, chengyu, foundations, goal-router, grammar, health, mnemonics, phonetic-clusters, progression, quiz, radicals, readers, review, audio, tone-gate, words
 type: architecture
 ---
 
@@ -37,6 +37,7 @@ src/
 │   ├── characters/               ← Read-only character detail, phonetic, homophones, search, frequency APIs
 │   ├── chengyu/                  ← Read-only idiom reference: search + detail (Prisma)
 │   ├── foundations/              ← Simple CRUD (pinyin, tones, strokes)
+│   ├── goal-router/              ← Goal-based track decision: validate + recompute + write via LearnerTrackService (30-3)
 │   ├── grammar/                  ← Read-only grammar pattern reference: search + detail (Prisma)
 │   ├── health/                   ← Simple (health check)
 │   ├── mnemonics/                ← AI mnemonic generation (Gemini)

@@ -36,6 +36,7 @@ import { ReadersModule } from "../modules/readers/nest/readers.module.js";
 import { QuizModule } from "../modules/quiz/nest/quiz.module.js";
 import { ProgressionModule } from "../modules/progression/nest/progression.module.js";
 import { ToneGateModule } from "../modules/tone-gate/nest/tone-gate.module.js";
+import { GoalRouterModule } from "../modules/goal-router/nest/goal-router.module.js";
 import { SharedModule } from "./shared/shared.module.js";
 import { GuardsModule } from "./guards/guards.module.js";
 import { AppExceptionFilter } from "./exception.filter.js";
@@ -93,6 +94,12 @@ import { AppExceptionFilter } from "./exception.filter.js";
     // `{ passed: boolean }` with no scores). Path /v1/tone-gate/* shares no
     // prefix with any other module.
     ToneGateModule,
+    // Goal router (Epic 30 / Story 30-3): `POST /v1/goal-router/decisions`
+    // (RequireAuthGuard) validates + recomputes the shared decision matrix and
+    // writes track + goal fields through `LearnerTrackService.setTrack` with
+    // source `goal_router`. Path /v1/goal-router/* shares no prefix with any
+    // other module.
+    GoalRouterModule,
     SharedModule,
     GuardsModule,
   ],
