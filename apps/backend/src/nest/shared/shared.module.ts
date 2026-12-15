@@ -13,7 +13,9 @@
  *     — resolves the Express container's top-level await before first request.
  *   - `CONTENT_UTILS` (the `contentUtils` module namespace), the shared
  *     `WordRepository` (implements `IWordRepository`), `JwtService`,
- *     `PasswordService`.
+ *     `PasswordService`, and the Epic 29 / Story 29-4 tone-gate providers
+ *     `ToneGatePassRepository` (server-side pass read) and
+ *     `ToneGateTokenService` (guest signed gate token; injects `JwtService`).
  *   - External clients (`GeminiClient`, `GCSClient`, `GoogleTTSClient`,
  *     `GeminiService`) and `GcsFileStore` as lazy-singleton providers —
  *     constructors take nothing / read `config` at call time, so there is NO
@@ -38,8 +40,10 @@ import { CacheFactory } from "../../shared/infrastructure/cache/CacheFactory.js"
 import { CacheService } from "../../shared/infrastructure/cache/CacheService.js";
 import { redisClient } from "../../shared/infrastructure/redis/RedisClient.js";
 import { WordRepository } from "../../shared/infrastructure/repositories/WordRepository.js";
+import { ToneGatePassRepository } from "../../shared/infrastructure/repositories/ToneGatePassRepository.js";
 import { JwtService } from "../../shared/infrastructure/security/JwtService.js";
 import { PasswordService } from "../../shared/infrastructure/security/PasswordService.js";
+import { ToneGateTokenService } from "../../shared/infrastructure/security/ToneGateTokenService.js";
 import { GeminiClient } from "../../shared/infrastructure/external/GeminiClient.js";
 import { GCSClient } from "../../shared/infrastructure/external/GCSClient.js";
 import { GoogleTTSClient } from "../../shared/infrastructure/external/GoogleTTSClient.js";
@@ -78,7 +82,14 @@ export const CONTENT_UTILS = "CONTENT_UTILS" as const;
     // Shared repo — implements IWordRepository; self-imports the shared Prisma
     // singleton today (additive; refactor to inject PrismaClient is a follow-up).
     { provide: WordRepository, useFactory: () => new WordRepository() },
+    // Epic 29 (Story 29-4): server-side tone-gate pass read + guest signed token.
+    { provide: ToneGatePassRepository, useFactory: () => new ToneGatePassRepository() },
     { provide: JwtService, useFactory: () => new JwtService() }, // reads config in constructor
+    {
+      provide: ToneGateTokenService,
+      useFactory: (jwtService: JwtService) => new ToneGateTokenService(jwtService),
+      inject: [JwtService],
+    },
     { provide: PasswordService, useFactory: () => new PasswordService() },
 
     // ── External clients (lazy singletons) ─────────────────────────────
@@ -108,7 +119,9 @@ export const CONTENT_UTILS = "CONTENT_UTILS" as const;
     CacheService,
     CONTENT_UTILS,
     WordRepository,
+    ToneGatePassRepository,
     JwtService,
+    ToneGateTokenService,
     PasswordService,
     GeminiClient,
     GCSClient,

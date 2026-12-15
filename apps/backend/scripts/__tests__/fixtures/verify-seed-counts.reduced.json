@@ -5,6 +5,7 @@
     "Tone": 5,
     "PinyinPhoneme": 59,
     "TonePair": 6,
+    "ToneGateDrill": 20,
     "ToneRule": 3,
     "PinyinSyllable": 2045,
     "MeasureWord": 52,

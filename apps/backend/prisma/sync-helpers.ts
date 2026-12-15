@@ -1268,6 +1268,22 @@ export const tonePairCfg: SyncTableConfig = {
   hashFields: ["chinese", "dictionaryPinyin", "spokenPinyin", "rule", "pattern"],
 };
 
+// Epic 29 / Story 29.1 — the 20 inert minimal-pair tone-gate drills.
+export const toneGateDrillCfg: SyncTableConfig = {
+  label: "ToneGateDrill",
+  prismaModel: "toneGateDrill",
+  keySpec: singleKey("id"),
+  hashFields: [
+    "chinese",
+    "firstPinyin",
+    "secondPinyin",
+    "firstTone",
+    "secondTone",
+    "tonePattern",
+    "audioRef",
+  ],
+};
+
 export const toneRuleCfg: SyncTableConfig = {
   label: "ToneRule",
   prismaModel: "toneRule",

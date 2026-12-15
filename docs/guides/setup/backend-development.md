@@ -1,14 +1,14 @@
 ﻿---
 purpose: "Complete guide for running the NestJS backend locally, understanding architecture, and following development best practices"
 status: active
-last-verified: 2026-09-03
+last-verified: 2026-12-14
 type: guide
 audience: backend
 ---
 
 # Backend Development Guide
 
-**Last Updated:** September 3, 2026  
+**Last Updated:** December 14, 2026  
 **Purpose:** Complete guide for running the NestJS backend locally, understanding architecture, and following development best practices  
 **Audience:** Developers setting up and working with the NestJS backend  
 **Time to Complete:** 15-20 minutes initial setup
@@ -162,7 +162,7 @@ apps/backend/
 │   │   ├── guards/              # AuthGuard / OptionalAuthGuard / RequireAuthGuard
 │   │   ├── rate-limit.config.ts # express-rate-limit configs (per-route)
 │   │   └── request-id.middleware.ts
-│   ├── modules/                 # Business modules (15) — each with:
+│   ├── modules/                 # Business modules (16) — each with:
 │   │   ├── <name>/nest/         #   <name>.module.ts (@Module) + <name>-nest.controller.ts
 │   │   ├── <name>/services/     #   business logic
 │   │   ├── <name>/repositories/ #   Prisma access
@@ -307,4 +307,4 @@ npm run test:coverage      # Coverage report
 
 ---
 
-**Last Updated:** August 22, 2026
+**Last Updated:** December 14, 2026

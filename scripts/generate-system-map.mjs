@@ -46,6 +46,9 @@
  *     fallbacks (`**Status:**`, `**Last Updated:**`, `**Last Update:**`)
  *   - `.github/page-inventory.json`, `.github/component-registry.json`,
  *     `.github/decision-log.json` (optional — handled gracefully when absent)
+ *   - backend API surface: per-domain docs (`apps/backend/docs/api/*.md`) plus
+ *     route slugs from the shared OpenAPI spec
+ *     (`apps/backend/src/shared/docs/openapi.yaml` path keys)
  *   - area-index presence (knowledge-base/README.md, getting-started/README.md,
  *     templates/README.md, archive READMEs, …)
  *   - `.github/copilot-instructions.md`'s `**Last updated:**` — the layer-level
@@ -578,27 +581,49 @@ function collectShared() {
   });
 }
 
+const OPENAPI_SPEC = "apps/backend/src/shared/docs/openapi.yaml";
+
+// Module slugs documented by the shared OpenAPI spec: the path segment right
+// after `/v1/` on each path key (`/v1/tone-gate/drills:` → `tone-gate`,
+// `/v1/health:` → `health`). Non-module slugs (e.g. `pinyin`, `tts`) simply
+// never match a module directory name.
+function openapiModuleSlugs() {
+  if (!exists(OPENAPI_SPEC)) return new Set();
+  const text = fs.readFileSync(path.join(ROOT, OPENAPI_SPEC), "utf-8");
+  const slugs = new Set();
+  for (const line of text.split(/\r?\n/)) {
+    const match = line.match(/^ {2}\/v1\/([^/:{\s]+)(?:\/|:)/);
+    if (match) slugs.add(match[1]);
+  }
+  return slugs;
+}
+
 function collectBackendModules() {
   const base = "apps/backend/src/modules";
   const designMdModules = new Set(parseDesignMdModules());
-  const apiSpecModules = new Set(["auth", "audio", "health"]); // auth.md/tts.md/health.md
+  const apiSpecModules = new Set(["auth", "audio", "health"]); // per-domain docs: auth.md/tts.md/health.md
+  const openapiModules = openapiModuleSlugs();
   return listDirs(path.join(ROOT, base)).map((name) => {
-    const hasApiSpec = apiSpecModules.has(name);
+    const hasPerDomainSpec = apiSpecModules.has(name);
+    const hasSharedSpec = !hasPerDomainSpec && openapiModules.has(name);
+    const hasApiSpec = hasPerDomainSpec || hasSharedSpec;
     const namedInDesign = designMdModules.has(name);
     let cat, flag;
     if (hasApiSpec) {
       cat = CAT.DOCUMENTED;
     } else if (namedInDesign) {
       cat = CAT.PARTIAL;
-      flag = "design.md line + epic docs; no API spec (api/README.md self-declares this)";
+      flag = "design.md line + epic docs; no API spec (per-domain or shared openapi.yaml)";
     } else {
       cat = CAT.UNDOCUMENTED;
     }
-    const doc = hasApiSpec
+    const doc = hasPerDomainSpec
       ? `apps/backend/docs/api/${apiSpecFileFor(name)}`
-      : namedInDesign
-        ? "apps/backend/docs/design.md"
-        : null;
+      : hasSharedSpec
+        ? OPENAPI_SPEC
+        : namedInDesign
+          ? "apps/backend/docs/design.md"
+          : null;
     return {
       unit: name,
       code: true,

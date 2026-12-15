@@ -39,20 +39,21 @@ Central repository for deep-dive concepts, patterns, and reference materials.
 
 ## Backend
 
-| Article                                                                                      | Description                                                 |
-| -------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| [Architecture](./backend/backend-architecture.md)                                            | Modulith Architecture, CORS, error handling                 |
-| [Advanced Patterns](./backend/backend-advanced-patterns.md)                                  | Dependency injection, service patterns                      |
-| [Authentication](./backend/backend-authentication.md)                                        | JWT, refresh tokens, security                               |
-| [API Response Patterns](./backend/api-response-patterns.md)                                  | Consistent API response format                              |
-| [Shared Kernel Layer](./backend/backend-shared-kernel-layer.md)                              | Cross-cutting concerns                                      |
-| [PostgreSQL Setup](./backend/backend-database-postgres.md)                                   | Local PostgreSQL, Prisma migrations                         |
-| [Cloud Database Providers](./backend/backend-database-cloud.md)                              | Connection pooling, Supabase, Railway                       |
-| [SQLite for Local Dev](./backend/backend-database-sqlite.md)                                 | Lightweight alternative                                     |
-| [TypeScript Error Handling](./backend/typescript-error-handling.md)                          | Error types, handling patterns                              |
-| [Character-Level SRS with Reading Context](./backend/character-level-srs-reading-context.md) | Polyphone handling, WordStudyContext pattern                |
-| [Pre-Adaptation Rules](./backend/pre-adaptation-static-dynamic-separation.md)                | Content IDs, version, metadata, file-per-entity, review_log |
-| [Module-Level Containers](./backend/module-level-containers.md)                              | Per-module DI containers vs monolithic composition root     |
+| Article                                                                                      | Description                                                       |
+| -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| [Architecture](./backend/backend-architecture.md)                                            | Modulith Architecture, CORS, error handling                       |
+| [Advanced Patterns](./backend/backend-advanced-patterns.md)                                  | Dependency injection, service patterns                            |
+| [Authentication](./backend/backend-authentication.md)                                        | JWT, refresh tokens, security                                     |
+| [API Response Patterns](./backend/api-response-patterns.md)                                  | Consistent API response format                                    |
+| [Shared Kernel Layer](./backend/backend-shared-kernel-layer.md)                              | Cross-cutting concerns                                            |
+| [PostgreSQL Setup](./backend/backend-database-postgres.md)                                   | Local PostgreSQL, Prisma migrations                               |
+| [Cloud Database Providers](./backend/backend-database-cloud.md)                              | Connection pooling, Supabase, Railway                             |
+| [SQLite for Local Dev](./backend/backend-database-sqlite.md)                                 | Lightweight alternative                                           |
+| [TypeScript Error Handling](./backend/typescript-error-handling.md)                          | Error types, handling patterns                                    |
+| [Character-Level SRS with Reading Context](./backend/character-level-srs-reading-context.md) | Polyphone handling, WordStudyContext pattern                      |
+| [Pre-Adaptation Rules](./backend/pre-adaptation-static-dynamic-separation.md)                | Content IDs, version, metadata, file-per-entity, review_log       |
+| [Module-Level Containers](./backend/module-level-containers.md)                              | Per-module DI containers vs monolithic composition root           |
+| [Neon Dev-Branch DB Verification](./backend/neon-dev-db-verification.md)                     | Hand-written migration + seed-idempotency proof on the dev branch |
 
 ## Learning Theory
 

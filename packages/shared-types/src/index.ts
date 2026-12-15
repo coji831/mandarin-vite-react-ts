@@ -12,11 +12,25 @@ export interface FoundationProgress {
 
 export interface PhaseGate {
   id: string;
+  /**
+   * The learner's chosen path (Story 27-3 / Prisma `PhaseGate.track`):
+   * "fast_casual" | "standard_hsk", or null until the goal router chooses.
+   * Optional additive field so existing fixtures stay valid.
+   */
+  track?: string | null;
   currentPhase: number;
   phase1Passed: boolean;
   phase2Passed: boolean;
   phase3Passed: boolean;
   phase4Unlocked: boolean;
+  /**
+   * Epic 29 — server-side tone-gate pass (BM-3 `tone_gate_passed`).
+   * Optional additive field so `isPhaseGate` and existing fixtures stay
+   * unchanged; guests have no persisted learner row.
+   */
+  toneGatePassed?: boolean;
+  /** ISO timestamp when the tone-gate pass was recorded; null until passed. */
+  toneGatePassedAt?: string | null;
   /**
    * Calibrated guest identity (Story 24-7): present only on the session-local
    * guest gate (`createGuestPhaseGate` → `{currentPhase: 1, isGuest: true}`).

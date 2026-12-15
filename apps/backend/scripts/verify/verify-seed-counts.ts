@@ -1,7 +1,8 @@
 /**
  * @file apps/backend/scripts/verify/verify-seed-counts.ts
- * @description Seed-count gate for Epic 28: verifies the 26 unfiltered table
- *   totals plus the five dataset counts, agrees with content/seed/manifest.json
+ * @description Seed-count gate for Epic 28 (extended by Epic 29 / Story 29.1):
+ *   verifies the 27 unfiltered table totals plus the five dataset counts,
+ *   agrees with content/seed/manifest.json
  *   for the file-representable counts, and exits non-zero on any failure.
  *
  * Database requirement: the CLI queries Prisma, so it runs only against a seeded
@@ -21,7 +22,8 @@
  *
  * Manifest agreement covers the counts a per-file `{ entries, sha256 }` record
  * can carry: pinyin-phonemes.json (59), character-tags.json (100),
- * word-tags.json (200) and grammar-patterns.json (21 total patterns). The two
+ * word-tags.json (200), grammar-patterns.json (21 total patterns) and
+ * tone-gate-drills.json (20 drills, Epic 29 / Story 29.1). The two
  * filtered counts — the HSK 1-2 coverage figure and the 16-of-21 grammar
  * subset — are NOT asserted against the manifest and remain an open
  * implementation question for the architect: the manifest records only
@@ -78,6 +80,7 @@ export const EXPECTED_TABLE_COUNTS: Record<string, number> = {
   Tone: 5,
   PinyinPhoneme: 59,
   TonePair: 6,
+  ToneGateDrill: 20, // Epic 29 / Story 29.1 — 20 inert minimal-pair drills
   ToneRule: 3,
   PinyinSyllable: 2045,
   MeasureWord: 52,
@@ -117,6 +120,7 @@ export const EXPECTED_MANIFEST_ENTRIES: Record<string, number> = {
   "character-tags.json": 100,
   "word-tags.json": 200,
   "grammar-patterns.json": 21,
+  "tone-gate-drills.json": 20,
 };
 
 /**
@@ -277,6 +281,7 @@ async function collectLiveCounts(): Promise<{
       Tone: await prisma.tone.count(),
       PinyinPhoneme: await prisma.pinyinPhoneme.count(),
       TonePair: await prisma.tonePair.count(),
+      ToneGateDrill: await prisma.toneGateDrill.count(),
       ToneRule: await prisma.toneRule.count(),
       PinyinSyllable: await prisma.pinyinSyllable.count(),
       MeasureWord: await prisma.measureWord.count(),
