@@ -1,6 +1,6 @@
 ---
 purpose: "Implementation spec for story 30.4 — guest and session-boundary semantics: session-local guest choice with sign-in handoff, no guest server write, registered read path via GET /v1/progression/phase-gate / usePhaseGate"
-status: in-progress
+status: completed
 last-verified: 2026-12-15
 type: story
 ---
@@ -9,11 +9,11 @@ type: story
 
 > **BR Reference:** [`docs/business-requirements/epic-30-goal-based-router/story-30-4-guest-and-session-boundary-semantics.md`](../../business-requirements/epic-30-goal-based-router/story-30-4-guest-and-session-boundary-semantics.md)
 > **Last Updated:** December 15, 2026
-> **Status:** in-progress — guest storage, handoff service, types and copy landed 2026-12-15
+> **Status:** completed — guest storage, handoff service, types and copy landed 2026-12-15
 > (`e4a73209`); handoff gating, auth return path and key-clear semantics fixed 2026-12-15
 > (`b00fa4d5`); targeted 8 files / 53 tests and frontend full suite 169 files / 1274 tests passed;
-> AC4's registered DB evidence pending (opt-in integration test not executed — no authorized test
-> DB; `.env.local` points at the shared Neon dev branch); migration not applied to Neon
+> AC4's registered DB evidence verified against the Neon dev branch 2026-12-15 (`goal-router.test.ts`
+> 4/4 with `RUN_DB_WRITE_TESTS=1`; migration applied; app-level phase-gate read)
 
 ## Technical Scope
 
@@ -99,8 +99,10 @@ fetch and cache it; `apps/frontend/src/features/` has **16** features including 
   returns to the router.
 - Registered read: `usePhaseGate` → `GET /v1/progression/phase-gate` → `track` (optional, nullable
   in the shared type) plus the goal-router fields; a single fetch.
-- AC4 evidence: registered learners only (DB integration test — pending, not executed); guest
-  evidence is the local persistence test.
+- AC4 evidence: registered learners (DB integration test passed 4/4 against the Neon dev branch
+  2026-12-15 — the committed track + goal fields persist on `PhaseGate` and the switch appears in
+  `LearnerTrackHistory` with `source = "goal_router"`; the app-level `ProgressionService` read
+  returns the full row); guest evidence is the local persistence test.
 
 ## Architecture Integration
 
@@ -166,26 +168,26 @@ with the closed union.
 
 Verification (2026-12-15):
 
-| Check                                                                                               | Result                                                                                                                                                                                   |
-| --------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Frontend targeted tests (8 files)                                                                   | 8 files / 53 tests passed (engineer gate after fix, 2026-12-15)                                                                                                                          |
-| Frontend full suite (`npm test --workspace=@mandarin/frontend`)                                     | 169 files / 1274 tests passed (engineer gate after fix, 2026-12-15)                                                                                                                      |
-| Guest commit writes local storage only; no API POST, no history row                                 | pass — `goalRouterStorage.test.ts` + `goalRouterService.test.ts`; wizard RTL integration test (guest commit → 0 POSTs, key written)                                                      |
-| Session-boundary persistence of the guest choice + label copy                                       | pass — storage "survives a session boundary" test; `copy.test.ts` pins `GUEST_SAVED_LABEL` + `GuestUpsell` copy; wizard RTL renders both                                                 |
-| Sign-in handoff persists and clears local value                                                     | pass — `persistGuestGoalChoice` clears after success and keeps on failure; `goalRouterService.test.ts` + wizard RTL handoff retry test; `useGoalRouter.test.tsx` covers the retry target |
-| Handoff gated on draft match; edited draft commits normally; key cleared after any successful write | pass — `useGoalRouter.test.tsx` (edited draft POSTed, local key cleared) + wizard integration test; `handoffChoice` is `null` after an edit                                              |
-| Authenticated return with matching local choice lands on step 4                                     | pass — `useGoalRouter.test.tsx` (`step === 4`, handoff choice present) + wizard RTL immediate-handoff test                                                                               |
-| GuestUpsell forwards router state; register returns to goal router                                  | pass — `GuestUpsell.test.tsx` (state forwarding) + `RegisterPage.test.tsx` (`from: /learn/goal-router`); wizard RTL register return path                                                 |
-| Registered read via `usePhaseGate` / phase-gate API (single fetch)                                  | pass — `usePhaseGate.test.tsx` + `phaseGateService.test.ts` goal-field coverage                                                                                                          |
-| AC4 DB integration test (opt-in `RUN_DB_WRITE_TESTS=1`)                                             | **not executed** — no authorized test DB; `.env.local` points at the shared Neon dev branch; migration not applied to Neon; pending                                                      |
+| Check                                                                                               | Result                                                                                                                                                                                                                                                                                                                           |
+| --------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Frontend targeted tests (8 files)                                                                   | 8 files / 53 tests passed (engineer gate after fix, 2026-12-15)                                                                                                                                                                                                                                                                  |
+| Frontend full suite (`npm test --workspace=@mandarin/frontend`)                                     | 169 files / 1274 tests passed (engineer gate after fix, 2026-12-15)                                                                                                                                                                                                                                                              |
+| Guest commit writes local storage only; no API POST, no history row                                 | pass — `goalRouterStorage.test.ts` + `goalRouterService.test.ts`; wizard RTL integration test (guest commit → 0 POSTs, key written)                                                                                                                                                                                              |
+| Session-boundary persistence of the guest choice + label copy                                       | pass — storage "survives a session boundary" test; `copy.test.ts` pins `GUEST_SAVED_LABEL` + `GuestUpsell` copy; wizard RTL renders both                                                                                                                                                                                         |
+| Sign-in handoff persists and clears local value                                                     | pass — `persistGuestGoalChoice` clears after success and keeps on failure; `goalRouterService.test.ts` + wizard RTL handoff retry test; `useGoalRouter.test.tsx` covers the retry target                                                                                                                                         |
+| Handoff gated on draft match; edited draft commits normally; key cleared after any successful write | pass — `useGoalRouter.test.tsx` (edited draft POSTed, local key cleared) + wizard integration test; `handoffChoice` is `null` after an edit                                                                                                                                                                                      |
+| Authenticated return with matching local choice lands on step 4                                     | pass — `useGoalRouter.test.tsx` (`step === 4`, handoff choice present) + wizard RTL immediate-handoff test                                                                                                                                                                                                                       |
+| GuestUpsell forwards router state; register returns to goal router                                  | pass — `GuestUpsell.test.tsx` (state forwarding) + `RegisterPage.test.tsx` (`from: /learn/goal-router`); wizard RTL register return path                                                                                                                                                                                         |
+| Registered read via `usePhaseGate` / phase-gate API (single fetch)                                  | pass — `usePhaseGate.test.tsx` + `phaseGateService.test.ts` goal-field coverage                                                                                                                                                                                                                                                  |
+| AC4 DB integration test (opt-in `RUN_DB_WRITE_TESTS=1`)                                             | **passed 4/4** on the Neon dev branch 2026-12-15 — `goal-router.test.ts` proves the committed track + goal fields persist on `PhaseGate` and the choice appears in `LearnerTrackHistory` with `source = "goal_router"`; app-level `ProgressionService.getOrCreatePhaseGate` read returns the full row; synthetic rows cleaned up |
 
 ## Implementation Status
 
-- **Status**: in-progress — implementation landed 2026-12-15 (`e4a73209`); handoff gating, auth
+- **Status**: completed — implementation landed 2026-12-15 (`e4a73209`); handoff gating, auth
   return path and key-clear semantics fixed 2026-12-15 (`b00fa4d5`); guest storage, handoff, copy
   and read path tests pass (targeted 8 files / 53 tests; full suite 169 files / 1274 tests); AC4's
-  registered-learner DB evidence is pending (opt-in integration test not executed — no authorized
-  test DB; migration not applied to Neon).
+  registered-learner DB evidence verified against the Neon dev branch 2026-12-15 (`goal-router.test.ts`
+  4/4 with `RUN_DB_WRITE_TESTS=1`; migration applied; app-level phase-gate read).
 - **PR**: TBD
 - **Merge Date**: TBD
 - **Key Commit**: e4a73209 — `feat(story-30-4): add goal-router guest storage and handoff semantics`
