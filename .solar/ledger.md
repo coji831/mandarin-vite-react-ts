@@ -182,3 +182,16 @@ verdict: PR OPEN (draft #72) - Epic 30 NOT CLOSED (M1 30-0..30-4 completed; 30-5
 | 3 | pr + ledger   | pushed `3283a879`; PR #72 body updated concisely (M1 complete 30-0..30-5, 30-5 completed via re-slice; M2 blocked; AC3 unticked; NOT CLOSED); ledger committed |
 
 verdict: APPROVED - Epic 30 M1 complete (30-0..30-5 completed, 30-2..30-4 DB-verified); M2 30-6..30-8 planned/blocked on Epics 35/38 and Story 29-6 -> 29-3/29-5 -> 34 -> 31 -> Q11; PR #72 draft open, NOT CLOSED.
+
+## 2026-12-15 22:33 - epic - Epic 27-30 forward-blocked scope reconciliation (docs)
+
+| # | link          | result                                                                                                  |
+| - | ------------- | ------------------------------------------------------------------------------------------------------- |
+| 1 | investigator  | audit of epics 27-30: forward-blocked ACs/epic items (27-7/epic AC4 -> 36; 29-2 AC4 -> 29-3; 29-4/29-6/30-2/30-6/30-7), closure cycles (29 AC1 vs 35/38), stale Blocks/dependency lines, missing carry-forward receivers, unchecked vs verified ticks |
+| 2 | docs-writer   | `854aa426` 65 files: re-sliced 27-7/epic-27 AC4 -> Epic 36, 29-2 AC4/29-4 AC2/AC3 -> 29-3/35/38, 29-4 completed for delivered scope, 29-6 ACs for 30-7 + Epic 31 obligation, 30-2 AC4 preview clause -> 35/38, closed epics 27/28/30 kept closed, missing receiving sections (EXP-01, 29, 31, 34, 35, 38, 46), dependency lines, roadmap, stale refs; doc checks green |
+| 3 | code-reviewer | REJECTED: 3 high, 6 medium, 3 low (epic-42 old numbering, epic-27 AC1 tick, epic-29 counts, stale line refs, planning index 25-40->25-49) |
+| 4 | docs-writer   | `d25442b3` fixed 12; `42135bb0` fixed residual stale refs across epics 27-30 (30 files); `9b01640d` fixed Epic 30 measured-state rows + Epic 29 truth-check date lines; doc checks captured (`logs/docs-reconcile*`) |
+| 5 | code-reviewer | APPROVED - 0 high, 0 medium, 1 low doc-check provenance (checks re-captured for `9b01640d`) |
+| 6 | push+PR       | pushed `6225fe14..9b01640d` to PR #72; PR body updated concisely with reconciliation note; checks for HEAD exit 0 (format, doc-links 128/128, system-map); ledger committed |
+
+verdict: APPROVED - Epic 27-30 forward-blocked scope reconciled (closed epics 27/28/30 kept closed with scope-move records; Epic 29 in-progress/NOT CLOSED with 29-4 completed for delivered scope); PR #72 draft open.
