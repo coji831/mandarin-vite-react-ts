@@ -11,7 +11,8 @@ type: story
 > **Last Updated:** December 15, 2026
 > **Status:** planned — M2; blocked on Epics 35/38 exposing preview providers; Q9 approved 2026-12-15
 > (option B1 — loop-owned preview provider seam, real sample in M2, never a fabricated preview); M2
-> remains blocked (Q8)
+> remains blocked (Q8). Owns the M2 real-preview clause formerly bundled in Story 30.5 AC9
+> (re-slice 2026-12-15; AC3) — no AC ticked.
 
 ## Technical Scope
 
@@ -20,6 +21,13 @@ The preview-both-loops contract and endpoint: `LoopPreview` types, a proposed re
 | null }`, consumption of the Epics 35/38 preview providers, the real-sample render in the wizard's
 preview step, and the preview-does-not-commit tests (AC3). Epic 30 never computes composition; M1's
 provider seam composes to an honest `EmptyState` when a provider returns null.
+
+**Ownership note (2026-12-15 re-slice):** the M2 real-preview clause formerly bundled into Story 30.5
+AC9 is owned by this story (AC3 — the preview step renders a real sample of both loops from the
+providers; a null provider renders the honest `EmptyState`). Story 30.5 is `completed` 2026-12-15
+with AC9 refined to its verified M1-scope guarantee (no guard, no `/learn/tone-gate` link); see the
+BR [`story-30-5-goal-router-wizard-surface.md`](../../business-requirements/epic-30-goal-based-router/story-30-5-goal-router-wizard-surface.md).
+Status stays `planned` and no AC is ticked.
 
 Measured 2026-12-15: no preview/sample/loop endpoint exists in `ROUTE_PATTERNS`; Epic 28 is
 dataset-only (`UI: none`, `docs/planning/epics/epic-28.md:97`) and records no preview; Epics 35/38 are
@@ -37,7 +45,11 @@ whose M1 `useLoopPreviews` seam returns both previews as `null` (honest `EmptySt
   implementation
 - `apps/backend/src/shared/docs/openapi.yaml` — update: document the preview endpoint
 - `apps/frontend/src/features/goal-router/hooks/useLoopPreviews.ts` — update: replace the M1 null
-  seam with the real provider fetch; preview step renders the real sample / honest `EmptyState`
+  seam with the real provider fetch; preview step renders the real sample / honest `EmptyState`.
+  _(Ownership note 2026-12-15 re-slice: this is the real-preview clause formerly bundled in Story
+  30.5 AC9; it is owned here — AC3 — and cross-links [Story 30.5](story-30-5-goal-router-wizard-surface.md).)_
+- `apps/frontend/src/features/goal-router/components/GoalRouterPreviewStep.tsx` — update: render the
+  real sample when a provider returns content, honest `EmptyState` when null
 - integration + RTL tests (preview-does-not-commit, commit-once) — **NEW/update**
 
 ## Implementation Details

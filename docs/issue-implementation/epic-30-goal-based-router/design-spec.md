@@ -12,12 +12,14 @@ audience: agents
 > ACs 1–4 ([`epic-30.md`](../../planning/epics/epic-30.md)) + investigator findings (2026-12-15) +
 > architect plan and design brief (2026-12-15).
 > **BR Reference:** [`docs/business-requirements/epic-30-goal-based-router/README.md`](../../business-requirements/epic-30-goal-based-router/README.md)
-> **Status:** in-progress — Slice 0 (docs) completed 2026-12-15; M1 (30-1…30-5) implementation landed
-> 2026-12-15 (30-1…30-4 `completed` — 30-2…30-4 DB-verified on the Neon dev branch 2026-12-15; 30-5
-> `in-progress` — M2 AC pending); M2 (30-6…30-8) blocked on Epics 35/38 and Story 29-6. **12 owner
+> **Status:** in-progress — Slice 0 (docs) completed 2026-12-15; M1 (30-0…30-5) `completed`
+> 2026-12-15 (30-2…30-4 DB-verified on the Neon dev branch 2026-12-15; 30-5 `completed` 2026-12-15
+> after the AC9 re-slice — its former M2 additions are owned by 30.6/30.7); M2 (30-6…30-8) blocked
+> on Epics 35/38 and Story 29-6. **12 owner
 > decisions are APPROVED (2026-12-15, owner approved the recommended default — owner: "approve with
 > the recommendation").** Phase 2 design gate owner-approved 2026-12-15 (see the "Phase 2 design
-> gate — component set and states" section at the end).
+> gate — component set and states" section at the end). Epic 30 is **NOT CLOSED** (AC3 M2-gated;
+> 30-6…30-8 unbuilt).
 
 ---
 
@@ -96,8 +98,8 @@ Status stays `ratified`; `last-verified` bumped to 2026-12-15.
   decisions recorded and approved 2026-12-15 with the recommended defaults. Docs only; no production
   code.
 
-**Slice 1 — M1 Router engine, commit path and wizard surface (landed 2026-12-15 — Q8 approved
-2026-12-15; 30-1…30-4 completed, 30.5 in-progress):**
+**Slice 1 — M1 Router engine, commit path and wizard surface (COMPLETED 2026-12-15 — Q8 approved
+2026-12-15; 30-0…30-5 completed):**
 
 - **30.1** — COMPLETED 2026-12-15 (`610cd825`) — decision matrix, option constants, timeline → hours
   table, `decideGoal`, validation in one pure shared module; shared types; exhaustive 36-row table
@@ -116,12 +118,16 @@ Status stays `ratified`; `last-verified` bumped to 2026-12-15.
 - **30.4** — COMPLETED 2026-12-15 (`e4a73209`, fix `b00fa4d5`) — guest session-local choice +
   sign-in handoff; registered read path via `GET /v1/progression/phase-gate` / `usePhaseGate`
   (Q5 approved 2026-12-15, option (a)). AC4 DB evidence verified on the Neon dev branch 2026-12-15.
-- **30.5** — IN PROGRESS 2026-12-15 (`1c384706`, fix `f5582d20`) — `/learn/goal-router` route +
+- **30.5** — COMPLETED 2026-12-15 (`1c384706`, fix `f5582d20`) — `/learn/goal-router` route +
   page-inventory entry + `paths.ts`; wizard archetype, focus, wizard measure; four steps;
   shared-component stories only; RTL + a11y state matrix; `ProgressBar` + step text; preview step
   wired to the provider seam with an honest `EmptyState`; commit CTA → API; guest `GuestUpsell`
-  (Q7/Q8 approved 2026-12-15); preview real sample blocked on 30.6; post-gate link blocked on 30.7;
-  browser capture pending Story 30.8.
+  (Q7/Q8 approved 2026-12-15). **Re-slice (2026-12-15):** AC9 originally bundled M2 work blocked on
+  Epics 35/38 and Story 29-6; per owner direction the M2 additions stay in the stories that own
+  them (30.6 AC3 real preview sample; 30.7 AC1/AC3 `/learn/tone-gate` link + no guard) and AC9 was
+  refined to the verified M1-scope guarantee (no router guard, no `/learn/tone-gate` link in M1)
+  and ticked; AC1–AC9 verified. Planning lesson: a story AC must not bundle blocked work already
+  owned by successor stories — move it to the owner story. Browser capture pending Story 30.8.
 
 **Slice 2 — M2 Blocked slice (preview, gate integration, verification — Q8 approved 2026-12-15:
 30-6…30-8 remain blocked on Epics 35/38 and Story 29-6, and 29-3/29-5 → 34 → 31 → Q11):**
@@ -145,6 +151,14 @@ Status stays `ratified`; `last-verified` bumped to 2026-12-15.
 | **AC2 — "not sure" → Standard HSK, labelled changeable, intent written**               | 30.1, 30.2, 30.3, 30.5, 30.8 | Green in M1.                                                                        |
 | **AC3 — preview renders a real sample of both loops, returns without writing `track`** | 30.5, 30.6, 30.8             | **Blocked M2 on Epics 35/38.** Do not claim AC3 with fake content.                  |
 | **AC4 — chosen track survives a session boundary, appears in switch history**          | 30.2, 30.3, 30.4, 30.5, 30.8 | Green in M1 for registered learners; DB-verified on the Neon dev branch 2026-12-15. |
+
+**Re-slice note (2026-12-15):** Story 30.5 is `COMPLETED` (M1) — its AC9 was refined to the verified
+M1-scope guarantee (the router is not guarded and no `/learn/tone-gate` link is rendered in M1) and
+ticked; the M2 additions formerly bundled there are owned by the successor stories — 30.6 AC3 (real
+preview sample of both loops from the providers; null provider → honest `EmptyState`) and 30.7
+AC1/AC3 (router links to `/learn/tone-gate` when unpassed; gate pass CTA links to
+`/learn/goal-router` when `track` is null; no guard). 30.6 and 30.7 stay `PLANNED`, M2-blocked on
+Epics 35/38 and Story 29-6 respectively; Epic AC3 remains M2-gated and Epic 30 is NOT CLOSED.
 
 ## Design Brief (Product → UIUX Designer handoff)
 

@@ -1,6 +1,6 @@
 ---
-purpose: "Story 30.5 — the goal-router wizard surface at /learn/goal-router: wizard/focus, Step N of 4, three questions, not-sure option, certification-gated syllabus field, preview/confirm; 18-component approved pool (12 rendered), shared-component stories only"
-status: in-progress
+purpose: "Story 30.5 — the goal-router wizard surface at /learn/goal-router: wizard/focus, Step N of 4, three questions, not-sure option, certification-gated syllabus field, preview/confirm; 18-component approved pool (12 rendered), shared-component stories only; M1 completed 2026-12-15 after the AC9 re-slice (M2 additions owned by 30.6/30.7)"
+status: completed
 last-verified: 2026-12-15
 type: story
 ---
@@ -40,8 +40,19 @@ no spine `Stepper` (not re-exported by the shared barrel and not in the registry
 registration, no new loop-preview component. Shared-component stories only (no page/feature story);
 the surface state matrix is covered by RTL integration + a11y tests. The preview step is wired to the
 provider seam (`useLoopPreviews`, M1 null) and renders an honest `EmptyState` — never a fabricated
-sample. The surface is M1-delivered (in-progress; AC9 M2 unticked); the real preview sample (30.6)
-and the post-gate link (30.7) are M2.
+sample. The surface is M1-delivered and **completed 2026-12-15**; the real preview sample (30.6)
+and the post-gate link (30.7) are owned by the successor stories.
+
+**Re-slice note (2026-12-15).** AC9 originally bundled M2 work that cannot be completed in this
+story — real preview content (blocked on Epics 35/38) and the `/learn/tone-gate` link (blocked on
+Story 29-6) — even though both additions are already owned by successor stories: 30.6 AC3 (real
+preview sample of both loops from the providers; null provider → honest `EmptyState`) and 30.7
+AC1/AC3 (router links to `/learn/tone-gate` when unpassed; no guard). Per owner direction
+(2026-12-15) the M2 additions stay in the stories that own them; AC9 was refined to its verified
+M1-scope guarantee — the router is not guarded and no `/learn/tone-gate` link is rendered in M1 —
+and ticked. Planning correction recorded: a story AC must not bundle blocked work already owned by
+successor stories; move it to the owner story. The earlier dated record is kept below in
+`## Implementation Status` (not erased).
 
 ## Acceptance Criteria
 
@@ -105,11 +116,16 @@ and the post-gate link (30.7) are M2.
       `design-audit:foundation` PASS, `design-audit` identical to pre-change baseline (0 new).
       Browser screenshot capture of the running app remains for the Story 30.8 verification
       artifact.
-- [ ] M2 additions wired when unblocked: real preview content (30.6) and the `/learn/tone-gate` link
-      (30.7); the router itself is not guarded. _Verify: follow-up stories._ **2026-12-15
-      (partial):** no router guard and no `/learn/tone-gate` link landed in M1 (route renders for
-      guests regardless of `toneGatePassed`; RTL test passes); the real preview (30.6) and gate link
-      (30.7) remain M2 and unticked.
+- [x] The router is not guarded and no `/learn/tone-gate` link is rendered in M1; the M2 additions
+      (real preview content and the `/learn/tone-gate` link) are owned by Stories 30.6 and 30.7
+      respectively. _Verify: route/RTL test + code grep._ **2026-12-15, re-slice:**
+      verified — no `RequireToneGateGuard` on `/learn/goal-router` and no redirect on
+      `toneGatePassed` (`LearnRoutes.goalRouter.test.tsx` renders the route for guest and
+      registered with no guard; wizard RTL test "renders for a guest even when toneGatePassed and
+      shows no tone-gate link" in `GoalRouterWizard.integration.test.tsx`);
+      `features/goal-router/` renders no `/learn/tone-gate` link and `paths.ts` has no
+      `learn_tone_gate` constant; real preview content → Story 30.6 AC3; `/learn/tone-gate` link
+      and no-guard wiring → Story 30.7 AC1/AC3 (both `planned`, M2).
 
 ## Business Rules
 
@@ -126,9 +142,10 @@ and the post-gate link (30.7) are M2.
    the draft matches the device-local guest choice; edited answers are a normal registered write;
    the device-local key is cleared after any successful server write; the register CTA returns to
    `/learn/goal-router` (`GuestUpsell` forwards optional router `state`).
-7. **Gated.** M1 (this story) is unblocked for implementation (Q8 approved 2026-12-15); the real
-   preview sample is blocked on Epics 35/38 (30.6); the post-gate link is blocked on Story 29-6
-   (30.7, with 29-3/29-5 → 34 → 31 → Q11).
+7. **Gated.** M1 (this story) is unblocked for implementation (Q8 approved 2026-12-15) and
+   `completed` 2026-12-15; the real preview sample is blocked on Epics 35/38 and owned by Story
+   30.6; the post-gate link is blocked on Story 29-6 (29-3/29-5 → 34 → 31 → Q11) and owned by
+   Story 30.7 — neither M2 addition belongs to this story (re-slice 2026-12-15).
 
 ## Related Issues
 
@@ -143,15 +160,20 @@ and the post-gate link (30.7) are M2.
 
 ## Implementation Status
 
-- **Status**: in-progress — M1 wizard surface landed at `/learn/goal-router` 2026-12-15
+- **Status**: completed — M1 wizard surface landed at `/learn/goal-router` 2026-12-15
   (`1c384706`); handoff/return-path fixes and hook tests 2026-12-15 (`b00fa4d5`, `f5582d20`); design
   gate owner-approved 2026-12-15; AC1–AC8 verified by code/tests (targeted 8 files / 53 tests;
   frontend full suite 169 files / 1274 tests passed; page-inventory/registry-stories/design checks
-  pass); AC9 (M2 preview content + gate link) remains unticked; design-gate post-implementation
-  browser capture of `/learn/goal-router` remains pending for Story 30.8;
-  `apps/frontend/src/features/goal-router/docs/design.md` does not exist. M1 dependencies verified:
-  30-2…30-4 `completed` and DB-verified on the Neon dev branch 2026-12-15; 30-5 stays `in-progress`
-  for AC9 (M2) and the browser capture
+  pass). **Prior dated record (2026-12-15, before the re-slice):** "AC9 (M2 preview content + gate
+  link) remains unticked … 30-5 stays `in-progress` for AC9 (M2) and the browser capture." **Re-slice
+  (2026-12-15):** per owner direction the M2 additions were moved to the stories that own them
+  (30.6 AC3 real preview sample; 30.7 AC1/AC3 `/learn/tone-gate` link + no guard), and AC9 was
+  refined to its verified M1-scope guarantee (no router guard; no `/learn/tone-gate` link in M1)
+  and ticked. AC1–AC9 are verified; this story is `completed`. The design-gate
+  post-implementation browser capture of `/learn/goal-router` remains pending for Story 30.8
+  (verification artifact, not a 30-5 AC); `apps/frontend/src/features/goal-router/docs/design.md`
+  does not exist. M1 dependencies verified: 30-2…30-4 `completed` and DB-verified on the Neon dev
+  branch 2026-12-15
 - **PR**: TBD
 - **Merge Date**: TBD
 - **Key Commit**: 1c384706 — `feat(story-30-5): add goal-router wizard surface`
