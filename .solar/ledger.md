@@ -159,3 +159,16 @@ verdict: APPROVED - Epic 30 M1 (30-1 completed; 30-2..30-5 in-progress pending D
 | 4 | docs-writer      | `bb43547a` fixed both low findings (index row says 30-2..30-4 DB-verified; OpenAPI refs updated to current `:141`/`:820`/`:835`/`:868`, historical baseline labeled); doc checks green |
 
 verdict: APPROVED - Epic 30 M1 30-1..30-4 completed and DB-verified; 30-5 in-progress (browser capture / M2 AC9); 30-6..30-8 blocked on Epics 35/38 and Story 29-6; Epic 30 NOT CLOSED; branch `epic-30-goal-based-router`, not pushed.
+
+## 2026-12-15 21:27 - epic - Epic 30 Phase 5 close playbook + Phase 6 ship PR
+
+| # | link          | result                                                                                                  |
+| - | ------------- | ------------------------------------------------------------------------------------------------------- |
+| 1 | tier2 gates   | run at `5e98b7cd`: 25/27 green (test:full 253/2135, test-storybook 40/158, registry 39, page-inventory 21/19/2, system-map, doc-links 128/128, build, lint 0 err, design:lint, design-audit:foundation 0/665, parity, closure, content validators, commit-message 19/19); 2 pre-existing reds: design-audit full 271/394/665 (KF-006), check:load exit 1 KF-009 (skill 8,440 B > 6,700 B) |
+| 2 | docs-writer   | `95e21b0f` Phase 5 close-readiness NOT CLOSED, Phase 5 surface audit by name, KB `docs/knowledge-base/practices/single-source-decision-matrix.md`, carry-forward `Incoming from Epic 30` in 35/38/40/41/37, known-failures updates, system map regenerated (17 modules / 16 features / 21 pages) |
+| 3 | code-reviewer | REJECTED: 0 high, 2 medium (Tier 2 logs provenance; false all-dates claim), 3 low |
+| 4 | logs + docs   | Tier 2 raw outputs captured to `logs/gate-*-20261215-214*.log` (13 gates); `a502f166` fixed 5 findings (provenance table, secret-inventory claim narrowed, KF-001/002 resolved, rows 11/12 N/A, epic-30 past tense + 41); `92896df5` fixed 2 LOW provenance nits; doc checks green |
+| 5 | code-reviewer | APPROVED - 5/5 prior findings PASS, 0 high, 0 medium, 2 low fixed (`92896df5`) |
+| 6 | ship-pr       | pushed `epic-30-goal-based-router` (22 commits ahead of origin/main); draft PR #72 `EPIC-30: Goal-Based Router (M1 slice)` against `main` with template filled verbatim, honest NOT CLOSED state, Tier 2 table + DB evidence; CI not yet observed green |
+
+verdict: PR OPEN (draft #72) - Epic 30 NOT CLOSED (M1 30-0..30-4 completed; 30-5 in-progress; M2 30-6..30-8 blocked on Epics 35/38 and Story 29-6 -> 29-3/29-5 -> 34 -> 31 -> Q11); await CI + owner merge decision.
