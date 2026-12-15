@@ -172,3 +172,13 @@ verdict: APPROVED - Epic 30 M1 30-1..30-4 completed and DB-verified; 30-5 in-pro
 | 6 | ship-pr       | pushed `epic-30-goal-based-router` (22 commits ahead of origin/main); draft PR #72 `EPIC-30: Goal-Based Router (M1 slice)` against `main` with template filled verbatim, honest NOT CLOSED state, Tier 2 table + DB evidence; CI not yet observed green |
 
 verdict: PR OPEN (draft #72) - Epic 30 NOT CLOSED (M1 30-0..30-4 completed; 30-5 in-progress; M2 30-6..30-8 blocked on Epics 35/38 and Story 29-6 -> 29-3/29-5 -> 34 -> 31 -> Q11); await CI + owner merge decision.
+
+## 2026-12-15 22:05 - epic - re-slice Story 30-5 AC9 M2 clause into 30-6/30-7; close M1 stories
+
+| # | link          | result                                                                                                  |
+| - | ------------- | ------------------------------------------------------------------------------------------------------- |
+| 1 | docs-writer   | `3283a879` re-sliced 30-5 AC9: M2 additions (real preview, /learn/tone-gate link) moved to 30-6/30-7 which already own them; AC9 now verified M1 guarantee (no router guard, no gate link in M1); 30-5 -> completed; planning-lesson record added; epic/index/design-spec/epic-30/30-6/30-7/30-8 docs updated; doc checks green |
+| 2 | code-reviewer | APPROVED - 0 high, 0 medium, 2 low (measured-state snapshot label; M1 30-0..30-5 shorthand) |
+| 3 | pr + ledger   | pushed `3283a879`; PR #72 body updated concisely (M1 complete 30-0..30-5, 30-5 completed via re-slice; M2 blocked; AC3 unticked; NOT CLOSED); ledger committed |
+
+verdict: APPROVED - Epic 30 M1 complete (30-0..30-5 completed, 30-2..30-4 DB-verified); M2 30-6..30-8 planned/blocked on Epics 35/38 and Story 29-6 -> 29-3/29-5 -> 34 -> 31 -> Q11; PR #72 draft open, NOT CLOSED.
