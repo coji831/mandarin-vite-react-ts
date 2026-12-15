@@ -120,3 +120,15 @@ verdict: PR OPEN (draft #71) - Epic 29 still NOT CLOSED (blocked on 34 -> 31 -> 
 | 6 | code-reviewer | APPROVED - 7/7 prior findings PASS, 0 regressions, 1 non-blocking LOW wording nit |
 
 verdict: APPROVED - Epic 30 doc pack (BR + IMP + design spec, epic premise corrections, M1/M2 slice) truth-checked and complete; 12 owner decisions pending; no commit made (commit gate closed).
+
+## 2026-12-15 19:32 - epic - Epic 30 owner approval, docs commit, implement playbook start (M1)
+
+| # | link          | result                                                                                                  |
+| - | ------------- | ------------------------------------------------------------------------------------------------------- |
+| 1 | docs-writer   | recorded all 12 owner decisions APPROVED 2026-12-15 with recommended defaults across epic-30.md + BR/impl packs; code-reviewer 3 findings (citation drift after line shift) fixed and APPROVED (0 violations) |
+| 2 | commit        | branch `epic-30-goal-based-router` from `origin/main` (`9c67fda2`, PR #71 merged); docs commit `d4ea6701` (26 files, 68-char subject); check:commit-message exit 0; not pushed |
+| 3 | investigator  | implementation ground truth for 30-1..30-5 (shared-constants/types, PhaseGate migration/OpenAPI, Nest module/auth/route parity tests, guest storage, wizard page anatomy + FoundationsPage exemplar) |
+| 4 | architect     | M1 implementation plan: 30-1..30-5 sequence, contracts pinned (matrix/36-cell, PhaseGate columns, setTrack goal payload + goal_router source, endpoints/validation, guest semantics, /learn/goal-router, ProgressBar + honest preview EmptyState); design handoff brief |
+| 5 | uiux-designer | Story 30-5 design gate: 18-component registry set, full state matrix + copy + a11y/focus rules, per-step wireframes, shared-component stories only (0 additions), no fake preview, no router guard; STATUS: AWAITING User Preview Gate |
+
+verdict: PAUSED - awaiting owner approval at the User Preview Gate before engineers implement M1 (30-1..30-5); M2 (30-6..30-8) blocked on Epics 35/38 and Story 29-6.
