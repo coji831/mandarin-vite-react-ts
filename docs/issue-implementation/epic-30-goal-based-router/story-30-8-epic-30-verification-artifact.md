@@ -11,7 +11,8 @@ type: story
 > **Last Updated:** December 15, 2026
 > **Status:** planned — partially M1, fully M2 (Q8 approved 2026-12-15: M1 30-1…30-5 unblocked for
 > implementation; M2 30-6…30-8 remains blocked on Epics 35/38 and Story 29-6, and 29-3/29-5 → 34 →
-> 31 → Q11)
+> 31 → Q11); M1 30-0…30-5 are now `completed` (30-5 after the 2026-12-15 AC9 re-slice — its former
+> M2 additions are owned by 30.6/30.7)
 
 ## Technical Scope
 
@@ -23,8 +24,9 @@ after the evidence runs — never pre-filled with claimed passes.
 
 Measured 2026-12-15: `verification-artifacts/` holds per-epic artifact files (e.g.
 `epic-27-lexical-mastery-spine.md`, `epic-28-hsk-dataset.md`); no Epic 30 artifact exists yet.
-Slice 0 (30.0 docs) landed 2026-12-15; M1 (30.1–30.5) landed 2026-12-15 (30-1…30-4 completed,
-30-2…30-4 DB-verified on the Neon dev branch 2026-12-15; 30-5 in-progress); M2 (30.6, 30.7) is
+Slice 0 (30.0 docs) landed 2026-12-15; M1 (30.1–30.5) landed 2026-12-15 (30-0…30-5 completed,
+30-2…30-4 DB-verified on the Neon dev branch 2026-12-15; 30-5 `completed` after the 2026-12-15
+AC9 re-slice — its former M2 additions are owned by 30.6/30.7); M2 (30.6, 30.7) is
 blocked. The M1 evidence sources exist (36-row matrix test, backend unit suite, frontend RTL/a11y
 suite, and the opt-in DB integration tests run on the Neon dev branch 2026-12-15: `goal-router.test.ts`
 4/4, `learner-track.test.ts` 1/1, progression parity 41/41).

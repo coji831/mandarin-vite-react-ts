@@ -33,6 +33,16 @@ pass state) are blocked on 34 → 31 → Q11. The gate's status read exists:
 with no guard and no `/learn/tone-gate` link. This story is **M2, blocked on Story 29-6** (and real
 pass state from 29-3/29-5).
 
+**Ownership note (2026-12-15 re-slice).** The M2 `/learn/tone-gate` link and no-guard clause formerly
+bundled into Story 30.5 AC9 is owned by this story: AC1 ("when Story 29-6 lands `/learn/tone-gate`,
+the router surface links to it when the gate is unpassed; the gate pass CTA links to
+`/learn/goal-router` when `track` is null") and AC3 ("the router is not guarded and does not
+redirect on `toneGatePassed`"). Story 30.5 was marked `completed` 2026-12-15 with AC9 refined to
+its verified M1-scope guarantee (no router guard, no `/learn/tone-gate` link rendered in M1), and
+cross-links here; see
+[Story 30.5](story-30-5-goal-router-wizard-surface.md). Status stays `planned` — blocked on Story
+29-6; no AC is ticked.
+
 ## Acceptance Criteria
 
 - [ ] When Story 29-6 lands `/learn/tone-gate`, the router surface links to it when the gate is
@@ -65,7 +75,7 @@ pass state from 29-3/29-5).
 ## Related Issues
 
 - **Epic 30: Goal-Based Router** _(link to [`README.md`](README.md))_ (Parent)
-- **Story 30.5: Goal-Router Wizard Surface** _(link to [`story-30-5-goal-router-wizard-surface.md`](story-30-5-goal-router-wizard-surface.md))_ (Predecessor — the surface being wired)
+- **Story 30.5: Goal-Router Wizard Surface** _(link to [`story-30-5-goal-router-wizard-surface.md`](story-30-5-goal-router-wizard-surface.md))_ (Predecessor — the surface being wired; its former AC9 M2 gate-link/no-guard clause is owned here, re-slice 2026-12-15)
 - **Implementation 30.7** _(link to [`../../issue-implementation/epic-30-goal-based-router/story-30-7-post-gate-flow-wiring.md`](../../issue-implementation/epic-30-goal-based-router/story-30-7-post-gate-flow-wiring.md))_ (Mirrored implementation record)
 - **Story 29.6: Gate Wizard Surface** _(link to [`../epic-29-shared-pinyin-tone-gate/story-29-6-wizard-surface.md`](../epic-29-shared-pinyin-tone-gate/story-29-6-wizard-surface.md))_ (Dependency — `/learn/tone-gate`)
 - **Epic 29: Shared Pinyin & Tone Gate** _(link to [`../epic-29-shared-pinyin-tone-gate/README.md`](../epic-29-shared-pinyin-tone-gate/README.md))_ (Dependency — gate substrate and status endpoint)
@@ -75,8 +85,10 @@ pass state from 29-3/29-5).
 ## Implementation Status
 
 - **Status**: planned — M2; blocked on Story 29-6 (and 29-3/29-5 → 34 → 31 → Q11). M1 landed
-  2026-12-15: `/learn/goal-router` renders unguarded for guest and registered visitors, and no
-  `/learn/tone-gate` link exists.
+  2026-12-15 (30-5 `completed` after the 2026-12-15 re-slice): `/learn/goal-router` renders
+  unguarded for guest and registered visitors, and no `/learn/tone-gate` link exists. The former
+  30-5 AC9 M2 gate-link + no-guard clause is owned here (AC1/AC3; re-slice 2026-12-15) — not
+  ticked.
 - **PR**: TBD
 - **Merge Date**: TBD
 - **Key Commit**: TBD

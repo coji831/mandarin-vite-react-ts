@@ -1,5 +1,5 @@
 ---
-purpose: "Epic 30 implementation spec — the goal-based router: Slice 0 docs completed 2026-12-15; 12 owner decisions approved 2026-12-15; Phase 2 design gate owner-approved 2026-12-15; M1 (30-1…30-5) landed 2026-12-15 (30-1…30-4 completed — 30-2…30-4 DB-verified on the Neon dev branch 2026-12-15; 30-5 in-progress — M2 AC pending); M2 (30-6 preview, 30-7 post-gate wiring, 30-8 verification) blocked on Epics 35/38 and Story 29-6"
+purpose: "Epic 30 implementation spec — the goal-based router: Slice 0 docs completed 2026-12-15; 12 owner decisions approved 2026-12-15; Phase 2 design gate owner-approved 2026-12-15; M1 (30-0…30-5) completed 2026-12-15 (30-2…30-4 DB-verified on the Neon dev branch 2026-12-15; 30-5 completed after the 2026-12-15 AC9 re-slice — M2 additions owned by 30.6/30.7); M2 (30-6 preview, 30-7 post-gate wiring, 30-8 verification) blocked on Epics 35/38 and Story 29-6; epic NOT CLOSED"
 status: in-progress
 last-verified: 2026-12-15
 type: epic
@@ -11,10 +11,11 @@ type: epic
 
 **Status:** In Progress — Slice 0 (Story 30.0 docs pack, design spec, premise corrections) completed
 2026-12-15; 12 owner decisions approved 2026-12-15; Phase 2 design gate owner-approved 2026-12-15;
-M1 (30-1…30-5) implementation landed 2026-12-15 — 30-1…30-4 `completed` (30-2 migration apply/row
-check and 30-3/30-4 DB integration tests verified against the Neon dev branch 2026-12-15); 30-5
-`in-progress` (M2 AC pending). M2 (30-6…30-8) remains blocked on Epics 35/38 and Story 29-6 (and
-29-3/29-5 → 34 → 31 → Q11). **phase 5 close — NOT CLOSED**.
+M1 (30-0…30-5) implementation landed 2026-12-15 — 30-0…30-5 `completed` (30-2 migration apply/row
+check and 30-3/30-4 DB integration tests verified against the Neon dev branch 2026-12-15; 30-5
+`completed` 2026-12-15 after the AC9 re-slice — its former M2 additions are owned by Stories 30.6
+and 30.7). M2 (30-6…30-8) remains blocked on Epics 35/38 and Story 29-6 (and
+29-3/29-5 → 34 → 31 → Q11). **phase 5 close — NOT CLOSED** (Epic AC3 M2-gated; 30-6…30-8 unbuilt).
 
 **Last Updated:** December 15, 2026
 
@@ -39,7 +40,8 @@ through `LearnerTrackService.setTrack` with `source = "goal_router"`, guest/sess
   (30-3), `e4a73209` (30-4), `1c384706` (30-5); M1 review fix commits: `ed7210bd` (30-3),
   `b00fa4d5` (30-4), `f5582d20` (30-5); docs fix `f48affb7`. M1 DB verification (2026-12-15):
   migration applied to the Neon dev branch; `goal-router.test.ts` 4/4, `learner-track.test.ts` 1/1
-  and progression parity 41/41 passed — 30-1…30-4 `completed`; 30-5 `in-progress`; M2 blocked.
+  and progression parity 41/41 passed — 30-0…30-5 `completed` (30-5 after the 2026-12-15 AC9
+  re-slice — its former M2 additions are owned by 30.6/30.7); M2 blocked.
 - **Measured tree (2026-12-15, after M1).** `apps/backend/src/modules/` has **17** modules including
   `goal-router`; `apps/frontend/src/features/` has **16** features including `goal-router`.
   `ROUTE_PATTERNS` has `goalRouterDecisions: "/v1/goal-router/decisions"` (`:38`, POST) — no preview
@@ -111,11 +113,12 @@ track, TRACK_SOURCES.GOAL_ROUTER, goalProfile)` in the single transaction; guest
    choice + sign-in handoff; registered read path via `GET /v1/progression/phase-gate` /
    `usePhaseGate`. Opt-in DB integration test passed 4/4 on the Neon dev branch 2026-12-15;
    `learner-track.test.ts` 1/1 and progression parity 41/41 passed.
-4. **Surface + preview + gate link (30.5 in-progress 2026-12-15; 30.6, 30.7 M2)** — the `wizard`
-   surface at `/learn/goal-router` (four steps, `Step N of 4`), 12 of the 18 approved registry
-   components rendered, preview step wired to `useLoopPreviews` (M1 null seam) with an honest
-   `EmptyState`; the real preview sample (Epics 35/38) and the post-gate navigation wiring
-   (Story 29-6) are M2. AC9 unticked.
+4. **Surface + preview + gate link (30.5 `completed` 2026-12-15 after the AC9 re-slice; 30.6,
+   30.7 M2)** — the `wizard` surface at `/learn/goal-router` (four steps, `Step N of 4`), 12 of the
+   18 approved registry components rendered, preview step wired to `useLoopPreviews` (M1 null seam)
+   with an honest `EmptyState`; the real preview sample (Epics 35/38) and the post-gate navigation
+   wiring (Story 29-6) are M2 and owned by Stories 30.6 and 30.7 (AC9 re-sliced 2026-12-15 to the
+   verified M1-scope guarantee: no router guard, no `/learn/tone-gate` link).
 
 ## Architecture Decisions
 
@@ -222,8 +225,10 @@ Challenges recorded at planning time (resolved in M1 unless noted) and during th
   `syllabusPreference="2025"`, `goalObjective="certification"`, `goalHorizon="3_to_6m"`,
   `handwritingTolerance="some"`, history rows 1. Cleanup: synthetic users removed by the tests/read
   check; final audit synthetic rows 0, total `PhaseGate` rows back to 6, non-null goal fields 0.
-  DB-verified ACs: 30-2 AC1/AC2; 30-3 AC3; 30-4 AC4. Stories 30-2…30-4 are `completed`; 30-5
-  remains `in-progress` (M2 AC9 + browser capture).
+  DB-verified ACs: 30-2 AC1/AC2; 30-3 AC3; 30-4 AC4. Stories 30-2…30-4 are `completed`; 30-5 was
+  `in-progress` at this record (M2 AC9 + browser capture) and was re-sliced and marked `completed`
+  later on 2026-12-15 — AC9 refined to the verified M1-scope guarantee (no guard, no
+  `/learn/tone-gate` link); M2 additions owned by 30.6/30.7; browser capture pending Story 30.8.
 
 ### Doc Truth-Check
 
@@ -370,13 +375,13 @@ component set and states" section.
 
 **M1 implementation record (2026-12-15, branch `epic-30-goal-based-router`):**
 
-| Story | Commit     | Outcome                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| ----- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 30.1  | `610cd825` | `completed` — shared decision matrix (`goal-router.js`, exports + `index.d.ts`), typed shared fields; 36-row table test (30 `standard_hsk`, 6 `fast_casual`); shared constants 5 files / 42 tests passed; shared types narrowed to closed unions in fix `ed7210bd`                                                                                                                                                                                                                                                                                                                                                                            |
-| 30.2  | `7c769956` | `completed` — `PhaseGate` five nullable columns + hand-written migration `20261215120000_add_goal_router_fields`, OpenAPI `PhaseGate` schema/get/put refs + contract tests; shared-type `syllabusPreference` narrowed in fix `ed7210bd`; DB-verified on the Neon dev branch 2026-12-15 (`prisma migrate deploy` exit 0, status up to date, columns nullable, 6/6 existing rows null)                                                                                                                                                                                                                                                          |
-| 30.3  | `49989efd` | `completed` — `goal-router` module, `POST /v1/goal-router/decisions` (`RequireAuthGuard`, 200, 400 `VALIDATION_ERROR`, 500 `UPDATE_FAILED`), `setTrack(..., GOAL_ROUTER, goalProfile)` atomic write; fix `ed7210bd` removed dead `GoalAnswerDto`, narrowed `GoalProfile` / shared unions, fixed `it.each` title, `GoalRouterService.test.ts` 9 `it` blocks / 14 test cases; DB integration test passed 4/4 on the Neon dev branch 2026-12-15 (`RUN_DB_WRITE_TESTS=1`), `learner-track.test.ts` 1/1, progression parity 41/41, app-level read returned track + goal fields, cleanup audit 0 synthetic rows                                     |
-| 30.4  | `e4a73209` | `completed` — guest storage `pinyinpal.goalRouter.v1` (`read/save/clearGuestGoalChoice`), handoff `persistGuestGoalChoice`; fix `b00fa4d5` gated handoff on draft match, clears key after any successful server write, keeps auth return path (`GuestUpsell` `state`; `{ from: "/learn/goal-router" }`), immediate step-4 return, `normalizeSyllabusPreference`; AC4 DB evidence verified on the Neon dev branch 2026-12-15 (`LearnerTrackHistory` `source = "goal_router"`, `previousTrack = null`; app-level read; cleanup audit 0 synthetic rows, 6 total `PhaseGate` rows, 0 non-null goal fields)                                        |
-| 30.5  | `1c384706` | `in-progress` — `/learn/goal-router` (`learn_goal_router`, `LearnRoutes` → `GoalRouterPage`), page-inventory entry (`conforms`), `pageChrome` wizard entry, wizard components/hooks, 4 steps, honest preview `EmptyState`, commit/retry/guest/handoff/success, no guard, no `/learn/tone-gate` link; fixes `b00fa4d5`/`f5582d20` trimmed the barrel (new hook tests `useGoalRouter.test.tsx`, `useLoopPreviews.test.ts`; GuestUpsell/RegisterPage tests; integration coverage for register return path, immediate handoff, edited-draft commit); design gate owner-approved 2026-12-15; AC9 (M2) unticked; browser capture pending Story 30.8 |
+| Story | Commit     | Outcome                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| ----- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 30.1  | `610cd825` | `completed` — shared decision matrix (`goal-router.js`, exports + `index.d.ts`), typed shared fields; 36-row table test (30 `standard_hsk`, 6 `fast_casual`); shared constants 5 files / 42 tests passed; shared types narrowed to closed unions in fix `ed7210bd`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| 30.2  | `7c769956` | `completed` — `PhaseGate` five nullable columns + hand-written migration `20261215120000_add_goal_router_fields`, OpenAPI `PhaseGate` schema/get/put refs + contract tests; shared-type `syllabusPreference` narrowed in fix `ed7210bd`; DB-verified on the Neon dev branch 2026-12-15 (`prisma migrate deploy` exit 0, status up to date, columns nullable, 6/6 existing rows null)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| 30.3  | `49989efd` | `completed` — `goal-router` module, `POST /v1/goal-router/decisions` (`RequireAuthGuard`, 200, 400 `VALIDATION_ERROR`, 500 `UPDATE_FAILED`), `setTrack(..., GOAL_ROUTER, goalProfile)` atomic write; fix `ed7210bd` removed dead `GoalAnswerDto`, narrowed `GoalProfile` / shared unions, fixed `it.each` title, `GoalRouterService.test.ts` 9 `it` blocks / 14 test cases; DB integration test passed 4/4 on the Neon dev branch 2026-12-15 (`RUN_DB_WRITE_TESTS=1`), `learner-track.test.ts` 1/1, progression parity 41/41, app-level read returned track + goal fields, cleanup audit 0 synthetic rows                                                                                                                                                                                                                                                                   |
+| 30.4  | `e4a73209` | `completed` — guest storage `pinyinpal.goalRouter.v1` (`read/save/clearGuestGoalChoice`), handoff `persistGuestGoalChoice`; fix `b00fa4d5` gated handoff on draft match, clears key after any successful server write, keeps auth return path (`GuestUpsell` `state`; `{ from: "/learn/goal-router" }`), immediate step-4 return, `normalizeSyllabusPreference`; AC4 DB evidence verified on the Neon dev branch 2026-12-15 (`LearnerTrackHistory` `source = "goal_router"`, `previousTrack = null`; app-level read; cleanup audit 0 synthetic rows, 6 total `PhaseGate` rows, 0 non-null goal fields)                                                                                                                                                                                                                                                                      |
+| 30.5  | `1c384706` | `completed` — `/learn/goal-router` (`learn_goal_router`, `LearnRoutes` → `GoalRouterPage`), page-inventory entry (`conforms`), `pageChrome` wizard entry, wizard components/hooks, 4 steps, honest preview `EmptyState`, commit/retry/guest/handoff/success, no guard, no `/learn/tone-gate` link; fixes `b00fa4d5`/`f5582d20` trimmed the barrel (new hook tests `useGoalRouter.test.tsx`, `useLoopPreviews.test.ts`; GuestUpsell/RegisterPage tests; integration coverage for register return path, immediate handoff, edited-draft commit); design gate owner-approved 2026-12-15; AC1–AC8 verified; **AC9 re-sliced 2026-12-15** to the verified M1-scope guarantee (no guard, no `/learn/tone-gate` link) and ticked — the M2 additions (real preview content, `/learn/tone-gate` link) are owned by 30.6 (AC3) and 30.7 (AC1/AC3); browser capture pending Story 30.8 |
 
 Engineer-reported gate results after the fix pass (2026-12-15): shared constants 5 files / 42 tests
 passed; shared-types tsc passed; backend typecheck/lint passed; backend full unit 84 files / 861
@@ -449,8 +454,9 @@ pre-existing baseline (no goal-router findings; pre-existing `GuestUpsell` headi
 `check:module-boundaries` PASS; `check:registry-stories` PASS. **DB verification completed
 2026-12-15 on the Neon dev branch** (migration applied; `goal-router.test.ts` 4/4,
 `learner-track.test.ts` 1/1, progression parity 41/41; app-level read; cleanup audit 0 synthetic
-rows); DB-dependent ACs verified: 30-2 AC1/AC2, 30-3 AC3, 30-4 AC4; statuses are honest (30-1…30-4
-`completed`; 30-5 `in-progress` — M2 AC9 + browser capture). `apps/frontend/src/features/goal-router/docs/design.md`
+rows); DB-dependent ACs verified: 30-2 AC1/AC2, 30-3 AC3, 30-4 AC4; statuses are honest (30-0…30-5
+`completed` — 30-5 after the 2026-12-15 AC9 re-slice; its former M2 additions are owned by
+30.6/30.7; browser capture pending Story 30.8). `apps/frontend/src/features/goal-router/docs/design.md`
 does not exist. Design-gate post-implementation browser capture of `/learn/goal-router` remains
 pending for Story 30.8.
 
@@ -509,14 +515,27 @@ all nine pass. The re-review raised two new LOW findings:
 | `README.md`, `apps/*/README.md`        | audited 2026-12-15 — root `README.md`: added a Goal Router bullet to Key Features and corrected two stale `Express API` claims to `NestJS 11 API` (Project Structure tree + Workspaces table); commands checked against root `package.json` scripts (all present). `apps/backend/README.md` verified current (API table carries `POST /v1/goal-router/decisions`); `apps/frontend/README.md` verified current (Goal Router section describes `/learn/goal-router`, `POST /v1/goal-router/decisions`, `pinyinpal.goalRouter.v1`, honest `EmptyState`, no route guard)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | `docs/knowledge-base/`, `docs/guides/` | extracted `docs/knowledge-base/practices/single-source-decision-matrix.md` (indexed in `docs/knowledge-base/README.md`, cross-linked from Stories 30-1 and 30-3) — the one pure shared matrix (client display/prefill, server validate + recompute; 36-row table test). Guides audit fixed Epic 30 drift: `getting-started/project-overview.md` feature/module lists now include `goal-router`; `setup/backend-development.md` modules (16)→(17); `conventions/frontend.md` feature list re-derived (16 features); `design/page-archetypes.md` maps the `wizard` archetype to `/learn/goal-router` (`epics: [30]`, first wizard consumer); `testing/known-failures.md` re-verified against Tier 2 (KF-001 and KF-002 moved to Resolved — `test:full` exit 0 with 0 failures, `lint` exit 0 with 0 errors; KF-004 moved to Resolved — `format:check` exit 0; KF-005 pinned-baseline wording (128/128); KF-006 re-measured 271/394/665; KF-009 added for pre-existing `check:load`); `apps/backend/docs/design.md` module counts 16→17. `operations/secret-inventory.md` reviewed for Epic 30 scope only (no env var or secret added; content unchanged, so its `last-verified: 2026-09-04` date was not bumped; still marked `review` in `docs/README.md`). Dates bumped 2026-12-15 on the files edited in this pass only |
 | `docs/coverage.md`, `docs/README.md`   | `npm run generate:system-map` regenerated 2026-12-15 after this pass; `npm run check:system-map` exit 0 (see `## Phase 5 close — blocked`). Scoreboard re-derived: A1 16 features (8 partial · 8 undocumented; `goal-router` undocumented — no `features/goal-router/docs/design.md`), A2 21 pages (19 conforms, 2 existing diverges), A4 17/17 modules documented; A10 43 documented · 7 partial (the `conventions/frontend` date bump cleared its >6-week review flag). Epic 30 BR/impl leaves stay excluded by generator design (`README.md` + `epic-(24\|41)` READMEs only)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| Epic + story docs                      | BR/impl READMEs + 9 stories re-opened 2026-12-15: 30-0…30-4 `completed` (30-2…30-4 DB-verified on the Neon dev branch 2026-12-15); 30-5 `in-progress` (AC9 M2 + browser capture unticked); 30-6…30-8 `planned` (M2 blocked on Epics 35/38 and Story 29-6 → 29-3/29-5 → 34 → 31 → Q11); no unmet AC boxed; `epic-30.md` keeps `status: ratified` with the Phase 5 close-readiness note; area-index rows updated (`docs/business-requirements/README.md`, `docs/issue-implementation/README.md`); Key Commit backfilled 30-1…30-5; PR/Merge TBD; carry-forward recorded in `epic-35/38/40/41/37.md`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| Epic + story docs                      | BR/impl READMEs + 9 stories re-opened 2026-12-15: 30-0…30-5 `completed` (30-2…30-4 DB-verified on the Neon dev branch 2026-12-15; 30-5 `completed` 2026-12-15 after the AC9 re-slice — its M2 additions owned by 30.6/30.7); 30-6…30-8 `planned` (M2 blocked on Epics 35/38 and Story 29-6 → 29-3/29-5 → 34 → 31 → Q11); no unmet AC boxed; `epic-30.md` keeps `status: ratified` with the Phase 5 close-readiness note and the 2026-12-15 re-slice record; area-index rows updated (`docs/business-requirements/README.md`, `docs/issue-implementation/README.md`); Key Commit backfilled 30-1…30-5; PR/Merge TBD; carry-forward recorded in `epic-35/38/40/41/37.md`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | `.github/` rules                       | none changed on the `epic-30-goal-based-router` branch — `git diff --name-only main...HEAD -- .github` shows only data registries (`.github/component-registry.json`, `.github/page-inventory.json`, from 30-5); no rule, instruction, skill or agent file changed                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 
 ## Phase 5 close — blocked (2026-12-15)
 
-**Close verdict: NOT CLOSED — 30-5 is `in-progress` and M2 is blocked.** Epic 30 remains
-`in-progress`; no epic/story/doc status was set to `completed` and no unmet AC was ticked in this
-pass. Gates ran on branch `epic-30-goal-based-router` at HEAD `5e98b7cd`.
+**Re-slice record (2026-12-15, after the Phase 5 pass).** Story 30.5 was re-sliced to its M1 scope
+and marked `completed`: AC9 originally bundled M2 work blocked on Epics 35/38 and Story 29-6 even
+though those additions are already owned by successor stories. Per owner direction (2026-12-15) the
+M2 additions stay in the stories that own them — 30.6 AC3 (real preview sample of both loops from
+the providers; null provider → honest `EmptyState`) and 30.7 AC1/AC3 (router links to
+`/learn/tone-gate` when unpassed; no guard) — and 30.5 AC9 was refined to its verified M1-scope
+guarantee (the router is not guarded and no `/learn/tone-gate` link is rendered in M1) and ticked.
+**Planning lesson:** a story AC must not bundle blocked work already owned by successor stories —
+move it to the owner story. The close verdict is unchanged: **Epic 30 is NOT CLOSED** — Epic AC3 is
+M2-gated and 30-6…30-8 remain `planned`/blocked on Epics 35/38 and Story 29-6 (→ 29-3/29-5 → 34 →
+31 → Q11).
+
+**Close verdict (Phase 5 pass, 2026-12-15, HEAD `5e98b7cd`): NOT CLOSED — 30-5 was `in-progress` at
+this pass and M2 is blocked.** Epic 30 remains `in-progress`; no epic/story/doc status was set to
+`completed` and no unmet AC was ticked in this pass. Gates ran on branch
+`epic-30-goal-based-router` at HEAD `5e98b7cd`.
 
 **Phase 5 surface table (by name, re-opened 2026-12-15):**
 
@@ -533,8 +552,10 @@ pass. Gates ran on branch `epic-30-goal-based-router` at HEAD `5e98b7cd`.
   added; content unchanged — `last-verified: 2026-09-04` not bumped; still `review` in
   `docs/README.md`).
 - `docs/coverage.md`, `docs/README.md` — regenerated; `check:system-map` exit 0.
-- Epic and story files — BR/impl READMEs, `epic-30.md` (`status: ratified`), area-index rows;
-  30-0…30-4 `completed`, 30-5 `in-progress`, 30-6…30-8 `planned`; AC3 unticked.
+- Epic and story files — BR/impl READMEs, `epic-30.md` (`status: ratified`), area-index rows; at
+  this pass 30-0…30-4 `completed`, 30-5 `in-progress`, 30-6…30-8 `planned`; AC3 unticked. **Later
+  2026-12-15 re-slice:** 30-0…30-5 `completed` (30-5 after AC9 was refined to the M1-scope
+  guarantee); 30-6…30-8 stay `planned`; AC3 still unticked.
 - `.github/` rules — none changed (branch diff: only `component-registry.json` and
   `page-inventory.json` data files; no rule/instruction/skill/agent file).
 
@@ -578,11 +599,13 @@ log-verified).
 
 **What is met:**
 
-- Stories 30-0…30-4 `completed`; 30-2 migration apply/row check and 30-3/30-4 DB integration tests
-  verified on the Neon dev branch 2026-12-15 (`goal-router.test.ts` 4/4, `learner-track.test.ts` 1/1,
-  progression parity 41/41; app-level read; cleanup audit 0 synthetic rows).
-- 30-5 M1 wizard surface landed at `/learn/goal-router`: AC1–AC8 verified by code/tests, design gate
-  owner-approved 2026-12-15.
+- Stories 30-0…30-5 `completed` (30-5 after the 2026-12-15 AC9 re-slice); 30-2 migration apply/row
+  check and 30-3/30-4 DB integration tests verified on the Neon dev branch 2026-12-15
+  (`goal-router.test.ts` 4/4, `learner-track.test.ts` 1/1, progression parity 41/41; app-level read;
+  cleanup audit 0 synthetic rows).
+- 30-5 M1 wizard surface landed at `/learn/goal-router`: AC1–AC9 verified by code/tests (AC9
+  re-sliced 2026-12-15 to the M1-scope guarantee — no guard, no `/learn/tone-gate` link), design
+  gate owner-approved 2026-12-15; M2 additions owned by 30.6/30.7.
 - Epic AC1 (36-row table test), AC2 (not-sure intent + `goal_router` history row, DB-verified) and
   AC4 (session boundary + switch history, DB-verified) are met.
 - Tier 2 green except the two pre-existing reds — Gate 17 `check:load` and the `design-audit` full
@@ -592,9 +615,9 @@ log-verified).
 
 **What is NOT met and why (blocker chain: Epics 35/38 and 29-6 → 29-3/29-5 → 34 → 31 → Q11):**
 
-- **Story 30-5** remains `in-progress`: AC9 (M2 preview content + `/learn/tone-gate` link) is
-  unticked; the design-gate post-implementation browser capture of `/learn/goal-router` remains
-  pending for Story 30.8.
+- **Story 30-5** was `in-progress` at the Phase 5 pass; re-sliced 2026-12-15 and now `completed`
+  (AC9 refined to the M1-scope guarantee, no M2 additions owned here). The design-gate
+  post-implementation browser capture of `/learn/goal-router` remains pending for Story 30.8.
 - **Epic AC3** is unticked — the real preview sample needs Epics 35/38 preview providers (Story
   30.6, M2); M1 renders an honest `EmptyState` only.
 - **30-6** `planned` — blocked on Epics 35/38 exposing preview providers (`useLoopPreviews` returns

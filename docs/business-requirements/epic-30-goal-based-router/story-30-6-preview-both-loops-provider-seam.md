@@ -35,6 +35,15 @@ The proposed endpoint is `GET /v1/goal-router/preview` (not in `ROUTE_PATTERNS`;
 an `EmptyState` — never a fabricated sample. This story is **M2, blocked on Epics 35/38 exposing
 their preview providers**; the M1 seam/types may be defined without content.
 
+**Ownership note (2026-12-15 re-slice).** The M2 preview clause formerly bundled into Story 30.5 AC9
+— real preview content when unblocked — is owned by this story: AC3 ("the preview step renders a
+real sample of both loops from the providers; when a provider returns null the step renders the
+honest `EmptyState`, never a fabricated sample"). Story 30.5 was marked `completed` 2026-12-15 with
+AC9 refined to its verified M1-scope guarantee (no router guard, no `/learn/tone-gate` link), and
+cross-links here; see
+[Story 30.5](story-30-5-goal-router-wizard-surface.md). Status stays `planned` — blocked on Epics
+35/38; no AC is ticked.
+
 ## Acceptance Criteria
 
 - [ ] Contract types define `LoopPreview` (track, title, summary, composition bands, sample items)
@@ -69,7 +78,7 @@ their preview providers**; the M1 seam/types may be defined without content.
 ## Related Issues
 
 - **Epic 30: Goal-Based Router** _(link to [`README.md`](README.md))_ (Parent)
-- **Story 30.5: Goal-Router Wizard Surface** _(link to [`story-30-5-goal-router-wizard-surface.md`](story-30-5-goal-router-wizard-surface.md))_ (Predecessor — the preview step seam)
+- **Story 30.5: Goal-Router Wizard Surface** _(link to [`story-30-5-goal-router-wizard-surface.md`](story-30-5-goal-router-wizard-surface.md))_ (Predecessor — the preview step seam; its former AC9 M2 preview clause is owned here, re-slice 2026-12-15)
 - **Story 30.8: Epic 30 Verification Artifact** _(link to [`story-30-8-epic-30-verification-artifact.md`](story-30-8-epic-30-verification-artifact.md))_ (Consumer — preview-does-not-commit evidence)
 - **Implementation 30.6** _(link to [`../../issue-implementation/epic-30-goal-based-router/story-30-6-preview-both-loops-provider-seam.md`](../../issue-implementation/epic-30-goal-based-router/story-30-6-preview-both-loops-provider-seam.md))_ (Mirrored implementation record)
 - **Epic 35: Standard HSK Loop** _(link to [`../../planning/epics/epic-35.md`](../../planning/epics/epic-35.md))_ (Dependency — standard_hsk preview provider)
@@ -79,10 +88,11 @@ their preview providers**; the M1 seam/types may be defined without content.
 ## Implementation Status
 
 - **Status**: planned — M2; blocked on Epics 35/38 exposing preview providers. M1 landed 2026-12-15
-  (30-1…30-4 completed — 30-2…30-4 DB-verified on the Neon dev branch 2026-12-15; 30-5 in-progress
-  — M2 AC pending); the
+  (30-0…30-5 completed — 30-2…30-4 DB-verified on the Neon dev branch 2026-12-15; 30-5 `completed`
+  after the 2026-12-15 re-slice); the
   frontend seam `useLoopPreviews` exists and returns both previews as `null` (honest `EmptyState`);
-  no preview endpoint exists.
+  no preview endpoint exists. The former 30-5 AC9 M2 preview clause is owned here (AC3; re-slice
+  2026-12-15) — not ticked.
 - **PR**: TBD
 - **Merge Date**: TBD
 - **Key Commit**: TBD

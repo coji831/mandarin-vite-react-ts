@@ -98,22 +98,34 @@ Mid-Size); adaptive profiling; any recommendation engine (there is none in v1 �
 
 Slice 0 (30-0) — BR pack, implementation spec, design spec and these premise corrections — is
 completed 2026-12-15. Milestone slicing is owner-approved (Q8, 2026-12-15, option (a)): M1
-(30-1…30-5) is **unblocked for M1 implementation**; M2 (30-6…30-8) remains blocked on Epics 35/38
+(30-1…30-5) is **unblocked for M1 implementation** and completed 2026-12-15 (30-5 after the AC9
+re-slice); M2 (30-6…30-8) remains blocked on Epics 35/38
 and Story 29-6 (and 29-3/29-5 → 34 → 31 → Q11). Epic close waits for M2.
 
-**Status (2026-12-15):** M1 landed — 30-1…30-4 `completed` (30-2 migration and 30-3/30-4 DB
-integration tests verified against the Neon dev branch 2026-12-15; epic AC2/AC4 DB-verified, AC3
-still M2); 30-5 `in-progress` (M2 AC9 + browser capture pending); 30-6…30-8 `planned`/blocked.
+**Status (2026-12-15):** M1 complete — 30-0…30-5 `completed` (30-2 migration and 30-3/30-4 DB
+integration tests verified against the Neon dev branch 2026-12-15; 30-5 `completed` 2026-12-15
+after the AC9 re-slice — the M2 preview content and `/learn/tone-gate` link are owned by Stories
+30.6 and 30.7); 30-6…30-8 `planned`/blocked. Epic AC2/AC4 DB-verified; epic AC3 still M2-gated.
 **Epic 30 is NOT CLOSED** — close waits for M2 (Epics 35/38 preview providers and Story 29-6 / real
 pass state from 29-3/29-5 → 34 → 31 → Q11).
+
+**Re-slice note (2026-12-15).** Story 30.5's AC9 originally bundled M2 work that cannot be completed
+in that story (blocked on Epics 35/38 and Story 29-6) even though those additions were already
+owned by successor stories. Per owner direction (2026-12-15) the M2 additions stay in the stories
+that own them — 30.6 AC3 (real preview sample of both loops from the providers; null provider →
+honest `EmptyState`) and 30.7 AC1/AC3 (router links to `/learn/tone-gate` when unpassed; no guard) —
+and 30.5 AC9 was refined to its verified M1-scope guarantee (the router is not guarded and no
+`/learn/tone-gate` link is rendered in M1) and ticked; 30-5 is `completed`. Planning lesson: a
+story AC must not bundle blocked work already owned by successor stories — move it to the owner
+story.
 
 **Phase 5 close-readiness (2026-12-15, branch `epic-30-goal-based-router`, HEAD `5e98b7cd`):**
 **NOT CLOSED.** Tier 2 gates green except two pre-existing reds — `check:load` (Gate 17: skill
 `quality-gates-tier-2` 8,440 B over its 6,700 B budget, recorded at Epic 29) and `design-audit` full
 (exit 1, 271 errors / 394 warnings / 665 findings, the pre-existing KF-006 baseline; zero goal-router
-findings). The Phase 5 surface audit, Tier 2 results and the blocker chain (30-5 `in-progress`; 30-6
-blocked on Epics 35/38 preview providers; 30-7 blocked on Story 29-6 → 34 → 31 → Q11; 30-8 planned,
-partially M1) are recorded in the
+findings). The Phase 5 surface audit, Tier 2 results and the blocker chain (30-5 `completed` after
+the 2026-12-15 re-slice; 30-6 blocked on Epics 35/38 preview providers; 30-7 blocked on Story 29-6
+→ 34 → 31 → Q11; 30-8 planned, partially M1; Epic AC3 M2-gated) are recorded in the
 [implementation README](../../issue-implementation/epic-30-goal-based-router/README.md#phase-5-close--blocked-2026-12-15).
 Carry-forward is recorded in `## Incoming from Epic 30 (recorded 2026-12-15)` in `epic-35.md`,
 `epic-38.md`, `epic-40.md`, `epic-41.md` and `epic-37.md`. Planning status stays `ratified`.

@@ -10,7 +10,9 @@ type: story
 > **BR Reference:** [`docs/business-requirements/epic-30-goal-based-router/story-30-7-post-gate-flow-wiring.md`](../../business-requirements/epic-30-goal-based-router/story-30-7-post-gate-flow-wiring.md)
 > **Last Updated:** December 15, 2026
 > **Status:** planned — M2; blocked on Story 29-6 (and 29-3/29-5 → 34 → 31 → Q11); Q10 approved
-> 2026-12-15 (option C1 — UX sequencing only, no router guard); M2 remains blocked (Q8)
+> 2026-12-15 (option C1 — UX sequencing only, no router guard); M2 remains blocked (Q8). Owns the
+> M2 `/learn/tone-gate` link + no-guard clause formerly bundled in Story 30.5 AC9 (re-slice
+> 2026-12-15; AC1/AC3) — no AC ticked.
 
 ## Technical Scope
 
@@ -19,6 +21,14 @@ UX sequencing only — no guard on the router. When Story 29-6 lands `/learn/ton
 surface links to it in the unpassed state, and the gate pass CTA links to `/learn/goal-router` when
 `track` is null. Gate pass state is read from the existing `GET /v1/tone-gate/status` when needed.
 No redirect loops; no automatic first-run redirect is added to login/register in M1.
+
+**Ownership note (2026-12-15 re-slice):** the M2 `/learn/tone-gate` link and no-guard clause
+formerly bundled into Story 30.5 AC9 is owned by this story — AC1 (router links to
+`/learn/tone-gate` when unpassed; gate pass CTA links to `/learn/goal-router` when `track` is null)
+and AC3 (the router is not guarded). Story 30.5 is `completed` 2026-12-15 with AC9 refined to its
+verified M1-scope guarantee (no guard, no `/learn/tone-gate` link in M1); see the BR
+[`story-30-5-goal-router-wizard-surface.md`](../../business-requirements/epic-30-goal-based-router/story-30-5-goal-router-wizard-surface.md).
+Status stays `planned` and no AC is ticked.
 
 Measured 2026-12-15: `ROUTE_PATTERNS` has `toneGateStatus: "/v1/tone-gate/status"` (`:37`, GET),
 `toneGateDrills: "/v1/tone-gate/drills"` (`:36`, GET) and `goalRouterDecisions:

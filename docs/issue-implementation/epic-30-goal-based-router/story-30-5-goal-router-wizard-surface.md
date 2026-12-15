@@ -1,6 +1,6 @@
 ---
-purpose: "Implementation spec for story 30.5 — the goal-router wizard surface at /learn/goal-router (wizard/focus, Step N of 4, 18-component approved pool with 12 rendered, ProgressBar + step text, shared-component stories only, preview seam with honest EmptyState)"
-status: in-progress
+purpose: "Implementation spec for story 30.5 — the goal-router wizard surface at /learn/goal-router (wizard/focus, Step N of 4, 18-component approved pool with 12 rendered, ProgressBar + step text, shared-component stories only, preview seam with honest EmptyState); M1 completed 2026-12-15 after the AC9 re-slice (M2 additions owned by 30.6/30.7)"
+status: completed
 last-verified: 2026-12-15
 type: story
 ---
@@ -9,12 +9,14 @@ type: story
 
 > **BR Reference:** [`docs/business-requirements/epic-30-goal-based-router/story-30-5-goal-router-wizard-surface.md`](../../business-requirements/epic-30-goal-based-router/story-30-5-goal-router-wizard-surface.md)
 > **Last Updated:** December 15, 2026
-> **Status:** in-progress — M1 wizard surface landed at `/learn/goal-router` 2026-12-15
+> **Status:** completed — M1 wizard surface landed at `/learn/goal-router` 2026-12-15
 > (`1c384706`); handoff/return-path fixes and hook tests 2026-12-15 (`b00fa4d5`, `f5582d20`);
 > design gate owner-approved 2026-12-15; AC1–AC8 verified by code/tests (targeted 8 files / 53
-> tests; frontend full suite 169 files / 1274 tests); AC9 (M2 preview content 30.6 +
-> `/learn/tone-gate` link 30.7) remains unticked; design-gate post-implementation browser capture
-> pending Story 30.8; `apps/frontend/src/features/goal-router/docs/design.md` does not exist
+> tests; frontend full suite 169 files / 1274 tests); **re-slice 2026-12-15:** AC9 refined to its
+> M1-scope guarantee (the router is not guarded; no `/learn/tone-gate` link in M1) and verified —
+> AC1–AC9 verified; the M2 additions (real preview content 30.6 + `/learn/tone-gate` link 30.7)
+> are owned by the successor stories; design-gate post-implementation browser capture pending
+> Story 30.8; `apps/frontend/src/features/goal-router/docs/design.md` does not exist
 
 ## Technical Scope
 
@@ -215,13 +217,29 @@ the consumer-facing surface (`GoalRouterWizard`, storage helpers, guest/handoff 
 `studyHoursHelperText`); added `useGoalRouter.test.tsx` and `useLoopPreviews.test.ts` plus the
 integration cases above.
 
+**Problem (re-slice, 2026-12-15):** AC9 ("M2 additions wired when unblocked: real preview content
+(30.6) and the `/learn/tone-gate` link (30.7)") bundled blocked M2 work into a story that cannot
+complete it (blocked on Epics 35/38 and Story 29-6) even though those additions are already owned by
+the successor stories — 30.6 AC3 (real preview sample of both loops from the providers; null provider
+→ honest `EmptyState`) and 30.7 AC1/AC3 (router links to `/learn/tone-gate` when unpassed; no
+guard). **Solution (owner direction, 2026-12-15):** the M2 additions stay in the stories that own
+them; AC9 was refined to its verified M1-scope guarantee — the router is not guarded and no
+`/learn/tone-gate` link is rendered in M1 — and ticked, and Story 30-5 is `completed`. Verified
+against the tree: `LearnRoutes.goalRouter.test.tsx` renders the route for guest and registered with
+no guard; the wizard RTL test "renders for a guest even when toneGatePassed and shows no tone-gate
+link" passes; `features/goal-router/` renders no `/learn/tone-gate` link and `paths.ts` has no
+`learn_tone_gate` constant. Planning lesson recorded: a story AC must not bundle blocked work
+already owned by successor stories — move it to the owner story.
+
 ### Doc Truth-Check
 
 - [x] Endpoints match `ROUTE_PATTERNS` in `packages/shared-constants/src/index.js` (path + verb copied
       verbatim) — verified 2026-12-15: the surface's commit target is implemented —
       `goalRouterDecisions: "/v1/goal-router/decisions"` (`:38`, POST, `RequireAuthGuard`); the
       frontend route `/learn/goal-router` exists (`paths.ts:32`, `LearnRoutes.tsx:54`); no
-      `/learn/tone-gate` route exists in `paths.ts` and no tone-gate link is rendered
+      `/learn/tone-gate` route exists in `paths.ts` and no tone-gate link is rendered —
+      re-verified 2026-12-15 after the AC9 re-slice (no `RequireToneGateGuard`, no redirect on
+      `toneGatePassed`, no `/learn/tone-gate` link in `features/goal-router/`)
 - [x] Feature/module/component names verified against `apps/backend/src/modules/` (**17** modules) and
       `apps/frontend/src/features/` (**16** features, including `goal-router`); the 12 rendered
       components exist in `.github/component-registry.json` (46 components; 39 shared pass)
@@ -235,39 +253,45 @@ integration cases above.
 
 Verification (2026-12-15):
 
-| Check                                                              | Result                                                                                                                                                                                                                                                                                       |
-| ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Frontend targeted tests (8 files)                                  | 8 files / 53 tests passed (engineer gate after fix, 2026-12-15)                                                                                                                                                                                                                              |
-| Frontend full suite (`npm test --workspace=@mandarin/frontend`)    | 169 files / 1274 tests passed (engineer gate after fix, 2026-12-15)                                                                                                                                                                                                                          |
-| RTL integration + a11y tests cover the surface state matrix        | pass — `GoalRouterWizard.integration.test.tsx` (steps 1–4, preview/no-write, commit/retry, guest/handoff, register return path, immediate handoff, edited-draft commit, no guard); `pages.a11y.test.tsx` auto-includes `/learn/goal-router`                                                  |
-| Hook tests (`useGoalRouter.test.tsx`, `useLoopPreviews.test.ts`)   | pass — 2 hook tests (`useGoalRouter`) + 1 test (`useLoopPreviews`: both `null`, no network call)                                                                                                                                                                                             |
-| GuestUpsell / RegisterPage tests                                   | pass — state forwarding in `GuestUpsell.test.tsx`; RegisterPage returns to `/learn/goal-router` for `from`                                                                                                                                                                                   |
-| `npm run check:page-inventory`                                     | PASS — 21 entries (19 conforms, 2 existing diverges: `/learn`, `/learn/basic`); `/learn/goal-router` conforms                                                                                                                                                                                |
-| `npm run check:registry-stories`                                   | PASS — 39 shared components (46 registry total); shared component `GuestUpsell` changed in `b00fa4d5` (optional `state` prop + registry description), no shared story file changed                                                                                                           |
-| Route test (`LearnRoutes.goalRouter.test.tsx`)                     | pass — route constant `/learn/goal-router`; renders for guest and registered; no guard/redirect                                                                                                                                                                                              |
-| Preview/back paths: no decision POST, no storage write             | pass — RTL test asserts zero POSTs and no local write                                                                                                                                                                                                                                        |
-| Confirm CTA: one POST, double-submit guarded, errors never advance | pass — single POST; `submittingRef` guard; 400/500 → inline alert + `Try again` retry; guest local failure + handoff failure retry; focus moves to confirmation                                                                                                                              |
-| `npm run design:lint` / `design-audit:foundation` / `design-audit` | design:lint 0 findings; design-audit:foundation PASS; design-audit full run 271 errors / 394 warnings / 665 findings pre-existing baseline (no goal-router findings; pre-existing GuestUpsell heading warning line 45)                                                                       |
-| `npm run check:module-boundaries`                                  | PASS (engineer gate)                                                                                                                                                                                                                                                                         |
-| Frontend build / eslint touched files / format:check               | build passed; eslint on touched files 0; format:check passed (engineer gate, 2026-12-15)                                                                                                                                                                                                     |
-| Shared-types tsc / backend typecheck / lint / backend unit         | shared-types tsc passed; backend typecheck/lint passed; backend unit 84 files / 861 tests passed (engineer gate, 2026-12-15)                                                                                                                                                                 |
-| `test-storybook`                                                   | **not run at M1** — shared component `GuestUpsell` changed in `b00fa4d5` (optional `state` prop + registry description), no shared story file changed (Vitest-only repo; `test-storybook` optional). **Phase 5 re-run (Tier 2, 2026-12-15, HEAD `5e98b7cd`): exit 0 — 40 files / 158 tests** |
-| Browser capture of the running surface at `/learn/goal-router`     | **pending** — design-gate post-implementation browser capture remains for Story 30.8 verification artifact                                                                                                                                                                                   |
+| Check                                                              | Result                                                                                                                                                                                                                                                                                                                              |
+| ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Frontend targeted tests (8 files)                                  | 8 files / 53 tests passed (engineer gate after fix, 2026-12-15)                                                                                                                                                                                                                                                                     |
+| Frontend full suite (`npm test --workspace=@mandarin/frontend`)    | 169 files / 1274 tests passed (engineer gate after fix, 2026-12-15)                                                                                                                                                                                                                                                                 |
+| RTL integration + a11y tests cover the surface state matrix        | pass — `GoalRouterWizard.integration.test.tsx` (steps 1–4, preview/no-write, commit/retry, guest/handoff, register return path, immediate handoff, edited-draft commit, no guard); `pages.a11y.test.tsx` auto-includes `/learn/goal-router`                                                                                         |
+| Hook tests (`useGoalRouter.test.tsx`, `useLoopPreviews.test.ts`)   | pass — 2 hook tests (`useGoalRouter`) + 1 test (`useLoopPreviews`: both `null`, no network call)                                                                                                                                                                                                                                    |
+| GuestUpsell / RegisterPage tests                                   | pass — state forwarding in `GuestUpsell.test.tsx`; RegisterPage returns to `/learn/goal-router` for `from`                                                                                                                                                                                                                          |
+| `npm run check:page-inventory`                                     | PASS — 21 entries (19 conforms, 2 existing diverges: `/learn`, `/learn/basic`); `/learn/goal-router` conforms                                                                                                                                                                                                                       |
+| `npm run check:registry-stories`                                   | PASS — 39 shared components (46 registry total); shared component `GuestUpsell` changed in `b00fa4d5` (optional `state` prop + registry description), no shared story file changed                                                                                                                                                  |
+| Route test (`LearnRoutes.goalRouter.test.tsx`)                     | pass — route constant `/learn/goal-router`; renders for guest and registered; no guard/redirect                                                                                                                                                                                                                                     |
+| AC9 M1 scope: no guard, no `/learn/tone-gate` link                 | pass (re-slice 2026-12-15) — `LearnRoutes.goalRouter.test.tsx` (guest + registered, no guard); wizard RTL test "renders for a guest even when toneGatePassed and shows no tone-gate link"; `features/goal-router/` renders no tone-gate link and `paths.ts` has no `learn_tone_gate`; M2 additions owned by 30.6 AC3 / 30.7 AC1+AC3 |
+| Preview/back paths: no decision POST, no storage write             | pass — RTL test asserts zero POSTs and no local write                                                                                                                                                                                                                                                                               |
+| Confirm CTA: one POST, double-submit guarded, errors never advance | pass — single POST; `submittingRef` guard; 400/500 → inline alert + `Try again` retry; guest local failure + handoff failure retry; focus moves to confirmation                                                                                                                                                                     |
+| `npm run design:lint` / `design-audit:foundation` / `design-audit` | design:lint 0 findings; design-audit:foundation PASS; design-audit full run 271 errors / 394 warnings / 665 findings pre-existing baseline (no goal-router findings; pre-existing GuestUpsell heading warning line 45)                                                                                                              |
+| `npm run check:module-boundaries`                                  | PASS (engineer gate)                                                                                                                                                                                                                                                                                                                |
+| Frontend build / eslint touched files / format:check               | build passed; eslint on touched files 0; format:check passed (engineer gate, 2026-12-15)                                                                                                                                                                                                                                            |
+| Shared-types tsc / backend typecheck / lint / backend unit         | shared-types tsc passed; backend typecheck/lint passed; backend unit 84 files / 861 tests passed (engineer gate, 2026-12-15)                                                                                                                                                                                                        |
+| `test-storybook`                                                   | **not run at M1** — shared component `GuestUpsell` changed in `b00fa4d5` (optional `state` prop + registry description), no shared story file changed (Vitest-only repo; `test-storybook` optional). **Phase 5 re-run (Tier 2, 2026-12-15, HEAD `5e98b7cd`): exit 0 — 40 files / 158 tests**                                        |
+| Browser capture of the running surface at `/learn/goal-router`     | **pending** — design-gate post-implementation browser capture remains for Story 30.8 verification artifact                                                                                                                                                                                                                          |
 
 ## Implementation Status
 
-- **Status**: in-progress — M1 wizard surface landed 2026-12-15 (`1c384706`); handoff/return-path
+- **Status**: completed — M1 wizard surface landed 2026-12-15 (`1c384706`); handoff/return-path
   fixes and hook tests landed 2026-12-15 (`b00fa4d5`, `f5582d20`); design gate owner-approved
   2026-12-15; AC1–AC8 verified by code/tests (targeted 8 files / 53 tests; full suite 169 files /
-  1274 tests); AC9 (M2 preview content + tone-gate link) remains unticked; design-gate
-  post-implementation browser capture pending Story 30.8;
+  1274 tests). **Re-slice (2026-12-15):** AC9 was refined to its M1-scope guarantee (the router is
+  not guarded; no `/learn/tone-gate` link is rendered in M1) and ticked with code/test evidence; the
+  M2 additions (real preview content; `/learn/tone-gate` link) are owned by Stories 30.6 (AC3) and
+  30.7 (AC1/AC3) — **AC1–AC9 verified, this story is `completed`**. Prior record (2026-12-15,
+  before the re-slice): "AC9 (M2 preview content + tone-gate link) remains unticked … 30-5 stays
+  `in-progress` for AC9 (M2) and the browser capture." Design-gate post-implementation browser
+  capture of `/learn/goal-router` remains pending Story 30.8 (not a 30-5 AC);
   `apps/frontend/src/features/goal-router/docs/design.md` does not exist. M1 dependencies verified:
   30-2…30-4 `completed` and DB-verified on the Neon dev branch 2026-12-15 (`goal-router.test.ts`
-  4/4); 30-5 stays `in-progress` for AC9 (M2) and the browser capture. **Phase 5 close-readiness
-  (2026-12-15, HEAD `5e98b7cd`): NOT CLOSED** — Tier 2 green except pre-existing Gate 17
-  `check:load` and the KF-006 design-audit baseline; AC9 still unticked (30-6 blocked on Epics 35/38,
-  30-7 blocked on Story 29-6). See the epic implementation README
-  `## Phase 5 close — blocked (2026-12-15)`.
+  4/4). **Phase 5 close-readiness (2026-12-15, HEAD `5e98b7cd`; before the re-slice): NOT CLOSED** —
+  Tier 2 green except pre-existing Gate 17 `check:load` and the KF-006 design-audit baseline; AC3
+  M2-gated and 30-6…30-8 blocked on Epics 35/38 and Story 29-6, so Epic 30 still does not close.
+  See the epic implementation README `## Phase 5 close — blocked (2026-12-15)` and the 2026-12-15
+  re-slice record.
 - **PR**: TBD
 - **Merge Date**: TBD
 - **Key Commit**: 1c384706 — `feat(story-30-5): add goal-router wizard surface`
