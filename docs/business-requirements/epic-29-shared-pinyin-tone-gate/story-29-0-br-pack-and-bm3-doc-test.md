@@ -1,13 +1,13 @@
 ---
 purpose: "Story 29.0 — Slice 0 docs/spec pack and the BM-3 wording doc test; the only Slice 0 work permitted before 34 → 31 → Q11"
 status: completed
-last-verified: 2026-12-14
+last-verified: 2026-12-15
 type: story
 ---
 
 # Story 29.0: Slice 0 — BR Pack, Design Spec and BM-3 Doc Test
 
-**Last Updated:** December 14, 2026
+**Last Updated:** December 15, 2026
 
 ## Description
 
@@ -54,7 +54,9 @@ of 20), dataset ownership (`ToneGateDrill` + `content/seed/phase2/tone-gate-dril
       implementation to the non-scorer stories 29-0/29-1/29-2/29-4; 29-0/29-1/29-2 are `completed`
       (29-1/29-2 DB-verified on the Neon dev branch 2026-12-14), 29-4 is `in-progress` only for the
       cross-epic items (AC2 queue half → Epics 35/38; AC3 issuance-on-pass → Story 29-3), and
-      29-3/29-5/29-6/29-7 remain `planned`.)
+      29-3/29-5/29-6/29-7 remain `planned`.) _(Corrected 2026-12-15: 29-4 is now `completed` for its
+      delivered scope after the 2026-12-15 re-slice — AC2 queue half → Epics 35/38; AC3
+      issuance-on-pass → Story 29-3; 29-3/29-5/29-6/29-7 remain `planned`.)_
 - [x] `design-spec.md` materialises the architect's plan: dependency verdict WAIT, wizard/focus brief,
       confirmed component composition, states, a11y, ownership boundaries and open owner decisions as
       TBD. _Verify: read the file against the architect plan sections._
@@ -68,6 +70,8 @@ of 20), dataset ownership (`ToneGateDrill` + `content/seed/phase2/tone-gate-dril
       dataset; the spine "gap Tier 1" pointer is replaced by the confirmed component list;
       `last-verified` bumped to 2026-12-14 with status kept `ratified`.
       _Verify: read the edited epic file; grep for `36` in the dependency/AC context._
+      _(Premise correction 2026-12-15: Blocks = **35 and 38 direct**, 36/39 transitive via 35; 30 is
+      post-gate sequencing only — not an authorization dependency — and 37 is not blocked via 30.)_
 - [x] Every open owner decision is captured as TBD with no invented value: threshold value, `3+3`
       sub-budget semantics, guest token TTL/persistence, route path/position, dataset ownership
       sign-off, route-level guard placement in Epics 35/38 (the adoption contract is recorded in each

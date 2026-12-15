@@ -1,7 +1,7 @@
 ---
 purpose: "Epic 29 design spec — dependency verdict, premise corrections, measured state, slice/milestone roadmap, the gate wizard design brief, and the Phase 2 design gate (component set and states)"
 status: in-progress
-last-verified: 2026-12-14
+last-verified: 2026-12-15
 type: implementation
 audience: agents
 ---
@@ -15,6 +15,10 @@ audience: agents
 > dev branch 2026-12-14); 29-4 landed 2026-12-14 and is `in-progress` only for the cross-epic items
 > (AC2 queue half → Epics 35/38; AC3 issuance-on-pass → Story 29-3); 29-3/29-5 remain blocked on
 > **34 → 31 → Q11**; 29-6/29-7 are M2 (planned). Phase 2 design gate owner-approved 2026-12-14.
+> **Updated 2026-12-15:** 29-4 is `completed` for its delivered scope after the 2026-12-15 re-slice
+> (AC2 queue-half route-matrix → Epics 35/38 first study-queue stories; AC3 issuance-on-pass →
+> Story 29-3 ACs); 29-2 AC4 re-sliced (orchestrator-writes clause → Story 29-3); epic stays
+> in-progress and NOT CLOSED.
 
 ---
 
@@ -29,7 +33,7 @@ product-gated on the **Q11** validation pass; it needs **Epic 34**'s quota subst
 Epic 34 (quota counters, AICallLog, circuit breaker)
    → Epic 31 (tone-pair scoring seam) + Q11 validation pass
        → Epic 29 (this epic: gate engine and surface)
-           → Epics 30, 35, 38 (router runs after the gate; loops open after the gate)
+           → Epics 35, 38 (loops open after the gate); Epic 30 is post-gate sequencing only (router unguarded; corrected 2026-12-15)
 ```
 
 Epic 29 **cannot close** (and 29-3/29-5 cannot implement) until 34 → 31 → Q11 are green. **Owner
@@ -39,6 +43,8 @@ the non-scorer stories in order, one commit each — **29-0 → 29-1 → 29-2 �
 stay M2. Story statuses: 29-0/29-1/29-2 `completed` (29-1/29-2 verified against the Neon dev branch
 2026-12-14); 29-4 `in-progress` (implementation landed 2026-12-14; remaining ACs are cross-epic —
 AC2 queue half in Epics 35/38, AC3 issuance-on-pass in Story 29-3); 29-3/29-5/29-6/29-7 `planned`.
+_(Updated 2026-12-15: 29-4 `completed` for its delivered scope after the re-slice; AC2 queue half →
+Epics 35/38, AC3 issuance-on-pass → Story 29-3.)_
 The Phase 2 design gate was owner-approved on 2026-12-14 (see the last section).
 
 ## Premise corrections (applied to `docs/planning/epics/epic-29.md` on 2026-12-14)
@@ -55,7 +61,7 @@ The Phase 2 design gate was owner-approved on 2026-12-14 (see the last section).
 
 `last-verified` in `epic-29.md` was bumped to 2026-12-14; status stays `ratified`.
 
-## Measured state (2026-12-14, after the owner-approved non-scorer stories landed)
+## Measured state (2026-12-14, after the owner-approved non-scorer stories landed; line citations refreshed 2026-12-15)
 
 The planning-time baseline (2026-12-14, before implementation) had no tone-gate code, schema, route,
 guard, threshold or dataset and 15 backend modules. Re-measured against the tree after commits
@@ -64,13 +70,13 @@ guard, threshold or dataset and 15 backend modules. Re-measured against the tree
 | Fact                                                | Measured state                                                                                                                                                                                                                                                                                                                                                                                                                | Evidence                                                                                                                       |
 | --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | Tone-gate code / schema / route / guard / threshold | **Landed for 29-0/29-1/29-2/29-4.** `apps/backend/src/modules/tone-gate/` (repository, service, Nest controller, types); `PhaseGate.toneGatePassed` / `toneGatePassedAt`; `GATE_THRESHOLDS.TONE_GATE_MIN_CORRECT_PAIRS = 16`; `RequireToneGateGuard`; `ToneGateTokenService`; `ToneGatePassRepository`. **Not built:** scoring orchestrator (29-3), guest attempt budget (29-5), gate surface (29-6); no quota code (Epic 34) | `apps/backend/src/modules/tone-gate/`, `schema.prisma`, `gate-thresholds.ts`, `src/nest/guards/`, `src/shared/infrastructure/` |
-| Prisma learner record                               | `PhaseGate` (`schema.prisma:273`) has `userId @unique`, `track String?`, `toneGatePassed Boolean @default(false)` (`:283`), `toneGatePassedAt DateTime?` (`:284`)                                                                                                                                                                                                                                                             | `apps/backend/prisma/schema.prisma:273,283-284`                                                                                |
+| Prisma learner record                               | `PhaseGate` (`schema.prisma:273`, model `:273-307`) has `userId @unique`, `track String?`, `toneGatePassed Boolean @default(false)` (`:290`), `toneGatePassedAt DateTime?` (`:291`)                                                                                                                                                                                                                                           | `apps/backend/prisma/schema.prisma:273-307,290-291`                                                                            |
 | Migrations                                          | `20261214121000_add_tone_gate_drill` (ToneGateDrill table) + `20261214122000_add_tone_gate_passed` (two PhaseGate columns); hand-written additive SQL with commented reversal. Both applied to the Neon dev branch 2026-12-14 (`prisma migrate deploy`, exit 0; `prisma migrate status` up to date)                                                                                                                           | `apps/backend/prisma/migrations/`                                                                                              |
-| Shared `PhaseGate` type                             | `packages/shared-types/src/index.ts:13-49` — optional additive `track?` (`:20`), `toneGatePassed?` (`:31`), `toneGatePassedAt?` (`:33`); `isPhaseGate` unchanged                                                                                                                                                                                                                                                              | `packages/shared-types/src/index.ts`                                                                                           |
+| Shared `PhaseGate` type                             | `packages/shared-types/src/index.ts:55-102` — optional additive `track?` (`:62`), `toneGatePassed?` (`:84`), `toneGatePassedAt?` (`:86`); `isPhaseGate` unchanged                                                                                                                                                                                                                                                             | `packages/shared-types/src/index.ts`                                                                                           |
 | `GATE_THRESHOLDS`                                   | 7 constants: the six phase-gate constants + `TONE_GATE_MIN_CORRECT_PAIRS: 16` (owner-approved 16 of 20 = 80%; pass = `correctPairs >= threshold`)                                                                                                                                                                                                                                                                             | `apps/backend/src/config/gate-thresholds.ts:31`                                                                                |
-| Backend modules                                     | **16**: audio, auth, characters, chengyu, foundations, grammar, health, mnemonics, phonetic-clusters, progression, quiz, radicals, readers, review, **tone-gate**, words — still no ASR/scoring or quota module                                                                                                                                                                                                               | `apps/backend/src/modules/` listing                                                                                            |
-| Frontend features                                   | **15**: auth, character-hub, chengyu, dashboard, foundations, grammar, lexical-hub, library, phonetic-clusters, progress, quiz, radicals, readers, review, word-hub — no tone-gate feature yet                                                                                                                                                                                                                                | `apps/frontend/src/features/` listing                                                                                          |
-| `ROUTE_PATTERNS`                                    | `toneGateDrills: "/v1/tone-gate/drills"` (`:36`, GET, public), `toneGateStatus: "/v1/tone-gate/status"` (`:37`, GET, `OptionalAuthGuard`); `ERROR_MESSAGES.TONE_GATE_REQUIRED` (`:160`). `toneGateAttempts` is **not yet declared** (29-3 planned); no study endpoint                                                                                                                                                         | `packages/shared-constants/src/index.js:36-37,160`                                                                             |
+| Backend modules                                     | **17** (refreshed 2026-12-15; 16 at the 2026-12-14 measurement): audio, auth, characters, chengyu, foundations, **goal-router**, grammar, health, mnemonics, phonetic-clusters, progression, quiz, radicals, readers, review, **tone-gate**, words — still no ASR/scoring or quota module                                                                                                                                     | `apps/backend/src/modules/` listing                                                                                            |
+| Frontend features                                   | **16** (refreshed 2026-12-15; 15 at the 2026-12-14 measurement): auth, character-hub, chengyu, dashboard, foundations, **goal-router**, grammar, lexical-hub, library, phonetic-clusters, progress, quiz, radicals, readers, review, word-hub — no tone-gate feature yet                                                                                                                                                      | `apps/frontend/src/features/` listing                                                                                          |
+| `ROUTE_PATTERNS`                                    | `toneGateDrills: "/v1/tone-gate/drills"` (`:36`, GET, public), `toneGateStatus: "/v1/tone-gate/status"` (`:37`, GET, `OptionalAuthGuard`); `ERROR_MESSAGES.TONE_GATE_REQUIRED` (`:161`). `toneGateAttempts` is **not yet declared** (29-3 planned); no study endpoint                                                                                                                                                         | `packages/shared-constants/src/index.js:36-37,161`                                                                             |
 | Tone-pair data                                      | `TonePair` holds **6** sandhi reference rows (`pair-1`…`pair-6`), untouched; new `ToneGateDrill` holds **20** inert drills (`gate-01`…`gate-20`)                                                                                                                                                                                                                                                                              | `schema.prisma:177-187`, `schema.prisma:195`; `content/seed/phase2/tone-pairs.json`, `tone-gate-drills.json`                   |
 | 20-item minimal-pair drill dataset                  | **Present**: `content/seed/phase2/tone-gate-drills.json` (20 rows) with `content/seed/manifest.json` entry `entries: 20` + sha256; seed-count gate `EXPECTED_TABLE_COUNTS` 26→27 (`ToneGateDrill: 20`)                                                                                                                                                                                                                        | seed file; `manifest.json`; `apps/backend/scripts/verify/verify-seed-counts.ts`                                                |
 | `/study`-equivalent queue route                     | **Absent** (frontend route constants list `learn/*`, `practices/*` only; no `study` constant; no backend route)                                                                                                                                                                                                                                                                                                               | `apps/frontend/src/shared/constants/paths.ts`; `ROUTE_PATTERNS`                                                                |
@@ -126,7 +132,7 @@ guard, threshold or dataset and 15 backend modules. Re-measured against the tree
   evidence (AC3/AC4), BM-3 doc assertion, no-fallback test evidence.
 
 ```
-29.0 ─► 29.1 ─► 29.2 ─► 29.4 (29-0/29-1/29-2 completed 2026-12-14; 29-4 in-progress for Epics 35/38 + Story 29-3)
+29.0 ─► 29.1 ─► 29.2 ─► 29.4 (29-0/29-1/29-2 completed 2026-12-14; 29-4 completed for delivered scope, re-sliced 2026-12-15 — Epics 35/38 + Story 29-3)
   └─► [34 → 31 → Q11 green] ─► 29.3 ─► 29.5 ─► 29.6 ─► 29.7
 ```
 

@@ -1,7 +1,7 @@
 ---
 purpose: "Epic 28 business requirements — re-tagging the existing HSK corpus to the pack's dataset definition, with every Phase-0 premise re-measured against the tree"
 status: completed
-last-verified: 2026-12-14
+last-verified: 2026-12-15
 type: epic
 ---
 
@@ -48,7 +48,7 @@ without adding new learning content.
 
 **PR:** TBD · **Branch:** `epic-28-hsk-dataset`
 
-**Last Update:** December 14, 2026
+**Last Update:** December 15, 2026
 
 > **Scope authority — the binding text, A28's re-point, and what Phase-0 re-measurement changed.**
 >
@@ -65,7 +65,9 @@ without adding new learning content.
 > categories — belongs to the loop epic, not to a dataset epic. Epic 28 therefore carries **no
 > amendment**, and its ratified body is simultaneously the binding text and the scope record.
 >
-> **Re-measured on 2026-12-14** against the tree on branch `epic-28-hsk-dataset`, cut from `main` at
+> **Re-measured on 2026-12-14** (the `casualSpokenRank` and `grammarPatterns` line refs were refreshed
+> 2026-12-15 after subsequent migrations shifted the schema lines; other line refs in the 2026-12-14
+> measurement table are recorded as measured then) against the tree on branch `epic-28-hsk-dataset`, cut from `main` at
 > `4cdde903` with Epic 27 merged. Each premise was read from the file named in its Evidence column; no
 > number in the epic body is carried forward on trust. Re-running these reads is story 28.10's job, not
 > the next reader's.
@@ -76,16 +78,16 @@ without adding new learning content.
 | --- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
 | A1  | 10,943 distinct / 11,092 rows, 57 short of 11,000             | Confirmed: 11,092 rows, 10,943 distinct; per level L1 500 · L2 772 · L3 973 · L4 1,000 · L5 1,071 · L6 1,140 · L7 5,636                                                                                                                                                                                                   | `content/seed/phase1/hsk-words.json`; `content/seed/phase2/words.json`                 |
 | A2  | "500 HSK 1–2 words" is the target                             | **Contested.** 1,272 source rows (500 + 772) and 1,261 junction rows (497 + 764) already carry L1–L2 tags. 500 is the HSK-2025 cumulative L2 value (`hsk-word-counts.js:35`); the 2021-draft series (`:40`) also totals 1,272                                                                                             | `content/seed/phase2/word-hsk-levels.json`                                             |
-| A3  | 50 duplicates collapse under `(wordId, hskLevel)`; 11,042     | Confirmed: 11,092 − 50 = 11,042; 11,042 − 10,943 = 99 genuine multi-level tags                                                                                                                                                                                                                                            | phase-1 and phase-2 word files; `schema.prisma:480-491` (`@@id` at `:489`)             |
+| A3  | 50 duplicates collapse under `(wordId, hskLevel)`; 11,042     | Confirmed: 11,092 − 50 = 11,042; 11,042 − 10,943 = 99 genuine multi-level tags                                                                                                                                                                                                                                            | phase-1 and phase-2 word files; `schema.prisma:513-524` (`@@id` at `:522`)             |
 | A4  | 2,971 labelled characters, 117 short of 3,088                 | Confirmed: 2,971 labels over a 103,006-row character corpus; per level 300/299/300/301/300/300/1,171; ceiling 3,088 at `hsk-word-counts.js:36`                                                                                                                                                                            | `content/seed/phase2/characters.json`; `content/seed/phase2/character-hsk-levels.json` |
-| A5  | 371 recognition characters for HSK 1–2                        | **Contested.** 371 is the syllabus cumulative L2 target; the tree holds **599 labelled L1–2** (300 + 299). Recognition exists only as `hskLevel` / `CharacterHskLevel` — there is no recognition flag                                                                                                                     | `hsk-word-counts.js:36`; `schema.prisma:207-250`, model at `:494`                      |
-| A6  | Exactly 100 carry the writing-subset flag                     | Confirmed: `Character.isHskHandwritingSubset` (`schema.prisma:222`, index `:249`); 100 ids in `character-tags.json`, whose `derivedFrom` line already labels them **derived**; guard test `study-tags-seed.test.ts:59-67`. The open work is AC2's citation, not the flag                                                  | as listed                                                                              |
-| A7  | `WordCharacter` cross-link; assert coverage                   | Junction at `schema.prisma:505-516`, 21,715 seed rows. **No coverage assertion exists** — checks are FK existence, pair uniqueness and sequence order only (`verify-pipeline.ts:390-421`, `:674-746`); unresolved glyphs are a warning (`build-word-entries.ts:272,377`)                                                  | as listed                                                                              |
-| A8  | Top 200 carry `casualSpokenRank` + audio metadata             | **Half false.** `casualSpokenRank` populated for exactly 200 rows (`schema.prisma:460`, index `:476`; `word-tags.json`; writer `sync-helpers.ts:1422-1496`). **`audioAssetUri` does not exist** in schema, seed or code — its only occurrence is the epic text                                                            | repo-wide search                                                                       |
-| A9  | Grammar 70 → 148 structures, HSK-tagged                       | **Contested.** 21 rows today (L1 8 · L2 8 · L3 2 · L4 3), all HSK-tagged (`schema.prisma:902-925`). `70` has **no source in the tree**; `148` appears only in epic text (here and `epic-35.md:36`,`:62`). Reaching 148 means authoring ~127 patterns                                                                      | `content/seed/phase2/grammar-patterns.json`                                            |
+| A5  | 371 recognition characters for HSK 1–2                        | **Contested.** 371 is the syllabus cumulative L2 target; the tree holds **599 labelled L1–2** (300 + 299). Recognition exists only as `hskLevel` / `CharacterHskLevel` — there is no recognition flag                                                                                                                     | `hsk-word-counts.js:36`; `schema.prisma:227-271`, model at `:527`                      |
+| A6  | Exactly 100 carry the writing-subset flag                     | Confirmed: `Character.isHskHandwritingSubset` (`schema.prisma:242`, index `:270`); 100 ids in `character-tags.json`, whose `derivedFrom` line already labels them **derived**; guard test `study-tags-seed.test.ts:59-67`. The open work is AC2's citation, not the flag                                                  | as listed                                                                              |
+| A7  | `WordCharacter` cross-link; assert coverage                   | Junction at `schema.prisma:538-549`, 21,715 seed rows. **No coverage assertion exists** — checks are FK existence, pair uniqueness and sequence order only (`verify-pipeline.ts:390-421`, `:674-746`); unresolved glyphs are a warning (`build-word-entries.ts:272,377`)                                                  | as listed                                                                              |
+| A8  | Top 200 carry `casualSpokenRank` + audio metadata             | **Half false.** `casualSpokenRank` populated for exactly 200 rows (`schema.prisma:492`, index `:508`; `word-tags.json`; writer `sync-helpers.ts:1438-1521`, casual-rank block `:1503-1511`). **`audioAssetUri` does not exist** in schema, seed or code — its only occurrence is the epic text                            | repo-wide search                                                                       |
+| A9  | Grammar 70 → 148 structures, HSK-tagged                       | **Contested.** 21 rows today (L1 8 · L2 8 · L3 2 · L4 3), all HSK-tagged (`schema.prisma:935-957`). `70` has **no source in the tree**; `148` appears only in epic text (here and `epic-35.md:36`,`:62`). Reaching 148 means authoring ~127 patterns                                                                      | `content/seed/phase2/grammar-patterns.json`                                            |
 | A10 | 18+32 = 50 → 21+38 = 59, dropping `io`                        | **Partly false.** 50 confirmed: 18 initials, 32 finals (6 simple + 13 compound + 13 nasal). `io` **never existed**; all nine additions (c, s, z; er, üan, ün, ueng, ê, apical-i) are absent. It is 50 → 59 pure addition — nine rows, though the epic calls them eight                                                    | `content/seed/phase2/pinyin-phonemes.json`; `schema.prisma:153-173`                    |
 | A11 | Drills + tone gate read `PinyinPhoneme`                       | **False as stated.** Only `FoundationsService.getPinyinTonesPool` (`:55`) reads it → `GET /v1/foundations/data/pinyin-tones` (route key `foundationsPinyinTones`) → Pinyin/Tones tabs. Quiz drills read `PinyinSyllable` (`AudioToPinyinAndToneStrategy`, `ToneJudgmentStrategy`). **No tone-gate code exists** (Epic 29) | as listed                                                                              |
-| A12 | `Character` carries `@@index([frequencyRank])`                | **False.** Absent (`schema.prisma:244-249`); the index exists only on `Word` (`:474`). `Character.frequencyRank` exists (`:215`) but is derived from per-character word counts (`build-word-character-junction.ts:186-191`)                                                                                               | `schema.prisma`                                                                        |
+| A12 | `Character` carries `@@index([frequencyRank])`                | **False.** Absent (`schema.prisma:264-271`); the index exists only on `Word` (`:507`). `Character.frequencyRank` exists (`:235`) but is derived from per-character word counts (`build-word-character-junction.ts:186-191`)                                                                                               | `schema.prisma`                                                                        |
 | A13 | Radicals 20 → 50 → 100 "content-validated"; Core-300 by query | 20 radicals today; "content-validated" keys off one rule (no `hskCharacters` key) in `scripts/validate-radical-content.ts:11-23`; **no Core-300 query exists**                                                                                                                                                            | `content/radicals/index.json`; `content/seed/phase2/radicals.json`                     |
 | A14 | `verify-seed-counts` fails when these counts regress          | Script `apps/backend/scripts/verify/verify-seed-counts.ts`, **no npm script** (invoked as `npx tsx scripts/verify/verify-seed-counts.ts`); asserts 26 unfiltered table totals (`:14-41`). **None of this epic's five counts** is asserted                                                                                 | as listed                                                                              |
 | A15 | A seed manifest exists that the gate reads                    | It reads **no manifest** — it queries Prisma against in-memory literals. `content/seed/manifest.json` exists (`verify-pipeline.ts:971-1039`, `npm run db:checksum`) and **lacks `grammar-patterns.json`**                                                                                                                 | as listed                                                                              |
@@ -281,7 +283,7 @@ ACs plus the phoneme, radical and overlap boundary items.
       28-4 implementation record._
 - [x] **AC3 — The Top 200 ranks are dense and unique, and each of the 200 resolves an audio reference
       through the existing TTS capability.** 200 rows, minimum 1, maximum 200, 200 distinct ranks, no
-      null (`Word.casualSpokenRank`, `schema.prisma:460`). The audio half is a resolved reference, not a
+      null (`Word.casualSpokenRank`, `schema.prisma:492`). The audio half is a resolved reference, not a
       stored one: each ranked word resolves through the unified TTS capability (route key `ttsAudio`,
       `packages/shared-constants/src/index.js:9` → `/v1/tts`), and that resolution is **asserted in the
       verification artifact**, never assumed. No `audioAssetUri` / `audio_asset_uri` column exists today
@@ -298,7 +300,7 @@ ACs plus the phoneme, radical and overlap boundary items.
 - [x] **AC4 — All 21 `GrammarPattern` rows carry an HSK level and are queryable by level; the 148 figure
       is withdrawn.** All 21 rows carry `hskLevel` (L1 8 · L2 8 · L3 2 · L4 3 today), and the L1–2 subset
       is reachable through `GET /v1/grammar/patterns` with the additive `hskLevel` filter (route key
-      `grammarPatterns`, `packages/shared-constants/src/index.js:61`). No grammar pattern is authored by
+      `grammarPatterns`, `packages/shared-constants/src/index.js:64`). No grammar pattern is authored by
       this epic. _Verify: a seed-time assertion that no row has a null level; the filtered request
       returns only the requested level; the unfiltered listing is byte-identical to today's; the
       artifact records 21 and the withdrawal of the 148._
@@ -398,7 +400,7 @@ labelled characters.**
   (300 + 299).
 - **Measured:** 371 is the syllabus's cumulative L2 **recognition** target (`hsk-word-counts.js:36`).
   Recognition has no flag of its own — it exists only as `hskLevel` / `CharacterHskLevel`
-  (`schema.prisma:207-250`, model at `:494`), so "a recognition character" is a query result, not a
+  (`schema.prisma:227-271`, model at `:527`), so "a recognition character" is a query result, not a
   stored property.
 - **Decided 2026-12-14 (owner):** **coverage floor, no new column.** The recognition-character
   requirement is a floor of **≥371**, asserted over the **599** labelled L1–L2 characters (300 + 299).
@@ -472,8 +474,8 @@ not a table.**
 
 - **Conflict:** the epic's AC7 states `Character` "carries `@@index([frequencyRank])`"; it does not, and
   adding it is a migration on a 103,006-row table.
-- **Measured:** no such index (`schema.prisma:244-249`); the only `frequencyRank` index is on `Word`
-  (`:474`). `Character.frequencyRank` exists (`:215`) and is derived from per-character word counts
+- **Measured:** no such index (`schema.prisma:264-271`); the only `frequencyRank` index is on `Word`
+  (`:507`). `Character.frequencyRank` exists (`:235`) and is derived from per-character word counts
   (`build-word-character-junction.ts:186-191`), which makes the word "frequency" ambiguous without a
   comment.
 - **Decided 2026-12-14 (owner):** **in scope as a migration.** Story 28.9 includes the schema migration
@@ -647,7 +649,10 @@ not a table.**
   [../../issue-implementation/epic-28-hsk-dataset/](../../issue-implementation/epic-28-hsk-dataset/README.md).
 - **Deferrals and their receivers.** Statuses below use the epic vocabulary (`deferred`); every deferral
   now names a receiver (owner, recorded 2026-12-14), so the deferral register is closed and no item
-  remains unassigned.
+  remains unassigned. _(Verified 2026-12-15: the receivers are now recorded in the receiving files —
+  EXP-01 row in `epics-25-49.md`; `epic-29.md` `## Incoming from Epic 28 (recorded 2026-12-15)`;
+  `epic-35.md`/`epic-38.md` incoming sections; `epic-36.md` `## Incoming from Epic 28 (recorded
+2026-12-15)`. See `epic-28.md` `## Planning reconciliation (recorded 2026-12-15)`.)_
 
   | Deferred item                                                 | Status     | Receiver                                                                                                                                |
   | ------------------------------------------------------------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------- |
@@ -682,7 +687,8 @@ not a table.**
   this close commit). Tier 2 PASS — `test:full` backend
   66 files / 742 tests and frontend 162 files / 1,226 tests, 0 failed; storybook 40 files / 158 tests plus
   registry-stories 39 and module-boundaries; page-inventory 20 entries, 18 conform / 2 diverge
-  (`/learn`, `/learn/basic`) and unchanged (`UI: none`); design:lint; backend typecheck; backend-audit
+  (`/learn`, `/learn/basic`) and unchanged (`UI: none`) — 2026-12-14 close snapshot; 21 entries,
+  19 conforms, 2 diverges on 2026-12-15; design:lint; backend typecheck; backend-audit
   (no findings); design-parity; spine-parity; class-catalog (160 classes); solar-parity (25/25);
   validators (radicals clean, 21 grammar patterns, 55 idioms); closure (0 dangling, 0 cycles);
   `db:verify:pipeline:phase3` 16/16. Two **pre-existing reds** are recorded and neither comes from this
@@ -694,6 +700,13 @@ not a table.**
   two-speed audio assets and the live-synthesis probe question → Epic 38
   ([`epic-38.md`](../../planning/epics/epic-38.md), `## Incoming from Epic 28`), radicals 21–100 → EXP-01
   ([`epics-25-49.md`](../../planning/epics-25-49.md)), and the writing-list transcription → Epic 36
-  (recorded under its `## Incoming from Epic 27`, 2026-12-13). The close carry-forwards — the checksum
+  (recorded under its `## Incoming from Epic 27`, 2026-12-13; dedicated `## Incoming from Epic 28
+(recorded 2026-12-15)` added 2026-12-15). The close carry-forwards — the checksum
   generator's `entries: 0` defect, the `User` mismatch, the `check:load` red and the `typecheck:scripts`
   errors — are recorded in the implementation record's `### Carry-forward`.
+
+> **Scope & verification reconciliation (recorded 2026-12-15, owner-approved fix pass).** **Epic 28 stays `completed`/closed and is not reopened**; dated history is preserved.
+>
+> - **Receiving records completed:** the 57-word and 117-character shortfalls are recorded in the EXP-01 row of [`epics-25-49.md`](../../planning/epics-25-49.md) (2026-12-15); the tone gate's own model → Epic 29 `## Incoming from Epic 28 (recorded 2026-12-15)`; measured spoken frequency → Epics 35/38 incoming; the writing-list transcription/1,100 characters → Epic 36 `## Incoming from Epic 28 (recorded 2026-12-15)`; the 28-6 AC4 report-only verdict promotion story → Epic 38 incoming.
+> - **Verification honesty (2026-12-15):** three BR story ACs were ticked while the named verification was explicitly not performed — 28-2 AC6 (seed re-run not performed), 28-5 AC5 (no full re-seed; the seed is value-idempotent rather than zero-write), 28-8 AC5 (`npm run db:checksum` was not re-run). They are unticked and annotated as partial in the BR stories; the delivered implementation claims are unchanged and no false claim is made.
+> - **Unowned architect questions/defects (dated note, no receiver assigned):** the pre-existing checksum-generator defect (`verify-pipeline.ts` writes `entries: 0` for object-rooted phase-2 seed files) and the filtered-counts manifest question (1,244 distinct / 1,261 junction rows of 11,042; grammar 16 of 21) remain **unowned architect questions** — recorded in the implementation README `### Carry-forward` (2026-12-15).

@@ -1,15 +1,15 @@
 ---
 purpose: "Implementation spec for story 29.6 — gate wizard surface (wizard/focus), reference steps, 20 drills, guidance and self-check states; shared-component stories only, surface states via RTL integration + a11y"
 status: planned
-last-verified: 2026-12-14
+last-verified: 2026-12-15
 type: story
 ---
 
 # Implementation 29-6: Gate Wizard Surface
 
 > **BR Reference:** [`docs/business-requirements/epic-29-shared-pinyin-tone-gate/story-29-6-wizard-surface.md`](../../business-requirements/epic-29-shared-pinyin-tone-gate/story-29-6-wizard-surface.md)
-> **Last Updated:** December 14, 2026
-> **Status:** planned — M2; blocked until M1 and the Epic 31 UI seam
+> **Last Updated:** December 15, 2026
+> **Status:** planned — M2; blocked until M1 and the Epic 31 UI seam; ACs added 2026-12-15 for the moved Epic 30 Story 30.7 clauses (gate/router links, router-side edit noted, no guard); Epic 31 registered recording/pitch-overlay component obligation recorded in `epic-31.md` `## Incoming from Epic 29 (recorded 2026-12-15)`
 
 ## Technical Scope
 
@@ -23,19 +23,26 @@ step-position text (`PageHeader` eyebrow "Step N of 4" + live region), not spine
 component registration; the drill step reuses Epic 31's recording/pitch-overlay UI via a provider slot;
 no component is invented (design gate, owner-approved 2026-12-14).
 
+**Cross-reference — moved from Epic 30 Story 30.7 (recorded 2026-12-15).** Epic 30 closed its M1
+scope and moved Story 30.7 (post-gate flow wiring) to Epic 29: the gate surface links to
+`/learn/goal-router` when `track` is null, and the router links back to `/learn/tone-gate` when the
+gate is unpassed (Epic 30's router is not guarded — owner-approved Q10 option C1, 2026-12-15: UX
+sequencing only). Story 29.6 stays `planned`; no 29.6 AC is ticked.
+
 Measured 2026-12-14: spine-react 0.10.0 exports `Stepper` (`index.d.ts:1171`) but
 `apps/frontend/src/shared/components/index.tsx` does not re-export it; `AudioTransport`, `Waveform`
 and `ToneContour` do not exist in spine-react 0.10.0; local `ToneContourCard`, `TonePairDrills` and
 `BlueprintStepper` exist under `apps/frontend/src/features/foundations/components/` but are not in
 `.github/component-registry.json`. `/learn/foundations` (`FoundationsPage`) is the in-repo wizard
 exemplar in `.github/page-inventory.json` (`archetype: wizard`, `measure: wizard`). Backend state for
-the surface landed in 29-1/29-2/29-4 (`apps/backend/src/modules/` now has 16 modules including
-`tone-gate`; `apps/frontend/src/features/` has 15 features, none for the tone gate).
+the surface landed in 29-1/29-2/29-4 (`apps/backend/src/modules/` now has 17 modules including
+`tone-gate` and `goal-router`; `apps/frontend/src/features/` has 16 features including `goal-router`,
+none for the tone gate — refreshed 2026-12-15; 16 modules / 15 features at the 2026-12-14 measurement).
 
 **Files:**
 
 - gate feature surface — **NEW** (feature folder and component names fixed at implementation;
-  `apps/frontend/src/features/` currently lists 15 features, none for the tone gate)
+  `apps/frontend/src/features/` currently lists 16 features including `goal-router`, none for the tone gate)
 - `apps/frontend/src/shared/constants/paths.ts` — update: add `learn_tone_gate = learn_page +
 "/tone-gate"` (route `/learn/tone-gate`; Epic 30 links to it)
 - router entry + `.github/page-inventory.json` — update: route row (`route: "/learn/tone-gate"`,
@@ -119,15 +126,16 @@ integration + a11y tests; no registry state additions.
       `toneGateStatus: "/v1/tone-gate/status"` (`:37`, GET, `OptionalAuthGuard`) exist and are consumed
       by this surface; `toneGateAttempts` is **not** in `ROUTE_PATTERNS` (29-3 decision only); the
       route `/learn/tone-gate` is an owner decision, not yet in paths.ts; no page/feature story exists
-- [x] Feature/module/component names verified against `apps/backend/src/modules/` (16 modules including
-      `tone-gate`) and `apps/frontend/src/features/` (15 features; `foundations` is the only one holding
+- [x] Feature/module/component names verified against `apps/backend/src/modules/` (17 modules including
+      `tone-gate` and `goal-router` — refreshed 2026-12-15; 16 at the 2026-12-14 verification) and
+      `apps/frontend/src/features/` (16 features; `foundations` is the only one holding
       the local components named); spine exports verified in
       `apps/frontend/node_modules/@coji831/spine-react/dist/index.d.ts`
 - [x] Data source (static JSON vs Postgres/API) matches the backing service/repository code — the
       surface renders server state; drills read via Postgres `ToneGateDrill` → `GET /v1/tone-gate/drills`
       (29-1); status via `GET /v1/tone-gate/status` (29-4); no client pass computation
 - [x] All relative markdown links resolve
-- [x] Last Updated / Last Update date is current (same commit as the edit) — 2026-12-14
+- [x] Last Updated / Last Update date is current (same commit as the edit) — 2026-12-15
 
 ## Testing Implementation
 

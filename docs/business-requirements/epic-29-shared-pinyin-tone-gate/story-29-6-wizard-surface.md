@@ -1,13 +1,13 @@
 ---
 purpose: "Story 29.6 — gate wizard surface (wizard archetype, one task per step, resumable) with reference steps, 20 drills, guidance and self-check states; shared-component stories only"
 status: planned
-last-verified: 2026-12-14
+last-verified: 2026-12-15
 type: story
 ---
 
 # Story 29.6: Gate Wizard Surface
 
-**Last Updated:** December 14, 2026
+**Last Updated:** December 15, 2026
 
 ## Description
 
@@ -32,6 +32,12 @@ spine `Stepper` adoption or re-export; no local component registration (`ToneCon
 shared-component stories only (no page/feature story; the 12 surface states are covered by RTL
 integration + a11y tests); Epic 31's recording/pitch-overlay UI is composed via a provider slot; no
 component is invented; `provenance: none`.
+
+**Cross-reference — moved from Epic 30 Story 30.7 (recorded 2026-12-15).** Epic 30 closed its M1
+scope and moved Story 30.7 (post-gate flow wiring) to Epic 29. When the gate surface lands, the gate
+surface links to `/learn/goal-router` when `track` is null, and the router links back to
+`/learn/tone-gate` when the gate is unpassed (Epic 30's router is not guarded — owner-approved Q10
+option C1, 2026-12-15: UX sequencing only). Story 29.6 stays `planned`; no 29.6 AC is ticked.
 
 ## Acceptance Criteria
 
@@ -59,6 +65,19 @@ component is invented; `provenance: none`.
       RTL integration + a11y checks + review._
 - [ ] No scoring or pass logic in the client; the surface renders server state only. _Verify: code
       review — no client-side `toneGatePassed` computation._
+- [ ] **Moved from Epic 30 Story 30.7 (recorded 2026-12-15):** when the gate is unpassed, the router
+      surface (`/learn/goal-router`, Epic 30) links to `/learn/tone-gate`; this gate surface links to
+      `/learn/goal-router` when `track` is null (gate pass CTA). _Verify: RTL navigation test._
+- [ ] **Moved from Epic 30 Story 30.7 (recorded 2026-12-15):** gate pass state is read from the
+      existing `GET /v1/tone-gate/status` (`toneGateStatus: "/v1/tone-gate/status"`,
+      `ROUTE_PATTERNS:37`) when needed — no new route is invented. _Verify: service/hook test._
+- [ ] **Moved from Epic 30 Story 30.7 (recorded 2026-12-15):** the router-side edit is noted — Epic 30's
+      shipped router surface (`/learn/goal-router`, `GoalRouterWizard`/`GoalRouterPreviewStep`) is
+      edited to add the `/learn/tone-gate` link when unpassed; no redirect loops and no automatic
+      first-run redirect is added to login/register. _Verify: code review + router tests._
+- [ ] **Moved from Epic 30 Story 30.7 (recorded 2026-12-15):** the router is NOT guarded
+      (`RequireToneGateGuard` stays on Epics 35/38 study queues only; owner decision Q10 approved
+      2026-12-15 — UX sequencing only). _Verify: route-matrix test / code review._
 
 ## Business Rules
 
@@ -72,6 +91,10 @@ component is invented; `provenance: none`.
    (links to the gate); Epic 31 owns the recording/pitch-overlay UI.
 5. **Blocked after M1** (the surface needs the orchestrator, guard and guest budget behind it, and
    Epic 31's registered recording/pitch-overlay component before step 3 can be built).
+   _(Receiving obligation recorded 2026-12-15 in `epic-31.md` `## Incoming from Epic 29 (recorded
+2026-12-15)`: measured against spine-react 0.10.0, `AudioTransport`/`Waveform`/`ToneContour` are
+   not shipped/exported and local `ToneContourCard` is not registered; Epic 31 must land a registered
+   recording/pitch-overlay component for Story 29-6's provider slot.)_
 
 ## Related Issues
 

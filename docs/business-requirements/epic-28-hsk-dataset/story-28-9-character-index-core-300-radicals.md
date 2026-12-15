@@ -1,13 +1,13 @@
 ---
 purpose: "Story 28.9 — add the Character frequency index by migration, record the Core-300 as a query, and state the radical validation rule as it actually is"
 status: completed
-last-verified: 2026-12-14
+last-verified: 2026-12-15
 type: story
 ---
 
 # Story 28.9: Character Frequency Index, Core-300 Query, Radical Path
 
-**Last Updated:** December 14, 2026
+**Last Updated:** December 15, 2026
 
 ## Description
 
@@ -18,9 +18,10 @@ type: story
 ## Business Value
 
 The epic's AC7 states that `Character` "carries `@@index([frequencyRank])`". Measured on 2026-12-14: it
-does not. `Character`'s index block (`apps/backend/prisma/schema.prisma:244-249`) has no
-`frequencyRank` entry, and the only such index in the schema is on `Word` (`:474`). The column exists
-(`:215`) but its value is **derived from per-character word counts**
+does not — `Character`'s index block then (`apps/backend/prisma/schema.prisma:244-249`; current
+`:264-271`, with the index added at `:269` by this story) had no `frequencyRank` entry, and the only
+such index in the schema was on `Word` (`:474` then; `:507` current). The column exists
+(`:215` then; `:235` current) but its value is **derived from per-character word counts**
 (`apps/backend/scripts/enrich/build-word-character-junction.ts:186-191`), so "frequency" here means word
 coverage, not corpus text frequency — a distinction that has to survive in a comment or it will be
 misread.
@@ -44,7 +45,7 @@ work this epic does not own; what it can own is the rule, the query and the inde
 - [x] `Character.frequencyRank`'s derivation is stated next to the index (schema comment or the
       seed-pipeline guide table) as per-character word counts, not corpus frequency. _Verify: the
       sentence cites `apps/backend/scripts/enrich/build-word-character-junction.ts:186-191`._
-      _Verified: `schema.prisma:215` carries `// e.g. 22 — derived rank over per-character word counts (build-word-character-junction.ts:186-191), not corpus frequency`, and artifact §28.9 repeats it._
+      _Verified: `schema.prisma:235` (`:215` at the 2026-12-14 run) carries `// e.g. 22 — derived rank over per-character word counts (build-word-character-junction.ts:186-191), not corpus frequency`, and artifact §28.9 repeats it._
 - [x] The radical validation rule is stated as it is — one rule, absence of `hskCharacters` — and the
       20-record set is recorded with the 50 and 100 counts marked as authored content beyond this epic.
       _Verify: the rule is quoted from `scripts/validate-radical-content.ts:11-23`; the artifact's
@@ -87,8 +88,8 @@ work this epic does not own; what it can own is the rule, the query and the inde
 
 Measured against the seeded Postgres database on branch `epic-28-hsk-dataset`:
 
-- **Schema:** `Character` gains `@@index([frequencyRank])` (`schema.prisma:249`, between `hskLevel` and
-  `isHskHandwritingSubset`) and the `frequencyRank` derivation comment (`schema.prisma:215`) citing
+- **Schema:** `Character` gains `@@index([frequencyRank])` (`schema.prisma:269` current; `:249` in the
+  2026-12-14 snapshot, between `hskLevel` and `isHskHandwritingSubset`) and the `frequencyRank` derivation comment (`schema.prisma:235` current; `:215` in the snapshot) citing
   `build-word-character-junction.ts:186-191`; no column, constraint, model or data rewrite.
 - **Migration:** `20261214120000_add_character_frequency_rank_index` (hand-written, Epic 27 header style)
   — one `CREATE INDEX "Character_frequencyRank_idx" ON "Character"("frequencyRank");` and the

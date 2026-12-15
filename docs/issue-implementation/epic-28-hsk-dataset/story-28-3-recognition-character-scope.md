@@ -1,14 +1,14 @@
 ---
 purpose: "Implementation record for story 28.3 — the recognition-character set defined from CharacterHskLevel labels, the ≥371 floor over 599 labelled L1–2 characters, and the 117-character shortfall"
 status: completed
-last-verified: 2026-12-14
+last-verified: 2026-12-15
 type: story
 ---
 
 # Implementation 28-3: Recognition-Character Scope: 371 or 599
 
 > **BR Reference:** [`docs/business-requirements/epic-28-hsk-dataset/story-28-3-recognition-character-scope.md`](../../business-requirements/epic-28-hsk-dataset/story-28-3-recognition-character-scope.md)
-> **Last Updated:** December 14, 2026
+> **Last Updated:** December 15, 2026
 > **Status:** Completed
 > **Key Commit:** `73ca85f5` — docs(story-28-3): record recognition character scope and floor
 
@@ -62,8 +62,8 @@ Result: `characterRows = 103,006` (unchanged).
 > "A recognition character at HSK 1–2 is a `CharacterHskLevel` row at level 1 or 2 (`Character.hskLevel`
 > mirrors it); there is no recognition flag and none is added."
 
-`CharacterHskLevel` is model at `apps/backend/prisma/schema.prisma:494` (`@@id([characterId])`), and
-`Character` carries the mirrored `hskLevel` inside the model at `:207`. No recognition column, flag or
+`CharacterHskLevel` is model at `apps/backend/prisma/schema.prisma:527` (`@@id([characterId])`), and
+`Character` carries the mirrored `hskLevel` inside the model at `:227`. No recognition column, flag or
 table was added; `git diff --exit-code -- apps/backend/prisma/schema.prisma` exited 0.
 
 ### Size pair and coverage floor

@@ -1,13 +1,13 @@
 ---
 purpose: "Story 28.8 — add the nine missing phonemes to reach 21 initials and 38 finals, with syllable parity measured rather than assumed"
 status: completed
-last-verified: 2026-12-14
+last-verified: 2026-12-15
 type: story
 ---
 
 # Story 28.8: Pinyin Phoneme Layer: 21 + 38 = 59 with Syllable Parity
 
-**Last Updated:** December 14, 2026
+**Last Updated:** December 15, 2026
 
 ## Description
 
@@ -55,9 +55,9 @@ tone-gate code in the tree; that model is Epic 29's.
       recorded in the artifact, and no syllable row is rebuilt from the new phoneme set. _Verify: the
       query text, its result and the unchanged row count are in the artifact._
       _Verified: Q4 result — initial c 85, s 85, z 85; final er 5, üan 5, ün 5, ueng 0, ê 0, -i 0; Q5 2,045 before and after; `git diff --exit-code -- content/seed/phase2/pinyin-syllables.json` exit 0; query text and result recorded in artifact §28.8._
-- [x] `content/seed/manifest.json` records 59 phonemes and the syllable count, and the two agree with the
+- [ ] `content/seed/manifest.json` records 59 phonemes and the syllable count, and the two agree with the
       seeded tables. _Verify: `npm run db:checksum` re-run and the manifest entry quoted._
-      _Verified: manifest `phase2["pinyin-phonemes.json"]` = `{ entries: 59, sha256: "ee7a9c6c59f1b79933de90d06a5d00a61178d05f097dc4c41d49d89f6cbca88c" }` (sha256 of exact file bytes, matching `verify-pipeline.ts:86-89`); `pinyin-syllables.json` stays 2,045 and agrees with Q5; `npm run db:checksum` was NOT re-run (its generator has a pre-existing defect zeroing object-rooted entries) — entry quoted in artifact §28.8 and the implementation doc._
+      _Verified: manifest `phase2["pinyin-phonemes.json"]` = `{ entries: 59, sha256: "ee7a9c6c59f1b79933de90d06a5d00a61178d05f097dc4c41d49d89f6cbca88c" }` (sha256 of exact file bytes, matching `verify-pipeline.ts:86-89`); `pinyin-syllables.json` stays 2,045 and agrees with Q5; `npm run db:checksum` was NOT re-run (its generator has a pre-existing defect zeroing object-rooted entries) — entry quoted in artifact §28.8 and the implementation doc._ **Unticked and annotated as partial (recorded 2026-12-15):** the named `npm run db:checksum` re-run verification was not performed for this story; the manifest entry is quoted and the delivered claim stands — no false claim. Epic 28 stays closed/completed.
 - [x] The foundations pool endpoint still returns a complete payload after the addition — no consumer
       assumes 50. _Verify: the `foundationsPinyinTones` endpoint test passes; its response is recorded._
       _Verified: route key `foundationsPinyinTones` = `/v1/foundations/data/pinyin-tones` (`packages/shared-constants/src/index.js:33`); `foundations-service.test.ts` asserts 21 initials / 38 finals and presence of c, s, z, er, üan, ün, ueng, ê, -i; payload summary recorded in artifact §28.8 (initials 21, finals 38, combinations 409)._

@@ -1,14 +1,14 @@
 ---
 purpose: "Implementation record for story 28.7 — assert every GrammarPattern carries a non-null hskLevel at seed time and prove the existing hskLevel=1/2 filter through the grammarPatterns route"
 status: completed
-last-verified: 2026-12-14
+last-verified: 2026-12-15
 type: story
 ---
 
 # Implementation 28-7: Grammar Tagged HSK 1–2 and Queryable by Level
 
 > **BR Reference:** [`docs/business-requirements/epic-28-hsk-dataset/story-28-7-grammar-hsk-tagging.md`](../../business-requirements/epic-28-hsk-dataset/story-28-7-grammar-hsk-tagging.md)
-> **Last Updated:** December 14, 2026
+> **Last Updated:** December 15, 2026
 > **Status:** Completed
 > **Key Commit:** `fdc8b9a8` — feat(story-28-7): assert grammar hskLevel and level filter
 
@@ -78,7 +78,7 @@ Result: L1 8 · L2 8 · L3 2 · L4 3 → **21 total, 0 null, L1–2 = 16**.
 
 ### Filter and unfiltered coverage
 
-- Route key `grammarPatterns` = `/v1/grammar/patterns` (`packages/shared-constants/src/index.js:61`);
+- Route key `grammarPatterns` = `/v1/grammar/patterns` (`packages/shared-constants/src/index.js:64`);
   controller `@Controller("v1/grammar/patterns")` `@Get()` `list()` coerces `hskLevel`/`phase`/`page`/
   `pageSize` with `Number(...)` and trims `search`.
 - Integration tests assert `hskLevel=1` → 8 and `hskLevel=2` → 8 today, every item's `hskLevel`
@@ -120,7 +120,7 @@ None of note — the filter and route already existed; the work was the seed-tim
 
 ### Doc Truth-Check
 
-- [x] Endpoints match `ROUTE_PATTERNS` in `packages/shared-constants/src/index.js` (path + verb copied verbatim) — no new endpoint: route key `grammarPatterns` = `/v1/grammar/patterns` from `packages/shared-constants/src/index.js:61`; controller `@Controller("v1/grammar/patterns")` `@Get()` `list()`
+- [x] Endpoints match `ROUTE_PATTERNS` in `packages/shared-constants/src/index.js` (path + verb copied verbatim) — no new endpoint: route key `grammarPatterns` = `/v1/grammar/patterns` from `packages/shared-constants/src/index.js:64`; controller `@Controller("v1/grammar/patterns")` `@Get()` `list()`
 - [x] Feature/module/component names verified against `apps/backend/src/modules/` and `apps/frontend/src/features/` — `modules/grammar`: `GrammarNestController`, `GrammarService`, `GrammarRepository`
 - [x] Data source (static JSON vs Postgres/API) matches the backing service/repository code — Postgres `GrammarPattern` via Prisma (`GrammarRepository`); the seed reads `content/seed/phase2/grammar-patterns.json` (unchanged)
 - [x] All relative markdown links resolve

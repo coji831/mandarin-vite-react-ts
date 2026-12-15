@@ -1,15 +1,15 @@
 ---
 purpose: "Implementation spec for story 29.2 — PhaseGate.toneGatePassed/toneGatePassedAt migration, GATE_THRESHOLDS tone-gate constant and shared PhaseGate type alignment"
 status: completed
-last-verified: 2026-12-14
+last-verified: 2026-12-15
 type: story
 ---
 
 # Implementation 29-2: `toneGatePassed` Field and `GATE_THRESHOLDS`
 
 > **BR Reference:** [`docs/business-requirements/epic-29-shared-pinyin-tone-gate/story-29-2-tone-gate-field-and-thresholds.md`](../../business-requirements/epic-29-shared-pinyin-tone-gate/story-29-2-tone-gate-field-and-thresholds.md)
-> **Last Updated:** December 14, 2026
-> **Status:** completed — owner-approved threshold 2026-12-14; schema, migration, threshold constant and shared type landed; migration apply and existing-row default verification (AC1) verified against the Neon dev branch 2026-12-14
+> **Last Updated:** December 15, 2026
+> **Status:** completed — owner-approved threshold 2026-12-14; schema, migration, threshold constant and shared type landed; migration apply and existing-row default verification (AC1) verified against the Neon dev branch 2026-12-14; AC4 re-sliced 2026-12-15 (delivered "no client write" part kept; orchestrator-writes clause → Story 29-3 ACs)
 
 ## Technical Scope
 
@@ -20,7 +20,8 @@ No route and no client change.
 Measured 2026-12-14 (before this story's additive fields): Prisma `PhaseGate`
 (`apps/backend/prisma/schema.prisma:273`) has `userId @unique`, `track String?`, phase fields and
 retention fields — no tone-gate field. The shared `PhaseGate` interface
-(`packages/shared-types/src/index.ts:13-49`) has neither `track` nor a tone-gate field.
+(`packages/shared-types/src/index.ts:13-49` then; `:55-102` at current lines) has neither `track`
+nor a tone-gate field.
 `GATE_THRESHOLDS` (`apps/backend/src/config/gate-thresholds.ts`) holds six phase-gate constants and
 no tone-gate key.
 
@@ -79,8 +80,8 @@ packages/shared-types PhaseGate  ──consumed by──►  frontend + backend 
 ## Technical Challenges & Solutions
 
 **Problem:** the shared `PhaseGate` type has drifted from Prisma — Prisma has `track`
-(`schema.prisma:279`) while `packages/shared-types/src/index.ts:13-49` does not, and neither has a
-tone-gate field. **Solution:** Story 29.2 aligns the shared type additively (`track`,
+(`schema.prisma:279`) while `packages/shared-types/src/index.ts` (then `:13-49`; current `:55-102`)
+did not, and neither had a tone-gate field. **Solution:** Story 29.2 aligns the shared type additively (`track`,
 `toneGatePassed`, optional timestamp) so the gate field and the track field the router uses share one
 shape without fixture churn.
 
@@ -102,14 +103,15 @@ validated by `npx prisma validate` + the schema/migration assertion test; under 
 
 - [x] Endpoints match `ROUTE_PATTERNS` in `packages/shared-constants/src/index.js` (path + verb copied
       verbatim) — no route added; `ROUTE_PATTERNS` unchanged by this story
-- [x] Feature/module/component names verified against `apps/backend/src/modules/` (16 modules) and
-      `apps/frontend/src/features/` (15 features) — `PhaseGate` is in
+- [x] Feature/module/component names verified against `apps/backend/src/modules/` (17 modules;
+      16 at the 2026-12-14 check) and `apps/frontend/src/features/` (16 features; 15 at the
+      2026-12-14 check) — `PhaseGate` is in
       `apps/backend/prisma/schema.prisma`; config in `apps/backend/src/config/gate-thresholds.ts`; tests
       in the existing `tone-gate` module
 - [x] Data source (static JSON vs Postgres/API) matches the backing service/repository code — Postgres
       `PhaseGate` via Prisma; threshold from the TS config constant
 - [x] All relative markdown links resolve
-- [x] Last Updated / Last Update date is current (same commit as the edit) — 2026-12-14
+- [x] Last Updated / Last Update date is current (same commit as the edit) — 2026-12-14; re-verified 2026-12-15 (Epic 27–30 reconciliation pass — date still current)
 
 ## Testing Implementation
 

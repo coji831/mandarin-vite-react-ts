@@ -1,15 +1,15 @@
 ---
 purpose: "Implementation record for story 27.4 — CharacterProgress becomes a pure projection with exactly one writer"
 status: completed
-last-verified: 2026-12-13
+last-verified: 2026-12-15
 type: story
 ---
 
 # Implementation 27-4: Character Progress: One Writer and a Parity Proof
 
 > **BR Reference:** [`docs/business-requirements/epic-27-lexical-mastery-spine/story-27-4-character-progress-single-writer.md`](../../business-requirements/epic-27-lexical-mastery-spine/story-27-4-character-progress-single-writer.md)
-> **Last Updated:** December 13, 2026
-> **Status:** In Progress — built on `epic-27-lexical-mastery-spine`, awaiting the commit gate
+> **Last Updated:** December 15, 2026
+> **Status:** Completed — closed with Epic 27 (2026-12-13). Preserved history (superseded; corrected 2026-12-15): "In Progress — built on `epic-27-lexical-mastery-spine`, awaiting the commit gate".
 
 ## Technical Scope
 

@@ -1,15 +1,15 @@
 ---
 purpose: "Implementation record for story 27.2 — word as an SRS subject and the closed four-dimension set"
 status: completed
-last-verified: 2026-12-13
+last-verified: 2026-12-15
 type: story
 ---
 
 # Implementation 27-2: Word as a Subject and the Four-Dimension Set
 
 > **BR Reference:** [`docs/business-requirements/epic-27-lexical-mastery-spine/story-27-2-word-subject-four-dimensions.md`](../../business-requirements/epic-27-lexical-mastery-spine/story-27-2-word-subject-four-dimensions.md)
-> **Last Updated:** December 13, 2026
-> **Status:** In Progress — built on `epic-27-lexical-mastery-spine`, awaiting the commit gate
+> **Last Updated:** December 15, 2026
+> **Status:** Completed — closed with Epic 27 (2026-12-13). Preserved history (superseded; corrected 2026-12-15): "In Progress — built on `epic-27-lexical-mastery-spine`, awaiting the commit gate".
 
 ## Technical Scope
 

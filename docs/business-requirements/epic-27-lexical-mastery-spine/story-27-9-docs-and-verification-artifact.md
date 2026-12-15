@@ -1,13 +1,13 @@
 ---
 purpose: "Record the as-built epic and the verification artifact: migration shape, count arithmetic, seed counts and projection parity"
 status: completed
-last-verified: 2026-12-13
+last-verified: 2026-12-15
 type: story
 ---
 
 # Story 27.9: Docs and Verification Artifact
 
-**Last Updated:** December 13, 2026
+**Last Updated:** December 15, 2026
 
 ## Description
 
@@ -41,8 +41,10 @@ the repo, or is labelled unverified with the epic that owns it.
       and names what was attempted._
 - [x] The two Phase gates' new reachability is recorded as an intended change with its calibration owner
       (epic 35). _Verify: the line exists in the implementation doc._
-- [x] Epic and story docs carry current status, dates and PR/commit values, with no literal `TBD` left on a
-      merged story. _Verify: a read of every file in the pair._
+- [ ] Epic and story docs carry current status, dates and PR/commit values, with no literal `TBD` left on a
+      merged story. _Verify: a read of every file in the pair._ **Not met as written (recorded
+      2026-12-15):** PR/Merge/Key Commit stay literal `TBD` on the story pairs at close; the AC is
+      unticked honestly. Epic 27 stays closed/completed.
 - [x] The system map is regenerated and current. _Verify: the generator run; `check:system-map` passes._
 - [x] Every relative link in the pair resolves. _Verify: a link check across the folder._
 - [x] Deferrals are recorded in the receiving epic's own file, not only in this epic's table. _Verify: the
@@ -53,7 +55,7 @@ the repo, or is labelled unverified with the epic that owns it.
 1. **Measure, do not restate.** A number without a command or file behind it does not go in the artifact.
 2. **Label the unverified.** A figure from a secondary source says so, in the same line.
 3. **Pair the names.** BR and implementation files match by name so the close phase can find them.
-4. **No `TBD` survives a merge.**
+4. **No `TBD` survives a merge.** _(Deviation recorded 2026-12-15: literal `TBD` PR/Merge/Key Commit fields were carried at Epic 27's close.)_
 5. **A carry-forward goes into the receiving epic's file.** The close-out table alone is not enough.
 
 ## Related Issues
@@ -64,7 +66,7 @@ the repo, or is labelled unverified with the epic that owns it.
 
 ## Implementation Status
 
-- **Status**: Planned
+- **Status**: Completed _(corrected 2026-12-15 from body `Planned` to match front-matter/README)_
 - **PR**: TBD
 - **Merge Date**: TBD
-- **Key Commit**: TBD
+- **Key Commit**: TBD (literal TBD carried at Epic 27's close; recorded 2026-12-15)

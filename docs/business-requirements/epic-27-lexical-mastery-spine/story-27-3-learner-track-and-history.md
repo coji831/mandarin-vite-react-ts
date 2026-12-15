@@ -1,13 +1,13 @@
 ---
 purpose: "Add a nullable learning track to the learner record and an append-only switch history, with no UI and no reader"
 status: completed
-last-verified: 2026-12-13
+last-verified: 2026-12-15
 type: story
 ---
 
 # Story 27.3: Learner Track and Append-Only History
 
-**Last Updated:** December 13, 2026
+**Last Updated:** December 15, 2026
 
 ## Description
 
@@ -72,7 +72,7 @@ Nothing in this epic reads the track. It is storage plus a service, which is why
 
 ## Implementation Status
 
-- **Status**: Planned
+- **Status**: Completed _(corrected 2026-12-15 from body `Planned` to match front-matter/README)_
 - **PR**: TBD
 - **Merge Date**: TBD
-- **Key Commit**: TBD
+- **Key Commit**: TBD (literal TBD carried at Epic 27's close; recorded 2026-12-15)

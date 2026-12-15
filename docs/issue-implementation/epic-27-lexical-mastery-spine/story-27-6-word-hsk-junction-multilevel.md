@@ -1,15 +1,15 @@
 ---
 purpose: "Implementation record for story 27.6 — the (wordId, hskLevel) key, the generator fix and the 11,042-row reconciliation"
 status: completed
-last-verified: 2026-12-13
+last-verified: 2026-12-15
 type: story
 ---
 
 # Implementation 27-6: Word–HSK Junction: Multi-Level Tags Survive
 
 > **BR Reference:** [`docs/business-requirements/epic-27-lexical-mastery-spine/story-27-6-word-hsk-junction-multilevel.md`](../../business-requirements/epic-27-lexical-mastery-spine/story-27-6-word-hsk-junction-multilevel.md)
-> **Last Updated:** December 13, 2026
-> **Status:** In Progress — built on `epic-27-lexical-mastery-spine`, migration applied, seed run, awaiting the commit gate
+> **Last Updated:** December 15, 2026
+> **Status:** Completed — closed with Epic 27 (2026-12-13). Preserved history (superseded; corrected 2026-12-15): "In Progress — built on `epic-27-lexical-mastery-spine`, migration applied, seed run, awaiting the commit gate".
 
 ## Technical Scope
 

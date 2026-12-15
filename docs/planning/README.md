@@ -1,21 +1,21 @@
 ---
-purpose: Area index for ratified planning docs — epics 25–40 + the D7 backend shell-swap track
+purpose: Area index for ratified planning docs — epics 25–49 + the D7 backend shell-swap track
 status: active
-last-verified: 2026-10-24
+last-verified: 2026-12-15
 type: area-index
 ---
 
 # Planning
 
-**Last Updated:** October 24, 2026
+**Last Updated:** December 15, 2026
 
-Ratified planning documents for the 25+ epic arc (calibration + AI roadmap). These are the committed source of record for epics 25–40 and the D7 backend shell-swap track. As of 2026-10-24 the epic plan also carries a "Design-System (Spine) Adoption Track" section, which governs how the remaining spine adoption attaches to the UI-carrying epics.
+Ratified planning documents for the 25–49 epic arc (dual-path product track + retained platform track). These are the committed source of record for epics 25–49 and the D7 backend shell-swap track. The epic plan also carries a "Design-System (Spine) Adoption Track" section (added 2026-10-24), which governs how the remaining spine adoption attaches to the UI-carrying epics.
 
 ## Contents
 
-| Document                          | Description                                                                                                  |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| [Epic Plan 25–40](epics-25-49.md) | Ratified epic plan: re-sliced epics 25–40 (calibration + AI roadmap), sequencing, decision record OI-1…OI-10 |
+| Document                          | Description                                                                                                   |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| [Epic Plan 25–49](epics-25-49.md) | Ratified epic plan: dual-path product + retained platform epics 25–49, sequencing, decision record OI-1…OI-10 |
 
 ## Ratified anchors
 

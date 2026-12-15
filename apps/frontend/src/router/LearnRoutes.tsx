@@ -40,6 +40,7 @@ import {
   ChengyuPage,
 } from "../pages/learn/foundations";
 import { PhoneticClustersPage } from "../pages/learn/phonetic-clusters/PhoneticClustersPage";
+import { GoalRouterPage } from "../pages/learn/goal-router/GoalRouterPage";
 import { ReadersPage } from "../features/readers";
 
 export function LearnRoutes() {
@@ -49,6 +50,8 @@ export function LearnRoutes() {
         <Route index element={<Navigate to="/learn/foundations" replace />} />
         <Route path="foundations" element={<FoundationsPage />} />
         <Route path="foundations/reference" element={<FoundationsReferencePage />} />
+        {/* Goal router wizard (Epic 30) — reachable by guest and registered; no guard. */}
+        <Route path="goal-router" element={<GoalRouterPage />} />
         {/* Future content type placeholders */}
         <Route path="radicals" element={<RadicalsPage />} />
         <Route path="grammar" element={<GrammarPage />} />
