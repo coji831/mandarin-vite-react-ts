@@ -566,7 +566,7 @@ only when verified against shipped code.
   recorded Epic 29) and `design-audit` full (exit 1 — 271 errors / 394 warnings / 665 findings, the
   pre-existing KF-006 baseline; zero goal-router findings); Tier 2 evidence: `test:full` exit 0
   (frontend 169 files / 1274 tests, backend 84 files / 861 tests — 253 files / 2135),
-  `test-storybook` exit 0 (40 files / 158 tests), build exit 0 (18.04 s), all doc/design/parity checks
+  `test-storybook` exit 0 (40 files / 158 tests), build exit 0, all doc/design/parity checks
   exit 0. Practice extracted to
   [Single-Source Decision Matrix](../../knowledge-base/practices/single-source-decision-matrix.md);
   Phase 5 surface audit fixed guide drift (`docs/guides/getting-started/project-overview.md`,
