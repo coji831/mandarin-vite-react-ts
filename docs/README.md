@@ -28,7 +28,7 @@ graph TD
 - **Stack:** React 19 + Vite + TypeScript (frontend) · NestJS 11 (Express platform adapter) + Prisma on PostgreSQL (backend; NestJS 11 is the production entry) · Redis/Upstash cache · Vercel (FE) + Railway (BE) + Neon DB, Terraform IaC.
 - **State:** Context + reducers + shared Zustand stores (`userStore`, `uiStore`, `hubStore`) plus feature stores (mnemonic, quizSession, reading, audio).
 - **Epics:** ratified roadmap + decision records in [planning](planning/) · archived back-catalog in [archive](business-requirements/archive/README.md).
-- **Ratified decisions:** BM-1 business model · epic plan 25–40 + OI-1…OI-10 · D1/D7 (NestJS 11 shell-swap) · ADR-001…005 design ADRs · ADR-006 `proposed`. Full list in `.github/decision-log.json`.
+- **Ratified decisions:** BM-1 business model · epic plan 25–49 + OI-1…OI-10 · D1/D7 (NestJS 11 shell-swap) · ADR-001…005 design ADRs · ADR-006 `proposed`. Full list in `.github/decision-log.json`.
 - **Design system:** `DESIGN.md` tokens machine-linted (`green`) · component registry `green` (`check:registry-stories` green) · page inventory **19/21 conform · 2/21 diverges** — the living divergence tracker.
 - **Gates:** canonical two-tier gate tables in the `quality-gates-tier-1` / `quality-gates-tier-2` skills; local solo-dev gates (`check:registry-stories`, `check:page-inventory`, `design-audit`).
 
@@ -102,7 +102,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | Goal-based router — three questions that set the track; closed 2026-12-15 on M1 scope (real loop preview moved to Epics 35/38; post-gate wiring moved to Epic 29). Carries MVP-03. | ratified | [docs/planning/epics/epic-30.md](planning/epics/epic-30.md) |
 | ASR Pronunciation & Tone Feedback | ratified | [docs/planning/epics/epic-31.md](planning/epics/epic-31.md) |
 | ActivityEvent Substrate | ratified | [docs/planning/epics/epic-32.md](planning/epics/epic-32.md) |
-| Observability & Production Hardening | **review** | [docs/planning/epics/epic-33.md](planning/epics/epic-33.md) |
+| Observability & Production Hardening | ratified | [docs/planning/epics/epic-33.md](planning/epics/epic-33.md) |
 | AI Gateway, Observability & Cost Governance | ratified | [docs/planning/epics/epic-34.md](planning/epics/epic-34.md) |
 | Standard HSK loop — weighted queue composition over the existing review and quiz lanes, with the 80/20 recognition-vs-writing split. Carries MVP-05 and MVP-06. | ratified | [docs/planning/epics/epic-35.md](planning/epics/epic-35.md) |
 | Writing practice surface — a trace-and-self-grade mode over the existing stroke player, plus the handwriting rating path. Carries MVP-07. Net-new UI. | ratified | [docs/planning/epics/epic-36.md](planning/epics/epic-36.md) |
@@ -114,7 +114,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | Assistant Explain + Deterministic Retrieval Seam | ratified | [docs/planning/epics/epic-42.md](planning/epics/epic-42.md) |
 | Assistant Conversation (Text SSE) | ratified | [docs/planning/epics/epic-43.md](planning/epics/epic-43.md) |
 | Guardian Content + Agent Contract | **review** | [docs/planning/epics/epic-44.md](planning/epics/epic-44.md) |
-| FSRS Deep Modeling: `srs-core` + Fitting | **review** | [docs/planning/epics/epic-45.md](planning/epics/epic-45.md) |
+| FSRS Deep Modeling: `srs-core` + Fitting | ratified | [docs/planning/epics/epic-45.md](planning/epics/epic-45.md) |
 | HSK Exam-Prep Mode | ratified | [docs/planning/epics/epic-46.md](planning/epics/epic-46.md) |
 | Telemetry & KPIs — retention, pivot churn, switch adoption and speaking compliance on the activity log. Carries MVP-15. | ratified | [docs/planning/epics/epic-47.md](planning/epics/epic-47.md) |
 | Release readiness — minimal RBAC, end-to-end verification across every CR/PS path, feature flags, gated rollout and rollback. Carries MVP-14, 16, 17 and VER-01..04. | ratified | [docs/planning/epics/epic-48.md](planning/epics/epic-48.md) |
@@ -124,7 +124,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 
 | Purpose | Status | Link |
 | --- | --- | --- |
-| Area index for ratified planning docs — epics 25–40 + the D7 backend shell-swap track | **review** | [docs/planning/README.md](planning/README.md) |
+| Area index for ratified planning docs — epics 25–49 + the D7 backend shell-swap track | active | [docs/planning/README.md](planning/README.md) |
 | Ratified epic plan 25–49 — dual-path product track + retained platform track, with the OI-1…OI-10 decision record | ratified | [docs/planning/epics-25-49.md](planning/epics-25-49.md) |
 | Decision record for open items OI-1 to OI-10 raised during the 25-40 re-slice | **review** | [docs/planning/open-items-oi-1-10.md](planning/open-items-oi-1-10.md) |
 | How the 25-40 plan differs from the earlier slice, and why each change was made | **review** | [docs/planning/re-slice-notes.md](planning/re-slice-notes.md) |

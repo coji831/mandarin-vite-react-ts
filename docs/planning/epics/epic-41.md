@@ -79,9 +79,9 @@ evidence, the lock evidence and the degradation-path test.
   not adopt or re-export `Stepper`. Resolve the transition-flow stepper against the registry at BR
   time. _(Body UI scope annotated 2026-12-15 with the same premise correction; resolve at the design
   gate / BR.)_
-  - **Cross-reference gap — closed 2026-12-15.** The `Dependencies` line now lists 30 (updated
-    2026-12-15 from `needs 27 (four dimensions — the hard gate), 35, 36 (the writing tier), 39 and
-40`); this section remains the incoming record.
+- **Cross-reference gap — closed 2026-12-15.** The `Dependencies` line now lists 30 (updated
+  2026-12-15 from `needs 27 (four dimensions — the hard gate), 35, 36 (the writing tier), 39 and 40`);
+  this section remains the incoming record.
 
 ---
 

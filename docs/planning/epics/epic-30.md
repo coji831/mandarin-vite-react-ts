@@ -178,11 +178,11 @@ study queues only); the gate ↔ router navigation wiring (formerly Story 30.7, 
 2026-12-15)` there. **35/38** own the real preview content (AC3) — **moved to Epics 35/38** with
 Story 30.6 on 2026-12-15 (recorded in their `## Incoming from Epic 30 (recorded 2026-12-15)`
 sections). **37** consumes `weeklyStudyHours` (configurable, default 2 h —
-`docs/planning/epics/epic-37.md:39,44`). **Blocks:** 35, 37, 38, 40, 41 (their dependency lines now
+`docs/planning/epics/epic-37.md:39,47`). **Blocks:** 35, 37, 38, 40, 41 (their dependency lines now
 list 30 — updated 2026-12-15) and 46 consumes the per-learner `syllabusPreference`; 35/38/40/41 read
 `track`, and 40/41 branch on it. Cross-reference note (premise correction 11, resolved 2026-12-15;
 dependency lines updated 2026-12-15): the dependency lines in `epic-35.md`, `epic-38.md`,
-`epic-40.md` and `epic-41.md` did not list 30 (only `epic-37.md:44` does);
+`epic-40.md` and `epic-41.md` did not list 30 (only `epic-37.md:47` does);
 `## Incoming from Epic 30 (recorded 2026-12-15)` cross-reference sections were recorded in all four
 receiving epics, the dependency lines now list 30 (recorded 2026-12-15), and the Epic 29 incoming
 section was added 2026-12-15 with the moved 30.7 scope.
@@ -252,9 +252,11 @@ no Epic 30 story blocked, carried as a one-line BR-time note. The full record is
 - `LearnerTrackRepository.setTrack` performs one `prisma.$transaction` (upsert `PhaseGate` + insert
   `LearnerTrackHistory`, `LearnerTrackRepository.ts:43-44`); any goal-profile payload must join that
   transaction to stay atomic.
-- `LearnerTrackService` is exported from `ProgressionModule`
+- `LearnerTrackService` was exported from `ProgressionModule`
   (`apps/backend/src/modules/progression/nest/progression.module.ts:59`), not from the `progression`
-  module barrel (`apps/backend/src/modules/progression/index.ts:20-21`).
+  module barrel (`apps/backend/src/modules/progression/index.ts:20-21` at recording). _(Pre-change
+  history — Story 30-3 added the barrel export: `apps/backend/src/modules/progression/index.ts:24`,
+  block `:22-25`.)_
 - `GET /v1/progression/phase-gate` already returns the full `PhaseGate` row (including `track`) and
   at recording time (2026-12-13) was undocumented in OpenAPI — the 200 schema was a bare
   `type: object` at `apps/backend/src/shared/docs/openapi.yaml:637-638` (that range is now the
@@ -280,7 +282,7 @@ no Epic 30 story blocked, carried as a one-line BR-time note. The full record is
 - Stories 29-3 (scoring orchestrator) and 29-5 (guest attempt budget) remain blocked on
   34 → 31 → Q11, so real gate pass state is not available yet; post-gate wiring is M2, Story 30-7.
 
-**Residual note — studied-item definition (Q3/G3, recorded 2026-12-15):** `epics-25-49.md:306`
+**Residual note — studied-item definition (Q3/G3, recorded 2026-12-15):** `epics-25-49.md:308`
 flagged the "studied-item" definition as a pre-epic-30 need. Feature-validation records G3 as needed
 before Epic 42 (`docs/business/research/feature-validation-2026.md:89,156`). Recommended: not an
 Epic 30 blocker; carried as a one-line BR-time item — owner decision Q12 approved 2026-12-15: no

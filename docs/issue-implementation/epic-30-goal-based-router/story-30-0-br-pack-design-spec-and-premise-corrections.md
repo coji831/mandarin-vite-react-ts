@@ -80,7 +80,7 @@ decisions (2026-12-15).
 10. `last-verified` bumped to 2026-12-15; `UI-FIX-01` flagged as an external pack reference not
     present in the repository.
 11. Blocks cross-reference gap with `epic-35.md`, `epic-38.md`, `epic-40.md` recorded.
-12. Studied-item residual (`epics-25-49.md:306`) carried as a one-line BR-time note (recommended
+12. Studied-item residual (`epics-25-49.md:308`) carried as a one-line BR-time note (recommended
     not an Epic 30 blocker — a 42-facing definition).
 
 `status: ratified` kept; `last-verified: 2026-12-15`.

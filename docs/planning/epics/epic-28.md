@@ -19,7 +19,9 @@ type: planning
 > `content/seed/phase2/pinyin-phonemes.json` holds **50** rows (18 initials + 32 finals) and **no `io`
 > row**; `content/seed/phase2/pinyin-syllables.json` holds **2,045** syllables. `audioAssetUri` appears
 > nowhere in `apps/backend/prisma/schema.prisma`, the seed or the code, and `Character` carries **no**
-> `@@index([frequencyRank])` — the only such index is on `Word` (`schema.prisma:475`). The owner settled
+> `@@index([frequencyRank])` — the only such index is on `Word` (`schema.prisma:507`; line refreshed
+> 2026-12-15, was `:475` at measurement). **Updated 2026-12-15:** Story 28.9 added
+> `Character.@@index([frequencyRank])` (`schema.prisma:269`), so the "no index" line is pre-28.9 history. The owner settled
 > six decisions on those measurements:
 >
 > - **D1 — HSK 1–2 words are a floor of ≥500**, asserted over the **1,261 existing L1–L2 `WordHskLevel`

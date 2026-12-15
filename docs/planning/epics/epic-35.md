@@ -71,7 +71,7 @@ This epic makes `track = standard_hsk` select the balanced four-skill mix, split
 **UI scope:** `UI: dashboard daily-plan strip (existing overview archetype) + the two existing session
 routes. No new page archetype.`
 
-**Dependencies:** needs 27 (dimensions, `track`), 28 (dataset), 29 (the gate that opens the queue) and 30 (`track`, goal state). **Blocks:** 36, 39, 47. _(Dependency line updated 2026-12-15: 30 added — the earlier "needs 27..., 28... and 29" omitted the cross-reference.)_
+**Dependencies:** needs 27 (dimensions, `track`), 28 (dataset), 29 (the gate that opens the queue) and 30 (`track`, goal state). **Blocks:** the epics whose dependency lines declare this epic — 36, 37, 39, 41, 42, 47 and 49, plus 48 (`needs 35-47 complete`); 40 follows transitively via 39. _(Dependency line updated 2026-12-15: 30 added — the earlier "needs 27..., 28... and 29" omitted the cross-reference; Blocks reconciled with the dependency lines 2026-12-15: 37, 41, 42 and 49 added.)_
 
 **Close criteria:** story docs + impls; Tier 1 + Tier 2; verification artifact with the band property test
 and the non-subset rejection evidence.

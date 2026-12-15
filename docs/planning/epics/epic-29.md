@@ -90,7 +90,7 @@ The "spine topic gap Tier 1" pointer is superseded by the confirmed list in the
 
 **Dependencies:** needs 31 (the scorer), which needs 34 (quota substrate) and the Q11 validation pass —
 the chain is 34 → 31 → Q11 → 29; BM-3 is already locked (`business-model.md:147`, 2026-12-12). Epic 29
-owns the 20-item minimal-pair dataset (Epic 28 never built it). **Blocks:** 35 and 38 direct (the gate opens their track-specific study queues); 36 and 39 transitively via 35. Epic 29 is **not** an authorization dependency for 30 — the goal router is unguarded (post-gate sequencing only, Q10 approved 2026-12-15); 37 is not transitively blocked via 30. _(Corrected 2026-12-15: the former "Blocks: 30, 35 and 38 direct; 36 and 39 transitively via 35; 37 transitively via 30" was stale.)_
+owns the 20-item minimal-pair dataset (Epic 28 never built it). **Blocks:** 35 and 38 direct (the gate opens their track-specific study queues); 36, 37 and 39 transitively via 35 (37's `Dependencies` line lists 35). Epic 29 is **not** an authorization dependency for 30 — the goal router is unguarded (post-gate sequencing only, Q10 approved 2026-12-15); 37 is not blocked via 30 but is transitively blocked via 35. Not exhaustive — 40, 41, 42, 47, 48 and 49 inherit the gate transitively through 35/38. _(Corrected 2026-12-15: the former "Blocks: 30, 35 and 38 direct; 36 and 39 transitively via 35; 37 transitively via 30" was stale; then corrected again to name 37's actual path via 35.)_
 
 **Close criteria:** story docs + impls; gate wizard surface (shared-component stories only; surface
 state matrix via RTL integration + a11y); Tier 1 + Tier 2; verification artifact with the gate-open/closed

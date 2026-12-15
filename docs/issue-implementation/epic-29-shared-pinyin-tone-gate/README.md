@@ -37,10 +37,13 @@ by RTL integration + a11y) and the verification artifact.
   Neon dev branch 2026-12-14; 29-4's queue-half route-matrix moved to Epics 35/38 and issuance-on-pass
   moved to Story 29-3 on 2026-12-15); 29-3/29-5 stay `planned` and blocked until the chain is green;
   29-6/29-7 are M2.
-- **Measured tree (2026-12-14).** `apps/backend/src/modules/` has **16** modules including `tone-gate`;
-  `apps/frontend/src/features/` has **15** features (no tone-gate feature yet). Prisma `PhaseGate`
-  (`apps/backend/prisma/schema.prisma:273`) has `toneGatePassed` (`:283`) / `toneGatePassedAt`
-  (`:284`); `GATE_THRESHOLDS` (`apps/backend/src/config/gate-thresholds.ts:31`) holds
+- **Measured tree (2026-12-14; refreshed 2026-12-15 after Epic 30).** `apps/backend/src/modules/` has
+  **17** modules including `tone-gate` and `goal-router` (16 at the 2026-12-14 measurement);
+  `apps/frontend/src/features/` has **16** features including `goal-router` (15 at the 2026-12-14
+  measurement; no tone-gate feature yet). Prisma `PhaseGate`
+  (`apps/backend/prisma/schema.prisma:273`) has `toneGatePassed` (`:290`) / `toneGatePassedAt`
+  (`:291`) — line refs refreshed 2026-12-15 after the Epic 30 goal columns shifted them;
+  `GATE_THRESHOLDS` (`apps/backend/src/config/gate-thresholds.ts:31`) holds
   `TONE_GATE_MIN_CORRECT_PAIRS: 16`; `ROUTE_PATTERNS` declares `toneGateDrills` (`:36`) and
   `toneGateStatus` (`:37`). `toneGateAttempts` is not yet declared; no `/study` route exists.
 - **Two gated milestones.** **M1 Gate engine** = 29.1 dataset (`completed` — DB-verified), 29.2 field +
@@ -201,12 +204,14 @@ Non-trivial challenges from planning and from the landed 29-0/29-1/29-2/29-4 imp
       **not** in `ROUTE_PATTERNS` and is documented only as a 29-3 decision, never as existing; no
       scoring or study endpoint exists; existing routes cited verbatim: `foundationsPinyinTones` =
       `/v1/foundations/data/pinyin-tones`, `progressionPhaseGate`, `progressionGates`, `quizSandhiDrill`
-- [x] Feature/module/component names verified against `apps/backend/src/modules/` (**16** modules:
-      audio, auth, characters, chengyu, foundations, grammar, health, mnemonics, phonetic-clusters,
-      progression, quiz, radicals, readers, review, **tone-gate**, words — no ASR/scoring or quota
-      module) and `apps/frontend/src/features/` (**15** features: auth, character-hub, chengyu,
-      dashboard, foundations, grammar, lexical-hub, library, phonetic-clusters, progress, quiz,
-      radicals, readers, review, word-hub — no tone-gate feature yet)
+- [x] Feature/module/component names verified against `apps/backend/src/modules/` (**17** modules,
+      refreshed 2026-12-15 — 16 at the 2026-12-14 verification: audio, auth, characters, chengyu,
+      foundations, **goal-router**, grammar, health, mnemonics, phonetic-clusters, progression, quiz,
+      radicals, readers, review, **tone-gate**, words — no ASR/scoring or quota module) and
+      `apps/frontend/src/features/` (**16** features, refreshed 2026-12-15 — 15 at the 2026-12-14
+      verification: auth, character-hub, chengyu, dashboard, foundations, **goal-router**, grammar,
+      lexical-hub, library, phonetic-clusters, progress, quiz, radicals, readers, review, word-hub —
+      no tone-gate feature yet)
 - [x] Data source (static JSON vs Postgres/API) matches the backing service/repository code —
       `ToneGateDrill` is Postgres, seeded from `content/seed/phase2/tone-gate-drills.json` (20 rows,
       `gate-01`…`gate-20`) and read via Prisma by `ToneGateRepository.findAllDrills`
@@ -405,23 +410,23 @@ clean tree.
 
 **Tier 2 results (HEAD `4960516`; all gates from `.github/skills/quality-gates-tier-2/SKILL.md`):**
 
-| #   | Gate                    | Result                                                                                                                                                                                                                                                          |
-| --- | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 6   | Full tests              | `npm run test:full` — **exit 0**: backend 78 files / 817 tests; frontend 162 files / 1226 tests                                                                                                                                                                 |
-| 7   | Story tests + ledgers   | `npm run test-storybook --workspace=@mandarin/frontend` — **exit 0**: 40 files / 158 tests; `check:registry-stories` exit 0 (39 shared pass); `check:module-boundaries` exit 0; `check:page-inventory` exit 0 (20 entries, 18 conform, 2 pre-existing diverges) |
-| 8   | Design lint             | `npm run design:lint` — **exit 0** (0/0/0)                                                                                                                                                                                                                      |
-| 10  | Backend type-check      | `npm run typecheck --workspace=@mandarin/backend` — **exit 0**; root `npm run typecheck` exit 0                                                                                                                                                                 |
-| 11  | Frontend audit          | **N/A** — no UI/frontend changes in Epic 29 (no tone-gate feature; 29-6 planned)                                                                                                                                                                                |
-| 12  | Backend audit           | handled by the reviewer (see `## Code Review Outcome`)                                                                                                                                                                                                          |
-| 13  | Docs + AC + truth-check | `check:system-map` exit 0; `check:doc-links` exit 0 (128 current = 128 baseline, 0 new, 0 stale)                                                                                                                                                                |
-| 14  | Design parity           | `check:design-parity` — **exit 0**                                                                                                                                                                                                                              |
-| 15  | Name discipline         | `check:spine-parity` — **exit 0**                                                                                                                                                                                                                               |
-| 16  | Class catalog           | `check:class-catalog` — **exit 0**                                                                                                                                                                                                                              |
-| 17  | Rule surface budget     | `check:load` — **exit 1, pre-existing on main**: `skill quality-gates-tier-2 8,440 B over its registry budget 6,700` — Epic 29 changed no skill, registry entry or agent-surface file, so this is pre-existing debt, not Epic 29 drift                          |
-| 18  | Solar parity            | `check:solar-parity` — **exit 0**                                                                                                                                                                                                                               |
-| 19  | Content seed validation | `validate:radical-content`, `validate:grammar-content` (21), `validate:chengyu-content` (55) — **exit 0**                                                                                                                                                       |
-| 20  | Custom-property closure | `check:closure` — **exit 0**                                                                                                                                                                                                                                    |
-| —   | Extra                   | `npm run lint` exit 0 (29 pre-existing warnings); `npm run build` exit 0                                                                                                                                                                                        |
+| #   | Gate                    | Result                                                                                                                                                                                                                                                                                                                                        |
+| --- | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 6   | Full tests              | `npm run test:full` — **exit 0**: backend 78 files / 817 tests; frontend 162 files / 1226 tests                                                                                                                                                                                                                                               |
+| 7   | Story tests + ledgers   | `npm run test-storybook --workspace=@mandarin/frontend` — **exit 0**: 40 files / 158 tests; `check:registry-stories` exit 0 (39 shared pass); `check:module-boundaries` exit 0; `check:page-inventory` exit 0 (20 entries, 18 conform, 2 pre-existing diverges) — 2026-12-14 run; current tree 2026-12-15: 21 entries, 19 conform, 2 diverges |
+| 8   | Design lint             | `npm run design:lint` — **exit 0** (0/0/0)                                                                                                                                                                                                                                                                                                    |
+| 10  | Backend type-check      | `npm run typecheck --workspace=@mandarin/backend` — **exit 0**; root `npm run typecheck` exit 0                                                                                                                                                                                                                                               |
+| 11  | Frontend audit          | **N/A** — no UI/frontend changes in Epic 29 (no tone-gate feature; 29-6 planned)                                                                                                                                                                                                                                                              |
+| 12  | Backend audit           | handled by the reviewer (see `## Code Review Outcome`)                                                                                                                                                                                                                                                                                        |
+| 13  | Docs + AC + truth-check | `check:system-map` exit 0; `check:doc-links` exit 0 (128 current = 128 baseline, 0 new, 0 stale)                                                                                                                                                                                                                                              |
+| 14  | Design parity           | `check:design-parity` — **exit 0**                                                                                                                                                                                                                                                                                                            |
+| 15  | Name discipline         | `check:spine-parity` — **exit 0**                                                                                                                                                                                                                                                                                                             |
+| 16  | Class catalog           | `check:class-catalog` — **exit 0**                                                                                                                                                                                                                                                                                                            |
+| 17  | Rule surface budget     | `check:load` — **exit 1, pre-existing on main**: `skill quality-gates-tier-2 8,440 B over its registry budget 6,700` — Epic 29 changed no skill, registry entry or agent-surface file, so this is pre-existing debt, not Epic 29 drift                                                                                                        |
+| 18  | Solar parity            | `check:solar-parity` — **exit 0**                                                                                                                                                                                                                                                                                                             |
+| 19  | Content seed validation | `validate:radical-content`, `validate:grammar-content` (21), `validate:chengyu-content` (55) — **exit 0**                                                                                                                                                                                                                                     |
+| 20  | Custom-property closure | `check:closure` — **exit 0**                                                                                                                                                                                                                                                                                                                  |
+| —   | Extra                   | `npm run lint` exit 0 (29 pre-existing warnings); `npm run build` exit 0                                                                                                                                                                                                                                                                      |
 
 **What is met:**
 

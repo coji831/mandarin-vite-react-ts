@@ -1,7 +1,7 @@
 ---
 purpose: "Release readiness — minimal RBAC, end-to-end verification across every CR/PS path, feature flags, gated rollout and rollback. Carries MVP-14, 16, 17 and VER-01..04."
 status: ratified
-last-verified: 2026-12-12
+last-verified: 2026-12-15
 type: planning
 ---
 
@@ -39,7 +39,7 @@ environment tier; 60 fps stroke validation (post-v1).
 5. UAT findings are recorded with an owner and a disposition; nothing is closed as "won't fix" without a
    line saying why.
 
-**UI scope:** `UI: none new — the ErrorBoundary and consent banner come from 39.`
+**UI scope:** `UI: none new — the ErrorBoundary and consent banner come from 33.` _(Premise correction 2026-12-15: "39" was old-numbering residue — old 39 → new 33 (Observability & Production Hardening), which owns the ErrorBoundary and consent banner; see [Old to new](../epics-25-49.md#old-to-new).)_
 
 **Dependencies:** needs 35-47 complete, and 32 plus 33 shipped. **Blocks:** launch.
 

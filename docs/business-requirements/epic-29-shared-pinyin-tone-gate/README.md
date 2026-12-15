@@ -73,10 +73,12 @@ surface**; AC5 is a doc test against the already-locked BM-3; Epic 29 owns the 2
 dataset; and the "spine topic gap Tier 1" pointer is superseded by the confirmed component list in
 the [design spec](../../issue-implementation/epic-29-shared-pinyin-tone-gate/design-spec.md).
 
-**Measured tree (2026-12-14, after 29-0/29-1/29-2/29-4 landed).** `apps/backend/src/modules/` has
-**16** modules including `tone-gate`; `apps/frontend/src/features/` has **15** features (no tone-gate
-feature yet). Prisma `PhaseGate` (`apps/backend/prisma/schema.prisma:273`) now has `toneGatePassed`
-(`:283`) and `toneGatePassedAt` (`:284`); the shared TS `PhaseGate`
+**Measured tree (2026-12-14, after 29-0/29-1/29-2/29-4 landed; refreshed 2026-12-15 after Epic 30).**
+`apps/backend/src/modules/` has **17** modules including `tone-gate` and `goal-router` (16 at the 2026-12-14
+measurement); `apps/frontend/src/features/` has **16** features including `goal-router` (15 at the
+2026-12-14 measurement; no tone-gate feature yet). Prisma `PhaseGate` (`apps/backend/prisma/schema.prisma:273`)
+has `toneGatePassed` (`:290`) and `toneGatePassedAt` (`:291`) — line refs refreshed 2026-12-15 after the Epic
+30 goal columns shifted them; the shared TS `PhaseGate`
 (`packages/shared-types/src/index.ts:13-49`) has the optional additive fields `track?`,
 `toneGatePassed?`, `toneGatePassedAt?`. `GATE_THRESHOLDS`
 (`apps/backend/src/config/gate-thresholds.ts:31`) holds the six phase-gate constants plus
@@ -123,7 +125,7 @@ the Q11 validation pass; "Blocks: 29 — the tone gate has no scorer without it"
 quota counters, `AICallLog` and circuit breaker ([epic-34.md:30](../../planning/epics/epic-34.md)):
 "Unblocks: 31, 42, 43, 44". The roadmap puts 31 → 29 at the front of the critical path
 ([epics-25-49.md](../../planning/epics-25-49.md)). Nothing in the tree contradicts this: there is no
-ASR/scoring module among the 16 backend modules (`tone-gate` exists but holds only the inert drill
+ASR/scoring module among the 17 backend modules (`tone-gate` exists but holds only the inert drill
 read + status/guard pieces from 29-1/29-4), no scoring endpoint in `ROUTE_PATTERNS` (`toneGateDrills`
 and `toneGateStatus` are the only gate routes), no quota counter or `AICallLog` model, and no Q11
 record. Epic 29 therefore cannot close (and 29-3/29-5 cannot implement) until **34 → 31 → Q11** are
@@ -425,7 +427,8 @@ Epic 29`, 2026-12-14).
   `apps/backend/src/modules/tone-gate/`. `toneGateAttempts = "/v1/tone-gate/attempts"` (POST,
   `OptionalAuthGuard`) is the owner-approved decision for 29-3 but is **not yet declared in
   `ROUTE_PATTERNS`** or implemented; no scoring or study endpoint exists. No backend module is named
-  unless a folder exists under `apps/backend/src/modules/` (16 modules including `tone-gate`).
+  unless a folder exists under `apps/backend/src/modules/` (17 modules including `tone-gate` and
+  `goal-router` — refreshed 2026-12-15; 16 at the 2026-12-14 verification).
 - **Data source.** `TonePair` is Postgres, read by `FoundationsService.getPinyinTonesPool` through
   Prisma and served by `GET /v1/foundations/data/pinyin-tones` (route key `foundationsPinyinTones`).
   The gate's 20-drill dataset is `content/seed/phase2/tone-gate-drills.json` (20 rows,
