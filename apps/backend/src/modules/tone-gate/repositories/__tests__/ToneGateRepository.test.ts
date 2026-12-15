@@ -1,0 +1,42 @@
+/**
+ * @file apps/backend/src/modules/tone-gate/repositories/__tests__/ToneGateRepository.test.ts
+ * @description Unit tests for ToneGateRepository (Epic 29 / Story 29.1) with a
+ *   mocked Prisma client (no DB).
+ */
+import { describe, it, expect, beforeEach, vi } from "vitest";
+
+const mockPrisma = {
+  toneGateDrill: {
+    findMany: vi.fn(),
+  },
+};
+
+vi.mock("../../../../shared/infrastructure/database/client.js", () => ({
+  prisma: mockPrisma,
+}));
+
+const { ToneGateRepository } = await import("../ToneGateRepository.js");
+
+describe("ToneGateRepository", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("returns all drills ordered by id", async () => {
+    const rows = [{ id: "gate-01" }, { id: "gate-02" }];
+    mockPrisma.toneGateDrill.findMany.mockResolvedValue(rows);
+    const repository = new ToneGateRepository();
+
+    await expect(repository.findAllDrills()).resolves.toEqual(rows);
+    expect(mockPrisma.toneGateDrill.findMany).toHaveBeenCalledWith({
+      orderBy: { id: "asc" },
+    });
+  });
+
+  it("returns an empty array when the table has no rows", async () => {
+    mockPrisma.toneGateDrill.findMany.mockResolvedValue([]);
+    const repository = new ToneGateRepository();
+
+    await expect(repository.findAllDrills()).resolves.toEqual([]);
+  });
+});

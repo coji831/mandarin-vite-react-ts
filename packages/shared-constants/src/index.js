@@ -33,6 +33,8 @@ export const ROUTE_PATTERNS = {
   foundationsPinyinTones: "/v1/foundations/data/pinyin-tones",
   foundationsPinyinCharacterMap: "/v1/foundations/data/pinyin-character-map",
   foundationsStrokes: "/v1/foundations/data/strokes",
+  toneGateDrills: "/v1/tone-gate/drills",
+  toneGateStatus: "/v1/tone-gate/status",
   charactersByGlyph: (glyph) => `/v1/characters/${glyph}`,
   wordsByGlyph: (glyph) => `/v1/words/${glyph}`,
   wordsMeasureWords: (wordId) => `/v1/words/${wordId}/measure-words`,
@@ -155,6 +157,7 @@ export const ERROR_MESSAGES = {
   SERVER_ERROR: "Internal server error",
   TTS_ERROR: "Text-to-speech service error",
   CONVERSATION_ERROR: "Conversation service error",
+  TONE_GATE_REQUIRED: "Failed to access gated study queue",
 };
 
 // HSK counts and the syllabus flag (Epic 27 / Story 27.5)

@@ -23,4 +23,10 @@ export const GATE_THRESHOLDS = {
 
   /** Qualification quiz: number of questions */
   QUALIFICATION_QUIZ_QUESTION_COUNT: 5,
+
+  /**
+   * Tone gate (Epic 29 / Story 29-2): minimum correct tone-pair drills out of
+   * 20. 16 of 20 = 80% — owner-approved 2026-12-14; pass = correctPairs >= threshold.
+   */
+  TONE_GATE_MIN_CORRECT_PAIRS: 16,
 } as const;

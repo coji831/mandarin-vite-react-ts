@@ -1,0 +1,202 @@
+[
+  {
+    "id": "gate-01",
+    "chinese": "妈麻",
+    "firstPinyin": "mā",
+    "secondPinyin": "má",
+    "firstTone": 1,
+    "secondTone": 2,
+    "tonePattern": "1+2",
+    "audioRef": "audio/tone-gate/gate-01.mp3"
+  },
+  {
+    "id": "gate-02",
+    "chinese": "麻马",
+    "firstPinyin": "má",
+    "secondPinyin": "mǎ",
+    "firstTone": 2,
+    "secondTone": 3,
+    "tonePattern": "2+3",
+    "audioRef": "audio/tone-gate/gate-02.mp3"
+  },
+  {
+    "id": "gate-03",
+    "chinese": "马骂",
+    "firstPinyin": "mǎ",
+    "secondPinyin": "mà",
+    "firstTone": 3,
+    "secondTone": 4,
+    "tonePattern": "3+4",
+    "audioRef": "audio/tone-gate/gate-03.mp3"
+  },
+  {
+    "id": "gate-04",
+    "chinese": "八拔",
+    "firstPinyin": "bā",
+    "secondPinyin": "bá",
+    "firstTone": 1,
+    "secondTone": 2,
+    "tonePattern": "1+2",
+    "audioRef": "audio/tone-gate/gate-04.mp3"
+  },
+  {
+    "id": "gate-05",
+    "chinese": "拔把",
+    "firstPinyin": "bá",
+    "secondPinyin": "bǎ",
+    "firstTone": 2,
+    "secondTone": 3,
+    "tonePattern": "2+3",
+    "audioRef": "audio/tone-gate/gate-05.mp3"
+  },
+  {
+    "id": "gate-06",
+    "chinese": "把爸",
+    "firstPinyin": "bǎ",
+    "secondPinyin": "bà",
+    "firstTone": 3,
+    "secondTone": 4,
+    "tonePattern": "3+4",
+    "audioRef": "audio/tone-gate/gate-06.mp3"
+  },
+  {
+    "id": "gate-07",
+    "chinese": "搭达",
+    "firstPinyin": "dā",
+    "secondPinyin": "dá",
+    "firstTone": 1,
+    "secondTone": 2,
+    "tonePattern": "1+2",
+    "audioRef": "audio/tone-gate/gate-07.mp3"
+  },
+  {
+    "id": "gate-08",
+    "chinese": "达打",
+    "firstPinyin": "dá",
+    "secondPinyin": "dǎ",
+    "firstTone": 2,
+    "secondTone": 3,
+    "tonePattern": "2+3",
+    "audioRef": "audio/tone-gate/gate-08.mp3"
+  },
+  {
+    "id": "gate-09",
+    "chinese": "打大",
+    "firstPinyin": "dǎ",
+    "secondPinyin": "dà",
+    "firstTone": 3,
+    "secondTone": 4,
+    "tonePattern": "3+4",
+    "audioRef": "audio/tone-gate/gate-09.mp3"
+  },
+  {
+    "id": "gate-10",
+    "chinese": "汤糖",
+    "firstPinyin": "tāng",
+    "secondPinyin": "táng",
+    "firstTone": 1,
+    "secondTone": 2,
+    "tonePattern": "1+2",
+    "audioRef": "audio/tone-gate/gate-10.mp3"
+  },
+  {
+    "id": "gate-11",
+    "chinese": "糖躺",
+    "firstPinyin": "táng",
+    "secondPinyin": "tǎng",
+    "firstTone": 2,
+    "secondTone": 3,
+    "tonePattern": "2+3",
+    "audioRef": "audio/tone-gate/gate-11.mp3"
+  },
+  {
+    "id": "gate-12",
+    "chinese": "躺烫",
+    "firstPinyin": "tǎng",
+    "secondPinyin": "tàng",
+    "firstTone": 3,
+    "secondTone": 4,
+    "tonePattern": "3+4",
+    "audioRef": "audio/tone-gate/gate-12.mp3"
+  },
+  {
+    "id": "gate-13",
+    "chinese": "呼胡",
+    "firstPinyin": "hū",
+    "secondPinyin": "hú",
+    "firstTone": 1,
+    "secondTone": 2,
+    "tonePattern": "1+2",
+    "audioRef": "audio/tone-gate/gate-13.mp3"
+  },
+  {
+    "id": "gate-14",
+    "chinese": "胡虎",
+    "firstPinyin": "hú",
+    "secondPinyin": "hǔ",
+    "firstTone": 2,
+    "secondTone": 3,
+    "tonePattern": "2+3",
+    "audioRef": "audio/tone-gate/gate-14.mp3"
+  },
+  {
+    "id": "gate-15",
+    "chinese": "虎户",
+    "firstPinyin": "hǔ",
+    "secondPinyin": "hù",
+    "firstTone": 3,
+    "secondTone": 4,
+    "tonePattern": "3+4",
+    "audioRef": "audio/tone-gate/gate-15.mp3"
+  },
+  {
+    "id": "gate-16",
+    "chinese": "低敌",
+    "firstPinyin": "dī",
+    "secondPinyin": "dí",
+    "firstTone": 1,
+    "secondTone": 2,
+    "tonePattern": "1+2",
+    "audioRef": "audio/tone-gate/gate-16.mp3"
+  },
+  {
+    "id": "gate-17",
+    "chinese": "敌底",
+    "firstPinyin": "dí",
+    "secondPinyin": "dǐ",
+    "firstTone": 2,
+    "secondTone": 3,
+    "tonePattern": "2+3",
+    "audioRef": "audio/tone-gate/gate-17.mp3"
+  },
+  {
+    "id": "gate-18",
+    "chinese": "底地",
+    "firstPinyin": "dǐ",
+    "secondPinyin": "dì",
+    "firstTone": 3,
+    "secondTone": 4,
+    "tonePattern": "3+4",
+    "audioRef": "audio/tone-gate/gate-18.mp3"
+  },
+  {
+    "id": "gate-19",
+    "chinese": "妈骂",
+    "firstPinyin": "mā",
+    "secondPinyin": "mà",
+    "firstTone": 1,
+    "secondTone": 4,
+    "tonePattern": "1+4",
+    "audioRef": "audio/tone-gate/gate-19.mp3"
+  },
+  {
+    "id": "gate-20",
+    "chinese": "八爸",
+    "firstPinyin": "bā",
+    "secondPinyin": "bà",
+    "firstTone": 1,
+    "secondTone": 4,
+    "tonePattern": "1+4",
+    "audioRef": "audio/tone-gate/gate-20.mp3"
+  }
+]

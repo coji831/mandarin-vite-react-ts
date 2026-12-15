@@ -29,7 +29,7 @@ graph TD
 - **State:** Context + reducers + shared Zustand stores (`userStore`, `uiStore`, `hubStore`) plus feature stores (mnemonic, quizSession, reading, audio).
 - **Epics:** ratified roadmap + decision records in [planning](planning/) · archived back-catalog in [archive](business-requirements/archive/README.md).
 - **Ratified decisions:** BM-1 business model · epic plan 25–40 + OI-1…OI-10 · D1/D7 (NestJS 11 shell-swap) · ADR-001…005 design ADRs · ADR-006 `proposed`. Full list in `.github/decision-log.json`.
-- **Design system:** `DESIGN.md` tokens machine-linted (`green`) · component registry `green` (`check:registry-stories` green) · page inventory **13/18 conform · 5/18 diverges** — the living divergence tracker.
+- **Design system:** `DESIGN.md` tokens machine-linted (`green`) · component registry `green` (`check:registry-stories` green) · page inventory **18/20 conform · 2/20 diverges** — the living divergence tracker.
 - **Gates:** canonical two-tier gate tables in the `quality-gates-tier-1` / `quality-gates-tier-2` skills; local solo-dev gates (`check:registry-stories`, `check:page-inventory`, `design-audit`).
 
 ## What are you here for?
@@ -52,10 +52,10 @@ The per-class status vocabulary lives in
 
 ---
 
-**Last Updated:** August 24, 2026
+**Last Updated:** December 14, 2026
 
 <!-- system-map:generated -->
-<!-- generated 2026-12-14 by scripts/generate-system-map.mjs — DO NOT EDIT; run `npm run generate:system-map` -->
+<!-- generated 2026-12-15 by scripts/generate-system-map.mjs — DO NOT EDIT; run `npm run generate:system-map` -->
 
 ## The tree
 
@@ -65,7 +65,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 - [Layer 2 · Planning — review · 33 leaves](#layer-2)
 - [Layer 3 · Architecture / Decisions — planned · 8 leaves](#layer-3)
 - [Layer 4 · Design System — review · 10 leaves](#layer-4)
-- [Layer 5 · Docs / Guides — review · 130 leaves](#layer-5)
+- [Layer 5 · Docs / Guides — review · 131 leaves](#layer-5)
 - [Layer 6 · Agentic System — active · 42 leaves](#layer-6)
 - [Layer 7 · Working / Evidence — active · 1 leaves](#layer-7)
 
@@ -184,7 +184,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 
 </details>
 
-<details id="layer-5"><summary>Layer 5 · Docs / Guides — review · 130 leaves</summary>
+<details id="layer-5"><summary>Layer 5 · Docs / Guides — review · 131 leaves</summary>
 
 #### Getting started
 
@@ -192,14 +192,14 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | --- | --- | --- |
 | Comprehensive setup and workflow documentation for the PinyinPal project | **review** | [docs/guides/getting-started/README.md](guides/getting-started/README.md) |
 | Single source of truth for all environment variables used by the system | **review** | [docs/guides/getting-started/environment-setup.md](guides/getting-started/environment-setup.md) |
-| High-level overview of the monorepo structure, tech stack, and development workflow | **review** | [docs/guides/getting-started/project-overview.md](guides/getting-started/project-overview.md) |
+| High-level overview of the monorepo structure, tech stack, and development workflow | active | [docs/guides/getting-started/project-overview.md](guides/getting-started/project-overview.md) |
 | Get the frontend running in 5 minutes | **review** | [docs/guides/getting-started/quickstart.md](guides/getting-started/quickstart.md) |
 
 #### Setup
 
 | Purpose | Status | Link |
 | --- | --- | --- |
-| Complete guide for running the NestJS backend locally, understanding architecture, and following development best practices | **review** | [docs/guides/setup/backend-development.md](guides/setup/backend-development.md) |
+| Complete guide for running the NestJS backend locally, understanding architecture, and following development best practices | active | [docs/guides/setup/backend-development.md](guides/setup/backend-development.md) |
 | Comprehensive PostgreSQL and Prisma setup for local development and production | **review** | [docs/guides/setup/database.md](guides/setup/database.md) |
 | Comprehensive guide for frontend development with React, TypeScript, and Vite | **review** | [docs/guides/setup/frontend-development.md](guides/setup/frontend-development.md) |
 | Configure ESLint, Prettier, and TypeScript checking in the project | **review** | [docs/guides/setup/linting.md](guides/setup/linting.md) |
@@ -244,7 +244,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 
 | Purpose | Status | Link |
 | --- | --- | --- |
-| Canonical reference for the 32-step hash-gated delta seed pipeline (all-in-DB content) | active | [docs/guides/data/seed-pipeline.md](guides/data/seed-pipeline.md) |
+| Canonical reference for the 35-step hash-gated delta seed pipeline (all-in-DB content) | active | [docs/guides/data/seed-pipeline.md](guides/data/seed-pipeline.md) |
 
 #### Conventions
 
@@ -284,6 +284,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | Shared / kernel layer in a modular monolith | **review** | [docs/knowledge-base/backend/backend-shared-kernel-layer.md](knowledge-base/backend/backend-shared-kernel-layer.md) |
 | Character-level SRS with reading context | **review** | [docs/knowledge-base/backend/character-level-srs-reading-context.md](knowledge-base/backend/character-level-srs-reading-context.md) |
 | Module-level container pattern | retired | [docs/knowledge-base/backend/module-level-containers.md](knowledge-base/backend/module-level-containers.md) |
+| Verify hand-written Prisma migrations and hash-gated seed idempotency against the Neon dev branch without destructive cleanup — migrate status/deploy, row-defaults check, seed ×2, verify:counts/pipeline, RUN_DB_WRITE_TESTS integration tests | active | [docs/knowledge-base/backend/neon-dev-db-verification.md](knowledge-base/backend/neon-dev-db-verification.md) |
 | Pre-adaptation rules for static/dynamic data separation | **review** | [docs/knowledge-base/backend/pre-adaptation-static-dynamic-separation.md](knowledge-base/backend/pre-adaptation-static-dynamic-separation.md) |
 | TypeScript error handling best practices | **review** | [docs/knowledge-base/backend/typescript-error-handling.md](knowledge-base/backend/typescript-error-handling.md) |
 | How to verify a dataset claim against the corpus — measure before quoting a syllabus, prove coverage with a fail-verdict check, and prove the gate with a negative fixture | active | [docs/knowledge-base/data/hsk-dataset-verification.md](knowledge-base/data/hsk-dataset-verification.md) |
@@ -364,7 +365,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 
 | Purpose | Status | Link |
 | --- | --- | --- |
-| Backend API reference — 7 domains (auth, health, caching, TTS, AI feedback, errors, env) | **review** | [apps/backend/docs/api/README.md](../apps/backend/docs/api/README.md) |
+| Backend API reference — 7 domains (auth, health, caching, TTS, AI feedback, errors, env) | active | [apps/backend/docs/api/README.md](../apps/backend/docs/api/README.md) |
 | Legacy monolithic API spec — superseded by the per-domain api/ files | superseded | [apps/backend/docs/api-spec.md](../apps/backend/docs/api-spec.md) |
 | AI feedback endpoints — Gemini-based error explanations with Redis caching | **review** | [apps/backend/docs/api/ai-feedback.md](../apps/backend/docs/api/ai-feedback.md) |
 | Authentication endpoints — register/login at /api/v1/auth | **review** | [apps/backend/docs/api/auth.md](../apps/backend/docs/api/auth.md) |
@@ -373,7 +374,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | Error response format — the unified error structure | **review** | [apps/backend/docs/api/errors.md](../apps/backend/docs/api/errors.md) |
 | Health check endpoint — /api/v1/health with Redis status | **review** | [apps/backend/docs/api/health.md](../apps/backend/docs/api/health.md) |
 | TTS endpoints — POST /v1/tts | **review** | [apps/backend/docs/api/tts.md](../apps/backend/docs/api/tts.md) |
-| Backend modulith architecture — modules, shared infrastructure, layer responsibilities | **review** | [apps/backend/docs/design.md](../apps/backend/docs/design.md) |
+| Backend modulith architecture — modules, shared infrastructure, layer responsibilities | active | [apps/backend/docs/design.md](../apps/backend/docs/design.md) |
 
 #### Feature docs
 
@@ -484,8 +485,8 @@ Full-system documentation coverage per area. Detail + doc-debt queue live in the
 | A1 Frontend Features | 0 | 8 | 7 | 15 | [coverage.md](coverage.md#a1) |
 | A2 Frontend Pages | 18 | 0 | 0 | 18 | [coverage.md](coverage.md#a2) |
 | A3 Frontend Shared | 0 | 1 | 10 | 11 | [coverage.md](coverage.md#a3) |
-| A4 Backend Modules | 3 | 12 | 0 | 15 | [coverage.md](coverage.md#a4) |
-| A5 Backend Shared / Infra | 0 | 8 | 0 | 8 | [coverage.md](coverage.md#a5) |
+| A4 Backend Modules | 16 | 0 | 0 | 16 | [coverage.md](coverage.md#a4) |
+| A5 Backend Shared / Infra | 8 | 0 | 0 | 8 | [coverage.md](coverage.md#a5) |
 | A6 Packages | 0 | 0 | 3 | 3 | [coverage.md](coverage.md#a6) |
 | A7 Content / Data | 0 | 9 | 0 | 9 | [coverage.md](coverage.md#a7) |
 | A8 Infra | 1 | 2 | 0 | 3 | [coverage.md](coverage.md#a8) |
@@ -504,14 +505,6 @@ Full-system documentation coverage per area. Detail + doc-debt queue live in the
 - ⚠️ A1 readers: review (2026-10-29 > 6 weeks)
 - ⚠️ A1 review: review (2026-07-20 > 6 weeks)
 - ⚠️ A3 components: review (2026-08-18 > 6 weeks)
-- ⚠️ A5 app: review (2026-08-23 > 6 weeks)
-- ⚠️ A5 shared/config: review (2026-08-23 > 6 weeks)
-- ⚠️ A5 shared/docs: review (2026-08-23 > 6 weeks)
-- ⚠️ A5 shared/errors: review (2026-08-23 > 6 weeks)
-- ⚠️ A5 shared/infrastructure: review (2026-08-23 > 6 weeks)
-- ⚠️ A5 shared/middleware: review (2026-08-23 > 6 weeks)
-- ⚠️ A5 shared/types: review (2026-08-23 > 6 weeks)
-- ⚠️ A5 shared/utils: review (2026-08-23 > 6 weeks)
 - ⚠️ A8 terraform/: review (2026-09-04 > 6 weeks)
 - ⚠️ A8 .github/workflows/: review (2026-06-12 > 6 weeks)
 - ⚠️ A10 conventions/api-client: review (2026-08-07 > 6 weeks)

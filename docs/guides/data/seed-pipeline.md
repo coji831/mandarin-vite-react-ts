@@ -1,5 +1,5 @@
 ---
-purpose: Canonical reference for the 32-step hash-gated delta seed pipeline (all-in-DB content)
+purpose: Canonical reference for the 35-step hash-gated delta seed pipeline (all-in-DB content)
 status: active
 last-verified: 2026-12-14
 type: data-doc
@@ -22,7 +22,7 @@ type: data-doc
 ```
 ┌──────────────────────────────┐   ┌──────────────────┐   ┌───────────────────┐   ┌──────────────────┐
 │ content/seed/phase2/*.json   │──►│ prisma/seed.ts    │──►│ Prisma Models     │──►│ Repositories     │
-│ (aggregate JSON, committed)  │   │ (32-step,         │   │ (PostgreSQL)      │   │ (Prisma queries) │
+│ (aggregate JSON, committed)  │   │ (35-step,         │   │ (PostgreSQL)      │   │ (Prisma queries) │
 │  = authoring source          │   │ hash-gated delta) │   │  = runtime source │   │  → services/API  │
 └──────────────────────────────┘   └──────────────────┘   └───────────────────┘   └──────────────────┘
 ```
@@ -41,11 +41,12 @@ The legacy runtime readers (`readContentDir`, `readContentFile`,
 
 ---
 
-## 2. Seed Order (32 Steps) + FK Dependencies
+## 2. Seed Order (35 Steps) + FK Dependencies
 
 `apps/backend/prisma/seed.ts` runs in strict dependency order. Steps 2–6
 (**marked 🆕**) are the reference tables added by the WS1 all-in-DB migration
-(`20260731045648_add_reference_tables`).
+(`20260731045648_add_reference_tables`). Step 5b (**marked 🆕**) is Epic 29's
+inert `ToneGateDrill` dataset.
 
 | #     | Table                     | Records (approx.) | FK deps                                | Sync / Idempotency                   |
 | ----- | ------------------------- | ----------------- | -------------------------------------- | ------------------------------------ |
@@ -54,6 +55,7 @@ The legacy runtime readers (`readContentDir`, `readContentFile`,
 | 3 🆕  | `Tone`                    | 5                 | none                                   | hash-gate diff                       |
 | 4 🆕  | `PinyinPhoneme`           | 59                | none                                   | hash-gate diff                       |
 | 5 🆕  | `TonePair`                | 6                 | none                                   | hash-gate diff                       |
+| 5b 🆕 | `ToneGateDrill`           | 20                | none                                   | hash-gate diff                       |
 | 6 🆕  | `ToneRule`                | 3                 | none                                   | hash-gate diff                       |
 | 7     | `PinyinSyllable`          | 2,045             | none                                   | hash-gate diff                       |
 | 8     | `MeasureWord`             | 52                | none                                   | hash-gate diff                       |
@@ -74,7 +76,6 @@ The legacy runtime readers (`readContentDir`, `readContentFile`,
 | 23    | `CharacterComponent`      | 15,742            | → `Character` + `Component`            | SeedCheckpoint rebuild               |
 | 24    | `PhoneticCluster`         | 12                | → `Component`                          | hash-gate diff                       |
 | 25    | `PhoneticClusterMember`   | 254               | → `PhoneticCluster` + `Character`      | SeedCheckpoint rebuild               |
-| 34    | Study tags 🆕             | 100 / 200 / 100   | → `Character` + `Word`                 | validate-then-flag (idempotent)      |
 | 26    | Test users                | 2                 | none                                   | dev only (upsert)                    |
 | 27 🆕 | `GrammarPattern`          | 21                | none                                   | hash-gate diff (+ `content_version`) |
 | 28 🆕 | `GrammarExample`          | 63                | → `GrammarPattern.content_id`          | hash-gate diff (+ `content_version`) |
@@ -82,6 +83,8 @@ The legacy runtime readers (`readContentDir`, `readContentFile`,
 | 30 🆕 | `Chengyu`                 | 55                | none                                   | hash-gate diff (+ `content_version`) |
 | 31 🆕 | `ChengyuExample`          | 55                | → `Chengyu.content_id`                 | hash-gate diff (+ `content_version`) |
 | 32 🆕 | `ChengyuRelation`         | 18                | → `Chengyu.content_id` (both)          | hash-gate diff (+ `content_version`) |
+| 33 🆕 | `metadata.quizFormats` (curated quiz banks) | 40 items / 4 formats | → `GrammarExample` + `Character` (anchor rows) | canonical-JSON diff (idempotent) |
+| 34 🆕 | Study tags                | 100 / 200 / 100   | → `Character` + `Word`                 | validate-then-flag (idempotent)      |
 
 > **New reference tables (steps 2–6)** back the refactored read sites:
 >
@@ -90,6 +93,12 @@ The legacy runtime readers (`readContentDir`, `readContentFile`,
 >   (via `CharacterRadical` for HSK-character derivation).
 > - `Tone` → `ReviewService` (tone items), `FoundationsService.getPinyinTonesPool`.
 > - `PinyinPhoneme` (+ `TonePair`, `ToneRule`) → `FoundationsService.getPinyinTonesPool`.
+
+> **ToneGateDrill (step 5b, added Epic 29 / Story 29.1, December 2026):**
+> `tone-gate-drills.json` is an array of 20 inert minimal-pair tone-contrast drills
+> (`gate-01`…`gate-20`, no scoring fields), synced by `syncTable` with its own
+> `content_hash`. It is separate from the 6 sandhi `TonePair` rows and is read via
+> Prisma by `ToneGateRepository.findAllDrills` through `GET /v1/tone-gate/drills`.
 
 > **Grammar sync steps (27–29, added August 2026):** `grammar-patterns.json` is a single
 > object `{ patterns, relations }` whose patterns **nest their own examples**.
@@ -112,7 +121,7 @@ The legacy runtime readers (`readContentDir`, `readContentFile`,
 > deterministic content diff — see §3. Steady-state re-runs make **0 writes**
 > to every content table (~8s total).
 
-> **Post-seed FK validation (post-seed verification, after step 32):** Step 17
+> **Post-seed FK validation (post-seed verification, after step 34):** Step 17
 > (`CharacterRadical`) is the only step whose foreign key was created `NOT VALID`
 > (migration `20260731045648_add_reference_tables`) — `Radical` is empty at
 > migration time, so a validated FK would fail on the 2,798 pre-existing rows.
@@ -134,7 +143,7 @@ sync** — it computes a per-row SHA-256 `content_hash` over the DB-bound payloa
 and writes only what actually changed. Tables fall into three buckets:
 
 1. **Bucket A — hash-gated diff (`syncTable`).** Every content table carries a
-   `content_hash CHAR(64)` column (24 tables: `Character`, `Word`, the small
+   `content_hash CHAR(64)` column (25 tables: `Character`, `Word`, the small
    reference tables, composites, grammar, and chengyu). Each run:
    - reads only the stored `content_hash` (narrow 2-column scan),
    - computes `computeContentHash` over the key-sorted canonical payload,
@@ -218,7 +227,7 @@ scripts/enrich/*     (JSON→JSON transforms — pure, no DB, idempotent)
 content/seed/phase2/*.json  (committed seed sources)
         │
         ▼
-prisma/seed.ts  (32-step hash-gated delta — see §2)
+prisma/seed.ts  (35-step hash-gated delta — see §2)
 ```
 
 **`build-reference-tables.ts` (WS1):** converts the legacy authoring files
@@ -261,7 +270,7 @@ lives in `apps/backend/.env` (copied from the root `.env.local`); Prisma's
 | -------------------------------------- | --------------------------- | ---------------------------------------------------------------------------------------------- |
 | `npx prisma migrate dev --name <desc>` | `npm run db:migrate`        | Apply schema changes + create a migration (dev). **Always use this, never `db push`.**         |
 | `npx prisma migrate deploy`            | `npm run db:migrate:deploy` | Apply pending migrations in order (CI/production).                                             |
-| `npx prisma db seed`                   | `npm run db:seed`           | Run the 32-step seed (uses `"seed"` config in `package.json` → `tsx prisma/seed.ts`).          |
+| `npx prisma db seed`                   | `npm run db:seed`           | Run the 35-step seed (uses `"seed"` config in `package.json` → `tsx prisma/seed.ts`).          |
 | `npx prisma migrate reset`             | `npm run db:reset`          | Drop + recreate DB, re-apply migrations, re-run seed (⚠️ destructive — dev/test only).         |
 | `npx prisma generate`                  | —                           | Regenerate the Prisma client after a schema change (required before type-checking new models). |
 
@@ -298,14 +307,16 @@ npx tsx scripts/verify/health-check.ts         # env, migrations, schema, counts
 
 From the repo root, the same command is `npm run db:verify:counts --workspace=@mandarin/backend`.
 `verify-seed-counts.ts` exits non-zero on any mismatch; `-- --actual <path>` reads a JSON snapshot
-(`{ tables, dataset }`) instead of querying Prisma for deterministic negative tests. Besides the 26
+(`{ tables, dataset }`) instead of querying Prisma for deterministic negative tests. Besides the 27
 table totals it asserts five dataset counts (59 phonemes = 21 initials + 38 finals, 100 handwriting
 flags, 200 casual ranks, HSK 1–2 coverage against the ≥500 floor, 16 HSK 1–2 grammar rows with 0 null
-levels) and agrees with `content/seed/manifest.json` on the three file-representable counts plus the
-grammar-patterns total; the two filtered counts (coverage and the 16-of-21 grammar subset) are excluded
-because the manifest records only a per-file `{ entries, sha256 }` pair (open architect question).
+levels) and agrees with `content/seed/manifest.json` on five entries — `pinyin-phonemes.json` (59),
+`character-tags.json` (100), `word-tags.json` (200), `grammar-patterns.json` (21) and
+`tone-gate-drills.json` (20); the two filtered counts (coverage and the 16-of-21 grammar subset) are
+excluded because the manifest records only a per-file `{ entries, sha256 }` pair (open architect
+question).
 
-`verify-seed-counts.ts` expects the 26 unfiltered table totals below (matching `content/seed/phase2/`):
+`verify-seed-counts.ts` expects the 27 unfiltered table totals below (matching `content/seed/phase2/`):
 
 | Table                    | Count   |
 | ------------------------ | ------- |
@@ -314,6 +325,7 @@ because the manifest records only a per-file `{ entries, sha256 }` pair (open ar
 | `Tone` 🆕                | 5       |
 | `PinyinPhoneme` 🆕       | 59      |
 | `TonePair` 🆕            | 6       |
+| `ToneGateDrill` 🆕       | 20      |
 | `ToneRule` 🆕            | 3       |
 | `PinyinSyllable`         | 2,045   |
 | `MeasureWord`            | 52      |
@@ -379,7 +391,9 @@ gracefully. Coverage: `RadicalsService`, `FoundationsService.getPinyinTonesPool`
 `chengyu-api` suite, plus the hash-gated delta-sync suites: `grammar-seed`,
 `grammar-delta`, `chengyu-seed`, `chengyu-delta`, `word-delta`,
 `derived-delta`, `character-bulk-delta` (backed by the `sync-helpers.test.ts`
-unit tests for the diff/classify/bulk-SQL logic).
+unit tests for the diff/classify/bulk-SQL logic) and `tone-gate-seed` (Epic 29 /
+Story 29.1 — opt-in with `RUN_DB_WRITE_TESTS=1`; second sync inserts 0,
+`ToneGateDrill` = 20, `TonePair` = 6).
 
 ---
 
@@ -389,3 +403,4 @@ unit tests for the diff/classify/bulk-SQL logic).
 - Content inventory: `content/manifest.json` (authoring metadata only)
 - Architecture overview: `docs/architecture.md` → _Content Data Flow_
 - Migration safety: `.github/instructions/prisma-schema-changes.instructions.md`
+- DB verification practice: [Neon Dev-Branch DB Verification](../../knowledge-base/backend/neon-dev-db-verification.md)

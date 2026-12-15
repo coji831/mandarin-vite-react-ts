@@ -19,3 +19,91 @@ Efficiently verify the Epic 25 implementation (secure guest identity + Learn rou
 - TASK_COMPLETE
 
 _stage: complete · verdict: APPROVED · attempts: 1_
+
+## 2026-12-14 21:19 - epic - start Epic 29 (Shared Pinyin & Tone Gate) epic doc playbook
+
+| # | link          | result                                                                                                  |
+| - | ------------- | ------------------------------------------------------------------------------------------------------- |
+| 1 | investigator  | cited ground truth: no tone-gate code/schema/route/threshold; 34→31→Q11 unbuilt; 36≠31 premise slip     |
+| 2 | architect     | verdict WAIT (34→31→Q11); story slice M1 29-1..5 / M2 29-6..7; design brief at session artifact        |
+| 3 | docs-writer   | docs/business-requirements/epic-29-shared-pinyin-tone-gate/ + docs/issue-implementation/epic-29-shared-pinyin-tone-gate/ (README, design-spec, 8 story pairs); docs/planning/epics/epic-29.md corrected |
+| 4 | code-reviewer | REJECTED: 1 high (35/38 guard carry-forward claimed but not in receiving epics), 2 medium, 4 low        |
+
+verdict: REJECTED - Epic 29 doc pack truth-check found a false carry-forward claim, stale shared-types line range, and inaccurate system-map/check result claims; 7 fixes outstanding.
+
+## 2026-12-14 21:57 - epic - fix pass: Epic 29 doc pack review findings
+
+| # | link          | result                                                                                                  |
+| - | ------------- | ------------------------------------------------------------------------------------------------------- |
+| 1 | docs-writer   | fixed all 7 findings: 35/38 receive `Incoming from Epic 29` carry-forward; `:13-35` line range; system-map/check results recorded; template residue + placeholder removed; auth-guard baseline completed |
+| 2 | code-reviewer | APPROVED - 7/7 findings PASS, 0 regressions, docs checks green |
+
+verdict: APPROVED - Epic 29 documentation pack (BR + IMP + design spec, epic premise corrections) is truth-checked and complete; no commit made (commit gate closed).
+
+## 2026-12-14 22:11 - epic - implement Epic 29 (Shared Pinyin & Tone Gate) - 1 commit per story
+
+| # | link          | result                                                                                                  |
+| - | ------------- | ------------------------------------------------------------------------------------------------------- |
+| 0 | commit        | docs commit `ec51e451` on branch `epic-29-shared-pinyin-tone-gate` (25 files); pushed: no                |
+| 1 | investigator  | implementation ground truth: BM-3 doc test must live in `apps/backend/scripts/__tests__`; seed/manifest/gate/threshold/guard/storybook patterns cited |
+| 2 | architect     | Phase 0 implementable now: 29-0, 29-1, 29-2, 29-4 (one commit each); 29-3/29-5 blocked on 34→31→Q11; 29-6/29-7 M2; proposed TBD values for owner |
+| 3 | uiux-designer | design gate deliverable (14-component set + state matrix, ProgressBar over Stepper, shared-component stories only); STATUS: AWAITING User Preview Gate |
+
+verdict: PAUSED - awaiting owner answer at the User Preview Gate (design-gate resolutions + TBD confirmations).
+
+## 2026-12-14 23:14 - epic - implement Epic 29 Phase 0 (owner approved gate, 1 commit per story)
+
+| # | link           | result                                                                                                  |
+| - | -------------- | ------------------------------------------------------------------------------------------------------- |
+| 4 | backend-engineer | 29-0 `11877874`, 29-1 `b08577f4`, 29-2 `a5d1cbcf`, 29-4 `b771b3b4` — one commit per story; 29-3/29-5 untouched; DB checks honestly skipped |
+| 5 | docs-writer    | applied approved design-gate amendments to design-spec + story-29-6; recorded owner-approved decisions; truth-checked docs vs code (16 modules, routes, schema, guards); doc checks green |
+
+verdict: IN PROGRESS - awaiting Code Reviewer link.
+
+## 2026-12-14 23:21 - epic - Epic 29 Phase 0 review verdict
+
+| # | link           | result                                                                                                  |
+| - | -------------- | ------------------------------------------------------------------------------------------------------- |
+| 5b | commit        | `831bd0ee` `docs(epic-29,story-29-6): record design gate and owner decisions` (26 files) |
+| 6 | code-reviewer | REJECTED - 14 violations (1 high, 6 medium, 7 low): unchecked AC ticked as completed (29-4 AC2/AC3, 29-1 AC1, 29-2 AC1); stale `PhaseGate` :13-35 (now :13-49); stale epic-35/38 carry-forward; missing OpenAPI entries; story Key Commit TBD; doc-count/stale review text; `Record<string, unknown>` casts; missing ToneGateDrill migration test; verify-pipeline heuristic untested; stale header comments |
+
+verdict: REJECTED - fixes outstanding; re-run engineer only if the user asks.
+
+## 2026-12-14 23:32 - epic - Epic 29 Phase 0 review fix pass and re-review
+
+| # | link           | result                                                                                                  |
+| - | -------------- | ------------------------------------------------------------------------------------------------------- |
+| 4b | backend-engineer | `684b9b8a` fix(story-29-1) migration test + pipeline counting; `5d84b4a8` fix(story-29-4) casts, status openapi, comments |
+| 5b | docs-writer    | `b2b45628` fix review truth-check findings: AC honesty + statuses, shared-types :13-49, epic-35/38 carry-forward, Key Commit hashes, counts, review outcome |
+| 6 | code-reviewer  | APPROVED - 14/14 prior findings PASS, 0 regressions, 0 violations |
+
+verdict: APPROVED - Epic 29 Phase 0 (29-0 completed; 29-1/29-2/29-4 in-progress pending DB verification and 29-3/35/38) reviewed and clean. 29-3/29-5 blocked on 34 -> 31 -> Q11; 29-6/29-7 planned.
+
+## 2026-12-14 23:42 - epic - Epic 29 dev-DB (Neon) verification pass
+
+| # | link           | result                                                                                                  |
+| - | -------------- | ------------------------------------------------------------------------------------------------------- |
+| 4 | backend-engineer | Neon dev branch: 2 migrations applied (deploy exit 0, status up to date); PhaseGate 6/6 false/null; seed ToneGateDrill 20, TonePair 6; second seed 0 inserted / 20 unchanged; pipeline phase2 31/31; DB integration tests pass; `db:verify:counts` exit 1 sole pre-existing `User` drift (12 vs 2). Docs commits `b1f61ef3` (29-1), `2716aadf` (29-2); 29-1/29-2 completed |
+| 5 | docs-writer    | `fecb96ce` fixed 11 doc-consistency findings (stale pending-DB text, index rows, Key Commit verification hashes, 26/27 wording, information_schema attribution) |
+| 6 | code-reviewer  | APPROVED - 11/11 findings PASS, 0 violations |
+
+verdict: APPROVED - 29-0/29-1/29-2 completed and DB-verified; 29-4 in-progress (AC2 queue half -> Epics 35/38, AC3 issuance -> 29-3); 29-3/29-5 blocked on 34 -> 31 -> Q11; 29-6/29-7 planned; not pushed.
+
+## 2026-12-15 00:03 - epic - Epic 29 cleanup + Phase 5 close-epic playbook
+
+| # | link           | result                                                                                                  |
+| - | -------------- | ------------------------------------------------------------------------------------------------------- |
+| 1 | backend-engineer | `4960516` fix(system-map): shared openapi.yaml counted in module coverage — A4 3/16 -> 16/16 documented; flags 21 -> 21 |
+| 2 | tier2 gates    | all green on `4960516`: test:full (be 78/817, fe 162/1226), storybook 40/158, registry/module-boundaries/page-inventory, design:lint, typecheck, system-map, doc-links (128/128), design-parity, spine-parity, class-catalog, solar-parity, content validators, closure, lint, build; gate 17 check:load exit 1 PRE-EXISTING on main (quality-gates-tier-2 skill 8,440 B > 6,700 budget); gate 11 N/A (no UI) |
+| 3 | docs-writer    | `62677303` close-readiness record (NOT CLOSED, blocked 34 -> 31 -> Q11), review verdicts, Phase 5 surface audit, KB article `docs/knowledge-base/backend/neon-dev-db-verification.md`; `9e8e2c55` fixed 4 close-pass truth-check findings (README TL;DR inventory + date, project-overview NestJS/15 features, seed-pipeline 35-step table) |
+| 4 | code-reviewer  | APPROVED - close-pass review REJECTED (4 doc findings) -> fixes `9e8e2c55` -> re-check APPROVED (0 violations) |
+
+verdict: APPROVED with epic close NOT ATTAINABLE - Phase 5 playbook ran (gates, docs audit, map, KB, carry-forward); Epic 29 remains in-progress, blocked on Epic 34 -> 31 -> Q11 (29-3/29-5/29-6/29-7 unbuilt).
+
+## 2026-12-15 00:06 - epic - Epic 29 Phase 6 ship PR
+
+| # | link           | result                                                                                                  |
+| - | -------------- | ------------------------------------------------------------------------------------------------------- |
+| 1 | ship-pr        | pushed `epic-29-shared-pinyin-tone-gate`; opened draft PR #71 `EPIC-29: Shared Pinyin & Tone Gate (Phase 0 slice)` against `main` with the PR template filled (gates + results, honest partial-AC state); CI not watched per owner |
+
+verdict: PR OPEN (draft #71) - Epic 29 still NOT CLOSED (blocked on 34 -> 31 -> Q11); await owner's CI report.

@@ -1,7 +1,7 @@
 
 
 <!-- coverage:generated -->
-<!-- generated 2026-12-14 by scripts/generate-system-map.mjs — DO NOT EDIT; run `npm run generate:system-map` -->
+<!-- generated 2026-12-15 by scripts/generate-system-map.mjs — DO NOT EDIT; run `npm run generate:system-map` -->
 
 # Coverage Ledger (generated)
 
@@ -14,8 +14,8 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 | A1 Frontend Features | 0 | 8 | 7 | 15 | 15 |
 | A2 Frontend Pages | 18 | 0 | 0 | 18 | 20 |
 | A3 Frontend Shared | 0 | 1 | 10 | 11 | 11 |
-| A4 Backend Modules | 3 | 12 | 0 | 15 | 15 |
-| A5 Backend Shared / Infra | 0 | 8 | 0 | 8 | 8 |
+| A4 Backend Modules | 16 | 0 | 0 | 16 | 16 |
+| A5 Backend Shared / Infra | 8 | 0 | 0 | 8 | 8 |
 | A6 Packages | 0 | 0 | 3 | 3 | 3 |
 | A7 Content / Data | 0 | 9 | 0 | 9 | 9 |
 | A8 Infra | 1 | 2 | 0 | 3 | 4 |
@@ -92,40 +92,41 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 
 <a id="a4"></a>
 
-## A4 — Backend Modules (15)  ·  score 3/15 documented · 12 partial · 0 undocumented
+## A4 — Backend Modules (16)  ·  score 16/16 documented · 0 partial · 0 undocumented
 
 | Unit | Code | Doc | Status | Debt | Gate |
 | --- | --- | --- | --- | --- | --- |
 | audio | ✅ | apps/backend/docs/api/tts.md | documented | — | module-boundaries |
 | auth | ✅ | apps/backend/docs/api/auth.md | documented | — | module-boundaries |
-| characters | ✅ | apps/backend/docs/design.md | **partial** ⚠️ design.md line + epic docs; no API spec (api/README.md self-declares this) | — | module-boundaries |
-| chengyu | ✅ | apps/backend/docs/design.md | **partial** ⚠️ design.md line + epic docs; no API spec (api/README.md self-declares this) | — | module-boundaries |
-| foundations | ✅ | apps/backend/docs/design.md | **partial** ⚠️ design.md line + epic docs; no API spec (api/README.md self-declares this) | — | module-boundaries |
-| grammar | ✅ | apps/backend/docs/design.md | **partial** ⚠️ design.md line + epic docs; no API spec (api/README.md self-declares this) | — | module-boundaries |
+| characters | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |
+| chengyu | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |
+| foundations | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |
+| grammar | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |
 | health | ✅ | apps/backend/docs/api/health.md | documented | — | module-boundaries |
-| mnemonics | ✅ | apps/backend/docs/design.md | **partial** ⚠️ design.md line + epic docs; no API spec (api/README.md self-declares this) | — | module-boundaries |
-| phonetic-clusters | ✅ | apps/backend/docs/design.md | **partial** ⚠️ design.md line + epic docs; no API spec (api/README.md self-declares this) | — | module-boundaries |
-| progression | ✅ | apps/backend/docs/design.md | **partial** ⚠️ design.md line + epic docs; no API spec (api/README.md self-declares this) | — | module-boundaries |
-| quiz | ✅ | apps/backend/docs/design.md | **partial** ⚠️ design.md line + epic docs; no API spec (api/README.md self-declares this) | — | module-boundaries |
-| radicals | ✅ | apps/backend/docs/design.md | **partial** ⚠️ design.md line + epic docs; no API spec (api/README.md self-declares this) | — | module-boundaries |
-| readers | ✅ | apps/backend/docs/design.md | **partial** ⚠️ design.md line + epic docs; no API spec (api/README.md self-declares this) | — | module-boundaries |
-| review | ✅ | apps/backend/docs/design.md | **partial** ⚠️ design.md line + epic docs; no API spec (api/README.md self-declares this) | — | module-boundaries |
-| words | ✅ | apps/backend/docs/design.md | **partial** ⚠️ design.md line + epic docs; no API spec (api/README.md self-declares this) | — | module-boundaries |
+| mnemonics | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |
+| phonetic-clusters | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |
+| progression | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |
+| quiz | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |
+| radicals | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |
+| readers | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |
+| review | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |
+| tone-gate | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |
+| words | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |
 
 <a id="a5"></a>
 
-## A5 — Backend Shared / Infra (8)  ·  score 0/8 documented · 8 partial · 0 undocumented
+## A5 — Backend Shared / Infra (8)  ·  score 8/8 documented · 0 partial · 0 undocumented
 
 | Unit | Code | Doc | Status | Debt | Gate |
 | --- | --- | --- | --- | --- | --- |
-| app | ✅ | apps/backend/docs/design.md | **partial** ⚠️ review (last-verified 2026-08-23 > 6 weeks) | — | module-boundaries |
-| shared/config | ✅ | apps/backend/docs/design.md | **partial** ⚠️ review (last-verified 2026-08-23 > 6 weeks) | — | module-boundaries |
-| shared/docs | ✅ | apps/backend/docs/design.md | **partial** ⚠️ review (last-verified 2026-08-23 > 6 weeks) | — | module-boundaries |
-| shared/errors | ✅ | apps/backend/docs/design.md | **partial** ⚠️ review (last-verified 2026-08-23 > 6 weeks) | — | module-boundaries |
-| shared/infrastructure | ✅ | apps/backend/docs/design.md | **partial** ⚠️ review (last-verified 2026-08-23 > 6 weeks) | — | module-boundaries |
-| shared/middleware | ✅ | apps/backend/docs/design.md | **partial** ⚠️ review (last-verified 2026-08-23 > 6 weeks) | — | module-boundaries |
-| shared/types | ✅ | apps/backend/docs/design.md | **partial** ⚠️ review (last-verified 2026-08-23 > 6 weeks) | — | module-boundaries |
-| shared/utils | ✅ | apps/backend/docs/design.md | **partial** ⚠️ review (last-verified 2026-08-23 > 6 weeks) | — | module-boundaries |
+| app | ✅ | apps/backend/docs/design.md | documented | — | module-boundaries |
+| shared/config | ✅ | apps/backend/docs/design.md | documented | — | module-boundaries |
+| shared/docs | ✅ | apps/backend/docs/design.md | documented | — | module-boundaries |
+| shared/errors | ✅ | apps/backend/docs/design.md | documented | — | module-boundaries |
+| shared/infrastructure | ✅ | apps/backend/docs/design.md | documented | — | module-boundaries |
+| shared/middleware | ✅ | apps/backend/docs/design.md | documented | — | module-boundaries |
+| shared/types | ✅ | apps/backend/docs/design.md | documented | — | module-boundaries |
+| shared/utils | ✅ | apps/backend/docs/design.md | documented | — | module-boundaries |
 
 <a id="a6"></a>
 
@@ -266,49 +267,29 @@ Priority: (1) shipped + `undocumented` → (2) `partial` with declared gaps → 
 | 27 | readers | A1 | apps/frontend/src/features/readers/docs/design.md | — | — |
 | 28 | review | A1 | apps/frontend/src/features/review/docs/design.md | — | — |
 | 29 | components | A3 | apps/frontend/src/shared/components/README.md | — | — |
-| 30 | characters | A4 | apps/backend/docs/design.md | — | — |
-| 31 | chengyu | A4 | apps/backend/docs/design.md | — | — |
-| 32 | foundations | A4 | apps/backend/docs/design.md | — | — |
-| 33 | grammar | A4 | apps/backend/docs/design.md | — | — |
-| 34 | mnemonics | A4 | apps/backend/docs/design.md | — | — |
-| 35 | phonetic-clusters | A4 | apps/backend/docs/design.md | — | — |
-| 36 | progression | A4 | apps/backend/docs/design.md | — | — |
-| 37 | quiz | A4 | apps/backend/docs/design.md | — | — |
-| 38 | radicals | A4 | apps/backend/docs/design.md | — | — |
-| 39 | readers | A4 | apps/backend/docs/design.md | — | — |
-| 40 | review | A4 | apps/backend/docs/design.md | — | — |
-| 41 | words | A4 | apps/backend/docs/design.md | — | — |
-| 42 | app | A5 | apps/backend/docs/design.md | — | — |
-| 43 | shared/config | A5 | apps/backend/docs/design.md | — | — |
-| 44 | shared/docs | A5 | apps/backend/docs/design.md | — | — |
-| 45 | shared/errors | A5 | apps/backend/docs/design.md | — | — |
-| 46 | shared/infrastructure | A5 | apps/backend/docs/design.md | — | — |
-| 47 | shared/middleware | A5 | apps/backend/docs/design.md | — | — |
-| 48 | shared/types | A5 | apps/backend/docs/design.md | — | — |
-| 49 | shared/utils | A5 | apps/backend/docs/design.md | — | — |
-| 50 | characters | A7 | docs/guides/data/seed-pipeline.md | — | — |
-| 51 | pinyin | A7 | docs/guides/data/seed-pipeline.md | — | — |
-| 52 | radicals | A7 | docs/guides/data/seed-pipeline.md | — | — |
-| 53 | references | A7 | docs/guides/data/seed-pipeline.md | — | — |
-| 54 | seed | A7 | docs/guides/data/seed-pipeline.md | — | — |
-| 55 | strokes | A7 | docs/guides/data/seed-pipeline.md | — | — |
-| 56 | tones | A7 | docs/guides/data/seed-pipeline.md | — | — |
-| 57 | words | A7 | docs/guides/data/seed-pipeline.md | — | — |
-| 58 | manifest.json | A7 | docs/guides/data/seed-pipeline.md | — | — |
-| 59 | terraform/ | A8 | terraform/README.md | — | — |
-| 60 | .github/workflows/ | A8 | docs/guides/operations/infrastructure.md | — | — |
-| 61 | scripts/ | A9 | gate tables (quality-gates skills) | — | — |
-| 62 | tools/ | A9 | — | — | — |
-| 63 | conventions/api-client | A10 | docs/guides/conventions/api-client.md | — | — |
-| 64 | conventions/backend | A10 | docs/guides/conventions/backend.md | — | — |
-| 65 | conventions/data-import-scripts | A10 | docs/guides/conventions/data-import-scripts.md | — | — |
-| 66 | conventions/frontend | A10 | docs/guides/conventions/frontend.md | — | — |
-| 67 | conventions/naming-standards | A10 | docs/guides/conventions/naming-standards.md | — | — |
-| 68 | conventions/security | A10 | docs/guides/conventions/security.md | — | — |
-| 69 | conventions/state-management | A10 | docs/guides/conventions/state-management.md | — | — |
-| 70 | dev-flow-visualization.html | A10 | docs/guides/dev-flow-visualization.html | — | — |
-| 71 | /learn | A2 | docs/guides/design/page-archetypes.md | — | — |
-| 72 | /learn/basic | A2 | — | — | — |
+| 30 | characters | A7 | docs/guides/data/seed-pipeline.md | — | — |
+| 31 | pinyin | A7 | docs/guides/data/seed-pipeline.md | — | — |
+| 32 | radicals | A7 | docs/guides/data/seed-pipeline.md | — | — |
+| 33 | references | A7 | docs/guides/data/seed-pipeline.md | — | — |
+| 34 | seed | A7 | docs/guides/data/seed-pipeline.md | — | — |
+| 35 | strokes | A7 | docs/guides/data/seed-pipeline.md | — | — |
+| 36 | tones | A7 | docs/guides/data/seed-pipeline.md | — | — |
+| 37 | words | A7 | docs/guides/data/seed-pipeline.md | — | — |
+| 38 | manifest.json | A7 | docs/guides/data/seed-pipeline.md | — | — |
+| 39 | terraform/ | A8 | terraform/README.md | — | — |
+| 40 | .github/workflows/ | A8 | docs/guides/operations/infrastructure.md | — | — |
+| 41 | scripts/ | A9 | gate tables (quality-gates skills) | — | — |
+| 42 | tools/ | A9 | — | — | — |
+| 43 | conventions/api-client | A10 | docs/guides/conventions/api-client.md | — | — |
+| 44 | conventions/backend | A10 | docs/guides/conventions/backend.md | — | — |
+| 45 | conventions/data-import-scripts | A10 | docs/guides/conventions/data-import-scripts.md | — | — |
+| 46 | conventions/frontend | A10 | docs/guides/conventions/frontend.md | — | — |
+| 47 | conventions/naming-standards | A10 | docs/guides/conventions/naming-standards.md | — | — |
+| 48 | conventions/security | A10 | docs/guides/conventions/security.md | — | — |
+| 49 | conventions/state-management | A10 | docs/guides/conventions/state-management.md | — | — |
+| 50 | dev-flow-visualization.html | A10 | docs/guides/dev-flow-visualization.html | — | — |
+| 51 | /learn | A2 | docs/guides/design/page-archetypes.md | — | — |
+| 52 | /learn/basic | A2 | — | — | — |
 
 ## Flags
 
@@ -322,14 +303,6 @@ Priority: (1) shipped + `undocumented` → (2) `partial` with declared gaps → 
 - ⚠️ A1 readers: review (2026-10-29 > 6 weeks)
 - ⚠️ A1 review: review (2026-07-20 > 6 weeks)
 - ⚠️ A3 components: review (2026-08-18 > 6 weeks)
-- ⚠️ A5 app: review (2026-08-23 > 6 weeks)
-- ⚠️ A5 shared/config: review (2026-08-23 > 6 weeks)
-- ⚠️ A5 shared/docs: review (2026-08-23 > 6 weeks)
-- ⚠️ A5 shared/errors: review (2026-08-23 > 6 weeks)
-- ⚠️ A5 shared/infrastructure: review (2026-08-23 > 6 weeks)
-- ⚠️ A5 shared/middleware: review (2026-08-23 > 6 weeks)
-- ⚠️ A5 shared/types: review (2026-08-23 > 6 weeks)
-- ⚠️ A5 shared/utils: review (2026-08-23 > 6 weeks)
 - ⚠️ A8 terraform/: review (2026-09-04 > 6 weeks)
 - ⚠️ A8 .github/workflows/: review (2026-06-12 > 6 weeks)
 - ⚠️ A10 conventions/api-client: review (2026-08-07 > 6 weeks)

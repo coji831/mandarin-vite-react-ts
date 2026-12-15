@@ -329,6 +329,7 @@ function runPhase2Checks(): Record<string, number> {
     { name: "demo-passages.json", canBeEmpty: false },
     { name: "component-entries.json", canBeEmpty: true },
     { name: "character-components.json", canBeEmpty: true },
+    { name: "tone-gate-drills.json", canBeEmpty: false },
   ];
 
   const phase2EntryCounts: Record<string, number> = {};
@@ -971,6 +972,32 @@ async function runPhase3Checks(phase2Counts: Record<string, number>): Promise<vo
 //  CHECKSUM — Generate manifest.json
 // ═══════════════════════════════════════════════════════════════════════════════
 
+/**
+ * Count the authoring entries in a phase2 file. Array files count their rows;
+ * envelope objects count their primary item collection (the largest top-level
+ * array, or the summed arrays of a nested bank map such as quiz-formats). This
+ * keeps the manifest entry counts aligned with `EXPECTED_MANIFEST_ENTRIES`
+ * (grammar-patterns 21, character-tags 100, word-tags 200, quiz-formats 40)
+ * without hand-editing `manifest.json`.
+ */
+export function countManifestEntries(data: unknown): number {
+  if (Array.isArray(data)) return data.length;
+  if (!data || typeof data !== "object") return 0;
+  let max = 0;
+  for (const value of Object.values(data as Record<string, unknown>)) {
+    if (Array.isArray(value)) {
+      max = Math.max(max, value.length);
+    } else if (value && typeof value === "object") {
+      let nested = 0;
+      for (const inner of Object.values(value as Record<string, unknown>)) {
+        if (Array.isArray(inner)) nested += inner.length;
+      }
+      max = Math.max(max, nested);
+    }
+  }
+  return max;
+}
+
 function runChecksumGeneration(): void {
   printHeader("Checksum: Manifest Generation");
 
@@ -1024,7 +1051,7 @@ function runChecksumGeneration(): void {
   for (const file of phase2Files) {
     const filePath = path.join(PHASE2_DIR, file);
     const data = readJsonFile(filePath);
-    const entries = Array.isArray(data) ? data.length : 0;
+    const entries = countManifestEntries(data);
     const hash = sha256(filePath);
     manifest.phase2[file] = { entries, sha256: hash };
     console.log(
@@ -1150,7 +1177,12 @@ async function main(): Promise<void> {
   process.exit(totalFailed > 0 ? 1 : 0);
 }
 
-main().catch((e: Error) => {
-  console.error(`\n  ❌ Script failed: ${e.message}`);
-  process.exit(1);
-});
+// Only run the CLI when executed directly (not when imported by tests).
+const isMain =
+  !!process.argv[1] && path.resolve(process.argv[1]).toLowerCase() === __filename.toLowerCase();
+if (isMain) {
+  main().catch((e: Error) => {
+    console.error(`\n  ❌ Script failed: ${e.message}`);
+    process.exit(1);
+  });
+}
