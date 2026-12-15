@@ -1,0 +1,8 @@
+/**
+ * @file features/goal-router/hooks/index.ts
+ * @description Barrel exports for goal-router hooks (re-exports only).
+ */
+export { useGoalRouter } from "./useGoalRouter";
+export type { UseGoalRouterResult } from "./useGoalRouter";
+export { useLoopPreviews } from "./useLoopPreviews";
+export type { LoopPreviewState } from "./useLoopPreviews";
