@@ -38,7 +38,7 @@ through `LearnerTrackService.setTrack` with `source = "goal_router"`, guest/sess
   Epic 28 carries no preview content (`UI: none`), Epics 35/38 are unbuilt, and Story 29-6
   (`/learn/tone-gate`) is `planned`. M1 commits: `610cd825` (30-1), `7c769956` (30-2), `49989efd`
   (30-3), `e4a73209` (30-4), `1c384706` (30-5); M1 review fix commits: `ed7210bd` (30-3),
-  `b00fa4d5` (30-4), `f5582d20` (30-5).
+  `b00fa4d5` (30-4), `f5582d20` (30-5); docs fix `f48affb7`.
 - **Measured tree (2026-12-15, after M1).** `apps/backend/src/modules/` has **17** modules including
   `goal-router`; `apps/frontend/src/features/` has **16** features including `goal-router`.
   `ROUTE_PATTERNS` has `goalRouterDecisions: "/v1/goal-router/decisions"` (`:38`, POST) — no preview
@@ -80,7 +80,8 @@ TRACK_SOURCES.MANUAL, goalProfile?)` defaults `source` to `"manual"` (`:42`); `G
   `check:module-boundaries` PASS; `check:registry-stories` PASS (39 shared components).
   **Skipped honestly:** DB migration not applied to Neon;
   `tests/integration/goal-router.test.ts` not executed (no authorized test DB; `.env.local` points
-  at shared Neon dev branch); `test-storybook` not run (no shared component/story changes);
+  at shared Neon dev branch); `test-storybook` not run (shared component `GuestUpsell` changed in
+  `b00fa4d5` — optional `state` prop + registry description — while no shared story file changed);
   design-gate post-implementation browser capture of `/learn/goal-router` remains pending for
   Story 30.8. `apps/frontend/src/features/goal-router/docs/design.md` does not exist.
 
@@ -362,8 +363,10 @@ findings; pre-existing `GuestUpsell` heading warning at line 45); `check:page-in
 entries, 19 conforms, 2 existing diverges); `check:module-boundaries` PASS; `check:registry-stories`
 PASS (39 shared components). **Skipped honestly:** DB migration not applied to Neon;
 `tests/integration/goal-router.test.ts` not executed (no authorized test DB; `.env.local` points at
-shared Neon dev branch); `test-storybook` not run (no shared component/story changes); design-gate
-post-implementation browser capture of `/learn/goal-router` remains pending for Story 30.8.
+shared Neon dev branch); `test-storybook` not run (shared component `GuestUpsell` changed in
+`b00fa4d5` — optional `state` prop + registry description — while no shared story file changed);
+design-gate post-implementation browser capture of `/learn/goal-router` remains pending for
+Story 30.8.
 `apps/frontend/src/features/goal-router/docs/design.md` does not exist.
 
 **M1 implementation review (2026-12-15, branch `epic-30-goal-based-router`):**
@@ -401,6 +404,9 @@ post-implementation browser capture of `/learn/goal-router` remains pending for 
   trimmed; new hook tests `useGoalRouter.test.tsx`, `useLoopPreviews.test.ts`; added
   GuestUpsell/RegisterPage tests and wizard integration coverage for the register return path,
   immediate handoff offer and edited-draft commit.
+- `f48affb7` — `docs(epic-30): fix M1 review doc findings and record fix pass`: docs-only pass
+  recording the fix pass and its gate results across the Epic 30 BR and implementation packs (no
+  production code).
 
 Post-fix gate results (engineer-reported, 2026-12-15): shared constants 5 files / 42 tests passed;
 shared-types tsc passed; backend typecheck/lint passed; backend unit 84 files / 861 tests passed;
@@ -414,6 +420,17 @@ migration not applied to Neon; `tests/integration/goal-router.test.ts` not run; 
 stay unticked; statuses stay honest (30-1 `completed`; 30-2…30-5 `in-progress`).
 `apps/frontend/src/features/goal-router/docs/design.md` does not exist. Design-gate
 post-implementation browser capture of `/learn/goal-router` remains pending for Story 30.8.
+
+**M1 fix re-review (2026-12-15, branch `epic-30-goal-based-router`):**
+
+**Verdict: APPROVED** — 9/9 prior findings PASS, 0 HIGH, 0 MEDIUM, 2 new LOW findings. Each of the
+nine findings above was re-checked against the fix commits `ed7210bd`, `b00fa4d5` and `f5582d20`;
+all nine pass. The re-review raised two new LOW findings:
+
+| #   | Severity | Finding                                                                                                                                                                                                                                                                                  | Disposition                                                                                                                                         |
+| --- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | LOW      | Inaccurate "no shared component/story changes" wording: shared component `GuestUpsell` changed in `b00fa4d5` (optional `state` prop + registry description), while no shared story file changed, and `test-storybook` was not run                                                        | Fixed in the 2026-12-15 docs follow-up commit on this branch — implementation README, BR README verification record, design spec and Story 30-5 doc |
+| 2   | LOW      | Optional typing consistency: `GuestGoalChoice.syllabusPreference` is still `string \| null` (`apps/frontend/src/features/goal-router/types/index.ts:35`) and is assigned the shared matrix's loose `string` at `apps/frontend/src/features/goal-router/services/goalRouterStorage.ts:60` | Non-blocking; recorded as carry-forward/optional (could narrow to `GoalSyllabusPreference \| null`); deliberately not changed in M1                 |
 
 ### Carry-forward (recorded, deliberately not fixed here)
 
@@ -446,6 +463,11 @@ post-implementation browser capture of `/learn/goal-router` remains pending for 
 - **Design-gate post-implementation browser capture** — the Story 30-5 design gate required a
   browser capture of the running app at `/learn/goal-router` (steps/states); it remains pending and
   is to be recorded in the Story 30.8 verification artifact (not claimed in the M1 record).
+- **Optional typing consistency (M1 re-review LOW, non-blocking)** —
+  `GuestGoalChoice.syllabusPreference` is `string | null`
+  (`apps/frontend/src/features/goal-router/types/index.ts:35`) and is assigned the shared matrix's
+  loose `string` at `apps/frontend/src/features/goal-router/services/goalRouterStorage.ts:60`;
+  narrowing it to `GoalSyllabusPreference | null` is optional and deferred.
 
 ## Epic Close — Documentation Duty
 

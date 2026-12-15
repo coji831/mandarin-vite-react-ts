@@ -760,6 +760,7 @@ TRACK_SOURCES.GOAL_ROUTER, goalProfile)` in one `prisma.$transaction`; `goalProf
   entries, 19 conforms, 2 existing diverges); `check:module-boundaries` PASS;
   `check:registry-stories` PASS (39 shared components). **Skipped honestly:** DB migration not
   applied to Neon; `apps/backend/tests/integration/goal-router.test.ts` not executed (no authorized
-  test DB); `test-storybook` not run (no shared component/story changes); design-gate
+  test DB); `test-storybook` not run (shared component `GuestUpsell` changed in `b00fa4d5` —
+  optional `state` prop + registry description — while no shared story file changed); design-gate
   post-implementation browser capture of `/learn/goal-router` remains pending for Story 30.8.
   `apps/frontend/src/features/goal-router/docs/design.md` does not exist.
