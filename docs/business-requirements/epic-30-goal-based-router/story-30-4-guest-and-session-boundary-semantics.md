@@ -1,6 +1,6 @@
 ---
 purpose: "Story 30.4 — guest and session-boundary semantics: session-local guest choice with sign-in handoff, no guest server write, registered read path via GET /v1/progression/phase-gate; AC4 evidence"
-status: in-progress
+status: completed
 last-verified: 2026-12-15
 type: story
 ---
@@ -69,13 +69,15 @@ narrows the shared-constants string to the closed `GoalSyllabusPreference` union
       `usePhaseGate`; no second fetch is added. _Verify: hook/service test._ **2026-12-15:** verified
       — `usePhaseGate.test.tsx` asserts the goal-router fields are exposed with a single fetch;
       `phaseGateService.test.ts` preserves the goal fields through the one GET path.
-- [ ] AC4 evidence for registered learners: `track` survives a session boundary and the choice
+- [x] AC4 evidence for registered learners: `track` survives a session boundary and the choice
       appears in `LearnerTrackHistory` with `source = "goal_router"`; guest evidence is local-only
       (Q5 approved 2026-12-15). _Verify: DB integration test (opt-in `RUN_DB_WRITE_TESTS=1`) + RTL._
-      **2026-12-15 (partial):** guest RTL evidence verified; the registered-learner DB evidence
-      (`apps/backend/tests/integration/goal-router.test.ts`) was **not executed** — no authorized
-      test DB (`.env.local` points at the shared Neon dev branch); the migration is also not
-      applied to Neon. AC4 stays unticked.
+      **Verified against the Neon dev branch (2026-12-15):** guest RTL evidence verified;
+      `apps/backend/tests/integration/goal-router.test.ts` ran with `RUN_DB_WRITE_TESTS=1` and passed
+      4/4 — the committed track + goal fields persist on `PhaseGate` and the switch appears in
+      `LearnerTrackHistory` with `source = "goal_router"` (first choice `previousTrack = null`, switch
+      appends a second row); an app-level `ProgressionService.getOrCreatePhaseGate` read returns the
+      full `PhaseGate` row including `track` and all five goal fields. Synthetic test rows cleaned up.
 
 ## Business Rules
 
@@ -101,11 +103,11 @@ narrows the shared-constants string to the closed `GoalSyllabusPreference` union
 
 ## Implementation Status
 
-- **Status**: in-progress — guest storage, handoff service, types and copy landed 2026-12-15
+- **Status**: completed — guest storage, handoff service, types and copy landed 2026-12-15
   (`e4a73209`); handoff gating, auth return path and key-clear semantics fixed 2026-12-15
   (`b00fa4d5`); guest/handoff/read-path tests pass (targeted 8 files / 53 tests; frontend full suite
-  169 files / 1274 tests passed); AC4's registered DB evidence pending (opt-in integration test not
-  executed — no authorized test DB; `.env.local` points at the shared Neon dev branch)
+  169 files / 1274 tests passed); AC4's registered DB evidence verified against the Neon dev branch
+  2026-12-15 (`goal-router.test.ts` 4/4 with `RUN_DB_WRITE_TESTS=1`; app-level phase-gate read)
 - **PR**: TBD
 - **Merge Date**: TBD
 - **Key Commit**: e4a73209 — `feat(story-30-4): add goal-router guest storage and handoff semantics`
