@@ -9,6 +9,12 @@
  * but the record did not. Nothing else in the app writes either.
  */
 import { prisma } from "../../../shared/infrastructure/database/client.js";
+import type {
+  GoalHorizon,
+  GoalObjective,
+  GoalSyllabusPreference,
+  HandwritingTolerance,
+} from "@mandarin/shared-types";
 import type { LearnerTrackHistory } from "@prisma/client";
 
 export interface TrackChangeResult {
@@ -23,10 +29,10 @@ export interface TrackChangeResult {
  */
 export interface GoalProfile {
   weeklyStudyHours: number;
-  syllabusPreference: string | null;
-  goalObjective: string;
-  goalHorizon: string;
-  handwritingTolerance: string;
+  syllabusPreference: GoalSyllabusPreference | null;
+  goalObjective: GoalObjective;
+  goalHorizon: GoalHorizon;
+  handwritingTolerance: HandwritingTolerance;
 }
 
 export class LearnerTrackRepository {

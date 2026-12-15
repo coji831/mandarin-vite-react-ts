@@ -3,8 +3,4 @@
  * @description Goal-router module barrel exports (framework-agnostic surface only).
  */
 export { GoalRouterService } from "./services/GoalRouterService.js";
-export {
-  GoalAnswersValidationError,
-  type GoalAnswerDto,
-  type GoalDecisionResponseDto,
-} from "./types/index.js";
+export { GoalAnswersValidationError, type GoalDecisionResponseDto } from "./types/index.js";

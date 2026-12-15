@@ -113,7 +113,7 @@ describe("GoalRouterService (Epic 30 / Story 30-3)", () => {
     ["everyday", "open", "some", "standard_hsk", 2],
     ["everyday", "within_3m", "want", "standard_hsk", 7],
   ])(
-    "recomputes everyday/%s/%s → %s with %i hours",
+    "recomputes %s/%s/%s → %s with %i hours",
     async (objective, horizon, handwriting, expectedTrack, expectedHours) => {
       const result = await service.decideForUser("user-1", { objective, horizon, handwriting });
 

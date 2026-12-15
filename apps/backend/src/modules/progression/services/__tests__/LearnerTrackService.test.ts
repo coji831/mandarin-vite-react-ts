@@ -5,6 +5,7 @@
  * proven by the opt-in DB test (`tests/integration/learner-track.test.ts`).
  */
 import { describe, it, expect, beforeEach, vi } from "vitest";
+import type { GoalProfile } from "../../repositories/LearnerTrackRepository.js";
 import { LearnerTrackService } from "../LearnerTrackService.js";
 
 describe("LearnerTrackService (Epic 27 / Story 27-3)", () => {
@@ -72,7 +73,7 @@ describe("LearnerTrackService (Epic 27 / Story 27-3)", () => {
   });
 
   it("forwards a goal profile to the repository with the goal_router source (Story 30-3)", async () => {
-    const goalProfile = {
+    const goalProfile: GoalProfile = {
       weeklyStudyHours: 5,
       syllabusPreference: "2025",
       goalObjective: "certification",
@@ -91,7 +92,7 @@ describe("LearnerTrackService (Epic 27 / Story 27-3)", () => {
   });
 
   it("rejects a goal profile with any other source before any write (Story 30-3)", async () => {
-    const goalProfile = {
+    const goalProfile: GoalProfile = {
       weeklyStudyHours: 5,
       syllabusPreference: "2025",
       goalObjective: "certification",
