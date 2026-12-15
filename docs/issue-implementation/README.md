@@ -1,13 +1,13 @@
 ---
 purpose: Area index for technical implementation docs (epics and stories)
 status: active
-last-verified: 2026-12-14
+last-verified: 2026-12-15
 type: area-index
 ---
 
 # Issue Implementation
 
-**Last Updated:** December 14, 2026
+**Last Updated:** December 15, 2026
 
 This folder contains technical implementation documents for epics and stories.
 
@@ -30,15 +30,16 @@ Controlled vocabulary for epic status in implementation docs:
 
 ## Active Epics
 
-| Epic                                                                                                        | Status                                                                                      |
-| ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| [Epic 24: NestJS Shell Migration](./epic-24-nestjs-shell-migration/README.md)                               | Completed                                                                                   |
-| [Epic 25: Secure Guest Identity & Route Gating](./epic-25-secure-guest-identity-and-route-gating/README.md) | Completed                                                                                   |
-| [Epic 26: Practice Calibration](./epic-26-practice-calibration/README.md)                                   | Completed                                                                                   |
-| [Epic 27: Lexical & Mastery Spine](./epic-27-lexical-mastery-spine/README.md)                               | Completed                                                                                   |
-| [Epic 28: HSK 1–2 + Top 200 Dataset](./epic-28-hsk-dataset/README.md)                                       | Completed                                                                                   |
-| [Epic 29: Shared Pinyin & Tone Gate](./epic-29-shared-pinyin-tone-gate/README.md)                           | In Progress (29-0/29-1/29-2 complete; 29-4 in-progress; 29-3/29-5 blocked on 34 → 31 → Q11) |
-| [Epic 49: Traditional Character Toggle](./epic-49-traditional-characters/README.md)                         | Deferred (Phase-4)                                                                          |
+| Epic                                                                                                        | Status                                                                                                                         |
+| ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| [Epic 24: NestJS Shell Migration](./epic-24-nestjs-shell-migration/README.md)                               | Completed                                                                                                                      |
+| [Epic 25: Secure Guest Identity & Route Gating](./epic-25-secure-guest-identity-and-route-gating/README.md) | Completed                                                                                                                      |
+| [Epic 26: Practice Calibration](./epic-26-practice-calibration/README.md)                                   | Completed                                                                                                                      |
+| [Epic 27: Lexical & Mastery Spine](./epic-27-lexical-mastery-spine/README.md)                               | Completed                                                                                                                      |
+| [Epic 28: HSK 1–2 + Top 200 Dataset](./epic-28-hsk-dataset/README.md)                                       | Completed                                                                                                                      |
+| [Epic 29: Shared Pinyin & Tone Gate](./epic-29-shared-pinyin-tone-gate/README.md)                           | In Progress (29-0/29-1/29-2/29-4 completed — 29-4 re-sliced 2026-12-15; 29-3/29-5 blocked on 34 → 31 → Q11; 29-6/29-7 planned) |
+| [Epic 30: Goal-Based Router](./epic-30-goal-based-router/README.md)                                         | Completed (2026-12-15; M1 30-0…30-5, 30-8 completed, 30-2…30-4 DB-verified; 30-6 moved to Epics 35/38, 30-7 moved to Epic 29)  |
+| [Epic 49: Traditional Character Toggle](./epic-49-traditional-characters/README.md)                         | Deferred (Phase-4)                                                                                                             |
 
 ## Archived Epics
 

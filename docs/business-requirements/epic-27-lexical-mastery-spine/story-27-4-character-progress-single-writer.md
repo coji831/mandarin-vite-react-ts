@@ -1,13 +1,13 @@
 ---
 purpose: "Give CharacterProgress exactly one writer — the recognition dimension — and prove the projection agrees with a recomputation"
 status: completed
-last-verified: 2026-12-13
+last-verified: 2026-12-15
 type: story
 ---
 
 # Story 27.4: Character Progress: One Writer and a Parity Proof
 
-**Last Updated:** December 13, 2026
+**Last Updated:** December 15, 2026
 
 ## Description
 
@@ -73,7 +73,7 @@ and nothing to reconcile later.
 
 ## Implementation Status
 
-- **Status**: Planned
+- **Status**: Completed _(corrected 2026-12-15 from body `Planned` to match front-matter/README)_
 - **PR**: TBD
 - **Merge Date**: TBD
-- **Key Commit**: TBD
+- **Key Commit**: TBD (literal TBD carried at Epic 27's close; recorded 2026-12-15)

@@ -35,6 +35,7 @@ export const ROUTE_PATTERNS = {
   foundationsStrokes: "/v1/foundations/data/strokes",
   toneGateDrills: "/v1/tone-gate/drills",
   toneGateStatus: "/v1/tone-gate/status",
+  goalRouterDecisions: "/v1/goal-router/decisions",
   charactersByGlyph: (glyph) => `/v1/characters/${glyph}`,
   wordsByGlyph: (glyph) => `/v1/words/${glyph}`,
   wordsMeasureWords: (wordId) => `/v1/words/${wordId}/measure-words`,
@@ -189,3 +190,23 @@ export {
   TRACK_SOURCE_VALUES,
   isLearningTrack,
 } from "./learning-tracks.js";
+
+// Goal-based router decision matrix (Epic 30 / Story 30-1)
+export {
+  GOAL_OBJECTIVES,
+  GOAL_OBJECTIVE_VALUES,
+  GOAL_HORIZONS,
+  GOAL_HORIZON_VALUES,
+  HANDWRITING_TOLERANCES,
+  HANDWRITING_TOLERANCE_VALUES,
+  GOAL_STUDY_HOURS,
+  GOAL_ROUTER_SYLLABUSES,
+  GOAL_ROUTER_SYLLABUS_VALUES,
+  DEFAULT_GOAL_ROUTER_SYLLABUS,
+  isGoalObjective,
+  isGoalHorizon,
+  isHandwritingTolerance,
+  isGoalSyllabus,
+  validateGoalAnswers,
+  decideGoal,
+} from "./goal-router.js";

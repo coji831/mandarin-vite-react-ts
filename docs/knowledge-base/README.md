@@ -1,13 +1,13 @@
 ---
 purpose: "Area index for deep-dive concepts, patterns, and reference materials"
 status: active
-last-verified: 2026-12-14
+last-verified: 2026-12-15
 type: area-index
 ---
 
 # Knowledge Base
 
-**Last Updated:** December 14, 2026
+**Last Updated:** December 15, 2026
 
 Central repository for deep-dive concepts, patterns, and reference materials.
 
@@ -88,16 +88,17 @@ Central repository for deep-dive concepts, patterns, and reference materials.
 
 ## Practices
 
-| Article                                                                     | Description                                                                                                                   |
-| --------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| [SOLID Principles](./practices/solid-principles.md)                         | OOP design principles                                                                                                         |
-| [Documentation Patterns](./practices/documentation-patterns.md)             | Concise visual docs                                                                                                           |
-| [Git Workflow](./practices/git-workflow.md)                                 | Branching, commit conventions                                                                                                 |
-| [Planning & Estimation](./practices/planning-estimation-strategies.md)      | Story estimation techniques                                                                                                   |
-| [.NET Patterns](./practices/dotnet-patterns.md)                             | ⚠️ RETIRED — .NET migration reference (retired with the epic-24 re-scope to NestJS shell, 2026-08-17)                         |
-| [Integration Gap Diagnosis](./practices/integration-gap-diagnosis.md)       | 3-gap checklist for frontend-backend integration                                                                              |
-| [Async Progressive Enrichment](./practices/async-progressive-enrichment.md) | Lazy per-item enrichment so base data never blocks render                                                                     |
-| [Agent Browser Verification](./practices/agent-browser-verification.md)     | Playwright/Storybook verification: small surgical runs, trust-disk-over-return, UTF-8-safe PowerShell I/O, MSW/axios pitfalls |
+| Article                                                                       | Description                                                                                                                   |
+| ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| [SOLID Principles](./practices/solid-principles.md)                           | OOP design principles                                                                                                         |
+| [Documentation Patterns](./practices/documentation-patterns.md)               | Concise visual docs                                                                                                           |
+| [Git Workflow](./practices/git-workflow.md)                                   | Branching, commit conventions                                                                                                 |
+| [Planning & Estimation](./practices/planning-estimation-strategies.md)        | Story estimation techniques                                                                                                   |
+| [.NET Patterns](./practices/dotnet-patterns.md)                               | ⚠️ RETIRED — .NET migration reference (retired with the epic-24 re-scope to NestJS shell, 2026-08-17)                         |
+| [Integration Gap Diagnosis](./practices/integration-gap-diagnosis.md)         | 3-gap checklist for frontend-backend integration                                                                              |
+| [Async Progressive Enrichment](./practices/async-progressive-enrichment.md)   | Lazy per-item enrichment so base data never blocks render                                                                     |
+| [Agent Browser Verification](./practices/agent-browser-verification.md)       | Playwright/Storybook verification: small surgical runs, trust-disk-over-return, UTF-8-safe PowerShell I/O, MSW/axios pitfalls |
+| [Single-Source Decision Matrix](./practices/single-source-decision-matrix.md) | One pure shared matrix: client displays, server validates and recomputes                                                      |
 
 ## Data
 

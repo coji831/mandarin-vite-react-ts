@@ -1,7 +1,7 @@
 ---
 purpose: "ASR Pronunciation & Tone Feedback"
 status: ratified
-last-verified: 2026-10-31
+last-verified: 2026-12-15
 type: planning
 ---
 
@@ -28,6 +28,17 @@ type: planning
 **Close criteria:** BR/impl + Storybook-first speaking UI; Tier 1 + Tier 2; verification artifact = the Q11 evidence + threshold record (blocking AC 4).
 
 ---
+
+## Incoming from Epic 29 (recorded 2026-12-15)
+
+- **Recording/pitch-overlay UI component obligation (Epic 29 Story 29-6).** Story 29-6's drill step
+  reuses Epic 31's recording/pitch-overlay UI via a provider slot. Measured 2026-12-15 against
+  spine-react 0.10.0: `AudioTransport`, `Waveform` and `ToneContour` are not shipped/exported by the
+  package, not re-exported through `apps/frontend/src/shared/components/index.tsx` and not in
+  `.github/component-registry.json`; the local `ToneContourCard` is not registered either. Epic 31
+  must land a **registered** recording/pitch-overlay component (spec-first registry entry) that
+  Story 29-6 can compose through the provider slot. Recorded as a receiving obligation; Epic 31's
+  scope is unchanged and it still blocks 29 (the tone gate has no scorer without it).
 
 ---
 

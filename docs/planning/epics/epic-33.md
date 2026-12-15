@@ -1,7 +1,7 @@
 ---
 purpose: "Observability & Production Hardening"
 status: ratified
-last-verified: 2026-10-31
+last-verified: 2026-12-15
 type: planning
 ---
 
@@ -11,7 +11,7 @@ type: planning
 
 **Boundary — IN:** structured JSON logging + levels + requestId/traceId (**P1**); request/access-log middleware (**P2**); health liveness/readiness split — `/live` (no deps) vs `/ready` (deps), stop billing Gemini per probe (**P3**); frontend global ErrorBoundary + consent-gated client error capture, PII-safe, reusing requestId (**P4**); metrics surface (request rate/errors/latency, Redis hit-rate via exported `withCache` metrics, cost-per-feature from `AICallLog`) (**P5-app**); alerting (error-rate, Redis connectivity, Gemini/TTS failure, AI-cost thresholds) (**P6**); console hygiene + feature-flag rollout safety (**P10**).
 
-**Boundary — NON-GOALS (OUT):** `usageMetadata` parsing → 29 (P7); AI-cost metrics capture → 29; funnel/activation capture (**P9/G7**) → **deferred by O3** until the costing feature (owner-decision item, not built here); full OTel/Sentry → over-investment at this scale (documented in `LIMITATIONS.md` per C5).
+**Boundary — NON-GOALS (OUT):** `usageMetadata` parsing → 34 (P7); AI-cost metrics capture → 34; funnel/activation capture (**P9/G7**) → **deferred by O3** until the costing feature (owner-decision item, not built here); full OTel/Sentry → over-investment at this scale (documented in `LIMITATIONS.md` per C5). _(Premise correction 2026-12-15: both "→ 29" were old-numbering residue — old 29 → new 34, the AI gateway / `AICallLog` / cost-governance epic; new 29 is the Shared Pinyin & Tone Gate; see [Old to new](../epics-25-49.md#old-to-new).)_
 
 **Rough AC (4):**
 

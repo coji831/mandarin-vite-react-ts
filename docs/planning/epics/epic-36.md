@@ -1,7 +1,7 @@
 ---
 purpose: "Writing practice surface — a trace-and-self-grade mode over the existing stroke player, plus the handwriting rating path. Carries MVP-07. Net-new UI."
 status: ratified
-last-verified: 2026-12-12
+last-verified: 2026-12-15
 type: planning
 ---
 
@@ -42,6 +42,9 @@ error detection; proportion scoring; calligraphy or radical etymology views.
 
 **UI scope:** `UI: wizard archetype (one task, one CTA: practise → grade → done) — resolves at BR against
 spine.` Needs spine's `InkCanvas` frame; Mandarin keeps the hanzi-writer internals.
+_(Premise corrected 2026-12-15: spine-react 0.10.0 does not ship `InkCanvas`, it is not re-exported
+by `apps/frontend/src/shared/components/index.tsx` and it is not in `.github/component-registry.json`
+— resolve the canvas frame against the spine registry / design gate at BR time. Scope unchanged.)_
 
 **Dependencies:** needs 27 (the dimension and the rating path), 28 (subset tags) and 35 (the queue that schedules writing). **Blocks:** 41's optional writing tier.
 
@@ -54,6 +57,17 @@ with the API rejection and the 320 px evidence.
   own writing list is 1,200 entries (0 at L1, 100 at L2) and is image-only; relabel the tag from that list when
   it is transcribed, and take the remaining 1,100 writing characters here.
 - The stroke reference could not be validated offline: `hanzi-writer-data` is fetched from a CDN at runtime.
+- **Scope moved from Epic 27 (recorded 2026-12-15):** the syllabus writing-list transcription and
+  character-label reconciliation (27-7 AC1), the stroke-resolution check (27-7 AC3) and the
+  1,200-entry source-list transcription (27-7 AC4) are carried here; Epic 27 stays closed/completed.
+
+## Incoming from Epic 28 (recorded 2026-12-15)
+
+- **1,100 writing characters + syllabus writing-list transcription (28-4 AC5).** Epic 28's deferral
+  register records the syllabus writing-list transcription and the 1,100 writing characters above L2
+  as Epic 36's; `content/seed/phase2/character-tags.json`'s `derivedFrom` line names it. This section
+  is the dedicated receiving record (added 2026-12-15; the item was previously referenced only under
+  `## Incoming from Epic 27`). Scope unchanged.
 
 ---
 

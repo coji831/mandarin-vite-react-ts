@@ -54,4 +54,19 @@ describe("GuestUpsell", () => {
     fireEvent.click(screen.getByRole("button", { name: "Create an account to unlock ▸" }));
     expect(mockNavigate).toHaveBeenCalledWith("/auth/login");
   });
+
+  it("forwards router location state when provided", () => {
+    render(
+      <GuestUpsell
+        title="T"
+        description="D"
+        to="/auth/register"
+        state={{ from: "/learn/goal-router" }}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Create an account to unlock ▸" }));
+    expect(mockNavigate).toHaveBeenCalledWith("/auth/register", {
+      state: { from: "/learn/goal-router" },
+    });
+  });
 });

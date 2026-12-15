@@ -34,6 +34,7 @@ export declare const ROUTE_PATTERNS: {
   readonly foundationsStrokes: string;
   readonly toneGateDrills: string;
   readonly toneGateStatus: string;
+  readonly goalRouterDecisions: string;
   readonly charactersByGlyph: (glyph: string) => string;
   readonly wordsByGlyph: (glyph: string) => string;
   readonly wordsMeasureWords: (wordId: string) => string;
@@ -201,3 +202,77 @@ export declare const TRACK_SOURCES: {
 };
 export declare const TRACK_SOURCE_VALUES: readonly string[];
 export declare function isLearningTrack(value: unknown): boolean;
+
+// Goal-based router decision matrix (Epic 30 / Story 30-1)
+export declare const GOAL_OBJECTIVES: {
+  readonly CERTIFICATION: "certification";
+  readonly EVERYDAY: "everyday";
+  readonly NOT_SURE: "not_sure";
+};
+export type GoalObjectiveValue = (typeof GOAL_OBJECTIVES)[keyof typeof GOAL_OBJECTIVES];
+export declare const GOAL_OBJECTIVE_VALUES: readonly GoalObjectiveValue[];
+
+export declare const GOAL_HORIZONS: {
+  readonly WITHIN_3M: "within_3m";
+  readonly M3_TO_6M: "3_to_6m";
+  readonly M6_TO_12M: "6_to_12m";
+  readonly OPEN: "open";
+};
+export type GoalHorizonValue = (typeof GOAL_HORIZONS)[keyof typeof GOAL_HORIZONS];
+export declare const GOAL_HORIZON_VALUES: readonly GoalHorizonValue[];
+
+export declare const HANDWRITING_TOLERANCES: {
+  readonly AVOID: "avoid";
+  readonly SOME: "some";
+  readonly WANT: "want";
+};
+export type HandwritingToleranceValue =
+  (typeof HANDWRITING_TOLERANCES)[keyof typeof HANDWRITING_TOLERANCES];
+export declare const HANDWRITING_TOLERANCE_VALUES: readonly HandwritingToleranceValue[];
+
+export declare const GOAL_STUDY_HOURS: {
+  readonly within_3m: number;
+  readonly "3_to_6m": number;
+  readonly "6_to_12m": number;
+  readonly open: number;
+};
+
+export declare const GOAL_ROUTER_SYLLABUSES: {
+  readonly HSK_2025: "2025";
+};
+export declare const GOAL_ROUTER_SYLLABUS_VALUES: readonly string[];
+export declare const DEFAULT_GOAL_ROUTER_SYLLABUS: "2025";
+
+export declare function isGoalObjective(value: unknown): boolean;
+export declare function isGoalHorizon(value: unknown): boolean;
+export declare function isHandwritingTolerance(value: unknown): boolean;
+export declare function isGoalSyllabus(value: unknown): boolean;
+
+export type GoalAnswerField = "objective" | "horizon" | "handwriting" | "syllabusPreference";
+
+export interface GoalAnswerValidationIssue {
+  field: GoalAnswerField;
+  message: string;
+}
+
+export interface NormalizedGoalAnswers {
+  objective: GoalObjectiveValue;
+  horizon: GoalHorizonValue;
+  handwriting: HandwritingToleranceValue;
+  syllabusPreference: string | null;
+}
+
+export type GoalAnswersValidationResult =
+  | { valid: true; value: NormalizedGoalAnswers }
+  | { valid: false; errors: GoalAnswerValidationIssue[] };
+
+export declare function validateGoalAnswers(input: unknown): GoalAnswersValidationResult;
+
+export interface GoalDecisionResult {
+  track: "fast_casual" | "standard_hsk";
+  weeklyStudyHours: number;
+  syllabusPreference: string | null;
+  goalObjective: GoalObjectiveValue;
+}
+
+export declare function decideGoal(answers: unknown): GoalDecisionResult;

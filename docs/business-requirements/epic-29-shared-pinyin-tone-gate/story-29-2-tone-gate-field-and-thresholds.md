@@ -1,13 +1,13 @@
 ---
 purpose: "Story 29.2 — server-side toneGatePassed field on the learner record and the GATE_THRESHOLDS tone-gate constant"
 status: completed
-last-verified: 2026-12-14
+last-verified: 2026-12-15
 type: story
 ---
 
 # Story 29.2: `toneGatePassed` Field and `GATE_THRESHOLDS`
 
-**Last Updated:** December 14, 2026
+**Last Updated:** December 15, 2026
 
 ## Description
 
@@ -22,8 +22,9 @@ BM-3 ([business-model.md:147](../../business/business-model.md)) requires enforc
 (`tone_gate_passed` on the learner record), never a client flag". The learner record is the Prisma
 `PhaseGate` model (`apps/backend/prisma/schema.prisma:273`, line after this story's additive fields):
 before this story it had `userId`, `track` and the phase fields, but **no** tone-gate field. The shared
-TypeScript `PhaseGate` interface (`packages/shared-types/src/index.ts:13-49`) lacked both `track` and
-any tone-gate field — a drift this story closes for the fields the gate relies on.
+TypeScript `PhaseGate` interface (`packages/shared-types/src/index.ts:55-102` at current lines; then
+`:13-49`) lacked both `track` and any tone-gate field — a drift this story closes for the fields the
+gate relies on (`track?` `:62`, `toneGatePassed?` `:84`, `toneGatePassedAt?` `:86`).
 
 The epic also requires the pass threshold to be "a BR-time decision recorded in `GATE_THRESHOLDS`".
 `GATE_THRESHOLDS` (`apps/backend/src/config/gate-thresholds.ts`) currently holds six phase-gate
@@ -55,7 +56,11 @@ question count) and **no tone-gate key**. **Owner decision (2026-12-14):**
 - [x] The field is never set from a client request body; only the gate orchestrator (29.3) writes it
       server-side. _Verify: controller/service review; test that a client-supplied boolean is ignored._
       **2026-12-14:** no tone-gate write route exists; test passes an extra `toneGatePassed` through the
-      existing phase-gate update path and asserts the repository payload never contains it.
+      existing phase-gate update path and asserts the repository payload never contains it. **Re-sliced
+      2026-12-15 (delivered part verified; AC stays ticked for the delivered part):** this story
+      verifies the delivered guarantee — never set from a client request body / no client write. The
+      "only the gate orchestrator (29.3) writes it server-side" clause moved to **Story 29-3 ACs**
+      (planned, blocked on 34 → 31 → Q11); no orchestrator exists in the tree (verified 2026-12-15).
 - [x] A unit/integration test asserts the default `false` and that the threshold is read from
       `GATE_THRESHOLDS`. _Verify: Vitest run._ **2026-12-14:**
       `src/modules/tone-gate/__tests__/tone-gate-config.test.ts` — 8 tests passed.
@@ -86,7 +91,8 @@ question count) and **no tone-gate key**. **Owner decision (2026-12-14):**
 - **Status**: completed — schema, migration, threshold constant and shared type landed 2026-12-14;
   migration apply and existing-row default verification (AC1) verified against the Neon dev branch
   2026-12-14: `prisma migrate deploy`, `prisma migrate status`, `PhaseGate` row query, and the
-  `information_schema` query (Backend Engineer DB verification, 2026-12-14).
+  `information_schema` query (Backend Engineer DB verification, 2026-12-14). AC4 re-sliced 2026-12-15
+  (delivered "no client write" part kept; orchestrator-writes clause → Story 29-3).
 - **PR**: TBD
 - **Merge Date**: TBD
 - **Key Commit**: a5d1cbcf — `feat(story-29-2): add toneGatePassed field and tone-gate thresholds`;

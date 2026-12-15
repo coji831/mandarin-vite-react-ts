@@ -1,13 +1,13 @@
 ---
 purpose: "Story 28.3 — define the recognition-character set from the labels the tree carries, recording 371 as a syllabus target and 599 as the corpus state"
 status: completed
-last-verified: 2026-12-14
+last-verified: 2026-12-15
 type: story
 ---
 
 # Story 28.3: Recognition-Character Scope: 371 or 599
 
-**Last Updated:** December 14, 2026
+**Last Updated:** December 15, 2026
 
 ## Description
 
@@ -23,8 +23,8 @@ The epic names "371 recognition characters". Measured on 2026-12-14, `CharacterH
 (`packages/shared-constants/src/hsk-word-counts.js:36`).
 
 There is also no recognition flag to query. `Character` carries `hskLevel`
-(`apps/backend/prisma/schema.prisma:244-249` block, model at `:207`), and the junction
-`CharacterHskLevel` (model at `:494`) carries the per-level rows — so "a recognition character at HSK
+(`apps/backend/prisma/schema.prisma:264-271` block, model at `:227`), and the junction
+`CharacterHskLevel` (model at `:527`) carries the per-level rows — so "a recognition character at HSK
 1–2" is a query result, not a stored property. Writing the epic's 371 as if it were a seeded count
 would be a doc-level fiction; writing it as a target for pruning would delete 228 real labels.
 
@@ -52,7 +52,7 @@ here and stays unfilled: naming a delta is this story's job, closing it is not.
 - [x] The 117-character shortfall to 3,088 is restated with its receiver (EXP-01, post-v1 content
       expansion), not filled with synthetic rows. _Verify: the deferral row exists in the artifact; the
       `Character` count is unchanged._
-      _Verified: deferral row "117-character shortfall against the 3,088 ceiling → EXP-01 — post-v1 content expansion" recorded; Q2 `Character` count = 103,006 unchanged._
+      _Verified: deferral row "117-character shortfall against the 3,088 ceiling → EXP-01 — post-v1 content expansion" recorded; Q2 `Character` count = 103,006 unchanged._ _(Recorded 2026-12-15: the EXP-01 row in `docs/planning/epics-25-49.md` now names the 117-character shortfall.)_
 - [x] The `Character.frequencyRank` derivation (per-character word counts, not corpus frequency) is noted
       where this story states the set, so "recognition" and "frequency" are not conflated. _Verify: one
       line in the artifact citing

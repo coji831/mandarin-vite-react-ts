@@ -1,7 +1,7 @@
 ---
-purpose: "Epic 29 business requirements — the shared Pinyin & tone gate: one-time foundation prerequisite scored on 20 minimal tone-pair drills; 29-0/29-1/29-2 completed and 29-4 in-progress 2026-12-14, 29-3/29-5 blocked on 34 → 31 → Q11"
+purpose: "Epic 29 business requirements — the shared Pinyin & tone gate: one-time foundation prerequisite scored on 20 minimal tone-pair drills; 29-0/29-1/29-2/29-4 completed (29-4 re-sliced 2026-12-15), 29-3/29-5 blocked on 34 → 31 → Q11, 29-6/29-7 planned"
 status: in-progress
-last-verified: 2026-12-14
+last-verified: 2026-12-15
 type: epic
 ---
 
@@ -19,11 +19,11 @@ queues open, with the pass enforced server-side on the learner record.
   The scorer is **Epic 31**, product-gated on the Q11 validation pass and needing **Epic 34**'s quota
   substrate; the chain is **34 → 31 → Q11 → 29**. Under the **owner proceed decision (2026-12-14)** the
   owner approved the User Preview Gate and directed implementing the non-scorer stories in order, one
-  commit per story — **29-0, 29-1 and 29-2 are `completed`; 29-4 is `in-progress`** (implementation
-  landed: tone-gate module, `ToneGateDrill` dataset, `PhaseGate` fields +
-  `GATE_THRESHOLDS.TONE_GATE_MIN_CORRECT_PAIRS = 16`, `RequireToneGateGuard` + guest token; 29-1/29-2
-  DB checks verified on the Neon dev branch 2026-12-14; remaining 29-4 ACs await Epics 35/38 queue
-  routes and Story 29-3 issuance). **29-3** (scoring
+  commit per story — **29-0, 29-1 and 29-2 are `completed`; 29-4 is `completed` for its delivered scope
+  (re-sliced 2026-12-15)** (implementation landed: tone-gate module, `ToneGateDrill` dataset,
+  `PhaseGate` fields + `GATE_THRESHOLDS.TONE_GATE_MIN_CORRECT_PAIRS = 16`, `RequireToneGateGuard` +
+  guest token; 29-1/29-2 DB checks verified on the Neon dev branch 2026-12-14; 29-4's queue-half
+  route-matrix moved to Epics 35/38 and issuance-on-pass moved to Story 29-3 on 2026-12-15). **29-3** (scoring
   orchestrator) and **29-5** (guest attempt budget) remain `planned` and blocked until 34 → 31 → Q11
   are green; **29-6/29-7** are M2.
 - **The gate measures audio or it does not ship.** A gate that measures nothing is worse than no gate
@@ -51,32 +51,36 @@ queues open, with the pass enforced server-side on the learner record.
   (`apps/backend/scripts/__tests__/bm3-tone-gate-wording.test.ts`, 6 tests pass, 2026-12-14).
 
 **Status:** In Progress — 29-0/29-1/29-2 completed 2026-12-14 (29-1/29-2 DB-verified on the Neon dev
-branch); 29-4 in progress (cross-epic ACs pending: Epics 35/38 queue routes, Story 29-3 issuance);
-29-3/29-5 blocked on 34 → 31 → Q11; 29-6/29-7 planned (M2). **Close readiness (2026-12-14): NOT
-CLOSED** — Phase 5 close is blocked on Epic 34 → 31 → Q11; epic AC1–AC4 and stories 29-3/29-5/29-6/29-7
-remain open (carry-forward recorded in `docs/planning/epics/epic-35.md` / `epic-38.md`); remains
-`in-progress`.
+branch); 29-4 `completed` for its delivered scope (re-sliced 2026-12-15: guard, `TONE_GATE_REQUIRED`
+error contract and guest token shipped; the queue-half route-matrix moved to Epics 35/38 and
+issuance-on-pass moved to Story 29-3); 29-3/29-5 blocked on 34 → 31 → Q11; 29-6/29-7 planned (M2).
+**Close readiness (2026-12-14): NOT CLOSED** — Phase 5 close is blocked on Epic 34 → 31 → Q11; epic
+AC1–AC4 and stories 29-3/29-5/29-6/29-7 remain open (carry-forward recorded in
+`docs/planning/epics/epic-35.md` / `epic-38.md`); remains `in-progress`.
 
-**Last Update:** December 14, 2026
+**Last Update:** December 15, 2026
 
 ## Background
 
 **Scope authority and premise corrections (2026-12-14).** The binding text is
 [epic-29.md](../../planning/epics/epic-29.md), which carries **MVP-04** and the **BM-3** amendment it
 depends on. It was corrected on 2026-12-14 before this pack was written: the scorer is **Epic 31**
-(not 36 — 36 is the Writing Practice Surface); the Blocks list is **30, 35, 38 direct** with 36/37/39
-transitive (36 and 39 via 35, 37 via 30); the roadmap's two gated milestones
+(not 36 — 36 is the Writing Practice Surface); the Blocks list is **35 and 38 direct** with 36 and 39
+transitive via 35; 30 is post-gate sequencing only (not an authorization dependency) and 37 is not
+blocked via 30 — corrected 2026-12-15 (was "30, 35, 38 direct; 37 via 30"); the roadmap's two gated milestones
 ([epics-25-49.md:70](../../planning/epics-25-49.md)) are now **M1 Gate engine** and **M2 Gate
 surface**; AC5 is a doc test against the already-locked BM-3; Epic 29 owns the 20-item minimal-pair
 dataset; and the "spine topic gap Tier 1" pointer is superseded by the confirmed component list in
 the [design spec](../../issue-implementation/epic-29-shared-pinyin-tone-gate/design-spec.md).
 
-**Measured tree (2026-12-14, after 29-0/29-1/29-2/29-4 landed).** `apps/backend/src/modules/` has
-**16** modules including `tone-gate`; `apps/frontend/src/features/` has **15** features (no tone-gate
-feature yet). Prisma `PhaseGate` (`apps/backend/prisma/schema.prisma:273`) now has `toneGatePassed`
-(`:283`) and `toneGatePassedAt` (`:284`); the shared TS `PhaseGate`
-(`packages/shared-types/src/index.ts:13-49`) has the optional additive fields `track?`,
-`toneGatePassed?`, `toneGatePassedAt?`. `GATE_THRESHOLDS`
+**Measured tree (2026-12-14, after 29-0/29-1/29-2/29-4 landed; refreshed 2026-12-15 after Epic 30).**
+`apps/backend/src/modules/` has **17** modules including `tone-gate` and `goal-router` (16 at the 2026-12-14
+measurement); `apps/frontend/src/features/` has **16** features including `goal-router` (15 at the
+2026-12-14 measurement; no tone-gate feature yet). Prisma `PhaseGate` (`apps/backend/prisma/schema.prisma:273`)
+has `toneGatePassed` (`:290`) and `toneGatePassedAt` (`:291`) — line refs refreshed 2026-12-15 after the Epic
+30 goal columns shifted them; the shared TS `PhaseGate`
+(`packages/shared-types/src/index.ts:55-102`) has the optional additive fields `track?` (`:62`),
+`toneGatePassed?` (`:84`), `toneGatePassedAt?` (`:86`). `GATE_THRESHOLDS`
 (`apps/backend/src/config/gate-thresholds.ts:31`) holds the six phase-gate constants plus
 `TONE_GATE_MIN_CORRECT_PAIRS: 16`. `ROUTE_PATTERNS` declares `toneGateDrills: "/v1/tone-gate/drills"`
 (`:36`, GET, public) and `toneGateStatus: "/v1/tone-gate/status"` (`:37`, GET, `OptionalAuthGuard`);
@@ -121,7 +125,7 @@ the Q11 validation pass; "Blocks: 29 — the tone gate has no scorer without it"
 quota counters, `AICallLog` and circuit breaker ([epic-34.md:30](../../planning/epics/epic-34.md)):
 "Unblocks: 31, 42, 43, 44". The roadmap puts 31 → 29 at the front of the critical path
 ([epics-25-49.md](../../planning/epics-25-49.md)). Nothing in the tree contradicts this: there is no
-ASR/scoring module among the 16 backend modules (`tone-gate` exists but holds only the inert drill
+ASR/scoring module among the 17 backend modules (`tone-gate` exists but holds only the inert drill
 read + status/guard pieces from 29-1/29-4), no scoring endpoint in `ROUTE_PATTERNS` (`toneGateDrills`
 and `toneGateStatus` are the only gate routes), no quota counter or `AICallLog` model, and no Q11
 record. Epic 29 therefore cannot close (and 29-3/29-5 cannot implement) until **34 → 31 → Q11** are
@@ -151,9 +155,10 @@ client.
 
 **Why no route exists to lock yet.** The narrow lock targets track-specific study queues. Epic 29 ships
 the guard contract + the field; Epics 35/38 apply it (recorded in their `Incoming from Epic 29`
-sections, 2026-12-14); Epic 30's goal router depends on 29 ("the router runs after the gate",
-[epic-30.md:42](../../planning/epics/epic-30.md)) and Epic 31 owns the recording/pitch-overlay UI the
-drill step reuses. Ownership boundaries are recorded in the design spec.
+sections, 2026-12-14); Epic 30's goal router depends on 29 as post-gate sequencing, not authorization
+— the router is not guarded
+([epic-30.md:116-117](../../planning/epics/epic-30.md)) — and Epic 31 owns the recording/pitch-overlay
+UI the drill step reuses. Ownership boundaries are recorded in the design spec.
 
 ## User Stories
 
@@ -206,8 +211,9 @@ structure (`epics-25-49.md:70`), plus a Slice 0 documentation story:
 - **Slice 1 — M1 Gate engine:** 29.1 (`completed` 2026-12-14 — seeded-table count 20 and seed
   idempotency verified on the Neon dev branch), 29.2 (`completed` 2026-12-14 — migration applied and
   existing-row defaults verified on the Neon dev branch), 29.3 (`planned` — blocked on 34 → 31 →
-  Q11), 29.4 (`in-progress` 2026-12-14 — guard/token landed; queue half awaits Epics 35/38,
-  issuance-on-pass awaits 29.3), 29.5 (`planned` — blocked on 34 → 31 → Q11). Under the owner proceed
+  Q11), 29.4 (`completed` for its delivered scope, re-sliced 2026-12-15 — guard/error contract/token
+  landed 2026-12-14; queue half moved to Epics 35/38, issuance-on-pass moved to 29.3), 29.5
+  (`planned` — blocked on 34 → 31 → Q11). Under the owner proceed
   decision (2026-12-14) the non-scorer stories landed one commit each; 29.3/29.5 wait for the scorer
   chain.
 - **Slice 2 — M2 Gate surface + verification (Stories 29.6–29.7; `planned`, after M1):** the gate
@@ -215,9 +221,8 @@ structure (`epics-25-49.md:70`), plus a Slice 0 documentation story:
   `ProgressBar` + step-position text) and the verification artifact (29.7).
 
 Stories build in dependency order: 29.1 → 29.2 → 29.3 → 29.4 → 29.5 → 29.6 → 29.7. Story statuses are
-set from the tree: 29-0/29-1/29-2 `completed` (2026-12-14; 29-1/29-2 DB-verified on the Neon dev
-branch); 29-4 `in-progress` (remaining ACs pending Epics 35/38 / 29-3); 29-3/29-5/29-6/29-7
-`planned`.
+set from the tree: 29-0/29-1/29-2/29-4 `completed` (29-4 re-sliced 2026-12-15 for its delivered
+scope; 29-1/29-2 DB-verified on the Neon dev branch); 29-3/29-5/29-6/29-7 `planned`.
 
 ## Acceptance Criteria
 
@@ -235,15 +240,18 @@ only when verified against shipped code.
       29.5/29.7, blocked on 34 → 31. Mapped: 29.5, 29.7._
 - [ ] AC4 — A learner below threshold gets `retry with guidance`, and the guidance names the failing
       tone pairs. _Verify: orchestrator test + payload recorded in 29.3/29.7. Mapped: 29.3, 29.7._
-- [ ] AC5 — A doc test asserts the gate's wording matches locked BM-3 at
+- [x] AC5 — A doc test asserts the gate's wording matches locked BM-3 at
       `docs/business/business-model.md:147` (BM-3 is already LOCKED, owner-approved 2026-12-12).
       _Verify: Vitest doc test in 29.0/29.7; wording at line 147 is canonical, the change-log rows at
-      lines 20 and 258 are not the rule text. Mapped: 29.0, 29.7._
-- [ ] AC6 — The pass threshold is recorded once in `GATE_THRESHOLDS` (`apps/backend/src/config/gate-thresholds.ts`)
+      lines 20 and 258 are not the rule text. Mapped: 29.0, 29.7._ **Verified 2026-12-15:**
+      `apps/backend/scripts/__tests__/bm3-tone-gate-wording.test.ts` present (6 tests, 29-0).
+- [x] AC6 — The pass threshold is recorded once in `GATE_THRESHOLDS` (`apps/backend/src/config/gate-thresholds.ts`)
       and never hard-coded in service code; the value is the owner's BR-time decision. _Verify: code
-      review + constant test. Mapped: 29.2._
-- [ ] AC7 — The gate ships the 20-item minimal-pair dataset owned by Epic 29 (Epic 28 never built it),
+      review + constant test. Mapped: 29.2._ **Verified 2026-12-15:**
+      `TONE_GATE_MIN_CORRECT_PAIRS: 16` at `apps/backend/src/config/gate-thresholds.ts:31`.
+- [x] AC7 — The gate ships the 20-item minimal-pair dataset owned by Epic 29 (Epic 28 never built it),
       separate from the 6 existing sandhi `TonePair` rows. _Verify: seed count assertion. Mapped: 29.1._
+      **Verified 2026-12-15:** `content/seed/phase2/tone-gate-drills.json` holds 20 rows (`gate-01`…`gate-20`).
 
 ## Architecture Decisions
 
@@ -332,7 +340,8 @@ only when verified against shipped code.
    pairs (29.3). **Planned — blocked on 34 → 31 → Q11.**
 6. M1 — `RequireToneGateGuard` + `TONE_GATE_REQUIRED` error contract + guest signed gate token; contract
    for Epics 35/38 to apply the guard to study queues only (29.4). **Landed 2026-12-14** (`b771b3b4`,
-   fix `5d84b4a8`) — status `in-progress` (queue half awaits Epics 35/38; issuance-on-pass awaits 29-3).
+   fix `5d84b4a8`) — status `completed` for its delivered scope (re-sliced 2026-12-15: queue-half
+   route-matrix moved to Epics 35/38; issuance-on-pass moved to Story 29-3, still blocked on 34 → 31 → Q11).
 7. M1 — guest attempt budget: ≤3 scored attempts inside 3+3; 4th attempt → self-check fallback (29.5).
    **Planned — blocked on 34 → 31 → Q11.**
 8. M2 — gate wizard surface (`wizard`/focus; route `/learn/tone-gate`; shared-component stories only,
@@ -388,7 +397,7 @@ Epic 29`, 2026-12-14).
 - Risk: **shared `PhaseGate` type drift** (Prisma has `track`, the shared TS type does not; neither has
   `toneGatePassed`) — Severity: Medium
   - Mitigation: closed by 29-2 — optional additive `track?`, `toneGatePassed?`, `toneGatePassedAt?`
-    on `packages/shared-types/src/index.ts:13-49`; `isPhaseGate` unchanged.
+    on `packages/shared-types/src/index.ts:55-102`; `isPhaseGate` unchanged.
   - Rollback: additive type change only; no consumer breaks on added fields.
 
 - Risk: **no 20-item dataset, and dataset ownership unsigned** — Severity: Medium
@@ -418,7 +427,8 @@ Epic 29`, 2026-12-14).
   `apps/backend/src/modules/tone-gate/`. `toneGateAttempts = "/v1/tone-gate/attempts"` (POST,
   `OptionalAuthGuard`) is the owner-approved decision for 29-3 but is **not yet declared in
   `ROUTE_PATTERNS`** or implemented; no scoring or study endpoint exists. No backend module is named
-  unless a folder exists under `apps/backend/src/modules/` (16 modules including `tone-gate`).
+  unless a folder exists under `apps/backend/src/modules/` (17 modules including `tone-gate` and
+  `goal-router` — refreshed 2026-12-15; 16 at the 2026-12-14 verification).
 - **Data source.** `TonePair` is Postgres, read by `FoundationsService.getPinyinTonesPool` through
   Prisma and served by `GET /v1/foundations/data/pinyin-tones` (route key `foundationsPinyinTones`).
   The gate's 20-drill dataset is `content/seed/phase2/tone-gate-drills.json` (20 rows,
@@ -428,10 +438,18 @@ Epic 29`, 2026-12-14).
   signed guest token for guests. `RequireToneGateGuard` (with `TONE_GATE_REQUIRED`) landed in 29-4;
   Epics 35/38 mount it on study-queue routes only. No client flag may grant the pass. Browsing,
   reading, freeform practice and gate retry stay open.
-- **Status honesty.** 29-0, 29-1 and 29-2 are `completed` (29-1/29-2 landed under the owner proceed
-  decision 2026-12-14 and their DB checks verified against the Neon dev branch 2026-12-14); 29-4 stays
-  `in-progress` while its remaining ACs await Epics 35/38 queue routes (29-4 AC2) and Story 29-3
-  issuance-on-pass (29-4 AC3); 29-3/29-5 stay `planned` until `34 → 31 → Q11` are green. Those 29-4
-  ACs are left unticked.
+- **Status honesty.** 29-0, 29-1, 29-2 and 29-4 are `completed` (29-4 re-sliced 2026-12-15 for its
+  delivered scope: the guard, `TONE_GATE_REQUIRED` error contract and guest token landed 2026-12-14;
+  the queue-half route-matrix verification moved to Epics 35/38 and guest-token issuance-on-pass moved
+  to Story 29-3, both recorded as receiving obligations); 29-3/29-5 stay `planned` until
+  `34 → 31 → Q11` are green. Epic 29 remains `in-progress` and NOT CLOSED.
 - **Tooling.** Tests are Vitest (the repo is Vitest-only); the BM-3 doc test uses the same runner.
 - **Template.** This BR follows [`docs/templates/epic-business-requirements-template.md`](../../templates/epic-business-requirements-template.md).
+
+> **Scope reconciliation (recorded 2026-12-15, owner-approved fix pass).** Epic 29 stays `in-progress` and NOT CLOSED; dated history is preserved.
+>
+> - **29-2 AC4 re-sliced:** the delivered part ("never set from a client request body; no client write") stays in Story 29-2 (`completed`); the orchestrator-writes-it clause moved to Story 29-3 ACs.
+> - **29-4 re-sliced and completed for its delivered scope (verified in code 2026-12-15):** `RequireToneGateGuard` + `TONE_GATE_REQUIRED` + guest gate token signing/validation shipped (`apps/backend/src/nest/guards/require-tone-gate.guard.ts`, `guards.module.ts:29-30`; mounted on no production route yet); AC2 queue-half route-matrix → Epics 35/38 first study-queue stories; AC3 issuance-on-pass → Story 29-3 ACs.
+> - **29-6 ACs added** for the moved Epic 30 Story 30.7 clauses (gate/router links, router-side edit noted, no guard) and the Epic 31 registered recording/pitch-overlay component obligation; 29-6 stays `planned`/blocked.
+> - **29-3 ACs added** for the moved clauses (sole server-side writer of `toneGatePassed`; guest-token issuance-on-pass) — still blocked on 31/34/Q11.
+> - **`Blocks:` corrected** in `docs/planning/epics/epic-29.md` (35/38 direct; 30 is post-gate sequencing only). **Epic AC5–AC7 ticked** with delivered evidence (2026-12-15).

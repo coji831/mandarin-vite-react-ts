@@ -6,7 +6,8 @@
  * Save to Review, etc.). No auth logic lives here.
  *
  * Visual weight matches ReviewPromptCard (Box variant="dark" + primary CTA).
- * CTA navigates to `register_page` by default; override via `to`.
+ * CTA navigates to `register_page` by default; override via `to`, and forward
+ * router location state (e.g. `{ from }` for return-to-origin) via `state`.
  */
 import { useNavigate } from "react-router-dom";
 import { Box, Button } from "shared/components";
@@ -25,6 +26,8 @@ export type GuestUpsellProps = {
   ctaLabel?: string;
   /** Route to navigate to on CTA click. Defaults to the register page. */
   to?: string;
+  /** Optional router location state forwarded on CTA navigation. */
+  state?: unknown;
 };
 
 export function GuestUpsell({
@@ -33,6 +36,7 @@ export function GuestUpsell({
   icon,
   ctaLabel = "Create an account to unlock ▸",
   to = register_page,
+  state,
 }: GuestUpsellProps) {
   const navigate = useNavigate();
 
@@ -44,7 +48,10 @@ export function GuestUpsell({
       </h2>
       <p className="font-sm text-secondary m-0 lh-normal">{description}</p>
 
-      <Button variant="primary" onClick={() => navigate(to)}>
+      <Button
+        variant="primary"
+        onClick={() => (state === undefined ? navigate(to) : navigate(to, { state }))}
+      >
         {ctaLabel}
       </Button>
     </Box>

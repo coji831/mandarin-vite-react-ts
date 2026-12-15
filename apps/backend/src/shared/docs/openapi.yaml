@@ -6,11 +6,11 @@ info:
     Production backend API for Mandarin vocabulary learning and AI-powered
     conversation generation. All endpoints are versioned under /api/v1.
 
-    This reference documents the full NestJS 11 route surface: 56 route paths
-    across the 16 backend modules (audio, auth, characters, chengyu,
-    foundations, grammar, health, mnemonics, phonetic-clusters, progression,
-    quiz, radicals, readers, review, tone-gate, words — pinyin lives under
-    foundations).
+    This reference documents the full NestJS 11 route surface: 57 route paths
+    across the 17 backend modules (audio, auth, characters, chengyu,
+    foundations, goal-router, grammar, health, mnemonics, phonetic-clusters,
+    progression, quiz, radicals, readers, review, tone-gate, words — pinyin
+    lives under foundations).
 
     Authentication model (per route):
       - Public — no auth required (static reference data, health, auth
@@ -66,6 +66,8 @@ tags:
     description: Reading passages, sessions, and bookmarks
   - name: Tone Gate
     description: Shared Pinyin & tone gate drills and server-side pass status
+  - name: Goal Router
+    description: Goal-based track decision (validated and recomputed server-side)
 
 components:
   securitySchemes:
@@ -135,6 +137,201 @@ components:
       required:
         - id
         - email
+
+    PhaseGate:
+      type: object
+      description: |
+        The learner's persisted phase-gate record (registered) or the
+        calibrated guest gate (`id: guest-unlocked`, `currentPhase: 1`,
+        `isGuest: true`). `track` is null until the goal router writes it;
+        the goal-router fields are null until a goal-router commit.
+      properties:
+        id:
+          type: string
+        track:
+          type: string
+          nullable: true
+          enum:
+            - fast_casual
+            - standard_hsk
+          description: Chosen learning track (null = not chosen yet)
+        currentPhase:
+          type: integer
+        phase1Passed:
+          type: boolean
+        phase2Passed:
+          type: boolean
+        phase3Passed:
+          type: boolean
+        phase4Unlocked:
+          type: boolean
+        toneGatePassed:
+          type: boolean
+          description: Server-side tone-gate pass (absent on the guest gate)
+        toneGatePassedAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: ISO timestamp of the tone-gate pass (absent on the guest gate)
+        weeklyStudyHours:
+          type: integer
+          nullable: true
+          description: Goal-router weekly study-hour target (7/5/3/2), null until set
+        syllabusPreference:
+          type: string
+          nullable: true
+          enum:
+            - "2025"
+          description: Only HSK 3.0 ("2025") is offered; null unless certification
+        goalObjective:
+          type: string
+          nullable: true
+          enum:
+            - certification
+            - everyday
+            - not_sure
+          description: Goal-router objective answer ("not_sure" records the intent)
+        goalHorizon:
+          type: string
+          nullable: true
+          enum:
+            - within_3m
+            - 3_to_6m
+            - 6_to_12m
+            - open
+          description: Raw goal-router horizon answer (prefill / telemetry)
+        handwritingTolerance:
+          type: string
+          nullable: true
+          enum:
+            - avoid
+            - some
+            - want
+          description: Raw goal-router handwriting-tolerance answer (prefill / telemetry)
+        isGuest:
+          type: boolean
+          description: Present only on the session-local guest gate
+        qualificationScore:
+          type: integer
+          nullable: true
+        placedPhase:
+          type: integer
+          nullable: true
+        phase1Retention:
+          type: number
+          nullable: true
+        phase2Retention:
+          type: number
+          nullable: true
+        phase3Retention:
+          type: number
+          nullable: true
+        gateCriteria:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - currentPhase
+        - phase1Passed
+        - phase2Passed
+        - phase3Passed
+        - phase4Unlocked
+        - qualificationScore
+        - placedPhase
+        - phase1Retention
+        - phase2Retention
+        - phase3Retention
+        - gateCriteria
+        - createdAt
+        - updatedAt
+
+    GoalRouterDecisionRequest:
+      type: object
+      description: |
+        Raw goal-router answers. The server validates these against the shared
+        closed option sets and recomputes the decision; any client-supplied
+        `track` is ignored.
+      properties:
+        objective:
+          type: string
+          enum:
+            - certification
+            - everyday
+            - not_sure
+        horizon:
+          type: string
+          enum:
+            - within_3m
+            - 3_to_6m
+            - 6_to_12m
+            - open
+        handwriting:
+          type: string
+          enum:
+            - avoid
+            - some
+            - want
+        syllabusPreference:
+          type: string
+          nullable: true
+          enum:
+            - "2025"
+          description: Optional; certification only (defaults to "2025" when omitted)
+      required:
+        - objective
+        - horizon
+        - handwriting
+
+    GoalRouterDecisionResponse:
+      type: object
+      description: |
+        Authoritative server decision. `historyEntryCreated` equals `changed`:
+        a `LearnerTrackHistory` row (source `goal_router`) is appended only when
+        the track changed; a same-track re-run still upserts the goal fields.
+      properties:
+        track:
+          type: string
+          enum:
+            - fast_casual
+            - standard_hsk
+        previousTrack:
+          type: string
+          nullable: true
+          enum:
+            - fast_casual
+            - standard_hsk
+        changed:
+          type: boolean
+        weeklyStudyHours:
+          type: integer
+          example: 5
+        syllabusPreference:
+          type: string
+          nullable: true
+          enum:
+            - "2025"
+        goalObjective:
+          type: string
+          enum:
+            - certification
+            - everyday
+            - not_sure
+        historyEntryCreated:
+          type: boolean
+      required:
+        - track
+        - previousTrack
+        - changed
+        - weeklyStudyHours
+        - syllabusPreference
+        - goalObjective
+        - historyEntryCreated
 
     ToneGateDrill:
       type: object
@@ -635,7 +832,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
+                $ref: "#/components/schemas/PhaseGate"
         "500":
           description: Failed to fetch phase gate (LOAD_FAILED)
           content:
@@ -668,7 +865,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
+                $ref: "#/components/schemas/PhaseGate"
         "401":
           description: Missing or invalid JWT (AUTH_REQUIRED)
           content:
@@ -2940,6 +3137,62 @@ paths:
                 $ref: "#/components/schemas/ToneGateStatus"
         "500":
           description: Failed to load tone gate status (LOAD_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  # ══════════════════════════════════════════════════════════════════
+  # Goal Router
+  # ══════════════════════════════════════════════════════════════════
+  /v1/goal-router/decisions:
+    post:
+      summary: Submit goal-router answers and commit the decision
+      tags:
+        - Goal Router
+      security:
+        - bearerAuth: []
+      description: |
+        Validates the three goal answers against the shared closed option sets,
+        recomputes the decision server-side (never trusts a client-provided
+        track) and writes the track + goal fields through the sole track writer
+        (`LearnerTrackService.setTrack`) with `source = "goal_router"`. A
+        same-track re-run returns `changed: false` and appends no history row
+        while still upserting the goal fields. Required auth — guests have no
+        server write path.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GoalRouterDecisionRequest"
+      responses:
+        "200":
+          description: Authoritative goal-router decision
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GoalRouterDecisionResponse"
+        "400":
+          description: Invalid goal answers (VALIDATION_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "401":
+          description: Missing or invalid JWT (AUTH_REQUIRED)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "403":
+          description: Invalid access token (INVALID_TOKEN)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "500":
+          description: Failed to update learner track (UPDATE_FAILED)
           content:
             application/json:
               schema:

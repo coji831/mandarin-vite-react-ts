@@ -10,6 +10,48 @@ export interface FoundationProgress {
   completedAt: string | null;
 }
 
+/** The closed set of learning tracks (Epic 27 / Story 27-3; consumed by Epic 30). */
+export type LearningTrack = "fast_casual" | "standard_hsk";
+
+/** Goal-router objective answers (Epic 30 / Story 30-1, Q1 approved 2026-12-15). */
+export type GoalObjective = "certification" | "everyday" | "not_sure";
+
+/** Goal-router target horizon answers (Epic 30 / Story 30-1, Q1/Q2 approved 2026-12-15). */
+export type GoalHorizon = "within_3m" | "3_to_6m" | "6_to_12m" | "open";
+
+/** Goal-router handwriting-tolerance answers (Epic 30 / Story 30-1, Q1 approved 2026-12-15). */
+export type HandwritingTolerance = "avoid" | "some" | "want";
+
+/**
+ * The closed set of goal-router syllabi (Epic 30 / Story 30-1, Q3 approved
+ * 2026-12-15; mirrors `GOAL_ROUTER_SYLLABUS_VALUES` in @mandarin/shared-constants).
+ * Declared locally to keep shared-types dependency-free.
+ */
+export type GoalSyllabusPreference = "2025";
+
+/** Raw goal-router answers accepted by `POST /v1/goal-router/decisions`. */
+export interface GoalAnswers {
+  objective: GoalObjective;
+  horizon: GoalHorizon;
+  handwriting: HandwritingTolerance;
+  syllabusPreference?: GoalSyllabusPreference | null;
+}
+
+/** Deterministic decision produced by the shared goal-router matrix. */
+export interface GoalDecision {
+  track: LearningTrack;
+  weeklyStudyHours: number;
+  syllabusPreference: GoalSyllabusPreference | null;
+  goalObjective: GoalObjective;
+}
+
+/** Authoritative server response from `POST /v1/goal-router/decisions`. */
+export interface GoalDecisionResponse extends GoalDecision {
+  previousTrack: LearningTrack | null;
+  changed: boolean;
+  historyEntryCreated: boolean;
+}
+
 export interface PhaseGate {
   id: string;
   /**
@@ -17,7 +59,18 @@ export interface PhaseGate {
    * "fast_casual" | "standard_hsk", or null until the goal router chooses.
    * Optional additive field so existing fixtures stay valid.
    */
-  track?: string | null;
+  track?: LearningTrack | null;
+  /**
+   * Epic 30 (Story 30-2, Q4 approved 2026-12-15): goal-router state written in
+   * the `LearnerTrackService.setTrack` transaction with source `goal_router`.
+   * Optional additive fields so `isPhaseGate` and existing fixtures stay valid.
+   */
+  weeklyStudyHours?: number | null;
+  /** Only "2025" (HSK 3.0) is written by the router today; null unless certification. */
+  syllabusPreference?: GoalSyllabusPreference | null;
+  goalObjective?: GoalObjective | null;
+  goalHorizon?: GoalHorizon | null;
+  handwritingTolerance?: HandwritingTolerance | null;
   currentPhase: number;
   phase1Passed: boolean;
   phase2Passed: boolean;

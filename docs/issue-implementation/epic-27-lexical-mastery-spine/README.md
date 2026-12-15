@@ -1,7 +1,7 @@
 ---
 purpose: "Epic 27 implementation record — substrate and HSK rebase, measured against shipped code at close"
 status: completed
-last-verified: 2026-12-13
+last-verified: 2026-12-15
 type: epic
 ---
 
@@ -11,7 +11,7 @@ type: epic
 
 **Status:** Completed
 
-**Last Update:** December 13, 2026
+**Last Update:** December 15, 2026
 
 ---
 
@@ -48,17 +48,17 @@ The measured starting state (2026-12-13) that the stories must move:
 
 ## Stories
 
-| Story | Title                                             | Implementation doc                                                                                 | Status    |
-| ----- | ------------------------------------------------- | -------------------------------------------------------------------------------------------------- | --------- |
-| 27.1  | SRS Skill Dimension Migration                     | [`story-27-1-srs-skill-dimension-migration.md`](story-27-1-srs-skill-dimension-migration.md)       | Completed |
-| 27.2  | Word as a Subject and the Four-Dimension Set      | [`story-27-2-word-subject-four-dimensions.md`](story-27-2-word-subject-four-dimensions.md)         | Completed |
-| 27.3  | Learner Track and Append-Only History             | [`story-27-3-learner-track-and-history.md`](story-27-3-learner-track-and-history.md)               | Completed |
-| 27.4  | Character Progress: One Writer and a Parity Proof | [`story-27-4-character-progress-single-writer.md`](story-27-4-character-progress-single-writer.md) | Completed |
-| 27.5  | HSK Counts and the Syllabus Flag                  | [`story-27-5-hsk-counts-and-syllabus-flag.md`](story-27-5-hsk-counts-and-syllabus-flag.md)         | Completed |
-| 27.6  | Word–HSK Junction: Multi-Level Tags Survive       | [`story-27-6-word-hsk-junction-multilevel.md`](story-27-6-word-hsk-junction-multilevel.md)         | Completed |
-| 27.7  | Character Rebase and the Three Seed Tags          | [`story-27-7-character-rebase-and-seed-tags.md`](story-27-7-character-rebase-and-seed-tags.md)     | Completed |
-| 27.8  | Reader Known-Word Re-Point                        | [`story-27-8-reader-known-word-repoint.md`](story-27-8-reader-known-word-repoint.md)               | Completed |
-| 27.9  | Docs and Verification Artifact                    | [`story-27-9-docs-and-verification-artifact.md`](story-27-9-docs-and-verification-artifact.md)     | Planned   |
+| Story | Title                                             | Implementation doc                                                                                 | Status                                            |
+| ----- | ------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| 27.1  | SRS Skill Dimension Migration                     | [`story-27-1-srs-skill-dimension-migration.md`](story-27-1-srs-skill-dimension-migration.md)       | Completed                                         |
+| 27.2  | Word as a Subject and the Four-Dimension Set      | [`story-27-2-word-subject-four-dimensions.md`](story-27-2-word-subject-four-dimensions.md)         | Completed                                         |
+| 27.3  | Learner Track and Append-Only History             | [`story-27-3-learner-track-and-history.md`](story-27-3-learner-track-and-history.md)               | Completed                                         |
+| 27.4  | Character Progress: One Writer and a Parity Proof | [`story-27-4-character-progress-single-writer.md`](story-27-4-character-progress-single-writer.md) | Completed                                         |
+| 27.5  | HSK Counts and the Syllabus Flag                  | [`story-27-5-hsk-counts-and-syllabus-flag.md`](story-27-5-hsk-counts-and-syllabus-flag.md)         | Completed                                         |
+| 27.6  | Word–HSK Junction: Multi-Level Tags Survive       | [`story-27-6-word-hsk-junction-multilevel.md`](story-27-6-word-hsk-junction-multilevel.md)         | Completed                                         |
+| 27.7  | Character Rebase and the Three Seed Tags          | [`story-27-7-character-rebase-and-seed-tags.md`](story-27-7-character-rebase-and-seed-tags.md)     | Completed                                         |
+| 27.8  | Reader Known-Word Re-Point                        | [`story-27-8-reader-known-word-repoint.md`](story-27-8-reader-known-word-repoint.md)               | Completed                                         |
+| 27.9  | Docs and Verification Artifact                    | [`story-27-9-docs-and-verification-artifact.md`](story-27-9-docs-and-verification-artifact.md)     | Completed _(corrected 2026-12-15: was `Planned`)_ |
 
 ## Code Review Outcome
 
@@ -79,6 +79,7 @@ rather than ticked.
 - The 50 same-level duplicate rows in `phase1/hsk-words.json` are collapsed, not repaired at the source.
 - `word` is not yet in the `getReviewItems` SRS prefetch list; it needs a dimension-aware key first (27.8 / 35).
 - The P0-1 ledger's line-number pinning is fragile; keying by declaration text would remove the recurring re-pin.
+- **Scope reconciliation (recorded 2026-12-15):** Epic 27 stays `completed`/closed and is not reopened. BR 27-7 AC1/AC3 (label reconciliation, stroke resolution) and 27-7 AC4's 1,200-entry source-list transcription → **Epic 36**; the 117-character gap → **Epic 28 → EXP-01**; 27-1 AC4 (migration reversal on a scratch DB) remains a deferred verification gap; 27-9 AC5 corrected (PR/Merge/Key Commit `TBD` carried at close). Implementation story headers 27-1…27-8 now read `Completed` (the earlier "In Progress — awaiting the commit gate" text is preserved as history) and the 27.9 story-table row is corrected to `Completed`.
 
 ## Epic Close — Documentation Duty
 

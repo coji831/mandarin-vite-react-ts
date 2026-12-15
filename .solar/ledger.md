@@ -107,3 +107,91 @@ verdict: APPROVED with epic close NOT ATTAINABLE - Phase 5 playbook ran (gates, 
 | 1 | ship-pr        | pushed `epic-29-shared-pinyin-tone-gate`; opened draft PR #71 `EPIC-29: Shared Pinyin & Tone Gate (Phase 0 slice)` against `main` with the PR template filled (gates + results, honest partial-AC state); CI not watched per owner |
 
 verdict: PR OPEN (draft #71) - Epic 29 still NOT CLOSED (blocked on 34 -> 31 -> Q11); await owner's CI report.
+
+## 2026-12-15 18:59 - epic - start Epic 30 (Goal-Based Router) epic doc playbook
+
+| # | link          | result                                                                                                  |
+| - | ------------- | ------------------------------------------------------------------------------------------------------- |
+| 1 | investigator  | ground truth: 27 track substrate live; 28 no preview content; 29 gate substrate but no `/learn/tone-gate`; no weeklyStudyHours/onboarding/track consumer; HSK "2025"/"2021-draft"; Stepper unbarreled vs wizard YAML ProgressBar |
+| 2 | architect     | verdict SLICE M1 (30-1..30-5) / M2 (30-6..30-8); design brief `/learn/goal-router` wizard/ProgressBar, PhaseGate extension, B1 preview seam, C1 no guard, 12 owner decisions; 12 premise corrections |
+| 3 | docs-writer   | `docs/business-requirements/epic-30-goal-based-router/` (README + 30-0..30-8, 10 files), `docs/issue-implementation/epic-30-goal-based-router/` (README, design-spec, 30-0..30-8, 11 files); `docs/planning/epics/epic-30.md` 12 corrections; index rows; doc checks green |
+| 4 | code-reviewer | REJECTED: 0 high, 3 medium, 4 low (stale UI-FIX-01 cite, index status, Epic 29 quote, goalIntent naming, OpenAPI range, review outcome, heading) |
+| 5 | docs-writer   | fixed all 7 findings (11 OpenAPI citations, goalObjective sweep, Epic 29 README cite, Code Review Outcome table); doc checks green |
+| 6 | code-reviewer | APPROVED - 7/7 prior findings PASS, 0 regressions, 1 non-blocking LOW wording nit |
+
+verdict: APPROVED - Epic 30 doc pack (BR + IMP + design spec, epic premise corrections, M1/M2 slice) truth-checked and complete; 12 owner decisions pending; no commit made (commit gate closed).
+
+## 2026-12-15 19:32 - epic - Epic 30 owner approval, docs commit, implement playbook start (M1)
+
+| # | link          | result                                                                                                  |
+| - | ------------- | ------------------------------------------------------------------------------------------------------- |
+| 1 | docs-writer   | recorded all 12 owner decisions APPROVED 2026-12-15 with recommended defaults across epic-30.md + BR/impl packs; code-reviewer 3 findings (citation drift after line shift) fixed and APPROVED (0 violations) |
+| 2 | commit        | branch `epic-30-goal-based-router` from `origin/main` (`9c67fda2`, PR #71 merged); docs commit `d4ea6701` (26 files, 68-char subject); check:commit-message exit 0; not pushed |
+| 3 | investigator  | implementation ground truth for 30-1..30-5 (shared-constants/types, PhaseGate migration/OpenAPI, Nest module/auth/route parity tests, guest storage, wizard page anatomy + FoundationsPage exemplar) |
+| 4 | architect     | M1 implementation plan: 30-1..30-5 sequence, contracts pinned (matrix/36-cell, PhaseGate columns, setTrack goal payload + goal_router source, endpoints/validation, guest semantics, /learn/goal-router, ProgressBar + honest preview EmptyState); design handoff brief |
+| 5 | uiux-designer | Story 30-5 design gate: 18-component registry set, full state matrix + copy + a11y/focus rules, per-step wireframes, shared-component stories only (0 additions), no fake preview, no router guard; STATUS: AWAITING User Preview Gate |
+
+verdict: PAUSED - awaiting owner approval at the User Preview Gate before engineers implement M1 (30-1..30-5); M2 (30-6..30-8) blocked on Epics 35/38 and Story 29-6.
+
+## 2026-12-15 19:59 - epic - implement Epic 30 M1 (stories 30-1..30-5), 1 commit per story
+
+| # | link              | result                                                                                                  |
+| - | ----------------- | ------------------------------------------------------------------------------------------------------- |
+| 0 | gate              | owner approved User Preview Gate + implementation ("proceed to implement epic, 1 commit per story") 2026-12-15 |
+| 1 | backend-engineer  | `610cd825` 30-1 decision matrix + shared constants/types (36-row test, 42/42); `7c769956` 30-2 PhaseGate migration + OpenAPI; `49989efd` 30-3 `POST /v1/goal-router/decisions` via `setTrack(..., goal_router)` atomic; backend unit 84/861; DB migration/test skipped (no authorized test DB) |
+| 2 | frontend-engineer | `e4a73209` 30-4 guest storage `pinyinpal.goalRouter.v1` + handoff; `1c384706` 30-5 `/learn/goal-router` wizard (4 steps, ProgressBar + step text, honest preview EmptyState, Box variant="card"), page inventory 21 entries; frontend 167/1266; design-audit baseline 271/394/665 (0 new) |
+| 3 | docs-writer       | `f1f3f194` M1 implementation + design gate record (30-1..30-5 docs, design-spec design gate, system map regenerate 17 modules / 16 features / 21 pages); 30-1 completed, 30-2..30-5 in-progress (DB/browser/M2), 30-6..30-8 blocked |
+| 4 | code-reviewer     | REJECTED: 1 high (handoff ignores edited draft -> POSTs stale guest choice), 2 medium (register return path/immediate offer, AC5 vs AC4 docs), 6 low |
+| 5 | backend-engineer  | `ed7210bd` fix(story-30-3): remove dead GoalAnswerDto, closed-set GoalSyllabusPreference + union types in GoalProfile, it.each title; backend 84/861 |
+| 6 | frontend-engineer | `b00fa4d5` fix(story-30-4) handoff gated on draft match + key cleared after any write + auth return path/immediate step 4; `f5582d20` fix(story-30-5) barrel trim + hook tests + GuestUpsell optional state; frontend 169/1274 |
+| 7 | docs-writer       | `f48affb7` AC5->AC4, test count, Code Review Outcome REJECTED history + post-fix gates; `8865fe88` appended re-review APPROVED, fixed test-storybook wording; doc checks green |
+| 8 | code-reviewer     | APPROVED - 9/9 prior findings PASS, 0 high, 0 medium, 2 new LOW (1 doc wording fixed, 1 optional GuestGoalChoice typing note) |
+
+verdict: APPROVED - Epic 30 M1 (30-1 completed; 30-2..30-5 in-progress pending DB verification, browser capture and M2); M2 (30-6..30-8) blocked on Epics 35/38 and Story 29-6; branch `epic-30-goal-based-router`, not pushed.
+
+## 2026-12-15 20:57 - epic - Epic 30 M1 dev-DB (Neon) verification pass
+
+| # | link             | result                                                                                                  |
+| - | ---------------- | ------------------------------------------------------------------------------------------------------- |
+| 1 | backend-engineer | Neon dev branch (non-prod): `db:migrate:deploy` exit 0, 1 pending migration `20261215120000_add_goal_router_fields` applied, status up to date; 5 nullable columns on `PhaseGate` verified, 6 existing rows all null, `track` unchanged; DB tests `goal-router.test.ts` 4/4, `learner-track.test.ts` 1/1, `quiz-progression-parity` 41/41; app-level phase-gate read returned full goal row; commit `e3ff14a2`, `b7aba324`, `1f7a9d0f` (30-2/30-3/30-4 -> completed) |
+| 2 | docs-writer      | `2cf16b24` recorded M1 dev-DB verification across epic docs (BR/impl READMEs, design-spec, epic-30 status block, area index rows, 30-5/30-6/30-8 notes); doc checks green |
+| 3 | code-reviewer    | APPROVED - 0 high, 0 medium, 2 low (index row DB-verified scope wording; stale pre-M1 OpenAPI `:637-638` baseline refs) |
+| 4 | docs-writer      | `bb43547a` fixed both low findings (index row says 30-2..30-4 DB-verified; OpenAPI refs updated to current `:141`/`:820`/`:835`/`:868`, historical baseline labeled); doc checks green |
+
+verdict: APPROVED - Epic 30 M1 30-1..30-4 completed and DB-verified; 30-5 in-progress (browser capture / M2 AC9); 30-6..30-8 blocked on Epics 35/38 and Story 29-6; Epic 30 NOT CLOSED; branch `epic-30-goal-based-router`, not pushed.
+
+## 2026-12-15 21:27 - epic - Epic 30 Phase 5 close playbook + Phase 6 ship PR
+
+| # | link          | result                                                                                                  |
+| - | ------------- | ------------------------------------------------------------------------------------------------------- |
+| 1 | tier2 gates   | run at `5e98b7cd`: 25/27 green (test:full 253/2135, test-storybook 40/158, registry 39, page-inventory 21/19/2, system-map, doc-links 128/128, build, lint 0 err, design:lint, design-audit:foundation 0/665, parity, closure, content validators, commit-message 19/19); 2 pre-existing reds: design-audit full 271/394/665 (KF-006), check:load exit 1 KF-009 (skill 8,440 B > 6,700 B) |
+| 2 | docs-writer   | `95e21b0f` Phase 5 close-readiness NOT CLOSED, Phase 5 surface audit by name, KB `docs/knowledge-base/practices/single-source-decision-matrix.md`, carry-forward `Incoming from Epic 30` in 35/38/40/41/37, known-failures updates, system map regenerated (17 modules / 16 features / 21 pages) |
+| 3 | code-reviewer | REJECTED: 0 high, 2 medium (Tier 2 logs provenance; false all-dates claim), 3 low |
+| 4 | logs + docs   | Tier 2 raw outputs captured to `logs/gate-*-20261215-214*.log` (13 gates); `a502f166` fixed 5 findings (provenance table, secret-inventory claim narrowed, KF-001/002 resolved, rows 11/12 N/A, epic-30 past tense + 41); `92896df5` fixed 2 LOW provenance nits; doc checks green |
+| 5 | code-reviewer | APPROVED - 5/5 prior findings PASS, 0 high, 0 medium, 2 low fixed (`92896df5`) |
+| 6 | ship-pr       | pushed `epic-30-goal-based-router` (22 commits ahead of origin/main); draft PR #72 `EPIC-30: Goal-Based Router (M1 slice)` against `main` with template filled verbatim, honest NOT CLOSED state, Tier 2 table + DB evidence; CI not yet observed green |
+
+verdict: PR OPEN (draft #72) - Epic 30 NOT CLOSED (M1 30-0..30-4 completed; 30-5 in-progress; M2 30-6..30-8 blocked on Epics 35/38 and Story 29-6 -> 29-3/29-5 -> 34 -> 31 -> Q11); await CI + owner merge decision.
+
+## 2026-12-15 22:05 - epic - re-slice Story 30-5 AC9 M2 clause into 30-6/30-7; close M1 stories
+
+| # | link          | result                                                                                                  |
+| - | ------------- | ------------------------------------------------------------------------------------------------------- |
+| 1 | docs-writer   | `3283a879` re-sliced 30-5 AC9: M2 additions (real preview, /learn/tone-gate link) moved to 30-6/30-7 which already own them; AC9 now verified M1 guarantee (no router guard, no gate link in M1); 30-5 -> completed; planning-lesson record added; epic/index/design-spec/epic-30/30-6/30-7/30-8 docs updated; doc checks green |
+| 2 | code-reviewer | APPROVED - 0 high, 0 medium, 2 low (measured-state snapshot label; M1 30-0..30-5 shorthand) |
+| 3 | pr + ledger   | pushed `3283a879`; PR #72 body updated concisely (M1 complete 30-0..30-5, 30-5 completed via re-slice; M2 blocked; AC3 unticked; NOT CLOSED); ledger committed |
+
+verdict: APPROVED - Epic 30 M1 complete (30-0..30-5 completed, 30-2..30-4 DB-verified); M2 30-6..30-8 planned/blocked on Epics 35/38 and Story 29-6 -> 29-3/29-5 -> 34 -> 31 -> Q11; PR #72 draft open, NOT CLOSED.
+
+## 2026-12-15 22:33 - epic - Epic 27-30 forward-blocked scope reconciliation (docs)
+
+| # | link          | result                                                                                                  |
+| - | ------------- | ------------------------------------------------------------------------------------------------------- |
+| 1 | investigator  | audit of epics 27-30: forward-blocked ACs/epic items (27-7/epic AC4 -> 36; 29-2 AC4 -> 29-3; 29-4/29-6/30-2/30-6/30-7), closure cycles (29 AC1 vs 35/38), stale Blocks/dependency lines, missing carry-forward receivers, unchecked vs verified ticks |
+| 2 | docs-writer   | `854aa426` 65 files: re-sliced 27-7/epic-27 AC4 -> Epic 36, 29-2 AC4/29-4 AC2/AC3 -> 29-3/35/38, 29-4 completed for delivered scope, 29-6 ACs for 30-7 + Epic 31 obligation, 30-2 AC4 preview clause -> 35/38, closed epics 27/28/30 kept closed, missing receiving sections (EXP-01, 29, 31, 34, 35, 38, 46), dependency lines, roadmap, stale refs; doc checks green |
+| 3 | code-reviewer | REJECTED: 3 high, 6 medium, 3 low (epic-42 old numbering, epic-27 AC1 tick, epic-29 counts, stale line refs, planning index 25-40->25-49) |
+| 4 | docs-writer   | `d25442b3` fixed 12; `42135bb0` fixed residual stale refs across epics 27-30 (30 files); `9b01640d` fixed Epic 30 measured-state rows + Epic 29 truth-check date lines; doc checks captured (`logs/docs-reconcile*`) |
+| 5 | code-reviewer | APPROVED - 0 high, 0 medium, 1 low doc-check provenance (checks re-captured for `9b01640d`) |
+| 6 | push+PR       | pushed `6225fe14..9b01640d` to PR #72; PR body updated concisely with reconciliation note; checks for HEAD exit 0 (format, doc-links 128/128, system-map); ledger committed |
+
+verdict: APPROVED - Epic 27-30 forward-blocked scope reconciled (closed epics 27/28/30 kept closed with scope-move records; Epic 29 in-progress/NOT CLOSED with 29-4 completed for delivered scope); PR #72 draft open.

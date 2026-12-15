@@ -1,13 +1,13 @@
 ---
 purpose: "Add a nullable skill dimension to SrsCardState and widen its unique key to include it — additively, and with NULL semantics that still reject duplicates"
 status: completed
-last-verified: 2026-12-13
+last-verified: 2026-12-15
 type: story
 ---
 
 # Story 27.1: SRS Skill Dimension Migration
 
-**Last Updated:** December 13, 2026
+**Last Updated:** December 15, 2026
 
 ## Description
 
@@ -43,7 +43,9 @@ migration is hand-edited and then proven by an empty `prisma migrate diff`.
 - [ ] The migration applies and the reversal is proven on a scratch database. _Verify: `prisma migrate deploy`;
       the reversal (hand-written down SQL or `prisma migrate reset`) recorded with its run;
       `prisma migrate diff --from-migrations --to-schema-datamodel` with a shadow database prints "No
-      difference detected"._
+      difference detected"._ **Recorded 2026-12-15: remains open — the reversal was not executed (no
+      scratch database); deferred verification gap, not delivered. Epic 27 stays closed/completed and is
+      not reopened.**
 - [x] The full backend suite is green before and after, with identical file/test counts. _Verify: both
       readings recorded in the implementation doc._
 - [x] `ReviewItem` is byte-identical after the migration. _Verify: the schema block is untouched in the diff._
@@ -83,3 +85,4 @@ migration is hand-edited and then proven by an empty `prisma migrate diff`.
 - **PR**: TBD
 - **Merge Date**: TBD
 - **Key Commit**: TBD (awaiting the commit gate)
+- **Close note (recorded 2026-12-15):** PR/Merge/Key Commit remain literal `TBD` at Epic 27's close; story stays `completed` for its delivered scope.

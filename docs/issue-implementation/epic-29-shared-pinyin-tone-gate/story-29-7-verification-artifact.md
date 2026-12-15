@@ -1,14 +1,14 @@
 ---
 purpose: "Implementation spec for story 29.7 — the Epic 29 verification artifact: gate-open/closed matrix, guest quota evidence, BM-3 doc assertion and no-fallback test evidence"
 status: planned
-last-verified: 2026-12-14
+last-verified: 2026-12-15
 type: story
 ---
 
 # Implementation 29-7: Epic 29 Verification Artifact
 
 > **BR Reference:** [`docs/business-requirements/epic-29-shared-pinyin-tone-gate/story-29-7-verification-artifact.md`](../../business-requirements/epic-29-shared-pinyin-tone-gate/story-29-7-verification-artifact.md)
-> **Last Updated:** December 14, 2026
+> **Last Updated:** December 15, 2026
 > **Status:** planned — M2; written only after the evidence runs
 
 ## Technical Scope
@@ -64,12 +64,13 @@ carries the command and its real exit code; the artifact is never pre-filled.
 - [x] Endpoints match `ROUTE_PATTERNS` in `packages/shared-constants/src/index.js` (path + verb copied
       verbatim) — verified 2026-12-14: `toneGateDrills` (`:36`) and `toneGateStatus` (`:37`) exist;
       `toneGateAttempts` is not yet declared (29-3); no study endpoint exists
-- [x] Feature/module/component names verified against `apps/backend/src/modules/` (16 modules) and
-      `apps/frontend/src/features/` (15 features) — no module/feature named
+- [x] Feature/module/component names verified against `apps/backend/src/modules/` (17 modules;
+      16 modules / 15 features at the 2026-12-14 check) and `apps/frontend/src/features/` (16 features;
+      15 at the 2026-12-14 check) — no module/feature named
 - [x] Data source (static JSON vs Postgres/API) matches the backing service/repository code — the
       artifact records measured commands; no data source is claimed
 - [x] All relative markdown links resolve
-- [x] Last Updated / Last Update date is current (same commit as the edit) — 2026-12-14
+- [x] Last Updated / Last Update date is current (same commit as the edit) — 2026-12-15
 
 ## Testing Implementation
 

@@ -1,7 +1,7 @@
 ---
-purpose: "Epic 29 implementation spec — the tone-gate engine and surface: 29-0/29-1/29-2 completed and 29-4 in-progress 2026-12-14, 29-3/29-5 blocked on 34 → 31 → Q11, 29-6/29-7 M2"
+purpose: "Epic 29 implementation spec — the tone-gate engine and surface: 29-0/29-1/29-2/29-4 completed (29-4 re-sliced 2026-12-15), 29-3/29-5 blocked on 34 → 31 → Q11, 29-6/29-7 M2"
 status: in-progress
-last-verified: 2026-12-14
+last-verified: 2026-12-15
 type: epic
 ---
 
@@ -10,11 +10,12 @@ type: epic
 **BR Reference:** [`docs/business-requirements/epic-29-shared-pinyin-tone-gate/README.md`](../../business-requirements/epic-29-shared-pinyin-tone-gate/README.md)
 
 **Status:** In Progress — 29-0/29-1/29-2 completed 2026-12-14 (29-1/29-2 DB-verified on the Neon dev
-branch); 29-4 in progress (remaining ACs pending Epics 35/38 queue routes and Story 29-3 issuance);
-29-3/29-5 blocked on **34 → 31 → Q11**; 29-6/29-7 planned (M2). **Phase 5 close — NOT CLOSED
-(blocked on Epic 34 → 31 → Q11); remains `in-progress`** — see `## Phase 5 close — blocked (2026-12-14)`
+branch); 29-4 `completed` for its delivered scope (re-sliced 2026-12-15: queue-half route-matrix moved
+to Epics 35/38; issuance-on-pass moved to Story 29-3); 29-3/29-5 blocked on **34 → 31 → Q11**;
+29-6/29-7 planned (M2). **Phase 5 close — NOT CLOSED (blocked on Epic 34 → 31 → Q11); remains
+`in-progress`** — see `## Phase 5 close — blocked (2026-12-14)`
 
-**Last Update:** December 14, 2026
+**Last Update:** December 15, 2026
 
 ---
 
@@ -31,20 +32,24 @@ by RTL integration + a11y) and the verification artifact.
 - **Dependency verdict: WAIT for the scorer (34 → 31 → Q11); non-scorer stories landed 2026-12-14.**
   The scorer is **Epic 31**, product-gated on the **Q11** validation pass and dependent on **Epic 34**'s
   quota substrate. The chain is **34 → 31 → Q11 → 29**. Under the **owner proceed decision
-  (2026-12-14)** the non-scorer stories **29-0, 29-1 and 29-2 are `completed`; 29-4 is `in-progress`**
-  (implementation landed; 29-1/29-2 DB-verified on the Neon dev branch 2026-12-14; remaining 29-4 ACs
-  pending Epics 35/38 queue routes and Story 29-3 issuance); 29-3/29-5 stay `planned` and blocked
-  until the chain is green; 29-6/29-7 are M2.
-- **Measured tree (2026-12-14).** `apps/backend/src/modules/` has **16** modules including `tone-gate`;
-  `apps/frontend/src/features/` has **15** features (no tone-gate feature yet). Prisma `PhaseGate`
-  (`apps/backend/prisma/schema.prisma:273`) has `toneGatePassed` (`:283`) / `toneGatePassedAt`
-  (`:284`); `GATE_THRESHOLDS` (`apps/backend/src/config/gate-thresholds.ts:31`) holds
+  (2026-12-14)** the non-scorer stories **29-0, 29-1 and 29-2 are `completed`; 29-4 is `completed` for
+  its delivered scope (re-sliced 2026-12-15)** (implementation landed; 29-1/29-2 DB-verified on the
+  Neon dev branch 2026-12-14; 29-4's queue-half route-matrix moved to Epics 35/38 and issuance-on-pass
+  moved to Story 29-3 on 2026-12-15); 29-3/29-5 stay `planned` and blocked until the chain is green;
+  29-6/29-7 are M2.
+- **Measured tree (2026-12-14; refreshed 2026-12-15 after Epic 30).** `apps/backend/src/modules/` has
+  **17** modules including `tone-gate` and `goal-router` (16 at the 2026-12-14 measurement);
+  `apps/frontend/src/features/` has **16** features including `goal-router` (15 at the 2026-12-14
+  measurement; no tone-gate feature yet). Prisma `PhaseGate`
+  (`apps/backend/prisma/schema.prisma:273`) has `toneGatePassed` (`:290`) / `toneGatePassedAt`
+  (`:291`) — line refs refreshed 2026-12-15 after the Epic 30 goal columns shifted them;
+  `GATE_THRESHOLDS` (`apps/backend/src/config/gate-thresholds.ts:31`) holds
   `TONE_GATE_MIN_CORRECT_PAIRS: 16`; `ROUTE_PATTERNS` declares `toneGateDrills` (`:36`) and
   `toneGateStatus` (`:37`). `toneGateAttempts` is not yet declared; no `/study` route exists.
 - **Two gated milestones.** **M1 Gate engine** = 29.1 dataset (`completed` — DB-verified), 29.2 field +
   `GATE_THRESHOLDS` (`completed` — migration applied + row defaults verified), 29.3 scoring
   orchestrator (no fallback, `planned`), 29.4 `RequireToneGateGuard` + error contract + guest signed
-  token (`in-progress` — landed), 29.5 guest attempt budget (`planned`). **M2 Gate surface +
+  token (`completed` for delivered scope, re-sliced 2026-12-15 — landed 2026-12-14), 29.5 guest attempt budget (`planned`). **M2 Gate surface +
   verification** = 29.6 gate wizard surface, 29.7 verification artifact (`planned`).
 - **The lock is narrow and server-side.** `toneGatePassed` on the learner record (registered) plus a
   server-signed HttpOnly guest gate token; never a client flag. Only track-specific study queues are
@@ -118,8 +123,8 @@ The design brief and confirmed component list live in [design-spec.md](design-sp
 4. **Dataset ownership (owner-approved 2026-12-14; landed in 29-1).** Epic 29 owns the 20-item
    minimal-pair dataset (`content/seed/phase2/tone-gate-drills.json`, `gate-01`…`gate-20`; Prisma
    `ToneGateDrill`) as inert reference data; Epic 28 is not reopened.
-5. **Shared type alignment (closed in 29-2).** `packages/shared-types/src/index.ts:13-49` `PhaseGate`
-   now carries optional additive `track?`, `toneGatePassed?`, `toneGatePassedAt?`; `isPhaseGate` is
+5. **Shared type alignment (closed in 29-2).** `packages/shared-types/src/index.ts:55-102` `PhaseGate`
+   now carries optional additive `track?` (`:62`), `toneGatePassed?` (`:84`), `toneGatePassedAt?` (`:86`); `isPhaseGate` is
    unchanged so existing fixtures stay valid.
 6. **Threshold (owner-approved 2026-12-14; landed in 29-2).**
    `GATE_THRESHOLDS.TONE_GATE_MIN_CORRECT_PAIRS = 16` (16 of 20 = 80%); pass =
@@ -195,16 +200,18 @@ Non-trivial challenges from planning and from the landed 29-0/29-1/29-2/29-4 imp
 - [x] Endpoints match `ROUTE_PATTERNS` in `packages/shared-constants/src/index.js` (path + verb copied
       verbatim) — verified 2026-12-14: `toneGateDrills: "/v1/tone-gate/drills"` (`:36`, GET, public) and
       `toneGateStatus: "/v1/tone-gate/status"` (`:37`, GET, `OptionalAuthGuard`) match
-      `ToneGateNestController`; `ERROR_MESSAGES.TONE_GATE_REQUIRED` (`:160`). `toneGateAttempts` is
+      `ToneGateNestController`; `ERROR_MESSAGES.TONE_GATE_REQUIRED` (`:161`). `toneGateAttempts` is
       **not** in `ROUTE_PATTERNS` and is documented only as a 29-3 decision, never as existing; no
       scoring or study endpoint exists; existing routes cited verbatim: `foundationsPinyinTones` =
       `/v1/foundations/data/pinyin-tones`, `progressionPhaseGate`, `progressionGates`, `quizSandhiDrill`
-- [x] Feature/module/component names verified against `apps/backend/src/modules/` (**16** modules:
-      audio, auth, characters, chengyu, foundations, grammar, health, mnemonics, phonetic-clusters,
-      progression, quiz, radicals, readers, review, **tone-gate**, words — no ASR/scoring or quota
-      module) and `apps/frontend/src/features/` (**15** features: auth, character-hub, chengyu,
-      dashboard, foundations, grammar, lexical-hub, library, phonetic-clusters, progress, quiz,
-      radicals, readers, review, word-hub — no tone-gate feature yet)
+- [x] Feature/module/component names verified against `apps/backend/src/modules/` (**17** modules,
+      refreshed 2026-12-15 — 16 at the 2026-12-14 verification: audio, auth, characters, chengyu,
+      foundations, **goal-router**, grammar, health, mnemonics, phonetic-clusters, progression, quiz,
+      radicals, readers, review, **tone-gate**, words — no ASR/scoring or quota module) and
+      `apps/frontend/src/features/` (**16** features, refreshed 2026-12-15 — 15 at the 2026-12-14
+      verification: auth, character-hub, chengyu, dashboard, foundations, **goal-router**, grammar,
+      lexical-hub, library, phonetic-clusters, progress, quiz, radicals, readers, review, word-hub —
+      no tone-gate feature yet)
 - [x] Data source (static JSON vs Postgres/API) matches the backing service/repository code —
       `ToneGateDrill` is Postgres, seeded from `content/seed/phase2/tone-gate-drills.json` (20 rows,
       `gate-01`…`gate-20`) and read via Prisma by `ToneGateRepository.findAllDrills`
@@ -212,7 +219,7 @@ Non-trivial challenges from planning and from the landed 29-0/29-1/29-2/29-4 imp
       `ToneGatePassRepository.isToneGatePassed`; `TonePair` remains Postgres, read via Prisma by
       `FoundationsService.getPinyinTonesPool` from `content/seed/phase2/tone-pairs.json` (6 rows)
 - [x] All relative markdown links resolve
-- [x] Last Updated / Last Update date is current (same commit as the edit) — 2026-12-14
+- [x] Last Updated / Last Update date is current (same commit as the edit) — 2026-12-14; re-verified 2026-12-15 (Epic 27–30 reconciliation pass — date still current)
 
 > **Note:** PR / Merge Date / Key Commit stay literal `TBD` until commit, filled same-commit; never
 > merge with TBD.
@@ -372,7 +379,7 @@ re-verified at close. This epic is not closed; the current state of each surface
 | Surface                                | Outcome                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `docs/architecture.md`                 | verified current 2026-12-14 — backend module list **16** includes `tone-gate`; seed-pipeline summary corrected for the Epic 29 `ToneGateDrill` Step 5b row (35-step pipeline, 25 Bucket-A tables, `ToneGateDrill` 20); `Last Updated` bumped. `apps/backend/docs/design.md` likewise current (module tree + 16-module counts)                                                                                                                                                                                                                                                                                                     |
-| `README.md`, `apps/*/README.md`        | verified current 2026-12-14 — root `README.md` has no Epic 29 drift (no module/feature counts or tone-gate route claims); `apps/backend/README.md` API table updated with `GET /v1/tone-gate/drills` and `GET /v1/tone-gate/status`; `apps/frontend/README.md` verified current (no tone-gate feature yet — 15 features, unchanged)                                                                                                                                                                                                                                                                                               |
+| `README.md`, `apps/*/README.md`        | verified current 2026-12-14 — root `README.md` has no Epic 29 drift (no module/feature counts or tone-gate route claims); `apps/backend/README.md` API table updated with `GET /v1/tone-gate/drills` and `GET /v1/tone-gate/status`; `apps/frontend/README.md` verified current (no tone-gate feature yet — 15 features, unchanged; 2026-12-14 snapshot, 16 features on 2026-12-15)                                                                                                                                                                                                                                               |
 | `docs/knowledge-base/`, `docs/guides/` | extracted `docs/knowledge-base/backend/neon-dev-db-verification.md` (added to the KB area index). Guides audit fixed Epic 29 drift: `docs/guides/setup/backend-development.md` modules 15→16; `docs/guides/getting-started/project-overview.md` backend module list re-derived (16 incl. `tone-gate`); `docs/guides/data/seed-pipeline.md` `ToneGateDrill` Step 5b row, 27 table totals, 25 Bucket-A tables, manifest entries incl. `tone-gate-drills.json` (20), 35-step pipeline. All three `Last Updated`/`last-verified` bumped 2026-12-14                                                                                    |
 | `docs/coverage.md`, `docs/README.md`   | **fixed in `4960516`** — `scripts/generate-system-map.mjs` now reads path slugs from `apps/backend/src/shared/docs/openapi.yaml`, so A4 is 16/16 documented and the `tone-gate` row points at the shared spec. `npm run generate:system-map` exit 0 (emit complete: `docs/README.md` 461 lines, `docs/coverage.md` 313 lines, re-run 2026-12-14); `npm run check:system-map` exit 0 — `System map CHECK PASS — docs/README.md + docs/coverage.md match sources`, `✓ no linkage/count-truth findings`. Epic 29 BR/IMP leaves and design-spec remain excluded by generator design (area-index READMEs + `epic-24` / `epic-41` only) |
 | Epic + story docs                      | BR + IMP pairs created 2026-12-14; 29-0/29-1/29-2 `completed` (29-1/29-2 DB-verified on the Neon dev branch 2026-12-14: migration apply, row defaults, seed counts/idempotency, integration tests); 29-4 `in-progress` (remaining ACs unticked: AC2 queue half Epics 35/38 and AC3 issuance-on-pass Story 29-3); 29-3/29-5/29-6/29-7 `planned`; ACs ticked only for checks run; Key Commit backfilled in all 8 story docs (fix commits `684b9b8a`, `5d84b4a8` and DB-verification commits `b1f61ef3`, `2716aadf` recorded); design spec verified current (no stale coverage/flag statement from `4960516`); PR/Merge TBD          |
@@ -403,23 +410,23 @@ clean tree.
 
 **Tier 2 results (HEAD `4960516`; all gates from `.github/skills/quality-gates-tier-2/SKILL.md`):**
 
-| #   | Gate                    | Result                                                                                                                                                                                                                                                          |
-| --- | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 6   | Full tests              | `npm run test:full` — **exit 0**: backend 78 files / 817 tests; frontend 162 files / 1226 tests                                                                                                                                                                 |
-| 7   | Story tests + ledgers   | `npm run test-storybook --workspace=@mandarin/frontend` — **exit 0**: 40 files / 158 tests; `check:registry-stories` exit 0 (39 shared pass); `check:module-boundaries` exit 0; `check:page-inventory` exit 0 (20 entries, 18 conform, 2 pre-existing diverges) |
-| 8   | Design lint             | `npm run design:lint` — **exit 0** (0/0/0)                                                                                                                                                                                                                      |
-| 10  | Backend type-check      | `npm run typecheck --workspace=@mandarin/backend` — **exit 0**; root `npm run typecheck` exit 0                                                                                                                                                                 |
-| 11  | Frontend audit          | **N/A** — no UI/frontend changes in Epic 29 (no tone-gate feature; 29-6 planned)                                                                                                                                                                                |
-| 12  | Backend audit           | handled by the reviewer (see `## Code Review Outcome`)                                                                                                                                                                                                          |
-| 13  | Docs + AC + truth-check | `check:system-map` exit 0; `check:doc-links` exit 0 (128 current = 128 baseline, 0 new, 0 stale)                                                                                                                                                                |
-| 14  | Design parity           | `check:design-parity` — **exit 0**                                                                                                                                                                                                                              |
-| 15  | Name discipline         | `check:spine-parity` — **exit 0**                                                                                                                                                                                                                               |
-| 16  | Class catalog           | `check:class-catalog` — **exit 0**                                                                                                                                                                                                                              |
-| 17  | Rule surface budget     | `check:load` — **exit 1, pre-existing on main**: `skill quality-gates-tier-2 8,440 B over its registry budget 6,700` — Epic 29 changed no skill, registry entry or agent-surface file, so this is pre-existing debt, not Epic 29 drift                          |
-| 18  | Solar parity            | `check:solar-parity` — **exit 0**                                                                                                                                                                                                                               |
-| 19  | Content seed validation | `validate:radical-content`, `validate:grammar-content` (21), `validate:chengyu-content` (55) — **exit 0**                                                                                                                                                       |
-| 20  | Custom-property closure | `check:closure` — **exit 0**                                                                                                                                                                                                                                    |
-| —   | Extra                   | `npm run lint` exit 0 (29 pre-existing warnings); `npm run build` exit 0                                                                                                                                                                                        |
+| #   | Gate                    | Result                                                                                                                                                                                                                                                                                                                                        |
+| --- | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 6   | Full tests              | `npm run test:full` — **exit 0**: backend 78 files / 817 tests; frontend 162 files / 1226 tests                                                                                                                                                                                                                                               |
+| 7   | Story tests + ledgers   | `npm run test-storybook --workspace=@mandarin/frontend` — **exit 0**: 40 files / 158 tests; `check:registry-stories` exit 0 (39 shared pass); `check:module-boundaries` exit 0; `check:page-inventory` exit 0 (20 entries, 18 conform, 2 pre-existing diverges) — 2026-12-14 run; current tree 2026-12-15: 21 entries, 19 conform, 2 diverges |
+| 8   | Design lint             | `npm run design:lint` — **exit 0** (0/0/0)                                                                                                                                                                                                                                                                                                    |
+| 10  | Backend type-check      | `npm run typecheck --workspace=@mandarin/backend` — **exit 0**; root `npm run typecheck` exit 0                                                                                                                                                                                                                                               |
+| 11  | Frontend audit          | **N/A** — no UI/frontend changes in Epic 29 (no tone-gate feature; 29-6 planned)                                                                                                                                                                                                                                                              |
+| 12  | Backend audit           | handled by the reviewer (see `## Code Review Outcome`)                                                                                                                                                                                                                                                                                        |
+| 13  | Docs + AC + truth-check | `check:system-map` exit 0; `check:doc-links` exit 0 (128 current = 128 baseline, 0 new, 0 stale)                                                                                                                                                                                                                                              |
+| 14  | Design parity           | `check:design-parity` — **exit 0**                                                                                                                                                                                                                                                                                                            |
+| 15  | Name discipline         | `check:spine-parity` — **exit 0**                                                                                                                                                                                                                                                                                                             |
+| 16  | Class catalog           | `check:class-catalog` — **exit 0**                                                                                                                                                                                                                                                                                                            |
+| 17  | Rule surface budget     | `check:load` — **exit 1, pre-existing on main**: `skill quality-gates-tier-2 8,440 B over its registry budget 6,700` — Epic 29 changed no skill, registry entry or agent-surface file, so this is pre-existing debt, not Epic 29 drift                                                                                                        |
+| 18  | Solar parity            | `check:solar-parity` — **exit 0**                                                                                                                                                                                                                                                                                                             |
+| 19  | Content seed validation | `validate:radical-content`, `validate:grammar-content` (21), `validate:chengyu-content` (55) — **exit 0**                                                                                                                                                                                                                                     |
+| 20  | Custom-property closure | `check:closure` — **exit 0**                                                                                                                                                                                                                                                                                                                  |
+| —   | Extra                   | `npm run lint` exit 0 (29 pre-existing warnings); `npm run build` exit 0                                                                                                                                                                                                                                                                      |
 
 **What is met:**
 
@@ -447,3 +454,10 @@ clean tree.
 
 **Decision needed:** none for this pass — Epic 29 waits on Epic 34 → Epic 31 → Q11; resume 29-3/29-5
 when the chain is green, then close 29-4/29-6/29-7.
+
+> **Scope reconciliation (recorded 2026-12-15, owner-approved fix pass).** Epic 29 stays `in-progress` and NOT CLOSED; the Phase 5 history above is preserved.
+>
+> - **29-2 AC4 re-sliced:** the delivered "no client write" part is kept (story `completed`); the orchestrator-writes-it clause moved to Story 29-3 ACs.
+> - **29-4 re-sliced and completed for its delivered scope:** `RequireToneGateGuard`, `TONE_GATE_REQUIRED` error contract and guest gate token signing/validation shipped (verified in code 2026-12-15: `apps/backend/src/nest/guards/require-tone-gate.guard.ts`, `guards.module.ts:29-30`; mounted on no production route yet); AC2 queue-half route-matrix → Epics 35/38 first study-queue stories; AC3 issuance-on-pass → Story 29-3 ACs. The earlier "29-4 AC2/AC3 remain unticked" line above is superseded by this re-slice (2026-12-15) and kept as history.
+> - **29-3 ACs added** for the moved clauses (sole server-side writer of `toneGatePassed`; guest-token issuance-on-pass); **29-6 ACs added** for the moved Epic 30 Story 30.7 clauses (gate/router links, router-side edit noted, no guard) + Epic 31 registered-component obligation recorded in `epic-31.md`.
+> - **Epic AC5–AC7** ticked in the BR README with delivered evidence (2026-12-15).

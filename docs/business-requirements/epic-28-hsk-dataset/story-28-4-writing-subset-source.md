@@ -1,13 +1,13 @@
 ---
 purpose: "Story 28.4 — keep the 100 writing-subset flags at exactly 100 L1–L2 characters and record the source of the list in the verification artifact"
 status: completed
-last-verified: 2026-12-14
+last-verified: 2026-12-15
 type: story
 ---
 
 # Story 28.4: The 100-Character Writing Subset and Its Cited Source
 
-**Last Updated:** December 14, 2026
+**Last Updated:** December 15, 2026
 
 ## Description
 
@@ -18,9 +18,9 @@ type: story
 ## Business Value
 
 This is the one epic AC whose flag half is already satisfied. Measured on 2026-12-14:
-`Character.isHskHandwritingSubset` (`apps/backend/prisma/schema.prisma:222`, indexed at `:249`) is set
+`Character.isHskHandwritingSubset` (`apps/backend/prisma/schema.prisma:242`, indexed at `:270`) is set
 for **exactly 100** characters, all of them L1–L2, seeded from `content/seed/phase2/character-tags.json`
-through the tag writer (`apps/backend/prisma/sync-helpers.ts:1422-1496`), and guarded by
+through the tag writer (`apps/backend/prisma/sync-helpers.ts:1438-1521`, casual-rank block `:1503-1511`), and guarded by
 `apps/backend/tests/integration/study-tags-seed.test.ts:59-67` (count, uniqueness, level membership) and
 `:69-77` (the set equals the top 100 L1–L2 characters by `frequencyRank`).
 

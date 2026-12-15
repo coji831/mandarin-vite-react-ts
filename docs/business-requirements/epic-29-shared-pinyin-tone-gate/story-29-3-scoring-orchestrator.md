@@ -1,13 +1,13 @@
 ---
 purpose: "Story 29.3 — the gate scoring orchestrator over Epic 31's tone-pair scoring seam, with no fallback scoring path and guidance naming failing pairs"
 status: planned
-last-verified: 2026-12-14
+last-verified: 2026-12-15
 type: story
 ---
 
 # Story 29.3: Gate Scoring Orchestrator (No Fallback)
 
-**Last Updated:** December 14, 2026
+**Last Updated:** December 15, 2026
 
 ## Description
 
@@ -23,8 +23,9 @@ scoring path** when the scorer is unavailable. AC4 requires a learner below thre
 `retry with guidance` whose guidance **names the failing tone pairs**.
 
 The scorer is Epic 31 (hybrid F0 + ASR scoring seam, product-gated on the Q11 validation pass; it needs
-Epic 34's quota substrate). Neither exists yet: `apps/backend/src/modules/` has **16** modules
-(including the `tone-gate` module landed in 29-1/29-4) and none is an ASR/scoring module;
+Epic 34's quota substrate). Neither exists yet: `apps/backend/src/modules/` has **17** modules
+(including the `tone-gate` module landed in 29-1/29-4 and `goal-router`; 16 at the 2026-12-14
+measurement) and none is an ASR/scoring module;
 `ROUTE_PATTERNS` has no scoring endpoint (it declares `toneGateDrills` and `toneGateStatus` from
 29-1/29-4; `toneGateAttempts = "/v1/tone-gate/attempts"` is the owner-approved 29-3 decision but is not
 yet declared). Epic 29 owns the orchestration — calling 31's tone-pair seam per drill, aggregating
@@ -49,6 +50,12 @@ stays 31's.
 - [ ] Any endpoint used by the gate is declared in `ROUTE_PATTERNS`
       (`packages/shared-constants/src/index.js`) before it is documented; no endpoint is invented here.
       _Verify: grep `ROUTE_PATTERNS`._
+- [ ] **Sole server-side writer of `toneGatePassed`** — only this orchestrator sets
+      `toneGatePassed`/`toneGatePassedAt` on the learner record. **Re-sliced from Story 29-2 AC4
+      (recorded 2026-12-15).** _Verify: controller/service review; no other module writes the field._
+- [ ] **Guest token issuance-on-pass** — on a pass, the orchestrator issues the server-signed HttpOnly
+      guest gate token (`toneGateToken`, `{ scope: "tone_gate", env }`, 24 h TTL). **Re-sliced from
+      Story 29-4 AC3 (recorded 2026-12-15).** _Verify: token issue/verify tests; cookie set only on pass._
 
 ## Business Rules
 

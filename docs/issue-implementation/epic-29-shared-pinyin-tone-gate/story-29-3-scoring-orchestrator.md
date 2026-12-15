@@ -1,15 +1,15 @@
 ---
 purpose: "Implementation spec for story 29.3 — the gate scoring orchestrator over Epic 31's tone-pair seam, with no fallback scoring path and guidance naming failing pairs"
 status: planned
-last-verified: 2026-12-14
+last-verified: 2026-12-15
 type: story
 ---
 
 # Implementation 29-3: Gate Scoring Orchestrator (No Fallback)
 
 > **BR Reference:** [`docs/business-requirements/epic-29-shared-pinyin-tone-gate/story-29-3-scoring-orchestrator.md`](../../business-requirements/epic-29-shared-pinyin-tone-gate/story-29-3-scoring-orchestrator.md)
-> **Last Updated:** December 14, 2026
-> **Status:** planned — blocked on 34 → 31 → Q11
+> **Last Updated:** December 15, 2026
+> **Status:** planned — blocked on 34 → 31 → Q11; ACs added 2026-12-15 for the moved clauses: sole server-side writer of `toneGatePassed` (from Story 29-2 AC4) and guest-token issuance-on-pass (from Story 29-4 AC3)
 
 ## Technical Scope
 
@@ -107,12 +107,13 @@ guidance payload carries failing pair id + pair text + tone pattern (AC4).
       verbatim) — verified 2026-12-14: `toneGateDrills` (`:36`) and `toneGateStatus` (`:37`) exist from
       29-1/29-4; `toneGateAttempts` is **not** in `ROUTE_PATTERNS` and is documented only as the
       owner-approved 29-3 decision, never as existing; no scoring endpoint exists
-- [x] Feature/module/component names verified against `apps/backend/src/modules/` (16 modules including
-      `tone-gate`, no ASR/scoring module) and `apps/frontend/src/features/` (15 features)
+- [x] Feature/module/component names verified against `apps/backend/src/modules/` (17 modules
+      including `tone-gate` and `goal-router`, no ASR/scoring module; 16 modules / 15 features at the
+      2026-12-14 check) and `apps/frontend/src/features/` (16 features; 15 at the 2026-12-14 check)
 - [x] Data source (static JSON vs Postgres/API) matches the backing service/repository code — the pass
       is written to Postgres `PhaseGate`; scoring comes from Epic 31's seam (unbuilt)
 - [x] All relative markdown links resolve
-- [x] Last Updated / Last Update date is current (same commit as the edit) — 2026-12-14
+- [x] Last Updated / Last Update date is current (same commit as the edit) — 2026-12-14; re-verified 2026-12-15 (Epic 27–30 reconciliation pass — date still current)
 
 ## Testing Implementation
 

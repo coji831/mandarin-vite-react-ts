@@ -1,13 +1,13 @@
 ---
 purpose: "Story 28.5 — prove the Top 200 casual ranks are dense, unique and derived, measured on the seeded table rather than on the data file"
 status: completed
-last-verified: 2026-12-14
+last-verified: 2026-12-15
 type: story
 ---
 
 # Story 28.5: Top 200 Casual Rank Without Gap or Duplicate
 
-**Last Updated:** December 14, 2026
+**Last Updated:** December 15, 2026
 
 ## Description
 
@@ -17,9 +17,9 @@ type: story
 
 ## Business Value
 
-`Word.casualSpokenRank` (`apps/backend/prisma/schema.prisma:460`, indexed at `:476`) is populated for
+`Word.casualSpokenRank` (`apps/backend/prisma/schema.prisma:492`, indexed at `:508`) is populated for
 exactly 200 words, seeded from `content/seed/phase2/word-tags.json` by the tag writer
-(`apps/backend/prisma/sync-helpers.ts:1488-1496`). The data file is explicit that this is **derived,
+(`apps/backend/prisma/sync-helpers.ts:1503-1511`). The data file is explicit that this is **derived,
 not measured**: its `derivedFrom` line says the rank is the `frequencyRank` ordering and names epics 35
 and 38 as the consumers who may replace it with a measured spoken ranking.
 
@@ -48,10 +48,10 @@ than a file fact.
       spoken frequency, with epics 35 and 38 named as the future measured replacement. _Verify: the
       artifact's sentence matches `word-tags.json`'s `derivedFrom` line in substance._
       _Verified: artifact §28.5 and impl doc quote `word-tags.json` `derivedFrom` verbatim ("DERIVED, not measured: casualSpokenRank is the frequencyRank ordering (top 200, non-null). isFoundationalAnchor is the top 100 by the same ordering. Neither is a spoken-corpus measurement; epics 35/38 consume them and may replace them with measured ranks.")._
-- [x] No rank value or word id changes in this story unless a measurement replaces it, and then the data
+- [ ] No rank value or word id changes in this story unless a measurement replaces it, and then the data
       file and the table move in one commit. _Verify: a diff of `word-tags.json` is empty; the seed
       writes zero rows on re-run._
-      _Verified: `git diff --exit-code -- content/seed/phase2/word-tags.json` exited 0 (empty); rolled-back clear-and-reapply of the 200 file ranks returned the same `200 | 1 | 200 | 200` invariants (value-idempotent). Measured note: `applyStudyTags` clears and re-sets inside one transaction (no hash gate), so a seed re-run is value-idempotent rather than zero-write; no full re-seed was run because the data file is unchanged._
+      _Verified: `git diff --exit-code -- content/seed/phase2/word-tags.json` exited 0 (empty); rolled-back clear-and-reapply of the 200 file ranks returned the same `200 | 1 | 200 | 200` invariants (value-idempotent). Measured note: `applyStudyTags` clears and re-sets inside one transaction (no hash gate), so a seed re-run is value-idempotent rather than zero-write; no full re-seed was run because the data file is unchanged._ **Unticked and annotated as partial (recorded 2026-12-15):** the named zero-write re-run verification was not performed (no full re-seed; seed is value-idempotent rather than zero-write); the data-file diff is empty and the delivered claim stands — no false claim. Epic 28 stays closed/completed.
 - [x] The overlap with the HSK 1–2 set is stated: a ranked word may also be HSK 1–2, and it keeps one
       `Word` row. _Verify: one join across the two sets, recorded in the artifact, returns no duplicate
       `Word` row._

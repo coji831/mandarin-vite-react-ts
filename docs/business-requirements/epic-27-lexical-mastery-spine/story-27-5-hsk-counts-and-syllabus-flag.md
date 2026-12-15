@@ -1,13 +1,13 @@
 ---
 purpose: "Rewrite the HSK count utility as new/cumulative pairs over the 2025 syllabus and the 2021 draft, selected by a named HSK_SYLLABUS flag"
 status: completed
-last-verified: 2026-12-13
+last-verified: 2026-12-15
 type: story
 ---
 
 # Story 27.5: HSK Counts and the Syllabus Flag
 
-**Last Updated:** December 13, 2026
+**Last Updated:** December 15, 2026
 
 ## Description
 
@@ -80,7 +80,7 @@ claim the PDF was read.
 
 ## Implementation Status
 
-- **Status**: Planned
+- **Status**: Completed _(corrected 2026-12-15 from body `Planned` to match front-matter/README)_
 - **PR**: TBD
 - **Merge Date**: TBD
-- **Key Commit**: TBD
+- **Key Commit**: TBD (literal TBD carried at Epic 27's close; recorded 2026-12-15)

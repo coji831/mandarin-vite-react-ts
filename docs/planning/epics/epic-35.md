@@ -1,7 +1,7 @@
 ---
 purpose: "Standard HSK loop — weighted queue composition over the existing review and quiz lanes, with the 80/20 recognition-vs-writing split. Carries MVP-05 and MVP-06."
 status: ratified
-last-verified: 2026-12-14
+last-verified: 2026-12-15
 type: planning
 ---
 
@@ -71,7 +71,7 @@ This epic makes `track = standard_hsk` select the balanced four-skill mix, split
 **UI scope:** `UI: dashboard daily-plan strip (existing overview archetype) + the two existing session
 routes. No new page archetype.`
 
-**Dependencies:** needs 27 (dimensions, `track`), 28 (dataset) and 29 (the gate that opens the queue). **Blocks:** 36, 39, 47.
+**Dependencies:** needs 27 (dimensions, `track`), 28 (dataset), 29 (the gate that opens the queue) and 30 (`track`, goal state). **Blocks:** the epics whose dependency lines declare this epic — 36, 37, 39, 41, 42, 47 and 49, plus 48 (`needs 35-47 complete`); 40 follows transitively via 39. _(Dependency line updated 2026-12-15: 30 added — the earlier "needs 27..., 28... and 29" omitted the cross-reference; Blocks reconciled with the dependency lines 2026-12-15: 37, 41, 42 and 49 added.)_
 
 **Close criteria:** story docs + impls; Tier 1 + Tier 2; verification artifact with the band property test
 and the non-subset rejection evidence.
@@ -93,6 +93,11 @@ and the non-subset rejection evidence.
   epic's BR carries the authoring story.
 - The 148 target stays `deferred` in Epic 28 pending this epic's BR; the dated measured-premise block above
   already withdrew the figure from Epic 28 (decision D3).
+- **Measured spoken frequency replacing the `frequencyRank` order (recorded 2026-12-15).** Epic 28's
+  deferral register (`docs/business-requirements/epic-28-hsk-dataset/README.md`) names Epics 35 and 38
+  as receivers for replacing the derived `casualSpokenRank`/`isFoundationalAnchor` ordering
+  (`word-tags.json` `derivedFrom`) with measured spoken frequency. Recorded here as a receiving
+  obligation; the composer consumes the derived order until a measured source exists.
 
 ## Incoming from Epic 29 (recorded 2026-12-14)
 
@@ -109,6 +114,59 @@ and the non-subset rejection evidence.
   attempt budget) remain blocked on 34 → 31 → Q11.
 - Epic 29's queue-half route-matrix check (Story 29-4 AC2) closes with this epic's first study-queue
   route.
+- **Receiving obligation (recorded 2026-12-15):** Story 29-4 was re-sliced and completed for its
+  delivered scope; its AC2 queue-half route-matrix verification moved here. Epic 35's first
+  study-queue story must add the route-matrix queue-half test proving `RequireToneGateGuard` denies
+  an unpassed learner on the track-specific study-queue route and returns `TONE_GATE_REQUIRED`.
+
+## Incoming from Epic 30 (recorded 2026-12-15)
+
+- **Track and goal state are in the tree.** `PhaseGate.track` (nullable) plus the five goal-router
+  columns (`weeklyStudyHours`, `syllabusPreference`, `goalObjective`, `goalHorizon`,
+  `handwritingTolerance`; `apps/backend/prisma/schema.prisma:279,282-286`, migration
+  `20261215120000_add_goal_router_fields`, applied to the Neon dev branch 2026-12-15) are written only
+  through `LearnerTrackService.setTrack(userId, track, TRACK_SOURCES.GOAL_ROUTER, goalProfile)` (one
+  `prisma.$transaction`; append-only `LearnerTrackHistory` with `source = "goal_router"`).
+  `GET /v1/progression/phase-gate` returns the full row (documented via the `PhaseGate` OpenAPI
+  schema). `LEARNING_TRACKS` (`fast_casual`, `standard_hsk`) is in
+  `packages/shared-constants/src/learning-tracks.js`.
+- **Read `track`; do not write it.** The goal router commits through
+  `POST /v1/goal-router/decisions` (`ROUTE_PATTERNS.goalRouterDecisions`, `RequireAuthGuard`); the
+  decision matrix is `decideGoal` in `packages/shared-constants/src/goal-router.js`.
+- **Scope moved from Epic 30 (2026-12-15).** Story 30.6 (preview-both-loops provider seam and real
+  sample) was moved here when Epic 30 closed its M1 scope (Story 30.6 is `deferred` in the Epic 30
+  pack). Epic 35 owns: the `LoopPreview` provider contract; the read-only proposed
+  `GET /v1/goal-router/preview` endpoint and its `ROUTE_PATTERNS` / OpenAPI wiring; the
+  `standard_hsk` provider; and the goal-router preview step consuming real providers (replacing the
+  M1 `useLoopPreviews` null seam). Epic 38 owns the `fast_casual` provider against the same
+  contract. Story 30.6 AC summary carried here: (1) a real sample of both loops rendered from the
+  providers; (2) a null provider renders the honest `EmptyState`, never a fabricated sample;
+  (3) preview-does-not-commit with real providers (preview → `PhaseGate.track` unchanged / no
+  `LearnerTrackHistory` row; RTL no decision POST, no storage write; commit → one POST and one
+  `goal_router` history row); (4) AC3 evidence recorded against the real providers.
+- **Preview provider seam (Story 30.6 — moved to Epics 35/38, 2026-12-15).** Epic 30's preview step
+  calls `useLoopPreviews` (`apps/frontend/src/features/goal-router/hooks/useLoopPreviews.ts`), which
+  returns both previews as `null` in M1 (honest `EmptyState`, no network call). The loop-owned
+  read-only preview provider (Epic 30 AC3) is owned here (contract + endpoint/wiring +
+  `standard_hsk` provider) and in Epic 38 (`fast_casual` provider); no preview endpoint exists in
+  `ROUTE_PATTERNS` today (the proposed `GET /v1/goal-router/preview` in Story 30.6 is not
+  implemented).
+- **No router guard.** Epic 30's router is not guarded and has no `/learn/tone-gate` link (owner
+  decision Q10 approved 2026-12-15 — UX sequencing only); `RequireToneGateGuard` stays on this epic's
+  track-specific study queues.
+- **Receiving obligation — moved Story 30.6 scope (recorded 2026-12-15).** Epic 35's BR must carry
+  story ACs for: (a) the `LoopPreview` provider contract (`{ standardHsk, fastCasual }` with
+  `LoopPreview | null` per loop); (b) the read-only proposed `GET /v1/goal-router/preview` endpoint
+  and its `ROUTE_PATTERNS` / OpenAPI wiring (no route is declared today); (c) the `standard_hsk`
+  provider; (d) the goal-router preview step consuming real providers (replacing the M1
+  `useLoopPreviews` null seam); (e) a real sample of both loops rendered from the providers, with a
+  null provider rendering the honest `EmptyState`; (f) preview-does-not-commit with real providers
+  (preview leaves `PhaseGate.track` unchanged / no `LearnerTrackHistory` row; RTL no decision POST,
+  no storage write; commit → one POST + one `goal_router` history row); (g) AC3 evidence recorded
+  against the real providers.
+- **Cross-reference gap — closed 2026-12-15.** The `Dependencies` line now lists 30 (updated
+  2026-12-15 from `needs 27 (dimensions, track), 28 (dataset) and 29`); this section remains the
+  incoming record.
 
 ---
 

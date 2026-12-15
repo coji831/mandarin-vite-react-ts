@@ -1,14 +1,14 @@
 ---
 purpose: "Implementation spec for story 29.5 — guest attempt budget: at most 3 scored attempts inside the 3+3 quota, 4th attempt converts to the self-check fallback"
 status: planned
-last-verified: 2026-12-14
+last-verified: 2026-12-15
 type: story
 ---
 
 # Implementation 29-5: Guest Attempt Budget — 3 Scored Attempts, 4th → Self-Check Fallback
 
 > **BR Reference:** [`docs/business-requirements/epic-29-shared-pinyin-tone-gate/story-29-5-guest-attempt-budget.md`](../../business-requirements/epic-29-shared-pinyin-tone-gate/story-29-5-guest-attempt-budget.md)
-> **Last Updated:** December 14, 2026
+> **Last Updated:** December 15, 2026
 > **Status:** planned — blocked on 34 → 31 → Q11
 
 ## Technical Scope
@@ -76,13 +76,14 @@ Constant names come from Epic 34's quota API at implementation.
       verbatim) — verified 2026-12-14: `toneGateDrills: "/v1/tone-gate/drills"` (`:36`, GET, public) and
       `toneGateStatus: "/v1/tone-gate/status"` (`:37`, GET, `OptionalAuthGuard`) exist from 29-1/29-4;
       `toneGateAttempts` is **not** in `ROUTE_PATTERNS` (29-3 decision only); no study endpoint exists
-- [x] Feature/module/component names verified against `apps/backend/src/modules/` (16 modules including
-      `tone-gate`) and `apps/frontend/src/features/` (15 features) — no quota module exists; quota is
+- [x] Feature/module/component names verified against `apps/backend/src/modules/` (17 modules
+      including `tone-gate` and `goal-router`; 16 modules / 15 features at the 2026-12-14 check) and
+      `apps/frontend/src/features/` (16 features; 15 at the 2026-12-14 check) — no quota module exists; quota is
       Epic 34's
 - [x] Data source (static JSON vs Postgres/API) matches the backing service/repository code — no quota
       store exists in the tree today; quota counters are planned in Epic 34
 - [x] All relative markdown links resolve
-- [x] Last Updated / Last Update date is current (same commit as the edit) — 2026-12-14
+- [x] Last Updated / Last Update date is current (same commit as the edit) — 2026-12-14; re-verified 2026-12-15 (Epic 27–30 reconciliation pass — date still current)
 
 ## Testing Implementation
 
