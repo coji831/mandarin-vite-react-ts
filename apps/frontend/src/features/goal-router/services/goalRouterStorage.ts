@@ -4,17 +4,32 @@
  *
  * A guest has no server learner row, so the guest commit is device-local only:
  * one `localStorage` key (`pinyinpal.goalRouter.v1`) survives a session
- * boundary on the device and is cleared after a successful sign-in handoff
- * (`persistGuestGoalChoice` in `goalRouterService.ts`). Reading degrades to
- * `null` on corrupt/absent/unavailable storage; writing lets a storage failure
- * surface so the UI can show its `Failed to save your track` retry state.
+ * boundary on the device and is cleared after any successful server write —
+ * the sign-in handoff (`persistGuestGoalChoice` in `goalRouterService.ts`) or
+ * a normal registered commit (the wizard hook). Reading degrades to `null` on
+ * corrupt/absent/unavailable storage; writing lets a storage failure surface
+ * so the UI can show its `Failed to save your track` retry state.
  */
-import { decideGoal, validateGoalAnswers } from "@mandarin/shared-constants";
-import type { GoalAnswers } from "@mandarin/shared-types";
+import {
+  GOAL_ROUTER_SYLLABUSES,
+  decideGoal,
+  validateGoalAnswers,
+} from "@mandarin/shared-constants";
+import type { GoalAnswers, GoalSyllabusPreference } from "@mandarin/shared-types";
 import type { GuestGoalChoice } from "../types";
 
 /** The one device-local key for a guest's router choice. */
 export const GOAL_ROUTER_STORAGE_KEY = "pinyinpal.goalRouter.v1";
+
+/**
+ * Narrow the shared matrix's loose `string | null` syllabus to the closed
+ * `GoalSyllabusPreference` union in `@mandarin/shared-types`.
+ */
+export function normalizeSyllabusPreference(
+  syllabus: string | null | undefined,
+): GoalSyllabusPreference | null {
+  return syllabus === GOAL_ROUTER_SYLLABUSES.HSK_2025 ? GOAL_ROUTER_SYLLABUSES.HSK_2025 : null;
+}
 
 function normalizeAnswers(answers: unknown): GoalAnswers | null {
   const validated = validateGoalAnswers(answers);
@@ -23,7 +38,7 @@ function normalizeAnswers(answers: unknown): GoalAnswers | null {
     objective: validated.value.objective,
     horizon: validated.value.horizon,
     handwriting: validated.value.handwriting,
-    syllabusPreference: validated.value.syllabusPreference,
+    syllabusPreference: normalizeSyllabusPreference(validated.value.syllabusPreference),
   };
 }
 

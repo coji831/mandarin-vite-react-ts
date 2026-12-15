@@ -2,9 +2,11 @@
  * @file components/GoalRouterCommitArea.tsx
  * @description Step-4 commit controls and outcomes for the goal router
  * (Epic 30 Stories 30-4, 30-5): single primary commit CTA, inline error +
- * retry (role="alert"), authenticated handoff, guest saved variant with
- * `GuestUpsell`, and the registered success confirmation (server fields,
- * `changed:false` copy, focus target). One saturated primary per state.
+ * retry (role="alert"), authenticated handoff (only when the draft still
+ * matches the device-local choice), guest saved variant with `GuestUpsell`
+ * carrying the goal-router return path into auth, and the registered success
+ * confirmation (server fields, `changed:false` copy, focus target). One
+ * saturated primary per state.
  */
 import type { RefObject } from "react";
 import { Link } from "react-router-dom";
@@ -35,8 +37,8 @@ export type GoalRouterCommitAreaProps = {
   decision: GoalDecision;
   outcome: GoalRouterOutcome;
   submitting: boolean;
-  isAuthenticated: boolean;
-  localChoice: GuestGoalChoice | null;
+  /** Present only when authenticated and the draft still matches the local choice. */
+  handoffChoice: GuestGoalChoice | null;
   outcomeRef: RefObject<HTMLDivElement | null>;
   onBack: () => void;
   onCommit: () => void;
@@ -101,6 +103,7 @@ function GuestSaved({ containerRef }: { containerRef: RefObject<HTMLDivElement |
         icon="save"
         ctaLabel={GUEST_UPSELL_CTA}
         to={register_page}
+        state={{ from: learn_goal_router }}
       />
       <TextLink asChild>
         <Link to={login_page} state={{ from: learn_goal_router }}>
@@ -115,8 +118,7 @@ export function GoalRouterCommitArea({
   decision,
   outcome,
   submitting,
-  isAuthenticated,
-  localChoice,
+  handoffChoice,
   outcomeRef,
   onBack,
   onCommit,
@@ -129,7 +131,6 @@ export function GoalRouterCommitArea({
 
   const isError = outcome.kind === "error";
   const isGuestSaved = outcome.kind === "guest_saved";
-  const handoffChoice = isAuthenticated ? localChoice : null;
   const showHandoffCard = handoffChoice !== null && !isGuestSaved;
   const showHandoffPrimary = handoffChoice !== null && !isError;
 

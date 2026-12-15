@@ -67,8 +67,7 @@ export function GoalRouterWizard() {
               decision={router.decision}
               outcome={router.outcome}
               submitting={router.submitting}
-              isAuthenticated={router.isAuthenticated}
-              localChoice={router.localChoice}
+              handoffChoice={router.handoffChoice}
               outcomeRef={router.outcomeRef}
               onBack={router.handleBack}
               onCommit={router.handleCommit}

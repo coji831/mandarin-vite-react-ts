@@ -8,6 +8,14 @@
  * registered read via the existing `usePhaseGate`, the guest session-local
  * commit, and the authenticated sign-in handoff. No component calls the API
  * directly: this hook talks to the goal-router services.
+ *
+ * Handoff semantics: the authenticated handoff (card + "Save my choice" CTA)
+ * is surfaced only while the current draft still matches the device-local
+ * guest choice. If the learner edits any answer after sign-in, the wizard
+ * treats it as a normal registered commit and POSTs the edited draft. An
+ * authenticated visitor returning with a local choice lands on step 4 (the
+ * preview/handoff step) immediately. Any successful server write clears the
+ * device-local key so a stale guest choice can never outlive the server row.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
@@ -36,7 +44,12 @@ import type {
   GuestGoalChoice,
 } from "../types";
 import { persistGuestGoalChoice, submitGoalDecision } from "../services/goalRouterService";
-import { readGuestGoalChoice, saveGuestGoalChoice } from "../services/goalRouterStorage";
+import {
+  clearGuestGoalChoice,
+  normalizeSyllabusPreference,
+  readGuestGoalChoice,
+  saveGuestGoalChoice,
+} from "../services/goalRouterStorage";
 
 const EMPTY_DRAFT: GoalAnswersDraft = {
   objective: null,
@@ -88,8 +101,8 @@ export type UseGoalRouterResult = {
   draft: GoalAnswersDraft;
   decision: GoalDecision | null;
   currentTrack: LearningTrack | null;
-  isAuthenticated: boolean;
-  localChoice: GuestGoalChoice | null;
+  /** Device-local choice eligible for handoff (authenticated and draft still matches). */
+  handoffChoice: GuestGoalChoice | null;
   outcome: GoalRouterOutcome;
   submitting: boolean;
   validationError: string | null;
@@ -110,13 +123,14 @@ export function useGoalRouter(): UseGoalRouterResult {
   const { isAuthenticated } = useAuth();
   const { phaseGate } = usePhaseGate();
 
-  const [step, setStep] = useState<GoalRouterStep>(1);
-  const [draft, setDraft] = useState<GoalAnswersDraft>(() => {
-    const local = readGuestGoalChoice();
-    return local ? draftFromAnswers(local.answers) : EMPTY_DRAFT;
-  });
   const [localChoice, setLocalChoice] = useState<GuestGoalChoice | null>(() =>
     readGuestGoalChoice(),
+  );
+  const [draft, setDraft] = useState<GoalAnswersDraft>(() =>
+    localChoice ? draftFromAnswers(localChoice.answers) : EMPTY_DRAFT,
+  );
+  const [step, setStep] = useState<GoalRouterStep>(() =>
+    isAuthenticated && localChoice !== null && draftMatchesChoice(draft, localChoice) ? 4 : 1,
   );
   const [rawOutcome, setRawOutcome] = useState<GoalRouterOutcome>({ kind: "idle" });
   const [validationError, setValidationError] = useState<string | null>(null);
@@ -126,6 +140,18 @@ export function useGoalRouter(): UseGoalRouterResult {
   const focusAnchorRef = useRef<HTMLSpanElement>(null);
   const outcomeRef = useRef<HTMLDivElement>(null);
   const previousStepRef = useRef<GoalRouterStep>(step);
+  // Auth bootstrap may resolve isAuthenticated after mount; offer the handoff
+  // once when the identity transition lands and the draft still matches.
+  const handoffOfferResolvedRef = useRef(isAuthenticated);
+
+  useEffect(() => {
+    if (handoffOfferResolvedRef.current) return;
+    if (!isAuthenticated) return;
+    handoffOfferResolvedRef.current = true;
+    if (step === 1 && localChoice && draftMatchesChoice(draft, localChoice)) {
+      setStep(4);
+    }
+  }, [draft, isAuthenticated, localChoice, step]);
 
   // Registered re-run prefill: the existing phase-gate read supplies the raw
   // answers when present; user input (and an existing guest choice) wins.
@@ -224,6 +250,9 @@ export function useGoalRouter(): UseGoalRouterResult {
       setSubmitting(true);
       try {
         const response = await task();
+        // The server now holds the learner's decision — clear the device-local
+        // guest key for handoff and normal registered commits alike.
+        clearGuestGoalChoice();
         setLocalChoice(null);
         setRawOutcome({ kind: "committed", response });
       } catch {
@@ -266,17 +295,20 @@ export function useGoalRouter(): UseGoalRouterResult {
     }
   }, [commitAsGuest, isAuthenticated, submitRegisteredCurrent]);
 
+  const handoffChoice: GuestGoalChoice | null =
+    isAuthenticated && localChoice !== null && draftMatchesChoice(draft, localChoice)
+      ? localChoice
+      : null;
+
   const handleHandoffSave = useCallback(() => {
-    const choice = localChoice;
-    if (!choice) return;
-    void runRegisteredSubmit(() => persistGuestGoalChoice(choice), "handoff");
-  }, [localChoice, runRegisteredSubmit]);
+    if (!handoffChoice) return;
+    void runRegisteredSubmit(() => persistGuestGoalChoice(handoffChoice), "handoff");
+  }, [handoffChoice, runRegisteredSubmit]);
 
   const handleRetry = useCallback(() => {
     if (rawOutcome.kind !== "error") return;
-    if (rawOutcome.target === "handoff" && localChoice) {
-      const choice = localChoice;
-      void runRegisteredSubmit(() => persistGuestGoalChoice(choice), "handoff");
+    if (rawOutcome.target === "handoff" && handoffChoice) {
+      void runRegisteredSubmit(() => persistGuestGoalChoice(handoffChoice), "handoff");
       return;
     }
     if (isAuthenticated) {
@@ -286,15 +318,21 @@ export function useGoalRouter(): UseGoalRouterResult {
     }
   }, [
     commitAsGuest,
+    handoffChoice,
     isAuthenticated,
-    localChoice,
     rawOutcome,
     runRegisteredSubmit,
     submitRegisteredCurrent,
   ]);
 
-  const decision: GoalDecision | null = isDraftComplete(draft)
-    ? decideGoal(toGoalAnswers(draft))
+  const rawDecision = isDraftComplete(draft) ? decideGoal(toGoalAnswers(draft)) : null;
+  const decision: GoalDecision | null = rawDecision
+    ? {
+        track: rawDecision.track,
+        weeklyStudyHours: rawDecision.weeklyStudyHours,
+        syllabusPreference: normalizeSyllabusPreference(rawDecision.syllabusPreference),
+        goalObjective: rawDecision.goalObjective,
+      }
     : null;
 
   const guestSavedMatch =
@@ -309,8 +347,7 @@ export function useGoalRouter(): UseGoalRouterResult {
     draft,
     decision,
     currentTrack: phaseGate?.track ?? null,
-    isAuthenticated,
-    localChoice,
+    handoffChoice,
     outcome,
     submitting,
     validationError,
