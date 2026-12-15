@@ -1,6 +1,6 @@
 ---
 purpose: "Story 30.2 — additive storage migration for goal-router state on the learner record, shared PhaseGate type fields, and OpenAPI for the phase-gate payload and proposed goal-router endpoints"
-status: in-progress
+status: completed
 last-verified: 2026-12-15
 type: story
 ---
@@ -36,23 +36,29 @@ story is **M1**, unblocked for implementation (Q4 and Q8 approved 2026-12-15).
 
 ## Acceptance Criteria
 
-- [ ] An additive nullable migration on `PhaseGate` adds the approved goal-router columns (Q4
+- [x] An additive nullable migration on `PhaseGate` adds the approved goal-router columns (Q4
       approved 2026-12-15, option A1): `weeklyStudyHours Int?`, `syllabusPreference String?`,
       `goalObjective String?`, plus optional raw answers `goalHorizon String?` and
       `handwritingTolerance String?`; `track` stays written only via
       `LearnerTrackService.setTrack(..., TRACK_SOURCES.GOAL_ROUTER)`. Hand-written SQL with a
       commented reversal. _Verify: `prisma validate` + schema/migration assertion test; migration
-      apply verified on the Neon dev branch._ **2026-12-15 (partial):** schema
-      (`apps/backend/prisma/schema.prisma:282-286`), hand-written migration
+      apply verified on the Neon dev branch._ **Verified against the Neon dev branch (2026-12-15):**
+      schema (`apps/backend/prisma/schema.prisma:282-286`), hand-written migration
       `20261215120000_add_goal_router_fields` (commented reversal) and the
       `goal-router-fields-migration.test.ts` assertion test landed; backend 84 files / 861 tests
-      passed. **Migration was not applied to Neon** — no authorized test DB (`.env.local` points at
-      the shared Neon dev branch); opt-in DB verification pending.
-- [ ] Existing rows keep valid defaults (nullable = null); `PhaseGate.track` is untouched; no `track`
+      passed. `npx prisma migrate status` reported 1 pending migration; under the owner direction
+      (2026-12-15) `npm run db:migrate:deploy --workspace=@mandarin/backend` exited 0 on the Neon
+      **dev** branch and a re-run of `prisma migrate status` exited 0 reporting the schema up to
+      date; `_prisma_migrations` shows `20261215120000_add_goal_router_fields` finished and not
+      rolled back.
+- [x] Existing rows keep valid defaults (nullable = null); `PhaseGate.track` is untouched; no `track`
       (or pedagogy) column is added to `User`; `LearnerProfile` is not revived. _Verify: row query on
-      the dev branch + schema review._ **2026-12-15 (partial):** nullable columns (no defaults),
-      `track`/`User` untouched and `LearnerProfile` not revived verified by schema/code review;
-      **dev-branch row query not run** (opt-in DB verification pending).
+      the dev branch + schema review._ **Verified against the Neon dev branch (2026-12-15):**
+      `information_schema.columns` shows all five new `PhaseGate` columns nullable with no default
+      (`weeklyStudyHours` integer, `syllabusPreference` / `goalObjective` / `goalHorizon` /
+      `handwritingTolerance` text) and `PhaseGate.track` still nullable text; all 6 existing
+      `PhaseGate` rows read null for every new column and `track` remains null on all 6; `User` has no
+      `track` column and no `LearnerProfile` table exists.
 - [x] The shared `PhaseGate` type fields (from 30.1) match the migrated columns; `isPhaseGate` is
       unchanged so existing fixtures stay valid. _Verify: typecheck + tests._ **2026-12-15:**
       verified — shared type optional fields match the five columns; `isPhaseGate` unchanged; root
@@ -94,11 +100,11 @@ story is **M1**, unblocked for implementation (Q4 and Q8 approved 2026-12-15).
 
 ## Implementation Status
 
-- **Status**: in-progress — schema, hand-written migration SQL, OpenAPI `PhaseGate` payload and
+- **Status**: completed — schema, hand-written migration SQL, OpenAPI `PhaseGate` payload and
   contract tests landed 2026-12-15 (backend 84 files / 861 tests passed; shared-types tsc and
-  backend typecheck/lint passed after fix `ed7210bd`); migration apply and existing-row check on
-  the Neon dev branch are pending (no authorized test DB — `.env.local` points at the shared Neon
-  dev branch); AC1/AC2 remain unticked for that reason
+  backend typecheck/lint passed after fix `ed7210bd`); migration apply and existing-row check
+  verified against the Neon dev branch 2026-12-15 (`prisma migrate deploy` exit 0, status up to
+  date, columns nullable, 6/6 existing rows null)
 - **PR**: TBD
 - **Merge Date**: TBD
 - **Key Commit**: 7c769956 — `feat(story-30-2): add goal-router PhaseGate migration and OpenAPI`
