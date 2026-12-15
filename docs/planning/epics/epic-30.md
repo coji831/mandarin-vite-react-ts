@@ -21,6 +21,17 @@ type: planning
 > [business requirements](../../business-requirements/epic-30-goal-based-router/README.md) ·
 > [implementation spec](../../issue-implementation/epic-30-goal-based-router/README.md).
 
+> **Scope transfer (recorded 2026-12-15) — Epic 30 closes on its M1 scope.** Owner-directed: the
+> blocked M2 scope moves to its natural owners so Epic 30 can close. Story 30.6 (preview-both-loops
+> real sample + provider seam) → **Epics 35 & 38** (Epic 35: the `LoopPreview` provider contract,
+> the read-only proposed `GET /v1/goal-router/preview` endpoint/wiring, the `standard_hsk` provider,
+> and the goal-router preview step consuming real providers; Epic 38: the `fast_casual` provider
+> against the same contract). Story 30.7 (post-gate flow wiring) → **Epic 29** (owner-approved Q10
+> C1 — UX sequencing only, no router guard). Story 30.8 completes here for the M1-delivered evidence
+> (the real-provider preview evidence is carried to Epics 35/38). AC3 is reworded below; the
+> original text is kept visible. Both moved stories are `status: deferred` in the BR/implementation
+> pack with their ACs unticked. See `## Scope transfer (recorded 2026-12-15)`.
+
 **Goal:** choose a track honestly. Three questions — objective, timeline, handwriting tolerance — set
 `track` and a weekly study-hour target, and the learner may preview both loops before committing,
 because the pack's own evidence base cannot say which track a given learner needs on day one.
@@ -43,10 +54,12 @@ because the pack's own evidence base cannot say which track a given learner need
   `apps/backend/src/config/hsk.ts:12-20`); Epic 46 consumes the per-learner preference, not the env
   flag.
 - **Preview both loops** — a short, honest sample of each pacing before the commitment, because the
-  shapes are inferences and the learner is the cheapest test of them. **AC3 is M2-gated on Epics
-  35/38 preview providers** (Epic 28 has no preview content; the loops are unbuilt); in M1 the
-  preview step renders an honest no-content state (`EmptyState`), never a fabricated sample. Preview
-  is read-only — only the explicit confirm CTA commits.
+  shapes are inferences and the learner is the cheapest test of them. In the M1 scope the preview
+  step renders an honest no-content state (`EmptyState` via the `useLoopPreviews` seam), never a
+  fabricated sample; preview is read-only — only the explicit confirm CTA commits. **Scope transfer
+  (recorded 2026-12-15):** the real sample of both loops from providers is carried to **Epics 35
+  (Standard provider + preview endpoint/wiring) and 38 (Fast Casual provider)**, with Story 30.6
+  (`deferred`). Epic 28 has no preview content; the loops are unbuilt.
 - **Writes** `track` and `weeklyStudyHours`; the switch history starts here. `weeklyStudyHours` has
   no storage or API today — it requires a new additive field and API. `track` is written only
   through `LearnerTrackService.setTrack(userId, track, TRACK_SOURCES.GOAL_ROUTER)` (the service
@@ -75,10 +88,14 @@ Mid-Size); adaptive profiling; any recommendation engine (there is none in v1 �
 2. "Not sure" routes to Standard HSK, is labelled as changeable, and writes that intent to the record
    (`goalObjective = "not_sure"` — field name approved Q11, 2026-12-15 — with
    `source = "goal_router"`).
-3. Preview mode renders a real sample of both loops and returns without writing `track`.
-   **M2-gated on Epics 35/38 preview providers** — no preview content source exists today; the
-   honest interim state is no fabricated preview. Preview-does-not-commit = read-only GET (no POST,
-   no `setTrack`, no history row) + explicit commit boundary.
+3. Preview mode is read-only and returns without writing `track` (honest `EmptyState` via the
+   `useLoopPreviews` seam in M1; no POST, no storage write). The real sample of both loops is carried
+   to Epics 35 (Standard provider + preview endpoint/wiring) and 38 (Fast Casual provider) — scope
+   transferred 2026-12-15. _(Original text, preserved for history: "Preview mode renders a real
+   sample of both loops and returns without writing `track`." — **M2-gated on Epics 35/38 preview
+   providers** — no preview content source exists today; the honest interim state is no fabricated
+   preview. Preview-does-not-commit = read-only GET (no POST, no `setTrack`, no history row) +
+   explicit commit boundary.)_
 4. The chosen track survives a session boundary, and the choice appears in the switch history.
    Asserted for registered learners (`LearnerTrackHistory` row with `source = "goal_router"`,
    `previousTrack = null`); guest evidence is session-local only (owner-approved Q5, 2026-12-15).
@@ -91,23 +108,32 @@ Mid-Size); adaptive profiling; any recommendation engine (there is none in v1 �
   `LearnerTrackService.setTrack(..., "goal_router")`; 30-4 guest and session-boundary semantics;
   30-5 wizard surface (`/learn/goal-router`, four steps, preview provider seam with an honest
   `EmptyState`).
-- **M2 — Blocked slice (real preview, post-gate wiring, verification):** 30-6 preview-both-loops
-  provider seam + real sample (blocked on Epics 35/38); 30-7 post-gate flow wiring (blocked on Story
-  29-6 `/learn/tone-gate` and real pass state 29-3/29-5, themselves blocked on 34 → 31 → Q11); 30-8
-  verification artifact (partially M1, fully M2).
+- **M2 — Blocked slice (real preview, post-gate wiring, verification) — scope transferred
+  2026-12-15:** 30-6 preview-both-loops provider seam + real sample → **Epics 35/38**; 30-7
+  post-gate flow wiring → **Epic 29**; 30-8 verification artifact completed here for the M1 scope.
 
 Slice 0 (30-0) — BR pack, implementation spec, design spec and these premise corrections — is
 completed 2026-12-15. Milestone slicing is owner-approved (Q8, 2026-12-15, option (a)): M1
 (30-1…30-5) is **unblocked for M1 implementation** and completed 2026-12-15 (30-5 after the AC9
-re-slice); M2 (30-6…30-8) remains blocked on Epics 35/38
-and Story 29-6 (and 29-3/29-5 → 34 → 31 → Q11). Epic close waits for M2.
+re-slice). **Scope transfer (recorded 2026-12-15):** the blocked M2 scope moved to its natural
+owners — 30-6 → Epics 35/38, 30-7 → Epic 29 — and 30-8 completed for the M1 evidence, so Epic 30
+closes on its M1 scope.
 
 **Status (2026-12-15):** M1 complete — 30-0…30-5 `completed` (30-2 migration and 30-3/30-4 DB
 integration tests verified against the Neon dev branch 2026-12-15; 30-5 `completed` 2026-12-15
 after the AC9 re-slice — the M2 preview content and `/learn/tone-gate` link are owned by Stories
-30.6 and 30.7); 30-6…30-8 `planned`/blocked. Epic AC2/AC4 DB-verified; epic AC3 still M2-gated.
-**Epic 30 is NOT CLOSED** — close waits for M2 (Epics 35/38 preview providers and Story 29-6 / real
-pass state from 29-3/29-5 → 34 → 31 → Q11).
+30.6 and 30.7). Epic AC1/AC2/AC4 verified 2026-12-15; Epic AC3 verified for its M1 read-only
+preview scope, the real-sample scope transferred to Epics 35/38 (2026-12-15). 30-8 `completed`
+2026-12-15 (M1 verification artifact); 30-6 and 30-7 `deferred` — moved to Epics 35/38 and Epic 29
+(recorded 2026-12-15).
+
+**Epic close (recorded 2026-12-15):** **CLOSED 2026-12-15** — all 4 ACs verified for the delivered
+scope (AC1/AC2/AC4 2026-12-15, AC3 M1 read-only preview verified + real-sample scope transferred;
+30-0…30-5, 30-8 completed; 30-6/30-7 deferred/moved); Tier 2 gates recorded; pre-existing reds
+KF-006 (`design-audit` full baseline 271/394/665) and KF-009 (`check:load` Gate 17); the design-gate
+post-implementation browser capture of `/learn/goal-router` was **not captured** (recorded as a
+known limitation/close note — no capture claimed). The earlier Phase 5 "NOT CLOSED" record below is
+preserved as history. Planning status stays `ratified`.
 
 **Re-slice note (2026-12-15).** Story 30.5's AC9 originally bundled M2 work that cannot be completed
 in that story (blocked on Epics 35/38 and Story 29-6) even though those additions were already
@@ -128,7 +154,8 @@ the 2026-12-15 re-slice; 30-6 blocked on Epics 35/38 preview providers; 30-7 blo
 → 34 → 31 → Q11; 30-8 planned, partially M1; Epic AC3 M2-gated) are recorded in the
 [implementation README](../../issue-implementation/epic-30-goal-based-router/README.md#phase-5-close--blocked-2026-12-15).
 Carry-forward is recorded in `## Incoming from Epic 30 (recorded 2026-12-15)` in `epic-35.md`,
-`epic-38.md`, `epic-40.md`, `epic-41.md` and `epic-37.md`. Planning status stays `ratified`.
+`epic-38.md`, `epic-40.md`, `epic-41.md` and `epic-37.md` (plus `epic-29.md` after the 2026-12-15
+scope transfer). Planning status stays `ratified`.
 
 **UI scope:** `UI: wizard archetype (three questions + preview/confirm, "Step N of 4") — resolved by the design brief; no spine change, no new component.`
 `wizard` archetype, `focus` mode, measure `wizard` (720px), route `/learn/goal-router` (owner-approved
@@ -146,19 +173,50 @@ in the [design spec](../../issue-implementation/epic-30-goal-based-router/design
 `LearnerTrackService.setTrack` exported from `ProgressionModule`. Epic 28 carries **no** preview
 content (`UI: none`) — the "needs 28 (preview content)" premise is withdrawn. **29** is post-gate
 sequencing, not authorization: the router is not guarded (BM-3's lock applies to track-specific
-study queues only); wiring the gate ↔ router navigation is M2 on Story 29-6 (`/learn/tone-gate`,
-planned) and real pass state from 29-3/29-5 (blocked on 34 → 31 → Q11). **35/38** own the real
-preview content (AC3, M2). **37** consumes `weeklyStudyHours` (configurable, default 2 h —
+study queues only); the gate ↔ router navigation wiring (formerly Story 30.7, `deferred`) was
+**moved to Epic 29** on 2026-12-15 and is recorded in `## Incoming from Epic 30 (recorded
+2026-12-15)` there. **35/38** own the real preview content (AC3) — **moved to Epics 35/38** with
+Story 30.6 on 2026-12-15 (recorded in their `## Incoming from Epic 30 (recorded 2026-12-15)`
+sections). **37** consumes `weeklyStudyHours` (configurable, default 2 h —
 `docs/planning/epics/epic-37.md:39,44`). **Blocks:** 35, 37, 38 read `track`; 40 and 41 branch on
 it. Cross-reference note (premise correction 11, resolved 2026-12-15): the dependency lines in
 `epic-35.md`, `epic-38.md`, `epic-40.md` and `epic-41.md` did not list 30 (only `epic-37.md:44`
 does); `## Incoming from Epic 30 (recorded 2026-12-15)` cross-reference sections were recorded in
-all four receiving epics (the dependency lines themselves were left unchanged).
+all four receiving epics (the dependency lines themselves were left unchanged), and the Epic 29
+incoming section was added 2026-12-15 with the moved 30.7 scope.
 
 **Close criteria:** story docs + impls; goal-router wizard surface (shared-component stories only,
 no page/feature story; surface state matrix via RTL integration + a11y; no spine `Stepper`);
 Tier 1 + Tier 2; verification artifact with the full 36-row decision matrix (30 `standard_hsk`,
-6 `fast_casual`) and the preview-does-not-commit test. Epic close waits for M2.
+6 `fast_casual`) and the preview-does-not-commit test (M1 read-only preview evidence; the
+real-provider preview scope moved to Epics 35/38, 2026-12-15). **Met 2026-12-15 for the delivered
+scope** — epic closed.
+
+## Scope transfer (recorded 2026-12-15)
+
+Owner instruction (2026-12-15): "move the scope to a better home (other epic), so we can close epic
+30". Epic 30 closes on its M1 scope (30-0…30-5, 30-8); the blocked M2 scope moved to its natural
+owners:
+
+- **Story 30.6 (preview-both-loops real sample + provider seam) → Epics 35 & 38** (`deferred` in
+  the Epic 30 pack; ACs unticked with a pointer). **Epic 35** owns the `LoopPreview` provider
+  contract, the read-only proposed `GET /v1/goal-router/preview` endpoint/wiring, the `standard_hsk`
+  provider, and the goal-router preview step consuming real providers (replacing the M1
+  `useLoopPreviews` null seam). **Epic 38** owns the `fast_casual` provider against the same
+  contract. Moved scope + AC summary recorded in `## Incoming from Epic 30 (recorded 2026-12-15)`
+  in `docs/planning/epics/epic-35.md` and `docs/planning/epics/epic-38.md`.
+- **Story 30.7 (post-gate flow wiring) → Epic 29** (`deferred` in the Epic 30 pack; ACs unticked
+  with a pointer). Owner-approved Q10 C1 (2026-12-15) — UX sequencing only, no router guard: the
+  gate pass CTA links to `/learn/goal-router` when `track` is null; the router links to
+  `/learn/tone-gate` when unpassed once Story 29-6 lands; `GET /v1/tone-gate/status`
+  (`toneGateStatus: "/v1/tone-gate/status"`, `ROUTE_PATTERNS:37`) read; no new route; no redirect
+  loops; blocked on 29-6 and 29-3/29-5 → 34 → 31 → Q11. Recorded in
+  `## Incoming from Epic 30 (recorded 2026-12-15)` in `docs/planning/epics/epic-29.md` and
+  cross-referenced in the Story 29.6 BR + implementation docs.
+- **Story 30.8 (Epic 30 verification artifact) completed here** for the M1-delivered evidence
+  (ACs re-scoped 2026-12-15; real-provider preview evidence carried to Epics 35/38). The record is
+  [`story-30-8-epic-30-verification-artifact.md`](../../issue-implementation/epic-30-goal-based-router/story-30-8-epic-30-verification-artifact.md).
+- **Epic AC3 amended 2026-12-15** to the M1 read-only preview scope (original text kept visible).
 
 **Owner-approved decisions (12, APPROVED 2026-12-15 — owner: "approve with the recommendation";
 owner approved the architect's recommended default on every item):** (Q1) decision matrix as

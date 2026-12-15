@@ -1,6 +1,6 @@
 ---
-purpose: "Implementation spec for story 30.7 — post-gate flow wiring: router links to /learn/tone-gate when unpassed, gate pass CTA links to the router, status from GET /v1/tone-gate/status, no guard on the router; blocked on Story 29-6"
-status: planned
+purpose: "Implementation spec for story 30.7 — post-gate flow wiring: router links to /learn/tone-gate when unpassed, gate pass CTA links to the router, status from GET /v1/tone-gate/status, no guard on the router — deferred, moved to Epic 29 (recorded 2026-12-15)"
+status: deferred
 last-verified: 2026-12-15
 type: story
 ---
@@ -9,10 +9,13 @@ type: story
 
 > **BR Reference:** [`docs/business-requirements/epic-30-goal-based-router/story-30-7-post-gate-flow-wiring.md`](../../business-requirements/epic-30-goal-based-router/story-30-7-post-gate-flow-wiring.md)
 > **Last Updated:** December 15, 2026
-> **Status:** planned — M2; blocked on Story 29-6 (and 29-3/29-5 → 34 → 31 → Q11); Q10 approved
-> 2026-12-15 (option C1 — UX sequencing only, no router guard); M2 remains blocked (Q8). Owns the
-> M2 `/learn/tone-gate` link + no-guard clause formerly bundled in Story 30.5 AC9 (re-slice
-> 2026-12-15; AC1/AC3) — no AC ticked.
+> **Status:** deferred — moved to Epic 29 (recorded 2026-12-15) when Epic 30 closed its M1 scope;
+> previously `planned` (M2; blocked on Story 29-6 and 29-3/29-5 → 34 → 31 → Q11). Q10 approved
+> 2026-12-15 (option C1 — UX sequencing only, no router guard); M2 remained blocked (Q8). Carries
+> the M2 `/learn/tone-gate` link + no-guard clause formerly bundled in Story 30.5 AC9 (re-slice
+> 2026-12-15; AC1/AC3) — no AC ticked by Epic 30. Moved scope recorded in
+> `## Incoming from Epic 30 (recorded 2026-12-15)` in `docs/planning/epics/epic-29.md` and
+> cross-referenced in the Story 29.6 docs.
 
 ## Technical Scope
 
@@ -28,7 +31,8 @@ formerly bundled into Story 30.5 AC9 is owned by this story — AC1 (router link
 and AC3 (the router is not guarded). Story 30.5 is `completed` 2026-12-15 with AC9 refined to its
 verified M1-scope guarantee (no guard, no `/learn/tone-gate` link in M1); see the BR
 [`story-30-5-goal-router-wizard-surface.md`](../../business-requirements/epic-30-goal-based-router/story-30-5-goal-router-wizard-surface.md).
-Status stays `planned` and no AC is ticked.
+**Deferred — moved to Epic 29 (recorded 2026-12-15):** owner-directed scope transfer so Epic 30 can
+close on its M1 scope; no AC is ticked by Epic 30.
 
 Measured 2026-12-15: `ROUTE_PATTERNS` has `toneGateStatus: "/v1/tone-gate/status"` (`:37`, GET),
 `toneGateDrills: "/v1/tone-gate/drills"` (`:36`, GET) and `goalRouterDecisions:
@@ -90,7 +94,7 @@ is narrow); the wiring waits for Story 29-6 and real pass state (29-3/29-5 → 3
 
 ## Testing Implementation
 
-Planned verification (M2 not run — story is `planned`, blocked on Story 29-6):
+Planned verification (M2 not run — story is `deferred`, moved to Epic 29 2026-12-15):
 
 | Check                                                           | Result                                                                                                                                                       |
 | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |

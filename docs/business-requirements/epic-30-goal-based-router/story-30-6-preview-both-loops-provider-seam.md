@@ -1,6 +1,6 @@
 ---
-purpose: "Story 30.6 — the preview-both-loops provider seam and real sample: LoopPreview contract, proposed GET /v1/goal-router/preview, Epic 35/38 providers, preview-does-not-commit tests; AC3, blocked on Epics 35/38"
-status: planned
+purpose: "Story 30.6 — the preview-both-loops provider seam and real sample: LoopPreview contract, proposed GET /v1/goal-router/preview, Epic 35/38 providers, preview-does-not-commit tests; AC3 — deferred, moved to Epics 35/38 (recorded 2026-12-15)"
+status: deferred
 last-verified: 2026-12-15
 type: story
 ---
@@ -41,10 +41,21 @@ real sample of both loops from the providers; when a provider returns null the s
 honest `EmptyState`, never a fabricated sample"). Story 30.5 was marked `completed` 2026-12-15 with
 AC9 refined to its verified M1-scope guarantee (no router guard, no `/learn/tone-gate` link), and
 cross-links here; see
-[Story 30.5](story-30-5-goal-router-wizard-surface.md). Status stays `planned` — blocked on Epics
-35/38; no AC is ticked.
+[Story 30.5](story-30-5-goal-router-wizard-surface.md).
+
+**Deferred — moved to Epics 35/38 (recorded 2026-12-15).** Owner-directed scope transfer so Epic 30
+can close on its M1 scope: this story's work is owned by **Epic 35** (the `LoopPreview` provider
+contract, the read-only proposed `GET /v1/goal-router/preview` endpoint/wiring, the `standard_hsk`
+provider, and the goal-router preview step consuming real providers — replacing the M1
+`useLoopPreviews` null seam) and **Epic 38** (the `fast_casual` provider against the same contract).
+The moved scope and its AC summary are recorded in `## Incoming from Epic 30 (recorded 2026-12-15)`
+in `docs/planning/epics/epic-35.md` and `docs/planning/epics/epic-38.md`. Status is `deferred`; the
+ACs below stay unticked and are not owned by Epic 30.
 
 ## Acceptance Criteria
+
+> **Deferred — moved to Epics 35/38 (recorded 2026-12-15).** All ACs below are unticked; see the
+> Epic 35 and Epic 38 incoming sections for the moved scope and AC summary.
 
 - [ ] Contract types define `LoopPreview` (track, title, summary, composition bands, sample items)
       and Epics 35/38 each expose a read-only preview provider; Epic 30 consumes them without
@@ -87,12 +98,13 @@ cross-links here; see
 
 ## Implementation Status
 
-- **Status**: planned — M2; blocked on Epics 35/38 exposing preview providers. M1 landed 2026-12-15
-  (30-0…30-5 completed — 30-2…30-4 DB-verified on the Neon dev branch 2026-12-15; 30-5 `completed`
-  after the 2026-12-15 re-slice); the
-  frontend seam `useLoopPreviews` exists and returns both previews as `null` (honest `EmptyState`);
-  no preview endpoint exists. The former 30-5 AC9 M2 preview clause is owned here (AC3; re-slice
-  2026-12-15) — not ticked.
+- **Status**: deferred — moved to Epics 35/38 (recorded 2026-12-15) when Epic 30 closed its M1
+  scope. Before the move the story was `planned` (M2; blocked on Epics 35/38 exposing preview
+  providers). M1 landed 2026-12-15 (30-0…30-5 completed — 30-2…30-4 DB-verified on the Neon dev
+  branch 2026-12-15; 30-5 `completed` after the 2026-12-15 re-slice); the frontend seam
+  `useLoopPreviews` exists and returns both previews as `null` (honest `EmptyState`); no preview
+  endpoint exists. The former 30-5 AC9 M2 preview clause is carried with this story (AC3) — not
+  ticked by Epic 30.
 - **PR**: TBD
 - **Merge Date**: TBD
 - **Key Commit**: TBD

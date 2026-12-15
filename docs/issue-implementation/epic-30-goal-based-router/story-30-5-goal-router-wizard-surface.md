@@ -289,9 +289,11 @@ Verification (2026-12-15):
   30-2…30-4 `completed` and DB-verified on the Neon dev branch 2026-12-15 (`goal-router.test.ts`
   4/4). **Phase 5 close-readiness (2026-12-15, HEAD `5e98b7cd`; before the re-slice): NOT CLOSED** —
   Tier 2 green except pre-existing Gate 17 `check:load` and the KF-006 design-audit baseline; AC3
-  M2-gated and 30-6…30-8 blocked on Epics 35/38 and Story 29-6, so Epic 30 still does not close.
-  See the epic implementation README `## Phase 5 close — blocked (2026-12-15)` and the 2026-12-15
-  re-slice record.
+  M2-gated and 30-6…30-8 blocked on Epics 35/38 and Story 29-6, so Epic 30 still did not close at
+  that pass. See the epic implementation README `## Phase 5 close — blocked (2026-12-15)` and the
+  2026-12-15 re-slice record. **Epic close (2026-12-15, later):** owner-directed scope transfer
+  (30.6 → Epics 35/38; 30.7 → Epic 29; 30.8 completed for the M1 evidence) → Epic 30 closed; see the
+  implementation README `## Epic close — 2026-12-15`.
 - **PR**: TBD
 - **Merge Date**: TBD
 - **Key Commit**: 1c384706 — `feat(story-30-5): add goal-router wizard surface`

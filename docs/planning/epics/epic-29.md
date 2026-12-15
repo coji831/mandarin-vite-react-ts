@@ -1,7 +1,7 @@
 ---
 purpose: "Shared Pinyin & tone gate — the onboarding foundation that both tracks pass through, scored on isolated tone pairs. Carries MVP-04 and BM-3."
 status: ratified
-last-verified: 2026-12-14
+last-verified: 2026-12-15
 type: planning
 ---
 
@@ -96,6 +96,28 @@ owns the 20-item minimal-pair dataset (Epic 28 never built it). **Blocks:** 30, 
 **Close criteria:** story docs + impls; gate wizard surface (shared-component stories only; surface
 state matrix via RTL integration + a11y); Tier 1 + Tier 2; verification artifact with the gate-open/closed
 matrix, the guest quota evidence, and the BM-3 doc assertion.
+
+## Incoming from Epic 30 (recorded 2026-12-15)
+
+- **Scope moved from Epic 30 (2026-12-15).** Story 30.7 (post-gate flow wiring) was moved here when
+  Epic 30 closed its M1 scope (Story 30.7 is `deferred` in the Epic 30 pack). Owner-approved wording
+  (Q10, option C1, 2026-12-15): UX sequencing only — no router guard. Story 30.7 AC summary carried
+  here: (1) when Story 29-6 lands `/learn/tone-gate`, the gate pass CTA links to
+  `/learn/goal-router` when `track` is null, and the router surface links to `/learn/tone-gate`
+  when the gate is unpassed; (2) gate pass state is read from the existing
+  `GET /v1/tone-gate/status` (`toneGateStatus: "/v1/tone-gate/status"`, `ROUTE_PATTERNS:37`) when
+  needed — no new route is invented; (3) the router is not guarded and does not redirect on
+  `toneGatePassed` (`RequireToneGateGuard` stays on Epics 35/38 study queues only); (4) no redirect
+  loops and no automatic first-run redirect added to login/register; (5) dependency truth recorded —
+  blocked on Story 29-6 (`/learn/tone-gate`, planned) and real pass state from 29-3/29-5, themselves
+  blocked on 34 → 31 → Q11.
+- **Cross-reference in Story 29.6 (recorded 2026-12-15).** The gate surface links to
+  `/learn/goal-router` when `track` is null, and the router links back to `/learn/tone-gate` when
+  unpassed — recorded in the Story 29.6 BR and implementation docs (moved from Epic 30 Story 30.7,
+  2026-12-15). Story 29.6 stays `planned`; no 29-6 AC is ticked.
+- **No router guard on Epic 30's side.** Epic 30's `/learn/goal-router` renders unguarded and has no
+  `/learn/tone-gate` link in M1 (verified 2026-12-15, Story 30.5); `RequireToneGateGuard` remains on
+  Epics 35/38 track-specific study queues only.
 
 ---
 
