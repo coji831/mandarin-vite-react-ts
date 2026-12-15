@@ -53,7 +53,9 @@ because the pack's own evidence base cannot say which track a given learner need
   defaults `source` to `"manual"`, so the router must pass `"goal_router"`;
   `LearnerTrackService.ts:38-51`); `LearnerTrackHistory` already exists from Epic 27, so the switch
   history _starts_ with this epic's first write. `GET /v1/progression/phase-gate` already returns
-  `track` undocumented (OpenAPI 200 is a bare `type: object`, `openapi.yaml:637-638`).
+  `track`, now documented in Story 30-2 as the `PhaseGate` schema
+  (`apps/backend/src/shared/docs/openapi.yaml:141`, GET/PUT refs `:835`/`:868`, path `:820`; the
+  pre-M1 baseline was a bare `type: object` at `:637-638`, now the `/v1/auth/logout` schema).
 - **Changeable later**: the router is the first switch, not a permanent verdict. **Owner decision
   Q6 — APPROVED (2026-12-15, owner approved the recommended default):** Epic 41's bridge is
   unidirectional in v1 (Fast Casual → Standard HSK; the reverse is the post-v1 reverse bridge,
@@ -170,9 +172,12 @@ no Epic 30 story blocked, carried as a one-line BR-time note. The full record is
   (`apps/backend/src/modules/progression/nest/progression.module.ts:59`), not from the `progression`
   module barrel (`apps/backend/src/modules/progression/index.ts:20-21`).
 - `GET /v1/progression/phase-gate` already returns the full `PhaseGate` row (including `track`) and
-  is undocumented in OpenAPI (`apps/backend/src/shared/docs/openapi.yaml:637-638` is a bare
-  `type: object`); the shared `PhaseGate.track` is an optional untyped `string?`
-  (`packages/shared-types/src/index.ts:20`).
+  at recording time (2026-12-13) was undocumented in OpenAPI — the 200 schema was a bare
+  `type: object` at `apps/backend/src/shared/docs/openapi.yaml:637-638` (that range is now the
+  `/v1/auth/logout` response schema). Story 30-2 documented it as the `PhaseGate` schema at `:141`,
+  with GET/PUT refs at `:835`/`:868` (path `:820`); the shared `PhaseGate.track` recorded as an
+  optional untyped `string?` (`packages/shared-types/src/index.ts:20`) is now
+  `LearningTrack | null` (`:62`).
 
 ## Incoming from Epic 29 (recorded 2026-12-14)
 
