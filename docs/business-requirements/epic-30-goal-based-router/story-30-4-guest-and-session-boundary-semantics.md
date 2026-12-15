@@ -32,6 +32,14 @@ was not chosen. Registered learners read the chosen track from the existing
 `GET /v1/progression/phase-gate` via `usePhaseGate` — no second fetch. This story is **M1**,
 unblocked for implementation (Q5 and Q8 approved 2026-12-15).
 
+**Fix pass (2026-12-15, `b00fa4d5`):** the authenticated handoff is offered only while the current
+draft still matches the device-local guest choice; edited answers commit as a normal registered
+write. `pinyinpal.goalRouter.v1` is cleared after **any** successful server write (handoff or normal
+registered commit). An authenticated return with a matching local choice lands directly on step 4.
+`GuestUpsell` now forwards optional router `state` (registry description updated) and the
+goal-router register CTA passes `{ from: "/learn/goal-router" }`. `normalizeSyllabusPreference`
+narrows the shared-constants string to the closed `GoalSyllabusPreference` union.
+
 ## Acceptance Criteria
 
 - [x] Guests can complete the three questions and view the preview (read-only) and commit
@@ -49,9 +57,14 @@ unblocked for implementation (Q5 and Q8 approved 2026-12-15).
 - [x] On sign-in/register, a local guest choice offers to persist through the router submit; the
       server is authoritative; the local value is cleared after successful persistence. _Verify:
       integration test._ **2026-12-15:** verified — `persistGuestGoalChoice` clears the local key
-      only after a successful `POST /v1/goal-router/decisions` (keeps it on failure);
-      `goalRouterService.test.ts` + wizard RTL handoff test (failure keeps key, retry succeeds and
-      clears it).
+      only after a successful `POST /v1/goal-router/decisions` (keeps it on failure); the
+      authenticated handoff is offered only while the draft still matches the device-local choice
+      (edited answers commit as a normal registered write); `pinyinpal.goalRouter.v1` is cleared
+      after **any** successful server write; an authenticated return with a matching local choice
+      lands directly on step 4; `GuestUpsell` forwards optional router `state` and the goal-router
+      register CTA passes `{ from: "/learn/goal-router" }` (fix `b00fa4d5`). Verified by
+      `goalRouterService.test.ts`, `useGoalRouter.test.tsx`, wizard RTL handoff/edit/return tests,
+      `GuestUpsell.test.tsx` and `RegisterPage.test.tsx`.
 - [x] Registered learners read the chosen track from `GET /v1/progression/phase-gate` via
       `usePhaseGate`; no second fetch is added. _Verify: hook/service test._ **2026-12-15:** verified
       — `usePhaseGate.test.tsx` asserts the goal-router fields are exposed with a single fetch;
@@ -61,7 +74,8 @@ unblocked for implementation (Q5 and Q8 approved 2026-12-15).
       (Q5 approved 2026-12-15). _Verify: DB integration test (opt-in `RUN_DB_WRITE_TESTS=1`) + RTL._
       **2026-12-15 (partial):** guest RTL evidence verified; the registered-learner DB evidence
       (`apps/backend/tests/integration/goal-router.test.ts`) was **not executed** — no authorized
-      test DB (`.env.local` points at the shared Neon dev branch).
+      test DB (`.env.local` points at the shared Neon dev branch); the migration is also not
+      applied to Neon. AC4 stays unticked.
 
 ## Business Rules
 
@@ -88,9 +102,11 @@ unblocked for implementation (Q5 and Q8 approved 2026-12-15).
 ## Implementation Status
 
 - **Status**: in-progress — guest storage, handoff service, types and copy landed 2026-12-15
-  (`e4a73209`); guest/handoff/read-path tests pass (frontend full suite 167 files / 1266 tests
-  passed); AC5's registered DB evidence pending (opt-in integration test not executed — no
-  authorized test DB; `.env.local` points at the shared Neon dev branch)
+  (`e4a73209`); handoff gating, auth return path and key-clear semantics fixed 2026-12-15
+  (`b00fa4d5`); guest/handoff/read-path tests pass (targeted 8 files / 53 tests; frontend full suite
+  169 files / 1274 tests passed); AC4's registered DB evidence pending (opt-in integration test not
+  executed — no authorized test DB; `.env.local` points at the shared Neon dev branch)
 - **PR**: TBD
 - **Merge Date**: TBD
 - **Key Commit**: e4a73209 — `feat(story-30-4): add goal-router guest storage and handoff semantics`
+  (fix: `b00fa4d5` — `fix(story-30-4): gate handoff on draft and keep auth return path`)

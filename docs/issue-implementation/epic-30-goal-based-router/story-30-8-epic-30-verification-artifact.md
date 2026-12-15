@@ -76,10 +76,10 @@ real Epic 35/38 preview providers exist; the artifact must not claim a pass befo
 
 Planned verification (story is `planned`; no artifact written yet — M1 evidence sources exist):
 
-| Check                                                | Result                                                                                                                        |
-| ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| 36-row matrix evidence (AC1)                         | source test passed (shared constants 5 files / 42 tests); artifact not yet written (30.8 planned)                             |
-| Preview-does-not-commit evidence (AC3)               | M1 RTL no-POST/no-write path passes; real-preview evidence blocked on Epics 35/38 / 30.6                                      |
-| Session/history + not-sure intent evidence (AC2/AC4) | not-sure RTL/unit evidence passes; DB history evidence pending — opt-in integration test not executed (no authorized test DB) |
-| Guest semantics + a11y/RTL evidence                  | sources pass in M1 (frontend 167 files / 1266 tests, `pages.a11y`); artifact not yet written                                  |
-| Premise-correction doc check                         | not run (planned; 30-0 completed 2026-12-15)                                                                                  |
+| Check                                                | Result                                                                                                                                                                                       |
+| ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 36-row matrix evidence (AC1)                         | source test passed (shared constants 5 files / 42 tests); artifact not yet written (30.8 planned)                                                                                            |
+| Preview-does-not-commit evidence (AC3)               | M1 RTL no-POST/no-write path passes; real-preview evidence blocked on Epics 35/38 / 30.6                                                                                                     |
+| Session/history + not-sure intent evidence (AC2/AC4) | not-sure RTL/unit evidence passes; DB history evidence pending — opt-in integration test not executed (no authorized test DB)                                                                |
+| Guest semantics + a11y/RTL evidence                  | sources pass in M1 after the fix pass (targeted 8 files / 53 tests; frontend full suite 169 files / 1274 tests, `pages.a11y`); artifact not yet written; design-gate browser capture pending |
+| Premise-correction doc check                         | not run (planned; 30-0 completed 2026-12-15)                                                                                                                                                 |

@@ -11,7 +11,9 @@ type: story
 > **Last Updated:** December 15, 2026
 > **Status:** completed — implementation landed 2026-12-15 (`610cd825`); 36-row table test (30
 > `standard_hsk`, 6 `fast_casual`), rule/validation tests and shared types verified; shared-constants
-> suite 5 files / 42 tests passed; root typecheck passed
+> suite 5 files / 42 tests passed; shared types narrowed to closed unions in fix `ed7210bd`;
+> shared-types tsc, backend typecheck/lint and backend unit 84 files / 861 tests passed; root
+> typecheck passed
 
 ## Technical Scope
 
@@ -42,7 +44,9 @@ exports `HSK_SYLLABUSES` and `DEFAULT_HSK_SYLLABUS`. `goal-router.js` imports `L
 - `packages/shared-types/src/index.ts` — update: `LearningTrack`, `GoalObjective`, `GoalHorizon`,
   `HandwritingTolerance`, `GoalAnswers`, `GoalDecision`, `GoalDecisionResponse`, and optional
   `PhaseGate` fields (`weeklyStudyHours?`, `syllabusPreference?`, `goalObjective?`,
-  `goalHorizon?`, `handwritingTolerance?`); `isPhaseGate` unchanged
+  `goalHorizon?`, `handwritingTolerance?`); `isPhaseGate` unchanged. Fix `ed7210bd` adds
+  `GoalSyllabusPreference = "2025"` and narrows `syllabusPreference` on `GoalAnswers`,
+  `GoalDecision` and `PhaseGate` to that union.
 
 ## Implementation Details
 
@@ -125,21 +129,25 @@ the modelled `"2025"` exists; no second copy exists in component/service code.
 
 Verification (2026-12-15):
 
-| Check                                                             | Result                                                                 |
-| ----------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| `npm test --workspace=@mandarin/shared-constants`                 | 5 files / 42 tests passed, exit 0 (includes `goal-router.test.js`)     |
-| Exhaustive 36-row table test (30 `standard_hsk`, 6 `fast_casual`) | pass — all 36 rows + determinism across the full 3 × 4 × 3 space       |
-| Not-sure rule + syllabus gating tests                             | pass — not_sure → standard_hsk + intent; only `"2025"`; null otherwise |
-| Validation negative tests                                         | pass — unknown/missing values and non-certification syllabus rejected  |
-| Barrel re-export + typecheck with the extended shared types       | pass — re-export test; root `npm run typecheck` passed (engineer gate) |
+| Check                                                             | Result                                                                                               |
+| ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `npm test --workspace=@mandarin/shared-constants`                 | 5 files / 42 tests passed, exit 0 (includes `goal-router.test.js`)                                   |
+| Exhaustive 36-row table test (30 `standard_hsk`, 6 `fast_casual`) | pass — all 36 rows + determinism across the full 3 × 4 × 3 space                                     |
+| Not-sure rule + syllabus gating tests                             | pass — not_sure → standard_hsk + intent; only `"2025"`; null otherwise                               |
+| Validation negative tests                                         | pass — unknown/missing values and non-certification syllabus rejected                                |
+| Barrel re-export + typecheck with the extended shared types       | pass — re-export test; root `npm run typecheck` passed; shared-types tsc passed after fix `ed7210bd` |
+| Backend gates after fix (`ed7210bd`, 2026-12-15)                  | shared-types tsc passed; backend typecheck/lint passed; backend unit 84 files / 861 tests passed     |
 
 ## Implementation Status
 
 - **Status**: completed — implementation landed 2026-12-15; all six ACs verified by code + tests
-  (shared-constants suite 5 files / 42 tests passed; root typecheck passed)
+  (shared-constants suite 5 files / 42 tests passed; shared-types tsc, backend typecheck/lint and
+  backend unit 84 files / 861 tests passed after fix `ed7210bd`; root typecheck passed)
 - **PR**: TBD
 - **Merge Date**: TBD
 - **Key Commit**: 610cd825 — `feat(story-30-1): add goal-router decision matrix and shared types`
+  (types tightened in fix `ed7210bd` — `fix(story-30-3): tighten goal-router types and remove dead
+export`; frontend narrowing in fix `b00fa4d5`)
 
 > **Note:** PR / Merge Date stay literal `TBD` until the epic ships as one PR; Key Commit is backfilled
 > from git history.

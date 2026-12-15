@@ -37,7 +37,8 @@ through `LearnerTrackService.setTrack` with `source = "goal_router"`, guest/sess
   `ProgressionModule` at `nest/progression.module.ts:59` and from `progression/index.ts:24-25`).
   Epic 28 carries no preview content (`UI: none`), Epics 35/38 are unbuilt, and Story 29-6
   (`/learn/tone-gate`) is `planned`. M1 commits: `610cd825` (30-1), `7c769956` (30-2), `49989efd`
-  (30-3), `e4a73209` (30-4), `1c384706` (30-5).
+  (30-3), `e4a73209` (30-4), `1c384706` (30-5); M1 review fix commits: `ed7210bd` (30-3),
+  `b00fa4d5` (30-4), `f5582d20` (30-5).
 - **Measured tree (2026-12-15, after M1).** `apps/backend/src/modules/` has **17** modules including
   `goal-router`; `apps/frontend/src/features/` has **16** features including `goal-router`.
   `ROUTE_PATTERNS` has `goalRouterDecisions: "/v1/goal-router/decisions"` (`:38`, POST) — no preview
@@ -68,17 +69,20 @@ TRACK_SOURCES.MANUAL, goalProfile?)` defaults `source` to `"manual"` (`:42`); `G
   `provenance: none`, route `/learn/goal-router` (owner-approved Q7, separate settings card
   deferred). All 12 owner decisions are APPROVED 2026-12-15 (owner: "approve with the
   recommendation"; design spec §11); no open owner decision remains.
-- **M1 verification summary (reported by engineers, 2026-12-15).** Shared constants 5 files / 42
-  tests passed; backend full unit 84 files / 861 tests passed; backend typecheck/lint/build passed;
-  root typecheck passed; frontend build passed; frontend full suite 167 files / 1266 tests passed;
-  `format:check` passed; `design:lint` passed (0 findings); `design-audit:foundation` PASS;
-  `design-audit` 271 errors / 394 warnings / 665 findings identical to pre-change baseline (0 new);
-  `check:page-inventory` PASS (21 entries, 19 conforms, 2 existing diverges);
-  `check:registry-stories` PASS (39 shared components); `check:module-boundaries` PASS;
-  `check:dead-css` PASS; `check:commit-message` 4/4 at the backend step. **Skipped honestly:** DB
-  migration not applied to Neon; `tests/integration/goal-router.test.ts` not executed (no authorized
-  test DB; `.env.local` points at shared Neon dev branch); `test-storybook` not run (no shared
-  component/story changes).
+- **M1 verification summary (reported by engineers after the 2026-12-15 fix pass).** Shared
+  constants 5 files / 42 tests passed; shared-types tsc passed; backend typecheck/lint passed;
+  backend full unit 84 files / 861 tests passed; frontend targeted tests 8 files / 53 tests passed;
+  frontend full suite 169 files / 1274 tests passed; frontend build passed; eslint on touched files
+  reported 0; `format:check` passed; `design:lint` passed (0 findings); `design-audit:foundation`
+  PASS; `design-audit` full run 271 errors / 394 warnings / 665 findings identical to the
+  pre-existing baseline (no goal-router findings; pre-existing `GuestUpsell` heading warning at line
+  45); `check:page-inventory` PASS (21 entries, 19 conforms, 2 existing diverges);
+  `check:module-boundaries` PASS; `check:registry-stories` PASS (39 shared components).
+  **Skipped honestly:** DB migration not applied to Neon;
+  `tests/integration/goal-router.test.ts` not executed (no authorized test DB; `.env.local` points
+  at shared Neon dev branch); `test-storybook` not run (no shared component/story changes);
+  design-gate post-implementation browser capture of `/learn/goal-router` remains pending for
+  Story 30.8. `apps/frontend/src/features/goal-router/docs/design.md` does not exist.
 
 ## Technical Overview
 
@@ -340,24 +344,76 @@ component set and states" section.
 
 **M1 implementation record (2026-12-15, branch `epic-30-goal-based-router`):**
 
-| Story | Commit     | Outcome                                                                                                                                                                                                                                                                                                                                                       |
-| ----- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 30.1  | `610cd825` | `completed` — shared decision matrix (`goal-router.js`, exports + `index.d.ts`), typed shared fields; 36-row table test (30 `standard_hsk`, 6 `fast_casual`); shared constants 5 files / 42 tests passed                                                                                                                                                      |
-| 30.2  | `7c769956` | `in-progress` — `PhaseGate` five nullable columns + hand-written migration `20261215120000_add_goal_router_fields`, OpenAPI `PhaseGate` schema/get/put refs + contract tests; migration apply/row check pending on Neon                                                                                                                                       |
-| 30.3  | `49989efd` | `in-progress` — `goal-router` module, `POST /v1/goal-router/decisions` (`RequireAuthGuard`, 200, 400 `VALIDATION_ERROR`, 500 `UPDATE_FAILED`), `setTrack(..., GOAL_ROUTER, goalProfile)` atomic write; opt-in DB integration test not executed                                                                                                                |
-| 30.4  | `e4a73209` | `in-progress` — guest storage `pinyinpal.goalRouter.v1` (`read/save/clearGuestGoalChoice`), handoff `persistGuestGoalChoice` (clears key only after POST success), phase-gate goal-field coverage; AC5 DB evidence pending                                                                                                                                    |
-| 30.5  | `1c384706` | `in-progress` — `/learn/goal-router` (`learn_goal_router`, `LearnRoutes` → `GoalRouterPage`), page-inventory entry (`conforms`), `pageChrome` wizard entry, wizard components/hooks, 4 steps, honest preview `EmptyState`, commit/retry/guest/handoff/success, no guard, no `/learn/tone-gate` link; design gate owner-approved 2026-12-15; AC9 (M2) unticked |
+| Story | Commit     | Outcome                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| ----- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 30.1  | `610cd825` | `completed` — shared decision matrix (`goal-router.js`, exports + `index.d.ts`), typed shared fields; 36-row table test (30 `standard_hsk`, 6 `fast_casual`); shared constants 5 files / 42 tests passed; shared types narrowed to closed unions in fix `ed7210bd`                                                                                                                                                                                                                                                                                                                                                                            |
+| 30.2  | `7c769956` | `in-progress` — `PhaseGate` five nullable columns + hand-written migration `20261215120000_add_goal_router_fields`, OpenAPI `PhaseGate` schema/get/put refs + contract tests; shared-type `syllabusPreference` narrowed in fix `ed7210bd`; migration apply/row check pending on Neon                                                                                                                                                                                                                                                                                                                                                          |
+| 30.3  | `49989efd` | `in-progress` — `goal-router` module, `POST /v1/goal-router/decisions` (`RequireAuthGuard`, 200, 400 `VALIDATION_ERROR`, 500 `UPDATE_FAILED`), `setTrack(..., GOAL_ROUTER, goalProfile)` atomic write; fix `ed7210bd` removed dead `GoalAnswerDto`, narrowed `GoalProfile` / shared unions, fixed `it.each` title, `GoalRouterService.test.ts` 9 `it` blocks / 14 test cases; opt-in DB integration test not executed                                                                                                                                                                                                                         |
+| 30.4  | `e4a73209` | `in-progress` — guest storage `pinyinpal.goalRouter.v1` (`read/save/clearGuestGoalChoice`), handoff `persistGuestGoalChoice`; fix `b00fa4d5` gated handoff on draft match, clears key after any successful server write, keeps auth return path (`GuestUpsell` `state`; `{ from: "/learn/goal-router" }`), immediate step-4 return, `normalizeSyllabusPreference`; AC4 DB evidence pending                                                                                                                                                                                                                                                    |
+| 30.5  | `1c384706` | `in-progress` — `/learn/goal-router` (`learn_goal_router`, `LearnRoutes` → `GoalRouterPage`), page-inventory entry (`conforms`), `pageChrome` wizard entry, wizard components/hooks, 4 steps, honest preview `EmptyState`, commit/retry/guest/handoff/success, no guard, no `/learn/tone-gate` link; fixes `b00fa4d5`/`f5582d20` trimmed the barrel (new hook tests `useGoalRouter.test.tsx`, `useLoopPreviews.test.ts`; GuestUpsell/RegisterPage tests; integration coverage for register return path, immediate handoff, edited-draft commit); design gate owner-approved 2026-12-15; AC9 (M2) unticked; browser capture pending Story 30.8 |
 
-Engineer-reported gate results (2026-12-15): shared constants 5 files / 42 tests passed; backend
-full unit 84 files / 861 tests passed; backend typecheck/lint/build passed; root typecheck passed;
-frontend build passed; frontend full suite 167 files / 1266 tests passed; `format:check` passed;
-`design:lint` passed (0 findings); `design-audit:foundation` PASS; `design-audit` 271 errors / 394
-warnings / 665 findings identical to pre-change baseline (0 new); `check:page-inventory` PASS (21
-entries, 19 conforms, 2 existing diverges); `check:registry-stories` PASS (39 shared components);
-`check:module-boundaries` PASS; `check:dead-css` PASS; `check:commit-message` 4/4 at the backend
-step. **Skipped honestly:** DB migration not applied to Neon;
+Engineer-reported gate results after the fix pass (2026-12-15): shared constants 5 files / 42 tests
+passed; shared-types tsc passed; backend typecheck/lint passed; backend full unit 84 files / 861
+tests passed; frontend targeted tests 8 files / 53 tests passed; frontend full suite 169 files /
+1274 tests passed; frontend build passed; eslint on touched files reported 0; `format:check` passed;
+`design:lint` passed (0 findings); `design-audit:foundation` PASS; `design-audit` full run 271
+errors / 394 warnings / 665 findings identical to the pre-existing baseline (no goal-router
+findings; pre-existing `GuestUpsell` heading warning at line 45); `check:page-inventory` PASS (21
+entries, 19 conforms, 2 existing diverges); `check:module-boundaries` PASS; `check:registry-stories`
+PASS (39 shared components). **Skipped honestly:** DB migration not applied to Neon;
 `tests/integration/goal-router.test.ts` not executed (no authorized test DB; `.env.local` points at
-shared Neon dev branch); `test-storybook` not run (no shared component/story changes).
+shared Neon dev branch); `test-storybook` not run (no shared component/story changes); design-gate
+post-implementation browser capture of `/learn/goal-router` remains pending for Story 30.8.
+`apps/frontend/src/features/goal-router/docs/design.md` does not exist.
+
+**M1 implementation review (2026-12-15, branch `epic-30-goal-based-router`):**
+
+**Verdict: REJECTED** (1 HIGH, 2 MEDIUM, 6 LOW = 9 findings). All 9 findings were resolved in the
+2026-12-15 fix commits `ed7210bd`, `b00fa4d5`, `f5582d20`.
+
+| #   | Severity | Finding                                                                                                                                                                                            | Resolution                                                                                                                                                                                                                                                              |
+| --- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | HIGH     | The authenticated handoff was offered (and submitted the device-local guest choice) even after the learner edited answers; a normal registered commit also did not clear `pinyinpal.goalRouter.v1` | Resolved (`b00fa4d5`) — handoff only while the draft matches the device-local choice; edited answers commit as a normal registered write; `clearGuestGoalChoice()` runs after **any** successful server write; covered by `useGoalRouter.test.tsx` + wizard integration |
+| 2   | MEDIUM   | Auth return path was lost: `GuestUpsell` could not forward router `state`, so register/login did not return to `/learn/goal-router`                                                                | Resolved (`b00fa4d5`) — `GuestUpsell` forwards optional router `state` (registry description updated); goal-router register CTA passes `{ from: "/learn/goal-router" }`; `GuestUpsell.test.tsx` + `RegisterPage.test.tsx` added                                         |
+| 3   | MEDIUM   | An authenticated visitor returning with a matching device-local choice had to re-answer steps 1–3 instead of seeing the handoff immediately                                                        | Resolved (`b00fa4d5`) — `useGoalRouter` initialises on step 4 (or moves there once auth resolves) when authenticated and `draftMatchesChoice(draft, localChoice)`; covered by wizard RTL + `useGoalRouter.test.tsx`                                                     |
+| 4   | LOW      | `GoalProfile` and shared types used loose `string` for goal fields; the shared-constants matrix returns a loose syllabus string                                                                    | Resolved (`ed7210bd`, `b00fa4d5`) — `GoalSyllabusPreference = "2025"` and closed union types in `GoalAnswers` / `GoalDecision` / `PhaseGate` / `GoalProfile`; `GoalRouterService.toSyllabusPreferenceOrNull`; frontend `normalizeSyllabusPreference`                    |
+| 5   | LOW      | Dead `GoalAnswerDto` export in `apps/backend/src/modules/goal-router/types/index.ts` and the module barrel                                                                                         | Resolved (`ed7210bd`) — removed from types and barrel; barrel exports `GoalRouterService`, `GoalAnswersValidationError`, `GoalDecisionResponseDto`                                                                                                                      |
+| 6   | LOW      | `GoalRouterService.test.ts` `it.each` title hard-coded "everyday" while interpolating the objective argument                                                                                       | Resolved (`ed7210bd`) — title is `"recomputes %s/%s/%s → %s with %i hours"`; file has 9 `it` blocks expanding to 14 test cases                                                                                                                                          |
+| 7   | LOW      | `apps/frontend/src/features/goal-router/index.ts` over-exported internal step copy, prop/result types and hooks                                                                                    | Resolved (`f5582d20`) — barrel trimmed to the consumer-facing surface (`GoalRouterWizard`, storage helpers, guest/handoff copy constants, `studyHoursHelperText`)                                                                                                       |
+| 8   | LOW      | Missing focused tests for `useGoalRouter` and the `useLoopPreviews` null seam                                                                                                                      | Resolved (`f5582d20`) — added `useGoalRouter.test.tsx` (2 tests) and `useLoopPreviews.test.ts` (1 test: both previews `null`, no network call)                                                                                                                          |
+| 9   | LOW      | Missing regression tests for the register return path, immediate handoff offer and edited-draft commit                                                                                             | Resolved (`b00fa4d5`, `f5582d20`) — `GuestUpsell.test.tsx` state-forwarding case, `RegisterPage.test.tsx` goal-router return case, and wizard integration tests for the return path, immediate handoff and edited-draft commit                                          |
+
+**Fix commits (2026-12-15):**
+
+- `ed7210bd` — `fix(story-30-3): tighten goal-router types and remove dead export`: dead
+  `GoalAnswerDto` removed; `GoalSyllabusPreference = "2025"` + union types in `GoalProfile` (and
+  shared types); `GoalRouterService.toSyllabusPreferenceOrNull` added; `it.each` title fixed;
+  shared-constants suite unchanged (5 files / 42 tests passed); shared-types tsc, backend
+  typecheck/lint and backend unit 84 files / 861 tests passed.
+- `b00fa4d5` — `fix(story-30-4): gate handoff on draft and keep auth return path`: handoff offered
+  only while the draft matches the device-local choice; edited answers commit as a normal
+  registered write; `pinyinpal.goalRouter.v1` cleared after **any** successful server write;
+  authenticated return with a matching local choice lands directly on step 4; `GuestUpsell`
+  forwards optional router `state` (registry description updated) and the goal-router register CTA
+  passes `{ from: "/learn/goal-router" }`; `normalizeSyllabusPreference` added to narrow the
+  shared-constants string to the closed union.
+- `f5582d20` — `fix(story-30-5): trim goal-router barrel and cover fixes with tests`: feature barrel
+  trimmed; new hook tests `useGoalRouter.test.tsx`, `useLoopPreviews.test.ts`; added
+  GuestUpsell/RegisterPage tests and wizard integration coverage for the register return path,
+  immediate handoff offer and edited-draft commit.
+
+Post-fix gate results (engineer-reported, 2026-12-15): shared constants 5 files / 42 tests passed;
+shared-types tsc passed; backend typecheck/lint passed; backend unit 84 files / 861 tests passed;
+frontend targeted 8 files / 53 tests passed; frontend full suite 169 files / 1274 tests passed;
+frontend build passed; eslint on touched files reported 0; `format:check` passed; `design:lint` 0;
+`design-audit:foundation` PASS; `design-audit` full run 271 errors / 394 warnings / 665 findings
+pre-existing baseline (no goal-router findings; pre-existing `GuestUpsell` heading warning line 45);
+`check:page-inventory` PASS (21 entries, 19 conforms, 2 existing diverges);
+`check:module-boundaries` PASS; `check:registry-stories` PASS. **DB verification remains pending:**
+migration not applied to Neon; `tests/integration/goal-router.test.ts` not run; DB-dependent ACs
+stay unticked; statuses stay honest (30-1 `completed`; 30-2…30-5 `in-progress`).
+`apps/frontend/src/features/goal-router/docs/design.md` does not exist. Design-gate
+post-implementation browser capture of `/learn/goal-router` remains pending for Story 30.8.
 
 ### Carry-forward (recorded, deliberately not fixed here)
 
@@ -383,9 +439,13 @@ shared Neon dev branch); `test-storybook` not run (no shared component/story cha
 - **Studied-item definition (Q3/G3)** — `epics-25-49.md:306` residual; owner-approved Q12
   (2026-12-15): no Epic 30 story blocked (a 42-facing definition — `feature-validation-2026.md:89,156`);
   carried as a one-line BR-time note.
-- **Feature design doc for `features/goal-router`** — no `apps/frontend/src/features/goal-router/docs/design.md`
-  exists yet (coverage A1 lists goal-router as undocumented); the Epic 30 design spec carries the
-  design record; a feature doc remains a docs debt.
+- **Feature design doc for `features/goal-router`** — verified 2026-12-15:
+  `apps/frontend/src/features/goal-router/docs/design.md` **does not exist** (the feature has no
+  `docs/` folder; coverage A1 lists goal-router as undocumented); the Epic 30 design spec carries
+  the design record; a feature doc remains a docs debt.
+- **Design-gate post-implementation browser capture** — the Story 30-5 design gate required a
+  browser capture of the running app at `/learn/goal-router` (steps/states); it remains pending and
+  is to be recorded in the Story 30.8 verification artifact (not claimed in the M1 record).
 
 ## Epic Close — Documentation Duty
 
