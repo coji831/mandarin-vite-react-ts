@@ -23,8 +23,9 @@ scoring path** when the scorer is unavailable. AC4 requires a learner below thre
 `retry with guidance` whose guidance **names the failing tone pairs**.
 
 The scorer is Epic 31 (hybrid F0 + ASR scoring seam, product-gated on the Q11 validation pass; it needs
-Epic 34's quota substrate). Neither exists yet: `apps/backend/src/modules/` has **16** modules
-(including the `tone-gate` module landed in 29-1/29-4) and none is an ASR/scoring module;
+Epic 34's quota substrate). Neither exists yet: `apps/backend/src/modules/` has **17** modules
+(including the `tone-gate` module landed in 29-1/29-4 and `goal-router`; 16 at the 2026-12-14
+measurement) and none is an ASR/scoring module;
 `ROUTE_PATTERNS` has no scoring endpoint (it declares `toneGateDrills` and `toneGateStatus` from
 29-1/29-4; `toneGateAttempts = "/v1/tone-gate/attempts"` is the owner-approved 29-3 decision but is not
 yet declared). Epic 29 owns the orchestration — calling 31's tone-pair seam per drill, aggregating

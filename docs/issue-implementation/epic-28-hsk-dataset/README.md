@@ -61,7 +61,7 @@ packaged with `db:verify:counts` after 28.10).
 | `GrammarPattern`                                                        | 21 rows — L1 8 · L2 8 · L3 2 · L4 3 — all HSK-tagged (L1–2 = 16)                                                                                             | `grammar-patterns.json`                                  |
 | `PinyinPhoneme`                                                         | 50 rows — 18 initials + 32 finals (6 simple + 13 compound + 13 nasal); `io` absent (pre-epic; 59 after 28.8)                                                 | `pinyin-phonemes.json`                                   |
 | `PinyinSyllable`                                                        | 2,045 rows; contains `c` 85, `s` 85, `z` 85; `er` 5, `üan` 5, `ün` 5; `ueng`/`ê`/apical-i 0; **`io` 5 rows**                                                 | `pinyin-syllables.json`                                  |
-| `Character` `frequencyRank`                                             | 2,971 non-null, ranks 1..2,971 (exactly 300 at rank ≤ 300); **no `@@index([frequencyRank])`** (pre-epic; added by 28.9)                                      | `characters.json`, `schema.prisma:207-249`               |
+| `Character` `frequencyRank`                                             | 2,971 non-null, ranks 1..2,971 (exactly 300 at rank ≤ 300); **no `@@index([frequencyRank])`** (pre-epic; added by 28.9)                                      | `characters.json`, `schema.prisma:227-271`               |
 | Radicals                                                                | 20 records                                                                                                                                                   | `content/radicals/radicals.json`, `phase2/radicals.json` |
 | `audioAssetUri` / `audio_asset_uri` in `apps/`, `content/`, `packages/` | **0 matches** (docs excluded)                                                                                                                                | repo grep                                                |
 | `verify-seed-counts.ts`                                                 | 26 literal table totals; **no npm script**; **no manifest read**; never sets a non-zero exit code on mismatch                                                | `apps/backend/scripts/verify/verify-seed-counts.ts`      |
@@ -184,7 +184,7 @@ flag (`npm run db:verify:pipeline:phase3 --workspace=@mandarin/backend`), which 
 
 - [x] Endpoints match `ROUTE_PATTERNS` in `packages/shared-constants/src/index.js`: `ttsAudio` = `/v1/tts`
       (`:9`), `foundationsPinyinTones` = `/v1/foundations/data/pinyin-tones` (`:33`), `grammarPatterns` =
-      `/v1/grammar/patterns` (`:61`) — all copied verbatim; no route is added or changed by this epic.
+      `/v1/grammar/patterns` (`:64`) — all copied verbatim; no route is added or changed by this epic.
 - [x] Names verified against the tree: `FoundationsService`, `FoundationsNestController`,
       `AudioService`, `AudioNestController`, `GrammarService`, `GrammarRepository`,
       `GrammarNestController`, `verify-pipeline.ts`, `verify-seed-counts.ts`, `representative-invariant.ts`,
@@ -744,7 +744,7 @@ ORDER BY "hskLevel" NULLS FIRST;
 - `apps/backend/prisma/schema.prisma` — **comment only**: `PinyinPhoneme` header comment
   (`:151-152`) `50 rows / Initials: 18, Finals: 32` → `59 rows / Initials: 21, Finals: 38`. No DDL change,
   no migration; run `npx prisma validate` (and no `migrate dev`).
-- `apps/backend/prisma/seed.ts` — **comment only**: step-4 header comments (`:16`, `:284`) 50 / 18+32 →
+- `apps/backend/prisma/seed.ts` — **comment only**: step-4 header comments (`:16`, `:288`) 50 / 18+32 →
   59 / 21+38.
 - `apps/backend/tests/integration/foundations-service.test.ts` — **update**: `pool.initials.length` 18 → 21,
   `pool.finals.length` 32 → 38 (comment `:30` too); assert the nine new pinyin values are present in the
@@ -892,8 +892,9 @@ SELECT COUNT(*)::int AS "syllables" FROM "PinyinSyllable";
 **Files to touch/create:**
 
 - `apps/backend/prisma/schema.prisma` — **update**: (a) add `@@index([frequencyRank])` to `Character`'s
-  index block (after `@@index([hskLevel])` at `:248`, before `@@index([isHskHandwritingSubset])`); (b) add
-  the derivation comment on `frequencyRank` (`:215`):
+  index block (after `@@index([hskLevel])` at `:268`, before `@@index([isHskHandwritingSubset])` at
+  `:270`; the added index is at `:269`); (b) add
+  the derivation comment on `frequencyRank` (`:235`):
   `// e.g. 22 — derived rank over per-character word counts (build-word-character-junction.ts:186-191), not corpus frequency`.
   Nothing else changes — no column, constraint or model.
 - `apps/backend/prisma/migrations/20261214120000_add_character_frequency_rank_index/migration.sql` — **NEW**
@@ -973,7 +974,7 @@ Measured today: 2,971 non-null `frequencyRank` values, ranks 1..2,971, exactly 3
 | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- | --------------------------------------- |
 | Migration adds `@@index([frequencyRank])` to `Character` and nothing else; diff names exactly one index; reversal recorded                                                  | `git diff` of `schema.prisma` + the new `migration.sql` (one `CREATE INDEX`, comments only); reversal comment in migration; `pg_indexes` query                                                                                                           | migration + `character-frequency-index.test.ts` + artifact | Automated test (index shape) + artifact |
 | Core-300 query text, 300 rows and planner's verdict recorded; no Core-300 table/model                                                                                       | the two SQL queries above; `schema.prisma` gains no model                                                                                                                                                                                                | artifact §28.9                                             | Artifact-only record                    |
-| `Character.frequencyRank` derivation stated next to the index as per-character word counts, citing `build-word-character-junction.ts:186-191`                               | schema comment on `frequencyRank` (`:215`) + artifact sentence                                                                                                                                                                                           | `schema.prisma` comment + artifact                         | Code comment + artifact record          |
+| `Character.frequencyRank` derivation stated next to the index as per-character word counts, citing `build-word-character-junction.ts:186-191`                               | schema comment on `frequencyRank` (`:235`) + artifact sentence                                                                                                                                                                                           | `schema.prisma` comment + artifact                         | Code comment + artifact record          |
 | Radical validation rule stated as it is (one rule: absence of `hskCharacters`); 20-record set recorded; 50/100 marked authored beyond epic; 80 records `deferred` to EXP-01 | quote `scripts/validate-radical-content.ts:11-23` ("flags an entry containing an `hskCharacters` key"); `content/radicals/radicals.json` 20 rows; deferral row `radicals 21-100 (80 records) → EXP-01 — post-v1 content expansion (recorded 2026-12-14)` | artifact §28.9                                             | Artifact-only record                    |
 | If the radical rule changes, it changes in the script in the same commit — no doc-only redefinition                                                                         | rule is **not** changed; no diff to `scripts/validate-radical-content.ts`                                                                                                                                                                                | commit diff check                                          | Commit check                            |
 | Migration duration on the seeded 103,006-row table recorded                                                                                                                 | timing line from step 4 (`CREATE INDEX` on `Character` — measured ms)                                                                                                                                                                                    | artifact §28.9                                             | Artifact-only record                    |
@@ -1161,7 +1162,7 @@ quoted from `packages/shared-constants/src/index.js`:
 - `GET /v1/foundations/data/pinyin-tones` — route key `foundationsPinyinTones` (`:33`), returns the pool
   built from `PinyinPhoneme`, `Tone`, `TonePair`, `ToneRule` and `PinyinSyllable`. Its payload shape is
   unchanged; after 28.8 it carries 21 initials and 38 finals.
-- `GET /v1/grammar/patterns` — route key `grammarPatterns` (`:61`), additive query filters `search`,
+- `GET /v1/grammar/patterns` — route key `grammarPatterns` (`:64`), additive query filters `search`,
   `hskLevel`, `phase`, `page`, `pageSize` (already implemented in
   `GrammarNestController.list` → `GrammarService.listPatterns` → `GrammarRepository.findPatterns`). 28.7
   adds proof/regression cover only.

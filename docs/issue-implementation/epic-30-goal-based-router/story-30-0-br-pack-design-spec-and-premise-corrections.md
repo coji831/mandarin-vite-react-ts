@@ -154,13 +154,13 @@ Verified 2026-12-15 against the tree:
       `GET /v1/goal-router/preview` are labelled **proposed** (not in `ROUTE_PATTERNS`, not
       implemented) — no existing route is invented.
 - [x] Feature/module/component names verified against `apps/backend/src/modules/` (**16** modules —
-      no `goal-router`) and `apps/frontend/src/features/` (**15** features — no goal-router); the 18
+      no `goal-router`; 30-0 baseline, now 17 incl. `goal-router`) and `apps/frontend/src/features/` (**15** features — no goal-router; 30-0 baseline, now 16); the 18
       components named in the design brief all exist in `.github/component-registry.json` (46
       components).
 - [x] Data source (static JSON vs Postgres/API) matches the backing service/repository code —
       `PhaseGate.track` is Postgres (`schema.prisma:279`), written only by
       `LearnerTrackRepository.setTrack` (one `prisma.$transaction`,
-      `LearnerTrackRepository.ts:43-44`); no preview data source is claimed.
+      `LearnerTrackRepository.ts:65`, transaction `:71`); no preview data source is claimed.
 - [x] All relative markdown links resolve — `npm run check:doc-links` result recorded below.
 - [x] Last Updated / Last Update date is current (same commit as the edit) — 2026-12-15
 
@@ -169,13 +169,13 @@ Verified 2026-12-15 against the tree:
 Documentation checks only (no code tests — no production code was touched). Results from the
 measured runs on 2026-12-15, re-run after the owner-approval update:
 
-| Check                            | Result                                                                                                                                                                                                |
-| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `npm run format:check`           | exit 0 — "All matched files use Prettier code style!" (the new/edited Epic 30 docs were formatted with Prettier first)                                                                                |
-| `npm run check:doc-links`        | exit 0 — 728 markdown files scanned; 128 current · 128 baseline · 0 new · 0 stale; 48 files with pre-existing pinned breaks, none new; no Epic 30 entry needed in `.github/doc-links-baseline.json`   |
-| `npm run check:system-map`       | exit 0 — `System map CHECK PASS — docs/README.md + docs/coverage.md match sources`; no linkage/count-truth findings; no regeneration needed (Epic 30 BR/impl leaves are excluded by generator design) |
-| `npm run check:registry-stories` | exit 0 — All 39 shared component(s) PASS the storybook contract (no shared component or story was added; registry measured 46 components)                                                             |
-| `npm run check:page-inventory`   | exit 0 — 20 entries (18 conforms, 2 diverges — the pre-existing `/learn` and `/learn/basic` entries); no page-inventory entry was added (no route landed)                                             |
+| Check                            | Result                                                                                                                                                                                                                                         |
+| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run format:check`           | exit 0 — "All matched files use Prettier code style!" (the new/edited Epic 30 docs were formatted with Prettier first)                                                                                                                         |
+| `npm run check:doc-links`        | exit 0 — 728 markdown files scanned; 128 current · 128 baseline · 0 new · 0 stale; 48 files with pre-existing pinned breaks, none new; no Epic 30 entry needed in `.github/doc-links-baseline.json`                                            |
+| `npm run check:system-map`       | exit 0 — `System map CHECK PASS — docs/README.md + docs/coverage.md match sources`; no linkage/count-truth findings; no regeneration needed (Epic 30 BR/impl leaves are excluded by generator design)                                          |
+| `npm run check:registry-stories` | exit 0 — All 39 shared component(s) PASS the storybook contract (no shared component or story was added; registry measured 46 components)                                                                                                      |
+| `npm run check:page-inventory`   | exit 0 — 20 entries (18 conforms, 2 diverges — the pre-existing `/learn` and `/learn/basic` entries); no page-inventory entry was added (no route landed) — 30-0 snapshot; 21 entries, 19 conforms after Story 30-5 added `/learn/goal-router` |
 
 No test result is claimed for unimplemented code. The epic's own tests (36-row matrix, DB
 integration, RTL/a11y) are planned in Stories 30.1–30.8.

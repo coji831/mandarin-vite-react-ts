@@ -107,8 +107,9 @@ guidance payload carries failing pair id + pair text + tone pattern (AC4).
       verbatim) — verified 2026-12-14: `toneGateDrills` (`:36`) and `toneGateStatus` (`:37`) exist from
       29-1/29-4; `toneGateAttempts` is **not** in `ROUTE_PATTERNS` and is documented only as the
       owner-approved 29-3 decision, never as existing; no scoring endpoint exists
-- [x] Feature/module/component names verified against `apps/backend/src/modules/` (16 modules including
-      `tone-gate`, no ASR/scoring module) and `apps/frontend/src/features/` (15 features)
+- [x] Feature/module/component names verified against `apps/backend/src/modules/` (17 modules
+      including `tone-gate` and `goal-router`, no ASR/scoring module; 16 modules / 15 features at the
+      2026-12-14 check) and `apps/frontend/src/features/` (16 features; 15 at the 2026-12-14 check)
 - [x] Data source (static JSON vs Postgres/API) matches the backing service/repository code — the pass
       is written to Postgres `PhaseGate`; scoring comes from Epic 31's seam (unbuilt)
 - [x] All relative markdown links resolve

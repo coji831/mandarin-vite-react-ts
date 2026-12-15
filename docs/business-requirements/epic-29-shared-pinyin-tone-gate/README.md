@@ -79,8 +79,8 @@ measurement); `apps/frontend/src/features/` has **16** features including `goal-
 2026-12-14 measurement; no tone-gate feature yet). Prisma `PhaseGate` (`apps/backend/prisma/schema.prisma:273`)
 has `toneGatePassed` (`:290`) and `toneGatePassedAt` (`:291`) — line refs refreshed 2026-12-15 after the Epic
 30 goal columns shifted them; the shared TS `PhaseGate`
-(`packages/shared-types/src/index.ts:13-49`) has the optional additive fields `track?`,
-`toneGatePassed?`, `toneGatePassedAt?`. `GATE_THRESHOLDS`
+(`packages/shared-types/src/index.ts:55-102`) has the optional additive fields `track?` (`:62`),
+`toneGatePassed?` (`:84`), `toneGatePassedAt?` (`:86`). `GATE_THRESHOLDS`
 (`apps/backend/src/config/gate-thresholds.ts:31`) holds the six phase-gate constants plus
 `TONE_GATE_MIN_CORRECT_PAIRS: 16`. `ROUTE_PATTERNS` declares `toneGateDrills: "/v1/tone-gate/drills"`
 (`:36`, GET, public) and `toneGateStatus: "/v1/tone-gate/status"` (`:37`, GET, `OptionalAuthGuard`);
@@ -397,7 +397,7 @@ Epic 29`, 2026-12-14).
 - Risk: **shared `PhaseGate` type drift** (Prisma has `track`, the shared TS type does not; neither has
   `toneGatePassed`) — Severity: Medium
   - Mitigation: closed by 29-2 — optional additive `track?`, `toneGatePassed?`, `toneGatePassedAt?`
-    on `packages/shared-types/src/index.ts:13-49`; `isPhaseGate` unchanged.
+    on `packages/shared-types/src/index.ts:55-102`; `isPhaseGate` unchanged.
   - Rollback: additive type change only; no consumer breaks on added fields.
 
 - Risk: **no 20-item dataset, and dataset ownership unsigned** — Severity: Medium
