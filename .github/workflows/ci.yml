@@ -221,8 +221,8 @@ jobs:
 
       - name: Commit messages (gate 21, pull requests)
         # Every commit the branch authors, against the base branch: type, comma scope, subject limit,
-        # and no `Co-authored-by` trailer. Runs on pull_request only: a push to main is the squash
-        # commit titled with the PR title (`EPIC-X: ...`), which is not a commit message. A PR
+        # and no `Co-authored-by` trailer. Runs on pull_request only: on a push to main the range
+        # would re-check already-reviewed commits plus the `Merge pull request` commit. A PR
         # checkout starts with the merge ref only, so the base ref is fetched explicitly.
         if: github.event_name == 'pull_request'
         run: |
