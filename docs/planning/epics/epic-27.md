@@ -3,6 +3,8 @@ purpose: "Lexical & mastery spine — one canonical word, four independent skill
 status: ratified
 last-verified: 2026-12-16
 type: planning
+epic-status: completed
+dependencies: []
 ---
 
 # Epic 27 — Lexical & Mastery Spine _(Sprint 1-2, Foundation)_

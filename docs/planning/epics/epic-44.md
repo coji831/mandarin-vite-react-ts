@@ -3,6 +3,8 @@ purpose: "Guardian Content + Agent Contract"
 status: ratified
 last-verified: 2026-12-16
 type: planning
+epic-status: planned
+dependencies: [27, 32, 34, 35, 42, 43]
 ---
 
 # Epic 44 — Guardian Content + Agent Contract _(E.4 + E.5)_ _(Tier 1)_

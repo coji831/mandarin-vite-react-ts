@@ -56,8 +56,10 @@ tone gate, 32 carries the event log, 33 makes logs readable, 34 enforces quotas)
   authoring language only.
 - **The gap queue runs** recognition → handwriting subset → grammar → unseen vocabulary.
 - **BM-4** makes the learn lane two tracks over one vocabulary layer; L3/L4 stay ratified with no v1 build, and L7 is clarified as HSK-level organization independent of track weighting.
-- **Number order is the default build order**, not a hard dependency order; the dependency line in each
-  epic is authoritative.
+- **The number is the build order** (recorded 2026-12-17): every dependency of epic N is a
+  lower-numbered epic — a dependency sits behind the epic that needs it — so the plan reads top to
+  bottom. The `Dependencies:` line in each epic is authoritative and can only name numbers below its own
+  (closure contract clause 9; `npm run epic:ready -- NN` checks the dependencies are closed).
 
 > ⚠️ **Pre-rescope sections (2026-08 numbering) — superseded by §Dual-path rescope.** The sections from
 > `## Context Summary` through `## Design-System (Spine) Adoption Track` are the pre-rescope plan, kept as
@@ -161,7 +163,7 @@ comprehension surface lands — Review is the canonized North Star and must not 
 the Focus column. (2) Scope interleaving to **confusable-similar categories only**: the interleaving
 meta-analysis cautions against it for words generally; only discrimination learning benefits.
 
-**A29 — no amendment.** The gateway/cost-governance epic (now 34) is sound and is a hard dependency of 31 and 43 (old 36 → new 31 and old 31 → new 43; corrected 2026-12-16).
+**A29 — no amendment.** The gateway/cost-governance epic (now 34) is sound and is a hard dependency of 42, 43, 44 and 46 (old 31 → new 43; corrected 2026-12-16; 31 — old 36 → new 31 — was a dependency until 2026-12-17, when it took its own ASR guest attempt budget).
 
 **A30 — Epic 42: Explain slot must be mode-aware.** Keep the deterministic retrieval module (reused by
 43/44 — corrected 2026-12-16: was "31/33", old numbering; old 31 → 43, old 33 → 44). The Explain slot is
@@ -250,7 +252,7 @@ line is the source; this table only echoes it).
 | shipped (needs 27)                   | [28 — HSK 1–2 + Top 200 Dataset](epics/epic-28.md)            | Re-tag the existing corpus to the pack's dataset                                                                                                    |
 | closing — shipped M1                 | [29 — Shared Pinyin & Tone Gate](epics/epic-29.md)            | BM-3's prerequisite: shipped gate substrate (29-0/29-1/29-2/29-4); 29-3/29-5/29-6 moved to 31 (2026-12-16)                                          |
 | shipped (needs 27)                   | [30 — Goal-Based Router](epics/epic-30.md)                    | Closed 2026-12-15 on M1 scope: decision matrix, storage, API, wizard (real loop preview to 35/38; post-gate link edit carried to 31, link only)     |
-| needs 34, 29, 30                     | [31 — ASR Pronunciation & Tone Feedback](epics/epic-31.md)    | **Blocks 35/38** — the tone gate's scorer, plus the moved 29-3/29-5/29-6 (orchestrator, guest budget, gate wizard); closes on M1, Q11 gates M2 only |
+| needs 29, 30 (shipped) — no live dep | [31 — ASR Pronunciation & Tone Feedback](epics/epic-31.md)    | **Blocks 35/38** — the tone gate's scorer, plus the moved 29-3/29-5/29-6 (orchestrator, guest budget, gate wizard); closes on M1, Q11 gates M2 only |
 | needs 25, 27 (shipped)               | [32 — ActivityEvent Substrate](epics/epic-32.md)              | **Blocks 34, 37, 40, 43, 44, 45, 47** — the event log + taxonomy (`account_registered`, guardrail events, `pinyin_reveal_logged`)                   |
 | none — closes first                  | [33 — Observability & Production Hardening](epics/epic-33.md) | **Blocks 34, 47** — structured logs, health split, metrics + alerting (no `AICallLog`; cost slice in 34)                                            |
 | needs 32, 33                         | [34 — AI Gateway, Cost Governance](epics/epic-34.md)          | AI gateway, quota + breaker, cost-per-feature + AI-cost alerting                                                                                    |
@@ -337,7 +339,7 @@ points to an earlier-closing epic, and **48 is the only declared release gate.**
 - 31 → 35, 38
 - 32 → 34, 37, 40, 43, 44, 45, 47
 - 33 → 34, 47
-- 34 → 31, 42, 43, 44, 46
+- 34 → 42, 43, 44, 46
 - 35 → 36, 37, 38, 39, 40, 41, 42, 43, 44, 47, 49 (edge 35 → 38 only — S-01: 35 owns the `LoopPreview` contract, 38 the adapter)
 - 36 → 38, 41 (38's `HANDWRITING_SUPPRESSED` AC calls 36's rating route — research Stage 4 API contracts §2)
 - 37 → 47, 49
@@ -350,34 +352,38 @@ points to an earlier-closing epic, and **48 is the only declared release gate.**
 - 44 → 46 (46's AC4 summary is validated by 44's Content-Guardian)
 - 31–47 → 48 (release gate — 48's `Dependencies:` line reads "needs 31-47 complete — 32 and 33 included", so it assembles every earlier epic; sole declared exception to closure clause 1)
 
-**Topological order (closing order):** 29, 32, 33 → 34 → 31 → 35 → 36, 37 → 38 → 39 → 40 → 41 →
-42 → 43 → 44 → 45, 46 → 47 → 48. 49 is deferred (after 35, 37 and 39) and excluded from the v1 closing
+**Build order (the number is the order):** 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43,
+44, 45, 46, 47, 48 — every dependency is a lower number, so the numeric order is a valid topological
+order (closure contract clause 9). 49 is deferred (after 35, 37 and 39) and excluded from the v1 closing
 order. **No cycles.**
 
 ## Sequencing Summary
 
-| Block             | Epics              | Gate into the block                                                                                                                                                           |
-| ----------------- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Foundation        | 27; 28; 30         | shipped — 27 is the substrate; 28 and 30 need 27 (30 shipped 2026-12-15 on its M1 scope)                                                                                      |
-| Closing           | 29                 | none — closes on its shipped M1 (29-0/29-1/29-2/29-4; 29-3/29-5/29-6 moved to 31)                                                                                             |
-| Parallel platform | 32, 33             | no gate — 32 needs 25/27 (shipped); 33 needs nothing (46 moved to Retained engines — it needs 34)                                                                             |
-| AI gateway        | 34                 | after 32, 33 (33 closes first — no `AICallLog`; cost-per-feature and AI-cost alerting live in 34)                                                                             |
-| Scorer + gate     | 31                 | after 34; needs 29 (shipped gate substrate) and 30 (shipped; the moved 29-6 edits the router link only). M1 closes on the seam + fixture scorer; the Q11 record gates M2 only |
-| Loops             | 35, 36, 37, 38, 39 | 35 needs 27, 28, 29, 30, 31; 36 needs 27, 28, 35; 37 needs 27, 30, 32, 35; 38 needs 27, 28, 29, 30, 31, 35, 36; 39 needs 27, 28, 35, 38                                       |
-| Differentiator    | 40 → 41            | 40 needs 27, 30, 32, 35, 38, 39; 41 needs 27, 30, 35, 36, 39, 40 (41 cannot start before 27 has four dimensions)                                                              |
-| Retained AI       | 42 → 43 → 44       | 42 after 34, 35 (and 27); 43 needs 42, 34, 35, 32; 44 needs 43, 42, 35, 34, 32 (27 stable SRS); 44's M2 agent contract is deferred (A33)                                      |
-| Retained engines  | 45; 46             | 45 after 27, 32; 46 needs 27, 28, 30, 34, 44 (per-learner `syllabusPreference`; 34's `IAIQuota`; 44's Content-Guardian)                                                       |
-| Release           | 47, 48             | 47 needs 27, 32, 33, 35, 37, 38, 40, 41; 48 is the only declared release gate — after 31–47 complete (32 and 33 included)                                                     |
+| Block             | Epics              | Gate into the block                                                                                                                                                                                                       |
+| ----------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Foundation        | 27; 28; 30         | shipped — 27 is the substrate; 28 and 30 need 27 (30 shipped 2026-12-15 on its M1 scope)                                                                                                                                  |
+| Closing           | 29                 | none — closes on its shipped M1 (29-0/29-1/29-2/29-4; 29-3/29-5/29-6 moved to 31)                                                                                                                                         |
+| Parallel platform | 32, 33             | no gate — 32 needs 25/27 (shipped); 33 needs nothing (46 moved to Retained engines — it needs 34)                                                                                                                         |
+| AI gateway        | 34                 | after 32, 33 (33 closes first — no `AICallLog`; cost-per-feature and AI-cost alerting live in 34)                                                                                                                         |
+| Scorer + gate     | 31                 | no live gate — needs 29 (shipped gate substrate) and 30 (shipped; the moved 29-6 edits the router link only); owns its own ASR guest attempt budget. M1 closes on the seam + fixture scorer; the Q11 record gates M2 only |
+| Loops             | 35, 36, 37, 38, 39 | 35 needs 27, 28, 29, 30, 31; 36 needs 27, 28, 35; 37 needs 27, 30, 32, 35; 38 needs 27, 28, 29, 30, 31, 35, 36; 39 needs 27, 28, 35, 38                                                                                   |
+| Differentiator    | 40 → 41            | 40 needs 27, 30, 32, 35, 38, 39; 41 needs 27, 30, 35, 36, 39, 40 (41 cannot start before 27 has four dimensions)                                                                                                          |
+| Retained AI       | 42 → 43 → 44       | 42 after 34, 35 (and 27); 43 needs 42, 34, 35, 32; 44 needs 43, 42, 35, 34, 32 (27 stable SRS); 44's M2 agent contract is deferred (A33)                                                                                  |
+| Retained engines  | 45; 46             | 45 after 27, 32; 46 needs 27, 28, 30, 34, 44 (per-learner `syllabusPreference`; 34's `IAIQuota`; 44's Content-Guardian)                                                                                                   |
+| Release           | 47, 48             | 47 needs 27, 32, 33, 35, 37, 38, 40, 41; 48 is the only declared release gate — after 31–47 complete (32 and 33 included)                                                                                                 |
 
-**Critical path:** 27 → 32 → 34 → 31 → 35 → 36 → 38 → 39 → 40 → 41 → 47 → 48 (11 edges; the same chain
-with 33 in place of 27 → 32 is one edge shorter). 29 → 31, 35 → 37 → 47, 35 → 42 → 43 → 44 → 46 and 45 sit
-off the chain. Epic 29 closes on its shipped M1 in parallel.
+**Critical path:** 27 → 30 → 31 → 35 → 36 → 38 → 39 → 40 → 41 → 47 → 48 (10 edges). Off the chain:
+32 → 34 → 42 → 43 → 44 → 46 → 48 (7 edges), 35 → 37 → 47, and 45. Epic 29 closes on its shipped M1 in
+parallel.
 _(Regenerated 2026-12-16 from the per-epic dependency lines: the 29 → 31 re-slice removes the old
 `34 → 31 → Q11 → 29` open chain; the 2026-12-15 rows stood before this. Corrected 2026-12-16 review
 fix: 34 → 46 added, false edges 32 → 42 and 39 → 47 removed, critical path 37 → 47. Re-measured
 2026-12-16 after the closure audit of epics 31–49: 36 → 38 and 36 → 41 added, 32 → 40/43/44 added,
 40 → 32/35 added, 43 → 35, 44 → 35/32, 46 → 44, 49 → 37/39, 35 → 40/43/44 added; 39 → 42 and
-33 → 31 removed; the critical path now runs through 36 → 38.)_
+33 → 31 removed; the critical path now runs through 36 → 38. **Re-measured 2026-12-17:** the `34 → 31`
+edge was removed — 31 owns the ASR guest attempt budget itself (`toneGateAttemptBudget` + its counter)
+and 34's `IAIQuota`/quota table no longer carry the ASR row — so every dependency is a lower number and
+the numeric order is the build order; critical path recomputed.)_
 
 ## Plan-level pre-answers (recurring epic-plan questions this plan already answers)
 
@@ -386,11 +392,11 @@ file; an epic's BR does not stop to ask the owner for it. The per-epic detail li
 `## BR pre-answers (resolved from research/docs)` section, whose `Owner-only decisions:` list holds the
 remaining defaults.
 
-1. **Order — serial or parallel?** Number order is only the default build order; the per-epic
-   `Dependencies:` line is authoritative (see the DAG above; closure contract clause 8 in `README.md`),
-   and a table that disagrees with it loses. Two epics with no path between them may run in parallel —
-   one branch and one PR per epic (`docs/guides/conventions/git.md`). Closing order is the topological
-   order above; only Epic 48 assembles not-yet-closed epics (clause 1).
+1. **Order — serial or parallel?** The number is the build order: every dependency is a lower number
+   (closure clause 9), and the per-epic `Dependencies:` line is authoritative (clause 8). Build one epic
+   at a time in number order — one branch and one PR per epic (`docs/guides/conventions/git.md`), and an
+   epic starts only when its dependencies are closed (`npm run epic:ready -- NN`). Only Epic 48 assembles
+   not-yet-closed epics (clause 1).
 2. **M1 / M2.** An epic closes on its M1 (its own stories). If an AC needs a later epic, the story moves
    there and the epic splits M1 (closable) / M2 (moved) — clause 6. Whether an M2 becomes its own epic is
    OI-8's mechanical rule, applied at BR with no owner round-trip (`open-items-oi-1-10.md`). A gated
@@ -399,22 +405,22 @@ remaining defaults.
 3. **Who owns a seam contract.** One owner per contract, landed as that epic's first story; consumers
    never redeclare it (clauses 3–4). Owner map:
 
-   | Contract                                                                                                                                                          | Owner (first story) | Consumers                          |
-   | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- | ---------------------------------- |
-   | lexical/mastery schema: `skillDimension`, widened `WordHskLevel` key, `track`, `FormulaicChunk`, HSK rebase data                                                  | 27 (shipped)        | 28, 34, 35–47                      |
-   | `GATE_THRESHOLDS` (`apps/backend/src/config/gate-thresholds.ts`), `RequireToneGateGuard`, `TONE_GATE_REQUIRED`, `PhaseGate.toneGatePassed(tAt)`, guest gate token | 29 (shipped M1)     | 31, 35, 38                         |
-   | `TRACK_SOURCES`, `LEARNING_TRACKS`, `LearnerTrackService.setTrack`, `PhaseGate.track` + five goal columns                                                         | 30 (shipped)        | 35, 37, 38, 40, 41, 46             |
-   | scoring seam (`packages/shared-types`) + `ROUTE_PATTERNS.toneGateAttempts` + `SPEECH_API_LATENCY_EXCEEDED` (`ERROR_MESSAGES`)                                     | 31                  | 35, 38                             |
-   | `ActivityEvent` union + taxonomy names + `ActivityService` single write path                                                                                      | 32                  | 34, 37, 40, 41, 43, 44, 45, 47     |
-   | `IAIGateway`, `AICallLog`, `IAIQuota`, the quota table                                                                                                            | 34                  | 31, 42, 43, 44, 46                 |
-   | `isMastered`, `getStudiedSet` (`packages/shared-constants`)                                                                                                       | 35                  | 39, 40, 41, 42, 43, 44             |
-   | `LoopPreview` contract + `GET /v1/goal-router/preview` + `standard_hsk` provider                                                                                  | 35                  | 38 (the `fast_casual` adapter), 40 |
-   | handwriting rating route `POST /v1/study/handwriting/rate` + `HANDWRITING_SUPPRESSED`                                                                             | 36                  | 38                                 |
-   | `PIVOT_MASTERED_SPOKEN_MIN` in `GATE_THRESHOLDS`                                                                                                                  | 40                  | 39, 47                             |
-   | `BridgeQueueItem`, `PathTransitionEvent`, `BRIDGE_TIER_LOCKED`                                                                                                    | 41                  | 47                                 |
-   | `Retriever` interface, `modules/retrieval`, `PhaseScope`                                                                                                          | 42                  | 43, 44                             |
-   | `packages/srs-core` (`@mandarin/srs-core`), `UserSrsParams`                                                                                                       | 45                  | 27 write path, 47                  |
-   | `User.role`, `User.encrypted_pii_profile` (the tree's `User` has neither)                                                                                         | 48                  | launch guards                      |
+   | Contract                                                                                                                                                                                                  | Owner (first story) | Consumers                          |
+   | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- | ---------------------------------- |
+   | lexical/mastery schema: `skillDimension`, widened `WordHskLevel` key, `track`, `FormulaicChunk`, HSK rebase data                                                                                          | 27 (shipped)        | 28, 34, 35–47                      |
+   | `GATE_THRESHOLDS` (`apps/backend/src/config/gate-thresholds.ts`), `RequireToneGateGuard`, `TONE_GATE_REQUIRED`, `PhaseGate.toneGatePassed(tAt)`, guest gate token                                         | 29 (shipped M1)     | 31, 35, 38                         |
+   | `TRACK_SOURCES`, `LEARNING_TRACKS`, `LearnerTrackService.setTrack`, `PhaseGate.track` + five goal columns                                                                                                 | 30 (shipped)        | 35, 37, 38, 40, 41, 46             |
+   | scoring seam (`packages/shared-types`) + `ROUTE_PATTERNS.toneGateAttempts` + `SPEECH_API_LATENCY_EXCEEDED` (`ERROR_MESSAGES`) + the ASR guest attempt budget (`toneGateAttemptBudget`, 3+3 — own counter) | 31                  | 35, 38                             |
+   | `ActivityEvent` union + taxonomy names + `ActivityService` single write path                                                                                                                              | 32                  | 34, 37, 40, 41, 43, 44, 45, 47     |
+   | `IAIGateway`, `AICallLog`, `IAIQuota`, the quota table (AI generation, conversation, TTS — not the ASR 3+3)                                                                                               | 34                  | 42, 43, 44, 46                     |
+   | `isMastered`, `getStudiedSet` (`packages/shared-constants`)                                                                                                                                               | 35                  | 39, 40, 41, 42, 43, 44             |
+   | `LoopPreview` contract + `GET /v1/goal-router/preview` + `standard_hsk` provider                                                                                                                          | 35                  | 38 (the `fast_casual` adapter), 40 |
+   | handwriting rating route `POST /v1/study/handwriting/rate` + `HANDWRITING_SUPPRESSED`                                                                                                                     | 36                  | 38                                 |
+   | `PIVOT_MASTERED_SPOKEN_MIN` in `GATE_THRESHOLDS`                                                                                                                                                          | 40                  | 39, 47                             |
+   | `BridgeQueueItem`, `PathTransitionEvent`, `BRIDGE_TIER_LOCKED`                                                                                                                                            | 41                  | 47                                 |
+   | `Retriever` interface, `modules/retrieval`, `PhaseScope`                                                                                                                                                  | 42                  | 43, 44                             |
+   | `packages/srs-core` (`@mandarin/srs-core`), `UserSrsParams`                                                                                                                                               | 45                  | 27 write path, 47                  |
+   | `User.role`, `User.encrypted_pii_profile` (the tree's `User` has neither)                                                                                                                                 | 48                  | launch guards                      |
 
 4. **`mastered` and the pivot constant.** `isMastered` = `audio_spoken` mastered: stability ≥ 21 days
    and ≥ 3 successful productions across ≥ 2 sessions (`epic-35.md`), landed with `getStudiedSet` in
@@ -425,7 +431,9 @@ remaining defaults.
    value inside the band is chosen at BR and asserted — no owner round-trip.
 5. **The AI quota bucket.** One AI-generation bucket, 5 / 3 / 1 / 1 per day (`business-model.md`), owned
    by Epic 34's quota table. Explain counts in the 5/day bucket; no per-epic caps in 42/43/44/46 — they
-   consume `IAIQuota`. Planning defaults are OI-2 and OI-5 (`open-items-oi-1-10.md`).
+   consume `IAIQuota`. Planning defaults are OI-2 and OI-5 (`open-items-oi-1-10.md`). **The ASR guest
+   attempt budget (3 + 3 tries/day) is Epic 31's own contract** (`toneGateAttemptBudget` + its counter) —
+   not part of `IAIQuota` or this bucket (recorded 2026-12-17).
 6. **Q11.** Q11 is an owner exit condition — not an epic, not Epic 31's start gate. It gates Epic 31's
    M2 (vendor scorer) on the owner's acceptance of the record. The record is
    `docs/knowledge-base/data/q11-asr-validation.md` (not yet written); its six required items are OI-7.

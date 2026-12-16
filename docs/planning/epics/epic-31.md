@@ -3,6 +3,8 @@ purpose: "ASR Pronunciation & Tone Feedback"
 status: ratified
 last-verified: 2026-12-16
 type: planning
+epic-status: planned
+dependencies: [29, 30]
 ---
 
 # Epic 31 — ASR Pronunciation & Tone Feedback _(N1)_ _(product-gated)_
@@ -18,10 +20,12 @@ type: planning
   with the route contract `ROUTE_PATTERNS.toneGateAttempts = "/v1/tone-gate/attempts"` (owner-approved
   29-3 route, not yet declared — `packages/shared-constants/src/index.js:7`) and the error-contract entry
   `SPEECH_API_LATENCY_EXCEEDED` (504) in `ERROR_MESSAGES` (`packages/shared-constants/src/index.js:154`)
-  landed in the same first story (clause 3). The quota contract it consumes is 34's `IAIQuota`
-  (`packages/shared-types`, 34's first story): tests inject a fake and 31 declares no local cap
-  (clauses 4–5). `/v1/speaking/status` and `/v1/speaking/log` stay the Speaking Guardrail's research
-  contracts (Stage 4 API contracts §5; Epic 37) — 31 does not claim those two paths.
+  landed in the same first story (clause 3). **The ASR guest attempt budget is this epic's own contract:**
+  `toneGateAttemptBudget` in `packages/shared-types` + the per-guest attempt counter in the scoring
+  module — the 3+3 daily scoring quota and the three-scored-attempt sub-cap (AC5/AC7). 31 owns that
+  counter and consumes no other epic's quota (re-measured 2026-12-17: the `34 → 31` edge is removed and
+  the ASR row leaves 34's quota table). `/v1/speaking/status` and `/v1/speaking/log` stay the Speaking
+  Guardrail's research contracts (Stage 4 API contracts §5; Epic 37) — 31 does not claim those two paths.
   The moved 29-3 orchestrator, 29-5 guest attempt budget and 29-6 gate wizard surface; the
   recording/pitch-overlay UI + score feedback (AC1–AC3, AC5–AC12) with a **fixture scorer** injected
   through the seam in tests; ephemeral audio, the < 1.5 s latency contract with the 504, UI-FIX-07 states
@@ -61,7 +65,7 @@ type: planning
 
 **UI scope:** `UI: A1 shadowing + A2 read-aloud speaking UI (record/playback + pitch overlay + score feedback) — design spec TBD`, plus the moved 29-6 gate wizard surface (wizard archetype; 14 registry components; route `/learn/tone-gate`; the Phase 2 design gate, owner-approved 2026-12-14, is recorded in the Epic 29 design spec).
 
-**Dependencies:** needs 34 (its `IAIQuota` contract in `packages/shared-types`, landed as 34's first story, carries the moved 29-3/29-5 quota machinery; 31 consumes it with a fake), 29 (shipped gate substrate: `PhaseGate.toneGatePassed`, `GATE_THRESHOLDS`, `RequireToneGateGuard`, `TONE_GATE_REQUIRED`, guest token), 30 (shipped; the moved 29-6 edits the router-side link only — no guard). **Blocks:** 35 and 38 (M1's seam and the moved 29-3/29-5/29-6 are the tone-gate prerequisite before their track-specific study queues can be tested open); 36, 37, 39, 40, 41, 42, 47 follow transitively; 48 is the release gate. _(Rewritten 2026-12-16: 31 took ownership of the moved 29-3/29-5/29-6 from Epic 29, so 31 now blocks 35/38 rather than Epic 29 blocking on 31. Q11 removed from this line the same day: Q11 is an owner exit condition, not an epic — it gates M2, see `## Gated milestones`, and no epic closes on it. The "33 (soft: logs for debugging)" edge was removed 2026-12-16 — clause 2: no 31 story or AC consumes a 33 artefact.)_
+**Dependencies:** needs 29 (shipped gate substrate: `PhaseGate.toneGatePassed`, `GATE_THRESHOLDS`, `RequireToneGateGuard`, `TONE_GATE_REQUIRED`, guest token) and 30 (shipped; the moved 29-6 edits the router-side link only — no guard) — **no live epic dependency**; every number on this line is lower than 31 (rule: a dependency sits behind the epic). **Blocks:** 35 and 38 (M1's seam and the moved 29-3/29-5/29-6 are the tone-gate prerequisite before their track-specific study queues can be tested open); 36, 37, 39, 40, 41, 42, 47 follow transitively; 48 is the release gate. _(Rewritten 2026-12-16: 31 took ownership of the moved 29-3/29-5/29-6 from Epic 29, so 31 now blocks 35/38 rather than Epic 29 blocking on 31. Q11 removed from this line the same day: Q11 is an owner exit condition, not an epic — it gates M2, see `## Gated milestones`, and no epic closes on it. The "33 (soft: logs for debugging)" edge was removed 2026-12-16 — clause 2: no 31 story or AC consumes a 33 artefact. **Re-measured 2026-12-17:** the `34` edge was removed — 31 owns the ASR guest attempt budget itself (`toneGateAttemptBudget` + the attempt counter); 34's `IAIQuota` and quota table no longer cover ASR, so no dependency sits ahead of this epic.)_
 
 **Close criteria:** BR/impl + Storybook-first speaking UI; Tier 1 + Tier 2; **M1 verification artifact** = the moved gate evidence (guest-quota and no-fallback evidence from 29-7; gate-open/closed matrix) with the seam contract and the fixture-scorer tests. The Q11 evidence + threshold record is the **M2 gated-milestone record** (AC4), not a close condition of the epic — 31 closes on M1's own stories (clauses 1 and 6; corrected 2026-12-16: "M2's close record" read as a second close condition).
 
@@ -146,11 +150,13 @@ type: planning
   value-moment copy ("register to continue / lift the demo quota"), at the post-ASR and post-quota-exhausted
   moments; no paywall; the self-check path stays open and the guest may retake on reset (AC7). Source:
   `business-model.md:89-92`; `.github/component-registry.json` (`GuestUpsell`).
-- **`IAIQuota` seam + charge-once** → 34 owns `IAIQuota` in `packages/shared-types` (its first story;
-  the ASR 3+3 counter and breaker state are 34's); 31 injects a fake and declares no local cap (clauses
-  3–5). The idempotency store is 31's POST: `Idempotency-Key` is the research's retry header for mutating
-  endpoints, and 31 passes the same key into 34's consume so a replay returns the stored result with no
-  second consume. Source: closure contract clauses 3–5; research Stage 4 API contracts (Idempotency-Key).
+- **The ASR guest attempt budget and charge-once** → **31 owns both**: `toneGateAttemptBudget` in
+  `packages/shared-types` + the per-guest attempt counter in the scoring module (3+3 daily scoring quota;
+  the three-scored-attempt sub-cap — "3× A1 + 3× A2 tries/day", `business-model.md:60,104`). The
+  idempotency store is 31's POST: `Idempotency-Key` is the research's retry header for mutating
+  endpoints; a replay returns the stored result with no second scoring call and no second count. 34's
+  `IAIQuota` covers the AI-generation bucket, conversation and TTS only (not ASR). Source: closure
+  contract clauses 3–4; research Stage 4 API contracts (Idempotency-Key); `business-model.md:60,104`.
 - **Ephemeral audio, latency, fixture scorer** → audio streamed over TLS and discarded immediately after
   the <1.5 s score, never stored or shared (research Stage 4 Access Control, m22); >1.5 s → 504
   `SPEECH_API_LATENCY_EXCEEDED` with self-check fallback; the research's own IaC doc prescribes a
