@@ -1,13 +1,13 @@
 ---
 purpose: "Story 31-6 — registered recording/pitch-overlay component `PitchRecorder`: spec-first registry entry, shared-component story, closed state set, pitch-contour-first, client F0 + ephemeral audio, filled into gate step 3 via DrillRecorderSlot"
-status: planned
-last-verified: 2026-12-16
+status: completed
+last-verified: 2026-12-17
 type: story
 ---
 
 # Story 31-6: Registered Recording/Pitch-Overlay Component (`PitchRecorder`)
 
-**Status:** planned
+**Status:** completed
 
 ## Requirement
 
@@ -84,15 +84,24 @@ The design note (README Design note §3–§4; design gate decisions adopted 202
 
 ## Verification
 
-| Command                                                              | Result  |
-| -------------------------------------------------------------------- | ------- |
-| `npm run check:registry-stories`                                     | not run |
-| `npm run check:doc-links` (spine-usage canary after barrel/registry) | not run |
-| `npm run test-storybook --workspace=@mandarin/frontend`              | not run |
-| `npm run design-audit` (a11y / token checks)                         | not run |
-| No-audio-object test + `usePitchCapture` unit/RTL tests              | not run |
+| Command                                                                                       | Result                                                                                                                                                                                                                 |
+| --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run check:registry-stories`                                                              | PASS — 47 components (40 shared family); `PitchRecorder` passes with `default, disabled, loading, empty, error, edge`                                                                                                  |
+| `npm run check:page-inventory`                                                                | PASS — 23 entries (21 conforms, 2 pre-existing diverges)                                                                                                                                                               |
+| `npm run check:doc-links` (spine-usage canary after barrel/registry)                          | PASS — spine canary matches: 133 files import `@coji831/spine-react` directly · 24 local exports · 47 registry entries; 127 current · 127 baseline · 0 new · 0 stale                                                   |
+| `npx tsc -b apps/frontend`                                                                    | PASS — exit 0 (app, test, stories)                                                                                                                                                                                     |
+| `npm run lint --workspace=@mandarin/frontend`                                                 | PASS — 0 errors, 30 warnings (all pre-existing; none in touched files)                                                                                                                                                 |
+| `npm test --workspace=@mandarin/frontend -- PitchRecorder usePitchCapture tone-gate speaking` | PASS — 9 test files, 94 tests (package script `--changed`); full matching filter from `apps/frontend` (`npx vitest run --project='!storybook' PitchRecorder usePitchCapture tone-gate speaking`) → 12 files, 116 tests |
+| `npx vitest run --project='!storybook' PitchRecorder usePitchCapture` (from `apps/frontend`)  | PASS — 3 files, 34 tests (incl. the new rapid double-Stop async-gap test and start-stops-playback test)                                                                                                                |
+| `npm run check:closure`                                                                       | PASS — 0 genuinely dangling, 0 cycles, 2 pre-existing resolved-by-fallback                                                                                                                                             |
+| `npm run design:lint`                                                                         | PASS — 0 errors, 0 warnings, 0 infos                                                                                                                                                                                   |
+| `npm run design-audit:foundation`                                                             | PASS — 0 page-anatomy / mode-chrome / session findings; spine's full audit reported 271 errors / 394 warnings / 665 findings (pinned floor, untouched)                                                                 |
+| `npm run format:check:changed`                                                                | PASS — all changed files formatted                                                                                                                                                                                     |
 
 ## Status
 
-- Commits: none yet — planned
-- Not done / limitations: Q11 gate on tone-grading copy; mocked scoring seam until the Q11 record exists
+- Commits: pending — governor commits
+- Review fixes (2026-12-17, Code Reviewer findings):
+  - **[High] rapid double-Stop emitted two takes** — `usePitchCapture.stop()` now flips a synchronous `stoppingRef` guard on the first call, `finish()` is single-emit (`finished` guard + `recorder.onstop = null` + generation check), and a repeat Stop before the async `stop` event is a no-op. Test reproduces the async gap (deferred `onstop`) and asserts `onTake` fires exactly once with one `takeId`.
+  - **[Medium] take playback survived discard/re-record** — `usePitchCapture.start()` stops any take playback first; `PitchRecorder` stops playback when the `take` prop is cleared/replaced and before `handleRecord` starts a new recording (`start()` is also wired to `onDiscard`). Tests cover start-stops-playback (hook) and record-again / cleared-take (component).
+- Not done / limitations: Q11 gate on tone-grading copy; mocked scoring seam until the Q11 record exists; the `DrillRecorderSlot` / `PitchRecorderSlot` adapter lands with Story 31-8; full `design-audit` stays red on the pinned pre-existing debt floor (untouched by this story)
