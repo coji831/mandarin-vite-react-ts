@@ -37,3 +37,12 @@ export type { CharacterStrokePlayerProps, CharacterStrokeMode } from "./Characte
 export { useHanziWriter } from "./CharacterStroke/useHanziWriter";
 export { TopNav } from "./TopNav/TopNav";
 export type { TopNavItem, TopNavProps } from "./TopNav/TopNav";
+export { PitchRecorder } from "./PitchRecorder/PitchRecorder";
+export type {
+  PitchContourPoint,
+  PitchRecorderError,
+  PitchRecorderProps,
+  PitchSample,
+  PitchTake,
+  PitchVerdict,
+} from "./PitchRecorder/PitchRecorder";

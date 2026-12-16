@@ -1,0 +1,218 @@
+/**
+ * @file PitchRecorder.css
+ * @description Pitch-contour-first recorder instrument (Story 31-6, A36).
+ *
+ * Colours, spacing, touch targets and motion come from globals.css tokens
+ * only. The custom-drawn F0 overlay gets a forced-colors block (system
+ * colours, dash pattern preserved) and reduced-motion disables the
+ * recording-state transition. No motion of its own, no !important.
+ */
+.pitch-recorder {
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid var(--hairline);
+  background: var(--card);
+}
+
+.pitch-recorder--recording {
+  border-color: var(--edge-control);
+  background: var(--accent-tint);
+}
+
+.pitch-recorder__header {
+  min-width: 0;
+}
+
+.pitch-recorder__prompt {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.pitch-recorder__contour {
+  min-width: 0;
+  padding: var(--space-sm);
+  border: 1px solid var(--hairline);
+  background: var(--canvas);
+}
+
+.pitch-recorder__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+}
+
+.pitch-recorder__backdrop {
+  fill: var(--canvas);
+}
+
+.pitch-recorder__grid {
+  stroke: var(--md-tone-contour-bg);
+  stroke-width: 1;
+}
+
+.pitch-recorder__axis {
+  stroke: var(--md-tone-contour-axis);
+  stroke-width: 1;
+}
+
+.pitch-recorder__contour-target {
+  fill: none;
+  stroke: var(--ink-2);
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pitch-recorder__contour-learner {
+  fill: none;
+  stroke: var(--accent-ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pitch-recorder__legend {
+  min-width: 0;
+}
+
+.pitch-recorder__legend-swatch {
+  display: inline-block;
+  flex-shrink: 0;
+  width: var(--size-touch);
+  height: 0;
+}
+
+.pitch-recorder__legend-swatch--target {
+  border-top: 2px dashed var(--ink-2);
+}
+
+.pitch-recorder__legend-swatch--learner {
+  border-top: 2px solid var(--accent-ink);
+}
+
+.pitch-recorder__status {
+  min-width: 0;
+  min-height: var(--size-touch);
+  overflow-wrap: anywhere;
+}
+
+.pitch-recorder__status-line {
+  min-height: var(--size-touch);
+}
+
+.pitch-recorder__error {
+  border: 1px solid var(--edge-danger);
+}
+
+.pitch-recorder__error-title {
+  color: var(--color-error);
+}
+
+.pitch-recorder__error-message {
+  color: var(--ink-1);
+  overflow-wrap: anywhere;
+}
+
+.pitch-recorder__controls {
+  min-width: 0;
+}
+
+.pitch-recorder__control {
+  min-height: var(--size-touch);
+  min-width: var(--size-touch);
+  border: 1px solid var(--edge-control);
+  transition:
+    border-color var(--transition-fast),
+    background var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.pitch-recorder__control:hover:not(:disabled) {
+  border-color: var(--accent-fill);
+}
+
+.pitch-recorder__control:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.pitch-recorder__verdict {
+  min-width: 0;
+}
+
+.pitch-recorder__verdicts {
+  list-style: none;
+}
+
+.pitch-recorder__syllable {
+  min-width: 0;
+  min-height: var(--size-touch);
+  overflow-wrap: anywhere;
+  padding-top: var(--space-xs);
+  border-top: 1px solid var(--hairline);
+}
+
+.pitch-recorder__syllable--pass {
+  color: var(--color-success);
+}
+
+.pitch-recorder__syllable--fail {
+  color: var(--color-error);
+}
+
+@media (max-width: 480px) {
+  .pitch-recorder__controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .pitch-recorder__control {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pitch-recorder__control {
+    transition: none;
+  }
+}
+
+/* Forced colors erase the custom-drawn contour unless its strokes name system
+   colours. The dashed target pattern is preserved (stroke-dasharray untouched)
+   and the text legend stays visible. */
+@media (forced-colors: active) {
+  .pitch-recorder__contour {
+    border-color: CanvasText;
+  }
+
+  .pitch-recorder__backdrop {
+    fill: Canvas;
+  }
+
+  .pitch-recorder__grid,
+  .pitch-recorder__axis {
+    stroke: GrayText;
+  }
+
+  .pitch-recorder__contour-target {
+    stroke: CanvasText;
+  }
+
+  .pitch-recorder__contour-learner {
+    stroke: Highlight;
+  }
+
+  .pitch-recorder__legend-swatch--target {
+    border-top-color: CanvasText;
+  }
+
+  .pitch-recorder__legend-swatch--learner {
+    border-top-color: Highlight;
+  }
+
+  .pitch-recorder__control:focus-visible {
+    outline-color: Highlight;
+  }
+}

@@ -16,6 +16,7 @@
  */
 import {
   Activity,
+  AlertTriangle,
   ArrowRight,
   BarChart3,
   Blocks,
@@ -33,6 +34,7 @@ import {
   LayoutDashboard,
   ListChecks,
   Lock,
+  Mic,
   Pause,
   Pencil,
   Play,
@@ -67,6 +69,8 @@ export const ICON_MAP = {
   settings: Settings,
   lock: Lock,
   unlock: Unlock,
+  mic: Mic,
+  alert: AlertTriangle,
   check: Check,
   cross: X,
   edit: Pencil,

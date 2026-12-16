@@ -129,18 +129,18 @@ disabled, loading, empty, error, edge`; `hover`, `focus-visible` and `active` ar
 
 ## Stories
 
-| #     | Story                                                             | Status  | Commit |
-| ----- | ----------------------------------------------------------------- | ------- | ------ |
-| 31-1  | Q11 validation record & de-gate evidence                          | planned | —      |
-| 31-2  | Scoring API surface & hybrid F0 + ASR scoring seam                | planned | —      |
-| 31-3  | Scoring POST idempotency                                          | planned | —      |
-| 31-4  | Gate scoring orchestrator (moved 29-3, no fallback)               | planned | —      |
-| 31-5  | Guest attempt budget (moved 29-5, 3 scored, 4th guest self-check) | planned | —      |
-| 31-6  | Registered recording/pitch-overlay component (`PitchRecorder`)    | planned | —      |
-| 31-7  | Speaking practice surface — A1 shadowing + A2 read-aloud          | planned | —      |
-| 31-8  | Gate wizard surface `/learn/tone-gate` (moved 29-6) + S-16        | planned | —      |
-| 31-9  | Post-gate router link edit (moved 30.7 link clause)               | planned | —      |
-| 31-10 | Verification artifact & close evidence (moved 29-7 half)          | planned | —      |
+| #     | Story                                                             | Status    | Commit |
+| ----- | ----------------------------------------------------------------- | --------- | ------ |
+| 31-1  | Q11 validation record & de-gate evidence                          | planned   | —      |
+| 31-2  | Scoring API surface & hybrid F0 + ASR scoring seam                | planned   | —      |
+| 31-3  | Scoring POST idempotency                                          | planned   | —      |
+| 31-4  | Gate scoring orchestrator (moved 29-3, no fallback)               | planned   | —      |
+| 31-5  | Guest attempt budget (moved 29-5, 3 scored, 4th guest self-check) | planned   | —      |
+| 31-6  | Registered recording/pitch-overlay component (`PitchRecorder`)    | completed | —      |
+| 31-7  | Speaking practice surface — A1 shadowing + A2 read-aloud          | planned   | —      |
+| 31-8  | Gate wizard surface `/learn/tone-gate` (moved 29-6) + S-16        | planned   | —      |
+| 31-9  | Post-gate router link edit (moved 30.7 link clause)               | planned   | —      |
+| 31-10 | Verification artifact & close evidence (moved 29-7 half)          | planned   | —      |
 
 ## Acceptance criteria
 
