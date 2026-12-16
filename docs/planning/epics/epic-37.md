@@ -67,9 +67,10 @@ matching or tutor marketplace (post-v1, pack Deferred); voice rooms; streak mech
 
 **UI scope:** `UI: settings-and-reports hybrid — the weekly gauge is a dashboard signal, the timer is a
 detail surface. Resolves at BR against spine.` Needs `AudioTransport` for the timer's audio cue.
-_(Premise corrected 2026-12-15: `AudioTransport` is not shipped by spine-react 0.10.0, not re-exported
-by `apps/frontend/src/shared/components/index.tsx` and not in `.github/component-registry.json` — resolve
-the timer's audio cue via the spine registry / design gate at BR time. Scope unchanged.)_
+_(Premise corrected 2026-12-15, re-measured 2026-12-16: `@coji831/spine-react` 0.10.0 does not export
+`AudioTransport` and it is not in `.github/component-registry.json` — spine is imported directly since the
+barrel stopped re-exporting it, so the package's export list is the criterion; resolve the timer's audio
+cue via the spine registry / design gate at BR time. Scope unchanged.)_
 
 **Dependencies:** needs 27, 30 (`weeklyStudyHours`), 32 (the `ActivityEvent` taxonomy that owns the guardrail event names) and 35 (the loop that surfaces the rail). Independent of 31 — this epic tracks minutes, it does not grade audio. **Blocks:** 47 (guardrail compliance reads the emitted events; 47 tests on fixture events) and 48 (release gate). _(Updated 2026-12-16: 32 and the Blocks line added — S-03: the guardrail event names are owned by 32's taxonomy, 37 emits them, 47 reads fixtures and lists 37.)_
 

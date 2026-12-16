@@ -517,17 +517,17 @@ Before reporting any UI code as complete, verify every item:
 
 **Status:** Ratified (owner vote — all 12 Qs as recommended). This file anchors the ratified decisions in the committed tree (see `.github/decision-log.json` entries `UIUX-Q1..Q12` + `UIUX-W1`).
 
-| Q#  | Decision (owner-confirmed 2026-08-18)                                                                                                          |
-| --- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| Q1  | Visual regression — **Chromatic free tier** (Visual Tests addon, CI on `push`, TurboSnap after 10 builds)                                      |
-| Q2  | **Radix primitives at epic 31**; no `useFocusTrap` extraction now; a11y gate covers current Modal/Dropdown (deferred — epic-31-gated)          |
-| Q3  | a11y-gate scope — `<Page>Full` + registered `Full` states; fix-first `'todo'` markers; `runOnly` → WCAG 2.2; Chromatic a11y = regression layer |
-| Q4  | **Text ladder** — `text-muted` ≥4.5:1, decorative-only tier documented, placeholders ≥4.5:1 (**ADR-008**)                                      |
-| Q5  | **Type ladder** — ~6–7 role-mapped sizes + fluid `clamp()` display tiers (**ADR-009**); audit usage first                                      |
-| Q6  | Epic-close consistency snapshot — DW runs/records; CR reviews; template ships now; Owner signs at close                                        |
-| Q7  | Visual QA loop — baseline evidence = Chromatic accept history; Playwright = supported fallback only                                            |
-| Q8  | **Lucide-wrapped `Icon` component**; ban emoji fallback once covered (**ADR-010**)                                                             |
-| Q9  | Gradient additions via the Vibrancy ADR, behind the whitelist (**ADR-010**)                                                                    |
-| Q10 | ≤1 filled saturated element per viewport (all hues) — advisory + rubric now (**ADR-007/010**)                                                  |
-| Q11 | Retro-validation — keep 2 exemplars (ReviewView, DashboardPage); browse-index canonization at epic 36/37                                       |
-| Q12 | Baseline acceptance — routine PR diffs self-accept; exemplar baselines + canonization + quarterly = Owner preview + sign-off                   |
+| Q#  | Decision (owner-confirmed 2026-08-18)                                                                                                                                    |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Q1  | Visual regression — **Chromatic free tier** (Visual Tests addon, CI on `push`, TurboSnap after 10 builds)                                                                |
+| Q2  | **Superseded 2026-10-26 by ADR-013** — extract `useFocusTrap`, do not adopt Radix; the conversation panel is epic 43 (epic 31 before the 2026-12-12 renumbering)         |
+| Q3  | a11y-gate scope — `<Page>Full` + registered `Full` states; fix-first `'todo'` markers; `runOnly` → WCAG 2.2; Chromatic a11y = regression layer                           |
+| Q4  | **Text ladder** — `text-muted` ≥4.5:1, decorative-only tier documented, placeholders ≥4.5:1 (**ADR-008**)                                                                |
+| Q5  | **Type ladder** — ~6–7 role-mapped sizes + fluid `clamp()` display tiers (**ADR-009**); audit usage first                                                                |
+| Q6  | Epic-close consistency snapshot — DW runs/records; CR reviews; template ships now; Owner signs at close                                                                  |
+| Q7  | Visual QA loop — baseline evidence = Chromatic accept history; Playwright = supported fallback only                                                                      |
+| Q8  | **Lucide-wrapped `Icon` component**; ban emoji fallback once covered (**ADR-010**)                                                                                       |
+| Q9  | Gradient additions via the Vibrancy ADR, behind the whitelist (**ADR-010**)                                                                                              |
+| Q10 | ≤1 filled saturated element per viewport (all hues) — advisory + rubric now (**ADR-007/010**)                                                                            |
+| Q11 | Retro-validation — keep 2 exemplars (ReviewView, DashboardPage); browse-index (dense-scan) canonization at epics 31/46 (written 36/37 before the 2026-12-12 renumbering) |
+| Q12 | Baseline acceptance — routine PR diffs self-accept; exemplar baselines + canonization + quarterly = Owner preview + sign-off                                             |

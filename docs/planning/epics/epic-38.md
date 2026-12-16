@@ -91,8 +91,9 @@ and the band test.
   a server-signed, HttpOnly gate token; a deny returns `TONE_GATE_REQUIRED`. The guard is **already in
   the tree** (Story 29-4, landed 2026-12-14 in `b771b3b4`, fixes `5d84b4a8`): `RequireToneGateGuard`,
   `TONE_GATE_REQUIRED` error contract, `ToneGateTokenService` and `ToneGatePassRepository`; this epic
-  adopts it and does not build it. Only Story 29-3 (scoring orchestrator) and Story 29-5 (guest
-  attempt budget) remain blocked on 34 → 31 → Q11.
+  adopts it and does not build it. Stories 29-3 (scoring orchestrator) and 29-5 (guest attempt
+  budget) moved to Epic 31 on 2026-12-16 and are 31's to build; this epic neither waits on them nor on the
+  Q11 record (the guard ships, the gate-pass state is a fixture in 38's tests).
 - Epic 29's queue-half route-matrix check (Story 29-4 AC2) closes with this epic's first study-queue
   route.
 - **Receiving obligation (recorded 2026-12-15):** Story 29-4 was re-sliced and completed for its

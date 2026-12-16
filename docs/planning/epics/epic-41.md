@@ -80,12 +80,13 @@ EXP-02).
 11. **PS-02:** a mastered-audio carried-over word is excluded from beginner Pinyin and isolated
     audio-intro drills (F-08).
 
-**UI scope:** `UI: reports archetype for the carryover summary; list archetype for the gap queue.` Needs
-spine's `Stepper` for the transition flow; the queue rows reuse the existing list surface.
-_(Premise corrected 2026-12-15: `Stepper` is shipped by spine-react 0.10.0 but is not re-exported by
-`apps/frontend/src/shared/components/index.tsx` and is not in `.github/component-registry.json`; the
-wizard archetype composes `ProgressBar` + step-position text — resolve the transition-flow stepper
-against the registry / design gate at BR time. Scope unchanged.)_
+**UI scope:** `UI: reports archetype for the carryover summary; list archetype for the gap queue.` The
+transition flow follows the wizard archetype; the queue rows reuse the existing list surface.
+_(Premise corrected 2026-12-15, re-measured 2026-12-16: `@coji831/spine-react` 0.10.0 does export
+`Stepper`, and it is imported directly since the barrel stopped re-exporting spine — but the wizard
+archetype composes `Progress` + step-position text (`docs/guides/design/page-archetypes.md` §13), and
+Epic 30's wizard at `/learn/goal-router` is the shipped precedent. The transition flow uses `Progress` +
+step-position text; no new component is needed. Scope unchanged.)_
 
 **Dependencies:** needs 27 (four dimensions — the hard gate), 30 (`track`, goal state), 35, 36 (the writing tier), 39 and 40. **Blocks:** 47 (its `Dependencies` line lists 41); 48 is the release gate. _(Blocks line added 2026-12-16; dependency line updated 2026-12-15: 30 added.)_
 
@@ -104,14 +105,13 @@ evidence, the lock evidence and the degradation-path test.
 - **Re-run direction (owner decision Q6, approved 2026-12-15).** The goal router re-run is allowed
   either way at record level; Fast Casual → Standard routes through this epic's bridge when
   available; the reverse bridge remains post-v1 EXP-02.
-- **Stale UI premise — spine `Stepper`.** This epic's UI scope says "Needs spine's `Stepper` for the
-  transition flow"; measured 2026-12-15: spine-react 0.10.0 ships `Stepper` but
-  `apps/frontend/src/shared/components/index.tsx` does not re-export it and it is not in
-  `.github/component-registry.json`. The wizard archetype (`docs/guides/design/page-archetypes.md`
-  §13) composes `ProgressBar` + step-position text, and Epic 30's wizard at `/learn/goal-router` does
-  not adopt or re-export `Stepper`. Resolve the transition-flow stepper against the registry at BR
-  time. _(Body UI scope annotated 2026-12-15 with the same premise correction; resolve at the design
-  gate / BR.)_
+- **Stale UI premise — spine `Stepper` (resolved 2026-12-16).** This epic's original UI scope said
+  "Needs spine's `Stepper` for the transition flow". `@coji831/spine-react` 0.10.0 does export `Stepper`
+  (re-measured 2026-12-16 against the package's export list; spine is imported directly since the barrel
+  stopped re-exporting it, so the old registry/barrel criterion no longer applies). The answer is already
+  the wizard archetype: `Progress` + step-position text (`docs/guides/design/page-archetypes.md` §13),
+  the precedent Epic 30's wizard at `/learn/goal-router` shipped. The transition flow follows it; no `Stepper`
+  and no new component. _(Body UI scope annotated with the same correction.)_
 - **Cross-reference gap — closed 2026-12-15.** The `Dependencies` line now lists 30 (updated
   2026-12-15 from `needs 27 (four dimensions — the hard gate), 35, 36 (the writing tier), 39 and 40`);
   this section remains the incoming record.
