@@ -1,7 +1,7 @@
 ---
 purpose: "Implementation record for story 27.5 — new/cumulative HSK counts for two named syllabuses and the HSK_SYLLABUS flag"
 status: completed
-last-verified: 2026-12-15
+last-verified: 2026-12-16
 type: story
 ---
 
@@ -10,6 +10,11 @@ type: story
 > **BR Reference:** [`docs/business-requirements/epic-27-lexical-mastery-spine/story-27-5-hsk-counts-and-syllabus-flag.md`](../../business-requirements/epic-27-lexical-mastery-spine/story-27-5-hsk-counts-and-syllabus-flag.md)
 > **Last Updated:** December 15, 2026
 > **Status:** Completed — closed with Epic 27 (2026-12-13). Preserved history (superseded; corrected 2026-12-15): "In Progress — built on `epic-27-lexical-mastery-spine`, awaiting the commit gate".
+
+> **Premise correction (recorded 2026-12-16, S-13).** The environment-only `HSK_SYLLABUS` flag has
+> **no runtime consumer**; the runtime syllabus source of truth is the per-learner
+> `PhaseGate.syllabusPreference` (`"2025"` only, Q3), which Epic 46 reads. The flag stays a
+> module-load constant/default.
 
 ## Technical Scope
 

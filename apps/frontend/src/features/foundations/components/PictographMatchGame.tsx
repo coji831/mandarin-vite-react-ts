@@ -10,7 +10,8 @@
  */
 
 import { useEffect } from "react";
-import { Button, Icon, ProgressBar } from "shared/components";
+import { Progress } from "@coji831/spine-react";
+import { Button, Icon } from "shared/components";
 import { usePictographMatchStore } from "../stores/pictographMatchStore";
 import "./PictographMatchGame.css";
 
@@ -128,7 +129,7 @@ export function PictographMatchGame({ onBackToGallery }: PictographMatchGameProp
         <span>Score: {score}</span>
       </div>
 
-      <ProgressBar value={progressPercent} />
+      <Progress value={progressPercent} />
 
       <div className="pictograph-match__question-area">
         <p className="pictograph-match__description">{question.oracleBoneDescription}</p>

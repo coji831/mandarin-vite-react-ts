@@ -4,7 +4,8 @@
  * Story 19.1: Radicals Browser Structure
  */
 
-import { Box, Button, Dropdown, Icon, Input, ToggleSwitch } from "shared/components";
+import { Box, Input, Switch } from "@coji831/spine-react";
+import { Button, Dropdown, Icon } from "shared/components";
 import type { RadicalFilter } from "../types";
 import "./FilterBar.css";
 
@@ -67,7 +68,7 @@ export function FilterBar({ filter, onFilterChange, onReset }: FilterBarProps) {
           className="flex-row items-center gap-xs"
           title="Covers 70% of common Chinese characters"
         >
-          <ToggleSwitch
+          <Switch
             label="Top 20 only"
             checked={filter.showTop20Only}
             onChange={(checked) => onFilterChange({ showTop20Only: checked })}

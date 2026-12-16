@@ -41,7 +41,7 @@ You are the documentation specialist for the mandarin-vite-react-ts monorepo. Yo
 3. **Write/update docs** — fill templates exactly; add Technical Challenges & Solutions for non-trivial work (debugging >1h, schema/API misalignment, architectural decisions, error-handling strategy, perf fixes)
 4. **Extract reusable patterns** — after >3h struggles or reusable patterns, create `docs/guides/` (actionable) or `docs/knowledge-base/` (conceptual) articles; remove verbose postmortems from story docs after extraction; cross-link story ↔ guide ↔ KB
 5. **Write verification artifacts** — structured records in `verification-artifacts/` (gate results, browser checks, proposals) following the existing artifact naming `<type>-<epic>-<story>.<ext>`
-6. **Self-audit** — re-run template compliance + truth-check after edits; run the [docs-audit skill](../skills/docs-audit/SKILL.md)
+6. **Self-audit** — re-run template compliance + truth-check after edits; run the truth-check in the [epic-close skill](../skills/epic-close/SKILL.md)
 7. **Cleanup** — close any terminal sessions you started
 
 ## Output Format

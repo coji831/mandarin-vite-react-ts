@@ -4,7 +4,8 @@
  * Story 19.4: Radical Trees (Phase 3)
  */
 
-import { Box, Button } from "shared/components";
+import { Box } from "@coji831/spine-react";
+import { Button } from "shared/components";
 import type { RadicalData } from "../types";
 import "./RadicalChipPicker.css";
 

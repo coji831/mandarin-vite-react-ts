@@ -113,8 +113,8 @@ story is **M1**, unblocked for implementation (Q4 and Q8 approved 2026-12-15).
   backend typecheck/lint passed after fix `ed7210bd`); migration apply and existing-row check
   verified against the Neon dev branch 2026-12-15 (`prisma migrate deploy` exit 0, status up to
   date, columns nullable, 6/6 existing rows null)
-- **PR**: TBD
-- **Merge Date**: TBD
+- **PR**: #72
+- **Merge Date**: 2026-12-15
 - **Key Commit**: 7c769956 — `feat(story-30-2): add goal-router PhaseGate migration and OpenAPI`
   (goal-router endpoint OpenAPI documentation completed in 49989efd, Story 30-3; shared-type
   narrowing in fix `ed7210bd`, 2026-12-15)

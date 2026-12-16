@@ -23,12 +23,16 @@ This folder contains the single source of truth for all documentation templates 
 
 ## Template Index
 
-- [Business Requirements Epic Template](epic-business-requirements-template.md)
-- [Business Requirements Story Template](story-business-requirements-template.md)
-- [Implementation Epic Template](epic-implementation-template.md)
-- [Implementation Story Template](story-implementation-template.md)
+Epics 31 and later use the epic pack (see `docs/epics/README.md`): an epic README and one story doc per
+story. The business-requirements / implementation pair below is the record for epics 27-30 only.
+
+- [Epic Pack README Template](epic-readme-template.md) — `docs/epics/epic-NN/README.md`
+- [Story Doc Template](story-template.md) — `docs/epics/epic-NN/story-N-M.md`
+- [Business Requirements Epic Template](epic-business-requirements-template.md) — epics 27-30 record
+- [Business Requirements Story Template](story-business-requirements-template.md) — epics 27-30 record
+- [Implementation Epic Template](epic-implementation-template.md) — epics 27-30 record
+- [Implementation Story Template](story-implementation-template.md) — epics 27-30 record
 - [Commit Message Template](commit-message-template.md)
-- [File Summary Template](file-summary-template.md)
 - [Pull Request Template](../../.github/PULL_REQUEST_TEMPLATE.md) — platform-housed (GitHub auto-loads only that path); indexed here for completeness
 
 ## Related Guides

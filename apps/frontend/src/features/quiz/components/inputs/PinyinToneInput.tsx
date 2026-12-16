@@ -17,7 +17,8 @@ type PinyinToneInputProps = {
 };
 
 import type { ButtonVariant } from "shared/components";
-import { Button, Input } from "shared/components";
+import { Input } from "@coji831/spine-react";
+import { Button } from "shared/components";
 import { TONE_BUTTONS_BASE } from "shared/constants";
 import "./PinyinToneInput.css";
 

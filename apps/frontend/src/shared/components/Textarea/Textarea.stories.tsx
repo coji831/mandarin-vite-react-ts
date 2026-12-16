@@ -3,7 +3,7 @@
  * next value rather than the event.
  */
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Textarea } from "shared/components";
+import { Textarea } from "@coji831/spine-react";
 
 const meta: Meta<typeof Textarea> = {
   title: "Shared/Textarea",

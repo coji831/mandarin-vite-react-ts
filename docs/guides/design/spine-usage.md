@@ -1,17 +1,18 @@
 ---
 purpose: "The consumption contract for the installed design system: which components are spine's, how spine's CSS layer resolves against ours, whose each token namespace is, and where to look before writing UI."
 status: active
-last-verified: 2026-12-13
+last-verified: 2026-12-16
 type: guide
 audience: agents
 ---
 
 <!--
-spine-canary: spine-react 0.10.0 · spine-tokens 0.4.0 · 17 spine re-exports · 23 local exports · 46 registry entries
+spine-canary: spine-react 0.10.0 · spine-tokens 0.4.0 · 125 files import @coji831/spine-react directly · 23 local exports · 46 registry entries
 
-Why: `npm run check:doc-links` re-derives those five values from `apps/frontend/package.json`,
-`apps/frontend/src/shared/components/index.tsx` and `.github/component-registry.json`. Edit the code, then
-edit this line: the check fails when the two disagree.
+Why: `npm run check:doc-links` re-derives those five values from `apps/frontend/package.json`, the source
+tree under `apps/frontend/src`, `apps/frontend/src/shared/components/index.tsx` and
+`.github/component-registry.json`. Edit the code, then edit this line: the check fails when the two
+disagree.
 -->
 
 # Consuming spine
@@ -19,37 +20,36 @@ edit this line: the check fails when the two disagree.
 Where a component comes from, and the three ways a consumer gets it wrong. It says nothing about what a
 component looks like; the stories and the design guides do that.
 
-Two packages are installed from GitHub Packages and imported once, in `apps/frontend/src/main.tsx`:
-`@coji831/spine-react` (components, plus one stylesheet) and `@coji831/spine-tokens` (the token layer).
-Every other generic component in this app is a re-export.
+Two packages are installed from GitHub Packages. Their two stylesheets are imported once, in
+`apps/frontend/src/main.tsx`: `@coji831/spine-react/style.css` and `@coji831/spine-tokens/spine.css`
+(the token layer). Spine components are imported directly from `@coji831/spine-react` at each call
+site; the local `shared/components` barrel exports only this repo's own components.
 
 ## 1. Who owns a component
 
-A generic component is **re-exported** by `apps/frontend/src/shared/components/index.tsx`. The barrel is
-the import site; the implementation is in the package, so there is no path in this repo to cite for it.
+A spine component is imported **directly from the package** at the call site:
+`import { Box, Card } from "@coji831/spine-react"`. There is no re-export through
+`apps/frontend/src/shared/components/index.tsx` and no alias table: use spine's own names
+(`Empty`, `Progress`, `SearchField`, `Switch`), never the retired local aliases.
 
-| Import from the barrel                                                                                            | Spine's export |
-| ----------------------------------------------------------------------------------------------------------------- | -------------- |
-| `Box` `Chip` `Badge` `Card` `Grid` `Input` `Modal` `RadioGroup` `Skeleton` `Spinner` `Tabs` `TextLink` `Textarea` | the same name  |
-| `EmptyState`                                                                                                      | `Empty`        |
-| `ProgressBar`                                                                                                     | `Progress`     |
-| `SearchInput`                                                                                                     | `SearchField`  |
-| `ToggleSwitch`                                                                                                    | `Switch`       |
+| Spine export                                                                                                                                                | Import from            |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
+| `Box` `Chip` `Badge` `Card` `Empty` `Grid` `Input` `Modal` `Progress` `RadioGroup` `SearchField` `Skeleton` `Spinner` `Tabs` `TextLink` `Textarea` `Switch` | `@coji831/spine-react` |
 
-**The four alias rows are deliberate; do not rename them.** 166 files import through the barrel, so the
-barrel was the whole lever the migration needed, and a rename buys nothing.
+`apps/frontend/src/shared/components/index.tsx` exports only this repo's own components and hooks. The
+barrel has 39 export statements: **23** local value exports and **16** type-only; **0** spine
+re-exports. Two names collide with spine's and the local copy wins for consumers of the barrel: `Icon`
+(this repo's Lucide wrapper) and `Button` (its gradient and lift are product choices). A local wrapper
+may compose spine directly.
 
 A folder under `shared/components/` that holds only `X.stories.tsx` means `X` is spine's: the folder keeps
-the story surface, not an implementation. A spine export you add to the barrel gets the same two things the
-other 17 have — a registry row and a story beside it in that folder — or the next agent finds neither.
+the story surface, not an implementation. A spine component you add to the registry gets a registry row
+with `importPath: "@coji831/spine-react"` and a story beside it in that folder — or the next agent finds
+neither.
 
-The barrel has 56 export statements: **17** spine re-exports, **23** local, **16** type-only. The 23 local
-ones are this repo's own components and hooks. Two names collide with spine's and the barrel's local one
-wins, because that is what the app imports: `Icon` (this repo's Lucide wrapper) and `Button` (its gradient
-and lift are product choices).
-
-Spine (0.10.0) exports 45 value names, more than the barrel re-exports. If a generic component is
-missing, add one re-export line to the barrel; do not build a local copy of it.
+Spine (0.10.0) exports 45 value names. If a generic component is missing, import it from the package
+(plus its registry row and story); do not build a local copy and do not add a re-export line to the
+barrel — ESLint `no-restricted-imports` rejects one.
 
 ## 2. Two layers, and the trap inside ours
 
@@ -100,7 +100,8 @@ the spine commit it was taken from; regenerate it, never hand-edit `canonical` o
 ## 4. Where to look, in order
 
 1. `spine://components/{name}` through the spine MCP: the contract, current props, variants and states.
-2. `apps/frontend/src/shared/components/index.tsx`: is it already re-exported, and under which name?
+2. `apps/frontend/src/shared/components/index.tsx`: is it a local component or wrapper this repo owns?
+   Anything generic comes from `@coji831/spine-react` directly (no barrel re-export, no alias).
 3. The component's story: the states that count as covered, and autodocs generated from the types.
 4. `.github/component-registry.json`: is it registered, and does `check:registry-stories` resolve its
    `importPath` and `storybook`? The registry carries **no `props`** — its `scope` forbids re-adding them.
@@ -108,11 +109,13 @@ the spine commit it was taken from; regenerate it, never hand-edit `canonical` o
 
 ## 5. Never do these
 
-- **Never re-implement an export**, spine's or the barrel's local ones. Import it, or add the missing
-  re-export line to the barrel.
+- **Never re-implement an export**, spine's or a local shared component's. Import spine directly from
+  `@coji831/spine-react`; import this repo's own components through `shared/components`.
+- **Never re-export `@coji831/spine-react` through the barrel**, and never create an alias for a spine
+  export. Import spine's own name at the call site; the ESLint guard on
+  `apps/frontend/src/shared/components/index.tsx` rejects a spine import there.
 - **Never declare a `--sp-*` name here.**
 - **Never add a `props` block to the component registry.** The API lives in spine's resource or in the
   component's own TS type; a second copy is a copy that goes stale, and this one did.
-- **Never rename an alias** (`ProgressBar`, `ToggleSwitch`, `SearchInput`, `EmptyState`).
 - **Never beat the layer with `!important`.** An unlayered consumer rule is enough, and a rule that does
   not take effect is a specificity question answered by reading the computed style.

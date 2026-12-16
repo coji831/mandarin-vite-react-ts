@@ -4,10 +4,10 @@
  * Story 18.1: Foundations Page Structure
  *
  * Displays "X of 4 sections completed" with a visual progress bar.
- * Reuses the existing shared ProgressBar component.
+ * Reuses spine's Progress component.
  */
 
-import { Box, ProgressBar } from "shared/components";
+import { Box, Progress } from "@coji831/spine-react";
 import { useFoundationsProgress } from "../../hooks/useFoundationsProgress";
 
 export function FoundationsProgressBar() {
@@ -28,7 +28,7 @@ export function FoundationsProgressBar() {
       <div className="foundations-progress-text text-secondary font-sm">
         {completedCount} of {totalSections} sections completed
       </div>
-      <ProgressBar value={completedCount / totalSections} />
+      <Progress value={completedCount / totalSections} />
     </Box>
   );
 }

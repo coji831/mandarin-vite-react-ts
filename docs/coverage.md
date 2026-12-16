@@ -1,7 +1,7 @@
 
 
 <!-- coverage:generated -->
-<!-- generated 2026-12-15 by scripts/generate-system-map.mjs — DO NOT EDIT; run `npm run generate:system-map` -->
+<!-- generated 2026-12-16 by scripts/generate-system-map.mjs — DO NOT EDIT; run `npm run generate:system-map` -->
 
 # Coverage Ledger (generated)
 
@@ -20,7 +20,7 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 | A7 Content / Data | 0 | 9 | 0 | 9 | 9 |
 | A8 Infra | 1 | 2 | 0 | 3 | 4 |
 | A9 Tooling / Scripts | 0 | 2 | 0 | 2 | 2 |
-| A10 Agentic / Dev-Flow | 43 | 7 | 0 | 50 | 50 |
+| A10 Agentic / Dev-Flow | 36 | 7 | 0 | 43 | 43 |
 
 
 <a id="a1"></a>
@@ -179,11 +179,11 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 
 <a id="a10"></a>
 
-## A10 — Agentic / Dev-Flow (50)  ·  score 43/50 documented · 7 partial · 0 undocumented
+## A10 — Agentic / Dev-Flow (43)  ·  score 36/43 documented · 7 partial · 0 undocumented
 
 | Unit | Code | Doc | Status | Debt | Gate |
 | --- | --- | --- | --- | --- | --- |
-| **Agentic layer (instructions 16 + agents 9 + skills 15)** | ✅ | .github/copilot-instructions.md | **documented** layer-level: `**Last updated:** 2026-11-04` | — | check:system-map |
+| **Agentic layer (instructions 16 + agents 9 + skills 8)** | ✅ | .github/copilot-instructions.md | **documented** layer-level: `**Last updated:** 2026-11-04` | — | check:system-map |
 | instructions/a11y-floor | ✅ | .github/instructions/a11y-floor.instructions.md | documented | — | check:system-map |
 | instructions/backend-error-messages | ✅ | .github/instructions/backend-error-messages.instructions.md | documented | — | check:system-map |
 | instructions/documentation-standards | ✅ | .github/instructions/documentation-standards.instructions.md | documented | — | check:system-map |
@@ -211,19 +211,12 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 | agents/uiux-designer | ✅ | .github/agents/uiux-designer.agent.md | documented | — | check:system-map |
 | skills/add-a-gate | ✅ | .github/skills/add-a-gate/SKILL.md | documented | — | check:system-map |
 | skills/backend-audit | ✅ | .github/skills/backend-audit/SKILL.md | documented | — | check:system-map |
-| skills/docs-audit | ✅ | .github/skills/docs-audit/SKILL.md | documented | — | check:system-map |
+| skills/epic-build | ✅ | .github/skills/epic-build/SKILL.md | documented | — | check:system-map |
+| skills/epic-close | ✅ | .github/skills/epic-close/SKILL.md | documented | — | check:system-map |
+| skills/epic-plan | ✅ | .github/skills/epic-plan/SKILL.md | documented | — | check:system-map |
 | skills/frontend-audit | ✅ | .github/skills/frontend-audit/SKILL.md | documented | — | check:system-map |
-| skills/phase-archive-epic | ✅ | .github/skills/phase-archive-epic/SKILL.md | documented | — | check:system-map |
-| skills/phase-build-story | ✅ | .github/skills/phase-build-story/SKILL.md | documented | — | check:system-map |
-| skills/phase-business-requirements | ✅ | .github/skills/phase-business-requirements/SKILL.md | documented | — | check:system-map |
-| skills/phase-close-epic | ✅ | .github/skills/phase-close-epic/SKILL.md | documented | — | check:system-map |
-| skills/phase-close-story | ✅ | .github/skills/phase-close-story/SKILL.md | documented | — | check:system-map |
-| skills/phase-design-gate | ✅ | .github/skills/phase-design-gate/SKILL.md | documented | — | check:system-map |
-| skills/phase-scope-epic | ✅ | .github/skills/phase-scope-epic/SKILL.md | documented | — | check:system-map |
-| skills/phase-ship-pr | ✅ | .github/skills/phase-ship-pr/SKILL.md | documented | — | check:system-map |
-| skills/quality-gates-tier-1 | ✅ | .github/skills/quality-gates-tier-1/SKILL.md | documented | — | check:system-map |
-| skills/quality-gates-tier-2 | ✅ | .github/skills/quality-gates-tier-2/SKILL.md | documented | — | check:system-map |
-| skills/workflow | ✅ | .github/skills/workflow/SKILL.md | documented | — | check:system-map |
+| skills/quality-gates | ✅ | .github/skills/quality-gates/SKILL.md | documented | — | check:system-map |
+| skills/ship-pr | ✅ | .github/skills/ship-pr/SKILL.md | documented | — | check:system-map |
 | conventions/api-client | ✅ | docs/guides/conventions/api-client.md | **partial** ⚠️ review (last-verified 2026-08-07 > 6 weeks) | — | check:system-map |
 | conventions/backend | ✅ | docs/guides/conventions/backend.md | **partial** ⚠️ review (last-verified 2026-09-03 > 6 weeks) | — | check:system-map |
 | conventions/data-import-scripts | ✅ | docs/guides/conventions/data-import-scripts.md | **partial** ⚠️ review (last-verified 2026-07-24 > 6 weeks) | — | check:system-map |

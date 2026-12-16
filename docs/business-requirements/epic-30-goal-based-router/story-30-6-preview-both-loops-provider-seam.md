@@ -105,6 +105,6 @@ ACs below stay unticked and are not owned by Epic 30.
   `useLoopPreviews` exists and returns both previews as `null` (honest `EmptyState`); no preview
   endpoint exists. The former 30-5 AC9 M2 preview clause is carried with this story (AC3) — not
   ticked by Epic 30.
-- **PR**: TBD
-- **Merge Date**: TBD
-- **Key Commit**: TBD
+- **PR**: #72
+- **Merge Date**: 2026-12-15
+- **Key Commit**: no commit on this branch

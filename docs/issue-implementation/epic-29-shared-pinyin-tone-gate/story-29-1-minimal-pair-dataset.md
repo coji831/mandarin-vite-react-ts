@@ -167,8 +167,8 @@ reachable DB + `RUN_DB_WRITE_TESTS=1`) passed 1/1. Extracted practice:
 - **Status**: completed — implementation landed 2026-12-14; seeded-table count = 20 (AC1) and seed
   idempotency (AC4) verified against the Neon dev branch 2026-12-14 (migration deploy, seed + second
   run, DB counts, `db:verify:counts`, `db:verify:pipeline:phase2`, DB integration tests).
-- **PR**: TBD
-- **Merge Date**: TBD
+- **PR**: #71
+- **Merge Date**: 2026-12-15
 - **Key Commit**: b08577f4 — `feat(story-29-1): add 20-item tone-gate minimal-pair dataset`; fixes
   `684b9b8a` — `fix(story-29-1): test drill migration and pipeline counting`; verification
   `b1f61ef3` — `docs(story-29-1): record dev-db seed verification` (`2716aadf` is Story 29-2's

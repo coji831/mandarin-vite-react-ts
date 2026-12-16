@@ -176,8 +176,8 @@ branch (`ToneGatePassRepository.isToneGatePassed`) are recorded; the inventory t
   guard, error contract and guest-token signing/validation are verified in code and tests 2026-12-15.
   Preserved history: "in-progress — remaining: AC2's queue half (Epics 35/38 study-queue routes adopt
   the guard) and AC3's issuance-on-pass cookie set (Story 29-3)".
-- **PR**: TBD
-- **Merge Date**: TBD
+- **PR**: #71
+- **Merge Date**: 2026-12-15
 - **Key Commit**: b771b3b4 — `feat(story-29-4): add RequireToneGateGuard and guest gate token`;
   fixes `5d84b4a8` — `fix(story-29-4): drop record casts, add status openapi and comments`
 

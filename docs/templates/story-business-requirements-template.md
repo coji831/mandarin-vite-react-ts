@@ -45,6 +45,7 @@ type: template
 ## Implementation Status
 
 - **Status**: [Planned/In Progress/Completed]
-- **PR**: #[PR-NUMBER]
-- **Merge Date**: [Date]
-- **Key Commit**: [commit-hash] ([Brief commit description])
+- **Commits**: <short sha> — <subject>
+
+> Close metadata (PR number, merge date, key commits) is derived from git by `scripts/epic-close.mjs`;
+> it is never hand-backfilled, and a field never carries `TBD`.

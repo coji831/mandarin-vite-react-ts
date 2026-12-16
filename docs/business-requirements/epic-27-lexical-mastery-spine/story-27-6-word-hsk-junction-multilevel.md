@@ -83,6 +83,6 @@ without fixing the generator would change nothing measurable — which is why th
 ## Implementation Status
 
 - **Status**: Completed _(corrected 2026-12-15 from body `Planned` to match front-matter/README)_
-- **PR**: TBD
-- **Merge Date**: TBD
-- **Key Commit**: TBD (literal TBD carried at Epic 27's close; recorded 2026-12-15)
+- **PR**: #69
+- **Merge Date**: 2026-12-14
+- **Key Commit**: 36072fce — fix(story-27-6): keep every word-HSK level tag, not just the lowest

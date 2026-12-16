@@ -4,7 +4,7 @@
  * a `pinyin` subtitle, and the pressed form.
  */
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Chip, type ChipVariant } from "shared/components";
+import { Chip, type ChipVariant } from "@coji831/spine-react";
 
 const VARIANTS: ChipVariant[] = ["outline", "surface", "solid", "primary"];
 

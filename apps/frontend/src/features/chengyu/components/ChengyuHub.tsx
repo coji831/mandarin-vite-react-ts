@@ -10,7 +10,8 @@
  * direct `useHubStore` calls. Audio uses the shared manager via
  * `useAudioItemPlayback().play(chinese, { textIsChinese: true })` → POST /v1/tts.
  */
-import { Badge, Box, Button, ErrorScreen, Icon, Skeleton } from "shared/components";
+import { Badge, Box, Skeleton } from "@coji831/spine-react";
+import { Button, ErrorScreen, Icon } from "shared/components";
 import { openHub } from "shared/hub-entry";
 import { useAudioItemPlayback } from "shared/hooks";
 import { useChengyuDetail } from "../hooks";

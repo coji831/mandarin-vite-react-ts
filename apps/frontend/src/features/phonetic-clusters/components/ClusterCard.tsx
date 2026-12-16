@@ -8,7 +8,8 @@
  */
 
 import React, { useState, useCallback } from "react";
-import { Badge, Chip, Icon } from "shared/components";
+import { Badge, Chip } from "@coji831/spine-react";
+import { Icon } from "shared/components";
 import { openHub } from "shared/store";
 import type { PhoneticClusterDetail } from "../types";
 import "./ClusterCard.css";

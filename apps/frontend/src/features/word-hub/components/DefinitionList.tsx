@@ -4,7 +4,7 @@
  * Extracted from WordHubContent for reuse.
  * Story 21.4: Reading UI + LexicalHub Phase 1
  */
-import { Box } from "shared/components";
+import { Box } from "@coji831/spine-react";
 
 interface DefinitionListProps {
   definitions: string[];

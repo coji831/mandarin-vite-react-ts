@@ -1,7 +1,7 @@
 ---
 purpose: "Lexical & mastery spine — one canonical word, four independent skill dimensions, a per-learner track, and the HSK 3.0 rebase. Absorbs epics 27 and 28."
 status: ratified
-last-verified: 2026-12-15
+last-verified: 2026-12-16
 type: planning
 ---
 
@@ -34,10 +34,13 @@ settled. Every other new epic reads this and nothing else.
   reconciliation; `WordHskLevel` key widened to `@@id([wordId, hskLevel])` so multi-level tags survive;
   character total 3,088; L1-6 cumulative labels 300/500/1,000/2,000/3,600/5,400.
 - **Three seed tags:** `is_hsk_handwriting_subset`, `casual_spoken_rank`, `is_foundational_anchor`.
+- **PII isolation (F-07, recorded 2026-12-16):** `UserAccount.encrypted_pii_profile` is stored
+  separately from the pseudonymous `user_id`; no `ActivityEvent` or telemetry row carries raw PII, and
+  staging data carries zero raw PII (asserted in Epic 48).
 
 **Boundary — NON-GOALS (OUT):** any new content above HSK 2 (that is 28); the writing surface (36); the
 pivot and bridge (40, 41); any user-visible surface except the `track` value; `srs-core`/FSRS scheduling
-(34).
+(45). _(Corrected 2026-12-16: was "34", old numbering — new 34 is the AI Gateway; FSRS is 45.)_
 
 **Rough AC (6):**
 
@@ -93,9 +96,10 @@ here rather than removing the row.
 Owner-approved fix pass on the Epic 27–30 planning docs (2026-12-15). **Epic 27 stays closed/completed and is not reopened**; the dated history is kept, and the scope that was not delivered is recorded as moved.
 
 - **Epic AC4 (100-flag + stroke reference) — scope moved, not delivered.** The 2025 syllabus writing list is image-only and was not transcribed in Epic 27; the transcription and a network-capable stroke-resolution check (CDN `hanzi-writer-data`) move to **Epic 36** (writing surface). The 117-character content gap (2,971 labelled vs 3,088) moves to **Epic 28 → EXP-01**; the EXP-01 row in [epics-25-49.md](../epics-25-49.md) now records both the 57-word and 117-character shortfalls (2026-12-15). Story 27-7 AC1/AC3 stay unticked as scope-moved; 27-7 AC4 is unticked and split — the derived 100 is delivered and documented, the 1,200-entry source-list transcription → **Epic 36**.
-- **27-1 AC4 (migration reversal on a scratch DB) — remains an open/deferred verification gap** (not delivered; no scratch database). Recorded honestly at epic close; no new owner assigned.
+- **27-1 AC4 (migration reversal on a scratch DB) — remains an open/deferred verification gap** (not delivered; no scratch database). Recorded honestly at epic close; **owner assigned 2026-12-16 (S-16): Epic 32** (migration-substrate verification).
 - **27-9 AC5 corrected** (unticked 2026-12-15): PR/Merge/Key Commit are literal `TBD` on the story pairs at close, so "no literal `TBD` left on a merged story" was not met.
 - **Internal status contradictions corrected in the BR/implementation pack (2026-12-15):** BR story bodies 27-3…27-9 read `Completed` (matching front-matter/README), implementation story headers 27-1…27-8 read `Completed` with the earlier "In Progress — awaiting the commit gate" text preserved as history, and the implementation README 27.9 row reads `Completed`.
-- **Receiving records:** `## Incoming from Epic 27 (recorded 2026-12-15)` added to [epic-38.md](epic-38.md) for track-weighted composition. The deferral rows are reconciled: the 57-word delta → Epic 28 → EXP-01; the settings surface for the syllabus flag → Epic 30 deferred it (Q7, 2026-12-15) and the explicit owner is now **Epic 37** (settings surface / configurable target), with **Epic 46** consuming the per-learner `syllabusPreference`; FSRS scheduling over the four dimensions → Epics 34, 45.
+- **Receiving records:** `## Incoming from Epic 27 (recorded 2026-12-15)` added to [epic-38.md](epic-38.md) for track-weighted composition. The deferral rows are reconciled: the 57-word delta → Epic 28 → EXP-01; the settings surface for the syllabus flag → Epic 30 deferred it (Q7, 2026-12-15) and the explicit owner is now **Epic 37** (settings surface / configurable target), with **Epic 46** consuming the per-learner `syllabusPreference`; FSRS scheduling over the four dimensions → Epic 45 (corrected 2026-12-16: old "34, 45" — new 34 is the AI Gateway, never FSRS).
+- **27-5 AC7 premise note (recorded 2026-12-16, S-13):** the environment-only `HSK_SYLLABUS` flag has **no runtime consumer**; the runtime syllabus source of truth is the per-learner `PhaseGate.syllabusPreference` (`"2025"` only, Q3), which Epic 46 reads. Epic 46's "consumer" obligation is satisfied against that per-learner preference (same premise note recorded in the 27-5 story BR/impl).
 
 Back to the index: [Epic Plan 25-49](../epics-25-49.md)

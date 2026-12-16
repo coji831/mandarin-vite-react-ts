@@ -1,10 +1,11 @@
 /**
  * @file components/GrammarFilterBar.tsx
- * @description Grammar filters — debounced SearchInput + HSK level + phase
+ * @description Grammar filters — debounced SearchField + HSK level + phase
  * FilterChip groups. Pure presentational shell (no hooks/API).
  * Story 22.3: Grammar UI
  */
-import { FilterChip, SearchInput } from "shared/components";
+import { SearchField } from "@coji831/spine-react";
+import { FilterChip } from "shared/components";
 import { HSK_LEVELS } from "@mandarin/shared-constants";
 import { GRAMMAR_PHASES } from "../constants";
 import "./GrammarFilterBar.css";
@@ -28,7 +29,7 @@ export function GrammarFilterBar({
 }: GrammarFilterBarProps) {
   return (
     <div className="grammar-filter-bar flex-col gap-sm">
-      <SearchInput
+      <SearchField
         label="Search grammar"
         value={search}
         onChange={onSearchChange}

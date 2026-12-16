@@ -1,11 +1,11 @@
 {
   "description": "Mandarin-Vite-React-TS shared component registry. The agent MUST check this before creating any UI structure. Do not invent components not listed here.",
-  "scope": "Catalogs shared presentational components AND registered feature/domain components (e.g. CharacterHub, HubMnemonicSection, TreeRootNode, BranchNode, PhoneticFamilyNode, ClusterCard, ConstituentCharacterChips) documented in their feature docs/design.md. Other feature containers (components that call hooks/services) live in feature folders only. (Architect decision D1) Component APIs are deliberately NOT mirrored here, and a `props` block must not be re-added: for the 22 components that moved to @coji831/spine-react the source is spine (`spine://components/{name}`) plus the exported TS types, and for local components it is the component's own props interface. A second copy of an API is a copy that goes stale — these blocks did, describing retired variants and renamed props for the whole migration. What IS machine-checked here is `importPath` and `storybook` (`npm run check:registry-stories`); all 40 `props` blocks were removed 2026-12-13.",
+  "scope": "Catalogs shared presentational components AND registered feature/domain components (e.g. CharacterHub, HubMnemonicSection, TreeRootNode, BranchNode, PhoneticFamilyNode, ClusterCard, ConstituentCharacterChips) documented in their feature docs/design.md. Other feature containers (components that call hooks/services) live in feature folders only. (Architect decision D1) Component APIs are deliberately NOT mirrored here, and a `props` block must not be re-added: for the 17 spine components whose `importPath` is `@coji831/spine-react` the source is spine (`spine://components/{name}`) plus the exported TS types, and for local components it is the component's own props interface. A second copy of an API is a copy that goes stale — these blocks did, describing retired variants and renamed props for the whole migration. What IS machine-checked here is `importPath` and `storybook` (`npm run check:registry-stories`); all 40 `props` blocks were removed 2026-12-13.",
   "version": "1.0",
   "components": {
     "Box": {
       "description": "Generic layout container. Preferred over raw <div> for any container with visual treatment.",
-      "importPath": "shared/components",
+      "importPath": "@coji831/spine-react",
       "storybook": {
         "storyFile": "apps/frontend/src/shared/components/Box/Box.stories.tsx",
         "states": ["variant-catalog"]
@@ -31,7 +31,7 @@
     },
     "Chip": {
       "description": "Shared chip with interactive (<button> + aria-pressed + hover/focus-visible) and non-interactive (<span>) modes. Composes glyph/subtitle/label/icon/count slots. No-motion: hover/focus-visible only when interactive; transitions limited to colors.",
-      "importPath": "shared/components",
+      "importPath": "@coji831/spine-react",
       "storybook": {
         "storyFile": "apps/frontend/src/shared/components/Chip/Chip.stories.tsx",
         "states": ["variant-catalog"]
@@ -39,7 +39,7 @@
     },
     "Badge": {
       "description": "Shared token pill for inline metadata labels (HSK level, tags, counts). Extracted from 3 feature-inlined HSK badge styles (readers, word-hub, phonetic-clusters).",
-      "importPath": "shared/components",
+      "importPath": "@coji831/spine-react",
       "storybook": {
         "storyFile": "apps/frontend/src/shared/components/Badge/Badge.stories.tsx",
         "states": ["variant-catalog"]
@@ -47,7 +47,7 @@
     },
     "Input": {
       "description": "Controlled text input. Always use this instead of raw <input>.",
-      "importPath": "shared/components",
+      "importPath": "@coji831/spine-react",
       "storybook": {
         "storyFile": "apps/frontend/src/shared/components/Input/Input.stories.tsx",
         "states": ["default", "error", "disabled"]
@@ -55,7 +55,7 @@
     },
     "TextLink": {
       "description": "Inline text-style button that looks like a link. For form-switch actions where Router links won't work.",
-      "importPath": "shared/components",
+      "importPath": "@coji831/spine-react",
       "storybook": {
         "storyFile": "apps/frontend/src/shared/components/TextLink/TextLink.stories.tsx",
         "states": ["default", "disabled"]
@@ -63,7 +63,7 @@
     },
     "Card": {
       "description": "Content card with title, subtitle, optional icon/badge/locked state. The optional badge delegates to the shared Badge component (variant primary).",
-      "importPath": "shared/components",
+      "importPath": "@coji831/spine-react",
       "storybook": {
         "storyFile": "apps/frontend/src/shared/components/Card/Card.stories.tsx",
         "states": ["default", "edge"]
@@ -71,7 +71,7 @@
     },
     "Modal": {
       "description": "Controlled overlay dialog with backdrop, close on Escape, size variants.",
-      "importPath": "shared/components",
+      "importPath": "@coji831/spine-react",
       "storybook": {
         "storyFile": "apps/frontend/src/shared/components/Modal/Modal.stories.tsx",
         "states": ["variant-catalog"]
@@ -79,23 +79,23 @@
     },
     "Tabs": {
       "description": "Tab navigation bar with panel content slot. Supports default and underline variants.",
-      "importPath": "shared/components",
+      "importPath": "@coji831/spine-react",
       "storybook": {
         "storyFile": "apps/frontend/src/shared/components/Tabs/Tabs.stories.tsx",
         "states": ["default", "edge"]
       }
     },
-    "ProgressBar": {
-      "description": "Progress bar with optional threshold marker.",
-      "importPath": "shared/components",
+    "Progress": {
+      "description": "Progress bar with optional threshold marker. (spine export `Progress`; story folder keeps the old `ProgressBar` name)",
+      "importPath": "@coji831/spine-react",
       "storybook": {
         "storyFile": "apps/frontend/src/shared/components/ProgressBar/ProgressBar.stories.tsx",
         "states": ["default", "empty"]
       }
     },
-    "ToggleSwitch": {
-      "description": "Toggle switch with label.",
-      "importPath": "shared/components",
+    "Switch": {
+      "description": "Toggle switch with label. (spine export `Switch`; story folder keeps the old `ToggleSwitch` name)",
+      "importPath": "@coji831/spine-react",
       "storybook": {
         "storyFile": "apps/frontend/src/shared/components/ToggleSwitch/ToggleSwitch.stories.tsx",
         "states": ["default"]
@@ -127,7 +127,7 @@
     },
     "Spinner": {
       "description": "Loading spinner indicator.",
-      "importPath": "shared/components",
+      "importPath": "@coji831/spine-react",
       "storybook": {
         "storyFile": "apps/frontend/src/shared/components/Spinner/Spinner.stories.tsx",
         "states": ["variant-catalog", "loading"]
@@ -135,7 +135,7 @@
     },
     "Skeleton": {
       "description": "Content placeholder shimmer.",
-      "importPath": "shared/components",
+      "importPath": "@coji831/spine-react",
       "storybook": {
         "storyFile": "apps/frontend/src/shared/components/Skeleton/Skeleton.stories.tsx",
         "states": ["variant-catalog"]
@@ -179,9 +179,9 @@
         "states": ["default", "empty"]
       }
     },
-    "SearchInput": {
-      "description": "Search input with icon.",
-      "importPath": "shared/components",
+    "SearchField": {
+      "description": "Search input with icon. (spine export `SearchField`; story folder keeps the old `SearchInput` name)",
+      "importPath": "@coji831/spine-react",
       "storybook": {
         "storyFile": "apps/frontend/src/shared/components/SearchInput/SearchInput.stories.tsx",
         "states": ["default", "empty"]
@@ -197,7 +197,7 @@
     },
     "RadioGroup": {
       "description": "Radio button group.",
-      "importPath": "shared/components",
+      "importPath": "@coji831/spine-react",
       "storybook": {
         "storyFile": "apps/frontend/src/shared/components/RadioGroup/RadioGroup.stories.tsx",
         "states": ["default", "disabled"]
@@ -205,7 +205,7 @@
     },
     "Grid": {
       "description": "CSS Grid layout container.",
-      "importPath": "shared/components",
+      "importPath": "@coji831/spine-react",
       "storybook": {
         "storyFile": "apps/frontend/src/shared/components/Grid/Grid.stories.tsx",
         "states": ["variant-catalog", "loading", "empty"]
@@ -227,9 +227,9 @@
         "states": ["default", "decorative", "with-title"]
       }
     },
-    "EmptyState": {
-      "description": "Iconographic empty state (Tier-0 vibrancy, 2B.1 d). Precision-minimal: optional decorative icon, title, description, and action slot. Presentational only.",
-      "importPath": "shared/components",
+    "Empty": {
+      "description": "Iconographic empty state (Tier-0 vibrancy, 2B.1 d). Precision-minimal: optional decorative icon, title, description, and action slot. Presentational only. (spine export `Empty`; story folder keeps the old `EmptyState` name)",
+      "importPath": "@coji831/spine-react",
       "storybook": {
         "storyFile": "apps/frontend/src/shared/components/EmptyState/EmptyState.stories.tsx",
         "states": ["default", "with-icon", "with-action"]
@@ -349,7 +349,7 @@
     },
     "Textarea": {
       "description": "Controlled multiline text input. Always use this instead of raw <textarea>.",
-      "importPath": "shared/components",
+      "importPath": "@coji831/spine-react",
       "storybook": {
         "storyFile": "apps/frontend/src/shared/components/Textarea/Textarea.stories.tsx",
         "states": ["default", "disabled"]

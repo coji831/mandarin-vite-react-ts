@@ -7,7 +7,8 @@
  * CharacterStrokePlayer now lives in shared/components/CharacterStroke.
  */
 
-import { Box, CharacterStrokePlayer } from "shared/components";
+import { Box } from "@coji831/spine-react";
+import { CharacterStrokePlayer } from "shared/components";
 
 type AnimationPanelProps = {
   character: string;

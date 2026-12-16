@@ -13,7 +13,8 @@
  */
 
 import { useCallback, useState, useRef, useEffect } from "react";
-import { Box, Button, ErrorScreen, LoadingScreen, ProgressBar } from "shared/components";
+import { Box, Progress } from "@coji831/spine-react";
+import { Button, ErrorScreen, LoadingScreen } from "shared/components";
 import type { DrillQuestion } from "../../services/sandhiDrillService";
 import {
   getSandhiDrillQuestions,
@@ -155,7 +156,7 @@ function DrillActive({
     <div className="sandhi-drill flex-col gap-md">
       {/* Progress */}
       <div className="flex-col gap-4px">
-        <ProgressBar value={progress} threshold={PASS_THRESHOLD} />
+        <Progress value={progress} threshold={PASS_THRESHOLD} />
         <span className="sandhi-drill-progress-text text-muted">
           Question {currentIndex + 1} of {questions.length}
         </span>

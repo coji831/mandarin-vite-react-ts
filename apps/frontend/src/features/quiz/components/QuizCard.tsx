@@ -22,7 +22,8 @@
  */
 import type { QuizAssessment } from "../hooks/useQuizCard";
 import type { PhaseTimelineState } from "../hooks/useQuizCard";
-import { Box, Button, Icon } from "shared/components";
+import { Box } from "@coji831/spine-react";
+import { Button, Icon } from "shared/components";
 import "./QuizCard.css";
 
 /** Minimal timeline shape this card needs - the hook passes the wider entry. */

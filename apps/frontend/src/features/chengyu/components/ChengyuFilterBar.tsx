@@ -1,6 +1,6 @@
 /**
  * @file components/ChengyuFilterBar.tsx
- * @description Chengyu filters — debounced SearchInput, theme Dropdown, and era
+ * @description Chengyu filters — debounced SearchField, theme Dropdown, and era
  * FilterChip group. Pure presentational shell (no hooks/API).
  * Story 23.3: Chengyu UI
  *
@@ -10,7 +10,8 @@
  * exactly one idiom). Eras are compact (7) and distribute meaningfully, so they
  * render as FilterChips. Both filter server-side via `?theme=` / `?era=`.
  */
-import { Dropdown, FilterChip, SearchInput } from "shared/components";
+import { SearchField } from "@coji831/spine-react";
+import { Dropdown, FilterChip } from "shared/components";
 import { CHENGYU_ERAS, CHENGYU_THEMES } from "../constants";
 import "./ChengyuFilterBar.css";
 
@@ -38,7 +39,7 @@ export function ChengyuFilterBar({
 
   return (
     <div className="chengyu-filter-bar flex-col gap-sm">
-      <SearchInput
+      <SearchField
         label="Search idioms"
         value={search}
         onChange={onSearchChange}

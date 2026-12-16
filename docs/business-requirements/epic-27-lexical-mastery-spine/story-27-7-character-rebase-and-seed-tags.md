@@ -109,6 +109,6 @@ data source_, and the seed must validate that claim without a network call — o
 ## Implementation Status
 
 - **Status**: Completed _(corrected 2026-12-15 from body `Planned` to match front-matter/README; scope-moved AC1/AC3/AC4 recorded above)_
-- **PR**: TBD
-- **Merge Date**: TBD
-- **Key Commit**: TBD (literal TBD carried at Epic 27's close; recorded 2026-12-15)
+- **PR**: #69
+- **Merge Date**: 2026-12-14
+- **Key Commit**: 44431197 — feat(story-27-7): seed the three study tags from stated derivations

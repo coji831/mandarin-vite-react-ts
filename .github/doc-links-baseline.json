@@ -147,10 +147,6 @@
       "target": "../knowledge-base/backend/backend-architecture.md"
     },
     {
-      "file": "docs/guides/conventions/git.md",
-      "target": "../templates/commit-message-template.md"
-    },
-    {
       "file": "docs/guides/integrations/frontend-backend.md",
       "target": "../knowledge-base/backend/api-response-patterns.md"
     },

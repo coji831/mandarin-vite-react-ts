@@ -11,8 +11,8 @@
 
 import { useCallback, useEffect, useRef } from "react";
 import { useQuizSessionStore } from "../stores/quizSessionStore";
-import { Box, RadioGroup } from "shared/components";
-import type { RadioOption } from "shared/components";
+import { Box, RadioGroup } from "@coji831/spine-react";
+import type { RadioOption } from "@coji831/spine-react";
 
 /** Multiple choice question view */
 export function MultipleChoiceView() {

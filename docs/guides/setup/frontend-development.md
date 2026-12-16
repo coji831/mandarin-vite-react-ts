@@ -52,7 +52,7 @@ apps/frontend/
 â”‚   â”œâ”€â”€ router/                # Router.tsx, LearnRoutes.tsx, PracticesRoutes.tsx
 â”‚   â”œâ”€â”€ shared/
 â”‚   â”‚   â”œâ”€â”€ api/               # axiosClient (aliased as `services`)
-â”‚   â”‚   â”œâ”€â”€ components/        # Button, Input, ToggleSwitch, LoadingScreen, etc.
+â”‚   â”‚   â”œâ”€â”€ components/        # Button, Input, Switch, LoadingScreen, etc.
 â”‚   â”‚   â”œâ”€â”€ config/            # api.ts (API_CONFIG)
 â”‚   â”‚   â”œâ”€â”€ constants/         # paths.ts, toneMap.ts
 â”‚   â”‚   â”œâ”€â”€ hooks/             # usePhaseGate, useReview, useAudioManager, useAudioItemPlayback, usePageTitle

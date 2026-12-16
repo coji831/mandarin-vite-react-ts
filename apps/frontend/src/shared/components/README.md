@@ -21,10 +21,10 @@ Components in this directory are application-wide reusable UI elements that are 
 
 - **Button** — Reusable button with various style variants and click handling
 - **Input** — Form input with styling, validation display, and accessibility
-- **ToggleSwitch** — Customizable toggle switch for boolean inputs with label and onChange
+- **Switch** — Customizable toggle switch for boolean inputs with label and onChange
 - **LoadingScreen** — Loading state indicator with minimal styling, used during quiz initialization
 - **ErrorScreen** — Error state display with error message and retry button callback
-- **ProgressBar** — Visual progress indicator showing "X / Y completed" with percentage bar
+- **Progress** — Visual progress indicator showing "X / Y completed" with percentage bar
 - **FilterChip** — Toggleable filter button with selected state and aria-pressed accessibility
 
 ## Feature-Specific Components

@@ -17,7 +17,8 @@ import {
   TONE_LABELS,
   TONE_SYMBOLS,
 } from "features/foundations";
-import { Box, ErrorScreen, LoadingScreen } from "shared/components";
+import { Box } from "@coji831/spine-react";
+import { ErrorScreen, LoadingScreen } from "shared/components";
 import { usePinyinCharacterMap } from "shared/hooks";
 import "./PinyinTab.css";
 

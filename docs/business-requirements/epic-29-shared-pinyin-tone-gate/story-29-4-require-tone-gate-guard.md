@@ -110,7 +110,7 @@ contract is recorded in both epics' `Incoming from Epic 29` sections (2026-12-14
   and tests 2026-12-15. **Preserved history (2026-12-14):** "in-progress — guard, error contract and
   guest token service landed 2026-12-14; AC2's queue half remains open pending Epics 35/38
   study-queue routes and AC3's issuance-on-pass remains open pending Story 29-3."
-- **PR**: TBD
-- **Merge Date**: TBD
+- **PR**: #71
+- **Merge Date**: 2026-12-15
 - **Key Commit**: b771b3b4 — `feat(story-29-4): add RequireToneGateGuard and guest gate token`;
   fixes `5d84b4a8` — `fix(story-29-4): drop record casts, add status openapi and comments`

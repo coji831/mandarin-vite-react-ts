@@ -1,7 +1,7 @@
 ---
 purpose: "Goal-based router — three questions that set the track; closed 2026-12-15 on M1 scope (real loop preview moved to Epics 35/38; post-gate wiring moved to Epic 29). Carries MVP-03."
 status: ratified
-last-verified: 2026-12-15
+last-verified: 2026-12-16
 type: planning
 ---
 
@@ -42,9 +42,11 @@ because the pack's own evidence base cannot say which track a given learner need
 
 - **Wizard, three question steps + a preview/confirm step (`Step N of 4`):** primary objective
   (certification/academic vs travel/family/everyday); target horizon; handwriting tolerance. Plus an
-  explicit **"not sure — start Standard HSK, changeable later"** option, per the pack's UI-FIX-01
-  (UI-FIX-01 is an external pack reference with no definition in this repository — the behaviour
-  stands as stated; the source is unverified).
+  explicit **"not sure — start Standard HSK, changeable later"** option, per the pack's **UI-FIX-01**
+  (definition source: Stage 3 usability audit — hub archive
+  `_archive/pinyinpal-vision/research/Stage 3 UX_UI Design_ Usability Testing & Heuristic Audit Report (v1 MVP).docx`:
+  the third option reads **"Not sure yet — use HSK 3.0 default, changeable later"**; bound here to
+  AC2, recorded 2026-12-16).
 - **Syllabus preference** surfaced only when certification is chosen; default `"2025"` (HSK 3.0).
   Only values from `HSK_SYLLABUSES` (`packages/shared-constants/src/hsk-word-counts.js:19-24`) may
   be offered. **HSK 2.0 is not modelled** in the tree and must not be presented as a selectable
@@ -59,7 +61,11 @@ because the pack's own evidence base cannot say which track a given learner need
   fabricated sample; preview is read-only — only the explicit confirm CTA commits. **Scope transfer
   (recorded 2026-12-15):** the real sample of both loops from providers is carried to **Epics 35
   (Standard provider + preview endpoint/wiring) and 38 (Fast Casual provider)**, with Story 30.6
-  (`deferred`). Epic 28 has no preview content; the loops are unbuilt.
+  (`deferred`). Epic 28 has no preview content; the loops are unbuilt. **Trade-off copy (MVP-03;
+  F-04, recorded 2026-12-16):** the wizard's preview/confirm step states what each path costs in
+  time — Standard HSK ≈ **12–24 months** to balanced literacy versus Fast Casual ≈ **4–8 months** to
+  spoken survival. The copy is independent of the preview state: in M1 the preview is the honest
+  `EmptyState` above.
 - **Writes** `track` and `weeklyStudyHours`; the switch history starts here. `weeklyStudyHours` has
   no storage or API today — it requires a new additive field and API. `track` is written only
   through `LearnerTrackService.setTrack(userId, track, TRACK_SOURCES.GOAL_ROUTER)` (the service
@@ -80,7 +86,7 @@ because the pack's own evidence base cannot say which track a given learner need
 **Boundary — NON-GOALS (OUT):** diagnostic placement tests for returning learners (post-v1, pack
 Mid-Size); adaptive profiling; any recommendation engine (there is none in v1 — see 40).
 
-**Rough AC (4):**
+**Rough AC (5):**
 
 1. Each path through the three questions produces exactly one of the two tracks, deterministically
    (table test over the decision matrix; 36 paths: 3 objectives × 4 horizons × 3 handwriting values —
@@ -99,6 +105,10 @@ Mid-Size); adaptive profiling; any recommendation engine (there is none in v1 �
 4. The chosen track survives a session boundary, and the choice appears in the switch history.
    Asserted for registered learners (`LearnerTrackHistory` row with `source = "goal_router"`,
    `previousTrack = null`); guest evidence is session-local only (owner-approved Q5, 2026-12-15).
+5. **UI-FIX-01 and the trade-off copy:** the "not sure" option reads "Not sure yet — use HSK 3.0
+   default, changeable later" (UI-FIX-01, bound to AC2), and the preview/confirm step renders the
+   router's trade-off copy — "Standard HSK 12–24 months vs Fast Casual 4–8 months" — independent of
+   the preview state (F-04). RTL test asserts both. _(AC5 added 2026-12-16.)_
 
 **Gated milestones:**
 
@@ -185,7 +195,10 @@ dependency lines updated 2026-12-15): the dependency lines in `epic-35.md`, `epi
 `epic-40.md` and `epic-41.md` did not list 30 (only `epic-37.md:47` does);
 `## Incoming from Epic 30 (recorded 2026-12-15)` cross-reference sections were recorded in all four
 receiving epics, the dependency lines now list 30 (recorded 2026-12-15), and the Epic 29 incoming
-section was added 2026-12-15 with the moved 30.7 scope.
+section was added 2026-12-15 with the moved 30.7 scope. _(Superseded 2026-12-16: Story 30.7's
+router-side link edit is carried by **Epic 31** — Story 29-6 moved to Epic 31 in the 29 → 31 re-slice;
+the old `29-6 → 34 → 31 → Q11` blocker chain is retired. The scope-transfer body below is kept as
+history.)_
 
 **Close criteria:** story docs + impls; goal-router wizard surface (shared-component stories only,
 no page/feature story; surface state matrix via RTL integration + a11y; no spine `Stepper`);
@@ -219,6 +232,11 @@ owners:
   (ACs re-scoped 2026-12-15; real-provider preview evidence carried to Epics 35/38). The record is
   [`story-30-8-epic-30-verification-artifact.md`](../../issue-implementation/epic-30-goal-based-router/story-30-8-epic-30-verification-artifact.md).
 - **Epic AC3 amended 2026-12-15** to the M1 read-only preview scope (original text kept visible).
+- **Carried to Epic 31 (recorded 2026-12-16).** The 29 → 31 re-slice moved Story 29-6 (with the moved
+  Story 30.7 link clauses) to Epic 31, so the router-side link edit is owned by Epic 31. Epic 30 is
+  shipped and stays unchanged: the edit is a **link-only edit** to the shipped router surface (the
+  router links to `/learn/tone-gate` when the gate is unpassed; the gate pass CTA links to
+  `/learn/goal-router` when `track` is null) — no guard, no new Story 30.x, no reopen.
 
 **Owner-approved decisions (12, APPROVED 2026-12-15 — owner: "approve with the recommendation";
 owner approved the architect's recommended default on every item):** (Q1) decision matrix as
@@ -314,7 +332,10 @@ M1 scope; no reopen.**
   `apps/frontend/src/features/goal-router/docs/design.md` — unowned docs debt (the design spec
   carries the design record); optional `GuestGoalChoice.syllabusPreference` narrowing to
   `GoalSyllabusPreference | null` — unowned optional typing fix (M1 re-review LOW). Recorded in the
-  Epic 30 implementation README `## Epic close — 2026-12-15` (2026-12-15).
+  Epic 30 implementation README `## Epic close — 2026-12-15` (2026-12-15). **Owners assigned
+  2026-12-16 (S-16):** the browser capture and the `design.md` doc debt → **Epic 48** (release
+  readiness); the `GuestGoalChoice.syllabusPreference` typing fix → **Story 29-6** (now owned by
+  **Epic 31**). No longer unowned.
 - **Graph edges:** `epic-35.md`, `epic-38.md`, `epic-40.md`, `epic-41.md` dependency lines now list
   30; `epic-46.md` dependency line now needs 27, 28 and 30 and carries
   `## Incoming from Epic 30 (recorded 2026-12-15)`; Epic 34's "Unblocks" now lists 29.

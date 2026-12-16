@@ -1,20 +1,21 @@
 /**
- * EmptyState stories — the three shapes the app uses: bare text, a decorative
- * glyph, and a glyph with one action. Exported as `EmptyState`; spine calls it
- * `Empty`, and the rename is the consumer's word.
+ * Empty stories — the three shapes the app uses: bare text, a decorative
+ * glyph, and a glyph with one action. The folder keeps the old `EmptyState`
+ * name; the exported component is spine's `Empty`.
  */
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Button, EmptyState, Icon } from "shared/components";
+import { Empty } from "@coji831/spine-react";
+import { Button, Icon } from "shared/components";
 
-const meta: Meta<typeof EmptyState> = {
+const meta: Meta<typeof Empty> = {
   title: "Shared/EmptyState",
-  component: EmptyState,
+  component: Empty,
   tags: ["autodocs"],
   parameters: { layout: "centered" },
 };
 
 export default meta;
-type Story = StoryObj<typeof EmptyState>;
+type Story = StoryObj<typeof Empty>;
 
 export const Default: Story = {
   args: { title: "No reviews due", description: "Everything is scheduled. Come back tomorrow." },

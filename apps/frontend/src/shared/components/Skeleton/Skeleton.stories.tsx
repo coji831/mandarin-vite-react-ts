@@ -4,7 +4,7 @@
  * announces the wait.
  */
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Skeleton, type SkeletonProps } from "shared/components";
+import { Skeleton, type SkeletonProps } from "@coji831/spine-react";
 
 const VARIANTS: NonNullable<SkeletonProps["variant"]>[] = ["line", "card", "circle", "custom"];
 

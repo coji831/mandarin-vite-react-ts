@@ -16,7 +16,8 @@
  */
 
 import { useState, useEffect, useCallback } from "react";
-import { Box, EmptyState, ErrorScreen, Icon, Skeleton } from "shared/components";
+import { Box, Empty, Skeleton } from "@coji831/spine-react";
+import { ErrorScreen, Icon } from "shared/components";
 import { PhoneticFamilyNode } from "./PhoneticFamilyNode";
 import { getPhoneticFamilies, type PhoneticFamily } from "../services/phoneticTreeService";
 import "./PhoneticTreeView.css";
@@ -86,7 +87,7 @@ export function PhoneticTreeView({ isPhase3 }: PhoneticTreeViewProps) {
     return (
       <div className="phonetic-tree-view w-full">
         <div className="phonetic-tree-view__empty flex-col flex-center p-xl gap-sm">
-          <EmptyState
+          <Empty
             icon={<Icon name="home" />}
             title="No phonetic families found."
             description="Phonetic cluster data may not be available yet."

@@ -1,1 +1,1 @@
-See .github/copilot-instructions.md for full agent instructions.
+See AGENTS.md for the agent instruction entry point.

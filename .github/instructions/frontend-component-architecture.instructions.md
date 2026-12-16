@@ -38,6 +38,12 @@ component takes more than two.
 `index.ts` files re-export; they never define a type, a constant or logic inline. A consumer outside
 the barrel directory imports through the barrel.
 
+**Spine exception:** `@coji831/spine-react` is never re-exported through
+`apps/frontend/src/shared/components/index.tsx` and gets no local alias. Import spine components
+directly at the call site (`import { Chip } from "@coji831/spine-react"`) under spine's own names;
+the local barrel exports only this repo's own components. ESLint `no-restricted-imports` rejects a
+spine import in the barrel.
+
 **Lint does not catch a bypass.** `no-restricted-imports` matches literal specifiers only, and a
 relative-path import walks around it (`apps/frontend/eslint.config.js` says so). Read the import besides
 the rule, because nothing else will.

@@ -9,7 +9,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import type { ReviewItem } from "../types";
 import { openHub } from "shared/store";
-import { Box, Button, Input } from "shared/components";
+import { Box, Input } from "@coji831/spine-react";
+import { Button } from "shared/components";
 import "./ReviewCard.css";
 
 type ReviewCardPinyinInputProps = {

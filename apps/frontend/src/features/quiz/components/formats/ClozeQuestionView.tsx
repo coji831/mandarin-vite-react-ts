@@ -20,7 +20,8 @@
  *    `disabled` attribute, so the focused control keeps focus.
  */
 import { type KeyboardEvent, type Ref, useId } from "react";
-import { Badge, Box, Button, EmptyState, ErrorScreen, Icon, RadioGroup } from "shared/components";
+import { Badge, Box, Empty, RadioGroup } from "@coji831/spine-react";
+import { Button, ErrorScreen, Icon } from "shared/components";
 import { isComposingKey, optionIndexFromKey } from "./keyGuard";
 import "../Quiz.css";
 import "./ClozeQuestionView.css";
@@ -117,7 +118,7 @@ export function ClozeQuestionView({
   if (empty) {
     return (
       <Box variant="dark" padding="lg" className="quiz-cloze flex-col gap-md">
-        <EmptyState
+        <Empty
           icon={<Icon name="quiz" />}
           title="No cloze questions yet"
           description="This phase has no cloze items available right now."

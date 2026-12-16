@@ -8,7 +8,7 @@
  * streak / XP / badge row: those numbers do not exist in the API yet, and the
  * page this replaces printed a dev receipt in their place.
  */
-import { Box, ProgressBar } from "shared/components";
+import { Box, Progress } from "@coji831/spine-react";
 import type { ProgressSummary } from "../hooks/useProgressSummary";
 
 export type ProgressSummaryCardProps = {
@@ -29,7 +29,7 @@ export function ProgressSummaryCard({ summary }: ProgressSummaryCardProps) {
           </span>
           <span className="font-sm fw-600 text-primary">{Math.round(ratio * 100)}%</span>
         </div>
-        <ProgressBar value={ratio} aria-label="Foundation sections completed" />
+        <Progress value={ratio} aria-label="Foundation sections completed" />
       </div>
       <div className="flex-between gap-sm">
         <span className="font-sm text-secondary">Radicals memorized</span>

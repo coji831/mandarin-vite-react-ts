@@ -16,7 +16,7 @@
  * Props-only — no logic, no hooks, no API calls.
  */
 import { memo } from "react";
-import { Badge, Box } from "shared/components";
+import { Badge, Box } from "@coji831/spine-react";
 import "./PassageCard.css";
 
 export type PassageCardProps = {

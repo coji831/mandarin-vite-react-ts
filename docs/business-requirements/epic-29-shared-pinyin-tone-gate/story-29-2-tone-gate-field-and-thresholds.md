@@ -93,7 +93,7 @@ question count) and **no tone-gate key**. **Owner decision (2026-12-14):**
   2026-12-14: `prisma migrate deploy`, `prisma migrate status`, `PhaseGate` row query, and the
   `information_schema` query (Backend Engineer DB verification, 2026-12-14). AC4 re-sliced 2026-12-15
   (delivered "no client write" part kept; orchestrator-writes clause → Story 29-3).
-- **PR**: TBD
-- **Merge Date**: TBD
+- **PR**: #71
+- **Merge Date**: 2026-12-15
 - **Key Commit**: a5d1cbcf — `feat(story-29-2): add toneGatePassed field and tone-gate thresholds`;
   verification `2716aadf` — `docs(story-29-2): record dev-db migration verification`

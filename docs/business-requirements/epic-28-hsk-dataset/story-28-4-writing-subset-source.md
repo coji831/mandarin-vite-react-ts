@@ -87,6 +87,6 @@ Measured against the seeded Postgres database on branch `epic-28-hsk-dataset`:
 ## Implementation Status
 
 - **Status**: completed
-- **PR**: TBD
-- **Merge Date**: TBD
+- **PR**: #70
+- **Merge Date**: 2026-12-14
 - **Key Commit**: `1447f32a` — docs(story-28-4): cite writing subset source and count

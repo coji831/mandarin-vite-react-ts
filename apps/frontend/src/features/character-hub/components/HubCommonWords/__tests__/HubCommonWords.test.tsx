@@ -9,10 +9,12 @@ import { render, screen } from "@testing-library/react";
 import { describe, it, expect, vi } from "vitest";
 import { HubCommonWords } from "../../HubCommonWords/HubCommonWords";
 
-vi.mock("shared/components", () => ({
+vi.mock("@coji831/spine-react", () => ({
   Skeleton: ({ variant, className }: { variant: string; className: string }) => (
     <div data-testid="skeleton" data-variant={variant} className={className} />
   ),
+}));
+vi.mock("shared/components", () => ({
   Button: ({ children, className, ...props }: Record<string, unknown>) => (
     <button className={className as string} {...props}>
       {children as React.ReactNode}

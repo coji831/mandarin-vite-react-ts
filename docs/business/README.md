@@ -1,14 +1,14 @@
 ---
 purpose: Area index for the business domain — the locked product/business model and its supporting research
 status: active
-last-verified: 2026-08-17
+last-verified: 2026-12-16
 type: area-index
 ---
 
 # Business Documentation
 
 > Area index for the business domain — the locked product/business model and its supporting research.
-> **Last Updated:** August 17, 2026
+> **Last Updated:** December 16, 2026
 
 ## Purpose
 

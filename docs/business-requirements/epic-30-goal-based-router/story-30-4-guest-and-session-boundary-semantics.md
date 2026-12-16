@@ -108,7 +108,7 @@ narrows the shared-constants string to the closed `GoalSyllabusPreference` union
   (`b00fa4d5`); guest/handoff/read-path tests pass (targeted 8 files / 53 tests; frontend full suite
   169 files / 1274 tests passed); AC4's registered DB evidence verified against the Neon dev branch
   2026-12-15 (`goal-router.test.ts` 4/4 with `RUN_DB_WRITE_TESTS=1`; app-level phase-gate read)
-- **PR**: TBD
-- **Merge Date**: TBD
+- **PR**: #72
+- **Merge Date**: 2026-12-15
 - **Key Commit**: e4a73209 — `feat(story-30-4): add goal-router guest storage and handoff semantics`
   (fix: `b00fa4d5` — `fix(story-30-4): gate handoff on draft and keep auth return path`)

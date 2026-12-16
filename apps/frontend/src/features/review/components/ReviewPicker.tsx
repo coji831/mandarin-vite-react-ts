@@ -5,7 +5,8 @@
 import React from "react";
 import type { ReviewSource } from "../types";
 import { useReviewSources } from "../hooks/useReviewSources";
-import { Button, Icon, RadioGroup, Spinner } from "shared/components";
+import { RadioGroup, Spinner } from "@coji831/spine-react";
+import { Button, Icon } from "shared/components";
 import type { IconName } from "shared/components";
 import "./ReviewPicker.css";
 

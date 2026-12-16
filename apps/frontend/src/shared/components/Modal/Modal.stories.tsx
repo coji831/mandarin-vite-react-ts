@@ -7,7 +7,8 @@
  */
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Button, Modal } from "shared/components";
+import { Modal } from "@coji831/spine-react";
+import { Button } from "shared/components";
 
 type Size = "sm" | "md" | "lg";
 const SIZES: Size[] = ["sm", "md", "lg"];

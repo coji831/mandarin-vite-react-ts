@@ -1,7 +1,7 @@
 ---
 purpose: "HSK 1-2 + Top 200 dataset — re-tag and complete the existing corpus to the pack's dataset definition. Carries MVP-02."
 status: ratified
-last-verified: 2026-12-15
+last-verified: 2026-12-16
 type: planning
 ---
 
@@ -126,6 +126,6 @@ Owner-approved fix pass on the Epic 27–30 planning docs (2026-12-15). **Epic 2
   - 28-7 AC4 grammar authoring (~127 patterns) → Epic 35 (existing incoming, 2026-12-14); radicals 21–100 → EXP-01 (existing).
   - The BR deferral register's claim that "every deferral now names a receiver" is now backed by actual receiving records (2026-12-15).
 - **Verification honesty (2026-12-15):** three BR story ACs were ticked while the named verification was explicitly not performed — 28-2 AC6 (seed re-run not performed), 28-5 AC5 (no full re-seed; the seed is value-idempotent, not zero-write), 28-8 AC5 (`npm run db:checksum` was not re-run). They are unticked and annotated as partial in the BR stories; the delivered implementation claims are unchanged and **Epic 28 stays closed** — no false claim.
-- **Unowned architect questions/defects (dated note, no receiver assigned):** the pre-existing checksum-generator defect (`verify-pipeline.ts` writes `entries: 0` for object-rooted phase-2 seed files) and the filtered-counts manifest question (HSK 1–2 coverage 1,244 distinct / 1,261 junction rows of 11,042; grammar 16 of 21 — the manifest stores per-file `{entries, sha256}` only) remain **unowned architect questions**; recorded in the implementation README `### Carry-forward` (2026-12-15).
+- **Unowned architect questions/defects (dated note, no receiver assigned):** the pre-existing checksum-generator defect (`verify-pipeline.ts` writes `entries: 0` for object-rooted phase-2 seed files) and the filtered-counts manifest question (HSK 1–2 coverage 1,244 distinct / 1,261 junction rows of 11,042; grammar 16 of 21 — the manifest stores per-file `{entries, sha256}` only) remained **unowned architect questions**; recorded in the implementation README `### Carry-forward` (2026-12-15). **Owners assigned 2026-12-16 (S-16):** **Epic 36** (writing-content checksum/manifest) and **Epic 46** (HSK exam-prep counts) — no longer unowned.
 
 Back to the index: [Epic Plan 25-49](../epics-25-49.md)

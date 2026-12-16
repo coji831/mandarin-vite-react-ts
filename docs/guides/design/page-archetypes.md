@@ -46,19 +46,19 @@ Every route declares its mode as part of its page archetype — never ad hoc.
 
 ### Mode / page mapping (epics 25–40)
 
-| Page type                                               | Epic(s)            | Mode                  | Archetype  | Key paradigm rules                                                                                                 |
-| ------------------------------------------------------- | ------------------ | --------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------ |
-| Learn home / dashboard                                  | 26, 40             | **Browse**            | `overview` | expanded rail; value-moment CTA top; card family; one focal point/section                                          |
-| Lists / browse (Library, ContentBrowser)                | 26·28·32·33·40     | **Browse**            | `list`     | expanded rail; preview rows; row→Focus; density to consumer max                                                    |
-| Review session                                          | North Star         | **Focus**             | `detail`   | collapsed rail; completion CTA; flat cards (§4.1); fixed shell                                                     |
-| Quiz                                                    | 26, 28             | **Focus**             | `detail`   | same skeleton as Review (consistency by archetype)                                                                 |
-| Chat / assistant                                        | 30, 31             | **Focus**             | `detail` * | collapsed rail; fixed shell + inner scroll; anchored composer; live region (4.1.3); one CTA = send                 |
-| HSK exam                                                | 37                 | **Focus**             | `detail` * | most chrome-recessed; timer in top bar; dense scan; 2.2.1 timing                                                   |
-| Speaking / ASR                                          | 36                 | **Focus**             | `detail` * | full-bleed; media controls; non-color feedback (1.4.1)                                                             |
-| Lexical detail (character/word/radical/chengyu/grammar) | 28·32·33           | **Browse** (peek)     | —          | a navigator, not a session: a cross-page right-edge SHEET in the popover layer, never a route (ADR-014)            |
-| Goal router (track selection wizard)                    | 30                 | **Focus**             | `wizard`   | collapsed rail; step position = ProgressBar + text (`Step N of 4`); one step visible at a time; no spine `Stepper` |
-| Settings / account                                      | 25/39 shell family | **Browse** (settings) | `settings` | expanded rail; standard settings anatomy; one primary per section                                                  |
-| Auth                                                    | 25/39 shell family | neither (exception)   | `auth`     | no rail; centered single-column; one CTA                                                                           |
+| Page type                                               | Epic(s)            | Mode                  | Archetype  | Key paradigm rules                                                                                              |
+| ------------------------------------------------------- | ------------------ | --------------------- | ---------- | --------------------------------------------------------------------------------------------------------------- |
+| Learn home / dashboard                                  | 26, 40             | **Browse**            | `overview` | expanded rail; value-moment CTA top; card family; one focal point/section                                       |
+| Lists / browse (Library, ContentBrowser)                | 26·28·32·33·40     | **Browse**            | `list`     | expanded rail; preview rows; row→Focus; density to consumer max                                                 |
+| Review session                                          | North Star         | **Focus**             | `detail`   | collapsed rail; completion CTA; flat cards (§4.1); fixed shell                                                  |
+| Quiz                                                    | 26, 28             | **Focus**             | `detail`   | same skeleton as Review (consistency by archetype)                                                              |
+| Chat / assistant                                        | 30, 31             | **Focus**             | `detail` * | collapsed rail; fixed shell + inner scroll; anchored composer; live region (4.1.3); one CTA = send              |
+| HSK exam                                                | 37                 | **Focus**             | `detail` * | most chrome-recessed; timer in top bar; dense scan; 2.2.1 timing                                                |
+| Speaking / ASR                                          | 36                 | **Focus**             | `detail` * | full-bleed; media controls; non-color feedback (1.4.1)                                                          |
+| Lexical detail (character/word/radical/chengyu/grammar) | 28·32·33           | **Browse** (peek)     | —          | a navigator, not a session: a cross-page right-edge SHEET in the popover layer, never a route (ADR-014)         |
+| Goal router (track selection wizard)                    | 30                 | **Focus**             | `wizard`   | collapsed rail; step position = Progress + text (`Step N of 4`); one step visible at a time; no spine `Stepper` |
+| Settings / account                                      | 25/39 shell family | **Browse** (settings) | `settings` | expanded rail; standard settings anatomy; one primary per section                                               |
+| Auth                                                    | 25/39 shell family | neither (exception)   | `auth`     | no rail; centered single-column; one CTA                                                                        |
 
 \* Chat, the HSK exam and speaking/ASR were `focus-chat` / `focus-timed` / `focus-media`; those names
 are RETIRED (spine `registry/renames.md`) and they are all `detail` with a different body. The seven
@@ -118,7 +118,7 @@ composition-map:
   section: Box variant="dark"
   focal-point: Card
   items: Card
-  progress: ProgressBar
+  progress: Progress
   guest-gate: GuestUpsell
   meta: Badge | Chip | ClassificationBadge
 states: [loading, empty, error, edge]
@@ -148,7 +148,7 @@ anatomy:
   - region: header
     contents: [title (h1), one top entry CTA]
   - region: toolbar
-    contents: [SearchInput, FilterChip(s), FilterControls]
+    contents: [SearchField, FilterChip(s), FilterControls]
   - region: list
     contents: [preview rows only — no inline detail; row → Focus surface]
 cta-slot:
@@ -156,7 +156,7 @@ cta-slot:
   primary: Button variant="primary"
   secondary: Button variant="ghost" | variant="secondary"
 composition-map:
-  search: SearchInput
+  search: SearchField
   filters: FilterChip | FilterControls
   list: ContentBrowser | Box variant="item"
   row-selected: Box variant="item" + left border --accent-fill
@@ -187,7 +187,7 @@ chrome:
   shell: fixed data-resilient shell (ADR-002); inner scroll; skeleton dims = final dims
 anatomy:
   - region: top-bar
-    contents: [ProgressBar, timer (if any), minimal chrome]
+    contents: [Progress, timer (if any), minimal chrome]
   - region: task
     contents: [one flat card (§4.1 — no shadows), content-first]
   - region: completion
@@ -197,7 +197,7 @@ cta-slot:
   primary: Button variant="rating-again" | variant="rating-good" | variant="rating-easy" | variant="primary"
   secondary: Button variant="ghost" | variant="icon"
 composition-map:
-  progress: ProgressBar
+  progress: Progress
   task-card: Card (--card, --hairline, flat)
   rating: Button variant="rating-again" | "rating-good" | "rating-easy"
   feedback: Box variant="pass" | "fail" (with text, not color alone)
@@ -244,7 +244,7 @@ cta-slot:
   secondary: Button variant="secondary" | "ghost"
 composition-map:
   section: Box variant="dark"
-  toggle: ToggleSwitch
+  toggle: Switch
   input: Input | Textarea | RadioGroup | Dropdown
   save: Button variant="primary"
   cancel: Button variant="ghost"
@@ -328,7 +328,7 @@ cta-slot:
   secondary: Button variant="ghost"
 composition-map:
   section: Box variant="dark"
-  field: Input | Textarea | Dropdown | RadioGroup | ToggleSwitch
+  field: Input | Textarea | Dropdown | RadioGroup | Switch
   submit: Button variant="primary"
   cancel: Button variant="ghost"
   error: inline error linked to inputs (aria-describedby)
@@ -357,7 +357,7 @@ chrome:
   shell: query pinned at the top; results scroll beneath
 anatomy:
   - region: query
-    contents: [SearchInput, FilterControls]
+    contents: [SearchField, FilterControls]
   - region: meta
     contents: [result count, active filters]
   - region: results
@@ -367,10 +367,10 @@ cta-slot:
   primary: Button variant="primary" (submit query)
   secondary: Button variant="ghost" | TextLink
 composition-map:
-  query: SearchInput
+  query: SearchField
   filters: FilterChip | FilterControls
   results: ContentBrowser | Box variant="item"
-  empty: EmptyState
+  empty: Empty
   meta: Badge
 states: [loading, empty (no results), error, disabled (empty query), edge]
 density: consumer-comfortable; results dense enough to scan
@@ -409,9 +409,9 @@ cta-slot:
 composition-map:
   identity: Box variant="dark"
   avatar: Icon
-  activity: Card | ProgressBar
+  activity: Card | Progress
   meta: Badge | ClassificationBadge
-  empty: EmptyState
+  empty: Empty
 states: [loading, default, empty (no activity), error, edge]
 density: consumer-comfortable; identity first, activity below
 a11y:
@@ -446,7 +446,7 @@ cta-slot:
 composition-map:
   row: Box variant="item"
   meta: Badge | Chip
-  empty: EmptyState
+  empty: Empty
   loading: Skeleton
 states: [loading, empty, error, edge (all read)]
 density: consumer-comfortable; one row family, no nesting
@@ -474,7 +474,7 @@ anatomy:
   - region: header
     contents: [title (h1), date-range / filter controls]
   - region: summary
-    contents: [a small set of headline figures (ProgressBar / Badge)]
+    contents: [a small set of headline figures (Progress / Badge)]
   - region: tables
     contents: [one table or chart per question; no more than one focal block per section]
 cta-slot:
@@ -483,9 +483,9 @@ cta-slot:
   secondary: Button variant="ghost" | Dropdown
 composition-map:
   filter: FilterControls | Dropdown
-  figure: ProgressBar | Badge
+  figure: Progress | Badge
   table: Grid | Box variant="item"
-  empty: EmptyState
+  empty: Empty
 states: [loading, empty (no data yet), error, disabled (filter pending), edge]
 density: consumer max - the densest browse surface, still not enterprise table density
 a11y:
@@ -503,14 +503,14 @@ generation: "pick archetype → per-epic design spec (archetype: reports) → St
 archetype: empty
 mode: browse
 epics: []
-pages: none yet (page-level empty; a section-level empty is `EmptyState` inside any archetype)
+pages: none yet (page-level empty; a section-level empty is `Empty` inside any archetype)
 chrome:
   rail: expanded
   top-bar: standard
   shell: single centred message region
 anatomy:
   - region: message
-    contents: [EmptyState - one sentence on why it is empty]
+    contents: [Empty - one sentence on why it is empty]
   - region: action
     contents: [one way out (CTA or TextLink)]
 cta-slot:
@@ -518,7 +518,7 @@ cta-slot:
   primary: Button variant="primary"
   secondary: TextLink
 composition-map:
-  message: EmptyState
+  message: Empty
   action: Button variant="primary"
   secondary-action: TextLink
 states: [default, edge (CTA unavailable)]
@@ -578,7 +578,7 @@ chrome:
   shell: fixed shell; one step visible at a time, inner scroll
 anatomy:
   - region: stepper
-    contents: [step position (ProgressBar), step label]
+    contents: [step position (Progress), step label]
   - region: step
     contents: [one step body - a form section, a choice, or a reading]
   - region: controls
@@ -588,7 +588,7 @@ cta-slot:
   primary: Button variant="primary"
   secondary: Button variant="ghost"
 composition-map:
-  stepper: ProgressBar
+  stepper: Progress
   step: Box variant="dark"
   field: Input | RadioGroup | Dropdown
   next: Button variant="primary"
@@ -682,7 +682,7 @@ cta-slot:
   primary: Button variant="primary" (submit/next)
   secondary: Button variant="ghost" | variant="icon"
 composition-map:
-  timer: ProgressBar (time) + --font-xl bold
+  timer: Progress (time) + --font-xl bold
   level-meta: ClassificationBadge | Badge
   scan: Grid
   item: Card (flat)
@@ -727,7 +727,7 @@ cta-slot:
 composition-map:
   visualization: CharacterStrokePlayer | AnimationCanvas
   primary-control: Button variant="control" | "circle"
-  level: ProgressBar
+  level: Progress
   mic-error: ErrorScreen | inline error with guidance
   feedback: Box variant="pass" | "fail" + text (non-color)
 states:
@@ -771,6 +771,6 @@ gates  = user preview gate → design-audit · check:page-inventory ·
 ## Ledger & Gates
 
 - **`.github/page-inventory.json`** — one entry per page container: `{ route, component, archetype, mode, chrome, anatomy, status: conforms|diverges }`. This is the machine-readable page contract and the divergence snapshot.
-- **`check:page-inventory`** (gate #7 in the `quality-gates-tier-2` skill) fails if a page lacks an entry or uses an unregistered archetype.
+- **`check:page-inventory`** (gate #7 in the `quality-gates` skill) fails if a page lacks an entry or uses an unregistered archetype.
 
 **See also:** `design-reasoning.md` (design philosophy + token freeze + external borrowing) • `uiux-fundamentals.md` (the 12 fundamentals the archetypes encode).

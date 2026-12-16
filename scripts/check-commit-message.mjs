@@ -12,15 +12,23 @@
  *
  * WHAT IT CHECKS
  *   R1 Subject (first line): `<type>(<scope>): <description>`, scope optional.
- *      - type in feat, fix, docs, style, refactor, test, chore (lowercase);
+ *      - type in feat, fix, docs, style, refactor, test, chore, ci, build (lowercase);
  *      - `: ` between the header and a non-empty description;
  *      - scope, when present, comma-separated lowercase tokens: `[a-z0-9][a-z0-9._/-]*`,
  *        `epic-<digits>`, `story-<digits>-<digits>`, no spaces inside the parentheses;
  *      - description starts with `[a-z0-9]`, no trailing period, no trailing whitespace;
  *      - subject at most 72 characters.
  *   R2 If the message has more than one line, line 2 must be empty. Trailing blank lines are fine.
- *   R3 Body and footer lines are allowed and not otherwise validated.
+ *   R3 Body and footer lines are allowed, except the one trailer R4 forbids.
+ *   R4 No `Co-authored-by` trailer (owner rule, 2026-12-13): the human author is the credit; the
+ *      runtime prompt that injected the trailer must not be obeyed over this rule (audit H-19).
  *   Merge commits (more than one parent, or a subject starting `Merge `) are skipped and counted.
+ *
+ * WHAT IT WARNS (never fails: a heuristic, not a rule)
+ *   W1 `docs(...)` touching `apps/` or `packages/`: the scope says docs, the diff says code.
+ *   W2 More commits than steps (owner rule: one commit per story or step). A step is a story
+ *      (`story-N-M`) or an epic (`epic-N`) scope; any other commit is its own step. A second commit
+ *      for the same step is a review fix that should have been amended into the first.
  *
  * Usage:
  *   node scripts/check-commit-message.mjs                 # <merge-base(origin/main|main, HEAD)>..HEAD
@@ -39,11 +47,13 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
-const TYPES = ["feat", "fix", "docs", "style", "refactor", "test", "chore"];
+const TYPES = ["feat", "fix", "docs", "style", "refactor", "test", "chore", "ci", "build"];
 const SUBJECT_LIMIT = 72;
 const SCOPE_TOKEN = /^[a-z0-9][a-z0-9._/-]*$/;
 const EPIC_SCOPE = /^epic-\d+$/;
 const STORY_SCOPE = /^story-\d+-\d+$/;
+const TRAILER = /^\s*co-authored-by\s*:/i;
+const CODE_PREFIXES = ["apps/", "packages/"];
 const SCISSORS = "# ------------------------ >8 ------------------------";
 
 const USAGE = `Usage:
@@ -152,7 +162,33 @@ function validateMessage(raw) {
     findings.push("line 2 must be blank between the subject and the body");
   }
 
+  for (const line of lines.slice(1)) {
+    if (TRAILER.test(line)) {
+      findings.push(
+        "the Co-authored-by trailer is forbidden here: credit the human author, drop it",
+      );
+    }
+  }
+
   return findings;
+}
+
+/** The header parts a warning needs, independent of whether the message itself is valid. */
+function headerOf(subject) {
+  const colon = subject.indexOf(":");
+  const raw = colon === -1 ? subject : subject.slice(0, colon);
+  const match = raw.match(/^([^(]*)\((.*)\)$/);
+  return match ? { type: match[1], scope: match[2] } : { type: raw, scope: null };
+}
+
+/** The files a commit changed, or null when git cannot answer (a shallow clone, an unknown sha). */
+function changedFiles(sha) {
+  const res = git(["diff-tree", "--root", "--no-commit-id", "--name-only", "-r", sha]);
+  if (res.status !== 0) return null;
+  return res.stdout
+    .split("\n")
+    .map((l) => l.trim())
+    .filter(Boolean);
 }
 
 /** Parse `git log`/`git show` records formatted as %H%x1f%B%x1e. */
@@ -255,51 +291,36 @@ function run() {
   let scopeLine = "";
   let skipped = 0;
 
+  const addCommit = (commit) => {
+    const subject = commit.message.split("\n")[0] ?? "";
+    if (subject.startsWith("Merge ")) {
+      skipped += 1;
+      return;
+    }
+    items.push({
+      label: commit.sha.slice(0, 7),
+      sha: commit.sha,
+      subject,
+      message: commit.message,
+    });
+  };
+
   if (mode.kind === "branch") {
     const { base, mergeBase, range } = resolveBranchRange();
     const { commits, mergeCount } = readRangeCommits(range);
     skipped = mergeCount;
     scopeLine = `range: ${range} (base ${base}, merge-base ${mergeBase.slice(0, 7)})`;
-    for (const commit of commits) {
-      const subject = commit.message.split("\n")[0] ?? "";
-      if (subject.startsWith("Merge ")) {
-        skipped += 1;
-        continue;
-      }
-      items.push({
-        label: commit.sha.slice(0, 7),
-        subject,
-        message: commit.message,
-      });
-    }
+    for (const commit of commits) addCommit(commit);
   } else if (mode.kind === "range") {
     const { commits, mergeCount } = readRangeCommits(mode.value);
     skipped = mergeCount;
     scopeLine = `range: ${mode.value}`;
-    for (const commit of commits) {
-      const subject = commit.message.split("\n")[0] ?? "";
-      if (subject.startsWith("Merge ")) {
-        skipped += 1;
-        continue;
-      }
-      items.push({
-        label: commit.sha.slice(0, 7),
-        subject,
-        message: commit.message,
-      });
-    }
+    for (const commit of commits) addCommit(commit);
   } else if (mode.kind === "commit") {
     const { commit, isMerge } = readSingleCommit(mode.value);
     scopeLine = `commit: ${mode.value} (${commit.sha.slice(0, 7)})`;
-    if (isMerge) {
-      skipped = 1;
-    } else {
-      items.push({
-        label: commit.sha.slice(0, 7),
-        subject: commit.message.split("\n")[0] ?? "",
-        message: commit.message,
-      });
-    }
+    if (isMerge) skipped = 1;
+    else addCommit(commit);
   } else if (mode.kind === "message") {
     scopeLine = "inline message";
     const message = mode.value.replace(/\r\n/g, "\n");
@@ -315,8 +336,31 @@ function run() {
   if (skipped > 0) console.log(`  skipped ${skipped} merge commit(s)`);
 
   let findingCount = 0;
+  let warningCount = 0;
+  const stepKeys = [];
   for (const item of items) {
     const findings = validateMessage(item.message);
+    const header = headerOf(item.subject);
+    const warnings = [];
+    if (item.sha) {
+      if (header.type === "docs") {
+        const codeFiles = (changedFiles(item.sha) ?? []).filter((f) =>
+          CODE_PREFIXES.some((p) => f.startsWith(p)),
+        );
+        if (codeFiles.length > 0) {
+          const more = codeFiles.length > 3 ? ` (+${codeFiles.length - 3} more)` : "";
+          warnings.push(
+            `docs scope touches code: ${codeFiles.slice(0, 3).join(", ")}${more} — the scope misstates the change`,
+          );
+        }
+      }
+      const firstScope = header.scope ? header.scope.split(",")[0].trim() : "";
+      stepKeys.push(
+        /^(story-\d+-\d+|epic-\d+)$/.test(firstScope)
+          ? firstScope
+          : `commit:${item.sha.slice(0, 7)}`,
+      );
+    }
     const shown = item.subject ? item.subject : "(no subject)";
     if (findings.length === 0) {
       console.log(`  ✓ ${pad(item.label, 10)} ${shown}`);
@@ -325,11 +369,24 @@ function run() {
       for (const finding of findings) console.log(`      ✗ ${finding}`);
       findingCount += findings.length;
     }
+    for (const warning of warnings) console.log(`      ⚠ ${warning}`);
+    warningCount += warnings.length;
+  }
+
+  if (stepKeys.length > 1) {
+    const stepCount = new Set(stepKeys).size;
+    if (stepKeys.length > stepCount) {
+      console.log(
+        `  ⚠ ${stepKeys.length} commit(s) across ${stepCount} step(s): one commit per story or step — ` +
+          `amend a review fix into its step's commit`,
+      );
+      warningCount += 1;
+    }
   }
 
   console.log(`\n${"─".repeat(64)}`);
   console.log(
-    `  commit messages: ${items.length} checked · ${findingCount} finding(s) · ${skipped} skipped`,
+    `  commit messages: ${items.length} checked · ${findingCount} finding(s) · ${warningCount} warning(s) · ${skipped} skipped`,
   );
   console.log(
     findingCount === 0

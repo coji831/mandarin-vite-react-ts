@@ -36,6 +36,49 @@ vi.mock("features/auth", () => ({
   useAuth: () => mockUseAuth(),
 }));
 
+vi.mock("@coji831/spine-react", async () => {
+  const actual = await vi.importActual("@coji831/spine-react");
+
+  return {
+    ...(typeof actual === "object" && actual !== null ? actual : {}),
+    Spinner: ({ size }: { size?: string }) => (
+      <div data-testid="spinner" data-size={size}>
+        Spinner
+      </div>
+    ),
+    Textarea: ({
+      value,
+      onChange,
+      ...props
+    }: {
+      value: string;
+      onChange: (v: string) => void;
+      [key: string]: unknown;
+    }) => <textarea value={value} onChange={(e) => onChange(e.target.value)} {...props} />,
+    Modal: ({
+      isOpen,
+      title,
+      children,
+      footer,
+      onClose,
+    }: {
+      isOpen: boolean;
+      title?: string;
+      children: React.ReactNode;
+      footer?: React.ReactNode;
+      onClose?: () => void;
+    }) =>
+      isOpen ? (
+        <div data-testid="modal" role="dialog">
+          <h2>{title}</h2>
+          <div>{children}</div>
+          {footer && <div data-testid="modal-footer">{footer}</div>}
+          <button onClick={onClose}>Close</button>
+        </div>
+      ) : null,
+  };
+});
+
 vi.mock("shared/components", async () => {
   const actual = await vi.importActual("shared/components");
 
@@ -117,41 +160,6 @@ vi.mock("shared/components", async () => {
         <p>{description}</p>
       </div>
     ),
-    Spinner: ({ size }: { size?: string }) => (
-      <div data-testid="spinner" data-size={size}>
-        Spinner
-      </div>
-    ),
-    Textarea: ({
-      value,
-      onChange,
-      ...props
-    }: {
-      value: string;
-      onChange: (v: string) => void;
-      [key: string]: unknown;
-    }) => <textarea value={value} onChange={(e) => onChange(e.target.value)} {...props} />,
-    Modal: ({
-      isOpen,
-      title,
-      children,
-      footer,
-      onClose,
-    }: {
-      isOpen: boolean;
-      title?: string;
-      children: React.ReactNode;
-      footer?: React.ReactNode;
-      onClose?: () => void;
-    }) =>
-      isOpen ? (
-        <div data-testid="modal" role="dialog">
-          <h2>{title}</h2>
-          <div>{children}</div>
-          {footer && <div data-testid="modal-footer">{footer}</div>}
-          <button onClick={onClose}>Close</button>
-        </div>
-      ) : null,
     MnemonicCard: MockMnemonicCard,
   };
 });

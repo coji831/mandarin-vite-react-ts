@@ -9,7 +9,8 @@
  */
 
 import { useState, useCallback } from "react";
-import { Box, Button, Chip, Icon } from "shared/components";
+import { Box, Chip } from "@coji831/spine-react";
+import { Button, Icon } from "shared/components";
 import { openHub } from "shared/store";
 import type { RadicalData } from "../types";
 import { BranchNode } from "./BranchNode";

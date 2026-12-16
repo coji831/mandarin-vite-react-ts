@@ -18,12 +18,14 @@ vi.mock("shared/store", async () => {
 });
 
 // Mock shared components
-vi.mock("shared/components", () => ({
+vi.mock("@coji831/spine-react", () => ({
   Box: vi.fn(({ children, variant, padding, className }) => (
     <div data-testid={`mock-box-${variant}`} data-padding={padding} className={className}>
       {children}
     </div>
   )),
+}));
+vi.mock("shared/components", () => ({
   Button: vi.fn(({ children, onClick, className, "aria-label": ariaLabel, title }) => (
     <button
       data-testid="mock-button"
