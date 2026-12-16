@@ -57,9 +57,10 @@ error detection; proportion scoring; calligraphy or radical etymology views.
 
 **UI scope:** `UI: wizard archetype (one task, one CTA: practise → grade → done) — resolves at BR against
 spine.` Needs spine's `InkCanvas` frame; Mandarin keeps the hanzi-writer internals.
-_(Premise corrected 2026-12-15: spine-react 0.10.0 does not ship `InkCanvas`, it is not re-exported
-by `apps/frontend/src/shared/components/index.tsx` and it is not in `.github/component-registry.json`
-— resolve the canvas frame against the spine registry / design gate at BR time. Scope unchanged.)_
+_(Premise corrected 2026-12-15, re-measured 2026-12-16: `@coji831/spine-react` 0.10.0 does not export
+`InkCanvas` and it is not in `.github/component-registry.json` — spine is imported directly since the
+barrel stopped re-exporting it, so the package's export list is the criterion; resolve the canvas frame
+against the spine registry / design gate at BR time. Scope unchanged.)_
 
 **Dependencies:** needs 27 (the dimension and the rating path), 28 (subset tags) and 35 (the queue that schedules writing). **Blocks:** 41's optional writing tier; 48 is the release gate.
 

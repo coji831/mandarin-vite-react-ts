@@ -50,11 +50,15 @@ type: planning
 
 ## Amendments in force (BR)
 
-- **A37 — name the archetypes + #10 dense spec ahead** (`epics-25-49.md#2026-audit-amendments-po--designer-2026-10-26`):
+- **A37 — name the archetypes + resolve the #10 dense contract ahead** (`epics-25-49.md#2026-audit-amendments-po--designer-2026-10-26`):
   the exam-prep mode is `list` (part picker) / `detail` (timed mock) / `reports` (results); `reports` is
-  currently an unused closed-set archetype. Write the #10 data-density spec before the timed-mock
-  surface so the dense scan pattern is designed once, not invented per page. Applied at BR time; the
-  amendment wins where it conflicts with the body.
+  currently an unused closed-set archetype. Resolve the #10 data-density contract at BR time, before the
+  timed-mock surface, so the dense scan pattern is designed once, not invented per page: it is the §1 #10
+  bullet of [`docs/guides/design/uiux-fundamentals.md`](../../guides/design/uiux-fundamentals.md)
+  (`tabular-nums`, status via roles, row-height tokens). Do not write a new spec file — the former
+  `data-density-spec.md` was retired 2026-10-31 (`uiux-fundamentals.md:41`). Applied at BR time; the
+  amendment wins where it conflicts with the body. _(Premise corrected 2026-12-16: the original wording
+  said "write the #10 data-density spec"; the contract lives in that bullet, not in a separate document.)_
 
 ---
 

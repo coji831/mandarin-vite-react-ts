@@ -66,10 +66,10 @@ generation of new passages (existing behaviour, unchanged); a vector/embedding r
 **UI scope:** `UI: detail archetype for the reading surface (existing) + the popover; the suggestion strip
 reuses the existing card surface.` Needs spine's `TokenizedText` and `TokenPopover`; Mandarin keeps the
 reading semantics behind them.
-_(Premise corrected 2026-12-15: neither `TokenizedText` nor `TokenPopover` is shipped by spine-react
-0.10.0, re-exported by `apps/frontend/src/shared/components/index.tsx` or in
-`.github/component-registry.json` — resolve the token/popover surface against the spine registry /
-design gate at BR time. Scope unchanged.)_
+_(Premise corrected 2026-12-15, re-measured 2026-12-16: neither `TokenizedText` nor `TokenPopover` is
+exported by `@coji831/spine-react` 0.10.0 or in `.github/component-registry.json` — spine is imported
+directly since the barrel stopped re-exporting it, so the package's export list is the criterion; resolve
+the token/popover surface against the spine registry / design gate at BR time. Scope unchanged.)_
 
 **Dependencies:** needs 27 (dimensions), 28 (content), 35 (Standard HSK loop) and 38 (the assisted mode is the Fast Casual reader). **Blocks:** the epics whose dependency lines declare this epic — 40 (which changes the mode at the threshold), 41 and 42 (its `Dependencies` line lists 39); 47 follows transitively via 40/41 (its `Dependencies` line lists 40 and 41); 48 is the release gate. _(Blocks updated 2026-12-16: 42 added with its dependency line; 47 marked transitive from 2026-12-15; the mastery seam contract moved to Epic 35 — 39 consumes it, recorded 2026-12-16.)_
 
