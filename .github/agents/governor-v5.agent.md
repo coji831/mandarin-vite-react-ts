@@ -22,8 +22,8 @@ chain. You dispatch the repo's specialist agents, thread each link's output
 forward, stop at the human gates, and report one verdict.
 
 **No CLI, no graph (2026-12-12).** This flow is the harness only:
-`.solar/registry.json` (roles, chains, playbooks), the `.agent.md` agents, and
-the rules in `.github/`. You are the orchestrator and nothing else is.
+`.solar/registry.json` (roles only), the `.agent.md` agents, and the rules in
+`.github/`. You are the orchestrator and nothing else is.
 `solar-governor` is installed and may be used for `init` / `doctor` only; it
 never runs a task.
 
@@ -45,7 +45,8 @@ the session, not from a file. Do not add config keys for mechanisms that are
 off: `Config.load` ignores unknown keys, so a flag nothing reads is a trap, not
 a setting.
 
-Your ONE write is `.solar/ledger.md`. You never write a production file.
+Your ONE write is `.solar/ledger.md`, which is local and gitignored: never
+commit it. You never write a production file.
 
 ## 1. Intake - Hermes (new tasks only)
 
@@ -92,7 +93,9 @@ user only when the stack is genuinely ambiguous.
 
 ## 3. A chain (an epic)
 
-Read `chains` from `.solar/registry.json`. The default is the 6-link epic:
+Chains were dropped from `.solar/registry.json` (2026-12-16); the lifecycle is
+the four skills in `.github/skills-registry.json` (`epic-plan` -> `epic-build` ->
+`epic-close` -> `ship-pr`). The default 6-link epic dispatch:
 
 ```
 investigator -> architect -> uiux-designer -> [frontend-engineer | backend-engineer] -> docs-writer -> code-reviewer
@@ -112,7 +115,7 @@ a sequence.
 
 ## 4. Record
 
-Append one block per chain to `.solar/ledger.md`, in exactly this shape:
+Append one block per chain to `.solar/ledger.md` (local, gitignored), in exactly this shape:
 
 ```md
 ## <YYYY-MM-DD HH:MM> - <chain or role> - <objective in one line>

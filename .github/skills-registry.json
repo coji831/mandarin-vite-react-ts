@@ -64,7 +64,7 @@
       "trigger": "adding a quality gate: the row, the npm script, the solar command, the parity checks",
       "when": "When a new check needs to be enforceable, before writing it.",
       "ideal_bytes": 1400,
-      "budget_bytes": 1500,
+      "budget_bytes": 1460,
       "supersedes": ["project-workflow#Quality gates (row numbers never move)"]
     },
     {

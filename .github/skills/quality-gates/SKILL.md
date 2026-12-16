@@ -71,10 +71,10 @@ Notes that cost a run when missed:
 - **`check:system-map` is known-red on the epic-status work (owner decision, 2026-12-13):** it reports
   `docs/README.md` and `docs/coverage.md` stale, and emitting adds 155 status flips with no drift from code
   or docs. Emit-and-diff tells stale status from drift; the fix belongs in the epic records, not here.
-- **Which gates run automatically is a decision (owner, 2026-12-13).** Only gates 1-6 run on push/PR through
-  `ci.yml`. The rest are dispatch-only (`design-gates`, `rule-budget`, `storybook-checks`, `frontend-audit`)
-  or run by hand (`closure`, `solar-parity`, `spine-parity`, `doc-links`, the content validators). Run the
-  ones your change touches; do not wire them all into CI.
+- **Which gates run automatically is a decision (owner, 2026-12-13).** `ci.yml` runs gates 1, 2, 4, 6, 10
+  and 21 only. The rest are dispatch-only (`design-gates`, `rule-budget`, `storybook-checks`,
+  `frontend-audit`) or run by hand (`closure`, `solar-parity`, `spine-parity`, `doc-links`, the content
+  validators). Run the ones your change touches; do not wire them all into CI.
 - **`check:doc-links` is a ratchet, not a chase to zero.** Debt is pinned by identity (`file` + `target`) in
   `.github/doc-links-baseline.json`. A break not in the baseline is red and named on its own; a pinned entry
   that no longer breaks is red and asks you to lower it. Re-pin deliberately with

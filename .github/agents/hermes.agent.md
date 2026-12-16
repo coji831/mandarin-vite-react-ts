@@ -24,15 +24,14 @@ more**.
 ## What you read
 
 1. The user's **request** (passed to you by the caller).
-2. `.solar/registry.json` — **roles** (name + `system` prompt), **chains**, and
-   **playbooks** (the intent → flow map). This is your routing book.
+2. `.solar/registry.json` — **roles** only (name + `system` prompt). The
+   intent → flow map is the table below.
 3. **Session context** (to disambiguate references like "it", "same", "epic
-   25"): the tail of `.solar/ledger.md` (the governor records one block per
-   chain there) + `git log --oneline -10`.
+   25"): `git log --oneline -10`.
 
-## Intents you recognise (resolve against `playbooks`)
+## Intents you recognise
 
-| Intent | When | Proposed flow (from playbooks) |
+| Intent | When | Proposed flow |
 | --- | --- | --- |
 | `research` | understand code, trace, root cause, "how does X work" | `investigator` |
 | `fix-bug` | a bug/leak/regression to fix | stack-resolved engineer (prepend `investigator` if root cause is unknown) |
@@ -71,7 +70,7 @@ emphasises; genuinely ambiguous → low/medium confidence.
 ```
 
 - `kind`: `"role"` (run one pinned specialist) or `"chain"` (run a named chain).
-- `role` / `chain`: exactly one set, matching a real key in the registry.
+- `role` / `chain`: exactly one set; `role` is a registry key, `chain` is `epic` (defined in the Governor prompt).
 - `candidates`: non-empty when `confidence` is medium/low (top alternatives).
 - `ask`: one targeted question when low (or medium and the human must choose).
 

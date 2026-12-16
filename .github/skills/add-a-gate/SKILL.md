@@ -15,7 +15,7 @@ Four files move together, or the gate is unrunnable.
    probed, and `check:gate-liveness` fails an empty cell.
 3. **The npm script**, at the root or in the workspace its `--workspace=` names. A row naming a script that
    does not exist is a finding.
-4. **The solar command** in `.solar/commands.json`, its argv carrying the same `run <script>` pair, and the
+4. **The solar command** in `.solar/commands.json`, its `argv` carrying the same `run <script>` pair, and the
    same `--workspace=` when the script is workspace-only. `check:solar-parity` fails a gate no governed run
    can execute.
 5. **Run in this order**: `npm run check:solar-parity`, `npm run check:gate-liveness`, then the gate
