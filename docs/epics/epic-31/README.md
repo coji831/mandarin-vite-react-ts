@@ -137,7 +137,7 @@ disabled, loading, empty, error, edge`; `hover`, `focus-visible` and `active` ar
 | 31-4  | Gate scoring orchestrator (moved 29-3, no fallback)               | planned   | —      |
 | 31-5  | Guest attempt budget (moved 29-5, 3 scored, 4th guest self-check) | planned   | —      |
 | 31-6  | Registered recording/pitch-overlay component (`PitchRecorder`)    | completed | —      |
-| 31-7  | Speaking practice surface — A1 shadowing + A2 read-aloud          | planned   | —      |
+| 31-7  | Speaking practice surface — A1 shadowing + A2 read-aloud          | completed | —      |
 | 31-8  | Gate wizard surface `/learn/tone-gate` (moved 29-6) + S-16        | completed | —      |
 | 31-9  | Post-gate router link edit (moved 30.7 link clause)               | completed | —      |
 | 31-10 | Verification artifact & close evidence (moved 29-7 half)          | planned   | —      |

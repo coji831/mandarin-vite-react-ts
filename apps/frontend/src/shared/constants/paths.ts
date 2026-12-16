@@ -32,6 +32,8 @@ const learn_foundations_reference = learn_foundations + "/reference";
 const learn_goal_router = learn_page + "/goal-router";
 // Shared Pinyin & Tone Gate wizard (Epic 31 Story 31-8; moved Epic 29 Story 29-6).
 const learn_tone_gate = learn_page + "/tone-gate";
+// Speaking practice surface — A1 shadowing + A2 read-aloud (Epic 31 Story 31-7).
+const learn_speaking = learn_page + "/speaking";
 const learn_radicals = learn_page + "/radicals";
 const learn_grammar = learn_page + "/grammar";
 const learn_phonetic_clusters = learn_page + "/phonetic-clusters";
@@ -57,6 +59,7 @@ export {
   learn_foundations_reference,
   learn_goal_router,
   learn_tone_gate,
+  learn_speaking,
   learn_radicals,
   learn_grammar,
   learn_phonetic_clusters,
