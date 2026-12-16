@@ -18,7 +18,7 @@ audience: agents
 
 ## 0. UI Paradigm & Consistency (Focus-First)
 
-**PinyinPal is a Focus-First app — a dual-mode consumer learning app.** Every minute the user is either **(a) choosing the next session (Browse)** or **(b) inside a session (Focus)**; there is no third kind of moment. The page archetype library in `docs/guides/design/page-archetypes.md` is the structural contract that makes consistency _by construction_: a finite set of named page skeletons, and every page is a parameterization of one archetype. The dual-mode rule, the 5 non-negotiables, the mode/page table, and all 8 archetype YAML blocks live there — read it before designing any page.
+**PinyinPal is a Focus-First app — a dual-mode consumer learning app.** Every minute the user is either **(a) choosing the next session (Browse)** or **(b) inside a session (Focus)**; there is no third kind of moment. The page archetype library in `docs/guides/design/page-archetypes.md` is the structural contract that makes consistency _by construction_: a finite set of named page skeletons, and every page is a parameterization of one archetype. The dual-mode rule, the 5 non-negotiables, the mode/page table, and all 13 archetype YAML blocks live there — read it before designing any page.
 
 ### Token Freeze (standing rule)
 
@@ -61,18 +61,18 @@ PinyinPal borrows **patterns and principles** from external sources, re-expresse
 
 ### Curated external-borrow shortlist
 
-| Source                                   | Mine (the _why_)                                                                                                           | Reject                                               | PinyinPal landing                                                                      |
-| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| **Duolingo**                             | Session structure — one micro-task per screen, progress at top, next-action always visible; the retention loop             | Confetti, streak celebrations, mascot, candy palette | `focus-task` anatomy (progress → task → rating → next) — largely owned by `ReviewView` |
-| **Anki**                                 | Rating-decision ergonomics — decisions must cost <1s and one glance                                                        | Bare utilitarian chrome                              | `ReviewView`'s `rating-again/good/easy` cluster                                        |
-| **Quizlet / Memrise**                    | Study-mode switching; mnemonic + example pairing with the target                                                           | Busy layouts, gamification noise                     | `MnemonicCard` + library mode switching (`browse-index`)                               |
-| **HelloChinese / Skritter**              | Consumer Chinese session flow; stroke-practice pacing (same domain as `CharacterStrokePlayer`/`AnimationCanvas`)           | Gamified candy aesthetics                            | practice-session pacing for epics 26/28/36                                             |
-| **Pleco**                                | Word-detail _information hierarchy_ (a pure utility)                                                                       | —                                                    | word-hub / `ContentBrowser` detail layout                                              |
-| **LingQ / Readlang**                     | Tap-word-to-reveal reading interaction                                                                                     | —                                                    | the readers feature's reading-detail surface                                           |
-| **Linear / Stripe**                      | **Quality bar only**: focus-visible rings, hover/press states, empty states with a next step, microcopy, skeleton fidelity | Enterprise layout, density, command-bar chrome       | the polish bar applied to _every_ page                                                 |
-| **shadcn/ui**                            | Component _API ergonomics_ (compound/controlled patterns) + the open-code registry model (which PinyinPal already mirrors) | Its Tailwind styling                                 | registry + component API design                                                        |
-| **Radix**                                | **a11y behavioral specs** — focus management, keyboard nav, ARIA patterns                                                  | Its code (unless vendored via ADR)                   | the a11y checklists for `Modal`/`Dropdown`/`Tabs`                                      |
-| **Material 3 / Apple HIG / Carbon docs** | Documentation _model_: per-component states, elevation, usage guidance                                                     | Their visual language                                | enriching the archetype YAML blocks + registry entries                                 |
+| Source                                   | Mine (the _why_)                                                                                                           | Reject                                               | PinyinPal landing                                                                                    |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| **Duolingo**                             | Session structure — one micro-task per screen, progress at top, next-action always visible; the retention loop             | Confetti, streak celebrations, mascot, candy palette | `detail` anatomy (was `focus-task`; progress → task → rating → next) — largely owned by `ReviewView` |
+| **Anki**                                 | Rating-decision ergonomics — decisions must cost <1s and one glance                                                        | Bare utilitarian chrome                              | `ReviewView`'s `rating-again/good/easy` cluster                                                      |
+| **Quizlet / Memrise**                    | Study-mode switching; mnemonic + example pairing with the target                                                           | Busy layouts, gamification noise                     | `MnemonicCard` + library mode switching (`list`, was `browse-index`)                                 |
+| **HelloChinese / Skritter**              | Consumer Chinese session flow; stroke-practice pacing (same domain as `CharacterStrokePlayer`/`AnimationCanvas`)           | Gamified candy aesthetics                            | practice-session pacing for epics 26, 31 and 36 (quiz shell, speaking, writing)                      |
+| **Pleco**                                | Word-detail _information hierarchy_ (a pure utility)                                                                       | —                                                    | word-hub / `ContentBrowser` detail layout                                                            |
+| **LingQ / Readlang**                     | Tap-word-to-reveal reading interaction                                                                                     | —                                                    | the readers feature's reading-detail surface                                                         |
+| **Linear / Stripe**                      | **Quality bar only**: focus-visible rings, hover/press states, empty states with a next step, microcopy, skeleton fidelity | Enterprise layout, density, command-bar chrome       | the polish bar applied to _every_ page                                                               |
+| **shadcn/ui**                            | Component _API ergonomics_ (compound/controlled patterns) + the open-code registry model (which PinyinPal already mirrors) | Its Tailwind styling                                 | registry + component API design                                                                      |
+| **Radix**                                | **a11y behavioral specs** — focus management, keyboard nav, ARIA patterns                                                  | Its code (unless vendored via ADR)                   | the a11y checklists for `Modal`/`Dropdown`/`Tabs`                                                    |
+| **Material 3 / Apple HIG / Carbon docs** | Documentation _model_: per-component states, elevation, usage guidance                                                     | Their visual language                                | enriching the archetype YAML blocks + registry entries                                               |
 
 ---
 
@@ -517,17 +517,17 @@ Before reporting any UI code as complete, verify every item:
 
 **Status:** Ratified (owner vote — all 12 Qs as recommended). This file anchors the ratified decisions in the committed tree (see `.github/decision-log.json` entries `UIUX-Q1..Q12` + `UIUX-W1`).
 
-| Q#  | Decision (owner-confirmed 2026-08-18)                                                                                                          |
-| --- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| Q1  | Visual regression — **Chromatic free tier** (Visual Tests addon, CI on `push`, TurboSnap after 10 builds)                                      |
-| Q2  | **Radix primitives at epic 31**; no `useFocusTrap` extraction now; a11y gate covers current Modal/Dropdown (deferred — epic-31-gated)          |
-| Q3  | a11y-gate scope — `<Page>Full` + registered `Full` states; fix-first `'todo'` markers; `runOnly` → WCAG 2.2; Chromatic a11y = regression layer |
-| Q4  | **Text ladder** — `text-muted` ≥4.5:1, decorative-only tier documented, placeholders ≥4.5:1 (**ADR-008**)                                      |
-| Q5  | **Type ladder** — ~6–7 role-mapped sizes + fluid `clamp()` display tiers (**ADR-009**); audit usage first                                      |
-| Q6  | Epic-close consistency snapshot — DW runs/records; CR reviews; template ships now; Owner signs at close                                        |
-| Q7  | Visual QA loop — baseline evidence = Chromatic accept history; Playwright = supported fallback only                                            |
-| Q8  | **Lucide-wrapped `Icon` component**; ban emoji fallback once covered (**ADR-010**)                                                             |
-| Q9  | Gradient additions via the Vibrancy ADR, behind the whitelist (**ADR-010**)                                                                    |
-| Q10 | ≤1 filled saturated element per viewport (all hues) — advisory + rubric now (**ADR-007/010**)                                                  |
-| Q11 | Retro-validation — keep 2 exemplars (ReviewView, DashboardPage); browse-index canonization at epic 36/37                                       |
-| Q12 | Baseline acceptance — routine PR diffs self-accept; exemplar baselines + canonization + quarterly = Owner preview + sign-off                   |
+| Q#  | Decision (owner-confirmed 2026-08-18)                                                                                                                                    |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Q1  | Visual regression — **Chromatic free tier** (Visual Tests addon, CI on `push`, TurboSnap after 10 builds)                                                                |
+| Q2  | **Superseded 2026-10-26 by ADR-013** — extract `useFocusTrap`, do not adopt Radix; the conversation panel is epic 43 (epic 31 before the 2026-12-12 renumbering)         |
+| Q3  | a11y-gate scope — `<Page>Full` + registered `Full` states; fix-first `'todo'` markers; `runOnly` → WCAG 2.2; Chromatic a11y = regression layer                           |
+| Q4  | **Text ladder** — `text-muted` ≥4.5:1, decorative-only tier documented, placeholders ≥4.5:1 (**ADR-008**)                                                                |
+| Q5  | **Type ladder** — ~6–7 role-mapped sizes + fluid `clamp()` display tiers (**ADR-009**); audit usage first                                                                |
+| Q6  | Epic-close consistency snapshot — DW runs/records; CR reviews; template ships now; Owner signs at close                                                                  |
+| Q7  | Visual QA loop — baseline evidence = Chromatic accept history; Playwright = supported fallback only                                                                      |
+| Q8  | **Lucide-wrapped `Icon` component**; ban emoji fallback once covered (**ADR-010**)                                                                                       |
+| Q9  | Gradient additions via the Vibrancy ADR, behind the whitelist (**ADR-010**)                                                                                              |
+| Q10 | ≤1 filled saturated element per viewport (all hues) — advisory + rubric now (**ADR-007/010**)                                                                            |
+| Q11 | Retro-validation — keep 2 exemplars (ReviewView, DashboardPage); browse-index (dense-scan) canonization at epics 31/46 (written 36/37 before the 2026-12-12 renumbering) |
+| Q12 | Baseline acceptance — routine PR diffs self-accept; exemplar baselines + canonization + quarterly = Owner preview + sign-off                                             |

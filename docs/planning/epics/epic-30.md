@@ -188,8 +188,8 @@ study queues only); the gate ↔ router navigation wiring (formerly Story 30.7, 
 2026-12-15)` there. **35/38** own the real preview content (AC3) — **moved to Epics 35/38** with
 Story 30.6 on 2026-12-15 (recorded in their `## Incoming from Epic 30 (recorded 2026-12-15)`
 sections). **37** consumes `weeklyStudyHours` (configurable, default 2 h —
-`docs/planning/epics/epic-37.md:39,47`). **Blocks:** 35, 37, 38, 40, 41 (their dependency lines now
-list 30 — updated 2026-12-15) and 46 consumes the per-learner `syllabusPreference`; 35/38/40/41 read
+`docs/planning/epics/epic-37.md:39,47`). **Blocks:** 31, 35, 37, 38, 40, 41 (their dependency lines list
+30; 31 added 2026-12-16 — its moved 29-6 edits the router link) and 46 consumes the per-learner `syllabusPreference`; 35/38/40/41 read
 `track`, and 40/41 branch on it. Cross-reference note (premise correction 11, resolved 2026-12-15;
 dependency lines updated 2026-12-15): the dependency lines in `epic-35.md`, `epic-38.md`,
 `epic-40.md` and `epic-41.md` did not list 30 (only `epic-37.md:47` does);
