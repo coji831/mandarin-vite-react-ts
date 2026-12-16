@@ -25,12 +25,18 @@ there is one write path and one retention rule.
   the events `speaking_session_logged` / `speaking_zero_output_flagged` are owned by Epic 32's
   taxonomy and emitted by Epic 37; 47 tests on fixture events.
 - **Composition sanity:** the served mix vs the intended bands, so a weighting bug is visible as data.
+- **CR and PS compliance (F-16, recorded 2026-12-16):** the CR rows — CR-01 shared Pinyin/tone lock-in,
+  CR-02 recognition vs handwriting split, CR-03 speaking quota, CR-04 Fast Casual 80/20/0, CR-05
+  rolling lag / pivot trigger, CR-06 zero-reset bridge — and the PS rows — PS-01 zero-duplicate
+  credit transfer, PS-02 beginner audio suppression, PS-03 carryover summary visibility, PS-04
+  handwriting subset filter, PS-05 recognition-before-handwriting, PS-06 grammar-on-known-words —
+  computed from fixture events and state.
 - **No PII**, on the retention rule epic 32 already sets. _(Premise correction 2026-12-15: "epic 38" was old-numbering residue — old 38 → new 32, the ActivityEvent substrate that owns the retention rule; see [Old to new](../epics-25-49.md#old-to-new).)_
 
 **Boundary — NON-GOALS (OUT):** CSAT/NPS surveys; an admin analytics console; funnel capture for guests
 (still deferred by O3); a third-party analytics vendor.
 
-**Rough AC (4):**
+**Rough AC (5):**
 
 1. Week-1 registered retention is computable from committed events alone — **`account_registered`**
    (Epic 32's taxonomy, OI-6) plus the existing activity events — and the definition is in the
@@ -42,6 +48,8 @@ there is one write path and one retention rule.
 3. Guest activity leaves no server-side event rows without consent (T12 holds).
 4. The cohort query for pivot churn returns a number on seeded fixtures, and returns zero rather than an
    error when the cohort is empty.
+5. **CR/PS compliance rows (F-16, recorded 2026-12-16):** the six CR and six PS compliance rows are
+   computed from fixture events/state and reported; a missing row fails the report export.
 
 **UI scope:** `UI: reports archetype — one internal metrics surface.`
 

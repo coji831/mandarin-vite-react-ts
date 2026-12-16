@@ -34,6 +34,9 @@ settled. Every other new epic reads this and nothing else.
   reconciliation; `WordHskLevel` key widened to `@@id([wordId, hskLevel])` so multi-level tags survive;
   character total 3,088; L1-6 cumulative labels 300/500/1,000/2,000/3,600/5,400.
 - **Three seed tags:** `is_hsk_handwriting_subset`, `casual_spoken_rank`, `is_foundational_anchor`.
+- **PII isolation (F-07, recorded 2026-12-16):** `UserAccount.encrypted_pii_profile` is stored
+  separately from the pseudonymous `user_id`; no `ActivityEvent` or telemetry row carries raw PII, and
+  staging data carries zero raw PII (asserted in Epic 48).
 
 **Boundary — NON-GOALS (OUT):** any new content above HSK 2 (that is 28); the writing surface (36); the
 pivot and bridge (40, 41); any user-visible surface except the `track` value; `srs-core`/FSRS scheduling

@@ -15,12 +15,16 @@ type: planning
 
 **Rough AC (6):**
 
-1. BE: `ActivityEvent` table + typed union migrated (M0/M1 additive); single write path enforced (no feature writes another's events).
+1. BE: `ActivityEvent` table + typed union migrated (M0/M1 additive); single write path enforced (no feature writes another's events); the write path is **non-blocking** — telemetry never fails or slows the request (fire-and-forget/async; ADR-06, F-15, recorded 2026-12-16).
 2. BE: retention — monthly partition + TTL/archival config; no-PII rule validated (test on event payloads).
 3. BE: taxonomy includes the P6 conversation events, the guardrail events (`speaking_session_logged`, `speaking_zero_output_flagged` — emitted by 37) and `account_registered` (OI-6; no PII; never written for guests); sample capture tagged (low-confidence/redirect).
 4. BE: `review_rating` events written same-tx with `SrsCardState` (coordination with 27 — premise correction 2026-12-15: was "28", old numbering); parity fixture + server-time anchor (T16).
 5. BE: T18 amendment — `experimentId`/`variant` accepted on event payloads.
 6. BE: `account_registered` (OI-6) is a member of the typed union and is written through the single write path — fixture test asserts the payload carries no PII and no guest is ever written.
+
+**Privacy note (F-02/F-07, recorded 2026-12-16):** no event payload may carry raw audio or raw PII —
+tone-pair audio is ephemeral (discarded after scoring; Epic 31) and the event log stores no audio
+object; `account_registered` carries the pseudonymous `user_id` only.
 
 **UI scope:** `UI: none` (backend substrate; guest-consent UX deferred — Q-N).
 
@@ -35,6 +39,15 @@ type: planning
 - **Old-numbering residue corrected** against the dual-path rescope old→new table
   (`epics-25-49.md`): old 28 → **27** (the migration), old 29 → **34** (`AICallLog`), old 34 →
   **45** (FSRS `srs-core`). Scope unchanged; only the epic references were corrected.
+
+---
+
+## Incoming from Epic 27 (recorded 2026-12-16)
+
+- **27-1 AC4 — migration reversal on a scratch DB (S-16 owner assignment).** Epic 27's deferred
+  verification gap (no scratch database at its close) was assigned to this epic as migration-substrate
+  verification (Epic 27 `## Planning reconciliation (recorded 2026-12-15)`): prove the 27 migration
+  reverses cleanly on a scratch DB.
 
 ---
 

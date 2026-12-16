@@ -21,7 +21,15 @@ target, offer the cheapest way to hit it, and surface the gap before the exam ra
 - **External tutor links** (iTalki, Preply) surfaced inside the guardrail, with the session logged
   manually afterwards. No embedded video, no calendar integration.
 - **Two-week nudge:** if SRS and reading progress while spoken output stays at zero for two consecutive
-  weeks, the rail surfaces the guardrail before the next level tier opens — a prompt, not a wall (L2).
+  weeks, the rail **surfaces the 15-minute prompt** — a non-dismissible banner whose primary CTA is
+  **"Start 15-Min Guided Prompt Now"** (UI-FIX-03, recorded 2026-12-16; definition source: Stage 3
+  usability audit, hub archive
+  `_archive/pinyinpal-vision/research/Stage 3 UX_UI Design_ Usability Testing & Heuristic Audit Report (v1 MVP).docx`)
+  with the external tutor links as secondary actions. It **never gates the next tier** (L2 — a prompt,
+  not a wall; F-10).
+- **Below-pace nudge (MVP-08; F-10, recorded 2026-12-16):** when the current week's spoken minutes fall
+  below the pace of the 2 h/week (120 min) target, the rail surfaces a proactive, informational nudge —
+  never a lock and never a route block.
 - **Guest parity:** guests get the timer and prompts; only the log is session-local.
 - **Guardrail events:** every speaking-minute log emits `speaking_session_logged` and the two-week
   zero-output flag emits `speaking_zero_output_flagged` — both are members of Epic 32's `ActivityEvent`
@@ -32,11 +40,11 @@ target, offer the cheapest way to hit it, and surface the gap before the exam ra
   no `2021-draft` or "HSK 2.0" option is offered). Epic 46 is the consumer of the per-learner
   `syllabusPreference`.
 
-**Boundary — NON-GOALS (OUT):** automated conversation scoring (36 owns scoring; this epic does not
-grade speech); peer matching or tutor marketplace (post-v1, pack Deferred); voice rooms; streak
-mechanics.
+**Boundary — NON-GOALS (OUT):** automated conversation scoring (31 owns scoring — corrected 2026-12-16:
+"36" was old numbering; 36 is the Writing Practice Surface — this epic does not grade speech); peer
+matching or tutor marketplace (post-v1, pack Deferred); voice rooms; streak mechanics.
 
-**Rough AC (7):**
+**Rough AC (9):**
 
 1. Minutes accumulate across in-app prompts and manual external logs, and the weekly total is correct
    across a week boundary (unit test with time travel).
@@ -50,6 +58,12 @@ mechanics.
    feature-local event type is declared.
 7. The settings surface shows the syllabus preference read-only as `"2025"` (Q3) — no other option is
    offered (S-13).
+8. **UI-FIX-03 + wording (F-10, recorded 2026-12-16):** the two-week banner's primary CTA is "Start
+   15-Min Guided Prompt Now", the external tutor links are secondary, and the banner surfaces the
+   15-minute prompt without gating the next tier (asserted) — the CR-03 wording "next tier unlocks
+   once a 15-minute session is logged" is not implemented.
+9. **Below-pace nudge (F-10, recorded 2026-12-16):** when the week's spoken minutes fall below the pace
+   of the 120-minute target, the rail raises the proactive nudge once per week and blocks no route.
 
 **UI scope:** `UI: settings-and-reports hybrid — the weekly gauge is a dashboard signal, the timer is a
 detail surface. Resolves at BR against spine.` Needs `AudioTransport` for the timer's audio cue.
@@ -87,6 +101,14 @@ and the guest-session evidence.
   decision Q10 approved 2026-12-15 — UX sequencing only).
 - **Incoming link exists.** Unlike Epics 35/38/40/41, this epic's `Dependencies` line already lists
   30 (`weeklyStudyHours`).
+
+## Decision record — CR-03 resolution (recorded 2026-12-16, F-10)
+
+CR-03's literal wording — "next HSK tier unlocks once a 15-minute session is logged" — was written
+before BM-3 and L2, which prohibit any level or tier lock (BM-3 is the single permitted prerequisite
+and it is not a tier lock). **Owner decision:** the guardrail surfaces the 15-minute prompt and
+**never gates the next tier**; the tier is never locked on a speaking session. CR-03 is carried as
+the recommendation it is — the weekly minutes target and the below-pace / two-week nudges.
 
 ---
 

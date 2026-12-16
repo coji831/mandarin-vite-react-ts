@@ -1,7 +1,7 @@
 ---
 purpose: "ASR Pronunciation & Tone Feedback"
 status: ratified
-last-verified: 2026-12-15
+last-verified: 2026-12-16
 type: planning
 ---
 
@@ -9,7 +9,7 @@ type: planning
 
 **Goal:** Ship hybrid F0 + ASR speaking practice (A1 shadowing + A2 read-aloud) with scoring — product-gated on the Q11 validation pass.
 
-**Boundary — IN:** hybrid F0 + ASR scoring seam (client YIN/WebAudio F0 + ASR phoneme alignment); formats A1 shadowing + A2 read-aloud (P7); pitch-overlay UI + score feedback; scoring auth-only + guest **demo quota 3+3 tries/day** (**P8/P18 re-framed**); product-gate = Q11 pass (iFlytek ISE / Azure zh-CN / FunASR / in-house hybrid shortlist — FV4/FV6; run approved, parallel). **Moved from Epic 29 (2026-12-16 — the gate's closing half):** Story 29-3 scoring orchestrator (sole server-side writer of `toneGatePassed`; guest token issuance-on-pass; no fallback scoring path); Story 29-5 guest attempt budget (≤3 scored attempts inside 3+3; 4th → self-check); Story 29-6 gate wizard surface (route `/learn/tone-gate`; shared-component stories only; surface state matrix via RTL integration + a11y; `ProgressBar` + step-position text); plus the guest-quota and no-fallback half of the 29-7 verification artifact.
+**Boundary — IN:** hybrid F0 + ASR scoring seam (client YIN/WebAudio F0 + ASR phoneme alignment); formats A1 shadowing + A2 read-aloud (P7); pitch-overlay UI + score feedback; scoring auth-only + guest **demo quota 3+3 tries/day** (**P8/P18 re-framed**); product-gate = Q11 pass (iFlytek ISE / Azure zh-CN / FunASR / in-house hybrid shortlist — FV4/FV6; run approved, parallel). **Moved from Epic 29 (2026-12-16 — the gate's closing half):** Story 29-3 scoring orchestrator (sole server-side writer of `toneGatePassed`; guest token issuance-on-pass; no fallback scoring path); Story 29-5 guest attempt budget (≤3 scored attempts inside 3+3; 4th → self-check); Story 29-6 gate wizard surface (route `/learn/tone-gate`; shared-component stories only; surface state matrix via RTL integration + a11y; `ProgressBar` + step-position text); plus the guest-quota and no-fallback half of the 29-7 verification artifact. **Ephemeral audio (F-02, recorded 2026-12-16):** raw tone-pair audio is streamed over TLS for scoring and **discarded immediately after the score** — it is never stored, cached, shared or written as an object (no audio object in storage or DB); the score is the only retained artefact. **Latency budget (PoC-1; F-03):** p95 round trip **< 1.5 s** for an isolated tone pair; a round trip above 1.5 s returns **504 `SPEECH_API_LATENCY_EXCEEDED`**.
 
 **Boundary — NON-GOALS (OUT):** phoneme-level analytics → not v1; voice/video calls/avatar → not v1; vendor tone-error-rate promise → measured in-house (Q11), not a vendor claim.
 
@@ -24,8 +24,15 @@ type: planning
 **Moved-story AC (from Epic 29, 2026-12-16):**
 
 6. BE: the scoring orchestrator is the sole server-side writer of `toneGatePassed` / `toneGatePassedAt` (from 29-3; Story 29-2 AC4's moved clause) and has **no fallback scoring path** — with the scorer unavailable the gate errors, never passes (Epic 29 AC2).
-7. BE: the guest attempt budget caps at three scored attempts inside the 3+3 daily quota; a fourth attempt within the same quota window makes no scoring call and offers the **self-check guidance path** (review the tone pairs) — **guidance only: it never sets `toneGatePassed`, issues no token and opens no queue**; the scored attempts resume after the daily quota resets (S-08, recorded 2026-12-16; from 29-5; Epic 29 AC3).
+7. BE: the guest attempt budget caps at three scored attempts inside the 3+3 daily quota; a fourth attempt within the same quota window makes no scoring call and offers the **self-check guidance path** (review the tone pairs) — **guidance only: it never sets `toneGatePassed`, issues no token and opens no queue**; the scored attempts resume after the daily quota resets, and **the guest may retake the scored gate after the daily quota resets — the self-check never closes the route permanently** (S-08 + F-14, recorded 2026-12-16; from 29-5; Epic 29 AC3).
 8. FE: the gate wizard surface at `/learn/tone-gate` — initials/finals reference, four tones plus neutral, 20 tone-pair drills, one task per step, resumable, retry guidance naming the failing tone pairs (from 29-6; Epic 29 AC4); the moved Epic 30 Story 30.7 link clauses: the gate pass CTA links to `/learn/goal-router` when `track` is null, and the router surface links to `/learn/tone-gate` when the gate is unpassed — **a link-only edit to the shipped Epic 30 router, no guard** (Q10 approved 2026-12-15).
+
+**Dual-path acceptance AC (F-01/F-02/F-03/F-08/F-14, recorded 2026-12-16):**
+
+9. BE: **ephemeral audio** — raw tone-pair audio is discarded after scoring; a test asserts no audio object is written (no storage object, no DB blob, no cache entry) and the score is the only retained artefact (F-02).
+10. BE: **latency contract** — p95 round trip < 1.5 s for an isolated tone pair, measured in the Q11 record; a round trip above 1.5 s returns 504 `SPEECH_API_LATENCY_EXCEEDED` (contract test; F-03, PoC-1).
+11. FE: **UI-FIX-07** — the evaluating spinner state while the score is in flight (< 1.5 s) and a self-check retry fallback on > 1.5 s / 504 `SPEECH_API_LATENCY_EXCEEDED`; the gate wizard's drill step uses the same evaluating/retry state.
+12. BE: **scoring POST idempotency** — a retried scoring request with the same idempotency key returns the stored result with no second scoring call and no second quota charge (F-08).
 
 **UI scope:** `UI: A1 shadowing + A2 read-aloud speaking UI (record/playback + pitch overlay + score feedback) — design spec TBD`, plus the moved 29-6 gate wizard surface (wizard archetype; 14 registry components; route `/learn/tone-gate`; the Phase 2 design gate, owner-approved 2026-12-14, is recorded in the Epic 29 design spec).
 
@@ -66,6 +73,13 @@ type: planning
   links to `/learn/goal-router` when `track` is null and the router surface links to
   `/learn/tone-gate` when the gate is unpassed; a link-only edit to the shipped Epic 30 router, no
   guard (`GET /v1/tone-gate/status` is read; no new route; no redirect loops).
+
+## Incoming from Epic 30 (recorded 2026-12-16)
+
+- **`GuestGoalChoice.syllabusPreference` typing fix (S-16 owner assignment).** Epic 30's optional M1
+  re-review LOW item — narrow `GuestGoalChoice.syllabusPreference` to `GoalSyllabusPreference | null` —
+  was assigned to Story 29-6, now owned by this epic (Epic 30's `## Planning reconciliation`, recorded
+  2026-12-15). It travels with the moved 29-6 gate wizard story.
 
 ---
 

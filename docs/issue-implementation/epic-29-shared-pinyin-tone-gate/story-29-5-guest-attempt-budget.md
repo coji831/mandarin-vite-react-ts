@@ -14,8 +14,9 @@ type: story
 > **Premise correction (recorded 2026-12-16, S-08).** The **self-check path is guidance, never a
 > pass**: the 4th attempt makes **no scoring call**, **never sets `toneGatePassed`, issues no token
 > and opens no queue** — the gate's only pass derives from scored audio (BM-3). A guest's scored
-> attempts resume after the daily demo quota resets. Where this spec says the fallback is "still
-> passable", read it as guidance only. **Re-sliced 2026-12-16:** story 29-5 is owned by Epic 31
+> attempts resume after the daily demo quota resets, and the guest may retake the scored gate after
+> the reset — the self-check never closes the route permanently (F-14). Where this spec says the
+> fallback is "still passable", read it as guidance only. **Re-sliced 2026-12-16:** story 29-5 is owned by Epic 31
 > ([epic-31.md](../../planning/epics/epic-31.md)).
 
 ## Technical Scope

@@ -17,16 +17,31 @@ is a queue rather than a wall.
 
 - **Carryover summary** — an explicit count of what transferred, shown before the new dashboard loads:
   spoken words credited as audio-and-meaning mastered, recognition credit from the pivot, and the exact
-  residual by tier. **Mastery is Epic 39's predicate:** the carried-over count and the gap queue read
-  `isMastered` / `getStudiedSet` from `packages/shared-constants` — no Epic 41-local mastered rule
-  (S-11, recorded 2026-12-16).
+  residual by tier. **Mastery is Epic 35's predicate (moved from Epic 39, recorded 2026-12-16):** the
+  carried-over count and the gap queue read `isMastered` / `getStudiedSet` from
+  `packages/shared-constants` — no Epic 41-local mastered rule (S-11, recorded 2026-12-16).
 - **Four-tier gap queue, in the technical spec's order:** recognition of HSK 1-2 characters the learner
   cannot read → the HSK 1-2 handwriting subset → grammar on already-known words → unseen HSK vocabulary.
   This is the order the recognition-before-handwriting lock assumes.
 - **Recognition-before-handwriting lock:** a subset character's writing item stays locked until its
-  recognition reaches a passing state, so a 300-word speaker is never handed 300 writing cards.
+  recognition reaches a passing state, so a 300-word speaker is never handed 300 writing cards. A
+  bridge request for a locked tier returns **`BRIDGE_TIER_LOCKED`** (API error contract, F-08,
+  recorded 2026-12-16). **UI-FIX-06:** the Tier 2 lock renders as the badge **"Unlocks after Tier 1
+  Recognition"** (no generic lock icon); the daily bridge cap carries a **Daily Bridge Cap** tooltip
+  (definition source: Stage 3 usability audit, hub archive
+  `_archive/pinyinpal-vision/research/Stage 3 UX_UI Design_ Usability Testing & Heuristic Audit Report (v1 MVP).docx`).
 - **Daily bridge cap:** new bridge items are metered into daily sessions alongside existing spoken
   reviews rather than dumped.
+- **Persistence (F-08, recorded 2026-12-16):** two committed entities carry the bridge —
+  **`BridgeQueueItem`** (per-learner queued bridge item + its tier) and **`PathTransitionEvent`** (the
+  append-only transition record: carryover counts, tier, timestamp, `track` before/after). Both ride
+  this epic's migration; 47's switch instrument reads them.
+- **Idempotency (F-08, recorded 2026-12-16):** the bridge / switch POST is idempotent — a retried
+  request with the same idempotency key returns the existing transition and writes no second
+  `PathTransitionEvent`, no duplicate `BridgeQueueItem` rows and no second credit run.
+- **Beginner audio suppression (PS-02, F-08, recorded 2026-12-16):** a carried-over item marked
+  audio-and-meaning mastered is excluded from beginner Pinyin and isolated audio-intro drills in the
+  Standard track (same rule as Epic 35).
 - **Partial mastery preserves intervals:** in-progress SRS timestamps carry across the switch rather than
   resetting to day one.
 - **Spoken retention maintenance:** carried-over words stay in low-frequency review so oral speed does
@@ -42,7 +57,7 @@ Credit flows only through this epic's one-way bridge (Fast Casual → Standard H
 Fast Casual goal-profile edit receives no credit reconciliation in v1 (the reverse bridge is post-v1
 EXP-02).
 
-**Rough AC (6):**
+**Rough AC (11):**
 
 1. A simulated Month-4 profile with 300 mastered spoken words switches with **zero duplicate** lexical
    rows and **100%** of `audio_spoken` retained.
@@ -53,6 +68,17 @@ EXP-02).
 4. The daily cap holds across a simulated week; the queue never exceeds the cap on day one.
 5. Existing SRS intervals survive the switch unchanged (timestamp equality test).
 6. The unreconcilable path lands on manual placement and says so in the UI, rather than failing silently.
+7. **UI-FIX-06 (recorded 2026-12-16):** Tier 2 rows show the "Unlocks after Tier 1 Recognition" badge
+   (no generic lock) and the daily bridge cap carries the Daily Bridge Cap tooltip (UI test).
+8. **`BRIDGE_TIER_LOCKED`:** a bridge request for a Tier 2 item whose recognition is not yet passing
+   returns `BRIDGE_TIER_LOCKED` (API contract test; F-08).
+9. **Persistence:** the switch writes `BridgeQueueItem` rows and one `PathTransitionEvent`; the
+   simulated Month-4 profile asserts the rows and the zero-duplicate carryover (F-08).
+10. **Idempotency:** a retried bridge / switch POST with the same idempotency key returns the existing
+    transition and writes no second `PathTransitionEvent` and no duplicate `BridgeQueueItem` rows
+    (F-08).
+11. **PS-02:** a mastered-audio carried-over word is excluded from beginner Pinyin and isolated
+    audio-intro drills (F-08).
 
 **UI scope:** `UI: reports archetype for the carryover summary; list archetype for the gap queue.` Needs
 spine's `Stepper` for the transition flow; the queue rows reuse the existing list surface.

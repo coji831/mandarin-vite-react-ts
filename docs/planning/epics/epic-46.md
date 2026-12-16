@@ -22,7 +22,7 @@ type: planning
 
 **UI scope:** `UI: HSK exam-prep mode (part picker, timed mock, results + score prediction) — design spec TBD`.
 
-**Dependencies:** needs 27 (the rebase data / 2025 count series), 28 (the HSK 1–2 dataset) and 30 (the per-learner `syllabusPreference`). L7 holds: exam prep is organized by HSK level, independent of the track weighting. **Blocks:** 48 (release gate). _(Blocks line added 2026-12-16; dependency line corrected 2026-12-15: formerly "needs 28 only", which contradicted AC1's 27-M2 rebase and the `Incoming from Epic 27` section.)_
+**Dependencies:** needs 27 (the rebase data / 2025 count series), 28 (the HSK 1–2 dataset), 30 (the per-learner `syllabusPreference`) and 34 (the `IAIQuota` contract — AC4's LLM summary runs under 34's per-user daily budget). L7 holds: exam prep is organized by HSK level, independent of the track weighting. **Blocks:** 48 (release gate). _(Blocks line added 2026-12-16; dependency line corrected 2026-12-15: formerly "needs 28 only", which contradicted AC1's 27-M2 rebase and the `Incoming from Epic 27` section; 34 added 2026-12-16 — AC4 consumes 34's `IAIQuota`.)_
 
 **Close criteria:** BR/impl + Storybook-first prep UI; Tier 1 + Tier 2; verification artifact confirming rebase-consistency (no stale labels).
 
@@ -39,6 +39,14 @@ type: planning
   reads the per-learner `PhaseGate.syllabusPreference` (`"2025"` only, Q3) — the 27-5 AC7 closure is
   satisfied by naming 46 as the consumer of the per-learner preference (premise note recorded in the
   27-5 story). The dependency line lists 27 (corrected 2026-12-15).
+
+## Incoming from Epic 28 (recorded 2026-12-16)
+
+- **HSK exam-prep counts — filtered-counts manifest question (S-16 owner assignment).** Epic 28's
+  unowned manifest question was assigned here: HSK 1–2 coverage measures 1,244 distinct / 1,261
+  junction rows of 11,042 and grammar 16 of 21, and the manifest stores per-file `{entries, sha256}`
+  only (recorded in the Epic 28 implementation README `### Carry-forward`, 2026-12-15). This epic
+  settles the exam-prep counts against the rebased dataset.
 
 ## Amendments in force (BR)
 

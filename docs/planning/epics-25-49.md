@@ -164,11 +164,13 @@ meta-analysis cautions against it for words generally; only discrimination learn
 **A29 — no amendment.** The gateway/cost-governance epic (now 34) is sound and is a hard dependency of 31 and 43 (old 36 → new 31 and old 31 → new 43; corrected 2026-12-16).
 
 **A30 — Epic 42: Explain slot must be mode-aware.** Keep the deterministic retrieval module (reused by
-31/33). The Explain slot is an in-card Focus surface; it must collapse into the Focus chrome, not render
+43/44 — corrected 2026-12-16: was "31/33", old numbering; old 31 → 43, old 33 → 44). The Explain slot is
+an in-card Focus surface; it must collapse into the Focus chrome, not render
 as an always-on card, and definitions are L2-only (matches the 2026 learning-science evidence).
 
 **A31 — Epic 43: gate the spec on the #11 decision.** Before the conversation panel is specced, record
-the composition/portals decision (extract `useFocusTrap` vs adopt Radix at 31). The panel is the first
+the composition/portals decision (extract `useFocusTrap` vs adopt Radix at 43 — corrected 2026-12-16:
+was "31", old numbering; old 31 → 43). The panel is the first
 compositional Focus surface and cannot be specced against a pattern that does not exist.
 
 **A32 — Epic 39: split hosts by mode.** Recommendation cards are Browse (dashboard) only; the in-review
@@ -176,7 +178,7 @@ host is removed (it violates the one-task/one-CTA Focus law). Keep dismiss + why
 
 **A33 — Epic 44: defer M2, constrain M1.** Keep the E.4 content lane; the Made-for-You lesson is a
 `detail` archetype with a single primary CTA (not a multi-CTA dashboard). **Defer M2 (G6 machine-token /
-agent contract)** — lowest business value in the Tier-1 critical path; re-sequence it after Q11/37.
+agent contract)** — lowest business value in the Tier-1 critical path; re-sequence it after Q11/46 (corrected 2026-12-16: was "Q11/37", old numbering; old 37 → 46, the HSK exam-prep epic — 37 is now the Speaking Guardrail).
 
 **A34 — no amendment.** Build on FSRS-6 (now 45) (21 params, trainable decay) as planned.
 
@@ -198,10 +200,14 @@ designed once, not invented per page.
 owns the north-star metric): **week-1 (D7) registered retention** — % of new registered users active in
 their second week, computable from `account_registered` (Epic 32, OI-6) + `ActivityEvent` (no guest
 telemetry required). The growth metric (demo→register) is added when guest
-telemetry unblocks. This closes the "no north-star" gap; 34/35/40 sequence against it.
+telemetry unblocks. This closes the "no north-star" gap; Epic 47 defines and measures the metric from
+34/35/40's output (corrected 2026-12-16: 47 depends on 35 and 40, not the reverse — 47's dependency
+line lists 32, 33, 27, 35, 37, 38, 40 and 41).
 
 **A40 — Epic 40: superseded 2026-12-12.** "Next for you" **replaces** the phase gate as the default sequencing
-rail; it does not sit beside it. Sequence 40 after the v0 north-star exists so its value is judgeable.
+rail; it does not sit beside it. _(Corrected 2026-12-16: the "sequence 40 after the v0 north-star exists"
+sentence is withdrawn — Epic 47 depends on 40, not the reverse; the north-star measurement in 47 reads
+40's pivot output. The 2026-12-12 supersession stands.)_
 
 **A41 — Epic 49: re-derive against BM-1.** The traditional-character toggle was written before L1/L2; its
 "gated to Phase 4+" and backend-persisted preference must be re-derived against the current model (demo
@@ -228,31 +234,31 @@ One file per epic, ordered by build sequence.
 Rows regenerated 2026-12-16 from the `Dependencies:` line of each epic (closure contract clause 8 — the
 line is the source; this table only echoes it).
 
-| Gate (its `Dependencies:` line)    | Epic                                                          | Role                                                                                                                                            |
-| ---------------------------------- | ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| shipped                            | [27 — Lexical & Mastery Spine](epics/epic-27.md)              | One word, four skill dimensions, `track`, HSK rebase                                                                                            |
-| shipped (needs 27)                 | [28 — HSK 1–2 + Top 200 Dataset](epics/epic-28.md)            | Re-tag the existing corpus to the pack's dataset                                                                                                |
-| shipped M1 — closing               | [29 — Shared Pinyin & Tone Gate](epics/epic-29.md)            | BM-3's prerequisite: shipped gate substrate (29-0/29-1/29-2/29-4); 29-3/29-5/29-6 moved to 31 (2026-12-16)                                      |
-| shipped (needs 27)                 | [30 — Goal-Based Router](epics/epic-30.md)                    | Closed 2026-12-15 on M1 scope: decision matrix, storage, API, wizard (real loop preview to 35/38; post-gate link edit carried to 31, link only) |
-| needs 32, 33 (27 shipped)          | [31 — ASR Pronunciation & Tone Feedback](epics/epic-31.md)    | **Blocks 35/38** — the tone gate's scorer, plus the moved 29-3/29-5/29-6 (orchestrator, guest budget, gate wizard)                              |
-| needs 25, 27 (shipped)             | [32 — ActivityEvent Substrate](epics/epic-32.md)              | **Blocks 34, 37, 42/43, 45, 47** — the event log + taxonomy (`account_registered`, guardrail events)                                            |
-| none — closes first                | [33 — Observability & Production Hardening](epics/epic-33.md) | **Blocks 34** — structured logs, health split, metrics + alerting (no `AICallLog`; cost slice in 34)                                            |
-| needs 32, 33                       | [34 — AI Gateway, Cost Governance](epics/epic-34.md)          | AI gateway, quota + breaker, cost-per-feature + AI-cost alerting                                                                                |
-| needs 27, 28, 29, 30, 31           | [35 — Standard HSK Loop](epics/epic-35.md)                    | Weighted composition, 80/20 split; owns the `LoopPreview` contract + `standard_hsk` provider                                                    |
-| needs 27, 28, 35                   | [36 — Writing Practice Surface](epics/epic-36.md)             | Net-new: trace-and-self-grade                                                                                                                   |
-| needs 27, 30, 32, 35               | [37 — Speaking Guardrail](epics/epic-37.md)                   | Net-new: weekly minutes, prompts, nudge; emits the guardrail events                                                                             |
-| needs 27, 28, 29, 30, 31, 35       | [38 — Fast Casual Loop](epics/epic-38.md)                     | 80/20/0, writing suppressed server-side; the real `fast_casual` adapter against 35's `LoopPreview`                                              |
-| needs 27, 28, 35, 38               | [39 — Reader with Progressive Reveal](epics/epic-39.md)       | Three render modes, no permanent ruby                                                                                                           |
-| needs 27, 30, 38, 39               | [40 — Rolling Lag & the Pivot](epics/epic-40.md)              | Readiness diagnostic, data-threshold pivot                                                                                                      |
-| needs 27, 30, 35, 36, 39, 40       | [41 — Path-Switch Bridge](epics/epic-41.md)                   | Carryover summary, four-tier gap queue                                                                                                          |
-| after 34, 35, 39 (needs 27)        | [42 — Assistant Explain + Retrieval](epics/epic-42.md)        | Retained                                                                                                                                        |
-| needs 42, 34, 32                   | [43 — Assistant Conversation (SSE)](epics/epic-43.md)         | Retained                                                                                                                                        |
-| needs 43, 42, 34 (27 shipped)      | [44 — Guardian Content + Agent Contract](epics/epic-44.md)    | Retained (M2 agent contract deferred — A33)                                                                                                     |
-| after 27, 32                       | [45 — FSRS Deep Modeling](epics/epic-45.md)                   | Retained; replaces interval-doubling                                                                                                            |
-| after 27, 28, 30                   | [46 — HSK Exam-Prep Mode](epics/epic-46.md)                   | Retained; the exam end of the Standard track                                                                                                    |
-| needs 32, 33, 35, 37, 38, 40, 41   | [47 — Telemetry & KPIs](epics/epic-47.md)                     | Retention, pivot churn, switch adoption, guardrail compliance (fixture events)                                                                  |
-| release gate — needs 31–47, 32, 33 | [48 — Release Readiness](epics/epic-48.md)                    | RBAC, E2E, flags, rollout, rollback — the only declared release gate                                                                            |
-| deferred — needs 35                | [49 — Traditional Characters](epics/epic-49.md)               | Unchanged, still deferred                                                                                                                       |
+| Gate (its `Dependencies:` line)    | Epic                                                          | Role                                                                                                                                                |
+| ---------------------------------- | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| shipped                            | [27 — Lexical & Mastery Spine](epics/epic-27.md)              | One word, four skill dimensions, `track`, HSK rebase                                                                                                |
+| shipped (needs 27)                 | [28 — HSK 1–2 + Top 200 Dataset](epics/epic-28.md)            | Re-tag the existing corpus to the pack's dataset                                                                                                    |
+| shipped M1 — closing               | [29 — Shared Pinyin & Tone Gate](epics/epic-29.md)            | BM-3's prerequisite: shipped gate substrate (29-0/29-1/29-2/29-4); 29-3/29-5/29-6 moved to 31 (2026-12-16)                                          |
+| shipped (needs 27)                 | [30 — Goal-Based Router](epics/epic-30.md)                    | Closed 2026-12-15 on M1 scope: decision matrix, storage, API, wizard (real loop preview to 35/38; post-gate link edit carried to 31, link only)     |
+| needs 34, 29, 30, 33 (soft); Q11   | [31 — ASR Pronunciation & Tone Feedback](epics/epic-31.md)    | **Blocks 35/38** — the tone gate's scorer, plus the moved 29-3/29-5/29-6 (orchestrator, guest budget, gate wizard)                                  |
+| needs 25, 27 (shipped)             | [32 — ActivityEvent Substrate](epics/epic-32.md)              | **Blocks 34, 37, 43, 45, 47** — the event log + taxonomy (`account_registered`, guardrail events)                                                   |
+| none — closes first                | [33 — Observability & Production Hardening](epics/epic-33.md) | **Blocks 34** — structured logs, health split, metrics + alerting (no `AICallLog`; cost slice in 34)                                                |
+| needs 32, 33                       | [34 — AI Gateway, Cost Governance](epics/epic-34.md)          | AI gateway, quota + breaker, cost-per-feature + AI-cost alerting                                                                                    |
+| needs 27, 28, 29, 30, 31           | [35 — Standard HSK Loop](epics/epic-35.md)                    | Weighted composition, 80/20 split; owns the `LoopPreview` contract, the `standard_hsk` provider and the mastery seam (`isMastered`/`getStudiedSet`) |
+| needs 27, 28, 35                   | [36 — Writing Practice Surface](epics/epic-36.md)             | Net-new: trace-and-self-grade                                                                                                                       |
+| needs 27, 30, 32, 35               | [37 — Speaking Guardrail](epics/epic-37.md)                   | Net-new: weekly minutes, prompts, nudge; emits the guardrail events                                                                                 |
+| needs 27, 28, 29, 30, 31, 35       | [38 — Fast Casual Loop](epics/epic-38.md)                     | 80/20/0, writing suppressed server-side; the real `fast_casual` adapter against 35's `LoopPreview`                                                  |
+| needs 27, 28, 35, 38               | [39 — Reader with Progressive Reveal](epics/epic-39.md)       | Three render modes, no permanent ruby                                                                                                               |
+| needs 27, 30, 38, 39               | [40 — Rolling Lag & the Pivot](epics/epic-40.md)              | Readiness diagnostic, data-threshold pivot                                                                                                          |
+| needs 27, 30, 35, 36, 39, 40       | [41 — Path-Switch Bridge](epics/epic-41.md)                   | Carryover summary, four-tier gap queue                                                                                                              |
+| after 34, 35, 39 (needs 27)        | [42 — Assistant Explain + Retrieval](epics/epic-42.md)        | Retained                                                                                                                                            |
+| needs 42, 34, 32                   | [43 — Assistant Conversation (SSE)](epics/epic-43.md)         | Retained                                                                                                                                            |
+| needs 43, 42, 34 (27 shipped)      | [44 — Guardian Content + Agent Contract](epics/epic-44.md)    | Retained (M2 agent contract deferred — A33)                                                                                                         |
+| after 27, 32                       | [45 — FSRS Deep Modeling](epics/epic-45.md)                   | Retained; replaces interval-doubling                                                                                                                |
+| after 27, 28, 30, 34               | [46 — HSK Exam-Prep Mode](epics/epic-46.md)                   | Retained; the exam end of the Standard track                                                                                                        |
+| needs 32, 33, 35, 37, 38, 40, 41   | [47 — Telemetry & KPIs](epics/epic-47.md)                     | Retention, pivot churn, switch adoption, guardrail compliance (fixture events)                                                                      |
+| release gate — needs 31–47, 32, 33 | [48 — Release Readiness](epics/epic-48.md)                    | RBAC, E2E, flags, rollout, rollback — the only declared release gate                                                                                |
+| deferred — needs 35                | [49 — Traditional Characters](epics/epic-49.md)               | Unchanged, still deferred                                                                                                                           |
 
 Shipped history: [Epic 25](epics/epic-25.md) (PR #61) · [Epic 26](epics/epic-26.md) (PR #62).
 Also here: [Re-slice Notes](re-slice-notes.md) · [Resolved Open Items OI-1…OI-10](open-items-oi-1-10.md).
@@ -261,13 +267,13 @@ Also here: [Re-slice Notes](re-slice-notes.md) · [Resolved Open Items OI-1…OI
 
 **The 12 v1 screens** (the pack's S-01…S-12):
 
-| Screen                                                                          | Epic       | Note                                                            |
-| ------------------------------------------------------------------------------- | ---------- | --------------------------------------------------------------- |
-| S-01 goal router · S-02 tone gate · S-03 track confirmation                     | 30, 29     | 30 is the wizard; 29 is its pronunciation step                  |
-| S-04 HSK home · S-05 lesson/chunk · S-06 trace canvas · S-07 speaking guardrail | 35, 36, 37 | The daily queue is a composition rule, not a home screen        |
-| S-08 Fast Casual home · S-09 reader · S-10 Month-4 pivot reader                 | 38, 39, 40 | Same, and the pivot is the reader's third mode                  |
-| S-11 carryover summary · S-12A gap queue                                        | 41         | Both halves of the bridge                                       |
-| S-12B admin console                                                             | 48         | Deliberately not built — tagging is seed data, flags are config |
+| Screen                                                                          | Epic          | Note                                                                                                                                  |
+| ------------------------------------------------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| S-01 goal router · S-02 tone gate · S-03 track confirmation                     | 30, 29        | 30 is the wizard; 29 is its pronunciation step                                                                                        |
+| S-04 HSK home · S-05 lesson/chunk · S-06 trace canvas · S-07 speaking guardrail | 35, 36, 37    | The daily queue is a composition rule, not a home screen                                                                              |
+| S-08 Fast Casual home · S-09 reader · S-10 Month-4 pivot reader                 | 38, 39, 40    | Same, and the pivot is the reader's third mode                                                                                        |
+| S-11 carryover summary · S-12A gap queue                                        | 41            | Both halves of the bridge                                                                                                             |
+| S-12B admin console                                                             | 48 (deferred) | **deferred (C9)** — admin console not built; tagging is seed data, flags are config; Epic 48 carries the route-level RBAC guards only |
 
 **The 4 launch gates:** VER-01…VER-04 sit in **48**.
 
@@ -285,6 +291,22 @@ Also here: [Re-slice Notes](re-slice-notes.md) · [Resolved Open Items OI-1…OI
 is 36, whose self-grade flow _is_ the fallback; PoC 3 (shared-object model) is 27, with 41's manual-placement
 degradation as its fallback; PoC 4 (media/tutoring) is 37's external links now and EXP-05 later.
 
+## Risk owners (recorded 2026-12-16)
+
+The research risk register is echoed here where an owner is needed; the 2026-12-15 reconciliation had
+left R-01 and R-03 with no owner (F-09).
+
+- **R-01 — dual-curriculum content maintenance (High/High, Critical).** **Owner: Epic 27/28 (content) and
+  the epic plan (authoring cap).** Mitigation: the **authoring cap (C6)** — v1 authors HSK 1–2 only; the
+  cap is an authoring limit, not a content removal (shipped lanes stay; HSK stays a tag). **Single source
+  of truth:** one `Word` lexical layer for both tracks (Epic 27) with one taxonomy (`ActivityEvent`,
+  Epic 32) — no second corpus, no second item state.
+- **R-03 — v1 feature bloat replicating single-purpose apps (High/High, Critical).** **Owner: the owner
+  (scope) + the epic plan.** Mitigation: the **Three-Job Core** scope line — v1 is the three functional
+  jobs the research deduplicated: (1) the shared tone foundation, (2) one of the two tracks' daily
+  loops, (3) the one-way bridge into HSK. Anything outside that line is deferred/post-v1 (EXP-01..05,
+  the deferred list in this plan) and needs an owner decision to enter v1.
+
 **The 6 architecture decisions:** ADR-01/02/03 describe the app as it already is (modular monolith, one
 relational store, responsive SPA); ADR-04 is 31/36's PoC-gated fallbacks; ADR-05 is 37's tutor deep-links;
 ADR-06 is 48's feature-flag governance.
@@ -300,23 +322,24 @@ shipped M1**; every other edge points to a shipped or earlier-closing epic. **48
 release gate.**
 
 - 29 → 31, 35, 38
-- 32 → 34, 37, 42, 43, 45, 47
+- 32 → 34, 37, 43, 45, 47
 - 33 → 34, 47
-- 34 → 31, 42, 43, 44
+- 34 → 31, 42, 43, 44, 46
 - 31 → 35, 38
 - 35 → 36, 37, 38, 39, 41, 42, 47, 49 (edge 35 → 38 only — S-01: 35 owns the `LoopPreview` contract, 38 the adapter)
 - 36 → 41
 - 37 → 47
 - 38 → 39, 40, 47
-- 39 → 40, 41, 42, 47
+- 39 → 40, 41, 42
 - 40 → 41, 47
 - 41 → 47
 - 42 → 43, 44
 - 43 → 44
 - 44, 45, 46, 47 → 48 (release gate)
 
-**Topological order (closing order):** 29, 32, 33, 46 → 34 → 31 → 35 → 36, 37, 38 → 39 → 40 → 41 →
-42 → 43 → 44 → 45 → 47 → 48. **No cycles.**
+**Topological order (closing order):** 29, 32, 33 → 34 → 31 → 35 → 36, 37, 38 → 39 → 40 → 41 →
+42 → 43 → 44 → 45, 46 → 47 → 48. 49 is deferred (after 35) and excluded from the v1 closing order.
+**No cycles.**
 
 ## Sequencing Summary
 
@@ -324,20 +347,21 @@ release gate.**
 | ----------------- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
 | Foundation        | 27; 28; 30         | shipped — 27 is the substrate; 28 and 30 need 27 (30 shipped 2026-12-15 on its M1 scope)                                            |
 | Closing           | 29                 | none — closes on its shipped M1 (29-0/29-1/29-2/29-4; 29-3/29-5/29-6 moved to 31)                                                   |
-| Parallel platform | 32, 33, 46         | no gate — 32 needs 25/27 (shipped); 33 needs nothing; 46 needs 27, 28, 30 (shipped)                                                 |
+| Parallel platform | 32, 33             | no gate — 32 needs 25/27 (shipped); 33 needs nothing (46 moved to Retained engines — it needs 34)                                   |
 | AI gateway        | 34                 | after 32, 33 (33 closes first — no `AICallLog`; cost-per-feature and AI-cost alerting live in 34)                                   |
 | Scorer + gate     | 31                 | after 34; needs 29 (shipped gate substrate) and 30 (shipped; the moved 29-6 edits the router link only); Q11 validation pass        |
 | Loops             | 35, 36, 37, 38, 39 | 35 needs 27, 28, 29, 30, 31; 36 needs 27, 28, 35; 37 needs 27, 30, 32, 35; 38 needs 27, 28, 29, 30, 31, 35; 39 needs 27, 28, 35, 38 |
 | Differentiator    | 40 → 41            | 40 needs 27, 30, 38, 39; 41 needs 27, 30, 35, 36, 39, 40 (41 cannot start before 27 has four dimensions)                            |
 | Retained AI       | 42 → 43 → 44       | 42 after 34, 35, 39 (and 27); 43 needs 42, 34, 32; 44 needs 43, 42, 34 (27 stable SRS); 44's M2 agent contract is deferred (A33)    |
-| Retained engines  | 45; 46             | 45 after 27, 32; 46 needs 27, 28, 30 (per-learner `syllabusPreference`)                                                             |
+| Retained engines  | 45; 46             | 45 after 27, 32; 46 needs 27, 28, 30, 34 (per-learner `syllabusPreference`; consumes 34's `IAIQuota`)                               |
 | Release           | 47, 48             | 47 needs 32, 33, 35, 37, 38, 40, 41; 48 is the only declared release gate — after 31–47 complete, and 32 plus 33 shipped            |
 
 **Critical path:** 33 → 34 → 31 → 35 → 38 → 39 → 40 → 41 → 48, with 27 → 30 feeding 35, 32 → 34
-entering the chain, 36/37 → 41 alongside the loops, and 42 → 43 → 44, 45, 47 running after their own
+entering the chain, 36 → 41, 37 → 47 alongside the loops, and 42 → 43 → 44, 45, 47 running after their own
 gates. Epic 29 closes on its shipped M1 in parallel.
 _(Regenerated 2026-12-16 from the per-epic dependency lines: the 29 → 31 re-slice removes the old
-`34 → 31 → Q11 → 29` open chain; the 2026-12-15 rows stood before this.)_
+`34 → 31 → Q11 → 29` open chain; the 2026-12-15 rows stood before this. Corrected 2026-12-16 review
+fix: 34 → 46 added, false edges 32 → 42 and 39 → 47 removed, critical path 37 → 47.)_
 
 ## What Still Genuinely Needs the Owner at BR Time (near-empty shortlist)
 
@@ -347,4 +371,4 @@ _(Regenerated 2026-12-16 from the per-epic dependency lines: the 29 → 31 re-sl
 
 Everything else in OI-1…OI-10 is now decided. The plan can be promoted with the Docs Writer folding this record into "Resolved Open Items" — no further back-and-forth beyond the three ticks above.
 
-**Residual note (non-blocking):** the "studied-item" definition (Q3/G3) does not appear in the 10-item list; it was flagged as a pre-epic-30 need in feature-validation — confirm the re-sliced plan has resolved it before epic-30's BR locks, or carry it as a one-line BR-time item in epic-30 only.
+**Residual note (non-blocking):** the "studied-item" definition (Q3/G3) does not appear in the 10-item list; it is owned by the mastery seam (`isMastered`/`getStudiedSet`, Epic 35 after the 2026-12-16 move; originally recorded in Epic 39) — see [epic-35.md](epics/epic-35.md). _(Corrected 2026-12-16: the earlier "before epic-30's BR locks" wording is stale — Epic 30 closed 2026-12-15.)_

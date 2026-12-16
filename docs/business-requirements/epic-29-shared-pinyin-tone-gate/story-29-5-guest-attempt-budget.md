@@ -13,9 +13,11 @@ type: story
 > a 4th attempt within the same quota window reviews the tone pairs, makes **no scoring call**, **never
 > sets `toneGatePassed`, issues no token and opens no track queue**. The gate's only pass still derives
 > from scored audio (BM-3: a gate that measures nothing is worse than no gate). A guest's scored
-> attempts resume after the daily demo quota resets. Where the text below calls the 4th attempt a
-> "self-check fallback ... still passable", read it as this guidance path only. **Re-sliced
-> 2026-12-16:** story 29-5 is owned by Epic 31 (see [epic-31.md](../../planning/epics/epic-31.md)).
+> attempts resume after the daily demo quota resets, and **the guest may retake the scored gate
+> after the reset — the self-check never closes the route permanently** (F-14, recorded 2026-12-16).
+> Where the text below calls the 4th attempt a "self-check fallback ... still passable", read it as
+> this guidance path only. **Re-sliced 2026-12-16:** story 29-5 is owned by Epic 31 (see
+> [epic-31.md](../../planning/epics/epic-31.md)).
 
 ## Description
 

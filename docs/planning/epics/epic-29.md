@@ -7,7 +7,8 @@ type: planning
 
 # Epic 29 — Shared Pinyin & Tone Gate _(Sprint 1-2, Foundation)_
 
-> **Premise corrections applied 2026-12-14 — dependency verdict: WAIT for the scorer.** The scorer is
+> **Premise corrections applied 2026-12-14 — dependency verdict: WAIT for the scorer** _(superseded
+> 2026-12-16: the re-slice below moved 29-3/29-5/29-6 to Epic 31 and Epic 29 closes on its shipped M1)_. The scorer is
 > **Epic 31** (not 36 — 36 is the Writing Practice Surface), and 31 needs Epic 34 and the Q11
 > validation pass; the chain is **34 → 31 → Q11 → 29**. Under the owner proceed decision (2026-12-14)
 > the non-scorer stories **29-0, 29-1, 29-2 and 29-4 landed** (measured 2026-12-14: `tone-gate` backend
@@ -34,17 +35,26 @@ what unlocks track-specific study queues — and it is the only gate the product
 
 **Boundary — IN:**
 
-- **Wizard surface:** initials/finals reference, four tones plus neutral, then 20 tone-pair drills as
-  minimal pairs. One task per step, one primary CTA, resumable.
-- **Scoring from epic 31, tone-pair slice only.** `tone_gate_passed` derives from 31's scoring surface
-  restricted to isolated two-syllable pairs. **No pass/fail stub may ship** — a gate that measures
-  nothing is worse than no gate, so if 31 (the scorer) is not ready this epic waits — 31 itself waits on
-  34 (quota substrate) and the Q11 validation pass.
+- **Wizard surface (Story 29-6 — moved to Epic 31, recorded 2026-12-16):** initials/finals reference,
+  four tones plus neutral, then 20 tone-pair drills as minimal pairs. One task per step, one primary
+  CTA, resumable. **No stored recordings (F-02, recorded 2026-12-16):** tone-pair audio is ephemeral —
+  streamed for scoring and discarded after the score; the wizard never stores raw audio. The drill
+  step's evaluating spinner state (< 1.5 s) and retry fallback on > 1.5 s / 504
+  `SPEECH_API_LATENCY_EXCEEDED` are **UI-FIX-07**, built in Epic 31 (F-03).
+- **PII isolation (F-07, recorded 2026-12-16):** the gate token and tone-gate submissions carry no PII;
+  no raw audio is retained (ephemeral audio above); `encrypted_pii_profile` is not touched by the gate.
+- **Scoring from Epic 31, tone-pair slice only (Story 29-3 — moved to Epic 31, recorded 2026-12-16).**
+  `tone_gate_passed` derives from 31's scoring surface restricted to isolated two-syllable pairs. **No
+  pass/fail stub may ship** — a gate that measures nothing is worse than no gate. The scorer story is
+  Epic 31's and closes there under the [closure contract](../README.md#closure-contract-epics-2749);
+  Epic 29 ships the substrate only (the `toneGatePassed` column and `RequireToneGateGuard`) and closes
+  without waiting on 31.
 - **The lock is narrow:** unpassed learners may browse, read, practise freeform, and retry the gate. Only
   track-specific study queues (`/study`-equivalent) are closed. Browsing is never gated, per L1's demo of
   all features.
-- **Guests can pass it and are never blocked by quota.** The 3+3 daily scoring quota applies to scoring
-  calls; a guest has up to three scored attempts inside it. A fourth attempt within the same quota
+- **Guests can pass it and are never blocked by quota (the guest attempt budget is Story 29-5 — moved
+  to Epic 31, recorded 2026-12-16; the guest token and guard are shipped M1, 29-4).** The 3+3 daily
+  scoring quota applies to scoring calls; a guest has up to three scored attempts inside it. A fourth attempt within the same quota
   window makes **no scoring call** and offers the **self-check guidance path** (review the tone pairs) —
   guidance only: it **never sets `toneGatePassed`, issues no token and opens no queue**. The scored
   attempts resume after the daily quota resets (S-08, recorded 2026-12-16). No self-check, self-report
@@ -73,19 +83,33 @@ Slice 0 (29-0) is completed. The owner proceed decision (2026-12-14) scoped comp
 non-scorer stories 29-0/29-1/29-2/29-4; the 2026-12-16 re-slice moved the scorer-dependent stories to
 Epic 31 so Epic 29 closes on its shipped M1.
 
-**Rough AC (5):**
+**Rough AC (5 in this file; AC6–AC7 live in the BR README):**
 
-1. A new learner cannot reach a track-specific study queue without `tone_gate_passed`; every other route
-   stays open (integration test on both halves).
-2. The score comes from audio. With 31 unavailable, the epic does not close — asserted by a test that
-   the gate has no fallback scoring path.
-3. A guest completes the gate inside the 3+3 quota, on the third scored attempt at worst; a fourth
-   attempt offers the self-check guidance path rather than a hard stop — guidance only, never setting
+1. **Shipped M1 (guard half, 29-0/29-1/29-2/29-4):** a new learner cannot reach a track-specific study
+   queue without `tone_gate_passed`; every other route stays open. Epic 29 closes on the guard-half
+   enforcement tests delivered here; the study-queue half is verified by the Epics 35/38 first
+   study-queue story route-matrix test (receiving obligation recorded 2026-12-15).
+2. **(Moved to Epic 31 — 29-3 scoring orchestrator, recorded 2026-12-16; Epic 31 AC6.)** The score comes
+   from audio and the gate has no fallback scoring path — with the scorer unavailable the gate errors,
+   never passes. Epic 29 does not close on this AC.
+3. **(Moved to Epic 31 — 29-5 guest attempt budget, recorded 2026-12-16; Epic 31 AC7.)** A guest
+   completes the gate inside the 3+3 quota, on the third scored attempt at worst; a fourth attempt
+   offers the self-check guidance path rather than a hard stop — guidance only, never setting
    `toneGatePassed`, issuing no token and opening no queue; scored attempts resume after the daily
-   quota resets (S-08, recorded 2026-12-16).
-4. A learner below threshold gets `retry with guidance`, and the guidance names the failing tone pairs.
-5. BM-3 is already locked in `business-model.md` (`:147`, owner-approved 2026-12-12); a doc test asserts
-   the gate's wording matches the locked BM-3.
+   quota resets (S-08, recorded 2026-12-16). Epic 29 does not close on this AC.
+4. **(Moved to Epic 31 — 29-6 gate wizard surface, recorded 2026-12-16; Epic 31 AC8.)** A learner below
+   threshold gets `retry with guidance`, and the guidance names the failing tone pairs. Epic 29 does
+   not close on this AC.
+5. **Shipped M1 (29-0):** BM-3 is already locked in `business-model.md` (`:147`, owner-approved
+   2026-12-12); a doc test asserts the gate's wording matches the locked BM-3 — including "every
+   visitor, guest included, may pass it": a guest may retake the scored gate after the daily quota
+   resets, and the self-check never closes the route permanently (F-14, recorded 2026-12-16).
+
+_Where AC5–AC7 live:_ Epic AC5 is the BM-3 doc test above (29-0); Epic AC6
+(`GATE_THRESHOLDS.TONE_GATE_MIN_CORRECT_PAIRS = 16`, 29-2) and Epic AC7 (the 20-row
+`content/seed/phase2/tone-gate-drills.json`, 29-1) are ticked with their delivered evidence in the
+[BR README](../../business-requirements/epic-29-shared-pinyin-tone-gate/README.md). All three are shipped
+M1; Epic 29 closes on them and on the guard evidence for AC1.
 
 _Re-slice closure (recorded 2026-12-16):_ Epic 29 closes on its shipped M1 stories **29-0, 29-1, 29-2
 and 29-4**, with AC5–AC7 ticked on their delivered evidence. The remaining verification clauses do not
@@ -119,11 +143,17 @@ link edit moved with 29-6 to Epic 31 (link only, no guard). Not exhaustive — 4
 inherit the gate transitively through 35/38. _(Rewritten 2026-12-16: the scorer dependency and the
 29-6 → 30 link note moved to Epic 31; the 2026-12-15 wording stood before the re-slice.)_
 
-**Close criteria:** story docs + impls; gate wizard surface (shared-component stories only; surface
-state matrix via RTL integration + a11y); Tier 1 + Tier 2; verification artifact with the gate-open/closed
-matrix, the guest quota evidence, and the BM-3 doc assertion.
+**Close criteria (M1 only — 29-0, 29-1, 29-2, 29-4; 29-3/29-5/29-6 moved to Epic 31, recorded
+2026-12-16):** story docs + impls for the shipped M1 stories; Tier 1 + Tier 2; verification artifact
+with the guard's enforcement tests (the gate-open/closed matrix for the guard), the 20-row minimal-pair
+dataset, the `GATE_THRESHOLDS.TONE_GATE_MIN_CORRECT_PAIRS = 16` assertion and the BM-3 doc assertion.
+The gate wizard surface, the guest quota evidence and the no-fallback evidence are Epic 31's close
+criteria.
 
 ## Incoming from Epic 30 (recorded 2026-12-15)
+
+_(Superseded 2026-12-16: the 29 → 31 re-slice moved Story 29-6 — with the 30.7 link clauses — to Epic
+31; the `29-6 → 34 → 31 → Q11` chain is retired and Epic 31's AC8 carries the link clauses.)_
 
 - **Scope moved from Epic 30 (2026-12-15).** Story 30.7 (post-gate flow wiring) was moved here when
   Epic 30 closed its M1 scope (Story 30.7 is `deferred` in the Epic 30 pack). Owner-approved wording
@@ -153,14 +183,15 @@ matrix, the guest quota evidence, and the BM-3 doc assertion.
   (`docs/business-requirements/epic-28-hsk-dataset/README.md`, recorded 2026-12-14) recorded "The tone
   gate's own model (which does not exist yet)" with receiver **Epic 29**. This section is the receiving
   record (added 2026-12-15). No tone-gate model exists in the tree; the model/receiver work is this
-  epic's Story 29-3 orchestrator over Epic 31's tone-pair scoring seam (blocked on 34 → 31 → Q11).
-  Epic 29 still owns its own 20-item minimal-pair dataset (Epic 28 never built it).
+  epic's Story 29-3 orchestrator over Epic 31's tone-pair scoring seam (Story 29-3 moved to Epic 31,
+  recorded 2026-12-16). Epic 29 still owns its own 20-item minimal-pair dataset (Epic 28 never built it).
 
 ## Planning reconciliation (recorded 2026-12-15)
 
 Owner-approved fix pass on the Epic 27–30 planning docs (2026-12-15). **Epic 29 stays `in-progress` and
 NOT CLOSED** (blocked on 34 → 31 → Q11). The scope re-slices below follow the Epic 30 Story 30-5 AC9
-precedent.
+precedent. _(Superseded 2026-12-16: the re-slice below moved 29-3/29-5/29-6 to Epic 31 and Epic 29
+closes on its shipped M1 — the "blocked on 34 → 31 → Q11" status is history.)_
 
 - **29-2 AC4 re-sliced:** the delivered part ("never set from a client request body; no client write")
   stays in Story 29-2 (completed); the "only the gate orchestrator (29.3) writes it server-side" clause
@@ -205,8 +236,16 @@ until Epic 31's BR pack is authored; Epic 31's file is the owning record. The sh
 
 Story 29-5's "self-check fallback" is **guidance, never a pass**. It makes no scoring call, **never
 sets `toneGatePassed`, issues no token and opens no track queue**; the gate's only pass still derives
-from scored audio. A guest's scored attempts resume after the daily demo quota resets. This supersedes
-the earlier reading that the 4th attempt could bypass scoring: BM-3's rule stands ("a gate that
-measures nothing is worse than no gate").
+from scored audio. A guest's scored attempts resume after the daily demo quota resets, and the guest
+may retake the scored gate after the reset — the self-check never closes the route permanently. This
+supersedes the earlier reading that the 4th attempt could bypass scoring: BM-3's rule stands ("a gate
+that measures nothing is worse than no gate").
+
+### Decision record — error-code rename (recorded 2026-12-16, F-08)
+
+The research pack's `403 TONE_GATE_LOCKED` on all of `/v1/study/*` was narrowed to track-specific
+study queues before adoption and shipped as error code **`TONE_GATE_REQUIRED`** (Story 29-4,
+`RequireToneGateGuard`, `TONE_GATE_REQUIRED` in the error contract). The pack code `TONE_GATE_LOCKED`
+is not used anywhere in the tree; this is the rename record.
 
 Back to the index: [Epic Plan 25-49](../epics-25-49.md)

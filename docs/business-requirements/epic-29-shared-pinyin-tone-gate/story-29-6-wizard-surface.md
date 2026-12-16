@@ -1,13 +1,20 @@
 ---
 purpose: "Story 29.6 — gate wizard surface (wizard archetype, one task per step, resumable) with reference steps, 20 drills, guidance and self-check states; shared-component stories only"
 status: planned
-last-verified: 2026-12-15
+last-verified: 2026-12-16
 type: story
 ---
 
 # Story 29.6: Gate Wizard Surface
 
 **Last Updated:** December 15, 2026
+
+> **Premise correction (recorded 2026-12-16, F-14).** The self-check state is guidance, never a pass;
+> the guest **may retake the scored gate after the daily quota resets** and the self-check never
+> closes the route permanently. The drill step shows the evaluating spinner state and the retry
+> fallback on > 1.5 s / 504 (`SPEECH_API_LATENCY_EXCEEDED`; F-03/UI-FIX-07) and stores no raw audio
+> (F-02). **Re-sliced 2026-12-16:** story 29-6 is owned by Epic 31 (see
+> [epic-31.md](../../planning/epics/epic-31.md)).
 
 ## Description
 

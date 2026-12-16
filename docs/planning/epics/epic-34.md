@@ -14,7 +14,7 @@ type: planning
 - **M1 — gateway + observability:** `IAIGateway` over `GeminiClient` (task-based routing + provider fallback); `AICallLog` (model/latency/tokens/schemaValid/fallback) with **`usageMetadata` parsing (P7 — hard prereq)**; prompt versioning (`apps/backend/src/prompts/`) + Zod-validated structured outputs applied to the 3 existing seams (mnemonics, quiz-feedback, passage-gen); server-side AI feature-flag store (T18 amendment); S11 guest AI policy codified.
 - **M2 — cost governance + eval substrate:** server-side per-guest demo-quota counters (deviceUserId + IP + fingerprint, Redis short-TTL, rolled daily) + global guest-spend circuit breaker; **one** unified cross-feature per-user daily generation counter at the `AICallLog` write path (`aicall:<userId>:<date>`) — the single counter Epics 42/43/44/46 consume; TTS generated-audio quota + counter on the same machinery (OI-3); **T20/OB6 leg-2** outcome linkage (AI-call→user-outcome: schemaValid/retrieval-hit/low-confidence/redirect) + golden-set authoring (S15/C7) + RAG-1 hit-rate/redirect-share computation **(must land before epic-43)**; `AICallLog` retention/no-PII per **OI-4** (two-tier — see below).
 - **First story — `IAIQuota` seam contract (closure clause 3):** `IAIQuota` in `packages/shared-types` — the one typed quota contract every AI feature consumes (per-user daily generation quota; per-guest demo quotas per feature; TTS quota; breaker state). Consumers (31, 42, 43, 44, 46) inject a fake in tests and never redeclare a local cap.
-- **`AICallLog` retention — OI-4 two-tier:** 6 months full payload (prompt/response text) → truncate to non-PII aggregates (tokens, latency, `schemaValid`, fallback, cost, outcome linkage) → 24-month hard-delete of the aggregates; monthly partitions by `createdAt` + a scheduled drop job; no-PII validated.
+- **`AICallLog` retention — OI-4 two-tier:** 6 months full payload (prompt/response text) → truncate to non-PII aggregates (tokens, latency, `schemaValid`, fallback, cost, outcome linkage) → 24-month hard-delete of the aggregates; monthly partitions by `createdAt` + a scheduled drop job; no-PII validated. **Privacy note (F-02, recorded 2026-12-16):** `AICallLog` stores no raw audio — tone-pair audio is ephemeral (discarded immediately after the score; Epic 31), so the log and the aggregate tier retain the score and metadata only.
 
 **Quota table — the ratified numbers, owned here (S-10, recorded 2026-12-16):**
 
@@ -40,9 +40,9 @@ type: planning
 5. BE: `AICallLog` carries outcome linkage + the OI-4 two-tier retention (6-month full payload → non-PII aggregates → 24-month hard-delete; monthly partitions + drop job) + no-PII validation; golden-set fixtures committed.
 6. BE: cost-per-feature metric + AI-cost alert thresholds consume `AICallLog` (moved from Epic 33 — S-02, 2026-12-16) and feed 33's metrics surface; release gates green.
 
-**UI scope:** `UI: none` (backend spine). _(29 defines the quota-exhausted error contract; the value-moment CTAs that consume it land with 26/31/36.)_
+**UI scope:** `UI: none` (backend spine). _(34 defines the quota-exhausted error contract; the value-moment CTAs that consume it land with 31/43 — corrected 2026-12-16: was "29 … 26/31/36", old numbering; old 29 → 34, old 31 → 43, old 36 → 31.)_
 
-**Dependencies:** needs 32 (outcome linkage and taxonomy) and 33 (33 closes first; its P1/P2 structured logs must land before 34 closes, edge 33 → 34), plus 27 (shipped). **Blocks:** 31 (the scorer and the gate's moved 29-3/29-5 quota machinery), 42, 43, 44; 48 is the release gate. _(Rewritten 2026-12-16: the 33 → 34 edge and the S-02 cost move; 29 removed from the Unblocks list — the 29 → 31 re-slice moved the gate's scorer-dependent stories to Epic 31.)_
+**Dependencies:** needs 32 (outcome linkage and taxonomy) and 33 (33 closes first; its P1/P2 structured logs must land before 34 closes, edge 33 → 34), plus 27 (shipped). **Blocks:** 31 (the scorer and the gate's moved 29-3/29-5 quota machinery), 42, 43, 44 and 46 (its LLM summary consumes `IAIQuota`); 48 is the release gate. _(Rewritten 2026-12-16: the 33 → 34 edge and the S-02 cost move; 29 removed from the Unblocks list — the 29 → 31 re-slice moved the gate's scorer-dependent stories to Epic 31; 46 added — its dependency line lists 34.)_
 
 **Close criteria:** BR/impl; Tier 1 + Tier 2 (backend type-check, full suite, backend-audit); verification artifact incl. quota-table enforcement evidence, circuit-breaker test, the two-feature shared-counter test and the retention drop-job evidence. **Recommended split:** promote M2 (cost governance) to its own epic if it grows — it is coherent and independently closable.
 
@@ -52,7 +52,9 @@ type: planning
 
 - **Unblocks 29 added.** The dependency chain is **34 → 31 → Q11 → 29** (Epic 31 is the tone-gate
   scorer; Epic 29 blocks on its chain). The former "Unblocks: 31, 42, 43, 44" list omitted 29 and
-  is updated (2026-12-15).
+  is updated (2026-12-15). _(Superseded 2026-12-16: the 29 → 31 re-slice retired the `34 → 31 → Q11 → 29`
+  close chain — Epic 29 closes on its shipped M1; Epic 31 still needs 34, and Epic 46 now consumes
+  `IAIQuota` too.)_
 
 ---
 
