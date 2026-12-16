@@ -3,6 +3,8 @@ purpose: "Speaking guardrail — weekly minutes, 15-minute prompts, external tut
 status: ratified
 last-verified: 2026-12-16
 type: planning
+epic-status: planned
+dependencies: [27, 30, 32, 35]
 ---
 
 # Epic 37 — Speaking Guardrail _(Sprint 3-5, Core Loop)_

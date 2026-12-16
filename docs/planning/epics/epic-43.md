@@ -3,6 +3,8 @@ purpose: "Assistant Conversation (Text SSE)"
 status: ratified
 last-verified: 2026-12-16
 type: planning
+epic-status: planned
+dependencies: [32, 34, 35, 42]
 ---
 
 # Epic 43 — Assistant Conversation (Text SSE) _(E.2)_ _(Tier 1)_

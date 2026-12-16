@@ -37,6 +37,12 @@ _start order_, never for _closing_. The eight clauses hold for every epic file u
    `ActivityEvent` union and is emitted by the delivering epic; 47 tests on fixture events.
 8. **The roadmap derives from dependency lines.** The block table and critical path may not encode an
    order the epic's `Dependencies:` line does not state.
+9. **Dependencies sit behind the epic** (recorded 2026-12-17). Every number on epic N's `Dependencies:`
+   line is lower than N — the number **is** the build order, so a prerequisite is always earlier in it
+   and the plan reads top to bottom. An epic starts only when every dependency is closed. Both checks
+   are mechanical: each epic file's front-matter carries `epic-status` (`planned` / `in-progress` /
+   `completed` / `deferred`) and `dependencies` (the machine-readable mirror of its line), and
+   `npm run epic:ready -- NN` fails on a dependency that is not behind the epic or not `completed`.
 
 ## Contents
 

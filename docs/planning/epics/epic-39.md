@@ -3,6 +3,8 @@ purpose: "Reader with progressive reveal — today's tap-to-lookup reader plus t
 status: ratified
 last-verified: 2026-12-16
 type: planning
+epic-status: planned
+dependencies: [27, 28, 35, 38]
 ---
 
 # Epic 39 — Reader with Progressive Reveal _(Sprint 3-5, Core Loop)_

@@ -1,7 +1,7 @@
 
 
 <!-- coverage:generated -->
-<!-- generated 2026-12-16 by scripts/generate-system-map.mjs — DO NOT EDIT; run `npm run generate:system-map` -->
+<!-- generated 2026-12-17 by scripts/generate-system-map.mjs — DO NOT EDIT; run `npm run generate:system-map` -->
 
 # Coverage Ledger (generated)
 
@@ -183,7 +183,7 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 
 | Unit | Code | Doc | Status | Debt | Gate |
 | --- | --- | --- | --- | --- | --- |
-| **Agentic layer (instructions 16 + agents 9 + skills 8)** | ✅ | .github/copilot-instructions.md | **documented** layer-level: `**Last updated:** 2026-11-04` | — | check:system-map |
+| **Agentic layer (instructions 16 + agents 9 + skills 8)** | ✅ | .github/copilot-instructions.md | **documented** ⚠️ layer-level: `**Last updated:** 2026-11-04` | — | check:system-map |
 | instructions/a11y-floor | ✅ | .github/instructions/a11y-floor.instructions.md | documented | — | check:system-map |
 | instructions/backend-error-messages | ✅ | .github/instructions/backend-error-messages.instructions.md | documented | — | check:system-map |
 | instructions/documentation-standards | ✅ | .github/instructions/documentation-standards.instructions.md | documented | — | check:system-map |
@@ -308,5 +308,6 @@ Priority: (1) shipped + `undocumented` → (2) `partial` with declared gaps → 
 - ⚠️ A10 conventions/security: review (2026-06-07 > 6 weeks)
 - ⚠️ A10 conventions/state-management: review (2026-06-03 > 6 weeks)
 - ⚠️ A10 dev-flow-visualization.html: review (2026-08-18 > 6 weeks)
+- ⚠️ A10 agentic layer: copilot-instructions.md `**Last updated:** 2026-11-04` > 6 weeks — layer-level review
 - ⚠️ features/README.md declares a docs/ per-feature convention; 8 feature(s) lack docs/design.md (chengyu, goal-router, grammar, lexical-hub, library, phonetic-clusters, progress, word-hub)
 <!-- /coverage:generated -->

@@ -3,6 +3,8 @@ purpose: "Fast Casual loop — 80/20/0 audio-first composition with writing supp
 status: ratified
 last-verified: 2026-12-16
 type: planning
+epic-status: planned
+dependencies: [27, 28, 29, 30, 31, 35, 36]
 ---
 
 # Epic 38 — Fast Casual Loop _(Sprint 3-5, Core Loop)_

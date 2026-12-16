@@ -34,7 +34,8 @@ is a result, silence is not.
 2. **Close metadata is derived from git, never hand-backfilled**: `npm run epic:close` checks the epic
    (`scripts/epic-close.mjs`: no mandatory-field `TBD`, no unticked AC on a completed story). A legacy
    doc is filled by `npm run epic:close:sweep -- --epic NN`, which derives the PR number, the merge
-   date and the key commits from git.
+   date and the key commits from git. In the same commit set the epic file's front-matter to
+   `epic-status: completed` — `npm run epic:ready -- NN` reads it to unlock the next epic.
 3. **Regenerate the map** (`npm run generate:system-map`) and let `npm run check:system-map` confirm it.
 4. **Write the close record** — the verification table (gate -> command -> result) in the epic README —
    and extract the practice to `docs/knowledge-base/` while it is still true.

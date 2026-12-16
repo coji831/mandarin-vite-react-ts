@@ -3,6 +3,8 @@ purpose: "HSK Exam-Prep Mode"
 status: ratified
 last-verified: 2026-12-16
 type: planning
+epic-status: planned
+dependencies: [27, 28, 30, 34, 44]
 ---
 
 # Epic 46 — HSK Exam-Prep Mode _(N3)_ _(product lane)_

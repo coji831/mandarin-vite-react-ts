@@ -3,6 +3,8 @@ purpose: "Shared Pinyin & tone gate — the onboarding foundation that both trac
 status: ratified
 last-verified: 2026-12-16
 type: planning
+epic-status: in-progress
+dependencies: []
 ---
 
 # Epic 29 — Shared Pinyin & Tone Gate _(Sprint 1-2, Foundation)_
