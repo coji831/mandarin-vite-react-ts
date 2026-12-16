@@ -74,6 +74,6 @@ a claim about the learner (that they have four schedules) that nothing measured.
 
 - **Status**: Completed
 - **Branch**: `epic-27-lexical-mastery-spine`
-- **PR**: TBD
-- **Merge Date**: TBD
-- **Key Commit**: TBD
+- **PR**: #69
+- **Merge Date**: 2026-12-14
+- **Key Commit**: 125aefa1 — feat(story-27-2): make a word a four-dimension SRS subject

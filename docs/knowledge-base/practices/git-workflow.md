@@ -319,38 +319,38 @@ PR titles use the project's PR naming convention — Conventional Commits `<type
 
 ### PR Description Template
 
-Use the canonical template at `.github/PULL_REQUEST_TEMPLATE.md` (auto-loaded for PRs) — its sections are the source of truth: Summary, Stories/Issues, Key Changes, Architecture/Key Decisions, Technical Challenges & Solutions, Acceptance Criteria, Quality Gates (Tier 1 + Tier 2), Doc Truth-Check, Pre-Delivery UI Checklist, and Merge-Readiness.
+Use the canonical template at `.github/PULL_REQUEST_TEMPLATE.md` (auto-loaded for PRs) — its sections are the source of truth: Summary, Stories / commits, Verification, Not done / limitations, Docs links. Keep it at or under 2.5 KB; never copy instruction text.
 
 For a worked example of a story-level PR description:
 
 ```markdown
 ## Summary
 
-Implements Story 11.2: AudioService with API + local fallback.
+- Implements Story 11.2: AudioService with API + local fallback.
+- Removes the duplicated audio call path from the feature component.
 
-## Stories / Issues
+## Stories / commits
 
-- Story BR: `docs/business-requirements/archive/epic-11-service-layer-overhaul/story-11-2-audio-service.md`
-- Story impl: `docs/issue-implementation/archive/epic-11-service-layer-overhaul/story-11-2-audio-service.md`
-- Closes #XX
+| Story / step | Commit  | Status |
+| ------------ | ------- | ------ |
+| Story 11.2   | `<sha>` | done   |
 
-## Key Changes
+## Verification
 
-- `apps/frontend/src/features/mandarin/services/audioService.ts` — add AudioService with API + local fallback
-- `...` — update reducers to use the service layer
+| Gate   | Command        | Result |
+| ------ | -------------- | ------ |
+| Tier 1 | `npm run lint` | pass   |
 
-## Acceptance Criteria
+## Not done / limitations
 
-- [ ] All AC in the story docs complete and verified
+- None.
 
-## Quality Gates / Testing
+## Docs links
 
-- [ ] `npm run lint` (0 errors)
-- [ ] `npm run build` (type-check + bundle)
-- [ ] `npm test` (changed scope)
+- `docs/epics/epic-11/README.md`
 ```
 
-For the full checklist (Tier 1 / Tier 2 gates, Doc Truth-Check, Merge-Readiness), see `.github/PULL_REQUEST_TEMPLATE.md`.
+For the gate table and the close record, see `.github/skills/quality-gates/SKILL.md`.
 
 ---
 

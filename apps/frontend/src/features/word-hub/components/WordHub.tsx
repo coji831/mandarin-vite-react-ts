@@ -9,7 +9,8 @@
  * MSW handlers to mock the API response.
  */
 import { extractTone, getToneClass } from "features/character-hub";
-import { Badge, Box, ErrorScreen, Skeleton } from "shared/components";
+import { Badge, Box, Skeleton } from "@coji831/spine-react";
+import { ErrorScreen } from "shared/components";
 import { useWordDetail } from "../hooks";
 import { ConstituentCharacterChips } from "./ConstituentCharacterChips";
 import { DefinitionList } from "./DefinitionList";

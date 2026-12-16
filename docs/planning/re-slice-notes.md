@@ -1,11 +1,17 @@
 ---
 purpose: "How the 25-40 plan differs from the earlier slice, and why each change was made"
 status: historical
-last-verified: 2026-10-31
+last-verified: 2026-12-16
 type: planning
 ---
 
 # Re-slice Notes (vs the earlier slice)
+
+> **Historical — pre-rescope numbering (2026-08).** This note records the 2026-08 re-slice of epics
+> 25–40; its numbers are the superseded numbering (old 29 → new 34, old 31 → 43, old 36 → 31, old 37 →
+> 46, old 38 → 32, old 39 → 33, old 34 → 45, old 40 → 40). The current 27–49 plan is
+> [`epics-25-49.md`](epics-25-49.md) — read the [Old to new](epics-25-49.md#old-to-new) table before
+> using any number here. Kept as history, not current.
 
 | Epic | Change vs current §5                                                                                                                                                            | Rationale (one line)                                                                                                                       |
 | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -32,4 +38,4 @@ type: planning
 
 ---
 
-Back to the index: [Epic Plan 25-40](./epics-25-49.md)
+Back to the index: [Epic Plan 25-49](./epics-25-49.md)

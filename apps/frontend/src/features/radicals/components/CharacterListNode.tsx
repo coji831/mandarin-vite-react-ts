@@ -7,7 +7,7 @@
  * and meaning subtext. Each character is clickable → opens Character Detail Hub.
  */
 
-import { Box } from "shared/components";
+import { Box } from "@coji831/spine-react";
 import type { RadicalData } from "../types";
 import { BranchNode } from "./BranchNode";
 

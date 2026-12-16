@@ -1,13 +1,14 @@
 /**
- * SearchInput stories — the visible label is required (a magnifier glyph is not
- * a name), and the empty form is the resting state of a filter.
+ * SearchField stories — the visible label is required (a magnifier glyph is not
+ * a name), and the empty form is the resting state of a filter. The folder keeps
+ * the old `SearchInput` name; the component is spine's `SearchField`.
  */
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { SearchInput } from "shared/components";
+import { SearchField } from "@coji831/spine-react";
 
-const meta: Meta<typeof SearchInput> = {
+const meta: Meta<typeof SearchField> = {
   title: "Shared/SearchInput",
-  component: SearchInput,
+  component: SearchField,
   tags: ["autodocs"],
   parameters: { layout: "centered" },
   decorators: [
@@ -20,7 +21,7 @@ const meta: Meta<typeof SearchInput> = {
 };
 
 export default meta;
-type Story = StoryObj<typeof SearchInput>;
+type Story = StoryObj<typeof SearchField>;
 
 export const Default: Story = { args: { label: "Search lessons", defaultValue: "radicals" } };
 

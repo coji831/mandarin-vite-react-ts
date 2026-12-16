@@ -11,7 +11,8 @@
 import { useEffect, useState, useRef } from "react";
 import type { StrokeData } from "features/foundations/types";
 import { loadStrokeData, getCachedStrokeData } from "features/foundations";
-import { Button, Box } from "shared/components";
+import { Box } from "@coji831/spine-react";
+import { Button } from "shared/components";
 import "./SuggestedCharacters.css";
 
 export interface SuggestionPanelProps {

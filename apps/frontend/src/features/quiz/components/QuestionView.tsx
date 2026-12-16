@@ -16,7 +16,7 @@
 import { useEffect, useRef } from "react";
 import { useQuizSessionStore } from "../stores/quizSessionStore";
 import { getStrategy } from "../engine/strategies";
-import { Box } from "shared/components";
+import { Box } from "@coji831/spine-react";
 import { AudioPlayer } from "./AudioPlayer";
 import { AnswerInput } from "./AnswerInput";
 

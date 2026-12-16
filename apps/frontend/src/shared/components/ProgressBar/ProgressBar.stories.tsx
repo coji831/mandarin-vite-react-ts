@@ -1,23 +1,22 @@
 /**
- * ProgressBar stories — determinate, the empty form, and the indeterminate form
+ * Progress stories — determinate, the empty form, and the indeterminate form
  * (`value` null, where the amount is not known).
  *
- * Named imports keep the consumer's vocabulary: the app says `ProgressBar`,
- * spine ships `Progress`.
+ * The folder keeps the old `ProgressBar` name; the component is spine's `Progress`.
  */
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { ProgressBar } from "shared/components";
+import { Progress } from "@coji831/spine-react";
 
-const meta: Meta<typeof ProgressBar> = {
+const meta: Meta<typeof Progress> = {
   title: "Shared/ProgressBar",
-  component: ProgressBar,
+  component: Progress,
   tags: ["autodocs"],
   parameters: { layout: "padded" },
   argTypes: { value: { control: { type: "range", min: 0, max: 100 } } },
 };
 
 export default meta;
-type Story = StoryObj<typeof ProgressBar>;
+type Story = StoryObj<typeof Progress>;
 
 export const Default: Story = { args: { value: 62, label: "Lesson progress" } };
 

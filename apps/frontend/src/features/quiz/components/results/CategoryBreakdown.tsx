@@ -7,7 +7,7 @@
  * score, percentage, and category name.
  */
 
-import { Box } from "shared/components";
+import { Box } from "@coji831/spine-react";
 import { normalizePinyinForComparison, areTonesEquivalent } from "@mandarin/shared-utils";
 import type { AnswerResult, CategoryBreakdown as CategoryBreakdownData } from "../../types";
 

@@ -8,7 +8,8 @@
  * ≤1/viewport — then the BM-2 wedge card, so a brand-new learner meets the
  * differentiator on the first screen instead of a grid of destinations.
  */
-import { Box, Button, Icon, PageHeader, PageStack } from "shared/components";
+import { Box } from "@coji831/spine-react";
+import { Button, Icon, PageHeader, PageStack } from "shared/components";
 import { ToneDemoCard } from "./ToneDemoCard";
 
 export interface DashboardWelcomeProps {

@@ -70,6 +70,6 @@ written only after the evidence runs — never pre-filled with claimed passes.
 ## Implementation Status
 
 - **Status**: planned
-- **PR**: TBD
-- **Merge Date**: TBD
-- **Key Commit**: TBD
+- **PR**: #71
+- **Merge Date**: 2026-12-15
+- **Key Commit**: no commit on this branch

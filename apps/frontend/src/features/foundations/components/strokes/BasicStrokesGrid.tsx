@@ -4,7 +4,7 @@
  * Story 18.4: Stroke Order Reference & Animations
  */
 
-import { Box } from "shared/components";
+import { Box } from "@coji831/spine-react";
 import type { BasicStroke } from "../../types";
 import "./BasicStrokesGrid.css";
 

@@ -18,7 +18,8 @@ import { useSearchParams } from "react-router-dom";
 import { useAuth } from "features/auth";
 import { usePhaseGate, useSearchParamState } from "shared/hooks";
 import { SEARCH_PARAMS } from "shared/constants";
-import { Box, Button, PageHeader, PageShell, PageStack } from "shared/components";
+import { Box } from "@coji831/spine-react";
+import { Button, PageHeader, PageShell, PageStack } from "shared/components";
 import { openHub } from "shared/store";
 import {
   useRadicals,

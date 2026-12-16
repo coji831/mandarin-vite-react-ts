@@ -5,11 +5,6 @@
     "tools": [
       "workspace"
     ],
-    "next_edges": [
-      "uiux-designer",
-      "frontend-engineer",
-      "backend-engineer"
-    ],
     "model": "deepseek-flash",
     "write": false
   },
@@ -19,9 +14,6 @@
     "tools": [
       "workspace"
     ],
-    "next_edges": [
-      "frontend-engineer"
-    ],
     "model": "deepseek-flash"
   },
   "frontend-engineer": {
@@ -30,9 +22,6 @@
     "tools": [
       "workspace",
       "exec"
-    ],
-    "next_edges": [
-      "code-reviewer"
     ],
     "model": "deepseek-flash",
     "exec_allow": [
@@ -59,9 +48,6 @@
       "workspace",
       "exec"
     ],
-    "next_edges": [
-      "code-reviewer"
-    ],
     "model": "deepseek-flash",
     "exec_allow": [
       "typecheck",
@@ -84,11 +70,6 @@
     "tools": [
       "workspace"
     ],
-    "next_edges": [
-      "architect",
-      "frontend-engineer",
-      "backend-engineer"
-    ],
     "model": "deepseek-flash",
     "write": false
   },
@@ -98,9 +79,6 @@
     "tools": [
       "workspace",
       "exec"
-    ],
-    "next_edges": [
-      "code-reviewer"
     ],
     "model": "deepseek-flash",
     "exec_allow": [
@@ -120,65 +98,7 @@
     "tools": [
       "workspace"
     ],
-    "next_edges": [
-      "complete"
-    ],
     "model": "deepseek-flash",
     "write": false
-  },
-  "default_chain": "epic",
-  "chains": {
-    "epic": [
-      "investigator",
-      "architect",
-      "uiux-designer",
-      [
-        "frontend-engineer",
-        "backend-engineer"
-      ],
-      "docs-writer",
-      "code-reviewer"
-    ],
-    "docs-review": [
-      "docs-writer",
-      "code-reviewer"
-    ],
-    "verify": [
-      "investigator",
-      "code-reviewer"
-    ]
-  },
-  "playbooks": {
-    "research": {
-      "kind": "role",
-      "role": "investigator",
-      "note": "codebase / root-cause research"
-    },
-    "fix-bug": {
-      "kind": "role",
-      "role": "frontend-engineer|backend-engineer",
-      "note": "stack-resolved; prepend investigator when root cause unknown"
-    },
-    "implement-epic": {
-      "kind": "chain",
-      "name": "epic",
-      "note": "investigate-first full epic"
-    },
-    "implement-story": {
-      "kind": "role",
-      "role": "frontend-engineer|backend-engineer",
-      "note": "small feature; prepend uiux-designer when UI is involved"
-    },
-    "docs": {
-      "kind": "role",
-      "role": "docs-writer",
-      "note": "docs + doc<->code truth-check"
-    },
-    "review": {
-      "kind": "role",
-      "role": "code-reviewer",
-      "note": "audit / cross-cutting review"
-    }
-  },
-  "_chains_note": "Chains are driver-orchestrated by the Governor agent (2026-12-12: the CLI graph is off the task path). Read `chains` and run each link as its own agent dispatch, in order; a nested list is a parallel group. Agents never self-chain. There is no orchestrator role: orchestration is the Governor agent, not a registry entry."
+  }
 }

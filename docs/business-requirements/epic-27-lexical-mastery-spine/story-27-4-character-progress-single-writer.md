@@ -74,6 +74,6 @@ and nothing to reconcile later.
 ## Implementation Status
 
 - **Status**: Completed _(corrected 2026-12-15 from body `Planned` to match front-matter/README)_
-- **PR**: TBD
-- **Merge Date**: TBD
-- **Key Commit**: TBD (literal TBD carried at Epic 27's close; recorded 2026-12-15)
+- **PR**: #69
+- **Merge Date**: 2026-12-14
+- **Key Commit**: ffc307e1 — feat(story-27-4): make CharacterProgress a projection with one writer

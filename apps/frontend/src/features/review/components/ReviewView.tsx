@@ -12,7 +12,8 @@ import { isAuthFailure } from "shared/api";
 import { ReviewPicker } from "./ReviewPicker";
 import { ReviewCard } from "./ReviewCard";
 import { ReviewComplete } from "./ReviewComplete";
-import { Button, ErrorScreen, LoadingScreen, ProgressBar, GuestUpsell } from "shared/components";
+import { Progress } from "@coji831/spine-react";
+import { Button, ErrorScreen, LoadingScreen, GuestUpsell } from "shared/components";
 import { login_page } from "shared/constants";
 import { useAuth } from "features/auth";
 
@@ -140,7 +141,7 @@ export function ReviewView({ onBack, presetType, presetSource }: ReviewViewProps
           />
 
           {/* Progress bar */}
-          <ProgressBar value={progress.current / progress.total} aria-label="Review progress" />
+          <Progress value={progress.current / progress.total} aria-label="Review progress" />
         </div>
       );
 

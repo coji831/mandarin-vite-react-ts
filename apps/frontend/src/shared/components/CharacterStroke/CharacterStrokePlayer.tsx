@@ -12,7 +12,8 @@
  * Extracted from features/foundations to shared/components/CharacterStroke.
  */
 
-import { Box, Button, Icon } from "shared/components";
+import { Box } from "@coji831/spine-react";
+import { Button, Icon } from "shared/components";
 import { useAudioItemPlayback } from "shared/hooks";
 import { openHub } from "shared/store";
 import { AnimationCanvas } from "./AnimationCanvas";

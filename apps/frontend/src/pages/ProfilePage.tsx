@@ -6,7 +6,8 @@
  *
  * Anatomy (page-anatomy law): PageShell(profile measure) → PageStack → card.
  */
-import { Box, PageShell, PageStack } from "shared/components";
+import { Box } from "@coji831/spine-react";
+import { PageShell, PageStack } from "shared/components";
 
 export function ProfilePage() {
   return (

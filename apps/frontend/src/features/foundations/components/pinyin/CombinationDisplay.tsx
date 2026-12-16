@@ -8,7 +8,7 @@
  * and has a play button.
  */
 
-import { Box } from "shared/components";
+import { Box } from "@coji831/spine-react";
 import { ToneCell } from "./ToneCell";
 import "./CombinationDisplay.css";
 

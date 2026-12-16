@@ -98,6 +98,6 @@ Status is `deferred`; the ACs below stay unticked and are not owned by Epic 30.
   renders unguarded for guest and registered visitors, and no `/learn/tone-gate` link exists. The
   former 30-5 AC9 M2 gate-link + no-guard clause is carried with this story (AC1/AC3) — not ticked
   by Epic 30.
-- **PR**: TBD
-- **Merge Date**: TBD
-- **Key Commit**: TBD
+- **PR**: #72
+- **Merge Date**: 2026-12-15
+- **Key Commit**: no commit on this branch

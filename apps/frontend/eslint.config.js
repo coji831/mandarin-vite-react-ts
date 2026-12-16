@@ -98,5 +98,25 @@ export default tseslint.config(
       ],
     },
   },
+  {
+    // Spine direct consumption: the shared barrel must never re-create the
+    // pass-through re-export layer. `no-restricted-imports` covers
+    // `export { ... } from` declarations as well as imports.
+    files: ["src/shared/components/index.tsx"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "@coji831/spine-react",
+              message:
+                "Import spine components directly at the call site; do not re-export @coji831/spine-react through shared/components.",
+            },
+          ],
+        },
+      ],
+    },
+  },
   storybook.configs["flat/recommended"],
 );

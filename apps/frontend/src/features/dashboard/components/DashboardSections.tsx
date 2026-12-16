@@ -11,7 +11,8 @@
  * step, then the BM-2 WEDGE card ("Hear your tone"), then a single
  * "Pick up where you left off" row.
  */
-import { Box, Button, Icon, PageHeader, PageStack } from "shared/components";
+import { Box } from "@coji831/spine-react";
+import { Button, Icon, PageHeader, PageStack } from "shared/components";
 import type { IconName } from "shared/components";
 import { ToneDemoCard } from "./ToneDemoCard";
 

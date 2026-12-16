@@ -11,7 +11,8 @@
 import type { RefObject } from "react";
 import { Link } from "react-router-dom";
 import type { GoalDecision, GoalDecisionResponse } from "@mandarin/shared-types";
-import { Badge, Box, Button, GuestUpsell, Icon, TextLink } from "shared/components";
+import { Badge, Box, TextLink } from "@coji831/spine-react";
+import { Button, GuestUpsell, Icon } from "shared/components";
 import { dashboard_page, learn_goal_router, login_page, register_page } from "shared/constants";
 import {
   BACK_LABEL,

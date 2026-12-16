@@ -3,7 +3,7 @@
  * labelled loading form that announces itself with `role="status"`.
  */
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Spinner, type SpinnerProps } from "shared/components";
+import { Spinner, type SpinnerProps } from "@coji831/spine-react";
 
 const SIZES: NonNullable<SpinnerProps["size"]>[] = ["xs", "sm", "md", "lg"];
 

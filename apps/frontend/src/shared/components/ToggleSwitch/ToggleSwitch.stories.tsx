@@ -1,21 +1,21 @@
 /**
- * ToggleSwitch stories — the labelled switch. `onChange` receives the next
- * boolean, not the event. The label is the accessible name; there is no
- * icon-only form.
+ * Switch stories — the labelled switch. `onChange` receives the next boolean,
+ * not the event. The label is the accessible name; there is no icon-only form.
+ * The folder keeps the old `ToggleSwitch` name; the component is spine's `Switch`.
  */
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { ToggleSwitch } from "shared/components";
+import { Switch } from "@coji831/spine-react";
 
-const meta: Meta<typeof ToggleSwitch> = {
+const meta: Meta<typeof Switch> = {
   title: "Shared/ToggleSwitch",
-  component: ToggleSwitch,
+  component: Switch,
   tags: ["autodocs"],
   parameters: { layout: "centered" },
   argTypes: { checked: { control: "boolean" }, disabled: { control: "boolean" } },
 };
 
 export default meta;
-type Story = StoryObj<typeof ToggleSwitch>;
+type Story = StoryObj<typeof Switch>;
 
 export const Default: Story = { args: { label: "Daily reminders", checked: true } };
 

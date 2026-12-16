@@ -250,8 +250,8 @@ capture remains not captured (known limitation).
   Epics 35/38; 30-7 → Epic 29). The verification-artifact record is this document (surviving record
   per Epic 26 Story 26.8 precedent; `verification-artifacts/` is gitignored). All ACs ticked against
   measured evidence; design-gate browser capture **not captured** (recorded as a known limitation).
-- **PR**: TBD
-- **Merge Date**: TBD
+- **PR**: #72
+- **Merge Date**: 2026-12-15
 - **Key Commit**: docs-only record for Story 30.8 on `epic-30-goal-based-router` (close commit
   `docs(epic-30): re-home M2 scope and close epic 30`).
 

@@ -102,3 +102,8 @@ keys/
 .solar/objectives/
 .solar/approvals/
 # <<< solar-governor <<<
+
+# The ledger is a local run log, not review history (2026-12-16): untracked so solar churn
+# never lands in a commit. Hand-written, outside the generated block so init keeps it; this
+# supersedes the ledger line inside the generated "TRACKED ON PURPOSE" comment above.
+.solar/ledger.md

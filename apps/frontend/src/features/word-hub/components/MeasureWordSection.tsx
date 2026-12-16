@@ -13,7 +13,8 @@
  */
 
 import { useState } from "react";
-import { Box, Button, Chip, Skeleton } from "shared/components";
+import { Box, Chip, Skeleton } from "@coji831/spine-react";
+import { Button } from "shared/components";
 import type { MeasureWord } from "../services";
 import { useMeasureWords } from "../hooks";
 import "./WordHub.css";

@@ -13,7 +13,8 @@
  * tone grading inside a course — not "pronunciation help", and not "no rival does
  * Chinese AI speaking".
  */
-import { Box, Button, Icon } from "shared/components";
+import { Box } from "@coji831/spine-react";
+import { Button, Icon } from "shared/components";
 import "./ToneDemoCard.css";
 
 export type ToneDemoCardProps = {

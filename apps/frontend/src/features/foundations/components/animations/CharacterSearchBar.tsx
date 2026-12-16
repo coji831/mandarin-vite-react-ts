@@ -10,7 +10,8 @@
 
 import { useState } from "react";
 import { isValidHanzi } from "features/foundations";
-import { Box, Button, Input } from "shared/components";
+import { Box, Input } from "@coji831/spine-react";
+import { Button } from "shared/components";
 
 export interface CharacterSearchBarProps {
   onCharacterSelect: (character: string) => void;

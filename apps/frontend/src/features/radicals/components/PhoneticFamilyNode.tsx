@@ -13,7 +13,8 @@
  */
 
 import { useState, useCallback, useEffect, useRef } from "react";
-import { Box, Button, ClassificationBadge } from "shared/components";
+import { Box } from "@coji831/spine-react";
+import { Button, ClassificationBadge } from "shared/components";
 import { openHub } from "shared/store";
 import {
   enrichFamilyMembers,

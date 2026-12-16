@@ -28,7 +28,8 @@
  */
 
 import { ContentCard } from "./ContentCard";
-import { Box, Button, EmptyState, Icon, LoadingScreen } from "shared/components";
+import { Box, Empty } from "@coji831/spine-react";
+import { Button, Icon, LoadingScreen } from "shared/components";
 import type { IconName } from "shared/components";
 import type { ContentItem, ContentType } from "./types";
 import { CONTENT_TABS } from "./types";
@@ -80,7 +81,7 @@ function ContentGrid({
   if (items.length === 0) {
     return (
       <Box variant="dashed" padding="2xl" className="content-grid__empty" role="status">
-        <EmptyState
+        <Empty
           icon={<Icon name="search-x" />}
           title="No content found"
           description="Try adjusting your search or filters to discover more content."

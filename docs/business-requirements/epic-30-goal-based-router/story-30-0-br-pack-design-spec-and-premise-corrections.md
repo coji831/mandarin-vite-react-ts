@@ -102,6 +102,6 @@ schema, route or UI is touched.
 ## Implementation Status
 
 - **Status**: completed — documentation delivered 2026-12-15; no production code touched
-- **PR**: TBD
-- **Merge Date**: TBD
-- **Key Commit**: TBD — commit gate closed at delivery (docs written 2026-12-15)
+- **PR**: #72
+- **Merge Date**: 2026-12-15
+- **Key Commit**: d4ea6701 — docs(epic-30): add BR, impl pack, design spec and approved decisions

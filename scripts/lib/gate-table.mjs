@@ -11,10 +11,11 @@
  *   pre-implementation rule says a second way to do a solved thing is the defect these steps exist
  *   to prevent, so the parse lives here once and each consumer reads the structure it needs.
  *
- *   The table now lives in two skills, one per tier, because that is how it is used: Tier 1 is read
- *   on every change and Tier 2 at a close. Two sources, one row sequence - `GATE_TABLES` names them
- *   in row order, and every consumer reads the concatenation, so a row means the same thing however
- *   many files it is spread across. A third source is an edit to this constant, never a second parse.
+ *   The table lives in one skill (`quality-gates`), under two tier headings: Tier 1 is read on every
+ *   change and Tier 2 at a close, and the row sequence is one contract. `GATE_TABLES` names every
+ *   source in row order and every consumer reads the concatenation, so a row means the same thing
+ *   however many files it is spread across. A second source is an edit to this constant, never a
+ *   second parse.
  *
  * CONTRACT
  *   - A gate row is any line matching /^\|\s*(\d+)\s*\|/. The repeated header rows do not match:
@@ -32,10 +33,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-export const GATE_TABLES = [
-  ".github/skills/quality-gates-tier-1/SKILL.md",
-  ".github/skills/quality-gates-tier-2/SKILL.md",
-];
+export const GATE_TABLES = [".github/skills/quality-gates/SKILL.md"];
 
 const ROW = /^\|\s*(\d+)\s*\|/;
 const COMMAND = /npm (?:run )?([\w:.-]+)/g;

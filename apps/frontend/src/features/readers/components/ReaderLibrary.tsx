@@ -11,7 +11,8 @@
  * Covers: populated, loading (skeleton), empty (CTA), error (retry), filtered states.
  */
 import { useMemo } from "react";
-import { EmptyState, ErrorScreen, FilterChip, Icon, Skeleton, Button } from "shared/components";
+import { Empty, Skeleton } from "@coji831/spine-react";
+import { ErrorScreen, FilterChip, Icon, Button } from "shared/components";
 import { PassageCard } from "./PassageCard";
 import "./ReaderLibrary.css";
 
@@ -199,7 +200,7 @@ export function ReaderLibrary({
           <GenerateErrorBanner isGenerating={isGenerating} onRetryGenerate={onRetryGenerate} />
         )}
         <div className="reader-library w-full flex-col-center gap-lg p-2xl text-center">
-          <EmptyState
+          <Empty
             icon={<Icon name="book" />}
             title="No passages yet"
             description="Generate your first graded reading passage tailored to your HSK level. Passages are created based on the characters and words you already know."

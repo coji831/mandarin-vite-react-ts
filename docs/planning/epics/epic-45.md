@@ -1,7 +1,7 @@
 ---
 purpose: "FSRS Deep Modeling: `srs-core` + Fitting"
 status: ratified
-last-verified: 2026-12-15
+last-verified: 2026-12-16
 type: planning
 ---
 
@@ -26,7 +26,7 @@ type: planning
 
 **UI scope:** `UI: none` (engine + params; no user-facing surface v1).
 
-**Dependencies:** needs 27 (`SrsCardState` schema and write path) and 32 (`review_rating` events for fitting).
+**Dependencies:** needs 27 (`SrsCardState` schema and write path) and 32 (`review_rating` events for fitting). **Blocks:** 48 (release gate).
 
 **Close criteria:** package BR/impl + parity-test artifact; Tier 1 + Tier 2 (full suite incl. the CI parity gate); verification artifact with bit-identical parity evidence.
 

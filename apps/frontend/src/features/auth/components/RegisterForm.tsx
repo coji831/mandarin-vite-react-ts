@@ -5,7 +5,8 @@
 
 import { useState, FormEvent } from "react";
 import { useAuth } from "../context/AuthContext";
-import { Box, Button, Input, TextLink } from "shared/components";
+import { Box, Input, TextLink } from "@coji831/spine-react";
+import { Button } from "shared/components";
 import "./AuthForm.css";
 
 type RegisterFormProps = {

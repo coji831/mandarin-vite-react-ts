@@ -1,8 +1,9 @@
 /**
  * @file apps/backend/scripts/__tests__/bm3-tone-gate-wording.test.ts
  * @description Doc test for Epic 29 / Story 29.0 — locks the tone-gate wording
- *   to the canonical BM-3 row at `docs/business/business-model.md:147`
- *   (owner-approved 2026-12-12). Line 147 is the rule text; the change-log rows
+ *   to the canonical BM-3 row in `docs/business/business-model.md`
+ *   (owner-approved 2026-12-12), located by its row id so unrelated edits above
+ *   it cannot drift the anchor. That row is the rule text; the change-log rows
  *   at `:20` and `:258` are shorter summaries and are not the comparison
  *   target.
  *
@@ -34,7 +35,7 @@ function normalize(markdown: string): string {
 
 interface Bm3Element {
   name: string;
-  /** Locked wording from `business-model.md:147` (normalized before compare). */
+  /** Locked wording from the canonical BM-3 row in `business-model.md` (normalized before compare). */
   locked: string;
   /** Wording the ruling epic (`docs/planning/epics/epic-29.md`) must carry for this element. */
   epicAnchors: string[];
@@ -116,12 +117,11 @@ const EPIC_29_PATH = "docs/planning/epics/epic-29.md";
 
 const businessModel = readRepoFile(BM3_PATH);
 const businessModelLines = businessModel.split(/\r?\n/);
-/** Line 147 (1-indexed) is the canonical locked BM-3 rule row. */
-const BM3_LINE_NUMBER = 147;
-const bm3Line = businessModelLines[BM3_LINE_NUMBER - 1] ?? "";
+/** The canonical locked BM-3 rule row, located by id rather than a line number. */
+const bm3Line = businessModelLines.find((line) => line.startsWith("| **BM-3** |")) ?? "";
 
 describe("BM-3 tone-gate wording doc test (Story 29.0)", () => {
-  it("finds the canonical BM-3 row at business-model.md:147 with all five locked elements", () => {
+  it("finds the canonical BM-3 row in business-model.md with all five locked elements", () => {
     expect(bm3Line).toContain("| **BM-3** |");
     expect(bm3Line).toContain("LOCKED");
     expect(normalize(bm3Line)).toContain("enforcement is server-side");

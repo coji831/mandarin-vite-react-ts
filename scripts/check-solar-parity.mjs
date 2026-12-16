@@ -11,9 +11,9 @@
  *
  * WHAT IT CHECKS
  *   The gate tables are the INPUT. Script names are never hardcoded here: every `npm run <script>`
- *   inside a `| <number> | ... |` row of either tier skill (`GATE_TABLES` in
- *   `scripts/lib/gate-table.mjs` names `quality-gates-tier-1` and `quality-gates-tier-2`) is a gate,
- *   so a gate added to a table is a finding on the next run.
+ *   inside a `| <number> | ... |` row of the gate skill (`GATE_TABLES` in
+ *   `scripts/lib/gate-table.mjs` names `quality-gates`) is a gate, so a gate added to a table is a
+ *   finding on the next run.
  *   A. the gate resolves: the script exists at the root, or in the workspace its `--workspace=` names.
  *   B. solar can run it: some `.solar/commands.json` entry's argv carries the same `run <script>`
  *      pair. `--silent` may precede it. When the script exists only inside a workspace, that entry

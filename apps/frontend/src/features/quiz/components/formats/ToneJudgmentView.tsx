@@ -19,7 +19,8 @@
  *  - the heading is the focus target after a swap; no live region here.
  */
 import { type KeyboardEvent, type Ref, useId } from "react";
-import { Badge, Box, Button, EmptyState, ErrorScreen, Icon, RadioGroup } from "shared/components";
+import { Badge, Box, Empty, RadioGroup } from "@coji831/spine-react";
+import { Button, ErrorScreen, Icon } from "shared/components";
 import { isComposingKey, optionIndexFromKey } from "./keyGuard";
 import type { SelectOption } from "./ClozeQuestionView";
 import "../Quiz.css";
@@ -128,7 +129,7 @@ export function ToneJudgmentView({
   if (empty) {
     return (
       <Box variant="dark" padding="lg" className="quiz-tone flex-col gap-md">
-        <EmptyState
+        <Empty
           icon={<Icon name="quiz" />}
           title="No tone-judgment questions yet"
           description="This phase has no rule-anchored items available right now."

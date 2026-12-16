@@ -16,7 +16,7 @@
  * Rework (§7): `?type=` is the SESSION (detail / Focus, per pageChrome's
  * session-query rule). Without it this route is the `empty` / Browse entry
  * surface — it used to print "Select a quiz type from the practices page" and
- * strand the learner there, so it is now an EmptyState whose single action is
+ * strand the learner there, so it is now an `Empty` whose single action is
  * the way back.
  */
 
@@ -24,7 +24,8 @@ import type { StrategyType } from "features/quiz";
 import { getStrategy } from "features/quiz";
 import { SEARCH_PARAMS, practices_page } from "shared/constants";
 import { useSearchParamState } from "shared/hooks";
-import { Button, EmptyState, PageShell, PageStack, Icon } from "shared/components";
+import { Empty } from "@coji831/spine-react";
+import { Button, PageShell, PageStack, Icon } from "shared/components";
 import { useNavigate } from "react-router-dom";
 import { QuizSessionPage } from "./QuizSessionPage";
 
@@ -46,7 +47,7 @@ export function QuizPage() {
   return (
     <PageShell archetype="empty">
       <PageStack size="default">
-        <EmptyState
+        <Empty
           icon={<Icon name="quiz" />}
           iconTone="accent"
           title="No quiz selected"

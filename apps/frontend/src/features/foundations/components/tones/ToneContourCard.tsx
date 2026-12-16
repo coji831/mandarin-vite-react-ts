@@ -13,7 +13,8 @@
 
 import { TONE_COLORS } from "../../utils/pinyinUtils";
 import type { ToneDefinition } from "../../types";
-import { Box, Button, Icon, Spinner } from "shared/components";
+import { Box, Spinner } from "@coji831/spine-react";
+import { Button, Icon } from "shared/components";
 import "./ToneContourCard.css";
 
 export interface ToneContourCardProps {

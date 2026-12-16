@@ -9,7 +9,7 @@
  * Accepts optional props for Storybook/development.
  */
 
-import { Badge, Skeleton } from "shared/components";
+import { Badge, Skeleton } from "@coji831/spine-react";
 import { useCharacterDetail } from "../../hooks";
 import { getToneClass, extractTone } from "../../utils/toneUtils";
 import "./HubIdentityCard.css";

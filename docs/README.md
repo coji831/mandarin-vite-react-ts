@@ -30,7 +30,7 @@ graph TD
 - **Epics:** ratified roadmap + decision records in [planning](planning/) · archived back-catalog in [archive](business-requirements/archive/README.md).
 - **Ratified decisions:** BM-1 business model · epic plan 25–49 + OI-1…OI-10 · D1/D7 (NestJS 11 shell-swap) · ADR-001…005 design ADRs · ADR-006 `proposed`. Full list in `.github/decision-log.json`.
 - **Design system:** `DESIGN.md` tokens machine-linted (`green`) · component registry `green` (`check:registry-stories` green) · page inventory **19/21 conform · 2/21 diverges** — the living divergence tracker.
-- **Gates:** canonical two-tier gate tables in the `quality-gates-tier-1` / `quality-gates-tier-2` skills; local solo-dev gates (`check:registry-stories`, `check:page-inventory`, `design-audit`).
+- **Gates:** canonical gate table in the `quality-gates` skill; local solo-dev gates (`check:registry-stories`, `check:page-inventory`, `design-audit`).
 
 ## What are you here for?
 
@@ -40,7 +40,7 @@ graph TD
 | Agent writing code   | [`copilot-instructions.md`](../.github/copilot-instructions.md) (always on) → file-scoped `.instructions.md` (auto-attach)                                                      |
 | Design work          | [`DESIGN.md`](../DESIGN.md) → [`guides/design/page-archetypes.md`](guides/design/page-archetypes.md) → [`guides/design/design-reasoning.md`](guides/design/design-reasoning.md) |
 | Business / planning  | [`business/business-model.md`](business/business-model.md) (BM-1) → [`planning/epics-25-49.md`](planning/epics-25-49.md)                                                        |
-| Auditing / freshness | this map → [`quality-gates-tier-2`](../.github/skills/quality-gates-tier-2/SKILL.md) gate tables → `check:*` scripts                                        |
+| Auditing / freshness | this map → [`quality-gates`](../.github/skills/quality-gates/SKILL.md) gate table → `check:*` scripts                                        |
 
 ---
 
@@ -55,7 +55,7 @@ The per-class status vocabulary lives in
 **Last Updated:** December 15, 2026
 
 <!-- system-map:generated -->
-<!-- generated 2026-12-15 by scripts/generate-system-map.mjs — DO NOT EDIT; run `npm run generate:system-map` -->
+<!-- generated 2026-12-16 by scripts/generate-system-map.mjs — DO NOT EDIT; run `npm run generate:system-map` -->
 
 ## The tree
 
@@ -66,7 +66,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 - [Layer 3 · Architecture / Decisions — planned · 8 leaves](#layer-3)
 - [Layer 4 · Design System — review · 10 leaves](#layer-4)
 - [Layer 5 · Docs / Guides — review · 132 leaves](#layer-5)
-- [Layer 6 · Agentic System — active · 42 leaves](#layer-6)
+- [Layer 6 · Agentic System — active · 35 leaves](#layer-6)
 - [Layer 7 · Working / Evidence — active · 1 leaves](#layer-7)
 
 <details id="layer-1"><summary>Layer 1 · Product / Business — review · 5 leaves</summary>
@@ -75,8 +75,8 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 
 | Purpose | Status | Link |
 | --- | --- | --- |
-| Area index for the business domain — the locked product/business model and its supporting research | **review** | [docs/business/README.md](business/README.md) |
-| Locked business model — demo-guest + data-driven learning road | **review** | [docs/business/business-model.md](business/business-model.md) |
+| Area index for the business domain — the locked product/business model and its supporting research | active | [docs/business/README.md](business/README.md) |
+| Locked business model — demo-guest + data-driven learning road | ratified | [docs/business/business-model.md](business/business-model.md) |
 
 #### Research
 
@@ -94,8 +94,8 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 
 | Purpose | Status | Link |
 | --- | --- | --- |
-| Secure Guest Identity & Route Gating | **review** | [docs/planning/epics/epic-25.md](planning/epics/epic-25.md) |
-| Practice Calibration: Engine Fixes + Guest Lane + Phase-B Formats | **review** | [docs/planning/epics/epic-26.md](planning/epics/epic-26.md) |
+| Secure Guest Identity & Route Gating | ratified | [docs/planning/epics/epic-25.md](planning/epics/epic-25.md) |
+| Practice Calibration: Engine Fixes + Guest Lane + Phase-B Formats | ratified | [docs/planning/epics/epic-26.md](planning/epics/epic-26.md) |
 | Lexical & mastery spine — one canonical word, four independent skill dimensions, a per-learner track, and the HSK 3.0 rebase. Absorbs epics 27 and 28. | ratified | [docs/planning/epics/epic-27.md](planning/epics/epic-27.md) |
 | HSK 1-2 + Top 200 dataset — re-tag and complete the existing corpus to the pack's dataset definition. Carries MVP-02. | ratified | [docs/planning/epics/epic-28.md](planning/epics/epic-28.md) |
 | Shared Pinyin & tone gate — the onboarding foundation that both tracks pass through, scored on isolated tone pairs. Carries MVP-04 and BM-3. | ratified | [docs/planning/epics/epic-29.md](planning/epics/epic-29.md) |
@@ -113,7 +113,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | Path-switch bridge — carryover summary and the four-tier gap queue, unidirectional in v1. Carries MVP-13. | ratified | [docs/planning/epics/epic-41.md](planning/epics/epic-41.md) |
 | Assistant Explain + Deterministic Retrieval Seam | ratified | [docs/planning/epics/epic-42.md](planning/epics/epic-42.md) |
 | Assistant Conversation (Text SSE) | ratified | [docs/planning/epics/epic-43.md](planning/epics/epic-43.md) |
-| Guardian Content + Agent Contract | **review** | [docs/planning/epics/epic-44.md](planning/epics/epic-44.md) |
+| Guardian Content + Agent Contract | ratified | [docs/planning/epics/epic-44.md](planning/epics/epic-44.md) |
 | FSRS Deep Modeling: `srs-core` + Fitting | ratified | [docs/planning/epics/epic-45.md](planning/epics/epic-45.md) |
 | HSK Exam-Prep Mode | ratified | [docs/planning/epics/epic-46.md](planning/epics/epic-46.md) |
 | Telemetry & KPIs — retention, pivot churn, switch adoption and speaking compliance on the activity log. Carries MVP-15. | ratified | [docs/planning/epics/epic-47.md](planning/epics/epic-47.md) |
@@ -126,8 +126,8 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | --- | --- | --- |
 | Area index for ratified planning docs — epics 25–49 + the D7 backend shell-swap track | active | [docs/planning/README.md](planning/README.md) |
 | Ratified epic plan 25–49 — dual-path product track + retained platform track, with the OI-1…OI-10 decision record | ratified | [docs/planning/epics-25-49.md](planning/epics-25-49.md) |
-| Decision record for open items OI-1 to OI-10 raised during the 25-40 re-slice | **review** | [docs/planning/open-items-oi-1-10.md](planning/open-items-oi-1-10.md) |
-| How the 25-40 plan differs from the earlier slice, and why each change was made | **review** | [docs/planning/re-slice-notes.md](planning/re-slice-notes.md) |
+| Decision record for open items OI-1 to OI-10 raised during the 25-40 re-slice | ratified | [docs/planning/open-items-oi-1-10.md](planning/open-items-oi-1-10.md) |
+| How the 25-40 plan differs from the earlier slice, and why each change was made | historical | [docs/planning/re-slice-notes.md](planning/re-slice-notes.md) |
 
 #### Business requirements
 
@@ -215,7 +215,6 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | Step-by-step guide to deploy or add a new deployment environment | **review** | [docs/guides/operations/deployment.md](guides/operations/deployment.md) |
 | Env-isolation verification — separated-vs-shared matrix, R1–R6 risks, and the 7 owner verification items for the Epic 24 release | **review** | [docs/guides/operations/env-isolation.md](guides/operations/env-isolation.md) |
 | How the system's infrastructure services work together — dependencies, data flow, and ops tasks | **review** | [docs/guides/operations/infrastructure.md](guides/operations/infrastructure.md) |
-| Code review criteria, pre-commit checks, and PR review standards | **review** | [docs/guides/operations/review.md](guides/operations/review.md) |
 | Canonical secrets/resources ledger — one logical credential traced across GitHub, Railway, Vercel, GCP, Neon, Upstash, and local surfaces (store map, master registry, fixed identifiers, aliases/fan-out, dead names, refresh cadence) | **review** | [docs/guides/operations/secret-inventory.md](guides/operations/secret-inventory.md) |
 | Production + preview secrets/keys rotation — GitHub secrets/vars master table, T+0 rotation decisions, fixed identifiers, and rotation ordering | **review** | [docs/guides/operations/secret-rotation.md](guides/operations/secret-rotation.md) |
 | Runbook for Terraform state-loss recovery now that state is remote (GCS gs://pinyin-pal-tfstate, versioned) — restore state from the bucket (Path A) or reconstruct by import (Path B), with the plan guard and post-apply GCP_PREVIEW_SA_KEY steps | **review** | [docs/guides/operations/terraform-state-recovery.md](guides/operations/terraform-state-recovery.md) |
@@ -254,7 +253,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | Standard for creating and maintaining backend modules in the modular monolith | **review** | [docs/guides/conventions/backend.md](guides/conventions/backend.md) |
 | Standard pattern for creating one-time data seeding, migration, and external dataset import scripts using Prisma | **review** | [docs/guides/conventions/data-import-scripts.md](guides/conventions/data-import-scripts.md) |
 | Frontend coding standards, conventions, and patterns | active | [docs/guides/conventions/frontend.md](guides/conventions/frontend.md) |
-| Branch management strategy, commit conventions (Conventional Commits), and PR workflow | active | [docs/guides/conventions/git.md](guides/conventions/git.md) |
+| Branch strategy, PR naming and the pointer to the commit-message rule | active | [docs/guides/conventions/git.md](guides/conventions/git.md) |
 | File, folder, and naming conventions for both frontend and backend code across the monorepo | **review** | [docs/guides/conventions/naming-standards.md](guides/conventions/naming-standards.md) |
 | Mandatory security standards for all backend and frontend code across the monorepo | **review** | [docs/guides/conventions/security.md](guides/conventions/security.md) |
 | Reducer, action, selector, and React Context state management patterns | **review** | [docs/guides/conventions/state-management.md](guides/conventions/state-management.md) |
@@ -339,9 +338,10 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | Conventional Commits message format reference — type(scope): description | active | [docs/templates/commit-message-template.md](templates/commit-message-template.md) |
 | Copyable epic business-requirements template | **review** | [docs/templates/epic-business-requirements-template.md](templates/epic-business-requirements-template.md) |
 | Copyable epic implementation template | **review** | [docs/templates/epic-implementation-template.md](templates/epic-implementation-template.md) |
-| Copyable file-summary template | **review** | [docs/templates/file-summary-template.md](templates/file-summary-template.md) |
+| Copyable epic pack README template (docs/epics/epic-NN/README.md) | active | [docs/templates/epic-readme-template.md](templates/epic-readme-template.md) |
 | Copyable story business-requirements template | **review** | [docs/templates/story-business-requirements-template.md](templates/story-business-requirements-template.md) |
 | Copyable story implementation template | **review** | [docs/templates/story-implementation-template.md](templates/story-implementation-template.md) |
+| Copyable story doc template (docs/epics/epic-NN/story-N-M.md) | active | [docs/templates/story-template.md](templates/story-template.md) |
 
 #### Audits
 
@@ -400,7 +400,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 
 </details>
 
-<details id="layer-6"><summary>Layer 6 · Agentic System — active · 42 leaves</summary>
+<details id="layer-6"><summary>Layer 6 · Agentic System — active · 35 leaves</summary>
 
 #### Instructions
 
@@ -445,19 +445,12 @@ _16 instruction leaves · 16 on disk._
 | --- | --- | --- |
 | Adding a quality gate without breaking parity: which skill the row goes in, the npm script, the solar command, and the checks that prove it is runnable. | active | [.github/skills/add-a-gate/SKILL.md](../.github/skills/add-a-gate/SKILL.md) |
 | Run this skill when auditing backend code. Covers error message format, architecture boundaries, input validation, DI compliance, Prisma safety, test coverage, API contracts, and security. | active | [.github/skills/backend-audit/SKILL.md](../.github/skills/backend-audit/SKILL.md) |
-| Run this skill when auditing documentation or verification artifacts. Covers template compliance, doc↔code truth-check (endpoints, names, counts, data source, links, dates, tooling), rename hygiene, cross-linking, KB extraction format, and Technical Challenges & Solutions format. | active | [.github/skills/docs-audit/SKILL.md](../.github/skills/docs-audit/SKILL.md) |
+| Phase 2 of the lifecycle: building one story — the pre-implementation checks, the change, the story doc's verification table, the Tier 1 gates and the one commit per story. | active | [.github/skills/epic-build/SKILL.md](../.github/skills/epic-build/SKILL.md) |
+| Phase 3 of the lifecycle: closing an epic — the surface-by-surface truth-check, Tier 2 gates, the verification table, and the archive batch runbook. | active | [.github/skills/epic-close/SKILL.md](../.github/skills/epic-close/SKILL.md) |
+| Phase 1 of the lifecycle: planning an epic — scope, the binding text, the epic README with its story table, one short story doc per story, and a design note only for UI. | active | [.github/skills/epic-plan/SKILL.md](../.github/skills/epic-plan/SKILL.md) |
 | Run this skill when auditing frontend code — UI, components, pages, or full userflows. Part 1 covers the 12 UIUX fundamentals + the AI-slop checklist (first-class); Parts 2–4 cover architecture & data, verification, and integration so ALL frontend development is audited. Use after implementing a frontend feature, before closing a UI story, or when reviewing any frontend change. | active | [.github/skills/frontend-audit/SKILL.md](../.github/skills/frontend-audit/SKILL.md) |
-| Phase 7 of the lifecycle: archiving closed epics in one deferred batch — which folders move and the exemptions. | active | [.github/skills/phase-archive-epic/SKILL.md](../.github/skills/phase-archive-epic/SKILL.md) |
-| Phase 3 of the lifecycle: building one story — the pre-implementation checks, the code-change checklist, the Tier 1 gates, the implementation record, and the commit gate. | active | [.github/skills/phase-build-story/SKILL.md](../.github/skills/phase-build-story/SKILL.md) |
-| Phase 1 of the lifecycle: an epic's business requirements — the README, one story file per story with an AC and a status, and the BR/implementation name pairing. | active | [.github/skills/phase-business-requirements/SKILL.md](../.github/skills/phase-business-requirements/SKILL.md) |
-| Phase 5 of the lifecycle: closing an epic — the Phase 5 surface table by name, close sections, KB extraction, the map, the review verdict and the carry-forward. | active | [.github/skills/phase-close-epic/SKILL.md](../.github/skills/phase-close-epic/SKILL.md) |
-| Phase 4 of the lifecycle: closing a story — boxing the acceptance criteria, the BR/IMP pair and its doc-code truth-check, and the status and date the freshness scan reads. | active | [.github/skills/phase-close-story/SKILL.md](../.github/skills/phase-close-story/SKILL.md) |
-| Phase 2 of the lifecycle: the design gate before code — the component set per surface, each component's state list, spine resolution, and the human preview that ends the phase. | active | [.github/skills/phase-design-gate/SKILL.md](../.github/skills/phase-design-gate/SKILL.md) |
-| Phase 0 of the lifecycle: cutting an epic's scope before code — the binding text, re-measuring every premise an audit amendment names, and the deferral record. | active | [.github/skills/phase-scope-epic/SKILL.md](../.github/skills/phase-scope-epic/SKILL.md) |
-| Phase 6: shipping an epic as one PR — the template, its evidence, and the CI exit gate. | active | [.github/skills/phase-ship-pr/SKILL.md](../.github/skills/phase-ship-pr/SKILL.md) |
-| Tier 1 quality gates: the commands every code change runs before a commit, each gate's scope and what it counts. Read before committing, or when a change needs its gates named. | active | [.github/skills/quality-gates-tier-1/SKILL.md](../.github/skills/quality-gates-tier-1/SKILL.md) |
-| Tier 2 quality gates: the thirteen pre-merge, story-close and epic-close gates with their commands, scope and what each counts, plus the notes that decide when a red result is pre-existing debt. Read when closing a story or epic, or preparing to merge. | active | [.github/skills/quality-gates-tier-2/SKILL.md](../.github/skills/quality-gates-tier-2/SKILL.md) |
-| Deciding what comes next in the lifecycle: what each phase produces, its exit gate, and the skill that owns the step. Read when scoping an epic, writing requirements, opening or closing a story, closing an epic, shipping or archiving, or when unsure what comes next. | active | [.github/skills/workflow/SKILL.md](../.github/skills/workflow/SKILL.md) |
+| Tier 1 and Tier 2 quality gates: the numbered gate table every code change, story close, epic close and merge runs, each gate's scope and what it counts, and the notes that decide when a red result is pre-existing debt. Read before a commit, a close or a merge, or when a change needs its gates named. | active | [.github/skills/quality-gates/SKILL.md](../.github/skills/quality-gates/SKILL.md) |
+| Phase 4 of the lifecycle: shipping an epic as one pull request — the thin template sections filled from the close record, commit-level review and a green CI exit gate. | active | [.github/skills/ship-pr/SKILL.md](../.github/skills/ship-pr/SKILL.md) |
 
 #### Control plane
 
@@ -492,7 +485,7 @@ Full-system documentation coverage per area. Detail + doc-debt queue live in the
 | A7 Content / Data | 0 | 9 | 0 | 9 | [coverage.md](coverage.md#a7) |
 | A8 Infra | 1 | 2 | 0 | 3 | [coverage.md](coverage.md#a8) |
 | A9 Tooling / Scripts | 0 | 2 | 0 | 2 | [coverage.md](coverage.md#a9) |
-| A10 Agentic / Dev-Flow | 43 | 7 | 0 | 50 | [coverage.md](coverage.md#a10) |
+| A10 Agentic / Dev-Flow | 36 | 7 | 0 | 43 | [coverage.md](coverage.md#a10) |
 
 ## Flags
 

@@ -11,7 +11,8 @@
  * no longer uses HubServiceContext DI indirection.
  */
 
-import { Skeleton, CharacterStrokePlayer } from "shared/components";
+import { Skeleton } from "@coji831/spine-react";
+import { CharacterStrokePlayer } from "shared/components";
 import "./HubCharacterCard.css";
 
 type HubCharacterCardProps = {

@@ -64,8 +64,6 @@ Solution: <Implementation approach with code example>
 - [ ] All relative markdown links resolve
 - [ ] Last Updated / Last Update date is current (same commit as the edit)
 
-> **Note:** PR / Merge Date / Key Commit stay literal `TBD` until commit, filled same-commit; never merge with TBD.
-
 ## Testing Implementation
 
 <Specific testing approaches, edge cases handled, and verification methods used. Unit/component tests, Storybook stories, and any manual verification gates.>

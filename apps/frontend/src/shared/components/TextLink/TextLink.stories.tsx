@@ -3,7 +3,7 @@
  * resting and disabled. `aria-current` marks the active destination in a set.
  */
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { TextLink } from "shared/components";
+import { TextLink } from "@coji831/spine-react";
 
 const meta: Meta<typeof TextLink> = {
   title: "Shared/TextLink",

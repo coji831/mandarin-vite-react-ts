@@ -78,6 +78,6 @@ stays 31's.
 ## Implementation Status
 
 - **Status**: planned
-- **PR**: TBD
-- **Merge Date**: TBD
-- **Key Commit**: TBD
+- **PR**: #71
+- **Merge Date**: 2026-12-15
+- **Key Commit**: no commit on this branch

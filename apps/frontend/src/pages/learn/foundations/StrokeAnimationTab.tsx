@@ -14,7 +14,7 @@ import {
   AnimationPanel,
   SuggestionPanel,
 } from "features/foundations/components";
-import { Box } from "shared/components";
+import { Box } from "@coji831/spine-react";
 import "./StrokeAnimationTab.css";
 
 export function StrokeAnimationTab() {

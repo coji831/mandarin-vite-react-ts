@@ -10,7 +10,7 @@
  *   via withHubStore) and is never the source of truth in the app.
  */
 import { Suspense } from "react";
-import { Box, Skeleton } from "shared/components";
+import { Box, Skeleton } from "@coji831/spine-react";
 import { useHubStore } from "shared/store";
 import type { EntityRef } from "shared/types";
 import { entityHubRegistry } from "../entityHubRegistry";

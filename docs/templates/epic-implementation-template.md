@@ -48,8 +48,6 @@ type: template
 - [ ] All relative markdown links resolve
 - [ ] Last Updated / Last Update date is current (same commit as the edit)
 
-> **Note:** PR / Merge Date / Key Commit stay literal `TBD` until commit, filled same-commit; never merge with TBD.
-
 ## Technical Implementation
 
 ### Architecture
@@ -88,8 +86,8 @@ GET /api/<endpoint>
 
 ## Epic Close — Documentation Duty
 
-<The Phase 5 surface table in `.github/skills/phase-close-epic/SKILL.md` enumerates what must be
-re-verified. State each surface's outcome; a surface that needed no change is still recorded as checked.>
+<The surface table in `.github/skills/epic-close/SKILL.md` enumerates what must be re-verified. State
+each surface's outcome; a surface that needed no change is still recorded as checked.>
 
 | Surface                                | Outcome                                                        |
 | -------------------------------------- | -------------------------------------------------------------- |

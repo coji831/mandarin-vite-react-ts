@@ -8,7 +8,8 @@
  */
 
 import { useState, useEffect } from "react";
-import { Box, Button, Icon, Input, Skeleton } from "shared/components";
+import { Box, Input, Skeleton } from "@coji831/spine-react";
+import { Button, Icon } from "shared/components";
 import type { RadicalData } from "../types";
 import { RadicalChipPicker } from "./RadicalChipPicker";
 import { TreeRootNode } from "./TreeRootNode";

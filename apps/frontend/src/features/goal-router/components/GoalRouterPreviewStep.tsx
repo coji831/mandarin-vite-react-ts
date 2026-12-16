@@ -2,11 +2,12 @@
  * @file components/GoalRouterPreviewStep.tsx
  * @description Step 4 of the goal-router wizard: display-only result summary
  * from the shared matrix and the read-only preview panel. M1's preview seam
- * returns both previews as `null` → an honest EmptyState, never a fabricated
+ * returns both previews as `null` → an honest `Empty`, never a fabricated
  * sample and never a write (Epic 30 Story 30-5).
  */
 import type { GoalDecision, LearningTrack } from "@mandarin/shared-types";
-import { Badge, Box, EmptyState, Icon } from "shared/components";
+import { Badge, Box, Empty } from "@coji831/spine-react";
+import { Icon } from "shared/components";
 import {
   CHANGEABLE_LATER_COPY,
   NOT_SURE_COPY,
@@ -52,7 +53,7 @@ export function GoalRouterPreviewStep({ decision, currentTrack }: GoalRouterPrev
 
       {noPreviewContent && (
         <Box variant="card" padding="lg" className="flex-col gap-md">
-          <EmptyState
+          <Empty
             icon={<Icon name="book" />}
             title={PREVIEW_EMPTY_TITLE}
             description={PREVIEW_EMPTY_DESCRIPTION}

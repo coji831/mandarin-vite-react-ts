@@ -12,7 +12,8 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import type { ReviewSessionResult } from "../types";
-import { Box, Button } from "shared/components";
+import { Box } from "@coji831/spine-react";
+import { Button } from "shared/components";
 import { practices_page, register_page } from "shared/constants";
 import "./ReviewComplete.css";
 

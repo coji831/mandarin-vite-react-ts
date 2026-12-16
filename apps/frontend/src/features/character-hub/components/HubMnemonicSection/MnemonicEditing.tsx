@@ -4,7 +4,8 @@
  * Story 20.2: Mnemonic Display UI
  */
 
-import { Button, Icon, Textarea } from "shared/components";
+import { Textarea } from "@coji831/spine-react";
+import { Button, Icon } from "shared/components";
 import { useMnemonicStore } from "../../stores/mnemonicStore";
 
 type MnemonicEditingProps = {

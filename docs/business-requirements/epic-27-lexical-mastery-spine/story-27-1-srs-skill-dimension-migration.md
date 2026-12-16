@@ -82,7 +82,7 @@ migration is hand-edited and then proven by an empty `prisma migrate diff`.
 
 - **Status**: Completed
 - **Branch**: `epic-27-lexical-mastery-spine`
-- **PR**: TBD
-- **Merge Date**: TBD
-- **Key Commit**: TBD (awaiting the commit gate)
+- **PR**: #69
+- **Merge Date**: 2026-12-14
+- **Key Commit**: 4ab73ff9 — feat(story-27-1): add a skill dimension to the SRS scheduling key
 - **Close note (recorded 2026-12-15):** PR/Merge/Key Commit remain literal `TBD` at Epic 27's close; story stays `completed` for its delivered scope.

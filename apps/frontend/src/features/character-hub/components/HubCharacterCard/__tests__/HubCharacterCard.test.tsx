@@ -17,10 +17,12 @@ vi.mock("shared/components/CharacterStroke", () => ({
 }));
 
 // Mock Skeleton component
-vi.mock("shared/components", () => ({
+vi.mock("@coji831/spine-react", () => ({
   Skeleton: ({ variant, className }: { variant: string; className: string }) => (
     <div data-testid="skeleton" data-variant={variant} className={className} />
   ),
+}));
+vi.mock("shared/components", () => ({
   CharacterStrokePlayer: ({ character, mode }: { character: string; mode: string }) => (
     <div data-testid="character-stroke-player" data-character={character} data-mode={mode} />
   ),

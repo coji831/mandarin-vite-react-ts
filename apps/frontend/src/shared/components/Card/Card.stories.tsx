@@ -4,7 +4,7 @@
  * it a button.
  */
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Card } from "shared/components";
+import { Card } from "@coji831/spine-react";
 
 const meta: Meta<typeof Card> = {
   title: "Shared/Card",

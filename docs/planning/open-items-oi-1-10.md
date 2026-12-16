@@ -1,7 +1,7 @@
 ---
 purpose: "Decision record for open items OI-1 to OI-10 raised during the 25-40 re-slice"
 status: ratified
-last-verified: 2026-10-31
+last-verified: 2026-12-16
 type: planning
 ---
 
@@ -34,10 +34,10 @@ type: planning
 
 ## OI-4 — `AICallLog` retention window + fine-tune harvest sequencing (OB6 / Q4)
 
-- **Recommendation:** Adopt an **AI-specific two-tier window** instead of mirroring T12's 24-month: **6 months full-payload** (prompt/response text) → truncate to **non-PII aggregates** (tokens, latency, `schemaValid`, fallback, cost, outcome linkage) → **24-month hard-delete of the aggregates** (mirrors T12's ceiling for consistency). **Mechanism:** monthly partition by `createdAt` + a **scheduled hard-delete job** (drop payload partitions >6 mo, drop aggregate partitions >24 mo). **Harvest sequencing (epic-35):** the AICallLog-side fine-tune harvest is designed as a **continuous extraction job** (runs from epic-35 onward, pulling rows as they age, well before the 6-month drop) — never a one-time dump racing the TTL. The OB6 spec (epic-34) must state the 6-month full-payload window so epic-35 can rely on it.
+- **Recommendation:** Adopt an **AI-specific two-tier window** instead of mirroring T12's 24-month: **6 months full-payload** (prompt/response text) → truncate to **non-PII aggregates** (tokens, latency, `schemaValid`, fallback, cost, outcome linkage) → **24-month hard-delete of the aggregates** (mirrors T12's ceiling for consistency). **Mechanism:** monthly partition by `createdAt` + a **scheduled hard-delete job** (drop payload partitions >6 mo, drop aggregate partitions >24 mo). **Harvest sequencing (dropped — see the 2026-12-16 note):** the AICallLog-side fine-tune harvest was designed as a **continuous extraction job** (runs from old epic-35 onward, pulling rows as they age, well before the 6-month drop) — never a one-time dump racing the TTL. The OB6 spec (epic-34) must state the 6-month full-payload window.
 - **Rationale:** AI prompts/responses are user content — a 6-month full-payload window is defensible under GDPR minimization (M18) and still ample for fine-tune corpus and RAG-1 metrics (hit-rate/redirect-share are computed on recent windows). Truncate-then-aggregate keeps cost dashboards (OB5) with a 24-month history without keeping raw user text. Continuous harvest removes the deadline race entirely.
-- **Status:** `RESOLVED — recommended`
-- **Where it lands:** epic-34 OB6 (retention spec + partition job); epic-35 (continuous harvest story); `recalibrate: GDPR counsel + actual fine-tune yield`.
+- **Status:** `RESOLVED — recommended`. **Updated 2026-12-16 (A35):** the harvest receiver — **old epic-35** (the eval-harness epic) — is **closed as dropped** with A35; the fine-tune harvest returns only at V10 costing. Old 35 is not new 35 (the Standard HSK Loop). The retention spec + partition job stay in epic 34.
+- **Where it lands:** epic-34 OB6 (OI-4 two-tier retention spec + partition/drop job); the continuous harvest story is **dropped** with the eval-harness epic (A35, old epic-35 — dead receiver); `recalibrate: GDPR counsel + actual fine-tune yield`.
 - **Residual risk:** If the fine-tune corpus proves thin at 6 months, the window can widen — but only with a documented consent/privacy basis; the 24-month aggregate tier is unaffected.
 
 ## OI-5 — Global guest-spend cap + cross-feature per-user budget (L5)
@@ -95,4 +95,4 @@ type: planning
 
 ---
 
-Back to the index: [Epic Plan 25-40](./epics-25-49.md)
+Back to the index: [Epic Plan 25-49](./epics-25-49.md)

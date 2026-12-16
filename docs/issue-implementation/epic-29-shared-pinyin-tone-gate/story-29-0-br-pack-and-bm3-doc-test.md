@@ -161,8 +161,8 @@ fixes; the exact command results are recorded. No test result is claimed for uni
 ## Implementation Status
 
 - **Status**: completed
-- **PR**: TBD
-- **Merge Date**: TBD
+- **PR**: #71
+- **Merge Date**: 2026-12-15
 - **Key Commit**: 11877874 — `test(story-29-0): assert gate wording matches locked BM-3`
 
 > **Note:** PR / Merge Date stay literal `TBD` until the epic ships as one PR; Key Commit is backfilled

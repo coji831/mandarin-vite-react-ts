@@ -11,7 +11,8 @@
  */
 
 import { usePhaseGate } from "shared/hooks";
-import { Button, Skeleton } from "shared/components";
+import { Skeleton } from "@coji831/spine-react";
+import { Button } from "shared/components";
 import { openHub } from "shared/store";
 import { useMergedRadicals } from "../../hooks/useMergedRadicals";
 import "./HubRadicalSection.css";

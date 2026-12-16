@@ -5,7 +5,8 @@
  */
 
 import React from "react";
-import { Box, Button, Icon } from "shared/components";
+import { Box } from "@coji831/spine-react";
+import { Button, Icon } from "shared/components";
 import { openHub } from "shared/store";
 import { getReviewStrategy } from "../engine/strategies";
 import type { Rating, ReviewItem } from "../types";

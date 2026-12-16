@@ -1,10 +1,13 @@
 ---
 purpose: Global Simplified↔Traditional character toggle for Phase 4 learners
 status: deferred
-last-verified: 2026-10-26
+last-verified: 2026-12-16
 ---
 
-# Epic 41: Traditional Character Toggle
+# Epic 49: Traditional Character Toggle
+
+_(Renumbered 2026-08-17 from 41 → 49 and re-titled 2026-12-16; the deferred plan entry is
+[`docs/planning/epics/epic-49.md`](../../planning/epics/epic-49.md) in the 27–49 plan.)_
 
 ## Epic Summary
 
@@ -30,7 +33,8 @@ last-verified: 2026-10-26
 > soft readiness signal (L2/L6 — no hard walls), and (2) the backend-persisted preference is reconciled
 > with "persistence = the only lock". The toggle control also moves **out of the global navigation bar
 > into a `settings`-archetype surface** (a global nav toggle is a third chrome element that Focus-First
-> does not want). See `docs/planning/epics-25-40.md` §2026 Audit Amendments, A41.
+> does not want). See [`docs/planning/epics-25-49.md`](../../planning/epics-25-49.md) §2026 Audit
+> Amendments (A41) and the deferred plan entry [`docs/planning/epics/epic-49.md`](../../planning/epics/epic-49.md).
 
 ## Background
 

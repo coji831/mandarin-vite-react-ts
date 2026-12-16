@@ -9,7 +9,7 @@
 
 import { lazy, type ComponentType } from "react";
 import type { EntityType } from "shared/types";
-import { Box } from "shared/components";
+import { Box } from "@coji831/spine-react";
 
 export interface EntityHubProps {
   entityId: string;

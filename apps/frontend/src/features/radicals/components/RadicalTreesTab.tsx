@@ -20,7 +20,8 @@ import type { RadicalData } from "../types";
 import { radicalsService } from "../services/radicalsService";
 import { Phase3TreeView } from "./Phase3TreeView";
 import { PhoneticTreeView } from "./PhoneticTreeView";
-import { EmptyState, Skeleton, Icon } from "shared/components";
+import { Empty, Skeleton } from "@coji831/spine-react";
+import { Icon } from "shared/components";
 import "./RadicalTreesTab.css";
 
 interface RadicalTreesTabProps {
@@ -155,7 +156,7 @@ export function RadicalTreesTab({
     return (
       <div className="radical-trees-tab w-full">
         <div className="flex-col flex-center p-xl gap-md">
-          <EmptyState
+          <Empty
             icon={<Icon name="lock" />}
             title="Radical Trees"
             description="Master radicals and pass the Phase 2 quiz to unlock tree visualization."

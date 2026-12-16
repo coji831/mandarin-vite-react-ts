@@ -10,7 +10,8 @@
 
 import { useCallback } from "react";
 import { useAudioItemPlayback } from "shared/hooks";
-import { Button, Icon, Skeleton } from "shared/components";
+import { Skeleton } from "@coji831/spine-react";
+import { Button, Icon } from "shared/components";
 import { useCharacterDetail } from "../../hooks";
 import { getToneClass } from "../../utils/toneUtils";
 import "./HubReadings.css";

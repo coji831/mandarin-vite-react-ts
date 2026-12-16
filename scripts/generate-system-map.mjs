@@ -548,14 +548,18 @@ function collectShared() {
     const doc = `${base}/${name}/README.md`;
     const hasDoc = exists(doc);
     const meta = hasDoc ? readLeafMeta(doc) : null;
-    // components/README.md is known-stale: lists 7 of the 32 shared components.
+    // components/README.md is known-stale: lists 7 of the 39 shared components
+    // (22 local + 17 spine — same predicate as check-registry-stories.mjs).
     let countMismatch = false;
     if (name === "components" && hasDoc) {
       const text = fs.readFileSync(path.join(ROOT, doc), "utf-8");
       const listed = countComponentBullets(text, "Available Components") ?? 0;
       const registry = readJson(".github/component-registry.json");
-      const sharedCount = Object.entries(registry?.components ?? {}).filter(([, c]) =>
-        String(c.importPath ?? "").startsWith("shared/components"),
+      const sharedCount = Object.entries(registry?.components ?? {}).filter(
+        ([, c]) =>
+          String(c.importPath ?? "").startsWith("shared/components") ||
+          c.importPath === "@coji831/spine-react" ||
+          c.source === "spine",
       ).length;
       countMismatch = listed > 0 && sharedCount > 0 && listed !== sharedCount;
       meta.countListed = listed;
@@ -777,7 +781,7 @@ function collectTooling() {
     {
       unit: "scripts/",
       code: true,
-      docPath: ".github/skills/quality-gates-tier-2/SKILL.md",
+      docPath: ".github/skills/quality-gates/SKILL.md",
       docDisplay: "gate tables (quality-gates skills)",
       meta: null,
       klass: {

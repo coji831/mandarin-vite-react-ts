@@ -16,7 +16,7 @@
  */
 
 import { useState } from "react";
-import { Box, Tabs } from "shared/components";
+import { Box, Tabs } from "@coji831/spine-react";
 import { HubActions } from "../HubActions/HubActions";
 import { HubCharacterCard } from "../HubCharacterCard/HubCharacterCard";
 import { HubCommonWords } from "../HubCommonWords/HubCommonWords";

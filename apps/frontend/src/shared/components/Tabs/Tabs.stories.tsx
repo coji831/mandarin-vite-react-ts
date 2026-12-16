@@ -3,7 +3,7 @@
  * its prerequisite is unmet (the reason is shown, not just the state).
  */
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Tabs, type TabConfig } from "shared/components";
+import { Tabs, type TabConfig } from "@coji831/spine-react";
 
 const TABS: TabConfig[] = [
   { id: "learn", label: "Learn" },

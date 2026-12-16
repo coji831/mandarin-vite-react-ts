@@ -9,7 +9,7 @@
  * not an icon (ADR-010 / Q8).
  */
 
-import { Box } from "shared/components";
+import { Box } from "@coji831/spine-react";
 import { useQuizSessionStore } from "../stores/quizSessionStore";
 
 /** Countdown timer display */
