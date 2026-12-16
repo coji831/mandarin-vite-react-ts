@@ -1,13 +1,13 @@
 ---
 purpose: "Story 31-8 — gate wizard surface at /learn/tone-gate (moved 29-6) with S-16 typing fix: wizard archetype, 14 registry components, Progress (story folder ProgressBar) + step-position text, DrillRecorderSlot filled with PitchRecorder, RTL/a11y state matrix, moved 30.7 link clauses"
-status: planned
-last-verified: 2026-12-16
+status: completed
+last-verified: 2026-12-17
 type: story
 ---
 
 # Story 31-8: Gate Wizard Surface `/learn/tone-gate` (Moved 29-6) + S-16 Typing Fix
 
-**Status:** planned
+**Status:** completed
 
 ## Requirement
 
@@ -68,15 +68,23 @@ is the owning record.
 
 ## Verification
 
-| Command                                                | Result  |
-| ------------------------------------------------------ | ------- |
-| `npm run check:registry-stories`                       | not run |
-| `npm run check:page-inventory`                         | not run |
-| RTL integration + a11y tests for the 12 surface states | not run |
-| `npm run typecheck` (S-16 narrowing)                   | not run |
-| `npm run design-audit`                                 | not run |
+| Command                                                                                       | Result                                                                                                                                                                                                      |
+| --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run check:registry-stories`                                                              | PASS — 47 components (40 shared family); the 14 gate components + `PitchRecorder` all pass (no page/feature story)                                                                                          |
+| `npm run check:page-inventory`                                                                | PASS — 23 entries (21 conforms, 2 pre-existing diverges); `/learn/tone-gate` row `ToneGatePage`, wizard/focus/wizard, conforms                                                                              |
+| `npm run check:doc-links`                                                                     | PASS — spine canary matches: 133 files import `@coji831/spine-react` directly · 24 local exports · 47 registry entries; 127 current · 127 baseline · 0 new · 0 stale                                        |
+| `npm run check:closure`                                                                       | PASS — 0 genuinely dangling, 0 cycles, 2 pre-existing resolved-by-fallback                                                                                                                                  |
+| `npm run lint --workspace=@mandarin/frontend`                                                 | PASS — 0 errors, 30 warnings (all pre-existing; 0 in touched files)                                                                                                                                         |
+| `npx tsc -b apps/frontend`                                                                    | PASS — exit 0 (includes S-16 `GuestGoalChoice.syllabusPreference: GoalSyllabusPreference \| null`)                                                                                                          |
+| `npm test --workspace=@mandarin/frontend -- PitchRecorder usePitchCapture tone-gate speaking` | PASS — 9 test files, 94 tests (package script `--changed`); full matching filter from `apps/frontend` → 12 files, 116 tests; tone-gate-only filter → 6 files, 42 tests (incl. new `useToneGate` hook tests) |
+| `npm run design:lint`                                                                         | PASS — 0 errors, 0 warnings, 0 infos                                                                                                                                                                        |
+| `npm run design-audit:foundation`                                                             | PASS — 0 page-anatomy / mode-chrome / session findings; spine's full audit reported 271 errors / 394 warnings / 665 findings (pinned floor, untouched)                                                      |
+| `npm run format:check:changed`                                                                | PASS — all changed files formatted                                                                                                                                                                          |
 
 ## Status
 
-- Commits: none yet — planned
-- Not done / limitations: blocked on 31-6 (`PitchRecorder`) and the 31-2/31-4/31-5 server outcomes; mocked scoring seam until the Q11 record exists; Q11 gate on tone-grading copy
+- Commits: pending — governor commits
+- Review fixes (2026-12-17, Code Reviewer findings):
+  - **[Medium] `in_progress` on the last drill trapped the learner** — `handleNextDrill` now handles `outcome.status === "in_progress"` explicitly: it moves to step 4 with an `in_progress` outcome (never `confirmPass`, no status dead-end), and `ToneGateResultStep` renders `IN_PROGRESS_TITLE` / `IN_PROGRESS_DESCRIPTION` with a working `RETRY_LAST_DRILL_LABEL` action (`handleRetryDrills`) that returns to step 3 at the last drill. Added copy constants (`IN_PROGRESS_TITLE`, `IN_PROGRESS_DESCRIPTION`, `RETRY_LAST_DRILL_LABEL`) and announcement text; integration test and `useToneGate` hook test cover no dead-end, no confirm-pass re-read, no pass, and retry returning to the last drill.
+  - **[Low] last drill's audio Blob retained on step 4** — every step-4 transition clears the take (`self_check`, `retry`, `in_progress`, error fallback, and the start of `confirmPass` for pass/error); integration test (self-check → review path shows no take) and `useToneGate` hook tests (in_progress, pass, retry, self_check outcomes all leave `take === null`) assert F-02.
+- Not done / limitations: the `POST /v1/tone-gate/attempts` orchestrator is Story 31-4 (not implemented); the wizard implements the documented per-drill seam (multipart `drillId`/`drillIndex`/`totalDrills`/`durationMs`/`f0`/`audio` + `Idempotency-Key`, response union `in_progress | passed | retry | self_check`) and is tested against MSW handlers until Q11/31-4 land; reference-step audio (`audioRef`) is not played — the shipped audio service is TTS word-audio only and there is no static audio-ref transport; Q11 gate on tone-grading copy (design gate decision 4) still applies

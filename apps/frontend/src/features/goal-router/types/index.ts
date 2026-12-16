@@ -7,6 +7,7 @@ import type {
   GoalDecisionResponse,
   GoalHorizon,
   GoalObjective,
+  GoalSyllabusPreference,
   HandwritingTolerance,
   LearningTrack,
 } from "@mandarin/shared-types";
@@ -32,7 +33,7 @@ export type GuestGoalChoice = {
   answers: GoalAnswers;
   track: LearningTrack;
   weeklyStudyHours: number;
-  syllabusPreference: string | null;
+  syllabusPreference: GoalSyllabusPreference | null;
   goalObjective: GoalObjective;
 };
 

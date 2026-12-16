@@ -14,6 +14,7 @@ export {
   learn_foundations,
   learn_foundations_reference,
   learn_goal_router,
+  learn_tone_gate,
   learn_radicals,
   learn_grammar,
   learn_phonetic_clusters,

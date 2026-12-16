@@ -91,6 +91,7 @@ const ROUTE_ARCHETYPES: RouteArchetypeEntry[] = [
   { path: "/learn/foundations", exact: true, archetype: "wizard" }, // FoundationsPage (Blueprint)
   { path: "/learn/foundations/reference", exact: true, archetype: "reports" }, // reference index
   { path: "/learn/goal-router", exact: true, archetype: "wizard" }, // GoalRouterPage (Epic 30)
+  { path: "/learn/tone-gate", exact: true, archetype: "wizard" }, // ToneGatePage (Epic 31 31-8)
   { path: "/learn/readers/", archetype: "detail" }, // ReaderPage (a reading session is Focus)
   { path: "/progress", archetype: "settings" }, // ProgressPage
   { path: "/profile", archetype: "profile" }, // ProfilePage
