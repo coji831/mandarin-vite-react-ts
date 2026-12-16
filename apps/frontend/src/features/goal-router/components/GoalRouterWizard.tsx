@@ -4,25 +4,33 @@
  * (Epic 30 Story 30-5): wizard/focus archetype, `Step N of 4` eyebrow + live
  * region + Progress, one question per step, preview/confirm step, single
  * primary CTA per step. Composes registry components only.
+ *
+ * Story 31-9 (moved 30.7 link clause): when `GET /v1/tone-gate/status`
+ * reports the gate unpassed, the surface also renders a link to
+ * `/learn/tone-gate`. Link-only — the router is never guarded or redirected.
  */
-import { Progress } from "@coji831/spine-react";
+import { Link } from "react-router-dom";
+import { Progress, TextLink } from "@coji831/spine-react";
 import { Button, PageHeader, PageShell, PageStack } from "shared/components";
+import { learn_tone_gate } from "shared/constants";
 import {
   BACK_LABEL,
   CONTINUE_LABEL,
   GOAL_ROUTER_STEP_COUNT,
   PROGRESS_LABEL,
+  TONE_GATE_LINK_LABEL,
   goalRouterStepAnnouncement,
   goalRouterStepCopy,
   goalRouterStepEyebrow,
 } from "../constants";
-import { useGoalRouter } from "../hooks";
+import { useGoalRouter, useToneGateLink } from "../hooks";
 import { GoalRouterCommitArea } from "./GoalRouterCommitArea";
 import { GoalRouterPreviewStep } from "./GoalRouterPreviewStep";
 import { GoalRouterQuestionStep } from "./GoalRouterQuestionStep";
 
 export function GoalRouterWizard() {
   const router = useGoalRouter();
+  const { showToneGateLink } = useToneGateLink();
   const stepCopy = goalRouterStepCopy(router.step);
   const announcement = goalRouterStepAnnouncement(router.step);
 
@@ -46,6 +54,12 @@ export function GoalRouterWizard() {
         <span ref={router.focusAnchorRef} tabIndex={-1} className="sr-only">
           {announcement}
         </span>
+
+        {showToneGateLink && (
+          <TextLink asChild>
+            <Link to={learn_tone_gate}>{TONE_GATE_LINK_LABEL}</Link>
+          </TextLink>
+        )}
 
         {router.step === 4 ? (
           router.decision && (

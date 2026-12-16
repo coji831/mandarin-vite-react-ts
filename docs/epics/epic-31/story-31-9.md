@@ -1,13 +1,13 @@
 ---
 purpose: "Story 31-9 — post-gate router link edit (moved Epic 30 Story 30.7 link clause): GoalRouterWizard links to /learn/tone-gate when unpassed; link-only, no guard, no redirect loops"
-status: planned
+status: completed
 last-verified: 2026-12-16
 type: story
 ---
 
 # Story 31-9: Post-Gate Router Link Edit (Moved 30.7 Link Clause)
 
-**Status:** planned
+**Status:** completed
 
 ## Requirement
 
@@ -38,13 +38,23 @@ UX sequencing only).
 
 ## Verification
 
-| Command                                                               | Result  |
-| --------------------------------------------------------------------- | ------- |
-| RTL navigation tests: router ↔ gate link; no guard; no redirect loops | not run |
-| `npm run check:page-inventory`                                        | not run |
-| `npm run typecheck; npm test --workspace=@mandarin/frontend`          | not run |
+| Command                                                                                                              | Result                                                                                                                                                                                                |
+| -------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| RTL navigation tests: router ↔ gate link; no guard; no redirect loops (targeted `goal-router tone-gate LearnRoutes`) | PASS — 11 test files, 65 tests; full matching run incl. `pages.a11y`: 18 files, 120 tests (guest/registered unpassed link, passed no link, status-failure no link + wizard usable, hook + copy tests) |
+| `npm run check:page-inventory`                                                                                       | PASS — 22 entries (20 conforms, 2 pre-existing diverges)                                                                                                                                              |
+| `npm run check:registry-stories`                                                                                     | PASS — 40 shared components (no new component/story)                                                                                                                                                  |
+| `npm run check:doc-links`                                                                                            | PASS — 127 current · 127 baseline · 0 new · 0 stale                                                                                                                                                   |
+| `npm run check:module-boundaries`                                                                                    | PASS — shared never imports features; naming guard clean                                                                                                                                              |
+| `npm run check:closure`                                                                                              | PASS — 0 dangling, 0 cycles                                                                                                                                                                           |
+| `npm run lint --workspace=@mandarin/frontend`                                                                        | PASS — 0 errors, 29 pre-existing warnings (0 in touched files)                                                                                                                                        |
+| `npx tsc -b apps/frontend`                                                                                           | PASS — exit 0                                                                                                                                                                                         |
+| `npm test --workspace=@mandarin/frontend -- goal-router tone-gate LearnRoutes`                                       | PASS — 11 test files, 65 tests                                                                                                                                                                        |
+| `npm run design:lint`                                                                                                | PASS — 0 errors, 0 warnings, 0 infos                                                                                                                                                                  |
+| `npm run design-audit:foundation`                                                                                    | PASS — 0 page-anatomy / mode-chrome / session findings                                                                                                                                                |
+| `npm run design-audit` (full)                                                                                        | 271 errors / 394 warnings / 665 findings — equals the pinned 31-6 floor; 0 findings in touched files                                                                                                  |
+| `npm run format:check:changed`                                                                                       | PASS — 9 changed files, all formatted                                                                                                                                                                 |
 
 ## Status
 
-- Commits: none yet — planned
-- Not done / limitations: blocked on 31-8 route/constant
+- Commits: pending — governor commits
+- Not done / limitations: link-only edit (no guard, no redirect, no new route); the router surface reads `GET /v1/tone-gate/status` once on mount through `useToneGateLink` → `getToneGateStatus` (tone-gate barrel), showing the `Take the tone gate` link to `/learn/tone-gate` only when the server reports `passed: false`; a failed status read is treated as unknown — no link, no error UI, wizard flow untouched
