@@ -16,6 +16,7 @@ export {
   TRY_AGAIN_LABEL,
   SIGN_IN_LABEL,
   BACK_TO_DASHBOARD_LABEL,
+  TONE_GATE_LINK_LABEL,
 } from "./copy";
 export {
   GOAL_ROUTER_STEP_COUNT,

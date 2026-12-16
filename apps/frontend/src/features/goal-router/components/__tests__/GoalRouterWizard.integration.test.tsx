@@ -5,7 +5,8 @@
  * conditional syllabus, timeline helper, preview honesty and no-write paths,
  * registered commit (single POST / loading / error retry / changed:false),
  * guest session-local commit + GuestUpsell + sign-in handoff, prefill, a11y
- * hooks (live region, focus movement, landmarks/names), and no router guard.
+ * hooks (live region, focus movement, landmarks/names), no router guard, and
+ * the Story 31-9 router → tone-gate link when the server reports unpassed.
  */
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -30,6 +31,7 @@ import { server } from "src/mocks/server";
 
 const PHASE_GATE_URL = "http://localhost:3001/api/v1/progression/phase-gate";
 const DECISIONS_URL = "http://localhost:3001/api/v1/goal-router/decisions";
+const TONE_GATE_STATUS_URL = "http://localhost:3001/api/v1/tone-gate/status";
 
 const USER: User = {
   id: "user-goal-router",
@@ -140,7 +142,12 @@ async function advanceToPreview(
 beforeAll(() => server.listen({ onUnhandledRequest: "error" }));
 beforeEach(() => {
   localStorage.clear();
-  server.use(http.get(PHASE_GATE_URL, () => HttpResponse.json(phaseGate())));
+  server.use(
+    http.get(PHASE_GATE_URL, () => HttpResponse.json(phaseGate())),
+    // Default: server reports the gate passed, so no link renders unless a
+    // test overrides it with an unpassed status.
+    http.get(TONE_GATE_STATUS_URL, () => HttpResponse.json({ passed: true })),
+  );
 });
 afterEach(() => {
   server.resetHandlers();
@@ -791,11 +798,16 @@ describe("GoalRouterWizard — guest semantics and sign-in handoff", () => {
 });
 
 describe("GoalRouterWizard — no router guard", () => {
-  it("renders for a guest even when toneGatePassed and shows no tone-gate link", async () => {
+  it("renders for a guest even when toneGatePassed and shows no tone-gate link when passed", async () => {
+    let statusRead = false;
     server.use(
       http.get(PHASE_GATE_URL, () =>
         HttpResponse.json(phaseGate({ toneGatePassed: true, track: null })),
       ),
+      http.get(TONE_GATE_STATUS_URL, () => {
+        statusRead = true;
+        return HttpResponse.json({ passed: true });
+      }),
     );
 
     renderWizard();
@@ -803,7 +815,81 @@ describe("GoalRouterWizard — no router guard", () => {
     expect(
       await screen.findByRole("heading", { level: 1, name: "Your main goal" }),
     ).toBeInTheDocument();
+    await waitFor(() => expect(statusRead).toBe(true));
     expect(lastLocation?.pathname).toBe("/learn/goal-router");
     expect(screen.queryByRole("link", { name: /tone gate/i })).not.toBeInTheDocument();
+  });
+});
+
+describe("GoalRouterWizard — tone-gate link (Story 31-9)", () => {
+  it("links a guest to /learn/tone-gate when the server reports the gate unpassed", async () => {
+    const user = userEvent.setup();
+    server.use(http.get(TONE_GATE_STATUS_URL, () => HttpResponse.json({ passed: false })));
+
+    renderWizard();
+
+    const link = await screen.findByRole("link", { name: "Take the tone gate" });
+    expect(link).toHaveAttribute("href", "/learn/tone-gate");
+    expect(screen.getByRole("heading", { level: 1, name: "Your main goal" })).toBeInTheDocument();
+    expect(lastLocation?.pathname).toBe("/learn/goal-router");
+
+    await user.click(link);
+    expect(lastLocation?.pathname).toBe("/learn/tone-gate");
+  });
+
+  it("links a registered learner to /learn/tone-gate when the server reports the gate unpassed", async () => {
+    server.use(http.get(TONE_GATE_STATUS_URL, () => HttpResponse.json({ passed: false })));
+
+    renderWizard({ authenticated: true });
+
+    const link = await screen.findByRole("link", { name: "Take the tone gate" });
+    expect(link).toHaveAttribute("href", "/learn/tone-gate");
+    expect(screen.getByRole("heading", { level: 1, name: "Your main goal" })).toBeInTheDocument();
+    expect(lastLocation?.pathname).toBe("/learn/goal-router");
+  });
+
+  it("shows no tone-gate link for a registered learner when the server reports the gate passed", async () => {
+    let statusRead = false;
+    server.use(
+      http.get(TONE_GATE_STATUS_URL, () => {
+        statusRead = true;
+        return HttpResponse.json({ passed: true });
+      }),
+    );
+
+    renderWizard({ authenticated: true });
+
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Your main goal" }),
+    ).toBeInTheDocument();
+    await waitFor(() => expect(statusRead).toBe(true));
+    expect(screen.queryByRole("link", { name: /tone gate/i })).not.toBeInTheDocument();
+  });
+
+  it("shows no link and keeps the wizard flow usable when the status read fails", async () => {
+    const user = userEvent.setup();
+    let statusRead = false;
+    server.use(
+      http.get(TONE_GATE_STATUS_URL, () => {
+        statusRead = true;
+        return HttpResponse.json({ code: "INTERNAL_ERROR" }, { status: 500 });
+      }),
+    );
+
+    renderWizard();
+
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Your main goal" }),
+    ).toBeInTheDocument();
+    await waitFor(() => expect(statusRead).toBe(true));
+    await waitFor(() =>
+      expect(screen.queryByRole("link", { name: /tone gate/i })).not.toBeInTheDocument(),
+    );
+
+    await chooseOption(user, OBJECTIVE.everyday);
+    await clickContinue(user);
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Your timeline" }),
+    ).toBeInTheDocument();
   });
 });

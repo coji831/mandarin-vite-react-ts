@@ -10,6 +10,7 @@ import {
   GUEST_UPSELL_TITLE,
   HANDOFF_CTA,
   SYLLABUS_LABELS,
+  TONE_GATE_LINK_LABEL,
   TRACK_LABELS,
   handoffPrompt,
   syllabusLabel,
@@ -34,6 +35,10 @@ describe("goal-router copy", () => {
     expect(syllabusLabel(null)).toBeNull();
     // HSK 2.0 is not modelled and must never be a label the router can present.
     expect(Object.values(SYLLABUS_LABELS).join(" ")).not.toMatch(/HSK 2\.0/);
+  });
+
+  it("pins the router → tone-gate link label (Story 31-9)", () => {
+    expect(TONE_GATE_LINK_LABEL).toBe("Take the tone gate");
   });
 
   it("names the track in the authenticated handoff prompt", () => {
