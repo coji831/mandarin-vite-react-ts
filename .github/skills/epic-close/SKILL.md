@@ -31,8 +31,10 @@ is a result, silence is not.
 
 1. **Tier 2 gates** (`quality-gates`); a pre-existing red is matched against
    `docs/guides/testing/known-failures.md` first.
-2. **Close metadata is derived from git, never hand-backfilled**: PR number, merge date and key commits
-   come from the merge commit. Write no `TBD` — a closed epic carries no mandatory-field `TBD`.
+2. **Close metadata is derived from git, never hand-backfilled**: `npm run epic:close` checks the epic
+   (`scripts/epic-close.mjs`: no mandatory-field `TBD`, no unticked AC on a completed story). A legacy
+   doc is filled by `npm run epic:close:sweep -- --epic NN`, which derives the PR number, the merge
+   date and the key commits from git.
 3. **Regenerate the map** (`npm run generate:system-map`) and let `npm run check:system-map` confirm it.
 4. **Write the close record** — the verification table (gate -> command -> result) in the epic README —
    and extract the practice to `docs/knowledge-base/` while it is still true.

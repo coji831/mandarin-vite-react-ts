@@ -48,8 +48,6 @@ type: template
 - [ ] All relative markdown links resolve
 - [ ] Last Updated / Last Update date is current (same commit as the edit)
 
-> **Note:** PR / Merge Date / Key Commit stay literal `TBD` until commit, filled same-commit; never merge with TBD.
-
 ## Technical Implementation
 
 ### Architecture

@@ -19,7 +19,7 @@ One PR per epic; the commit is the unit of review — one commit per story or st
 
 ## Exit gate
 
-`ci` green (format, lint, typecheck, build, `test:full`, the commit-message gate) and the review recorded.
-Only gates 1-6 run in CI; paste the local Tier 2 results from the close record.
+`ci` green (gates 1, 2, 4, 6, 10, 21) and the review recorded. Paste the local Tier 2 results from the
+close record. Squash-merge uses the PR title as the commit message.
 
 Hand off to the archive batch in `epic-close`.

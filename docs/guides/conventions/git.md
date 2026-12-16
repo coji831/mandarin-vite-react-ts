@@ -21,7 +21,8 @@ audience: all
    commit they belong to before it lands — there are no follow-up fix commits.
 3. **One PR per epic**: the epic is reviewed and merged as one unit, and the commit is the review unit
    inside it. Open the PR as a draft after the plan commit when review can start early.
-4. After review, merge the epic branch into `main`.
+4. After review, the epic branch is squash-merged into `main`, with the PR title as the squash commit
+   message; the epic branch is deleted after the merge.
 
 ## Commit messages
 

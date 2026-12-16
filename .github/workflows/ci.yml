@@ -26,6 +26,9 @@
 #                                               check gate; frontend has no separate
 #                                               typecheck script by design)
 #   • Full tests       → npm run test:full     (gate #6, both)
+#   • Commit messages  → node scripts/check-commit-message.mjs --range origin/<base>..HEAD
+#                                              (gate #21, branch — rejects the
+#                                              Co-authored-by trailer, owner rule 2026-12-13)
 #
 # Format (gate #1) is enforced as of the 2026-11-01 sweep: `.github/**` is
 # prettier-ignored because the rule surface is governed by `check:load`'s byte
@@ -54,11 +57,11 @@ name: CI Quality Gates
 # check (set 2026-12-12), so the decision of what to build belongs INSIDE the run:
 #   changes job  → did any code path change? (~15 s, always runs)
 #   static/build/test jobs → the heavy suite, split so a long test run is not queued
-#                    behind a short build. `code` paths run all three; `rule` paths
-#                    (scripts/, tools/, workflows) run `static` only, because no other
-#                    check in this repo covers them at all.
+#                    behind a short build. `code` paths run all three; every other non-empty
+#                    change runs `static` only — gate 21 reads the branch's commits, so it
+#                    has to run on a docs-only PR too.
 #   ci job       → the single verdict, ALWAYS reported, and the required check
-# A docs-only PR therefore pays ~20 s instead of ~2m, and still reports `ci`.
+# A docs-only PR skips build and tests but still runs `static`, and still reports `ci`.
 on:
   pull_request:
     branches: [main]
@@ -122,16 +125,14 @@ jobs:
           else
             echo "code=false" >> "$GITHUB_OUTPUT"
           fi
-          # `rule` = run the static checks only. `scripts/` and `tools/` hold every gate script in
-          # this repo and are covered by NO other check: `npm run lint` is workspace-scoped, so it
-          # never sees them, and there are no tests under either. What catches a broken one is
+          # `rule` = run the static checks (format, lint, typecheck, gate 21), no build or tests.
+          # Every non-empty change needs them: gate 21 (commit messages) reads the whole branch,
+          # docs are format-checked here, and `scripts/` and `tools/` hold every gate
+          # script in this repo, covered by NO other check: `npm run lint` is workspace-scoped, so
+          # it never sees them, and there are no tests under either. What catches a broken one is
           # `format:check:changed`, because prettier must PARSE a file to check it — measured: a
-          # syntax error exits 2 there. Without this job such a file merged silently.
-          if printf '%s\n' "$CHANGED" | grep -qE '^(scripts/|tools/|\.github/workflows/)'; then
-            echo "rule=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "rule=false" >> "$GITHUB_OUTPUT"
-          fi
+          # syntax error exits 2 there.
+          echo "rule=true" >> "$GITHUB_OUTPUT"
 
   # ── The heavy suite, split so a long test run does not wait behind a short build ─────────────
   # Measured 2026-12-12, warm: install 23 s · prisma 2 s · format 2 s · lint 7 s · typecheck 5 s ·
@@ -156,6 +157,9 @@ jobs:
       packages: read
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Full history: gate 21 checks every commit of the branch against the base.
+          fetch-depth: 0
 
       - name: Setup Node 24
         uses: actions/setup-node@v4
@@ -192,7 +196,7 @@ jobs:
         # run everything", the same invariant `changes` follows above.
         #
         # The script diffs with TWO dots (`git diff <base>`), not a merge-base, so a depth-1 fetch of the
-        # base branch is enough — no full history is needed in this job.
+        # base branch would be enough for it — the full history above is for gate 21.
         run: |
           set -euo pipefail
           if [ "${{ github.event_name }}" = "pull_request" ]; then
@@ -214,6 +218,22 @@ jobs:
 
       - name: Type-check (backend full)
         run: npm run typecheck
+
+      - name: Commit messages (gate 21, pull requests)
+        # Every commit the branch authors, against the base branch: type, comma scope, subject limit,
+        # and no `Co-authored-by` trailer. Runs on pull_request only: a push to main is the squash
+        # commit titled with the PR title (`EPIC-X: ...`), which is not a commit message. A PR
+        # checkout starts with the merge ref only, so the base ref is fetched explicitly.
+        if: github.event_name == 'pull_request'
+        run: |
+          set -euo pipefail
+          BASE="origin/${{ github.base_ref }}"
+          git fetch --no-tags origin "+refs/heads/${{ github.base_ref }}:refs/remotes/origin/${{ github.base_ref }}"
+          if ! git rev-parse --verify -q "${BASE}^{commit}" >/dev/null 2>&1; then
+            echo "cannot resolve '$BASE' — no range to check"
+            exit 0
+          fi
+          node scripts/check-commit-message.mjs --range "${BASE}..HEAD"
 
   build:
     needs: changes
