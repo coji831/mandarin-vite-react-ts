@@ -34,6 +34,12 @@ This epic makes `track = standard_hsk` select the balanced four-skill mix, split
   predicate and studied-set query. **`isMastered` predicate (locked 2026-12-15):** `audio_spoken`
   mastered means stability ≥ 21 days and ≥ 3 successful productions across ≥ 2 sessions. Epics 39, 40,
   41, 42 and 44 import it; no epic redeclares a local mastered rule.
+- **`LoopPreview` seam contract (first story, closure clauses 3 and 4 — recorded 2026-12-16):**
+  `LoopPreview` (`track`, `title`, `summary`, composition bands, `sampleItems`) and the provider
+  contract `{ standardHsk, fastCasual }` with `LoopPreview | null` per loop, in `packages/shared-types`
+  — landed by this epic in its first story alongside the mastery seam. Epic 38 imports the type and
+  implements the `fast_casual` adapter; no epic redeclares the type locally. (Shape source:
+  `story-30-6-preview-both-loops-provider-seam.md` AC1–AC2.)
 - **Composition rule, not a new screen.** Weighting is enforced by what the queue composer admits:
   40-50% listening and speaking, 40-45% reading and recognition, 10-15% writing. The pack's S-04 "Home &
   Daily Queue" is deliberately not built; the dashboard rail is the surface.
@@ -41,8 +47,14 @@ This epic makes `track = standard_hsk` select the balanced four-skill mix, split
   filtered strictly by `is_hsk_handwriting_subset`, never a non-subset character.
 - **Grammar in sequence:** 70 → 148 HSK 1-2 structures, weighted alongside reading once the learner is
   past the foundation block; Pinyin removed from default textbook dialogues at that point.
-- **Speaking surfaces into the loop** — formulaic chunk frames appear alongside new vocabulary, and the
-  weekly speaking target from 37 is visible from here rather than discovered later.
+  _(Corrected 2026-12-16, closure clause 1: the grammar block is 35's; "Pinyin removed from default
+  textbook dialogues" is Epic 39's server-side render mode (its zero-permanent-ruby rule; 39 closes
+  after 35), not a 35 close condition.)_
+- **Speaking surfaces into the loop** — formulaic chunk frames appear alongside new vocabulary. The
+  weekly speaking target rail (originally "the weekly speaking target from 37 is visible from here
+  rather than discovered later") is Epic 37's (its own boundary; 37 lists 35), so 35 closes without 37
+  _(corrected 2026-12-16, closure clauses 1 and 6: the target's visibility on the shared dashboard rail
+  is 37's deliverable, not a 35 close condition)_.
 - **Review wiring repair** (carried from the retired Epic 28-M1): quiz-failure → review through
   `failedItemType`/`failedItemId` on the answer row and a `quiz_failure` rating source, plus item-type
   unification across the four names currently in use (`char`, `char-radical`, `character`,
@@ -82,7 +94,8 @@ Speaking Guardrail and new 34 is the AI Gateway.)_
    recognition)" (definition source: Stage 3 usability audit, hub archive
    `_archive/pinyinpal-vision/research/Stage 3 UX_UI Design_ Usability Testing & Heuristic Audit Report (v1 MVP).docx`),
    and the dead "Switch to Immersion" link is removed or badged "Mid-Size Roadmap" so v1 has no dead
-   link.
+   link. _(Measured 2026-12-16, stale-premise check: no "Switch to Immersion" control exists in
+   `apps/frontend/src` — the AC closes on asserting no unbadged immersion control is present.)_
 10. **PS-02 beginner audio suppression (F-08, recorded 2026-12-16):** any HSK 1–2 item marked
     audio-and-meaning mastered (`audio_spoken` mastered via this epic's `isMastered`) is excluded from
     beginner Pinyin and isolated audio-intro drills — asserted on a queue built from a mastered
@@ -93,6 +106,10 @@ Speaking Guardrail and new 34 is the AI Gateway.)_
 12. **Latency and the research note (F-12, recorded 2026-12-16):** a learner retrieval turn returns
     in **< 300 ms** for formulaic chunks (CR spec §2.2); the 60–80 h deliberate spoken-output figure
     for HSK 3–4 is recorded as a research note, not a v1 gate.
+    _(Corrected 2026-12-16: in the research the < 300 ms figure is a learner-retrieval budget — CR
+    spec §2.2 reads "to train rapid (<300ms) retrieval rather than word-by-word translation" — not a
+    server response time. Read AC12 as a chunk-drill presentation requirement; do not assert it as an
+    API latency test.)_
 13. **Seam contract (closure clause 3, recorded 2026-12-16):** `isMastered` and `getStudiedSet` are
     exported from `packages/shared-constants` with the locked `audio_spoken` predicate (stability ≥ 21
     days, ≥ 3 successful productions across ≥ 2 sessions); a contract test pins the predicate, and
@@ -101,7 +118,7 @@ Speaking Guardrail and new 34 is the AI Gateway.)_
 **UI scope:** `UI: dashboard daily-plan strip (existing overview archetype) + the two existing session
 routes. No new page archetype.`
 
-**Dependencies:** needs 27 (dimensions, `track`), 28 (dataset), 29 (the shipped gate guard that opens the queue), 30 (`track`, goal state) and 31 (the gate's orchestrator and wizard — the moved 29-3/29-5/29-6; the gate must be passable before the queue opens). **Blocks:** the epics whose dependency lines declare this epic — 36, 37, 38 (the real `fast_casual` adapter against the `LoopPreview` contract — edge 35 → 38 only, S-01), 39, 41, 42, 47 and 49, plus 48 (release gate); 40 follows transitively via 39. _(Rewritten 2026-12-16: 31 added (29 → 31 re-slice); 38 added (it lists 35 after the S-01 ownership split — 35 owns the contract, 38 the adapter); the mastery seam contract moved here from Epic 39 (recorded 2026-12-16, closure clause 3 — 35 closes before 39); the 2026-12-15 line stood before this.)_
+**Dependencies:** needs 27 (dimensions, `track`), 28 (dataset), 29 (the shipped gate guard that opens the queue), 30 (`track`, goal state) and 31 (the gate's orchestrator and wizard — the moved 29-3/29-5/29-6; the gate must be passable before the queue opens). **Blocks:** the epics whose dependency lines declare this epic — 36, 37, 38 (the real `fast_casual` adapter against the `LoopPreview` contract — edge 35 → 38 only, S-01), 39, 40, 41, 42, 43, 44, 47 and 49, plus 48 (release gate); 43/44 added 2026-12-16 (their context snapshot / AC3 whitelist import `getStudiedSet`). _(Rewritten 2026-12-16: 31 added (29 → 31 re-slice); 38 added (it lists 35 after the S-01 ownership split — 35 owns the contract, 38 the adapter); the mastery seam contract moved here from Epic 39 (recorded 2026-12-16, closure clause 3 — 35 closes before 39); the 2026-12-15 line stood before this.)_ _(Recorded 2026-12-16, closure clause 2: 31 is an earlier-closing epic — its M1 closes on the seam plus a fixture scorer (`epic-31.md`) — so the 31 edge is start order only; 35 closes on the shipped 29 guard plus a fixture gate-pass state (clauses 2 and 5) and never waits on Q11 or on 31's M2.)_
 
 **Close criteria:** story docs + impls; Tier 1 + Tier 2; verification artifact with the band property test,
 the non-subset rejection evidence and the mastery-seam contract test.
@@ -142,8 +159,9 @@ the non-subset rejection evidence and the mastery-seam contract test.
   a server-signed, HttpOnly gate token; a deny returns `TONE_GATE_REQUIRED`. The guard is **already in
   the tree** (Story 29-4, landed 2026-12-14 in `b771b3b4`, fixes `5d84b4a8`): `RequireToneGateGuard`,
   `TONE_GATE_REQUIRED` error contract, `ToneGateTokenService` and `ToneGatePassRepository`; this epic
-  adopts it and does not build it. Only Story 29-3 (scoring orchestrator) and Story 29-5 (guest
-  attempt budget) remain blocked on 34 → 31 → Q11.
+  adopts it and does not build it. Stories 29-3 (scoring orchestrator) and 29-5 (guest attempt
+  budget) moved to Epic 31 on 2026-12-16 and are 31's to build; this epic neither waits on them nor on the
+  Q11 record (the guard ships, the gate-pass state is a fixture in 35's tests).
 - Epic 29's queue-half route-matrix check (Story 29-4 AC2) closes with this epic's first study-queue
   route.
 - **Receiving obligation (recorded 2026-12-15):** Story 29-4 was re-sliced and completed for its
@@ -213,6 +231,68 @@ the non-subset rejection evidence and the mastery-seam contract test.
      the canonized North Star and must not host its own picker inside the Focus column.
   2. **Scope interleaving to confusable-similar categories only** — the interleaving meta-analysis
      cautions against it for words generally; only discrimination learning benefits.
+
+---
+
+## BR pre-answers (resolved from research/docs, recorded 2026-12-16)
+
+Research pack = `_archive/pinyinpal-vision/research/` in the owner's hub archive (Resume repo).
+
+- **Which bands, and which split?** 40-50% listening and speaking / 40-45% reading and recognition /
+  10-15% writing; the 80/20 figure is characters only (80% recognition effort, 20% writing, the
+  100-char subset). Source: `Stage 2 Curriculum Specification_ Skill-Weighting & Month-4 Pivot
+Rules.docx` §2.1 table + CR-02; tracker MVP-05/MVP-06.
+- **Tone-gate threshold (16 of 20) — is it 35's?** No: `GATE_THRESHOLDS.TONE_GATE_MIN_CORRECT_PAIRS
+= 16` (`apps/backend/src/config/gate-thresholds.ts:31`, owner-approved 2026-12-14; Epic 29 BR
+  README:100-102). 35 tests the queue with a fixture `toneGatePassed` state.
+- **Where is the gate guard?** `RequireToneGateGuard` returns 403 `TONE_GATE_REQUIRED`
+  (`apps/backend/src/nest/guards/require-tone-gate.guard.ts:41-43`); the queue-half route-matrix test
+  on 35's first study-queue route is this epic's (Incoming from Epic 29).
+- **Which route is the composed queue?** Research names `GET /v1/study/queue` returning
+  `active_track`, `skill_weights` and due items grouped by `skill_mode` (`Stage 4 ... Path-Switching
+& Core Loop API Contracts.docx` §4); `ROUTE_PATTERNS` has no `/v1/study/*`
+  (`packages/shared-constants/src/index.js:7-68`). Default: one new guarded route;
+  `/v1/review/items` and `/v1/quiz/questions` stay the delivery lanes it composes.
+- **What shape is the `LoopPreview` contract?** `LoopPreview` = `track`, `title`, `summary`,
+  composition bands, `sampleItems`; `GET /v1/goal-router/preview` returns
+  `{ standardHsk: LoopPreview | null, fastCasual: LoopPreview | null }`
+  (`docs/business-requirements/epic-30-goal-based-router/story-30-6-preview-both-loops-provider-seam.md`,
+  AC1-AC2); the M1 hook `apps/frontend/src/features/goal-router/hooks/useLoopPreviews.ts` returns both
+  `null`.
+- **A28 (1) — what splits out of `ReviewView`?** The `ReviewPicker` rendered inside the Focus column
+  (`apps/frontend/src/features/review/components/ReviewView.tsx:12,106`); split it before Q8 lands
+  (`docs/planning/epics-25-49.md:159`, A28).
+- **A28 (2) — what are "confusable-similar categories"?** The phonetic-series and homophone groups
+  already in the tree: `ROUTE_PATTERNS.phoneticClusters`, `charactersPhonetic`, `charactersHomophones`
+  (`packages/shared-constants/src/index.js:55-58`). Research: blocking beats interleaving for
+  word-based material (g = -0.39) while interleaving helps similar-between-categories
+  (`docs/business/research/research-findings-2026.md:214-216`); homophones collide in memory
+  (CR spec §3.2). No new taxonomy.
+- **PS-02 — what does suppression mean?** Items whose `audio_spoken` is mastered are excluded from
+  beginner Pinyin and isolated audio-intro drills: CR spec §5.1 ("Preserve Spoken Mastery") and
+  PS-02; mastered = this epic's `isMastered`.
+- **Which item-type name is canonical in the review repair?** The closed set `SRS_ITEM_TYPES` —
+  `pinyin-syllable`, `tone-syllable`, `radical`, `character-radical`, `word`
+  (`packages/shared-constants/src/srs.js:25-31`); `char` is only a prefix match today
+  (`apps/backend/src/modules/review/services/ReviewService.ts:297`). Collapse `char`, `char-radical`
+  and `character` onto that set.
+- **Q8 comprehension and the P3→4 gate.** Gate constants: comprehension quiz 0.6, known-word ratio
+  0.9, 5 questions (`apps/backend/src/config/gate-thresholds.ts:16-22`); today's generator makes 5
+  multiple-choice questions (`apps/backend/src/modules/quiz/strategies/ComprehensionQuizStrategy.ts:3`);
+  ">= 1 typed answer" is the authoring rule Epic 26 codified (`docs/planning/epics/epic-26.md:58`).
+  Q8 adds one typed-answer question.
+- **Does 35 wait on Epic 31 or Q11?** No: 31's M1 closes on the seam plus a fixture scorer
+  (`docs/planning/epics/epic-31.md`); 35 closes on the shipped 29 guard plus a fixture gate-pass
+  state (clauses 2 and 5). No Q11 wait.
+- **Is "Switch to Immersion" present to remove?** Measured 2026-12-16: no such control exists in
+  `apps/frontend/src`; AC9 closes on asserting no unbadged immersion control is present.
+
+**Owner-only decisions:**
+
+- **Are the ~127 grammar patterns authored in v1 inside 35, or deferred?** D3 withdrew the 148 and
+  assigned the authoring here (2026-12-14), while AC11 allows an EXP-01 deferral. **Recommended
+  default:** author them in 35 — inside the HSK 1-2 authoring cap — and keep EXP-01 only as the
+  measured-shortfall fallback AC11 already names.
 
 ---
 
