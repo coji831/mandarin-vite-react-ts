@@ -24,8 +24,8 @@ _start order_, never for _closing_. The eight clauses hold for every epic file u
    earlier-closing epic is legal; an edge that a story cannot satisfy until a peer closes is a defect.
 3. **Seam contract is the only cross-epic close mechanism.** A named, committed artefact in
    `packages/shared-types` / `packages/shared-constants` / `ROUTE_PATTERNS` / the error contract / the
-   `ActivityEvent` union / a Prisma column. One owner lands it as the epic's first story; consumers
-   never redeclare it locally.
+   `ActivityEvent` union / a Prisma column / `GATE_THRESHOLDS` (`apps/backend/src/config/gate-thresholds.ts`).
+   One owner lands it as the epic's first story; consumers never redeclare it locally.
 4. **One owner per contract.** If two epics need the same value or surface, one owns the contract and
    the other is an adapter/provider — no "contract here, provider there" mutual edges.
 5. **Consumers close on fakes/fixtures.** Consumer tests inject an in-memory fake, fixture events or a
@@ -54,4 +54,9 @@ _start order_, never for _closing_. The eight clauses hold for every epic file u
 
 ## Where BRs live
 
-Business requirements for epics 25+ build against this plan and live in [`docs/business-requirements/`](../business-requirements/). Epics 34, 42 and 43 (old 29, 30 and 31) land on the NestJS shell delivered by the D7 track (re-scoped `epic-24-nestjs-shell-migration`).
+From epic 31 on, an epic's business requirements are **one pack under [`docs/epics/epic-NN/`](../epics/README.md)** —
+a `README.md` from `docs/templates/epic-readme-template.md` plus one `story-N-M.md` per story from
+`docs/templates/story-template.md`. The [`docs/business-requirements/`](../business-requirements/) +
+[`docs/issue-implementation/`](../issue-implementation/) pair is the record for epics 27–30 only and is not
+extended. Epics 34, 42 and 43 (old 29, 30 and 31) land on the NestJS shell delivered by the D7 track
+(re-scoped `epic-24-nestjs-shell-migration`).

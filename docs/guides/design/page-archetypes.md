@@ -44,26 +44,26 @@ Every route declares its mode as part of its page archetype — never ad hoc.
    anatomy ledger (`.github/page-inventory.json` shell/measure/gutter/header) is the machine
    contract; drift leaders converge in the S2 wave order (D5).
 
-### Mode / page mapping (epics 25–40)
+### Mode / page mapping (epics 27–49; re-measured 2026-12-16)
 
-| Page type                                               | Epic(s)            | Mode                  | Archetype  | Key paradigm rules                                                                                              |
-| ------------------------------------------------------- | ------------------ | --------------------- | ---------- | --------------------------------------------------------------------------------------------------------------- |
-| Learn home / dashboard                                  | 26, 40             | **Browse**            | `overview` | expanded rail; value-moment CTA top; card family; one focal point/section                                       |
-| Lists / browse (Library, ContentBrowser)                | 26·28·32·33·40     | **Browse**            | `list`     | expanded rail; preview rows; row→Focus; density to consumer max                                                 |
-| Review session                                          | North Star         | **Focus**             | `detail`   | collapsed rail; completion CTA; flat cards (§4.1); fixed shell                                                  |
-| Quiz                                                    | 26, 28             | **Focus**             | `detail`   | same skeleton as Review (consistency by archetype)                                                              |
-| Chat / assistant                                        | 30, 31             | **Focus**             | `detail` * | collapsed rail; fixed shell + inner scroll; anchored composer; live region (4.1.3); one CTA = send              |
-| HSK exam                                                | 37                 | **Focus**             | `detail` * | most chrome-recessed; timer in top bar; dense scan; 2.2.1 timing                                                |
-| Speaking / ASR                                          | 36                 | **Focus**             | `detail` * | full-bleed; media controls; non-color feedback (1.4.1)                                                          |
-| Lexical detail (character/word/radical/chengyu/grammar) | 28·32·33           | **Browse** (peek)     | —          | a navigator, not a session: a cross-page right-edge SHEET in the popover layer, never a route (ADR-014)         |
-| Goal router (track selection wizard)                    | 30                 | **Focus**             | `wizard`   | collapsed rail; step position = Progress + text (`Step N of 4`); one step visible at a time; no spine `Stepper` |
-| Settings / account                                      | 25/39 shell family | **Browse** (settings) | `settings` | expanded rail; standard settings anatomy; one primary per section                                               |
-| Auth                                                    | 25/39 shell family | neither (exception)   | `auth`     | no rail; centered single-column; one CTA                                                                        |
+| Page type                                               | Epic(s)                             | Mode                  | Archetype  | Key paradigm rules                                                                                                                                              |
+| ------------------------------------------------------- | ----------------------------------- | --------------------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Learn home / dashboard                                  | 35, 38, 44 (existing DashboardPage) | **Browse**            | `overview` | expanded rail; value-moment CTA top; card family; one focal point/section                                                                                       |
+| Lists / browse (Library, ContentBrowser)                | existing (26, shipped); 39·44·40    | **Browse**            | `list`     | expanded rail; preview rows; row→Focus; density to consumer max                                                                                                 |
+| Review session                                          | North Star                          | **Focus**             | `detail`   | collapsed rail; completion CTA; flat cards (§4.1); fixed shell                                                                                                  |
+| Quiz                                                    | 26 (27 is `UI: none`)               | **Focus**             | `detail`   | same skeleton as Review (consistency by archetype)                                                                                                              |
+| Chat / assistant                                        | 42, 43                              | **Focus**             | `detail` * | collapsed rail; fixed shell + inner scroll; anchored composer; live region (4.1.3); one CTA = send                                                              |
+| HSK exam                                                | 46                                  | **Focus**             | `detail` * | most chrome-recessed; timer in top bar; dense scan; 2.2.1 timing                                                                                                |
+| Speaking / ASR                                          | 31                                  | **Focus**             | `detail` * | full-bleed; media controls; non-color feedback (1.4.1)                                                                                                          |
+| Lexical detail (character/word/radical/chengyu/grammar) | 39 (reader popover; existing sheet) | **Browse** (peek)     | —          | a navigator, not a session: a cross-page right-edge SHEET in the popover layer, never a route (ADR-014)                                                         |
+| Goal router (track selection wizard)                    | 30                                  | **Focus**             | `wizard`   | collapsed rail; step position = Progress + text (`Step N of 4`); one step visible at a time; the spine `Stepper` is not used (design choice, not an export gap) |
+| Settings / account                                      | 25 (shipped); 37, 49                | **Browse** (settings) | `settings` | expanded rail; standard settings anatomy; one primary per section                                                                                               |
+| Auth                                                    | 25 (shipped)                        | neither (exception)   | `auth`     | no rail; centered single-column; one CTA                                                                                                                        |
 
 \* Chat, the HSK exam and speaking/ASR were `focus-chat` / `focus-timed` / `focus-media`; those names
-are RETIRED (spine `registry/renames.md`) and they are all `detail` with a different body. The seven
-remaining spine archetypes (`create-edit`, `search`, `profile`, `notifications`, `reports`, `empty`,
-`not-found`) have no PinyinPal page mapped yet — see the library below.
+are RETIRED (spine `registry/renames.md`) and they are all `detail` with a different body. The six
+remaining spine archetypes (`create-edit`, `search`, `profile`, `notifications`, `empty`, `not-found`)
+have no PinyinPal page mapped yet — see the library below (`reports` is mapped: see its block).
 
 **The paper surface is a register, not a mode, and not an archetype.** ADR-011 decision 4 makes the
 register per-archetype: the dark instrument surface carries data, wayfinding and tasks; the **paper
@@ -97,8 +97,8 @@ per page. Never add a `--page-measure-*` name spine's registry lacks.
 ```yaml
 archetype: overview
 mode: browse
-epics: [26, 40]
-pages: Learn home / dashboard
+epics: [35, 38, 44]
+pages: Learn home / dashboard (existing DashboardPage)
 chrome:
   rail: expanded
   top-bar: standard
@@ -127,7 +127,7 @@ a11y:
   - one h1; sections use h2; never skip levels
   - visible focus-visible ring on every interactive element (WCAG 2.4.11)
   - guest CTA announced; no color-only states
-golden-template: Learn home exemplar story (epic 26 first page — the guest-lane value surface)
+golden-template: existing DashboardPage (shipped) — no 27–49 epic owns a new Learn home (the S-04/S-08 queue homes are deferred)
 generation: "pick archetype → per-epic design spec (archetype: overview) → Step 1 story on the host page container → user preview gate → Step 2"
 ```
 
@@ -138,7 +138,7 @@ generation: "pick archetype → per-epic design spec (archetype: overview) → S
 ```yaml
 archetype: list
 mode: browse
-epics: [26, 28, 32, 33, 40]
+epics: [26, 39, 44, 40]
 pages: Library, ContentBrowser (words / characters / radicals / grammar / chengyu / readers)
 chrome:
   rail: expanded
@@ -179,7 +179,7 @@ generation: "pick archetype → per-epic design spec (archetype: list) → Step 
 ```yaml
 archetype: detail
 mode: focus
-epics: [26, 28] + North Star Review
+epics: [26] + North Star Review (27 is `UI: none`)
 pages: Review session, Quiz (all modes), Lexical session (character/word/radical/chengyu/grammar detail)
 chrome:
   rail: collapsed (icon rail)
@@ -227,7 +227,7 @@ a registered or `pageChrome`-declared `/learn/hub` route (`session-route`).
 ```yaml
 archetype: settings
 mode: browse (settings)
-epics: [25, 39] shell family
+epics: [25, 37, 49]
 pages: Settings, Profile, account surfaces
 chrome:
   rail: expanded
@@ -255,7 +255,7 @@ a11y:
   - every input has a visible label or aria-label
   - focus order/trap correct in any Modal/Dropdown (2.4.3)
   - error messages linked to inputs (aria-describedby)
-golden-template: settings/account exemplar (epic 25/39 shell family)
+golden-template: existing settings/account exemplar (shipped, 25); 37 and 49 add surfaces
 generation: "pick archetype → per-epic design spec (archetype: settings) → Step 1 story → user preview gate → Step 2"
 ```
 
@@ -267,7 +267,7 @@ name did not change.
 ```yaml
 archetype: auth
 mode: exception (neither Browse nor Focus)
-epics: [25, 39] shell family
+epics: [25]
 pages: Login, Register
 chrome:
   rail: none
@@ -292,7 +292,8 @@ composition-map:
   submit: Button variant="primary"
   links: TextLink
   error: inline error linked to inputs (aria-describedby)
-states: [loading (submitting), empty, error (invalid credentials + inline), disabled (invalid form), edge]
+states:
+  [loading (submitting), empty, error (invalid credentials + inline), disabled (invalid form), edge]
 density: consumer-comfortable; single column
 a11y:
   - form labels + aria-describedby error association
@@ -388,7 +389,7 @@ generation: "pick archetype → per-epic design spec (archetype: search) → Ste
 ```yaml
 archetype: profile
 mode: browse
-epics: [25, 39] shell family
+epics: [25]
 pages: ProfilePage (today a `settings` placeholder - re-classify it to `profile` when the real
   identity + activity surface is built)
 chrome:
@@ -464,8 +465,8 @@ generation: "pick archetype → per-epic design spec (archetype: notifications) 
 ```yaml
 archetype: reports
 mode: browse
-epics: []
-pages: none yet - ProgressPage stays `settings` until it grows a real reporting surface
+epics: [40, 41, 46, 47]
+pages: /learn/foundations/reference (existing, `reports`); 40 readiness diagnostic, 41 carryover summary, 47 metrics surface, 46 exam results
 chrome:
   rail: expanded
   top-bar: standard
@@ -570,7 +571,7 @@ generation: "pick archetype → per-epic design spec (archetype: not-found) → 
 ```yaml
 archetype: wizard
 mode: focus
-epics: [30]
+epics: [30, 36]
 pages: /learn/goal-router (GoalRouterPage — first wizard consumer; `conforms` in `.github/page-inventory.json`)
 chrome:
   rail: collapsed (icon rail)
@@ -620,7 +621,7 @@ archetype: focus-chat
 retired: true
 maps-to: detail
 mode: focus
-epics: [30, 31]
+epics: [42, 43]
 pages: Chat / assistant
 chrome:
   rail: collapsed (icon rail)
@@ -650,7 +651,7 @@ a11y:
   - live region (4.1.3) announcing new messages/status
   - focus management on composer; aria-label on icon-only send
   - contrast on message text; 320px reflow, no horizontal scroll
-golden-template: first assistant page exemplar (epic 30)
+golden-template: first assistant page exemplar (epic 42)
 generation: "pick archetype → per-epic design spec (archetype: focus-chat) → Step 1 story → user preview gate → Step 2"
 ```
 
@@ -664,7 +665,7 @@ archetype: focus-timed
 retired: true
 maps-to: detail
 mode: focus
-epics: [37]
+epics: [46]
 pages: HSK exam
 chrome:
   rail: collapsed (icon rail) — most chrome-recessed surface
@@ -693,7 +694,7 @@ a11y:
   - timing adjustable/pausable where possible (WCAG 2.2.1)
   - non-color feedback for correct/incorrect (1.4.1)
   - visible focus-visible ring; keyboard navigation across the scan grid
-golden-template: first exam page exemplar (epic 37)
+golden-template: first exam page exemplar (epic 46)
 generation: "pick archetype → per-epic design spec (archetype: focus-timed) → Step 1 story → user preview gate → Step 2"
 ```
 
@@ -707,7 +708,7 @@ archetype: focus-media
 retired: true
 maps-to: detail
 mode: focus
-epics: [36]
+epics: [31]
 pages: Speaking / ASR, stroke/media surfaces
 chrome:
   rail: collapsed (icon rail)
@@ -743,7 +744,7 @@ a11y:
   - non-color feedback for ASR/score indication (1.4.1)
   - touch targets ≥28px (--size-touch, 2.5.8)
   - live region for ASR status; keyboard-reachable media controls
-golden-template: first ASR page exemplar (epic 36)
+golden-template: first ASR page exemplar (epic 31)
 generation: "pick archetype → per-epic design spec (archetype: focus-media) → Step 1 story → user preview gate → Step 2"
 ```
 

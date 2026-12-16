@@ -23,10 +23,12 @@ surfaces are behind flags, and a bad cohort can be rolled back without a deploy.
 - **End-to-end suite** across the whole chain: router → tone gate → both loops → writing → reader →
   pivot → bridge, covering the CR and PS criteria and the four skill dimensions; plus the
   guarded-route matrix test (every admin route rejects a Learner token — F-05).
-- **Feature flags** for the pivot, the bridge, the writing surface and the guardrail nudges — server-side
-  store, per-learner override, **evaluated at the API/router** (enforcement is server-side; a client
-  flag is not enforcement), and **telemetry is non-blocking** (async, never fails or slows a request)
-  — ADR-06, F-15, recorded 2026-12-16.
+- **Feature flags** for the pivot, the bridge, the writing surface and the guardrail nudges —
+  **evaluated at the API/router** (enforcement is server-side; a client flag is not enforcement), and
+  **telemetry is non-blocking** (async, never fails or slows a request) — ADR-06, F-15, recorded
+  2026-12-16. The server-side flag store is Epic 34's (`epic-34.md:14`; OI-6
+  `open-items-oi-1-10.md:59`) — clause 4, recorded 2026-12-16: one owner per contract; 48 owns the
+  release flag keys, the cohort/override and the API/router evaluation, never a second store.
 - **Launch gates VER-01..VER-04 (F-06, recorded 2026-12-16):** **VER-01** staging UAT with a Mandarin
   tutor and beta learners on HSK 1-2 alignment, prompt quality and audio pacing; **VER-02** carryover
   accuracy and lag-threshold audit — the S-11 carryover maths and the Week-4 / Month-4 pivot telemetry
@@ -36,10 +38,17 @@ surfaces are behind flags, and a bad cohort can be rolled back without a deploy.
   latency check; **VER-04** the gated rollout (below) and rollback drill.
 - **Gated rollout:** 10% → 50% → 100% with the retention and churn baselines from 47 as the stop signal.
 - **Rollback drill:** revert a flag and confirm the product returns to the prior state without data loss;
-  a **1-click rollback runbook** is committed in the repo (F-13, recorded 2026-12-16).
-- **Staging data hygiene (F-07, recorded 2026-12-16):** the staging seed carries **zero raw PII**;
-  `UserAccount.encrypted_pii_profile` is stored separately from the pseudonymous `user_id` (the rule
-  is owned by Epic 27), asserted at staging seed time.
+  a **1-click rollback runbook** is committed in the repo (F-13, recorded 2026-12-16), in
+  `docs/guides/operations/deployment.md` §Rollback (`:425`) — the repo retired the two-layer runbook
+  and `docs/runbooks/backend-rollback.md` on 2026-08-25 (`:446`); this drill supersedes that note's
+  "no rehearsal" stance (recorded 2026-12-16).
+- **Staging data hygiene (F-07, recorded 2026-12-16):** the staging seed carries **zero raw PII**,
+  asserted at staging seed time. _(Premise corrected 2026-12-16, clause 3: the tree has no
+  `UserAccount` model and no `encrypted_pii_profile` column — `User` is `id`, `email`,
+  `passwordHash`, `displayName` (`apps/backend/prisma/schema.prisma:9-22`) and has no `role` column
+  either, and Epic 27 closed without the F-07 split. The additive `User.role` +
+  `User.encrypted_pii_profile` columns are this epic's own first-story seam; the staging assertion is
+  written against them.)_
 - **UAT** with a Mandarin tutor and beta learners on HSK 1-2 alignment, prompt quality and audio pacing.
 
 **Boundary — NON-GOALS (OUT):** an admin console; tutor portal; multi-tenant or SSO; a second
@@ -63,16 +72,17 @@ environment tier; 60 fps stroke validation (post-v1).
 7. **VER-03 (F-06):** the route-level RBAC isolation check (no S-12B screen), the API rate-limit check
    and the audio CDN/cache latency check pass and are recorded.
 8. **Staging assertion (F-07):** the staging seed test asserts zero raw PII in staging and that
-   `encrypted_pii_profile` is separate from the pseudonymous `user_id`.
+   `User.encrypted_pii_profile` is separate from the pseudonymous `User.id` (premise corrected
+   2026-12-16, clause 3: the column is not in the tree and Epic 27 is closed, so 48 lands it).
 9. **ADR-06 clauses (F-15):** a test proves flags are evaluated at the API/router (a client-side flag
    change does not unlock a surface) and that telemetry writes are non-blocking (a slow or failing
    telemetry sink does not fail or slow the request).
 
 **UI scope:** `UI: none new — the ErrorBoundary and consent banner come from 33.` _(Premise correction 2026-12-15: "39" was old-numbering residue — old 39 → new 33 (Observability & Production Hardening), which owns the ErrorBoundary and consent banner; see [Old to new](../epics-25-49.md#old-to-new).)_
 
-**Dependencies:** needs 31-47 complete (35-47 plus the re-sliced gate stories now owned by 31), and 32 plus 33 shipped. **Blocks:** launch — **the only declared release gate** in epics 27-49. _(Updated 2026-12-16: 31 named — it took the moved 29-3/29-5/29-6.)_
+**Dependencies:** needs 31-47 complete — **32 and 33 included** (closure clause 1's sole declared exception: the release gate assembles 31–47). **Blocks:** launch — **the only declared release gate** in epics 27-49. _(Updated 2026-12-16: wording aligned to clause 1 — "assembles 31–47 (32/33 included)"; 31 named — it took the moved 29-3/29-5/29-6.)_
 
-**Close criteria:** E2E evidence, the rollback drill record, the **rollback runbook committed** in the repo (F-13), the RBAC matrix, the UAT record, the VER-02 / VER-03 records, the staging PII assertion, and Tier 1 + Tier 2 green on both apps.
+**Close criteria:** E2E evidence, the rollback drill record, the **rollback runbook committed** in the repo (F-13), the RBAC matrix, the UAT record, the VER-02 / VER-03 records, the staging PII assertion, the goal-router `docs/design.md` + design-gate browser capture (Incoming from Epic 30), and Tier 1 + Tier 2 green on both apps.
 
 ## Incoming from Epic 30 (recorded 2026-12-16)
 
@@ -81,7 +91,73 @@ environment tier; 60 fps stroke validation (post-v1).
   captured at Epic 30 close, recorded as a known limitation) and the missing
   `apps/frontend/src/features/goal-router/docs/design.md` (docs debt; the design spec carries the
   design record) — were assigned to this epic (Epic 30's `## Planning reconciliation`, recorded
-  2026-12-15).
+  2026-12-15). Both are 48's own deliverables (clause 1): the route exists
+  (`apps/frontend/src/router/LearnRoutes.tsx:54`) and the file is absent from the feature folder;
+  they are captured/written inside 48's stories and listed in its close criteria (recorded
+  2026-12-16).
+
+## BR pre-answers (resolved from research/docs, recorded 2026-12-16)
+
+- **What are VER-01..04?** VER-01 staging UAT & pedagogical sign-off (external Mandarin tutor + beta
+  learners: HSK 1–2 alignment, 15-min speaking prompts, Fast Casual audio pacing); VER-02 carryover
+  accuracy & lag-threshold audit (S-11 maths + Week-4 / Month-4 pivot telemetry over simulated
+  16-week histories); VER-03 load, security & RBAC penetration check (S-12B isolation, audio CDN
+  caching latency, API rate-limiting); VER-04 gated production launch & rollback drill (10 → 50 →
+  100% against CR, PS and Month 3–4 baselines). → research Sprint Backlog tracker `STAGE6_ITEMS`
+  (dual-path requirements checklist §Launch gates).
+- **RBAC scope?** Two v1 roles — Learner, Admin (Tutor reserved in `UserAccount.role` for Mid-Size);
+  deny-by-default; separation at the API boundary `/bridge/*` vs `/admin/*`; `/admin/curriculum/`,
+  `/admin/flags/`, `/admin/telemetry/*` require `role == 'admin'`; Admin edits tags and flag
+  cohorts, with zero API surface to read decrypted PII or mutate personal SRS. → research Stage 4
+  Access Control §2–§3.2; MVP-14.
+- **Audit log?** "Every FeatureFlag toggle or LanguageItem tag update records `updated_by_admin_id`
+  and a timestamp" (research Stage 4 Access Control §3.2); MVP-14 adds carryover-weight changes to
+  the same immutable trail.
+- **Flags, keys and store?** `FeatureFlag` = `flag_key`, `is_enabled`, `rollout_cohort`,
+  `updated_by_admin_id`; the pack's keys are `month4_pivot_enabled`, `path_switcher_enabled`, and
+  MVP-17 names flags for pivot, bridge and guardrail nudges (no research key for the writing
+  surface). Store owner is Epic 34 (`epic-34.md:14`, OI-6 `open-items-oi-1-10.md:59`). → research
+  Stage 4 Unified Schema §5.2.
+- **Rollout + rollback mechanics?** Flags deploy disabled or scoped to internal QA/pilot cohorts;
+  rollback = toggle the offending flag off (zero-downtime behavioural rollback) or CD rollback to the
+  prior immutable container artifact, "rehearsed in staging prior to launch". → research Stage 4
+  IaC §5.1; ADR-06 (flag evaluation at API/router, async telemetry).
+- **Where does the runbook live?** `docs/guides/operations/deployment.md` §Rollback (`:425`);
+  `docs/runbooks/` does not exist (retired 2026-08-25, `:446`). The repo's "no rehearsal" note is
+  superseded by VER-04's drill (Boundary correction).
+- **What do the load/rate-limit/audio checks run against?** `express-rate-limit` configs
+  (`apps/backend/src/nest/rate-limit.config.ts`), artillery harness
+  (`apps/backend/scripts/loadTest.yml`), GCS audio signed URLs + `AudioPathCache`
+  (`apps/backend/src/modules/audio/services/`). No CDN exists in the tree — the check measures the
+  existing signed-URL/cache path.
+- **Is there a `UserAccount.encrypted_pii_profile`?** No — `User` is `id`, `email`, `passwordHash`,
+  `displayName` (`apps/backend/prisma/schema.prisma:9-22`), no `role` column; the seed uses
+  `test@example.com` / `demo@example.com` (`apps/backend/prisma/seed.ts:500-516`). 48 lands the
+  columns (Boundary correction, clause 3).
+- **MVP-16's "mobile touch targets; zero P0/P1 defects"?** Touch targets ≥44×44px
+  (`docs/guides/design/design-reasoning.md:389`); the P0/P1 count is recorded on the UAT record.
+- **Does 48's dependency line match clause 1?** Yes after alignment — clause 1: "sole declared
+  exception: Epic 48 (release readiness) assembles 31–47 (32/33 included)". No other epic claims
+  the exception; the others only say "48 is the release gate".
+- **Does anything else depend on 48's own deliverables?** No — 48 is last in the closing order; 47
+  feeds its stop signal and 33 its ErrorBoundary/consent banner.
+
+**Owner-only decisions:**
+
+- **Who is the external Mandarin tutor + beta learners for VER-01, and when?** Recommended default:
+  owner names one tutor and 3–5 beta learners; if none by BR, record an owner-run UAT and hold the
+  tutor sign-off as the 10% launch precondition.
+- **Numeric rollout stop signal (10% → 50% → 100%)?** Recommended default: hard stop on any failed
+  CR/PS compliance row; hold at 50% if the cohort's week-1 retention is below the recorded baseline;
+  the floor itself is the owner's call (research gives no benchmark).
+- **Cohort percentage or per-learner override?** Research has `rollout_cohort` only. Recommended
+  default: cohort percentage for the rollout plus a named QA/UAT allow-list of learners.
+- **Does an Admin role exist at launch, and who holds it?** Recommended default: yes — one
+  seed-provisioned owner/admin account, no self-registration, no console UI (C9).
+- **CDN for audio before VER-03?** Recommended default: no — test the existing signed-URL/cache
+  path; a CDN is a post-v1 cost decision.
+- **Keep the F-07 PII split or narrow the staging assertion?** Recommended default: 48's first
+  migration lands `User.role` + `User.encrypted_pii_profile`; the staging test fails on any raw PII.
 
 ---
 
