@@ -11,9 +11,8 @@ type: guide
 **Purpose:** Step-by-step development workflow: design, plan, implement, test, review  
 **Audience:** Developers executing epics and stories
 
-> ⚠️ **Canonical gate definitions live elsewhere.** The canonical two-tier gate tables live in the
-> `quality-gates-tier-1` and `quality-gates-tier-2` skills — this file is a human-friendly checklist
-> only; do not cite it for gate definitions.
+> ⚠️ **Canonical gate definitions live elsewhere.** The canonical gate table lives in the `quality-gates`
+> skill — this file is a human-friendly checklist only; do not cite it for gate definitions.
 
 **Priority Legend:**
 
@@ -137,16 +136,22 @@ See [Infrastructure Setup Guide](../operations/infrastructure.md) for complete w
 
 **Code changes that require documentation updates:**
 
-| Code Change                      | Documentation Required                                                                             |
-| -------------------------------- | -------------------------------------------------------------------------------------------------- |
-| **API endpoint added/modified**  | Update `apps/backend/docs/api-spec.md`, story/epic implementation docs                             |
-| **State shape changed**          | Update feature `design.md`, state diagrams, affected story docs                                    |
-| **CSV structure changed**        | Update CSV format docs, [Frontend Conventions](../conventions/frontend.md#project-structure)       |
-| **New public component/hook**    | Add file header comment (use [file-summary-template.md](../../templates/file-summary-template.md)) |
-| **Routing changes**              | Update [architecture.md](../../architecture.md), feature routing docs                              |
-| **Authentication flow modified** | Update [Backend Development Guide](../setup/backend-development.md), security docs                 |
-| **New dependency added**         | Update [tooling-standards.md](../setup/tooling-standards.md), package alignment table              |
-| **Breaking changes**             | See [Breaking Changes Protocol](#breaking-changes-protocol) below                                  |
+| Code Change                      | Documentation Required                                                                       |
+| -------------------------------- | -------------------------------------------------------------------------------------------- |
+| **API endpoint added/modified**  | Update `apps/backend/docs/api-spec.md`, story/epic implementation docs                       |
+| **State shape changed**          | Update feature `design.md`, state diagrams, affected story docs                              |
+| **CSV structure changed**        | Update CSV format docs, [Frontend Conventions](../conventions/frontend.md#project-structure) |
+| **New public component/hook**    | Add a 3-line file header (see the file-header convention below)                              |
+| **Routing changes**              | Update [architecture.md](../../architecture.md), feature routing docs                        |
+| **Authentication flow modified** | Update [Backend Development Guide](../setup/backend-development.md), security docs           |
+| **New dependency added**         | Update [tooling-standards.md](../setup/tooling-standards.md), package alignment table        |
+| **Breaking changes**             | See [Breaking Changes Protocol](#breaking-changes-protocol) below                            |
+
+**File-header convention** (public components, hooks and services — three lines, no template):
+
+- line 1: what the file does
+- line 2: its public exports
+- line 3: who consumes it, or where it is used
 
 ### Breaking Changes Protocol
 
@@ -200,7 +205,7 @@ See [Infrastructure Setup Guide](../operations/infrastructure.md) for complete w
 
 ## Commit Message Convention
 
-- [ ] All commits use Conventional Commits format ([Git Convention](../conventions/git.md#commit-message-conventions))
+- [ ] All commits use Conventional Commits format ([Git Convention](../conventions/git.md#commit-messages))
 - [ ] Automated checks/code reviews enforce commit message compliance
 - [ ] Always reference this requirement in documentation, PR templates, and commit requests
 
@@ -211,8 +216,8 @@ See [Infrastructure Setup Guide](../operations/infrastructure.md) for complete w
 For standardized AI workflow steps, automation protocol, and structured prompt format, see:
 
 - **Primary**: `.github/copilot-instructions.md` (always loaded) for the binding rules and the routing
-  table, then the `workflow` skill and its phase skills for the lifecycle steps and the
-  `quality-gates-tier-1` / `-tier-2` skills for the canonical gate tables
+  table, then the `epic-plan`, `epic-build`, `epic-close` and `ship-pr` skills for the lifecycle steps
+  and the `quality-gates` skill for the canonical gate table
 - **Prompt Catalog**: `docs/automation/structured-ai-prompts.md` for detailed prompt examples
 
 ---

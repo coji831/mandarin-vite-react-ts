@@ -148,7 +148,7 @@ Ready-to-use structured prompts for full epic/story workflows. Each prompt refer
   - Design docs: src/features/<feature>/docs/design.md (if feature logic changed)
   - Architecture: docs/architecture.md (if cross-cutting changes)
   - API specs: api/api-spec.md or local-backend/docs/api-spec.md (if endpoints/contracts changed)
-  - File headers: docs/templates/file-summary-template.md format for public API changes
+  - File headers: the 3-line file-header convention in docs/guides/operations/workflow.md for public API changes
   - Last Update: Update date fields in both BR and implementation docs
 [OUTPUT]: Updated documentation files with status progress, decisions, data shape changes, performance notes
 [CONSTRAINTS]: Mark progressed AC in story BR (leave unchecked until fully validated); ensure BR ↔ implementation alignment

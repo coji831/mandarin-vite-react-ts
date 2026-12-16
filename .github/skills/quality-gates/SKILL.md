@@ -1,16 +1,37 @@
 ---
-name: quality-gates-tier-2
-description: "Tier 2 quality gates: the thirteen pre-merge, story-close and epic-close gates with their commands, scope and what each counts, plus the notes that decide when a red result is pre-existing debt. Read when closing a story or epic, or preparing to merge."
+name: quality-gates
+description: "Tier 1 and Tier 2 quality gates: the numbered gate table every code change, story close, epic close and merge runs, each gate's scope and what it counts, and the notes that decide when a red result is pre-existing debt. Read before a commit, a close or a merge, or when a change needs its gates named."
 user-invocable: true
 ---
 
-# Tier 2 — pre-merge, story close, epic close
+# Quality gates
 
-Tier 1 (`quality-gates-tier-1`) runs on every change; these run at a close and at merge. **A gate appears
-in exactly one place**, and nowhere else: any other doc points here or shows the command verbatim. No doc
-defines its own gate set. Row numbers are permanent; a new gate takes the next free one.
+The canonical gate table. Tier 1 (rows 1-5, 21) runs on every change; Tier 2 (rows 6-20) runs at a story
+close, an epic close and a merge. **A gate appears in exactly one place**, and nowhere else: any other doc
+points here or shows the command verbatim. No doc defines its own gate set. Row numbers are permanent; a
+new gate takes the next free one.
 
-## The table
+## Tier 1 — every code change
+
+| # | Gate | Command | Scope | Measures |
+| --- | --- | --- | --- | --- |
+| 1 | Format | `npm run format` / `npm run format:check` | both | matched files from the format globs; none printed |
+| 2 | Lint | `npm run lint` (0 errors) | both | linted files across both workspaces; none printed |
+| 3 | CSS lint | `npm run lint:css --workspace=@mandarin/frontend` | frontend | linted stylesheets from the `src/**/*.css` glob; none printed |
+| 4 | Type-check + build | `npm run build` | both | workspace builds from the package.json workspaces list; none printed |
+| 5 | Tests, changed scope | `npm test` | both | changed-scope tests from the non-storybook frontend and backend vitest projects |
+| 21 | Commit message | `npm run check:commit-message` | both | non-merge commits in <merge-base(main, HEAD)>..HEAD: type, scope, description and the 72-character subject limit |
+
+Notes that cost a run when missed:
+
+- **`npm run build` IS the frontend type-check**; `tsc -b` covers the whole `src` graph.
+- **`npm test` is `vitest run --changed`**: changed-scope only, and can pass with zero tests; `test:full` is the real suite.
+- **Gate 21 reads git history, not the working tree**; an empty range passes.
+- **Two fast paths, neither a substitute.** `format:check:changed` runs gate 1 over changed and
+  untracked files (~1 s vs 22 s). `gates:changed` picks gates from changed paths and **fails open**
+  on a manifest, unknown path or unreadable git state. A close still runs the full sweep.
+
+## Tier 2 — pre-merge, story close, epic close
 
 | # | Gate | Command | Scope | Measures |
 | --- | --- | --- | --- | --- |
@@ -31,17 +52,14 @@ defines its own gate set. Row numbers are permanent; a new gate takes the next f
 
 Notes that cost a run when missed:
 
-- **Gate 9 (Design audit) is parked, 2026-12-13.** It passed (`page-anatomy findings: 0 of 665 total`)
-  but it reads `SPINE_ROOT`, defaulting to `C:/CodeProjects/Personal/spine`: it only runs on a machine
-  with a spine checkout, so as a numbered gate it was a local habit wearing a CI row. Parked until spine
-  publishes the audit in a form a consumer can resolve — the way `check:closure` now resolves the two
-  installed stylesheets through their `exports`. On demand it still works: `spine-foundation.yml` is
-  dispatch-only for exactly that.
-- **`check:reflow` was deleted, 2026-12-13.** Its selector read a `story` field that
-  `.github/page-inventory.json` has never carried (20 entries, 0 with `story`), so it printed
-  `0 selected` and could not measure. It had been pinned dead rather than fixed. The WCAG 1.4.10
-  requirement stays in `docs/guides/design/page-archetypes.md`; the assertion left with the gate, and
-  reviving it needs a served measurement source, not a ledger edit.
+- **Gate 9 (Design audit) is parked, 2026-12-13.** It reads `SPINE_ROOT` (default
+  `C:/CodeProjects/Personal/spine`), so it ran only on a machine with a spine checkout;
+  `spine-foundation.yml` is dispatch-only for it. Its foundation subset exits 0 (`page-anatomy findings:
+  0 of 665 total`, measured 2026-11-01 and 2026-12-13); the unfiltered `--full` run is a
+  pinned-baseline measurement, not a gate (`269 error(s), 396 warning(s)`).
+- **`check:reflow` was deleted, 2026-12-13.** Its selector read a `story` field `.github/page-inventory.json`
+  never carried, so it measured 0 of 0. The WCAG 1.4.10 requirement stays in
+  `docs/guides/design/page-archetypes.md`; reviving it needs a served measurement source, not a ledger edit.
 - **One script is deliberately NOT a gate.** `check:token-values` needs `--before <rev>`: it proves a
   migration moved a name without moving its value, which is one change's question, not every close. Run
   it in that change. `check:gate-liveness` is an on-demand audit, not a gate — run it after adding a
@@ -50,22 +68,13 @@ Notes that cost a run when missed:
   always-on layer or any representative path exceeds its ceiling in `.github/agent-surface.json`, and it
   prints the full table either way. A new instruction with a broad `applyTo` is a finding on the next run.
   The ceilings are a ratchet: lower one in the commit that earns it, never raise one to make room.
-- **Gate 9's foundation measurement, kept as a record** (measured 2026-11-01 and again 2026-12-13):
-  `design-audit:foundation` filters spine's audit to the page-anatomy, mode/chrome and session/route laws
-  and exits 0 — `page-anatomy findings: 0 of 665 total`. The unfiltered `--full` run
-  (`npm run design-audit`) is a **pinned-baseline measurement, not a gate**: it exits 1 at
-  `269 error(s), 396 warning(s) in 665 finding(s)` against a floor of 249/436/685.
-- **`check:system-map` is known-red and deferred to the epic-status work (owner decision, 2026-12-13).** It
-  reports `docs/README.md` and `docs/coverage.md` stale, and `npm run generate:system-map` emits **155 lines of
-  status flips** (`ratified` → `review`, `active` → `review`, …) with **no** drift from code or docs — measured
-  by emitting and diffing, then reverting. That is a status-derivation question owned by the epic records, so
-  it is fixed there, not here. Do not green it by accepting the status changes, and do not read the red as
-  drift from your change: emitting and diffing is how you tell the two apart.
-- **Which gates run automatically is a decision, not an oversight (owner, 2026-12-13).** Only gates 1-6 run on
-  push/PR through `ci.yml`. The rest are deliberately off — `design-gates`, `rule-budget`, `storybook-checks`
-  and `frontend-audit` workflows are dispatch-only, and `closure`, `solar-parity`, `spine-parity`, `doc-links`
-  and the content validators are run by hand. Run the ones your change touches; do not "fix" this by wiring
-  them all into CI, which is how the gate surface grew past what anyone ran.
+- **`check:system-map` is known-red on the epic-status work (owner decision, 2026-12-13):** it reports
+  `docs/README.md` and `docs/coverage.md` stale, and emitting adds 155 status flips with no drift from code
+  or docs. Emit-and-diff tells stale status from drift; the fix belongs in the epic records, not here.
+- **Which gates run automatically is a decision (owner, 2026-12-13).** Only gates 1-6 run on push/PR through
+  `ci.yml`. The rest are dispatch-only (`design-gates`, `rule-budget`, `storybook-checks`, `frontend-audit`)
+  or run by hand (`closure`, `solar-parity`, `spine-parity`, `doc-links`, the content validators). Run the
+  ones your change touches; do not wire them all into CI.
 - **`check:doc-links` is a ratchet, not a chase to zero.** Debt is pinned by identity (`file` + `target`) in
   `.github/doc-links-baseline.json`. A break not in the baseline is red and named on its own; a pinned entry
   that no longer breaks is red and asks you to lower it. Re-pin deliberately with
@@ -79,5 +88,3 @@ Notes that cost a run when missed:
   and duration. Measured 2026-11-01: the wrapper is ~540 ms per call, so the 13 cheap commands take **16.2 s
   one by one against 9.3 s**, gates unchanged. `npm run gates:changed` narrows the set first. Optimization,
   **never a substitute**: a close still runs them all.
-
-Rows 1-5 and 21, and their notes, are in `quality-gates-tier-1`.

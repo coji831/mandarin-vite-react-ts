@@ -8,9 +8,9 @@ user-invocable: true
 
 Four files move together, or the gate is unrunnable.
 
-1. **The row** goes in the tier skill that owns it — `quality-gates-tier-1` for a per-change gate,
-   `quality-gates-tier-2` for a pre-merge or close one. **Take the next free number; never renumber.** The
-   number is what `check:solar-parity` reads and three workflows cite.
+1. **The row** goes in `quality-gates` — the Tier 1 heading for a per-change gate, the Tier 2 heading for
+   a pre-merge or close one. **Take the next free number; never renumber.** The number is what
+   `check:solar-parity` reads and three workflows cite.
 2. **Fill the `Measures` cell.** A row that says what it checks but not what it counts cannot be audited or
    probed, and `check:gate-liveness` fails an empty cell.
 3. **The npm script**, at the root or in the workspace its `--workspace=` names. A row naming a script that
@@ -22,5 +22,5 @@ Four files move together, or the gate is unrunnable.
    itself.
 6. **Show it red once**, on the defect it exists to catch. A gate that has never failed is not a gate.
 
-`scripts/lib/gate-table.mjs` is the one reader: `GATE_TABLES` names both skill files in row order. A
-third source is an edit to that constant, not a second parse.
+`scripts/lib/gate-table.mjs` is the one reader: `GATE_TABLES` names the skill file in row order. A
+second source is an edit to that constant, not a second parse.

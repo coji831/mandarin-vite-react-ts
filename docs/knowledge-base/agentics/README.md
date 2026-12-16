@@ -27,16 +27,19 @@ This section consolidates agent-operation knowledge that was previously scattere
 
 These existing guides are **actionable references** (not deep-dives) that agents should read during implementation:
 
-| Resource                                                    | Type         | Purpose                                                                                   |
-| ----------------------------------------------------------- | ------------ | ----------------------------------------------------------------------------------------- |
-| `docs/guides/design/design-reasoning.md`                    | Action guide | Design philosophy + token change procedure                                                |
-| `docs/guides/operations/workflow.md`                        | Action guide | Human-friendly epic/story workflow checklist                                              |
-| `docs/guides/operations/review.md`                          | Action guide | Code review checklist                                                                     |
-| `docs/guides/references/review-checklist.md`                | Action guide | Review checklist                                                                          |
-| `.github/copilot-instructions.md`                           | Instructions | Agent operational playbook (TL;DR, rules, etc)                                            |
-| `.github/skills/workflow/SKILL.md`                          | Skill        | Story-level development workflow (phase skills indexed in `.github/skills-registry.json`) |
-| `.github/instructions/uiux-design-protocol.instructions.md` | Instructions | UIUX design protocol (Storybook-first + fundamentals + AI-slop)                           |
-| `.github/skills/frontend-audit/SKILL.md`                    | Skill        | Frontend audit — pre-ship UI checklist (Parts 2–4)                                        |
+| Resource                                                    | Type         | Purpose                                                                                  |
+| ----------------------------------------------------------- | ------------ | ---------------------------------------------------------------------------------------- |
+| `docs/guides/design/design-reasoning.md`                    | Action guide | Design philosophy + token change procedure                                               |
+| `docs/guides/operations/workflow.md`                        | Action guide | Human-friendly epic/story workflow checklist                                             |
+| `docs/guides/references/review-checklist.md`                | Redirect     | Review and close now live in the four phase skills                                       |
+| `.github/copilot-instructions.md`                           | Instructions | Agent operational playbook (TL;DR, rules, etc)                                           |
+| `.github/skills/epic-plan/SKILL.md`                         | Skill        | Plan an epic: scope, pack, story docs (skills indexed in `.github/skills-registry.json`) |
+| `.github/skills/epic-build/SKILL.md`                        | Skill        | Build a story: one commit, Tier 1, the commit gate                                       |
+| `.github/skills/epic-close/SKILL.md`                        | Skill        | Close an epic: surface table, truth-check, Tier 2, archive batch                         |
+| `.github/skills/ship-pr/SKILL.md`                           | Skill        | Ship one PR per epic: template sections, commit-level review, CI green                   |
+| `.github/skills/quality-gates/SKILL.md`                     | Skill        | The one numbered gate table (Tier 1 and Tier 2)                                          |
+| `.github/instructions/uiux-design-protocol.instructions.md` | Instructions | UIUX design protocol (Storybook-first + fundamentals + AI-slop)                          |
+| `.github/skills/frontend-audit/SKILL.md`                    | Skill        | Frontend audit — pre-ship UI checklist (Parts 2–4)                                       |
 
 ## Tooling Reference
 

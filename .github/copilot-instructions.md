@@ -47,13 +47,14 @@ locally is a fork. If spine lacks a token, that is a spine change or an escalati
 
 ## The lifecycle
 
-Eight phases, each with an exit gate. Phases 0-2 precede code, 3-4 repeat per story, 5-6 happen once per
-epic, 7 is a deferred batch. The phase table — what each step produces, its exit gate and the skill that
-owns it — is the `workflow` skill, and `.github/skills-registry.json` indexes every step skill.
+Four phases, each with an exit gate: `epic-plan` (scope, pack, design note) -> `epic-build` (one story,
+one commit) -> `epic-close` (surface table, truth-check, Tier 2) -> `ship-pr` (one PR per epic). One PR
+per epic, one commit per story or step; `.github/skills-registry.json` indexes the skills. Archive is a
+batch runbook in `epic-close`, not a phase.
 
-**Running gates is not optional.** Before a commit, a story close or an epic close, run the gates in
-`quality-gates-tier-1` (every change) and `quality-gates-tier-2` (at a close). A brief quotes the Phase-5
-surface table rather than summarising it, and a carry-forward goes into the receiving epic's own file.
+**Running gates is not optional.** The one gate table is `quality-gates`: Tier 1 (rows 1-5, 21) on every
+change, Tier 2 (rows 6-20) at a close. A brief quotes the surface table in `epic-close` rather than
+summarising it, and a carry-forward goes into the receiving epic's own file.
 
 ## The architecture
 
@@ -73,7 +74,7 @@ Docs pair by name: `docs/business-requirements/epic-<num>-<slug>/README.md` with
 ## Commands
 
 `npm install`, then `npm run dev` (5173) and `npm run dev:backend` (3001). The gates are not repeated here:
-`quality-gates-tier-1` and `quality-gates-tier-2` are the only gate list, and `package.json` has the rest.
+`quality-gates` is the only gate list, and `package.json` has the rest.
 
 ## Where to read next
 
@@ -91,11 +92,11 @@ Each file below carries its own `applyTo` or `description`, so it arrives when i
 - touching the schema or a migration -> `prisma-schema-changes`
 - using a quiz pattern -> `quiz-architecture`
 - reaching for an external DOM library -> `react-external-libs`
-- writing or closing a story or epic -> skill `workflow`, then the phase skill it names, all indexed in
-  `.github/skills-registry.json`
+- planning, building, closing or shipping an epic -> skill `epic-plan`, `epic-build`, `epic-close` or
+  `ship-pr`, all indexed in `.github/skills-registry.json`
 - writing a doc under `docs/` -> `documentation-standards`
 - rendering a user-facing backend error -> `backend-error-messages`
 - auditing before reporting UI code complete -> skill `frontend-audit` (Parts 2-4)
-- auditing the backend or the docs -> skill `backend-audit`, skill `docs-audit`
+- auditing the backend or the docs -> skill `backend-audit`, then the truth-check in `epic-close`
 
 Accessibility is not in that list because `a11y-floor` is unconditional and already loaded.

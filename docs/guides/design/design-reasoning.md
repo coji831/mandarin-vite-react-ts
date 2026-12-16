@@ -22,7 +22,7 @@ audience: agents
 
 ### Token Freeze (standing rule)
 
-**New design tokens are only added via the `DESIGN.md` + `globals.css` + `design-audit` ADR path** (gates #8/#9 in the `quality-gates-tier-2` skill enforce token parity — this makes the rule explicit). Concretely:
+**New design tokens are only added via the `DESIGN.md` + `globals.css` + `design-audit` ADR path** (gates #8/#9 in the `quality-gates` skill enforce token parity — this makes the rule explicit). Concretely:
 
 - A new token must land in **both** `DESIGN.md` (spec) and `apps/frontend/src/styles/globals.css` (CSS var) — parity.
 - It must pass `npx @google/design.md lint DESIGN.md` and `npm run design-audit`.
@@ -53,7 +53,7 @@ audience: agents
 PinyinPal borrows **patterns and principles** from external sources, re-expressed in PinyinPal tokens + registry components through an explicit protocol. Never import code wholesale; import the _why_:
 
 1. **Extract** — state the principle in one sentence, free of the source's visual language (e.g. "the rating decision must cost <1s and one glance").
-2. **Translate** — map it onto `DESIGN.md`/`globals.css` tokens (`--space-*`, `--font-*`, `--color-*`) + registry components (`Button variant='rating-again/good/easy'`, `Card`, `ProgressBar`) — "none invented".
+2. **Translate** — map it onto `DESIGN.md`/`globals.css` tokens (`--space-*`, `--font-*`, `--color-*`) + registry components (`Button variant='rating-again/good/easy'`, `Card`, `Progress`) — "none invented".
 3. **Register + story + test + a11y** — if the pattern needs a new shared component, it takes the exact internal path: `component-registry.json` entry + story + states + tests + a11y.
 4. **Gate** — `design-audit` · `check:registry-stories` · `check:page-inventory` · `test-storybook` · addon-a11y · pre-delivery · user preview. Record the borrow's origin in the design brief's `provenance:` field.
 
@@ -159,7 +159,7 @@ These rules apply to **every** feature, **every** component, **every** screen:
 
 4. **One primary CTA per view.** The user should know instantly what to do next. Don't crowd multiple primary buttons.
 
-5. **No decorative animation.** Animation is for feedback and transition only. Never for ambiance or "delight." Exception: completion celebration on ProgressBar (subtle gradient glow).
+5. **No decorative animation.** Animation is for feedback and transition only. Never for ambiance or "delight." Exception: completion celebration on Progress (subtle gradient glow).
 
 6. **Accessibility is not optional.** All interactive elements need aria-labels or accessible names. Color is never the sole indicator (add text/icon). Focus states must be visible.
 
@@ -248,7 +248,7 @@ These rules apply to **every** feature, **every** component, **every** screen:
 
 | Rule                    | Specification                                               |
 | ----------------------- | ----------------------------------------------------------- |
-| **Progress bar**        | `ProgressBar` shared component — success gradient at 100%   |
+| **Progress bar**        | `Progress` shared component — success gradient at 100%      |
 | **XP display**          | `--color-xp` (#FBBF24) for XP values, `--font-sm` for label |
 | **Pass/fail threshold** | Dynamic per strategy — not hardcoded                        |
 | **Phase gate badge**    | `PhaseGateBadge` component, amber for pass                  |

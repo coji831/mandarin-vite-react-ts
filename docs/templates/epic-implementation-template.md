@@ -88,8 +88,8 @@ GET /api/<endpoint>
 
 ## Epic Close — Documentation Duty
 
-<The Phase 5 surface table in `.github/skills/phase-close-epic/SKILL.md` enumerates what must be
-re-verified. State each surface's outcome; a surface that needed no change is still recorded as checked.>
+<The surface table in `.github/skills/epic-close/SKILL.md` enumerates what must be re-verified. State
+each surface's outcome; a surface that needed no change is still recorded as checked.>
 
 | Surface                                | Outcome                                                        |
 | -------------------------------------- | -------------------------------------------------------------- |
