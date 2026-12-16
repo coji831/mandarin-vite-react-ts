@@ -1,7 +1,7 @@
 ---
 purpose: "Release readiness — minimal RBAC, end-to-end verification across every CR/PS path, feature flags, gated rollout and rollback. Carries MVP-14, 16, 17 and VER-01..04."
 status: ratified
-last-verified: 2026-12-15
+last-verified: 2026-12-16
 type: planning
 ---
 
@@ -41,7 +41,7 @@ environment tier; 60 fps stroke validation (post-v1).
 
 **UI scope:** `UI: none new — the ErrorBoundary and consent banner come from 33.` _(Premise correction 2026-12-15: "39" was old-numbering residue — old 39 → new 33 (Observability & Production Hardening), which owns the ErrorBoundary and consent banner; see [Old to new](../epics-25-49.md#old-to-new).)_
 
-**Dependencies:** needs 35-47 complete, and 32 plus 33 shipped. **Blocks:** launch.
+**Dependencies:** needs 31-47 complete (35-47 plus the re-sliced gate stories now owned by 31), and 32 plus 33 shipped. **Blocks:** launch — **the only declared release gate** in epics 27-49. _(Updated 2026-12-16: 31 named — it took the moved 29-3/29-5/29-6.)_
 
 **Close criteria:** E2E evidence, the rollback drill record, the RBAC matrix, the UAT record, and Tier 1 +
 Tier 2 green on both apps.

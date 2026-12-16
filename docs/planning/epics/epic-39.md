@@ -1,7 +1,7 @@
 ---
 purpose: "Reader with progressive reveal — today's tap-to-lookup reader plus the three render modes and no permanent ruby text. Carries MVP-10 and absorbs epic 32."
 status: ratified
-last-verified: 2026-12-15
+last-verified: 2026-12-16
 type: planning
 ---
 
@@ -49,7 +49,7 @@ _(Premise corrected 2026-12-15: neither `TokenizedText` nor `TokenPopover` is sh
 `.github/component-registry.json` — resolve the token/popover surface against the spine registry /
 design gate at BR time. Scope unchanged.)_
 
-**Dependencies:** needs 27 (dimensions), 28 (content), 35 (Standard HSK loop) and 38 (the assisted mode is the Fast Casual reader). **Blocks:** the epics whose dependency lines declare this epic — 40 (which changes the mode at the threshold) and 41; 47 follows transitively via 40/41 (its `Dependencies` line lists 40 and 41). _(Dependency line updated 2026-12-15: 35 added; Blocks reconciled with the dependency lines 2026-12-15: 41 added, 47 marked transitive.)_
+**Dependencies:** needs 27 (dimensions), 28 (content), 35 (Standard HSK loop) and 38 (the assisted mode is the Fast Casual reader). **Blocks:** the epics whose dependency lines declare this epic — 40 (which changes the mode at the threshold), 41 and 42 (its `Dependencies` line lists 39); 47 follows transitively via 40/41 (its `Dependencies` line lists 40 and 41); 48 is the release gate. _(Blocks updated 2026-12-16: 42 added with its dependency line; 47 marked transitive from 2026-12-15.)_
 
 **Close criteria:** story docs + impls; Tier 1 + Tier 2; verification artifact with the three-mode matrix
 and the no-permanent-ruby assertion.

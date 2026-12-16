@@ -1,7 +1,7 @@
 ---
 purpose: "Writing practice surface — a trace-and-self-grade mode over the existing stroke player, plus the handwriting rating path. Carries MVP-07. Net-new UI."
 status: ratified
-last-verified: 2026-12-15
+last-verified: 2026-12-16
 type: planning
 ---
 
@@ -46,7 +46,7 @@ _(Premise corrected 2026-12-15: spine-react 0.10.0 does not ship `InkCanvas`, it
 by `apps/frontend/src/shared/components/index.tsx` and it is not in `.github/component-registry.json`
 — resolve the canvas frame against the spine registry / design gate at BR time. Scope unchanged.)_
 
-**Dependencies:** needs 27 (the dimension and the rating path), 28 (subset tags) and 35 (the queue that schedules writing). **Blocks:** 41's optional writing tier.
+**Dependencies:** needs 27 (the dimension and the rating path), 28 (subset tags) and 35 (the queue that schedules writing). **Blocks:** 41's optional writing tier; 48 is the release gate.
 
 **Close criteria:** story docs + impls including one mobile story; Tier 1 + Tier 2; verification artifact
 with the API rejection and the 320 px evidence.

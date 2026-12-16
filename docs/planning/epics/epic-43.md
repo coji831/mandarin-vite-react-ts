@@ -1,7 +1,7 @@
 ---
 purpose: "Assistant Conversation (Text SSE)"
 status: ratified
-last-verified: 2026-12-15
+last-verified: 2026-12-16
 type: planning
 ---
 
@@ -23,7 +23,7 @@ type: planning
 
 **UI scope:** `UI: conversation chat panel (SSE streaming, text) + guest turn counter/demo-quota notice — design spec TBD`.
 
-**Dependencies:** needs 42 (Retriever reuse), 34 (outcome linkage and quota) and 32 (conversation-sample capture). Lands on NestJS.
+**Dependencies:** needs 42 (Retriever reuse), 34 (outcome linkage and quota) and 32 (conversation-sample capture). Lands on NestJS. **Blocks:** 44; 48 is the release gate.
 
 **Close criteria:** BR/impl + Storybook-first chat UI; Tier 1 + Tier 2; verification artifact recording the **RAG-1/FV14 decision** (explicitly an AC — cannot close without it).
 

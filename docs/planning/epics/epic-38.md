@@ -1,7 +1,7 @@
 ---
 purpose: "Fast Casual loop — 80/20/0 audio-first composition with writing suppressed server-side. Carries MVP-09."
 status: ratified
-last-verified: 2026-12-15
+last-verified: 2026-12-16
 type: planning
 ---
 
@@ -41,7 +41,7 @@ from `audio_spoken` and `digital_recognition` only, with every writing surface c
 **UI scope:** `UI: the two existing session routes with track-aware content; dashboard rail shows the
 audio-first mix. No new archetype.`
 
-**Dependencies:** needs 27, 28, 29 and 30 (`track`, goal state). **Blocks:** the epics whose dependency lines declare this epic — 39 (its assisted reading mode), 40 and 47, plus 48 (`needs 35-47 complete`); 41 follows transitively via 39/40. _(Dependency line updated 2026-12-15: 30 added; Blocks reconciled with the dependency lines 2026-12-15: 47 added, 41 marked transitive.)_
+**Dependencies:** needs 27, 28, 29 (the shipped gate guard), 30 (`track`, goal state), 31 (the gate's orchestrator and wizard) and 35 (the `LoopPreview` contract, the preview endpoint and the `standard_hsk` provider — edge 35 → 38 only). **Blocks:** the epics whose dependency lines declare this epic — 39 (its assisted reading mode), 40 and 47, plus 48 (release gate); 41 follows transitively via 39/40. _(Rewritten 2026-12-16: 31 and 35 added — S-01 makes 35 the contract owner and 38 the adapter; the 2026-12-15 line stood before this.)_
 
 **Close criteria:** story docs + impls; Tier 1 + Tier 2; verification artifact with the suppression matrix
 and the band test.
@@ -141,9 +141,14 @@ and the band test.
   story ACs for the `fast_casual` provider against Epic 35's `LoopPreview` contract, the real sample
   of the `fast_casual` loop rendered from providers, the null-provider honest `EmptyState`, and
   preview-does-not-commit with real providers (AC list shared with Epic 35's
-  `## Incoming from Epic 30 (recorded 2026-12-15)`).
+  `## Incoming from Epic 30 (recorded 2026-12-15)`). **S-01 ownership split (recorded 2026-12-16):**
+  Epic 35 owns the `LoopPreview` contract, the preview endpoint and its wiring, the `standard_hsk`
+  provider and the preview step, and proves both loops render with a fixture provider — it closes
+  without Epic 38. **Epic 38 owns the real `fast_casual` adapter and the both-real integration test**
+  (the preview step rendered from both real providers); the edge is **35 → 38 only**.
 - **Cross-reference gap — closed 2026-12-15.** The `Dependencies` line now lists 30 (updated
-  2026-12-15 from `needs 27, 28 and 29`); this section remains the incoming record.
+  2026-12-15 from `needs 27, 28 and 29`); updated again 2026-12-16 — 31 and 35 added; this section
+  remains the incoming record.
 
 ---
 

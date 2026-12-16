@@ -1,7 +1,7 @@
 ---
 purpose: "Assistant Explain + Deterministic Retrieval Seam"
 status: ratified
-last-verified: 2026-12-15
+last-verified: 2026-12-16
 type: planning
 ---
 
@@ -23,7 +23,7 @@ type: planning
 
 **UI scope:** `UI: Explain assistant slot (embedded, level-scaled, cache-first) + report-a-mistake affordance — design spec TBD`.
 
-**Dependencies:** needs 34 (E.0), 35 (practice engine), 27 (content metadata for `PhaseScope`) and 39 (studied-set suggestions — old-32 suggestion surface, folded into the reader). _(Premise correction 2026-12-15: "32 (studied-set coaching)" was old-numbering residue; new 32 is the ActivityEvent substrate, and old 32's suggestion surface is Epic 39; see [Old to new](../epics-25-49.md#old-to-new).)_
+**Dependencies:** needs 34 (E.0), 35 (practice engine), 27 (content metadata for `PhaseScope`) and 39 (studied-set suggestions — old-32 suggestion surface, folded into the reader). **Blocks:** 43, 44; 48 is the release gate. _(Blocks line added 2026-12-16; premise correction 2026-12-15: "32 (studied-set coaching)" was old-numbering residue; new 32 is the ActivityEvent substrate, and old 32's suggestion surface is Epic 39; see [Old to new](../epics-25-49.md#old-to-new).)_
 
 **Close criteria:** BR/impl + Storybook-first Explain UI; Tier 1 + Tier 2 (story tests, design audit, backend type-check); verification artifact incl. the retrieval contract test.
 

@@ -1,7 +1,7 @@
 ---
 purpose: "Path-switch bridge — carryover summary and the four-tier gap queue, unidirectional in v1. Carries MVP-13."
 status: ratified
-last-verified: 2026-12-15
+last-verified: 2026-12-16
 type: planning
 ---
 
@@ -54,7 +54,7 @@ _(Premise corrected 2026-12-15: `Stepper` is shipped by spine-react 0.10.0 but i
 wizard archetype composes `ProgressBar` + step-position text — resolve the transition-flow stepper
 against the registry / design gate at BR time. Scope unchanged.)_
 
-**Dependencies:** needs 27 (four dimensions — the hard gate), 30 (`track`, goal state), 35, 36 (the writing tier), 39 and 40. _(Dependency line updated 2026-12-15: 30 added.)_
+**Dependencies:** needs 27 (four dimensions — the hard gate), 30 (`track`, goal state), 35, 36 (the writing tier), 39 and 40. **Blocks:** 47 (its `Dependencies` line lists 41); 48 is the release gate. _(Blocks line added 2026-12-16; dependency line updated 2026-12-15: 30 added.)_
 
 **Close criteria:** story docs + impls; Tier 1 + Tier 2; verification artifact with the zero-duplicate
 evidence, the lock evidence and the degradation-path test.

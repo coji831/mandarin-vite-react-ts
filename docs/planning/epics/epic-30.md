@@ -1,7 +1,7 @@
 ---
 purpose: "Goal-based router — three questions that set the track; closed 2026-12-15 on M1 scope (real loop preview moved to Epics 35/38; post-gate wiring moved to Epic 29). Carries MVP-03."
 status: ratified
-last-verified: 2026-12-15
+last-verified: 2026-12-16
 type: planning
 ---
 
@@ -219,6 +219,11 @@ owners:
   (ACs re-scoped 2026-12-15; real-provider preview evidence carried to Epics 35/38). The record is
   [`story-30-8-epic-30-verification-artifact.md`](../../issue-implementation/epic-30-goal-based-router/story-30-8-epic-30-verification-artifact.md).
 - **Epic AC3 amended 2026-12-15** to the M1 read-only preview scope (original text kept visible).
+- **Carried to Epic 31 (recorded 2026-12-16).** The 29 → 31 re-slice moved Story 29-6 (with the moved
+  Story 30.7 link clauses) to Epic 31, so the router-side link edit is owned by Epic 31. Epic 30 is
+  shipped and stays unchanged: the edit is a **link-only edit** to the shipped router surface (the
+  router links to `/learn/tone-gate` when the gate is unpassed; the gate pass CTA links to
+  `/learn/goal-router` when `track` is null) — no guard, no new Story 30.x, no reopen.
 
 **Owner-approved decisions (12, APPROVED 2026-12-15 — owner: "approve with the recommendation";
 owner approved the architect's recommended default on every item):** (Q1) decision matrix as

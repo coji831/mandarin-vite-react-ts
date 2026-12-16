@@ -1,7 +1,7 @@
 ---
 purpose: "AI Gateway, Observability & Cost Governance"
 status: ratified
-last-verified: 2026-12-15
+last-verified: 2026-12-16
 type: planning
 ---
 
@@ -16,6 +16,8 @@ type: planning
 
 **Boundary — NON-GOALS (OUT):** E.1–E.5 → 42–44; retrieval seam → 42; conversation SSE → 43; structured-logging spine → 39 (soft dep — 29 needs 39's P1/P2 + its own P7); RAG embeddings → satellite (`rag-mandarin-search`); autonomous agent → satellite.
 
+**Moved in from Epic 33 (S-02, recorded 2026-12-16):** cost-per-feature metric and **AI-cost alerting** — 33 closes first without `AICallLog`; the gateway epic owns the log and the cost surface (`cost-per-feature` from `AICallLog`, AI-cost thresholds).
+
 **Rough AC (6):**
 
 1. BE: all AI generation routes route through `IAIGateway`; a provider-fallback path is integration-tested (mock primary fail → fallback).
@@ -23,11 +25,11 @@ type: planning
 3. BE: guest AI calls under demo quota — server counters reject over-quota (integration test on the `AICallLog`-backed counter); circuit breaker trips on the global threshold (mock).
 4. BE: per-user daily generation budget enforced across mnemonics + quiz-feedback + passage-gen (P14 precedent).
 5. BE: `AICallLog` carries outcome linkage + retention/no-PII (24-mo hard-delete or owner-set window); golden-set fixtures committed.
-6. Release gates green; cost dashboards feed epic-33 metrics.
+6. BE: cost-per-feature metric + AI-cost alert thresholds consume `AICallLog` (moved from Epic 33 — S-02, 2026-12-16) and feed 33's metrics surface; release gates green.
 
 **UI scope:** `UI: none` (backend spine). _(29 defines the quota-exhausted error contract; the value-moment CTAs that consume it land with 26/31/36.)_
 
-**Dependencies:** needs 27, 32 and 33. **Unblocks:** 29 (via 31's scorer — the chain is 34 → 31 → Q11 → 29), 31, 42, 43, 44. _(Unblocks updated 2026-12-15: 29 added.)_
+**Dependencies:** needs 32 (outcome linkage and taxonomy) and 33 (33 closes first; its P1/P2 structured logs must land before 34 closes, edge 33 → 34), plus 27 (shipped). **Blocks:** 31 (the scorer and the gate's moved 29-3/29-5 quota machinery), 42, 43, 44; 48 is the release gate. _(Rewritten 2026-12-16: the 33 → 34 edge and the S-02 cost move; 29 removed from the Unblocks list — the 29 → 31 re-slice moved the gate's scorer-dependent stories to Epic 31.)_
 
 **Close criteria:** BR/impl; Tier 1 + Tier 2 (backend type-check, full suite, backend-audit); verification artifact incl. quota-enforcement evidence + circuit-breaker test. **Recommended split:** promote M2 (cost governance) to its own epic if it grows — it is coherent and independently closable.
 

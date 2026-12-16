@@ -1,7 +1,7 @@
 ---
 purpose: "Speaking guardrail — weekly minutes, 15-minute prompts, external tutor links and the two-week nudge that prevents Mute Chinese. Carries MVP-08. Net-new UI."
 status: ratified
-last-verified: 2026-12-15
+last-verified: 2026-12-16
 type: planning
 ---
 
@@ -23,12 +23,16 @@ target, offer the cheapest way to hit it, and surface the gap before the exam ra
 - **Two-week nudge:** if SRS and reading progress while spoken output stays at zero for two consecutive
   weeks, the rail surfaces the guardrail before the next level tier opens — a prompt, not a wall (L2).
 - **Guest parity:** guests get the timer and prompts; only the log is session-local.
+- **Guardrail events:** every speaking-minute log emits `speaking_session_logged` and the two-week
+  zero-output flag emits `speaking_zero_output_flagged` — both are members of Epic 32's `ActivityEvent`
+  taxonomy (the names are owned by 32; this epic is the emitter), written through 32's single write
+  path so Epic 47 can measure compliance from fixture events.
 
 **Boundary — NON-GOALS (OUT):** automated conversation scoring (36 owns scoring; this epic does not
 grade speech); peer matching or tutor marketplace (post-v1, pack Deferred); voice rooms; streak
 mechanics.
 
-**Rough AC (5):**
+**Rough AC (6):**
 
 1. Minutes accumulate across in-app prompts and manual external logs, and the weekly total is correct
    across a week boundary (unit test with time travel).
@@ -37,6 +41,9 @@ mechanics.
 4. The tutor links are plain outbound links labelled as external; no tracking parameter is required for
    them to work.
 5. The target is configurable per learner (`weeklyStudyHours` from 30), and the default is 2 h.
+6. Events: speaking-minute logs and the two-week zero-output flag are emitted through 32's single write
+   path as `speaking_session_logged` and `speaking_zero_output_flagged` (32's taxonomy members); no
+   feature-local event type is declared.
 
 **UI scope:** `UI: settings-and-reports hybrid — the weekly gauge is a dashboard signal, the timer is a
 detail surface. Resolves at BR against spine.` Needs `AudioTransport` for the timer's audio cue.
@@ -44,7 +51,7 @@ _(Premise corrected 2026-12-15: `AudioTransport` is not shipped by spine-react 0
 by `apps/frontend/src/shared/components/index.tsx` and not in `.github/component-registry.json` — resolve
 the timer's audio cue via the spine registry / design gate at BR time. Scope unchanged.)_
 
-**Dependencies:** needs 27, 30 (`weeklyStudyHours`) and 35 (the loop that surfaces the rail). Independent of 31 — this epic tracks minutes, it does not grade audio.
+**Dependencies:** needs 27, 30 (`weeklyStudyHours`), 32 (the `ActivityEvent` taxonomy that owns the guardrail event names) and 35 (the loop that surfaces the rail). Independent of 31 — this epic tracks minutes, it does not grade audio. **Blocks:** 47 (guardrail compliance reads the emitted events; 47 tests on fixture events) and 48 (release gate). _(Updated 2026-12-16: 32 and the Blocks line added — S-03: the guardrail event names are owned by 32's taxonomy, 37 emits them, 47 reads fixtures and lists 37.)_
 
 **Close criteria:** story docs + impls; Tier 1 + Tier 2; verification artifact with the week-boundary test
 and the guest-session evidence.

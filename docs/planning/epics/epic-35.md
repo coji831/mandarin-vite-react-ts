@@ -1,7 +1,7 @@
 ---
 purpose: "Standard HSK loop — weighted queue composition over the existing review and quiz lanes, with the 80/20 recognition-vs-writing split. Carries MVP-05 and MVP-06."
 status: ratified
-last-verified: 2026-12-15
+last-verified: 2026-12-16
 type: planning
 ---
 
@@ -71,7 +71,7 @@ This epic makes `track = standard_hsk` select the balanced four-skill mix, split
 **UI scope:** `UI: dashboard daily-plan strip (existing overview archetype) + the two existing session
 routes. No new page archetype.`
 
-**Dependencies:** needs 27 (dimensions, `track`), 28 (dataset), 29 (the gate that opens the queue) and 30 (`track`, goal state). **Blocks:** the epics whose dependency lines declare this epic — 36, 37, 39, 41, 42, 47 and 49, plus 48 (`needs 35-47 complete`); 40 follows transitively via 39. _(Dependency line updated 2026-12-15: 30 added — the earlier "needs 27..., 28... and 29" omitted the cross-reference; Blocks reconciled with the dependency lines 2026-12-15: 37, 41, 42 and 49 added.)_
+**Dependencies:** needs 27 (dimensions, `track`), 28 (dataset), 29 (the shipped gate guard that opens the queue), 30 (`track`, goal state) and 31 (the gate's orchestrator and wizard — the moved 29-3/29-5/29-6; the gate must be passable before the queue opens). **Blocks:** the epics whose dependency lines declare this epic — 36, 37, 38 (the real `fast_casual` adapter against the `LoopPreview` contract — edge 35 → 38 only, S-01), 39, 41, 42, 47 and 49, plus 48 (release gate); 40 follows transitively via 39. _(Rewritten 2026-12-16: 31 added (29 → 31 re-slice); 38 added (it lists 35 after the S-01 ownership split — 35 owns the contract, 38 the adapter); the 2026-12-15 line stood before this.)_
 
 **Close criteria:** story docs + impls; Tier 1 + Tier 2; verification artifact with the band property test
 and the non-subset rejection evidence.
@@ -159,11 +159,16 @@ and the non-subset rejection evidence.
   `LoopPreview | null` per loop); (b) the read-only proposed `GET /v1/goal-router/preview` endpoint
   and its `ROUTE_PATTERNS` / OpenAPI wiring (no route is declared today); (c) the `standard_hsk`
   provider; (d) the goal-router preview step consuming real providers (replacing the M1
-  `useLoopPreviews` null seam); (e) a real sample of both loops rendered from the providers, with a
-  null provider rendering the honest `EmptyState`; (f) preview-does-not-commit with real providers
-  (preview leaves `PhaseGate.track` unchanged / no `LearnerTrackHistory` row; RTL no decision POST,
-  no storage write; commit → one POST + one `goal_router` history row); (g) AC3 evidence recorded
-  against the real providers.
+  `useLoopPreviews` null seam); (e) a real sample of both loops rendered — the `standard_hsk` provider
+  is real here and a fixture provider fills the `fast_casual` slot, with a null provider rendering the
+  honest `EmptyState`; (f) preview-does-not-commit with real providers (preview leaves
+  `PhaseGate.track` unchanged / no `LearnerTrackHistory` row; RTL no decision POST, no storage write;
+  commit → one POST + one `goal_router` history row); (g) AC3 evidence recorded against the fixture
+  provider. **S-01 ownership split (recorded 2026-12-16):** Epic 35 owns the `LoopPreview` contract,
+  the endpoint and its wiring, the `standard_hsk` provider and the preview step, and proves **both**
+  loops render with a fixture provider — **Epic 35 closes without Epic 38**. Epic 38 owns the real
+  `fast_casual` adapter against the same contract and the both-real integration test; the edge is
+  **35 → 38 only** (38 lists 35; 35 does not list 38).
 - **Cross-reference gap — closed 2026-12-15.** The `Dependencies` line now lists 30 (updated
   2026-12-15 from `needs 27 (dimensions, track), 28 (dataset) and 29`); this section remains the
   incoming record.

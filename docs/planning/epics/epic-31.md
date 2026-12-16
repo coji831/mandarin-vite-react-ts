@@ -9,7 +9,7 @@ type: planning
 
 **Goal:** Ship hybrid F0 + ASR speaking practice (A1 shadowing + A2 read-aloud) with scoring — product-gated on the Q11 validation pass.
 
-**Boundary — IN:** hybrid F0 + ASR scoring seam (client YIN/WebAudio F0 + ASR phoneme alignment); formats A1 shadowing + A2 read-aloud (P7); pitch-overlay UI + score feedback; scoring auth-only + guest **demo quota 3+3 tries/day** (**P8/P18 re-framed**); product-gate = Q11 pass (iFlytek ISE / Azure zh-CN / FunASR / in-house hybrid shortlist — FV4/FV6; run approved, parallel).
+**Boundary — IN:** hybrid F0 + ASR scoring seam (client YIN/WebAudio F0 + ASR phoneme alignment); formats A1 shadowing + A2 read-aloud (P7); pitch-overlay UI + score feedback; scoring auth-only + guest **demo quota 3+3 tries/day** (**P8/P18 re-framed**); product-gate = Q11 pass (iFlytek ISE / Azure zh-CN / FunASR / in-house hybrid shortlist — FV4/FV6; run approved, parallel). **Moved from Epic 29 (2026-12-16 — the gate's closing half):** Story 29-3 scoring orchestrator (sole server-side writer of `toneGatePassed`; guest token issuance-on-pass; no fallback scoring path); Story 29-5 guest attempt budget (≤3 scored attempts inside 3+3; 4th → self-check); Story 29-6 gate wizard surface (route `/learn/tone-gate`; shared-component stories only; surface state matrix via RTL integration + a11y; `ProgressBar` + step-position text); plus the guest-quota and no-fallback half of the 29-7 verification artifact.
 
 **Boundary — NON-GOALS (OUT):** phoneme-level analytics → not v1; voice/video calls/avatar → not v1; vendor tone-error-rate promise → measured in-house (Q11), not a vendor claim.
 
@@ -21,11 +21,17 @@ type: planning
 4. Gate: epic closes only after the Q11 validation-pass record is attached (per-vendor tone accuracy, F0 reliability, whisper degradation, safe threshold).
 5. Guest: ASR scoring under demo quota (3+3) — no unbounded guest cost (L5).
 
-**UI scope:** `UI: A1 shadowing + A2 read-aloud speaking UI (record/playback + pitch overlay + score feedback) — design spec TBD`.
+**Moved-story AC (from Epic 29, 2026-12-16):**
 
-**Dependencies:** needs 34 (gateway and quota) and 33 (soft: logs for debugging), and the Q11 validation pass. **Blocks:** 29 — the tone gate has no scorer without it.
+6. BE: the scoring orchestrator is the sole server-side writer of `toneGatePassed` / `toneGatePassedAt` (from 29-3; Story 29-2 AC4's moved clause) and has **no fallback scoring path** — with the scorer unavailable the gate errors, never passes (Epic 29 AC2).
+7. BE: the guest attempt budget caps at three scored attempts inside the 3+3 daily quota; the fourth attempt converts to the self-check path (from 29-5; Epic 29 AC3).
+8. FE: the gate wizard surface at `/learn/tone-gate` — initials/finals reference, four tones plus neutral, 20 tone-pair drills, one task per step, resumable, retry guidance naming the failing tone pairs (from 29-6; Epic 29 AC4); the moved Epic 30 Story 30.7 link clauses: the gate pass CTA links to `/learn/goal-router` when `track` is null, and the router surface links to `/learn/tone-gate` when the gate is unpassed — **a link-only edit to the shipped Epic 30 router, no guard** (Q10 approved 2026-12-15).
 
-**Close criteria:** BR/impl + Storybook-first speaking UI; Tier 1 + Tier 2; verification artifact = the Q11 evidence + threshold record (blocking AC 4).
+**UI scope:** `UI: A1 shadowing + A2 read-aloud speaking UI (record/playback + pitch overlay + score feedback) — design spec TBD`, plus the moved 29-6 gate wizard surface (wizard archetype; 14 registry components; route `/learn/tone-gate`; the Phase 2 design gate, owner-approved 2026-12-14, is recorded in the Epic 29 design spec).
+
+**Dependencies:** needs 34 (gateway and quota — the moved 29-3/29-5 quota machinery) and 33 (soft: logs for debugging), 29 (shipped gate substrate: `PhaseGate.toneGatePassed`, `GATE_THRESHOLDS`, `RequireToneGateGuard`, `TONE_GATE_REQUIRED`, guest token), 30 (shipped; the moved 29-6 edits the router-side link only — no guard), and the Q11 validation pass. **Blocks:** 35 and 38 (the moved 29-3/29-5/29-6 complete the tone-gate prerequisite before their track-specific study queues open); 36, 37, 39, 40, 41, 42, 47 follow transitively; 48 is the release gate. _(Rewritten 2026-12-16: 31 took ownership of the moved 29-3/29-5/29-6 from Epic 29, so 31 now blocks 35/38 rather than Epic 29 blocking on 31.)_
+
+**Close criteria:** BR/impl + Storybook-first speaking UI; Tier 1 + Tier 2; verification artifact = the Q11 evidence + threshold record (blocking AC 4), plus the moved gate evidence (guest-quota and no-fallback evidence from 29-7; gate-open/closed matrix).
 
 ---
 
@@ -37,8 +43,20 @@ type: planning
   package, not re-exported through `apps/frontend/src/shared/components/index.tsx` and not in
   `.github/component-registry.json`; the local `ToneContourCard` is not registered either. Epic 31
   must land a **registered** recording/pitch-overlay component (spec-first registry entry) that
-  Story 29-6 can compose through the provider slot. Recorded as a receiving obligation; Epic 31's
-  scope is unchanged and it still blocks 29 (the tone gate has no scorer without it).
+  Story 29-6 can compose through the provider slot. **Ownership update (2026-12-16):** Stories 29-3,
+  29-5 and 29-6 moved into Epic 31 (the 29 → 31 re-slice, recorded in [epic-29.md](epic-29.md)), so
+  the provider slot and the registered component are both Epic 31's; Epic 29 closes on its shipped M1
+  and no longer blocks on 31.
+
+### Moved stories (recorded 2026-12-16)
+
+- **From Epic 29:** 29-3 scoring orchestrator, 29-5 guest attempt budget, 29-6 gate wizard surface,
+  and the guest-quota/no-fallback half of the 29-7 verification artifact. The story BR/impl documents
+  stay in the Epic 29 pack until this epic's BR pack is authored; this file is the owning record.
+- **From Epic 30 Story 30.7 (travelled with 29-6):** the post-gate link clauses — the gate pass CTA
+  links to `/learn/goal-router` when `track` is null and the router surface links to
+  `/learn/tone-gate` when the gate is unpassed; a link-only edit to the shipped Epic 30 router, no
+  guard (`GET /v1/tone-gate/status` is read; no new route; no redirect loops).
 
 ---
 

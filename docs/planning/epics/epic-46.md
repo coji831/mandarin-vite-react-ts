@@ -1,7 +1,7 @@
 ---
 purpose: "HSK Exam-Prep Mode"
 status: ratified
-last-verified: 2026-12-15
+last-verified: 2026-12-16
 type: planning
 ---
 
@@ -22,7 +22,7 @@ type: planning
 
 **UI scope:** `UI: HSK exam-prep mode (part picker, timed mock, results + score prediction) — design spec TBD`.
 
-**Dependencies:** needs 27 (the rebase data / 2025 count series), 28 (the HSK 1–2 dataset) and 30 (the per-learner `syllabusPreference`). L7 holds: exam prep is organized by HSK level, independent of the track weighting. _(Corrected 2026-12-15: formerly "needs 28 only", which contradicted AC1's 27-M2 rebase and the `Incoming from Epic 27` section.)_
+**Dependencies:** needs 27 (the rebase data / 2025 count series), 28 (the HSK 1–2 dataset) and 30 (the per-learner `syllabusPreference`). L7 holds: exam prep is organized by HSK level, independent of the track weighting. **Blocks:** 48 (release gate). _(Blocks line added 2026-12-16; dependency line corrected 2026-12-15: formerly "needs 28 only", which contradicted AC1's 27-M2 rebase and the `Incoming from Epic 27` section.)_
 
 **Close criteria:** BR/impl + Storybook-first prep UI; Tier 1 + Tier 2; verification artifact confirming rebase-consistency (no stale labels).
 

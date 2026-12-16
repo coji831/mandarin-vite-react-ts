@@ -1,7 +1,7 @@
 ---
 purpose: "Guardian Content + Agent Contract"
 status: ratified
-last-verified: 2026-10-31
+last-verified: 2026-12-16
 type: planning
 ---
 
@@ -26,7 +26,7 @@ type: planning
 
 **UI scope:** `UI: daily-plan strip + Made-for-You lesson surface — design spec TBD` (E.5 = none — API + token).
 
-**Dependencies:** needs 43, 42 (retrieval and PhaseScope), 34 and 27 (stable SRS).
+**Dependencies:** needs 43, 42 (retrieval and PhaseScope), 34 and 27 (stable SRS). **Blocks:** 48 (release gate).
 
 **Close criteria:** BR/impl + Storybook-first daily-plan/Made-for-You UI; Tier 1 + Tier 2; verification artifact incl. Guardian rejection tests + machine-token contract evidence. **Recommended split:** promote M2 (agent contract) to its own epic if it grows — it is self-contained (3 GETs + token infra).
 
