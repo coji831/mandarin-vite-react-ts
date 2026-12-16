@@ -10,7 +10,8 @@
  * router location state (e.g. `{ from }` for return-to-origin) via `state`.
  */
 import { useNavigate } from "react-router-dom";
-import { Box, Button } from "shared/components";
+import { Box } from "@coji831/spine-react";
+import { Button } from "shared/components";
 import { register_page } from "shared/constants";
 import { Icon } from "../Icon/Icon";
 import type { IconName } from "../Icon/Icon";

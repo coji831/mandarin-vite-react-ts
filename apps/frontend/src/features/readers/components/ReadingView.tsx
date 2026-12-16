@@ -33,7 +33,8 @@
  * Covers: default, loading (skeleton), error (retry), completion.
  */
 import { useEffect, useRef, useState } from "react";
-import { Badge, Box, Button, Skeleton, ErrorScreen } from "shared/components";
+import { Badge, Box, Skeleton } from "@coji831/spine-react";
+import { Button, ErrorScreen } from "shared/components";
 import { useReadingStore } from "../stores";
 import { useAutoSaveProgress } from "../hooks";
 import { AudioControlBar } from "./AudioControlBar";

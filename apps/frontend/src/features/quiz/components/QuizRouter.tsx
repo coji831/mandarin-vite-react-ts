@@ -14,7 +14,8 @@ import { FeedbackView } from "./FeedbackView";
 import { QuizResults } from "./results/QuizResults";
 import { QuestionView } from "./QuestionView";
 import { QUESTION_VIEWS } from "./questionViews";
-import { ErrorScreen, LoadingScreen, Spinner } from "shared/components";
+import { Spinner } from "@coji831/spine-react";
+import { ErrorScreen, LoadingScreen } from "shared/components";
 
 /** Phase-based routing with all phases */
 export function QuizRouter() {

@@ -32,20 +32,22 @@ vi.mock("./TreeRootNode", () => ({
   TreeRootNode: vi.fn(() => <div data-testid="mock-tree-root-node" />),
 }));
 
-vi.mock("shared/components", () => ({
+vi.mock("@coji831/spine-react", () => ({
   Box: vi.fn(({ children, variant, padding, className }) => (
     <div data-testid={`mock-box-${variant}`} data-padding={padding} className={className}>
       {children}
     </div>
   )),
+  Input: vi.fn((props) => <input {...props} />),
+  Skeleton: vi.fn(({ variant, ...props }) => (
+    <div data-testid="skeleton" data-variant={variant} {...props} />
+  )),
+}));
+vi.mock("shared/components", () => ({
   Button: vi.fn(({ children, onClick, variant }) => (
     <button data-testid={`mock-button-${variant}`} onClick={onClick} type="button">
       {children}
     </button>
-  )),
-  Input: vi.fn((props) => <input {...props} />),
-  Skeleton: vi.fn(({ variant, ...props }) => (
-    <div data-testid="skeleton" data-variant={variant} {...props} />
   )),
   Icon: vi.fn(({ name }: { name: string }) => <span data-testid={`icon-${name}`} />),
 }));

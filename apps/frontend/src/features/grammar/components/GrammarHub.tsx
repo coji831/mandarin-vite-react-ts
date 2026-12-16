@@ -12,7 +12,8 @@
  * - Related patterns open the Grammar hub for that pattern (cross-entity stack).
  * Story 22.3: Grammar UI
  */
-import { Badge, Box, Button, ErrorScreen, Icon, Skeleton } from "shared/components";
+import { Badge, Box, Skeleton } from "@coji831/spine-react";
+import { Button, ErrorScreen, Icon } from "shared/components";
 import { openHub } from "shared/hub-entry";
 import { useAudioItemPlayback } from "shared/hooks";
 import { useGrammarDetail } from "../hooks";

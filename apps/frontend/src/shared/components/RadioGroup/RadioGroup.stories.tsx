@@ -4,7 +4,7 @@
  * pointing at nothing.
  */
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { RadioGroup, type RadioOption } from "shared/components";
+import { RadioGroup, type RadioOption } from "@coji831/spine-react";
 
 const OPTIONS: RadioOption[] = [
   { value: "mnemonic", label: "Show a mnemonic" },

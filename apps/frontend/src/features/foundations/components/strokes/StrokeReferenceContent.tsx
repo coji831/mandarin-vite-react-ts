@@ -8,7 +8,8 @@
  */
 
 import { useStrokeReferenceData } from "features/foundations/hooks";
-import { Button, Box } from "shared/components";
+import { Box } from "@coji831/spine-react";
+import { Button } from "shared/components";
 import { BasicStrokesGrid } from "./BasicStrokesGrid";
 import { StrokeRulesList } from "./StrokeRulesList";
 

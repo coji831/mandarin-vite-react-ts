@@ -15,7 +15,8 @@
 import React from "react";
 import { TONE_COLORS, extractToneNumber } from "../../utils/pinyinUtils";
 import type { ToneRule } from "../../types";
-import { Button, Box, Icon, Spinner } from "shared/components";
+import { Box, Spinner } from "@coji831/spine-react";
+import { Button, Icon } from "shared/components";
 import "./ToneChangeRules.css";
 
 export interface ToneChangeRulesProps {

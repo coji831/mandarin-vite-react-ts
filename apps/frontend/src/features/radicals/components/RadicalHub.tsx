@@ -11,7 +11,8 @@
  * shared RadicalDetailContent (same content as the standalone RadicalDetailCard).
  */
 
-import { Box, ErrorScreen, Skeleton } from "shared/components";
+import { Box, Skeleton } from "@coji831/spine-react";
+import { ErrorScreen } from "shared/components";
 import { useRadicalById } from "../hooks";
 import { RadicalDetailContent } from "./RadicalDetailContent";
 import type { RadicalData } from "../types";

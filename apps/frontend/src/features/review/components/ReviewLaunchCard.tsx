@@ -7,7 +7,8 @@
  * Picker component (Step 1: pick type, Step 2: pick source).
  */
 import { useReviewLaunchCard } from "../hooks/useReviewLaunchCard";
-import { Box, Button, Icon } from "shared/components";
+import { Box } from "@coji831/spine-react";
+import { Button, Icon } from "shared/components";
 
 export function ReviewLaunchCard() {
   const { startReview } = useReviewLaunchCard();

@@ -8,7 +8,8 @@
  * Shows ClassificationBadge in card header and regeneration guidance below.
  */
 
-import { Button, Icon, Skeleton, ClassificationBadge } from "shared/components";
+import { Skeleton } from "@coji831/spine-react";
+import { Button, Icon, ClassificationBadge } from "shared/components";
 import { PictographLayout } from "./PictographLayout";
 import { PhonoSemanticLayout } from "./PhonoSemanticLayout";
 import { CompoundIdeographLayout } from "./CompoundIdeographLayout";

@@ -25,7 +25,8 @@
 import { useState, useEffect, useCallback } from "react";
 import type { RadicalData } from "../types";
 import { ExampleCharGrid } from "./ExampleCharGrid";
-import { Box, Button, Skeleton } from "shared/components";
+import { Box, Skeleton } from "@coji831/spine-react";
+import { Button } from "shared/components";
 import { radicalsService } from "../services/radicalsService";
 import "./RadicalDetailContent.css";
 

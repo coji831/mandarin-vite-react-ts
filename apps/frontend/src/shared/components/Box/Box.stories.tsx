@@ -6,7 +6,7 @@
  * container cannot know what a tone is.
  */
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Box, type BoxVariant } from "shared/components";
+import { Box, type BoxVariant } from "@coji831/spine-react";
 
 const VARIANTS: BoxVariant[] = [
   "dark",

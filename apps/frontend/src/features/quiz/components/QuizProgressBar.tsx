@@ -6,7 +6,7 @@
  * and pass threshold warning line.
  */
 
-import { Box, ProgressBar } from "shared/components";
+import { Box, Progress } from "@coji831/spine-react";
 
 type QuizProgressBarProps = {
   /** Current score (number of correct answers) */
@@ -34,7 +34,7 @@ export function QuizProgressBar({
   return (
     <Box variant="dark" padding="md" className="flex-col gap-sm">
       {/* Track with fill */}
-      <ProgressBar
+      <Progress
         value={pct}
         threshold={isPractice ? undefined : thresholdPct}
         aria-label="Quiz score progress"

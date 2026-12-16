@@ -12,7 +12,8 @@
 
 import { useEffect, useState, useCallback } from "react";
 import { usePhaseGate } from "shared/hooks";
-import { Modal, Button, MnemonicCard, GuestUpsell } from "shared/components";
+import { Modal } from "@coji831/spine-react";
+import { Button, MnemonicCard, GuestUpsell } from "shared/components";
 import { useAuth } from "features/auth";
 import { useMnemonicStore } from "../../stores/mnemonicStore";
 import { MnemonicEditing, MnemonicEmpty, MnemonicError } from "./index";

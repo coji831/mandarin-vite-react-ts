@@ -26,7 +26,7 @@ vi.mock("../PhoneticFamilyNode", () => ({
 }));
 
 // Mock shared components
-vi.mock("shared/components", () => ({
+vi.mock("@coji831/spine-react", () => ({
   Box: vi.fn(({ children, variant, padding, className }) => (
     <div data-testid={`mock-box-${variant}`} data-padding={padding} className={className}>
       {children}
@@ -35,6 +35,14 @@ vi.mock("shared/components", () => ({
   Skeleton: vi.fn(({ variant, className }) => (
     <div data-testid="skeleton" data-variant={variant} className={className} />
   )),
+  Empty: vi.fn(({ title, description }: { title: string; description?: string }) => (
+    <div data-testid="mock-empty-state">
+      <p>{title}</p>
+      {description && <p>{description}</p>}
+    </div>
+  )),
+}));
+vi.mock("shared/components", () => ({
   ErrorScreen: vi.fn(
     ({ error, onRetry, title }: { error: string; onRetry: () => void; title: string }) => (
       <div data-testid="mock-error-screen">
@@ -46,12 +54,6 @@ vi.mock("shared/components", () => ({
       </div>
     ),
   ),
-  EmptyState: vi.fn(({ title, description }: { title: string; description?: string }) => (
-    <div data-testid="mock-empty-state">
-      <p>{title}</p>
-      {description && <p>{description}</p>}
-    </div>
-  )),
   Icon: vi.fn(({ name }: { name: string }) => <span data-testid={`icon-${name}`} />),
 }));
 

@@ -9,7 +9,8 @@
  * syllable order, for the first 20 characters).
  */
 import { useMemo, useState } from "react";
-import { Box, Button, Icon, Skeleton } from "shared/components";
+import { Box, Skeleton } from "@coji831/spine-react";
+import { Button, Icon } from "shared/components";
 import { openHub } from "shared/hub-entry";
 import { applyToneMark, resolveHanzi } from "@mandarin/shared-utils";
 import { useAudioItemPlayback, usePinyinCharacterMap } from "shared/hooks";

@@ -3,7 +3,7 @@
  * a loading list of skeletons and the empty one.
  */
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Box, EmptyState, Grid, Skeleton } from "shared/components";
+import { Box, Empty as SpineEmpty, Grid, Skeleton } from "@coji831/spine-react";
 
 const COLUMNS = [1, 2, 3, 4] as const;
 
@@ -62,7 +62,7 @@ export const Empty: Story = {
   render: () => (
     <Grid columns={1} aria-label="No lessons">
       <div role="listitem">
-        <EmptyState title="No lessons yet" description="Pick a level to start." />
+        <SpineEmpty title="No lessons yet" description="Pick a level to start." />
       </div>
     </Grid>
   ),

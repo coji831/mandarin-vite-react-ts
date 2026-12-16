@@ -17,7 +17,8 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { usePhaseGate } from "shared/hooks";
-import { PageShell, PageStack, Skeleton } from "shared/components";
+import { Skeleton } from "@coji831/spine-react";
+import { PageShell, PageStack } from "shared/components";
 import { learn_foundations } from "shared/constants";
 import { DashboardWelcome, DashboardSections } from "features/dashboard";
 import { DashboardGuest } from "features/dashboard";

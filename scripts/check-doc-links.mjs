@@ -42,8 +42,8 @@
  *   `docs/guides/design/spine-usage.md` states five facts about the installed design system. A doc that
  *   states numbers it does not verify is how DESIGN.md listed sixteen component files the migration had
  *   deleted while every gate stayed green, so its `spine-canary:` line is re-derived here from the
- *   package manifest, the barrel and the component registry. A disagreement is a finding, and the
- *   printed `derived:` line is the replacement text.
+ *   package manifest, the source tree, the barrel and the component registry. A disagreement is a
+ *   finding, and the printed `derived:` line is the replacement text.
  *
  * `--print-baseline` writes to stdout and nowhere else, on purpose: a legitimate change is made by
  * redirecting into `.github/doc-links-baseline.json` and REVIEWING THE DIFF. A flag that rewrote the
@@ -212,14 +212,17 @@ function extractContractPaths(text) {
 /**
  * The spine canary: the five facts `docs/guides/design/spine-usage.md` states about the installed
  * design system, each re-derived from the file that owns it. Not a theory of the repo - a comparison
- * against three files that already exist, so it can disagree and be wrong in exactly one direction.
+ * against the package manifest, the source tree, the barrel and the component registry, so it can
+ * disagree and be wrong in exactly one direction.
  */
 const SPINE_DOC = path.join(ROOT, "docs", "guides", "design", "spine-usage.md");
+const FE_SRC = path.join(ROOT, "apps", "frontend", "src");
 const BARREL = path.join(ROOT, "apps", "frontend", "src", "shared", "components", "index.tsx");
 const MANIFEST = path.join(ROOT, "apps", "frontend", "package.json");
 const REGISTRY = path.join(ROOT, ".github", "component-registry.json");
 const CANARY_RE = /spine-canary:[^\S\n]*([^\n]*)/;
 const EXPORT_STATEMENT_RE = /^\s*export\s+(type\s+)?\{/;
+const DIRECT_SPINE_IMPORT_RE = /\bfrom\s+["']@coji831\/spine-react["']/;
 
 function readJson(file) {
   try {
@@ -235,10 +238,25 @@ const versionOf = (spec) =>
     .replace(/^[~^>=<\s]+/, "")
     .trim();
 
+/** Count source files under `apps/frontend/src` that import `@coji831/spine-react` directly. */
+function countDirectSpineImports(dir) {
+  let count = 0;
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      count += countDirectSpineImports(full);
+    } else if (/\.(tsx?|jsx?|mjs)$/.test(entry.name)) {
+      if (DIRECT_SPINE_IMPORT_RE.test(fs.readFileSync(full, "utf-8"))) count += 1;
+    }
+  }
+  return count;
+}
+
 function deriveSpineCanary() {
   const manifest = readJson(MANIFEST);
   const registry = readJson(REGISTRY);
   if (!manifest || !registry || !fs.existsSync(BARREL)) return null;
+  if (!fs.existsSync(FE_SRC)) return null;
   const deps = {
     ...manifest.dependencies,
     ...manifest.devDependencies,
@@ -249,14 +267,14 @@ function deriveSpineCanary() {
     .split("\n")
     .filter((line) => EXPORT_STATEMENT_RE.test(line));
   const valueStatements = statements.filter((line) => !EXPORT_STATEMENT_RE.exec(line)[1]);
-  const spineValue = valueStatements.filter((line) => /@coji831\/spine-react/.test(line));
   const localValue = valueStatements.filter((line) => !/@coji831\/spine-react/.test(line));
+  const directImports = countDirectSpineImports(FE_SRC);
   const entries = Object.keys(registry.components ?? {}).length;
   return (
     `spine-react ${versionOf(deps["@coji831/spine-react"])} · ` +
     `spine-tokens ${versionOf(deps["@coji831/spine-tokens"])} · ` +
-    `${spineValue.length} spine re-exports · ${localValue.length} local exports · ` +
-    `${entries} registry entries`
+    `${directImports} files import @coji831/spine-react directly · ` +
+    `${localValue.length} local exports · ${entries} registry entries`
   );
 }
 

@@ -12,7 +12,7 @@
  * `openHub({ entityType: "chengyu", ... })`.
  */
 import type { KeyboardEvent } from "react";
-import { Badge, Box } from "shared/components";
+import { Badge, Box } from "@coji831/spine-react";
 import type { ChengyuData } from "../types";
 import "./ChengyuCard.css";
 

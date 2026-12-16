@@ -5,7 +5,8 @@
  * and the timeline hours helper (Epic 30 Story 30-5).
  */
 import type { GoalHorizon, GoalObjective, HandwritingTolerance } from "@mandarin/shared-types";
-import { Box, Icon, RadioGroup } from "shared/components";
+import { Box, RadioGroup } from "@coji831/spine-react";
+import { Icon } from "shared/components";
 import {
   CERTIFICATION_SYLLABUS_LINE,
   GOAL_ROUTER_HANDWRITING_OPTIONS,

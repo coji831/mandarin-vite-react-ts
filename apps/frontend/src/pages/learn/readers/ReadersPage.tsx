@@ -21,14 +21,8 @@
  */
 import { useState, useCallback, useEffect, useMemo, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import {
-  Box,
-  ErrorScreen,
-  LoadingScreen,
-  PageHeader,
-  PageShell,
-  PageStack,
-} from "shared/components";
+import { Box } from "@coji831/spine-react";
+import { ErrorScreen, LoadingScreen, PageHeader, PageShell, PageStack } from "shared/components";
 import { useAudioManager } from "shared/hooks";
 import type { AudioBehavior, PlayableItem } from "shared/audio";
 import {

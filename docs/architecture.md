@@ -113,7 +113,7 @@ mandarin-vite-react-ts/
   - **Word Hub** (`features/word-hub`): Word detail panel — pinyin, definitions, HSK badge, constituent character chips, and measure words (量词) fetched via `GET /v1/words/:id/measure-words`
   - **LexicalHub** (`features/lexical-hub`): Entity detail hub — modal overlay hosting a registry of entity-specific detail panels (CharacterHub, WordHub); opened from anywhere via `openHub()` in `shared/hub-entry`
   - **Readers** (`features/readers`): Graded readers — passage browsing/reading, reading sessions, bookmarks, and in-text word lookup via `WordPopover` → LexicalHub
-  - **Goal Router** (`features/goal-router`): goal-based track router wizard at `/learn/goal-router` — four steps (objective, timeline, handwriting tolerance, preview/confirm), display-only decision from the shared matrix, commit through `POST /v1/goal-router/decisions` (registered) or device-local `pinyinpal.goalRouter.v1` (guest, sign-in handoff); preview seam returns `null` in M1 (honest `EmptyState`); no route guard and no `/learn/tone-gate` link yet
+  - **Goal Router** (`features/goal-router`): goal-based track router wizard at `/learn/goal-router` — four steps (objective, timeline, handwriting tolerance, preview/confirm), display-only decision from the shared matrix, commit through `POST /v1/goal-router/decisions` (registered) or device-local `pinyinpal.goalRouter.v1` (guest, sign-in handoff); preview seam returns `null` in M1 (honest `Empty`); no route guard and no `/learn/tone-gate` link yet
 - **Pages** (`src/pages/`): Route-level page orchestrators
   - `pages/learn/`: Learn section pages (FoundationsPage with 4 sub-tabs; GoalRouterPage wizard at `/learn/goal-router`; `ContentPlaceholderPage` is a retained "Coming in a future update" placeholder with no current route consumer — Learn sections are not locked)
 - **Router** (`src/router/`): React Router configuration
@@ -122,7 +122,7 @@ mandarin-vite-react-ts/
 - **Shared Layer** (`src/shared/`): Cross-cutting concerns
   - **api/**: HTTP client (axiosClient, aliased as `services`)
   - **audio/**: Transport-only playback core — `AudioManager` (app-wide singleton), `AudioEngine` (HTMLAudio), `BrowserTTS` (SpeechSynthesis), `AudioUrlCache`, playback strategies, and feature-free `contracts/` (default word `AudioBehavior`). It plays `PlayableItem[]` with ordered candidates; fallback policy is DATA (`candidates`), never a resolver. Never imports features/modules.
-  - **components/**: Reusable UI primitives (Button, Input, ToggleSwitch, Skeleton, ClassificationBadge, MnemonicCard, etc.)
+  - **components/**: Reusable UI primitives (Button, Input, Switch, Skeleton, ClassificationBadge, MnemonicCard, etc.)
   - **config/**: Application configuration (API_CONFIG)
   - **constants/**: Path constants, tone maps
   - **hooks/**: Shared React hooks (usePhaseGate for the server-issued phase gate — readiness signals only, never a navigation lock; useReview for SRS review sessions; useAudioManager / useAudioItemPlayback for audio playback)

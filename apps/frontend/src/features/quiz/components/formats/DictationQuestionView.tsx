@@ -20,7 +20,8 @@
  *  - the heading is the focus target after a swap; no live region lives here.
  */
 import { type KeyboardEvent, type Ref, useId } from "react";
-import { Box, Button, EmptyState, ErrorScreen, Icon, Input } from "shared/components";
+import { Box, Empty, Input } from "@coji831/spine-react";
+import { Button, ErrorScreen, Icon } from "shared/components";
 import { isComposingKey } from "./keyGuard";
 import "../Quiz.css";
 import "./DictationQuestionView.css";
@@ -100,7 +101,7 @@ export function DictationQuestionView({
   if (empty) {
     return (
       <Box variant="dark" padding="lg" className="quiz-dictation flex-col gap-md">
-        <EmptyState
+        <Empty
           icon={<Icon name="quiz" />}
           title="No dictation questions yet"
           description="This phase has no audio items available right now."

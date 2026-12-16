@@ -201,7 +201,7 @@ const VocabularyList = () => {
   const error = useListsState(s => s.error);
 
   if (error) return <ErrorMessage message={error} />;
-  if (!items.length) return <EmptyState />;
+  if (!items.length) return <Empty />;
   return <List items={items} />;
 };
 ```

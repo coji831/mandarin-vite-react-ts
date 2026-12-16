@@ -10,7 +10,8 @@ import { stripToneMarks } from "@mandarin/shared-utils";
 import { useQuizSessionStore } from "../../stores/quizSessionStore";
 import { getRadicalHint, searchPinyinCandidates } from "../../services/hintService";
 import type { ImeCandidate } from "../../services/hintService";
-import { Button, Input, Box, Chip } from "shared/components";
+import { Input, Box, Chip } from "@coji831/spine-react";
+import { Button } from "shared/components";
 import "./IMEQuestionView.css";
 
 /** Debounce for the live IME candidate fetch — reset on every keystroke (typing pause). */

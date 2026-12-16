@@ -18,7 +18,7 @@ audience: frontend
 
 > **Authoritative source:** `.github/component-registry.json` — the machine-checked catalog of all shared components, verified via `npm run check:registry-stories` (gate 7 in the `quality-gates` skill).
 >
-> All shared components live in `apps/frontend/src/shared/components/` and are re-exported through the `shared/components` barrel. This document does NOT maintain a parallel component list — consult the registry for the current catalog.
+> This repo's own shared components live in `apps/frontend/src/shared/components/` and are exported through the `shared/components` barrel. Spine components (`@coji831/spine-react`) are imported directly at the call site and are never re-exported through that barrel. This document does NOT maintain a parallel component list — consult the registry for the current catalog.
 
 ## Page Layer & Design Quality
 
@@ -319,7 +319,7 @@ import { AuthService } from "./services/AuthService";
 
 > See [Shared Component Catalog](#shared-component-catalog) above — the authoritative catalog is `.github/component-registry.json` (machine-checked via `npm run check:registry-stories`). Do not maintain a parallel list here.
 >
-> All shared components live in `src/shared/components/` and are re-exported via the `shared/components` barrel. Prefer these over raw HTML elements.
+> This repo's own shared components live in `src/shared/components/` and are exported via the `shared/components` barrel. Spine components are imported directly from `@coji831/spine-react` (no barrel re-export, no aliases). Prefer these over raw HTML elements.
 >
 > `Tabs` supports two style variants: `"default"` (filled tabs) and `"underline"` (underline-style tabs).
 

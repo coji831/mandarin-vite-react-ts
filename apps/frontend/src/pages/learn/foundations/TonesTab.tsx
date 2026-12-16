@@ -13,7 +13,8 @@ import { useEffect, useRef, useState } from "react";
 
 import { resolveHanzi, isHanziText } from "@mandarin/shared-utils";
 import { useAudioItemPlayback, usePinyinCharacterMap } from "shared/hooks";
-import { ErrorScreen, LoadingScreen, Box } from "shared/components";
+import { Box } from "@coji831/spine-react";
+import { ErrorScreen, LoadingScreen } from "shared/components";
 import {
   ToneContourCard,
   TonePairDrills,

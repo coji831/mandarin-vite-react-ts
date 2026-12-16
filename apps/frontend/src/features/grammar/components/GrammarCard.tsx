@@ -9,7 +9,7 @@
  * Card click is delegated to the page → `openHub({ entityType: "grammar", ... })`.
  */
 import type { KeyboardEvent } from "react";
-import { Badge, Box } from "shared/components";
+import { Badge, Box } from "@coji831/spine-react";
 import type { GrammarPatternData } from "../types";
 import "./GrammarCard.css";
 

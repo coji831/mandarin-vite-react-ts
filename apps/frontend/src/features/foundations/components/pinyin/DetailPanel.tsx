@@ -14,7 +14,8 @@ import {
   stripToneAndDigits,
 } from "@mandarin/shared-utils";
 import type { PinyinCharacterMap } from "@mandarin/shared-utils";
-import { Box, Button, ButtonVariant, Icon } from "shared/components";
+import { Box } from "@coji831/spine-react";
+import { Button, ButtonVariant, Icon } from "shared/components";
 import { useAudioItemPlayback } from "shared/hooks";
 import { openHub } from "shared/store";
 import { TONE_COLORS } from "../../utils/pinyinUtils";

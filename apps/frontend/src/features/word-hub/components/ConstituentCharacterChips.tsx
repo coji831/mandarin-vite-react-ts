@@ -1,4 +1,4 @@
-import { Chip } from "shared/components";
+import { Chip } from "@coji831/spine-react";
 import { openHub } from "shared/store";
 
 /**

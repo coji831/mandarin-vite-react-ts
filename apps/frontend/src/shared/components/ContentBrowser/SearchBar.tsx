@@ -18,7 +18,8 @@
  */
 
 import { useEffect, useRef, useState } from "react";
-import { Icon, Spinner } from "shared/components";
+import { Spinner } from "@coji831/spine-react";
+import { Icon } from "shared/components";
 
 export { SearchBar };
 

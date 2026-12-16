@@ -16,16 +16,8 @@
  * PageHeader → card / empty state. No page-scoped layout CSS.
  */
 import { useNavigate } from "react-router-dom";
-import {
-  Box,
-  Button,
-  EmptyState,
-  PageHeader,
-  PageShell,
-  PageStack,
-  Skeleton,
-  Icon,
-} from "shared/components";
+import { Box, Empty, Skeleton } from "@coji831/spine-react";
+import { Button, PageHeader, PageShell, PageStack, Icon } from "shared/components";
 import { practices_review } from "shared/constants";
 import { ProgressSummaryCard, useProgressSummary } from "features/progress";
 
@@ -49,7 +41,7 @@ function ProgressPage() {
           <>
             <ProgressSummaryCard summary={summary} />
             <Box variant="dashed" radius="lg" padding="2xl">
-              <EmptyState
+              <Empty
                 icon={<Icon name="star" />}
                 iconTone="accent"
                 title="Badges appear after your first review"
@@ -64,7 +56,7 @@ function ProgressPage() {
           </>
         ) : (
           <Box variant="dashed" radius="lg" padding="2xl">
-            <EmptyState
+            <Empty
               icon={<Icon name="progress" />}
               iconTone="accent"
               title="Nothing to show yet"

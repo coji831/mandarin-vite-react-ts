@@ -5,8 +5,10 @@
  *
  * Machine-checkable Storybook contract for the shared component registry.
  *
- * Every shared component in `.github/component-registry.json` (importPath
- * starting with `shared/components`) MUST declare a `storybook` block:
+ * Every shared-family component in `.github/component-registry.json` — a local
+ * component (`importPath` starting with `shared/components`) or a spine
+ * component (`importPath` `@coji831/spine-react`, or a `source: "spine"`
+ * field) — MUST declare a `storybook` block:
  *
  *   "storybook": {
  *     "storyFile": "<repo-relative path to the .stories.tsx file>",
@@ -20,7 +22,7 @@
  *   2. `storybook.states` is a non-empty array whose values are all in the
  *      allowed enum.
  *
- * Feature components (importPath NOT under `shared/components`) are skipped —
+ * Feature components (neither local shared nor spine) are skipped —
  * they are documented in their feature docs/design.md, not the registry.
  *
  * Usage:
@@ -70,16 +72,16 @@ function main() {
 
   const registry = JSON.parse(fs.readFileSync(REGISTRY_PATH, "utf-8"));
   const entries = Object.entries(registry.components ?? {});
-  const shared = entries.filter(([, c]) =>
-    String(c.importPath ?? "").startsWith("shared/components"),
-  );
-  const feature = entries.filter(
-    ([, c]) => !String(c.importPath ?? "").startsWith("shared/components"),
-  );
+  const isLocalShared = ([, c]) => String(c.importPath ?? "").startsWith("shared/components");
+  const isSpine = ([, c]) => c.importPath === "@coji831/spine-react" || c.source === "spine";
+  const shared = entries.filter((entry) => isLocalShared(entry) || isSpine(entry));
+  const localCount = entries.filter(isLocalShared).length;
+  const spineCount = entries.filter((entry) => !isLocalShared(entry) && isSpine(entry)).length;
+  const feature = entries.filter((entry) => !isLocalShared(entry) && !isSpine(entry));
 
   console.log(`\n🔍 Registry Storybook Contract: ${path.relative(ROOT, REGISTRY_PATH)}\n`);
   console.log(
-    `  Components: ${entries.length} total (${shared.length} shared, ${feature.length} feature — skipped)\n`,
+    `  Components: ${entries.length} total (${shared.length} shared family — ${localCount} local + ${spineCount} spine, ${feature.length} feature — skipped)\n`,
   );
 
   let failures = 0;

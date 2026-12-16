@@ -6,7 +6,7 @@
  * Displays temporary message during initialization phase.
  */
 
-import { Spinner } from "shared/components";
+import { Spinner } from "@coji831/spine-react";
 import "./LoadingScreen.css";
 
 export { LoadingScreen };

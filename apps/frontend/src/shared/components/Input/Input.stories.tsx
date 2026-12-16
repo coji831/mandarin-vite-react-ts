@@ -6,7 +6,7 @@
  * here, unlike Textarea which receives the next value.
  */
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Input } from "shared/components";
+import { Input } from "@coji831/spine-react";
 
 const meta: Meta<typeof Input> = {
   title: "Shared/Input",

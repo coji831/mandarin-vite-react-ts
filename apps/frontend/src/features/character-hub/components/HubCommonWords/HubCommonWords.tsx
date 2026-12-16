@@ -8,7 +8,8 @@
  * Fetches detail data independently via useCharacterDetail hook.
  */
 
-import { Button, Skeleton } from "shared/components";
+import { Skeleton } from "@coji831/spine-react";
+import { Button } from "shared/components";
 import { useCharacterDetail } from "../../hooks";
 
 export type HubCommonWordsProps = {

@@ -21,7 +21,8 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Box, Button, Chip, Dropdown, Icon } from "shared/components";
+import { Box, Chip } from "@coji831/spine-react";
+import { Button, Dropdown, Icon } from "shared/components";
 import { CONTENT_TABS } from "./types";
 import type { ContentItem, ContentSource, ContentType } from "./types";
 import { TabBar } from "./TabBar";

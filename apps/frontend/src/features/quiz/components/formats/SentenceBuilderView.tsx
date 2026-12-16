@@ -20,7 +20,8 @@
  *  - the in-flight lock is `aria-disabled` + early return, never `disabled`.
  */
 import { type Ref } from "react";
-import { Box, Button, Chip, EmptyState, ErrorScreen, Icon } from "shared/components";
+import { Box, Chip, Empty } from "@coji831/spine-react";
+import { Button, ErrorScreen, Icon } from "shared/components";
 import "../Quiz.css";
 import "./SentenceBuilderView.css";
 
@@ -91,7 +92,7 @@ export function SentenceBuilderView({
   if (empty) {
     return (
       <Box variant="dark" padding="lg" className="quiz-sentence flex-col gap-md">
-        <EmptyState
+        <Empty
           icon={<Icon name="quiz" />}
           title="No sentence-building questions yet"
           description="This phase has no sentences available to assemble right now."

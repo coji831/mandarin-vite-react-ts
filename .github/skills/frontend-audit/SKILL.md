@@ -70,11 +70,11 @@ compliance, slop tells, elevation and z-index, so do not re-derive those by eye.
 **Ruleset:** `frontend-component-architecture.instructions.md`.
 
 - **Three layers** — thin page container (≤ ~100 JSX lines, delegates) → feature components → shared primitives. No feature logic in `shared/`, no raw-HTML soup in a page.
-- **Shared component reuse** — no reimplementation of any shared component (Button, Input, LoadingScreen, ErrorScreen, ProgressBar, FilterChip, ToggleSwitch, ContentBrowser, PageHeader, Box). A raw native element carrying shared-component classes (`btn-*`, `input-*`, `card-*`) is a violation. Extend via new props; never CSS-cascade overrides.
+- **Shared component reuse** — no reimplementation of any shared component (Button, Input, LoadingScreen, ErrorScreen, Progress, FilterChip, Switch, ContentBrowser, PageHeader, Box, Empty). A raw native element carrying shared-component classes (`btn-*`, `input-*`, `card-*`) is a violation. Extend via new props; never CSS-cascade overrides.
 - **State colocation** — lift only when ≥2 siblings share it; compute derived values in render; server/data state behind a service + hook; URL-as-state for shareable/filterable; global store ONLY for cross-cutting.
 - **Logic placement** — JSX is a pure projection; side effects in event handlers; `useEffect` last resort; reusable stateful behavior → hook; stateless domain/API → service; complex flows → store with named actions.
 - **Service layer / API** — no `apiClient` calls from hooks/components; every HTTP call goes through a feature service (`passageService`, `wordService`). High if a component calls `apiClient` directly.
-- **Barrels** — `index.ts` re-exports only, never inline types/constants/logic; consumers import through the barrel, not direct file paths.
+- **Barrels** — `index.ts` re-exports only, never inline types/constants/logic; local shared components use the barrel, spine direct from `@coji831/spine-react` (no re-export).
 - **Store placement** — stores in `stores/` (feature or `shared/store/`), never in `components/`.
 - **Input / timer edge cases** — countdown timers have an explicit "time's up" transition; auto-submit inputs account for multi-syllable input (longer debounce or explicit submit). Per `frontend-input-handling.instructions.md`.
 - **Extraction triggers** — JSX branch >50–80 lines; new local state in a render branch; props changing together; same JSX in 2+ places; file under `components/` past ~250 lines (`large-component` advisory).

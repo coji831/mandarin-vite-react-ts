@@ -28,8 +28,10 @@ import {
   type FoundationSectionId,
 } from "@mandarin/shared-constants";
 import { useNavigate } from "react-router-dom";
-import { Button, PageHeader, PageShell, PageStack, Tabs } from "shared/components";
-import type { IconName, TabConfig } from "shared/components";
+import { Tabs } from "@coji831/spine-react";
+import { Button, PageHeader, PageShell, PageStack } from "shared/components";
+import type { TabConfig } from "@coji831/spine-react";
+import type { IconName } from "shared/components";
 import { learn_foundations, SEARCH_PARAMS } from "shared/constants";
 import { useSearchParamState } from "shared/hooks";
 import { PictographGallery, FoundationsProgressBar } from "features/foundations";

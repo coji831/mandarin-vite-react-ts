@@ -6,7 +6,8 @@
 import React from "react";
 import type { ReviewItem } from "../types";
 import { openHub } from "shared/store";
-import { Box, Button, Icon } from "shared/components";
+import { Box } from "@coji831/spine-react";
+import { Button, Icon } from "shared/components";
 import "./ReviewCard.css";
 
 type ReviewCardOptionSelectProps = {

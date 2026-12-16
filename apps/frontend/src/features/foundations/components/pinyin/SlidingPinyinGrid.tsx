@@ -9,7 +9,7 @@ import React, { useCallback, useMemo, useRef, useState } from "react";
 
 import { stripToneAndDigits } from "@mandarin/shared-utils";
 import type { PinyinCharacterMap } from "@mandarin/shared-utils";
-import { Box } from "shared/components";
+import { Box } from "@coji831/spine-react";
 import { TONE_COLORS, extractToneNumber } from "../../utils/pinyinUtils";
 import { useDragToPan } from "../../hooks/useDragToPan";
 import { DetailPanel } from "./DetailPanel";

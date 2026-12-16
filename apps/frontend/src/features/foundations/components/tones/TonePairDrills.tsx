@@ -14,7 +14,8 @@
 import React from "react";
 import { TONE_COLORS, extractToneNumber } from "../../utils/pinyinUtils";
 import type { TonePairDrill } from "../../types";
-import { Button, Box, Icon, Spinner } from "shared/components";
+import { Box, Spinner } from "@coji831/spine-react";
+import { Button, Icon } from "shared/components";
 import "./TonePairDrills.css";
 
 export interface TonePairDrillsProps {

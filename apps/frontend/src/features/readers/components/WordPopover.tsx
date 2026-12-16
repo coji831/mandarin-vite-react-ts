@@ -17,7 +17,8 @@
  * Must handle viewport edges (positions correctly near any edge).
  */
 import { useEffect, useRef, useState } from "react";
-import { Box, Button, Skeleton } from "shared/components";
+import { Box, Skeleton } from "@coji831/spine-react";
+import { Button } from "shared/components";
 import { openHub } from "shared/store";
 import { useReadingStore } from "../stores";
 import { useWordDetail } from "features/word-hub/hooks";

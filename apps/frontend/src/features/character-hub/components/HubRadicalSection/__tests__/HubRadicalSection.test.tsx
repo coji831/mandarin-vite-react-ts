@@ -31,19 +31,21 @@ vi.mock("shared/hooks", () => ({
 }));
 
 // Mock shared components
-vi.mock("shared/components", () => ({
+vi.mock("@coji831/spine-react", () => ({
   Box: ({ children, variant, padding: _padding, className }: Record<string, unknown>) => (
     <div data-testid="mock-box" data-variant={variant as string} className={className as string}>
       {children as React.ReactNode}
     </div>
   ),
+  Skeleton: ({ variant, className }: Record<string, unknown>) => (
+    <div data-testid="skeleton" data-variant={variant as string} className={className as string} />
+  ),
+}));
+vi.mock("shared/components", () => ({
   Button: ({ children, onClick, ...props }: Record<string, unknown>) => (
     <button onClick={onClick as () => void} {...(props as Record<string, unknown>)}>
       {children as React.ReactNode}
     </button>
-  ),
-  Skeleton: ({ variant, className }: Record<string, unknown>) => (
-    <div data-testid="skeleton" data-variant={variant as string} className={className as string} />
   ),
 }));
 

@@ -21,7 +21,8 @@ import { useEffect, useRef } from "react";
 import { useQuizSessionStore } from "../stores/quizSessionStore";
 import { AudioPlayer } from "./AudioPlayer";
 import { AUTHORED_ANNOUNCEMENT_STRATEGIES, SELECT_ONE_STRATEGIES } from "../engine/constants";
-import { Box, Button, Icon } from "shared/components";
+import { Box } from "@coji831/spine-react";
+import { Button, Icon } from "shared/components";
 
 /** Tone descriptions for feedback text */
 const TONE_DESCS: Record<number, string> = {

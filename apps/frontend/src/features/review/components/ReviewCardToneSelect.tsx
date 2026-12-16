@@ -10,8 +10,10 @@ import React from "react";
 import type { ReviewItem } from "../types";
 import { TONE_BUTTONS_BASE } from "shared/constants";
 import { openHub } from "shared/store";
-import { Box, Button, RadioGroup } from "shared/components";
-import type { ButtonVariant, RadioOption } from "shared/components";
+import { Box, RadioGroup } from "@coji831/spine-react";
+import { Button } from "shared/components";
+import type { RadioOption } from "@coji831/spine-react";
+import type { ButtonVariant } from "shared/components";
 import "./ReviewCard.css";
 
 const TONE_BUTTONS = TONE_BUTTONS_BASE.map((btn) => ({

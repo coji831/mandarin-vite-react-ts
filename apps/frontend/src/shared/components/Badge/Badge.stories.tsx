@@ -3,7 +3,7 @@
  * (a count on an icon, a label on a card corner).
  */
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Badge, type BadgeVariant } from "shared/components";
+import { Badge, type BadgeVariant } from "@coji831/spine-react";
 
 const VARIANTS: BadgeVariant[] = ["primary", "surface", "accent"];
 

@@ -10,12 +10,46 @@ import { FilterBar } from "./FilterBar";
 import type { RadicalFilter } from "../types";
 
 // Mock the shared components
-vi.mock("shared/components", () => ({
+vi.mock("@coji831/spine-react", () => ({
   Box: ({ children, variant, className, ...props }: any) => (
     <div className={className} data-variant={variant} {...props}>
       {children}
     </div>
   ),
+  Input: ({ value, onChange, placeholder, className, id, ...props }: any) => (
+    <input
+      data-testid="mock-input"
+      id={id}
+      value={value}
+      onChange={onChange}
+      placeholder={placeholder}
+      className={className}
+      {...props}
+    />
+  ),
+  Switch: ({ checked, onChange, label, ...props }: any) => {
+    const handleKeyDown = (e: React.KeyboardEvent) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        onChange?.(!checked);
+      }
+    };
+    return (
+      <div data-testid="mock-toggle-switch">
+        <button
+          role="switch"
+          aria-checked={checked}
+          onClick={() => onChange?.(!checked)}
+          onKeyDown={handleKeyDown}
+          {...props}
+        >
+          {label}
+        </button>
+      </div>
+    );
+  },
+}));
+vi.mock("shared/components", () => ({
   Dropdown: ({
     value,
     onChange,
@@ -53,43 +87,11 @@ vi.mock("shared/components", () => ({
       </div>
     );
   },
-  Input: ({ value, onChange, placeholder, className, id, ...props }: any) => (
-    <input
-      data-testid="mock-input"
-      id={id}
-      value={value}
-      onChange={onChange}
-      placeholder={placeholder}
-      className={className}
-      {...props}
-    />
-  ),
   Button: ({ children, onClick, variant, className, ...props }: any) => (
     <button onClick={onClick} className={className} {...props}>
       {children}
     </button>
   ),
-  ToggleSwitch: ({ checked, onChange, label, ...props }: any) => {
-    const handleKeyDown = (e: React.KeyboardEvent) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        onChange?.(!checked);
-      }
-    };
-    return (
-      <div data-testid="mock-toggle-switch">
-        <button
-          role="switch"
-          aria-checked={checked}
-          onClick={() => onChange?.(!checked)}
-          onKeyDown={handleKeyDown}
-          {...props}
-        >
-          {label}
-        </button>
-      </div>
-    );
-  },
   Icon: ({ name }: { name: string }) => <span data-testid={`icon-${name}`} />,
 }));
 

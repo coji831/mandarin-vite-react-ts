@@ -2,10 +2,11 @@
  * @file components/GoalRouterWizard.tsx
  * @description The goal-router wizard surface at `/learn/goal-router`
  * (Epic 30 Story 30-5): wizard/focus archetype, `Step N of 4` eyebrow + live
- * region + ProgressBar, one question per step, preview/confirm step, single
+ * region + Progress, one question per step, preview/confirm step, single
  * primary CTA per step. Composes registry components only.
  */
-import { Button, PageHeader, PageShell, PageStack, ProgressBar } from "shared/components";
+import { Progress } from "@coji831/spine-react";
+import { Button, PageHeader, PageShell, PageStack } from "shared/components";
 import {
   BACK_LABEL,
   CONTINUE_LABEL,
@@ -32,7 +33,7 @@ export function GoalRouterWizard() {
           {announcement}
         </p>
 
-        <ProgressBar value={(router.step / GOAL_ROUTER_STEP_COUNT) * 100} label={PROGRESS_LABEL} />
+        <Progress value={(router.step / GOAL_ROUTER_STEP_COUNT) * 100} label={PROGRESS_LABEL} />
 
         <PageHeader
           eyebrow={goalRouterStepEyebrow(router.step)}
