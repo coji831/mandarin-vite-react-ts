@@ -1,7 +1,7 @@
 ---
 purpose: "Rolling lag and the digital-reading pivot — the readiness diagnostic and the data-threshold switch to clean hànzi plus Pinyin typing. Carries MVP-11, MVP-12 and supersedes epic 40."
 status: ratified
-last-verified: 2026-12-15
+last-verified: 2026-12-16
 type: planning
 ---
 
@@ -21,8 +21,10 @@ changes it.
   count, surfaced as a readiness indicator — not a score to chase.
 - **Preview before the switch:** the learner sees the clean-hànzi mode before it becomes default, so the
   change does not break a streak without warning.
-- **The pivot trigger is data:** `audio_spoken` mastered ≥ 200-300 (threshold a BR-time value in
-  `GATE_THRESHOLDS`). **No calendar date may enter the scheduler** — "Month 4" is authoring language.
+- **The pivot trigger is data:** `audio_spoken` mastered (Epic 39's `isMastered` predicate, imported
+  from `packages/shared-constants` — no local mastered rule) ≥ `PIVOT_MASTERED_SPOKEN_MIN`, a
+  `GATE_THRESHOLDS` constant **clamped to [200, 300] and test-asserted** (S-11/S-12, recorded
+  2026-12-16). **No calendar date may enter the scheduler** — "Month 4" is authoring language.
 - **At the threshold:** the reader's default mode becomes `clean_hanzi`, tap-to-reveal stays per token,
   and the Fast Casual composition re-weights to roughly 65-70 listening and speaking / 30-35 digital
   reading / 0 writing.
@@ -37,7 +39,8 @@ anything that removes tap-to-reveal.
 
 1. The pivot fires at the configured mastered-word threshold in both directions of the boundary (just
    below, just at), and never on elapsed time — asserted with a learner whose state is unchanged across
-   120 simulated days.
+   120 simulated days; `PIVOT_MASTERED_SPOKEN_MIN` is test-asserted inside **[200, 300]**, and the
+   mastered predicate is Epic 39's `isMastered` (imported, not redeclared).
 2. After the pivot, the reader's default is clean hànzi and tap-to-reveal still works per token.
 3. Composition shifts into the 65-70 / 30-35 / 0 bands and writing stays at zero.
 4. IME drills present a Pinyin prompt and accept only the correct candidate; a wrong candidate is
@@ -63,9 +66,10 @@ test and the calendar-independence test.
   `prisma.$transaction`; append-only `LearnerTrackHistory` with `source = "goal_router"`).
   `GET /v1/progression/phase-gate` returns the full row (documented via the `PhaseGate` OpenAPI
   schema).
-- **Re-run direction (owner decision Q6, approved 2026-12-15).** The goal router re-run is allowed
-  either way at record level; Fast Casual → Standard routes through Epic 41's bridge when available;
-  the reverse bridge remains post-v1 EXP-02.
+- **Re-run direction (owner decision Q6, approved 2026-12-15; clarified 2026-12-16).** A goal-profile
+  edit that writes `track` is a record-level change only — **`track` is written, with no reverse
+  credit, no state rewrite and no history backfill**. Fast Casual → Standard routes through Epic 41's
+  bridge when available; the reverse bridge remains post-v1 EXP-02.
 - **Preview seam is Epic 30's, not this epic's.** Epic 30's `useLoopPreviews`
   (`apps/frontend/src/features/goal-router/hooks/useLoopPreviews.ts`) returns both previews as `null`
   in M1 (honest `EmptyState`); the loop preview providers belong to Epics 35/38. This epic's

@@ -1,13 +1,19 @@
 ---
 purpose: "Rewrite the HSK count utility as new/cumulative pairs over the 2025 syllabus and the 2021 draft, selected by a named HSK_SYLLABUS flag"
 status: completed
-last-verified: 2026-12-15
+last-verified: 2026-12-16
 type: story
 ---
 
 # Story 27.5: HSK Counts and the Syllabus Flag
 
 **Last Updated:** December 15, 2026
+
+> **Premise correction (recorded 2026-12-16, S-13).** The environment-only `HSK_SYLLABUS` flag has
+> **no runtime consumer**; the runtime syllabus source of truth is the per-learner
+> `PhaseGate.syllabusPreference` (`"2025"` only, Q3), which Epic 46 reads via
+> `GET /v1/progression/phase-gate`. AC7's "consumer: epic 46" is satisfied by Epic 46 consuming that
+> per-learner preference — the flag stays a module-load constant/default.
 
 ## Description
 

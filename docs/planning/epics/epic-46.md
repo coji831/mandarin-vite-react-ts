@@ -9,16 +9,16 @@ type: planning
 
 **Goal:** Ship HSK exam-prep on HSK levels (independent of the learning road — L7), split by exam parts, after the HSK 2025-rebase data lands.
 
-**Boundary — IN:** HSK-prep mode (mock exams split by listening / reading / writing(+speaking where applicable) — each part independently repeatable, P9); score prediction + thin LLM summary; free for guests (deterministic content — P11 N/A), persisted scores for users; builds on the 27-M2 rebase data.
+**Boundary — IN:** HSK-prep mode (mock exams split by listening / reading / writing(+speaking where applicable) — each part independently repeatable, P9); score prediction + thin LLM summary; free for guests (deterministic content — P11 N/A), persisted scores for users; builds on the 27-M2 rebase data. **Syllabus source of truth (S-13, recorded 2026-12-16):** reads the per-learner `PhaseGate.syllabusPreference` (default and only selectable `"2025"`, Q3; via `GET /v1/progression/phase-gate`); the environment-only `HSK_SYLLABUS` flag has **no runtime consumer**.
 
 **Boundary — NON-GOALS (OUT):** HSK "Bands 1–9" structure → deferred; learning-road phase coupling → none (L7); Pro gating → free-for-now (O1).
 
 **Rough AC (4):**
 
-1. Data: HSK-prep consumes the rebased syllabus (L1–6 300/500/…/5400; char 3,088) from 27-M2 — no stale 2021-draft labels.
+1. Data: HSK-prep consumes the rebased syllabus (L1–6 300/500/…/5400; char 3,088) from 27-M2 — no stale 2021-draft labels — selected from the per-learner `syllabusPreference` (`"2025"` only, Q3), not from the environment-only `HSK_SYLLABUS` flag.
 2. BE: mock exams by exam part with deterministic scoring; scores persisted for users, session-local for guests.
 3. FE: HSK-prep mode UI (part picker, timed mock, results + score prediction); story/e2e.
-4. BE: LLM summary (thin; Guardian-validated if generated) under daily cap; guest = deterministic only (no generated cost).
+4. BE: LLM summary (thin; Guardian-validated if generated) under Epic 34's `IAIQuota` per-user daily budget (no Epic 46-local cap); guest = deterministic only (no generated cost).
 
 **UI scope:** `UI: HSK exam-prep mode (part picker, timed mock, results + score prediction) — design spec TBD`.
 
@@ -31,11 +31,22 @@ type: planning
 ## Incoming from Epic 27 (recorded 2026-12-13)
 
 - Consume the 2025 count series (`getCumulativeWordCount`, `getCumulativeCharCount`,
-  `getCumulativeWritingCharCount`, `getNew*`) and the resolved `HSK_SYLLABUS`; do not re-measure them.
+  `getCumulativeWritingCharCount`, `getNew*`); do not re-measure them.
 - L1–6 word labels are 300 / 500 / 1,000 / 2,000 / 3,600 / 5,400; recognition characters end at 3,088.
   The primary syllabus PDF was never opened — the figures come from a recorded secondary table.
-- **HSK flag consumer (27-5 AC7, recorded 2026-12-15):** the `HSK_SYLLABUS` flag is consumed here (Epic 27
-  27-5 AC7 names Epic 46 as its consumer); the dependency line now lists 27 (corrected 2026-12-15).
+- **HSK flag consumer — corrected 2026-12-16 (S-13).** The environment-only `HSK_SYLLABUS` flag has
+  **no runtime consumer** (the 2026-12-15 note that "the flag is consumed here" is superseded). Epic 46
+  reads the per-learner `PhaseGate.syllabusPreference` (`"2025"` only, Q3) — the 27-5 AC7 closure is
+  satisfied by naming 46 as the consumer of the per-learner preference (premise note recorded in the
+  27-5 story). The dependency line lists 27 (corrected 2026-12-15).
+
+## Amendments in force (BR)
+
+- **A37 — name the archetypes + #10 dense spec ahead** (`epics-25-49.md#2026-audit-amendments-po--designer-2026-10-26`):
+  the exam-prep mode is `list` (part picker) / `detail` (timed mock) / `reports` (results); `reports` is
+  currently an unused closed-set archetype. Write the #10 data-density spec before the timed-mock
+  surface so the dense scan pattern is designed once, not invented per page. Applied at BR time; the
+  amendment wins where it conflicts with the body.
 
 ---
 

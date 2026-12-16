@@ -27,12 +27,16 @@ target, offer the cheapest way to hit it, and surface the gap before the exam ra
   zero-output flag emits `speaking_zero_output_flagged` — both are members of Epic 32's `ActivityEvent`
   taxonomy (the names are owned by 32; this epic is the emitter), written through 32's single write
   path so Epic 47 can measure compliance from fixture events.
+- **Syllabus-preference setting (S-13, recorded 2026-12-16):** the settings surface shows the
+  syllabus preference as a **read-only `"2025"`** entry (Q3 — only `"2025"` is modelled and selectable;
+  no `2021-draft` or "HSK 2.0" option is offered). Epic 46 is the consumer of the per-learner
+  `syllabusPreference`.
 
 **Boundary — NON-GOALS (OUT):** automated conversation scoring (36 owns scoring; this epic does not
 grade speech); peer matching or tutor marketplace (post-v1, pack Deferred); voice rooms; streak
 mechanics.
 
-**Rough AC (6):**
+**Rough AC (7):**
 
 1. Minutes accumulate across in-app prompts and manual external logs, and the weekly total is correct
    across a week boundary (unit test with time travel).
@@ -44,6 +48,8 @@ mechanics.
 6. Events: speaking-minute logs and the two-week zero-output flag are emitted through 32's single write
    path as `speaking_session_logged` and `speaking_zero_output_flagged` (32's taxonomy members); no
    feature-local event type is declared.
+7. The settings surface shows the syllabus preference read-only as `"2025"` (Q3) — no other option is
+   offered (S-13).
 
 **UI scope:** `UI: settings-and-reports hybrid — the weekly gauge is a dashboard signal, the timer is a
 detail surface. Resolves at BR against spine.` Needs `AudioTransport` for the timer's audio cue.

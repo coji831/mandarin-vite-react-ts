@@ -16,6 +16,11 @@ separate engine.
 
 **Boundary — IN:**
 
+- **Mastery seam contract (first story, closure clause 3 — S-11, recorded 2026-12-16):** `isMastered` and
+  `getStudiedSet` in `packages/shared-constants` — the single mastery predicate and studied-set query.
+  **`isMastered` predicate (locked 2026-12-15):** `audio_spoken` mastered means stability ≥ 21 days and
+  ≥ 3 successful productions across ≥ 2 sessions. Epics 40, 41, 42 and 44 import it; no epic redeclares
+  a local mastered rule.
 - **Three render modes, computed server-side:** `pinyin_assisted` (early Fast Casual), `rolling_preview`
   (Week-4 equivalent, inline pills only on mastered words), `clean_hanzi` (default for Standard HSK and
   after the pivot).
@@ -23,14 +28,14 @@ separate engine.
 - **Tap-to-reveal** with TTS, tone numbers and gloss in the existing `WordPopover`, plus one-tap save into
   the active review queue.
 - **Rolling preview eligibility is a state query, not a date:** a pill appears only where
-  `audio_spoken == mastered`, with `is_foundational_anchor` characters prioritised.
-- **Absorbed recommendations:** up to three next-reading suggestions drawn from studied words, dismissible
-  with a stated reason. Rule and score only — no LLM ranking.
+  `audio_spoken` is mastered (`isMastered`), with `is_foundational_anchor` characters prioritised.
+- **Absorbed recommendations:** up to three next-reading suggestions drawn from studied words
+  (`getStudiedSet`), dismissible with a stated reason. Rule and score only — no LLM ranking.
 
 **Boundary — NON-GOALS (OUT):** the pivot itself and IME drills (40); dual-subtitle media (pack Deferred);
 generation of new passages (existing behaviour, unchanged); a vector/embedding recommender.
 
-**Rough AC (5):**
+**Rough AC (6):**
 
 1. The render mode is derived server-side from `track` and state; a client cannot request `clean_hanzi`
    while its state says assisted, and cannot leak a pill onto an unmastered word.
@@ -40,6 +45,10 @@ generation of new passages (existing behaviour, unchanged); a vector/embedding r
 4. Rolling preview shows pills only on mastered words; removing a word's mastery removes its pill on the
    next read.
 5. Recommendations render at most three, each with a reason, and dismissal is remembered.
+6. Seam contract: `isMastered` and `getStudiedSet` are exported from `packages/shared-constants` with the
+   locked predicate (stability ≥ 21 days, ≥ 3 successful productions across ≥ 2 sessions on
+   `audio_spoken`); a contract test pins the predicate, and Epics 40/41/42/44 import the shared exports
+   rather than declaring local copies.
 
 **UI scope:** `UI: detail archetype for the reading surface (existing) + the popover; the suggestion strip
 reuses the existing card surface.` Needs spine's `TokenizedText` and `TokenPopover`; Mandarin keeps the
@@ -53,6 +62,13 @@ design gate at BR time. Scope unchanged.)_
 
 **Close criteria:** story docs + impls; Tier 1 + Tier 2; verification artifact with the three-mode matrix
 and the no-permanent-ruby assertion.
+
+## Amendments in force (BR)
+
+- **A32 — split hosts by mode** (`epics-25-49.md#2026-audit-amendments-po--designer-2026-10-26`):
+  recommendation cards are Browse (dashboard) only; the in-review host is removed (it violates the
+  one-task/one-CTA Focus law). Keep dismiss + why. Applied at BR time; the amendment wins where it
+  conflicts with the body.
 
 ---
 

@@ -152,7 +152,7 @@ comprehension surface lands — Review is the canonized North Star and must not 
 the Focus column. (2) Scope interleaving to **confusable-similar categories only**: the interleaving
 meta-analysis cautions against it for words generally; only discrimination learning benefits.
 
-**A29 — no amendment.** The gateway/cost-governance epic (now 34) is sound and is a hard dependency of 31/36.
+**A29 — no amendment.** The gateway/cost-governance epic (now 34) is sound and is a hard dependency of 31 and 43 (old 36 → new 31 and old 31 → new 43; corrected 2026-12-16).
 
 **A30 — Epic 42: Explain slot must be mode-aware.** Keep the deterministic retrieval module (reused by
 31/33). The Explain slot is an in-card Focus surface; it must collapse into the Focus chrome, not render
@@ -185,11 +185,11 @@ picker) / `detail` (timed mock) / `reports` (results); `reports` is currently an
 archetype. Write the #10 data-density spec before the timed-mock surface so the dense scan pattern is
 designed once, not invented per page.
 
-**A38/A39 — add the v0 north-star metric.** Define the metric in 38/39: **week-1 (D7) registered
-retention** — % of new registered users active in their second week, computable from `account_registered`
-
-- `ActivityEvent` (no guest telemetry required). The growth metric (demo→register) is added when guest
-  telemetry unblocks. This closes the "no north-star" gap; 34/35/40 sequence against it.
+**A38/A39 — add the v0 north-star metric.** Define the metric in **Epic 47** (re-pointed 2026-12-16: 47
+owns the north-star metric): **week-1 (D7) registered retention** — % of new registered users active in
+their second week, computable from `account_registered` (Epic 32, OI-6) + `ActivityEvent` (no guest
+telemetry required). The growth metric (demo→register) is added when guest
+telemetry unblocks. This closes the "no north-star" gap; 34/35/40 sequence against it.
 
 **A40 — Epic 40: superseded 2026-12-12.** "Next for you" **replaces** the phase gate as the default sequencing
 rail; it does not sit beside it. Sequence 40 after the v0 north-star exists so its value is judgeable.

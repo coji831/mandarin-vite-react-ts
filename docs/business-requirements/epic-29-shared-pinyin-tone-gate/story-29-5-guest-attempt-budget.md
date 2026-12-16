@@ -1,13 +1,21 @@
 ---
 purpose: "Story 29.5 — guest attempt budget: at most 3 scored attempts inside the 3+3 daily quota, 4th attempt converts to the self-check fallback"
 status: planned
-last-verified: 2026-12-14
+last-verified: 2026-12-16
 type: story
 ---
 
 # Story 29.5: Guest Attempt Budget — 3 Scored Attempts, 4th → Self-Check Fallback
 
 **Last Updated:** December 14, 2026
+
+> **Premise correction (recorded 2026-12-16, S-08).** The **self-check path is guidance, never a pass**:
+> a 4th attempt within the same quota window reviews the tone pairs, makes **no scoring call**, **never
+> sets `toneGatePassed`, issues no token and opens no track queue**. The gate's only pass still derives
+> from scored audio (BM-3: a gate that measures nothing is worse than no gate). A guest's scored
+> attempts resume after the daily demo quota resets. Where the text below calls the 4th attempt a
+> "self-check fallback ... still passable", read it as this guidance path only. **Re-sliced
+> 2026-12-16:** story 29-5 is owned by Epic 31 (see [epic-31.md](../../planning/epics/epic-31.md)).
 
 ## Description
 

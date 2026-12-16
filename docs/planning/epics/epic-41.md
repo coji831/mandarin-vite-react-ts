@@ -17,7 +17,9 @@ is a queue rather than a wall.
 
 - **Carryover summary** — an explicit count of what transferred, shown before the new dashboard loads:
   spoken words credited as audio-and-meaning mastered, recognition credit from the pivot, and the exact
-  residual by tier.
+  residual by tier. **Mastery is Epic 39's predicate:** the carried-over count and the gap queue read
+  `isMastered` / `getStudiedSet` from `packages/shared-constants` — no Epic 41-local mastered rule
+  (S-11, recorded 2026-12-16).
 - **Four-tier gap queue, in the technical spec's order:** recognition of HSK 1-2 characters the learner
   cannot read → the HSK 1-2 handwriting subset → grammar on already-known words → unseen HSK vocabulary.
   This is the order the recognition-before-handwriting lock assumes.
@@ -33,7 +35,12 @@ is a queue rather than a wall.
   manual level placement — the pack's PoC-3 fallback — rather than pretending.
 
 **Boundary — NON-GOALS (OUT):** bidirectional switching; phrase-level or chunk-level matching; an exam
-readiness score; analytics dashboards.
+readiness score; analytics dashboards. **Q6 ruling (owner-approved 2026-12-15, recorded 2026-12-16 — S-12):**
+a goal-profile edit (a router re-run) that writes `track` is a **record-level change only** — it writes
+`track` and the goal profile with **no reverse credit**, no state rewrite and no history backfill.
+Credit flows only through this epic's one-way bridge (Fast Casual → Standard HSK); a Standard →
+Fast Casual goal-profile edit receives no credit reconciliation in v1 (the reverse bridge is post-v1
+EXP-02).
 
 **Rough AC (6):**
 

@@ -173,6 +173,15 @@ and the non-subset rejection evidence.
   2026-12-15 from `needs 27 (dimensions, track), 28 (dataset) and 29`); this section remains the
   incoming record.
 
+## Amendments in force (BR)
+
+- **A28 — two preconditions** (`epics-25-49.md#2026-audit-amendments-po--designer-2026-10-26`), applied at
+  BR time; the amendment wins where it conflicts with the body:
+  1. **Split the session picker out of `ReviewView`** before the comprehension surface lands — Review is
+     the canonized North Star and must not host its own picker inside the Focus column.
+  2. **Scope interleaving to confusable-similar categories only** — the interleaving meta-analysis
+     cautions against it for words generally; only discrimination learning benefits.
+
 ---
 
 Back to the index: [Epic Plan 25-49](../epics-25-49.md)

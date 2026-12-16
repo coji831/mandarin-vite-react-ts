@@ -24,7 +24,7 @@ type: planning
 **Moved-story AC (from Epic 29, 2026-12-16):**
 
 6. BE: the scoring orchestrator is the sole server-side writer of `toneGatePassed` / `toneGatePassedAt` (from 29-3; Story 29-2 AC4's moved clause) and has **no fallback scoring path** — with the scorer unavailable the gate errors, never passes (Epic 29 AC2).
-7. BE: the guest attempt budget caps at three scored attempts inside the 3+3 daily quota; the fourth attempt converts to the self-check path (from 29-5; Epic 29 AC3).
+7. BE: the guest attempt budget caps at three scored attempts inside the 3+3 daily quota; a fourth attempt within the same quota window makes no scoring call and offers the **self-check guidance path** (review the tone pairs) — **guidance only: it never sets `toneGatePassed`, issues no token and opens no queue**; the scored attempts resume after the daily quota resets (S-08, recorded 2026-12-16; from 29-5; Epic 29 AC3).
 8. FE: the gate wizard surface at `/learn/tone-gate` — initials/finals reference, four tones plus neutral, 20 tone-pair drills, one task per step, resumable, retry guidance naming the failing tone pairs (from 29-6; Epic 29 AC4); the moved Epic 30 Story 30.7 link clauses: the gate pass CTA links to `/learn/goal-router` when `track` is null, and the router surface links to `/learn/tone-gate` when the gate is unpassed — **a link-only edit to the shipped Epic 30 router, no guard** (Q10 approved 2026-12-15).
 
 **UI scope:** `UI: A1 shadowing + A2 read-aloud speaking UI (record/playback + pitch overlay + score feedback) — design spec TBD`, plus the moved 29-6 gate wizard surface (wizard archetype; 14 registry components; route `/learn/tone-gate`; the Phase 2 design gate, owner-approved 2026-12-14, is recorded in the Epic 29 design spec).
@@ -34,6 +34,15 @@ type: planning
 **Close criteria:** BR/impl + Storybook-first speaking UI; Tier 1 + Tier 2; verification artifact = the Q11 evidence + threshold record (blocking AC 4), plus the moved gate evidence (guest-quota and no-fallback evidence from 29-7; gate-open/closed matrix).
 
 ---
+
+## Amendments in force (BR)
+
+- **A36 — defer on Q11 (tightened to tone) + pitch-contour-first** (`epics-25-49.md#2026-audit-amendments-po--designer-2026-10-26`):
+  Q11 must validate **tone grading**, not generic ASR. On pickup, the speaking UI must be
+  **pitch-contour-first** (visual F0 overlay — the only feedback with direct tone-efficacy evidence),
+  and it must consume the pre-written #10 dense-data spec rather than inventing it. Until Q11 passes,
+  the §2 premium-AI pair ships conversation-only. Applied at BR time; the amendment wins where it
+  conflicts with the body.
 
 ## Incoming from Epic 29 (recorded 2026-12-15)
 

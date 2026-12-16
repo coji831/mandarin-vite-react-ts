@@ -43,9 +43,12 @@ what unlocks track-specific study queues — and it is the only gate the product
 - **The lock is narrow:** unpassed learners may browse, read, practise freeform, and retry the gate. Only
   track-specific study queues (`/study`-equivalent) are closed. Browsing is never gated, per L1's demo of
   all features.
-- **Guests can pass it and are never blocked by quota.** 31's 3+3 daily quota applies to scoring calls,
-  so the gate must succeed within three attempts or convert to a self-check fallback rather than
-  trapping a guest.
+- **Guests can pass it and are never blocked by quota.** The 3+3 daily scoring quota applies to scoring
+  calls; a guest has up to three scored attempts inside it. A fourth attempt within the same quota
+  window makes **no scoring call** and offers the **self-check guidance path** (review the tone pairs) —
+  guidance only: it **never sets `toneGatePassed`, issues no token and opens no queue**. The scored
+  attempts resume after the daily quota resets (S-08, recorded 2026-12-16). No self-check, self-report
+  or stub may pass the gate — a gate that measures nothing is worse than no gate.
 - **Server-side enforcement** on the learner record; a client flag is not enforcement.
 - **Failure path:** a learner who cannot hit the threshold after N attempts gets an explicit
   "review the tone pairs" path, not a dead end. The threshold value is a BR-time decision recorded in
@@ -76,8 +79,10 @@ Epic 31 so Epic 29 closes on its shipped M1.
    stays open (integration test on both halves).
 2. The score comes from audio. With 31 unavailable, the epic does not close — asserted by a test that
    the gate has no fallback scoring path.
-3. A guest completes the gate inside the 3+3 quota, on the third attempt at worst; a fourth attempt
-   offers the self-check path rather than a hard stop.
+3. A guest completes the gate inside the 3+3 quota, on the third scored attempt at worst; a fourth
+   attempt offers the self-check guidance path rather than a hard stop — guidance only, never setting
+   `toneGatePassed`, issuing no token and opening no queue; scored attempts resume after the daily
+   quota resets (S-08, recorded 2026-12-16).
 4. A learner below threshold gets `retry with guidance`, and the guidance names the failing tone pairs.
 5. BM-3 is already locked in `business-model.md` (`:147`, owner-approved 2026-12-12); a doc test asserts
    the gate's wording matches the locked BM-3.
@@ -195,5 +200,13 @@ The BR and implementation story documents remain in the Epic 29 pack
 (`docs/business-requirements/epic-29-shared-pinyin-tone-gate/`, `docs/issue-implementation/epic-29-shared-pinyin-tone-gate/`)
 until Epic 31's BR pack is authored; Epic 31's file is the owning record. The shipped-M1 stories
 (29-0, 29-1, 29-2, 29-4) stay with Epic 29; no Epic 29 story is reopened.
+
+### Premise correction — the self-check path (recorded 2026-12-16, S-08)
+
+Story 29-5's "self-check fallback" is **guidance, never a pass**. It makes no scoring call, **never
+sets `toneGatePassed`, issues no token and opens no track queue**; the gate's only pass still derives
+from scored audio. A guest's scored attempts resume after the daily demo quota resets. This supersedes
+the earlier reading that the 4th attempt could bypass scoring: BM-3's rule stands ("a gate that
+measures nothing is worse than no gate").
 
 Back to the index: [Epic Plan 25-49](../epics-25-49.md)

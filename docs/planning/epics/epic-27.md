@@ -1,7 +1,7 @@
 ---
 purpose: "Lexical & mastery spine — one canonical word, four independent skill dimensions, a per-learner track, and the HSK 3.0 rebase. Absorbs epics 27 and 28."
 status: ratified
-last-verified: 2026-12-15
+last-verified: 2026-12-16
 type: planning
 ---
 
@@ -97,5 +97,6 @@ Owner-approved fix pass on the Epic 27–30 planning docs (2026-12-15). **Epic 2
 - **27-9 AC5 corrected** (unticked 2026-12-15): PR/Merge/Key Commit are literal `TBD` on the story pairs at close, so "no literal `TBD` left on a merged story" was not met.
 - **Internal status contradictions corrected in the BR/implementation pack (2026-12-15):** BR story bodies 27-3…27-9 read `Completed` (matching front-matter/README), implementation story headers 27-1…27-8 read `Completed` with the earlier "In Progress — awaiting the commit gate" text preserved as history, and the implementation README 27.9 row reads `Completed`.
 - **Receiving records:** `## Incoming from Epic 27 (recorded 2026-12-15)` added to [epic-38.md](epic-38.md) for track-weighted composition. The deferral rows are reconciled: the 57-word delta → Epic 28 → EXP-01; the settings surface for the syllabus flag → Epic 30 deferred it (Q7, 2026-12-15) and the explicit owner is now **Epic 37** (settings surface / configurable target), with **Epic 46** consuming the per-learner `syllabusPreference`; FSRS scheduling over the four dimensions → Epics 34, 45.
+- **27-5 AC7 premise note (recorded 2026-12-16, S-13):** the environment-only `HSK_SYLLABUS` flag has **no runtime consumer**; the runtime syllabus source of truth is the per-learner `PhaseGate.syllabusPreference` (`"2025"` only, Q3), which Epic 46 reads. Epic 46's "consumer" obligation is satisfied against that per-learner preference (same premise note recorded in the 27-5 story BR/impl).
 
 Back to the index: [Epic Plan 25-49](../epics-25-49.md)
