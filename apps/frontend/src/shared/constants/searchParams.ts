@@ -40,6 +40,11 @@ export const SEARCH_PARAMS = {
    * Deep-linkable so any step is reachable without walking the ones before it.
    */
   step: "step",
+  /**
+   * `/learn/speaking` — the speaking format chosen by the inbound link:
+   * `shadowing` (A1, default) | `read-aloud` (A2).
+   */
+  format: "format",
 } as const;
 
 export type SearchParamName = (typeof SEARCH_PARAMS)[keyof typeof SEARCH_PARAMS];
