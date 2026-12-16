@@ -108,6 +108,6 @@ option C1, 2026-12-15: UX sequencing only). Story 29.6 stays `planned`; no 29.6 
 ## Implementation Status
 
 - **Status**: planned
-- **PR**: TBD
-- **Merge Date**: TBD
-- **Key Commit**: TBD
+- **PR**: #71
+- **Merge Date**: 2026-12-15
+- **Key Commit**: no commit on this branch

@@ -135,8 +135,8 @@ validated by `npx prisma validate` + the schema/migration assertion test; under 
 
 - **Status**: completed — implementation landed 2026-12-14; migration apply and the existing-row
   default check (AC1) verified against the Neon dev branch 2026-12-14.
-- **PR**: TBD
-- **Merge Date**: TBD
+- **PR**: #71
+- **Merge Date**: 2026-12-15
 - **Key Commit**: a5d1cbcf — `feat(story-29-2): add toneGatePassed field and tone-gate thresholds`;
   verification `2716aadf` — `docs(story-29-2): record dev-db migration verification`
 

@@ -201,8 +201,8 @@ Verification (2026-12-15):
   export removed in fix `ed7210bd` (2026-12-15); unit/controller/module/HTTP and OpenAPI tests pass
   (backend 84 files / 861 tests); the opt-in DB integration test passed 4/4 against the Neon dev
   branch 2026-12-15 (`RUN_DB_WRITE_TESTS=1`; synthetic rows cleaned up).
-- **PR**: TBD
-- **Merge Date**: TBD
+- **PR**: #72
+- **Merge Date**: 2026-12-15
 - **Key Commit**: 49989efd — `feat(story-30-3): add goal-router decisions API`
   (fix: `ed7210bd` — `fix(story-30-3): tighten goal-router types and remove dead export`)
 

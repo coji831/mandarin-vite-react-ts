@@ -71,6 +71,6 @@ its own cap within the daily 3+3 quota; the 4th attempt = 0 scorer calls → sel
 ## Implementation Status
 
 - **Status**: planned
-- **PR**: TBD
-- **Merge Date**: TBD
-- **Key Commit**: TBD
+- **PR**: #71
+- **Merge Date**: 2026-12-15
+- **Key Commit**: no commit on this branch

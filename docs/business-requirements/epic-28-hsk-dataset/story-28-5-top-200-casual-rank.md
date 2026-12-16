@@ -94,6 +94,6 @@ Measured against the seeded Postgres database on branch `epic-28-hsk-dataset`:
 ## Implementation Status
 
 - **Status**: completed
-- **PR**: TBD
-- **Merge Date**: TBD
+- **PR**: #70
+- **Merge Date**: 2026-12-14
 - **Key Commit**: `c54e8da5` — docs(story-28-5): prove Top 200 casual rank invariants

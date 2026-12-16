@@ -294,8 +294,8 @@ Verification (2026-12-15):
   2026-12-15 re-slice record. **Epic close (2026-12-15, later):** owner-directed scope transfer
   (30.6 → Epics 35/38; 30.7 → Epic 29; 30.8 completed for the M1 evidence) → Epic 30 closed; see the
   implementation README `## Epic close — 2026-12-15`.
-- **PR**: TBD
-- **Merge Date**: TBD
+- **PR**: #72
+- **Merge Date**: 2026-12-15
 - **Key Commit**: 1c384706 — `feat(story-30-5): add goal-router wizard surface`
   (fixes: `b00fa4d5` — `fix(story-30-4): gate handoff on draft and keep auth return path`;
   `f5582d20` — `fix(story-30-5): trim goal-router barrel and cover fixes with tests`)

@@ -103,6 +103,6 @@ of 20), dataset ownership (`ToneGateDrill` + `content/seed/phase2/tone-gate-dril
 ## Implementation Status
 
 - **Status**: completed
-- **PR**: TBD
-- **Merge Date**: TBD
+- **PR**: #71
+- **Merge Date**: 2026-12-15
 - **Key Commit**: 11877874 — `test(story-29-0): assert gate wording matches locked BM-3`

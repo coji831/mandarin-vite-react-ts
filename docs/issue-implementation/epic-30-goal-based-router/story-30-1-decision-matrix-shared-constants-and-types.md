@@ -144,8 +144,8 @@ Verification (2026-12-15):
 - **Status**: completed — implementation landed 2026-12-15; all six ACs verified by code + tests
   (shared-constants suite 5 files / 42 tests passed; shared-types tsc, backend typecheck/lint and
   backend unit 84 files / 861 tests passed after fix `ed7210bd`; root typecheck passed)
-- **PR**: TBD
-- **Merge Date**: TBD
+- **PR**: #72
+- **Merge Date**: 2026-12-15
 - **Key Commit**: 610cd825 — `feat(story-30-1): add goal-router decision matrix and shared types`
   (types tightened in fix `ed7210bd` — `fix(story-30-3): tighten goal-router types and remove dead
 export`; frontend narrowing in fix `b00fa4d5`)

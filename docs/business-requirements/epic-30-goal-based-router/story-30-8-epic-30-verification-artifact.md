@@ -109,7 +109,7 @@ never pre-filled with claimed passes. The record is
   (the surviving record; `verification-artifacts/` is gitignored). All ACs ticked against measured
   evidence; the design-gate post-implementation browser capture of `/learn/goal-router` was **not
   captured** and is recorded honestly as a close note/known limitation (not claimed).
-- **PR**: TBD
-- **Merge Date**: TBD
+- **PR**: #72
+- **Merge Date**: 2026-12-15
 - **Key Commit**: docs-only record for Story 30.8 on `epic-30-goal-based-router` (see the close
   commit `docs(epic-30): re-home M2 scope and close epic 30`).
