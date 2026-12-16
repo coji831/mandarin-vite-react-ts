@@ -11,8 +11,9 @@ type: planning
 popover already works; this epic makes the _render mode_ a server decision from the learner's state, and
 folds the retired Epic 32's suggestion surface into it.
 
-**Carries:** MVP-10. **Absorbs:** epic 32 (suggestions) — one recommendation surface on the reader, not a
-separate engine.
+**Carries:** MVP-10. **Absorbs:** the pre-rescope epic 32 (suggestions) — one recommendation surface on the
+reader, not a separate engine. _(Corrected 2026-12-16: this is the retired pre-rescope 32, not the new
+Epic 32 — ActivityEvent Substrate.)_
 
 **Boundary — IN:**
 

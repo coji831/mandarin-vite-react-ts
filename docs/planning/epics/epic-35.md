@@ -52,7 +52,9 @@ This epic makes `track = standard_hsk` select the balanced four-skill mix, split
   reading blocks are available, so an all-flashcard day is not reachable by accident.
 
 **Boundary — NON-GOALS (OUT):** the writing canvas (36); the speaking timer and prompts (37); mock exams
-(37); FSRS-weighted ordering (34); any change to the 9 existing quiz formats.
+(46); FSRS-weighted ordering (45); any change to the 9 existing quiz formats. _(Corrected 2026-12-16:
+"mock exams (37)" → 46 and "FSRS-weighted ordering (34)" → 45 — old-numbering residue; new 37 is the
+Speaking Guardrail and new 34 is the AI Gateway.)_
 
 **Rough AC (8):**
 
@@ -81,7 +83,9 @@ and the non-subset rejection evidence.
 - Compose from `SKILL_DIMENSIONS` (`audio_spoken`, `digital_recognition`, `handwriting`, `grammar_usage`),
   `PhaseGate.track`, `Word.casualSpokenRank` and `Character.isHskHandwritingSubset` / `Word.isFoundationalAnchor`.
 - `CharacterProgress` now has exactly one writer (the recognition dimension), so the P3→4 gate can finally pass;
-  its thresholds are unchanged and its calibration is this epic's (A28).
+  its thresholds are unchanged and their calibration is this epic's (BR-time calibration; the A28 citation
+  was old-numbering residue — current A28 is the two-preconditions amendment in `## Amendments in force
+(BR)` below, corrected 2026-12-16).
 - `word` is deliberately absent from `getReviewItems`' SRS prefetch because its map key ignores the dimension;
   adding it needs a dimension-aware key.
 

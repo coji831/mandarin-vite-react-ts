@@ -26,11 +26,16 @@ self-grade, and a rating that writes the `handwriting` dimension.
   queue rule.
 - **Mobile touch is the primary target** — generous hit area, no precision requirement, and a portrait
   layout that does not clip the grid.
+- **Widened scope carried from Epics 27 and 28 (recorded 2026-12-16, S-16 — dependency on 27 and 28):**
+  the syllabus writing-list transcription and character-label reconciliation (27-7 AC1), the
+  stroke-resolution check (27-7 AC3), the 1,200-entry source-list transcription (27-7 AC4) and the
+  **1,100 writing characters above L2** (28-4 AC5). The writing list is image-only; transcription and
+  a network-capable stroke-resolution check (`hanzi-writer-data` CDN) are this epic's work.
 
 **Boundary — NON-GOALS (OUT):** 60 fps automated stroke validation (pack EXP-03, post-v1); stroke-order
 error detection; proportion scoring; calligraphy or radical etymology views.
 
-**Rough AC (5):**
+**Rough AC (6):**
 
 1. A learner completes a trace-and-self-grade cycle for any of the 100 subset characters on mobile, and
    the grade writes the `handwriting` dimension only.
@@ -39,6 +44,10 @@ error detection; proportion scoring; calligraphy or radical etymology views.
 4. Self-grade is the only grading mechanism in v1; no stroke-coordinate validation exists in the code
    path (asserted, so a later reader can see the fallback was deliberate).
 5. The recognisable-character count in the dataset (100) matches the reachable set in the canvas.
+6. Widened scope delivered (S-16): the syllabus writing-list transcription and character-label
+   reconciliation are recorded with their source (27-7 AC1/AC4), the stroke-resolution check is
+   performed and its outcome recorded (27-7 AC3), and the **1,100 writing characters above L2** are
+   carried into the content plan (28-4 AC5) — each verified in the epic's verification artifact.
 
 **UI scope:** `UI: wizard archetype (one task, one CTA: practise → grade → done) — resolves at BR against
 spine.` Needs spine's `InkCanvas` frame; Mandarin keeps the hanzi-writer internals.

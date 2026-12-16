@@ -27,7 +27,7 @@ type: planning
 
 **Explain generation counts in the 5/day AI-generation bucket** (locked 2026-12-16). The per-epic caps in 42/43/44/46 are removed — those epics consume `IAIQuota` (owner: 34) and this table.
 
-**Boundary — NON-GOALS (OUT):** E.1–E.5 → 42–44; retrieval seam → 42; conversation SSE → 43; structured-logging spine → 39 (soft dep — 29 needs 39's P1/P2 + its own P7); RAG embeddings → satellite (`rag-mandarin-search`); autonomous agent → satellite.
+**Boundary — NON-GOALS (OUT):** E.1–E.5 → 42–44; retrieval seam → 42; conversation SSE → 43; structured-logging spine → 33 (soft dep — 33's P1/P2 must land before 34 closes; own P7); RAG embeddings → satellite (`rag-mandarin-search`); autonomous agent → satellite. _(Corrected 2026-12-16: "39 (soft dep — 29 needs 39's P1/P2 + its own P7)" was old-numbering residue — old 39 → new 33 (observability), old 29 → this epic (34); the 33 → 34 edge is above.)_
 
 **Moved in from Epic 33 (S-02, recorded 2026-12-16):** cost-per-feature metric and **AI-cost alerting** — 33 closes first without `AICallLog`; the gateway epic owns the log and the cost surface (`cost-per-feature` from `AICallLog`, AI-cost thresholds).
 

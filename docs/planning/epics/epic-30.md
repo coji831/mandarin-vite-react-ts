@@ -319,7 +319,10 @@ M1 scope; no reopen.**
   `apps/frontend/src/features/goal-router/docs/design.md` — unowned docs debt (the design spec
   carries the design record); optional `GuestGoalChoice.syllabusPreference` narrowing to
   `GoalSyllabusPreference | null` — unowned optional typing fix (M1 re-review LOW). Recorded in the
-  Epic 30 implementation README `## Epic close — 2026-12-15` (2026-12-15).
+  Epic 30 implementation README `## Epic close — 2026-12-15` (2026-12-15). **Owners assigned
+  2026-12-16 (S-16):** the browser capture and the `design.md` doc debt → **Epic 48** (release
+  readiness); the `GuestGoalChoice.syllabusPreference` typing fix → **Story 29-6** (now owned by
+  **Epic 31**). No longer unowned.
 - **Graph edges:** `epic-35.md`, `epic-38.md`, `epic-40.md`, `epic-41.md` dependency lines now list
   30; `epic-46.md` dependency line now needs 27, 28 and 30 and carries
   `## Incoming from Epic 30 (recorded 2026-12-15)`; Epic 34's "Unblocks" now lists 29.

@@ -1,11 +1,16 @@
 ---
 purpose: "Practice Calibration: Engine Fixes + Guest Lane + Phase-B Formats"
 status: ratified
-last-verified: 2026-10-31
+last-verified: 2026-12-16
 type: planning
 ---
 
 # Epic 26 — Practice Calibration: Engine Fixes + Guest Lane + Phase-B Formats _(Phase B, part 1)_
+
+> **Legacy numbering note (recorded 2026-12-16).** This epic closed before the 2026-12-12 dual-path
+> rescope. Epic references in this file follow the pre-rescope numbering: old 28 → **27** (SRS/migration;
+> Q8 comprehension and review wiring → **35**), old 29 → **34** (AI gateway / quota), old 34 → **45**
+> (FSRS). Read them against the [Old to new](../epics-25-49.md#old-to-new) table.
 
 > **As shipped 2026-10-31 (branch `epic-26-practice-calibration`, PR #62). A26's premise was two-thirds
 > stale.** The audit named three defects at `/practices/quiz` — rail open, completion CTA outside a completion
@@ -40,9 +45,9 @@ type: planning
 **Boundary — IN:**
 
 - **M1 — engine + guest lane:** `PHASE_CONFIGS[3]` added; key-4 dedupe (duplicate-of-2 removed); `useQuizCard` aggregates quizzes for `p ≤ currentPhase` (not current-only); `QuizCard` no longer mislabels the lowest-phase quiz as current; `MULTIPLE_CHOICE_STRATEGIES`/`QUIZ_LABELS` coverage for the format set; guest practice lane (session-local, per L1), guest CTA/copy + post-quiz "register to lift the demo quota" value-moment (client UX only; server enforcement in 29).
-- **M2 — Phase-B format expansion:** Q6 cloze, Q7 sentence-building, Q9 listening-dictation, Q10 tone-judgment (separate Phase-1 format — P3) on curated content banks derived from the word + graded-reader corpus (P5); Q8 comprehension **authoring rule codified** (≥1 typed answer — P2), applied when Q8 ships in epic-28.
+- **M2 — Phase-B format expansion:** Q6 cloze, Q7 sentence-building, Q9 listening-dictation, Q10 tone-judgment (separate Phase-1 format — P3) on curated content banks derived from the word + graded-reader corpus (P5); Q8 comprehension **authoring rule codified** (≥1 typed answer — P2), applied when Q8 ships (old epic-28 → new **35**).
 
-**Boundary — NON-GOALS (OUT):** quiz-failure→review wiring, interleaving, guest session-local review → epic-28; Q8 comprehension format + P3→4 gate → epic-28; demo-quota server counters → 29; `srs-core`/ts-fsrs → 34.
+**Boundary — NON-GOALS (OUT):** quiz-failure→review wiring, interleaving, guest session-local review → old epic-28 (review wiring now **35**; the four-dimensional state **27**); Q8 comprehension format + P3→4 gate → **35** (old epic-28); demo-quota server counters → **34** (old 29); `srs-core`/ts-fsrs → **45** (old 34).
 
 **Rough AC (6):**
 
@@ -55,7 +60,7 @@ type: planning
 
 **UI scope:** `UI: guest practice lane + post-quiz value-moment CTA + 4 new quiz-format surfaces (Q6 cloze, Q7 sentence-building, Q9 listening-dictation, Q10 tone-judgment) — design spec TBD`.
 
-**Dependencies:** needs 25. Shipped 2026-10-31 (PR #62). Parallel at the time: 27, 32, 33.
+**Dependencies:** needs 25. Shipped 2026-10-31 (PR #62). Parallel at the time: 27, 32, 33 (old numbering — current equivalents 27, 39, 44).
 
 **Close criteria:** story docs + impls; Storybook-first UI design per protocol (stories for each new format); Tier 1 + Tier 2 (story tests, design audit, frontend-audit); verification artifact. **Recommended split:** promote M2 (formats) to its own epic if it grows — it is self-contained (strategies + curated banks + stories).
 
@@ -63,4 +68,4 @@ type: planning
 
 ---
 
-Back to the index: [Epic Plan 25-40](../epics-25-49.md) | sequencing: [Sequencing Summary](../epics-25-49.md#sequencing-summary)
+Back to the index: [Epic Plan 25-49](../epics-25-49.md) | sequencing: [Sequencing Summary](../epics-25-49.md#sequencing-summary)

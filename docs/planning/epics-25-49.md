@@ -59,13 +59,22 @@ tone gate, 32 carries the event log, 33 makes logs readable, 34 enforces quotas)
 - **Number order is the default build order**, not a hard dependency order; the dependency line in each
   epic is authoritative.
 
+> ⚠️ **Pre-rescope sections (2026-08 numbering) — superseded by §Dual-path rescope.** The sections from
+> `## Context Summary` through `## Design-System (Spine) Adoption Track` are the pre-rescope plan, kept as
+> history. Epic numbers inside them follow the pre-2026-12-12 order: old 29 → **34** (AI gateway), old 30
+> → **42** (Explain), old 31 → **43** (conversation), old 32 → **39** (suggestions), old 33 → **44**
+> (Guardian), old 34 → **45** (FSRS), old 36 → **31** (ASR), old 37 → **46** (HSK prep), old 38 → **32**
+> (ActivityEvent), old 39 → **33** (observability), old 40 → **40** (superseded by the data-threshold
+> pivot), old 41 → **49**. The [Old to new](#old-to-new) table is the authority; the lists below are
+> re-pointed where still cited.
+
 ## Context Summary
 
-Reviewed: `docs/business/business-model.md` (ratified L-series, P11-AMEND, Appendix B) plus the calibrated guest-access, tech-mapping, and production-readiness working specs. Locked constraints honored unchanged: D1=NestJS 11, **D7=full-scoped serial Epic 24 first; 25–28 after, on NestJS** (29/30/31 land on NestJS) — ⚠️ deliberate owner re-ratification 2026-08-21 (D10) **reversing** the earlier "D7=shell-swap parallel with 25–28" + "P0-1 first gate" framing; **P0-1 absorbed into Epic 24 (24-1 stopgap)** instead of being epic-25's gate 1; P0-2 re-based as data prerequisite, 4 satellite carve-outs, business-deferred items kept out of scope.
+Reviewed: `docs/business/business-model.md` (ratified L-series, P11-AMEND, Appendix B) plus the calibrated guest-access, tech-mapping, and production-readiness working specs. Locked constraints honored unchanged: D1=NestJS 11, **D7=full-scoped serial Epic 24 first; 25–28 after, on NestJS** (old 29/30/31 → new **34/42/43** land on NestJS) — ⚠️ deliberate owner re-ratification 2026-08-21 (D10) **reversing** the earlier "D7=shell-swap parallel with 25–28" + "P0-1 first gate" framing; **P0-1 absorbed into Epic 24 (24-1 stopgap)** instead of being epic-25's gate 1; P0-2 re-based as data prerequisite, 4 satellite carve-outs, business-deferred items kept out of scope.
 
 ## Re-Slicing Principles
 
-1. **Epic numbers 25–40 are kept stable** — every decision-log anchor (`epic-25` P0-1, `epic-27` rebase, `epic-29` quota, `epic-31` conversation demo-quota, `epic-36` Q11-gated, `epic-37` after rebase, `epic-38` ActivityEvent, `epic-39` observability, `epic-40` L3/L4) stays valid. No renumbering, no merges.
+1. **Epic numbers 25–40 are kept stable** — every decision-log anchor (`epic-25` P0-1, `epic-27` rebase, old `epic-29` quota → new **34**, old `epic-31` conversation demo-quota → new **43**, old `epic-36` Q11-gated → new **31**, old `epic-37` after rebase → new **46**, old `epic-38` ActivityEvent → new **32**, old `epic-39` observability → new **33**, `epic-40` L3/L4) stays valid. No renumbering, no merges.
 2. **Re-slicing is done by re-bounding** — sub-scope moved between epics so each has a single closable purpose with explicit non-goals.
 3. **The four widest epics (26, 27, 29, 33) are structured as two gated milestones each** — each milestone is a closable horizontal/vertical slice with its own AC set, so no epic feels like a mega-epic. Each is flagged with a _recommended split_ if it grows.
 4. **UI is folded into its epic** as `UI: <what> — design spec TBD`. Backend-only epics say `UI: none` explicitly.
@@ -91,12 +100,12 @@ builds on it.
 
 **Adoption mapping:**
 
-| Adoption item                                                                                                                                                               | Owned by                                                             |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| Token consolidation, semantic name alignment, Night Bench paint, **mode-aware chrome (rail collapse + recessed top bar + `mode`/`chrome` fields in `page-inventory.json`)** | **Pre-26 spine epic** (insert before Epic 26)                        |
-| Gate/CI repair + doc/config alignment                                                                                                                                       | same pre-26 spine epic                                               |
-| Component model (spec-first registry entries, per new surface)                                                                                                              | **each UI-carrying epic at BR time** (26, 28, 30–33, 36, 37, 39, 40) |
-| Review governance (R0→R3 + rubric)                                                                                                                                          | process epic, reused at every UI epic close                          |
+| Adoption item                                                                                                                                                               | Owned by                                                                                                                      |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Token consolidation, semantic name alignment, Night Bench paint, **mode-aware chrome (rail collapse + recessed top bar + `mode`/`chrome` fields in `page-inventory.json`)** | **Pre-26 spine epic** (insert before Epic 26)                                                                                 |
+| Gate/CI repair + doc/config alignment                                                                                                                                       | same pre-26 spine epic                                                                                                        |
+| Component model (spec-first registry entries, per new surface)                                                                                                              | **each UI-carrying epic at BR time** (pre-rescope list: 26, 28, 30–33, 36, 37, 39, 40 — current: each epic's `UI scope` line) |
+| Review governance (R0→R3 + rubric)                                                                                                                                          | process epic, reused at every UI epic close                                                                                   |
 
 **Amends Re-Slicing Principle 4:** a UI-carrying epic's `UI:` line resolves at BR time against spine — it
 names the page **archetype** (and its `--page-measure-*`), the **components** (existing spine registry or a
@@ -332,9 +341,9 @@ _(Regenerated 2026-12-16 from the per-epic dependency lines: the 29 → 31 re-sl
 
 ## What Still Genuinely Needs the Owner at BR Time (near-empty shortlist)
 
-1. **epic-39 approval (Q1)** — the observability epic's **existence** is still a PROPOSAL pending owner sign-off (OB1–OB5 series). All content decisions (OI-8, OI-10) assume it exists; one tick confirms it.
+1. **epic-33 approval (Q1)** — the observability epic's **existence** is still a PROPOSAL pending owner sign-off (OB1–OB5 series). All content decisions (OI-8, OI-10) assume it exists; one tick confirms it.
 2. **OB-series ratification (OB1–OB6)** — formally still PROPOSED; a single "confirm OB1–OB6" resolves the last formal-open series (they are baked into OI-4/OI-5/OI-6/OI-10 already).
-3. **Q11 pass record review** — not a now-decision; the parallel run produces the record, and epic-36's BR gates on the owner's acceptance of it (OI-7).
+3. **Q11 pass record review** — not a now-decision; the parallel run produces the record, and epic-31's BR gates on the owner's acceptance of it (OI-7).
 
 Everything else in OI-1…OI-10 is now decided. The plan can be promoted with the Docs Writer folding this record into "Resolved Open Items" — no further back-and-forth beyond the three ticks above.
 

@@ -75,8 +75,8 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 
 | Purpose | Status | Link |
 | --- | --- | --- |
-| Area index for the business domain — the locked product/business model and its supporting research | **review** | [docs/business/README.md](business/README.md) |
-| Locked business model — demo-guest + data-driven learning road | **review** | [docs/business/business-model.md](business/business-model.md) |
+| Area index for the business domain — the locked product/business model and its supporting research | active | [docs/business/README.md](business/README.md) |
+| Locked business model — demo-guest + data-driven learning road | ratified | [docs/business/business-model.md](business/business-model.md) |
 
 #### Research
 
@@ -94,8 +94,8 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 
 | Purpose | Status | Link |
 | --- | --- | --- |
-| Secure Guest Identity & Route Gating | **review** | [docs/planning/epics/epic-25.md](planning/epics/epic-25.md) |
-| Practice Calibration: Engine Fixes + Guest Lane + Phase-B Formats | **review** | [docs/planning/epics/epic-26.md](planning/epics/epic-26.md) |
+| Secure Guest Identity & Route Gating | ratified | [docs/planning/epics/epic-25.md](planning/epics/epic-25.md) |
+| Practice Calibration: Engine Fixes + Guest Lane + Phase-B Formats | ratified | [docs/planning/epics/epic-26.md](planning/epics/epic-26.md) |
 | Lexical & mastery spine — one canonical word, four independent skill dimensions, a per-learner track, and the HSK 3.0 rebase. Absorbs epics 27 and 28. | ratified | [docs/planning/epics/epic-27.md](planning/epics/epic-27.md) |
 | HSK 1-2 + Top 200 dataset — re-tag and complete the existing corpus to the pack's dataset definition. Carries MVP-02. | ratified | [docs/planning/epics/epic-28.md](planning/epics/epic-28.md) |
 | Shared Pinyin & tone gate — the onboarding foundation that both tracks pass through, scored on isolated tone pairs. Carries MVP-04 and BM-3. | ratified | [docs/planning/epics/epic-29.md](planning/epics/epic-29.md) |
@@ -126,8 +126,8 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | --- | --- | --- |
 | Area index for ratified planning docs — epics 25–49 + the D7 backend shell-swap track | active | [docs/planning/README.md](planning/README.md) |
 | Ratified epic plan 25–49 — dual-path product track + retained platform track, with the OI-1…OI-10 decision record | ratified | [docs/planning/epics-25-49.md](planning/epics-25-49.md) |
-| Decision record for open items OI-1 to OI-10 raised during the 25-40 re-slice | **review** | [docs/planning/open-items-oi-1-10.md](planning/open-items-oi-1-10.md) |
-| How the 25-40 plan differs from the earlier slice, and why each change was made | **review** | [docs/planning/re-slice-notes.md](planning/re-slice-notes.md) |
+| Decision record for open items OI-1 to OI-10 raised during the 25-40 re-slice | ratified | [docs/planning/open-items-oi-1-10.md](planning/open-items-oi-1-10.md) |
+| How the 25-40 plan differs from the earlier slice, and why each change was made | historical | [docs/planning/re-slice-notes.md](planning/re-slice-notes.md) |
 
 #### Business requirements
 
@@ -489,7 +489,7 @@ Full-system documentation coverage per area. Detail + doc-debt queue live in the
 
 ## Flags
 
-- ⚠️ shared/components/README.md lists 7 of 22 shared components — stale
+- ⚠️ shared/components/README.md lists 7 of 39 shared components — stale
 - ⚠️ A1 auth: review (2026-07-20 > 6 weeks)
 - ⚠️ A1 character-hub: review (2026-07-22 > 6 weeks)
 - ⚠️ A1 dashboard: review (2026-08-18 > 6 weeks)

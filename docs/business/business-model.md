@@ -1,14 +1,14 @@
 ---
 purpose: Locked business model — demo-guest + data-driven learning road
 status: ratified
-last-verified: 2026-08-17
+last-verified: 2026-12-16
 type: business
 ---
 
 # PinyinPal Business Model — Demo-Guest + Data-Driven Learning Road
 
 **Status:** RATIFIED — owner-approved 2026-08-14
-**Last Updated:** December 12, 2026
+**Last Updated:** December 16, 2026
 **Change policy:** RATIFIED rules change only on owner approval → new BM-<n> decision → Change Log row → Last Updated bump, all in one commit. OPEN (planning-reference) items editable with a Last Updated bump only.
 
 ## Change Log
@@ -103,7 +103,7 @@ Worst-case guest spend/day at the ratified quotas = **penny-scale**; cost-per-gu
 
 **Ratified quota numbers:** ASR **3+3** tries/day · AI generation **5/3/1/1** per day · Conversation **1 session ≤ 5 turns/day** · TTS **quota'd** (generated audio).
 
-**Enforcement:** server-side per-guest counters (**deviceUserId + IP + browser fingerprint**, Redis short-TTL via Upstash, rolled per-day) + the **`AICallLog`** write path + a **global guest-spend circuit breaker** (epic-34 scope — noted, not planned). Per-IP caps as secondary ring; existing per-route rate limits stay. **Client-side quota is UX only — the server counter is the enforcement.**
+**Enforcement:** server-side per-guest counters (**deviceUserId + IP + browser fingerprint**, Redis short-TTL via Upstash, rolled per-day) + the **`AICallLog`** write path + a **global guest-spend circuit breaker** (epic-34 scope — planned: quota table, shared counter, breaker, OI-4 retention; recorded 2026-12-16). Per-IP caps as secondary ring; existing per-route rate limits stay. **Client-side quota is UX only — the server counter is the enforcement.**
 
 **Registered users:** free-for-now (O1) with per-user daily caps (AS6/P14 5/day precedent) + a **unified cross-feature per-user budget via `AICallLog`** (LOCKED policy).
 
@@ -129,7 +129,7 @@ Worst-case guest spend/day at the ratified quotas = **penny-scale**; cost-per-gu
 ## 8. Risk Posture
 
 - **Demo-spend abuse** bounded by quota + circuit breaker (L5).
-- **Beginner overwhelm** mitigated by the goal-based router (epic 30) committing the learner to one track's pacing, and by track weighting composing the queue (epics 35, 38). L3/L4 stock no v1 build — see BM-4.
+- **Beginner overwhelm** mitigated by the goal-based router (epic 30) committing the learner to one track's pacing, and by track weighting composing the queue (epics 35, 38). L3/L4 have no v1 build — see BM-4.
 - **P0-1 severity increases** (guests touch more surfaces — repo-level `undefined`-userId rejection is more urgent).
 - **P0-2 re-based** to a data prerequisite for the learning road (not a progression blocker).
 
@@ -199,7 +199,7 @@ Worst-case guest spend/day at the ratified quotas = **penny-scale**; cost-per-gu
 | **Global guest-spend budget figure**    | Cost-side                                          | Set once real costing data exists (post-epic-34); the circuit-breaker cap value                                 |
 | **Cross-feature per-user daily budget** | Cost-side                                          | Unified cap figure via `AICallLog` (policy LOCKED; number pending costing data)                                 |
 
-> **P11 amendment note (L5):** the earlier "guests never incur cost" framing is **superseded** — guests may incur **BOUNDED** vendor cost under the demo quota. The demo quota is a deliberate, budgeted **marketing line** (penny-scale/day), not an open tap; enforced by `AICallLog` + server-side per-guest counters + a global guest-spend circuit breaker (epic-34 scope — noted, not planned).
+> **P11 amendment note (L5):** the earlier "guests never incur cost" framing is **superseded** — guests may incur **BOUNDED** vendor cost under the demo quota. The demo quota is a deliberate, budgeted **marketing line** (penny-scale/day), not an open tap; enforced by `AICallLog` + server-side per-guest counters + a global guest-spend circuit breaker (epic-34 scope — planned; recorded 2026-12-16).
 
 ### B.3 Deferred to planning — NOT business (flagged here only)
 

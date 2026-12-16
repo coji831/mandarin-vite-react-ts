@@ -18,7 +18,8 @@ _start order_, never for _closing_. The eight clauses hold for every epic file u
 [`epics/`](epics/) and for the roadmap in [`epics-25-49.md`](epics-25-49.md):
 
 1. **Close rule.** Epic X closes on X's own stories. No AC of X may require an artefact owned by a
-   not-yet-closed epic Y ≠ X. Sole declared exception: **Epic 48** (release readiness) assembles 35–47.
+   not-yet-closed epic Y ≠ X. Sole declared exception: **Epic 48** (release readiness) assembles 31–47
+   (32/33 included).
 2. **A dependency edge is start order, not a close condition.** An edge to a shipped epic (27–30) or an
    earlier-closing epic is legal; an edge that a story cannot satisfy until a peer closes is a defect.
 3. **Seam contract is the only cross-epic close mechanism.** A named, committed artefact in
@@ -39,9 +40,12 @@ _start order_, never for _closing_. The eight clauses hold for every epic file u
 
 ## Contents
 
-| Document                          | Description                                                                                                   |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| [Epic Plan 25–49](epics-25-49.md) | Ratified epic plan: dual-path product + retained platform epics 25–49, sequencing, decision record OI-1…OI-10 |
+| Document                                                | Description                                                                                                        |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| [Epic Plan 25–49](epics-25-49.md)                       | Ratified epic plan: dual-path product + retained platform epics 25–49, sequencing, DAG, decision record OI-1…OI-10 |
+| [Epic files 27–49](epics/epic-27.md)                    | One planning file per epic (ordered by build sequence; pinned targets are 27–49)                                   |
+| [Re-slice Notes](re-slice-notes.md)                     | Historical record of the pre-rescope re-slice (old numbering; kept as history)                                     |
+| [Resolved Open Items OI-1…OI-10](open-items-oi-1-10.md) | Decision record for open items OI-1 to OI-10 raised during the 25–40 re-slice                                      |
 
 ## Ratified anchors
 
@@ -50,4 +54,4 @@ _start order_, never for _closing_. The eight clauses hold for every epic file u
 
 ## Where BRs live
 
-Business requirements for epics 25+ build against this plan and live in [`docs/business-requirements/`](../business-requirements/). Epics 29/30/31 land on the NestJS shell delivered by the D7 track (re-scoped `epic-24-nestjs-shell-migration`).
+Business requirements for epics 25+ build against this plan and live in [`docs/business-requirements/`](../business-requirements/). Epics 34, 42 and 43 (old 29, 30 and 31) land on the NestJS shell delivered by the D7 track (re-scoped `epic-24-nestjs-shell-migration`).
