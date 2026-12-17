@@ -3360,7 +3360,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ToneGateAttemptResponse"
         "400":
-          description: Invalid or missing multipart input (VALIDATION_ERROR)
+          description: Invalid or missing multipart input, or a missing/blank Idempotency-Key header (VALIDATION_ERROR)
           content:
             application/json:
               schema:

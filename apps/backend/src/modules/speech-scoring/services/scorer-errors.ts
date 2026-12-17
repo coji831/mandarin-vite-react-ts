@@ -26,3 +26,15 @@ export class ScorerUnavailableError extends Error {
     this.name = "ScorerUnavailableError";
   }
 }
+
+/**
+ * An `Idempotency-Key` already belongs to a different owner (Story 31-3).
+ * Mapped by the controller to 400 `VALIDATION_ERROR` — the stored result is
+ * never returned across owners.
+ */
+export class IdempotencyKeyConflictError extends Error {
+  constructor(message = "Idempotency key belongs to another owner") {
+    super(message);
+    this.name = "IdempotencyKeyConflictError";
+  }
+}

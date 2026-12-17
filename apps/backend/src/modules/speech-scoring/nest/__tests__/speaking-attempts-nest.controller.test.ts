@@ -1,12 +1,15 @@
 /**
  * @file apps/backend/src/modules/speech-scoring/nest/__tests__/speaking-attempts-nest.controller.test.ts
  * @description Unit + hermetic HTTP tests for `POST /v1/speaking/attempts`
- * (Epic 31 / Story 31-2): multipart validation before any scoring call, the
- * 200 `ToneGateAttemptResponse` seam response, 504
- * `SPEECH_API_LATENCY_EXCEEDED`, 503 `SCORER_UNAVAILABLE` (never a pass),
- * the `Idempotency-Key` pass-through and the ephemeral-audio wipe (F-02).
+ * (Epic 31 / Story 31-2 + 31-3): multipart validation before any scoring
+ * call, the required `Idempotency-Key` header (missing → 400 before any
+ * scoring call), replay with the same key → same 200 body with one scorer
+ * call and one stored row (no second scoring call, no second quota charge),
+ * the 200 `ToneGateAttemptResponse` seam response, 504
+ * `SPEECH_API_LATENCY_EXCEEDED`, 503 `SCORER_UNAVAILABLE` (never a pass) and
+ * the ephemeral-audio wipe (F-02).
  */
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, vi, beforeEach } from "vitest";
 import {
   BadRequestException,
   HttpException,
@@ -23,13 +26,16 @@ import { AppExceptionFilter } from "../../../../nest/exception.filter.js";
 import { JwtService } from "../../../../shared/infrastructure/security/JwtService.js";
 import { TONE_SCORER } from "../../constants.js";
 import { NotConfiguredToneScorer } from "../../services/NotConfiguredToneScorer.js";
+import { ScoringAttemptRepository } from "../../repositories/ScoringAttemptRepository.js";
+import { ScoringIdempotencyService } from "../../services/ScoringIdempotencyService.js";
 import { SpeechScoringService } from "../../services/SpeechScoringService.js";
 import { SpeakingAttemptsService } from "../../services/SpeakingAttemptsService.js";
 import {
+  IdempotencyKeyConflictError,
   ScorerUnavailableError,
   ScoringLatencyExceededError,
 } from "../../services/scorer-errors.js";
-import type { ToneScorer } from "../../types/index.js";
+import type { StoredScoringAttempt, ToneScorer } from "../../types/index.js";
 import { SpeakingAttemptsNestController } from "../speaking-attempts-nest.controller.js";
 import { createFixtureToneScorer } from "../../__tests__/fixtures/fixtureToneScorer.js";
 
@@ -72,9 +78,11 @@ describe("SpeakingAttemptsNestController (unit)", () => {
   let service: { submitSpeakingAttempt: ReturnType<typeof vi.fn> };
   let controller: SpeakingAttemptsNestController;
 
-  function req(headers: Record<string, string> = {}): Request {
-    return { headers } as unknown as Request;
+  function req(headers: Record<string, string> = {}, userId?: string): Request {
+    return { headers, ...(userId !== undefined ? { userId } : {}) } as unknown as Request;
   }
+
+  const KEY_HEADERS = { "idempotency-key": "take-1" };
 
   beforeEach(() => {
     service = {
@@ -83,7 +91,7 @@ describe("SpeakingAttemptsNestController (unit)", () => {
     controller = new SpeakingAttemptsNestController(service as unknown as SpeakingAttemptsService);
   });
 
-  it("parses the multipart fields and passes the Idempotency-Key header through", async () => {
+  it("parses the multipart fields and passes the Idempotency-Key header and guest owner through", async () => {
     const result = await controller.submitAttempt(
       VALID_BODY,
       VALID_FILE,
@@ -107,20 +115,78 @@ describe("SpeakingAttemptsNestController (unit)", () => {
         filename: "take.webm",
       },
       idempotencyKey: "take-1",
+      ownerKey: "guest",
+      isGuest: true,
     });
   });
 
-  it("accepts a missing Idempotency-Key header for now (enforcement lands in 31-3)", async () => {
-    await controller.submitAttempt(VALID_BODY, VALID_FILE, req());
-    expect(service.submitSpeakingAttempt).toHaveBeenCalledWith(
-      expect.objectContaining({ idempotencyKey: undefined }),
+  it("derives the registered owner key from req.userId and trims the Idempotency-Key", async () => {
+    await controller.submitAttempt(
+      VALID_BODY,
+      VALID_FILE,
+      req({ "idempotency-key": "  take-9  " }, "user-42"),
     );
+
+    expect(service.submitSpeakingAttempt).toHaveBeenCalledWith(
+      expect.objectContaining({
+        idempotencyKey: "take-9",
+        ownerKey: "user:user-42",
+        isGuest: false,
+      }),
+    );
+  });
+
+  it("rejects a missing Idempotency-Key header with 400 VALIDATION_ERROR before calling the service", async () => {
+    const error = await controller.submitAttempt(VALID_BODY, VALID_FILE, req()).then(
+      () => {
+        throw new Error("expected rejection");
+      },
+      (err: unknown) => err,
+    );
+
+    expect(error).toBeInstanceOf(BadRequestException);
+    expect((error as BadRequestException).getResponse()).toEqual({
+      code: "VALIDATION_ERROR",
+      message: "Failed to score the take",
+    });
+    expect(service.submitSpeakingAttempt).not.toHaveBeenCalled();
+  });
+
+  it("rejects a blank Idempotency-Key header with 400 VALIDATION_ERROR before calling the service", async () => {
+    const error = await controller
+      .submitAttempt(VALID_BODY, VALID_FILE, req({ "idempotency-key": "   " }))
+      .then(
+        () => {
+          throw new Error("expected rejection");
+        },
+        (err: unknown) => err,
+      );
+
+    expect(error).toBeInstanceOf(BadRequestException);
+    expect(service.submitSpeakingAttempt).not.toHaveBeenCalled();
+  });
+
+  it("maps IdempotencyKeyConflictError to 400 VALIDATION_ERROR", async () => {
+    service.submitSpeakingAttempt.mockRejectedValue(new IdempotencyKeyConflictError());
+
+    const error = await controller.submitAttempt(VALID_BODY, VALID_FILE, req(KEY_HEADERS)).then(
+      () => {
+        throw new Error("expected rejection");
+      },
+      (err: unknown) => err,
+    );
+
+    expect(error).toBeInstanceOf(BadRequestException);
+    expect((error as BadRequestException).getResponse()).toEqual({
+      code: "VALIDATION_ERROR",
+      message: "Failed to score the take",
+    });
   });
 
   it("maps ScoringLatencyExceededError to the 504 SPEECH_API_LATENCY_EXCEEDED contract", async () => {
     service.submitSpeakingAttempt.mockRejectedValue(new ScoringLatencyExceededError(1500));
 
-    const error = await controller.submitAttempt(VALID_BODY, VALID_FILE, req()).then(
+    const error = await controller.submitAttempt(VALID_BODY, VALID_FILE, req(KEY_HEADERS)).then(
       () => {
         throw new Error("expected rejection");
       },
@@ -138,7 +204,7 @@ describe("SpeakingAttemptsNestController (unit)", () => {
   it("maps ScorerUnavailableError to the 503 SCORER_UNAVAILABLE contract", async () => {
     service.submitSpeakingAttempt.mockRejectedValue(new ScorerUnavailableError());
 
-    const error = await controller.submitAttempt(VALID_BODY, VALID_FILE, req()).then(
+    const error = await controller.submitAttempt(VALID_BODY, VALID_FILE, req(KEY_HEADERS)).then(
       () => {
         throw new Error("expected rejection");
       },
@@ -156,7 +222,7 @@ describe("SpeakingAttemptsNestController (unit)", () => {
   it("maps an unexpected error to the 500 INTERNAL_ERROR contract", async () => {
     service.submitSpeakingAttempt.mockRejectedValue(new Error("boom"));
 
-    const error = await controller.submitAttempt(VALID_BODY, VALID_FILE, req()).then(
+    const error = await controller.submitAttempt(VALID_BODY, VALID_FILE, req(KEY_HEADERS)).then(
       () => {
         throw new Error("expected rejection");
       },
@@ -173,7 +239,7 @@ describe("SpeakingAttemptsNestController (unit)", () => {
 
   it("rejects invalid input with 400 VALIDATION_ERROR before calling the service", async () => {
     const error = await controller
-      .submitAttempt({ ...VALID_BODY, format: "singing" }, VALID_FILE, req())
+      .submitAttempt({ ...VALID_BODY, format: "singing" }, VALID_FILE, req(KEY_HEADERS))
       .then(
         () => {
           throw new Error("expected rejection");
@@ -193,6 +259,17 @@ describe("SpeakingAttemptsNestController (unit)", () => {
 describe("POST /v1/speaking/attempts HTTP contract (hermetic)", () => {
   async function boot(options: { scorer?: ToneScorer; latencyBudgetMs?: number } = {}) {
     const scorer = options.scorer ?? createFixtureToneScorer().scorer;
+    const rows = new Map<string, StoredScoringAttempt>();
+    const repository = {
+      findByIdempotencyKey: vi.fn(async (key: string) => rows.get(key) ?? null),
+      save: vi.fn(async (attempt: StoredScoringAttempt) => {
+        if (rows.has(attempt.idempotencyKey)) {
+          throw Object.assign(new Error("unique constraint"), { code: "P2002" });
+        }
+        rows.set(attempt.idempotencyKey, attempt);
+        return attempt;
+      }),
+    };
     const moduleRef = await Test.createTestingModule({
       controllers: [SpeakingAttemptsNestController],
       providers: [
@@ -203,10 +280,17 @@ describe("POST /v1/speaking/attempts HTTP contract (hermetic)", () => {
             new SpeechScoringService(injected, options.latencyBudgetMs),
           inject: [TONE_SCORER],
         },
+        { provide: ScoringAttemptRepository, useValue: repository },
+        {
+          provide: ScoringIdempotencyService,
+          useFactory: (repo: ScoringAttemptRepository) => new ScoringIdempotencyService(repo),
+          inject: [ScoringAttemptRepository],
+        },
         {
           provide: SpeakingAttemptsService,
-          useFactory: (scoring: SpeechScoringService) => new SpeakingAttemptsService(scoring),
-          inject: [SpeechScoringService],
+          useFactory: (scoring: SpeechScoringService, idempotency: ScoringIdempotencyService) =>
+            new SpeakingAttemptsService(scoring, idempotency),
+          inject: [SpeechScoringService, ScoringIdempotencyService],
         },
         { provide: JwtService, useValue: { verifyAccessToken: vi.fn() } },
       ],
@@ -215,18 +299,17 @@ describe("POST /v1/speaking/attempts HTTP contract (hermetic)", () => {
     const app = moduleRef.createNestApplication();
     app.useGlobalFilters(new AppExceptionFilter());
     await app.init();
-    return app;
+    return { app, rows, repository };
   }
 
   function multipart(
     app: INestApplication,
     fields: Record<string, string | undefined> = {},
-    options: { attachAudio?: boolean; idempotencyKey?: string } = {},
+    options: { attachAudio?: boolean; idempotencyKey?: string | null } = {},
   ) {
     let req = request(app.getHttpServer()).post(ROUTE_PATTERNS.speakingAttempts);
-    if (options.idempotencyKey !== undefined) {
-      req = req.set("Idempotency-Key", options.idempotencyKey);
-    }
+    const key = options.idempotencyKey === undefined ? "take-1" : options.idempotencyKey;
+    if (key !== null) req = req.set("Idempotency-Key", key);
     for (const [name, value] of Object.entries({ ...VALID_BODY, ...fields })) {
       if (value !== undefined) req = req.field(name, value);
     }
@@ -254,7 +337,7 @@ describe("POST /v1/speaking/attempts HTTP contract (hermetic)", () => {
 
   it("scores a valid multipart take and returns 200 { status: in_progress, verdict }", async () => {
     const fixture = createFixtureToneScorer();
-    const app = await boot({ scorer: fixture.scorer });
+    const { app, rows, repository } = await boot({ scorer: fixture.scorer });
     try {
       const res = await multipart(app, { format: "read-aloud" }, { idempotencyKey: "take-1" });
 
@@ -267,6 +350,8 @@ describe("POST /v1/speaking/attempts HTTP contract (hermetic)", () => {
         }),
       });
       expect(fixture.score).toHaveBeenCalledTimes(1);
+      expect(repository.save).toHaveBeenCalledTimes(1);
+      expect(rows.size).toBe(1);
       const input = fixture.calls[0];
       expect(input).toMatchObject({
         mode: "read-aloud",
@@ -285,9 +370,86 @@ describe("POST /v1/speaking/attempts HTTP contract (hermetic)", () => {
     }
   });
 
+  it("replays the same Idempotency-Key: same 200 body, one scorer call, one stored row", async () => {
+    const fixture = createFixtureToneScorer();
+    const { app, rows, repository } = await boot({ scorer: fixture.scorer });
+    try {
+      const first = await multipart(app, {}, { idempotencyKey: "take-replay" });
+      const second = await multipart(app, {}, { idempotencyKey: "take-replay" });
+
+      expect(first.status).toBe(200);
+      expect(second.status).toBe(200);
+      expect(second.body).toEqual(first.body);
+      // No second scoring call and no second quota charge: the guest attempt
+      // counter later derives from the stored scored rows only.
+      expect(fixture.score).toHaveBeenCalledTimes(1);
+      expect(repository.save).toHaveBeenCalledTimes(1);
+      expect(rows.size).toBe(1);
+    } finally {
+      await app.close();
+    }
+  });
+
+  it("rejects a missing Idempotency-Key header with 400 VALIDATION_ERROR before any scoring call", async () => {
+    const fixture = createFixtureToneScorer();
+    const { app, rows, repository } = await boot({ scorer: fixture.scorer });
+    try {
+      const res = await multipart(app, {}, { idempotencyKey: null });
+
+      expectErrorEnvelope(res, 400, "VALIDATION_ERROR", "Failed to score the take");
+      expect(fixture.score).not.toHaveBeenCalled();
+      expect(repository.save).not.toHaveBeenCalled();
+      expect(rows.size).toBe(0);
+    } finally {
+      await app.close();
+    }
+  });
+
+  it("rejects a blank Idempotency-Key header with 400 VALIDATION_ERROR before any scoring call", async () => {
+    const fixture = createFixtureToneScorer();
+    const { app } = await boot({ scorer: fixture.scorer });
+    try {
+      const res = await multipart(app, {}, { idempotencyKey: "   " });
+
+      expectErrorEnvelope(res, 400, "VALIDATION_ERROR", "Failed to score the take");
+      expect(fixture.score).not.toHaveBeenCalled();
+    } finally {
+      await app.close();
+    }
+  });
+
+  it("rejects an Idempotency-Key already stored for another owner with 400 VALIDATION_ERROR", async () => {
+    const fixture = createFixtureToneScorer();
+    const { app, rows } = await boot({ scorer: fixture.scorer });
+    try {
+      rows.set("taken-key", {
+        idempotencyKey: "taken-key",
+        ownerKey: "user:someone-else",
+        isGuest: false,
+        mode: "read-aloud",
+        drillId: "pair-1",
+        drillIndex: 0,
+        totalDrills: 2,
+        attemptNumber: 1,
+        status: "in_progress",
+        verdict: VERDICT,
+        failingPairs: [],
+        nextStep: null,
+        quotaState: null,
+      });
+
+      const res = await multipart(app, {}, { idempotencyKey: "taken-key" });
+
+      expectErrorEnvelope(res, 400, "VALIDATION_ERROR", "Failed to score the take");
+      expect(fixture.score).not.toHaveBeenCalled();
+    } finally {
+      await app.close();
+    }
+  });
+
   it("maps format=shadowing to the shadowing scoring mode", async () => {
     const fixture = createFixtureToneScorer({ verdict: VERDICT });
-    const app = await boot({ scorer: fixture.scorer });
+    const { app } = await boot({ scorer: fixture.scorer });
     try {
       const res = await multipart(app, { format: "shadowing" });
 
@@ -317,7 +479,7 @@ describe("POST /v1/speaking/attempts HTTP contract (hermetic)", () => {
     "rejects %s with 400 VALIDATION_ERROR before any scoring call",
     async (_label, fields) => {
       const fixture = createFixtureToneScorer();
-      const app = await boot({ scorer: fixture.scorer });
+      const { app } = await boot({ scorer: fixture.scorer });
       try {
         const res = await multipart(app, fields);
 
@@ -331,7 +493,7 @@ describe("POST /v1/speaking/attempts HTTP contract (hermetic)", () => {
 
   it("rejects a missing audio file with 400 VALIDATION_ERROR before any scoring call", async () => {
     const fixture = createFixtureToneScorer();
-    const app = await boot({ scorer: fixture.scorer });
+    const { app } = await boot({ scorer: fixture.scorer });
     try {
       const res = await multipart(app, {}, { attachAudio: false });
 
@@ -344,7 +506,7 @@ describe("POST /v1/speaking/attempts HTTP contract (hermetic)", () => {
 
   it("returns 504 SPEECH_API_LATENCY_EXCEEDED when the scorer exceeds the budget", async () => {
     const fixture = createFixtureToneScorer({ delayMs: 80 });
-    const app = await boot({ scorer: fixture.scorer, latencyBudgetMs: 20 });
+    const { app, rows } = await boot({ scorer: fixture.scorer, latencyBudgetMs: 20 });
     try {
       const res = await multipart(app);
 
@@ -354,13 +516,16 @@ describe("POST /v1/speaking/attempts HTTP contract (hermetic)", () => {
         "SPEECH_API_LATENCY_EXCEEDED",
         ERROR_MESSAGES.SPEECH_API_LATENCY_EXCEEDED,
       );
+      // A rejected scoring call is not stored, so a retry with the same key
+      // re-scores.
+      expect(rows.size).toBe(0);
     } finally {
       await app.close();
     }
   });
 
   it("returns 503 SCORER_UNAVAILABLE with the M1 not-configured binding (never a pass)", async () => {
-    const app = await boot({ scorer: new NotConfiguredToneScorer() });
+    const { app } = await boot({ scorer: new NotConfiguredToneScorer() });
     try {
       const res = await multipart(app);
 
@@ -374,7 +539,7 @@ describe("POST /v1/speaking/attempts HTTP contract (hermetic)", () => {
 
   it("returns 503 SCORER_UNAVAILABLE when the scorer rejects with an unexpected error", async () => {
     const fixture = createFixtureToneScorer({ error: new Error("vendor exploded") });
-    const app = await boot({ scorer: fixture.scorer });
+    const { app } = await boot({ scorer: fixture.scorer });
     try {
       const res = await multipart(app);
 
@@ -385,9 +550,9 @@ describe("POST /v1/speaking/attempts HTTP contract (hermetic)", () => {
     }
   });
 
-  it("ephemeral audio: no persistence provider is wired and the scorer's audio buffer is wiped", async () => {
+  it("ephemeral audio: the scorer's audio buffer is wiped and the stored row holds no audio or f0", async () => {
     const fixture = createFixtureToneScorer();
-    const app = await boot({ scorer: fixture.scorer });
+    const { app, rows } = await boot({ scorer: fixture.scorer });
     try {
       const res = await multipart(app);
 
@@ -397,10 +562,13 @@ describe("POST /v1/speaking/attempts HTTP contract (hermetic)", () => {
       expect(buffer).toBeInstanceOf(Buffer);
       expect(buffer?.length).toBeGreaterThan(0);
       expect(buffer?.every((byte) => byte === 0)).toBe(true);
-      // No persistence: this hermetic module registers only the controller,
-      // the scoring seam providers and the JwtService mock — no Prisma,
-      // cache or storage provider exists, so a persistence call would fail DI
-      // and answer 500. The returned verdict is the only retained artefact.
+
+      const stored = rows.get("take-1");
+      expect(stored).toBeDefined();
+      const persisted = JSON.stringify(stored);
+      expect(persisted).not.toContain("ephemeral-audio-bytes");
+      expect(Object.keys(stored as object).sort()).not.toContain("audio");
+      expect(Object.keys(stored as object).sort()).not.toContain("f0");
       expect(res.body).toEqual(expect.objectContaining({ status: "in_progress" }));
     } finally {
       await app.close();

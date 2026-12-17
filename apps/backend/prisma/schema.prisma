@@ -206,6 +206,29 @@ model ToneGateDrill {
   updatedAt    DateTime @updatedAt
 }
 
+/// Epic 31 (Story 31-3): one recorded scoring result keyed by the client's
+/// `Idempotency-Key` header. Result-only — never audio or F0 (F-02).
+model ToneGateAttempt {
+  id             String   @id @default(uuid())
+  idempotencyKey String   @unique
+  ownerKey       String
+  isGuest        Boolean  @default(false)
+  mode           String
+  drillId        String
+  drillIndex     Int
+  totalDrills    Int
+  attemptNumber  Int      @default(1)
+  status         String
+  verdict        Json
+  failingPairs   Json?
+  nextStep       String?
+  quotaState     String?
+  createdAt      DateTime @default(now())
+
+  @@index([ownerKey, mode, createdAt])
+  @@index([ownerKey, mode, attemptNumber])
+}
+
 // ── ToneRule: tone-sandhi rules ──
 // From content/references/tone-reference.json "toneRules" (3 rows).
 // `examples` is a nested array of {chinese, dictionary, spoken} — stored as

@@ -1,8 +1,9 @@
 /**
  * @file apps/backend/src/modules/speech-scoring/types/index.ts
- * @description Scoring seam types (Epic 31 / Story 31-2).
+ * @description Scoring seam types (Epic 31 / Story 31-2) and the stored
+ * scoring attempt shape (Story 31-3).
  */
-import type { ToneF0Sample, ToneScoreVerdict } from "@mandarin/shared-types";
+import type { ToneF0Sample, ToneGateFailingPair, ToneScoreVerdict } from "@mandarin/shared-types";
 
 /** The three per-drill scoring modes the seam serves. */
 export type ScoringMode = "gate" | "shadowing" | "read-aloud";
@@ -47,6 +48,32 @@ export interface SubmitSpeakingAttemptInput {
   durationMs: number;
   f0: ToneF0Sample[];
   audio: EphemeralAudio;
-  /** Accepted now (optional); replay enforcement lands in Story 31-3. */
-  idempotencyKey?: string;
+  /** Required `Idempotency-Key` header — replay identity for the scoring POST (F-08). */
+  idempotencyKey: string;
+  /** Owner identity the idempotency key is bound to (`user:<id>` or the guest key). */
+  ownerKey: string;
+  isGuest: boolean;
+}
+
+/** The four statuses a stored `ToneGateAttempt` row can hold. */
+export type StoredAttemptStatus = "in_progress" | "passed" | "retry" | "self_check";
+
+/**
+ * One stored scoring result — the result-only `ToneGateAttempt` record.
+ * Never carries audio or F0 samples (F-02).
+ */
+export interface StoredScoringAttempt {
+  idempotencyKey: string;
+  ownerKey: string;
+  isGuest: boolean;
+  mode: ScoringMode;
+  drillId: string;
+  drillIndex: number;
+  totalDrills: number;
+  attemptNumber: number;
+  status: StoredAttemptStatus;
+  verdict: ToneScoreVerdict;
+  failingPairs: ToneGateFailingPair[];
+  nextStep: string | null;
+  quotaState: string | null;
 }

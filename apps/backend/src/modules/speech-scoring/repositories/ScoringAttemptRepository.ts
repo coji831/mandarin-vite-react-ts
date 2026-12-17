@@ -1,0 +1,62 @@
+/**
+ * @file apps/backend/src/modules/speech-scoring/repositories/ScoringAttemptRepository.ts
+ * @description Prisma data access for the result-only `ToneGateAttempt`
+ * idempotency store (Epic 31 / Story 31-3).
+ *
+ * Only the scoring result columns are written — never audio or F0 samples
+ * (F-02). Rows are keyed by the unique `idempotencyKey`.
+ */
+import type { Prisma, ToneGateAttempt } from "@prisma/client";
+import { prisma } from "../../../shared/infrastructure/database/client.js";
+import type { ScoringMode, StoredAttemptStatus, StoredScoringAttempt } from "../types/index.js";
+
+function toStoredAttempt(row: ToneGateAttempt): StoredScoringAttempt {
+  return {
+    idempotencyKey: row.idempotencyKey,
+    ownerKey: row.ownerKey,
+    isGuest: row.isGuest,
+    mode: row.mode as ScoringMode,
+    drillId: row.drillId,
+    drillIndex: row.drillIndex,
+    totalDrills: row.totalDrills,
+    attemptNumber: row.attemptNumber,
+    status: row.status as StoredAttemptStatus,
+    verdict: row.verdict as unknown as StoredScoringAttempt["verdict"],
+    failingPairs: (row.failingPairs ?? []) as unknown as StoredScoringAttempt["failingPairs"],
+    nextStep: row.nextStep,
+    quotaState: row.quotaState,
+  };
+}
+
+/** Prisma unique-constraint violation (`P2002`). */
+export function isUniqueConstraintError(error: unknown): boolean {
+  return (error as { code?: string } | null)?.code === "P2002";
+}
+
+export class ScoringAttemptRepository {
+  async findByIdempotencyKey(idempotencyKey: string): Promise<StoredScoringAttempt | null> {
+    const row = await prisma.toneGateAttempt.findUnique({ where: { idempotencyKey } });
+    return row === null ? null : toStoredAttempt(row);
+  }
+
+  async save(attempt: StoredScoringAttempt): Promise<StoredScoringAttempt> {
+    const row = await prisma.toneGateAttempt.create({
+      data: {
+        idempotencyKey: attempt.idempotencyKey,
+        ownerKey: attempt.ownerKey,
+        isGuest: attempt.isGuest,
+        mode: attempt.mode,
+        drillId: attempt.drillId,
+        drillIndex: attempt.drillIndex,
+        totalDrills: attempt.totalDrills,
+        attemptNumber: attempt.attemptNumber,
+        status: attempt.status,
+        verdict: attempt.verdict as unknown as Prisma.InputJsonValue,
+        failingPairs: attempt.failingPairs as unknown as Prisma.InputJsonValue,
+        nextStep: attempt.nextStep,
+        quotaState: attempt.quotaState,
+      },
+    });
+    return toStoredAttempt(row);
+  }
+}
