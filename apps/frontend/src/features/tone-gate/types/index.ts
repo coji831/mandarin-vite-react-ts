@@ -4,17 +4,21 @@
  * moved Epic 29 Story 29-6).
  *
  * The scoring seam (`POST /v1/tone-gate/attempts`) is declared but its backend
- * orchestrator lands in Story 31-4; the request/response shapes below are the
- * frontend side of that seam (README §Seam contracts) and are covered by MSW
- * handlers in tests until the Q11 record exists (design gate decision 4).
+ * orchestrator lands in Story 31-4; `ToneGateFailingPair` and
+ * `ToneGateAttemptResponse` are imported from the shared scoring seam contract
+ * (`@mandarin/shared-types`, Story 31-2) and re-exported here so consumers
+ * keep the same names.
  */
 import type { ReactNode } from "react";
+import type { ToneGateFailingPair } from "@mandarin/shared-types";
 import type {
   PitchContourPoint,
   PitchRecorderError,
   PitchTake,
   PitchVerdict,
 } from "shared/components";
+
+export type { ToneGateAttemptResponse, ToneGateFailingPair } from "@mandarin/shared-types";
 
 /** The wizard's four steps: two reference steps, the drills, the result. */
 export type ToneGateStep = 1 | 2 | 3 | 4;
@@ -47,13 +51,6 @@ export type ToneGateStatus = {
   passed: boolean;
 };
 
-/** One failing tone pair named by the server on a below-threshold attempt. */
-export type ToneGateFailingPair = {
-  id: string;
-  pairText: string;
-  tonePattern: string;
-};
-
 /**
  * Server-driven step-4 outcome. Never computed here: pass, fail guidance and
  * the guest self-check next step all come from the server response.
@@ -65,20 +62,13 @@ export type ToneGateOutcome =
   | { status: "self_check"; nextStep: string }
   | { status: "error"; message: string };
 
-/**
- * `POST /v1/tone-gate/attempts` response (per-drill seam, idempotent on the
- * `Idempotency-Key` header).
- *
- * `self_check` is the guest 4th-attempt / quota-exhausted path: the server made
- * 0 scoring calls and returns the next step — never a verdict that grants a
- * pass, a token or a queue. It is distinct from the UI-FIX-07 504 latency retry
- * fallback, which is a transport error mapped to the recorder slot's `error`.
+/*
+ * `ToneGateAttemptResponse` (the `POST /v1/tone-gate/attempts` and
+ * `POST /v1/speaking/attempts` scoring response, idempotent on the
+ * `Idempotency-Key` header) is the shared scoring seam contract from
+ * `@mandarin/shared-types` (Epic 31 / Story 31-2). It is re-exported above so
+ * existing consumers keep the same import path.
  */
-export type ToneGateAttemptResponse =
-  | { status: "in_progress"; verdict: PitchVerdict }
-  | { status: "passed"; verdict: PitchVerdict }
-  | { status: "retry"; verdict: PitchVerdict; failingPairs: ToneGateFailingPair[] }
-  | { status: "self_check"; nextStep: string; verdict?: PitchVerdict | null };
 
 /** Resumable device-local wizard progress (steps 1–3; cleared on pass). */
 export type ToneGateProgress = {

@@ -36,6 +36,7 @@ import { ReadersModule } from "../modules/readers/nest/readers.module.js";
 import { QuizModule } from "../modules/quiz/nest/quiz.module.js";
 import { ProgressionModule } from "../modules/progression/nest/progression.module.js";
 import { ToneGateModule } from "../modules/tone-gate/nest/tone-gate.module.js";
+import { SpeechScoringModule } from "../modules/speech-scoring/nest/speech-scoring.module.js";
 import { GoalRouterModule } from "../modules/goal-router/nest/goal-router.module.js";
 import { SharedModule } from "./shared/shared.module.js";
 import { GuardsModule } from "./guards/guards.module.js";
@@ -94,6 +95,14 @@ import { AppExceptionFilter } from "./exception.filter.js";
     // `{ passed: boolean }` with no scores). Path /v1/tone-gate/* shares no
     // prefix with any other module.
     ToneGateModule,
+    // Speech scoring (Epic 31 / Story 31-2): `POST /v1/speaking/attempts`
+    // (OptionalAuthGuard, multipart) scores one A1 shadowing / A2 read-aloud
+    // take through the `TONE_SCORER` seam, under the 1500 ms latency budget
+    // (504 SPEECH_API_LATENCY_EXCEEDED) with ephemeral audio wiped after the
+    // score (F-02). The M1 production binding is `NotConfiguredToneScorer`
+    // (503 SCORER_UNAVAILABLE, never a pass); vendor wiring lands in M2 (31-1).
+    // Path /v1/speaking/attempts shares no prefix with any other module.
+    SpeechScoringModule,
     // Goal router (Epic 30 / Story 30-3): `POST /v1/goal-router/decisions`
     // (RequireAuthGuard) validates + recomputes the shared decision matrix and
     // writes track + goal fields through `LearnerTrackService.setTrack` with

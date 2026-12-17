@@ -36,6 +36,7 @@ export const ROUTE_PATTERNS = {
   toneGateDrills: "/v1/tone-gate/drills",
   toneGateStatus: "/v1/tone-gate/status",
   toneGateAttempts: "/v1/tone-gate/attempts",
+  speakingAttempts: "/v1/speaking/attempts",
   goalRouterDecisions: "/v1/goal-router/decisions",
   charactersByGlyph: (glyph) => `/v1/characters/${glyph}`,
   wordsByGlyph: (glyph) => `/v1/words/${glyph}`,
@@ -161,6 +162,7 @@ export const ERROR_MESSAGES = {
   CONVERSATION_ERROR: "Conversation service error",
   TONE_GATE_REQUIRED: "Failed to access gated study queue",
   SPEECH_API_LATENCY_EXCEEDED: "Failed to score the take within the latency budget",
+  SCORER_UNAVAILABLE: "Failed to score the take",
 };
 
 // HSK counts and the syllabus flag (Epic 27 / Story 27.5)

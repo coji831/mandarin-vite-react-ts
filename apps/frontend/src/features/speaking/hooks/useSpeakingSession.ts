@@ -120,6 +120,8 @@ export function useSpeakingSession(): UseSpeakingSessionResult {
   const focusAnchorRef = useRef<HTMLSpanElement>(null);
   const promptsRef = useRef(prompts);
   promptsRef.current = prompts;
+  const formatRef = useRef(format);
+  formatRef.current = format;
   const promptIndexRef = useRef(promptIndex);
   promptIndexRef.current = promptIndex;
   const previousPromptIndexRef = useRef(promptIndex);
@@ -173,6 +175,7 @@ export function useSpeakingSession(): UseSpeakingSessionResult {
     setRecorderError(null);
     try {
       const response = await submitSpeakingAttempt({
+        format: formatRef.current,
         promptId: current.id,
         promptIndex: index,
         totalPrompts: promptList.length,

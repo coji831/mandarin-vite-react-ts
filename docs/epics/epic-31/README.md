@@ -182,7 +182,7 @@ disabled, loading, empty, error, edge`; `hover`, `focus-visible` and `active` ar
 | #     | Story                                                             | Milestone | Status    | Commit |
 | ----- | ----------------------------------------------------------------- | --------- | --------- | ------ |
 | 31-1  | Q11 validation record & vendor scorer wiring (M2 gate)            | M2        | planned   | —      |
-| 31-2  | Scoring seam contract, API surface & hybrid F0 + ASR scoring seam | M1        | planned   | —      |
+| 31-2  | Scoring seam contract, API surface & hybrid F0 + ASR scoring seam | M1        | completed | —      |
 | 31-3  | Scoring POST idempotency                                          | M1        | planned   | —      |
 | 31-4  | Gate scoring orchestrator (moved 29-3, no fallback)               | M1        | planned   | —      |
 | 31-5  | Guest attempt budget (moved 29-5, 3 scored, 4th guest self-check) | M1        | planned   | —      |

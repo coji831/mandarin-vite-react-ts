@@ -9,15 +9,15 @@
  *     (public). The tone pairs are the speaking prompts; each prompt's target
  *     contour is built from `toneInfo[].contour` (5-point, levels 0–5) with
  *     `t = i / (n - 1)`.
- *   - `toneGateAttempts` — `POST /v1/tone-gate/attempts` (OptionalAuthGuard).
- *     This is the only declared scoring endpoint; its backend orchestrator
- *     lands in Story 31-2/31-4, so the wire shape here is the frontend side of
- *     the README §Seam contracts and is exercised against MSW handlers in
- *     tests until the Q11 record exists (design gate decision 4).
+ *   - `speakingAttempts` — `POST /v1/speaking/attempts` (OptionalAuthGuard,
+ *     Story 31-2). The response shape is the shared `ToneGateAttemptResponse`
+ *     contract from `@mandarin/shared-types`; it is exercised against MSW
+ *     handlers in tests until the Q11 record exists (design gate decision 4).
  *
- * Scoring seam: one multipart request per take — `drillId` (the prompt id),
- * `drillIndex`, `totalDrills`, `durationMs`, client F0 observations (`f0`
- * JSON) and the ephemeral audio Blob (never persisted, F-02). The required
+ * Scoring seam: one multipart request per take — `format` (`shadowing` |
+ * `read-aloud`), `drillId` (the prompt id), `drillIndex`, `totalDrills`,
+ * `durationMs`, client F0 observations (`f0` JSON) and the ephemeral audio
+ * Blob (never persisted, F-02). The required
  * `Idempotency-Key` header is the take identity (`PitchTake.takeId`); a retry
  * re-sends the same take with the same key (F-08). A round trip above 1.5 s
  * answers 504 `SPEECH_API_LATENCY_EXCEEDED`, mapped to the recorder's `error`
@@ -28,7 +28,7 @@ import type { NormalizedError } from "@mandarin/shared-types";
 import { apiClient, isAuthFailure, toNormalizedError } from "shared/api";
 import type { PitchContourPoint, PitchRecorderError, PitchTake } from "shared/components";
 import type { PinyinTonesPool, TonePairDrill } from "features/foundations";
-import type { SpeakingAttemptResponse, SpeakingPrompt } from "../types";
+import type { SpeakingAttemptResponse, SpeakingFormat, SpeakingPrompt } from "../types";
 
 const GENERIC_ERROR_FALLBACK = "An unexpected error occurred";
 
@@ -99,6 +99,8 @@ export async function getSpeakingPrompts(): Promise<SpeakingPrompt[]> {
 }
 
 export type SubmitSpeakingAttemptInput = {
+  /** A1 shadowing or A2 read-aloud — sent as the seam's `format`. */
+  format: SpeakingFormat;
   /** Prompt id — sent as the seam's `drillId`. */
   promptId: string;
   promptIndex: number;
@@ -109,7 +111,7 @@ export type SubmitSpeakingAttemptInput = {
 };
 
 /**
- * `POST /v1/tone-gate/attempts` — score one recorded take.
+ * `POST /v1/speaking/attempts` — score one recorded take.
  *
  * The audio Blob is attached to the multipart body and handed to the transport
  * only; the service keeps no reference to it after the request resolves (F-02).
@@ -118,6 +120,7 @@ export async function submitSpeakingAttempt(
   input: SubmitSpeakingAttemptInput,
 ): Promise<SpeakingAttemptResponse> {
   const body = new FormData();
+  body.append("format", input.format);
   body.append("drillId", input.promptId);
   body.append("drillIndex", String(input.promptIndex));
   body.append("totalDrills", String(input.totalPrompts));
@@ -126,7 +129,7 @@ export async function submitSpeakingAttempt(
   body.append("audio", input.take.audio, `${input.idempotencyKey}.webm`);
 
   const response = await apiClient.post<SpeakingAttemptResponse>(
-    ROUTE_PATTERNS.toneGateAttempts,
+    ROUTE_PATTERNS.speakingAttempts,
     body,
     {
       // The shared instance defaults to `application/json`; without this the
