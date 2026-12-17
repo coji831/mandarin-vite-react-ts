@@ -29,12 +29,12 @@ describe("errorCaptureConsent (Story 33-6)", () => {
     expect(getConsentStatus()).toBe("undecided");
   });
 
-  it("persists granted and denied choices", () => {
-    setConsentStatus("granted");
+  it("persists granted and denied choices and reports success", () => {
+    expect(setConsentStatus("granted")).toBe(true);
     expect(localStorage.getItem(ERROR_CAPTURE_CONSENT_STORAGE_KEY)).toBe("granted");
     expect(getConsentStatus()).toBe("granted");
 
-    setConsentStatus("denied");
+    expect(setConsentStatus("denied")).toBe(true);
     expect(localStorage.getItem(ERROR_CAPTURE_CONSENT_STORAGE_KEY)).toBe("denied");
     expect(getConsentStatus()).toBe("denied");
   });
@@ -48,12 +48,22 @@ describe("errorCaptureConsent (Story 33-6)", () => {
     expect(getConsentStatus()).toBe("denied");
   });
 
-  it("swallows storage write failures (default-deny stands)", () => {
+  it("swallows storage write failures and reports failure (default-deny stands)", () => {
     vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
       throw new Error("storage blocked");
     });
 
     expect(() => setConsentStatus("granted")).not.toThrow();
+    expect(setConsentStatus("granted")).toBe(false);
+    expect(getConsentStatus()).toBe("undecided");
+  });
+
+  it("reports failure when storage silently drops the write", () => {
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      // Blocked Storage can no-op instead of throwing — the read-back catches it.
+    });
+
+    expect(setConsentStatus("granted")).toBe(false);
     expect(getConsentStatus()).toBe("undecided");
   });
 });

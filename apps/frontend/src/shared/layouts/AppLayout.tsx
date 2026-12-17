@@ -30,8 +30,11 @@
  * state and renders `ErrorCaptureConsentBanner` between `AppTopBar` and
  * `<main className="app-content">` only while consent is `undecided`.
  * `onAllow` / `onDecline` persist the choice (`setConsentStatus`) and update
- * the local state so the banner unmounts without a reload. A storage read
- * throw already degrades to `denied` in `getConsentStatus()` (no banner).
+ * the local state to the effective outcome so the banner unmounts without a
+ * reload. A storage read throw already degrades to `denied` in
+ * `getConsentStatus()` (no banner); a failed write on Allow (blocked storage)
+ * cannot persist consent, so the host treats it as `denied` (default-deny,
+ * UIUX D-5) rather than falsely reporting it as granted.
  */
 import { useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
@@ -67,11 +70,13 @@ function AppLayout({ initialCollapsed }: { initialCollapsed?: boolean } = {}) {
   const [consentStatus, setConsentStatus] = useState(() => getConsentStatus());
 
   const handleAllowErrorReports = () => {
-    persistConsentStatus("granted");
-    setConsentStatus("granted");
+    // UIUX D-5: if the write cannot persist, capture stays default-deny —
+    // never report the host as "granted" when storage rejected the choice.
+    setConsentStatus(persistConsentStatus("granted") ? "granted" : "denied");
   };
 
   const handleDeclineErrorReports = () => {
+    // Whether or not the write persists, the effective posture is denied.
     persistConsentStatus("denied");
     setConsentStatus("denied");
   };

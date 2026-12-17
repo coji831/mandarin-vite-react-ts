@@ -7,11 +7,6 @@
  * active states render correctly. AppLayout consumes `usePhaseGate()` — the
  * global preview provides a default phase-4 MSW handler.
  *
- * Story 33-7: page stories wrapped in the real AppLayout are not testing the
- * error-capture consent banner, so the decorator seeds
- * `mandarin:error-capture-consent:v1 = "denied"` before AppLayout reads it
- * (the banner stays hidden).
- *
  * @example
  * // Page story with full app layout
  * export const FullPage: Story = {
@@ -28,7 +23,6 @@
 import type { Decorator } from "@storybook/react-vite";
 import type { ReactNode } from "react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
-import { ERROR_CAPTURE_CONSENT_STORAGE_KEY } from "../../src/shared/errors";
 import { AppLayout } from "../../src/shared/layouts/AppLayout";
 
 /**
@@ -40,20 +34,13 @@ import { AppLayout } from "../../src/shared/layouts/AppLayout";
 export function withAppLayout(initialPath?: string, outletContent?: ReactNode): Decorator {
   const path = initialPath ?? "/learn/radicals";
 
-  return (Story) => {
-    try {
-      localStorage.setItem(ERROR_CAPTURE_CONSENT_STORAGE_KEY, "denied");
-    } catch {
-      // Storage unavailable — AppLayout degrades to denied (banner hidden).
-    }
-    return (
-      <MemoryRouter initialEntries={[path]}>
-        <Routes>
-          <Route element={<AppLayout />} path={path}>
-            <Route index element={outletContent ?? <Story />} />
-          </Route>
-        </Routes>
-      </MemoryRouter>
-    );
-  };
+  return (Story) => (
+    <MemoryRouter initialEntries={[path]}>
+      <Routes>
+        <Route element={<AppLayout />} path={path}>
+          <Route index element={outletContent ?? <Story />} />
+        </Route>
+      </Routes>
+    </MemoryRouter>
+  );
 }

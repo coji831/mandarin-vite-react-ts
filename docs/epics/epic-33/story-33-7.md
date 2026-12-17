@@ -1,7 +1,7 @@
 ---
 purpose: "Story 33-7 — ErrorCaptureConsentBanner shared presentational component (spine Alert + Button row), registry mirror for Alert, AppLayout host while undecided"
 status: completed
-last-verified: 2026-12-17
+last-verified: 2026-12-18
 type: story
 ---
 
@@ -55,7 +55,7 @@ type: story
 | `npm run lint`                                                                                                                 | Pass — 0 errors (30 pre-existing frontend warnings; none in new files)                                                                    |
 | `npm run lint:css --workspace=@mandarin/frontend`                                                                              | Pass — 0 errors (6 pre-existing warnings in `SandhiDrill.css`; no CSS touched)                                                            |
 | `npm run build`                                                                                                                | Pass — workspace builds: frontend `tsc -b && vite build`, backend `tsc -p tsconfig.build.json`, shared-utils                              |
-| `cd apps/frontend && npx vitest run src/shared/components/ErrorCaptureConsentBanner src/shared/layouts --project='!storybook'` | Pass — 3 files / 25 tests                                                                                                                 |
+| `cd apps/frontend && npx vitest run src/shared/components/ErrorCaptureConsentBanner src/shared/layouts --project='!storybook'` | Pass — 3 files / 26 tests (re-measured 2026-12-18)                                                                                        |
 | `npm test` (changed)                                                                                                           | Pass — frontend 97 files / 650 tests; shared-constants 6 files / 44 tests; shared-utils 3 files / 82 tests; backend no changed test files |
 | `npm run check:registry-stories`                                                                                               | Pass — 49 entries (42 shared family: 24 local + 18 spine); `ErrorCaptureConsentBanner` `default, edge`; `Alert` `variant-catalog`         |
 | `npm run check:page-inventory`                                                                                                 | Pass — 23 entries (21 conforming, 2 pre-existing divergences; no page row added)                                                          |
@@ -78,9 +78,11 @@ type: story
   `<main>` while `undecided`, Allow/No thanks persist via `errorCaptureConsent.ts`),
   `shared/layouts/__tests__/AppLayout.test.tsx` (denied seed + banner host tests),
   `shared/layouts/__tests__/AppLayout.guest.integration.test.tsx` (denied seed),
-  `shared/layouts/AppLayout.stories.tsx` (meta `beforeEach` denied seed + cleanup),
-  `.storybook/decorators/withAppLayout.tsx` (denied seed before `AppLayout` reads consent),
-  `docs/guides/design/spine-usage.md` (spine canary + barrel counts + `Alert` table row).
+  `shared/layouts/AppLayout.stories.tsx` (meta `beforeEach` denied seed + cleanup; the stories/tests
+  seed the consent key), `docs/guides/design/spine-usage.md` (spine canary + barrel counts + `Alert`
+  table row). The shared `.storybook/decorators/withAppLayout.tsx` is unchanged from `origin/main`
+  after the code-review fix (the dead `withAppLayoutBeforeEach` helper was dropped; `AppLayout.stories.tsx`
+  keeps its own local `beforeEach` seed).
 - Not done / limitations: the backend `POST /api/v1/client-errors` endpoint lands in 33-8 and the
   docs truth pass in 33-9. Consent `granted`/`denied` are host states (banner absent) proven in
   `AppLayout` tests, not component story exports (UIUX D-1). A storage write throw unmounts the

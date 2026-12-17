@@ -23,7 +23,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { MemoryRouter, Routes, Route } from "react-router-dom";
 import { LEARN_NAV_ITEMS } from "shared/constants";
-import { ERROR_CAPTURE_CONSENT_STORAGE_KEY } from "shared/errors";
+import { ERROR_CAPTURE_CONSENT_STORAGE_KEY, getConsentStatus } from "shared/errors";
 import { AppLayout } from "../AppLayout";
 
 const { mockUseAuth } = vi.hoisted(() => ({
@@ -275,5 +275,23 @@ describe("AppLayout error-capture consent banner host (Story 33-7)", () => {
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
     expect(screen.getByText("page content")).toBeInTheDocument();
     expect(localStorage.getItem(ERROR_CAPTURE_CONSENT_STORAGE_KEY)).toBeNull();
+  });
+
+  it("treats Allow as default-deny when the storage write throws", () => {
+    localStorage.removeItem(ERROR_CAPTURE_CONSENT_STORAGE_KEY);
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new Error("storage blocked");
+    });
+    renderAppLayout("/");
+
+    fireEvent.click(screen.getByRole("button", { name: "Allow error reports" }));
+
+    // The banner unmounts, but nothing was persisted: capture re-reads storage
+    // at event time and stays default-deny (never falsely granted — UIUX D-5).
+    expect(bannerTitle()).not.toBeInTheDocument();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    expect(screen.getByText("page content")).toBeInTheDocument();
+    expect(localStorage.getItem(ERROR_CAPTURE_CONSENT_STORAGE_KEY)).toBeNull();
+    expect(getConsentStatus()).toBe("undecided");
   });
 });
