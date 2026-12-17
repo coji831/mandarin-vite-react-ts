@@ -3,6 +3,8 @@ purpose: "Secure Guest Identity & Route Gating"
 status: ratified
 last-verified: 2026-12-16
 type: planning
+epic-status: completed
+dependencies: []
 ---
 
 # Epic 25 — Secure Guest Identity & Route Gating _(Phase A)_
