@@ -45,3 +45,6 @@ export const COMMIT_ERROR_MESSAGE = "Failed to save your track";
 export const TRY_AGAIN_LABEL = "Try again";
 export const SIGN_IN_LABEL = "Sign in";
 export const BACK_TO_DASHBOARD_LABEL = "Back to dashboard";
+
+/** Router → gate sequencing link (Story 31-9, link-only; shown when unpassed). */
+export const TONE_GATE_LINK_LABEL = "Take the tone gate";

@@ -1,0 +1,36 @@
+/**
+ * @file features/speaking/constants/index.ts
+ * @description Barrel exports for speaking constants (re-exports only).
+ */
+export {
+  SPEAKING_FORMAT_VALUES,
+  DEFAULT_SPEAKING_FORMAT,
+  SPEAKING_FORMAT_COPY,
+  parseSpeakingFormat,
+  speakingFormatCopy,
+  speakingEyebrow,
+  speakingPositionLabel,
+  PROGRESS_LABEL,
+  COMPLETION_LABEL,
+  LOADING_MESSAGE,
+  LOAD_ERROR_TITLE,
+  LOAD_ERROR_FALLBACK,
+  SCORE_LABEL,
+  SCORING_STATUS,
+  NEXT_PROMPT_LABEL,
+  BACK_TO_LEARN_LABEL,
+  CHECK_AGAIN_LABEL,
+  MODEL_AUDIO_LABEL,
+  MODEL_AUDIO_ERROR_MESSAGE,
+  ICON_LABEL_PLAY,
+  ICON_LABEL_AUDIO,
+  SCORE_FEEDBACK_LABEL,
+  SYLLABLE_FEEDBACK_LABEL,
+  FAILING_GUIDANCE_LABEL,
+  EMPTY_PROMPTS_TITLE,
+  EMPTY_PROMPTS_DESCRIPTION,
+  QUOTA_EXHAUSTED_TITLE,
+  QUOTA_EXHAUSTED_DESCRIPTION,
+  QUOTA_NEXT_STEP_FALLBACK,
+} from "./copy";
+export type { SpeakingFormatCopy } from "./copy";

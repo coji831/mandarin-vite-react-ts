@@ -57,7 +57,7 @@ export function buildGuestGoalChoice(answers: GoalAnswers): GuestGoalChoice {
     answers: normalized,
     track: decision.track,
     weeklyStudyHours: decision.weeklyStudyHours,
-    syllabusPreference: decision.syllabusPreference,
+    syllabusPreference: normalizeSyllabusPreference(decision.syllabusPreference),
     goalObjective: decision.goalObjective,
   };
 }

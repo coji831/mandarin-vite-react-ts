@@ -44,6 +44,7 @@ import { ToneGatePassRepository } from "../../shared/infrastructure/repositories
 import { JwtService } from "../../shared/infrastructure/security/JwtService.js";
 import { PasswordService } from "../../shared/infrastructure/security/PasswordService.js";
 import { ToneGateTokenService } from "../../shared/infrastructure/security/ToneGateTokenService.js";
+import { ToneGateGuestIdentityService } from "../../shared/infrastructure/security/ToneGateGuestIdentityService.js";
 import { GeminiClient } from "../../shared/infrastructure/external/GeminiClient.js";
 import { GCSClient } from "../../shared/infrastructure/external/GCSClient.js";
 import { GoogleTTSClient } from "../../shared/infrastructure/external/GoogleTTSClient.js";
@@ -90,6 +91,11 @@ export const CONTENT_UTILS = "CONTENT_UTILS" as const;
       useFactory: (jwtService: JwtService) => new ToneGateTokenService(jwtService),
       inject: [JwtService],
     },
+    {
+      provide: ToneGateGuestIdentityService,
+      useFactory: (jwtService: JwtService) => new ToneGateGuestIdentityService(jwtService),
+      inject: [JwtService],
+    },
     { provide: PasswordService, useFactory: () => new PasswordService() },
 
     // ── External clients (lazy singletons) ─────────────────────────────
@@ -122,6 +128,7 @@ export const CONTENT_UTILS = "CONTENT_UTILS" as const;
     ToneGatePassRepository,
     JwtService,
     ToneGateTokenService,
+    ToneGateGuestIdentityService,
     PasswordService,
     GeminiClient,
     GCSClient,

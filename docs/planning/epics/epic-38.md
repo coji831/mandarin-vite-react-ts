@@ -157,6 +157,26 @@ and the band test.
   2026-12-15 from `needs 27, 28 and 29`); updated again 2026-12-16 — 31 and 35 added; this section
   remains the incoming record.
 
+## Incoming from Epic 31 (recorded 2026-12-17)
+
+- **Epic 31 closed 2026-12-17 on M1 (31-2–31-10).** Shipped: the scoring seam contract in
+  `packages/shared-types` (`ToneF0Sample`, `ToneSyllableVerdict`, `ToneScoreVerdict`,
+  `ToneGateFailingPair`, `ToneGateAttemptResponse`, `toneGateAttemptBudget`); the
+  `POST /v1/tone-gate/attempts` orchestrator (sole server-side writer of
+  `PhaseGate.toneGatePassed`/`toneGatePassedAt`, guest `toneGateToken` issued on pass);
+  `POST /v1/speaking/attempts`; the guest attempt budget (`toneGateAttemptBudget` + the per-guest
+  attempt counter: 3+3 daily quota, 3-scored-attempt gate sub-cap, 4th attempt self-check with 0
+  scoring calls); the `/learn/tone-gate` wizard and `/learn/speaking`
+  (`?format=shadowing|read-aloud`).
+- **Still carried forward to this epic:** applying `RequireToneGateGuard` on this epic's
+  track-specific study-queue routes. The guard contract is shipped by Epic 29; Epic 31 wrote the pass
+  state (`PhaseGate.toneGatePassed`/`toneGatePassedAt`) — the guard application on study-queue
+  routes remains this epic's work. (The goal router now links to `/learn/tone-gate` when the gate is
+  unpassed — Story 31-9, link-only, still unguarded.)
+- **Fixture scorer only in M1.** Epic 31 M1 runs on the fixture scorer (`NotConfiguredToneScorer` →
+  503 `SCORER_UNAVAILABLE`, never a pass); production gate passability waits for M2 (the vendor
+  scorer and the accepted Q11 validation-pass record, Story 31-1).
+
 ---
 
 ## BR pre-answers (resolved from research/docs, recorded 2026-12-16)

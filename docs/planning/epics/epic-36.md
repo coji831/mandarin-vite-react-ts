@@ -114,6 +114,13 @@ with the API rejection and the 320 px evidence.
   writing-content checksum/manifest half is this epic's (recorded in the Epic 28 implementation README
   `### Carry-forward`, 2026-12-15).
 
+## Incoming from Epic 31 (recorded 2026-12-17)
+
+- **The #10 data-density contract stays deferred to this epic.** Epic 31 (A36 Option A, adopted
+  2026-12-16) accepted the live bullet at `docs/guides/design/uiux-fundamentals.md:35,41` as the
+  contract in force; no separate dense-data spec exists (`data-density-spec.md` was retired
+  2026-10-31; no spec invented in Epic 31).
+
 ---
 
 ## BR pre-answers (resolved from research/docs, recorded 2026-12-16)

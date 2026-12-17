@@ -6,11 +6,11 @@ info:
     Production backend API for Mandarin vocabulary learning and AI-powered
     conversation generation. All endpoints are versioned under /api/v1.
 
-    This reference documents the full NestJS 11 route surface: 57 route paths
-    across the 17 backend modules (audio, auth, characters, chengyu,
+    This reference documents the full NestJS 11 route surface: 59 route paths
+    across the 18 backend modules (audio, auth, characters, chengyu,
     foundations, goal-router, grammar, health, mnemonics, phonetic-clusters,
-    progression, quiz, radicals, readers, review, tone-gate, words — pinyin
-    lives under foundations).
+    progression, quiz, radicals, readers, review, speech-scoring, tone-gate,
+    words — pinyin lives under foundations).
 
     Authentication model (per route):
       - Public — no auth required (static reference data, health, auth
@@ -66,6 +66,8 @@ tags:
     description: Reading passages, sessions, and bookmarks
   - name: Tone Gate
     description: Shared Pinyin & tone gate drills and server-side pass status
+  - name: Speaking
+    description: Speaking practice scoring seam (A1 shadowing, A2 read-aloud)
   - name: Goal Router
     description: Goal-based track decision (validated and recomputed server-side)
 
@@ -388,6 +390,144 @@ components:
           description: True when the caller has passed the shared tone gate
       required:
         - passed
+
+    ToneF0Sample:
+      type: object
+      description: One client-side F0 observation from the hybrid scoring seam (YIN/WebAudio)
+      properties:
+        tMs:
+          type: number
+          description: Timestamp within the take, in milliseconds
+        hz:
+          type: number
+          nullable: true
+          description: Detected fundamental frequency in Hz, or null for unvoiced frames
+      required:
+        - tMs
+        - hz
+
+    ToneSyllableVerdict:
+      type: object
+      description: Per-syllable tone verdict returned by the server scorer
+      properties:
+        index:
+          type: integer
+          minimum: 0
+          description: Zero-based syllable index
+        tone:
+          type: integer
+          enum: [1, 2, 3, 4, 5]
+          description: Expected tone number (5 = neutral tone, 轻声)
+        verdict:
+          type: string
+          enum: [pass, fail]
+          description: Server verdict for the syllable
+        label:
+          type: string
+          description: Syllable label as shown to the learner
+      required:
+        - index
+        - tone
+        - verdict
+        - label
+
+    ToneScoreVerdict:
+      type: object
+      description: Per-drill score verdict — server-computed, never from the client
+      properties:
+        syllables:
+          type: array
+          items:
+            $ref: "#/components/schemas/ToneSyllableVerdict"
+        summary:
+          type: string
+          description: Server-authored summary text
+      required:
+        - syllables
+        - summary
+
+    ToneGateFailingPair:
+      type: object
+      description: Failing tone-pair identity in a below-threshold gate retry
+      properties:
+        id:
+          type: string
+          description: Stable drill id, e.g. gate-07
+        pairText:
+          type: string
+          description: The tone-pair text
+        tonePattern:
+          type: string
+          description: The drilled tone contrast, e.g. "3+3"
+      required:
+        - id
+        - pairText
+        - tonePattern
+
+    ToneGateAttemptResponse:
+      description: Server-driven result of one scoring POST (gate and speaking seam)
+      oneOf:
+        - type: object
+          properties:
+            status:
+              type: string
+              enum: [in_progress]
+            verdict:
+              $ref: "#/components/schemas/ToneScoreVerdict"
+            quotaState:
+              type: string
+              nullable: true
+          required:
+            - status
+            - verdict
+        - type: object
+          properties:
+            status:
+              type: string
+              enum: [passed]
+            verdict:
+              $ref: "#/components/schemas/ToneScoreVerdict"
+            quotaState:
+              type: string
+              nullable: true
+          required:
+            - status
+            - verdict
+        - type: object
+          properties:
+            status:
+              type: string
+              enum: [retry]
+            verdict:
+              $ref: "#/components/schemas/ToneScoreVerdict"
+            failingPairs:
+              type: array
+              items:
+                $ref: "#/components/schemas/ToneGateFailingPair"
+            quotaState:
+              type: string
+              nullable: true
+          required:
+            - status
+            - verdict
+            - failingPairs
+        - type: object
+          properties:
+            status:
+              type: string
+              enum: [self_check]
+            nextStep:
+              type: string
+            verdict:
+              oneOf:
+                - $ref: "#/components/schemas/ToneScoreVerdict"
+                - type: "null"
+            quotaState:
+              type: string
+              nullable: true
+          required:
+            - status
+            - nextStep
 
     HealthResponse:
       type: object
@@ -3137,6 +3277,194 @@ paths:
                 $ref: "#/components/schemas/ToneGateStatus"
         "500":
           description: Failed to load tone gate status (LOAD_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /v1/tone-gate/attempts:
+    post:
+      summary: Score one drill of the tone-gate attempt
+      tags:
+        - Tone Gate
+      description: |
+        Gate scoring orchestrator (Epic 31 / Story 31-4): scores one of the 20
+        per-drill submissions over a gate attempt through the hybrid scoring
+        seam (client F0 observations + ephemeral audio) and compares the
+        per-pair verdicts against `GATE_THRESHOLDS.TONE_GATE_MIN_CORRECT_PAIRS`
+        (16 of 20). Optional auth (`OptionalAuthGuard`). On a registered
+        learner's pass the server writes `PhaseGate.toneGatePassed` /
+        `toneGatePassedAt`; on a guest's pass it sets the server-signed
+        HttpOnly `toneGateToken` cookie (24 h TTL). A below-threshold attempt
+        returns `retry` with guidance naming every failing tone pair. The raw
+        audio is streamed over TLS and discarded immediately after the score
+        (F-02). The scorer call runs under a 1500 ms latency budget (F-03);
+        a round trip above the budget answers 504 `SPEECH_API_LATENCY_EXCEEDED`.
+        The M1 production binding is not-configured and answers 503
+        `SCORER_UNAVAILABLE` (never a pass); vendor wiring lands in M2
+        (Story 31-1).
+      parameters:
+        - in: header
+          name: Idempotency-Key
+          required: true
+          schema:
+            type: string
+          description: |
+            Retry identity for the scoring POST; a replay with the same key
+            returns the stored result with no second scoring call (F-08).
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                drillId:
+                  type: string
+                  description: Tone-gate drill id (gate-01 … gate-20)
+                drillIndex:
+                  type: integer
+                  minimum: 0
+                  description: Zero-based drill index within the gate attempt
+                totalDrills:
+                  type: integer
+                  minimum: 1
+                  description: Total drills in the gate attempt (20)
+                durationMs:
+                  type: number
+                  minimum: 0
+                  description: Take duration in milliseconds
+                f0:
+                  type: string
+                  description: JSON-encoded array of ToneF0Sample observations
+                audio:
+                  type: string
+                  format: binary
+                  description: Ephemeral audio take (in-memory only, wiped after scoring)
+              required:
+                - drillId
+                - drillIndex
+                - totalDrills
+                - durationMs
+                - f0
+                - audio
+      responses:
+        "200":
+          description: Server-driven scoring result (ToneGateAttemptResponse)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ToneGateAttemptResponse"
+        "400":
+          description: Invalid or missing multipart input, or a missing/blank Idempotency-Key header (VALIDATION_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "503":
+          description: No scorer is configured or the scorer failed (SCORER_UNAVAILABLE)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "504":
+          description: Scorer exceeded the 1500 ms latency budget (SPEECH_API_LATENCY_EXCEEDED)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  # ══════════════════════════════════════════════════════════════════
+  # Speaking (Epic 31 scoring seam)
+  # ══════════════════════════════════════════════════════════════════
+  /v1/speaking/attempts:
+    post:
+      summary: Score one speaking take (A1 shadowing / A2 read-aloud)
+      tags:
+        - Speaking
+      description: |
+        Scores one A1 shadowing or A2 read-aloud take through the hybrid
+        scoring seam (client F0 observations + ephemeral audio). Optional auth
+        (`OptionalAuthGuard`). The raw audio is streamed over TLS for scoring
+        and discarded immediately after the score (F-02): the score is the
+        only retained artefact. The scorer call runs under a 1500 ms latency
+        budget (F-03); a round trip above the budget answers 504
+        `SPEECH_API_LATENCY_EXCEEDED`. The M1 production binding is
+        not-configured and answers 503 `SCORER_UNAVAILABLE` (never a pass);
+        vendor wiring lands in M2 (Story 31-1).
+      parameters:
+        - in: header
+          name: Idempotency-Key
+          required: true
+          schema:
+            type: string
+          description: |
+            Retry identity for the scoring POST; a replay with the same key
+            returns the stored result with no second scoring call (F-08).
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                format:
+                  type: string
+                  enum:
+                    - shadowing
+                    - read-aloud
+                  description: A1 shadowing or A2 read-aloud
+                drillId:
+                  type: string
+                  description: Prompt id (drill identity)
+                drillIndex:
+                  type: integer
+                  minimum: 0
+                  description: Zero-based prompt index
+                totalDrills:
+                  type: integer
+                  minimum: 1
+                  description: Total prompts in the session
+                durationMs:
+                  type: number
+                  minimum: 0
+                  description: Take duration in milliseconds
+                f0:
+                  type: string
+                  description: JSON-encoded array of ToneF0Sample observations
+                audio:
+                  type: string
+                  format: binary
+                  description: Ephemeral audio take (in-memory only, wiped after scoring)
+              required:
+                - format
+                - drillId
+                - drillIndex
+                - totalDrills
+                - durationMs
+                - f0
+                - audio
+      responses:
+        "200":
+          description: Server-driven scoring result (ToneGateAttemptResponse)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ToneGateAttemptResponse"
+        "400":
+          description: Invalid or missing multipart input, or a missing/blank Idempotency-Key header (VALIDATION_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "503":
+          description: No scorer is configured or the scorer failed (SCORER_UNAVAILABLE)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "504":
+          description: Scorer exceeded the 1500 ms latency budget (SPEECH_API_LATENCY_EXCEEDED)
           content:
             application/json:
               schema:

@@ -29,6 +29,40 @@
         "states": ["default", "edge"]
       }
     },
+    "PitchRecorder": {
+      "description": "Recording + pitch-contour-first F0 overlay + playback for one spoken prompt. Captures mic audio via WebAudio, extracts client F0 (YIN), draws the learner contour over the target contour, plays back the ephemeral take, and hands the take (takeId + audio + F0 samples + duration) to the parent. No scoring, no pass computation, no persistence (F-02). Composes spine Box/Spinner and shared Button/Icon; the gate wizard fills its step-3 provider slot with this component.",
+      "importPath": "shared/components",
+      "variants": [],
+      "tokens": [
+        "--card",
+        "--canvas",
+        "--hairline",
+        "--edge-control",
+        "--edge-danger",
+        "--ink-1",
+        "--ink-2",
+        "--ink-3",
+        "--ink-quiet",
+        "--accent-fill",
+        "--accent-ink",
+        "--accent-tint",
+        "--color-success",
+        "--color-error",
+        "--focus-ring",
+        "--md-tone-contour-bg",
+        "--md-tone-contour-axis",
+        "--space-xs",
+        "--space-sm",
+        "--space-md",
+        "--space-lg",
+        "--size-touch",
+        "--transition-fast"
+      ],
+      "storybook": {
+        "storyFile": "apps/frontend/src/shared/components/PitchRecorder/PitchRecorder.stories.tsx",
+        "states": ["default", "disabled", "loading", "empty", "error", "edge"]
+      }
+    },
     "Chip": {
       "description": "Shared chip with interactive (<button> + aria-pressed + hover/focus-visible) and non-interactive (<span>) modes. Composes glyph/subtitle/label/icon/count slots. No-motion: hover/focus-visible only when interactive; transitions limited to colors.",
       "importPath": "@coji831/spine-react",

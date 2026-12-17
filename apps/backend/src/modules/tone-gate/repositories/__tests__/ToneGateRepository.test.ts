@@ -9,6 +9,9 @@ const mockPrisma = {
   toneGateDrill: {
     findMany: vi.fn(),
   },
+  phaseGate: {
+    upsert: vi.fn(),
+  },
 };
 
 vi.mock("../../../../shared/infrastructure/database/client.js", () => ({
@@ -38,5 +41,19 @@ describe("ToneGateRepository", () => {
     const repository = new ToneGateRepository();
 
     await expect(repository.findAllDrills()).resolves.toEqual([]);
+  });
+
+  it("marks the gate passed via a PhaseGate upsert (field + timestamp)", async () => {
+    mockPrisma.phaseGate.upsert.mockResolvedValue({});
+    const repository = new ToneGateRepository();
+    const passedAt = new Date("2026-12-17T12:00:00.000Z");
+
+    await repository.markToneGatePassed("user-1", passedAt);
+
+    expect(mockPrisma.phaseGate.upsert).toHaveBeenCalledWith({
+      where: { userId: "user-1" },
+      update: { toneGatePassed: true, toneGatePassedAt: passedAt },
+      create: { userId: "user-1", toneGatePassed: true, toneGatePassedAt: passedAt },
+    });
   });
 });
