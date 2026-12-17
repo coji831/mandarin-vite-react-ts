@@ -1,13 +1,13 @@
 ---
 purpose: "Story 32-2 — ActivityEvent Prisma model + hand-written ADDITIVE monthly range-partitioned migration + schema/migration assertion test"
-status: planned
+status: completed
 last-verified: 2026-12-17
 type: story
 ---
 
 # Story 32-2: `ActivityEvent` Model & Partitioned Additive Migration
 
-**Status:** planned
+**Status:** completed
 
 ## Requirement
 
@@ -17,13 +17,13 @@ that** the log stores server-anchored rows and retention can drop whole partitio
 
 ### Acceptance criteria
 
-- [ ] `apps/backend/prisma/schema.prisma` adds `model ActivityEvent` with exactly `id`
+- [x] `apps/backend/prisma/schema.prisma` adds `model ActivityEvent` with exactly `id`
       (`String @default(uuid())` — no `@id` attribute; a model cannot carry both `@id` and `@@id`),
       `type String`, `userId String`, `payload Json`, `createdAt DateTime @default(now())`;
       `@@id([id, createdAt])`, `@@index([type, createdAt])`, `@@index([userId, createdAt])`; no
       `@@map` (the table name defaults to the model name `ActivityEvent`) and no relation/FK to
       `User`. _Verify: assertion test `modelBody()` regex (mirror `tone-gate-attempt-migration.test.ts`)._
-- [ ] `apps/backend/prisma/migrations/20261217130000_add_activity_event/migration.sql` (timestamp
+- [x] `apps/backend/prisma/migrations/20261217130000_add_activity_event/migration.sql` (timestamp
       fixed at write time, after any pending migration): header
       `-- Reviewed migration (Epic 32 / Story 32-2): ADDITIVE-ONLY.`,
       `CREATE TABLE "ActivityEvent" (…) PARTITION BY RANGE ("createdAt")`, composite
@@ -32,7 +32,7 @@ that** the log stores server-anchored rows and retention can drop whole partitio
       `CREATE INDEX "ActivityEvent_type_createdAt_idx"` and
       `"ActivityEvent_userId_createdAt_idx"`, commented reversal (`DROP TABLE "ActivityEvent";`).
       _Verify: `activity-event-migration.test.ts`._
-- [ ] Assertion test: every statement is `CREATE` (no
+- [x] Assertion test: every statement is `CREATE` (no
       `ALTER|DROP|DELETE|UPDATE|TRUNCATE|RENAME|REFERENCES`), `PARTITION BY RANGE ("createdAt")`
       present, partition bounds `FOR VALUES FROM / TO` match the names, reversal block commented.
       No non-test source touches `prisma.activityEvent` yet.
@@ -47,11 +47,17 @@ that** the log stores server-anchored rows and retention can drop whole partitio
 
 ## Verification
 
-| Command                                                                                             | Result  |
-| --------------------------------------------------------------------------------------------------- | ------- |
-| `cd apps/backend && npx vitest run src/modules/activity/__tests__/activity-event-migration.test.ts` | pending |
+| Command                                                                                             | Result                                  |
+| --------------------------------------------------------------------------------------------------- | --------------------------------------- |
+| `cd apps/backend && npx vitest run src/modules/activity/__tests__/activity-event-migration.test.ts` | passed (part of 2 files / 23 tests)     |
+| `cd apps/backend && npx vitest run src/modules/activity`                                            | 2 files passed, 23 tests passed         |
+| `cd apps/backend && npx prisma validate`                                                            | schema valid                            |
+| `cd apps/backend && npx prisma generate`                                                            | Prisma Client v7.8.0 generated (497 ms) |
+| `npm run typecheck --workspace=@mandarin/backend`                                                   | passed (exit 0)                         |
+| `npm run lint --workspace=@mandarin/backend`                                                        | passed (exit 0)                         |
+| `npx prettier --write` + `--check` on touched files                                                 | passed (formatted)                      |
 
 ## Status
 
-- Commits: pending — governor commits (`feat(story-32-2): …`)
+- Commits: `feat(story-32-2): add partitioned activity event migration`
 - Not done / limitations: repository + write path in 32-3; partition ensure/purge in 32-4; scratch-DB reversal proof in 32-7.
