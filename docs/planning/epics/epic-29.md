@@ -1,9 +1,9 @@
 ---
 purpose: "Shared Pinyin & tone gate — the onboarding foundation that both tracks pass through, scored on isolated tone pairs. Carries MVP-04 and BM-3."
 status: ratified
-last-verified: 2026-12-16
+last-verified: 2026-12-17
 type: planning
-epic-status: in-progress
+epic-status: completed
 dependencies: []
 ---
 
@@ -28,6 +28,8 @@ dependencies: []
 > with them. Epic 29 keeps **29-0, 29-1, 29-2 and 29-4** and closes on them (AC5–AC7 ticked). Under
 > the [closure contract](../README.md#closure-contract-epics-2749), no Epic 29 AC closes on a peer
 > epic: AC1–AC4's moved verification clauses are recorded below.
+
+> **Closed 2026-12-17 on its shipped M1 (29-0/29-1/29-2/29-4).** The moved 29-3/29-5/29-6 are Epic 31's; this epic's close record is its shipped gate substrate.
 
 **Goal:** every learner, guest included, passes one short pronunciation foundation before choosing a
 track: Pinyin initials and finals, the four tones plus neutral, and 20 tone-pair drills. Passing it is
