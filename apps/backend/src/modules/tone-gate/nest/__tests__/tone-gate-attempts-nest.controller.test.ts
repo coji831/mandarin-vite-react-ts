@@ -9,13 +9,23 @@ import { describe, it, expect, vi } from "vitest";
 import type { INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import request from "supertest";
+import cookieParser from "cookie-parser";
 import { ERROR_MESSAGES, ROUTE_PATTERNS } from "@mandarin/shared-constants";
 import type { ToneGateAttemptResponse, ToneScoreVerdict } from "@mandarin/shared-types";
 import { AppExceptionFilter } from "../../../../nest/exception.filter.js";
 import { JwtService } from "../../../../shared/infrastructure/security/JwtService.js";
 import { ToneGateTokenService } from "../../../../shared/infrastructure/security/ToneGateTokenService.js";
+import {
+  TONE_GATE_GUEST_COOKIE,
+  TONE_GATE_GUEST_TTL_SECONDS,
+  ToneGateGuestIdentityService,
+} from "../../../../shared/infrastructure/security/ToneGateGuestIdentityService.js";
 import { TONE_SCORER } from "../../../speech-scoring/constants.js";
 import { ScoringAttemptRepository } from "../../../speech-scoring/repositories/ScoringAttemptRepository.js";
+import {
+  GATE_SELF_CHECK_NEXT_STEP,
+  GuestAttemptBudgetService,
+} from "../../../speech-scoring/services/GuestAttemptBudgetService.js";
 import { ScoringIdempotencyService } from "../../../speech-scoring/services/ScoringIdempotencyService.js";
 import { SpeechScoringService } from "../../../speech-scoring/services/SpeechScoringService.js";
 import {
@@ -88,8 +98,12 @@ const VALID_BODY = {
   ]),
 };
 
+type StoredRow = StoredScoringAttempt & { createdAt?: Date };
+
+const guestIdentity = new ToneGateGuestIdentityService(new JwtService());
+
 function makeAttemptRepository() {
-  const rows: StoredScoringAttempt[] = [];
+  const rows: StoredRow[] = [];
   const repository = {
     rows,
     findByIdempotencyKey: vi.fn(
@@ -99,7 +113,7 @@ function makeAttemptRepository() {
       if (rows.some((row) => row.idempotencyKey === attempt.idempotencyKey)) {
         throw Object.assign(new Error("unique constraint"), { code: "P2002" });
       }
-      rows.push(attempt);
+      rows.push({ ...attempt, createdAt: new Date() });
       return attempt;
     }),
     findLatestGateAttemptNumber: vi.fn(async (ownerKey: string) => {
@@ -120,6 +134,38 @@ function makeAttemptRepository() {
           row.attemptNumber === attemptNumber &&
           row.status !== "self_check",
       ),
+    ),
+    findGateAttemptRowForDrill: vi.fn(
+      async (ownerKey: string, attemptNumber: number, drillId: string) =>
+        rows.find(
+          (row) =>
+            row.ownerKey === ownerKey &&
+            row.mode === "gate" &&
+            row.attemptNumber === attemptNumber &&
+            row.drillId === drillId &&
+            row.status !== "self_check",
+        ) ?? null,
+    ),
+    findScoredGateAttemptNumbersSince: vi.fn(async (ownerKey: string, since: Date) => {
+      const numbers = new Set<number>();
+      for (const row of rows) {
+        if (row.ownerKey !== ownerKey || row.mode !== "gate" || row.status === "self_check") {
+          continue;
+        }
+        if ((row.createdAt ?? new Date(0)) < since) continue;
+        numbers.add(row.attemptNumber);
+      }
+      return [...numbers];
+    }),
+    countScoredAttemptsSince: vi.fn(
+      async (ownerKey: string, mode: string, since: Date) =>
+        rows.filter(
+          (row) =>
+            row.ownerKey === ownerKey &&
+            row.mode === mode &&
+            row.status !== "self_check" &&
+            (row.createdAt ?? new Date(0)) >= since,
+        ).length,
     ),
   };
   return repository;
@@ -147,8 +193,35 @@ function seedPreviousDrills(
       failingPairs: [],
       nextStep: null,
       quotaState: null,
+      createdAt: new Date(),
     });
   }
+}
+
+function pushSeedRow(
+  repository: ReturnType<typeof makeAttemptRepository>,
+  ownerKey: string,
+  attemptNumber: number,
+  drillIndex: number,
+  status: StoredScoringAttempt["status"] = "in_progress",
+  verdict: ToneScoreVerdict = PASS_VERDICT,
+): void {
+  repository.rows.push({
+    idempotencyKey: `seed-${ownerKey}-a${attemptNumber}-d${drillIndex}`,
+    ownerKey,
+    isGuest: true,
+    mode: "gate",
+    drillId: DRILL_IDS[drillIndex] ?? "gate-01",
+    drillIndex,
+    totalDrills: DRILL_COUNT,
+    attemptNumber,
+    status,
+    verdict,
+    failingPairs: [],
+    nextStep: null,
+    quotaState: null,
+    createdAt: new Date(),
+  });
 }
 
 interface BootOptions {
@@ -168,6 +241,9 @@ async function boot(options: BootOptions = {}) {
     markToneGatePassed: vi.fn(async () => undefined),
   };
   const attemptRepository = makeAttemptRepository();
+  const guestAttemptBudget = new GuestAttemptBudgetService(
+    attemptRepository as unknown as ScoringAttemptRepository,
+  );
   const tokenService = {
     signToken: vi.fn(options.signToken ?? (() => "signed-gate-token")),
   };
@@ -191,6 +267,12 @@ async function boot(options: BootOptions = {}) {
           new ScoringIdempotencyService(repository),
         inject: [ScoringAttemptRepository],
       },
+      {
+        provide: GuestAttemptBudgetService,
+        useFactory: (repository: ScoringAttemptRepository) =>
+          new GuestAttemptBudgetService(repository),
+        inject: [ScoringAttemptRepository],
+      },
       { provide: ToneGateRepository, useValue: toneGateRepository },
       {
         provide: ToneGateOrchestrator,
@@ -199,23 +281,35 @@ async function boot(options: BootOptions = {}) {
           scoring: SpeechScoringService,
           idempotency: ScoringIdempotencyService,
           attempts: ScoringAttemptRepository,
-        ) => new ToneGateOrchestrator(gateRepository, scoring, idempotency, attempts),
+          budget: GuestAttemptBudgetService,
+        ) => new ToneGateOrchestrator(gateRepository, scoring, idempotency, attempts, budget),
         inject: [
           ToneGateRepository,
           SpeechScoringService,
           ScoringIdempotencyService,
           ScoringAttemptRepository,
+          GuestAttemptBudgetService,
         ],
       },
       { provide: ToneGateTokenService, useValue: tokenService },
+      { provide: ToneGateGuestIdentityService, useValue: guestIdentity },
       { provide: JwtService, useValue: jwt },
     ],
   }).compile();
 
   const app = moduleRef.createNestApplication();
+  app.use(cookieParser());
   app.useGlobalFilters(new AppExceptionFilter());
   await app.init();
-  return { app, score, attemptRepository, toneGateRepository, tokenService, jwt };
+  return {
+    app,
+    score,
+    attemptRepository,
+    toneGateRepository,
+    tokenService,
+    guestAttemptBudget,
+    jwt,
+  };
 }
 
 function multipart(
@@ -225,12 +319,14 @@ function multipart(
     attachAudio?: boolean;
     idempotencyKey?: string | null;
     authorization?: string;
+    cookie?: string;
   } = {},
 ) {
   let req = request(app.getHttpServer()).post(ROUTE_PATTERNS.toneGateAttempts);
   const key = options.idempotencyKey === undefined ? "gate-key-1" : options.idempotencyKey;
   if (key !== null) req = req.set("Idempotency-Key", key);
   if (options.authorization !== undefined) req = req.set("Authorization", options.authorization);
+  if (options.cookie !== undefined) req = req.set("Cookie", options.cookie);
   for (const [name, value] of Object.entries({ ...VALID_BODY, ...fields })) {
     if (value !== undefined) req = req.field(name, value);
   }
@@ -253,6 +349,23 @@ function hasToneGateCookie(res: request.Response): boolean {
   return setCookies(res).some((cookie) => cookie.startsWith("toneGateToken="));
 }
 
+function hasGuestCookie(res: request.Response): boolean {
+  return setCookies(res).some((cookie) => cookie.startsWith(`${TONE_GATE_GUEST_COOKIE}=`));
+}
+
+function guestCookiePair(res: request.Response): string | undefined {
+  const cookie = setCookies(res).find((candidate) =>
+    candidate.startsWith(`${TONE_GATE_GUEST_COOKIE}=`),
+  );
+  if (cookie === undefined) return undefined;
+  const pair = cookie.split(";")[0];
+  return pair;
+}
+
+function cookieForGuest(guestId: string): string {
+  return `${TONE_GATE_GUEST_COOKIE}=${guestIdentity.signToken(guestId)}`;
+}
+
 function expectErrorEnvelope(
   res: request.Response,
   status: number,
@@ -271,13 +384,17 @@ describe("POST /v1/tone-gate/attempts HTTP contract (hermetic)", () => {
     expect(ROUTE_PATTERNS.toneGateAttempts).toBe("/v1/tone-gate/attempts");
   });
 
-  it("scores a valid multipart drill and returns 200 { status: in_progress, verdict }", async () => {
+  it("scores a valid multipart drill and returns 200 { status: in_progress, verdict, quotaState }", async () => {
     const { app, score, attemptRepository, toneGateRepository, tokenService } = await boot();
     try {
       const res = await multipart(app);
 
       expect(res.status).toBe(200);
-      expect(res.body).toEqual({ status: "in_progress", verdict: PASS_VERDICT });
+      expect(res.body).toEqual({
+        status: "in_progress",
+        verdict: PASS_VERDICT,
+        quotaState: "Guest gate attempts left today: 2 of 3",
+      });
       expect(score).toHaveBeenCalledTimes(1);
       expect(score).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -288,9 +405,12 @@ describe("POST /v1/tone-gate/attempts HTTP contract (hermetic)", () => {
         }),
       );
       expect(attemptRepository.rows).toHaveLength(1);
+      expect(attemptRepository.rows[0]?.ownerKey).toMatch(/^guest:/);
+      expect(attemptRepository.rows[0]?.ownerKey).not.toBe("guest");
       expect(toneGateRepository.markToneGatePassed).not.toHaveBeenCalled();
       expect(tokenService.signToken).not.toHaveBeenCalled();
       expect(hasToneGateCookie(res)).toBe(false);
+      expect(hasGuestCookie(res)).toBe(true);
     } finally {
       await app.close();
     }
@@ -321,6 +441,18 @@ describe("POST /v1/tone-gate/attempts HTTP contract (hermetic)", () => {
     }
   });
 
+  it("rejects a drillId that does not match the drill at drillIndex with 400 before any scoring call", async () => {
+    const { app, score } = await boot();
+    try {
+      const res = await multipart(app, { drillId: "gate-02", drillIndex: "0" });
+
+      expectErrorEnvelope(res, 400, "VALIDATION_ERROR", "Failed to score the gate attempt");
+      expect(score).not.toHaveBeenCalled();
+    } finally {
+      await app.close();
+    }
+  });
+
   it("passes a registered learner's last drill: writes the pass and sets no guest cookie", async () => {
     const { app, score, attemptRepository, toneGateRepository, tokenService } = await boot({
       registeredUserId: "user-42",
@@ -343,6 +475,7 @@ describe("POST /v1/tone-gate/attempts HTTP contract (hermetic)", () => {
       );
       expect(tokenService.signToken).not.toHaveBeenCalled();
       expect(hasToneGateCookie(res)).toBe(false);
+      expect(hasGuestCookie(res)).toBe(false);
     } finally {
       await app.close();
     }
@@ -351,21 +484,27 @@ describe("POST /v1/tone-gate/attempts HTTP contract (hermetic)", () => {
   it("issues the toneGateToken cookie on a guest pass", async () => {
     const { app, attemptRepository, toneGateRepository, tokenService } = await boot();
     try {
-      seedPreviousDrills(attemptRepository, "guest", true, () => PASS_VERDICT);
+      const ownerKey = "guest:guest-pass-1";
+      seedPreviousDrills(attemptRepository, ownerKey, true, () => PASS_VERDICT);
       const res = await multipart(
         app,
         { drillId: "gate-20", drillIndex: "19" },
-        { idempotencyKey: "last-guest" },
+        { idempotencyKey: "last-guest", cookie: cookieForGuest("guest-pass-1") },
       );
 
       expect(res.status).toBe(200);
-      expect(res.body).toEqual({ status: "passed", verdict: PASS_VERDICT });
+      expect(res.body).toEqual({
+        status: "passed",
+        verdict: PASS_VERDICT,
+        quotaState: "Guest gate attempts left today: 2 of 3",
+      });
       expect(toneGateRepository.markToneGatePassed).not.toHaveBeenCalled();
       expect(tokenService.signToken).toHaveBeenCalledTimes(1);
       const cookies = setCookies(res).filter((cookie) => cookie.startsWith("toneGateToken="));
       expect(cookies).toHaveLength(1);
       expect(cookies[0]).toContain("toneGateToken=signed-gate-token");
       expect(cookies[0]).toContain("HttpOnly");
+      expect(hasGuestCookie(res)).toBe(false);
     } finally {
       await app.close();
     }
@@ -377,7 +516,11 @@ describe("POST /v1/tone-gate/attempts HTTP contract (hermetic)", () => {
       const res = await multipart(app);
 
       expect(res.status).toBe(200);
-      expect(res.body).toEqual({ status: "in_progress", verdict: PASS_VERDICT });
+      expect(res.body).toEqual({
+        status: "in_progress",
+        verdict: PASS_VERDICT,
+        quotaState: "Guest gate attempts left today: 2 of 3",
+      });
       expect(tokenService.signToken).not.toHaveBeenCalled();
       expect(hasToneGateCookie(res)).toBe(false);
     } finally {
@@ -385,19 +528,20 @@ describe("POST /v1/tone-gate/attempts HTTP contract (hermetic)", () => {
     }
   });
 
-  it("returns retry with failing-pair guidance below threshold and sets no guest cookie", async () => {
+  it("returns retry with failing-pair guidance below threshold and sets no guest token cookie", async () => {
     const { app, attemptRepository, toneGateRepository, tokenService } = await boot({
       scoreImpl: () => FAIL_VERDICT,
     });
     try {
       // 15 correct pairs (indices 0-14) and 4 failing seeded rows + the failing last drill.
-      seedPreviousDrills(attemptRepository, "guest", true, (index) =>
+      const ownerKey = "guest:guest-retry";
+      seedPreviousDrills(attemptRepository, ownerKey, true, (index) =>
         index < 15 ? PASS_VERDICT : FAIL_VERDICT,
       );
       const res = await multipart(
         app,
         { drillId: "gate-20", drillIndex: "19" },
-        { idempotencyKey: "last-guest-retry" },
+        { idempotencyKey: "last-guest-retry", cookie: cookieForGuest("guest-retry") },
       );
 
       expect(res.status).toBe(200);
@@ -412,6 +556,7 @@ describe("POST /v1/tone-gate/attempts HTTP contract (hermetic)", () => {
             tonePattern: "1+2",
           })),
         );
+        expect(body.quotaState).toBe("Guest gate attempts left today: 2 of 3");
       }
       expect(toneGateRepository.markToneGatePassed).not.toHaveBeenCalled();
       expect(tokenService.signToken).not.toHaveBeenCalled();
@@ -489,6 +634,121 @@ describe("POST /v1/tone-gate/attempts HTTP contract (hermetic)", () => {
       expect(second.body).toEqual(first.body);
       expect(score).toHaveBeenCalledTimes(1);
       expect(toneGateRepository.markToneGatePassed).toHaveBeenCalledTimes(1);
+    } finally {
+      await app.close();
+    }
+  });
+
+  it("issues the toneGateGuest cookie for a new guest and reuses it on the next POST", async () => {
+    const { app, attemptRepository } = await boot();
+    try {
+      const first = await multipart(app, {}, { idempotencyKey: "guest-identity-1" });
+
+      expect(first.status).toBe(200);
+      const cookie = setCookies(first).find((candidate) =>
+        candidate.startsWith(`${TONE_GATE_GUEST_COOKIE}=`),
+      );
+      expect(cookie).toBeDefined();
+      expect(cookie).toContain("HttpOnly");
+      expect(cookie).toContain("Path=/");
+      expect(cookie).toContain(`Max-Age=${TONE_GATE_GUEST_TTL_SECONDS}`);
+      expect(hasToneGateCookie(first)).toBe(false);
+      const pair = guestCookiePair(first);
+      expect(pair).toBeDefined();
+      const token = pair!.slice(`${TONE_GATE_GUEST_COOKIE}=`.length);
+      const guestId = guestIdentity.verifyToken(token).guestId;
+      expect(guestId).toBeTruthy();
+
+      const second = await multipart(
+        app,
+        { drillId: "gate-02", drillIndex: "1" },
+        { idempotencyKey: "guest-identity-2", cookie: pair },
+      );
+
+      expect(second.status).toBe(200);
+      expect(hasGuestCookie(second)).toBe(false);
+      expect(attemptRepository.rows).toHaveLength(2);
+      expect(attemptRepository.rows[0]?.ownerKey).toBe(`guest:${guestId}`);
+      expect(attemptRepository.rows[1]?.ownerKey).toBe(`guest:${guestId}`);
+      expect(attemptRepository.rows[0]?.ownerKey).not.toBe("guest");
+    } finally {
+      await app.close();
+    }
+  });
+
+  it("4th guest gate attempt in the UTC day returns 200 self_check with 0 scoring calls, no token and no pass write", async () => {
+    const { app, score, attemptRepository, toneGateRepository, tokenService } = await boot();
+    try {
+      const guestId = "guest-fourth";
+      const ownerKey = `guest:${guestId}`;
+      for (let attemptNumber = 1; attemptNumber <= 3; attemptNumber += 1) {
+        for (let drillIndex = 0; drillIndex < DRILL_COUNT; drillIndex += 1) {
+          pushSeedRow(
+            attemptRepository,
+            ownerKey,
+            attemptNumber,
+            drillIndex,
+            drillIndex === DRILL_COUNT - 1 ? "passed" : "in_progress",
+          );
+        }
+      }
+
+      const res = await multipart(
+        app,
+        {},
+        { idempotencyKey: "guest-fourth-key", cookie: cookieForGuest(guestId) },
+      );
+
+      expect(res.status).toBe(200);
+      expect(res.body).toEqual({
+        status: "self_check",
+        nextStep: GATE_SELF_CHECK_NEXT_STEP,
+        verdict: null,
+        quotaState: "Guest gate attempts left today: 0 of 3",
+      });
+      expect(score).not.toHaveBeenCalled();
+      expect(tokenService.signToken).not.toHaveBeenCalled();
+      expect(hasToneGateCookie(res)).toBe(false);
+      expect(toneGateRepository.markToneGatePassed).not.toHaveBeenCalled();
+      expect(attemptRepository.rows.at(-1)).toMatchObject({
+        status: "self_check",
+        verdict: null,
+        failingPairs: [],
+        nextStep: GATE_SELF_CHECK_NEXT_STEP,
+        quotaState: "Guest gate attempts left today: 0 of 3",
+      });
+    } finally {
+      await app.close();
+    }
+  });
+
+  it("a guest pass on the third attempt still sets toneGateToken", async () => {
+    const { app, score, attemptRepository, toneGateRepository, tokenService } = await boot();
+    try {
+      const guestId = "guest-third-pass";
+      const ownerKey = `guest:${guestId}`;
+      pushSeedRow(attemptRepository, ownerKey, 1, 0, "passed");
+      pushSeedRow(attemptRepository, ownerKey, 2, 0, "passed");
+      for (let drillIndex = 0; drillIndex < DRILL_COUNT - 1; drillIndex += 1) {
+        pushSeedRow(attemptRepository, ownerKey, 3, drillIndex, "in_progress");
+      }
+
+      const res = await multipart(
+        app,
+        { drillId: "gate-20", drillIndex: "19" },
+        { idempotencyKey: "guest-third-pass-key", cookie: cookieForGuest(guestId) },
+      );
+
+      expect(res.status).toBe(200);
+      expect(res.body).toEqual({
+        status: "passed",
+        verdict: PASS_VERDICT,
+        quotaState: "Guest gate attempts left today: 0 of 3",
+      });
+      expect(score).toHaveBeenCalledTimes(1);
+      expect(toneGateRepository.markToneGatePassed).not.toHaveBeenCalled();
+      expect(tokenService.signToken).toHaveBeenCalledTimes(1);
+      expect(hasToneGateCookie(res)).toBe(true);
     } finally {
       await app.close();
     }

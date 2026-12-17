@@ -63,4 +63,6 @@ network retry never triggers a second vendor call or a second quota charge (F-08
   backend process; across multiple backend instances the unique `idempotencyKey` index is the guard —
   the losing instance hits `P2002` and re-reads the winner's row (owner-checked, no second store). A
   duplicate scoring call that races across separate instances is a documented M1 multi-instance
-  limitation, not a stored-data bug.
+  limitation, not a stored-data bug. The same applies to the Story 31-5 one-score-per-drill guard:
+  its per-`(ownerKey, drillId)` mutex is in-process, so a cross-instance concurrent repeat of the
+  same drill with distinct idempotency keys is likewise an M1 multi-instance limitation.

@@ -72,7 +72,8 @@ export interface StoredScoringAttempt {
   totalDrills: number;
   attemptNumber: number;
   status: StoredAttemptStatus;
-  verdict: ToneScoreVerdict;
+  /** Null for a `self_check` row (no scoring call was made). */
+  verdict: ToneScoreVerdict | null;
   failingPairs: ToneGateFailingPair[];
   nextStep: string | null;
   quotaState: string | null;

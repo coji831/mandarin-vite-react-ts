@@ -185,7 +185,7 @@ disabled, loading, empty, error, edge`; `hover`, `focus-visible` and `active` ar
 | 31-2  | Scoring seam contract, API surface & hybrid F0 + ASR scoring seam | M1        | completed | —      |
 | 31-3  | Scoring POST idempotency                                          | M1        | completed | —      |
 | 31-4  | Gate scoring orchestrator (moved 29-3, no fallback)               | M1        | completed | —      |
-| 31-5  | Guest attempt budget (moved 29-5, 3 scored, 4th guest self-check) | M1        | planned   | —      |
+| 31-5  | Guest attempt budget (moved 29-5, 3 scored, 4th guest self-check) | M1        | completed | —      |
 | 31-6  | Registered recording/pitch-overlay component (`PitchRecorder`)    | M1        | completed | —      |
 | 31-7  | Speaking practice surface — A1 shadowing + A2 read-aloud          | M1        | completed | —      |
 | 31-8  | Gate wizard surface `/learn/tone-gate` (moved 29-6) + S-16        | M1        | completed | —      |

@@ -11,8 +11,33 @@ import type { ToneScoreVerdict } from "@mandarin/shared-types";
 import type { StoredScoringAttempt, SubmitSpeakingAttemptInput } from "../../types/index.js";
 import { ScoringIdempotencyService } from "../ScoringIdempotencyService.js";
 import { SpeakingAttemptsService } from "../SpeakingAttemptsService.js";
+import {
+  GuestAttemptBudgetService,
+  SPEAKING_SELF_CHECK_NEXT_STEP,
+} from "../GuestAttemptBudgetService.js";
 import type { SpeechScoringService } from "../SpeechScoringService.js";
+import { ToneGateAttemptValidationError } from "../scorer-errors.js";
 import type { ScoringAttemptRepository } from "../../repositories/ScoringAttemptRepository.js";
+import type { FoundationsService } from "../../../foundations/services/FoundationsService.js";
+
+const PROMPT_PAIRS = [
+  {
+    id: "pair-1",
+    chinese: "你好",
+    dictionaryPinyin: "nǐ hǎo",
+    spokenPinyin: "ní hǎo",
+    rule: "third-tone sandhi",
+    pattern: "3+3",
+  },
+  {
+    id: "pair-2",
+    chinese: "妈妈",
+    dictionaryPinyin: "mā ma",
+    spokenPinyin: "mā ma",
+    rule: "neutral tone",
+    pattern: "1+0",
+  },
+];
 
 const VERDICT: ToneScoreVerdict = {
   syllables: [
@@ -47,24 +72,54 @@ function makeInput(
   };
 }
 
-function makeHarness() {
+function makeHarness(now: () => Date = () => new Date()) {
   const rows = new Map<string, StoredScoringAttempt>();
+  const createdAtByKey = new Map<string, Date>();
   const repository = {
     findByIdempotencyKey: vi.fn(async (key: string) => rows.get(key) ?? null),
     save: vi.fn(async (attempt: StoredScoringAttempt) => {
       rows.set(attempt.idempotencyKey, attempt);
+      createdAtByKey.set(attempt.idempotencyKey, now());
       return attempt;
     }),
+    findScoredGateAttemptNumbersSince: vi.fn(async () => []),
+    countScoredAttemptsSince: vi.fn(
+      async (ownerKey: string, mode: string, since: Date) =>
+        [...rows.values()].filter(
+          (row) =>
+            row.ownerKey === ownerKey &&
+            row.mode === mode &&
+            row.status !== "self_check" &&
+            (createdAtByKey.get(row.idempotencyKey) ?? new Date(0)) >= since,
+        ).length,
+    ),
   };
   const idempotency = new ScoringIdempotencyService(
     repository as unknown as ScoringAttemptRepository,
   );
   const speechScoringService = { scoreTake: vi.fn().mockResolvedValue(VERDICT) };
+  const guestAttemptBudget = new GuestAttemptBudgetService(
+    repository as unknown as ScoringAttemptRepository,
+    now,
+  );
+  const foundationsService = {
+    getPinyinTonesPool: vi.fn(async () => ({ tonePairs: PROMPT_PAIRS })),
+  };
   const service = new SpeakingAttemptsService(
     speechScoringService as unknown as SpeechScoringService,
     idempotency,
+    guestAttemptBudget,
+    foundationsService as unknown as FoundationsService,
   );
-  return { rows, repository, speechScoringService, service };
+  return {
+    rows,
+    createdAtByKey,
+    repository,
+    speechScoringService,
+    guestAttemptBudget,
+    foundationsService,
+    service,
+  };
 }
 
 describe("SpeakingAttemptsService (idempotent scoring)", () => {
@@ -79,8 +134,8 @@ describe("SpeakingAttemptsService (idempotent scoring)", () => {
     expect(speechScoringService.scoreTake).toHaveBeenCalledWith({
       mode: "read-aloud",
       drillId: "pair-1",
-      pinyin: "pair-1",
-      tonePattern: "",
+      pinyin: "ní hǎo",
+      tonePattern: "3+3",
       f0: input.f0,
       audio: input.audio,
     });
@@ -159,5 +214,150 @@ describe("SpeakingAttemptsService (idempotent scoring)", () => {
     await service.submitSpeakingAttempt(replayInput);
 
     expect(replayInput.audio.buffer.every((byte) => byte === 0)).toBe(true);
+  });
+
+  it("falls back to dictionaryPinyin when spokenPinyin is absent", async () => {
+    const { service, speechScoringService, foundationsService } = makeHarness();
+    foundationsService.getPinyinTonesPool.mockResolvedValue({
+      tonePairs: [
+        {
+          id: "pair-1",
+          chinese: "你好",
+          dictionaryPinyin: "nǐ hǎo",
+          spokenPinyin: "",
+          rule: "none",
+          pattern: "3+3",
+        },
+      ],
+    });
+
+    await service.submitSpeakingAttempt(makeInput());
+
+    expect(speechScoringService.scoreTake).toHaveBeenCalledWith(
+      expect.objectContaining({ pinyin: "nǐ hǎo", tonePattern: "3+3" }),
+    );
+  });
+
+  it("rejects an unknown prompt id with ToneGateAttemptValidationError before any scoring call", async () => {
+    const { service, speechScoringService, repository, rows } = makeHarness();
+
+    await expect(
+      service.submitSpeakingAttempt(makeInput({ drillId: "missing-prompt" })),
+    ).rejects.toBeInstanceOf(ToneGateAttemptValidationError);
+    expect(speechScoringService.scoreTake).not.toHaveBeenCalled();
+    expect(repository.save).not.toHaveBeenCalled();
+    expect(rows.size).toBe(0);
+  });
+});
+
+describe("SpeakingAttemptsService — guest attempt budget (Story 31-5)", () => {
+  const GUEST = { ownerKey: "guest:g1", isGuest: true };
+
+  it("guest shadowing: 3 scored tries then 4th is self_check with 0 scoring calls; read-aloud still scores", async () => {
+    const { service, speechScoringService, rows } = makeHarness();
+
+    for (let i = 1; i <= 3; i += 1) {
+      const response = await service.submitSpeakingAttempt(
+        makeInput({ ...GUEST, format: "shadowing", idempotencyKey: `sh-${i}` }),
+      );
+      expect(response).toEqual({
+        status: "in_progress",
+        verdict: VERDICT,
+        quotaState: `Guest shadowing tries left today: ${3 - i} of 3`,
+      });
+    }
+    expect(speechScoringService.scoreTake).toHaveBeenCalledTimes(3);
+
+    const fourth = await service.submitSpeakingAttempt(
+      makeInput({ ...GUEST, format: "shadowing", idempotencyKey: "sh-4" }),
+    );
+
+    expect(fourth).toEqual({
+      status: "self_check",
+      nextStep: SPEAKING_SELF_CHECK_NEXT_STEP,
+      verdict: null,
+      quotaState: "Guest shadowing tries left today: 0 of 3",
+    });
+    expect(speechScoringService.scoreTake).toHaveBeenCalledTimes(3);
+    expect(rows.get("sh-4")).toMatchObject({
+      status: "self_check",
+      verdict: null,
+      failingPairs: [],
+      nextStep: SPEAKING_SELF_CHECK_NEXT_STEP,
+      quotaState: "Guest shadowing tries left today: 0 of 3",
+    });
+
+    // Read-aloud has its own cap and still scores.
+    const readAloudFirst = await service.submitSpeakingAttempt(
+      makeInput({ ...GUEST, format: "read-aloud", idempotencyKey: "ra-1" }),
+    );
+    expect(readAloudFirst).toEqual({
+      status: "in_progress",
+      verdict: VERDICT,
+      quotaState: "Guest read-aloud tries left today: 2 of 3",
+    });
+    expect(speechScoringService.scoreTake).toHaveBeenCalledTimes(4);
+
+    for (let i = 2; i <= 3; i += 1) {
+      await service.submitSpeakingAttempt(
+        makeInput({ ...GUEST, format: "read-aloud", idempotencyKey: `ra-${i}` }),
+      );
+    }
+    const readAloudFourth = await service.submitSpeakingAttempt(
+      makeInput({ ...GUEST, format: "read-aloud", idempotencyKey: "ra-4" }),
+    );
+
+    expect(readAloudFourth.status).toBe("self_check");
+    expect(speechScoringService.scoreTake).toHaveBeenCalledTimes(6);
+  });
+
+  it("self_check rows do not count toward the guest quota", async () => {
+    const { service, speechScoringService, rows, createdAtByKey } = makeHarness();
+
+    await service.submitSpeakingAttempt(
+      makeInput({ ...GUEST, ownerKey: "guest:g2", format: "shadowing", idempotencyKey: "sc-1" }),
+    );
+    await service.submitSpeakingAttempt(
+      makeInput({ ...GUEST, ownerKey: "guest:g2", format: "shadowing", idempotencyKey: "sc-2" }),
+    );
+    rows.set("sc-self", {
+      idempotencyKey: "sc-self",
+      ownerKey: "guest:g2",
+      isGuest: true,
+      mode: "shadowing",
+      drillId: "pair-1",
+      drillIndex: 0,
+      totalDrills: 2,
+      attemptNumber: 1,
+      status: "self_check",
+      verdict: null,
+      failingPairs: [],
+      nextStep: SPEAKING_SELF_CHECK_NEXT_STEP,
+      quotaState: "Guest shadowing tries left today: 0 of 3",
+    });
+    createdAtByKey.set("sc-self", new Date());
+
+    const third = await service.submitSpeakingAttempt(
+      makeInput({ ...GUEST, ownerKey: "guest:g2", format: "shadowing", idempotencyKey: "sc-3" }),
+    );
+
+    expect(third).toEqual({
+      status: "in_progress",
+      verdict: VERDICT,
+      quotaState: "Guest shadowing tries left today: 0 of 3",
+    });
+    expect(speechScoringService.scoreTake).toHaveBeenCalledTimes(3);
+  });
+
+  it("registered learners are never capped and get no quotaState", async () => {
+    const { service, speechScoringService } = makeHarness();
+
+    for (let i = 1; i <= 5; i += 1) {
+      const response = await service.submitSpeakingAttempt(
+        makeInput({ format: "shadowing", idempotencyKey: `reg-${i}` }),
+      );
+      expect(response).toEqual({ status: "in_progress", verdict: VERDICT });
+    }
+    expect(speechScoringService.scoreTake).toHaveBeenCalledTimes(5);
   });
 });

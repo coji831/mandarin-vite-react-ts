@@ -14,6 +14,7 @@ const mockPrisma = {
     findUnique: vi.fn(),
     findFirst: vi.fn(),
     findMany: vi.fn(),
+    count: vi.fn(),
     create: vi.fn(),
   },
 };
@@ -161,14 +162,87 @@ describe("ScoringAttemptRepository", () => {
     mockPrisma.toneGateAttempt.findUnique.mockResolvedValue(
       prismaRow({
         status: "self_check",
+        verdict: null,
         failingPairs: null,
         nextStep: "self-check the first tone pair",
       }),
     );
     const mapped = await repository.findByIdempotencyKey("take-1");
     expect(mapped?.status).toBe("self_check");
+    expect(mapped?.verdict).toBeNull();
     expect(mapped?.failingPairs).toEqual([]);
     expect(mapped?.nextStep).toBe("self-check the first tone pair");
+  });
+
+  it("saves a self_check row with a JSON-null verdict and maps it back to null", async () => {
+    mockPrisma.toneGateAttempt.create.mockImplementation(
+      async ({ data }: { data: Record<string, unknown> }) => ({
+        ...prismaRow(),
+        ...data,
+        // JSON null is read back from the DB as null.
+        verdict: null,
+      }),
+    );
+    const repository = new ScoringAttemptRepository();
+
+    const saved = await repository.save({
+      ...ATTEMPT,
+      status: "self_check",
+      verdict: null,
+      failingPairs: [],
+      nextStep: "self-check guidance",
+      quotaState: "Guest gate attempts left today: 0 of 3",
+    });
+
+    expect(saved.verdict).toBeNull();
+    expect(saved.status).toBe("self_check");
+    const args = mockPrisma.toneGateAttempt.create.mock.calls[0]?.[0] as {
+      data: Record<string, unknown>;
+    };
+    // Prisma `Json` null uses the `Prisma.JsonNull` sentinel, never JS `null`.
+    expect(args.data.verdict).not.toBeNull();
+    expect(args.data.verdict).toBeDefined();
+  });
+
+  it("reads distinct scored gate attempt numbers since a UTC day start", async () => {
+    mockPrisma.toneGateAttempt.findMany.mockResolvedValue([
+      { attemptNumber: 1 },
+      { attemptNumber: 2 },
+    ]);
+    const repository = new ScoringAttemptRepository();
+    const since = new Date("2026-12-17T00:00:00.000Z");
+
+    const numbers = await repository.findScoredGateAttemptNumbersSince("guest:g1", since);
+
+    expect(numbers).toEqual([1, 2]);
+    expect(mockPrisma.toneGateAttempt.findMany).toHaveBeenCalledWith({
+      where: {
+        ownerKey: "guest:g1",
+        mode: "gate",
+        status: { not: "self_check" },
+        createdAt: { gte: since },
+      },
+      select: { attemptNumber: true },
+      distinct: ["attemptNumber"],
+    });
+  });
+
+  it("counts scored attempts of one mode since a UTC day start (self_check excluded)", async () => {
+    mockPrisma.toneGateAttempt.count.mockResolvedValue(2);
+    const repository = new ScoringAttemptRepository();
+    const since = new Date("2026-12-17T00:00:00.000Z");
+
+    const count = await repository.countScoredAttemptsSince("guest:g1", "shadowing", since);
+
+    expect(count).toBe(2);
+    expect(mockPrisma.toneGateAttempt.count).toHaveBeenCalledWith({
+      where: {
+        ownerKey: "guest:g1",
+        mode: "shadowing",
+        status: { not: "self_check" },
+        createdAt: { gte: since },
+      },
+    });
   });
 
   it("finds the latest gate-mode attempt number, ignoring self_check rows", async () => {
@@ -210,6 +284,36 @@ describe("ScoringAttemptRepository", () => {
     expect(rows).toHaveLength(2);
     expect(rows.map((row) => row.drillId)).toEqual(["gate-01", "gate-02"]);
     expect(rows[0]?.verdict).toEqual(VERDICT);
+  });
+
+  it("finds the stored gate-mode row for one drill in one attempt (self_check excluded)", async () => {
+    mockPrisma.toneGateAttempt.findFirst.mockResolvedValue(
+      prismaRow({ mode: "gate", drillId: "gate-07", drillIndex: 6 }),
+    );
+    const repository = new ScoringAttemptRepository();
+
+    const row = await repository.findGateAttemptRowForDrill("guest:g1", 2, "gate-07");
+
+    expect(mockPrisma.toneGateAttempt.findFirst).toHaveBeenCalledWith({
+      where: {
+        ownerKey: "guest:g1",
+        mode: "gate",
+        attemptNumber: 2,
+        drillId: "gate-07",
+        status: { not: "self_check" },
+      },
+    });
+    expect(row).toMatchObject({ drillId: "gate-07", drillIndex: 6, mode: "gate" });
+    expect(row?.verdict).toEqual(VERDICT);
+  });
+
+  it("returns null when the drill has not been scored in that attempt", async () => {
+    mockPrisma.toneGateAttempt.findFirst.mockResolvedValue(null);
+    const repository = new ScoringAttemptRepository();
+
+    await expect(
+      repository.findGateAttemptRowForDrill("guest:g1", 2, "gate-07"),
+    ).resolves.toBeNull();
   });
 
   it("recognises Prisma P2002 unique-constraint errors only", () => {
