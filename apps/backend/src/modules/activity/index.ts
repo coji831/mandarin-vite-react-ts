@@ -19,9 +19,7 @@ export {
   normalizeActivityEventKey,
   parseActivityEvent,
   PII_KEY_DENYLIST,
+  TAXONOMY_ONLY_ACTIVITY_EVENT_TYPES,
 } from "./schemas/activity-event.schema.js";
-export type {
-  ActivityEventParseResult,
-  ClosedEpicActivityEventInput,
-} from "./schemas/activity-event.schema.js";
+export type { ActivityEventParseResult } from "./schemas/activity-event.schema.js";
 export type { ActivityEventInput, ActivityEventRecord } from "@mandarin/shared-types";
