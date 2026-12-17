@@ -156,7 +156,7 @@
       "importPath": "shared/components",
       "storybook": {
         "storyFile": "apps/frontend/src/shared/components/ErrorScreen/ErrorScreen.stories.tsx",
-        "states": ["error"]
+        "states": ["error", "edge"]
       }
     },
     "Spinner": {
