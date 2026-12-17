@@ -80,6 +80,17 @@ function parseActivityTtlMonths(raw: string | undefined): number {
   return parsed;
 }
 
+/**
+ * Parse `ACCESS_LOG_ENABLED` (Epic 33 / Story 33-2).
+ * Unset/empty → true. Any value other than `"false"` (case-insensitive,
+ * trimmed) keeps the access log enabled; `"false"` disables the log line only
+ * — request metrics still record.
+ */
+function parseAccessLogEnabled(raw: string | undefined): boolean {
+  if (raw === undefined) return true;
+  return raw.trim().toLowerCase() !== "false";
+}
+
 // ── Application config ─────────────────────────────────────────────────────
 
 export const config = {
@@ -118,10 +129,13 @@ export const config = {
     eventTtlMonths: parseActivityTtlMonths(process.env.ACTIVITY_EVENT_TTL_MONTHS),
   },
 
-  // ── Observability (Epic 33 / Story 33-1) ───────────────────────────────
-  // Mirror of `LOG_LEVEL` (same validation as the logger, default `info`).
+  // ── Observability (Epic 33 / Stories 33-1, 33-2) ───────────────────────
+  // Mirror of `LOG_LEVEL` (same validation as the logger, default `info`) and
+  // the access-log kill-switch (default true; `"false"` disables the log line,
+  // metrics still record).
   observability: {
     logLevel: parseLogLevel(process.env.LOG_LEVEL).level,
+    accessLogEnabled: parseAccessLogEnabled(process.env.ACCESS_LOG_ENABLED),
   },
 };
 

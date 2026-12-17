@@ -336,6 +336,27 @@ describe("structured JSON logger (Story 33-1)", () => {
       context: { method: "GET", path: "/api/v1/words/字", durationMs: 42 },
     });
   });
+
+  it("requestCompleted accepts status + requestId details (Story 33-2)", async () => {
+    const { createLogger } = await loadLogger(undefined);
+    const logger = createLogger("AccessLog");
+
+    logger.requestCompleted("GET", "/api/v1/words", 42, {
+      status: 200,
+      requestId: "rid-access-1234",
+    });
+
+    const [record] = parsedRecords(stdoutSpy);
+    expect(record).toEqual({
+      timestamp: expect.any(String),
+      level: "info",
+      service: "AccessLog",
+      message: "HTTP request completed",
+      requestId: "rid-access-1234",
+      event: "http_request",
+      context: { method: "GET", path: "/api/v1/words", status: 200, durationMs: 42 },
+    });
+  });
 });
 
 describe("logger invariants (Story 33-1)", () => {
