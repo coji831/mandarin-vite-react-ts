@@ -1,47 +1,73 @@
 /**
  * @file apps/backend/src/modules/health/nest/health-nest.controller.ts
- * @description NestJS controller for the health check (Story 24-10 — Audio +
- * Health Port).
+ * @description NestJS controller for the health split (Epic 33 / Story 33-3,
+ * decisions D7–D10; routes from `ROUTE_PATTERNS`).
  *
- * `GET /v1/health` returns the SAME 200 shape: `{ status, timestamp, uptime,
- * services: { gemini, tts }, cache: { redis: { connected } } }`, and the same
- * 500 shape `{ error, code, message }` (`HEALTH_CHECK_FAILED`) if the response
- * assembly itself throws.
+ * Routes (all public, no auth):
+ *   - `GET /api/v1/live`   — liveness. Always 200, no dependencies, no awaits:
+ *                            `{ status: "ok", timestamp, uptime }`.
+ *   - `GET /api/v1/ready`  — readiness. Live parallel dependency checks
+ *                            (`redis`, `database`, `ttsCache`; 2 s timeout
+ *                            each). 200 `status: "ready"` when all three are
+ *                            ok, 503 `status: "not_ready"` otherwise. `gemini`
+ *                            is informational (cached low-frequency monitor)
+ *                            and never gates readiness.
+ *   - `GET /api/v1/health` — legacy alias. Exact 5-key shape `{ status,
+ *                            timestamp, uptime, services: { gemini, tts },
+ *                            cache: { redis: { connected } } }`, 200, with the
+ *                            unchanged 500 `HEALTH_CHECK_FAILED` branch when
+ *                            response assembly throws. Values are re-sourced
+ *                            with NO external/billed calls per probe:
+ *                            `cache.redis.connected` from the live redis ping,
+ *                            `services.tts` from the GCS TTS-cache probe,
+ *                            `services.gemini` from the cached monitor
+ *                            (`false` until the first interval check lands).
  *
- * Full `@Res()` mirror (like the radicals `200 null` port): the success body
- * is written with `res.status(200).json(...)` and the catch branch writes the
- * `{ error, code, message }` shape directly — Nest's exception filter would
- * otherwise re-wrap it into the `{ code, message, requestId }` envelope, which
- * is NOT what the health endpoint emits.
- *
- * ## The `AudioServiceLike` cross-module import (resolved via Nest DI)
- * `HealthModule` imports `AudioModule` and the controller injects the exported
- * `AudioService` (which implements `AudioServiceLike`) via `@Inject(AudioService)`
- * — module-to-module Nest DI. The constructor param is typed structurally
- * (`{ healthCheck(): Promise<boolean> }`) so no `modules/audio` barrel is ever
- * imported from health Nest land.
- *
- * Redis health: the raw ioredis client is read via `redisClient.getClient()`
- * (fallback ping resolving "NO_REDIS" when no client is configured), and
- * `connected: true` iff `ping(5000)` resolves without throwing — byte-for-byte
- * the health check logic.
+ * Full `@Res()` mirror (as before): the success/error bodies are written with
+ * `res.status(...).json(...)` directly — the Nest exception filter would
+ * otherwise wrap errors into the `{ code, message, requestId }` envelope,
+ * which the health endpoints deliberately do not emit.
  */
 
 import { Controller, Get, Inject, Res } from "@nestjs/common";
 import type { Response } from "express";
+import { ROUTE_PATTERNS } from "@mandarin/shared-constants";
 import { createLogger } from "../../../shared/utils/logger.js";
-import { GeminiService } from "../../../shared/infrastructure/external/GeminiService.js";
-import { AudioService } from "../../audio/services/AudioService.js";
-import { RedisClient } from "../../../shared/infrastructure/redis/RedisClient.js";
+import { HealthService, type HealthCheckResult } from "../services/health.service.js";
+import { GeminiHealthMonitor, type GeminiHealthStatus } from "../services/gemini-health.monitor.js";
 
 const logger = createLogger("HealthNestController");
 
-/** Base health check response with status and timestamp (mirrors Express). */
-function createHealthResponse(): {
-  status: string;
-  timestamp: string;
-  uptime: number;
-} {
+/**
+ * Decorator paths must stay literal strings so the route-inventory scanner
+ * (`nest/guards/__tests__/optional-auth-coverage.test.ts`) can read them.
+ * This invariant keeps the literals pinned to `ROUTE_PATTERNS` (the shared
+ * route contract) and fails fast on drift.
+ */
+const ROUTE_SEGMENTS = { live: "live", ready: "ready", health: "health" } as const;
+
+function assertRoutesMatchPatterns(): void {
+  for (const key of Object.keys(ROUTE_SEGMENTS) as Array<keyof typeof ROUTE_SEGMENTS>) {
+    const expected = `/v1/${ROUTE_SEGMENTS[key]}`;
+    if (ROUTE_PATTERNS[key] !== expected) {
+      throw new Error(
+        `Failed to initialize health routes: ROUTE_PATTERNS.${key} "${ROUTE_PATTERNS[key]}" does not match "${expected}"`,
+      );
+    }
+  }
+}
+
+assertRoutesMatchPatterns();
+
+/** Unchecked Gemini status (mirrors the monitor's pre-first-check state). */
+const UNCHECKED_GEMINI: GeminiHealthStatus = {
+  ok: false,
+  checkedAt: null,
+  ageSeconds: null,
+  stale: true,
+};
+
+function createBaseResponse(): { status: string; timestamp: string; uptime: number } {
   return {
     status: "ok",
     timestamp: new Date().toISOString(),
@@ -49,68 +75,85 @@ function createHealthResponse(): {
   };
 }
 
-/** Minimal structural audio contract — same as the Express HealthController ctor. */
-interface AudioHealthLike {
-  healthCheck(): Promise<boolean>;
+function failedCheck(): HealthCheckResult {
+  return { ok: false, latencyMs: 0 };
 }
 
 /**
- * NestJS controller for the health check endpoint (Story 24-10).
+ * NestJS controller for `/api/v1/live`, `/api/v1/ready` and the legacy
+ * `/api/v1/health` alias (Epic 33 / Story 33-3).
  */
-@Controller("v1/health")
+@Controller("v1")
 export class HealthNestController {
-  /**
-   * @param geminiService - Gemini AI service (healthCheck only)
-   * @param audioService - Audio (TTS) service via Nest DI from AudioModule
-   * @param redisClient - Redis client singleton (raw client ping interface)
-   */
   constructor(
-    @Inject(GeminiService) private readonly geminiService: { healthCheck(): Promise<boolean> },
-    @Inject(AudioService) private readonly audioService: AudioHealthLike,
-    @Inject(RedisClient) private readonly redisClient: RedisClient,
+    @Inject(HealthService) private readonly healthService: HealthService,
+    @Inject(GeminiHealthMonitor) private readonly geminiMonitor: GeminiHealthMonitor,
   ) {}
 
   /**
-   * GET /v1/health
-   * System health check — mirrors the Express HealthController.checkHealth
-   * byte-for-byte (status, uptime, external-service health, Redis ping).
+   * GET /api/v1/live
+   * Liveness probe — no dependencies, no awaits, always 200.
    */
-  @Get()
+  @Get("live")
+  getLive(@Res() res: Response): void {
+    res.status(200).json(createBaseResponse());
+  }
+
+  /**
+   * GET /api/v1/ready
+   * Readiness probe — live dependency checks in parallel; Gemini is
+   * informational and never gates the status code.
+   */
+  @Get("ready")
+  async getReady(@Res() res: Response): Promise<void> {
+    try {
+      const readiness = await this.healthService.checkReadiness();
+      const gemini = this.geminiMonitor.getStatus();
+      res.status(readiness.ok ? 200 : 503).json({
+        status: readiness.ok ? "ready" : "not_ready",
+        timestamp: new Date().toISOString(),
+        uptime: process.uptime(),
+        checks: readiness.checks,
+        gemini,
+      });
+    } catch (error) {
+      logger.error("Readiness check failed", error);
+      res.status(503).json({
+        status: "not_ready",
+        timestamp: new Date().toISOString(),
+        uptime: process.uptime(),
+        checks: {
+          redis: failedCheck(),
+          database: failedCheck(),
+          ttsCache: failedCheck(),
+        },
+        gemini: UNCHECKED_GEMINI,
+      });
+    }
+  }
+
+  /**
+   * GET /api/v1/health
+   * Legacy alias — exact 5-key shape, no external/billed calls per probe.
+   */
+  @Get("health")
   async checkHealth(@Res() res: Response): Promise<void> {
     try {
-      const base = createHealthResponse();
-
-      // Check external services (each degrades to false on failure).
-      const geminiOk = await this.geminiService.healthCheck().catch(() => false);
-      const audioOk = await this.audioService.healthCheck().catch(() => false);
-
-      // Redis connection check — same raw-client ping wiring as the Express
-      // health container: `getClient()` or a fallback ping resolving "NO_REDIS"
-      // (which counts as healthy, exactly like Express).
-      const rawClient = this.redisClient.getClient();
-      const redisPing = (rawClient ?? { ping: async () => "NO_REDIS" }) as {
-        ping(timeout?: number): Promise<string>;
-      };
-
-      let redisHealthy = false;
-      try {
-        await redisPing.ping(5000);
-        redisHealthy = true;
-      } catch (error) {
-        logger.warn("Redis health check failed", {
-          error: error instanceof Error ? error.message : String(error),
-        });
-        redisHealthy = false;
-      }
+      const base = createBaseResponse();
+      const [redis, ttsCache] = await Promise.all([
+        this.healthService.checkRedis(),
+        this.healthService.checkTtsCache(),
+      ]);
+      const gemini = this.geminiMonitor.getStatus();
 
       res.status(200).json({
         ...base,
         services: {
-          gemini: geminiOk,
-          tts: audioOk,
+          gemini: gemini.ok,
+          tts: ttsCache.ok,
         },
         cache: {
-          redis: { connected: redisHealthy },
+          redis: { connected: redis.ok },
         },
       });
     } catch (error) {

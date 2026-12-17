@@ -15,6 +15,8 @@
  * http://localhost:3001. Routes are asserted under the /api/v1 prefix.
  *
  * Asserts:
+ *   - GET  /api/v1/live                         -> 200 { status: "ok" }
+ *       (liveness sanity — the Railway healthcheck path since Story 33-3)
  *   - GET  /api/v1/health                       -> 200 + logs the
  *       services.gemini / services.tts / cache.redis booleans (never trust the
  *       always-200 wrapper alone)
@@ -111,7 +113,17 @@ const PASSWORD = "SmokeT3st!2026";
 
 console.log(`[SMOKE] base=${BASE_URL} user=${EMAIL}`);
 
-// ── 1. Health ─────────────────────────────────────────────────────────────
+// ── 1. Liveness + Health ──────────────────────────────────────────────────
+{
+  const live = await request("/api/v1/live");
+  assert(live.status === 200, "live -> 200", `status ${live.status}`);
+  assert(
+    live.json?.status === "ok",
+    'live -> { status: "ok" }',
+    JSON.stringify(live.json ?? live.text),
+  );
+}
+
 {
   let health = null;
   for (let attempt = 1; attempt <= HEALTH_ATTEMPTS; attempt += 1) {

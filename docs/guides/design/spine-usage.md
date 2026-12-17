@@ -1,13 +1,13 @@
 ---
 purpose: "The consumption contract for the installed design system: which components are spine's, how spine's CSS layer resolves against ours, whose each token namespace is, and where to look before writing UI."
 status: active
-last-verified: 2026-12-16
+last-verified: 2026-12-17
 type: guide
 audience: agents
 ---
 
 <!--
-spine-canary: spine-react 0.10.0 · spine-tokens 0.4.0 · 133 files import @coji831/spine-react directly · 24 local exports · 47 registry entries
+spine-canary: spine-react 0.10.0 · spine-tokens 0.4.0 · 135 files import @coji831/spine-react directly · 25 local exports · 49 registry entries
 
 Why: `npm run check:doc-links` re-derives those five values from `apps/frontend/package.json`, the source
 tree under `apps/frontend/src`, `apps/frontend/src/shared/components/index.tsx` and
@@ -32,12 +32,12 @@ A spine component is imported **directly from the package** at the call site:
 `apps/frontend/src/shared/components/index.tsx` and no alias table: use spine's own names
 (`Empty`, `Progress`, `SearchField`, `Switch`), never the retired local aliases.
 
-| Spine export                                                                                                                                                | Import from            |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
-| `Box` `Chip` `Badge` `Card` `Empty` `Grid` `Input` `Modal` `Progress` `RadioGroup` `SearchField` `Skeleton` `Spinner` `Tabs` `TextLink` `Textarea` `Switch` | `@coji831/spine-react` |
+| Spine export                                                                                                                                                        | Import from            |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
+| `Alert` `Box` `Chip` `Badge` `Card` `Empty` `Grid` `Input` `Modal` `Progress` `RadioGroup` `SearchField` `Skeleton` `Spinner` `Tabs` `TextLink` `Textarea` `Switch` | `@coji831/spine-react` |
 
 `apps/frontend/src/shared/components/index.tsx` exports only this repo's own components and hooks. The
-barrel has 41 export statements: **24** local value exports and **17** type-only; **0** spine
+barrel has 43 export statements: **25** local value exports and **18** type-only; **0** spine
 re-exports. Two names collide with spine's and the local copy wins for consumers of the barrel: `Icon`
 (this repo's Lucide wrapper) and `Button` (its gradient and lift are product choices). A local wrapper
 may compose spine directly.

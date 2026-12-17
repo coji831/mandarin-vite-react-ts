@@ -4,8 +4,9 @@
  * (Story 24-2 + 24-3).
  *
  * Extracted from `configure-app.ts` so the preflight contract for the scoring
- * POSTs (`Idempotency-Key`, Epic 31 / Story 31-2) is tested against the real
- * options rather than a copy.
+ * POSTs (`Idempotency-Key`, Epic 31 / Story 31-2) and for the request
+ * correlation header (`X-Request-Id`, Epic 33 / Story 33-6) is tested against
+ * the real options rather than a copy.
  */
 import type { CorsOptions } from "@nestjs/common/interfaces/external/cors-options.interface.js";
 import { config } from "../shared/config/index.js";
@@ -18,8 +19,16 @@ const allowedOrigins: string[] = [
   "http://localhost:3000", // Alternative local port
 ];
 
-/** Request headers accepted on cross-origin calls — `Idempotency-Key` guards the scoring POSTs. */
-export const CORS_ALLOWED_HEADERS: string[] = ["Content-Type", "Authorization", "Idempotency-Key"];
+/**
+ * Request headers accepted on cross-origin calls — `Idempotency-Key` guards the
+ * scoring POSTs; `X-Request-Id` carries the client/backend correlation id.
+ */
+export const CORS_ALLOWED_HEADERS: string[] = [
+  "Content-Type",
+  "Authorization",
+  "Idempotency-Key",
+  "X-Request-Id",
+];
 
 export const corsOptions: CorsOptions = {
   origin: (origin: string | undefined, callback: (err: Error | null, allow?: boolean) => void) => {

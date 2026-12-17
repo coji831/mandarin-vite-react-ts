@@ -8,6 +8,8 @@ export type { CompletionSlotProps } from "./completion-slot/CompletionSlot";
 export { ContentBrowser } from "./ContentBrowser";
 export type { ContentItem, ContentSource, ContentType } from "./ContentBrowser/types";
 export { Dropdown } from "./Dropdown";
+export { ErrorCaptureConsentBanner } from "./ErrorCaptureConsentBanner/ErrorCaptureConsentBanner";
+export type { ErrorCaptureConsentBannerProps } from "./ErrorCaptureConsentBanner/ErrorCaptureConsentBanner";
 export { ErrorScreen } from "./ErrorScreen/ErrorScreen";
 export { FilterChip } from "./FilterChip/FilterChip";
 export { FilterControls } from "./FilterControls";

@@ -6,20 +6,23 @@ info:
     Production backend API for Mandarin vocabulary learning and AI-powered
     conversation generation. All endpoints are versioned under /api/v1.
 
-    This reference documents the full NestJS 11 route surface: 59 route paths
-    across the 18 backend modules (audio, auth, characters, chengyu,
-    foundations, goal-router, grammar, health, mnemonics, phonetic-clusters,
-    progression, quiz, radicals, readers, review, speech-scoring, tone-gate,
-    words — pinyin lives under foundations).
+    This reference documents the full NestJS 11 route surface: 63 route paths
+    across the 20 backend modules (activity, audio, auth, characters, chengyu,
+    foundations, goal-router, grammar, health, mnemonics, observability,
+    phonetic-clusters, progression, quiz, radicals, readers, review,
+    speech-scoring, tone-gate, words — pinyin lives under foundations).
 
     Authentication model (per route):
-      - Public — no auth required (static reference data, health, auth
-        register/login/refresh/logout).
+      - Public — no auth required (static reference data, health, client-error
+        capture, auth register/login/refresh/logout).
       - Required auth — `Authorization: Bearer <access_token>`; user-scoped
         state or AI/vendor-cost generation (`RequireAuthGuard`).
       - Optional auth — bearer token is best-effort (`OptionalAuthGuard`): an
         absent or invalid token proceeds as a guest (`req.userId` undefined),
         never 401. Guest responses are session-local/empty shapes.
+      - Metrics — `GET /v1/metrics` requires `Authorization: Bearer
+        <METRICS_TOKEN>` (static operator token, not a user JWT); 404 when
+        `METRICS_TOKEN` is unset.
 
     All 4xx/5xx errors use the `{ code, message, requestId }` envelope.
   contact:
@@ -83,6 +86,13 @@ components:
       in: cookie
       name: refreshToken
       description: HTTP-only refresh token cookie
+    metricsAuth:
+      type: http
+      scheme: bearer
+      description: |
+        Static operator metrics token (`METRICS_TOKEN`), compared with a
+        timing-safe equality check. Not a user JWT. Unset `METRICS_TOKEN` ->
+        `GET /v1/metrics` returns 404.
 
   schemas:
     ErrorEnvelope:
@@ -105,6 +115,24 @@ components:
         - code
         - message
         - requestId
+
+    RateLimitError:
+      type: object
+      description: |
+        Direct `express-rate-limit` 429 body for routes mounted with the default
+        handler (`POST /v1/client-errors`): the limiter's `message` object is
+        sent verbatim — `{ error, code }`, no envelope, no `requestId`.
+      additionalProperties: false
+      properties:
+        error:
+          type: string
+          example: Too many client error reports.
+        code:
+          type: string
+          example: RATE_LIMIT
+      required:
+        - error
+        - code
 
     SuccessEnvelope:
       type: object
@@ -546,10 +574,10 @@ components:
           properties:
             gemini:
               type: boolean
-              description: Gemini API reachable
+              description: Cached Gemini monitor result (false until the first interval check lands)
             tts:
               type: boolean
-              description: TTS service healthy
+              description: GCS TTS-cache path reachable probe (metadata read, not a TTS call)
         cache:
           type: object
           properties:
@@ -558,6 +586,7 @@ components:
               properties:
                 connected:
                   type: boolean
+                  description: Live Redis ping result (null client counts as connected)
       required:
         - status
         - timestamp
@@ -565,18 +594,377 @@ components:
         - services
         - cache
 
+    LiveResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: ok
+        timestamp:
+          type: string
+          format: date-time
+        uptime:
+          type: number
+          description: Process uptime in seconds
+      required:
+        - status
+        - timestamp
+        - uptime
+
+    HealthCheckResult:
+      type: object
+      properties:
+        ok:
+          type: boolean
+        latencyMs:
+          type: number
+      required:
+        - ok
+        - latencyMs
+
+    ReadyGeminiStatus:
+      type: object
+      properties:
+        ok:
+          type: boolean
+        checkedAt:
+          type: string
+          format: date-time
+          nullable: true
+        ageSeconds:
+          type: number
+          nullable: true
+        stale:
+          type: boolean
+      required:
+        - ok
+        - checkedAt
+        - ageSeconds
+        - stale
+
+    ReadyResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [ready, not_ready]
+        timestamp:
+          type: string
+          format: date-time
+        uptime:
+          type: number
+          description: Process uptime in seconds
+        checks:
+          type: object
+          properties:
+            redis:
+              $ref: "#/components/schemas/HealthCheckResult"
+            database:
+              $ref: "#/components/schemas/HealthCheckResult"
+            ttsCache:
+              $ref: "#/components/schemas/HealthCheckResult"
+          required:
+            - redis
+            - database
+            - ttsCache
+        gemini:
+          $ref: "#/components/schemas/ReadyGeminiStatus"
+      required:
+        - status
+        - timestamp
+        - uptime
+        - checks
+        - gemini
+
+    MetricsResponse:
+      type: object
+      description: |
+        In-process metrics snapshot (`GET /v1/metrics`). JSON only — no
+        Prometheus text in v1; state is in-process and resets on restart. The
+        `alerts` block exposes the in-repo alert evaluator's per-signal state
+        (transition-only log lines; no pager/vendor in v1).
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+        uptimeSeconds:
+          type: number
+          description: Process uptime in seconds
+        requests:
+          type: object
+          properties:
+            total:
+              type: integer
+              description: Total recorded requests since process start
+            windowSeconds:
+              type: integer
+              example: 60
+            ratePerMinute:
+              type: number
+              description: Requests in the current one-minute bucket
+            errorRate:
+              type: number
+              description: 5xx fraction over the error window (0 when no samples)
+            errorWindowSeconds:
+              type: integer
+              example: 300
+            byStatusClass:
+              type: object
+              properties:
+                "2xx":
+                  type: integer
+                "3xx":
+                  type: integer
+                "4xx":
+                  type: integer
+                "5xx":
+                  type: integer
+              required:
+                - "2xx"
+                - "3xx"
+                - "4xx"
+                - "5xx"
+            byMethod:
+              type: object
+              additionalProperties:
+                type: integer
+          required:
+            - total
+            - windowSeconds
+            - ratePerMinute
+            - errorRate
+            - errorWindowSeconds
+            - byStatusClass
+            - byMethod
+        latencyMs:
+          type: object
+          properties:
+            count:
+              type: integer
+            p50:
+              type: number
+            p95:
+              type: number
+            p99:
+              type: number
+            max:
+              type: number
+          required:
+            - count
+            - p50
+            - p95
+            - p99
+            - max
+        cache:
+          type: object
+          properties:
+            redis:
+              type: object
+              properties:
+                hits:
+                  type: integer
+                misses:
+                  type: integer
+                total:
+                  type: integer
+                hitRate:
+                  type: number
+                  nullable: true
+                  description: hits / total; null when total is 0
+              required:
+                - hits
+                - misses
+                - total
+                - hitRate
+          required:
+            - redis
+        alerts:
+          type: object
+          description: Per-signal state of the in-repo alert evaluator (`AlertService`)
+          properties:
+            error_rate:
+              type: object
+              description: |
+                Windowed 5xx fraction (`ALERT_ERROR_RATE_WINDOW_SECONDS`,
+                default 300) — fires at or above `ALERT_ERROR_RATE_THRESHOLD`
+                (default 0.05) once `ALERT_ERROR_RATE_MIN_REQUESTS` (default
+                20) samples are in the window.
+              properties:
+                state:
+                  type: string
+                  enum: [ok, firing]
+                value:
+                  type: number
+                  description: Latest evaluated 5xx fraction over the alert window
+                threshold:
+                  type: number
+                  description: Configured ALERT_ERROR_RATE_THRESHOLD
+              required:
+                - state
+                - value
+                - threshold
+            redis_connectivity:
+              type: object
+              description: |
+                Live Redis ping — fires after `ALERT_CONFIRMATIONS` (default 2)
+                consecutive failures, resolves on one success. A null Redis
+                client (cache disabled) counts as ok.
+              properties:
+                state:
+                  type: string
+                  enum: [ok, firing]
+              required:
+                - state
+            gemini_failure:
+              type: object
+              description: |
+                Cached Gemini monitor status — fires after `ALERT_CONFIRMATIONS`
+                (default 2) consecutive failing evaluations, resolves on one ok.
+              properties:
+                state:
+                  type: string
+                  enum: [ok, firing]
+              required:
+                - state
+            tts_failure:
+              type: object
+              description: |
+                Live GCS TTS-cache probe at evaluation time — fires after
+                `ALERT_CONFIRMATIONS` (default 2) consecutive failures, resolves
+                on one success.
+              properties:
+                state:
+                  type: string
+                  enum: [ok, firing]
+              required:
+                - state
+          required:
+            - error_rate
+            - redis_connectivity
+            - gemini_failure
+            - tts_failure
+      required:
+        - timestamp
+        - uptimeSeconds
+        - requests
+        - latencyMs
+        - cache
+        - alerts
+
+    ClientErrorRequest:
+      type: object
+      description: |
+        Strict PII-safe client-error payload (`POST /v1/client-errors`).
+        Unknown keys are rejected (`.strict()`); no stack, user id, email,
+        free text, cookies or DOM. String caps bound the single log line.
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+          example: TypeError
+        message:
+          type: string
+          minLength: 1
+          maxLength: 200
+          description: |
+            Frontend-scrubbed error message, logged as received within the
+            200-char cap (JSON encoding escapes newlines).
+          example: Cannot read properties of undefined (reading 'x')
+        route:
+          type: string
+          minLength: 1
+          maxLength: 120
+          description: Pathname only — no query string or hash
+          example: /learn/speaking
+        source:
+          type: string
+          enum: [error, unhandledrejection, react-boundary]
+        requestId:
+          type: string
+          pattern: "^[A-Za-z0-9._-]{8,64}$"
+          description: Optional client correlation id (same format as `X-Request-Id`)
+          example: 0b0e6f5c-7c3e-4f0e-9d5a-2f4f6a1b2c3d
+      required:
+        - name
+        - message
+        - route
+        - source
+
+    ClientErrorResponse:
+      type: object
+      description: |
+        `POST /v1/client-errors` 202 body. No store — the payload is written as
+        one structured `event: "client_error"` log line.
+      properties:
+        accepted:
+          type: boolean
+          example: true
+        requestId:
+          type: string
+          description: Echoed validated `X-Request-Id` or a fresh id
+          example: 0b0e6f5c-7c3e-4f0e-9d5a-2f4f6a1b2c3d
+      required:
+        - accepted
+        - requestId
+
 paths:
   # ══════════════════════════════════════════════════════════════════
   # System — health
   # ══════════════════════════════════════════════════════════════════
-  /v1/health:
+  /v1/live:
     get:
-      summary: Health check endpoint
+      summary: Liveness probe
       tags:
         - System
       description: |
-        Returns operational status of backend services and external
-        dependencies (Gemini, TTS, Redis). Public — no authentication.
+        Process-alive liveness probe — no dependencies, no awaits, always 200.
+        Public — no authentication. Railway healthcheck path.
+      responses:
+        "200":
+          description: Process is alive
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LiveResponse"
+
+  /v1/ready:
+    get:
+      summary: Readiness probe
+      tags:
+        - System
+      description: |
+        Live dependency checks in parallel (2 s timeout each): Redis ping,
+        database SELECT 1, GCS TTS-cache path metadata probe. 200 when all
+        three are ok, 503 otherwise. `gemini` is informational (cached
+        low-frequency monitor) and never gates readiness. Public — no
+        authentication.
+      responses:
+        "200":
+          description: All dependencies are ready
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReadyResponse"
+        "503":
+          description: One or more dependencies are not ready
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReadyResponse"
+
+  /v1/health:
+    get:
+      summary: Legacy health check alias
+      tags:
+        - System
+      description: |
+        Legacy health alias — exact 5-key shape, 200. Values are re-sourced
+        with no external/billed call per probe: `services.gemini` from the
+        cached Gemini monitor, `services.tts` from the GCS TTS-cache probe,
+        `cache.redis.connected` from the live Redis ping. Public — no
+        authentication.
       responses:
         "200":
           description: System is operational
@@ -590,6 +978,81 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorEnvelope"
+
+  /v1/metrics:
+    get:
+      summary: Bearer-guarded metrics snapshot
+      tags:
+        - System
+      description: |
+        JSON snapshot of request rate, error rate, latency percentiles and the
+        Redis cache hit-rate (`CacheService.get` only). Requires
+        `Authorization: Bearer <METRICS_TOKEN>`, compared with
+        `crypto.timingSafeEqual`. `METRICS_TOKEN` unset/empty -> 404 (no
+        default secret); missing/wrong bearer -> 401 `METRICS_UNAUTHORIZED`.
+        JSON only (no Prometheus text); in-process state resets on restart.
+      security:
+        - metricsAuth: []
+      responses:
+        "200":
+          description: Current metrics snapshot
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MetricsResponse"
+        "401":
+          description: Missing or wrong metrics bearer token (METRICS_UNAUTHORIZED)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "404":
+          description: Metrics surface disabled — METRICS_TOKEN is not set
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /v1/client-errors:
+    post:
+      summary: Capture a PII-safe client error
+      tags:
+        - System
+      description: |
+        Public, guest-safe client-error capture — no auth required. Strict Zod
+        schema (unknown keys rejected, length-capped). A valid payload writes
+        exactly one structured `event: "client_error"` warn log line
+        (`service: "ClientErrors"`, top-level `requestId`, context
+        `{ name, message, route, source }`) and returns 202
+        `{ accepted: true, requestId }`; `requestId` echoes the validated
+        `X-Request-Id` (or a fresh id). No store, no persistence, no alert.
+        Rate-limited 30/min per IP (`CLIENT_ERRORS_LIMITER_CONFIG`); invalid
+        payload -> 400 `VALIDATION_ERROR` envelope.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClientErrorRequest"
+      responses:
+        "202":
+          description: Client error accepted for logging
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClientErrorResponse"
+        "400":
+          description: Invalid payload (VALIDATION_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "429":
+          description: Rate limit exceeded (30/min per IP) — `{ error, code }` body from the limiter
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RateLimitError"
 
   # ══════════════════════════════════════════════════════════════════
   # Authentication — auth

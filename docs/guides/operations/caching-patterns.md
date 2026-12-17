@@ -1,13 +1,13 @@
 ---
 purpose: "Application-specific Redis caching patterns, key strategies, monitoring, and performance tuning"
 status: active
-last-verified: 2026-06-03
+last-verified: 2026-12-17
 type: guide
 ---
 
 # Caching Patterns & Strategies
 
-**Last Updated:** June 3, 2026
+**Last Updated:** December 17, 2026
 **Purpose:** Application-specific Redis caching patterns, key strategies, monitoring, and performance tuning for the Mandarin learning app
 **Audience:** Backend developers implementing or debugging cache behavior for TTS, AI feedback, quiz sessions, and due words
 
@@ -85,23 +85,27 @@ redis-cli -h us1-robust-wasp-12345.upstash.io -p 6379 -a YOUR_PASSWORD --tls
 
 ## Monitoring
 
-### Health Endpoint Metrics
+### Metrics Endpoint (`/api/v1/metrics`)
 
-Visit `http://localhost:3001/api/v1/health` (or production URL) to see real-time cache metrics:
+`GET /api/v1/metrics` exposes the in-process metrics snapshot, including the Redis cache hit-rate (the health endpoints no longer carry cache metrics). It requires `Authorization: Bearer <METRICS_TOKEN>` (static operator token, not a user JWT); `METRICS_TOKEN` unset/empty → **404** (the surface stays dark — no default secret); missing/wrong bearer → **401** `METRICS_UNAUTHORIZED`.
+
+```bash
+curl -H "Authorization: Bearer $METRICS_TOKEN" http://localhost:3001/api/v1/metrics
+```
+
+The cache block is:
 
 ```json
 {
   "cache": {
-    "redis": { "connected": true },
-    "metrics": {
-      "services": {
-        "TTS": { "hits": 300, "misses": 100, "total": 400, "hitRate": "75.00" }
-      },
-      "overall": { "hits": 300, "misses": 100, "total": 400, "hitRate": "75.00" }
-    }
+    "redis": { "hits": 300, "misses": 100, "total": 400, "hitRate": 0.75 }
   }
 }
 ```
+
+- `hits` / `misses` are recorded by `CacheService.get` only (`recordCacheHit` / `recordCacheMiss` in `shared/observability/metrics-registry.ts`) — a no-op cache service (no Redis client) or a Redis error records nothing, so an outage or cache-disabled config never distorts the rate. `AudioSynthesizer` / `GcsFileStore` cache-hit logging is log-only and does not feed these counters.
+- `total` = `hits + misses`; `hitRate` = `hits / total`, and is `null` when `total` is `0`.
+- The snapshot also carries `requests` (total, window rate, error rate, by status class/method), `latencyMs` (p50/p95/p99/max) and the `alerts` block; state is in-process.
 
 **Metrics Reset**: Metrics reset on server restart (in-memory tracking).
 
@@ -120,15 +124,32 @@ Visit `http://localhost:3001/api/v1/health` (or production URL) to see real-time
 
 ### Application Logs
 
-Cache operations are logged via `createLogger()`:
+Cache operations are logged as one JSON line per call via `createLogger(service)` (`{ timestamp, level, service, message, requestId?, event?, context }`). The real `service` values are `CacheService`, `AudioSynthesizer`, `GcsFileStore` and `AudioPathCache` (there is no `CachedTTSService` or `RedisCacheService` logger).
 
+`CacheService.get` emits the cache hit/miss events at **debug** level (set `LOG_LEVEL=debug` to see them) with `context.key`, and these two events are what back the `/api/v1/metrics` `cache.redis` counters:
+
+```json
+{"timestamp":"2026-12-17T12:00:00.000Z","level":"debug","service":"CacheService","message":"Cache hit","event":"cache_hit","context":{"key":"tts:path:a9d0701a..."}}
+{"timestamp":"2026-12-17T12:00:00.000Z","level":"debug","service":"CacheService","message":"Cache miss","event":"cache_miss","context":{"key":"tts:path:a9d0701a..."}}
 ```
-[CachedTTSService] Cache Miss: tts:a9d0701a...
-[CachedTTSService] Generated and cached TTS: tts:a9d0701a...
-[CachedTTSService] Cache Hit: tts:a9d0701a...
-[RedisCacheService] SET: tts:a9d0701a... (TTL: 86400s)
-[RedisCacheService] Cache Hit: tts:a9d0701a...
+
+`CacheService.set` / `delete` / `clear` log at info level (`SET: <key> (TTL: <ttl>s)`, `DELETE: <key>`, `CLEAR: <pattern> (<n> keys deleted)`):
+
+```json
+{
+  "timestamp": "2026-12-17T12:00:00.000Z",
+  "level": "info",
+  "service": "CacheService",
+  "message": "SET: tts:path:a9d0701a... (TTL: 86400s)",
+  "context": {}
+}
 ```
+
+Other cache-path loggers (log-only — they do **not** feed the Redis hit/miss counters):
+
+- `AudioSynthesizer` — `logger.cacheHit` / `cacheMiss` on the GCS exists-check (`event: "cache_hit"` / `"cache_miss"`, `context.key` = the GCS path), plus info lines `Generating TTS audio: ...` and `Uploaded to GCS: <path>`.
+- `GcsFileStore` — `logger.cacheHit` / `cacheMiss` on GCS object reads (`context.key` = the object path), `Wrote cache: <path>` on writes, and error lines (`GCS exists failed`, `GCS get failed`, `GCS set failed`).
+- `AudioPathCache` — warns on best-effort path-cache failures (`Audio path cache write failed: ...` / `Audio path cache delete failed: ...`); its `setPath` delegates to `CacheService.set`.
 
 ---
 
@@ -172,10 +193,11 @@ Expected results (60s test, 10 req/s):
 
 ### 1. Monitor Metrics
 
-Regularly check `/api/v1/health` to ensure cache is working:
+Regularly check `GET /api/v1/metrics` (bearer `METRICS_TOKEN`) to ensure cache is working:
 
-- Hit rate >50% indicates healthy caching
-- Connected: false indicates Redis issue
+- `cache.redis.hitRate` >50% indicates healthy caching (`null` when `total` is 0)
+- `cache.redis.misses` growing with `hits` flat points at key/TTL issues
+- Redis connectivity also surfaces on `GET /api/v1/ready` (`checks.redis.ok`) and legacy `GET /api/v1/health` (`cache.redis.connected`)
 
 ### 2. Load Testing
 
@@ -198,7 +220,7 @@ If cache hit rate is 0% or very low, check for:
 
 **Diagnostics**:
 
-1. Check logs for "Cache Hit" vs "Cache Miss" ratio
+1. Check logs for the `cache_hit` vs `cache_miss` events (`LOG_LEVEL=debug`) or read `cache.redis.hitRate` from `GET /api/v1/metrics`
 2. Verify cache key generation is deterministic:
    ```javascript
    const key1 = service.generateCacheKey("你好", "voice-a");

@@ -24,10 +24,12 @@ import cookieParser from "cookie-parser";
 import express, { type Express } from "express";
 import swaggerUi from "swagger-ui-express";
 import { swaggerSpec } from "../shared/docs/openapi.js";
+import { accessLogMiddleware } from "./access-log.middleware.js";
 import { corsOptions } from "./cors-options.js";
 import { requestIdMiddleware } from "./request-id.middleware.js";
 import {
   rateLimitAuth,
+  rateLimitClientErrors,
   rateLimitMnemonics,
   rateLimitQuizFeedback,
   rateLimitReadersByAuth,
@@ -69,6 +71,11 @@ export function configureNestShellApp(app: INestApplication): void {
   // (parity with requestIdMiddleware in shared/middleware/errorHandler.ts).
   app.use(requestIdMiddleware);
 
+  // Access log + request metrics (Epic 33 / Story 33-2) — after requestId so
+  // every line carries the requestId, before the rate limiters so 429s are
+  // logged and recorded. Probe/docs paths are excluded inside the middleware.
+  app.use(accessLogMiddleware);
+
   // Rate-limit parity — `words` is mounted path-scoped (60/min user, 20/min
   // guest), `auth` mounts the shared brute-force limiter on `/register` +
   // `/login` (5/min per IP), `mnemonics` mounts the per-method limiters (GET
@@ -87,6 +94,9 @@ export function configureNestShellApp(app: INestApplication): void {
   // Quiz AI-feedback limiter (10/min per IP) — path-scoped so it guards only
   // the POST /v1/quiz/feedback route.
   expressApp.use("/api/v1/quiz/feedback", rateLimitQuizFeedback);
+  // Client-error capture limiter (30/min per IP, Epic 33 / Story 33-8) —
+  // path-scoped to the public POST /v1/client-errors route.
+  expressApp.use("/api/v1/client-errors", rateLimitClientErrors);
 
   // Swagger (24-15): mounts the `/api-docs` UI + `/api-docs.json` spec
   // (swagger-ui-express) on the Express adapter before the error bridge. The

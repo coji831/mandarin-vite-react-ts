@@ -13,11 +13,17 @@
  *
  * Auth-page behavior (VisFix W5): Login AND Register must both render
  * standalone (no main nav sidebar), but the AppTopBar/UserMenu remain.
+ *
+ * Story 33-7: AppLayout is also the error-capture consent banner host. Tests
+ * that are not exercising the banner seed `mandarin:error-capture-consent:v1 =
+ * "denied"` so the banner stays out of their DOM; the dedicated consent suite
+ * removes the key to reach `undecided` and covers both choices + storage throw.
  */
-import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { render, screen, fireEvent } from "@testing-library/react";
 import { MemoryRouter, Routes, Route } from "react-router-dom";
 import { LEARN_NAV_ITEMS } from "shared/constants";
+import { ERROR_CAPTURE_CONSENT_STORAGE_KEY, getConsentStatus } from "shared/errors";
 import { AppLayout } from "../AppLayout";
 
 const { mockUseAuth } = vi.hoisted(() => ({
@@ -44,11 +50,17 @@ const mainNav = () => screen.queryByRole("navigation", { name: "Main navigation"
 const userMenu = () => screen.queryByLabelText(/Account menu for/);
 
 beforeEach(() => {
+  localStorage.clear();
+  localStorage.setItem(ERROR_CAPTURE_CONSENT_STORAGE_KEY, "denied");
   mockUseAuth.mockReturnValue({
     user: { displayName: "Alex", email: "alex@example.com" },
     isAuthenticated: true,
     logout: vi.fn(),
   });
+});
+
+afterEach(() => {
+  localStorage.clear();
 });
 
 const mockGuest = () => {
@@ -179,5 +191,107 @@ describe("AppLayout mode-aware chrome (dual-mode chrome law)", () => {
     const { container } = renderAppLayout("/auth/login");
     expect(mainNav()).not.toBeInTheDocument();
     expect(container.querySelector(".app-top-bar--recessed")).not.toBeInTheDocument();
+  });
+});
+
+describe("AppLayout error-capture consent banner host (Story 33-7)", () => {
+  const bannerTitle = () => screen.queryByText("Help improve PinyinPal");
+
+  it("renders the banner between AppTopBar and <main> only while undecided", () => {
+    localStorage.removeItem(ERROR_CAPTURE_CONSENT_STORAGE_KEY);
+    const { container } = renderAppLayout("/");
+
+    const status = screen.getByRole("status");
+    expect(status).toHaveTextContent("Help improve PinyinPal");
+    expect(screen.getByRole("button", { name: "Allow error reports" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "No thanks" })).toBeInTheDocument();
+
+    // DOM order inside .app-main: AppTopBar (header) → banner root → main.
+    const appMain = container.querySelector(".app-main")!;
+    const children = Array.from(appMain.children);
+    expect(children[0].tagName).toBe("HEADER");
+    expect(children[1]).toContainElement(status);
+    expect(children[2].tagName).toBe("MAIN");
+    expect(status.closest("main")).toBeNull();
+  });
+
+  it("omits the banner when consent is already granted", () => {
+    localStorage.setItem(ERROR_CAPTURE_CONSENT_STORAGE_KEY, "granted");
+    renderAppLayout("/");
+
+    expect(bannerTitle()).not.toBeInTheDocument();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    expect(screen.getByText("page content")).toBeInTheDocument();
+  });
+
+  it("persists granted and unmounts the banner when Allow is chosen", () => {
+    localStorage.removeItem(ERROR_CAPTURE_CONSENT_STORAGE_KEY);
+    renderAppLayout("/");
+
+    fireEvent.click(screen.getByRole("button", { name: "Allow error reports" }));
+
+    expect(localStorage.getItem(ERROR_CAPTURE_CONSENT_STORAGE_KEY)).toBe("granted");
+    expect(bannerTitle()).not.toBeInTheDocument();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    expect(screen.getByText("page content")).toBeInTheDocument();
+  });
+
+  it("persists denied and unmounts the banner when No thanks is chosen", () => {
+    localStorage.removeItem(ERROR_CAPTURE_CONSENT_STORAGE_KEY);
+    renderAppLayout("/");
+
+    fireEvent.click(screen.getByRole("button", { name: "No thanks" }));
+
+    expect(localStorage.getItem(ERROR_CAPTURE_CONSENT_STORAGE_KEY)).toBe("denied");
+    expect(bannerTitle()).not.toBeInTheDocument();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    expect(screen.getByText("page content")).toBeInTheDocument();
+  });
+
+  it("treats a storage read throw as denied and renders no banner", () => {
+    localStorage.removeItem(ERROR_CAPTURE_CONSENT_STORAGE_KEY);
+    const getItem = vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+      throw new Error("storage blocked");
+    });
+
+    renderAppLayout("/");
+
+    expect(getItem).toHaveBeenCalled();
+    expect(bannerTitle()).not.toBeInTheDocument();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    expect(screen.getByText("page content")).toBeInTheDocument();
+  });
+
+  it("unmounts the banner without crashing when the storage write throws", () => {
+    localStorage.removeItem(ERROR_CAPTURE_CONSENT_STORAGE_KEY);
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new Error("storage blocked");
+    });
+    renderAppLayout("/");
+
+    fireEvent.click(screen.getByRole("button", { name: "No thanks" }));
+
+    expect(bannerTitle()).not.toBeInTheDocument();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    expect(screen.getByText("page content")).toBeInTheDocument();
+    expect(localStorage.getItem(ERROR_CAPTURE_CONSENT_STORAGE_KEY)).toBeNull();
+  });
+
+  it("treats Allow as default-deny when the storage write throws", () => {
+    localStorage.removeItem(ERROR_CAPTURE_CONSENT_STORAGE_KEY);
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new Error("storage blocked");
+    });
+    renderAppLayout("/");
+
+    fireEvent.click(screen.getByRole("button", { name: "Allow error reports" }));
+
+    // The banner unmounts, but nothing was persisted: capture re-reads storage
+    // at event time and stays default-deny (never falsely granted — UIUX D-5).
+    expect(bannerTitle()).not.toBeInTheDocument();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    expect(screen.getByText("page content")).toBeInTheDocument();
+    expect(localStorage.getItem(ERROR_CAPTURE_CONSENT_STORAGE_KEY)).toBeNull();
+    expect(getConsentStatus()).toBe("undecided");
   });
 });

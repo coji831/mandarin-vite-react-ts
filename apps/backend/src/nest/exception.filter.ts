@@ -87,7 +87,11 @@ export function resolveHttpError(
   };
 }
 
-/** Log an error identically to `errorHandler.ts` (O1 error-visibility parity). */
+/**
+ * Log an error identically to `errorHandler.ts` (O1 error-visibility parity).
+ * The explicit `requestId` in the context is lifted to the top-level
+ * `requestId` field by the structured logger (Epic 33 / Story 33-1).
+ */
 export function logError(
   logger: ReturnType<typeof createLogger>,
   err: ErrorLike,

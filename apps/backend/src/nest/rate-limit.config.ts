@@ -296,6 +296,33 @@ export function rateLimitQuizFeedback(req: Request, res: Response, next: NextFun
   quizFeedbackLimiter(req, res, next);
 }
 
+// ── client errors — [APPLIED] (Story 33-8) ────────────────────────────────
+
+/**
+ * Public client-error capture limiter — 30 req/min per IP (Epic 33 /
+ * Story 33-8). Mounted path-scoped on `/api/v1/client-errors` in
+ * `configure-app.ts`; the endpoint is public (no auth), so the default
+ * per-IP key bounds floods. The 429 body (default express-rate-limit handler
+ * sending the `message` object directly) is `{ error, code }`.
+ */
+export const CLIENT_ERRORS_LIMITER_CONFIG: LimiterConfig = {
+  windowMs: 60 * 1000, // 1 minute
+  max: 30,
+  message: {
+    error: "Too many client error reports.",
+    code: "RATE_LIMIT",
+  },
+  standardHeaders: true,
+  legacyHeaders: false,
+};
+
+const clientErrorsLimiter = rateLimit(CLIENT_ERRORS_LIMITER_CONFIG);
+
+/** Route-level middleware: client-error capture limiter (30/min per IP). */
+export function rateLimitClientErrors(req: Request, res: Response, next: NextFunction): void {
+  clientErrorsLimiter(req, res, next);
+}
+
 // ── test — [TEST] (parity harness seeded 429 route) ───────────────────────
 
 /**

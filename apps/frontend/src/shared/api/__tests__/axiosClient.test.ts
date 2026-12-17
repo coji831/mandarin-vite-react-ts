@@ -3,13 +3,16 @@
  * Comprehensive coverage: config, error handling, request transformation
  *
  * Story 14.2a: Industry-standard test coverage using axios-mock-adapter
+ * Story 33-6: X-Request-Id propagation + NormalizedError.requestId
  */
 
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import MockAdapter from "axios-mock-adapter";
-import { apiClient } from "../axiosClient";
+import { apiClient, generateRequestId } from "../axiosClient";
 import { API_CONFIG } from "shared/config";
 import type { NormalizedError } from "@mandarin/shared-types";
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 describe("axiosClient", () => {
   let mock: MockAdapter;
@@ -351,6 +354,75 @@ describe("axiosClient", () => {
       // Exactly one attempt — no exponential-backoff retry chain
       const attempts = mock.history.get.filter((c) => c.url === "/no-retry").length;
       expect(attempts).toBe(1);
+    });
+  });
+
+  describe("Request ID Propagation (Story 33-6)", () => {
+    it("sends a generated X-Request-Id header (UUID) on every request", async () => {
+      let sent: string | undefined;
+      mock.onGet("/rid").reply((config) => {
+        sent = String(config.headers?.["X-Request-Id"] ?? "");
+        return [200, { success: true }];
+      });
+
+      await apiClient.get("/rid");
+
+      expect(sent).toMatch(UUID_RE);
+    });
+
+    it("preserves a caller-supplied X-Request-Id header", async () => {
+      let sent: string | undefined;
+      mock.onGet("/rid-custom").reply((config) => {
+        sent = String(config.headers?.["X-Request-Id"] ?? "");
+        return [200, { success: true }];
+      });
+
+      await apiClient.get("/rid-custom", {
+        headers: { "X-Request-Id": "caller-supplied-id-123" },
+      });
+
+      expect(sent).toBe("caller-supplied-id-123");
+    });
+
+    it("attaches the response x-request-id to the normalized error", async () => {
+      mock
+        .onGet("/rid-error")
+        .reply(500, { message: "Server error" }, { "x-request-id": "server-request-id-123" });
+
+      try {
+        await apiClient.get("/rid-error");
+        expect.fail("Should have thrown error");
+      } catch (error) {
+        const normalized = error as NormalizedError;
+        expect(normalized.requestId).toBe("server-request-id-123");
+      }
+    });
+
+    it("falls back to the sent X-Request-Id when the response does not echo one", async () => {
+      let sent: string | undefined;
+      mock.onGet("/rid-error-fallback").reply((config) => {
+        sent = String(config.headers?.["X-Request-Id"] ?? "");
+        return [500, { message: "Server error" }];
+      });
+
+      try {
+        await apiClient.get("/rid-error-fallback");
+        expect.fail("Should have thrown error");
+      } catch (error) {
+        const normalized = error as NormalizedError;
+        expect(normalized.requestId).toBe(sent);
+        expect(normalized.requestId).toMatch(UUID_RE);
+      }
+    });
+
+    it("generateRequestId falls back safely when crypto.randomUUID is unavailable", () => {
+      vi.stubGlobal("crypto", {});
+      try {
+        const id = generateRequestId();
+        expect(id).toMatch(/^[A-Za-z0-9._-]{8,64}$/);
+      } finally {
+        vi.unstubAllGlobals();
+      }
     });
   });
 });

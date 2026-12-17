@@ -69,5 +69,11 @@ export interface NormalizedError {
   message: string;
   status?: number;
   code?: string; // Axios error codes: ECONNABORTED, ERR_NETWORK, etc.
+  /**
+   * Correlation id from the response `x-request-id` header, or the `X-Request-Id`
+   * the client sent when the response does not echo one (Epic 33 / Story 33-6).
+   * Optional so existing fixtures and non-request failures stay valid.
+   */
+  requestId?: string;
   originalError: unknown;
 }

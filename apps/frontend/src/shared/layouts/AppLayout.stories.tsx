@@ -14,10 +14,15 @@
  * A lexical lookup is a PEEK, not a route (rework epic-25): HubSheet is mounted
  * by the shell but portals to <body> and renders nothing until a peek is open,
  * so no shell story needs hub content.
+ *
+ * Story 33-7: these shell stories are not testing the consent banner, so the
+ * meta `beforeEach` seeds `mandarin:error-capture-consent:v1 = "denied"` (the
+ * banner stays hidden) and cleans the key up when the story unmounts.
  */
 import type { Meta, StoryObj, Decorator } from "@storybook/react-vite";
 import type { ReactNode } from "react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { ERROR_CAPTURE_CONSENT_STORAGE_KEY } from "shared/errors";
 import { AppLayout } from "./AppLayout";
 import { withGuestAuth } from "../../../.storybook/decorators";
 import { mswHandlers } from "../../../.storybook/msw-handlers";
@@ -79,6 +84,20 @@ const meta: Meta<AppLayoutArgs> = {
           "Root application layout — AppTopBar (UserMenu) + SideNav (Learn group, collapsible rail) + Outlet. Lexical sessions are routed detail pages, not an overlay.",
       },
     },
+  },
+  beforeEach: () => {
+    try {
+      localStorage.setItem(ERROR_CAPTURE_CONSENT_STORAGE_KEY, "denied");
+    } catch {
+      // Storage unavailable — AppLayout degrades to denied (banner hidden).
+    }
+    return () => {
+      try {
+        localStorage.removeItem(ERROR_CAPTURE_CONSENT_STORAGE_KEY);
+      } catch {
+        // Storage unavailable — nothing to clean up.
+      }
+    };
   },
 };
 

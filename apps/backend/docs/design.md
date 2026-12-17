@@ -2,7 +2,7 @@
 purpose: "Backend modulith architecture — modules, shared infrastructure, layer responsibilities"
 status: active
 last-verified: 2026-12-17
-covers: activity, auth, characters, chengyu, foundations, goal-router, grammar, health, mnemonics, phonetic-clusters, progression, quiz, radicals, readers, review, speech-scoring, audio, tone-gate, words
+covers: activity, auth, characters, chengyu, foundations, goal-router, grammar, health, mnemonics, observability, phonetic-clusters, progression, quiz, radicals, readers, review, speech-scoring, audio, tone-gate, words
 type: architecture
 ---
 
@@ -42,6 +42,7 @@ src/
 │   ├── grammar/                  ← Read-only grammar pattern reference: search + detail (Prisma)
 │   ├── health/                   ← Simple (health check)
 │   ├── mnemonics/                ← AI mnemonic generation (Gemini)
+│   ├── observability/            ← Metrics snapshot (/v1/metrics), alert evaluator, client-error capture (/v1/client-errors) (33-4..33-8)
 │   ├── phonetic-clusters/        ← DB-driven phonetic cluster browser
 │   ├── progression/              ← Clean Architecture (learner progression)
 │   ├── quiz/                     ← Clean Architecture (strategies/, services/, repositories/)
@@ -109,7 +110,7 @@ src/
 
 ### Key Features
 
-- **Modular Monolith**: 19 self-contained modules, each owning its domain
+- **Modular Monolith**: 20 self-contained modules, each owning its domain
 - **Dependency Injection**: NestJS `@Module` DI — feature modules declare their controllers/providers and import shared infrastructure via `SharedModule`/`DatabaseModule`; services receive dependencies via constructor injection
 - **Fail-Open Caching**: Redis failures degrade gracefully to live API calls
 - **Repository Pattern**: All database access through repositories (abstracts Prisma)
@@ -190,7 +191,7 @@ hand-rolled `container.ts` composition root:
 
 - `src/nest/main.ts` — production entry (`node dist/nest/main.js`): runs
   `validateConfig()`, then `NestFactory.create(AppModule, { bodyParser: false })`
-- `src/nest/app.module.ts` — root module: wires the 19 feature modules plus
+- `src/nest/app.module.ts` — root module: wires the 20 feature modules plus
   `SharedModule` (which imports `DatabaseModule`) and `GuardsModule` (auth
   guards); registers the global `AppExceptionFilter` via `APP_FILTER`
 - `src/nest/configure-app.ts` — Express-adapter config: `/api` prefix, CORS
@@ -220,7 +221,7 @@ services are providers declared by their module and injected via constructor DI.
 
 `AudioModule` (`modules/audio/nest/audio.module.ts`) provides `AudioService`
 (constructor-injected with `CacheService` + `GCSClient` + `GoogleTTSClient`)
-and exports it for cross-module DI (e.g. `HealthModule`):
+and exports it for cross-module DI (e.g. `ReadersModule`):
 
 ```typescript
 // AudioNestController — POST /v1/tts (@UseGuards(OptionalAuthGuard), @HttpCode(200))
