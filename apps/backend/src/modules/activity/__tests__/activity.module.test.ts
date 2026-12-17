@@ -5,7 +5,7 @@
  *   injected with `ActivityEventRepository`), declares no controllers and is
  *   imported by the root `AppModule`.
  */
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { Test } from "@nestjs/testing";
 import fs from "node:fs";
 import path from "node:path";
@@ -20,6 +20,7 @@ process.env.JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET ?? "test-jwt-ref
 
 const { ActivityModule } = await import("../nest/activity.module.js");
 const { ActivityService } = await import("../services/ActivityService.js");
+const { ActivityRetentionService } = await import("../services/ActivityRetentionService.js");
 const { ActivityEventRepository } = await import("../repositories/ActivityEventRepository.js");
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -37,6 +38,25 @@ describe("ActivityModule DI wiring (Story 32-3)", () => {
       expect(typeof service.record).toBe("function");
       expect(typeof service.drain).toBe("function");
       expect(moduleRef.get(ActivityEventRepository)).toBeInstanceOf(ActivityEventRepository);
+    } finally {
+      await moduleRef.close();
+    }
+  });
+
+  it("resolves ActivityRetentionService and runs partition ensure at init with a mocked repository", async () => {
+    const ensureMonthPartition = vi.fn().mockResolvedValue(undefined);
+    const moduleRef = await Test.createTestingModule({
+      imports: [ActivityModule],
+    })
+      .overrideProvider(ActivityEventRepository)
+      .useValue({ ensureMonthPartition, insert: vi.fn() })
+      .compile();
+
+    try {
+      const retention = moduleRef.get(ActivityRetentionService);
+      expect(retention).toBeInstanceOf(ActivityRetentionService);
+      await moduleRef.init();
+      expect(ensureMonthPartition).toHaveBeenCalledTimes(2);
     } finally {
       await moduleRef.close();
     }
