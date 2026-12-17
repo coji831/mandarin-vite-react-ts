@@ -18,9 +18,10 @@ const { GoalRouterModule } = await import("../goal-router.module.js");
 const { GoalRouterNestController } = await import("../goal-router-nest.controller.js");
 const { GoalRouterService } = await import("../../services/GoalRouterService.js");
 const { LearnerTrackService } = await import("../../../progression/index.js");
+const { ActivityService } = await import("../../../activity/index.js");
 
 describe("GoalRouterModule DI wiring (Story 30-3)", () => {
-  it("resolves the controller, GoalRouterService and LearnerTrackService", async () => {
+  it("resolves the controller, GoalRouterService, LearnerTrackService and ActivityService", async () => {
     const moduleRef = await Test.createTestingModule({
       imports: [GoalRouterModule],
     }).compile();
@@ -29,6 +30,7 @@ describe("GoalRouterModule DI wiring (Story 30-3)", () => {
       expect(moduleRef.get(GoalRouterNestController)).toBeInstanceOf(GoalRouterNestController);
       expect(moduleRef.get(GoalRouterService)).toBeInstanceOf(GoalRouterService);
       expect(moduleRef.get(LearnerTrackService)).toBeInstanceOf(LearnerTrackService);
+      expect(moduleRef.get(ActivityService)).toBeInstanceOf(ActivityService);
     } finally {
       await moduleRef.close();
     }

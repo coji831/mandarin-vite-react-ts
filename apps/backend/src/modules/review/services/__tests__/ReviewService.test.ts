@@ -35,11 +35,13 @@ vi.mock("../../../../shared/infrastructure/database/client.js", () => ({
 }));
 
 import { prisma } from "../../../../shared/infrastructure/database/client.js";
+import { findPiiKeys } from "../../../activity/index.js";
 import { ReviewService } from "../ReviewService.js";
 
 describe("ReviewService - buildRadicalItem", () => {
   let reviewService: ReviewService;
   let mockReviewRepository: any;
+  let mockActivityService: any;
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -47,8 +49,9 @@ describe("ReviewService - buildRadicalItem", () => {
     mockReviewRepository = {
       findByUserAndTypes: vi.fn(),
     };
+    mockActivityService = { record: vi.fn() };
 
-    reviewService = new ReviewService(mockReviewRepository);
+    reviewService = new ReviewService(mockReviewRepository, mockActivityService);
 
     // Default: no SRS items exist
     mockReviewRepository.findByUserAndTypes.mockResolvedValue([]);
@@ -374,6 +377,7 @@ describe("ReviewService - buildRadicalItem", () => {
 describe("ReviewService - recordRating skill dimension (Epic 27 / Story 27-2)", () => {
   let reviewService: ReviewService;
   let mockReviewRepository: any;
+  let mockActivityService: any;
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -382,8 +386,9 @@ describe("ReviewService - recordRating skill dimension (Epic 27 / Story 27-2)", 
       findByUserAndItem: vi.fn().mockResolvedValue(null),
       upsert: vi.fn().mockResolvedValue({}),
     };
+    mockActivityService = { record: vi.fn() };
 
-    reviewService = new ReviewService(mockReviewRepository);
+    reviewService = new ReviewService(mockReviewRepository, mockActivityService);
   });
 
   it("rejects a dimension outside the closed set before touching the repository", async () => {
@@ -513,5 +518,159 @@ describe("ReviewService - recordRating skill dimension (Epic 27 / Story 27-2)", 
     }
 
     expect(mockReviewRepository.upsert).toHaveBeenCalledTimes(4);
+  });
+});
+
+describe("ReviewService - review_rating activity event (Epic 32 / Story 32-5)", () => {
+  let reviewService: ReviewService;
+  let mockReviewRepository: any;
+  let mockActivityService: any;
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+
+    mockReviewRepository = {
+      findByUserAndItem: vi.fn().mockResolvedValue(null),
+      upsert: vi.fn().mockResolvedValue({}),
+    };
+    mockActivityService = { record: vi.fn() };
+
+    reviewService = new ReviewService(mockReviewRepository, mockActivityService);
+  });
+
+  it("records review_rating only after the upsert promise resolves", async () => {
+    let resolveUpsert!: (value: unknown) => void;
+    mockReviewRepository.upsert.mockReturnValue(
+      new Promise((resolve) => {
+        resolveUpsert = resolve;
+      }),
+    );
+
+    const pending = reviewService.recordRating("user123", {
+      itemType: "word",
+      itemId: "w_00001",
+      rating: "good",
+      skillDimension: "audio_spoken",
+      source: "due",
+      responseMs: 420,
+    });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(mockReviewRepository.upsert).toHaveBeenCalledTimes(1);
+    expect(mockActivityService.record).not.toHaveBeenCalled();
+
+    resolveUpsert({});
+    const result = await pending;
+
+    expect(result.intervalDays).toBe(2);
+    expect(mockActivityService.record).toHaveBeenCalledTimes(1);
+    expect(mockActivityService.record).toHaveBeenCalledWith("user123", {
+      type: "review_rating",
+      payload: {
+        itemType: "word",
+        itemId: "w_00001",
+        rating: "good",
+        skillDimension: "audio_spoken",
+        source: "due",
+        responseMs: 420,
+      },
+    });
+  });
+
+  it("does not call record from inside the repository transaction/afterWrite", async () => {
+    const sequence: string[] = [];
+    mockReviewRepository.upsert.mockImplementation(async (...args: unknown[]) => {
+      sequence.push("upsert:start");
+      const afterWrite = args[5] as ((tx: unknown) => Promise<void>) | undefined;
+      if (afterWrite) {
+        await afterWrite({
+          wordCharacter: { findMany: vi.fn().mockResolvedValue([]) },
+        });
+      }
+      sequence.push("upsert:end");
+      return {};
+    });
+    mockActivityService.record.mockImplementation(() => {
+      sequence.push("record");
+    });
+
+    await reviewService.recordRating("user123", {
+      itemType: "word",
+      itemId: "w_00001",
+      rating: "good",
+      skillDimension: "digital_recognition",
+    });
+
+    expect(mockReviewRepository.upsert).toHaveBeenCalledWith(
+      "user123",
+      "word",
+      "w_00001",
+      expect.anything(),
+      "digital_recognition",
+      expect.any(Function),
+    );
+    expect(sequence).toEqual(["upsert:start", "upsert:end", "record"]);
+  });
+
+  it("omits optional keys that are absent or null (strict schema safe)", async () => {
+    await reviewService.recordRating("user123", {
+      itemType: "radical",
+      itemId: "rad_0001",
+      rating: "easy",
+      skillDimension: null,
+    });
+
+    const [, event] = mockActivityService.record.mock.calls[0];
+    expect(event).toEqual({
+      type: "review_rating",
+      payload: { itemType: "radical", itemId: "rad_0001", rating: "easy" },
+    });
+    expect(event.payload).not.toHaveProperty("skillDimension");
+    expect(event.payload).not.toHaveProperty("source");
+    expect(event.payload).not.toHaveProperty("responseMs");
+  });
+
+  it("still returns the rating result when the activity service throws", async () => {
+    mockActivityService.record.mockImplementation(() => {
+      throw new Error("activity down");
+    });
+
+    const result = await reviewService.recordRating("user123", {
+      itemType: "word",
+      itemId: "w_00001",
+      rating: "good",
+    });
+
+    expect(result).toEqual({
+      nextReview: expect.any(Date),
+      intervalDays: 2,
+      studyCount: 1,
+    });
+    expect(mockActivityService.record).toHaveBeenCalledTimes(1);
+  });
+
+  it("emits a PII-free payload with no client timestamp anchor", async () => {
+    await reviewService.recordRating("user123", {
+      itemType: "word",
+      itemId: "w_00001",
+      rating: "good",
+      skillDimension: "grammar_usage",
+      source: "recent",
+      responseMs: 0,
+    });
+
+    const [userId, event] = mockActivityService.record.mock.calls[0];
+    expect(userId).toBe("user123");
+    expect(findPiiKeys(event)).toEqual([]);
+    expect(Object.keys(event.payload).sort()).toEqual([
+      "itemId",
+      "itemType",
+      "rating",
+      "responseMs",
+      "skillDimension",
+      "source",
+    ]);
+    expect(event.payload).not.toHaveProperty("createdAt");
+    expect(event.payload).not.toHaveProperty("timestamp");
   });
 });

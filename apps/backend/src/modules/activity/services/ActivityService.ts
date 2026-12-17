@@ -1,0 +1,76 @@
+/**
+ * @file apps/backend/src/modules/activity/services/ActivityService.ts
+ * @description The single public ActivityEvent write path (Epic 32 / Story
+ *   32-3). `record(userId, event)` is synchronous and fire-and-forget: it
+ *   validates at the boundary (strict Zod + recursive no-PII walk), drops and
+ *   warns on an empty/absent `userId` or an invalid payload, and never throws
+ *   or delays the caller. Persistence failures are logged only.
+ *
+ *   In-flight inserts are tracked so `drain()` (tests / shutdown) can await
+ *   every pending write; `drain()` swallows rejections and never rethrows.
+ *   The five closed-epic emitters wired in Story 32-5 call `record`: auth
+ *   (`account_registered`), review (`review_rating`), quiz (`quiz_completed`),
+ *   tone-gate (`gate_passed`) and goal-router (`track_selected`).
+ */
+
+import type { ActivityEventInput } from "@mandarin/shared-types";
+import { createLogger } from "../../../shared/utils/logger.js";
+import type { ActivityEventRepository } from "../repositories/ActivityEventRepository.js";
+import { parseActivityEvent } from "../schemas/activity-event.schema.js";
+
+const logger = createLogger("activity");
+
+export class ActivityService {
+  private readonly inFlight = new Set<Promise<void>>();
+
+  constructor(private readonly repository: ActivityEventRepository) {}
+
+  /**
+   * Validate and enqueue one activity event. Synchronous `void` — never
+   * returns a promise, never throws, never delays the caller. The parsed
+   * event (not the raw input) is what reaches the repository.
+   */
+  record(userId: string, event: ActivityEventInput): void {
+    if (typeof userId !== "string" || userId.trim().length === 0) {
+      logger.warn("Dropped activity event: missing userId");
+      return;
+    }
+
+    // `parseActivityEvent` enforces the strict per-member schemas AND the
+    // recursive no-PII key walk at any depth — both failures land here.
+    const parsed = parseActivityEvent(event);
+    if (!parsed.success) {
+      logger.warn("Dropped activity event: validation failed", parsed.error.issues);
+      return;
+    }
+
+    const write = (async () => {
+      try {
+        await this.repository.insert(userId, parsed.data);
+      } catch (err) {
+        logger.error("Failed to persist activity event", err);
+      }
+    })();
+
+    this.inFlight.add(write);
+    const settle = () => {
+      this.inFlight.delete(write);
+    };
+    write.then(settle, settle);
+  }
+
+  /**
+   * Await every in-flight insert (tests / shutdown). Rejections are swallowed;
+   * this method never rethrows. Loops until the tracking set is empty so
+   * writes enqueued while draining are also awaited.
+   */
+  async drain(): Promise<void> {
+    while (this.inFlight.size > 0) {
+      const pending = Array.from(this.inFlight);
+      await Promise.allSettled(pending);
+      for (const write of pending) {
+        this.inFlight.delete(write);
+      }
+    }
+  }
+}

@@ -22,7 +22,9 @@ const COLD_EMAIL = "integration-test-epic27-reader-cold@example.invalid";
 
 describe.skipIf(!db.available || !writesAllowed)("reader known words (Story 27-8, DB)", () => {
   const readers = new ReadersRepository();
-  const review = new ReviewService(new ReviewRepository());
+  const review = new ReviewService(new ReviewRepository(), {
+    record: () => undefined,
+  } as never);
   let studiedUser = "";
   let coldUser = "";
 

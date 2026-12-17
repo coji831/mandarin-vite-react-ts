@@ -21,6 +21,8 @@ import type {
   ToneScoreVerdict,
 } from "@mandarin/shared-types";
 import { GATE_THRESHOLDS } from "../../../config/gate-thresholds.js";
+import { createLogger } from "../../../shared/utils/logger.js";
+import type { ActivityService } from "../../activity/index.js";
 import type { ScoringAttemptRepository } from "../../speech-scoring/repositories/ScoringAttemptRepository.js";
 import type { GuestAttemptBudgetService } from "../../speech-scoring/services/GuestAttemptBudgetService.js";
 import {
@@ -33,6 +35,8 @@ import { ToneGateAttemptValidationError } from "../../speech-scoring/services/sc
 import { toToneGateAttemptResponse } from "../../speech-scoring/services/attempt-response.js";
 import type { GateAttemptInput } from "../types/index.js";
 import type { ToneGateRepository } from "../repositories/ToneGateRepository.js";
+
+const logger = createLogger("ToneGateOrchestrator");
 
 const drillLocks = new Map<string, Promise<void>>();
 
@@ -74,6 +78,7 @@ export class ToneGateOrchestrator {
     private readonly idempotency: ScoringIdempotencyService,
     private readonly attemptRepository: ScoringAttemptRepository,
     private readonly guestAttemptBudget: GuestAttemptBudgetService,
+    private readonly activityService: ActivityService,
   ) {}
 
   async submitGateAttempt(input: GateAttemptInput): Promise<ToneGateAttemptResponse> {
@@ -194,6 +199,20 @@ export class ToneGateOrchestrator {
           if (correctPairs >= GATE_THRESHOLDS.TONE_GATE_MIN_CORRECT_PAIRS) {
             if (!input.isGuest && input.userId !== null) {
               await this.toneGateRepository.markToneGatePassed(input.userId, new Date());
+              // Epic 32 / Story 32-5: gate_passed — registered passes only,
+              // after the pass write succeeds. Fire-and-forget.
+              try {
+                this.activityService.record(input.userId, {
+                  type: "gate_passed",
+                  payload: {
+                    attemptNumber: current,
+                    correctPairs,
+                    totalPairs: drills.length,
+                  },
+                });
+              } catch (err) {
+                logger.warn("Failed to record gate_passed activity event", err);
+              }
             }
             return { ...base, status: "passed" as const, failingPairs: [] };
           }

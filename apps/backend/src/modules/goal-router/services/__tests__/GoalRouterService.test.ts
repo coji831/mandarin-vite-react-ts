@@ -11,6 +11,7 @@ import type { LearnerTrackService } from "../../../progression/index.js";
 
 describe("GoalRouterService (Epic 30 / Story 30-3)", () => {
   let learnerTrackService: { setTrack: ReturnType<typeof vi.fn> };
+  let activityService: { record: ReturnType<typeof vi.fn> };
   let service: GoalRouterService;
 
   beforeEach(() => {
@@ -19,7 +20,8 @@ describe("GoalRouterService (Epic 30 / Story 30-3)", () => {
         .fn()
         .mockResolvedValue({ changed: true, track: "standard_hsk", previousTrack: null }),
     };
-    service = new GoalRouterService(learnerTrackService as never);
+    activityService = { record: vi.fn() };
+    service = new GoalRouterService(learnerTrackService as never, activityService as never);
   });
 
   async function captureError(promise: Promise<unknown>): Promise<unknown> {
@@ -236,6 +238,7 @@ describe("GoalRouterService (Epic 30 / Story 30-3)", () => {
       );
       expect(learnerTrackService.setTrack).not.toHaveBeenCalled();
     }
+    expect(activityService.record).not.toHaveBeenCalled();
   });
 
   it("propagates an unexpected write failure", async () => {
@@ -248,5 +251,108 @@ describe("GoalRouterService (Epic 30 / Story 30-3)", () => {
         handwriting: "avoid",
       }),
     ).rejects.toThrow("db down");
+
+    expect(activityService.record).not.toHaveBeenCalled();
+  });
+
+  describe("track_selected activity event (Epic 32 / Story 32-5)", () => {
+    it("records track_selected after setTrack resolves with the route payload", async () => {
+      let resolveSetTrack!: (value: unknown) => void;
+      learnerTrackService.setTrack.mockReturnValue(
+        new Promise((resolve) => {
+          resolveSetTrack = resolve;
+        }),
+      );
+
+      const pending = service.decideForUser("user-1", {
+        objective: "certification",
+        horizon: "3_to_6m",
+        handwriting: "some",
+      });
+      await new Promise((resolve) => setTimeout(resolve, 0));
+
+      expect(learnerTrackService.setTrack).toHaveBeenCalledTimes(1);
+      expect(activityService.record).not.toHaveBeenCalled();
+
+      resolveSetTrack({ changed: true, track: "standard_hsk", previousTrack: null });
+      await pending;
+
+      expect(activityService.record).toHaveBeenCalledTimes(1);
+      expect(activityService.record).toHaveBeenCalledWith("user-1", {
+        type: "track_selected",
+        payload: {
+          track: "standard_hsk",
+          previousTrack: null,
+          changed: true,
+          source: "goal_router",
+        },
+      });
+    });
+
+    it("emits previousTrack and changed for a track switch", async () => {
+      learnerTrackService.setTrack.mockResolvedValue({
+        changed: true,
+        track: "standard_hsk",
+        previousTrack: "fast_casual",
+      });
+
+      await service.decideForUser("user-1", {
+        objective: "certification",
+        horizon: "within_3m",
+        handwriting: "some",
+      });
+
+      expect(activityService.record).toHaveBeenCalledWith("user-1", {
+        type: "track_selected",
+        payload: {
+          track: "standard_hsk",
+          previousTrack: "fast_casual",
+          changed: true,
+          source: "goal_router",
+        },
+      });
+    });
+
+    it("emits changed:false on a same-track re-run and has no client timestamp", async () => {
+      learnerTrackService.setTrack.mockResolvedValue({
+        changed: false,
+        track: "standard_hsk",
+        previousTrack: "standard_hsk",
+      });
+
+      await service.decideForUser("user-1", {
+        objective: "not_sure",
+        horizon: "6_to_12m",
+        handwriting: "want",
+      });
+
+      const [, event] = activityService.record.mock.calls[0];
+      expect(event).toEqual({
+        type: "track_selected",
+        payload: {
+          track: "standard_hsk",
+          previousTrack: "standard_hsk",
+          changed: false,
+          source: "goal_router",
+        },
+      });
+      expect(event.payload).not.toHaveProperty("createdAt");
+      expect(event.payload).not.toHaveProperty("timestamp");
+    });
+
+    it("still returns the decision when the activity service throws", async () => {
+      activityService.record.mockImplementation(() => {
+        throw new Error("activity down");
+      });
+
+      const result = await service.decideForUser("user-1", {
+        objective: "certification",
+        horizon: "3_to_6m",
+        handwriting: "some",
+      });
+
+      expect(result.track).toBe("standard_hsk");
+      expect(activityService.record).toHaveBeenCalledTimes(1);
+    });
   });
 });

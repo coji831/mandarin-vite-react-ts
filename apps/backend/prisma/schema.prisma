@@ -1108,3 +1108,21 @@ model SeedCheckpoint {
   rowCount    Int
   updatedAt   DateTime @default(now())
 }
+
+// ═══════════════════════════════════════════════════════════════════════════
+// ActivityEvent (Epic 32 — learning-behavior + AI/analytics truth spine)
+// ═══════════════════════════════════════════════════════════════════════════
+// Append-only event log. The monthly range-partitioned table is hand-written
+// in `20261217130000_add_activity_event` (partition key `createdAt` is part of
+// the composite PK), and there is intentionally no FK to `User` (no relation).
+model ActivityEvent {
+  id        String   @default(uuid())
+  type      String
+  userId    String
+  payload   Json
+  createdAt DateTime @default(now())
+
+  @@id([id, createdAt])
+  @@index([type, createdAt])
+  @@index([userId, createdAt])
+}

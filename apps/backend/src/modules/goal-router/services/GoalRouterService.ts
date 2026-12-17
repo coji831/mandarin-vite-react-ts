@@ -15,8 +15,12 @@ import {
   validateGoalAnswers,
 } from "@mandarin/shared-constants";
 import type { GoalSyllabusPreference } from "@mandarin/shared-types";
+import { createLogger } from "../../../shared/utils/logger.js";
+import type { ActivityService } from "../../activity/index.js";
 import type { GoalProfile, LearnerTrackService } from "../../progression/index.js";
 import { GoalAnswersValidationError, type GoalDecisionResponseDto } from "../types/index.js";
+
+const logger = createLogger("GoalRouterService");
 
 function toSyllabusPreferenceOrNull(value: string | null): GoalSyllabusPreference | null {
   if (value === null) {
@@ -39,7 +43,10 @@ function toLearningTrackOrNull(value: string | null): GoalDecisionResponseDto["p
 }
 
 export class GoalRouterService {
-  constructor(private readonly learnerTrackService: LearnerTrackService) {}
+  constructor(
+    private readonly learnerTrackService: LearnerTrackService,
+    private readonly activityService: ActivityService,
+  ) {}
 
   /**
    * Validate, recompute and commit a registered learner's goal decision.
@@ -69,9 +76,27 @@ export class GoalRouterService {
       goalProfile,
     );
 
+    const previousTrack = toLearningTrackOrNull(result.previousTrack);
+
+    // Epic 32 / Story 32-5: track_selected — emitted after setTrack resolves.
+    // Fire-and-forget: telemetry never fails the decision response.
+    try {
+      this.activityService.record(userId, {
+        type: "track_selected",
+        payload: {
+          track: decision.track,
+          previousTrack,
+          changed: result.changed,
+          source: TRACK_SOURCES.GOAL_ROUTER,
+        },
+      });
+    } catch (err) {
+      logger.warn("Failed to record track_selected activity event", err);
+    }
+
     return {
       track: decision.track,
-      previousTrack: toLearningTrackOrNull(result.previousTrack),
+      previousTrack,
       changed: result.changed,
       weeklyStudyHours: decision.weeklyStudyHours,
       syllabusPreference,

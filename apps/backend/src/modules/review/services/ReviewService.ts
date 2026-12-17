@@ -9,8 +9,11 @@
  *   - Pinyin combos: PinyinSyllable (Prisma junction table)
  */
 import type { Tone } from "@prisma/client";
+import type { ReviewRatingPayload } from "@mandarin/shared-types";
 import { prisma } from "../../../shared/infrastructure/database/client.js";
 import { stripToneMarks, shuffleArray } from "../../../shared/utils/contentUtils.js";
+import { createLogger } from "../../../shared/utils/logger.js";
+import type { ActivityService } from "../../activity/index.js";
 import { normalizeTone, stripToneAndDigits } from "@mandarin/shared-utils";
 import {
   SKILL_DIMENSION_VALUES,
@@ -27,6 +30,8 @@ import type {
   ReviewOptions,
   SrsRecord,
 } from "../types/review.js";
+
+const logger = createLogger("ReviewService");
 
 // Interval progression: simple doubling capped at 60 days
 const MAX_INTERVAL = 60;
@@ -250,9 +255,11 @@ function buildCharacterRadicalItem(
 
 export class ReviewService {
   private reviewRepository: IReviewRepository;
+  private activityService: ActivityService;
 
-  constructor(reviewRepository: IReviewRepository) {
+  constructor(reviewRepository: IReviewRepository, activityService: ActivityService) {
     this.reviewRepository = reviewRepository;
+    this.activityService = activityService;
   }
 
   /**
@@ -399,7 +406,7 @@ export class ReviewService {
    */
   async recordRating(
     userId: string,
-    { itemType, itemId, rating, source, skillDimension }: RatingInput,
+    { itemType, itemId, rating, source, skillDimension, responseMs }: RatingInput,
   ): Promise<RatingResult> {
     if (!itemType || !itemId || !rating) {
       throw new Error("itemType, itemId, and rating are required");
@@ -468,6 +475,26 @@ export class ReviewService {
         ? (tx) => projectWordRecognition(tx, { userId, wordId: itemId })
         : undefined,
     );
+
+    // Epic 32 / Story 32-5: review_rating — emitted AFTER the repository upsert
+    // (and its transaction/afterWrite) has resolved, outside the transaction.
+    // Build the payload conditionally so no `undefined` optional keys are sent
+    // to the strict schema. Fire-and-forget: telemetry never fails the rating.
+    const payload: ReviewRatingPayload = { itemType, itemId, rating };
+    if (skillDimension !== undefined && skillDimension !== null) {
+      payload.skillDimension = skillDimension;
+    }
+    if (source !== undefined && source.length > 0) {
+      payload.source = source;
+    }
+    if (responseMs !== undefined) {
+      payload.responseMs = responseMs;
+    }
+    try {
+      this.activityService.record(userId, { type: "review_rating", payload });
+    } catch (err) {
+      logger.warn("Failed to record review_rating activity event", err);
+    }
 
     return { nextReview, intervalDays, studyCount: (current?.studyCount || 0) + 1 };
   }
