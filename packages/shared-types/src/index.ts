@@ -403,5 +403,145 @@ export const toneGateAttemptBudget = {
 } as const;
 export type ToneGateAttemptBudget = typeof toneGateAttemptBudget;
 
+// ─── ActivityEvent taxonomy contract (Epic 32 / Story 32-1) ────────────────
+
+/**
+ * The closed 13-member ActivityEvent taxonomy (Epic 32 / Story 32-1).
+ * Order matches `docs/epics/epic-32/README.md`; dependency-free (`as const`,
+ * no Zod import — the backend writer owns validation).
+ */
+export const ACTIVITY_EVENT_TYPES = [
+  "conversation_started",
+  "conversation_turn",
+  "topic_coverage",
+  "vocab_produced",
+  "speaking_session_logged",
+  "speaking_zero_output_flagged",
+  "account_registered",
+  "review_rating",
+  "pinyin_reveal_logged",
+  "gate_passed",
+  "quiz_completed",
+  "register_cta_shown",
+  "track_selected",
+] as const;
+
+export type ActivityEventType = (typeof ACTIVITY_EVENT_TYPES)[number];
+
+/** Fields accepted on every ActivityEvent payload (T18 amendment). */
+export interface ActivityEventPayloadBase {
+  experimentId?: string | null;
+  variant?: string | null;
+}
+
+/** P6 conversation opened for a session. */
+export interface ConversationStartedPayload extends ActivityEventPayloadBase {
+  sessionId: string;
+}
+
+/** One P6 conversation turn with T20 leg-1 capture tags (no transcript text). */
+export interface ConversationTurnPayload extends ActivityEventPayloadBase {
+  sessionId: string;
+  turnIndex: number;
+  lowConfidence: boolean;
+  redirect: boolean;
+}
+
+/** A P6 conversation topic was covered. */
+export interface TopicCoveragePayload extends ActivityEventPayloadBase {
+  topicId: string;
+}
+
+/** A vocabulary item was produced in conversation. */
+export interface VocabProducedPayload extends ActivityEventPayloadBase {
+  vocabId: string;
+}
+
+/** Guardrail pair — speaking session logged (minutes 0–1440). */
+export interface SpeakingSessionLoggedPayload extends ActivityEventPayloadBase {
+  minutes: number;
+  promptId?: string;
+}
+
+/** Guardrail pair — consecutive weeks with zero speaking output (int ≥ 1). */
+export interface SpeakingZeroOutputFlaggedPayload extends ActivityEventPayloadBase {
+  consecutiveZeroWeeks: number;
+}
+
+/**
+ * Account registered (OI-6). Payload is base-only: the registration timestamp
+ * is the record's server `createdAt`, never a payload field.
+ */
+export type AccountRegisteredPayload = ActivityEventPayloadBase;
+
+/** SRS review rating recorded after the SrsCardState write commits. */
+export interface ReviewRatingPayload extends ActivityEventPayloadBase {
+  itemType: string;
+  itemId: string;
+  rating: string;
+  skillDimension?: string | null;
+  source?: string;
+  responseMs?: number;
+}
+
+/** Pinyin reveal logged (Epic 40). */
+export interface PinyinRevealLoggedPayload extends ActivityEventPayloadBase {
+  surface: string;
+  itemId: string;
+}
+
+/** Tone gate passed (registered accounts only). */
+export interface GatePassedPayload extends ActivityEventPayloadBase {
+  attemptNumber: number;
+  correctPairs: number;
+  totalPairs: number;
+}
+
+/** Quiz attempt completed. */
+export interface QuizCompletedPayload extends ActivityEventPayloadBase {
+  quizType: string;
+  passed: boolean;
+  totalScore: number;
+  maxScore: number;
+  accuracy: number;
+  responseMs?: number;
+}
+
+/** Register CTA shown (OI-6 member — no route exists in Epic 32). */
+export interface RegisterCtaShownPayload extends ActivityEventPayloadBase {
+  surface: string;
+}
+
+/** Learning track selected via the goal router. */
+export interface TrackSelectedPayload extends ActivityEventPayloadBase {
+  track: LearningTrack;
+  previousTrack: LearningTrack | null;
+  changed: boolean;
+  source: string;
+}
+
+/** Closed discriminated union of every ActivityEvent input (all 13 members). */
+export type ActivityEventInput =
+  | { type: "conversation_started"; payload: ConversationStartedPayload }
+  | { type: "conversation_turn"; payload: ConversationTurnPayload }
+  | { type: "topic_coverage"; payload: TopicCoveragePayload }
+  | { type: "vocab_produced"; payload: VocabProducedPayload }
+  | { type: "speaking_session_logged"; payload: SpeakingSessionLoggedPayload }
+  | { type: "speaking_zero_output_flagged"; payload: SpeakingZeroOutputFlaggedPayload }
+  | { type: "account_registered"; payload: AccountRegisteredPayload }
+  | { type: "review_rating"; payload: ReviewRatingPayload }
+  | { type: "pinyin_reveal_logged"; payload: PinyinRevealLoggedPayload }
+  | { type: "gate_passed"; payload: GatePassedPayload }
+  | { type: "quiz_completed"; payload: QuizCompletedPayload }
+  | { type: "register_cta_shown"; payload: RegisterCtaShownPayload }
+  | { type: "track_selected"; payload: TrackSelectedPayload };
+
+/** Persisted ActivityEvent row as read by consumers (server-time anchored). */
+export type ActivityEventRecord = ActivityEventInput & {
+  id: string;
+  userId: string;
+  createdAt: string;
+};
+
 // API Response types (Story 14.2a - Enhanced)
 export * from "./api";

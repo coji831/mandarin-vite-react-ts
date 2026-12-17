@@ -1,13 +1,13 @@
 ---
 purpose: "Story 32-1 — ActivityEvent taxonomy contract (packages/shared-types) + zod backend dependency + strict Zod schemas for the five closed-epic write-surface members"
-status: planned
+status: completed
 last-verified: 2026-12-17
 type: story
 ---
 
 # Story 32-1: Taxonomy Contract, `zod` Dependency & Closed-Epic Zod Schemas
 
-**Status:** planned
+**Status:** completed
 
 ## Requirement
 
@@ -18,14 +18,14 @@ reader imports one dependency-free contract and every write is validated against
 
 ### Acceptance criteria
 
-- [ ] `packages/shared-types/src/index.ts` exports `ACTIVITY_EVENT_TYPES` (`as const`, the 13 README
+- [x] `packages/shared-types/src/index.ts` exports `ACTIVITY_EVENT_TYPES` (`as const`, the 13 README
       members), `ActivityEventType`, `ActivityEventPayloadBase` (optional `experimentId?: string | null`,
       `variant?: string | null`), the 13 per-member payload types, the discriminated
       `ActivityEventInput` union and `ActivityEventRecord` (`ActivityEventInput & { id; userId; createdAt: string }`); package stays dependency-free. _Verify: typecheck + backend contract
       test asserts the 13 names._
-- [ ] `zod` added to `apps/backend/package.json` only (lockfile updated; not `packages/shared-types`).
+- [x] `zod` added to `apps/backend/package.json` only (lockfile updated; not `packages/shared-types`).
       _Verify: `npm ls zod --workspace=@mandarin/backend`._
-- [ ] `apps/backend/src/modules/activity/schemas/activity-event.schema.ts` exports the strict base
+- [x] `apps/backend/src/modules/activity/schemas/activity-event.schema.ts` exports the strict base
       schema, `.strict()` payload schemas for `account_registered` (base only), `review_rating`,
       `quiz_completed`, `gate_passed`, `track_selected`, and the discriminated union on `type`;
       `experimentId`/`variant` accepted on all five; `responseMs` (optional, non-negative finite)
@@ -44,12 +44,16 @@ reader imports one dependency-free contract and every write is validated against
 
 ## Verification
 
-| Command                                                  | Result  |
-| -------------------------------------------------------- | ------- |
-| `npm run typecheck --workspace=@mandarin/backend`        | pending |
-| `cd apps/backend && npx vitest run src/modules/activity` | pending |
+| Command                                                  | Result                                           |
+| -------------------------------------------------------- | ------------------------------------------------ |
+| `npm run typecheck --workspace=@mandarin/backend`        | passed                                           |
+| `cd apps/backend && npx vitest run src/modules/activity` | passed — 1 file, 17 tests                        |
+| `npm run lint --workspace=@mandarin/backend`             | passed                                           |
+| `npm ls zod --workspace=@mandarin/backend`               | passed — `zod@3.25.76` under `@mandarin/backend` |
+| `npx prettier --check` on touched files                  | passed                                           |
+| `npm run check:module-boundaries`                        | passed                                           |
 
 ## Status
 
-- Commits: pending — governor commits (`feat(story-32-1): …`)
+- Commits: `feat(story-32-1): add activity event taxonomy contract` — closed 13-member taxonomy contract in `packages/shared-types`, `zod@^3.25.76` added to `@mandarin/backend`, strict Zod schemas for the five closed-epic members (`account_registered`, `review_rating`, `quiz_completed`, `gate_passed`, `track_selected`) plus contract tests.
 - Not done / limitations: schemas for the 8 taxonomy-only members land in 32-6; persistence in 32-2/32-3.
