@@ -663,7 +663,8 @@ components:
       description: |
         In-process metrics snapshot (`GET /v1/metrics`). JSON only — no
         Prometheus text in v1; state is in-process and resets on restart. The
-        `alerts` block is added in Story 33-5.
+        `alerts` block exposes the in-repo alert evaluator's per-signal state
+        (transition-only log lines; no pager/vendor in v1).
       properties:
         timestamp:
           type: string
@@ -759,12 +760,78 @@ components:
                 - hitRate
           required:
             - redis
+        alerts:
+          type: object
+          description: Per-signal state of the in-repo alert evaluator (`AlertService`)
+          properties:
+            error_rate:
+              type: object
+              description: |
+                Windowed 5xx fraction (`ALERT_ERROR_RATE_WINDOW_SECONDS`,
+                default 300) — fires at or above `ALERT_ERROR_RATE_THRESHOLD`
+                (default 0.05) once `ALERT_ERROR_RATE_MIN_REQUESTS` (default
+                20) samples are in the window.
+              properties:
+                state:
+                  type: string
+                  enum: [ok, firing]
+                value:
+                  type: number
+                  description: Latest evaluated 5xx fraction over the alert window
+                threshold:
+                  type: number
+                  description: Configured ALERT_ERROR_RATE_THRESHOLD
+              required:
+                - state
+                - value
+                - threshold
+            redis_connectivity:
+              type: object
+              description: |
+                Live Redis ping — fires after `ALERT_CONFIRMATIONS` (default 2)
+                consecutive failures, resolves on one success. A null Redis
+                client (cache disabled) counts as ok.
+              properties:
+                state:
+                  type: string
+                  enum: [ok, firing]
+              required:
+                - state
+            gemini_failure:
+              type: object
+              description: |
+                Cached Gemini monitor status — fires after `ALERT_CONFIRMATIONS`
+                (default 2) consecutive failing evaluations, resolves on one ok.
+              properties:
+                state:
+                  type: string
+                  enum: [ok, firing]
+              required:
+                - state
+            tts_failure:
+              type: object
+              description: |
+                Live GCS TTS-cache probe at evaluation time — fires after
+                `ALERT_CONFIRMATIONS` (default 2) consecutive failures, resolves
+                on one success.
+              properties:
+                state:
+                  type: string
+                  enum: [ok, firing]
+              required:
+                - state
+          required:
+            - error_rate
+            - redis_connectivity
+            - gemini_failure
+            - tts_failure
       required:
         - timestamp
         - uptimeSeconds
         - requests
         - latencyMs
         - cache
+        - alerts
 
 paths:
   # ══════════════════════════════════════════════════════════════════

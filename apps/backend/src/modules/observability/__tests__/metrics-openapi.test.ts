@@ -1,8 +1,8 @@
 /**
- * OpenAPI contract test for `GET /v1/metrics` (Epic 33 / Story 33-4): the
- * path matches `ROUTE_PATTERNS.metrics`, declares the metrics bearer auth,
+ * OpenAPI contract test for `GET /v1/metrics` (Epic 33 / Stories 33-4, 33-5):
+ * the path matches `ROUTE_PATTERNS.metrics`, declares the metrics bearer auth,
  * documents 200/401/404, and the response schema mirrors the registry
- * snapshot (the `alerts` block is added in Story 33-5).
+ * snapshot plus the `alerts` block (`AlertService` state).
  */
 import { describe, it, expect } from "vitest";
 import fs from "node:fs";
@@ -56,7 +56,7 @@ describe("OpenAPI GET /v1/metrics (Story 33-4)", () => {
     expect(responseSchema("404")?.$ref).toBe("#/components/schemas/ErrorEnvelope");
   });
 
-  it("mirrors the snapshot shape and omits the 33-5 alerts block", () => {
+  it("mirrors the snapshot shape including the alerts block", () => {
     const schema = spec.components?.schemas?.MetricsResponse;
     expect(schema).toBeDefined();
     expect(schema?.required).toEqual([
@@ -65,8 +65,26 @@ describe("OpenAPI GET /v1/metrics (Story 33-4)", () => {
       "requests",
       "latencyMs",
       "cache",
+      "alerts",
     ]);
-    expect(Object.keys(schema?.properties ?? {})).not.toContain("alerts");
     expect(schema?.properties?.cache?.properties?.redis?.properties?.hitRate?.nullable).toBe(true);
+
+    const alerts = schema?.properties?.alerts;
+    expect(alerts?.required).toEqual([
+      "error_rate",
+      "redis_connectivity",
+      "gemini_failure",
+      "tts_failure",
+    ]);
+    expect(Object.keys(alerts?.properties ?? {})).toEqual([
+      "error_rate",
+      "redis_connectivity",
+      "gemini_failure",
+      "tts_failure",
+    ]);
+    expect(alerts?.properties?.error_rate?.required).toEqual(["state", "value", "threshold"]);
+    expect(alerts?.properties?.redis_connectivity?.required).toEqual(["state"]);
+    expect(alerts?.properties?.gemini_failure?.required).toEqual(["state"]);
+    expect(alerts?.properties?.tts_failure?.required).toEqual(["state"]);
   });
 });

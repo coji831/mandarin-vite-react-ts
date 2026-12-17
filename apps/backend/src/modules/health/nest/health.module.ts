@@ -44,5 +44,8 @@ import { GeminiHealthMonitor } from "../services/gemini-health.monitor.js";
       inject: [GeminiService],
     },
   ],
+  // Exported for the observability alert evaluator (Story 33-5): it reuses the
+  // live redis/ttsCache checks and the cached Gemini status through Nest DI.
+  exports: [HealthService, GeminiHealthMonitor],
 })
 export class HealthModule {}

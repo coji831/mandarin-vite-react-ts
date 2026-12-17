@@ -1,8 +1,10 @@
 /**
- * Wiring test for `ObservabilityModule` (Epic 33 / Story 33-4):
- * the Nest module compiles standalone, provides the metrics controller and
- * the `OBSERVABILITY_CONFIG` provider sourced from `config.observability`,
- * and is mounted in the root `AppModule`.
+ * Wiring test for `ObservabilityModule` (Epic 33 / Stories 33-4, 33-5):
+ * the Nest module compiles standalone, provides the metrics controller, the
+ * `OBSERVABILITY_CONFIG` provider sourced from `config.observability`, and
+ * `AlertService` resolved through the imported `HealthModule` exports
+ * (`HealthService` + `GeminiHealthMonitor`), and is mounted in the root
+ * `AppModule`.
  */
 import { describe, it, expect } from "vitest";
 import fs from "node:fs";
@@ -10,15 +12,27 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Test } from "@nestjs/testing";
 import { ROUTE_PATTERNS } from "@mandarin/shared-constants";
-import { ObservabilityModule } from "../observability.module.js";
-import { MetricsNestController } from "../nest/metrics-nest.controller.js";
-import { OBSERVABILITY_CONFIG, type ObservabilityConfig } from "../observability.config.js";
-import { config } from "../../../shared/config/index.js";
+
+// Hermetic env — set BEFORE the dynamic imports evaluate the module graph
+// (mirrors goal-router.module.test.ts): an empty REDIS_URL keeps the shared
+// CacheFactory in no-op mode so compiling HealthModule makes no connection.
+process.env.REDIS_URL = "";
+process.env.DATABASE_URL = process.env.DATABASE_URL ?? "postgresql://test:test@localhost:5432/test";
+process.env.JWT_SECRET = process.env.JWT_SECRET ?? "test-jwt-secret-for-unit-tests";
+process.env.JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET ?? "test-jwt-refresh-secret";
+
+const { ObservabilityModule } = await import("../observability.module.js");
+const { MetricsNestController } = await import("../nest/metrics-nest.controller.js");
+const { OBSERVABILITY_CONFIG } = await import("../observability.config.js");
+const { AlertService } = await import("../services/alert.service.js");
+const { config } = await import("../../../shared/config/index.js");
+
+type ObservabilityConfig = import("../observability.config.js").ObservabilityConfig;
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-describe("ObservabilityModule wiring (Story 33-4)", () => {
-  it("compiles and wires the metrics controller + config provider", async () => {
+describe("ObservabilityModule wiring (Stories 33-4, 33-5)", () => {
+  it("compiles and wires the metrics controller, config provider and AlertService", async () => {
     const moduleRef = await Test.createTestingModule({
       imports: [ObservabilityModule],
     }).compile();
@@ -27,6 +41,19 @@ describe("ObservabilityModule wiring (Story 33-4)", () => {
       expect(moduleRef.get(MetricsNestController)).toBeInstanceOf(MetricsNestController);
       const settings = moduleRef.get<ObservabilityConfig>(OBSERVABILITY_CONFIG);
       expect(settings).toEqual({ metricsToken: config.observability.metricsToken });
+
+      const alertService = moduleRef.get(AlertService);
+      expect(alertService).toBeInstanceOf(AlertService);
+      expect(alertService.getStatus()).toEqual({
+        error_rate: {
+          state: "ok",
+          value: 0,
+          threshold: config.observability.alertErrorRateThreshold,
+        },
+        redis_connectivity: { state: "ok" },
+        gemini_failure: { state: "ok" },
+        tts_failure: { state: "ok" },
+      });
     } finally {
       await moduleRef.close();
     }

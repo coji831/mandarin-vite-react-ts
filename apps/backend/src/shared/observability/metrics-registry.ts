@@ -18,7 +18,10 @@
  *   - Redis cache hits/misses
  *
  * `snapshot()` returns the `GET /api/v1/metrics` body from the Epic 33 seam
- * contract (the `alerts` block is added in Story 33-5).
+ * contract (the `alerts` block is composed by the metrics controller from
+ * `AlertService` in Story 33-5). `getRequestWindowStats(windowSeconds)` is the
+ * additive window query the alert evaluator uses for a configurable error-rate
+ * window (the snapshot's `errorRate` stays fixed at 300 s per the contract).
  */
 
 /** Finite latency bucket upper bounds in milliseconds (the +Inf bucket is implicit). */
@@ -44,6 +47,13 @@ export interface RecordRequestInput {
   method: string;
   status: number;
   durationMs: number;
+}
+
+export interface RequestWindowStats {
+  /** Total requests recorded in the window (one-minute bucket granularity). */
+  total: number;
+  /** 5xx responses recorded in the window. */
+  errors5xx: number;
 }
 
 export interface MetricsSnapshot {
@@ -225,6 +235,31 @@ export function recordCacheMiss(): void {
   cacheMisses += 1;
 }
 
+/**
+ * Aggregate request / 5xx counts over the last `windowSeconds`, read from the
+ * one-minute ring buffer (Epic 33 / Story 33-5 — backs the configurable
+ * `ALERT_ERROR_RATE_WINDOW_SECONDS` alert window).
+ *
+ * Granularity is one minute: the window spans `ceil(windowSeconds / 60)`
+ * buckets including the current minute, clamped to the 15-bucket ring.
+ */
+export function getRequestWindowStats(windowSeconds: number): RequestWindowStats {
+  const bucketCount = Number.isFinite(windowSeconds)
+    ? Math.min(WINDOW_BUCKET_COUNT, Math.max(1, Math.ceil(windowSeconds / REQUEST_WINDOW_SECONDS)))
+    : ERROR_WINDOW_BUCKETS;
+  const nowMinute = Math.floor(Date.now() / MINUTE_MS);
+  const firstMinute = nowMinute - (bucketCount - 1);
+  let total = 0;
+  let errors5xx = 0;
+  for (const bucket of ring) {
+    if (bucket.minuteStart >= firstMinute && bucket.minuteStart <= nowMinute) {
+      total += bucket.count;
+      errors5xx += bucket.errors5xx;
+    }
+  }
+  return { total, errors5xx };
+}
+
 /** Cheap, allocation-bounded snapshot of the current metrics state. */
 export function snapshot(): MetricsSnapshot {
   const now = Date.now();
@@ -287,6 +322,7 @@ export const metricsRegistry = {
   recordRequest,
   recordCacheHit,
   recordCacheMiss,
+  getRequestWindowStats,
   snapshot,
   reset,
 };
