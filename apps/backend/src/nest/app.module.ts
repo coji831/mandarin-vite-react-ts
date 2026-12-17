@@ -31,6 +31,7 @@ import { CharactersModule } from "../modules/characters/nest/characters.module.j
 import { MnemonicsModule } from "../modules/mnemonics/nest/mnemonics.module.js";
 import { AudioModule } from "../modules/audio/nest/audio.module.js";
 import { HealthModule } from "../modules/health/nest/health.module.js";
+import { ObservabilityModule } from "../modules/observability/observability.module.js";
 import { ReviewModule } from "../modules/review/nest/review.module.js";
 import { ReadersModule } from "../modules/readers/nest/readers.module.js";
 import { QuizModule } from "../modules/quiz/nest/quiz.module.js";
@@ -62,6 +63,11 @@ import { AppExceptionFilter } from "./exception.filter.js";
     // since Story 33-3). No prefix overlap with the above.
     AudioModule,
     HealthModule,
+    // Observability (Epic 33 / Story 33-4): `GET /v1/metrics` bearer-guarded
+    // JSON snapshot (`METRICS_TOKEN`; unset -> 404). Self-contained — no
+    // cross-module imports. Later hosts alerting (33-5) and client-error
+    // capture (33-8). Path /v1/metrics shares no prefix with any other module.
+    ObservabilityModule,
     // Review (GET /v1/review/items + /due-count, POST /v1/review/result) with
     // the calibrated RequireAuthGuard (24-11) — user-scoped SRS state; the
     // repository reads/writes the absorbed additive SrsCardState table. Route

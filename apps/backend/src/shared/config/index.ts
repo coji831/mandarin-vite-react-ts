@@ -113,6 +113,17 @@ function parseGeminiCheckIntervalMs(raw: string | undefined): number {
   return Math.max(GEMINI_CHECK_INTERVAL_MS_MIN, parsed);
 }
 
+/**
+ * Parse `METRICS_TOKEN` (Epic 33 / Story 33-4).
+ * Unset/empty/whitespace → null (the `/metrics` surface stays dark — 404 —
+ * and there is NO default secret, security.md §2). The token is never logged.
+ */
+function parseMetricsToken(raw: string | undefined): string | null {
+  if (raw === undefined) return null;
+  const trimmed = raw.trim();
+  return trimmed === "" ? null : trimmed;
+}
+
 // ── Application config ─────────────────────────────────────────────────────
 
 export const config = {
@@ -151,14 +162,16 @@ export const config = {
     eventTtlMonths: parseActivityTtlMonths(process.env.ACTIVITY_EVENT_TTL_MONTHS),
   },
 
-  // ── Observability (Epic 33 / Stories 33-1, 33-2) ───────────────────────
+  // ── Observability (Epic 33 / Stories 33-1, 33-2, 33-3, 33-4) ───────────
   // Mirror of `LOG_LEVEL` (same validation as the logger, default `info`) and
   // the access-log kill-switch (default true; `"false"` disables the log line,
-  // metrics still record).
+  // metrics still record). `METRICS_TOKEN` has no default — unset/empty keeps
+  // `/api/v1/metrics` dark (404).
   observability: {
     logLevel: parseLogLevel(process.env.LOG_LEVEL).level,
     accessLogEnabled: parseAccessLogEnabled(process.env.ACCESS_LOG_ENABLED),
     geminiCheckIntervalMs: parseGeminiCheckIntervalMs(process.env.GEMINI_CHECK_INTERVAL_MS),
+    metricsToken: parseMetricsToken(process.env.METRICS_TOKEN),
   },
 };
 
