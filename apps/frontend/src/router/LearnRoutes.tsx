@@ -41,6 +41,8 @@ import {
 } from "../pages/learn/foundations";
 import { PhoneticClustersPage } from "../pages/learn/phonetic-clusters/PhoneticClustersPage";
 import { GoalRouterPage } from "../pages/learn/goal-router/GoalRouterPage";
+import { ToneGatePage } from "../pages/learn/tone-gate/ToneGatePage";
+import { SpeakingPage } from "../pages/learn/speaking/SpeakingPage";
 import { ReadersPage } from "../features/readers";
 
 export function LearnRoutes() {
@@ -52,6 +54,10 @@ export function LearnRoutes() {
         <Route path="foundations/reference" element={<FoundationsReferencePage />} />
         {/* Goal router wizard (Epic 30) — reachable by guest and registered; no guard. */}
         <Route path="goal-router" element={<GoalRouterPage />} />
+        {/* Tone-gate wizard (Epic 31 Story 31-8) — unguarded (Q10); no redirect. */}
+        <Route path="tone-gate" element={<ToneGatePage />} />
+        {/* Speaking practice (Epic 31 Story 31-7) — unguarded (A25); format via ?format= */}
+        <Route path="speaking" element={<SpeakingPage />} />
         {/* Future content type placeholders */}
         <Route path="radicals" element={<RadicalsPage />} />
         <Route path="grammar" element={<GrammarPage />} />

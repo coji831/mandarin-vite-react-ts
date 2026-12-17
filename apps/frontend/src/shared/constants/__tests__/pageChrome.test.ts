@@ -60,6 +60,10 @@ describe("resolvePageMode", () => {
     expect(resolvePageMode("/learn/foundations")).toBe("focus"); // Blueprint = wizard
     expect(resolvePageMode("/learn/goal-router")).toBe("focus"); // Goal Router = wizard
     expect(resolveArchetype("/learn/goal-router")).toBe("wizard");
+    expect(resolvePageMode("/learn/tone-gate")).toBe("focus"); // Tone Gate = wizard
+    expect(resolveArchetype("/learn/tone-gate")).toBe("wizard");
+    expect(resolvePageMode("/learn/speaking")).toBe("focus"); // Speaking practice = detail
+    expect(resolveArchetype("/learn/speaking")).toBe("detail");
     expect(resolvePageMode("/learn/readers/p_00001")).toBe("focus"); // reading = detail
   });
 

@@ -12,6 +12,12 @@ export type {
   UseAudioItemPlaybackReturn,
   PlayOptions,
 } from "./useAudioItemPlayback";
+export { usePitchCapture } from "./usePitchCapture";
+export type {
+  PitchCaptureStatus,
+  UsePitchCaptureOptions,
+  UsePitchCaptureReturn,
+} from "./usePitchCapture";
 export { usePinyinCharacterMap } from "./usePinyinCharacterMap";
 export type { UsePinyinCharacterMapReturn } from "./usePinyinCharacterMap";
 export { useSearchParamState, useSearchParamsBatch } from "./useSearchParamState";

@@ -1,6 +1,18 @@
 import "@testing-library/jest-dom";
 import { afterEach, vi } from "vitest";
 import { cleanup } from "@testing-library/react";
+import { Blob as NodeBlob, File as NodeFile } from "node:buffer";
+
+// Node 24 + jsdom realm alignment: jsdom injects its own Blob/File/FormData while the
+// test runtime's Request/Response (undici) is Node-native. A FormData holding a jsdom
+// Blob/File fails undici's multipart parser on POST (the scoring seam tests). Align all
+// three to Node's implementations so multipart serialization works on every Node version.
+const nodeFormData = await new Response("a=1", {
+  headers: { "content-type": "application/x-www-form-urlencoded" },
+}).formData();
+globalThis.Blob = NodeBlob as unknown as typeof Blob;
+globalThis.File = NodeFile as unknown as typeof File;
+globalThis.FormData = nodeFormData.constructor as typeof FormData;
 
 // Comprehensive cleanup after each test (industry standard)
 afterEach(() => {

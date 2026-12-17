@@ -23,8 +23,8 @@ import type { INestApplication } from "@nestjs/common";
 import cookieParser from "cookie-parser";
 import express, { type Express } from "express";
 import swaggerUi from "swagger-ui-express";
-import { config } from "../shared/config/index.js";
 import { swaggerSpec } from "../shared/docs/openapi.js";
+import { corsOptions } from "./cors-options.js";
 import { requestIdMiddleware } from "./request-id.middleware.js";
 import {
   rateLimitAuth,
@@ -33,14 +33,6 @@ import {
   rateLimitReadersByAuth,
   rateLimitWordsByAuth,
 } from "./rate-limit.config.js";
-
-/** CORS — explicit origin allowlist (frontendUrl + local dev ports). */
-const allowedOrigins: string[] = [
-  config.frontendUrl, // Production frontend (from FRONTEND_URL env var)
-  "http://localhost:5173", // Local Vite dev server
-  "http://localhost:5174", // Local Vite dev server (fallback port)
-  "http://localhost:3000", // Alternative local port
-];
 
 /**
  * Apply the NestJS shell's shared middleware / routing configuration to an
@@ -56,39 +48,10 @@ export function configureNestShellApp(app: INestApplication): void {
 
   // CORS — explicit origin allowlist (frontendUrl + localhost:5173/5174/3000
   // + *.vercel.app + *.up.railway.app). Mounted before the body parsers so
-  // error responses also carry CORS headers.
-  app.enableCors({
-    origin: (
-      origin: string | undefined,
-      callback: (err: Error | null, allow?: boolean) => void,
-    ) => {
-      // Allow requests with no origin (mobile apps, Postman, server-to-server)
-      if (!origin) {
-        return callback(null, true);
-      }
-
-      // Check if origin is explicitly whitelisted
-      if (allowedOrigins.includes(origin)) {
-        return callback(null, true);
-      }
-
-      // Allow Vercel preview deployments (*.vercel.app)
-      if (origin.endsWith(".vercel.app")) {
-        return callback(null, true);
-      }
-
-      // Allow Railway preview deployments (*.up.railway.app)
-      if (origin.endsWith(".up.railway.app")) {
-        return callback(null, true);
-      }
-
-      // Reject all other origins
-      callback(null, false);
-    },
-    credentials: true, // Required for cookie-based auth
-    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization"],
-  });
+  // error responses also carry CORS headers. Options live in `cors-options.ts`
+  // so the preflight contract (`Idempotency-Key`) is tested against the real
+  // config.
+  app.enableCors(corsOptions);
 
   // Body parsers after CORS so error responses always include CORS headers —
   // `express.json()` + `express.urlencoded({ extended: true })`. Nest's

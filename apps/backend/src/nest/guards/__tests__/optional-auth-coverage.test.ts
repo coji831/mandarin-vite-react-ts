@@ -178,6 +178,24 @@ const OPTIONAL_AUTH_ROUTES: OptionalAuthRouteRow[] = [
       "ToneGateService.getStatusForRegisteredUser → ToneGatePassRepository.isToneGatePassed (registered branch only); guest branch verifies the cookie with no DB read",
   },
   {
+    verb: "POST",
+    path: "/v1/speaking/attempts",
+    handler: "src/modules/speech-scoring/nest/speaking-attempts-nest.controller.ts#submitAttempt",
+    guestBehaviour:
+      'guest scoring keyed by the signed `toneGateGuest` cookie (`ownerKey: "guest:<guestId>"`, minted when absent) under the 3+3 daily quota — over quota returns `self_check` with 0 scoring calls',
+    reaches:
+      "SpeakingAttemptsService.submitSpeakingAttempt → GuestAttemptBudgetService (ScoringAttemptRepository counted rows) → ScoringIdempotencyService (ToneGateAttempt store) → SpeechScoringService → TONE_SCORER seam",
+  },
+  {
+    verb: "POST",
+    path: "/v1/tone-gate/attempts",
+    handler: "src/modules/tone-gate/nest/tone-gate-attempts-nest.controller.ts#submitAttempt",
+    guestBehaviour:
+      'guest scoring through the 31-4 gate orchestrator keyed by the signed `toneGateGuest` cookie (`ownerKey: "guest:<guestId>"`); 3 scored attempts/day per guest, the 4th returns `self_check` with 0 scoring calls; a guest pass sets the HttpOnly `toneGateToken` cookie (never on in_progress/retry/self_check/error)',
+    reaches:
+      "ToneGateOrchestrator → GuestAttemptBudgetService (ScoringAttemptRepository scored gate attempts) + SpeechScoringService → TONE_SCORER seam; ScoringIdempotencyService → ToneGateAttempt store; ToneGateRepository.markToneGatePassed (registered) + ToneGateTokenService.signToken (guest, on pass)",
+  },
+  {
     verb: "GET",
     path: "/v1/readers/passages",
     handler: "src/modules/readers/nest/readers-nest.controller.ts#listPassages",
@@ -417,20 +435,18 @@ const OPTIONAL_USER_ID_EXCLUSIONS: OptionalUserIdExclusion[] = [
     reason:
       "`MnemonicStoryRecord` interface property — the row shape a repository returns; it sits outside every parameter list, so no call site can supply or drop it",
   },
+  {
+    at: "src/modules/tone-gate/types/index.ts:45",
+    declares: "userId: string | null",
+    reason:
+      "`GateAttemptInput.userId` interface property — the orchestrator input record built by the tone-gate controller (`user:<id>` for a registered caller, `null` for a guest); it sits outside every parameter list, so no call site can supply or drop it",
+  },
 ];
 
 // ── Static scanner ─────────────────────────────────────────────────────────
 
 /** `@Controller("prefix")` / `@Controller()` — supplies the route prefix. */
 const CONTROLLER_AT = /@Controller\s*\(\s*(?:(["'])([^"']*)\1\s*)?\)/g;
-/** A whole decorator text, e.g. `@UseGuards(JwtAuthGuard, OptionalAuthGuard)`. */
-const DECORATOR_SOURCE = /@[A-Za-z_$][\w$]*(?:\s*\((?:[^()]|\([^()]*\))*\))?/.source;
-/**
- * A decorator at an exact offset. Sticky, not line-anchored: decorators may sit
- * on the same line as each other or as the method they decorate, and their
- * arguments may wrap across lines.
- */
-const DECORATOR_AT = new RegExp(DECORATOR_SOURCE, "y");
 /** A route decorator matched against ONE decorator's text (the path is group 3). */
 const ROUTE_DECORATOR = /^@(Get|Post|Put|Patch|Delete)\s*\(\s*(?:(["'])([^"']*)\2\s*)?\)$/;
 /** A method declaration at an exact offset (sticky): decorators → modifiers → name `(`. */
@@ -543,6 +559,34 @@ function skipTrivia(source: string, start: number): number {
 }
 
 /**
+ * Match one decorator at `start` (which must sit on `@`): the identifier plus,
+ * when one follows, its argument list scanned to the matching `)` so arbitrary
+ * nesting (e.g. `@UseInterceptors(FileInterceptor("a", { storage: x }))`) is
+ * captured whole. Returns null when `start` does not point at a decorator.
+ */
+function matchDecoratorAt(source: string, start: number): { text: string; end: number } | null {
+  if (source[start] !== "@") return null;
+  const identifier = /[A-Za-z_$][\w$]*/y;
+  identifier.lastIndex = start + 1;
+  const ident = identifier.exec(source);
+  if (!ident) return null;
+  const identEnd = identifier.lastIndex;
+  const argsStart = skipTrivia(source, identEnd);
+  if (source[argsStart] !== "(") return { text: source.slice(start, identEnd), end: identEnd };
+  let depth = 0;
+  for (let index = argsStart; index < source.length; index += 1) {
+    if (source[index] === "(") depth += 1;
+    else if (source[index] === ")") {
+      depth -= 1;
+      if (depth === 0) {
+        return { text: source.slice(start, index + 1), end: index + 1 };
+      }
+    }
+  }
+  return { text: source.slice(start), end: source.length };
+}
+
+/**
  * Every route handler in a controller SOURCE, with the decorators that precede
  * it. Placement is irrelevant: the walk collects any contiguous run of
  * decorators (same line or stacked, single-line or wrapped arguments) and binds
@@ -562,11 +606,10 @@ function scanControllerSource(source: string, handlerFile: string): DiscoveredRo
   while (cursor < source.length) {
     cursor = skipTrivia(source, cursor);
 
-    DECORATOR_AT.lastIndex = cursor;
-    const decorator = DECORATOR_AT.exec(source);
+    const decorator = matchDecoratorAt(source, cursor);
     if (decorator) {
-      decorators.push(decorator[0]);
-      cursor = DECORATOR_AT.lastIndex;
+      decorators.push(decorator.text);
+      cursor = decorator.end;
       continue;
     }
 
