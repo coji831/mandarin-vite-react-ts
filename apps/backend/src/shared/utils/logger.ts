@@ -164,10 +164,24 @@ class Logger {
   }
 
   /**
-   * Log request completed (access-log event line)
+   * Log request completed (access-log event line).
+   *
+   * Story 33-2 extends the zero-caller method additively: `details.status`
+   * appends the HTTP status to the context and `details.requestId` is lifted
+   * to the top-level `requestId` field (the ALS requestId still wins when both
+   * are present). Calls without `details` keep the original context shape.
    */
-  requestCompleted(method: string, path: string, durationMs: number): void {
-    this.write("info", "HTTP request completed", [], "http_request", { method, path, durationMs });
+  requestCompleted(
+    method: string,
+    path: string,
+    durationMs: number,
+    details?: { status?: number; requestId?: string },
+  ): void {
+    const context: Record<string, unknown> = { method, path };
+    if (details?.status !== undefined) context.status = details.status;
+    context.durationMs = durationMs;
+    if (details?.requestId !== undefined) context.requestId = details.requestId;
+    this.write("info", "HTTP request completed", [], "http_request", context);
   }
 
   private write(

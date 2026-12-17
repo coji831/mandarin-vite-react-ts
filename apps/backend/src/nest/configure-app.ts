@@ -24,6 +24,7 @@ import cookieParser from "cookie-parser";
 import express, { type Express } from "express";
 import swaggerUi from "swagger-ui-express";
 import { swaggerSpec } from "../shared/docs/openapi.js";
+import { accessLogMiddleware } from "./access-log.middleware.js";
 import { corsOptions } from "./cors-options.js";
 import { requestIdMiddleware } from "./request-id.middleware.js";
 import {
@@ -68,6 +69,11 @@ export function configureNestShellApp(app: INestApplication): void {
   // Request ID middleware — req.requestId + X-Request-Id response header
   // (parity with requestIdMiddleware in shared/middleware/errorHandler.ts).
   app.use(requestIdMiddleware);
+
+  // Access log + request metrics (Epic 33 / Story 33-2) — after requestId so
+  // every line carries the requestId, before the rate limiters so 429s are
+  // logged and recorded. Probe/docs paths are excluded inside the middleware.
+  app.use(accessLogMiddleware);
 
   // Rate-limit parity — `words` is mounted path-scoped (60/min user, 20/min
   // guest), `auth` mounts the shared brute-force limiter on `/register` +
