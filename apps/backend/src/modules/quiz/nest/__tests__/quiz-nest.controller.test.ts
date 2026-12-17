@@ -202,7 +202,7 @@ describe("QuizNestController (Story 24-13)", () => {
     it("guest → 200 mock completion (no pass signal, no persistence)", async () => {
       const req = makeReq({ userId: undefined, params: { id: "attempt-1" } });
 
-      const result = await controller.completeQuizAttempt("attempt-1", req);
+      const result = await controller.completeQuizAttempt("attempt-1", undefined, req);
 
       expect(mockQuizService.completeQuizAttempt).not.toHaveBeenCalled();
       expect(result).toEqual({ totalScore: 0, maxScore: 0, passed: false, accuracy: 0 });
@@ -217,11 +217,63 @@ describe("QuizNestController (Story 24-13)", () => {
         accuracy: 0.9,
       });
 
-      const result = await controller.completeQuizAttempt("attempt-1", req);
+      const result = await controller.completeQuizAttempt("attempt-1", {}, req);
 
       expect(mockQuizService.completeQuizAttempt).toHaveBeenCalledWith("attempt-1");
       expect(result).toEqual({ passed: true, totalScore: 9, maxScore: 10, accuracy: 0.9 });
     });
+
+    it("accepts optional responseMs and forwards it to the service (Epic 32 / Story 32-5)", async () => {
+      const req = makeReq({ params: { id: "attempt-1" } });
+      mockQuizService.completeQuizAttempt.mockResolvedValue({
+        passed: true,
+        totalScore: 9,
+        maxScore: 10,
+        accuracy: 0.9,
+      });
+
+      await controller.completeQuizAttempt("attempt-1", { responseMs: 1500 }, req);
+
+      expect(mockQuizService.completeQuizAttempt).toHaveBeenCalledWith("attempt-1", 1500);
+    });
+
+    it("accepts responseMs 0 (non-negative finite)", async () => {
+      const req = makeReq({ params: { id: "attempt-1" } });
+      mockQuizService.completeQuizAttempt.mockResolvedValue({
+        passed: false,
+        totalScore: 0,
+        maxScore: 0,
+        accuracy: 0,
+      });
+
+      await controller.completeQuizAttempt("attempt-1", { responseMs: 0 }, req);
+
+      expect(mockQuizService.completeQuizAttempt).toHaveBeenCalledWith("attempt-1", 0);
+    });
+
+    it.each([-1, Number.NaN, Number.POSITIVE_INFINITY, "500", null])(
+      "rejects invalid responseMs %j with 400 VALIDATION_ERROR and never calls the service",
+      async (responseMs) => {
+        const req = makeReq({ params: { id: "attempt-1" } });
+
+        const err = await controller
+          .completeQuizAttempt("attempt-1", { responseMs } as never, req)
+          .then(
+            () => {
+              throw new Error("expected rejection");
+            },
+            (e: unknown) => e,
+          );
+
+        expect(err).toBeInstanceOf(BadRequestException);
+        expect((err as BadRequestException).getStatus()).toBe(400);
+        expect((err as BadRequestException).getResponse()).toEqual({
+          code: "VALIDATION_ERROR",
+          message: "Failed to validate quiz completion",
+        });
+        expect(mockQuizService.completeQuizAttempt).not.toHaveBeenCalled();
+      },
+    );
   });
 
   describe("getQuizAttempts (GET /v1/quiz/attempts, requireAuth)", () => {
@@ -391,7 +443,7 @@ describe("QuizNestController (Story 24-13)", () => {
           categoryBreakdown: { pinyin: 0, tones: 0, pairs: 0, rules: 0 },
         });
 
-        const result = await controller.completeQuizAttempt("attempt-1", req);
+        const result = await controller.completeQuizAttempt("attempt-1", {}, req);
 
         expect(mockQuizService.completeQuizAttempt).toHaveBeenCalledWith("attempt-1");
         expect(result).toMatchObject({ passed: true, maxScore: 5 });

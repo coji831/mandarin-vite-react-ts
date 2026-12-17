@@ -52,6 +52,21 @@ import { RequireAuthGuard } from "../../../nest/guards/require-auth.guard.js";
 const logger = createLogger("ReviewNestController");
 
 /**
+ * Validate the optional `responseMs` body field (Epic 32 / Story 32-5):
+ * absent is valid; when present it must be a non-negative finite number.
+ */
+function parseOptionalResponseMs(value: unknown): number | undefined {
+  if (value === undefined) return undefined;
+  if (typeof value !== "number" || !Number.isFinite(value) || value < 0) {
+    throw new BadRequestException({
+      code: "VALIDATION_ERROR",
+      message: "Failed to validate review rating",
+    });
+  }
+  return value;
+}
+
+/**
  * NestJS controller for the review module (Story 24-11).
  */
 @Controller("v1/review")
@@ -108,7 +123,7 @@ export class ReviewNestController {
   @HttpCode(200) // Express `res.status(200).json(result)` — Nest's default POST status is 201
   @UseGuards(RequireAuthGuard)
   async recordRating(
-    @Body() body: { itemType?: string; itemId?: string; rating?: string },
+    @Body() body: { itemType?: string; itemId?: string; rating?: string; responseMs?: number },
     @Req() req: Request,
   ): Promise<unknown> {
     const userId = req.userId as string;
@@ -117,16 +132,18 @@ export class ReviewNestController {
     }
 
     const { itemType, itemId, rating } = body ?? {};
+    const responseMs = parseOptionalResponseMs(body?.responseMs);
 
     try {
       // The service validates itemType/itemId/rating at runtime (400
       // MISSING_FIELDS); mirror the Express controller's any-typed `req.body`
-      // pass-through exactly.
-      const result = await this.reviewService.recordRating(userId, {
-        itemType,
-        itemId,
-        rating,
-      } as RatingInput);
+      // pass-through exactly. `responseMs` (Epic 32 / Story 32-5) is optional
+      // and only attached when supplied so existing bodies are unchanged.
+      const ratingInput = { itemType, itemId, rating } as RatingInput;
+      if (responseMs !== undefined) {
+        ratingInput.responseMs = responseMs;
+      }
+      const result = await this.reviewService.recordRating(userId, ratingInput);
       return result;
     } catch (error) {
       if (

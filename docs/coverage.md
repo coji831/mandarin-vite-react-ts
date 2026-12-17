@@ -14,7 +14,7 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 | A1 Frontend Features | 0 | 8 | 10 | 18 | 18 |
 | A2 Frontend Pages | 21 | 0 | 0 | 21 | 23 |
 | A3 Frontend Shared | 0 | 1 | 10 | 11 | 11 |
-| A4 Backend Modules | 17 | 1 | 0 | 18 | 18 |
+| A4 Backend Modules | 17 | 2 | 0 | 19 | 19 |
 | A5 Backend Shared / Infra | 8 | 0 | 0 | 8 | 8 |
 | A6 Packages | 0 | 0 | 3 | 3 | 3 |
 | A7 Content / Data | 0 | 9 | 0 | 9 | 9 |
@@ -98,10 +98,11 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 
 <a id="a4"></a>
 
-## A4 — Backend Modules (18)  ·  score 17/18 documented · 1 partial · 0 undocumented
+## A4 — Backend Modules (19)  ·  score 17/19 documented · 2 partial · 0 undocumented
 
 | Unit | Code | Doc | Status | Debt | Gate |
 | --- | --- | --- | --- | --- | --- |
+| activity | ✅ | apps/backend/docs/design.md | **partial** ⚠️ design.md line + epic docs; no API spec (per-domain or shared openapi.yaml) | — | module-boundaries |
 | audio | ✅ | apps/backend/docs/api/tts.md | documented | — | module-boundaries |
 | auth | ✅ | apps/backend/docs/api/auth.md | documented | — | module-boundaries |
 | characters | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |
@@ -271,29 +272,30 @@ Priority: (1) shipped + `undocumented` → (2) `partial` with declared gaps → 
 | 30 | readers | A1 | apps/frontend/src/features/readers/docs/design.md | — | — |
 | 31 | review | A1 | apps/frontend/src/features/review/docs/design.md | — | — |
 | 32 | components | A3 | apps/frontend/src/shared/components/README.md | — | — |
-| 33 | speech-scoring | A4 | apps/backend/docs/design.md | — | — |
-| 34 | characters | A7 | docs/guides/data/seed-pipeline.md | — | — |
-| 35 | pinyin | A7 | docs/guides/data/seed-pipeline.md | — | — |
-| 36 | radicals | A7 | docs/guides/data/seed-pipeline.md | — | — |
-| 37 | references | A7 | docs/guides/data/seed-pipeline.md | — | — |
-| 38 | seed | A7 | docs/guides/data/seed-pipeline.md | — | — |
-| 39 | strokes | A7 | docs/guides/data/seed-pipeline.md | — | — |
-| 40 | tones | A7 | docs/guides/data/seed-pipeline.md | — | — |
-| 41 | words | A7 | docs/guides/data/seed-pipeline.md | — | — |
-| 42 | manifest.json | A7 | docs/guides/data/seed-pipeline.md | — | — |
-| 43 | terraform/ | A8 | terraform/README.md | — | — |
-| 44 | .github/workflows/ | A8 | docs/guides/operations/infrastructure.md | — | — |
-| 45 | scripts/ | A9 | gate tables (quality-gates skills) | — | — |
-| 46 | tools/ | A9 | — | — | — |
-| 47 | conventions/api-client | A10 | docs/guides/conventions/api-client.md | — | — |
-| 48 | conventions/backend | A10 | docs/guides/conventions/backend.md | — | — |
-| 49 | conventions/data-import-scripts | A10 | docs/guides/conventions/data-import-scripts.md | — | — |
-| 50 | conventions/naming-standards | A10 | docs/guides/conventions/naming-standards.md | — | — |
-| 51 | conventions/security | A10 | docs/guides/conventions/security.md | — | — |
-| 52 | conventions/state-management | A10 | docs/guides/conventions/state-management.md | — | — |
-| 53 | dev-flow-visualization.html | A10 | docs/guides/dev-flow-visualization.html | — | — |
-| 54 | /learn | A2 | docs/guides/design/page-archetypes.md | — | — |
-| 55 | /learn/basic | A2 | — | — | — |
+| 33 | activity | A4 | apps/backend/docs/design.md | — | — |
+| 34 | speech-scoring | A4 | apps/backend/docs/design.md | — | — |
+| 35 | characters | A7 | docs/guides/data/seed-pipeline.md | — | — |
+| 36 | pinyin | A7 | docs/guides/data/seed-pipeline.md | — | — |
+| 37 | radicals | A7 | docs/guides/data/seed-pipeline.md | — | — |
+| 38 | references | A7 | docs/guides/data/seed-pipeline.md | — | — |
+| 39 | seed | A7 | docs/guides/data/seed-pipeline.md | — | — |
+| 40 | strokes | A7 | docs/guides/data/seed-pipeline.md | — | — |
+| 41 | tones | A7 | docs/guides/data/seed-pipeline.md | — | — |
+| 42 | words | A7 | docs/guides/data/seed-pipeline.md | — | — |
+| 43 | manifest.json | A7 | docs/guides/data/seed-pipeline.md | — | — |
+| 44 | terraform/ | A8 | terraform/README.md | — | — |
+| 45 | .github/workflows/ | A8 | docs/guides/operations/infrastructure.md | — | — |
+| 46 | scripts/ | A9 | gate tables (quality-gates skills) | — | — |
+| 47 | tools/ | A9 | — | — | — |
+| 48 | conventions/api-client | A10 | docs/guides/conventions/api-client.md | — | — |
+| 49 | conventions/backend | A10 | docs/guides/conventions/backend.md | — | — |
+| 50 | conventions/data-import-scripts | A10 | docs/guides/conventions/data-import-scripts.md | — | — |
+| 51 | conventions/naming-standards | A10 | docs/guides/conventions/naming-standards.md | — | — |
+| 52 | conventions/security | A10 | docs/guides/conventions/security.md | — | — |
+| 53 | conventions/state-management | A10 | docs/guides/conventions/state-management.md | — | — |
+| 54 | dev-flow-visualization.html | A10 | docs/guides/dev-flow-visualization.html | — | — |
+| 55 | /learn | A2 | docs/guides/design/page-archetypes.md | — | — |
+| 56 | /learn/basic | A2 | — | — | — |
 
 ## Flags
 

@@ -76,6 +76,21 @@ import { RequireAuthGuard } from "../../../nest/guards/require-auth.guard.js";
 const logger = createLogger("QuizNestController");
 
 /**
+ * Validate the optional `responseMs` body field (Epic 32 / Story 32-5):
+ * absent is valid; when present it must be a non-negative finite number.
+ */
+function parseOptionalResponseMs(value: unknown): number | undefined {
+  if (value === undefined) return undefined;
+  if (typeof value !== "number" || !Number.isFinite(value) || value < 0) {
+    throw new BadRequestException({
+      code: "VALIDATION_ERROR",
+      message: "Failed to validate quiz completion",
+    });
+  }
+  return value;
+}
+
+/**
  * Build the AI-feedback prompt — `buildFeedbackPrompt`, byte-for-byte with the
  * previous Express feedback surface.
  */
@@ -209,15 +224,24 @@ export class QuizNestController {
    */
   @Put("attempts/:id/complete")
   @UseGuards(OptionalAuthGuard)
-  async completeQuizAttempt(@Param("id") idParam: string, @Req() req: Request): Promise<unknown> {
+  async completeQuizAttempt(
+    @Param("id") idParam: string,
+    @Body() body: { responseMs?: number } | undefined,
+    @Req() req: Request,
+  ): Promise<unknown> {
     const userId = req.userId;
+    const responseMs = parseOptionalResponseMs(body?.responseMs);
     try {
       if (!userId) {
         // Guest user — return mock completion (no persistence)
         return { totalScore: 0, maxScore: 0, passed: false, accuracy: 0 };
       }
       const id = String(idParam);
-      const result = await this.quizService.completeQuizAttempt(id);
+      // Keep the no-responseMs call shape unchanged; forward it only when given.
+      const result =
+        responseMs === undefined
+          ? await this.quizService.completeQuizAttempt(id)
+          : await this.quizService.completeQuizAttempt(id, responseMs);
       return result;
     } catch (error) {
       logger.error("Error completing quiz attempt", error);

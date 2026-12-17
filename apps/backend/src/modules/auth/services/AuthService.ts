@@ -11,6 +11,8 @@
  */
 
 import type { User, Session } from "@prisma/client";
+import { createLogger } from "../../../shared/utils/logger.js";
+import type { ActivityService } from "../../activity/index.js";
 import type {
   TokenPair,
   AuthResult,
@@ -18,6 +20,8 @@ import type {
   IJwtService,
   IPasswordService,
 } from "../types/auth.js";
+
+const logger = createLogger("AuthService");
 
 /**
  * Repository interface consumed by AuthService.
@@ -36,15 +40,18 @@ export class AuthService {
   private repository: IAuthRepository;
   private jwtService: IJwtService;
   private passwordService: IPasswordService;
+  private activityService: ActivityService;
 
   constructor(
     authRepository: IAuthRepository,
     jwtService: IJwtService,
     passwordService: IPasswordService,
+    activityService: ActivityService,
   ) {
     this.repository = authRepository;
     this.jwtService = jwtService;
     this.passwordService = passwordService;
+    this.activityService = activityService;
   }
 
   /**
@@ -66,6 +73,16 @@ export class AuthService {
     // Hash password and create user
     const passwordHash = await this.passwordService.hashPassword(password);
     const user = await this.repository.createUser({ email, passwordHash, displayName });
+
+    // Epic 32 / Story 32-5: account_registered — synchronous fire-and-forget
+    // after the user row is persisted. Base-only payload (no PII; the timestamp
+    // is the ActivityEvent record's server `createdAt`). A telemetry failure
+    // must never fail registration.
+    try {
+      this.activityService.record(user.id, { type: "account_registered", payload: {} });
+    } catch (err) {
+      logger.warn("Failed to record account_registered activity event", err);
+    }
 
     // Generate tokens
     const tokens = await this.generateTokens(user.id);
