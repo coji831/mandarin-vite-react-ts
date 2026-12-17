@@ -1,7 +1,7 @@
 ---
 purpose: "Story 33-3 — Health split (/api/v1/live, /api/v1/ready, legacy /api/v1/health), low-frequency GeminiHealthMonitor, Railway healthcheckPath repoint"
 status: completed
-last-verified: 2026-12-17
+last-verified: 2026-12-18
 type: story
 ---
 
@@ -71,7 +71,7 @@ that** probes stop billing Gemini and readiness reflects the real dependencies.
   `modules/health/services/{health.service.ts,gemini-health.monitor.ts}` (parallel 2 s redis/DB/GCS
   checks + low-frequency cached Gemini monitor), rewritten
   `modules/health/nest/health-nest.controller.ts` (`/v1/live`, `/v1/ready`, legacy `/v1/health`) +
-  `health.module.ts` (SharedModule + PrismaClient/GCSClient/GeminiService + Redis singleton; no
+  `modules/health/nest/health.module.ts` (SharedModule + PrismaClient/GCSClient/GeminiService + Redis singleton; no
   AudioModule import), additive `logger.event()` for the `gemini_health_check` line, config
   `observability.geminiCheckIntervalMs` + `.env.example` (`GEMINI_CHECK_INTERVAL_MS`,
   `HEALTH_PROBE_EXTERNAL`), `railway.toml` `healthcheckPath = "/api/v1/live"`, `pr-smoke.mjs`

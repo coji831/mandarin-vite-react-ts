@@ -1,13 +1,14 @@
 ---
-purpose: "Epic 33 pack — Observability & Production Hardening: goal, scope, seam contracts, story table, acceptance criteria, deferrals, edge cases, design note, verification-at-close placeholder"
-status: active
-last-verified: 2026-12-17
+purpose: "Epic 33 pack — Observability & Production Hardening: goal, scope, seam contracts, story table, acceptance criteria, deferrals, edge cases, design note, verification record"
+status: completed
+last-verified: 2026-12-18
 type: planning
 ---
 
 # Epic 33: Observability & Production Hardening
 
-**Status:** planned
+**Status:** completed — closed 2026-12-17 on 33-1–33-10 (evidence:
+[verification-artifact-33-10.md](verification-artifact-33-10.md))
 
 **Binding text:** [`docs/planning/epics/epic-33.md`](../../planning/epics/epic-33.md) (wins on conflict;
 its BR pre-answers and the owner-only Q1 default — confirm — are adopted below). Consumers: Epic 34
@@ -234,43 +235,43 @@ excludes `/api/v1/live`, `/api/v1/ready`, `/api/v1/health`, `/api-docs*`, `/favi
 One commit per story, scope token `story-33-M`. The pack lands as one commit
 (`docs(epic-33): add epic-33 story pack`).
 
-| #     | Story                                                                                    | Status  | Commit |
-| ----- | ---------------------------------------------------------------------------------------- | ------- | ------ |
-| 33-1  | Structured JSON logger, request context, route constants                                 | planned | —      |
-| 33-2  | Access-log middleware + in-process metrics registry                                      | planned | —      |
-| 33-3  | Health split (`/live`, `/ready`, legacy `/health`), Gemini interval check, Railway probe | planned | —      |
-| 33-4  | Metrics endpoint (`/api/v1/metrics`) + Redis cache hit/miss counters                     | planned | —      |
-| 33-5  | Alerting (`AlertService`) on error-rate, Redis, Gemini/TTS failure                       | planned | —      |
-| 33-6  | Frontend requestId propagation + root ErrorBoundary + global PII-safe error capture      | planned | —      |
-| 33-7  | Consent banner surface (shared presentational component + host wiring)                   | planned | —      |
-| 33-8  | Backend client-error capture endpoint (`POST /api/v1/client-errors`)                     | planned | —      |
-| 33-9  | Console hygiene + operations/API docs truth pass                                         | planned | —      |
-| 33-10 | Verification artifact & close                                                            | planned | —      |
+| #     | Story                                                                                    | Status    | Commit |
+| ----- | ---------------------------------------------------------------------------------------- | --------- | ------ |
+| 33-1  | Structured JSON logger, request context, route constants                                 | completed | —      |
+| 33-2  | Access-log middleware + in-process metrics registry                                      | completed | —      |
+| 33-3  | Health split (`/live`, `/ready`, legacy `/health`), Gemini interval check, Railway probe | completed | —      |
+| 33-4  | Metrics endpoint (`/api/v1/metrics`) + Redis cache hit/miss counters                     | completed | —      |
+| 33-5  | Alerting (`AlertService`) on error-rate, Redis, Gemini/TTS failure                       | completed | —      |
+| 33-6  | Frontend requestId propagation + root ErrorBoundary + global PII-safe error capture      | completed | —      |
+| 33-7  | Consent banner surface (shared presentational component + host wiring)                   | completed | —      |
+| 33-8  | Backend client-error capture endpoint (`POST /api/v1/client-errors`)                     | completed | —      |
+| 33-9  | Console hygiene + operations/API docs truth pass                                         | completed | —      |
+| 33-10 | Verification artifact & close                                                            | completed | —      |
 
 ## Acceptance criteria
 
-- [ ] **AC1** BE: all logs structured JSON with level + requestId/traceId; access-log middleware
+- [x] **AC1** BE: all logs structured JSON with level + requestId/traceId; access-log middleware
       records method/path/status/duration/requestId. _Verify: 33-1 (logger JSON/level/redaction, ALS
       request context, `X-Request-Id` validation), 33-2 (access-log fields, exclusions, metrics
       recording), 33-9 (no `console.*` scan)._
-- [ ] **AC2** BE: `/live` (no deps) vs `/ready` (deps) split; health no longer bills Gemini per
+- [x] **AC2** BE: `/live` (no deps) vs `/ready` (deps) split; health no longer bills Gemini per
       probe. **OI-10 resolution:** `/api/v1/live` = process-alive only, no deps/Gemini/TTS;
       `/api/v1/ready` = Redis ping + Prisma/DB + TTS cache path; Gemini moves to a low-frequency
       non-polled check (`GeminiHealthMonitor`); `/api/v1/health` stays a legacy alias and
       `apps/backend/railway.toml` `healthcheckPath` repoints to `/api/v1/live`. _Verify: 33-3
       (`/live` 200, `/ready` 200/503 matrix, cached Gemini + no Gemini call on any probe path,
       legacy 5-key parity, `railway.toml` line, `pr-smoke` assert)._
-- [ ] **AC3** FE: global ErrorBoundary renders a fallback + captures consent-gated, PII-safe client
+- [x] **AC3** FE: global ErrorBoundary renders a fallback + captures consent-gated, PII-safe client
       errors (`window.onerror`/`unhandledrejection`) with requestId. _Verify: 33-6 (fallback +
       `headingLevel="h1"`, consent default-deny incl. storage-blocked, strict scrubbed payload, no
       stack, `X-Request-Id` send/read), 33-7 (banner surface + `AppLayout` host), 33-8 (endpoint
       202 + one `client_error` line with requestId, 400 strict schema, rate-limit)._
-- [ ] **AC4** BE: metrics endpoint exposes request rate/errors/latency + Redis hit-rate; alerting
+- [x] **AC4** BE: metrics endpoint exposes request rate/errors/latency + Redis hit-rate; alerting
       wired on error-rate + Redis connectivity + Gemini/TTS failure. **Scope note:** cost-per-feature
       metrics and AI-cost alerting are Epic 34's (S-02, 2026-12-16). _Verify: 33-4 (`/metrics` auth
       matrix 404/401/200, response shape, cache hit/miss counters + added `cacheMiss` log), 33-5
       (alert transition tests, min-sample guard, 2-strike confirm, `alerts` block in snapshot)._
-- [ ] Close: Tier 1 + Tier 2 (both apps), verification artifact confirming the log/health/metrics
+- [x] Close: Tier 1 + Tier 2 (both apps), verification artifact confirming the log/health/metrics
       evidence, operations docs updated (`deployment.md`, `caching-patterns.md`) and
       `apps/backend/railway.toml` `healthcheckPath` repointed to the liveness route. _Verify: 33-9,
       33-10._
@@ -332,26 +333,141 @@ One commit per story, scope token `story-33-M`. The pack lands as one commit
 
 ## Verification (at close)
 
-Placeholder — results are filled from measured runs in 33-10
-(`docs/epics/epic-33/verification-artifact-33-10.md`).
+Measured 2026-12-18 on `epic-33-observability-hardening` at pre-close HEAD `3b659ced` + the close
+commit on `epic-33-observability-hardening` (PR #80 HEAD), after the code-review fixes were folded —
+the full evidence table is
+[`verification-artifact-33-10.md`](verification-artifact-33-10.md).
 
-| Gate   | Command                                                 | Result       |
-| ------ | ------------------------------------------------------- | ------------ |
-| Tier 1 | `npm run format:check`                                  | TBD at close |
-| Tier 1 | `npm run lint`                                          | TBD at close |
-| Tier 1 | `npm run lint:css --workspace=@mandarin/frontend`       | TBD at close |
-| Tier 1 | `npm run build`                                         | TBD at close |
-| Tier 1 | `npm test`                                              | TBD at close |
-| Tier 1 | `npm run check:commit-message`                          | TBD at close |
-| Tier 2 | `npm run test:full`                                     | TBD at close |
-| Tier 2 | `npm run test-storybook --workspace=@mandarin/frontend` | TBD at close |
-| Tier 2 | `npm run check:registry-stories`                        | TBD at close |
-| Tier 2 | `npm run check:module-boundaries`                       | TBD at close |
-| Tier 2 | `npm run check:page-inventory`                          | TBD at close |
-| Tier 2 | `npm run design:lint`                                   | TBD at close |
-| Tier 2 | `npm run typecheck --workspace=@mandarin/backend`       | TBD at close |
-| Tier 2 | `npm run check:doc-links`                               | TBD at close |
-| Tier 2 | `npm run epic:close -- --check --epic 33`               | TBD at close |
+| Gate   | Command                                                                                                                     | Result                                                                                                                                                     |
+| ------ | --------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tier 1 | `npm run format:check:changed`                                                                                              | PASS (exit 0 — every changed file formatted)                                                                                                               |
+| Tier 1 | `npm run lint`                                                                                                              | PASS (exit 0 — frontend 0 errors / 30 pre-existing warnings; backend clean)                                                                                |
+| Tier 1 | `npm run lint:css --workspace=@mandarin/frontend`                                                                           | PASS (exit 0 — 0 errors / 6 pre-existing warnings in `SandhiDrill.css`)                                                                                    |
+| Tier 1 | `npm run build`                                                                                                             | PASS (exit 0 — backend tsc + shared-utils tsc + frontend built)                                                                                            |
+| Tier 1 | `npm test`                                                                                                                  | PASS (exit 0 — changed scope: backend 1 file / 8 tests, frontend 9 files / 74 tests, shared-constants 6 files / 44 tests, shared-utils 3 files / 82 tests) |
+| Tier 1 | `npm run check:commit-message`                                                                                              | PASS (`commit messages: 11 checked · 0 findings · 2 warnings`)                                                                                             |
+| Tier 2 | `npm run test:full`                                                                                                         | PASS (exit 0 — backend 131 files / 1400 tests; frontend 189 files / 1451 tests)                                                                            |
+| Tier 2 | `npm run test-storybook --workspace=@mandarin/frontend`                                                                     | PASS (43 files / 168 tests)                                                                                                                                |
+| Tier 2 | `npm run check:registry-stories`                                                                                            | PASS (`All 42 shared component(s) PASS the storybook contract`)                                                                                            |
+| Tier 2 | `npm run check:module-boundaries`                                                                                           | PASS (0 violations, naming guard clean)                                                                                                                    |
+| Tier 2 | `npm run check:page-inventory`                                                                                              | PASS (`23 entries (21 conforms, 2 diverges)`)                                                                                                              |
+| Tier 2 | `npm run design:lint`                                                                                                       | PASS (`0 errors, 0 warnings, 0 infos`)                                                                                                                     |
+| Tier 2 | `npm run typecheck --workspace=@mandarin/backend`                                                                           | PASS (exit 0)                                                                                                                                              |
+| Tier 2 | Gate 11 — frontend-audit                                                                                                    | PASS (Parts 1–4; 3 LOW findings — F1/F2 fixed in this close commit, F3 advisory note below)                                                                |
+| Tier 2 | Gate 12 — backend-audit                                                                                                     | PASS after fixes (rules 1–8 PASS; rule 9 doc-truth FAIL on 3 findings → fixed in this close commit)                                                        |
+| Tier 2 | `npm run check:doc-links`                                                                                                   | PASS (`127 current · 127 baseline · 0 new · 0 stale · 757 scanned · ok`)                                                                                   |
+| Tier 2 | `npm run check:design-parity`                                                                                               | PASS (45 token/var pairs)                                                                                                                                  |
+| Tier 2 | `npm run check:spine-parity`                                                                                                | PASS (91 canonical, 2 override, 48 domain)                                                                                                                 |
+| Tier 2 | `npm run check:class-catalog`                                                                                               | PASS (160 classes)                                                                                                                                         |
+| Tier 2 | `npm run check:load`                                                                                                        | PASS (always-on 17,722 B; worst path 37,031 B)                                                                                                             |
+| Tier 2 | `npm run check:solar-parity`                                                                                                | PASS (25/25 gate coverage)                                                                                                                                 |
+| Tier 2 | `npm run check:closure`                                                                                                     | PASS (0 genuinely dangling)                                                                                                                                |
+| Tier 2 | `npm run check:dead-css`                                                                                                    | PASS (695 classes defined, 0 missing)                                                                                                                      |
+| Tier 2 | `npm run validate:grammar-content` / `validate:chengyu-content`                                                             | PASS (21 grammar patterns, 55 idioms)                                                                                                                      |
+| Tier 2 | `npm run generate:system-map` → `npm run check:system-map`                                                                  | PASS after regeneration (`docs/README.md` + `docs/coverage.md` match sources; design.md 20/20 modules)                                                     |
+| Tier 2 | `npm run epic:close -- --check --epic 33`                                                                                   | PASS (0 findings)                                                                                                                                          |
+| Tier 2 | `cd apps/backend && npx vitest run src/modules/goal-router/__tests__/goal-router-openapi.test.ts src/modules/observability` | PASS — 7 files / 81 tests (re-measured 2026-12-18)                                                                                                         |
+| Tier 2 | `cd apps/frontend && npx vitest run src/shared/layouts src/shared/errors --project='!storybook'`                            | PASS — 6 files / 48 tests                                                                                                                                  |
+
+### Close notes — truth-check & surface table
+
+**Audit fixes landed in this close commit:**
+
+- **Gate 11 — frontend-audit (Parts 1–4 PASS; 3 LOW findings):** F1 `setConsentStatus` now returns
+  boolean success (`errorCaptureConsent.ts`) and `AppLayout.tsx` sets the effective state on Allow
+  (write throw/silent drop → `denied`), with tests in `errorCaptureConsent.test.ts` +
+  `AppLayout.test.tsx`; F2 resolved by the code-review fix below — the code reviewer flagged
+  `withAppLayoutBeforeEach` and the seeded `withAppLayout` decorator as dead (zero consumers), so
+  `.storybook/decorators/{withAppLayout.tsx,index.ts}` were restored byte-identical to
+  `origin/main` (no seed side effect, no unused helper) and `AppLayout.stories.tsx` keeps its own
+  local `beforeEach` seed; F3 DESIGN.md registry-row advisory recorded below.
+- **Gate 12 — backend-audit (rules 1–8 PASS; rule 9 doc-truth FAIL → PASS after fixes):**
+  `apps/backend/src/shared/docs/openapi.yaml` header 19 → 20 modules with `activity` added, pinned by
+  `goal-router-openapi.test.ts` ("20 backend modules" + `activity`); `docs/architecture.md`
+  "Current modules (18)" → 20 (`activity`, `observability`) plus the state-pattern lines corrected
+  to the measured Zustand + `AuthContext` shape (root `README.md` state line matched);
+  `apps/backend/docs/api/env.md` + `docs/guides/getting-started/environment-setup.md` list the 10
+  Epic 33 env vars; `story-33-9.md` notes updated — its 33-9 findings were fixed in this close.
+- **System map:** `npm run generate:system-map` regenerated `docs/README.md` + `docs/coverage.md`
+  (`apps/backend/docs/design.md` declares 20/20 modules; `observability` added to `covers:` + the
+  module tree).
+- **Coverage truth-check (code-review fix, folded in the same commit set):** the system-map generator
+  now attributes the observability OpenAPI docs (`/v1/metrics`, `/v1/client-errors`) to the
+  `observability` module via `OPENAPI_MODULE_SLUG_ALIASES` in `scripts/generate-system-map.mjs`, so
+  the regenerated `docs/coverage.md` row reads
+  `| observability | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |`
+  (no longer "no API spec").
+
+**Code-review fixes folded (2026-12-18):** the code reviewer rejected the close with 8 findings
+(2 MEDIUM + 6 LOW); all were fixed and folded into their story commits via autosquash (story SHAs
+`d2b493c7` … `3b659ced` + the close commit on top; tree identical after the rewrite, 0 conflicts).
+Re-measured at the close commit on `epic-33-observability-hardening` (PR #80 HEAD): backend
+`test:full` 131 files / **1400 tests** (+3 logger tests).
+
+- **MEDIUM — invalid `LOG_LEVEL` emitted plain-text stderr:** `apps/backend/src/shared/utils/logger.ts`
+  now writes a JSON `warn` record (`service: "Logger"`, value capped at 64 chars and JSON-escaped
+  — no log injection, `fallback: "info"`) and falls back to `info`; 3 new tests in
+  `logger.test.ts` (structured record, newline escaping, 64-char cap).
+- **MEDIUM — `docs/coverage.md` claimed `observability` had no API spec:** fixed via
+  `OPENAPI_MODULE_SLUG_ALIASES` (`metrics`/`client-errors` → `observability`) in
+  `scripts/generate-system-map.mjs` and a regenerated coverage row (see Coverage truth-check above).
+- **LOW — unused exports de-exported:** `STATUS_CLASSES` (`metrics-registry.ts`), `LOG_LEVELS`
+  (`log-level.ts`), `ClientErrorSource` (`client-errors.schema.ts`), `extractBearerToken`
+  (`metrics-nest.controller.ts`); status-class counts now derive from `STATUS_CLASSES`.
+- **LOW — `POST /v1/client-errors` 429 schema mismatch:** `openapi.yaml` documents `RateLimitError`
+  `{ error, code }` matching the limiter body; `client-errors-openapi.test.ts` updated (5 tests).
+- **LOW — `ClientErrorPayload` was an `interface`:** changed to a `type` in
+  `apps/frontend/src/shared/errors/clientErrorCapture.ts`.
+- **LOW — dead `withAppLayoutBeforeEach` helper:** dropped;
+  `.storybook/decorators/{withAppLayout.tsx,index.ts}` restored byte-identical to `origin/main`;
+  `AppLayout.stories.tsx` keeps its own local `beforeEach` seed.
+- **LOW — artifact path typo (`story-33-3.md`):** `health.module.ts` →
+  `modules/health/nest/health.module.ts`.
+- **LOW — artifact path typo (`verification-artifact-33-10.md`, Story 33-5 row):**
+  `observability-alerts.test.ts` → `apps/backend/src/shared/config/__tests__/observability-alerts.test.ts`.
+
+**Surface table (re-opened by name):**
+
+- `docs/architecture.md` — modules list 18 → 20 fixed; state pattern corrected; health/metrics
+  claims verified (33-9). Verified current.
+- `README.md` — state-pattern line corrected to Zustand; Useful Commands diffed against
+  `package.json` (all present); endpoints/tech-stack claims verified. Verified current.
+- `apps/frontend/README.md` — features and endpoints re-read; no count claim; its linked
+  state-management guide (`docs/guides/conventions/state-management.md`) is stale — open item below.
+  Verified current for its own claims.
+- `apps/backend/README.md` — endpoint table is a selected subset; `/api/v1/health` row still true;
+  no module count asserted. Verified current.
+- `docs/knowledge-base/` — re-opened; no Epic 33 article required (the durable practice lives in the
+  operations guides below; no >3h struggle extract). Verified current.
+- `docs/guides/` — `operations/deployment.md`, `operations/caching-patterns.md`,
+  `operations/secret-inventory.md`, `operations/env-isolation.md` verified current from 33-9;
+  `getting-started/environment-setup.md` updated in this close (10 Epic 33 vars + the stale
+  `/api/v1/health` `.cache` example → `{ "redis": { "connected": true } }`); `design/spine-usage.md`
+  updated in 33-7.
+- `docs/coverage.md` + `docs/README.md` — regenerated from the leaves via the system map.
+- Epic + story docs — closed: this README (status completed, ACs ticked, Verification table),
+  `story-33-1.md` … `story-33-10.md` all `completed` with ticked ACs; `story-33-9.md` limitations
+  amended to record the 33-10 fixes; planning epic `epic-status: completed` + close banner;
+  `epics-25-49.md` row 33 completed + dated.
+- `.github/` — only `.github/component-registry.json` changed during the epic (`ErrorScreen` states
+  `error, edge`; `ErrorCaptureConsentBanner` + `Alert` rows) — registry counts match
+  `check:registry-stories` (49 entries · 42 shared family). No `.github/` rule file changed.
+
+**Open-item notes:**
+
+- **(a) Carry-forward — Epic 32's scheduled retention trigger:** Epic 32's deferred "Scheduled
+  retention trigger (cron/ops runner) → epic 33" is NOT in the binding Epic 33 scope (no story or AC
+  owns it). Recorded as a truth-check / carry-forward note; the receiver is **Epic 34** (its file
+  was not edited here — `epic-34.md` is a binding consumer epic).
+- **(b) `METRICS_TOKEN` provisioning:** an ops step — the surface stays 404 by design until the
+  token is set in the Railway environment (no default secret).
+- **(c) F3 — DESIGN.md advisory:** `DESIGN.md` omits the `ErrorCaptureConsentBanner` / `Alert`
+  registry rows; `component-registry.json` + `docs/guides/design/spine-usage.md` are the truth and
+  DESIGN.md already omits other registry rows (pre-existing pattern) — recorded, no edit.
+- **(d) Stale guides flagged (not fixed):** `docs/guides/conventions/state-management.md` and
+  `docs/guides/setup/frontend-development.md` still describe Context + `useReducer` and a
+  `src/context/` layout that no longer exists (measured: Zustand stores + `AuthContext` only).
+  Larger guide rewrites — left for a follow-up docs pass rather than this close.
 
 ## Design note (UI epics only)
 

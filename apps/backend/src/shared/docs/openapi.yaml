@@ -7,7 +7,7 @@ info:
     conversation generation. All endpoints are versioned under /api/v1.
 
     This reference documents the full NestJS 11 route surface: 63 route paths
-    across the 19 backend modules (audio, auth, characters, chengyu,
+    across the 20 backend modules (activity, audio, auth, characters, chengyu,
     foundations, goal-router, grammar, health, mnemonics, observability,
     phonetic-clusters, progression, quiz, radicals, readers, review,
     speech-scoring, tone-gate, words — pinyin lives under foundations).

@@ -74,9 +74,12 @@ shipped observability spine and the docs say the same thing.
   `shared/config/index.ts` — all 10 Epic 33 env vars present with matching default/comment (no edit
   needed).
 - Not done / limitations: closing records (`epic-33.md` `epic-status: completed`, planning index row,
-  verification artifact) land in 33-10. Stale claims flagged out of scope and left unchanged:
-  `docs/architecture.md` "Current modules (18)" (measured 20 under `apps/backend/src/modules/`);
-  `apps/backend/src/shared/docs/openapi.yaml` header says "19 backend modules" (measured 20 — it
-  omits `activity`); `apps/backend/docs/api/env.md` and
-  `docs/guides/getting-started/environment-setup.md` do not list the Epic 33 env vars. Frontend
-  `console.*` (`useAutoSaveProgress.ts`) is out of scope per the story rules.
+  verification artifact) land in 33-10. Stale claims flagged out of scope in this story and fixed in
+  the 33-10 close commit: `docs/architecture.md` "Current modules (18)" (measured 20 under
+  `apps/backend/src/modules/` — corrected to 20, adding `activity` and `observability`);
+  `apps/backend/src/shared/docs/openapi.yaml` header said "19 backend modules" (measured 20 — it
+  omitted `activity`; corrected to 20 with the `activity` + `goal-router-openapi.test.ts` pin
+  updated); `apps/backend/docs/api/env.md` and
+  `docs/guides/getting-started/environment-setup.md` did not list the Epic 33 env vars (10 vars
+  added to each). Frontend `console.*` (`useAutoSaveProgress.ts`) is out of scope per the story
+  rules.

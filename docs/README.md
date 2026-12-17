@@ -55,7 +55,7 @@ The per-class status vocabulary lives in
 **Last Updated:** December 15, 2026
 
 <!-- system-map:generated -->
-<!-- generated 2026-12-17 by scripts/generate-system-map.mjs — DO NOT EDIT; run `npm run generate:system-map` -->
+<!-- generated 2026-12-18 by scripts/generate-system-map.mjs — DO NOT EDIT; run `npm run generate:system-map` -->
 
 ## The tree
 
@@ -191,7 +191,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | Purpose | Status | Link |
 | --- | --- | --- |
 | Comprehensive setup and workflow documentation for the PinyinPal project | **review** | [docs/guides/getting-started/README.md](guides/getting-started/README.md) |
-| Single source of truth for all environment variables used by the system | **review** | [docs/guides/getting-started/environment-setup.md](guides/getting-started/environment-setup.md) |
+| Single source of truth for all environment variables used by the system | active | [docs/guides/getting-started/environment-setup.md](guides/getting-started/environment-setup.md) |
 | High-level overview of the monorepo structure, tech stack, and development workflow | active | [docs/guides/getting-started/project-overview.md](guides/getting-started/project-overview.md) |
 | Get the frontend running in 5 minutes | **review** | [docs/guides/getting-started/quickstart.md](guides/getting-started/quickstart.md) |
 
@@ -211,11 +211,11 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 
 | Purpose | Status | Link |
 | --- | --- | --- |
-| Application-specific Redis caching patterns, key strategies, monitoring, and performance tuning | **review** | [docs/guides/operations/caching-patterns.md](guides/operations/caching-patterns.md) |
-| Step-by-step guide to deploy or add a new deployment environment | **review** | [docs/guides/operations/deployment.md](guides/operations/deployment.md) |
-| Env-isolation verification — separated-vs-shared matrix, R1–R6 risks, and the 7 owner verification items for the Epic 24 release | **review** | [docs/guides/operations/env-isolation.md](guides/operations/env-isolation.md) |
+| Application-specific Redis caching patterns, key strategies, monitoring, and performance tuning | active | [docs/guides/operations/caching-patterns.md](guides/operations/caching-patterns.md) |
+| Step-by-step guide to deploy or add a new deployment environment | active | [docs/guides/operations/deployment.md](guides/operations/deployment.md) |
+| Env-isolation verification — separated-vs-shared matrix, R1–R6 risks, and the 7 owner verification items for the Epic 24 release | active | [docs/guides/operations/env-isolation.md](guides/operations/env-isolation.md) |
 | How the system's infrastructure services work together — dependencies, data flow, and ops tasks | **review** | [docs/guides/operations/infrastructure.md](guides/operations/infrastructure.md) |
-| Canonical secrets/resources ledger — one logical credential traced across GitHub, Railway, Vercel, GCP, Neon, Upstash, and local surfaces (store map, master registry, fixed identifiers, aliases/fan-out, dead names, refresh cadence) | **review** | [docs/guides/operations/secret-inventory.md](guides/operations/secret-inventory.md) |
+| Canonical secrets/resources ledger — one logical credential traced across GitHub, Railway, Vercel, GCP, Neon, Upstash, and local surfaces (store map, master registry, fixed identifiers, aliases/fan-out, dead names, refresh cadence) | active | [docs/guides/operations/secret-inventory.md](guides/operations/secret-inventory.md) |
 | Production + preview secrets/keys rotation — GitHub secrets/vars master table, T+0 rotation decisions, fixed identifiers, and rotation ordering | **review** | [docs/guides/operations/secret-rotation.md](guides/operations/secret-rotation.md) |
 | Runbook for Terraform state-loss recovery now that state is remote (GCS gs://pinyin-pal-tfstate, versioned) — restore state from the bucket (Path A) or reconstruct by import (Path B), with the plan guard and post-apply GCP_PREVIEW_SA_KEY steps | **review** | [docs/guides/operations/terraform-state-recovery.md](guides/operations/terraform-state-recovery.md) |
 | Common development, deployment, and integration issues and how to resolve them | **review** | [docs/guides/operations/troubleshooting.md](guides/operations/troubleshooting.md) |
@@ -371,9 +371,9 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | AI feedback endpoints — Gemini-based error explanations with Redis caching | **review** | [apps/backend/docs/api/ai-feedback.md](../apps/backend/docs/api/ai-feedback.md) |
 | Authentication endpoints — register/login at /api/v1/auth | **review** | [apps/backend/docs/api/auth.md](../apps/backend/docs/api/auth.md) |
 | Redis-based caching strategy — reduce external API calls and improve response times | **review** | [apps/backend/docs/api/caching.md](../apps/backend/docs/api/caching.md) |
-| Environment variables — required (fail-fast) and optional | **review** | [apps/backend/docs/api/env.md](../apps/backend/docs/api/env.md) |
+| Environment variables — required (fail-fast) and optional | active | [apps/backend/docs/api/env.md](../apps/backend/docs/api/env.md) |
 | Error response format — the unified error structure | **review** | [apps/backend/docs/api/errors.md](../apps/backend/docs/api/errors.md) |
-| Health check endpoint — /api/v1/health with Redis status | **review** | [apps/backend/docs/api/health.md](../apps/backend/docs/api/health.md) |
+| Health endpoints — /api/v1/live (liveness), /api/v1/ready (dependency readiness), and the legacy /api/v1/health alias | active | [apps/backend/docs/api/health.md](../apps/backend/docs/api/health.md) |
 | TTS endpoints — POST /v1/tts | **review** | [apps/backend/docs/api/tts.md](../apps/backend/docs/api/tts.md) |
 | Backend modulith architecture — modules, shared infrastructure, layer responsibilities | active | [apps/backend/docs/design.md](../apps/backend/docs/design.md) |
 
@@ -478,8 +478,8 @@ Full-system documentation coverage per area. Detail + doc-debt queue live in the
 | --- | --- | --- | --- | --- | --- |
 | A1 Frontend Features | 0 | 8 | 10 | 18 | [coverage.md](coverage.md#a1) |
 | A2 Frontend Pages | 21 | 0 | 0 | 21 | [coverage.md](coverage.md#a2) |
-| A3 Frontend Shared | 0 | 1 | 10 | 11 | [coverage.md](coverage.md#a3) |
-| A4 Backend Modules | 17 | 2 | 0 | 19 | [coverage.md](coverage.md#a4) |
+| A3 Frontend Shared | 0 | 1 | 11 | 12 | [coverage.md](coverage.md#a3) |
+| A4 Backend Modules | 18 | 2 | 0 | 20 | [coverage.md](coverage.md#a4) |
 | A5 Backend Shared / Infra | 8 | 0 | 0 | 8 | [coverage.md](coverage.md#a5) |
 | A6 Packages | 0 | 0 | 3 | 3 | [coverage.md](coverage.md#a6) |
 | A7 Content / Data | 0 | 9 | 0 | 9 | [coverage.md](coverage.md#a7) |
@@ -489,7 +489,7 @@ Full-system documentation coverage per area. Detail + doc-debt queue live in the
 
 ## Flags
 
-- ⚠️ shared/components/README.md lists 7 of 40 shared components — stale
+- ⚠️ shared/components/README.md lists 7 of 42 shared components — stale
 - ⚠️ A1 auth: review (2026-07-20 > 6 weeks)
 - ⚠️ A1 character-hub: review (2026-07-22 > 6 weeks)
 - ⚠️ A1 dashboard: review (2026-08-18 > 6 weeks)
