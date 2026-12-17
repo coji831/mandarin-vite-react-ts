@@ -1,13 +1,15 @@
 ---
 purpose: "ActivityEvent Substrate"
 status: ratified
-last-verified: 2026-12-16
+last-verified: 2026-12-17
 type: planning
-epic-status: planned
+epic-status: completed
 dependencies: [25, 27]
 ---
 
 # Epic 32 — ActivityEvent Substrate _(Phase D substrate)_
+
+> **Closed 2026-12-17 (32-1–32-7).** All six ACs, the carried 27-1 AC4 scratch-DB reversal and the Tier 1 + Tier 2 close evidence are recorded in the epic pack's verification artifact.
 
 **Goal:** Land the append-only event log — the learning-behavior + AI/analytics truth spine — with retention, taxonomy, conversation events, and sample capture.
 

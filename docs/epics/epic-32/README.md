@@ -1,13 +1,14 @@
 ---
 purpose: "Epic 32 pack — ActivityEvent Substrate: goal, scope, seam contracts, story table, acceptance criteria, deferrals, edge cases, verification-at-close placeholder"
-status: active
+status: completed
 last-verified: 2026-12-17
 type: planning
 ---
 
 # Epic 32: ActivityEvent Substrate
 
-**Status:** planned
+**Status:** completed — closed 2026-12-17 on 32-1–32-7 (evidence:
+[`verification-artifact-32-7.md`](verification-artifact-32-7.md))
 
 **Binding text:** [`docs/planning/epics/epic-32.md`](../../planning/epics/epic-32.md) (wins on conflict;
 its BR pre-answers and the owner-only default — 24-month TTL hard delete — are adopted below).
@@ -143,35 +144,35 @@ One commit per story; scope token `story-32-M` (`feat(story-32-M): …`; docs-on
 | 32-4 | Retention: partition ensure, TTL config (`ACTIVITY_EVENT_TTL_MONTHS`), retention service    | completed | —      |
 | 32-5 | Closed-epic surface wiring + optional `responseMs` on review/quiz bodies                    | completed | —      |
 | 32-6 | Taxonomy-only member schemas + fixtures (conversation capture, guardrail pair, pinyin, CTA) | completed | —      |
-| 32-7 | Verification artifact & close (incl. 27-1 AC4 scratch-DB reversal, server-time anchor)      | planned   | —      |
+| 32-7 | Verification artifact & close (incl. 27-1 AC4 scratch-DB reversal, server-time anchor)      | completed | —      |
 
 ## Acceptance criteria
 
-- [ ] **AC1** BE: `ActivityEvent` table + typed union migrated (additive); single write path enforced
+- [x] **AC1** BE: `ActivityEvent` table + typed union migrated (additive); single write path enforced
       (no feature writes another's events); write path non-blocking — telemetry never fails or slows
       the request. _Verify: 32-1, 32-2 (assertion test), 32-3 (sole-writer guard + rejecting/delayed
       repository test)._
-- [ ] **AC2** BE: retention — monthly partition + TTL/archival config; no-PII rule validated on event
+- [x] **AC2** BE: retention — monthly partition + TTL/archival config; no-PII rule validated on event
       payloads. _Verify: 32-2 (partitions), 32-4 (partition ensure, TTL config, purge rules), 32-3
       (recursive PII-key walker tests), 32-6 (fixture payloads)._
-- [ ] **AC3** BE: taxonomy includes the P6 conversation events (with T20 low-confidence/redirect
+- [x] **AC3** BE: taxonomy includes the P6 conversation events (with T20 low-confidence/redirect
       tags), the guardrail pair, `pinyin_reveal_logged`, `account_registered`, and the OI-6
       conversion-adjacent names (`gate_passed`, `quiz_completed`, `register_cta_shown`); closed list
       authored here. _Verify: 32-1 (13-member const list), 32-5 (`account_registered` wired), 32-6
       (schemas, fixtures, parity test)._
-- [ ] **AC4** BE: `review_rating` recorded at the `SrsCardState` write path — emitted asynchronously
+- [x] **AC4** BE: `review_rating` recorded at the `SrsCardState` write path — emitted asynchronously
       after the commit, never inside the SRS transaction; server-time anchor only (no client
       timestamp; registration/rating times come from the record `createdAt`). _Verify: 32-5 (post-
       commit placement test, no-record-inside-`$transaction` test, anchor test)._
-- [ ] **AC5** BE: T18 amendment — `experimentId`/`variant` accepted on every event payload. _Verify:
+- [x] **AC5** BE: T18 amendment — `experimentId`/`variant` accepted on every event payload. _Verify:
       32-1 (base in union + Zod), 32-6 (accepted on all 13 members)._
-- [ ] **AC6** BE: `account_registered` (OI-6) is a member of the typed union and written through the
+- [x] **AC6** BE: `account_registered` (OI-6) is a member of the typed union and written through the
       single write path — fixture test asserts no PII in the payload and no guest is ever written.
       _Verify: 32-1, 32-3 (empty-userId drop), 32-5 (fixture test + guest tone-gate pass = zero
       events)._
-- [ ] **Carried — 27-1 AC4** migration reversal on a scratch DB (separate `DATABASE_URL`; never the
+- [x] **Carried — 27-1 AC4** migration reversal on a scratch DB (separate `DATABASE_URL`; never the
       shared dev DB). _Verify: 32-7 artifact._
-- [ ] Close: Tier 1 + Tier 2 (backend type-check, `test:full`, backend-audit skill) and the
+- [x] Close: Tier 1 + Tier 2 (backend type-check, `test:full`, backend-audit skill) and the
       verification artifact with the migration + `review_rating` server-time anchor evidence.
       _Verify: 32-7._
 
@@ -208,7 +209,34 @@ One commit per story; scope token `story-32-M` (`feat(story-32-M): …`; docs-on
 
 ## Verification (at close)
 
-| Gate   | Command                                                                                                                           | Result                 |
-| ------ | --------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
-| Tier 1 | `npm run format:check`; `npm run lint`; `npm run build`; typecheck; `npm run test:full`                                           | pending — fill at 32-7 |
-| Tier 2 | `npm run check:module-boundaries`; `npm run check:commit-message`; `npm run epic:close -- --check --epic 32`; backend-audit skill | pending — fill at 32-7 |
+Measured 2026-12-17 on `epic-32-activityevent-substrate` at HEAD `ee79af7d` — the full evidence table
+is [`verification-artifact-32-7.md`](verification-artifact-32-7.md).
+
+| Gate   | Command                                                                                      | Result                                                                                                                                                                                        |
+| ------ | -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tier 1 | `npm run format:check`                                                                       | PASS (exit 0 — all matched files formatted)                                                                                                                                                   |
+| Tier 1 | `npm run lint`                                                                               | PASS (exit 0 — frontend 0 errors / 30 pre-existing warnings; backend clean)                                                                                                                   |
+| Tier 1 | `npm run lint:css --workspace=@mandarin/frontend`                                            | PASS (exit 0 — 0 errors / 6 pre-existing warnings)                                                                                                                                            |
+| Tier 1 | `npm run build`                                                                              | PASS (exit 0 — backend tsc + shared-utils tsc + frontend built)                                                                                                                               |
+| Tier 1 | `npm test`                                                                                   | PASS (exit 0 — shared-constants 5 files / 42 tests; shared-utils 3 files / 82 tests; backend/frontend no changed test files)                                                                  |
+| Tier 1 | `npm run check:commit-message`                                                               | PASS (`commit messages: 7 checked · 0 finding(s)`)                                                                                                                                            |
+| Tier 2 | `npm run test:full`                                                                          | PASS (exit 0 — backend 110 files / 1162 tests; frontend 183 files / 1403 tests)                                                                                                               |
+| Tier 2 | `npm run test-storybook --workspace=@mandarin/frontend`                                      | PASS (41 files / 164 tests)                                                                                                                                                                   |
+| Tier 2 | `npm run check:registry-stories`                                                             | PASS (`All 40 shared component(s) PASS`)                                                                                                                                                      |
+| Tier 2 | `npm run check:module-boundaries`                                                            | PASS                                                                                                                                                                                          |
+| Tier 2 | `npm run check:page-inventory`                                                               | PASS (`23 entries (21 conforms, 2 diverges)`)                                                                                                                                                 |
+| Tier 2 | `npm run design:lint`                                                                        | PASS (`0 errors, 0 warnings, 0 infos`)                                                                                                                                                        |
+| Tier 2 | `npm run typecheck --workspace=@mandarin/backend`                                            | PASS (exit 0)                                                                                                                                                                                 |
+| Tier 2 | Gate 11 — frontend-audit                                                                     | N/A (no frontend files changed)                                                                                                                                                               |
+| Tier 2 | Gate 12 — backend-audit skill                                                                | PASS after the fix (8 rules PASS; rule 9 doc truth-check: `design.md` 18/19 modules + stale generated blocks — fixed in this close commit)                                                    |
+| Tier 2 | `npm run check:doc-links`                                                                    | PASS (`127 current · 127 baseline · 0 new · 0 stale · 744 scanned · ok`; re-run after the close edits: `745 scanned`, same counts)                                                            |
+| Tier 2 | `npm run check:design-parity`                                                                | PASS (45 token/var pairs)                                                                                                                                                                     |
+| Tier 2 | `npm run check:spine-parity`                                                                 | PASS (91 canonical, 2 override, 48 domain)                                                                                                                                                    |
+| Tier 2 | `npm run check:class-catalog`                                                                | PASS (160 classes)                                                                                                                                                                            |
+| Tier 2 | `npm run check:load`                                                                         | PASS (always-on 17,722 B; worst path 37,031 B)                                                                                                                                                |
+| Tier 2 | `npm run check:solar-parity`                                                                 | PASS (25/25 gate coverage)                                                                                                                                                                    |
+| Tier 2 | `npm run validate:radical-content` / `validate:grammar-content` / `validate:chengyu-content` | PASS (21 grammar patterns, 55 idioms)                                                                                                                                                         |
+| Tier 2 | `npm run check:closure`                                                                      | PASS (0 dangling)                                                                                                                                                                             |
+| Tier 2 | `npm run generate:system-map` → `npm run check:system-map`                                   | PASS after the fix (`docs/README.md` + `docs/coverage.md` match sources)                                                                                                                      |
+| Tier 2 | `npm run epic:close -- --check --epic 32`                                                    | PASS (0 findings)                                                                                                                                                                             |
+| Tier 2 | `cd apps/backend && npx vitest run src/modules/activity`                                     | PASS — 11 files / 104 tests (schema 17, migration 6, pii 11, repository 2, writer 2, service 9, module 4, retention-config 6, retention-repository 8, retention-service 12, taxonomy-only 27) |
