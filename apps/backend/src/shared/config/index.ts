@@ -91,6 +91,28 @@ function parseAccessLogEnabled(raw: string | undefined): boolean {
   return raw.trim().toLowerCase() !== "false";
 }
 
+const GEMINI_CHECK_INTERVAL_MS_DEFAULT = 900_000;
+const GEMINI_CHECK_INTERVAL_MS_MIN = 60_000;
+
+/**
+ * Parse `GEMINI_CHECK_INTERVAL_MS` (Epic 33 / Story 33-3).
+ * Unset/empty → default 900000 (15 min). Non-integer → default + warn.
+ * Any integer below 60000 is clamped to 60000.
+ */
+function parseGeminiCheckIntervalMs(raw: string | undefined): number {
+  if (raw === undefined || raw.trim() === "") return GEMINI_CHECK_INTERVAL_MS_DEFAULT;
+  const trimmed = raw.trim();
+  if (!/^-?\d+$/.test(trimmed)) {
+    log.warn(
+      `Invalid GEMINI_CHECK_INTERVAL_MS="${raw}" — expected integer milliseconds, falling back to ${GEMINI_CHECK_INTERVAL_MS_DEFAULT}`,
+    );
+    return GEMINI_CHECK_INTERVAL_MS_DEFAULT;
+  }
+  const parsed = Number.parseInt(trimmed, 10);
+  if (!Number.isSafeInteger(parsed)) return GEMINI_CHECK_INTERVAL_MS_DEFAULT;
+  return Math.max(GEMINI_CHECK_INTERVAL_MS_MIN, parsed);
+}
+
 // ── Application config ─────────────────────────────────────────────────────
 
 export const config = {
@@ -136,6 +158,7 @@ export const config = {
   observability: {
     logLevel: parseLogLevel(process.env.LOG_LEVEL).level,
     accessLogEnabled: parseAccessLogEnabled(process.env.ACCESS_LOG_ENABLED),
+    geminiCheckIntervalMs: parseGeminiCheckIntervalMs(process.env.GEMINI_CHECK_INTERVAL_MS),
   },
 };
 

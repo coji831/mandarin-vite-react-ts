@@ -220,7 +220,7 @@ services are providers declared by their module and injected via constructor DI.
 
 `AudioModule` (`modules/audio/nest/audio.module.ts`) provides `AudioService`
 (constructor-injected with `CacheService` + `GCSClient` + `GoogleTTSClient`)
-and exports it for cross-module DI (e.g. `HealthModule`):
+and exports it for cross-module DI (e.g. `ReadersModule`):
 
 ```typescript
 // AudioNestController — POST /v1/tts (@UseGuards(OptionalAuthGuard), @HttpCode(200))
