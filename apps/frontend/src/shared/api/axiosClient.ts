@@ -4,6 +4,9 @@
  *
  * Story 14.2a: Production-ready foundation with basic error interceptor
  * Story 14.3: Auth refresh + retry logic interceptors
+ * Story 33-6: X-Request-Id propagation — every request carries a client
+ * correlation id (generated when absent) and the normalized error carries the
+ * response's echoed `x-request-id` (falling back to the sent header).
  *
  * @example
  * ```typescript
@@ -37,8 +40,60 @@ declare module "axios" {
 }
 
 const TOKEN_KEY = "accessToken";
+const REQUEST_ID_HEADER = "X-Request-Id";
 let refreshPromise: Promise<string> | null = null;
 let logoutCallback: (() => void) | null = null;
+
+/**
+ * Generate a client correlation id (UUID v4) for `X-Request-Id`.
+ * Falls back to `crypto.getRandomValues` when `crypto.randomUUID` is missing
+ * (older browsers / non-secure contexts), and to a timestamp+random id when
+ * `crypto` is wholly unavailable. Always matches the backend's
+ * `^[A-Za-z0-9._-]{8,64}$` format contract.
+ */
+export function generateRequestId(): string {
+  try {
+    if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+      return crypto.randomUUID();
+    }
+    if (typeof crypto !== "undefined" && typeof crypto.getRandomValues === "function") {
+      const bytes = crypto.getRandomValues(new Uint8Array(16));
+      bytes[6] = (bytes[6] & 0x0f) | 0x40; // version 4
+      bytes[8] = (bytes[8] & 0x3f) | 0x80; // RFC 4122 variant
+      const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+      return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+    }
+  } catch {
+    // crypto blocked/unavailable — fall through to the non-crypto fallback.
+  }
+  return `req-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+/**
+ * Read a header value from AxiosHeaders or a plain header record
+ * (case-insensitive; empty values count as absent).
+ */
+function readHeader(headers: unknown, name: string): string | undefined {
+  if (!headers || typeof headers !== "object") return undefined;
+
+  const getter = (headers as { get?: (key: string) => unknown }).get;
+  if (typeof getter === "function") {
+    const value = getter.call(headers, name);
+    if (typeof value === "string" && value.length > 0) return value;
+  }
+
+  const record = headers as Record<string, unknown>;
+  const direct = record[name] ?? record[name.toLowerCase()];
+  if (typeof direct === "string" && direct.length > 0) return direct;
+
+  const lower = name.toLowerCase();
+  for (const [key, value] of Object.entries(record)) {
+    if (key.toLowerCase() === lower && typeof value === "string" && value.length > 0) {
+      return value;
+    }
+  }
+  return undefined;
+}
 
 /**
  * Register logout callback (called by AuthContext)
@@ -128,10 +183,15 @@ export const apiClient: AxiosInstance = axios.create({
 
 /**
  * Request interceptor: Add Authorization header with access token
- * Auto-refreshes token if expired before making request
+ * Auto-refreshes token if expired before making request.
+ * Also assigns `X-Request-Id` when the caller did not supply one (Story 33-6).
  */
 apiClient.interceptors.request.use(
   async (config: InternalAxiosRequestConfig) => {
+    if (!readHeader(config.headers, REQUEST_ID_HEADER)) {
+      config.headers.set(REQUEST_ID_HEADER, generateRequestId());
+    }
+
     let token = localStorage.getItem(TOKEN_KEY);
 
     if (token) {
@@ -234,12 +294,21 @@ function createNormalizedError(error: AxiosError): NormalizedError {
       ? defaultFallback
       : axiosMessage || defaultFallback;
 
+  // Prefer the server-echoed header; fall back to the id the request carried
+  // (e.g. a network failure with no response still correlates to the access log).
+  const requestId =
+    readHeader(error.response?.headers, REQUEST_ID_HEADER) ??
+    readHeader(error.config?.headers, REQUEST_ID_HEADER);
+
   const normalizedError: NormalizedError = {
     message,
     status: error.response?.status,
     code: error.code || (error.response ? undefined : "ERR_NETWORK"),
     originalError: error,
   };
+  if (requestId) {
+    normalizedError.requestId = requestId;
+  }
 
   return normalizedError;
 }

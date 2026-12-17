@@ -1,13 +1,13 @@
 ---
 purpose: Single source of truth for all environment variables used by the system
 status: active
-last-verified: 2026-08-22
+last-verified: 2026-12-17
 type: guide
 ---
 
 # Environment Setup Guide
 
-**Last Updated:** August 22, 2026  
+**Last Updated:** December 17, 2026  
 **Purpose:** Single source of truth for all environment variables used by the system  
 **Audience:** Developers setting up local development or configuring a new deployment
 
@@ -30,20 +30,30 @@ mandarin-vite-react-ts/
 
 ## Environment Variable Catalog
 
-| Variable                     | Required                                  | Source (file)                 | Validated at startup? | Since   |
-| ---------------------------- | ----------------------------------------- | ----------------------------- | --------------------- | ------- |
-| `DATABASE_URL`               | ✅ **Mandatory**                          | `shared/config/index.js`      | ✅ `validateConfig()` | Epic 13 |
-| `JWT_SECRET`                 | ✅ **Mandatory**                          | `shared/config/index.js`      | ✅ `validateConfig()` | Epic 13 |
-| `JWT_REFRESH_SECRET`         | ✅ **Mandatory**                          | `shared/config/index.js`      | ✅ `validateConfig()` | Epic 13 |
-| `GCS_BUCKET_NAME`            | ✅ **Mandatory**                          | `shared/config/index.js`      | ✅ `validateConfig()` | Epic 13 |
-| `GOOGLE_TTS_CREDENTIALS_RAW` | ✅ **Mandatory**                          | `external/GoogleTTSClient.js` | ✅ `validateConfig()` | Epic 13 |
-| `GEMINI_API_CREDENTIALS_RAW` | ✅ **Mandatory**                          | `external/GeminiClient.js`    | ✅ `validateConfig()` | Epic 13 |
-| `GCS_CREDENTIALS_RAW`        | ✅ **Mandatory**                          | `shared/config/index.js`      | ✅ `validateConfig()` | Epic 13 |
-| `REDIS_URL`                  | 🟡 Optional (cache auto-enabled when set) | `shared/config/index.js`      | ❌                    | Epic 13 |
-| `FRONTEND_URL`               | 🟡 Optional (default: `localhost:5173`)   | `shared/config/index.js`      | ❌                    | Epic 13 |
-| `PORT`                       | 🟡 Optional (default: `3001`)             | `shared/config/index.js`      | ❌                    | —       |
-| `NODE_ENV`                   | 🟡 Optional (default: `development`)      | `shared/config/index.js`      | ❌                    | —       |
-| `VITE_API_URL`               | ✅ **Mandatory (frontend)**               | Frontend services             | ❌                    | —       |
+| Variable                          | Required                                          | Source (file)                 | Validated at startup? | Since   |
+| --------------------------------- | ------------------------------------------------- | ----------------------------- | --------------------- | ------- |
+| `DATABASE_URL`                    | ✅ **Mandatory**                                  | `shared/config/index.js`      | ✅ `validateConfig()` | Epic 13 |
+| `JWT_SECRET`                      | ✅ **Mandatory**                                  | `shared/config/index.js`      | ✅ `validateConfig()` | Epic 13 |
+| `JWT_REFRESH_SECRET`              | ✅ **Mandatory**                                  | `shared/config/index.js`      | ✅ `validateConfig()` | Epic 13 |
+| `GCS_BUCKET_NAME`                 | ✅ **Mandatory**                                  | `shared/config/index.js`      | ✅ `validateConfig()` | Epic 13 |
+| `GOOGLE_TTS_CREDENTIALS_RAW`      | ✅ **Mandatory**                                  | `external/GoogleTTSClient.js` | ✅ `validateConfig()` | Epic 13 |
+| `GEMINI_API_CREDENTIALS_RAW`      | ✅ **Mandatory**                                  | `external/GeminiClient.js`    | ✅ `validateConfig()` | Epic 13 |
+| `GCS_CREDENTIALS_RAW`             | ✅ **Mandatory**                                  | `shared/config/index.js`      | ✅ `validateConfig()` | Epic 13 |
+| `REDIS_URL`                       | 🟡 Optional (cache auto-enabled when set)         | `shared/config/index.js`      | ❌                    | Epic 13 |
+| `FRONTEND_URL`                    | 🟡 Optional (default: `localhost:5173`)           | `shared/config/index.js`      | ❌                    | Epic 13 |
+| `PORT`                            | 🟡 Optional (default: `3001`)                     | `shared/config/index.js`      | ❌                    | —       |
+| `NODE_ENV`                        | 🟡 Optional (default: `development`)              | `shared/config/index.js`      | ❌                    | —       |
+| `VITE_API_URL`                    | ✅ **Mandatory (frontend)**                       | Frontend services             | ❌                    | —       |
+| `LOG_LEVEL`                       | 🟡 Optional (default: `info`)                     | Logger (`process.env`)        | ❌                    | Epic 33 |
+| `ACCESS_LOG_ENABLED`              | 🟡 Optional (default: `true`)                     | `shared/config/index.ts`      | ❌                    | Epic 33 |
+| `GEMINI_CHECK_INTERVAL_MS`        | 🟡 Optional (default: `900000`, clamp ≥ `60000`)  | `shared/config/index.ts`      | ❌                    | Epic 33 |
+| `HEALTH_PROBE_EXTERNAL`           | 🟡 Optional (default: `true`)                     | `shared/config/index.ts`      | ❌                    | Epic 33 |
+| `METRICS_TOKEN`                   | 🟡 Optional (no default — unset → `/metrics` 404) | `shared/config/index.ts`      | ❌                    | Epic 33 |
+| `ALERT_EVAL_INTERVAL_MS`          | 🟡 Optional (default: `60000`)                    | `shared/config/index.ts`      | ❌                    | Epic 33 |
+| `ALERT_ERROR_RATE_THRESHOLD`      | 🟡 Optional (default: `0.05`)                     | `shared/config/index.ts`      | ❌                    | Epic 33 |
+| `ALERT_ERROR_RATE_WINDOW_SECONDS` | 🟡 Optional (default: `300`)                      | `shared/config/index.ts`      | ❌                    | Epic 33 |
+| `ALERT_ERROR_RATE_MIN_REQUESTS`   | 🟡 Optional (default: `20`)                       | `shared/config/index.ts`      | ❌                    | Epic 33 |
+| `ALERT_CONFIRMATIONS`             | 🟡 Optional (default: `2`)                        | `shared/config/index.ts`      | ❌                    | Epic 33 |
 
 > `CACHE_ENABLED` has been **deprecated** — cache is now enabled automatically when `REDIS_URL` is present. Remove it from your env config.
 
@@ -123,13 +133,23 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 
 ### Optional (safe defaults)
 
-| Variable        | Default                 | Local Dev                                   | Cloud Deployment                            | Notes                                                                                        |
-| --------------- | ----------------------- | ------------------------------------------- | ------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `REDIS_URL`     | _disabled_              | Local Redis or skip (cache = no-op)         | Platform auto-injects or set manually       | Cache enabled automatically when `REDIS_URL` is set. No separate `CACHE_ENABLED` var needed. |
-| `FRONTEND_URL`  | `http://localhost:5173` | Not needed (default matches Vite)           | Set to production frontend URL              | CORS allowed origin.                                                                         |
-| `PORT`          | `3001`                  | Fixed locally                               | Platform usually overrides                  |                                                                                              |
-| `NODE_ENV`      | `development`           | `development`                               | `production`                                |                                                                                              |
-| `CACHE_ENABLED` | — (deprecated)          | Not needed — cache auto-detects `REDIS_URL` | Not needed — cache auto-detects `REDIS_URL` | **Deprecated.** Cache is enabled automatically when `REDIS_URL` is present. Remove this var. |
+| Variable                          | Default                 | Local Dev                                   | Cloud Deployment                                   | Notes                                                                                                                        |
+| --------------------------------- | ----------------------- | ------------------------------------------- | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `REDIS_URL`                       | _disabled_              | Local Redis or skip (cache = no-op)         | Platform auto-injects or set manually              | Cache enabled automatically when `REDIS_URL` is set. No separate `CACHE_ENABLED` var needed.                                 |
+| `FRONTEND_URL`                    | `http://localhost:5173` | Not needed (default matches Vite)           | Set to production frontend URL                     | CORS allowed origin.                                                                                                         |
+| `PORT`                            | `3001`                  | Fixed locally                               | Platform usually overrides                         |                                                                                                                              |
+| `NODE_ENV`                        | `development`           | `development`                               | `production`                                       |                                                                                                                              |
+| `CACHE_ENABLED`                   | — (deprecated)          | Not needed — cache auto-detects `REDIS_URL` | Not needed — cache auto-detects `REDIS_URL`        | **Deprecated.** Cache is enabled automatically when `REDIS_URL` is present. Remove this var.                                 |
+| `LOG_LEVEL`                       | `info`                  | Not needed (default)                        | Not needed (default)                               | Structured JSON log level: `debug`/`info`/`warn`/`error`; invalid → warn once + `info` (Epic 33)                             |
+| `ACCESS_LOG_ENABLED`              | `true`                  | Not needed (default)                        | Not needed (default)                               | `"false"` disables the access-log line only — request metrics still record (Epic 33)                                         |
+| `GEMINI_CHECK_INTERVAL_MS`        | `900000`                | Not needed (default)                        | Not needed (default)                               | Low-frequency Gemini health-check cadence in ms, clamped to ≥ `60000`; probes never call Gemini (Epic 33)                    |
+| `HEALTH_PROBE_EXTERNAL`           | `true`                  | Not needed (default)                        | Set `"false"` in PR/preview envs                   | `"false"` makes external health probes return `false` without calling the vendor (Epic 33)                                   |
+| `METRICS_TOKEN`                   | _none_                  | Not needed (surface stays 404)              | Set a random token to enable `GET /api/v1/metrics` | Bearer token compared with `crypto.timingSafeEqual`; unset/empty → 404 (no default secret). Never log or commit it (Epic 33) |
+| `ALERT_EVAL_INTERVAL_MS`          | `60000`                 | Not needed (default)                        | Not needed (default)                               | Alert evaluator tick in ms (1000–3600000) (Epic 33)                                                                          |
+| `ALERT_ERROR_RATE_THRESHOLD`      | `0.05`                  | Not needed (default)                        | Not needed (default)                               | 5xx fraction over the window that fires `error_rate` ((0, 1]) (Epic 33)                                                      |
+| `ALERT_ERROR_RATE_WINDOW_SECONDS` | `300`                   | Not needed (default)                        | Not needed (default)                               | `error_rate` window in seconds (60–900; the registry keeps 15 one-minute buckets) (Epic 33)                                  |
+| `ALERT_ERROR_RATE_MIN_REQUESTS`   | `20`                    | Not needed (default)                        | Not needed (default)                               | Minimum requests in the window before `error_rate` can fire (1–100000) (Epic 33)                                             |
+| `ALERT_CONFIRMATIONS`             | `2`                     | Not needed (default)                        | Not needed (default)                               | Consecutive failures to fire `redis_connectivity` / `gemini_failure` / `tts_failure` (1–100); one success resolves (Epic 33) |
 
 ---
 
@@ -496,7 +516,7 @@ cd apps/backend
 # Check Redis connection via the health endpoint
 # Start the backend and check:
 curl http://localhost:3001/api/v1/health 2>/dev/null | jq '.cache'
-# Expected: { "enabled": true, "status": "connected" }
+# Expected: { "redis": { "connected": true } }
 
 # Or test directly with Redis CLI
 redis-cli -u "$REDIS_URL" ping

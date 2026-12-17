@@ -602,6 +602,14 @@ function openapiModuleSlugs() {
   return slugs;
 }
 
+// Module directories whose shared OpenAPI routes live under a slug that differs
+// from the module name. The observability module publishes `/v1/metrics` and
+// `/v1/client-errors`. (`/v1/live` and `/v1/ready` belong to the health module,
+// which is already attributed via its per-domain `health.md` spec.)
+const OPENAPI_MODULE_SLUG_ALIASES = {
+  observability: ["metrics", "client-errors"],
+};
+
 function collectBackendModules() {
   const base = "apps/backend/src/modules";
   const designMdModules = new Set(parseDesignMdModules());
@@ -609,7 +617,8 @@ function collectBackendModules() {
   const openapiModules = openapiModuleSlugs();
   return listDirs(path.join(ROOT, base)).map((name) => {
     const hasPerDomainSpec = apiSpecModules.has(name);
-    const hasSharedSpec = !hasPerDomainSpec && openapiModules.has(name);
+    const moduleSlugs = [name, ...(OPENAPI_MODULE_SLUG_ALIASES[name] ?? [])];
+    const hasSharedSpec = !hasPerDomainSpec && moduleSlugs.some((slug) => openapiModules.has(slug));
     const hasApiSpec = hasPerDomainSpec || hasSharedSpec;
     const namedInDesign = designMdModules.has(name);
     let cat, flag;

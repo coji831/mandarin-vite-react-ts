@@ -1,13 +1,15 @@
 ---
 purpose: "Observability & Production Hardening"
 status: ratified
-last-verified: 2026-12-16
+last-verified: 2026-12-17
 type: planning
-epic-status: planned
+epic-status: completed
 dependencies: []
 ---
 
 # Epic 33 — Observability & Production Hardening
+
+> **Closed 2026-12-17 (33-1–33-10).** All four ACs and the Tier 1 + Tier 2 close evidence are recorded in the epic pack's verification artifact.
 
 **Goal:** Close the P1–P6/P10 observability gaps with a lightweight spine — structured logs, health split, ErrorBoundary, metrics/alerting — so `AICallLog`/SSE are interpretable. **In-repo = the deliverable** (no satellite). **Closes first, without `AICallLog`** (recorded 2026-12-16): the cost slice moved to Epic 34.
 

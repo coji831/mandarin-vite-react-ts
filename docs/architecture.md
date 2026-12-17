@@ -71,7 +71,7 @@ mandarin-vite-react-ts/
 
 - **App Layer** (`src/nest/`): NestJS 11 shell — entry (`main.ts`), composition root (`app.module.ts`), shared app config (`configure-app.ts`), HTTP-layer parity (exception filter, requestId middleware, rate-limit). The Express `src/app/` (index/routes/container) is retired.
 - **Module Layer** (`src/modules/*/`): Per-domain modules containing `nest/` (Nest controllers/modules), `services/` or `use-cases/` (business logic), `repositories/` (data access), `types/` (typed interfaces)
-  - Current modules (18): `audio`, `auth`, `characters`, `chengyu`, `foundations`, `goal-router`, `grammar`, `health`, `mnemonics`, `phonetic-clusters`, `progression`, `quiz`, `radicals`, `readers`, `review`, `speech-scoring`, `tone-gate`, `words`
+  - Current modules (20): `activity`, `audio`, `auth`, `characters`, `chengyu`, `foundations`, `goal-router`, `grammar`, `health`, `mnemonics`, `observability`, `phonetic-clusters`, `progression`, `quiz`, `radicals`, `readers`, `review`, `speech-scoring`, `tone-gate`, `words`
   - **`modules/audio/`** — the audio capability (renamed from the scaffolded `modules/tts` — capability modules are named after the capability, never the provider): HTTP-free `AudioService` facade → `AudioSynthesizer.synthesizeToPath` (path-parameterized exists-or-synthesize primitive) → `AudioPathCache` (Redis path cache + per-key single-flight) → `AudioUrlSigner` (signed URLs). HTTP mapping lives in `modules/audio/nest/` and mounts the public `POST /v1/tts` wire path.
 - **Shared Layer** (`src/shared/`): Cross-cutting — `infrastructure/` (external clients, cache, database, security), `middleware/`, `utils/`, `config/`. **Never contains capability logic**: `shared/infrastructure/external/` holds Tier-0 raw clients (`GCSClient`, `GoogleTTSClient`, `GeminiClient`) and the Tier-1 resilient `GeminiService` (relocated from `shared/services/`). `shared/services/` and `shared/tts/` are retired.
 
@@ -95,7 +95,7 @@ mandarin-vite-react-ts/
 
 ## Frontend Architecture
 
-**Pattern:** Feature-Based Organization with Context API state management
+**Pattern:** Feature-Based Organization with Zustand state management (shared + feature-scoped stores; auth uses a React Context)
 
 **Structure:**
 
@@ -176,14 +176,13 @@ flowchart TD
 
 **State Management:**
 
-- **Pattern**: React Context + useReducer with split contexts and reducer composition
+- **Pattern**: Zustand stores — shared stores in `src/shared/store/` (`userStore`, `uiStore`, `hubStore`, `audioStore`) plus feature-scoped stores (`mnemonicStore`, `quizSessionStore`, `readingStore`, `pictographMatchStore`); auth keeps a React Context (`AuthContext`)
 - **Provider Hierarchy**:
   ```
-  BrowserRouter → AuthProvider (auth) → AppLayout → LearnLayout → ProgressProvider (quiz) + UserIdentityProvider (quiz)
+  BrowserRouter → AuthProvider (auth) → AppLayout → LearnLayout → Outlet
   ```
 - **Persistence**: Backend API (PostgreSQL) for progress, localStorage for device identity
-- **Zustand Stores**: shared stores in `src/shared/store/` (`userStore`, `uiStore`, `hubStore`) plus feature-scoped stores (e.g. `mnemonicStore`, `quizSessionStore`, `readingStore`, `audioStore`, dashboard phase-gates/activity)
-- **Architecture**: Reducer composition with normalized state shape
+- **Architecture**: store-scoped selectors over normalized state (no `useReducer` in `src/` — the Context/reducer providers are retired)
 
 **See detailed documentation:**
 
@@ -291,7 +290,7 @@ See the canonical reference: [Seed Pipeline Guide](./guides/data/seed-pipeline.m
 
 - Redis failures return `null` (treated as cache miss)
 - Requests always complete, using live API if cache unavailable
-- Monitoring via `/api/v1/health` endpoint exposes hit/miss metrics
+- Monitoring: `GET /api/v1/metrics` (bearer `METRICS_TOKEN`; 404 when unset) exposes the Redis `cache.redis` hit/miss counters (`hits`, `misses`, `total`, `hitRate`) — fed only by `CacheService.get`; the health surface is split into `GET /api/v1/live` (liveness, no dependencies) and `GET /api/v1/ready` (dependency readiness: `redis`, `database`, `ttsCache`), with `GET /api/v1/health` kept as the legacy 5-key alias
 
 **See detailed implementation:**
 
@@ -502,4 +501,4 @@ Personalized error explanations for incorrect quiz answers via Gemini API, with 
 
 ---
 
-**Last Updated:** December 15, 2026
+**Last Updated:** December 17, 2026

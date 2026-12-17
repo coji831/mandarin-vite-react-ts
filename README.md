@@ -22,7 +22,7 @@ PinyinPal is an interactive web application designed to help new learners master
 - **Lexical Hub:** Entity overlay hosting character and word detail panels, openable from anywhere.
 - **Goal Router:** three-question track-selection wizard at `/learn/goal-router` that sets the learning track and weekly study-hour target; guests save the choice on the device with a sign-in handoff; the preview step shows an honest empty state until the loops expose preview samples.
 - **Unified Navigation & Account:** persistent collapsible sidebar Learn group, single top-bar user menu, and shareable search-param deep links.
-- **Performance-Optimized State:** Split contexts with normalized state and granular selectors for scalability.
+- **Performance-Optimized State:** Zustand stores with scoped selectors for shared UI state and feature session state (auth keeps a React Context).
 
 ## 🛠️ Tech Stack
 
