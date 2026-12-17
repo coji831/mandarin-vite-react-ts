@@ -1,10 +1,10 @@
 /**
- * Wiring test for `ObservabilityModule` (Epic 33 / Stories 33-4, 33-5):
- * the Nest module compiles standalone, provides the metrics controller, the
- * `OBSERVABILITY_CONFIG` provider sourced from `config.observability`, and
- * `AlertService` resolved through the imported `HealthModule` exports
- * (`HealthService` + `GeminiHealthMonitor`), and is mounted in the root
- * `AppModule`.
+ * Wiring test for `ObservabilityModule` (Epic 33 / Stories 33-4, 33-5, 33-8):
+ * the Nest module compiles standalone, provides the metrics + client-error
+ * controllers, the `OBSERVABILITY_CONFIG` provider sourced from
+ * `config.observability`, and `AlertService` resolved through the imported
+ * `HealthModule` exports (`HealthService` + `GeminiHealthMonitor`), and is
+ * mounted in the root `AppModule`.
  */
 import { describe, it, expect } from "vitest";
 import fs from "node:fs";
@@ -23,6 +23,7 @@ process.env.JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET ?? "test-jwt-ref
 
 const { ObservabilityModule } = await import("../observability.module.js");
 const { MetricsNestController } = await import("../nest/metrics-nest.controller.js");
+const { ClientErrorsNestController } = await import("../nest/client-errors-nest.controller.js");
 const { OBSERVABILITY_CONFIG } = await import("../observability.config.js");
 const { AlertService } = await import("../services/alert.service.js");
 const { config } = await import("../../../shared/config/index.js");
@@ -31,14 +32,15 @@ type ObservabilityConfig = import("../observability.config.js").ObservabilityCon
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-describe("ObservabilityModule wiring (Stories 33-4, 33-5)", () => {
-  it("compiles and wires the metrics controller, config provider and AlertService", async () => {
+describe("ObservabilityModule wiring (Stories 33-4, 33-5, 33-8)", () => {
+  it("compiles and wires the metrics + client-errors controllers, config provider and AlertService", async () => {
     const moduleRef = await Test.createTestingModule({
       imports: [ObservabilityModule],
     }).compile();
 
     try {
       expect(moduleRef.get(MetricsNestController)).toBeInstanceOf(MetricsNestController);
+      expect(moduleRef.get(ClientErrorsNestController)).toBeInstanceOf(ClientErrorsNestController);
       const settings = moduleRef.get<ObservabilityConfig>(OBSERVABILITY_CONFIG);
       expect(settings).toEqual({ metricsToken: config.observability.metricsToken });
 
@@ -71,5 +73,9 @@ describe("ObservabilityModule wiring (Stories 33-4, 33-5)", () => {
 
   it("pins the metrics route to ROUTE_PATTERNS.metrics", () => {
     expect(ROUTE_PATTERNS.metrics).toBe("/v1/metrics");
+  });
+
+  it("pins the client-errors route to ROUTE_PATTERNS.clientErrors", () => {
+    expect(ROUTE_PATTERNS.clientErrors).toBe("/v1/client-errors");
   });
 });

@@ -6,15 +6,15 @@ info:
     Production backend API for Mandarin vocabulary learning and AI-powered
     conversation generation. All endpoints are versioned under /api/v1.
 
-    This reference documents the full NestJS 11 route surface: 62 route paths
+    This reference documents the full NestJS 11 route surface: 63 route paths
     across the 19 backend modules (audio, auth, characters, chengyu,
     foundations, goal-router, grammar, health, mnemonics, observability,
     phonetic-clusters, progression, quiz, radicals, readers, review,
     speech-scoring, tone-gate, words — pinyin lives under foundations).
 
     Authentication model (per route):
-      - Public — no auth required (static reference data, health, auth
-        register/login/refresh/logout).
+      - Public — no auth required (static reference data, health, client-error
+        capture, auth register/login/refresh/logout).
       - Required auth — `Authorization: Bearer <access_token>`; user-scoped
         state or AI/vendor-cost generation (`RequireAuthGuard`).
       - Optional auth — bearer token is best-effort (`OptionalAuthGuard`): an
@@ -115,6 +115,24 @@ components:
         - code
         - message
         - requestId
+
+    RateLimitError:
+      type: object
+      description: |
+        Direct `express-rate-limit` 429 body for routes mounted with the default
+        handler (`POST /v1/client-errors`): the limiter's `message` object is
+        sent verbatim — `{ error, code }`, no envelope, no `requestId`.
+      additionalProperties: false
+      properties:
+        error:
+          type: string
+          example: Too many client error reports.
+        code:
+          type: string
+          example: RATE_LIMIT
+      required:
+        - error
+        - code
 
     SuccessEnvelope:
       type: object
@@ -833,6 +851,64 @@ components:
         - cache
         - alerts
 
+    ClientErrorRequest:
+      type: object
+      description: |
+        Strict PII-safe client-error payload (`POST /v1/client-errors`).
+        Unknown keys are rejected (`.strict()`); no stack, user id, email,
+        free text, cookies or DOM. String caps bound the single log line.
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+          example: TypeError
+        message:
+          type: string
+          minLength: 1
+          maxLength: 200
+          description: |
+            Frontend-scrubbed error message, logged as received within the
+            200-char cap (JSON encoding escapes newlines).
+          example: Cannot read properties of undefined (reading 'x')
+        route:
+          type: string
+          minLength: 1
+          maxLength: 120
+          description: Pathname only — no query string or hash
+          example: /learn/speaking
+        source:
+          type: string
+          enum: [error, unhandledrejection, react-boundary]
+        requestId:
+          type: string
+          pattern: "^[A-Za-z0-9._-]{8,64}$"
+          description: Optional client correlation id (same format as `X-Request-Id`)
+          example: 0b0e6f5c-7c3e-4f0e-9d5a-2f4f6a1b2c3d
+      required:
+        - name
+        - message
+        - route
+        - source
+
+    ClientErrorResponse:
+      type: object
+      description: |
+        `POST /v1/client-errors` 202 body. No store — the payload is written as
+        one structured `event: "client_error"` log line.
+      properties:
+        accepted:
+          type: boolean
+          example: true
+        requestId:
+          type: string
+          description: Echoed validated `X-Request-Id` or a fresh id
+          example: 0b0e6f5c-7c3e-4f0e-9d5a-2f4f6a1b2c3d
+      required:
+        - accepted
+        - requestId
+
 paths:
   # ══════════════════════════════════════════════════════════════════
   # System — health
@@ -936,6 +1012,47 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorEnvelope"
+
+  /v1/client-errors:
+    post:
+      summary: Capture a PII-safe client error
+      tags:
+        - System
+      description: |
+        Public, guest-safe client-error capture — no auth required. Strict Zod
+        schema (unknown keys rejected, length-capped). A valid payload writes
+        exactly one structured `event: "client_error"` warn log line
+        (`service: "ClientErrors"`, top-level `requestId`, context
+        `{ name, message, route, source }`) and returns 202
+        `{ accepted: true, requestId }`; `requestId` echoes the validated
+        `X-Request-Id` (or a fresh id). No store, no persistence, no alert.
+        Rate-limited 30/min per IP (`CLIENT_ERRORS_LIMITER_CONFIG`); invalid
+        payload -> 400 `VALIDATION_ERROR` envelope.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClientErrorRequest"
+      responses:
+        "202":
+          description: Client error accepted for logging
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClientErrorResponse"
+        "400":
+          description: Invalid payload (VALIDATION_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "429":
+          description: Rate limit exceeded (30/min per IP) — `{ error, code }` body from the limiter
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RateLimitError"
 
   # ══════════════════════════════════════════════════════════════════
   # Authentication — auth
