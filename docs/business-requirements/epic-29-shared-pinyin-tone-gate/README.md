@@ -1,7 +1,7 @@
 ---
-purpose: "Epic 29 business requirements — the shared Pinyin & tone gate: one-time foundation prerequisite scored on 20 minimal tone-pair drills; 29-0/29-1/29-2/29-4 completed (29-4 re-sliced 2026-12-15), 29-3/29-5 blocked on 34 → 31 → Q11, 29-6/29-7 planned"
-status: in-progress
-last-verified: 2026-12-15
+purpose: "Epic 29 business requirements — the shared Pinyin & tone gate: one-time foundation prerequisite scored on 20 minimal tone-pair drills; closed 2026-12-17 on its shipped M1 (29-0/29-1/29-2/29-4); 29-3/29-5/29-6 moved to Epic 31"
+status: completed
+last-verified: 2026-12-17
 type: epic
 ---
 
@@ -50,13 +50,13 @@ queues open, with the pass enforced server-side on the learner record.
   asserting the gate wording matches the locked rule text. Story 29-0 delivered the test
   (`apps/backend/scripts/__tests__/bm3-tone-gate-wording.test.ts`, 6 tests pass, 2026-12-14).
 
-**Status:** In Progress — 29-0/29-1/29-2 completed 2026-12-14 (29-1/29-2 DB-verified on the Neon dev
-branch); 29-4 `completed` for its delivered scope (re-sliced 2026-12-15: guard, `TONE_GATE_REQUIRED`
-error contract and guest token shipped; the queue-half route-matrix moved to Epics 35/38 and
-issuance-on-pass moved to Story 29-3); 29-3/29-5 blocked on 34 → 31 → Q11; 29-6/29-7 planned (M2).
-**Close readiness (2026-12-14): NOT CLOSED** — Phase 5 close is blocked on Epic 34 → 31 → Q11; epic
-AC1–AC4 and stories 29-3/29-5/29-6/29-7 remain open (carry-forward recorded in
-`docs/planning/epics/epic-35.md` / `epic-38.md`); remains `in-progress`.
+**Status:** Completed — Closed 2026-12-17 on its shipped M1 (29-0/29-1/29-2/29-4). The moved
+29-3/29-5/29-6 are Epic 31's; this epic's close record is its shipped gate substrate.
+
+**Close readiness (history): 2026-12-14 NOT CLOSED** — Phase 5 close was blocked on Epic 34 → 31 →
+Q11; the 2026-12-16 re-slice moved 29-3/29-5/29-6 to Epic 31 so Epic 29 closed on its shipped M1
+(AC5–AC7 ticked; AC1's queue half verified by Epics 35/38; carry-forward recorded in
+`docs/planning/epics/epic-35.md` / `epic-38.md`).
 
 **Last Update:** December 15, 2026
 
