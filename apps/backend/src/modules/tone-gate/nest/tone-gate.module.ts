@@ -3,13 +3,17 @@
  * @description NestJS `@Module` for the tone-gate module (Epic 29 / Story 29.1).
  *
  * Wires `ToneGateRepository` (drill Prisma data access) + the shared
- * `ToneGatePassRepository` + `ToneGateTokenService` into `ToneGateService` via
- * `useFactory` + `@Inject()` (tsx/esbuild emits no decorator metadata in the
- * dev loop). Imports `SharedModule` for the tone-gate pass read / token
- * service, `GuardsModule` for the status route's `OptionalAuthGuard`, and
- * `SpeechScoringModule` for the 31-4 gate orchestrator's scoring seam +
- * idempotency store. No cross-module circular dependency (GuardsModule and
- * SpeechScoringModule depend only on SharedModule).
+ * `ToneGatePassRepository` + `ToneGateTokenService` into `ToneGateService`, and
+ * `ToneGateOrchestrator` with its scoring/idempotency/attempt dependencies +
+ * `ActivityService`, via `useFactory` + `@Inject()` (tsx/esbuild emits no
+ * decorator metadata in the dev loop). Imports `SharedModule` for the tone-gate
+ * pass read / token service, `GuardsModule` for the status route's
+ * `OptionalAuthGuard`, `SpeechScoringModule` for the 31-4 gate orchestrator's
+ * scoring seam + idempotency store, and `ActivityModule` so `ActivityService`
+ * is injected for `gate_passed` activity-event emission on the registered pass
+ * branch (Story 32-5). No cross-module circular dependency (GuardsModule and
+ * SpeechScoringModule depend only on SharedModule; ActivityModule has no module
+ * imports).
  */
 
 import { Module } from "@nestjs/common";
@@ -27,9 +31,11 @@ import { ScoringAttemptRepository } from "../../speech-scoring/repositories/Scor
 import { GuestAttemptBudgetService } from "../../speech-scoring/services/GuestAttemptBudgetService.js";
 import { ScoringIdempotencyService } from "../../speech-scoring/services/ScoringIdempotencyService.js";
 import { SpeechScoringService } from "../../speech-scoring/services/SpeechScoringService.js";
+import { ActivityModule } from "../../activity/nest/activity.module.js";
+import { ActivityService } from "../../activity/index.js";
 
 @Module({
-  imports: [SharedModule, GuardsModule, SpeechScoringModule],
+  imports: [SharedModule, GuardsModule, SpeechScoringModule, ActivityModule],
   controllers: [ToneGateNestController, ToneGateAttemptsNestController],
   providers: [
     { provide: ToneGateRepository, useFactory: () => new ToneGateRepository() },
@@ -50,6 +56,7 @@ import { SpeechScoringService } from "../../speech-scoring/services/SpeechScorin
         idempotency: ScoringIdempotencyService,
         attemptRepository: ScoringAttemptRepository,
         guestAttemptBudget: GuestAttemptBudgetService,
+        activityService: ActivityService,
       ) =>
         new ToneGateOrchestrator(
           toneGateRepository,
@@ -57,6 +64,7 @@ import { SpeechScoringService } from "../../speech-scoring/services/SpeechScorin
           idempotency,
           attemptRepository,
           guestAttemptBudget,
+          activityService,
         ),
       inject: [
         ToneGateRepository,
@@ -64,6 +72,7 @@ import { SpeechScoringService } from "../../speech-scoring/services/SpeechScorin
         ScoringIdempotencyService,
         ScoringAttemptRepository,
         GuestAttemptBudgetService,
+        ActivityService,
       ],
     },
   ],

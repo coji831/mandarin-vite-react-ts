@@ -31,6 +31,7 @@ describe("QuizService", () => {
   let quizService: QuizService;
   let mockRepository: any;
   let mockProgressionService: any;
+  let mockActivityService: any;
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -49,7 +50,11 @@ describe("QuizService", () => {
       updatePhaseGate: vi.fn().mockResolvedValue({}),
     };
 
-    quizService = new QuizService(mockRepository, mockProgressionService);
+    mockActivityService = {
+      record: vi.fn(),
+    };
+
+    quizService = new QuizService(mockRepository, mockProgressionService, mockActivityService);
   });
 
   describe("submitAnswer grading", () => {
@@ -342,6 +347,104 @@ describe("QuizService", () => {
 
       const noMatch = await quizService.getComprehensionQuizResult("u1", "p_99999");
       expect(noMatch).toBeNull();
+    });
+  });
+
+  describe("completeQuizAttempt quiz_completed activity event (Epic 32 / Story 32-5)", () => {
+    function setupAttempt(overrides: Record<string, unknown> = {}) {
+      const attempt = {
+        id: "att-event-1",
+        userId: "u1",
+        quizType: "audio-to-pinyin-tone",
+        phase: 1,
+        totalScore: 0,
+        maxScore: 0,
+        ...overrides,
+      };
+      const answers = Array.from({ length: 10 }, (_, i) => ({
+        id: `a${i}`,
+        correct: true,
+        category: i < 5 ? "pinyin" : "tones",
+      }));
+      mockRepository.findQuizAttemptAnswers.mockResolvedValue(answers);
+      mockRepository.findQuizAttemptById.mockResolvedValue(attempt);
+      mockRepository.completeQuizAttempt.mockResolvedValue({
+        ...attempt,
+        totalScore: 10,
+        maxScore: 10,
+        passed: true,
+      });
+      return attempt;
+    }
+
+    it("records quiz_completed with the attempt userId, payload fields and optional responseMs", async () => {
+      setupAttempt();
+
+      await quizService.completeQuizAttempt("att-event-1", 1200);
+
+      expect(mockActivityService.record).toHaveBeenCalledTimes(1);
+      expect(mockActivityService.record).toHaveBeenCalledWith("u1", {
+        type: "quiz_completed",
+        payload: {
+          quizType: "audio-to-pinyin-tone",
+          passed: true,
+          totalScore: 10,
+          maxScore: 10,
+          accuracy: 1,
+          responseMs: 1200,
+        },
+      });
+    });
+
+    it("omits responseMs when absent", async () => {
+      setupAttempt();
+
+      await quizService.completeQuizAttempt("att-event-1");
+
+      const [, event] = mockActivityService.record.mock.calls[0];
+      expect(event.payload).toEqual({
+        quizType: "audio-to-pinyin-tone",
+        passed: true,
+        totalScore: 10,
+        maxScore: 10,
+        accuracy: 1,
+      });
+      expect(event.payload).not.toHaveProperty("responseMs");
+      expect(event.payload).not.toHaveProperty("createdAt");
+      expect(event.payload).not.toHaveProperty("timestamp");
+    });
+
+    it("records after the completion write and after the phase-gate update", async () => {
+      setupAttempt();
+
+      await quizService.completeQuizAttempt("att-event-1");
+
+      const completeOrder = mockRepository.completeQuizAttempt.mock.invocationCallOrder[0];
+      const gateOrder = mockProgressionService.updatePhaseGate.mock.invocationCallOrder[0];
+      const recordOrder = mockActivityService.record.mock.invocationCallOrder[0];
+      expect(completeOrder).toBeLessThan(gateOrder);
+      expect(gateOrder).toBeLessThan(recordOrder);
+    });
+
+    it("records nothing for a guest / empty userId attempt", async () => {
+      setupAttempt({ userId: "" });
+
+      await quizService.completeQuizAttempt("att-event-1");
+
+      expect(mockActivityService.record).not.toHaveBeenCalled();
+    });
+
+    it("still returns the evaluation result when the activity service throws", async () => {
+      setupAttempt();
+      mockActivityService.record.mockImplementation(() => {
+        throw new Error("activity down");
+      });
+
+      const result = await quizService.completeQuizAttempt("att-event-1");
+
+      expect(result.passed).toBe(true);
+      expect(result.totalScore).toBe(10);
+      expect(mockActivityService.record).toHaveBeenCalledTimes(1);
     });
   });
 });

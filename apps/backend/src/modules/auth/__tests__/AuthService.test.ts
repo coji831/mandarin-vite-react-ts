@@ -5,12 +5,14 @@
 
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { AuthService } from "../services/AuthService.js";
+import { findPiiKeys } from "../../activity/index.js";
 
 describe("AuthService", () => {
   let authService: AuthService;
   let mockRepository: any;
   let mockJwtService: any;
   let mockPasswordService: any;
+  let mockActivityService: any;
 
   beforeEach(() => {
     // Mock repository
@@ -39,8 +41,33 @@ describe("AuthService", () => {
       comparePassword: vi.fn(),
     };
 
-    authService = new AuthService(mockRepository, mockJwtService, mockPasswordService);
+    // Mock activity service (Epic 32 / Story 32-5)
+    mockActivityService = {
+      record: vi.fn(),
+    };
+
+    authService = new AuthService(
+      mockRepository,
+      mockJwtService,
+      mockPasswordService,
+      mockActivityService,
+    );
   });
+
+  function mockSuccessfulRegister() {
+    mockPasswordService.validatePassword.mockReturnValue(true);
+    mockRepository.findUserByEmail.mockResolvedValue(null);
+    mockPasswordService.hashPassword.mockResolvedValue("hashed-password");
+    mockRepository.createUser.mockResolvedValue({
+      id: "user-1",
+      email: "test@example.com",
+      passwordHash: "hashed-password",
+      displayName: "Test User",
+    });
+    mockJwtService.generateAccessToken.mockReturnValue("access-token");
+    mockJwtService.generateRefreshToken.mockReturnValue("refresh-token");
+    mockJwtService.getRefreshTokenExpiration.mockReturnValue(new Date("2026-01-29"));
+  }
 
   describe("register", () => {
     const testEmail = "test@example.com";
@@ -120,6 +147,107 @@ describe("AuthService", () => {
         userId: "user-1",
         refreshToken: "refresh-token",
         expiresAt: expirationDate,
+      });
+    });
+
+    describe("account_registered activity event (Epic 32 / Story 32-5)", () => {
+      it("records account_registered once with the created user id and an empty payload", async () => {
+        mockSuccessfulRegister();
+
+        await authService.register(testEmail, testPassword, testDisplayName);
+
+        expect(mockActivityService.record).toHaveBeenCalledTimes(1);
+        expect(mockActivityService.record).toHaveBeenCalledWith("user-1", {
+          type: "account_registered",
+          payload: {},
+        });
+      });
+
+      it("emits the account_registered payload with no PII keys/values and no client timestamp", async () => {
+        mockSuccessfulRegister();
+
+        await authService.register(testEmail, testPassword, testDisplayName);
+
+        const [userId, event] = mockActivityService.record.mock.calls[0];
+        expect(userId).toBe("user-1");
+        expect(event).toEqual({ type: "account_registered", payload: {} });
+        expect(event.payload).not.toHaveProperty("createdAt");
+        expect(event.payload).not.toHaveProperty("timestamp");
+        expect(findPiiKeys(event)).toEqual([]);
+
+        const serialized = JSON.stringify(event);
+        expect(serialized).not.toContain(testEmail);
+        expect(serialized).not.toContain(testDisplayName);
+        expect(serialized).not.toContain(testPassword);
+        expect(serialized).not.toContain("hashed-password");
+      });
+
+      it("records nothing when registration fails for an existing user", async () => {
+        mockPasswordService.validatePassword.mockReturnValue(true);
+        mockRepository.findUserByEmail.mockResolvedValue({ id: "existing-user" });
+
+        await expect(
+          authService.register(testEmail, testPassword, testDisplayName),
+        ).rejects.toThrow("User already exists");
+
+        expect(mockActivityService.record).not.toHaveBeenCalled();
+      });
+
+      it("records nothing when registration fails for a weak password", async () => {
+        mockPasswordService.validatePassword.mockImplementation(() => {
+          throw new Error("Password must be at least 8 characters");
+        });
+
+        await expect(authService.register(testEmail, "weak", testDisplayName)).rejects.toThrow(
+          "Password must be at least 8 characters",
+        );
+
+        expect(mockActivityService.record).not.toHaveBeenCalled();
+      });
+
+      it("records nothing when user creation fails", async () => {
+        mockPasswordService.validatePassword.mockReturnValue(true);
+        mockRepository.findUserByEmail.mockResolvedValue(null);
+        mockPasswordService.hashPassword.mockResolvedValue("hashed-password");
+        mockRepository.createUser.mockRejectedValue(new Error("Failed to create user"));
+
+        await expect(
+          authService.register(testEmail, testPassword, testDisplayName),
+        ).rejects.toThrow("Failed to create user");
+
+        expect(mockActivityService.record).not.toHaveBeenCalled();
+      });
+
+      it("records only after createUser resolves", async () => {
+        mockPasswordService.validatePassword.mockReturnValue(true);
+        mockRepository.findUserByEmail.mockResolvedValue(null);
+        mockPasswordService.hashPassword.mockResolvedValue("hashed-password");
+        let resolveCreateUser!: (user: unknown) => void;
+        mockRepository.createUser.mockReturnValue(
+          new Promise((resolve) => {
+            resolveCreateUser = resolve;
+          }),
+        );
+        mockJwtService.generateAccessToken.mockReturnValue("access-token");
+        mockJwtService.generateRefreshToken.mockReturnValue("refresh-token");
+        mockJwtService.getRefreshTokenExpiration.mockReturnValue(new Date("2026-01-29"));
+
+        const pending = authService.register(testEmail, testPassword, testDisplayName);
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        expect(mockRepository.createUser).toHaveBeenCalledTimes(1);
+        expect(mockActivityService.record).not.toHaveBeenCalled();
+
+        resolveCreateUser({
+          id: "user-created",
+          email: testEmail,
+          passwordHash: "hashed-password",
+        });
+        await pending;
+
+        expect(mockActivityService.record).toHaveBeenCalledWith("user-created", {
+          type: "account_registered",
+          payload: {},
+        });
       });
     });
   });

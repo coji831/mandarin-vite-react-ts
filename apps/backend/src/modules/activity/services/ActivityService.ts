@@ -8,7 +8,9 @@
  *
  *   In-flight inserts are tracked so `drain()` (tests / shutdown) can await
  *   every pending write; `drain()` swallows rejections and never rethrows.
- *   No production caller of `record` exists in this story (wiring is 32-5).
+ *   The five closed-epic emitters wired in Story 32-5 call `record`: auth
+ *   (`account_registered`), review (`review_rating`), quiz (`quiz_completed`),
+ *   tone-gate (`gate_passed`) and goal-router (`track_selected`).
  */
 
 import type { ActivityEventInput } from "@mandarin/shared-types";

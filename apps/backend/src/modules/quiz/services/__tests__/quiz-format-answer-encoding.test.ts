@@ -56,7 +56,12 @@ describe("Epic 26 practice-format answer encoding (§26.4.2)", () => {
       findQuizAttemptByUserAndType: vi.fn(),
     };
     const progressionService = { updatePhaseGate: vi.fn() };
-    quizService = new QuizService(repository as never, progressionService as never);
+    const activityService = { record: vi.fn() };
+    quizService = new QuizService(
+      repository as never,
+      progressionService as never,
+      activityService as never,
+    );
   });
 
   it("cloze → pinyinInput/correctPinyin hold the token, both tones 0, category cloze", async () => {

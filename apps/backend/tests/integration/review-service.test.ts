@@ -22,7 +22,7 @@ describe.skipIf(!db.available)("ReviewService (integration, DB)", () => {
   const TEST_USER = "integration-test-review-user";
 
   beforeAll(() => {
-    service = new ReviewService(new ReviewRepository());
+    service = new ReviewService(new ReviewRepository(), { record: () => undefined } as never);
   });
 
   afterAll(async () => {

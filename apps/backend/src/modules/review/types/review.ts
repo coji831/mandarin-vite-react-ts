@@ -82,6 +82,8 @@ export interface RatingInput {
   source?: string;
   /** One of `SKILL_DIMENSIONS`; omitted/undefined = the legacy (null) row. */
   skillDimension?: string | null;
+  /** Optional client-reported response latency (ms); carried on `review_rating`. */
+  responseMs?: number;
 }
 
 /** Result returned after recording a rating. */

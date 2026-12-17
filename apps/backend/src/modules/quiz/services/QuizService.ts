@@ -4,7 +4,9 @@
  * to the registered strategy for the given quizType.
  * Cross-module: calls ProgressionService.updatePhaseGate() on pass.
  */
+import type { QuizCompletedPayload } from "@mandarin/shared-types";
 import { createLogger } from "../../../shared/utils/logger.js";
+import type { ActivityService } from "../../activity/index.js";
 import { getStrategy, getRegisteredTypes } from "../strategies/index.js";
 import {
   isSandhiAcceptable,
@@ -73,11 +75,17 @@ interface IProgressionService {
 export class QuizService {
   private quizRepository: IQuizRepository;
   private progressionService: IProgressionService;
+  private activityService: ActivityService;
 
-  constructor(quizRepository: IQuizRepository, progressionService: IProgressionService) {
+  constructor(
+    quizRepository: IQuizRepository,
+    progressionService: IProgressionService,
+    activityService: ActivityService,
+  ) {
     if (!quizRepository) throw new Error("QuizService requires quizRepository");
     this.quizRepository = quizRepository;
     this.progressionService = progressionService;
+    this.activityService = activityService;
   }
 
   async createQuizAttempt(
@@ -189,7 +197,7 @@ export class QuizService {
     return breakdown;
   }
 
-  async completeQuizAttempt(attemptId: string): Promise<EvaluationResult> {
+  async completeQuizAttempt(attemptId: string, responseMs?: number): Promise<EvaluationResult> {
     const answers = await this.quizRepository.findQuizAttemptAnswers(attemptId);
     if (!answers || answers.length === 0) throw new Error("No answers found for this quiz attempt");
 
@@ -215,6 +223,27 @@ export class QuizService {
         });
       } catch (err) {
         logger.error("Failed to update phase gate", err);
+      }
+    }
+
+    // Epic 32 / Story 32-5: quiz_completed — after the completion write (and
+    // phase-gate update). Only persisted attempts with a non-empty userId emit;
+    // guest/session-local paths never reach here and are guarded anyway.
+    if (typeof attempt.userId === "string" && attempt.userId.trim().length > 0) {
+      const payload: QuizCompletedPayload = {
+        quizType: attempt.quizType,
+        passed,
+        totalScore,
+        maxScore,
+        accuracy,
+      };
+      if (responseMs !== undefined) {
+        payload.responseMs = responseMs;
+      }
+      try {
+        this.activityService.record(attempt.userId, { type: "quiz_completed", payload });
+      } catch (err) {
+        logger.warn("Failed to record quiz_completed activity event", err);
       }
     }
 
