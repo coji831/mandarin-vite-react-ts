@@ -6,6 +6,10 @@
 // Route Patterns - Backend usage (Express route patterns without /api prefix)
 export const ROUTE_PATTERNS = {
   health: "/v1/health",
+  live: "/v1/live",
+  ready: "/v1/ready",
+  metrics: "/v1/metrics",
+  clientErrors: "/v1/client-errors",
   ttsAudio: "/v1/tts",
   quizFeedback: "/v1/quiz/feedback",
   authRegister: "/v1/auth/register",

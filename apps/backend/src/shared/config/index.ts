@@ -17,6 +17,7 @@ import dotenv from "dotenv";
 import path from "path";
 import { fileURLToPath } from "url";
 import { createLogger } from "../utils/logger.js";
+import { parseLogLevel } from "../observability/log-level.js";
 
 const log = createLogger("Config");
 
@@ -115,6 +116,12 @@ export const config = {
   // ── Activity event retention (Epic 32 / Story 32-4) ───────────────────
   activity: {
     eventTtlMonths: parseActivityTtlMonths(process.env.ACTIVITY_EVENT_TTL_MONTHS),
+  },
+
+  // ── Observability (Epic 33 / Story 33-1) ───────────────────────────────
+  // Mirror of `LOG_LEVEL` (same validation as the logger, default `info`).
+  observability: {
+    logLevel: parseLogLevel(process.env.LOG_LEVEL).level,
   },
 };
 

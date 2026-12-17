@@ -1,0 +1,109 @@
+/**
+ * Unit tests for the Nest exception filter log line (Epic 33 / Story 33-1):
+ * `logError` passes `{ requestId, code, message, stack }` and the structured
+ * logger lifts the explicit requestId to the top-level `requestId` field.
+ */
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import type { MockInstance } from "vitest";
+import { ArgumentsHost, HttpException } from "@nestjs/common";
+import type { Request, Response } from "express";
+import { AppExceptionFilter, logError } from "../exception.filter.js";
+import { createLogger } from "../../shared/utils/logger.js";
+
+function stderrRecords(spy: MockInstance): Array<Record<string, any>> {
+  return spy.mock.calls.map((call) => JSON.parse(String(call[0])) as Record<string, any>);
+}
+
+function fakeHost(req: Partial<Request>): {
+  host: ArgumentsHost;
+  status: ReturnType<typeof vi.fn>;
+  json: ReturnType<typeof vi.fn>;
+} {
+  const status = vi.fn();
+  const json = vi.fn();
+  const res = { status, json } as unknown as Response;
+  status.mockReturnValue(res);
+  const host = {
+    switchToHttp: () => ({
+      getRequest: () => req as Request,
+      getResponse: () => res,
+    }),
+  } as unknown as ArgumentsHost;
+  return { host, status, json };
+}
+
+describe("exception filter structured log (Story 33-1)", () => {
+  let stderrSpy: MockInstance;
+
+  beforeEach(() => {
+    stderrSpy = vi.spyOn(process.stderr, "write").mockImplementation(() => true);
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("logError lifts the explicit requestId to top-level and keeps code/message/stack in context", () => {
+    const logger = createLogger("NestExceptionFilter");
+
+    logError(
+      logger,
+      { stack: "Error: boom\n  at handler (/app/src/x.ts:10:5)\n" },
+      {
+        code: "INTERNAL_ERROR",
+        message: "Failed to handle request",
+        requestId: "req-logerror-1",
+      },
+    );
+
+    const [record] = stderrRecords(stderrSpy);
+    expect(record).toEqual({
+      timestamp: expect.any(String),
+      level: "error",
+      service: "NestExceptionFilter",
+      message: "API Error",
+      requestId: "req-logerror-1",
+      context: {
+        code: "INTERNAL_ERROR",
+        message: "Failed to handle request",
+        stack: "Error: boom\n  at handler (/app/src/x.ts:10:5)\n",
+      },
+    });
+    expect(record.context).not.toHaveProperty("requestId");
+  });
+
+  it("AppExceptionFilter logs the envelope requestId at top level and responds with the envelope", () => {
+    const req = { requestId: "req-filter-1234" } as Partial<Request>;
+    const { host, status, json } = fakeHost(req);
+
+    new AppExceptionFilter().catch(new HttpException("Boom", 400), host);
+
+    expect(status).toHaveBeenCalledWith(400);
+    expect(json).toHaveBeenCalledWith({
+      code: "INTERNAL_ERROR",
+      message: "Boom",
+      requestId: "req-filter-1234",
+    });
+
+    const [record] = stderrRecords(stderrSpy);
+    expect(record.level).toBe("error");
+    expect(record.service).toBe("NestExceptionFilter");
+    expect(record.message).toBe("API Error");
+    expect(record.requestId).toBe("req-filter-1234");
+    expect(record.context).toMatchObject({
+      code: "INTERNAL_ERROR",
+      message: "Boom",
+      stack: expect.any(String),
+    });
+  });
+
+  it("AppExceptionFilter generates a requestId when req.requestId is absent", () => {
+    const { host, json } = fakeHost({});
+
+    new AppExceptionFilter().catch(new Error("unexpected"), host);
+
+    const [record] = stderrRecords(stderrSpy);
+    const body = json.mock.calls[0][0] as { requestId: string };
+    expect(record.requestId).toBe(body.requestId);
+  });
+});

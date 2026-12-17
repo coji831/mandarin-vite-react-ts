@@ -1,13 +1,13 @@
 ---
 purpose: "Story 33-1 — Structured JSON logger, ALS request context, redaction and the Epic 33 ROUTE_PATTERNS constants"
-status: planned
+status: completed
 last-verified: 2026-12-17
 type: story
 ---
 
 # Story 33-1: Structured JSON Logger, Request Context & Route Constants
 
-**Status:** planned
+**Status:** completed
 
 ## Requirement
 
@@ -18,22 +18,22 @@ one contract.
 
 ### Acceptance criteria
 
-- [ ] `packages/shared-constants/src/index.js` adds `live: "/v1/live"`, `ready: "/v1/ready"`,
+- [x] `packages/shared-constants/src/index.js` adds `live: "/v1/live"`, `ready: "/v1/ready"`,
       `metrics: "/v1/metrics"`, `clientErrors: "/v1/client-errors"`; `health: "/v1/health"` stays;
       `index.d.ts` declares the four new keys. _Verify: shared-constants route test + typecheck._
-- [ ] `apps/backend/src/shared/utils/logger.ts` emits one JSON line per call
+- [x] `apps/backend/src/shared/utils/logger.ts` emits one JSON line per call
       `{ timestamp, level, service, message, requestId?, event?, context }` — `info`/`debug` ->
       stdout, `warn`/`error` -> stderr; same `createLogger(prefix)` factory and method names
       (`info`, `error`, `warn`, `debug`, `cacheHit`, `cacheMiss`, `requestReceived`,
       `requestCompleted`); `LOG_LEVEL` (`debug|info|warn|error`, default `info`, invalid -> warn once + `info`) read from `process.env` directly; logger does not import `config`. _Verify:
       `shared/observability/__tests__/logger.test.ts`._
-- [ ] `shared/observability/request-context.ts` (AsyncLocalStorage: `requestContext`,
+- [x] `shared/observability/request-context.ts` (AsyncLocalStorage: `requestContext`,
       `currentRequestId()`, `runWithRequestId(id, fn)`); `requestIdMiddleware` wraps `next()` in it;
       the logger lifts `currentRequestId()` (or an explicit `context.requestId`) to the top-level
       `requestId`; incoming `X-Request-Id` accepted only if it matches `^[A-Za-z0-9._-]{8,64}$`,
       else a fresh UUID. _Verify: `request-context.test.ts`; updated
       `middleware/__tests__/errorHandler.test.ts`._
-- [ ] `shared/observability/redact.ts` deep-walk (max depth 5, cycle-safe, max string 500 chars):
+- [x] `shared/observability/redact.ts` deep-walk (max depth 5, cycle-safe, max string 500 chars):
       keys matching `/authorization|cookie|set-cookie|password|token|secret|email|jwt|api[_-]?key|credentials/i`
       -> `"[REDACTED]"`; `(msg, Error)` -> `context.error = { name, message, stack }`; plain object
       merged into `context`; other args -> `context.args`; `config.observability.logLevel` mirrors
@@ -53,15 +53,19 @@ one contract.
 
 ## Verification
 
-| Command                                           | Result       |
-| ------------------------------------------------- | ------------ |
-| `npm run typecheck --workspace=@mandarin/backend` | TBD at close |
-| `npm run lint`                                    | TBD at close |
-| `npm test` (changed)                              | TBD at close |
-| `npx prettier --check` on touched files           | TBD at close |
+| Command                                                                                                                            | Result                                                                                                                                                                                                                    |
+| ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run typecheck --workspace=@mandarin/backend`                                                                                  | Pass — 0 errors                                                                                                                                                                                                           |
+| `npm run lint`                                                                                                                     | Pass — 0 errors (30 pre-existing frontend warnings)                                                                                                                                                                       |
+| `npm test` (changed)                                                                                                               | Pass — backend 89 files / 922 tests, frontend 145 files / 1044 tests, shared-constants 6 files / 44 tests, shared-utils 3 files / 82 tests; plus `npm run test:full --workspace=@mandarin/backend` 115 files / 1213 tests |
+| `npx prettier --check` on touched files                                                                                            | Pass — `npm run format:check:changed`: 21 changed files, every changed file formatted                                                                                                                                     |
+| `npm run build`                                                                                                                    | Pass — backend `tsc -p tsconfig.build.json`, frontend `tsc -b && vite build`                                                                                                                                              |
+| `npm run check:module-boundaries`                                                                                                  | Pass — 0 violations, naming guard clean                                                                                                                                                                                   |
+| `cd apps/backend && npx vitest run src/shared/observability src/shared/middleware src/nest src/shared/config src/modules/activity` | Pass — 23 files / 206 tests                                                                                                                                                                                               |
 
 ## Status
 
-- Commits: — (planned — commit lands with the story)
+- Commits: structured JSON logger + ALS request context + redaction + `ROUTE_PATTERNS` observability
+  routes + `config.observability.logLevel` + `.env.example` `LOG_LEVEL` (story, code, tests).
 - Not done / limitations: route constants + logger only; access-log middleware and metrics registry
   land in 33-2; health, metrics, alert and capture behaviour land in 33-3–33-8.

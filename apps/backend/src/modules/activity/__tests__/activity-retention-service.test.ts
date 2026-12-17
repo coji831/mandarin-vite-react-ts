@@ -80,7 +80,7 @@ describe("ActivityRetentionService.ensureUpcomingPartitions (Story 32-4)", () =>
   let warnSpy: ReturnType<typeof vi.spyOn>;
 
   beforeEach(() => {
-    warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    warnSpy = vi.spyOn(process.stderr, "write").mockImplementation(() => true);
     repository = createFakeRepository();
     service = new ActivityRetentionService(repository as unknown as ActivityEventRepository, 24);
   });

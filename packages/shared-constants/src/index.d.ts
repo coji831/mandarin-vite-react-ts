@@ -6,6 +6,10 @@
 // Route Patterns
 export declare const ROUTE_PATTERNS: {
   readonly health: string;
+  readonly live: string;
+  readonly ready: string;
+  readonly metrics: string;
+  readonly clientErrors: string;
   readonly ttsAudio: string;
   readonly quizFeedback: string;
   readonly authRegister: string;

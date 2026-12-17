@@ -454,7 +454,7 @@ describe.skipIf(!db.available)("NestJS 11 shell ↔ Express route parity (integr
 
   describe("body-parser (oversized body) + error-log", () => {
     it("rejects an oversized JSON body with a 413 envelope + API Error log", async () => {
-      const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);
+      const stderrWrite = vi.spyOn(process.stderr, "write").mockImplementation(() => true);
       try {
         const bigBody = { data: "x".repeat(200_000) }; // > 100kb express.json limit
         const nestRes = await request(nestServer)
@@ -472,22 +472,35 @@ describe.skipIf(!db.available)("NestJS 11 shell ↔ Express route parity (integr
           requestId: expect.any(String),
         });
 
-        // Log-parity (O1): the Nest filter logged `API Error` with the
-        // {requestId, code, message, stack} fields as errorHandler.ts.
-        const apiErrorCalls = consoleError.mock.calls.filter(
-          ([msg]) => typeof msg === "string" && msg.includes("API Error"),
-        );
-        expect(apiErrorCalls.length).toBeGreaterThanOrEqual(1);
-        for (const [, details] of apiErrorCalls) {
-          expect(details).toMatchObject({
-            requestId: expect.any(String),
+        // Log-parity (O1): the Nest filter logs a structured JSON `API Error`
+        // line with top-level `requestId` and `{code, message, stack}` context.
+        const apiErrorLines = stderrWrite.mock.calls
+          .map((call) => String(call[0]))
+          .map((line) => {
+            try {
+              return JSON.parse(line) as Record<string, unknown>;
+            } catch {
+              return null;
+            }
+          })
+          .filter((record) => record !== null && record.message === "API Error");
+        expect(apiErrorLines.length).toBeGreaterThanOrEqual(1);
+        for (const record of apiErrorLines) {
+          const parsed = record as {
+            level: string;
+            requestId: string;
+            context: { code: string; message: string; stack: string };
+          };
+          expect(parsed.level).toBe("error");
+          expect(parsed.requestId).toEqual(expect.any(String));
+          expect(parsed.context).toMatchObject({
             code: "INTERNAL_ERROR",
             message: "request entity too large",
             stack: expect.any(String),
           });
         }
       } finally {
-        consoleError.mockRestore();
+        stderrWrite.mockRestore();
       }
     });
   });

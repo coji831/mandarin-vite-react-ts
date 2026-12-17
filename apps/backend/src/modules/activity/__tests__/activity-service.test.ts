@@ -57,8 +57,9 @@ describe("ActivityService (Epic 32 / Story 32-3)", () => {
   let errorSpy: MockInstance;
 
   beforeEach(() => {
-    warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
-    errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    // Both warn and error lines go to stderr now (structured JSON logger).
+    warnSpy = vi.spyOn(process.stderr, "write").mockImplementation(() => true);
+    errorSpy = warnSpy;
     insert = vi.fn(async (userId: string, event: ActivityEventInput) =>
       persistedRecord(userId, event),
     );
