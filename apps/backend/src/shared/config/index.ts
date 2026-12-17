@@ -124,6 +124,70 @@ function parseMetricsToken(raw: string | undefined): string | null {
   return trimmed === "" ? null : trimmed;
 }
 
+const ALERT_EVAL_INTERVAL_MS_DEFAULT = 60_000;
+const ALERT_EVAL_INTERVAL_MS_MIN = 1_000;
+const ALERT_EVAL_INTERVAL_MS_MAX = 3_600_000;
+
+const ALERT_ERROR_RATE_THRESHOLD_DEFAULT = 0.05;
+
+const ALERT_ERROR_RATE_WINDOW_SECONDS_DEFAULT = 300;
+const ALERT_ERROR_RATE_WINDOW_SECONDS_MIN = 60;
+/** The 15-bucket one-minute ring buffer can truthfully cover at most 900 s. */
+const ALERT_ERROR_RATE_WINDOW_SECONDS_MAX = 900;
+
+const ALERT_ERROR_RATE_MIN_REQUESTS_DEFAULT = 20;
+const ALERT_ERROR_RATE_MIN_REQUESTS_MIN = 1;
+const ALERT_ERROR_RATE_MIN_REQUESTS_MAX = 100_000;
+
+const ALERT_CONFIRMATIONS_DEFAULT = 2;
+const ALERT_CONFIRMATIONS_MIN = 1;
+const ALERT_CONFIRMATIONS_MAX = 100;
+
+/**
+ * Parse an integer `ALERT_*` environment variable (Epic 33 / Story 33-5).
+ * Unset/empty → default (silent). Anything else must be an integer in
+ * [min, max]; invalid or out-of-range values fall back to the default and warn.
+ */
+function parseAlertInteger(
+  name: string,
+  raw: string | undefined,
+  defaultValue: number,
+  min: number,
+  max: number,
+): number {
+  if (raw === undefined || raw.trim() === "") return defaultValue;
+  const trimmed = raw.trim();
+  const invalid = (): number => {
+    log.warn(
+      `Invalid ${name}="${raw}" — expected integer ${min}–${max}, falling back to ${defaultValue}`,
+    );
+    return defaultValue;
+  };
+  if (!/^-?\d+$/.test(trimmed)) return invalid();
+  const parsed = Number.parseInt(trimmed, 10);
+  if (!Number.isSafeInteger(parsed) || parsed < min || parsed > max) return invalid();
+  return parsed;
+}
+
+/**
+ * Parse `ALERT_ERROR_RATE_THRESHOLD` (Epic 33 / Story 33-5).
+ * Unset/empty → default 0.05. Otherwise a finite fraction in (0, 1]; invalid
+ * or out-of-range values fall back to the default and warn (a 0 threshold
+ * would fire on an idle window and a fraction above 1 can never be reached).
+ */
+function parseAlertErrorRateThreshold(raw: string | undefined): number {
+  if (raw === undefined || raw.trim() === "") return ALERT_ERROR_RATE_THRESHOLD_DEFAULT;
+  const trimmed = raw.trim();
+  const parsed = Number(trimmed);
+  if (!Number.isFinite(parsed) || parsed <= 0 || parsed > 1) {
+    log.warn(
+      `Invalid ALERT_ERROR_RATE_THRESHOLD="${raw}" — expected number in (0, 1], falling back to ${ALERT_ERROR_RATE_THRESHOLD_DEFAULT}`,
+    );
+    return ALERT_ERROR_RATE_THRESHOLD_DEFAULT;
+  }
+  return parsed;
+}
+
 // ── Application config ─────────────────────────────────────────────────────
 
 export const config = {
@@ -162,16 +226,47 @@ export const config = {
     eventTtlMonths: parseActivityTtlMonths(process.env.ACTIVITY_EVENT_TTL_MONTHS),
   },
 
-  // ── Observability (Epic 33 / Stories 33-1, 33-2, 33-3, 33-4) ───────────
+  // ── Observability (Epic 33 / Stories 33-1 … 33-5) ──────────────────────
   // Mirror of `LOG_LEVEL` (same validation as the logger, default `info`) and
   // the access-log kill-switch (default true; `"false"` disables the log line,
   // metrics still record). `METRICS_TOKEN` has no default — unset/empty keeps
-  // `/api/v1/metrics` dark (404).
+  // `/api/v1/metrics` dark (404). The `alert*` block configures the in-repo
+  // alert evaluator (Story 33-5): tick interval, error-rate threshold / window
+  // / minimum sample, and the consecutive-failure confirmation count.
   observability: {
     logLevel: parseLogLevel(process.env.LOG_LEVEL).level,
     accessLogEnabled: parseAccessLogEnabled(process.env.ACCESS_LOG_ENABLED),
     geminiCheckIntervalMs: parseGeminiCheckIntervalMs(process.env.GEMINI_CHECK_INTERVAL_MS),
     metricsToken: parseMetricsToken(process.env.METRICS_TOKEN),
+    alertEvalIntervalMs: parseAlertInteger(
+      "ALERT_EVAL_INTERVAL_MS",
+      process.env.ALERT_EVAL_INTERVAL_MS,
+      ALERT_EVAL_INTERVAL_MS_DEFAULT,
+      ALERT_EVAL_INTERVAL_MS_MIN,
+      ALERT_EVAL_INTERVAL_MS_MAX,
+    ),
+    alertErrorRateThreshold: parseAlertErrorRateThreshold(process.env.ALERT_ERROR_RATE_THRESHOLD),
+    alertErrorRateWindowSeconds: parseAlertInteger(
+      "ALERT_ERROR_RATE_WINDOW_SECONDS",
+      process.env.ALERT_ERROR_RATE_WINDOW_SECONDS,
+      ALERT_ERROR_RATE_WINDOW_SECONDS_DEFAULT,
+      ALERT_ERROR_RATE_WINDOW_SECONDS_MIN,
+      ALERT_ERROR_RATE_WINDOW_SECONDS_MAX,
+    ),
+    alertErrorRateMinRequests: parseAlertInteger(
+      "ALERT_ERROR_RATE_MIN_REQUESTS",
+      process.env.ALERT_ERROR_RATE_MIN_REQUESTS,
+      ALERT_ERROR_RATE_MIN_REQUESTS_DEFAULT,
+      ALERT_ERROR_RATE_MIN_REQUESTS_MIN,
+      ALERT_ERROR_RATE_MIN_REQUESTS_MAX,
+    ),
+    alertConfirmations: parseAlertInteger(
+      "ALERT_CONFIRMATIONS",
+      process.env.ALERT_CONFIRMATIONS,
+      ALERT_CONFIRMATIONS_DEFAULT,
+      ALERT_CONFIRMATIONS_MIN,
+      ALERT_CONFIRMATIONS_MAX,
+    ),
   },
 };
 

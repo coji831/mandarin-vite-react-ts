@@ -11,6 +11,7 @@ import {
   REQUEST_WINDOW_SECONDS,
   WINDOW_BUCKET_COUNT,
   metricsRegistry,
+  getRequestWindowStats,
   recordCacheHit,
   recordCacheMiss,
   recordRequest,
@@ -39,6 +40,7 @@ describe("metrics-registry (Story 33-2)", () => {
     expect(metricsRegistry.recordRequest).toBe(recordRequest);
     expect(metricsRegistry.snapshot).toBe(snapshot);
     expect(metricsRegistry.reset).toBe(reset);
+    expect(metricsRegistry.getRequestWindowStats).toBe(getRequestWindowStats);
   });
 
   it("returns the exact snapshot shape with zeroed state", () => {
@@ -200,6 +202,40 @@ describe("metrics-registry (Story 33-2)", () => {
     expect(snap.requests.ratePerMinute).toBe(0);
     expect(snap.requests.errorRate).toBe(0);
     expect(snap.requests.total).toBe(6);
+  });
+
+  it("getRequestWindowStats aggregates the configured window (Story 33-5)", () => {
+    vi.useFakeTimers();
+
+    vi.setSystemTime(new Date("2026-12-17T12:00:10.000Z"));
+    recordRequest({ method: "GET", status: 500, durationMs: 5 });
+    recordRequest({ method: "GET", status: 200, durationMs: 5 });
+
+    vi.setSystemTime(new Date("2026-12-17T12:01:10.000Z"));
+    recordRequest({ method: "GET", status: 503, durationMs: 5 });
+    recordRequest({ method: "GET", status: 200, durationMs: 5 });
+    recordRequest({ method: "GET", status: 200, durationMs: 5 });
+
+    vi.setSystemTime(new Date("2026-12-17T12:02:10.000Z"));
+
+    // 300 s window matches the snapshot's 5-bucket error window.
+    expect(getRequestWindowStats(300)).toEqual({
+      total: 5,
+      errors5xx: 2,
+    });
+    // 60 s window covers only the current (12:02) minute — empty here.
+    expect(getRequestWindowStats(60)).toEqual({ total: 0, errors5xx: 0 });
+    // 120 s covers 12:01 + 12:02.
+    expect(getRequestWindowStats(120)).toEqual({ total: 3, errors5xx: 1 });
+
+    // 12:03 with a request at 12:00 falls out of the 120 s window.
+    vi.setSystemTime(new Date("2026-12-17T12:03:10.000Z"));
+    recordRequest({ method: "GET", status: 500, durationMs: 5 });
+    expect(getRequestWindowStats(120)).toEqual({ total: 1, errors5xx: 1 });
+    // A window wider than the 15-bucket ring is clamped to the ring.
+    expect(getRequestWindowStats(3600)).toEqual({ total: 6, errors5xx: 3 });
+    // Non-finite input falls back to the default 300 s bucket count (5 buckets).
+    expect(getRequestWindowStats(Number.NaN)).toEqual({ total: 6, errors5xx: 3 });
   });
 
   it("computes cache totals and hitRate, null when there are no samples", () => {

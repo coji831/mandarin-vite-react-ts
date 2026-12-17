@@ -11,9 +11,9 @@
  *     `{ code: "METRICS_UNAUTHORIZED", message: "Unauthorized", requestId }`
  *     (thrown `UnauthorizedException`; the global `AppExceptionFilter` adds
  *     `requestId`).
- *   - Valid token → **200** JSON snapshot from the in-process metrics registry
- *     (`timestamp`, `uptimeSeconds`, `requests`, `latencyMs`, `cache.redis`;
- *     the `alerts` block is added in Story 33-5).
+ *   - Valid token → **200** JSON snapshot: the in-process metrics registry
+ *     (`timestamp`, `uptimeSeconds`, `requests`, `latencyMs`, `cache.redis`)
+ *     plus the `alerts` block from `AlertService.getStatus()` (Story 33-5).
  *
  * The token comparison uses `crypto.timingSafeEqual` over SHA-256 digests so
  * unequal-length tokens are still compared in constant time (and never
@@ -36,6 +36,10 @@ import {
   type MetricsSnapshot,
 } from "../../../shared/observability/metrics-registry.js";
 import { OBSERVABILITY_CONFIG, type ObservabilityConfig } from "../observability.config.js";
+import { AlertService, type AlertStatusSnapshot } from "../services/alert.service.js";
+
+/** `GET /api/v1/metrics` body: registry snapshot + alert-evaluator state. */
+export type MetricsResponse = MetricsSnapshot & { alerts: AlertStatusSnapshot };
 
 /**
  * Decorator paths must stay literal strings so the route-inventory scanner
@@ -77,6 +81,7 @@ function tokensMatch(presented: string, expected: string): boolean {
 export class MetricsNestController {
   constructor(
     @Inject(OBSERVABILITY_CONFIG) private readonly observabilityConfig: ObservabilityConfig,
+    @Inject(AlertService) private readonly alertService: AlertService,
   ) {}
 
   /**
@@ -85,7 +90,7 @@ export class MetricsNestController {
    * bearer token is missing or wrong, 200 with the JSON snapshot otherwise.
    */
   @Get("metrics")
-  getMetrics(@Req() req: Request): MetricsSnapshot {
+  getMetrics(@Req() req: Request): MetricsResponse {
     const expectedToken = this.observabilityConfig.metricsToken;
     if (!expectedToken) {
       throw new NotFoundException({
@@ -102,6 +107,9 @@ export class MetricsNestController {
       });
     }
 
-    return metricsRegistry.snapshot();
+    return {
+      ...metricsRegistry.snapshot(),
+      alerts: this.alertService.getStatus(),
+    };
   }
 }
