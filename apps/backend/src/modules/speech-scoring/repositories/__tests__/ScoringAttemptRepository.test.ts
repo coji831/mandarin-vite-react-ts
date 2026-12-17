@@ -12,6 +12,8 @@ import type { StoredScoringAttempt } from "../../types/index.js";
 const mockPrisma = {
   toneGateAttempt: {
     findUnique: vi.fn(),
+    findFirst: vi.fn(),
+    findMany: vi.fn(),
     create: vi.fn(),
   },
 };
@@ -167,6 +169,47 @@ describe("ScoringAttemptRepository", () => {
     expect(mapped?.status).toBe("self_check");
     expect(mapped?.failingPairs).toEqual([]);
     expect(mapped?.nextStep).toBe("self-check the first tone pair");
+  });
+
+  it("finds the latest gate-mode attempt number, ignoring self_check rows", async () => {
+    mockPrisma.toneGateAttempt.findFirst.mockResolvedValue({ attemptNumber: 3 });
+    const repository = new ScoringAttemptRepository();
+
+    await expect(repository.findLatestGateAttemptNumber("user:user-1")).resolves.toBe(3);
+    expect(mockPrisma.toneGateAttempt.findFirst).toHaveBeenCalledWith({
+      where: { ownerKey: "user:user-1", mode: "gate", status: { not: "self_check" } },
+      orderBy: { attemptNumber: "desc" },
+      select: { attemptNumber: true },
+    });
+  });
+
+  it("returns null when no gate-mode attempt exists for the owner", async () => {
+    mockPrisma.toneGateAttempt.findFirst.mockResolvedValue(null);
+    const repository = new ScoringAttemptRepository();
+
+    await expect(repository.findLatestGateAttemptNumber("guest")).resolves.toBeNull();
+  });
+
+  it("finds and maps all gate-mode rows of one attempt for an owner", async () => {
+    mockPrisma.toneGateAttempt.findMany.mockResolvedValue([
+      prismaRow({ mode: "gate", drillId: "gate-01", drillIndex: 0 }),
+      prismaRow({ id: "row-2", mode: "gate", drillId: "gate-02", drillIndex: 1 }),
+    ]);
+    const repository = new ScoringAttemptRepository();
+
+    const rows = await repository.findGateAttemptRows("user:user-1", 2);
+
+    expect(mockPrisma.toneGateAttempt.findMany).toHaveBeenCalledWith({
+      where: {
+        ownerKey: "user:user-1",
+        mode: "gate",
+        attemptNumber: 2,
+        status: { not: "self_check" },
+      },
+    });
+    expect(rows).toHaveLength(2);
+    expect(rows.map((row) => row.drillId)).toEqual(["gate-01", "gate-02"]);
+    expect(rows[0]?.verdict).toEqual(VERDICT);
   });
 
   it("recognises Prisma P2002 unique-constraint errors only", () => {

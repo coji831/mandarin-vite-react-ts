@@ -6,7 +6,7 @@ info:
     Production backend API for Mandarin vocabulary learning and AI-powered
     conversation generation. All endpoints are versioned under /api/v1.
 
-    This reference documents the full NestJS 11 route surface: 58 route paths
+    This reference documents the full NestJS 11 route surface: 59 route paths
     across the 18 backend modules (audio, auth, characters, chengyu,
     foundations, goal-router, grammar, health, mnemonics, phonetic-clusters,
     progression, quiz, radicals, readers, review, speech-scoring, tone-gate,
@@ -3277,6 +3277,98 @@ paths:
                 $ref: "#/components/schemas/ToneGateStatus"
         "500":
           description: Failed to load tone gate status (LOAD_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /v1/tone-gate/attempts:
+    post:
+      summary: Score one drill of the tone-gate attempt
+      tags:
+        - Tone Gate
+      description: |
+        Gate scoring orchestrator (Epic 31 / Story 31-4): scores one of the 20
+        per-drill submissions over a gate attempt through the hybrid scoring
+        seam (client F0 observations + ephemeral audio) and compares the
+        per-pair verdicts against `GATE_THRESHOLDS.TONE_GATE_MIN_CORRECT_PAIRS`
+        (16 of 20). Optional auth (`OptionalAuthGuard`). On a registered
+        learner's pass the server writes `PhaseGate.toneGatePassed` /
+        `toneGatePassedAt`; on a guest's pass it sets the server-signed
+        HttpOnly `toneGateToken` cookie (24 h TTL). A below-threshold attempt
+        returns `retry` with guidance naming every failing tone pair. The raw
+        audio is streamed over TLS and discarded immediately after the score
+        (F-02). The scorer call runs under a 1500 ms latency budget (F-03);
+        a round trip above the budget answers 504 `SPEECH_API_LATENCY_EXCEEDED`.
+        The M1 production binding is not-configured and answers 503
+        `SCORER_UNAVAILABLE` (never a pass); vendor wiring lands in M2
+        (Story 31-1).
+      parameters:
+        - in: header
+          name: Idempotency-Key
+          required: true
+          schema:
+            type: string
+          description: |
+            Retry identity for the scoring POST; a replay with the same key
+            returns the stored result with no second scoring call (F-08).
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                drillId:
+                  type: string
+                  description: Tone-gate drill id (gate-01 … gate-20)
+                drillIndex:
+                  type: integer
+                  minimum: 0
+                  description: Zero-based drill index within the gate attempt
+                totalDrills:
+                  type: integer
+                  minimum: 1
+                  description: Total drills in the gate attempt (20)
+                durationMs:
+                  type: number
+                  minimum: 0
+                  description: Take duration in milliseconds
+                f0:
+                  type: string
+                  description: JSON-encoded array of ToneF0Sample observations
+                audio:
+                  type: string
+                  format: binary
+                  description: Ephemeral audio take (in-memory only, wiped after scoring)
+              required:
+                - drillId
+                - drillIndex
+                - totalDrills
+                - durationMs
+                - f0
+                - audio
+      responses:
+        "200":
+          description: Server-driven scoring result (ToneGateAttemptResponse)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ToneGateAttemptResponse"
+        "400":
+          description: Invalid or missing multipart input, or a missing/blank Idempotency-Key header (VALIDATION_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "503":
+          description: No scorer is configured or the scorer failed (SCORER_UNAVAILABLE)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "504":
+          description: Scorer exceeded the 1500 ms latency budget (SPEECH_API_LATENCY_EXCEEDED)
           content:
             application/json:
               schema:

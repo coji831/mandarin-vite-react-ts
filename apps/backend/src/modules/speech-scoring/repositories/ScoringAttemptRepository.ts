@@ -39,6 +39,27 @@ export class ScoringAttemptRepository {
     return row === null ? null : toStoredAttempt(row);
   }
 
+  /** Latest gate-mode attempt number for an owner (ignores `self_check` rows). */
+  async findLatestGateAttemptNumber(ownerKey: string): Promise<number | null> {
+    const row = await prisma.toneGateAttempt.findFirst({
+      where: { ownerKey, mode: "gate", status: { not: "self_check" } },
+      orderBy: { attemptNumber: "desc" },
+      select: { attemptNumber: true },
+    });
+    return row === null ? null : row.attemptNumber;
+  }
+
+  /** All stored gate-mode rows of one attempt for an owner (ignores `self_check`). */
+  async findGateAttemptRows(
+    ownerKey: string,
+    attemptNumber: number,
+  ): Promise<StoredScoringAttempt[]> {
+    const rows = await prisma.toneGateAttempt.findMany({
+      where: { ownerKey, mode: "gate", attemptNumber, status: { not: "self_check" } },
+    });
+    return rows.map(toStoredAttempt);
+  }
+
   async save(attempt: StoredScoringAttempt): Promise<StoredScoringAttempt> {
     const row = await prisma.toneGateAttempt.create({
       data: {

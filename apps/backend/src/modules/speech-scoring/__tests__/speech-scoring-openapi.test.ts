@@ -64,8 +64,6 @@ describe("OpenAPI speaking scoring seam (Story 31-2)", () => {
     expect(pathKey).toBe("/v1/speaking/attempts");
     expect(operation, `POST ${pathKey}`).toBeDefined();
     expect(operation?.tags).toEqual(["Speaking"]);
-    // 31-4 adds /v1/tone-gate/attempts with its endpoint; not claimed here.
-    expect(spec.paths?.["/v1/tone-gate/attempts"]).toBeUndefined();
   });
 
   it("documents the multipart request fields and the Idempotency-Key header", () => {

@@ -187,6 +187,15 @@ const OPTIONAL_AUTH_ROUTES: OptionalAuthRouteRow[] = [
       "SpeakingAttemptsService.submitSpeakingAttempt → ScoringIdempotencyService (ToneGateAttempt store) → SpeechScoringService → TONE_SCORER seam",
   },
   {
+    verb: "POST",
+    path: "/v1/tone-gate/attempts",
+    handler: "src/modules/tone-gate/nest/tone-gate-attempts-nest.controller.ts#submitAttempt",
+    guestBehaviour:
+      'guest scoring through the 31-4 gate orchestrator — `req.userId === undefined` → `ownerKey: "guest"`; a guest pass sets the server-signed HttpOnly `toneGateToken` cookie (never on in_progress/retry/error); the signed guest identity and 3-scored-attempt budget land in Story 31-5',
+    reaches:
+      "ToneGateOrchestrator → SpeechScoringService → TONE_SCORER seam; ScoringIdempotencyService → ToneGateAttempt store; ToneGateRepository.markToneGatePassed (registered) + ToneGateTokenService.signToken (guest, on pass)",
+  },
+  {
     verb: "GET",
     path: "/v1/readers/passages",
     handler: "src/modules/readers/nest/readers-nest.controller.ts#listPassages",
@@ -425,6 +434,12 @@ const OPTIONAL_USER_ID_EXCLUSIONS: OptionalUserIdExclusion[] = [
     declares: "userId: string | null",
     reason:
       "`MnemonicStoryRecord` interface property — the row shape a repository returns; it sits outside every parameter list, so no call site can supply or drop it",
+  },
+  {
+    at: "src/modules/tone-gate/types/index.ts:45",
+    declares: "userId: string | null",
+    reason:
+      "`GateAttemptInput.userId` interface property — the orchestrator input record built by the tone-gate controller (`user:<id>` for a registered caller, `null` for a guest); it sits outside every parameter list, so no call site can supply or drop it",
   },
 ];
 

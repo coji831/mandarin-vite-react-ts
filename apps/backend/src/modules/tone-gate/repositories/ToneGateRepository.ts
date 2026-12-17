@@ -17,4 +17,17 @@ export class ToneGateRepository {
       orderBy: { id: "asc" },
     });
   }
+
+  /**
+   * Mark the learner's gate as passed (Story 31-4). The ONLY production write
+   * to `PhaseGate.toneGatePassed` / `toneGatePassedAt` — called server-side by
+   * `ToneGateOrchestrator` after a threshold-meeting gate attempt.
+   */
+  async markToneGatePassed(userId: string, passedAt: Date): Promise<void> {
+    await prisma.phaseGate.upsert({
+      where: { userId },
+      update: { toneGatePassed: true, toneGatePassedAt: passedAt },
+      create: { userId, toneGatePassed: true, toneGatePassedAt: passedAt },
+    });
+  }
 }
