@@ -26,7 +26,7 @@ import {
 } from "../speakingService";
 
 const TONES_URL = "http://localhost:3001/api/v1/foundations/data/pinyin-tones";
-const ATTEMPTS_URL = "http://localhost:3001/api/v1/tone-gate/attempts";
+const ATTEMPTS_URL = "http://localhost:3001/api/v1/speaking/attempts";
 
 const POOL: PinyinTonesPool = {
   initials: [],
@@ -176,8 +176,9 @@ describe("prompt mapping", () => {
 });
 
 describe("submitSpeakingAttempt", () => {
-  it("posts the prompt id, audio, F0 observations and the Idempotency-Key header", async () => {
+  it("posts the format, prompt id, audio, F0 observations and the Idempotency-Key header", async () => {
     let receivedHeader: string | null = null;
+    let receivedFormat: string | null = null;
     let receivedDrillId: string | null = null;
     let receivedIndex: string | null = null;
     let receivedTotal: string | null = null;
@@ -190,6 +191,7 @@ describe("submitSpeakingAttempt", () => {
       http.post(ATTEMPTS_URL, async ({ request }) => {
         receivedHeader = request.headers.get("Idempotency-Key");
         const form = await request.formData();
+        receivedFormat = String(form.get("format"));
         receivedDrillId = String(form.get("drillId"));
         receivedIndex = String(form.get("drillIndex"));
         receivedTotal = String(form.get("totalDrills"));
@@ -206,6 +208,7 @@ describe("submitSpeakingAttempt", () => {
     );
 
     const result = await submitSpeakingAttempt({
+      format: "shadowing",
       promptId: "pair-1",
       promptIndex: 1,
       totalPrompts: 6,
@@ -215,6 +218,7 @@ describe("submitSpeakingAttempt", () => {
 
     expect(result).toEqual({ status: "in_progress", verdict: VERDICT });
     expect(receivedHeader).toBe("take-abc");
+    expect(receivedFormat).toBe("shadowing");
     expect(receivedDrillId).toBe("pair-1");
     expect(receivedIndex).toBe("1");
     expect(receivedTotal).toBe("6");
@@ -235,6 +239,7 @@ describe("submitSpeakingAttempt", () => {
 
     const take = makeTake("take-retry");
     const input = {
+      format: "read-aloud" as const,
       promptId: "pair-1",
       promptIndex: 0,
       totalPrompts: 2,
@@ -259,6 +264,7 @@ describe("submitSpeakingAttempt", () => {
 
     await expect(
       submitSpeakingAttempt({
+        format: "shadowing",
         promptId: "pair-1",
         promptIndex: 0,
         totalPrompts: 2,
@@ -283,6 +289,7 @@ describe("mapSpeakingError", () => {
     let caught: unknown;
     try {
       await submitSpeakingAttempt({
+        format: "shadowing",
         promptId: "pair-1",
         promptIndex: 0,
         totalPrompts: 2,

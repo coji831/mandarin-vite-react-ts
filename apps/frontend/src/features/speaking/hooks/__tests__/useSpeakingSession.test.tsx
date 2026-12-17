@@ -18,7 +18,7 @@ import { useSpeakingSession } from "../useSpeakingSession";
 import type { SpeakingAttemptResponse } from "../../types";
 
 const TONES_URL = "http://localhost:3001/api/v1/foundations/data/pinyin-tones";
-const ATTEMPTS_URL = "http://localhost:3001/api/v1/tone-gate/attempts";
+const ATTEMPTS_URL = "http://localhost:3001/api/v1/speaking/attempts";
 
 const POOL: PinyinTonesPool = {
   initials: [],
@@ -186,10 +186,12 @@ describe("useSpeakingSession — scoring, retry and quota", () => {
   it("stores a take, posts it with the take id as Idempotency-Key and renders the server verdict", async () => {
     const keys: Array<string | null> = [];
     let receivedPromptId: string | null = null;
+    let receivedFormat: string | null = null;
     server.use(
       http.post(ATTEMPTS_URL, async ({ request }) => {
         keys.push(request.headers.get("Idempotency-Key"));
         const form = await request.formData();
+        receivedFormat = String(form.get("format"));
         receivedPromptId = String(form.get("drillId"));
         return HttpResponse.json({
           status: "in_progress",
@@ -207,6 +209,7 @@ describe("useSpeakingSession — scoring, retry and quota", () => {
     act(() => result.current.handleScore());
     await waitFor(() => expect(result.current.verdict).toEqual(VERDICT));
     expect(keys).toEqual(["take-abc"]);
+    expect(receivedFormat).toBe("shadowing");
     expect(receivedPromptId).toBe("pair-1");
     expect(result.current.quota).toEqual({
       message: "Guest attempts remaining: 2",

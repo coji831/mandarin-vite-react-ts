@@ -5,7 +5,7 @@
  *
  * Drives the REAL `PitchRecorder` (mocked `getUserMedia` / `AudioContext` /
  * `MediaRecorder`), the real hook and service through MSW-mocked endpoints
- * (`GET /v1/foundations/data/pinyin-tones`, `POST /v1/tone-gate/attempts`),
+ * (`GET /v1/foundations/data/pinyin-tones`, `POST /v1/speaking/attempts`),
  * with `useAudioItemPlayback` mocked so explicit model-audio play can be
  * asserted without the audio engine.
  *
@@ -34,7 +34,7 @@ import { SpeakingSurface } from "../SpeakingSurface";
 import type { SpeakingAttemptResponse } from "../../types";
 
 const TONES_URL = "http://localhost:3001/api/v1/foundations/data/pinyin-tones";
-const ATTEMPTS_URL = "http://localhost:3001/api/v1/tone-gate/attempts";
+const ATTEMPTS_URL = "http://localhost:3001/api/v1/speaking/attempts";
 
 const audioState = vi.hoisted(() => ({
   play: vi.fn(),
@@ -352,6 +352,14 @@ describe("SpeakingSurface — populated, hover, active and focus-visible", () =>
 
   it("focus-visible: after scoring, focus moves to the sr-only prompt anchor and the verdict is announced", async () => {
     const user = userEvent.setup();
+    let receivedFormat: string | null = null;
+    server.use(
+      http.post(ATTEMPTS_URL, async ({ request }) => {
+        const form = await request.formData();
+        receivedFormat = String(form.get("format"));
+        return HttpResponse.json({ status: "in_progress", verdict: VERDICT });
+      }),
+    );
     renderSurface();
     await screen.findByRole("heading", { level: 1, name: "你好" });
     await recordTake(user, 120);
@@ -359,6 +367,7 @@ describe("SpeakingSurface — populated, hover, active and focus-visible", () =>
 
     const feedback = await screen.findByRole("group", { name: "Server score feedback" });
     expect(feedback).toHaveTextContent(VERDICT.summary);
+    expect(receivedFormat).toBe("shadowing");
 
     await waitFor(() =>
       expect(document.activeElement?.textContent ?? "").toContain(VERDICT.summary),

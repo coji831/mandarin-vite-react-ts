@@ -346,5 +346,62 @@ export interface RecordQuizResultResponse {
   isLeech: boolean;
 }
 
+// ─── Scoring seam contract (Epic 31 / Story 31-2) ──────────────────────────
+
+/** One client-side F0 observation from the hybrid scoring seam (YIN/WebAudio). */
+export interface ToneF0Sample {
+  tMs: number;
+  hz: number | null;
+}
+
+/** Per-syllable tone verdict returned by the server scorer. */
+export interface ToneSyllableVerdict {
+  index: number;
+  tone: 1 | 2 | 3 | 4 | 5;
+  verdict: "pass" | "fail";
+  label: string;
+}
+
+/** Per-drill score verdict — server-computed, never from the client. */
+export interface ToneScoreVerdict {
+  syllables: ToneSyllableVerdict[];
+  summary: string;
+}
+
+/** Failing tone-pair identity in a below-threshold gate retry. */
+export interface ToneGateFailingPair {
+  id: string;
+  pairText: string;
+  tonePattern: string;
+}
+
+/** Server-driven result of one scoring POST (gate and speaking seam). */
+export type ToneGateAttemptResponse =
+  | { status: "in_progress"; verdict: ToneScoreVerdict; quotaState?: string | null }
+  | { status: "passed"; verdict: ToneScoreVerdict; quotaState?: string | null }
+  | {
+      status: "retry";
+      verdict: ToneScoreVerdict;
+      failingPairs: ToneGateFailingPair[];
+      quotaState?: string | null;
+    }
+  | {
+      status: "self_check";
+      nextStep: string;
+      verdict?: ToneScoreVerdict | null;
+      quotaState?: string | null;
+    };
+
+/**
+ * ASR guest attempt budget — Epic 31's own contract (3× A1 + 3× A2 daily
+ * scoring quota and the 3-scored-attempt gate sub-cap).
+ */
+export const toneGateAttemptBudget = {
+  dailyShadowingTries: 3,
+  dailyReadAloudTries: 3,
+  maxScoredGateAttempts: 3,
+} as const;
+export type ToneGateAttemptBudget = typeof toneGateAttemptBudget;
+
 // API Response types (Story 14.2a - Enhanced)
 export * from "./api";

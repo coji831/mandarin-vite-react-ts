@@ -3,14 +3,13 @@
  * @description Public types for the speaking practice surface at
  * `/learn/speaking` (Epic 31 Story 31-7; README Design note §1).
  *
- * The scoring seam is the declared `POST /v1/tone-gate/attempts` route
- * (`ROUTE_PATTERNS.toneGateAttempts`); the backend orchestrator lands in Story
- * 31-2/31-4, so the response shape below is the frontend side of that seam and
- * is exercised against MSW handlers in tests until the Q11 record exists
- * (design gate decision 4). It mirrors the tone-gate attempt seam
- * (`status` union with `verdict` / `self_check`), adding only the optional
- * server-reported guest quota state text.
+ * The scoring seam is the declared `POST /v1/speaking/attempts` route
+ * (`ROUTE_PATTERNS.speakingAttempts`, Story 31-2); the response shape is the
+ * shared `ToneGateAttemptResponse` contract from `@mandarin/shared-types`.
+ * Tests exercise it against MSW handlers until the Q11 record exists (design
+ * gate decision 4).
  */
+import type { ToneGateAttemptResponse } from "@mandarin/shared-types";
 import type { PitchContourPoint, PitchRecorderError, PitchVerdict } from "shared/components";
 
 /** The two inbound-link formats: A1 shadowing (default) and A2 read-aloud. */
@@ -50,27 +49,16 @@ export type SpeakingQuotaState = {
 };
 
 /**
- * `POST /v1/tone-gate/attempts` response for the speaking surface.
+ * `POST /v1/speaking/attempts` response for the speaking surface — alias of
+ * the shared `ToneGateAttemptResponse` scoring seam contract
+ * (`@mandarin/shared-types`, Story 31-2).
  *
  * `self_check` is the guest quota-exhausted path: the server made 0 scoring
  * calls and returns the next step — never a pass. It is distinct from the
  * UI-FIX-07 504 latency retry fallback, which is a transport error mapped to
  * the recorder's `error`.
  */
-export type SpeakingAttemptResponse =
-  | {
-      status: "in_progress" | "passed" | "retry";
-      verdict: PitchVerdict;
-      /** Server quota/attempt state text for the guest demo quota. */
-      quotaState?: string | null;
-    }
-  | {
-      status: "self_check";
-      nextStep: string;
-      verdict?: PitchVerdict | null;
-      /** Server quota/attempt state text for the guest demo quota. */
-      quotaState?: string | null;
-    };
+export type SpeakingAttemptResponse = ToneGateAttemptResponse;
 
 /** One server-scored take: the verdict plus the server's quota state. */
 export type SpeakingScore = {

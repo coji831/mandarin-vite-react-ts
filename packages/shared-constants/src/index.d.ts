@@ -35,6 +35,7 @@ export declare const ROUTE_PATTERNS: {
   readonly toneGateDrills: string;
   readonly toneGateStatus: string;
   readonly toneGateAttempts: string;
+  readonly speakingAttempts: string;
   readonly goalRouterDecisions: string;
   readonly charactersByGlyph: (glyph: string) => string;
   readonly wordsByGlyph: (glyph: string) => string;
@@ -151,6 +152,7 @@ export declare const ERROR_MESSAGES: {
   readonly CONVERSATION_ERROR: string;
   readonly TONE_GATE_REQUIRED: string;
   readonly SPEECH_API_LATENCY_EXCEEDED: string;
+  readonly SCORER_UNAVAILABLE: string;
 };
 
 // HSK counts and the syllabus flag (Epic 27 / Story 27.5)
