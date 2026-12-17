@@ -4,7 +4,7 @@
  * `ToneGateAttemptResponse` union (Epic 31 / Story 31-3). `quotaState` is
  * included only when the stored row carries one.
  */
-import type { ToneGateAttemptResponse } from "@mandarin/shared-types";
+import type { ToneGateAttemptResponse, ToneScoreVerdict } from "@mandarin/shared-types";
 import type { StoredScoringAttempt } from "../types/index.js";
 
 export function toToneGateAttemptResponse(attempt: StoredScoringAttempt): ToneGateAttemptResponse {
@@ -12,14 +12,16 @@ export function toToneGateAttemptResponse(attempt: StoredScoringAttempt): ToneGa
     attempt.quotaState !== null && attempt.quotaState !== undefined
       ? { quotaState: attempt.quotaState }
       : {};
+  // Scored statuses always carry a verdict; only `self_check` stores null.
+  const verdict = attempt.verdict as ToneScoreVerdict;
 
   switch (attempt.status) {
     case "passed":
-      return { status: "passed", verdict: attempt.verdict, ...quota };
+      return { status: "passed", verdict, ...quota };
     case "retry":
       return {
         status: "retry",
-        verdict: attempt.verdict,
+        verdict,
         failingPairs: attempt.failingPairs,
         ...quota,
       };
@@ -32,6 +34,6 @@ export function toToneGateAttemptResponse(attempt: StoredScoringAttempt): ToneGa
       };
     case "in_progress":
     default:
-      return { status: "in_progress", verdict: attempt.verdict, ...quota };
+      return { status: "in_progress", verdict, ...quota };
   }
 }

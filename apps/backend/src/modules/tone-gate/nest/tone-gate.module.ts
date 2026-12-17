@@ -24,6 +24,7 @@ import { ToneGatePassRepository } from "../../../shared/infrastructure/repositor
 import { ToneGateTokenService } from "../../../shared/infrastructure/security/ToneGateTokenService.js";
 import { SpeechScoringModule } from "../../speech-scoring/nest/speech-scoring.module.js";
 import { ScoringAttemptRepository } from "../../speech-scoring/repositories/ScoringAttemptRepository.js";
+import { GuestAttemptBudgetService } from "../../speech-scoring/services/GuestAttemptBudgetService.js";
 import { ScoringIdempotencyService } from "../../speech-scoring/services/ScoringIdempotencyService.js";
 import { SpeechScoringService } from "../../speech-scoring/services/SpeechScoringService.js";
 
@@ -48,18 +49,21 @@ import { SpeechScoringService } from "../../speech-scoring/services/SpeechScorin
         speechScoringService: SpeechScoringService,
         idempotency: ScoringIdempotencyService,
         attemptRepository: ScoringAttemptRepository,
+        guestAttemptBudget: GuestAttemptBudgetService,
       ) =>
         new ToneGateOrchestrator(
           toneGateRepository,
           speechScoringService,
           idempotency,
           attemptRepository,
+          guestAttemptBudget,
         ),
       inject: [
         ToneGateRepository,
         SpeechScoringService,
         ScoringIdempotencyService,
         ScoringAttemptRepository,
+        GuestAttemptBudgetService,
       ],
     },
   ],

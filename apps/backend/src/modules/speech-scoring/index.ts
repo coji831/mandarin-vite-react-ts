@@ -14,6 +14,7 @@ export {
   IdempotencyKeyConflictError,
   ScoringLatencyExceededError,
   ScorerUnavailableError,
+  ToneGateAttemptValidationError,
 } from "./services/scorer-errors.js";
 export { SpeechScoringService } from "./services/SpeechScoringService.js";
 export { SpeakingAttemptsService } from "./services/SpeakingAttemptsService.js";

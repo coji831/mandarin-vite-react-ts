@@ -5,6 +5,8 @@
  * The controller maps these to the HTTP error contract:
  *   - `ScoringLatencyExceededError` → 504 `SPEECH_API_LATENCY_EXCEEDED`
  *   - `ScorerUnavailableError` → 503 `SCORER_UNAVAILABLE` (never a pass)
+ *   - `ToneGateAttemptValidationError` / `IdempotencyKeyConflictError` → 400
+ *     `VALIDATION_ERROR`
  */
 
 /** The scorer did not produce a verdict within the latency budget (F-03). */
@@ -36,5 +38,17 @@ export class IdempotencyKeyConflictError extends Error {
   constructor(message = "Idempotency key belongs to another owner") {
     super(message);
     this.name = "IdempotencyKeyConflictError";
+  }
+}
+
+/**
+ * The submission does not fit the prompt/drill set — a gate drill that does
+ * not match `drillIndex`, or a speaking prompt id with no pool metadata.
+ * Mapped by the controllers to 400 `VALIDATION_ERROR` before any scoring call.
+ */
+export class ToneGateAttemptValidationError extends Error {
+  constructor(message = "Invalid gate attempt submission") {
+    super(message);
+    this.name = "ToneGateAttemptValidationError";
   }
 }

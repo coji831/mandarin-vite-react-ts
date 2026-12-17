@@ -52,10 +52,13 @@ import {
   TONE_GATE_TOKEN_TTL_SECONDS,
   ToneGateTokenService,
 } from "../../../shared/infrastructure/security/ToneGateTokenService.js";
+import { ToneGateGuestIdentityService } from "../../../shared/infrastructure/security/ToneGateGuestIdentityService.js";
+import { resolveScoringOwner } from "../../speech-scoring/nest/scoring-owner.js";
 import {
   IdempotencyKeyConflictError,
   ScorerUnavailableError,
   ScoringLatencyExceededError,
+  ToneGateAttemptValidationError,
 } from "../../speech-scoring/services/scorer-errors.js";
 import {
   MAX_AUDIO_BYTES,
@@ -63,7 +66,6 @@ import {
   type UploadedAudioFile,
 } from "../../speech-scoring/nest/scoring-request.js";
 import { ToneGateOrchestrator } from "../services/ToneGateOrchestrator.js";
-import { ToneGateAttemptValidationError } from "../services/tone-gate-attempt-errors.js";
 
 const logger = createLogger("ToneGateAttemptsNestController");
 
@@ -83,6 +85,8 @@ export class ToneGateAttemptsNestController {
     private readonly orchestrator: ToneGateOrchestrator,
     @Inject(ToneGateTokenService)
     private readonly toneGateTokenService: ToneGateTokenService,
+    @Inject(ToneGateGuestIdentityService)
+    private readonly guestIdentity: ToneGateGuestIdentityService,
   ) {}
 
   /** POST /v1/tone-gate/attempts — score one drill of the gate attempt. */
@@ -105,12 +109,12 @@ export class ToneGateAttemptsNestController {
     if (parsed === null) throw validationError();
 
     // `OptionalAuthGuard`: registered → `req.userId` set; guest → undefined.
-    // The signed guest-identity cookie lands in Story 31-5, so a guest key is
-    // a placeholder owner for now.
-    const registeredUserId =
-      typeof req.userId === "string" && req.userId.length > 0 ? req.userId : null;
-    const isGuest = registeredUserId === null;
-    const ownerKey = registeredUserId === null ? "guest" : `user:${registeredUserId}`;
+    // Guests are keyed by the signed `toneGateGuest` cookie (Story 31-5).
+    const { ownerKey, isGuest, registeredUserId } = resolveScoringOwner(
+      req,
+      res,
+      this.guestIdentity,
+    );
 
     try {
       const response = await this.orchestrator.submitGateAttempt({

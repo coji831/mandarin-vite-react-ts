@@ -11,13 +11,17 @@ import type { ToneGateAttemptResponse, ToneScoreVerdict } from "@mandarin/shared
 import { GATE_THRESHOLDS } from "../../../../config/gate-thresholds.js";
 import { ScoringIdempotencyService } from "../../../speech-scoring/services/ScoringIdempotencyService.js";
 import { SpeechScoringService } from "../../../speech-scoring/services/SpeechScoringService.js";
+import {
+  GATE_SELF_CHECK_NEXT_STEP,
+  GuestAttemptBudgetService,
+} from "../../../speech-scoring/services/GuestAttemptBudgetService.js";
 import { ScorerUnavailableError } from "../../../speech-scoring/services/scorer-errors.js";
 import type { ScoringAttemptRepository } from "../../../speech-scoring/repositories/ScoringAttemptRepository.js";
 import { ScoringAttemptRepository as ScoringAttemptRepositoryClass } from "../../../speech-scoring/repositories/ScoringAttemptRepository.js";
 import type { StoredScoringAttempt, ToneScorer } from "../../../speech-scoring/types/index.js";
 import type { ToneGateRepository } from "../../repositories/ToneGateRepository.js";
 import { ToneGateOrchestrator } from "../ToneGateOrchestrator.js";
-import { ToneGateAttemptValidationError } from "../tone-gate-attempt-errors.js";
+import { ToneGateAttemptValidationError } from "../../../speech-scoring/services/scorer-errors.js";
 import type { GateAttemptInput } from "../../types/index.js";
 
 const DRILL_COUNT = 20;
@@ -81,8 +85,10 @@ function makeInput(index: number, overrides: Partial<GateAttemptInput> = {}): Ga
   };
 }
 
-function makeAttemptRepository() {
-  const rows: StoredScoringAttempt[] = [];
+type StoredRow = StoredScoringAttempt & { createdAt?: Date };
+
+function makeAttemptRepository(now: () => Date = () => new Date()) {
+  const rows: StoredRow[] = [];
   const repository = {
     rows,
     findByIdempotencyKey: vi.fn(
@@ -92,7 +98,7 @@ function makeAttemptRepository() {
       if (rows.some((row) => row.idempotencyKey === attempt.idempotencyKey)) {
         throw Object.assign(new Error("unique constraint"), { code: "P2002" });
       }
-      rows.push(attempt);
+      rows.push({ ...attempt, createdAt: now() });
       return attempt;
     }),
     findLatestGateAttemptNumber: vi.fn(async (ownerKey: string) => {
@@ -113,32 +119,82 @@ function makeAttemptRepository() {
           row.status !== "self_check",
       ),
     ),
+    findGateAttemptRowForDrill: vi.fn(
+      async (ownerKey: string, attemptNumber: number, drillId: string) =>
+        rows.find(
+          (row) =>
+            row.ownerKey === ownerKey &&
+            row.mode === "gate" &&
+            row.attemptNumber === attemptNumber &&
+            row.drillId === drillId &&
+            row.status !== "self_check",
+        ) ?? null,
+    ),
+    findScoredGateAttemptNumbersSince: vi.fn(async (ownerKey: string, since: Date) => {
+      const numbers = new Set<number>();
+      for (const row of rows) {
+        if (row.ownerKey !== ownerKey || row.mode !== "gate" || row.status === "self_check")
+          continue;
+        if ((row.createdAt ?? new Date(0)) < since) continue;
+        numbers.add(row.attemptNumber);
+      }
+      return [...numbers];
+    }),
+    countScoredAttemptsSince: vi.fn(
+      async (ownerKey: string, mode: string, since: Date) =>
+        rows.filter(
+          (row) =>
+            row.ownerKey === ownerKey &&
+            row.mode === mode &&
+            row.status !== "self_check" &&
+            (row.createdAt ?? new Date(0)) >= since,
+        ).length,
+    ),
   };
   return repository;
 }
 
-function harness(failingIndexes: readonly number[] = []) {
+function harness(
+  failingIndexes: readonly number[] = [],
+  now: () => Date = () => new Date(),
+  scoreDelayMs = 0,
+) {
   const drills = makeDrills();
   const failingIds = new Set(failingIndexes.map((index) => drills[index]?.id));
-  const score = vi.fn(async (input: { drillId: string }) =>
-    failingIds.has(input.drillId) ? FAIL_VERDICT : PASS_VERDICT,
-  );
+  const score = vi.fn(async (input: { drillId: string }) => {
+    if (scoreDelayMs > 0) await new Promise((resolve) => setTimeout(resolve, scoreDelayMs));
+    return failingIds.has(input.drillId) ? FAIL_VERDICT : PASS_VERDICT;
+  });
   const scorer: ToneScorer = { score };
   const toneGateRepository = {
     findAllDrills: vi.fn(async () => drills),
     markToneGatePassed: vi.fn(async () => undefined),
   };
-  const attemptRepository = makeAttemptRepository();
+  const attemptRepository = makeAttemptRepository(now);
   const idempotency = new ScoringIdempotencyService(
     attemptRepository as unknown as ScoringAttemptRepository,
+  );
+  const guestAttemptBudget = new GuestAttemptBudgetService(
+    attemptRepository as unknown as ScoringAttemptRepository,
+    now,
   );
   const orchestrator = new ToneGateOrchestrator(
     toneGateRepository as unknown as ToneGateRepository,
     new SpeechScoringService(scorer),
     idempotency,
     attemptRepository as unknown as ScoringAttemptRepository,
+    guestAttemptBudget,
   );
-  return { drills, score, toneGateRepository, attemptRepository, orchestrator };
+  return { drills, score, toneGateRepository, attemptRepository, guestAttemptBudget, orchestrator };
+}
+
+function guestOverrides(guestKey: string, attempt: number) {
+  return (index: number): Partial<GateAttemptInput> => ({
+    ownerKey: guestKey,
+    isGuest: true,
+    userId: null,
+    idempotencyKey: `${guestKey}-a${attempt}-${index}`,
+  });
 }
 
 async function runAttempt(
@@ -218,19 +274,100 @@ describe("ToneGateOrchestrator", () => {
   it("does not write the registered pass for a guest, even on a pass", async () => {
     const { orchestrator, toneGateRepository } = harness();
 
-    const responses = await runAttempt(orchestrator, DRILL_COUNT, (index) => ({
-      ownerKey: "guest",
-      isGuest: true,
-      userId: null,
-      idempotencyKey: `guest-key-${index}`,
-    }));
+    const responses = await runAttempt(
+      orchestrator,
+      DRILL_COUNT,
+      guestOverrides("guest:g-pass", 1),
+    );
 
-    expect(responses.at(-1)).toEqual({ status: "passed", verdict: PASS_VERDICT });
+    expect(responses.at(-1)).toEqual({
+      status: "passed",
+      verdict: PASS_VERDICT,
+      quotaState: "Guest gate attempts left today: 2 of 3",
+    });
     expect(toneGateRepository.markToneGatePassed).not.toHaveBeenCalled();
   });
 
+  it("scores guest attempts 1–3, then the 4th attempt returns self_check with 0 scoring calls and no pass write", async () => {
+    const { orchestrator, score, toneGateRepository, attemptRepository } = harness();
+    const guestKey = "guest:g-budget";
+
+    for (let attempt = 1; attempt <= 3; attempt += 1) {
+      const responses = await runAttempt(
+        orchestrator,
+        DRILL_COUNT,
+        guestOverrides(guestKey, attempt),
+      );
+      expect(responses.every((response) => response.status !== "self_check")).toBe(true);
+      expect(responses.every((response) => typeof response.quotaState === "string")).toBe(true);
+      expect(responses.at(-1)).toEqual({
+        status: "passed",
+        verdict: PASS_VERDICT,
+        quotaState:
+          attempt === 1
+            ? "Guest gate attempts left today: 2 of 3"
+            : attempt === 2
+              ? "Guest gate attempts left today: 1 of 3"
+              : "Guest gate attempts left today: 0 of 3",
+      });
+    }
+    expect(score).toHaveBeenCalledTimes(60);
+    expect(toneGateRepository.markToneGatePassed).not.toHaveBeenCalled();
+
+    const fourth = await orchestrator.submitGateAttempt(
+      makeInput(0, guestOverrides(guestKey, 4)(0)),
+    );
+
+    expect(fourth).toEqual({
+      status: "self_check",
+      nextStep: GATE_SELF_CHECK_NEXT_STEP,
+      verdict: null,
+      quotaState: "Guest gate attempts left today: 0 of 3",
+    });
+    expect(score).toHaveBeenCalledTimes(60);
+    expect(toneGateRepository.markToneGatePassed).not.toHaveBeenCalled();
+    expect(attemptRepository.rows.at(-1)).toMatchObject({
+      status: "self_check",
+      verdict: null,
+      failingPairs: [],
+      nextStep: GATE_SELF_CHECK_NEXT_STEP,
+      quotaState: "Guest gate attempts left today: 0 of 3",
+      attemptNumber: 4,
+    });
+  });
+
+  it("resumes scored guest attempts after the UTC-day reset", async () => {
+    let now = new Date("2026-12-17T23:59:00.000Z");
+    const { orchestrator, score } = harness([], () => now);
+    const guestKey = "guest:g-reset";
+
+    for (let attempt = 1; attempt <= 3; attempt += 1) {
+      await runAttempt(orchestrator, DRILL_COUNT, guestOverrides(guestKey, attempt));
+    }
+    const blocked = await orchestrator.submitGateAttempt(
+      makeInput(0, guestOverrides(guestKey, 4)(0)),
+    );
+    expect(blocked.status).toBe("self_check");
+    expect(score).toHaveBeenCalledTimes(60);
+
+    now = new Date("2026-12-18T00:00:01.000Z");
+    const resumed = await orchestrator.submitGateAttempt(
+      makeInput(0, guestOverrides(guestKey, 5)(0)),
+    );
+
+    expect(resumed).toEqual({
+      status: "in_progress",
+      verdict: PASS_VERDICT,
+      quotaState: "Guest gate attempts left today: 2 of 3",
+    });
+    expect(score).toHaveBeenCalledTimes(61);
+  });
+
   it("returns retry with guidance naming every failing pair when only 15 pairs are correct", async () => {
-    const { orchestrator, toneGateRepository, drills } = harness([15, 16, 17, 18, 19]);
+    const { orchestrator, toneGateRepository, drills, guestAttemptBudget } = harness([
+      15, 16, 17, 18, 19,
+    ]);
+    const gateBudgetSpy = vi.spyOn(guestAttemptBudget, "gateBudget");
 
     const responses = await runAttempt(orchestrator, DRILL_COUNT);
 
@@ -243,6 +380,8 @@ describe("ToneGateOrchestrator", () => {
         tonePattern: drill.tonePattern,
       })),
     });
+    expect(responses.every((response) => response.status !== "self_check")).toBe(true);
+    expect(gateBudgetSpy).not.toHaveBeenCalled();
     expect(toneGateRepository.markToneGatePassed).not.toHaveBeenCalled();
   });
 
@@ -263,6 +402,7 @@ describe("ToneGateOrchestrator", () => {
       new SpeechScoringService({ score }),
       new ScoringIdempotencyService(attemptRepository as unknown as ScoringAttemptRepository),
       attemptRepository as unknown as ScoringAttemptRepository,
+      new GuestAttemptBudgetService(attemptRepository as unknown as ScoringAttemptRepository),
     );
 
     const responses: ToneGateAttemptResponse[] = [];
@@ -291,6 +431,7 @@ describe("ToneGateOrchestrator", () => {
       new SpeechScoringService({ score }),
       new ScoringIdempotencyService(attemptRepository as unknown as ScoringAttemptRepository),
       attemptRepository as unknown as ScoringAttemptRepository,
+      new GuestAttemptBudgetService(attemptRepository as unknown as ScoringAttemptRepository),
     );
 
     await expect(retryOrchestrator.submitGateAttempt(makeInput(0))).rejects.toBeInstanceOf(
@@ -343,6 +484,95 @@ describe("ToneGateOrchestrator", () => {
 
     expect(score).not.toHaveBeenCalled();
     expect(attemptRepository.rows).toHaveLength(0);
+  });
+
+  it("rejects a drillId that does not match the drill at drillIndex with ToneGateAttemptValidationError", async () => {
+    const { orchestrator, score, attemptRepository } = harnessRef;
+
+    await expect(
+      orchestrator.submitGateAttempt(
+        makeInput(0, { drillId: "gate-02", idempotencyKey: "mismatch-index-id" }),
+      ),
+    ).rejects.toBeInstanceOf(ToneGateAttemptValidationError);
+
+    expect(score).not.toHaveBeenCalled();
+    expect(attemptRepository.rows).toHaveLength(0);
+  });
+
+  it("same drill twice in one attempt with two keys: one scoring call, second returns the stored verdict without storing a copy", async () => {
+    const { orchestrator, score, attemptRepository } = harnessRef;
+
+    const first = await orchestrator.submitGateAttempt(makeInput(0));
+    const saveCallsAfterFirst = attemptRepository.save.mock.calls.length;
+    const second = await orchestrator.submitGateAttempt(
+      makeInput(0, { idempotencyKey: "key-0-repeat" }),
+    );
+
+    expect(second).toEqual(first);
+    expect(score).toHaveBeenCalledTimes(1);
+    expect(attemptRepository.save.mock.calls.length).toBe(saveCallsAfterFirst);
+    expect(attemptRepository.rows).toHaveLength(1);
+    expect(attemptRepository.rows[0]).toMatchObject({
+      idempotencyKey: "key-0",
+      ownerKey: "user:user-1",
+      isGuest: false,
+      mode: "gate",
+      drillId: "gate-01",
+      drillIndex: 0,
+      totalDrills: DRILL_COUNT,
+      attemptNumber: 1,
+      status: "in_progress",
+      verdict: PASS_VERDICT,
+      failingPairs: [],
+      nextStep: null,
+      quotaState: null,
+    });
+  });
+
+  it("a guest repeating one drill with fresh keys stays within 20 scoring calls per attempt", async () => {
+    const { orchestrator, score, attemptRepository } = harnessRef;
+    const guestKey = "guest:g-repeat";
+    const overrides = guestOverrides(guestKey, 1);
+
+    for (let i = 0; i < 25; i += 1) {
+      const response = await orchestrator.submitGateAttempt(
+        makeInput(0, { ...overrides(0), idempotencyKey: `${guestKey}-repeat-${i}` }),
+      );
+      expect(response.status).toBe("in_progress");
+    }
+
+    expect(score).toHaveBeenCalledTimes(1);
+    expect(attemptRepository.rows).toHaveLength(1);
+    expect(attemptRepository.rows[0]).toMatchObject({
+      attemptNumber: 1,
+      drillId: "gate-01",
+      idempotencyKey: `${guestKey}-repeat-0`,
+    });
+  });
+
+  it("serialises concurrent submissions for the same owner+drill with distinct keys into one scoring call", async () => {
+    const { orchestrator, score, attemptRepository } = harness([], () => new Date(), 10);
+    const guestKey = "guest:g-parallel";
+    const overrides = guestOverrides(guestKey, 1);
+
+    const responses = await Promise.all(
+      Array.from({ length: 5 }, (_, i) =>
+        orchestrator.submitGateAttempt(
+          makeInput(0, { ...overrides(0), idempotencyKey: `${guestKey}-parallel-${i}` }),
+        ),
+      ),
+    );
+
+    expect(score).toHaveBeenCalledTimes(1);
+    expect(attemptRepository.rows).toHaveLength(1);
+    expect(attemptRepository.save).toHaveBeenCalledTimes(1);
+    for (const response of responses) {
+      expect(response).toEqual({
+        status: "in_progress",
+        verdict: PASS_VERDICT,
+        quotaState: "Guest gate attempts left today: 2 of 3",
+      });
+    }
   });
 });
 

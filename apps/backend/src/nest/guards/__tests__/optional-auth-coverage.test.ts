@@ -182,18 +182,18 @@ const OPTIONAL_AUTH_ROUTES: OptionalAuthRouteRow[] = [
     path: "/v1/speaking/attempts",
     handler: "src/modules/speech-scoring/nest/speaking-attempts-nest.controller.ts#submitAttempt",
     guestBehaviour:
-      'guest scoring through the 31-2 scoring seam — `req.userId === undefined` → `ownerKey: "guest"`; the signed guest-identity cookie and the 3+3 guest attempt budget land in Story 31-5',
+      'guest scoring keyed by the signed `toneGateGuest` cookie (`ownerKey: "guest:<guestId>"`, minted when absent) under the 3+3 daily quota — over quota returns `self_check` with 0 scoring calls',
     reaches:
-      "SpeakingAttemptsService.submitSpeakingAttempt → ScoringIdempotencyService (ToneGateAttempt store) → SpeechScoringService → TONE_SCORER seam",
+      "SpeakingAttemptsService.submitSpeakingAttempt → GuestAttemptBudgetService (ScoringAttemptRepository counted rows) → ScoringIdempotencyService (ToneGateAttempt store) → SpeechScoringService → TONE_SCORER seam",
   },
   {
     verb: "POST",
     path: "/v1/tone-gate/attempts",
     handler: "src/modules/tone-gate/nest/tone-gate-attempts-nest.controller.ts#submitAttempt",
     guestBehaviour:
-      'guest scoring through the 31-4 gate orchestrator — `req.userId === undefined` → `ownerKey: "guest"`; a guest pass sets the server-signed HttpOnly `toneGateToken` cookie (never on in_progress/retry/error); the signed guest identity and 3-scored-attempt budget land in Story 31-5',
+      'guest scoring through the 31-4 gate orchestrator keyed by the signed `toneGateGuest` cookie (`ownerKey: "guest:<guestId>"`); 3 scored attempts/day per guest, the 4th returns `self_check` with 0 scoring calls; a guest pass sets the HttpOnly `toneGateToken` cookie (never on in_progress/retry/self_check/error)',
     reaches:
-      "ToneGateOrchestrator → SpeechScoringService → TONE_SCORER seam; ScoringIdempotencyService → ToneGateAttempt store; ToneGateRepository.markToneGatePassed (registered) + ToneGateTokenService.signToken (guest, on pass)",
+      "ToneGateOrchestrator → GuestAttemptBudgetService (ScoringAttemptRepository scored gate attempts) + SpeechScoringService → TONE_SCORER seam; ScoringIdempotencyService → ToneGateAttempt store; ToneGateRepository.markToneGatePassed (registered) + ToneGateTokenService.signToken (guest, on pass)",
   },
   {
     verb: "GET",

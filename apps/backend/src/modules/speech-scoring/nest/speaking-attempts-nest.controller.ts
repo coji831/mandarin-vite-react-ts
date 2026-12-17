@@ -14,8 +14,8 @@
  *
  * Error contract (serialized by the global `AppExceptionFilter` into the
  * `{ code, message, requestId }` envelope):
- *   - invalid/missing input or missing `Idempotency-Key` (before any scoring
- *     call) → 400 `VALIDATION_ERROR`
+ *   - invalid/missing input, missing `Idempotency-Key`, or an unknown prompt
+ *     `drillId` (before any scoring call) → 400 `VALIDATION_ERROR`
  *   - `Idempotency-Key` bound to another owner → 400 `VALIDATION_ERROR`
  *   - scorer over the latency budget → 504 `SPEECH_API_LATENCY_EXCEEDED`
  *   - scorer unavailable (M1 not-configured binding) → 503 `SCORER_UNAVAILABLE`
@@ -32,6 +32,7 @@ import {
   InternalServerErrorException,
   Post,
   Req,
+  Res,
   ServiceUnavailableException,
   UploadedFile,
   UseGuards,
@@ -39,16 +40,19 @@ import {
 } from "@nestjs/common";
 import { FileInterceptor } from "@nestjs/platform-express";
 import multer from "multer";
-import type { Request } from "express";
+import type { Request, Response } from "express";
 import { ERROR_MESSAGES } from "@mandarin/shared-constants";
 import type { ToneGateAttemptResponse } from "@mandarin/shared-types";
 import { createLogger } from "../../../shared/utils/logger.js";
 import { OptionalAuthGuard } from "../../../nest/guards/optional-auth.guard.js";
+import { ToneGateGuestIdentityService } from "../../../shared/infrastructure/security/ToneGateGuestIdentityService.js";
+import { resolveScoringOwner } from "./scoring-owner.js";
 import { SpeakingAttemptsService } from "../services/SpeakingAttemptsService.js";
 import {
   IdempotencyKeyConflictError,
   ScorerUnavailableError,
   ScoringLatencyExceededError,
+  ToneGateAttemptValidationError,
 } from "../services/scorer-errors.js";
 import {
   isPlainRecord,
@@ -73,6 +77,8 @@ export class SpeakingAttemptsNestController {
   constructor(
     @Inject(SpeakingAttemptsService)
     private readonly speakingAttemptsService: SpeakingAttemptsService,
+    @Inject(ToneGateGuestIdentityService)
+    private readonly guestIdentity: ToneGateGuestIdentityService,
   ) {}
 
   /** POST /v1/speaking/attempts — validate and score one speaking take. */
@@ -89,6 +95,7 @@ export class SpeakingAttemptsNestController {
     @Body() body: unknown,
     @UploadedFile() file: UploadedAudioFile | undefined,
     @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
   ): Promise<ToneGateAttemptResponse> {
     const fields = isPlainRecord(body) ? body : {};
     const format = fields.format;
@@ -98,11 +105,8 @@ export class SpeakingAttemptsNestController {
     if (parsed === null) throw validationError();
 
     // `OptionalAuthGuard`: registered → `req.userId` set; guest → undefined.
-    // The signed guest-identity cookie lands in Story 31-5, so a guest key is
-    // a placeholder owner for now.
-    const userId = req.userId;
-    const isGuest = typeof userId !== "string" || userId.length === 0;
-    const ownerKey = isGuest ? "guest" : `user:${userId}`;
+    // Guests are keyed by the signed `toneGateGuest` cookie (Story 31-5).
+    const { ownerKey, isGuest } = resolveScoringOwner(req, res, this.guestIdentity);
 
     try {
       return await this.speakingAttemptsService.submitSpeakingAttempt({
@@ -118,7 +122,10 @@ export class SpeakingAttemptsNestController {
         isGuest,
       });
     } catch (error) {
-      if (error instanceof IdempotencyKeyConflictError) {
+      if (
+        error instanceof IdempotencyKeyConflictError ||
+        error instanceof ToneGateAttemptValidationError
+      ) {
         throw validationError();
       }
       if (error instanceof ScoringLatencyExceededError) {

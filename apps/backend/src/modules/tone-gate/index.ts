@@ -4,5 +4,5 @@
  */
 export { ToneGateService } from "./services/ToneGateService.js";
 export { ToneGateOrchestrator } from "./services/ToneGateOrchestrator.js";
-export { ToneGateAttemptValidationError } from "./services/tone-gate-attempt-errors.js";
+export { ToneGateAttemptValidationError } from "../speech-scoring/services/scorer-errors.js";
 export type { GateAttemptInput, ToneGateDrillDto, ToneGateStatusDto } from "./types/index.js";
