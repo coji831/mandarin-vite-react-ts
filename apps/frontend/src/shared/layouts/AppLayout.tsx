@@ -24,6 +24,14 @@
  *
  * Phase 2 (original note): Sidebar redesign — replaces top navbar with left
  * sidebar. Uses shared SideNav component for the sidebar.
+ *
+ * Story 33-7 (UIUX Surface 2, D-5): the shell is also the host for the
+ * error-capture consent banner. It reads `getConsentStatus()` once into local
+ * state and renders `ErrorCaptureConsentBanner` between `AppTopBar` and
+ * `<main className="app-content">` only while consent is `undecided`.
+ * `onAllow` / `onDecline` persist the choice (`setConsentStatus`) and update
+ * the local state so the banner unmounts without a reload. A storage read
+ * throw already degrades to `denied` in `getConsentStatus()` (no banner).
  */
 import { useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
@@ -31,7 +39,8 @@ import { Outlet, useLocation } from "react-router-dom";
 import { practices_page, progress_page } from "../constants/paths";
 import { resolvePageMode, chromeForMode } from "../constants/pageChrome";
 import { LEARN_NAV_ITEMS } from "../constants/learnNav";
-import { AppTopBar, SideNav, type NavItem } from "shared/components";
+import { AppTopBar, ErrorCaptureConsentBanner, SideNav, type NavItem } from "shared/components";
+import { getConsentStatus, setConsentStatus as persistConsentStatus } from "shared/errors";
 // NOTE (deliberate exception): AppLayout (shared) imports from features for the
 // two app-wide surfaces that MUST be mounted once at the shell — the account
 // chrome from `features/auth` (`user`, `isAuthenticated`, `logout`) and the
@@ -51,6 +60,21 @@ const SIDEBAR_COLLAPSE_KEY = "mandarin:sidebar-collapsed";
 function AppLayout({ initialCollapsed }: { initialCollapsed?: boolean } = {}) {
   const { user, isAuthenticated, logout } = useAuth();
   const location = useLocation();
+
+  // Error-capture consent (Story 33-7): `getConsentStatus()` is default-deny —
+  // absent is `undecided` (banner shown), a storage read throw is `denied`
+  // (banner hidden). Local state makes the chosen transition unmount instantly.
+  const [consentStatus, setConsentStatus] = useState(() => getConsentStatus());
+
+  const handleAllowErrorReports = () => {
+    persistConsentStatus("granted");
+    setConsentStatus("granted");
+  };
+
+  const handleDeclineErrorReports = () => {
+    persistConsentStatus("denied");
+    setConsentStatus("denied");
+  };
 
   // Sidebar collapse state (desktop rail) — persisted so the user's choice sticks.
   // `initialCollapsed` overrides the stored value (used by stories/tests).
@@ -126,6 +150,12 @@ function AppLayout({ initialCollapsed }: { initialCollapsed?: boolean } = {}) {
           logout={logout}
           variant={chrome.topbar === "recessed" ? "recessed" : "standard"}
         />
+        {consentStatus === "undecided" && (
+          <ErrorCaptureConsentBanner
+            onAllow={handleAllowErrorReports}
+            onDecline={handleDeclineErrorReports}
+          />
+        )}
         <main className="app-content flex flex-col flex-1">
           <Outlet />
         </main>
