@@ -1,13 +1,13 @@
 ---
 purpose: "Story 33-7 — ErrorCaptureConsentBanner shared presentational component (spine Alert + Button row), registry mirror for Alert, AppLayout host while undecided"
-status: planned
+status: completed
 last-verified: 2026-12-17
 type: story
 ---
 
 # Story 33-7: Consent Banner Surface & AppLayout Host
 
-**Status:** planned
+**Status:** completed
 
 ## Requirement
 
@@ -16,20 +16,20 @@ type: story
 
 ### Acceptance criteria
 
-- [ ] New shared presentational `ErrorCaptureConsentBanner`
+- [x] New shared presentational `ErrorCaptureConsentBanner`
       (`apps/frontend/src/shared/components/ErrorCaptureConsentBanner/ErrorCaptureConsentBanner.tsx`),
       props `{ onAllow, onDecline }`: spine `Alert` (tone `info`, title + body only) then a sibling
       action row (`flex flex-wrap gap-sm`) with shared `Button` "Allow error reports"
       `variant="primary"` and "No thanks" `variant="ghost"`, both `size="md"`; exported from
       `shared/components/index.tsx`. _Verify: `ErrorCaptureConsentBanner.test.tsx`._
-- [ ] Copy: title "Help improve PinyinPal"; body "Share anonymous crash details (error type, page,
+- [x] Copy: title "Help improve PinyinPal"; body "Share anonymous crash details (error type, page,
       request ID) so we can fix problems faster. No account details or text you type are ever
       included."; no `onDismiss`, no Alert `action`. _Verify: unit test._
-- [ ] Story `ErrorCaptureConsentBanner.stories.tsx` (`Default` <-> `default`, `Edge` <-> `edge`,
+- [x] Story `ErrorCaptureConsentBanner.stories.tsx` (`Default` <-> `default`, `Edge` <-> `edge`,
       `fn()` handlers), registry row `states: ["default", "edge"]`; new `Alert` mirror row
       (`states: ["variant-catalog"]`) + `shared/components/Alert/Alert.stories.tsx`. _Verify:
       `npm run check:registry-stories`, `npm run test-storybook --workspace=@mandarin/frontend`._
-- [ ] Host in `shared/layouts/AppLayout.tsx`: renders the banner between `AppTopBar` and
+- [x] Host in `shared/layouts/AppLayout.tsx`: renders the banner between `AppTopBar` and
       `<main className="app-content">` only while consent is `undecided`; `onAllow`/`onDecline` write
       the choice via `errorCaptureConsent.ts`; storage throw -> treated as denied, banner unmounts;
       existing `AppLayout` tests/stories seed `mandarin:error-capture-consent:v1 = "denied"`.
@@ -49,15 +49,41 @@ type: story
 
 ## Verification
 
-| Command                                                 | Result       |
-| ------------------------------------------------------- | ------------ |
-| `npm run lint`                                          | TBD at close |
-| `npm test` (changed)                                    | TBD at close |
-| `npm run check:registry-stories`                        | TBD at close |
-| `npm run test-storybook --workspace=@mandarin/frontend` | TBD at close |
+| Command                                                                                                                        | Result                                                                                                                                    |
+| ------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `npx prettier --write <touched files>`; `npm run format:check:changed`                                                         | Pass — all changed files formatted                                                                                                        |
+| `npm run lint`                                                                                                                 | Pass — 0 errors (30 pre-existing frontend warnings; none in new files)                                                                    |
+| `npm run lint:css --workspace=@mandarin/frontend`                                                                              | Pass — 0 errors (6 pre-existing warnings in `SandhiDrill.css`; no CSS touched)                                                            |
+| `npm run build`                                                                                                                | Pass — workspace builds: frontend `tsc -b && vite build`, backend `tsc -p tsconfig.build.json`, shared-utils                              |
+| `cd apps/frontend && npx vitest run src/shared/components/ErrorCaptureConsentBanner src/shared/layouts --project='!storybook'` | Pass — 3 files / 25 tests                                                                                                                 |
+| `npm test` (changed)                                                                                                           | Pass — frontend 97 files / 650 tests; shared-constants 6 files / 44 tests; shared-utils 3 files / 82 tests; backend no changed test files |
+| `npm run check:registry-stories`                                                                                               | Pass — 49 entries (42 shared family: 24 local + 18 spine); `ErrorCaptureConsentBanner` `default, edge`; `Alert` `variant-catalog`         |
+| `npm run check:page-inventory`                                                                                                 | Pass — 23 entries (21 conforming, 2 pre-existing divergences; no page row added)                                                          |
+| `npm run check:closure`                                                                                                        | Pass — 0 genuinely dangling custom properties (no CSS touched)                                                                            |
+| `npm run check:module-boundaries`                                                                                              | Pass — 0 violations, naming guard clean                                                                                                   |
+| `npm run check:doc-links`                                                                                                      | Pass — spine canary re-pinned (135 direct spine imports · 25 local exports · 49 registry entries)                                         |
+| `npm run test-storybook --workspace=@mandarin/frontend`                                                                        | Pass — 43 files / 168 tests (hard axe a11y gate included)                                                                                 |
+| `npm run design-audit:foundation`                                                                                              | Pass — 0 foundation findings                                                                                                              |
+| `npm run design:lint`                                                                                                          | Pass — 0 errors, 0 warnings                                                                                                               |
+| `npm run design-audit`                                                                                                         | Pinned baseline 271 errors / 391 warnings (gate 9 parked, known-red); 0 findings in touched files                                         |
 
 ## Status
 
-- Commits: — (planned — commit lands with the story)
-- Not done / limitations: capture consent logic and `ErrorScreen` props land in 33-6; the
-  `AppLayout` copy/story seeds are an implementation detail updated in this story.
+- Commits: `feat(story-33-7): consent banner surface and app layout host` — new
+  `shared/components/ErrorCaptureConsentBanner/{ErrorCaptureConsentBanner.tsx,.stories.tsx,__tests__/ErrorCaptureConsentBanner.test.tsx}`,
+  new `shared/components/Alert/Alert.stories.tsx` (spine `Alert` mirror story, all five tones),
+  `shared/components/index.tsx` (barrel export + props type), `.github/component-registry.json`
+  (`ErrorCaptureConsentBanner` + `Alert` rows; spine-count prose 17 -> 18),
+  `shared/layouts/AppLayout.tsx` (consent host in local state: banner between `AppTopBar` and
+  `<main>` while `undecided`, Allow/No thanks persist via `errorCaptureConsent.ts`),
+  `shared/layouts/__tests__/AppLayout.test.tsx` (denied seed + banner host tests),
+  `shared/layouts/__tests__/AppLayout.guest.integration.test.tsx` (denied seed),
+  `shared/layouts/AppLayout.stories.tsx` (meta `beforeEach` denied seed + cleanup),
+  `.storybook/decorators/withAppLayout.tsx` (denied seed before `AppLayout` reads consent),
+  `docs/guides/design/spine-usage.md` (spine canary + barrel counts + `Alert` table row).
+- Not done / limitations: the backend `POST /api/v1/client-errors` endpoint lands in 33-8 and the
+  docs truth pass in 33-9. Consent `granted`/`denied` are host states (banner absent) proven in
+  `AppLayout` tests, not component story exports (UIUX D-1). A storage write throw unmounts the
+  banner without crashing but cannot persist the choice — capture remains default-deny because
+  `getConsentStatus()` still reads `undecided`/`denied` at event time. `npm run design-audit` full
+  run remains the pinned known-red baseline (gate 9 parked); 0 findings in touched files.

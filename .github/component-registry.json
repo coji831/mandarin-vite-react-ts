@@ -1,6 +1,6 @@
 {
   "description": "Mandarin-Vite-React-TS shared component registry. The agent MUST check this before creating any UI structure. Do not invent components not listed here.",
-  "scope": "Catalogs shared presentational components AND registered feature/domain components (e.g. CharacterHub, HubMnemonicSection, TreeRootNode, BranchNode, PhoneticFamilyNode, ClusterCard, ConstituentCharacterChips) documented in their feature docs/design.md. Other feature containers (components that call hooks/services) live in feature folders only. (Architect decision D1) Component APIs are deliberately NOT mirrored here, and a `props` block must not be re-added: for the 17 spine components whose `importPath` is `@coji831/spine-react` the source is spine (`spine://components/{name}`) plus the exported TS types, and for local components it is the component's own props interface. A second copy of an API is a copy that goes stale — these blocks did, describing retired variants and renamed props for the whole migration. What IS machine-checked here is `importPath` and `storybook` (`npm run check:registry-stories`); all 40 `props` blocks were removed 2026-12-13.",
+  "scope": "Catalogs shared presentational components AND registered feature/domain components (e.g. CharacterHub, HubMnemonicSection, TreeRootNode, BranchNode, PhoneticFamilyNode, ClusterCard, ConstituentCharacterChips) documented in their feature docs/design.md. Other feature containers (components that call hooks/services) live in feature folders only. (Architect decision D1) Component APIs are deliberately NOT mirrored here, and a `props` block must not be re-added: for the 18 spine components whose `importPath` is `@coji831/spine-react` the source is spine (`spine://components/{name}`) plus the exported TS types, and for local components it is the component's own props interface. A second copy of an API is a copy that goes stale — these blocks did, describing retired variants and renamed props for the whole migration. What IS machine-checked here is `importPath` and `storybook` (`npm run check:registry-stories`); all 40 `props` blocks were removed 2026-12-13.",
   "version": "1.0",
   "components": {
     "Box": {
@@ -8,6 +8,14 @@
       "importPath": "@coji831/spine-react",
       "storybook": {
         "storyFile": "apps/frontend/src/shared/components/Box/Box.stories.tsx",
+        "states": ["variant-catalog"]
+      }
+    },
+    "Alert": {
+      "description": "Inline status block for one message about the current view. Spine export, imported directly from @coji831/spine-react (never re-exported through the barrel).",
+      "importPath": "@coji831/spine-react",
+      "storybook": {
+        "storyFile": "apps/frontend/src/shared/components/Alert/Alert.stories.tsx",
         "states": ["variant-catalog"]
       }
     },
@@ -157,6 +165,14 @@
       "storybook": {
         "storyFile": "apps/frontend/src/shared/components/ErrorScreen/ErrorScreen.stories.tsx",
         "states": ["error", "edge"]
+      }
+    },
+    "ErrorCaptureConsentBanner": {
+      "description": "Inline status block asking for consent to send anonymous, PII-safe client error reports. Composes spine Alert (tone info) with shared primary/ghost Buttons; presentational only — the host renders it while consent is undecided.",
+      "importPath": "shared/components",
+      "storybook": {
+        "storyFile": "apps/frontend/src/shared/components/ErrorCaptureConsentBanner/ErrorCaptureConsentBanner.stories.tsx",
+        "states": ["default", "edge"]
       }
     },
     "Spinner": {
