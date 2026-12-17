@@ -28,7 +28,7 @@ vi.mock("../../../shared/infrastructure/redis/RedisClient.js", () => ({
 }));
 
 // Stub the logger so importing the controller never touches real transports.
-vi.mock("../../../shared/utils/logger", () => ({
+vi.mock("../../../../shared/utils/logger.js", () => ({
   createLogger: vi.fn(() => ({
     info: vi.fn(),
     warn: vi.fn(),

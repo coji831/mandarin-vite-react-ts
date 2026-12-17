@@ -32,7 +32,7 @@ describe("config.activity.eventTtlMonths (Story 32-4)", () => {
   let warnSpy: MockInstance;
 
   beforeEach(() => {
-    warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    warnSpy = vi.spyOn(process.stderr, "write").mockImplementation(() => true);
   });
 
   afterEach(() => {
