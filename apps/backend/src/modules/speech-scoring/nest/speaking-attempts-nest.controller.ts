@@ -41,7 +41,7 @@ import { FileInterceptor } from "@nestjs/platform-express";
 import multer from "multer";
 import type { Request } from "express";
 import { ERROR_MESSAGES } from "@mandarin/shared-constants";
-import type { ToneF0Sample, ToneGateAttemptResponse } from "@mandarin/shared-types";
+import type { ToneGateAttemptResponse } from "@mandarin/shared-types";
 import { createLogger } from "../../../shared/utils/logger.js";
 import { OptionalAuthGuard } from "../../../nest/guards/optional-auth.guard.js";
 import { SpeakingAttemptsService } from "../services/SpeakingAttemptsService.js";
@@ -50,66 +50,22 @@ import {
   ScorerUnavailableError,
   ScoringLatencyExceededError,
 } from "../services/scorer-errors.js";
+import {
+  isPlainRecord,
+  MAX_AUDIO_BYTES,
+  parseScoringFields,
+  type UploadedAudioFile,
+} from "./scoring-request.js";
 
 const logger = createLogger("SpeakingAttemptsNestController");
 
 const SCORE_ERROR_MESSAGE = "Failed to score the take";
-const MAX_AUDIO_BYTES = 5 * 1024 * 1024;
-
-/** Multer in-memory file shape (no `@types/multer` dependency). */
-interface UploadedAudioFile {
-  originalname: string;
-  mimetype: string;
-  buffer: Buffer;
-  size: number;
-}
 
 function validationError(): BadRequestException {
   return new BadRequestException({
     code: "VALIDATION_ERROR",
     message: SCORE_ERROR_MESSAGE,
   });
-}
-
-function isPlainRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function parseNonNegativeInteger(raw: unknown): number | null {
-  if (typeof raw !== "string" || !/^\d+$/.test(raw)) return null;
-  const value = Number(raw);
-  return Number.isSafeInteger(value) && value >= 0 ? value : null;
-}
-
-function parsePositiveInteger(raw: unknown): number | null {
-  const value = parseNonNegativeInteger(raw);
-  return value !== null && value >= 1 ? value : null;
-}
-
-function parseNonNegativeNumber(raw: unknown): number | null {
-  if (typeof raw !== "string" || raw.trim() === "") return null;
-  const value = Number(raw);
-  return Number.isFinite(value) && value >= 0 ? value : null;
-}
-
-function parseF0Samples(raw: unknown): ToneF0Sample[] | null {
-  if (typeof raw !== "string" || raw.trim() === "") return null;
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(raw);
-  } catch {
-    return null;
-  }
-  if (!Array.isArray(parsed)) return null;
-  const samples: ToneF0Sample[] = [];
-  for (const item of parsed) {
-    if (!isPlainRecord(item)) return null;
-    const { tMs, hz } = item;
-    if (typeof tMs !== "number" || !Number.isFinite(tMs)) return null;
-    if (hz !== null && (typeof hz !== "number" || !Number.isFinite(hz))) return null;
-    samples.push({ tMs, hz });
-  }
-  return samples;
 }
 
 @Controller("v1/speaking")
@@ -138,28 +94,8 @@ export class SpeakingAttemptsNestController {
     const format = fields.format;
     if (format !== "shadowing" && format !== "read-aloud") throw validationError();
 
-    const drillId = typeof fields.drillId === "string" ? fields.drillId.trim() : "";
-    if (drillId.length === 0) throw validationError();
-
-    const drillIndex = parseNonNegativeInteger(fields.drillIndex);
-    if (drillIndex === null) throw validationError();
-
-    const totalDrills = parsePositiveInteger(fields.totalDrills);
-    if (totalDrills === null) throw validationError();
-
-    const durationMs = parseNonNegativeNumber(fields.durationMs);
-    if (durationMs === null) throw validationError();
-
-    const f0 = parseF0Samples(fields.f0);
-    if (f0 === null) throw validationError();
-
-    if (!file || !Buffer.isBuffer(file.buffer) || file.buffer.length === 0) {
-      throw validationError();
-    }
-
-    const rawIdempotencyKey = req.headers["idempotency-key"];
-    const idempotencyKey = typeof rawIdempotencyKey === "string" ? rawIdempotencyKey.trim() : "";
-    if (idempotencyKey.length === 0) throw validationError();
+    const parsed = parseScoringFields(body, file, req);
+    if (parsed === null) throw validationError();
 
     // `OptionalAuthGuard`: registered → `req.userId` set; guest → undefined.
     // The signed guest-identity cookie lands in Story 31-5, so a guest key is
@@ -171,17 +107,13 @@ export class SpeakingAttemptsNestController {
     try {
       return await this.speakingAttemptsService.submitSpeakingAttempt({
         format,
-        drillId,
-        drillIndex,
-        totalDrills,
-        durationMs,
-        f0,
-        audio: {
-          buffer: file.buffer,
-          mimeType: file.mimetype || "application/octet-stream",
-          filename: file.originalname || "take.webm",
-        },
-        idempotencyKey,
+        drillId: parsed.drillId,
+        drillIndex: parsed.drillIndex,
+        totalDrills: parsed.totalDrills,
+        durationMs: parsed.durationMs,
+        f0: parsed.f0,
+        audio: parsed.audio,
+        idempotencyKey: parsed.idempotencyKey,
         ownerKey,
         isGuest,
       });
