@@ -8,11 +8,15 @@
  *     Multipart fields: `format` (`shadowing` | `read-aloud`), `drillId`,
  *     `drillIndex`, `totalDrills`, `durationMs`, `f0` (JSON array of
  *     `{ tMs, hz }`) and the ephemeral `audio` file (in-memory only, 5 MB cap).
- *     Returns the shared `ToneGateAttemptResponse`.
+ *     Required header: `Idempotency-Key` (Story 31-3 — replay returns the stored
+ *     result with no second scoring call). Returns the shared
+ *     `ToneGateAttemptResponse`.
  *
  * Error contract (serialized by the global `AppExceptionFilter` into the
  * `{ code, message, requestId }` envelope):
- *   - invalid/missing input (before any scoring call) → 400 `VALIDATION_ERROR`
+ *   - invalid/missing input or missing `Idempotency-Key` (before any scoring
+ *     call) → 400 `VALIDATION_ERROR`
+ *   - `Idempotency-Key` bound to another owner → 400 `VALIDATION_ERROR`
  *   - scorer over the latency budget → 504 `SPEECH_API_LATENCY_EXCEEDED`
  *   - scorer unavailable (M1 not-configured binding) → 503 `SCORER_UNAVAILABLE`
  *   - anything else → 500 `INTERNAL_ERROR`
@@ -41,7 +45,11 @@ import type { ToneF0Sample, ToneGateAttemptResponse } from "@mandarin/shared-typ
 import { createLogger } from "../../../shared/utils/logger.js";
 import { OptionalAuthGuard } from "../../../nest/guards/optional-auth.guard.js";
 import { SpeakingAttemptsService } from "../services/SpeakingAttemptsService.js";
-import { ScorerUnavailableError, ScoringLatencyExceededError } from "../services/scorer-errors.js";
+import {
+  IdempotencyKeyConflictError,
+  ScorerUnavailableError,
+  ScoringLatencyExceededError,
+} from "../services/scorer-errors.js";
 
 const logger = createLogger("SpeakingAttemptsNestController");
 
@@ -150,10 +158,15 @@ export class SpeakingAttemptsNestController {
     }
 
     const rawIdempotencyKey = req.headers["idempotency-key"];
-    const idempotencyKey =
-      typeof rawIdempotencyKey === "string" && rawIdempotencyKey.trim().length > 0
-        ? rawIdempotencyKey.trim()
-        : undefined;
+    const idempotencyKey = typeof rawIdempotencyKey === "string" ? rawIdempotencyKey.trim() : "";
+    if (idempotencyKey.length === 0) throw validationError();
+
+    // `OptionalAuthGuard`: registered → `req.userId` set; guest → undefined.
+    // The signed guest-identity cookie lands in Story 31-5, so a guest key is
+    // a placeholder owner for now.
+    const userId = req.userId;
+    const isGuest = typeof userId !== "string" || userId.length === 0;
+    const ownerKey = isGuest ? "guest" : `user:${userId}`;
 
     try {
       return await this.speakingAttemptsService.submitSpeakingAttempt({
@@ -168,10 +181,14 @@ export class SpeakingAttemptsNestController {
           mimeType: file.mimetype || "application/octet-stream",
           filename: file.originalname || "take.webm",
         },
-        // Accepted now; replay enforcement and the result-only store land in 31-3.
         idempotencyKey,
+        ownerKey,
+        isGuest,
       });
     } catch (error) {
+      if (error instanceof IdempotencyKeyConflictError) {
+        throw validationError();
+      }
       if (error instanceof ScoringLatencyExceededError) {
         throw new HttpException(
           {
