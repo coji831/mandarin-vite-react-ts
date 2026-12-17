@@ -291,7 +291,7 @@ See the canonical reference: [Seed Pipeline Guide](./guides/data/seed-pipeline.m
 
 - Redis failures return `null` (treated as cache miss)
 - Requests always complete, using live API if cache unavailable
-- Monitoring via `/api/v1/health` endpoint exposes hit/miss metrics
+- Monitoring: `GET /api/v1/metrics` (bearer `METRICS_TOKEN`; 404 when unset) exposes the Redis `cache.redis` hit/miss counters (`hits`, `misses`, `total`, `hitRate`) — fed only by `CacheService.get`; the health surface is split into `GET /api/v1/live` (liveness, no dependencies) and `GET /api/v1/ready` (dependency readiness: `redis`, `database`, `ttsCache`), with `GET /api/v1/health` kept as the legacy 5-key alias
 
 **See detailed implementation:**
 
@@ -502,4 +502,4 @@ Personalized error explanations for incorrect quiz answers via Gemini API, with 
 
 ---
 
-**Last Updated:** December 15, 2026
+**Last Updated:** December 17, 2026

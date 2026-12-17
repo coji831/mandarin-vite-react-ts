@@ -1,13 +1,13 @@
 ---
 purpose: Step-by-step guide to deploy or add a new deployment environment
 status: active
-last-verified: 2026-09-04
+last-verified: 2026-12-17
 type: guide
 ---
 
 # Deployment Guide
 
-**Last Updated:** September 4, 2026
+**Last Updated:** December 17, 2026
 **Purpose:** Step-by-step guide to deploy or add a new deployment environment
 **Audience:** DevOps engineers and developers managing deployments
 
@@ -112,7 +112,7 @@ buildCommand = "npm install --include=dev && npx prisma generate --schema=apps/b
 [deploy]
 preDeployCommand = ["npm run db:migrate:deploy --workspace=@mandarin/backend"]
 startCommand = "npm run start --workspace=@mandarin/backend"
-healthcheckPath = "/api/v1/health"
+healthcheckPath = "/api/v1/live"
 restartPolicyType = "ON_FAILURE"
 restartPolicyMaxRetries = 10
 
@@ -133,6 +133,7 @@ web: npm run start
 > - `@mandarin/shared-utils` is built **before** the backend because the backend imports it at runtime (it ships compiled `dist/`, not raw `.ts`).
 > - Prisma migrations run automatically on every deploy via `[deploy] preDeployCommand` — `npm run db:migrate:deploy --workspace=@mandarin/backend` (this replaces the former Procfile `release` phase). The workspace form is required because the deploy cwd is the repo root: npm workspace semantics run the script from `apps/backend`, where `prisma.config.ts` resolves the schema — a bare `npx prisma migrate deploy` at the root fails with `Could not find Prisma Schema`. If a migration fails, the deployment is blocked.
 > - Database **seeding** is a one-time manual step (see the infrastructure runbook), **not** run on every deploy.
+> - `healthcheckPath = "/api/v1/live"` — Railway's deploy health gate now probes the liveness route (no dependencies, always 200); this **replaces** the former `/api/v1/health` value. Dependency readiness is `/api/v1/ready` (Redis ping, DB `SELECT 1`, GCS TTS-cache metadata probe; 200 `ready` / 503 `not_ready`).
 
 **Environment Variables (Railway Dashboard):**
 Set all variables listed in [Environment Setup](../getting-started/environment-setup.md). `REDIS_URL` is set from Upstash in the Railway Dashboard. **`DATABASE_URL` must be set manually** pointing to your Neon PostgreSQL instance.
@@ -310,7 +311,7 @@ git push origin main
 
 1. Go to Railway Dashboard → Deployments
 2. Monitor build logs
-3. Wait for health check to pass (`/api/v1/health` returns 200)
+3. Wait for health check to pass (`/api/v1/live` returns 200)
 4. Check deployment URL: `https://mandarin-vite-react-ts-production.up.railway.app`
 
 ### Step 3: Run Database Migrations (if needed)
@@ -350,11 +351,58 @@ See [Post-Deployment Verification](#post-deployment-verification) section below.
 
 ## Post-Deployment Verification
 
-**Automated post-deploy smoke:** the PR-env smoke script `apps/backend/scripts/pr-smoke.mjs` (invoked by `.github/workflows/preview.yml` on the PR URL) is also the post-rollback/post-deploy verification command against prod — `node apps/backend/scripts/pr-smoke.mjs <BASE_URL>` (see [Backend Rollback (Railway)](#backend-rollback-railway)). It asserts health + service booleans, auth register/login/refresh/me, the guest phase-gate shape, and a 4xx envelope.
+**Automated post-deploy smoke:** the PR-env smoke script `apps/backend/scripts/pr-smoke.mjs` (invoked by `.github/workflows/preview.yml` on the PR URL) is also the post-rollback/post-deploy verification command against prod — `node apps/backend/scripts/pr-smoke.mjs <BASE_URL>` (see [Backend Rollback (Railway)](#backend-rollback-railway)). It asserts `/api/v1/live` 200, legacy `/api/v1/health` service booleans, auth register/login/refresh/me, the guest phase-gate shape, and a 4xx envelope.
 
 ### Health Checks
 
-**Backend Health Endpoint:**
+The health surface is split (Epic 33): liveness (`/api/v1/live`), dependency readiness (`/api/v1/ready`), and the legacy 5-key alias (`/api/v1/health`). All three are public (no auth) and excluded from the access log and request metrics. Railway's `railway.toml` deploy gate probes `/api/v1/live`.
+
+**Liveness — `GET /api/v1/live`** (no dependencies, no `await`s, always 200):
+
+```bash
+curl https://mandarin-vite-react-ts-production.up.railway.app/api/v1/live
+```
+
+Expected response:
+
+```json
+{
+  "status": "ok",
+  "timestamp": "2026-12-17T12:00:00.000Z",
+  "uptime": 1234.56
+}
+```
+
+**Dependency readiness — `GET /api/v1/ready`** (live parallel checks, 2 s timeout each: `redis` ping, `database` `SELECT 1`, `ttsCache` GCS metadata probe; `gemini` is the informational cached monitor and never gates the status):
+
+```bash
+curl https://mandarin-vite-react-ts-production.up.railway.app/api/v1/ready
+```
+
+200 when all three dependency checks are ok (`"status": "ready"`), 503 otherwise (`"status": "not_ready"`). Example 200:
+
+```json
+{
+  "status": "ready",
+  "timestamp": "2026-12-17T12:00:00.000Z",
+  "uptime": 1234.56,
+  "checks": {
+    "redis": { "ok": true, "latencyMs": 3 },
+    "database": { "ok": true, "latencyMs": 12 },
+    "ttsCache": { "ok": true, "latencyMs": 45 }
+  },
+  "gemini": {
+    "ok": true,
+    "checkedAt": "2026-12-17T11:55:00.000Z",
+    "ageSeconds": 300,
+    "stale": false
+  }
+}
+```
+
+A 503 body has `"status": "not_ready"` and the failing check(s) carrying `"ok": false`. `gemini.stale` is `true` before the first cached check lands (the monitor runs one non-blocking check at bootstrap, then every `GEMINI_CHECK_INTERVAL_MS`, default 900000 ms) or when the last check is older than two intervals.
+
+**Legacy alias — `GET /api/v1/health`** (exact 5-key shape preserved, 200):
 
 ```bash
 curl https://mandarin-vite-react-ts-production.up.railway.app/api/v1/health
@@ -364,7 +412,9 @@ Expected response:
 
 ```json
 {
-  "status": "healthy",
+  "status": "ok",
+  "timestamp": "2026-12-17T12:00:00.000Z",
+  "uptime": 1234.56,
   "services": {
     "gemini": true,
     "tts": true
@@ -376,6 +426,8 @@ Expected response:
   }
 }
 ```
+
+Values are re-sourced with no external/billed call per probe: `cache.redis.connected` from the live Redis ping, `services.tts` from the GCS TTS-cache metadata probe, `services.gemini` from the cached `GeminiHealthMonitor` (`false` until the first interval check lands). If response assembly throws, the endpoint returns 500 `{ "error": "Internal Server Error", "code": "HEALTH_CHECK_FAILED", "message": "Failed to perform health check" }`.
 
 **Frontend Health:**
 
@@ -397,7 +449,7 @@ Expected response:
 - [ ] Homepage loads in <3 seconds
 - [ ] API responses <500ms (p95)
 - [ ] No 500 errors in logs
-- [ ] Cache hit rate >50% (check health endpoint)
+- [ ] Cache hit rate >50% (via `GET /api/v1/metrics` → `cache.redis.hitRate`; bearer `METRICS_TOKEN`, 404 when unset)
 
 ### Monitoring
 
@@ -414,9 +466,14 @@ Expected response:
 - Check memory usage (<80%)
 - Monitor response times
 
+**In-Repo Observability (Epic 33):**
+
+- **Metrics — `GET /api/v1/metrics`**: JSON snapshot of request rate, error rate, latency percentiles (`requests`, `latencyMs`), the Redis hit-rate (`cache.redis`: `hits`, `misses`, `total`, `hitRate` — fed only by `CacheService.get`; `hitRate` is `null` when `total` is 0) and the `alerts` block. Requires `Authorization: Bearer <METRICS_TOKEN>`; `METRICS_TOKEN` unset/empty → 404 (no default secret), missing/wrong bearer → 401 `METRICS_UNAUTHORIZED`. In-process state resets on restart.
+- **Alerts — structured log lines (`event: "alert"`)**: the in-repo `AlertService` evaluates four signals on `ALERT_EVAL_INTERVAL_MS` (default 60 s) — `error_rate`, `redis_connectivity`, `gemini_failure`, `tts_failure` — and emits one `event: "alert"` line on each `firing`/`resolved` transition (level `error` for critical `redis_connectivity`, `warn` otherwise). No pager or third-party alert vendor.
+
 **External Monitoring (Optional):**
 
-- UptimeRobot: Ping health endpoint every 5 minutes
+- UptimeRobot: point uptime checks at `/api/v1/live` every 5 minutes; point dependency-health checks at `/api/v1/ready`
 - Sentry: Monitor frontend errors
 - LogRocket: Session replay for debugging
 
@@ -593,7 +650,9 @@ NODE_ENV=preview
 
 1. Check Railway logs for startup errors
 2. Verify Prisma client generated: `railway run npx prisma generate --schema=apps/backend/prisma/schema.prisma`
-3. Check Redis connection if cache enabled
+3. Confirm which probe is failing: `GET /api/v1/live` is dependency-free (always 200 while the process is up) and is Railway's `healthcheckPath`; a failing `GET /api/v1/ready` returns 503 with per-check `ok`/`latencyMs` for `redis`, `database`, `ttsCache` (and the informational `gemini` block)
+4. Check Redis connection if cache enabled (a null Redis client counts as ok)
+5. Legacy `GET /api/v1/health` reports `services.gemini` from the cached monitor — `false` until the first `GEMINI_CHECK_INTERVAL_MS` check lands
 
 **Symptom:** Slow response times
 
@@ -672,4 +731,4 @@ The Example Caching feature (a legacy, retired feature) required additional depl
 
 ---
 
-**Last Updated:** August 25, 2026
+**Last Updated:** December 17, 2026
