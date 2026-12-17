@@ -115,6 +115,14 @@ and the guest-session evidence.
 - **Incoming link exists.** Unlike Epics 35/38/40/41, this epic's `Dependencies` line already lists
   30 (`weeklyStudyHours`).
 
+## Incoming from Epic 31 (recorded 2026-12-17)
+
+- **The #10 data-density contract stays deferred to this epic.** Epic 31 (A36 Option A, adopted
+  2026-12-16) accepted the live bullet at `docs/guides/design/uiux-fundamentals.md:35,41` as the
+  contract in force; no separate dense-data spec exists (`data-density-spec.md` was retired
+  2026-10-31; no spec invented in Epic 31). (Corrected 2026-12-17: the goal router now links to
+  `/learn/tone-gate` when the gate is unpassed — Story 31-9, link-only, still unguarded.)
+
 ## Decision record — CR-03 resolution (recorded 2026-12-16, F-10)
 
 CR-03's literal wording — "next HSK tier unlocks once a 15-minute session is logged" — was written

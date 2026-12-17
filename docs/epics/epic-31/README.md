@@ -1,13 +1,13 @@
 ---
 purpose: "Epic 31 pack — ASR Pronunciation & Tone Feedback: goal, scope, seam contracts, story table, acceptance criteria, deferrals, verification-at-close placeholder, design note and design gate decisions"
-status: planned
+status: completed
 last-verified: 2026-12-17
 type: planning
 ---
 
 # Epic 31: ASR Pronunciation & Tone Feedback
 
-**Status:** planned
+**Status:** completed — M1 (closed 2026-12-17; M2 — vendor scorer + AC4/Q11 record — tracked in 31-1)
 
 **Binding text:** [`docs/planning/epics/epic-31.md`](../../planning/epics/epic-31.md) (wins on conflict);
 roadmap row / sequencing / A36 in [`epics-25-49.md`](../../planning/epics-25-49.md); OI-7 in
@@ -190,16 +190,16 @@ disabled, loading, empty, error, edge`; `hover`, `focus-visible` and `active` ar
 | 31-7  | Speaking practice surface — A1 shadowing + A2 read-aloud          | M1        | completed | —      |
 | 31-8  | Gate wizard surface `/learn/tone-gate` (moved 29-6) + S-16        | M1        | completed | —      |
 | 31-9  | Post-gate router link edit (moved 30.7 link clause)               | M1        | completed | —      |
-| 31-10 | M1 verification artifact & close evidence (moved 29-7 half)       | M1        | planned   | —      |
+| 31-10 | M1 verification artifact & close evidence (moved 29-7 half)       | M1        | completed | —      |
 
 ## Acceptance criteria
 
-- [ ] **AC1** BE: scoring endpoint (auth + guest 3+3/day server-enforced) returns pronunciation/tone
+- [x] **AC1** BE: scoring endpoint (auth + guest 3+3/day server-enforced) returns pronunciation/tone
       feedback for A1 + A2. _Verify: backend integration tests (31-2, 31-5, 31-7)._
-- [ ] **AC2** FE: recording UI (mic, playback, pitch overlay) + score display for both formats; story/e2e
+- [x] **AC2** FE: recording UI (mic, playback, pitch overlay) + score display for both formats; story/e2e
       with mocked ASR. _Verify: shared-component story for 31-6 (`PitchRecorder`) + RTL/e2e for 31-7
       (no page/feature story)._
-- [ ] **AC3** BE: hybrid seam — client F0 combined with ASR alignment; neutral-tone/tone-sandhi handling
+- [x] **AC3** BE: hybrid seam — client F0 combined with ASR alignment; neutral-tone/tone-sandhi handling
       documented (M1: the seam-level rule set, exercised by the fixture scorer; the vendor failure-mode
       quantification is AC4's M2 record). _Verify: contract tests + doc section (31-2)._
 - [ ] **AC4 (M2 gate — not an M1 close condition)** M2 closes only after the Q11 validation-pass
@@ -207,34 +207,34 @@ disabled, loading, empty, error, edge`; `hover`, `focus-visible` and `active` ar
       threshold; OI-7) and owner-accepted, and the shortlisted vendor scorer is wired behind the
       `ToneScorer` seam. _Verify: `docs/knowledge-base/data/q11-asr-validation.md` exists + owner
       acceptance (31-1)._
-- [ ] **AC5** Guest: ASR scoring under the 3+3 demo quota (3× A1 + 3× A2/day; `toneGateAttemptBudget` + per-guest counter) — no unbounded guest cost (L5).
+- [x] **AC5** Guest: ASR scoring under the 3+3 demo quota (3× A1 + 3× A2/day; `toneGateAttemptBudget` + per-guest counter) — no unbounded guest cost (L5).
       _Verify: quota-consumption tests + guest surface test (31-5, 31-7)._
-- [ ] **AC6** BE: orchestrator is sole server-side writer of `toneGatePassed`/`toneGatePassedAt` and has
+- [x] **AC6** BE: orchestrator is sole server-side writer of `toneGatePassed`/`toneGatePassedAt` and has
       no fallback scoring path (scorer unavailable → error, never pass).
       _Verify: DB assertion + scorer-unavailable test (31-4)._
-- [ ] **AC7** BE: guest attempt budget caps at three scored attempts inside 3+3; 4th attempt makes no
+- [x] **AC7** BE: guest attempt budget caps at three scored attempts inside 3+3; 4th attempt makes no
       scoring call and offers the guest 4th-attempt self-check guidance only (never sets pass, issues
       no token, opens no queue); scored attempts resume after daily quota resets and the guest may
       retake the gate.
       _Verify: vendor-call-count test + payload assertion (31-5)._
-- [ ] **AC8** FE: gate wizard at `/learn/tone-gate` — initials/finals reference, four tones plus neutral,
+- [x] **AC8** FE: gate wizard at `/learn/tone-gate` — initials/finals reference, four tones plus neutral,
       20 tone-pair drills, one task per step, resumable, retry guidance naming failing pairs; moved
       30.7 link clauses (`/learn/tone-gate` ↔ `/learn/goal-router`), link-only, no guard.
       _Verify: RTL/a11y matrix + navigation tests (31-8, 31-9)._
-- [ ] **AC9** BE: ephemeral audio — test asserts no audio object is written (no storage object, no DB
+- [x] **AC9** BE: ephemeral audio — test asserts no audio object is written (no storage object, no DB
       blob, no cache entry); the score is the only retained artefact. _Verify: no-object test (31-2)._
-- [ ] **AC10** BE: p95 round trip < 1.5 s for an isolated tone pair (contract test against the fixture
+- [x] **AC10** BE: p95 round trip < 1.5 s for an isolated tone pair (contract test against the fixture
       scorer; the vendor round trip is measured in the Q11 record, M2); a round trip above 1.5 s returns
       504 `SPEECH_API_LATENCY_EXCEEDED` (F-03, PoC-1). _Verify: contract test (31-2)._
-- [ ] **AC11** FE: UI-FIX-07 — evaluating spinner while the score is in flight (< 1.5 s) and the 504
+- [x] **AC11** FE: UI-FIX-07 — evaluating spinner while the score is in flight (< 1.5 s) and the 504
       latency retry fallback on > 1.5 s / 504 (same take, same idempotency key); gate wizard drill
       step uses the same state. Distinct from the guest 4th-attempt self-check guidance (0 scoring
       calls, never a pass/token/queue). _Verify: RTL state tests (31-7, 31-8)._
-- [ ] **AC12** BE: scoring POST idempotency — retry with the same key returns the stored result, no
+- [x] **AC12** BE: scoring POST idempotency — retry with the same key returns the stored result, no
       second scoring call, no second quota charge. _Verify: replay test with call/quota counters (31-3)._
-- [ ] **S-16** `GuestGoalChoice.syllabusPreference` narrowed to `GoalSyllabusPreference | null`.
+- [x] **S-16** `GuestGoalChoice.syllabusPreference` narrowed to `GoalSyllabusPreference | null`.
       _Verify: `npm run typecheck` (31-8)._
-- [ ] Edge cases named for every surface: guest, empty, error, loading, offline. _Verify: RTL/a11y
+- [x] Edge cases named for every surface: guest, empty, error, loading, offline. _Verify: RTL/a11y
       tests (31-7, 31-8, 31-9)._
 - [x] Design note approved by the owner for the speaking UI — owner delegated the design-gate
       decisions to the designer's recommendations, adopted 2026-12-16 (see Design gate decisions).
@@ -282,13 +282,31 @@ disabled, loading, empty, error, edge`; `hover`, `focus-visible` and `active` ar
 
 ## Verification (at close)
 
-Placeholder — filled by the verification-artifact story (31-10) only after evidence runs; no claimed
-passes before then.
+Measured 2026-12-17 on `epic-31-asr-pronunciation-tone-feedback` — the full evidence table is
+[`verification-artifact-31-10.md`](verification-artifact-31-10.md). AC4/Q11 is the M2 record (31-1)
+and is not part of this M1 close.
 
-| Gate   | Command                                                                                                                                                                                                  | Result             |
-| ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
-| Tier 1 | `npm run lint; npm run typecheck; npm test` (changed scope); `npm run format:check`                                                                                                                      | <pending at close> |
-| Tier 2 | `quality-gates` rows 6-20 (`npm run test-storybook --workspace=@mandarin/frontend; npm run check:registry-stories; npm run check:module-boundaries; npm run check:page-inventory; npm run design-audit`) | <pending at close> |
+| Gate   | Command                                                                                      | Result                                                                                                            |
+| ------ | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Tier 1 | `npm run format:check`                                                                       | PASS — all matched files Prettier-clean                                                                           |
+| Tier 1 | `npm run lint`                                                                               | PASS — 0 errors, 30 pre-existing warnings                                                                         |
+| Tier 1 | `npm run lint:css --workspace=@mandarin/frontend`                                            | PASS — 0 errors, 6 pre-existing warnings (`SandhiDrill.css`)                                                      |
+| Tier 1 | `npm run build`                                                                              | PASS — frontend built; backend tsc build ok                                                                       |
+| Tier 1 | `npm run typecheck --workspace=@mandarin/backend`; `npx tsc -b apps/frontend`                | PASS                                                                                                              |
+| Tier 1 | `npm run test:full`                                                                          | PASS — backend 99 files / 1023 tests; frontend non-storybook 183 files / 1403 tests                               |
+| Tier 2 | `npm run test-storybook --workspace=@mandarin/frontend`                                      | PASS — 41 files / 164 tests                                                                                       |
+| Tier 2 | Node 24 full suites: frontend `vitest run --project='!storybook'`; backend `vitest run`      | PASS — frontend 183 files / 1403 tests; backend 99 files / 1023 tests                                             |
+| Tier 2 | `npm run check:registry-stories`                                                             | PASS — 40 shared components                                                                                       |
+| Tier 2 | `npm run check:module-boundaries`                                                            | PASS — 0 findings                                                                                                 |
+| Tier 2 | `npm run check:page-inventory`                                                               | PASS — 23 entries (21 conforms, 2 pre-existing diverges `/learn`, `/learn/basic`)                                 |
+| Tier 2 | `npm run design:lint`                                                                        | PASS — 0 errors / 0 warnings / 0 infos                                                                            |
+| Tier 2 | `npm run check:doc-links`                                                                    | PASS — 127 current · 127 baseline · 0 new · 0 stale                                                               |
+| Tier 2 | `npm run check:design-parity`; `check:spine-parity`; `check:class-catalog`; `check:load`     | PASS — 45 token/var pairs; spine parity; 160 classes up to date; load ok                                          |
+| Tier 2 | `npm run check:solar-parity`; `check:closure`; `check:commit-message`                        | PASS — 25/25; 0 dangling; 10 checked / 0 findings / 1 pre-existing warning                                        |
+| Tier 2 | `npm run generate:system-map` → `npm run check:system-map`                                   | PASS                                                                                                              |
+| Tier 2 | `npm run validate:radical-content` / `validate:grammar-content` / `validate:chengyu-content` | PASS                                                                                                              |
+| Tier 2 | `npm run epic:close -- --check --epic 31`; `npm run epic:close -- --check`                   | PASS — 0 findings                                                                                                 |
+| Tier 2 | `quality-gates` rows 11–12 (reviewer audit skills)                                           | reviewer skills not run as scripts in this pass; the story verification tables + the artifact record the evidence |
 
 ## Design note (UI epics only)
 
