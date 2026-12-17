@@ -1,13 +1,15 @@
 ---
 purpose: "ASR Pronunciation & Tone Feedback"
 status: ratified
-last-verified: 2026-12-16
+last-verified: 2026-12-17
 type: planning
-epic-status: planned
+epic-status: completed
 dependencies: [29, 30]
 ---
 
 # Epic 31 — ASR Pronunciation & Tone Feedback _(N1)_ _(product-gated)_
+
+> **Closed 2026-12-17 on its M1 (31-2–31-10).** M2 — the vendor scorer and the Q11 validation-pass record (AC4) — is the owner-gated milestone tracked in 31-1 and is not part of this close.
 
 **Goal:** Ship hybrid F0 + ASR speaking practice (A1 shadowing + A2 read-aloud) with scoring. **M1** builds the scoring seam, the gate and the speaking UI against a fixture scorer and closes on its own stories; **M2** wires the vendor scorer, gated on the owner's Q11 validation-pass record (A36).
 
