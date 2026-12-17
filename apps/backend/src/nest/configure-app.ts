@@ -29,6 +29,7 @@ import { corsOptions } from "./cors-options.js";
 import { requestIdMiddleware } from "./request-id.middleware.js";
 import {
   rateLimitAuth,
+  rateLimitClientErrors,
   rateLimitMnemonics,
   rateLimitQuizFeedback,
   rateLimitReadersByAuth,
@@ -93,6 +94,9 @@ export function configureNestShellApp(app: INestApplication): void {
   // Quiz AI-feedback limiter (10/min per IP) — path-scoped so it guards only
   // the POST /v1/quiz/feedback route.
   expressApp.use("/api/v1/quiz/feedback", rateLimitQuizFeedback);
+  // Client-error capture limiter (30/min per IP, Epic 33 / Story 33-8) —
+  // path-scoped to the public POST /v1/client-errors route.
+  expressApp.use("/api/v1/client-errors", rateLimitClientErrors);
 
   // Swagger (24-15): mounts the `/api-docs` UI + `/api-docs.json` spec
   // (swagger-ui-express) on the Express adapter before the error bridge. The
