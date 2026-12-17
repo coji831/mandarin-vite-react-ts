@@ -178,14 +178,24 @@ function harness(
     attemptRepository as unknown as ScoringAttemptRepository,
     now,
   );
+  const activityService = { record: vi.fn() };
   const orchestrator = new ToneGateOrchestrator(
     toneGateRepository as unknown as ToneGateRepository,
     new SpeechScoringService(scorer),
     idempotency,
     attemptRepository as unknown as ScoringAttemptRepository,
     guestAttemptBudget,
+    activityService as never,
   );
-  return { drills, score, toneGateRepository, attemptRepository, guestAttemptBudget, orchestrator };
+  return {
+    drills,
+    score,
+    toneGateRepository,
+    attemptRepository,
+    guestAttemptBudget,
+    activityService,
+    orchestrator,
+  };
 }
 
 function guestOverrides(guestKey: string, attempt: number) {
@@ -258,7 +268,7 @@ describe("ToneGateOrchestrator", () => {
 
   it("passes a full 20-drill attempt with 16 correct verdicts and writes the registered pass once", async () => {
     // Fail drills 1-4 (indices 0-3): 16 correct with the last drill passing.
-    const { orchestrator, toneGateRepository } = harness([0, 1, 2, 3]);
+    const { orchestrator, toneGateRepository, activityService } = harness([0, 1, 2, 3]);
 
     const responses = await runAttempt(orchestrator, DRILL_COUNT);
 
@@ -269,10 +279,29 @@ describe("ToneGateOrchestrator", () => {
     expect(GATE_THRESHOLDS.TONE_GATE_MIN_CORRECT_PAIRS).toBe(16);
     expect(toneGateRepository.markToneGatePassed).toHaveBeenCalledTimes(1);
     expect(toneGateRepository.markToneGatePassed).toHaveBeenCalledWith("user-1", expect.any(Date));
+
+    // Epic 32 / Story 32-5: gate_passed recorded once, after the pass write.
+    expect(activityService.record).toHaveBeenCalledTimes(1);
+    expect(activityService.record).toHaveBeenCalledWith("user-1", {
+      type: "gate_passed",
+      payload: { attemptNumber: 1, correctPairs: 16, totalPairs: 20 },
+    });
+    expect(toneGateRepository.markToneGatePassed.mock.invocationCallOrder[0]).toBeLessThan(
+      activityService.record.mock.invocationCallOrder[0],
+    );
+  });
+
+  it("does not record gate_passed when the pass write fails", async () => {
+    const { orchestrator, toneGateRepository, activityService } = harness();
+    toneGateRepository.markToneGatePassed.mockRejectedValue(new Error("db down"));
+
+    await expect(runAttempt(orchestrator, DRILL_COUNT)).rejects.toThrow("db down");
+
+    expect(activityService.record).not.toHaveBeenCalled();
   });
 
   it("does not write the registered pass for a guest, even on a pass", async () => {
-    const { orchestrator, toneGateRepository } = harness();
+    const { orchestrator, toneGateRepository, activityService } = harness();
 
     const responses = await runAttempt(
       orchestrator,
@@ -286,6 +315,8 @@ describe("ToneGateOrchestrator", () => {
       quotaState: "Guest gate attempts left today: 2 of 3",
     });
     expect(toneGateRepository.markToneGatePassed).not.toHaveBeenCalled();
+    // Guests never write activity rows.
+    expect(activityService.record).not.toHaveBeenCalled();
   });
 
   it("scores guest attempts 1–3, then the 4th attempt returns self_check with 0 scoring calls and no pass write", async () => {
@@ -364,9 +395,8 @@ describe("ToneGateOrchestrator", () => {
   });
 
   it("returns retry with guidance naming every failing pair when only 15 pairs are correct", async () => {
-    const { orchestrator, toneGateRepository, drills, guestAttemptBudget } = harness([
-      15, 16, 17, 18, 19,
-    ]);
+    const { orchestrator, toneGateRepository, drills, guestAttemptBudget, activityService } =
+      harness([15, 16, 17, 18, 19]);
     const gateBudgetSpy = vi.spyOn(guestAttemptBudget, "gateBudget");
 
     const responses = await runAttempt(orchestrator, DRILL_COUNT);
@@ -383,6 +413,7 @@ describe("ToneGateOrchestrator", () => {
     expect(responses.every((response) => response.status !== "self_check")).toBe(true);
     expect(gateBudgetSpy).not.toHaveBeenCalled();
     expect(toneGateRepository.markToneGatePassed).not.toHaveBeenCalled();
+    expect(activityService.record).not.toHaveBeenCalled();
   });
 
   it("treats a verdict with an empty syllable list as not passing", async () => {
@@ -403,6 +434,7 @@ describe("ToneGateOrchestrator", () => {
       new ScoringIdempotencyService(attemptRepository as unknown as ScoringAttemptRepository),
       attemptRepository as unknown as ScoringAttemptRepository,
       new GuestAttemptBudgetService(attemptRepository as unknown as ScoringAttemptRepository),
+      { record: vi.fn() } as never,
     );
 
     const responses: ToneGateAttemptResponse[] = [];
@@ -432,6 +464,7 @@ describe("ToneGateOrchestrator", () => {
       new ScoringIdempotencyService(attemptRepository as unknown as ScoringAttemptRepository),
       attemptRepository as unknown as ScoringAttemptRepository,
       new GuestAttemptBudgetService(attemptRepository as unknown as ScoringAttemptRepository),
+      { record: vi.fn() } as never,
     );
 
     await expect(retryOrchestrator.submitGateAttempt(makeInput(0))).rejects.toBeInstanceOf(

@@ -4,10 +4,12 @@
  * Module Port).
  *
  * Wires `AuthService` (constructor-injected with `AuthRepository` +
- * `JwtService` + `PasswordService`) and exports it. `SharedModule` is imported
- * for `JwtService`/`PasswordService`; `GuardsModule` so the `AuthGuard` applied
- * to `GET /me` and its `JwtService` dependency resolve in this module's
- * context. `useFactory` + `@Inject()` (not auto constructor-param injection)
+ * `JwtService` + `PasswordService` + `ActivityService`) and exports it.
+ * `SharedModule` is imported for `JwtService`/`PasswordService`; `GuardsModule`
+ * so the `AuthGuard` applied to `GET /me` and its `JwtService` dependency
+ * resolve in this module's context; `ActivityModule` is imported so
+ * `ActivityService` is injected for `account_registered` activity-event
+ * emission (Story 32-5). `useFactory` + `@Inject()` (not auto constructor-param injection)
  * because tsx/esbuild emits no decorator metadata in the dev loop; the
  * compiled tsc build gets metadata for free.
  */
@@ -20,9 +22,11 @@ import { SharedModule } from "../../../nest/shared/shared.module.js";
 import { GuardsModule } from "../../../nest/guards/guards.module.js";
 import { JwtService } from "../../../shared/infrastructure/security/JwtService.js";
 import { PasswordService } from "../../../shared/infrastructure/security/PasswordService.js";
+import { ActivityModule } from "../../activity/nest/activity.module.js";
+import { ActivityService } from "../../activity/index.js";
 
 @Module({
-  imports: [SharedModule, GuardsModule],
+  imports: [SharedModule, GuardsModule, ActivityModule],
   controllers: [AuthNestController],
   providers: [
     { provide: AuthRepository, useFactory: () => new AuthRepository() },
@@ -32,8 +36,9 @@ import { PasswordService } from "../../../shared/infrastructure/security/Passwor
         authRepository: AuthRepository,
         jwtService: JwtService,
         passwordService: PasswordService,
-      ) => new AuthService(authRepository, jwtService, passwordService),
-      inject: [AuthRepository, JwtService, PasswordService],
+        activityService: ActivityService,
+      ) => new AuthService(authRepository, jwtService, passwordService, activityService),
+      inject: [AuthRepository, JwtService, PasswordService, ActivityService],
     },
   ],
   exports: [AuthService],

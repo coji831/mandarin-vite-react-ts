@@ -111,6 +111,7 @@ describe("POST /v1/goal-router/decisions HTTP contract (hermetic)", () => {
   let app: INestApplication;
   const verifyAccessToken = vi.fn();
   const setTrack = vi.fn();
+  const activityRecord = vi.fn();
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
@@ -118,7 +119,8 @@ describe("POST /v1/goal-router/decisions HTTP contract (hermetic)", () => {
       providers: [
         {
           provide: GoalRouterService,
-          useFactory: () => new GoalRouterService({ setTrack } as never),
+          useFactory: () =>
+            new GoalRouterService({ setTrack } as never, { record: activityRecord } as never),
         },
         { provide: JwtService, useValue: { verifyAccessToken } },
         RequireAuthGuard,
@@ -189,6 +191,7 @@ describe("POST /v1/goal-router/decisions HTTP contract (hermetic)", () => {
 
     expectEnvelope(res, 400, "VALIDATION_ERROR", "Failed to validate goal answers");
     expect(setTrack).not.toHaveBeenCalled();
+    expect(activityRecord).not.toHaveBeenCalled();
   });
 
   it("valid registered request returns the authoritative 200 decision", async () => {
@@ -208,6 +211,15 @@ describe("POST /v1/goal-router/decisions HTTP contract (hermetic)", () => {
       goalHorizon: "3_to_6m",
       handwritingTolerance: "some",
     });
+    expect(activityRecord).toHaveBeenCalledWith("user-1", {
+      type: "track_selected",
+      payload: {
+        track: "standard_hsk",
+        previousTrack: null,
+        changed: true,
+        source: "goal_router",
+      },
+    });
   });
 
   it("a write failure returns 500 UPDATE_FAILED", async () => {
@@ -220,5 +232,6 @@ describe("POST /v1/goal-router/decisions HTTP contract (hermetic)", () => {
       .send(VALID_BODY);
 
     expectEnvelope(res, 500, "UPDATE_FAILED", "Failed to update learner track");
+    expect(activityRecord).not.toHaveBeenCalled();
   });
 });

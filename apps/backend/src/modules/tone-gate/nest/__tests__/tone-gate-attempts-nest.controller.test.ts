@@ -39,6 +39,7 @@ import type {
 } from "../../../speech-scoring/types/index.js";
 import { ToneGateRepository } from "../../repositories/ToneGateRepository.js";
 import { ToneGateOrchestrator } from "../../services/ToneGateOrchestrator.js";
+import { ActivityService } from "../../../activity/index.js";
 import { ToneGateAttemptsNestController } from "../tone-gate-attempts-nest.controller.js";
 
 vi.mock("../../../../shared/utils/logger.js", () => ({
@@ -282,15 +283,26 @@ async function boot(options: BootOptions = {}) {
           idempotency: ScoringIdempotencyService,
           attempts: ScoringAttemptRepository,
           budget: GuestAttemptBudgetService,
-        ) => new ToneGateOrchestrator(gateRepository, scoring, idempotency, attempts, budget),
+          activityService: ActivityService,
+        ) =>
+          new ToneGateOrchestrator(
+            gateRepository,
+            scoring,
+            idempotency,
+            attempts,
+            budget,
+            activityService,
+          ),
         inject: [
           ToneGateRepository,
           SpeechScoringService,
           ScoringIdempotencyService,
           ScoringAttemptRepository,
           GuestAttemptBudgetService,
+          ActivityService,
         ],
       },
+      { provide: ActivityService, useValue: { record: vi.fn() } },
       { provide: ToneGateTokenService, useValue: tokenService },
       { provide: ToneGateGuestIdentityService, useValue: guestIdentity },
       { provide: JwtService, useValue: jwt },

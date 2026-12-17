@@ -20,7 +20,7 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { UnauthorizedException } from "@nestjs/common";
+import { BadRequestException, UnauthorizedException } from "@nestjs/common";
 import type { Request } from "express";
 import { ReviewNestController } from "../review-nest.controller.js";
 
@@ -152,6 +152,80 @@ describe("ReviewNestController — P0-1 structural stopgap re-authored in Nest l
         studyCount: 1,
       });
     });
+
+    it("forwards optional responseMs to the service (Epic 32 / Story 32-5)", async () => {
+      const req = makeReq();
+      mockService.recordRating.mockResolvedValue({
+        nextReview: new Date(),
+        intervalDays: 1,
+        studyCount: 1,
+      });
+
+      await controller.recordRating(
+        { itemType: "radical", itemId: "rad_0001", rating: "good", responseMs: 350 } as never,
+        req,
+      );
+
+      expect(mockService.recordRating).toHaveBeenCalledWith("user123", {
+        itemType: "radical",
+        itemId: "rad_0001",
+        rating: "good",
+        responseMs: 350,
+      });
+    });
+
+    it("accepts responseMs 0 (non-negative finite)", async () => {
+      const req = makeReq();
+      mockService.recordRating.mockResolvedValue({
+        nextReview: new Date(),
+        intervalDays: 1,
+        studyCount: 1,
+      });
+
+      await controller.recordRating(
+        { itemType: "radical", itemId: "rad_0001", rating: "good", responseMs: 0 } as never,
+        req,
+      );
+
+      expect(mockService.recordRating).toHaveBeenCalledWith("user123", {
+        itemType: "radical",
+        itemId: "rad_0001",
+        rating: "good",
+        responseMs: 0,
+      });
+    });
+
+    it.each([-1, Number.NaN, Number.POSITIVE_INFINITY, "250", null])(
+      "rejects invalid responseMs %j with 400 VALIDATION_ERROR and never calls the service",
+      async (responseMs) => {
+        const req = makeReq();
+
+        const err = await controller
+          .recordRating(
+            {
+              itemType: "radical",
+              itemId: "rad_0001",
+              rating: "good",
+              responseMs,
+            } as never,
+            req,
+          )
+          .then(
+            () => {
+              throw new Error("expected rejection");
+            },
+            (e: unknown) => e,
+          );
+
+        expect(err).toBeInstanceOf(BadRequestException);
+        expect((err as BadRequestException).getStatus()).toBe(400);
+        expect((err as BadRequestException).getResponse()).toEqual({
+          code: "VALIDATION_ERROR",
+          message: "Failed to validate review rating",
+        });
+        expect(mockService.recordRating).not.toHaveBeenCalled();
+      },
+    );
   });
 
   describe("getDueCount", () => {

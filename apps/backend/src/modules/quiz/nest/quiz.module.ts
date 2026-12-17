@@ -4,9 +4,12 @@
  * Progression Port).
  *
  * Wires `QuizService` (constructor-injected with `QuizRepository` +
- * `ProgressionService`) and `SandhiDrillService` (own controller) via
- * `useFactory` providers. `SharedModule` supplies `GeminiService` (AI-feedback
- * route); `GuardsModule` the calibrated `OptionalAuthGuard`/`RequireAuthGuard`.
+ * `ProgressionService` + `ActivityService`) and `SandhiDrillService` (own
+ * controller) via `useFactory` providers. `SharedModule` supplies
+ * `GeminiService` (AI-feedback route); `GuardsModule` the calibrated
+ * `OptionalAuthGuard`/`RequireAuthGuard`; `ActivityModule` is imported so
+ * `ActivityService` is injected for `quiz_completed` activity-event emission
+ * (Story 32-5).
  *
  * CIRCULAR-DI (24-13 ADR): `ProgressionService` is built WITHOUT `QuizService`
  * and re-injected once by `ProgressionQuizBridge.onModuleInit`; this module
@@ -26,13 +29,15 @@ import { SandhiDrillService } from "../strategies/SandhiDrillService.js";
 import { ProgressionService } from "../../progression/services/ProgressionService.js";
 import { SharedModule } from "../../../nest/shared/shared.module.js";
 import { GuardsModule } from "../../../nest/guards/guards.module.js";
+import { ActivityModule } from "../../activity/nest/activity.module.js";
+import { ActivityService } from "../../activity/index.js";
 // Real (non-type) import required — `forwardRef(() => ProgressionModule)` reads
 // the class at callback time. ESM hoisting makes the module-level circular
 // import safe: the callback only evaluates after both modules are defined.
 import { ProgressionModule } from "../../progression/nest/progression.module.js";
 
 @Module({
-  imports: [SharedModule, GuardsModule, forwardRef(() => ProgressionModule)],
+  imports: [SharedModule, GuardsModule, forwardRef(() => ProgressionModule), ActivityModule],
   controllers: [QuizNestController, SandhiDrillNestController],
   providers: [
     { provide: QuizRepository, useFactory: () => new QuizRepository() },
@@ -43,9 +48,12 @@ import { ProgressionModule } from "../../progression/nest/progression.module.js"
       // instance once the cycle resolves. No `setQuizService` setter call.
       // `as never`: Nest's `Provider.inject` type doesn't include
       // ForwardReference, but `resolveParamToken` unwraps it at runtime.
-      useFactory: (quizRepository: QuizRepository, progressionService: ProgressionService) =>
-        new QuizService(quizRepository, progressionService),
-      inject: [QuizRepository, forwardRef(() => ProgressionService) as never],
+      useFactory: (
+        quizRepository: QuizRepository,
+        progressionService: ProgressionService,
+        activityService: ActivityService,
+      ) => new QuizService(quizRepository, progressionService, activityService),
+      inject: [QuizRepository, forwardRef(() => ProgressionService) as never, ActivityService],
     },
     { provide: SandhiDrillService, useFactory: () => new SandhiDrillService() },
   ],

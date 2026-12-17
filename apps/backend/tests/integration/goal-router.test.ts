@@ -26,7 +26,9 @@ async function resetUser(): Promise<void> {
 }
 
 describe.skipIf(!db.available || !writesAllowed)("goal router (Story 30-3, DB)", () => {
-  const service = new GoalRouterService(new LearnerTrackService());
+  const service = new GoalRouterService(new LearnerTrackService(), {
+    record: () => undefined,
+  } as never);
 
   beforeEach(async () => {
     await resetUser();
