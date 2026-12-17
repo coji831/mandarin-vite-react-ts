@@ -47,6 +47,38 @@ function jsonEnv(name: string): Record<string, unknown> | null {
   }
 }
 
+const ACTIVITY_EVENT_TTL_MONTHS_DEFAULT = 24;
+const ACTIVITY_EVENT_TTL_MONTHS_MIN = 12;
+const ACTIVITY_EVENT_TTL_MONTHS_MAX = 24;
+
+/**
+ * Parse `ACTIVITY_EVENT_TTL_MONTHS` (Epic 32 / Story 32-4).
+ * Unset/empty → default 24 (silent). Anything else must be an integer in
+ * [12, 24]; invalid or out-of-range values fall back to 24 and warn.
+ */
+function parseActivityTtlMonths(raw: string | undefined): number {
+  if (raw === undefined || raw.trim() === "") return ACTIVITY_EVENT_TTL_MONTHS_DEFAULT;
+  const trimmed = raw.trim();
+  if (!/^-?\d+$/.test(trimmed)) {
+    log.warn(
+      `Invalid ACTIVITY_EVENT_TTL_MONTHS="${raw}" — expected integer ${ACTIVITY_EVENT_TTL_MONTHS_MIN}–${ACTIVITY_EVENT_TTL_MONTHS_MAX}, falling back to ${ACTIVITY_EVENT_TTL_MONTHS_DEFAULT}`,
+    );
+    return ACTIVITY_EVENT_TTL_MONTHS_DEFAULT;
+  }
+  const parsed = Number.parseInt(trimmed, 10);
+  if (
+    !Number.isInteger(parsed) ||
+    parsed < ACTIVITY_EVENT_TTL_MONTHS_MIN ||
+    parsed > ACTIVITY_EVENT_TTL_MONTHS_MAX
+  ) {
+    log.warn(
+      `Invalid ACTIVITY_EVENT_TTL_MONTHS="${raw}" — expected integer ${ACTIVITY_EVENT_TTL_MONTHS_MIN}–${ACTIVITY_EVENT_TTL_MONTHS_MAX}, falling back to ${ACTIVITY_EVENT_TTL_MONTHS_DEFAULT}`,
+    );
+    return ACTIVITY_EVENT_TTL_MONTHS_DEFAULT;
+  }
+  return parsed;
+}
+
 // ── Application config ─────────────────────────────────────────────────────
 
 export const config = {
@@ -78,6 +110,11 @@ export const config = {
   gemini: {
     model: process.env.GEMINI_MODEL || "models/gemini-3.1-flash-lite",
     endpoint: process.env.GEMINI_ENDPOINT || "https://generativelanguage.googleapis.com/v1beta",
+  },
+
+  // ── Activity event retention (Epic 32 / Story 32-4) ───────────────────
+  activity: {
+    eventTtlMonths: parseActivityTtlMonths(process.env.ACTIVITY_EVENT_TTL_MONTHS),
   },
 };
 
