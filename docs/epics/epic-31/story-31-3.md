@@ -1,13 +1,13 @@
 ---
-purpose: "Story 31-3 — scoring POST idempotency: same key returns stored result with no second scoring call and no second quota charge (F-08)"
+purpose: "Story 31-3 — scoring POST idempotency (M1): ToneGateAttempt result-only store keyed by Idempotency-Key — same key returns stored result with no second scoring call and no second quota charge (own counter) (F-08)"
 status: planned
-last-verified: 2026-12-16
+last-verified: 2026-12-17
 type: story
 ---
 
 # Story 31-3: Scoring POST Idempotency
 
-**Status:** planned
+**Status:** planned — M1
 
 ## Requirement
 
@@ -25,15 +25,16 @@ network retry never triggers a second vendor call or a second quota charge (F-08
       charge).
 - [ ] Only the score result is stored against the key — never audio (F-02); storage is bounded and
       non-audio.
-- [ ] Quota charge-once is delegated to Epic 34's `IAIQuota` contract; this story adds no counter,
-      `AICallLog` model or breaker.
+- [ ] Quota charge-once is 31's own — the guest attempt counter counts scored `ToneGateAttempt` rows
+      only, so a replay never adds a scored attempt or a second quota charge; the `ToneGateAttempt`
+      store is result-only (never audio), keyed by a unique idempotency key, and bounded.
 
 ### Rules
 
-- **Epic 34 dependency:** charge-once semantics come from Epic 34's quota API (absent in code today);
-  constant names recorded before implementation.
-- **Q11 gate (31-1):** the vendor-backed path is gated; idempotency behavior can be built and tested
-  against the scoring seam contract (31-2).
+- **No Epic 34 dependency:** charge-once is 31's own `ToneGateAttempt` store — no `IAIQuota`,
+  `AICallLog` or breaker.
+- **M1 fixture scorer:** idempotency is built and tested against the scoring seam contract (31-2)
+  with the fixture scorer; vendor wiring is M2 (31-1).
 - Endpoint already declared by 31-2 (`toneGateAttempts`); no new route.
 
 ## Verification
@@ -47,4 +48,4 @@ network retry never triggers a second vendor call or a second quota charge (F-08
 ## Status
 
 - Commits: none yet — planned
-- Not done / limitations: quota charge-once waits on Epic 34's `IAIQuota`; vendor call on 31-1
+- Not done / limitations: `ToneGateAttempt` store lands with this story; vendor wiring is M2 (31-1)

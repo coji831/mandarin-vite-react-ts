@@ -19,13 +19,13 @@ UX sequencing only).
 
 ### Acceptance criteria
 
-- [ ] The shipped Epic 30 router surface (`/learn/goal-router`, `GoalRouterWizard` / commit area) links
+- [x] The shipped Epic 30 router surface (`/learn/goal-router`, `GoalRouterWizard` / commit area) links
       to `/learn/tone-gate` when the gate is unpassed, reading existing `GET /v1/tone-gate/status`; no
       new route.
-- [ ] **Link-only edit:** the router is not guarded and does not redirect on `toneGatePassed`;
+- [x] **Link-only edit:** the router is not guarded and does not redirect on `toneGatePassed`;
       `RequireToneGateGuard` stays on Epics 35/38 study queues only.
-- [ ] No redirect loops and no automatic first-run redirect added to login/register.
-- [ ] RTL navigation test: router → gate link when unpassed; passed state behaves per status; guest and
+- [x] No redirect loops and no automatic first-run redirect added to login/register.
+- [x] RTL navigation test: router → gate link when unpassed; passed state behaves per status; guest and
       registered covered; the M1 test assertion that the router renders no `/learn/tone-gate` link is
       updated with the link edit.
 
@@ -33,7 +33,7 @@ UX sequencing only).
 
 - **Dependency:** blocked until 31-8 lands the `/learn/tone-gate` route and `paths.ts` constant; the
   gate pass CTA → `/learn/goal-router` when `track` is null lives in 31-8.
-- **Epic 34 dependency:** none; **Q11 gate (31-1):** none for the link (status endpoint exists).
+- **Dependencies:** no quota dependency; no Q11 dependency for the link (status endpoint exists).
 - Sequencing, not authorization — the router is never guarded.
 
 ## Verification
