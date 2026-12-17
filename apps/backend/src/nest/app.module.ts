@@ -38,6 +38,7 @@ import { ProgressionModule } from "../modules/progression/nest/progression.modul
 import { ToneGateModule } from "../modules/tone-gate/nest/tone-gate.module.js";
 import { SpeechScoringModule } from "../modules/speech-scoring/nest/speech-scoring.module.js";
 import { GoalRouterModule } from "../modules/goal-router/nest/goal-router.module.js";
+import { ActivityModule } from "../modules/activity/nest/activity.module.js";
 import { SharedModule } from "./shared/shared.module.js";
 import { GuardsModule } from "./guards/guards.module.js";
 import { AppExceptionFilter } from "./exception.filter.js";
@@ -109,6 +110,10 @@ import { AppExceptionFilter } from "./exception.filter.js";
     // source `goal_router`. Path /v1/goal-router/* shares no prefix with any
     // other module.
     GoalRouterModule,
+    // Activity (Epic 32 / Story 32-3): the single ActivityEvent write path
+    // (`ActivityService.record`, non-blocking, strict Zod + recursive no-PII).
+    // No controllers and no route prefix — no mount-order interaction.
+    ActivityModule,
     SharedModule,
     GuardsModule,
   ],
