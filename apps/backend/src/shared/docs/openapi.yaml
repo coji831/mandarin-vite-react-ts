@@ -6,11 +6,11 @@ info:
     Production backend API for Mandarin vocabulary learning and AI-powered
     conversation generation. All endpoints are versioned under /api/v1.
 
-    This reference documents the full NestJS 11 route surface: 59 route paths
-    across the 18 backend modules (audio, auth, characters, chengyu,
-    foundations, goal-router, grammar, health, mnemonics, phonetic-clusters,
-    progression, quiz, radicals, readers, review, speech-scoring, tone-gate,
-    words — pinyin lives under foundations).
+    This reference documents the full NestJS 11 route surface: 62 route paths
+    across the 19 backend modules (audio, auth, characters, chengyu,
+    foundations, goal-router, grammar, health, mnemonics, observability,
+    phonetic-clusters, progression, quiz, radicals, readers, review,
+    speech-scoring, tone-gate, words — pinyin lives under foundations).
 
     Authentication model (per route):
       - Public — no auth required (static reference data, health, auth
@@ -20,6 +20,9 @@ info:
       - Optional auth — bearer token is best-effort (`OptionalAuthGuard`): an
         absent or invalid token proceeds as a guest (`req.userId` undefined),
         never 401. Guest responses are session-local/empty shapes.
+      - Metrics — `GET /v1/metrics` requires `Authorization: Bearer
+        <METRICS_TOKEN>` (static operator token, not a user JWT); 404 when
+        `METRICS_TOKEN` is unset.
 
     All 4xx/5xx errors use the `{ code, message, requestId }` envelope.
   contact:
@@ -83,6 +86,13 @@ components:
       in: cookie
       name: refreshToken
       description: HTTP-only refresh token cookie
+    metricsAuth:
+      type: http
+      scheme: bearer
+      description: |
+        Static operator metrics token (`METRICS_TOKEN`), compared with a
+        timing-safe equality check. Not a user JWT. Unset `METRICS_TOKEN` ->
+        `GET /v1/metrics` returns 404.
 
   schemas:
     ErrorEnvelope:
@@ -648,6 +658,114 @@ components:
         - checks
         - gemini
 
+    MetricsResponse:
+      type: object
+      description: |
+        In-process metrics snapshot (`GET /v1/metrics`). JSON only — no
+        Prometheus text in v1; state is in-process and resets on restart. The
+        `alerts` block is added in Story 33-5.
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+        uptimeSeconds:
+          type: number
+          description: Process uptime in seconds
+        requests:
+          type: object
+          properties:
+            total:
+              type: integer
+              description: Total recorded requests since process start
+            windowSeconds:
+              type: integer
+              example: 60
+            ratePerMinute:
+              type: number
+              description: Requests in the current one-minute bucket
+            errorRate:
+              type: number
+              description: 5xx fraction over the error window (0 when no samples)
+            errorWindowSeconds:
+              type: integer
+              example: 300
+            byStatusClass:
+              type: object
+              properties:
+                "2xx":
+                  type: integer
+                "3xx":
+                  type: integer
+                "4xx":
+                  type: integer
+                "5xx":
+                  type: integer
+              required:
+                - "2xx"
+                - "3xx"
+                - "4xx"
+                - "5xx"
+            byMethod:
+              type: object
+              additionalProperties:
+                type: integer
+          required:
+            - total
+            - windowSeconds
+            - ratePerMinute
+            - errorRate
+            - errorWindowSeconds
+            - byStatusClass
+            - byMethod
+        latencyMs:
+          type: object
+          properties:
+            count:
+              type: integer
+            p50:
+              type: number
+            p95:
+              type: number
+            p99:
+              type: number
+            max:
+              type: number
+          required:
+            - count
+            - p50
+            - p95
+            - p99
+            - max
+        cache:
+          type: object
+          properties:
+            redis:
+              type: object
+              properties:
+                hits:
+                  type: integer
+                misses:
+                  type: integer
+                total:
+                  type: integer
+                hitRate:
+                  type: number
+                  nullable: true
+                  description: hits / total; null when total is 0
+              required:
+                - hits
+                - misses
+                - total
+                - hitRate
+          required:
+            - redis
+      required:
+        - timestamp
+        - uptimeSeconds
+        - requests
+        - latencyMs
+        - cache
+
 paths:
   # ══════════════════════════════════════════════════════════════════
   # System — health
@@ -713,6 +831,40 @@ paths:
                 $ref: "#/components/schemas/HealthResponse"
         "500":
           description: Health check failed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /v1/metrics:
+    get:
+      summary: Bearer-guarded metrics snapshot
+      tags:
+        - System
+      description: |
+        JSON snapshot of request rate, error rate, latency percentiles and the
+        Redis cache hit-rate (`CacheService.get` only). Requires
+        `Authorization: Bearer <METRICS_TOKEN>`, compared with
+        `crypto.timingSafeEqual`. `METRICS_TOKEN` unset/empty -> 404 (no
+        default secret); missing/wrong bearer -> 401 `METRICS_UNAUTHORIZED`.
+        JSON only (no Prometheus text); in-process state resets on restart.
+      security:
+        - metricsAuth: []
+      responses:
+        "200":
+          description: Current metrics snapshot
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MetricsResponse"
+        "401":
+          description: Missing or wrong metrics bearer token (METRICS_UNAUTHORIZED)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "404":
+          description: Metrics surface disabled — METRICS_TOKEN is not set
           content:
             application/json:
               schema:

@@ -2,6 +2,7 @@
 // Single concrete cache service — Redis when client is provided, no-op when null
 
 import { createLogger } from "../../utils/logger.js";
+import { metricsRegistry } from "../../observability/metrics-registry.js";
 
 const logger = createLogger("CacheService");
 
@@ -24,7 +25,13 @@ export class CacheService {
   }
 
   /**
-   * Retrieve a value from cache
+   * Retrieve a value from cache.
+   *
+   * Story 33-4 (D13): this is the ONLY Redis hit-rate source — a non-null
+   * value logs `cacheHit` and records a hit, a null value logs `cacheMiss`
+   * (previously missing) and records a miss. A no-op service (no client) or a
+   * Redis error records nothing, so an outage/config state never distorts the
+   * Redis hit-rate.
    * @param key - Cache key
    * @returns Cached value or null if not found/error
    */
@@ -34,6 +41,10 @@ export class CacheService {
       const value = await this.redis.get(key);
       if (value !== null) {
         logger.cacheHit(key);
+        metricsRegistry.recordCacheHit();
+      } else {
+        logger.cacheMiss(key);
+        metricsRegistry.recordCacheMiss();
       }
       return value;
     } catch (error) {
