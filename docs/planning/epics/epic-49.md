@@ -3,6 +3,8 @@ purpose: "Traditional Characters — the pre-existing deferred epic, renumbered 
 status: ratified
 last-verified: 2026-12-16
 type: planning
+epic-status: deferred
+dependencies: [35, 37, 39]
 ---
 
 # Epic 49 — Traditional Characters _(deferred)_

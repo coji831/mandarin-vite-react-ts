@@ -3,6 +3,8 @@ purpose: "HSK 1-2 + Top 200 dataset — re-tag and complete the existing corpus 
 status: ratified
 last-verified: 2026-12-16
 type: planning
+epic-status: completed
+dependencies: [27]
 ---
 
 # Epic 28 — HSK 1-2 + Top 200 Dataset _(Sprint 1-2, Foundation)_

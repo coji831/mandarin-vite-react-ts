@@ -3,6 +3,8 @@ purpose: "Rolling lag and the digital-reading pivot — the readiness diagnostic
 status: ratified
 last-verified: 2026-12-16
 type: planning
+epic-status: planned
+dependencies: [27, 30, 32, 35, 38, 39]
 ---
 
 # Epic 40 — Rolling Lag & the Pivot _(Sprint 6-7, Differentiator)_

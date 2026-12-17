@@ -3,6 +3,8 @@ purpose: "Telemetry & KPIs — retention, pivot churn, switch adoption and speak
 status: ratified
 last-verified: 2026-12-16
 type: planning
+epic-status: planned
+dependencies: [27, 32, 33, 35, 37, 38, 40, 41]
 ---
 
 # Epic 47 — Telemetry & KPIs _(Sprint 8, Release Readiness)_

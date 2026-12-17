@@ -3,6 +3,8 @@ purpose: "ActivityEvent Substrate"
 status: ratified
 last-verified: 2026-12-16
 type: planning
+epic-status: planned
+dependencies: [25, 27]
 ---
 
 # Epic 32 — ActivityEvent Substrate _(Phase D substrate)_

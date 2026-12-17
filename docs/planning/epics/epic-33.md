@@ -3,6 +3,8 @@ purpose: "Observability & Production Hardening"
 status: ratified
 last-verified: 2026-12-16
 type: planning
+epic-status: planned
+dependencies: []
 ---
 
 # Epic 33 — Observability & Production Hardening

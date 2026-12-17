@@ -3,6 +3,8 @@ purpose: "Goal-based router — three questions that set the track; closed 2026-
 status: ratified
 last-verified: 2026-12-16
 type: planning
+epic-status: completed
+dependencies: [27]
 ---
 
 # Epic 30 — Goal-Based Router _(Sprint 1-2, Foundation)_

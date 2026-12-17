@@ -3,6 +3,8 @@ purpose: "Standard HSK loop — weighted queue composition over the existing rev
 status: ratified
 last-verified: 2026-12-16
 type: planning
+epic-status: planned
+dependencies: [27, 28, 29, 30, 31]
 ---
 
 # Epic 35 — Standard HSK Loop _(Sprint 3-5, Core Loop)_

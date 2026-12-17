@@ -3,6 +3,8 @@ purpose: "Practice Calibration: Engine Fixes + Guest Lane + Phase-B Formats"
 status: ratified
 last-verified: 2026-12-16
 type: planning
+epic-status: completed
+dependencies: [25]
 ---
 
 # Epic 26 — Practice Calibration: Engine Fixes + Guest Lane + Phase-B Formats _(Phase B, part 1)_

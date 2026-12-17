@@ -48,6 +48,7 @@
     "check:gate-liveness": "node scripts/check-gate-liveness.mjs",
     "check:dead-css": "node tools/dead-css.mjs --check",
     "check:commit-message": "node scripts/check-commit-message.mjs",
+    "epic:ready": "node scripts/epic-ready.mjs",
     "epic:close": "node scripts/epic-close.mjs --check",
     "epic:close:sweep": "node scripts/epic-close.mjs --sweep",
     "gates": "node scripts/run-gate-set.mjs",

@@ -3,6 +3,8 @@ purpose: "Assistant Explain + Deterministic Retrieval Seam"
 status: ratified
 last-verified: 2026-12-16
 type: planning
+epic-status: planned
+dependencies: [27, 34, 35]
 ---
 
 # Epic 42 — Assistant Explain + Deterministic Retrieval Seam _(E.1)_ _(Tier 1)_

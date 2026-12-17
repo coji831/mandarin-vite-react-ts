@@ -3,6 +3,8 @@ purpose: "FSRS Deep Modeling: `srs-core` + Fitting"
 status: ratified
 last-verified: 2026-12-16
 type: planning
+epic-status: planned
+dependencies: [27, 32]
 ---
 
 # Epic 45 — FSRS Deep Modeling: `srs-core` + Fitting _(T2.1 + T2.2)_ _(Tier 2)_

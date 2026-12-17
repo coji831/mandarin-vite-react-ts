@@ -3,6 +3,8 @@ purpose: "Release readiness — minimal RBAC, end-to-end verification across eve
 status: ratified
 last-verified: 2026-12-16
 type: planning
+epic-status: planned
+dependencies: [31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47]
 ---
 
 # Epic 48 — Release Readiness _(Sprint 8, Release Readiness)_
