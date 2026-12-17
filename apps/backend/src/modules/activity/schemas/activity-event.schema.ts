@@ -1,25 +1,38 @@
 /**
  * @file apps/backend/src/modules/activity/schemas/activity-event.schema.ts
  * @description Strict Zod schemas for the ActivityEvent write path (Epic 32 /
- *   Story 32-1). This story covers the five closed-epic write-surface members
- *   only: `account_registered`, `review_rating`, `quiz_completed`,
- *   `gate_passed`, `track_selected`. The remaining eight taxonomy-only members
- *   land in Story 32-6.
+ *   Stories 32-1 and 32-6). Story 32-1 covers the five closed-epic
+ *   write-surface members (`account_registered`, `review_rating`,
+ *   `quiz_completed`, `gate_passed`, `track_selected`); Story 32-6 adds the
+ *   eight taxonomy-only members (`conversation_started`, `conversation_turn`,
+ *   `topic_coverage`, `vocab_produced`, `speaking_session_logged`,
+ *   `speaking_zero_output_flagged`, `pinyin_reveal_logged`,
+ *   `register_cta_shown`), so the discriminated union covers all 13 members.
  *
  *   Every payload schema is `.strict()`: unknown keys (including `createdAt` /
  *   `timestamp` client-timestamp fields) are rejected. `responseMs` is accepted
  *   only on `review_rating` and `quiz_completed`; `experimentId` and `variant`
- *   are accepted on every member (T18 amendment).
+ *   are accepted on every member (T18 amendment). `conversation_turn` carries
+ *   the T20 leg-1 capture tags (`lowConfidence`, `redirect`) and never message
+ *   text.
  */
 import { z } from "zod";
 import type {
   AccountRegisteredPayload,
   ActivityEventInput,
+  ConversationStartedPayload,
+  ConversationTurnPayload,
   GatePassedPayload,
   LearningTrack,
+  PinyinRevealLoggedPayload,
   QuizCompletedPayload,
+  RegisterCtaShownPayload,
   ReviewRatingPayload,
+  SpeakingSessionLoggedPayload,
+  SpeakingZeroOutputFlaggedPayload,
+  TopicCoveragePayload,
   TrackSelectedPayload,
+  VocabProducedPayload,
 } from "@mandarin/shared-types";
 
 /** The five closed-epic write-surface members validated in Story 32-1. */
@@ -29,6 +42,22 @@ export const CLOSED_EPIC_ACTIVITY_EVENT_TYPES = [
   "quiz_completed",
   "gate_passed",
   "track_selected",
+] as const;
+
+/**
+ * The eight taxonomy-only members validated in Story 32-6. Emitters are
+ * Epics 37 (`speaking_*`), 40 (`pinyin_reveal_logged`) and 43 (P6
+ * conversation events); nothing in Epic 32 emits them.
+ */
+export const TAXONOMY_ONLY_ACTIVITY_EVENT_TYPES = [
+  "conversation_started",
+  "conversation_turn",
+  "topic_coverage",
+  "vocab_produced",
+  "speaking_session_logged",
+  "speaking_zero_output_flagged",
+  "pinyin_reveal_logged",
+  "register_cta_shown",
 ] as const;
 
 const nonEmptyString = z.string().min(1);
@@ -44,6 +73,71 @@ export const activityEventPayloadBaseSchema = z
   .object({
     experimentId: optionalNullableNonEmptyString,
     variant: optionalNullableNonEmptyString,
+  })
+  .strict();
+
+/** P6 conversation opened for a session (taxonomy-only, Story 32-6). */
+export const conversationStartedPayloadSchema = activityEventPayloadBaseSchema
+  .extend({
+    sessionId: nonEmptyString,
+  })
+  .strict();
+
+/**
+ * One P6 conversation turn (taxonomy-only, Story 32-6). Both T20 leg-1
+ * capture tags are required; unknown keys (e.g. `transcript`/`text`) are
+ * rejected by `.strict()`.
+ */
+export const conversationTurnPayloadSchema = activityEventPayloadBaseSchema
+  .extend({
+    sessionId: nonEmptyString,
+    turnIndex: z.number().int().min(0),
+    lowConfidence: z.boolean(),
+    redirect: z.boolean(),
+  })
+  .strict();
+
+/** A P6 conversation topic was covered (taxonomy-only, Story 32-6). */
+export const topicCoveragePayloadSchema = activityEventPayloadBaseSchema
+  .extend({
+    topicId: nonEmptyString,
+  })
+  .strict();
+
+/** A vocabulary item was produced in conversation (taxonomy-only, Story 32-6). */
+export const vocabProducedPayloadSchema = activityEventPayloadBaseSchema
+  .extend({
+    vocabId: nonEmptyString,
+  })
+  .strict();
+
+/** Guardrail pair — speaking session logged (taxonomy-only, Story 32-6). */
+export const speakingSessionLoggedPayloadSchema = activityEventPayloadBaseSchema
+  .extend({
+    minutes: z.number().finite().min(0).max(1440),
+    promptId: optionalNonEmptyString,
+  })
+  .strict();
+
+/** Guardrail pair — consecutive zero-output weeks (taxonomy-only, Story 32-6). */
+export const speakingZeroOutputFlaggedPayloadSchema = activityEventPayloadBaseSchema
+  .extend({
+    consecutiveZeroWeeks: z.number().int().min(1),
+  })
+  .strict();
+
+/** Pinyin reveal logged (taxonomy-only, Story 32-6; emitted by Epic 40). */
+export const pinyinRevealLoggedPayloadSchema = activityEventPayloadBaseSchema
+  .extend({
+    surface: nonEmptyString,
+    itemId: nonEmptyString,
+  })
+  .strict();
+
+/** Register CTA shown (taxonomy-only, Story 32-6; OI-6, no route). */
+export const registerCtaShownPayloadSchema = activityEventPayloadBaseSchema
+  .extend({
+    surface: nonEmptyString,
   })
   .strict();
 
@@ -93,6 +187,62 @@ export const trackSelectedPayloadSchema = activityEventPayloadBaseSchema
   })
   .strict();
 
+export const conversationStartedEventSchema = z
+  .object({
+    type: z.literal("conversation_started"),
+    payload: conversationStartedPayloadSchema,
+  })
+  .strict();
+
+export const conversationTurnEventSchema = z
+  .object({
+    type: z.literal("conversation_turn"),
+    payload: conversationTurnPayloadSchema,
+  })
+  .strict();
+
+export const topicCoverageEventSchema = z
+  .object({
+    type: z.literal("topic_coverage"),
+    payload: topicCoveragePayloadSchema,
+  })
+  .strict();
+
+export const vocabProducedEventSchema = z
+  .object({
+    type: z.literal("vocab_produced"),
+    payload: vocabProducedPayloadSchema,
+  })
+  .strict();
+
+export const speakingSessionLoggedEventSchema = z
+  .object({
+    type: z.literal("speaking_session_logged"),
+    payload: speakingSessionLoggedPayloadSchema,
+  })
+  .strict();
+
+export const speakingZeroOutputFlaggedEventSchema = z
+  .object({
+    type: z.literal("speaking_zero_output_flagged"),
+    payload: speakingZeroOutputFlaggedPayloadSchema,
+  })
+  .strict();
+
+export const pinyinRevealLoggedEventSchema = z
+  .object({
+    type: z.literal("pinyin_reveal_logged"),
+    payload: pinyinRevealLoggedPayloadSchema,
+  })
+  .strict();
+
+export const registerCtaShownEventSchema = z
+  .object({
+    type: z.literal("register_cta_shown"),
+    payload: registerCtaShownPayloadSchema,
+  })
+  .strict();
+
 export const accountRegisteredEventSchema = z
   .object({
     type: z.literal("account_registered"),
@@ -129,15 +279,20 @@ export const trackSelectedEventSchema = z
   .strict();
 
 export const activityEventSchema = z.discriminatedUnion("type", [
+  conversationStartedEventSchema,
+  conversationTurnEventSchema,
+  topicCoverageEventSchema,
+  vocabProducedEventSchema,
+  speakingSessionLoggedEventSchema,
+  speakingZeroOutputFlaggedEventSchema,
   accountRegisteredEventSchema,
   reviewRatingEventSchema,
-  quizCompletedEventSchema,
+  pinyinRevealLoggedEventSchema,
   gatePassedEventSchema,
+  quizCompletedEventSchema,
+  registerCtaShownEventSchema,
   trackSelectedEventSchema,
 ]);
-
-/** Inferred output of the Story 32-1 discriminated union. */
-export type ClosedEpicActivityEventInput = z.infer<typeof activityEventSchema>;
 
 // ─── Recursive no-PII rule (Epic 32 / Story 32-3) ───────────────────────────
 //
@@ -269,14 +424,23 @@ export function parseActivityEvent(input: unknown): ActivityEventParseResult {
 // ─── Contract checks: schema output must stay assignable to shared-types ────
 type Expect<T extends true> = T;
 type IsSame<A, B> = [A] extends [B] ? ([B] extends [A] ? true : never) : never;
-type IsAssignable<Actual, Expected> = [Actual] extends [Expected] ? true : never;
 
 export type ActivityEventSchemaContractCheck = [
+  Expect<IsSame<z.infer<typeof conversationStartedPayloadSchema>, ConversationStartedPayload>>,
+  Expect<IsSame<z.infer<typeof conversationTurnPayloadSchema>, ConversationTurnPayload>>,
+  Expect<IsSame<z.infer<typeof topicCoveragePayloadSchema>, TopicCoveragePayload>>,
+  Expect<IsSame<z.infer<typeof vocabProducedPayloadSchema>, VocabProducedPayload>>,
+  Expect<IsSame<z.infer<typeof speakingSessionLoggedPayloadSchema>, SpeakingSessionLoggedPayload>>,
+  Expect<
+    IsSame<z.infer<typeof speakingZeroOutputFlaggedPayloadSchema>, SpeakingZeroOutputFlaggedPayload>
+  >,
+  Expect<IsSame<z.infer<typeof pinyinRevealLoggedPayloadSchema>, PinyinRevealLoggedPayload>>,
+  Expect<IsSame<z.infer<typeof registerCtaShownPayloadSchema>, RegisterCtaShownPayload>>,
   Expect<IsSame<z.infer<typeof accountRegisteredPayloadSchema>, AccountRegisteredPayload>>,
   Expect<IsSame<z.infer<typeof reviewRatingPayloadSchema>, ReviewRatingPayload>>,
   Expect<IsSame<z.infer<typeof quizCompletedPayloadSchema>, QuizCompletedPayload>>,
   Expect<IsSame<z.infer<typeof gatePassedPayloadSchema>, GatePassedPayload>>,
   Expect<IsSame<z.infer<typeof trackSelectedPayloadSchema>, TrackSelectedPayload>>,
   Expect<IsSame<z.infer<typeof learningTrackSchema>, LearningTrack>>,
-  Expect<IsAssignable<z.infer<typeof activityEventSchema>, ActivityEventInput>>,
+  Expect<IsSame<z.infer<typeof activityEventSchema>, ActivityEventInput>>,
 ];
