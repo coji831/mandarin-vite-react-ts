@@ -155,6 +155,23 @@ class Logger {
   }
 
   /**
+   * Emit a structured event line with an explicit machine event tag
+   * (e.g. `gemini_health_check`). Context is redacted like any other call.
+   * @param level - Log level
+   * @param event - Machine event tag
+   * @param message - Human-readable message
+   * @param context - Structured context (merged + redacted)
+   */
+  event(
+    level: LogLevel,
+    event: string,
+    message: string,
+    context: Record<string, unknown> = {},
+  ): void {
+    this.write(level, message, [], event, context);
+  }
+
+  /**
    * Log request received (access-log event line)
    * @param method - HTTP method
    * @param path - Request path

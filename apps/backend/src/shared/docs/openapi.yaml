@@ -546,10 +546,10 @@ components:
           properties:
             gemini:
               type: boolean
-              description: Gemini API reachable
+              description: Cached Gemini monitor result (false until the first interval check lands)
             tts:
               type: boolean
-              description: TTS service healthy
+              description: GCS TTS-cache path reachable probe (metadata read, not a TTS call)
         cache:
           type: object
           properties:
@@ -558,6 +558,7 @@ components:
               properties:
                 connected:
                   type: boolean
+                  description: Live Redis ping result (null client counts as connected)
       required:
         - status
         - timestamp
@@ -565,18 +566,144 @@ components:
         - services
         - cache
 
+    LiveResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: ok
+        timestamp:
+          type: string
+          format: date-time
+        uptime:
+          type: number
+          description: Process uptime in seconds
+      required:
+        - status
+        - timestamp
+        - uptime
+
+    HealthCheckResult:
+      type: object
+      properties:
+        ok:
+          type: boolean
+        latencyMs:
+          type: number
+      required:
+        - ok
+        - latencyMs
+
+    ReadyGeminiStatus:
+      type: object
+      properties:
+        ok:
+          type: boolean
+        checkedAt:
+          type: string
+          format: date-time
+          nullable: true
+        ageSeconds:
+          type: number
+          nullable: true
+        stale:
+          type: boolean
+      required:
+        - ok
+        - checkedAt
+        - ageSeconds
+        - stale
+
+    ReadyResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [ready, not_ready]
+        timestamp:
+          type: string
+          format: date-time
+        uptime:
+          type: number
+          description: Process uptime in seconds
+        checks:
+          type: object
+          properties:
+            redis:
+              $ref: "#/components/schemas/HealthCheckResult"
+            database:
+              $ref: "#/components/schemas/HealthCheckResult"
+            ttsCache:
+              $ref: "#/components/schemas/HealthCheckResult"
+          required:
+            - redis
+            - database
+            - ttsCache
+        gemini:
+          $ref: "#/components/schemas/ReadyGeminiStatus"
+      required:
+        - status
+        - timestamp
+        - uptime
+        - checks
+        - gemini
+
 paths:
   # ══════════════════════════════════════════════════════════════════
   # System — health
   # ══════════════════════════════════════════════════════════════════
-  /v1/health:
+  /v1/live:
     get:
-      summary: Health check endpoint
+      summary: Liveness probe
       tags:
         - System
       description: |
-        Returns operational status of backend services and external
-        dependencies (Gemini, TTS, Redis). Public — no authentication.
+        Process-alive liveness probe — no dependencies, no awaits, always 200.
+        Public — no authentication. Railway healthcheck path.
+      responses:
+        "200":
+          description: Process is alive
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LiveResponse"
+
+  /v1/ready:
+    get:
+      summary: Readiness probe
+      tags:
+        - System
+      description: |
+        Live dependency checks in parallel (2 s timeout each): Redis ping,
+        database SELECT 1, GCS TTS-cache path metadata probe. 200 when all
+        three are ok, 503 otherwise. `gemini` is informational (cached
+        low-frequency monitor) and never gates readiness. Public — no
+        authentication.
+      responses:
+        "200":
+          description: All dependencies are ready
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReadyResponse"
+        "503":
+          description: One or more dependencies are not ready
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReadyResponse"
+
+  /v1/health:
+    get:
+      summary: Legacy health check alias
+      tags:
+        - System
+      description: |
+        Legacy health alias — exact 5-key shape, 200. Values are re-sourced
+        with no external/billed call per probe: `services.gemini` from the
+        cached Gemini monitor, `services.tts` from the GCS TTS-cache probe,
+        `cache.redis.connected` from the live Redis ping. Public — no
+        authentication.
       responses:
         "200":
           description: System is operational

@@ -36,12 +36,16 @@
  *     too-many words → 400 `VALIDATION_ERROR`; upstream TTS failure → 500
  *     `TTS_ERROR`.
  *
- * ## health (GET /v1/health)
- * `HealthNestController` mirrors the (now deleted) `HealthController`
- * byte-for-byte and resolves the cross-module audio dependency via Nest DI
- * (HealthModule imports AudioModule). Returns the 200 shape `{ status,
- * timestamp, uptime, services: { gemini, tts }, cache: { redis: { connected } } }`
- * — asserted directly (deterministic fields deep-equal).
+ * ## health (GET /v1/live, /v1/ready, legacy GET /v1/health — Story 33-3)
+ * `HealthNestController` keeps the legacy 200 shape `{ status, timestamp,
+ * uptime, services: { gemini, tts }, cache: { redis: { connected } } }` with
+ * values re-sourced with NO external/billed call per probe: `services.gemini`
+ * comes from the cached `GeminiHealthMonitor` (fed by the mocked
+ * `GeminiService` on the 15-min interval / explicit `runCheck`), `services.tts`
+ * from the GCS TTS-cache path probe (`mockGcs.fileExists`), and
+ * `cache.redis.connected` from the spied Redis ping. `/v1/live` is the
+ * dependency-free liveness probe and `/v1/ready` runs the live checks
+ * (redis + Prisma `SELECT 1` against the test DB + GCS probe).
  *
  * DB-backed (real Prisma against the test database — used only to register a
  * real user for the authed-TTS surface; TTS/health themselves write no DB
@@ -126,6 +130,8 @@ const { configureNestShellApp } = await import("../../../src/nest/configure-app.
 const { mountExpressErrorBridge } = await import("../../../src/nest/exception.filter.js");
 const { prisma } = await import("../../../src/shared/infrastructure/database/client.js");
 const { redisClient } = await import("../../../src/shared/infrastructure/redis/RedisClient.js");
+const { GeminiHealthMonitor } =
+  await import("../../../src/modules/health/services/gemini-health.monitor.js");
 const { checkDatabase, disconnectDatabase } = await import("../helpers/db.js");
 
 const db = await checkDatabase();
@@ -345,14 +351,50 @@ describe.skipIf(!db.available)("Nest audio + health regression (integration, DB)
     });
   });
 
-  // ── health (GET /v1/health) ──────────────────────────────────────────────
+  // ── health (GET /v1/live, /v1/ready, legacy GET /v1/health) ─────────────
 
-  describe("health — GET /v1/health", () => {
-    it("200 — same shape as Express (timestamp/uptime normalized, services+cache deep-equal)", async () => {
+  describe("health — GET /v1/live, /v1/ready, legacy GET /v1/health (Story 33-3)", () => {
+    it("/v1/live — 200 { status: ok, timestamp, uptime } (no deps)", async () => {
+      const res = await getBoth("/api/v1/live");
+      expect(res.nestRes.status).toBe(200);
+      expect(res.nestRes.body).toEqual({
+        status: "ok",
+        timestamp: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/),
+        uptime: expect.any(Number),
+      });
+    });
+
+    it("/v1/ready — 200 ready with redis/database/ttsCache checks + informational gemini", async () => {
+      // Ensure the cached monitor has a check before asserting the body.
+      const monitor = nestApp!.get(GeminiHealthMonitor);
+      await monitor.runCheck();
+
+      const res = await getBoth("/api/v1/ready");
+      expect(res.nestRes.status).toBe(200);
+      expect(res.nestRes.body).toEqual({
+        status: "ready",
+        timestamp: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/),
+        uptime: expect.any(Number),
+        checks: {
+          redis: { ok: true, latencyMs: expect.any(Number) },
+          database: { ok: true, latencyMs: expect.any(Number) },
+          ttsCache: { ok: true, latencyMs: expect.any(Number) },
+        },
+        gemini: {
+          ok: true,
+          checkedAt: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/),
+          ageSeconds: expect.any(Number),
+          stale: false,
+        },
+      });
+    });
+
+    it("legacy /v1/health — 200 same shape as before (timestamp/uptime normalized, services+cache deep-equal)", async () => {
       const res = await getBoth("/api/v1/health");
       expect(res.nestRes.status).toBe(200);
 
-      // Deterministic expected shape (mocked gemini/tts healthy + Redis "PONG").
+      // Deterministic expected shape (cached gemini healthy + GCS ttsCache probe
+      // healthy + Redis "PONG"/null-client).
       expect(res.nestRes.body).toEqual({
         status: "ok",
         timestamp: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/),
@@ -362,7 +404,7 @@ describe.skipIf(!db.available)("Nest audio + health regression (integration, DB)
       });
     });
 
-    it("200 — exact key set (no extra/missing keys)", async () => {
+    it("legacy /v1/health — exact key set (no extra/missing keys)", async () => {
       const res = await getBoth("/api/v1/health");
       expect(res.nestRes.status).toBe(200);
       expect(Object.keys(res.nestRes.body).sort()).toEqual([
@@ -372,6 +414,24 @@ describe.skipIf(!db.available)("Nest audio + health regression (integration, DB)
         "timestamp",
         "uptime",
       ]);
+    });
+
+    it("legacy /v1/health — degraded gemini comes from the cached monitor, and the probe never calls Gemini", async () => {
+      const monitor = nestApp!.get(GeminiHealthMonitor);
+      mockGemini.healthCheck.mockReset().mockResolvedValue(false);
+      await monitor.runCheck();
+
+      const geminiCallsAfterMonitor = mockGemini.healthCheck.mock.calls.length;
+
+      const res = await getBoth("/api/v1/health");
+      expect(res.nestRes.status).toBe(200);
+      expect(res.nestRes.body.services).toEqual({ gemini: false, tts: true });
+      // The probe itself must not trigger a Gemini call.
+      expect(mockGemini.healthCheck).toHaveBeenCalledTimes(geminiCallsAfterMonitor);
+
+      // Restore healthy cached state for any later test.
+      mockGemini.healthCheck.mockResolvedValue(true);
+      await monitor.runCheck();
     });
   });
 });

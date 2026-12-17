@@ -13,9 +13,9 @@
  * onto the same Express router (first-match-wins), so foundations'
  * `GET /v1/characters/:glyph` captures every single-segment
  * `/v1/characters/<x>` and shadows the characters module's `:glyph` (plus its
- * `/search` / `/frequency`), byte-for-byte. `HealthModule` imports
- * `AudioModule` (module-to-module Nest DI for `AudioService`); all other
- * import order is immaterial (no overlapping prefixes).
+ * `/search` / `/frequency`), byte-for-byte. `HealthModule` is self-contained
+ * (SharedModule + the Redis singleton — no cross-module imports since Story
+ * 33-3); all other import order is immaterial (no overlapping prefixes).
  */
 
 import { Module } from "@nestjs/common";
@@ -58,8 +58,8 @@ import { AppExceptionFilter } from "./exception.filter.js";
     CharactersModule,
     MnemonicsModule,
     // Audio (POST /v1/tts, calibrated OptionalAuthGuard) + Health (GET
-    // /v1/health; imports AudioModule for the AudioService DI). No prefix
-    // overlap with the above.
+    // /v1/live, /v1/ready and the legacy /v1/health alias; self-contained
+    // since Story 33-3). No prefix overlap with the above.
     AudioModule,
     HealthModule,
     // Review (GET /v1/review/items + /due-count, POST /v1/review/result) with

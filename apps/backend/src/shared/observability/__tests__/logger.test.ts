@@ -337,6 +337,31 @@ describe("structured JSON logger (Story 33-1)", () => {
     });
   });
 
+  it("event() emits an explicit machine event tag with redacted context (Story 33-3)", async () => {
+    const { createLogger } = await loadLogger(undefined);
+    const logger = createLogger("GeminiHealthMonitor");
+
+    logger.event("warn", "gemini_health_check", "Gemini health check completed", {
+      ok: false,
+      checkedAt: "2026-12-17T00:00:00.000Z",
+      token: "should-be-redacted",
+    });
+
+    const [record] = parsedRecords(stderrSpy);
+    expect(record).toEqual({
+      timestamp: expect.any(String),
+      level: "warn",
+      service: "GeminiHealthMonitor",
+      message: "Gemini health check completed",
+      event: "gemini_health_check",
+      context: {
+        ok: false,
+        checkedAt: "2026-12-17T00:00:00.000Z",
+        token: "[REDACTED]",
+      },
+    });
+  });
+
   it("requestCompleted accepts status + requestId details (Story 33-2)", async () => {
     const { createLogger } = await loadLogger(undefined);
     const logger = createLogger("AccessLog");
