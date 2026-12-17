@@ -1,7 +1,7 @@
 ---
 purpose: "Epic 31 pack — ASR Pronunciation & Tone Feedback: goal, scope, seam contracts, story table, acceptance criteria, deferrals, verification-at-close placeholder, design note and design gate decisions"
 status: planned
-last-verified: 2026-12-16
+last-verified: 2026-12-17
 type: planning
 ---
 
@@ -20,9 +20,30 @@ decisions; the planning epic itself is not edited.
 
 ## Goal
 
-Ship hybrid F0 + ASR speaking practice (A1 shadowing + A2 read-aloud) with pitch-contour-first scoring
-and the moved tone-gate closing engine (orchestrator, guest budget, gate wizard, no-fallback) —
-product-gated on the Q11 validation pass.
+Ship hybrid F0 + ASR speaking practice (A1 shadowing + A2 read-aloud) with scoring. **M1** builds the
+scoring seam, the gate and the speaking UI against a fixture scorer and closes on its own stories;
+**M2** wires the vendor scorer, gated on the owner's Q11 validation-pass record (AC4, M2 gate).
+
+## Milestones
+
+- **M1 — seam + gate + speaking UI (closable without Q11):** the scoring seam contract in
+  `packages/shared-types` (31 owns it, lands it in its first story — 31-2),
+  `ROUTE_PATTERNS.toneGateAttempts = "/v1/tone-gate/attempts"`,
+  `ROUTE_PATTERNS.speakingAttempts = "/v1/speaking/attempts"` (owner decision default adopted
+  2026-12-17: A1/A2 scoring paths under `/v1/speaking/*`; `/v1/speaking/status` and
+  `/v1/speaking/log` stay Epic 37's), `ERROR_MESSAGES.SPEECH_API_LATENCY_EXCEEDED` (504), and
+  `toneGateAttemptBudget` in `packages/shared-types` + the per-guest attempt counter in the scoring
+  module (the 3+3 daily scoring quota — 3× A1 shadowing + 3× A2 read-aloud — and the
+  3-scored-attempt gate sub-cap; 31 owns that counter and consumes no other epic's quota). The moved
+  29-3 orchestrator, 29-5 guest attempt budget and 29-6 gate wizard surface; recording/pitch-overlay
+  UI + score feedback with a fixture scorer injected through the seam in tests; ephemeral audio; the
+  < 1.5 s latency contract with the 504; UI-FIX-07 states; POST idempotency. **Q11 is not an M1 close
+  condition.** Story set: 31-2..31-10 (31-6..31-9 completed).
+- **M2 — vendor scorer (owner gate: the Q11 record):** 31-1 — wire the shortlisted vendor scorer
+  behind the same seam and close AC4 (six-element validation record attached and accepted by the
+  owner, OI-7). Until accepted, the §2 premium-AI pair ships conversation-only and the tone gate
+  cannot be passed in production — no fallback scoring path exists (AC6). Epics 35/38 close on the
+  shipped guard plus fixture gate state.
 
 ## Scope
 
@@ -58,13 +79,20 @@ product-gated on the Q11 validation pass.
   is unpassed; reads existing `GET /v1/tone-gate/status`; no new route; no redirect loops.
 - Incoming from Epic 30 (S-16): `GuestGoalChoice.syllabusPreference` narrowed to
   `GoalSyllabusPreference | null` (travels with the gate-wizard story).
-- Q11 validation-pass record (`docs/knowledge-base/data/q11-asr-validation.md`, OI-7 six-part record)
-  and its owner acceptance — blocking AC4.
+- **M2 gate (not the M1 close):** the Q11 validation-pass record
+  (`docs/knowledge-base/data/q11-asr-validation.md`, OI-7 six-part record) and its owner acceptance
+  gate AC4/M2; M1 closes on its own stories against the fixture scorer.
+- Own ASR guest attempt budget contract: `toneGateAttemptBudget` in `packages/shared-types` + the
+  per-guest attempt counter in the scoring module (3+3/day — 3× A1 shadowing + 3× A2 read-aloud —
+  plus the 3-scored-attempt gate sub-cap); 31 owns that counter and consumes no other epic's quota.
+- Speaking A1/A2 scoring route: `ROUTE_PATTERNS.speakingAttempts = "/v1/speaking/attempts"` (A1/A2
+  scoring paths under `/v1/speaking/*`; `/v1/speaking/status` and `/v1/speaking/log` stay Epic 37's
+  and are not claimed here).
 
 **Out (and receivers):**
 
-- Quota machinery (`IAIQuota`, `AICallLog`, 3+3 counters, guest-spend breaker) -> epic 34 (consumed,
-  never built here).
+- AI-generation quota (`IAIQuota`, `AICallLog` for the AI-generation bucket, conversation and TTS)
+  -> epic 34 — ASR's guest attempt budget is 31's own and is not part of 34's quota table.
 - Structured logs, health split, metrics/alerting -> epic 33 (soft dependency, debugging only).
 - `ActivityEvent` substrate -> epic 32 (not consumed here).
 - Guard application to track-specific study queues (`RequireToneGateGuard`) -> epics 35/38.
@@ -73,15 +101,20 @@ product-gated on the Q11 validation pass.
   (measured in-house via Q11).
 - Dense-data contract -> epics 36/37 (see Deferrals; premise conflict recorded, not invented here).
 
-**Dependencies (measured 2026-12-16):** Epic 29 gate substrate exists in code
-(`PhaseGate.toneGatePassed`/`toneGatePassedAt`, `GATE_THRESHOLDS.TONE_GATE_MIN_CORRECT_PAIRS = 16`,
-`RequireToneGateGuard`/`TONE_GATE_REQUIRED`, `ToneGateTokenService`,
-`GET /v1/tone-gate/drills`, `GET /v1/tone-gate/status`); Epic 30 router exists (`/learn/goal-router`,
-unguarded, no tone-gate link); **Epic 34 has no code, no Prisma models, no docs** (nor do 32/33);
-**the Q11 record does not exist**. Missing surfaces this epic owns/adds:
-`POST /v1/tone-gate/attempts` (`toneGateAttempts`), `SPEECH_API_LATENCY_EXCEEDED`, scoring seam,
-attempt/idempotency storage, registered recording/pitch-overlay component (`PitchRecorder`),
-`/learn/tone-gate` route, `learn_speaking` / `/learn/speaking` route and `SpeakingPage` (with its
+**Dependencies (re-measured 2026-12-17):** Epic 29 (completed 2026-12-17) and Epic 30 (completed
+2026-12-15) are both shipped — the gate substrate (`PhaseGate.toneGatePassed`/`toneGatePassedAt`,
+`GATE_THRESHOLDS.TONE_GATE_MIN_CORRECT_PAIRS = 16`, `RequireToneGateGuard`/`TONE_GATE_REQUIRED`,
+`ToneGateTokenService`, `GET /v1/tone-gate/drills`, `GET /v1/tone-gate/status`) and the router
+(`/learn/goal-router`, unguarded; the link edit lands in 31-9) exist in code → **no live epic
+dependency**. Q11 gates M2 only (an owner exit condition, not an epic); Epic 34's `IAIQuota` no
+longer covers ASR — 31 owns `toneGateAttemptBudget` + the per-guest counter. Missing surfaces this
+epic owns/adds: the `packages/shared-types` scoring seam contract (`ToneF0Sample`,
+`ToneSyllableVerdict`, `ToneScoreVerdict`, `ToneGateFailingPair`, `ToneGateAttemptResponse`,
+`toneGateAttemptBudget`), `ROUTE_PATTERNS.speakingAttempts`, the `ToneGateAttempt` Prisma store
+(score-only, never audio), the signed guest-identity cookie, the `ToneScorer` seam (`TONE_SCORER`
+token; M1 production binding is not-configured → errors, never passes), `POST /v1/tone-gate/attempts`,
+`/v1/tone-gate/attempts`, `SPEECH_API_LATENCY_EXCEEDED`, `PitchRecorder`, `/learn/tone-gate` route,
+`learn_tone_gate`, `learn_speaking` / `/learn/speaking` route and `SpeakingPage` (with its
 page-inventory row).
 
 ## Seam contracts
@@ -93,22 +126,39 @@ page-inventory row).
   observations from YIN/WebAudio, idempotency key) → per-drill verdict (per-syllable tone verdict,
   score, latency) with 504 `SPEECH_API_LATENCY_EXCEEDED` above 1.5 s. Consumers: orchestrator (31-4),
   speaking surface (31-7). No audio is persisted (F-02).
+- **Scoring seam contract (`packages/shared-types`)** — `ToneF0Sample`, `ToneSyllableVerdict`,
+  `ToneScoreVerdict`, `ToneGateFailingPair`, `ToneGateAttemptResponse` (status union
+  `in_progress | passed | retry | self_check`), `toneGateAttemptBudget`; landed in the first M1 story
+  (31-2). Consumers import the type (frontend `features/tone-gate/types`,
+  `features/speaking/types`, backend orchestrator).
+- **`ToneScorer` seam / fixture scorer** — `TONE_SCORER` injection token + `ToneScorer.score(input)`
+  interface; M1 production binding is a not-configured provider (`ScorerUnavailableError` → 503
+  `SCORER_UNAVAILABLE`, never a pass); tests inject a fixture scorer through the seam; latency budget
+  1500 ms → 504 `SPEECH_API_LATENCY_EXCEEDED`; the ephemeral audio buffer is wiped after the score
+  (F-02).
+- **Route `POST /v1/speaking/attempts`** — `ROUTE_PATTERNS.speakingAttempts`; `OptionalAuthGuard`;
+  multipart fields `format` (`shadowing` | `read-aloud`), `drillId`, `drillIndex`, `totalDrills`,
+  `durationMs`, `f0`, `audio`; returns the same `ToneGateAttemptResponse` (A1/A2 speaking scoring).
 - **`SPEECH_API_LATENCY_EXCEEDED`** — 504 error code/message in shared constants and OpenAPI;
   consumed by the UI-FIX-07 504 latency retry fallback (31-7) and the gate drill step (31-8); not the
   guest 4th-attempt self-check guidance.
 - **Idempotency key** — required on the scoring POST; the stored result is returned on replay, with no
-  second scoring call and no second quota charge (F-08). Owned by the scoring module (result-only
-  record, never audio); quota charge-once comes from Epic 34's `IAIQuota`.
+  second scoring call and no second quota charge (F-08). Owned by 31's scoring module: the
+  `ToneGateAttempt` result-only store keyed by the `Idempotency-Key` header (never audio); quota
+  charge-once is the same record — a replay never adds a scored attempt, so no second count.
 - **`PhaseGate.toneGatePassed` / `toneGatePassedAt`** — existing Epic 29 substrate; the orchestrator
   (31-4) is the sole server-side writer; consumed by `RequireToneGateGuard` (Epics 35/38) and
   `GET /v1/tone-gate/status` (31-8, 31-9).
 - **Guest gate token** — existing `ToneGateTokenService` (`toneGateToken` HttpOnly cookie,
   `scope: "tone_gate"`, env, 24 h TTL); issued-on-pass by the orchestrator (31-4) only.
-- **Guest attempt budget contract** — ≤3 scored attempts inside the 3+3 daily quota; 4th attempt makes
-  0 scoring calls and offers the guest 4th-attempt self-check guidance only (gate step 4 `Empty` with
-  the server's next step; never pass, never token, never queue) — distinct from the UI-FIX-07 504
-  latency retry fallback; scored attempts resume after the daily quota resets (S-08/F-14). Consumes
-  Epic 34's quota contract; owns no counter, `AICallLog` or breaker.
+- **Guest attempt budget contract** — 31's own contract: `toneGateAttemptBudget` in
+  `packages/shared-types` (3× A1 shadowing + 3× A2 read-aloud daily scoring quota + the
+  3-scored-attempt gate sub-cap) + the per-guest attempt counter in the scoring module (derived from
+  scored `ToneGateAttempt` rows per UTC day, keyed by the signed guest-identity cookie). The 4th
+  gate attempt makes 0 scoring calls → guest 4th-attempt self-check guidance only (gate step 4
+  `Empty` with the server's next step; never pass, never token, never queue) — distinct from the
+  UI-FIX-07 504 latency retry fallback; scored attempts resume after the daily UTC reset
+  (S-08/F-14).
 - **`PitchRecorder`** — one new registered shared component named `PitchRecorder` (spec-first
   `.github/component-registry.json` row + shared-component story + closed state set `default,
 disabled, loading, empty, error, edge`; `hover`, `focus-visible` and `active` are designed
@@ -125,22 +175,22 @@ disabled, loading, empty, error, edge`; `hover`, `focus-visible` and `active` ar
   `mode: focus`, `measure: detail`). Lands with 31-7.
 - **Q11 validation record** — `docs/knowledge-base/data/q11-asr-validation.md` (OI-7 six parts:
   per-vendor tone accuracy, F0 reliability matrix, neutral/sandhi, whisper degradation, pre-registered
-  safe threshold, per-score cost) — the product gate.
+  safe threshold, per-score cost) — the M2 gate (AC4), not an M1 close condition.
 
 ## Stories
 
-| #     | Story                                                             | Status    | Commit |
-| ----- | ----------------------------------------------------------------- | --------- | ------ |
-| 31-1  | Q11 validation record & de-gate evidence                          | planned   | —      |
-| 31-2  | Scoring API surface & hybrid F0 + ASR scoring seam                | planned   | —      |
-| 31-3  | Scoring POST idempotency                                          | planned   | —      |
-| 31-4  | Gate scoring orchestrator (moved 29-3, no fallback)               | planned   | —      |
-| 31-5  | Guest attempt budget (moved 29-5, 3 scored, 4th guest self-check) | planned   | —      |
-| 31-6  | Registered recording/pitch-overlay component (`PitchRecorder`)    | completed | —      |
-| 31-7  | Speaking practice surface — A1 shadowing + A2 read-aloud          | completed | —      |
-| 31-8  | Gate wizard surface `/learn/tone-gate` (moved 29-6) + S-16        | completed | —      |
-| 31-9  | Post-gate router link edit (moved 30.7 link clause)               | completed | —      |
-| 31-10 | Verification artifact & close evidence (moved 29-7 half)          | planned   | —      |
+| #     | Story                                                             | Milestone | Status    | Commit |
+| ----- | ----------------------------------------------------------------- | --------- | --------- | ------ |
+| 31-1  | Q11 validation record & vendor scorer wiring (M2 gate)            | M2        | planned   | —      |
+| 31-2  | Scoring seam contract, API surface & hybrid F0 + ASR scoring seam | M1        | planned   | —      |
+| 31-3  | Scoring POST idempotency                                          | M1        | planned   | —      |
+| 31-4  | Gate scoring orchestrator (moved 29-3, no fallback)               | M1        | planned   | —      |
+| 31-5  | Guest attempt budget (moved 29-5, 3 scored, 4th guest self-check) | M1        | planned   | —      |
+| 31-6  | Registered recording/pitch-overlay component (`PitchRecorder`)    | M1        | completed | —      |
+| 31-7  | Speaking practice surface — A1 shadowing + A2 read-aloud          | M1        | completed | —      |
+| 31-8  | Gate wizard surface `/learn/tone-gate` (moved 29-6) + S-16        | M1        | completed | —      |
+| 31-9  | Post-gate router link edit (moved 30.7 link clause)               | M1        | completed | —      |
+| 31-10 | M1 verification artifact & close evidence (moved 29-7 half)       | M1        | planned   | —      |
 
 ## Acceptance criteria
 
@@ -150,11 +200,14 @@ disabled, loading, empty, error, edge`; `hover`, `focus-visible` and `active` ar
       with mocked ASR. _Verify: shared-component story for 31-6 (`PitchRecorder`) + RTL/e2e for 31-7
       (no page/feature story)._
 - [ ] **AC3** BE: hybrid seam — client F0 combined with ASR alignment; neutral-tone/tone-sandhi handling
-      documented. _Verify: contract tests + doc section (31-2)._
-- [ ] **AC4 (blocking)** Epic closes only after the Q11 validation-pass record is attached (per-vendor
-      tone accuracy, F0 reliability, whisper degradation, safe threshold) and owner-accepted.
-      _Verify: `docs/knowledge-base/data/q11-asr-validation.md` exists + owner acceptance (31-1, 31-10)._
-- [ ] **AC5** Guest: ASR scoring under demo quota (3+3) — no unbounded guest cost (L5).
+      documented (M1: the seam-level rule set, exercised by the fixture scorer; the vendor failure-mode
+      quantification is AC4's M2 record). _Verify: contract tests + doc section (31-2)._
+- [ ] **AC4 (M2 gate — not an M1 close condition)** M2 closes only after the Q11 validation-pass
+      record is attached (per-vendor tone accuracy, F0 reliability, whisper degradation, safe
+      threshold; OI-7) and owner-accepted, and the shortlisted vendor scorer is wired behind the
+      `ToneScorer` seam. _Verify: `docs/knowledge-base/data/q11-asr-validation.md` exists + owner
+      acceptance (31-1)._
+- [ ] **AC5** Guest: ASR scoring under the 3+3 demo quota (3× A1 + 3× A2/day; `toneGateAttemptBudget` + per-guest counter) — no unbounded guest cost (L5).
       _Verify: quota-consumption tests + guest surface test (31-5, 31-7)._
 - [ ] **AC6** BE: orchestrator is sole server-side writer of `toneGatePassed`/`toneGatePassedAt` and has
       no fallback scoring path (scorer unavailable → error, never pass).
@@ -170,8 +223,9 @@ disabled, loading, empty, error, edge`; `hover`, `focus-visible` and `active` ar
       _Verify: RTL/a11y matrix + navigation tests (31-8, 31-9)._
 - [ ] **AC9** BE: ephemeral audio — test asserts no audio object is written (no storage object, no DB
       blob, no cache entry); the score is the only retained artefact. _Verify: no-object test (31-2)._
-- [ ] **AC10** BE: p95 round trip < 1.5 s for an isolated tone pair, measured in the Q11 record; above
-      1.5 s returns 504 `SPEECH_API_LATENCY_EXCEEDED`. _Verify: Q11 record + contract test (31-1, 31-2)._
+- [ ] **AC10** BE: p95 round trip < 1.5 s for an isolated tone pair (contract test against the fixture
+      scorer; the vendor round trip is measured in the Q11 record, M2); a round trip above 1.5 s returns
+      504 `SPEECH_API_LATENCY_EXCEEDED` (F-03, PoC-1). _Verify: contract test (31-2)._
 - [ ] **AC11** FE: UI-FIX-07 — evaluating spinner while the score is in flight (< 1.5 s) and the 504
       latency retry fallback on > 1.5 s / 504 (same take, same idempotency key); gate wizard drill
       step uses the same state. Distinct from the guest 4th-attempt self-check guidance (0 scoring
@@ -188,8 +242,8 @@ disabled, loading, empty, error, edge`; `hover`, `focus-visible` and `active` ar
 
 ## Deferrals
 
-- Epic 34 quota machinery (`IAIQuota`, `AICallLog`, 3+3 counters, guest-spend breaker) -> epic 34
-  (consumed by 31-3/31-5/31-7; Epic 31 owns no counter/model/breaker).
+- AI-generation quota (`IAIQuota`/`AICallLog` for conversation/TTS) -> epic 34; ASR's guest attempt
+  budget is 31's own.
 - Epic 33 structured logs, health split, metrics/alerting (soft dependency) -> epic 33 (debugging only;
   not required for correctness).
 - `RequireToneGateGuard` application on track-specific study queues -> epics 35/38 (guard contract is
@@ -202,7 +256,8 @@ disabled, loading, empty, error, edge`; `hover`, `focus-visible` and `active` ar
   dense-data spec first (scope addition, 31-7/31-8 wait); **C** re-scope A36. See Design note §6 and
   Design gate decisions.
 - Q11 fail branch (serve overall-pronunciation-only; §2 premium-AI pair ships conversation-only) ->
-  owner decision at 31-1 (OI-7 acceptance; design gate decision 5); not designed here.
+  M2 owner decision at 31-1; not part of the M1 close (OI-7 acceptance; design gate decision 5);
+  not designed here.
 - Spine promotion of `AudioTransport`/`Waveform`/`ToneContour` -> spine change (no receiving epic in
   25-49).
 - Phoneme-level analytics, voice/video calls/avatar, vendor tone-error-rate promise -> not v1

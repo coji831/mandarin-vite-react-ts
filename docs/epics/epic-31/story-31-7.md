@@ -35,7 +35,7 @@ Route, archetype and measure are fixed by the README Design note (§1; design ga
       `Box variant="card"` · `CompletionSlot`); one `h1` (`PageHeader`), one primary CTA in
       `CompletionSlot` (last child), no `PageGrid`; no page max-width, centring wrapper or page grid
       in page/feature CSS.
-- [ ] Format **A1 shadowing** (listen → shadow) and **A2 read-aloud** (prompt → read aloud); one task
+- [x] Format **A1 shadowing** (listen → shadow) and **A2 read-aloud** (prompt → read aloud); one task
       per view, one primary CTA. Task card: metadata row (`Badge` format + tone pattern; `Chip`
       non-interactive syllable labels; model-audio `Button variant="icon"` with `Icon` `play`/`audio`
       — explicit play, never autoplay), `PitchRecorder` (31-6), server score feedback (`Box` variant
@@ -64,7 +64,7 @@ Route, archetype and measure are fixed by the README Design note (§1; design ga
       order = visual order).
 - [x] Guest scoring runs under the demo quota (3+3) with auth and guest both server-enforced
       (AC1/AC5); surface shows server quota/attempt state, no client counter.
-- [ ] **No page/feature story:** the only Storybook story is `PitchRecorder`'s shared-component story
+- [x] **No page/feature story:** the only Storybook story is `PitchRecorder`'s shared-component story
       (31-6, props only); 31-7 surface behaviour is RTL integration + e2e with **mocked ASR** (AC2).
       _RTL integration with MSW-mocked endpoints landed; the separate mocked-ASR e2e spec was not
       added in this story's frontend-only scope._
@@ -72,8 +72,8 @@ Route, archetype and measure are fixed by the README Design note (§1; design ga
 ### Rules
 
 - **Dependencies:** 31-6 (`PitchRecorder`), 31-2 (scoring seam), 31-3 (idempotency), 31-5 (guest
-  budget); **Epic 34** owns quota accounting (surface consumes quota state only); **Q11 gate (31-1)**
-  on tone-grading claims — mocked-ASR UI work may proceed, vendor behavior waits.
+  budget); the guest attempt budget is 31's own (31-5; the surface consumes server quota state only);
+  M1 uses the fixture scorer seam; Q11 gates M2 only (31-1).
 - No raw audio retained; no client pass computation; colour never the sole signal; no new token, no
   page-scoped layout CSS.
 - Focus moves to the prompt `h1` on prompt advance and after scoring via a feature-owned sr-only

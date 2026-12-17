@@ -1,13 +1,13 @@
 ---
-purpose: "Story 31-5 — guest attempt budget (moved 29-5): at most 3 scored attempts inside the 3+3 daily quota; 4th attempt makes no scoring call and offers guest 4th-attempt self-check guidance only; resume after quota reset"
+purpose: "Story 31-5 — guest attempt budget (M1, moved 29-5): 31's own contract — toneGateAttemptBudget (3× A1 shadowing + 3× A2 read-aloud daily scoring quota + 3-scored-attempt gate sub-cap) + per-guest attempt counter; 4th attempt makes no scoring call and offers guest 4th-attempt self-check guidance only; resume after daily UTC reset"
 status: planned
-last-verified: 2026-12-16
+last-verified: 2026-12-17
 type: story
 ---
 
 # Story 31-5: Guest Attempt Budget (Moved 29-5, 3 Scored, 4th → Guest Self-Check Guidance)
 
-**Status:** planned
+**Status:** planned — M1
 
 ## Requirement
 
@@ -30,16 +30,18 @@ is guidance only.
       the reset — the self-check never closes the route permanently (F-14).
 - [ ] Registered learners below threshold keep `retry with guidance` naming failing pairs (not the
       guest fallback path).
-- [ ] Consumes Epic 34's quota contract (`IAIQuota`/counters/`AICallLog`); adds **no** quota model,
-      counter, `AICallLog` or circuit breaker. Constant names from 34's API recorded before
-      implementation.
+- [ ] Owns the ASR guest attempt budget contract — `toneGateAttemptBudget` in `packages/shared-types` + the per-guest attempt counter in the scoring module (derived from scored `ToneGateAttempt` rows
+      per UTC day, keyed by the signed guest-identity cookie); 31 owns that counter and consumes no
+      other epic's quota (no `IAIQuota`, `AICallLog` or breaker).
 - [ ] Any endpoint used is declared in `ROUTE_PATTERNS`; no endpoint invented.
 
 ### Rules
 
-- **Epic 34 dependency:** quota accounting is Epic 34's; this story owns the 3-attempt cap semantics
-  within 3+3 and the 4th-attempt outcome.
-- **Q11 gate (31-1)** and 31-4 orchestrator required for the scored path.
+- **Own budget, no Epic 34 dependency:** 31 owns `toneGateAttemptBudget` + the per-guest attempt
+  counter; the 3+3 daily quota is 3× A1 shadowing + 3× A2 read-aloud, and the gate sub-cap is 3
+  scored attempts — this story owns the cap semantics and the 4th-attempt outcome.
+- **M1 fixture scorer:** the 31-4 orchestrator (over the 31-2 seam) is required for the scored path;
+  vendor wiring is M2 (31-1).
 - Guests can pass and are never trapped by quota; the 4th attempt performs zero scoring calls.
 - **Guest 4th-attempt self-check guidance** (0 scoring calls; never a pass, token or queue) is
   distinct from the UI-FIX-07 504 latency retry fallback (`PitchRecorder` `error` + Retry
@@ -57,4 +59,4 @@ is guidance only.
 ## Status
 
 - Commits: none yet — planned
-- Not done / limitations: blocked on Epic 34 (quota), 31-1, 31-4
+- Not done / limitations: waits on 31-4 (orchestrator) and the 31-2 seam; M1 fixture scorer (Q11 gates M2 only); no Epic 34 dependency
