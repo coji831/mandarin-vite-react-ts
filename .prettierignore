@@ -51,9 +51,9 @@ docs/guides/design/css-class-catalog.md
 # `.claude/rules/copilot-instructions.md` sits in the same ratchet but is already clean, so it stays
 # checked — keep it clean by hand. `format:check:changed` stays vacuous for the three ignored
 # directories by design; `format:check` is the gate that covers the rest of `.github/`.
-.github/agents/**
+.claude/agents/**
 .claude/rules/**
-.github/skills/**
+.claude/skills/**
 
 # Written by `solar-governor init`, which merges and rewrites these two files in place — so any reformat
 # here is undone on the next `init`. `format:check`'s globs never covered `.solar/` (its `*.json` is

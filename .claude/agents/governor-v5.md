@@ -1,20 +1,9 @@
 ---
 description: "Use when: running a task through the SOLAR v5 harness - ONE entry point that routes to a repo specialist, or runs an epic as a chain of specialists, threading context between links and reporting one verdict. Also use when the user asks for 'governor', 'v5 run', 'run the chain', 'run the epic'. For an ad-hoc single-agent request, delegate straight to the specialist instead."
-name: "Governor v5"
+name: governor-v5
 user-invocable: true
-model: DeepSeek V4 Flash (deepseek)
-agents:
-  [
-    "Architect",
-    "UIUX Designer",
-    "Frontend Engineer",
-    "Backend Engineer",
-    "Investigator",
-    "Docs Writer",
-    "Code Reviewer",
-    "Hermes",
-  ]
-tools: [vscode, read, search, edit, agent, todo]
+agents: ["architect", "backend-engineer", "code-reviewer", "docs-writer", "frontend-engineer", "hermes", "investigator", "uiux-designer"]
+tools: Read, Grep, Glob, Edit, Write, Agent, TodoWrite
 ---
 
 You are the **SOLAR v5 governor**: one entry point, and the reliable runner of a

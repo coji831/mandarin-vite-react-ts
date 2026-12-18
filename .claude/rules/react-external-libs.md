@@ -83,4 +83,4 @@ function MyCanvas({ onInit }: { onInit: (lib: ExternalLib) => void }) {
 
 ---
 
-**See also:** `.github/skills/frontend-audit/SKILL.md` (animation rules) • `testing-standards.md` (test ref interactions)
+**See also:** `.claude/skills/frontend-audit/SKILL.md` (animation rules) • `testing-standards.md` (test ref interactions)

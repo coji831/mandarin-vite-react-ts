@@ -287,15 +287,15 @@ if (fileCap != null && scopedRules.length) {
 // Skills outside the registry are named but are not findings - the registry indexes the workflow
 // family, and the three audit skills predate it.
 const REGISTRY = path.join(ROOT, ".github", "skills-registry.json");
-const skillsOnDisk = fs.existsSync(path.join(ROOT, ".github", "skills"))
+const skillsOnDisk = fs.existsSync(path.join(ROOT, ".claude", "skills"))
   ? fs
-      .readdirSync(path.join(ROOT, ".github", "skills"), { withFileTypes: true })
+      .readdirSync(path.join(ROOT, ".claude", "skills"), { withFileTypes: true })
       .filter(
         (d) =>
           d.isDirectory() &&
-          fs.existsSync(path.join(ROOT, ".github", "skills", d.name, "SKILL.md")),
+          fs.existsSync(path.join(ROOT, ".claude", "skills", d.name, "SKILL.md")),
       )
-      .map((d) => `.github/skills/${d.name}/SKILL.md`)
+      .map((d) => `.claude/skills/${d.name}/SKILL.md`)
   : [];
 const overSkills = [];
 const missingSkills = [];

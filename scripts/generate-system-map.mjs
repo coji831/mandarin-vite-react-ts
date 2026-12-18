@@ -851,23 +851,20 @@ function collectAgentic() {
     push(`instructions/${slug}`, rel, "instructions", desc ?? `${slug} (no description)`);
   }
 
-  // 2. Review agents (9) — every `.github/agents/*.agent.md` on disk.
-  const agentsOnDisk = listFiles(path.join(ROOT, ".github", "agents"), (f) =>
-    f.endsWith(".agent.md"),
-  ).map((f) => `.github/agents/${f}`);
+  // 2. Review agents (9) — every `.claude/agents/*.md` on disk.
+  const agentsOnDisk = listFiles(path.join(ROOT, ".claude", "agents"), (f) =>
+    f.endsWith(".md"),
+  ).map((f) => `.claude/agents/${f}`);
   for (const rel of agentsOnDisk) {
-    const slug = rel
-      .split("/")
-      .pop()
-      .replace(/\.agent\.md$/, "");
+    const slug = rel.split("/").pop().replace(/\.md$/, "");
     const desc = readLeafMeta(rel)?.description;
     if (!desc) notes.push(`agents/${slug}: no native description — using unit name`);
     push(`agents/${slug}`, rel, "agents", desc ?? `${slug} (no description)`);
   }
 
-  // 3. Skills (15) — every `.github/skills/*/SKILL.md` on disk.
-  const skillsOnDisk = listDirs(path.join(ROOT, ".github", "skills")).map(
-    (n) => `.github/skills/${n}/SKILL.md`,
+  // 3. Skills (15) — every `.claude/skills/*/SKILL.md` on disk.
+  const skillsOnDisk = listDirs(path.join(ROOT, ".claude", "skills")).map(
+    (n) => `.claude/skills/${n}/SKILL.md`,
   );
   for (const rel of skillsOnDisk) {
     const slug = rel.split("/").slice(-2, -1)[0];

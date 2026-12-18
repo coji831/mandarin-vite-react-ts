@@ -19,7 +19,7 @@
  *      pair. `--silent` may precede it. When the script exists only inside a workspace, that entry
  *      must carry the same `--workspace=`, or the command cannot succeed at runtime.
  *   C. solar invents nothing: every solar entry that runs an npm script names a script that exists.
- *   D. agent parity: every registry agent has `.github/agents/<key>.agent.md`, and every agent file
+ *   D. agent parity: every registry agent has `.claude/agents/<key>.md`, and every agent file
  *      on disk is either a registry agent or a declared runtime agent (`.solar/config.json`).
  *
  * Usage:
@@ -89,9 +89,9 @@ const invented = Object.entries(solar)
   .filter((e) => e.missing.length);
 
 const onDisk = fs
-  .readdirSync(path.join(ROOT, ".github", "agents"))
-  .filter((f) => f.endsWith(".agent.md"))
-  .map((f) => f.replace(/\.agent\.md$/, ""));
+  .readdirSync(path.join(ROOT, ".claude", "agents"))
+  .filter((f) => f.endsWith(".md"))
+  .map((f) => f.replace(/\.md$/, ""));
 const workers = Object.entries(registry)
   .filter(([, v]) => v && typeof v === "object" && typeof v.system === "string")
   .map(([k]) => k);
@@ -99,10 +99,10 @@ const runtime = Array.isArray(config.runtime_agents) ? config.runtime_agents : [
 
 const gatesFailed = rows.filter((r) => !r.ok || !r.runner);
 const agentFails = [
-  ...workers.filter((k) => !onDisk.includes(k)).map((a) => `no .github/agents/${a}.agent.md`),
+  ...workers.filter((k) => !onDisk.includes(k)).map((a) => `no .claude/agents/${a}.md`),
   ...onDisk
     .filter((x) => !workers.includes(x) && !runtime.includes(x))
-    .map((a) => `.github/agents/${a}.agent.md is neither a registry worker nor a runtime agent`),
+    .map((a) => `.claude/agents/${a}.md is neither a registry worker nor a runtime agent`),
   ...runtime
     .filter((x) => !onDisk.includes(x))
     .map((a) => `runtime_agents declares "${a}" but its agent file is missing`),

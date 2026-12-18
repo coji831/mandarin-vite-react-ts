@@ -33,13 +33,13 @@ These existing guides are **actionable references** (not deep-dives) that agents
 | `docs/guides/operations/workflow.md`         | Action guide | Human-friendly epic/story workflow checklist                                             |
 | `docs/guides/references/review-checklist.md` | Redirect     | Review and close now live in the four phase skills                                       |
 | `.claude/rules/copilot-instructions.md`      | Instructions | Agent operational playbook (TL;DR, rules, etc)                                           |
-| `.github/skills/epic-plan/SKILL.md`          | Skill        | Plan an epic: scope, pack, story docs (skills indexed in `.github/skills-registry.json`) |
-| `.github/skills/epic-build/SKILL.md`         | Skill        | Build a story: one commit, Tier 1, the commit gate                                       |
-| `.github/skills/epic-close/SKILL.md`         | Skill        | Close an epic: surface table, truth-check, Tier 2, archive batch                         |
-| `.github/skills/ship-pr/SKILL.md`            | Skill        | Ship one PR per epic: template sections, commit-level review, CI green                   |
-| `.github/skills/quality-gates/SKILL.md`      | Skill        | The one numbered gate table (Tier 1 and Tier 2)                                          |
+| `.claude/skills/epic-plan/SKILL.md`          | Skill        | Plan an epic: scope, pack, story docs (skills indexed in `.github/skills-registry.json`) |
+| `.claude/skills/epic-build/SKILL.md`         | Skill        | Build a story: one commit, Tier 1, the commit gate                                       |
+| `.claude/skills/epic-close/SKILL.md`         | Skill        | Close an epic: surface table, truth-check, Tier 2, archive batch                         |
+| `.claude/skills/ship-pr/SKILL.md`            | Skill        | Ship one PR per epic: template sections, commit-level review, CI green                   |
+| `.claude/skills/quality-gates/SKILL.md`      | Skill        | The one numbered gate table (Tier 1 and Tier 2)                                          |
 | `.claude/rules/uiux-design-protocol.md`      | Instructions | UIUX design protocol (Storybook-first + fundamentals + AI-slop)                          |
-| `.github/skills/frontend-audit/SKILL.md`     | Skill        | Frontend audit — pre-ship UI checklist (Parts 2–4)                                       |
+| `.claude/skills/frontend-audit/SKILL.md`     | Skill        | Frontend audit — pre-ship UI checklist (Parts 2–4)                                       |
 
 ## Tooling Reference
 

@@ -210,23 +210,23 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 | instructions/theme-delta | ✅ | .claude/rules/theme-delta.md | documented | — | check:system-map |
 | instructions/ui-composition | ✅ | .claude/rules/ui-composition.md | documented | — | check:system-map |
 | instructions/uiux-design-protocol | ✅ | .claude/rules/uiux-design-protocol.md | documented | — | check:system-map |
-| agents/architect | ✅ | .github/agents/architect.agent.md | documented | — | check:system-map |
-| agents/backend-engineer | ✅ | .github/agents/backend-engineer.agent.md | documented | — | check:system-map |
-| agents/code-reviewer | ✅ | .github/agents/code-reviewer.agent.md | documented | — | check:system-map |
-| agents/docs-writer | ✅ | .github/agents/docs-writer.agent.md | documented | — | check:system-map |
-| agents/frontend-engineer | ✅ | .github/agents/frontend-engineer.agent.md | documented | — | check:system-map |
-| agents/governor-v5 | ✅ | .github/agents/governor-v5.agent.md | documented | — | check:system-map |
-| agents/hermes | ✅ | .github/agents/hermes.agent.md | documented | — | check:system-map |
-| agents/investigator | ✅ | .github/agents/investigator.agent.md | documented | — | check:system-map |
-| agents/uiux-designer | ✅ | .github/agents/uiux-designer.agent.md | documented | — | check:system-map |
-| skills/add-a-gate | ✅ | .github/skills/add-a-gate/SKILL.md | documented | — | check:system-map |
-| skills/backend-audit | ✅ | .github/skills/backend-audit/SKILL.md | documented | — | check:system-map |
-| skills/epic-build | ✅ | .github/skills/epic-build/SKILL.md | documented | — | check:system-map |
-| skills/epic-close | ✅ | .github/skills/epic-close/SKILL.md | documented | — | check:system-map |
-| skills/epic-plan | ✅ | .github/skills/epic-plan/SKILL.md | documented | — | check:system-map |
-| skills/frontend-audit | ✅ | .github/skills/frontend-audit/SKILL.md | documented | — | check:system-map |
-| skills/quality-gates | ✅ | .github/skills/quality-gates/SKILL.md | documented | — | check:system-map |
-| skills/ship-pr | ✅ | .github/skills/ship-pr/SKILL.md | documented | — | check:system-map |
+| agents/architect | ✅ | .claude/agents/architect.md | documented | — | check:system-map |
+| agents/backend-engineer | ✅ | .claude/agents/backend-engineer.md | documented | — | check:system-map |
+| agents/code-reviewer | ✅ | .claude/agents/code-reviewer.md | documented | — | check:system-map |
+| agents/docs-writer | ✅ | .claude/agents/docs-writer.md | documented | — | check:system-map |
+| agents/frontend-engineer | ✅ | .claude/agents/frontend-engineer.md | documented | — | check:system-map |
+| agents/governor-v5 | ✅ | .claude/agents/governor-v5.md | documented | — | check:system-map |
+| agents/hermes | ✅ | .claude/agents/hermes.md | documented | — | check:system-map |
+| agents/investigator | ✅ | .claude/agents/investigator.md | documented | — | check:system-map |
+| agents/uiux-designer | ✅ | .claude/agents/uiux-designer.md | documented | — | check:system-map |
+| skills/add-a-gate | ✅ | .claude/skills/add-a-gate/SKILL.md | documented | — | check:system-map |
+| skills/backend-audit | ✅ | .claude/skills/backend-audit/SKILL.md | documented | — | check:system-map |
+| skills/epic-build | ✅ | .claude/skills/epic-build/SKILL.md | documented | — | check:system-map |
+| skills/epic-close | ✅ | .claude/skills/epic-close/SKILL.md | documented | — | check:system-map |
+| skills/epic-plan | ✅ | .claude/skills/epic-plan/SKILL.md | documented | — | check:system-map |
+| skills/frontend-audit | ✅ | .claude/skills/frontend-audit/SKILL.md | documented | — | check:system-map |
+| skills/quality-gates | ✅ | .claude/skills/quality-gates/SKILL.md | documented | — | check:system-map |
+| skills/ship-pr | ✅ | .claude/skills/ship-pr/SKILL.md | documented | — | check:system-map |
 | conventions/api-client | ✅ | docs/guides/conventions/api-client.md | **partial** ⚠️ review (last-verified 2026-08-07 > 6 weeks) | — | check:system-map |
 | conventions/backend | ✅ | docs/guides/conventions/backend.md | **partial** ⚠️ review (last-verified 2026-09-03 > 6 weeks) | — | check:system-map |
 | conventions/data-import-scripts | ✅ | docs/guides/conventions/data-import-scripts.md | **partial** ⚠️ review (last-verified 2026-07-24 > 6 weeks) | — | check:system-map |

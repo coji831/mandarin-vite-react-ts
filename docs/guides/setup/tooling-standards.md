@@ -447,5 +447,5 @@ npm audit fix                             # Auto-fix vulnerabilities
 - [Linting Setup Guide](setup/linting.md) — Quick-start ESLint/Prettier setup
 - [Frontend Conventions](conventions/frontend.md) — Code style and patterns
 - [Backend Conventions](conventions/backend.md) — Backend architecture patterns
-- [Quality Gates](../../../.github/skills/quality-gates/SKILL.md) — Pre-commit and close gate table
+- [Quality Gates](../../../.claude/skills/quality-gates/SKILL.md) — Pre-commit and close gate table
 - [Environment Setup Guide](getting-started/environment-setup.md) — Environment variables
