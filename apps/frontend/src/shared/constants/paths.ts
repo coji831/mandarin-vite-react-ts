@@ -34,6 +34,8 @@ const learn_goal_router = learn_page + "/goal-router";
 const learn_tone_gate = learn_page + "/tone-gate";
 // Speaking practice surface — A1 shadowing + A2 read-aloud (Epic 31 Story 31-7).
 const learn_speaking = learn_page + "/speaking";
+// Writing practice — trace-and-self-grade canvas (Epic 36 Story 36-3).
+const learn_writing_practice = learn_page + "/writing-practice";
 const learn_radicals = learn_page + "/radicals";
 const learn_grammar = learn_page + "/grammar";
 const learn_phonetic_clusters = learn_page + "/phonetic-clusters";
@@ -60,6 +62,7 @@ export {
   learn_goal_router,
   learn_tone_gate,
   learn_speaking,
+  learn_writing_practice,
   learn_radicals,
   learn_grammar,
   learn_phonetic_clusters,

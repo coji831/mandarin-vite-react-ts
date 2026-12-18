@@ -1,0 +1,16 @@
+/**
+ * @file TraceWizard.css
+ * @description The frame shares the canvas size variables with the overlay so both align.
+ */
+.trace-frame {
+  /* One size at every width keeps overlay and canvas aligned and fits 320px. */
+  --canvas-size: 160px;
+  --canvas-size-mobile: 160px;
+  align-items: flex-start;
+}
+
+@media (forced-colors: active) {
+  .trace-frame .stroke-anim-canvas-wrapper {
+    border: 1px solid CanvasText;
+  }
+}
