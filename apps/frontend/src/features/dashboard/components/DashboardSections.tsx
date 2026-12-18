@@ -8,12 +8,14 @@
  * / Radicals / Progress) — every one of which the rail already carries — and a
  * Current Phase card that duplicated the rail's phase grouping. All five are
  * gone. What is left is the shape the proposal names: h1 + ONE primary next
- * step, then the BM-2 WEDGE card ("Hear your tone"), then a single
- * "Pick up where you left off" row.
+ * step, then the BM-2 WEDGE card ("Hear your tone"), the Standard HSK
+ * daily-plan strip (Epic 35 Story 35-8), then a single "Pick up where you left
+ * off" row.
  */
 import { Box } from "@coji831/spine-react";
 import { Button, Icon, PageHeader, PageStack } from "shared/components";
 import type { IconName } from "shared/components";
+import { DailyPlanStrip } from "./DailyPlanStrip";
 import { ToneDemoCard } from "./ToneDemoCard";
 
 export type ActivityItem = {
@@ -61,6 +63,9 @@ export function DashboardSections({
 
       {/* BM-2 wedge — the home surface's proof, not another destination tile. */}
       <ToneDemoCard onTry={onTryToneDemo} />
+
+      {/* Standard HSK daily plan — hidden for guests and fast_casual. */}
+      <DailyPlanStrip />
 
       {/* ONE resume row — not a grid of destinations. */}
       <section aria-labelledby="dashboard-resume-title" className="flex flex-col gap-sm">

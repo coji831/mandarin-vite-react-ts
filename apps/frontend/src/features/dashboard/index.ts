@@ -1,3 +1,7 @@
+/**
+ * @file features/dashboard/index.ts
+ * @description Dashboard feature barrel (re-exports only).
+ */
 export { DashboardWelcome } from "./components/DashboardWelcome";
 export type { DashboardWelcomeProps } from "./components/DashboardWelcome";
 export { DashboardSections } from "./components/DashboardSections";

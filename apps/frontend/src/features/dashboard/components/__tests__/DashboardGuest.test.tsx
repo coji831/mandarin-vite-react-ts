@@ -70,4 +70,10 @@ describe("DashboardGuest", () => {
     expect(screen.getByText(/Start learning Mandarin — no account needed/i)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Create an account/i })).toBeInTheDocument();
   });
+
+  it("does not render the daily-plan strip (Epic 35: hidden for guests)", () => {
+    renderWithRouter();
+    expect(screen.queryByRole("region", { name: "Today's standard plan" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Today's standard plan" })).toBeNull();
+  });
 });
