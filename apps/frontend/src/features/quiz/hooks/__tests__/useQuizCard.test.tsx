@@ -16,6 +16,7 @@ import { renderHook } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
+import { SRS_ITEM_TYPES } from "@mandarin/shared-constants";
 import { PHASE_CONFIGS, getQuizzesUpToPhase } from "../../engine/PhaseStrategyRegistry";
 import { quizLabel, useQuizCard } from "../useQuizCard";
 
@@ -40,6 +41,20 @@ describe("PHASE_CONFIGS", () => {
       "cloze",
       "sentence-building",
     ]);
+  });
+
+  it("declares the review lanes with canonical SRS item types (Story 35-3)", () => {
+    const reviewItemTypes = [PHASE_CONFIGS[1]!, PHASE_CONFIGS[2]!].flatMap(
+      (phase) => phase.review.itemTypes,
+    );
+
+    expect(reviewItemTypes).toEqual([
+      "pinyin-syllable",
+      "tone-syllable",
+      "radical",
+      "character-radical",
+    ]);
+    expect(reviewItemTypes.every((type) => SRS_ITEM_TYPES.includes(type))).toBe(true);
   });
 
   it("gives phase 4 a payload distinct from phase 2", () => {

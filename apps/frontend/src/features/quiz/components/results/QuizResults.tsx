@@ -47,9 +47,9 @@ function formatTime(seconds: number): string {
  * to land on a real review queue (rework-proposal §7).
  */
 const REVIEW_TYPE_BY_STRATEGY: Record<string, string> = {
-  "audio-to-pinyin-tone": "pinyin",
-  "ime-simulator": "char-radical",
-  "radical-gate": "radicals",
+  "audio-to-pinyin-tone": "pinyin-syllable",
+  "ime-simulator": "character-radical",
+  "radical-gate": "radical",
 };
 
 const PRACTICES_REVIEW_PATH = "/practices/review";
@@ -107,7 +107,7 @@ export function QuizResults() {
 
   // ── Identities (§26.2.3) — the slot's contents, never sibling buttons ────
   const missedCount = Math.max(0, totalQuestions - correct);
-  const reviewType = REVIEW_TYPE_BY_STRATEGY[strategyType] ?? "pinyin";
+  const reviewType = REVIEW_TYPE_BY_STRATEGY[strategyType] ?? "pinyin-syllable";
   const reviewHref = withSearchParams(PRACTICES_REVIEW_PATH, {
     type: reviewType,
     filter: "recent",

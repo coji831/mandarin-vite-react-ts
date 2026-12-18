@@ -34,9 +34,10 @@ vi.mock("../../../../shared/infrastructure/database/client.js", () => ({
   },
 }));
 
+import { SRS_ITEM_TYPES } from "@mandarin/shared-constants";
 import { prisma } from "../../../../shared/infrastructure/database/client.js";
 import { findPiiKeys } from "../../../activity/index.js";
-import { ReviewService } from "../ReviewService.js";
+import { ReviewService, srsKey } from "../ReviewService.js";
 
 describe("ReviewService - buildRadicalItem", () => {
   let reviewService: ReviewService;
@@ -48,13 +49,16 @@ describe("ReviewService - buildRadicalItem", () => {
 
     mockReviewRepository = {
       findByUserAndTypes: vi.fn(),
+      findWordReviewPool: vi.fn(),
+      countDue: vi.fn(),
     };
     mockActivityService = { record: vi.fn() };
 
     reviewService = new ReviewService(mockReviewRepository, mockActivityService);
 
-    // Default: no SRS items exist
+    // Default: no SRS items exist / no HSK 1-2 word pool
     mockReviewRepository.findByUserAndTypes.mockResolvedValue([]);
+    mockReviewRepository.findWordReviewPool.mockResolvedValue([]);
   });
 
   /**
@@ -865,4 +869,527 @@ describe("ReviewService - audio_spoken mastery accounting (Epic 35 / Story 35-2)
       );
     },
   );
+});
+
+describe("ReviewService - type unification and word queue (Epic 35 / Story 35-3)", () => {
+  let reviewService: ReviewService;
+  let mockReviewRepository: any;
+
+  const TONE = {
+    number: 1,
+    mark: "ˉ",
+    name: "First Tone",
+    exampleSyllable: "mā",
+    pitchDescription: "High level",
+    exampleCharacter: "妈",
+  };
+  const RADICAL = { id: "rad_0001", glyph: "木", namePinyin: "mù", meaning: "tree" };
+  const CHARACTER_RADICAL = {
+    radicalId: "rad_0001",
+    characterGlyph: "好",
+    character: { glyph: "好", definition: "good" },
+  };
+  const PINYIN_COMBO = {
+    id: "syl-ba1",
+    initial: "b",
+    final: "a",
+    tone: 1,
+    syllable: "bā",
+    isStandard: true,
+    characterMappings: [{ character: { glyph: "八" } }],
+  };
+  const WORD = { id: "w_00001", simplified: "爱", pinyin: "ai4", meaning: "to love" };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+
+    mockReviewRepository = {
+      findByUserAndTypes: vi.fn().mockResolvedValue([]),
+      findWordReviewPool: vi.fn().mockResolvedValue([WORD]),
+      countDue: vi.fn().mockResolvedValue(0),
+    };
+
+    reviewService = new ReviewService(mockReviewRepository, { record: vi.fn() } as never);
+
+    vi.mocked(prisma.tone.findMany).mockResolvedValue([TONE] as never);
+    vi.mocked(prisma.radical.findMany).mockResolvedValue([RADICAL] as never);
+    vi.mocked(prisma.characterRadical.findMany).mockResolvedValue([CHARACTER_RADICAL] as never);
+    vi.mocked(prisma.pinyinSyllable.findMany).mockResolvedValue([PINYIN_COMBO] as never);
+  });
+
+  describe("srsKey helper (dimension-aware)", () => {
+    it("includes the skill dimension in the key", () => {
+      expect(srsKey("word", "w_00001", "digital_recognition")).toBe(
+        "word:w_00001:digital_recognition",
+      );
+      expect(srsKey("word", "w_00001", "audio_spoken")).toBe("word:w_00001:audio_spoken");
+    });
+
+    it("uses an empty segment for the legacy null dimension", () => {
+      expect(srsKey("radical", "rad_0001", null)).toBe("radical:rad_0001:");
+      expect(srsKey("radical", "rad_0001")).toBe("radical:rad_0001:");
+    });
+  });
+
+  describe("type normalization at the API boundary", () => {
+    it.each([
+      ["pinyin", "pinyin-syllable"],
+      ["pinyin-syllable", "pinyin-syllable"],
+      ["tone", "tone-syllable"],
+      ["tones", "tone-syllable"],
+      ["tone-syllable", "tone-syllable"],
+      ["radical", "radical"],
+      ["radicals", "radical"],
+      ["char", "character-radical"],
+      ["char-radical", "character-radical"],
+      ["character", "character-radical"],
+      ["character-radical", "character-radical"],
+      ["word", "word"],
+    ])("resolves type %s to the canonical lane %s", async (requested, canonical) => {
+      const items = await reviewService.getReviewItems("user123", {
+        source: "all",
+        type: requested,
+        limit: 50,
+      });
+
+      expect(items.length).toBeGreaterThan(0);
+      expect(items.every((item) => item.itemType === canonical)).toBe(true);
+    });
+
+    it.each(["grammar", "unknown", "words", "pinyins"])(
+      "matches nothing for unknown type %s",
+      async (unknownType) => {
+        const items = await reviewService.getReviewItems("user123", {
+          source: "all",
+          type: unknownType,
+          limit: 50,
+        });
+
+        expect(items).toEqual([]);
+        expect(mockReviewRepository.findByUserAndTypes).not.toHaveBeenCalled();
+      },
+    );
+
+    it("includes all five lanes (including word) when no type filter is given", async () => {
+      const items = await reviewService.getReviewItems("user123", {
+        source: "all",
+        type: "",
+        limit: 50,
+      });
+
+      expect(new Set(items.map((item) => item.itemType))).toEqual(
+        new Set(["pinyin-syllable", "tone-syllable", "radical", "character-radical", "word"]),
+      );
+    });
+
+    it("prefetches SRS rows for the canonical SRS_ITEM_TYPES (including word)", async () => {
+      await reviewService.getReviewItems("user123", { source: "all", type: "word", limit: 10 });
+
+      expect(mockReviewRepository.findByUserAndTypes).toHaveBeenCalledWith(
+        "user123",
+        SRS_ITEM_TYPES,
+      );
+      expect(SRS_ITEM_TYPES).toEqual([
+        "pinyin-syllable",
+        "tone-syllable",
+        "radical",
+        "character-radical",
+        "word",
+      ]);
+    });
+
+    it("balances an unfiltered mixed session across lanes instead of letting words dominate (F5)", async () => {
+      vi.mocked(prisma.tone.findMany).mockResolvedValue(
+        Array.from({ length: 5 }, (_, index) => ({
+          number: index + 1,
+          mark: "ˉ",
+          name: `Tone ${index + 1}`,
+          exampleSyllable: "mā",
+          pitchDescription: "pitch",
+          exampleCharacter: "妈",
+        })) as never,
+      );
+      vi.mocked(prisma.radical.findMany).mockResolvedValue(
+        Array.from({ length: 5 }, (_, index) => ({
+          id: `rad_${index + 1}`,
+          glyph: "木",
+          namePinyin: "mù",
+          meaning: "tree",
+        })) as never,
+      );
+      vi.mocked(prisma.characterRadical.findMany).mockResolvedValue(
+        Array.from({ length: 5 }, (_, index) => ({
+          radicalId: `rad_${index + 1}`,
+          characterGlyph: `字${index + 1}`,
+          character: { glyph: `字${index + 1}`, definition: "glyph" },
+        })) as never,
+      );
+      vi.mocked(prisma.pinyinSyllable.findMany).mockResolvedValue(
+        ["a", "e", "i", "o", "u"].map((final, index) => ({
+          id: `syl_${index + 1}`,
+          initial: "b",
+          final,
+          tone: 1,
+          syllable: `b${final}1`,
+          isStandard: true,
+          characterMappings: [{ character: { glyph: "八" } }],
+        })) as never,
+      );
+      mockReviewRepository.findWordReviewPool.mockResolvedValue(
+        Array.from({ length: 30 }, (_, index) => ({
+          id: `w_${index + 1}`,
+          simplified: "词",
+          pinyin: "ci2",
+          meaning: "word",
+        })),
+      );
+
+      const items = await reviewService.getReviewItems("user123", {
+        source: "all",
+        type: "",
+        limit: 10,
+      });
+
+      expect(items).toHaveLength(10);
+      const counts = new Map<string, number>();
+      for (const item of items) {
+        counts.set(item.itemType, (counts.get(item.itemType) ?? 0) + 1);
+      }
+      // 10 seats across 5 lanes → 2 per lane; the 30-word pool can no longer
+      // fill the whole session.
+      for (const lane of SRS_ITEM_TYPES) {
+        expect(counts.get(lane), `${lane} share`).toBe(2);
+      }
+    });
+  });
+
+  describe("getDueCount type normalization", () => {
+    it.each([
+      ["pinyin", "pinyin-syllable"],
+      ["tones", "tone-syllable"],
+      ["radicals", "radical"],
+      ["char-radical", "character-radical"],
+      ["character-radical", "character-radical"],
+      ["word", "word"],
+    ])("counts %s as the canonical type %s", async (requested, canonical) => {
+      mockReviewRepository.countDue.mockResolvedValue(3);
+
+      const count = await reviewService.getDueCount("user123", requested);
+
+      expect(count).toBe(3);
+      expect(mockReviewRepository.countDue).toHaveBeenCalledWith("user123", canonical);
+    });
+
+    it("counts all due rows for an empty type", async () => {
+      mockReviewRepository.countDue.mockResolvedValue(4);
+
+      expect(await reviewService.getDueCount("user123", "")).toBe(4);
+      expect(mockReviewRepository.countDue).toHaveBeenCalledWith("user123", "");
+    });
+
+    it.each(["grammar", "unknown", "words"])(
+      "returns 0 without querying for unknown type %s",
+      async (unknownType) => {
+        expect(await reviewService.getDueCount("user123", unknownType)).toBe(0);
+        expect(mockReviewRepository.countDue).not.toHaveBeenCalled();
+      },
+    );
+  });
+
+  describe("buildWordItem + dimension-aware SRS key collision", () => {
+    it("builds a word item with itemType word and default digital_recognition dimension", async () => {
+      const items = await reviewService.getReviewItems("user123", {
+        source: "all",
+        type: "word",
+        limit: 10,
+      });
+
+      expect(items).toHaveLength(1);
+      expect(items[0]).toMatchObject({
+        id: "word-w_00001",
+        itemType: "word",
+        itemId: "w_00001",
+        front: "爱",
+        back: expect.stringContaining("ai4"),
+        category: "words",
+        character: "爱",
+        meaning: "to love",
+        pinyinPlain: "ai",
+        correctTone: null,
+        skillDimension: "digital_recognition",
+        studyCount: 0,
+        correctCount: 0,
+        intervalDays: 1,
+      });
+      expect(items[0].back).toContain("to love");
+      expect(items[0].nextReview).toBeTruthy();
+    });
+
+    it("strips tone digits from every syllable of a multi-syllable word", async () => {
+      mockReviewRepository.findWordReviewPool.mockResolvedValue([
+        { id: "w_00002", simplified: "爱好", pinyin: "ai4 hao4", meaning: "hobby" },
+      ]);
+
+      const items = await reviewService.getReviewItems("user123", {
+        source: "all",
+        type: "word",
+        limit: 10,
+      });
+
+      expect(items[0].pinyinPlain).toBe("ai hao");
+    });
+
+    it("applies the due filter to the word item", async () => {
+      const future = new Date(Date.now() + 86400000);
+      mockReviewRepository.findByUserAndTypes.mockResolvedValue([
+        {
+          id: "srs-word",
+          itemType: "word",
+          itemId: "w_00001",
+          skillDimension: "digital_recognition",
+          nextReview: future,
+          lastReviewed: new Date(),
+          studyCount: 3,
+          correctCount: 2,
+          intervalDays: 5,
+        },
+      ]);
+
+      const due = await reviewService.getReviewItems("user123", {
+        source: "due",
+        type: "word",
+        limit: 10,
+      });
+      expect(due).toEqual([]);
+
+      const all = await reviewService.getReviewItems("user123", {
+        source: "all",
+        type: "word",
+        limit: 10,
+      });
+      expect(all).toHaveLength(1);
+      expect(all[0].studyCount).toBe(3);
+    });
+
+    it("joins the digital_recognition row for the same word without colliding with other dimensions", async () => {
+      const past = new Date(Date.now() - 86400000);
+      mockReviewRepository.findByUserAndTypes.mockResolvedValue([
+        {
+          id: "srs-digital",
+          itemType: "word",
+          itemId: "w_00001",
+          skillDimension: "digital_recognition",
+          nextReview: past,
+          lastReviewed: past,
+          studyCount: 5,
+          correctCount: 4,
+          intervalDays: 3,
+        },
+        {
+          id: "srs-audio",
+          itemType: "word",
+          itemId: "w_00001",
+          skillDimension: "audio_spoken",
+          nextReview: past,
+          lastReviewed: past,
+          studyCount: 9,
+          correctCount: 8,
+          intervalDays: 12,
+        },
+        {
+          id: "srs-legacy-null",
+          itemType: "word",
+          itemId: "w_00001",
+          skillDimension: null,
+          nextReview: past,
+          lastReviewed: past,
+          studyCount: 7,
+          correctCount: 6,
+          intervalDays: 8,
+        },
+      ]);
+
+      const items = await reviewService.getReviewItems("user123", {
+        source: "all",
+        type: "word",
+        limit: 10,
+      });
+
+      expect(items).toHaveLength(1);
+      expect(items[0]).toMatchObject({
+        id: "srs-digital",
+        itemType: "word",
+        itemId: "w_00001",
+        skillDimension: "digital_recognition",
+        studyCount: 5,
+        correctCount: 4,
+        intervalDays: 3,
+      });
+    });
+
+    it("treats a word with only a legacy null-dimension row as unstudied for recognition", async () => {
+      const past = new Date(Date.now() - 86400000);
+      mockReviewRepository.findByUserAndTypes.mockResolvedValue([
+        {
+          id: "srs-legacy-null",
+          itemType: "word",
+          itemId: "w_00001",
+          skillDimension: null,
+          nextReview: past,
+          lastReviewed: past,
+          studyCount: 7,
+          correctCount: 6,
+          intervalDays: 8,
+        },
+      ]);
+
+      const items = await reviewService.getReviewItems("user123", {
+        source: "all",
+        type: "word",
+        limit: 10,
+      });
+
+      expect(items).toHaveLength(1);
+      expect(items[0]).toMatchObject({
+        id: "word-w_00001",
+        skillDimension: "digital_recognition",
+        studyCount: 0,
+        correctCount: 0,
+        intervalDays: 1,
+      });
+    });
+  });
+
+  describe("skillDimension read → rate → read round-trip (Epic 35 / Story 35-3, F2)", () => {
+    let reviewService: ReviewService;
+    let mockReviewRepository: any;
+    let store: Map<string, any>;
+    const WORD = { id: "w_00001", simplified: "爱", pinyin: "ai4", meaning: "to love" };
+
+    beforeEach(() => {
+      vi.clearAllMocks();
+      store = new Map();
+
+      mockReviewRepository = {
+        findByUserAndTypes: vi.fn(async (_userId: string, types: readonly string[]) =>
+          [...store.values()].filter((row) => types.includes(row.itemType)),
+        ),
+        findWordReviewPool: vi.fn().mockResolvedValue([WORD]),
+        findByUserAndItem: vi.fn(
+          async (
+            _userId: string,
+            itemType: string,
+            itemId: string,
+            skillDimension: string | null = null,
+          ) => store.get(srsKey(itemType, itemId, skillDimension)) ?? null,
+        ),
+        upsert: vi.fn(
+          async (
+            _userId: string,
+            itemType: string,
+            itemId: string,
+            data: Record<string, unknown>,
+            skillDimension: string | null = null,
+          ) => {
+            const key = srsKey(itemType, itemId, skillDimension);
+            const row = {
+              id: `srs-${itemType}-${itemId}-${skillDimension ?? "legacy"}`,
+              itemType,
+              itemId,
+              skillDimension,
+              ...(store.get(key) ?? {}),
+              ...data,
+            };
+            store.set(key, row);
+            return row;
+          },
+        ),
+        countDue: vi.fn().mockResolvedValue(0),
+      };
+
+      reviewService = new ReviewService(mockReviewRepository, { record: vi.fn() } as never);
+
+      vi.mocked(prisma.tone.findMany).mockResolvedValue([] as never);
+      vi.mocked(prisma.radical.findMany).mockResolvedValue([] as never);
+      vi.mocked(prisma.characterRadical.findMany).mockResolvedValue([] as never);
+      vi.mocked(prisma.pinyinSyllable.findMany).mockResolvedValue([] as never);
+    });
+
+    it("rates a word on digital_recognition so the next read joins the same row", async () => {
+      const before = await reviewService.getReviewItems("user123", {
+        source: "all",
+        type: "word",
+        limit: 10,
+      });
+      expect(before[0]).toMatchObject({
+        itemType: "word",
+        itemId: "w_00001",
+        skillDimension: "digital_recognition",
+        studyCount: 0,
+        correctCount: 0,
+      });
+
+      await reviewService.recordRating("user123", {
+        itemType: "word",
+        itemId: "w_00001",
+        rating: "good",
+        skillDimension: "digital_recognition",
+      });
+
+      const after = await reviewService.getReviewItems("user123", {
+        source: "all",
+        type: "word",
+        limit: 10,
+      });
+      expect(after).toHaveLength(1);
+      expect(after[0]).toMatchObject({
+        itemType: "word",
+        itemId: "w_00001",
+        skillDimension: "digital_recognition",
+        studyCount: 1,
+        correctCount: 1,
+        intervalDays: 2,
+      });
+      expect(store.has(srsKey("word", "w_00001", null))).toBe(false);
+    });
+
+    it("writes an audio_spoken row with mastery evidence without touching the recognition row", async () => {
+      await reviewService.recordRating("user123", {
+        itemType: "word",
+        itemId: "w_00001",
+        rating: "good",
+        skillDimension: "digital_recognition",
+      });
+
+      await reviewService.recordRating("user123", {
+        itemType: "word",
+        itemId: "w_00001",
+        rating: "good",
+        skillDimension: "audio_spoken",
+      });
+
+      const audio = store.get(srsKey("word", "w_00001", "audio_spoken"));
+      expect(audio).toMatchObject({
+        skillDimension: "audio_spoken",
+        studyCount: 1,
+        correctCount: 1,
+        intervalDays: 2,
+        stabilityDays: 2,
+        productionSuccessCount: 1,
+        productionSessionCount: 1,
+      });
+      expect(audio.lastProductionAt).toBeInstanceOf(Date);
+
+      // The word review queue keeps reading the digital_recognition row.
+      const after = await reviewService.getReviewItems("user123", {
+        source: "all",
+        type: "word",
+        limit: 10,
+      });
+      expect(after[0]).toMatchObject({
+        skillDimension: "digital_recognition",
+        studyCount: 1,
+      });
+    });
+  });
 });

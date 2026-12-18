@@ -55,7 +55,9 @@ describe("resolvePageMode", () => {
     // A session is a route with a bounded start/end, so it is Focus. The two
     // practice sessions live on a query (rework-proposal §4/§7), so the query
     // is what decides the mode.
-    expect(resolvePageMode("/practices/review", "?type=pinyin&filter=due")).toBe("focus");
+    expect(resolvePageMode("/practices/review", "?type=character-radical&filter=due")).toBe(
+      "focus",
+    );
     expect(resolvePageMode("/practices/quiz", "?type=audio-to-pinyin-tone")).toBe("focus");
     expect(resolvePageMode("/learn/foundations")).toBe("focus"); // Blueprint = wizard
     expect(resolvePageMode("/learn/goal-router")).toBe("focus"); // Goal Router = wizard
@@ -71,7 +73,7 @@ describe("resolvePageMode", () => {
     // Choosing a deck (or landing on the quiz with no type) is not a change of
     // intent — the picker stays Browse so the rail never collapses mid-choice.
     expect(resolvePageMode("/practices/review")).toBe("browse");
-    expect(resolvePageMode("/practices/review", "?type=pinyin")).toBe("browse");
+    expect(resolvePageMode("/practices/review", "?type=character-radical")).toBe("browse");
     expect(resolvePageMode("/practices/quiz")).toBe("browse");
   });
 

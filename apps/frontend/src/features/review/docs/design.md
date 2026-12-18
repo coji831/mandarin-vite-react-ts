@@ -1,13 +1,13 @@
 ---
 purpose: Design spec for strategy-pattern SRS review sessions — flip-card practice across content types
 status: active
-last-verified: 2026-07-20
+last-verified: 2026-12-18
 type: design
 ---
 
 # Feature: Review — Design Spec
 
-**Last Updated:** 2026-07-20
+**Last Updated:** 2026-12-18
 **Status:** Reviewed
 
 ---
@@ -27,6 +27,25 @@ The review feature has two views controlled by URL params:
 | ----------------------------------- | -------------- | ----------------------- |
 | `/practices/review`                 | `ReviewPicker` | Source + type selection |
 | `/practices/review?type=T&filter=F` | `ReviewView`   | Active review session   |
+
+### Content Types (canonical queue values)
+
+Epic 35 / Story 35-3 (D7): `ReviewPicker` and every deep-link emit canonical
+`SRS_ITEM_TYPES` values. Legacy aliases (`pinyin`, `tones`, `radicals`,
+`char-radical`) still resolve on deep-link parsing (`ReviewPage`) and
+server-side.
+
+| Picker card  | `?type=` value      | Strategy / step                  |
+| ------------ | ------------------- | -------------------------------- |
+| Pinyin       | `pinyin-syllable`   | `pinyin-syllable` → `pinyin`     |
+| Tones        | `tone-syllable`     | `tone-syllable` → `tone`         |
+| Radicals     | `radical`           | `radical` → `option`             |
+| Char→Radical | `character-radical` | `character-radical` → `pinyin`   |
+| (no card)    | `word`              | reuses `pinyin` (registry alias) |
+
+`word` is the fifth SRS type (deep-link only, no picker card): its strategy is
+the pinyin strategy, and guests derive `word` items from the public syllable
+pool in `guestReviewSource` (session-local, no SRS).
 
 ---
 

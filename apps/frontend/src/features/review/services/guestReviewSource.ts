@@ -10,12 +10,20 @@
  * the session, and is never written back. That is exactly what "session-local"
  * means: nothing to persist, so nothing to lock.
  *
- * Derivation rules (all three types are built so the prompt does not contain
- * the answer):
- *  - `pinyin`  → show the character, type its pinyin (glyph → answer).
- *  - `tones`   → show the character, pick its tone (glyph → answer).
- *  - `radicals` / `char-radical` → show the radical, pick its meaning.
+ * Epic 35 / Story 35-3 (D7): callers send canonical `SRS_ITEM_TYPES` values;
+ * legacy aliases (`pinyin`, `tones`, `radicals`, `char-radical`) are
+ * normalized here as well so an older deep-link still resolves. `word`
+ * reuses the pinyin step (`reviewStrategyRegistry.word` aliases the pinyin
+ * strategy) and — because a guest has no SRS word pool — derives from the
+ * same public syllable pool instead of returning an empty queue.
+ *
+ * Derivation rules (all types are built so the prompt does not contain the
+ * answer):
+ *  - `pinyin-syllable` / `word` → show the glyph, type its pinyin.
+ *  - `tone-syllable` → show the glyph, pick its tone.
+ *  - `radical` / `character-radical` → show the radical, pick its meaning.
  */
+import { normalizeReviewItemType } from "@mandarin/shared-constants";
 import {
   applyToneMark,
   extractToneNumber,
@@ -60,10 +68,16 @@ function collectSyllables(
   return out;
 }
 
-function pinyinItems(syllables: Syllable[]): ReviewItem[] {
+/**
+ * Build pinyin-step items from the public syllable pool. `word` shares the
+ * pinyin step, so the guest `word` queue reuses this derivation and only the
+ * item type (and id prefix) differs.
+ */
+function syllableItems(syllables: Syllable[], itemType: "pinyin-syllable" | "word"): ReviewItem[] {
+  const idPrefix = itemType === "word" ? "guest-word" : "guest-pinyin";
   return syllables.map(({ syllable, glyph, tone }) => ({
-    id: `guest-pinyin-${glyph}`,
-    itemType: "pinyin-syllable" as ReviewItemType,
+    id: `${idPrefix}-${glyph}`,
+    itemType,
     itemId: glyph,
     // `front` is what the card shows as the answer; tone marks keep it readable.
     front: applyToneMark(stripToneAndDigits(syllable), tone),
@@ -130,7 +144,9 @@ export async function fetchGuestReviewItems(
   type: string,
   limit: number = GUEST_QUEUE_SIZE,
 ): Promise<ReviewItem[]> {
-  if (type === "radicals" || type === "char-radical") {
+  const canonicalType = normalizeReviewItemType(type);
+
+  if (canonicalType === "radical" || canonicalType === "character-radical") {
     const radicals = await radicalsService.loadAllRadicals();
     return radicalItems(radicals, 7).slice(0, limit);
   }
@@ -140,6 +156,13 @@ export async function fetchGuestReviewItems(
     fetchPinyinCharacterMap(),
   ]);
   const syllables = collectSyllables(pool, charMap);
-  const items = type === "tones" ? toneItems(syllables) : pinyinItems(syllables);
-  return rotate(items, 3).slice(0, limit);
+
+  if (canonicalType === "tone-syllable") {
+    return rotate(toneItems(syllables), 3).slice(0, limit);
+  }
+  if (canonicalType === "word") {
+    return rotate(syllableItems(syllables, "word"), 3).slice(0, limit);
+  }
+  // pinyin-syllable, plus the existing fallback for any legacy/unknown value.
+  return rotate(syllableItems(syllables, "pinyin-syllable"), 3).slice(0, limit);
 }

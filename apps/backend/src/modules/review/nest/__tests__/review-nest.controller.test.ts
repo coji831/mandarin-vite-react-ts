@@ -22,7 +22,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { BadRequestException, UnauthorizedException } from "@nestjs/common";
 import type { Request } from "express";
-import { ReviewNestController } from "../review-nest.controller.js";
+import { parseReviewLimit, ReviewNestController } from "../review-nest.controller.js";
 
 vi.mock("../../../../shared/utils/logger.js", () => ({
   createLogger: vi.fn(() => ({
@@ -114,6 +114,65 @@ describe("ReviewNestController — P0-1 structural stopgap re-authored in Nest l
         limit: 5,
       });
     });
+
+    it("accepts the inclusive limit bounds 1 and 100", async () => {
+      const req = makeReq();
+      mockService.getReviewItems.mockResolvedValue([]);
+
+      await controller.getReviewItems(undefined, undefined, "1", req);
+      await controller.getReviewItems(undefined, undefined, "100", req);
+
+      expect(mockService.getReviewItems).toHaveBeenNthCalledWith(1, "user123", {
+        source: "due",
+        type: "",
+        limit: 1,
+      });
+      expect(mockService.getReviewItems).toHaveBeenNthCalledWith(2, "user123", {
+        source: "due",
+        type: "",
+        limit: 100,
+      });
+    });
+
+    it.each([
+      ["zero", "0"],
+      ["above maximum", "101"],
+      ["negative", "-5"],
+      ["trailing garbage", "10abc"],
+      ["scientific notation", "1e9"],
+      ["decimal", "1.5"],
+      ["whitespace padded", " 5"],
+      ["empty string", ""],
+      ["repeated query array", ["5", "10"]],
+    ])("rejects invalid limit %s with 400 VALIDATION_ERROR", async (_label, raw) => {
+      const req = makeReq();
+
+      const err = await controller.getReviewItems(undefined, undefined, raw, req).then(
+        () => {
+          throw new Error("expected rejection");
+        },
+        (e: unknown) => e,
+      );
+
+      expect(err).toBeInstanceOf(BadRequestException);
+      expect((err as BadRequestException).getStatus()).toBe(400);
+      expect((err as BadRequestException).getResponse()).toEqual({
+        code: "VALIDATION_ERROR",
+        message: "Failed to validate review items",
+      });
+      expect(mockService.getReviewItems).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("parseReviewLimit (Epic 35 / Story 35-3, F6)", () => {
+    it("defaults to 20 when undefined", () => {
+      expect(parseReviewLimit(undefined)).toBe(20);
+    });
+
+    it("parses integer bounds 1..100", () => {
+      expect(parseReviewLimit("1")).toBe(1);
+      expect(parseReviewLimit("100")).toBe(100);
+    });
   });
 
   describe("recordRating", () => {
@@ -194,6 +253,92 @@ describe("ReviewNestController — P0-1 structural stopgap re-authored in Nest l
         responseMs: 0,
       });
     });
+
+    it.each(["digital_recognition", "audio_spoken"])(
+      "forwards a valid skillDimension %s to the service (Epic 35 / Story 35-3, F2)",
+      async (skillDimension) => {
+        const req = makeReq();
+        mockService.recordRating.mockResolvedValue({
+          nextReview: new Date(),
+          intervalDays: 1,
+          studyCount: 1,
+        });
+
+        await controller.recordRating(
+          {
+            itemType: "word",
+            itemId: "w_00001",
+            rating: "good",
+            skillDimension,
+          } as never,
+          req,
+        );
+
+        expect(mockService.recordRating).toHaveBeenCalledWith("user123", {
+          itemType: "word",
+          itemId: "w_00001",
+          rating: "good",
+          skillDimension,
+        });
+      },
+    );
+
+    it("treats skillDimension null as absent (legacy body unchanged)", async () => {
+      const req = makeReq();
+      mockService.recordRating.mockResolvedValue({
+        nextReview: new Date(),
+        intervalDays: 1,
+        studyCount: 1,
+      });
+
+      await controller.recordRating(
+        {
+          itemType: "radical",
+          itemId: "rad_0001",
+          rating: "good",
+          skillDimension: null,
+        } as never,
+        req,
+      );
+
+      expect(mockService.recordRating).toHaveBeenCalledWith("user123", {
+        itemType: "radical",
+        itemId: "rad_0001",
+        rating: "good",
+      });
+    });
+
+    it.each(["pronunciation", "", "audios", 42])(
+      "rejects invalid skillDimension %j with 400 VALIDATION_ERROR and never calls the service",
+      async (skillDimension) => {
+        const req = makeReq();
+
+        const err = await controller
+          .recordRating(
+            {
+              itemType: "word",
+              itemId: "w_00001",
+              rating: "good",
+              skillDimension,
+            } as never,
+            req,
+          )
+          .then(
+            () => {
+              throw new Error("expected rejection");
+            },
+            (e: unknown) => e,
+          );
+
+        expect(err).toBeInstanceOf(BadRequestException);
+        expect((err as BadRequestException).getStatus()).toBe(400);
+        expect((err as BadRequestException).getResponse()).toEqual({
+          code: "VALIDATION_ERROR",
+          message: "Failed to validate review rating",
+        });
+        expect(mockService.recordRating).not.toHaveBeenCalled();
+      },
+    );
 
     it.each([-1, Number.NaN, Number.POSITIVE_INFINITY, "250", null])(
       "rejects invalid responseMs %j with 400 VALIDATION_ERROR and never calls the service",
