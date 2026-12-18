@@ -39,14 +39,14 @@ Notes that cost a run when missed:
 | 7 | Story tests + ledgers | `npm run test-storybook --workspace=@mandarin/frontend; npm run check:registry-stories; npm run check:module-boundaries; npm run check:page-inventory` | stories, always at merge | stories from the frontend storybook project; imports from shared dirs; pages from page-inventory.json |
 | 8 | Design lint | `npm run design:lint` | `DESIGN.md` | linted DESIGN.md sections; none printed |
 | 10 | Backend type-check | `npm run typecheck --workspace=@mandarin/backend` | backend | program files from the backend tsconfig; none printed |
-| 11 | Frontend audit skill | `.github/skills/frontend-audit/SKILL.md` | frontend | UI, components, pages and userflows against uiux-fundamentals.md |
-| 12 | Backend audit skill | `.github/skills/backend-audit/SKILL.md` | backend | backend modules against the boundary, validation and DI rules |
+| 11 | Frontend audit skill | `.claude/skills/frontend-audit/SKILL.md` | frontend | UI, components, pages and userflows against uiux-fundamentals.md |
+| 12 | Backend audit skill | `.claude/skills/backend-audit/SKILL.md` | backend | backend modules against the boundary, validation and DI rules |
 | 13 | Docs + AC + truth-check | BR/impl/design updated; every AC complete; doc-code truth-check; `npm run check:system-map; npm run check:doc-links` | blocking | surfaces from the system-map scoreboard; unresolved-link identities from `docs/**`, `.github/**` and root `*.md`, matched against the pinned baseline; and every backticked repo path in `DESIGN.md` (the contract doc), checked with **no** baseline — 42 cited, 0 missing |
 | 14 | Design parity | `npm run check:design-parity` | `DESIGN.md` + `globals.css` | token/var pairs from DESIGN.md and globals.css |
 | 15 | Name discipline | `npm run check:spine-parity` | `globals.css` + spine snapshot | var names from `:root` in globals.css and `tools/spine-token-names.json` |
 | 16 | Class catalog | `npm run check:class-catalog` | the three stylesheets | classes from globals.css, components.css and animations.css |
 | 17 | Rule surface budget | `npm run check:load` | `.claude/rules/**`, `copilot-instructions.md` | rule files and representative paths from `.claude/rules` and `.github/agent-surface.json` |
-| 18 | Solar parity | `npm run check:solar-parity` | `.solar/commands.json`, `.solar/registry.json`, `.github/agents/` | gate commands parsed from the numbered rows of the gate tables |
+| 18 | Solar parity | `npm run check:solar-parity` | `.solar/commands.json`, `.solar/registry.json`, `.claude/agents/` | gate commands parsed from the numbered rows of the gate tables |
 | 19 | Content seed validation | `npm run validate:radical-content; npm run validate:grammar-content; npm run validate:chengyu-content` | `content/**` | records validated from `content/radicals/radicals.json` and `content/seed/phase2/{grammar-patterns,chengyu}.json` |
 | 20 | Custom-property closure | `npm run check:closure` | `apps/frontend/src` + the two stylesheets `src/main.tsx` imports | `var(--name)` references resolved against a declared name, where "declared" includes the names the installed spine packages ship (resolved through their `exports`, exactly as the bundler does) — so a legitimate `--sp-*` read closes while a typo in that namespace still fails |
 

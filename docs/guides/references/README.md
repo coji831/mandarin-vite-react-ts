@@ -17,7 +17,7 @@ type: area-index
 | ------------------------- | ------------------------------------------------------------------------------------------------------ |
 | `backend-setup-guide.md`  | [Backend Development Guide](../setup/backend-development.md)                                           |
 | `code-conventions.md`     | [Backend Conventions](../conventions/backend.md) or [Frontend Conventions](../conventions/frontend.md) |
-| `review-checklist.md`     | [Review and ship skills](../../../.github/skills/ship-pr/SKILL.md)                                     |
+| `review-checklist.md`     | [Review and ship skills](../../../.claude/skills/ship-pr/SKILL.md)                                     |
 | `supabase-setup-guide.md` | [Database Setup Guide](../setup/database.md)                                                           |
 | `testing-guide.md`        | [Frontend Testing](../testing/frontend.md) or [Backend Testing](../testing/backend.md)                 |
 

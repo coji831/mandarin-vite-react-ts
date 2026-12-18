@@ -45,4 +45,4 @@ const response = await apiClient.get("/v1/quiz/questions");
 
 ---
 
-**See also:** `testing-standards.md` (test your services) • `.github/skills/frontend-audit/SKILL.md` (verify error states) • `frontend-component-architecture.md` (barrel exports)
+**See also:** `testing-standards.md` (test your services) • `.claude/skills/frontend-audit/SKILL.md` (verify error states) • `frontend-component-architecture.md` (barrel exports)

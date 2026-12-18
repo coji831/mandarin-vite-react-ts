@@ -78,4 +78,4 @@ Untested edge cases in inputs cause the worst UX bugs — partial answers submit
 
 ---
 
-**See also:** `quiz-architecture.md` (timer strategies in quiz) • `testing-standards.md` (test timer edge cases) • `a11y-floor.md` (keyboard activation and dialog focus, every file) • `.github/skills/frontend-audit/SKILL.md` (state coverage)
+**See also:** `quiz-architecture.md` (timer strategies in quiz) • `testing-standards.md` (test timer edge cases) • `a11y-floor.md` (keyboard activation and dialog focus, every file) • `.claude/skills/frontend-audit/SKILL.md` (state coverage)

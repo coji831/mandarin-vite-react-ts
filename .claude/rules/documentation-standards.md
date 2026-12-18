@@ -70,4 +70,4 @@ and open each one; that omission is what let `docs/architecture.md` describe a r
   `docs/templates/README.md`.
 - The generated tree shape and the layer model: `docs/README.md` (generated) and
   `docs/knowledge-base/` for the extracted practices.
-- The doc truth-check pass: the one checklist in `.github/skills/epic-close/SKILL.md`.
+- The doc truth-check pass: the one checklist in `.claude/skills/epic-close/SKILL.md`.

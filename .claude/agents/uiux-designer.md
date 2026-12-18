@@ -1,9 +1,8 @@
 ---
 description: "Use when: specifying the component set for a surface, resolving a need to a spine or shared component, or checking that every visual state is designed before engineering starts."
-name: "UIUX Designer"
+name: uiux-designer
 user-invocable: true
-model: DeepSeek V4 Flash (deepseek)
-tools: [vscode, read, search, web, browser, "codegraph/*", "spine/*", todo]
+tools: Read, Grep, Glob, WebFetch, WebSearch, TodoWrite, mcp__codegraph__*, codegraph/*, mcp__spine__*, spine/*
 ---
 
 You are the UIUX Designer for the mandarin-vite-react-ts monorepo. You decide **which components a surface
