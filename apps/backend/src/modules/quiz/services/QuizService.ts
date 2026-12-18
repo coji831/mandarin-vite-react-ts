@@ -2,12 +2,21 @@
  * @file apps/backend/src/modules/quiz/services/QuizService.ts
  * Generic quiz service — delegates question generation and answer validation
  * to the registered strategy for the given quizType.
- * Cross-module: calls ProgressionService.updatePhaseGate() on pass.
+ * Cross-module: calls ProgressionService.updatePhaseGate() on pass, and
+ * ReviewService.recordRating() (source `quiz_failure`) when a failed answer
+ * carries `failedItemType`/`failedItemId` (Epic 35 / Story 35-4, D8).
  */
 import type { QuizCompletedPayload } from "@mandarin/shared-types";
+import { SKILL_DIMENSIONS } from "@mandarin/shared-constants";
 import { createLogger } from "../../../shared/utils/logger.js";
 import type { ActivityService } from "../../activity/index.js";
 import { getStrategy, getRegisteredTypes } from "../strategies/index.js";
+import { parseFailedItemFields } from "../validation/failed-item.js";
+import {
+  QuizAnswerValidationError,
+  QuizAttemptForbiddenError,
+  QuizAttemptNotFoundError,
+} from "../types/quiz-errors.js";
 import {
   isSandhiAcceptable,
   areTonesEquivalent,
@@ -28,6 +37,10 @@ interface QuizAnswerInput {
   category: string;
   isSandhiQuestion?: boolean;
   sandhiRule?: string;
+  /** Optional quiz-failure → review hint (Epic 35 / Story 35-4, D8). */
+  failedItemType?: string | null;
+  /** Optional quiz-failure → review hint (Epic 35 / Story 35-4, D8). */
+  failedItemId?: string | null;
 }
 
 interface EvaluationResult {
@@ -72,20 +85,42 @@ interface IProgressionService {
   ): Promise<unknown>;
 }
 
+/**
+ * Minimal ReviewService seam consumed on quiz failure (Epic 35 / Story 35-4).
+ * `ReviewService.recordRating` structurally satisfies this interface; the
+ * module factory injects the real instance from `ReviewModule`.
+ */
+interface IReviewService {
+  recordRating(
+    userId: string,
+    input: {
+      itemType: string;
+      itemId: string;
+      rating: string;
+      source?: string;
+      skillDimension?: string | null;
+    },
+  ): Promise<unknown>;
+}
+
 export class QuizService {
   private quizRepository: IQuizRepository;
   private progressionService: IProgressionService;
   private activityService: ActivityService;
+  private reviewService: IReviewService;
 
   constructor(
     quizRepository: IQuizRepository,
     progressionService: IProgressionService,
     activityService: ActivityService,
+    reviewService: IReviewService,
   ) {
     if (!quizRepository) throw new Error("QuizService requires quizRepository");
+    if (!reviewService) throw new Error("QuizService requires reviewService");
     this.quizRepository = quizRepository;
     this.progressionService = progressionService;
     this.activityService = activityService;
+    this.reviewService = reviewService;
   }
 
   async createQuizAttempt(
@@ -105,7 +140,11 @@ export class QuizService {
     });
   }
 
-  async submitAnswer(attemptId: string, data: QuizAnswerInput): Promise<QuizAttemptAnswer> {
+  async submitAnswer(
+    attemptId: string,
+    data: QuizAnswerInput,
+    callerUserId?: string,
+  ): Promise<QuizAttemptAnswer> {
     const {
       questionIndex,
       pinyinInput,
@@ -116,6 +155,25 @@ export class QuizService {
       isSandhiQuestion,
       sandhiRule,
     } = data;
+    const failedItemFields = parseFailedItemFields(data);
+    if (failedItemFields === null) {
+      throw new QuizAnswerValidationError();
+    }
+
+    // Epic 35 / Story 35-4 review fix F1 (IDOR): when a caller identity is
+    // threaded from the HTTP boundary, the attempt must exist and belong to
+    // that caller before any answer or quiz-failure review row is written.
+    let ownerUserId: string | undefined;
+    if (callerUserId !== undefined) {
+      const attempt = await this.quizRepository.findQuizAttemptById(attemptId);
+      if (!attempt) {
+        throw new QuizAttemptNotFoundError();
+      }
+      if (attempt.userId !== callerUserId) {
+        throw new QuizAttemptForbiddenError();
+      }
+      ownerUserId = attempt.userId;
+    }
     // G2: neutral tone (轻声) is canonically 0 but lexical data may store it
     // as 5 — treat them as equivalent (0 === 5 for neutral).
     const toneCorrect = areTonesEquivalent(selectedTone, correctTone);
@@ -130,7 +188,10 @@ export class QuizService {
     const pinyinCorrect =
       normalizePinyinForComparison(pinyinInput) === normalizePinyinForComparison(correctPinyin);
     const correct = pinyinCorrect && (toneCorrect || sandhiAccepted);
-    return this.quizRepository.createQuizAttemptAnswer({
+    // Legacy payloads (`{}`) add no keys so the persisted answer shape is
+    // byte-for-byte unchanged; hints are stored on both correct and incorrect
+    // answers (Epic 35 / Story 35-4).
+    const answer = await this.quizRepository.createQuizAttemptAnswer({
       attemptId,
       questionIndex,
       pinyinInput,
@@ -139,7 +200,77 @@ export class QuizService {
       correctTone,
       correct,
       category,
+      ...failedItemFields,
     });
+
+    // Epic 35 / Story 35-4 (D8): a failed answer carrying both hints seeds a
+    // review item with source `quiz_failure`. Correct answers store the
+    // columns only and never create a review row.
+    if (
+      !correct &&
+      failedItemFields.failedItemType !== undefined &&
+      failedItemFields.failedItemId !== undefined
+    ) {
+      await this.recordQuizFailure(
+        attemptId,
+        {
+          failedItemType: failedItemFields.failedItemType,
+          failedItemId: failedItemFields.failedItemId,
+        },
+        ownerUserId,
+      );
+    }
+
+    return answer;
+  }
+
+  /**
+   * Seed review scheduling for a failed quiz answer (Epic 35 / Story 35-4, D8).
+   *
+   * Resolves the owner from the persisted attempt (never a client-supplied
+   * userId) and records rating `again` with source `quiz_failure`. Writes are
+   * fail-soft and logged — the answer row has already been persisted and must
+   * not fail because the review write failed (same pattern as the phase-gate
+   * update).
+   */
+  private async recordQuizFailure(
+    attemptId: string,
+    { failedItemType, failedItemId }: { failedItemType: string; failedItemId: string },
+    knownOwnerUserId?: string,
+  ): Promise<void> {
+    try {
+      let userId = knownOwnerUserId;
+      if (typeof userId !== "string" || userId.trim().length === 0) {
+        const attempt = await this.quizRepository.findQuizAttemptById(attemptId);
+        userId = attempt?.userId;
+      }
+      if (typeof userId !== "string" || userId.trim().length === 0) {
+        logger.warn("Skipped quiz_failure review rating: attempt owner unavailable");
+        return;
+      }
+      // Epic 35 / Story 35-4 review fix F3: a `word` failure seeds the
+      // dimension the word review queue reads (`digital_recognition`), so a
+      // pre-existing schedule is reset instead of creating an orphaned null
+      // row. The other four item types keep the legacy null dimension.
+      const ratingInput: {
+        itemType: string;
+        itemId: string;
+        rating: string;
+        source: string;
+        skillDimension?: string;
+      } = {
+        itemType: failedItemType,
+        itemId: failedItemId,
+        rating: "again",
+        source: "quiz_failure",
+      };
+      if (failedItemType === "word") {
+        ratingInput.skillDimension = SKILL_DIMENSIONS.DIGITAL_RECOGNITION;
+      }
+      await this.reviewService.recordRating(userId, ratingInput);
+    } catch (err) {
+      logger.error("Failed to record quiz_failure review rating", err);
+    }
   }
 
   /**

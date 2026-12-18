@@ -32,6 +32,7 @@ describe("QuizService", () => {
   let mockRepository: any;
   let mockProgressionService: any;
   let mockActivityService: any;
+  let mockReviewService: any;
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -54,7 +55,16 @@ describe("QuizService", () => {
       record: vi.fn(),
     };
 
-    quizService = new QuizService(mockRepository, mockProgressionService, mockActivityService);
+    mockReviewService = {
+      recordRating: vi.fn().mockResolvedValue({}),
+    };
+
+    quizService = new QuizService(
+      mockRepository,
+      mockProgressionService,
+      mockActivityService,
+      mockReviewService,
+    );
   });
 
   describe("submitAnswer grading", () => {

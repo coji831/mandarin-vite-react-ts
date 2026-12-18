@@ -378,6 +378,11 @@ model QuizAttemptAnswer {
   correctTone   Int
   correct       Boolean
   category      String
+  // Epic 35 / Story 35-4 (D8): optional quiz-failure → review hints. A
+  // canonical `SRS_ITEM_TYPES` member + item id persisted from the answer
+  // payload; nullable so legacy clients keep writing NULL.
+  failedItemType String?
+  failedItemId   String?
 
   attempt QuizAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
 

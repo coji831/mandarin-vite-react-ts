@@ -677,6 +677,55 @@ describe("ReviewService - review_rating activity event (Epic 32 / Story 32-5)", 
     expect(event.payload).not.toHaveProperty("createdAt");
     expect(event.payload).not.toHaveProperty("timestamp");
   });
+
+  it("accepts source 'quiz_failure' and writes it to the SRS row + review_rating payload (Story 35-4)", async () => {
+    await reviewService.recordRating("user123", {
+      itemType: "word",
+      itemId: "w_00001",
+      rating: "again",
+      source: "quiz_failure",
+    });
+
+    expect(mockReviewRepository.upsert).toHaveBeenCalledWith(
+      "user123",
+      "word",
+      "w_00001",
+      expect.objectContaining({
+        source: "quiz_failure",
+        studyCount: 1,
+        correctCount: 0,
+        intervalDays: 1,
+      }),
+      null,
+      undefined,
+    );
+    const [userId, event] = mockActivityService.record.mock.calls[0];
+    expect(userId).toBe("user123");
+    expect(event).toEqual({
+      type: "review_rating",
+      payload: {
+        itemType: "word",
+        itemId: "w_00001",
+        rating: "again",
+        source: "quiz_failure",
+      },
+    });
+  });
+
+  it("rejects an unknown source before touching the repository", async () => {
+    await expect(
+      reviewService.recordRating("user123", {
+        itemType: "word",
+        itemId: "w_00001",
+        rating: "good",
+        source: "manual",
+      }),
+    ).rejects.toThrow(/source must be one of/);
+
+    expect(mockReviewRepository.findByUserAndItem).not.toHaveBeenCalled();
+    expect(mockReviewRepository.upsert).not.toHaveBeenCalled();
+    expect(mockActivityService.record).not.toHaveBeenCalled();
+  });
 });
 
 describe("ReviewService - audio_spoken mastery accounting (Epic 35 / Story 35-2)", () => {

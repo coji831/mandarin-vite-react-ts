@@ -3,7 +3,12 @@
  * Phase 1 Gate Quiz — API types
  *
  * Defines request/response shapes for the quiz backend API.
+ *
+ * Story 35-4: `ApiQuestion` carries the optional quiz-failure → review hints
+ * (`failedItemType`/`failedItemId`) the backend may attach to a question.
  */
+
+import type { QuizFailedItemType } from "./engine";
 
 /** Request body for fetching quiz questions */
 export type QuizGenerateRequest = {
@@ -30,6 +35,10 @@ export type ApiQuestion = {
   correctOptionId?: string;
   /** IME-simulator: the expected Hanzi glyph. */
   correctGlyph?: string;
+  /** Quiz-failure → review hint (Epic 35 / Story 35-4, D8): canonical `SRS_ITEM_TYPES` member. */
+  failedItemType?: QuizFailedItemType | null;
+  /** Quiz-failure → review hint (Epic 35 / Story 35-4, D8): item id paired with `failedItemType`. */
+  failedItemId?: string | null;
 };
 
 /** Response from the quiz generation endpoint */

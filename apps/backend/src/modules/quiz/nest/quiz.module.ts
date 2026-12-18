@@ -4,12 +4,15 @@
  * Progression Port).
  *
  * Wires `QuizService` (constructor-injected with `QuizRepository` +
- * `ProgressionService` + `ActivityService`) and `SandhiDrillService` (own
- * controller) via `useFactory` providers. `AiModule` supplies the shared
- * `AI_GATEWAY` / `AI_QUOTA` contracts for the feedback route (Epic 34 / Story
- * 34-6); `GuardsModule` the calibrated `OptionalAuthGuard`/`RequireAuthGuard`;
- * `ActivityModule` is imported so `ActivityService` is injected for
- * `quiz_completed` activity-event emission (Story 32-5).
+ * `ProgressionService` + `ActivityService` + `ReviewService`) and
+ * `SandhiDrillService` (own controller) via `useFactory` providers. `AiModule`
+ * supplies the shared `AI_GATEWAY` / `AI_QUOTA` contracts for the feedback
+ * route (Epic 34 / Story 34-6); `GuardsModule` the calibrated
+ * `OptionalAuthGuard`/`RequireAuthGuard`; `ActivityModule` is imported so
+ * `ActivityService` is injected for `quiz_completed` activity-event emission
+ * (Story 32-5); `ReviewModule` supplies `ReviewService` for the quiz-failure →
+ * review seeding (Epic 35 / Story 35-4, D8 — no cycle: `ReviewModule` does not
+ * import `QuizModule`, so a plain module import + factory inject suffices).
  *
  * CIRCULAR-DI (24-13 ADR): `ProgressionService` is built WITHOUT `QuizService`
  * and re-injected once by `ProgressionQuizBridge.onModuleInit`; this module
@@ -30,6 +33,8 @@ import { ProgressionService } from "../../progression/services/ProgressionServic
 import { GuardsModule } from "../../../nest/guards/guards.module.js";
 import { ActivityModule } from "../../activity/nest/activity.module.js";
 import { ActivityService } from "../../activity/index.js";
+import { ReviewModule } from "../../review/nest/review.module.js";
+import { ReviewService } from "../../review/index.js";
 import { AiModule } from "../../ai/index.js";
 // Real (non-type) import required — `forwardRef(() => ProgressionModule)` reads
 // the class at callback time. ESM hoisting makes the module-level circular
@@ -37,7 +42,13 @@ import { AiModule } from "../../ai/index.js";
 import { ProgressionModule } from "../../progression/nest/progression.module.js";
 
 @Module({
-  imports: [GuardsModule, AiModule, forwardRef(() => ProgressionModule), ActivityModule],
+  imports: [
+    GuardsModule,
+    AiModule,
+    forwardRef(() => ProgressionModule),
+    ActivityModule,
+    ReviewModule,
+  ],
   controllers: [QuizNestController, SandhiDrillNestController],
   providers: [
     { provide: QuizRepository, useFactory: () => new QuizRepository() },
@@ -52,8 +63,14 @@ import { ProgressionModule } from "../../progression/nest/progression.module.js"
         quizRepository: QuizRepository,
         progressionService: ProgressionService,
         activityService: ActivityService,
-      ) => new QuizService(quizRepository, progressionService, activityService),
-      inject: [QuizRepository, forwardRef(() => ProgressionService) as never, ActivityService],
+        reviewService: ReviewService,
+      ) => new QuizService(quizRepository, progressionService, activityService, reviewService),
+      inject: [
+        QuizRepository,
+        forwardRef(() => ProgressionService) as never,
+        ActivityService,
+        ReviewService,
+      ],
     },
     { provide: SandhiDrillService, useFactory: () => new SandhiDrillService() },
   ],

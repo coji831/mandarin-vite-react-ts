@@ -4,6 +4,9 @@
  *
  * Defines the QuizStrategy interface and related types used by
  * the strategy-based quiz engine to support multiple quiz modes.
+ *
+ * Story 35-4: `QuizQuestion` carries the optional quiz-failure → review hints
+ * (`failedItemType`/`failedItemId`) a question may ship with.
  */
 
 /** Supported quiz strategy types */
@@ -29,6 +32,25 @@ export interface QuizOption {
   meaning: string;
   id: string;
 }
+
+/**
+ * Canonical `SRS_ITEM_TYPES` members a quiz question may carry as a
+ * quiz-failure → review hint (Epic 35 / Story 35-4, D8).
+ *
+ * Declared as a closed tuple so `QuizFailedItemType` is a literal union, and
+ * kept in step with `@mandarin/shared-constants` `SRS_ITEM_TYPES` (the wire
+ * validator's closed set) by `types/__tests__/engine.test.ts`.
+ */
+export const QUIZ_FAILED_ITEM_TYPES = [
+  "pinyin-syllable",
+  "tone-syllable",
+  "radical",
+  "character-radical",
+  "word",
+] as const;
+
+/** A canonical `SRS_ITEM_TYPES` member carried as a quiz-failure hint. */
+export type QuizFailedItemType = (typeof QUIZ_FAILED_ITEM_TYPES)[number];
 
 /** A single question within a strategy-based quiz session */
 export interface QuizQuestion {
@@ -90,6 +112,16 @@ export interface QuizQuestion {
   /** tone-judgment: the sandhi rule that applies, when one does. */
   ruleId?: string | null;
   ruleTitle?: string | null;
+
+  // ── Epic 35 quiz-failure → review hints (Story 35-4, D8) — flat optional wire fields ──
+  /**
+   * Canonical `SRS_ITEM_TYPES` member to seed a review item with when this
+   * question is answered incorrectly. Absent on questions that carry no hint;
+   * `quizService.submitAnswer` then omits both hint fields from the body.
+   */
+  failedItemType?: QuizFailedItemType | null;
+  /** Item id paired with `failedItemType` (all-or-neither on the wire). */
+  failedItemId?: string | null;
 }
 
 /** One segment of a cloze sentence (Epic 26 §26.3.2). */
