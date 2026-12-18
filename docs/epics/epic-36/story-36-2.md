@@ -1,13 +1,13 @@
 ---
 purpose: "Story 36-2 — rating route: subset 422, fast_casual 403, handwriting dimension write"
-status: planned
+status: completed
 last-verified: 2026-12-19
 type: story
 ---
 
 # Story 36-2: Handwriting Rating Route
 
-**Status:** planned
+**Status:** completed
 
 ## Requirement
 
@@ -18,10 +18,10 @@ Non-subset characters and the `fast_casual` track are rejected by the API, not o
 
 ### Acceptance criteria
 
-- [ ] `POST /v1/study/handwriting/rate` with a non-subset character returns 422 `INVALID_SYLLABUS_OR_SUBSET` (API test).
-- [ ] With `track = fast_casual` returns 403 `HANDWRITING_SUPPRESSED` (API test).
-- [ ] A subset character or a word whose characters are all in the subset writes `skillDimension: "handwriting"` and no other dimension (service test).
-- [ ] The route is wrapped with `RequireToneGateGuard` (BM-3, recommended default) (guard test).
+- [x] `POST /v1/study/handwriting/rate` with a non-subset character returns 422 `INVALID_SYLLABUS_OR_SUBSET` (API test).
+- [x] With `track = fast_casual` returns 403 `HANDWRITING_SUPPRESSED` (API test).
+- [x] A subset character or a word whose characters are all in the subset writes `skillDimension: "handwriting"` and no other dimension (service test).
+- [x] The route is wrapped with `RequireToneGateGuard` (BM-3, recommended default) (guard test).
 
 ### Rules
 
@@ -30,11 +30,12 @@ Non-subset characters and the `fast_casual` track are rejected by the API, not o
 
 ## Verification
 
-| Command                | Result |
-| ---------------------- | ------ |
-| `npm run test:backend` | pending |
+| Command                                                 | Result |
+| ------------------------------------------------------- | ------ |
+| `npm run typecheck`                                     | pass   |
+| `npx vitest run` (apps/backend, 189 files / 1995 tests) | pass   |
 
 ## Status
 
-- Commits: pending
+- Commits: feat(epic-36): handwriting rating route
 - Not done / limitations: none
