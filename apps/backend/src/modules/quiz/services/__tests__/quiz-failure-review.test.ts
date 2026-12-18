@@ -286,6 +286,72 @@ describe("QuizService — quiz-failure → review hints (Epic 35 / Story 35-4)",
     expect(mockReviewService.recordRating).not.toHaveBeenCalled();
   });
 
+  describe("completeQuizAttempt ownership (Story 35-11 review fix r3)", () => {
+    it("rejects a foreign caller before completing or touching the phase gate", async () => {
+      mockRepository.findQuizAttemptById.mockResolvedValue({
+        id: "att-1",
+        userId: "user-1",
+        quizType: "comprehension",
+        phase: 3,
+      });
+
+      await expect(
+        quizService.completeQuizAttempt("att-1", undefined, "another-user"),
+      ).rejects.toBeInstanceOf(QuizAttemptForbiddenError);
+
+      expect(mockRepository.findQuizAttemptAnswers).not.toHaveBeenCalled();
+      expect(mockRepository.completeQuizAttempt).not.toHaveBeenCalled();
+      expect(mockProgressionService.updatePhaseGate).not.toHaveBeenCalled();
+    });
+
+    it("rejects a missing attempt for an authenticated caller with QuizAttemptNotFoundError", async () => {
+      mockRepository.findQuizAttemptById.mockResolvedValue(null);
+
+      await expect(
+        quizService.completeQuizAttempt("missing-att", undefined, "user-1"),
+      ).rejects.toBeInstanceOf(QuizAttemptNotFoundError);
+
+      expect(mockRepository.completeQuizAttempt).not.toHaveBeenCalled();
+      expect(mockProgressionService.updatePhaseGate).not.toHaveBeenCalled();
+    });
+
+    it("completes the attempt when the caller owns it", async () => {
+      mockRepository.findQuizAttemptById.mockResolvedValue({
+        id: "att-1",
+        userId: "user-1",
+        quizType: "audio-to-pinyin-tone",
+        phase: 1,
+      });
+      mockRepository.findQuizAttemptAnswers.mockResolvedValue([
+        { id: "a0", questionIndex: 0, correct: true, category: "pinyin" },
+      ]);
+      mockRepository.completeQuizAttempt.mockResolvedValue({ id: "att-1" });
+
+      const result = await quizService.completeQuizAttempt("att-1", 1200, "user-1");
+
+      expect(result.passed).toBe(true);
+      expect(mockRepository.completeQuizAttempt).toHaveBeenCalledTimes(1);
+    });
+
+    it("keeps the legacy no-caller path (direct service call) completing the attempt", async () => {
+      mockRepository.findQuizAttemptById.mockResolvedValue({
+        id: "att-1",
+        userId: "user-1",
+        quizType: "audio-to-pinyin-tone",
+        phase: 1,
+      });
+      mockRepository.findQuizAttemptAnswers.mockResolvedValue([
+        { id: "a0", questionIndex: 0, correct: true, category: "pinyin" },
+      ]);
+      mockRepository.completeQuizAttempt.mockResolvedValue({ id: "att-1" });
+
+      const result = await quizService.completeQuizAttempt("att-1");
+
+      expect(result.passed).toBe(true);
+      expect(mockRepository.completeQuizAttempt).toHaveBeenCalledTimes(1);
+    });
+  });
+
   it("failed answer without hints records no review rating", async () => {
     await quizService.submitAnswer("att-1", BASE_ANSWER);
 

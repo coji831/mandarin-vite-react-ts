@@ -1209,6 +1209,51 @@ describe.skipIf(!db.available)(
         expectParity4xx(res, 404, "NOT_FOUND", "Failed to find quiz attempt");
       });
 
+      it("user B cannot complete user A's attempt or advance a phase gate (Story 35-11 r3 IDOR)", async () => {
+        const attemptId = await createAttempt();
+
+        // User A submits one correct answer so a completion WOULD pass and
+        // write the phase gate if the ownership guard were missing.
+        const answerRes = await request(nestServer)
+          .post(`/api/v1/quiz/attempts/${attemptId}/answers`)
+          .set("X-Forwarded-For", nextIp())
+          .set("Authorization", `Bearer ${tokenA}`)
+          .send({
+            questionIndex: 0,
+            pinyinInput: "ba",
+            selectedTone: 1,
+            correctPinyin: "ba",
+            correctTone: 1,
+            category: "pinyin",
+          });
+        expect(answerRes.status).toBe(200);
+
+        const gateBBefore = await prisma.phaseGate.findUnique({ where: { userId: userIdB! } });
+
+        const res = await putBoth(
+          `/api/v1/quiz/attempts/${attemptId}/complete`,
+          {},
+          `Bearer ${tokenB}`,
+        );
+        expectParity4xx(res, 403, "FORBIDDEN", "Failed to access quiz attempt");
+
+        const stored = await prisma.quizAttempt.findUnique({ where: { id: attemptId } });
+        expect(stored?.completedAt).toBeNull();
+        expect(stored?.passed).toBe(false);
+
+        const gateBAfter = await prisma.phaseGate.findUnique({ where: { userId: userIdB! } });
+        expect(gateBAfter).toEqual(gateBBefore);
+      });
+
+      it("completing a missing attempt → 404 NOT_FOUND (Story 35-11 r3)", async () => {
+        const res = await putBoth(
+          "/api/v1/quiz/attempts/00000000-0000-0000-0000-000000000000/complete",
+          {},
+          `Bearer ${tokenA}`,
+        );
+        expectParity4xx(res, 404, "NOT_FOUND", "Failed to find quiz attempt");
+      });
+
       it("correct answer with hints stores the columns only and creates no review item", async () => {
         const attemptId = await createAttempt();
         const hintItemId = `w_correct_${crypto.randomBytes(4).toString("hex")}`;

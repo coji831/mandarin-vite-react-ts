@@ -4,6 +4,7 @@
  */
 import { prisma } from "../../../shared/infrastructure/database/client.js";
 import type { QuizAttempt, QuizAttemptAnswer, Prisma } from "@prisma/client";
+import type { ComprehensionPassage } from "../types/index.js";
 
 export class QuizRepository {
   async createQuizAttempt({
@@ -69,5 +70,22 @@ export class QuizRepository {
       where: { userId, quizType },
       orderBy: { createdAt: "desc" },
     });
+  }
+
+  /**
+   * Load the passage behind a comprehension quiz attempt (Epic 35 / Story
+   * 35-11) so the service can re-derive the server-generated questions and
+   * grade a typed answer against the strategy's `acceptedAnswers`.
+   */
+  async findPassageById(id: string): Promise<ComprehensionPassage | null> {
+    const row = await prisma.passage.findUnique({
+      where: { id },
+      select: { id: true, content: true },
+    });
+    if (!row) return null;
+    return {
+      id: row.id,
+      content: row.content as ComprehensionPassage["content"],
+    };
   }
 }

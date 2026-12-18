@@ -371,12 +371,13 @@ const OPTIONAL_USER_ID_SIGNATURES: OptionalUserIdRow[] = [
     evidence: "prisma.character.findMany({",
   },
   {
-    // No query at all: the generator's only input is the passage record.
-    declaresAt: "src/modules/quiz/strategies/ComprehensionQuizStrategy.ts:274",
+    // No user query: the generator's only input is the passage record (the
+    // userId parameter is dead, never read).
+    declaresAt: "src/modules/quiz/strategies/ComprehensionQuizStrategy.ts:404",
     declares: "userId?: string",
     disposition:
-      "guest-safe-no-user-scope:src/modules/quiz/strategies/ComprehensionQuizStrategy.ts:281",
-    evidence: "const content = passage.content as PassageContent;",
+      "guest-safe-no-user-scope:src/modules/quiz/strategies/ComprehensionQuizStrategy.ts:411",
+    evidence: "const sentences = (passage.content?.sentences ?? []).filter(",
   },
   {
     // Epic 26 practice formats (AC4). Each generator reads SHARED corpus content
@@ -413,7 +414,7 @@ const OPTIONAL_USER_ID_SIGNATURES: OptionalUserIdRow[] = [
     // dispatch site, which passes NO identity (`generateQuestions(/*userId*/)`).
     declaresAt: "src/modules/quiz/types/quiz.ts:15",
     declares: "userId?: string",
-    disposition: "guest-safe-no-user-scope:src/modules/quiz/services/QuizService.ts:443",
+    disposition: "guest-safe-no-user-scope:src/modules/quiz/services/QuizService.ts:588",
     evidence: "await strategy.generateQuestions(/*userId*/);",
   },
 ];
