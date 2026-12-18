@@ -1,6 +1,7 @@
 /**
  * @file services/goalRouterService.ts
- * @description Goal-router decision API service (Epic 30 / Stories 30-3, 30-4).
+ * @description Goal-router decision and preview API service (Epic 30 / Stories
+ * 30-3, 30-4; Epic 35 / Story 35-14).
  *
  * Registered commit path: `POST /v1/goal-router/decisions` (RequireAuthGuard,
  * route constant `ROUTE_PATTERNS.goalRouterDecisions`). The service sends only
@@ -8,13 +9,24 @@
  * authoritative decision. Guests never call this service from a guest commit;
  * the sign-in handoff calls `persistGuestGoalChoice`, which uses the same
  * submit and clears the device-local key only after a successful response.
+ *
+ * Read-only preview path: `GET /v1/goal-router/preview` (public, route
+ * constant `ROUTE_PATTERNS.goalRouterPreview`). Returns
+ * `LoopPreviewResponse { standardHsk, fastCasual }`; it never commits and
+ * never writes learner state. This is the ONLY goal-router module that calls
+ * `apiClient`.
  */
 import {
   DEFAULT_GOAL_ROUTER_SYLLABUS,
   GOAL_OBJECTIVES,
   ROUTE_PATTERNS,
 } from "@mandarin/shared-constants";
-import type { GoalAnswers, GoalDecisionResponse } from "@mandarin/shared-types";
+import type {
+  GoalAnswers,
+  GoalDecisionResponse,
+  LoopPreviewResponse,
+} from "@mandarin/shared-types";
+import { API_CONFIG } from "config";
 import { apiClient } from "shared/api";
 import type { GuestGoalChoice } from "../types";
 import { clearGuestGoalChoice } from "./goalRouterStorage";
@@ -62,4 +74,24 @@ export async function persistGuestGoalChoice(
   const response = await submitGoalDecision(choice.answers);
   clearGuestGoalChoice();
   return response;
+}
+
+/**
+ * Fetch the read-only loop previews (`GET /v1/goal-router/preview`).
+ *
+ * Public, read-only: guests may read it and it never writes (`PhaseGate.track`
+ * and `LearnerTrackHistory` stay untouched). The server returns a null slot
+ * when a provider is not built yet — the caller renders an honest `Empty`
+ * rather than inventing a sample.
+ *
+ * Fail-fast: short sync timeout and no automatic network-error retry so the
+ * preview step surfaces its error Alert promptly (same pattern as
+ * `studyQueueService`).
+ */
+export async function fetchLoopPreviews(): Promise<LoopPreviewResponse> {
+  const response = await apiClient.get<LoopPreviewResponse>(ROUTE_PATTERNS.goalRouterPreview, {
+    timeout: API_CONFIG.timeouts.sync,
+    _skipRetry: true,
+  });
+  return response.data;
 }
