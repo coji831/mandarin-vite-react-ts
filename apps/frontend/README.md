@@ -28,11 +28,11 @@ Interactive pinyin system guide with clickable initials/finals grid (21 initials
 
 ### Review
 
-SRS flip-card practice for pinyin syllables and tone identification. Strategy-driven flow with interval-doubling spaced repetition. Supports source filtering (due, recent, all) and content type selection (pinyin, tone-syllable).
+SRS flip-card practice for the five `SRS_ITEM_TYPES` (`pinyin-syllable`, `tone-syllable`, `radical`, `character-radical`, `word`) — the `word` type reuses the pinyin step. Strategy-driven flow with interval-doubling spaced repetition. Supports source filtering (due, recent, all); the `ReviewPicker` lives on the `ReviewPage` overview entry only. Standard HSK surfaces show the `WRITING_SUBSET_COPY` line (entry + `ReviewComplete`).
 
 ### Quiz
 
-Strategy-pattern practice engine with seven registered formats: `audio-to-pinyin-tone` (Phase 1 gate), `tone-judgment` (Phase 1, written sandhi — no audio), `ime-simulator` + `radical-gate` (Phase 2 gate), `listening-dictation` (Phase 2), and `cloze` + `sentence-building` (Phase 3). One exhaustive `QUESTION_VIEWS` map dispatches every format, so a new format cannot ship without its surface. Each session is ten questions, ends in a shared `CompletionSlot` holding exactly one position-locked primary action, and announces its verdicts through one session-level status region. Guests are scored locally and write no server row.
+Strategy-pattern practice engine with eight registered formats: `audio-to-pinyin-tone` (Phase 1 gate), `tone-judgment` (Phase 1, written sandhi — no audio), `ime-simulator` + `radical-gate` (Phase 2 gate), `listening-dictation` (Phase 2), `cloze` + `sentence-building` (Phase 3), and `comprehension` (Phase 3, `ComprehensionQuestionView` — typed answer graded server-side, multiple-choice choice branch). One exhaustive `QUESTION_VIEWS` map dispatches every format, so a new format cannot ship without its surface. Session length comes from the backend config — ten questions for `audio-to-pinyin-tone` and `radical-gate`, 25 for `ime-simulator`, and five for `tone-judgment`, `listening-dictation`, `cloze`, `sentence-building`, and `comprehension`. Each session ends in a shared `CompletionSlot` holding exactly one position-locked primary action, and announces its verdicts through one session-level status region. Guests are scored locally and write no server row.
 
 ### Auth
 
@@ -44,7 +44,7 @@ Character detail panel with identity card, mnemonics, radicals, readings, common
 
 ### Dashboard
 
-Learning statistics and activity overview — `DashboardWelcome` hero plus `DashboardSections` (activity overview, stats), with a `DashboardGuest` variant for logged-out visitors.
+Learning statistics and activity overview — `DashboardWelcome` hero plus `DashboardSections` (activity overview, stats), with a `DashboardGuest` variant for logged-out visitors. `DailyPlanStrip` (mounted in `DashboardSections`, `useDailyPlan` → `GET /v1/study/queue`) shows today's banded Standard HSK plan with loading/empty/gated/error/degraded states and is hidden for guests and `fast_casual`.
 
 ### Lexical Hub
 
@@ -72,7 +72,7 @@ Graded readers — passage browsing/reading, reading sessions, bookmarks, and in
 
 ### Goal Router
 
-Goal-based track router wizard at `/learn/goal-router` — four steps (`Step N of 4`: objective, timeline, handwriting tolerance, preview/confirm) with an explicit "not sure" option and a certification-gated syllabus line. The shared decision matrix is display/prefill only; registered learners commit through `POST /v1/goal-router/decisions`, guests save to `localStorage` (`pinyinpal.goalRouter.v1`) with a sign-in handoff. The preview step renders an honest `EmptyState` in M1 (no fabricated sample). No route guard; links to `/learn/tone-gate` when the server reports the gate unpassed (link-only).
+Goal-based track router wizard at `/learn/goal-router` — four steps (`Step N of 4`: objective, timeline, handwriting tolerance, preview/confirm) with an explicit "not sure" option and a certification-gated syllabus line. The shared decision matrix is display/prefill only; registered learners commit through `POST /v1/goal-router/decisions`, guests save to `localStorage` (`pinyinpal.goalRouter.v1`) with a sign-in handoff. The preview step consumes `GET /v1/goal-router/preview` (`useLoopPreviews` + `goalRouterService.fetchLoopPreviews`): the real deterministic `standard_hsk` loop card renders, and the `fast_casual` null slot shows an honest per-slot `Empty` until the Epic 38 adapter; preview issues no decision POST and no storage write. No route guard; links to `/learn/tone-gate` when the server reports the gate unpassed (link-only).
 
 ### Tone Gate
 

@@ -1,17 +1,17 @@
 ---
 purpose: "Backend API reference — 7 domains (auth, health, caching, TTS, AI feedback, errors, env)"
 status: active
-last-verified: 2026-12-17
+last-verified: 2026-12-18
 type: guide
 ---
 
 # Backend API Specification
 
-**Last Updated:** December 17, 2026
+**Last Updated:** December 18, 2026
 
 API reference for the NestJS backend server, covering the following domains. Each domain has its own specification file.
 
-> ⚠️ **Scope note:** This reference covers the 7 operational domains listed below (auth, health, caching, TTS, AI feedback, error format, environment). The modulith has **21 modules** (activity, ai, audio, auth, characters, chengyu, foundations, goal-router, grammar, health, mnemonics, observability, phonetic-clusters, progression, quiz, radicals, readers, review, speech-scoring, tone-gate, words — pinyin lives under foundations). The machine-readable API surface — **64 route paths** in the OpenAPI spec at [`src/shared/docs/openapi.yaml`](../../src/shared/docs/openapi.yaml), including the tone-gate routes `GET /v1/tone-gate/drills` (public), `GET /v1/tone-gate/status` (`OptionalAuthGuard`) and `POST /v1/tone-gate/attempts` (`OptionalAuthGuard`, multipart; gate scoring orchestrator), declared in `ROUTE_PATTERNS` and implemented in `apps/backend/src/modules/tone-gate/`, the scoring route `POST /v1/speaking/attempts` (`OptionalAuthGuard`, multipart; implemented in `apps/backend/src/modules/speech-scoring/`), the goal-router route `POST /v1/goal-router/decisions` (`RequireAuthGuard`), declared in `ROUTE_PATTERNS` and implemented in `apps/backend/src/modules/goal-router/`, and the bearer-guarded AI cost snapshot `GET /v1/ai/cost` (`MetricsTokenGuard`, same `METRICS_TOKEN` semantics as `/v1/metrics`; implemented in `apps/backend/src/modules/ai/`) — is captured there. Module-specific endpoint details live there (plus the per-module epic/feature docs); the domain files here document the cross-cutting operational concerns.
+> ⚠️ **Scope note:** This reference covers the 7 operational domains listed below (auth, health, caching, TTS, AI feedback, error format, environment). The modulith has **22 modules** (activity, ai, audio, auth, characters, chengyu, foundations, goal-router, grammar, health, mnemonics, observability, phonetic-clusters, progression, quiz, radicals, readers, review, speech-scoring, study, tone-gate, words — pinyin lives under foundations). The machine-readable API surface — **66 route paths** in the OpenAPI spec at [`src/shared/docs/openapi.yaml`](../../src/shared/docs/openapi.yaml), including the tone-gate routes `GET /v1/tone-gate/drills` (public), `GET /v1/tone-gate/status` (`OptionalAuthGuard`) and `POST /v1/tone-gate/attempts` (`OptionalAuthGuard`, multipart; gate scoring orchestrator), declared in `ROUTE_PATTERNS` and implemented in `apps/backend/src/modules/tone-gate/`, the scoring route `POST /v1/speaking/attempts` (`OptionalAuthGuard`, multipart; implemented in `apps/backend/src/modules/speech-scoring/`), the goal-router routes `POST /v1/goal-router/decisions` (`RequireAuthGuard`) and public read-only `GET /v1/goal-router/preview`, declared in `ROUTE_PATTERNS` and implemented in `apps/backend/src/modules/goal-router/`, the study-queue route `GET /v1/study/queue` (`OptionalAuthGuard, RequireToneGateGuard`, implemented in `apps/backend/src/modules/study/`), and the bearer-guarded AI cost snapshot `GET /v1/ai/cost` (`MetricsTokenGuard`, same `METRICS_TOKEN` semantics as `/v1/metrics`; implemented in `apps/backend/src/modules/ai/`) — is captured there. Module-specific endpoint details live there (plus the per-module epic/feature docs); the domain files here document the cross-cutting operational concerns.
 
 ## Domain Index
 

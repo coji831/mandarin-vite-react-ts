@@ -1,14 +1,14 @@
 ---
 purpose: Canonical reference for the 35-step hash-gated delta seed pipeline (all-in-DB content)
 status: active
-last-verified: 2026-12-14
+last-verified: 2026-12-18
 type: data-doc
 ---
 
 # Seed Pipeline (All-in-DB)
 
 **Category:** Data & Content  
-**Last Updated:** December 14, 2026
+**Last Updated:** December 18, 2026
 
 > Canonical reference for how static learning content gets into PostgreSQL and
 > how it is regenerated. Applies to the **all-in-DB** architecture: production
