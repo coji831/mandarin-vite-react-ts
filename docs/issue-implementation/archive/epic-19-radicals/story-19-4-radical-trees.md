@@ -283,4 +283,4 @@ Total: **47 tests** across 6 test files (for Story 19.4-specific components).
 - [Epic 19 Implementation README](../README.md)
 - [Story 19.4 BR](../../../business-requirements/archive/epic-19-radicals/story-19-4-radical-trees.md)
 - [component-decomposition skill](../../../../.github/skills/component-decomposition/SKILL.md)
-- [frontend-css-styling instructions](../../../../.github/instructions/frontend-css-styling.instructions.md)
+- [frontend-css-styling instructions](../../../../.claude/rules/frontend-css-styling.md)

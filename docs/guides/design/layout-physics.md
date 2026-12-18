@@ -9,7 +9,7 @@ type: guide
 # Layout physics
 
 Reference, not rule. The rule it supports is in
-`.github/instructions/frontend-css-styling.instructions.md` (the three conditions); this file is the long
+`.claude/rules/frontend-css-styling.md` (the three conditions); this file is the long
 form with the examples.
 
 ## Layout Gotchas — Flex Overflow & Scrolling

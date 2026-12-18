@@ -1,4 +1,4 @@
 # Agent instructions
 
-The single always-on rule entry is [.github/copilot-instructions.md](.github/copilot-instructions.md).
-Scoped rules: `.github/instructions/`; procedures: `.github/skills/`; budget: `.github/agent-surface.json`.
+The single always-on rule entry is [.claude/rules/agent-instructions.md](.claude/rules/agent-instructions.md).
+Scoped rules: `.claude/rules/`; procedures: `.claude/skills/`; budget: `.github/agent-surface.json`.

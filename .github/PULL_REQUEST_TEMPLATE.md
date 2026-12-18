@@ -23,7 +23,7 @@ One PR per epic; the commit is the review unit. Review each commit against its A
 | Tier 1  | `quality-gates` rows 1-5 and 21                             | <pass / fail>                   |
 | Tier 2  | `quality-gates` rows 6-20                                   | <pass, or the key failure line> |
 
-Pre-existing reds: <known-failures row, or "none">. Gate table: `.github/skills/quality-gates/SKILL.md`.
+Pre-existing reds: <known-failures row, or "none">. Gate table: `.claude/skills/quality-gates/SKILL.md`.
 
 ## Not done / limitations
 

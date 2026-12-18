@@ -36,10 +36,10 @@ name: Rule-Surface Budget
 #     on:
 #       pull_request:
 #         branches: [main]
-#         paths: [".github/**", "scripts/check-load.mjs", "package.json", ".github/workflows/rule-budget.yml"]
+#         paths: [".github/**", ".claude/**", "scripts/check-load.mjs", "package.json", ".github/workflows/rule-budget.yml"]
 #       push:
 #         branches: [main]
-#         paths: [".github/**", "scripts/check-load.mjs", "package.json", ".github/workflows/rule-budget.yml"]
+#         paths: [".github/**", ".claude/**", "scripts/check-load.mjs", "package.json", ".github/workflows/rule-budget.yml"]
 on:
   workflow_dispatch:
 

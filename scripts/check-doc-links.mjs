@@ -90,7 +90,11 @@ function* walkMd(dir) {
 
 function collectScannedFiles() {
   const files = new Set();
-  for (const dir of [path.join(ROOT, "docs"), path.join(ROOT, ".github")]) {
+  for (const dir of [
+    path.join(ROOT, "docs"),
+    path.join(ROOT, ".github"),
+    path.join(ROOT, ".claude"),
+  ]) {
     if (fs.existsSync(dir)) {
       for (const f of walkMd(dir)) files.add(f);
     }
@@ -122,10 +126,7 @@ function collectScannedFiles() {
  * because the reader knows to prepend a directory.
  */
 const DOC_EXT = /\.(md|json|ya?ml)$/i;
-const RULE_SURFACE = [
-  path.join(ROOT, ".github", "skills"),
-  path.join(ROOT, ".github", "instructions"),
-];
+const RULE_SURFACE = [path.join(ROOT, ".claude", "skills"), path.join(ROOT, ".claude", "rules")];
 
 function collectRuleSurface() {
   const out = [];
@@ -142,7 +143,7 @@ function collectRuleSurface() {
     }
   }
   // T0 as well: it is the file that points at everything else.
-  const t0 = path.join(ROOT, ".github", "copilot-instructions.md");
+  const t0 = path.join(ROOT, ".claude", "rules", "agent-instructions.md");
   if (fs.existsSync(t0)) out.push(t0);
   return out.sort();
 }

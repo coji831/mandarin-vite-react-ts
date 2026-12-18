@@ -33,7 +33,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-export const GATE_TABLES = [".github/skills/quality-gates/SKILL.md"];
+export const GATE_TABLES = [".claude/skills/quality-gates/SKILL.md"];
 
 const ROW = /^\|\s*(\d+)\s*\|/;
 const COMMAND = /npm (?:run )?([\w:.-]+)/g;
