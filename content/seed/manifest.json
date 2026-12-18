@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T15:55:42.154Z",
+  "generatedAt": "2026-12-18T12:34:22.076Z",
   "phase1": {
     "cc-cedict-entries.json": {
       "entries": 124457,
@@ -68,8 +68,8 @@
       "sha256": "7af42424269eaaea4e5eb650c1f353db935e9d57f2acee6a7550603947178dba"
     },
     "grammar-patterns.json": {
-      "entries": 21,
-      "sha256": "3531b7a0700c4fab464f8c904f0db8d1612d2a84982d4c11156b57c2b2086933"
+      "entries": 73,
+      "sha256": "1094bf66cd5d5adfa38c38f954fc3f2e6eb98797b403da5274f5b138920b74c2"
     },
     "measure-word-words.json": {
       "entries": 135,

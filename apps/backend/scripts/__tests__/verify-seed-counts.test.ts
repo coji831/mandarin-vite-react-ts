@@ -31,7 +31,7 @@ function passingSnapshot(): SeedCountsSnapshot {
       hskCoverageWords: 1244,
       hskCoverageUnlinked: 0,
       hskCoverageUnresolved: 0,
-      grammarHsk1To2: 16,
+      grammarHsk1To2: 68,
       grammarNullHskLevel: 0,
     },
   };
@@ -58,6 +58,8 @@ describe("evaluateSeedCounts", () => {
     expect(EXPECTED_TABLE_COUNTS.ToneGateDrill).toBe(20);
     expect(Object.keys(EXPECTED_TABLE_COUNTS)).toHaveLength(27);
     expect(EXPECTED_DATASET_COUNTS.hskCoverageFloor).toBe(500);
+    expect(EXPECTED_DATASET_COUNTS.grammarHsk1To2).toBe(68);
+    expect(EXPECTED_MANIFEST_ENTRIES["grammar-patterns.json"]).toBe(73);
   });
 
   it("fails when ToneGateDrill is reduced to 19", () => {
@@ -128,12 +130,12 @@ describe("evaluateSeedCounts", () => {
     expect(result.failures.join("\n")).toContain("1 unresolved word(s)");
   });
 
-  it("fails when HSK 1-2 grammar rows drop to 15 or a null hskLevel appears", () => {
+  it("fails when HSK 1-2 grammar rows drop to 67 or a null hskLevel appears", () => {
     const fewer = passingSnapshot();
-    fewer.dataset.grammarHsk1To2 = 15;
+    fewer.dataset.grammarHsk1To2 = 67;
     const fewerResult = evaluateSeedCounts(fewer, passingManifest());
     expect(fewerResult.ok).toBe(false);
-    expect(fewerResult.failures.join("\n")).toContain("GrammarPattern HSK 1-2 15");
+    expect(fewerResult.failures.join("\n")).toContain("GrammarPattern HSK 1-2 67");
 
     const nullLevel = passingSnapshot();
     nullLevel.dataset.grammarNullHskLevel = 1;
@@ -158,7 +160,7 @@ describe("evaluateSeedCounts", () => {
     const result = evaluateSeedCounts(passingSnapshot(), manifest);
     expect(result.ok).toBe(false);
     expect(result.failures.join("\n")).toContain(
-      'manifest phase2["grammar-patterns.json"].entries missing (expected 21)',
+      'manifest phase2["grammar-patterns.json"].entries missing (expected 73)',
     );
   });
 

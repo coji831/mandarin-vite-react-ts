@@ -129,7 +129,7 @@ describe("tone-gate drills seed (Story 29.1)", () => {
     expect(manifest.phase2["pinyin-phonemes.json"].entries).toBe(59);
     expect(manifest.phase2["character-tags.json"].entries).toBe(100);
     expect(manifest.phase2["word-tags.json"].entries).toBe(200);
-    expect(manifest.phase2["grammar-patterns.json"].entries).toBe(21);
+    expect(manifest.phase2["grammar-patterns.json"].entries).toBe(73);
     expect(manifest.phase2["tone-pairs.json"].entries).toBe(6);
   });
 });
