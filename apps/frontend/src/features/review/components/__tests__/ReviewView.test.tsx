@@ -3,7 +3,8 @@
  * @description Tests for ReviewView — the session chrome is a ghost eyebrow
  * (§4: the h1 is the GLYPH under test, which lives in the card, so chrome must
  * not outrank it), plus Bug 2 guest-fallback: auth-failure (session expiry)
- * renders the GuestUpsell instead of the generic ErrorScreen.
+ * renders the GuestUpsell instead of the generic ErrorScreen, plus Story
+ * 35-12 (A28(1)): the picker branch is gone from the Focus session.
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
@@ -64,9 +65,6 @@ vi.mock("features/auth", () => ({
 vi.mock("../ReviewCard", () => ({
   ReviewCard: () => <div>review-card</div>,
 }));
-vi.mock("../ReviewPicker", () => ({
-  ReviewPicker: () => <div>review-picker</div>,
-}));
 vi.mock("../ReviewComplete", () => ({
   ReviewComplete: () => <div>review-complete</div>,
 }));
@@ -74,7 +72,7 @@ vi.mock("../ReviewComplete", () => ({
 function renderReviewView() {
   return render(
     <MemoryRouter initialEntries={["/practices/review"]}>
-      <ReviewView onBack={vi.fn()} presetType="pinyin" presetSource="due" />
+      <ReviewView onBack={vi.fn()} presetType="pinyin-syllable" presetSource="due" />
     </MemoryRouter>,
   );
 }
@@ -92,6 +90,19 @@ describe("ReviewView", () => {
     expect(screen.queryByRole("heading", { level: 1 })).toBeNull();
     expect(screen.getByText("Review · Radicals")).toBeInTheDocument();
     expect(screen.getByText("1 of 10")).toBeInTheDocument();
+  });
+
+  // ── A28(1): the picker lives only on ReviewPage ─────────────────────
+
+  it("never renders the picker inside the session on the pre-start frame", () => {
+    mockUseReview.mockReturnValue({ ...baseReviewState, step: "pick" });
+
+    renderReviewView();
+
+    expect(screen.getByText("Loading review items...")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Start Review" })).toBeNull();
+    expect(screen.queryByText(/review-picker/)).toBeNull();
+    expect(screen.queryByText("Choose a review type")).toBeNull();
   });
 
   // ── Bug 2: session-expiry upsell ────────────────────────────────────

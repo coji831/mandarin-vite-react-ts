@@ -1,14 +1,14 @@
 ---
 purpose: "How to verify a dataset claim against the corpus — measure before quoting a syllabus, prove coverage with a fail-verdict check, and prove the gate with a negative fixture"
 status: active
-last-verified: 2026-12-14
+last-verified: 2026-12-18
 type: guide
 ---
 
 # HSK Dataset Verification
 
 **Category:** Data Verification
-**Last Updated:** December 14, 2026
+**Last Updated:** December 18, 2026
 **Difficulty:** Intermediate
 
 ## Problem
@@ -53,7 +53,8 @@ files.
 **4. The manifest is the record, not the truth — and `{entries, sha256}` cannot carry filtered counts.**
 `content/seed/manifest.json` stores one `{ entries, sha256 }` pair per phase-2 file, so it can agree on
 the three file-representable counts (59 phonemes, 100 writing flags, 200 ranks) and the grammar-patterns
-total (21), but not on the filtered ones (1,244-of-11,042 coverage; 16-of-21 grammar). The checksum
+total (21 at the 2026-12-14 measurement; **153 / 148 HSK 1–2 after Epic 35's authoring, 2026-12-18**),
+but not on the filtered ones (1,244-of-11,042 coverage; 16-of-21 grammar then — 148-of-153 now). The checksum
 generator in `verify-pipeline.ts` computes `const entries = Array.isArray(data) ? data.length : 0`, so
 an object-rooted seed file (`character-tags.json`, `word-tags.json`, `quiz-formats.json`,
 `grammar-patterns.json`, `chengyu.json`) is recorded as `entries: 0` on any `db:checksum` run: the

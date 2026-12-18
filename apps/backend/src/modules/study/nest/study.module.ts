@@ -1,0 +1,51 @@
+/**
+ * @file apps/backend/src/modules/study/nest/study.module.ts
+ * @description NestJS `@Module` for the study module (Epic 35 / Story 35-5).
+ *
+ * Wires the repository, the simple candidate provider (bound to the
+ * `STUDY_CANDIDATE_PROVIDER` seam token), the closed-track composer and the
+ * application service via explicit `useFactory` providers (tsx/esbuild emits
+ * no decorator metadata in the dev loop).
+ *
+ * `GuardsModule` supplies `OptionalAuthGuard` + `RequireToneGateGuard` and
+ * re-exports `SharedModule`, which resolves the guard's
+ * `ToneGatePassRepository` + `ToneGateTokenService` (+ `JwtService`) — no
+ * duplicated guard logic in this module. `SharedModule` is also imported
+ * directly for the shared Prisma/Redis provider graph.
+ */
+import { Module } from "@nestjs/common";
+import { StudyNestController } from "./study-nest.controller.js";
+import { StudyQueueRepository } from "../repositories/StudyQueueRepository.js";
+import { StudyQueueCandidateProvider } from "../services/StudyQueueCandidateProvider.js";
+import { StudyQueueComposer } from "../services/StudyQueueComposer.js";
+import { StudyQueueService } from "../services/StudyQueueService.js";
+import { GuardsModule } from "../../../nest/guards/guards.module.js";
+import { SharedModule } from "../../../nest/shared/shared.module.js";
+import { STUDY_CANDIDATE_PROVIDER, type StudyCandidateProvider } from "../types/index.js";
+
+@Module({
+  imports: [GuardsModule, SharedModule],
+  controllers: [StudyNestController],
+  providers: [
+    { provide: StudyQueueRepository, useFactory: () => new StudyQueueRepository() },
+    {
+      provide: STUDY_CANDIDATE_PROVIDER,
+      useFactory: (repository: StudyQueueRepository) => new StudyQueueCandidateProvider(repository),
+      inject: [StudyQueueRepository],
+    },
+    {
+      provide: StudyQueueComposer,
+      useFactory: (candidateProvider: StudyCandidateProvider) =>
+        new StudyQueueComposer(candidateProvider),
+      inject: [STUDY_CANDIDATE_PROVIDER],
+    },
+    {
+      provide: StudyQueueService,
+      useFactory: (repository: StudyQueueRepository, composer: StudyQueueComposer) =>
+        new StudyQueueService(repository, composer),
+      inject: [StudyQueueRepository, StudyQueueComposer],
+    },
+  ],
+  exports: [StudyQueueService],
+})
+export class StudyModule {}

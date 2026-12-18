@@ -57,10 +57,12 @@ describe("Epic 26 practice-format answer encoding (§26.4.2)", () => {
     };
     const progressionService = { updatePhaseGate: vi.fn() };
     const activityService = { record: vi.fn() };
+    const reviewService = { recordRating: vi.fn() };
     quizService = new QuizService(
       repository as never,
       progressionService as never,
       activityService as never,
+      reviewService as never,
     );
   });
 

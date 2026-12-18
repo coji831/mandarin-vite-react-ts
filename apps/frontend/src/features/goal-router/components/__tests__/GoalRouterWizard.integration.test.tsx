@@ -28,9 +28,18 @@ import {
   studyHoursHelperText,
 } from "features/goal-router";
 import { server } from "src/mocks/server";
+import {
+  PREVIEW_ERROR_DESCRIPTION,
+  PREVIEW_ERROR_TITLE,
+  PREVIEW_SECTION_LABEL,
+  PREVIEW_SLOT_EMPTY_DESCRIPTIONS,
+  PREVIEW_SLOT_EMPTY_TITLE,
+} from "../../constants";
+import { makeBothLoopsResponse, makePreviewResponse } from "../../__tests__/loopPreviewFixtures";
 
 const PHASE_GATE_URL = "http://localhost:3001/api/v1/progression/phase-gate";
 const DECISIONS_URL = "http://localhost:3001/api/v1/goal-router/decisions";
+const PREVIEW_URL = "http://localhost:3001/api/v1/goal-router/preview";
 const TONE_GATE_STATUS_URL = "http://localhost:3001/api/v1/tone-gate/status";
 
 const USER: User = {
@@ -129,6 +138,7 @@ async function clickContinue(user: TestUser) {
 async function advanceToPreview(
   user: TestUser,
   answers: { objective: string; horizon: string; handwriting: string },
+  { settlePreview = true }: { settlePreview?: boolean } = {},
 ) {
   await chooseOption(user, answers.objective);
   await clickContinue(user);
@@ -137,6 +147,9 @@ async function advanceToPreview(
   await chooseOption(user, answers.handwriting);
   await clickContinue(user);
   await screen.findByRole("heading", { level: 1, name: "Preview both loops, then choose" });
+  if (settlePreview) {
+    await screen.findByRole("heading", { level: 3, name: "Standard HSK Loop" });
+  }
 }
 
 beforeAll(() => server.listen({ onUnhandledRequest: "error" }));
@@ -144,6 +157,8 @@ beforeEach(() => {
   localStorage.clear();
   server.use(
     http.get(PHASE_GATE_URL, () => HttpResponse.json(phaseGate())),
+    // Default preview: the real 35 backend returns standardHsk + fastCasual null.
+    http.get(PREVIEW_URL, () => HttpResponse.json(makePreviewResponse())),
     // Default: server reports the gate passed, so no link renders unless a
     // test overrides it with an unpassed status.
     http.get(TONE_GATE_STATUS_URL, () => HttpResponse.json({ passed: true })),
@@ -243,10 +258,17 @@ describe("GoalRouterWizard — steps 1–3", () => {
 });
 
 describe("GoalRouterWizard — step 4 summary and honest preview", () => {
-  it("renders the computed summary and honest EmptyState with no write on preview/back paths", async () => {
+  it("renders the computed summary + real standard preview + fast_casual Empty with no write on preview/back paths", async () => {
     const user = userEvent.setup();
     let posts = 0;
+    let previewReads = 0;
+    const setItem = vi.spyOn(Storage.prototype, "setItem");
+    const removeItem = vi.spyOn(Storage.prototype, "removeItem");
     server.use(
+      http.get(PREVIEW_URL, () => {
+        previewReads += 1;
+        return HttpResponse.json(makePreviewResponse());
+      }),
       http.post(DECISIONS_URL, () => {
         posts += 1;
         return HttpResponse.json({}, { status: 500 });
@@ -262,28 +284,157 @@ describe("GoalRouterWizard — step 4 summary and honest preview", () => {
 
     expect(screen.getByText("Step 4 of 4")).toBeInTheDocument();
     expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "100");
-    expect(screen.getByText("Standard HSK")).toBeInTheDocument();
+    // Summary badge + preview card track Badge.
+    expect(screen.getAllByText("Standard HSK")).toHaveLength(2);
     expect(screen.getByText("Weekly study target: 7 hours.")).toBeInTheDocument();
     expect(screen.getByText("Syllabus: HSK 3.0 (2025).")).toBeInTheDocument();
     expect(screen.getByText("Changeable later — re-run this router any time.")).toBeInTheDocument();
-    expect(screen.getByText("Preview of both loops arrives with the loops")).toBeInTheDocument();
     expect(
-      screen.getByText(
-        "The real sample appears when the study loops are built — nothing here is a placeholder.",
-      ),
+      screen.getByRole("heading", { level: 3, name: "Standard HSK Loop" }),
     ).toBeInTheDocument();
+    expect(screen.getByText("Listening & speaking 40–50%")).toBeInTheDocument();
+    expect(
+      within(screen.getByRole("list", { name: "Standard HSK Loop sample items" })).getAllByRole(
+        "listitem",
+      ),
+    ).toHaveLength(5);
+    expect(screen.getByText(PREVIEW_SLOT_EMPTY_TITLE)).toBeInTheDocument();
+    expect(screen.getByText(PREVIEW_SLOT_EMPTY_DESCRIPTIONS.fast_casual)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Start Standard HSK" })).toBeInTheDocument();
     expect(screen.queryByText("Current track: Standard HSK.")).not.toBeInTheDocument();
-    expect(localStorage.getItem(GOAL_ROUTER_STORAGE_KEY)).toBeNull();
+
+    // Preview is read-only: no decision POST, no goal-router storage write
+    // (the pre-existing phase-gate cache may write its own key).
+    expect(previewReads).toBe(1);
     expect(posts).toBe(0);
+    expect(localStorage.getItem(GOAL_ROUTER_STORAGE_KEY)).toBeNull();
+    const goalRouterWrites = [...setItem.mock.calls, ...removeItem.mock.calls].filter(
+      ([key]) => key === GOAL_ROUTER_STORAGE_KEY,
+    );
+    expect(goalRouterWrites).toHaveLength(0);
 
     await user.click(screen.getByRole("button", { name: "Back" }));
     expect(screen.getByRole("heading", { level: 1, name: "Handwriting" })).toBeInTheDocument();
     await clickContinue(user);
     await screen.findByRole("heading", { level: 1, name: "Preview both loops, then choose" });
+    await screen.findByRole("heading", { level: 3, name: "Standard HSK Loop" });
 
     expect(localStorage.getItem(GOAL_ROUTER_STORAGE_KEY)).toBeNull();
     expect(posts).toBe(0);
+    expect(
+      [...setItem.mock.calls, ...removeItem.mock.calls].filter(
+        ([key]) => key === GOAL_ROUTER_STORAGE_KEY,
+      ),
+    ).toHaveLength(0);
+    setItem.mockRestore();
+    removeItem.mockRestore();
+  });
+
+  it("renders both loop cards when the preview endpoint returns both providers (fixture provider proof)", async () => {
+    const user = userEvent.setup();
+    let posts = 0;
+    server.use(
+      http.get(PREVIEW_URL, () => HttpResponse.json(makeBothLoopsResponse())),
+      http.post(DECISIONS_URL, () => {
+        posts += 1;
+        return HttpResponse.json({}, { status: 500 });
+      }),
+    );
+    renderWizard();
+
+    await advanceToPreview(user, {
+      objective: OBJECTIVE.everyday,
+      horizon: HORIZON.within_3m,
+      handwriting: HANDWRITING.avoid,
+    });
+
+    expect(
+      await screen.findByRole("heading", { level: 3, name: "Fast Casual Loop" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 3, name: "Standard HSK Loop" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(PREVIEW_SLOT_EMPTY_TITLE)).toBeNull();
+    expect(
+      within(screen.getByRole("list", { name: "Fast Casual Loop sample items" })).getAllByRole(
+        "listitem",
+      ),
+    ).toHaveLength(4);
+    expect(screen.getAllByText("Fast Casual")).toHaveLength(2);
+    expect(screen.getByRole("button", { name: "Start Fast Casual" })).toBeInTheDocument();
+    expect(posts).toBe(0);
+    expect(localStorage.getItem(GOAL_ROUTER_STORAGE_KEY)).toBeNull();
+  });
+
+  it("shows loading Skeleton cards with aria-busy while the preview is in flight", async () => {
+    const user = userEvent.setup();
+    server.use(http.get(PREVIEW_URL, () => new Promise(() => {})));
+    renderWizard();
+
+    await advanceToPreview(
+      user,
+      {
+        objective: OBJECTIVE.everyday,
+        horizon: HORIZON.within_3m,
+        handwriting: HANDWRITING.avoid,
+      },
+      { settlePreview: false },
+    );
+
+    const region = screen.getByRole("region", { name: PREVIEW_SECTION_LABEL });
+    expect(region).toHaveAttribute("aria-busy", "true");
+    expect(screen.getByRole("status", { name: "Loading" })).toBeInTheDocument();
+    expect(region.querySelectorAll(".sp-skeleton")).toHaveLength(2);
+    expect(screen.queryByRole("heading", { level: 3 })).toBeNull();
+    // The unchanged commit area is still rendered outside the preview step.
+    expect(screen.getByRole("button", { name: "Start Fast Casual" })).toBeInTheDocument();
+  });
+
+  it("shows the preview error Alert and retries with the ghost Try again button", async () => {
+    const user = userEvent.setup();
+    let previewCalls = 0;
+    let posts = 0;
+    server.use(
+      http.get(PREVIEW_URL, () => {
+        previewCalls += 1;
+        if (previewCalls === 1) {
+          return HttpResponse.json(
+            { code: "LOAD_FAILED", message: "Failed to load loop preview", requestId: "req-1" },
+            { status: 500 },
+          );
+        }
+        return HttpResponse.json(makePreviewResponse());
+      }),
+      http.post(DECISIONS_URL, () => {
+        posts += 1;
+        return HttpResponse.json({}, { status: 500 });
+      }),
+    );
+    renderWizard();
+
+    await advanceToPreview(
+      user,
+      {
+        objective: OBJECTIVE.everyday,
+        horizon: HORIZON.within_3m,
+        handwriting: HANDWRITING.avoid,
+      },
+      { settlePreview: false },
+    );
+
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent(PREVIEW_ERROR_TITLE);
+    expect(alert).toHaveTextContent(PREVIEW_ERROR_DESCRIPTION);
+    const retry = screen.getByRole("button", { name: "Try again" });
+    expect(retry.className).toContain("sp-btn-ghost");
+
+    await user.click(retry);
+
+    await screen.findByRole("heading", { level: 3, name: "Standard HSK Loop" });
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(previewCalls).toBe(2);
+    expect(posts).toBe(0);
+    expect(localStorage.getItem(GOAL_ROUTER_STORAGE_KEY)).toBeNull();
   });
 
   it("recomputes the summary and CTA from the answers (Fast Casual path)", async () => {
@@ -307,6 +458,7 @@ describe("GoalRouterWizard — step 4 summary and honest preview", () => {
     await clickContinue(user);
     await clickContinue(user);
     await screen.findByRole("heading", { level: 1, name: "Preview both loops, then choose" });
+    await screen.findByRole("heading", { level: 3, name: "Standard HSK Loop" });
 
     expect(screen.getByText("Fast Casual")).toBeInTheDocument();
     expect(screen.getByText("Weekly study target: 2 hours.")).toBeInTheDocument();
@@ -322,7 +474,7 @@ describe("GoalRouterWizard — step 4 summary and honest preview", () => {
       handwriting: HANDWRITING.avoid,
     });
 
-    expect(screen.getByText("Standard HSK")).toBeInTheDocument();
+    expect(screen.getAllByText("Standard HSK")).toHaveLength(2);
     expect(
       screen.getByText("You chose not sure, so we started you on Standard HSK — changeable later."),
     ).toBeInTheDocument();
@@ -705,7 +857,8 @@ describe("GoalRouterWizard — guest semantics and sign-in handoff", () => {
     await clickContinue(user);
 
     await screen.findByRole("heading", { level: 1, name: "Preview both loops, then choose" });
-    expect(screen.getByText("Standard HSK")).toBeInTheDocument();
+    await screen.findByRole("heading", { level: 3, name: "Standard HSK Loop" });
+    expect(screen.getAllByText("Standard HSK")).toHaveLength(2);
     expect(screen.getByText("Weekly study target: 7 hours.")).toBeInTheDocument();
     expect(screen.getByText("Syllabus: HSK 3.0 (2025).")).toBeInTheDocument();
     expect(

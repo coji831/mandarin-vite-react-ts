@@ -24,6 +24,7 @@
  */
 import { prisma } from "../../../shared/infrastructure/database/client.js";
 import type { SrsCardState, Prisma } from "@prisma/client";
+import type { ReviewWordSource } from "../types/review.js";
 
 /** The study fields an SRS upsert may set. */
 interface SrsUpsertData {
@@ -33,6 +34,11 @@ interface SrsUpsertData {
   nextReview?: Date;
   intervalDays?: number;
   source?: string;
+  // Mastery backing (Epic 35 / Story 35-2) — written only for audio_spoken rows.
+  stabilityDays?: number;
+  productionSuccessCount?: number;
+  productionSessionCount?: number;
+  lastProductionAt?: Date | null;
 }
 
 function upsertUpdate(data: SrsUpsertData) {
@@ -42,6 +48,14 @@ function upsertUpdate(data: SrsUpsertData) {
     lastReviewed: data.lastReviewed,
     nextReview: data.nextReview,
     intervalDays: data.intervalDays,
+    // Epic 35 / Story 35-4 (D8): an existing row must also receive the new
+    // rating source (e.g. `quiz_failure` on an already-due item). `undefined`
+    // is ignored by Prisma, so callers that omit `source` leave it untouched.
+    source: data.source,
+    stabilityDays: data.stabilityDays,
+    productionSuccessCount: data.productionSuccessCount,
+    productionSessionCount: data.productionSessionCount,
+    lastProductionAt: data.lastProductionAt,
   };
 }
 
@@ -53,6 +67,10 @@ function upsertCreate(data: SrsUpsertData) {
     nextReview: data.nextReview,
     intervalDays: data.intervalDays,
     source: data.source || "viewed",
+    stabilityDays: data.stabilityDays,
+    productionSuccessCount: data.productionSuccessCount,
+    productionSessionCount: data.productionSessionCount,
+    lastProductionAt: data.lastProductionAt,
   };
 }
 
@@ -167,7 +185,7 @@ export class ReviewRepository {
    */
   async findByUserAndTypes(
     userId: string | undefined,
-    itemTypes: string[],
+    itemTypes: readonly string[],
   ): Promise<SrsCardState[]> {
     if (userId === undefined) {
       return [];
@@ -175,9 +193,27 @@ export class ReviewRepository {
     return prisma.srsCardState.findMany({
       where: {
         userId,
-        itemType: { in: itemTypes },
+        itemType: { in: [...itemTypes] },
       },
       orderBy: { nextReview: "asc" },
+    });
+  }
+
+  /**
+   * Load the `word` review queue source pool (Epic 35 / Story 35-3):
+   * HSK 1-2 words — membership is any `WordHskLevel` tag in {1, 2}, deduped by
+   * `wordId` (the relation filter returns each word once) — projected to the
+   * fields the item builder needs. Ordering hints are not used here; the queue
+   * is shuffled by the service.
+   */
+  async findWordReviewPool(): Promise<ReviewWordSource[]> {
+    return prisma.word.findMany({
+      where: {
+        simplified: { not: null },
+        wordHskLevels: { some: { hskLevel: { in: [1, 2] } } },
+      },
+      select: { id: true, simplified: true, pinyin: true, meaning: true },
+      orderBy: { id: "asc" },
     });
   }
 

@@ -260,6 +260,17 @@ export interface QuizAttemptAnswer {
   correctOptionId?: string;
   /** IME-simulator: the expected Hanzi glyph. */
   correctGlyph?: string;
+  /** Quiz-failure → review hint (Epic 35 / Story 35-1, additive): canonical SRS item type. */
+  failedItemType?: string | null;
+  /** Quiz-failure → review hint (Epic 35 / Story 35-1, additive): item id. */
+  failedItemId?: string | null;
+  /**
+   * Comprehension question answer mode (Epic 35 / Story 35-1, additive);
+   * defaults to `"choice"` when absent.
+   */
+  answerMode?: "choice" | "typed";
+  /** Accepted typed answers for a comprehension question (Epic 35 / Story 35-1, additive). */
+  acceptedAnswers?: string[];
 }
 
 export interface QuizQuestion {
@@ -282,6 +293,13 @@ export interface QuizQuestion {
   correctOptionId?: string;
   /** IME-simulator: the expected Hanzi glyph. */
   correctGlyph?: string;
+  /**
+   * Comprehension question answer mode (Epic 35 / Story 35-1, additive);
+   * defaults to `"choice"` when absent.
+   */
+  answerMode?: "choice" | "typed";
+  /** Accepted typed answers for a comprehension question (Epic 35 / Story 35-1, additive). */
+  acceptedAnswers?: string[];
 }
 
 export interface CategoryBreakdown {
@@ -624,6 +642,107 @@ export interface IAIQuota {
   state(
     query: Pick<AIQuotaConsumeRequest, "feature" | "userId" | "guestKey">,
   ): Promise<AIQuotaState>;
+}
+
+// ─── Standard HSK loop seam contracts (Epic 35 / Story 35-1) ─────────────────
+
+/** The closed set of SRS skill dimensions (mirrors `SKILL_DIMENSIONS`). */
+export type SkillDimension =
+  "audio_spoken" | "digital_recognition" | "handwriting" | "grammar_usage";
+
+/** The three study skill-mode bands (mirrors `STUDY_SKILL_MODES`). */
+export type StudySkillMode = "listening_speaking" | "reading_recognition" | "writing";
+
+export interface LoopPreviewBand {
+  skillMode: StudySkillMode;
+  min: number;
+  max: number;
+}
+
+export interface LoopPreviewItem {
+  itemType: string;
+  itemId: string;
+  front: string;
+  back: string;
+  skillDimension: SkillDimension | null;
+  hskLevel: number | null;
+}
+
+export interface LoopPreview {
+  track: LearningTrack;
+  title: string;
+  summary: string;
+  composition: LoopPreviewBand[];
+  sampleItems: LoopPreviewItem[];
+}
+
+export interface LoopPreviewResponse {
+  standardHsk: LoopPreview | null;
+  fastCasual: LoopPreview | null;
+}
+
+export interface LoopPreviewProvider {
+  readonly track: LearningTrack;
+  getPreview(): Promise<LoopPreview | null>;
+}
+
+export interface LoopPreviewProviderMap {
+  standardHsk: LoopPreviewProvider | null;
+  fastCasual: LoopPreviewProvider | null;
+}
+
+export type StudyQueueItemKind =
+  | "word_recognition"
+  | "word_production"
+  | "audio_intro"
+  | "chunk_frame"
+  | "grammar_pattern"
+  | "writing_subset_character"
+  | "radical_char";
+
+export interface FormulaicChunkFrame {
+  frame: string;
+  pinyin: string;
+  gloss: string;
+}
+
+export interface StudyQueueItem {
+  /** `${itemType}:${itemId}` (or `:${skillDimension}` when dimensioned). */
+  key: string;
+  /** `SRS_ITEM_TYPES` member | `"character"` | `"grammar"`. */
+  itemType: string;
+  itemId: string;
+  skillDimension: SkillDimension | null;
+  skillMode: StudySkillMode;
+  kind: StudyQueueItemKind;
+  hskLevel: number | null;
+  front: string;
+  back: string;
+  pinyin?: string | null;
+  meaning?: string | null;
+  chunkFrame?: FormulaicChunkFrame;
+  interleaveGroup?: string | null;
+}
+
+export interface StudyQueueBlock {
+  skillMode: StudySkillMode;
+  lane: "review" | "quiz";
+  items: StudyQueueItem[];
+}
+
+export interface StudyQueueBand {
+  skillMode: StudySkillMode;
+  count: number;
+  ratio: number;
+  inBounds: boolean;
+}
+
+export interface StudyQueueResponse {
+  activeTrack: LearningTrack | null;
+  skillWeights: Record<StudySkillMode, { min: number; max: number }>;
+  bands: StudyQueueBand[];
+  blocks: StudyQueueBlock[];
+  degraded: boolean;
 }
 
 // API Response types (Story 14.2a - Enhanced)

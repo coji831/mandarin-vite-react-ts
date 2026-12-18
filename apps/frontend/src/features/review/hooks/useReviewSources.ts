@@ -5,8 +5,13 @@
  * Calls the backend API to determine how many items are available under each
  * source filter (due, recent, all) for a given content type. Exposes loading
  * state so UI can prevent interactions until data is ready.
+ *
+ * Epic 35 / Story 35-3 (D7): the selected type is a canonical `SRS_ITEM_TYPES`
+ * value; a legacy alias (`pinyin`, `tones`, `radicals`, `char-radical`) passed
+ * as `initialType` normalizes to its canonical member.
  */
 import { useEffect, useState } from "react";
+import { normalizeReviewItemType } from "@mandarin/shared-constants";
 import type { ReviewSource } from "../types";
 import { reviewService } from "../services/reviewService";
 
@@ -37,7 +42,9 @@ type UseReviewSourcesReturn = {
  * Automatically switches to "all" if the current source has no items.
  */
 export function useReviewSources(initialType?: string): UseReviewSourcesReturn {
-  const [selectedType, setSelectedType] = useState(initialType ?? "pinyin");
+  const [selectedType, setSelectedType] = useState(
+    () => normalizeReviewItemType(initialType) ?? "pinyin-syllable",
+  );
   const [selectedSource, setSelectedSource] = useState<ReviewSource>("due");
   const [sourceCounts, setSourceCounts] = useState<SourceCounts>({
     due: 0,

@@ -1,4 +1,10 @@
-/** Review item types for Phase 1 content */
+/**
+ * Review item types for Phase 1 content.
+ * `word` is the fifth canonical SRS item type (Epic 35 / Story 35-3); the
+ * legacy Phase 1 entries stay for back-compat payloads.
+ */
+import type { SkillDimension } from "@mandarin/shared-types";
+
 export type ReviewItemType =
   | "pinyin-initial"
   | "pinyin-final"
@@ -11,7 +17,8 @@ export type ReviewItemType =
   | "tone-syllable"
   | "vocabulary"
   | "radical"
-  | "character-radical";
+  | "character-radical"
+  | "word";
 
 /** Rating options for SRS review */
 export type Rating = "again" | "good" | "easy";
@@ -56,6 +63,13 @@ export type ReviewItem = {
   meaning?: string;
   /** Multiple-choice options (for character-radical review items) */
   options?: Array<{ glyph: string; meaning: string; id: string }>;
+  /**
+   * SRS skill dimension this item's queue is scheduled on (Epic 35 / Story
+   * 35-3, F2). `word` items use `digital_recognition`; `null`/absent = the
+   * legacy row used by the four review-lane types. Carried back on rating so
+   * the write lands on the same row the read came from.
+   */
+  skillDimension?: SkillDimension | null;
 };
 
 /** Result of recording a rating */

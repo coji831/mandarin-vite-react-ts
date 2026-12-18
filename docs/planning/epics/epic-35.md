@@ -1,13 +1,15 @@
 ---
 purpose: "Standard HSK loop — weighted queue composition over the existing review and quiz lanes, with the 80/20 recognition-vs-writing split. Carries MVP-05 and MVP-06."
 status: ratified
-last-verified: 2026-12-16
+last-verified: 2026-12-18
 type: planning
-epic-status: planned
+epic-status: completed
 dependencies: [27, 28, 29, 30, 31]
 ---
 
 # Epic 35 — Standard HSK Loop _(Sprint 3-5, Core Loop)_
+
+> **Closed 2026-12-18 (35-1–35-16).** All thirteen ACs and the Tier 1 + Tier 2 close evidence are recorded in the epic pack's verification artifact ([`docs/epics/epic-35/verification-artifact-35-16.md`](../../epics/epic-35/verification-artifact-35-16.md)).
 
 > **Measured premise corrected 2026-12-14 — the "70 → 148" grammar figures are withdrawn.** The boundary
 > bullet below ("Grammar in sequence: 70 → 148 HSK 1-2 structures") and AC4 ("a learner cannot be given a

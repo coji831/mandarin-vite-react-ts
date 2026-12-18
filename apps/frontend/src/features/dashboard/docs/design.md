@@ -1,7 +1,7 @@
 ---
 purpose: Design spec for the Dashboard demo (overview) — guest + authenticated landing
 status: active
-last-verified: 2026-08-18
+last-verified: 2026-12-18
 type: design
 ---
 
@@ -13,114 +13,110 @@ provenance: source: Vercel precision-minimal — why: airy whitespace, strong ty
 
 ## 1. User flow
 
-- **Guest:** landing → reads value pitch → "Sign Up Free ▸" (primary, header) or starts immediately via "Start with Pinyin Basics ▸" (secondary, hero) → register / foundations.
-- **Authed phase 1 (empty):** welcome → "Start with Pinyin Basics ▸" (primary, header) → foundations.
-- **Authed phase 2+ (default):** dashboard → reads next step → "Continue Learning ▸" (primary, header) → foundations/radicals; quick tiles → review/quiz/radicals/progress.
-- **Edge (phase 4):** all unlocked → CTA becomes "Explore Content ▸" → library.
+- **Guest (`DashboardGuest`):** header "Welcome to PinyinPal!" ("Start learning Mandarin — no account needed") with the one primary "Start the Blueprint ▸" → foundations; `ToneDemoCard` ("Hear your tone"; ghost "Practise the four tones" → the four-tones reference step); ghost "Create an account to keep your progress" → register. No daily-plan strip.
+- **Authed phase 1 (`DashboardWelcome`):** header "Welcome to PinyinPal!" + streak → primary "Start with Pinyin Basics ▸" → foundations; `ToneDemoCard`; dashed panel "The Blueprint is seven steps" (honest empty state). No daily-plan strip.
+- **Authed phase 2+ (`DashboardSections`):** `PageHeader` (eyebrow = phase title, title "Welcome back", streak description) → primary "Continue: {next step} ▸" → foundations; `ToneDemoCard`; `DailyPlanStrip` (hidden for `fast_casual`); resume section "Pick up where you left off" (latest activity row, or honest empty text). No destination tile grid — the rail carries every Learn surface.
+- **Edge (phase 4):** same `DashboardSections` shape with the phase-4 title ("Advanced Fluidity") and next step ("chengyu practice"); a phase outside 1–4 falls back to "Self-Directed Study".
 
 ## 2. Preview/reward split
 
-Cards show previews only (phase name, %, next step, tile label). Detail/task lives in the Focus surface — never inline on the dashboard (ui-composition §7 master-detail law).
+The dashboard shows previews only (phase eyebrow, next step, streak, server band percentages, item count). Detail/task lives in the Focus surface — the strip's "Start today's session" opens the existing review entry (`/practices/review`); nothing is worked inline on the dashboard (ui-composition §7 master-detail law).
 
 ## 3. States
 
-| State             | Trigger                      | Storybook story                 | MSW handler                                                                                                                                                              |
-| ----------------- | ---------------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Loading           | phase gate in-flight         | `DashboardPageFull` → `Loading` | `mswHandlers.progression.phaseGate()` (never resolves)                                                                                                                   |
-| Empty (Phase 1)   | authed, phase 1              | `Empty`                         | `phaseGate(1)`                                                                                                                                                           |
-| Default (Phase 2) | authed, phase 2              | `Default`                       | `phaseGate(2)`                                                                                                                                                           |
-| Phase 3           | authed, phase 3              | `Phase3Active`                  | `phaseGate(3)`                                                                                                                                                           |
-| Edge (Phase 4)    | authed, phase 4              | `Edge`                          | `phaseGate(4)`                                                                                                                                                           |
-| Error             | phase-gate fetch fails (500) | `Error`                         | `phaseGateError()` — `usePhaseGate` resolves `phaseGate=null` → page **gracefully degrades to the phase-1 welcome** (no crash); inline error+retry is a Phase-B decision |
-| Guest             | unauthenticated              | `Guest`                         | `withGuestAuth` + `phaseGate(1)`                                                                                                                                         |
+| State             | Trigger                      | Storybook story                                                                       | Coverage / MSW                                                                                                                                      |
+| ----------------- | ---------------------------- | ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Loading           | auth or phase gate in-flight | — (no DashboardPage story)                                                            | `Dashboard.test.tsx` — `usePhaseGate` mocked `isLoading: true`; skeleton shell `aria-busy="true"` + sr-only `<h1>`                                  |
+| Empty (Phase 1)   | authed, phase 1              | —                                                                                     | `Dashboard.test.tsx` — `DashboardWelcome`; no daily-plan strip                                                                                      |
+| Default (Phase 2) | authed, phase 2              | —                                                                                     | `Dashboard.test.tsx` — `DashboardSections`                                                                                                          |
+| Phase 3           | authed, phase 3              | —                                                                                     | `Dashboard.test.tsx` — `DashboardSections`                                                                                                          |
+| Edge (Phase 4)    | authed, phase 4              | —                                                                                     | no dedicated test; `DashboardPage` maps phase 4 to "Advanced Fluidity" / "chengyu practice"                                                         |
+| Error             | phase-gate fetch fails (500) | — (`mswHandlers.progression.phaseGateError()` exists in `.storybook/msw-handlers.ts`) | `usePhaseGate` resolves `phaseGate=null` → page **gracefully degrades to the phase-1 welcome** (no crash); inline error+retry is a Phase-B decision |
+| Guest             | unauthenticated              | —                                                                                     | `Dashboard.test.tsx` — `DashboardGuest`; no daily-plan strip                                                                                        |
+
+No DashboardPage Storybook story exists. The only dashboard stories are the daily-plan strip's props-based states (`Features/Dashboard/DailyPlanStrip` in `components/DailyPlanStrip.stories.tsx`: Default — populated, Loading, Empty — no track, Gated — tone check required, Error — load failed, Edge — degraded band shortfall). The strip's `hidden` state renders nothing and is covered by `DailyPlanStrip.test.tsx`.
 
 ## 4. Component reuse map
 
-Reference archetype `overview` (page-archetypes §1); **none invented beyond `PageHeader`** (registry-disciplined):
+Reference archetype `overview` (page-archetypes §1); the page is a single column of shared primitives — no tile grid, and the only feature-local components are `ToneDemoCard` and `DailyPlanStrip`/`DailyPlanStripView`:
 
-| Region             | Component                                                                    |
-| ------------------ | ---------------------------------------------------------------------------- |
-| Page shell         | `PageShell` archetype `overview`, `as="div"` (AppLayout owns `<main>`)       |
-| Section rhythm     | `PageStack` (size `default`)                                                 |
-| Card home          | `PageGrid` (`columns={4}` tiles, `columns={2}` guest previews)               |
-| Section head       | plain `section[aria-labelledby]` + `.dashboard-section-head` (component CSS) |
-| Header             | `PageHeader` (title/eyebrow/description + ≤1 primary Button top-right)       |
-| Focal card         | `Box` variant `card` + `.dashboard-card` (hairline + `--shadow-elevated-1`)  |
-| Empty-state focal  | `Box` variant `dashed` + `.dashboard-empty-card`                             |
-| Quick-access tiles | `Button` variant `tag` + `.dashboard-tile` (icon well, title, sub-label)     |
-| Progress           | `ProgressBar`                                                                |
-| Loading            | `Skeleton` (dims = final dims)                                               |
-| Activity           | `Box` variant `card` (rows) / variant `dashed` (empty)                       |
+| Region           | Component                                                                                                                                                 |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Page shell       | `PageShell` archetype `overview`, `as="div"` (AppLayout owns `<main>`)                                                                                    |
+| Section rhythm   | `PageStack` (size `default`, shared by `DashboardGuest` / `DashboardWelcome` / `DashboardSections`)                                                       |
+| Header           | `PageHeader` (title/eyebrow/description + ≤1 primary `Button` top-right)                                                                                  |
+| Wedge card       | `ToneDemoCard` — `Box variant="card-elevated"` + `.tone-demo-card` (left accent rule), `h2` + ghost `Button`                                              |
+| Daily-plan strip | `DailyPlanStrip` → `DailyPlanStripView` (`Box as="section" variant="card" padding="lg"`, `Badge`, `Chip`, `Button`, `Skeleton`, `Empty`, `Alert`, `Icon`) |
+| Resume row       | plain `section[aria-labelledby="dashboard-resume-title"]` + `h2` + `Box variant="card-elevated"` row (icon + text)                                        |
+| Welcome panel    | `Box` variant `dashed` `radius="lg"` `padding="2xl"` (phase-1 welcome)                                                                                    |
+| Loading          | `Skeleton` (dims = final dims) + sr-only `<h1>`                                                                                                           |
 
 ## 5. Token map
 
-| Element         | Tokens                                                                                                                                                                                                                        |
-| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Header title    | `font-3xl fw-700 tracking-tight text-primary` (PageHeader)                                                                                                                                                                    |
-| Eyebrow         | `font-xs fw-500 text-muted tracking-wide` (PageHeader)                                                                                                                                                                        |
-| Header CTA      | `--gradient-primary` bg, `--radius-md`, hover-lift `--shadow-md` (amber)                                                                                                                                                      |
-| Card family     | `Box variant="card-elevated"` — the shared Elevation-Ladder card surface (`--canvas` + `--surface-border-subtle` hairline + `--shadow-elevated-1` + `--radius-lg`)                                                            |
-| Quick tile      | `Button tag` + `.dashboard-tile` (same surface family); icon well = `--space-2xl` box, `--accent-tint`, `--accent-ink`; hover = amber border + shared hover-lift                                                              |
-| Section head    | `h2 font-lg fw-600 text-primary` + meta `font-sm text-muted`, baseline row; the section owns the 12px gap via `flex flex-col gap-sm` utilities (no raw margin in CSS)                                                         |
-| Section rhythm  | `PageStack default` = `--section-rhythm-md` (32px)                                                                                                                                                                            |
-| Card grid       | `PageGrid` = `--card-gutter-md` (20px), auto-fit collapse                                                                                                                                                                     |
-| Progress meta   | `font-sm text-muted`; bar = `ProgressBar` narrowed to the blueprint geometry (8px, `--radius-pill`, `--hairline` track, clipped fill) — fill keeps `--gradient-success` (green = completion; amber is hover/XP-only, ADR-007) |
-| Activity rows   | `font-sm text-secondary`; empty = `Box variant="dashed" radius="lg"` + `EmptyState iconTone="accent"`                                                                                                                         |
-| Empty icon well | `EmptyState iconTone="accent"` → `.empty-state__icon--accent`: `--space-xs` padding around the 24px glyph = a 40px amber circle (`--accent-tint` / `--accent-ink`), same motif as the tile wells                              |
-| Guest hero card | `Box variant="card-elevated"`                                                                                                                                                                                                 |
-| Skeleton        | `Skeleton` — dims equal final card/header dims                                                                                                                                                                                |
+| Element        | Tokens                                                                                                                                                                                                    |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Header title   | `font-3xl fw-700 tracking-tight text-primary m-0` (PageHeader)                                                                                                                                            |
+| Eyebrow        | `font-xs fw-500 text-muted tracking-wide` (PageHeader)                                                                                                                                                    |
+| Description    | `font-md text-secondary m-0` (PageHeader)                                                                                                                                                                 |
+| Header CTA     | `Button variant="primary"` — spine `.sp-btn-primary` (`--sp-accent-fill` bg, `--sp-accent-fill-ink` text, `--sp-radius-sm`); the page's only primary                                                      |
+| Card family    | `Box variant="card-elevated"` (ToneDemoCard, resume row) / `Box variant="card"` (daily-plan strip) — spine `.sp-box-card-elevated` (`--sp-card`, `--sp-hairline`, resting elevation `none` per DESIGN.md) |
+| Wedge card     | `Box variant="card-elevated"` + `.tone-demo-card` (`border-left: 3px solid var(--accent-fill)`), `flex-col gap-sm`; title `h2 font-lg fw-600 text-primary m-0`                                            |
+| Strip heading  | `h2 font-lg fw-600 text-primary m-0`                                                                                                                                                                      |
+| Strip chips    | `Badge variant="primary"` (track) + `Chip variant="surface" size="sm"` (item count, band percentages)                                                                                                     |
+| Strip actions  | `Button variant="secondary" size="sm"` (Start today's session, Open the goal router), `Button variant="ghost" size="sm"` (Take the tone gate, Try again); Start disabled while loading                    |
+| Error alert    | `Alert tone="error"` + ghost `Button` "Try again"                                                                                                                                                         |
+| Welcome panel  | `Box variant="dashed" radius="lg" padding="2xl"` + `flex-col-center gap-md text-center`; title `font-lg fw-600 text-primary m-0`; body `font-sm text-secondary m-0 max-w-480`                             |
+| Resume row     | `section` `flex flex-col gap-sm`; heading `h2 font-lg fw-600 text-primary m-0`; row `Box variant="card-elevated"` `flex-center gap-sm font-sm text-secondary`; empty `p font-sm text-tertiary m-0`        |
+| Section rhythm | `PageStack default` = `--section-rhythm-md` (32px)                                                                                                                                                        |
+| Skeleton       | `Skeleton` — dims equal final content dims (`width="100%" height="88px"`, `variant="card" height="180px"`, `variant="card" height="120px"`; strip loading `height="56px"`)                                |
 
-New tokens landed in this phase: `--surface-border-subtle`, `--shadow-elevated-1/2/3`, `--tracking-tight` (+ utilities). Amber `--shadow-md/lg` are now hover/XP-only (see DESIGN.md Elevation Usage Ladder & Amber Restriction).
+Amber `--shadow-xp-glow` is XP-completion-only and resting elevation is `none`; `--surface-border-subtle` and `--shadow-elevated-1..3` are retired names (see DESIGN.md Elevation Usage Ladder & Amber Restriction).
 
 ## 6. A11y checklist (desktop-only)
 
-- One `<h1>` (PageHeader); sections use `<h2>`; no skipped levels.
-- `focus-visible` ring (`outline: 2px solid var(--focus-ring)` + 2px offset) on every interactive element (WCAG 2.4.11).
+- One `<h1>` per variant (PageHeader); the loading shell keeps exactly one sr-only `<h1>` ("Dashboard"); sections use `<h2>`; no skipped levels.
+- `focus-visible` ring on every interactive element (spine `.sp-btn:focus-visible` = `outline: var(--sp-width-focus) solid var(--sp-focus-ring)` + 2px offset; WCAG 2.4.11).
 - Contrast: `--ink-1/secondary/muted` on `--card` (existing tokens pass AA).
-- Touch targets ≥ `--size-touch` (28px) on nav rows, quick tiles, CTA (SC 2.5.8).
-- No color-only states: ProgressBar paired with % text; phase status has text.
-- Focus order = visual order (header CTA → focal → sections).
+- Touch targets ≥ `--size-touch` (28px) on nav rows, strip actions, CTAs (SC 2.5.8).
+- No color-only states: band percentages are text; strip states use text + icon; phase status has text.
+- Focus order = visual order (header CTA → wedge → daily-plan strip → resume row).
 - **320px reflow EXCLUDED** — mobile out of scope (Phase A decision 4).
 
 ## 7. Page anatomy & data-resilient shell
 
-Anatomy (page-anatomy law — there is no page-scoped layout CSS any more):
+Anatomy (page-anatomy law — there is no page-scoped layout CSS):
 
-| Layer     | Where                                                          | Owns                                                         |
-| --------- | -------------------------------------------------------------- | ------------------------------------------------------------ |
-| Shell     | `PageShell archetype="overview" as="div"` (`DashboardPage`)    | hub measure (960px), page gutters, region + `aria-busy`      |
-| Rhythm    | `PageStack size="default"` (each variant)                      | 32px between-section rhythm                                  |
-| Card home | `PageGrid` (`columns={4}` tiles, `columns={2}` guest previews) | card columns + gutter; children wrapped in `role="listitem"` |
-| Sections  | `section[aria-labelledby]` + `.dashboard-section-head`         | h2 + optional meta on a baseline row                         |
+| Layer    | Where                                                                                                                                  | Owns                                                                                                                          |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Shell    | `PageShell archetype="overview" as="div"` (`DashboardPage`)                                                                            | overview measure (960px), page gutters; loading adds `role="region"`, `aria-busy="true"` and `aria-label="Loading dashboard"` |
+| Rhythm   | `PageStack size="default"` (`DashboardGuest`, `DashboardWelcome`, `DashboardSections`)                                                 | 32px between-section rhythm                                                                                                   |
+| Header   | `PageHeader` (each variant)                                                                                                            | the page's single `<h1>` + eyebrow/description + the one primary CTA                                                          |
+| Sections | `ToneDemoCard`, `DailyPlanStrip` (`Box as="section"` labelled by its `h2`), resume `section[aria-labelledby="dashboard-resume-title"]` | one focal point per section in a single column                                                                                |
 
 - The page has **no page-level stylesheet**: surfaces come from the shared
-  `Box variant="card-elevated"` / `dashed` + `radius="lg"`, the `EmptyState`
-  `iconTone="accent"` well and `Skeleton` width/height. The only local CSS is
-  `DashboardSections.css`, co-located with its component
-  (`frontend-css-styling.instructions.md`: one CSS file per component,
-  utility-first — everything a utility can express is a className).
-- **Prototype-parity narrowing (deliberate, page-scoped):** the focal
-  `ProgressBar` geometry (8px pill, `--hairline` track, clipped fill).
-  System-wide adoption would re-render 6 `ProgressBar` owners (ProgressPage,
-  ReviewView, quiz, …) — the rollout plan reserves that for its own guarded,
-  baseline-diffed shared-layer pass. The fill stays `--gradient-success`
-  (green = completion; amber is hover/XP-only, ADR-007).
-- Scroll + gutters live in `.app-content` / `PageShell`.
-- Skeleton dims = final dims (header bar, focal card, 4 tiles at 150px, activity
-  card) — no CLS; the loading shell is `PageShell[aria-busy="true"]` with
-  `role="region"`.
+  `Box variant="card-elevated"` / `card` / `dashed`, `Skeleton` width/height and
+  the `PageHeader` component CSS. The only local CSS in the feature is
+  `ToneDemoCard.css`, co-located with its component — the one rule utilities
+  cannot express (`.tone-demo-card { border-left: 3px solid var(--accent-fill); }`;
+  `frontend-css-styling.instructions.md`: one CSS file per component,
+  utility-first).
+- Scroll + gutters live in `.app-content` / `PageShell` (which tightens its
+  gutters under 480px).
+- Skeleton dims = final dims (header bar 88px, card 180px, card 120px; the strip's
+  loading card is 56px) — no CLS; the loading shell is `PageShell[aria-busy="true"]`
+  with `role="region"` and an `sr-only` `<h1>`.
 
 ## 8. AI-codegen inputs
 
-`DESIGN.md` + `globals.css` + `component-registry.json` + `page-inventory.json` + `ui-composition` + one exemplar story (`DashboardPageFull` — precision-minimal overview exemplar). Storybook MCP is the component source of truth — nothing is invented beyond `PageHeader`.
+`DESIGN.md` + `globals.css` + `component-registry.json` + `page-inventory.json` + `ui-composition` + the shipped `DashboardPage` (`golden-template` in page-archetypes `overview`) and the props-based `Features/Dashboard/DailyPlanStrip` stories. Storybook MCP is the component source of truth — nothing is invented beyond the shared primitives above.
 
 ## 9. Acceptance
 
-- `design-audit` 0 errors; `design lint` green.
-- `check:page-inventory` → `DashboardPage` conforms (states + registry-clean composition).
-- `check:registry-stories` green (incl. new `PageHeader`).
-- `test-storybook` green; `npm test` (changed scope) green.
-- addon-a11y spot-check on `DashboardPageFull` stories: 0 critical/serious.
+- `npm run design-audit` 0 errors; `npm run design:lint` green.
+- `npm run check:page-inventory` → `DashboardPage` conforms (states + registry-clean composition).
+- `npm run check:registry-stories` green.
+- `npm run test-storybook` green; `npm test` (changed scope) green.
+- addon-a11y spot-check via `test-storybook` (`a11y.test: "error"` in `.storybook/preview.tsx`) on the dashboard strip stories: 0 critical/serious.
 - **User preview gate:** owner approves Dashboard + shell + ReviewView in Storybook before any Phase B.
 
 ## Component Tree
@@ -128,30 +124,63 @@ Anatomy (page-anatomy law — there is no page-scoped layout CSS any more):
 ```
 DashboardPage            — Route container (`pages/dashboard/DashboardPage.tsx`)
   │                        PageShell(overview) + phase gate + guest/auth split
-  ├── DashboardGuest     — Guest landing (sign-up CTA, hero card, phase previews)
+  ├── DashboardGuest     — Guest landing (BM-2 wedge first; no daily-plan strip)
+  │     ├── PageHeader + primary "Start the Blueprint"
+  │     ├── ToneDemoCard
+  │     └── ghost "Create an account to keep your progress"
   ├── DashboardWelcome   — Phase 1 welcome (dashed empty-state focal card)
-  └── DashboardSections  — Authed (phase 2+)
-        ├── PageHeader   — eyebrow (phase), title ("Welcome back"), streak, CTA
-        ├── Current Phase    — section head (+% meta) + Box `card-elevated` focal card (ProgressBar)
-        ├── Quick Access     — section head + PageGrid of 4 Button `tag` tiles
-        └── Recent Activity  — section head + Box `card-elevated` rows / dashed `EmptyState` (accent well)
+  │     ├── PageHeader + primary "Start with Pinyin Basics"
+  │     ├── ToneDemoCard
+  │     └── Box variant="dashed" ("The Blueprint is seven steps")
+  └── DashboardSections  — Authed (phase 2+, overview rhythm via PageStack)
+        ├── PageHeader       — eyebrow (phase), title ("Welcome back"), streak, ONE primary CTA
+        ├── ToneDemoCard     — BM-2 wedge ("Hear your tone")
+        ├── DailyPlanStrip   — Epic 35 Story 35-8 daily-plan strip (hidden for fast_casual/guests)
+        │     └── DailyPlanStripView — props-based presentational shell (Box card,
+        │                              Badge, Chip, Button, Skeleton, Empty, Alert, Icon)
+        └── "Pick up where you left off" — section head + resumed activity row (or honest empty)
 ```
+
+## Daily-plan strip (Epic 35 / Story 35-8, D14)
+
+- **Section:** `<Box as="section" variant="card" padding="lg" aria-labelledby="daily-plan-title">`
+  with `h2` "Today's standard plan", track `Badge` ("Standard HSK"), item-count `Chip`, band
+  `Chip`s with server percentages as text (writing names the official subset) and a secondary
+  "Start today's session" `Button` opening the existing review entry (`/practices/review`; no
+  composed review+quiz session route exists yet, so the CTA invents none).
+- **States (closed):** `loading` (Skeleton + `aria-busy`, disabled Start), `populated`,
+  `no-track` (`activeTrack: null` → `Empty` "Choose your study track" + secondary
+  "Open the goal router" → `/learn/goal-router`), `gated` (403 `TONE_GATE_REQUIRED` → `Empty`
+  "Pass the tone check to open your study queue" + ghost "Take the tone gate" → `/learn/tone-gate`),
+  `error` (`Alert tone="error"` + ghost "Try again"), `edge` (`degraded: true` → text note with the
+  server band values, never fabricated anchors), `hidden` (guest or `fast_casual` — not rendered).
+- **No `Progress`** (the response carries no completion state), no gradient/glass/glow/emoji, all
+  strip actions secondary/ghost so `PageHeader` keeps the only primary CTA.
+- **a11y:** section labelled by the `h2`; band percentages are text; loading sets `aria-busy`;
+  states use text + icon, never colour alone; `hidden` renders nothing (no DOM when absent).
 
 ## State & Data Flow
 
 No feature stores (no Zustand/Context here). `DashboardPage` reads auth via `useAuth()`
 (`features/auth`) and phase via the shared `usePhaseGate` hook (`shared/hooks/usePhaseGate.ts`)
-→ `phaseGateService.fetchPhaseGate` → `GET /v1/progression/phase-gate`
+→ `fetchPhaseGate` (`shared/services/phaseGateService.ts`) → `GET /v1/progression/phase-gate`
 (`ROUTE_PATTERNS.progressionPhaseGate`); page-level local `useState` only (`streakDays`,
-`activities`). Recent Activity is hardcoded `activities=[]` (real wiring is Phase B).
-No polling or real-time subscriptions.
+`activities`).
+
+`DailyPlanStrip` reads `useDailyPlan()` (`features/dashboard/hooks/useDailyPlan.ts`), which reads
+auth via `useAuth()` and the track via `usePhaseGate()` and calls `fetchStudyQueue()`
+(`features/dashboard/services/studyQueueService.ts`) → `GET /v1/study/queue`
+(`ROUTE_PATTERNS.studyQueue`; the dashboard calls it with no `limit`, server default 20). The hook
+maps 403 `TONE_GATE_REQUIRED` → `gated`, `activeTrack: null` → `no-track`, `fast_casual` (phase
+gate or response) → `hidden`, guest → `hidden` (no request), any other failure → `error` with
+retry, and exposes the server `degraded` flag. No polling or real-time subscriptions.
 
 ## Responsive scope
 
-Desktop-first. The legacy mobile `@media` blocks are gone with
-`DashboardPage.css`: the tile grid now collapses via `PageGrid`'s canonical
-auto-fit columns (4 → 2 → 1) and `PageShell` tightens its gutters under 480px.
-Sub-320px reflow is still out of scope.
+Desktop-first. There is no page-level stylesheet and no tile grid: the dashboard is a single
+`PageStack` column. `PageShell` owns the measure (`--page-measure-overview`) and tightens its
+gutters under 480px; `PageHeader` wraps below 768px (`PageHeader.css`) and the strip's chip rows
+wrap via `flex-wrap`. Sub-320px reflow is still out of scope.
 
 ## File Structure
 
@@ -160,11 +189,23 @@ features/dashboard/
 ├── index.ts                     — barrel
 ├── components/
 │   ├── DashboardWelcome.tsx     — Phase 1 welcome (dashed focal card)
-│   ├── DashboardGuest.tsx       — Guest landing (hero card + PageGrid previews)
-│   ├── DashboardSections.tsx    — Phase 2+ (focal card, tiles, activity)
-│   ├── DashboardSections.css    — the page's only local CSS (tile, section head,
-│   │                              focal ProgressBar narrowing)
-│   └── __tests__/               — Component tests
+│   ├── DashboardGuest.tsx       — Guest landing (BM-2 wedge + register ghost)
+│   ├── DashboardSections.tsx    — Phase 2+ (header, wedge, daily-plan strip, resume row)
+│   ├── DailyPlanStrip.tsx       — daily-plan container (useDailyPlan + navigation)
+│   ├── DailyPlanStripView.tsx   — props-based state surface (no hooks/services)
+│   ├── DailyPlanStrip.stories.tsx — props-based states: default/loading/empty/gated/error/degraded
+│   ├── ToneDemoCard.tsx / .css  — BM-2 wedge card
+│   └── __tests__/               — Component + RTL integration tests
+├── hooks/
+│   ├── useDailyPlan.ts          — daily-plan state machine (loading/populated/no-track/gated/hidden/error)
+│   └── __tests__/
+├── services/
+│   ├── studyQueueService.ts     — GET /v1/study/queue (typed 403 TONE_GATE_REQUIRED marker)
+│   └── __tests__/
+├── constants/dailyPlan.ts       — pinned strip copy
+├── types/dailyPlan.ts           — DailyPlanState union
+├── utils/dailyPlan.ts           — server-value band formatting + degraded note
+├── __tests__/dailyPlanFixtures.ts — shared StudyQueueResponse fixtures
 └── docs/
     └── design.md                — This document
 ```

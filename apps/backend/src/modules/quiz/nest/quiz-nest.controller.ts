@@ -11,6 +11,7 @@
  * Routes (ROUTE_PATTERNS):
  *   - `GET  /v1/quiz/config`        → `@Get("config")`            → optionalAuth
  *   - `GET  /v1/quiz/questions`     → `@Get("questions")`         → optionalAuth
+ *     (`type=comprehension` requires `passageId`; Story 35-11)
  *   - `POST /v1/quiz/attempts`      → `@Post("attempts")`         → optionalAuth
  *   - `POST /v1/quiz/attempts/:id/answers`  → `@Post("attempts/:id/answers")`  → optionalAuth
  *   - `PUT  /v1/quiz/attempts/:id/complete` → `@Put("attempts/:id/complete")`  → optionalAuth
@@ -53,10 +54,12 @@ import {
   BadRequestException,
   Body,
   Controller,
+  ForbiddenException,
   Get,
   HttpCode,
   Inject,
   InternalServerErrorException,
+  NotFoundException,
   Param,
   Post,
   Put,
@@ -72,6 +75,12 @@ import { createLogger } from "../../../shared/utils/logger.js";
 import { currentRequestId } from "../../../shared/observability/request-context.js";
 import { areTonesEquivalent, normalizePinyinForComparison } from "@mandarin/shared-utils";
 import { QuizService } from "../services/QuizService.js";
+import { parseFailedItemFields } from "../validation/failed-item.js";
+import {
+  QuizAnswerValidationError,
+  QuizAttemptForbiddenError,
+  QuizAttemptNotFoundError,
+} from "../types/quiz-errors.js";
 import { AI_GATEWAY, AI_QUOTA, resolvePrompt, toQuotaHttpException } from "../../ai/index.js";
 import type { IAIGateway } from "../../ai/index.js";
 import { OptionalAuthGuard } from "../../../nest/guards/optional-auth.guard.js";
@@ -172,6 +181,17 @@ export class QuizNestController {
     @Req() req: Request,
   ): Promise<unknown> {
     const userId = req.userId;
+    // Fail-fast boundary validation (Epic 35 / Story 35-4, D8): the optional
+    // quiz-failure hints are all-or-neither, and `failedItemType` must be a
+    // canonical `SRS_ITEM_TYPES` member. Legacy payloads (fields absent/null)
+    // parse to `{}` and pass through unchanged.
+    const failedItemFields = parseFailedItemFields(body ?? {});
+    if (failedItemFields === null) {
+      throw new BadRequestException({
+        code: "VALIDATION_ERROR",
+        message: "Failed to validate quiz answer",
+      });
+    }
     try {
       if (!userId) {
         // Guest user — return mock answer (no persistence)
@@ -192,12 +212,35 @@ export class QuizNestController {
         };
       }
       const id = String(idParam);
-      const answer = await this.quizService.submitAnswer(id, body as never);
+      const payload = { ...body, ...failedItemFields };
+      // Epic 35 / Story 35-4 review fix F1 (IDOR): thread the authenticated
+      // caller so the service can reject an attempt owned by another user.
+      const answer = await this.quizService.submitAnswer(id, payload as never, userId);
       return answer;
     } catch (error) {
+      // Review fix F4: the service's defense-in-depth validation failure is a
+      // 400, not a 500 carrying a VALIDATION_ERROR code.
+      if (error instanceof QuizAnswerValidationError) {
+        throw new BadRequestException({
+          code: "VALIDATION_ERROR",
+          message: "Failed to validate quiz answer",
+        });
+      }
+      if (error instanceof QuizAttemptNotFoundError) {
+        throw new NotFoundException({
+          code: "NOT_FOUND",
+          message: "Failed to find quiz attempt",
+        });
+      }
+      if (error instanceof QuizAttemptForbiddenError) {
+        throw new ForbiddenException({
+          code: "FORBIDDEN",
+          message: "Failed to access quiz attempt",
+        });
+      }
       logger.error("Error submitting answer", error);
       throw new InternalServerErrorException({
-        code: "VALIDATION_ERROR",
+        code: "INTERNAL_ERROR",
         message: "Failed to submit answer",
       });
     }
@@ -209,6 +252,10 @@ export class QuizNestController {
    * threshold. optionalAuth — a guest gets a session-local mock completion (no
    * pass signal, no persistence); a registered user delegates to QuizService
    * (which may advance the PhaseGate via ProgressionService on pass).
+   *
+   * Epic 35 / Story 35-11 review fix (r3): the authenticated caller is
+   * threaded to the service so completing another user's attempt is rejected
+   * (404 missing / 403 foreign — same guard and envelope as `submitAnswer`).
    */
   @Put("attempts/:id/complete")
   @UseGuards(OptionalAuthGuard)
@@ -225,13 +272,21 @@ export class QuizNestController {
         return { totalScore: 0, maxScore: 0, passed: false, accuracy: 0 };
       }
       const id = String(idParam);
-      // Keep the no-responseMs call shape unchanged; forward it only when given.
-      const result =
-        responseMs === undefined
-          ? await this.quizService.completeQuizAttempt(id)
-          : await this.quizService.completeQuizAttempt(id, responseMs);
+      const result = await this.quizService.completeQuizAttempt(id, responseMs, userId);
       return result;
     } catch (error) {
+      if (error instanceof QuizAttemptNotFoundError) {
+        throw new NotFoundException({
+          code: "NOT_FOUND",
+          message: "Failed to find quiz attempt",
+        });
+      }
+      if (error instanceof QuizAttemptForbiddenError) {
+        throw new ForbiddenException({
+          code: "FORBIDDEN",
+          message: "Failed to access quiz attempt",
+        });
+      }
       logger.error("Error completing quiz attempt", error);
       throw new InternalServerErrorException({
         code: "INTERNAL_ERROR",
@@ -271,17 +326,36 @@ export class QuizNestController {
    * GET /v1/quiz/questions
    * Generate questions for a quiz type by delegating to the registered
    * strategy. optionalAuth — the strategy pool is shared/public content.
+   *
+   * Epic 35 / Story 35-11: `type=comprehension` requires a `passageId` query
+   * param (fail-fast 400 when absent); the passage is the source of the
+   * comprehension questions, including the typed question carrying
+   * `answerMode` + `acceptedAnswers`.
    */
   @Get("questions")
   @UseGuards(OptionalAuthGuard)
   async getQuestions(
     @Query("type") typeQuery: unknown,
     @Query("count") countQuery: unknown,
+    @Query("passageId") passageIdQuery?: unknown,
   ): Promise<unknown> {
+    const type = typeQuery === undefined ? "audio-to-pinyin-tone" : String(typeQuery);
+    const count = countQuery === undefined ? "20" : String(countQuery);
+    const passageId =
+      passageIdQuery === undefined ? undefined : String(passageIdQuery).trim() || undefined;
+
+    if (type === "comprehension" && !passageId) {
+      throw new BadRequestException({
+        code: "VALIDATION_ERROR",
+        message: "Failed to validate quiz questions",
+      });
+    }
+
     try {
-      const type = typeQuery === undefined ? "audio-to-pinyin-tone" : String(typeQuery);
-      const count = countQuery === undefined ? "20" : String(countQuery);
-      const questions = await this.quizService.generateQuestions(type, parseInt(count, 10));
+      const questionCount = parseInt(count, 10);
+      const questions = passageId
+        ? await this.quizService.generateQuestions(type, questionCount, passageId)
+        : await this.quizService.generateQuestions(type, questionCount);
       return questions;
     } catch (err) {
       logger.error("Failed to generate questions", err);

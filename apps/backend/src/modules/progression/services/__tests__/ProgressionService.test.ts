@@ -574,4 +574,38 @@ describe("ProgressionService", () => {
       expect(result.reason).toBe("KNOWN_WORD_RATIO_TOO_LOW");
     });
   });
+
+  describe("updatePhaseGate — P3→4 unlock (Story 35-11, AC8)", () => {
+    it("passing phase 3 sets phase3Passed, currentPhase 4 and phase4Unlocked true", async () => {
+      mockProgressionRepository.updatePhaseGate.mockResolvedValue({});
+
+      await progressionService.updatePhaseGate("user123", {
+        phase: 3,
+        passed: true,
+        gateCriteria: "quiz",
+      });
+
+      expect(mockProgressionRepository.updatePhaseGate).toHaveBeenCalledWith("user123", {
+        gateCriteria: "quiz",
+        phase3Passed: true,
+        currentPhase: 4,
+        phase4Unlocked: true,
+      });
+    });
+
+    it("failing phase 3 does not unlock phase 4", async () => {
+      mockProgressionRepository.updatePhaseGate.mockResolvedValue({});
+
+      await progressionService.updatePhaseGate("user123", {
+        phase: 3,
+        passed: false,
+        gateCriteria: "quiz",
+      });
+
+      expect(mockProgressionRepository.updatePhaseGate).toHaveBeenCalledWith("user123", {
+        gateCriteria: "quiz",
+        phase3Passed: false,
+      });
+    });
+  });
 });

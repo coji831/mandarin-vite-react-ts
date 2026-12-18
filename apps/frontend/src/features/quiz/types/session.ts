@@ -23,6 +23,8 @@ export interface QuizSession {
   attemptId: string | null; // Backend attempt ID for answer persistence
   completionResult: GateQuizResult | null; // Backend completion result after finalizing
   strategyConfig: QuizStrategyConfig | null; // Config fetched from backend at init
+  /** Passage id for passage-based quizzes (`comprehension`, Story 35-12). */
+  passageId: string | null;
 
   /**
    * The single session-level live-region message (§26.2.4). Composed by the
@@ -70,6 +72,7 @@ export function createInitialSession(strategyType: StrategyType): QuizSession {
     attemptId: null,
     completionResult: null,
     strategyConfig: null,
+    passageId: null,
     announcement: "",
     hintsRemaining: 3,
     currentPhoneticHint: null,

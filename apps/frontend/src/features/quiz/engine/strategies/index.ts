@@ -7,6 +7,7 @@
 
 export { audioToPinyinAndToneStrategy } from "./AudioToPinyinAndToneStrategy";
 export { clozeStrategy } from "./ClozeStrategy";
+export { comprehensionStrategy } from "./ComprehensionStrategy";
 export { imeQuizStrategy } from "./IMEQuizStrategy";
 export { listeningDictationStrategy } from "./ListeningDictationStrategy";
 export { radicalGateQuizStrategy } from "./RadicalGateQuizStrategy";

@@ -48,7 +48,7 @@ mandarin-vite-react-ts/
 │   └── backend/           # NestJS 11 API server (port 3001)
 │       ├── src/
 │       │   ├── nest/      # NestJS shell — bootstrap, app.module, guards, filters (production entry)
-│       │   ├── modules/   # Business modules (activity, ai, audio, auth, characters, chengyu, foundations, goal-router, grammar, health, mnemonics, observability, phonetic-clusters, progression, quiz, radicals, readers, review, speech-scoring, tone-gate, words)
+│       │   ├── modules/   # Business modules (activity, ai, audio, auth, characters, chengyu, foundations, goal-router, grammar, health, mnemonics, observability, phonetic-clusters, progression, quiz, radicals, readers, review, speech-scoring, study, tone-gate, words)
 │       │   └── shared/    # Cross-cutting: infrastructure, middleware, config, utils
 │       └── prisma/        # Schema, migrations, seeds
 ├── packages/

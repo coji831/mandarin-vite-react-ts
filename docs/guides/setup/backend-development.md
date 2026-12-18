@@ -162,7 +162,7 @@ apps/backend/
 │   │   ├── guards/              # AuthGuard / OptionalAuthGuard / RequireAuthGuard
 │   │   ├── rate-limit.config.ts # express-rate-limit configs (per-route)
 │   │   └── request-id.middleware.ts
-│   ├── modules/                 # Business modules (21) — each with:
+│   ├── modules/                 # Business modules (22) — each with:
 │   │   ├── <name>/nest/         #   <name>.module.ts (@Module) + <name>-nest.controller.ts
 │   │   ├── <name>/services/     #   business logic
 │   │   ├── <name>/repositories/ #   Prisma access

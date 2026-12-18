@@ -102,6 +102,11 @@ export const PHASE_CONFIGS: Record<number, PhaseConfig> = {
         contentScope: ["grammar"],
         quizType: "sentence-building",
       },
+      {
+        strategies: ["comprehension"],
+        contentScope: ["character", "grammar"],
+        quizType: "comprehension",
+      },
     ],
   },
   4: {

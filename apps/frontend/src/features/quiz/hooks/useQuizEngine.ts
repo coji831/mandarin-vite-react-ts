@@ -12,8 +12,9 @@ import type { StrategyType } from "../types";
 /**
  * Initialize a strategy-based quiz session.
  * Call from the orchestrator page when the quiz type is known.
+ * `passageId` is threaded through for passage-based quizzes (comprehension).
  */
-export function useQuizEngine(strategyType: StrategyType): void {
+export function useQuizEngine(strategyType: StrategyType, passageId?: string | null): void {
   const initialize = useQuizSessionStore((s) => s.initialize);
   const tick = useQuizSessionStore((s) => s.tick);
   const phase = useQuizSessionStore((s) => s.phase);
@@ -22,9 +23,9 @@ export function useQuizEngine(strategyType: StrategyType): void {
   useEffect(() => {
     if (!initialized.current) {
       initialized.current = true;
-      initialize(strategyType);
+      initialize(strategyType, passageId ?? null);
     }
-  }, [strategyType, initialize]);
+  }, [strategyType, passageId, initialize]);
 
   // Start countdown timer when quiz is active
   useEffect(() => {

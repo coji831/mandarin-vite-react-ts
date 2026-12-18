@@ -54,6 +54,10 @@ function stubReviewItems(items: ReviewItem[]) {
     http.get(`${API_BASE}/review/items`, () => HttpResponse.json(items, { status: 200 })),
     // Rating POST is non-critical to the flow but avoid unhandled-request noise.
     http.post(`${API_BASE}/review/result`, () => HttpResponse.json({ ok: true }, { status: 200 })),
+    // ReviewComplete reads `usePhaseGate` (Story 35-15); no track → copy absent.
+    http.get(`${API_BASE}/progression/phase-gate`, () =>
+      HttpResponse.json({ id: "gate-1", currentPhase: 1, track: null }, { status: 200 }),
+    ),
   );
 }
 
@@ -66,7 +70,9 @@ function submitPinyin(value: string) {
 describe("ReviewView — auto-advance timing (integration)", () => {
   it("auto-starts from preset params and advances pinyin → result → next → complete", async () => {
     stubReviewItems(MOCK_ITEMS);
-    renderWithProviders(<ReviewView onBack={vi.fn()} presetType="pinyin" presetSource="all" />);
+    renderWithProviders(
+      <ReviewView onBack={vi.fn()} presetType="pinyin-syllable" presetSource="all" />,
+    );
 
     // Auto-start (both preset params present) → first pinyin item.
     await waitFor(() => {
