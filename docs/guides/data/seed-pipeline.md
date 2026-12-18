@@ -77,9 +77,9 @@ inert `ToneGateDrill` dataset.
 | 24    | `PhoneticCluster`         | 12                | → `Component`                          | hash-gate diff                       |
 | 25    | `PhoneticClusterMember`   | 254               | → `PhoneticCluster` + `Character`      | SeedCheckpoint rebuild               |
 | 26    | Test users                | 2                 | none                                   | dev only (upsert)                    |
-| 27 🆕 | `GrammarPattern`          | 73                | none                                   | hash-gate diff (+ `content_version`) |
-| 28 🆕 | `GrammarExample`          | 221               | → `GrammarPattern.content_id`          | hash-gate diff (+ `content_version`) |
-| 29 🆕 | `GrammarPatternRelation`  | 20                | → `GrammarPattern.content_id` (both)   | hash-gate diff (+ `content_version`) |
+| 27 🆕 | `GrammarPattern`          | 153               | none                                   | hash-gate diff (+ `content_version`) |
+| 28 🆕 | `GrammarExample`          | 461               | → `GrammarPattern.content_id`          | hash-gate diff (+ `content_version`) |
+| 29 🆕 | `GrammarPatternRelation`  | 42                | → `GrammarPattern.content_id` (both)   | hash-gate diff (+ `content_version`) |
 | 30 🆕 | `Chengyu`                 | 55                | none                                   | hash-gate diff (+ `content_version`) |
 | 31 🆕 | `ChengyuExample`          | 55                | → `Chengyu.content_id`                 | hash-gate diff (+ `content_version`) |
 | 32 🆕 | `ChengyuRelation`         | 18                | → `Chengyu.content_id` (both)          | hash-gate diff (+ `content_version`) |
@@ -309,10 +309,10 @@ From the repo root, the same command is `npm run db:verify:counts --workspace=@m
 `verify-seed-counts.ts` exits non-zero on any mismatch; `-- --actual <path>` reads a JSON snapshot
 (`{ tables, dataset }`) instead of querying Prisma for deterministic negative tests. Besides the 27
 table totals it asserts five dataset counts (59 phonemes = 21 initials + 38 finals, 100 handwriting
-flags, 200 casual ranks, HSK 1–2 coverage against the ≥500 floor, 68 HSK 1–2 grammar rows with 0 null
+flags, 200 casual ranks, HSK 1–2 coverage against the ≥500 floor, 148 HSK 1–2 grammar rows with 0 null
 levels) and agrees with `content/seed/manifest.json` on five entries — `pinyin-phonemes.json` (59),
-`character-tags.json` (100), `word-tags.json` (200), `grammar-patterns.json` (73) and
-`tone-gate-drills.json` (20); the two filtered counts (coverage and the 68-of-73 grammar subset) are
+`character-tags.json` (100), `word-tags.json` (200), `grammar-patterns.json` (153) and
+`tone-gate-drills.json` (20); the two filtered counts (coverage and the 148-of-153 grammar subset) are
 excluded because the manifest records only a per-file `{ entries, sha256 }` pair (open architect
 question).
 
@@ -366,8 +366,10 @@ Clearing runs before flagging, so a re-run cannot leave a stale tag.
 **Grammar (added August 2026):** the post-seed verification in `seed.ts` asserts
 `GrammarPattern ≥ 21`, `GrammarExample ≥ 63`, `GrammarPatternRelation ≥ 0`, and
 **0 FK-orphan examples** (an example whose `patternContentId` has no matching
-`GrammarPattern`). Current authored counts: **73 / 221 / 20** (Epic 35 / Story 35-9 added the
-52-row HSK 1 batch: L1 60 · L2 8 · L3 2 · L4 3).
+`GrammarPattern`). The authoring validator (`npm run validate:grammar-content`) enforces the
+HSK 1–2 grammar count ≥ 148 rule (Epic 35 / Story 35-10). Current authored counts:
+**153 / 461 / 42** (Epic 35 / Story 35-9 added the 52-row HSK 1 batch; Story 35-10 added the 80-row
+HSK 2 batch: L1 60 · L2 88 · L3 2 · L4 3).
 
 **Chengyu (added August 2026):** the post-seed verification in `seed.ts` asserts
 `Chengyu ≥ 50`, `ChengyuExample ≥ 50`, `ChengyuRelation ≥ 0`, and **0

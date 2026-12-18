@@ -11,12 +11,18 @@
  */
 
 import { describe, it, expect } from "vitest";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import {
+  MIN_HSK_1_2_PATTERNS,
+  countHsk1To2Patterns,
   isValidContentId,
   isValidExampleId,
   isValidPhase,
   isValidHskLevel,
   isValidRelationType,
+  validateHsk1To2PatternCount,
   validateSegments,
   validateExample,
   validatePattern,
@@ -24,6 +30,61 @@ import {
 } from "../../../../scripts/validate-grammar-content.js";
 
 const emptyIds = new Set<string>();
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+/** Build a fixture array of `count` HSK-level patterns plus optional extras. */
+function mkPatterns(count: number, hskLevel = 1): Array<{ hskLevel: number | null }> {
+  return Array.from({ length: count }, () => ({ hskLevel }));
+}
+
+describe("HSK 1–2 grammar count rule (>= 148)", () => {
+  it("counts only patterns with hskLevel 1 or 2", () => {
+    const fixture = [
+      ...mkPatterns(3, 1),
+      ...mkPatterns(2, 2),
+      ...mkPatterns(2, 3),
+      { hskLevel: 4 },
+      { hskLevel: null },
+      null,
+      "not-an-object",
+    ];
+    expect(countHsk1To2Patterns(fixture)).toBe(5);
+  });
+
+  it("fails a short fixture (147 HSK 1–2 patterns) with the measured count", () => {
+    const violations = validateHsk1To2PatternCount(mkPatterns(147));
+    expect(violations).toHaveLength(1);
+    expect(violations[0]).toContain("HSK 1-2 grammar patterns 147");
+    expect(violations[0]).toContain(`minimum ${MIN_HSK_1_2_PATTERNS} required`);
+  });
+
+  it("counts HSK 3/4/null rows toward nothing (147 L1–2 + extras still fails)", () => {
+    const fixture = [...mkPatterns(147, 1), ...mkPatterns(5, 3), { hskLevel: null }];
+    expect(validateHsk1To2PatternCount(fixture)).toHaveLength(1);
+  });
+
+  it("passes at the exact threshold (148) and above (149)", () => {
+    expect(MIN_HSK_1_2_PATTERNS).toBe(148);
+    expect(validateHsk1To2PatternCount(mkPatterns(148))).toEqual([]);
+    expect(validateHsk1To2PatternCount(mkPatterns(149, 2))).toEqual([]);
+  });
+
+  it("passes the live grammar-patterns.json at >= 148 HSK 1–2 patterns (L1 60 + L2 88 = 148)", () => {
+    const grammarPath = path.resolve(
+      __dirname,
+      "../../../../content/seed/phase2/grammar-patterns.json",
+    );
+    const grammar = JSON.parse(fs.readFileSync(grammarPath, "utf-8")) as {
+      patterns: Array<{ hskLevel: number | null }>;
+    };
+    const l1 = grammar.patterns.filter((p) => p.hskLevel === 1).length;
+    const l2 = grammar.patterns.filter((p) => p.hskLevel === 2).length;
+    expect(l1).toBe(60);
+    expect(l2).toBe(88);
+    expect(countHsk1To2Patterns(grammar.patterns)).toBeGreaterThanOrEqual(148);
+    expect(validateHsk1To2PatternCount(grammar.patterns)).toEqual([]);
+  });
+});
 
 describe("isValidContentId (gr_XXXX regex)", () => {
   it("accepts a well-formed gr_XXXX content_id", () => {
