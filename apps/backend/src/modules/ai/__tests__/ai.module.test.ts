@@ -23,6 +23,7 @@ const { AICallLogRepository } = await import("../repositories/ai-call-log.reposi
 const { QuotaCounterStore, InMemoryQuotaCounterStore } =
   await import("../services/quota-counter.store.js");
 const { AICallLogWriter } = await import("../services/ai-call-log-writer.service.js");
+const { AiBreakerService } = await import("../services/ai-breaker.service.js");
 const { AI_GATEWAY, AI_QUOTA } = await import("../gateway/ai-gateway.types.js");
 const { AIGateway } = await import("../gateway/ai-gateway.js");
 const { QuotaService } = await import("../services/quota.service.js");
@@ -45,6 +46,7 @@ describe("AiModule DI wiring (Story 34-2)", () => {
       expect(moduleRef.get(AIFeatureFlagRepository)).toBeInstanceOf(AIFeatureFlagRepository);
       expect(moduleRef.get(AICallLogRepository)).toBeInstanceOf(AICallLogRepository);
       expect(moduleRef.get(QuotaCounterStore)).toBeInstanceOf(InMemoryQuotaCounterStore);
+      expect(moduleRef.get(AiBreakerService)).toBeInstanceOf(AiBreakerService);
       expect(moduleRef.get(AICallLogWriter)).toBeInstanceOf(AICallLogWriter);
       expect(moduleRef.get(AI_GATEWAY)).toBeInstanceOf(AIGateway);
       expect(moduleRef.get(QuotaService)).toBeInstanceOf(QuotaService);

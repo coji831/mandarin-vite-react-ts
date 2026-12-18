@@ -18,6 +18,7 @@ import { AICallLogRepository } from "../repositories/ai-call-log.repository.js";
 import { DbFeatureFlagStore, FeatureFlagStore } from "../services/feature-flag.store.js";
 import { QuotaCounterStore, createQuotaCounterStore } from "../services/quota-counter.store.js";
 import { AICallLogWriter } from "../services/ai-call-log-writer.service.js";
+import { AiBreakerService } from "../services/ai-breaker.service.js";
 import { AI_GATEWAY, AI_QUOTA, type IAIGateway } from "../gateway/ai-gateway.types.js";
 import { AIGateway } from "../gateway/ai-gateway.js";
 import { GeminiProvider } from "../gateway/gemini-provider.js";
@@ -39,10 +40,22 @@ import type { IAIQuota } from "@mandarin/shared-types";
       useFactory: () => createQuotaCounterStore(redisClient.getClient()),
     },
     {
+      provide: AiBreakerService,
+      useFactory: (flags: FeatureFlagStore, counterStore: QuotaCounterStore) =>
+        new AiBreakerService({ flags, counterStore }),
+      inject: [FeatureFlagStore, QuotaCounterStore],
+    },
+    {
       provide: AICallLogWriter,
-      useFactory: (repository: AICallLogRepository, counterStore: QuotaCounterStore) =>
-        new AICallLogWriter(repository, counterStore),
-      inject: [AICallLogRepository, QuotaCounterStore],
+      useFactory: (
+        repository: AICallLogRepository,
+        counterStore: QuotaCounterStore,
+        breaker: AiBreakerService,
+      ) =>
+        new AICallLogWriter(repository, counterStore, {
+          onGuestSpend: (totalMicros, date) => breaker.onGuestSpend(totalMicros, date),
+        }),
+      inject: [AICallLogRepository, QuotaCounterStore, AiBreakerService],
     },
     {
       provide: AI_GATEWAY,
@@ -75,6 +88,7 @@ import type { IAIQuota } from "@mandarin/shared-types";
     AIFeatureFlagRepository,
     AICallLogRepository,
     QuotaCounterStore,
+    AiBreakerService,
     AICallLogWriter,
     AI_GATEWAY,
     QuotaService,

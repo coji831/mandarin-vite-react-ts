@@ -33,6 +33,8 @@ export { resolveAIGuestKey } from "./guest/guest-identity.js";
 export { computeTtsCostMicros } from "./services/ai-cost.js";
 export { FeatureFlagStore, DbFeatureFlagStore } from "./services/feature-flag.store.js";
 export { AICallLogWriter } from "./services/ai-call-log-writer.service.js";
+export { AiBreakerService } from "./services/ai-breaker.service.js";
+export type { AiBreakerStatus } from "./services/ai-breaker.service.js";
 export type { AICostRates } from "./types/ai-flags.js";
 export { resolvePrompt } from "../../prompts/index.js";
 export type { PromptInput, PromptKey, PromptOutput, ResolvedPrompt } from "../../prompts/index.js";
