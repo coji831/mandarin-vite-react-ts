@@ -33,6 +33,11 @@ interface SrsUpsertData {
   nextReview?: Date;
   intervalDays?: number;
   source?: string;
+  // Mastery backing (Epic 35 / Story 35-2) — written only for audio_spoken rows.
+  stabilityDays?: number;
+  productionSuccessCount?: number;
+  productionSessionCount?: number;
+  lastProductionAt?: Date | null;
 }
 
 function upsertUpdate(data: SrsUpsertData) {
@@ -42,6 +47,10 @@ function upsertUpdate(data: SrsUpsertData) {
     lastReviewed: data.lastReviewed,
     nextReview: data.nextReview,
     intervalDays: data.intervalDays,
+    stabilityDays: data.stabilityDays,
+    productionSuccessCount: data.productionSuccessCount,
+    productionSessionCount: data.productionSessionCount,
+    lastProductionAt: data.lastProductionAt,
   };
 }
 
@@ -53,6 +62,10 @@ function upsertCreate(data: SrsUpsertData) {
     nextReview: data.nextReview,
     intervalDays: data.intervalDays,
     source: data.source || "viewed",
+    stabilityDays: data.stabilityDays,
+    productionSuccessCount: data.productionSuccessCount,
+    productionSessionCount: data.productionSessionCount,
+    lastProductionAt: data.lastProductionAt,
   };
 }
 

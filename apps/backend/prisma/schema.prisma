@@ -468,6 +468,15 @@ model SrsCardState {
   intervalDays Int       @default(1)
   phaseId      Int       @default(1)
   source       String    @default("viewed")
+  // Epic 35 (Story 35-2): additive mastery-backing columns for the locked
+  // `audio_spoken` predicate (D1/D2). Defaults keep existing rows valid.
+  // `stabilityDays` is raised to max(previous, intervalDays) on good/easy and
+  // reset to 0 on again; `productionSessionCount` counts distinct UTC days with
+  // a successful production. Epic 45 may write real FSRS stability here.
+  stabilityDays          Float     @default(0)
+  productionSuccessCount Int       @default(0)
+  productionSessionCount Int       @default(0)
+  lastProductionAt       DateTime?
   vector       Unsupported("vector")? // reserved pgvector column (FV14 hedge) — EMPTY until RAG-1 (epic-21 provisioned pgvector on Neon; extension enabled in the migration)
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt

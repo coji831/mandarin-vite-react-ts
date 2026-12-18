@@ -54,6 +54,11 @@ export interface IReviewRepository {
       nextReview: Date;
       intervalDays: number;
       source: string;
+      /** Mastery backing (Epic 35 / Story 35-2) — audio_spoken rows only. */
+      stabilityDays?: number;
+      productionSuccessCount?: number;
+      productionSessionCount?: number;
+      lastProductionAt?: Date | null;
     },
     skillDimension?: string | null,
     afterWrite?: (tx: Prisma.TransactionClient) => Promise<void>,
@@ -72,6 +77,11 @@ export interface SrsRecord {
   lastReviewed: Date | null;
   nextReview: Date;
   intervalDays: number;
+  /** Mastery backing (Epic 35 / Story 35-2) — present on SrsCardState rows. */
+  stabilityDays?: number | null;
+  productionSuccessCount?: number;
+  productionSessionCount?: number;
+  lastProductionAt?: Date | null;
 }
 
 /** Rating input for recordRating. */
