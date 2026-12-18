@@ -19,7 +19,8 @@ Distribution guideline: L1 60 / L2 88 (total 148); the queue reads patterns thro
 
 ### Acceptance criteria
 
-- [ ] Total ≥ 148 HSK 1–2 patterns with sequential ids; validator passes. _Verify:
+- [ ] Total ≥ 148 HSK 1–2 patterns with sequential ids; validator passes. Also lands the validator
+      HSK 1–2 count ≥ 148 rule here, together with the HSK 2 batch (deferred from 35-9, D10). _Verify:
       `npm run validate:grammar-content`._
 - [ ] Seed loads them and `GET /v1/grammar/patterns?hskLevel=1|2` returns ≥ 148 across levels (AC11).
       _Verify: grammar tests + seed count check._

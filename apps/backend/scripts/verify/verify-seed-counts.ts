@@ -17,14 +17,15 @@
  *   - 200 non-null Word.casualSpokenRank values
  *   - HSK 1-2 word→character coverage against the >= 500 floor (D1, settled
  *     2026-12-14), with zero unlinked and zero unresolved words
- *   - 16 HSK 1-2 GrammarPattern rows (D3, settled 2026-12-14; L1 8 + L2 8 of
- *     21), with zero hskLevel: null rows
+ *   - 68 HSK 1-2 GrammarPattern rows (D3, settled 2026-12-14; L1 60 + L2 8 of
+ *     73 after the Epic 35 / Story 35-9 HSK 1 batch), with zero hskLevel: null
+ *     rows
  *
  * Manifest agreement covers the counts a per-file `{ entries, sha256 }` record
  * can carry: pinyin-phonemes.json (59), character-tags.json (100),
- * word-tags.json (200), grammar-patterns.json (21 total patterns) and
+ * word-tags.json (200), grammar-patterns.json (73 total patterns) and
  * tone-gate-drills.json (20 drills, Epic 29 / Story 29.1). The two
- * filtered counts — the HSK 1-2 coverage figure and the 16-of-21 grammar
+ * filtered counts — the HSK 1-2 coverage figure and the 68-of-73 grammar
  * subset — are NOT asserted against the manifest and remain an open
  * implementation question for the architect: the manifest records only
  * `{ entries, sha256 }` per file, and teaching the checksum generator to emit
@@ -111,7 +112,7 @@ export const EXPECTED_DATASET_COUNTS = {
   handwritingSubset: 100,
   casualSpokenRank: 200,
   hskCoverageFloor: 500,
-  grammarHsk1To2: 16,
+  grammarHsk1To2: 68,
   grammarNullHskLevel: 0,
 } as const;
 
@@ -119,7 +120,7 @@ export const EXPECTED_MANIFEST_ENTRIES: Record<string, number> = {
   "pinyin-phonemes.json": 59,
   "character-tags.json": 100,
   "word-tags.json": 200,
-  "grammar-patterns.json": 21,
+  "grammar-patterns.json": 73,
   "tone-gate-drills.json": 20,
 };
 
@@ -215,7 +216,8 @@ export function evaluateSeedCounts(
     for (const message of coverageFailures) fail(message);
   }
 
-  // 5. 16 HSK 1-2 GrammarPattern rows (D3), and zero hskLevel: null rows.
+  // 5. 68 HSK 1-2 GrammarPattern rows (D3; L1 60 + L2 8 after Story 35-9),
+  //    and zero hskLevel: null rows.
   checkEquals("GrammarPattern HSK 1-2", dataset.grammarHsk1To2, expectedDataset.grammarHsk1To2);
   checkEquals(
     "GrammarPattern hskLevel null",

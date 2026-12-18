@@ -173,6 +173,10 @@ digital_recognition`); FE `ReviewPicker` sends canonical values, FE `ReviewItemT
   examples (≥ 3 each), `phase` 2, `metadata.family` + `metadata.hskSource` non-empty, every segment
   `entityId` resolves in `characters.json`/`words.json`. Validator adds the count rule (HSK 1–2 ≥
   148). Fallback: record the measured shortfall and defer to **EXP-01**.
+  **Sequencing note (35-9, owner-approved):** the validator ≥ 148 count rule lands in **35-10**
+  together with the HSK 2 batch so the live file never fails the min-21 validator mid-epic; 35-9
+  authors the 52-row HSK 1 batch only (L1 60, file 73) and updates the pinned seed-count gate to
+  68 HSK 1–2 patterns / 73 manifest entries.
 - **D11 — AC9 copy + no unbadged immersion control.** `WRITING_SUBSET_COPY = "Official HSK 1–2
 Writing Subset: 100 chars (80% of study focuses on recognition)"` in
   `apps/frontend/src/features/review/constants/` (single source); rendered on the review entry page
@@ -389,7 +393,7 @@ The pack lands as one commit (`docs(epic-35): land plan pack for standard HSK lo
 | 35-7  | Composer candidates II — PS-02 suppression, confusable interleaving, chunk frames + presentation                                                                                                                                                              | completed | —      |
 | 35-8  | Dashboard daily-plan strip                                                                                                                                                                                                                                    | completed | —      |
 | ⏸     | **50 % pause point — story index 8 of 16 (after 35-8)** — first-half scope complete: contracts, mastery schema, review wiring repair, study-queue composer + guard, dashboard strip. Demo: guarded banded queue + all review queues non-empty + strip renders | —         | —      |
-| 35-9  | Grammar authoring A — validator count rule + HSK 1 batch                                                                                                                                                                                                      | planned   | —      |
+| 35-9  | Grammar authoring A — validator count rule + HSK 1 batch                                                                                                                                                                                                      | completed | —      |
 | 35-10 | Grammar authoring B — HSK 2 batch to ≥ 148 + seed + level query                                                                                                                                                                                               | planned   | —      |
 | 35-11 | Q8 comprehension — typed answer + grading + P3→4 reachability                                                                                                                                                                                                 | planned   | —      |
 | 35-12 | Q8 comprehension FE view + A28(1) `ReviewPicker` split                                                                                                                                                                                                        | planned   | —      |
