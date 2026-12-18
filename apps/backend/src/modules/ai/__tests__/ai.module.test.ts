@@ -23,6 +23,8 @@ const { AICallLogRepository } = await import("../repositories/ai-call-log.reposi
 const { QuotaCounterStore, InMemoryQuotaCounterStore } =
   await import("../services/quota-counter.store.js");
 const { AICallLogWriter } = await import("../services/ai-call-log-writer.service.js");
+const { AI_GATEWAY } = await import("../gateway/ai-gateway.types.js");
+const { AIGateway } = await import("../gateway/ai-gateway.js");
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const APP_MODULE_PATH = path.resolve(__dirname, "../../../nest/app.module.ts");
@@ -43,6 +45,7 @@ describe("AiModule DI wiring (Story 34-2)", () => {
       expect(moduleRef.get(AICallLogRepository)).toBeInstanceOf(AICallLogRepository);
       expect(moduleRef.get(QuotaCounterStore)).toBeInstanceOf(InMemoryQuotaCounterStore);
       expect(moduleRef.get(AICallLogWriter)).toBeInstanceOf(AICallLogWriter);
+      expect(moduleRef.get(AI_GATEWAY)).toBeInstanceOf(AIGateway);
     } finally {
       await moduleRef.close();
     }

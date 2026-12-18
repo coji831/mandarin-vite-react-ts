@@ -18,11 +18,14 @@ import { createLogger } from "../../utils/logger.js";
 import { timeoutPromise } from "../../utils/promise.js";
 import { GeminiClient } from "./GeminiClient.js";
 import { GeminiError } from "../../errors/gemini-errors.js";
+import { DEFAULT_FALLBACK } from "../../constants/ai.js";
+
+// Backward-compatible re-export: the prompt layer imports the neutral constant.
+export { DEFAULT_FALLBACK };
 
 const logger = createLogger("GeminiService");
 
 const DEFAULT_TIMEOUT = 10_000; // 10 seconds
-const DEFAULT_FALLBACK = "We couldn't generate a response right now. Please try again later.";
 const MAX_OUTPUT_LENGTH = 500;
 
 export interface GeminiServiceOptions {
