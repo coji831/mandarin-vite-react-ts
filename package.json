@@ -56,7 +56,8 @@
     "test:changed:frontend": "node scripts/test-changed.mjs apps/frontend --project=!storybook",
     "test:changed:backend": "node scripts/test-changed.mjs apps/backend",
     "logs:capture": "node scripts/capture-log.mjs",
-    "logs:prune": "node scripts/capture-log.mjs --prune"
+    "logs:prune": "node scripts/capture-log.mjs --prune",
+    "e2e": "npm run e2e --workspace=apps/frontend --if-present"
   },
   "dependencies": {
     "concurrently": "^9.1.2",
