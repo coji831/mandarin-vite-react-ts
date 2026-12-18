@@ -1,13 +1,13 @@
 ---
 purpose: "The consumption contract for the installed design system: which components are spine's, how spine's CSS layer resolves against ours, whose each token namespace is, and where to look before writing UI."
 status: active
-last-verified: 2026-12-17
+last-verified: 2026-12-18
 type: guide
 audience: agents
 ---
 
 <!--
-spine-canary: spine-react 0.10.0 · spine-tokens 0.4.0 · 135 files import @coji831/spine-react directly · 25 local exports · 49 registry entries
+spine-canary: spine-react 0.10.0 · spine-tokens 0.4.0 · 136 files import @coji831/spine-react directly · 25 local exports · 49 registry entries
 
 Why: `npm run check:doc-links` re-derives those five values from `apps/frontend/package.json`, the source
 tree under `apps/frontend/src`, `apps/frontend/src/shared/components/index.tsx` and
