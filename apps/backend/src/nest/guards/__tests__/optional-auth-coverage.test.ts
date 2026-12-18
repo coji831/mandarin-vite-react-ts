@@ -28,9 +28,12 @@
  *   3. A plain-text sweep of the same files backstops (2): it finds the shape
  *      in ANY syntactic position, so a form the parameter patterns do not
  *      know about fails the inventory instead of going quietly unclassified.
- *   4. Every `prisma.srsCardState` reference lives in the review repository,
- *      and the review controllers mount NO `OptionalAuthGuard` — the structural
- *      reason a guest cannot reach SRS state.
+ *   4. Every `prisma.srsCardState` reference lives either in the review
+ *      repository (whose controllers mount NO `OptionalAuthGuard`) or in the
+ *      guarded study repository whose guest path short-circuits before any
+ *      repository read (`StudyQueueService` guest branch, reviewed in
+ *      `OPTIONAL_AUTH_ROUTES` as "no SRS read") — the structural reason a
+ *      guest cannot reach SRS state.
  *
  * ## Adding a route (the point of this file)
  * A new `@UseGuards(OptionalAuthGuard)` handler MUST be added to
@@ -1113,12 +1116,15 @@ describe("OptionalAuthGuard coverage inventory (Story 25-1)", () => {
     }
   });
 
-  it("keeps every srsCardState query inside review/, whose handlers are all requireAuth", () => {
+  it("keeps every srsCardState query on an auth-safe path (review requireAuth; study guest short-circuit)", () => {
     const srsFiles = listSourceFiles(MODULES_ROOT)
       .filter((file) => fs.readFileSync(file, "utf-8").includes("prisma.srsCardState"))
       .map(relativeToBackend);
 
-    expect(srsFiles).toEqual(["src/modules/review/repositories/ReviewRepository.ts"]);
+    expect(srsFiles).toEqual([
+      "src/modules/review/repositories/ReviewRepository.ts",
+      "src/modules/study/repositories/StudyQueueRepository.ts",
+    ]);
 
     const reviewRoutes = CONTROLLER_FILES.filter((file) =>
       file.includes(`${path.sep}review${path.sep}`),
@@ -1126,5 +1132,26 @@ describe("OptionalAuthGuard coverage inventory (Story 25-1)", () => {
 
     expect(reviewRoutes.length).toBeGreaterThan(0);
     expect(reviewRoutes.filter((route) => route.usesOptionalAuth)).toEqual([]);
+
+    // Study queue is optional-auth, so its guest branch must short-circuit
+    // before the repository: the reviewed inventory row says "no SRS read" and
+    // the service's guest check precedes findLearnerProfile.
+    const studyRoutes = CONTROLLER_FILES.filter((file) =>
+      file.includes(`${path.sep}study${path.sep}`),
+    ).flatMap(scanController);
+    expect(studyRoutes.filter((route) => route.usesOptionalAuth)).toHaveLength(1);
+
+    const studyRow = OPTIONAL_AUTH_ROUTES.find((row) => row.path === "/v1/study/queue");
+    expect(studyRow, "study queue must stay in OPTIONAL_AUTH_ROUTES").toBeDefined();
+    expect(studyRow?.guestBehaviour).toContain("no SRS read");
+
+    const studyServiceSource = fs.readFileSync(
+      path.join(BACKEND_ROOT, "src", "modules", "study", "services", "StudyQueueService.ts"),
+      "utf-8",
+    );
+    const guestShortCircuit = studyServiceSource.indexOf("identity === null");
+    const profileRead = studyServiceSource.indexOf("findLearnerProfile");
+    expect(guestShortCircuit).toBeGreaterThan(-1);
+    expect(profileRead).toBeGreaterThan(guestShortCircuit);
   });
 });

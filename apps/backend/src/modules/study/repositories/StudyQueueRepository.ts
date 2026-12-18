@@ -11,11 +11,15 @@
  *   - writing: strictly `isHskHandwritingSubset: true` + HSK 1–2 (AC2);
  *   - grammar: HSK 1–2 patterns ordered `hskLevel asc, sortOrder asc` (AC4),
  *     read through this module-local repository (no import of
- *     `modules/grammar` internals).
+ *     `modules/grammar` internals);
+ *   - confusable-similar groupings (A28(2)): phonetic-cluster members and
+ *     character homophone readings, read here with the same query patterns as
+ *     the phonetic-clusters / characters modules (no cross-module internals).
  */
 import { prisma } from "../../../shared/infrastructure/database/client.js";
 import type {
   StudyCharacterRow,
+  StudyConfusableGrouping,
   StudyGrammarRow,
   StudyLearnerProfile,
   StudyQueueIdentity,
@@ -41,6 +45,19 @@ interface RawGrammarPatternRow {
   explanation: string;
   hskLevel: number | null;
   sortOrder: number;
+}
+
+/** Raw `PhoneticClusterMember` row (`characterId` stores the glyph). */
+interface RawPhoneticClusterMemberRow {
+  clusterId: string;
+  characterId: string;
+}
+
+/** Raw `CharacterReading` row joined to its character glyph. */
+interface RawCharacterReadingRow {
+  pinyin: string;
+  tone: number;
+  character: { glyph: string };
 }
 
 export class StudyQueueRepository {
@@ -162,6 +179,78 @@ export class StudyQueueRepository {
       hskLevel: row.hskLevel,
       sortOrder: row.sortOrder,
     }));
+  }
+
+  /**
+   * Confusable-similar groupings for the reading/recognition band (A28(2)).
+   *
+   * Copies the existing module query patterns locally instead of importing
+   * another module's internals:
+   *   - phonetic clusters: `PhoneticClusterMember` rows (`characterId` is the
+   *     character glyph) — first cluster wins when a glyph is in several;
+   *   - homophones: `CharacterReading` grouped by exact `pinyin:tone` (the
+   *     same pairing `CharactersService.getHomophones` returns), keeping only
+   *     readings shared by more than one character.
+   *
+   * Review fix F8: both reads are restricted to the glyphs of the HSK 1–2 word
+   * pool, so every queue request no longer scans the full
+   * `PhoneticClusterMember` / `CharacterReading` tables. An empty glyph set
+   * short-circuits without touching the database.
+   */
+  async findConfusableGrouping(glyphs: readonly string[]): Promise<StudyConfusableGrouping> {
+    const glyphList = [...new Set(glyphs.filter((glyph) => glyph.length > 0))];
+    if (glyphList.length === 0) {
+      return { phoneticClusterByGlyph: {}, homophoneGroupByGlyph: {} };
+    }
+
+    const [members, readings] = await Promise.all([
+      prisma.phoneticClusterMember.findMany({
+        where: { characterId: { in: glyphList } },
+        select: { clusterId: true, characterId: true },
+        orderBy: [{ clusterId: "asc" }, { sequenceOrder: "asc" }],
+      }) as Promise<RawPhoneticClusterMemberRow[]>,
+      prisma.characterReading.findMany({
+        where: { character: { glyph: { in: glyphList } } },
+        select: {
+          pinyin: true,
+          tone: true,
+          character: { select: { glyph: true } },
+        },
+        orderBy: [{ pinyin: "asc" }, { tone: "asc" }],
+      }) as Promise<RawCharacterReadingRow[]>,
+    ]);
+
+    const phoneticClusterByGlyph: Record<string, string> = {};
+    for (const member of members) {
+      if (!member.characterId) continue;
+      if (!phoneticClusterByGlyph[member.characterId]) {
+        phoneticClusterByGlyph[member.characterId] = member.clusterId;
+      }
+    }
+
+    const glyphsByReading = new Map<string, Set<string>>();
+    for (const reading of readings) {
+      const glyph = reading.character?.glyph;
+      if (!glyph) continue;
+      const key = `${reading.pinyin}:${reading.tone}`;
+      const glyphs = glyphsByReading.get(key);
+      if (glyphs) {
+        glyphs.add(glyph);
+      } else {
+        glyphsByReading.set(key, new Set([glyph]));
+      }
+    }
+
+    const homophoneGroupByGlyph: Record<string, string> = {};
+    for (const readingKey of [...glyphsByReading.keys()].sort()) {
+      const glyphs = glyphsByReading.get(readingKey);
+      if (!glyphs || glyphs.size < 2) continue;
+      for (const glyph of [...glyphs].sort()) {
+        if (!homophoneGroupByGlyph[glyph]) homophoneGroupByGlyph[glyph] = readingKey;
+      }
+    }
+
+    return { phoneticClusterByGlyph, homophoneGroupByGlyph };
   }
 
   /**

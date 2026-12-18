@@ -71,10 +71,24 @@ export interface StudyCandidateContext {
 }
 
 /**
+ * Confusable-similar groupings copied from the existing phonetic-cluster and
+ * character-homophone data through this module's repository (no cross-module
+ * internals). Keys are character glyphs; values are the group identifiers the
+ * candidate provider prefixes (`phonetic:pc_0001`, `homophone:hao:3`).
+ */
+export interface StudyConfusableGrouping {
+  /** Glyph → phonetic cluster id (first cluster when a glyph is in several). */
+  phoneticClusterByGlyph: Record<string, string>;
+  /** Glyph → `pinyin:tone` homophone reading key (groups of size > 1 only). */
+  homophoneGroupByGlyph: Record<string, string>;
+}
+
+/**
  * Candidate source seam the composer depends on. Story 35-5 ships the simple
  * HSK 1–2 word + character source; Story 35-6 fills the pools with recognition
- * reachability, the strict writing subset and ordered grammar patterns without
- * touching the composer's allocation logic.
+ * reachability, the strict writing subset and ordered grammar patterns;
+ * Story 35-7 adds PS-02 audio suppression (audio_intro candidates gated by the
+ * shared `isMastered` predicate) and confusable interleave group keys.
  */
 export interface StudyCandidateProvider {
   loadCandidates(context: StudyCandidateContext): Promise<StudyBandCandidates>;

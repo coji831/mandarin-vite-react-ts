@@ -3,7 +3,8 @@
  * @description Unit tests for `StudyQueueRepository` (Epic 35 / Story 35-5 and
  *   35-6): PhaseGate profile defaults, the full deduped HSK 1–2 word pool
  *   (hints order only, never exclude), the strict writing-subset filter, the
- *   grammar level ordering and the learner SRS row read.
+ *   grammar level ordering, the confusable grouping read and the learner SRS
+ *   row read.
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
@@ -14,6 +15,8 @@ vi.mock("../../../../shared/infrastructure/database/client.js", () => ({
     character: { findMany: vi.fn() },
     grammarPattern: { findMany: vi.fn() },
     srsCardState: { findMany: vi.fn() },
+    phoneticClusterMember: { findMany: vi.fn() },
+    characterReading: { findMany: vi.fn() },
   },
 }));
 
@@ -226,6 +229,54 @@ describe("StudyQueueRepository (Epic 35 / Story 35-5, 35-6)", () => {
       },
       orderBy: [{ hskLevel: "asc" }, { sortOrder: "asc" }],
     });
+  });
+
+  it("reads confusable groupings from phonetic cluster members and homophone readings restricted to the word glyphs (F8)", async () => {
+    const glyphs = ["清", "情", "好", "郝", "你", "清"];
+    vi.mocked(prisma.phoneticClusterMember.findMany).mockResolvedValue([
+      { clusterId: "pc_0001", characterId: "清" },
+      { clusterId: "pc_0001", characterId: "情" },
+      // A glyph in two clusters keeps the first (clusterId asc) membership.
+      { clusterId: "pc_0002", characterId: "清" },
+    ] as never);
+    vi.mocked(prisma.characterReading.findMany).mockResolvedValue([
+      // `hao:3` is shared by two glyphs → homophone group.
+      { pinyin: "hao", tone: 3, character: { glyph: "好" } },
+      { pinyin: "hao", tone: 3, character: { glyph: "郝" } },
+      // A singleton reading is not a homophone group.
+      { pinyin: "ni", tone: 3, character: { glyph: "你" } },
+    ] as never);
+
+    await expect(repository.findConfusableGrouping(glyphs)).resolves.toEqual({
+      phoneticClusterByGlyph: { 清: "pc_0001", 情: "pc_0001" },
+      homophoneGroupByGlyph: { 好: "hao:3", 郝: "hao:3" },
+    });
+
+    const expectedGlyphs = ["清", "情", "好", "郝", "你"];
+    expect(prisma.phoneticClusterMember.findMany).toHaveBeenCalledWith({
+      where: { characterId: { in: expectedGlyphs } },
+      select: { clusterId: true, characterId: true },
+      orderBy: [{ clusterId: "asc" }, { sequenceOrder: "asc" }],
+    });
+    expect(prisma.characterReading.findMany).toHaveBeenCalledWith({
+      where: { character: { glyph: { in: expectedGlyphs } } },
+      select: {
+        pinyin: true,
+        tone: true,
+        character: { select: { glyph: true } },
+      },
+      orderBy: [{ pinyin: "asc" }, { tone: "asc" }],
+    });
+  });
+
+  it("short-circuits the confusable read when the HSK 1–2 word glyph set is empty (F8)", async () => {
+    await expect(repository.findConfusableGrouping([])).resolves.toEqual({
+      phoneticClusterByGlyph: {},
+      homophoneGroupByGlyph: {},
+    });
+
+    expect(prisma.phoneticClusterMember.findMany).not.toHaveBeenCalled();
+    expect(prisma.characterReading.findMany).not.toHaveBeenCalled();
   });
 
   it("reads the learner's SRS rows for recognition selection with mastery evidence", async () => {
