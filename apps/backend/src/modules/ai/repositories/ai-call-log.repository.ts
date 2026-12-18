@@ -13,12 +13,28 @@
 
 import { prisma } from "../../../shared/infrastructure/database/client.js";
 import { partitionNameFor } from "../partition-naming.js";
-import type { AICallLogHandle, AICallLogInsert } from "../types/ai-call-log.js";
+import type {
+  AICallLogHandle,
+  AICallLogInsert,
+  AICallLogOutcomeAggregate,
+  AIOutcomePatch,
+} from "../types/ai-call-log.js";
 
 const AI_CALL_LOG_TABLE = "AICallLog";
 
 function pad2(value: number): string {
   return String(value).padStart(2, "0");
+}
+
+function assertValidDate(value: Date, message: string): void {
+  if (!(value instanceof Date) || Number.isNaN(value.getTime())) {
+    throw new Error(message);
+  }
+}
+
+function toCount(value: unknown): number {
+  const parsed = typeof value === "number" ? value : Number(value ?? 0);
+  return Number.isFinite(parsed) && parsed > 0 ? Math.floor(parsed) : 0;
 }
 
 export class AICallLogRepository {
@@ -80,5 +96,96 @@ export class AICallLogRepository {
       `FOR VALUES FROM ('${from}') TO ('${to}')`;
 
     await prisma.$executeRawUnsafe(sql);
+  }
+
+  /**
+   * Update ONLY the outcome columns of one row, addressed by
+   * `(id, createdAt)` so the update is partition-pruned (Story 34-9). A
+   * scrubbed row is still updatable (no `payloadScrubbed` predicate); payload
+   * and token columns are never touched. Returns the affected row count.
+   */
+  async updateOutcome(
+    handle: AICallLogHandle,
+    patch: AIOutcomePatch,
+    outcomeAt: Date,
+  ): Promise<number> {
+    if (typeof handle?.id !== "string" || handle.id.length === 0) {
+      throw new Error("Failed to update AICallLog outcome: invalid call handle");
+    }
+    const createdAt = new Date(handle.createdAt);
+    assertValidDate(createdAt, "Failed to update AICallLog outcome: invalid call handle");
+    assertValidDate(outcomeAt, "Failed to update AICallLog outcome: invalid outcomeAt");
+
+    const sets: string[] = ['"outcome" = $1', '"outcomeAt" = $2'];
+    const values: unknown[] = [patch.outcome, outcomeAt];
+    const addBoolean = (column: string, value: boolean | undefined): void => {
+      if (value === undefined) return;
+      values.push(value);
+      sets.push(`"${column}" = $${values.length}`);
+    };
+    addBoolean("retrievalHit", patch.retrievalHit);
+    addBoolean("lowConfidence", patch.lowConfidence);
+    addBoolean("redirect", patch.redirect);
+
+    values.push(handle.id);
+    const idPlaceholder = `$${values.length}`;
+    values.push(createdAt);
+    const createdAtPlaceholder = `$${values.length}`;
+
+    const sql =
+      `UPDATE "${AI_CALL_LOG_TABLE}" SET ${sets.join(", ")} ` +
+      `WHERE "id" = ${idPlaceholder} AND "createdAt" = ${createdAtPlaceholder}`;
+
+    const affected = await prisma.$executeRawUnsafe(sql, ...values);
+    return typeof affected === "number" ? affected : Number(affected);
+  }
+
+  /**
+   * Outcome/RAG aggregate over a `createdAt`-bounded window (Story 34-9):
+   * total sample, schema-valid count, retrieval-surface hit denominator/numerator
+   * and outcome/redirect denominator/numerator. Partition pruning holds via the
+   * `createdAt >= $1 AND createdAt <= $2` predicate.
+   */
+  async aggregateOutcomes(
+    from: Date,
+    to: Date,
+    retrievalSurfaces: readonly string[],
+  ): Promise<AICallLogOutcomeAggregate> {
+    assertValidDate(from, "Failed to aggregate AICallLog outcomes: invalid from");
+    assertValidDate(to, "Failed to aggregate AICallLog outcomes: invalid to");
+
+    const surfaces = retrievalSurfaces.filter(
+      (surface): surface is string => typeof surface === "string" && surface.length > 0,
+    );
+    const surfacePlaceholders = surfaces.map((_, index) => `$${index + 3}`);
+    const retrievalPredicate =
+      surfaces.length === 0 ? "FALSE" : `"surface" IN (${surfacePlaceholders.join(", ")})`;
+
+    const sql =
+      `SELECT ` +
+      `COUNT(*)::int AS "sample", ` +
+      `COUNT(*) FILTER (WHERE "schemaValid" = true)::int AS "schemaValidCount", ` +
+      `COUNT(*) FILTER (WHERE ${retrievalPredicate} AND "retrievalHit" IS NOT NULL)::int AS "retrievalDenominator", ` +
+      `COUNT(*) FILTER (WHERE ${retrievalPredicate} AND "retrievalHit" = true)::int AS "retrievalHitCount", ` +
+      `COUNT(*) FILTER (WHERE "outcome" IS NOT NULL)::int AS "outcomeDenominator", ` +
+      `COUNT(*) FILTER (WHERE "redirect" = true)::int AS "redirectCount" ` +
+      `FROM "${AI_CALL_LOG_TABLE}" ` +
+      `WHERE "createdAt" >= $1 AND "createdAt" <= $2`;
+
+    const rows = await prisma.$queryRawUnsafe<Array<Record<string, unknown>>>(
+      sql,
+      from,
+      to,
+      ...surfaces,
+    );
+    const row = rows?.[0] ?? {};
+    return {
+      sample: toCount(row.sample),
+      schemaValidCount: toCount(row.schemaValidCount),
+      retrievalDenominator: toCount(row.retrievalDenominator),
+      retrievalHitCount: toCount(row.retrievalHitCount),
+      outcomeDenominator: toCount(row.outcomeDenominator),
+      redirectCount: toCount(row.redirectCount),
+    };
   }
 }

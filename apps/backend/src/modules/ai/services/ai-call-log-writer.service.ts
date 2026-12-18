@@ -17,8 +17,14 @@
 import { randomUUID } from "node:crypto";
 import { createLogger } from "../../../shared/utils/logger.js";
 import { parseAICallLogEntry } from "../schemas/ai-call-log-entry.schema.js";
+import { parseAIOutcomePatch } from "../schemas/ai-outcome-patch.schema.js";
 import type { AICallLogRepository } from "../repositories/ai-call-log.repository.js";
-import type { AICallLogEntry, AICallLogHandle, AICallLogRecord } from "../types/ai-call-log.js";
+import type {
+  AICallLogEntry,
+  AICallLogHandle,
+  AICallLogRecord,
+  AIOutcomePatch,
+} from "../types/ai-call-log.js";
 import { keyResetAtEpochSeconds, utcDateFromIso } from "./quota-time.js";
 import type { QuotaCounterStore } from "./quota-counter.store.js";
 
@@ -72,6 +78,33 @@ export class AICallLogWriter {
 
     await this.writeCounters(data, utcDate, resetAtEpoch);
     return handle;
+  }
+
+  /**
+   * Link a user outcome to an existing call row (Epic 34 / Story 34-9).
+   * Only the outcome columns are updated, addressed by `(id, createdAt)`
+   * (partition-pruned). The patch is Zod-validated; an unknown call id is a
+   * no-op with a warning; failures are logged and swallowed (the writer never
+   * fails the caller). A scrubbed row is still updatable.
+   */
+  async recordOutcome(handle: AICallLogHandle, patch: AIOutcomePatch): Promise<void> {
+    const parsed = parseAIOutcomePatch(patch);
+    if (!parsed.success) {
+      logger.warn("Failed to record AI call outcome: patch validation failed", {
+        callId: handle?.id,
+        issues: parsed.error.issues,
+      });
+      return;
+    }
+
+    try {
+      const affected = await this.repository.updateOutcome(handle, parsed.data, this.now());
+      if (affected === 0) {
+        logger.warn("AI call outcome update matched no AICallLog row", { callId: handle.id });
+      }
+    } catch (error) {
+      logger.error("Failed to record AI call outcome", error);
+    }
   }
 
   private async writeCounters(
