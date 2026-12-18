@@ -747,6 +747,8 @@ export interface StudyQueueResponse {
 
 // Story 36-1: handwriting rate request (contract only)
 export interface HandwritingRateRequest {
+  itemType: "character" | "word";
+  itemId: string;
   mode: "guided_trace" | "clean_recall";
   self_grade: "needs_practice" | "got_it";
 }

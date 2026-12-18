@@ -40,14 +40,14 @@ v1** (recorded in the content-plan deferral register; EXP-01 owns HSK 3–4 writ
 
 ## Stories
 
-| #    | Story                                          | Status  | Commit |
-| ---- | ---------------------------------------------- | ------- | ------ |
-| 36-1 | Seam contracts: route key, error codes, types  | planned | —      |
-| 36-2 | Rating route: subset 422, fast_casual 403, write | planned | —      |
-| 36-3 | Trace-and-self-grade canvas (CharacterStrokePlayer + freehand overlay) | planned | — |
-| 36-4 | Mobile 320 px layout and e2e                   | planned | —      |
-| 36-5 | Writing-subset copy (UI-FIX-02) and reachable-set check | planned | — |
-| 36-6 | Widened scope: transcription, stroke check, manifest, deferral record | planned | — |
+| #    | Story                                                                  | Status  | Commit |
+| ---- | ---------------------------------------------------------------------- | ------- | ------ |
+| 36-1 | Seam contracts: route key, error codes, types                          | planned | —      |
+| 36-2 | Rating route: subset 422, fast_casual 403, write                       | planned | —      |
+| 36-3 | Trace-and-self-grade canvas (CharacterStrokePlayer + freehand overlay) | planned | —      |
+| 36-4 | Mobile 320 px layout and e2e                                           | planned | —      |
+| 36-5 | Writing-subset copy (UI-FIX-02) and reachable-set check                | planned | —      |
+| 36-6 | Widened scope: transcription, stroke check, manifest, deferral record  | planned | —      |
 
 ## Acceptance criteria
 
@@ -77,12 +77,12 @@ v1** (recorded in the content-plan deferral register; EXP-01 owns HSK 3–4 writ
 
 Archetype: `wizard` (Focus, 720 px; `Progress` + step text; one step visible; one task, one CTA: practise → grade → done) — `docs/guides/design/page-archetypes.md:566-605`.
 
-| Component | Source | States |
-| --- | --- | --- |
+| Component          | Source                                                                           | States                                                                    |
+| ------------------ | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
 | Trace canvas frame | local `CharacterStrokePlayer` + freehand overlay (no spine canvas export exists) | default, focus-visible, active (drawing), disabled, loading, empty, error |
-| Self-grade control | `Button` pair (native) | default, hover, focus-visible, active, disabled, loading, error |
-| Step progress | spine `Progress` + text | default, empty |
-| Subset copy | text token | default |
+| Self-grade control | `Button` pair (native)                                                           | default, hover, focus-visible, active, disabled, loading, error           |
+| Step progress      | spine `Progress` + text                                                          | default, empty                                                            |
+| Subset copy        | text token                                                                       | default                                                                   |
 
 Touch targets ≥ 28 px (`--size-touch`); the primary CTA clears 44 px. Focus ring 2 px, 3:1, on `:focus-visible`. Forced-colors block on the stroke guide and the grade control. Reduced motion disables the animated stroke guide.
 
