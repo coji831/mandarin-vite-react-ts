@@ -39,3 +39,27 @@ describe("ROUTE_PATTERNS — Epic 35 loop routes (Story 35-1)", () => {
     expect(routeBlock).toContain("readonly goalRouterPreview: string;");
   });
 });
+
+describe("Handwriting rate seam contracts (Story 36-1)", () => {
+  it("declares studyHandwritingRate without the /api prefix", () => {
+    expect(ROUTE_PATTERNS.studyHandwritingRate).toBe("/v1/study/handwriting/rate");
+  });
+
+  it("index.d.ts declares the route key (declaration parity)", () => {
+    const routeStart = DTS_SOURCE.indexOf("export declare const ROUTE_PATTERNS");
+    const routeBlock = DTS_SOURCE.slice(routeStart, DTS_SOURCE.indexOf("};", routeStart));
+    expect(routeBlock).toContain("readonly studyHandwritingRate: string;");
+  });
+
+  it("pins the error codes and their HTTP status", async () => {
+    const { ERROR_MESSAGES, HANDWRITING_ERROR_STATUS } = await import("../index.js");
+    expect(ERROR_MESSAGES.HANDWRITING_SUPPRESSED).toMatch(/^Failed to /);
+    expect(ERROR_MESSAGES.INVALID_SYLLABUS_OR_SUBSET).toMatch(/^Failed to /);
+    expect(HANDWRITING_ERROR_STATUS).toEqual({
+      HANDWRITING_SUPPRESSED: 403,
+      INVALID_SYLLABUS_OR_SUBSET: 422,
+    });
+    expect(DTS_SOURCE).toContain("readonly HANDWRITING_SUPPRESSED: 403;");
+    expect(DTS_SOURCE).toContain("readonly INVALID_SYLLABUS_OR_SUBSET: 422;");
+  });
+});

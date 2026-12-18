@@ -1,13 +1,13 @@
 ---
 purpose: "Story 36-1 — seam contracts: handwriting rate route key, error codes, request types"
-status: planned
+status: completed
 last-verified: 2026-12-19
 type: story
 ---
 
 # Story 36-1: Seam Contracts — Handwriting Rate Route & Error Codes
 
-**Status:** planned
+**Status:** completed
 
 ## Requirement
 
@@ -29,11 +29,12 @@ Contract-first: no route logic lands here.
 
 ## Verification
 
-| Command                          | Result |
-| -------------------------------- | ------ |
-| `npm run typecheck` (shared)     | pending |
+| Command                          | Result                   |
+| -------------------------------- | ------------------------ |
+| `npm run typecheck` (workspaces) | pass                     |
+| shared-constants `npm test`      | pass (9 files, 76 tests) |
 
 ## Status
 
-- Commits: pending
+- Commits: `feat(epic-36): handwriting rate seam contracts` (single commit; find it with `git log --grep="handwriting rate seam"`)
 - Not done / limitations: none
