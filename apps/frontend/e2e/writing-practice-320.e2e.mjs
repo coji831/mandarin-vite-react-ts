@@ -107,7 +107,7 @@ try {
     await route.fulfill({ status: 200, contentType: "application/json", body: "{}" });
   });
 
-  await page.goto(`${BASE_URL}/learn/writing-practice?char=${encodeURIComponent("我")}`);
+  await page.goto(`${BASE_URL}/learn/writing-practice?char=${encodeURIComponent("不")}`);
   await page.getByRole("button", { name: "Start tracing" }).waitFor();
   await assertLayout(page, "watch");
   await primaryHeight(page, "Start tracing");

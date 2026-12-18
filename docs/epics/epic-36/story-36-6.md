@@ -26,8 +26,8 @@ type: story
 
 ## Verification
 
-| Command                | Result  |
-| ---------------------- | ------- |
+| Command                   | Result  |
+| ------------------------- | ------- |
 | `npm run verify:pipeline` | pending |
 
 ## Status

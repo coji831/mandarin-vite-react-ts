@@ -6,6 +6,10 @@ import type { TraceStep } from "../types";
 
 export const TRACE_STEPS: readonly TraceStep[] = ["watch", "trace", "reveal", "grade"];
 
+export const SUBSET_COPY =
+  "Official HSK 1–2 Writing Subset: 100 chars (80% of study focuses on recognition)";
+export const SUBSET_PICKER_LABEL = "Writing subset characters";
+
 export const PROGRESS_LABEL = "Writing practice progress";
 
 export const STEP_COPY: Record<TraceStep, { title: string; description: string; cta: string }> = {

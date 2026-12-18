@@ -32,12 +32,12 @@ Reuses `CharacterStrokePlayer`; adds the trace and grade layer, no second hanzi-
 
 ## Verification
 
-| Command | Result |
-| --- | --- |
+| Command                                                                                                                        | Result                                    |
+| ------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------- |
 | `npx vitest run src/features/writing-practice src/shared/components/CharacterStroke src/pages src/router src/shared/constants` | pass (new 11 tests; touched scopes green) |
-| `npm run typecheck` | pass (0 TS errors) |
-| `npx eslint` on touched files | pass (0 errors) |
-| `npm run check:page-inventory` / `npm run design-audit:foundation` | pass |
+| `npm run typecheck`                                                                                                            | pass (0 TS errors)                        |
+| `npx eslint` on touched files                                                                                                  | pass (0 errors)                           |
+| `npm run check:page-inventory` / `npm run design-audit:foundation`                                                             | pass                                      |
 
 ## Status
 

@@ -16,10 +16,12 @@ import {
   SAVED_MESSAGE,
   SAVING_MESSAGE,
   STEP_COPY,
+  SUBSET_COPY,
   stepEyebrow,
 } from "../../constants/copy";
 import { usePrefersReducedMotion, useTraceCycle } from "../../hooks";
 import { GradeControl } from "../GradeControl/GradeControl";
+import { SubsetPicker } from "../SubsetPicker/SubsetPicker";
 import { TraceOverlay } from "../TraceOverlay/TraceOverlay";
 import "./TraceWizard.css";
 
@@ -38,6 +40,8 @@ export function TraceWizard({ character }: TraceWizardProps) {
       <PageShell archetype="wizard">
         <PageStack size="default">
           <PageHeader title="Writing practice" description={NO_CHARACTER_MESSAGE} />
+          <p className="font-sm text-muted">{SUBSET_COPY}</p>
+          <SubsetPicker current="" />
         </PageStack>
       </PageShell>
     );
@@ -78,6 +82,8 @@ export function TraceWizard({ character }: TraceWizardProps) {
           )}
         </div>
 
+        <p className="font-sm text-muted">{SUBSET_COPY}</p>
+
         <div role="status" aria-live="polite" className="font-sm text-muted">
           {submitting ? SAVING_MESSAGE : done ? SAVED_MESSAGE : ""}
         </div>
@@ -113,6 +119,8 @@ export function TraceWizard({ character }: TraceWizardProps) {
             </Button>
           </div>
         )}
+
+        <SubsetPicker current={character} />
       </PageStack>
     </PageShell>
   );
