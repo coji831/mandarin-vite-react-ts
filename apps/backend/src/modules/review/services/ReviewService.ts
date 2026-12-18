@@ -644,8 +644,11 @@ export class ReviewService {
     if (!["again", "good", "easy"].includes(rating)) {
       throw new Error("rating must be 'again', 'good', or 'easy'");
     }
-    if (source && !["due", "recent", "all", "viewed"].includes(source)) {
-      const validSources = ["due", "recent", "all", "viewed"];
+    // Epic 35 / Story 35-4 (D8): `quiz_failure` is the internal source for a
+    // review item seeded by a failed quiz answer. It flows to both the
+    // SrsCardState row (`source`) and the `review_rating` activity payload.
+    const validSources = ["due", "recent", "all", "viewed", "quiz_failure"];
+    if (source && !validSources.includes(source)) {
       throw new Error(
         `Failed to record rating: source must be one of '${validSources.join("', '")}'`,
       );

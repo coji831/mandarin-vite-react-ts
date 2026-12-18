@@ -6,6 +6,8 @@
  * Phase machine: LOADING → QUESTION → INPUT → FEEDBACK → RESULTS
  *
  * Story 18.6: Integrated backend API for quiz attempt persistence.
+ * Story 35-4: threads the current question's optional quiz-failure → review
+ * hints (`failedItemType`/`failedItemId`) into `quizService.submitAnswer`.
  */
 
 import { create } from "zustand";
@@ -248,6 +250,10 @@ export const useQuizSessionStore = create<QuizSessionStore>((set, get) => ({
           correctPinyin: question.correctPinyin,
           correctTone: question.correctTone,
           category: question.category,
+          // Quiz-failure → review hints (Epic 35 / Story 35-4, D8): threaded
+          // from the current question; the service forwards them all-or-neither.
+          failedItemType: question.failedItemType,
+          failedItemId: question.failedItemId,
         });
         // Use backend's verdict as authoritative
         // For IME and multiple-choice, trust local evaluation

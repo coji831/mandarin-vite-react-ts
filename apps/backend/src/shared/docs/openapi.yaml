@@ -2000,6 +2000,19 @@ paths:
                   type: integer
                 category:
                   type: string
+                failedItemType:
+                  type: string
+                  description: |
+                    Optional quiz-failure → review hint (Epic 35 / Story 35-4):
+                    canonical SRS item type (`SRS_ITEM_TYPES`). Must be sent with
+                    `failedItemId`; an unknown value or a lone field is rejected
+                    400 VALIDATION_ERROR.
+                failedItemId:
+                  type: string
+                  description: |
+                    Optional quiz-failure → review hint (Epic 35 / Story 35-4):
+                    item id for `failedItemType`. Required when `failedItemType`
+                    is present.
       responses:
         "200":
           description: Answer result (guest mock or persisted answer)
@@ -2007,8 +2020,26 @@ paths:
             application/json:
               schema:
                 type: object
+        "400":
+          description: Failed to validate quiz answer (VALIDATION_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "403":
+          description: Failed to access quiz attempt — a registered caller cannot answer another user's attempt (FORBIDDEN)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "404":
+          description: Failed to find quiz attempt (NOT_FOUND)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
         "500":
-          description: Failed to submit answer (VALIDATION_ERROR / INTERNAL_ERROR)
+          description: Failed to submit answer (INTERNAL_ERROR)
           content:
             application/json:
               schema:

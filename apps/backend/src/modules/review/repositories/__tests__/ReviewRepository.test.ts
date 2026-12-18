@@ -212,6 +212,21 @@ describe("ReviewRepository — P0-1 cross-tenant leak stopgap (Story 24-1 + 24-1
       expect(prisma.srsCardState.update).not.toHaveBeenCalled();
     });
 
+    it("writes the rating source on the update path too (Story 35-4)", async () => {
+      vi.mocked(prisma.srsCardState.findFirst).mockResolvedValue({ id: "srs-1" } as never);
+      vi.mocked(prisma.srsCardState.update).mockResolvedValue({} as never);
+
+      await repository.upsert("user123", "word", "w_00001", {
+        studyCount: 1,
+        source: "quiz_failure",
+      });
+
+      expect(prisma.srsCardState.update).toHaveBeenCalledWith({
+        where: { id: "srs-1" },
+        data: expect.objectContaining({ source: "quiz_failure" }),
+      });
+    });
+
     it("writes the mastery columns on the upsert update and create (Story 35-2)", async () => {
       const lastProductionAt = new Date("2026-12-01T12:00:00.000Z");
       vi.mocked(prisma.srsCardState.upsert).mockResolvedValue({} as never);

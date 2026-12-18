@@ -9,10 +9,21 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { BadRequestException, HttpException, InternalServerErrorException } from "@nestjs/common";
+import {
+  BadRequestException,
+  ForbiddenException,
+  HttpException,
+  InternalServerErrorException,
+  NotFoundException,
+} from "@nestjs/common";
 import { HTTP_CODE_METADATA } from "@nestjs/common/constants";
 import type { Request } from "express";
 import { QuizNestController } from "../quiz-nest.controller.js";
+import {
+  QuizAnswerValidationError,
+  QuizAttemptForbiddenError,
+  QuizAttemptNotFoundError,
+} from "../../types/quiz-errors.js";
 
 /** The four Epic 26 practice-format ids (§26.4.1). */
 const PRACTICE_FORMAT_IDS = ["cloze", "sentence-building", "listening-dictation", "tone-judgment"];
@@ -221,8 +232,209 @@ describe("QuizNestController (Story 24-13)", () => {
         req,
       );
 
-      expect(mockQuizService.submitAnswer).toHaveBeenCalledWith("attempt-1", req.body);
+      expect(mockQuizService.submitAnswer).toHaveBeenCalledWith("attempt-1", req.body, "user123");
       expect(result).toEqual({ id: "answer-1" });
+    });
+
+    it("forwards valid failedItemType/failedItemId hints to the service (Epic 35 / Story 35-4)", async () => {
+      const body = {
+        questionIndex: 0,
+        pinyinInput: "ni",
+        selectedTone: 2,
+        correctPinyin: "ni",
+        correctTone: 3,
+        category: "tones",
+        failedItemType: "word",
+        failedItemId: "w_00001",
+      };
+      const req = makeReq({ params: { id: "attempt-1" }, body });
+      mockQuizService.submitAnswer.mockResolvedValue({ id: "answer-1" });
+
+      await controller.submitAnswer("attempt-1", body, req);
+
+      expect(mockQuizService.submitAnswer).toHaveBeenCalledWith("attempt-1", body, "user123");
+    });
+
+    it.each([
+      { failedItemType: "grammar", failedItemId: "w_00001" },
+      { failedItemType: "unknown", failedItemId: "w_00001" },
+      { failedItemType: "word" },
+      { failedItemId: "w_00001" },
+      { failedItemType: "word", failedItemId: "" },
+      { failedItemType: "word", failedItemId: "   " },
+      { failedItemType: 42, failedItemId: "w_00001" },
+    ])(
+      "rejects invalid failed-item hints %j with 400 VALIDATION_ERROR and never calls the service",
+      async (fields) => {
+        const body = {
+          questionIndex: 0,
+          pinyinInput: "ni",
+          selectedTone: 2,
+          correctPinyin: "ni",
+          correctTone: 3,
+          category: "tones",
+          ...fields,
+        };
+        const req = makeReq({ params: { id: "attempt-1" }, body });
+
+        const err = await controller.submitAnswer("attempt-1", body, req).then(
+          () => {
+            throw new Error("expected rejection");
+          },
+          (e: unknown) => e,
+        );
+
+        expect(err).toBeInstanceOf(BadRequestException);
+        expect((err as BadRequestException).getStatus()).toBe(400);
+        expect((err as BadRequestException).getResponse()).toEqual({
+          code: "VALIDATION_ERROR",
+          message: "Failed to validate quiz answer",
+        });
+        expect(mockQuizService.submitAnswer).not.toHaveBeenCalled();
+      },
+    );
+
+    it("rejects invalid hints for a guest too (fail-fast at the boundary)", async () => {
+      const body = {
+        questionIndex: 0,
+        pinyinInput: "ni",
+        selectedTone: 2,
+        correctPinyin: "ni",
+        correctTone: 3,
+        category: "tones",
+        failedItemType: "grammar",
+        failedItemId: "w_00001",
+      };
+      const req = makeReq({ userId: undefined, params: { id: "attempt-1" }, body });
+
+      await expect(controller.submitAnswer("attempt-1", body, req)).rejects.toBeInstanceOf(
+        BadRequestException,
+      );
+      expect(mockQuizService.submitAnswer).not.toHaveBeenCalled();
+    });
+
+    it("legacy payload (hints absent) still delegates unchanged", async () => {
+      const body = {
+        questionIndex: 0,
+        pinyinInput: "ni",
+        selectedTone: 2,
+        correctPinyin: "ni",
+        correctTone: 3,
+        category: "tones",
+      };
+      const req = makeReq({ params: { id: "attempt-1" }, body });
+      mockQuizService.submitAnswer.mockResolvedValue({ id: "answer-1" });
+
+      await controller.submitAnswer("attempt-1", body, req);
+
+      expect(mockQuizService.submitAnswer).toHaveBeenCalledWith("attempt-1", body, "user123");
+    });
+
+    it("maps a service-level validation failure to 400 VALIDATION_ERROR, not 500 (F4)", async () => {
+      const body = {
+        questionIndex: 0,
+        pinyinInput: "ni",
+        selectedTone: 2,
+        correctPinyin: "ni",
+        correctTone: 3,
+        category: "tones",
+      };
+      const req = makeReq({ params: { id: "attempt-1" }, body });
+      mockQuizService.submitAnswer.mockRejectedValue(new QuizAnswerValidationError());
+
+      const err = await controller.submitAnswer("attempt-1", body, req).then(
+        () => {
+          throw new Error("expected rejection");
+        },
+        (e: unknown) => e,
+      );
+
+      expect(err).toBeInstanceOf(BadRequestException);
+      expect((err as BadRequestException).getStatus()).toBe(400);
+      expect((err as BadRequestException).getResponse()).toEqual({
+        code: "VALIDATION_ERROR",
+        message: "Failed to validate quiz answer",
+      });
+    });
+
+    it("maps a foreign attempt to 403 FORBIDDEN (IDOR guard, F1)", async () => {
+      const body = {
+        questionIndex: 0,
+        pinyinInput: "ni",
+        selectedTone: 2,
+        correctPinyin: "ni",
+        correctTone: 3,
+        category: "tones",
+      };
+      const req = makeReq({ params: { id: "attempt-1" }, body });
+      mockQuizService.submitAnswer.mockRejectedValue(new QuizAttemptForbiddenError());
+
+      const err = await controller.submitAnswer("attempt-1", body, req).then(
+        () => {
+          throw new Error("expected rejection");
+        },
+        (e: unknown) => e,
+      );
+
+      expect(err).toBeInstanceOf(ForbiddenException);
+      expect((err as ForbiddenException).getStatus()).toBe(403);
+      expect((err as ForbiddenException).getResponse()).toEqual({
+        code: "FORBIDDEN",
+        message: "Failed to access quiz attempt",
+      });
+    });
+
+    it("maps a missing attempt to 404 NOT_FOUND (F1)", async () => {
+      const body = {
+        questionIndex: 0,
+        pinyinInput: "ni",
+        selectedTone: 2,
+        correctPinyin: "ni",
+        correctTone: 3,
+        category: "tones",
+      };
+      const req = makeReq({ params: { id: "attempt-1" }, body });
+      mockQuizService.submitAnswer.mockRejectedValue(new QuizAttemptNotFoundError());
+
+      const err = await controller.submitAnswer("attempt-1", body, req).then(
+        () => {
+          throw new Error("expected rejection");
+        },
+        (e: unknown) => e,
+      );
+
+      expect(err).toBeInstanceOf(NotFoundException);
+      expect((err as NotFoundException).getStatus()).toBe(404);
+      expect((err as NotFoundException).getResponse()).toEqual({
+        code: "NOT_FOUND",
+        message: "Failed to find quiz attempt",
+      });
+    });
+
+    it("maps an unexpected service failure to 500 INTERNAL_ERROR", async () => {
+      const body = {
+        questionIndex: 0,
+        pinyinInput: "ni",
+        selectedTone: 2,
+        correctPinyin: "ni",
+        correctTone: 3,
+        category: "tones",
+      };
+      const req = makeReq({ params: { id: "attempt-1" }, body });
+      mockQuizService.submitAnswer.mockRejectedValue(new Error("boom"));
+
+      const err = await controller.submitAnswer("attempt-1", body, req).then(
+        () => {
+          throw new Error("expected rejection");
+        },
+        (e: unknown) => e,
+      );
+
+      expect(err).toBeInstanceOf(InternalServerErrorException);
+      expect((err as InternalServerErrorException).getResponse()).toEqual({
+        code: "INTERNAL_ERROR",
+        message: "Failed to submit answer",
+      });
     });
   });
 
@@ -548,7 +760,7 @@ describe("QuizNestController (Story 24-13)", () => {
 
         const result = await controller.submitAnswer("attempt-1", body, req);
 
-        expect(mockQuizService.submitAnswer).toHaveBeenCalledWith("attempt-1", body);
+        expect(mockQuizService.submitAnswer).toHaveBeenCalledWith("attempt-1", body, "user123");
         expect(result).toEqual({ id: "answer-1", category: quizType });
       },
     );

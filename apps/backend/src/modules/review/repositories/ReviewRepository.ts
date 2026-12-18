@@ -48,6 +48,10 @@ function upsertUpdate(data: SrsUpsertData) {
     lastReviewed: data.lastReviewed,
     nextReview: data.nextReview,
     intervalDays: data.intervalDays,
+    // Epic 35 / Story 35-4 (D8): an existing row must also receive the new
+    // rating source (e.g. `quiz_failure` on an already-due item). `undefined`
+    // is ignored by Prisma, so callers that omit `source` leave it untouched.
+    source: data.source,
     stabilityDays: data.stabilityDays,
     productionSuccessCount: data.productionSuccessCount,
     productionSessionCount: data.productionSessionCount,

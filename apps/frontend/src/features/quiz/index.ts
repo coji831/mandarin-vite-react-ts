@@ -19,6 +19,7 @@ export type {
   QuizStrategy,
   StrategyType,
   QuizQuestion,
+  QuizFailedItemType,
   AnswerResult,
   QuizPhase,
   PhoneticHintState,

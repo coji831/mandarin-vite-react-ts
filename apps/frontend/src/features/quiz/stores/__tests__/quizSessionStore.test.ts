@@ -239,3 +239,47 @@ describe("quizSessionStore — practice-format announcements (§26.3)", () => {
     expect(useQuizSessionStore.getState().announcement).toBe("Correct. A rising tone.");
   });
 });
+
+describe("quizSessionStore — quiz-failure hint threading (Story 35-4)", () => {
+  beforeEach(() => {
+    useQuizSessionStore.setState(createInitialSession("audio-to-pinyin-tone"));
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("threads the current question's failedItemType/failedItemId to quizService.submitAnswer", async () => {
+    const hintQuestion: QuizQuestion = {
+      ...makeQuestion(0),
+      failedItemType: "word",
+      failedItemId: "w_00001",
+    };
+    stubServices([hintQuestion, makeQuestion(1)]);
+    await useQuizSessionStore.getState().initialize("audio-to-pinyin-tone");
+
+    await useQuizSessionStore.getState().submitAnswer("bo", 3);
+
+    expect(submitSpy).toHaveBeenCalledTimes(1);
+    const [attemptId, payload] = submitSpy.mock.calls[0] as [string, Record<string, unknown>];
+    expect(attemptId).toBe("guest-mock-attempt");
+    expect(payload).toMatchObject({
+      questionIndex: 0,
+      pinyinInput: "bo",
+      selectedTone: 3,
+      failedItemType: "word",
+      failedItemId: "w_00001",
+    });
+  });
+
+  it("passes no hints when the current question carries none", async () => {
+    stubServices(TEN_QUESTIONS);
+    await useQuizSessionStore.getState().initialize("audio-to-pinyin-tone");
+
+    await useQuizSessionStore.getState().submitAnswer("ba", 1);
+
+    const [, payload] = submitSpy.mock.calls[0] as [string, Record<string, unknown>];
+    expect(payload.failedItemType).toBeUndefined();
+    expect(payload.failedItemId).toBeUndefined();
+  });
+});

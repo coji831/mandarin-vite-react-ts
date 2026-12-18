@@ -6,3 +6,8 @@
  */
 
 export type { QuizStrategy } from "./quiz";
+export {
+  QuizAnswerValidationError,
+  QuizAttemptForbiddenError,
+  QuizAttemptNotFoundError,
+} from "./quiz-errors";
