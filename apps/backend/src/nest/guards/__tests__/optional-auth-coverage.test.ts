@@ -197,6 +197,15 @@ const OPTIONAL_AUTH_ROUTES: OptionalAuthRouteRow[] = [
   },
   {
     verb: "GET",
+    path: "/v1/study/queue",
+    handler: "src/modules/study/nest/study-nest.controller.ts#getQueue",
+    guestBehaviour:
+      "requires the server-signed HttpOnly `toneGateToken` cookie (403 `TONE_GATE_REQUIRED` without it); with a valid token returns 200 `activeTrack: null` with empty `bands`/`blocks` and `degraded: false` — no SRS read, no fabrication",
+    reaches:
+      "none for guests (StudyQueueService short-circuits to the composer's guest branch); StudyQueueRepository.findLearnerProfile is reached only for registered callers",
+  },
+  {
+    verb: "GET",
     path: "/v1/readers/passages",
     handler: "src/modules/readers/nest/readers-nest.controller.ts#listPassages",
     guestBehaviour:
@@ -257,30 +266,30 @@ interface OptionalUserIdRow {
 
 const OPTIONAL_USER_ID_SIGNATURES: OptionalUserIdRow[] = [
   {
-    declaresAt: "src/modules/review/repositories/ReviewRepository.ts:182",
+    declaresAt: "src/modules/review/repositories/ReviewRepository.ts:187",
     declares: "userId: string | undefined",
-    disposition: "structural-reject:src/modules/review/repositories/ReviewRepository.ts:185",
+    disposition: "structural-reject:src/modules/review/repositories/ReviewRepository.ts:190",
     evidence: "if (userId === undefined) {",
   },
   {
-    declaresAt: "src/modules/review/repositories/ReviewRepository.ts:266",
+    declaresAt: "src/modules/review/repositories/ReviewRepository.ts:289",
     declares: "userId: string | undefined",
-    disposition: "structural-reject:src/modules/review/repositories/ReviewRepository.ts:267",
+    disposition: "structural-reject:src/modules/review/repositories/ReviewRepository.ts:290",
     evidence: "if (userId === undefined) {",
   },
   {
     // Contract mirror of `ReviewRepository.findByUserAndTypes` — the interface
     // declares the shape, the implementation carries (and rejects) it.
-    declaresAt: "src/modules/review/types/review.ts:39",
+    declaresAt: "src/modules/review/types/review.ts:53",
     declares: "userId: string | undefined",
-    disposition: "structural-reject:src/modules/review/repositories/ReviewRepository.ts:185",
+    disposition: "structural-reject:src/modules/review/repositories/ReviewRepository.ts:190",
     evidence: "if (userId === undefined) {",
   },
   {
     // Contract mirror of `ReviewRepository.countDue`.
-    declaresAt: "src/modules/review/types/review.ts:66",
+    declaresAt: "src/modules/review/types/review.ts:82",
     declares: "userId: string | undefined",
-    disposition: "structural-reject:src/modules/review/repositories/ReviewRepository.ts:267",
+    disposition: "structural-reject:src/modules/review/repositories/ReviewRepository.ts:290",
     evidence: "if (userId === undefined) {",
   },
   {
@@ -401,7 +410,7 @@ const OPTIONAL_USER_ID_SIGNATURES: OptionalUserIdRow[] = [
     // dispatch site, which passes NO identity (`generateQuestions(/*userId*/)`).
     declaresAt: "src/modules/quiz/types/quiz.ts:15",
     declares: "userId?: string",
-    disposition: "guest-safe-no-user-scope:src/modules/quiz/services/QuizService.ts:312",
+    disposition: "guest-safe-no-user-scope:src/modules/quiz/services/QuizService.ts:443",
     evidence: "await strategy.generateQuestions(/*userId*/);",
   },
 ];

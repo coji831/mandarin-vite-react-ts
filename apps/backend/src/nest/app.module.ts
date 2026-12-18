@@ -39,6 +39,7 @@ import { ProgressionModule } from "../modules/progression/nest/progression.modul
 import { ToneGateModule } from "../modules/tone-gate/nest/tone-gate.module.js";
 import { SpeechScoringModule } from "../modules/speech-scoring/nest/speech-scoring.module.js";
 import { GoalRouterModule } from "../modules/goal-router/nest/goal-router.module.js";
+import { StudyModule } from "../modules/study/nest/study.module.js";
 import { ActivityModule } from "../modules/activity/nest/activity.module.js";
 import { AiModule } from "../modules/ai/nest/ai.module.js";
 import { SharedModule } from "./shared/shared.module.js";
@@ -125,6 +126,12 @@ import { AppExceptionFilter } from "./exception.filter.js";
     // source `goal_router`. Path /v1/goal-router/* shares no prefix with any
     // other module.
     GoalRouterModule,
+    // Study (Epic 35 / Story 35-5): `GET /v1/study/queue?limit=` with the
+    // calibrated `OptionalAuthGuard, RequireToneGateGuard` — the one guarded
+    // track-specific study-queue route; returns the banded
+    // `StudyQueueResponse`. Path /v1/study/* shares no prefix with any other
+    // module.
+    StudyModule,
     // Activity (Epic 32 / Story 32-3): the single ActivityEvent write path
     // (`ActivityService.record`, non-blocking, strict Zod + recursive no-PII).
     // No controllers and no route prefix — no mount-order interaction.
