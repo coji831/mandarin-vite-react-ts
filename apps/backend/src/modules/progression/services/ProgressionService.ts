@@ -371,7 +371,12 @@ export class ProgressionService {
       if (passed) updateData.currentPhase = 3;
     } else if (phase === 3) {
       updateData.phase3Passed = passed;
-      if (passed) updateData.currentPhase = 4;
+      if (passed) {
+        updateData.currentPhase = 4;
+        // Story 35-11 (AC8): passing the P3→4 comprehension gate unlocks
+        // Phase 4 — `phase4Unlocked` tracks `currentPhase >= 4`.
+        updateData.phase4Unlocked = true;
+      }
     } else if (phase === 4) {
       updateData.phase4Unlocked = passed;
     }

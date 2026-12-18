@@ -57,7 +57,13 @@ const { checkDatabase, disconnectDatabase } = await import("../helpers/db.js");
 const db = await checkDatabase();
 
 /** The SRS item types the review read joins (mirrors ReviewService.getReviewItems). */
-const REVIEW_ITEM_TYPES = ["pinyin-syllable", "tone-syllable", "radical", "character-radical"];
+const REVIEW_ITEM_TYPES = [
+  "pinyin-syllable",
+  "tone-syllable",
+  "radical",
+  "character-radical",
+  "word",
+];
 
 // ── Test-net IPs (unique per request — never trips the auth limiter) ───────
 

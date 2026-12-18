@@ -6,11 +6,12 @@ info:
     Production backend API for Mandarin vocabulary learning and AI-powered
     conversation generation. All endpoints are versioned under /api/v1.
 
-    This reference documents the full NestJS 11 route surface: 64 route paths
-    across the 21 backend modules (activity, ai, audio, auth, characters,
+    This reference documents the full NestJS 11 route surface: 66 route paths
+    across the 22 backend modules (activity, ai, audio, auth, characters,
     chengyu, foundations, goal-router, grammar, health, mnemonics,
     observability, phonetic-clusters, progression, quiz, radicals, readers,
-    review, speech-scoring, tone-gate, words — pinyin lives under foundations).
+    review, speech-scoring, study, tone-gate, words — pinyin lives under
+    foundations).
 
     Authentication model (per route):
       - Public — no auth required (static reference data, health, client-error
@@ -73,6 +74,8 @@ tags:
     description: Speaking practice scoring seam (A1 shadowing, A2 read-aloud)
   - name: Goal Router
     description: Goal-based track decision (validated and recomputed server-side)
+  - name: Study
+    description: Track-specific daily study queue composition
 
 components:
   securitySchemes:
@@ -362,6 +365,107 @@ components:
         - syllabusPreference
         - goalObjective
         - historyEntryCreated
+
+    LoopPreviewBand:
+      type: object
+      description: One composition band in a loop preview (bounds mirror `STUDY_BAND_BOUNDS`).
+      properties:
+        skillMode:
+          $ref: "#/components/schemas/StudySkillMode"
+        min:
+          type: number
+          example: 0.4
+        max:
+          type: number
+          example: 0.5
+      required:
+        - skillMode
+        - min
+        - max
+
+    LoopPreviewItem:
+      type: object
+      description: One deterministic sample row shown in the loop preview card.
+      properties:
+        itemType:
+          type: string
+          example: word
+        itemId:
+          type: string
+          example: w_00001
+        front:
+          type: string
+        back:
+          type: string
+        skillDimension:
+          type: string
+          nullable: true
+          enum:
+            - audio_spoken
+            - digital_recognition
+            - handwriting
+            - grammar_usage
+        hskLevel:
+          type: integer
+          nullable: true
+      required:
+        - itemType
+        - itemId
+        - front
+        - back
+        - skillDimension
+        - hskLevel
+
+    LoopPreview:
+      type: object
+      description: |
+        Deterministic read-only preview of one loop. The `standard_hsk` provider
+        is fixed (no learner state): three composition bands plus 4–6 sample
+        items spanning the bands, including one chunk frame and one
+        writing-subset character.
+      properties:
+        track:
+          type: string
+          enum:
+            - fast_casual
+            - standard_hsk
+        title:
+          type: string
+        summary:
+          type: string
+        composition:
+          type: array
+          items:
+            $ref: "#/components/schemas/LoopPreviewBand"
+        sampleItems:
+          type: array
+          items:
+            $ref: "#/components/schemas/LoopPreviewItem"
+      required:
+        - track
+        - title
+        - summary
+        - composition
+        - sampleItems
+
+    LoopPreviewResponse:
+      type: object
+      description: |
+        Public read-only loop previews keyed by track slot. In Epic 35
+        `standardHsk` is the deterministic provider preview and `fastCasual` is
+        `null` until the Epic 38 adapter is registered.
+      properties:
+        standardHsk:
+          oneOf:
+            - $ref: "#/components/schemas/LoopPreview"
+            - type: "null"
+        fastCasual:
+          oneOf:
+            - $ref: "#/components/schemas/LoopPreview"
+            - type: "null"
+      required:
+        - standardHsk
+        - fastCasual
 
     ToneGateDrill:
       type: object
@@ -1094,6 +1198,190 @@ components:
         - totals
         - alerts
         - outcomes
+
+    StudySkillMode:
+      type: string
+      description: The three closed study skill-mode bands (values stay snake_case).
+      enum:
+        - listening_speaking
+        - reading_recognition
+        - writing
+
+    StudyBandBounds:
+      type: object
+      description: Inclusive share bounds for one band (as a fraction of the queue).
+      properties:
+        min:
+          type: number
+          example: 0.4
+        max:
+          type: number
+          example: 0.5
+      required:
+        - min
+        - max
+
+    StudyQueueBand:
+      type: object
+      description: |
+        One band's allocated share of a `standard_hsk` queue. `ratio` is
+        `count / total`; `inBounds` is the integer check against
+        `STUDY_BAND_BOUNDS` (partial bands are always `false`).
+      properties:
+        skillMode:
+          $ref: "#/components/schemas/StudySkillMode"
+        count:
+          type: integer
+          minimum: 0
+        ratio:
+          type: number
+        inBounds:
+          type: boolean
+      required:
+        - skillMode
+        - count
+        - ratio
+        - inBounds
+
+    FormulaicChunkFrame:
+      type: object
+      description: Curated formulaic chunk frame attached to a `chunk_frame` item.
+      properties:
+        frame:
+          type: string
+        pinyin:
+          type: string
+        gloss:
+          type: string
+      required:
+        - frame
+        - pinyin
+        - gloss
+
+    StudyQueueItem:
+      type: object
+      properties:
+        key:
+          type: string
+          description: "`${itemType}:${itemId}` (or `:${skillDimension}` when dimensioned)"
+        itemType:
+          type: string
+          description: "`SRS_ITEM_TYPES` member | `character` | `grammar`"
+        itemId:
+          type: string
+        skillDimension:
+          type: string
+          nullable: true
+          enum:
+            - audio_spoken
+            - digital_recognition
+            - handwriting
+            - grammar_usage
+        skillMode:
+          $ref: "#/components/schemas/StudySkillMode"
+        kind:
+          type: string
+          enum:
+            - word_recognition
+            - word_production
+            - audio_intro
+            - chunk_frame
+            - grammar_pattern
+            - writing_subset_character
+            - radical_char
+        hskLevel:
+          type: integer
+          nullable: true
+        front:
+          type: string
+        back:
+          type: string
+        pinyin:
+          type: string
+          nullable: true
+        meaning:
+          type: string
+          nullable: true
+        chunkFrame:
+          $ref: "#/components/schemas/FormulaicChunkFrame"
+        interleaveGroup:
+          type: string
+          nullable: true
+      required:
+        - key
+        - itemType
+        - itemId
+        - skillDimension
+        - skillMode
+        - kind
+        - hskLevel
+        - front
+        - back
+
+    StudyQueueBlock:
+      type: object
+      properties:
+        skillMode:
+          $ref: "#/components/schemas/StudySkillMode"
+        lane:
+          type: string
+          enum:
+            - review
+            - quiz
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/StudyQueueItem"
+      required:
+        - skillMode
+        - lane
+        - items
+
+    StudyQueueResponse:
+      type: object
+      description: |
+        The guarded study queue response. `standard_hsk` returns three banded
+        blocks (45 % / 42.5 % / 12.5 % midpoint anchors, largest-remainder
+        rounding) with `degraded: true` when a band is short or the band
+        invariant cannot be honoured. `fast_casual` and `null`/guest return
+        empty `bands`/`blocks` with `degraded: false`.
+      properties:
+        activeTrack:
+          type: string
+          nullable: true
+          enum:
+            - fast_casual
+            - standard_hsk
+        skillWeights:
+          type: object
+          additionalProperties: false
+          properties:
+            listening_speaking:
+              $ref: "#/components/schemas/StudyBandBounds"
+            reading_recognition:
+              $ref: "#/components/schemas/StudyBandBounds"
+            writing:
+              $ref: "#/components/schemas/StudyBandBounds"
+          required:
+            - listening_speaking
+            - reading_recognition
+            - writing
+        bands:
+          type: array
+          items:
+            $ref: "#/components/schemas/StudyQueueBand"
+        blocks:
+          type: array
+          items:
+            $ref: "#/components/schemas/StudyQueueBlock"
+        degraded:
+          type: boolean
+      required:
+        - activeTrack
+        - skillWeights
+        - bands
+        - blocks
+        - degraded
 
 paths:
   # ══════════════════════════════════════════════════════════════════
@@ -1871,6 +2159,9 @@ paths:
       description: |
         Generates questions for a quiz type by delegating to the registered
         strategy. Optional auth — the strategy pool is shared/public content.
+        Comprehension questions (type=comprehension) require a `passageId`;
+        at least one question is typed (`answerMode: "typed"` + `acceptedAnswers`)
+        and graded server-side on answer submission (Story 35-11).
       parameters:
         - name: type
           in: query
@@ -1884,6 +2175,14 @@ paths:
           schema:
             type: integer
           description: Number of questions (default 20)
+        - name: passageId
+          in: query
+          required: false
+          schema:
+            type: string
+          description: |
+            Passage id. Required when `type=comprehension` (missing → 400
+            VALIDATION_ERROR); ignored by other quiz types.
       responses:
         "200":
           description: Generated questions
@@ -1893,6 +2192,12 @@ paths:
                 type: array
                 items:
                   type: object
+        "400":
+          description: Failed to validate quiz questions (VALIDATION_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
         "500":
           description: Failed to generate questions (LOAD_ERROR)
           content:
@@ -1974,6 +2279,12 @@ paths:
         Submits an answer to a quiz attempt. Optional auth — a guest receives a
         session-local mock answer (correctness computed locally, no
         persistence).
+        Comprehension typed answers (`category: "comprehension"` on a
+        passage-linked attempt) are graded server-side against the
+        question's `acceptedAnswers` (NFKC + trim + collapse spaces, exact
+        match); the persisted row stores the typed text in `pinyinInput`, the
+        expected answer in `correctPinyin`, `selectedTone`/`correctTone` 0 and
+        `category: "comprehension"`.
       parameters:
         - name: id
           in: path
@@ -2000,6 +2311,19 @@ paths:
                   type: integer
                 category:
                   type: string
+                failedItemType:
+                  type: string
+                  description: |
+                    Optional quiz-failure → review hint (Epic 35 / Story 35-4):
+                    canonical SRS item type (`SRS_ITEM_TYPES`). Must be sent with
+                    `failedItemId`; an unknown value or a lone field is rejected
+                    400 VALIDATION_ERROR.
+                failedItemId:
+                  type: string
+                  description: |
+                    Optional quiz-failure → review hint (Epic 35 / Story 35-4):
+                    item id for `failedItemType`. Required when `failedItemType`
+                    is present.
       responses:
         "200":
           description: Answer result (guest mock or persisted answer)
@@ -2007,8 +2331,26 @@ paths:
             application/json:
               schema:
                 type: object
+        "400":
+          description: Failed to validate quiz answer (VALIDATION_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "403":
+          description: Failed to access quiz attempt — a registered caller cannot answer another user's attempt (FORBIDDEN)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "404":
+          description: Failed to find quiz attempt (NOT_FOUND)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
         "500":
-          description: Failed to submit answer (VALIDATION_ERROR / INTERNAL_ERROR)
+          description: Failed to submit answer (INTERNAL_ERROR)
           content:
             application/json:
               schema:
@@ -2022,7 +2364,11 @@ paths:
       description: |
         Completes a quiz attempt and evaluates it against the strategy's pass
         threshold. Optional auth — a guest receives a session-local mock
-        completion (no pass signal, no persistence).
+        completion (no pass signal, no persistence). A registered caller may
+        only complete their own attempt (`404` missing / `403` foreign).
+        Comprehension attempts are scored against the strategy's question count
+        (one answer per question index), so a partial attempt cannot reach the
+        pass threshold.
       parameters:
         - name: id
           in: path
@@ -2046,6 +2392,18 @@ paths:
                     type: boolean
                   accuracy:
                     type: number
+        "403":
+          description: Failed to access quiz attempt — a registered caller cannot complete another user's attempt (FORBIDDEN)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "404":
+          description: Failed to find quiz attempt (NOT_FOUND)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
         "500":
           description: Failed to complete quiz attempt (INTERNAL_ERROR)
           content:
@@ -2185,7 +2543,12 @@ paths:
           required: false
           schema:
             type: integer
-          description: Result limit (default 20)
+            minimum: 1
+            maximum: 100
+            default: 20
+          description: |
+            Result limit — integer 1–100 (default 20). Anything else is rejected
+            400 VALIDATION_ERROR (Epic 35 / Story 35-3, F6).
       responses:
         "200":
           description: Review items
@@ -2195,6 +2558,12 @@ paths:
                 type: array
                 items:
                   type: object
+        "400":
+          description: Failed to validate review items (VALIDATION_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
         "401":
           description: Missing or invalid JWT (AUTH_REQUIRED)
           content:
@@ -2240,6 +2609,20 @@ paths:
                     - again
                     - good
                     - easy
+                skillDimension:
+                  type: string
+                  enum:
+                    - audio_spoken
+                    - digital_recognition
+                    - handwriting
+                    - grammar_usage
+                  description: |
+                    Optional SRS skill dimension (Epic 35 / Story 35-3, F2).
+                    `word` items from the review queue send
+                    `digital_recognition` so the rating lands on the row the
+                    word queue reads; `audio_spoken` writes the mastery
+                    backing. Absent = legacy null-dimension row. Any other
+                    value is rejected 400 VALIDATION_ERROR.
       responses:
         "200":
           description: Next review date / updated item result
@@ -2248,7 +2631,7 @@ paths:
               schema:
                 type: object
         "400":
-          description: Invalid itemType or rating (MISSING_FIELDS)
+          description: Invalid itemType, rating, or skillDimension (MISSING_FIELDS / VALIDATION_ERROR)
           content:
             application/json:
               schema:
@@ -4240,6 +4623,86 @@ paths:
                 $ref: "#/components/schemas/ErrorEnvelope"
         "500":
           description: Failed to update learner track (UPDATE_FAILED)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /v1/goal-router/preview:
+    get:
+      summary: Preview the standard HSK loop (public, read-only)
+      tags:
+        - Goal Router
+      description: |
+        Public, read-only loop preview used by the goal-router preview step;
+        no authentication and no request input. Serves
+        `{ standardHsk: LoopPreview, fastCasual: null }` from the provider map —
+        `fastCasual` stays `null` until the Epic 38 adapter is registered.
+        Preview issues no writes: `PhaseGate.track` is unchanged and no
+        `LearnerTrackHistory` row is created.
+      responses:
+        "200":
+          description: Loop previews for both track slots
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoopPreviewResponse"
+        "500":
+          description: Failed to load loop preview (LOAD_FAILED)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /v1/study/queue:
+    get:
+      summary: Compose the learner's daily study queue
+      tags:
+        - Study
+      description: |
+        Guarded track-specific study queue (`OptionalAuthGuard,
+        RequireToneGateGuard`). Registered learners must have
+        `PhaseGate.toneGatePassed === true`; guests must present the
+        server-signed HttpOnly `toneGateToken` cookie — otherwise 403
+        `TONE_GATE_REQUIRED`. For `standard_hsk` the composer allocates the
+        three study bands at their midpoint anchors (45 % / 42.5 % / 12.5 %)
+        with largest-remainder integer rounding, spills shortages in band order
+        (`listening_speaking → reading_recognition → writing`) and sets
+        `degraded: true` when a band is short or the band invariant cannot be
+        honoured. `fast_casual` and `null`/guest return empty `bands`/`blocks`
+        with `degraded: false`. `limit` defaults to 20 and must be an integer
+        in 10–50.
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          description: Number of queue items to compose (integer 10–50, default 20)
+          schema:
+            type: integer
+            minimum: 10
+            maximum: 50
+            default: 20
+      responses:
+        "200":
+          description: The composed study queue
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudyQueueResponse"
+        "400":
+          description: Invalid limit (VALIDATION_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "403":
+          description: Tone gate not passed (TONE_GATE_REQUIRED)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "500":
+          description: Failed to load study queue (LOAD_FAILED)
           content:
             application/json:
               schema:

@@ -297,6 +297,148 @@ describe.skipIf(!db.available)("Nest review regression (integration, DB)", () =>
       );
       expectParity4xx(res, 400, "MISSING_FIELDS", "rating must be 'again', 'good', or 'easy'");
     });
+
+    it("invalid skillDimension — 400 VALIDATION_ERROR", async () => {
+      const res = await postBoth(
+        "/api/v1/review/result",
+        {
+          itemType: "word",
+          itemId: "w_00001",
+          rating: "good",
+          skillDimension: "pronunciation",
+        },
+        `Bearer ${tokenA}`,
+      );
+      expectParity4xx(res, 400, "VALIDATION_ERROR", "Failed to validate review rating");
+    });
+
+    it("GET items with an out-of-range limit — 400 VALIDATION_ERROR (F6)", async () => {
+      const res = await getBoth("/api/v1/review/items?limit=0", `Bearer ${tokenA}`);
+      expectParity4xx(res, 400, "VALIDATION_ERROR", "Failed to validate review items");
+    });
+  });
+
+  describe("review — skillDimension read → rate → read round-trip (Epic 35 / Story 35-3, F2)", () => {
+    async function pickHsk12WordIds(count: number): Promise<string[]> {
+      const words = await prisma.word.findMany({
+        where: {
+          simplified: { not: null },
+          wordHskLevels: { some: { hskLevel: { in: [1, 2] } } },
+        },
+        select: { id: true },
+        orderBy: { id: "asc" },
+        take: count,
+      });
+      expect(words).toHaveLength(count);
+      return words.map((word) => word.id);
+    }
+
+    it("word digital_recognition — read (new) → rate → read (joined, studyCount 1)", async () => {
+      const [wordId] = await pickHsk12WordIds(2);
+
+      const before = await getBoth(
+        "/api/v1/review/items?source=recent&type=word&limit=50",
+        `Bearer ${tokenA}`,
+      );
+      expect(before.nestRes.status).toBe(200);
+      expect(before.nestRes.body).toEqual([]);
+
+      const rate = await postBoth(
+        "/api/v1/review/result",
+        {
+          itemType: "word",
+          itemId: wordId,
+          rating: "good",
+          skillDimension: "digital_recognition",
+        },
+        `Bearer ${tokenA}`,
+      );
+      expect(rate.nestRes.status).toBe(200);
+      expect({ ...rate.nestRes.body, nextReview: "NEXT" }).toEqual({
+        nextReview: "NEXT",
+        intervalDays: 2,
+        studyCount: 1,
+      });
+
+      // The read side joins the same dimensioned row (not an orphaned null row).
+      const after = await getBoth(
+        "/api/v1/review/items?source=recent&type=word&limit=50",
+        `Bearer ${tokenA}`,
+      );
+      expect(after.nestRes.status).toBe(200);
+      expect(after.nestRes.body).toHaveLength(1);
+      expect(after.nestRes.body[0]).toMatchObject({
+        itemType: "word",
+        itemId: wordId,
+        skillDimension: "digital_recognition",
+        studyCount: 1,
+        correctCount: 1,
+        intervalDays: 2,
+      });
+
+      const legacyRow = await prisma.srsCardState.findFirst({
+        where: { userId: userIdA, itemType: "word", itemId: wordId, skillDimension: null },
+      });
+      expect(legacyRow).toBeNull();
+    });
+
+    it("word audio_spoken — rate writes the mastery-backed row and leaves recognition untouched", async () => {
+      const [, audioWordId] = await pickHsk12WordIds(2);
+
+      const rate = await postBoth(
+        "/api/v1/review/result",
+        {
+          itemType: "word",
+          itemId: audioWordId,
+          rating: "good",
+          skillDimension: "audio_spoken",
+        },
+        `Bearer ${tokenA}`,
+      );
+      expect(rate.nestRes.status).toBe(200);
+
+      const audioRow = await prisma.srsCardState.findFirst({
+        where: {
+          userId: userIdA,
+          itemType: "word",
+          itemId: audioWordId,
+          skillDimension: "audio_spoken",
+        },
+      });
+      expect(audioRow).not.toBeNull();
+      expect(audioRow).toMatchObject({
+        studyCount: 1,
+        correctCount: 1,
+        intervalDays: 2,
+        stabilityDays: 2,
+        productionSuccessCount: 1,
+        productionSessionCount: 1,
+      });
+      expect(audioRow!.lastProductionAt).not.toBeNull();
+
+      // No null-dimension row and no digital_recognition row were written;
+      // the word review queue (digital_recognition) does not pick it up.
+      const otherRows = await prisma.srsCardState.findMany({
+        where: {
+          userId: userIdA,
+          itemType: "word",
+          itemId: audioWordId,
+          skillDimension: { not: "audio_spoken" },
+        },
+      });
+      expect(otherRows).toEqual([]);
+
+      const read = await getBoth(
+        "/api/v1/review/items?source=recent&type=word&limit=50",
+        `Bearer ${tokenA}`,
+      );
+      expect(read.nestRes.status).toBe(200);
+      expect(
+        (read.nestRes.body as Array<{ itemId: string }>).some(
+          (item) => item.itemId === audioWordId,
+        ),
+      ).toBe(false);
+    });
   });
 
   describe("review — P0-1 no-leak (a user only sees their own rows)", () => {

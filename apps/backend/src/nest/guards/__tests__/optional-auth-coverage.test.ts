@@ -28,9 +28,12 @@
  *   3. A plain-text sweep of the same files backstops (2): it finds the shape
  *      in ANY syntactic position, so a form the parameter patterns do not
  *      know about fails the inventory instead of going quietly unclassified.
- *   4. Every `prisma.srsCardState` reference lives in the review repository,
- *      and the review controllers mount NO `OptionalAuthGuard` — the structural
- *      reason a guest cannot reach SRS state.
+ *   4. Every `prisma.srsCardState` reference lives either in the review
+ *      repository (whose controllers mount NO `OptionalAuthGuard`) or in the
+ *      guarded study repository whose guest path short-circuits before any
+ *      repository read (`StudyQueueService` guest branch, reviewed in
+ *      `OPTIONAL_AUTH_ROUTES` as "no SRS read") — the structural reason a
+ *      guest cannot reach SRS state.
  *
  * ## Adding a route (the point of this file)
  * A new `@UseGuards(OptionalAuthGuard)` handler MUST be added to
@@ -197,6 +200,15 @@ const OPTIONAL_AUTH_ROUTES: OptionalAuthRouteRow[] = [
   },
   {
     verb: "GET",
+    path: "/v1/study/queue",
+    handler: "src/modules/study/nest/study-nest.controller.ts#getQueue",
+    guestBehaviour:
+      "requires the server-signed HttpOnly `toneGateToken` cookie (403 `TONE_GATE_REQUIRED` without it); with a valid token returns 200 `activeTrack: null` with empty `bands`/`blocks` and `degraded: false` — no SRS read, no fabrication",
+    reaches:
+      "none for guests (StudyQueueService short-circuits to the composer's guest branch); StudyQueueRepository.findLearnerProfile is reached only for registered callers",
+  },
+  {
+    verb: "GET",
     path: "/v1/readers/passages",
     handler: "src/modules/readers/nest/readers-nest.controller.ts#listPassages",
     guestBehaviour:
@@ -257,30 +269,30 @@ interface OptionalUserIdRow {
 
 const OPTIONAL_USER_ID_SIGNATURES: OptionalUserIdRow[] = [
   {
-    declaresAt: "src/modules/review/repositories/ReviewRepository.ts:169",
+    declaresAt: "src/modules/review/repositories/ReviewRepository.ts:187",
     declares: "userId: string | undefined",
-    disposition: "structural-reject:src/modules/review/repositories/ReviewRepository.ts:172",
+    disposition: "structural-reject:src/modules/review/repositories/ReviewRepository.ts:190",
     evidence: "if (userId === undefined) {",
   },
   {
-    declaresAt: "src/modules/review/repositories/ReviewRepository.ts:253",
+    declaresAt: "src/modules/review/repositories/ReviewRepository.ts:289",
     declares: "userId: string | undefined",
-    disposition: "structural-reject:src/modules/review/repositories/ReviewRepository.ts:254",
+    disposition: "structural-reject:src/modules/review/repositories/ReviewRepository.ts:290",
     evidence: "if (userId === undefined) {",
   },
   {
     // Contract mirror of `ReviewRepository.findByUserAndTypes` — the interface
     // declares the shape, the implementation carries (and rejects) it.
-    declaresAt: "src/modules/review/types/review.ts:39",
+    declaresAt: "src/modules/review/types/review.ts:53",
     declares: "userId: string | undefined",
-    disposition: "structural-reject:src/modules/review/repositories/ReviewRepository.ts:172",
+    disposition: "structural-reject:src/modules/review/repositories/ReviewRepository.ts:190",
     evidence: "if (userId === undefined) {",
   },
   {
     // Contract mirror of `ReviewRepository.countDue`.
-    declaresAt: "src/modules/review/types/review.ts:61",
+    declaresAt: "src/modules/review/types/review.ts:82",
     declares: "userId: string | undefined",
-    disposition: "structural-reject:src/modules/review/repositories/ReviewRepository.ts:254",
+    disposition: "structural-reject:src/modules/review/repositories/ReviewRepository.ts:290",
     evidence: "if (userId === undefined) {",
   },
   {
@@ -359,12 +371,13 @@ const OPTIONAL_USER_ID_SIGNATURES: OptionalUserIdRow[] = [
     evidence: "prisma.character.findMany({",
   },
   {
-    // No query at all: the generator's only input is the passage record.
-    declaresAt: "src/modules/quiz/strategies/ComprehensionQuizStrategy.ts:274",
+    // No user query: the generator's only input is the passage record (the
+    // userId parameter is dead, never read).
+    declaresAt: "src/modules/quiz/strategies/ComprehensionQuizStrategy.ts:404",
     declares: "userId?: string",
     disposition:
-      "guest-safe-no-user-scope:src/modules/quiz/strategies/ComprehensionQuizStrategy.ts:281",
-    evidence: "const content = passage.content as PassageContent;",
+      "guest-safe-no-user-scope:src/modules/quiz/strategies/ComprehensionQuizStrategy.ts:411",
+    evidence: "const sentences = (passage.content?.sentences ?? []).filter(",
   },
   {
     // Epic 26 practice formats (AC4). Each generator reads SHARED corpus content
@@ -401,7 +414,7 @@ const OPTIONAL_USER_ID_SIGNATURES: OptionalUserIdRow[] = [
     // dispatch site, which passes NO identity (`generateQuestions(/*userId*/)`).
     declaresAt: "src/modules/quiz/types/quiz.ts:15",
     declares: "userId?: string",
-    disposition: "guest-safe-no-user-scope:src/modules/quiz/services/QuizService.ts:312",
+    disposition: "guest-safe-no-user-scope:src/modules/quiz/services/QuizService.ts:588",
     evidence: "await strategy.generateQuestions(/*userId*/);",
   },
 ];
@@ -1104,12 +1117,15 @@ describe("OptionalAuthGuard coverage inventory (Story 25-1)", () => {
     }
   });
 
-  it("keeps every srsCardState query inside review/, whose handlers are all requireAuth", () => {
+  it("keeps every srsCardState query on an auth-safe path (review requireAuth; study guest short-circuit)", () => {
     const srsFiles = listSourceFiles(MODULES_ROOT)
       .filter((file) => fs.readFileSync(file, "utf-8").includes("prisma.srsCardState"))
       .map(relativeToBackend);
 
-    expect(srsFiles).toEqual(["src/modules/review/repositories/ReviewRepository.ts"]);
+    expect(srsFiles).toEqual([
+      "src/modules/review/repositories/ReviewRepository.ts",
+      "src/modules/study/repositories/StudyQueueRepository.ts",
+    ]);
 
     const reviewRoutes = CONTROLLER_FILES.filter((file) =>
       file.includes(`${path.sep}review${path.sep}`),
@@ -1117,5 +1133,26 @@ describe("OptionalAuthGuard coverage inventory (Story 25-1)", () => {
 
     expect(reviewRoutes.length).toBeGreaterThan(0);
     expect(reviewRoutes.filter((route) => route.usesOptionalAuth)).toEqual([]);
+
+    // Study queue is optional-auth, so its guest branch must short-circuit
+    // before the repository: the reviewed inventory row says "no SRS read" and
+    // the service's guest check precedes findLearnerProfile.
+    const studyRoutes = CONTROLLER_FILES.filter((file) =>
+      file.includes(`${path.sep}study${path.sep}`),
+    ).flatMap(scanController);
+    expect(studyRoutes.filter((route) => route.usesOptionalAuth)).toHaveLength(1);
+
+    const studyRow = OPTIONAL_AUTH_ROUTES.find((row) => row.path === "/v1/study/queue");
+    expect(studyRow, "study queue must stay in OPTIONAL_AUTH_ROUTES").toBeDefined();
+    expect(studyRow?.guestBehaviour).toContain("no SRS read");
+
+    const studyServiceSource = fs.readFileSync(
+      path.join(BACKEND_ROOT, "src", "modules", "study", "services", "StudyQueueService.ts"),
+      "utf-8",
+    );
+    const guestShortCircuit = studyServiceSource.indexOf("identity === null");
+    const profileRead = studyServiceSource.indexOf("findLearnerProfile");
+    expect(guestShortCircuit).toBeGreaterThan(-1);
+    expect(profileRead).toBeGreaterThan(guestShortCircuit);
   });
 });

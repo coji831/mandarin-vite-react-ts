@@ -16,6 +16,7 @@ import { renderHook } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
+import { SRS_ITEM_TYPES } from "@mandarin/shared-constants";
 import { PHASE_CONFIGS, getQuizzesUpToPhase } from "../../engine/PhaseStrategyRegistry";
 import { quizLabel, useQuizCard } from "../useQuizCard";
 
@@ -39,7 +40,22 @@ describe("PHASE_CONFIGS", () => {
     expect(PHASE_CONFIGS[3]?.quizzes.map((q) => q.quizType)).toEqual([
       "cloze",
       "sentence-building",
+      "comprehension",
     ]);
+  });
+
+  it("declares the review lanes with canonical SRS item types (Story 35-3)", () => {
+    const reviewItemTypes = [PHASE_CONFIGS[1]!, PHASE_CONFIGS[2]!].flatMap(
+      (phase) => phase.review.itemTypes,
+    );
+
+    expect(reviewItemTypes).toEqual([
+      "pinyin-syllable",
+      "tone-syllable",
+      "radical",
+      "character-radical",
+    ]);
+    expect(reviewItemTypes.every((type) => SRS_ITEM_TYPES.includes(type))).toBe(true);
   });
 
   it("gives phase 4 a payload distinct from phase 2", () => {
@@ -78,7 +94,8 @@ describe("getQuizzesUpToPhase", () => {
 
     expect(types).toContain("cloze");
     expect(types).toContain("sentence-building");
-    expect(types).toHaveLength(7);
+    expect(types).toContain("comprehension");
+    expect(types).toHaveLength(8);
   });
 
   it("carries the owning phase and a numeric tier on every entry", () => {
@@ -101,6 +118,7 @@ describe("quizLabel", () => {
     expect(quizLabel("sentence-building", 1)).toBe("Sentence Building");
     expect(quizLabel("listening-dictation", 1)).toBe("Listening Dictation");
     expect(quizLabel("tone-judgment", 1)).toBe("Tone Judgment");
+    expect(quizLabel("comprehension", 1)).toBe("Comprehension");
   });
 
   it("marks a tier-2 re-run so phase 4 is not mistaken for phase 2", () => {

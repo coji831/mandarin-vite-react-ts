@@ -14,8 +14,17 @@ import { QuizPage } from "../QuizPage";
 // Render a marker for the session so the test only exercises QuizPage's routing
 // decision — QuizSessionPage's engine/store behavior is covered by its own test.
 vi.mock("../QuizSessionPage", () => ({
-  QuizSessionPage: ({ strategyType }: { strategyType: string }) => (
-    <div data-testid="quiz-session">session:{strategyType}</div>
+  QuizSessionPage: ({
+    strategyType,
+    passageId,
+  }: {
+    strategyType: string;
+    passageId?: string | null;
+  }) => (
+    <div data-testid="quiz-session">
+      session:{strategyType}
+      {passageId ? `:${passageId}` : ""}
+    </div>
   ),
 }));
 
@@ -41,6 +50,11 @@ describe("QuizPage", () => {
       expect(screen.getByTestId("quiz-session")).toHaveTextContent(`session:${id}`);
       unmount();
     }
+  });
+
+  it("threads ?passageId= to a comprehension session (Story 35-12)", () => {
+    renderQuizPage("/practices/quiz?type=comprehension&passageId=passage-1");
+    expect(screen.getByTestId("quiz-session")).toHaveTextContent("session:comprehension:passage-1");
   });
 
   it("renders the empty entry state when ?type= is not a registered strategy", () => {

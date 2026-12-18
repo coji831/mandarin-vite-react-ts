@@ -977,7 +977,7 @@ async function runPhase3Checks(phase2Counts: Record<string, number>): Promise<vo
  * envelope objects count their primary item collection (the largest top-level
  * array, or the summed arrays of a nested bank map such as quiz-formats). This
  * keeps the manifest entry counts aligned with `EXPECTED_MANIFEST_ENTRIES`
- * (grammar-patterns 21, character-tags 100, word-tags 200, quiz-formats 40)
+ * (grammar-patterns 153, character-tags 100, word-tags 200, quiz-formats 40)
  * without hand-editing `manifest.json`.
  */
 export function countManifestEntries(data: unknown): number {

@@ -7,12 +7,19 @@
  * remains authoritative for the committed values.
  */
 import { GOAL_ROUTER_SYLLABUSES } from "@mandarin/shared-constants";
-import type { LearningTrack } from "@mandarin/shared-types";
+import type { LearningTrack, StudySkillMode } from "@mandarin/shared-types";
 
 /** Display label for each learning track. */
 export const TRACK_LABELS: Record<LearningTrack, string> = {
   standard_hsk: "Standard HSK",
   fast_casual: "Fast Casual",
+};
+
+/** Display label for each study band (matches the dashboard strip vocabulary). */
+export const SKILL_MODE_LABELS: Record<StudySkillMode, string> = {
+  listening_speaking: "Listening & speaking",
+  reading_recognition: "Reading & recognition",
+  writing: "Writing",
 };
 
 /** Display label for each offered HSK syllabus (only `"2025"` is modelled). */

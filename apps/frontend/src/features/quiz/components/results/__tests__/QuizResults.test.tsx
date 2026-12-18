@@ -10,12 +10,12 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, useLocation } from "react-router-dom";
 import { QuizResults } from "../QuizResults";
 import { useQuizSessionStore } from "../../../stores/quizSessionStore";
 import { quizService } from "../../../services/quizService";
 import { createInitialSession } from "../../../types";
-import type { AnswerResult, QuizQuestion } from "../../../types";
+import type { AnswerResult, QuizQuestion, StrategyType } from "../../../types";
 
 const authState = vi.hoisted(() => ({ isAuthenticated: false }));
 
@@ -63,9 +63,9 @@ function makeAnswer(question: QuizQuestion, correct: boolean): AnswerResult {
   };
 }
 
-function seedResults(correctCount: number) {
+function seedResults(correctCount: number, strategyType: StrategyType = "audio-to-pinyin-tone") {
   useQuizSessionStore.setState({
-    ...createInitialSession("audio-to-pinyin-tone"),
+    ...createInitialSession(strategyType),
     phase: "RESULTS",
     questions: QUESTIONS,
     answers: QUESTIONS.map((q, i) => makeAnswer(q, i < correctCount)),
@@ -81,6 +81,11 @@ function renderResults() {
       <QuizResults />
     </MemoryRouter>,
   );
+}
+
+function LocationProbe() {
+  const location = useLocation();
+  return <div data-testid="location">{`${location.pathname}${location.search}`}</div>;
 }
 
 describe("QuizResults — guest lane (Epic 26 §26.4.5)", () => {
@@ -159,6 +164,30 @@ describe("QuizResults — registered identities (Epic 26 §26.2.3)", () => {
     expect(slot.querySelector(".sp-btn-primary")).toHaveTextContent("Back to Practices");
     expect(slot.querySelector(".sp-btn-ghost")).toBeNull();
   });
+
+  it.each([
+    ["audio-to-pinyin-tone", "pinyin-syllable"],
+    ["ime-simulator", "character-radical"],
+    ["radical-gate", "radical"],
+  ] as const)(
+    "sends a missed-answer %s review to the canonical %s queue",
+    async (strategyType, canonical) => {
+      const user = userEvent.setup();
+      seedResults(7, strategyType);
+      render(
+        <MemoryRouter initialEntries={[`/practices/quiz?type=${strategyType}`]}>
+          <QuizResults />
+          <LocationProbe />
+        </MemoryRouter>,
+      );
+
+      await user.click(screen.getByRole("button", { name: "Review what you missed" }));
+
+      expect(screen.getByTestId("location")).toHaveTextContent(
+        `/practices/review?type=${canonical}&filter=recent`,
+      );
+    },
+  );
 
   it("moves focus to the results heading, and the first Tab reaches the slot's primary", async () => {
     const user = userEvent.setup();

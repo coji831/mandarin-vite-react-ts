@@ -50,6 +50,7 @@ const QUIZ_LABELS: Record<string, string> = {
   "listening-dictation": "Listening Dictation",
   cloze: "Cloze",
   "sentence-building": "Sentence Building",
+  comprehension: "Comprehension",
 };
 
 export function quizLabel(type: string, tier: number): string {

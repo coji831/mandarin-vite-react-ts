@@ -244,7 +244,7 @@ describe.skipIf(!db.available)("Grammar seed (integration, DB)", () => {
       expect(Number(orphans[0].count)).toBe(0);
     });
 
-    it("has zero null hskLevel values and a level split at least 8/8/2/3 (L1–L4)", async () => {
+    it("has zero null hskLevel values, an L1–L4 split >= 60/88/2/3 and >= 148 HSK 1–2 patterns", async () => {
       const nullCount = await prisma.grammarPattern.count({ where: { hskLevel: null } });
       expect(nullCount).toBe(0);
 
@@ -260,15 +260,42 @@ describe.skipIf(!db.available)("Grammar seed (integration, DB)", () => {
         split[row.hskLevel!] = row._count._all;
       }
 
-      // Today's measured split (artifact §28.7): L1 8 · L2 8 · L3 2 · L4 3.
-      // Floors, so Epic 35 authoring can add patterns without breaking this test.
-      expect(split[1]).toBeGreaterThanOrEqual(8);
-      expect(split[2]).toBeGreaterThanOrEqual(8);
+      // Epic 35 / Story 35-10 target split: L1 60 · L2 88 · L3 2 · L4 3.
+      // Floors, so later authoring can add patterns without breaking this test.
+      expect(split[1]).toBeGreaterThanOrEqual(60);
+      expect(split[2]).toBeGreaterThanOrEqual(88);
       expect(split[3]).toBeGreaterThanOrEqual(2);
       expect(split[4]).toBeGreaterThanOrEqual(3);
 
       const total = Object.values(split).reduce((sum, n) => sum + n, 0);
       expect(await prisma.grammarPattern.count()).toBe(total);
+
+      // AC11: GET /v1/grammar/patterns?hskLevel=1|2 draws from the same rows.
+      const hsk1To2 = await prisma.grammarPattern.count({
+        where: { hskLevel: { in: [1, 2] } },
+      });
+      expect(hsk1To2).toBeGreaterThanOrEqual(148);
+    });
+
+    it("filters by hskLevel 1 and 2 and sums to >= 148 HSK 1–2 patterns", async () => {
+      const [level1, level2] = await Promise.all([
+        prisma.grammarPattern.count({ where: { hskLevel: 1 } }),
+        prisma.grammarPattern.count({ where: { hskLevel: 2 } }),
+      ]);
+      expect(level1).toBeGreaterThanOrEqual(60);
+      expect(level2).toBeGreaterThanOrEqual(88);
+      expect(level1 + level2).toBeGreaterThanOrEqual(148);
+
+      const level1Rows = await prisma.grammarPattern.findMany({
+        where: { hskLevel: 1 },
+        select: { hskLevel: true },
+      });
+      expect(level1Rows.every((row) => row.hskLevel === 1)).toBe(true);
+      const level2Rows = await prisma.grammarPattern.findMany({
+        where: { hskLevel: 2 },
+        select: { hskLevel: true },
+      });
+      expect(level2Rows.every((row) => row.hskLevel === 2)).toBe(true);
     });
   });
 

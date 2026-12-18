@@ -25,6 +25,20 @@ export interface ReviewItemOutput {
   options?: Array<{ glyph: string; meaning: string; id: string }>;
   radicalId?: string;
   radicalGlyph?: string;
+  /**
+   * The SRS skill dimension this item's queue is scheduled on (Epic 35 /
+   * Story 35-3). `null` = the legacy (pre-Epic-27) row used by the four
+   * review-lane types; `word` items use `digital_recognition`.
+   */
+  skillDimension: string | null;
+}
+
+/** Minimal Word projection needed to build a `word` review item. */
+export interface ReviewWordSource {
+  id: string;
+  simplified: string | null;
+  pinyin: string | null;
+  meaning: string | null;
 }
 
 /**
@@ -36,7 +50,9 @@ export interface ReviewItemOutput {
  * rows). The implementation returns empty / 0 for `undefined`.
  */
 export interface IReviewRepository {
-  findByUserAndTypes(userId: string | undefined, types: string[]): Promise<SrsRecord[]>;
+  findByUserAndTypes(userId: string | undefined, types: readonly string[]): Promise<SrsRecord[]>;
+  /** HSK 1-2 word source pool for the `word` review queue (Story 35-3). */
+  findWordReviewPool(): Promise<ReviewWordSource[]>;
   findByUserAndItem(
     userId: string,
     itemType: string,
@@ -54,6 +70,11 @@ export interface IReviewRepository {
       nextReview: Date;
       intervalDays: number;
       source: string;
+      /** Mastery backing (Epic 35 / Story 35-2) — audio_spoken rows only. */
+      stabilityDays?: number;
+      productionSuccessCount?: number;
+      productionSessionCount?: number;
+      lastProductionAt?: Date | null;
     },
     skillDimension?: string | null,
     afterWrite?: (tx: Prisma.TransactionClient) => Promise<void>,
@@ -72,6 +93,11 @@ export interface SrsRecord {
   lastReviewed: Date | null;
   nextReview: Date;
   intervalDays: number;
+  /** Mastery backing (Epic 35 / Story 35-2) — present on SrsCardState rows. */
+  stabilityDays?: number | null;
+  productionSuccessCount?: number;
+  productionSessionCount?: number;
+  lastProductionAt?: Date | null;
 }
 
 /** Rating input for recordRating. */

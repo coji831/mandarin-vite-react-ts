@@ -96,4 +96,42 @@ describe.skipIf(!db.available)("ReviewService (integration, DB)", () => {
       expect(rad!.options![0]).toMatchObject({ id: expect.any(String) });
     });
   });
+
+  describe("AC7 — every review-lane type plus word yields a non-empty session", () => {
+    it.each(["pinyin-syllable", "tone-syllable", "radical", "character-radical", "word"])(
+      "type=%s yields at least one item of that type",
+      async (type) => {
+        const items = await service.getReviewItems(TEST_USER, {
+          source: "all",
+          type,
+          limit: 50,
+        });
+
+        expect(items.length).toBeGreaterThan(0);
+        expect(items.every((item) => item.itemType === type)).toBe(true);
+      },
+    );
+
+    it("accepts the legacy char-radical alias for the character-radical lane", async () => {
+      const items = await service.getReviewItems(TEST_USER, {
+        source: "all",
+        type: "char-radical",
+        limit: 50,
+      });
+
+      expect(items.length).toBeGreaterThan(0);
+      expect(items.every((item) => item.itemType === "character-radical")).toBe(true);
+    });
+
+    it("word items default to the digital_recognition dimension", async () => {
+      const items = await service.getReviewItems(TEST_USER, {
+        source: "all",
+        type: "word",
+        limit: 50,
+      });
+
+      expect(items.length).toBeGreaterThan(0);
+      expect(items.every((item) => item.skillDimension === "digital_recognition")).toBe(true);
+    });
+  });
 });

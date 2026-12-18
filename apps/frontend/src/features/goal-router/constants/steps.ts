@@ -101,9 +101,24 @@ export const CHANGEABLE_LATER_COPY = "Changeable later — re-run this router an
 export const NOT_SURE_COPY =
   "You chose not sure, so we started you on Standard HSK — changeable later.";
 
+/** Both-null preview (neither provider slot returned a preview). */
 export const PREVIEW_EMPTY_TITLE = "Preview of both loops arrives with the loops";
 export const PREVIEW_EMPTY_DESCRIPTION =
   "The real sample appears when the study loops are built — nothing here is a placeholder.";
+
+/** Per-slot empty copy: one provider slot is null while the other has a preview. */
+export const PREVIEW_SLOT_EMPTY_TITLE = "Preview arrives with the loop";
+export const PREVIEW_SLOT_EMPTY_DESCRIPTIONS: Record<keyof typeof TRACK_LABELS, string> = {
+  standard_hsk:
+    "The Standard HSK loop preview arrives with the Standard HSK loop — nothing here is a placeholder.",
+  fast_casual:
+    "The Fast Casual loop preview arrives with the Fast Casual loop — nothing here is a placeholder.",
+};
+
+/** Preview load failure state (Alert + ghost retry). */
+export const PREVIEW_ERROR_TITLE = "Could not load the loop previews";
+export const PREVIEW_ERROR_DESCRIPTION = "We could not load the loop previews. Try again.";
+export const PREVIEW_SECTION_LABEL = "Loop previews";
 
 export function weeklyTargetCopy(hours: number): string {
   return `Weekly study target: ${hours} hours.`;

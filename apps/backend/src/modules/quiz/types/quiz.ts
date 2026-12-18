@@ -30,15 +30,18 @@ export interface QuizStrategy {
  *                     | "audio-to-pinyin-tone" | "ime-simulator"
  *                     | "radical-gate" | "cloze" | "sentence-building"
  *                     | "listening-dictation" | "tone-judgment"
+ *                     | "comprehension"
  *
  * Deliberate differences (not drift):
- *   - BE-only:  "comprehension" (passage quiz), "qualification" (HSK fallback).
+ *   - BE-only:  "qualification" (HSK fallback).
  *   - FE-only:  "audio-to-pinyin", "audio-to-tone" (legacy FE aliases; no BE
  *               strategy and no attempt is ever created with them — the BE
  *               route therefore cannot reject unknown types without breaking
  *               a FE alias, so `quizType` stays a pass-through string).
  *
  * Epic 26 (§26.4.1) added the four practice formats on BOTH sides.
+ * Epic 35 / Story 35-12 added `comprehension` (passage quiz) on the FE side
+ * too — it is no longer BE-only.
  */
 export type QuizAttemptType =
   | "audio-to-pinyin-tone"
@@ -51,3 +54,16 @@ export type QuizAttemptType =
   | "sentence-building"
   | "listening-dictation"
   | "tone-judgment";
+
+/**
+ * Minimal passage shape consumed by the comprehension strategy and its
+ * server-side grading re-derivation (Epic 35 / Story 35-11). Structural, so a
+ * full `PassageRecord` satisfies it without a cross-module type import.
+ */
+export interface ComprehensionPassage {
+  id?: string;
+  content: {
+    sentences?: Array<{ index: number; text: string }>;
+    metadata?: Record<string, unknown>;
+  };
+}

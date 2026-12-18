@@ -1,13 +1,13 @@
 ---
 purpose: Strategy pattern on the frontend
 status: active
-last-verified: 2026-10-31
+last-verified: 2026-12-18
 type: guide
 ---
 
 # Strategy Pattern on the Frontend
 
-**Last Updated:** October 31, 2026
+**Last Updated:** December 18, 2026
 
 **Summary:** Using the Strategy pattern to encapsulate per-type evaluation logic in React/TypeScript features, enabling clean extension for new item types without modifying existing code.
 
@@ -66,19 +66,20 @@ The hook calls `strategy.evaluate()` and `strategy.initialStep` instead of inlin
 
 ## Applied In
 
-### Quiz System (7 frontend formats)
+### Quiz System (8 frontend formats)
 
-Each strategy implements the `QuizStrategy` interface and is registered in `QUIZ_STRATEGIES`. Numeric configuration (question count, pass threshold, time limit) is owned by the **backend** and read at runtime; the frontend strategy only declares its id, phase and prompt-shape. The backend registers nine ids in one `STRATEGY_MAP` — the seven below plus `comprehension` and `qualification`, which are backend-only until their UI ships.
+Each strategy implements the `QuizStrategy` interface and is registered in `QUIZ_STRATEGIES`. Numeric configuration (question count, pass threshold, time limit) is owned by the **backend** and read at runtime; the frontend strategy only declares its id, phase and prompt-shape. The backend registers nine ids in one `STRATEGY_MAP` — the eight below plus `qualification`, which is backend-only until its UI ships. `comprehension` got its frontend view (`ComprehensionQuestionView`) in Epic 35.
 
-| Strategy               | Phase | Questions | Threshold | Time Limit | Surface                   | Purpose              |
-| ---------------------- | ----- | --------- | --------- | ---------- | ------------------------- | -------------------- |
-| `audio-to-pinyin-tone` | 1     | 10        | 85%       | 2:30       | `QuestionView`            | Phase 1 gate         |
-| `tone-judgment`        | 1     | 5         | 60%       | 10:00      | `ToneJudgmentQuestion`    | Written sandhi drill |
-| `ime-simulator`        | 2     | 25        | 80%       | 4:00       | `IMEQuestionView`         | Phase 2 gate         |
-| `radical-gate`         | 2     | 10        | 85%       | 8:00       | `MultipleChoiceView`      | Phase 2 gate         |
-| `listening-dictation`  | 2     | 5         | 60%       | 10:00      | `DictationQuestion`       | Typed dictation      |
-| `cloze`                | 3     | 5         | 60%       | 10:00      | `ClozeQuestion`           | Grammar cloze        |
-| `sentence-building`    | 3     | 5         | 60%       | 10:00      | `SentenceBuilderQuestion` | Word order           |
+| Strategy               | Phase | Questions | Threshold | Time Limit | Surface                     | Purpose                      |
+| ---------------------- | ----- | --------- | --------- | ---------- | --------------------------- | ---------------------------- |
+| `audio-to-pinyin-tone` | 1     | 10        | 85%       | 2:30       | `QuestionView`              | Phase 1 gate                 |
+| `tone-judgment`        | 1     | 5         | 60%       | 10:00      | `ToneJudgmentQuestion`      | Written sandhi drill         |
+| `ime-simulator`        | 2     | 25        | 80%       | 4:00       | `IMEQuestionView`           | Phase 2 gate                 |
+| `radical-gate`         | 2     | 10        | 85%       | 8:00       | `MultipleChoiceView`        | Phase 2 gate                 |
+| `listening-dictation`  | 2     | 5         | 60%       | 10:00      | `DictationQuestion`         | Typed dictation              |
+| `cloze`                | 3     | 5         | 60%       | 10:00      | `ClozeQuestion`             | Grammar cloze                |
+| `sentence-building`    | 3     | 5         | 60%       | 10:00      | `SentenceBuilderQuestion`   | Word order                   |
+| `comprehension`        | 3     | 5         | 60%       | 10:00      | `ComprehensionQuestionView` | Passage comprehension (P3→4) |
 
 The four practice formats share one `FORMAT_QUIZ_DEFAULTS`, borrowed from the comprehension thresholds (`COMPREHENSION_QUESTION_COUNT` = 5, `COMPREHENSION_QUIZ_MIN_SCORE` = 0.6, 10 minutes) — a placeholder calibration, not a measured one.
 

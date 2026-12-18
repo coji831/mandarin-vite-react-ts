@@ -44,12 +44,41 @@ import {
   UseGuards,
 } from "@nestjs/common";
 import type { Request } from "express";
+import { isSkillDimension } from "@mandarin/shared-constants";
 import { createLogger } from "../../../shared/utils/logger.js";
 import { ReviewService } from "../services/ReviewService.js";
 import type { RatingInput } from "../types/review.js";
 import { RequireAuthGuard } from "../../../nest/guards/require-auth.guard.js";
 
 const logger = createLogger("ReviewNestController");
+
+export const REVIEW_DEFAULT_LIMIT = 20;
+export const REVIEW_MIN_LIMIT = 1;
+export const REVIEW_MAX_LIMIT = 100;
+
+function invalidReviewItemsQuery(): BadRequestException {
+  return new BadRequestException({
+    code: "VALIDATION_ERROR",
+    message: "Failed to validate review items",
+  });
+}
+
+/**
+ * Parse and validate the optional `limit` query parameter (Epic 35 / Story
+ * 35-3, F6): default 20, integer range 1–100 inclusive; anything else is a
+ * fail-fast 400 `VALIDATION_ERROR`.
+ */
+export function parseReviewLimit(raw: unknown): number {
+  if (raw === undefined) return REVIEW_DEFAULT_LIMIT;
+  if (typeof raw !== "string" || !/^\d+$/.test(raw)) {
+    throw invalidReviewItemsQuery();
+  }
+  const limit = Number(raw);
+  if (!Number.isInteger(limit) || limit < REVIEW_MIN_LIMIT || limit > REVIEW_MAX_LIMIT) {
+    throw invalidReviewItemsQuery();
+  }
+  return limit;
+}
 
 /**
  * Validate the optional `responseMs` body field (Epic 32 / Story 32-5):
@@ -64,6 +93,22 @@ function parseOptionalResponseMs(value: unknown): number | undefined {
     });
   }
   return value;
+}
+
+/**
+ * Validate the optional `skillDimension` body field (Epic 35 / Story 35-3,
+ * F2): absent/null = legacy (`null`) row; when present it must be one of the
+ * closed `SKILL_DIMENSIONS`.
+ */
+function parseOptionalSkillDimension(value: unknown): string | undefined {
+  if (value === undefined || value === null) return undefined;
+  if (!isSkillDimension(value)) {
+    throw new BadRequestException({
+      code: "VALIDATION_ERROR",
+      message: "Failed to validate review rating",
+    });
+  }
+  return value as string;
 }
 
 /**
@@ -96,13 +141,13 @@ export class ReviewNestController {
 
     const source = typeof sourceQuery === "string" ? sourceQuery : undefined;
     const type = typeof typeQuery === "string" ? typeQuery : undefined;
-    const limit = typeof limitQuery === "string" ? limitQuery : undefined;
+    const limit = parseReviewLimit(limitQuery);
 
     try {
       const items = await this.reviewService.getReviewItems(userId, {
         source: source || "due",
         type: type || "",
-        limit: limit ? parseInt(limit, 10) : 20,
+        limit,
       });
       return items;
     } catch (error) {
@@ -123,7 +168,14 @@ export class ReviewNestController {
   @HttpCode(200) // Express `res.status(200).json(result)` — Nest's default POST status is 201
   @UseGuards(RequireAuthGuard)
   async recordRating(
-    @Body() body: { itemType?: string; itemId?: string; rating?: string; responseMs?: number },
+    @Body()
+    body: {
+      itemType?: string;
+      itemId?: string;
+      rating?: string;
+      responseMs?: number;
+      skillDimension?: string | null;
+    },
     @Req() req: Request,
   ): Promise<unknown> {
     const userId = req.userId as string;
@@ -133,15 +185,20 @@ export class ReviewNestController {
 
     const { itemType, itemId, rating } = body ?? {};
     const responseMs = parseOptionalResponseMs(body?.responseMs);
+    const skillDimension = parseOptionalSkillDimension(body?.skillDimension);
 
     try {
       // The service validates itemType/itemId/rating at runtime (400
       // MISSING_FIELDS); mirror the Express controller's any-typed `req.body`
-      // pass-through exactly. `responseMs` (Epic 32 / Story 32-5) is optional
-      // and only attached when supplied so existing bodies are unchanged.
+      // pass-through exactly. `responseMs` (Epic 32 / Story 32-5) and
+      // `skillDimension` (Epic 35 / Story 35-3, F2) are optional and only
+      // attached when supplied so existing bodies are unchanged.
       const ratingInput = { itemType, itemId, rating } as RatingInput;
       if (responseMs !== undefined) {
         ratingInput.responseMs = responseMs;
+      }
+      if (skillDimension !== undefined) {
+        ratingInput.skillDimension = skillDimension;
       }
       const result = await this.reviewService.recordRating(userId, ratingInput);
       return result;
@@ -151,6 +208,15 @@ export class ReviewNestController {
         (error.message?.startsWith("itemType") || error.message?.startsWith("rating must be"))
       ) {
         throw new BadRequestException({ code: "MISSING_FIELDS", message: error.message });
+      }
+      if (
+        error instanceof Error &&
+        error.message?.startsWith("Failed to record rating: skillDimension")
+      ) {
+        throw new BadRequestException({
+          code: "VALIDATION_ERROR",
+          message: "Failed to validate review rating",
+        });
       }
       logger.error("Error recording rating", error);
       throw new InternalServerErrorException({

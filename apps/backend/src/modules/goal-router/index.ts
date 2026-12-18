@@ -3,4 +3,10 @@
  * @description Goal-router module barrel exports (framework-agnostic surface only).
  */
 export { GoalRouterService } from "./services/GoalRouterService.js";
-export { GoalAnswersValidationError, type GoalDecisionResponseDto } from "./types/index.js";
+export { LoopPreviewService } from "./services/LoopPreviewService.js";
+export { StandardHskLoopPreviewProvider, createLoopPreviewProviderMap } from "./providers/index.js";
+export {
+  GoalAnswersValidationError,
+  LOOP_PREVIEW_PROVIDER_MAP,
+  type GoalDecisionResponseDto,
+} from "./types/index.js";

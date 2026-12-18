@@ -206,11 +206,12 @@ describe.skipIf(!db.available)(
     afterAll(async () => {
       if (userIdA || userIdB) {
         const userIds = [userIdA, userIdB].filter((id): id is string => Boolean(id));
-        // QuizAttemptAnswer → QuizAttempt → progression tables → session → user
+        // QuizAttemptAnswer → QuizAttempt → SRS state → progression tables → session → user
         await prisma.quizAttemptAnswer.deleteMany({
           where: { attempt: { userId: { in: userIds } } },
         });
         await prisma.quizAttempt.deleteMany({ where: { userId: { in: userIds } } });
+        await prisma.srsCardState.deleteMany({ where: { userId: { in: userIds } } });
         await prisma.foundationProgress.deleteMany({ where: { userId: { in: userIds } } });
         await prisma.radicalProgress.deleteMany({ where: { userId: { in: userIds } } });
         await prisma.phaseGate.deleteMany({ where: { userId: { in: userIds } } });
@@ -1008,6 +1009,335 @@ describe.skipIf(!db.available)(
         // Neither identity is reported as the guest identity.
         expect(gateA1.body.isGuest).toBeUndefined();
         expect(gateB.body.isGuest).toBeUndefined();
+      });
+    });
+
+    // ════════════════════════════════════════════════════════════════════════
+    // QUIZ FAILURE → REVIEW (Epic 35 / Story 35-4, D8 / AC7 part 2)
+    // ════════════════════════════════════════════════════════════════════════
+
+    describe("quiz — failed answer seeds a review item (Epic 35 / Story 35-4)", () => {
+      /** Pick a real HSK 1-2 word id so the hint addresses a reviewable item. */
+      async function pickWordId(index = 0): Promise<string> {
+        const words = await prisma.word.findMany({
+          where: {
+            simplified: { not: null },
+            wordHskLevels: { some: { hskLevel: { in: [1, 2] } } },
+          },
+          select: { id: true },
+          orderBy: { id: "asc" },
+          take: index + 1,
+        });
+        expect(words).toHaveLength(index + 1);
+        return words[index]!.id;
+      }
+
+      async function createAttempt(): Promise<string> {
+        const res = await postBoth(
+          "/api/v1/quiz/attempts",
+          { quizType: "audio-to-pinyin-tone", phase: 1 },
+          `Bearer ${tokenA}`,
+        );
+        expect(res.nestRes.status).toBe(201);
+        return res.nestRes.body.id as string;
+      }
+
+      it("failed answer persists failedItemType/failedItemId and creates a SRS review row with source quiz_failure", async () => {
+        const failedItemId = await pickWordId();
+        const attemptId = await createAttempt();
+
+        const res = await postBoth(
+          `/api/v1/quiz/attempts/${attemptId}/answers`,
+          {
+            questionIndex: 0,
+            pinyinInput: "cuo",
+            selectedTone: 1,
+            correctPinyin: "dui",
+            correctTone: 4,
+            category: "pinyin",
+            failedItemType: "word",
+            failedItemId,
+          },
+          `Bearer ${tokenA}`,
+        );
+        expect(res.nestRes.status).toBe(200);
+        expect(res.nestRes.body.correct).toBe(false);
+
+        const storedAnswer = await prisma.quizAttemptAnswer.findFirst({
+          where: { attemptId },
+          orderBy: { questionIndex: "asc" },
+        });
+        expect(storedAnswer).not.toBeNull();
+        expect(storedAnswer).toMatchObject({
+          attemptId,
+          correct: false,
+          failedItemType: "word",
+          failedItemId,
+        });
+
+        // The review item is the SRS row for the failed item, carrying the
+        // `quiz_failure` source and `again` interval (1d reset). F3: a word
+        // failure seeds the `digital_recognition` row the word queue reads.
+        const srsRow = await prisma.srsCardState.findFirst({
+          where: {
+            userId: userIdA,
+            itemType: "word",
+            itemId: failedItemId,
+            skillDimension: "digital_recognition",
+          },
+        });
+        expect(srsRow).not.toBeNull();
+        expect(srsRow).toMatchObject({
+          itemType: "word",
+          itemId: failedItemId,
+          skillDimension: "digital_recognition",
+          source: "quiz_failure",
+          studyCount: 1,
+          correctCount: 0,
+          intervalDays: 1,
+        });
+        expect(srsRow!.lastReviewed).not.toBeNull();
+        expect(srsRow!.nextReview.getTime()).toBeGreaterThan(Date.now());
+
+        const orphanedLegacyRow = await prisma.srsCardState.findFirst({
+          where: { userId: userIdA, itemType: "word", itemId: failedItemId, skillDimension: null },
+        });
+        expect(orphanedLegacyRow).toBeNull();
+      });
+
+      it("failed answer resets a scheduled word's digital_recognition row (F3)", async () => {
+        const failedItemId = await pickWordId(2);
+        const attemptId = await createAttempt();
+        const future = new Date(Date.now() + 10 * 86400000);
+        await prisma.srsCardState.create({
+          data: {
+            userId: userIdA!,
+            itemType: "word",
+            itemId: failedItemId,
+            skillDimension: "digital_recognition",
+            studyCount: 2,
+            correctCount: 2,
+            intervalDays: 5,
+            nextReview: future,
+            lastReviewed: new Date(),
+            source: "due",
+          },
+        });
+
+        const res = await postBoth(
+          `/api/v1/quiz/attempts/${attemptId}/answers`,
+          {
+            questionIndex: 0,
+            pinyinInput: "cuo",
+            selectedTone: 1,
+            correctPinyin: "dui",
+            correctTone: 4,
+            category: "pinyin",
+            failedItemType: "word",
+            failedItemId,
+          },
+          `Bearer ${tokenA}`,
+        );
+        expect(res.nestRes.status).toBe(200);
+        expect(res.nestRes.body.correct).toBe(false);
+
+        // The same digital_recognition row is reset (not an orphaned null
+        // row), so the word review queue sees the due schedule.
+        const rows = await prisma.srsCardState.findMany({
+          where: { userId: userIdA, itemType: "word", itemId: failedItemId },
+        });
+        expect(rows).toHaveLength(1);
+        expect(rows[0]).toMatchObject({
+          skillDimension: "digital_recognition",
+          source: "quiz_failure",
+          studyCount: 3,
+          correctCount: 2,
+          intervalDays: 1,
+        });
+        expect(rows[0]!.nextReview.getTime()).toBeLessThan(future.getTime());
+        expect(rows[0]!.nextReview.getTime()).toBeLessThanOrEqual(Date.now() + 86400000 + 60000);
+      });
+
+      it("user B cannot submit an answer or seed a review row on user A's attempt (F1 IDOR)", async () => {
+        const failedItemId = `w_cross_${crypto.randomBytes(4).toString("hex")}`;
+        const attemptId = await createAttempt();
+
+        const res = await postBoth(
+          `/api/v1/quiz/attempts/${attemptId}/answers`,
+          {
+            questionIndex: 0,
+            pinyinInput: "cuo",
+            selectedTone: 1,
+            correctPinyin: "dui",
+            correctTone: 4,
+            category: "pinyin",
+            failedItemType: "word",
+            failedItemId,
+          },
+          `Bearer ${tokenB}`,
+        );
+        expectParity4xx(res, 403, "FORBIDDEN", "Failed to access quiz attempt");
+
+        const storedAnswer = await prisma.quizAttemptAnswer.findFirst({
+          where: { attemptId },
+        });
+        expect(storedAnswer).toBeNull();
+
+        const srsRows = await prisma.srsCardState.findMany({
+          where: {
+            userId: { in: [userIdA!, userIdB!] },
+            itemType: "word",
+            itemId: failedItemId,
+          },
+        });
+        expect(srsRows).toEqual([]);
+      });
+
+      it("submitting an answer to a missing attempt → 404 NOT_FOUND (F1)", async () => {
+        const res = await postBoth(
+          "/api/v1/quiz/attempts/00000000-0000-0000-0000-000000000000/answers",
+          {
+            questionIndex: 0,
+            pinyinInput: "cuo",
+            selectedTone: 1,
+            correctPinyin: "dui",
+            correctTone: 4,
+            category: "pinyin",
+          },
+          `Bearer ${tokenA}`,
+        );
+        expectParity4xx(res, 404, "NOT_FOUND", "Failed to find quiz attempt");
+      });
+
+      it("user B cannot complete user A's attempt or advance a phase gate (Story 35-11 r3 IDOR)", async () => {
+        const attemptId = await createAttempt();
+
+        // User A submits one correct answer so a completion WOULD pass and
+        // write the phase gate if the ownership guard were missing.
+        const answerRes = await request(nestServer)
+          .post(`/api/v1/quiz/attempts/${attemptId}/answers`)
+          .set("X-Forwarded-For", nextIp())
+          .set("Authorization", `Bearer ${tokenA}`)
+          .send({
+            questionIndex: 0,
+            pinyinInput: "ba",
+            selectedTone: 1,
+            correctPinyin: "ba",
+            correctTone: 1,
+            category: "pinyin",
+          });
+        expect(answerRes.status).toBe(200);
+
+        const gateBBefore = await prisma.phaseGate.findUnique({ where: { userId: userIdB! } });
+
+        const res = await putBoth(
+          `/api/v1/quiz/attempts/${attemptId}/complete`,
+          {},
+          `Bearer ${tokenB}`,
+        );
+        expectParity4xx(res, 403, "FORBIDDEN", "Failed to access quiz attempt");
+
+        const stored = await prisma.quizAttempt.findUnique({ where: { id: attemptId } });
+        expect(stored?.completedAt).toBeNull();
+        expect(stored?.passed).toBe(false);
+
+        const gateBAfter = await prisma.phaseGate.findUnique({ where: { userId: userIdB! } });
+        expect(gateBAfter).toEqual(gateBBefore);
+      });
+
+      it("completing a missing attempt → 404 NOT_FOUND (Story 35-11 r3)", async () => {
+        const res = await putBoth(
+          "/api/v1/quiz/attempts/00000000-0000-0000-0000-000000000000/complete",
+          {},
+          `Bearer ${tokenA}`,
+        );
+        expectParity4xx(res, 404, "NOT_FOUND", "Failed to find quiz attempt");
+      });
+
+      it("correct answer with hints stores the columns only and creates no review item", async () => {
+        const attemptId = await createAttempt();
+        const hintItemId = `w_correct_${crypto.randomBytes(4).toString("hex")}`;
+
+        const res = await postBoth(
+          `/api/v1/quiz/attempts/${attemptId}/answers`,
+          {
+            questionIndex: 0,
+            pinyinInput: "hao",
+            selectedTone: 3,
+            correctPinyin: "hao",
+            correctTone: 3,
+            category: "pinyin",
+            failedItemType: "word",
+            failedItemId: hintItemId,
+          },
+          `Bearer ${tokenA}`,
+        );
+        expect(res.nestRes.status).toBe(200);
+        expect(res.nestRes.body.correct).toBe(true);
+
+        const storedAnswer = await prisma.quizAttemptAnswer.findFirst({
+          where: { attemptId },
+        });
+        expect(storedAnswer).toMatchObject({
+          failedItemType: "word",
+          failedItemId: hintItemId,
+        });
+
+        const srsRow = await prisma.srsCardState.findFirst({
+          where: { userId: userIdA, itemType: "word", itemId: hintItemId },
+        });
+        expect(srsRow).toBeNull();
+      });
+
+      it("legacy payload (hints absent) stores NULL columns and creates no review item", async () => {
+        const attemptId = await createAttempt();
+
+        const res = await postBoth(
+          `/api/v1/quiz/attempts/${attemptId}/answers`,
+          {
+            questionIndex: 0,
+            pinyinInput: "cuo",
+            selectedTone: 1,
+            correctPinyin: "dui",
+            correctTone: 4,
+            category: "pinyin",
+          },
+          `Bearer ${tokenA}`,
+        );
+        expect(res.nestRes.status).toBe(200);
+
+        const storedAnswer = await prisma.quizAttemptAnswer.findFirst({
+          where: { attemptId },
+        });
+        expect(storedAnswer).toMatchObject({
+          failedItemType: null,
+          failedItemId: null,
+        });
+      });
+
+      it("unknown failedItemType → 400 VALIDATION_ERROR (no answer row written)", async () => {
+        const attemptId = await createAttempt();
+
+        const res = await postBoth(
+          `/api/v1/quiz/attempts/${attemptId}/answers`,
+          {
+            questionIndex: 0,
+            pinyinInput: "cuo",
+            selectedTone: 1,
+            correctPinyin: "dui",
+            correctTone: 4,
+            category: "pinyin",
+            failedItemType: "grammar",
+            failedItemId: "g_00001",
+          },
+          `Bearer ${tokenA}`,
+        );
+        expectParity4xx(res, 400, "VALIDATION_ERROR", "Failed to validate quiz answer");
+
+        const storedAnswer = await prisma.quizAttemptAnswer.findFirst({
+          where: { attemptId },
+        });
+        expect(storedAnswer).toBeNull();
       });
     });
   },

@@ -5,4 +5,9 @@
  * Only re-exports — no inline definitions.
  */
 
-export type { QuizStrategy } from "./quiz";
+export type { ComprehensionPassage, QuizStrategy } from "./quiz";
+export {
+  QuizAnswerValidationError,
+  QuizAttemptForbiddenError,
+  QuizAttemptNotFoundError,
+} from "./quiz-errors";

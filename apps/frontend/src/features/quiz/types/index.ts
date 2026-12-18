@@ -13,7 +13,9 @@ export type {
   AnswerResult,
   QuizPhase,
   PhoneticHint,
+  QuizFailedItemType,
 } from "./engine";
+export { QUIZ_FAILED_ITEM_TYPES } from "./engine";
 export type { QuizSession, PhoneticHintState } from "./session";
 export { createInitialSession } from "./session";
 export type {

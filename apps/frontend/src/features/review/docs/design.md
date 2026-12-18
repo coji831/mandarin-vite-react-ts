@@ -1,13 +1,13 @@
 ---
 purpose: Design spec for strategy-pattern SRS review sessions — flip-card practice across content types
 status: active
-last-verified: 2026-07-20
+last-verified: 2026-12-18
 type: design
 ---
 
 # Feature: Review — Design Spec
 
-**Last Updated:** 2026-07-20
+**Last Updated:** 2026-12-18 (Story 35-15 AC9 writing-subset copy on the Standard HSK review surfaces)
 **Status:** Reviewed
 
 ---
@@ -28,6 +28,53 @@ The review feature has two views controlled by URL params:
 | `/practices/review`                 | `ReviewPicker` | Source + type selection |
 | `/practices/review?type=T&filter=F` | `ReviewView`   | Active review session   |
 
+Epic 35 / Story 35-12 (A28(1)): `ReviewPicker` lives only on the `ReviewPage`
+overview entry. `ReviewView` no longer imports or renders it; the `case "pick"`
+branch is removed and the pre-auto-start frame shows the existing
+`LoadingScreen`.
+
+### Writing-subset copy (Epic 35 / Story 35-15, AC9)
+
+- **Constant:** `WRITING_SUBSET_COPY` in
+  `features/review/constants/writingSubset.ts` (exported via
+  `features/review/constants/index.ts` and the feature barrel) — single source,
+  exact string:
+  `"Official HSK 1–2 Writing Subset: 100 chars (80% of study focuses on recognition)"`
+  (en dash U+2013 in `1–2`, colon after "Subset", parentheses around the
+  80 % clause; never reword).
+- **Render 1:** `/practices/review` overview entry — a static text line inside
+  `PageStack`, directly beneath the `PageHeader` description and before
+  `ReviewPicker`. No new component; `PageHeader` keeps its existing
+  title/description/no CTA.
+- **Render 2:** `ReviewComplete` — the same static text line above the CTA
+  cluster.
+- **Gate:** shown only when `phaseGate.track === "standard_hsk"` (read through
+  the existing `shared/hooks/usePhaseGate`; no new hook/service). Loading, a
+  `null` gate, `fast_casual`, and guests (no track) render nothing.
+- **No unbadged immersion control:** no control matching `/immersion/i` exists
+  in the frontend source (asserted by
+  `src/__tests__/ac9-no-unbadged-immersion-control.test.ts`, with rendered
+  surface checks in the `ReviewPage` / `ReviewComplete` tests).
+
+### Content Types (canonical queue values)
+
+Epic 35 / Story 35-3 (D7): `ReviewPicker` and every deep-link emit canonical
+`SRS_ITEM_TYPES` values. Legacy aliases (`pinyin`, `tones`, `radicals`,
+`char-radical`) still resolve on deep-link parsing (`ReviewPage`) and
+server-side.
+
+| Picker card  | `?type=` value      | Strategy / step                  |
+| ------------ | ------------------- | -------------------------------- |
+| Pinyin       | `pinyin-syllable`   | `pinyin-syllable` → `pinyin`     |
+| Tones        | `tone-syllable`     | `tone-syllable` → `tone`         |
+| Radicals     | `radical`           | `radical` → `option`             |
+| Char→Radical | `character-radical` | `character-radical` → `pinyin`   |
+| (no card)    | `word`              | reuses `pinyin` (registry alias) |
+
+`word` is the fifth SRS type (deep-link only, no picker card): its strategy is
+the pinyin strategy, and guests derive `word` items from the public syllable
+pool in `guestReviewSource` (session-local, no SRS).
+
 ---
 
 ## Architecture (Strategy Pattern)
@@ -45,15 +92,15 @@ Review uses a **Strategy Pattern** similar to quiz:
 | Component                | Source                           | Notes                                                                  |
 | ------------------------ | -------------------------------- | ---------------------------------------------------------------------- |
 | `ReviewPage`             | `pages/practices/ReviewPage.tsx` | URL-driven router between picker and session                           |
-| `ReviewPicker`           | Custom in `components/`          | Content type + source filter selection                                 |
-| `ReviewView`             | Custom in `components/`          | Session orchestrator                                                   |
+| `ReviewPicker`           | Custom in `components/`          | Content type + source filter selection (ReviewPage overview only)      |
+| `ReviewView`             | Custom in `components/`          | Session orchestrator (no picker branch — A28(1))                       |
 | `ReviewCard`             | Custom in `components/`          | Step-based card container (React.memo)                                 |
 | `ReviewCardPinyinInput`  | Custom in `components/`          | Pinyin input step                                                      |
 | `ReviewCardToneSelect`   | Custom in `components/`          | Tone selection step                                                    |
 | `ReviewCardOptionSelect` | Custom in `components/`          | Multiple choice option step                                            |
 | `ReviewCardResult`       | Custom in `components/`          | Result step with correct/incorrect mark (shared `Icon`) + A/G/E rating |
-| `ReviewComplete`         | Custom in `components/`          | Session complete summary                                               |
-| `ReviewLaunchCard`       | Custom in `components/`          | Launch card in picker                                                  |     | `ReviewPromptCard` | Custom in `components/` | Launch/prompt card for review start |
+| `ReviewComplete`         | Custom in `components/`          | Session complete summary (Standard HSK writing-subset line, AC9)       |
+| `ReviewLaunchCard`       | Custom in `components/`          | Launch card in picker                                                  |
 
 ### Step Flow
 

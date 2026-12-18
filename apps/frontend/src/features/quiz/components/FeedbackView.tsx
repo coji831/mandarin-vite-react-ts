@@ -138,7 +138,7 @@ export function FeedbackView() {
         ? `It is a ${TONE_DESCS[lastAnswer.correctTone] ?? "unknown"} tone.`
         : lastAnswer.correct
           ? null
-          : strategyType === "cloze"
+          : strategyType === "cloze" || strategyType === "comprehension"
             ? `The answer is ${lastAnswer.correctPinyin}.`
             : strategyType === "sentence-building"
               ? `The correct order is ${lastAnswer.correctPinyin}.`

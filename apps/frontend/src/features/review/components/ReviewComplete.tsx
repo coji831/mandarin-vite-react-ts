@@ -8,6 +8,9 @@
  * learner sees `Review Again` in that same slot, so the screen has one primary
  * either way. Colour is never the sole indicator of a rating, so the rating rows
  * are labelled in text (the 🔴🟡🟢 glyphs are gone — AI-slop list).
+ *
+ * Epic 35 / Story 35-15 (AC9): the Standard HSK writing-subset copy renders
+ * above the CTA cluster only when `phaseGate.track === "standard_hsk"`.
  */
 import React from "react";
 import { useNavigate } from "react-router-dom";
@@ -15,6 +18,8 @@ import type { ReviewSessionResult } from "../types";
 import { Box } from "@coji831/spine-react";
 import { Button } from "shared/components";
 import { practices_page, register_page } from "shared/constants";
+import { usePhaseGate } from "shared/hooks";
+import { WRITING_SUBSET_COPY } from "../constants";
 import "./ReviewComplete.css";
 
 type ReviewCompleteProps = {
@@ -34,6 +39,10 @@ function ReviewCompleteComponent({
   isGuest = false,
 }: ReviewCompleteProps) {
   const navigate = useNavigate();
+  // Epic 35 / Story 35-15 (AC9): the writing-subset copy is shown on the
+  // Standard HSK track only. Loading / null gate and guests (no track) → absent.
+  const { phaseGate } = usePhaseGate();
+  const showWritingSubsetCopy = phaseGate?.track === "standard_hsk";
   const pinyinPct =
     result.pinyinTotal > 0 ? Math.round((result.pinyinCorrect / result.pinyinTotal) * 100) : 0;
   const tonePct =
@@ -121,6 +130,11 @@ function ReviewCompleteComponent({
           </span>
         </div>
       </Box>
+
+      {/* AC9: Standard HSK writing-subset line, above the CTA cluster. */}
+      {showWritingSubsetCopy ? (
+        <p className="font-sm text-secondary text-center m-0">{WRITING_SUBSET_COPY}</p>
+      ) : null}
 
       {/* ONE primary: guests get the single persistence ask (BM-1 §5), everyone
           else gets the next session. Back to Practices is the ghost. */}

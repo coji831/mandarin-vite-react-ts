@@ -7,9 +7,11 @@
  * malformed or referentially-broken grammar content.
  *
  * Checks:
- *   - pattern count >= 21; each pattern has name / structure / explanation,
- *     phase ∈ {2,3,4}, hskLevel ∈ 1–6 | null, content_id matching /^gr_\d{4}$/,
- *     numeric sortOrder, and metadata (family + hskSource).
+ *   - pattern count >= 21; HSK 1–2 (hskLevel 1 or 2) pattern count >= 148
+ *     (Epic 35 / Story 35-10; pure helpers below are unit-tested); each pattern
+ *     has name / structure / explanation, phase ∈ {2,3,4}, hskLevel ∈ 1–6 | null,
+ *     content_id matching /^gr_\d{4}$/, numeric sortOrder, and metadata
+ *     (family + hskSource).
  *   - each pattern >= 3 examples; each example has non-empty chinese / pinyin /
  *     english, a numeric sortOrder, and a segments array conforming to the token
  *     schema ({ text, pinyin, gloss, entityType, entityId }).
@@ -86,6 +88,32 @@ const EXAMPLE_ID_RE = /^gr_\d{4}_ex[1-9]\d*$/;
 const PHASES = new Set([2, 3, 4]);
 const RELATION_TYPES = new Set(["RELATED", "CONTRASTS_WITH", "PREREQUISITE"]);
 const SEGMENT_ENTITY_TYPES = new Set(["character", "word", null]);
+
+/** Minimum HSK 1–2 grammar patterns required (Epic 35 AC11, Story 35-10). */
+export const MIN_HSK_1_2_PATTERNS = 148;
+
+/** Count patterns tagged HSK level 1 or 2 (ignores non-object entries). */
+export function countHsk1To2Patterns(patterns: readonly unknown[]): number {
+  let count = 0;
+  for (const pattern of patterns) {
+    if (pattern === null || typeof pattern !== "object") continue;
+    const level = (pattern as { hskLevel?: unknown }).hskLevel;
+    if (level === 1 || level === 2) count++;
+  }
+  return count;
+}
+
+/**
+ * Validate the HSK 1–2 grammar count rule (>= 148). Returns violation messages
+ * (empty array = valid) so callers/tests can feed fixtures.
+ */
+export function validateHsk1To2PatternCount(patterns: readonly unknown[]): string[] {
+  const count = countHsk1To2Patterns(patterns);
+  if (count < MIN_HSK_1_2_PATTERNS) {
+    return [`HSK 1-2 grammar patterns ${count} — minimum ${MIN_HSK_1_2_PATTERNS} required`];
+  }
+  return [];
+}
 
 export function isValidContentId(id: unknown): boolean {
   return typeof id === "string" && CONTENT_ID_RE.test(id);
@@ -317,6 +345,15 @@ async function validateGrammarContent(): Promise<void> {
     report(`grammar-patterns.json has ${patterns.length} patterns — minimum 21 required`);
   } else {
     console.log(`✅ ${patterns.length} patterns authored (target ≥21)`);
+  }
+
+  // 1b. HSK 1–2 count rule (Epic 35 / Story 35-10)
+  const hsk1To2 = countHsk1To2Patterns(patterns);
+  const countViolations = validateHsk1To2PatternCount(patterns);
+  if (countViolations.length > 0) {
+    for (const v of countViolations) report(v);
+  } else {
+    console.log(`✅ ${hsk1To2} HSK 1-2 patterns authored (target ≥${MIN_HSK_1_2_PATTERNS})`);
   }
 
   const validEntityIds = await loadContentIds();
