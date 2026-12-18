@@ -14,6 +14,8 @@ import request from "supertest";
 import type { GoalAnswerValidationIssue } from "@mandarin/shared-constants";
 import { GoalRouterNestController } from "../goal-router-nest.controller.js";
 import { GoalRouterService } from "../../services/GoalRouterService.js";
+import { LoopPreviewService } from "../../services/LoopPreviewService.js";
+import { StandardHskLoopPreviewProvider } from "../../providers/StandardHskLoopPreviewProvider.js";
 import { GoalAnswersValidationError } from "../../types/index.js";
 import { AppExceptionFilter } from "../../../../nest/exception.filter.js";
 import { RequireAuthGuard } from "../../../../nest/guards/require-auth.guard.js";
@@ -52,11 +54,18 @@ const DECISION_RESPONSE = {
 
 describe("GoalRouterNestController (Epic 30 / Story 30-3)", () => {
   let goalRouterService: { decideForUser: ReturnType<typeof vi.fn> };
+  let loopPreviewService: { getPreview: ReturnType<typeof vi.fn> };
   let controller: GoalRouterNestController;
 
   beforeEach(() => {
     goalRouterService = { decideForUser: vi.fn().mockResolvedValue(DECISION_RESPONSE) };
-    controller = new GoalRouterNestController(goalRouterService as never);
+    loopPreviewService = {
+      getPreview: vi.fn().mockResolvedValue({ standardHsk: null, fastCasual: null }),
+    };
+    controller = new GoalRouterNestController(
+      goalRouterService as never,
+      loopPreviewService as never,
+    );
   });
 
   it("delegates the authenticated userId and raw body to the service", async () => {
@@ -107,11 +116,64 @@ describe("GoalRouterNestController (Epic 30 / Story 30-3)", () => {
   });
 });
 
+describe("GoalRouterNestController preview (Epic 35 / Story 35-13)", () => {
+  let goalRouterService: { decideForUser: ReturnType<typeof vi.fn> };
+  let loopPreviewService: { getPreview: ReturnType<typeof vi.fn> };
+  let controller: GoalRouterNestController;
+
+  const PREVIEW_RESPONSE = {
+    standardHsk: {
+      track: "standard_hsk",
+      title: "Standard HSK Loop",
+      summary: "summary",
+      composition: [],
+      sampleItems: [],
+    },
+    fastCasual: null,
+  };
+
+  beforeEach(() => {
+    goalRouterService = { decideForUser: vi.fn() };
+    loopPreviewService = { getPreview: vi.fn().mockResolvedValue(PREVIEW_RESPONSE) };
+    controller = new GoalRouterNestController(
+      goalRouterService as never,
+      loopPreviewService as never,
+    );
+  });
+
+  it("delegates GET preview to LoopPreviewService and returns the slot-mapped response", async () => {
+    const result = await controller.getPreview();
+
+    expect(result).toBe(PREVIEW_RESPONSE);
+    expect(loopPreviewService.getPreview).toHaveBeenCalledTimes(1);
+    expect(goalRouterService.decideForUser).not.toHaveBeenCalled();
+  });
+
+  it("maps a provider failure to the 500 LOAD_FAILED contract", async () => {
+    loopPreviewService.getPreview.mockRejectedValue(new Error("provider down"));
+
+    const error = await controller.getPreview().then(
+      () => {
+        throw new Error("expected rejection");
+      },
+      (err: unknown) => err,
+    );
+
+    expect(error).toBeInstanceOf(InternalServerErrorException);
+    expect((error as InternalServerErrorException).getStatus()).toBe(500);
+    expect((error as InternalServerErrorException).getResponse()).toEqual({
+      code: "LOAD_FAILED",
+      message: "Failed to load loop preview",
+    });
+  });
+});
+
 describe("POST /v1/goal-router/decisions HTTP contract (hermetic)", () => {
   let app: INestApplication;
   const verifyAccessToken = vi.fn();
   const setTrack = vi.fn();
   const activityRecord = vi.fn();
+  const previewProvider = new StandardHskLoopPreviewProvider();
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
@@ -121,6 +183,11 @@ describe("POST /v1/goal-router/decisions HTTP contract (hermetic)", () => {
           provide: GoalRouterService,
           useFactory: () =>
             new GoalRouterService({ setTrack } as never, { record: activityRecord } as never),
+        },
+        {
+          provide: LoopPreviewService,
+          useFactory: () =>
+            new LoopPreviewService({ standardHsk: previewProvider, fastCasual: null }),
         },
         { provide: JwtService, useValue: { verifyAccessToken } },
         RequireAuthGuard,
@@ -233,5 +300,82 @@ describe("POST /v1/goal-router/decisions HTTP contract (hermetic)", () => {
 
     expectEnvelope(res, 500, "UPDATE_FAILED", "Failed to update learner track");
     expect(activityRecord).not.toHaveBeenCalled();
+  });
+});
+
+describe("GET /v1/goal-router/preview HTTP contract (hermetic, Story 35-13)", () => {
+  let app: INestApplication;
+  const previewProvider = new StandardHskLoopPreviewProvider();
+  const setTrack = vi.fn();
+  const activityRecord = vi.fn();
+  const verifyAccessToken = vi.fn();
+
+  beforeAll(async () => {
+    const moduleRef = await Test.createTestingModule({
+      controllers: [GoalRouterNestController],
+      providers: [
+        {
+          provide: GoalRouterService,
+          useFactory: () =>
+            new GoalRouterService({ setTrack } as never, { record: activityRecord } as never),
+        },
+        {
+          provide: LoopPreviewService,
+          useFactory: () =>
+            new LoopPreviewService({ standardHsk: previewProvider, fastCasual: null }),
+        },
+        { provide: JwtService, useValue: { verifyAccessToken } },
+        RequireAuthGuard,
+      ],
+    }).compile();
+
+    app = moduleRef.createNestApplication();
+    app.useGlobalFilters(new AppExceptionFilter());
+    await app.init();
+  });
+
+  afterAll(async () => {
+    await app.close();
+  });
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("is public (no auth) and returns 200 { standardHsk, fastCasual: null }", async () => {
+    const res = await request(app.getHttpServer()).get("/v1/goal-router/preview");
+
+    expect(res.status).toBe(200);
+    expect(res.body.fastCasual).toBeNull();
+    expect(res.body.standardHsk).toMatchObject({
+      track: "standard_hsk",
+      title: "Standard HSK Loop",
+    });
+    expect(res.body.standardHsk.composition).toHaveLength(3);
+    expect(res.body.standardHsk.sampleItems.length).toBeGreaterThanOrEqual(4);
+    expect(res.body.standardHsk.sampleItems.length).toBeLessThanOrEqual(6);
+    expect(setTrack).not.toHaveBeenCalled();
+    expect(activityRecord).not.toHaveBeenCalled();
+  });
+
+  it("a provider failure returns the 500 LOAD_FAILED envelope", async () => {
+    const spy = vi
+      .spyOn(previewProvider, "getPreview")
+      .mockRejectedValueOnce(new Error("provider down"));
+    try {
+      const res = await request(app.getHttpServer()).get("/v1/goal-router/preview");
+
+      expect(res.status).toBe(500);
+      expect(res.body).toEqual(
+        expect.objectContaining({
+          code: "LOAD_FAILED",
+          message: "Failed to load loop preview",
+          requestId: expect.any(String),
+        }),
+      );
+      expect(Object.keys(res.body).sort()).toEqual(["code", "message", "requestId"]);
+    } finally {
+      spy.mockRestore();
+    }
   });
 });

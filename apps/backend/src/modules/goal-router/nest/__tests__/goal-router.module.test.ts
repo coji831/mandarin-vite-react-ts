@@ -17,10 +17,14 @@ process.env.JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET ?? "test-jwt-ref
 const { GoalRouterModule } = await import("../goal-router.module.js");
 const { GoalRouterNestController } = await import("../goal-router-nest.controller.js");
 const { GoalRouterService } = await import("../../services/GoalRouterService.js");
+const { LoopPreviewService } = await import("../../services/LoopPreviewService.js");
+const { StandardHskLoopPreviewProvider } =
+  await import("../../providers/StandardHskLoopPreviewProvider.js");
+const { LOOP_PREVIEW_PROVIDER_MAP } = await import("../../types/index.js");
 const { LearnerTrackService } = await import("../../../progression/index.js");
 const { ActivityService } = await import("../../../activity/index.js");
 
-describe("GoalRouterModule DI wiring (Story 30-3)", () => {
+describe("GoalRouterModule DI wiring (Story 30-3, Story 35-13)", () => {
   it("resolves the controller, GoalRouterService, LearnerTrackService and ActivityService", async () => {
     const moduleRef = await Test.createTestingModule({
       imports: [GoalRouterModule],
@@ -31,6 +35,24 @@ describe("GoalRouterModule DI wiring (Story 30-3)", () => {
       expect(moduleRef.get(GoalRouterService)).toBeInstanceOf(GoalRouterService);
       expect(moduleRef.get(LearnerTrackService)).toBeInstanceOf(LearnerTrackService);
       expect(moduleRef.get(ActivityService)).toBeInstanceOf(ActivityService);
+    } finally {
+      await moduleRef.close();
+    }
+  });
+
+  it("wires the loop preview provider map with standardHsk and a null fastCasual slot", async () => {
+    const moduleRef = await Test.createTestingModule({
+      imports: [GoalRouterModule],
+    }).compile();
+
+    try {
+      const standardHsk = moduleRef.get(StandardHskLoopPreviewProvider);
+      expect(standardHsk).toBeInstanceOf(StandardHskLoopPreviewProvider);
+      expect(moduleRef.get(LoopPreviewService)).toBeInstanceOf(LoopPreviewService);
+      expect(moduleRef.get(LOOP_PREVIEW_PROVIDER_MAP)).toEqual({
+        standardHsk,
+        fastCasual: null,
+      });
     } finally {
       await moduleRef.close();
     }
