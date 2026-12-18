@@ -29,6 +29,12 @@ export const SEARCH_PARAMS = {
   view: "view",
   type: "type",
   filter: "filter",
+  /**
+   * `/practices/quiz?type=comprehension&passageId=…` — the passage the
+   * comprehension questions are generated from (Story 35-12; backend requires
+   * it for `type=comprehension`).
+   */
+  passageId: "passageId",
   mode: "mode",
   radical: "radical",
   q: "q",

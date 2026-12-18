@@ -5,6 +5,9 @@
  * Top-level page component for a strategy-based quiz session.
  * Renders header with title + timer, QuizRouter, and progress bar.
  *
+ * Story 35-12: accepts the route's `passageId` and hands it to `useQuizEngine`
+ * for passage-based quizzes (comprehension).
+ *
  * Wireframe Section 4.6 layout.
  */
 
@@ -22,11 +25,13 @@ import type { StrategyType } from "../../features/quiz/types";
 
 type QuizSessionPageProps = {
   strategyType: StrategyType;
+  /** Passage id for passage-based quizzes (`comprehension`, Story 35-12). */
+  passageId?: string | null;
 };
 
 /** Full quiz session orchestrator with header, content, and progress bar */
-export function QuizSessionPage({ strategyType }: QuizSessionPageProps) {
-  useQuizEngine(strategyType);
+export function QuizSessionPage({ strategyType, passageId = null }: QuizSessionPageProps) {
+  useQuizEngine(strategyType, passageId);
 
   const strategy = getStrategy(strategyType);
   const strategyConfig = useQuizSessionStore((s) => s.strategyConfig);

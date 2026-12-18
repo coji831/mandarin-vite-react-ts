@@ -94,6 +94,19 @@ const TONE: QuizQuestion = {
   ruleTitle: "Third-tone sandhi",
 };
 
+const COMPREHENSION: QuizQuestion = {
+  id: "comp-q-typed-4",
+  audioKey: "",
+  correctPinyin: "小王",
+  correctTone: 0,
+  category: "comprehension",
+  question: "Who or what is this sentence about?",
+  sentence: "小王昨天去了北京。",
+  correctAnswer: "小王",
+  answerMode: "typed",
+  acceptedAnswers: ["小王"],
+};
+
 function seed(strategyType: StrategyType, question: QuizQuestion) {
   useQuizSessionStore.setState({
     ...createInitialSession(strategyType),
@@ -129,6 +142,7 @@ describe("QUESTION_VIEWS dispatch", () => {
       "sentence-building",
       "listening-dictation",
       "tone-judgment",
+      "comprehension",
     ];
     for (const id of union) expect(QUESTION_VIEWS[id]).toBeDefined();
   });
@@ -165,6 +179,17 @@ describe("QUESTION_VIEWS dispatch", () => {
     expect(
       screen.getByRole("heading", { name: /What tone does 你 surface as here/ }),
     ).toBeVisible();
+    expect(screen.queryByText(PINYIN_PROMPT)).not.toBeInTheDocument();
+  });
+
+  it("routes comprehension to the typed comprehension view", () => {
+    seed("comprehension", COMPREHENSION);
+    renderRouter();
+
+    expect(
+      screen.getByRole("heading", { name: "Who or what is this sentence about?" }),
+    ).toBeVisible();
+    expect(screen.getByLabelText("Your answer")).toBeInTheDocument();
     expect(screen.queryByText(PINYIN_PROMPT)).not.toBeInTheDocument();
   });
 });

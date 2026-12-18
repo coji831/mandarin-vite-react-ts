@@ -10,6 +10,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 const mockApiClient = vi.hoisted(() => ({
+  get: vi.fn(),
   post: vi.fn(),
 }));
 
@@ -40,6 +41,7 @@ function lastPostBody(): Record<string, unknown> {
 
 describe("quizService.submitAnswer — quiz-failure hints (Story 35-4)", () => {
   beforeEach(() => {
+    mockApiClient.get.mockReset();
     mockApiClient.post.mockReset();
     mockApiClient.post.mockResolvedValue({ data: { id: "answer-1", correct: false } });
   });
@@ -106,5 +108,60 @@ describe("quizService.submitAnswer — quiz-failure hints (Story 35-4)", () => {
     expect(body).toEqual(BASE_ANSWER);
     expect(body).not.toHaveProperty("failedItemType");
     expect(body).not.toHaveProperty("failedItemId");
+  });
+});
+
+describe("quizService — passageId threading (Story 35-12)", () => {
+  beforeEach(() => {
+    mockApiClient.get.mockReset();
+    mockApiClient.post.mockReset();
+    mockApiClient.get.mockResolvedValue({ data: [] });
+    mockApiClient.post.mockResolvedValue({ data: { id: "attempt-1" } });
+  });
+
+  it("passes passageId to GET /v1/quiz/questions for comprehension", async () => {
+    await quizService.fetchQuestions("comprehension", 5, "passage-1");
+
+    expect(mockApiClient.get).toHaveBeenCalledWith("/v1/quiz/questions", {
+      params: { type: "comprehension", count: 5, passageId: "passage-1" },
+    });
+  });
+
+  it("omits passageId from GET /v1/quiz/questions for other formats", async () => {
+    await quizService.fetchQuestions("cloze", 10);
+
+    expect(mockApiClient.get).toHaveBeenCalledWith("/v1/quiz/questions", {
+      params: { type: "cloze", count: 10 },
+    });
+    const [, config] = mockApiClient.get.mock.calls[0] as [
+      string,
+      { params: Record<string, unknown> },
+    ];
+    expect(config.params).not.toHaveProperty("passageId");
+  });
+
+  it("includes passageId in POST /v1/quiz/attempts when supplied", async () => {
+    await quizService.createQuizAttempt(
+      "comprehension",
+      3,
+      { neutralToneTested: false, sandhiQuestions: 0 },
+      "passage-1",
+    );
+
+    const [, body] = mockApiClient.post.mock.calls[0] as [string, Record<string, unknown>];
+    expect(mockApiClient.post.mock.calls[0][0]).toBe("/v1/quiz/attempts");
+    expect(body).toMatchObject({
+      quizType: "comprehension",
+      phase: 3,
+      passageId: "passage-1",
+    });
+  });
+
+  it("omits passageId from POST /v1/quiz/attempts when absent", async () => {
+    await quizService.createQuizAttempt("cloze", 3);
+
+    const [, body] = mockApiClient.post.mock.calls[0] as [string, Record<string, unknown>];
+    expect(body).toMatchObject({ quizType: "cloze", phase: 3 });
+    expect(body).not.toHaveProperty("passageId");
   });
 });
