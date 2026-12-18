@@ -113,6 +113,33 @@ function parseGeminiCheckIntervalMs(raw: string | undefined): number {
   return Math.max(GEMINI_CHECK_INTERVAL_MS_MIN, parsed);
 }
 
+const AI_COST_ALERT_INTERVAL_MS_DEFAULT = 300_000;
+const AI_COST_ALERT_INTERVAL_MS_MIN = 60_000;
+
+/**
+ * Parse a millisecond interval env var with a minimum clamp (Epic 34):
+ * unset/empty → default (silent); non-integer → default + warn; a valid
+ * integer below the floor is clamped to the floor.
+ */
+function parseIntervalMsWithFloor(
+  name: string,
+  raw: string | undefined,
+  defaultValue: number,
+  min: number,
+): number {
+  if (raw === undefined || raw.trim() === "") return defaultValue;
+  const trimmed = raw.trim();
+  if (!/^-?\d+$/.test(trimmed)) {
+    log.warn(
+      `Invalid ${name}="${raw}" — expected integer milliseconds, falling back to ${defaultValue}`,
+    );
+    return defaultValue;
+  }
+  const parsed = Number.parseInt(trimmed, 10);
+  if (!Number.isSafeInteger(parsed)) return defaultValue;
+  return Math.max(min, parsed);
+}
+
 /**
  * Parse `METRICS_TOKEN` (Epic 33 / Story 33-4).
  * Unset/empty/whitespace → null (the `/metrics` surface stays dark — 404 —
@@ -228,6 +255,19 @@ export const config = {
   // ── Activity event retention (Epic 32 / Story 32-4) ───────────────────
   activity: {
     eventTtlMonths: parseActivityTtlMonths(process.env.ACTIVITY_EVENT_TTL_MONTHS),
+  },
+
+  // ── AI cost governance (Epic 34 / Stories 34-10, 34-11) ───────────────
+  // `AI_COST_ALERT_INTERVAL_MS` (default 300000, clamp >= 60000) drives the
+  // in-process AI-cost alert evaluator. Everything else tunable lives in the
+  // DB-backed flag store.
+  ai: {
+    costAlertIntervalMs: parseIntervalMsWithFloor(
+      "AI_COST_ALERT_INTERVAL_MS",
+      process.env.AI_COST_ALERT_INTERVAL_MS,
+      AI_COST_ALERT_INTERVAL_MS_DEFAULT,
+      AI_COST_ALERT_INTERVAL_MS_MIN,
+    ),
   },
 
   // ── Observability (Epic 33 / Stories 33-1 … 33-5) ──────────────────────

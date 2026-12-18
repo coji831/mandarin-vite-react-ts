@@ -249,3 +249,78 @@ describe("AICallLogRepository.aggregateOutcomes (Story 34-9)", () => {
     expect(mocks.queryRawUnsafe).not.toHaveBeenCalled();
   });
 });
+
+describe("AICallLogRepository.aggregateBySurface (Story 34-10)", () => {
+  let repository: AICallLogRepository;
+  const from = new Date("2026-11-18T12:00:00.000Z");
+  const to = new Date("2026-12-18T12:00:00.000Z");
+
+  beforeEach(() => {
+    mocks.queryRawUnsafe.mockReset().mockResolvedValue([
+      {
+        surface: "explain",
+        calls: 4,
+        inputTokens: 3800,
+        outputTokens: 1850,
+        costMicros: 1120,
+        fallbackCount: 1,
+        schemaValidCount: 4,
+        latencyMsSum: 1300,
+      },
+      {
+        surface: "conversation",
+        calls: 3,
+        inputTokens: 5600,
+        outputTokens: 2800,
+        costMicros: 1680,
+        fallbackCount: 1,
+        schemaValidCount: 2,
+        latencyMsSum: 1700,
+      },
+    ]);
+    repository = new AICallLogRepository();
+  });
+
+  it("emits a createdAt-bounded GROUP BY surface query and parses the rows", async () => {
+    const rows = await repository.aggregateBySurface(from, to);
+
+    expect(rows).toEqual([
+      {
+        surface: "explain",
+        calls: 4,
+        inputTokens: 3800,
+        outputTokens: 1850,
+        costMicros: 1120,
+        fallbackCount: 1,
+        schemaValidCount: 4,
+        latencyMsSum: 1300,
+      },
+      {
+        surface: "conversation",
+        calls: 3,
+        inputTokens: 5600,
+        outputTokens: 2800,
+        costMicros: 1680,
+        fallbackCount: 1,
+        schemaValidCount: 2,
+        latencyMsSum: 1700,
+      },
+    ]);
+
+    const [sql, ...params] = mocks.queryRawUnsafe.mock.calls[0] as [string, ...unknown[]];
+    expect(sql).toContain('FROM "AICallLog"');
+    expect(sql).toContain('WHERE "createdAt" >= $1 AND "createdAt" <= $2');
+    expect(sql).toContain('GROUP BY "surface" ORDER BY "surface" ASC');
+    expect(sql).toContain('COUNT(*) FILTER (WHERE "fallback" = true)');
+    expect(sql).toContain('COUNT(*) FILTER (WHERE "schemaValid" = true)');
+    expect(sql).toContain('COALESCE(SUM("latencyMs"), 0)');
+    expect(params).toEqual([from, to]);
+  });
+
+  it("rejects invalid window bounds without issuing SQL", async () => {
+    await expect(repository.aggregateBySurface(new Date("invalid"), to)).rejects.toThrow(
+      /Failed to aggregate AICallLog by surface/,
+    );
+    expect(mocks.queryRawUnsafe).not.toHaveBeenCalled();
+  });
+});

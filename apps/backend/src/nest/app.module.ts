@@ -59,9 +59,11 @@ import { AppExceptionFilter } from "./exception.filter.js";
     RadicalsModule,
     CharactersModule,
     // AI (Epic 34): the single AI seam — server-side flag store,
-    // AICallLog write path, IAIGateway and IAIQuota. Registered before the
-    // modules that inject AI_GATEWAY / AI_QUOTA (mnemonics, quiz, readers).
-    // No controllers and no path prefix — no mount-order interaction.
+    // AICallLog write path, IAIGateway and IAIQuota. Consumed by
+    // MnemonicsModule, QuizModule, ReadersModule and AudioModule via their own
+    // AiModule import; root order is immaterial. One controller
+    // (`GET /v1/ai/cost`); `/v1/ai` overlaps no other module prefix — no
+    // mount-order interaction.
     AiModule,
     MnemonicsModule,
     // Audio (POST /v1/tts, calibrated OptionalAuthGuard) + Health (GET
