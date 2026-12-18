@@ -23,6 +23,10 @@
  * with the rail collapsed. The picker is now the overview/Browse entry surface
  * (a real PageHeader, the corrected copy) and only the session is detail/Focus.
  * `pageChrome`'s session-query rule makes the CHROME agree with this shell.
+ *
+ * Epic 35 / Story 35-15 (AC9): the Standard HSK writing-subset copy renders on
+ * the overview entry only when `phaseGate.track === "standard_hsk"`, directly
+ * beneath the `PageHeader` description and before `ReviewPicker`.
  */
 import { useNavigate } from "react-router-dom";
 import { normalizeReviewItemType } from "@mandarin/shared-constants";
@@ -32,13 +36,17 @@ import {
   practices_review,
   withSearchParams,
 } from "shared/constants";
-import { useSearchParamState } from "shared/hooks";
+import { usePhaseGate, useSearchParamState } from "shared/hooks";
 import { PageHeader, PageShell, PageStack } from "shared/components";
-import { ReviewView, ReviewPicker } from "../../features/review";
+import { ReviewView, ReviewPicker, WRITING_SUBSET_COPY } from "../../features/review";
 import type { ReviewSource } from "../../features/review";
 
 export function ReviewPage() {
   const navigate = useNavigate();
+  // Epic 35 / Story 35-15 (AC9): the writing-subset line renders on the
+  // Standard HSK track only. Loading / null gate and guests (no track) → absent.
+  const { phaseGate } = usePhaseGate();
+  const showWritingSubsetCopy = phaseGate?.track === "standard_hsk";
   const [presetType] = useSearchParamState<string | null>(SEARCH_PARAMS.type, {
     defaultValue: null,
     // Canonical queue value; legacy aliases resolve, unknown values → null.
@@ -74,6 +82,9 @@ export function ReviewPage() {
           title="Review"
           description="Type the answer, then rate yourself: Again / Good / Easy."
         />
+        {showWritingSubsetCopy ? (
+          <p className="font-sm text-secondary m-0">{WRITING_SUBSET_COPY}</p>
+        ) : null}
         <ReviewPicker
           presetType={presetType}
           onStart={(source: ReviewSource, type: string) =>
