@@ -11,6 +11,7 @@
  * Routes (ROUTE_PATTERNS):
  *   - `GET  /v1/quiz/config`        → `@Get("config")`            → optionalAuth
  *   - `GET  /v1/quiz/questions`     → `@Get("questions")`         → optionalAuth
+ *     (`type=comprehension` requires `passageId`; Story 35-11)
  *   - `POST /v1/quiz/attempts`      → `@Post("attempts")`         → optionalAuth
  *   - `POST /v1/quiz/attempts/:id/answers`  → `@Post("attempts/:id/answers")`  → optionalAuth
  *   - `PUT  /v1/quiz/attempts/:id/complete` → `@Put("attempts/:id/complete")`  → optionalAuth
@@ -251,6 +252,10 @@ export class QuizNestController {
    * threshold. optionalAuth — a guest gets a session-local mock completion (no
    * pass signal, no persistence); a registered user delegates to QuizService
    * (which may advance the PhaseGate via ProgressionService on pass).
+   *
+   * Epic 35 / Story 35-11 review fix (r3): the authenticated caller is
+   * threaded to the service so completing another user's attempt is rejected
+   * (404 missing / 403 foreign — same guard and envelope as `submitAnswer`).
    */
   @Put("attempts/:id/complete")
   @UseGuards(OptionalAuthGuard)
@@ -267,13 +272,21 @@ export class QuizNestController {
         return { totalScore: 0, maxScore: 0, passed: false, accuracy: 0 };
       }
       const id = String(idParam);
-      // Keep the no-responseMs call shape unchanged; forward it only when given.
-      const result =
-        responseMs === undefined
-          ? await this.quizService.completeQuizAttempt(id)
-          : await this.quizService.completeQuizAttempt(id, responseMs);
+      const result = await this.quizService.completeQuizAttempt(id, responseMs, userId);
       return result;
     } catch (error) {
+      if (error instanceof QuizAttemptNotFoundError) {
+        throw new NotFoundException({
+          code: "NOT_FOUND",
+          message: "Failed to find quiz attempt",
+        });
+      }
+      if (error instanceof QuizAttemptForbiddenError) {
+        throw new ForbiddenException({
+          code: "FORBIDDEN",
+          message: "Failed to access quiz attempt",
+        });
+      }
       logger.error("Error completing quiz attempt", error);
       throw new InternalServerErrorException({
         code: "INTERNAL_ERROR",
@@ -313,17 +326,36 @@ export class QuizNestController {
    * GET /v1/quiz/questions
    * Generate questions for a quiz type by delegating to the registered
    * strategy. optionalAuth — the strategy pool is shared/public content.
+   *
+   * Epic 35 / Story 35-11: `type=comprehension` requires a `passageId` query
+   * param (fail-fast 400 when absent); the passage is the source of the
+   * comprehension questions, including the typed question carrying
+   * `answerMode` + `acceptedAnswers`.
    */
   @Get("questions")
   @UseGuards(OptionalAuthGuard)
   async getQuestions(
     @Query("type") typeQuery: unknown,
     @Query("count") countQuery: unknown,
+    @Query("passageId") passageIdQuery?: unknown,
   ): Promise<unknown> {
+    const type = typeQuery === undefined ? "audio-to-pinyin-tone" : String(typeQuery);
+    const count = countQuery === undefined ? "20" : String(countQuery);
+    const passageId =
+      passageIdQuery === undefined ? undefined : String(passageIdQuery).trim() || undefined;
+
+    if (type === "comprehension" && !passageId) {
+      throw new BadRequestException({
+        code: "VALIDATION_ERROR",
+        message: "Failed to validate quiz questions",
+      });
+    }
+
     try {
-      const type = typeQuery === undefined ? "audio-to-pinyin-tone" : String(typeQuery);
-      const count = countQuery === undefined ? "20" : String(countQuery);
-      const questions = await this.quizService.generateQuestions(type, parseInt(count, 10));
+      const questionCount = parseInt(count, 10);
+      const questions = passageId
+        ? await this.quizService.generateQuestions(type, questionCount, passageId)
+        : await this.quizService.generateQuestions(type, questionCount);
       return questions;
     } catch (err) {
       logger.error("Failed to generate questions", err);

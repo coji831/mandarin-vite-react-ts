@@ -264,6 +264,13 @@ export interface QuizAttemptAnswer {
   failedItemType?: string | null;
   /** Quiz-failure → review hint (Epic 35 / Story 35-1, additive): item id. */
   failedItemId?: string | null;
+  /**
+   * Comprehension question answer mode (Epic 35 / Story 35-1, additive);
+   * defaults to `"choice"` when absent.
+   */
+  answerMode?: "choice" | "typed";
+  /** Accepted typed answers for a comprehension question (Epic 35 / Story 35-1, additive). */
+  acceptedAnswers?: string[];
 }
 
 export interface QuizQuestion {

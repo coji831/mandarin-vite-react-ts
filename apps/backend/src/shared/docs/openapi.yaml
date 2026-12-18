@@ -2058,6 +2058,9 @@ paths:
       description: |
         Generates questions for a quiz type by delegating to the registered
         strategy. Optional auth — the strategy pool is shared/public content.
+        Comprehension questions (type=comprehension) require a `passageId`;
+        at least one question is typed (`answerMode: "typed"` + `acceptedAnswers`)
+        and graded server-side on answer submission (Story 35-11).
       parameters:
         - name: type
           in: query
@@ -2071,6 +2074,14 @@ paths:
           schema:
             type: integer
           description: Number of questions (default 20)
+        - name: passageId
+          in: query
+          required: false
+          schema:
+            type: string
+          description: |
+            Passage id. Required when `type=comprehension` (missing → 400
+            VALIDATION_ERROR); ignored by other quiz types.
       responses:
         "200":
           description: Generated questions
@@ -2080,6 +2091,12 @@ paths:
                 type: array
                 items:
                   type: object
+        "400":
+          description: Failed to validate quiz questions (VALIDATION_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
         "500":
           description: Failed to generate questions (LOAD_ERROR)
           content:
@@ -2161,6 +2178,12 @@ paths:
         Submits an answer to a quiz attempt. Optional auth — a guest receives a
         session-local mock answer (correctness computed locally, no
         persistence).
+        Comprehension typed answers (`category: "comprehension"` on a
+        passage-linked attempt) are graded server-side against the
+        question's `acceptedAnswers` (NFKC + trim + collapse spaces, exact
+        match); the persisted row stores the typed text in `pinyinInput`, the
+        expected answer in `correctPinyin`, `selectedTone`/`correctTone` 0 and
+        `category: "comprehension"`.
       parameters:
         - name: id
           in: path
@@ -2240,7 +2263,11 @@ paths:
       description: |
         Completes a quiz attempt and evaluates it against the strategy's pass
         threshold. Optional auth — a guest receives a session-local mock
-        completion (no pass signal, no persistence).
+        completion (no pass signal, no persistence). A registered caller may
+        only complete their own attempt (`404` missing / `403` foreign).
+        Comprehension attempts are scored against the strategy's question count
+        (one answer per question index), so a partial attempt cannot reach the
+        pass threshold.
       parameters:
         - name: id
           in: path
@@ -2264,6 +2291,18 @@ paths:
                     type: boolean
                   accuracy:
                     type: number
+        "403":
+          description: Failed to access quiz attempt — a registered caller cannot complete another user's attempt (FORBIDDEN)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "404":
+          description: Failed to find quiz attempt (NOT_FOUND)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
         "500":
           description: Failed to complete quiz attempt (INTERNAL_ERROR)
           content:

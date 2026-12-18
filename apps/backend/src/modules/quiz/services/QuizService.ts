@@ -10,7 +10,9 @@ import type { QuizCompletedPayload } from "@mandarin/shared-types";
 import { SKILL_DIMENSIONS } from "@mandarin/shared-constants";
 import { createLogger } from "../../../shared/utils/logger.js";
 import type { ActivityService } from "../../activity/index.js";
-import { getStrategy, getRegisteredTypes } from "../strategies/index.js";
+import { comprehensionQuizStrategy, getStrategy, getRegisteredTypes } from "../strategies/index.js";
+import type { ComprehensionQuestion } from "../strategies/ComprehensionQuizStrategy.js";
+import { isAcceptedComprehensionAnswer } from "../utils/comprehension-answer.js";
 import { parseFailedItemFields } from "../validation/failed-item.js";
 import {
   QuizAnswerValidationError,
@@ -22,7 +24,7 @@ import {
   areTonesEquivalent,
   normalizePinyinForComparison,
 } from "@mandarin/shared-utils";
-import type { QuizStrategy } from "../types/quiz.js";
+import type { ComprehensionPassage, QuizStrategy } from "../types/index.js";
 
 const logger = createLogger("QuizService");
 
@@ -76,6 +78,7 @@ interface IQuizRepository {
   completeQuizAttempt(attemptId: string, data: Record<string, unknown>): Promise<QuizAttempt>;
   findQuizAttemptsByUser(userId: string): Promise<QuizAttempt[]>;
   findQuizAttemptByUserAndType(userId: string, quizType: string): Promise<QuizAttempt | null>;
+  findPassageById(id: string): Promise<ComprehensionPassage | null>;
 }
 
 interface IProgressionService {
@@ -163,9 +166,14 @@ export class QuizService {
     // Epic 35 / Story 35-4 review fix F1 (IDOR): when a caller identity is
     // threaded from the HTTP boundary, the attempt must exist and belong to
     // that caller before any answer or quiz-failure review row is written.
+    // The attempt is also loaded for comprehension answers so the server can
+    // resolve the question from the attempt's passage (Story 35-11).
+    let attempt: QuizAttempt | null | undefined;
+    if (callerUserId !== undefined || category === "comprehension") {
+      attempt = await this.quizRepository.findQuizAttemptById(attemptId);
+    }
     let ownerUserId: string | undefined;
     if (callerUserId !== undefined) {
-      const attempt = await this.quizRepository.findQuizAttemptById(attemptId);
       if (!attempt) {
         throw new QuizAttemptNotFoundError();
       }
@@ -174,20 +182,81 @@ export class QuizService {
       }
       ownerUserId = attempt.userId;
     }
-    // G2: neutral tone (轻声) is canonically 0 but lexical data may store it
-    // as 5 — treat them as equivalent (0 === 5 for neutral).
-    const toneCorrect = areTonesEquivalent(selectedTone, correctTone);
-    const sandhiAccepted = isSandhiAcceptable(
-      correctTone,
-      selectedTone,
-      isSandhiQuestion,
-      sandhiRule,
-    );
-    // G9: accept both digitless ("xiang") and digit-suffixed ("xiang4") pinyin,
-    // plus tone-marked input; NFKC-normalize (IME glyphs, full-width input).
-    const pinyinCorrect =
-      normalizePinyinForComparison(pinyinInput) === normalizePinyinForComparison(correctPinyin);
-    const correct = pinyinCorrect && (toneCorrect || sandhiAccepted);
+
+    // Epic 35 / Story 35-11 (D9): comprehension answers are graded
+    // server-side. Re-derive the question from the attempt's passage (the
+    // generator is deterministic) and compare against the strategy's truth —
+    // never the client-supplied `correctPinyin`.
+    //
+    // Story 35-11 review fix (r3): comprehension grading FAILS CLOSED. A
+    // comprehension attempt with no linked passage, a non-integer/negative
+    // `questionIndex`, an index outside the generated question list, or a
+    // question that cannot be re-derived is rejected (400) instead of falling
+    // through to the client-graded legacy branch.
+    let comprehensionQuestion: ComprehensionQuestion | null = null;
+    const isComprehension = attempt?.quizType === "comprehension" || category === "comprehension";
+    if (isComprehension) {
+      if (
+        !attempt ||
+        typeof attempt.passageId !== "string" ||
+        attempt.passageId.trim().length === 0 ||
+        !Number.isInteger(questionIndex) ||
+        questionIndex < 0
+      ) {
+        throw new QuizAnswerValidationError();
+      }
+      comprehensionQuestion = await this.findComprehensionQuestion(
+        attempt.passageId,
+        questionIndex,
+      );
+      if (!comprehensionQuestion) {
+        throw new QuizAnswerValidationError();
+      }
+    }
+
+    let persistedSelectedTone = selectedTone;
+    let persistedCorrectPinyin = correctPinyin;
+    let persistedCorrectTone = correctTone;
+    let persistedCategory = category;
+    let correct: boolean;
+
+    if (comprehensionQuestion?.answerMode === "typed") {
+      const acceptedAnswers =
+        comprehensionQuestion.acceptedAnswers && comprehensionQuestion.acceptedAnswers.length > 0
+          ? comprehensionQuestion.acceptedAnswers
+          : [comprehensionQuestion.correctAnswer];
+      correct = isAcceptedComprehensionAnswer(pinyinInput, acceptedAnswers);
+      persistedSelectedTone = 0;
+      persistedCorrectTone = 0;
+      persistedCorrectPinyin = acceptedAnswers[0] ?? comprehensionQuestion.correctAnswer;
+      persistedCategory = "comprehension";
+    } else if (comprehensionQuestion) {
+      // Choice comprehension questions are graded against the re-derived
+      // server answer as well — a client-supplied `correctPinyin` can never
+      // make a wrong choice correct.
+      correct = isAcceptedComprehensionAnswer(pinyinInput, [comprehensionQuestion.correctAnswer]);
+      persistedSelectedTone = 0;
+      persistedCorrectTone = 0;
+      persistedCorrectPinyin = comprehensionQuestion.correctAnswer;
+      persistedCategory = "comprehension";
+    } else {
+      // G2: neutral tone (轻声) is canonically 0 but lexical data may store it
+      // as 5 — treat them as equivalent (0 === 5 for neutral).
+      const toneCorrect = areTonesEquivalent(selectedTone, correctTone);
+      const sandhiAccepted = isSandhiAcceptable(
+        correctTone,
+        selectedTone,
+        isSandhiQuestion,
+        sandhiRule,
+      );
+      // G9: accept both digitless ("xiang") and digit-suffixed ("xiang4")
+      // pinyin, plus tone-marked input; NFKC-normalize (IME glyphs, full-width
+      // input).
+      const pinyinCorrect =
+        normalizePinyinForComparison(pinyinInput) === normalizePinyinForComparison(correctPinyin);
+      correct = pinyinCorrect && (toneCorrect || sandhiAccepted);
+    }
+
     // Legacy payloads (`{}`) add no keys so the persisted answer shape is
     // byte-for-byte unchanged; hints are stored on both correct and incorrect
     // answers (Epic 35 / Story 35-4).
@@ -195,11 +264,11 @@ export class QuizService {
       attemptId,
       questionIndex,
       pinyinInput,
-      selectedTone,
-      correctPinyin,
-      correctTone,
+      selectedTone: persistedSelectedTone,
+      correctPinyin: persistedCorrectPinyin,
+      correctTone: persistedCorrectTone,
       correct,
-      category,
+      category: persistedCategory,
       ...failedItemFields,
     });
 
@@ -222,6 +291,29 @@ export class QuizService {
     }
 
     return answer;
+  }
+
+  /**
+   * Re-derive the server-generated comprehension question for an attempt's
+   * passage and `questionIndex`. Generation is deterministic for a passage, so
+   * the question matches what `GET /v1/quiz/questions` served. Fails closed
+   * when the linked passage cannot be loaded; returns null when
+   * `questionIndex` is outside the generated question list (the caller turns
+   * that into a 400).
+   */
+  private async findComprehensionQuestion(
+    passageId: string,
+    questionIndex: number,
+  ): Promise<ComprehensionQuestion | null> {
+    const passage = await this.quizRepository.findPassageById(passageId);
+    if (!passage) {
+      throw new Error("Failed to load comprehension passage");
+    }
+    const questions = (await comprehensionQuizStrategy.generateQuestions(
+      undefined,
+      passage,
+    )) as ComprehensionQuestion[];
+    return questions[questionIndex] ?? null;
   }
 
   /**
@@ -281,8 +373,29 @@ export class QuizService {
     strategy: QuizStrategy,
     answers: QuizAttemptAnswer[],
   ): EvaluationResult {
-    const totalScore = answers.filter((a) => a.correct).length;
-    const maxScore = answers.length;
+    // Story 35-11 review fix (r3): a comprehension attempt is scored against
+    // the strategy's `questionCount` (never the submitted answer count), with
+    // at most one answer per in-range `questionIndex`. A single answer — or
+    // repeated answers for one index — therefore cannot score 1.0 and pass
+    // the phase gate.
+    let scoredAnswers = answers;
+    let maxScore = answers.length;
+    if (attempt.quizType === "comprehension") {
+      maxScore = strategy?.questionCount ?? answers.length;
+      const byQuestionIndex = new Map<number, QuizAttemptAnswer>();
+      for (const answer of answers) {
+        if (
+          Number.isInteger(answer.questionIndex) &&
+          answer.questionIndex >= 0 &&
+          answer.questionIndex < maxScore
+        ) {
+          byQuestionIndex.set(answer.questionIndex, answer);
+        }
+      }
+      scoredAnswers = [...byQuestionIndex.values()];
+    }
+
+    const totalScore = scoredAnswers.filter((a) => a.correct).length;
     const accuracy = maxScore > 0 ? totalScore / maxScore : 0;
 
     const passThreshold = strategy?.passThreshold ?? 0.9;
@@ -291,7 +404,7 @@ export class QuizService {
     // Check tier rules generically — strategy self-describes its tiers
     if (passed && strategy?.tierRules) {
       for (const [tierCategory, rules] of Object.entries(strategy.tierRules)) {
-        const tierAnswers = answers.filter((a) => a.category === tierCategory);
+        const tierAnswers = scoredAnswers.filter((a) => a.category === tierCategory);
         if (tierAnswers.length > 0) {
           const tierCorrect = tierAnswers.filter((a) => a.correct).length;
           if (tierCorrect < tierAnswers.length * (rules.passThreshold ?? 1.0)) {
@@ -307,7 +420,7 @@ export class QuizService {
       accuracy,
       totalScore,
       maxScore,
-      categoryBreakdown: this.computeCategoryBreakdown(answers),
+      categoryBreakdown: this.computeCategoryBreakdown(scoredAnswers),
     };
   }
 
@@ -328,12 +441,23 @@ export class QuizService {
     return breakdown;
   }
 
-  async completeQuizAttempt(attemptId: string, responseMs?: number): Promise<EvaluationResult> {
+  async completeQuizAttempt(
+    attemptId: string,
+    responseMs?: number,
+    callerUserId?: string,
+  ): Promise<EvaluationResult> {
+    // Story 35-11 review fix (r3): completing an attempt can write
+    // `phase3Passed`/`phase4Unlocked` through the phase gate, so the same
+    // ownership guard as `submitAnswer` applies when a caller identity is
+    // threaded from the HTTP boundary (404 missing / 403 foreign).
+    const attempt = await this.quizRepository.findQuizAttemptById(attemptId);
+    if (!attempt) throw new QuizAttemptNotFoundError();
+    if (callerUserId !== undefined && attempt.userId !== callerUserId) {
+      throw new QuizAttemptForbiddenError();
+    }
+
     const answers = await this.quizRepository.findQuizAttemptAnswers(attemptId);
     if (!answers || answers.length === 0) throw new Error("No answers found for this quiz attempt");
-
-    const attempt = await this.quizRepository.findQuizAttemptById(attemptId);
-    if (!attempt) throw new Error("Quiz attempt not found");
 
     // Read pass threshold from the strategy instead of hardcoded if/else
     const strategy = getStrategy(attempt.quizType);
@@ -402,7 +526,13 @@ export class QuizService {
     const attempt = await this.quizRepository.findQuizAttemptByUserAndType(userId, "comprehension");
     if (!attempt || attempt.passageId !== passageId) return null;
 
-    const maxScore = attempt.maxScore > 0 ? attempt.maxScore : 1;
+    // Story 35-11 review fix (r3): the denominator is never smaller than the
+    // comprehension quiz length, so a partial/legacy attempt (e.g. a persisted
+    // `maxScore` of 1) can never be reported as a full score to the gate.
+    const maxScore = Math.max(
+      attempt.maxScore > 0 ? attempt.maxScore : 0,
+      comprehensionQuizStrategy.questionCount,
+    );
     return { score: attempt.totalScore / maxScore };
   }
 
@@ -437,10 +567,26 @@ export class QuizService {
     });
   }
 
-  async generateQuestions(quizType: string, count: number = 20): Promise<unknown[]> {
+  async generateQuestions(
+    quizType: string,
+    count: number = 20,
+    passageId?: string,
+  ): Promise<unknown[]> {
     const strategy = getStrategy(quizType);
     if (!strategy) throw new Error(`Unknown quiz type: ${quizType}`);
-    const pool = await strategy.generateQuestions(/*userId*/);
+    let pool: unknown[];
+    if (quizType === "comprehension") {
+      if (!passageId) {
+        throw new Error("Failed to generate comprehension questions without a passage");
+      }
+      const passage = await this.quizRepository.findPassageById(passageId);
+      if (!passage) {
+        throw new Error("Failed to generate comprehension questions from the passage");
+      }
+      pool = await strategy.generateQuestions(undefined, passage);
+    } else {
+      pool = await strategy.generateQuestions(/*userId*/);
+    }
     return pool.slice(0, count);
   }
 }
