@@ -1,0 +1,32 @@
+/**
+ * @file apps/backend/src/modules/ai/index.ts
+ * @description Public barrel of the AI module (Epic 34). Cross-module
+ *   consumers (mnemonics, quiz, readers; epics 42/43/44/46) import the
+ *   gateway/quota contracts and the prompt resolver from here — never from
+ *   another module's internals.
+ */
+
+export { AI_GATEWAY, AI_QUOTA } from "./gateway/ai-gateway.types.js";
+export type {
+  AICallContext,
+  AIGenerateRequest,
+  AIGenerateResult,
+  AIUsageTokens,
+  IAIGateway,
+  AITask,
+} from "./gateway/ai-gateway.types.js";
+export { AIGateway } from "./gateway/ai-gateway.js";
+export { GeminiProvider } from "./gateway/gemini-provider.js";
+export type {
+  AIProvider,
+  AIProviderConfig,
+  AIProviderFactory,
+  AIProviderRequest,
+  AIProviderResponse,
+} from "./gateway/gemini-provider.js";
+export { QuotaService } from "./services/quota.service.js";
+export { toQuotaHttpException, quotaErrorCodeFor } from "./nest/ai-quota.http.js";
+export type { AIQuotaHttpErrorCode } from "./nest/ai-quota.http.js";
+export { resolvePrompt } from "../../prompts/index.js";
+export type { PromptInput, PromptKey, PromptOutput, ResolvedPrompt } from "../../prompts/index.js";
+export { AiModule } from "./nest/ai.module.js";

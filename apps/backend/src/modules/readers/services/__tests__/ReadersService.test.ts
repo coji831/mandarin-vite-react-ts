@@ -4,6 +4,7 @@
  */
 
 import { describe, it, expect, beforeEach, vi } from "vitest";
+import { HttpException } from "@nestjs/common";
 
 vi.mock("../../../shared/utils/logger", () => ({
   createLogger: vi.fn(() => ({
@@ -14,7 +15,7 @@ vi.mock("../../../shared/utils/logger", () => ({
 }));
 
 import { ReadersService } from "../ReadersService.js";
-import { PassageNotFoundError } from "../../types/readers-errors.js";
+import { PassageNotFoundError, RateLimitExceededError } from "../../types/readers-errors.js";
 import type { PassageRecord } from "../../types/readers.js";
 import type { PassageAudioResponse } from "../../types/readers-audio.js";
 
@@ -25,6 +26,7 @@ describe("ReadersService", () => {
   let mockSegmenterService: any;
   let mockCacheService: any;
   let mockReadersAudioService: any;
+  let mockAiQuota: any;
 
   const mockPassage: PassageRecord = {
     id: "passage-1",
@@ -47,12 +49,14 @@ describe("ReadersService", () => {
     mockRepository = {
       findPassageById: vi.fn(),
       findPassages: vi.fn(),
-      countUserGeneratedToday: vi.fn(),
       countUserGenerated: vi.fn(),
       createPassage: vi.fn(),
       incrementAccessCount: vi.fn(),
       getUserCharacterCoverage: vi.fn(),
       getMaxPassageIndex: vi.fn(),
+      countKnownCharacters: vi.fn(),
+      findWordCharacters: vi.fn(),
+      findKnownCharacterIds: vi.fn(),
     };
 
     mockPassageGenService = {
@@ -75,13 +79,98 @@ describe("ReadersService", () => {
       getPassageAudio: vi.fn(),
     };
 
+    mockAiQuota = {
+      consume: vi.fn(async () => ({
+        allowed: true,
+        reason: "ok",
+        feature: "passage",
+        limit: null,
+        remaining: 50_000,
+        resetAt: "2026-12-19T00:00:00.000Z",
+      })),
+      state: vi.fn(),
+    };
+
     service = new ReadersService(
       mockRepository,
       mockPassageGenService,
       mockSegmenterService,
       mockCacheService,
       mockReadersAudioService,
+      mockAiQuota,
     );
+  });
+
+  describe("generatePassage", () => {
+    beforeEach(() => {
+      mockRepository.countUserGenerated.mockResolvedValue(0);
+      mockRepository.getUserCharacterCoverage.mockResolvedValue([]);
+      mockRepository.getMaxPassageIndex.mockResolvedValue(0);
+      mockRepository.createPassage.mockResolvedValue(mockPassage);
+      mockRepository.countKnownCharacters.mockResolvedValue(0);
+      mockPassageGenService.generatePassage.mockResolvedValue({
+        sentences: [{ index: 0, text: "你好。" }],
+      });
+      mockSegmenterService.segment.mockReturnValue([
+        { text: "你好", wordId: "w1", start: 0, end: 2 },
+      ]);
+      mockSegmenterService.getHskProfile.mockResolvedValue({
+        distribution: { 1: 1 },
+        unknownRatio: 0,
+        knownWordRatio: 1,
+        totalWords: 1,
+      });
+      mockSegmenterService.getWordHskLevel.mockReturnValue(1);
+      mockSegmenterService.enrichSentences.mockReturnValue([]);
+    });
+
+    it("consumes the shared passage quota (no local daily count) and generates through the gateway service", async () => {
+      const result = await service.generatePassage("我的爱好", "user-1");
+
+      expect(mockAiQuota.consume).toHaveBeenCalledWith({
+        feature: "passage",
+        userId: "user-1",
+      });
+      expect(mockRepository.countUserGenerated).toHaveBeenCalledWith("user-1");
+      expect(mockPassageGenService.generatePassage).toHaveBeenCalledWith({
+        topic: "我的爱好",
+        hskLevel: 1,
+        userId: "user-1",
+      });
+      expect(result.passage).toEqual(mockPassage);
+    });
+
+    it("throws 429 QUOTA_EXHAUSTED when the shared quota denies (no generation)", async () => {
+      mockAiQuota.consume.mockResolvedValue({
+        allowed: false,
+        reason: "user_budget_exhausted",
+        feature: "passage",
+        limit: 100_000,
+        remaining: 0,
+        resetAt: "2026-12-19T00:00:00.000Z",
+        retryAfterSeconds: 3600,
+      });
+
+      const error = await service.generatePassage("我的爱好", "user-1").catch((e: unknown) => e);
+
+      expect(error).toBeInstanceOf(HttpException);
+      expect((error as HttpException).getStatus()).toBe(429);
+      expect((error as HttpException).getResponse()).toMatchObject({
+        code: "QUOTA_EXHAUSTED",
+        reason: "user_budget_exhausted",
+      });
+      expect(mockPassageGenService.generatePassage).not.toHaveBeenCalled();
+    });
+
+    it("keeps the 5-passage storage cap (429 RATE_LIMIT) before quota consume", async () => {
+      mockRepository.countUserGenerated.mockResolvedValue(5);
+
+      await expect(service.generatePassage("我的爱好", "user-1")).rejects.toBeInstanceOf(
+        RateLimitExceededError,
+      );
+      expect(mockAiQuota.consume).not.toHaveBeenCalled();
+      expect(mockPassageGenService.generatePassage).not.toHaveBeenCalled();
+    });
   });
 
   describe("getRawPassage", () => {

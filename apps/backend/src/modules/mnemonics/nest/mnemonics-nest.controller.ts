@@ -35,6 +35,7 @@ import {
   Delete,
   Get,
   HttpCode,
+  HttpException,
   Inject,
   InternalServerErrorException,
   Param,
@@ -144,6 +145,10 @@ export class MnemonicsNestController {
     try {
       return await this.mnemonicsService.generateMnemonic(characterValue, userId);
     } catch (err) {
+      // Quota denials (and any other HttpException) pass through unchanged (429).
+      if (err instanceof HttpException) {
+        throw err;
+      }
       // Differentiate between AI errors (503) and unexpected errors (500)
       if (
         err instanceof Error &&

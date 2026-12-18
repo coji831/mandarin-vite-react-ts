@@ -81,10 +81,11 @@ import { AppExceptionFilter } from "./exception.filter.js";
     ReviewModule,
     // Readers (11 routes — the largest port, 24-12): passages list/get + the
     // passage-audio POST (calibrated OptionalAuthGuard, F5 cache-first-free for
-    // guests), generate (RequireAuthGuard + the DB-backed 5/day generation
-    // limit) + sessions/bookmarks (RequireAuthGuard). Imports AudioModule for
-    // the AudioService + AUDIO_PASSAGE_PATHS DI (no direct modules/audio import
-    // in Nest land). Path /v1/readers/* shares no prefix with any other module.
+    // guests), generate (RequireAuthGuard + the shared daily AI quota
+    // `IAIQuota.consume` + the 5-passage storage cap) + sessions/bookmarks
+    // (RequireAuthGuard). Imports AudioModule for the AudioService +
+    // AUDIO_PASSAGE_PATHS DI (no direct modules/audio import in Nest land). Path
+    // /v1/readers/* shares no prefix with any other module.
     ReadersModule,
     // Quiz (8 routes, 24-13): config/questions/attempts(×4)/feedback + the
     // sandhi-drill route (sandhi-drill lives on its own controller). The guest

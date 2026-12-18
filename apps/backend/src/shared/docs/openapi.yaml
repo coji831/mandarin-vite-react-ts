@@ -3305,8 +3305,14 @@ paths:
       security:
         - bearerAuth: []
       description: |
-        Generates a new passage on a given topic (required auth). Rate limited
-        to 5/day per user (DB-backed UTC midnight reset).
+        Generates a new passage on a given topic (required auth). The call is
+        gated by the shared daily AI quota (`IAIQuota.consume`): registered
+        callers spend against their daily token budget from
+        `ai.quota.userDailyTokens`, and a denial returns 429
+        `QUOTA_EXHAUSTED` (or 429 `AI_CACHE_ONLY` while the guest-spend
+        breaker is active). Passage generation also keeps a 5-passage
+        per-user storage cap (`MAX_USER_PASSAGES`); hitting it returns 429
+        `RATE_LIMIT`.
       requestBody:
         required: true
         content:
@@ -3343,7 +3349,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorEnvelope"
         "429":
-          description: Daily generation limit exceeded (RATE_LIMIT)
+          description: Shared daily AI quota exhausted (QUOTA_EXHAUSTED / AI_CACHE_ONLY) or 5-passage storage cap reached (RATE_LIMIT)
           content:
             application/json:
               schema:

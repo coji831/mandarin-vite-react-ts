@@ -5,11 +5,11 @@
  *
  * Wires `QuizService` (constructor-injected with `QuizRepository` +
  * `ProgressionService` + `ActivityService`) and `SandhiDrillService` (own
- * controller) via `useFactory` providers. `SharedModule` supplies
- * `GeminiService` (AI-feedback route); `GuardsModule` the calibrated
- * `OptionalAuthGuard`/`RequireAuthGuard`; `ActivityModule` is imported so
- * `ActivityService` is injected for `quiz_completed` activity-event emission
- * (Story 32-5).
+ * controller) via `useFactory` providers. `AiModule` supplies the shared
+ * `AI_GATEWAY` / `AI_QUOTA` contracts for the feedback route (Epic 34 / Story
+ * 34-6); `GuardsModule` the calibrated `OptionalAuthGuard`/`RequireAuthGuard`;
+ * `ActivityModule` is imported so `ActivityService` is injected for
+ * `quiz_completed` activity-event emission (Story 32-5).
  *
  * CIRCULAR-DI (24-13 ADR): `ProgressionService` is built WITHOUT `QuizService`
  * and re-injected once by `ProgressionQuizBridge.onModuleInit`; this module
@@ -27,17 +27,17 @@ import { SandhiDrillService } from "../strategies/SandhiDrillService.js";
 // class at callback time. No runtime cycle: ProgressionService imports QuizService
 // as a type only, so the service module is side-effect-free.
 import { ProgressionService } from "../../progression/services/ProgressionService.js";
-import { SharedModule } from "../../../nest/shared/shared.module.js";
 import { GuardsModule } from "../../../nest/guards/guards.module.js";
 import { ActivityModule } from "../../activity/nest/activity.module.js";
 import { ActivityService } from "../../activity/index.js";
+import { AiModule } from "../../ai/index.js";
 // Real (non-type) import required — `forwardRef(() => ProgressionModule)` reads
 // the class at callback time. ESM hoisting makes the module-level circular
 // import safe: the callback only evaluates after both modules are defined.
 import { ProgressionModule } from "../../progression/nest/progression.module.js";
 
 @Module({
-  imports: [SharedModule, GuardsModule, forwardRef(() => ProgressionModule), ActivityModule],
+  imports: [GuardsModule, AiModule, forwardRef(() => ProgressionModule), ActivityModule],
   controllers: [QuizNestController, SandhiDrillNestController],
   providers: [
     { provide: QuizRepository, useFactory: () => new QuizRepository() },

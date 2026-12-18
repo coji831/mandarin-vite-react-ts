@@ -84,8 +84,9 @@ export function configureNestShellApp(app: INestApplication): void {
   // — the dispatcher is GET-only so the passage-audio POST and the
   // sessions/bookmarks routes stay un-limited exactly like the previous
   // surface. Each honors the same per-route config + real-IP via trust proxy.
-  // Readers' 5/day generation limit is DB-backed (24-12) and enforced by
-  // ReadersService.checkRateLimits.
+  // Readers' generate gate is the shared daily AI quota
+  // (`IAIQuota.consume`) plus the 5-passage storage cap
+  // (`ReadersService.checkStorageLimit`); no express-rate-limit on that route.
   expressApp.use("/api/v1/words", rateLimitWordsByAuth);
   expressApp.use("/api/v1/auth/register", rateLimitAuth);
   expressApp.use("/api/v1/auth/login", rateLimitAuth);

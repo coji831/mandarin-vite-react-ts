@@ -12,7 +12,7 @@
  *   - `GET    /v1/readers/passages`                    → optionalAuth (F5)
  *   - `GET    /v1/readers/passages/:id`                → optionalAuth (F5)
  *   - `POST   /v1/readers/passages/:id/audio`          → optionalAuth (calibrated F5: cache-first free for guests)
- *   - `POST   /v1/readers/generate`                    → requireAuth (5/day DB-backed limit)
+ *   - `POST   /v1/readers/generate`                    → requireAuth (shared daily AI quota + 5-passage storage cap)
  *   - `GET    /v1/readers/sessions/:passageId`         → requireAuth
  *   - `PUT    /v1/readers/sessions/:passageId`         → requireAuth
  *   - `POST   /v1/readers/sessions/:passageId/complete`→ requireAuth
@@ -229,8 +229,9 @@ export class ReadersNestController {
   /**
    * POST /v1/readers/generate
    * Generate a new passage on a given topic. Auth-only. Body: { topic }.
-   * Rate limited to 5/day per user (DB-backed UTC midnight reset, enforced by
-   * `ReadersService.checkRateLimits`). `@HttpCode(201)` mirrors the Express
+   * Gated by the shared daily AI quota (`IAIQuota.consume` → 429
+   * `QUOTA_EXHAUSTED`) and the 5-passage storage cap (`MAX_USER_PASSAGES`,
+   * 429 `RATE_LIMIT`). `@HttpCode(201)` mirrors the Express
    * `res.status(201).json(...)`.
    */
   @Post("generate")
@@ -269,9 +270,14 @@ export class ReadersNestController {
       const result = await this.readersService.generatePassage(topic.trim(), userId);
       return this.formatPassageResponse(result);
     } catch (err) {
-      // 429 — DB-backed 5/day generation limit (or the 5-passage storage cap):
-      // `ReadersService.checkRateLimits` throws RateLimitExceededError, mapped
-      // by the Express controller to 429 RATE_LIMIT (verbatim here).
+      // 429 — shared AI quota denial (QUOTA_EXHAUSTED / AI_CACHE_ONLY) or any
+      // other HttpException passes through unchanged.
+      if (err instanceof HttpException) {
+        throw err;
+      }
+      // 429 — the 5-passage storage cap (`MAX_USER_PASSAGES`, kept):
+      // `ReadersService.checkStorageLimit` throws RateLimitExceededError,
+      // mapped to 429 RATE_LIMIT.
       if (err instanceof RateLimitExceededError) {
         throw new HttpException({ code: "RATE_LIMIT", message: "Failed to generate passage" }, 429);
       }

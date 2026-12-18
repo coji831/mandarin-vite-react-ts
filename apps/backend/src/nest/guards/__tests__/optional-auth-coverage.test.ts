@@ -84,7 +84,7 @@ const OPTIONAL_AUTH_ROUTES: OptionalAuthRouteRow[] = [
     guestBehaviour:
       "4-step lookup skips step 1 (user-edited): shared cache → shared AI story → pictograph note, else `{ mnemonic: null }` — never another user's edited story",
     reaches:
-      "MnemonicsService.getMnemonic → MnemonicsRepository.findAnyByCharacter + getCharacterByGlyph (findByCharacterAndUser NOT reached — MnemonicsService.ts:55)",
+      "MnemonicsService.getMnemonic → MnemonicsRepository.findAnyByCharacter + getCharacterByGlyph (findByCharacterAndUser NOT reached — MnemonicsService.ts:61)",
   },
   {
     verb: "GET",
@@ -284,53 +284,53 @@ const OPTIONAL_USER_ID_SIGNATURES: OptionalUserIdRow[] = [
   {
     declaresAt: "src/modules/mnemonics/repositories/MnemonicsRepository.ts:24",
     declares: "userId: string | null",
-    disposition: "guarded-unreachable:src/modules/mnemonics/services/MnemonicsService.ts:55",
+    disposition: "guarded-unreachable:src/modules/mnemonics/services/MnemonicsService.ts:61",
     evidence: "if (userId) {",
   },
   {
     declaresAt: "src/modules/mnemonics/repositories/MnemonicsRepository.ts:71",
     declares: "userId: string | null",
-    disposition: "guarded-unreachable:src/modules/mnemonics/nest/mnemonics-nest.controller.ts:120",
+    disposition: "guarded-unreachable:src/modules/mnemonics/nest/mnemonics-nest.controller.ts:121",
     evidence: "@UseGuards(RequireAuthGuard)",
   },
   {
     // Contract mirror of `MnemonicsRepository.findByCharacterAndUser`.
     declaresAt: "src/modules/mnemonics/types/mnemonics.ts:108",
     declares: "userId: string | null",
-    disposition: "guarded-unreachable:src/modules/mnemonics/services/MnemonicsService.ts:55",
+    disposition: "guarded-unreachable:src/modules/mnemonics/services/MnemonicsService.ts:61",
     evidence: "if (userId) {",
   },
   {
     // Contract mirror of `MnemonicsRepository.upsert` (write path).
     declaresAt: "src/modules/mnemonics/types/mnemonics.ts:119",
     declares: "userId: string | null",
-    disposition: "guarded-unreachable:src/modules/mnemonics/nest/mnemonics-nest.controller.ts:120",
+    disposition: "guarded-unreachable:src/modules/mnemonics/nest/mnemonics-nest.controller.ts:121",
     evidence: "@UseGuards(RequireAuthGuard)",
   },
   {
     // Contract mirror of `MnemonicsService.getMnemonic`.
     declaresAt: "src/modules/mnemonics/types/mnemonics.ts:133",
     declares: "userId?: string",
-    disposition: "guest-safe-no-user-scope:src/modules/mnemonics/services/MnemonicsService.ts:55",
+    disposition: "guest-safe-no-user-scope:src/modules/mnemonics/services/MnemonicsService.ts:61",
     evidence: "if (userId) {",
   },
   {
-    declaresAt: "src/modules/mnemonics/services/MnemonicsService.ts:53",
+    declaresAt: "src/modules/mnemonics/services/MnemonicsService.ts:59",
     declares: "userId?: string",
-    disposition: "guest-safe-no-user-scope:src/modules/mnemonics/services/MnemonicsService.ts:55",
+    disposition: "guest-safe-no-user-scope:src/modules/mnemonics/services/MnemonicsService.ts:61",
     evidence: "if (userId) {",
   },
   {
-    declaresAt: "src/modules/readers/services/ReadersService.ts:71",
+    declaresAt: "src/modules/readers/services/ReadersService.ts:77",
     declares: "userId?: string",
     disposition:
       "guest-safe-no-user-scope:src/modules/readers/repositories/ReadersRepository.ts:21",
     evidence: "async findPassages(hskLevel?: number)",
   },
   {
-    declaresAt: "src/modules/readers/services/ReadersService.ts:90",
+    declaresAt: "src/modules/readers/services/ReadersService.ts:96",
     declares: "userId?: string",
-    disposition: "guest-safe-no-user-scope:src/modules/readers/services/ReadersService.ts:140",
+    disposition: "guest-safe-no-user-scope:src/modules/readers/services/ReadersService.ts:146",
     evidence: "const knownWordIds = userId ?",
   },
   {
