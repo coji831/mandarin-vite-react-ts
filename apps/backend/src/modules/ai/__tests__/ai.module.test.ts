@@ -19,6 +19,10 @@ process.env.JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET ?? "test-jwt-ref
 const { AiModule } = await import("../nest/ai.module.js");
 const { FeatureFlagStore, DbFeatureFlagStore } = await import("../services/feature-flag.store.js");
 const { AIFeatureFlagRepository } = await import("../repositories/ai-feature-flag.repository.js");
+const { AICallLogRepository } = await import("../repositories/ai-call-log.repository.js");
+const { QuotaCounterStore, InMemoryQuotaCounterStore } =
+  await import("../services/quota-counter.store.js");
+const { AICallLogWriter } = await import("../services/ai-call-log-writer.service.js");
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const APP_MODULE_PATH = path.resolve(__dirname, "../../../nest/app.module.ts");
@@ -36,6 +40,9 @@ describe("AiModule DI wiring (Story 34-2)", () => {
       expect(typeof store.set).toBe("function");
       expect(typeof store.snapshot).toBe("function");
       expect(moduleRef.get(AIFeatureFlagRepository)).toBeInstanceOf(AIFeatureFlagRepository);
+      expect(moduleRef.get(AICallLogRepository)).toBeInstanceOf(AICallLogRepository);
+      expect(moduleRef.get(QuotaCounterStore)).toBeInstanceOf(InMemoryQuotaCounterStore);
+      expect(moduleRef.get(AICallLogWriter)).toBeInstanceOf(AICallLogWriter);
     } finally {
       await moduleRef.close();
     }
