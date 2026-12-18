@@ -107,3 +107,6 @@ keys/
 # never lands in a commit. Hand-written, outside the generated block so init keeps it; this
 # supersedes the ledger line inside the generated "TRACKED ON PURPOSE" comment above.
 .solar/ledger.md
+
+# Personal Claude Code settings (2026-12-19): holds this machine's session agent + env.
+.claude/settings.local.json
