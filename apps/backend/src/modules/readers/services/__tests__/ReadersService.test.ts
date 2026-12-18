@@ -217,5 +217,19 @@ describe("ReadersService", () => {
       expect(mockRepository.findPassageById).toHaveBeenCalledWith("passage-1");
       expect(mockReadersAudioService.getPassageAudio).toHaveBeenCalledWith(mockPassage);
     });
+
+    it("forwards the AI usage context to ReadersAudioService (Story 34-7)", async () => {
+      const usage = {
+        userId: null,
+        guestKey: "a1b2c3d4e5f60718",
+        idempotencyKey: "req-passage-1",
+      };
+      mockRepository.findPassageById.mockResolvedValue(mockPassage);
+      mockReadersAudioService.getPassageAudio.mockResolvedValue({ audioUrls: {} });
+
+      await service.getPassageAudio("passage-1", usage);
+
+      expect(mockReadersAudioService.getPassageAudio).toHaveBeenCalledWith(mockPassage, usage);
+    });
   });
 });

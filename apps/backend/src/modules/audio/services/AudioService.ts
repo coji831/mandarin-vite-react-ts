@@ -11,10 +11,11 @@
 import { audioConfig } from "../config.js";
 import { computeTTSHash, defaultWordPath } from "./paths.js";
 import { AudioPathCache } from "./AudioPathCache.js";
-import { AudioSynthesizer } from "./AudioSynthesizer.js";
+import { AudioSynthesizer, type AudioSynthesizerAIDeps } from "./AudioSynthesizer.js";
 import { AudioUrlSigner } from "./AudioUrlSigner.js";
 import { validationError } from "../../../shared/utils/errorFactory.js";
 import { isHanziText } from "@mandarin/shared-utils";
+import type { AIUsageContext } from "../../ai/index.js";
 import type {
   CacheServiceLike,
   GcsClientLike,
@@ -29,9 +30,14 @@ export class AudioService implements AudioServiceLike {
   private readonly urlSigner: AudioUrlSigner;
   private readonly ttsClient: TtsClientLike;
 
-  constructor(cacheService: CacheServiceLike, gcsClient: GcsClientLike, ttsClient: TtsClientLike) {
+  constructor(
+    cacheService: CacheServiceLike,
+    gcsClient: GcsClientLike,
+    ttsClient: TtsClientLike,
+    ai?: AudioSynthesizerAIDeps,
+  ) {
     this.pathCache = new AudioPathCache(cacheService);
-    this.synthesizer = new AudioSynthesizer(this.pathCache, gcsClient, ttsClient);
+    this.synthesizer = new AudioSynthesizer(this.pathCache, gcsClient, ttsClient, { ai });
     this.urlSigner = new AudioUrlSigner(gcsClient);
     this.ttsClient = ttsClient;
   }
@@ -46,7 +52,11 @@ export class AudioService implements AudioServiceLike {
    * @param voice - Voice name (e.g. "cmn-CN-Wavenet-B")
    * @returns Object with audioUrl and cached flag
    */
-  async getTtsUrl(text: string, voice: string = audioConfig.voiceDefault): Promise<AudioResult> {
+  async getTtsUrl(
+    text: string,
+    voice: string = audioConfig.voiceDefault,
+    usage?: AIUsageContext,
+  ): Promise<AudioResult> {
     if (!text || text.trim() === "") {
       throw validationError("Text is required.");
     }
@@ -66,15 +76,20 @@ export class AudioService implements AudioServiceLike {
     }
 
     const hash = computeTTSHash(text, voice);
-    return this.synthesizer.synthesizeToPath(text, defaultWordPath(hash), voice);
+    return this.synthesizer.synthesizeToPath(text, defaultWordPath(hash), voice, usage);
   }
 
   /**
    * Unified exists-or-synthesize primitive (D4) — used by passage on-demand to
    * write to `tts/{passageHash}/{i}.mp3`, identical to future pre-gen paths.
    */
-  async synthesizeToPath(text: string, path: string, voice?: string): Promise<AudioResult> {
-    return this.synthesizer.synthesizeToPath(text, path, voice);
+  async synthesizeToPath(
+    text: string,
+    path: string,
+    voice?: string,
+    usage?: AIUsageContext,
+  ): Promise<AudioResult> {
+    return this.synthesizer.synthesizeToPath(text, path, voice, usage);
   }
 
   /** Re-sign a fresh short-lived URL for an existing GCS path. */

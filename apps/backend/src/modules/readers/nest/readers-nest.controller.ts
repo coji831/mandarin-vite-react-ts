@@ -62,6 +62,7 @@ import { createLogger } from "../../../shared/utils/logger.js";
 import { ReadersService } from "../services/ReadersService.js";
 import { OptionalAuthGuard } from "../../../nest/guards/optional-auth.guard.js";
 import { RequireAuthGuard } from "../../../nest/guards/require-auth.guard.js";
+import { buildAIUsageContext } from "../../ai/index.js";
 import {
   PassageNotFoundError,
   RateLimitExceededError,
@@ -209,7 +210,9 @@ export class ReadersNestController {
     }
 
     try {
-      const result = await this.readersService.getPassageAudio(id);
+      // Guest-vs-user attribution + request idempotency key for the TTS
+      // synthesis branch (cache hits never consume or log — Story 34-7).
+      const result = await this.readersService.getPassageAudio(id, buildAIUsageContext(req));
       return { data: result };
     } catch (err) {
       if (err instanceof PassageNotFoundError) {
@@ -217,6 +220,11 @@ export class ReadersNestController {
           code: "NOT_FOUND",
           message: "Failed to get passage audio",
         });
+      }
+      // A TTS quota denial (429 QUOTA_EXHAUSTED / AI_CACHE_ONLY) passes
+      // through unchanged — it is a client-facing quota answer, not a 500.
+      if (err instanceof HttpException) {
+        throw err;
       }
       logger.error("Failed to get passage audio", err);
       throw new InternalServerErrorException({

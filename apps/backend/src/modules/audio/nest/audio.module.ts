@@ -14,6 +14,7 @@
  */
 
 import { Module } from "@nestjs/common";
+import type { IAIQuota } from "@mandarin/shared-types";
 import { AudioNestController } from "./audio-nest.controller.js";
 import { AudioService } from "../services/AudioService.js";
 import { passageHashFor, passagePath } from "../services/paths.js";
@@ -22,6 +23,7 @@ import { GuardsModule } from "../../../nest/guards/guards.module.js";
 import { CacheService } from "../../../shared/infrastructure/cache/CacheService.js";
 import { GCSClient } from "../../../shared/infrastructure/external/GCSClient.js";
 import { GoogleTTSClient } from "../../../shared/infrastructure/external/GoogleTTSClient.js";
+import { AiModule, AI_QUOTA, AICallLogWriter, FeatureFlagStore } from "../../ai/index.js";
 
 /**
  * Injection token for the passage-audio path helpers (`passageHashFor` /
@@ -31,14 +33,32 @@ import { GoogleTTSClient } from "../../../shared/infrastructure/external/GoogleT
 export const AUDIO_PASSAGE_PATHS = "AUDIO_PASSAGE_PATHS" as const;
 
 @Module({
-  imports: [SharedModule, GuardsModule],
+  imports: [SharedModule, GuardsModule, AiModule],
   controllers: [AudioNestController],
   providers: [
     {
       provide: AudioService,
-      useFactory: (cacheService: CacheService, gcsClient: GCSClient, ttsClient: GoogleTTSClient) =>
-        new AudioService(cacheService, gcsClient, ttsClient),
-      inject: [CacheService, GCSClient, GoogleTTSClient],
+      useFactory: (
+        cacheService: CacheService,
+        gcsClient: GCSClient,
+        ttsClient: GoogleTTSClient,
+        aiQuota: IAIQuota,
+        aiCallLogWriter: AICallLogWriter,
+        featureFlagStore: FeatureFlagStore,
+      ) =>
+        new AudioService(cacheService, gcsClient, ttsClient, {
+          quota: aiQuota,
+          writer: aiCallLogWriter,
+          flags: featureFlagStore,
+        }),
+      inject: [
+        CacheService,
+        GCSClient,
+        GoogleTTSClient,
+        AI_QUOTA,
+        AICallLogWriter,
+        FeatureFlagStore,
+      ],
     },
     // Passage-audio path helpers as a DI provider (Story 24-12:
     // ReadersAudioService consumes them via `@Inject`).

@@ -119,9 +119,9 @@ const OPTIONAL_AUTH_ROUTES: OptionalAuthRouteRow[] = [
     path: "/v1/tts",
     handler: "src/modules/audio/nest/audio-nest.controller.ts#getTtsAudio",
     guestBehaviour:
-      "identical to authed: cache-first signed URL `{ audioUrl, cached }` (guest cache MISS synthesizes today — cost gate is epic-29)",
+      "cache hit: identical cache-first signed URL `{ audioUrl, cached: true }` (no quota consume, no log, no charge); cache miss: guest TTS meter (2 generated calls/day) via `IAIQuota.consume` — denial 429 `QUOTA_EXHAUSTED` / `AI_CACHE_ONLY` before the vendor call",
     reaches:
-      "AudioService.getTtsUrl → AudioSynthesizer/AudioPathCache (GCS exists-check, no per-user DB read)",
+      "AudioService.getTtsUrl → AudioSynthesizer/AudioPathCache (GCS exists-check) → IAIQuota.consume(tts) + AICallLogWriter.record(tts) on cache miss (no per-user read; guest hash attribution)",
   },
   {
     verb: "POST",
@@ -216,8 +216,10 @@ const OPTIONAL_AUTH_ROUTES: OptionalAuthRouteRow[] = [
     verb: "POST",
     path: "/v1/readers/passages/:id/audio",
     handler: "src/modules/readers/nest/readers-nest.controller.ts#getPassageAudio",
-    guestBehaviour: "identical to authed: per-sentence GCS/TTS audio URLs (cache-first)",
-    reaches: "ReadersService.getPassageAudio → ReadersAudioService (no per-user read)",
+    guestBehaviour:
+      'per-sentence GCS/TTS audio URLs (cache-first free); cache-miss synthesis charges the guest TTS meter once per request (`Idempotency-Key` = request id) — a quota denial (429 `QUOTA_EXHAUSTED` / `AI_CACHE_ONLY`) fails the whole request (never a 500; non-quota sentence failures still degrade per-sentence to `source: "failed"`)',
+    reaches:
+      "ReadersService.getPassageAudio → ReadersAudioService → AudioSynthesizer (GCS exists-check) → IAIQuota.consume(tts) + AICallLogWriter.record(tts) on cache miss (no per-user read)",
   },
 ];
 
@@ -452,6 +454,18 @@ const OPTIONAL_USER_ID_EXCLUSIONS: OptionalUserIdExclusion[] = [
     declares: "userId?: string | null",
     reason:
       "`AICallLogEntry.userId` interface property (Epic 34 / Story 34-3) — write-path ledger entry shape, not a call-facing parameter",
+  },
+  {
+    at: "src/modules/ai/types/ai-usage.ts:13",
+    declares: "userId?: string | null",
+    reason:
+      "`AIUsageContext.userId` interface property (Epic 34 / Story 34-7) — TTS quota/ledger attribution context passed to `AudioSynthesizer.synthesizeToPath`; not a guest-reachable read parameter and never gates a Prisma query",
+  },
+  {
+    at: "src/modules/audio/services/AudioSynthesizer.ts:67",
+    declares: "userId: string | null",
+    reason:
+      "`TtsOwner.userId` interface property (Epic 34 / Story 34-7) — internal ledger-attribution record built by `consumeTtsQuota` (resolved owner), not a call-facing parameter and never read into a Prisma query",
   },
   {
     at: "src/modules/ai/types/ai-call-log.ts:63",
