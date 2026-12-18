@@ -62,7 +62,7 @@ Before writing code, the agent must gather context across four dimensions:
 ### 1.4 Design Context
 
 - Read `docs/guides/design/design-reasoning.md` for design philosophy (incl. token-change procedure)
-- Follow `.github/instructions/storybook-production-alignment.instructions.md` for Storybook-first patterns
+- Follow `.claude/rules/storybook-production-alignment.md` for Storybook-first patterns
 - If a Figma URL is available, fetch structured design data
 
 **Anti-pattern:** Jumping straight to implementation without reading shared components or design tokens → results in reimplementation and style drift.
@@ -156,7 +156,7 @@ For backend changes:
 | Storybook tests        | `npm run test-storybook`  | Visual regression     |
 | Storybook build        | `npm run build-storybook` | Storybook compilation |
 
-**Minimum requirement:** New logic must have unit/component tests per `testing-standards.instructions.md`.
+**Minimum requirement:** New logic must have unit/component tests per `testing-standards.md`.
 
 ---
 

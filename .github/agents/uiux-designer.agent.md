@@ -36,7 +36,7 @@ from agreed components and is covered by the integration suite.
    You are not choosing a layout; you are confirming the page maps to one that exists.
 2. **List each component with its states** from the registry's closed set. The five that matter on almost
    every surface: populated, loading, empty, error, edge. Add guest where the lane differs.
-3. **Apply the composition law** (`ui-composition.instructions.md`): a card teases, a detail rewards, a
+3. **Apply the composition law** (`ui-composition.md`): a card teases, a detail rewards, a
    peek only where the surface has no task. Say which tier each component is.
 4. **Check the AI-slop tells and the fundamentals** against
    `docs/guides/design/uiux-fundamentals.md`. Machine-checkable half: `npm run design-audit`.

@@ -1,6 +1,9 @@
 ---
 description: "Minimum testing requirements per tier: what must be tested, at what level, before a story closes. Read when adding logic, writing tests, or completing a story."
-applyTo: "apps/frontend/src/**/*.ts,apps/frontend/src/**/*.tsx,apps/backend/src/**/*.ts"
+paths:
+  - "apps/frontend/src/**/*.ts"
+  - "apps/frontend/src/**/*.tsx"
+  - "apps/backend/src/**/*.ts"
 ---
 
 # Testing standards

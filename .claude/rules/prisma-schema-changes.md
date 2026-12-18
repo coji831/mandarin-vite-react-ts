@@ -1,6 +1,7 @@
 ---
 description: "Use when editing Prisma schema, adding database models, changing columns, or running migrations. Covers safety checks and required commands."
-applyTo: "**/schema.prisma"
+paths:
+  - "**/schema.prisma"
 ---
 
 # Prisma Schema Change Protocol
@@ -35,4 +36,4 @@ npx prisma migrate dev --name add-quiz-attempt-model
 
 ---
 
-**See also:** `backend-error-messages.instructions.md` (error format in services) • `testing-standards.instructions.md` (test your Prisma queries)
+**See also:** `backend-error-messages.md` (error format in services) • `testing-standards.md` (test your Prisma queries)

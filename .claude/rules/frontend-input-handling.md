@@ -1,6 +1,12 @@
 ---
 description: "Use when building input components with debounce, auto-submit, or timer functionality. Covers edge cases like multi-character input and countdown completion."
-applyTo: "**/*Input*,**/*Timer*,**/inputs/*,**/ime-input/*,**/quiz/hooks/useQuizEngine.ts,**/quiz/stores/quizSessionStore.ts"
+paths:
+  - "**/*Input*"
+  - "**/*Timer*"
+  - "**/inputs/*"
+  - "**/ime-input/*"
+  - "**/quiz/hooks/useQuizEngine.ts"
+  - "**/quiz/stores/quizSessionStore.ts"
 ---
 
 # Input & Timer Edge Cases
@@ -72,4 +78,4 @@ Untested edge cases in inputs cause the worst UX bugs — partial answers submit
 
 ---
 
-**See also:** `quiz-architecture.instructions.md` (timer strategies in quiz) • `testing-standards.instructions.md` (test timer edge cases) • `a11y-floor.instructions.md` (keyboard activation and dialog focus, every file) • `.github/skills/frontend-audit/SKILL.md` (state coverage)
+**See also:** `quiz-architecture.md` (timer strategies in quiz) • `testing-standards.md` (test timer edge cases) • `a11y-floor.md` (keyboard activation and dialog focus, every file) • `.github/skills/frontend-audit/SKILL.md` (state coverage)

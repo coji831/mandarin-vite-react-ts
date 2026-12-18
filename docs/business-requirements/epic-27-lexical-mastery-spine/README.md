@@ -415,7 +415,7 @@ Each story is independently committable on the epic branch; together they satisf
 
 ## Implementation notes
 
-- **Migration safety:** follow [prisma-schema-changes](../../../.github/instructions/prisma-schema-changes.instructions.md).
+- **Migration safety:** follow [prisma-schema-changes](../../../.claude/rules/prisma-schema-changes.md).
   The up migration is pure DDL plus one nullable column — no backfill, no rewrite.
 - **Seed pipeline:** the file → manifest → verify chain is documented in
   [seed-pipeline.md](../../guides/data/seed-pipeline.md); any new or re-counted file updates its table.

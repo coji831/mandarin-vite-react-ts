@@ -43,7 +43,7 @@ audience: frontend
 
 ## Component Architecture
 
-> **Ruleset:** `.github/instructions/frontend-component-architecture.instructions.md` — the always-on convention (auto-attaches to TSX edits); this is the prose canon. **Store/reducer deep dive:** [State Management Patterns](./state-management.md).
+> **Ruleset:** `.claude/rules/frontend-component-architecture.md` — the always-on convention (auto-attaches to TSX edits); this is the prose canon. **Store/reducer deep dive:** [State Management Patterns](./state-management.md).
 
 - **3-layer hierarchy:** thin page container (`src/pages/`) → feature components (`src/features/<name>/components/`) → shared primitives (`src/shared/components/`). Pages stay thin (≤ ~100 JSX lines); one concern per layer.
 - **State-aware:** colocate state with usage; lift only when ≥2 siblings share; compute derivable values instead of storing them; URL-as-state via `useSearchParamState`; global stores (`useUserStore`, `useUiStore`) only for cross-cutting state — per-screen state stays feature-scoped (`useQuizSessionStore`, `useReadingStore`).

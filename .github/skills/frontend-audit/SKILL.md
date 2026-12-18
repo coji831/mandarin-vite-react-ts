@@ -6,7 +6,7 @@ user-invocable: true
 
 # Frontend Audit Skill
 
-The umbrella audit procedure for ALL frontend work, built on `docs/guides/design/uiux-fundamentals.md` (the 12 fundamentals + QA pyramid + AI-slop list) and `frontend-component-architecture.instructions.md` (structure/state/logic). **UIUX + AI-slop is Part 1; Parts 2–4 cover the rest.** Supersedes `uiux-audit` and the older `frontend-audit`/`component-decomposition`.
+The umbrella audit procedure for ALL frontend work, built on `docs/guides/design/uiux-fundamentals.md` (the 12 fundamentals + QA pyramid + AI-slop list) and `frontend-component-architecture.md` (structure/state/logic). **UIUX + AI-slop is Part 1; Parts 2–4 cover the rest.** Supersedes `uiux-audit` and the older `frontend-audit`/`component-decomposition`.
 
 ## When to Use
 
@@ -19,7 +19,7 @@ The umbrella audit procedure for ALL frontend work, built on `docs/guides/design
 ## 0. Preparation (read before auditing)
 
 1. `docs/guides/design/uiux-fundamentals.md` — the 12 fundamentals + AI-slop checklist + QA pyramid (Part 1's spec)
-2. `frontend-component-architecture.instructions.md` — 3-tier hierarchy, state colocation, logic placement, barrels, stores, drift (Part 2's ruleset)
+2. `frontend-component-architecture.md` — 3-tier hierarchy, state colocation, logic placement, barrels, stores, drift (Part 2's ruleset)
 3. `DESIGN.md` — tokens, component specs, Elevation Usage Ladder, Global Motion Rule
 4. `.github/component-registry.json` — the ONLY allowed component list
 5. `docs/guides/design/page-archetypes.md` — the archetype contract for page surfaces
@@ -67,7 +67,7 @@ compliance, slop tells, elevation and z-index, so do not re-derive those by eye.
 
 ## Part 2 — Architecture & Data
 
-**Ruleset:** `frontend-component-architecture.instructions.md`.
+**Ruleset:** `frontend-component-architecture.md`.
 
 - **Three layers** — thin page container (≤ ~100 JSX lines, delegates) → feature components → shared primitives. No feature logic in `shared/`, no raw-HTML soup in a page.
 - **Shared component reuse** — no reimplementation of any shared component (Button, Input, LoadingScreen, ErrorScreen, Progress, FilterChip, Switch, ContentBrowser, PageHeader, Box, Empty). A raw native element carrying shared-component classes (`btn-*`, `input-*`, `card-*`) is a violation. Extend via new props; never CSS-cascade overrides.
@@ -76,7 +76,7 @@ compliance, slop tells, elevation and z-index, so do not re-derive those by eye.
 - **Service layer / API** — no `apiClient` calls from hooks/components; every HTTP call goes through a feature service (`passageService`, `wordService`). High if a component calls `apiClient` directly.
 - **Barrels** — `index.ts` re-exports only, never inline types/constants/logic; local shared components use the barrel, spine direct from `@coji831/spine-react` (no re-export).
 - **Store placement** — stores in `stores/` (feature or `shared/store/`), never in `components/`.
-- **Input / timer edge cases** — countdown timers have an explicit "time's up" transition; auto-submit inputs account for multi-syllable input (longer debounce or explicit submit). Per `frontend-input-handling.instructions.md`.
+- **Input / timer edge cases** — countdown timers have an explicit "time's up" transition; auto-submit inputs account for multi-syllable input (longer debounce or explicit submit). Per `frontend-input-handling.md`.
 - **Extraction triggers** — JSX branch >50–80 lines; new local state in a render branch; props changing together; same JSX in 2+ places; file under `components/` past ~250 lines (`large-component` advisory).
 - **Named `XxxProps`** for >2 props; data down / `onXxx` up; composition over prop-drilling.
 - **Design-system drift** — an API, path or token change must update `DESIGN.md` + `.github/component-registry.json` in the same commit; the API lives in the TS type or spine.
@@ -86,7 +86,7 @@ compliance, slop tells, elevation and z-index, so do not re-derive those by eye.
 ## Part 3 — Verification
 
 - **Registry + states** — every shared component declares `storybook.storyFile` + non-empty valid `states` (`check:registry-stories`); states cover the declared set (loading/empty/error/disabled where applicable) via stories + MSW.
-- **Tests present + passing** — per `testing-standards.instructions.md` (Testing-Trophy, not coverage %); changed code has a test.
+- **Tests present + passing** — per `testing-standards.md` (Testing-Trophy, not coverage %); changed code has a test.
 - **States matrix (page containers)** — Default/Loading/Empty/Error/Edge/Guest ALL present in `page-inventory.json` `states[]` + mapped to stories + MSW-mocked (static pages exempt where no initial fetch). High if a fetching container lacks a state.
 - **Layout stories target the real layout** — page stories use `AppLayout`/`LearnLayout` as `component:`, not an inline stand-in.
 - **MSW-only for data states** — data states mocked via MSW, not store-injection (store/context injection only in decorators for auth/guest/layout).
@@ -99,8 +99,8 @@ compliance, slop tells, elevation and z-index, so do not re-derive those by eye.
 
 ## Part 4 — Integration
 
-- **External DOM libs** — canvas/animation libs (hanzi-writer, D3) integrated per `react-external-libs.instructions.md`: ref stability, DOM ownership, lifecycle coordination; no direct DOM writes fighting React.
-- **Feature conventions** — quiz/review follow `quiz-architecture.instructions.md` (strategy pattern, routing, component reuse); no feature logic in stories.
+- **External DOM libs** — canvas/animation libs (hanzi-writer, D3) integrated per `react-external-libs.md`: ref stability, DOM ownership, lifecycle coordination; no direct DOM writes fighting React.
+- **Feature conventions** — quiz/review follow `quiz-architecture.md` (strategy pattern, routing, component reuse); no feature logic in stories.
 - **No business logic in stories** — stories are thin visual shells over real data flow; no home-grown data fetching/state machines inside a story.
 - **Doc ↔ code truth-check** — for changed components/features, verify the feature's own
   `apps/frontend/src/features/<feature>/docs/design.md` plus its BR/impl still match (renamed components

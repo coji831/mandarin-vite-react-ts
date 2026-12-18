@@ -37,7 +37,7 @@ graph TD
 | You are…             | Start here                                                                                                                                                                      |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | New developer        | [`guides/getting-started/quickstart.md`](guides/getting-started/quickstart.md) → `project-overview.md` → this map's Docs/Guides layer                                           |
-| Agent writing code   | [`copilot-instructions.md`](../.github/copilot-instructions.md) (always on) → file-scoped `.instructions.md` (auto-attach)                                                      |
+| Agent writing code   | [`copilot-instructions.md`](../.claude/rules/copilot-instructions.md) (always on) → `.claude/rules/*.md` (scoped by `paths`)                                                      |
 | Design work          | [`DESIGN.md`](../DESIGN.md) → [`guides/design/page-archetypes.md`](guides/design/page-archetypes.md) → [`guides/design/design-reasoning.md`](guides/design/design-reasoning.md) |
 | Business / planning  | [`business/business-model.md`](business/business-model.md) (BM-1) → [`planning/epics-25-49.md`](planning/epics-25-49.md)                                                        |
 | Auditing / freshness | this map → [`quality-gates`](../.github/skills/quality-gates/SKILL.md) gate table → `check:*` scripts                                        |
@@ -47,7 +47,7 @@ graph TD
 ## Status vocabulary
 
 The per-class status vocabulary lives in
-[`documentation-standards.instructions.md`](../.github/instructions/documentation-standards.instructions.md)
+[`documentation-standards.md`](../.claude/rules/documentation-standards.md)
 (§ Leaf Front-Matter Standard) — the instruction owns the conventions.
 
 ---
@@ -407,24 +407,24 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 
 | Purpose | Status | Link |
 | --- | --- | --- |
-| The WCAG 2.2 floors every component and page must clear, and the one rule each floor implies. Applies to every file. | **review** | [.github/instructions/a11y-floor.instructions.md](../.github/instructions/a11y-floor.instructions.md) |
-| Use when writing backend API controllers, services, or error handling. Covers consistent error response format and message conventions. | **review** | [.github/instructions/backend-error-messages.instructions.md](../.github/instructions/backend-error-messages.instructions.md) |
-| Use when writing or updating a doc under docs/. Covers the leaf front-matter contract, template compliance, and the doc-to-code truth-check. | **review** | [.github/instructions/documentation-standards.instructions.md](../.github/instructions/documentation-standards.instructions.md) |
-| Use when making API calls from frontend code. Mandates service layer pattern — never call apiClient directly from hooks or components. | **review** | [.github/instructions/frontend-api-client.instructions.md](../.github/instructions/frontend-api-client.instructions.md) |
-| Where React state and logic belong: the three-layer hierarchy, colocation, service and store placement. Read when building or refactoring a component. | **review** | [.github/instructions/frontend-component-architecture.instructions.md](../.github/instructions/frontend-component-architecture.instructions.md) |
-| CSS rules for PinyinPal: the token law, the three-file split, and the prohibitions. Read before writing any stylesheet or className. | **review** | [.github/instructions/frontend-css-styling.instructions.md](../.github/instructions/frontend-css-styling.instructions.md) |
-| Use when building input components with debounce, auto-submit, or timer functionality. Covers edge cases like multi-character input and countdown completion. | **review** | [.github/instructions/frontend-input-handling.instructions.md](../.github/instructions/frontend-input-handling.instructions.md) |
-| Use when editing Prisma schema, adding database models, changing columns, or running migrations. Covers safety checks and required commands. | **review** | [.github/instructions/prisma-schema-changes.instructions.md](../.github/instructions/prisma-schema-changes.instructions.md) |
-| Use when creating or modifying quiz modes, quiz strategies, quiz pages, or quiz routing. Covers strategy pattern compliance, routing conventions, and component reuse rules. | **review** | [.github/instructions/quiz-architecture.instructions.md](../.github/instructions/quiz-architecture.instructions.md) |
-| Use when changing answer grading, tone comparison, or pinyin normalization in quiz or review code. Covers neutral tone 0 and 5, mark and digit insensitive pinyin comparison, per-strategy correctPinyin forms, and never regressing a correct answer. | **review** | [.github/instructions/quiz-grading-normalization.instructions.md](../.github/instructions/quiz-grading-normalization.instructions.md) |
-| Use when integrating external DOM-manipulating libraries (hanzi-writer, D3, charts, canvas libraries) with React components. Covers ref stability, DOM ownership, and lifecycle coordination. | **review** | [.github/instructions/react-external-libs.instructions.md](../.github/instructions/react-external-libs.instructions.md) |
-| Storybook is for shared components only. Read before adding or changing a shared component or its story. | **review** | [.github/instructions/storybook-production-alignment.instructions.md](../.github/instructions/storybook-production-alignment.instructions.md) |
-| Minimum testing requirements per tier: what must be tested, at what level, before a story closes. Read when adding logic, writing tests, or completing a story. | **review** | [.github/instructions/testing-standards.instructions.md](../.github/instructions/testing-standards.instructions.md) |
-| A theme is a delta overlay over the same semantic token names: no new names, no component overrides, no fork. Applies to the live token layer and the design spec. | **review** | [.github/instructions/theme-delta.instructions.md](../.github/instructions/theme-delta.instructions.md) |
-| Composition rules for laying out a surface: hierarchy, spacing rhythm, container choice, CTA clarity, density. Read before composing a page or layout surface. | **review** | [.github/instructions/ui-composition.instructions.md](../.github/instructions/ui-composition.instructions.md) |
-| UIUX mandate and the design-system contract for any UI work: spine first, compose from the registry, every state designed. Read before writing UI code. | **review** | [.github/instructions/uiux-design-protocol.instructions.md](../.github/instructions/uiux-design-protocol.instructions.md) |
+| The WCAG 2.2 floors every component and page must clear, and the one rule each floor implies. Applies to every file. | **review** | [.claude/rules/a11y-floor.md](../.claude/rules/a11y-floor.md) |
+| Use when writing backend API controllers, services, or error handling. Covers consistent error response format and message conventions. | **review** | [.claude/rules/backend-error-messages.md](../.claude/rules/backend-error-messages.md) |
+| Use when writing or updating a doc under docs/. Covers the leaf front-matter contract, template compliance, and the doc-to-code truth-check. | **review** | [.claude/rules/documentation-standards.md](../.claude/rules/documentation-standards.md) |
+| Use when making API calls from frontend code. Mandates service layer pattern — never call apiClient directly from hooks or components. | **review** | [.claude/rules/frontend-api-client.md](../.claude/rules/frontend-api-client.md) |
+| Where React state and logic belong: the three-layer hierarchy, colocation, service and store placement. Read when building or refactoring a component. | **review** | [.claude/rules/frontend-component-architecture.md](../.claude/rules/frontend-component-architecture.md) |
+| CSS rules for PinyinPal: the token law, the three-file split, and the prohibitions. Read before writing any stylesheet or className. | **review** | [.claude/rules/frontend-css-styling.md](../.claude/rules/frontend-css-styling.md) |
+| Use when building input components with debounce, auto-submit, or timer functionality. Covers edge cases like multi-character input and countdown completion. | **review** | [.claude/rules/frontend-input-handling.md](../.claude/rules/frontend-input-handling.md) |
+| Use when editing Prisma schema, adding database models, changing columns, or running migrations. Covers safety checks and required commands. | **review** | [.claude/rules/prisma-schema-changes.md](../.claude/rules/prisma-schema-changes.md) |
+| Use when creating or modifying quiz modes, quiz strategies, quiz pages, or quiz routing. Covers strategy pattern compliance, routing conventions, and component reuse rules. | **review** | [.claude/rules/quiz-architecture.md](../.claude/rules/quiz-architecture.md) |
+| Use when changing answer grading, tone comparison, or pinyin normalization in quiz or review code. Covers neutral tone 0 and 5, mark and digit insensitive pinyin comparison, per-strategy correctPinyin forms, and never regressing a correct answer. | **review** | [.claude/rules/quiz-grading-normalization.md](../.claude/rules/quiz-grading-normalization.md) |
+| Use when integrating external DOM-manipulating libraries (hanzi-writer, D3, charts, canvas libraries) with React components. Covers ref stability, DOM ownership, and lifecycle coordination. | **review** | [.claude/rules/react-external-libs.md](../.claude/rules/react-external-libs.md) |
+| Storybook is for shared components only. Read before adding or changing a shared component or its story. | **review** | [.claude/rules/storybook-production-alignment.md](../.claude/rules/storybook-production-alignment.md) |
+| Minimum testing requirements per tier: what must be tested, at what level, before a story closes. Read when adding logic, writing tests, or completing a story. | **review** | [.claude/rules/testing-standards.md](../.claude/rules/testing-standards.md) |
+| A theme is a delta overlay over the same semantic token names: no new names, no component overrides, no fork. Applies to the live token layer and the design spec. | **review** | [.claude/rules/theme-delta.md](../.claude/rules/theme-delta.md) |
+| Composition rules for laying out a surface: hierarchy, spacing rhythm, container choice, CTA clarity, density. Read before composing a page or layout surface. | **review** | [.claude/rules/ui-composition.md](../.claude/rules/ui-composition.md) |
+| UIUX mandate and the design-system contract for any UI work: spine first, compose from the registry, every state designed. Read before writing UI code. | **review** | [.claude/rules/uiux-design-protocol.md](../.claude/rules/uiux-design-protocol.md) |
 
-_16 instruction leaves · 16 on disk._
+_16 instruction leaves · 0 on disk._
 
 #### Agents
 
@@ -457,7 +457,7 @@ _16 instruction leaves · 16 on disk._
 
 | Purpose | Status | Link |
 | --- | --- | --- |
-| Operational playbook for AI agents — quick start, architecture, rule index | **review** | [.github/copilot-instructions.md](../.github/copilot-instructions.md) |
+| Operational playbook for AI agents — quick start, architecture, rule index | **review** | [.claude/rules/copilot-instructions.md](../.claude/rules/copilot-instructions.md) |
 | Visualized dev flow — generation stages, verification, gates | **review** | [docs/guides/dev-flow-visualization.html](guides/dev-flow-visualization.html) |
 
 </details>

@@ -1,6 +1,7 @@
 ---
 description: "Where React state and logic belong: the three-layer hierarchy, colocation, service and store placement. Read when building or refactoring a component."
-applyTo: "apps/frontend/src/**/*.tsx"
+paths:
+  - "apps/frontend/src/**/*.tsx"
 ---
 
 # Component architecture
@@ -61,4 +62,4 @@ A store never lives under a `components/` directory. Check: `ls -d **/components
 ## Token discipline and the design gates
 
 `design-audit:foundation` catches page-scoped layout; a hardcoded value is not gated. See
-`frontend-css-styling.instructions.md` for the rule and the CSS prohibitions. Do not restate them here.
+`frontend-css-styling.md` for the rule and the CSS prohibitions. Do not restate them here.

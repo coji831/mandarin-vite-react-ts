@@ -1,6 +1,8 @@
 ---
 description: "Storybook is for shared components only. Read before adding or changing a shared component or its story."
-applyTo: "apps/frontend/src/shared/components/**/*.tsx,**/*.stories.tsx"
+paths:
+  - "apps/frontend/src/shared/components/**/*.tsx"
+  - "**/*.stories.tsx"
 ---
 
 # Stories are component contracts

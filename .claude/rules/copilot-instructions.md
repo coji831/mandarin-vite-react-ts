@@ -79,7 +79,7 @@ Docs pair by name: `docs/business-requirements/epic-<num>-<slug>/README.md` with
 ## Where to read next
 
 Each file below carries its own `applyTo` or `description`, so it arrives when its subject is touched.
-`.github/instructions/` holds the rule set; `.github/agent-surface.json` is the context budget.
+`.claude/rules/` holds the rule set; `.github/agent-surface.json` is the context budget.
 
 - styling a component, or touching a colour, size or duration -> `frontend-css-styling`,
   `theme-delta`

@@ -1,6 +1,8 @@
 ---
 description: "CSS rules for PinyinPal: the token law, the three-file split, and the prohibitions. Read before writing any stylesheet or className."
-applyTo: "**/*.css,apps/frontend/src/**/*.tsx"
+paths:
+  - "**/*.css"
+  - "apps/frontend/src/**/*.tsx"
 ---
 
 # CSS and styling

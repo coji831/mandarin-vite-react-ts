@@ -1,6 +1,11 @@
 ---
 description: "Use when creating or modifying quiz modes, quiz strategies, quiz pages, or quiz routing. Covers strategy pattern compliance, routing conventions, and component reuse rules."
-applyTo: "**/quiz/**/*.ts,**/quiz/**/*.tsx,**/pages/practices/**/*.tsx,**/router/PracticesRoutes.tsx,**/shared/constants/paths.ts"
+paths:
+  - "**/quiz/**/*.ts"
+  - "**/quiz/**/*.tsx"
+  - "**/pages/practices/**/*.tsx"
+  - "**/router/PracticesRoutes.tsx"
+  - "**/shared/constants/paths.ts"
 ---
 
 # Quiz System Architecture Rules
@@ -77,8 +82,8 @@ export const imeQuizStrategy: QuizStrategy = {
 
 - Quiz pages → `pages/practices/` (only QuizPage, QuizSessionPage)
 
-> Grading (tone/pinyin normalization) moved to `quiz-grading-normalization.instructions.md`.
+> Grading (tone/pinyin normalization) moved to `quiz-grading-normalization.md`.
 
 ---
 
-**See also:** `frontend-input-handling.instructions.md` (timer edge cases in quiz) • `frontend-api-client.instructions.md` (service layer for quiz API calls) • `testing-standards.instructions.md` (test quiz strategies)
+**See also:** `frontend-input-handling.md` (timer edge cases in quiz) • `frontend-api-client.md` (service layer for quiz API calls) • `testing-standards.md` (test quiz strategies)

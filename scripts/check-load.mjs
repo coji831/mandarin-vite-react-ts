@@ -11,16 +11,16 @@
  *   is a wish.
  *
  * WHAT IT MEASURES
- *   - SESSION always-on: the project instructions plus any instruction whose `applyTo` is `**`,
+ *   - SESSION always-on: the project instructions plus any rule whose `paths` is `**`,
  *     PLUS the user-level instructions a Copilot session carries (`~/.copilot/instructions`).
  *     That last layer is invisible to a repo-only count and is 7.4 KB on this machine.
  *   - SCOPED fan-in: for each representative path in .github/agent-surface.json, the bytes of
- *     every instruction whose `applyTo` glob matches it. This is the number that actually hurts,
+ *     every rule whose `paths` glob matches it. This is the number that actually hurts,
  *     and the one no other check in this repo looks at.
- *   - PER-FILE ceiling: every instruction that declares an `applyTo`, against `per_file_cap_bytes`.
+ *   - PER-FILE ceiling: every rule that declares `paths`, against `per_file_cap_bytes`.
  *     The fan-in total can sit comfortably under its cap while one file carries a third of it, so
  *     the total alone does not say whether any single rule is too long to be obeyed. A rule with
- *     NO `applyTo` is a different class (it loads on a task match, not on a path) and is not
+ *     NO `paths` is a different class (it loads on a task match, not on a path) and is not
  *     measured here.
  *
  * THE RATCHET
@@ -42,10 +42,10 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const PROFILE = path.join(ROOT, ".github", "agent-surface.json");
-const INSTRUCTIONS = path.join(ROOT, ".github", "instructions");
+const INSTRUCTIONS = path.join(ROOT, ".claude", "rules");
 
 /** The files a harness loads for every task, by convention rather than by glob. */
-const ALWAYS_ON = [".github/copilot-instructions.md", "AGENTS.md", "CLAUDE.md"];
+const ALWAYS_ON = [".claude/rules/copilot-instructions.md", "AGENTS.md", "CLAUDE.md"];
 
 /**
  * A shim is a tiny always-on file whose whole content is "see <path>". CLAUDE.md is one, and the file it
@@ -110,16 +110,25 @@ function globToRegExp(glob) {
 }
 
 function frontmatter(text) {
-  // Normalise first: two instruction files are CRLF in a working tree where git stores LF, and a
-  // trailing \r on an `applyTo` value makes the glob silently match nothing.
+  // Normalise first: a folder can hold CRLF in a working tree where git stores LF, and a trailing
+  // \r on a glob makes it silently match nothing.
   text = text.replace(/\r\n/g, "\n");
   if (!text.startsWith("---")) return {};
   const end = text.indexOf("\n---", 3);
   if (end < 0) return {};
   const out = {};
+  let key = null;
   for (const line of text.slice(3, end).split("\n")) {
     const m = line.match(/^([A-Za-z_-]+):\s*(.*)$/);
-    if (m) out[m[1]] = m[2].trim().replace(/^["']|["']$/g, "");
+    if (m) {
+      const value = m[2].trim().replace(/^["']|["']$/g, "");
+      key = value ? null : m[1];
+      out[m[1]] = value || [];
+      continue;
+    }
+    // `paths:` is a YAML block list - a `  - "glob"` line continues the key above it.
+    const item = key && line.match(/^\s*-\s*(.+?)\s*$/);
+    if (item) out[key].push(item[1].replace(/^["']|["']$/g, ""));
   }
   return out;
 }
@@ -137,22 +146,22 @@ function size(rel) {
 const rules = [];
 if (fs.existsSync(INSTRUCTIONS)) {
   for (const file of fs.readdirSync(INSTRUCTIONS).sort()) {
-    if (!file.endsWith(".instructions.md")) continue;
-    const rel = path.posix.join(".github/instructions", file);
+    if (!file.endsWith(".md")) continue;
+    // The law is always-on and counted through ALWAYS_ON; it is not a scoped rule.
+    if (file === "copilot-instructions.md") continue;
+    const rel = path.posix.join(".claude/rules", file);
     const text = readText(rel);
     const fm = frontmatter(text);
-    const globs = (fm.applyTo || "")
-      .split(",")
-      .map((g) => g.trim())
-      .filter(Boolean);
+    const raw = Array.isArray(fm.paths) ? fm.paths : String(fm.paths ?? "").split(",");
+    const globs = raw.map((g) => g.trim()).filter(Boolean);
     rules.push({
       rel,
-      name: file.replace(".instructions.md", ""),
+      name: file.replace(/\.md$/, ""),
       bytes: size(rel),
       globs,
       regs: globs.map(globToRegExp),
       unconditional: globs.includes("**"),
-      hasApplyTo: globs.length > 0,
+      hasPaths: globs.length > 0,
     });
   }
 }
@@ -184,7 +193,7 @@ const alwaysOn =
 
 // ---- per-path fan-in ---------------------------------------------------------------------------
 const paths = Array.isArray(profile.representative_paths) ? profile.representative_paths : [];
-// An `applyTo: **` rule is already inside `alwaysOn`, so counting it here again would inflate every
+// A `paths: **` rule is already inside `alwaysOn`, so counting it here again would inflate every
 // fan-in row by its size. The scoped set is the rules this path adds on top of the always-on layer.
 const matches = (p) => rules.filter((r) => !r.unconditional && r.regs.some((re) => re.test(p)));
 
@@ -200,7 +209,7 @@ console.log(
 console.log("ALWAYS-ON (every task, before any file is opened)");
 for (const f of projectAlways) console.log(`  ${pad(f, 52)} ${String(num(size(f))).padStart(8)}`);
 for (const r of uncond)
-  console.log(`  ${pad(`${r.name} (applyTo: **)`, 52)} ${String(num(r.bytes)).padStart(8)}`);
+  console.log(`  ${pad(`${r.name} (paths: **)`, 52)} ${String(num(r.bytes)).padStart(8)}`);
 for (const f of userFiles)
   console.log(
     `  ${pad(clip(`~/.copilot/instructions/${f.name}`, 52), 52)} ${String(num(f.bytes)).padStart(8)}`,
@@ -214,7 +223,7 @@ console.log(
 console.log(
   "\nSCOPED FAN-IN (an edit at this path, on top of the always-on layer above; a rule with",
 );
-console.log("an `applyTo: **` glob is in the top already, so it is not counted twice here)\n");
+console.log("a `paths: **` glob is in the top already, so it is not counted twice here)\n");
 console.log(`  ${pad("path", 56)}${pad("files", 6)}${pad("scoped", 9)}${pad("total", 9)}cap`);
 let worst = 0;
 const overPaths = [];
@@ -241,9 +250,9 @@ for (const entry of paths) {
 }
 
 // ---- rules with no scope, and the widest glob ---------------------------------------------------
-const unscoped = rules.filter((r) => !r.hasApplyTo);
+const unscoped = rules.filter((r) => !r.hasPaths);
 if (unscoped.length) {
-  console.log("\nUNSCOPED (no applyTo: loads only when its description matches a task)");
+  console.log("\nUNSCOPED (no paths: loads only when its description matches a task)");
   for (const r of unscoped) console.log(`  ${pad(r.name, 52)} ${String(num(r.bytes)).padStart(8)}`);
 }
 
@@ -256,10 +265,10 @@ const wide = rules
 if (wide.length) console.log(`\nWIDEST GLOBS  ${wide.join("; ")}`);
 
 // ---- per-file ceiling ---------------------------------------------------------------------------
-// Only rules that declare an `applyTo`: an unscoped rule loads on a task match, not a path, so it is
+// Only rules that declare `paths`: an unscoped rule loads on a task match, not a path, so it is
 // a different class and comparing it to a scoped rule's budget would be comparing two things.
 const fileCap = profile.per_file_cap_bytes;
-const scopedRules = rules.filter((r) => r.hasApplyTo);
+const scopedRules = rules.filter((r) => r.hasPaths);
 const overFiles = fileCap != null ? scopedRules.filter((r) => r.bytes > fileCap) : [];
 if (fileCap != null && scopedRules.length) {
   const widest = scopedRules.reduce((a, b) => (b.bytes > a.bytes ? b : a));

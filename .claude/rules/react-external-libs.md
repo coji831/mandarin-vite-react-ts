@@ -1,6 +1,10 @@
 ---
 description: "Use when integrating external DOM-manipulating libraries (hanzi-writer, D3, charts, canvas libraries) with React components. Covers ref stability, DOM ownership, and lifecycle coordination."
-applyTo: "**/hanzi-writer*,**/useHanziWriter*,**/*canvas*,**/*animation*"
+paths:
+  - "**/hanzi-writer*"
+  - "**/useHanziWriter*"
+  - "**/*canvas*"
+  - "**/*animation*"
 ---
 
 # External Library Integration with React
@@ -79,4 +83,4 @@ function MyCanvas({ onInit }: { onInit: (lib: ExternalLib) => void }) {
 
 ---
 
-**See also:** `.github/skills/frontend-audit/SKILL.md` (animation rules) • `testing-standards.instructions.md` (test ref interactions)
+**See also:** `.github/skills/frontend-audit/SKILL.md` (animation rules) • `testing-standards.md` (test ref interactions)

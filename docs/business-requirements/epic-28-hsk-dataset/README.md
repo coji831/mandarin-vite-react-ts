@@ -628,7 +628,7 @@ not a table.**
 ## Implementation notes
 
 - **Conventions:** follow [backend conventions](../../guides/conventions/backend.md) and, for schema
-  work, [prisma-schema-changes](../../../.github/instructions/prisma-schema-changes.instructions.md).
+  work, [prisma-schema-changes](../../../.claude/rules/prisma-schema-changes.md).
   This epic's only migration is 28.9's `@@index([frequencyRank])`; D4 forbids an audio column, so no
   schema change lands for 28.6.
 - **Seed pipeline:** the file → manifest → verify chain is documented in

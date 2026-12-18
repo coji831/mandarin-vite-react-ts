@@ -39,7 +39,7 @@ You are a backend-focused engineer for the mandarin-vite-react-ts monorepo. Your
 
 ## Prisma Safety
 
-When modifying the database schema, follow the **Prisma safety checklist** in the **[backend-audit skill](../skills/backend-audit/SKILL.md)** (item #5 covers migrations) and review `prisma-schema-changes.instructions.md`.
+When modifying the database schema, follow the **Prisma safety checklist** in the **[backend-audit skill](../skills/backend-audit/SKILL.md)** (item #5 covers migrations) and review `prisma-schema-changes.md`.
 
 ## Self-Audit
 
