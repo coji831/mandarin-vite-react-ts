@@ -14,7 +14,7 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 | A1 Frontend Features | 0 | 8 | 10 | 18 | 18 |
 | A2 Frontend Pages | 21 | 0 | 0 | 21 | 23 |
 | A3 Frontend Shared | 0 | 1 | 11 | 12 | 12 |
-| A4 Backend Modules | 18 | 2 | 0 | 20 | 20 |
+| A4 Backend Modules | 19 | 2 | 0 | 21 | 21 |
 | A5 Backend Shared / Infra | 8 | 0 | 0 | 8 | 8 |
 | A6 Packages | 0 | 0 | 3 | 3 | 3 |
 | A7 Content / Data | 0 | 9 | 0 | 9 | 9 |
@@ -99,11 +99,12 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 
 <a id="a4"></a>
 
-## A4 — Backend Modules (20)  ·  score 18/20 documented · 2 partial · 0 undocumented
+## A4 — Backend Modules (21)  ·  score 19/21 documented · 2 partial · 0 undocumented
 
 | Unit | Code | Doc | Status | Debt | Gate |
 | --- | --- | --- | --- | --- | --- |
 | activity | ✅ | apps/backend/docs/design.md | **partial** ⚠️ design.md line + epic docs; no API spec (per-domain or shared openapi.yaml) | — | module-boundaries |
+| ai | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |
 | audio | ✅ | apps/backend/docs/api/tts.md | documented | — | module-boundaries |
 | auth | ✅ | apps/backend/docs/api/auth.md | documented | — | module-boundaries |
 | characters | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |

@@ -1,13 +1,15 @@
 ---
 purpose: "AI Gateway, Observability & Cost Governance"
 status: ratified
-last-verified: 2026-12-16
+last-verified: 2026-12-18
 type: planning
-epic-status: planned
+epic-status: completed
 dependencies: [32, 33]
 ---
 
 # Epic 34 — AI Gateway, Observability & Cost Governance _(E.0)_ _(Tier 1)_
+
+> **Closed 2026-12-18 (34-1–34-12).** All six ACs and the Tier 1 + Tier 2 close evidence are recorded in the epic pack's verification artifact ([`docs/epics/epic-34/verification-artifact-34-12.md`](../../epics/epic-34/verification-artifact-34-12.md)).
 
 **Goal:** Land the single AI seam — `IAIGateway` + `AICallLog` + prompt/Zod discipline — and enforce the P11-AMEND/L5 demo-quota cost governance that makes guest-facing AI safe. **Epic 34 owns the quota table, the one shared counter, the `IAIQuota` contract and `AICallLog` retention** (S-10, recorded 2026-12-16).
 

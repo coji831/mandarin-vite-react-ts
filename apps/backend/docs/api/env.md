@@ -1,7 +1,7 @@
 ---
 purpose: Environment variables — required (fail-fast) and optional
 status: active
-last-verified: 2026-12-17
+last-verified: 2026-12-18
 type: guide
 ---
 
@@ -28,6 +28,7 @@ type: guide
 | `FRONTEND_URL`                    | `http://localhost:5173`                            | CORS allowed origin                                                                                                |
 | `REDIS_URL`                       | _disabled_                                         | Redis/Upstash URL (`rediss://` TLS) — enables cache when set                                                       |
 | `GEMINI_MODEL`                    | `models/gemini-3.1-flash-lite`                     | Gemini model name                                                                                                  |
+| `GEMINI_QUALITY_MODEL`            | `models/gemini-3.1-pro`                            | Quality-task Gemini model (`config.gemini.qualityModel`; the `gemini-3.1-pro` provider id resolves to it; 34-4)    |
 | `GEMINI_ENDPOINT`                 | `https://generativelanguage.googleapis.com/v1beta` | Gemini API endpoint                                                                                                |
 | `CACHE_TTL_TTS`                   | `86400`                                            | TTS cache TTL (seconds)                                                                                            |
 | `LOG_LEVEL`                       | `info`                                             | Structured JSON log level: `debug`/`info`/`warn`/`error` (invalid → warn once + `info`)                            |
