@@ -14,9 +14,11 @@
  * requiring the bucket to be publicly readable.
  */
 
+import { HttpException } from "@nestjs/common";
 import { createLogger } from "../../../shared/utils/logger.js";
 import type { PassageRecord, PassageContent } from "../types/readers.js";
 import type { AudioServiceLike } from "../../../modules/audio/index.js";
+import type { AIUsageContext } from "../../ai/index.js";
 import type {
   PassageAudioResponse,
   SentenceAudioResult,
@@ -61,7 +63,10 @@ export class ReadersAudioService {
    * Always returns 200-compatible response — per-sentence failures are
    * reported via `source: "failed"` instead of throwing.
    */
-  async getPassageAudio(passage: PassageRecord): Promise<PassageAudioResponse> {
+  async getPassageAudio(
+    passage: PassageRecord,
+    usage?: AIUsageContext,
+  ): Promise<PassageAudioResponse> {
     const content = passage.content as PassageContent;
     const sentences = content.sentences;
 
@@ -78,8 +83,21 @@ export class ReadersAudioService {
 
     // Process every sentence in parallel — individual failures are isolated
     const results = await Promise.allSettled(
-      sentences.map((sentence) => this.processSentence(sentence.text, sentence.index, passageHash)),
+      sentences.map((sentence) =>
+        this.processSentence(sentence.text, sentence.index, passageHash, usage),
+      ),
     );
+
+    // A quota denial (429 `QUOTA_EXHAUSTED` / `AI_CACHE_ONLY`) is a request-
+    // level answer, not a per-sentence infra failure — surface it to the
+    // controller instead of reporting every sentence as "failed".
+    const quotaDenial = results.find(
+      (result): result is PromiseRejectedResult =>
+        result.status === "rejected" && result.reason instanceof HttpException,
+    );
+    if (quotaDenial) {
+      throw quotaDenial.reason;
+    }
 
     const audioUrls: Record<number, SentenceAudioResult> = {};
     results.forEach((result, idx) => {
@@ -104,17 +122,20 @@ export class ReadersAudioService {
     text: string,
     index: number,
     passageHash: string,
+    usage?: AIUsageContext,
   ): Promise<SentenceAudioResult> {
     try {
-      const result = await this.audioService.synthesizeToPath(
-        text,
-        this.passagePathHelpers.passagePath(passageHash, index),
-      );
+      const path = this.passagePathHelpers.passagePath(passageHash, index);
+      const result =
+        usage === undefined
+          ? await this.audioService.synthesizeToPath(text, path)
+          : await this.audioService.synthesizeToPath(text, path, undefined, usage);
       return {
         url: result.audioUrl,
         source: result.cached ? ("gcs" as AudioSource) : ("ondemand" as AudioSource),
       };
     } catch (err) {
+      if (err instanceof HttpException) throw err;
       logger.error(`Audio resolution failed for sentence ${index}`, err);
       return { url: "", source: "failed" as AudioSource };
     }

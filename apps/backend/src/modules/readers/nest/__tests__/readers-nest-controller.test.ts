@@ -14,8 +14,9 @@
  * are asserted directly.
  *
  * Covers every route's 2xx shape + 4xx/5xx mapping that the DB-gated parity
- * harness cannot reach deterministically — the 429 RATE_LIMIT (DB-backed 5/day
- * limit) and 502 GENERATION_ERROR (mocked Gemini failure) branches, the
+ * harness cannot reach deterministically — the 429 RATE_LIMIT (5-passage
+ * storage cap), 429 QUOTA_EXHAUSTED (shared AI quota) and 502
+ * GENERATION_ERROR (gateway failure) branches, the
  * generate 400 VALIDATION_ERROR (empty + >100-char topic), the audio LOAD_ERROR
  * 500, and each validation 400.
  */
@@ -201,7 +202,26 @@ describe("ReadersNestController", () => {
       const result = await controller.getPassageAudio({ params: { id: "passage-1" } } as any);
 
       expect(result).toEqual({ data: audioResponse });
-      expect(mockService.getPassageAudio).toHaveBeenCalledWith("passage-1");
+      expect(mockService.getPassageAudio).toHaveBeenCalledWith("passage-1", {
+        userId: null,
+        guestKey: expect.stringMatching(/^[0-9a-f]{16}$/),
+        idempotencyKey: null,
+      });
+    });
+
+    it("passes a 429 quota HttpException through unchanged (Story 34-7)", async () => {
+      const denial = new HttpException(
+        { code: "AI_CACHE_ONLY", reason: "breaker_cache_only" },
+        429,
+      );
+      mockService.getPassageAudio.mockRejectedValue(denial);
+
+      const error = await controller
+        .getPassageAudio({ params: { id: "passage-1" } } as any)
+        .catch((e: unknown) => e);
+
+      expect(error).toBe(denial);
+      expect((error as HttpException).getStatus()).toBe(429);
     });
 
     it("throws 404 NOT_FOUND for a missing passage", async () => {
@@ -268,9 +288,9 @@ describe("ReadersNestController", () => {
       expect(mockService.generatePassage).not.toHaveBeenCalled();
     });
 
-    it("throws 429 RATE_LIMIT when the DB-backed 5/day generation limit is hit", async () => {
+    it("throws 429 RATE_LIMIT when the 5-passage storage cap is hit", async () => {
       mockService.generatePassage.mockRejectedValue(
-        new RateLimitExceededError("Daily generation limit reached (5/day)"),
+        new RateLimitExceededError("Storage limit reached (max 5 generated passages)."),
       );
 
       const error = await controller
@@ -281,6 +301,30 @@ describe("ReadersNestController", () => {
       expect((error as HttpException).getResponse()).toEqual({
         code: "RATE_LIMIT",
         message: "Failed to generate passage",
+      });
+    });
+
+    it("passes a 429 quota HttpException through unchanged (QUOTA_EXHAUSTED)", async () => {
+      mockService.generatePassage.mockRejectedValue(
+        new HttpException(
+          {
+            code: "QUOTA_EXHAUSTED",
+            message: "Daily AI quota reached",
+            reason: "user_budget_exhausted",
+          },
+          429,
+        ),
+      );
+
+      const error = await controller
+        .generatePassage({ topic: "我的爱好" }, { userId: "user-1" } as any)
+        .catch((e: unknown) => e);
+      expect(error).toBeInstanceOf(HttpException);
+      expect((error as HttpException).getStatus()).toBe(429);
+      expect((error as HttpException).getResponse()).toMatchObject({
+        code: "QUOTA_EXHAUSTED",
+        message: "Daily AI quota reached",
+        reason: "user_budget_exhausted",
       });
     });
 

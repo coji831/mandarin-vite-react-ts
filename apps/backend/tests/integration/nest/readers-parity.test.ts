@@ -12,8 +12,8 @@
  *
  * ## NO REAL GOOGLE TTS / GCS / GEMINI IS HIT — every external client is
  * module-mocked (`GCSClient`, `GoogleTTSClient`, `GeminiService`) so the Nest
- * `SharedModule` constructs deterministic fakes. The mocked Gemini
- * `generateRaw` returns a FIXED passage JSON, so the AI-generation path is
+ * `SharedModule` constructs deterministic fakes. The mocked GeminiClient
+ * `generateContent` returns a FIXED passage JSON, so the AI-generation path is
  * deterministic and hermetic (no real external calls).
  *
  * ## The 11 readers routes:
@@ -49,10 +49,11 @@
  *     (60/min user, 20/min guest) and the auth brute-force limiter never trip
  *     mid-suite.
  *
- * ## 5/day DB-backed generation rate-limit (429)
+ * ## 5-passage storage cap (429 RATE_LIMIT)
  * A dedicated rate-limit user has 5 passages inserted directly (via Prisma,
  * `generatedById` = user, `generatedAt` = now) → `POST /generate` → 429
- * `RATE_LIMIT`.
+ * `RATE_LIMIT` (the shared daily AI quota allows the call — zero tokens used;
+ * `ReadersService.checkStorageLimit` denies it).
  *
  * DB-backed (real Prisma against the test database — registers users, creates
  * a generated passage, and inserts the rate-limit rows; all cleaned up in
@@ -73,55 +74,79 @@ import type { INestApplication } from "@nestjs/common";
 // ── test is evaluated; the Nest SharedModule constructs these classes at
 // ── init time) ─────────────────────────────────────────────────────────────
 
-const { mockGcs, mockTts, mockGemini, MockGCSClient, MockGoogleTTSClient, MockGeminiService } =
-  vi.hoisted(() => {
-    const SIGNED_URL =
-      "https://storage.googleapis.com/pinyin-pal-data/tts/test.mp3?X-Goog-Signature=mock&X-Goog-Expires=3600";
+const {
+  mockGcs,
+  mockTts,
+  mockGemini,
+  MockGCSClient,
+  MockGoogleTTSClient,
+  MockGeminiService,
+  MockGeminiClient,
+} = vi.hoisted(() => {
+  const SIGNED_URL =
+    "https://storage.googleapis.com/pinyin-pal-data/tts/test.mp3?X-Goog-Signature=mock&X-Goog-Expires=3600";
 
-    /** Shared GCS fns — every MockGCSClient instance delegates to these. */
-    const mockGcs = {
-      fileExists: vi.fn(async () => true),
-      uploadFile: vi.fn(async () => {}),
-      getSignedUrl: vi.fn(async () => SIGNED_URL),
-      getPublicUrl: vi.fn((path: string) => `https://storage.googleapis.com/${path}`),
-    };
-    /** Shared GoogleTTS fns — every MockGoogleTTSClient instance delegates. */
-    const mockTts = {
-      synthesizeSpeech: vi.fn(async () => Buffer.from("fake-mp3-audio")),
-      healthCheck: vi.fn(async () => true),
-    };
-    /** Shared Gemini fns — `generateRaw` returns a FIXED deterministic passage. */
-    const mockGemini = {
-      healthCheck: vi.fn(async () => true),
-      generateRaw: vi.fn(async () =>
-        JSON.stringify({
-          sentences: [
-            { index: 0, text: "我喜欢学习中文。" },
-            { index: 1, text: "今天天气很好。" },
-          ],
-        }),
-      ),
-    };
+  /** Shared GCS fns — every MockGCSClient instance delegates to these. */
+  const mockGcs = {
+    fileExists: vi.fn(async () => true),
+    uploadFile: vi.fn(async () => {}),
+    getSignedUrl: vi.fn(async () => SIGNED_URL),
+    getPublicUrl: vi.fn((path: string) => `https://storage.googleapis.com/${path}`),
+  };
+  /** Shared GoogleTTS fns — every MockGoogleTTSClient instance delegates. */
+  const mockTts = {
+    synthesizeSpeech: vi.fn(async () => Buffer.from("fake-mp3-audio")),
+    healthCheck: vi.fn(async () => true),
+  };
+  /** Shared Gemini fns — `generateContent` returns a FIXED deterministic passage JSON. */
+  const mockGemini = {
+    healthCheck: vi.fn(async () => true),
+    generateContent: vi.fn(async () => ({
+      text: JSON.stringify({
+        sentences: [
+          { index: 0, text: "我喜欢学习中文。" },
+          { index: 1, text: "今天天气很好。" },
+        ],
+      }),
+      finishReason: "STOP",
+      usage: { inputTokens: 0, outputTokens: 0, totalTokens: 0 },
+      model: "models/gemini-3.1-flash-lite",
+    })),
+  };
 
-    class MockGCSClient {
-      fileExists = mockGcs.fileExists;
-      uploadFile = mockGcs.uploadFile;
-      getSignedUrl = mockGcs.getSignedUrl;
-      getPublicUrl = mockGcs.getPublicUrl;
-    }
-    class MockGoogleTTSClient {
-      synthesizeSpeech = mockTts.synthesizeSpeech;
-      healthCheck = mockTts.healthCheck;
-    }
-    class MockGeminiService {
-      constructor(_client?: unknown) {}
-      healthCheck = mockGemini.healthCheck;
-      generateText = vi.fn(async () => "mock");
-      generateRaw = mockGemini.generateRaw;
-    }
+  class MockGCSClient {
+    fileExists = mockGcs.fileExists;
+    uploadFile = mockGcs.uploadFile;
+    getSignedUrl = mockGcs.getSignedUrl;
+    getPublicUrl = mockGcs.getPublicUrl;
+  }
+  class MockGoogleTTSClient {
+    synthesizeSpeech = mockTts.synthesizeSpeech;
+    healthCheck = mockTts.healthCheck;
+  }
+  class MockGeminiService {
+    constructor(_client?: unknown) {}
+    healthCheck = mockGemini.healthCheck;
+    generateText = vi.fn(async () => "mock");
+    generateContent = mockGemini.generateContent;
+  }
 
-    return { mockGcs, mockTts, mockGemini, MockGCSClient, MockGoogleTTSClient, MockGeminiService };
-  });
+  class MockGeminiClient {
+    generateContent = mockGemini.generateContent;
+    generateText = vi.fn(async () => "mock");
+    healthCheck = mockGemini.healthCheck;
+  }
+
+  return {
+    mockGcs,
+    mockTts,
+    mockGemini,
+    MockGCSClient,
+    MockGoogleTTSClient,
+    MockGeminiService,
+    MockGeminiClient,
+  };
+});
 
 vi.mock("../../../src/shared/infrastructure/external/GCSClient.js", () => ({
   GCSClient: MockGCSClient,
@@ -131,7 +156,14 @@ vi.mock("../../../src/shared/infrastructure/external/GoogleTTSClient.js", () => 
 }));
 vi.mock("../../../src/shared/infrastructure/external/GeminiService.js", () => ({
   GeminiService: MockGeminiService,
+  DEFAULT_FALLBACK: "We couldn't generate a response right now. Please try again later.",
 }));
+vi.mock("../../../src/shared/infrastructure/external/GeminiClient.js", async () => {
+  const actual = await vi.importActual<
+    typeof import("../../../src/shared/infrastructure/external/GeminiClient.js")
+  >("../../../src/shared/infrastructure/external/GeminiClient.js");
+  return { ...actual, GeminiClient: MockGeminiClient };
+});
 
 // ── Hermetic env — MUST run before any module under test is evaluated ──────
 // Pin PORT to an ephemeral port before importing anything that transitively
@@ -180,7 +212,7 @@ describe.skipIf(!db.available)("Nest readers regression (integration, DB)", () =
   /** Registered user for the session/bookmark/generate surfaces. */
   let userIdA: string | undefined;
   let tokenA: string | undefined;
-  /** Registered user for the 5/day rate-limit 429 test. */
+  /** Registered user for the 5-passage storage-cap 429 test. */
   let rateLimitUserId: string | undefined;
   let rateLimitToken: string | undefined;
   /** The generated passage id (readable via the Nest app). */
@@ -254,14 +286,17 @@ describe.skipIf(!db.available)("Nest readers regression (integration, DB)", () =
     mockTts.synthesizeSpeech.mockReset().mockResolvedValue(Buffer.from("fake-mp3-audio"));
     mockTts.healthCheck.mockReset().mockResolvedValue(true);
     mockGemini.healthCheck.mockReset().mockResolvedValue(true);
-    mockGemini.generateRaw.mockReset().mockImplementation(async () =>
-      JSON.stringify({
+    mockGemini.generateContent.mockReset().mockImplementation(async () => ({
+      text: JSON.stringify({
         sentences: [
           { index: 0, text: "我喜欢学习中文。" },
           { index: 1, text: "今天天气很好。" },
         ],
       }),
-    );
+      finishReason: "STOP",
+      usage: { inputTokens: 0, outputTokens: 0, totalTokens: 0 },
+      model: "models/gemini-3.1-flash-lite",
+    }));
   });
 
   /** Fire the same GET at the Nest app and return `{ nestRes }`. */
@@ -636,14 +671,14 @@ describe.skipIf(!db.available)("Nest readers regression (integration, DB)", () =
     });
   });
 
-  // ── 5/day DB-backed generation rate-limit (429) ─────────────────────────
+  // ── 5-passage storage cap (429 RATE_LIMIT) ──────────────────────────────
 
-  describe("readers — 5/day DB-backed generation rate-limit (429)", () => {
-    it("POST /api/v1/readers/generate — 429 RATE_LIMIT envelope (5 rows already generated today)", async () => {
+  describe("readers — 5-passage storage cap (429 RATE_LIMIT)", () => {
+    it("POST /api/v1/readers/generate — 429 RATE_LIMIT envelope (5 passages already stored)", async () => {
       expect(rateLimitUserId).toBeTruthy();
-      // Directly insert 5 passages for the rate-limit user (generatedAt = now
-      // → counted by countUserGeneratedToday) so the 6th generate hits the
-      // DB-backed 5/day cap (and the 5-passage storage cap) deterministically.
+      // Directly insert 5 passages for the rate-limit user so the 6th generate
+      // hits the 5-passage storage cap (`ReadersService.checkStorageLimit`)
+      // deterministically (the shared AI quota allows — zero tokens consumed).
       const today = new Date();
       await prisma.passage.createMany({
         data: Array.from({ length: 5 }, (_, i) => ({
@@ -670,7 +705,7 @@ describe.skipIf(!db.available)("Nest readers regression (integration, DB)", () =
       // The generation must NOT have happened — no new passage row for the user.
       const count = await prisma.passage.count({ where: { generatedById: rateLimitUserId } });
       expect(count).toBe(5);
-      expect(mockGemini.generateRaw).not.toHaveBeenCalled();
+      expect(mockGemini.generateContent).not.toHaveBeenCalled();
     });
   });
 });

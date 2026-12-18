@@ -342,6 +342,14 @@ function collectTaxonomyOnlyTypeHits(source: string, pattern: RegExp): string[] 
   return hits;
 }
 
+/**
+ * Reviewed non-emitter files: Epic 34's AI task list shares the string
+ * `conversation_turn` as an AI *task* name (gateway routing), not an
+ * ActivityEvent emitter. Scanned out explicitly so the emitter guard stays
+ * strict everywhere else.
+ */
+const REVIEWED_NON_EMITTER_FILES = new Set(["src/modules/ai/types/ai-tasks.ts"]);
+
 describe("taxonomy-only member scan (Story 32-6)", () => {
   const pattern = buildQuotedMemberPattern(TAXONOMY_ONLY_MEMBERS);
 
@@ -359,12 +367,12 @@ describe("taxonomy-only member scan (Story 32-6)", () => {
   it("no production source outside the activity module names a taxonomy-only event type", () => {
     const violations: string[] = [];
     for (const file of listProductionSources(SRC_ROOT)) {
+      const relative = path.relative(BACKEND_ROOT, file).split(path.sep).join("/");
+      if (REVIEWED_NON_EMITTER_FILES.has(relative)) continue;
       const source = fs.readFileSync(file, "utf-8");
       const hits = collectTaxonomyOnlyTypeHits(source, pattern);
       if (hits.length > 0) {
-        violations.push(
-          `${path.relative(BACKEND_ROOT, file).split(path.sep).join("/")}: ${hits.join(", ")}`,
-        );
+        violations.push(`${relative}: ${hits.join(", ")}`);
       }
     }
 

@@ -9,7 +9,7 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { BadRequestException, InternalServerErrorException } from "@nestjs/common";
+import { BadRequestException, HttpException, InternalServerErrorException } from "@nestjs/common";
 import { HTTP_CODE_METADATA } from "@nestjs/common/constants";
 import type { Request } from "express";
 import { QuizNestController } from "../quiz-nest.controller.js";
@@ -45,7 +45,8 @@ describe("QuizNestController (Story 24-13)", () => {
     generateQuestions: ReturnType<typeof vi.fn>;
     getQuizConfig: ReturnType<typeof vi.fn>;
   };
-  let mockGeminiService: { generateText: ReturnType<typeof vi.fn> };
+  let mockAiGateway: { generate: ReturnType<typeof vi.fn> };
+  let mockAiQuota: { consume: ReturnType<typeof vi.fn>; state: ReturnType<typeof vi.fn> };
 
   beforeEach(() => {
     mockQuizService = {
@@ -56,10 +57,37 @@ describe("QuizNestController (Story 24-13)", () => {
       generateQuestions: vi.fn(),
       getQuizConfig: vi.fn(),
     };
-    mockGeminiService = {
-      generateText: vi.fn(async () => "mock explanation"),
+    mockAiGateway = {
+      generate: vi.fn(async () => ({
+        ok: true,
+        data: { text: "mock explanation" },
+        fallbackText: null,
+        fallback: false,
+        provider: "gemini",
+        model: "models/gemini-3.1-flash-lite",
+        usage: { inputTokens: 10, outputTokens: 5 },
+        latencyMs: 12,
+        schemaValid: true,
+        attempts: 1,
+        log: { id: "log-1", createdAt: "2026-12-18T00:00:00.000Z" },
+      })),
     };
-    controller = new QuizNestController(mockQuizService as never, mockGeminiService as never);
+    mockAiQuota = {
+      consume: vi.fn(async () => ({
+        allowed: true,
+        reason: "ok",
+        feature: "quiz_feedback",
+        limit: null,
+        remaining: 50_000,
+        resetAt: "2026-12-19T00:00:00.000Z",
+      })),
+      state: vi.fn(),
+    };
+    controller = new QuizNestController(
+      mockQuizService as never,
+      mockAiGateway as never,
+      mockAiQuota as never,
+    );
   });
 
   describe("createQuizAttempt (POST /v1/quiz/attempts, optionalAuth)", () => {
@@ -354,8 +382,10 @@ describe("QuizNestController (Story 24-13)", () => {
   });
 
   describe("generateFeedback (POST /v1/quiz/feedback, requireAuth)", () => {
-    it("missing fields → 400 VALIDATION_ERROR envelope (no Gemini call)", async () => {
-      const err = await controller.generateFeedback({ wordId: "w1", userAnswer: "x" }).then(
+    const req = makeReq();
+
+    it("missing fields → 400 VALIDATION_ERROR envelope (no gateway/quota call)", async () => {
+      const err = await controller.generateFeedback({ wordId: "w1", userAnswer: "x" }, req).then(
         () => {
           throw new Error("expected rejection");
         },
@@ -367,22 +397,114 @@ describe("QuizNestController (Story 24-13)", () => {
         code: "VALIDATION_ERROR",
         message: "wordId, userAnswer, correctAnswer, questionType are all required",
       });
-      expect(mockGeminiService.generateText).not.toHaveBeenCalled();
+      expect(mockAiGateway.generate).not.toHaveBeenCalled();
+      expect(mockAiQuota.consume).not.toHaveBeenCalled();
     });
 
-    it("valid input → GeminiService.generateText + { explanation, errorType }", async () => {
-      const result = await controller.generateFeedback({
-        wordId: "w1",
-        userAnswer: "ma",
-        correctAnswer: "mǎ",
-        questionType: "audio-to-pinyin-tone",
+    it("valid input → quota consume, 5000 ms gateway call + { explanation, errorType }", async () => {
+      const result = await controller.generateFeedback(
+        {
+          wordId: "w1",
+          userAnswer: "ma",
+          correctAnswer: "mǎ",
+          questionType: "audio-to-pinyin-tone",
+        },
+        req,
+      );
+
+      expect(mockAiQuota.consume).toHaveBeenCalledWith({
+        feature: "quiz_feedback",
+        userId: "user123",
+      });
+      const gatewayCall = mockAiGateway.generate.mock.calls[0][0];
+      expect(gatewayCall.task).toBe("quiz_feedback");
+      expect(gatewayCall.prompt.text).toContain("Mandarin Chinese tutor");
+      expect(gatewayCall.timeoutMs).toBe(5000);
+      expect(gatewayCall.context).toMatchObject({
+        surface: "quiz_feedback",
+        userId: "user123",
+      });
+      expect(result).toEqual({ explanation: "mock explanation", errorType: "ai_feedback" });
+    });
+
+    it("quota denial → 429 QUOTA_EXHAUSTED (gateway not called)", async () => {
+      mockAiQuota.consume.mockResolvedValue({
+        allowed: false,
+        reason: "user_budget_exhausted",
+        feature: "quiz_feedback",
+        limit: 100_000,
+        remaining: 0,
+        resetAt: "2026-12-19T00:00:00.000Z",
+        retryAfterSeconds: 3600,
       });
 
-      expect(mockGeminiService.generateText).toHaveBeenCalledWith(
-        expect.stringContaining("Mandarin Chinese tutor"),
-        { timeout: 5000 },
+      const error = await controller
+        .generateFeedback(
+          {
+            wordId: "w1",
+            userAnswer: "ma",
+            correctAnswer: "mǎ",
+            questionType: "audio-to-pinyin-tone",
+          },
+          req,
+        )
+        .catch((e: unknown) => e);
+
+      expect(error).toBeInstanceOf(HttpException);
+      expect((error as HttpException).getStatus()).toBe(429);
+      expect((error as HttpException).getResponse()).toMatchObject({
+        code: "QUOTA_EXHAUSTED",
+        message: "Daily AI quota reached",
+        reason: "user_budget_exhausted",
+      });
+      expect(mockAiGateway.generate).not.toHaveBeenCalled();
+    });
+
+    it("gateway ok:false → 200 with the prompt fallback text", async () => {
+      mockAiGateway.generate.mockResolvedValue({
+        ok: false,
+        data: null,
+        fallbackText: "We couldn't generate a response right now. Please try again later.",
+        fallback: true,
+        provider: "deterministic",
+        model: null,
+        usage: { inputTokens: 0, outputTokens: 0 },
+        latencyMs: 5,
+        schemaValid: false,
+        attempts: 1,
+        errorCode: "provider_error",
+        log: { id: "log-2", createdAt: "2026-12-18T00:00:00.000Z" },
+      });
+
+      const result = await controller.generateFeedback(
+        {
+          wordId: "w1",
+          userAnswer: "ma",
+          correctAnswer: "mǎ",
+          questionType: "audio-to-pinyin-tone",
+        },
+        req,
       );
-      expect(result).toEqual({ explanation: "mock explanation", errorType: "ai_feedback" });
+
+      expect(result).toEqual({
+        explanation: "We couldn't generate a response right now. Please try again later.",
+        errorType: "ai_feedback",
+      });
+    });
+
+    it("missing userId (defense-in-depth) → 401 AUTH_ERROR", async () => {
+      await expect(
+        controller.generateFeedback(
+          {
+            wordId: "w1",
+            userAnswer: "ma",
+            correctAnswer: "mǎ",
+            questionType: "audio-to-pinyin-tone",
+          },
+          makeReq({ userId: undefined }),
+        ),
+      ).rejects.toThrow();
+      expect(mockAiQuota.consume).not.toHaveBeenCalled();
     });
   });
 

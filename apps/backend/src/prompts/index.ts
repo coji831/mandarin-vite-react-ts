@@ -1,0 +1,80 @@
+/**
+ * @file apps/backend/src/prompts/index.ts
+ * @description Prompt registry + `resolvePrompt` (Epic 34 / Story 34-4).
+ *   Layout: `prompts/<surface>/vN.ts` registered here; a prompt text or schema
+ *   change is a new `vN+1.ts` file plus the registry pointer (old files stay).
+ *   `resolvePrompt(taskKey, input)` builds the prompt text for one call.
+ */
+
+import type { ZodType } from "zod";
+import {
+  definePrompt,
+  type PromptDefinition,
+  type PromptDefaults,
+  type ResolvedPrompt,
+} from "./define-prompt.js";
+import {
+  mnemonicStoryV1,
+  type MnemonicStoryInput,
+  type MnemonicStoryOutput,
+} from "./mnemonic-story/v1.js";
+import {
+  quizFeedbackV1,
+  type QuizFeedbackInput,
+  type QuizFeedbackOutput,
+} from "./quiz-feedback/v1.js";
+import {
+  passageGenerationV1,
+  type PassageGenerationInput,
+  type PassageGenerationOutput,
+} from "./passage-generation/v1.js";
+
+export { definePrompt };
+export type { PromptDefinition, PromptDefaults, ResolvedPrompt };
+
+export interface PromptMap {
+  mnemonic_story: PromptDefinition<MnemonicStoryInput, MnemonicStoryOutput>;
+  quiz_feedback: PromptDefinition<QuizFeedbackInput, QuizFeedbackOutput>;
+  passage_generation: PromptDefinition<PassageGenerationInput, PassageGenerationOutput>;
+}
+
+export type PromptKey = keyof PromptMap;
+
+export type PromptInput<K extends PromptKey> = PromptMap[K]["build"] extends (
+  input: infer I,
+) => string
+  ? I
+  : never;
+export type PromptOutput<K extends PromptKey> =
+  PromptMap[K]["schema"] extends ZodType<infer O> ? O : never;
+
+/** Registered prompts (the registry pointer — newest version per task). */
+export const PROMPTS: PromptMap = {
+  mnemonic_story: mnemonicStoryV1,
+  quiz_feedback: quizFeedbackV1,
+  passage_generation: passageGenerationV1,
+};
+
+function resolveOne<I, O>(definition: PromptDefinition<I, O>, input: I): ResolvedPrompt<O> {
+  return {
+    id: definition.id,
+    version: definition.version,
+    task: definition.task,
+    text: definition.build(input),
+    schema: definition.schema,
+    schemaName: definition.schemaName,
+    fallbackText: definition.fallbackText,
+    defaults: { ...definition.defaults },
+  };
+}
+
+export function resolvePrompt<K extends PromptKey>(
+  key: K,
+  input: PromptInput<K>,
+): ResolvedPrompt<PromptOutput<K>> {
+  if (!Object.prototype.hasOwnProperty.call(PROMPTS, key)) {
+    throw new Error(`Failed to resolve prompt "${String(key)}"`);
+  }
+  const definition = PROMPTS[key] as PromptDefinition<PromptInput<K>, PromptOutput<K>>;
+  return resolveOne(definition, input);
+}

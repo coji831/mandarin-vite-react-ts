@@ -1,7 +1,7 @@
 ---
 purpose: "High-level system design decisions, architectural patterns, and technology choices"
 status: active
-last-verified: 2026-12-17
+last-verified: 2026-12-18
 type: architecture
 ---
 
@@ -71,7 +71,8 @@ mandarin-vite-react-ts/
 
 - **App Layer** (`src/nest/`): NestJS 11 shell — entry (`main.ts`), composition root (`app.module.ts`), shared app config (`configure-app.ts`), HTTP-layer parity (exception filter, requestId middleware, rate-limit). The Express `src/app/` (index/routes/container) is retired.
 - **Module Layer** (`src/modules/*/`): Per-domain modules containing `nest/` (Nest controllers/modules), `services/` or `use-cases/` (business logic), `repositories/` (data access), `types/` (typed interfaces)
-  - Current modules (20): `activity`, `audio`, `auth`, `characters`, `chengyu`, `foundations`, `goal-router`, `grammar`, `health`, `mnemonics`, `observability`, `phonetic-clusters`, `progression`, `quiz`, `radicals`, `readers`, `review`, `speech-scoring`, `tone-gate`, `words`
+  - Current modules (21): `activity`, `ai`, `audio`, `auth`, `characters`, `chengyu`, `foundations`, `goal-router`, `grammar`, `health`, `mnemonics`, `observability`, `phonetic-clusters`, `progression`, `quiz`, `radicals`, `readers`, `review`, `speech-scoring`, `tone-gate`, `words`
+  - **`modules/ai/`** — the AI seam (Epic 34): `IAIGateway` over `GeminiClient` (task routing + ordered provider fallback + Zod-validated structured output), `AICallLog` writer (one row per call) + partition retainers, `IAIQuota` (`QuotaService` — guest demo meters, registered token budget, idempotency memo, guest-spend circuit breaker read), the cost snapshot + alerts behind `GET /api/v1/ai/cost`; prompts live in `apps/backend/src/prompts/`.
   - **`modules/audio/`** — the audio capability (renamed from the scaffolded `modules/tts` — capability modules are named after the capability, never the provider): HTTP-free `AudioService` facade → `AudioSynthesizer.synthesizeToPath` (path-parameterized exists-or-synthesize primitive) → `AudioPathCache` (Redis path cache + per-key single-flight) → `AudioUrlSigner` (signed URLs). HTTP mapping lives in `modules/audio/nest/` and mounts the public `POST /v1/tts` wire path.
 - **Shared Layer** (`src/shared/`): Cross-cutting — `infrastructure/` (external clients, cache, database, security), `middleware/`, `utils/`, `config/`. **Never contains capability logic**: `shared/infrastructure/external/` holds Tier-0 raw clients (`GCSClient`, `GoogleTTSClient`, `GeminiClient`) and the Tier-1 resilient `GeminiService` (relocated from `shared/services/`). `shared/services/` and `shared/tts/` are retired.
 
@@ -479,9 +480,8 @@ Personalized error explanations for incorrect quiz answers via Gemini API, with 
 **Frontend:**
 
 - **Feature-Based**: Self-contained modules with own components/hooks/services
-- **Split Context**: Separate state/dispatch contexts prevent unnecessary re-renders
-- **Reducer Composition**: Domain sub-reducers combined into root reducer
-- **Normalized State**: `itemsById` + `itemIds` for O(1) lookups, immutable updates
+- **Zustand Stores**: Shared stores in `src/shared/store/` (`userStore`, `uiStore`, `hubStore`, `audioStore`) plus feature-scoped stores (`mnemonicStore`, `quizSessionStore`, `readingStore`, `pictographMatchStore`); auth keeps a React Context (`AuthContext`) — no `useReducer` in `src/`
+- **Scoped Selectors**: Store-scoped selectors over normalized state (immutable updates)
 
 **Shared:**
 
@@ -501,4 +501,4 @@ Personalized error explanations for incorrect quiz answers via Gemini API, with 
 
 ---
 
-**Last Updated:** December 17, 2026
+**Last Updated:** December 18, 2026

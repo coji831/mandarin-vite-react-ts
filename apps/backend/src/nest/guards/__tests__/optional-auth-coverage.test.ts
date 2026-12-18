@@ -84,7 +84,7 @@ const OPTIONAL_AUTH_ROUTES: OptionalAuthRouteRow[] = [
     guestBehaviour:
       "4-step lookup skips step 1 (user-edited): shared cache → shared AI story → pictograph note, else `{ mnemonic: null }` — never another user's edited story",
     reaches:
-      "MnemonicsService.getMnemonic → MnemonicsRepository.findAnyByCharacter + getCharacterByGlyph (findByCharacterAndUser NOT reached — MnemonicsService.ts:55)",
+      "MnemonicsService.getMnemonic → MnemonicsRepository.findAnyByCharacter + getCharacterByGlyph (findByCharacterAndUser NOT reached — MnemonicsService.ts:61)",
   },
   {
     verb: "GET",
@@ -119,9 +119,9 @@ const OPTIONAL_AUTH_ROUTES: OptionalAuthRouteRow[] = [
     path: "/v1/tts",
     handler: "src/modules/audio/nest/audio-nest.controller.ts#getTtsAudio",
     guestBehaviour:
-      "identical to authed: cache-first signed URL `{ audioUrl, cached }` (guest cache MISS synthesizes today — cost gate is epic-29)",
+      "cache hit: identical cache-first signed URL `{ audioUrl, cached: true }` (no quota consume, no log, no charge); cache miss: guest TTS meter (2 generated calls/day) via `IAIQuota.consume` — denial 429 `QUOTA_EXHAUSTED` / `AI_CACHE_ONLY` before the vendor call",
     reaches:
-      "AudioService.getTtsUrl → AudioSynthesizer/AudioPathCache (GCS exists-check, no per-user DB read)",
+      "AudioService.getTtsUrl → AudioSynthesizer/AudioPathCache (GCS exists-check) → IAIQuota.consume(tts) + AICallLogWriter.record(tts) on cache miss (no per-user read; guest hash attribution)",
   },
   {
     verb: "POST",
@@ -216,8 +216,10 @@ const OPTIONAL_AUTH_ROUTES: OptionalAuthRouteRow[] = [
     verb: "POST",
     path: "/v1/readers/passages/:id/audio",
     handler: "src/modules/readers/nest/readers-nest.controller.ts#getPassageAudio",
-    guestBehaviour: "identical to authed: per-sentence GCS/TTS audio URLs (cache-first)",
-    reaches: "ReadersService.getPassageAudio → ReadersAudioService (no per-user read)",
+    guestBehaviour:
+      'per-sentence GCS/TTS audio URLs (cache-first free); cache-miss synthesis charges the guest TTS meter once per request (`Idempotency-Key` = request id) — a quota denial (429 `QUOTA_EXHAUSTED` / `AI_CACHE_ONLY`) fails the whole request (never a 500; non-quota sentence failures still degrade per-sentence to `source: "failed"`)',
+    reaches:
+      "ReadersService.getPassageAudio → ReadersAudioService → AudioSynthesizer (GCS exists-check) → IAIQuota.consume(tts) + AICallLogWriter.record(tts) on cache miss (no per-user read)",
   },
 ];
 
@@ -284,53 +286,53 @@ const OPTIONAL_USER_ID_SIGNATURES: OptionalUserIdRow[] = [
   {
     declaresAt: "src/modules/mnemonics/repositories/MnemonicsRepository.ts:24",
     declares: "userId: string | null",
-    disposition: "guarded-unreachable:src/modules/mnemonics/services/MnemonicsService.ts:55",
+    disposition: "guarded-unreachable:src/modules/mnemonics/services/MnemonicsService.ts:61",
     evidence: "if (userId) {",
   },
   {
     declaresAt: "src/modules/mnemonics/repositories/MnemonicsRepository.ts:71",
     declares: "userId: string | null",
-    disposition: "guarded-unreachable:src/modules/mnemonics/nest/mnemonics-nest.controller.ts:120",
+    disposition: "guarded-unreachable:src/modules/mnemonics/nest/mnemonics-nest.controller.ts:121",
     evidence: "@UseGuards(RequireAuthGuard)",
   },
   {
     // Contract mirror of `MnemonicsRepository.findByCharacterAndUser`.
     declaresAt: "src/modules/mnemonics/types/mnemonics.ts:108",
     declares: "userId: string | null",
-    disposition: "guarded-unreachable:src/modules/mnemonics/services/MnemonicsService.ts:55",
+    disposition: "guarded-unreachable:src/modules/mnemonics/services/MnemonicsService.ts:61",
     evidence: "if (userId) {",
   },
   {
     // Contract mirror of `MnemonicsRepository.upsert` (write path).
     declaresAt: "src/modules/mnemonics/types/mnemonics.ts:119",
     declares: "userId: string | null",
-    disposition: "guarded-unreachable:src/modules/mnemonics/nest/mnemonics-nest.controller.ts:120",
+    disposition: "guarded-unreachable:src/modules/mnemonics/nest/mnemonics-nest.controller.ts:121",
     evidence: "@UseGuards(RequireAuthGuard)",
   },
   {
     // Contract mirror of `MnemonicsService.getMnemonic`.
     declaresAt: "src/modules/mnemonics/types/mnemonics.ts:133",
     declares: "userId?: string",
-    disposition: "guest-safe-no-user-scope:src/modules/mnemonics/services/MnemonicsService.ts:55",
+    disposition: "guest-safe-no-user-scope:src/modules/mnemonics/services/MnemonicsService.ts:61",
     evidence: "if (userId) {",
   },
   {
-    declaresAt: "src/modules/mnemonics/services/MnemonicsService.ts:53",
+    declaresAt: "src/modules/mnemonics/services/MnemonicsService.ts:59",
     declares: "userId?: string",
-    disposition: "guest-safe-no-user-scope:src/modules/mnemonics/services/MnemonicsService.ts:55",
+    disposition: "guest-safe-no-user-scope:src/modules/mnemonics/services/MnemonicsService.ts:61",
     evidence: "if (userId) {",
   },
   {
-    declaresAt: "src/modules/readers/services/ReadersService.ts:71",
+    declaresAt: "src/modules/readers/services/ReadersService.ts:77",
     declares: "userId?: string",
     disposition:
       "guest-safe-no-user-scope:src/modules/readers/repositories/ReadersRepository.ts:21",
     evidence: "async findPassages(hskLevel?: number)",
   },
   {
-    declaresAt: "src/modules/readers/services/ReadersService.ts:90",
+    declaresAt: "src/modules/readers/services/ReadersService.ts:96",
     declares: "userId?: string",
-    disposition: "guest-safe-no-user-scope:src/modules/readers/services/ReadersService.ts:140",
+    disposition: "guest-safe-no-user-scope:src/modules/readers/services/ReadersService.ts:146",
     evidence: "const knownWordIds = userId ?",
   },
   {
@@ -440,6 +442,36 @@ const OPTIONAL_USER_ID_EXCLUSIONS: OptionalUserIdExclusion[] = [
     declares: "userId: string | null",
     reason:
       "`GateAttemptInput.userId` interface property — the orchestrator input record built by the tone-gate controller (`user:<id>` for a registered caller, `null` for a guest); it sits outside every parameter list, so no call site can supply or drop it",
+  },
+  {
+    at: "src/modules/ai/gateway/ai-gateway.types.ts:21",
+    declares: "userId?: string | null",
+    reason:
+      "`AICallContext.userId` interface property (Epic 34 / Story 34-4) — call-attribution context passed to `IAIGateway.generate`; it is not a guest-reachable route parameter and never gates a read",
+  },
+  {
+    at: "src/modules/ai/types/ai-call-log.ts:39",
+    declares: "userId?: string | null",
+    reason:
+      "`AICallLogEntry.userId` interface property (Epic 34 / Story 34-3) — write-path ledger entry shape, not a call-facing parameter",
+  },
+  {
+    at: "src/modules/ai/types/ai-usage.ts:13",
+    declares: "userId?: string | null",
+    reason:
+      "`AIUsageContext.userId` interface property (Epic 34 / Story 34-7) — TTS quota/ledger attribution context passed to `AudioSynthesizer.synthesizeToPath`; not a guest-reachable read parameter and never gates a Prisma query",
+  },
+  {
+    at: "src/modules/audio/services/AudioSynthesizer.ts:67",
+    declares: "userId: string | null",
+    reason:
+      "`TtsOwner.userId` interface property (Epic 34 / Story 34-7) — internal ledger-attribution record built by `consumeTtsQuota` (resolved owner), not a call-facing parameter and never read into a Prisma query",
+  },
+  {
+    at: "src/modules/ai/types/ai-call-log.ts:63",
+    declares: "userId: string | null",
+    reason:
+      "`AICallLogRecord.userId` interface property (Epic 34 / Story 34-3) — parsed ledger row shape returned by the write path, not a parameter",
   },
 ];
 

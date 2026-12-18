@@ -10,6 +10,7 @@
  */
 
 import { describe, it, expect, beforeEach, vi } from "vitest";
+import { HttpException } from "@nestjs/common";
 
 vi.mock("../../../shared/utils/logger", () => ({
   createLogger: vi.fn(() => ({
@@ -198,6 +199,50 @@ describe("ReadersAudioService", () => {
       const result = await service.getPassageAudio(passage);
 
       expect(result.audioUrls[0]).toEqual({ url: "", source: "failed" });
+    });
+
+    it("threads the AI usage context into every sentence synthesis (Story 34-7)", async () => {
+      const passage = makePassage([
+        { index: 0, text: "你好。" },
+        { index: 1, text: "世界。" },
+      ]);
+      const usage = {
+        userId: null,
+        guestKey: "a1b2c3d4e5f60718",
+        idempotencyKey: "req-passage-1",
+      };
+      mockAudioService.synthesizeToPath.mockResolvedValue({
+        audioUrl: "https://tts.example.com/audio.mp3",
+        cached: false,
+      });
+
+      await service.getPassageAudio(passage, usage);
+
+      expect(mockAudioService.synthesizeToPath).toHaveBeenCalledWith(
+        "你好。",
+        "tts/6mockedhash/0.mp3",
+        undefined,
+        usage,
+      );
+      expect(mockAudioService.synthesizeToPath).toHaveBeenCalledWith(
+        "世界。",
+        "tts/6mockedhash/1.mp3",
+        undefined,
+        usage,
+      );
+    });
+
+    it("surfaces a 429 quota HttpException to the controller instead of masking it as failed", async () => {
+      const passage = makePassage([{ index: 0, text: "你好。" }]);
+      const denial = new HttpException(
+        { code: "QUOTA_EXHAUSTED", reason: "tts_quota_exhausted" },
+        429,
+      );
+      mockAudioService.synthesizeToPath.mockRejectedValue(denial);
+
+      const error = await service.getPassageAudio(passage).catch((err: unknown) => err);
+
+      expect(error).toBe(denial);
     });
   });
 });

@@ -23,6 +23,7 @@ export default defineConfig({
       "prisma/__tests__/**/*.test.ts",
       "src/nest/**/__tests__/**/*.test.ts",
       "src/modules/**/__tests__/**/*.test.ts",
+      "src/prompts/**/__tests__/**/*.test.ts",
       "src/shared/infrastructure/**/__tests__/**/*.test.ts",
       "src/shared/**/__tests__/**/*.test.ts",
     ],
