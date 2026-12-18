@@ -6,11 +6,12 @@ info:
     Production backend API for Mandarin vocabulary learning and AI-powered
     conversation generation. All endpoints are versioned under /api/v1.
 
-    This reference documents the full NestJS 11 route surface: 64 route paths
-    across the 21 backend modules (activity, ai, audio, auth, characters,
+    This reference documents the full NestJS 11 route surface: 65 route paths
+    across the 22 backend modules (activity, ai, audio, auth, characters,
     chengyu, foundations, goal-router, grammar, health, mnemonics,
     observability, phonetic-clusters, progression, quiz, radicals, readers,
-    review, speech-scoring, tone-gate, words — pinyin lives under foundations).
+    review, speech-scoring, study, tone-gate, words — pinyin lives under
+    foundations).
 
     Authentication model (per route):
       - Public — no auth required (static reference data, health, client-error
@@ -73,6 +74,8 @@ tags:
     description: Speaking practice scoring seam (A1 shadowing, A2 read-aloud)
   - name: Goal Router
     description: Goal-based track decision (validated and recomputed server-side)
+  - name: Study
+    description: Track-specific daily study queue composition
 
 components:
   securitySchemes:
@@ -1094,6 +1097,190 @@ components:
         - totals
         - alerts
         - outcomes
+
+    StudySkillMode:
+      type: string
+      description: The three closed study skill-mode bands (values stay snake_case).
+      enum:
+        - listening_speaking
+        - reading_recognition
+        - writing
+
+    StudyBandBounds:
+      type: object
+      description: Inclusive share bounds for one band (as a fraction of the queue).
+      properties:
+        min:
+          type: number
+          example: 0.4
+        max:
+          type: number
+          example: 0.5
+      required:
+        - min
+        - max
+
+    StudyQueueBand:
+      type: object
+      description: |
+        One band's allocated share of a `standard_hsk` queue. `ratio` is
+        `count / total`; `inBounds` is the integer check against
+        `STUDY_BAND_BOUNDS` (partial bands are always `false`).
+      properties:
+        skillMode:
+          $ref: "#/components/schemas/StudySkillMode"
+        count:
+          type: integer
+          minimum: 0
+        ratio:
+          type: number
+        inBounds:
+          type: boolean
+      required:
+        - skillMode
+        - count
+        - ratio
+        - inBounds
+
+    FormulaicChunkFrame:
+      type: object
+      description: Curated formulaic chunk frame attached to a `chunk_frame` item.
+      properties:
+        frame:
+          type: string
+        pinyin:
+          type: string
+        gloss:
+          type: string
+      required:
+        - frame
+        - pinyin
+        - gloss
+
+    StudyQueueItem:
+      type: object
+      properties:
+        key:
+          type: string
+          description: "`${itemType}:${itemId}` (or `:${skillDimension}` when dimensioned)"
+        itemType:
+          type: string
+          description: "`SRS_ITEM_TYPES` member | `character` | `grammar`"
+        itemId:
+          type: string
+        skillDimension:
+          type: string
+          nullable: true
+          enum:
+            - audio_spoken
+            - digital_recognition
+            - handwriting
+            - grammar_usage
+        skillMode:
+          $ref: "#/components/schemas/StudySkillMode"
+        kind:
+          type: string
+          enum:
+            - word_recognition
+            - word_production
+            - audio_intro
+            - chunk_frame
+            - grammar_pattern
+            - writing_subset_character
+            - radical_char
+        hskLevel:
+          type: integer
+          nullable: true
+        front:
+          type: string
+        back:
+          type: string
+        pinyin:
+          type: string
+          nullable: true
+        meaning:
+          type: string
+          nullable: true
+        chunkFrame:
+          $ref: "#/components/schemas/FormulaicChunkFrame"
+        interleaveGroup:
+          type: string
+          nullable: true
+      required:
+        - key
+        - itemType
+        - itemId
+        - skillDimension
+        - skillMode
+        - kind
+        - hskLevel
+        - front
+        - back
+
+    StudyQueueBlock:
+      type: object
+      properties:
+        skillMode:
+          $ref: "#/components/schemas/StudySkillMode"
+        lane:
+          type: string
+          enum:
+            - review
+            - quiz
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/StudyQueueItem"
+      required:
+        - skillMode
+        - lane
+        - items
+
+    StudyQueueResponse:
+      type: object
+      description: |
+        The guarded study queue response. `standard_hsk` returns three banded
+        blocks (45 % / 42.5 % / 12.5 % midpoint anchors, largest-remainder
+        rounding) with `degraded: true` when a band is short or the band
+        invariant cannot be honoured. `fast_casual` and `null`/guest return
+        empty `bands`/`blocks` with `degraded: false`.
+      properties:
+        activeTrack:
+          type: string
+          nullable: true
+          enum:
+            - fast_casual
+            - standard_hsk
+        skillWeights:
+          type: object
+          additionalProperties: false
+          properties:
+            listening_speaking:
+              $ref: "#/components/schemas/StudyBandBounds"
+            reading_recognition:
+              $ref: "#/components/schemas/StudyBandBounds"
+            writing:
+              $ref: "#/components/schemas/StudyBandBounds"
+          required:
+            - listening_speaking
+            - reading_recognition
+            - writing
+        bands:
+          type: array
+          items:
+            $ref: "#/components/schemas/StudyQueueBand"
+        blocks:
+          type: array
+          items:
+            $ref: "#/components/schemas/StudyQueueBlock"
+        degraded:
+          type: boolean
+      required:
+        - activeTrack
+        - skillWeights
+        - bands
+        - blocks
+        - degraded
 
 paths:
   # ══════════════════════════════════════════════════════════════════
@@ -4296,6 +4483,60 @@ paths:
                 $ref: "#/components/schemas/ErrorEnvelope"
         "500":
           description: Failed to update learner track (UPDATE_FAILED)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /v1/study/queue:
+    get:
+      summary: Compose the learner's daily study queue
+      tags:
+        - Study
+      description: |
+        Guarded track-specific study queue (`OptionalAuthGuard,
+        RequireToneGateGuard`). Registered learners must have
+        `PhaseGate.toneGatePassed === true`; guests must present the
+        server-signed HttpOnly `toneGateToken` cookie — otherwise 403
+        `TONE_GATE_REQUIRED`. For `standard_hsk` the composer allocates the
+        three study bands at their midpoint anchors (45 % / 42.5 % / 12.5 %)
+        with largest-remainder integer rounding, spills shortages in band order
+        (`listening_speaking → reading_recognition → writing`) and sets
+        `degraded: true` when a band is short or the band invariant cannot be
+        honoured. `fast_casual` and `null`/guest return empty `bands`/`blocks`
+        with `degraded: false`. `limit` defaults to 20 and must be an integer
+        in 10–50.
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          description: Number of queue items to compose (integer 10–50, default 20)
+          schema:
+            type: integer
+            minimum: 10
+            maximum: 50
+            default: 20
+      responses:
+        "200":
+          description: The composed study queue
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudyQueueResponse"
+        "400":
+          description: Invalid limit (VALIDATION_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "403":
+          description: Tone gate not passed (TONE_GATE_REQUIRED)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "500":
+          description: Failed to load study queue (LOAD_FAILED)
           content:
             application/json:
               schema:

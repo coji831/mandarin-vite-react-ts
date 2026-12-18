@@ -1,0 +1,119 @@
+/**
+ * @file apps/backend/src/modules/study/types/index.ts
+ * @description Shared types and seams for the study module (Epic 35 / Story 35-5).
+ *
+ * The wire shape is the shared `StudyQueueResponse` contract from
+ * `@mandarin/shared-types` — this module never redefines it. Internally the
+ * composer consumes a `StudyCandidateProvider` seam so candidate rules
+ * (recognition reachability, writing-subset filter, grammar ordering, PS-02,
+ * interleaving, chunk frames) can grow behind it without changing the route or
+ * the band allocator.
+ */
+import type {
+  FormulaicChunkFrame,
+  LearningTrack,
+  SkillDimension,
+  StudyQueueBand,
+  StudyQueueBlock,
+  StudyQueueItem,
+  StudyQueueItemKind,
+  StudyQueueResponse,
+  StudySkillMode,
+} from "@mandarin/shared-types";
+
+/** Registered caller identity. Guests are represented by `null`. */
+export interface StudyQueueIdentity {
+  userId: string;
+}
+
+/** Input to the queue composer. `track` is the raw `PhaseGate.track`. */
+export interface StudyQueueRequest {
+  identity: StudyQueueIdentity | null;
+  track: string | null;
+  phase1Passed: boolean;
+  limit: number;
+}
+
+/**
+ * One band-fillable candidate. The composer assigns `skillMode` from the band
+ * the candidate was returned in and derives the dimensioned `key`.
+ */
+export interface StudyCandidate {
+  itemType: string;
+  itemId: string;
+  skillDimension: SkillDimension | null;
+  hskLevel: number | null;
+  kind: StudyQueueItemKind;
+  front: string;
+  back: string;
+  pinyin?: string | null;
+  meaning?: string | null;
+  chunkFrame?: FormulaicChunkFrame;
+  interleaveGroup?: string | null;
+}
+
+/** Candidate pools keyed by the three closed study skill modes. */
+export interface StudyBandCandidates {
+  listening_speaking: StudyCandidate[];
+  reading_recognition: StudyCandidate[];
+  writing: StudyCandidate[];
+}
+
+/**
+ * Learner context handed to the candidate provider (only registered callers).
+ * `limit` is intentionally NOT part of this seam: the band allocator applies
+ * the queue limit, while the provider must expose the full candidate pools so
+ * reachability (AC3) is independent of the requested queue size.
+ */
+export interface StudyCandidateContext {
+  identity: StudyQueueIdentity;
+  phase1Passed: boolean;
+}
+
+/**
+ * Candidate source seam the composer depends on. Story 35-5 ships the simple
+ * HSK 1–2 word + character source; later candidate rules extend its
+ * implementation without touching the composer's allocation logic.
+ */
+export interface StudyCandidateProvider {
+  loadCandidates(context: StudyCandidateContext): Promise<StudyBandCandidates>;
+}
+
+/** DI token for the candidate provider seam. */
+export const STUDY_CANDIDATE_PROVIDER = "STUDY_CANDIDATE_PROVIDER" as const;
+
+/** The learner's PhaseGate fields the composer reads. */
+export interface StudyLearnerProfile {
+  track: string | null;
+  phase1Passed: boolean;
+}
+
+/** Word projection the simple candidate source needs. */
+export interface StudyWordRow {
+  id: string;
+  simplified: string | null;
+  pinyin: string | null;
+  meaning: string | null;
+  hskLevel: number | null;
+}
+
+/** Character projection for the writing band. */
+export interface StudyCharacterRow {
+  id: string;
+  glyph: string;
+  definition: string | null;
+  hskLevel: number | null;
+  readings: unknown;
+}
+
+export type {
+  FormulaicChunkFrame,
+  LearningTrack,
+  SkillDimension,
+  StudyQueueBand,
+  StudyQueueBlock,
+  StudyQueueItem,
+  StudyQueueItemKind,
+  StudyQueueResponse,
+  StudySkillMode,
+};

@@ -1,13 +1,13 @@
 ---
 purpose: "Story 35-5 — new modules/study module, guarded GET /v1/study/queue, band allocator + anti-grind rebalancer, closed tracks, band property test"
-status: planned
+status: completed
 last-verified: 2026-12-18
 type: story
 ---
 
 # Story 35-5: Study-Queue Composer Core — Route, Guard, Bands, Closed Tracks, Anti-Grind
 
-**Status:** planned
+**Status:** completed
 
 ## Requirement
 
@@ -20,19 +20,19 @@ no production route (P6, P13; D4, D5).
 
 ### Acceptance criteria
 
-- [ ] New backend module `apps/backend/src/modules/study/`; `GET /v1/study/queue?limit=` wired with
+- [x] New backend module `apps/backend/src/modules/study/`; `GET /v1/study/queue?limit=` wired with
       `@UseGuards(OptionalAuthGuard, RequireToneGateGuard)`, `ROUTE_PATTERNS.studyQueue`, OpenAPI path + parity test; route-matrix queue-half test (unpassed → 403 `TONE_GATE_REQUIRED`, fixture pass
       → 200, guest ±token). _Verify: route-matrix test._
-- [ ] `limit` default 20, range 10–50, else 400 `VALIDATION_ERROR`; `LOAD_FAILED` 500 envelope.
+- [x] `limit` default 20, range 10–50, else 400 `VALIDATION_ERROR`; `LOAD_FAILED` 500 envelope.
       _Verify: validator tests._
-- [ ] Midpoint allocation (45 % / 42.5 % / 12.5 %) with largest-remainder integer rounding; a short
+- [x] Midpoint allocation (45 % / 42.5 % / 12.5 %) with largest-remainder integer rounding; a short
       band spills in band order (`listening_speaking → reading_recognition → writing`) with
       `degraded: true`; a 100 %-recognition request is rebalanced when bands are available (AC5).
       _Verify: unit tests._
-- [ ] `fast_casual` → `activeTrack: "fast_casual"`, empty `bands`/`blocks`, `degraded: false`;
+- [x] `fast_casual` → `activeTrack: "fast_casual"`, empty `bands`/`blocks`, `degraded: false`;
       `track: null` and guest-with-token → `activeTrack: null`, empty; one `switch (track)` (AC6).
       _Verify: unit tests._
-- [ ] Property test over generated learner states: simulated week, every non-degraded queue in bands
+- [x] Property test over generated learner states: simulated week, every non-degraded queue in bands
       (AC1). _Verify: seeded PRNG, 7 compose calls per week, integer bound comparison, `degraded`
       asserted explicitly._
 
@@ -48,14 +48,31 @@ no production route (P6, P13; D4, D5).
 
 ## Verification
 
-| Command                                           | Result                    |
-| ------------------------------------------------- | ------------------------- |
-| `npm run typecheck --workspace=@mandarin/backend` | pending — filled at close |
-| `npm test` (changed)                              | pending — filled at close |
-| `npm run check:module-boundaries`                 | pending — filled at close |
-| `npm run format:check:changed`                    | pending — filled at close |
+| Command                                                 | Result                                                                                                                                                |
+| ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run typecheck --workspace=@mandarin/backend`       | Pass — `tsc --noEmit`, 0 errors                                                                                                                       |
+| `npm run typecheck`                                     | Pass — backend + shared-utils, 0 errors                                                                                                               |
+| `npm test` (changed)                                    | Pass — backend 12 files / 83 tests (study + updated parity/coverage); shared-constants 9 / 73; shared-utils 3 / 82; frontend no changed tests         |
+| `npm run test:full --workspace=@mandarin/backend`       | Pass — 177 files / 1827 tests                                                                                                                         |
+| `cd apps/backend && npx vitest run src/modules/study …` | Pass — study module (unit, composer, allocator, property, HTTP route matrix, module DI, OpenAPI), optional-auth coverage + goal-router parity 12 / 83 |
+| `npm run lint`                                          | Pass — 0 errors (30 pre-existing frontend warnings)                                                                                                   |
+| `npm run build`                                         | Pass — all workspaces build (backend `tsc` + openapi copy, frontend `tsc -b && vite build`)                                                           |
+| `npm run check:module-boundaries`                       | Pass — shared never imports features/modules; naming guard clean                                                                                      |
+| `npm run format:check:changed`                          | Pass — all changed files formatted                                                                                                                    |
+| `npm run check:doc-links`                               | Pass — no broken doc links                                                                                                                            |
 
 ## Status
 
-- Commits: —
-- Not done / limitations: route + allocator only; candidate selection lands in 35-6/35-7.
+- Commits: `feat(story-35-5): add guarded banded study queue route and composer` — new
+  `apps/backend/src/modules/study/` (types, `StudyQueueRepository`,
+  `StudyQueueCandidateProvider` seam, `StudyQueueComposer` closed-track switch, `band-allocator`
+  with AC5 rebalance, `StudyQueueService`, `StudyNestController` + `StudyModule`), registered in
+  `app.module.ts`; OpenAPI `/v1/study/queue` path + `StudyQueue*`/`FormulaicChunkFrame` schemas
+  (65 paths / 22 modules header); goal-router parity + optional-auth coverage inventories updated;
+  tests for limit validation, allocation rounding, spill/degraded, AC5 rebalance, AC6 closure,
+  route-matrix queue half, module DI, repository/provider mapping and the seeded AC1 property test.
+- Not done / limitations: route + allocator only — full recognition reachability, strict
+  writing-subset query and grammar ordering land in 35-6; PS-02 suppression, confusable
+  interleaving and chunk frames land in 35-7. Integer band bounds are mathematically infeasible at
+  queue sizes 11–13, so those sizes report `degraded: true` with the offending bands `inBounds:
+false` rather than silently violating the invariant.
