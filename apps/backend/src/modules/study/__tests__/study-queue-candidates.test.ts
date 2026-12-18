@@ -205,9 +205,12 @@ vi.mock("../../../shared/infrastructure/database/client.js", () => ({
       }),
     },
     srsCardState: { findMany: vi.fn(async () => []) },
+    phoneticClusterMember: { findMany: vi.fn(async () => []) },
+    characterReading: { findMany: vi.fn(async () => []) },
   },
 }));
 
+const { prisma } = await import("../../../shared/infrastructure/database/client.js");
 const { StudyQueueRepository } = await import("../repositories/StudyQueueRepository.js");
 const { StudyQueueCandidateProvider } = await import("../services/StudyQueueCandidateProvider.js");
 const { StudyQueueComposer } = await import("../services/StudyQueueComposer.js");
@@ -220,6 +223,9 @@ describe("study queue candidate seam (Epic 35 / Story 35-6)", () => {
   let composer: InstanceType<typeof StudyQueueComposer>;
 
   beforeEach(() => {
+    vi.mocked(prisma.srsCardState.findMany).mockResolvedValue([] as never);
+    vi.mocked(prisma.phoneticClusterMember.findMany).mockResolvedValue([] as never);
+    vi.mocked(prisma.characterReading.findMany).mockResolvedValue([] as never);
     repository = new StudyQueueRepository();
     provider = new StudyQueueCandidateProvider(repository);
     composer = new StudyQueueComposer(provider);
@@ -293,5 +299,57 @@ describe("study queue candidate seam (Epic 35 / Story 35-6)", () => {
     expect(grammarItems.map((item) => item.hskLevel)).toEqual([1, 1, 2]);
     expect(grammarItems.some((item) => item.itemId === "gr_l3")).toBe(false);
     expect(grammarItems.every((item) => item.skillDimension === null)).toBe(true);
+  });
+
+  it("suppresses audio_intro for a mastered audio_spoken word but keeps production eligible (AC10)", async () => {
+    vi.mocked(prisma.srsCardState.findMany).mockResolvedValue([
+      {
+        itemType: "word",
+        itemId: "w_anchor",
+        skillDimension: "audio_spoken",
+        studyCount: 4,
+        stabilityDays: 21,
+        productionSuccessCount: 3,
+        productionSessionCount: 2,
+      },
+    ] as never);
+
+    const response = await composer.compose({
+      identity: REGISTERED,
+      track: LEARNING_TRACKS.STANDARD_HSK,
+      phase1Passed: false,
+      limit: 20,
+    });
+
+    const listening = response.blocks.find((block) => block.skillMode === "listening_speaking");
+    const anchored = listening?.items.filter((item) => item.itemId === "w_anchor") ?? [];
+    expect(anchored).toHaveLength(1);
+    expect(anchored[0].kind).toBe("word_production");
+    expect(
+      listening?.items.some((item) => item.itemId === "w_anchor" && item.kind === "audio_intro"),
+    ).toBe(false);
+    // Non-mastered words are served as beginner audio drills.
+    expect(listening?.items.some((item) => item.kind === "audio_intro")).toBe(true);
+    expect(listening?.items.some((item) => item.kind === "chunk_frame")).toBe(true);
+  });
+
+  it("emits chunk frames in the listening/speaking band for a band of ≥ 3 (AC12)", async () => {
+    const response = await composer.compose({
+      identity: REGISTERED,
+      track: LEARNING_TRACKS.STANDARD_HSK,
+      phase1Passed: false,
+      limit: 20,
+    });
+
+    const listeningBand = response.bands.find((band) => band.skillMode === "listening_speaking");
+    const listening = response.blocks.find((block) => block.skillMode === "listening_speaking");
+    const chunkItems = listening?.items.filter((item) => item.kind === "chunk_frame") ?? [];
+
+    // Writing pool has 1 candidate → 1 seat spills into listening: 10/9/1.
+    expect(listeningBand?.count).toBe(10);
+    expect(listening?.items).toHaveLength(10);
+    expect(chunkItems).toHaveLength(2);
+    expect(chunkItems.every((item) => item.chunkFrame !== undefined)).toBe(true);
+    expect(chunkItems.every((item) => item.skillMode === "listening_speaking")).toBe(true);
   });
 });
