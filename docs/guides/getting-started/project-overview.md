@@ -1,13 +1,13 @@
 ---
 purpose: "High-level overview of the monorepo structure, tech stack, and development workflow"
 status: active
-last-verified: 2026-12-15
+last-verified: 2026-12-18
 type: guide
 ---
 
 # Project Overview
 
-**Last Updated:** December 15, 2026
+**Last Updated:** December 18, 2026
 **Purpose:** High-level overview of the monorepo structure, tech stack, and development workflow
 **Audience:** New developers joining the project
 
@@ -35,7 +35,7 @@ mandarin-vite-react-ts/
 ├── apps/
 │   ├── frontend/          # React + Vite SPA (port 5173)
 │   │   ├── src/
-│   │   │   ├── features/  # Feature modules (auth, character-hub, chengyu, dashboard, foundations, goal-router, grammar, lexical-hub, library, phonetic-clusters, progress, quiz, radicals, readers, review, word-hub)
+│   │   │   ├── features/  # Feature modules (auth, character-hub, chengyu, dashboard, foundations, goal-router, grammar, lexical-hub, library, phonetic-clusters, progress, quiz, radicals, readers, review, speaking, tone-gate, word-hub)
 │   │   │   ├── shared/
 │   │   │   │   ├── components/  # Shared UI components
 │   │   │   │   ├── hooks/       # Shared custom hooks
@@ -48,7 +48,7 @@ mandarin-vite-react-ts/
 │   └── backend/           # NestJS 11 API server (port 3001)
 │       ├── src/
 │       │   ├── nest/      # NestJS shell — bootstrap, app.module, guards, filters (production entry)
-│       │   ├── modules/   # Business modules (audio, auth, characters, chengyu, foundations, goal-router, grammar, health, mnemonics, phonetic-clusters, progression, quiz, radicals, readers, review, tone-gate, words)
+│       │   ├── modules/   # Business modules (activity, ai, audio, auth, characters, chengyu, foundations, goal-router, grammar, health, mnemonics, observability, phonetic-clusters, progression, quiz, radicals, readers, review, speech-scoring, tone-gate, words)
 │       │   └── shared/    # Cross-cutting: infrastructure, middleware, config, utils
 │       └── prisma/        # Schema, migrations, seeds
 ├── packages/

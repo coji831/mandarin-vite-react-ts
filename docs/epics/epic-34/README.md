@@ -1,14 +1,15 @@
 ---
 purpose: "Epic 34 pack — AI Gateway, Observability & Cost Governance: goal, scope, seam contracts, story table with the 50% pause point, acceptance criteria, decisions, deferrals, edge cases, verification-at-close placeholder"
-status: planned
+status: completed
 last-verified: 2026-12-18
 type: planning
 ---
 
 # Epic 34: AI Gateway, Observability & Cost Governance
 
-**Status:** planned — 12 stories (34-1 … 34-12); **50 % pause point after story 34-6** (story index 6
-of 12)
+**Status:** completed — closed 2026-12-18 on 34-1–34-12 (evidence:
+[verification-artifact-34-12.md](verification-artifact-34-12.md)); the 50 % pause point sat after
+story 34-6 (story index 6 of 12)
 
 **Binding text:** [`docs/planning/epics/epic-34.md`](../../planning/epics/epic-34.md) (wins on conflict;
 its BR pre-answers and the owner-only defaults — the positional 5/3/1/1 mapping and the 80 % / 2×
@@ -369,27 +370,30 @@ One commit per story; scope token `story-34-M` (`feat(story-34-M): …`, docs-on
 | 34-5  | `QuotaService` (`IAIQuota`) — guest demo meters, user budget check, idempotency memo, breaker read, guest identity                                                                                | completed | —      |
 | 34-6  | Rewire the three existing seams (mnemonics, quiz feedback, passage generation) + remove the readers local daily cap                                                                               | completed | —      |
 | ⏸     | **50 % pause point — story index 6 of 12 (after 34-6)** — demo: every AI call through `IAIGateway`, logged with tokens/cost/fallback, per-user budget enforced, second feature sees first's spend | —         | —      |
-| 34-7  | TTS generated-audio quota + logging on cache miss (cache hits free)                                                                                                                               | planned   | —      |
-| 34-8  | Guest-spend circuit breaker — $10/day → `guest-ai-cache-only` rest of the UTC day                                                                                                                 | planned   | —      |
-| 34-9  | Outcome linkage + committed golden-set fixtures + RAG-1 hit-rate / redirect-share                                                                                                                 | planned   | —      |
-| 34-10 | Cost-per-feature metric + AI-cost alerts + `GET /api/v1/ai/cost` (`MetricsTokenGuard`, OpenAPI)                                                                                                   | planned   | —      |
-| 34-11 | `AICallLog` retention — partition ensure, 6-month payload scrub, 24-month drop, guarded daily timer                                                                                               | planned   | —      |
-| 34-12 | Verification artifact & close                                                                                                                                                                     | planned   | —      |
+| 34-7  | TTS generated-audio quota + logging on cache miss (cache hits free)                                                                                                                               | completed | —      |
+| 34-8  | Guest-spend circuit breaker — $10/day → `guest-ai-cache-only` rest of the UTC day                                                                                                                 | completed | —      |
+| 34-9  | Outcome linkage + committed golden-set fixtures + RAG-1 hit-rate / redirect-share                                                                                                                 | completed | —      |
+| 34-10 | Cost-per-feature metric + AI-cost alerts + `GET /api/v1/ai/cost` (`MetricsTokenGuard`, OpenAPI)                                                                                                   | completed | —      |
+| 34-11 | `AICallLog` retention — partition ensure, 6-month payload scrub, 24-month drop, guarded daily timer                                                                                               | completed | —      |
+| 34-12 | Verification artifact & close                                                                                                                                                                     | completed | —      |
 
-34-1 … 34-6 are landed (`completed`); the Commit column stays `—` per the Epic 33 close-record style.
-Paused at the 50 % pause point after 34-6; 34-7 … 34-12 not started (`planned`).
+34-1 … 34-12 are landed (`completed`); the Commit column stays `—` per the Epic 33 close-record style
+(the SHAs are derived from git by `npm run epic:close`).
 
 ## Acceptance criteria
 
-- [ ] **AC1** BE: all AI generation routes route through `IAIGateway`; a provider-fallback path is
+Evidence for every AC: [verification-artifact-34-12.md](verification-artifact-34-12.md) (measured
+2026-12-18 on branch `epic-34-ai-gateway-observability` at the pre-close story HEAD).
+
+- [x] **AC1** BE: all AI generation routes route through `IAIGateway`; a provider-fallback path is
       integration-tested (mock primary fail → fallback). _Verify: 34-4 (gateway routing/fallback with
       fake providers), 34-6 (three seams on the gateway; test asserts they no longer reference
       `GeminiService`)._
-- [ ] **AC2** BE: every AI call writes an `AICallLog` row (model/latency/tokens/schemaValid/fallback;
+- [x] **AC2** BE: every AI call writes an `AICallLog` row (model/latency/tokens/schemaValid/fallback;
       `usageMetadata` parsed — cost computable); no orphan calls. _Verify: 34-3 (writer row shape +
       counters), 34-4 (`usageMetadata` fixture incl. `thoughtsTokenCount` and absent; exactly one
       writer call per `generate`), 34-6, 34-7._
-- [ ] **AC3** BE: guest demo quotas in the quota table (AI generation 5/3/1/1, conversation 1
+- [x] **AC3** BE: guest demo quotas in the quota table (AI generation 5/3/1/1, conversation 1
       session ≤ 5 turns, TTS 2 generated-audio calls/day) are server-enforced — counters reject
       over-quota (integration test on the counter); the global guest-spend circuit breaker trips on
       its threshold (mock). **ASR row:** Epic 31 owns the ASR guest attempt budget
@@ -397,25 +401,25 @@ Paused at the 50 % pause point after 34-6; 34-7 … 34-12 not started (`planned`
       zero-token `asr` rows and no code emits `asr` in 34. _Verify: 34-5 (every reason code,
       bucket + sub-cap interaction, atomic counter test, idempotency replay), 34-7 (2/day, cache hit
       free), 34-8 (trip at threshold, cache-only rest of day, passive reset)._
-- [ ] **AC4** BE: the single `IAIQuota` contract (`packages/shared-types`) + one `AICallLog`-backed
+- [x] **AC4** BE: the single `IAIQuota` contract (`packages/shared-types`) + one `AICallLog`-backed
       per-user counter enforce the per-user daily generation budget across every AI generation
       feature (Explain in the 5/day bucket, mnemonics, quiz-feedback, passage-gen, Made-for-You) — a
       two-feature integration test proves the second feature sees the first's spend; no epic-local
       cap exists. **Explain / Made-for-You call sites:** epics 42 / 44; 34 ships the contract, the
       meters and the `explain: 5` / `made_for_you: 1` guest caps. _Verify: 34-1 (contract), 34-5,
       34-6 (`two-feature-budget.test.ts`; `MAX_DAILY_GENERATIONS` removed), 34-8._
-- [ ] **AC5** BE: `AICallLog` carries outcome linkage + the OI-4 two-tier retention (6-month full
+- [x] **AC5** BE: `AICallLog` carries outcome linkage + the OI-4 two-tier retention (6-month full
       payload → non-PII aggregates → 24-month hard-delete; monthly partitions + drop job) + no-PII
       validation; golden-set fixtures committed. **Live outcome rows:** epics 42/43 arrive later —
       built and tested on the committed fixtures. _Verify: 34-3 (strict writer schema, no-PII
       rejection, partitions + assertion test), 34-9 (`recordOutcome`, fixture-driven hit-rate /
       redirect-share), 34-11 (scrub, guarded drop, timer; scratch-DB evidence in 34-12)._
-- [ ] **AC6** BE: cost-per-feature metric + AI-cost alert thresholds consume `AICallLog` (moved from
+- [x] **AC6** BE: cost-per-feature metric + AI-cost alert thresholds consume `AICallLog` (moved from
       Epic 33 — S-02, 2026-12-16) and are exposed on 34's own cost surface (`ROUTE_PATTERNS.aiCost`,
       added in 34-1; 33's `/v1/metrics` is not modified). _Verify: 34-10 (`AICostService` per-surface
       totals, `AICostAlertService` transition-only, auth matrix 404/401/200, OpenAPI contract test
       `path key === ROUTE_PATTERNS.aiCost`)._
-- [ ] **Close:** Tier 1 + Tier 2 (backend type-check, `test:full`, backend-audit), verification
+- [x] **Close:** Tier 1 + Tier 2 (backend type-check, `test:full`, backend-audit), verification
       artifact with quota-table enforcement evidence, circuit-breaker test, the two-feature
       shared-counter test and the retention drop-job evidence; `npm run epic:close -- --check --epic 34` clean. _Verify: 34-12._
 
@@ -599,19 +603,106 @@ Paused at the 50 % pause point after 34-6; 34-7 … 34-12 not started (`planned`
 
 ## Verification (at close)
 
-Filled at 34-12 (`docs/epics/epic-34/verification-artifact-34-12.md`); measured on
-`epic-34-ai-gateway-observability`.
+Measured 2026-12-18 on `epic-34-ai-gateway-observability` at the pre-close story HEAD + the close
+commit — the full evidence tables are
+[`verification-artifact-34-12.md`](verification-artifact-34-12.md).
 
-| Gate   | Command                                           | Result                    |
-| ------ | ------------------------------------------------- | ------------------------- |
-| Tier 1 | `npm run format:check:changed`                    | pending — filled at 34-12 |
-| Tier 1 | `npm run lint`                                    | pending — filled at 34-12 |
-| Tier 1 | `npm run build`                                   | pending — filled at 34-12 |
-| Tier 1 | `npm test`                                        | pending — filled at 34-12 |
-| Tier 1 | `npm run check:commit-message`                    | pending — filled at 34-12 |
-| Tier 2 | `npm run test:full`                               | pending — filled at 34-12 |
-| Tier 2 | `npm run typecheck --workspace=@mandarin/backend` | pending — filled at 34-12 |
-| Tier 2 | `npm run check:module-boundaries`                 | pending — filled at 34-12 |
-| Tier 2 | Gate 12 — backend-audit                           | pending — filled at 34-12 |
-| Tier 2 | `npm run check:doc-links`                         | pending — filled at 34-12 |
-| Tier 2 | `npm run epic:close -- --check --epic 34`         | pending — filled at 34-12 |
+| Gate   | Command                                                                                        | Result                                                                                                                            |
+| ------ | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Tier 1 | `npm run format:check:changed`                                                                 | PASS (`151 file(s) changed vs 52355d3d, 145 checked, 6 skipped as ignored or unknown — every changed file is formatted`)          |
+| Tier 1 | `npm run lint`                                                                                 | PASS (exit 0 — backend clean; frontend 0 errors / 30 pre-existing warnings)                                                       |
+| Tier 1 | `npm run build`                                                                                | PASS (sweep — shared-utils tsc; backend tsc + openapi copy; frontend `tsc -b` + vite build, 2411 modules)                         |
+| Tier 1 | `npm test`                                                                                     | superseded by `npm run test:full` (sweep row 6)                                                                                   |
+| Tier 1 | `npm run check:commit-message`                                                                 | PASS (`12 checked · 0 finding(s) · 0 warning(s)` for the pack + 34-1…34-11; the close commit subject was re-checked after commit) |
+| Tier 2 | `npm run test:full`                                                                            | PASS (exit 0 — backend 163 files / 1672 tests; frontend 189 files / 1451 tests)                                                   |
+| Tier 2 | `npm run typecheck --workspace=@mandarin/backend`                                              | PASS (exit 0, `tsc --noEmit`)                                                                                                     |
+| Tier 2 | `npm run check:module-boundaries`                                                              | PASS (sweep — 0 violations, naming guard clean)                                                                                   |
+| Tier 2 | Gate 12 — backend-audit                                                                        | PASS with 1 MEDIUM residual risk + 2 LOW fixed in 34-7/34-10 (close notes below)                                                  |
+| Tier 2 | `npm run check:doc-links`                                                                      | PASS (`127 current · 127 baseline · 0 new · 0 stale · 771 scanned · ok`)                                                          |
+| Tier 2 | `npm run epic:close -- --check --epic 34`                                                      | PASS — 0 findings                                                                                                                 |
+| Tier 2 | `npm run check:solar-parity`                                                                   | PASS — `25/25` gate coverage · C ok · D ok                                                                                        |
+| Tier 2 | `npm run generate:system-map` → `npm run check:system-map`                                     | PASS after regeneration (`docs/README.md` + `docs/coverage.md` match sources; `backend/docs/design.md` 21/21 modules)             |
+| Tier 2 | `cd apps/backend && npx vitest run src/modules/ai`                                             | PASS — 24 files / 209 tests                                                                                                       |
+| Tier 2 | `cd apps/backend && npx vitest run src/modules/audio src/modules/readers`                      | PASS — 11 files / 114 tests                                                                                                       |
+| Tier 2 | `cd apps/backend && npx vitest run --config vitest.integration.config.ts tests/integration/ai` | PASS — 2 files / 3 tests, 0 skipped                                                                                               |
+| Tier 2 | `cd apps/backend && npx vitest run src/nest/guards/__tests__/optional-auth-coverage.test.ts`   | PASS — 1 file / 11 tests                                                                                                          |
+
+### Close notes — truth-check & surface table
+
+**Close criteria evidence:**
+
+- **Quota table enforced in code + tests:** the 5/3/1/1 guest bucket + per-feature sub-caps, the
+  1 session ≤ 5 turns conversation matrix and the 2/day TTS meter are the `AI_QUOTA_DEFAULTS` values
+  in `packages/shared-types/src/index.ts` and the `ai.quota.*` flag defaults; `quota.service.test.ts`
+  (22), `quota-counter.store.test.ts` (14), `AudioSynthesizer.tts-quota.test.ts` (8),
+  `tts-route.test.ts` (4), `quota-counter-atomicity.test.ts` (2 integration) — all green.
+- **Circuit breaker:** `ai-breaker.service.test.ts` (12) — trip at the $10 cap, idempotent trip,
+  one write per trip, passive UTC-midnight reset, far-future kill switch, DB-only / Redis-only
+  survival, registered calls never trip; 429 `AI_CACHE_ONLY` proven at the TTS route.
+- **Two-feature shared counter:** `tests/integration/ai/two-feature-budget.test.ts` (1) — a
+  mnemonics call's `aicall:` token write is seen by a passage consume; ran with the integration
+  config (3 tests across 2 files, 0 skipped).
+- **Retention drop job (scratch DB only):** `runRetention(2026-12-18T10:00:00Z)` scrubbed
+  `AICallLog_2026_05`, dropped `AICallLog_2024_11`, skipped the current/next partitions, second run
+  idempotent — recorded in [`story-34-11.md`](story-34-11.md), executed on the separate scratch
+  database (`scratch_epic34_retention`, dropped afterwards; shared dev DB untouched).
+
+**Residual risk (MEDIUM, adopted design — carried, not fixed):** guest quota is keyed on the
+unsigned client headers `X-Device-Id` / `X-Client-Fingerprint` (hashed with `req.ip` by
+`resolveAIGuestKey`), so a guest can rotate them into a fresh `guestquota:` bucket; and
+`POST /api/v1/tts` / the readers passage-audio POST carry no express-rate-limit fallback
+(`configure-app.ts` mounts limiters elsewhere only). Suggested mitigation outside Epic 34: an
+IP-keyed express limiter on those two routes, or a signed device cookie. Receiver: **Epic 48
+VER-03** (API rate-limit check) — receiver file not edited here (Epic 33 close precedent). The two
+LOW backend-audit drifts (stale `optional-auth-coverage.test.ts` ledger line; stale
+`ai.module.test.ts` header) were fixed in the epic and verified on the branch before close.
+
+**Carry-forward:** AI counter keys (`guestquota:`, `aicall:`, `guestspend:`, `guestbreaker:`,
+`quota:charge:`) are not env-scoped — a preview env shares the prod counters (R5, recorded in
+`docs/guides/operations/env-isolation.md`); the $10 cap / 100k–50k token budget / `ai.cost.rates`
+are planning defaults to recalibrate at the first post-34 costing pass (OI-5); the README Deferrals
+section remains the list of receivers (42/43/44/46, satellite `rag-mandarin-search`, 31, 48,
+`not v1`).
+
+**Surface table (re-opened by name):**
+
+- `docs/architecture.md` — module list `20` → `21` with `ai` added; the stale frontend-pattern
+  bullets (Split Context / Reducer Composition / `itemsById`) replaced with the measured Zustand +
+  `AuthContext` shape (no `useReducer` in `src/`); dates bumped. Verified current.
+- `README.md` — state line is Zustand (unchanged); Useful Commands diffed against `package.json`
+  (all present); no module/feature count asserted. Verified current.
+- `apps/backend/README.md` — endpoint table is a selected subset; added the `GET /api/v1/ai/cost`
+  row and the guest TTS quota note on `POST /api/v1/tts`; every named route exists in
+  `ROUTE_PATTERNS`. Verified current.
+- `apps/frontend/README.md` — no frontend change in Epic 34 (`UI: none`). Verified current.
+- `docs/knowledge-base/` — re-opened; no new article (Epic 32/33 precedent: no >3h-struggle
+  extract; the practice lives in the pack + guides). Verified current.
+- `docs/guides/` — `getting-started/environment-setup.md` gained the three Epic 34 env vars
+  (`GEMINI_QUALITY_MODEL`, `AI_COST_ALERT_INTERVAL_MS`, `AI_CALL_RETENTION_INTERVAL_MS`) in both
+  tables and the `/api/v1/ai/cost` note on `METRICS_TOKEN`; `getting-started/project-overview.md`,
+  `setup/backend-development.md` (modules 17 → 21) and `conventions/frontend.md` (features 16 → 18)
+  re-derived from `apps/backend/src/modules/` and `apps/frontend/src/features/`;
+  `operations/env-isolation.md` gained the AI env row. Verified current.
+- `apps/backend/docs/design.md` — `covers:` + module tree gained `ai`; "20 self-contained modules"
+  and "wires the 20 feature modules" → 21; dates bumped. `docs/api/env.md` gained
+  `GEMINI_QUALITY_MODEL`; `docs/api/README.md` already reads 21 modules / 64 routes (34-10).
+  Verified current.
+- `docs/coverage.md` + `docs/README.md` — regenerated from the leaves by `npm run generate:system-map`.
+- Epic + story docs — closed: this README, `story-34-1.md` … `story-34-12.md` all `completed` with
+  ticked ACs; `story-34-11.md` retention test count re-measured 14 → 13; planning epic
+  `epic-status: completed` + close banner; `epics-25-49.md` row 34 completed + dated.
+- `.github/` — no rule changed in Epic 34 (diff `52355d3d..HEAD` touches no `.github/` path).
+  Verified current.
+
+**Open-item notes:**
+
+- **(a) Business-model lines not edited (out of the doc-truth surface table):**
+  `docs/business/business-model.md` still says the AI quota / breaker are "(epic-34 scope —
+  planned)" and that the breaker figure is "set once real costing data exists (post-epic-34)" — the
+  shipped default is `$10/day` in the flag store. Flagged for the business-doc owner; not edited
+  from a close commit.
+- **(b) Operations guides mention `/api/v1/metrics` only:** `operations/caching-patterns.md` and
+  `operations/deployment.md` do not describe `GET /api/v1/ai/cost` yet (the API reference,
+  OpenAPI and env guides do). A docs follow-up, not a gate failure.
+- **(c) `docs/guides/conventions/state-management.md` / `setup/frontend-development.md`:** still
+  describe the retired Context/reducer layout (flagged at the Epic 33 close, unchanged here).
