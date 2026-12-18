@@ -187,5 +187,37 @@ describe("ReviewRepository — P0-1 cross-tenant leak stopgap (Story 24-1 + 24-1
       });
       expect(prisma.srsCardState.update).not.toHaveBeenCalled();
     });
+
+    it("writes the mastery columns on the upsert update and create (Story 35-2)", async () => {
+      const lastProductionAt = new Date("2026-12-01T12:00:00.000Z");
+      vi.mocked(prisma.srsCardState.upsert).mockResolvedValue({} as never);
+
+      await repository.upsert(
+        "user123",
+        "word",
+        "w_00001",
+        {
+          studyCount: 1,
+          correctCount: 1,
+          intervalDays: 2,
+          source: "due",
+          stabilityDays: 2,
+          productionSuccessCount: 1,
+          productionSessionCount: 1,
+          lastProductionAt,
+        },
+        "audio_spoken",
+      );
+
+      const call = vi.mocked(prisma.srsCardState.upsert).mock.calls[0][0];
+      const masteryFields = {
+        stabilityDays: 2,
+        productionSuccessCount: 1,
+        productionSessionCount: 1,
+        lastProductionAt,
+      };
+      expect(call.update).toEqual(expect.objectContaining(masteryFields));
+      expect(call.create).toEqual(expect.objectContaining(masteryFields));
+    });
   });
 });

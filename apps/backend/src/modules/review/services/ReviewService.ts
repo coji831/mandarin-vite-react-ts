@@ -253,6 +253,57 @@ function buildCharacterRadicalItem(
   };
 }
 
+/**
+ * UTC calendar day key (`YYYY-MM-DD`) for production-session counting.
+ * A "session" is one UTC day with at least one successful audio_spoken
+ * production — repeated successes on the same UTC day count once.
+ */
+function utcDayKey(date: Date): string {
+  return date.toISOString().slice(0, 10);
+}
+
+/**
+ * Mastery accounting for an `audio_spoken` rating (Epic 35 / Story 35-2, D2).
+ *
+ * Semantics (documented so Epic 45 can swap real FSRS stability into
+ * `stabilityDays`):
+ *  - `good` / `easy`: `productionSuccessCount + 1`; `stabilityDays =
+ *    max(stabilityDays, intervalDays)` where `intervalDays` is the interval the
+ *    service just computed; `productionSessionCount + 1` only when
+ *    `lastProductionAt` is absent or on an earlier UTC day; `lastProductionAt`
+ *    becomes `now`.
+ *  - `again`: `stabilityDays` resets to 0; the cumulative counters and
+ *    `lastProductionAt` are left untouched.
+ *
+ * Callers invoke this only for `skillDimension === "audio_spoken"`; other
+ * dimensions and the legacy `null` row never write these columns.
+ */
+function audioSpokenMasteryUpdate(
+  current: SrsRecord | null,
+  rating: string,
+  intervalDays: number,
+  now: Date,
+): {
+  stabilityDays?: number;
+  productionSuccessCount?: number;
+  productionSessionCount?: number;
+  lastProductionAt?: Date | null;
+} {
+  if (rating === "again") {
+    return { stabilityDays: 0 };
+  }
+
+  const lastProductionAt = current?.lastProductionAt ?? null;
+  const isNewUtcDay = lastProductionAt === null || utcDayKey(lastProductionAt) !== utcDayKey(now);
+
+  return {
+    stabilityDays: Math.max(current?.stabilityDays ?? 0, intervalDays),
+    productionSuccessCount: (current?.productionSuccessCount ?? 0) + 1,
+    productionSessionCount: (current?.productionSessionCount ?? 0) + (isNewUtcDay ? 1 : 0),
+    lastProductionAt: now,
+  };
+}
+
 export class ReviewService {
   private reviewRepository: IReviewRepository;
   private activityService: ActivityService;
@@ -450,13 +501,21 @@ export class ReviewService {
         break;
     }
 
-    const nextReview = new Date(Date.now() + intervalDays * 86400000);
+    const now = new Date();
+    const nextReview = new Date(now.getTime() + intervalDays * 86400000);
 
     // If "again", it's marked as incorrect (doesn't increment correctCount)
     const correctCount = (current?.correctCount || 0) + (rating !== "again" ? 1 : 0);
 
     const projectsRecognition =
       itemType === "word" && skillDimension === SKILL_DIMENSIONS.DIGITAL_RECOGNITION;
+
+    // Epic 35 / Story 35-2 (D2): audio_spoken rows carry mastery backing.
+    // Other dimensions and the legacy `null` row stay untouched.
+    const mastery =
+      skillDimension === SKILL_DIMENSIONS.AUDIO_SPOKEN
+        ? audioSpokenMasteryUpdate(current, rating, intervalDays, now)
+        : {};
 
     await this.reviewRepository.upsert(
       userId,
@@ -465,10 +524,11 @@ export class ReviewService {
       {
         studyCount: (current?.studyCount || 0) + 1,
         correctCount,
-        lastReviewed: new Date(),
+        lastReviewed: now,
         nextReview,
         intervalDays,
         source: source || "viewed",
+        ...mastery,
       },
       skillDimension ?? null,
       projectsRecognition

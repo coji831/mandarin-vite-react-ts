@@ -4,7 +4,7 @@
  * Story 19.3: RadicalProgress + SRS Review Integration
  */
 
-import { describe, it, expect, beforeEach, vi } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 
 // Mock content utilities: shuffleArray is identity for deterministic option
 // ordering. stripToneMarks (marks-only, tone-item path) is mocked as identity.
@@ -673,4 +673,196 @@ describe("ReviewService - review_rating activity event (Epic 32 / Story 32-5)", 
     expect(event.payload).not.toHaveProperty("createdAt");
     expect(event.payload).not.toHaveProperty("timestamp");
   });
+});
+
+describe("ReviewService - audio_spoken mastery accounting (Epic 35 / Story 35-2)", () => {
+  let reviewService: ReviewService;
+  let mockReviewRepository: any;
+  let mockActivityService: any;
+  const NOW = new Date("2026-12-01T12:00:00.000Z");
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.useFakeTimers();
+    vi.setSystemTime(NOW);
+
+    mockReviewRepository = {
+      findByUserAndItem: vi.fn().mockResolvedValue(null),
+      upsert: vi.fn().mockResolvedValue({}),
+    };
+    mockActivityService = { record: vi.fn() };
+
+    reviewService = new ReviewService(mockReviewRepository, mockActivityService);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  function upsertData() {
+    return mockReviewRepository.upsert.mock.calls[0][3];
+  }
+
+  function storedAudioSpokenRow(overrides: Record<string, unknown> = {}) {
+    return {
+      id: "srs-1",
+      itemType: "word",
+      itemId: "w_00001",
+      skillDimension: "audio_spoken",
+      studyCount: 4,
+      correctCount: 4,
+      lastReviewed: new Date("2026-11-29T09:00:00.000Z"),
+      nextReview: new Date("2026-12-01T09:00:00.000Z"),
+      intervalDays: 10,
+      stabilityDays: 12,
+      productionSuccessCount: 2,
+      productionSessionCount: 2,
+      lastProductionAt: new Date("2026-11-30T08:00:00.000Z"),
+      ...overrides,
+    };
+  }
+
+  it("good records a success, stability = new interval and one session on a new row", async () => {
+    await reviewService.recordRating("user123", {
+      itemType: "word",
+      itemId: "w_00001",
+      rating: "good",
+      skillDimension: "audio_spoken",
+    });
+
+    // good from a missing row: interval 1 * 2 = 2 days.
+    expect(upsertData()).toEqual(
+      expect.objectContaining({
+        intervalDays: 2,
+        stabilityDays: 2,
+        productionSuccessCount: 1,
+        productionSessionCount: 1,
+        lastProductionAt: NOW,
+      }),
+    );
+  });
+
+  it("easy raises stabilityDays to max(previous, new interval) and starts a new UTC-day session", async () => {
+    mockReviewRepository.findByUserAndItem.mockResolvedValue(storedAudioSpokenRow());
+
+    await reviewService.recordRating("user123", {
+      itemType: "word",
+      itemId: "w_00001",
+      rating: "easy",
+      skillDimension: "audio_spoken",
+    });
+
+    // easy: interval 10 * 3 = 30 → stabilityDays max(12, 30) = 30.
+    expect(upsertData()).toEqual(
+      expect.objectContaining({
+        intervalDays: 30,
+        stabilityDays: 30,
+        productionSuccessCount: 3,
+        productionSessionCount: 3,
+        lastProductionAt: NOW,
+      }),
+    );
+  });
+
+  it("keeps stabilityDays monotonic when the new interval is shorter", async () => {
+    mockReviewRepository.findByUserAndItem.mockResolvedValue(
+      storedAudioSpokenRow({ stabilityDays: 45 }),
+    );
+
+    await reviewService.recordRating("user123", {
+      itemType: "word",
+      itemId: "w_00001",
+      rating: "good",
+      skillDimension: "audio_spoken",
+    });
+
+    expect(upsertData()).toEqual(
+      expect.objectContaining({
+        intervalDays: 20,
+        stabilityDays: 45,
+        productionSuccessCount: 3,
+      }),
+    );
+  });
+
+  it("does not add a session when the previous production was on the same UTC day", async () => {
+    mockReviewRepository.findByUserAndItem.mockResolvedValue(
+      storedAudioSpokenRow({
+        intervalDays: 3,
+        stabilityDays: 3,
+        productionSuccessCount: 1,
+        productionSessionCount: 1,
+        lastProductionAt: new Date("2026-12-01T00:05:00.000Z"),
+      }),
+    );
+
+    await reviewService.recordRating("user123", {
+      itemType: "word",
+      itemId: "w_00001",
+      rating: "good",
+      skillDimension: "audio_spoken",
+    });
+
+    expect(upsertData()).toEqual(
+      expect.objectContaining({
+        intervalDays: 6,
+        stabilityDays: 6,
+        productionSuccessCount: 2,
+        productionSessionCount: 1,
+        lastProductionAt: NOW,
+      }),
+    );
+  });
+
+  it("again resets stabilityDays to 0 and leaves the cumulative counters untouched", async () => {
+    mockReviewRepository.findByUserAndItem.mockResolvedValue(
+      storedAudioSpokenRow({
+        stabilityDays: 45,
+        productionSuccessCount: 5,
+        productionSessionCount: 3,
+      }),
+    );
+
+    await reviewService.recordRating("user123", {
+      itemType: "word",
+      itemId: "w_00001",
+      rating: "again",
+      skillDimension: "audio_spoken",
+    });
+
+    const data = upsertData();
+    expect(data).toEqual(
+      expect.objectContaining({
+        intervalDays: 1,
+        stabilityDays: 0,
+      }),
+    );
+    expect(data).not.toHaveProperty("productionSuccessCount");
+    expect(data).not.toHaveProperty("productionSessionCount");
+    expect(data).not.toHaveProperty("lastProductionAt");
+  });
+
+  it.each(["digital_recognition", "handwriting", "grammar_usage", null])(
+    "leaves the mastery columns untouched for skillDimension %s",
+    async (skillDimension) => {
+      await reviewService.recordRating("user123", {
+        itemType: "word",
+        itemId: "w_00001",
+        rating: "easy",
+        skillDimension,
+      });
+
+      const data = upsertData();
+      expect(data).not.toHaveProperty("stabilityDays");
+      expect(data).not.toHaveProperty("productionSuccessCount");
+      expect(data).not.toHaveProperty("productionSessionCount");
+      expect(data).not.toHaveProperty("lastProductionAt");
+      expect(mockReviewRepository.findByUserAndItem).toHaveBeenCalledWith(
+        "user123",
+        "word",
+        "w_00001",
+        skillDimension,
+      );
+    },
+  );
 });
