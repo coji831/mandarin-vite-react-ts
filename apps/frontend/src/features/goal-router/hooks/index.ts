@@ -5,6 +5,6 @@
 export { useGoalRouter } from "./useGoalRouter";
 export type { UseGoalRouterResult } from "./useGoalRouter";
 export { useLoopPreviews } from "./useLoopPreviews";
-export type { LoopPreviewState } from "./useLoopPreviews";
+export type { LoopPreviewSource, LoopPreviewState } from "./useLoopPreviews";
 export { useToneGateLink } from "./useToneGateLink";
 export type { UseToneGateLinkResult } from "./useToneGateLink";

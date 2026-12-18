@@ -15,11 +15,14 @@ import {
 } from "../goalRouterStorage";
 import {
   buildGoalDecisionRequest,
+  fetchLoopPreviews,
   persistGuestGoalChoice,
   submitGoalDecision,
 } from "../goalRouterService";
+import { makePreviewResponse } from "../../__tests__/loopPreviewFixtures";
 
 const DECISIONS_URL = "http://localhost:3001/api/v1/goal-router/decisions";
+const PREVIEW_URL = "http://localhost:3001/api/v1/goal-router/preview";
 
 const CERTIFICATION_RESPONSE: GoalDecisionResponse = {
   track: "standard_hsk",
@@ -150,6 +153,39 @@ describe("submitGoalDecision", () => {
         handwriting: "avoid",
       }),
     ).rejects.toMatchObject({ status: 500 });
+  });
+});
+
+describe("fetchLoopPreviews (read-only preview)", () => {
+  it("GETs the goal-router preview route and returns the server slots without writing", async () => {
+    let posts = 0;
+    server.use(
+      http.get(PREVIEW_URL, () => HttpResponse.json(makePreviewResponse())),
+      http.post(DECISIONS_URL, () => {
+        posts += 1;
+        return HttpResponse.json({}, { status: 500 });
+      }),
+    );
+
+    const result = await fetchLoopPreviews();
+
+    expect(result.standardHsk?.track).toBe("standard_hsk");
+    expect(result.fastCasual).toBeNull();
+    expect(posts).toBe(0);
+    expect(localStorage.length).toBe(0);
+  });
+
+  it("propagates a 500 LOAD_FAILED envelope without inventing a preview", async () => {
+    server.use(
+      http.get(PREVIEW_URL, () =>
+        HttpResponse.json(
+          { code: "LOAD_FAILED", message: "Failed to load loop preview", requestId: "req-1" },
+          { status: 500 },
+        ),
+      ),
+    );
+
+    await expect(fetchLoopPreviews()).rejects.toMatchObject({ status: 500 });
   });
 });
 
