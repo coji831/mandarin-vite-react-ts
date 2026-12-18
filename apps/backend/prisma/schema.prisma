@@ -1140,3 +1140,49 @@ model AiFeatureFlag {
   updatedAt DateTime @updatedAt
   createdAt DateTime @default(now())
 }
+
+// ═══════════════════════════════════════════════════════════════════════════
+// AICallLog (Epic 34 — AI/seam call ledger, monthly range-partitioned)
+// ═══════════════════════════════════════════════════════════════════════════
+// Append-only call log mirrored on ActivityEvent: the monthly range-partitioned
+// table is hand-written in `20261218010000_add_ai_call_log` (partition key
+// `createdAt` is part of the composite PK), and there is intentionally no FK to
+// `User` (no relation). Aggregate columns hold no free text; `promptText` /
+// `responseText` are the only text columns and are nulled by retention.
+// No raw audio column (F-02).
+model AICallLog {
+  id              String    @default(uuid())
+  createdAt       DateTime  @default(now())
+  userId          String?
+  guestKey        String?
+  surface         String
+  task            String
+  provider        String
+  model           String?
+  promptId        String
+  promptVersion   String
+  inputTokens     Int       @default(0)
+  outputTokens    Int       @default(0)
+  latencyMs       Int
+  schemaValid     Boolean   @default(false)
+  fallback        Boolean   @default(false)
+  ok              Boolean   @default(true)
+  errorCode       String?
+  costMicros      Int       @default(0)
+  attempts        Int       @default(1)
+  promptText      String?
+  responseText    String?
+  payloadScrubbed Boolean   @default(false)
+  outcome         String?
+  outcomeAt       DateTime?
+  retrievalHit    Boolean?
+  lowConfidence   Boolean?
+  redirect        Boolean?
+  goldenSetId     String?
+  requestId       String?
+
+  @@id([id, createdAt])
+  @@index([surface, createdAt])
+  @@index([userId, createdAt])
+  @@index([guestKey, createdAt])
+}
