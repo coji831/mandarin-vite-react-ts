@@ -6,7 +6,7 @@ info:
     Production backend API for Mandarin vocabulary learning and AI-powered
     conversation generation. All endpoints are versioned under /api/v1.
 
-    This reference documents the full NestJS 11 route surface: 65 route paths
+    This reference documents the full NestJS 11 route surface: 66 route paths
     across the 22 backend modules (activity, ai, audio, auth, characters,
     chengyu, foundations, goal-router, grammar, health, mnemonics,
     observability, phonetic-clusters, progression, quiz, radicals, readers,
@@ -365,6 +365,107 @@ components:
         - syllabusPreference
         - goalObjective
         - historyEntryCreated
+
+    LoopPreviewBand:
+      type: object
+      description: One composition band in a loop preview (bounds mirror `STUDY_BAND_BOUNDS`).
+      properties:
+        skillMode:
+          $ref: "#/components/schemas/StudySkillMode"
+        min:
+          type: number
+          example: 0.4
+        max:
+          type: number
+          example: 0.5
+      required:
+        - skillMode
+        - min
+        - max
+
+    LoopPreviewItem:
+      type: object
+      description: One deterministic sample row shown in the loop preview card.
+      properties:
+        itemType:
+          type: string
+          example: word
+        itemId:
+          type: string
+          example: w_00001
+        front:
+          type: string
+        back:
+          type: string
+        skillDimension:
+          type: string
+          nullable: true
+          enum:
+            - audio_spoken
+            - digital_recognition
+            - handwriting
+            - grammar_usage
+        hskLevel:
+          type: integer
+          nullable: true
+      required:
+        - itemType
+        - itemId
+        - front
+        - back
+        - skillDimension
+        - hskLevel
+
+    LoopPreview:
+      type: object
+      description: |
+        Deterministic read-only preview of one loop. The `standard_hsk` provider
+        is fixed (no learner state): three composition bands plus 4–6 sample
+        items spanning the bands, including one chunk frame and one
+        writing-subset character.
+      properties:
+        track:
+          type: string
+          enum:
+            - fast_casual
+            - standard_hsk
+        title:
+          type: string
+        summary:
+          type: string
+        composition:
+          type: array
+          items:
+            $ref: "#/components/schemas/LoopPreviewBand"
+        sampleItems:
+          type: array
+          items:
+            $ref: "#/components/schemas/LoopPreviewItem"
+      required:
+        - track
+        - title
+        - summary
+        - composition
+        - sampleItems
+
+    LoopPreviewResponse:
+      type: object
+      description: |
+        Public read-only loop previews keyed by track slot. In Epic 35
+        `standardHsk` is the deterministic provider preview and `fastCasual` is
+        `null` until the Epic 38 adapter is registered.
+      properties:
+        standardHsk:
+          oneOf:
+            - $ref: "#/components/schemas/LoopPreview"
+            - type: "null"
+        fastCasual:
+          oneOf:
+            - $ref: "#/components/schemas/LoopPreview"
+            - type: "null"
+      required:
+        - standardHsk
+        - fastCasual
 
     ToneGateDrill:
       type: object
@@ -4522,6 +4623,32 @@ paths:
                 $ref: "#/components/schemas/ErrorEnvelope"
         "500":
           description: Failed to update learner track (UPDATE_FAILED)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /v1/goal-router/preview:
+    get:
+      summary: Preview the standard HSK loop (public, read-only)
+      tags:
+        - Goal Router
+      description: |
+        Public, read-only loop preview used by the goal-router preview step;
+        no authentication and no request input. Serves
+        `{ standardHsk: LoopPreview, fastCasual: null }` from the provider map —
+        `fastCasual` stays `null` until the Epic 38 adapter is registered.
+        Preview issues no writes: `PhaseGate.track` is unchanged and no
+        `LearnerTrackHistory` row is created.
+      responses:
+        "200":
+          description: Loop previews for both track slots
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoopPreviewResponse"
+        "500":
+          description: Failed to load loop preview (LOAD_FAILED)
           content:
             application/json:
               schema:

@@ -2,7 +2,8 @@
  * @file apps/backend/src/modules/goal-router/__tests__/goal-router-openapi.test.ts
  * @description OpenAPI contract tests for Epic 30: the `PhaseGate` schema
  *   documents the full phase-gate payload (Story 30-2) and the goal-router
- *   decision endpoint matches `ROUTE_PATTERNS` (Story 30-3).
+ *   decision endpoint matches `ROUTE_PATTERNS` (Story 30-3). Story 35-13 adds
+ *   the public read-only `GET /v1/goal-router/preview` contract.
  */
 import { describe, it, expect } from "vitest";
 import fs from "node:fs";
@@ -23,13 +24,16 @@ interface OpenApiSchema {
   properties?: Record<string, OpenApiSchema>;
   required?: string[];
   items?: OpenApiSchema;
+  oneOf?: OpenApiSchema[];
 }
 
 interface OpenApiResponse {
+  description?: string;
   content?: Record<string, { schema?: OpenApiSchema }>;
 }
 
 interface OpenApiOperation {
+  tags?: string[];
   responses?: Record<string, OpenApiResponse>;
   requestBody?: OpenApiResponse;
   security?: Array<Record<string, unknown[]>>;
@@ -138,7 +142,6 @@ describe("OpenAPI goal-router decision endpoint (Story 30-3)", () => {
     expect(pathKey).toBe("/v1/goal-router/decisions");
     expect(operation, `POST ${pathKey}`).toBeDefined();
     expect(operation?.security).toEqual([{ bearerAuth: [] }]);
-    expect(spec.paths?.["/v1/goal-router/preview"]).toBeUndefined();
   });
 
   it("references the request and response schemas and the error envelopes", () => {
@@ -188,8 +191,8 @@ describe("OpenAPI goal-router decision endpoint (Story 30-3)", () => {
 
   it("keeps the header route/module counts truthful", () => {
     const description = spec.info?.description ?? "";
-    expect(Object.keys(spec.paths ?? {})).toHaveLength(65);
-    expect(description).toContain("65 route paths");
+    expect(Object.keys(spec.paths ?? {})).toHaveLength(66);
+    expect(description).toContain("66 route paths");
     expect(description).toContain("22 backend modules");
     expect(description).toContain("activity");
     expect(description).toContain("ai,");
@@ -197,5 +200,74 @@ describe("OpenAPI goal-router decision endpoint (Story 30-3)", () => {
     expect(description).toContain("observability");
     expect(description).toContain("speech-scoring");
     expect(description).toContain("study");
+  });
+});
+
+describe("OpenAPI goal-router preview endpoint (Epic 35 / Story 35-13)", () => {
+  const previewPathKey = ROUTE_PATTERNS.goalRouterPreview;
+  const previewOperation = spec.paths?.[previewPathKey]?.get;
+
+  it("declares the preview path in ROUTE_PATTERNS and matches the OpenAPI GET path verbatim", () => {
+    expect(previewPathKey).toBe("/v1/goal-router/preview");
+    expect(spec.paths?.["/v1/goal-router/preview"]).toBeDefined();
+    expect(previewOperation, `GET ${previewPathKey}`).toBeDefined();
+    expect(previewOperation?.tags).toEqual(["Goal Router"]);
+  });
+
+  it("keeps the preview route public (no security requirement)", () => {
+    expect(previewOperation?.security).toBeUndefined();
+  });
+
+  it("references LoopPreviewResponse and the 500 LOAD_FAILED error envelope", () => {
+    expect(responseSchema(previewPathKey, "get", "200")?.$ref).toBe(
+      "#/components/schemas/LoopPreviewResponse",
+    );
+    expect(responseSchema(previewPathKey, "get", "500")?.$ref).toBe(
+      "#/components/schemas/ErrorEnvelope",
+    );
+    expect(previewOperation?.responses?.["500"]?.description).toContain("LOAD_FAILED");
+  });
+
+  it("documents LoopPreviewResponse with nullable standardHsk and fastCasual slots", () => {
+    const response = spec.components?.schemas?.LoopPreviewResponse;
+    const properties = response?.properties ?? {};
+    expect(properties.standardHsk?.oneOf?.[0]?.$ref).toBe("#/components/schemas/LoopPreview");
+    expect(properties.standardHsk?.oneOf?.[1]?.type).toBe("null");
+    expect(properties.fastCasual?.oneOf?.[0]?.$ref).toBe("#/components/schemas/LoopPreview");
+    expect(properties.fastCasual?.oneOf?.[1]?.type).toBe("null");
+    expect(response?.required).toEqual(["standardHsk", "fastCasual"]);
+  });
+
+  it("documents the LoopPreview, LoopPreviewBand and LoopPreviewItem shapes", () => {
+    const preview = spec.components?.schemas?.LoopPreview;
+    const properties = preview?.properties ?? {};
+    expect(properties.track?.enum).toEqual(["fast_casual", "standard_hsk"]);
+    expect(properties.composition?.items?.$ref).toBe("#/components/schemas/LoopPreviewBand");
+    expect(properties.sampleItems?.items?.$ref).toBe("#/components/schemas/LoopPreviewItem");
+    expect(preview?.required).toEqual(["track", "title", "summary", "composition", "sampleItems"]);
+
+    const band = spec.components?.schemas?.LoopPreviewBand;
+    expect(band?.properties?.skillMode?.$ref).toBe("#/components/schemas/StudySkillMode");
+    expect(band?.properties?.min?.type).toBe("number");
+    expect(band?.properties?.max?.type).toBe("number");
+    expect(band?.required).toEqual(["skillMode", "min", "max"]);
+
+    const item = spec.components?.schemas?.LoopPreviewItem;
+    expect(item?.properties?.skillDimension?.nullable).toBe(true);
+    expect(item?.properties?.skillDimension?.enum).toEqual([
+      "audio_spoken",
+      "digital_recognition",
+      "handwriting",
+      "grammar_usage",
+    ]);
+    expect(item?.properties?.hskLevel?.nullable).toBe(true);
+    expect(item?.required).toEqual([
+      "itemType",
+      "itemId",
+      "front",
+      "back",
+      "skillDimension",
+      "hskLevel",
+    ]);
   });
 });

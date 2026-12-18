@@ -15,3 +15,6 @@ export class GoalAnswersValidationError extends Error {
     this.name = "GoalAnswersValidationError";
   }
 }
+
+/** DI token for the `LoopPreviewProviderMap` seam (Story 35-13). */
+export const LOOP_PREVIEW_PROVIDER_MAP = "LOOP_PREVIEW_PROVIDER_MAP" as const;
