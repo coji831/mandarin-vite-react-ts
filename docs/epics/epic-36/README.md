@@ -40,14 +40,14 @@ v1** (recorded in the content-plan deferral register; EXP-01 owns HSK 3–4 writ
 
 ## Stories
 
-| #    | Story                                                                  | Status  | Commit |
-| ---- | ---------------------------------------------------------------------- | ------- | ------ |
-| 36-1 | Seam contracts: route key, error codes, types                          | planned | —      |
-| 36-2 | Rating route: subset 422, fast_casual 403, write                       | planned | —      |
-| 36-3 | Trace-and-self-grade canvas (CharacterStrokePlayer + freehand overlay) | planned | —      |
-| 36-4 | Mobile 320 px layout and e2e                                           | planned | —      |
-| 36-5 | Writing-subset copy (UI-FIX-02) and reachable-set check                | planned | —      |
-| 36-6 | Widened scope: transcription, stroke check, manifest, deferral record  | planned | —      |
+| #    | Story                                                                  | Status    | Commit |
+| ---- | ---------------------------------------------------------------------- | --------- | ------ |
+| 36-1 | Seam contracts: route key, error codes, types                          | planned   | —      |
+| 36-2 | Rating route: subset 422, fast_casual 403, write                       | planned   | —      |
+| 36-3 | Trace-and-self-grade canvas (CharacterStrokePlayer + freehand overlay) | planned   | —      |
+| 36-4 | Mobile 320 px layout and e2e                                           | completed | —      |
+| 36-5 | Writing-subset copy (UI-FIX-02) and reachable-set check                | completed | —      |
+| 36-6 | Widened scope: transcription, stroke check, manifest, deferral record  | planned   | —      |
 
 ## Acceptance criteria
 

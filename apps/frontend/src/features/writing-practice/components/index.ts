@@ -4,3 +4,4 @@
  */
 export { TraceWizard } from "./TraceWizard/TraceWizard";
 export type { TraceWizardProps } from "./TraceWizard/TraceWizard";
+export { SubsetPicker } from "./SubsetPicker/SubsetPicker";
