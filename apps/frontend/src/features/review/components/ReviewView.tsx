@@ -58,7 +58,7 @@ export function ReviewView({ onBack, presetType, presetSource }: ReviewViewProps
   );
 
   // Auto-start review when BOTH presetType AND presetSource are provided
-  // (e.g., /practices/review?type=pinyin&filter=due)
+  // (e.g., /practices/review?type=pinyin-syllable&filter=due)
   // When only presetType is provided, the picker pre-selects the type without auto-starting.
   useEffect(() => {
     if (presetType && presetSource && step === "pick") {

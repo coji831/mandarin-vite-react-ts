@@ -1,6 +1,13 @@
 /**
  * ReviewPicker.tsx
  * Phase 1 Review — Content type and source selector.
+ *
+ * Epic 35 / Story 35-3 (D7): the picker emits CANONICAL `SRS_ITEM_TYPES`
+ * queue values (`pinyin-syllable`, `tone-syllable`, `radical`,
+ * `character-radical`) so the `?type=` URL matches the backend queue names.
+ * Labels and copy are unchanged; legacy aliases (`pinyin`, `tones`,
+ * `radicals`, `char-radical`) still resolve on deep-link parsing and
+ * server-side.
  */
 import React from "react";
 import type { ReviewSource } from "../types";
@@ -10,8 +17,11 @@ import { Button, Icon } from "shared/components";
 import type { IconName } from "shared/components";
 import "./ReviewPicker.css";
 
+/** The four review-lane queue types — canonical `SRS_ITEM_TYPES` members. */
+type ReviewLaneType = "pinyin-syllable" | "tone-syllable" | "radical" | "character-radical";
+
 type ContentTypeOption = {
-  type: string;
+  type: ReviewLaneType;
   label: string;
   /** Only sanctioned `Icon` names — emoji is not an icon (ADR-010 / Q8). */
   icon: IconName;
@@ -20,25 +30,25 @@ type ContentTypeOption = {
 
 const CONTENT_TYPES: ContentTypeOption[] = [
   {
-    type: "pinyin",
+    type: "pinyin-syllable",
     label: "Pinyin",
     icon: "letters",
     description: "Initials, finals, and combinations",
   },
   {
-    type: "tones",
+    type: "tone-syllable",
     label: "Tones",
     icon: "audio",
     description: "Tone identification, pairs, and rules",
   },
   {
-    type: "radicals",
+    type: "radical",
     label: "Radicals",
     icon: "radicals",
     description: "Kangxi radicals",
   },
   {
-    type: "char-radical",
+    type: "character-radical",
     label: "Char→Radical",
     icon: "search",
     description: "Character radical decomposition",

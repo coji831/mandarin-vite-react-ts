@@ -211,7 +211,7 @@ export function useReview() {
         // Guests have nowhere to persist a rating (BM-1 §5) — skip the call
         // instead of firing a request that is guaranteed to 401.
         if (isAuthenticated) {
-          await reviewService.recordRating(item.itemType, item.itemId, rating);
+          await reviewService.recordRating(item.itemType, item.itemId, rating, item.skillDimension);
         }
       } catch {
         // Rating save failed — non-critical, review continues
@@ -238,7 +238,7 @@ export function useReview() {
 
   const currentItem = items[currentIndex] ?? null;
   const totalItems = items.length;
-  const contentType = currentItem?.itemType ?? "pinyin";
+  const contentType = currentItem?.itemType ?? "pinyin-syllable";
 
   return {
     /* State */

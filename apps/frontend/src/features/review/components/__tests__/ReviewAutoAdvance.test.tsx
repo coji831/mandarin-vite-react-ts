@@ -66,7 +66,9 @@ function submitPinyin(value: string) {
 describe("ReviewView — auto-advance timing (integration)", () => {
   it("auto-starts from preset params and advances pinyin → result → next → complete", async () => {
     stubReviewItems(MOCK_ITEMS);
-    renderWithProviders(<ReviewView onBack={vi.fn()} presetType="pinyin" presetSource="all" />);
+    renderWithProviders(
+      <ReviewView onBack={vi.fn()} presetType="pinyin-syllable" presetSource="all" />,
+    );
 
     // Auto-start (both preset params present) → first pinyin item.
     await waitFor(() => {

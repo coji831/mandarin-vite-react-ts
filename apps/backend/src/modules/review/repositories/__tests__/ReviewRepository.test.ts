@@ -29,9 +29,14 @@ vi.mock("../../../../shared/infrastructure/database/client.js", () => {
     count: vi.fn(),
   };
 
+  const word = {
+    findMany: vi.fn(),
+  };
+
   return {
     prisma: {
       srsCardState,
+      word,
       $transaction: vi.fn(
         async (callback: (tx: { srsCardState: typeof srsCardState }) => unknown) =>
           callback({ srsCardState }),
@@ -93,6 +98,25 @@ describe("ReviewRepository — P0-1 cross-tenant leak stopgap (Story 24-1 + 24-1
         },
       });
       expect(result).toBe(3);
+    });
+  });
+
+  describe("findWordReviewPool (Epic 35 / Story 35-3)", () => {
+    it("loads HSK 1-2 words through the WordHskLevel tags with a minimal projection", async () => {
+      const pool = [{ id: "w_00001", simplified: "爱", pinyin: "ai4", meaning: "to love" }];
+      vi.mocked(prisma.word.findMany).mockResolvedValue(pool as never);
+
+      const result = await repository.findWordReviewPool();
+
+      expect(prisma.word.findMany).toHaveBeenCalledWith({
+        where: {
+          simplified: { not: null },
+          wordHskLevels: { some: { hskLevel: { in: [1, 2] } } },
+        },
+        select: { id: true, simplified: true, pinyin: true, meaning: true },
+        orderBy: { id: "asc" },
+      });
+      expect(result).toEqual(pool);
     });
   });
 

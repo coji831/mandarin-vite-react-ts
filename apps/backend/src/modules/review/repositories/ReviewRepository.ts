@@ -24,6 +24,7 @@
  */
 import { prisma } from "../../../shared/infrastructure/database/client.js";
 import type { SrsCardState, Prisma } from "@prisma/client";
+import type { ReviewWordSource } from "../types/review.js";
 
 /** The study fields an SRS upsert may set. */
 interface SrsUpsertData {
@@ -180,7 +181,7 @@ export class ReviewRepository {
    */
   async findByUserAndTypes(
     userId: string | undefined,
-    itemTypes: string[],
+    itemTypes: readonly string[],
   ): Promise<SrsCardState[]> {
     if (userId === undefined) {
       return [];
@@ -188,9 +189,27 @@ export class ReviewRepository {
     return prisma.srsCardState.findMany({
       where: {
         userId,
-        itemType: { in: itemTypes },
+        itemType: { in: [...itemTypes] },
       },
       orderBy: { nextReview: "asc" },
+    });
+  }
+
+  /**
+   * Load the `word` review queue source pool (Epic 35 / Story 35-3):
+   * HSK 1-2 words — membership is any `WordHskLevel` tag in {1, 2}, deduped by
+   * `wordId` (the relation filter returns each word once) — projected to the
+   * fields the item builder needs. Ordering hints are not used here; the queue
+   * is shuffled by the service.
+   */
+  async findWordReviewPool(): Promise<ReviewWordSource[]> {
+    return prisma.word.findMany({
+      where: {
+        simplified: { not: null },
+        wordHskLevels: { some: { hskLevel: { in: [1, 2] } } },
+      },
+      select: { id: true, simplified: true, pinyin: true, meaning: true },
+      orderBy: { id: "asc" },
     });
   }
 

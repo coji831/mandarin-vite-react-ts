@@ -2185,7 +2185,12 @@ paths:
           required: false
           schema:
             type: integer
-          description: Result limit (default 20)
+            minimum: 1
+            maximum: 100
+            default: 20
+          description: |
+            Result limit — integer 1–100 (default 20). Anything else is rejected
+            400 VALIDATION_ERROR (Epic 35 / Story 35-3, F6).
       responses:
         "200":
           description: Review items
@@ -2195,6 +2200,12 @@ paths:
                 type: array
                 items:
                   type: object
+        "400":
+          description: Failed to validate review items (VALIDATION_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
         "401":
           description: Missing or invalid JWT (AUTH_REQUIRED)
           content:
@@ -2240,6 +2251,20 @@ paths:
                     - again
                     - good
                     - easy
+                skillDimension:
+                  type: string
+                  enum:
+                    - audio_spoken
+                    - digital_recognition
+                    - handwriting
+                    - grammar_usage
+                  description: |
+                    Optional SRS skill dimension (Epic 35 / Story 35-3, F2).
+                    `word` items from the review queue send
+                    `digital_recognition` so the rating lands on the row the
+                    word queue reads; `audio_spoken` writes the mastery
+                    backing. Absent = legacy null-dimension row. Any other
+                    value is rejected 400 VALIDATION_ERROR.
       responses:
         "200":
           description: Next review date / updated item result
@@ -2248,7 +2273,7 @@ paths:
               schema:
                 type: object
         "400":
-          description: Invalid itemType or rating (MISSING_FIELDS)
+          description: Invalid itemType, rating, or skillDimension (MISSING_FIELDS / VALIDATION_ERROR)
           content:
             application/json:
               schema:
