@@ -1,7 +1,7 @@
 
 
 <!-- coverage:generated -->
-<!-- generated 2026-12-18 by scripts/generate-system-map.mjs — DO NOT EDIT; run `npm run generate:system-map` -->
+<!-- generated 2026-12-19 by scripts/generate-system-map.mjs — DO NOT EDIT; run `npm run generate:system-map` -->
 
 # Coverage Ledger (generated)
 
@@ -193,7 +193,7 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 
 | Unit | Code | Doc | Status | Debt | Gate |
 | --- | --- | --- | --- | --- | --- |
-| **Agentic layer (instructions 16 + agents 9 + skills 8)** | ✅ | .claude/rules/copilot-instructions.md | **documented** ⚠️ layer-level: `**Last updated:** 2026-11-04` | — | check:system-map |
+| **Agentic layer (instructions 16 + agents 9 + skills 8)** | ✅ | .claude/rules/agent-instructions.md | **documented** ⚠️ layer-level: `**Last updated:** 2026-11-04` | — | check:system-map |
 | instructions/a11y-floor | ✅ | .claude/rules/a11y-floor.md | documented | — | check:system-map |
 | instructions/backend-error-messages | ✅ | .claude/rules/backend-error-messages.md | documented | — | check:system-map |
 | instructions/documentation-standards | ✅ | .claude/rules/documentation-standards.md | documented | — | check:system-map |
@@ -235,7 +235,7 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 | conventions/naming-standards | ✅ | docs/guides/conventions/naming-standards.md | **partial** ⚠️ review (last-verified 2026-06-08 > 6 weeks) | — | check:system-map |
 | conventions/security | ✅ | docs/guides/conventions/security.md | **partial** ⚠️ review (last-verified 2026-06-07 > 6 weeks) | — | check:system-map |
 | conventions/state-management | ✅ | docs/guides/conventions/state-management.md | **partial** ⚠️ review (last-verified 2026-06-03 > 6 weeks) | — | check:system-map |
-| copilot-instructions.md | ✅ | .claude/rules/copilot-instructions.md | documented | — | check:system-map |
+| agent-instructions.md | ✅ | .claude/rules/agent-instructions.md | documented | — | check:system-map |
 | dev-flow-visualization.html | ✅ | docs/guides/dev-flow-visualization.html | **partial** ⚠️ review (last-verified 2026-08-18 > 6 weeks) | — | check:system-map |
 
 ## Doc-Debt Queue
@@ -316,6 +316,6 @@ Priority: (1) shipped + `undocumented` → (2) `partial` with declared gaps → 
 - ⚠️ A10 conventions/security: review (2026-06-07 > 6 weeks)
 - ⚠️ A10 conventions/state-management: review (2026-06-03 > 6 weeks)
 - ⚠️ A10 dev-flow-visualization.html: review (2026-08-18 > 6 weeks)
-- ⚠️ A10 agentic layer: copilot-instructions.md `**Last updated:** 2026-11-04` > 6 weeks — layer-level review
+- ⚠️ A10 agentic layer: agent-instructions.md `**Last updated:** 2026-11-04` > 6 weeks — layer-level review
 - ⚠️ features/README.md declares a docs/ per-feature convention; 9 feature(s) lack docs/design.md (chengyu, grammar, lexical-hub, library, phonetic-clusters, progress, speaking, tone-gate, word-hub)
 <!-- /coverage:generated -->

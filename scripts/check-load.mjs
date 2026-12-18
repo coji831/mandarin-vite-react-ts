@@ -45,7 +45,7 @@ const PROFILE = path.join(ROOT, ".github", "agent-surface.json");
 const INSTRUCTIONS = path.join(ROOT, ".claude", "rules");
 
 /** The files a harness loads for every task, by convention rather than by glob. */
-const ALWAYS_ON = [".claude/rules/copilot-instructions.md", "AGENTS.md", "CLAUDE.md"];
+const ALWAYS_ON = [".claude/rules/agent-instructions.md", "AGENTS.md", "CLAUDE.md"];
 
 /**
  * A shim is a tiny always-on file whose whole content is "see <path>". CLAUDE.md is one, and the file it
@@ -148,7 +148,7 @@ if (fs.existsSync(INSTRUCTIONS)) {
   for (const file of fs.readdirSync(INSTRUCTIONS).sort()) {
     if (!file.endsWith(".md")) continue;
     // The law is always-on and counted through ALWAYS_ON; it is not a scoped rule.
-    if (file === "copilot-instructions.md") continue;
+    if (file === "agent-instructions.md") continue;
     const rel = path.posix.join(".claude/rules", file);
     const text = readText(rel);
     const fm = frontmatter(text);

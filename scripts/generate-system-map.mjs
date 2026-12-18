@@ -23,7 +23,7 @@
  * `skills/`), each unit's purpose taken from the leaf's own front-matter
  * `description:`.
  * Freshness is layer-level via the `**Last updated:**` marker in
- * `.claude/rules/copilot-instructions.md`; per-file freshness applies only to
+ * `.claude/rules/agent-instructions.md`; per-file freshness applies only to
  * conventions (prose `**Last Updated:**`) and control-plane (native markers);
  * `decision-log.json` is exempt.
  *
@@ -51,7 +51,7 @@
  *     (`apps/backend/src/shared/docs/openapi.yaml` path keys)
  *   - area-index presence (knowledge-base/README.md, getting-started/README.md,
  *     templates/README.md, archive READMEs, …)
- *   - `.claude/rules/copilot-instructions.md`'s `**Last updated:**` — the layer-level
+ *   - `.claude/rules/agent-instructions.md`'s `**Last updated:**` — the layer-level
  *     freshness marker for the agentic layer
  *
  * Usage:
@@ -232,7 +232,7 @@ const LAYER_ORDER = [1, 2, 3, 4, 5, 6, 7];
 // Control-plane purposes (L6) — constant so the agentic branch never needs docs
 // front-matter on .github/ files. decision-log.json moved to the L3 tree leaf.
 const AGENTIC_PURPOSES = {
-  ".claude/rules/copilot-instructions.md":
+  ".claude/rules/agent-instructions.md":
     "Operational playbook for AI agents — quick start, architecture, rule index",
   "docs/guides/dev-flow-visualization.html":
     "Visualized dev flow — generation stages, verification, gates",
@@ -790,7 +790,7 @@ function collectTooling() {
     {
       unit: "scripts/",
       code: true,
-      docPath: ".github/skills/quality-gates/SKILL.md",
+      docPath: ".claude/skills/quality-gates/SKILL.md",
       docDisplay: "gate tables (quality-gates skills)",
       meta: null,
       klass: {
@@ -842,7 +842,7 @@ function collectAgentic() {
   //    Purpose is the rule's own front-matter `description:`.
   const instrOnDisk = listFiles(
     path.join(ROOT, ".claude", "rules"),
-    (f) => f.endsWith(".md") && f !== "copilot-instructions.md",
+    (f) => f.endsWith(".md") && f !== "agent-instructions.md",
   ).map((f) => `.claude/rules/${f}`);
   for (const rel of instrOnDisk) {
     const slug = rel.split("/").pop().replace(/\.md$/, "");
@@ -884,12 +884,12 @@ function collectAgentic() {
     );
   }
 
-  // 5. Control-plane (2): copilot-instructions.md · dev-flow-visualization.html.
+  // 5. Control-plane (2): agent-instructions.md · dev-flow-visualization.html.
   //    The gate table is no longer here: it lives in the quality-gates skills,
   //    which the skills scan above already enumerates. (decision-log.json moved
   //    to the L3 tree leaf.)
   const controlPlane = [
-    [".claude/rules/copilot-instructions.md", "copilot-instructions.md"],
+    [".claude/rules/agent-instructions.md", "agent-instructions.md"],
     ["docs/guides/dev-flow-visualization.html", "dev-flow-visualization.html"],
   ];
   for (const [rel, unit] of controlPlane)
@@ -1016,7 +1016,7 @@ function buildFlags(areas) {
   const markerDate = agentsMarker ? parseDate(agentsMarker) : null;
   if (markerDate && daysSince(markerDate) > STALE_DAYS) {
     flags.push(
-      `A10 agentic layer: copilot-instructions.md \`**Last updated:** ${agentsMarker}\` > 6 weeks — layer-level review`,
+      `A10 agentic layer: agent-instructions.md \`**Last updated:** ${agentsMarker}\` > 6 weeks — layer-level review`,
     );
   }
 
@@ -1587,7 +1587,7 @@ function renderTree(treeArg) {
  * or its marker is missing.
  */
 function readT0Marker() {
-  const abs = path.join(ROOT, ".claude", "rules", "copilot-instructions.md");
+  const abs = path.join(ROOT, ".claude", "rules", "agent-instructions.md");
   if (!fs.existsSync(abs)) return null;
   const text = fs.readFileSync(abs, "utf-8");
   const m = text.match(/^\*\*Last updated:\*\*\s*([0-9]{4}-[0-9]{2}-[0-9]{2})/m);
@@ -1710,7 +1710,7 @@ function renderCoverageBlock(areas, flags) {
       rows.unshift([
         `**Agentic layer (instructions ${instrN} + agents ${agentN} + skills ${skillN})**`,
         "✅",
-        ".claude/rules/copilot-instructions.md",
+        ".claude/rules/agent-instructions.md",
         `**documented**${layerStale ? " ⚠️" : ""} layer-level: \`**Last updated:** ${layerMarker}\``,
         "—",
         "check:system-map",
