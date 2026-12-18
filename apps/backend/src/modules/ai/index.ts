@@ -27,6 +27,13 @@ export type {
 export { QuotaService } from "./services/quota.service.js";
 export { toQuotaHttpException, quotaErrorCodeFor } from "./nest/ai-quota.http.js";
 export type { AIQuotaHttpErrorCode } from "./nest/ai-quota.http.js";
+export type { AIUsageContext } from "./types/ai-usage.js";
+export { buildAIUsageContext } from "./guest/ai-usage-context.js";
+export { resolveAIGuestKey } from "./guest/guest-identity.js";
+export { computeTtsCostMicros } from "./services/ai-cost.js";
+export { FeatureFlagStore, DbFeatureFlagStore } from "./services/feature-flag.store.js";
+export { AICallLogWriter } from "./services/ai-call-log-writer.service.js";
+export type { AICostRates } from "./types/ai-flags.js";
 export { resolvePrompt } from "../../prompts/index.js";
 export type { PromptInput, PromptKey, PromptOutput, ResolvedPrompt } from "../../prompts/index.js";
 export { AiModule } from "./nest/ai.module.js";

@@ -13,7 +13,7 @@ import { ReadersRepository } from "../repositories/ReadersRepository.js";
 import { SegmenterService } from "./SegmenterService.js";
 import { PassageGenerationService } from "./PassageGenerationService.js";
 import { ReadersAudioService } from "./ReadersAudioService.js";
-import { toQuotaHttpException } from "../../ai/index.js";
+import { toQuotaHttpException, type AIUsageContext } from "../../ai/index.js";
 import type { CacheService } from "../../../shared/infrastructure/cache/CacheService.js";
 import {
   PassageNotFoundError,
@@ -165,13 +165,15 @@ export class ReadersService {
    * Get audio URLs for all sentences in a passage.
    * Validates passage exists, then delegates to ReadersAudioService.
    */
-  async getPassageAudio(id: string): Promise<PassageAudioResponse> {
+  async getPassageAudio(id: string, usage?: AIUsageContext): Promise<PassageAudioResponse> {
     const passage = await this.repository.findPassageById(id);
     if (!passage) {
       throw new PassageNotFoundError(id);
     }
 
-    return this.readersAudioService.getPassageAudio(passage);
+    return usage === undefined
+      ? this.readersAudioService.getPassageAudio(passage)
+      : this.readersAudioService.getPassageAudio(passage, usage);
   }
 
   /**

@@ -1301,7 +1301,11 @@ paths:
         Resolves a browser-playable TTS audio URL for the given Hanzi text.
         Optional auth: guests get cache-first free reads (a GCS cache hit
         re-signs a fresh 1-hour URL with `cached: true` and no billable
-        generation); a valid token attaches the user. Results are cached for
+        generation — no quota consume, no log, no charge); a valid token
+        attaches the user. A cache-miss synthesis is gated by the guest TTS
+        quota (2 generated calls/day via `IAIQuota.consume`, charge-once per
+        request) and logged as an `AICallLog` `tts` row; registered users
+        have no TTS count cap but are still logged. Results are cached for
         24 hours.
       requestBody:
         required: true
@@ -1341,6 +1345,12 @@ paths:
                     description: true = MP3 already existed in GCS; false = freshly synthesized
         "400":
           description: Validation error — text is required (VALIDATION_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "429":
+          description: Guest TTS quota exhausted (QUOTA_EXHAUSTED) or guest-spend breaker active (AI_CACHE_ONLY) — denied before synthesis
           content:
             application/json:
               schema:
@@ -3259,8 +3269,11 @@ paths:
         Gets audio URLs for all sentences in a passage via a two-tier fallback
         (GCS → on-demand TTS). Optional auth (calibrated F5): user and guest
         share identical audio access — a guest never 401s and gets cache-first
-        free reads. Returns per-sentence source status — never 5xx for audio
-        infra failures.
+        free reads. Cache-miss synthesis charges the guest TTS quota (2
+        generated calls/day) once per HTTP request and logs one `AICallLog`
+        `tts` row per synthesized chunk; a quota denial returns 429
+        `QUOTA_EXHAUSTED` / `AI_CACHE_ONLY`. Returns per-sentence source
+        status — never 5xx for audio infra failures.
       parameters:
         - name: id
           in: path
@@ -3286,6 +3299,12 @@ paths:
                 $ref: "#/components/schemas/ErrorEnvelope"
         "404":
           description: Passage not found (NOT_FOUND)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "429":
+          description: Guest TTS quota exhausted (QUOTA_EXHAUSTED) or guest-spend breaker active (AI_CACHE_ONLY)
           content:
             application/json:
               schema:

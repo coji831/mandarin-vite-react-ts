@@ -19,7 +19,7 @@ export const AI_ERROR_CODES = [
 export type AIErrorCode = (typeof AI_ERROR_CODES)[number];
 
 /** Row provider values (the vendor adapter kind or the deterministic fallback). */
-export const AI_CALL_LOG_PROVIDERS = ["gemini", "deterministic"] as const;
+export const AI_CALL_LOG_PROVIDERS = ["gemini", "google_tts", "deterministic"] as const;
 export type AICallLogProvider = (typeof AI_CALL_LOG_PROVIDERS)[number];
 
 /** Handle returned by the write path — the row identity + server `createdAt`. */

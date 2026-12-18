@@ -48,17 +48,63 @@ describe("AudioNestController", () => {
     const result = await controller.getTtsAudio({ text: "你好" }, {} as never);
 
     expect(result).toEqual({ audioUrl: signedUrl, cached: true });
-    expect(mockService.getTtsUrl).toHaveBeenCalledWith("你好", "cmn-CN-Wavenet-B");
+    const call = mockService.getTtsUrl.mock.calls[0];
+    expect(call[0]).toBe("你好");
+    expect(call[1]).toBe("cmn-CN-Wavenet-B");
+    // Story 34-7: guest attribution + request idempotency context.
+    expect(call[2]).toEqual({
+      userId: null,
+      guestKey: expect.stringMatching(/^[0-9a-f]{16}$/),
+      idempotencyKey: null,
+    });
   });
 
-  it("passes an explicit voice through to the service", async () => {
+  it("passes an explicit voice through to the service and attributes a registered user", async () => {
     mockService.getTtsUrl.mockResolvedValue({ audioUrl: signedUrl, cached: false });
 
     await controller.getTtsAudio({ text: "你好", voice: "cmn-CN-Wavenet-C" }, {
       userId: "user-1",
     } as never);
 
-    expect(mockService.getTtsUrl).toHaveBeenCalledWith("你好", "cmn-CN-Wavenet-C");
+    expect(mockService.getTtsUrl).toHaveBeenCalledWith("你好", "cmn-CN-Wavenet-C", {
+      userId: "user-1",
+      guestKey: null,
+      idempotencyKey: null,
+    });
+  });
+
+  it("propagates a 429 QUOTA_EXHAUSTED / AI_CACHE_ONLY quota denial unchanged", async () => {
+    const { toQuotaHttpException } = await import("../../../ai/index.js");
+    const quotaExhausted = toQuotaHttpException({
+      allowed: false,
+      reason: "tts_quota_exhausted",
+      feature: "tts",
+      limit: 2,
+      remaining: 0,
+      resetAt: "2026-12-19T00:00:00.000Z",
+      retryAfterSeconds: 3600,
+    });
+    mockService.getTtsUrl.mockRejectedValueOnce(quotaExhausted);
+
+    const err1 = await controller.getTtsAudio({ text: "你好" }, {} as never).catch((e) => e);
+    expect(err1).toBe(quotaExhausted);
+    expect(err1.getStatus()).toBe(429);
+    expect(err1.getResponse()).toMatchObject({ code: "QUOTA_EXHAUSTED" });
+
+    const breaker = toQuotaHttpException({
+      allowed: false,
+      reason: "breaker_cache_only",
+      feature: "tts",
+      limit: null,
+      remaining: 0,
+      resetAt: "2026-12-19T00:00:00.000Z",
+      retryAfterSeconds: 3600,
+    });
+    mockService.getTtsUrl.mockRejectedValueOnce(breaker);
+
+    const err2 = await controller.getTtsAudio({ text: "你好" }, {} as never).catch((e) => e);
+    expect(err2.getStatus()).toBe(429);
+    expect(err2.getResponse()).toMatchObject({ code: "AI_CACHE_ONLY" });
   });
 
   it("treats an undefined body as empty (degrades to the service 400, never a 500)", async () => {
@@ -74,7 +120,10 @@ describe("AudioNestController", () => {
       statusCode: 400,
     });
     // The default voice is still applied even with no body.
-    expect(mockService.getTtsUrl).toHaveBeenCalledWith(undefined, "cmn-CN-Wavenet-B");
+    const call = mockService.getTtsUrl.mock.calls[0];
+    expect(call[0]).toBeUndefined();
+    expect(call[1]).toBe("cmn-CN-Wavenet-B");
+    expect(call[2]).toMatchObject({ userId: null, idempotencyKey: null });
   });
 
   it("propagates a service validation error (400) unchanged — no re-classification", async () => {

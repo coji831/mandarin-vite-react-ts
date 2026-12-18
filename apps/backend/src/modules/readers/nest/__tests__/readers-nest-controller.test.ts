@@ -202,7 +202,26 @@ describe("ReadersNestController", () => {
       const result = await controller.getPassageAudio({ params: { id: "passage-1" } } as any);
 
       expect(result).toEqual({ data: audioResponse });
-      expect(mockService.getPassageAudio).toHaveBeenCalledWith("passage-1");
+      expect(mockService.getPassageAudio).toHaveBeenCalledWith("passage-1", {
+        userId: null,
+        guestKey: expect.stringMatching(/^[0-9a-f]{16}$/),
+        idempotencyKey: null,
+      });
+    });
+
+    it("passes a 429 quota HttpException through unchanged (Story 34-7)", async () => {
+      const denial = new HttpException(
+        { code: "AI_CACHE_ONLY", reason: "breaker_cache_only" },
+        429,
+      );
+      mockService.getPassageAudio.mockRejectedValue(denial);
+
+      const error = await controller
+        .getPassageAudio({ params: { id: "passage-1" } } as any)
+        .catch((e: unknown) => e);
+
+      expect(error).toBe(denial);
+      expect((error as HttpException).getStatus()).toBe(429);
     });
 
     it("throws 404 NOT_FOUND for a missing passage", async () => {

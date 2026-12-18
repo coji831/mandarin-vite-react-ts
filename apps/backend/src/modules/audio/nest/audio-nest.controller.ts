@@ -20,13 +20,15 @@
  *     generation (the F5 "cache-first free-for-guests" contract, verified
  *     in-port by the 24-10 parity harness).
  *   - Registered (valid token): `req.userId` is attached (authenticated).
- * Guest-visible generation (a guest cache MISS) keeps the verbatim route
- * behavior today; per the calibration spec the generated-audio path is
- * COUNTER-GATED with the mechanics deferred to epic-29 (no counter ships here).
- *
- * The route is verbatim — the controller does not branch on `req.userId`
- * (matching Express); `req.userId` is read to surface the calibrated guest-vs-
- * user distinction that 29's counter-gating will consume.
+ * Guest-visible generation (a guest cache MISS, Story 34-7): the generated-
+ * audio path is quota-gated and logged. A GCS cache HIT is free (no quota
+ * consume, no `AICallLog` row). On a MISS, `AudioSynthesizer` calls
+ * `IAIQuota.consume` and writes one `tts` `AICallLog` row per synthesized
+ * chunk; a denial surfaces as 429 `QUOTA_EXHAUSTED` (guest meter) or
+ * `AI_CACHE_ONLY` (spend breaker). The handler builds the usage context with
+ * `buildAIUsageContext(req)` and threads `usage` into
+ * `audioService.getTtsUrl(..., usage)`; the controller does not branch on
+ * `req.userId`.
  */
 
 import { Body, Controller, HttpCode, Inject, Post, Req, UseGuards } from "@nestjs/common";
@@ -34,6 +36,7 @@ import type { Request } from "express";
 import { AudioService } from "../services/AudioService.js";
 import { AUDIO_CONFIG_TOKEN } from "../../../nest/shared/shared.module.js";
 import { OptionalAuthGuard } from "../../../nest/guards/optional-auth.guard.js";
+import { buildAIUsageContext } from "../../ai/index.js";
 import type { audioConfig } from "../config.js";
 
 /**
@@ -67,16 +70,14 @@ export class AudioNestController {
     // service's clean 400 VALIDATION_ERROR "Text is required.").
     const { text, voice = this.audioConfigValue.voiceDefault } = body ?? {};
 
-    // `req.userId` is read (not branched on) to surface the calibrated
-    // guest-vs-user distinction for the F5 surface (guest → undefined;
-    // registered → userId). Errors are classified by AudioService.getTtsUrl
-    // (validationError / ttsError) and propagate as-is — no re-classification
-    // here (avoids drift with the Express controller).
-    void req.userId;
+    // Owner attribution for the TTS quota + ledger (Story 34-7): registered
+    // callers carry `userId`; guests carry the server-derived guest hash; the
+    // request id is the charge-once idempotency key.
+    const usage = buildAIUsageContext(req);
     // `text` is typed optional on the body; the service validates `undefined`
     // at runtime (400 "Text is required.") — the cast mirrors the Express
     // controller, which passes the raw (any-typed) body straight through.
-    const { audioUrl, cached } = await this.audioService.getTtsUrl(text as string, voice);
+    const { audioUrl, cached } = await this.audioService.getTtsUrl(text as string, voice, usage);
     return { audioUrl, cached };
   }
 }
