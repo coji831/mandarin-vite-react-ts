@@ -119,6 +119,9 @@ describe("InMemoryQuotaCounterStore (Story 34-3)", () => {
     expect(await store.setNxEx("quota:charge:user:u:key-1", '{"ok":true}', 86_400)).toBe(true);
     expect(await store.setNxEx("quota:charge:user:u:key-1", '{"ok":false}', 86_400)).toBe(false);
     expect(await store.get("quota:charge:user:u:key-1")).toBe('{"ok":true}');
+
+    await store.setEx("quota:charge:user:u:key-1", '{"ok":false}', 86_400);
+    expect(await store.get("quota:charge:user:u:key-1")).toBe('{"ok":false}');
     expect(await store.get("missing")).toBeNull();
   });
 
@@ -277,6 +280,20 @@ describe("RedisQuotaCounterStore (Story 34-3)", () => {
     await expect(redisStore.setNxEx("k", "v", 100)).resolves.toBe(true);
     await expect(redisStore.setNxEx("k", "v", 100)).resolves.toBe(false);
     expect(fakeRedis.set).toHaveBeenCalledWith("k", "v", "EX", 100, "NX");
+  });
+
+  it("setEx overwrites the memo with an EX ttl", async () => {
+    fakeRedis.set.mockResolvedValue("OK");
+    const redisStore = store();
+
+    await redisStore.setEx("quota:charge:guest:g:req-1", '{"ok":true}', 86_400);
+
+    expect(fakeRedis.set).toHaveBeenCalledWith(
+      "quota:charge:guest:g:req-1",
+      '{"ok":true}',
+      "EX",
+      86_400,
+    );
   });
 
   it("degrades to the in-memory fallback when Redis errors", async () => {

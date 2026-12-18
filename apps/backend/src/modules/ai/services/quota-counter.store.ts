@@ -64,6 +64,7 @@ export abstract class QuotaCounterStore {
   abstract incrementString(key: string, amount: number, resetAtEpoch: number): Promise<number>;
   abstract getString(key: string): Promise<string | null>;
   abstract setNxEx(key: string, value: string, ttlSeconds: number): Promise<boolean>;
+  abstract setEx(key: string, value: string, ttlSeconds: number): Promise<void>;
   abstract get(key: string): Promise<string | null>;
 }
 
@@ -195,6 +196,10 @@ export class InMemoryQuotaCounterStore extends QuotaCounterStore {
     if (this.liveString(key) !== null) return false;
     this.strings.set(key, { value, expiresAtMs: this.now() + ttlSeconds * 1000 });
     return true;
+  }
+
+  async setEx(key: string, value: string, ttlSeconds: number): Promise<void> {
+    this.strings.set(key, { value, expiresAtMs: this.now() + ttlSeconds * 1000 });
   }
 
   async get(key: string): Promise<string | null> {
@@ -382,6 +387,15 @@ export class RedisQuotaCounterStore extends QuotaCounterStore {
     } catch (error) {
       this.degraded("setNxEx", error);
       return this.fallback.setNxEx(key, value, ttlSeconds);
+    }
+  }
+
+  async setEx(key: string, value: string, ttlSeconds: number): Promise<void> {
+    try {
+      await this.redis.set(key, value, "EX", ttlSeconds);
+    } catch (error) {
+      this.degraded("setEx", error);
+      await this.fallback.setEx(key, value, ttlSeconds);
     }
   }
 

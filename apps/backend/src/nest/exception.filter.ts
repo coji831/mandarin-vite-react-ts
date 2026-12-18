@@ -36,6 +36,8 @@ import { createLogger } from "../shared/utils/logger.js";
 export interface ErrorLike {
   code?: string;
   message?: string;
+  /** Optional machine-readable sub-reason (Epic 34 quota denials). */
+  reason?: string;
   status?: number;
   statusCode?: number;
   stack?: string;
@@ -46,6 +48,7 @@ export interface ErrorEnvelope {
   code: string;
   message: string;
   requestId: string;
+  reason?: string;
 }
 
 /** Map a Nest `HttpException` into the Express `ErrorLike` shape. */
@@ -55,23 +58,26 @@ function fromHttpException(exception: HttpException): ErrorLike {
 
   let message: string | undefined;
   let code: string | undefined;
+  let reason: string | undefined;
 
   if (typeof response === "string") {
     message = response;
   } else if (response && typeof response === "object") {
-    const body = response as { message?: string | string[]; code?: string };
+    const body = response as { message?: string | string[]; code?: string; reason?: string };
     message = Array.isArray(body.message) ? body.message.join(", ") : body.message;
     code = body.code;
+    reason = typeof body.reason === "string" ? body.reason : undefined;
   }
 
-  return { status, statusCode: status, message, code, stack: exception.stack };
+  return { status, statusCode: status, message, code, reason, stack: exception.stack };
 }
 
 /**
  * Pure mapping shared by the Nest filter AND the Express error bridge —
  * identical to `errorHandler.ts`: status `err.status || err.statusCode || 500`,
  * envelope `{ code: err.code || "INTERNAL_ERROR", message: err.message ||
- * "An unexpected error occurred", requestId }`.
+ * "An unexpected error occurred", requestId }` plus `reason` when supplied
+ * (additive; absent for every non-quota error).
  */
 export function resolveHttpError(
   err: ErrorLike,
@@ -83,6 +89,7 @@ export function resolveHttpError(
       code: err.code || "INTERNAL_ERROR",
       message: err.message || "An unexpected error occurred",
       requestId,
+      ...(err.reason !== undefined ? { reason: err.reason } : {}),
     },
   };
 }

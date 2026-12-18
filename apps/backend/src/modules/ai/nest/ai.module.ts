@@ -18,9 +18,11 @@ import { AICallLogRepository } from "../repositories/ai-call-log.repository.js";
 import { DbFeatureFlagStore, FeatureFlagStore } from "../services/feature-flag.store.js";
 import { QuotaCounterStore, createQuotaCounterStore } from "../services/quota-counter.store.js";
 import { AICallLogWriter } from "../services/ai-call-log-writer.service.js";
-import { AI_GATEWAY, type IAIGateway } from "../gateway/ai-gateway.types.js";
+import { AI_GATEWAY, AI_QUOTA, type IAIGateway } from "../gateway/ai-gateway.types.js";
 import { AIGateway } from "../gateway/ai-gateway.js";
 import { GeminiProvider } from "../gateway/gemini-provider.js";
+import { QuotaService } from "../services/quota.service.js";
+import type { IAIQuota } from "@mandarin/shared-types";
 
 @Module({
   imports: [SharedModule],
@@ -56,6 +58,17 @@ import { GeminiProvider } from "../gateway/gemini-provider.js";
         }),
       inject: [FeatureFlagStore, AICallLogWriter, GeminiClient],
     },
+    {
+      provide: QuotaService,
+      useFactory: (flags: FeatureFlagStore, counterStore: QuotaCounterStore) =>
+        new QuotaService({ flags, counterStore }),
+      inject: [FeatureFlagStore, QuotaCounterStore],
+    },
+    {
+      provide: AI_QUOTA,
+      useFactory: (quota: QuotaService): IAIQuota => quota,
+      inject: [QuotaService],
+    },
   ],
   exports: [
     FeatureFlagStore,
@@ -64,6 +77,8 @@ import { GeminiProvider } from "../gateway/gemini-provider.js";
     QuotaCounterStore,
     AICallLogWriter,
     AI_GATEWAY,
+    QuotaService,
+    AI_QUOTA,
   ],
 })
 export class AiModule {}

@@ -441,6 +441,24 @@ const OPTIONAL_USER_ID_EXCLUSIONS: OptionalUserIdExclusion[] = [
     reason:
       "`GateAttemptInput.userId` interface property — the orchestrator input record built by the tone-gate controller (`user:<id>` for a registered caller, `null` for a guest); it sits outside every parameter list, so no call site can supply or drop it",
   },
+  {
+    at: "src/modules/ai/gateway/ai-gateway.types.ts:21",
+    declares: "userId?: string | null",
+    reason:
+      "`AICallContext.userId` interface property (Epic 34 / Story 34-4) — call-attribution context passed to `IAIGateway.generate`; it is not a guest-reachable route parameter and never gates a read",
+  },
+  {
+    at: "src/modules/ai/types/ai-call-log.ts:39",
+    declares: "userId?: string | null",
+    reason:
+      "`AICallLogEntry.userId` interface property (Epic 34 / Story 34-3) — write-path ledger entry shape, not a call-facing parameter",
+  },
+  {
+    at: "src/modules/ai/types/ai-call-log.ts:63",
+    declares: "userId: string | null",
+    reason:
+      "`AICallLogRecord.userId` interface property (Epic 34 / Story 34-3) — parsed ledger row shape returned by the write path, not a parameter",
+  },
 ];
 
 // ── Static scanner ─────────────────────────────────────────────────────────
