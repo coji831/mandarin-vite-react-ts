@@ -2,15 +2,16 @@
  * @file apps/backend/src/modules/readers/nest/readers.module.ts
  * @description NestJS `@Module` for the Readers module (Story 24-12 — Readers
  * Port). The largest port (11 routes; SegmenterService/PassageGenerationService/
- * ReadersAudioService + the DB-backed 5/day generation rate-limit).
+ * ReadersAudioService + the shared daily AI quota via `AiModule`).
  *
  * Wires the five services (`ReadersService` + its deps `ReadersRepository`,
  * `SegmenterService`, `PassageGenerationService`, `ReadersAudioService`) as
- * `useFactory` providers. `SharedModule` supplies `CacheService` +
- * `GeminiService`; `GuardsModule` the calibrated `OptionalAuthGuard`/
- * `RequireAuthGuard`; `AudioModule` the `AudioService` facade +
- * `AUDIO_PASSAGE_PATHS`. The DB-backed 5/day generation limit is enforced in
- * `ReadersService.checkRateLimits` (UTC midnight reset). `useFactory` +
+ * `useFactory` providers. `SharedModule` supplies `CacheService`; `AiModule`
+ * supplies `AI_GATEWAY` / `AI_QUOTA` (Epic 34 / Story 34-6); `GuardsModule` the
+ * calibrated `OptionalAuthGuard`/`RequireAuthGuard`; `AudioModule` the
+ * `AudioService` facade + `AUDIO_PASSAGE_PATHS`. The daily AI gate is
+ * `IAIQuota.consume`; `ReadersService.checkStorageLimit` keeps the
+ * MAX_USER_PASSAGES storage cap. `useFactory` +
  * `@Inject()` (not auto constructor-param injection) because tsx/esbuild emits
  * no decorator metadata in the dev loop; the compiled tsc build gets metadata
  * for free.
@@ -27,18 +28,19 @@ import { SharedModule } from "../../../nest/shared/shared.module.js";
 import { GuardsModule } from "../../../nest/guards/guards.module.js";
 import { AudioModule, AUDIO_PASSAGE_PATHS } from "../../audio/nest/audio.module.js";
 import { AudioService } from "../../audio/services/AudioService.js";
-import { GeminiService } from "../../../shared/infrastructure/external/GeminiService.js";
 import { CacheService } from "../../../shared/infrastructure/cache/CacheService.js";
+import { AiModule, AI_GATEWAY, AI_QUOTA, type IAIGateway } from "../../ai/index.js";
+import type { IAIQuota } from "@mandarin/shared-types";
 
 @Module({
-  imports: [SharedModule, GuardsModule, AudioModule],
+  imports: [SharedModule, GuardsModule, AudioModule, AiModule],
   controllers: [ReadersNestController],
   providers: [
     { provide: ReadersRepository, useFactory: () => new ReadersRepository() },
     {
       provide: PassageGenerationService,
-      useFactory: (geminiService: GeminiService) => new PassageGenerationService(geminiService),
-      inject: [GeminiService],
+      useFactory: (aiGateway: IAIGateway) => new PassageGenerationService(aiGateway),
+      inject: [AI_GATEWAY],
     },
     {
       provide: SegmenterService,
@@ -64,6 +66,7 @@ import { CacheService } from "../../../shared/infrastructure/cache/CacheService.
         segmenterService: SegmenterService,
         cacheService: CacheService,
         readersAudioService: ReadersAudioService,
+        aiQuota: IAIQuota,
       ) =>
         new ReadersService(
           repository,
@@ -71,6 +74,7 @@ import { CacheService } from "../../../shared/infrastructure/cache/CacheService.
           segmenterService,
           cacheService,
           readersAudioService,
+          aiQuota,
         ),
       inject: [
         ReadersRepository,
@@ -78,6 +82,7 @@ import { CacheService } from "../../../shared/infrastructure/cache/CacheService.
         SegmenterService,
         CacheService,
         ReadersAudioService,
+        AI_QUOTA,
       ],
     },
   ],

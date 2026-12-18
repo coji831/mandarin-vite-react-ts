@@ -13,10 +13,13 @@
  * Cache stampede prevention via Redis SETNX with 20s TTL.
  */
 
+import { HttpException } from "@nestjs/common";
+import type { IAIQuota } from "@mandarin/shared-types";
 import { createLogger } from "../../../shared/utils/logger.js";
+import { currentRequestId } from "../../../shared/observability/request-context.js";
 import { MnemonicsRepository } from "../repositories/MnemonicsRepository.js";
 import { MnemonicNotFoundError } from "../types/mnemonics.js";
-import { GeminiService } from "../../../shared/infrastructure/external/GeminiService.js";
+import { resolvePrompt, toQuotaHttpException, type IAIGateway } from "../../ai/index.js";
 import type { MnemonicStoryResponse } from "../types/mnemonics.js";
 import type { CacheService } from "../../../shared/infrastructure/cache/CacheService.js";
 
@@ -29,16 +32,19 @@ const MNEMONIC_CACHE_TTL = 30 * 24 * 60 * 60; // 30 days
  */
 export class MnemonicsService {
   private readonly repository: MnemonicsRepository;
-  private readonly geminiService: GeminiService;
+  private readonly aiGateway: IAIGateway;
+  private readonly quota: IAIQuota;
   private readonly cacheService: CacheService;
 
   constructor(
     repository: MnemonicsRepository,
-    geminiService: GeminiService,
+    aiGateway: IAIGateway,
+    quota: IAIQuota,
     cacheService: CacheService,
   ) {
     this.repository = repository;
-    this.geminiService = geminiService;
+    this.aiGateway = aiGateway;
+    this.quota = quota;
     this.cacheService = cacheService;
     logger.info("Initialized Mnemonics Service");
   }
@@ -132,6 +138,18 @@ export class MnemonicsService {
       return response;
     }
 
+    // Cache hit: return the cached story without consuming quota or calling the gateway.
+    const cacheKey = `mnemonic:${characterGlyph}`;
+    try {
+      const cached = await this.cacheService.get(cacheKey);
+      if (cached !== null) {
+        logger.info(`Cache hit for mnemonic: ${characterGlyph}`);
+        return JSON.parse(cached) as MnemonicStoryResponse;
+      }
+    } catch (_err) {
+      logger.warn(`Cache read failed for ${characterGlyph}, continuing without`);
+    }
+
     // Cache stampede prevention: simple locking via the cache service.
     // Since CacheService.set() uses setex (no NX), we use a two-phase approach:
     // 1. Check if a lock exists for this glyph
@@ -162,11 +180,12 @@ export class MnemonicsService {
     // Fetch radical decomposition for prompt building
     const radicals = await this.repository.getCharacterRadicals(characterGlyph);
 
-    // Generate story via AI (GeminiService handles timeout internally)
+    // Generate story via the shared AI gateway (quota-checked, logged)
     try {
       const story = await this.generateAIStory(
         characterGlyph,
         radicals.map((r) => r.radicalId),
+        userId,
       );
 
       const response: MnemonicStoryResponse = {
@@ -202,7 +221,6 @@ export class MnemonicsService {
       );
 
       // Cache the result
-      const cacheKey = `mnemonic:${characterGlyph}`;
       await this.cacheMnemonic(cacheKey, response);
 
       // Release lock
@@ -222,10 +240,13 @@ export class MnemonicsService {
         // Best-effort
       }
 
-      if (error instanceof Error && error.message === "Request timeout") {
-        logger.warn(`Gemini API timeout for character ${characterGlyph}`);
-      } else if (error instanceof Error) {
-        logger.error(`Gemini API error for character ${characterGlyph}: ${error.message}`, null);
+      // Quota denials are HttpExceptions (429) — rethrow so the controller maps them.
+      if (error instanceof HttpException) {
+        throw error;
+      }
+
+      if (error instanceof Error) {
+        logger.error(`Failed to generate mnemonic for ${characterGlyph}`, error);
       }
 
       // Return fallback mnemonic
@@ -268,10 +289,17 @@ export class MnemonicsService {
   }
 
   /**
-   * Generate AI story via Gemini API.
+   * Generate AI story via the shared AI gateway (Epic 34 / Story 34-6):
+   * consume quota first, resolve the `mnemonic_story` prompt, then call the
+   * gateway. `ok:false` returns the prompt's deterministic fallback text (the
+   * same string callers received before).
    * @private
    */
-  private async generateAIStory(character: string, radicalIds: string[]): Promise<string> {
+  private async generateAIStory(
+    character: string,
+    radicalIds: string[],
+    userId: string,
+  ): Promise<string> {
     // Fetch character classification and phonetic component data
     const charData = await this.repository.getCharacterByGlyph(character);
     let phoneticComponent: { glyph: string; pinyin: string; meaning: string } | undefined;
@@ -286,7 +314,12 @@ export class MnemonicsService {
     const pinyin = readings?.[0]?.pinyin ? `${readings[0].pinyin}${readings[0].tone}` : undefined;
     const meaning = charData?.definition ?? undefined;
 
-    const prompt = buildMnemonicPrompt({
+    const decision = await this.quota.consume({ feature: "mnemonics", userId });
+    if (!decision.allowed) {
+      throw toQuotaHttpException(decision);
+    }
+
+    const prompt = resolvePrompt("mnemonic_story", {
       character,
       radicalIds,
       classification: charData?.classification ?? undefined,
@@ -296,16 +329,32 @@ export class MnemonicsService {
       meaning,
     });
 
-    logger.info(`Calling Gemini API for character: ${character}`);
-    logger.info(`Prompt length: ${prompt.length} characters`);
-
-    const response = await this.geminiService.generateText(prompt, {
-      temperature: 0.8,
-      maxTokens: 300,
+    logger.info(`Calling AI gateway for character: ${character}`, {
+      promptId: prompt.id,
+      promptVersion: prompt.version,
     });
 
-    logger.info(`Gemini response received for ${character}: ${response.substring(0, 100)}...`);
-    return response.trim().substring(0, 500);
+    const result = await this.aiGateway.generate({
+      task: "mnemonic_story",
+      prompt,
+      context: {
+        surface: "mnemonics",
+        userId,
+        requestId: currentRequestId() ?? null,
+      },
+    });
+
+    if (result.ok && result.data) {
+      const story = result.data.text;
+      logger.info(`AI response received for ${character} (${story.length} chars)`);
+      return story.trim().substring(0, 500);
+    }
+
+    logger.warn(`AI gateway fell back for character ${character}`, {
+      errorCode: result.errorCode,
+    });
+    const fallback = result.fallbackText ?? getFallbackStory(character);
+    return fallback.trim().substring(0, 500);
   }
 
   /**
@@ -373,66 +422,6 @@ export class MnemonicsService {
 }
 
 // ── Module-level helpers ───────────────────────────────────────────────────
-
-/**
- * Context data for building a mnemonic prompt.
- */
-interface PromptContext {
-  character: string;
-  radicalIds: string[];
-  classification?: string;
-  phoneticComponent?: {
-    glyph: string;
-    pinyin: string;
-    meaning: string;
-  };
-  etymology?: string;
-  pinyin?: string;
-  meaning?: string;
-}
-
-/**
- * Build a prompt for mnemonic story generation via Gemini.
- */
-function buildMnemonicPrompt(context: PromptContext): string {
-  const { character, radicalIds, classification, phoneticComponent, pinyin, meaning } = context;
-  const radicalList =
-    radicalIds.length > 0
-      ? radicalIds.map((id) => `  - ${id}`).join("\n")
-      : "  (no radical decomposition data available)";
-
-  let classificationSection = "";
-  if (classification === "phono_semantic" && phoneticComponent) {
-    classificationSection =
-      `\nCharacter classification: phono-semantic\n` +
-      `The phonetic component is ${phoneticComponent.glyph} (${phoneticComponent.pinyin}, meaning: ${phoneticComponent.meaning}).\n` +
-      `The story should connect both the meaning clue and the sound clue.`;
-  } else if (classification === "compound_ideograph") {
-    classificationSection =
-      `\nCharacter classification: compound ideograph\n` +
-      `The story should explain how the components combine to create the meaning.`;
-  } else if (classification === "ideograph") {
-    classificationSection =
-      `\nCharacter classification: simple ideograph\n` +
-      `The story should focus on the abstract meaning directly.`;
-  }
-
-  return `You are a Mandarin Chinese teacher creating memorable mnemonic stories to help students remember how Chinese characters are formed.
-
-Character: ${character}${pinyin ? ` (${pinyin})` : ""}${meaning ? ` — ${meaning}` : ""}
-Radical decomposition:
-${radicalList}${classificationSection}
-
-Create a short, memorable mnemonic story (2-4 sentences) connecting these radicals or components to help a beginner student remember "${character}".
-
-The story should be:
-- Engaging and easy to visualize
-- 2-4 sentences long
-- Written in English
-- Focused on how the parts combine to form the meaning of "${character}"
-
-Example: For "休" (rest) — a person (亻) leans against a tree (木) to rest. So "rest" looks like a person resting by a tree.`;
-}
 
 /**
  * Fallback story when AI is unavailable.

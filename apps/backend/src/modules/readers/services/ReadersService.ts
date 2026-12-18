@@ -3,14 +3,17 @@
  * @description Passage management and generation business logic.
  *
  * Clean Architecture: Application Service / Use Case.
- * Orchestrates Gemini API, segmentation, rate limiting, and persistence.
+ * Orchestrates passage generation via `IAIGateway` + `IAIQuota`, segmentation
+ * and persistence.
  */
 
+import type { IAIQuota } from "@mandarin/shared-types";
 import { createLogger } from "../../../shared/utils/logger.js";
 import { ReadersRepository } from "../repositories/ReadersRepository.js";
 import { SegmenterService } from "./SegmenterService.js";
 import { PassageGenerationService } from "./PassageGenerationService.js";
 import { ReadersAudioService } from "./ReadersAudioService.js";
+import { toQuotaHttpException } from "../../ai/index.js";
 import type { CacheService } from "../../../shared/infrastructure/cache/CacheService.js";
 import {
   PassageNotFoundError,
@@ -30,11 +33,11 @@ import { deriveKnownWordIds } from "./knownWords.js";
 
 const logger = createLogger("ReadersService");
 
-/** Maximum number of generated passages a user can store. */
+/**
+ * Maximum number of generated passages a user can store (storage cap, not an
+ * AI-generation cap — kept; the daily AI gate is `IAIQuota.consume`).
+ */
 const MAX_USER_PASSAGES = 5;
-
-/** Maximum daily generation requests per user. */
-const MAX_DAILY_GENERATIONS = 5;
 
 /** Passage cache TTL: 1 hour for segmented results. */
 const PASSAGE_CACHE_TTL = 3600;
@@ -48,6 +51,7 @@ export class ReadersService {
   private readonly segmenterService: SegmenterService;
   private readonly cacheService: CacheService;
   private readonly readersAudioService: ReadersAudioService;
+  private readonly aiQuota: IAIQuota;
 
   constructor(
     repository: ReadersRepository,
@@ -55,12 +59,14 @@ export class ReadersService {
     segmenterService: SegmenterService,
     cacheService: CacheService,
     readersAudioService: ReadersAudioService,
+    aiQuota: IAIQuota,
   ) {
     this.repository = repository;
     this.passageGenService = passageGenService;
     this.segmenterService = segmenterService;
     this.cacheService = cacheService;
     this.readersAudioService = readersAudioService;
+    this.aiQuota = aiQuota;
     logger.info("Initialized Readers Service");
   }
 
@@ -172,13 +178,12 @@ export class ReadersService {
    * Generate a new passage on a given topic for the user.
    *
    * Flow:
-   *   1. Check rate limits (daily + total storage)
+   *   1. Storage cap (MAX_USER_PASSAGES) + shared daily AI quota (`IAIQuota`)
    *   2. Derive user's known HSK level from CharacterProgress
-   *   3. Build prompt with level-appropriate vocabulary
-   *   4. Call PassageGenerationService.generatePassage()
-   *   5. Parse, segment, compute HSK profile
-   *   6. Save to database with generatedById = userId
-   *   7. Return the passage with segmented data
+   *   3. Call PassageGenerationService (prompt + IAIGateway)
+   *   4. Parse, segment, compute HSK profile
+   *   5. Save to database with generatedById = userId
+   *   6. Return the passage with segmented data
    */
   async generatePassage(
     topic: string,
@@ -189,18 +194,23 @@ export class ReadersService {
     hskProfile: HskProfile;
     enrichedSentences: EnrichedSentence[];
   }> {
-    // Step 1: Check rate limits
-    await this.checkRateLimits(userId);
+    // Step 1: storage cap (kept) + shared daily AI quota (replaces the old local cap)
+    await this.checkStorageLimit(userId);
+    const decision = await this.aiQuota.consume({ feature: "passage", userId });
+    if (!decision.allowed) {
+      throw toQuotaHttpException(decision);
+    }
 
     // Step 2: Derive user's known HSK level
     const knownHskLevel = await this.getUserKnownLevel(userId);
     const targetHskLevel = knownHskLevel;
 
-    // Step 3: Build prompt
-    const prompt = this.buildPrompt(topic, targetHskLevel);
-
-    // Step 4: Generate passage via PassageGenerationService
-    const passageResult = await this.passageGenService.generatePassage(prompt);
+    // Step 3: Generate passage through the AI gateway (prompt registry)
+    const passageResult = await this.passageGenService.generatePassage({
+      topic,
+      hskLevel: targetHskLevel,
+      userId,
+    });
 
     // Validate response has at least one sentence
     if (!passageResult.sentences || passageResult.sentences.length === 0) {
@@ -292,19 +302,12 @@ export class ReadersService {
   }
 
   /**
-   * Check both daily and total storage rate limits for the user.
-   * Throws RateLimitExceededError if either limit is breached.
+   * Check the total storage cap (MAX_USER_PASSAGES) for the user. Throws
+   * RateLimitExceededError when the user already stores the maximum number of
+   * generated passages. The daily AI generation gate is `IAIQuota.consume`
+   * (Epic 34 / Story 34-6 removed the old epic-local daily cap).
    */
-  private async checkRateLimits(userId: string): Promise<void> {
-    // Daily cap
-    const todayCount = await this.repository.countUserGeneratedToday(userId);
-    if (todayCount >= MAX_DAILY_GENERATIONS) {
-      throw new RateLimitExceededError(
-        `Daily generation limit reached (${MAX_DAILY_GENERATIONS}/day)`,
-      );
-    }
-
-    // Total storage cap
+  private async checkStorageLimit(userId: string): Promise<void> {
     const totalCount = await this.repository.countUserGenerated(userId);
     if (totalCount >= MAX_USER_PASSAGES) {
       throw new RateLimitExceededError(
@@ -338,47 +341,6 @@ export class ReadersService {
       logger.error(`Failed to derive HSK level for user ${userId}, defaulting to 1`, error);
       return 1;
     }
-  }
-
-  /**
-   * Build a prompt for Gemini passage generation based on topic and HSK level.
-   */
-  private buildPrompt(topic: string, hskLevel: number): string {
-    return `You are a Chinese language teacher creating a graded reading passage.
-
-Topic: ${topic}
-Target HSK Level: ${hskLevel}
-
-Guidelines:
-- Use vocabulary appropriate for HSK ${hskLevel} level (approximately ${this.getWordCountForLevel(hskLevel)} words)
-- Write 5-8 sentences in simplified Chinese characters
-- Keep sentences short and grammatically simple
-- Include some higher-level vocabulary (HSK ${Math.min(hskLevel + 1, 6)}) for challenge
-
-Respond ONLY with a valid JSON object in this exact format:
-{
-  "sentences": [
-    { "index": 0, "text": "First sentence。" },
-    { "index": 1, "text": "Second sentence。" }
-  ]
-}
-
-Do not include any text before or after the JSON object.`;
-  }
-
-  /**
-   * Estimate appropriate word count for each HSK level.
-   */
-  private getWordCountForLevel(hskLevel: number): number {
-    const counts: Record<number, number> = {
-      1: 30,
-      2: 50,
-      3: 80,
-      4: 120,
-      5: 150,
-      6: 200,
-    };
-    return counts[hskLevel] ?? 50;
   }
 
   // ── Reading Session Methods ────────────────────────────────────────────

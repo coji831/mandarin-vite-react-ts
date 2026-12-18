@@ -59,6 +59,7 @@ describe("ReadersService.computeKnownWordIds (Story 27-8)", () => {
       segmenter as never,
       {} as never,
       {} as never,
+      {} as never,
     );
 
     computeKnownWordIds = (

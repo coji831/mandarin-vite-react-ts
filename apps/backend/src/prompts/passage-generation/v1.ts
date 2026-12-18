@@ -42,7 +42,7 @@ function wordCountForLevel(hskLevel: number): number {
     5: 150,
     6: 200,
   };
-  return counts[hskLevel] ?? 30;
+  return counts[hskLevel] ?? 50;
 }
 
 export const passageGenerationV1 = definePrompt<PassageGenerationInput, PassageGenerationOutput>({

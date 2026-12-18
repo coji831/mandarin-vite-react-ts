@@ -74,32 +74,41 @@ import type { INestApplication } from "@nestjs/common";
 // ── Gemini mock (hoisted — MUST be in place before ANY module under test is
 // ── evaluated; the Nest SharedModule constructs GeminiService at init time) ─
 
-const { mockGemini, MockGeminiService } = vi.hoisted(() => {
-  /** Shared Gemini fns — `generateText` returns a FIXED deterministic string. */
+const { mockGemini, MockGeminiService, MockGeminiClient } = vi.hoisted(() => {
+  /** Shared Gemini fns — `generateContent` returns a FIXED deterministic `{ text }` JSON. */
   const mockGemini = {
     healthCheck: vi.fn(async () => true),
-    generateText: vi.fn(async () => "mock-feedback-explanation"),
-    generateRaw: vi.fn(async () =>
-      JSON.stringify({
-        sentences: [
-          { index: 0, text: "我喜欢学习中文。" },
-          { index: 1, text: "今天天气很好。" },
-        ],
-      }),
-    ),
+    generateContent: vi.fn(async () => ({
+      text: JSON.stringify({ text: "mock-feedback-explanation" }),
+      finishReason: "STOP",
+      usage: { inputTokens: 0, outputTokens: 0, totalTokens: 0 },
+      model: "models/gemini-3.1-flash-lite",
+    })),
   };
   class MockGeminiService {
     constructor(_client?: unknown) {}
     healthCheck = mockGemini.healthCheck;
-    generateText = mockGemini.generateText;
-    generateRaw = mockGemini.generateRaw;
+    generateText = vi.fn(async () => "mock-feedback-explanation");
+    generateContent = mockGemini.generateContent;
   }
-  return { mockGemini, MockGeminiService };
+  class MockGeminiClient {
+    generateContent = mockGemini.generateContent;
+    generateText = vi.fn(async () => "mock-feedback-explanation");
+    healthCheck = mockGemini.healthCheck;
+  }
+  return { mockGemini, MockGeminiService, MockGeminiClient };
 });
 
 vi.mock("../../../src/shared/infrastructure/external/GeminiService.js", () => ({
   GeminiService: MockGeminiService,
+  DEFAULT_FALLBACK: "We couldn't generate a response right now. Please try again later.",
 }));
+vi.mock("../../../src/shared/infrastructure/external/GeminiClient.js", async () => {
+  const actual = await vi.importActual<
+    typeof import("../../../src/shared/infrastructure/external/GeminiClient.js")
+  >("../../../src/shared/infrastructure/external/GeminiClient.js");
+  return { ...actual, GeminiClient: MockGeminiClient };
+});
 
 // ── Hermetic env — MUST run before any module under test is evaluated ──────
 // Pin PORT to an ephemeral port before importing anything that transitively
@@ -478,7 +487,7 @@ describe.skipIf(!db.available)(
           undefined,
         );
         expectParity4xx(res, 401, "AUTH_REQUIRED");
-        expect(mockGemini.generateText).not.toHaveBeenCalled();
+        expect(mockGemini.generateContent).not.toHaveBeenCalled();
       });
     });
 

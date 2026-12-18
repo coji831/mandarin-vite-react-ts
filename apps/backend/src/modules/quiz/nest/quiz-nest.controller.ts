@@ -62,14 +62,18 @@ import {
   Put,
   Query,
   Req,
+  UnauthorizedException,
   UseGuards,
 } from "@nestjs/common";
 import type { Request } from "express";
 import crypto from "node:crypto";
+import type { IAIQuota } from "@mandarin/shared-types";
 import { createLogger } from "../../../shared/utils/logger.js";
+import { currentRequestId } from "../../../shared/observability/request-context.js";
 import { areTonesEquivalent, normalizePinyinForComparison } from "@mandarin/shared-utils";
 import { QuizService } from "../services/QuizService.js";
-import { GeminiService } from "../../../shared/infrastructure/external/GeminiService.js";
+import { AI_GATEWAY, AI_QUOTA, resolvePrompt, toQuotaHttpException } from "../../ai/index.js";
+import type { IAIGateway } from "../../ai/index.js";
 import { OptionalAuthGuard } from "../../../nest/guards/optional-auth.guard.js";
 import { RequireAuthGuard } from "../../../nest/guards/require-auth.guard.js";
 
@@ -91,30 +95,14 @@ function parseOptionalResponseMs(value: unknown): number | undefined {
 }
 
 /**
- * Build the AI-feedback prompt — `buildFeedbackPrompt`, byte-for-byte with the
- * previous Express feedback surface.
- */
-function buildFeedbackPrompt(params: {
-  wordId: string;
-  userAnswer: string;
-  correctAnswer: string;
-  questionType: string;
-}): string {
-  return `You are a Mandarin Chinese tutor. The student answered incorrectly.
-    Question type: ${params.questionType}
-    Student answered: "${params.userAnswer}"
-    Correct answer: "${params.correctAnswer}"
-    Explain the mistake briefly (2-3 sentences).`;
-}
-
-/**
  * NestJS controller for the quiz module (Story 24-13).
  */
 @Controller("v1/quiz")
 export class QuizNestController {
   constructor(
     @Inject(QuizService) private readonly quizService: QuizService,
-    @Inject(GeminiService) private readonly geminiService: GeminiService,
+    @Inject(AI_GATEWAY) private readonly aiGateway: IAIGateway,
+    @Inject(AI_QUOTA) private readonly aiQuota: IAIQuota,
   ) {}
 
   /**
@@ -327,11 +315,10 @@ export class QuizNestController {
 
   /**
    * POST /v1/quiz/feedback
-   * Generate an AI-powered explanation for an incorrect quiz answer
-   * (GeminiService directly, no intermediate service). requireAuth —
-   * AI/vendor-cost generation is registered-only (S11/P11: guests never incur
-   * generation cost). @HttpCode(200) mirrors the previous surface's
-   * `res.json(...)`.
+   * Generate an AI-powered explanation for an incorrect quiz answer through
+   * the shared `IAIGateway` + `quiz_feedback` prompt + `IAIQuota` (Epic 34 /
+   * Story 34-6). requireAuth — AI/vendor-cost generation is registered-only
+   * (S11/P11). @HttpCode(200) mirrors the previous surface's `res.json(...)`.
    */
   @Post("feedback")
   @HttpCode(200)
@@ -344,6 +331,7 @@ export class QuizNestController {
       correctAnswer?: string;
       questionType?: string;
     },
+    @Req() req: Request,
   ): Promise<unknown> {
     const { wordId, userAnswer, correctAnswer, questionType } = body ?? {};
 
@@ -354,8 +342,39 @@ export class QuizNestController {
       });
     }
 
-    const prompt = buildFeedbackPrompt({ wordId, userAnswer, correctAnswer, questionType });
-    const explanation = await this.geminiService.generateText(prompt, { timeout: 5000 });
+    const userId = req.userId as string | undefined;
+    if (!userId) {
+      throw new UnauthorizedException({
+        code: "AUTH_ERROR",
+        message: "Authentication required",
+      });
+    }
+
+    const decision = await this.aiQuota.consume({ feature: "quiz_feedback", userId });
+    if (!decision.allowed) {
+      throw toQuotaHttpException(decision);
+    }
+
+    const prompt = resolvePrompt("quiz_feedback", {
+      wordId,
+      userAnswer,
+      correctAnswer,
+      questionType,
+    });
+
+    const result = await this.aiGateway.generate({
+      task: "quiz_feedback",
+      prompt,
+      context: {
+        surface: "quiz_feedback",
+        userId,
+        requestId: currentRequestId() ?? null,
+      },
+      timeoutMs: prompt.defaults.timeoutMs,
+    });
+
+    const raw = result.ok && result.data ? result.data.text : (result.fallbackText ?? "");
+    const explanation = raw.trim().substring(0, 500);
 
     return { explanation, errorType: "ai_feedback" };
   }

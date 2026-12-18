@@ -11,13 +11,13 @@
  * Relocated from the retired shared services directory (shared now holds zero
  * capability logic).
  *
- * Consumers: MnemonicsService, HealthController, quiz feedback routes
+ * Consumers: `GeminiHealthMonitor` (via `HealthModule` / `SharedModule`);
+ * `DEFAULT_FALLBACK` is re-exported for backward compatibility.
  */
 
 import { createLogger } from "../../utils/logger.js";
 import { timeoutPromise } from "../../utils/promise.js";
 import { GeminiClient } from "./GeminiClient.js";
-import { GeminiError } from "../../errors/gemini-errors.js";
 import { DEFAULT_FALLBACK } from "../../constants/ai.js";
 
 // Backward-compatible re-export: the prompt layer imports the neutral constant.
@@ -63,31 +63,6 @@ export class GeminiService {
     } catch (error) {
       logger.error("Gemini API call failed", error);
       return DEFAULT_FALLBACK;
-    }
-  }
-
-  /**
-   * Generate text without truncation or fallback.
-   * Use when the caller needs the full response, structured output,
-   * or wants to handle errors themselves.
-   * Throws GeminiError on failure.
-   */
-  async generateRaw(prompt: string, options?: GeminiServiceOptions): Promise<string> {
-    const timeout = options?.timeout ?? 30_000; // 30s default (longer for passages)
-    const genOptions = {
-      temperature: options?.temperature,
-      maxTokens: options?.maxTokens ?? 1024,
-    };
-
-    try {
-      const result = await Promise.race([
-        this.client.generateText(prompt, genOptions),
-        timeoutPromise(timeout),
-      ]);
-      return result.trim();
-    } catch (error) {
-      logger.error("Gemini API raw call failed", error);
-      throw new GeminiError("Gemini API call failed", { cause: error });
     }
   }
 

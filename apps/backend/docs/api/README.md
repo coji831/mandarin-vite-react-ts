@@ -29,6 +29,6 @@ API reference for the NestJS backend server, covering the following domains. Eac
 
 - **Base URL**: All endpoints are relative to `http://localhost:3001/api` (dev) or `https://mandarin-vite-react-ts-production.up.railway.app/api` (production)
 - **Auth**: Protected endpoints require `Authorization: Bearer <access_token>` header (optional-auth endpoints proceed as guests without one)
-- **Rate Limiting**: Login: 5/min per IP; Quiz: 100/hour per user; AI Feedback: 10/min per user; Passage generation: 5/day per user
+- **Rate Limiting**: Login: 5/min per IP; Quiz: 100/hour per user; AI Feedback: 10/min per user; Passage generation: shared daily AI quota (`IAIQuota.consume`, 429 `QUOTA_EXHAUSTED`) + 5-passage storage cap per user (429 `RATE_LIMIT`)
 - **Error Format**: All errors follow the `{ code, message, requestId }` envelope
 - **Caching**: TTS (24h TTL), AI Feedback (24h TTL)

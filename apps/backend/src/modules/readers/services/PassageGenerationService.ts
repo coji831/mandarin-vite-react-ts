@@ -1,86 +1,69 @@
 /**
  * @file modules/readers/services/PassageGenerationService.ts
- * @description Domain service for AI-generated reading passages.
- *
- * Owns the passage-specific prompt construction and response parsing,
- * delegating the raw Gemini API call to the generic shared GeminiService.
+ * @description Domain service for AI-generated reading passages (Epic 34 /
+ *   Story 34-6: routed through `IAIGateway` + the `passage_generation` prompt;
+ *   `GeminiService` is no longer referenced).
  */
 
-import { GeminiService } from "../../../shared/infrastructure/external/GeminiService.js";
+import { resolvePrompt, type IAIGateway } from "../../ai/index.js";
+import { currentRequestId } from "../../../shared/observability/request-context.js";
 import { PassageGenerationError } from "../types/readers-errors.js";
 import { createLogger } from "../../../shared/utils/logger.js";
 
 const logger = createLogger("PassageGenerationService");
-const PASSAGE_TIMEOUT = 30_000; // 30 seconds
 
 export interface PassageResult {
   sentences: Array<{ index: number; text: string }>;
 }
 
+export interface PassageGenerationRequest {
+  topic: string;
+  hskLevel: number;
+  userId: string;
+}
+
 export class PassageGenerationService {
-  constructor(private geminiService: GeminiService) {}
+  constructor(private readonly aiGateway: IAIGateway) {}
 
   /**
-   * Generate a passage with JSON response parsing.
-   * Calls the generic GeminiService.generateRaw() then extracts and validates
-   * the expected passage JSON format.
-   *
-   * @param prompt - The full prompt for passage generation.
-   * @returns Parsed response with sentences array.
-   * @throws PassageGenerationError on API failure, timeout, or invalid response.
+   * Generate a passage through the shared AI gateway. The gateway validates
+   * the structured `{ sentences }` output; `ok:false` (all providers failed /
+   * schema invalid, no fallback text for passages) throws
+   * `PassageGenerationError` → controller 502 GENERATION_ERROR.
    */
-  async generatePassage(prompt: string): Promise<PassageResult> {
-    logger.info("Generating passage via Gemini");
+  async generatePassage(input: PassageGenerationRequest): Promise<PassageResult> {
+    const prompt = resolvePrompt("passage_generation", {
+      topic: input.topic,
+      hskLevel: input.hskLevel,
+    });
 
-    let raw: string;
-    try {
-      raw = await this.geminiService.generateRaw(prompt, {
-        maxTokens: 1024,
-        timeout: PASSAGE_TIMEOUT,
-      });
-    } catch (error) {
+    logger.info("Generating passage via AI gateway", {
+      promptId: prompt.id,
+      promptVersion: prompt.version,
+    });
+
+    const result = await this.aiGateway.generate({
+      task: "passage_generation",
+      prompt,
+      context: {
+        surface: "passage",
+        userId: input.userId,
+        requestId: currentRequestId() ?? null,
+      },
+    });
+
+    if (!result.ok || !result.data) {
       throw new PassageGenerationError(
-        `Failed to generate passage: ${error instanceof Error ? error.message : String(error)}`,
-        error,
+        `Failed to generate passage: ${result.errorCode ?? "provider_error"}`,
       );
     }
 
-    const jsonStr = this.extractJson(raw);
-
-    let parsed: { sentences?: Array<{ index: number; text: string }> };
-    try {
-      parsed = JSON.parse(jsonStr);
-    } catch (error) {
-      throw new PassageGenerationError("Failed to parse passage response as JSON", error);
+    const sentences = result.data.sentences;
+    if (!sentences || sentences.length === 0) {
+      throw new PassageGenerationError("Generated passage has no sentences");
     }
 
-    // Validate response format
-    if (!parsed.sentences || !Array.isArray(parsed.sentences)) {
-      throw new PassageGenerationError(
-        "Invalid passage response format: missing 'sentences' array",
-      );
-    }
-
-    for (const s of parsed.sentences) {
-      if (typeof s.index !== "number" || typeof s.text !== "string") {
-        throw new PassageGenerationError(
-          "Invalid passage response format: each sentence must have 'index' (number) and 'text' (string)",
-        );
-      }
-    }
-
-    logger.info(`Passage generated with ${parsed.sentences.length} sentences`);
-    return { sentences: parsed.sentences };
-  }
-
-  /**
-   * Extract JSON from a response string that may include markdown code fences.
-   */
-  private extractJson(text: string): string {
-    const jsonMatch = text.match(/```(?:json)?\s*([\s\S]*?)```/);
-    if (jsonMatch) {
-      return jsonMatch[1].trim();
-    }
-    return text;
+    logger.info(`Passage generated with ${sentences.length} sentences`);
+    return { sentences };
   }
 }
