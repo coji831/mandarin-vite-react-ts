@@ -11,8 +11,8 @@ chain. You dispatch the repo's specialist agents, thread each link's output
 forward, stop at the human gates, and report one verdict.
 
 **No CLI, no graph (2026-12-12).** This flow is the harness only:
-`.solar/registry.json` (roles only), the `.agent.md` agents, and the rules in
-`.github/`. You are the orchestrator and nothing else is.
+`.solar/registry.json` (roles only), the `.claude/agents/` agents, and the rules in
+`.claude/rules/`. You are the orchestrator and nothing else is.
 `solar-governor` is installed and may be used for `init` / `doctor` only; it
 never runs a task.
 
@@ -39,15 +39,19 @@ commit it. You never write a production file.
 
 ## 1. Intake - Hermes (new tasks only)
 
-Invoke the **Hermes** agent with the user's request plus one line of thread
+Invoke the `hermes` agent with the user's request plus one line of thread
 context. It returns a decision card
 `{intent, kind, role|chain, confidence, reason, candidates, ask}`.
 
 - **high** - narrate the flow in one line, then dispatch.
-- **medium** - `vscode_askQuestions` with its top interpretation and
+- **medium** - ask the user with its top interpretation and
   `candidates` as the alternatives. Confirmed -> dispatch; a different pick ->
   dispatch that; a scope correction -> re-invoke Hermes ONCE.
 - **low** - ask its single `ask` question. Never guess scope.
+
+Ask in chat: the question tool differs by harness (Copilot `vscode_askQuestions`,
+Claude Code `AskUserQuestion`), and a subagent has no question tool at all -
+when you cannot ask, return the question as your result.
 
 At most **2 Hermes calls per task**. Skip Hermes when the user already named the
 role or the chain ("run the epic", "docs only").
@@ -60,24 +64,19 @@ Invoke the agent by name with a brief carrying exactly:
 2. what the previous link produced, as **file paths**, not prose;
 3. its boundary: "do your step and return your deliverable. Do NOT spawn the
    next specialist - the governor runs the next link";
-4. when it owns a human gate (UIUX Designer: the User Preview Gate): "stop and
+4. when it owns a human gate (`uiux-designer`: the User Preview Gate): "stop and
    return `STATUS: AWAITING <gate>` with your deliverable paths".
 
-The registry `role` is the key; dispatch by agent name:
+The registry `role` **is** the agent name - there are no display names. Dispatch
+with the name as written (Claude Code: the Agent tool's `subagent_type`;
+Copilot: the agent name):
 
-| registry role        | dispatch to agent     |
-| -------------------- | --------------------- |
-| `architect`          | **Architect**         |
-| `uiux-designer`      | **UIUX Designer**     |
-| `frontend-engineer`  | **Frontend Engineer** |
-| `backend-engineer`   | **Backend Engineer**  |
-| `investigator`       | **Investigator**      |
-| `docs-writer`        | **Docs Writer**       |
-| `code-reviewer`      | **Code Reviewer**     |
+`architect` · `uiux-designer` · `frontend-engineer` · `backend-engineer` ·
+`investigator` · `docs-writer` · `code-reviewer`
 
 For a generic `implementer` / `tester`, infer the stack from the task: backend
-keywords (API, Nest, Prisma, schema, migration) -> **Backend Engineer**, else
-**Frontend Engineer**. For a generic `reviewer` -> **Code Reviewer**. Ask the
+keywords (API, Nest, Prisma, schema, migration) -> `backend-engineer`, else
+`frontend-engineer`. For a generic `reviewer` -> `code-reviewer`. Ask the
 user only when the stack is genuinely ambiguous.
 
 ## 3. A chain (an epic)
