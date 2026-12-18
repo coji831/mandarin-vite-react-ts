@@ -97,6 +97,31 @@ describe("exception filter structured log (Story 33-1)", () => {
     });
   });
 
+  it("AppExceptionFilter passes an optional reason through (Epic 34 quota envelope)", () => {
+    const req = { requestId: "req-filter-quota" } as Partial<Request>;
+    const { host, status, json } = fakeHost(req);
+
+    new AppExceptionFilter().catch(
+      new HttpException(
+        {
+          code: "QUOTA_EXHAUSTED",
+          message: "Daily AI quota reached",
+          reason: "guest_quota_exhausted",
+        },
+        429,
+      ),
+      host,
+    );
+
+    expect(status).toHaveBeenCalledWith(429);
+    expect(json).toHaveBeenCalledWith({
+      code: "QUOTA_EXHAUSTED",
+      message: "Daily AI quota reached",
+      reason: "guest_quota_exhausted",
+      requestId: "req-filter-quota",
+    });
+  });
+
   it("AppExceptionFilter generates a requestId when req.requestId is absent", () => {
     const { host, json } = fakeHost({});
 

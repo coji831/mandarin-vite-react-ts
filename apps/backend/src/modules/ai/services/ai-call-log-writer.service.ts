@@ -19,6 +19,7 @@ import { createLogger } from "../../../shared/utils/logger.js";
 import { parseAICallLogEntry } from "../schemas/ai-call-log-entry.schema.js";
 import type { AICallLogRepository } from "../repositories/ai-call-log.repository.js";
 import type { AICallLogEntry, AICallLogHandle, AICallLogRecord } from "../types/ai-call-log.js";
+import { keyResetAtEpochSeconds, utcDateFromIso } from "./quota-time.js";
 import type { QuotaCounterStore } from "./quota-counter.store.js";
 
 const logger = createLogger("AICallLogWriter");
@@ -30,19 +31,6 @@ export interface AICallLogWriterOptions {
   generateId?: () => string;
   /** Breaker check hook invoked after a guest `guestspend:` increment (Story 34-8). */
   onGuestSpend?: AIGuestSpendHook;
-}
-
-/** UTC `YYYY-MM-DD` for an ISO timestamp. */
-export function utcDateFromIso(iso: string): string {
-  return new Date(iso).toISOString().slice(0, 10);
-}
-
-/**
- * `EXPIREAT` epoch seconds for a UTC date key: next UTC midnight + 1 h.
- */
-export function keyResetAtEpochSeconds(utcDate: string): number {
-  const [year, month, day] = utcDate.split("-").map((part) => Number.parseInt(part, 10));
-  return Math.floor(Date.UTC(year, month - 1, day + 1, 1, 0, 0, 0) / 1000);
 }
 
 export class AICallLogWriter {

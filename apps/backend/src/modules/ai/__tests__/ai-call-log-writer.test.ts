@@ -18,11 +18,8 @@ vi.mock("../../../shared/utils/logger", () => ({
   })),
 }));
 
-import {
-  AICallLogWriter,
-  keyResetAtEpochSeconds,
-  utcDateFromIso,
-} from "../services/ai-call-log-writer.service.js";
+import { AICallLogWriter } from "../services/ai-call-log-writer.service.js";
+import { keyResetAtEpochSeconds, utcDateFromIso } from "../services/quota-time.js";
 import { InMemoryQuotaCounterStore } from "../services/quota-counter.store.js";
 import type { AICallLogRepository } from "../repositories/ai-call-log.repository.js";
 import type { AICallLogEntry, AICallLogHandle } from "../types/ai-call-log.js";
