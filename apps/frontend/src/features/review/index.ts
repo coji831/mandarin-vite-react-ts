@@ -11,6 +11,7 @@ export {
 } from "./components";
 export { useReview } from "./hooks";
 export { reviewService } from "./services";
+export { WRITING_SUBSET_COPY } from "./constants";
 export type {
   ReviewItem,
   Rating,

@@ -7,7 +7,7 @@ type: design
 
 # Feature: Review — Design Spec
 
-**Last Updated:** 2026-12-18
+**Last Updated:** 2026-12-18 (Story 35-15 AC9 writing-subset copy on the Standard HSK review surfaces)
 **Status:** Reviewed
 
 ---
@@ -32,6 +32,29 @@ Epic 35 / Story 35-12 (A28(1)): `ReviewPicker` lives only on the `ReviewPage`
 overview entry. `ReviewView` no longer imports or renders it; the `case "pick"`
 branch is removed and the pre-auto-start frame shows the existing
 `LoadingScreen`.
+
+### Writing-subset copy (Epic 35 / Story 35-15, AC9)
+
+- **Constant:** `WRITING_SUBSET_COPY` in
+  `features/review/constants/writingSubset.ts` (exported via
+  `features/review/constants/index.ts` and the feature barrel) — single source,
+  exact string:
+  `"Official HSK 1–2 Writing Subset: 100 chars (80% of study focuses on recognition)"`
+  (en dash U+2013 in `1–2`, colon after "Subset", parentheses around the
+  80 % clause; never reword).
+- **Render 1:** `/practices/review` overview entry — a static text line inside
+  `PageStack`, directly beneath the `PageHeader` description and before
+  `ReviewPicker`. No new component; `PageHeader` keeps its existing
+  title/description/no CTA.
+- **Render 2:** `ReviewComplete` — the same static text line above the CTA
+  cluster.
+- **Gate:** shown only when `phaseGate.track === "standard_hsk"` (read through
+  the existing `shared/hooks/usePhaseGate`; no new hook/service). Loading, a
+  `null` gate, `fast_casual`, and guests (no track) render nothing.
+- **No unbadged immersion control:** no control matching `/immersion/i` exists
+  in the frontend source (asserted by
+  `src/__tests__/ac9-no-unbadged-immersion-control.test.ts`, with rendered
+  surface checks in the `ReviewPage` / `ReviewComplete` tests).
 
 ### Content Types (canonical queue values)
 
