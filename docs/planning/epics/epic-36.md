@@ -3,7 +3,7 @@ purpose: "Writing practice surface — a trace-and-self-grade mode over the exis
 status: ratified
 last-verified: 2026-12-16
 type: planning
-epic-status: planned
+epic-status: completed
 dependencies: [27, 28, 35]
 ---
 
