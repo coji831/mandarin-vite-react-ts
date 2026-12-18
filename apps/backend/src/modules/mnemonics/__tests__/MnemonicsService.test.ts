@@ -4,22 +4,55 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { HttpException } from "@nestjs/common";
 import { MnemonicsService } from "../services/MnemonicsService.js";
 
-// Mock the logger
-vi.mock("../../../shared/utils/logger", () => ({
-  createLogger: vi.fn(() => ({
+function gatewaySuccess(text: string) {
+  return {
+    ok: true,
+    data: { text },
+    fallbackText: null,
+    fallback: false,
+    provider: "gemini",
+    model: "models/gemini-3.1-flash-lite",
+    usage: { inputTokens: 10, outputTokens: 5 },
+    latencyMs: 12,
+    schemaValid: true,
+    attempts: 1,
+    log: { id: "log-1", createdAt: "2026-12-18T00:00:00.000Z" },
+  };
+}
+
+function quotaAllowed() {
+  return {
+    allowed: true,
+    reason: "ok" as const,
+    feature: "mnemonics" as const,
+    limit: null,
+    remaining: 50_000,
+    resetAt: "2026-12-19T00:00:00.000Z",
+  };
+}
+
+const { mockLogger } = vi.hoisted(() => ({
+  mockLogger: {
     info: vi.fn(),
     warn: vi.fn(),
     error: vi.fn(),
     cacheHit: vi.fn(),
-  })),
+  },
+}));
+
+// Mock the logger
+vi.mock("../../../shared/utils/logger", () => ({
+  createLogger: vi.fn(() => mockLogger),
 }));
 
 describe("MnemonicsService", () => {
   let service: MnemonicsService;
   let mockRepository: any;
-  let mockGeminiService: any;
+  let mockAiGateway: any;
+  let mockAiQuota: any;
   let mockCacheService: any;
 
   const testGlyph = "好";
@@ -52,6 +85,8 @@ describe("MnemonicsService", () => {
   };
 
   beforeEach(() => {
+    mockLogger.error.mockClear();
+
     mockRepository = {
       findByCharacterAndUser: vi.fn(),
       findAnyByCharacter: vi.fn(),
@@ -62,8 +97,13 @@ describe("MnemonicsService", () => {
       getPhoneticComponent: vi.fn(),
     };
 
-    mockGeminiService = {
-      generateText: vi.fn(),
+    mockAiGateway = {
+      generate: vi.fn(async () => gatewaySuccess(testStory)),
+    };
+
+    mockAiQuota = {
+      consume: vi.fn(async () => quotaAllowed()),
+      state: vi.fn(),
     };
 
     mockCacheService = {
@@ -73,7 +113,7 @@ describe("MnemonicsService", () => {
       clear: vi.fn(),
     };
 
-    service = new MnemonicsService(mockRepository, mockGeminiService, mockCacheService);
+    service = new MnemonicsService(mockRepository, mockAiGateway, mockAiQuota, mockCacheService);
   });
 
   describe("getMnemonic", () => {
@@ -153,11 +193,11 @@ describe("MnemonicsService", () => {
   });
 
   describe("generateMnemonic", () => {
-    it("should call Gemini and persist when generation succeeds", async () => {
+    it("should consume quota, call the gateway and persist when generation succeeds", async () => {
       mockRepository.getCharacterRadicals.mockResolvedValue([
         { characterGlyph: testGlyph, radicalId: "ch_1001" },
       ]);
-      mockGeminiService.generateText.mockResolvedValue(testStory);
+      mockAiGateway.generate.mockResolvedValue(gatewaySuccess(testStory));
       mockRepository.upsert.mockResolvedValue(mockRecord);
       mockCacheService.set.mockResolvedValue(undefined);
       mockCacheService.get.mockResolvedValue(null);
@@ -172,16 +212,56 @@ describe("MnemonicsService", () => {
       expect(result.isPictograph).toBe(false);
       expect(result.id).toBe("");
 
-      expect(mockGeminiService.generateText).toHaveBeenCalled();
+      expect(mockAiQuota.consume).toHaveBeenCalledWith({
+        feature: "mnemonics",
+        userId: testUserId,
+      });
+      const gatewayCall = mockAiGateway.generate.mock.calls[0][0];
+      expect(gatewayCall).toMatchObject({
+        task: "mnemonic_story",
+        context: { surface: "mnemonics", userId: testUserId },
+      });
+      expect(gatewayCall.prompt.id).toBe("mnemonic_story");
+      expect(gatewayCall.prompt.version).toBe("v1");
       expect(mockRepository.upsert).toHaveBeenCalledTimes(2);
       expect(mockCacheService.set).toHaveBeenCalled();
     });
 
-    it("should return fallback when Gemini fails", async () => {
+    it("returns the prompt fallback text when the gateway reports ok:false", async () => {
       mockRepository.getCharacterRadicals.mockResolvedValue([
         { characterGlyph: testGlyph, radicalId: "ch_1001" },
       ]);
-      mockGeminiService.generateText.mockRejectedValue(new Error("API error"));
+      mockAiGateway.generate.mockResolvedValue({
+        ok: false,
+        data: null,
+        fallbackText: "We couldn't generate a response right now. Please try again later.",
+        fallback: true,
+        provider: "deterministic",
+        model: "models/gemini-3.1-flash-lite",
+        usage: { inputTokens: 0, outputTokens: 0 },
+        latencyMs: 5,
+        schemaValid: false,
+        attempts: 2,
+        errorCode: "all_providers_failed",
+        log: { id: "log-2", createdAt: "2026-12-18T00:00:00.000Z" },
+      });
+      mockRepository.upsert.mockResolvedValue(mockRecord);
+      mockCacheService.get.mockResolvedValue(null);
+      mockCacheService.delete.mockResolvedValue(undefined);
+
+      const result = await service.generateMnemonic(testGlyph, testUserId);
+
+      expect(result.story).toBe(
+        "We couldn't generate a response right now. Please try again later.",
+      );
+    });
+
+    it("should return fallback when the gateway throws unexpectedly", async () => {
+      mockRepository.getCharacterRadicals.mockResolvedValue([
+        { characterGlyph: testGlyph, radicalId: "ch_1001" },
+      ]);
+      const gatewayError = new Error("API error");
+      mockAiGateway.generate.mockRejectedValue(gatewayError);
       mockCacheService.get.mockResolvedValue(null);
       mockCacheService.delete.mockResolvedValue(undefined);
 
@@ -192,13 +272,57 @@ describe("MnemonicsService", () => {
       expect(result.radicalIds).toEqual([]);
       expect(result.isEdited).toBe(false);
       expect(result.isPictograph).toBe(false);
+      // Neutral failure message that still carries the Error (name/message/stack).
+      expect(mockLogger.error).toHaveBeenCalledWith(
+        `Failed to generate mnemonic for ${testGlyph}`,
+        gatewayError,
+      );
+    });
+
+    it("throws a 429 quota HttpException without calling the gateway when quota is denied", async () => {
+      mockRepository.getCharacterRadicals.mockResolvedValue([
+        { characterGlyph: testGlyph, radicalId: "ch_1001" },
+      ]);
+      mockCacheService.get.mockResolvedValue(null);
+      mockCacheService.delete.mockResolvedValue(undefined);
+      mockAiQuota.consume.mockResolvedValue({
+        allowed: false,
+        reason: "user_budget_exhausted",
+        feature: "mnemonics",
+        limit: 100_000,
+        remaining: 0,
+        resetAt: "2026-12-19T00:00:00.000Z",
+        retryAfterSeconds: 3600,
+      });
+
+      const error = await service.generateMnemonic(testGlyph, testUserId).catch((e: unknown) => e);
+
+      expect(error).toBeInstanceOf(HttpException);
+      expect((error as HttpException).getStatus()).toBe(429);
+      expect((error as HttpException).getResponse()).toMatchObject({
+        code: "QUOTA_EXHAUSTED",
+        reason: "user_budget_exhausted",
+      });
+      expect(mockAiGateway.generate).not.toHaveBeenCalled();
+      expect(mockRepository.upsert).not.toHaveBeenCalled();
+    });
+
+    it("returns a cached mnemonic without consuming quota or calling the gateway", async () => {
+      mockCacheService.get.mockResolvedValue(JSON.stringify(mockResponse));
+
+      const result = await service.generateMnemonic(testGlyph, testUserId);
+
+      expect(result).toEqual(mockResponse);
+      expect(mockAiQuota.consume).not.toHaveBeenCalled();
+      expect(mockAiGateway.generate).not.toHaveBeenCalled();
+      expect(mockRepository.upsert).not.toHaveBeenCalled();
     });
 
     it("should include id in response", async () => {
       mockRepository.getCharacterRadicals.mockResolvedValue([
         { characterGlyph: testGlyph, radicalId: "ch_1001" },
       ]);
-      mockGeminiService.generateText.mockResolvedValue(testStory);
+      mockAiGateway.generate.mockResolvedValue(gatewaySuccess(testStory));
       mockRepository.upsert.mockResolvedValue(mockRecord);
       mockCacheService.set.mockResolvedValue(undefined);
       mockCacheService.get.mockResolvedValue(null);
@@ -213,7 +337,7 @@ describe("MnemonicsService", () => {
       mockRepository.getCharacterRadicals.mockResolvedValue([
         { characterGlyph: testGlyph, radicalId: "ch_1001" },
       ]);
-      mockGeminiService.generateText.mockResolvedValue(testStory);
+      mockAiGateway.generate.mockResolvedValue(gatewaySuccess(testStory));
       mockRepository.upsert.mockResolvedValue(mockRecord);
       mockCacheService.set.mockResolvedValue(undefined);
       mockCacheService.get.mockResolvedValue(null);
@@ -225,7 +349,7 @@ describe("MnemonicsService", () => {
       expect(mockCacheService.delete).toHaveBeenCalledWith(`mnemonic:lock:${testGlyph}`);
     });
 
-    it("should return static pictograph note without calling Gemini", async () => {
+    it("should return static pictograph note without calling the gateway or quota", async () => {
       const pictographGlyph = "日";
       const pictographEtymology = "ancient depiction of the sun";
       mockRepository.getCharacterByGlyph.mockResolvedValue({
@@ -242,8 +366,8 @@ describe("MnemonicsService", () => {
       expect(result.story).toContain(pictographEtymology);
       expect(result.isPictograph).toBe(true);
       expect(result.radicalIds).toEqual([]);
-      // Should NOT call Gemini
-      expect(mockGeminiService.generateText).not.toHaveBeenCalled();
+      expect(mockAiGateway.generate).not.toHaveBeenCalled();
+      expect(mockAiQuota.consume).not.toHaveBeenCalled();
       // Should NOT try to upsert or cache
       expect(mockRepository.upsert).not.toHaveBeenCalled();
       expect(mockCacheService.set).not.toHaveBeenCalled();
@@ -266,15 +390,16 @@ describe("MnemonicsService", () => {
       mockRepository.getCharacterRadicals.mockResolvedValue([
         { characterGlyph: phonoGlyph, radicalId: "ch_3001" },
       ]);
-      mockGeminiService.generateText.mockResolvedValue("A mnemonic for 沐");
+      mockAiGateway.generate.mockResolvedValue(gatewaySuccess("A mnemonic for 沐"));
       mockRepository.upsert.mockResolvedValue(mockRecord);
       mockCacheService.get.mockResolvedValue(null);
       mockCacheService.delete.mockResolvedValue(undefined);
 
       await service.generateMnemonic(phonoGlyph, testUserId);
 
-      // Verify the prompt sent to Gemini includes phonetic component info
-      const promptArg = mockGeminiService.generateText.mock.calls[0][0] as string;
+      // Verify the prompt sent to the gateway includes phonetic component info
+      const gatewayCall = mockAiGateway.generate.mock.calls[0][0];
+      const promptArg = gatewayCall.prompt.text as string;
       expect(promptArg).toContain("phono-semantic");
       expect(promptArg).toContain("木 (mu, meaning: wood)");
       expect(promptArg).toContain("connect both the meaning clue and the sound clue");
@@ -291,7 +416,7 @@ describe("MnemonicsService", () => {
       mockRepository.getCharacterRadicals.mockResolvedValue([
         { characterGlyph: testGlyph, radicalId: "ch_1001" },
       ]);
-      mockGeminiService.generateText.mockResolvedValue(testStory);
+      mockAiGateway.generate.mockResolvedValue(gatewaySuccess(testStory));
       mockRepository.upsert.mockResolvedValue(mockRecord);
       mockCacheService.get.mockResolvedValue(null);
       mockCacheService.delete.mockResolvedValue(undefined);
@@ -299,7 +424,7 @@ describe("MnemonicsService", () => {
       const result = await service.generateMnemonic(testGlyph, testUserId);
 
       // Should proceed with normal AI generation
-      expect(mockGeminiService.generateText).toHaveBeenCalled();
+      expect(mockAiGateway.generate).toHaveBeenCalled();
       expect(result.story).toBe(testStory);
       expect(result.isPictograph).toBe(false);
     });

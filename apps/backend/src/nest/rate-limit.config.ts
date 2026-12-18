@@ -261,13 +261,11 @@ export function rateLimitReadersByAuth(req: Request, res: Response, next: NextFu
 }
 
 /**
- * Readers POST generate daily limit — 5/day per user, DB-backed (UTC midnight
- * reset), enforced in `ReadersService.checkRateLimits` (via
- * `ReadersRepository.countUserGeneratedToday`) — NOT express-rate-limit. Applied
- * when readers is ported (24-12); the 429 envelope parity is proven by the
- * 24-12 readers parity harness.
+ * Readers POST /generate carries NO express-rate-limit: the daily AI gate is
+ * the shared `IAIQuota.consume` (Epic 34 / Story 34-6) and the 5-passage
+ * storage cap is enforced by `ReadersService.checkStorageLimit`. The readers
+ * GET limiters above apply only to the two passage GET routes.
  */
-export const READERS_DAILY_GENERATION_LIMIT = 5;
 
 // ── quiz feedback — [APPLIED] (applied in 24-13) ──────────────────────────
 

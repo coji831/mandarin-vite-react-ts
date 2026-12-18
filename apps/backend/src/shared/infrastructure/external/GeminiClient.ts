@@ -28,9 +28,75 @@ interface GeminiCandidate {
   safetyRatings?: Record<string, unknown>[];
 }
 
+/** Gemini `usageMetadata` block (Epic 34 / Story 34-4, P7). */
+export interface GeminiUsageMetadata {
+  promptTokenCount?: number;
+  candidatesTokenCount?: number;
+  totalTokenCount?: number;
+  cachedContentTokenCount?: number;
+  thoughtsTokenCount?: number;
+}
+
 interface GeminiGenerateContentResponse {
   candidates?: GeminiCandidate[];
   promptFeedback?: Record<string, unknown>;
+  usageMetadata?: GeminiUsageMetadata;
+  modelVersion?: string;
+}
+
+/** Token usage parsed from `usageMetadata` (missing metadata → zeros). */
+export interface GeminiTokenUsage {
+  inputTokens: number;
+  outputTokens: number;
+  totalTokens: number;
+}
+
+export interface GeminiGenerateContentRequest {
+  prompt: string;
+  model?: string;
+  maxTokens?: number;
+  temperature?: number;
+  /** `"application/json"` for structured outputs (no JSON-Schema in v1). */
+  responseMimeType?: string;
+  timeoutMs?: number;
+}
+
+export interface GeminiGenerateContentResult {
+  text: string;
+  finishReason: string | null;
+  usage: GeminiTokenUsage;
+  model: string;
+}
+
+/** Raised when a `generateContent` request exceeds its `timeoutMs`. */
+export class GeminiTimeoutError extends Error {
+  constructor(timeoutMs: number) {
+    super(`Gemini API request timed out after ${timeoutMs}ms`);
+    this.name = "GeminiTimeoutError";
+  }
+}
+
+/** Raised when Gemini returns no candidates / no text. */
+export class GeminiEmptyResponseError extends Error {
+  constructor(message = "Gemini API response missing expected text content") {
+    super(message);
+    this.name = "GeminiEmptyResponseError";
+  }
+}
+
+/**
+ * Parse Gemini `usageMetadata` (P7): `inputTokens = promptTokenCount ?? 0`;
+ * `outputTokens = (candidatesTokenCount ?? 0) + (thoughtsTokenCount ?? 0)`;
+ * missing metadata → zeros.
+ */
+export function parseGeminiUsage(usage?: GeminiUsageMetadata): GeminiTokenUsage {
+  if (!usage) {
+    return { inputTokens: 0, outputTokens: 0, totalTokens: 0 };
+  }
+  const inputTokens = usage.promptTokenCount ?? 0;
+  const outputTokens = (usage.candidatesTokenCount ?? 0) + (usage.thoughtsTokenCount ?? 0);
+  const totalTokens = usage.totalTokenCount ?? inputTokens + outputTokens;
+  return { inputTokens, outputTokens, totalTokens };
 }
 
 /**
@@ -61,20 +127,21 @@ export class GeminiClient {
   }
 
   /**
-   * Generate text using Gemini API
-   * @param prompt - Text prompt for generation
-   * @param options - Generation options
-   * @param options.model - Model name (default from config)
-   * @param options.maxTokens - Max output tokens
-   * @param options.temperature - Sampling temperature (0-1)
-   * @returns Generated text content
-   * @throws If API call fails or returns invalid response
+   * Generate content using Gemini API (Epic 34 / Story 34-4). Returns the
+   * extracted text, finish reason, parsed `usageMetadata` usage and the model
+   * that answered. Throws on provider error / timeout / empty candidates.
    */
-  async generateText(
-    prompt: string,
-    options: { model?: string; maxTokens?: number; temperature?: number } = {},
-  ): Promise<string> {
-    const { model = config.gemini.model, maxTokens, temperature } = options;
+  async generateContent(
+    request: GeminiGenerateContentRequest,
+  ): Promise<GeminiGenerateContentResult> {
+    const {
+      prompt,
+      model = config.gemini.model,
+      maxTokens,
+      temperature,
+      responseMimeType,
+      timeoutMs,
+    } = request;
 
     const client = await this.getAuthenticatedClient();
     const accessToken = await client.getAccessToken();
@@ -91,60 +158,101 @@ export class GeminiClient {
       ],
     };
 
-    // Add optional generation config
-    if (maxTokens || temperature !== undefined) {
-      requestBody.generationConfig = {};
-      if (maxTokens)
-        (requestBody.generationConfig as Record<string, unknown>).maxOutputTokens = maxTokens;
-      if (temperature !== undefined)
-        (requestBody.generationConfig as Record<string, unknown>).temperature = temperature;
+    const generationConfig: Record<string, unknown> = {};
+    if (maxTokens) generationConfig.maxOutputTokens = maxTokens;
+    if (temperature !== undefined) generationConfig.temperature = temperature;
+    if (responseMimeType) generationConfig.responseMimeType = responseMimeType;
+    if (Object.keys(generationConfig).length > 0) {
+      requestBody.generationConfig = generationConfig;
     }
 
-    const response = await fetch(endpoint, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${accessToken.token}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(requestBody),
-    });
+    const fetchPromise = (async (): Promise<GeminiGenerateContentResult> => {
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${accessToken.token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(requestBody),
+      });
 
-    if (!response.ok) {
-      const errorText = await response.text();
-      logger.error(`Gemini API error: ${response.status} - ${errorText}`, new Error(errorText));
-      throw new Error(`Gemini API failed: ${response.status} ${response.statusText}`);
+      if (!response.ok) {
+        const errorText = await response.text();
+        logger.error(`Gemini API error: ${response.status} - ${errorText}`, new Error(errorText));
+        throw new Error(`Gemini API failed: ${response.status} ${response.statusText}`);
+      }
+
+      const responseText = await response.text();
+
+      if (!responseText?.trim()) {
+        throw new Error("Gemini API returned empty response");
+      }
+
+      let data: GeminiGenerateContentResponse;
+      try {
+        data = JSON.parse(responseText) as GeminiGenerateContentResponse;
+      } catch (error) {
+        logger.error(
+          `Failed to parse Gemini response: ${responseText.substring(0, 200)}`,
+          error as Error,
+        );
+        throw new Error(`Invalid JSON from Gemini API: ${(error as Error).message}`);
+      }
+
+      const candidates = data?.candidates;
+      if (!candidates || candidates.length === 0) {
+        throw new GeminiEmptyResponseError("Gemini API returned no candidates");
+      }
+
+      const candidate = candidates[0];
+      const generatedText = candidate?.content?.parts?.[0]?.text;
+      if (typeof generatedText !== "string" || generatedText.trim().length === 0) {
+        throw new GeminiEmptyResponseError();
+      }
+
+      const usage = parseGeminiUsage(data.usageMetadata);
+      logger.info(`Generated ${generatedText.length} characters from Gemini API`);
+
+      return {
+        text: generatedText,
+        finishReason: candidate.finishReason ?? null,
+        usage,
+        model,
+      };
+    })();
+
+    if (timeoutMs === undefined) {
+      return fetchPromise;
     }
 
-    const responseText = await response.text();
-
-    if (!responseText?.trim()) {
-      throw new Error("Gemini API returned empty response");
-    }
-
-    let data: GeminiGenerateContentResponse;
+    let timer: ReturnType<typeof setTimeout> | undefined;
     try {
-      data = JSON.parse(responseText) as GeminiGenerateContentResponse;
-    } catch (error) {
-      logger.error(
-        `Failed to parse Gemini response: ${responseText.substring(0, 200)}`,
-        error as Error,
-      );
-      throw new Error(`Invalid JSON from Gemini API: ${(error as Error).message}`);
+      return await Promise.race([
+        fetchPromise,
+        new Promise<never>((_, reject) => {
+          timer = setTimeout(() => reject(new GeminiTimeoutError(timeoutMs)), timeoutMs);
+        }),
+      ]);
+    } finally {
+      if (timer !== undefined) clearTimeout(timer);
     }
+  }
 
-    // Extract text from Gemini response structure
-    const generatedText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-
-    if (!generatedText) {
-      logger.error(
-        `Unexpected Gemini response structure: ${JSON.stringify(data)}`,
-        new Error("Unexpected response"),
-      );
-      throw new Error("Gemini API response missing expected text content");
-    }
-
-    logger.info(`Generated ${generatedText.length} characters from Gemini API`);
-    return generatedText;
+  /**
+   * Generate text using Gemini API (thin wrapper over `generateContent` so
+   * `GeminiService` / `healthCheck` keep their string-returning contract).
+   */
+  async generateText(
+    prompt: string,
+    options: { model?: string; maxTokens?: number; temperature?: number } = {},
+  ): Promise<string> {
+    const result = await this.generateContent({
+      prompt,
+      model: options.model,
+      maxTokens: options.maxTokens,
+      temperature: options.temperature,
+    });
+    return result.text;
   }
 
   /**

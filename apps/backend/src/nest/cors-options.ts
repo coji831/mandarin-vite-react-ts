@@ -21,13 +21,17 @@ const allowedOrigins: string[] = [
 
 /**
  * Request headers accepted on cross-origin calls — `Idempotency-Key` guards the
- * scoring POSTs; `X-Request-Id` carries the client/backend correlation id.
+ * scoring POSTs; `X-Request-Id` carries the client/backend correlation id;
+ * `X-Device-Id` + `X-Client-Fingerprint` feed the server-derived AI guest key
+ * (`resolveAIGuestKey`, Epic 34 / Story 34-5).
  */
 export const CORS_ALLOWED_HEADERS: string[] = [
   "Content-Type",
   "Authorization",
   "Idempotency-Key",
   "X-Request-Id",
+  "X-Device-Id",
+  "X-Client-Fingerprint",
 ];
 
 export const corsOptions: CorsOptions = {

@@ -22,6 +22,7 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import {
   BadRequestException,
+  HttpException,
   InternalServerErrorException,
   ServiceUnavailableException,
   UnauthorizedException,
@@ -130,6 +131,29 @@ describe("MnemonicsNestController", () => {
         controller.generateMnemonic("ab", { userId: "u" } as any),
       ).rejects.toBeInstanceOf(BadRequestException);
       expect(mockService.generateMnemonic).not.toHaveBeenCalled();
+    });
+
+    it("rethrows an HttpException (429 quota denial) unchanged", async () => {
+      mockService.generateMnemonic.mockRejectedValue(
+        new HttpException(
+          {
+            code: "QUOTA_EXHAUSTED",
+            message: "Daily AI quota reached",
+            reason: "user_budget_exhausted",
+          },
+          429,
+        ),
+      );
+
+      const error = await controller
+        .generateMnemonic("好", { userId: "u" } as any)
+        .catch((e: unknown) => e);
+      expect(error).toBeInstanceOf(HttpException);
+      expect((error as HttpException).getStatus()).toBe(429);
+      expect((error as HttpException).getResponse()).toMatchObject({
+        code: "QUOTA_EXHAUSTED",
+        reason: "user_budget_exhausted",
+      });
     });
 
     it("throws 503 SERVICE_UNAVAILABLE for AI-generation errors", async () => {

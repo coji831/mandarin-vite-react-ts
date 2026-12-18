@@ -5,6 +5,8 @@
  * types live here; controllers in modules/audio own the HTTP mapping.
  */
 
+import type { AIUsageContext } from "../../ai/index.js";
+
 /** Result of an audio resolution. `cached: true` = the file already existed in GCS; `false` = just synthesized. */
 export interface AudioResult {
   audioUrl: string;
@@ -46,8 +48,13 @@ export interface TtsClientLike {
  * `getSignedUrl` lets callers re-sign paths they already hold.
  */
 export interface AudioServiceLike {
-  getTtsUrl(text: string, voice?: string): Promise<AudioResult>;
-  synthesizeToPath(text: string, path: string, voice?: string): Promise<AudioResult>;
+  getTtsUrl(text: string, voice?: string, usage?: AIUsageContext): Promise<AudioResult>;
+  synthesizeToPath(
+    text: string,
+    path: string,
+    voice?: string,
+    usage?: AIUsageContext,
+  ): Promise<AudioResult>;
   getSignedUrl(path: string, expirySeconds?: number): Promise<string>;
   healthCheck(): Promise<boolean>;
 }

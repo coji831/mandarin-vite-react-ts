@@ -101,7 +101,6 @@ const { mockGcs, mockTts, mockGemini, MockGCSClient, MockGoogleTTSClient, MockGe
       constructor(_client?: unknown) {}
       healthCheck = mockGemini.healthCheck;
       generateText = vi.fn(async () => "mock");
-      generateRaw = vi.fn(async () => "mock");
     }
 
     return { mockGcs, mockTts, mockGemini, MockGCSClient, MockGoogleTTSClient, MockGeminiService };
@@ -115,6 +114,7 @@ vi.mock("../../../src/shared/infrastructure/external/GoogleTTSClient.js", () => 
 }));
 vi.mock("../../../src/shared/infrastructure/external/GeminiService.js", () => ({
   GeminiService: MockGeminiService,
+  DEFAULT_FALLBACK: "We couldn't generate a response right now. Please try again later.",
 }));
 
 // ── Hermetic env — MUST run before any module under test is evaluated ──────

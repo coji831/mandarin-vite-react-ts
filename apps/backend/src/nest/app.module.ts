@@ -40,6 +40,7 @@ import { ToneGateModule } from "../modules/tone-gate/nest/tone-gate.module.js";
 import { SpeechScoringModule } from "../modules/speech-scoring/nest/speech-scoring.module.js";
 import { GoalRouterModule } from "../modules/goal-router/nest/goal-router.module.js";
 import { ActivityModule } from "../modules/activity/nest/activity.module.js";
+import { AiModule } from "../modules/ai/nest/ai.module.js";
 import { SharedModule } from "./shared/shared.module.js";
 import { GuardsModule } from "./guards/guards.module.js";
 import { AppExceptionFilter } from "./exception.filter.js";
@@ -57,6 +58,13 @@ import { AppExceptionFilter } from "./exception.filter.js";
     FoundationsModule,
     RadicalsModule,
     CharactersModule,
+    // AI (Epic 34): the single AI seam — server-side flag store,
+    // AICallLog write path, IAIGateway and IAIQuota. Consumed by
+    // MnemonicsModule, QuizModule, ReadersModule and AudioModule via their own
+    // AiModule import; root order is immaterial. One controller
+    // (`GET /v1/ai/cost`); `/v1/ai` overlaps no other module prefix — no
+    // mount-order interaction.
+    AiModule,
     MnemonicsModule,
     // Audio (POST /v1/tts, calibrated OptionalAuthGuard) + Health (GET
     // /v1/live, /v1/ready and the legacy /v1/health alias; self-contained
@@ -75,10 +83,11 @@ import { AppExceptionFilter } from "./exception.filter.js";
     ReviewModule,
     // Readers (11 routes — the largest port, 24-12): passages list/get + the
     // passage-audio POST (calibrated OptionalAuthGuard, F5 cache-first-free for
-    // guests), generate (RequireAuthGuard + the DB-backed 5/day generation
-    // limit) + sessions/bookmarks (RequireAuthGuard). Imports AudioModule for
-    // the AudioService + AUDIO_PASSAGE_PATHS DI (no direct modules/audio import
-    // in Nest land). Path /v1/readers/* shares no prefix with any other module.
+    // guests), generate (RequireAuthGuard + the shared daily AI quota
+    // `IAIQuota.consume` + the 5-passage storage cap) + sessions/bookmarks
+    // (RequireAuthGuard). Imports AudioModule for the AudioService +
+    // AUDIO_PASSAGE_PATHS DI (no direct modules/audio import in Nest land). Path
+    // /v1/readers/* shares no prefix with any other module.
     ReadersModule,
     // Quiz (8 routes, 24-13): config/questions/attempts(×4)/feedback + the
     // sandhi-drill route (sandhi-drill lives on its own controller). The guest
