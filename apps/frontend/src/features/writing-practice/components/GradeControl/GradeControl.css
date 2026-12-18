@@ -1,0 +1,26 @@
+/**
+ * @file GradeControl.css
+ * @description Focus ring and forced-colors treatment for the self-grade buttons.
+ */
+.grade-control__btn {
+  min-height: 44px;
+}
+
+.grade-control__btn:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+@media (forced-colors: active) {
+  .grade-control__btn {
+    border: 1px solid ButtonText;
+    forced-color-adjust: auto;
+  }
+  .grade-control__btn:focus-visible {
+    outline: 2px solid Highlight;
+  }
+  .grade-control__btn:disabled {
+    border-color: GrayText;
+    color: GrayText;
+  }
+}

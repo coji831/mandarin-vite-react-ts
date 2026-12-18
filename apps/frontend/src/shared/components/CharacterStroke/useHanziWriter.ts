@@ -55,9 +55,11 @@ type UseHanziWriterReturn = {
  * Hook that manages hanzi-writer lifecycle, state, and controls.
  *
  * @param character - The Chinese character to display animation for
+ * @param autoPlay - Animate once the stroke data loads (default true). Pass false for a
+ *   still ghost outline (trace practice, prefers-reduced-motion); manual Play still works.
  * @returns Refs, state, and handlers for stroke animation UI
  */
-export function useHanziWriter(character: string): UseHanziWriterReturn {
+export function useHanziWriter(character: string, autoPlay = true): UseHanziWriterReturn {
   // Hanzi Writer state
   const [isReady, setIsReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -74,6 +76,8 @@ export function useHanziWriter(character: string): UseHanziWriterReturn {
   const characterRef = useRef(character);
   const totalStrokesRef = useRef(0);
   const shouldAutoPlayRef = useRef(true);
+  const autoPlayRef = useRef(autoPlay);
+  autoPlayRef.current = autoPlay;
 
   // Keep characterRef in sync
   useEffect(() => {
@@ -137,7 +141,7 @@ export function useHanziWriter(character: string): UseHanziWriterReturn {
             setIsReady(true);
 
             // Only auto-play when NOT in a manual step operation (e.g., step back)
-            if (shouldAutoPlayRef.current) {
+            if (shouldAutoPlayRef.current && autoPlayRef.current) {
               writerRef.current?.animateCharacter({
                 onComplete: () => {
                   if (!cancelled) {
