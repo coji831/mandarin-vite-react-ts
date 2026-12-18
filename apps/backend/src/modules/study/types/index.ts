@@ -72,8 +72,9 @@ export interface StudyCandidateContext {
 
 /**
  * Candidate source seam the composer depends on. Story 35-5 ships the simple
- * HSK 1–2 word + character source; later candidate rules extend its
- * implementation without touching the composer's allocation logic.
+ * HSK 1–2 word + character source; Story 35-6 fills the pools with recognition
+ * reachability, the strict writing subset and ordered grammar patterns without
+ * touching the composer's allocation logic.
  */
 export interface StudyCandidateProvider {
   loadCandidates(context: StudyCandidateContext): Promise<StudyBandCandidates>;
@@ -88,7 +89,7 @@ export interface StudyLearnerProfile {
   phase1Passed: boolean;
 }
 
-/** Word projection the simple candidate source needs. */
+/** Word projection the candidate source needs; `hskLevel` is the min HSK 1–2 tag. */
 export interface StudyWordRow {
   id: string;
   simplified: string | null;
@@ -104,6 +105,33 @@ export interface StudyCharacterRow {
   definition: string | null;
   hskLevel: number | null;
   readings: unknown;
+}
+
+/** Grammar pattern projection for the reading band (HSK 1–2, ordered). */
+export interface StudyGrammarRow {
+  /** Business key `gr_XXXX` (never the internal uuid PK). */
+  contentId: string;
+  name: string;
+  structure: string;
+  explanation: string;
+  hskLevel: number | null;
+  sortOrder: number;
+}
+
+/**
+ * Learner SRS row projection used for recognition selection. Field names mirror
+ * the Prisma `SrsCardState` columns so `getStudiedSet`/`isMastered` accept the
+ * rows directly. `skillDimension: null` is a legacy row — it is NOT a
+ * `digital_recognition` study record, so the word stays unstudied there.
+ */
+export interface StudySrsRow {
+  itemType: string;
+  itemId: string;
+  skillDimension: string | null;
+  studyCount: number;
+  stabilityDays: number;
+  productionSuccessCount: number;
+  productionSessionCount: number;
 }
 
 export type {

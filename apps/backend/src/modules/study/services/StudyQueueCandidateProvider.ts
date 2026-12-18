@@ -1,19 +1,26 @@
 /**
  * @file apps/backend/src/modules/study/services/StudyQueueCandidateProvider.ts
- * @description Simple candidate source for the study queue (Epic 35 / Story 35-5).
+ * @description Candidate source for the study queue (Epic 35 / Story 35-5,
+ * candidate rules from Story 35-6).
  *
  * Maps the repository pools onto band candidates:
- *   - listening/speaking: HSK 1–2 words on the `audio_spoken` dimension
+ *   - listening/speaking: the FULL HSK 1–2 word pool on `audio_spoken`
  *     (`kind: "word_production"`);
- *   - reading/recognition: the same HSK 1–2 words on `digital_recognition`
- *     (`kind: "word_recognition"`);
- *   - writing: HSK 1–2 characters on `handwriting`
- *     (`kind: "writing_subset_character"`).
+ *   - reading/recognition: the same FULL HSK 1–2 word pool on
+ *     `digital_recognition` (`kind: "word_recognition"`), deduped by wordId,
+ *     unstudied-for-recognition words first (the dimension-filtered studied
+ *     set — a `skillDimension: null` legacy row does not count as studied) and
+ *     then, only when Phase 1 has passed, HSK 1–2 grammar patterns in
+ *     `(hskLevel, sortOrder)` order (`itemType: "grammar"`,
+ *     `kind: "grammar_pattern"`, `skillDimension: null`);
+ *   - writing: strictly HSK 1–2 `isHskHandwritingSubset` characters on
+ *     `handwriting` (`kind: "writing_subset_character"`).
  *
- * The provider is the seam later candidate rules extend; the composer only
- * ever sees `StudyCandidate` rows grouped by band.
+ * No hint ever excludes a word: ordering hints only order, and the full set
+ * reaches the seam (AC3). The composer only ever sees `StudyCandidate` rows
+ * grouped by band.
  */
-import { SKILL_DIMENSIONS } from "@mandarin/shared-constants";
+import { getStudiedSet, SKILL_DIMENSIONS } from "@mandarin/shared-constants";
 import type { StudyQueueRepository } from "../repositories/StudyQueueRepository.js";
 import type {
   StudyBandCandidates,
@@ -21,6 +28,7 @@ import type {
   StudyCandidateContext,
   StudyCandidateProvider,
   StudyCharacterRow,
+  StudyGrammarRow,
   StudyWordRow,
 } from "../types/index.js";
 
@@ -84,20 +92,79 @@ function toWritingCandidate(character: StudyCharacterRow): StudyCandidate {
   };
 }
 
+/** Dedupe word rows by wordId (multi-level tags never duplicate a word). */
+function dedupeWordsById(words: readonly StudyWordRow[]): StudyWordRow[] {
+  const seen = new Set<string>();
+  const unique: StudyWordRow[] = [];
+  for (const word of words) {
+    if (seen.has(word.id)) continue;
+    seen.add(word.id);
+    unique.push(word);
+  }
+  return unique;
+}
+
+/**
+ * Stable-partition the recognition pool so unstudied words come first while
+ * preserving the repository hint order inside each group. Never excludes.
+ */
+function orderRecognitionWords(
+  words: readonly StudyWordRow[],
+  studiedDigitalRecognition: ReadonlySet<string>,
+): StudyWordRow[] {
+  const unstudied: StudyWordRow[] = [];
+  const studied: StudyWordRow[] = [];
+  for (const word of words) {
+    if (studiedDigitalRecognition.has(`word:${word.id}`)) {
+      studied.push(word);
+    } else {
+      unstudied.push(word);
+    }
+  }
+  return [...unstudied, ...studied];
+}
+
+function toGrammarCandidate(pattern: StudyGrammarRow): StudyCandidate {
+  return {
+    itemType: "grammar",
+    itemId: pattern.contentId,
+    skillDimension: null,
+    hskLevel: pattern.hskLevel,
+    kind: "grammar_pattern",
+    front: pattern.name,
+    back: joinNonEmpty([pattern.structure, pattern.explanation], " — "),
+  };
+}
+
 export class StudyQueueCandidateProvider implements StudyCandidateProvider {
   constructor(private readonly repository: StudyQueueRepository) {}
 
-  async loadCandidates(_context: StudyCandidateContext): Promise<StudyBandCandidates> {
-    // The full candidate pools are exposed so reachability (AC3) is independent
-    // of the requested queue size; the band allocator applies the limit.
-    const [words, characters] = await Promise.all([
+  async loadCandidates(context: StudyCandidateContext): Promise<StudyBandCandidates> {
+    // Grammar patterns enter the reading band only after Phase 1 passes; other
+    // candidates load in parallel with the same call.
+    const grammarPromise: Promise<StudyGrammarRow[]> = context.phase1Passed
+      ? this.repository.findHsk12GrammarPatterns()
+      : Promise.resolve([]);
+
+    const [rawWords, characters, srsRows, grammarPatterns] = await Promise.all([
       this.repository.findHsk12Words(),
       this.repository.findWritingCharacters(),
+      this.repository.findLearnerSrsRows(context.identity.userId),
+      grammarPromise,
     ]);
+
+    const words = dedupeWordsById(rawWords);
+    const studiedRecognition = getStudiedSet(srsRows, {
+      skillDimension: SKILL_DIMENSIONS.DIGITAL_RECOGNITION,
+    });
+    const recognitionWords = orderRecognitionWords(words, studiedRecognition);
 
     return {
       listening_speaking: words.map(toWordProductionCandidate),
-      reading_recognition: words.map(toWordRecognitionCandidate),
+      reading_recognition: [
+        ...recognitionWords.map(toWordRecognitionCandidate),
+        ...grammarPatterns.map(toGrammarCandidate),
+      ],
       writing: characters.map(toWritingCandidate),
     };
   }

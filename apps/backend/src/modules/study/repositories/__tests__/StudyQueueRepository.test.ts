@@ -1,7 +1,9 @@
 /**
  * @file apps/backend/src/modules/study/repositories/__tests__/StudyQueueRepository.test.ts
- * @description Unit tests for `StudyQueueRepository` (Epic 35 / Story 35-5):
- *   PhaseGate profile defaults and the simple HSK 1–2 candidate queries.
+ * @description Unit tests for `StudyQueueRepository` (Epic 35 / Story 35-5 and
+ *   35-6): PhaseGate profile defaults, the full deduped HSK 1–2 word pool
+ *   (hints order only, never exclude), the strict writing-subset filter, the
+ *   grammar level ordering and the learner SRS row read.
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
@@ -10,13 +12,15 @@ vi.mock("../../../../shared/infrastructure/database/client.js", () => ({
     phaseGate: { findUnique: vi.fn() },
     word: { findMany: vi.fn() },
     character: { findMany: vi.fn() },
+    grammarPattern: { findMany: vi.fn() },
+    srsCardState: { findMany: vi.fn() },
   },
 }));
 
 import { prisma } from "../../../../shared/infrastructure/database/client.js";
 import { StudyQueueRepository } from "../StudyQueueRepository.js";
 
-describe("StudyQueueRepository (Epic 35 / Story 35-5)", () => {
+describe("StudyQueueRepository (Epic 35 / Story 35-5, 35-6)", () => {
   let repository: StudyQueueRepository;
 
   beforeEach(() => {
@@ -49,48 +53,207 @@ describe("StudyQueueRepository (Epic 35 / Story 35-5)", () => {
     });
   });
 
-  it("queries the deduped HSK 1–2 word pool with a deterministic order and bounded take", async () => {
-    const rows = [
-      { id: "w_1", simplified: "你好", pinyin: "nǐ hǎo", meaning: "hello", hskLevel: 1 },
-    ];
-    vi.mocked(prisma.word.findMany).mockResolvedValue(rows as never);
+  it("queries the FULL HSK 1–2 word pool with ordering hints only (no exclusion, no take)", async () => {
+    vi.mocked(prisma.word.findMany).mockResolvedValue([] as never);
 
-    await expect(repository.findHsk12Words(40)).resolves.toEqual(rows);
-    expect(prisma.word.findMany).toHaveBeenCalledWith({
-      where: {
-        simplified: { not: null },
-        wordHskLevels: { some: { hskLevel: { in: [1, 2] } } },
-      },
-      select: {
-        id: true,
-        simplified: true,
-        pinyin: true,
-        meaning: true,
-        hskLevel: true,
-      },
-      orderBy: [{ frequencyRank: "asc" }, { id: "asc" }],
-      take: 40,
+    await repository.findHsk12Words();
+
+    const call = vi.mocked(prisma.word.findMany).mock.calls[0][0];
+    expect(call?.where).toEqual({
+      wordHskLevels: { some: { hskLevel: { in: [1, 2] } } },
     });
+    expect(call?.orderBy).toEqual([
+      { isFoundationalAnchor: "desc" },
+      { casualSpokenRank: { sort: "asc", nulls: "last" } },
+      { frequencyRank: { sort: "asc", nulls: "last" } },
+      { id: "asc" },
+    ]);
+    // No `take` and no hint-based exclusion: every HSK 1–2 word reaches the seam.
+    expect(call).not.toHaveProperty("take");
+    expect(JSON.stringify(call?.where)).not.toContain("casualSpokenRank");
+    expect(JSON.stringify(call?.where)).not.toContain("isFoundationalAnchor");
+    expect(JSON.stringify(call?.where)).not.toContain("frequencyRank");
+    expect(JSON.stringify(call?.where)).not.toContain("simplified");
   });
 
-  it("queries the HSK 1–2 character pool for the writing band", async () => {
+  it("maps the HSK 1–2 tag level and returns a word without hint values (reachability)", async () => {
+    vi.mocked(prisma.word.findMany).mockResolvedValue([
+      {
+        id: "w_1",
+        simplified: "你好",
+        pinyin: "nǐ hǎo",
+        meaning: "hello",
+        hskLevel: 1,
+        wordHskLevels: [{ hskLevel: 1 }],
+      },
+      {
+        id: "w_2",
+        simplified: null,
+        pinyin: null,
+        meaning: "no hints",
+        hskLevel: null,
+        wordHskLevels: [{ hskLevel: 2 }, { hskLevel: 3 }],
+      },
+    ] as never);
+
+    await expect(repository.findHsk12Words()).resolves.toEqual([
+      { id: "w_1", simplified: "你好", pinyin: "nǐ hǎo", meaning: "hello", hskLevel: 1 },
+      { id: "w_2", simplified: null, pinyin: null, meaning: "no hints", hskLevel: 2 },
+    ]);
+  });
+
+  it("dedupes multi-level tagged words by wordId and keeps the lowest HSK 1–2 tag", async () => {
+    vi.mocked(prisma.word.findMany).mockResolvedValue([
+      {
+        id: "w_1",
+        simplified: "白",
+        pinyin: "bái",
+        meaning: "white",
+        hskLevel: 3,
+        wordHskLevels: [{ hskLevel: 3 }, { hskLevel: 1 }],
+      },
+      {
+        id: "w_1",
+        simplified: "白",
+        pinyin: "bái",
+        meaning: "white",
+        hskLevel: 3,
+        wordHskLevels: [{ hskLevel: 1 }, { hskLevel: 3 }],
+      },
+      {
+        id: "w_2",
+        simplified: "好",
+        pinyin: "hǎo",
+        meaning: "good",
+        hskLevel: 1,
+        wordHskLevels: [{ hskLevel: 2 }],
+      },
+    ] as never);
+
+    await expect(repository.findHsk12Words()).resolves.toEqual([
+      { id: "w_1", simplified: "白", pinyin: "bái", meaning: "white", hskLevel: 1 },
+      { id: "w_2", simplified: "好", pinyin: "hǎo", meaning: "good", hskLevel: 2 },
+    ]);
+  });
+
+  it("queries only HSK 1–2 handwriting-subset characters for the writing band", async () => {
     const rows = [
       { id: "ch_1", glyph: "你", definition: "you", hskLevel: 1, readings: [{ pinyin: "nǐ" }] },
     ];
     vi.mocked(prisma.character.findMany).mockResolvedValue(rows as never);
 
-    await expect(repository.findWritingCharacters(30)).resolves.toEqual(rows);
-    expect(prisma.character.findMany).toHaveBeenCalledWith({
+    await expect(repository.findWritingCharacters()).resolves.toEqual(rows);
+    const call = vi.mocked(prisma.character.findMany).mock.calls[0][0];
+    expect(call?.where).toEqual({
+      isHskHandwritingSubset: true,
+      hskLevel: { in: [1, 2] },
+    });
+    expect(call).not.toHaveProperty("take");
+  });
+
+  it("rejects a seeded non-subset HSK 1–2 character at the query (AC2)", async () => {
+    const seeded = [
+      { id: "ch_subset", glyph: "你", hskLevel: 1, isHskHandwritingSubset: true },
+      { id: "ch_non_subset", glyph: "好", hskLevel: 1, isHskHandwritingSubset: false },
+      { id: "ch_l3_subset", glyph: "爱", hskLevel: 3, isHskHandwritingSubset: true },
+    ];
+    vi.mocked(prisma.character.findMany).mockImplementation(((args: {
+      where?: { isHskHandwritingSubset?: boolean; hskLevel?: { in?: number[] } };
+    }) => {
+      const where = args?.where ?? {};
+      return Promise.resolve(
+        seeded.filter(
+          (character) =>
+            (where.isHskHandwritingSubset === undefined ||
+              character.isHskHandwritingSubset === where.isHskHandwritingSubset) &&
+            (where.hskLevel?.in === undefined || where.hskLevel.in.includes(character.hskLevel)),
+        ),
+      );
+    }) as never);
+
+    const rows = await repository.findWritingCharacters();
+
+    expect(rows.map((row) => row.id)).toEqual(["ch_subset"]);
+  });
+
+  it("queries HSK 1–2 grammar patterns ordered by level then sortOrder (AC4)", async () => {
+    vi.mocked(prisma.grammarPattern.findMany).mockResolvedValue([
+      {
+        content_id: "gr_0001",
+        name: "是 (shì) copula",
+        structure: "A + 是 + B",
+        explanation: "identity",
+        hskLevel: 1,
+        sortOrder: 1,
+      },
+      {
+        content_id: "gr_0009",
+        name: "了 (le) completion",
+        structure: "V + 了",
+        explanation: "completed action",
+        hskLevel: 2,
+        sortOrder: 2,
+      },
+    ] as never);
+
+    await expect(repository.findHsk12GrammarPatterns()).resolves.toEqual([
+      {
+        contentId: "gr_0001",
+        name: "是 (shì) copula",
+        structure: "A + 是 + B",
+        explanation: "identity",
+        hskLevel: 1,
+        sortOrder: 1,
+      },
+      {
+        contentId: "gr_0009",
+        name: "了 (le) completion",
+        structure: "V + 了",
+        explanation: "completed action",
+        hskLevel: 2,
+        sortOrder: 2,
+      },
+    ]);
+    expect(prisma.grammarPattern.findMany).toHaveBeenCalledWith({
       where: { hskLevel: { in: [1, 2] } },
       select: {
-        id: true,
-        glyph: true,
-        definition: true,
+        content_id: true,
+        name: true,
+        structure: true,
+        explanation: true,
         hskLevel: true,
-        readings: true,
+        sortOrder: true,
       },
-      orderBy: [{ hskLevel: "asc" }, { id: "asc" }],
-      take: 30,
+      orderBy: [{ hskLevel: "asc" }, { sortOrder: "asc" }],
+    });
+  });
+
+  it("reads the learner's SRS rows for recognition selection with mastery evidence", async () => {
+    const rows = [
+      {
+        itemType: "word",
+        itemId: "w_1",
+        skillDimension: "digital_recognition",
+        studyCount: 1,
+        stabilityDays: 0,
+        productionSuccessCount: 0,
+        productionSessionCount: 0,
+      },
+    ];
+    vi.mocked(prisma.srsCardState.findMany).mockResolvedValue(rows as never);
+
+    await expect(repository.findLearnerSrsRows("user-1")).resolves.toEqual(rows);
+    expect(prisma.srsCardState.findMany).toHaveBeenCalledWith({
+      where: { userId: "user-1" },
+      select: {
+        itemType: true,
+        itemId: true,
+        skillDimension: true,
+        studyCount: true,
+        stabilityDays: true,
+        productionSuccessCount: true,
+        productionSessionCount: true,
+      },
     });
   });
 });
