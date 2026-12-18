@@ -37,6 +37,17 @@ export { AiBreakerService } from "./services/ai-breaker.service.js";
 export type { AiBreakerStatus } from "./services/ai-breaker.service.js";
 export { RagMetricsService, RETRIEVAL_SURFACES } from "./services/rag-metrics.service.js";
 export type { RagMetrics } from "./services/rag-metrics.service.js";
+export { AICostService } from "./services/ai-cost.service.js";
+export { AICostAlertService } from "./services/ai-cost-alert.service.js";
+export type {
+  AICostAlert,
+  AICostAlertId,
+  AICostBySurface,
+  AICostOutcomes,
+  AICostSnapshot,
+  AICostToday,
+  AICostWindow,
+} from "./types/ai-cost.js";
 export type { AICostRates } from "./types/ai-flags.js";
 export { resolvePrompt } from "../../prompts/index.js";
 export type { PromptInput, PromptKey, PromptOutput, ResolvedPrompt } from "../../prompts/index.js";

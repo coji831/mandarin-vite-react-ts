@@ -6,11 +6,11 @@ info:
     Production backend API for Mandarin vocabulary learning and AI-powered
     conversation generation. All endpoints are versioned under /api/v1.
 
-    This reference documents the full NestJS 11 route surface: 63 route paths
-    across the 20 backend modules (activity, audio, auth, characters, chengyu,
-    foundations, goal-router, grammar, health, mnemonics, observability,
-    phonetic-clusters, progression, quiz, radicals, readers, review,
-    speech-scoring, tone-gate, words — pinyin lives under foundations).
+    This reference documents the full NestJS 11 route surface: 64 route paths
+    across the 21 backend modules (activity, ai, audio, auth, characters,
+    chengyu, foundations, goal-router, grammar, health, mnemonics,
+    observability, phonetic-clusters, progression, quiz, radicals, readers,
+    review, speech-scoring, tone-gate, words — pinyin lives under foundations).
 
     Authentication model (per route):
       - Public — no auth required (static reference data, health, client-error
@@ -20,9 +20,9 @@ info:
       - Optional auth — bearer token is best-effort (`OptionalAuthGuard`): an
         absent or invalid token proceeds as a guest (`req.userId` undefined),
         never 401. Guest responses are session-local/empty shapes.
-      - Metrics — `GET /v1/metrics` requires `Authorization: Bearer
-        <METRICS_TOKEN>` (static operator token, not a user JWT); 404 when
-        `METRICS_TOKEN` is unset.
+      - Metrics — `GET /v1/metrics` and `GET /v1/ai/cost` require
+        `Authorization: Bearer <METRICS_TOKEN>` (static operator token, not a
+        user JWT); 404 when `METRICS_TOKEN` is unset.
 
     All 4xx/5xx errors use the `{ code, message, requestId }` envelope.
   contact:
@@ -92,7 +92,7 @@ components:
       description: |
         Static operator metrics token (`METRICS_TOKEN`), compared with a
         timing-safe equality check. Not a user JWT. Unset `METRICS_TOKEN` ->
-        `GET /v1/metrics` returns 404.
+        `GET /v1/metrics` and `GET /v1/ai/cost` return 404.
 
   schemas:
     ErrorEnvelope:
@@ -909,6 +909,192 @@ components:
         - accepted
         - requestId
 
+    AICostBySurface:
+      type: object
+      description: Per-surface AI cost/usage aggregate over the window.
+      properties:
+        surface:
+          type: string
+          enum:
+            - mnemonics
+            - quiz_feedback
+            - passage
+            - made_for_you
+            - explain
+            - conversation
+            - exam_prep_summary
+            - tts
+            - asr
+        calls:
+          type: integer
+        inputTokens:
+          type: integer
+        outputTokens:
+          type: integer
+        costMicros:
+          type: integer
+          description: Integer micro-USD (1 USD = 1e6 micros)
+        costUsd:
+          type: number
+        fallbackRate:
+          type: number
+        schemaValidRate:
+          type: number
+        avgLatencyMs:
+          type: number
+      required:
+        - surface
+        - calls
+        - inputTokens
+        - outputTokens
+        - costMicros
+        - costUsd
+        - fallbackRate
+        - schemaValidRate
+        - avgLatencyMs
+
+    AICostAlert:
+      type: object
+      description: One AI-cost alert state (`GET /v1/ai/cost` `alerts[]`).
+      properties:
+        id:
+          type: string
+          enum: [ai_guest_spend_alert, ai_feature_spend_spike]
+        severity:
+          type: string
+          enum: [warning, critical]
+        state:
+          type: string
+          enum: [firing, resolved]
+        surface:
+          type: string
+          description: Present for `ai_feature_spend_spike` only
+        valueUsd:
+          type: number
+        thresholdUsd:
+          type: number
+        at:
+          type: string
+          format: date-time
+      required:
+        - id
+        - severity
+        - state
+        - valueUsd
+        - thresholdUsd
+        - at
+
+    AICostSnapshot:
+      type: object
+      description: |
+        Cost-per-feature snapshot (`GET /api/v1/ai/cost`). JSON only — no
+        Prometheus text, no metrics persistence (not v1). Aggregates
+        `AICallLog` by surface over the `createdAt`-bounded window; alerts are
+        the transition-only AI-cost alerts (not wired into Epic 33's
+        `AlertService`); outcomes come from `RagMetricsService` (RAG-1).
+      properties:
+        generatedAt:
+          type: string
+          format: date-time
+        today:
+          type: object
+          properties:
+            guestSpendUsd:
+              type: number
+            breakerCapUsd:
+              type: number
+            breakerTrip:
+              type: boolean
+            cacheOnlyUntil:
+              type: string
+              format: date-time
+              nullable: true
+          required:
+            - guestSpendUsd
+            - breakerCapUsd
+            - breakerTrip
+            - cacheOnlyUntil
+        window:
+          type: object
+          properties:
+            days:
+              type: integer
+              minimum: 1
+              maximum: 180
+            from:
+              type: string
+              format: date-time
+            to:
+              type: string
+              format: date-time
+          required:
+            - days
+            - from
+            - to
+        bySurface:
+          type: array
+          items:
+            $ref: "#/components/schemas/AICostBySurface"
+        totals:
+          type: object
+          description: Window totals (same fields as `AICostBySurface` minus `surface`).
+          properties:
+            calls:
+              type: integer
+            inputTokens:
+              type: integer
+            outputTokens:
+              type: integer
+            costMicros:
+              type: integer
+            costUsd:
+              type: number
+            fallbackRate:
+              type: number
+            schemaValidRate:
+              type: number
+            avgLatencyMs:
+              type: number
+          required:
+            - calls
+            - inputTokens
+            - outputTokens
+            - costMicros
+            - costUsd
+            - fallbackRate
+            - schemaValidRate
+            - avgLatencyMs
+        alerts:
+          type: array
+          items:
+            $ref: "#/components/schemas/AICostAlert"
+        outcomes:
+          type: object
+          properties:
+            sample:
+              type: integer
+            schemaValidRate:
+              type: number
+            retrievalHitRate:
+              type: number
+              nullable: true
+            redirectShare:
+              type: number
+              nullable: true
+          required:
+            - sample
+            - schemaValidRate
+            - retrievalHitRate
+            - redirectShare
+      required:
+        - generatedAt
+        - today
+        - window
+        - bySurface
+        - totals
+        - alerts
+        - outcomes
+
 paths:
   # ══════════════════════════════════════════════════════════════════
   # System — health
@@ -1008,6 +1194,51 @@ paths:
                 $ref: "#/components/schemas/ErrorEnvelope"
         "404":
           description: Metrics surface disabled — METRICS_TOKEN is not set
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /v1/ai/cost:
+    get:
+      summary: Bearer-guarded AI cost snapshot
+      tags:
+        - System
+      description: |
+        Cost-per-feature snapshot (`AICostSnapshot`): per-surface calls,
+        tokens, micro-USD cost, fallback/schema rates and average latency over
+        a `createdAt`-bounded window, today's guest spend + breaker state, the
+        active AI-cost alerts and RAG-1 outcome metrics. Requires
+        `Authorization: Bearer <METRICS_TOKEN>` (same semantics as
+        `/v1/metrics`: unset —> 404, wrong bearer —> 401
+        `METRICS_UNAUTHORIZED`). `days` defaults to 30 and is clamped 1–180.
+      security:
+        - metricsAuth: []
+      parameters:
+        - name: days
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 180
+            default: 30
+          description: Lookback window in days (default 30, clamped 1–180)
+      responses:
+        "200":
+          description: Current AI cost snapshot
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AICostSnapshot"
+        "401":
+          description: Missing or wrong metrics bearer token (METRICS_UNAUTHORIZED)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "404":
+          description: Cost surface disabled — METRICS_TOKEN is not set
           content:
             application/json:
               schema:

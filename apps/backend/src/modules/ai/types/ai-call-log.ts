@@ -114,3 +114,15 @@ export interface AICallLogOutcomeAggregate {
   outcomeDenominator: number;
   redirectCount: number;
 }
+
+/** Per-surface aggregate row returned by `AICallLogRepository.aggregateBySurface`. */
+export interface AICallLogSurfaceAggregate {
+  surface: string;
+  calls: number;
+  inputTokens: number;
+  outputTokens: number;
+  costMicros: number;
+  fallbackCount: number;
+  schemaValidCount: number;
+  latencyMsSum: number;
+}

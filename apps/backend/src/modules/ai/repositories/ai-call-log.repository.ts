@@ -17,6 +17,7 @@ import type {
   AICallLogHandle,
   AICallLogInsert,
   AICallLogOutcomeAggregate,
+  AICallLogSurfaceAggregate,
   AIOutcomePatch,
 } from "../types/ai-call-log.js";
 
@@ -187,5 +188,40 @@ export class AICallLogRepository {
       outcomeDenominator: toCount(row.outcomeDenominator),
       redirectCount: toCount(row.redirectCount),
     };
+  }
+
+  /**
+   * Cost/usage aggregates grouped by `surface` over a `createdAt`-bounded
+   * window (Epic 34 / Story 34-10). Every query is range-bounded so monthly
+   * partition pruning holds.
+   */
+  async aggregateBySurface(from: Date, to: Date): Promise<AICallLogSurfaceAggregate[]> {
+    assertValidDate(from, "Failed to aggregate AICallLog by surface: invalid from");
+    assertValidDate(to, "Failed to aggregate AICallLog by surface: invalid to");
+
+    const sql =
+      `SELECT "surface" AS "surface", ` +
+      `COUNT(*)::int AS "calls", ` +
+      `COALESCE(SUM("inputTokens"), 0)::int AS "inputTokens", ` +
+      `COALESCE(SUM("outputTokens"), 0)::int AS "outputTokens", ` +
+      `COALESCE(SUM("costMicros"), 0)::int AS "costMicros", ` +
+      `COUNT(*) FILTER (WHERE "fallback" = true)::int AS "fallbackCount", ` +
+      `COUNT(*) FILTER (WHERE "schemaValid" = true)::int AS "schemaValidCount", ` +
+      `COALESCE(SUM("latencyMs"), 0)::int AS "latencyMsSum" ` +
+      `FROM "${AI_CALL_LOG_TABLE}" ` +
+      `WHERE "createdAt" >= $1 AND "createdAt" <= $2 ` +
+      `GROUP BY "surface" ORDER BY "surface" ASC`;
+
+    const rows = await prisma.$queryRawUnsafe<Array<Record<string, unknown>>>(sql, from, to);
+    return (rows ?? []).map((row) => ({
+      surface: typeof row.surface === "string" ? row.surface : String(row.surface ?? ""),
+      calls: toCount(row.calls),
+      inputTokens: toCount(row.inputTokens),
+      outputTokens: toCount(row.outputTokens),
+      costMicros: toCount(row.costMicros),
+      fallbackCount: toCount(row.fallbackCount),
+      schemaValidCount: toCount(row.schemaValidCount),
+      latencyMsSum: toCount(row.latencyMsSum),
+    }));
   }
 }
