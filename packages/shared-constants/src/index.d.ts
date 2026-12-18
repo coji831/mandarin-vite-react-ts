@@ -10,6 +10,7 @@ export declare const ROUTE_PATTERNS: {
   readonly ready: string;
   readonly metrics: string;
   readonly clientErrors: string;
+  readonly aiCost: string;
   readonly ttsAudio: string;
   readonly quizFeedback: string;
   readonly authRegister: string;
@@ -157,6 +158,8 @@ export declare const ERROR_MESSAGES: {
   readonly TONE_GATE_REQUIRED: string;
   readonly SPEECH_API_LATENCY_EXCEEDED: string;
   readonly SCORER_UNAVAILABLE: string;
+  readonly QUOTA_EXHAUSTED: string;
+  readonly AI_CACHE_ONLY: string;
 };
 
 // HSK counts and the syllabus flag (Epic 27 / Story 27.5)
