@@ -47,7 +47,7 @@ story. The business-requirements / implementation pair below is the record for e
 
 ## AI & Workflow Resources
 
-- [Copilot Instructions](../../.claude/rules/copilot-instructions.md) – Primary AI operational playbook
+- [Copilot Instructions](../../.claude/rules/agent-instructions.md) – Primary AI operational playbook
   - Story-Level Development Workflow
   - Automation Protocol (trigger: "refer #file:automation")
   - Quality Gates & Alignment Checklists

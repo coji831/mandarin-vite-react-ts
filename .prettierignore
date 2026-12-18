@@ -48,7 +48,7 @@ docs/guides/design/css-class-catalog.md
 # formatted by hand and measured, never reformatted: padding here would move the ratchet. The skills
 # join them because they hold the two canonical gate tables now, and padding those 18 rows would spend
 # ~2.5 KB of a skill's own byte budget on whitespace.
-# `.claude/rules/copilot-instructions.md` sits in the same ratchet but is already clean, so it stays
+# `.claude/rules/agent-instructions.md` sits in the same ratchet but is already clean, so it stays
 # checked — keep it clean by hand. `format:check:changed` stays vacuous for the three ignored
 # directories by design; `format:check` is the gate that covers the rest of `.github/`.
 .claude/agents/**

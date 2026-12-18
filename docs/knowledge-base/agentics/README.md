@@ -17,11 +17,11 @@ This section consolidates agent-operation knowledge that was previously scattere
 
 ## Articles
 
-| Article                                                       | Description                                                                  | Source Material                                                 |
-| ------------------------------------------------------------- | ---------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| [Agent Development Pipeline](./agent-development-pipeline.md) | Full lifecycle: Context → Review → Plan → Implement → Verify → Test → Gates  | `copilot-instructions.md`, `docs/guides/operations/workflow.md` |
-| [Agent Visual Understanding](./agent-visual-understanding.md) | How agents handle visual design: Storybook-first, token integrity, MCP tools | `docs/guides/design/design-reasoning.md`                        |
-| [Structured AI Prompts](./structured-prompts.md)              | `[TASK][CONTEXT][PARAMETERS][OUTPUT][CONSTRAINTS]` template and examples     | `docs/automation/structured-ai-prompts.md`                      |
+| Article                                                       | Description                                                                  | Source Material                                               |
+| ------------------------------------------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| [Agent Development Pipeline](./agent-development-pipeline.md) | Full lifecycle: Context → Review → Plan → Implement → Verify → Test → Gates  | `agent-instructions.md`, `docs/guides/operations/workflow.md` |
+| [Agent Visual Understanding](./agent-visual-understanding.md) | How agents handle visual design: Storybook-first, token integrity, MCP tools | `docs/guides/design/design-reasoning.md`                      |
+| [Structured AI Prompts](./structured-prompts.md)              | `[TASK][CONTEXT][PARAMETERS][OUTPUT][CONSTRAINTS]` template and examples     | `docs/automation/structured-ai-prompts.md`                    |
 
 ## Related Resources
 
@@ -32,7 +32,7 @@ These existing guides are **actionable references** (not deep-dives) that agents
 | `docs/guides/design/design-reasoning.md`     | Action guide | Design philosophy + token change procedure                                               |
 | `docs/guides/operations/workflow.md`         | Action guide | Human-friendly epic/story workflow checklist                                             |
 | `docs/guides/references/review-checklist.md` | Redirect     | Review and close now live in the four phase skills                                       |
-| `.claude/rules/copilot-instructions.md`      | Instructions | Agent operational playbook (TL;DR, rules, etc)                                           |
+| `.claude/rules/agent-instructions.md`        | Instructions | Agent operational playbook (TL;DR, rules, etc)                                           |
 | `.claude/skills/epic-plan/SKILL.md`          | Skill        | Plan an epic: scope, pack, story docs (skills indexed in `.github/skills-registry.json`) |
 | `.claude/skills/epic-build/SKILL.md`         | Skill        | Build a story: one commit, Tier 1, the commit gate                                       |
 | `.claude/skills/epic-close/SKILL.md`         | Skill        | Close an epic: surface table, truth-check, Tier 2, archive batch                         |

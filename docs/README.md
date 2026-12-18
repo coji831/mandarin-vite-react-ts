@@ -37,7 +37,7 @@ graph TD
 | You are…             | Start here                                                                                                                                                                      |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | New developer        | [`guides/getting-started/quickstart.md`](guides/getting-started/quickstart.md) → `project-overview.md` → this map's Docs/Guides layer                                           |
-| Agent writing code   | [`copilot-instructions.md`](../.claude/rules/copilot-instructions.md) (always on) → `.claude/rules/*.md` (scoped by `paths`)                                                      |
+| Agent writing code   | [`agent-instructions.md`](../.claude/rules/agent-instructions.md) (always on) → `.claude/rules/*.md` (scoped by `paths`)                                                      |
 | Design work          | [`DESIGN.md`](../DESIGN.md) → [`guides/design/page-archetypes.md`](guides/design/page-archetypes.md) → [`guides/design/design-reasoning.md`](guides/design/design-reasoning.md) |
 | Business / planning  | [`business/business-model.md`](business/business-model.md) (BM-1) → [`planning/epics-25-49.md`](planning/epics-25-49.md)                                                        |
 | Auditing / freshness | this map → [`quality-gates`](../.claude/skills/quality-gates/SKILL.md) gate table → `check:*` scripts                                        |
@@ -55,7 +55,7 @@ The per-class status vocabulary lives in
 **Last Updated:** December 15, 2026
 
 <!-- system-map:generated -->
-<!-- generated 2026-12-18 by scripts/generate-system-map.mjs — DO NOT EDIT; run `npm run generate:system-map` -->
+<!-- generated 2026-12-19 by scripts/generate-system-map.mjs — DO NOT EDIT; run `npm run generate:system-map` -->
 
 ## The tree
 
@@ -457,7 +457,7 @@ _16 instruction leaves · 0 on disk._
 
 | Purpose | Status | Link |
 | --- | --- | --- |
-| Operational playbook for AI agents — quick start, architecture, rule index | **review** | [.claude/rules/copilot-instructions.md](../.claude/rules/copilot-instructions.md) |
+| Operational playbook for AI agents — quick start, architecture, rule index | **review** | [.claude/rules/agent-instructions.md](../.claude/rules/agent-instructions.md) |
 | Visualized dev flow — generation stages, verification, gates | **review** | [docs/guides/dev-flow-visualization.html](guides/dev-flow-visualization.html) |
 
 </details>
@@ -506,6 +506,6 @@ Full-system documentation coverage per area. Detail + doc-debt queue live in the
 - ⚠️ A10 conventions/security: review (2026-06-07 > 6 weeks)
 - ⚠️ A10 conventions/state-management: review (2026-06-03 > 6 weeks)
 - ⚠️ A10 dev-flow-visualization.html: review (2026-08-18 > 6 weeks)
-- ⚠️ A10 agentic layer: copilot-instructions.md `**Last updated:** 2026-11-04` > 6 weeks — layer-level review
+- ⚠️ A10 agentic layer: agent-instructions.md `**Last updated:** 2026-11-04` > 6 weeks — layer-level review
 - ⚠️ features/README.md declares a docs/ per-feature convention; 9 feature(s) lack docs/design.md (chengyu, grammar, lexical-hub, library, phonetic-clusters, progress, speaking, tone-gate, word-hub)
 <!-- /system-map:generated -->

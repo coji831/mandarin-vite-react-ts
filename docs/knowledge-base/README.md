@@ -13,11 +13,11 @@ Central repository for deep-dive concepts, patterns, and reference materials.
 
 ## Agent Operations (Agentics)
 
-| Article                                                                | Description                                        | Source Material                                                 |
-| ---------------------------------------------------------------------- | -------------------------------------------------- | --------------------------------------------------------------- |
-| [Agent Development Pipeline](./agentics/agent-development-pipeline.md) | Full 9-step dev lifecycle for AI coding agents     | `copilot-instructions.md`, `docs/guides/operations/workflow.md` |
-| [Agent Visual Understanding](./agentics/agent-visual-understanding.md) | Storybook-first, token integrity, MCP toolchain    | `docs/guides/design/design-reasoning.md`                        |
-| [Structured AI Prompts](./agentics/structured-prompts.md)              | `[TASK][CONTEXT][PARAMETERS][OUTPUT][CONSTRAINTS]` | `docs/automation/structured-ai-prompts.md`                      |
+| Article                                                                | Description                                        | Source Material                                               |
+| ---------------------------------------------------------------------- | -------------------------------------------------- | ------------------------------------------------------------- |
+| [Agent Development Pipeline](./agentics/agent-development-pipeline.md) | Full 9-step dev lifecycle for AI coding agents     | `agent-instructions.md`, `docs/guides/operations/workflow.md` |
+| [Agent Visual Understanding](./agentics/agent-visual-understanding.md) | Storybook-first, token integrity, MCP toolchain    | `docs/guides/design/design-reasoning.md`                      |
+| [Structured AI Prompts](./agentics/structured-prompts.md)              | `[TASK][CONTEXT][PARAMETERS][OUTPUT][CONSTRAINTS]` | `docs/automation/structured-ai-prompts.md`                    |
 
 ## Frontend
 

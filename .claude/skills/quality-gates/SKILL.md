@@ -45,7 +45,7 @@ Notes that cost a run when missed:
 | 14 | Design parity | `npm run check:design-parity` | `DESIGN.md` + `globals.css` | token/var pairs from DESIGN.md and globals.css |
 | 15 | Name discipline | `npm run check:spine-parity` | `globals.css` + spine snapshot | var names from `:root` in globals.css and `tools/spine-token-names.json` |
 | 16 | Class catalog | `npm run check:class-catalog` | the three stylesheets | classes from globals.css, components.css and animations.css |
-| 17 | Rule surface budget | `npm run check:load` | `.claude/rules/**`, `copilot-instructions.md` | rule files and representative paths from `.claude/rules` and `.github/agent-surface.json` |
+| 17 | Rule surface budget | `npm run check:load` | `.claude/rules/**`, `agent-instructions.md` | rule files and representative paths from `.claude/rules` and `.github/agent-surface.json` |
 | 18 | Solar parity | `npm run check:solar-parity` | `.solar/commands.json`, `.solar/registry.json`, `.claude/agents/` | gate commands parsed from the numbered rows of the gate tables |
 | 19 | Content seed validation | `npm run validate:radical-content; npm run validate:grammar-content; npm run validate:chengyu-content` | `content/**` | records validated from `content/radicals/radicals.json` and `content/seed/phase2/{grammar-patterns,chengyu}.json` |
 | 20 | Custom-property closure | `npm run check:closure` | `apps/frontend/src` + the two stylesheets `src/main.tsx` imports | `var(--name)` references resolved against a declared name, where "declared" includes the names the installed spine packages ship (resolved through their `exports`, exactly as the bundler does) — so a legitimate `--sp-*` read closes while a typo in that namespace still fails |
@@ -66,7 +66,7 @@ Notes that cost a run when missed:
   check script.
 - **`check:load` is the one gate that also runs when you change a rule file, not code.** It fails when the
   always-on layer or any representative path exceeds its ceiling in `.github/agent-surface.json`, and it
-  prints the full table either way. A new instruction with a broad `applyTo` is a finding on the next run.
+  prints the full table either way. A new rule with a broad `paths` glob is a finding on the next run.
   The ceilings are a ratchet: lower one in the commit that earns it, never raise one to make room.
 - **`check:system-map` is known-red on the epic-status work (owner decision, 2026-12-13):** it reports
   `docs/README.md` and `docs/coverage.md` stale, and emitting adds 155 status flips with no drift from code
