@@ -31,6 +31,7 @@ export const ROUTE_PATTERNS = {
   reviewItems: "/v1/review/items",
   reviewResult: "/v1/review/result",
   reviewDueCount: "/v1/review/due-count",
+  studyQueue: "/v1/study/queue",
   radicals: "/v1/radicals",
   radicalsById: (radicalId) => `/v1/radicals/${radicalId}`,
   radicalsByCharacter: (glyph) => `/v1/radicals/character/${glyph}`,
@@ -43,6 +44,7 @@ export const ROUTE_PATTERNS = {
   toneGateAttempts: "/v1/tone-gate/attempts",
   speakingAttempts: "/v1/speaking/attempts",
   goalRouterDecisions: "/v1/goal-router/decisions",
+  goalRouterPreview: "/v1/goal-router/preview",
   charactersByGlyph: (glyph) => `/v1/characters/${glyph}`,
   wordsByGlyph: (glyph) => `/v1/words/${glyph}`,
   wordsMeasureWords: (wordId) => `/v1/words/${wordId}/measure-words`,
@@ -192,6 +194,15 @@ export {
   SRS_ITEM_TYPES,
   isSkillDimension,
 } from "./srs.js";
+
+// Review item-type aliases (Epic 35 / Story 35-1)
+export { REVIEW_ITEM_TYPE_ALIASES, normalizeReviewItemType } from "./srs.js";
+
+// Mastery seam contract (Epic 35 / Story 35-1)
+export { MASTERY_THRESHOLDS, isMastered, getStudiedSet } from "./mastery.js";
+
+// Study band contract (Epic 35 / Story 35-1)
+export { STUDY_SKILL_MODES, STUDY_SKILL_MODE_VALUES, STUDY_BAND_BOUNDS } from "./study.js";
 
 // Learning tracks (Epic 27)
 export {
