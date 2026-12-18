@@ -1,15 +1,15 @@
 ---
 purpose: "Quiz feature design spec: layout, strategy architecture, components, tokens and visual acceptance"
 status: active
-last-verified: 2026-10-31
+last-verified: 2026-12-18
 type: design
 audience: agents
 ---
 
 # Feature: Quiz — Design Spec
 
-**Last Updated:** 2026-10-30 (Epic 26 section added — see §26; body above is the reviewed 2026-07-01 baseline)
-**Status:** Reviewed (baseline) · Specified (Epic 26, not implemented)
+**Last Updated:** 2026-12-18 (Story 35-12 comprehension FE view + 8-strategy registry baseline; Epic 26 section added — see §26; body above is the reviewed 2026-07-01 baseline)
+**Status:** Reviewed (baseline) · Implemented (8 registered strategies — Epic 26 formats + Epic 35 `comprehension`)
 
 ---
 
@@ -24,10 +24,18 @@ audience: agents
 
 Quiz sessions use a single-page pattern with phase-based routing. All quiz types go through the same page and are distinguished by `?type=` query parameter.
 
-| Route                             | Component         | Purpose                         |
-| --------------------------------- | ----------------- | ------------------------------- |
-| `/practices/quiz?type=<strategy>` | `QuizSessionPage` | Active quiz session             |
-| `/practices/quiz`                 | `QuizPage`        | Fallback — no strategy selected |
+| Route                                               | Component         | Purpose                                              |
+| --------------------------------------------------- | ----------------- | ---------------------------------------------------- |
+| `/practices/quiz?type=<strategy>`                   | `QuizSessionPage` | Active quiz session                                  |
+| `/practices/quiz?type=comprehension&passageId=<id>` | `QuizSessionPage` | Passage comprehension session (`passageId` required) |
+| `/practices/quiz`                                   | `QuizPage`        | Fallback — no strategy selected                      |
+
+Story 35-12: comprehension is passage-based. The `passageId` query param is the
+route-scoped source (also added to `SEARCH_PARAMS.passageId`) and is threaded
+`QuizPage` → `QuizSessionPage` → `useQuizEngine` → store `initialize` →
+`quizService.fetchQuestions` / `createQuizAttempt`. The backend rejects
+`GET /v1/quiz/questions?type=comprehension` without it; the quiz feature does
+not invent a passage-selection route or cross-import the readers feature.
 
 ---
 
@@ -36,45 +44,55 @@ Quiz sessions use a single-page pattern with phase-based routing. All quiz types
 The quiz system uses the **Strategy Pattern**:
 
 - `QuizStrategy` interface in `types/engine.ts` defines the contract
-- Strategies registered in `engine/strategies/quizStrategyRegistry.ts`:
-  - `audio-to-pinyin-tone`, `ime-simulator`, `radical-gate`
+- Strategies registered in `engine/strategies/quizStrategyRegistry.ts` (8):
+  - `audio-to-pinyin-tone`, `ime-simulator`, `radical-gate`, `cloze`, `sentence-building`, `listening-dictation`, `tone-judgment`, `comprehension`
 - Each strategy implements `generateQuestions()` and `evaluateAnswer()`
-- **Note:** `audio-to-type` and `pinyin-to-char` are **not** registered strategies — the registry contains only the three above. The tone-sandhi drill (`SandhiDrill`) is a **foundations widget** (`features/foundations/components/tones/SandhiDrill.tsx`) served by its own `GET /v1/quiz/sandhi-drill/questions` endpoint — an explicit non-registry exception, not a quiz strategy (Story 21.17)
-- **Epic 26 delta:** the registry grows from 3 to 7 strategies — `cloze`, `sentence-building`, `listening-dictation`, `tone-judgment` join the three above. The delta, the archetype/anatomy for it, and the data contract are specified in §26; this list stays the as-built record until 26-4/26-5 land.
+- **Note:** `audio-to-type` and `pinyin-to-char` are **not** registered strategies — the registry contains only the eight above. The tone-sandhi drill (`SandhiDrill`) is a **foundations widget** (`features/foundations/components/tones/SandhiDrill.tsx`) served by its own `GET /v1/quiz/sandhi-drill/questions` endpoint — an explicit non-registry exception, not a quiz strategy (Story 21.17)
+- **Epic 26 delta:** the registry grew from 3 to 7 strategies — `cloze`, `sentence-building`, `listening-dictation`, `tone-judgment` joined the three above (now shipped and listed in the as-built registry above). The delta, the archetype/anatomy for it, and the data contract are specified in §26.
+- **Epic 35 / Story 35-12 delta:** `comprehension` joins the FE registry (`ComprehensionStrategy`, `StrategyType` + `QUESTION_VIEWS` + phase-3 `PHASE_CONFIGS`). Its questions come from a passage: `GET /v1/quiz/questions?type=comprehension&passageId=…` returns `answerMode: "choice" | "typed"` with `acceptedAnswers` on the typed item. The strategy normalises `choices` into the `options`/`prompt` shape `MultipleChoiceView` already reads and preserves the comprehension fields for `ComprehensionQuestionView`. Typed answers submit through the existing answer body (`pinyinInput` = typed text, `selectedTone` 0, `category: "comprehension"`) and are graded server-side — the local evaluation never claims a typed verdict true; the store replaces the optimistic verdict with the server's and rebuilds the authored feedback via `feedbackFor`. `comprehension` joins `AUTHORED_ANNOUNCEMENT_STRATEGIES`; `FeedbackView` names the answer on an incorrect result. `FeedbackView` stays the router-level `FEEDBACK` phase and is never nested in the question view.
 
 ---
 
 ## Components
 
-| Component            | Source                                            | Notes                                                             |
-| -------------------- | ------------------------------------------------- | ----------------------------------------------------------------- |
-| `QuizPage`           | `pages/practices/QuizPage.tsx`                    | Entry point — routes by `?type=` param                            |
-| `QuizSessionPage`    | `pages/practices/QuizSessionPage.tsx`             | Session orchestrator with header + timer + progress               |
-| `QuizRouter`         | Custom in `components/`                           | Phase-based view switch (LOADING→QUESTION→INPUT→FEEDBACK→RESULTS) |
-| `QuestionView`       | Custom in `components/`                           | Standard question display                                         |
-| `IMEQuestionView`    | Custom in `components/ime-input/`                 | IME simulator input view                                          |
-| `MultipleChoiceView` | Custom in `components/`                           | Multiple choice for radical-gate strategy                         |
-| `FeedbackView`       | Custom in `components/`                           | Answer feedback with explanation                                  |
-| `QuizResults`        | Custom in `components/results/`                   | End-of-quiz score summary                                         |
-| `CategoryBreakdown`  | Custom in `components/results/`                   | Per-category performance breakdown                                |
-| `PhaseGateBadge`     | Custom in `components/results/`                   | Phase gate pass/fail badge                                        |
-| `Timer`              | Custom in `components/`                           | Countdown timer per question                                      |
-| `QuizProgressBar`    | Custom (composes `shared/components/ProgressBar`) | Score progress bar with pass/fail threshold                       |
-| `QuizCard`           | Custom in `components/`                           | Question card wrapper                                             |
-| `AudioPlayer`        | Custom in `components/`                           | Audio playback for aural questions                                |
-| `AnswerInput`        | Custom in `components/`                           | Text input for pinyin/character answers                           |
-| `PinyinToneInput`    | Custom in `components/inputs/`                    | Combined pinyin + tone input                                      |
+| Component                   | Source                                            | Notes                                                                   |
+| --------------------------- | ------------------------------------------------- | ----------------------------------------------------------------------- |
+| `QuizPage`                  | `pages/practices/QuizPage.tsx`                    | Entry point — routes by `?type=` param                                  |
+| `QuizSessionPage`           | `pages/practices/QuizSessionPage.tsx`             | Session orchestrator with header + timer + progress                     |
+| `QuizRouter`                | Custom in `components/`                           | Phase-based view switch (LOADING→QUESTION→INPUT→FEEDBACK→RESULTS)       |
+| `QuestionView`              | Custom in `components/`                           | Standard question display                                               |
+| `IMEQuestionView`           | Custom in `components/ime-input/`                 | IME simulator input view                                                |
+| `MultipleChoiceView`        | Custom in `components/`                           | Multiple choice for radical-gate + comprehension choice branch          |
+| `ComprehensionQuestionView` | Custom in `components/formats/`                   | Comprehension container (typed input + choice via `MultipleChoiceView`) |
+| `FeedbackView`              | Custom in `components/`                           | Answer feedback with explanation (incl. comprehension copy)             |
+| `QuizResults`               | Custom in `components/results/`                   | End-of-quiz score summary                                               |
+| `CategoryBreakdown`         | Custom in `components/results/`                   | Per-category performance breakdown                                      |
+| `PhaseGateBadge`            | Custom in `components/results/`                   | Phase gate pass/fail badge                                              |
+| `Timer`                     | Custom in `components/`                           | Countdown timer per question                                            |
+| `QuizProgressBar`           | Custom (composes `shared/components/ProgressBar`) | Score progress bar with pass/fail threshold                             |
+| `QuizCard`                  | Custom in `components/`                           | Question card wrapper                                                   |
+| `AudioPlayer`               | Custom in `components/`                           | Audio playback for aural questions                                      |
+| `AnswerInput`               | Custom in `components/`                           | Text input for pinyin/character answers                                 |
+| `PinyinToneInput`           | Custom in `components/inputs/`                    | Combined pinyin + tone input                                            |
 
 ### States (phase-based routing)
 
-| Phase      | Component                                                 | Description                            |
-| ---------- | --------------------------------------------------------- | -------------------------------------- |
-| `LOADING`  | Spinner                                                   | Fetching questions from backend        |
-| `QUESTION` | `QuestionView` / `IMEQuestionView` / `MultipleChoiceView` | Showing question + input               |
-| `INPUT`    | Same as QUESTION                                          | (Second pass for multi-step questions) |
-| `FEEDBACK` | `FeedbackView`                                            | Showing correct answer + explanation   |
-| `RESULTS`  | `QuizResults`                                             | Score summary + pass/fail              |
-| `ERROR`    | Error card                                                | Error message + retry button           |
+| Phase      | Component                                                                         | Description                            |
+| ---------- | --------------------------------------------------------------------------------- | -------------------------------------- |
+| `LOADING`  | Spinner                                                                           | Fetching questions from backend        |
+| `QUESTION` | `QuestionView` / `IMEQuestionView` / `MultipleChoiceView` / question-format views | Showing question + input               |
+| `INPUT`    | Same as QUESTION                                                                  | (Second pass for multi-step questions) |
+| `FEEDBACK` | `FeedbackView` (router-level; never nested inside a format view)                  | Showing correct answer + explanation   |
+| `RESULTS`  | `QuizResults`                                                                     | Score summary + pass/fail              |
+| `ERROR`    | Error card (`ErrorScreen`)                                                        | Error message + retry button           |
+
+`ComprehensionQuestionView` states: default/typed (labelled `Input`, Submit
+`aria-disabled` until non-empty and while submitting, Enter with IME guard,
+heading focus on question swap), choice (`MultipleChoiceView` as-is), loading
+(submit spinner + `aria-busy`), empty (`Empty` + exit), inline error (`Alert`
+tone error + Try again), edge (graded verdict via router `FEEDBACK`). No new
+registry entry or CSS file: it composes spine/shared primitives and uses
+`Quiz.css`'s `.quiz-question` measure.
 
 ---
 

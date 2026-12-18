@@ -18,6 +18,9 @@
  * surface — it used to print "Select a quiz type from the practices page" and
  * strand the learner there, so it is now an `Empty` whose single action is
  * the way back.
+ *
+ * Story 35-12: `?passageId=` is read for passage-based quizzes
+ * (`type=comprehension`) and threaded to `QuizSessionPage`.
  */
 
 import type { StrategyType } from "features/quiz";
@@ -37,10 +40,16 @@ export function QuizPage() {
     defaultValue: null,
     parse: (raw) => (raw && getStrategy(raw) ? raw : null),
   });
+  // Story 35-12: comprehension is passage-based; the backend requires a
+  // `passageId` on both the questions and attempt calls.
+  const [passageId] = useSearchParamState<string | null>(SEARCH_PARAMS.passageId, {
+    defaultValue: null,
+    parse: (raw) => (raw && raw.trim() ? raw.trim() : null),
+  });
 
   // Route to strategy-based quiz if type matches registry
   if (quizType) {
-    return <QuizSessionPage strategyType={quizType as StrategyType} />;
+    return <QuizSessionPage strategyType={quizType as StrategyType} passageId={passageId} />;
   }
 
   // Entry surface — no quiz selected. One way out, no dead end.

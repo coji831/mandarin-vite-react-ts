@@ -10,6 +10,7 @@ import { describe, it, expect, beforeEach, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { FeedbackView } from "../FeedbackView";
 import { useQuizSessionStore } from "../../stores/quizSessionStore";
+import { AUTHORED_ANNOUNCEMENT_STRATEGIES } from "../../engine/constants";
 import type { AnswerResult, QuizQuestion } from "../../types";
 
 vi.mock("../../../auth", () => ({
@@ -83,5 +84,38 @@ describe("FeedbackView", () => {
 
     expect(container.textContent).not.toMatch(/✅|❌/);
     expect(screen.getByText("Correct")).toBeInTheDocument();
+  });
+
+  it("uses the authored verdict branch and names the answer for comprehension", () => {
+    expect(AUTHORED_ANNOUNCEMENT_STRATEGIES.has("comprehension")).toBe(true);
+    const question: QuizQuestion = {
+      id: "comp-q-typed-4",
+      audioKey: "",
+      correctPinyin: "小王",
+      correctTone: 0,
+      category: "comprehension",
+      question: "Who or what is this sentence about?",
+      sentence: "小王昨天去了北京。",
+      correctAnswer: "小王",
+      answerMode: "typed",
+    };
+    useQuizSessionStore.setState({
+      questions: [question],
+      answers: [
+        {
+          ...WRONG_ANSWER,
+          userPinyin: "小李",
+          correctPinyin: "小王",
+          feedback: "Incorrect. The answer is 小王.",
+        },
+      ],
+      currentIndex: 0,
+      strategyType: "comprehension",
+    });
+    render(<FeedbackView />);
+
+    expect(screen.getByText("Incorrect")).toBeInTheDocument();
+    expect(screen.getByText("You answered: 小李")).toBeInTheDocument();
+    expect(screen.getByText("The answer is 小王.")).toBeInTheDocument();
   });
 });

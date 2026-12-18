@@ -8,6 +8,8 @@
  * Story 18.6: Added real backend API calls for persistence.
  * Story 35-4: `submitAnswer` forwards the optional quiz-failure → review hints
  * (`failedItemType`/`failedItemId`) when the question carries them.
+ * Story 35-12: passage-based quizzes (`comprehension`) thread `passageId`
+ * through `fetchQuestions`, `generateQuestionPool`, and `createQuizAttempt`.
  */
 
 import { apiClient } from "shared/api";
@@ -45,12 +47,16 @@ class QuizService {
    * Generate a question pool using the registered strategy.
    * Falls back to local strategy-based generation when backend is unavailable.
    */
-  async generateQuestionPool(strategyType: StrategyType, count?: number): Promise<QuizQuestion[]> {
+  async generateQuestionPool(
+    strategyType: StrategyType,
+    count?: number,
+    passageId?: string | null,
+  ): Promise<QuizQuestion[]> {
     const strategy = getStrategy(strategyType);
     if (!strategy) {
       return [];
     }
-    return strategy.generateQuestions(count);
+    return strategy.generateQuestions(count, passageId ?? undefined);
   }
 
   // ─── Backend API calls ─────────────────────────────────────────────────
@@ -63,11 +69,13 @@ class QuizService {
     quizType: string,
     phase: number = 1,
     metadata?: { neutralToneTested: boolean; sandhiQuestions: number },
+    passageId?: string | null,
   ): Promise<QuizAttempt> {
     const response = await apiClient.post(ROUTE_PATTERNS.quizAttempts, {
       quizType,
       phase,
       ...(metadata ? { metadata } : {}),
+      ...(passageId ? { passageId } : {}),
     });
     return response.data;
   }
@@ -131,10 +139,17 @@ class QuizService {
 
   /**
    * Fetch questions by type and count from the backend.
+   *
+   * `passageId` is forwarded only when supplied; the comprehension quiz
+   * requires it (the backend rejects the request without one).
    */
-  async fetchQuestions(type: string, count: number): Promise<QuizQuestion[]> {
+  async fetchQuestions(
+    type: string,
+    count: number,
+    passageId?: string | null,
+  ): Promise<QuizQuestion[]> {
     const response = await apiClient.get(ROUTE_PATTERNS.quizQuestions, {
-      params: { type, count },
+      params: { type, count, ...(passageId ? { passageId } : {}) },
     });
     return response.data;
   }

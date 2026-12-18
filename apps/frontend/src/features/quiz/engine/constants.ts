@@ -44,4 +44,6 @@ export const AUTHORED_ANNOUNCEMENT_STRATEGIES: ReadonlySet<StrategyType> = new S
   "sentence-building",
   "listening-dictation",
   "tone-judgment",
+  // Epic 35 / Story 35-12: comprehension answers are prose, not pinyin+tone.
+  "comprehension",
 ]);

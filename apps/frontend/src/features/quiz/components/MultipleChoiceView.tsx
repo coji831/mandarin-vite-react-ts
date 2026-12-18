@@ -6,6 +6,10 @@
  * and Radical Gate Quiz. Displays the character/radical, prompt, and
  * clickable option buttons.
  *
+ * Story 35-12: also reused as-is as the choice branch of
+ * `ComprehensionQuestionView`; an option without a meaning renders its glyph
+ * alone (comprehension choices are plain labels).
+ *
  * Phase machine: LOADING → QUESTION → INPUT → FEEDBACK → RESULTS
  */
 
@@ -48,7 +52,7 @@ export function MultipleChoiceView() {
 
   const radioOptions: RadioOption[] = options.map((opt) => ({
     value: opt.id,
-    label: `${opt.glyph} — ${opt.meaning}`,
+    label: opt.meaning ? `${opt.glyph} — ${opt.meaning}` : opt.glyph,
   }));
 
   return (

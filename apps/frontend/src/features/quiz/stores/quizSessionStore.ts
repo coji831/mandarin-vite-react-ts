@@ -8,6 +8,9 @@
  * Story 18.6: Integrated backend API for quiz attempt persistence.
  * Story 35-4: threads the current question's optional quiz-failure → review
  * hints (`failedItemType`/`failedItemId`) into `quizService.submitAnswer`.
+ * Story 35-12: threads the route's `passageId` into question generation and
+ * attempt creation for comprehension, and rebuilds the authored feedback from
+ * the server's authoritative verdict for server-graded formats.
  */
 
 import { create } from "zustand";
@@ -70,8 +73,8 @@ function submittedAnnouncement(
 }
 
 type QuizSessionStore = QuizSession & {
-  /** Initialize a new session with the given strategy */
-  initialize: (strategyType: StrategyType) => Promise<void>;
+  /** Initialize a new session with the given strategy (+ optional passageId) */
+  initialize: (strategyType: StrategyType, passageId?: string | null) => Promise<void>;
 
   /** Submit an answer (pinyin + tone) for the current question */
   submitAnswer: (pinyin: string, tone: number) => Promise<void>;
@@ -116,8 +119,8 @@ type QuizSessionStore = QuizSession & {
 export const useQuizSessionStore = create<QuizSessionStore>((set, get) => ({
   ...createInitialSession("audio-to-pinyin-tone"),
 
-  initialize: async (strategyType) => {
-    set({ phase: "LOADING", error: null });
+  initialize: async (strategyType, passageId) => {
+    set({ phase: "LOADING", error: null, passageId: passageId ?? null });
     try {
       const strategy = getStrategy(strategyType);
 
@@ -131,7 +134,11 @@ export const useQuizSessionStore = create<QuizSessionStore>((set, get) => ({
 
       const questionCount = strategyConfig?.questionCount ?? 10;
       const timeLimitMinutes = strategyConfig?.timeLimitMinutes ?? 2.5;
-      const questions = await quizService.generateQuestionPool(strategyType, questionCount);
+      const questions = await quizService.generateQuestionPool(
+        strategyType,
+        questionCount,
+        passageId ?? null,
+      );
       const timer = Math.round(timeLimitMinutes * 60);
 
       // Compute session metadata for backend tracking
@@ -146,6 +153,7 @@ export const useQuizSessionStore = create<QuizSessionStore>((set, get) => ({
           strategyType,
           strategy?.phase ?? 1,
           metadata,
+          passageId ?? null,
         );
         attemptId = attempt.id;
       } catch (_apiErr) {
@@ -188,6 +196,9 @@ export const useQuizSessionStore = create<QuizSessionStore>((set, get) => ({
 
     const strategy = getStrategy(strategyType);
     if (!strategy) return;
+
+    // Clear a prior submit error so the view's inline Alert cannot linger.
+    if (get().error) set({ error: null });
 
     // Step 1: Local evaluation (optimistic UI — shown immediately)
     const optimisticResult = strategy.evaluateAnswer(question, pinyin, tone);
@@ -265,6 +276,14 @@ export const useQuizSessionStore = create<QuizSessionStore>((set, get) => ({
             correct: backendAnswer.correct,
           };
         }
+        // Server-graded formats (comprehension typed): rebuild the authored
+        // verdict sentence so it agrees with the authoritative `correct` flag.
+        if (!trustLocalEval && strategy.feedbackFor) {
+          backendVerdict = {
+            ...backendVerdict,
+            feedback: strategy.feedbackFor(question, backendVerdict.correct),
+          };
+        }
       } catch (apiErr) {
         // Backend unavailable — keep optimistic UI result
         set({ error: apiErr instanceof Error ? apiErr.message : "Answer submission failed" });
@@ -310,8 +329,8 @@ export const useQuizSessionStore = create<QuizSessionStore>((set, get) => ({
 
   nextQuestion: () => {
     const { currentIndex, questions, score } = get();
-    // Clear per-question hint state
-    set({ currentPhoneticHint: null, showRadicalHint: false });
+    // Clear per-question hint + prior-submit error state
+    set({ currentPhoneticHint: null, showRadicalHint: false, error: null });
     if (currentIndex + 1 < questions.length) {
       set({
         currentIndex: currentIndex + 1,
@@ -364,11 +383,11 @@ export const useQuizSessionStore = create<QuizSessionStore>((set, get) => ({
   },
 
   retry: async () => {
-    const { strategyType } = get();
+    const { strategyType, passageId } = get();
     set(createInitialSession(strategyType));
-    // Re-initialize with the same strategy — generates new questions
+    // Re-initialize with the same strategy (+ passageId) — generates new questions
     const store = get();
-    await store.initialize(strategyType);
+    await store.initialize(strategyType, passageId);
   },
 
   // ─── Hint system actions (Story 21.18) ────────────────────────────

@@ -40,6 +40,7 @@ describe("PHASE_CONFIGS", () => {
     expect(PHASE_CONFIGS[3]?.quizzes.map((q) => q.quizType)).toEqual([
       "cloze",
       "sentence-building",
+      "comprehension",
     ]);
   });
 
@@ -93,7 +94,8 @@ describe("getQuizzesUpToPhase", () => {
 
     expect(types).toContain("cloze");
     expect(types).toContain("sentence-building");
-    expect(types).toHaveLength(7);
+    expect(types).toContain("comprehension");
+    expect(types).toHaveLength(8);
   });
 
   it("carries the owning phase and a numeric tier on every entry", () => {
@@ -116,6 +118,7 @@ describe("quizLabel", () => {
     expect(quizLabel("sentence-building", 1)).toBe("Sentence Building");
     expect(quizLabel("listening-dictation", 1)).toBe("Listening Dictation");
     expect(quizLabel("tone-judgment", 1)).toBe("Tone Judgment");
+    expect(quizLabel("comprehension", 1)).toBe("Comprehension");
   });
 
   it("marks a tier-2 re-run so phase 4 is not mistaken for phase 2", () => {

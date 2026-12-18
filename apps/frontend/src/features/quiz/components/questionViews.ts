@@ -18,6 +18,7 @@ import { ClozeQuestion } from "./formats/ClozeQuestion";
 import { SentenceBuilderQuestion } from "./formats/SentenceBuilderQuestion";
 import { DictationQuestion } from "./formats/DictationQuestion";
 import { ToneJudgmentQuestion } from "./formats/ToneJudgmentQuestion";
+import { ComprehensionQuestionView } from "./formats/ComprehensionQuestionView";
 
 /** Every strategy id → the component that renders its question. */
 export const QUESTION_VIEWS: Record<StrategyType, ComponentType> = {
@@ -31,4 +32,5 @@ export const QUESTION_VIEWS: Record<StrategyType, ComponentType> = {
   "sentence-building": SentenceBuilderQuestion,
   "listening-dictation": DictationQuestion,
   "tone-judgment": ToneJudgmentQuestion,
+  comprehension: ComprehensionQuestionView,
 };

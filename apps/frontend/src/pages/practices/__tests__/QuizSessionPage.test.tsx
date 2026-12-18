@@ -45,4 +45,13 @@ describe("QuizSessionPage", () => {
     const heading = screen.getByRole("heading", { level: 1 });
     expect(heading).toHaveTextContent("IME Simulator");
   });
+
+  it("threads passageId to useQuizEngine for comprehension (Story 35-12)", async () => {
+    const { useQuizEngine } = await import("features/quiz");
+    vi.mocked(useQuizEngine).mockClear();
+
+    render(<QuizSessionPage strategyType="comprehension" passageId="passage-1" />);
+
+    expect(useQuizEngine).toHaveBeenCalledWith("comprehension", "passage-1");
+  });
 });

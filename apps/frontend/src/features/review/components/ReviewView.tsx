@@ -2,14 +2,16 @@
  * ReviewView.tsx
  * Phase 1 Review — Main orchestrator component.
  * Renders header, ReviewCard (3-sided flip card), and progress bar.
- * Supports presetType/presetSource props to skip the picker via URL params.
+ * Supports presetType/presetSource props to auto-start the session via URL params.
+ *
+ * Epic 35 / Story 35-12 (A28(1)): the picker lives only on the ReviewPage
+ * overview entry; this Focus session never renders `ReviewPicker`.
  */
 import { useCallback, useEffect } from "react";
 import { useReview } from "../hooks/useReview";
 import type { ReviewSource } from "../types";
 import { useAudioItemPlayback } from "shared/hooks";
 import { isAuthFailure } from "shared/api";
-import { ReviewPicker } from "./ReviewPicker";
 import { ReviewCard } from "./ReviewCard";
 import { ReviewComplete } from "./ReviewComplete";
 import { Progress } from "@coji831/spine-react";
@@ -101,10 +103,13 @@ export function ReviewView({ onBack, presetType, presetSource }: ReviewViewProps
     );
   }
 
-  switch (step) {
-    case "pick":
-      return <ReviewPicker onStart={startReview} />;
+  if (step === "pick") {
+    // The picker is the ReviewPage overview entry; the session auto-starts from
+    // preset params, so "pick" is only the pre-effect frame.
+    return <LoadingScreen message="Loading review items..." />;
+  }
 
+  switch (step) {
     case "pinyin":
     case "tone":
     case "option":

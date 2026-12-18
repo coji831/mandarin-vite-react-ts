@@ -11,6 +11,7 @@
 import type { QuizStrategy } from "../../types";
 import { audioToPinyinAndToneStrategy } from "./AudioToPinyinAndToneStrategy";
 import { clozeStrategy } from "./ClozeStrategy";
+import { comprehensionStrategy } from "./ComprehensionStrategy";
 import { imeQuizStrategy } from "./IMEQuizStrategy";
 import { listeningDictationStrategy } from "./ListeningDictationStrategy";
 import { radicalGateQuizStrategy } from "./RadicalGateQuizStrategy";
@@ -31,6 +32,8 @@ export const QUIZ_STRATEGIES: Record<string, QuizStrategy> = {
   "sentence-building": sentenceBuildingStrategy,
   "listening-dictation": listeningDictationStrategy,
   "tone-judgment": toneJudgmentStrategy,
+  // Epic 35 / Story 35-12: passage comprehension (requires a `passageId`).
+  comprehension: comprehensionStrategy,
 };
 
 /** Look up a strategy by type string */
