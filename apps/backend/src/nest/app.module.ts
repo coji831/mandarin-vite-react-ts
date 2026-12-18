@@ -40,6 +40,7 @@ import { ToneGateModule } from "../modules/tone-gate/nest/tone-gate.module.js";
 import { SpeechScoringModule } from "../modules/speech-scoring/nest/speech-scoring.module.js";
 import { GoalRouterModule } from "../modules/goal-router/nest/goal-router.module.js";
 import { ActivityModule } from "../modules/activity/nest/activity.module.js";
+import { AiModule } from "../modules/ai/nest/ai.module.js";
 import { SharedModule } from "./shared/shared.module.js";
 import { GuardsModule } from "./guards/guards.module.js";
 import { AppExceptionFilter } from "./exception.filter.js";
@@ -57,6 +58,11 @@ import { AppExceptionFilter } from "./exception.filter.js";
     FoundationsModule,
     RadicalsModule,
     CharactersModule,
+    // AI (Epic 34): the single AI seam — server-side flag store,
+    // AICallLog write path, IAIGateway and IAIQuota. Registered before the
+    // modules that inject AI_GATEWAY / AI_QUOTA (mnemonics, quiz, readers).
+    // No controllers and no path prefix — no mount-order interaction.
+    AiModule,
     MnemonicsModule,
     // Audio (POST /v1/tts, calibrated OptionalAuthGuard) + Health (GET
     // /v1/live, /v1/ready and the legacy /v1/health alias; self-contained

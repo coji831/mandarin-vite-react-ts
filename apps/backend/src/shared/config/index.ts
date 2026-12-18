@@ -216,8 +216,12 @@ export const config = {
   localDataPath: path.resolve(__dirname, "../../../data"),
 
   // ── Gemini AI ─────────────────────────────────────────────────────────
+  // `qualityModel` (Epic 34 / Story 34-4, env `GEMINI_QUALITY_MODEL`, default
+  // `models/gemini-3.1-pro`) is the routing target the `ai.routing.providers`
+  // flag default resolves the `gemini-3.1-pro` provider id to.
   gemini: {
     model: process.env.GEMINI_MODEL || "models/gemini-3.1-flash-lite",
+    qualityModel: process.env.GEMINI_QUALITY_MODEL || "models/gemini-3.1-pro",
     endpoint: process.env.GEMINI_ENDPOINT || "https://generativelanguage.googleapis.com/v1beta",
   },
 

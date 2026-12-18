@@ -1126,3 +1126,17 @@ model ActivityEvent {
   @@index([type, createdAt])
   @@index([userId, createdAt])
 }
+
+// ═══════════════════════════════════════════════════════════════════════════
+// AiFeatureFlag (Epic 34 — server-side AI feature flags)
+// ═══════════════════════════════════════════════════════════════════════════
+// key/value flag store read through `FeatureFlagStore` (DB → 30 s in-memory
+// cache → built-in default). The table may start empty: a missing row returns
+// the built-in default. No HTTP route mutates flags in v1 (the admin console
+// is epic 48; flag changes are DB/script only).
+model AiFeatureFlag {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
+}
