@@ -28,6 +28,7 @@ const { RagMetricsService } = await import("../services/rag-metrics.service.js")
 const { AICostAlertService } = await import("../services/ai-cost-alert.service.js");
 const { AICostService } = await import("../services/ai-cost.service.js");
 const { AICostNestController } = await import("../nest/ai-cost-nest.controller.js");
+const { AICallRetentionService } = await import("../services/ai-call-retention.service.js");
 const { AI_GATEWAY, AI_QUOTA } = await import("../gateway/ai-gateway.types.js");
 const { AIGateway } = await import("../gateway/ai-gateway.js");
 const { QuotaService } = await import("../services/quota.service.js");
@@ -58,6 +59,7 @@ describe("AiModule DI wiring (Story 34-2)", () => {
       expect(moduleRef.get(RagMetricsService)).toBeInstanceOf(RagMetricsService);
       expect(moduleRef.get(AICostAlertService)).toBeInstanceOf(AICostAlertService);
       expect(moduleRef.get(AICostService)).toBeInstanceOf(AICostService);
+      expect(moduleRef.get(AICallRetentionService)).toBeInstanceOf(AICallRetentionService);
     } finally {
       await moduleRef.close();
     }

@@ -39,6 +39,8 @@ export { RagMetricsService, RETRIEVAL_SURFACES } from "./services/rag-metrics.se
 export type { RagMetrics } from "./services/rag-metrics.service.js";
 export { AICostService } from "./services/ai-cost.service.js";
 export { AICostAlertService } from "./services/ai-cost-alert.service.js";
+export { AICallRetentionService } from "./services/ai-call-retention.service.js";
+export type { AIRetentionResult } from "./services/ai-call-retention.service.js";
 export type {
   AICostAlert,
   AICostAlertId,

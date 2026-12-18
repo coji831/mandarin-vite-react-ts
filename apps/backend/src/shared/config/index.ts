@@ -115,6 +115,8 @@ function parseGeminiCheckIntervalMs(raw: string | undefined): number {
 
 const AI_COST_ALERT_INTERVAL_MS_DEFAULT = 300_000;
 const AI_COST_ALERT_INTERVAL_MS_MIN = 60_000;
+const AI_CALL_RETENTION_INTERVAL_MS_DEFAULT = 86_400_000;
+const AI_CALL_RETENTION_INTERVAL_MS_MIN = 60_000;
 
 /**
  * Parse a millisecond interval env var with a minimum clamp (Epic 34):
@@ -267,6 +269,12 @@ export const config = {
       process.env.AI_COST_ALERT_INTERVAL_MS,
       AI_COST_ALERT_INTERVAL_MS_DEFAULT,
       AI_COST_ALERT_INTERVAL_MS_MIN,
+    ),
+    callRetentionIntervalMs: parseIntervalMsWithFloor(
+      "AI_CALL_RETENTION_INTERVAL_MS",
+      process.env.AI_CALL_RETENTION_INTERVAL_MS,
+      AI_CALL_RETENTION_INTERVAL_MS_DEFAULT,
+      AI_CALL_RETENTION_INTERVAL_MS_MIN,
     ),
   },
 
