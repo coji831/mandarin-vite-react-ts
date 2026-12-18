@@ -8,12 +8,14 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   executeRawUnsafe: vi.fn(),
+  queryRawUnsafe: vi.fn(),
   create: vi.fn(),
 }));
 
 vi.mock("../../../shared/infrastructure/database/client.js", () => ({
   prisma: {
     $executeRawUnsafe: mocks.executeRawUnsafe,
+    $queryRawUnsafe: mocks.queryRawUnsafe,
     aICallLog: { create: mocks.create },
   },
 }));
@@ -50,6 +52,7 @@ describe("AICallLogRepository (Story 34-3)", () => {
 
   beforeEach(() => {
     mocks.executeRawUnsafe.mockReset().mockResolvedValue(0);
+    mocks.queryRawUnsafe.mockReset().mockResolvedValue([]);
     mocks.create.mockReset().mockResolvedValue({
       id: "row-1",
       createdAt: new Date("2026-12-18T01:02:03.000Z"),
@@ -105,5 +108,144 @@ describe("AICallLogRepository (Story 34-3)", () => {
       /Failed to ensure AICallLog partition/,
     );
     expect(mocks.executeRawUnsafe).not.toHaveBeenCalled();
+  });
+});
+
+describe("AICallLogRepository.updateOutcome (Story 34-9)", () => {
+  let repository: AICallLogRepository;
+  const handle = { id: "row-1", createdAt: "2026-12-18T01:02:03.000Z" };
+  const outcomeAt = new Date("2026-12-18T02:00:00.000Z");
+
+  beforeEach(() => {
+    mocks.executeRawUnsafe.mockReset().mockResolvedValue(1);
+    mocks.queryRawUnsafe.mockReset();
+    repository = new AICallLogRepository();
+  });
+
+  it("updates only outcome columns addressed by (id, createdAt) — partition-pruned", async () => {
+    const affected = await repository.updateOutcome(
+      handle,
+      { outcome: "accepted", retrievalHit: true, lowConfidence: false, redirect: false },
+      outcomeAt,
+    );
+
+    expect(affected).toBe(1);
+    expect(mocks.executeRawUnsafe).toHaveBeenCalledTimes(1);
+    const [sql, ...params] = mocks.executeRawUnsafe.mock.calls[0] as [string, ...unknown[]];
+    expect(sql).toContain(
+      'UPDATE "AICallLog" SET "outcome" = $1, "outcomeAt" = $2, "retrievalHit" = $3, ' +
+        '"lowConfidence" = $4, "redirect" = $5 WHERE "id" = $6 AND "createdAt" = $7',
+    );
+    // No payload/token mutation; a scrubbed row is still updatable (no payloadScrubbed predicate).
+    expect(sql).not.toContain("promptText");
+    expect(sql).not.toContain("responseText");
+    expect(sql).not.toContain("payloadScrubbed");
+    expect(sql).not.toContain("inputTokens");
+    expect(sql).not.toContain("outputTokens");
+    expect(params).toEqual([
+      "accepted",
+      outcomeAt,
+      true,
+      false,
+      false,
+      "row-1",
+      new Date("2026-12-18T01:02:03.000Z"),
+    ]);
+  });
+
+  it("omits optional booleans that are not present in the patch", async () => {
+    await repository.updateOutcome(handle, { outcome: "rejected" }, outcomeAt);
+
+    const [sql, ...params] = mocks.executeRawUnsafe.mock.calls[0] as [string, ...unknown[]];
+    expect(sql).toBe(
+      'UPDATE "AICallLog" SET "outcome" = $1, "outcomeAt" = $2 WHERE "id" = $3 AND "createdAt" = $4',
+    );
+    expect(params).toEqual(["rejected", outcomeAt, "row-1", new Date("2026-12-18T01:02:03.000Z")]);
+  });
+
+  it("returns 0 when the call id does not match and rejects invalid handles without SQL", async () => {
+    mocks.executeRawUnsafe.mockResolvedValue(0);
+    expect(await repository.updateOutcome(handle, { outcome: "accepted" }, outcomeAt)).toBe(0);
+
+    mocks.executeRawUnsafe.mockClear();
+    await expect(
+      repository.updateOutcome(
+        { id: "", createdAt: handle.createdAt },
+        { outcome: "accepted" },
+        outcomeAt,
+      ),
+    ).rejects.toThrow(/Failed to update AICallLog outcome/);
+    await expect(
+      repository.updateOutcome(
+        { id: "row-1", createdAt: "not-a-date" },
+        { outcome: "accepted" },
+        outcomeAt,
+      ),
+    ).rejects.toThrow(/Failed to update AICallLog outcome/);
+    expect(mocks.executeRawUnsafe).not.toHaveBeenCalled();
+  });
+});
+
+describe("AICallLogRepository.aggregateOutcomes (Story 34-9)", () => {
+  let repository: AICallLogRepository;
+  const from = new Date("2026-11-18T00:00:00.000Z");
+  const to = new Date("2026-12-18T00:00:00.000Z");
+
+  beforeEach(() => {
+    mocks.queryRawUnsafe.mockReset().mockResolvedValue([
+      {
+        sample: 9,
+        schemaValidCount: 8,
+        retrievalDenominator: 6,
+        retrievalHitCount: 4,
+        outcomeDenominator: 7,
+        redirectCount: 1,
+      },
+    ]);
+    repository = new AICallLogRepository();
+  });
+
+  it("emits a createdAt-bounded aggregate query with retrieval surfaces bound as params", async () => {
+    const result = await repository.aggregateOutcomes(from, to, ["explain", "conversation"]);
+
+    expect(result).toEqual({
+      sample: 9,
+      schemaValidCount: 8,
+      retrievalDenominator: 6,
+      retrievalHitCount: 4,
+      outcomeDenominator: 7,
+      redirectCount: 1,
+    });
+    const [sql, ...params] = mocks.queryRawUnsafe.mock.calls[0] as [string, ...unknown[]];
+    expect(sql).toContain('FROM "AICallLog"');
+    expect(sql).toContain('WHERE "createdAt" >= $1 AND "createdAt" <= $2');
+    expect(sql).toContain('"surface" IN ($3, $4)');
+    expect(sql).toContain('"retrievalHit" IS NOT NULL');
+    expect(sql).toContain('"outcome" IS NOT NULL');
+    expect(params).toEqual([from, to, "explain", "conversation"]);
+  });
+
+  it("uses a FALSE predicate when no retrieval surfaces are supplied", async () => {
+    mocks.queryRawUnsafe.mockResolvedValue([]);
+    const result = await repository.aggregateOutcomes(from, to, []);
+
+    const [sql, ...params] = mocks.queryRawUnsafe.mock.calls[0] as [string, ...unknown[]];
+    expect(sql).toContain("FALSE");
+    expect(params).toEqual([from, to]);
+    expect(result).toEqual({
+      sample: 0,
+      schemaValidCount: 0,
+      retrievalDenominator: 0,
+      retrievalHitCount: 0,
+      outcomeDenominator: 0,
+      redirectCount: 0,
+    });
+  });
+
+  it("rejects invalid window bounds without issuing SQL", async () => {
+    await expect(repository.aggregateOutcomes(new Date("invalid"), to, [])).rejects.toThrow(
+      /Failed to aggregate AICallLog outcomes/,
+    );
+    expect(mocks.queryRawUnsafe).not.toHaveBeenCalled();
   });
 });

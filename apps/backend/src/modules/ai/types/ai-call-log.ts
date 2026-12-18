@@ -84,3 +84,33 @@ export interface AICallLogRecord {
 export interface AICallLogInsert extends AICallLogRecord {
   id: string;
 }
+
+// ─── Outcome linkage (Epic 34 / Story 34-9) ─────────────────────────────────
+
+/** Closed outcome vocabulary recorded on an `AICallLog` row. */
+export const AI_OUTCOMES = [
+  "accepted",
+  "rejected",
+  "low_confidence",
+  "redirect",
+  "abandoned",
+] as const;
+export type AIOutcome = (typeof AI_OUTCOMES)[number];
+
+/** Outcome patch accepted by `AICallLogWriter.recordOutcome`. */
+export interface AIOutcomePatch {
+  outcome: AIOutcome;
+  retrievalHit?: boolean;
+  lowConfidence?: boolean;
+  redirect?: boolean;
+}
+
+/** Bounded aggregate counts returned by `AICallLogRepository.aggregateOutcomes`. */
+export interface AICallLogOutcomeAggregate {
+  sample: number;
+  schemaValidCount: number;
+  retrievalDenominator: number;
+  retrievalHitCount: number;
+  outcomeDenominator: number;
+  redirectCount: number;
+}
