@@ -1,14 +1,15 @@
 ---
-purpose: "Epic 35 pack — Standard HSK Loop: goal, scope, seam contracts, story table with the 50% pause point, acceptance criteria, decisions, deferrals, edge cases, design note, verification-at-close placeholder"
-status: in-progress
+purpose: "Epic 35 pack — Standard HSK Loop: goal, scope, seam contracts, story table with the 50% pause point, acceptance criteria, decisions, deferrals, edge cases, design note, verification-at-close record"
+status: completed
 last-verified: 2026-12-18
 type: planning
 ---
 
 # Epic 35: Standard HSK Loop
 
-**Status:** in-progress — 16 stories (35-1 … 35-16); **50 % pause point after story 35-8** (story index 8
-of 16) — first half 35-1 … 35-8 completed at the 50 % pause; second half 35-9 … 35-16 pending
+**Status:** completed — closed 2026-12-18 on 35-1–35-16 (evidence:
+[verification-artifact-35-16.md](verification-artifact-35-16.md)); the 50 % pause point sat after
+story 35-8 (story index 8 of 16)
 
 **Binding text:** [`docs/planning/epics/epic-35.md`](../../planning/epics/epic-35.md) (wins on conflict;
 the measured premise corrections below are adopted over it). Carries MVP-05 and MVP-06; implements BM-4
@@ -380,79 +381,86 @@ Consumers: 38 (`LoopPreview` adapter), FE `useLoopPreviews`/`GoalRouterPreviewSt
 ## Stories
 
 One commit per story; scope token `story-35-M` (`feat(story-35-M): …`, docs-only `docs(story-35-M): …`).
-The pack lands as one commit (`docs(epic-35): land plan pack for standard HSK loop`).
+The pack lands as one commit (`docs(epic-35): land plan pack for standard HSK loop` — `f79ff480`).
+35-1 … 35-16 are landed (`completed`); the fifteen story SHAs are in the Commit column and the
+35-16 close commit is the commit that carries this table.
 
-| #     | Story                                                                                                                                                                                                                                                         | Status    | Commit |
-| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- | ------ |
-| 35-1  | Seam contracts — mastery, `LoopPreview`, route keys, study bands                                                                                                                                                                                              | completed | —      |
-| 35-2  | Mastery schema + `audio_spoken` production accounting                                                                                                                                                                                                         | completed | —      |
-| 35-3  | Review item-type unification + `word` queue branch                                                                                                                                                                                                            | completed | —      |
-| 35-4  | Quiz-failure → review wiring                                                                                                                                                                                                                                  | completed | —      |
-| 35-5  | Study-queue composer core: route, guard, bands, closed tracks, anti-grind                                                                                                                                                                                     | completed | —      |
-| 35-6  | Composer candidates I — recognition reachability, writing subset, grammar order                                                                                                                                                                               | completed | —      |
-| 35-7  | Composer candidates II — PS-02 suppression, confusable interleaving, chunk frames + presentation                                                                                                                                                              | completed | —      |
-| 35-8  | Dashboard daily-plan strip                                                                                                                                                                                                                                    | completed | —      |
-| ⏸     | **50 % pause point — story index 8 of 16 (after 35-8)** — first-half scope complete: contracts, mastery schema, review wiring repair, study-queue composer + guard, dashboard strip. Demo: guarded banded queue + all review queues non-empty + strip renders | —         | —      |
-| 35-9  | Grammar authoring A — validator count rule + HSK 1 batch                                                                                                                                                                                                      | completed | —      |
-| 35-10 | Grammar authoring B — HSK 2 batch to ≥ 148 + seed + level query                                                                                                                                                                                               | completed | —      |
-| 35-11 | Q8 comprehension — typed answer + grading + P3→4 reachability                                                                                                                                                                                                 | completed | —      |
-| 35-12 | Q8 comprehension FE view + A28(1) `ReviewPicker` split                                                                                                                                                                                                        | completed | —      |
-| 35-13 | `LoopPreview` endpoint + `standard_hsk` provider                                                                                                                                                                                                              | completed | —      |
-| 35-14 | Goal-router preview step consumes real providers                                                                                                                                                                                                              | completed | —      |
-| 35-15 | AC9 writing-subset copy + no unbadged immersion control                                                                                                                                                                                                       | completed | —      |
-| 35-16 | Verification artifact & close                                                                                                                                                                                                                                 | planned   | —      |
+| #     | Story                                                                                                                                                                                                                                                         | Status    | Commit       |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- | ------------ |
+| 35-1  | Seam contracts — mastery, `LoopPreview`, route keys, study bands                                                                                                                                                                                              | completed | 667be441     |
+| 35-2  | Mastery schema + `audio_spoken` production accounting                                                                                                                                                                                                         | completed | 03aef071     |
+| 35-3  | Review item-type unification + `word` queue branch                                                                                                                                                                                                            | completed | e725cbe2     |
+| 35-4  | Quiz-failure → review wiring                                                                                                                                                                                                                                  | completed | 3b578577     |
+| 35-5  | Study-queue composer core: route, guard, bands, closed tracks, anti-grind                                                                                                                                                                                     | completed | 5eaf4d35     |
+| 35-6  | Composer candidates I — recognition reachability, writing subset, grammar order                                                                                                                                                                               | completed | 53810d0c     |
+| 35-7  | Composer candidates II — PS-02 suppression, confusable interleaving, chunk frames + presentation                                                                                                                                                              | completed | dd09aa08     |
+| 35-8  | Dashboard daily-plan strip                                                                                                                                                                                                                                    | completed | c1bccd45     |
+| ⏸     | **50 % pause point — story index 8 of 16 (after 35-8)** — first-half scope complete: contracts, mastery schema, review wiring repair, study-queue composer + guard, dashboard strip. Demo: guarded banded queue + all review queues non-empty + strip renders | —         | —            |
+| 35-9  | Grammar authoring A — validator count rule + HSK 1 batch                                                                                                                                                                                                      | completed | 8313c7d2     |
+| 35-10 | Grammar authoring B — HSK 2 batch to ≥ 148 + seed + level query                                                                                                                                                                                               | completed | ae0a4bfe     |
+| 35-11 | Q8 comprehension — typed answer + grading + P3→4 reachability                                                                                                                                                                                                 | completed | 2069d3fb     |
+| 35-12 | Q8 comprehension FE view + A28(1) `ReviewPicker` split                                                                                                                                                                                                        | completed | 7cb03402     |
+| 35-13 | `LoopPreview` endpoint + `standard_hsk` provider                                                                                                                                                                                                              | completed | ef71dddf     |
+| 35-14 | Goal-router preview step consumes real providers                                                                                                                                                                                                              | completed | 3dfd458f     |
+| 35-15 | AC9 writing-subset copy + no unbadged immersion control                                                                                                                                                                                                       | completed | 8040484c     |
+| 35-16 | Verification artifact & close                                                                                                                                                                                                                                 | completed | close commit |
 
 ## Acceptance criteria
 
-- [ ] **AC1** For `standard_hsk`, the composed queue's blocks fall inside the three bands across a
+Evidence for every AC: [verification-artifact-35-16.md](verification-artifact-35-16.md) (measured
+2026-12-18 on branch `epic-35-standard-hsk-loop` at the pre-close story HEAD `8040484c`).
+
+- [x] **AC1** For `standard_hsk`, the composed queue's blocks fall inside the three bands across a
       simulated week (property test over generated learner states). _Verify: 35-5 (seeded PRNG, 7
       compose calls per simulated week, integer bound comparison, `degraded` asserted explicitly)._
-- [ ] **AC2** No non-subset character can enter the writing queue — a seeded non-subset character is
+- [x] **AC2** No non-subset character can enter the writing queue — a seeded non-subset character is
       rejected. _Verify: 35-6 (`Character.isHskHandwritingSubset` query filter; seeded non-subset
       character never appears)._
-- [ ] **AC3** Recognition coverage: every HSK 1–2 word is reachable through `digital_recognition`.
+- [x] **AC3** Recognition coverage: every HSK 1–2 word is reachable through `digital_recognition`.
       _Verify: 35-6 (test over L1–2 word ids; ordering hints never exclude)._
-- [ ] **AC4** Grammar patterns appear in level order (70/148 withdrawn — read as an ordering property
+- [x] **AC4** Grammar patterns appear in level order (70/148 withdrawn — read as an ordering property
       over existing rows: no level-2 pattern before a level-1 one). _Verify: 35-6 (selector ordered
       `hskLevel asc, sortOrder asc`, after `phase1Passed`, capped at 1/3 of reading band); 35-9/35-10
       (authoring)._
-- [ ] **AC5** A queue request that would yield 100 % recognition is re-balanced rather than served.
+- [x] **AC5** A queue request that would yield 100 % recognition is re-balanced rather than served.
       _Verify: 35-5 (allocation rebalancer when listening/speaking and writing candidates exist)._
-- [ ] **AC6** `track = fast_casual` produces none of these blocks — the composer is closed over the
+- [x] **AC6** `track = fast_casual` produces none of these blocks — the composer is closed over the
       two tracks. _Verify: 35-5 (`activeTrack: "fast_casual"`, empty `bands`/`blocks`; one
       `switch (track)`)._
-- [ ] **AC7** A failed quiz answer creates a review item carrying `failedItemType` and `failedItemId`,
+- [x] **AC7** A failed quiz answer creates a review item carrying `failedItemType` and `failedItemId`,
       and all four review item types yield non-empty sessions (integration test) — the two empty
       queues are gone. _Verify: 35-3 (four review-lane types + `word` non-empty), 35-4 (failed answer
       creates a due review item; `quiz_failure` source accepted; correct/legacy answers none)._
-- [ ] **AC8** Q8 renders with at least one typed answer, and a learner can pass P3 comprehension and
+- [x] **AC8** Q8 renders with at least one typed answer, and a learner can pass P3 comprehension and
       reach P4. _Verify: 35-11 (5 questions, ≥ 1 typed, server-side grading; fixture known-word ratio
       ≥ 0.9 + passed comprehension → `phase4Unlocked: true`), 35-12 (`ComprehensionQuestionView`
       renders typed input and submits; registered under `comprehension`)._
-- [ ] **AC9** The Standard HSK review surfaces carry the writing-subset copy
+- [x] **AC9** The Standard HSK review surfaces carry the writing-subset copy
       "Official HSK 1–2 Writing Subset: 100 chars (80% of study focuses on recognition)" and the dead
       "Switch to Immersion" link is removed or badged "Mid-Size Roadmap" so v1 has no dead link.
       _Verify: 35-15 (`WRITING_SUBSET_COPY` exact string with en dash, rendered only when
       `phaseGate.track === "standard_hsk"`; assertion that no control matches `/immersion/i` exists)._
-- [ ] **AC10** PS-02 beginner audio suppression: any HSK 1–2 item marked audio-and-meaning mastered
+- [x] **AC10** PS-02 beginner audio suppression: any HSK 1–2 item marked audio-and-meaning mastered
       (`audio_spoken` mastered via `isMastered`) is excluded from beginner Pinyin and isolated
       audio-intro drills — asserted on a queue built from a mastered profile. _Verify: 35-7
       (`isMastered` audio_spoken items excluded from `audio_intro`; production prompts remain)._
-- [ ] **AC11** ≥ 148 HSK 1–2 grammar patterns are authored and queryable by level; if not reached,
+- [x] **AC11** ≥ 148 HSK 1–2 grammar patterns are authored and queryable by level; if not reached,
       the gap is deferred to EXP-01 with the measured shortfall recorded — never left as an unowned
       promise. _Verify: 35-9 (validator count rule + HSK 1 batch), 35-10 (total ≥ 148,
-      `GET /v1/grammar/patterns?hskLevel=1|2` returns ≥ 148 across levels)._
-- [ ] **AC12** A learner retrieval turn returns in **< 300 ms** for formulaic chunks; the 60–80 h
+      `GET /v1/grammar/patterns?hskLevel=1|2` returns ≥ 148 across levels)._ **Measured at close:**
+      153 patterns (L1 60 · L2 88 · L3 2 · L4 3) = 148 HSK 1–2 — **no EXP-01 shortfall** (target
+      reached exactly).
+- [x] **AC12** A learner retrieval turn returns in **< 300 ms** for formulaic chunks; the 60–80 h
       deliberate spoken-output figure for HSK 3–4 is recorded as a research note, not a v1 gate.
       _Verify: 35-7 (chunk frames emitted; chunk-drill presentation requirement recorded — the
       < 300 ms figure is a learner-retrieval presentation budget, not an API latency assertion; no
       latency test; research note recorded below)._
-- [ ] **AC13** `isMastered` and `getStudiedSet` are exported from `packages/shared-constants` with the
+- [x] **AC13** `isMastered` and `getStudiedSet` are exported from `packages/shared-constants` with the
       locked `audio_spoken` predicate (stability ≥ 21 days, ≥ 3 successful productions across ≥ 2
       sessions); a contract test pins the predicate, and Epics 39/40/41/42/44 import the shared
       exports rather than declaring local copies. _Verify: 35-1 (mastery contract test + barrel
       identity), 35-2 (mastery seam write-path test), 35-16._
-- [ ] **Close:** Tier 1 + Tier 2; verification artifact with the band property test, the non-subset
+- [x] **Close:** Tier 1 + Tier 2; verification artifact with the band property test, the non-subset
       rejection evidence and the mastery-seam contract test; `npm run epic:close -- --check --epic 35`
       clean. _Verify: 35-16._
 
@@ -742,19 +750,24 @@ null` in `packages/shared-types`); absent for `fast_casual` and `null` (includin
 Filled at 35-16 (`docs/epics/epic-35/verification-artifact-35-16.md`); measured on
 `epic-35-standard-hsk-loop`.
 
-| Gate   | Command                                           | Result                    |
-| ------ | ------------------------------------------------- | ------------------------- |
-| Tier 1 | `npm run format:check:changed`                    | pending — filled at 35-16 |
-| Tier 1 | `npm run lint`                                    | pending — filled at 35-16 |
-| Tier 1 | `npm run build`                                   | pending — filled at 35-16 |
-| Tier 1 | `npm test`                                        | pending — filled at 35-16 |
-| Tier 1 | `npm run check:commit-message`                    | pending — filled at 35-16 |
-| Tier 2 | `npm run test:full`                               | pending — filled at 35-16 |
-| Tier 2 | `npm run typecheck --workspace=@mandarin/backend` | pending — filled at 35-16 |
-| Tier 2 | `npm run check:module-boundaries`                 | pending — filled at 35-16 |
-| Tier 2 | Gate 12 — backend-audit                           | pending — filled at 35-16 |
-| Tier 2 | `npm run check:doc-links`                         | pending — filled at 35-16 |
-| Tier 2 | `npm run epic:close -- --check --epic 35`         | pending — filled at 35-16 |
+| Gate   | Command                                            | Result                                                                                                                                                                                                             |
+| ------ | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Tier 1 | `npm run format:check:changed`                     | PASS — every changed file formatted (per-story runs recorded in each story doc)                                                                                                                                    |
+| Tier 1 | `npm run lint`                                     | PASS — 0 errors, 30 pre-existing frontend warnings                                                                                                                                                                 |
+| Tier 1 | `npm run build`                                    | PASS — all workspaces build (shared-utils, backend `tsc` + openapi copy, frontend `tsc -b && vite build`)                                                                                                          |
+| Tier 1 | `npm test`                                         | superseded by `npm run test:full` (Gate 6); per-story changed-scope runs recorded in each story doc                                                                                                                |
+| Tier 1 | `npm run check:commit-message`                     | PASS — 17 commits over `main` (`b4dffa00`): 16 at the pre-close HEAD + the close commit; 0 findings, 2 warnings                                                                                                    |
+| Tier 2 | `npm run test:full`                                | PASS — re-measured at close: backend 187 files / 1962 tests; frontend 208 files / 1603 tests                                                                                                                       |
+| Tier 2 | `npm run typecheck --workspace=@mandarin/backend`  | PASS — `tsc --noEmit`, exit 0                                                                                                                                                                                      |
+| Tier 2 | `npm run check:module-boundaries`                  | PASS — boundaries clean; naming guard clean                                                                                                                                                                        |
+| Tier 2 | Gate 12 — backend-audit                            | PASS at close on the automated guards (docs-only close commit; no production code changed): OpenAPI parity + optional-auth coverage + additive-migration shape 5 files / 38 tests, `check:module-boundaries` clean |
+| Tier 2 | `npm run check:doc-links`                          | PASS — 127 current · 127 baseline · 0 new · 0 stale · 789 scanned · ok                                                                                                                                             |
+| Tier 2 | `npm run generate:system-map` → `check:system-map` | PASS — `docs/README.md` + `docs/coverage.md` regenerated; `apps/backend/docs/design.md` 22/22 modules (incl. `study`)                                                                                              |
+| Tier 2 | `npm run epic:close -- --check --epic 35`          | PASS — 1 epic folder in scope, 0 findings (no mandatory-field `TBD`, no unticked AC on a completed story)                                                                                                          |
+
+No shortfall: AC11 reached **148 HSK 1–2 grammar patterns exactly** (153 total authored — L1 60 ·
+L2 88 · L3 2 · L4 3), so the EXP-01 fallback was not invoked. Full evidence, residual risk and
+carry-forward: [verification-artifact-35-16.md](verification-artifact-35-16.md).
 
 ## Risks / builder notes
 

@@ -9,7 +9,7 @@ PinyinPal is an interactive web application designed to help new learners master
 - **Quiz System:** Daily review quizzes with spaced repetition algorithm for optimal retention.
 - **Progress Tracking:** Unified spaced repetition supporting both flashcard confidence ratings and quiz results.
 - **Gamification:** Study streak data model with a Progress page placeholder (no gamification API yet).
-- **Review System (SRS):** Spaced repetition with flip-card review for pinyin, tones, and character recognition.
+- **Review System (SRS):** Spaced repetition with flip-card review for pinyin, tones, radicals, character-radical and HSK 1–2 words; the Standard HSK surfaces carry the writing-subset line (100 characters, 80% recognition).
 - **Mnemonic Stories (AI-Generated):** AI-powered mnemonic stories to help remember character meanings and readings, with manual editing and 30-day cached generation.
 - **Audio & TTS Integration:** Robust service layer with Google Cloud TTS backend and browser TTS fallback for reliability.
 - **Multi-User Support:** Per-user progress tracking with database persistence and cross-device synchronization via backend API.
@@ -17,10 +17,10 @@ PinyinPal is an interactive web application designed to help new learners master
 - **Radicals:** Radical browser with detail cards and dual radical/phonetic trees.
 - **Phonetic Clusters:** DB-driven phonetic family browsing with HSK filtering.
 - **Graded Readers:** Passage browsing/reading, reading sessions, bookmarks, and in-text word lookup.
-- **Grammar Pattern Library:** DB-driven searchable reference of 21 KB-sourced grammar patterns with HSK/phase filtering, example-sentence TTS audio, and character cross-linking via the LexicalHub.
+- **Grammar Pattern Library:** DB-driven searchable reference of 153 authored grammar patterns (148 HSK 1–2) with HSK/phase filtering, example-sentence TTS audio, and character cross-linking via the LexicalHub.
 - **Word Hub:** Word detail panel with definitions, HSK level, and measure words (量词).
 - **Lexical Hub:** Entity overlay hosting character and word detail panels, openable from anywhere.
-- **Goal Router:** three-question track-selection wizard at `/learn/goal-router` that sets the learning track and weekly study-hour target; guests save the choice on the device with a sign-in handoff; the preview step shows an honest empty state until the loops expose preview samples.
+- **Goal Router:** three-question track-selection wizard at `/learn/goal-router` that sets the learning track and weekly study-hour target; guests save the choice on the device with a sign-in handoff; the preview step reads `GET /v1/goal-router/preview` and shows the real `standard_hsk` loop preview (the `fast_casual` slot shows an honest per-slot empty state until Epic 38).
 - **Unified Navigation & Account:** persistent collapsible sidebar Learn group, single top-bar user menu, and shareable search-param deep links.
 - **Performance-Optimized State:** Zustand stores with scoped selectors for shared UI state and feature session state (auth keeps a React Context).
 

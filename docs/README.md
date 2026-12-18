@@ -65,7 +65,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 - [Layer 2 · Planning — review · 33 leaves](#layer-2)
 - [Layer 3 · Architecture / Decisions — planned · 8 leaves](#layer-3)
 - [Layer 4 · Design System — review · 10 leaves](#layer-4)
-- [Layer 5 · Docs / Guides — review · 132 leaves](#layer-5)
+- [Layer 5 · Docs / Guides — review · 133 leaves](#layer-5)
 - [Layer 6 · Agentic System — review · 35 leaves](#layer-6)
 - [Layer 7 · Working / Evidence — active · 1 leaves](#layer-7)
 
@@ -184,7 +184,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 
 </details>
 
-<details id="layer-5"><summary>Layer 5 · Docs / Guides — review · 132 leaves</summary>
+<details id="layer-5"><summary>Layer 5 · Docs / Guides — review · 133 leaves</summary>
 
 #### Getting started
 
@@ -288,7 +288,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | TypeScript error handling best practices | **review** | [docs/knowledge-base/backend/typescript-error-handling.md](knowledge-base/backend/typescript-error-handling.md) |
 | How to verify a dataset claim against the corpus — measure before quoting a syllabus, prove coverage with a fail-verdict check, and prove the gate with a negative fixture | active | [docs/knowledge-base/data/hsk-dataset-verification.md](knowledge-base/data/hsk-dataset-verification.md) |
 | How one lexical item carries four independent skill schedules, one learner track, and a syllabus-selected count series | active | [docs/knowledge-base/data/lexical-mastery-spine.md](knowledge-base/data/lexical-mastery-spine.md) |
-| Shared data model across packages | **review** | [docs/knowledge-base/data/shared-data-model.md](knowledge-base/data/shared-data-model.md) |
+| Shared data model across packages | active | [docs/knowledge-base/data/shared-data-model.md](knowledge-base/data/shared-data-model.md) |
 | Discriminated union state machines with useReducer | **review** | [docs/knowledge-base/frontend/discriminated-union-state-machine.md](knowledge-base/frontend/discriminated-union-state-machine.md) |
 | Focus rings on controls whose input is visually hidden — :has(), the design-audit duplicate-utility rule, and forced-colors survival | **review** | [docs/knowledge-base/frontend/focus-ring-hidden-input.md](knowledge-base/frontend/focus-ring-hidden-input.md) |
 | Advanced React patterns | **review** | [docs/knowledge-base/frontend/frontend-advanced-patterns.md](knowledge-base/frontend/frontend-advanced-patterns.md) |
@@ -301,7 +301,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | URL search-param persistence rule | **review** | [docs/knowledge-base/frontend/frontend-url-search-params.md](knowledge-base/frontend/frontend-url-search-params.md) |
 | Hub entity-ID contract | **review** | [docs/knowledge-base/frontend/hub-entity-id-contract.md](knowledge-base/frontend/hub-entity-id-contract.md) |
 | Storybook MSW handler factories | **review** | [docs/knowledge-base/frontend/storybook-msw-handlers.md](knowledge-base/frontend/storybook-msw-handlers.md) |
-| Strategy pattern on the frontend | **review** | [docs/knowledge-base/frontend/strategy-pattern-frontend.md](knowledge-base/frontend/strategy-pattern-frontend.md) |
+| Strategy pattern on the frontend | active | [docs/knowledge-base/frontend/strategy-pattern-frontend.md](knowledge-base/frontend/strategy-pattern-frontend.md) |
 | IaC migration — Phase 1 deployment runbook | **review** | [docs/knowledge-base/infrastructure/iac-phase1-migration-runbook.md](knowledge-base/infrastructure/iac-phase1-migration-runbook.md) |
 | Infrastructure configuration management | **review** | [docs/knowledge-base/infrastructure/infra-configuration-management.md](knowledge-base/infrastructure/infra-configuration-management.md) |
 | Deployment & infrastructure | **review** | [docs/knowledge-base/infrastructure/infra-deployment.md](knowledge-base/infrastructure/infra-deployment.md) |
@@ -385,12 +385,13 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | Authentication feature — JWT-based login/register UI | **review** | [apps/frontend/src/features/auth/README.md](../apps/frontend/src/features/auth/README.md) |
 | Design spec for login/register pages and JWT token-based authentication UI | **review** | [apps/frontend/src/features/auth/docs/design.md](../apps/frontend/src/features/auth/docs/design.md) |
 | Design spec for the slide-up character detail hub (glyph, readings, radicals, mnemonics, common words) | **review** | [apps/frontend/src/features/character-hub/docs/design.md](../apps/frontend/src/features/character-hub/docs/design.md) |
-| Design spec for the Dashboard demo (overview) — guest + authenticated landing | **review** | [apps/frontend/src/features/dashboard/docs/design.md](../apps/frontend/src/features/dashboard/docs/design.md) |
+| Design spec for the Dashboard demo (overview) — guest + authenticated landing | active | [apps/frontend/src/features/dashboard/docs/design.md](../apps/frontend/src/features/dashboard/docs/design.md) |
 | Design doc for the Phase-1 foundations learning path — the Blueprint wizard plus the pinyin/tones/strokes/animations/pictographs reference index | **review** | [apps/frontend/src/features/foundations/docs/design.md](../apps/frontend/src/features/foundations/docs/design.md) |
-| Quiz feature design spec: layout, strategy architecture, components, tokens and visual acceptance | **review** | [apps/frontend/src/features/quiz/docs/design.md](../apps/frontend/src/features/quiz/docs/design.md) |
+| Design spec for the goal-router wizard at /learn/goal-router — four steps, shared decision matrix, guest local storage + sign-in handoff, read-only loop previews | active | [apps/frontend/src/features/goal-router/docs/design.md](../apps/frontend/src/features/goal-router/docs/design.md) |
+| Quiz feature design spec: layout, strategy architecture, components, tokens and visual acceptance | active | [apps/frontend/src/features/quiz/docs/design.md](../apps/frontend/src/features/quiz/docs/design.md) |
 | Design spec for the radicals browser, trees, and detail views (phase 2/3) | **review** | [apps/frontend/src/features/radicals/docs/design.md](../apps/frontend/src/features/radicals/docs/design.md) |
 | Design spec for graded readers — passage library, sentence-by-sentence reading, per-sentence audio, progress autosave | **review** | [apps/frontend/src/features/readers/docs/design.md](../apps/frontend/src/features/readers/docs/design.md) |
-| Design spec for strategy-pattern SRS review sessions — flip-card practice across content types | **review** | [apps/frontend/src/features/review/docs/design.md](../apps/frontend/src/features/review/docs/design.md) |
+| Design spec for strategy-pattern SRS review sessions — flip-card practice across content types | active | [apps/frontend/src/features/review/docs/design.md](../apps/frontend/src/features/review/docs/design.md) |
 
 #### Shared docs
 
@@ -476,10 +477,10 @@ Full-system documentation coverage per area. Detail + doc-debt queue live in the
 
 | Area | Documented | Partial | Undocumented | Active | Deep-link |
 | --- | --- | --- | --- | --- | --- |
-| A1 Frontend Features | 0 | 8 | 10 | 18 | [coverage.md](coverage.md#a1) |
+| A1 Frontend Features | 4 | 5 | 9 | 18 | [coverage.md](coverage.md#a1) |
 | A2 Frontend Pages | 21 | 0 | 0 | 21 | [coverage.md](coverage.md#a2) |
 | A3 Frontend Shared | 0 | 1 | 11 | 12 | [coverage.md](coverage.md#a3) |
-| A4 Backend Modules | 19 | 2 | 0 | 21 | [coverage.md](coverage.md#a4) |
+| A4 Backend Modules | 20 | 2 | 0 | 22 | [coverage.md](coverage.md#a4) |
 | A5 Backend Shared / Infra | 8 | 0 | 0 | 8 | [coverage.md](coverage.md#a5) |
 | A6 Packages | 0 | 0 | 3 | 3 | [coverage.md](coverage.md#a6) |
 | A7 Content / Data | 0 | 9 | 0 | 9 | [coverage.md](coverage.md#a7) |
@@ -492,12 +493,9 @@ Full-system documentation coverage per area. Detail + doc-debt queue live in the
 - ⚠️ shared/components/README.md lists 7 of 42 shared components — stale
 - ⚠️ A1 auth: review (2026-07-20 > 6 weeks)
 - ⚠️ A1 character-hub: review (2026-07-22 > 6 weeks)
-- ⚠️ A1 dashboard: review (2026-08-18 > 6 weeks)
 - ⚠️ A1 foundations: review (2026-10-30 > 6 weeks)
-- ⚠️ A1 quiz: review (2026-10-31 > 6 weeks)
 - ⚠️ A1 radicals: review (2026-07-08 > 6 weeks)
 - ⚠️ A1 readers: review (2026-10-29 > 6 weeks)
-- ⚠️ A1 review: review (2026-07-20 > 6 weeks)
 - ⚠️ A3 components: review (2026-08-18 > 6 weeks)
 - ⚠️ A8 terraform/: review (2026-09-04 > 6 weeks)
 - ⚠️ A8 .github/workflows/: review (2026-06-12 > 6 weeks)
@@ -509,5 +507,5 @@ Full-system documentation coverage per area. Detail + doc-debt queue live in the
 - ⚠️ A10 conventions/state-management: review (2026-06-03 > 6 weeks)
 - ⚠️ A10 dev-flow-visualization.html: review (2026-08-18 > 6 weeks)
 - ⚠️ A10 agentic layer: copilot-instructions.md `**Last updated:** 2026-11-04` > 6 weeks — layer-level review
-- ⚠️ features/README.md declares a docs/ per-feature convention; 10 feature(s) lack docs/design.md (chengyu, goal-router, grammar, lexical-hub, library, phonetic-clusters, progress, speaking, tone-gate, word-hub)
+- ⚠️ features/README.md declares a docs/ per-feature convention; 9 feature(s) lack docs/design.md (chengyu, grammar, lexical-hub, library, phonetic-clusters, progress, speaking, tone-gate, word-hub)
 <!-- /system-map:generated -->

@@ -2,7 +2,7 @@
 purpose: "Backend modulith architecture — modules, shared infrastructure, layer responsibilities"
 status: active
 last-verified: 2026-12-18
-covers: activity, ai, auth, characters, chengyu, foundations, goal-router, grammar, health, mnemonics, observability, phonetic-clusters, progression, quiz, radicals, readers, review, speech-scoring, audio, tone-gate, words
+covers: activity, ai, audio, auth, characters, chengyu, foundations, goal-router, grammar, health, mnemonics, observability, phonetic-clusters, progression, quiz, radicals, readers, review, speech-scoring, study, tone-gate, words
 type: architecture
 ---
 
@@ -39,7 +39,7 @@ src/
 │   ├── characters/               ← Read-only character detail, phonetic, homophones, search, frequency APIs
 │   ├── chengyu/                  ← Read-only idiom reference: search + detail (Prisma)
 │   ├── foundations/              ← Simple CRUD (pinyin, tones, strokes)
-│   ├── goal-router/              ← Goal-based track decision: validate + recompute + write via LearnerTrackService (30-3)
+│   ├── goal-router/              ← Goal-based track decision: validate + recompute + write via LearnerTrackService (30-3); public read-only GET /v1/goal-router/preview + deterministic standard_hsk LoopPreview provider (35-13)
 │   ├── grammar/                  ← Read-only grammar pattern reference: search + detail (Prisma)
 │   ├── health/                   ← Simple (health check)
 │   ├── mnemonics/                ← AI mnemonic generation (Gemini)
@@ -51,6 +51,7 @@ src/
 │   ├── readers/                  ← Graded readers: passages, sessions, bookmarks, audio
 │   ├── review/                   ← Clean Architecture (SRS review)
 │   ├── speech-scoring/           ← Scoring seam + fixture scorer (M1), idempotent ToneGateAttempt store, guest attempt budget, POST /v1/speaking/attempts (31-2..31-5)
+│   ├── study/                    ← Standard HSK study queue: guarded GET /v1/study/queue, band allocator + AC5 rebalancer, candidate pools (recognition reachability, writing subset, grammar order), PS-02 suppression, confusable interleaving, chunk frames (35-5..35-7)
 │   ├── tone-gate/                ← Shared Pinyin & tone gate: 20 inert drills + status read (29-1/29-4) + POST /v1/tone-gate/attempts orchestrator (31-4)
 │   ├── audio/                    ← Audio (TTS) capability: exists-or-synthesize, Redis path index → GCS → Google TTS
 │   └── words/                    ← Word + measure-word data APIs
