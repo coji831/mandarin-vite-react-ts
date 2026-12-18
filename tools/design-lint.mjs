@@ -7,7 +7,7 @@
  * enforces ZERO findings (errors + warnings + infos), because the upstream CLI
  * exits 0 on warnings — which would let a spec regression through silently.
  *
- * Canonical command (single source: .github/skills/quality-gates/SKILL.md,
+ * Canonical command (single source: .claude/skills/quality-gates/SKILL.md,
  * gate #8): `npm run design:lint`.
  *
  * Semantics (verified 2026-09-10 against @google/design.md v0.3.0):

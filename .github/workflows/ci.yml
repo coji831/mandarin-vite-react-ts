@@ -18,7 +18,7 @@
 #   • preview.yml             per-PR Neon branch + Railway vars + smoke
 #   • terraform-plan.yml      was already manual before today
 #
-# Wired (canonical table: .github/skills/quality-gates/SKILL.md):
+# Wired (canonical table: .claude/skills/quality-gates/SKILL.md):
 #   • Format           → npm run format:check  (gate #1, both)
 #   • Lint             → npm run lint          (gate #2, both)
 #   • Type-check       → npm run typecheck     (gate #10, backend full)

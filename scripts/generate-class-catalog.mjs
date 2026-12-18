@@ -102,7 +102,7 @@ const body = [
   "",
   `Classes found: **${total}** across ${sections.length} sheets.`,
   "",
-  "The rule it serves is in `.github/instructions/frontend-css-styling.instructions.md`: a value comes",
+  "The rule it serves is in `.claude/rules/frontend-css-styling.md`: a value comes",
   "from a token, and a repeated shape comes from one of these classes rather than a new block.",
   "",
 ];

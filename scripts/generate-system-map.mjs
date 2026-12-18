@@ -19,11 +19,11 @@
  * and the flags strip. `docs/branches/` was deleted — a stale `docs/branches/`
  * dir is caught by `runCheck` as a linkage note, never a hard fail.
  *
- * Agentic layer (A10): enumerated FROM DISK (`.github/instructions/` · `agents/` ·
+ * Agentic layer (A10): enumerated FROM DISK (`.claude/rules/` · `agents/` ·
  * `skills/`), each unit's purpose taken from the leaf's own front-matter
  * `description:`.
  * Freshness is layer-level via the `**Last updated:**` marker in
- * `.github/copilot-instructions.md`; per-file freshness applies only to
+ * `.claude/rules/agent-instructions.md`; per-file freshness applies only to
  * conventions (prose `**Last Updated:**`) and control-plane (native markers);
  * `decision-log.json` is exempt.
  *
@@ -51,7 +51,7 @@
  *     (`apps/backend/src/shared/docs/openapi.yaml` path keys)
  *   - area-index presence (knowledge-base/README.md, getting-started/README.md,
  *     templates/README.md, archive READMEs, …)
- *   - `.github/copilot-instructions.md`'s `**Last updated:**` — the layer-level
+ *   - `.claude/rules/agent-instructions.md`'s `**Last updated:**` — the layer-level
  *     freshness marker for the agentic layer
  *
  * Usage:
@@ -232,7 +232,7 @@ const LAYER_ORDER = [1, 2, 3, 4, 5, 6, 7];
 // Control-plane purposes (L6) — constant so the agentic branch never needs docs
 // front-matter on .github/ files. decision-log.json moved to the L3 tree leaf.
 const AGENTIC_PURPOSES = {
-  ".github/copilot-instructions.md":
+  ".claude/rules/agent-instructions.md":
     "Operational playbook for AI agents — quick start, architecture, rule index",
   "docs/guides/dev-flow-visualization.html":
     "Visualized dev flow — generation stages, verification, gates",
@@ -790,7 +790,7 @@ function collectTooling() {
     {
       unit: "scripts/",
       code: true,
-      docPath: ".github/skills/quality-gates/SKILL.md",
+      docPath: ".claude/skills/quality-gates/SKILL.md",
       docDisplay: "gate tables (quality-gates skills)",
       meta: null,
       klass: {
@@ -838,38 +838,33 @@ function collectAgentic() {
       area: "A10",
     });
 
-  // 1. Instructions (16) — every `/instructions/*.instructions.md` on disk.
+  // 1. Instructions (16) — every `.claude/rules/*.md` on disk except the always-on law.
   //    Purpose is the rule's own front-matter `description:`.
-  const instrOnDisk = listFiles(path.join(ROOT, ".github", "instructions"), (f) =>
-    f.endsWith(".instructions.md"),
-  ).map((f) => `.github/instructions/${f}`);
+  const instrOnDisk = listFiles(
+    path.join(ROOT, ".claude", "rules"),
+    (f) => f.endsWith(".md") && f !== "agent-instructions.md",
+  ).map((f) => `.claude/rules/${f}`);
   for (const rel of instrOnDisk) {
-    const slug = rel
-      .split("/")
-      .pop()
-      .replace(/\.instructions\.md$/, "");
+    const slug = rel.split("/").pop().replace(/\.md$/, "");
     const desc = readLeafMeta(rel)?.description;
     if (!desc) notes.push(`instructions/${slug}: no native description — using unit name`);
     push(`instructions/${slug}`, rel, "instructions", desc ?? `${slug} (no description)`);
   }
 
-  // 2. Review agents (9) — every `.github/agents/*.agent.md` on disk.
-  const agentsOnDisk = listFiles(path.join(ROOT, ".github", "agents"), (f) =>
-    f.endsWith(".agent.md"),
-  ).map((f) => `.github/agents/${f}`);
+  // 2. Review agents (9) — every `.claude/agents/*.md` on disk.
+  const agentsOnDisk = listFiles(path.join(ROOT, ".claude", "agents"), (f) =>
+    f.endsWith(".md"),
+  ).map((f) => `.claude/agents/${f}`);
   for (const rel of agentsOnDisk) {
-    const slug = rel
-      .split("/")
-      .pop()
-      .replace(/\.agent\.md$/, "");
+    const slug = rel.split("/").pop().replace(/\.md$/, "");
     const desc = readLeafMeta(rel)?.description;
     if (!desc) notes.push(`agents/${slug}: no native description — using unit name`);
     push(`agents/${slug}`, rel, "agents", desc ?? `${slug} (no description)`);
   }
 
-  // 3. Skills (15) — every `.github/skills/*/SKILL.md` on disk.
-  const skillsOnDisk = listDirs(path.join(ROOT, ".github", "skills")).map(
-    (n) => `.github/skills/${n}/SKILL.md`,
+  // 3. Skills (15) — every `.claude/skills/*/SKILL.md` on disk.
+  const skillsOnDisk = listDirs(path.join(ROOT, ".claude", "skills")).map(
+    (n) => `.claude/skills/${n}/SKILL.md`,
   );
   for (const rel of skillsOnDisk) {
     const slug = rel.split("/").slice(-2, -1)[0];
@@ -889,12 +884,12 @@ function collectAgentic() {
     );
   }
 
-  // 5. Control-plane (2): copilot-instructions.md · dev-flow-visualization.html.
+  // 5. Control-plane (2): agent-instructions.md · dev-flow-visualization.html.
   //    The gate table is no longer here: it lives in the quality-gates skills,
   //    which the skills scan above already enumerates. (decision-log.json moved
   //    to the L3 tree leaf.)
   const controlPlane = [
-    [".github/copilot-instructions.md", "copilot-instructions.md"],
+    [".claude/rules/agent-instructions.md", "agent-instructions.md"],
     ["docs/guides/dev-flow-visualization.html", "dev-flow-visualization.html"],
   ];
   for (const [rel, unit] of controlPlane)
@@ -1021,7 +1016,7 @@ function buildFlags(areas) {
   const markerDate = agentsMarker ? parseDate(agentsMarker) : null;
   if (markerDate && daysSince(markerDate) > STALE_DAYS) {
     flags.push(
-      `A10 agentic layer: copilot-instructions.md \`**Last updated:** ${agentsMarker}\` > 6 weeks — layer-level review`,
+      `A10 agentic layer: agent-instructions.md \`**Last updated:** ${agentsMarker}\` > 6 weeks — layer-level review`,
     );
   }
 
@@ -1592,7 +1587,7 @@ function renderTree(treeArg) {
  * or its marker is missing.
  */
 function readT0Marker() {
-  const abs = path.join(ROOT, ".github", "copilot-instructions.md");
+  const abs = path.join(ROOT, ".claude", "rules", "agent-instructions.md");
   if (!fs.existsSync(abs)) return null;
   const text = fs.readFileSync(abs, "utf-8");
   const m = text.match(/^\*\*Last updated:\*\*\s*([0-9]{4}-[0-9]{2}-[0-9]{2})/m);
@@ -1715,7 +1710,7 @@ function renderCoverageBlock(areas, flags) {
       rows.unshift([
         `**Agentic layer (instructions ${instrN} + agents ${agentN} + skills ${skillN})**`,
         "✅",
-        ".github/copilot-instructions.md",
+        ".claude/rules/agent-instructions.md",
         `**documented**${layerStale ? " ⚠️" : ""} layer-level: \`**Last updated:** ${layerMarker}\``,
         "—",
         "check:system-map",

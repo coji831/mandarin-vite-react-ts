@@ -350,7 +350,7 @@ For a worked example of a story-level PR description:
 - `docs/epics/epic-11/README.md`
 ```
 
-For the gate table and the close record, see `.github/skills/quality-gates/SKILL.md`.
+For the gate table and the close record, see `.claude/skills/quality-gates/SKILL.md`.
 
 ---
 

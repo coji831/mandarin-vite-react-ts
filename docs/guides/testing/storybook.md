@@ -8,7 +8,7 @@ type: guide
 
 # Storybook: run, view, verify
 
-The rule is in `.github/instructions/storybook-production-alignment.instructions.md` (stories are
+The rule is in `.claude/rules/storybook-production-alignment.md` (stories are
 component contracts, nothing else). This file is the mechanics.
 
 ## Storybook Quick Commands

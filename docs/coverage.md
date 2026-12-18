@@ -1,7 +1,7 @@
 
 
 <!-- coverage:generated -->
-<!-- generated 2026-12-18 by scripts/generate-system-map.mjs — DO NOT EDIT; run `npm run generate:system-map` -->
+<!-- generated 2026-12-19 by scripts/generate-system-map.mjs — DO NOT EDIT; run `npm run generate:system-map` -->
 
 # Coverage Ledger (generated)
 
@@ -193,40 +193,40 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 
 | Unit | Code | Doc | Status | Debt | Gate |
 | --- | --- | --- | --- | --- | --- |
-| **Agentic layer (instructions 16 + agents 9 + skills 8)** | ✅ | .github/copilot-instructions.md | **documented** ⚠️ layer-level: `**Last updated:** 2026-11-04` | — | check:system-map |
-| instructions/a11y-floor | ✅ | .github/instructions/a11y-floor.instructions.md | documented | — | check:system-map |
-| instructions/backend-error-messages | ✅ | .github/instructions/backend-error-messages.instructions.md | documented | — | check:system-map |
-| instructions/documentation-standards | ✅ | .github/instructions/documentation-standards.instructions.md | documented | — | check:system-map |
-| instructions/frontend-api-client | ✅ | .github/instructions/frontend-api-client.instructions.md | documented | — | check:system-map |
-| instructions/frontend-component-architecture | ✅ | .github/instructions/frontend-component-architecture.instructions.md | documented | — | check:system-map |
-| instructions/frontend-css-styling | ✅ | .github/instructions/frontend-css-styling.instructions.md | documented | — | check:system-map |
-| instructions/frontend-input-handling | ✅ | .github/instructions/frontend-input-handling.instructions.md | documented | — | check:system-map |
-| instructions/prisma-schema-changes | ✅ | .github/instructions/prisma-schema-changes.instructions.md | documented | — | check:system-map |
-| instructions/quiz-architecture | ✅ | .github/instructions/quiz-architecture.instructions.md | documented | — | check:system-map |
-| instructions/quiz-grading-normalization | ✅ | .github/instructions/quiz-grading-normalization.instructions.md | documented | — | check:system-map |
-| instructions/react-external-libs | ✅ | .github/instructions/react-external-libs.instructions.md | documented | — | check:system-map |
-| instructions/storybook-production-alignment | ✅ | .github/instructions/storybook-production-alignment.instructions.md | documented | — | check:system-map |
-| instructions/testing-standards | ✅ | .github/instructions/testing-standards.instructions.md | documented | — | check:system-map |
-| instructions/theme-delta | ✅ | .github/instructions/theme-delta.instructions.md | documented | — | check:system-map |
-| instructions/ui-composition | ✅ | .github/instructions/ui-composition.instructions.md | documented | — | check:system-map |
-| instructions/uiux-design-protocol | ✅ | .github/instructions/uiux-design-protocol.instructions.md | documented | — | check:system-map |
-| agents/architect | ✅ | .github/agents/architect.agent.md | documented | — | check:system-map |
-| agents/backend-engineer | ✅ | .github/agents/backend-engineer.agent.md | documented | — | check:system-map |
-| agents/code-reviewer | ✅ | .github/agents/code-reviewer.agent.md | documented | — | check:system-map |
-| agents/docs-writer | ✅ | .github/agents/docs-writer.agent.md | documented | — | check:system-map |
-| agents/frontend-engineer | ✅ | .github/agents/frontend-engineer.agent.md | documented | — | check:system-map |
-| agents/governor-v5 | ✅ | .github/agents/governor-v5.agent.md | documented | — | check:system-map |
-| agents/hermes | ✅ | .github/agents/hermes.agent.md | documented | — | check:system-map |
-| agents/investigator | ✅ | .github/agents/investigator.agent.md | documented | — | check:system-map |
-| agents/uiux-designer | ✅ | .github/agents/uiux-designer.agent.md | documented | — | check:system-map |
-| skills/add-a-gate | ✅ | .github/skills/add-a-gate/SKILL.md | documented | — | check:system-map |
-| skills/backend-audit | ✅ | .github/skills/backend-audit/SKILL.md | documented | — | check:system-map |
-| skills/epic-build | ✅ | .github/skills/epic-build/SKILL.md | documented | — | check:system-map |
-| skills/epic-close | ✅ | .github/skills/epic-close/SKILL.md | documented | — | check:system-map |
-| skills/epic-plan | ✅ | .github/skills/epic-plan/SKILL.md | documented | — | check:system-map |
-| skills/frontend-audit | ✅ | .github/skills/frontend-audit/SKILL.md | documented | — | check:system-map |
-| skills/quality-gates | ✅ | .github/skills/quality-gates/SKILL.md | documented | — | check:system-map |
-| skills/ship-pr | ✅ | .github/skills/ship-pr/SKILL.md | documented | — | check:system-map |
+| **Agentic layer (instructions 16 + agents 9 + skills 8)** | ✅ | .claude/rules/agent-instructions.md | **documented** ⚠️ layer-level: `**Last updated:** 2026-11-04` | — | check:system-map |
+| instructions/a11y-floor | ✅ | .claude/rules/a11y-floor.md | documented | — | check:system-map |
+| instructions/backend-error-messages | ✅ | .claude/rules/backend-error-messages.md | documented | — | check:system-map |
+| instructions/documentation-standards | ✅ | .claude/rules/documentation-standards.md | documented | — | check:system-map |
+| instructions/frontend-api-client | ✅ | .claude/rules/frontend-api-client.md | documented | — | check:system-map |
+| instructions/frontend-component-architecture | ✅ | .claude/rules/frontend-component-architecture.md | documented | — | check:system-map |
+| instructions/frontend-css-styling | ✅ | .claude/rules/frontend-css-styling.md | documented | — | check:system-map |
+| instructions/frontend-input-handling | ✅ | .claude/rules/frontend-input-handling.md | documented | — | check:system-map |
+| instructions/prisma-schema-changes | ✅ | .claude/rules/prisma-schema-changes.md | documented | — | check:system-map |
+| instructions/quiz-architecture | ✅ | .claude/rules/quiz-architecture.md | documented | — | check:system-map |
+| instructions/quiz-grading-normalization | ✅ | .claude/rules/quiz-grading-normalization.md | documented | — | check:system-map |
+| instructions/react-external-libs | ✅ | .claude/rules/react-external-libs.md | documented | — | check:system-map |
+| instructions/storybook-production-alignment | ✅ | .claude/rules/storybook-production-alignment.md | documented | — | check:system-map |
+| instructions/testing-standards | ✅ | .claude/rules/testing-standards.md | documented | — | check:system-map |
+| instructions/theme-delta | ✅ | .claude/rules/theme-delta.md | documented | — | check:system-map |
+| instructions/ui-composition | ✅ | .claude/rules/ui-composition.md | documented | — | check:system-map |
+| instructions/uiux-design-protocol | ✅ | .claude/rules/uiux-design-protocol.md | documented | — | check:system-map |
+| agents/architect | ✅ | .claude/agents/architect.md | documented | — | check:system-map |
+| agents/backend-engineer | ✅ | .claude/agents/backend-engineer.md | documented | — | check:system-map |
+| agents/code-reviewer | ✅ | .claude/agents/code-reviewer.md | documented | — | check:system-map |
+| agents/docs-writer | ✅ | .claude/agents/docs-writer.md | documented | — | check:system-map |
+| agents/frontend-engineer | ✅ | .claude/agents/frontend-engineer.md | documented | — | check:system-map |
+| agents/governor-v5 | ✅ | .claude/agents/governor-v5.md | documented | — | check:system-map |
+| agents/hermes | ✅ | .claude/agents/hermes.md | documented | — | check:system-map |
+| agents/investigator | ✅ | .claude/agents/investigator.md | documented | — | check:system-map |
+| agents/uiux-designer | ✅ | .claude/agents/uiux-designer.md | documented | — | check:system-map |
+| skills/add-a-gate | ✅ | .claude/skills/add-a-gate/SKILL.md | documented | — | check:system-map |
+| skills/backend-audit | ✅ | .claude/skills/backend-audit/SKILL.md | documented | — | check:system-map |
+| skills/epic-build | ✅ | .claude/skills/epic-build/SKILL.md | documented | — | check:system-map |
+| skills/epic-close | ✅ | .claude/skills/epic-close/SKILL.md | documented | — | check:system-map |
+| skills/epic-plan | ✅ | .claude/skills/epic-plan/SKILL.md | documented | — | check:system-map |
+| skills/frontend-audit | ✅ | .claude/skills/frontend-audit/SKILL.md | documented | — | check:system-map |
+| skills/quality-gates | ✅ | .claude/skills/quality-gates/SKILL.md | documented | — | check:system-map |
+| skills/ship-pr | ✅ | .claude/skills/ship-pr/SKILL.md | documented | — | check:system-map |
 | conventions/api-client | ✅ | docs/guides/conventions/api-client.md | **partial** ⚠️ review (last-verified 2026-08-07 > 6 weeks) | — | check:system-map |
 | conventions/backend | ✅ | docs/guides/conventions/backend.md | **partial** ⚠️ review (last-verified 2026-09-03 > 6 weeks) | — | check:system-map |
 | conventions/data-import-scripts | ✅ | docs/guides/conventions/data-import-scripts.md | **partial** ⚠️ review (last-verified 2026-07-24 > 6 weeks) | — | check:system-map |
@@ -235,7 +235,7 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 | conventions/naming-standards | ✅ | docs/guides/conventions/naming-standards.md | **partial** ⚠️ review (last-verified 2026-06-08 > 6 weeks) | — | check:system-map |
 | conventions/security | ✅ | docs/guides/conventions/security.md | **partial** ⚠️ review (last-verified 2026-06-07 > 6 weeks) | — | check:system-map |
 | conventions/state-management | ✅ | docs/guides/conventions/state-management.md | **partial** ⚠️ review (last-verified 2026-06-03 > 6 weeks) | — | check:system-map |
-| copilot-instructions.md | ✅ | .github/copilot-instructions.md | documented | — | check:system-map |
+| agent-instructions.md | ✅ | .claude/rules/agent-instructions.md | documented | — | check:system-map |
 | dev-flow-visualization.html | ✅ | docs/guides/dev-flow-visualization.html | **partial** ⚠️ review (last-verified 2026-08-18 > 6 weeks) | — | check:system-map |
 
 ## Doc-Debt Queue
@@ -316,6 +316,6 @@ Priority: (1) shipped + `undocumented` → (2) `partial` with declared gaps → 
 - ⚠️ A10 conventions/security: review (2026-06-07 > 6 weeks)
 - ⚠️ A10 conventions/state-management: review (2026-06-03 > 6 weeks)
 - ⚠️ A10 dev-flow-visualization.html: review (2026-08-18 > 6 weeks)
-- ⚠️ A10 agentic layer: copilot-instructions.md `**Last updated:** 2026-11-04` > 6 weeks — layer-level review
+- ⚠️ A10 agentic layer: agent-instructions.md `**Last updated:** 2026-11-04` > 6 weeks — layer-level review
 - ⚠️ features/README.md declares a docs/ per-feature convention; 9 feature(s) lack docs/design.md (chengyu, grammar, lexical-hub, library, phonetic-clusters, progress, speaking, tone-gate, word-hub)
 <!-- /coverage:generated -->

@@ -1,25 +1,25 @@
 {
   "mcpServers": {
-    "Chrome DevTools MCP": {
-      "type": "local",
+    "chrome-devtools": {
+      "type": "stdio",
       "command": "npx",
       "args": ["-y", "chrome-devtools-mcp"],
       "tools": ["*"]
     },
     "codegraph": {
-      "type": "local",
+      "type": "stdio",
       "command": "codegraph",
       "args": ["serve", "--mcp"],
       "tools": ["*"]
     },
     "fetch": {
-      "type": "local",
+      "type": "stdio",
       "command": "npx",
       "args": ["-y", "mcp-fetch-server"],
       "tools": ["*"]
     },
     "github": {
-      "type": "local",
+      "type": "stdio",
       "command": "npx",
       "args": ["-y", "@modelcontextprotocol/server-github"],
       "tools": ["*"],
@@ -28,19 +28,19 @@
       }
     },
     "playwright": {
-      "type": "local",
+      "type": "stdio",
       "command": "npx",
       "args": ["@playwright/mcp@latest"],
       "tools": ["*"]
     },
     "puppeteer": {
-      "type": "local",
+      "type": "stdio",
       "command": "npx",
       "args": ["-y", "@modelcontextprotocol/server-puppeteer"],
       "tools": ["*"]
     },
     "spine": {
-      "type": "local",
+      "type": "stdio",
       "command": "C:\\Users\\Hiep\\AppData\\Local\\nodejs-24.22.0\\node-v24.22.0-win-x64\\node.exe",
       "args": ["C:\\CodeProjects\\Personal\\spine\\packages\\mcp\\dist\\cli.js"],
       "tools": ["*"]

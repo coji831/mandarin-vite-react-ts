@@ -13,7 +13,7 @@ add the class to its sheet and re-run. `npm run check:class-catalog` fails when 
 
 Classes found: **160** across 3 sheets.
 
-The rule it serves is in `.github/instructions/frontend-css-styling.instructions.md`: a value comes
+The rule it serves is in `.claude/rules/frontend-css-styling.md`: a value comes
 from a token, and a repeated shape comes from one of these classes rather than a new block.
 
 ## globals.css

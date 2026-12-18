@@ -215,7 +215,7 @@ See [Infrastructure Setup Guide](../operations/infrastructure.md) for complete w
 
 For standardized AI workflow steps, automation protocol, and structured prompt format, see:
 
-- **Primary**: `.github/copilot-instructions.md` (always loaded) for the binding rules and the routing
+- **Primary**: `.claude/rules/agent-instructions.md` (always loaded) for the binding rules and the routing
   table, then the `epic-plan`, `epic-build`, `epic-close` and `ship-pr` skills for the lifecycle steps
   and the `quality-gates` skill for the canonical gate table
 - **Prompt Catalog**: `docs/automation/structured-ai-prompts.md` for detailed prompt examples

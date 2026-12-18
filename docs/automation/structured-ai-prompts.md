@@ -101,7 +101,7 @@ Always reference relevant guides and templates in your prompts:
 2. For implementation docs: `docs/templates/epic-implementation-template.md` / `story-implementation-template.md`
 3. For code conventions: `docs/guides/conventions/backend.md`
 4. For SOLID principles: `docs/knowledge-base/practices/solid-principles.md`
-5. For workflow guidance: `.github/copilot-instructions.md`
+5. For workflow guidance: `.claude/rules/agent-instructions.md`
 
 ## Epic Workflow Prompts
 
@@ -174,7 +174,7 @@ Ready-to-use structured prompts for full epic/story workflows. Each prompt refer
 [TASK]: Start workflow for epic and proceed step-by-step
 [CONTEXT]: docs/business-requirements/epic-8-example-new-feature/
 [PARAMETERS]:
-  - Follow .github/copilot-instructions.md → Story-Level Development Workflow
+  - Follow .claude/rules/agent-instructions.md → Story-Level Development Workflow
   - At each step: create/validate docs, implement code, run tests, prepare PR drafts
   - Stop and report if a required artifact or decision is missing
 [OUTPUT]: Action log of steps taken, files created/updated, diffs for code changes, and any blockers or decisions

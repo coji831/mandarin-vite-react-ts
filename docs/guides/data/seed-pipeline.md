@@ -405,5 +405,5 @@ Story 29.1 — opt-in with `RUN_DB_WRITE_TESTS=1`; second sync inserts 0,
 - Prisma schema: `apps/backend/prisma/schema.prisma`
 - Content inventory: `content/manifest.json` (authoring metadata only)
 - Architecture overview: `docs/architecture.md` → _Content Data Flow_
-- Migration safety: `.github/instructions/prisma-schema-changes.instructions.md`
+- Migration safety: `.claude/rules/prisma-schema-changes.md`
 - DB verification practice: [Neon Dev-Branch DB Verification](../../knowledge-base/backend/neon-dev-db-verification.md)

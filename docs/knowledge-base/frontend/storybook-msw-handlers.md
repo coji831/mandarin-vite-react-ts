@@ -165,7 +165,7 @@ The `treeModeBeforeEach` helper guarantees each story renders its intended tree 
 
 - [Storybook Story Tests via `@storybook/addon-vitest`](../testing/storybook-addon-vitest.md) —
   how these handlers feed headless story tests.
-- `.github/instructions/storybook-production-alignment.instructions.md` — the operative
+- `.claude/rules/storybook-production-alignment.md` — the operative
   container-as-story-target + state-parity rules.
 - `apps/frontend/.storybook/msw-handlers.ts`,
   `apps/frontend/src/pages/learn/radicals/RadicalsPageFull.stories.tsx`.

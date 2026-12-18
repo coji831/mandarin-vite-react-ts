@@ -132,11 +132,11 @@ Every structured prompt follows five sections:
 
 ## Prompt Anti-Patterns
 
-| Anti-Pattern                     | Why It Fails                                   | Fix                                                    |
-| -------------------------------- | ---------------------------------------------- | ------------------------------------------------------ |
-| Vague task: "Fix the UI"         | No scope — agent doesn't know what's broken    | "Fix the missing loading state in `<Component>`"       |
-| Missing context: no file paths   | Agent searches or guesses → wrong file         | Always include absolute or project-relative paths      |
-| No output format                 | Agent returns random format → needs rework     | "Return a numbered list" or "Update the file in-place" |
-| Multiple tasks in one prompt     | Agent picks one, ignores others                | Split into separate prompts per task                   |
-| No constraints                   | Agent over-engineers or changes unrelated code | "No architectural changes" / "CSS variables only"      |
-| Assuming agent knows conventions | Agent uses wrong patterns                      | Reference `.github/copilot-instructions.md` explicitly |
+| Anti-Pattern                     | Why It Fails                                   | Fix                                                        |
+| -------------------------------- | ---------------------------------------------- | ---------------------------------------------------------- |
+| Vague task: "Fix the UI"         | No scope — agent doesn't know what's broken    | "Fix the missing loading state in `<Component>`"           |
+| Missing context: no file paths   | Agent searches or guesses → wrong file         | Always include absolute or project-relative paths          |
+| No output format                 | Agent returns random format → needs rework     | "Return a numbered list" or "Update the file in-place"     |
+| Multiple tasks in one prompt     | Agent picks one, ignores others                | Split into separate prompts per task                       |
+| No constraints                   | Agent over-engineers or changes unrelated code | "No architectural changes" / "CSS variables only"          |
+| Assuming agent knows conventions | Agent uses wrong patterns                      | Reference `.claude/rules/agent-instructions.md` explicitly |
