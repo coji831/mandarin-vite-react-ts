@@ -36,6 +36,7 @@ type: guide
 | `HEALTH_PROBE_EXTERNAL`           | `true`                                             | `"false"` makes external health probes return `false` without calling the vendor                                   |
 | `METRICS_TOKEN`                   | _(none)_                                           | Bearer token for `GET /api/v1/metrics` and `GET /api/v1/ai/cost`; unset/empty → 404 (no default secret)            |
 | `AI_COST_ALERT_INTERVAL_MS`       | `300000`                                           | AI-cost alert evaluator tick (ms, clamped ≥ `60000`; Story 34-10)                                                  |
+| `AI_CALL_RETENTION_INTERVAL_MS`   | `86400000`                                         | `AICallLog` retention timer tick (ms, clamped ≥ `60000`; Story 34-11)                                              |
 | `ALERT_EVAL_INTERVAL_MS`          | `60000`                                            | Alert evaluator tick (ms, 1000–3600000)                                                                            |
 | `ALERT_ERROR_RATE_THRESHOLD`      | `0.05`                                             | 5xx fraction over the window that fires `error_rate` ((0, 1])                                                      |
 | `ALERT_ERROR_RATE_WINDOW_SECONDS` | `300`                                              | `error_rate` window (seconds, 60–900)                                                                              |

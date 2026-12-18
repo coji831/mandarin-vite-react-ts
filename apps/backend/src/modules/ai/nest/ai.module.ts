@@ -25,6 +25,7 @@ import { AiBreakerService } from "../services/ai-breaker.service.js";
 import { RagMetricsService } from "../services/rag-metrics.service.js";
 import { AICostAlertService } from "../services/ai-cost-alert.service.js";
 import { AICostService } from "../services/ai-cost.service.js";
+import { AICallRetentionService } from "../services/ai-call-retention.service.js";
 import { AICostNestController } from "./ai-cost-nest.controller.js";
 import {
   MetricsTokenGuard,
@@ -137,6 +138,12 @@ import type { IAIQuota } from "@mandarin/shared-types";
       ],
     },
     {
+      provide: AICallRetentionService,
+      useFactory: (repository: AICallLogRepository, flags: FeatureFlagStore) =>
+        new AICallRetentionService({ repository, flags }),
+      inject: [AICallLogRepository, FeatureFlagStore],
+    },
+    {
       provide: METRICS_TOKEN_CONFIG,
       useFactory: (): MetricsTokenConfig => ({
         metricsToken: config.observability.metricsToken,
@@ -157,6 +164,7 @@ import type { IAIQuota } from "@mandarin/shared-types";
     RagMetricsService,
     AICostAlertService,
     AICostService,
+    AICallRetentionService,
   ],
 })
 export class AiModule {}

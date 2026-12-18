@@ -12,7 +12,11 @@
  */
 
 import { prisma } from "../../../shared/infrastructure/database/client.js";
-import { partitionNameFor } from "../partition-naming.js";
+import {
+  AI_CALL_LOG_PARTITION_NAME_PATTERN,
+  assertValidAICallLogPartitionName,
+  partitionNameFor,
+} from "../partition-naming.js";
 import type {
   AICallLogHandle,
   AICallLogInsert,
@@ -223,5 +227,64 @@ export class AICallLogRepository {
       schemaValidCount: toCount(row.schemaValidCount),
       latencyMsSum: toCount(row.latencyMsSum),
     }));
+  }
+
+  /**
+   * List the child partitions of `"AICallLog"` whose names match
+   * `AICallLog_YYYY_MM`, sorted by month start ascending (Story 34-11,
+   * mirroring Epic 32's `ActivityEventRepository.listMonthPartitions`).
+   * Non-matching relations are ignored.
+   */
+  async listMonthPartitions(): Promise<Array<{ name: string; monthStart: Date }>> {
+    const rows = await prisma.$queryRawUnsafe<Array<{ name?: unknown }>>(
+      `SELECT child.relname AS name
+       FROM pg_inherits
+       JOIN pg_class parent ON parent.oid = pg_inherits.inhparent
+       JOIN pg_class child ON child.oid = pg_inherits.inhrelid
+       JOIN pg_namespace ns ON ns.oid = parent.relnamespace
+       WHERE parent.relname = '${AI_CALL_LOG_TABLE}'
+         AND ns.nspname = current_schema()
+         AND child.relispartition = true`,
+    );
+
+    const partitions: Array<{ name: string; monthStart: Date }> = [];
+    for (const row of rows ?? []) {
+      const name = typeof row?.name === "string" ? row.name : "";
+      const match = AI_CALL_LOG_PARTITION_NAME_PATTERN.exec(name);
+      if (!match) continue;
+      const year = Number.parseInt(match[1], 10);
+      const month = Number.parseInt(match[2], 10);
+      if (year < 1 || year > 9999 || month < 1 || month > 12) continue;
+      partitions.push({ name, monthStart: new Date(Date.UTC(year, month - 1, 1)) });
+    }
+    return partitions.sort((a, b) => a.monthStart.getTime() - b.monthStart.getTime());
+  }
+
+  /**
+   * Scrub the free-text payload tier for a whole UTC month range:
+   * `promptText`/`responseText` → NULL and `payloadScrubbed = true` for rows
+   * not yet scrubbed (idempotent). Returns the affected row count.
+   */
+  async scrubPayload(from: Date, to: Date): Promise<number> {
+    assertValidDate(from, "Failed to scrub AICallLog payload: invalid from");
+    assertValidDate(to, "Failed to scrub AICallLog payload: invalid to");
+
+    const affected = await prisma.$executeRawUnsafe(
+      `UPDATE "${AI_CALL_LOG_TABLE}" ` +
+        `SET "promptText" = NULL, "responseText" = NULL, "payloadScrubbed" = true ` +
+        `WHERE "createdAt" >= $1 AND "createdAt" < $2 AND "payloadScrubbed" = false`,
+      from,
+      to,
+    );
+    return typeof affected === "number" ? affected : Number(affected);
+  }
+
+  /**
+   * Drop one validated monthly partition (idempotent). The identifier must
+   * match `^AICallLog_(\d{4})_(\d{2})$` with a valid month before any DDL.
+   */
+  async dropPartition(name: string): Promise<void> {
+    assertValidAICallLogPartitionName(name);
+    await prisma.$executeRawUnsafe(`DROP TABLE IF EXISTS "${name}"`);
   }
 }

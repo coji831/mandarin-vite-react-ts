@@ -324,3 +324,79 @@ describe("AICallLogRepository.aggregateBySurface (Story 34-10)", () => {
     expect(mocks.queryRawUnsafe).not.toHaveBeenCalled();
   });
 });
+
+describe("AICallLogRepository retention helpers (Story 34-11)", () => {
+  let repository: AICallLogRepository;
+
+  beforeEach(() => {
+    mocks.executeRawUnsafe.mockReset().mockResolvedValue(0);
+    mocks.queryRawUnsafe.mockReset().mockResolvedValue([]);
+    repository = new AICallLogRepository();
+  });
+
+  it("lists only AICallLog_YYYY_MM child partitions parsed to UTC month starts", async () => {
+    mocks.queryRawUnsafe.mockResolvedValue([
+      { name: "AICallLog_2027_01" },
+      { name: "AICallLog_2026_12" },
+      { name: "AICallLog_other" },
+      { name: "AICallLog_2026_13" },
+      { name: "AICallLog_2026_12_extra" },
+      {},
+    ]);
+
+    const partitions = await repository.listMonthPartitions();
+
+    expect(partitions).toEqual([
+      { name: "AICallLog_2026_12", monthStart: new Date("2026-12-01T00:00:00.000Z") },
+      { name: "AICallLog_2027_01", monthStart: new Date("2027-01-01T00:00:00.000Z") },
+    ]);
+    const sql = mocks.queryRawUnsafe.mock.calls[0][0] as string;
+    expect(sql).toContain("FROM pg_inherits");
+    expect(sql).toContain("JOIN pg_class parent ON parent.oid = pg_inherits.inhparent");
+    expect(sql).toContain("JOIN pg_class child ON child.oid = pg_inherits.inhrelid");
+    expect(sql).toContain("parent.relname = 'AICallLog'");
+    expect(sql).toContain("child.relispartition = true");
+  });
+
+  it("scrubPayload emits the exact idempotent UPDATE with bound month bounds", async () => {
+    mocks.executeRawUnsafe.mockResolvedValue(7);
+    const from = new Date("2026-05-01T00:00:00.000Z");
+    const to = new Date("2026-06-01T00:00:00.000Z");
+
+    const affected = await repository.scrubPayload(from, to);
+
+    expect(affected).toBe(7);
+    expect(mocks.executeRawUnsafe).toHaveBeenCalledWith(
+      'UPDATE "AICallLog" SET "promptText" = NULL, "responseText" = NULL, "payloadScrubbed" = true ' +
+        'WHERE "createdAt" >= $1 AND "createdAt" < $2 AND "payloadScrubbed" = false',
+      from,
+      to,
+    );
+  });
+
+  it("scrubPayload rejects invalid bounds without issuing SQL", async () => {
+    await expect(
+      repository.scrubPayload(new Date("invalid"), new Date("2026-06-01T00:00:00.000Z")),
+    ).rejects.toThrow(/Failed to scrub AICallLog payload/);
+    expect(mocks.executeRawUnsafe).not.toHaveBeenCalled();
+  });
+
+  it("dropPartition drops only a regex-validated partition name", async () => {
+    await repository.dropPartition("AICallLog_2026_12");
+    expect(mocks.executeRawUnsafe).toHaveBeenCalledWith('DROP TABLE IF EXISTS "AICallLog_2026_12"');
+
+    mocks.executeRawUnsafe.mockClear();
+    for (const invalid of [
+      'AICallLog_2026_12"; DROP TABLE "AICallLog',
+      "AICallLog_2026_13",
+      "AICallLog_2026_1",
+      "ActivityEvent_2026_12",
+      "AiCallLog_2026_12",
+    ]) {
+      await expect(repository.dropPartition(invalid)).rejects.toThrow(
+        /Failed to use AICallLog partition/,
+      );
+    }
+    expect(mocks.executeRawUnsafe).not.toHaveBeenCalled();
+  });
+});
