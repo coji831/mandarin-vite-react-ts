@@ -30,6 +30,7 @@ export declare const ROUTE_PATTERNS: {
   readonly reviewItems: string;
   readonly reviewResult: string;
   readonly reviewDueCount: string;
+  readonly studyQueue: string;
   readonly radicals: string;
   readonly radicalsById: (radicalId: string) => string;
   readonly radicalsByCharacter: (glyph: string) => string;
@@ -42,6 +43,7 @@ export declare const ROUTE_PATTERNS: {
   readonly toneGateAttempts: string;
   readonly speakingAttempts: string;
   readonly goalRouterDecisions: string;
+  readonly goalRouterPreview: string;
   readonly charactersByGlyph: (glyph: string) => string;
   readonly wordsByGlyph: (glyph: string) => string;
   readonly wordsMeasureWords: (wordId: string) => string;
@@ -199,6 +201,51 @@ export declare const SKILL_DIMENSIONS: {
 export declare const SKILL_DIMENSION_VALUES: readonly string[];
 export declare const SRS_ITEM_TYPES: readonly string[];
 export declare function isSkillDimension(value: unknown): boolean;
+
+// Review item-type aliases (Epic 35 / Story 35-1)
+export declare const REVIEW_ITEM_TYPE_ALIASES: Readonly<Record<string, string>>;
+export declare function normalizeReviewItemType(value: unknown): string | null;
+
+// Mastery seam contract (Epic 35 / Story 35-1)
+export declare const MASTERY_THRESHOLDS: {
+  readonly audio_spoken: {
+    readonly minStabilityDays: 21;
+    readonly minSuccessfulProductions: 3;
+    readonly minSessions: 2;
+  };
+};
+export interface MasteryEvidence {
+  skillDimension?: string | null;
+  stabilityDays?: number | null;
+  productionSuccessCount?: number;
+  productionSessionCount?: number;
+}
+export declare function isMastered(evidence: MasteryEvidence | null | undefined): boolean;
+export interface StudiedRow {
+  itemType: string;
+  itemId: string;
+  skillDimension?: string | null;
+  studyCount: number;
+  stabilityDays?: number | null;
+  productionSuccessCount?: number;
+  productionSessionCount?: number;
+}
+export declare function getStudiedSet(
+  rows: readonly StudiedRow[],
+  query?: { skillDimension?: string; masteredOnly?: boolean },
+): ReadonlySet<string>;
+
+// Study band contract (Epic 35 / Story 35-1)
+export declare const STUDY_SKILL_MODES: {
+  readonly LISTENING_SPEAKING: "listening_speaking";
+  readonly READING_RECOGNITION: "reading_recognition";
+  readonly WRITING: "writing";
+};
+export declare const STUDY_SKILL_MODE_VALUES: readonly string[];
+export declare const STUDY_BAND_BOUNDS: Record<
+  "listening_speaking" | "reading_recognition" | "writing",
+  { readonly min: number; readonly max: number }
+>;
 
 // Learning tracks (Epic 27)
 export declare const LEARNING_TRACKS: {
