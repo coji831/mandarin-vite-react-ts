@@ -1,6 +1,11 @@
 ---
 description: "Use when writing or updating a doc under docs/. Covers the leaf front-matter contract, template compliance, and the doc-to-code truth-check."
-applyTo: "docs/**/*.md, docs/**/*.html, apps/frontend/src/features/**/docs/**/*.md, apps/backend/src/modules/**/docs/**/*.md, apps/backend/docs/**/*.md"
+paths:
+  - "docs/**/*.md"
+  - "docs/**/*.html"
+  - "apps/frontend/src/features/**/docs/**/*.md"
+  - "apps/backend/src/modules/**/docs/**/*.md"
+  - "apps/backend/docs/**/*.md"
 ---
 
 # Documentation standards

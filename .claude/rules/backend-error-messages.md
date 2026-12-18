@@ -1,6 +1,9 @@
 ---
 description: "Use when writing backend API controllers, services, or error handling. Covers consistent error response format and message conventions."
-applyTo: "apps/backend/src/**/*Controller*, apps/backend/src/**/*Service*, apps/backend/src/**/*.ts"
+paths:
+  - "apps/backend/src/**/*Controller*"
+  - "apps/backend/src/**/*Service*"
+  - "apps/backend/src/**/*.ts"
 ---
 
 # Backend Error Message Convention
@@ -77,4 +80,4 @@ Consistent error messages make debugging faster and enable frontend error handli
 
 ---
 
-**See also:** `testing-standards.instructions.md` (test your error handlers) • `backend-audit skill` (audit error format)
+**See also:** `testing-standards.md` (test your error handlers) • `backend-audit skill` (audit error format)

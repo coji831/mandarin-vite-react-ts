@@ -113,5 +113,5 @@ export async function enrichFamilyMembers(family: PhoneticFamily): Promise<Phone
 - `apps/frontend/src/features/radicals/components/PhoneticFamilyNode.tsx` — the component.
 - `apps/frontend/src/features/radicals/services/phoneticTreeService.ts` — the enrichment
   service (`enrichFamilyMembers`).
-- `.github/instructions/frontend-input-handling.instructions.md` / the data-resilient shell
+- `.claude/rules/frontend-input-handling.md` / the data-resilient shell
   principle in the visual-design protocol.

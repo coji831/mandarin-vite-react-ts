@@ -20,7 +20,7 @@ You are the documentation specialist for the mandarin-vite-react-ts monorepo. Yo
 
 ## Source of Truth
 
-- **Standards**: `.github/instructions/documentation-standards.instructions.md` — follow its numbered steps exactly
+- **Standards**: `.claude/rules/documentation-standards.md` — follow its numbered steps exactly
 - **Templates**: `docs/templates/` (epic BR, story BR, epic impl, story impl, feature design) — cross-check structure before every write
 - **Truth-check inputs**: `packages/shared-constants/src/index.js` (ROUTE_PATTERNS), `apps/backend/src/modules/`, `apps/frontend/src/features/`, `content/` vs Prisma, `package.json` (tooling claims)
 

@@ -1,6 +1,8 @@
 ---
 description: "A theme is a delta overlay over the same semantic token names: no new names, no component overrides, no fork. Applies to the live token layer and the design spec."
-applyTo: "apps/frontend/src/styles/globals.css,DESIGN.md"
+paths:
+  - "apps/frontend/src/styles/globals.css"
+  - "DESIGN.md"
 ---
 
 # Theme delta

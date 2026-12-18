@@ -2,7 +2,7 @@
  * CharacterStrokePlayer stories
  *
  * Renders the REAL CharacterStrokePlayer. hanzi-writer is a DOM-manipulating
- * library, so per .github/instructions/react-external-libs.instructions.md the
+ * library, so per .claude/rules/react-external-libs.md the
  * component owns the canvas ref and cleanup; stories only control the data it
  * loads. The hanzi-writer-data CDN fetch is intercepted via MSW:
  *   - Default: valid stroke data → rendered/interactive canvas

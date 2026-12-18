@@ -15,7 +15,7 @@ user-invocable: true
 
 ## Always Check (in order of priority)
 
-1. **Error message format** — do all controller error responses follow `"Failed to {action} {resource}"` pattern? Check `backend-error-messages.instructions.md` for details.
+1. **Error message format** — do all controller error responses follow `"Failed to {action} {resource}"` pattern? Check `backend-error-messages.md` for details.
 
 2. **Architecture boundaries** — any service importing from another service's internals? Any controller bypassing the service layer to call repositories directly?
 
@@ -23,7 +23,7 @@ user-invocable: true
 
 4. **DI compliance** — all service dependencies injected via constructor/factory. No internal instantiation (e.g., `new Service()` inside another service).
 
-5. **Prisma safety** — any schema changes that could drop data? Migrations reviewed before applying? Never drop columns — use `@map` or additive migrations. See `prisma-schema-changes.instructions.md`.
+5. **Prisma safety** — any schema changes that could drop data? Migrations reviewed before applying? Never drop columns — use `@map` or additive migrations. See `prisma-schema-changes.md`.
 
 6. **Test coverage** — new/modified business logic has corresponding unit tests (mocked deps) or integration tests (test DB). Coverage target >80% for business logic.
 

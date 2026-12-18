@@ -1,6 +1,7 @@
 ---
 description: "UIUX mandate and the design-system contract for any UI work: spine first, compose from the registry, every state designed. Read before writing UI code."
-applyTo: "apps/frontend/src/**/*.tsx"
+paths:
+  - "apps/frontend/src/**/*.tsx"
 ---
 
 # UIUX protocol

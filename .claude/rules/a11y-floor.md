@@ -1,6 +1,7 @@
 ---
 description: "The WCAG 2.2 floors every component and page must clear, and the one rule each floor implies. Applies to every file."
-applyTo: "**"
+paths:
+  - "**"
 ---
 
 # Accessibility floor

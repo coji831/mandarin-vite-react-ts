@@ -79,7 +79,7 @@ const CLASSES = [
   {
     name: "rule-surface",
     why: "the rule surface has its own byte ratchet and a parity gate over it",
-    match: (f) => f.startsWith(".github/") || f.startsWith(".solar/"),
+    match: (f) => f.startsWith(".github/") || f.startsWith(".claude/") || f.startsWith(".solar/"),
     gates: ["check:load", "check:solar-parity"],
   },
   {

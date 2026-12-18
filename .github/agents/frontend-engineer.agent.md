@@ -35,13 +35,13 @@ Use existing `globals.css` classNames before writing custom CSS. Refer to `DESIG
 
 ## Approach — Step 2: Code Conversion (consume the Step 1 design)
 
-Your design input is the **UIUX Designer's approved Step 1 handoff** — Storybook stories + design spec + screenshots, after the User Preview Gate. You convert that approved design to code. If no designer handoff exists (quick fix, or working solo), run Step 1 yourself per `uiux-design-protocol.instructions.md` — but design is the UIUX Designer's domain whenever that agent is available.
+Your design input is the **UIUX Designer's approved Step 1 handoff** — Storybook stories + design spec + screenshots, after the User Preview Gate. You convert that approved design to code. If no designer handoff exists (quick fix, or working solo), run Step 1 yourself per `uiux-design-protocol.md` — but design is the UIUX Designer's domain whenever that agent is available.
 
 ### Step 2 steps
 
 1. **Read the approved handoff** — the design spec (archetype + composition map) + the approved Storybook stories; confirm the User Preview Gate passed.
 2. **Connect logic** — add hooks, state (reducer/context/Zustand), API service layer; wire real data to the approved visual shell; keep loading/error/empty transitions matching the approved states.
-3. **Update stories** — ensure the Storybook stories still render correctly with real data flow (story↔production parity per `storybook-production-alignment.instructions.md`).
+3. **Update stories** — ensure the Storybook stories still render correctly with real data flow (story↔production parity per `storybook-production-alignment.md`).
 4. **Test** — write/update unit + component tests; run the suite to verify.
 5. **Audit** — run **[frontend-audit skill](../skills/frontend-audit/SKILL.md)** — Part 1 (UIUX + AI-slop) if you touched the design, plus Parts 2–4 (architecture, verification, integration) — then route to Code Reviewer.
 6. **Cleanup** — close terminal sessions.

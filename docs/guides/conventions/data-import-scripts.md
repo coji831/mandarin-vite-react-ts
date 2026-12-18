@@ -276,5 +276,5 @@ The main `npm run typecheck` (or `npm run build`) only checks `src/` — it does
 
 - `apps/backend/prisma/seed.js` — Application seed script (runs via `prisma db seed`)
 - `apps/backend/scripts/import-decomposition-data.mjs` — Reference implementation
-- `.github/instructions/prisma-schema-changes.instructions.md` — Prisma schema change safety
+- `.claude/rules/prisma-schema-changes.md` — Prisma schema change safety
 - `docs/knowledge-base/backend/backend-database-postgres.md` — Database setup and connection patterns

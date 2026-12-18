@@ -1,6 +1,15 @@
 ---
 description: "Use when changing answer grading, tone comparison, or pinyin normalization in quiz or review code. Covers neutral tone 0 and 5, mark and digit insensitive pinyin comparison, per-strategy correctPinyin forms, and never regressing a correct answer."
-applyTo: "**/quiz/engine/strategies/*.ts,**/quiz/types/engine.ts,**/quiz/services/QuizService.ts,**/quiz/nest/quiz-nest.controller.ts,**/quiz/components/results/CategoryBreakdown.tsx,**/modules/quiz/strategies/*.ts,**/modules/review/services/ReviewService.ts,**/features/review/engine/strategies/*.ts,**/shared-utils/src/**/*.ts"
+paths:
+  - "**/quiz/engine/strategies/*.ts"
+  - "**/quiz/types/engine.ts"
+  - "**/quiz/services/QuizService.ts"
+  - "**/quiz/nest/quiz-nest.controller.ts"
+  - "**/quiz/components/results/CategoryBreakdown.tsx"
+  - "**/modules/quiz/strategies/*.ts"
+  - "**/modules/review/services/ReviewService.ts"
+  - "**/features/review/engine/strategies/*.ts"
+  - "**/shared-utils/src/**/*.ts"
 ---
 
 # Quiz Grading Normalization
