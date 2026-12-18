@@ -10,6 +10,7 @@ export const ROUTE_PATTERNS = {
   ready: "/v1/ready",
   metrics: "/v1/metrics",
   clientErrors: "/v1/client-errors",
+  aiCost: "/v1/ai/cost",
   ttsAudio: "/v1/tts",
   quizFeedback: "/v1/quiz/feedback",
   authRegister: "/v1/auth/register",
@@ -167,6 +168,8 @@ export const ERROR_MESSAGES = {
   TONE_GATE_REQUIRED: "Failed to access gated study queue",
   SPEECH_API_LATENCY_EXCEEDED: "Failed to score the take within the latency budget",
   SCORER_UNAVAILABLE: "Failed to score the take",
+  QUOTA_EXHAUSTED: "Daily AI quota reached",
+  AI_CACHE_ONLY: "Guest AI generation is paused for today",
 };
 
 // HSK counts and the syllabus flag (Epic 27 / Story 27.5)

@@ -543,5 +543,88 @@ export type ActivityEventRecord = ActivityEventInput & {
   createdAt: string;
 };
 
+// ─── AI quota contract (Epic 34 / Story 34-1) ───────────────────────────────
+
+/**
+ * The closed set of AI surfaces (Epic 34 / Story 34-1). Dependency-free
+ * (`as const`, no Zod import — the backend owns validation). `asr` is a log
+ * surface only: its guest attempt budget is Epic 31's `toneGateAttemptBudget`.
+ */
+export const AI_FEATURES = [
+  "mnemonics",
+  "quiz_feedback",
+  "passage",
+  "made_for_you",
+  "explain",
+  "conversation",
+  "exam_prep_summary",
+  "tts",
+  "asr",
+] as const;
+export type AIFeature = (typeof AI_FEATURES)[number];
+
+/** The ratified quota table + OI-5 planning defaults (S-10). */
+export const AI_QUOTA_DEFAULTS = {
+  guestAiGenerationBucketPerDay: 5,
+  guestFeaturePerDay: {
+    mnemonics: 5,
+    quiz_feedback: 3,
+    passage: 1,
+    made_for_you: 1,
+    explain: 5,
+  },
+  guestConversationSessionsPerDay: 1,
+  guestConversationTurnsPerDay: 5,
+  guestTtsGeneratedPerDay: 2,
+  userDailyInputTokens: 100_000,
+  userDailyOutputTokens: 50_000,
+  guestDailyBreakerUsd: 10,
+  guestSpendAlertPct: 80,
+  featureSpendSpikeMultiplier: 2,
+} as const;
+export type AIQuotaDefaults = typeof AI_QUOTA_DEFAULTS;
+
+export type QuotaDecisionReason =
+  | "ok"
+  | "guest_quota_exhausted"
+  | "user_budget_exhausted"
+  | "tts_quota_exhausted"
+  | "conversation_quota_exhausted"
+  | "breaker_cache_only";
+
+export interface AIQuotaConsumeRequest {
+  feature: AIFeature;
+  userId?: string | null; // registered user id
+  guestKey?: string | null; // server-derived hash — never a raw device id
+  idempotencyKey?: string | null; // caller's Idempotency-Key → charge once on retry
+  sessionId?: string | null; // conversation: the session this turn belongs to
+  units?: number; // default 1 (turns for conversation)
+}
+
+export interface AIQuotaDecision {
+  allowed: boolean;
+  reason: QuotaDecisionReason;
+  feature: AIFeature;
+  limit: number | null; // cap applied (null for token budgets → see remaining)
+  remaining: number | null;
+  resetAt: string; // ISO instant of the next UTC-midnight rollover
+  retryAfterSeconds?: number; // present when allowed === false
+  replayed?: boolean; // true when the idempotency memo answered
+}
+
+export interface AIQuotaState {
+  feature: AIFeature;
+  used: { calls: number | null; inputTokens: number | null; outputTokens: number | null };
+  limits: { calls: number | null; inputTokens: number | null; outputTokens: number | null };
+  breaker: { active: boolean; until: string | null };
+}
+
+export interface IAIQuota {
+  consume(request: AIQuotaConsumeRequest): Promise<AIQuotaDecision>;
+  state(
+    query: Pick<AIQuotaConsumeRequest, "feature" | "userId" | "guestKey">,
+  ): Promise<AIQuotaState>;
+}
+
 // API Response types (Story 14.2a - Enhanced)
 export * from "./api";
