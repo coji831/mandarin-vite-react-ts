@@ -70,6 +70,18 @@ function writingCandidate(index: number): StudyCandidate {
   };
 }
 
+function grammarCandidate(index: number, hskLevel: number): StudyCandidate {
+  return {
+    itemType: "grammar",
+    itemId: `gr_${index}`,
+    skillDimension: null,
+    hskLevel,
+    kind: "grammar_pattern",
+    front: `g-front-${index}`,
+    back: `g-back-${index}`,
+  };
+}
+
 function makePools(ls: number, rr: number, wr: number): StudyBandCandidates {
   return {
     listening_speaking: Array.from({ length: ls }, (_, index) => listeningCandidate(index)),
@@ -201,6 +213,118 @@ describe("StudyQueueComposer — standard_hsk", () => {
     expect(response.bands.map((band) => band.count)).toEqual([0, 0, 0]);
     expect(response.bands.every((band) => band.inBounds === false)).toBe(true);
     expect(response.blocks.map((block) => block.items.length)).toEqual([0, 0, 0]);
+  });
+
+  it("degrades cleanly when the writing pool is empty (no 500, partial band flagged)", async () => {
+    const { provider } = makeProvider(makePools(20, 20, 0));
+    const composer = new StudyQueueComposer(provider);
+
+    const response = await composer.compose({
+      identity: REGISTERED,
+      track: LEARNING_TRACKS.STANDARD_HSK,
+      phase1Passed: false,
+      limit: 20,
+    });
+
+    expect(response.activeTrack).toBe("standard_hsk");
+    expect(response.degraded).toBe(true);
+    const writing = response.bands.find((band) => band.skillMode === WR);
+    expect(writing).toEqual({ skillMode: WR, count: 0, ratio: 0, inBounds: false });
+    expect(response.blocks.find((block) => block.skillMode === WR)?.items).toEqual([]);
+    expect(
+      response.bands.reduce((sum, band) => sum + band.count, 0),
+      "spill fills the remaining seats from the other bands",
+    ).toBe(20);
+  });
+
+  it("adds grammar patterns to the reading band only after Phase 1, in level order and capped at 1/3", async () => {
+    const pools = makePools(20, 20, 20);
+    pools.reading_recognition = [
+      ...pools.reading_recognition,
+      grammarCandidate(1, 2),
+      grammarCandidate(2, 1),
+      grammarCandidate(3, 1),
+      grammarCandidate(4, 2),
+      grammarCandidate(5, 1),
+    ];
+    const { provider } = makeProvider(pools);
+    const composer = new StudyQueueComposer(provider);
+
+    const response = await composer.compose({
+      identity: REGISTERED,
+      track: LEARNING_TRACKS.STANDARD_HSK,
+      phase1Passed: true,
+      limit: 20,
+    });
+
+    const readingBlock = response.blocks.find((block) => block.skillMode === RR);
+    const readingBand = response.bands.find((band) => band.skillMode === RR);
+    expect(readingBlock?.items).toHaveLength(readingBand?.count ?? -1);
+
+    const grammarItems = readingBlock?.items.filter((item) => item.itemType === "grammar") ?? [];
+    // limit 20 → reading band 9 items → grammar cap floor(9 / 3) = 3.
+    expect(grammarItems).toHaveLength(3);
+    expect(grammarItems.length).toBeLessThanOrEqual(Math.floor((readingBand?.count ?? 0) / 3));
+
+    // Stable sort by level, preserving sortOrder within a level: L1 ids 2, 3, 5.
+    expect(grammarItems.map((item) => item.hskLevel)).toEqual([1, 1, 1]);
+    expect(grammarItems.map((item) => item.itemId)).toEqual(["gr_2", "gr_3", "gr_5"]);
+    expect(grammarItems.every((item) => item.skillDimension === null)).toBe(true);
+    expect(grammarItems.every((item) => item.key === `grammar:${item.itemId}`)).toBe(true);
+
+    // No level-2 pattern may appear before a level-1 one.
+    const levels = grammarItems.map((item) => item.hskLevel ?? 0);
+    expect(levels).toEqual([...levels].sort((a, b) => a - b));
+  });
+
+  it("never lets a level-2 grammar pattern precede a level-1 pattern", async () => {
+    const pools = makePools(20, 20, 20);
+    pools.reading_recognition = [
+      ...pools.reading_recognition,
+      grammarCandidate(1, 2),
+      grammarCandidate(2, 1),
+      grammarCandidate(3, 2),
+      grammarCandidate(4, 1),
+    ];
+    const { provider } = makeProvider(pools);
+    const composer = new StudyQueueComposer(provider);
+
+    const response = await composer.compose({
+      identity: REGISTERED,
+      track: LEARNING_TRACKS.STANDARD_HSK,
+      phase1Passed: true,
+      limit: 30,
+    });
+
+    const grammarItems =
+      response.blocks
+        .find((block) => block.skillMode === RR)
+        ?.items.filter((item) => item.itemType === "grammar") ?? [];
+    // limit 30 → reading band 13 → cap floor(13 / 3) = 4, ordered L1 then L2.
+    expect(grammarItems.length).toBeLessThanOrEqual(4);
+    expect(grammarItems.map((item) => item.hskLevel)).toEqual(
+      [...grammarItems.map((item) => item.hskLevel ?? 0)].sort((a, b) => a - b),
+    );
+    expect(grammarItems.map((item) => item.hskLevel)).toEqual([1, 1, 2, 2]);
+  });
+
+  it("excludes grammar from the reading band when Phase 1 has not passed", async () => {
+    const pools = makePools(20, 20, 20);
+    pools.reading_recognition = [...pools.reading_recognition, grammarCandidate(1, 1)];
+    const { provider } = makeProvider(pools);
+    const composer = new StudyQueueComposer(provider);
+
+    const response = await composer.compose({
+      identity: REGISTERED,
+      track: LEARNING_TRACKS.STANDARD_HSK,
+      phase1Passed: false,
+      limit: 20,
+    });
+
+    const readingItems = response.blocks.find((block) => block.skillMode === RR)?.items ?? [];
+    expect(readingItems.some((item) => item.itemType === "grammar")).toBe(false);
+    // Grammar is not reading capacity: the band stays at 9 items from words.
+    expect(readingItems).toHaveLength(9);
   });
 });
 
