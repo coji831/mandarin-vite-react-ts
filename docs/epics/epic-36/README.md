@@ -47,7 +47,7 @@ v1** (recorded in the content-plan deferral register; EXP-01 owns HSK 3–4 writ
 | 36-3 | Trace-and-self-grade canvas (CharacterStrokePlayer + freehand overlay) | planned   | —      |
 | 36-4 | Mobile 320 px layout and e2e                                           | completed | —      |
 | 36-5 | Writing-subset copy (UI-FIX-02) and reachable-set check                | completed | —      |
-| 36-6 | Widened scope: transcription, stroke check, manifest, deferral record  | planned   | —      |
+| 36-6 | Widened scope: transcription, stroke check, manifest, deferral record  | completed | —      |
 
 ## Acceptance criteria
 
