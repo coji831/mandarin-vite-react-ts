@@ -6,7 +6,7 @@ info:
     Production backend API for Mandarin vocabulary learning and AI-powered
     conversation generation. All endpoints are versioned under /api/v1.
 
-    This reference documents the full NestJS 11 route surface: 72 route paths
+    This reference documents the full NestJS 11 route surface: 73 route paths
     across the 23 backend modules (activity, ai, audio, auth, characters,
     chengyu, foundations, goal-router, grammar, health, mnemonics,
     observability, phonetic-clusters, progression, quiz, radicals, readers,
@@ -5190,6 +5190,72 @@ paths:
                 $ref: "#/components/schemas/ErrorEnvelope"
         "500":
           description: Failed to load study queue (LOAD_FAILED)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+  /v1/study/typing/verify:
+    post:
+      summary: Verify a Pinyin-IME typed candidate
+      tags:
+        - Study
+      security:
+        - bearerAuth: []
+      description: |
+        Checks the chosen candidate character against the item's glyph and
+        returns `is_correct`. The outcome is written through the rating path on
+        `skillDimension: digital_recognition`: `good` for a correct candidate,
+        `again` for a wrong one. Required auth (user-scoped SRS write); guests
+        get 401. The SRS write is one atomic upsert; on error no result is
+        returned.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - itemId
+                - candidate
+              properties:
+                itemId:
+                  type: string
+                  description: Character id or glyph of the item being drilled
+                candidate:
+                  type: string
+                  description: The candidate character the learner selected
+      responses:
+        "200":
+          description: Whether the candidate matches the item's correct character
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - is_correct
+                properties:
+                  is_correct:
+                    type: boolean
+        "400":
+          description: Missing or empty itemId/candidate (VALIDATION_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "401":
+          description: Missing or invalid JWT (AUTH_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "404":
+          description: Unknown item (NOT_FOUND)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "500":
+          description: Failed to verify typing (UPDATE_FAILED)
           content:
             application/json:
               schema:
