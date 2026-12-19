@@ -753,5 +753,45 @@ export interface HandwritingRateRequest {
   self_grade: "needs_practice" | "got_it";
 }
 
+// Epic 37 / Story 37-1: speaking guardrail contracts (camelCase JSON)
+export type SpeakingSessionType = "prompt" | "external";
+
+export interface SpeakingTutorLink {
+  id: string;
+  label: string;
+  url: string;
+}
+
+export interface SpeakingStatus {
+  isoWeekKey: string;
+  weekMinutes: number;
+  targetMinutes: number;
+  consecutiveZeroWeeks: number;
+  guardrailActive: boolean;
+  belowPace: boolean;
+  tutorLinks: SpeakingTutorLink[];
+}
+
+export interface SpeakingLogRequest {
+  clientLogId: string;
+  sessionType: SpeakingSessionType;
+  durationMinutes: number;
+  completedAt: string;
+}
+
+export interface SpeakingLogResponse {
+  id: string;
+  clientLogId: string;
+  sessionType: SpeakingSessionType;
+  durationMinutes: number;
+  completedAt: string;
+  isoWeekKey: string;
+  replayed: boolean;
+}
+
+export interface SpeakingTargetRequest {
+  targetMinutes: number;
+}
+
 // API Response types (Story 14.2a - Enhanced)
 export * from "./api";
