@@ -1,13 +1,13 @@
 ---
 purpose: "Epic 37 pack — Speaking Guardrail: goal, scope, seam contracts, story table, acceptance criteria, deferrals, edge cases, design note, decisions"
-status: completed
+status: completed-with-gaps
 last-verified: 2026-12-19
 type: planning
 ---
 
 # Epic 37: Speaking Guardrail
 
-**Status:** completed — closed 2026-12-19; planned 2026-12-19 on the binding text
+**Status:** completed-with-gaps — closed 2026-12-19; planned 2026-12-19 on the binding text
 [`docs/planning/epics/epic-37.md`](../../planning/epics/epic-37.md) (wins on conflict). Carries MVP-08.
 Depends on 27, 30, 32, 35 (all `completed`). Blocks 47 (reads the emitted events), 48 (release gate) and
 49 (joins the settings surface).

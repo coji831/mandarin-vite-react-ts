@@ -300,6 +300,14 @@ function check(dirs) {
       // Epics before GATES_FROM closed under the old rule; their debt is recorded, not re-judged here.
       const epicNum = Number(/epic-(\d+)/.exec(rel)?.[1] ?? 0);
       if (closed && PACK_EPIC_README.test(rel) && epicNum >= GATES_FROM) {
+        const gapsStatus = /^status:\s*completed-with-gaps\b/im.test(text);
+        if (!gapsStatus) {
+          for (const ac of untickedACs(text)) {
+            findings.push(
+              `${rel}:${ac.line} unticked epic AC on a completed epic: ${ac.text.slice(0, 80)} (tick it, or set status: completed-with-gaps)`,
+            );
+          }
+        }
         for (const gate of closeGateFindings(text)) {
           findings.push(`${rel} gate ${gate} audit is not recorded as PASS in the close record`);
         }
