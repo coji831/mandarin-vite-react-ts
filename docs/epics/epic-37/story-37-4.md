@@ -1,13 +1,13 @@
 ---
 purpose: "Story 37-4 — Frontend data layer: service, hooks, guest store, pending-log queue"
-status: planned
+status: completed
 last-verified: 2026-12-19
 type: story
 ---
 
 # Story 37-4: Frontend data layer: service, hooks, guest store, pending-log queue
 
-**Status:** planned
+**Status:** completed
 
 ## Requirement
 
@@ -17,10 +17,10 @@ No UI in this story.
 
 ### Acceptance criteria
 
-- [ ] The service is the only `apiClient` caller; hooks wrap it. _Verify: module-boundary check._
-- [ ] `guestSpeakingStore` uses `sessionStorage`; a guest log makes no request. _Verify: MSW test._
-- [ ] `pendingLogQueue` uses `localStorage` and replays by `clientLogId` idempotently. _Verify: replay test._
-- [ ] Status, log and target calls are covered by MSW tests. _Verify: `npm test`._
+- [x] The service is the only `apiClient` caller; hooks wrap it. _Verify: module-boundary check._
+- [x] `guestSpeakingStore` uses `sessionStorage`; a guest log makes no request. _Verify: MSW test._
+- [x] `pendingLogQueue` uses `localStorage` and replays by `clientLogId` idempotently. _Verify: replay test._
+- [x] Status, log and target calls are covered by MSW tests. _Verify: `npm test`._
 
 ### Rules
 
@@ -28,12 +28,16 @@ No UI in this story.
 
 ## Verification
 
-| Command        | Result  |
-| -------------- | ------- |
-| `npm test`     | pending |
-| `npm run lint` | pending |
+| Command                           | Result          |
+| --------------------------------- | --------------- |
+| `npm run format:check`            | pass            |
+| `npm run lint`                    | pass (0 errors) |
+| `npm run build`                   | pass            |
+| `npm test`                        | pass            |
+| `npm run check:module-boundaries` | pass            |
+| `npm run check:commit-message`    | pass            |
 
 ## Status
 
-- Commits: 40
+- Commits:
 - Not done / limitations: none
