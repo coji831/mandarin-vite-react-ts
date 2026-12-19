@@ -52,6 +52,7 @@ describe("ProgressionNestController (Story 24-13)", () => {
     getOrCreatePhaseGate: ReturnType<typeof vi.fn>;
     getGateStatus: ReturnType<typeof vi.fn>;
     updatePhaseGate: ReturnType<typeof vi.fn>;
+    acknowledgePivotPreview: ReturnType<typeof vi.fn>;
     getRadicalProgress: ReturnType<typeof vi.fn>;
     upsertRadicalProgress: ReturnType<typeof vi.fn>;
   };
@@ -65,6 +66,7 @@ describe("ProgressionNestController (Story 24-13)", () => {
       getOrCreatePhaseGate: vi.fn(),
       getGateStatus: vi.fn(),
       updatePhaseGate: vi.fn(),
+      acknowledgePivotPreview: vi.fn(),
       getRadicalProgress: vi.fn(),
       upsertRadicalProgress: vi.fn(),
     };
@@ -108,6 +110,31 @@ describe("ProgressionNestController (Story 24-13)", () => {
 
       await expect(controller.getPivotStatus(makeReq({ userId: "user-1" }))).rejects.toMatchObject({
         status: 500,
+      });
+    });
+  });
+
+  describe("acknowledgePivotPreview (POST, requireAuth; Epic 40 / Story 40-6)", () => {
+    it("signed-in learner → resolves with no body and delegates the userId", async () => {
+      mockProgressionService.acknowledgePivotPreview.mockResolvedValue(undefined);
+
+      const result = await controller.acknowledgePivotPreview(makeReq({ userId: "user-1" }));
+
+      expect(result).toBeUndefined();
+      expect(mockProgressionService.acknowledgePivotPreview).toHaveBeenCalledWith("user-1");
+    });
+
+    it("a failing write answers 500 UPDATE_FAILED with the Failed to ... message", async () => {
+      mockProgressionService.acknowledgePivotPreview.mockRejectedValue(new Error("db down"));
+
+      await expect(
+        controller.acknowledgePivotPreview(makeReq({ userId: "user-1" })),
+      ).rejects.toMatchObject({
+        status: 500,
+        response: {
+          code: "UPDATE_FAILED",
+          message: "Failed to acknowledge pivot preview",
+        },
       });
     });
   });

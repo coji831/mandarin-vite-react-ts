@@ -2,10 +2,12 @@
  * @file apps/backend/src/modules/progression/services/pivotStatus.ts
  * @description Epic 40 / Story 40-5: the pivot status and its readiness diagnostic.
  *
- * `pivoted` is the Story 40-1 predicate (`isPivotReached`) fed by the learner's
+ * `eligible` is the Story 40-1 predicate (`isPivotReached`) fed by the learner's
  * PhaseGate track and the mastered `audio_spoken` count (`isMastered` through
- * `countMasteredSpoken`). No clock enters `pivoted`: a learner whose state is
- * unchanged keeps the same value on any day (AC1).
+ * `countMasteredSpoken`). `pivoted` is `eligible && acknowledged` (Story 40-6): the
+ * pivot is effective only after the learner acknowledges the clean-hanzi preview.
+ * No clock enters `pivoted`: a learner whose state is unchanged keeps the same
+ * value on any day (AC1).
  *
  * The readiness block is diagnostic only. It never changes `pivoted` and is never a
  * score. Its reveal-tap count reads `pinyin_reveal_logged` from the activity store
@@ -36,9 +38,16 @@ export interface PivotReadiness {
   homophoneClusters: number;
 }
 
-/** Response body of `GET /v1/progression/pivot-status`. */
+/**
+ * Response body of `GET /v1/progression/pivot-status`.
+ * `pivoted` is `eligible && acknowledged`: the status means "effective now". `eligible` is the
+ * predicate alone (track and mastered count); `acknowledged` is the learner's preview acknowledgment
+ * (Epic 40 / Story 40-6). The reader and the band profile read `pivoted` only.
+ */
 export interface PivotStatusResponse {
   pivoted: boolean;
+  eligible: boolean;
+  acknowledged: boolean;
   track: PivotTrack | null;
   masteredSpoken: number;
   threshold: number;
@@ -67,10 +76,18 @@ export function countHomophoneClusters(candidates: readonly WrongCandidate[]): n
   return new Set(candidates.map((candidate) => candidate.syllable)).size;
 }
 
+/** The PhaseGate fields the pivot reads: the track and the preview acknowledgment. */
+export interface PivotGate {
+  /** The learner's track, or `null` when no PhaseGate or no track exists. */
+  track: PivotTrack | null;
+  /** True when the learner has acknowledged the clean-hanzi preview (Story 40-6). */
+  acknowledged: boolean;
+}
+
 /** Ports the status reads through. Each one is a plain read; none writes. */
 export interface PivotStatusPorts {
-  /** The learner's PhaseGate track, or `null` when no PhaseGate or no track exists. */
-  findTrack(userId: string): Promise<PivotTrack | null>;
+  /** The learner's PhaseGate pivot fields; a missing PhaseGate reads as no track, unacknowledged. */
+  findGate(userId: string): Promise<PivotGate>;
   /** The learner's `audio_spoken` SRS rows; the caller applies `isMastered`. */
   findSpokenRows(userId: string): Promise<SpokenMasteryRow[]>;
   /** Count of `pinyin_reveal_logged` events created at or after `since`. */
@@ -87,12 +104,17 @@ export function toPivotTrack(value: string | null | undefined): PivotTrack | nul
 export class PivotStatusService {
   constructor(private readonly ports: PivotStatusPorts) {}
 
-  /** The pivot flag alone, for callers that do not need readiness (readers, study queue). */
+  /**
+   * The effective pivot flag (`eligible && acknowledged`), for callers that do not need
+   * readiness (readers, study queue). Eligibility alone never switches the reader: the
+   * learner must acknowledge the preview first (Epic 40 / Story 40-6).
+   */
   async isPivotReached(userId: string | null | undefined): Promise<boolean> {
     if (!userId) return false;
-    const track = await this.ports.findTrack(userId);
+    const gate = await this.ports.findGate(userId);
     const masteredSpoken = countMasteredSpoken(await this.ports.findSpokenRows(userId));
-    return isPivotReachedPredicate({ track, masteredSpoken });
+    const eligible = isPivotReachedPredicate({ track: gate.track, masteredSpoken });
+    return eligible && gate.acknowledged;
   }
 
   /** The full status: pivot inputs, the threshold and the readiness diagnostic. */
@@ -101,6 +123,8 @@ export class PivotStatusService {
     if (!userId) {
       return {
         pivoted: false,
+        eligible: false,
+        acknowledged: false,
         track: null,
         masteredSpoken: 0,
         threshold,
@@ -108,16 +132,18 @@ export class PivotStatusService {
       };
     }
 
-    const track = await this.ports.findTrack(userId);
+    const gate = await this.ports.findGate(userId);
     const masteredSpoken = countMasteredSpoken(await this.ports.findSpokenRows(userId));
-    const pivoted = isPivotReachedPredicate({ track, masteredSpoken });
+    const eligible = isPivotReachedPredicate({ track: gate.track, masteredSpoken });
 
     const since = new Date(this.ports.now().getTime() - READINESS_WINDOW_DAYS * MS_PER_DAY);
     const revealTaps = await this.ports.countRevealTapsSince(userId, since);
 
     return {
-      pivoted,
-      track,
+      pivoted: eligible && gate.acknowledged,
+      eligible,
+      acknowledged: gate.acknowledged,
+      track: gate.track,
       masteredSpoken,
       threshold,
       readiness: {
@@ -143,9 +169,12 @@ export function createPivotStatusService(deps: {
   now?: () => Date;
 }): PivotStatusService {
   return new PivotStatusService({
-    findTrack: async (userId) => {
+    findGate: async (userId) => {
       const gate = await deps.progressionRepository.findPhaseGateByUser(userId);
-      return toPivotTrack(gate?.track ?? null);
+      return {
+        track: toPivotTrack(gate?.track ?? null),
+        acknowledged: gate?.pivotPreviewAcknowledgedAt != null,
+      };
     },
     findSpokenRows: async (userId) =>
       (await deps.readersRepository.findAudioSpokenWordEvidence(userId)).map((row) => ({

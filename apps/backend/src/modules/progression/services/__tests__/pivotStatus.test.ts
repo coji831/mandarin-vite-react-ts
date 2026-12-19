@@ -15,6 +15,7 @@ import {
   type PivotStatusPorts,
 } from "../pivotStatus.js";
 import type { SpokenMasteryRow } from "../pivotPredicate.js";
+import { createPivotSignal } from "../../../readers/services/pivotSignal.js";
 import { GATE_THRESHOLDS } from "../../../../config/gate-thresholds.js";
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
@@ -45,13 +46,17 @@ function masteredRows(count: number, extraUnmastered = 0): SpokenMasteryRow[] {
 function makePorts(
   overrides: Partial<{
     track: "fast_casual" | "standard_hsk" | null;
+    acknowledged: boolean;
     rows: SpokenMasteryRow[];
     revealTaps: number;
     now: Date;
   }> = {},
 ) {
   const ports = {
-    findTrack: vi.fn(async () => (overrides.track === undefined ? "fast_casual" : overrides.track)),
+    findGate: vi.fn(async () => ({
+      track: overrides.track === undefined ? "fast_casual" : overrides.track,
+      acknowledged: overrides.acknowledged ?? true,
+    })),
     findSpokenRows: vi.fn(async () => overrides.rows ?? masteredRows(0)),
     countRevealTapsSince: vi.fn(async () => overrides.revealTaps ?? 0),
     now: vi.fn(() => overrides.now ?? new Date("2026-12-20T00:00:00Z")),
@@ -93,7 +98,7 @@ describe("pivot status — the pivot flag (Epic 40 / Story 40-5 AC1)", () => {
 
     expect(await service.isPivotReached(undefined)).toBe(false);
     expect(await service.isPivotReached(null)).toBe(false);
-    expect(ports.findTrack).not.toHaveBeenCalled();
+    expect(ports.findGate).not.toHaveBeenCalled();
     expect(ports.findSpokenRows).not.toHaveBeenCalled();
   });
 
@@ -102,6 +107,8 @@ describe("pivot status — the pivot flag (Epic 40 / Story 40-5 AC1)", () => {
 
     await expect(service.getStatus(undefined)).resolves.toEqual({
       pivoted: false,
+      eligible: false,
+      acknowledged: false,
       track: null,
       masteredSpoken: 0,
       threshold: GATE_THRESHOLDS.PIVOT_MASTERED_SPOKEN_MIN,
@@ -121,6 +128,57 @@ describe("pivot status — the pivot flag (Epic 40 / Story 40-5 AC1)", () => {
       masteredSpoken: 7,
       threshold: GATE_THRESHOLDS.PIVOT_MASTERED_SPOKEN_MIN,
     });
+  });
+});
+
+describe("pivot status — preview acknowledgment gate (Epic 40 / Story 40-6)", () => {
+  it("eligible but not acknowledged: pivoted is false, eligible is true, the reader stays pre-pivot", async () => {
+    const threshold = GATE_THRESHOLDS.PIVOT_MASTERED_SPOKEN_MIN;
+    const { service } = makePorts({ rows: masteredRows(threshold), acknowledged: false });
+
+    const status = await service.getStatus("user-1");
+
+    expect(status).toMatchObject({ pivoted: false, eligible: true, acknowledged: false });
+    expect(await service.isPivotReached("user-1")).toBe(false);
+  });
+
+  it("the reader signal switches only after acknowledgment (eligible before, pivoted after)", async () => {
+    const threshold = GATE_THRESHOLDS.PIVOT_MASTERED_SPOKEN_MIN;
+    let acknowledged = false;
+    const ports = {
+      findGate: vi.fn(async () => ({ track: "fast_casual" as const, acknowledged })),
+      findSpokenRows: vi.fn(async () => masteredRows(threshold)),
+      countRevealTapsSince: vi.fn(async () => 0),
+      now: vi.fn(() => new Date("2026-12-20T00:00:00Z")),
+    };
+    const service = new PivotStatusService(ports as PivotStatusPorts);
+    const readerSignal = createPivotSignal(service);
+
+    expect((await service.getStatus("user-1")).eligible).toBe(true);
+    expect(await readerSignal.isPivotReached("user-1")).toBe(false);
+
+    acknowledged = true;
+
+    expect((await service.getStatus("user-1")).pivoted).toBe(true);
+    expect(await readerSignal.isPivotReached("user-1")).toBe(true);
+  });
+
+  it("an unacknowledged learner stays not pivoted across 120 simulated days", async () => {
+    vi.useFakeTimers();
+    try {
+      const start = new Date("2026-02-01T00:00:00Z");
+      const threshold = GATE_THRESHOLDS.PIVOT_MASTERED_SPOKEN_MIN;
+      const { service } = makePorts({ rows: masteredRows(threshold), acknowledged: false });
+
+      for (let day = 0; day <= 120; day += 1) {
+        vi.setSystemTime(new Date(start.getTime() + day * MS_PER_DAY));
+        const status = await service.getStatus("user-1");
+        expect(status.pivoted).toBe(false);
+        expect(status.eligible).toBe(true);
+      }
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 
@@ -241,7 +299,10 @@ describe("toPivotTrack", () => {
 describe("createPivotStatusService (repository wiring)", () => {
   it("maps the PhaseGate track and reads reveal events by the pinyin_reveal_logged type", async () => {
     const progressionRepository = {
-      findPhaseGateByUser: vi.fn(async () => ({ track: "fast_casual" })),
+      findPhaseGateByUser: vi.fn(async () => ({
+        track: "fast_casual",
+        pivotPreviewAcknowledgedAt: new Date("2026-12-19T09:00:00Z"),
+      })),
     };
     const readersRepository = {
       findAudioSpokenWordEvidence: vi.fn(async () =>
@@ -261,7 +322,29 @@ describe("createPivotStatusService (repository wiring)", () => {
     expect(progressionRepository.findPhaseGateByUser).toHaveBeenCalledWith("user-1");
     expect(activityService.countRevealTapsSince).toHaveBeenCalledWith("user-1", expect.any(Date));
     expect(status.track).toBe("fast_casual");
+    expect(status.acknowledged).toBe(true);
     expect(status.pivoted).toBe(true);
+  });
+
+  it("a PhaseGate with a null acknowledgment timestamp is eligible but not pivoted", async () => {
+    const service = createPivotStatusService({
+      progressionRepository: {
+        findPhaseGateByUser: vi.fn(async () => ({
+          track: "fast_casual",
+          pivotPreviewAcknowledgedAt: null,
+        })),
+      } as never,
+      readersRepository: {
+        findAudioSpokenWordEvidence: vi.fn(async () =>
+          masteredRows(GATE_THRESHOLDS.PIVOT_MASTERED_SPOKEN_MIN),
+        ),
+      } as never,
+      activityService: { countRevealTapsSince: vi.fn(async () => 0) } as never,
+    });
+
+    const status = await service.getStatus("user-1");
+
+    expect(status).toMatchObject({ eligible: true, acknowledged: false, pivoted: false });
   });
 
   it("a learner with no PhaseGate has no track and is not pivoted", async () => {

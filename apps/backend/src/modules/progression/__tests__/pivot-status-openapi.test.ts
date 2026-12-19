@@ -36,7 +36,34 @@ describe("OpenAPI — GET /v1/progression/pivot-status (Epic 40 / Story 40-5)", 
     expect(schema.properties.readiness.properties.dependencyRatio.nullable).toBe(true);
   });
 
+  it("documents eligible and acknowledged alongside pivoted (Story 40-6)", () => {
+    const schema = operation.responses["200"].content["application/json"].schema;
+    expect(schema.required).toEqual(expect.arrayContaining(["eligible", "acknowledged"]));
+    expect(schema.properties.pivoted.type).toBe("boolean");
+    expect(schema.properties.eligible.type).toBe("boolean");
+    expect(schema.properties.acknowledged.type).toBe("boolean");
+  });
+
   it("documents the 500 LOAD_FAILED envelope", () => {
     expect(operation.responses["500"].description).toContain("LOAD_FAILED");
+  });
+});
+
+describe("OpenAPI — POST /v1/progression/pivot-preview/acknowledge (Epic 40 / Story 40-6)", () => {
+  const operation = spec.paths[ROUTE_PATTERNS.progressionPivotPreviewAcknowledge]?.post;
+
+  it("documents the route under the ROUTE_PATTERNS path with bearer auth", () => {
+    expect(ROUTE_PATTERNS.progressionPivotPreviewAcknowledge).toBe(
+      "/v1/progression/pivot-preview/acknowledge",
+    );
+    expect(operation).toBeDefined();
+    expect(operation.security).toEqual([{ bearerAuth: [] }]);
+  });
+
+  it("answers 204 with no body, 401 for a guest and 500 on write failure", () => {
+    expect(operation.responses["204"]).toBeDefined();
+    expect(operation.responses["204"].content).toBeUndefined();
+    expect(operation.responses["401"]).toBeDefined();
+    expect(operation.responses["500"].description).toContain("UPDATE_FAILED");
   });
 });

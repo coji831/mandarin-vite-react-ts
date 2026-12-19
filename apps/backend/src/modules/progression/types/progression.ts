@@ -36,6 +36,7 @@ export interface IProgressionRepository {
     gateCriteria: string | null;
   }): Promise<PhaseGate>;
   updatePhaseGate(userId: string, data: Record<string, unknown>): Promise<PhaseGate>;
+  acknowledgePivotPreview(userId: string, at: Date): Promise<number>;
   upsertFoundationProgress(data: {
     userId: string;
     sectionId: string;

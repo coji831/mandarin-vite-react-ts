@@ -23,6 +23,7 @@ export declare const ROUTE_PATTERNS: {
   readonly progressionPhaseGate: string;
   readonly progressionGates: string;
   readonly progressionPivotStatus: string;
+  readonly progressionPivotPreviewAcknowledge: string;
   readonly progressionRadicalProgress: string;
   readonly progressionRadicalProgressById: (radicalId: string) => string;
   readonly quizAttempts: string;
