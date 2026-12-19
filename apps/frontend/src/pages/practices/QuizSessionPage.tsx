@@ -9,6 +9,11 @@
  * for passage-based quizzes (comprehension).
  *
  * Wireframe Section 4.6 layout.
+ *
+ * Epic 38 / Story 38-7: on the fast_casual track the question phases carry the
+ * audio-first answer window (`AudioWindowCue`); expiry submits an empty answer so
+ * the feedback step reveals it, never auto-advancing. Loading / empty / error
+ * use the audio-first state surface on that track only.
  */
 
 import {
@@ -20,6 +25,12 @@ import {
 } from "../../features/quiz";
 import { getStrategy } from "features/quiz";
 import { LoadingScreen, PageHeader, PageShell, PageStack } from "shared/components";
+import {
+  AudioFirstStateView,
+  AudioWindowCue,
+  resolveWindowConfig,
+  useAudioFirstTrack,
+} from "features/audio-first";
 
 import type { StrategyType } from "../../features/quiz/types";
 
@@ -40,11 +51,47 @@ export function QuizSessionPage({ strategyType, passageId = null }: QuizSessionP
   const totalQuestions = useQuizSessionStore((s) => s.questions.length);
   const currentIndex = useQuizSessionStore((s) => s.currentIndex);
   const announcement = useQuizSessionStore((s) => s.announcement);
+  const question = useQuizSessionStore((s) => s.questions[s.currentIndex]);
+  const error = useQuizSessionStore((s) => s.error);
+  const retry = useQuizSessionStore((s) => s.retry);
+  const submitAnswer = useQuizSessionStore((s) => s.submitAnswer);
+  const { isFastCasual } = useAudioFirstTrack();
 
   // Loading state
+  if (phase === "LOADING" && isFastCasual) {
+    return (
+      <PageShell archetype="detail">
+        <PageStack size="default">
+          <AudioFirstStateView state="loading" />
+        </PageStack>
+      </PageShell>
+    );
+  }
   if (phase === "LOADING") {
     return <LoadingScreen message="Loading quiz..." />;
   }
+
+  if (isFastCasual && (phase === "ERROR" || totalQuestions === 0)) {
+    return (
+      <PageShell archetype="detail">
+        <PageStack size="default">
+          {phase === "ERROR" ? (
+            <AudioFirstStateView
+              state="error"
+              message={error ?? undefined}
+              onRetry={() => void retry()}
+            />
+          ) : (
+            <AudioFirstStateView state="empty" />
+          )}
+        </PageStack>
+      </PageShell>
+    );
+  }
+
+  const windowConfig = resolveWindowConfig();
+  const showWindow =
+    isFastCasual && (phase === "QUESTION" || phase === "INPUT") && Boolean(question?.character);
 
   const isQuestionPhase = phase === "QUESTION" || phase === "INPUT" || phase === "FEEDBACK";
 
@@ -69,6 +116,17 @@ export function QuizSessionPage({ strategyType, passageId = null }: QuizSessionP
         >
           <Timer />
         </PageHeader>
+
+        {showWindow && question?.character ? (
+          <AudioWindowCue
+            key={currentIndex}
+            text={question.character}
+            windowMs={windowConfig.windowMs}
+            replayAllowed={windowConfig.replayAllowed}
+            enabled
+            onExpire={() => void submitAnswer("", 0)}
+          />
+        ) : null}
 
         {/* Main content */}
         <QuizRouter />
