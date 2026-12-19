@@ -7,6 +7,7 @@
  *   Mirrors apps/backend/src/modules/readers/types/readers.ts (PassageViewWord,
  *   PassageViewSentence, PassageResponseData.mode).
  */
+import type { SkillDimension } from "@mandarin/shared-types";
 
 /**
  * Server-decided render mode (Epic 39). The client never chooses it.
@@ -37,6 +38,20 @@ export type SentenceApiResponse = {
   /** Absent (not empty) in `clean_hanzi`. */
   pinyin?: string;
   words: WordApiResponse[];
+};
+
+/**
+ * Response body for GET /v1/readers/words/:glyph (Epic 39 / Story 39-3, unwrapped
+ * from `data`). `wordId` is the save item id; `saveDimension` is server-derived
+ * from the learner's track and is `null` for a guest (Save disabled).
+ */
+export type WordLookupResponse = {
+  glyph: string;
+  wordId: string;
+  pinyin: string | null;
+  toneNumbers: number[];
+  gloss: string | null;
+  saveDimension: SkillDimension | null;
 };
 
 /** Raw response body for GET /v1/readers/passages/:id (inner data shape). */

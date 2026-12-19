@@ -22,6 +22,17 @@
   line-height: inherit;
 }
 
+/* UI-FIX-05: a single hanzi is the smallest tap target. It clears the touch floor
+   on both axes and gets horizontal padding from the spacing scale. Specificity
+   (0,2,0) beats .btn-inline-text on the unknown-token button. */
+.sentence-word.sentence-word--single {
+  display: inline-block; /* local override: .btn-inline-text sets display: inline at (0,1,0); a utility loses that tie */
+  min-width: var(--size-touch);
+  min-height: var(--size-touch);
+  padding-inline: var(--space-xs);
+  vertical-align: middle;
+}
+
 /* Stronger specificity (0,2,0) to override .btn-inline-text's color: inherit */
 .sentence-word.sentence-word--unknown {
   color: var(

@@ -11,3 +11,7 @@ export { usePassages } from "./usePassages";
 export { usePassageDetail } from "./usePassageDetail";
 export { useGeneratePassage } from "./useGeneratePassage";
 export { useAutoSaveProgress } from "./useAutoSaveProgress";
+export { useWordLookup } from "./useWordLookup";
+export type { WordLookupStatus, UseWordLookupResult } from "./useWordLookup";
+export { useSaveWord } from "./useSaveWord";
+export type { SaveWordState, UseSaveWordResult } from "./useSaveWord";

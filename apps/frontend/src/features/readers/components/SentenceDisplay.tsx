@@ -61,6 +61,9 @@ export type SentenceDisplayProps = {
   mode?: ReaderMode | null;
 };
 
+/** Exactly one Han character (surrogate-pair safe). Single hanzi get the UI-FIX-05 tap floor. */
+const SINGLE_HAN_CHARACTER = /^\p{Script=Han}$/u;
+
 /** Punctuation characters set for fast lookup */
 const PUNCTUATION_SET = new Set([
   // Chinese
@@ -143,9 +146,11 @@ function SentenceWord({
   pill?: string;
   onPopoverOpen: (glyph: string, rect: DOMRect) => void;
 }) {
+  const isSingleHanzi = SINGLE_HAN_CHARACTER.test(word.glyph);
+  const sizeClass = isSingleHanzi ? " sentence-word--single text-center" : "";
   const token = word.isKnown ? (
     <span
-      className="sentence-word sentence-word--known text-primary"
+      className={`sentence-word sentence-word--known text-primary${sizeClass}`}
       aria-label={`${word.glyph} (known)`}
     >
       {word.glyph}
@@ -153,7 +158,7 @@ function SentenceWord({
   ) : (
     <Button
       variant="inline-text"
-      className="sentence-word sentence-word--unknown"
+      className={`sentence-word sentence-word--unknown${sizeClass}`}
       onClick={(e) => {
         const rect = e.currentTarget.getBoundingClientRect();
         // Open popover at tap position

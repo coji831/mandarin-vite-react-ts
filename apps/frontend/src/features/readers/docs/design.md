@@ -29,14 +29,15 @@ The feature folder is `features/readers/` (not `graded-readers`).
 
 ## Components
 
-| Component         | Source                           | Notes                                                                                                                                                                                                              |
-| ----------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `ReaderLibrary`   | `components/ReaderLibrary.tsx`   | HSK filter pills + passage card grid (3/2/1-col responsive); loading/error/empty/filtered-empty states                                                                                                             |
-| `PassageCard`     | `components/PassageCard.tsx`     | HSK badge, title, word count, bookmark toggle, completion checkmark (no known-word percentage — `knownWordRatio` is a stored constant, not a measurement)                                                          |
-| `ReadingView`     | `components/ReadingView.tsx`     | Sentence-by-sentence layout; integrates `AudioControlBar` + `SentenceDisplay`; drives `useAutoSaveProgress`; observes reading POSITION against the viewport and reveals `Finish reading` only at the last sentence |
-| `SentenceDisplay` | `components/SentenceDisplay.tsx` | Per-sentence row (highlighted text + pinyin); per-sentence play button (shared `Icon`) routes `play(index, "single")` through the shared AudioManager; active highlight from the shared `audioStore`               |
-| `WordPopover`     | `components/WordPopover.tsx`     | Inline word lookup card (glyph, pinyin, meaning) → opens LexicalHub; audio pauses while open (popover pause/resume parity)                                                                                         |
-| `AudioControlBar` | `components/AudioControlBar/`    | Play/pause, speed (0.75x/1x/1.25x), progress indicator; reads the SHARED presentational `audioStore` snapshot directly                                                                                             |
+| Component         | Source                           | Notes                                                                                                                                                                                                                                                       |
+| ----------------- | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ReaderLibrary`   | `components/ReaderLibrary.tsx`   | HSK filter pills + passage card grid (3/2/1-col responsive); loading/error/empty/filtered-empty states                                                                                                                                                      |
+| `PassageCard`     | `components/PassageCard.tsx`     | HSK badge, title, word count, bookmark toggle, completion checkmark (no known-word percentage — `knownWordRatio` is a stored constant, not a measurement)                                                                                                   |
+| `ReadingView`     | `components/ReadingView.tsx`     | Sentence-by-sentence layout; integrates `AudioControlBar` + `SentenceDisplay`; drives `useAutoSaveProgress`; observes reading POSITION against the viewport and reveals `Finish reading` only at the last sentence                                          |
+| `SentenceDisplay` | `components/SentenceDisplay.tsx` | Per-sentence row (highlighted text + pinyin); per-sentence play button (shared `Icon`) routes `play(index, "single")` through the shared AudioManager; active highlight from the shared `audioStore`                                                        |
+| `WordPopover`     | `components/WordPopover.tsx`     | Glance-tier word reveal: pinyin with tone numbers, gloss and TTS replay from `useWordLookup`; one-tap Save through `useSaveWord` (`saveDimension` from the lookup; guest sees sign-in prompt); `View Details` opens the LexicalHub; audio pauses while open |
+| `ReaderCoachmark` | `components/ReaderCoachmark.tsx` | First-visit tip "Tap any character for Pinyin & audio" above the first sentence; dismissal persisted via `readingStore` (Story 39-5)                                                                                                                        |
+| `AudioControlBar` | `components/AudioControlBar/`    | Play/pause, speed (0.75x/1x/1.25x), progress indicator; reads the SHARED presentational `audioStore` snapshot directly                                                                                                                                      |
 
 ## Audio Flow (shared AudioManager + Behavior Contract)
 
@@ -50,10 +51,10 @@ TTS is **on-demand**, not batch pre-generated (Tier-1 GCS batch pre-gen is NOT i
 
 ## Stores
 
-| Store          | Source                       | Purpose                                                                                                                                                        |
-| -------------- | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `audioStore`   | `shared/store/audioStore.ts` | SHARED presentational audio snapshot: `status`, `currentIndex`, `rate`, `error`, `hasCompleted` (mirrored from the shared `AudioManager` by `useAudioManager`) |
-| `readingStore` | `stores/readingStore.ts`     | Reading progress: `currentSentence`, `completedPassages`, `bookmarkedPassages`, `saveProgress`, `restoreSession`, `toggleBookmark`, `fetchBookmarks` (Zustand) |
+| Store          | Source                       | Purpose                                                                                                                                                                                                                                             |
+| -------------- | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `audioStore`   | `shared/store/audioStore.ts` | SHARED presentational audio snapshot: `status`, `currentIndex`, `rate`, `error`, `hasCompleted` (mirrored from the shared `AudioManager` by `useAudioManager`)                                                                                      |
+| `readingStore` | `stores/readingStore.ts`     | Reading progress: `currentSentence`, `completedPassages`, `bookmarkedPassages`, `saveProgress`, `restoreSession`, `toggleBookmark`, `fetchBookmarks` (Zustand); `coachmarkDismissed` is the only persisted slice (localStorage, in-memory fallback) |
 
 ## Services
 
@@ -81,7 +82,7 @@ ReaderLibrary / ReadingView (ReadersPage)
   └── openHub(entityRef)              → shared/hub-entry → LexicalHub (word→character→radical)
 ```
 
-Reading progress: Zustand (`readingStore`) updates immediately → debounced (2s) backend sync → `beforeunload`/unmount final save. Guest state is ephemeral (in-memory only).
+Reading progress: Zustand (`readingStore`) updates immediately → debounced (2s) backend sync → `beforeunload`/unmount final save. Guest state is ephemeral (in-memory only), except the coachmark dismissal, which persists for guests too (Story 39-5).
 
 ## Dependencies
 

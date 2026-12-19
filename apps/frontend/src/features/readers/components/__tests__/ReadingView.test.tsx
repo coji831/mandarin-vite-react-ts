@@ -404,7 +404,11 @@ describe("ReadingView pinyin toggle (Story 39-4)", () => {
 
     await userEvent.click(screen.getByRole("switch", { name: "Show pinyin" }));
 
-    expect(setItem).not.toHaveBeenCalled();
+    // Only the coachmark slice is persisted (Story 39-5); the toggle never reaches storage.
+    for (const [key, value] of setItem.mock.calls) {
+      expect(key).toBe("pinyinpal.reader.coachmark");
+      expect(String(value)).not.toContain("pinyinVisible");
+    }
   });
 
   it("renders no ruby or rt in any mode", () => {
