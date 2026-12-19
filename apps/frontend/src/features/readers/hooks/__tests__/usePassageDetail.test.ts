@@ -18,6 +18,7 @@ const SAMPLE_RESPONSE = {
   id: "p1",
   title: "Passage 1",
   hskLevel: 2,
+  mode: "pinyin_assisted",
   sentences: [
     {
       index: 0,
@@ -36,15 +37,37 @@ const EXPECTED_TRANSFORMED = {
   id: "p1",
   title: "Passage 1",
   hskLevel: 2,
+  mode: "pinyin_assisted",
   sentences: [
     {
       index: 0,
       text: "你好。",
       pinyin: "nǐ hǎo.",
       words: [
-        { glyph: "你", isKnown: true, hskLevel: 1, pinyin: "nǐ" },
-        { glyph: "好", isKnown: true, hskLevel: 1, pinyin: "hǎo" },
-        { glyph: "。", isKnown: true, hskLevel: undefined, pinyin: undefined },
+        {
+          glyph: "你",
+          isKnown: true,
+          hskLevel: 1,
+          pinyin: "nǐ",
+          pillEligible: false,
+          pillRank: null,
+        },
+        {
+          glyph: "好",
+          isKnown: true,
+          hskLevel: 1,
+          pinyin: "hǎo",
+          pillEligible: false,
+          pillRank: null,
+        },
+        {
+          glyph: "。",
+          isKnown: true,
+          hskLevel: undefined,
+          pinyin: undefined,
+          pillEligible: false,
+          pillRank: null,
+        },
       ],
     },
   ],
@@ -82,6 +105,65 @@ describe("usePassageDetail", () => {
 
     expect(result.current.passage).toEqual(EXPECTED_TRANSFORMED);
     expect(result.current.hasError).toBe(false);
+  });
+
+  it("passes the server render mode and pill fields through", async () => {
+    mockFetchPassageDetail.mockResolvedValue({
+      id: "p2",
+      title: "Passage 2",
+      hskLevel: 3,
+      mode: "rolling_preview",
+      sentences: [
+        {
+          index: 0,
+          text: "你好。",
+          pinyin: "nǐ hǎo.",
+          words: [
+            {
+              glyph: "你",
+              wordId: "w1",
+              hskLevel: 1,
+              pinyin: "nǐ",
+              isKnown: true,
+              pillEligible: true,
+              pillRank: 0,
+            },
+          ],
+        },
+      ],
+    });
+
+    const { result } = renderHook(() => usePassageDetail("p2"));
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    expect(result.current.passage?.mode).toBe("rolling_preview");
+    expect(result.current.passage?.sentences[0].words[0]).toMatchObject({
+      pillEligible: true,
+      pillRank: 0,
+    });
+  });
+
+  it("fails closed: an unknown mode maps to undefined and a missing pillEligible is false", async () => {
+    mockFetchPassageDetail.mockResolvedValue({
+      id: "p3",
+      title: "Passage 3",
+      hskLevel: 1,
+      mode: "week4_preview",
+      sentences: [
+        {
+          index: 0,
+          text: "你",
+          words: [{ glyph: "你", wordId: null, hskLevel: 1, isKnown: true }],
+        },
+      ],
+    });
+
+    const { result } = renderHook(() => usePassageDetail("p3"));
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    expect(result.current.passage?.mode).toBeUndefined();
+    expect(result.current.passage?.sentences[0].pinyin).toBeUndefined();
+    expect(result.current.passage?.sentences[0].words[0].pillEligible).toBe(false);
   });
 
   it("sets hasError on fetch failure", async () => {

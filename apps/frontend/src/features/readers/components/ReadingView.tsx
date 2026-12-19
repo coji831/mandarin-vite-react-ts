@@ -33,13 +33,15 @@
  * Covers: default, loading (skeleton), error (retry), completion.
  */
 import { useEffect, useRef, useState } from "react";
-import { Badge, Box, Skeleton } from "@coji831/spine-react";
+import { Badge, Box, Empty, Skeleton, Switch } from "@coji831/spine-react";
 import { Button, ErrorScreen } from "shared/components";
 import { useReadingStore } from "../stores";
 import { useAutoSaveProgress } from "../hooks";
 import { AudioControlBar } from "./AudioControlBar";
 import type { SentenceData } from "./SentenceDisplay";
 import type { PlaybackSpeed } from "../constants/audio";
+import { showsPinyinTranscript } from "../constants/readerMode";
+import type { ReaderMode } from "../types/api";
 import "./ReadingView.css";
 
 export interface PassageDetail {
@@ -48,6 +50,11 @@ export interface PassageDetail {
   hskLevel: number;
   /** Real word count from the API (the same number the library card prints). */
   wordCount?: number;
+  /**
+   * Server render mode (Story 39-4). Absent or unknown fails closed: no Pinyin
+   * transcript, no pinyin toggle, no pills.
+   */
+  mode?: ReaderMode;
   sentences: SentenceData[];
 }
 
@@ -111,6 +118,11 @@ export function ReadingView({
   // Story 21.7: Restore session on mount
   const restoreSession = useReadingStore((s) => s.restoreSession);
   const currentSentence = useReadingStore((s) => s.currentSentence);
+  const pinyinVisible = useReadingStore((s) => s.pinyinVisible);
+  const setPinyinVisible = useReadingStore((s) => s.setPinyinVisible);
+  // Story 39-4: the toggle is offered only where the server mode has a Pinyin
+  // transcript. Hidden (not disabled) in clean_hanzi and on a missing mode.
+  const offersPinyinToggle = showsPinyinTranscript(passage.mode);
   const sentencesRef = useRef<HTMLDivElement>(null);
   const lastRestoredRef = useRef<string | null>(null);
   const [hasFinished, setHasFinished] = useState(false);
@@ -273,12 +285,24 @@ export function ReadingView({
         onSpeedChange={onSpeedChange}
       />
 
+      {/* Pinyin toggle — session-local (readingStore, not persisted). Spine Switch. */}
+      {offersPinyinToggle && (
+        <div className="flex-align-center shrink-0">
+          <Switch label="Show pinyin" checked={pinyinVisible} onChange={setPinyinVisible} />
+        </div>
+      )}
+
       {/* Sentences — scrollable (rendered from parent via children) */}
       <div
         className="reading-view__sentences flex-col flex-1 overflow-y-auto min-h-0"
         ref={sentencesRef}
       >
-        {children}
+        {/* Empty passage — spine Empty in place of the sentence list. */}
+        {passage.sentences.length === 0 ? (
+          <Empty title="This passage has no sentences yet" />
+        ) : (
+          children
+        )}
 
         {/* Completion — the CTA is the accomplishment, then the way on. */}
         {isComplete && (

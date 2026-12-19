@@ -1,6 +1,6 @@
 ---
 purpose: "Story 39-4 — Mode-driven rendering in the reader"
-status: planned
+status: completed
 last-verified: 2026-12-19
 type: story
 ---
@@ -26,11 +26,20 @@ The gate sits in `SentenceDisplay` and `ReadingView`; the server already decided
 
 ## Verification
 
-| Command                               | Result                      |
-| ------------------------------------- | --------------------------- |
-| `quality-gates` Tier 1 (rows 1-5, 21) | pending (story not started) |
+| Command                                                               | Result                                                                                                          |
+| --------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `npm run format:check` (row 1)                                        | pass                                                                                                            |
+| `npm run lint` (row 2)                                                | 0 errors; warnings are pre-existing and none is in a touched reader file                                        |
+| `npm run lint:css --workspace=@mandarin/frontend` (row 3)             | 0 errors; 6 warnings, all in `SandhiDrill.css` (pre-existing)                                                   |
+| `npm run build` (row 4)                                               | pass                                                                                                            |
+| `npm test` (row 5, changed scope)                                     | pass: 19 + 10 + 3 files, 179 + 90 + 82 tests                                                                    |
+| `npx vitest run src/features/readers src/pages/__tests__/ReadersPage` | pass: 18 files, 220 tests (mode matrix, toggle, pills, fail-closed, hook transform, render-mode predicates)     |
+| `npm run design-audit`                                                | no new findings in touched files; remaining errors sit on lines already present at HEAD (not gated)             |
+| `npm run design-audit:foundation`                                     | one finding in `shared/constants/pageChrome.ts` (`/learn/speaking-prompt`), pre-existing and outside this story |
+| `npm run check:commit-message` (row 21)                               | run after the commit; subject is 64 characters, no trailer                                                      |
 
 ## Status
 
-- Commits: none yet.
-- Not done / limitations: all acceptance criteria pending.
+- Commits: one commit on `epic-39-reader-progressive-reveal` (see git log), landed with this doc.
+- Landed: `ReaderMode` and per-token `pillEligible` / `pillRank` in the feature types; optional sentence and word pinyin; the hook carries mode and pill fields and fails closed on an absent or unknown mode; `SentenceDisplay` gates the transcript line and pills by mode (the latin-letter guard is removed); `ReadingView` renders the spine `Switch` "Show pinyin" (session-local `pinyinVisible` in `readingStore`, not persisted) only where the mode has a transcript, and the spine `Empty` for an empty passage; `ReadersPage` passes the mode down.
+- Not done / limitations: the pill is non-interactive, so it has no focus state; the focusable token carries the affordance. Pill content is the token pinyin and is flagged for human preview. The spine `Switch` on the paper sheet has not had a visual contrast check. Word popover, save and coachmark are 39-5.

@@ -3,22 +3,39 @@
  * @description API response types for the readers feature — mirrors backend shape.
  * Story 21.4: Reading UI + LexicalHub Phase 1
  * Story 21.5: Audio Sync types
+ * Story 39-4: Render mode, per-token pill eligibility, optional sentence/word pinyin.
+ *   Mirrors apps/backend/src/modules/readers/types/readers.ts (PassageViewWord,
+ *   PassageViewSentence, PassageResponseData.mode).
  */
+
+/**
+ * Server-decided render mode (Epic 39). The client never chooses it.
+ * `pinyin_assisted` — transcript Pinyin on, no pills.
+ * `rolling_preview` — transcript Pinyin on, pills on `pillEligible` tokens.
+ * `clean_hanzi` — no Pinyin anywhere in the passage view.
+ */
+export type ReaderMode = "pinyin_assisted" | "rolling_preview" | "clean_hanzi";
 
 /** Raw word object returned by the backend API. */
 export type WordApiResponse = {
   glyph: string;
   wordId: string | null;
   hskLevel: number | null;
-  pinyin: string | null;
+  /** Absent (not null) in `clean_hanzi`. */
+  pinyin?: string | null;
   isKnown: boolean;
+  /** True only in `rolling_preview` on an `audio_spoken`-mastered word. */
+  pillEligible?: boolean;
+  /** Pill ordering among eligible tokens; null for every other token. */
+  pillRank?: number | null;
 };
 
 /** Raw enriched sentence returned by the backend API. */
 export type SentenceApiResponse = {
   index: number;
   text: string;
-  pinyin: string;
+  /** Absent (not empty) in `clean_hanzi`. */
+  pinyin?: string;
   words: WordApiResponse[];
 };
 
@@ -29,5 +46,7 @@ export type PassageDetailApiResponse = {
   hskLevel: number;
   /** Real stored word count (the number the library card prints). */
   wordCount?: number;
+  /** Server render mode. Absent or unknown means the client fails closed. */
+  mode?: ReaderMode;
   sentences: SentenceApiResponse[];
 };

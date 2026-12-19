@@ -321,6 +321,7 @@ export function ReadersPage() {
                 <div key={sentence.index} className="flex-col">
                   <SentenceDisplay
                     sentence={sentence}
+                    mode={passage.mode}
                     onPopoverOpen={handlePopoverOpen}
                     onPlay={handleSentencePlay}
                   />

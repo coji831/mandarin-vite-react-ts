@@ -23,6 +23,9 @@
 import { memo, useCallback } from "react";
 import { Button, Icon } from "shared/components";
 import { useAudioStore } from "shared/store";
+import { useReadingStore } from "../stores";
+import { showsPills, showsPinyinTranscript } from "../constants/readerMode";
+import type { ReaderMode } from "../types/api";
 import "./SentenceDisplay.css";
 
 export type SentenceWord = {
@@ -30,12 +33,16 @@ export type SentenceWord = {
   isKnown: boolean;
   hskLevel?: number;
   pinyin?: string;
+  /** Server-decided pill eligibility (Story 39-4). Only `true` earns a pill. */
+  pillEligible?: boolean;
+  pillRank?: number | null;
 };
 
 export type SentenceData = {
   index: number;
   text: string;
-  pinyin: string;
+  /** Absent in clean_hanzi; the transcript line is not rendered without it. */
+  pinyin?: string;
   words: SentenceWord[];
 };
 
@@ -47,6 +54,11 @@ export type SentenceDisplayProps = {
    * AudioManager (single-sentence play — no auto-advance). Optional for stories.
    */
   onPlay?: (index: number) => void;
+  /**
+   * Server render mode (Story 39-4). Absent, null or unknown fails closed: no
+   * Pinyin line and no pills.
+   */
+  mode?: ReaderMode | null;
 };
 
 /** Punctuation characters set for fast lookup */
@@ -117,14 +129,21 @@ function isPunctuation(glyph: string): boolean {
   return glyph.length > 0;
 }
 
+/**
+ * One tappable token. `pill` is the inline pinyin annotation (rolling_preview
+ * on a pillEligible token). It sits AFTER the hanzi, never above it, and is
+ * never a ruby/rt element.
+ */
 function SentenceWord({
   word,
+  pill,
   onPopoverOpen,
 }: {
   word: SentenceWord;
+  pill?: string;
   onPopoverOpen: (glyph: string, rect: DOMRect) => void;
 }) {
-  return word.isKnown ? (
+  const token = word.isKnown ? (
     <span
       className="sentence-word sentence-word--known text-primary"
       aria-label={`${word.glyph} (known)`}
@@ -146,18 +165,34 @@ function SentenceWord({
       {word.glyph}
     </Button>
   );
+
+  if (pill === undefined) return token;
+  return (
+    <>
+      {token}
+      <span className="sentence-word__pill inline-block font-xs lh-normal text-secondary radius-sm whitespace-nowrap">
+        {pill}
+      </span>
+    </>
+  );
 }
 
 export const SentenceDisplay = memo(function SentenceDisplay({
   sentence,
   onPopoverOpen,
   onPlay,
+  mode = null,
 }: SentenceDisplayProps) {
   // Note: Raw <div> is intentional here. No Box variant matches the visual
   // contract of SentenceDisplay (no default bg/border, single-sided active border).
   const currentIndex = useAudioStore((s) => s.currentIndex);
   const status = useAudioStore((s) => s.status);
+  const pinyinVisible = useReadingStore((s) => s.pinyinVisible);
   const isActive = currentIndex === sentence.index;
+  // Story 39-4 mode gate: the transcript line and pills are offered only where
+  // the server mode allows them. Fail closed on a null mode.
+  const showTranscript = showsPinyinTranscript(mode) && pinyinVisible && Boolean(sentence.pinyin);
+  const allowPills = showsPills(mode);
   const handlePlay = useCallback(() => {
     onPlay?.(sentence.index);
   }, [onPlay, sentence.index]);
@@ -200,21 +235,25 @@ export const SentenceDisplay = memo(function SentenceDisplay({
                 );
               }
 
+              // Pill: rolling_preview AND pillEligible AND a pinyin to show.
+              const pill =
+                allowPills && word.pillEligible === true && word.pinyin ? word.pinyin : undefined;
+
               return (
                 <SentenceWord
                   key={`${word.glyph}-${idx}`}
                   word={word}
+                  pill={pill}
                   onPopoverOpen={onPopoverOpen}
                 />
               );
             })}
           </div>
 
-          {/* Pinyin — rendered only when the payload actually carries pinyin.
-              Some passage rows return the glyphs in this field; printing them
-              under the identical sentence reads as a duplicate line, so the
-              display guard is "does it contain latin letters". */}
-          {/[a-z]/i.test(sentence.pinyin ?? "") && (
+          {/* Pinyin transcript — mode-gated (Story 39-4). Shown only in
+              pinyin_assisted and rolling_preview, and only while the session
+              toggle is on. clean_hanzi never renders it. */}
+          {showTranscript && (
             <div
               className="sentence-display__pinyin font-sm text-secondary lh-1-4"
               aria-label="Pinyin"
