@@ -39,6 +39,7 @@ import { ProgressionModule } from "../modules/progression/nest/progression.modul
 import { ToneGateModule } from "../modules/tone-gate/nest/tone-gate.module.js";
 import { SpeechScoringModule } from "../modules/speech-scoring/nest/speech-scoring.module.js";
 import { GoalRouterModule } from "../modules/goal-router/nest/goal-router.module.js";
+import { SpeakingGuardrailModule } from "../modules/speaking-guardrail/nest/speaking-guardrail.module.js";
 import { StudyModule } from "../modules/study/nest/study.module.js";
 import { ActivityModule } from "../modules/activity/nest/activity.module.js";
 import { AiModule } from "../modules/ai/nest/ai.module.js";
@@ -126,6 +127,10 @@ import { AppExceptionFilter } from "./exception.filter.js";
     // source `goal_router`. Path /v1/goal-router/* shares no prefix with any
     // other module.
     GoalRouterModule,
+    // Speaking guardrail (Epic 37 / Story 37-2): `GET /v1/speaking/status`,
+    // `POST /v1/speaking/log`, `PUT /v1/speaking/target` (RequireAuthGuard; no
+    // tier or route gate). Siblings of /v1/speaking/attempts on distinct paths.
+    SpeakingGuardrailModule,
     // Study (Epic 35 / Story 35-5): `GET /v1/study/queue?limit=` with the
     // calibrated `OptionalAuthGuard, RequireToneGateGuard` — the one guarded
     // track-specific study-queue route; returns the banded
