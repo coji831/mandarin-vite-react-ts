@@ -80,16 +80,7 @@ missing rule, not a later task.
 
 ## The flex scroll chain
 
-Internal scroll (an area scrolls while the page does not) needs all three, or it silently does nothing:
-
-```
-.root { height: 100vh }                    /* bounded, NOT min-height */
-  .child { flex: 1; min-height: 0 }
-    .scroll { flex: 1; overflow-y: auto; min-height: 0 }
-```
-
-`min-height` is a floor, not a ceiling, and a flex item defaults to `min-height: auto` so it cannot
-shrink below its content. Both are why `overflow-y: auto` fails without them.
+Internal scroll needs a bounded root, `min-height: 0` on each flex child, and `overflow-y: auto` on the scroll area. The worked rule and the failure modes are in `docs/guides/design/layout-physics.md` ("The Scroll Chain Rule"); that is the one copy.
 
 ## Where the detail lives
 
