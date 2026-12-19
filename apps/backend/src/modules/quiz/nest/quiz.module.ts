@@ -30,6 +30,7 @@ import { SandhiDrillService } from "../strategies/SandhiDrillService.js";
 // class at callback time. No runtime cycle: ProgressionService imports QuizService
 // as a type only, so the service module is side-effect-free.
 import { ProgressionService } from "../../progression/services/ProgressionService.js";
+import { LearnerTrackService } from "../../progression/services/LearnerTrackService.js";
 import { GuardsModule } from "../../../nest/guards/guards.module.js";
 import { ActivityModule } from "../../activity/nest/activity.module.js";
 import { ActivityService } from "../../activity/index.js";
@@ -64,12 +65,21 @@ import { ProgressionModule } from "../../progression/nest/progression.module.js"
         progressionService: ProgressionService,
         activityService: ActivityService,
         reviewService: ReviewService,
-      ) => new QuizService(quizRepository, progressionService, activityService, reviewService),
+        learnerTrackService: LearnerTrackService,
+      ) =>
+        new QuizService(
+          quizRepository,
+          progressionService,
+          activityService,
+          reviewService,
+          learnerTrackService,
+        ),
       inject: [
         QuizRepository,
         forwardRef(() => ProgressionService) as never,
         ActivityService,
         ReviewService,
+        forwardRef(() => LearnerTrackService) as never,
       ],
     },
     { provide: SandhiDrillService, useFactory: () => new SandhiDrillService() },

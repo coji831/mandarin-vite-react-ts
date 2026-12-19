@@ -19,6 +19,7 @@ import {
 import { HTTP_CODE_METADATA } from "@nestjs/common/constants";
 import type { Request } from "express";
 import { QuizNestController } from "../quiz-nest.controller.js";
+import { HandwritingSuppressedError } from "../../../review/index.js";
 import {
   QuizAnswerValidationError,
   QuizAttemptForbiddenError,
@@ -605,31 +606,46 @@ describe("QuizNestController (Story 24-13)", () => {
     it("delegates with defaults (type=audio-to-pinyin-tone, count=20) when absent", async () => {
       mockQuizService.generateQuestions.mockResolvedValue([{ id: "q1" }]);
 
-      const result = await controller.getQuestions(undefined, undefined);
+      const result = await controller.getQuestions(undefined, undefined, undefined, makeReq());
 
-      expect(mockQuizService.generateQuestions).toHaveBeenCalledWith("audio-to-pinyin-tone", 20);
+      expect(mockQuizService.generateQuestions).toHaveBeenCalledWith(
+        "audio-to-pinyin-tone",
+        20,
+        undefined,
+        "user123",
+      );
       expect(result).toEqual([{ id: "q1" }]);
     });
 
     it("passes explicit type/count through", async () => {
       mockQuizService.generateQuestions.mockResolvedValue([]);
 
-      await controller.getQuestions("ime-simulator", "25");
+      await controller.getQuestions("ime-simulator", "25", undefined, makeReq());
 
-      expect(mockQuizService.generateQuestions).toHaveBeenCalledWith("ime-simulator", 25);
+      expect(mockQuizService.generateQuestions).toHaveBeenCalledWith(
+        "ime-simulator",
+        25,
+        undefined,
+        "user123",
+      );
     });
 
     it("passes passageId through for comprehension questions (Story 35-11)", async () => {
       mockQuizService.generateQuestions.mockResolvedValue([{ id: "comp-1" }]);
 
-      const result = await controller.getQuestions("comprehension", "5", "p_00001");
+      const result = await controller.getQuestions("comprehension", "5", "p_00001", makeReq());
 
-      expect(mockQuizService.generateQuestions).toHaveBeenCalledWith("comprehension", 5, "p_00001");
+      expect(mockQuizService.generateQuestions).toHaveBeenCalledWith(
+        "comprehension",
+        5,
+        "p_00001",
+        "user123",
+      );
       expect(result).toEqual([{ id: "comp-1" }]);
     });
 
     it("rejects comprehension questions without passageId with 400 VALIDATION_ERROR", async () => {
-      const err = await controller.getQuestions("comprehension", "5").then(
+      const err = await controller.getQuestions("comprehension", "5", undefined, makeReq()).then(
         () => {
           throw new Error("expected rejection");
         },
@@ -646,7 +662,7 @@ describe("QuizNestController (Story 24-13)", () => {
     });
 
     it("rejects a whitespace-only passageId for comprehension with 400", async () => {
-      const err = await controller.getQuestions("comprehension", "5", "   ").then(
+      const err = await controller.getQuestions("comprehension", "5", "   ", makeReq()).then(
         () => {
           throw new Error("expected rejection");
         },
@@ -661,10 +677,26 @@ describe("QuizNestController (Story 24-13)", () => {
       expect(mockQuizService.generateQuestions).not.toHaveBeenCalled();
     });
 
+    it("HandwritingSuppressedError → 403 HANDWRITING_SUPPRESSED (Story 38-3)", async () => {
+      mockQuizService.generateQuestions.mockRejectedValue(new HandwritingSuppressedError());
+
+      const err = await controller.getQuestions("x", "10", undefined, makeReq()).then(
+        () => {
+          throw new Error("expected rejection");
+        },
+        (e: unknown) => e,
+      );
+
+      expect(err).toBeInstanceOf(ForbiddenException);
+      expect((err as ForbiddenException).getResponse()).toMatchObject({
+        code: "HANDWRITING_SUPPRESSED",
+      });
+    });
+
     it("strategy error → 500 LOAD_ERROR envelope", async () => {
       mockQuizService.generateQuestions.mockRejectedValue(new Error("boom"));
 
-      const err = await controller.getQuestions("x", "10").then(
+      const err = await controller.getQuestions("x", "10", undefined, makeReq()).then(
         () => {
           throw new Error("expected rejection");
         },

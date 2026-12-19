@@ -8,6 +8,7 @@
  */
 import type { QuizCompletedPayload } from "@mandarin/shared-types";
 import { SKILL_DIMENSIONS } from "@mandarin/shared-constants";
+import { HandwritingSuppressedError, WRITING_SUPPRESSED_TRACK } from "../../review/index.js";
 import { createLogger } from "../../../shared/utils/logger.js";
 import type { ActivityService } from "../../activity/index.js";
 import { comprehensionQuizStrategy, getStrategy, getRegisteredTypes } from "../strategies/index.js";
@@ -106,7 +107,13 @@ interface IReviewService {
   ): Promise<unknown>;
 }
 
+/** Reads the learner's stored track (`null` = not chosen). */
+interface ITrackReader {
+  getTrack(userId: string): Promise<string | null>;
+}
+
 export class QuizService {
+  private trackReader: ITrackReader | null;
   private quizRepository: IQuizRepository;
   private progressionService: IProgressionService;
   private activityService: ActivityService;
@@ -117,7 +124,9 @@ export class QuizService {
     progressionService: IProgressionService,
     activityService: ActivityService,
     reviewService: IReviewService,
+    trackReader: ITrackReader | null = null,
   ) {
+    this.trackReader = trackReader;
     if (!quizRepository) throw new Error("QuizService requires quizRepository");
     if (!reviewService) throw new Error("QuizService requires reviewService");
     this.quizRepository = quizRepository;
@@ -571,9 +580,20 @@ export class QuizService {
     quizType: string,
     count: number = 20,
     passageId?: string,
+    callerUserId?: string,
   ): Promise<unknown[]> {
     const strategy = getStrategy(quizType);
     if (!strategy) throw new Error(`Unknown quiz type: ${quizType}`);
+    // Epic 38 / Story 38-3: a writing format is closed for `fast_casual`. A
+    // guest has no track and is unaffected.
+    if (
+      strategy.skillDimension === SKILL_DIMENSIONS.HANDWRITING &&
+      callerUserId &&
+      this.trackReader &&
+      (await this.trackReader.getTrack(callerUserId)) === WRITING_SUPPRESSED_TRACK
+    ) {
+      throw new HandwritingSuppressedError();
+    }
     let pool: unknown[];
     if (quizType === "comprehension") {
       if (!passageId) {

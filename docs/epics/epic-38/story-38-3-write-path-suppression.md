@@ -1,13 +1,13 @@
 ---
 purpose: "Story 38-3 — Write-path suppression and quiz pool"
-status: planned
+status: completed
 last-verified: 2026-12-19
 type: story
 ---
 
 # Story 38-3: Write-path suppression and quiz pool
 
-**Status:** planned
+**Status:** completed
 
 ## Requirement
 
@@ -17,9 +17,9 @@ Starts by measuring `ReviewService.ts:402-460`; the controller already forwards 
 
 ### Acceptance criteria
 
-- [ ] `POST /v1/review/result` with `skillDimension=handwriting` returns `HANDWRITING_SUPPRESSED` for `fast_casual`. _Verify: http test._
-- [ ] `POST /v1/study/handwriting/rate` for `fast_casual` returns the same code (reused, Epic 36). _Verify: existing test plus a case._
-- [ ] The quiz pool holds no writing format for `fast_casual`. _Verify: pool test._
+- [x] `POST /v1/review/result` with `skillDimension=handwriting` returns `HANDWRITING_SUPPRESSED` for `fast_casual`. _Verify: http test._
+- [x] `POST /v1/study/handwriting/rate` for `fast_casual` returns the same code (reused, Epic 36). _Verify: existing test plus a case._
+- [x] The quiz pool holds no writing format for `fast_casual`. _Verify: pool test._
 
 ### Rules
 
@@ -28,11 +28,13 @@ Starts by measuring `ReviewService.ts:402-460`; the controller already forwards 
 
 ## Verification
 
-| Command        | Result |
-| -------------- | ------ |
-| `npm run test` | —      |
+| Command                                                                | Result                |
+| ---------------------------------------------------------------------- | --------------------- |
+| `npx vitest run src/modules/review src/modules/quiz` (backend)         | 27 files, all passing |
+| `npm run format:check` / `npm run lint` / `npm run build` / `npm test` | pass                  |
+| `npm run check:commit-message`                                         | pass                  |
 
 ## Status
 
-- Commits: —
-- Not done / limitations: —
+- Commits: this story's single commit
+- Not done / limitations: no registered quiz format writes the handwriting dimension today, so the pool guard keys on a format's declared `skillDimension` and is exercised with a test format; band tolerance and the audio-first session shape are Stories 38-4 onward.
