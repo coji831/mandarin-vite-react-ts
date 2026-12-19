@@ -9,7 +9,13 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as barrel from "../index.js";
-import { STUDY_SKILL_MODES, STUDY_SKILL_MODE_VALUES, STUDY_BAND_BOUNDS } from "../study.js";
+import {
+  STUDY_SKILL_MODES,
+  STUDY_SKILL_MODE_VALUES,
+  STUDY_BAND_BOUNDS,
+  FAST_CASUAL_BAND_BOUNDS,
+  FAST_CASUAL_RESPONSE_WINDOW_MS,
+} from "../study.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DTS_SOURCE = fs.readFileSync(path.resolve(__dirname, "../index.d.ts"), "utf-8");
@@ -54,5 +60,46 @@ describe("study band contract (Epic 35 / Story 35-1)", () => {
     expect(DTS_SOURCE).toContain("export declare const STUDY_SKILL_MODES");
     expect(DTS_SOURCE).toContain("export declare const STUDY_SKILL_MODE_VALUES");
     expect(DTS_SOURCE).toContain("export declare const STUDY_BAND_BOUNDS");
+  });
+});
+
+describe("fast casual band contract (Epic 38 / Story 38-1)", () => {
+  it("declares the locked fast casual bounds", () => {
+    expect(FAST_CASUAL_BAND_BOUNDS).toEqual({
+      listening_speaking: { min: 0.75, max: 0.85 },
+      reading_recognition: { min: 0.15, max: 0.25 },
+      writing: { min: 0, max: 0 },
+    });
+    expect(Object.keys(FAST_CASUAL_BAND_BOUNDS)).toEqual(STUDY_SKILL_MODE_VALUES);
+  });
+
+  it("lets the three bands sum to exactly 1", () => {
+    const b = FAST_CASUAL_BAND_BOUNDS;
+    const lo = b.listening_speaking.min + b.reading_recognition.min + b.writing.min;
+    const hi = b.listening_speaking.max + b.reading_recognition.max + b.writing.max;
+    expect(lo).toBeLessThanOrEqual(1);
+    expect(hi).toBeGreaterThanOrEqual(1);
+    // writing is exactly zero; the two remaining bands can complete to 1
+    expect(b.listening_speaking.max + b.reading_recognition.min).toBeCloseTo(1, 10);
+    expect(b.listening_speaking.min + b.reading_recognition.max).toBeCloseTo(1, 10);
+  });
+
+  it("sets the response window to 5000 ms", () => {
+    expect(FAST_CASUAL_RESPONSE_WINDOW_MS).toBe(5000);
+  });
+
+  it("leaves the standard_hsk bounds untouched", () => {
+    expect(STUDY_BAND_BOUNDS.listening_speaking).toEqual({ min: 0.4, max: 0.5 });
+  });
+
+  it("freezes the bounds, re-exports from the barrel and declares them in index.d.ts", () => {
+    expect(Object.isFrozen(FAST_CASUAL_BAND_BOUNDS)).toBe(true);
+    for (const mode of STUDY_SKILL_MODE_VALUES) {
+      expect(Object.isFrozen(FAST_CASUAL_BAND_BOUNDS[mode])).toBe(true);
+    }
+    expect(barrel.FAST_CASUAL_BAND_BOUNDS).toBe(FAST_CASUAL_BAND_BOUNDS);
+    expect(barrel.FAST_CASUAL_RESPONSE_WINDOW_MS).toBe(5000);
+    expect(DTS_SOURCE).toContain("export declare const FAST_CASUAL_BAND_BOUNDS");
+    expect(DTS_SOURCE).toContain("export declare const FAST_CASUAL_RESPONSE_WINDOW_MS");
   });
 });
