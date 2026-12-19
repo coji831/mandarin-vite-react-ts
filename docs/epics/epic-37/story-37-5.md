@@ -1,13 +1,13 @@
 ---
 purpose: "Story 37-5 — Dashboard gauge, banner and nudge, guest parity"
-status: planned
+status: completed
 last-verified: 2026-12-19
 type: story
 ---
 
 # Story 37-5: Dashboard gauge, banner and nudge, guest parity
 
-**Status:** planned
+**Status:** completed
 
 ## Requirement
 
@@ -30,12 +30,20 @@ Archetype `overview`; the design note in the README applies.
 
 ## Verification
 
-| Command                                           | Result  |
-| ------------------------------------------------- | ------- |
-| `npm run lint:css --workspace=@mandarin/frontend` | pending |
-| `npm test`                                        | pending |
+| Command                                           | Result                                                |
+| ------------------------------------------------- | ----------------------------------------------------- |
+| `npm run format:check`                            | pass                                                  |
+| `npm run lint`                                    | pass (0 errors)                                       |
+| `npm run lint:css --workspace=@mandarin/frontend` | pass (no stylesheet added; spine `Progress` owns CSS) |
+| `npm run build`                                   | pass                                                  |
+| `npm test`                                        | pass (changed scope)                                  |
+| `npm run check:module-boundaries`                 | pass                                                  |
+| `npm run check:registry-stories`                  | pass                                                  |
+| `npm run check:closure`                           | pass (0 dangling)                                     |
 
 ## Status
 
-- Commits: 50
-- Not done / limitations: none
+- Commits:
+- Spine gaps: none. `Alert` has no dismiss unless `onDismiss` is passed (the banner passes none); `Progress` ships a `forced-colors` block and reduced-motion handling, so no local gauge CSS exists. The `warn` banner is announced `role="alert"` by spine; the info nudge is `role="status"`.
+- Route: `learn_speaking_prompt` (`/learn/speaking-prompt`) added to `paths.ts` here because 37-6 had not; 37-6 adds the route and page inventory row.
+- Not done / limitations: the below-pace nudge is remembered per ISO week in `localStorage` on this device.
