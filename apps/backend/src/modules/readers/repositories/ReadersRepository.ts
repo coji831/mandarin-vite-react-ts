@@ -14,6 +14,7 @@ import type {
   CreatePassageInput,
   PassageRecord,
   PassageContent,
+  WordRecord,
 } from "../types/readers.js";
 
 /**
@@ -36,6 +37,17 @@ export class ReadersRepository {
     });
 
     return records.map(this.toRecord);
+  }
+
+  /**
+   * Find the dictionary word for a simplified glyph (Epic 39 / Story 39-3). Same
+   * `simplified` match as the words module's lookup; `null` when no word has it.
+   */
+  async findWordByGlyph(glyph: string): Promise<WordRecord | null> {
+    return prisma.word.findFirst({
+      where: { simplified: glyph },
+      select: { id: true, simplified: true, pinyin: true, meaning: true },
+    });
   }
 
   /**

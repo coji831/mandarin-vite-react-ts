@@ -7,6 +7,7 @@
 
 import type { MasteryEvidence } from "@mandarin/shared-constants";
 import type { ReaderMode } from "../services/readerMode.js";
+import type { WordSaveDimension } from "../services/wordLookup.js";
 
 /** A single word segment produced by the segmenter. */
 export interface WordSegment {
@@ -76,10 +77,37 @@ export interface PassageSentence {
  * `rolling_preview` on a word whose `audio_spoken` evidence passes the shared
  * `isMastered` predicate. `pillRank` orders the eligible tokens (foundational
  * anchors first, then reading order); it is null for every other token.
+ *
+ * `pinyin` is ABSENT, not null, in `clean_hanzi` (Epic 39 / Story 39-2 prerequisite):
+ * reveal data comes only from the on-demand word lookup, never from the passage.
  */
-export interface PassageViewWord extends EnrichedWord {
+export interface PassageViewWord extends Omit<EnrichedWord, "pinyin"> {
+  pinyin?: string | null;
   pillEligible: boolean;
   pillRank: number | null;
+}
+
+/** A word row as the reader lookup reads it (Epic 39 / Story 39-3). */
+export interface WordRecord {
+  id: string;
+  simplified: string | null;
+  pinyin: string | null;
+  meaning: string | null;
+}
+
+/**
+ * Word lookup result for one tapped glyph (Epic 39 / Story 39-3). `saveDimension`
+ * is derived on the server from the caller's track; the client cannot set it.
+ * `wordId` is the `itemId` for the one-tap review save (`Word.id`, the key the
+ * review queue uses; the glyph is not).
+ */
+export interface WordLookupData {
+  glyph: string;
+  wordId: string;
+  pinyin: string | null;
+  toneNumbers: number[];
+  gloss: string | null;
+  saveDimension: WordSaveDimension;
 }
 
 /**

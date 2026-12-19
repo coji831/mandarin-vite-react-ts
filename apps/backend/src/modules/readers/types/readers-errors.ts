@@ -37,6 +37,16 @@ export class PassageNotFoundError extends Error {
 }
 
 /**
+ * Word not found in the dictionary for a looked-up glyph.
+ */
+export class WordNotFoundError extends Error {
+  constructor(glyph: string) {
+    super(`Word not found: ${glyph}`);
+    this.name = "WordNotFoundError";
+  }
+}
+
+/**
  * Validation failure — precondition not met (e.g., invalid argument).
  */
 export class ValidationError extends Error {

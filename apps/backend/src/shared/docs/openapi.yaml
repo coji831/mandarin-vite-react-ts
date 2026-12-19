@@ -6,7 +6,7 @@ info:
     Production backend API for Mandarin vocabulary learning and AI-powered
     conversation generation. All endpoints are versioned under /api/v1.
 
-    This reference documents the full NestJS 11 route surface: 69 route paths
+    This reference documents the full NestJS 11 route surface: 70 route paths
     across the 23 backend modules (activity, ai, audio, auth, characters,
     chengyu, foundations, goal-router, grammar, health, mnemonics,
     observability, phonetic-clusters, progression, quiz, radicals, readers,
@@ -3935,6 +3935,88 @@ paths:
                 $ref: "#/components/schemas/ErrorEnvelope"
         "500":
           description: Failed to get passage audio (LOAD_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /v1/readers/words/{glyph}:
+    get:
+      summary: Look up a word for the reader
+      tags:
+        - Readers
+      description: |
+        Looks up one tapped glyph for the reader popover: pinyin with tone marks,
+        `toneNumbers` (one per syllable; neutral tone is `0`), the English gloss,
+        the word id, and `saveDimension`. `saveDimension` is derived on the server
+        from the caller's learning track: `standard_hsk` gives `digital_recognition`,
+        `fast_casual` gives `audio_spoken`, and a guest or an unchosen track gives
+        `null` (Save disabled). Optional auth. Any query parameter, including a
+        client-supplied `saveDimension`, is rejected with 400 VALIDATION_ERROR.
+        One-tap save posts to `POST /v1/review/result` with `itemType: "word"`,
+        `itemId` set to `wordId`, and `skillDimension` set to `saveDimension`.
+      parameters:
+        - name: glyph
+          in: path
+          required: true
+          schema:
+            type: string
+            maxLength: 10
+            pattern: "^[\u3400-\u4dbf\u4e00-\u9fff]+$"
+          description: Simplified Hanzi glyph, 1 to 10 characters
+      responses:
+        "200":
+          description: Word lookup result
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    required:
+                      - glyph
+                      - wordId
+                      - pinyin
+                      - toneNumbers
+                      - gloss
+                      - saveDimension
+                    properties:
+                      glyph:
+                        type: string
+                      wordId:
+                        type: string
+                        description: Word id; the `itemId` for the review save
+                      pinyin:
+                        type: string
+                        nullable: true
+                      toneNumbers:
+                        type: array
+                        items:
+                          type: integer
+                          minimum: 0
+                          maximum: 5
+                      gloss:
+                        type: string
+                        nullable: true
+                      saveDimension:
+                        type: string
+                        nullable: true
+                        enum: [digital_recognition, audio_spoken, null]
+        "400":
+          description: Invalid glyph, or any query parameter supplied (VALIDATION_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "404":
+          description: Word not found for the glyph (NOT_FOUND)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "500":
+          description: Failed to get word (INTERNAL_ERROR)
           content:
             application/json:
               schema:
