@@ -189,10 +189,10 @@ if (fs.existsSync(userDir)) {
   }
 }
 
+// The repo's own always-on layer. The user-level Copilot file is outside the repo, loads only in a
+// Copilot session, and is reported on its own line below, so it does not count against the repo cap.
 const alwaysOn =
-  projectAlways.reduce((n, f) => n + size(f), 0) +
-  uncond.reduce((n, r) => n + r.bytes, 0) +
-  userBytes;
+  projectAlways.reduce((n, f) => n + size(f), 0) + uncond.reduce((n, r) => n + r.bytes, 0);
 
 // ---- per-path fan-in ---------------------------------------------------------------------------
 const paths = Array.isArray(profile.representative_paths) ? profile.representative_paths : [];
@@ -213,15 +213,15 @@ console.log("ALWAYS-ON (every task, before any file is opened)");
 for (const f of projectAlways) console.log(`  ${pad(f, 52)} ${String(num(size(f))).padStart(8)}`);
 for (const r of uncond)
   console.log(`  ${pad(`${r.name} (paths: **)`, 52)} ${String(num(r.bytes)).padStart(8)}`);
-for (const f of userFiles)
-  console.log(
-    `  ${pad(clip(`~/.copilot/instructions/${f.name}`, 52), 52)} ${String(num(f.bytes)).padStart(8)}`,
-  );
 const alwaysCap = profile.always_on_cap_bytes;
 const alwaysOver = alwaysCap != null && alwaysOn > alwaysCap;
 console.log(
   `  ${pad("SESSION TOTAL", 52)} ${String(num(alwaysOn)).padStart(8)}   cap ${num(alwaysCap)}   ${alwaysOver ? "OVER" : "ok"}`,
 );
+for (const f of userFiles)
+  console.log(
+    `  ${pad(clip(`~/.copilot/instructions/${f.name}`, 52), 52)} ${String(num(f.bytes)).padStart(8)}   (Copilot-only, outside the repo; not in the total)`,
+  );
 
 console.log(
   "\nSCOPED FAN-IN (an edit at this path, on top of the always-on layer above; a rule with",
