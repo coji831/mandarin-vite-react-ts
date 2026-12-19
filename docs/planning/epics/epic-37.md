@@ -54,13 +54,7 @@ matching or tutor marketplace (post-v1, pack Deferred); voice rooms; streak mech
 3. A guest's log is session-local — no server row is written for a guest session.
 4. The tutor links are plain outbound links labelled as external; no tracking parameter is required for
    them to work.
-5. The target is configurable per learner (`weeklyStudyHours` from 30), and the default is 2 h.
-   _(Corrected 2026-12-16: `weeklyStudyHours` is the goal router's total weekly study-hours target from
-   the horizon — 7 / 5 / 3 / 2 (`GOAL_STUDY_HOURS`, `apps/backend/prisma/schema.prisma:282`) — while the
-   research fixes the spoken-output floor at 2 h/week independent of total study time (CR spec §2.2;
-   Standard HSK blueprint §5.2). Default target = the research 120 min/week floor; a null
-   `weeklyStudyHours` maps to 120 min. Whether the target scales with `weeklyStudyHours` is the
-   owner-only decision in the BR pre-answers.)_
+5. The target is the 120-min floor; `weeklyStudyHours` is displayed as the study budget; an override is stored in `SpeakingTarget` and is never below 120 (cap 1200).
 6. Events: speaking-minute logs and the two-week zero-output flag are emitted through 32's single write
    path as `speaking_session_logged` and `speaking_zero_output_flagged` (32's taxonomy members); no
    feature-local event type is declared.
@@ -179,12 +173,7 @@ Research pack = `_archive/pinyinpal-vision/research/` in the owner's hub archive
 
 **Owner-only decisions:**
 
-- **Is the speaking target the fixed 120 min/week floor, or `weeklyStudyHours` (7 / 5 / 3 / 2 by
-  horizon)?** AC5 names `weeklyStudyHours`; the research fixes a 2 h/week speaking floor independent
-  of total study time. **Recommended default:** the target is the 120 min/week floor and
-  `weeklyStudyHours` is the study budget (shown, not the speaking target); a learner override may
-  raise it, never below 120. If the owner keeps `weeklyStudyHours` as the target, AC5 stands as
-  written and only the null case (→ 120) needs pinning.
+- **Resolved by the owner (2026-12-19): accepted the 120 min/week floor.** The speaking target is the fixed floor; `weeklyStudyHours` is the study budget, shown and not the target; a learner override may raise it, never below 120 (cap 1200). A null `weeklyStudyHours` maps to 120. Recorded in `docs/epics/epic-37/README.md` `## Decisions`.
 
 ---
 
