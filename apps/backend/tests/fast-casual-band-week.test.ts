@@ -125,7 +125,11 @@ function buildHarness(): Harness {
     },
   });
 
-  return { tracks, queue: new StudyQueueService(studyRepository, composer), loads };
+  return {
+    tracks,
+    queue: new StudyQueueService(studyRepository, composer, { isPivotReached: async () => false }),
+    loads,
+  };
 }
 
 describe("Fast Casual band over a simulated week (Story 38-4, AC1)", () => {

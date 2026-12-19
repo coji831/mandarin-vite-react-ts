@@ -23,6 +23,7 @@ export const ROUTE_PATTERNS = {
     `/v1/progression/foundation-progress/${sectionId}`,
   progressionPhaseGate: "/v1/progression/phase-gate",
   progressionGates: "/v1/progression/gates",
+  progressionPivotStatus: "/v1/progression/pivot-status",
   progressionRadicalProgress: "/v1/progression/radical-progress",
   progressionRadicalProgressById: (radicalId) => `/v1/progression/radical-progress/${radicalId}`,
   quizAttempts: "/v1/quiz/attempts",

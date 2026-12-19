@@ -1,8 +1,8 @@
 /**
  * @file apps/backend/src/modules/readers/nest/__tests__/readers.module.test.ts
  * @description Nest DI wiring test for `ReadersModule` (Epic 39 / Story 39-1):
- * the `PIVOT_SIGNAL` token resolves to the Epic 39 fixture, which reports the
- * pivot as not reached.
+ * the `PIVOT_SIGNAL` token resolves to a real provider (Epic 40 / Story 40-5),
+ * not the Epic 39 always-false fixture.
  */
 import { describe, it, expect } from "vitest";
 import { Test } from "@nestjs/testing";
@@ -14,18 +14,20 @@ process.env.JWT_SECRET = process.env.JWT_SECRET ?? "test-jwt-secret-for-unit-tes
 process.env.JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET ?? "test-jwt-refresh-secret";
 
 const { ReadersModule } = await import("../readers.module.js");
-const { PIVOT_SIGNAL, PIVOT_SIGNAL_FIXTURE } = await import("../../services/pivotSignal.js");
+const { PIVOT_SIGNAL } = await import("../../services/pivotSignal.js");
 
 describe("ReadersModule PivotSignal wiring (Epic 39 / Story 39-1)", () => {
-  it("binds PIVOT_SIGNAL to the fixture that reports the pivot as not reached", async () => {
+  it("binds PIVOT_SIGNAL to a real provider with an isPivotReached function", async () => {
     const moduleRef = await Test.createTestingModule({
       imports: [ReadersModule],
     }).compile();
 
     try {
-      const signal = moduleRef.get<typeof PIVOT_SIGNAL_FIXTURE>(PIVOT_SIGNAL);
-      expect(signal).toBe(PIVOT_SIGNAL_FIXTURE);
-      await expect(signal.isPivotReached("user-1")).resolves.toBe(false);
+      const signal = moduleRef.get<{ isPivotReached(userId: string): Promise<boolean> }>(
+        PIVOT_SIGNAL,
+      );
+      expect(typeof signal.isPivotReached).toBe("function");
+      await expect(signal.isPivotReached("")).resolves.toBe(false);
     } finally {
       await moduleRef.close();
     }

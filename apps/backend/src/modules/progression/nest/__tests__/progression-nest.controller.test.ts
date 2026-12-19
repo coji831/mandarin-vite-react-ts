@@ -56,6 +56,7 @@ describe("ProgressionNestController (Story 24-13)", () => {
     upsertRadicalProgress: ReturnType<typeof vi.fn>;
   };
   let mockReviewService: { recordRating: ReturnType<typeof vi.fn> };
+  let mockPivotStatus: { getStatus: ReturnType<typeof vi.fn> };
 
   beforeEach(() => {
     mockProgressionService = {
@@ -68,10 +69,47 @@ describe("ProgressionNestController (Story 24-13)", () => {
       upsertRadicalProgress: vi.fn(),
     };
     mockReviewService = { recordRating: vi.fn() };
+    mockPivotStatus = { getStatus: vi.fn() };
     controller = new ProgressionNestController(
       mockProgressionService as never,
       mockReviewService as never,
+      mockPivotStatus as never,
     );
+  });
+
+  describe("getPivotStatus (GET, optionalAuth; Epic 40 / Story 40-5)", () => {
+    const status = {
+      pivoted: true,
+      track: "fast_casual",
+      masteredSpoken: 300,
+      threshold: 300,
+      readiness: { dependencyRatio: null, homophoneClusters: 0 },
+    };
+
+    it("signed-in learner → 200 with the status for the authenticated userId", async () => {
+      mockPivotStatus.getStatus.mockResolvedValue(status);
+
+      const result = await controller.getPivotStatus(makeReq({ userId: "user-1" }));
+
+      expect(result).toEqual(status);
+      expect(mockPivotStatus.getStatus).toHaveBeenCalledWith("user-1");
+    });
+
+    it("guest → the status service answers the empty status for an undefined userId", async () => {
+      mockPivotStatus.getStatus.mockResolvedValue({ ...status, pivoted: false, track: null });
+
+      await controller.getPivotStatus(makeReq({ userId: undefined }));
+
+      expect(mockPivotStatus.getStatus).toHaveBeenCalledWith(undefined);
+    });
+
+    it("a failing status read answers 500 LOAD_FAILED", async () => {
+      mockPivotStatus.getStatus.mockRejectedValue(new Error("db down"));
+
+      await expect(controller.getPivotStatus(makeReq({ userId: "user-1" }))).rejects.toMatchObject({
+        status: 500,
+      });
+    });
   });
 
   describe("getFoundationProgress (GET, optionalAuth)", () => {

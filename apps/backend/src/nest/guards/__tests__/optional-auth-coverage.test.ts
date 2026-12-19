@@ -252,6 +252,15 @@ const OPTIONAL_AUTH_ROUTES: OptionalAuthRouteRow[] = [
     reaches:
       "ReadersService.getPassageAudio → ReadersAudioService → AudioSynthesizer (GCS exists-check) → IAIQuota.consume(tts) + AICallLogWriter.record(tts) on cache miss (no per-user read)",
   },
+  {
+    verb: "GET",
+    path: "/v1/progression/pivot-status",
+    handler: "src/modules/progression/nest/progression-nest.controller.ts#getPivotStatus",
+    guestBehaviour:
+      "empty status (`pivoted: false`, `track: null`, `masteredSpoken: 0`, empty readiness) — `PivotStatusService.getStatus` returns before any read",
+    reaches:
+      "signed-in only: ProgressionRepository.findPhaseGateByUser, ReadersRepository.findAudioSpokenWordEvidence and ActivityService.countRevealTapsSince (all reads, no write)",
+  },
 ];
 
 /**
@@ -527,6 +536,27 @@ const OPTIONAL_USER_ID_SIGNATURES: OptionalUserIdRow[] = [
     disposition:
       "guest-safe-no-user-scope:src/modules/quiz/services/QuizService.ts#generateQuestions",
     evidence: "await strategy.generateQuestions(/*userId*/);",
+  },
+  {
+    declaresIn: "src/modules/progression/services/pivotStatus.ts#isPivotReached",
+    declares: "userId: string | null",
+    disposition:
+      "guest-safe-no-user-scope:src/modules/progression/services/pivotStatus.ts#isPivotReached",
+    evidence: "if (!userId) return false;",
+  },
+  {
+    declaresIn: "src/modules/progression/services/pivotStatus.ts#getStatus",
+    declares: "userId: string | null",
+    disposition:
+      "guest-safe-no-user-scope:src/modules/progression/services/pivotStatus.ts#getStatus",
+    evidence: "if (!userId) {",
+  },
+  {
+    declaresIn: "src/modules/study/services/StudyQueueService.ts#isPivotReached",
+    declares: "userId: string | null",
+    disposition:
+      "guest-safe-no-user-scope:src/modules/progression/services/pivotStatus.ts#isPivotReached",
+    evidence: "if (!userId) return false;",
   },
 ];
 

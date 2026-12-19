@@ -1,11 +1,11 @@
 /**
  * @file apps/backend/src/modules/readers/services/pivotSignal.ts
  * @description The pivot signal input to the reader render-mode resolver
- * (Epic 39 / Story 39-1).
+ * (Epic 39 / Story 39-1; real provider from Epic 40 / Story 40-5).
  *
- * Epic 39 takes the pivot as an input and does not compute it. The token is
- * bound to a fixture that reports the pivot as not reached. Epic 40 replaces
- * this binding with the real signal and owns the threshold.
+ * The injection token stays `PIVOT_SIGNAL`. Its value is now a real provider
+ * backed by the pivot status (`PivotStatusService.isPivotReached`), not the Epic 39
+ * always-false fixture. The reader never computes the threshold itself.
  */
 
 /** Injection token for the pivot signal. */
@@ -17,7 +17,14 @@ export interface PivotSignal {
   isPivotReached(userId: string): Promise<boolean>;
 }
 
-/** Epic 39 binding: the pivot is never reached until Epic 40 supplies the signal. */
-export const PIVOT_SIGNAL_FIXTURE: PivotSignal = Object.freeze({
-  isPivotReached: async (): Promise<boolean> => false,
-});
+/** The part of the pivot status the signal reads (structural, so tests can pass a stub). */
+export interface PivotFlagSource {
+  isPivotReached(userId: string): Promise<boolean>;
+}
+
+/** Wrap the pivot status as the reader's `PivotSignal`. Stateless: every read is live. */
+export function createPivotSignal(source: PivotFlagSource): PivotSignal {
+  return Object.freeze({
+    isPivotReached: (userId: string): Promise<boolean> => source.isPivotReached(userId),
+  });
+}

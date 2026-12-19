@@ -30,10 +30,13 @@ import { AudioModule, AUDIO_PASSAGE_PATHS } from "../../audio/nest/audio.module.
 import { AudioService } from "../../audio/services/AudioService.js";
 import { CacheService } from "../../../shared/infrastructure/cache/CacheService.js";
 import { AiModule, AI_GATEWAY, AI_QUOTA, type IAIGateway } from "../../ai/index.js";
-import { PIVOT_SIGNAL, PIVOT_SIGNAL_FIXTURE, type PivotSignal } from "../services/pivotSignal.js";
+import { PIVOT_SIGNAL, createPivotSignal, type PivotSignal } from "../services/pivotSignal.js";
 import { LearnerTrackService } from "../../progression/index.js";
+import { ProgressionRepository } from "../../progression/repositories/ProgressionRepository.js";
+import { createPivotStatusService } from "../../progression/services/pivotStatus.js";
 import { ReviewRepository } from "../../review/index.js";
 import { ActivityModule } from "../../activity/nest/activity.module.js";
+import { ActivityService } from "../../activity/services/ActivityService.js";
 import type { IAIQuota } from "@mandarin/shared-types";
 
 @Module({
@@ -42,8 +45,20 @@ import type { IAIQuota } from "@mandarin/shared-types";
   controllers: [ReadersNestController],
   providers: [
     { provide: ReadersRepository, useFactory: () => new ReadersRepository() },
-    // Epic 39 / Story 39-1: the pivot is a fixture until Epic 40 replaces the binding.
-    { provide: PIVOT_SIGNAL, useValue: PIVOT_SIGNAL_FIXTURE },
+    // Epic 40 / Story 40-5: the pivot signal is the real pivot status (track + audio_spoken
+    // evidence). Built in place: ProgressionModule imports this module, so it cannot be imported.
+    {
+      provide: PIVOT_SIGNAL,
+      useFactory: (readersRepository: ReadersRepository, activityService: ActivityService) =>
+        createPivotSignal(
+          createPivotStatusService({
+            progressionRepository: new ProgressionRepository(),
+            readersRepository,
+            activityService,
+          }),
+        ),
+      inject: [ReadersRepository, ActivityService],
+    },
     {
       provide: PassageGenerationService,
       useFactory: (aiGateway: IAIGateway) => new PassageGenerationService(aiGateway),
