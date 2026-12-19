@@ -26,9 +26,9 @@ The gate sits in `SentenceDisplay` and `ReadingView`; the server already decided
 
 ## Verification
 
-| Command                                                   | Result                       |
-| --------------------------------------------------------- | ---------------------------- |
-| `quality-gates` Tier 1 (rows 1-5, 21)                     | pending (story not started)  |
+| Command                               | Result                      |
+| ------------------------------------- | --------------------------- |
+| `quality-gates` Tier 1 (rows 1-5, 21) | pending (story not started) |
 
 ## Status
 
