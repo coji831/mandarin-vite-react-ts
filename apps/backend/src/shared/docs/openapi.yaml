@@ -6,7 +6,7 @@ info:
     Production backend API for Mandarin vocabulary learning and AI-powered
     conversation generation. All endpoints are versioned under /api/v1.
 
-    This reference documents the full NestJS 11 route surface: 73 route paths
+    This reference documents the full NestJS 11 route surface: 74 route paths
     across the 23 backend modules (activity, ai, audio, auth, characters,
     chengyu, foundations, goal-router, grammar, health, mnemonics,
     observability, phonetic-clusters, progression, quiz, radicals, readers,
@@ -4094,6 +4094,60 @@ paths:
                 $ref: "#/components/schemas/ErrorEnvelope"
         "500":
           description: Failed to save word (INTERNAL_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /v1/readers/words/{wordId}/reveal:
+    post:
+      summary: Log one Pinyin reveal tap
+      tags:
+        - Readers
+      security:
+        - bearerAuth: []
+      description: |
+        Logs one tap-to-reveal on a word as a `pinyin_reveal_logged` activity event
+        (Epic 40 / Story 40-4). The event is written only through the activity
+        writer (`ActivityService.record`). `itemId` is the tapped word id from the
+        path; the body carries only `surface`. The response is empty and is returned
+        even if the event write fails: the reveal is best-effort and never blocks the
+        reader. Required auth: a guest is rejected with 401 by the guard.
+      parameters:
+        - name: wordId
+          in: path
+          required: true
+          schema:
+            type: string
+            maxLength: 64
+            pattern: "^[A-Za-z0-9_-]{1,64}$"
+          description: Word id (`Word.id`, for example `w_00001`), as returned by the lookup
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - surface
+              properties:
+                surface:
+                  type: string
+                  minLength: 1
+                  maxLength: 64
+                  description: Where the reveal happened (for example `reader`)
+      responses:
+        "204":
+          description: Reveal tap accepted (no body)
+        "400":
+          description: Query string, extra body field, missing or blank surface, or malformed wordId (VALIDATION_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "401":
+          description: Not signed in (AUTH_REQUIRED from the guard)
           content:
             application/json:
               schema:
