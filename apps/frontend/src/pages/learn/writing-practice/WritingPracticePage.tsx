@@ -10,5 +10,6 @@ import { TraceWizard, resolveSubsetCharacter } from "features/writing-practice";
 export function WritingPracticePage() {
   const [params] = useSearchParams();
   const character = resolveSubsetCharacter(Array.from(params.get("char") ?? "")[0] ?? "");
-  return <TraceWizard character={character} />;
+  // Remount per character so each one starts at the watch step with a clean trace.
+  return <TraceWizard key={character} character={character} />;
 }
