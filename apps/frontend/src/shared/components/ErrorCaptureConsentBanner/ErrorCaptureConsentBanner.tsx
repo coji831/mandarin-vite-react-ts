@@ -11,9 +11,13 @@
  * The two buttons sit in a sibling action row below the Alert rather than in
  * its children (Alert wraps children in a `<p>`); no `action`, no `onDismiss` —
  * the explicit Allow / No thanks pair is the only choice.
+ *
+ * Spacing lives in `ErrorCaptureConsentBanner.css`: the root and action row
+ * carry BEM hooks, and the stylesheet compacts both below the narrow breakpoint.
  */
 import { Alert } from "@coji831/spine-react";
 import { Button } from "shared/components";
+import "./ErrorCaptureConsentBanner.css";
 
 export type ErrorCaptureConsentBannerProps = {
   onAllow: () => void;
@@ -22,12 +26,12 @@ export type ErrorCaptureConsentBannerProps = {
 
 export function ErrorCaptureConsentBanner({ onAllow, onDecline }: ErrorCaptureConsentBannerProps) {
   return (
-    <div className="flex-col gap-sm p-md shrink-0">
+    <div className="error-capture-consent-banner flex-col shrink-0">
       <Alert tone="info" title="Help improve PinyinPal">
         Share anonymous crash details (error type, page, request ID) so we can fix problems faster.
         No account details or text you type are ever included.
       </Alert>
-      <div className="flex flex-wrap gap-sm">
+      <div className="error-capture-consent-banner__actions flex flex-wrap">
         <Button variant="primary" size="md" onClick={onAllow}>
           Allow error reports
         </Button>
