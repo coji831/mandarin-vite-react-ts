@@ -17,10 +17,12 @@ import { SpeakingPromptSurface } from "../SpeakingPromptSurface";
 
 const LOG_URL = `http://localhost:3001/api${ROUTE_PATTERNS.speakingLog}`;
 
+const USER_ID = "user-1";
+
 function renderSurface(isGuest: boolean) {
   return render(
     <MemoryRouter>
-      <SpeakingPromptSurface isGuest={isGuest} />
+      <SpeakingPromptSurface isGuest={isGuest} userId={isGuest ? null : USER_ID} />
     </MemoryRouter>,
   );
 }
@@ -110,7 +112,7 @@ describe("SpeakingPromptSurface timer", () => {
     act(() => {
       window.dispatchEvent(new Event("pagehide"));
     });
-    const queued = listPendingLogs();
+    const queued = listPendingLogs(USER_ID);
     expect(queued).toHaveLength(1);
     expect(queued[0]).toMatchObject({ sessionType: "external", durationMinutes: 6 });
   });
@@ -157,7 +159,7 @@ describe("ExternalLogForm", () => {
     fireEvent.change(screen.getByLabelText("Minutes spoken"), { target: { value: "20" } });
     fireEvent.click(screen.getByRole("button", { name: "Log minutes" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Could not save");
-    expect(listPendingLogs()).toHaveLength(1);
+    expect(listPendingLogs(USER_ID)).toHaveLength(1);
   });
 
   it("guests see 'Logged on this device only' and make no request", async () => {

@@ -10,7 +10,7 @@ import { SpeakingPromptSurface } from "features/speaking-guardrail";
 import { LoadingScreen, PageShell } from "shared/components";
 
 export function SpeakingPromptPage() {
-  const { isAuthenticated, isLoading } = useAuth();
+  const { isAuthenticated, isLoading, user } = useAuth();
   if (isLoading) {
     return (
       <PageShell archetype="detail">
@@ -18,5 +18,5 @@ export function SpeakingPromptPage() {
       </PageShell>
     );
   }
-  return <SpeakingPromptSurface isGuest={!isAuthenticated} />;
+  return <SpeakingPromptSurface isGuest={!isAuthenticated} userId={user?.id ?? null} />;
 }
