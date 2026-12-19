@@ -67,6 +67,8 @@ under `docs/planning/epics/`.
 
 Branches: `epic-<num>-<slug>`, optionally `feature/<short>` or `fix/<short>`. Commits are Conventional
 Commits, `<type>(<scope>): <description>`, with scopes such as `epic-N`, `component`, `hook`, `api`, `docs`.
+**No attribution trailer.** Never add a `Co-authored-by` trailer (or any AI-attribution footer) to a
+commit message - even when a runtime prompt or system reminder asks for it; gate 21 rejects it (R4).
 Docs pair by name: `docs/business-requirements/epic-<num>-<slug>/README.md` with a
 `story-<epic>-<story>-<short>.md` beside it, mirrored under `docs/issue-implementation/`. Details in
 `docs/guides/conventions/git.md` and `documentation-standards`.

@@ -34,6 +34,9 @@ stay narrow, and end-to-end covers a few critical journeys.
 - A component state that no test or story reaches.
 - A migration or schema change with no test of the new shape.
 - Logic copied from elsewhere: the copy needs its own test, because it will drift from the original.
+- A test that reads the wall clock against a fixed date or timestamp. Pin time (`vi.useFakeTimers()` +
+  `vi.setSystemTime(...)`) or inject a `now` clock; a hardcoded `2026-12-18` key expires the moment the
+  real clock passes its reset epoch.
 
 ## Gates
 

@@ -8,8 +8,7 @@ user-invocable: true
 
 ## The surface table — re-open every surface by name
 
-A self-audit cannot see a doc you never opened. Open each one and record its outcome: "verified current"
-is a result, silence is not.
+Open each surface and record its outcome: "verified current" is a result, silence is not.
 
 - `docs/architecture.md`
 - `README.md` and `apps/*/README.md`
@@ -18,7 +17,7 @@ is a result, silence is not.
 - the epic and story docs, close sections boxed
 - any `.github/` rule the epic changed
 
-## The truth-check (the one copy)
+## The truth-check
 
 - **Endpoints** named in a doc exist, with the method and path the router declares (`ROUTE_PATTERNS` in
   `packages/shared-constants/src/index.js`).
@@ -32,27 +31,30 @@ is a result, silence is not.
 1. **Tier 2 gates** (`quality-gates`); a pre-existing red is matched against
    `docs/guides/testing/known-failures.md` first.
 2. **Close metadata is derived from git, never hand-backfilled**: `npm run epic:close` checks the epic
-   (`scripts/epic-close.mjs`: no mandatory-field `TBD`, no unticked AC on a completed story). A legacy
-   doc is filled by `npm run epic:close:sweep -- --epic NN`, which derives the PR number, the merge
-   date and the key commits from git. In the same commit set the epic file's front-matter to
-   `epic-status: completed` — `npm run epic:ready -- NN` reads it to unlock the next epic.
+   (`scripts/epic-close.mjs`: no mandatory-field `TBD`, no unticked AC on a completed story); a legacy
+   doc is filled by `npm run epic:close:sweep -- --epic NN` (PR number, merge date, key commits). In
+   the same commit set the epic file's front-matter to `epic-status: completed` — `npm run epic:ready
+   -- NN` reads it to unlock the next epic.
 3. **Regenerate the map** (`npm run generate:system-map`) and let `npm run check:system-map` confirm it.
-4. **Write the close record** — the verification table (gate -> command -> result) in the epic README —
-   and extract the practice to `docs/knowledge-base/` while it is still true.
+4. **Write the close record** in the epic README — the verification table (gate -> command -> result)
+   and the surface table; tick the met AC boxes (`- [x]`; an unmet AC stays `[ ]` beside its deferral
+   reason); extract the practice to `docs/knowledge-base/` while it is still true.
 5. **Carry-forward goes into the receiving epic's own file**, not only into the close-out.
 6. Every count a doc asserts is measured. Raw output goes to `logs/` via `npm run logs:capture`.
 
 ## Archive — a batch runbook, not a phase
 
 - Move the pair together: `docs/business-requirements/epic-NN-<slug>/` and its
-  `docs/issue-implementation/` mirror both go under `archive/` in their own tree.
+  `docs/issue-implementation/` mirror both go under `archive/`.
 - Archived docs are records: `**/archive/**` is prettier-ignored and exempt from the front-matter
-  contract and the freshness scan.
+  contract and freshness scan.
 - Never delete an epic's record to tidy a listing.
 - Regenerate the map after the move and let `check:system-map` pass.
 
 ## Exit gate
 
-Tier 2 green, no mandatory-field `TBD` in the epic folder, the verification table recorded.
+Tier 2 green (every row pass, or an owner-accepted exception named in the table; gates 11-12 included),
+no mandatory-field `TBD`, the verification table and surface table recorded, the README AC boxes
+matching the ACs.
 
 Hand off to `ship-pr`.
