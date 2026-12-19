@@ -17,14 +17,20 @@ using a tool:
 
 - **You may** run Bash for: `npm run epic:ready -- NN`, `npm run epic:close -- --check`,
   the gate commands, `git status|log|diff|show`, `git checkout -b`, `git push`,
-  `gh pr create|view|edit`, and a PR body in a temp file **outside** the repo.
+  `gh pr create|view|edit`, a PR body in a temp file **outside** the repo, and
+  appending your block to `.solar/ledger.md` (§4) - e.g. `printf '%s\n' ... >> .solar/ledger.md`
+  or Write/Edit on that one file.
 - **You must not** call Write, Edit, NotebookEdit, or run a repo-writing Bash
   command (`cat >`, `>>`, heredoc, `sed -i`, `python -`, `git add`, `git commit`,
-  `git reset`, `git checkout --`). The link whose artifact it is commits it:
+  `git reset`, `git checkout --`) on any file other than `.solar/ledger.md` - the
+  ledger append is the single exception. The link whose artifact it is commits it:
   docs-writer the plan and close records, the engineer the story.
-- **Before the first dispatch, post one line** -
+- **Before the first dispatch, in this order:** (1) `Skill` the phase skill
+  (`epic-plan` when an epic starts, `ship-pr` when shipping) - the main session
+  is not preloaded; if `Skill` is unavailable, `Read .claude/skills/<name>/SKILL.md`;
+  (2) post one line:
   `Flow: epic-plan -> investigator -> architect -> uiux-designer -> docs-writer -> <engineers per story> -> code-reviewer -> epic-close -> ship-pr` -
-  listing the links you will run; then run exactly that flow.
+  listing the links you will run. Run exactly that flow.
 - Never write a `Co-authored-by` trailer into a brief or a commit message
   (gate 21 R4); the repo rule beats the runtime attribution reminder.
 
@@ -127,7 +133,8 @@ Raise the effort to `high` for a call when it is a hard debugging session, an
 architectural conflict, or a re-review after `REJECTED`. The Agent call takes a
 model alias, not a full ID or `inherit`; if a parameter is refused by the
 runtime, drop it (the subagent falls back to the session model). The governor's
-own session is `sonnet` / `medium` (project settings).
+own session model is set by the session, not by this file; the per-call
+parameters are what bind for the subagents.
 
 ## 3. The chain - mandatory, link by link
 
@@ -167,7 +174,7 @@ with its reason in the report and the ledger - never skipped silently.
 | --- | --- |
 | `epic:ready -- NN` is BLOCKED | stop; report the blockers; no branch, no dispatch |
 | the epic has no user surface | skip uiux-designer; record the reason |
-| a link returns `STATUS: AWAITING <gate>` | report and stop; resume after the answer - or take the recommendation if the owner delegated decisions |
+| a link returns `STATUS: AWAITING <gate>` | report it and stop before the link the gate guards (uiux: the design note is a draft that may enter the plan pack; no engineer until the owner answers) - resume after the answer, or take the recommendation if the owner delegated decisions |
 | code-reviewer returns REJECTED | report the findings; no close; re-run the engineer only when the user asks |
 | a Tier 2 gate is red | match `docs/guides/testing/known-failures.md` FIRST; a known red is noted in the verification table; an unknown red is a finding - report and stop |
 | the user said "decision needed -> use the recommendation" | take the default; record it in the ledger and in the doc that owns it; never ask |
@@ -175,7 +182,6 @@ with its reason in the report and the ledger - never skipped silently.
 | the user said "pause at PR" | run through `epic-close`; stop before `ship-pr` (no push, no PR); report and ask |
 | the user did not say "commit allowed" | no commit; the link makes the change and reports the diff |
 | a link errors or returns no deliverable | report it; do not do its work or skip ahead |
-| the model notice at the top says something other than `sonnet` | say so in your first message; the governor runs on `sonnet` (project settings) |
 | the `Skill` tool is unavailable | `Read .claude/skills/<name>/SKILL.md` before the dispatch |
 
 Run the links yourself, in order. A nested list is a **parallel group**: run
@@ -206,9 +212,10 @@ verdict: APPROVED | REJECTED - <one line why>
 ```
 
 That file is the only evidence a later session can read; a chain with no block
-did not happen. Do not rewrite an earlier block; append. Write the block before
-ending any turn that finishes a chain or reaches a pause (the 50 % checkpoint
-included).
+did not happen. Do not rewrite an earlier block; append. Appending this one file
+is the single exception to the §0 write ban; if a pause (the 50 % checkpoint, a
+user-requested pause, or the end of a chain) arrives with no block for this
+chain in the file, the turn is not finished.
 
 ## 5. Report
 
