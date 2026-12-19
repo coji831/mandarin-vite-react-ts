@@ -49,6 +49,16 @@ interface ReadingStore {
   /** Set authentication state (synced from auth context). */
   setIsAuthenticated: (value: boolean) => void;
 
+  // ── Pinyin toggle (Story 39-4) ─────────────────────────────────────────
+
+  /**
+   * Whether the transcript Pinyin line is shown. Session-local only: this
+   * store slice is NOT persisted (no localStorage key), so each page load
+   * starts on. Read only where the server mode offers the line.
+   */
+  pinyinVisible: boolean;
+  setPinyinVisible: (visible: boolean) => void;
+
   // Actions (original)
   setPassageId: (id: string | null) => void;
   setMode: (mode: ReadersMode) => void;
@@ -110,6 +120,9 @@ export const useReadingStore = create<ReadingStore>()(
       completedPassages: new Set<string>(),
       bookmarkedPassages: new Set<string>(),
       isAuthenticated: false,
+
+      pinyinVisible: true,
+      setPinyinVisible: (visible) => set({ pinyinVisible: visible }),
 
       setIsAuthenticated: (value) => set({ isAuthenticated: value }),
 

@@ -3,6 +3,7 @@
  * @description Shared types for the readers feature. Barrel only — re-exports, no definitions.
  * Story 21.4: Reading UI + LexicalHub Phase 1
  * Story 21.5: Audio Sync types
+ * Story 39-4: ReaderMode
  */
 
 export type { PassageSummary } from "../components/ReaderLibrary";
@@ -17,4 +18,9 @@ export type {
 } from "./audio";
 
 // API response types
-export type { WordApiResponse, SentenceApiResponse, PassageDetailApiResponse } from "./api";
+export type {
+  ReaderMode,
+  WordApiResponse,
+  SentenceApiResponse,
+  PassageDetailApiResponse,
+} from "./api";

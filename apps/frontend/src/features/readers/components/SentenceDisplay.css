@@ -59,3 +59,15 @@
   /* no-motion rule — readers audio UI stays motion-free */
   transition: none;
 }
+
+/* ─── Rolling pill (Story 39-4) ───────────────────────────── */
+
+/* Inline pinyin annotation after a pillEligible token, rolling_preview only.
+   Layout, type, ink and sharp corners are global utilities on the element
+   (inline-block, font-xs, lh-normal, text-secondary, radius-sm); this block
+   owns only the token-sized inset and the tint. Never above the hanzi. */
+.sentence-word__pill {
+  margin-inline-start: var(--space-xs);
+  padding-inline: var(--space-xs);
+  background-color: var(--surface-light-5);
+}

@@ -10,7 +10,9 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ReadingView } from "../ReadingView";
 import type { PassageDetail } from "../ReadingView";
+import { SentenceDisplay } from "../SentenceDisplay";
 import { useReadingStore } from "../../stores";
+import type { ReaderMode } from "../../types/api";
 
 const SAMPLE_PASSAGE: PassageDetail = {
   id: "p1",
@@ -303,5 +305,138 @@ describe("ReadingView", () => {
     // The header's back control is the exit at any point in the passage.
     await userEvent.click(screen.getByRole("button", { name: "Leave this passage" }));
     expect(onBack).toHaveBeenCalledTimes(1);
+  });
+});
+
+/** Builds a passage with one token per sentence, in the given render mode. */
+function modePassage(mode: ReaderMode | undefined): PassageDetail {
+  return {
+    id: "p-mode",
+    title: "Mode Passage",
+    hskLevel: 2,
+    mode,
+    sentences: [
+      {
+        index: 0,
+        text: "你好。",
+        pinyin: mode === "clean_hanzi" ? undefined : "nǐ hǎo.",
+        words: [
+          {
+            glyph: "你",
+            isKnown: true,
+            hskLevel: 1,
+            pinyin: mode === "clean_hanzi" ? undefined : "nǐ",
+            pillEligible: mode === "rolling_preview",
+            pillRank: mode === "rolling_preview" ? 0 : null,
+          },
+          { glyph: "好", isKnown: false, hskLevel: 1 },
+        ],
+      },
+    ],
+  };
+}
+
+function renderMode(mode: ReaderMode | undefined) {
+  const passage = modePassage(mode);
+  return render(
+    <ReadingView
+      passage={passage}
+      onBack={vi.fn()}
+      isLoading={false}
+      hasError={false}
+      onRetry={vi.fn()}
+    >
+      {passage.sentences.map((sentence) => (
+        <SentenceDisplay
+          key={sentence.index}
+          sentence={sentence}
+          onPopoverOpen={vi.fn()}
+          mode={mode ?? null}
+        />
+      ))}
+    </ReadingView>,
+  );
+}
+
+describe("ReadingView pinyin toggle (Story 39-4)", () => {
+  beforeEach(() => {
+    useReadingStore.setState({ pinyinVisible: true });
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it.each<ReaderMode>(["pinyin_assisted", "rolling_preview"])(
+    "offers a Show pinyin switch, default on, in %s",
+    (mode) => {
+      renderMode(mode);
+      const toggle = screen.getByRole("switch", { name: "Show pinyin" });
+      expect(toggle).toBeChecked();
+    },
+  );
+
+  it("hides the toggle (not disabled) in clean_hanzi", () => {
+    renderMode("clean_hanzi");
+    expect(screen.queryByRole("switch", { name: "Show pinyin" })).not.toBeInTheDocument();
+  });
+
+  it("hides the toggle when the mode is missing (fail closed)", () => {
+    renderMode(undefined);
+    expect(screen.queryByRole("switch", { name: "Show pinyin" })).not.toBeInTheDocument();
+  });
+
+  it("toggling hides only the transcript; the pill stays in rolling_preview", async () => {
+    const { container } = renderMode("rolling_preview");
+    expect(screen.getByLabelText("Pinyin")).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("switch", { name: "Show pinyin" }));
+
+    expect(useReadingStore.getState().pinyinVisible).toBe(false);
+    expect(screen.queryByLabelText("Pinyin")).not.toBeInTheDocument();
+    expect(container.querySelectorAll(".sentence-word__pill")).toHaveLength(1);
+    expect(screen.getByRole("switch", { name: "Show pinyin" })).not.toBeChecked();
+  });
+
+  it("does not write the toggle to localStorage", async () => {
+    const setItem = vi.spyOn(Storage.prototype, "setItem");
+    renderMode("pinyin_assisted");
+
+    await userEvent.click(screen.getByRole("switch", { name: "Show pinyin" }));
+
+    expect(setItem).not.toHaveBeenCalled();
+  });
+
+  it("renders no ruby or rt in any mode", () => {
+    const { container, unmount } = renderMode("pinyin_assisted");
+    expect(container.querySelector("ruby, rt")).toBeNull();
+    unmount();
+    const rolling = renderMode("rolling_preview");
+    expect(rolling.container.querySelector("ruby, rt")).toBeNull();
+    rolling.unmount();
+    const clean = renderMode("clean_hanzi");
+    expect(clean.container.querySelector("ruby, rt")).toBeNull();
+  });
+
+  it("shows the spine Empty state for a passage with no sentences", () => {
+    render(
+      <ReadingView
+        passage={{
+          id: "p-empty",
+          title: "Empty Passage",
+          hskLevel: 1,
+          mode: "pinyin_assisted",
+          sentences: [],
+        }}
+        onBack={vi.fn()}
+        isLoading={false}
+        hasError={false}
+        onRetry={vi.fn()}
+      >
+        <div>should not render</div>
+      </ReadingView>,
+    );
+    expect(screen.getByText("This passage has no sentences yet")).toBeInTheDocument();
+    expect(screen.queryByText("should not render")).not.toBeInTheDocument();
   });
 });
