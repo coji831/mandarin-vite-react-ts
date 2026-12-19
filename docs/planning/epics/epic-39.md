@@ -3,7 +3,7 @@ purpose: "Reader with progressive reveal — today's tap-to-lookup reader plus t
 status: ratified
 last-verified: 2026-12-16
 type: planning
-epic-status: planned
+epic-status: completed
 dependencies: [27, 28, 35, 38]
 ---
 

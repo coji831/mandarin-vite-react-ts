@@ -13,10 +13,10 @@ The gate sits in `SentenceDisplay` and `ReadingView`; the server already decided
 
 ## Acceptance criteria
 
-- [ ] `SentenceDisplay` gates the Pinyin line by mode (`pinyin_assisted` and `rolling_preview` only). Verify: DOM test per mode.
-- [ ] Pills render only in `rolling_preview`, and only on `pillEligible` tokens; the rendered pill set equals the `pillEligible` set. Verify: DOM test.
-- [ ] No ruby or `rt` element in any mode. Verify: DOM assertion across the three modes.
-- [ ] The pinyin toggle (spine `Switch`, label "Show pinyin", default on) is hidden in `clean_hanzi`. Verify: DOM test.
+- [x] `SentenceDisplay` gates the Pinyin line by mode (`pinyin_assisted` and `rolling_preview` only). Verify: DOM test per mode.
+- [x] Pills render only in `rolling_preview`, and only on `pillEligible` tokens; the rendered pill set equals the `pillEligible` set. Verify: DOM test.
+- [x] No ruby or `rt` element in any mode. Verify: DOM assertion across the three modes.
+- [x] The pinyin toggle (spine `Switch`, label "Show pinyin", default on) is hidden in `clean_hanzi`. Verify: DOM test.
 
 ## Rules
 
