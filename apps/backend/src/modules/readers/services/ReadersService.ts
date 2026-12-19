@@ -17,11 +17,13 @@ import { ReadersAudioService } from "./ReadersAudioService.js";
 import { toQuotaHttpException, type AIUsageContext } from "../../ai/index.js";
 import type { LearnerTrackService } from "../../progression/index.js";
 import type { CacheService } from "../../../shared/infrastructure/cache/CacheService.js";
+import { pinyinStringToToneMarks } from "../../../shared/utils/pinyinFormatUtils.js";
 import {
   PassageNotFoundError,
   RateLimitExceededError,
   PassageGenerationError,
   ValidationError,
+  WordNotFoundError,
 } from "../types/readers-errors.js";
 import type {
   PassageRecord,
@@ -30,6 +32,7 @@ import type {
   PassageViewSentence,
   PassageViewWord,
   WordSegment,
+  WordLookupData,
   HskProfile,
   EnrichedSentence,
 } from "../types/readers.js";
@@ -42,6 +45,7 @@ import {
   type ReaderMode,
 } from "./readerMode.js";
 import type { PivotSignal } from "./pivotSignal.js";
+import { saveDimensionForTrack, toneNumbersFor } from "./wordLookup.js";
 
 const logger = createLogger("ReadersService");
 
@@ -297,8 +301,9 @@ export class ReadersService {
    *   `audio_spoken`. Eligible tokens are ranked with `Word.isFoundationalAnchor`
    *   first (ordering only, no cap); the sort is stable, so reading order holds
    *   within each class.
-   * - `clean_hanzi`: the sentence `pinyin` key is removed, not blanked.
-   * - every other mode: no pills; sentence `pinyin` is kept.
+   * - `clean_hanzi`: the sentence `pinyin` key and every word's `pinyin` key are
+   *   removed, not blanked. Reveal data comes only from the word lookup.
+   * - every other mode: no pills; sentence and word `pinyin` are kept.
    */
   private async buildPassageView(
     sentences: EnrichedSentence[],
@@ -333,7 +338,12 @@ export class ReadersService {
     const views = sentences.map((sentence, s): PassageViewSentence => {
       const words: PassageViewWord[] = sentence.words.map((word, w) => {
         const rank = rankByKey.get(`${s}:${w}`) ?? null;
-        return { ...word, pillEligible: rank !== null, pillRank: rank };
+        const pill = { pillEligible: rank !== null, pillRank: rank };
+        if (mode === READER_MODES.CLEAN_HANZI) {
+          const { pinyin: _wordPinyin, ...withoutPinyin } = word;
+          return { ...withoutPinyin, ...pill };
+        }
+        return { ...word, ...pill };
       });
       if (mode === READER_MODES.CLEAN_HANZI) {
         const { pinyin: _pinyin, ...withoutPinyin } = sentence;
@@ -434,6 +444,32 @@ export class ReadersService {
   }
 
   // ── Reading Session Methods ────────────────────────────────────────────
+
+  /**
+   * Look up one tapped glyph for the reader popover (Epic 39 / Story 39-3).
+   * `saveDimension` is derived here from the caller's track. A guest (no userId)
+   * gets `null` and the track is never read. Throws WordNotFoundError when no word
+   * has the glyph.
+   */
+  async lookupWord(glyph: string, userId?: string): Promise<WordLookupData> {
+    const word = await this.repository.findWordByGlyph(glyph);
+    if (!word) {
+      throw new WordNotFoundError(glyph);
+    }
+
+    const saveDimension = userId
+      ? saveDimensionForTrack(await this.learnerTrackService.getTrack(userId))
+      : null;
+
+    return {
+      glyph: word.simplified ?? glyph,
+      wordId: word.id,
+      pinyin: word.pinyin === null ? null : pinyinStringToToneMarks(word.pinyin),
+      toneNumbers: toneNumbersFor(word.pinyin),
+      gloss: word.meaning,
+      saveDimension,
+    };
+  }
 
   /**
    * Get or create a reading session for a user + passage.

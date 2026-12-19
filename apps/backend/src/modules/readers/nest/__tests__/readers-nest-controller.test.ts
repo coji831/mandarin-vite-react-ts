@@ -35,6 +35,7 @@ import {
   PassageNotFoundError,
   RateLimitExceededError,
   PassageGenerationError,
+  WordNotFoundError,
 } from "../../types/readers-errors.js";
 import type { PassageRecord } from "../../types/readers.js";
 
@@ -96,11 +97,129 @@ describe("ReadersNestController", () => {
       addBookmark: vi.fn(),
       removeBookmarkByPassage: vi.fn(),
       checkBookmarkByPassage: vi.fn(),
+      lookupWord: vi.fn(),
     };
     controller = new ReadersNestController(mockService);
   });
 
   // ── GET /v1/readers/passages ────────────────────────────────────────────
+
+  // ── GET /v1/readers/words/:glyph ────────────────────────────────────────
+
+  describe("getWord (Epic 39 / Story 39-3)", () => {
+    const lookup = {
+      glyph: "你好",
+      wordId: "w_00001",
+      pinyin: "nǐ hǎo",
+      toneNumbers: [3, 3],
+      gloss: "hello; hi",
+      saveDimension: null,
+    };
+
+    const reqFor = (
+      glyph: string | undefined,
+      query: Record<string, unknown> = {},
+      userId?: string,
+    ): any => ({ params: { glyph }, query, userId });
+
+    it("returns { data } and passes only the glyph and the optional userId to the service", async () => {
+      mockService.lookupWord.mockResolvedValue(lookup);
+
+      const result = await controller.getWord(reqFor("你好"));
+
+      expect(result).toEqual({ data: lookup });
+      expect(mockService.lookupWord).toHaveBeenCalledWith("你好", undefined);
+    });
+
+    it("forwards the signed-in userId to the service", async () => {
+      mockService.lookupWord.mockResolvedValue({ ...lookup, saveDimension: "audio_spoken" });
+
+      await controller.getWord(reqFor("你好", {}, "user-1"));
+
+      expect(mockService.lookupWord).toHaveBeenCalledWith("你好", "user-1");
+    });
+
+    it.each([
+      ["a client-supplied saveDimension", { saveDimension: "audio_spoken" }],
+      ["a client-supplied track", { track: "fast_casual" }],
+    ])(
+      "rejects %s with 400 VALIDATION_ERROR and never calls the service",
+      async (_label, query) => {
+        const err = await controller.getWord(reqFor("你好", query, "user-1")).then(
+          () => {
+            throw new Error("expected rejection");
+          },
+          (e: unknown) => e,
+        );
+
+        expect(err).toBeInstanceOf(BadRequestException);
+        expect((err as BadRequestException).getResponse()).toEqual({
+          code: "VALIDATION_ERROR",
+          message: "Failed to get word",
+        });
+        expect(mockService.lookupWord).not.toHaveBeenCalled();
+      },
+    );
+
+    it.each([
+      ["missing", undefined],
+      ["empty", ""],
+      ["Latin letters", "hao"],
+      ["Hanzi mixed with Latin", "你好a"],
+      ["longer than ten characters", "一".repeat(11)],
+    ])(
+      "rejects a %s glyph with 400 VALIDATION_ERROR and never calls the service",
+      async (_label, glyph) => {
+        const err = await controller.getWord(reqFor(glyph)).then(
+          () => {
+            throw new Error("expected rejection");
+          },
+          (e: unknown) => e,
+        );
+
+        expect(err).toBeInstanceOf(BadRequestException);
+        expect((err as BadRequestException).getResponse()).toEqual({
+          code: "VALIDATION_ERROR",
+          message: "Failed to get word",
+        });
+        expect(mockService.lookupWord).not.toHaveBeenCalled();
+      },
+    );
+
+    it("maps an unknown glyph (WordNotFoundError) to 404 NOT_FOUND in the standard error format", async () => {
+      mockService.lookupWord.mockRejectedValue(new WordNotFoundError("你好"));
+
+      const err = await controller.getWord(reqFor("你好")).then(
+        () => {
+          throw new Error("expected rejection");
+        },
+        (e: unknown) => e,
+      );
+
+      expect(err).toBeInstanceOf(NotFoundException);
+      expect((err as NotFoundException).getResponse()).toEqual({
+        code: "NOT_FOUND",
+        message: "Failed to get word",
+      });
+    });
+
+    it("maps an unexpected failure to 500 INTERNAL_ERROR", async () => {
+      mockService.lookupWord.mockRejectedValue(new Error("db down"));
+
+      const err = await controller.getWord(reqFor("你好")).then(
+        () => {
+          throw new Error("expected rejection");
+        },
+        (e: unknown) => e,
+      );
+
+      expect(err).toBeInstanceOf(InternalServerErrorException);
+      expect((err as InternalServerErrorException).getResponse()).toEqual({
+        code: "INTERNAL_ERROR",
+        message: "Failed to get word",
+      });
+    });
+  });
 
   describe("listPassages", () => {
     it("returns { data: passages } for a guest (no hskLevel, no userId)", async () => {

@@ -65,6 +65,7 @@ export const ROUTE_PATTERNS = {
   readersSessionCompleteByPassageId: (id) => `/v1/readers/sessions/${id}/complete`,
   readersBookmarks: "/v1/readers/bookmarks",
   readersBookmarkByPassageId: (id) => `/v1/readers/bookmarks/by-passage/${id}`,
+  readersWordByGlyph: (glyph) => `/v1/readers/words/${glyph}`,
   phoneticClusters: "/v1/phonetic-clusters",
   phoneticClustersById: (id) => `/v1/phonetic-clusters/${id}`,
   charactersPhonetic: (glyph) => `/v1/characters/${glyph}/phonetic`,

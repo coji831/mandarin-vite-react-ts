@@ -11,6 +11,7 @@
  * Routes (ROUTE_PATTERNS):
  *   - `GET    /v1/readers/passages`                    → optionalAuth (F5)
  *   - `GET    /v1/readers/passages/:id`                → optionalAuth (F5)
+ *   - `GET    /v1/readers/words/:glyph`                → optionalAuth (Story 39-3: saveDimension null for a guest)
  *   - `POST   /v1/readers/passages/:id/audio`          → optionalAuth (calibrated F5: cache-first free for guests)
  *   - `POST   /v1/readers/generate`                    → requireAuth (shared daily AI quota + 5-passage storage cap)
  *   - `GET    /v1/readers/sessions/:passageId`         → requireAuth
@@ -67,9 +68,16 @@ import {
   PassageNotFoundError,
   RateLimitExceededError,
   PassageGenerationError,
+  WordNotFoundError,
 } from "../types/readers-errors.js";
-import type { PassageResponseData, PassageReadModel, PassageRecord } from "../types/readers.js";
+import type {
+  PassageResponseData,
+  PassageReadModel,
+  PassageRecord,
+  WordLookupData,
+} from "../types/readers.js";
 import type { PassageAudioResponse } from "../types/readers-audio.js";
+import { isWordGlyph } from "../services/wordLookup.js";
 
 const logger = createLogger("ReadersNestController");
 
@@ -301,6 +309,50 @@ export class ReadersNestController {
       throw new InternalServerErrorException({
         code: "INTERNAL_ERROR",
         message: "Failed to generate passage",
+      });
+    }
+  }
+
+  /**
+   * GET /v1/readers/words/:glyph
+   * Word lookup for the reader's tap-to-reveal: pinyin, tone numbers, gloss, the
+   * word id and the server-derived `saveDimension`. optionalAuth — a guest looks up
+   * with `saveDimension` `null`. The endpoint takes NO query parameters: any query
+   * string, including a client-supplied `saveDimension`, is rejected with 400, and
+   * the dimension is never read from the request. The glyph is validated at this
+   * boundary (Hanzi, 1-10 characters) before the service is called.
+   */
+  @Get("words/:glyph")
+  @UseGuards(OptionalAuthGuard)
+  async getWord(@Req() req: Request): Promise<{ data: WordLookupData }> {
+    if (Object.keys(req.query ?? {}).length > 0) {
+      throw new BadRequestException({
+        code: "VALIDATION_ERROR",
+        message: "Failed to get word",
+      });
+    }
+
+    const glyph = String(req.params.glyph ?? "");
+    if (!isWordGlyph(glyph)) {
+      throw new BadRequestException({
+        code: "VALIDATION_ERROR",
+        message: "Failed to get word",
+      });
+    }
+
+    const userId = req.userId;
+
+    try {
+      const result = await this.readersService.lookupWord(glyph, userId);
+      return { data: result };
+    } catch (err) {
+      if (err instanceof WordNotFoundError) {
+        throw new NotFoundException({ code: "NOT_FOUND", message: "Failed to get word" });
+      }
+      logger.error("Failed to get word", err);
+      throw new InternalServerErrorException({
+        code: "INTERNAL_ERROR",
+        message: "Failed to get word",
       });
     }
   }

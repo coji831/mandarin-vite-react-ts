@@ -15,7 +15,11 @@ vi.mock("../../../shared/utils/logger", () => ({
 }));
 
 import { ReadersService } from "../ReadersService.js";
-import { PassageNotFoundError, RateLimitExceededError } from "../../types/readers-errors.js";
+import {
+  PassageNotFoundError,
+  RateLimitExceededError,
+  WordNotFoundError,
+} from "../../types/readers-errors.js";
 import type { PassageRecord, PassageViewSentence, PassageViewWord } from "../../types/readers.js";
 import type { PassageAudioResponse } from "../../types/readers-audio.js";
 
@@ -61,6 +65,7 @@ describe("ReadersService", () => {
       findKnownCharacterIds: vi.fn(),
       findAudioSpokenWordEvidence: vi.fn(async () => []),
       findFoundationalAnchorWordIds: vi.fn(async () => []),
+      findWordByGlyph: vi.fn(async () => null),
     };
 
     mockLearnerTrack = { getTrack: vi.fn(async () => null) };
@@ -179,6 +184,68 @@ describe("ReadersService", () => {
       );
       expect(mockAiQuota.consume).not.toHaveBeenCalled();
       expect(mockPassageGenService.generatePassage).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("lookupWord (Epic 39 / Story 39-3)", () => {
+    const wordRow = { id: "w_00001", simplified: "你好", pinyin: "ni3 hao3", meaning: "hello; hi" };
+
+    beforeEach(() => {
+      mockRepository.findWordByGlyph.mockResolvedValue(wordRow);
+    });
+
+    it("guest: saveDimension is null, pinyin is tone-marked, and the track is never read", async () => {
+      const result = await service.lookupWord("你好");
+
+      expect(result).toEqual({
+        glyph: "你好",
+        wordId: "w_00001",
+        pinyin: "nǐ hǎo",
+        toneNumbers: [3, 3],
+        gloss: "hello; hi",
+        saveDimension: null,
+      });
+      expect(mockRepository.findWordByGlyph).toHaveBeenCalledWith("你好");
+      expect(mockLearnerTrack.getTrack).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ["standard_hsk", "digital_recognition"],
+      ["fast_casual", "audio_spoken"],
+      [null, null],
+    ])("signed-in track %s gives saveDimension %s", async (track, saveDimension) => {
+      mockLearnerTrack.getTrack.mockResolvedValue(track);
+
+      const result = await service.lookupWord("你好", "user-1");
+
+      expect(mockLearnerTrack.getTrack).toHaveBeenCalledWith("user-1");
+      expect(result.saveDimension).toBe(saveDimension);
+    });
+
+    it("keeps null pinyin and null gloss as null, with no tone numbers", async () => {
+      mockRepository.findWordByGlyph.mockResolvedValue({
+        id: "w_00002",
+        simplified: "吗",
+        pinyin: null,
+        meaning: null,
+      });
+
+      const result = await service.lookupWord("吗", "user-1");
+
+      expect(result).toMatchObject({
+        glyph: "吗",
+        wordId: "w_00002",
+        pinyin: null,
+        toneNumbers: [],
+      });
+      expect(result.gloss).toBeNull();
+    });
+
+    it("unknown glyph throws WordNotFoundError and never reads the track", async () => {
+      mockRepository.findWordByGlyph.mockResolvedValue(null);
+
+      await expect(service.lookupWord("龘", "user-1")).rejects.toBeInstanceOf(WordNotFoundError);
+      expect(mockLearnerTrack.getTrack).not.toHaveBeenCalled();
     });
   });
 
@@ -312,6 +379,40 @@ describe("ReadersService", () => {
         expect(Object.keys(sentence)).not.toContain("pinyin");
       }
       expect(pillEligibleIds(result.enrichedSentences)).toEqual([]);
+    });
+
+    it("clean_hanzi: no word-level or sentence-level pinyin, and no ruby or rt key anywhere in the payload", async () => {
+      mockLearnerTrack.getTrack.mockResolvedValue("standard_hsk");
+
+      const result = await service.getPassage("passage-1", "user-1");
+
+      expect(result.mode).toBe("clean_hanzi");
+      for (const word of allWords(result.enrichedSentences)) {
+        expect(Object.keys(word)).not.toContain("pinyin");
+      }
+      const keys = collectKeys(result);
+      expect(keys).not.toContain("pinyin");
+      expect(keys).not.toContain("ruby");
+      expect(keys).not.toContain("rt");
+    });
+
+    it("pinyin_assisted and rolling_preview keep word-level pinyin for the transcript", async () => {
+      const guest = await service.getPassage("passage-1");
+      expect(allWords(guest.enrichedSentences).map((w) => w.pinyin)).toEqual([
+        "xué",
+        "shēng",
+        "wǒ",
+      ]);
+
+      mockLearnerTrack.getTrack.mockResolvedValue("fast_casual");
+      const rolling = await service.getPassage("passage-1", "user-1");
+
+      expect(rolling.mode).toBe("rolling_preview");
+      expect(allWords(rolling.enrichedSentences).map((w) => w.pinyin)).toEqual([
+        "xué",
+        "shēng",
+        "wǒ",
+      ]);
     });
 
     it("pivot reached (fixture path) forces clean_hanzi even on fast_casual", async () => {
