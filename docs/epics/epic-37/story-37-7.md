@@ -1,13 +1,13 @@
 ---
 purpose: "Story 37-7 — /settings rows: study budget, target editor, syllabus"
-status: planned
+status: completed
 last-verified: 2026-12-19
 type: story
 ---
 
 # Story 37-7: /settings rows: study budget, target editor, syllabus
 
-**Status:** planned
+**Status:** completed
 
 ## Requirement
 
@@ -17,10 +17,10 @@ Archetype `settings`.
 
 ### Acceptance criteria
 
-- [ ] Study budget (`weeklyStudyHours`) is read-only. _Verify: test._
-- [ ] The target editor rejects below 120 and above 1200 and saves via `PUT /v1/speaking/target`. _Verify: test._
-- [ ] The syllabus preference is read-only `"2025"` with no other option. _Verify: test._
-- [ ] Guests see a `GuestUpsell` instead of the editor. _Verify: guest test._
+- [x] Study budget (`weeklyStudyHours`) is read-only. _Verify: test._
+- [x] The target editor rejects below 120 and above 1200 and saves via `PUT /v1/speaking/target`. _Verify: test._
+- [x] The syllabus preference is read-only `"2025"` with no other option. _Verify: test._
+- [x] Guests see a `GuestUpsell` instead of the editor. _Verify: guest test._
 
 ### Rules
 
@@ -28,12 +28,17 @@ Archetype `settings`.
 
 ## Verification
 
-| Command        | Result  |
-| -------------- | ------- |
-| `npm test`     | pending |
-| `npm run lint` | pending |
+| Command                                               | Result                              |
+| ----------------------------------------------------- | ----------------------------------- |
+| `npm run format:check`                                | pass                                |
+| `npm run lint`                                        | 0 errors (30 pre-existing warnings) |
+| `npm run lint:css --workspace=@mandarin/frontend`     | 0 errors (6 pre-existing warnings)  |
+| `npm run build`                                       | pass                                |
+| `npm test` + speaking-guardrail, pages, router vitest | pass (34 files, 194 tests)          |
+| `npm run check:module-boundaries`                     | pass                                |
+| `npm run check:page-inventory`                        | pass (25 entries)                   |
 
 ## Status
 
-- Commits: 70
-- Not done / limitations: none
+- Commits:
+- Not done / limitations: none (landed: `/settings` study budget, speaking target editor, syllabus `"2025"` rows)
