@@ -1,13 +1,13 @@
 ---
 purpose: "Story 37-0 — Plan pack and AC5 reconciliation"
-status: planned
+status: completed
 last-verified: 2026-12-19
 type: story
 ---
 
 # Story 37-0: Plan pack and AC5 reconciliation
 
-**Status:** planned
+**Status:** completed
 
 ## Requirement
 
@@ -17,9 +17,9 @@ This story is the plan commit itself.
 
 ### Acceptance criteria
 
-- [ ] `docs/epics/epic-37/` holds the README and stories 37-0 to 37-7 in template shape. _Verify: file list._
-- [ ] `docs/planning/epics/epic-37.md` AC5 and the owner-decision bullet, and the `epics-25-49.md` row, state the fixed 120-minute floor. _Verify: grep `weeklyStudyHours` in both._
-- [ ] `epic-status` stays `planned`. _Verify: front-matter._
+- [x] `docs/epics/epic-37/` holds the README and stories 37-0 to 37-7 in template shape. _Verify: file list._
+- [x] `docs/planning/epics/epic-37.md` AC5 and the owner-decision bullet, and the `epics-25-49.md` row, state the fixed 120-minute floor. _Verify: grep `weeklyStudyHours` in both._
+- [x] `epic-status` stayed `planned` through the plan commit; the epic close sets it to `completed`. _Verify: front-matter at b8d31a93._
 
 ### Rules
 
@@ -34,5 +34,5 @@ This story is the plan commit itself.
 
 ## Status
 
-- Commits: 00
+- Commits: b8d31a93
 - Not done / limitations: none

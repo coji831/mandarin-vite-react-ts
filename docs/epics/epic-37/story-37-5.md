@@ -17,11 +17,11 @@ Archetype `overview`; the design note in the README applies.
 
 ### Acceptance criteria
 
-- [ ] A `Progress` bar shows "N / 120 min" as text. _Verify: component test._
-- [ ] The two-week banner (`Alert`, no dismiss) has the primary CTA "Start 15-Min Guided Prompt Now" and tutor links secondary. _Verify: test._
-- [ ] The below-pace nudge is an info `Alert` with `role="status"`; nothing gates a route. _Verify: test._
-- [ ] Guests see the gauge from the session store. _Verify: guest test._
-- [ ] Loading, empty and error states render. _Verify: tests._
+- [x] A `Progress` bar shows "N / 120 min" as text. _Verify: component test._
+- [x] The two-week banner (`Alert`, no dismiss) has the primary CTA "Start 15-Min Guided Prompt Now" and tutor links secondary. _Verify: test._
+- [x] The below-pace nudge is an info `Alert` with `role="status"`; nothing gates a route. _Verify: test._
+- [x] Guests see the gauge from the session store. _Verify: guest test._
+- [x] Loading, empty and error states render. _Verify: tests._
 
 ### Rules
 
@@ -43,7 +43,7 @@ Archetype `overview`; the design note in the README applies.
 
 ## Status
 
-- Commits:
+- Commits: fc3400df
 - Spine gaps: none. `Alert` has no dismiss unless `onDismiss` is passed (the banner passes none); `Progress` ships a `forced-colors` block and reduced-motion handling, so no local gauge CSS exists. The `warn` banner is announced `role="alert"` by spine; the info nudge is `role="status"`.
 - Route: `learn_speaking_prompt` (`/learn/speaking-prompt`) added to `paths.ts` here because 37-6 had not; 37-6 adds the route and page inventory row.
 - Not done / limitations: the below-pace nudge is remembered per ISO week in `localStorage` on this device.

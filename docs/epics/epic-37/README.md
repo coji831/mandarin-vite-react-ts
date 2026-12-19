@@ -1,13 +1,13 @@
 ---
 purpose: "Epic 37 pack — Speaking Guardrail: goal, scope, seam contracts, story table, acceptance criteria, deferrals, edge cases, design note, decisions"
-status: planned
+status: completed
 last-verified: 2026-12-19
 type: planning
 ---
 
 # Epic 37: Speaking Guardrail
 
-**Status:** planned — planned 2026-12-19 on the binding text
+**Status:** completed — closed 2026-12-19; planned 2026-12-19 on the binding text
 [`docs/planning/epics/epic-37.md`](../../planning/epics/epic-37.md) (wins on conflict). Carries MVP-08.
 Depends on 27, 30, 32, 35 (all `completed`). Blocks 47 (reads the emitted events), 48 (release gate) and
 49 (joins the settings surface).
@@ -48,30 +48,30 @@ Request and response JSON is camelCase.
 
 ## Stories
 
-| #    | Story                                                                                   | Status  | Commit |
-| ---- | --------------------------------------------------------------------------------------- | ------- | ------ |
-| 37-0 | Plan pack and AC5 reconciliation                                                        | planned | —      |
-| 37-1 | Seam contracts: shared constants and types, route patterns, Prisma models and migration | planned | —      |
-| 37-2 | Module: repository, service, log / target / status endpoints, openapi                   | planned | —      |
-| 37-3 | Nudges: zero-output flag, below-pace, idempotent `SpeakingNudge`, event emission        | planned | —      |
-| 37-4 | Frontend data layer: service, hooks, guest store, pending-log queue, MSW tests          | planned | —      |
-| 37-5 | Dashboard gauge, two-week banner and below-pace nudge, guest parity                     | planned | —      |
-| 37-6 | `/learn/speaking-prompt`: timer, external log form, tutor links, audio cue              | planned | —      |
-| 37-7 | `/settings` rows: study budget, target editor, syllabus read-only                       | planned | —      |
+| #    | Story                                                                                   | Status    | Commit             |
+| ---- | --------------------------------------------------------------------------------------- | --------- | ------------------ |
+| 37-0 | Plan pack and AC5 reconciliation                                                        | completed | b8d31a93           |
+| 37-1 | Seam contracts: shared constants and types, route patterns, Prisma models and migration | completed | 326ac477           |
+| 37-2 | Module: repository, service, log / target / status endpoints, openapi                   | completed | ac475b5a, e93de9d8 |
+| 37-3 | Nudges: zero-output flag, below-pace, idempotent `SpeakingNudge`, event emission        | completed | eab28b90           |
+| 37-4 | Frontend data layer: service, hooks, guest store, pending-log queue, MSW tests          | completed | 721dca45, ae89ecb4 |
+| 37-5 | Dashboard gauge, two-week banner and below-pace nudge, guest parity                     | completed | fc3400df           |
+| 37-6 | `/learn/speaking-prompt`: timer, external log form, tutor links, audio cue              | completed | bc6bcba3           |
+| 37-7 | `/settings` rows: study budget, target editor, syllabus read-only                       | completed | 8d520e3f           |
 
 ## Acceptance criteria
 
-- [ ] Minutes accumulate across in-app prompts and manual external logs; the weekly total is correct across a UTC ISO-week boundary (37-2, unit test with a pinned clock).
-- [ ] Zero spoken output for two completed ISO weeks while SRS or reading activity exists raises the banner once per week, not repeatedly, and blocks no route (37-3, 37-5).
-- [ ] A guest's log is session-local (`sessionStorage`); no server row is written for a guest session (37-4, MSW test asserts no request).
-- [ ] The tutor links are plain outbound links labelled as external, with no tracking parameter (37-6).
-- [ ] The target is the 120-minute floor; `weeklyStudyHours` is displayed as the study budget; an override is stored in `SpeakingTarget` and is never below 120 (cap 1200); a null `weeklyStudyHours` does not change the target (37-1, 37-2, 37-7).
-- [ ] Events: a log emits `speaking_session_logged` and the zero-output flag emits `speaking_zero_output_flagged` through `ActivityService.record`; no feature-local event type is declared (37-3).
-- [ ] `/settings` shows the syllabus preference read-only as `"2025"` and offers no other option (37-7).
-- [ ] The banner's primary CTA is "Start 15-Min Guided Prompt Now", tutor links are secondary, and no tier or route is gated (asserted) (37-5).
-- [ ] From Wednesday UTC, below-pace raises an informational nudge once per week for `standard_hsk` learners only; it blocks no route (37-3, 37-5).
-- [ ] A replayed log with the same `clientLogId` creates one row (37-2, 37-4).
-- [ ] Epic 31's `POST /v1/speaking/attempts` and `/learn/speaking` are unchanged (37-2, 37-6, diff check).
+- [x] Minutes accumulate across in-app prompts and manual external logs; the weekly total is correct across a UTC ISO-week boundary (37-2, unit test with a pinned clock).
+- [ ] Zero spoken output for two completed ISO weeks while SRS or reading activity exists raises the banner once per week, not repeatedly, and blocks no route (37-3, 37-5). _Partly met: the flag, event and `SpeakingNudge` row are once per week and no route is blocked, but the banner shows on every load while the guardrail is active (Decisions); left unticked._
+- [x] A guest's log is session-local (`sessionStorage`); no server row is written for a guest session (37-4, MSW test asserts no request).
+- [x] The tutor links are plain outbound links labelled as external, with no tracking parameter (37-6).
+- [x] The target is the 120-minute floor; `weeklyStudyHours` is displayed as the study budget; an override is stored in `SpeakingTarget` and is never below 120 (cap 1200); a null `weeklyStudyHours` does not change the target (37-1, 37-2, 37-7).
+- [x] Events: a log emits `speaking_session_logged` and the zero-output flag emits `speaking_zero_output_flagged` through `ActivityService.record`; no feature-local event type is declared (37-3).
+- [x] `/settings` shows the syllabus preference read-only as `"2025"` and offers no other option (37-7).
+- [x] The banner's primary CTA is "Start 15-Min Guided Prompt Now", tutor links are secondary, and no tier or route is gated (asserted) (37-5).
+- [x] From Wednesday UTC, below-pace raises an informational nudge once per week for `standard_hsk` learners only; it blocks no route (37-3, 37-5).
+- [x] A replayed log with the same `clientLogId` creates one row (37-2, 37-4).
+- [x] Epic 31's `POST /v1/speaking/attempts` and `/learn/speaking` are unchanged (37-2, 37-6, diff check).
 
 ## Deferrals
 
@@ -96,9 +96,38 @@ Request and response JSON is camelCase.
 
 ## Verification (at close)
 
-| Gate   | Command              | Result                             |
-| ------ | -------------------- | ---------------------------------- |
-| Tier 2 | `quality-gates` 6-20 | not run in plan; recorded at close |
+Measured 2026-12-19 on branch `epic-37-speaking-guardrail`. Full raw output is not stored; the commands are
+rerunnable.
+
+| Gate                  | Command                                                                                       | Result                                                                                                                                                              |
+| --------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 6 Full tests          | `npm run test:full`                                                                           | pass, 194 files / 2067 tests                                                                                                                                        |
+| 7 Stories + ledgers   | `test-storybook`, `check:registry-stories`, `check:module-boundaries`, `check:page-inventory` | pass (46 story files / 181 tests; ledgers pass)                                                                                                                     |
+| 8 Design lint         | `npm run design:lint`                                                                         | pass                                                                                                                                                                |
+| 10 Backend type-check | `npm run typecheck --workspace=@mandarin/backend`                                             | pass                                                                                                                                                                |
+| 11, 12 Audit skills   | `frontend-audit`, `backend-audit`                                                             | not run in this close (no agent dispatch); the epic code review was APPROVED earlier and the post-review fixes passed the engineers' gates                          |
+| 13 Docs + truth-check | `check:doc-links`                                                                             | pass after updating the spine canary count (138 -> 144 files import `@coji831/spine-react`, as the script derives it)                                               |
+| 13 System map         | `check:system-map`                                                                            | pass after `npm run generate:system-map` (the regenerated blocks carry the speaking-guardrail module and the 23 pages); the 2026-12-13 known-red was staleness only |
+| 14 Design parity      | `npm run check:design-parity`                                                                 | pass                                                                                                                                                                |
+| 15 Name discipline    | `npm run check:spine-parity`                                                                  | pass                                                                                                                                                                |
+| 16 Class catalog      | `npm run check:class-catalog`                                                                 | pass                                                                                                                                                                |
+| 17 Rule budget        | `npm run check:load`                                                                          | pass                                                                                                                                                                |
+| 18 Solar parity       | `npm run check:solar-parity`                                                                  | pass                                                                                                                                                                |
+| 19 Content            | `validate:radical-content`, `validate:grammar-content`, `validate:chengyu-content`            | pass                                                                                                                                                                |
+| 20 Closure            | `npm run check:closure`                                                                       | pass                                                                                                                                                                |
+| 21 Commit message     | `npm run check:commit-message`                                                                | pass                                                                                                                                                                |
+| Close check           | `npm run epic:close -- --check`                                                               | pass after ticking the met AC (see Decisions for the unbuilt items)                                                                                                 |
+
+**Surface table**
+
+| Surface                                            | Outcome                                                                                             |
+| -------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `docs/README.md`, `docs/coverage.md`               | regenerated; `check:system-map` passes (A1 20, A2 23, A4 23 active)                                 |
+| `docs/guides/design/spine-usage.md`                | spine canary updated to 144                                                                         |
+| `docs/architecture.md`, `README.md`, guides        | not edited in this close; the backend counts were aligned in e93de9d8                               |
+| epic and story docs                                | statuses, commits and AC boxes set in this close                                                    |
+| `docs/planning/epics/epic-37.md`, `epics-25-49.md` | `epic-status: completed`; roadmap and sequencing rows set to completed                              |
+| `.github/` rules                                   | `.github/page-inventory.json` gained the `/learn/speaking-prompt` row in 37-6; no rule file changed |
 
 ## Design note (UI epics only)
 
@@ -139,3 +168,24 @@ tier, never faded.
   not behind an endpoint.
 - **Sibling routes:** the new routes and the `/learn/speaking-prompt` page sit beside Epic 31's; neither
   existing surface is touched.
+- **Deferral — audio cue:** no end-of-timer chime. No audio asset exists in `public/` or `src/`; the visual
+  `role="timer"` and the `role="status"` milestone are the signal. Add an asset, then play it through
+  `shared/audio` `AudioEngine.playUrl` (a blocked autoplay is non-fatal). Story 37-6's audio-cue clause is
+  therefore not ticked; the timer clause is.
+- **Deferral — log form note and session type:** the log form carries minutes only. The log request has no
+  note or subtype field; adding them needs a log-request schema change in a later epic.
+- **Open — tutor URLs:** the iTalki and Preply URLs returned HTTP 200 on 2026-12-19; the owner confirms they
+  are the intended landing pages.
+- **Timer is a text node:** spine has no timer component, so the timer is a styled `role="timer"` text.
+- **Zero-output rule as built:** consecutive zero weeks are counted back at most 8 weeks, the guardrail
+  flags at 2 or more, and the "SRS or reading activity" condition is read across the whole streak.
+- **Banner behaviour:** the zero-output banner shows on every load while the guardrail is active, not once per
+  week (the flag event and `SpeakingNudge` row are once per week). Roles: the `warn` banner is `role="alert"`,
+  the info below-pace nudge is `role="status"`.
+- **`SpeakingStatus` fields as built:** `weekMinutes`, `paceMinutes`, `consecutiveZeroWeeks`,
+  `guardrailActive`, `belowPace`, `isoWeekKey` (plus `targetMinutes` and `tutorLinks`).
+- **Queue fixes in place (ae89ecb4):** a queued log rejected with a non-retryable 4xx (not 408 or 429) is
+  dropped; network errors, 5xx, 408 and 429 stay queued. The queue is per user
+  (`speakingGuardrail.pendingLogs.<userId>`).
+- **Limitation — below-pace nudge is per device:** the once-per-week below-pace nudge is remembered in
+  `localStorage`, so it repeats on another device or browser.

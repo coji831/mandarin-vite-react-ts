@@ -42,9 +42,9 @@ Contract-first: no service logic lands here.
 
 ## Status
 
-- Commits: filled by `npm run epic:close`
+- Commits: 326ac477
 - Not done / limitations: the iTalki and Preply URLs
   (`https://www.italki.com/en/teachers/chinese`, `https://preply.com/en/online/chinese-tutors`) are plain
-  links not fetched or confirmed live in this story (TODO for the owner to confirm before 37-6 ships).
+  links; they returned HTTP 200 on 2026-12-19 (checked in 37-6); the owner confirms they are the intended pages.
   The migration is hand-written like its siblings (`prisma migrate dev` is unusable here); it was not
   applied to a database or diffed against a shadow DB.

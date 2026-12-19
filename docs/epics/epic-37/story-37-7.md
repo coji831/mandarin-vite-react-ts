@@ -40,5 +40,5 @@ Archetype `settings`.
 
 ## Status
 
-- Commits:
+- Commits: 8d520e3f
 - Not done / limitations: none (landed: `/settings` study budget, speaking target editor, syllabus `"2025"` rows)
