@@ -53,4 +53,6 @@ from agreed components and is covered by the integration suite.
 ## Output format
 
 A table of `component | tier (preview/peek/detail) | states | exists where`, plus the archetype, plus any
-brief defect you returned. End with either "preview gate passed" or the list of open questions.
+brief defect you returned. End with exactly one status line: `STATUS: AWAITING User Preview Gate` plus
+the open questions while the design awaits the owner's preview, or `STATUS: PREVIEW APPROVED` once it is
+approved. Never write "preview gate passed" without the owner's approval.
