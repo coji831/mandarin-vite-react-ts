@@ -6,7 +6,7 @@ info:
     Production backend API for Mandarin vocabulary learning and AI-powered
     conversation generation. All endpoints are versioned under /api/v1.
 
-    This reference documents the full NestJS 11 route surface: 71 route paths
+    This reference documents the full NestJS 11 route surface: 72 route paths
     across the 23 backend modules (activity, ai, audio, auth, characters,
     chengyu, foundations, goal-router, grammar, health, mnemonics,
     observability, phonetic-clusters, progression, quiz, radicals, readers,
@@ -3953,8 +3953,8 @@ paths:
         `fast_casual` gives `audio_spoken`, and a guest or an unchosen track gives
         `null` (Save disabled). Optional auth. Any query parameter, including a
         client-supplied `saveDimension`, is rejected with 400 VALIDATION_ERROR.
-        One-tap save posts to `POST /v1/review/result` with `itemType: "word"`,
-        `itemId` set to `wordId`, and `skillDimension` set to `saveDimension`.
+        One-tap save posts to `POST /v1/readers/words/{wordId}/save` with the
+        `wordId` from this response; the save dimension is derived on the server.
       parameters:
         - name: glyph
           in: path
@@ -4022,6 +4022,79 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorEnvelope"
 
+  /v1/readers/words/{wordId}/save:
+    post:
+      summary: Save a tapped word to the review queue
+      tags:
+        - Readers
+      security:
+        - bearerAuth: []
+      description: |
+        One-tap save from the reader popover (Story 39-3 save path). The skill
+        dimension is derived on the server from the caller's learning track:
+        `standard_hsk` queues `digital_recognition`, `fast_casual` queues
+        `audio_spoken`. The client never supplies the dimension: any query parameter
+        or body field, including `skillDimension` or `saveDimension`, is rejected with
+        400 VALIDATION_ERROR. A save only queues the word: an already-queued word is
+        left unchanged, a save is never a rating, it never resets mastery
+        (`stabilityDays`, production counters) and it does not count as a study.
+        Required auth: a guest is rejected with 401 by the guard. A learner with no
+        track chosen gets 400 VALIDATION_ERROR.
+      parameters:
+        - name: wordId
+          in: path
+          required: true
+          schema:
+            type: string
+            maxLength: 64
+            pattern: "^[A-Za-z0-9_-]{1,64}$"
+          description: Word id (`Word.id`, for example `w_00001`), as returned by the lookup
+      responses:
+        "200":
+          description: Word queued for review on the server-derived dimension
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    type: object
+                    required:
+                      - wordId
+                      - saveDimension
+                    properties:
+                      wordId:
+                        type: string
+                      saveDimension:
+                        type: string
+                        enum: [digital_recognition, audio_spoken]
+        "400":
+          description: Query or body field supplied, malformed wordId, or no learner track chosen (VALIDATION_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "401":
+          description: Not signed in (AUTH_REQUIRED from the guard)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "404":
+          description: Word not found for the wordId (NOT_FOUND)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "500":
+          description: Failed to save word (INTERNAL_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
   /v1/readers/recommendations:
     get:
       summary: Recommend passages from the learner's studied words
@@ -4031,7 +4104,9 @@ paths:
         Returns up to three passages ranked by the share of their Hanzi tokens whose
         word is in the caller's studied set (the shared `getStudiedSet` over the
         caller's word SRS rows; a word counts as studied when its `studyCount` is
-        above zero). Passages with no studied token are excluded. Each item carries a
+        above zero). Passages with no studied token are excluded, and so are the
+        caller's own generated passages (the same exclusion the passage list applies).
+        Each item carries a
         stated `reason`. Rule and score only: no LLM ranking and no embedding. Optional
         auth. A guest, or a signed-in learner with no studied word, gets an empty
         `data` array (200), not an error. The identity is the authenticated caller

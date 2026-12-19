@@ -6,13 +6,43 @@
  * studied set (`getStudiedSet`, owned by Epic 35; this module declares no studied
  * rule of its own). Passages with zero overlap are dropped, the rest are ranked by
  * share and at most `RECOMMENDATION_LIMIT` are returned. No LLM, no embedding. No
- * Prisma, no request object, no I/O.
+ * Prisma and no request object. The only async export, `mapWithConcurrency`, takes
+ * its I/O as a callback, so the module itself performs none.
  */
 import type { PassageRecommendation, WordSegment } from "../types/readers.js";
 import { isWordGlyph } from "./wordLookup.js";
 
-/** Most recommendations a caller ever receives. */
+/**
+ * The single backend source for the recommendation cap. The frontend mirrors it in
+ * `apps/frontend/src/features/readers/hooks/useRecommendations.ts` (kept in step by hand).
+ */
 export const RECOMMENDATION_LIMIT = 3;
+
+/** Cold-cache segmentations in flight at once while scoring candidate passages. */
+export const RECOMMENDATION_SEGMENT_CONCURRENCY = 4;
+
+/**
+ * Map `items` through an async `mapper` with at most `limit` calls in flight. Results
+ * keep the input order, so a caller's ordering (and the ranking tie-break) is unchanged.
+ */
+export async function mapWithConcurrency<T, R>(
+  items: readonly T[],
+  limit: number,
+  mapper: (item: T) => Promise<R>,
+): Promise<R[]> {
+  const results: R[] = new Array<R>(items.length);
+  let next = 0;
+  const workerCount = Math.min(Math.max(1, Math.floor(limit)), items.length);
+  const workers = Array.from({ length: workerCount }, async () => {
+    while (next < items.length) {
+      const index = next;
+      next += 1;
+      results[index] = await mapper(items[index]);
+    }
+  });
+  await Promise.all(workers);
+  return results;
+}
 
 /** A passage as the scorer reads it: its Hanzi tokens, in reading order. */
 export interface RecommendationCandidate {

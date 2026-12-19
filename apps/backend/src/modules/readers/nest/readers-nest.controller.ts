@@ -12,6 +12,7 @@
  *   - `GET    /v1/readers/passages`                    → optionalAuth (F5)
  *   - `GET    /v1/readers/passages/:id`                → optionalAuth (F5)
  *   - `GET    /v1/readers/words/:glyph`                → optionalAuth (Story 39-3: saveDimension null for a guest)
+ *   - `POST   /v1/readers/words/:wordId/save`          → requireAuth (Story 39-3 save path: dimension derived server-side from the track)
  *   - `GET    /v1/readers/recommendations`             → optionalAuth (Story 39-6: guest or no studied word → empty list)
  *   - `POST   /v1/readers/passages/:id/audio`          → optionalAuth (calibrated F5: cache-first free for guests)
  *   - `POST   /v1/readers/generate`                    → requireAuth (shared daily AI quota + 5-passage storage cap)
@@ -69,6 +70,7 @@ import {
   PassageNotFoundError,
   RateLimitExceededError,
   PassageGenerationError,
+  ValidationError,
   WordNotFoundError,
 } from "../types/readers-errors.js";
 import type {
@@ -77,9 +79,10 @@ import type {
   PassageRecord,
   PassageRecommendation,
   WordLookupData,
+  WordSaveData,
 } from "../types/readers.js";
 import type { PassageAudioResponse } from "../types/readers-audio.js";
-import { isWordGlyph } from "../services/wordLookup.js";
+import { isWordGlyph, isWordId } from "../services/wordLookup.js";
 
 const logger = createLogger("ReadersNestController");
 
@@ -355,6 +358,71 @@ export class ReadersNestController {
       throw new InternalServerErrorException({
         code: "INTERNAL_ERROR",
         message: "Failed to get word",
+      });
+    }
+  }
+
+  /**
+   * POST /v1/readers/words/:wordId/save
+   * One-tap save of a tapped word into the review queue (Epic 39 / Story 39-3, save
+   * path). requireAuth: a guest is rejected 401 by the guard before this runs. The
+   * endpoint takes NO query parameters and NO body fields: a client-supplied
+   * `saveDimension` (or any other field) is rejected with 400, and the dimension is
+   * derived server-side from the caller's track. `@HttpCode(200)` because the save
+   * returns the queued word, not a newly created resource.
+   */
+  @Post("words/:wordId/save")
+  @HttpCode(200)
+  @UseGuards(RequireAuthGuard)
+  async saveWord(@Body() body: unknown, @Req() req: Request): Promise<{ data: WordSaveData }> {
+    if (Object.keys(req.query ?? {}).length > 0) {
+      throw new BadRequestException({
+        code: "VALIDATION_ERROR",
+        message: "Failed to save word",
+      });
+    }
+
+    const hasBodyFields =
+      body !== undefined &&
+      body !== null &&
+      !(typeof body === "object" && !Array.isArray(body) && Object.keys(body).length === 0);
+    if (hasBodyFields) {
+      throw new BadRequestException({
+        code: "VALIDATION_ERROR",
+        message: "Failed to save word",
+      });
+    }
+
+    const userId = req.userId as string;
+    if (!userId) {
+      throw new UnauthorizedException({
+        code: "AUTH_ERROR",
+        message: "Failed to save word",
+      });
+    }
+
+    const wordId = String(req.params.wordId ?? "");
+    if (!isWordId(wordId)) {
+      throw new BadRequestException({
+        code: "VALIDATION_ERROR",
+        message: "Failed to save word",
+      });
+    }
+
+    try {
+      const data = await this.readersService.saveWord(userId, wordId);
+      return { data };
+    } catch (err) {
+      if (err instanceof WordNotFoundError) {
+        throw new NotFoundException({ code: "NOT_FOUND", message: "Failed to save word" });
+      }
+      if (err instanceof ValidationError) {
+        throw new BadRequestException({ code: "VALIDATION_ERROR", message: "Failed to save word" });
+      }
+      logger.error("Failed to save word", err);
+      throw new InternalServerErrorException({
+        code: "INTERNAL_ERROR",
+        message: "Failed to save word",
       });
     }
   }

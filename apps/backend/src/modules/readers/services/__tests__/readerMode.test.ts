@@ -7,13 +7,61 @@
  * `PIVOT_MASTERED_SPOKEN_MIN` import, no local mastery rule).
  */
 import { describe, it, expect } from "vitest";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import ts from "typescript";
 import { LEARNING_TRACKS, type MasteryEvidence } from "@mandarin/shared-constants";
 import { READER_MODES, hasMasteredAudioSpoken, resolveReaderMode } from "../readerMode.js";
 import { PIVOT_SIGNAL, PIVOT_SIGNAL_FIXTURE, type PivotSignal } from "../pivotSignal.js";
 
 const READER_MODE_SOURCE = new URL("../readerMode.ts", import.meta.url);
 const PIVOT_SIGNAL_SOURCE = new URL("../pivotSignal.ts", import.meta.url);
+const READERS_SERVICES_DIR = path.dirname(fileURLToPath(READER_MODE_SOURCE));
+
+/** Parse a module source into a TypeScript AST (the import graph is read from the tree, not from text). */
+function parseModule(file: URL): ts.SourceFile {
+  return ts.createSourceFile(
+    fileURLToPath(file),
+    readFileSync(file, "utf8"),
+    ts.ScriptTarget.Latest,
+    true,
+  );
+}
+
+/** Every named or default binding a module imports, with the specifier it comes from. */
+function importBindings(sourceFile: ts.SourceFile): Array<{ specifier: string; name: string }> {
+  const bindings: Array<{ specifier: string; name: string }> = [];
+  for (const statement of sourceFile.statements) {
+    if (!ts.isImportDeclaration(statement) || !ts.isStringLiteral(statement.moduleSpecifier)) {
+      continue;
+    }
+    const specifier = statement.moduleSpecifier.text;
+    const clause = statement.importClause;
+    if (!clause) continue;
+    if (clause.name) bindings.push({ specifier, name: clause.name.text });
+    const named = clause.namedBindings;
+    if (named && ts.isNamedImports(named)) {
+      for (const element of named.elements) bindings.push({ specifier, name: element.name.text });
+    }
+  }
+  return bindings;
+}
+
+/** Names a module declares at its top level (functions, variables, classes). */
+function declaredTopLevelNames(sourceFile: ts.SourceFile): string[] {
+  const names: string[] = [];
+  for (const statement of sourceFile.statements) {
+    if (ts.isFunctionDeclaration(statement) && statement.name) names.push(statement.name.text);
+    if (ts.isClassDeclaration(statement) && statement.name) names.push(statement.name.text);
+    if (ts.isVariableStatement(statement)) {
+      for (const declaration of statement.declarationList.declarations) {
+        if (ts.isIdentifier(declaration.name)) names.push(declaration.name.text);
+      }
+    }
+  }
+  return names;
+}
 
 const masteredAudio: MasteryEvidence = {
   skillDimension: "audio_spoken",
@@ -173,16 +221,44 @@ describe("hasMasteredAudioSpoken (Epic 39 / Story 39-1)", () => {
 });
 
 describe("Epic 39 seam guards (Story 39-1)", () => {
-  const resolverSource = readFileSync(READER_MODE_SOURCE, "utf8");
+  // Import-graph checks: the bindings each module imports, read from the AST, are asserted,
+  // not substrings of the source text.
+  const resolverAst = parseModule(READER_MODE_SOURCE);
+  const pivotAst = parseModule(PIVOT_SIGNAL_SOURCE);
 
-  it("does not import or reference PIVOT_MASTERED_SPOKEN_MIN (Epic 40 owns it)", () => {
-    expect(resolverSource).not.toContain("PIVOT_MASTERED_SPOKEN_MIN");
-    expect(readFileSync(PIVOT_SIGNAL_SOURCE, "utf8")).not.toContain("PIVOT_MASTERED_SPOKEN_MIN");
+  it("does not import PIVOT_MASTERED_SPOKEN_MIN into the resolver or the pivot signal (Epic 40 owns it)", () => {
+    expect(importBindings(resolverAst).map((binding) => binding.name)).not.toContain(
+      "PIVOT_MASTERED_SPOKEN_MIN",
+    );
+    expect(importBindings(pivotAst).map((binding) => binding.name)).not.toContain(
+      "PIVOT_MASTERED_SPOKEN_MIN",
+    );
+    expect(declaredTopLevelNames(pivotAst)).not.toContain("PIVOT_MASTERED_SPOKEN_MIN");
   });
 
-  it("imports isMastered from the shared package and declares no local mastery rule", () => {
-    expect(resolverSource).toMatch(/isMastered[\s\S]*from "@mandarin\/shared-constants"/);
-    expect(resolverSource).not.toContain("MASTERY_THRESHOLDS");
-    expect(resolverSource).not.toContain("minStabilityDays");
+  it("imports isMastered from the shared package", () => {
+    expect(importBindings(resolverAst)).toContainEqual({
+      specifier: "@mandarin/shared-constants",
+      name: "isMastered",
+    });
+  });
+
+  it("declares no local mastery rule in any readers service module", () => {
+    const sharedMasteryNames = ["MASTERY_THRESHOLDS", "isMastered", "getStudiedSet"];
+    const serviceFiles = readdirSync(READERS_SERVICES_DIR)
+      .filter((name) => name.endsWith(".ts") && !name.endsWith(".d.ts"))
+      .map((name) => path.join(READERS_SERVICES_DIR, name));
+
+    for (const file of serviceFiles) {
+      const declared = declaredTopLevelNames(
+        ts.createSourceFile(file, readFileSync(file, "utf8"), ts.ScriptTarget.Latest, true),
+      );
+      for (const name of sharedMasteryNames) {
+        expect(
+          declared,
+          `${path.basename(file)} must import ${name}, not declare it`,
+        ).not.toContain(name);
+      }
+    }
   });
 });

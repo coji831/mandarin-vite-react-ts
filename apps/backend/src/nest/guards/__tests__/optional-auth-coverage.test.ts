@@ -275,150 +275,169 @@ type OptionalUserIdDisposition =
   | `guest-safe-no-user-scope:${string}`;
 
 interface OptionalUserIdRow {
-  /** `<file>:<line>` of the optional `userId` declaration itself. */
-  declaresAt: string;
-  /** Literal (whitespace-normalized) declaration text asserted on `declaresAt`. */
+  /**
+   * `<file>#<method>` of the function that declares the optional `userId`. Keyed by
+   * method name, not line, so an unrelated edit above the method does not break the row.
+   */
+  declaresIn: string;
+  /** Literal (whitespace-normalized) declaration text asserted inside `declaresIn`. */
   declares: string;
-  /** `<kind>:<file>:<line>` — the line that justifies the disposition. */
+  /**
+   * `<kind>:<file>#<method>` — the method whose body (or decorator run) justifies the
+   * disposition. The `evidence` literal must appear inside that method.
+   */
   disposition: OptionalUserIdDisposition;
-  /** Literal source snippet asserted on the disposition's cited line. */
+  /** Literal source snippet asserted inside the disposition's method. */
   evidence: string;
 }
 
 const OPTIONAL_USER_ID_SIGNATURES: OptionalUserIdRow[] = [
   {
-    declaresAt: "src/modules/review/repositories/ReviewRepository.ts:187",
+    declaresIn: "src/modules/review/repositories/ReviewRepository.ts#findByUserAndTypes",
     declares: "userId: string | undefined",
-    disposition: "structural-reject:src/modules/review/repositories/ReviewRepository.ts:190",
+    disposition:
+      "structural-reject:src/modules/review/repositories/ReviewRepository.ts#findByUserAndTypes",
     evidence: "if (userId === undefined) {",
   },
   {
-    declaresAt: "src/modules/review/repositories/ReviewRepository.ts:289",
+    declaresIn: "src/modules/review/repositories/ReviewRepository.ts#countDue",
     declares: "userId: string | undefined",
-    disposition: "structural-reject:src/modules/review/repositories/ReviewRepository.ts:290",
+    disposition: "structural-reject:src/modules/review/repositories/ReviewRepository.ts#countDue",
     evidence: "if (userId === undefined) {",
   },
   {
     // Contract mirror of `ReviewRepository.findByUserAndTypes` — the interface
     // declares the shape, the implementation carries (and rejects) it.
-    declaresAt: "src/modules/review/types/review.ts:53",
+    declaresIn: "src/modules/review/types/review.ts#findByUserAndTypes",
     declares: "userId: string | undefined",
-    disposition: "structural-reject:src/modules/review/repositories/ReviewRepository.ts:190",
+    disposition:
+      "structural-reject:src/modules/review/repositories/ReviewRepository.ts#findByUserAndTypes",
     evidence: "if (userId === undefined) {",
   },
   {
     // Contract mirror of `ReviewRepository.countDue`.
-    declaresAt: "src/modules/review/types/review.ts:82",
+    declaresIn: "src/modules/review/types/review.ts#countDue",
     declares: "userId: string | undefined",
-    disposition: "structural-reject:src/modules/review/repositories/ReviewRepository.ts:290",
+    disposition: "structural-reject:src/modules/review/repositories/ReviewRepository.ts#countDue",
     evidence: "if (userId === undefined) {",
   },
   {
-    declaresAt: "src/modules/mnemonics/repositories/MnemonicsRepository.ts:24",
+    declaresIn: "src/modules/mnemonics/repositories/MnemonicsRepository.ts#findByCharacterAndUser",
     declares: "userId: string | null",
-    disposition: "guarded-unreachable:src/modules/mnemonics/services/MnemonicsService.ts:61",
+    disposition:
+      "guarded-unreachable:src/modules/mnemonics/services/MnemonicsService.ts#getMnemonic",
     evidence: "if (userId) {",
   },
   {
-    declaresAt: "src/modules/mnemonics/repositories/MnemonicsRepository.ts:71",
+    declaresIn: "src/modules/mnemonics/repositories/MnemonicsRepository.ts#upsert",
     declares: "userId: string | null",
-    disposition: "guarded-unreachable:src/modules/mnemonics/nest/mnemonics-nest.controller.ts:121",
+    disposition:
+      "guarded-unreachable:src/modules/mnemonics/nest/mnemonics-nest.controller.ts#generateMnemonic",
     evidence: "@UseGuards(RequireAuthGuard)",
   },
   {
     // Contract mirror of `MnemonicsRepository.findByCharacterAndUser`.
-    declaresAt: "src/modules/mnemonics/types/mnemonics.ts:108",
+    declaresIn: "src/modules/mnemonics/types/mnemonics.ts#findByCharacterAndUser",
     declares: "userId: string | null",
-    disposition: "guarded-unreachable:src/modules/mnemonics/services/MnemonicsService.ts:61",
+    disposition:
+      "guarded-unreachable:src/modules/mnemonics/services/MnemonicsService.ts#getMnemonic",
     evidence: "if (userId) {",
   },
   {
     // Contract mirror of `MnemonicsRepository.upsert` (write path).
-    declaresAt: "src/modules/mnemonics/types/mnemonics.ts:119",
+    declaresIn: "src/modules/mnemonics/types/mnemonics.ts#upsert",
     declares: "userId: string | null",
-    disposition: "guarded-unreachable:src/modules/mnemonics/nest/mnemonics-nest.controller.ts:121",
+    disposition:
+      "guarded-unreachable:src/modules/mnemonics/nest/mnemonics-nest.controller.ts#generateMnemonic",
     evidence: "@UseGuards(RequireAuthGuard)",
   },
   {
     // Contract mirror of `MnemonicsService.getMnemonic`.
-    declaresAt: "src/modules/mnemonics/types/mnemonics.ts:133",
-    declares: "userId?: string",
-    disposition: "guest-safe-no-user-scope:src/modules/mnemonics/services/MnemonicsService.ts:61",
-    evidence: "if (userId) {",
-  },
-  {
-    declaresAt: "src/modules/mnemonics/services/MnemonicsService.ts:59",
-    declares: "userId?: string",
-    disposition: "guest-safe-no-user-scope:src/modules/mnemonics/services/MnemonicsService.ts:61",
-    evidence: "if (userId) {",
-  },
-  {
-    declaresAt: "src/modules/readers/services/ReadersService.ts:105",
+    declaresIn: "src/modules/mnemonics/types/mnemonics.ts#getMnemonic",
     declares: "userId?: string",
     disposition:
-      "guest-safe-no-user-scope:src/modules/readers/repositories/ReadersRepository.ts:28",
+      "guest-safe-no-user-scope:src/modules/mnemonics/services/MnemonicsService.ts#getMnemonic",
+    evidence: "if (userId) {",
+  },
+  {
+    declaresIn: "src/modules/mnemonics/services/MnemonicsService.ts#getMnemonic",
+    declares: "userId?: string",
+    disposition:
+      "guest-safe-no-user-scope:src/modules/mnemonics/services/MnemonicsService.ts#getMnemonic",
+    evidence: "if (userId) {",
+  },
+  {
+    declaresIn: "src/modules/readers/services/ReadersService.ts#listPassages",
+    declares: "userId?: string",
+    disposition:
+      "guest-safe-no-user-scope:src/modules/readers/repositories/ReadersRepository.ts#findPassages",
     evidence: "async findPassages(hskLevel?: number)",
   },
   {
-    declaresAt: "src/modules/readers/services/ReadersService.ts:123",
+    declaresIn: "src/modules/readers/services/ReadersService.ts#getPassage",
     declares: "userId?: string",
-    disposition: "guest-safe-no-user-scope:src/modules/readers/services/ReadersService.ts:137",
+    disposition:
+      "guest-safe-no-user-scope:src/modules/readers/services/ReadersService.ts#getPassage",
     evidence: "const knownWordIds = userId ?",
   },
   {
     // resolveRenderState: the mastery and track reads sit after the guest guard, so an
     // absent identity never reaches the srsCardState read (Epic 39 / Story 39-2).
-    declaresAt: "src/modules/readers/services/ReadersService.ts:294",
+    declaresIn: "src/modules/readers/services/ReadersService.ts#resolveRenderState",
     declares: "userId?: string",
-    disposition: "guarded-unreachable:src/modules/readers/services/ReadersService.ts:296",
+    disposition:
+      "guarded-unreachable:src/modules/readers/services/ReadersService.ts#resolveRenderState",
     evidence: "if (!userId) {",
   },
   {
     // buildPassageView forwards its identity to resolveRenderState only; the guard above
     // makes the identity-scoped SRS read unreachable for a guest.
-    declaresAt: "src/modules/readers/services/ReadersService.ts:328",
+    declaresIn: "src/modules/readers/services/ReadersService.ts#buildPassageView",
     declares: "userId?: string",
-    disposition: "guarded-unreachable:src/modules/readers/services/ReadersService.ts:296",
+    disposition:
+      "guarded-unreachable:src/modules/readers/services/ReadersService.ts#resolveRenderState",
     evidence: "if (!userId) {",
   },
   {
     // lookupWord: a guest skips the learner-track read. The only identity use is the
     // ternary on the saveDimension line, so the track service never sees an absent userId.
-    declaresAt: "src/modules/readers/services/ReadersService.ts:498",
+    declaresIn: "src/modules/readers/services/ReadersService.ts#lookupWord",
     declares: "userId?: string",
-    disposition: "guest-safe-no-user-scope:src/modules/readers/services/ReadersService.ts:504",
+    disposition:
+      "guest-safe-no-user-scope:src/modules/readers/services/ReadersService.ts#lookupWord",
     evidence: "const saveDimension = userId",
   },
   {
     // Quiz strategies: the parameter is dead (`_userId`, never read). The only
     // read in the body is shared content with no identity predicate, and its
     // only caller never supplies an identity (see the `quiz/types/quiz.ts` row).
-    declaresAt: "src/modules/quiz/strategies/AudioToPinyinAndToneStrategy.ts:30",
+    declaresIn: "src/modules/quiz/strategies/AudioToPinyinAndToneStrategy.ts#generateQuestions",
     declares: "_userId?: string",
     disposition:
-      "guest-safe-no-user-scope:src/modules/quiz/strategies/AudioToPinyinAndToneStrategy.ts:31",
+      "guest-safe-no-user-scope:src/modules/quiz/strategies/AudioToPinyinAndToneStrategy.ts#generateQuestions",
     evidence: "prisma.pinyinSyllable.findMany({",
   },
   {
-    declaresAt: "src/modules/quiz/strategies/ImeSimulatorStrategy.ts:24",
+    declaresIn: "src/modules/quiz/strategies/ImeSimulatorStrategy.ts#generateQuestions",
     declares: "_userId?: string",
-    disposition: "guest-safe-no-user-scope:src/modules/quiz/strategies/ImeSimulatorStrategy.ts:28",
+    disposition:
+      "guest-safe-no-user-scope:src/modules/quiz/strategies/ImeSimulatorStrategy.ts#generateQuestions",
     evidence: "prisma.radical.findMany({",
   },
   {
-    declaresAt: "src/modules/quiz/strategies/QualificationQuizStrategy.ts:79",
+    declaresIn: "src/modules/quiz/strategies/QualificationQuizStrategy.ts#generateQuestions",
     declares: "userId?: string",
     disposition:
-      "guest-safe-no-user-scope:src/modules/quiz/strategies/QualificationQuizStrategy.ts:85",
+      "guest-safe-no-user-scope:src/modules/quiz/strategies/QualificationQuizStrategy.ts#generateQuestions",
     evidence: "prisma.character.findMany({",
   },
   {
     // No user query: the generator's only input is the passage record (the
     // userId parameter is dead, never read).
-    declaresAt: "src/modules/quiz/strategies/ComprehensionQuizStrategy.ts:404",
+    declaresIn: "src/modules/quiz/strategies/ComprehensionQuizStrategy.ts#generateQuestions",
     declares: "userId?: string",
     disposition:
-      "guest-safe-no-user-scope:src/modules/quiz/strategies/ComprehensionQuizStrategy.ts:411",
+      "guest-safe-no-user-scope:src/modules/quiz/strategies/ComprehensionQuizStrategy.ts#sentences",
     evidence: "const sentences = (passage.content?.sentences ?? []).filter(",
   },
   {
@@ -426,37 +445,40 @@ const OPTIONAL_USER_ID_SIGNATURES: OptionalUserIdRow[] = [
     // only — `_userId` is accepted to satisfy `QuizStrategy.generateQuestions`
     // and is never read, never threaded into a where-clause. Story 26-7 added the
     // curated-bank queries below; both read `metadata`, never a user scope.
-    declaresAt: "src/modules/quiz/strategies/ClozeStrategy.ts:171",
+    declaresIn: "src/modules/quiz/strategies/ClozeStrategy.ts#generateQuestions",
     declares: "_userId?: string",
-    disposition: "guest-safe-no-user-scope:src/modules/quiz/strategies/ClozeStrategy.ts:173",
+    disposition:
+      "guest-safe-no-user-scope:src/modules/quiz/strategies/ClozeStrategy.ts#generateQuestions",
     evidence: "prisma.grammarPattern.findMany({",
   },
   {
-    declaresAt: "src/modules/quiz/strategies/SentenceBuildingStrategy.ts:55",
+    declaresIn: "src/modules/quiz/strategies/SentenceBuildingStrategy.ts#generateQuestions",
     declares: "_userId?: string",
     disposition:
-      "guest-safe-no-user-scope:src/modules/quiz/strategies/SentenceBuildingStrategy.ts:57",
+      "guest-safe-no-user-scope:src/modules/quiz/strategies/SentenceBuildingStrategy.ts#generateQuestions",
     evidence: "prisma.grammarPattern.findMany({",
   },
   {
-    declaresAt: "src/modules/quiz/strategies/ListeningDictationStrategy.ts:70",
+    declaresIn: "src/modules/quiz/strategies/ListeningDictationStrategy.ts#generateQuestions",
     declares: "_userId?: string",
     disposition:
-      "guest-safe-no-user-scope:src/modules/quiz/strategies/ListeningDictationStrategy.ts:95",
+      "guest-safe-no-user-scope:src/modules/quiz/strategies/ListeningDictationStrategy.ts#generateQuestions",
     evidence: "const bankRows = await prisma.character.findMany({",
   },
   {
-    declaresAt: "src/modules/quiz/strategies/ToneJudgmentStrategy.ts:156",
+    declaresIn: "src/modules/quiz/strategies/ToneJudgmentStrategy.ts#generateQuestions",
     declares: "_userId?: string",
-    disposition: "guest-safe-no-user-scope:src/modules/quiz/strategies/ToneJudgmentStrategy.ts:158",
+    disposition:
+      "guest-safe-no-user-scope:src/modules/quiz/strategies/ToneJudgmentStrategy.ts#generateQuestions",
     evidence: "prisma.tonePair.findMany({",
   },
   {
     // Contract mirror of every `generateQuestions` strategy — cited at the one
     // dispatch site, which passes NO identity (`generateQuestions(/*userId*/)`).
-    declaresAt: "src/modules/quiz/types/quiz.ts:21",
+    declaresIn: "src/modules/quiz/types/quiz.ts#generateQuestions",
     declares: "userId?: string",
-    disposition: "guest-safe-no-user-scope:src/modules/quiz/services/QuizService.ts:608",
+    disposition:
+      "guest-safe-no-user-scope:src/modules/quiz/services/QuizService.ts#generateQuestions",
     evidence: "await strategy.generateQuestions(/*userId*/);",
   },
 ];
@@ -578,8 +600,16 @@ interface DiscoveredRoute {
   usesOptionalAuth: boolean;
 }
 
+/** A text-sweep hit: a line-level location and the literal it carries (no method key). */
+type OccurrenceSite = { at: string; declares: string };
+
 interface DiscoveredSignature {
+  /** `<file>:<line>` — the line-level location, used by the occurrence sweep accounting. */
   at: string;
+  /** Backend-relative file of the declaring function. */
+  file: string;
+  /** Name of the function that declares the optional identity (the inventory key). */
+  method: string;
   declares: string;
 }
 
@@ -613,6 +643,62 @@ function citedSourceLine(reference: string): string {
   }
   const lines = fs.readFileSync(path.join(BACKEND_ROOT, match[1]), "utf-8").split(/\r?\n/);
   return lines[Number(match[2]) - 1] ?? "";
+}
+
+/** Split a `<file>#<method>` reference into its file and method parts. */
+function splitMethodRef(reference: string): [string, string] {
+  const hash = reference.lastIndexOf("#");
+  if (hash < 0) {
+    throw new Error(`"${reference}" is not a "<file>#<method>" reference`);
+  }
+  return [reference.slice(0, hash), reference.slice(hash + 1)];
+}
+
+function normalizeWhitespace(text: string): string {
+  return text.replace(/\s+/g, " ");
+}
+
+/** Statement keywords that the declaration patterns can match (`if (`), but which declare no function. */
+const NON_FUNCTION_KEYWORDS = new Set([
+  "if",
+  "for",
+  "while",
+  "switch",
+  "catch",
+  "return",
+  "typeof",
+  "await",
+  "new",
+]);
+
+/**
+ * The source text a named method owns, for the citation checks: from the declaration
+ * before it up to the next declaration, so a decorator run written above the method
+ * (`@UseGuards(...)`) sits inside the segment. Method-name based: it never pins a line.
+ * A literal found in the previous method's tail can only widen the segment, which the
+ * `evidence` check tolerates; it never narrows it.
+ */
+function methodSegment(file: string, method: string): string {
+  const source = fs.readFileSync(path.join(BACKEND_ROOT, file), "utf-8");
+  const found: Array<{ index: number; name: string }> = [];
+  for (const pattern of SIGNATURE_PATTERNS) {
+    for (const match of source.matchAll(pattern)) {
+      if (match.index === undefined || NON_FUNCTION_KEYWORDS.has(match[1])) continue;
+      found.push({ index: match.index, name: match[1] });
+    }
+  }
+  found.sort((a, b) => a.index - b.index);
+  const boundaries = found.filter(
+    (entry, position) => position === 0 || entry.index !== found[position - 1].index,
+  );
+
+  const position = boundaries.findIndex((entry) => entry.name === method);
+  if (position < 0) {
+    throw new Error(`"${method}" is not a declared method in ${file}`);
+  }
+  const start = position > 0 ? boundaries[position - 1].index : 0;
+  const end = position + 1 < boundaries.length ? boundaries[position + 1].index : source.length;
+  return source.slice(start, end);
 }
 
 /**
@@ -806,7 +892,12 @@ function scanOptionalUserIdParamsSource(
         if (seen.has(absoluteIndex)) continue;
         seen.add(absoluteIndex);
         const line = source.slice(0, absoluteIndex).split("\n").length;
-        signatures.push({ at: `${handlerFile}:${line}`, declares: param.declares });
+        signatures.push({
+          at: `${handlerFile}:${line}`,
+          file: handlerFile,
+          method: match[1],
+          declares: param.declares,
+        });
       }
     }
   }
@@ -833,9 +924,9 @@ function scanOptionalUserIdParams(file: string): DiscoveredSignature[] {
 function scanOptionalUserIdOccurrencesSource(
   source: string,
   handlerFile: string,
-): DiscoveredSignature[] {
+): OccurrenceSite[] {
   const lines = source.split(/\r?\n/);
-  const occurrences: DiscoveredSignature[] = [];
+  const occurrences: OccurrenceSite[] = [];
 
   for (let index = 0; index < lines.length; index += 1) {
     if (/^\s*(?:\/\/|\/\*|\*)/.test(lines[index])) continue;
@@ -851,7 +942,7 @@ function scanOptionalUserIdOccurrencesSource(
 }
 
 /** {@link scanOptionalUserIdOccurrencesSource} against a file on disk. */
-function scanOptionalUserIdOccurrences(file: string): DiscoveredSignature[] {
+function scanOptionalUserIdOccurrences(file: string): OccurrenceSite[] {
   return scanOptionalUserIdOccurrencesSource(
     fs.readFileSync(file, "utf-8"),
     relativeToBackend(file),
@@ -922,9 +1013,9 @@ describe("OptionalAuthGuard coverage inventory (Story 25-1)", () => {
 
   it("lists one reviewed row per optional-userId declaration in module source", () => {
     const discovered = DISCOVERED_SIGNATURES.map(
-      (signature) => `${signature.at} ${signature.declares}`,
+      (signature) => `${signature.file}#${signature.method} ${signature.declares}`,
     );
-    const declared = OPTIONAL_USER_ID_SIGNATURES.map((row) => `${row.declaresAt} ${row.declares}`);
+    const declared = OPTIONAL_USER_ID_SIGNATURES.map((row) => `${row.declaresIn} ${row.declares}`);
 
     expectSameSet(
       discovered,
@@ -1069,17 +1160,24 @@ describe("OptionalAuthGuard coverage inventory (Story 25-1)", () => {
       "src/modules/fixture/repositories/FixtureRepository.ts",
     );
 
+    const FIXTURE_FILE = "src/modules/fixture/repositories/FixtureRepository.ts";
     expect(signatures).toEqual([
       {
-        at: "src/modules/fixture/repositories/FixtureRepository.ts:2",
+        at: `${FIXTURE_FILE}:2`,
+        file: FIXTURE_FILE,
+        method: "findOne",
         declares: "userId?: string",
       },
       {
-        at: "src/modules/fixture/repositories/FixtureRepository.ts:11",
+        at: `${FIXTURE_FILE}:11`,
+        file: FIXTURE_FILE,
+        method: "findTwo",
         declares: "userId: string | null",
       },
       {
-        at: "src/modules/fixture/repositories/FixtureRepository.ts:17",
+        at: `${FIXTURE_FILE}:17`,
+        file: FIXTURE_FILE,
+        method: "findThree",
         declares: "userId?: string",
       },
     ]);
@@ -1130,22 +1228,23 @@ describe("OptionalAuthGuard coverage inventory (Story 25-1)", () => {
     ).toBe(written);
   });
 
-  it("cites a live source line for every declared parameter and disposition", () => {
+  it("declares each optional userId inside its named method, with the disposition evidence in that method", () => {
     for (const row of OPTIONAL_USER_ID_SIGNATURES) {
-      const declaration = citedSourceLine(row.declaresAt);
+      const [file, method] = splitMethodRef(row.declaresIn);
       expect(
-        declaration.replace(/\s+/g, " "),
-        `OPTIONAL_USER_ID_SIGNATURES row ${row.declaresAt} no longer declares "${row.declares}" — ` +
+        normalizeWhitespace(methodSegment(file, method)),
+        `OPTIONAL_USER_ID_SIGNATURES row ${row.declaresIn} no longer declares "${row.declares}" — ` +
           "re-review the disposition before updating the row.",
       ).toContain(row.declares);
 
-      const disposition = /^([a-z-]+):(.+):(\d+)$/.exec(row.disposition);
-      const reference = disposition ? `${disposition[2]}:${disposition[3]}` : "";
+      const disposition = /^([a-z-]+):(.+)#(.+)$/.exec(row.disposition);
+      const dispositionRef = disposition ? `${disposition[2]}#${disposition[3]}` : "";
+      const [dispositionFile, dispositionMethod] = splitMethodRef(dispositionRef);
       expect(
-        citedSourceLine(reference),
-        `Disposition row ${row.declaresAt} cites ${reference} as "${row.evidence}", but that line does not ` +
+        normalizeWhitespace(methodSegment(dispositionFile, dispositionMethod)),
+        `Disposition row ${row.declaresIn} cites ${dispositionRef} as "${row.evidence}", but that method does not ` +
           "contain it — the guard/rejection moved, so re-verify the disposition (do not just change the text).",
-      ).toContain(row.evidence);
+      ).toContain(normalizeWhitespace(row.evidence));
     }
   });
 

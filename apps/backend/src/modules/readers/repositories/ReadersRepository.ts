@@ -42,12 +42,36 @@ export class ReadersRepository {
   /**
    * Find the dictionary word for a simplified glyph (Epic 39 / Story 39-3). Same
    * `simplified` match as the words module's lookup; `null` when no word has it.
+   *
+   * `Word.simplified` is not unique, so several rows can share a glyph. The choice is
+   * deterministic: the lowest `Word.id` wins (`orderBy id asc`, a stable tiebreak
+   * that never depends on physical row order). The same wordId comes back on every call.
    */
   async findWordByGlyph(glyph: string): Promise<WordRecord | null> {
     return prisma.word.findFirst({
       where: { simplified: glyph },
+      orderBy: { id: "asc" },
       select: { id: true, simplified: true, pinyin: true, meaning: true },
     });
+  }
+
+  /** Look up one word by its id (Epic 39 / Story 39-3 save path); `null` when absent. */
+  async findWordById(wordId: string): Promise<{ id: string } | null> {
+    return prisma.word.findUnique({ where: { id: wordId }, select: { id: true } });
+  }
+
+  /**
+   * The `simplified` glyphs of the given word ids (Epic 39 / Story 39-6). Used to narrow
+   * the recommendation candidates to passages that can contain a studied word.
+   */
+  async findWordGlyphs(wordIds: string[]): Promise<string[]> {
+    if (wordIds.length === 0) return [];
+
+    const rows = await prisma.word.findMany({
+      where: { id: { in: wordIds }, simplified: { not: null } },
+      select: { simplified: true },
+    });
+    return rows.flatMap((row) => (row.simplified === null ? [] : [row.simplified]));
   }
 
   /**

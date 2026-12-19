@@ -16,6 +16,7 @@ import { PassageGenerationService } from "./PassageGenerationService.js";
 import { ReadersAudioService } from "./ReadersAudioService.js";
 import { toQuotaHttpException, type AIUsageContext } from "../../ai/index.js";
 import type { LearnerTrackService } from "../../progression/index.js";
+import type { ReviewRepository } from "../../review/index.js";
 import type { CacheService } from "../../../shared/infrastructure/cache/CacheService.js";
 import { pinyinStringToToneMarks } from "../../../shared/utils/pinyinFormatUtils.js";
 import {
@@ -33,6 +34,7 @@ import type {
   PassageViewWord,
   WordSegment,
   WordLookupData,
+  WordSaveData,
   PassageRecommendation,
   HskProfile,
   EnrichedSentence,
@@ -48,7 +50,9 @@ import {
 import type { PivotSignal } from "./pivotSignal.js";
 import { saveDimensionForTrack, toneNumbersFor } from "./wordLookup.js";
 import {
+  RECOMMENDATION_SEGMENT_CONCURRENCY,
   hanziTokenWordIds,
+  mapWithConcurrency,
   rankRecommendations,
   type RecommendationCandidate,
 } from "./recommendations.js";
@@ -64,6 +68,16 @@ const MAX_USER_PASSAGES = 5;
 /** Passage cache TTL: 1 hour for segmented results. */
 const PASSAGE_CACHE_TTL = 3600;
 
+/** Word-pinyin is usable for a pill only when it carries a reading (non-null, non-blank). */
+function hasPinyin(pinyin: string | null): boolean {
+  return pinyin !== null && pinyin.trim() !== "";
+}
+
+/** The full Hanzi text of a passage, sentences joined in reading order. */
+function passageText(content: PassageContent): string {
+  return content.sentences.map((sentence) => sentence.text).join("");
+}
+
 /**
  * Readers Service — manages reading passages: listing, retrieval, AI generation, and audio sync.
  */
@@ -76,6 +90,7 @@ export class ReadersService {
   private readonly aiQuota: IAIQuota;
   private readonly learnerTrackService: Pick<LearnerTrackService, "getTrack">;
   private readonly pivotSignal: PivotSignal;
+  private readonly reviewRepository: Pick<ReviewRepository, "enqueueWordItem">;
 
   constructor(
     repository: ReadersRepository,
@@ -86,6 +101,7 @@ export class ReadersService {
     aiQuota: IAIQuota,
     learnerTrackService: Pick<LearnerTrackService, "getTrack">,
     pivotSignal: PivotSignal,
+    reviewRepository: Pick<ReviewRepository, "enqueueWordItem">,
   ) {
     this.repository = repository;
     this.passageGenService = passageGenService;
@@ -95,6 +111,7 @@ export class ReadersService {
     this.aiQuota = aiQuota;
     this.learnerTrackService = learnerTrackService;
     this.pivotSignal = pivotSignal;
+    this.reviewRepository = reviewRepository;
     logger.info("Initialized Readers Service");
   }
 
@@ -316,7 +333,8 @@ export class ReadersService {
    * Build the served view of enriched sentences for the resolved mode.
    *
    * - `rolling_preview`: a token is pill-eligible when its word is mastered on
-   *   `audio_spoken`. Eligible tokens are ranked with `Word.isFoundationalAnchor`
+   *   `audio_spoken` AND the token has a pinyin to show (a null or blank pinyin is never
+   *   eligible, since the client draws a pill only with pinyin). Eligible tokens are ranked with `Word.isFoundationalAnchor`
    *   first (ordering only, no cap); the sort is stable, so reading order holds
    *   within each class.
    * - `clean_hanzi`: the sentence `pinyin` key and every word's `pinyin` key are
@@ -333,7 +351,7 @@ export class ReadersService {
     if (mode === READER_MODES.ROLLING_PREVIEW) {
       sentences.forEach((sentence, s) => {
         sentence.words.forEach((word, w) => {
-          if (word.wordId !== null && masteredWordIds.has(word.wordId)) {
+          if (word.wordId !== null && masteredWordIds.has(word.wordId) && hasPinyin(word.pinyin)) {
             candidates.push({ key: `${s}:${w}`, wordId: word.wordId });
           }
         });
@@ -466,7 +484,13 @@ export class ReadersService {
    * 39-6). The studied set is the shared `getStudiedSet` over the caller's word SRS
    * rows; a caller with no studied word gets an empty list without any passage read.
    * Scoring is the share of a passage's Hanzi tokens in that set; zero-overlap passages
-   * are excluded. The caller's identity only scopes the SRS read and is never widened.
+   * are excluded.
+   *
+   * Candidate narrowing (the cost guard): the caller's own generated passages are
+   * excluded, as `listPassages` does. Only passages whose text contains a studied word's
+   * glyph are segmented, since a token can carry a studied wordId only when its glyph
+   * appears in the text. Those cold-cache segmentations run with bounded concurrency, and
+   * the candidate order is kept, so the ranking tie-break is unchanged.
    */
   async recommendPassages(userId: string): Promise<PassageRecommendation[]> {
     const studied = getStudiedSet(await this.repository.findStudiedWordRows(userId));
@@ -474,17 +498,56 @@ export class ReadersService {
       return [];
     }
 
-    const passages = await this.repository.findPassages();
-    const candidates: RecommendationCandidate[] = [];
-    for (const passage of passages) {
-      const { segments } = await this.resolveSegments(
-        passage.id,
-        passage.content as PassageContent,
-      );
-      candidates.push({ passageId: passage.id, tokenWordIds: hanziTokenWordIds(segments) });
+    const studiedWordIds = [...studied].map((key) => key.slice("word:".length));
+    const studiedGlyphs = await this.repository.findWordGlyphs(studiedWordIds);
+    if (studiedGlyphs.length === 0) {
+      return [];
     }
 
+    const passages = await this.repository.findPassages();
+    const candidatePassages = passages.filter((passage) => {
+      if (passage.generatedById === userId) return false;
+      const text = passageText(passage.content as PassageContent);
+      return studiedGlyphs.some((glyph) => text.includes(glyph));
+    });
+
+    const candidates = await mapWithConcurrency(
+      candidatePassages,
+      RECOMMENDATION_SEGMENT_CONCURRENCY,
+      async (passage): Promise<RecommendationCandidate> => {
+        const { segments } = await this.resolveSegments(
+          passage.id,
+          passage.content as PassageContent,
+        );
+        return { passageId: passage.id, tokenWordIds: hanziTokenWordIds(segments) };
+      },
+    );
+
     return rankRecommendations(candidates, studied);
+  }
+
+  /**
+   * One-tap save of a tapped word into the review queue (Epic 39 / Story 39-3, save
+   * path). The skill dimension is derived here from the caller's track, never read from
+   * the request: `standard_hsk` queues `digital_recognition`, `fast_casual` queues
+   * `audio_spoken`. Throws WordNotFoundError for an unknown word id and ValidationError
+   * when no learner track is chosen. The write only queues the word
+   * (`ReviewRepository.enqueueWordItem`): it never rates the word and never resets
+   * mastery.
+   */
+  async saveWord(userId: string, wordId: string): Promise<WordSaveData> {
+    const word = await this.repository.findWordById(wordId);
+    if (!word) {
+      throw new WordNotFoundError(wordId);
+    }
+
+    const saveDimension = saveDimensionForTrack(await this.learnerTrackService.getTrack(userId));
+    if (saveDimension === null) {
+      throw new ValidationError("a learner track must be chosen before a word can be saved");
+    }
+
+    await this.reviewRepository.enqueueWordItem(userId, word.id, saveDimension);
+    return { wordId: word.id, saveDimension };
   }
 
   // ── Reading Session Methods ────────────────────────────────────────────
