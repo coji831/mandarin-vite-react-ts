@@ -97,7 +97,7 @@ const seedWords: SeedWord[] = [
       hskLevel: level,
       wordHskLevels: [{ hskLevel: level }],
       isFoundationalAnchor: false,
-      casualSpokenRank: null,
+      casualSpokenRank: index === 6 ? 150 : null,
       frequencyRank: null,
     };
   }),
@@ -351,5 +351,32 @@ describe("study queue candidate seam (Epic 35 / Story 35-6)", () => {
     expect(chunkItems).toHaveLength(2);
     expect(chunkItems.every((item) => item.chunkFrame !== undefined)).toBe(true);
     expect(chunkItems.every((item) => item.skillMode === "listening_speaking")).toBe(true);
+  });
+
+  it("fast_casual: ranked words lead both bands, no writing is read and no grammar enters (Story 38-2)", async () => {
+    vi.mocked(prisma.character.findMany).mockClear();
+    vi.mocked(prisma.grammarPattern.findMany).mockClear();
+
+    const response = await composer.compose({
+      identity: REGISTERED,
+      track: LEARNING_TRACKS.FAST_CASUAL,
+      phase1Passed: true,
+      limit: 20,
+    });
+
+    expect(response.activeTrack).toBe("fast_casual");
+    expect(response.blocks.map((block) => block.skillMode)).toEqual([
+      "listening_speaking",
+      "reading_recognition",
+    ]);
+    const listening = response.blocks[0].items.filter((item) => item.kind !== "chunk_frame");
+    const reading = response.blocks[1].items;
+    expect(listening.slice(0, 2).map((item) => item.itemId)).toEqual(["w_anchor", "w_extra_7"]);
+    expect(reading.slice(0, 2).map((item) => item.itemId)).toEqual(["w_anchor", "w_extra_7"]);
+    const items = response.blocks.flatMap((block) => block.items);
+    expect(items.some((item) => item.skillDimension === "handwriting")).toBe(false);
+    expect(items.some((item) => item.itemType === "grammar")).toBe(false);
+    expect(prisma.character.findMany).not.toHaveBeenCalled();
+    expect(prisma.grammarPattern.findMany).not.toHaveBeenCalled();
   });
 });

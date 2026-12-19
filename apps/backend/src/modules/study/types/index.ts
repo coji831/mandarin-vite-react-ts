@@ -50,6 +50,8 @@ export interface StudyCandidate {
   meaning?: string | null;
   chunkFrame?: FormulaicChunkFrame;
   interleaveGroup?: string | null;
+  /** Spoken-frequency rank of the source word (Epic 38 rank priority); absent when unranked. */
+  casualSpokenRank?: number | null;
 }
 
 /** Candidate pools keyed by the three closed study skill modes. */
@@ -68,6 +70,8 @@ export interface StudyBandCandidates {
 export interface StudyCandidateContext {
   identity: StudyQueueIdentity;
   phase1Passed: boolean;
+  /** `false` skips the writing pool (fast_casual never loads handwriting). Default `true`. */
+  includeWriting?: boolean;
 }
 
 /**
@@ -110,6 +114,8 @@ export interface StudyWordRow {
   pinyin: string | null;
   meaning: string | null;
   hskLevel: number | null;
+  /** Spoken-frequency rank; present only when the word is ranked. */
+  casualSpokenRank?: number;
 }
 
 /** Character projection for the writing band. */

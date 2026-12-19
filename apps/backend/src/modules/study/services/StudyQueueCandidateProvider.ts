@@ -58,7 +58,13 @@ function toWordRecognitionCandidate(word: StudyWordRow, interleaveGroup?: string
     pinyin: word.pinyin,
     meaning: word.meaning,
     ...(interleaveGroup !== undefined ? { interleaveGroup } : {}),
+    ...rankField(word),
   };
+}
+
+/** Carry the spoken rank onto a candidate only when the word is ranked. */
+function rankField(word: StudyWordRow): { casualSpokenRank?: number } {
+  return word.casualSpokenRank !== undefined ? { casualSpokenRank: word.casualSpokenRank } : {};
 }
 
 /** Beginner Pinyin / isolated audio-intro drill candidate (PS-02, AC10). */
@@ -73,6 +79,7 @@ function toAudioIntroCandidate(word: StudyWordRow): StudyCandidate {
     back: joinNonEmpty([word.pinyin, word.meaning], " — "),
     pinyin: word.pinyin,
     meaning: word.meaning,
+    ...rankField(word),
   };
 }
 
@@ -87,6 +94,7 @@ function toWordProductionCandidate(word: StudyWordRow): StudyCandidate {
     back: joinNonEmpty([word.simplified, word.pinyin], " — "),
     pinyin: word.pinyin,
     meaning: word.meaning,
+    ...rankField(word),
   };
 }
 
@@ -247,7 +255,9 @@ export class StudyQueueCandidateProvider implements StudyCandidateProvider {
 
     const [rawWords, characters, srsRows, grammarPatterns] = await Promise.all([
       this.repository.findHsk12Words(),
-      this.repository.findWritingCharacters(),
+      context.includeWriting === false
+        ? Promise.resolve<StudyCharacterRow[]>([])
+        : this.repository.findWritingCharacters(),
       this.repository.findLearnerSrsRows(context.identity.userId),
       grammarPromise,
     ]);
