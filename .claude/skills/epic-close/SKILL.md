@@ -15,7 +15,7 @@ Open each surface and record its outcome: "verified current" is a result, silenc
 - `docs/knowledge-base/` (the extracted practice) and `docs/guides/`
 - `docs/coverage.md` and the generated `docs/README.md`
 - the epic and story docs, close sections boxed
-- any `.github/` rule the epic changed
+- any `.claude/rules/` rule the epic changed
 
 ## The truth-check
 
