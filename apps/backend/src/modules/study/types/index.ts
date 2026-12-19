@@ -26,12 +26,17 @@ export interface StudyQueueIdentity {
   userId: string;
 }
 
-/** Input to the queue composer. `track` is the raw `PhaseGate.track`. */
+/**
+ * Input to the queue composer. `track` is the raw `PhaseGate.track`. `pivoted`
+ * is the Epic 40 pivot flag (`isPivotReached`); it selects the post-pivot
+ * fast_casual band profile and is `false` when omitted.
+ */
 export interface StudyQueueRequest {
   identity: StudyQueueIdentity | null;
   track: string | null;
   phase1Passed: boolean;
   limit: number;
+  pivoted?: boolean;
 }
 
 /**

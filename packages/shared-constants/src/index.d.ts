@@ -266,6 +266,11 @@ export declare const FAST_CASUAL_BAND_BOUNDS: Record<
   "listening_speaking" | "reading_recognition" | "writing",
   { readonly min: number; readonly max: number }
 >;
+// Fast Casual post-pivot band contract (Epic 40 / Story 40-2)
+export declare const FAST_CASUAL_POST_PIVOT_BAND_BOUNDS: Record<
+  "listening_speaking" | "reading_recognition" | "writing",
+  { readonly min: number; readonly max: number }
+>;
 export declare const FAST_CASUAL_RESPONSE_WINDOW_MS: 5000;
 
 // Learning tracks (Epic 27)
