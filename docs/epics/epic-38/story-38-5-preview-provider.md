@@ -26,9 +26,9 @@ Registers into the `fastCasual: null` slot at `loop-preview-provider-map.ts:20`.
 
 ## Verification
 
-| Command | Result |
-| ------- | ------ |
-| `npm run test` | — |
+| Command        | Result |
+| -------------- | ------ |
+| `npm run test` | —      |
 
 ## Status
 

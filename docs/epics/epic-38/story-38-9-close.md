@@ -26,9 +26,9 @@ Per `epic-close`.
 
 ## Verification
 
-| Command | Result |
-| ------- | ------ |
-| `npm run test` | — |
+| Command        | Result |
+| -------------- | ------ |
+| `npm run test` | —      |
 
 ## Status
 

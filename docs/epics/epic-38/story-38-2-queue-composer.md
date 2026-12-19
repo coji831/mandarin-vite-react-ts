@@ -28,9 +28,9 @@ Replaces `emptyResponse` at `StudyQueueComposer.ts:191-192`; ranks `casualSpoken
 
 ## Verification
 
-| Command | Result |
-| ------- | ------ |
-| `npm run test` | — |
+| Command        | Result |
+| -------------- | ------ |
+| `npm run test` | —      |
 
 ## Status
 

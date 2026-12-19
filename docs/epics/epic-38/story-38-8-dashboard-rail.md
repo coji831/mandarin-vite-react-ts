@@ -26,9 +26,9 @@ type: story
 
 ## Verification
 
-| Command | Result |
-| ------- | ------ |
-| `npm run test` | — |
+| Command        | Result |
+| -------------- | ------ |
+| `npm run test` | —      |
 
 ## Status
 

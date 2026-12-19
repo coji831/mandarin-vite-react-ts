@@ -27,9 +27,9 @@ Promotes the 28-6 AC4 report-only verdict on Top-200 audio.
 
 ## Verification
 
-| Command | Result |
-| ------- | ------ |
-| `npm run test` | — |
+| Command        | Result |
+| -------------- | ------ |
+| `npm run test` | —      |
 
 ## Status
 
