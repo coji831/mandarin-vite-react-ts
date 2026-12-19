@@ -16,16 +16,16 @@ No agent file carries a `model:` or `effort:`; the invoker does. Pass both
 (`model` alias and `effort` level) when you invoke a specialist. Only `haiku`
 and `sonnet` are allowed - never `opus` or `fable`:
 
-| Agent | Task class | `model` | `effort` |
-| --- | --- | --- | --- |
-| hermes | intake classification (reading) | `haiku` | `low` |
-| investigator | reading / searching / summarising | `haiku` | `low` |
-| architect | design call, architecture plan | `sonnet` | `high` |
-| uiux-designer | design spec | `sonnet` | `medium` |
-| backend-engineer | normal implementation | `sonnet` | `medium` |
-| frontend-engineer | normal implementation | `sonnet` | `medium` |
-| docs-writer | docs + truth-check | `sonnet` | `medium` |
-| code-reviewer | review gate | `sonnet` | `medium` |
+| Agent             | Task class                        | `model`  | `effort` |
+| ----------------- | --------------------------------- | -------- | -------- |
+| hermes            | intake classification (reading)   | `haiku`  | `low`    |
+| investigator      | reading / searching / summarising | `haiku`  | `low`    |
+| architect         | design call, architecture plan    | `sonnet` | `high`   |
+| uiux-designer     | design spec                       | `sonnet` | `medium` |
+| backend-engineer  | normal implementation             | `sonnet` | `medium` |
+| frontend-engineer | normal implementation             | `sonnet` | `medium` |
+| docs-writer       | docs + truth-check                | `sonnet` | `medium` |
+| code-reviewer     | review gate                       | `sonnet` | `medium` |
 
 - reading, searching, classifying -> `haiku`, `low`
 - normal implementation or review -> `sonnet`, `medium`
@@ -42,12 +42,13 @@ parameters are what bind for the subagents.
 
 ## <YYYY-MM-DD HH:MM> - <chain or role> - <objective in one line>
 
-| # | link              | result                                   |
-| - | ----------------- | ---------------------------------------- |
-| 1 | investigator      | found X in file.ts:120                   |
-| 2 | architect         | plan at docs/.../plan.md                 |
+| #   | link         | result                   |
+| --- | ------------ | ------------------------ |
+| 1   | investigator | found X in file.ts:120   |
+| 2   | architect    | plan at docs/.../plan.md |
 
 verdict: APPROVED | REJECTED - <one line why>
+
 ```
 
 That file is the only evidence a later session can read; a chain with no block
@@ -61,3 +62,4 @@ chain in the file, the turn is not finished.
 Do your step, return your deliverable and its paths, then stop. Do not run your
 own downstream role to "finish the chain" - that composes the next role in-role.
 Bubble the final up unchanged; carry paths, not prose.
+```
