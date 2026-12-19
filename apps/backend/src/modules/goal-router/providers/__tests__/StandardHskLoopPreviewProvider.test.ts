@@ -163,7 +163,7 @@ describe("StandardHskLoopPreviewProvider (Epic 35 / Story 35-13)", () => {
 });
 
 describe("createLoopPreviewProviderMap (Epic 35 / Story 35-13)", () => {
-  it("binds standardHsk and keeps the fastCasual slot null for Epic 38", () => {
+  it("binds standardHsk and leaves the fastCasual slot null when no adapter is passed", () => {
     const standardHsk = new StandardHskLoopPreviewProvider();
     const map = createLoopPreviewProviderMap(standardHsk);
 

@@ -12,8 +12,8 @@
  * `LearnerTrackService` remains the sole track writer.
  *
  * Story 35-13: registers `StandardHskLoopPreviewProvider`, binds the
- * `LOOP_PREVIEW_PROVIDER_MAP` seam to `{ standardHsk, fastCasual: null }`
- * (Epic 38 registers the real `fast_casual` adapter) and wires
+ * `LOOP_PREVIEW_PROVIDER_MAP` seam to `{ standardHsk, fastCasual }`
+ * (Story 38-5 registers `FastCasualLoopPreviewProvider`) and wires
  * `LoopPreviewService` for the public read-only preview route.
  */
 import { Module } from "@nestjs/common";
@@ -22,6 +22,7 @@ import { GoalRouterNestController } from "./goal-router-nest.controller.js";
 import { GoalRouterService } from "../services/GoalRouterService.js";
 import { LoopPreviewService } from "../services/LoopPreviewService.js";
 import {
+  FastCasualLoopPreviewProvider,
   StandardHskLoopPreviewProvider,
   createLoopPreviewProviderMap,
 } from "../providers/index.js";
@@ -47,10 +48,16 @@ import { ActivityService } from "../../activity/index.js";
       useFactory: () => new StandardHskLoopPreviewProvider(),
     },
     {
+      provide: FastCasualLoopPreviewProvider,
+      useFactory: () => new FastCasualLoopPreviewProvider(),
+    },
+    {
       provide: LOOP_PREVIEW_PROVIDER_MAP,
-      useFactory: (standardHsk: StandardHskLoopPreviewProvider): LoopPreviewProviderMap =>
-        createLoopPreviewProviderMap(standardHsk),
-      inject: [StandardHskLoopPreviewProvider],
+      useFactory: (
+        standardHsk: StandardHskLoopPreviewProvider,
+        fastCasual: FastCasualLoopPreviewProvider,
+      ): LoopPreviewProviderMap => createLoopPreviewProviderMap(standardHsk, fastCasual),
+      inject: [StandardHskLoopPreviewProvider, FastCasualLoopPreviewProvider],
     },
     {
       provide: LoopPreviewService,

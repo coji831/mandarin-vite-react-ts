@@ -109,7 +109,7 @@ describe("GoalRouterPreviewStep", () => {
 
     const fastList = screen.getByRole("list", { name: "Fast Casual Loop sample items" });
     expect(within(fastList).getAllByRole("listitem")).toHaveLength(4);
-    expect(within(fastList).getByText("咖啡")).toBeInTheDocument();
+    expect(within(fastList).getByText("八")).toBeInTheDocument();
   });
 
   it("renders loading Skeleton cards with aria-busy while the preview is in flight", () => {
