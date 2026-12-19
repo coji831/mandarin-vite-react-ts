@@ -56,9 +56,10 @@ const SCOPE_TOKEN = /^[a-z0-9][a-z0-9._/-]*$/;
 const EPIC_SCOPE = /^epic-\d+$/;
 const STORY_SCOPE = /^story-\d+-\d+$/;
 const TRAILER = /^\s*co-authored-by\s*:/i;
+// Footer lines only: a line that starts the attribution, so a body that mentions the rule passes.
 const AI_FOOTER = [
-  /generated with\s+\[?claude code\]?/i,
-  /claude\.com\/claude-code/i,
+  /^\s*(\u{1F916}\s*)?generated with\s+\[?claude code\]?/iu,
+  /^\s*https?:\/\/claude\.com\/claude-code\s*$/i,
   /^\s*\u{1F916}/u,
 ];
 const CODE_PREFIXES = ["apps/", "packages/"];
