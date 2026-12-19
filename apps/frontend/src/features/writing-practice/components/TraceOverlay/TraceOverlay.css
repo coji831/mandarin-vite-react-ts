@@ -1,0 +1,35 @@
+/**
+ * @file TraceOverlay.css
+ * @description Overlay geometry mirrors AnimationCanvas (--canvas-size, set on .trace-frame).
+ */
+.trace-overlay {
+  left: 50%;
+  transform: translateX(-50%);
+  width: var(--canvas-size);
+  height: var(--canvas-size);
+  pointer-events: none;
+}
+
+.trace-overlay--active {
+  pointer-events: auto;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.trace-overlay__stroke {
+  fill: none;
+  stroke: var(--accent-ink);
+  stroke-width: var(--space-xs);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+@media (forced-colors: active) {
+  .trace-overlay__stroke {
+    stroke: CanvasText;
+  }
+  .trace-overlay--active {
+    outline: 2px solid CanvasText;
+  }
+}

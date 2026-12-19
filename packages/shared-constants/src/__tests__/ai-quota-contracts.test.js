@@ -22,8 +22,8 @@ describe("AI quota contracts — shared-constants (Story 34-1)", () => {
     expect(ERROR_MESSAGES.AI_CACHE_ONLY).toBe("Guest AI generation is paused for today");
 
     const keys = Object.keys(ERROR_MESSAGES);
-    expect(keys.slice(-2)).toEqual(["QUOTA_EXHAUSTED", "AI_CACHE_ONLY"]);
-    expect(keys.slice(0, -2)).toEqual([
+    expect(keys.slice(9, 11)).toEqual(["QUOTA_EXHAUSTED", "AI_CACHE_ONLY"]);
+    expect(keys.slice(0, 9)).toEqual([
       "UNAUTHORIZED",
       "NOT_FOUND",
       "VALIDATION_ERROR",

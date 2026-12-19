@@ -29,6 +29,12 @@ import {
 const RESET_AT = Math.floor(Date.UTC(2026, 11, 19, 1, 0, 0, 0) / 1000);
 
 describe("InMemoryQuotaCounterStore (Story 34-3)", () => {
+  // Pinned before RESET_AT so expiry against the real clock cannot pass it mid-test.
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-18T10:00:00.000Z"));
+  });
+
   afterEach(() => {
     vi.useRealTimers();
   });

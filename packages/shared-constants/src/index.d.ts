@@ -44,6 +44,7 @@ export declare const ROUTE_PATTERNS: {
   readonly speakingAttempts: string;
   readonly goalRouterDecisions: string;
   readonly goalRouterPreview: string;
+  readonly studyHandwritingRate: string;
   readonly charactersByGlyph: (glyph: string) => string;
   readonly wordsByGlyph: (glyph: string) => string;
   readonly wordsMeasureWords: (wordId: string) => string;
@@ -162,6 +163,14 @@ export declare const ERROR_MESSAGES: {
   readonly SCORER_UNAVAILABLE: string;
   readonly QUOTA_EXHAUSTED: string;
   readonly AI_CACHE_ONLY: string;
+  readonly HANDWRITING_SUPPRESSED: string;
+  readonly INVALID_SYLLABUS_OR_SUBSET: string;
+};
+
+// HTTP status per handwriting rate error code (Epic 36 / Story 36-1)
+export declare const HANDWRITING_ERROR_STATUS: {
+  readonly HANDWRITING_SUPPRESSED: 403;
+  readonly INVALID_SYLLABUS_OR_SUBSET: 422;
 };
 
 // HSK counts and the syllabus flag (Epic 27 / Story 27.5)
