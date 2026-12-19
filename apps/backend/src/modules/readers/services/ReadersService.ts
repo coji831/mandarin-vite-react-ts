@@ -8,7 +8,7 @@
  */
 
 import type { IAIQuota } from "@mandarin/shared-types";
-import { isMastered } from "@mandarin/shared-constants";
+import { getStudiedSet, isMastered } from "@mandarin/shared-constants";
 import { createLogger } from "../../../shared/utils/logger.js";
 import { ReadersRepository } from "../repositories/ReadersRepository.js";
 import { SegmenterService } from "./SegmenterService.js";
@@ -33,6 +33,7 @@ import type {
   PassageViewWord,
   WordSegment,
   WordLookupData,
+  PassageRecommendation,
   HskProfile,
   EnrichedSentence,
 } from "../types/readers.js";
@@ -46,6 +47,11 @@ import {
 } from "./readerMode.js";
 import type { PivotSignal } from "./pivotSignal.js";
 import { saveDimensionForTrack, toneNumbersFor } from "./wordLookup.js";
+import {
+  hanziTokenWordIds,
+  rankRecommendations,
+  type RecommendationCandidate,
+} from "./recommendations.js";
 
 const logger = createLogger("ReadersService");
 
@@ -125,38 +131,8 @@ export class ReadersService {
       logger.warn(`Failed to increment access count for passage ${id}`, err);
     });
 
-    // Try cache for segmented result
     const content = passage.content as PassageContent;
-    const fullText = content.sentences.map((s) => s.text).join("");
-
-    // Check cache for pre-computed segments
-    const cacheKey = `passage:segments:${id}`;
-    let segments: WordSegment[] | null = null;
-    let hskProfile: HskProfile | null = null;
-
-    try {
-      const cached = await this.cacheService.get(cacheKey);
-      if (cached !== null) {
-        const parsed = JSON.parse(cached) as { segments: WordSegment[]; hskProfile: HskProfile };
-        segments = parsed.segments;
-        hskProfile = parsed.hskProfile;
-      }
-    } catch {
-      logger.warn(`Cache read failed for passage ${id}, re-computing`);
-    }
-
-    // Compute segments if not cached
-    if (!segments || !hskProfile) {
-      segments = this.segmenterService.segment(fullText);
-      hskProfile = await this.segmenterService.getHskProfile(fullText);
-
-      // Cache the result
-      try {
-        await this.cacheService.set(cacheKey, { segments, hskProfile }, PASSAGE_CACHE_TTL);
-      } catch {
-        logger.warn(`Cache write failed for passage ${id}`);
-      }
-    }
+    const { segments, hskProfile } = await this.resolveSegments(id, content);
 
     const knownWordIds = userId ? await this.computeKnownWordIds(userId, segments) : undefined;
     const enriched = this.segmenterService.enrichSentences(
@@ -264,6 +240,48 @@ export class ReadersService {
     const view = await this.buildPassageView(enriched, userId);
 
     return { passage, segments, hskProfile, enrichedSentences: view.sentences, mode: view.mode };
+  }
+
+  /**
+   * Segments and HSK profile for one passage: read from the segment cache, or computed
+   * and cached on a miss. Shared by the passage read and the recommendation scorer.
+   */
+  private async resolveSegments(
+    id: string,
+    content: PassageContent,
+  ): Promise<{ segments: WordSegment[]; hskProfile: HskProfile }> {
+    const fullText = content.sentences.map((s) => s.text).join("");
+
+    // Check cache for pre-computed segments
+    const cacheKey = `passage:segments:${id}`;
+    let segments: WordSegment[] | null = null;
+    let hskProfile: HskProfile | null = null;
+
+    try {
+      const cached = await this.cacheService.get(cacheKey);
+      if (cached !== null) {
+        const parsed = JSON.parse(cached) as { segments: WordSegment[]; hskProfile: HskProfile };
+        segments = parsed.segments;
+        hskProfile = parsed.hskProfile;
+      }
+    } catch {
+      logger.warn(`Cache read failed for passage ${id}, re-computing`);
+    }
+
+    // Compute segments if not cached
+    if (!segments || !hskProfile) {
+      segments = this.segmenterService.segment(fullText);
+      hskProfile = await this.segmenterService.getHskProfile(fullText);
+
+      // Cache the result
+      try {
+        await this.cacheService.set(cacheKey, { segments, hskProfile }, PASSAGE_CACHE_TTL);
+      } catch {
+        logger.warn(`Cache write failed for passage ${id}`);
+      }
+    }
+
+    return { segments, hskProfile };
   }
 
   /**
@@ -441,6 +459,32 @@ export class ReadersService {
       logger.error(`Failed to derive HSK level for user ${userId}, defaulting to 1`, error);
       return 1;
     }
+  }
+
+  /**
+   * Up to three passages recommended from the caller's studied words (Epic 39 / Story
+   * 39-6). The studied set is the shared `getStudiedSet` over the caller's word SRS
+   * rows; a caller with no studied word gets an empty list without any passage read.
+   * Scoring is the share of a passage's Hanzi tokens in that set; zero-overlap passages
+   * are excluded. The caller's identity only scopes the SRS read and is never widened.
+   */
+  async recommendPassages(userId: string): Promise<PassageRecommendation[]> {
+    const studied = getStudiedSet(await this.repository.findStudiedWordRows(userId));
+    if (studied.size === 0) {
+      return [];
+    }
+
+    const passages = await this.repository.findPassages();
+    const candidates: RecommendationCandidate[] = [];
+    for (const passage of passages) {
+      const { segments } = await this.resolveSegments(
+        passage.id,
+        passage.content as PassageContent,
+      );
+      candidates.push({ passageId: passage.id, tokenWordIds: hanziTokenWordIds(segments) });
+    }
+
+    return rankRecommendations(candidates, studied);
   }
 
   // ── Reading Session Methods ────────────────────────────────────────────

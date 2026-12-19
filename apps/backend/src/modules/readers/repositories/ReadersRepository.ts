@@ -8,7 +8,7 @@
 
 import { prisma } from "../../../shared/infrastructure/database/client.js";
 import type { Prisma } from "@prisma/client";
-import { SKILL_DIMENSIONS } from "@mandarin/shared-constants";
+import { SKILL_DIMENSIONS, type StudiedRow } from "@mandarin/shared-constants";
 import type {
   AudioSpokenEvidence,
   CreatePassageInput,
@@ -166,6 +166,26 @@ export class ReadersRepository {
       select: {
         itemId: true,
         skillDimension: true,
+        stabilityDays: true,
+        productionSuccessCount: true,
+        productionSessionCount: true,
+      },
+    });
+  }
+
+  /**
+   * The learner's word SRS rows, every dimension, for the shared `getStudiedSet` rule
+   * (Epic 39 / 39-6). The studied predicate (`studyCount > 0`) is applied by the caller,
+   * so this read holds no studied rule of its own.
+   */
+  async findStudiedWordRows(userId: string): Promise<StudiedRow[]> {
+    return prisma.srsCardState.findMany({
+      where: { userId, itemType: "word" },
+      select: {
+        itemType: true,
+        itemId: true,
+        skillDimension: true,
+        studyCount: true,
         stabilityDays: true,
         productionSuccessCount: true,
         productionSessionCount: true,

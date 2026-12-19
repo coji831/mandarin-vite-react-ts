@@ -119,6 +119,15 @@ export interface PassageViewSentence extends Omit<EnrichedSentence, "pinyin" | "
   words: PassageViewWord[];
 }
 
+/**
+ * One reading recommendation (Epic 39 / Story 39-6). `reason` is the stated score
+ * reason shown on the Browse strip; the item carries no other passage data.
+ */
+export interface PassageRecommendation {
+  passageId: string;
+  reason: string;
+}
+
 /** `audio_spoken` SRS evidence for one word: the input to the shared `isMastered` rule. */
 export interface AudioSpokenEvidence extends MasteryEvidence {
   itemId: string;
