@@ -15,6 +15,7 @@ const mockAcknowledge = vi.fn();
 vi.mock("../../services/pivotStatusService", () => ({
   fetchPivotStatus: () => mockFetch(),
   acknowledgePivotPreview: () => mockAcknowledge(),
+  getLastKnownPivotStatus: () => null,
 }));
 
 const base: PivotStatusResponse = {

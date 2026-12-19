@@ -14,10 +14,29 @@ import { ROUTE_PATTERNS } from "@mandarin/shared-constants";
 import { apiClient } from "shared/api";
 import type { PivotStatusResponse } from "../types/api";
 
+/**
+ * The last status this page session loaded successfully. In memory only: a reload
+ * starts empty, so nothing is persisted across browser sessions. Read by the
+ * readiness diagnostic to show the last known status while offline (Story 40-7).
+ */
+let lastKnownStatus: PivotStatusResponse | null = null;
+
+/** The last successfully loaded status in this page session, or null. */
+export function getLastKnownPivotStatus(): PivotStatusResponse | null {
+  return lastKnownStatus;
+}
+
 /** GET /v1/progression/pivot-status. Authenticated; a guest is never asked. */
 export async function fetchPivotStatus(): Promise<PivotStatusResponse> {
   const response = await apiClient.get(ROUTE_PATTERNS.progressionPivotStatus, { timeout: 10000 });
-  return response.data.data ?? response.data;
+  const status: PivotStatusResponse = response.data.data ?? response.data;
+  lastKnownStatus = status;
+  return status;
+}
+
+/** Test seam: clears the in-memory last-known status between tests. */
+export function resetLastKnownPivotStatus(): void {
+  lastKnownStatus = null;
 }
 
 /** POST /v1/progression/pivot-preview/acknowledge — confirm the preview. No body. */

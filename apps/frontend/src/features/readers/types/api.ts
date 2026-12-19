@@ -94,3 +94,29 @@ export type ReaderRecommendation = {
   passageId: string;
   reason: string;
 };
+
+/** One homophone of the drilled character (GET /v1/characters/:glyph/homophones). */
+export type CharacterHomophone = {
+  glyph: string;
+  pinyin: string;
+  tone: number;
+  meaning: string | null;
+};
+
+/** One reading of the drilled character with the characters that share it. */
+export type CharacterHomophoneReading = {
+  pinyin: string;
+  tone: number;
+  homophones: CharacterHomophone[];
+};
+
+/** Response body for GET /v1/characters/:glyph/homophones (Epic 40 / Story 40-7, unwrapped). */
+export type CharacterHomophonesResponse = {
+  glyph: string;
+  readings: CharacterHomophoneReading[];
+};
+
+/** Response body for POST /v1/study/typing/verify (Epic 40 / Story 40-3, unwrapped). */
+export type TypingVerifyResponse = {
+  is_correct: boolean;
+};

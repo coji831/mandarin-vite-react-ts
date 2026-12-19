@@ -26,6 +26,12 @@ vi.mock("shared/hooks", async () => {
   };
 });
 
+// The readiness line has its own tests (PivotReadiness.test.tsx) and needs an AuthProvider;
+// this suite pins the reference page's tabs and links only.
+vi.mock("../../../../features/readers/components/PivotReadiness", () => ({
+  PivotReadiness: () => null,
+}));
+
 vi.mock("../../../../features/foundations/services/foundationsService", () => ({
   foundationsService: {
     getFoundationProgress: vi.fn(),

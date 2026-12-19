@@ -18,3 +18,6 @@ export { PivotPreviewPanel } from "./PivotPreviewPanel";
 export type { PivotPreviewPanelProps } from "./PivotPreviewPanel";
 export { AudioControlBar } from "./AudioControlBar";
 export type { AudioControlBarProps } from "./AudioControlBar";
+export { ImeDrill } from "./ImeDrill";
+export type { ImeDrillProps } from "./ImeDrill";
+export { PivotReadiness } from "./PivotReadiness";

@@ -39,9 +39,16 @@ vi.mock("features/readers/hooks/usePivotStatus", () => ({
   usePivotStatus: vi.fn(),
 }));
 
-// The sentence list is not under test here: the page wiring is.
+// The sentence list is not under test here: the page wiring is. The stub reports the
+// Fast Casual props it receives (Story 40-7) so the track gating can be asserted.
 vi.mock("features/readers/components/ReadingView", () => ({
-  ReadingView: () => <div data-testid="reading-view" />,
+  ReadingView: (props: { showHandwritingBadge?: boolean; imeDrillGlyph?: string | null }) => (
+    <div
+      data-testid="reading-view"
+      data-badge={String(props.showHandwritingBadge ?? false)}
+      data-drill-glyph={props.imeDrillGlyph ?? ""}
+    />
+  ),
 }));
 
 import { usePassageDetail, usePivotStatus } from "features/readers";
@@ -65,6 +72,26 @@ const PIVOT_BASE = {
   acknowledging: false,
   acknowledge: vi.fn(),
   retry: vi.fn(),
+  status: null,
+  lastKnown: null,
+};
+
+const FAST_CASUAL_STATUS = {
+  pivoted: false,
+  eligible: false,
+  acknowledged: false,
+  track: "fast_casual",
+  masteredSpoken: 0,
+  threshold: 300,
+  readiness: { dependencyRatio: null, homophoneClusters: 0 },
+};
+
+const PASSAGE_WITH_GLYPHS = {
+  ...PASSAGE,
+  passage: {
+    ...PASSAGE.passage,
+    sentences: [{ index: 0, text: "我", pinyin: "wǒ", words: [{ glyph: "我", isKnown: false }] }],
+  },
 };
 
 function renderReadingRoute(authenticated = true) {
@@ -125,6 +152,39 @@ describe("ReadersPage pivot preview (Epic 40 / Story 40-6)", () => {
 
     expect(acknowledge).toHaveBeenCalledTimes(1);
     expect(retry).not.toHaveBeenCalled();
+  });
+
+  it("shows the 0% Handwriting badge and the IME drill for a Fast Casual learner", () => {
+    vi.mocked(usePivotStatus).mockReturnValue({ ...PIVOT_BASE, status: FAST_CASUAL_STATUS });
+    vi.mocked(usePassageDetail).mockReturnValue(PASSAGE_WITH_GLYPHS);
+
+    renderReadingRoute();
+
+    expect(screen.getByTestId("reading-view")).toHaveAttribute("data-badge", "true");
+    expect(screen.getByTestId("reading-view")).toHaveAttribute("data-drill-glyph", "我");
+  });
+
+  it("hides the badge and the drill for a learner with no PhaseGate track", () => {
+    vi.mocked(usePivotStatus).mockReturnValue({
+      ...PIVOT_BASE,
+      status: { ...FAST_CASUAL_STATUS, track: null },
+    });
+    vi.mocked(usePassageDetail).mockReturnValue(PASSAGE_WITH_GLYPHS);
+
+    renderReadingRoute();
+
+    expect(screen.getByTestId("reading-view")).toHaveAttribute("data-badge", "false");
+    expect(screen.getByTestId("reading-view")).toHaveAttribute("data-drill-glyph", "");
+  });
+
+  it("hides the badge and the drill for a guest, whose status is never asked", () => {
+    vi.mocked(usePivotStatus).mockReturnValue({ ...PIVOT_BASE, state: "idle", status: null });
+    vi.mocked(usePassageDetail).mockReturnValue(PASSAGE_WITH_GLYPHS);
+
+    renderReadingRoute(false);
+
+    expect(screen.getByTestId("reading-view")).toHaveAttribute("data-badge", "false");
+    expect(screen.getByTestId("reading-view")).toHaveAttribute("data-drill-glyph", "");
   });
 
   it("shows no preview while the status is loading (pre-pivot)", () => {

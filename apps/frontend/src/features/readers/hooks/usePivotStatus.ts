@@ -14,7 +14,11 @@
  */
 import { useCallback, useEffect, useState } from "react";
 import type { PivotStatusResponse } from "../types/api";
-import { acknowledgePivotPreview, fetchPivotStatus } from "../services/pivotStatusService";
+import {
+  acknowledgePivotPreview,
+  fetchPivotStatus,
+  getLastKnownPivotStatus,
+} from "../services/pivotStatusService";
 
 export type PivotStatusState = "idle" | "loading" | "ready" | "error";
 
@@ -30,6 +34,13 @@ export type UsePivotStatusResult = {
   acknowledge: () => Promise<boolean>;
   /** Asks the status again (used by the error state's retry). */
   retry: () => void;
+  /** The loaded status, only when ready; null in every other state. */
+  status: PivotStatusResponse | null;
+  /**
+   * The last status this page session loaded, only when the state is error (the
+   * readiness diagnostic shows it while offline). Null otherwise.
+   */
+  lastKnown: PivotStatusResponse | null;
 };
 
 type StatusResult = {
@@ -83,6 +94,7 @@ export function usePivotStatus(enabled: boolean): UsePivotStatusResult {
   else state = "ready";
 
   const status = state === "ready" ? (result?.status ?? null) : null;
+  const lastKnown = state === "error" ? getLastKnownPivotStatus() : null;
 
   return {
     state,
@@ -91,5 +103,7 @@ export function usePivotStatus(enabled: boolean): UsePivotStatusResult {
     acknowledging,
     acknowledge,
     retry,
+    status,
+    lastKnown,
   };
 }
