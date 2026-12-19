@@ -54,7 +54,7 @@ Reused, not owned: `HANDWRITING_SUPPRESSED`, `POST /v1/study/handwriting/rate`, 
 | 38-4 | [Band test and track switch](story-38-4-band-test-track-switch.md)                       | planned   | —      |
 | 38-5 | [Fast casual preview provider](story-38-5-preview-provider.md)                           | planned   | —      |
 | 38-6 | [Audio-first queue shape and Top-200 audio check](story-38-6-audio-first-queue-shape.md) | completed | —      |
-| 38-7 | [Audio-first session UI](story-38-7-audio-first-session-ui.md)                           | planned   | —      |
+| 38-7 | [Audio-first session UI](story-38-7-audio-first-session-ui.md)                           | completed | —      |
 | 38-8 | [Dashboard audio-first rail](story-38-8-dashboard-rail.md)                               | planned   | —      |
 | 38-9 | [Close](story-38-9-close.md)                                                             | planned   | —      |
 

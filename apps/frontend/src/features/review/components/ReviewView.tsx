@@ -18,6 +18,13 @@ import { Progress } from "@coji831/spine-react";
 import { Button, ErrorScreen, LoadingScreen, GuestUpsell } from "shared/components";
 import { login_page } from "shared/constants";
 import { useAuth } from "features/auth";
+import {
+  AudioFirstStateView,
+  AudioWindowCue,
+  resolveWindowConfig,
+  useAudioFirstTrack,
+  useOnlineStatus,
+} from "features/audio-first";
 
 type ReviewViewProps = {
   onBack: () => void;
@@ -36,6 +43,7 @@ export function ReviewView({ onBack, presetType, presetSource }: ReviewViewProps
     selectOption,
     selectTone,
     rateItem,
+    revealAnswer,
     progress,
     userPinyin,
     pinyinCorrect,
@@ -48,6 +56,9 @@ export function ReviewView({ onBack, presetType, presetSource }: ReviewViewProps
 
   const { play } = useAudioItemPlayback();
   const { isAuthenticated } = useAuth();
+  // Epic 38 / Story 38-7: the audio-first surface applies on the fast_casual track only.
+  const { isFastCasual } = useAudioFirstTrack();
+  const online = useOnlineStatus();
   // BM-1: a guest can DO the review (session-local queue) — only persistence is
   // locked, so the one ask appears at completion.
   const isGuest = !isAuthenticated;
@@ -67,6 +78,12 @@ export function ReviewView({ onBack, presetType, presetSource }: ReviewViewProps
       startReview(presetSource as ReviewSource, presetType);
     }
   }, [presetType, presetSource, step, startReview]);
+
+  const windowConfig = resolveWindowConfig(currentItem ?? undefined);
+
+  if (loading && isFastCasual) {
+    return <AudioFirstStateView state="loading" />;
+  }
 
   if (loading) {
     return <LoadingScreen message="Loading review items..." />;
@@ -88,10 +105,20 @@ export function ReviewView({ onBack, presetType, presetSource }: ReviewViewProps
         </div>
       );
     }
+    if (isFastCasual) {
+      return (
+        <AudioFirstStateView
+          state="error"
+          message={error.message}
+          onRetry={() => startReview(source, contentType)}
+        />
+      );
+    }
     return <ErrorScreen error={error.message} onRetry={() => startReview(source, contentType)} />;
   }
 
   if (step === "complete" && totalItems === 0 && !loading) {
+    if (isFastCasual) return <AudioFirstStateView state="empty" />;
     return (
       <div className="flex-col-center gap-lg p-2xl">
         <h2 className="text-secondary">No items available</h2>
@@ -131,6 +158,19 @@ export function ReviewView({ onBack, presetType, presetSource }: ReviewViewProps
             </span>
           </header>
 
+          {/* Audio-first answer window: input steps only, fast_casual only. The
+              result step has no window; expiry reveals the answer, never advances. */}
+          {isFastCasual && step !== "result" && currentItem ? (
+            <AudioWindowCue
+              key={currentItem.id}
+              text={currentItem.character ?? currentItem.front}
+              windowMs={windowConfig.windowMs}
+              replayAllowed={windowConfig.replayAllowed}
+              enabled
+              onExpire={revealAnswer}
+            />
+          ) : null}
+
           {/* Flip card */}
           <ReviewCard
             item={currentItem!}
@@ -143,6 +183,7 @@ export function ReviewView({ onBack, presetType, presetSource }: ReviewViewProps
             onSelectOption={selectOption}
             onRate={rateItem}
             onPlayAudio={handlePlayAudio}
+            ratingsDisabled={isFastCasual && !online}
           />
 
           {/* Progress bar */}

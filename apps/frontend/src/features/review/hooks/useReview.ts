@@ -200,6 +200,27 @@ export function useReview() {
     [items, currentIndex, step],
   );
 
+  /* ── Expiry: reveal the answer, never advance ───── */
+
+  /**
+   * Epic 38 / Story 38-7: the audio-first window expired with no answer. The
+   * item counts as unanswered-incorrect and the result step shows the answer;
+   * the learner still rates it. Nothing advances on its own.
+   */
+  const revealAnswer = useCallback(() => {
+    const item = items[currentIndex];
+    if (!item || (step !== "pinyin" && step !== "tone" && step !== "option")) return;
+    const isToneStep = step === "tone";
+    setPinyinCorrect(false);
+    setToneCorrect(false);
+    setSessionResult((prev) =>
+      isToneStep
+        ? { ...prev, toneTotal: prev.toneTotal + 1 }
+        : { ...prev, pinyinTotal: prev.pinyinTotal + 1 },
+    );
+    setStep("result");
+  }, [items, currentIndex, step]);
+
   /* ── Step 3: Rating + advance ───────────────────── */
 
   const rateItem = useCallback(
@@ -261,6 +282,7 @@ export function useReview() {
     selectOption,
     selectTone,
     rateItem,
+    revealAnswer,
     /* Progress */
     progress: { current: currentIndex + 1, total: totalItems },
   };

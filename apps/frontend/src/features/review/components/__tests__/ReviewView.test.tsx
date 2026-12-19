@@ -8,11 +8,14 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { ReviewView } from "../ReviewView";
 
-const { mockUseReview } = vi.hoisted(() => ({ mockUseReview: vi.fn() }));
+const { mockUseReview, mockTrack } = vi.hoisted(() => ({
+  mockUseReview: vi.fn(),
+  mockTrack: { value: "standard_hsk" as string | null },
+}));
 
 const baseReviewState = {
   step: "pinyin",
@@ -53,7 +56,14 @@ vi.mock("../../hooks/useReview", () => ({
 }));
 
 vi.mock("shared/hooks", () => ({
-  useAudioItemPlayback: () => ({ play: vi.fn() }),
+  useAudioItemPlayback: () => ({
+    play: vi.fn(),
+    isPlaying: false,
+    isLoading: false,
+    status: "idle",
+    error: null,
+  }),
+  usePhaseGate: () => ({ phaseGate: { track: mockTrack.value }, isLoading: false }),
 }));
 
 // Guests are first-class here (§1): the view only reads `isAuthenticated` to
@@ -63,7 +73,9 @@ vi.mock("features/auth", () => ({
 }));
 
 vi.mock("../ReviewCard", () => ({
-  ReviewCard: () => <div>review-card</div>,
+  ReviewCard: ({ ratingsDisabled }: { ratingsDisabled?: boolean }) => (
+    <div>{ratingsDisabled ? "review-card-ratings-off" : "review-card"}</div>
+  ),
 }));
 vi.mock("../ReviewComplete", () => ({
   ReviewComplete: () => <div>review-complete</div>,
@@ -80,6 +92,7 @@ function renderReviewView() {
 describe("ReviewView", () => {
   beforeEach(() => {
     mockUseReview.mockReturnValue(baseReviewState);
+    mockTrack.value = "standard_hsk";
   });
 
   it("renders the mode name as a ghost eyebrow, not a chrome h1", () => {
@@ -156,5 +169,71 @@ describe("ReviewView", () => {
     expect(screen.getByText("Request failed with status code 500")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Try Again" })).toBeInTheDocument();
     expect(screen.queryByText("Your session expired")).toBeNull();
+  });
+
+  // ── Epic 38 / Story 38-7: audio-first surface (fast_casual only) ────
+
+  describe("fast_casual audio-first", () => {
+    beforeEach(() => {
+      mockTrack.value = "fast_casual";
+    });
+
+    it("shows the answer window chip and replay on an input step", () => {
+      renderReviewView();
+      expect(screen.getByText("5 s")).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Replay audio" })).toBeInTheDocument();
+    });
+
+    it("shows no window on the standard_hsk track", () => {
+      mockTrack.value = "standard_hsk";
+      renderReviewView();
+      expect(screen.queryByText("5 s")).toBeNull();
+    });
+
+    it("shows no window on the result step", () => {
+      mockUseReview.mockReturnValue({ ...baseReviewState, step: "result" });
+      renderReviewView();
+      expect(screen.queryByText("5 s")).toBeNull();
+    });
+
+    it("reveals the answer on expiry without rating or advancing", () => {
+      vi.useFakeTimers();
+      const revealAnswer = vi.fn();
+      mockUseReview.mockReturnValue({ ...baseReviewState, revealAnswer });
+      renderReviewView();
+      act(() => vi.advanceTimersByTime(5000));
+      vi.useRealTimers();
+      expect(revealAnswer).toHaveBeenCalledTimes(1);
+      expect(baseReviewState.rateItem).not.toHaveBeenCalled();
+    });
+
+    it("renders the skeleton while loading", () => {
+      mockUseReview.mockReturnValue({ ...baseReviewState, loading: true });
+      renderReviewView();
+      expect(screen.getByLabelText("Loading audio-first session")).toBeInTheDocument();
+    });
+
+    it("renders the empty state when no spoken items are due", () => {
+      mockUseReview.mockReturnValue({ ...baseReviewState, step: "complete", totalItems: 0 });
+      renderReviewView();
+      expect(screen.getByText("Nothing to listen to yet")).toBeInTheDocument();
+    });
+
+    it("renders a retryable Alert on error", () => {
+      mockUseReview.mockReturnValue({
+        ...baseReviewState,
+        error: { message: "Request failed with status code 500", status: 500 },
+      });
+      renderReviewView();
+      expect(screen.getByRole("button", { name: "Try again" })).toBeInTheDocument();
+    });
+
+    it("disables rating controls while offline", () => {
+      vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+      renderReviewView();
+      expect(screen.getByText("review-card-ratings-off")).toBeInTheDocument();
+      expect(screen.getByText(/cached audio only/i)).toBeInTheDocument();
+      vi.restoreAllMocks();
+    });
   });
 });
