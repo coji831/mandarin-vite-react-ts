@@ -1,0 +1,7 @@
+/* RecommendationStrip — the heading is a programmatic focus target after a
+   dismissal (SC 2.4.7). The ring reads the focus token, like the reader's own
+   focusable controls. */
+.recommendation-strip__heading:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}

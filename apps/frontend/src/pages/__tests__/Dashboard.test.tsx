@@ -23,6 +23,8 @@ import {
 } from "../../features/dashboard/__tests__/dailyPlanFixtures";
 
 const STUDY_QUEUE_URL = "http://localhost:3001/api/v1/study/queue";
+const RECOMMENDATIONS_URL = "http://localhost:3001/api/v1/readers/recommendations";
+const READERS_PASSAGES_URL = "http://localhost:3001/api/v1/readers/passages";
 
 // Mock usePhaseGate
 vi.mock("shared/hooks", () => ({
@@ -64,6 +66,11 @@ describe("Dashboard Page", () => {
     vi.clearAllMocks();
     mockUseAuth.mockReturnValue(AUTHENTICATED_USER);
     server.use(http.get(STUDY_QUEUE_URL, () => HttpResponse.json(makeStandardPlan())));
+    // "Next to read" strip (Epic 39 / Story 39-7): no suggestions, so the section stays hidden.
+    server.use(
+      http.get(RECOMMENDATIONS_URL, () => HttpResponse.json({ data: [] })),
+      http.get(READERS_PASSAGES_URL, () => HttpResponse.json({ data: [] })),
+    );
   });
 
   it("should show loading skeleton when phase gate is loading", () => {

@@ -7,3 +7,7 @@
  */
 export { useReadingStore, COACHMARK_STORAGE_KEY } from "./readingStore";
 export type { ReadersMode } from "./readingStore";
+export {
+  useRecommendationDismissStore,
+  RECOMMENDATION_DISMISS_STORAGE_KEY,
+} from "./recommendationDismissStore";

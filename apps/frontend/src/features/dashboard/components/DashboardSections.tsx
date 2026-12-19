@@ -17,6 +17,7 @@ import { Button, Icon, PageHeader, PageStack } from "shared/components";
 import type { IconName } from "shared/components";
 import { SpeakingGuardrailPanel } from "features/speaking-guardrail";
 import { DailyPlanStrip } from "./DailyPlanStrip";
+import { RecommendationStrip } from "./RecommendationStrip";
 import { ToneDemoCard } from "./ToneDemoCard";
 
 export type ActivityItem = {
@@ -61,6 +62,9 @@ export function DashboardSections({
           Continue: {nextStep}
         </Button>
       </PageHeader>
+
+      {/* Epic 39 / Story 39-7: "Next to read" strip, below the focal-point CTA (A32). */}
+      <RecommendationStrip />
 
       {/* Epic 37: weekly speaking gauge + nudges (never gates a route). */}
       <SpeakingGuardrailPanel isGuest={false} />

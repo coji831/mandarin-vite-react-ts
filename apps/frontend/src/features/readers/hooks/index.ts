@@ -15,3 +15,9 @@ export { useWordLookup } from "./useWordLookup";
 export type { WordLookupStatus, UseWordLookupResult } from "./useWordLookup";
 export { useSaveWord } from "./useSaveWord";
 export type { SaveWordState, UseSaveWordResult } from "./useSaveWord";
+export { useRecommendations, RECOMMENDATION_LIMIT } from "./useRecommendations";
+export type {
+  RecommendationItem,
+  RecommendationStatus,
+  UseRecommendationsResult,
+} from "./useRecommendations";

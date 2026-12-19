@@ -65,3 +65,13 @@ export type PassageDetailApiResponse = {
   mode?: ReaderMode;
   sentences: SentenceApiResponse[];
 };
+
+/**
+ * One reading recommendation (Epic 39 / Story 39-6). Mirrors the backend
+ * `PassageRecommendation`: the payload carries the passage id and the stated
+ * reason only. The title and HSK level come from the passage list.
+ */
+export type ReaderRecommendation = {
+  passageId: string;
+  reason: string;
+};
