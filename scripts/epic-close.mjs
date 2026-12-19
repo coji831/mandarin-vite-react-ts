@@ -50,6 +50,8 @@ const MANDATORY = ["PR", "Merge Date", "Key Commit"];
 const TBD_FIELD = /^(\s*-\s+\*\*(PR|Merge Date|Key Commit)\*\*:\s*)TBD\b.*$/;
 const STORY_FILE = /^story-(\d+)-(\d+)(?:-|\.md$)/;
 const PACK_STORY = /^docs\/epics\/epic-\d+\/story-\d+-\d+\.md$/;
+const PACK_EPIC_README = /^docs\/epics\/epic-\d+\/README\.md$/;
+const GATES_FROM = 37; // first epic closed under the unticked-epic-AC and gate 11/12 rule (H1/H2)
 const UNKNOWN = {
   PR: "not merged (no PR in git)",
   "Merge Date": "not merged",
@@ -162,6 +164,22 @@ function untickedACs(text) {
     if (inAc && /^\s*-\s*\[\s\]/.test(line)) out.push({ line: i + 1, text: line.trim() });
   }
   return out;
+}
+
+// Epic-level close truth (H1/H2): an unticked epic AC means the epic is `completed-with-gaps`,
+// not `completed`; gates 11 and 12 need a recorded PASS row in the close record, not a skipped one.
+const CLOSE_GATE_ROWS = [
+  { gate: "11", name: /frontend audit/i },
+  { gate: "12", name: /backend audit/i },
+];
+
+function closeGateFindings(text) {
+  const rows = text.split("\n").filter((l) => /^\|/.test(l));
+  return CLOSE_GATE_ROWS.filter(({ gate, name }) => {
+    const row = rows.find((l) => new RegExp(`^\\|\\s*${gate}\\b`).test(l) && name.test(l));
+    if (!row) return true;
+    return !/\bpass\b/i.test(row) || /not run|skipped|blocked/i.test(row);
+  }).map(({ gate }) => gate);
 }
 
 function storyKeyCommit(storyToken, rel, commits, completed) {
@@ -278,6 +296,13 @@ function check(dirs) {
               `${rel}:${i + 1} mandatory field \`${m[1]}\` is still TBD in a closed epic`,
             );
         });
+      }
+      // Epics before GATES_FROM closed under the old rule; their debt is recorded, not re-judged here.
+      const epicNum = Number(/epic-(\d+)/.exec(rel)?.[1] ?? 0);
+      if (closed && PACK_EPIC_README.test(rel) && epicNum >= GATES_FROM) {
+        for (const gate of closeGateFindings(text)) {
+          findings.push(`${rel} gate ${gate} audit is not recorded as PASS in the close record`);
+        }
       }
       if (PACK_STORY.test(rel) && isCompletedStatus(storyStatus(text))) {
         for (const ac of untickedACs(text)) {
