@@ -58,6 +58,7 @@ describe("ProgressionService", () => {
       findPhaseGateByUser: vi.fn(),
       createPhaseGate: vi.fn(),
       updatePhaseGate: vi.fn(),
+      acknowledgePivotPreview: vi.fn(),
       findFoundationProgressByUser: vi.fn(),
       createFoundationProgress: vi.fn(),
       upsertFoundationProgress: vi.fn(),

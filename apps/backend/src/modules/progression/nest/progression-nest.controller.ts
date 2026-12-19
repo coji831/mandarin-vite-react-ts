@@ -15,6 +15,7 @@
  *   - `PUT  /v1/progression/phase-gate`                 → requireAuth
  *   - `GET  /v1/progression/radical-progress`           → optionalAuth
  *   - `GET  /v1/progression/pivot-status`             → optionalAuth (Epic 40 / Story 40-5: a guest gets the empty status)
+ *   - `POST /v1/progression/pivot-preview/acknowledge` → requireAuth (Epic 40 / Story 40-6: 204, idempotent)
  *   - `PUT  /v1/progression/radical-progress/:radicalId` → requireAuth
  *
  * Guard mapping:
@@ -49,7 +50,9 @@ import {
   Body,
   Controller,
   Get,
+  HttpCode,
   Inject,
+  Post,
   InternalServerErrorException,
   Param,
   Put,
@@ -271,6 +274,28 @@ export class ProgressionNestController {
       throw new InternalServerErrorException({
         code: "LOAD_FAILED",
         message: "Failed to load pivot status",
+      });
+    }
+  }
+
+  /**
+   * POST /v1/progression/pivot-preview/acknowledge
+   * Record the learner's acknowledgment of the clean-hanzi preview (Epic 40 / Story 40-6).
+   * Sets the acknowledgment once; a repeat call is a no-op. requireAuth: a guest gets 401
+   * from the guard and never reaches this handler.
+   */
+  @Post("pivot-preview/acknowledge")
+  @HttpCode(204)
+  @UseGuards(RequireAuthGuard)
+  async acknowledgePivotPreview(@Req() req: Request): Promise<void> {
+    try {
+      const userId = req.userId as string;
+      await this.progressionService.acknowledgePivotPreview(userId);
+    } catch (error) {
+      logger.error("Error acknowledging pivot preview", error);
+      throw new InternalServerErrorException({
+        code: "UPDATE_FAILED",
+        message: "Failed to acknowledge pivot preview",
       });
     }
   }

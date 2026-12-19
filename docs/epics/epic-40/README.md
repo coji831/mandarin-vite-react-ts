@@ -93,15 +93,15 @@ The types, routes and events this epic owns. A consumer reads these, never this 
 
 ## Stories
 
-| #    | Story                                    | Status  | Commit |
-| ---- | ---------------------------------------- | ------- | ------ |
-| 40-1 | Pivot threshold and predicate            | planned | —      |
-| 40-2 | Post-pivot band profile                  | planned | —      |
-| 40-3 | Typing verify endpoint                   | planned | —      |
-| 40-4 | Reveal event through the activity writer | planned | —      |
-| 40-5 | Pivot status and readiness               | planned | —      |
-| 40-6 | Reader pivot wiring                      | planned | —      |
-| 40-7 | IME drill and 0% Handwriting badge       | planned | —      |
+| #    | Story                                    | Status      | Commit |
+| ---- | ---------------------------------------- | ----------- | ------ |
+| 40-1 | Pivot threshold and predicate            | planned     | —      |
+| 40-2 | Post-pivot band profile                  | planned     | —      |
+| 40-3 | Typing verify endpoint                   | planned     | —      |
+| 40-4 | Reveal event through the activity writer | planned     | —      |
+| 40-5 | Pivot status and readiness               | planned     | —      |
+| 40-6 | Reader pivot wiring                      | in-progress | —      |
+| 40-7 | IME drill and 0% Handwriting badge       | planned     | —      |
 
 Story docs: [story-40-1-pivot-threshold.md](story-40-1-pivot-threshold.md),
 [story-40-2-post-pivot-profile.md](story-40-2-post-pivot-profile.md),
