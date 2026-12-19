@@ -1,13 +1,13 @@
 ---
 purpose: "Epic 37 pack — Speaking Guardrail: goal, scope, seam contracts, story table, acceptance criteria, deferrals, edge cases, design note, decisions"
-status: completed
+status: completed-with-gaps
 last-verified: 2026-12-19
 type: planning
 ---
 
 # Epic 37: Speaking Guardrail
 
-**Status:** completed — closed 2026-12-19; planned 2026-12-19 on the binding text
+**Status:** completed-with-gaps — closed 2026-12-19; planned 2026-12-19 on the binding text
 [`docs/planning/epics/epic-37.md`](../../planning/epics/epic-37.md) (wins on conflict). Carries MVP-08.
 Depends on 27, 30, 32, 35 (all `completed`). Blocks 47 (reads the emitted events), 48 (release gate) and
 49 (joins the settings surface).
@@ -65,7 +65,7 @@ Request and response JSON is camelCase.
 - [ ] Zero spoken output for two completed ISO weeks while SRS or reading activity exists raises the banner once per week, not repeatedly, and blocks no route (37-3, 37-5). _Partly met: the flag, event and `SpeakingNudge` row are once per week and no route is blocked, but the banner shows on every load while the guardrail is active (Decisions); left unticked._
 - [x] A guest's log is session-local (`sessionStorage`); no server row is written for a guest session (37-4, MSW test asserts no request).
 - [x] The tutor links are plain outbound links labelled as external, with no tracking parameter (37-6).
-- [x] The target is the 120-minute floor; `weeklyStudyHours` is displayed as the study budget; an override is stored in `SpeakingTarget` and is never below 120 (cap 1200); a null `weeklyStudyHours` does not change the target (37-1, 37-2, 37-7).
+- [x] The target is the 120-minute floor (owner accepted 2026-12-19); `weeklyStudyHours` is displayed as the study budget; an override is stored in `SpeakingTarget` and is never below 120 (cap 1200) (37-1, 37-2, 37-7).
 - [x] Events: a log emits `speaking_session_logged` and the zero-output flag emits `speaking_zero_output_flagged` through `ActivityService.record`; no feature-local event type is declared (37-3).
 - [x] `/settings` shows the syllabus preference read-only as `"2025"` and offers no other option (37-7).
 - [x] The banner's primary CTA is "Start 15-Min Guided Prompt Now", tutor links are secondary, and no tier or route is gated (asserted) (37-5).
@@ -100,7 +100,7 @@ Measured 2026-12-19 on branch `epic-37-speaking-guardrail`, re-run at HEAD `b22b
 state (42e99ee1) and the completion chime (b22b42e0) landed on top of the first close (4b27675a). Full raw
 output is not stored; the commands are rerunnable. Gate 6 at re-close: 194 files / 2067 tests (backend and
 frontend projects) plus 222 files / 1695 tests (second suite), all pass; no known red (KF-003, KF-005,
-KF-006 do not apply: `check:doc-links` is 127 current = 127 baseline, 0 new).
+KF-006 do not apply: `check:doc-links` reports 127 unresolved links, all pinned: 127 current = 127 baseline, 0 new; the spine canary counts 144 files importing `@coji831/spine-react`, a separate number).
 
 | Gate                  | Command                                                                                       | Result                                                                                                                                                              |
 | --------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

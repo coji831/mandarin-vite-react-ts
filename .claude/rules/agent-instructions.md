@@ -1,6 +1,6 @@
 # PinyinPal - agent instructions
 
-**Last updated:** 2026-11-04. This file is the law that loads on every task. Everything else is scoped by
+**Last updated:** 2026-12-19. This file is the law that loads on every task. Everything else is scoped by
 a glob or invoked as a skill; "Where to read next" below is the index.
 
 ## COMMIT GATE (binding, read first)
@@ -80,25 +80,7 @@ Docs pair by name: `docs/business-requirements/epic-<num>-<slug>/README.md` with
 
 ## Where to read next
 
-Each file below carries its own `paths` or `description`, so it arrives when its subject is touched.
-`.claude/rules/` holds the rule set; `.github/agent-surface.json` is the context budget.
-
-- styling a component, or touching a colour, size or duration -> `frontend-css-styling`,
-  `theme-delta`
-- building or refactoring a component's state, logic or barrel -> `frontend-component-architecture`
-- designing a surface or laying out a page -> `uiux-design-protocol`, `ui-composition`
-- writing a story -> `storybook-production-alignment`
-- calling the API from a feature -> `frontend-api-client`
-- handling input, timers, or audio playback edges -> `frontend-input-handling`
-- writing a test -> `testing-standards`
-- touching the schema or a migration -> `prisma-schema-changes`
-- using a quiz pattern -> `quiz-architecture`
-- reaching for an external DOM library -> `react-external-libs`
-- planning, building, closing or shipping an epic -> skill `epic-plan`, `epic-build`, `epic-close` or
-  `ship-pr`, all indexed in `.github/skills-registry.json`
-- writing a doc under `docs/` -> `documentation-standards`
-- rendering a user-facing backend error -> `backend-error-messages`
-- auditing before reporting UI code complete -> skill `frontend-audit` (Parts 2-4)
-- auditing the backend or the docs -> skill `backend-audit`, then the truth-check in `epic-close`
-
-Accessibility is not in that list because `a11y-floor` is unconditional and already loaded.
+Rules load by their own `paths` or `description`, so each arrives when its subject is touched. `.claude/rules/`
+is the set; `.github/agent-surface.json` is the budget. Skills are invoked by name and indexed in
+`.github/skills-registry.json`: `epic-plan`, `epic-build`, `epic-close`, `ship-pr`, `quality-gates`,
+`frontend-audit`, `backend-audit`, `add-a-gate`. The UI accessibility floor loads with UI files (`a11y-floor`).

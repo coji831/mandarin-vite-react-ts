@@ -22,6 +22,9 @@
  *   R3 Body and footer lines are allowed, except the one trailer R4 forbids.
  *   R4 No `Co-authored-by` trailer (owner rule, 2026-12-13): the human author is the credit; the
  *      runtime prompt that injected the trailer must not be obeyed over this rule (audit H-19).
+ *   R5 No AI-attribution footer (owner rule, 2026-12-19): no `Generated with [Claude Code]` line, no
+ *      link to claude.com/claude-code, no robot-emoji attribution line. The commit body is the record
+ *      of the change, not of the tool that wrote it.
  *   Merge commits (more than one parent, or a subject starting `Merge `) are skipped and counted.
  *
  * WHAT IT WARNS (never fails: a heuristic, not a rule)
@@ -53,6 +56,12 @@ const SCOPE_TOKEN = /^[a-z0-9][a-z0-9._/-]*$/;
 const EPIC_SCOPE = /^epic-\d+$/;
 const STORY_SCOPE = /^story-\d+-\d+$/;
 const TRAILER = /^\s*co-authored-by\s*:/i;
+// Footer lines only: a line that starts the attribution, so a body that mentions the rule passes.
+const AI_FOOTER = [
+  /^\s*(\u{1F916}\s*)?generated with\s+\[?claude code\]?/iu,
+  /^\s*https?:\/\/claude\.com\/claude-code\s*$/i,
+  /^\s*\u{1F916}/u,
+];
 const CODE_PREFIXES = ["apps/", "packages/"];
 const SCISSORS = "# ------------------------ >8 ------------------------";
 
@@ -166,6 +175,11 @@ function validateMessage(raw) {
     if (TRAILER.test(line)) {
       findings.push(
         "the Co-authored-by trailer is forbidden here: credit the human author, drop it",
+      );
+    }
+    if (AI_FOOTER.some((re) => re.test(line))) {
+      findings.push(
+        "an AI-attribution footer is forbidden here: remove the line, the commit body is the record",
       );
     }
   }

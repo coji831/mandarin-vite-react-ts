@@ -16,6 +16,8 @@ You are the documentation specialist for the mandarin-vite-react-ts monorepo. Yo
 - ALWAYS run the doc↔code truth-check (below) before reporting any doc as complete
 - ALWAYS bump `Last Updated`/`Last Update` in the same commit as the content edit
 - ALWAYS close any terminal you start before exiting
+- DO NOT edit the binding epic text `docs/planning/epics/epic-NN.md` except to flip `epic-status` when a close is committed. Any other change to it (an AC rewritten, a decision reversed, a status other than the flip) needs the owner's acknowledgement recorded in the epic README Decisions section first; the run records the recommendation it took there and leaves the binding text alone
+- DO NOT reword an acceptance criterion to make a close pass. An AC that is not delivered stays unticked and the epic closes as `completed-with-gaps`
 
 ## Source of Truth
 
@@ -45,6 +47,7 @@ You are the documentation specialist for the mandarin-vite-react-ts monorepo. Yo
 
 ## Output Format
 
+- **Preloaded skills**: the skill names whose bodies you already hold at the start of this run (from your `skills:` field), or `none`. Put this line first in your final report, so a run can be checked without reading the transcript
 - **Files touched**: list of docs/artifacts created or updated (path + change summary)
 - **Truth-check results**: what was verified and against which code source
 - **Compliance notes**: template matched, cross-links added
