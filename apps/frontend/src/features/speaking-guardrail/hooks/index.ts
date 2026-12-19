@@ -5,3 +5,4 @@
 export { useSpeakingStatus } from "./useSpeakingStatus";
 export { useLogSpeaking } from "./useLogSpeaking";
 export { usePromptTimer } from "./usePromptTimer";
+export { useSaveSpeakingTarget } from "./useSaveSpeakingTarget";

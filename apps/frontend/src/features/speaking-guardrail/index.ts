@@ -28,5 +28,7 @@ export { SpeakingNudgeBanner } from "./components/SpeakingNudgeBanner";
 export type { SpeakingNudgeBannerProps } from "./components/SpeakingNudgeBanner";
 export { SpeakingPromptSurface } from "./components/SpeakingPromptSurface";
 export type { SpeakingPromptSurfaceProps } from "./components/SpeakingPromptSurface";
+export { SpeakingSettingsSection } from "./components/SpeakingSettingsSection";
+export type { SpeakingSettingsSectionProps } from "./components/SpeakingSettingsSection";
 export { SpeakingGuardrailPanel } from "./components/SpeakingGuardrailPanel";
 export type { SpeakingGuardrailPanelProps } from "./components/SpeakingGuardrailPanel";
