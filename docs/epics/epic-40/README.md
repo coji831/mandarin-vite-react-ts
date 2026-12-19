@@ -101,7 +101,7 @@ The types, routes and events this epic owns. A consumer reads these, never this 
 | 40-4 | Reveal event through the activity writer | planned   | —      |
 | 40-5 | Pivot status and readiness               | planned   | —      |
 | 40-6 | Reader pivot wiring                      | completed | —      |
-| 40-7 | IME drill and 0% Handwriting badge       | planned   | —      |
+| 40-7 | IME drill and 0% Handwriting badge       | completed | —      |
 
 Story docs: [story-40-1-pivot-threshold.md](story-40-1-pivot-threshold.md),
 [story-40-2-post-pivot-profile.md](story-40-2-post-pivot-profile.md),

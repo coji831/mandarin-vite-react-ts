@@ -35,6 +35,7 @@ import type { IconName } from "shared/components";
 import { learn_foundations, SEARCH_PARAMS } from "shared/constants";
 import { useSearchParamState } from "shared/hooks";
 import { PictographGallery, FoundationsProgressBar } from "features/foundations";
+import { PivotReadiness } from "features/readers";
 import { PinyinTab } from "./PinyinTab";
 import { TonesTab } from "./TonesTab";
 import { StrokeReferenceTab } from "./StrokeReferenceTab";
@@ -93,6 +94,9 @@ export function FoundationsReferencePage({
             Blueprint
           </Button>
         </PageHeader>
+        {/* Story 40-7: the readiness diagnostic on the reports archetype. One sentence, a
+            Badge, never a score; it never blocks the reference. Renders nothing for a guest. */}
+        <PivotReadiness />
         <div className="flex-col">
           {/* `align="center"` centred five long labels in a 741px container: the bar
               overflowed BOTH sides, and flex centring leaves the start unreachable, so the

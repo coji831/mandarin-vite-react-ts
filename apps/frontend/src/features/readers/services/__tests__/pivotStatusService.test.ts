@@ -4,7 +4,12 @@
  * unwraps the envelope, and the acknowledgment POST sends no body.
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { fetchPivotStatus, acknowledgePivotPreview } from "../pivotStatusService";
+import {
+  fetchPivotStatus,
+  acknowledgePivotPreview,
+  getLastKnownPivotStatus,
+  resetLastKnownPivotStatus,
+} from "../pivotStatusService";
 
 const mockGet = vi.fn();
 const mockPost = vi.fn();
@@ -29,6 +34,29 @@ const STATUS = {
 describe("pivotStatusService", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    resetLastKnownPivotStatus();
+  });
+
+  describe("last known status (offline readiness, Story 40-7)", () => {
+    it("is empty until a status has loaded in this session", () => {
+      expect(getLastKnownPivotStatus()).toBeNull();
+    });
+
+    it("keeps the last successfully loaded status", async () => {
+      mockGet.mockResolvedValueOnce({ data: { data: STATUS } });
+      await fetchPivotStatus();
+
+      expect(getLastKnownPivotStatus()).toEqual(STATUS);
+    });
+
+    it("is not replaced by a failed request", async () => {
+      mockGet.mockResolvedValueOnce({ data: { data: STATUS } });
+      await fetchPivotStatus();
+      mockGet.mockRejectedValueOnce({ response: { status: 500 } });
+      await expect(fetchPivotStatus()).rejects.toBeDefined();
+
+      expect(getLastKnownPivotStatus()).toEqual(STATUS);
+    });
   });
 
   describe("fetchPivotStatus", () => {

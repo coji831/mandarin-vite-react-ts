@@ -32,17 +32,17 @@ The status replaces the always-false pivot fixture that Epic 39 left in place.
 
 ## Verification
 
-| Command                                                                                 | Result                                                                                                                                                  |
-| --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `npm run test:full` (apps/backend)                                                      | pass: 222 files, 2369 tests (includes the pivot status, readiness, 120-day, OpenAPI, coverage-inventory and study queue pivot tests)                    |
-| `npx vitest run` (packages/shared-constants)                                            | pass: 10 files, 99 tests (includes the `progressionPivotStatus` JS and `.d.ts` parity checks)                                                           |
-| `npm run typecheck --workspace=@mandarin/backend`                                       | pass (0 errors)                                                                                                                                         |
-| `npm run format:check`                                                                  | pass                                                                                                                                                    |
-| `npm run lint`                                                                          | pass: 0 errors (30 pre-existing warnings in files this story did not touch)                                                                             |
-| `npm run lint:css --workspace=@mandarin/frontend`                                       | pass: 0 errors (6 pre-existing warnings, frontend untouched)                                                                                            |
-| `npm run build`                                                                         | pass                                                                                                                                                    |
-| `npm test` (changed scope)                                                              | pass: shared-constants 99 tests, shared-utils 82 tests                                                                                                  |
-| `npm run check:commit-message` (gate 21)                                                | run after the story commit lands                                                                                                                        |
+| Command                                           | Result                                                                                                                               |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `npm run test:full` (apps/backend)                | pass: 222 files, 2369 tests (includes the pivot status, readiness, 120-day, OpenAPI, coverage-inventory and study queue pivot tests) |
+| `npx vitest run` (packages/shared-constants)      | pass: 10 files, 99 tests (includes the `progressionPivotStatus` JS and `.d.ts` parity checks)                                        |
+| `npm run typecheck --workspace=@mandarin/backend` | pass (0 errors)                                                                                                                      |
+| `npm run format:check`                            | pass                                                                                                                                 |
+| `npm run lint`                                    | pass: 0 errors (30 pre-existing warnings in files this story did not touch)                                                          |
+| `npm run lint:css --workspace=@mandarin/frontend` | pass: 0 errors (6 pre-existing warnings, frontend untouched)                                                                         |
+| `npm run build`                                   | pass                                                                                                                                 |
+| `npm test` (changed scope)                        | pass: shared-constants 99 tests, shared-utils 82 tests                                                                               |
+| `npm run check:commit-message` (gate 21)          | run after the story commit lands                                                                                                     |
 
 ## Status
 

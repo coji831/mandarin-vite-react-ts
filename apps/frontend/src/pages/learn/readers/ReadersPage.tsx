@@ -22,6 +22,7 @@
 import { useState, useCallback, useEffect, useMemo, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Box } from "@coji831/spine-react";
+import { LEARNING_TRACKS } from "@mandarin/shared-constants";
 import { ErrorScreen, LoadingScreen, PageHeader, PageShell, PageStack } from "shared/components";
 import { useAudioManager } from "shared/hooks";
 import type { AudioBehavior, PlayableItem } from "shared/audio";
@@ -37,6 +38,7 @@ import {
   useReadingStore,
   usePivotStatus,
   PivotPreviewPanel,
+  pickDrillGlyph,
 } from "../../../features/readers";
 import type { PlaybackSpeed } from "../../../features/readers";
 import { useAuth } from "../../../features/auth";
@@ -125,6 +127,11 @@ export function ReadersPage() {
   // clean-hanzi preview. The mode itself still comes from the passage response.
   // A guest is never asked, so the reader stays pre-pivot for them.
   const pivot = usePivotStatus(isAuthenticated && isReadingRoute);
+  // Story 40-7: the 0% Handwriting Badge and the IME drill are Fast Casual surfaces only.
+  // The track comes from the server status, so a guest and a learner without a
+  // PhaseGate (track null) see neither.
+  const isFastCasual = pivot.status?.track === LEARNING_TRACKS.FAST_CASUAL;
+  const imeDrillGlyph = isFastCasual && passage ? pickDrillGlyph(passage.sentences) : null;
   const [pivotPreviewDismissed, setPivotPreviewDismissed] = useState(false);
 
   /** Confirm the preview: acknowledge, then reload the passage so its mode is the server's. */
@@ -332,6 +339,8 @@ export function ReadersPage() {
               {pivotPanel}
               <ReadingView
                 passage={passage}
+                showHandwritingBadge={isFastCasual}
+                imeDrillGlyph={imeDrillGlyph}
                 surface="paper"
                 onBack={handleBack}
                 isLoading={false}

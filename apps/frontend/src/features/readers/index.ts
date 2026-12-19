@@ -19,6 +19,8 @@ export {
   WordPopover,
   AudioControlBar,
   PivotPreviewPanel,
+  ImeDrill,
+  PivotReadiness,
 } from "./components";
 export type {
   PivotPreviewPanelProps,
@@ -44,8 +46,10 @@ export {
   useRecommendations,
   RECOMMENDATION_LIMIT,
   usePivotStatus,
+  useImeDrill,
+  pickDrillGlyph,
 } from "./hooks";
-export type { UsePivotStatusResult } from "./hooks";
+export type { UsePivotStatusResult, UseImeDrillResult } from "./hooks";
 
 // Audio (Phase 0: readers-owned passage resolver — shared/audio stays feature-free)
 export * from "./audio";
