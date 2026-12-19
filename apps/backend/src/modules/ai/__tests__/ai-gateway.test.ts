@@ -606,16 +606,17 @@ describe("AIGateway + real AICallLogWriter (Story 34-4)", () => {
       return { id: entry.id, createdAt: "2026-12-18T00:00:00.000Z" };
     });
     const repository = { insert } as unknown as AICallLogRepository;
-    const counterStore = new InMemoryQuotaCounterStore();
+    const NOW = new Date("2026-12-18T00:00:00.000Z");
+    const counterStore = new InMemoryQuotaCounterStore({ now: () => NOW.getTime() });
     const writer = new AICallLogWriter(repository, counterStore, {
-      now: () => new Date("2026-12-18T00:00:00.000Z"),
+      now: () => NOW,
       generateId: () => `row-${rows.length + 1}`,
     });
     const gateway = new AIGateway({
       flags: new FakeFlags(overrides),
       writer,
       createProvider,
-      now: () => new Date("2026-12-18T00:00:00.000Z"),
+      now: () => NOW,
     });
     return { gateway, rows, counterStore, insert };
   }
