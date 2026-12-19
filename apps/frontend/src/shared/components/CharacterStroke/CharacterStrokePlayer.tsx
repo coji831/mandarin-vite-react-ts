@@ -29,6 +29,8 @@ export type CharacterStrokePlayerProps = {
   mode?: CharacterStrokeMode;
   /** Font utility class for the placeholder character (e.g. "font-3xl", "font-5xl") */
   placeholderSize?: string;
+  /** Animate on load (default true). False renders the still ghost outline. */
+  autoPlay?: boolean;
   /** Additional class names */
   className?: string;
 };
@@ -37,6 +39,7 @@ export function CharacterStrokePlayer({
   character,
   mode = "full",
   placeholderSize,
+  autoPlay = true,
   className = "",
 }: CharacterStrokePlayerProps) {
   const {
@@ -55,7 +58,7 @@ export function CharacterStrokePlayer({
     handleStepForward,
     handleSpeedChange,
     handleStrokeSelect,
-  } = useHanziWriter(character);
+  } = useHanziWriter(character, autoPlay);
 
   const { play } = useAudioItemPlayback();
   // ── Mini mode: compact player for embedding ──────────────────────

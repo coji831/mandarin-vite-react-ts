@@ -45,6 +45,7 @@ export const ROUTE_PATTERNS = {
   speakingAttempts: "/v1/speaking/attempts",
   goalRouterDecisions: "/v1/goal-router/decisions",
   goalRouterPreview: "/v1/goal-router/preview",
+  studyHandwritingRate: "/v1/study/handwriting/rate",
   charactersByGlyph: (glyph) => `/v1/characters/${glyph}`,
   wordsByGlyph: (glyph) => `/v1/words/${glyph}`,
   wordsMeasureWords: (wordId) => `/v1/words/${wordId}/measure-words`,
@@ -172,7 +173,15 @@ export const ERROR_MESSAGES = {
   SCORER_UNAVAILABLE: "Failed to score the take",
   QUOTA_EXHAUSTED: "Daily AI quota reached",
   AI_CACHE_ONLY: "Guest AI generation is paused for today",
+  HANDWRITING_SUPPRESSED: "Failed to rate handwriting while handwriting is suppressed",
+  INVALID_SYLLABUS_OR_SUBSET: "Failed to rate handwriting for an invalid syllabus or subset",
 };
+
+// HTTP status per handwriting rate error code (Epic 36 / Story 36-1)
+export const HANDWRITING_ERROR_STATUS = Object.freeze({
+  HANDWRITING_SUPPRESSED: 403,
+  INVALID_SYLLABUS_OR_SUBSET: 422,
+});
 
 // HSK counts and the syllabus flag (Epic 27 / Story 27.5)
 export {
