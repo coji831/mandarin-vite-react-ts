@@ -26,7 +26,7 @@ Notes that cost a run when missed:
 
 - **`npm run build` IS the frontend type-check**; `tsc -b` covers the whole `src` graph.
 - **`npm test` is `vitest run --changed`**: changed-scope only, and can pass with zero tests; `test:full` is the real suite.
-- **A story that adds a route, an OpenAPI path or an activity event type runs `npm run test:full` before its commit** (the Tier 1 `npm test` is changed-scope and misses the route-count and event-taxonomy suites). Epic 37's first close was blocked by three such reds (taxonomy allowlist, openapi route counts 66 vs 69); they belonged to a story gate, not the close.
+- A route or event-type change runs `npm run test:full` (Tier 1 misses those suites).
 - **Gate 21 reads git history, not the working tree**; an empty range passes.
 - **Two fast paths, neither a substitute.** `format:check:changed` runs gate 1 over changed and
   untracked files (~1 s vs 22 s). `gates:changed` picks gates from changed paths and **fails open**
