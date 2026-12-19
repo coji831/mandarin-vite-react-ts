@@ -27,9 +27,9 @@ The rule is a share-of-tokens score over the studied set; no LLM and no vector s
 
 ## Verification
 
-| Command                                                   | Result                       |
-| --------------------------------------------------------- | ---------------------------- |
-| `quality-gates` Tier 1 (rows 1-5, 21)                     | pending (story not started)  |
+| Command                               | Result                      |
+| ------------------------------------- | --------------------------- |
+| `quality-gates` Tier 1 (rows 1-5, 21) | pending (story not started) |
 
 ## Status
 

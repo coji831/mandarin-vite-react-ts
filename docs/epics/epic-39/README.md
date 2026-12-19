@@ -138,9 +138,9 @@ The criteria below are copied from the rough AC in the binding text. They are no
 
 ## Verification (at close)
 
-| Gate   | Command              | Result                                                                    |
-| ------ | -------------------- | ------------------------------------------------------------------------- |
-| Tier 2 | `quality-gates` 6-20 | pending close                                                             |
+| Gate        | Command                                        | Result                                         |
+| ----------- | ---------------------------------------------- | ---------------------------------------------- |
+| Tier 2      | `quality-gates` 6-20                           | pending close                                  |
 | Mode matrix | three-mode DOM and no-permanent-ruby assertion | pending close (verification artifact at close) |
 
 ## Design note (UI epics only)
@@ -151,31 +151,31 @@ Design approved by delegation (owner instruction, 2026-12-19); not previewed by 
 
 **Component set and states.**
 
-| Surface | Component | Source | States |
-| --- | --- | --- | --- |
-| Reading (detail) | `ReadingView` | reader-local; `Empty` from `@coji831/spine-react` for an empty passage | default, loading, empty, error |
-| Reading | Hanzi token | reader-local (spine gap) | default, hover, focus-visible, active |
-| Reading | Rolling pill | reader-local, inline, sharp radius (`--radius-sm`: 0), not spine `Badge` | default, hover, focus-visible |
-| Reading | Pinyin transcript line | reader-local | default |
-| Reading | Pinyin toggle | spine `Switch`; session-local, not persisted; label "Show pinyin", default on; hidden in `clean_hanzi` | default, focus-visible, active, disabled |
-| Popover | `WordPopover` | reader-local; extends the existing `apps/frontend/src/features/readers/components/WordPopover.tsx`; composes spine `Button`, `Skeleton`, `Icon`, `TextLink` | default, hover, focus-visible, active, disabled, loading, empty, error, saving, saved, save-error, offline |
-| Popover | TTS replay | spine `Button` ghost + `Icon` | default, hover, focus-visible, active, disabled |
-| Popover | Save | spine `Button` primary; success `role="status"`, failure `role="alert"` | default, hover, focus-visible, active, disabled, saving, saved, save-error |
-| Popover | Guest sign-in prompt | spine `TextLink` | default, hover, focus-visible |
-| Reading | Coachmark "Tap any character for Pinyin & audio" | reader-local; not `Tooltip`, not `Alert`; dismiss control labelled "Dismiss tip"; persisted (premise 15) | default, focus-visible, dismissed |
-| Browse (overview) | Recommendation strip | `DashboardPage`; spine `Card`, `Badge` (HSK level), `TextLink`; dismiss composed by the consumer | default, loading, empty (section hidden), error (section hidden), dismissed |
+| Surface           | Component                                        | Source                                                                                                                                                      | States                                                                                                     |
+| ----------------- | ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Reading (detail)  | `ReadingView`                                    | reader-local; `Empty` from `@coji831/spine-react` for an empty passage                                                                                      | default, loading, empty, error                                                                             |
+| Reading           | Hanzi token                                      | reader-local (spine gap)                                                                                                                                    | default, hover, focus-visible, active                                                                      |
+| Reading           | Rolling pill                                     | reader-local, inline, sharp radius (`--radius-sm`: 0), not spine `Badge`                                                                                    | default, hover, focus-visible                                                                              |
+| Reading           | Pinyin transcript line                           | reader-local                                                                                                                                                | default                                                                                                    |
+| Reading           | Pinyin toggle                                    | spine `Switch`; session-local, not persisted; label "Show pinyin", default on; hidden in `clean_hanzi`                                                      | default, focus-visible, active, disabled                                                                   |
+| Popover           | `WordPopover`                                    | reader-local; extends the existing `apps/frontend/src/features/readers/components/WordPopover.tsx`; composes spine `Button`, `Skeleton`, `Icon`, `TextLink` | default, hover, focus-visible, active, disabled, loading, empty, error, saving, saved, save-error, offline |
+| Popover           | TTS replay                                       | spine `Button` ghost + `Icon`                                                                                                                               | default, hover, focus-visible, active, disabled                                                            |
+| Popover           | Save                                             | spine `Button` primary; success `role="status"`, failure `role="alert"`                                                                                     | default, hover, focus-visible, active, disabled, saving, saved, save-error                                 |
+| Popover           | Guest sign-in prompt                             | spine `TextLink`                                                                                                                                            | default, hover, focus-visible                                                                              |
+| Reading           | Coachmark "Tap any character for Pinyin & audio" | reader-local; not `Tooltip`, not `Alert`; dismiss control labelled "Dismiss tip"; persisted (premise 15)                                                    | default, focus-visible, dismissed                                                                          |
+| Browse (overview) | Recommendation strip                             | `DashboardPage`; spine `Card`, `Badge` (HSK level), `TextLink`; dismiss composed by the consumer                                                            | default, loading, empty (section hidden), error (section hidden), dismissed                                |
 
 **Mode matrix.**
 
-| Element | `pinyin_assisted` | `rolling_preview` | `clean_hanzi` |
-| --- | --- | --- | --- |
-| Tappable hanzi tokens | yes | yes | yes |
-| Pinyin transcript line and toggle | yes | yes | no |
-| Rolling pills | no | only on `pillEligible` tokens | no |
-| Ruby or `rt` | never | never | never |
-| Popover Pinyin | yes | yes | yes |
-| Save, signed-in user | enabled | enabled | enabled (mode never disables Save) |
-| Save, guest | disabled, sign-in prompt | disabled, sign-in prompt | disabled, sign-in prompt |
+| Element                           | `pinyin_assisted`        | `rolling_preview`             | `clean_hanzi`                      |
+| --------------------------------- | ------------------------ | ----------------------------- | ---------------------------------- |
+| Tappable hanzi tokens             | yes                      | yes                           | yes                                |
+| Pinyin transcript line and toggle | yes                      | yes                           | no                                 |
+| Rolling pills                     | no                       | only on `pillEligible` tokens | no                                 |
+| Ruby or `rt`                      | never                    | never                         | never                              |
+| Popover Pinyin                    | yes                      | yes                           | yes                                |
+| Save, signed-in user              | enabled                  | enabled                       | enabled (mode never disables Save) |
+| Save, guest                       | disabled, sign-in prompt | disabled, sign-in prompt      | disabled, sign-in prompt           |
 
 **Spine scope questions** (one line each, default taken):
 

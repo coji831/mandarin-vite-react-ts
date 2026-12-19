@@ -26,9 +26,9 @@ The save dimension is decided on the server from the learner's track, so the cli
 
 ## Verification
 
-| Command                                                   | Result                       |
-| --------------------------------------------------------- | ---------------------------- |
-| `quality-gates` Tier 1 (rows 1-5, 21)                     | pending (story not started)  |
+| Command                               | Result                      |
+| ------------------------------------- | --------------------------- |
+| `quality-gates` Tier 1 (rows 1-5, 21) | pending (story not started) |
 
 ## Status
 

@@ -26,9 +26,9 @@ The strip renders on the dashboard only, per A32; it never renders on the reader
 
 ## Verification
 
-| Command                                                   | Result                       |
-| --------------------------------------------------------- | ---------------------------- |
-| `quality-gates` Tier 1 (rows 1-5, 21)                     | pending (story not started)  |
+| Command                               | Result                      |
+| ------------------------------------- | --------------------------- |
+| `quality-gates` Tier 1 (rows 1-5, 21) | pending (story not started) |
 
 ## Status
 

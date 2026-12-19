@@ -31,9 +31,9 @@ The payload is built in the existing readers module; no second surface is added.
 
 ## Verification
 
-| Command                                                   | Result                       |
-| --------------------------------------------------------- | ---------------------------- |
-| `quality-gates` Tier 1 (rows 1-5, 21)                     | pending (story not started)  |
+| Command                               | Result                      |
+| ------------------------------------- | --------------------------- |
+| `quality-gates` Tier 1 (rows 1-5, 21) | pending (story not started) |
 
 ## Status
 
