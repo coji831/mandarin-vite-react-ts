@@ -1,11 +1,13 @@
 /**
  * @file apps/backend/src/modules/speaking-guardrail/services/SpeakingGuardrailService.ts
  * @description Speaking guardrail business logic (Epic 37 / Story 37-2): the
- * weekly minutes sum, the idempotent log, the target and the status read.
+ * weekly minutes sum, the idempotent log, the target and the status read, plus
+ * the Story 37-3 nudges (zero-output flag, below-pace) and activity events.
  * The ISO week key is always computed here from `completedAt` (UTC), never
  * taken from the client. Never touches Prisma; the repository owns it.
  */
 import {
+  LEARNING_TRACKS,
   SPEAKING_TARGET_FLOOR_MINUTES,
   SPEAKING_TARGET_MAX_MINUTES,
   SPEAKING_TUTOR_LINKS,
@@ -19,15 +21,28 @@ import type {
 import type { SpeakingGuardrailRepository } from "../repositories/SpeakingGuardrailRepository.js";
 import {
   SpeakingValidationError,
+  type LearnerTrackReader,
+  type LearningActivityReader,
   type LogSpeakingInput,
+  type SpeakingActivityRecorder,
+  type SpeakingGuardrailDependencies,
   type SpeakingLogRecord,
 } from "../types/index.js";
 
 export class SpeakingGuardrailService {
+  private readonly learnerTrack: LearnerTrackReader;
+  private readonly activity: SpeakingActivityRecorder;
+  private readonly learningActivity: LearningActivityReader;
+
   constructor(
     private readonly repository: SpeakingGuardrailRepository,
+    dependencies: SpeakingGuardrailDependencies,
     private readonly now: () => Date = () => new Date(),
-  ) {}
+  ) {
+    this.learnerTrack = dependencies.learnerTrack;
+    this.activity = dependencies.activity;
+    this.learningActivity = dependencies.learningActivity;
+  }
 
   /** Total logged minutes for the user in the given UTC ISO week. */
   async getWeeklyMinutes(userId: string, weekKey: string): Promise<number> {
@@ -47,7 +62,13 @@ export class SpeakingGuardrailService {
       isoWeekKey: isoWeekKey(input.completedAt),
       clientLogId: input.clientLogId,
     });
-    if (created) return toResponse(created, false);
+    if (created) {
+      this.activity.record(userId, {
+        type: "speaking_session_logged",
+        payload: { minutes: created.minutes },
+      });
+      return toResponse(created, false);
+    }
 
     // Lost an insert race on the unique key: the winner's row is the answer.
     const winner = await this.repository.findByClientLogId(userId, input.clientLogId);
@@ -76,46 +97,106 @@ export class SpeakingGuardrailService {
     return this.repository.upsertTargetMinutes(userId, minutes);
   }
 
-  /** The learner's current-week status. */
+  /**
+   * The learner's current-week status. Carries one idempotent side effect
+   * (Epic 37 decision): a first-time `SpeakingNudge` insert for a standard_hsk
+   * learner raises the nudge, and the zero-output one emits its event.
+   */
   async getStatus(userId: string): Promise<SpeakingStatus> {
-    const weekKey = isoWeekKey(this.now());
-    const [weekMinutes, targetMinutes] = await Promise.all([
+    const now = this.now();
+    const weekKey = isoWeekKey(now);
+    const [weekMinutes, targetMinutes, nudgesEnabled] = await Promise.all([
       this.getWeeklyMinutes(userId, weekKey),
       this.getTarget(userId),
+      this.isNudgeEligible(userId),
     ]);
+
+    let consecutiveZeroWeeks = 0;
+    let guardrailActive = false;
+    let belowPace = false;
+    let paceMinutes = 0;
+
+    if (nudgesEnabled) {
+      const weekStart = startOfIsoWeek(now);
+      consecutiveZeroWeeks = await this.countZeroOutputWeeks(userId, weekStart);
+      guardrailActive = consecutiveZeroWeeks >= ZERO_OUTPUT_WEEKS_TO_FLAG;
+      const elapsedDays = isoWeekday(now);
+      paceMinutes = Math.round((targetMinutes * elapsedDays) / 7);
+      belowPace = elapsedDays >= BELOW_PACE_FIRST_WEEKDAY && weekMinutes < paceMinutes;
+
+      if (guardrailActive && (await this.repository.createNudge(userId, "zero_output", weekKey))) {
+        this.activity.record(userId, {
+          type: "speaking_zero_output_flagged",
+          payload: { consecutiveZeroWeeks },
+        });
+      }
+      if (belowPace) {
+        await this.repository.createNudge(userId, "below_pace", weekKey);
+      }
+    }
+
     return {
       isoWeekKey: weekKey,
       weekMinutes,
       targetMinutes,
-      consecutiveZeroWeeks: this.evaluateConsecutiveZeroWeeks(),
-      guardrailActive: this.evaluateGuardrailActive(),
-      belowPace: this.evaluateBelowPace(),
-      paceMinutes: this.evaluatePaceMinutes(),
+      consecutiveZeroWeeks,
+      guardrailActive,
+      belowPace,
+      paceMinutes,
       tutorLinks: SPEAKING_TUTOR_LINKS.map((link) => ({ ...link })),
     };
   }
 
-  // Zero-output and below-pace evaluation land in Story 37-3; until then each
-  // evaluation reports "no signal".
-  // TODO(37-3): count completed zero-output ISO weeks.
-  private evaluateConsecutiveZeroWeeks(): number {
-    return 0;
+  /** Nudges are raised for signed-in `standard_hsk` learners only. */
+  private async isNudgeEligible(userId: string): Promise<boolean> {
+    const track = await this.learnerTrack.getTrack(userId);
+    return track === LEARNING_TRACKS.STANDARD_HSK;
   }
 
-  // TODO(37-3): raise the guardrail after two zero-output weeks (track-aware).
-  private evaluateGuardrailActive(): boolean {
-    return false;
+  /**
+   * Consecutive completed ISO weeks (most recent first, capped) with zero spoken
+   * minutes. Reported only when SRS or reading activity exists across those
+   * weeks; a learner who is simply away is not flagged.
+   */
+  private async countZeroOutputWeeks(userId: string, currentWeekStart: Date): Promise<number> {
+    let zeroWeeks = 0;
+    for (let back = 1; back <= MAX_ZERO_WEEKS_LOOKBACK; back += 1) {
+      const start = addUtcDays(currentWeekStart, -7 * back);
+      const minutes = await this.getWeeklyMinutes(userId, isoWeekKey(start));
+      if (minutes > 0) break;
+      zeroWeeks = back;
+    }
+    if (zeroWeeks < ZERO_OUTPUT_WEEKS_TO_FLAG) return 0;
+    const from = addUtcDays(currentWeekStart, -7 * zeroWeeks);
+    const hasActivity = await this.learningActivity.hasActivityBetween(
+      userId,
+      from,
+      currentWeekStart,
+    );
+    return hasActivity ? zeroWeeks : 0;
   }
+}
 
-  // TODO(37-3): below-pace from Wednesday UTC for standard_hsk learners.
-  private evaluateBelowPace(): boolean {
-    return false;
-  }
+/** Two completed zero-output ISO weeks raise the guardrail. */
+const ZERO_OUTPUT_WEEKS_TO_FLAG = 2;
+/** Below-pace applies from ISO weekday 3 (Wednesday UTC). */
+const BELOW_PACE_FIRST_WEEKDAY = 3;
+/** Upper bound on how far back consecutive zero weeks are counted. */
+const MAX_ZERO_WEEKS_LOOKBACK = 8;
 
-  // TODO(37-3): the pro-rated minutes expected by now in the week.
-  private evaluatePaceMinutes(): number {
-    return 0;
-  }
+/** ISO weekday of a UTC date: Monday 1 .. Sunday 7 (also the days elapsed, today included). */
+function isoWeekday(date: Date): number {
+  return date.getUTCDay() || 7;
+}
+
+/** Monday 00:00 UTC of the date's ISO week. */
+function startOfIsoWeek(date: Date): Date {
+  const day = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
+  return addUtcDays(day, 1 - isoWeekday(date));
+}
+
+function addUtcDays(date: Date, days: number): Date {
+  return new Date(date.getTime() + days * 86_400_000);
 }
 
 function toResponse(row: SpeakingLogRecord, replayed: boolean): SpeakingLogResponse {

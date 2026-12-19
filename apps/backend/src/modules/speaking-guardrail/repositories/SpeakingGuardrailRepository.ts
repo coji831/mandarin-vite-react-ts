@@ -6,7 +6,11 @@
  */
 import { Prisma } from "@prisma/client";
 import { prisma } from "../../../shared/infrastructure/database/client.js";
-import type { CreateSpeakingLogInput, SpeakingLogRecord } from "../types/index.js";
+import type {
+  CreateSpeakingLogInput,
+  SpeakingLogRecord,
+  SpeakingNudgeKind,
+} from "../types/index.js";
 
 const LOG_SELECT = {
   id: true,
@@ -71,5 +75,22 @@ export class SpeakingGuardrailRepository {
       select: { targetMinutes: true },
     });
     return row.targetMinutes;
+  }
+
+  /**
+   * Insert one nudge row. Returns `true` on the first insert for
+   * `(userId, kind, isoWeekKey)` and `false` when the unique key already
+   * exists, so the caller raises the nudge once per week.
+   */
+  async createNudge(userId: string, kind: SpeakingNudgeKind, isoWeekKey: string): Promise<boolean> {
+    try {
+      await prisma.speakingNudge.create({ data: { userId, kind, isoWeekKey } });
+      return true;
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+        return false;
+      }
+      throw error;
+    }
   }
 }
