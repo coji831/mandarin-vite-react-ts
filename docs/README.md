@@ -407,7 +407,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 
 | Purpose | Status | Link |
 | --- | --- | --- |
-| The WCAG 2.2 floors every component and page must clear, and the one rule each floor implies. Applies to every file. | **review** | [.claude/rules/a11y-floor.md](../.claude/rules/a11y-floor.md) |
+| The WCAG 2.2 floors every component and page must clear, and the one rule each floor implies. Applies to UI files: frontend TSX, CSS and HTML. | **review** | [.claude/rules/a11y-floor.md](../.claude/rules/a11y-floor.md) |
 | Use when writing backend API controllers, services, or error handling. Covers consistent error response format and message conventions. | **review** | [.claude/rules/backend-error-messages.md](../.claude/rules/backend-error-messages.md) |
 | Use when writing or updating a doc under docs/. Covers the leaf front-matter contract, template compliance, and the doc-to-code truth-check. | **review** | [.claude/rules/documentation-standards.md](../.claude/rules/documentation-standards.md) |
 | Use when making API calls from frontend code. Mandates service layer pattern — never call apiClient directly from hooks or components. | **review** | [.claude/rules/frontend-api-client.md](../.claude/rules/frontend-api-client.md) |
