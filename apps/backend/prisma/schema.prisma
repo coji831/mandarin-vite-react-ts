@@ -20,6 +20,9 @@ model User {
   reviewLogs        ReviewLog[]
   readingSessions   ReadingSession[]
   bookmarks         Bookmark[]
+  speakingLogs      SpeakingLog[]
+  speakingTarget    SpeakingTarget?
+  speakingNudges    SpeakingNudge[]
 
   @@index([email])
 }
@@ -1199,4 +1202,45 @@ model AICallLog {
   @@index([surface, createdAt])
   @@index([userId, createdAt])
   @@index([guestKey, createdAt])
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// Speaking guardrail (Epic 37 — weekly spoken-output target, log and nudges)
+// ═══════════════════════════════════════════════════════════════════════════
+// Hand-written additive migration `20261219120000_add_speaking_guardrail`.
+// `isoWeekKey` is a UTC ISO week (`YYYY-Www`) computed on the server.
+model SpeakingLog {
+  id          String   @id @default(uuid())
+  userId      String
+  sessionType String // "prompt" | "external"
+  minutes     Int
+  promptId    String?
+  completedAt DateTime
+  isoWeekKey  String
+  clientLogId String
+  createdAt   DateTime @default(now())
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, clientLogId])
+  @@index([userId, isoWeekKey])
+}
+
+model SpeakingTarget {
+  id            String   @id @default(uuid())
+  userId        String   @unique
+  targetMinutes Int
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model SpeakingNudge {
+  id         String   @id @default(uuid())
+  userId     String
+  kind       String // "zero_output" | "below_pace"
+  isoWeekKey String
+  createdAt  DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, kind, isoWeekKey])
 }
