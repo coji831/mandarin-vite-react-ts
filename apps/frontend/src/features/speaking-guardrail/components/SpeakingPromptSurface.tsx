@@ -4,6 +4,9 @@
  * archetype, PageShell -> PageHeader -> PageStack. Composes the 15-minute timer,
  * the external log form and the tutor links; no page max-width, no page grid.
  *
+ * Completion also plays a short generated chime through the shared AudioManager
+ * (`useCompletionChime`); a blocked or muted play is silent and non-fatal.
+ *
  * Logging: a completed prompt logs a 15-minute `prompt` session; finish early,
  * leaving the route or closing the page logs the whole elapsed minutes (at
  * least 1) as an `external` session. The exit path writes through the
@@ -14,6 +17,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SPEAKING_PROMPTS } from "@mandarin/shared-constants";
 import { PageHeader, PageShell, PageStack } from "shared/components";
+import { useCompletionChime } from "../hooks/useCompletionChime";
 import { useLogSpeaking } from "../hooks/useLogSpeaking";
 import { usePromptTimer } from "../hooks/usePromptTimer";
 import { addGuestSpeakingLog } from "../stores/guestSpeakingStore";
@@ -82,9 +86,11 @@ export function SpeakingPromptSurface({ isGuest, userId }: SpeakingPromptSurface
     [log],
   );
 
+  const playChime = useCompletionChime();
   const handleComplete = useCallback(() => {
+    playChime();
     void logPlan(timer.readElapsed(), true);
-  }, [logPlan, timer]);
+  }, [logPlan, playChime, timer]);
 
   completeRef.current = handleComplete;
 
