@@ -16,6 +16,7 @@
  * use the audio-first state surface on that track only.
  */
 
+import { useState } from "react";
 import {
   useQuizSessionStore,
   useQuizEngine,
@@ -26,8 +27,10 @@ import {
 import { getStrategy } from "features/quiz";
 import { LoadingScreen, PageHeader, PageShell, PageStack } from "shared/components";
 import {
+  AudioFirstHostNotes,
   AudioFirstStateView,
   AudioWindowCue,
+  WINDOW_EXPIRED_ANNOUNCEMENT,
   resolveWindowConfig,
   useAudioFirstTrack,
 } from "features/audio-first";
@@ -55,10 +58,14 @@ export function QuizSessionPage({ strategyType, passageId = null }: QuizSessionP
   const error = useQuizSessionStore((s) => s.error);
   const retry = useQuizSessionStore((s) => s.retry);
   const submitAnswer = useQuizSessionStore((s) => s.submitAnswer);
-  const { isFastCasual } = useAudioFirstTrack();
+  const { isFastCasual, isLoading: trackLoading } = useAudioFirstTrack();
+  // Index of the question whose window expired; the host's persistent live region
+  // speaks it, because the cue unmounts on the FEEDBACK phase.
+  const [expiredIndex, setExpiredIndex] = useState<number | null>(null);
 
-  // Loading state
-  if (phase === "LOADING" && isFastCasual) {
+  // Loading state: while the track is unknown, show the audio-first skeleton
+  // rather than flashing the generic loader first.
+  if (phase === "LOADING" && (isFastCasual || trackLoading)) {
     return (
       <PageShell archetype="detail">
         <PageStack size="default">
@@ -108,6 +115,13 @@ export function QuizSessionPage({ strategyType, passageId = null }: QuizSessionP
           {announcement}
         </p>
 
+        {isFastCasual ? (
+          <AudioFirstHostNotes
+            announcement={expiredIndex === currentIndex ? WINDOW_EXPIRED_ANNOUNCEMENT : ""}
+            showOffline={false}
+          />
+        ) : null}
+
         <PageHeader
           title={strategy ? `Quiz: ${strategy.label}` : "Quiz"}
           description={
@@ -124,7 +138,10 @@ export function QuizSessionPage({ strategyType, passageId = null }: QuizSessionP
             windowMs={windowConfig.windowMs}
             replayAllowed={windowConfig.replayAllowed}
             enabled
-            onExpire={() => void submitAnswer("", 0)}
+            onExpire={() => {
+              setExpiredIndex(currentIndex);
+              void submitAnswer("", 0);
+            }}
           />
         ) : null}
 

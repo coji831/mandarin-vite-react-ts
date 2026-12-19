@@ -14,7 +14,7 @@ import { ReviewView } from "../ReviewView";
 
 const { mockUseReview, mockTrack } = vi.hoisted(() => ({
   mockUseReview: vi.fn(),
-  mockTrack: { value: "standard_hsk" as string | null },
+  mockTrack: { value: "standard_hsk" as string | null, gateLoading: false },
 }));
 
 const baseReviewState = {
@@ -63,7 +63,7 @@ vi.mock("shared/hooks", () => ({
     status: "idle",
     error: null,
   }),
-  usePhaseGate: () => ({ phaseGate: { track: mockTrack.value }, isLoading: false }),
+  usePhaseGate: () => ({ phaseGate: { track: mockTrack.value }, isLoading: mockTrack.gateLoading }),
 }));
 
 // Guests are first-class here (§1): the view only reads `isAuthenticated` to
@@ -93,6 +93,7 @@ describe("ReviewView", () => {
   beforeEach(() => {
     mockUseReview.mockReturnValue(baseReviewState);
     mockTrack.value = "standard_hsk";
+    mockTrack.gateLoading = false;
   });
 
   it("renders the mode name as a ghost eyebrow, not a chrome h1", () => {
@@ -233,6 +234,45 @@ describe("ReviewView", () => {
       renderReviewView();
       expect(screen.getByText("review-card-ratings-off")).toBeInTheDocument();
       expect(screen.getByText(/cached audio only/i)).toBeInTheDocument();
+      vi.restoreAllMocks();
+    });
+
+    it("shows the audio-first skeleton, not the generic loader, while the track loads", () => {
+      mockTrack.value = null;
+      mockTrack.gateLoading = true;
+      mockUseReview.mockReturnValue({ ...baseReviewState, loading: true });
+      renderReviewView();
+      expect(screen.getByLabelText("Loading audio-first session")).toBeInTheDocument();
+      expect(screen.queryByText("Loading review items...")).toBeNull();
+    });
+
+    it("speaks the expiry message through a host region that outlives the cue", () => {
+      vi.useFakeTimers();
+      const item = { ...baseReviewState.currentItem, id: "item-1" };
+      const state = { ...baseReviewState, currentItem: item, revealAnswer: vi.fn() };
+      state.revealAnswer.mockImplementation(() => {
+        state.step = "result";
+      });
+      mockUseReview.mockImplementation(() => ({ ...state }));
+      const { rerender } = renderReviewView();
+      act(() => vi.advanceTimersByTime(5000));
+      vi.useRealTimers();
+      rerender(
+        <MemoryRouter>
+          <ReviewView onBack={vi.fn()} />
+        </MemoryRouter>,
+      );
+      // The cue is gone at the result step; the host region still carries the message.
+      expect(screen.queryByText("Replay")).toBeNull();
+      expect(screen.getByRole("status")).toHaveTextContent(/Time's up/);
+    });
+
+    it("keeps the offline reason visible at the result step", () => {
+      vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+      mockUseReview.mockReturnValue({ ...baseReviewState, step: "result" });
+      renderReviewView();
+      expect(screen.getByText("review-card-ratings-off")).toBeInTheDocument();
+      expect(screen.getByText(/rating is turned off/i)).toBeInTheDocument();
       vi.restoreAllMocks();
     });
   });
