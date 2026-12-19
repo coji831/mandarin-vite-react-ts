@@ -23,7 +23,8 @@
  *
  * States: loading (skeleton on pinyin and gloss; glyph and TTS available at once),
  * ready, empty ("No definition yet"), error and offline (role="alert" with retry).
- * Save: default, saving, saved (role="status"), save-error and offline (role="alert").
+ * Save: default, saving, saved (role="status"), save-error, offline and
+ *   unauthorized (role="alert"; unauthorized shows the sign-in link).
  *
  * Focus (WCAG 2.4.3): the dialog takes focus on open, Escape closes, and focus
  * returns to the tapped token on close.
@@ -52,7 +53,10 @@ export function WordPopover() {
   const displayGlyph = glyph ?? "";
   const lookup = useWordLookup(displayGlyph);
   const word = lookup.data;
-  const save = useSaveWord(word?.wordId ?? null, word?.saveDimension ?? null);
+  // Save is enabled only when the lookup grants a save dimension (a signed-in learner
+  // with a track). The dimension itself is never sent: the server derives it.
+  const saveAllowed = word !== null && word.saveDimension !== null;
+  const save = useSaveWord(word?.wordId ?? null, saveAllowed);
   const tts = useAudioItemPlayback();
   const [adjustedPos, setAdjustedPos] = useState({ top: 0, left: 0 });
 
@@ -131,7 +135,7 @@ export function WordPopover() {
   const isSaving = save.state === "saving";
   const isSaved = save.state === "saved";
   const isGuest = word !== null && word.saveDimension === null;
-  const saveDisabled = word === null || word.saveDimension === null || isSaving || isSaved;
+  const saveDisabled = !saveAllowed || isSaving || isSaved;
 
   return (
     <>
@@ -271,6 +275,13 @@ export function WordPopover() {
           {save.state === "offline" && (
             <p role="alert" className="font-xs text-center m-0">
               You are offline. Save when you reconnect.
+            </p>
+          )}
+          {save.state === "unauthorized" && (
+            <p role="alert" className="font-xs text-secondary text-center m-0">
+              <TextLink asChild>
+                <Link to={login_page}>Sign in to save this word</Link>
+              </TextLink>
             </p>
           )}
         </div>

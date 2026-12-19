@@ -27,17 +27,17 @@ import { fetchRecommendations } from "../services/recommendationService";
  */
 export const RECOMMENDATION_LIMIT = 3;
 
-export type RecommendationStatus = "loading" | "populated" | "hidden";
+type RecommendationStatus = "loading" | "populated" | "hidden";
 
 /** One strip card: the recommendation joined with its passage. */
-export type RecommendationItem = {
+type RecommendationItem = {
   passageId: string;
   title: string;
   hskLevel: number;
   reason: string;
 };
 
-export type UseRecommendationsResult = {
+type UseRecommendationsResult = {
   status: RecommendationStatus;
   items: RecommendationItem[];
 };

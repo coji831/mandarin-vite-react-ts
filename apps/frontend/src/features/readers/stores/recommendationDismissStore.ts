@@ -14,12 +14,12 @@ import { createJSONStorage, persist } from "zustand/middleware";
 /** localStorage key for the dismissed passage id list. */
 export const RECOMMENDATION_DISMISS_STORAGE_KEY = "pinyinpal.reader.recommendations.dismissed";
 
-interface RecommendationDismissState {
+type RecommendationDismissState = {
   /** Passage ids the learner dismissed from the strip, in dismissal order. */
   dismissedPassageIds: string[];
   /** Remember a dismissal. Idempotent: a repeated id is stored once. */
   dismiss: (passageId: string) => void;
-}
+};
 
 export const useRecommendationDismissStore = create<RecommendationDismissState>()(
   persist(

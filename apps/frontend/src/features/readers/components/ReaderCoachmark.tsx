@@ -13,7 +13,7 @@ import { Button } from "@coji831/spine-react";
 import { useReadingStore } from "../stores";
 import "./ReaderCoachmark.css";
 
-export const COACHMARK_TEXT = "Tap any character for Pinyin & audio";
+const COACHMARK_TEXT = "Tap any character for Pinyin & audio";
 
 export function ReaderCoachmark() {
   const dismissed = useReadingStore((s) => s.coachmarkDismissed);

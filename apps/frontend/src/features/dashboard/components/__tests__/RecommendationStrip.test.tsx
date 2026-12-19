@@ -14,7 +14,7 @@ import { AuthContext, type AuthContextValue, type User } from "features/auth";
 import {
   RECOMMENDATION_DISMISS_STORAGE_KEY,
   useRecommendationDismissStore,
-} from "features/readers";
+} from "features/readers/stores";
 import { server } from "src/mocks/server";
 import { RecommendationStrip } from "../RecommendationStrip";
 

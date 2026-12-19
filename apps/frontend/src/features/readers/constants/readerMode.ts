@@ -7,11 +7,7 @@
 import type { ReaderMode } from "../types/api";
 
 /** Every mode the server may send. Used to reject unknown wire values. */
-export const READER_MODES: readonly ReaderMode[] = [
-  "pinyin_assisted",
-  "rolling_preview",
-  "clean_hanzi",
-];
+const READER_MODES: readonly ReaderMode[] = ["pinyin_assisted", "rolling_preview", "clean_hanzi"];
 
 /** Narrows an untrusted wire value to a known ReaderMode. */
 export function isReaderMode(value: unknown): value is ReaderMode {

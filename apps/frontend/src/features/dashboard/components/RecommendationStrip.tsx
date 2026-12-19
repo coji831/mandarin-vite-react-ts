@@ -20,11 +20,10 @@ import { useEffect, useMemo, useRef } from "react";
 import { Card, Skeleton } from "@coji831/spine-react";
 import { Button, PageGrid } from "shared/components";
 import { learn_readers } from "shared/constants";
-import {
-  RECOMMENDATION_LIMIT,
-  useRecommendationDismissStore,
-  useRecommendations,
-} from "features/readers";
+// Subpaths, not the readers barrel: `features/readers` re-exports ReadersPage (a
+// route page), and the dashboard must not pull the reader route into its module graph.
+import { RECOMMENDATION_LIMIT, useRecommendations } from "features/readers/hooks";
+import { useRecommendationDismissStore } from "features/readers/stores";
 import "./RecommendationStrip.css";
 
 const HEADING_ID = "recommendation-strip-title";
