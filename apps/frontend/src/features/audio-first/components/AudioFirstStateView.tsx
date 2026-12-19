@@ -25,8 +25,8 @@ export function AudioFirstStateView({ state, message, onRetry }: AudioFirstState
   if (state === "loading") {
     return (
       <div className="flex-col gap-sm w-full" aria-busy="true" aria-label={LOADING_LABEL}>
-        <Skeleton variant="card" height="120px" />
-        <Skeleton variant="card" height="56px" />
+        <Skeleton variant="card" />
+        <Skeleton variant="card" height="calc(var(--space-2xl) + var(--space-md))" />
       </div>
     );
   }
