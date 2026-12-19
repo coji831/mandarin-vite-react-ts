@@ -1,0 +1,281 @@
+/**
+ * @file apps/backend/src/modules/progression/services/__tests__/pivotStatus.test.ts
+ * @description Unit tests for the pivot status and readiness diagnostic (Epic 40 / Story 40-5).
+ * Ports are in-memory fakes. The 120-day case pins the clock with fake timers and proves
+ * that an unchanged learner keeps the same `pivoted` value on every simulated day.
+ */
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import {
+  PivotStatusService,
+  computeDependencyRatio,
+  countHomophoneClusters,
+  createPivotStatusService,
+  toPivotTrack,
+  READINESS_WINDOW_DAYS,
+  type PivotStatusPorts,
+} from "../pivotStatus.js";
+import type { SpokenMasteryRow } from "../pivotPredicate.js";
+import { GATE_THRESHOLDS } from "../../../../config/gate-thresholds.js";
+
+const MS_PER_DAY = 24 * 60 * 60 * 1000;
+
+/** A row that `isMastered` counts: a long-stability, multi-session production record. */
+const MASTERED_ROW: SpokenMasteryRow = {
+  skillDimension: "audio_spoken",
+  stabilityDays: 365,
+  productionSuccessCount: 10,
+  productionSessionCount: 10,
+};
+
+/** A row `isMastered` does not count. */
+const UNMASTERED_ROW: SpokenMasteryRow = {
+  skillDimension: "audio_spoken",
+  stabilityDays: 0,
+  productionSuccessCount: 0,
+  productionSessionCount: 0,
+};
+
+function masteredRows(count: number, extraUnmastered = 0): SpokenMasteryRow[] {
+  return [
+    ...Array.from({ length: count }, () => ({ ...MASTERED_ROW })),
+    ...Array.from({ length: extraUnmastered }, () => ({ ...UNMASTERED_ROW })),
+  ];
+}
+
+function makePorts(
+  overrides: Partial<{
+    track: "fast_casual" | "standard_hsk" | null;
+    rows: SpokenMasteryRow[];
+    revealTaps: number;
+    now: Date;
+  }> = {},
+) {
+  const ports = {
+    findTrack: vi.fn(async () => (overrides.track === undefined ? "fast_casual" : overrides.track)),
+    findSpokenRows: vi.fn(async () => overrides.rows ?? masteredRows(0)),
+    countRevealTapsSince: vi.fn(async () => overrides.revealTaps ?? 0),
+    now: vi.fn(() => overrides.now ?? new Date("2026-12-20T00:00:00Z")),
+  };
+  return { ports, service: new PivotStatusService(ports as PivotStatusPorts) };
+}
+
+describe("pivot status — the pivot flag (Epic 40 / Story 40-5 AC1)", () => {
+  it("fast_casual at the threshold is pivoted; one below is not (299/300 boundary)", async () => {
+    const threshold = GATE_THRESHOLDS.PIVOT_MASTERED_SPOKEN_MIN;
+    const below = makePorts({ rows: masteredRows(threshold - 1) }).service;
+    const at = makePorts({ rows: masteredRows(threshold) }).service;
+
+    expect(await below.isPivotReached("user-1")).toBe(false);
+    expect(await at.isPivotReached("user-1")).toBe(true);
+  });
+
+  it("only the fast_casual track can pivot, whatever the mastered count", async () => {
+    const rows = masteredRows(GATE_THRESHOLDS.PIVOT_MASTERED_SPOKEN_MIN + 50);
+
+    expect(await makePorts({ track: "standard_hsk", rows }).service.isPivotReached("u")).toBe(
+      false,
+    );
+    expect(await makePorts({ track: null, rows }).service.isPivotReached("u")).toBe(false);
+  });
+
+  it("counts only mastered audio_spoken rows (unmastered rows never count)", async () => {
+    const threshold = GATE_THRESHOLDS.PIVOT_MASTERED_SPOKEN_MIN;
+    const { service } = makePorts({ rows: masteredRows(threshold - 1, 40) });
+
+    const status = await service.getStatus("user-1");
+
+    expect(status.masteredSpoken).toBe(threshold - 1);
+    expect(status.pivoted).toBe(false);
+  });
+
+  it("a guest (no userId) is never pivoted and no port is read", async () => {
+    const { ports, service } = makePorts({ rows: masteredRows(999) });
+
+    expect(await service.isPivotReached(undefined)).toBe(false);
+    expect(await service.isPivotReached(null)).toBe(false);
+    expect(ports.findTrack).not.toHaveBeenCalled();
+    expect(ports.findSpokenRows).not.toHaveBeenCalled();
+  });
+
+  it("the guest status is the empty status with the threshold", async () => {
+    const { ports, service } = makePorts({ rows: masteredRows(999) });
+
+    await expect(service.getStatus(undefined)).resolves.toEqual({
+      pivoted: false,
+      track: null,
+      masteredSpoken: 0,
+      threshold: GATE_THRESHOLDS.PIVOT_MASTERED_SPOKEN_MIN,
+      readiness: { dependencyRatio: null, homophoneClusters: 0 },
+    });
+    expect(ports.countRevealTapsSince).not.toHaveBeenCalled();
+  });
+
+  it("the status carries the track, the mastered count and the threshold", async () => {
+    const { service } = makePorts({ rows: masteredRows(7) });
+
+    const status = await service.getStatus("user-1");
+
+    expect(status).toMatchObject({
+      pivoted: false,
+      track: "fast_casual",
+      masteredSpoken: 7,
+      threshold: GATE_THRESHOLDS.PIVOT_MASTERED_SPOKEN_MIN,
+    });
+  });
+});
+
+describe("pivot status — calendar independence (Epic 40 / Story 40-5 AC1 and Rule 7)", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("an unchanged learner keeps the same status across 120 simulated days", async () => {
+    const start = new Date("2026-01-01T00:00:00Z");
+    vi.setSystemTime(start);
+    const threshold = GATE_THRESHOLDS.PIVOT_MASTERED_SPOKEN_MIN;
+    const { service } = makePorts({ rows: masteredRows(threshold), revealTaps: 4 });
+
+    const first = await service.getStatus("user-1");
+    const pivotedDays: boolean[] = [];
+    for (let day = 1; day <= 120; day += 1) {
+      vi.setSystemTime(new Date(start.getTime() + day * MS_PER_DAY));
+      const status = await service.getStatus("user-1");
+      pivotedDays.push(status.pivoted);
+      expect(status.masteredSpoken).toBe(first.masteredSpoken);
+      expect(status.track).toBe(first.track);
+    }
+
+    expect(first.pivoted).toBe(true);
+    expect(pivotedDays.every((value) => value === first.pivoted)).toBe(true);
+  });
+
+  it("the pivot flag does not change with time alone for a learner below the threshold", async () => {
+    const start = new Date("2026-03-01T00:00:00Z");
+    vi.setSystemTime(start);
+    const { service } = makePorts({ rows: masteredRows(12) });
+
+    const before = await service.isPivotReached("user-1");
+    vi.setSystemTime(new Date(start.getTime() + 120 * MS_PER_DAY));
+    const after = await service.isPivotReached("user-1");
+
+    expect(before).toBe(false);
+    expect(after).toBe(false);
+  });
+
+  it("readiness never changes pivoted, however many reveal taps there are", async () => {
+    const threshold = GATE_THRESHOLDS.PIVOT_MASTERED_SPOKEN_MIN;
+    const low = makePorts({ rows: masteredRows(threshold), revealTaps: 0 }).service;
+    const high = makePorts({ rows: masteredRows(threshold), revealTaps: 10_000 }).service;
+
+    expect((await low.getStatus("u")).pivoted).toBe(true);
+    expect((await high.getStatus("u")).pivoted).toBe(true);
+  });
+});
+
+describe("pivot status — readiness diagnostic (Epic 40 / Story 40-5)", () => {
+  it("reads reveal taps over the trailing window measured from the injected clock", async () => {
+    const now = new Date("2026-12-20T12:00:00Z");
+    const { ports, service } = makePorts({ now, revealTaps: 3 });
+
+    await service.getStatus("user-1");
+
+    const expectedSince = new Date(now.getTime() - READINESS_WINDOW_DAYS * MS_PER_DAY);
+    expect(ports.countRevealTapsSince).toHaveBeenCalledWith("user-1", expectedSince);
+  });
+
+  it("the dependency ratio is null while the reader-token denominator is not recorded", async () => {
+    const { service } = makePorts({ revealTaps: 5 });
+
+    const status = await service.getStatus("user-1");
+
+    expect(status.readiness.dependencyRatio).toBeNull();
+  });
+
+  it("homophoneClusters is 0 while no wrong candidates are recorded", async () => {
+    const { service } = makePorts({ revealTaps: 5 });
+
+    expect((await service.getStatus("user-1")).readiness.homophoneClusters).toBe(0);
+  });
+});
+
+describe("computeDependencyRatio", () => {
+  it("is taps over tokens opened", () => {
+    expect(computeDependencyRatio(3, 6)).toBe(0.5);
+  });
+
+  it("is null, not 0, when no reader tokens were opened", () => {
+    expect(computeDependencyRatio(3, 0)).toBeNull();
+  });
+
+  it("is null when the denominator is unknown", () => {
+    expect(computeDependencyRatio(3, null)).toBeNull();
+  });
+});
+
+describe("countHomophoneClusters", () => {
+  it("counts distinct Pinyin syllables among wrong candidates", () => {
+    expect(
+      countHomophoneClusters([{ syllable: "ma" }, { syllable: "ma" }, { syllable: "ni" }]),
+    ).toBe(2);
+  });
+
+  it("is 0 for no wrong candidates", () => {
+    expect(countHomophoneClusters([])).toBe(0);
+  });
+});
+
+describe("toPivotTrack", () => {
+  it("narrows only the two closed track values", () => {
+    expect(toPivotTrack("fast_casual")).toBe("fast_casual");
+    expect(toPivotTrack("standard_hsk")).toBe("standard_hsk");
+    expect(toPivotTrack("bogus")).toBeNull();
+    expect(toPivotTrack(null)).toBeNull();
+    expect(toPivotTrack(undefined)).toBeNull();
+  });
+});
+
+describe("createPivotStatusService (repository wiring)", () => {
+  it("maps the PhaseGate track and reads reveal events by the pinyin_reveal_logged type", async () => {
+    const progressionRepository = {
+      findPhaseGateByUser: vi.fn(async () => ({ track: "fast_casual" })),
+    };
+    const readersRepository = {
+      findAudioSpokenWordEvidence: vi.fn(async () =>
+        masteredRows(GATE_THRESHOLDS.PIVOT_MASTERED_SPOKEN_MIN),
+      ),
+    };
+    const activityService = { countRevealTapsSince: vi.fn(async () => 2) };
+    const service = createPivotStatusService({
+      progressionRepository: progressionRepository as never,
+      readersRepository: readersRepository as never,
+      activityService: activityService as never,
+      now: () => new Date("2026-12-20T00:00:00Z"),
+    });
+
+    const status = await service.getStatus("user-1");
+
+    expect(progressionRepository.findPhaseGateByUser).toHaveBeenCalledWith("user-1");
+    expect(activityService.countRevealTapsSince).toHaveBeenCalledWith("user-1", expect.any(Date));
+    expect(status.track).toBe("fast_casual");
+    expect(status.pivoted).toBe(true);
+  });
+
+  it("a learner with no PhaseGate has no track and is not pivoted", async () => {
+    const service = createPivotStatusService({
+      progressionRepository: { findPhaseGateByUser: vi.fn(async () => null) } as never,
+      readersRepository: {
+        findAudioSpokenWordEvidence: vi.fn(async () => masteredRows(999)),
+      } as never,
+      activityService: { countRevealTapsSince: vi.fn(async () => 0) } as never,
+    });
+
+    const status = await service.getStatus("user-1");
+
+    expect(status.track).toBeNull();
+    expect(status.pivoted).toBe(false);
+  });
+});

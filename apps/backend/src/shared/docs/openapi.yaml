@@ -6,7 +6,7 @@ info:
     Production backend API for Mandarin vocabulary learning and AI-powered
     conversation generation. All endpoints are versioned under /api/v1.
 
-    This reference documents the full NestJS 11 route surface: 74 route paths
+    This reference documents the full NestJS 11 route surface: 75 route paths
     across the 23 backend modules (activity, ai, audio, auth, characters,
     chengyu, foundations, goal-router, grammar, health, mnemonics,
     observability, phonetic-clusters, progression, quiz, radicals, readers,
@@ -2036,6 +2036,65 @@ paths:
                     type: object
         "500":
           description: Failed to load gate status (LOAD_FAILED)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /v1/progression/pivot-status:
+    get:
+      summary: Get the Fast Casual pivot status and readiness diagnostic
+      tags:
+        - Progression
+      description: |
+        Returns whether the learner has pivoted to clean hanzi (Epic 40 / Story 40-5).
+        `pivoted` is true only for a fast_casual learner whose mastered `audio_spoken`
+        count reached `threshold` (`isMastered` through the shared predicate). It never
+        depends on elapsed time. `readiness` is a diagnostic only: it never changes
+        `pivoted`, and `dependencyRatio` is null when its denominator is unknown or zero.
+        Optional auth: a guest gets the empty status (not pivoted, no track). Read-only.
+      responses:
+        "200":
+          description: Pivot status
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - pivoted
+                  - track
+                  - masteredSpoken
+                  - threshold
+                  - readiness
+                properties:
+                  pivoted:
+                    type: boolean
+                  track:
+                    type: string
+                    nullable: true
+                    enum:
+                      - fast_casual
+                      - standard_hsk
+                  masteredSpoken:
+                    type: integer
+                    minimum: 0
+                  threshold:
+                    type: integer
+                    description: PIVOT_MASTERED_SPOKEN_MIN, clamped to [200, 300]
+                  readiness:
+                    type: object
+                    required:
+                      - dependencyRatio
+                      - homophoneClusters
+                    properties:
+                      dependencyRatio:
+                        type: number
+                        nullable: true
+                      homophoneClusters:
+                        type: integer
+                        minimum: 0
+        "500":
+          description: Failed to load pivot status (LOAD_FAILED)
           content:
             application/json:
               schema:

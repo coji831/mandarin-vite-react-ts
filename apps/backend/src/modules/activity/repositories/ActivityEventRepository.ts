@@ -68,6 +68,16 @@ export class ActivityEventRepository {
   }
 
   /**
+   * Count one learner's events of one type created at or after `since` (Epic 40 /
+   * Story 40-5 readiness read). The type is a closed-union member chosen by the caller.
+   */
+  async countSince(userId: string, type: string, since: Date): Promise<number> {
+    return prisma.activityEvent.count({
+      where: { userId, type, createdAt: { gte: since } },
+    });
+  }
+
+  /**
    * Idempotently create the monthly partition covering `monthStart` (UTC
    * year/month). Bounds are derived from integer year/month values only.
    */

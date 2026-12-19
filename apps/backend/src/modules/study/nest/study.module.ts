@@ -22,9 +22,17 @@ import { StudyQueueService } from "../services/StudyQueueService.js";
 import { GuardsModule } from "../../../nest/guards/guards.module.js";
 import { SharedModule } from "../../../nest/shared/shared.module.js";
 import { STUDY_CANDIDATE_PROVIDER, type StudyCandidateProvider } from "../types/index.js";
+import { ActivityModule } from "../../activity/nest/activity.module.js";
+import { ActivityService } from "../../activity/services/ActivityService.js";
+import { ProgressionRepository } from "../../progression/repositories/ProgressionRepository.js";
+import {
+  PivotStatusService,
+  createPivotStatusService,
+} from "../../progression/services/pivotStatus.js";
+import { ReadersRepository } from "../../readers/repositories/ReadersRepository.js";
 
 @Module({
-  imports: [GuardsModule, SharedModule],
+  imports: [GuardsModule, SharedModule, ActivityModule],
   controllers: [StudyNestController],
   providers: [
     { provide: StudyQueueRepository, useFactory: () => new StudyQueueRepository() },
@@ -40,10 +48,25 @@ import { STUDY_CANDIDATE_PROVIDER, type StudyCandidateProvider } from "../types/
       inject: [STUDY_CANDIDATE_PROVIDER],
     },
     {
+      // Epic 40 / Story 40-5: the pivot flag the queue passes to the composer. Built in place
+      // from the same repositories as the progression and readers pivot status.
+      provide: PivotStatusService,
+      useFactory: (activityService: ActivityService) =>
+        createPivotStatusService({
+          progressionRepository: new ProgressionRepository(),
+          readersRepository: new ReadersRepository(),
+          activityService,
+        }),
+      inject: [ActivityService],
+    },
+    {
       provide: StudyQueueService,
-      useFactory: (repository: StudyQueueRepository, composer: StudyQueueComposer) =>
-        new StudyQueueService(repository, composer),
-      inject: [StudyQueueRepository, StudyQueueComposer],
+      useFactory: (
+        repository: StudyQueueRepository,
+        composer: StudyQueueComposer,
+        pivotStatus: PivotStatusService,
+      ) => new StudyQueueService(repository, composer, pivotStatus),
+      inject: [StudyQueueRepository, StudyQueueComposer, PivotStatusService],
     },
   ],
   exports: [StudyQueueService],
