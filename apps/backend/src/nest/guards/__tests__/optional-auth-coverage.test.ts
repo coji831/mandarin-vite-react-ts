@@ -234,6 +234,15 @@ const OPTIONAL_AUTH_ROUTES: OptionalAuthRouteRow[] = [
       "ReadersService.lookupWord → ReadersRepository.findWordByGlyph (word table, no identity predicate); the `userId` guard skips LearnerTrackService.getTrack",
   },
   {
+    verb: "GET",
+    path: "/v1/readers/recommendations",
+    handler: "src/modules/readers/nest/readers-nest.controller.ts#getRecommendations",
+    guestBehaviour:
+      "empty `data` array (200) with no service call, so no SRS read, no passage read and no segmentation; a signed-in caller with no studied word also gets an empty list",
+    reaches:
+      "guest: none (the controller returns before ReadersService). Signed-in: ReadersService.recommendPassages → ReadersRepository.findStudiedWordRows (srsCardState, word rows for the caller only) → shared getStudiedSet; then ReadersRepository.findPassages and the passage segment cache, only when the studied set is non-empty (Epic 39 / 39-6)",
+  },
+  {
     verb: "POST",
     path: "/v1/readers/passages/:id/audio",
     handler: "src/modules/readers/nest/readers-nest.controller.ts#getPassageAudio",
@@ -344,40 +353,40 @@ const OPTIONAL_USER_ID_SIGNATURES: OptionalUserIdRow[] = [
     evidence: "if (userId) {",
   },
   {
-    declaresAt: "src/modules/readers/services/ReadersService.ts:99",
+    declaresAt: "src/modules/readers/services/ReadersService.ts:105",
     declares: "userId?: string",
     disposition:
       "guest-safe-no-user-scope:src/modules/readers/repositories/ReadersRepository.ts:28",
     evidence: "async findPassages(hskLevel?: number)",
   },
   {
-    declaresAt: "src/modules/readers/services/ReadersService.ts:117",
+    declaresAt: "src/modules/readers/services/ReadersService.ts:123",
     declares: "userId?: string",
-    disposition: "guest-safe-no-user-scope:src/modules/readers/services/ReadersService.ts:161",
+    disposition: "guest-safe-no-user-scope:src/modules/readers/services/ReadersService.ts:137",
     evidence: "const knownWordIds = userId ?",
   },
   {
     // resolveRenderState: the mastery and track reads sit after the guest guard, so an
     // absent identity never reaches the srsCardState read (Epic 39 / Story 39-2).
-    declaresAt: "src/modules/readers/services/ReadersService.ts:276",
+    declaresAt: "src/modules/readers/services/ReadersService.ts:294",
     declares: "userId?: string",
-    disposition: "guarded-unreachable:src/modules/readers/services/ReadersService.ts:278",
+    disposition: "guarded-unreachable:src/modules/readers/services/ReadersService.ts:296",
     evidence: "if (!userId) {",
   },
   {
     // buildPassageView forwards its identity to resolveRenderState only; the guard above
     // makes the identity-scoped SRS read unreachable for a guest.
-    declaresAt: "src/modules/readers/services/ReadersService.ts:310",
+    declaresAt: "src/modules/readers/services/ReadersService.ts:328",
     declares: "userId?: string",
-    disposition: "guarded-unreachable:src/modules/readers/services/ReadersService.ts:278",
+    disposition: "guarded-unreachable:src/modules/readers/services/ReadersService.ts:296",
     evidence: "if (!userId) {",
   },
   {
     // lookupWord: a guest skips the learner-track read. The only identity use is the
     // ternary on the saveDimension line, so the track service never sees an absent userId.
-    declaresAt: "src/modules/readers/services/ReadersService.ts:454",
+    declaresAt: "src/modules/readers/services/ReadersService.ts:498",
     declares: "userId?: string",
-    disposition: "guest-safe-no-user-scope:src/modules/readers/services/ReadersService.ts:460",
+    disposition: "guest-safe-no-user-scope:src/modules/readers/services/ReadersService.ts:504",
     evidence: "const saveDimension = userId",
   },
   {

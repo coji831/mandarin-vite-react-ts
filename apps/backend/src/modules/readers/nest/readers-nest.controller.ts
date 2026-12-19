@@ -12,6 +12,7 @@
  *   - `GET    /v1/readers/passages`                    → optionalAuth (F5)
  *   - `GET    /v1/readers/passages/:id`                → optionalAuth (F5)
  *   - `GET    /v1/readers/words/:glyph`                → optionalAuth (Story 39-3: saveDimension null for a guest)
+ *   - `GET    /v1/readers/recommendations`             → optionalAuth (Story 39-6: guest or no studied word → empty list)
  *   - `POST   /v1/readers/passages/:id/audio`          → optionalAuth (calibrated F5: cache-first free for guests)
  *   - `POST   /v1/readers/generate`                    → requireAuth (shared daily AI quota + 5-passage storage cap)
  *   - `GET    /v1/readers/sessions/:passageId`         → requireAuth
@@ -74,6 +75,7 @@ import type {
   PassageResponseData,
   PassageReadModel,
   PassageRecord,
+  PassageRecommendation,
   WordLookupData,
 } from "../types/readers.js";
 import type { PassageAudioResponse } from "../types/readers-audio.js";
@@ -353,6 +355,41 @@ export class ReadersNestController {
       throw new InternalServerErrorException({
         code: "INTERNAL_ERROR",
         message: "Failed to get word",
+      });
+    }
+  }
+
+  /**
+   * GET /v1/readers/recommendations
+   * Up to three passages recommended from the caller's studied words (Epic 39 /
+   * Story 39-6). Optional auth: a guest, or a signed-in caller with no studied word,
+   * gets `{ data: [] }` (200, not an error), and the service is not called. The
+   * endpoint takes NO query parameters: a client-supplied user or studied-set value is
+   * rejected with 400 and never read; the identity is the authenticated `req.userId`.
+   */
+  @Get("recommendations")
+  @UseGuards(OptionalAuthGuard)
+  async getRecommendations(@Req() req: Request): Promise<{ data: PassageRecommendation[] }> {
+    if (Object.keys(req.query ?? {}).length > 0) {
+      throw new BadRequestException({
+        code: "VALIDATION_ERROR",
+        message: "Failed to get recommendations",
+      });
+    }
+
+    const userId = req.userId;
+    if (!userId) {
+      return { data: [] };
+    }
+
+    try {
+      const data = await this.readersService.recommendPassages(userId);
+      return { data };
+    } catch (err) {
+      logger.error("Failed to get recommendations", err);
+      throw new InternalServerErrorException({
+        code: "INTERNAL_ERROR",
+        message: "Failed to get recommendations",
       });
     }
   }

@@ -98,11 +98,96 @@ describe("ReadersNestController", () => {
       removeBookmarkByPassage: vi.fn(),
       checkBookmarkByPassage: vi.fn(),
       lookupWord: vi.fn(),
+      recommendPassages: vi.fn(),
     };
     controller = new ReadersNestController(mockService);
   });
 
   // ── GET /v1/readers/passages ────────────────────────────────────────────
+
+  // ── GET /v1/readers/recommendations ─────────────────────────────────────
+
+  describe("getRecommendations (Epic 39 / Story 39-6)", () => {
+    const recommendation = { passageId: "passage-1", reason: "Uses 2 words you have studied" };
+
+    const reqFor = (query: Record<string, unknown> = {}, userId?: string): any => ({
+      query,
+      userId,
+    });
+
+    it("returns an empty list for a guest without calling the service", async () => {
+      const result = await controller.getRecommendations(reqFor());
+
+      expect(result).toEqual({ data: [] });
+      expect(mockService.recommendPassages).not.toHaveBeenCalled();
+    });
+
+    it("returns { data } for a signed-in caller, scoped to the authenticated userId", async () => {
+      mockService.recommendPassages.mockResolvedValue([recommendation]);
+
+      const result = await controller.getRecommendations(reqFor({}, "user-1"));
+
+      expect(result).toEqual({ data: [recommendation] });
+      expect(mockService.recommendPassages).toHaveBeenCalledWith("user-1");
+    });
+
+    it("returns an empty list (200, not an error) when the service finds nothing", async () => {
+      mockService.recommendPassages.mockResolvedValue([]);
+
+      await expect(controller.getRecommendations(reqFor({}, "user-1"))).resolves.toEqual({
+        data: [],
+      });
+    });
+
+    it.each([
+      ["a client-supplied userId", { userId: "user-2" }],
+      ["a client-supplied studied set", { studied: "w-ni" }],
+    ])(
+      "rejects %s with 400 VALIDATION_ERROR and never calls the service",
+      async (_label, query) => {
+        const err = await controller.getRecommendations(reqFor(query, "user-1")).then(
+          () => {
+            throw new Error("expected rejection");
+          },
+          (e: unknown) => e,
+        );
+
+        expect(err).toBeInstanceOf(BadRequestException);
+        expect((err as BadRequestException).getResponse()).toEqual({
+          code: "VALIDATION_ERROR",
+          message: "Failed to get recommendations",
+        });
+        expect(mockService.recommendPassages).not.toHaveBeenCalled();
+      },
+    );
+
+    it("maps an unexpected service failure to 500 INTERNAL_ERROR", async () => {
+      mockService.recommendPassages.mockRejectedValue(new Error("db down"));
+
+      const err = await controller.getRecommendations(reqFor({}, "user-1")).then(
+        () => {
+          throw new Error("expected rejection");
+        },
+        (e: unknown) => e,
+      );
+
+      expect(err).toBeInstanceOf(InternalServerErrorException);
+      expect((err as InternalServerErrorException).getResponse()).toEqual({
+        code: "INTERNAL_ERROR",
+        message: "Failed to get recommendations",
+      });
+    });
+
+    it("returns only passageId and reason per item (no ruby or rt markup, no passage body)", async () => {
+      mockService.recommendPassages.mockResolvedValue([recommendation]);
+
+      const result = await controller.getRecommendations(reqFor({}, "user-1"));
+      const serialized = JSON.stringify(result);
+
+      expect(Object.keys(result.data[0]).sort()).toEqual(["passageId", "reason"]);
+      expect(serialized).not.toMatch(/<ruby|<rt|"sentences"/);
+    });
+  });
 
   // ── GET /v1/readers/words/:glyph ────────────────────────────────────────
 

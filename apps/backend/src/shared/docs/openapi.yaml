@@ -6,7 +6,7 @@ info:
     Production backend API for Mandarin vocabulary learning and AI-powered
     conversation generation. All endpoints are versioned under /api/v1.
 
-    This reference documents the full NestJS 11 route surface: 70 route paths
+    This reference documents the full NestJS 11 route surface: 71 route paths
     across the 23 backend modules (activity, ai, audio, auth, characters,
     chengyu, foundations, goal-router, grammar, health, mnemonics,
     observability, phonetic-clusters, progression, quiz, radicals, readers,
@@ -4017,6 +4017,58 @@ paths:
                 $ref: "#/components/schemas/ErrorEnvelope"
         "500":
           description: Failed to get word (INTERNAL_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /v1/readers/recommendations:
+    get:
+      summary: Recommend passages from the learner's studied words
+      tags:
+        - Readers
+      description: |
+        Returns up to three passages ranked by the share of their Hanzi tokens whose
+        word is in the caller's studied set (the shared `getStudiedSet` over the
+        caller's word SRS rows; a word counts as studied when its `studyCount` is
+        above zero). Passages with no studied token are excluded. Each item carries a
+        stated `reason`. Rule and score only: no LLM ranking and no embedding. Optional
+        auth. A guest, or a signed-in learner with no studied word, gets an empty
+        `data` array (200), not an error. The identity is the authenticated caller
+        only; any query parameter, including a client-supplied user or studied-set
+        value, is rejected with 400 VALIDATION_ERROR.
+      responses:
+        "200":
+          description: Up to three recommendations, highest share first (empty when none apply)
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    type: array
+                    maxItems: 3
+                    items:
+                      type: object
+                      required:
+                        - passageId
+                        - reason
+                      properties:
+                        passageId:
+                          type: string
+                        reason:
+                          type: string
+                          example: Uses 2 words you have studied
+        "400":
+          description: Any query parameter supplied (VALIDATION_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "500":
+          description: Failed to get recommendations (INTERNAL_ERROR)
           content:
             application/json:
               schema:
