@@ -11,7 +11,7 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 
 | Area | Documented | Partial | Undocumented | Active | Total |
 | --- | --- | --- | --- | --- | --- |
-| A1 Frontend Features | 4 | 5 | 11 | 20 | 20 |
+| A1 Frontend Features | 4 | 5 | 12 | 21 | 21 |
 | A2 Frontend Pages | 23 | 0 | 0 | 23 | 25 |
 | A3 Frontend Shared | 0 | 1 | 11 | 12 | 12 |
 | A4 Backend Modules | 20 | 3 | 0 | 23 | 23 |
@@ -25,10 +25,11 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 
 <a id="a1"></a>
 
-## A1 — Frontend Features (20)  ·  score 4/20 documented · 5 partial · 11 undocumented
+## A1 — Frontend Features (21)  ·  score 4/21 documented · 5 partial · 12 undocumented
 
 | Unit | Code | Doc | Status | Debt | Gate |
 | --- | --- | --- | --- | --- | --- |
+| audio-first | ✅ | — | **undocumented** | **write features/audio-first/docs/design.md** | module-boundaries |
 | auth | ✅ | apps/frontend/src/features/auth/docs/design.md | **partial** ⚠️ review (last-verified 2026-07-20 > 6 weeks) | — | module-boundaries |
 | character-hub | ✅ | apps/frontend/src/features/character-hub/docs/design.md | **partial** ⚠️ review (last-verified 2026-07-22 > 6 weeks) | — | module-boundaries |
 | chengyu | ✅ | — | **undocumented** | **write features/chengyu/docs/design.md** | module-boundaries |
@@ -249,62 +250,63 @@ Priority: (1) shipped + `undocumented` → (2) `partial` with declared gaps → 
 
 | # | Unit | Area | Doc | Debt | Owner |
 | --- | --- | --- | --- | --- | --- |
-| 1 | chengyu | A1 | — | **write features/chengyu/docs/design.md** | — |
-| 2 | grammar | A1 | — | **write features/grammar/docs/design.md** | — |
-| 3 | lexical-hub | A1 | — | **write features/lexical-hub/docs/design.md** | — |
-| 4 | library | A1 | — | **write features/library/docs/design.md** | — |
-| 5 | phonetic-clusters | A1 | — | **write features/phonetic-clusters/docs/design.md** | — |
-| 6 | progress | A1 | — | **write features/progress/docs/design.md** | — |
-| 7 | speaking | A1 | — | **write features/speaking/docs/design.md** | — |
-| 8 | speaking-guardrail | A1 | — | **write features/speaking-guardrail/docs/design.md** | — |
-| 9 | tone-gate | A1 | — | **write features/tone-gate/docs/design.md** | — |
-| 10 | word-hub | A1 | — | **write features/word-hub/docs/design.md** | — |
-| 11 | writing-practice | A1 | — | **write features/writing-practice/docs/design.md** | — |
-| 12 | api | A3 | — | **write doc for api** | — |
-| 13 | audio | A3 | — | **write doc for audio** | — |
-| 14 | config | A3 | — | **write doc for config** | — |
-| 15 | constants | A3 | — | **write doc for constants** | — |
-| 16 | errors | A3 | — | **write doc for errors** | — |
-| 17 | hooks | A3 | — | **write doc for hooks** | — |
-| 18 | hub-entry | A3 | — | **write doc for hub-entry** | — |
-| 19 | layouts | A3 | — | **write doc for layouts** | — |
-| 20 | services | A3 | — | **write doc for services** | — |
-| 21 | store | A3 | — | **write doc for store** | — |
-| 22 | types | A3 | — | **write doc for types** | — |
-| 23 | shared-constants | A6 | — | **write packages/shared-constants/README.md** | — |
-| 24 | shared-types | A6 | — | **write packages/shared-types/README.md** | — |
-| 25 | shared-utils | A6 | — | **write packages/shared-utils/README.md** | — |
-| 26 | auth | A1 | apps/frontend/src/features/auth/docs/design.md | — | — |
-| 27 | character-hub | A1 | apps/frontend/src/features/character-hub/docs/design.md | — | — |
-| 28 | foundations | A1 | apps/frontend/src/features/foundations/docs/design.md | — | — |
-| 29 | radicals | A1 | apps/frontend/src/features/radicals/docs/design.md | — | — |
-| 30 | readers | A1 | apps/frontend/src/features/readers/docs/design.md | — | — |
-| 31 | components | A3 | apps/frontend/src/shared/components/README.md | — | — |
-| 32 | activity | A4 | apps/backend/docs/design.md | — | — |
-| 33 | speaking-guardrail | A4 | apps/backend/docs/design.md | — | — |
-| 34 | speech-scoring | A4 | apps/backend/docs/design.md | — | — |
-| 35 | characters | A7 | docs/guides/data/seed-pipeline.md | — | — |
-| 36 | pinyin | A7 | docs/guides/data/seed-pipeline.md | — | — |
-| 37 | radicals | A7 | docs/guides/data/seed-pipeline.md | — | — |
-| 38 | references | A7 | docs/guides/data/seed-pipeline.md | — | — |
-| 39 | seed | A7 | docs/guides/data/seed-pipeline.md | — | — |
-| 40 | strokes | A7 | docs/guides/data/seed-pipeline.md | — | — |
-| 41 | tones | A7 | docs/guides/data/seed-pipeline.md | — | — |
-| 42 | words | A7 | docs/guides/data/seed-pipeline.md | — | — |
-| 43 | manifest.json | A7 | docs/guides/data/seed-pipeline.md | — | — |
-| 44 | terraform/ | A8 | terraform/README.md | — | — |
-| 45 | .github/workflows/ | A8 | docs/guides/operations/infrastructure.md | — | — |
-| 46 | scripts/ | A9 | gate tables (quality-gates skills) | — | — |
-| 47 | tools/ | A9 | — | — | — |
-| 48 | conventions/api-client | A10 | docs/guides/conventions/api-client.md | — | — |
-| 49 | conventions/backend | A10 | docs/guides/conventions/backend.md | — | — |
-| 50 | conventions/data-import-scripts | A10 | docs/guides/conventions/data-import-scripts.md | — | — |
-| 51 | conventions/naming-standards | A10 | docs/guides/conventions/naming-standards.md | — | — |
-| 52 | conventions/security | A10 | docs/guides/conventions/security.md | — | — |
-| 53 | conventions/state-management | A10 | docs/guides/conventions/state-management.md | — | — |
-| 54 | dev-flow-visualization.html | A10 | docs/guides/dev-flow-visualization.html | — | — |
-| 55 | /learn | A2 | docs/guides/design/page-archetypes.md | — | — |
-| 56 | /learn/basic | A2 | — | — | — |
+| 1 | audio-first | A1 | — | **write features/audio-first/docs/design.md** | — |
+| 2 | chengyu | A1 | — | **write features/chengyu/docs/design.md** | — |
+| 3 | grammar | A1 | — | **write features/grammar/docs/design.md** | — |
+| 4 | lexical-hub | A1 | — | **write features/lexical-hub/docs/design.md** | — |
+| 5 | library | A1 | — | **write features/library/docs/design.md** | — |
+| 6 | phonetic-clusters | A1 | — | **write features/phonetic-clusters/docs/design.md** | — |
+| 7 | progress | A1 | — | **write features/progress/docs/design.md** | — |
+| 8 | speaking | A1 | — | **write features/speaking/docs/design.md** | — |
+| 9 | speaking-guardrail | A1 | — | **write features/speaking-guardrail/docs/design.md** | — |
+| 10 | tone-gate | A1 | — | **write features/tone-gate/docs/design.md** | — |
+| 11 | word-hub | A1 | — | **write features/word-hub/docs/design.md** | — |
+| 12 | writing-practice | A1 | — | **write features/writing-practice/docs/design.md** | — |
+| 13 | api | A3 | — | **write doc for api** | — |
+| 14 | audio | A3 | — | **write doc for audio** | — |
+| 15 | config | A3 | — | **write doc for config** | — |
+| 16 | constants | A3 | — | **write doc for constants** | — |
+| 17 | errors | A3 | — | **write doc for errors** | — |
+| 18 | hooks | A3 | — | **write doc for hooks** | — |
+| 19 | hub-entry | A3 | — | **write doc for hub-entry** | — |
+| 20 | layouts | A3 | — | **write doc for layouts** | — |
+| 21 | services | A3 | — | **write doc for services** | — |
+| 22 | store | A3 | — | **write doc for store** | — |
+| 23 | types | A3 | — | **write doc for types** | — |
+| 24 | shared-constants | A6 | — | **write packages/shared-constants/README.md** | — |
+| 25 | shared-types | A6 | — | **write packages/shared-types/README.md** | — |
+| 26 | shared-utils | A6 | — | **write packages/shared-utils/README.md** | — |
+| 27 | auth | A1 | apps/frontend/src/features/auth/docs/design.md | — | — |
+| 28 | character-hub | A1 | apps/frontend/src/features/character-hub/docs/design.md | — | — |
+| 29 | foundations | A1 | apps/frontend/src/features/foundations/docs/design.md | — | — |
+| 30 | radicals | A1 | apps/frontend/src/features/radicals/docs/design.md | — | — |
+| 31 | readers | A1 | apps/frontend/src/features/readers/docs/design.md | — | — |
+| 32 | components | A3 | apps/frontend/src/shared/components/README.md | — | — |
+| 33 | activity | A4 | apps/backend/docs/design.md | — | — |
+| 34 | speaking-guardrail | A4 | apps/backend/docs/design.md | — | — |
+| 35 | speech-scoring | A4 | apps/backend/docs/design.md | — | — |
+| 36 | characters | A7 | docs/guides/data/seed-pipeline.md | — | — |
+| 37 | pinyin | A7 | docs/guides/data/seed-pipeline.md | — | — |
+| 38 | radicals | A7 | docs/guides/data/seed-pipeline.md | — | — |
+| 39 | references | A7 | docs/guides/data/seed-pipeline.md | — | — |
+| 40 | seed | A7 | docs/guides/data/seed-pipeline.md | — | — |
+| 41 | strokes | A7 | docs/guides/data/seed-pipeline.md | — | — |
+| 42 | tones | A7 | docs/guides/data/seed-pipeline.md | — | — |
+| 43 | words | A7 | docs/guides/data/seed-pipeline.md | — | — |
+| 44 | manifest.json | A7 | docs/guides/data/seed-pipeline.md | — | — |
+| 45 | terraform/ | A8 | terraform/README.md | — | — |
+| 46 | .github/workflows/ | A8 | docs/guides/operations/infrastructure.md | — | — |
+| 47 | scripts/ | A9 | gate tables (quality-gates skills) | — | — |
+| 48 | tools/ | A9 | — | — | — |
+| 49 | conventions/api-client | A10 | docs/guides/conventions/api-client.md | — | — |
+| 50 | conventions/backend | A10 | docs/guides/conventions/backend.md | — | — |
+| 51 | conventions/data-import-scripts | A10 | docs/guides/conventions/data-import-scripts.md | — | — |
+| 52 | conventions/naming-standards | A10 | docs/guides/conventions/naming-standards.md | — | — |
+| 53 | conventions/security | A10 | docs/guides/conventions/security.md | — | — |
+| 54 | conventions/state-management | A10 | docs/guides/conventions/state-management.md | — | — |
+| 55 | dev-flow-visualization.html | A10 | docs/guides/dev-flow-visualization.html | — | — |
+| 56 | /learn | A2 | docs/guides/design/page-archetypes.md | — | — |
+| 57 | /learn/basic | A2 | — | — | — |
 
 ## Flags
 
@@ -324,5 +326,5 @@ Priority: (1) shipped + `undocumented` → (2) `partial` with declared gaps → 
 - ⚠️ A10 conventions/security: review (2026-06-07 > 6 weeks)
 - ⚠️ A10 conventions/state-management: review (2026-06-03 > 6 weeks)
 - ⚠️ A10 dev-flow-visualization.html: review (2026-08-18 > 6 weeks)
-- ⚠️ features/README.md declares a docs/ per-feature convention; 11 feature(s) lack docs/design.md (chengyu, grammar, lexical-hub, library, phonetic-clusters, progress, speaking, speaking-guardrail, tone-gate, word-hub, writing-practice)
+- ⚠️ features/README.md declares a docs/ per-feature convention; 12 feature(s) lack docs/design.md (audio-first, chengyu, grammar, lexical-hub, library, phonetic-clusters, progress, speaking, speaking-guardrail, tone-gate, word-hub, writing-practice)
 <!-- /coverage:generated -->

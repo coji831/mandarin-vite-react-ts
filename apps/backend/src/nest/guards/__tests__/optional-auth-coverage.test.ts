@@ -412,9 +412,9 @@ const OPTIONAL_USER_ID_SIGNATURES: OptionalUserIdRow[] = [
   {
     // Contract mirror of every `generateQuestions` strategy — cited at the one
     // dispatch site, which passes NO identity (`generateQuestions(/*userId*/)`).
-    declaresAt: "src/modules/quiz/types/quiz.ts:15",
+    declaresAt: "src/modules/quiz/types/quiz.ts:21",
     declares: "userId?: string",
-    disposition: "guest-safe-no-user-scope:src/modules/quiz/services/QuizService.ts:588",
+    disposition: "guest-safe-no-user-scope:src/modules/quiz/services/QuizService.ts:608",
     evidence: "await strategy.generateQuestions(/*userId*/);",
   },
 ];

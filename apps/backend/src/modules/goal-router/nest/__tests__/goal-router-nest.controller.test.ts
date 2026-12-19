@@ -15,6 +15,7 @@ import type { GoalAnswerValidationIssue } from "@mandarin/shared-constants";
 import { GoalRouterNestController } from "../goal-router-nest.controller.js";
 import { GoalRouterService } from "../../services/GoalRouterService.js";
 import { LoopPreviewService } from "../../services/LoopPreviewService.js";
+import { FastCasualLoopPreviewProvider } from "../../providers/FastCasualLoopPreviewProvider.js";
 import { StandardHskLoopPreviewProvider } from "../../providers/StandardHskLoopPreviewProvider.js";
 import { GoalAnswersValidationError } from "../../types/index.js";
 import { AppExceptionFilter } from "../../../../nest/exception.filter.js";
@@ -306,6 +307,7 @@ describe("POST /v1/goal-router/decisions HTTP contract (hermetic)", () => {
 describe("GET /v1/goal-router/preview HTTP contract (hermetic, Story 35-13)", () => {
   let app: INestApplication;
   const previewProvider = new StandardHskLoopPreviewProvider();
+  const fastCasualProvider = new FastCasualLoopPreviewProvider();
   const setTrack = vi.fn();
   const activityRecord = vi.fn();
   const verifyAccessToken = vi.fn();
@@ -322,7 +324,10 @@ describe("GET /v1/goal-router/preview HTTP contract (hermetic, Story 35-13)", ()
         {
           provide: LoopPreviewService,
           useFactory: () =>
-            new LoopPreviewService({ standardHsk: previewProvider, fastCasual: null }),
+            new LoopPreviewService({
+              standardHsk: previewProvider,
+              fastCasual: fastCasualProvider,
+            }),
         },
         { provide: JwtService, useValue: { verifyAccessToken } },
         RequireAuthGuard,
@@ -342,11 +347,20 @@ describe("GET /v1/goal-router/preview HTTP contract (hermetic, Story 35-13)", ()
     vi.clearAllMocks();
   });
 
-  it("is public (no auth) and returns 200 { standardHsk, fastCasual: null }", async () => {
+  it("is public (no auth) and returns 200 with both real previews and writes nothing", async () => {
     const res = await request(app.getHttpServer()).get("/v1/goal-router/preview");
 
     expect(res.status).toBe(200);
-    expect(res.body.fastCasual).toBeNull();
+    expect(res.body.fastCasual).toMatchObject({
+      track: "fast_casual",
+      title: "Fast Casual Loop",
+    });
+    expect(res.body.fastCasual.composition).toHaveLength(3);
+    expect(res.body.fastCasual.composition[2]).toEqual({
+      skillMode: "writing",
+      min: 0,
+      max: 0,
+    });
     expect(res.body.standardHsk).toMatchObject({
       track: "standard_hsk",
       title: "Standard HSK Loop",

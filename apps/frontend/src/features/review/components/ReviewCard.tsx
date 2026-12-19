@@ -31,6 +31,8 @@ type ReviewCardProps = {
   onRate: (rating: Rating) => void;
   /** Optional external audio handler — falls back to internal useAudioItemPlayback if omitted */
   onPlayAudio?: (text: string) => void;
+  /** Offline in the audio-first session: the rating controls are disabled. */
+  ratingsDisabled?: boolean;
 };
 
 function ReviewCardComponent({
@@ -44,6 +46,7 @@ function ReviewCardComponent({
   onSelectOption,
   onRate,
   onPlayAudio: externalOnPlayAudio,
+  ratingsDisabled,
 }: ReviewCardProps) {
   const { play } = useAudioItemPlayback();
   const hasUserInteracted = useRef(false);
@@ -105,6 +108,7 @@ function ReviewCardComponent({
         pinyinCorrect={pinyinCorrect}
         toneCorrect={toneCorrect}
         onRate={onRate}
+        ratingsDisabled={ratingsDisabled}
       />
     );
   }

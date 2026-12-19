@@ -20,7 +20,7 @@ PinyinPal is an interactive web application designed to help new learners master
 - **Grammar Pattern Library:** DB-driven searchable reference of 153 authored grammar patterns (148 HSK 1–2) with HSK/phase filtering, example-sentence TTS audio, and character cross-linking via the LexicalHub.
 - **Word Hub:** Word detail panel with definitions, HSK level, and measure words (量词).
 - **Lexical Hub:** Entity overlay hosting character and word detail panels, openable from anywhere.
-- **Goal Router:** three-question track-selection wizard at `/learn/goal-router` that sets the learning track and weekly study-hour target; guests save the choice on the device with a sign-in handoff; the preview step reads `GET /v1/goal-router/preview` and shows the real `standard_hsk` loop preview (the `fast_casual` slot shows an honest per-slot empty state until Epic 38).
+- **Goal Router:** three-question track-selection wizard at `/learn/goal-router` that sets the learning track and weekly study-hour target; guests save the choice on the device with a sign-in handoff; the preview step reads `GET /v1/goal-router/preview` and shows the real `standard_hsk` and `fast_casual` loop previews (a null slot shows an honest per-slot empty state).
 - **Unified Navigation & Account:** persistent collapsible sidebar Learn group, single top-bar user menu, and shareable search-param deep links.
 - **Performance-Optimized State:** Zustand stores with scoped selectors for shared UI state and feature session state (auth keeps a React Context).
 

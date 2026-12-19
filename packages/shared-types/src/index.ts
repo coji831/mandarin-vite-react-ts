@@ -722,6 +722,10 @@ export interface StudyQueueItem {
   meaning?: string | null;
   chunkFrame?: FormulaicChunkFrame;
   interleaveGroup?: string | null;
+  /** Fast Casual only (Epic 38): per-item response window in ms. */
+  responseWindowMs?: number;
+  /** Fast Casual only (Epic 38): whether the audio may be replayed. */
+  replayAllowed?: boolean;
 }
 
 export interface StudyQueueBlock {

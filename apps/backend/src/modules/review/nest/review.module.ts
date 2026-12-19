@@ -29,13 +29,16 @@ import { ActivityService } from "../../activity/index.js";
   controllers: [ReviewNestController, HandwritingNestController],
   providers: [
     { provide: ReviewRepository, useFactory: () => new ReviewRepository() },
+    { provide: HandwritingRepository, useFactory: () => new HandwritingRepository() },
     {
       provide: ReviewService,
-      useFactory: (repository: ReviewRepository, activityService: ActivityService) =>
-        new ReviewService(repository, activityService),
-      inject: [ReviewRepository, ActivityService],
+      useFactory: (
+        repository: ReviewRepository,
+        activityService: ActivityService,
+        handwritingRepository: HandwritingRepository,
+      ) => new ReviewService(repository, activityService, handwritingRepository),
+      inject: [ReviewRepository, ActivityService, HandwritingRepository],
     },
-    { provide: HandwritingRepository, useFactory: () => new HandwritingRepository() },
     {
       provide: HandwritingRatingService,
       useFactory: (reviewService: ReviewService, repository: HandwritingRepository) =>

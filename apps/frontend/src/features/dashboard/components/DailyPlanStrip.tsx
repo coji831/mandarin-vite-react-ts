@@ -10,8 +10,9 @@
  *   - Take the tone gate → `/learn/tone-gate` (`learn_tone_gate`).
  *
  * Mounted by `DashboardSections` after `ToneDemoCard` (authenticated phase 2+);
- * hidden for guests and the `fast_casual` track (the view renders nothing for
- * the `hidden` state, so the strip adds no landmark when absent).
+ * hidden for guests (the view renders nothing for the `hidden` state, so the
+ * strip adds no landmark when absent). `fast_casual` shows the audio-first mix
+ * from the server bands (Epic 38 / Story 38-8).
  */
 import { useNavigate } from "react-router-dom";
 import { learn_goal_router, learn_tone_gate, practices_review } from "shared/constants";
@@ -20,13 +21,14 @@ import { DailyPlanStripView } from "./DailyPlanStripView";
 
 export function DailyPlanStrip() {
   const navigate = useNavigate();
-  const { status, plan, degraded, errorMessage, retry } = useDailyPlan();
+  const { status, plan, degraded, errorMessage, track, retry } = useDailyPlan();
 
   return (
     <DailyPlanStripView
       state={status}
       plan={plan}
       degraded={degraded}
+      track={track}
       errorMessage={errorMessage}
       onStart={() => navigate(practices_review)}
       onChooseTrack={() => navigate(learn_goal_router)}

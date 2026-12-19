@@ -28,7 +28,7 @@ Interactive pinyin system guide with clickable initials/finals grid (21 initials
 
 ### Review
 
-SRS flip-card practice for the five `SRS_ITEM_TYPES` (`pinyin-syllable`, `tone-syllable`, `radical`, `character-radical`, `word`) — the `word` type reuses the pinyin step. Strategy-driven flow with interval-doubling spaced repetition. Supports source filtering (due, recent, all); the `ReviewPicker` lives on the `ReviewPage` overview entry only. Standard HSK surfaces show the `WRITING_SUBSET_COPY` line (entry + `ReviewComplete`).
+SRS flip-card practice for the five `SRS_ITEM_TYPES` (`pinyin-syllable`, `tone-syllable`, `radical`, `character-radical`, `word`) — the `word` type reuses the pinyin step. Strategy-driven flow with interval-doubling spaced repetition. Supports source filtering (due, recent, all); the `ReviewPicker` lives on the `ReviewPage` overview entry only. Standard HSK surfaces show the `WRITING_SUBSET_COPY` line (entry + `ReviewComplete`). On `fast_casual` the audio-first cue from `features/audio-first` (`AudioWindowCue`: replay button plus a 5 s answer-window `Chip`) renders on audio items; the review items endpoint does not send `responseWindowMs`, so the cue falls back to the shared `FAST_CASUAL_RESPONSE_WINDOW_MS`.
 
 ### Quiz
 
@@ -44,7 +44,7 @@ Character detail panel with identity card, mnemonics, radicals, readings, common
 
 ### Dashboard
 
-Learning statistics and activity overview — `DashboardWelcome` hero plus `DashboardSections` (activity overview, stats), with a `DashboardGuest` variant for logged-out visitors. `DailyPlanStrip` (mounted in `DashboardSections`, `useDailyPlan` → `GET /v1/study/queue`) shows today's banded Standard HSK plan with loading/empty/gated/error/degraded states and is hidden for guests and `fast_casual`.
+Learning statistics and activity overview — `DashboardWelcome` hero plus `DashboardSections` (activity overview, stats), with a `DashboardGuest` variant for logged-out visitors. `DailyPlanStrip` (mounted in `DashboardSections`, `useDailyPlan` → `GET /v1/study/queue`) shows today's banded plan from the server bands (Standard HSK, or the audio-first mix for `fast_casual`) with loading/empty/gated/error/degraded states and is hidden for guests.
 
 ### Lexical Hub
 
@@ -72,7 +72,7 @@ Graded readers — passage browsing/reading, reading sessions, bookmarks, and in
 
 ### Goal Router
 
-Goal-based track router wizard at `/learn/goal-router` — four steps (`Step N of 4`: objective, timeline, handwriting tolerance, preview/confirm) with an explicit "not sure" option and a certification-gated syllabus line. The shared decision matrix is display/prefill only; registered learners commit through `POST /v1/goal-router/decisions`, guests save to `localStorage` (`pinyinpal.goalRouter.v1`) with a sign-in handoff. The preview step consumes `GET /v1/goal-router/preview` (`useLoopPreviews` + `goalRouterService.fetchLoopPreviews`): the real deterministic `standard_hsk` loop card renders, and the `fast_casual` null slot shows an honest per-slot `Empty` until the Epic 38 adapter; preview issues no decision POST and no storage write. No route guard; links to `/learn/tone-gate` when the server reports the gate unpassed (link-only).
+Goal-based track router wizard at `/learn/goal-router` — four steps (`Step N of 4`: objective, timeline, handwriting tolerance, preview/confirm) with an explicit "not sure" option and a certification-gated syllabus line. The shared decision matrix is display/prefill only; registered learners commit through `POST /v1/goal-router/decisions`, guests save to `localStorage` (`pinyinpal.goalRouter.v1`) with a sign-in handoff. The preview step consumes `GET /v1/goal-router/preview` (`useLoopPreviews` + `goalRouterService.fetchLoopPreviews`): the real deterministic `standard_hsk` and `fast_casual` loop cards render, and a null slot still shows an honest per-slot `Empty`; preview issues no decision POST and no storage write. No route guard; links to `/learn/tone-gate` when the server reports the gate unpassed (link-only).
 
 ### Tone Gate
 

@@ -7,6 +7,7 @@
 import { describe, it, expect } from "vitest";
 import { STUDY_BAND_BOUNDS, STUDY_SKILL_MODES } from "@mandarin/shared-constants";
 import {
+  FAST_CASUAL_BAND_PROFILE,
   allocateBands,
   anchorTargets,
   isBandCountInBounds,
@@ -185,5 +186,32 @@ describe("AC5 — allocation is the anti-passive-grind rebalancer", () => {
     expect(allocation.counts[WR] * 100).toBeGreaterThanOrEqual(
       Math.round(STUDY_BAND_BOUNDS[WR].min * 100) * allocation.total,
     );
+  });
+});
+
+describe("allocateBands — fast_casual profile (Story 38-2)", () => {
+  it("allocates 80/20/0 and never seats writing even when writing is available", () => {
+    const allocation = allocateBands(
+      20,
+      { listening_speaking: 40, reading_recognition: 40, writing: 0 },
+      FAST_CASUAL_BAND_PROFILE,
+    );
+    expect(allocation.counts).toEqual({
+      listening_speaking: 16,
+      reading_recognition: 4,
+      writing: 0,
+    });
+    expect(allocation.degraded).toBe(false);
+  });
+
+  it("spills a short listening pool into reading, not writing", () => {
+    const allocation = allocateBands(
+      20,
+      { listening_speaking: 2, reading_recognition: 40, writing: 0 },
+      FAST_CASUAL_BAND_PROFILE,
+    );
+    expect(allocation.counts.writing).toBe(0);
+    expect(allocation.counts.listening_speaking).toBe(2);
+    expect(allocation.degraded).toBe(true);
   });
 });

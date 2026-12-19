@@ -258,6 +258,12 @@ export declare const STUDY_BAND_BOUNDS: Record<
   "listening_speaking" | "reading_recognition" | "writing",
   { readonly min: number; readonly max: number }
 >;
+// Fast Casual band contract (Epic 38 / Story 38-1)
+export declare const FAST_CASUAL_BAND_BOUNDS: Record<
+  "listening_speaking" | "reading_recognition" | "writing",
+  { readonly min: number; readonly max: number }
+>;
+export declare const FAST_CASUAL_RESPONSE_WINDOW_MS: 5000;
 
 // Learning tracks (Epic 27)
 export declare const LEARNING_TRACKS: {

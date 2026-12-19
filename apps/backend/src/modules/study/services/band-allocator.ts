@@ -21,7 +21,11 @@
  * with the out-of-bounds bands flagged `inBounds: false` instead of silently
  * violating the invariant.
  */
-import { STUDY_BAND_BOUNDS, STUDY_SKILL_MODES } from "@mandarin/shared-constants";
+import {
+  FAST_CASUAL_BAND_BOUNDS,
+  STUDY_BAND_BOUNDS,
+  STUDY_SKILL_MODES,
+} from "@mandarin/shared-constants";
 import type { StudyQueueBand, StudySkillMode } from "@mandarin/shared-types";
 
 /** Band order used for allocation, spill and block emission. */
@@ -60,6 +64,41 @@ const BAND_PERCENT_BOUNDS: Readonly<Record<StudySkillMode, { min: number; max: n
     },
   });
 
+/** Anchor weights (per-mille) and integer-percent bounds one track allocates by. */
+export interface BandProfile {
+  anchors: Readonly<Record<StudySkillMode, number>>;
+  percentBounds: Readonly<Record<StudySkillMode, { min: number; max: number }>>;
+}
+
+/** The standard_hsk profile (45 / 42.5 / 12.5). */
+export const STANDARD_BAND_PROFILE: BandProfile = Object.freeze({
+  anchors: STUDY_ANCHOR_WEIGHTS,
+  percentBounds: BAND_PERCENT_BOUNDS,
+});
+
+/** The fast_casual profile (80 / 20 / 0), bounds from `FAST_CASUAL_BAND_BOUNDS`. */
+export const FAST_CASUAL_BAND_PROFILE: BandProfile = Object.freeze({
+  anchors: Object.freeze({
+    [STUDY_SKILL_MODES.LISTENING_SPEAKING]: 800,
+    [STUDY_SKILL_MODES.READING_RECOGNITION]: 200,
+    [STUDY_SKILL_MODES.WRITING]: 0,
+  }),
+  percentBounds: Object.freeze({
+    [STUDY_SKILL_MODES.LISTENING_SPEAKING]: {
+      min: Math.round(FAST_CASUAL_BAND_BOUNDS.listening_speaking.min * 100),
+      max: Math.round(FAST_CASUAL_BAND_BOUNDS.listening_speaking.max * 100),
+    },
+    [STUDY_SKILL_MODES.READING_RECOGNITION]: {
+      min: Math.round(FAST_CASUAL_BAND_BOUNDS.reading_recognition.min * 100),
+      max: Math.round(FAST_CASUAL_BAND_BOUNDS.reading_recognition.max * 100),
+    },
+    [STUDY_SKILL_MODES.WRITING]: {
+      min: Math.round(FAST_CASUAL_BAND_BOUNDS.writing.min * 100),
+      max: Math.round(FAST_CASUAL_BAND_BOUNDS.writing.max * 100),
+    },
+  }),
+});
+
 /** Result of one integer band allocation. */
 export interface BandAllocation {
   counts: Record<StudySkillMode, number>;
@@ -74,13 +113,16 @@ export type BandAvailability = Partial<Record<StudySkillMode, number>>;
  * Integer largest-remainder allocation of `limit` seats over the midpoint
  * anchors. The returned counts always sum to `limit`.
  */
-export function anchorTargets(limit: number): Record<StudySkillMode, number> {
+export function anchorTargets(
+  limit: number,
+  profile: BandProfile = STANDARD_BAND_PROFILE,
+): Record<StudySkillMode, number> {
   const counts = {} as Record<StudySkillMode, number>;
   const remainders: Array<{ mode: StudySkillMode; remainder: number; order: number }> = [];
   let allocated = 0;
 
   STUDY_BAND_ORDER.forEach((mode, order) => {
-    const product = limit * STUDY_ANCHOR_WEIGHTS[mode];
+    const product = limit * profile.anchors[mode];
     const floor = Math.floor(product / ANCHOR_DENOMINATOR);
     counts[mode] = floor;
     allocated += floor;
@@ -98,9 +140,14 @@ export function anchorTargets(limit: number): Record<StudySkillMode, number> {
 }
 
 /** Integer bound check: `count * 100` vs the integer-percent bound times `total`. */
-export function isBandCountInBounds(mode: StudySkillMode, count: number, total: number): boolean {
+export function isBandCountInBounds(
+  mode: StudySkillMode,
+  count: number,
+  total: number,
+  profile: BandProfile = STANDARD_BAND_PROFILE,
+): boolean {
   if (total <= 0) return false;
-  const bounds = BAND_PERCENT_BOUNDS[mode];
+  const bounds = profile.percentBounds[mode];
   return count * 100 >= bounds.min * total && count * 100 <= bounds.max * total;
 }
 
@@ -109,8 +156,12 @@ export function isBandCountInBounds(mode: StudySkillMode, count: number, total: 
  * counts, spilling shortages in band order and flagging `degraded` whenever the
  * result cannot honour the band invariant.
  */
-export function allocateBands(limit: number, available: BandAvailability): BandAllocation {
-  const targets = anchorTargets(limit);
+export function allocateBands(
+  limit: number,
+  available: BandAvailability,
+  profile: BandProfile = STANDARD_BAND_PROFILE,
+): BandAllocation {
+  const targets = anchorTargets(limit, profile);
   const counts = {} as Record<StudySkillMode, number>;
   const short: Record<StudySkillMode, boolean> = {
     listening_speaking: false,
@@ -147,7 +198,7 @@ export function allocateBands(limit: number, available: BandAvailability): BandA
     const ratio = total > 0 ? count / total : 0;
     // A partial band is always reported out of bounds, even when its ratio
     // happens to land inside the bound after the spill.
-    const inBounds = !short[mode] && isBandCountInBounds(mode, count, total);
+    const inBounds = !short[mode] && isBandCountInBounds(mode, count, total, profile);
     return { skillMode: mode, count, ratio, inBounds };
   });
   const allBandsInBounds = bands.every((band) => band.inBounds);

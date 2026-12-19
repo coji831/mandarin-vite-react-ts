@@ -33,6 +33,7 @@ import {
   BadRequestException,
   Body,
   Controller,
+  ForbiddenException,
   Get,
   HttpCode,
   Inject,
@@ -44,10 +45,11 @@ import {
   UseGuards,
 } from "@nestjs/common";
 import type { Request } from "express";
-import { isSkillDimension } from "@mandarin/shared-constants";
+import { ERROR_MESSAGES, isSkillDimension } from "@mandarin/shared-constants";
 import { createLogger } from "../../../shared/utils/logger.js";
 import { ReviewService } from "../services/ReviewService.js";
 import type { RatingInput } from "../types/review.js";
+import { HandwritingSuppressedError } from "../services/handwriting-suppressed.error.js";
 import { RequireAuthGuard } from "../../../nest/guards/require-auth.guard.js";
 
 const logger = createLogger("ReviewNestController");
@@ -203,6 +205,12 @@ export class ReviewNestController {
       const result = await this.reviewService.recordRating(userId, ratingInput);
       return result;
     } catch (error) {
+      if (error instanceof HandwritingSuppressedError) {
+        throw new ForbiddenException({
+          code: "HANDWRITING_SUPPRESSED",
+          message: ERROR_MESSAGES.HANDWRITING_SUPPRESSED,
+        });
+      }
       if (
         error instanceof Error &&
         (error.message?.startsWith("itemType") || error.message?.startsWith("rating must be"))

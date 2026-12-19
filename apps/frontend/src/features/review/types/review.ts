@@ -70,6 +70,10 @@ export type ReviewItem = {
    * the write lands on the same row the read came from.
    */
   skillDimension?: SkillDimension | null;
+  /** Fast Casual only (Epic 38): answer window in ms; absent = the shared 5 s default. */
+  responseWindowMs?: number;
+  /** Fast Casual only (Epic 38): whether the prompt audio may be replayed. */
+  replayAllowed?: boolean;
 };
 
 /** Result of recording a rating */

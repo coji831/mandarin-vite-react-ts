@@ -330,7 +330,7 @@ describe("GoalRouterWizard — step 4 summary and honest preview", () => {
     removeItem.mockRestore();
   });
 
-  it("renders both loop cards when the preview endpoint returns both providers (fixture provider proof)", async () => {
+  it("renders both loop cards when the preview endpoint returns both real providers (Story 38-5 mirror of the backend adapters)", async () => {
     const user = userEvent.setup();
     let posts = 0;
     server.use(
@@ -360,6 +360,8 @@ describe("GoalRouterWizard — step 4 summary and honest preview", () => {
         "listitem",
       ),
     ).toHaveLength(4);
+    expect(screen.getByText("Listening & speaking 75–85%")).toBeInTheDocument();
+    expect(screen.getByText("Reading & recognition 15–25%")).toBeInTheDocument();
     expect(screen.getAllByText("Fast Casual")).toHaveLength(2);
     expect(screen.getByRole("button", { name: "Start Fast Casual" })).toBeInTheDocument();
     expect(posts).toBe(0);
