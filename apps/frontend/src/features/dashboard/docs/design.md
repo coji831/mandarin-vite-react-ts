@@ -15,7 +15,7 @@ provenance: source: Vercel precision-minimal — why: airy whitespace, strong ty
 
 - **Guest (`DashboardGuest`):** header "Welcome to PinyinPal!" ("Start learning Mandarin — no account needed") with the one primary "Start the Blueprint ▸" → foundations; `ToneDemoCard` ("Hear your tone"; ghost "Practise the four tones" → the four-tones reference step); ghost "Create an account to keep your progress" → register. No daily-plan strip.
 - **Authed phase 1 (`DashboardWelcome`):** header "Welcome to PinyinPal!" + streak → primary "Start with Pinyin Basics ▸" → foundations; `ToneDemoCard`; dashed panel "The Blueprint is seven steps" (honest empty state). No daily-plan strip.
-- **Authed phase 2+ (`DashboardSections`):** `PageHeader` (eyebrow = phase title, title "Welcome back", streak description) → primary "Continue: {next step} ▸" → foundations; `ToneDemoCard`; `DailyPlanStrip` (hidden for guests; `fast_casual` shows the audio-first mix from the server bands); resume section "Pick up where you left off" (latest activity row, or honest empty text). No destination tile grid — the rail carries every Learn surface.
+- **Authed phase 2+ (`DashboardSections`):** `PageHeader` (eyebrow = phase title, title "Welcome back", streak description) → primary "Continue: {next step} ▸" → foundations; "Next to read" strip (`RecommendationStrip`, Epic 39 / Story 39-7; hidden when empty, on error, or dismissed away); `ToneDemoCard`; `DailyPlanStrip` (hidden for guests; `fast_casual` shows the audio-first mix from the server bands); resume section "Pick up where you left off" (latest activity row, or honest empty text). No destination tile grid — the rail carries every Learn surface.
 - **Edge (phase 4):** same `DashboardSections` shape with the phase-4 title ("Advanced Fluidity") and next step ("chengyu practice"); a phase outside 1–4 falls back to "Self-Directed Study".
 
 ## 2. Preview/reward split
@@ -130,10 +130,12 @@ DashboardPage            — Route container (`pages/dashboard/DashboardPage.tsx
   │     └── ghost "Create an account to keep your progress"
   ├── DashboardWelcome   — Phase 1 welcome (dashed empty-state focal card)
   │     ├── PageHeader + primary "Start with Pinyin Basics"
+  │     ├── RecommendationStrip — "Next to read" (authed; hidden when there is nothing to suggest)
   │     ├── ToneDemoCard
   │     └── Box variant="dashed" ("The Blueprint is seven steps")
   └── DashboardSections  — Authed (phase 2+, overview rhythm via PageStack)
         ├── PageHeader       — eyebrow (phase), title ("Welcome back"), streak, ONE primary CTA
+        ├── RecommendationStrip — "Next to read" (Epic 39 / Story 39-7; authed only, never on the reader route)
         ├── ToneDemoCard     — BM-2 wedge ("Hear your tone")
         ├── DailyPlanStrip   — Epic 35 Story 35-8 daily-plan strip (hidden for guests; fast_casual audio-first mix, Epic 38 Story 38-8)
         │     └── DailyPlanStripView — props-based presentational shell (Box card,
@@ -159,9 +161,31 @@ DashboardPage            — Route container (`pages/dashboard/DashboardPage.tsx
 - **a11y:** section labelled by the `h2`; band percentages are text; loading sets `aria-busy`;
   states use text + icon, never colour alone; `hidden` renders nothing (no DOM when absent).
 
+## Next to read strip (Epic 39 / Story 39-7, A32)
+
+- **Section:** `<section aria-labelledby="recommendation-strip-title">` with `h2` "Next to read"
+  and a `PageGrid` card home (`columns={3}`, the card gutter token).
+- **Card:** spine `Card` with `href` to `/learn/readers/:passageId` (the card's anchor is the
+  title link), `supportingText` = the server reason, `badge` = "HSK n". Spine `Card` has no actions
+  slot, so the dismiss control is a shared `Button` ghost composed beside the card in the same cell,
+  labelled "Dismiss {title}".
+- **States:** `loading` (three spine `Skeleton` cards, `aria-busy`), `populated`, `hidden`
+  (guest, empty, or any failure: nothing renders, no empty or error copy). After every card is
+  dismissed the heading remains as the focus target, with no cards under it.
+- **Dismissal:** `useRecommendationDismissStore` (`features/readers/stores/recommendationDismissStore.ts`),
+  a dedicated persisted store under `localStorage` key `pinyinpal.reader.recommendations.dismissed`.
+  Focus after a dismissal goes to the card that takes its slot, else the previous card, else the heading.
+- **Reader route:** not rendered there (A32). Guard test: `features/readers/components/__tests__/ReaderRouteNoStrip.test.tsx`.
+
 ## State & Data Flow
 
-No feature stores (no Zustand/Context here). `DashboardPage` reads auth via `useAuth()`
+Feature stores: none on the page. The strip owns a dedicated persisted dismissal store (see above).
+`RecommendationStrip` reads `useRecommendations()` (`features/readers/hooks/useRecommendations.ts`),
+which calls `fetchRecommendations()` (`GET /v1/readers/recommendations`, at most three `{ passageId, reason }`)
+and `fetchPassages()` (`GET /v1/readers/passages`) to join each id with its title and HSK level.
+An id missing from the passage list is dropped; a failure of either request hides the section.
+
+No feature stores (no Zustand/Context here) for the rest of the dashboard. `DashboardPage` reads auth via `useAuth()`
 (`features/auth`) and phase via the shared `usePhaseGate` hook (`shared/hooks/usePhaseGate.ts`)
 → `fetchPhaseGate` (`shared/services/phaseGateService.ts`) → `GET /v1/progression/phase-gate`
 (`ROUTE_PATTERNS.progressionPhaseGate`); page-level local `useState` only (`streakDays`,
@@ -190,6 +214,8 @@ features/dashboard/
 │   ├── DashboardWelcome.tsx     — Phase 1 welcome (dashed focal card)
 │   ├── DashboardGuest.tsx       — Guest landing (BM-2 wedge + register ghost)
 │   ├── DashboardSections.tsx    — Phase 2+ (header, wedge, daily-plan strip, resume row)
+│   ├── RecommendationStrip.tsx  — "Next to read" strip (Epic 39 / Story 39-7; spine Card + dismiss)
+│   ├── RecommendationStrip.css  — heading focus ring
 │   ├── DailyPlanStrip.tsx       — daily-plan container (useDailyPlan + navigation)
 │   ├── DailyPlanStripView.tsx   — props-based state surface (no hooks/services)
 │   ├── DailyPlanStrip.stories.tsx — props-based states: default/loading/empty/gated/error/degraded

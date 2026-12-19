@@ -34,7 +34,15 @@ export type {
 export { ReadersPage } from "../../pages/learn/readers/ReadersPage";
 
 // Hooks
-export { usePassages, usePassageDetail, useGeneratePassage, useAutoSaveProgress } from "./hooks";
+export {
+  usePassages,
+  usePassageDetail,
+  useGeneratePassage,
+  useAutoSaveProgress,
+  useRecommendations,
+  RECOMMENDATION_LIMIT,
+} from "./hooks";
+export type { RecommendationItem, RecommendationStatus } from "./hooks";
 
 // Audio (Phase 0: readers-owned passage resolver — shared/audio stays feature-free)
 export * from "./audio";
@@ -44,7 +52,11 @@ export { PLAYBACK_SPEEDS } from "./constants";
 export type { PlaybackSpeed } from "./constants";
 
 // Stores
-export { useReadingStore } from "./stores";
+export {
+  useReadingStore,
+  useRecommendationDismissStore,
+  RECOMMENDATION_DISMISS_STORAGE_KEY,
+} from "./stores";
 export type { ReadersMode } from "./stores";
 
 // Services
@@ -55,6 +67,8 @@ export {
   fetchPassageAudio,
 } from "./services/passageService";
 export { readingProgressService } from "./services/readingProgressService";
+export { fetchRecommendations } from "./services/recommendationService";
+export type { ReaderRecommendation } from "./types/api";
 
 // Types
 export type { SentenceData } from "./components";
