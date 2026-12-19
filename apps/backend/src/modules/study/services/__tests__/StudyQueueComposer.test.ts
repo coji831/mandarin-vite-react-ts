@@ -640,6 +640,40 @@ describe("StudyQueueComposer — fast_casual (Story 38-2)", () => {
     expect(items.some((item) => item.skillMode === WR)).toBe(false);
   });
 
+  it("gives listening items a 5000 ms response window and replay; reading items none", async () => {
+    const composer = new StudyQueueComposer(makeProvider(makePools(30, 30, 0)).provider);
+
+    const response = await composer.compose(FAST_CASUAL_REQUEST);
+
+    const listening = response.blocks.find((block) => block.skillMode === LS)?.items ?? [];
+    const reading = response.blocks.find((block) => block.skillMode === RR)?.items ?? [];
+    expect(listening.length).toBeGreaterThan(0);
+    for (const item of listening) {
+      expect(item.responseWindowMs).toBe(5000);
+      expect(item.replayAllowed).toBe(true);
+    }
+    for (const item of reading) {
+      expect(item).not.toHaveProperty("responseWindowMs");
+      expect(item).not.toHaveProperty("replayAllowed");
+    }
+  });
+
+  it("leaves standard_hsk items without the audio-first fields", async () => {
+    const composer = new StudyQueueComposer(makeProvider(makePools(30, 30, 30)).provider);
+
+    const response = await composer.compose({
+      ...FAST_CASUAL_REQUEST,
+      track: LEARNING_TRACKS.STANDARD_HSK,
+    });
+
+    const items = response.blocks.flatMap((block) => block.items);
+    expect(items.length).toBeGreaterThan(0);
+    for (const item of items) {
+      expect(item).not.toHaveProperty("responseWindowMs");
+      expect(item).not.toHaveProperty("replayAllowed");
+    }
+  });
+
   it("never emits grammar items even when the pool carries them", async () => {
     const pools = makePools(30, 30, 0);
     pools.reading_recognition = [
