@@ -51,41 +51,4 @@ Notes that cost a run when missed:
 | 19 | Content seed validation | `npm run validate:radical-content; npm run validate:grammar-content; npm run validate:chengyu-content` | `content/**` | records validated from `content/radicals/radicals.json` and `content/seed/phase2/{grammar-patterns,chengyu}.json` |
 | 20 | Custom-property closure | `npm run check:closure` | `apps/frontend/src` + the two stylesheets `src/main.tsx` imports | `var(--name)` references resolved against a declared name, where "declared" includes the names the installed spine packages ship (resolved through their `exports`, exactly as the bundler does) — so a legitimate `--sp-*` read closes while a typo in that namespace still fails |
 
-Notes that cost a run when missed:
-
-- **Gate 9 (Design audit) is parked, 2026-12-13.** It reads `SPINE_ROOT` (default
-  `C:/CodeProjects/Personal/spine`), so it ran only on a machine with a spine checkout;
-  `spine-foundation.yml` is dispatch-only for it. Its foundation subset exits 0 (`page-anatomy findings:
-  0 of 665 total`, measured 2026-11-01 and 2026-12-13); the unfiltered `--full` run is a
-  pinned-baseline measurement, not a gate (`269 error(s), 396 warning(s)`).
-- **`check:reflow` was deleted, 2026-12-13.** Its selector read a `story` field `.github/page-inventory.json`
-  never carried, so it measured 0 of 0. The WCAG 1.4.10 requirement stays in
-  `docs/guides/design/page-archetypes.md`; reviving it needs a served measurement source, not a ledger edit.
-- **One script is deliberately NOT a gate.** `check:token-values` needs `--before <rev>`: it proves a
-  migration moved a name without moving its value, which is one change's question, not every close. Run
-  it in that change. `check:gate-liveness` is an on-demand audit, not a gate — run it after adding a
-  check script.
-- **`check:load` is the one gate that also runs when you change a rule file, not code.** It fails when the
-  always-on layer or any representative path exceeds its ceiling in `.github/agent-surface.json`, and it
-  prints the full table either way. A new rule with a broad `paths` glob is a finding on the next run.
-  The ceilings are a ratchet: lower one in the commit that earns it, never raise one to make room.
-- **`check:system-map` is known-red on the epic-status work (owner decision, 2026-12-13):** it reports
-  `docs/README.md` and `docs/coverage.md` stale, and emitting adds 155 status flips with no drift from code
-  or docs. Emit-and-diff tells stale status from drift; the fix belongs in the epic records, not here.
-- **Which gates run automatically is a decision (owner, 2026-12-13).** `ci.yml` runs gates 1, 2, 4, 6, 10
-  and 21 only. The rest are dispatch-only (`design-gates`, `rule-budget`, `storybook-checks`,
-  `frontend-audit`) or run by hand (`closure`, `solar-parity`, `spine-parity`, `doc-links`, the content
-  validators). Run the ones your change touches; do not wire them all into CI.
-- **`check:doc-links` is a ratchet, not a chase to zero.** Debt is pinned by identity (`file` + `target`) in
-  `.github/doc-links-baseline.json`. A break not in the baseline is red and named on its own; a pinned entry
-  that no longer breaks is red and asks you to lower it. Re-pin deliberately with
-  `npm run check:doc-links -- --print-baseline` and review the diff — never just to get green.
-- **`check:solar-parity` is driven by the gate tables above, not by a list of its own.** It reads every
-  `npm run` in a numbered row and fails when the script does not exist, when no command in
-  `.solar/commands.json` runs it, or when a solar command names a script nobody has. Adding a gate here
-  and forgetting the solar command is exactly the failure it catches, so it runs after every table edit.
-- **The Tier-2 commands share a fast path: `npm run gates -- <gate> ...`.** It runs each `node <file>` script
-  as that process and the rest through `npm run`, under one npm invocation, printing each gate's exit code
-  and duration. Measured 2026-11-01: the wrapper is ~540 ms per call, so the 13 cheap commands take **16.2 s
-  one by one against 9.3 s**, gates unchanged. `npm run gates:changed` narrows the set first. Optimization,
-  **never a substitute**: a close still runs them all.
+Notes that cost a run when missed: read `references/tier2-notes.md` before running Tier 2 or when a Tier 2 gate is red (gate 9 parked, `check:reflow` deleted, `check:doc-links` ratchet, the fast paths).
