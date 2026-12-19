@@ -139,13 +139,34 @@ export function makeNoTrackPlan(): StudyQueueResponse {
   };
 }
 
-/** `fast_casual` response (empty blocks; mapped to hidden). */
-export function makeFastCasualPlan(): StudyQueueResponse {
+/**
+ * `fast_casual` response (Epic 38): server bands 80 / 20 with no writing band
+ * and no writing block. `withZeroWriting` adds the explicit 0% writing band.
+ */
+export function makeFastCasualPlan(
+  options: { withZeroWriting?: boolean } = {},
+): StudyQueueResponse {
+  const bands = [
+    band("listening_speaking", 16, 0.8, true),
+    band("reading_recognition", 4, 0.2, true),
+  ];
+  if (options.withZeroWriting) bands.push(band("writing", 0, 0, true));
   return {
     activeTrack: "fast_casual",
     skillWeights: SKILL_WEIGHTS,
-    bands: [],
-    blocks: [],
+    bands,
+    blocks: [
+      {
+        skillMode: "listening_speaking",
+        lane: "review",
+        items: makeItems("listening_speaking", 16),
+      },
+      {
+        skillMode: "reading_recognition",
+        lane: "review",
+        items: makeItems("reading_recognition", 4),
+      },
+    ],
     degraded: false,
   };
 }

@@ -11,7 +11,7 @@
  * `StudyQueueResponse`), no gradient/glass/glow/emoji, all actions
  * secondary/ghost so the `PageHeader` keeps the page's single primary CTA.
  */
-import type { StudyQueueResponse } from "@mandarin/shared-types";
+import type { LearningTrack, StudyQueueResponse } from "@mandarin/shared-types";
 import { Alert, Badge, Box, Chip, Empty, Skeleton } from "@coji831/spine-react";
 import { Button, Icon } from "shared/components";
 import {
@@ -20,6 +20,8 @@ import {
   CHOOSE_TRACK_TITLE,
   DAILY_PLAN_TITLE,
   DAILY_PLAN_TRACK_LABEL,
+  FAST_CASUAL_PLAN_TITLE,
+  FAST_CASUAL_TRACK_LABEL,
   ERROR_FALLBACK,
   ERROR_TITLE,
   GATED_DESCRIPTION,
@@ -32,10 +34,12 @@ import type { DailyPlanState } from "../types";
 import { bandChipLabel, degradedBandNote, itemCountLabel, totalPlanItems } from "../utils";
 
 export type DailyPlanStripViewProps = {
-  /** Closed strip state; `hidden` renders nothing (guest / `fast_casual`). */
+  /** Closed strip state; `hidden` renders nothing (guest). */
   state: DailyPlanState;
   /** The server queue — required for `populated`, optional otherwise. */
   plan?: StudyQueueResponse | null;
+  /** Learner track (selects heading/badge copy); the plan's `activeTrack` wins. */
+  track?: LearningTrack | null;
   /** Server `degraded` flag (defaults to `plan.degraded`). */
   degraded?: boolean;
   /** Error detail for the error state (falls back to a stable sentence). */
@@ -54,6 +58,7 @@ export function DailyPlanStripView({
   state,
   plan,
   degraded,
+  track,
   errorMessage,
   onStart,
   onChooseTrack,
@@ -64,6 +69,7 @@ export function DailyPlanStripView({
 
   const isLoading = state === "loading";
   const isPopulated = state === "populated" && plan != null;
+  const isFastCasual = (plan?.activeTrack ?? track) === "fast_casual";
   const isDegraded = degraded ?? plan?.degraded === true;
 
   return (
@@ -77,9 +83,11 @@ export function DailyPlanStripView({
     >
       <Box className="flex items-center gap-xs flex-wrap">
         <h2 id="daily-plan-title" className="font-lg fw-600 text-primary m-0">
-          {DAILY_PLAN_TITLE}
+          {isFastCasual ? FAST_CASUAL_PLAN_TITLE : DAILY_PLAN_TITLE}
         </h2>
-        <Badge variant="primary">{DAILY_PLAN_TRACK_LABEL}</Badge>
+        <Badge variant="primary">
+          {isFastCasual ? FAST_CASUAL_TRACK_LABEL : DAILY_PLAN_TRACK_LABEL}
+        </Badge>
         {isPopulated ? (
           <Chip variant="surface" size="sm" label={itemCountLabel(totalPlanItems(plan))} />
         ) : null}

@@ -4,7 +4,7 @@
  * The story renders the presentational `DailyPlanStripView` with literal props:
  * no hooks, no services, no router, no API. States follow the design note
  * Surface 1 vocabulary: default (populated), loading, empty (no track), gated,
- * error and edge (degraded band shortfall). `hidden` renders nothing and is
+ * error and edge (degraded band shortfall). `hidden` (guest) renders nothing and is
  * covered by the RTL suite instead of a story.
  */
 import type { Meta, StoryObj } from "@storybook/react-vite";
@@ -84,6 +84,29 @@ const DEGRADED_PLAN: StudyQueueResponse = {
   degraded: true,
 };
 
+/** fast_casual audio-first mix: server bands 80/20, no writing band (Epic 38). */
+const FAST_CASUAL_PLAN: StudyQueueResponse = {
+  activeTrack: "fast_casual",
+  skillWeights: STANDARD_PLAN.skillWeights,
+  bands: [
+    { skillMode: "listening_speaking", count: 16, ratio: 0.8, inBounds: true },
+    { skillMode: "reading_recognition", count: 4, ratio: 0.2, inBounds: true },
+  ],
+  blocks: [
+    {
+      skillMode: "listening_speaking",
+      lane: "review",
+      items: makeItems("listening_speaking", 16),
+    },
+    {
+      skillMode: "reading_recognition",
+      lane: "review",
+      items: makeItems("reading_recognition", 4),
+    },
+  ],
+  degraded: false,
+};
+
 const noop = () => {};
 
 const meta: Meta<DailyPlanStripViewProps> = {
@@ -145,5 +168,14 @@ export const Degraded: Story = {
     state: "populated",
     plan: DEGRADED_PLAN,
     degraded: true,
+  },
+};
+
+export const FastCasual: Story = {
+  name: "Fast casual — audio-first mix",
+  args: {
+    state: "populated",
+    plan: FAST_CASUAL_PLAN,
+    degraded: false,
   },
 };

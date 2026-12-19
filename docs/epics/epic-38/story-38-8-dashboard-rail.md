@@ -1,13 +1,13 @@
 ---
 purpose: "Story 38-8 — Dashboard audio-first rail"
-status: planned
+status: completed
 last-verified: 2026-12-19
 type: story
 ---
 
 # Story 38-8: Dashboard audio-first rail
 
-**Status:** planned
+**Status:** completed
 
 ## Requirement
 
@@ -17,8 +17,8 @@ type: story
 
 ### Acceptance criteria
 
-- [ ] `DailyPlanStripView` renders for `fast_casual` from the server bands only. _Verify: component test._
-- [ ] Guest and null track still hide it. _Verify: test._
+- [x] `DailyPlanStripView` renders for `fast_casual` from the server bands only. _Verify: component test._
+- [x] Guest and null track still hide it. _Verify: test._
 
 ### Rules
 
@@ -28,9 +28,10 @@ type: story
 
 | Command        | Result |
 | -------------- | ------ |
-| `npm run test` | —      |
+| `npm run test` | pass   |
 
 ## Status
 
-- Commits: —
-- Not done / limitations: —
+- Commits: derived by `npm run epic:close`
+- Landed: `useDailyPlan` no longer hides `fast_casual`; the rail renders server bands with an audio-first heading and badge; guests stay hidden; a new `FastCasual` story.
+- Not done / limitations: none

@@ -4,7 +4,7 @@
  * daily-plan state machine — loading → populated / no-track / gated / hidden /
  * error + retry — with MSW-mocked HTTP and the `degraded` flag exposed.
  *
- * `hidden` covers both the guest lane and the `fast_casual` track (phase gate
+ * `hidden` covers the guest lane (phase gate
  * or server `activeTrack`), and asserts that no queue request is issued when
  * the track is already known to be `fast_casual`.
  */
@@ -120,32 +120,29 @@ describe("useDailyPlan", () => {
     expect(result.current.plan).toBeNull();
   });
 
-  it("hides for a fast_casual phase gate without requesting the queue", async () => {
-    let queueCalls = 0;
+  it("populates for a fast_casual phase gate from the server bands", async () => {
     server.use(
       http.get(PHASE_GATE_URL, () => HttpResponse.json(makePhaseGate({ track: "fast_casual" }))),
-      http.get(STUDY_QUEUE_URL, () => {
-        queueCalls += 1;
-        return HttpResponse.json(makeStandardPlan());
-      }),
+      http.get(STUDY_QUEUE_URL, () => HttpResponse.json(makeFastCasualPlan())),
     );
 
     const { result } = renderHook(() => useDailyPlan(), {
       wrapper: wrapperFor(USER_AUTH),
     });
 
-    await waitFor(() => expect(result.current.status).toBe("hidden"));
-    expect(queueCalls).toBe(0);
+    await waitFor(() => expect(result.current.status).toBe("populated"));
+    expect(result.current.track).toBe("fast_casual");
+    expect(result.current.plan?.bands.map((b) => b.ratio)).toEqual([0.8, 0.2]);
   });
 
-  it("hides when the server answers activeTrack: fast_casual", async () => {
+  it("populates when the server answers activeTrack: fast_casual", async () => {
     server.use(http.get(STUDY_QUEUE_URL, () => HttpResponse.json(makeFastCasualPlan())));
 
     const { result } = renderHook(() => useDailyPlan(), {
       wrapper: wrapperFor(USER_AUTH),
     });
 
-    await waitFor(() => expect(result.current.status).toBe("hidden"));
+    await waitFor(() => expect(result.current.status).toBe("populated"));
   });
 
   it("hides for guests without requesting the queue", async () => {

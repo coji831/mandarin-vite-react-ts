@@ -12,6 +12,10 @@ export const DAILY_PLAN_TITLE = "Today's standard plan";
 /** Track badge label (Standard HSK track). */
 export const DAILY_PLAN_TRACK_LABEL = "Standard HSK";
 
+/** Fast casual (audio-first) heading and badge — Epic 38 / Story 38-8. */
+export const FAST_CASUAL_PLAN_TITLE = "Today's audio-first plan";
+export const FAST_CASUAL_TRACK_LABEL = "Fast casual";
+
 /** Display label for each closed study band. */
 export const SKILL_MODE_LABELS: Record<StudySkillMode, string> = {
   listening_speaking: "Listening & speaking",
