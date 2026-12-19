@@ -69,6 +69,7 @@ describe("ReadersNestController", () => {
   };
 
   const mockPassageResult = {
+    mode: "pinyin_assisted" as const,
     passage: mockPassage,
     segments: [{ text: "你好", wordId: "w1", start: 0, end: 2 }],
     hskProfile: { distribution: { 2: 1 }, unknownRatio: 0, knownWordRatio: 1, totalWords: 1 },
@@ -187,6 +188,47 @@ describe("ReadersNestController", () => {
       await expect(
         controller.getPassage({ params: { id: "passage-1" } } as any),
       ).rejects.toBeInstanceOf(InternalServerErrorException);
+    });
+
+    it("passes the server-derived mode through to the response (never client-supplied)", async () => {
+      mockService.getPassage.mockResolvedValue({ ...mockPassageResult, mode: "rolling_preview" });
+
+      const result = await controller.getPassage({
+        params: { id: "passage-1" },
+        query: {},
+        userId: "user-1",
+      } as any);
+
+      expect(result.data.mode).toBe("rolling_preview");
+    });
+
+    it("rejects a client-supplied mode query parameter with 400 and never calls the service", async () => {
+      await expect(
+        controller.getPassage({
+          params: { id: "passage-1" },
+          query: { mode: "clean_hanzi" },
+          userId: "user-1",
+        } as any),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      expect(mockService.getPassage).not.toHaveBeenCalled();
+    });
+
+    it("rejects any unknown query parameter with 400", async () => {
+      await expect(
+        controller.getPassage({
+          params: { id: "passage-1" },
+          query: { track: "standard_hsk" },
+        } as any),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      expect(mockService.getPassage).not.toHaveBeenCalled();
+    });
+
+    it("accepts a request with no query parameters", async () => {
+      mockService.getPassage.mockResolvedValue(mockPassageResult);
+
+      await expect(
+        controller.getPassage({ params: { id: "passage-1" }, query: {} } as any),
+      ).resolves.toMatchObject({ data: { mode: "pinyin_assisted" } });
     });
   });
 

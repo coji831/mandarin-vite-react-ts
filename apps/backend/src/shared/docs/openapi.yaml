@@ -3830,7 +3830,10 @@ paths:
         - Readers
       description: |
         Gets a single passage with segmented result and HSK profile. Optional
-        auth — a guest reads without a userId (no per-word known status).
+        auth — a guest reads without a userId (no per-word known status). The
+        render `mode` (`pinyin_assisted`, `rolling_preview`, `clean_hanzi`) is
+        decided server-side and is not a request parameter: any query parameter
+        is rejected with 400 VALIDATION_ERROR.
       parameters:
         - name: id
           in: path
@@ -3840,7 +3843,7 @@ paths:
           description: Passage ID
       responses:
         "200":
-          description: Passage with segments and HSK profile
+          description: Passage with segments, HSK profile, render mode and per-token pill eligibility
           content:
             application/json:
               schema:
@@ -3849,14 +3852,21 @@ paths:
                   data:
                     type: object
                     properties:
+                      mode:
+                        type: string
+                        enum: [pinyin_assisted, rolling_preview, clean_hanzi]
                       sentences:
                         type: array
+                        description: |
+                          Each sentence omits `pinyin` in `clean_hanzi`. Each word carries
+                          `pillEligible` (true only in `rolling_preview` on an audio_spoken-mastered word)
+                          and `pillRank` (pill order; anchors first; null when not eligible).
                       segments:
                         type: array
                       hskProfile:
                         type: object
         "400":
-          description: Missing passage ID (VALIDATION_ERROR)
+          description: Missing passage ID, or any query parameter supplied (VALIDATION_ERROR)
           content:
             application/json:
               schema:

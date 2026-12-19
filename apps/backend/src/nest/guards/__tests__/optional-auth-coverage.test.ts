@@ -220,9 +220,9 @@ const OPTIONAL_AUTH_ROUTES: OptionalAuthRouteRow[] = [
     path: "/v1/readers/passages/:id",
     handler: "src/modules/readers/nest/readers-nest.controller.ts#getPassage",
     guestBehaviour:
-      "passage + segments + HSK profile; `knownWordIds === undefined` (no per-word known status)",
+      "passage + segments + HSK profile; `knownWordIds === undefined` (no per-word known status); `mode` is `pinyin_assisted` with `pillEligible: false` on every token and no SRS or track read (Epic 39 / 39-2)",
     reaches:
-      "ReadersService.getPassage → ReadersRepository.findPassageById + incrementAccessCount; computeKnownWordIds skipped",
+      "ReadersService.getPassage → ReadersRepository.findPassageById + incrementAccessCount; computeKnownWordIds skipped; buildPassageView → resolveRenderState returns at its `if (!userId)` guard before LearnerTrackService.getTrack, PivotSignal and ReadersRepository.findAudioSpokenWordEvidence (signed-in only)",
   },
   {
     verb: "POST",
@@ -335,17 +335,33 @@ const OPTIONAL_USER_ID_SIGNATURES: OptionalUserIdRow[] = [
     evidence: "if (userId) {",
   },
   {
-    declaresAt: "src/modules/readers/services/ReadersService.ts:77",
+    declaresAt: "src/modules/readers/services/ReadersService.ts:95",
     declares: "userId?: string",
     disposition:
-      "guest-safe-no-user-scope:src/modules/readers/repositories/ReadersRepository.ts:21",
+      "guest-safe-no-user-scope:src/modules/readers/repositories/ReadersRepository.ts:27",
     evidence: "async findPassages(hskLevel?: number)",
   },
   {
-    declaresAt: "src/modules/readers/services/ReadersService.ts:96",
+    declaresAt: "src/modules/readers/services/ReadersService.ts:113",
     declares: "userId?: string",
-    disposition: "guest-safe-no-user-scope:src/modules/readers/services/ReadersService.ts:146",
+    disposition: "guest-safe-no-user-scope:src/modules/readers/services/ReadersService.ts:157",
     evidence: "const knownWordIds = userId ?",
+  },
+  {
+    // resolveRenderState: the mastery and track reads sit after the guest guard, so an
+    // absent identity never reaches the srsCardState read (Epic 39 / Story 39-2).
+    declaresAt: "src/modules/readers/services/ReadersService.ts:272",
+    declares: "userId?: string",
+    disposition: "guarded-unreachable:src/modules/readers/services/ReadersService.ts:274",
+    evidence: "if (!userId) {",
+  },
+  {
+    // buildPassageView forwards its identity to resolveRenderState only; the guard above
+    // makes the identity-scoped SRS read unreachable for a guest.
+    declaresAt: "src/modules/readers/services/ReadersService.ts:305",
+    declares: "userId?: string",
+    disposition: "guarded-unreachable:src/modules/readers/services/ReadersService.ts:274",
+    evidence: "if (!userId) {",
   },
   {
     // Quiz strategies: the parameter is dead (`_userId`, never read). The only
@@ -1123,9 +1139,23 @@ describe("OptionalAuthGuard coverage inventory (Story 25-1)", () => {
       .map(relativeToBackend);
 
     expect(srsFiles).toEqual([
+      "src/modules/readers/repositories/ReadersRepository.ts",
       "src/modules/review/repositories/ReviewRepository.ts",
       "src/modules/study/repositories/StudyQueueRepository.ts",
     ]);
+
+    // The readers SRS read (signed-in mastery evidence for the passage render mode) is
+    // reached only after the guest short-circuit in ReadersService.resolveRenderState.
+    const readersServiceSource = fs.readFileSync(
+      path.join(MODULES_ROOT, "readers", "services", "ReadersService.ts"),
+      "utf-8",
+    );
+    const guestGuard = readersServiceSource.indexOf("if (!userId) {");
+    const masteryRead = readersServiceSource.indexOf(
+      "this.repository.findAudioSpokenWordEvidence(userId)",
+    );
+    expect(guestGuard).toBeGreaterThan(-1);
+    expect(masteryRead).toBeGreaterThan(guestGuard);
 
     const reviewRoutes = CONTROLLER_FILES.filter((file) =>
       file.includes(`${path.sep}review${path.sep}`),

@@ -68,13 +68,7 @@ import {
   RateLimitExceededError,
   PassageGenerationError,
 } from "../types/readers-errors.js";
-import type {
-  PassageResponseData,
-  WordSegment,
-  HskProfile,
-  EnrichedSentence,
-  PassageRecord,
-} from "../types/readers.js";
+import type { PassageResponseData, PassageReadModel, PassageRecord } from "../types/readers.js";
 import type { PassageAudioResponse } from "../types/readers-audio.js";
 
 const logger = createLogger("ReadersNestController");
@@ -91,12 +85,7 @@ export class ReadersNestController {
    * byte-for-byte the Express `ReadersController.formatPassageResponse`: strips
    * the raw `content` field and serializes Date objects to ISO strings.
    */
-  private formatPassageResponse(result: {
-    passage: PassageRecord;
-    segments: WordSegment[];
-    hskProfile: HskProfile;
-    enrichedSentences: EnrichedSentence[];
-  }): { data: PassageResponseData } {
+  private formatPassageResponse(result: PassageReadModel): { data: PassageResponseData } {
     const { content: _content, ...passageWithoutContent } = result.passage;
     return {
       data: {
@@ -105,6 +94,7 @@ export class ReadersNestController {
         createdAt: result.passage.createdAt.toISOString(),
         updatedAt: result.passage.updatedAt.toISOString(),
         lastAccessedAt: result.passage.lastAccessedAt?.toISOString() ?? null,
+        mode: result.mode,
         sentences: result.enrichedSentences,
         segments: result.segments,
         hskProfile: result.hskProfile,
@@ -156,12 +146,23 @@ export class ReadersNestController {
 
   /**
    * GET /v1/readers/passages/:id
-   * Get a single passage with segmented result and HSK profile. optionalAuth
-   * (F5) — a guest reads without a userId (no per-word known status).
+   * Get a single passage with segmented result, HSK profile, the server-derived
+   * render `mode` and per-token `pillEligible`. optionalAuth (F5) — a guest reads
+   * without a userId (no per-word known status, `pinyin_assisted`, no pills).
+   *
+   * The endpoint takes NO query parameters: the mode is the server's decision, so
+   * any query string (including a client-supplied `mode`) is rejected with 400.
    */
   @Get("passages/:id")
   @UseGuards(OptionalAuthGuard)
   async getPassage(@Req() req: Request): Promise<{ data: PassageResponseData }> {
+    if (Object.keys(req.query ?? {}).length > 0) {
+      throw new BadRequestException({
+        code: "VALIDATION_ERROR",
+        message: "Failed to get passage",
+      });
+    }
+
     const id = String(req.params.id);
     const userId = req.userId;
 

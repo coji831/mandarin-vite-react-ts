@@ -49,6 +49,9 @@ describe("ReadersService — Reading Progress", () => {
       mockSegmenterService,
       mockCacheService,
       mockAudioService,
+      {} as never,
+      { getTrack: vi.fn() } as never,
+      { isPivotReached: vi.fn() } as never,
     );
   });
 

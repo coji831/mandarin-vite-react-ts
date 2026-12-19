@@ -5,6 +5,9 @@
  * Clean Architecture: Domain types (entities, value objects).
  */
 
+import type { MasteryEvidence } from "@mandarin/shared-constants";
+import type { ReaderMode } from "../services/readerMode.js";
+
 /** A single word segment produced by the segmenter. */
 export interface WordSegment {
   text: string;
@@ -68,6 +71,40 @@ export interface PassageSentence {
   text: string;
 }
 
+/**
+ * A passage token as served (Epic 39 / Story 39-2). `pillEligible` is true only in
+ * `rolling_preview` on a word whose `audio_spoken` evidence passes the shared
+ * `isMastered` predicate. `pillRank` orders the eligible tokens (foundational
+ * anchors first, then reading order); it is null for every other token.
+ */
+export interface PassageViewWord extends EnrichedWord {
+  pillEligible: boolean;
+  pillRank: number | null;
+}
+
+/**
+ * A sentence as served (Epic 39 / Story 39-2). `pinyin` is ABSENT, not empty, in
+ * `clean_hanzi`: the server omits the key rather than leaving it for CSS to hide.
+ */
+export interface PassageViewSentence extends Omit<EnrichedSentence, "pinyin" | "words"> {
+  pinyin?: string;
+  words: PassageViewWord[];
+}
+
+/** `audio_spoken` SRS evidence for one word: the input to the shared `isMastered` rule. */
+export interface AudioSpokenEvidence extends MasteryEvidence {
+  itemId: string;
+}
+
+/** Result of reading or generating a passage: the view plus the server-derived render mode. */
+export interface PassageReadModel {
+  passage: PassageRecord;
+  segments: WordSegment[];
+  hskProfile: HskProfile;
+  enrichedSentences: PassageViewSentence[];
+  mode: ReaderMode;
+}
+
 /** Response shape for passage endpoints (dates serialized to ISO strings). */
 export interface PassageResponseData {
   id: string;
@@ -83,7 +120,9 @@ export interface PassageResponseData {
   lastAccessedAt: string | null;
   createdAt: string;
   updatedAt: string;
-  sentences: EnrichedSentence[];
+  /** Render mode, decided server-side; the client cannot override it. */
+  mode: ReaderMode;
+  sentences: PassageViewSentence[];
   segments: WordSegment[];
   hskProfile: HskProfile;
 }
