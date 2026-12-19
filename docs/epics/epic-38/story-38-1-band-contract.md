@@ -1,13 +1,13 @@
 ---
 purpose: "Story 38-1 — Band contract"
-status: planned
+status: completed
 last-verified: 2026-12-19
 type: story
 ---
 
 # Story 38-1: Band contract
 
-**Status:** planned
+**Status:** completed
 
 ## Requirement
 
@@ -17,8 +17,8 @@ Contract-first: no service logic lands here.
 
 ### Acceptance criteria
 
-- [ ] `FAST_CASUAL_BAND_BOUNDS` (75-85 / 15-25 / 0) and `FAST_CASUAL_RESPONSE_WINDOW_MS = 5000` in `shared-constants/src/study.js` plus `.d.ts`. _Verify: constants test._
-- [ ] `StudyQueueItem` gains optional `responseWindowMs` and `replayAllowed`; `standard_hsk` shape unchanged. _Verify: type test._
+- [x] `FAST_CASUAL_BAND_BOUNDS` (75-85 / 15-25 / 0) and `FAST_CASUAL_RESPONSE_WINDOW_MS = 5000` in `shared-constants/src/study.js` plus `.d.ts`. _Verify: constants test._
+- [x] `StudyQueueItem` gains optional `responseWindowMs` and `replayAllowed`; `standard_hsk` shape unchanged. _Verify: type test._
 
 ### Rules
 
@@ -27,11 +27,14 @@ Contract-first: no service logic lands here.
 
 ## Verification
 
-| Command | Result |
-| ------- | ------ |
-| `npm run test` | — |
+| Command                                                                                 | Result |
+| --------------------------------------------------------------------------------------- | ------ |
+| `npx vitest run packages/shared-constants/src/__tests__/study-bands.test.js`            | pass   |
+| `npx vitest run apps/backend/src/modules/study/__tests__/study-queue-item-type.test.ts` | pass   |
+| `npm run test`                                                                          | pass   |
+| `npm run build`                                                                         | pass   |
 
 ## Status
 
 - Commits: —
-- Not done / limitations: —
+- Not done / limitations: none

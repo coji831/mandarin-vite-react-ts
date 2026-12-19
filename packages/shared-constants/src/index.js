@@ -214,7 +214,13 @@ export { REVIEW_ITEM_TYPE_ALIASES, normalizeReviewItemType } from "./srs.js";
 export { MASTERY_THRESHOLDS, isMastered, getStudiedSet } from "./mastery.js";
 
 // Study band contract (Epic 35 / Story 35-1)
-export { STUDY_SKILL_MODES, STUDY_SKILL_MODE_VALUES, STUDY_BAND_BOUNDS } from "./study.js";
+export {
+  STUDY_SKILL_MODES,
+  STUDY_SKILL_MODE_VALUES,
+  STUDY_BAND_BOUNDS,
+  FAST_CASUAL_BAND_BOUNDS,
+  FAST_CASUAL_RESPONSE_WINDOW_MS,
+} from "./study.js";
 
 // Learning tracks (Epic 27)
 export {

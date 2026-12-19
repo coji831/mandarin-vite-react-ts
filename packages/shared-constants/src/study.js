@@ -24,3 +24,17 @@ export const STUDY_BAND_BOUNDS = Object.freeze({
   [STUDY_SKILL_MODES.READING_RECOGNITION]: Object.freeze({ min: 0.4, max: 0.45 }),
   [STUDY_SKILL_MODES.WRITING]: Object.freeze({ min: 0.1, max: 0.15 }),
 });
+
+/**
+ * Fast Casual band bounds (Epic 38 / Story 38-1). Listening/speaking-heavy,
+ * no writing: listening_speaking 0.75–0.85, reading_recognition 0.15–0.25,
+ * writing exactly 0. The three bands sum to 1.
+ */
+export const FAST_CASUAL_BAND_BOUNDS = Object.freeze({
+  [STUDY_SKILL_MODES.LISTENING_SPEAKING]: Object.freeze({ min: 0.75, max: 0.85 }),
+  [STUDY_SKILL_MODES.READING_RECOGNITION]: Object.freeze({ min: 0.15, max: 0.25 }),
+  [STUDY_SKILL_MODES.WRITING]: Object.freeze({ min: 0, max: 0 }),
+});
+
+/** Fast Casual per-item response window, in milliseconds. */
+export const FAST_CASUAL_RESPONSE_WINDOW_MS = 5000;
