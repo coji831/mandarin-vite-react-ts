@@ -62,8 +62,8 @@
 
 .sentence-display__play-btn {
   /* compact icon button — mirrors AudioControlBar transport button sizing */
-  min-width: 36px;
-  min-height: 36px;
+  min-width: var(--size-well);
+  min-height: var(--size-well);
   padding: 0;
   font-size: var(--font-md);
   justify-content: center;
