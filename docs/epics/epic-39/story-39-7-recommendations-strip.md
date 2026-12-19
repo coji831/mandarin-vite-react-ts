@@ -13,7 +13,7 @@ The strip renders on the dashboard only, per A32; it never renders on the reader
 
 ## Acceptance criteria
 
-- [x] The strip renders at most three cards on `DashboardPage` (overview archetype), each with its reason line. Verify: component test.
+- [x] The strip renders at most three cards on the Browse dashboard (`DashboardPage`, overview archetype, via `DashboardWelcome` and `DashboardSections`), each with its reason line. Verify: component test.
 - [x] Dismissed `passageId`s persist in `localStorage` and stay hidden on reload. Verify: story assertion.
 - [x] Dismiss is labelled with the passage title; focus moves on dismiss. Verify: component test.
 - [x] Empty and error responses hide the section; guests see no strip. Verify: component test.

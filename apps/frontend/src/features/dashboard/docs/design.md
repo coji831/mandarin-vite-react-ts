@@ -1,7 +1,7 @@
 ---
 purpose: Design spec for the Dashboard demo (overview) — guest + authenticated landing
 status: active
-last-verified: 2026-12-18
+last-verified: 2026-12-19
 type: design
 ---
 
@@ -14,7 +14,7 @@ provenance: source: Vercel precision-minimal — why: airy whitespace, strong ty
 ## 1. User flow
 
 - **Guest (`DashboardGuest`):** header "Welcome to PinyinPal!" ("Start learning Mandarin — no account needed") with the one primary "Start the Blueprint ▸" → foundations; `ToneDemoCard` ("Hear your tone"; ghost "Practise the four tones" → the four-tones reference step); ghost "Create an account to keep your progress" → register. No daily-plan strip.
-- **Authed phase 1 (`DashboardWelcome`):** header "Welcome to PinyinPal!" + streak → primary "Start with Pinyin Basics ▸" → foundations; `ToneDemoCard`; dashed panel "The Blueprint is seven steps" (honest empty state). No daily-plan strip.
+- **Authed phase 1 (`DashboardWelcome`):** header "Welcome to PinyinPal!" + streak → primary "Start with Pinyin Basics ▸" → foundations; "Next to read" strip (`RecommendationStrip`, Epic 39 / Story 39-7; below the header CTA, hidden when empty, on error, or dismissed away); `ToneDemoCard`; dashed panel "The Blueprint is seven steps" (honest empty state). No daily-plan strip.
 - **Authed phase 2+ (`DashboardSections`):** `PageHeader` (eyebrow = phase title, title "Welcome back", streak description) → primary "Continue: {next step} ▸" → foundations; "Next to read" strip (`RecommendationStrip`, Epic 39 / Story 39-7; hidden when empty, on error, or dismissed away); `ToneDemoCard`; `DailyPlanStrip` (hidden for guests; `fast_casual` shows the audio-first mix from the server bands); resume section "Pick up where you left off" (latest activity row, or honest empty text). No destination tile grid — the rail carries every Learn surface.
 - **Edge (phase 4):** same `DashboardSections` shape with the phase-4 title ("Advanced Fluidity") and next step ("chengyu practice"); a phase outside 1–4 falls back to "Self-Directed Study".
 

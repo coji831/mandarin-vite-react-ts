@@ -14,7 +14,7 @@ A first-visit coachmark explains the tap; its dismissal persists. The popover ex
 ## Acceptance criteria
 
 - [x] The popover shows pinyin with tone numbers, gloss and TTS replay from the lookup (39-3). Verify: component test.
-- [x] One-tap Save calls the review write with the lookup's `saveDimension`; success announces `role="status"`, failure `role="alert"`. Verify: component test with a mocked service.
+- [x] One-tap Save calls `POST /v1/readers/words/:wordId/save` with no body (superseded: the original wording named the review write with the lookup's `saveDimension`; see Decisions); success announces `role="status"`, failure `role="alert"`. Verify: component test with a mocked service.
 - [x] Hanzi hit area is at least `var(--size-touch)` in both axes, with horizontal padding from `var(--space-xs)` (AC7). Verify: component test.
 - [x] The coachmark "Tap any character for Pinyin & audio" appears on first visit, its dismiss control is labelled "Dismiss tip", and the dismissed state survives a reload (AC8). Verify: story assertion across a reload.
 - [x] Lookup and save go through `features/readers/services` and a hook; no `apiClient` call in a component. Verify: grep.

@@ -21,13 +21,13 @@ The save dimension is decided on the server from the learner's track, so the cli
 ## Rules
 
 - Route constant: `packages/shared-constants/src/index.js` (readers block, `:60-67`).
-- Save write: `apps/backend/src/modules/review/nest/review-nest.controller.ts:169`; skill dimensions from `packages/shared-constants/src/srs.js:14-22`.
+- Save write: `POST /v1/readers/words/:wordId/save` (`apps/backend/src/modules/readers/nest/readers-nest.controller.ts:374`), no body. The review route `apps/backend/src/modules/review/nest/review-nest.controller.ts:169` is not the save write. Skill dimensions from `packages/shared-constants/src/srs.js:14-22`.
 - Reader saves use only `audio_spoken` and `digital_recognition`.
 
 ## Decisions
 
 - **Save path is a dedicated readers route (fix pass; withdraws the earlier "existing review route" decision).** Saving through `POST /v1/review/result` is a rating: on `audio_spoken` a `rating: "again"` sets `stabilityDays` to 0 (`ReviewService.audioSpokenMasteryUpdate`), so saving an already-mastered word un-mastered it and the pill vanished on the next read. The save is now `POST /v1/readers/words/:wordId/save` (RequireAuthGuard). It derives `saveDimension` from the track (`standard_hsk` to `digital_recognition`, `fast_casual` to `audio_spoken`; no track is 400 VALIDATION_ERROR; a guest is 401), takes no body or query field (a client `skillDimension` or `saveDimension` is 400), and queues the word through `ReviewRepository.enqueueWordItem`. That creates the row when absent (due now, no history) and never writes an existing row, so no schedule, stability or production column moves. A save is not a rating, not a study (`studyCount` stays at its default) and runs no recognition projection. Same `SrsCardState` table, no second store. `POST /v1/review/result` and Epic 35's rating semantics are unchanged.
-- **Response carries `wordId`.** Review rows key on `Word.id`, not on the glyph. The epic seam text names `itemId = glyph`; following it would write rows the review queue never reads. `wordId` is added to the specified five fields and is the `itemId` for the save. The epic seam text should be corrected at epic close.
+- **Response carries `wordId`.** Review rows key on `Word.id`, not on the glyph. The epic seam text names `itemId = glyph`; following it would write rows the review queue never reads. `wordId` is added to the specified five fields and is the `itemId` for the save. The epic README seam contract now names `wordId` as the save item id.
 - **Neutral tone is `0`** per syllable, using the shared neutral-tone convention (`5` normalises to `0`).
 - **Lookup matches `Word.simplified`** like the words module. The readers repository mirrors that query; no cross-module import.
 - **Any query parameter is rejected** with 400 `VALIDATION_ERROR`, so a client-supplied `saveDimension` or `track` never reaches the service.
@@ -65,6 +65,6 @@ The save dimension is decided on the server from the learner's track, so the cli
 ## Status
 
 - Commits: one commit, `feat(epic-39): add word lookup and server-derived save dimension`; the fix pass lands in `fix(epic-39): secure reader save and tighten recommendations` (no SHA here).
-- Fix pass (review REJECTED): F-B1 save route (above); F-S2 backend side (no client dimension path in the reader save; the frontend switch to the new route is the next pass); F-S3 `findWordByGlyph` orders by `Word.id` ascending, so a shared glyph always returns the same word, tested with two rows that share a glyph; F-S6 is in the readers service (pill eligibility requires a non-blank pinyin); N-B2 `WORD_GLYPH_MAX_LENGTH` is module-private (the test pins the boundary literally); `WORD_ID_PATTERN` validates the save path.
+- Fix pass (review REJECTED): F-B1 save route (above); F-S2 backend side (no client dimension path in the reader save; the frontend switch to the new route landed in the 39-5 fix pass); F-S3 `findWordByGlyph` orders by `Word.id` ascending, so a shared glyph always returns the same word, tested with two rows that share a glyph; F-S6 is in the readers service (pill eligibility requires a non-blank pinyin); N-B2 `WORD_GLYPH_MAX_LENGTH` is module-private (the test pins the boundary literally); `WORD_ID_PATTERN` validates the save path.
 - Landed: word lookup route, service and repository query; server-derived `saveDimension`; `ROUTE_PATTERNS` entry; openapi path; optional-auth inventory rows; the `clean_hanzi` word-pinyin fix; tests.
 - Not done / limitations: the one-tap save UI and popover belong to 39-5. Tier 2 gates run at epic close. The `findPassages` identity gap is carried unchanged (`readers-nest.controller.ts`, known gap).
