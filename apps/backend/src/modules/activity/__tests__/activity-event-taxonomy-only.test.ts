@@ -350,6 +350,16 @@ function collectTaxonomyOnlyTypeHits(source: string, pattern: RegExp): string[] 
  */
 const REVIEWED_NON_EMITTER_FILES = new Set(["src/modules/ai/types/ai-tasks.ts"]);
 
+/**
+ * Epic 37 emitter allowlist: the speaking-guardrail module is the one
+ * sanctioned producer of `speaking_session_logged` and
+ * `speaking_zero_output_flagged`. Scoped to that module's directory only, and
+ * only for those two types; every other module (and every other taxonomy-only
+ * type, even inside this module) stays a violation.
+ */
+const EPIC_37_EMITTER_MODULE_PREFIX = "src/modules/speaking-guardrail/";
+const EPIC_37_EMITTED_TYPES = ["speaking_session_logged", "speaking_zero_output_flagged"];
+
 describe("taxonomy-only member scan (Story 32-6)", () => {
   const pattern = buildQuotedMemberPattern(TAXONOMY_ONLY_MEMBERS);
 
@@ -370,7 +380,12 @@ describe("taxonomy-only member scan (Story 32-6)", () => {
       const relative = path.relative(BACKEND_ROOT, file).split(path.sep).join("/");
       if (REVIEWED_NON_EMITTER_FILES.has(relative)) continue;
       const source = fs.readFileSync(file, "utf-8");
-      const hits = collectTaxonomyOnlyTypeHits(source, pattern);
+      const scanPattern = relative.startsWith(EPIC_37_EMITTER_MODULE_PREFIX)
+        ? buildQuotedMemberPattern(
+            TAXONOMY_ONLY_MEMBERS.filter((name) => !EPIC_37_EMITTED_TYPES.includes(name)),
+          )
+        : pattern;
+      const hits = collectTaxonomyOnlyTypeHits(source, scanPattern);
       if (hits.length > 0) {
         violations.push(`${relative}: ${hits.join(", ")}`);
       }

@@ -44,6 +44,7 @@ import { GoalRouterPage } from "../pages/learn/goal-router/GoalRouterPage";
 import { ToneGatePage } from "../pages/learn/tone-gate/ToneGatePage";
 import { WritingPracticePage } from "../pages/learn/writing-practice/WritingPracticePage";
 import { SpeakingPage } from "../pages/learn/speaking/SpeakingPage";
+import { SpeakingPromptPage } from "../pages/learn/speaking-prompt/SpeakingPromptPage";
 import { ReadersPage } from "../features/readers";
 
 export function LearnRoutes() {
@@ -59,6 +60,8 @@ export function LearnRoutes() {
         <Route path="tone-gate" element={<ToneGatePage />} />
         {/* Speaking practice (Epic 31 Story 31-7) — unguarded (A25); format via ?format= */}
         <Route path="speaking" element={<SpeakingPage />} />
+        {/* Speaking guardrail prompt (Epic 37 Story 37-6) — unguarded; guest logs stay local. */}
+        <Route path="speaking-prompt" element={<SpeakingPromptPage />} />
         {/* Writing practice trace canvas (Epic 36 Story 36-3) — unguarded; rating needs auth. */}
         <Route path="writing-practice" element={<WritingPracticePage />} />
         {/* Future content type placeholders */}

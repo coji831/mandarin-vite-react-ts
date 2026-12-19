@@ -1,0 +1,4 @@
+/* Story 37-6: sticky top chrome must not cover a focused or scrolled-to section (WCAG 2.4.11). */
+.speaking-prompt__section {
+  scroll-margin: calc(var(--chrome-h) + var(--space-md));
+}

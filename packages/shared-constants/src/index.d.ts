@@ -42,6 +42,9 @@ export declare const ROUTE_PATTERNS: {
   readonly toneGateStatus: string;
   readonly toneGateAttempts: string;
   readonly speakingAttempts: string;
+  readonly speakingStatus: string;
+  readonly speakingLog: string;
+  readonly speakingTarget: string;
   readonly goalRouterDecisions: string;
   readonly goalRouterPreview: string;
   readonly studyHandwritingRate: string;
@@ -343,3 +346,5 @@ export interface GoalDecisionResult {
 }
 
 export declare function decideGoal(answers: unknown): GoalDecisionResult;
+
+export * from "./speaking-guardrail.js";

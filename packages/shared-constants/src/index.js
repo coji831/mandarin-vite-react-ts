@@ -43,6 +43,9 @@ export const ROUTE_PATTERNS = {
   toneGateStatus: "/v1/tone-gate/status",
   toneGateAttempts: "/v1/tone-gate/attempts",
   speakingAttempts: "/v1/speaking/attempts",
+  speakingStatus: "/v1/speaking/status",
+  speakingLog: "/v1/speaking/log",
+  speakingTarget: "/v1/speaking/target",
   goalRouterDecisions: "/v1/goal-router/decisions",
   goalRouterPreview: "/v1/goal-router/preview",
   studyHandwritingRate: "/v1/study/handwriting/rate",
@@ -241,3 +244,14 @@ export {
   validateGoalAnswers,
   decideGoal,
 } from "./goal-router.js";
+
+// Speaking guardrail seam contract (Epic 37 / Story 37-1)
+export {
+  SPEAKING_TARGET_FLOOR_MINUTES,
+  SPEAKING_PROMPT_MINUTES,
+  SPEAKING_TARGET_MAX_MINUTES,
+  SPEAKING_SESSION_TYPES,
+  SPEAKING_PROMPTS,
+  SPEAKING_TUTOR_LINKS,
+  isoWeekKey,
+} from "./speaking-guardrail.js";
