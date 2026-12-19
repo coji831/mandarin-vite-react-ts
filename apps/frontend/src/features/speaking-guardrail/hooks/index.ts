@@ -4,3 +4,4 @@
  */
 export { useSpeakingStatus } from "./useSpeakingStatus";
 export { useLogSpeaking } from "./useLogSpeaking";
+export { usePromptTimer } from "./usePromptTimer";

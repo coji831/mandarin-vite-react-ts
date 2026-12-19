@@ -353,6 +353,23 @@
       "status": "conforms"
     },
     {
+      "route": "/learn/speaking-prompt",
+      "component": "SpeakingPromptPage",
+      "archetype": "detail",
+      "mode": "focus",
+      "chrome": {
+        "rail": "collapsed",
+        "topbar": "recessed"
+      },
+      "anatomy": {
+        "shell": "PageShell",
+        "measure": "detail",
+        "gutter": "default",
+        "header": "PageHeader"
+      },
+      "status": "conforms"
+    },
+    {
       "route": "/learn/writing-practice",
       "component": "WritingPracticePage",
       "archetype": "wizard",
