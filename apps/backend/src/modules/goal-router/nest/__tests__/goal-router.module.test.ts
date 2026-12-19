@@ -20,6 +20,8 @@ const { GoalRouterService } = await import("../../services/GoalRouterService.js"
 const { LoopPreviewService } = await import("../../services/LoopPreviewService.js");
 const { StandardHskLoopPreviewProvider } =
   await import("../../providers/StandardHskLoopPreviewProvider.js");
+const { FastCasualLoopPreviewProvider } =
+  await import("../../providers/FastCasualLoopPreviewProvider.js");
 const { LOOP_PREVIEW_PROVIDER_MAP } = await import("../../types/index.js");
 const { LearnerTrackService } = await import("../../../progression/index.js");
 const { ActivityService } = await import("../../../activity/index.js");
@@ -40,7 +42,7 @@ describe("GoalRouterModule DI wiring (Story 30-3, Story 35-13)", () => {
     }
   });
 
-  it("wires the loop preview provider map with standardHsk and a null fastCasual slot", async () => {
+  it("wires the loop preview provider map with both real providers (Story 38-5)", async () => {
     const moduleRef = await Test.createTestingModule({
       imports: [GoalRouterModule],
     }).compile();
@@ -49,10 +51,9 @@ describe("GoalRouterModule DI wiring (Story 30-3, Story 35-13)", () => {
       const standardHsk = moduleRef.get(StandardHskLoopPreviewProvider);
       expect(standardHsk).toBeInstanceOf(StandardHskLoopPreviewProvider);
       expect(moduleRef.get(LoopPreviewService)).toBeInstanceOf(LoopPreviewService);
-      expect(moduleRef.get(LOOP_PREVIEW_PROVIDER_MAP)).toEqual({
-        standardHsk,
-        fastCasual: null,
-      });
+      const fastCasual = moduleRef.get(FastCasualLoopPreviewProvider);
+      expect(fastCasual).toBeInstanceOf(FastCasualLoopPreviewProvider);
+      expect(moduleRef.get(LOOP_PREVIEW_PROVIDER_MAP)).toEqual({ standardHsk, fastCasual });
     } finally {
       await moduleRef.close();
     }
