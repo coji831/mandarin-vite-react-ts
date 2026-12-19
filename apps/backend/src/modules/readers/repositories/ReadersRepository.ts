@@ -193,6 +193,16 @@ export class ReadersRepository {
     });
   }
 
+  /**
+   * Count the user's reading sessions touched in `[from, to)`. Read-only;
+   * consumed by the speaking guardrail (Epic 37).
+   */
+  async countSessionsBetween(userId: string, from: Date, to: Date): Promise<number> {
+    return prisma.readingSession.count({
+      where: { userId, lastAccessedAt: { gte: from, lt: to } },
+    });
+  }
+
   // ── Bookmark Methods ───────────────────────────────────────────────────
 
   /**
