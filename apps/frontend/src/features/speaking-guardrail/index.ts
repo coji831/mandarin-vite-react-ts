@@ -1,7 +1,7 @@
 /**
  * @file features/speaking-guardrail/index.ts
  * @description Consumer-facing barrel for the speaking guardrail data layer
- * (Epic 37 Story 37-4; re-exports only). UI lands in 37-5..37-7.
+ * (Epic 37 Stories 37-4, 37-5; re-exports only). Prompt page and settings land in 37-6, 37-7.
  */
 export { useSpeakingStatus, useLogSpeaking } from "./hooks";
 export {
@@ -22,3 +22,9 @@ export {
   flushPendingLogs,
 } from "./stores/pendingLogQueue";
 export type * from "./types";
+export { SpeakingGauge } from "./components/SpeakingGauge";
+export type { SpeakingGaugeProps } from "./components/SpeakingGauge";
+export { SpeakingNudgeBanner } from "./components/SpeakingNudgeBanner";
+export type { SpeakingNudgeBannerProps } from "./components/SpeakingNudgeBanner";
+export { SpeakingGuardrailPanel } from "./components/SpeakingGuardrailPanel";
+export type { SpeakingGuardrailPanelProps } from "./components/SpeakingGuardrailPanel";

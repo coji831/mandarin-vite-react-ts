@@ -22,6 +22,7 @@
 import { useNavigate } from "react-router-dom";
 import { Button, PageHeader, PageStack } from "shared/components";
 import { learn_foundations, register_page } from "shared/constants";
+import { SpeakingGuardrailPanel } from "features/speaking-guardrail";
 import { ToneDemoCard } from "./ToneDemoCard";
 
 export function DashboardGuest() {
@@ -41,6 +42,9 @@ export function DashboardGuest() {
 
       {/* BM-2 wedge FIRST — prove the delta before asking for anything. */}
       <ToneDemoCard onTry={() => navigate(`${learn_foundations}/reference?tab=tones`)} />
+
+      {/* Epic 37: session-local gauge, no nudges (guest parity). */}
+      <SpeakingGuardrailPanel isGuest />
 
       <div>
         <Button variant="ghost" onClick={() => navigate(register_page)}>

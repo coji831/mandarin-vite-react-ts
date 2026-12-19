@@ -34,6 +34,8 @@ const learn_goal_router = learn_page + "/goal-router";
 const learn_tone_gate = learn_page + "/tone-gate";
 // Speaking practice surface — A1 shadowing + A2 read-aloud (Epic 31 Story 31-7).
 const learn_speaking = learn_page + "/speaking";
+// Guided 15-minute speaking prompt (Epic 37; constant added in 37-5, page lands in 37-6).
+const learn_speaking_prompt = learn_page + "/speaking-prompt";
 // Writing practice — trace-and-self-grade canvas (Epic 36 Story 36-3).
 const learn_writing_practice = learn_page + "/writing-practice";
 const learn_radicals = learn_page + "/radicals";
@@ -62,6 +64,7 @@ export {
   learn_goal_router,
   learn_tone_gate,
   learn_speaking,
+  learn_speaking_prompt,
   learn_writing_practice,
   learn_radicals,
   learn_grammar,

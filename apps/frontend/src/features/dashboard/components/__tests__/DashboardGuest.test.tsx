@@ -77,3 +77,11 @@ describe("DashboardGuest", () => {
     expect(screen.queryByRole("heading", { name: "Today's standard plan" })).toBeNull();
   });
 });
+
+describe("DashboardGuest speaking gauge (Epic 37 Story 37-5)", () => {
+  it("shows the session-local gauge and no nudges", () => {
+    renderWithRouter();
+    expect(screen.getByText("0 / 120 min")).toBeInTheDocument();
+    expect(screen.queryByText("Start 15-Min Guided Prompt Now")).toBeNull();
+  });
+});
