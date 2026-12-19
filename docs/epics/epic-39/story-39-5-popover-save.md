@@ -28,8 +28,8 @@ A first-visit coachmark explains the tap; its dismissal persists. The popover ex
 
 ## Decisions
 
-- **Save rating is `again`.** The review write requires a rating. `good` would count a save as a correct recall and advance `audio_spoken` mastery toward the pill threshold, which a save does not show. `again` records a study, leaves `correctCount` unchanged and schedules the item for the next day, which is what adding to the queue means.
-- **Save goes through a readers service.** `features/readers/services/wordLookupService.ts` posts to `ROUTE_PATTERNS.reviewResult` directly. The lint rule forbids deep imports into another feature's services, so the review service is not reused.
+- **Save is server-derived (fix pass).** The client posts to `POST /v1/readers/words/:wordId/save` with no body. The server derives the skill dimension from the track and queues the word without a rating, so the client sends neither a dimension nor a rating. This supersedes the earlier `POST /v1/review/result` write with a client-side `again` rating.
+- **Save goes through a readers service.** `features/readers/services/wordLookupService.ts` owns `saveWord(wordId)`. The lint rule forbids deep imports into another feature's services, so the review service is not reused.
 - **Empty copy covers both no-row cases.** "No definition yet" shows for a multi-character token and a single hanzi with no word row. View Details still opens the character hub for the single hanzi.
 - **The persisted slice is the flag only.** `readingStore` persists `coachmarkDismissed` through `partialize`. When `localStorage` refuses a write, the store falls back to an in-memory map for the session.
 - **The tap target lives on the token.** UI-FIX-05 is in `SentenceDisplay` (`sentence-word--single`), so its assertions are in `SentenceDisplay.test.tsx`. The popover test file covers the rest of the popover.
@@ -51,6 +51,7 @@ A first-visit coachmark explains the tap; its dismissal persists. The popover ex
 ## Status
 
 - Commits: one commit on `epic-39-reader-progressive-reveal` (see git log), landed with this doc.
+- Fix pass (review REJECTED, F-B1/F-S2): save calls `POST /v1/readers/words/:wordId/save` with no body and no dimension. `useSaveWord(wordId, saveAllowed)` replaces the dimension argument; a 401 shows a sign-in link (`unauthorized` state), and 400 or 404 use the existing save-error alert.
 - Landed: `WordPopover` reveals pinyin with tone numbers, gloss and TTS replay from `useWordLookup`; one-tap Save through `useSaveWord` with `role="status"` and `role="alert"`; the guest sign-in prompt; the loading, empty, error and offline states. `ReaderCoachmark` sits above the first sentence in `ReadingView`, with "Dismiss tip" and persisted dismissal. `readingStore` persists only `coachmarkDismissed`. `SentenceDisplay` marks single-hanzi tokens for the 28px tap floor. The service layer is `wordLookupService.ts`, and the types are `WordLookupResponse`.
 - Not done / limitations:
   - The 375px tap-target and tone-clipping checks are component and stylesheet assertions only. No browser render was run.

@@ -44,6 +44,7 @@ The strip renders on the dashboard only, per A32; it never renders on the reader
 
 - Commits: one story commit (SHA derived by `npm run epic:close`, not recorded here).
 - Landed: `RecommendationStrip` (dashboard feature) on `DashboardWelcome` and `DashboardSections`, below the header CTA. Service `recommendationService.ts`, hook `useRecommendations`, and a dedicated persisted dismissal store in readers. Tests for the component, hook, service, store and the reader-route A32 guard.
+- Fix pass (review REJECTED, F-S5/F-S7): the strip imports `RECOMMENDATION_LIMIT` and `useRecommendations` from `features/readers/hooks` and the dismiss store from `features/readers/stores`, never the readers barrel (which re-exports the route page). The heading focus ring reads `--width-focus` and `--focus-ring`; the outline offset has no spine token yet, so it stays at the 0 default.
 - Store choice: a dedicated `recommendationDismissStore`, not a slice of `readingStore`. The reader store persists only its coachmark flag, and a dismissal is a different concern with its own key (`pinyinpal.reader.recommendations.dismissed`).
 - Data: the recommendation payload is `{ passageId, reason }` only, so the hook joins it with `GET /v1/readers/passages` for titles and HSK level. An id missing from the passage list is dropped.
 - Deviations from the Rules, recorded:

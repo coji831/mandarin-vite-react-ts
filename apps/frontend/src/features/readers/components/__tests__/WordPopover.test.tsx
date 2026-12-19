@@ -10,6 +10,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import userEvent from "@testing-library/user-event";
+import { login_page } from "shared/constants";
 import { useReadingStore } from "../../stores";
 import { WordPopover } from "../WordPopover";
 import type { WordLookupResponse } from "../../types/api";
@@ -17,7 +18,7 @@ import type { WordLookupResponse } from "../../types/api";
 const mocks = vi.hoisted(() => ({
   openHub: vi.fn(),
   fetchWordLookup: vi.fn(),
-  saveWordToReview: vi.fn(),
+  saveWord: vi.fn(),
   play: vi.fn(),
   audio: { error: null as string | null, isLoading: false },
 }));
@@ -27,7 +28,7 @@ vi.mock("../../services/wordLookupService", async (importOriginal) => {
   return {
     ...actual,
     fetchWordLookup: mocks.fetchWordLookup,
-    saveWordToReview: mocks.saveWordToReview,
+    saveWord: mocks.saveWord,
   };
 });
 
@@ -82,7 +83,7 @@ describe("WordPopover", () => {
     mocks.audio.error = null;
     mocks.audio.isLoading = false;
     mocks.fetchWordLookup.mockResolvedValue(HAO);
-    mocks.saveWordToReview.mockResolvedValue(undefined);
+    mocks.saveWord.mockResolvedValue(undefined);
   });
 
   it("renders the glyph from the store before the lookup settles", () => {
@@ -169,12 +170,12 @@ describe("WordPopover", () => {
 
     renderPopover();
 
-    const backdrop = document.querySelector(".word-popover__backdrop");
-    expect(backdrop).toBeTruthy();
-    if (backdrop) {
-      await userEvent.click(backdrop);
-      expect(useReadingStore.getState().popover.glyph).toBeNull();
-    }
+    // The backdrop is decorative (aria-hidden), so it has no role to query: assert it is
+    // the hidden scrim and that a click on it closes the popover.
+    const backdrop = document.querySelector<HTMLElement>(".word-popover__backdrop");
+    expect(backdrop).toHaveAttribute("aria-hidden", "true");
+    await userEvent.click(backdrop as HTMLElement);
+    expect(useReadingStore.getState().popover.glyph).toBeNull();
   });
 
   describe("empty and error states", () => {
@@ -214,20 +215,47 @@ describe("WordPopover", () => {
   });
 
   describe("save", () => {
-    it("saves with the lookup's wordId and saveDimension", async () => {
+    it("saves by the lookup's wordId; the client sends no dimension", async () => {
       openFor("好");
       renderPopover();
       await screen.findByText("hǎo");
 
       await userEvent.click(screen.getByRole("button", { name: "Save" }));
 
-      await waitFor(() =>
-        expect(mocks.saveWordToReview).toHaveBeenCalledWith({
-          wordId: "w_hao",
-          skillDimension: "digital_recognition",
-        }),
-      );
+      await waitFor(() => expect(mocks.saveWord).toHaveBeenCalledWith("w_hao"));
+      expect(mocks.saveWord).toHaveBeenCalledTimes(1);
     });
+
+    it("shows the sign-in link on a 401 save and keeps Save available for retry", async () => {
+      mocks.saveWord.mockRejectedValueOnce({ response: { status: 401 } });
+      openFor("好");
+      renderPopover();
+      await screen.findByText("hǎo");
+
+      await userEvent.click(screen.getByRole("button", { name: "Save" }));
+
+      expect(
+        await screen.findByRole("link", { name: "Sign in to save this word" }),
+      ).toHaveAttribute("href", login_page);
+      expect(screen.getByRole("button", { name: "Save" })).toBeEnabled();
+    });
+
+    it.each([400, 404])(
+      "announces a %i save failure with the save-error alert and re-enables Save",
+      async (status) => {
+        mocks.saveWord.mockRejectedValueOnce({ response: { status } });
+        openFor("好");
+        renderPopover();
+        await screen.findByText("hǎo");
+
+        await userEvent.click(screen.getByRole("button", { name: "Save" }));
+
+        expect(await screen.findByRole("alert")).toHaveTextContent(
+          "Could not save this word. Try again.",
+        );
+        expect(screen.getByRole("button", { name: "Save" })).toBeEnabled();
+      },
+    );
 
     it("announces success with role=status and disables Save; a second click is ignored", async () => {
       openFor("好");
@@ -241,11 +269,11 @@ describe("WordPopover", () => {
       expect(saved).toBeDisabled();
 
       await userEvent.click(saved);
-      expect(mocks.saveWordToReview).toHaveBeenCalledTimes(1);
+      expect(mocks.saveWord).toHaveBeenCalledTimes(1);
     });
 
     it("announces a failure with role=alert and re-enables Save for retry", async () => {
-      mocks.saveWordToReview.mockRejectedValueOnce(new Error("server"));
+      mocks.saveWord.mockRejectedValueOnce(new Error("server"));
       openFor("好");
       renderPopover();
       await screen.findByText("hǎo");
@@ -259,7 +287,7 @@ describe("WordPopover", () => {
     });
 
     it("shows the offline copy when the save fails with a network error", async () => {
-      mocks.saveWordToReview.mockRejectedValueOnce({ code: "ERR_NETWORK" });
+      mocks.saveWord.mockRejectedValueOnce({ code: "ERR_NETWORK" });
       openFor("好");
       renderPopover();
       await screen.findByText("hǎo");

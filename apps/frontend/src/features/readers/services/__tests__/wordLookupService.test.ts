@@ -1,12 +1,17 @@
 /**
  * @file services/__tests__/wordLookupService.test.ts
  * @description Tests for the reader word lookup and save service (Story 39-5).
- * Covers the 404-as-no-row mapping, the save body (itemId = wordId, skillDimension
- * = saveDimension) and the offline classification.
+ * Covers the 404-as-no-row mapping, the save call (wordId in the URL, no body, so
+ * no client-sent dimension or rating), and the offline and unauthorized classifiers.
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { fetchWordLookup, saveWordToReview, isOfflineFailure } from "../wordLookupService";
+import {
+  fetchWordLookup,
+  saveWord,
+  isOfflineFailure,
+  isUnauthorizedFailure,
+} from "../wordLookupService";
 
 const mockGet = vi.fn();
 const mockPost = vi.fn();
@@ -56,22 +61,26 @@ describe("wordLookupService", () => {
     });
   });
 
-  describe("saveWordToReview", () => {
-    it("posts to the review route with itemId = wordId and skillDimension = saveDimension", async () => {
+  describe("saveWord", () => {
+    it("POSTs to the save route keyed by wordId with no body", async () => {
       mockPost.mockResolvedValue({ data: {} });
 
-      await saveWordToReview({ wordId: "w_hao", skillDimension: "digital_recognition" });
+      await saveWord("w_hao");
 
-      expect(mockPost).toHaveBeenCalledWith(
-        "/v1/review/result",
-        {
-          itemType: "word",
-          itemId: "w_hao",
-          rating: "again",
-          skillDimension: "digital_recognition",
-        },
-        expect.any(Object),
-      );
+      expect(mockPost).toHaveBeenCalledTimes(1);
+      const [url, body] = mockPost.mock.calls[0] as [string, unknown];
+      expect(url).toBe("/v1/readers/words/w_hao/save");
+      expect(body).toBeUndefined();
+    });
+
+    it("sends no dimension and no rating: the server derives both", async () => {
+      mockPost.mockResolvedValue({ data: {} });
+
+      await saveWord("w_hao");
+
+      const serialised = JSON.stringify(mockPost.mock.calls[0]);
+      expect(serialised).not.toContain("skillDimension");
+      expect(serialised).not.toContain("rating");
     });
   });
 
@@ -94,6 +103,17 @@ describe("wordLookupService", () => {
       vi.stubGlobal("navigator", { onLine: true });
 
       expect(isOfflineFailure({ response: { status: 500 } })).toBe(false);
+    });
+  });
+
+  describe("isUnauthorizedFailure", () => {
+    it("is true for a 401 response", () => {
+      expect(isUnauthorizedFailure({ response: { status: 401 } })).toBe(true);
+    });
+
+    it("is false for a 400 or 404 response", () => {
+      expect(isUnauthorizedFailure({ response: { status: 400 } })).toBe(false);
+      expect(isUnauthorizedFailure({ response: { status: 404 } })).toBe(false);
     });
   });
 });

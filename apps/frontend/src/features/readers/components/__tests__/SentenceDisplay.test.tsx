@@ -323,12 +323,25 @@ describe("single-hanzi tap target (UI-FIX-05, Story 39-5)", () => {
     );
   });
 
-  it("sizes the single-hanzi hit area to var(--size-touch) on both axes with var(--space-xs) horizontal padding", () => {
-    const rule =
-      sentenceCss.match(/\.sentence-word\.sentence-word--single\s*\{([^}]*)\}/)?.[1] ?? "";
+  it("applies var(--size-touch) on both axes and var(--space-xs) horizontal padding to the single-hanzi token", () => {
+    // The real stylesheet is injected so the assertion reads the applied (cascaded)
+    // style on the element, not the source text of the rule.
+    const style = document.createElement("style");
+    style.textContent = sentenceCss;
+    document.head.appendChild(style);
 
-    expect(rule).toMatch(/min-width:\s*var\(--size-touch\)/);
-    expect(rule).toMatch(/min-height:\s*var\(--size-touch\)/);
-    expect(rule).toMatch(/padding-inline:\s*var\(--space-xs\)/);
+    try {
+      render(
+        <SentenceDisplay sentence={SINGLE_TOKENS} onPopoverOpen={vi.fn()} mode="clean_hanzi" />,
+      );
+      const token = screen.getByRole("button", { name: /好 — tap for word details/ });
+      const applied = getComputedStyle(token);
+
+      expect(applied.getPropertyValue("min-width")).toBe("var(--size-touch)");
+      expect(applied.getPropertyValue("min-height")).toBe("var(--size-touch)");
+      expect(applied.getPropertyValue("padding-inline")).toBe("var(--space-xs)");
+    } finally {
+      style.remove();
+    }
   });
 });

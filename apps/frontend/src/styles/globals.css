@@ -62,6 +62,8 @@
   /* Focus ring — the accent at full alpha (was the outline use of
      --color-primary-light). 1b: spine's Night Bench ring. */
   --focus-ring: rgba(216, 164, 92, 1);
+  /* Focus ring stroke — spine's width.focus (2px), the SC 2.4.13 floor. */
+  --width-focus: 2px;
 
   /* ── Status: one tone per role, one plane alpha knob, one destructive edge ──
      A status plane is COMPOSED, never typed:

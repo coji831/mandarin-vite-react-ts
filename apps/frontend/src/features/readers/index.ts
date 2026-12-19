@@ -42,7 +42,6 @@ export {
   useRecommendations,
   RECOMMENDATION_LIMIT,
 } from "./hooks";
-export type { RecommendationItem, RecommendationStatus } from "./hooks";
 
 // Audio (Phase 0: readers-owned passage resolver — shared/audio stays feature-free)
 export * from "./audio";
@@ -67,8 +66,6 @@ export {
   fetchPassageAudio,
 } from "./services/passageService";
 export { readingProgressService } from "./services/readingProgressService";
-export { fetchRecommendations } from "./services/recommendationService";
-export type { ReaderRecommendation } from "./types/api";
 
 // Types
 export type { SentenceData } from "./components";

@@ -7,4 +7,4 @@
  */
 export { PLAYBACK_SPEEDS } from "./audio";
 export type { PlaybackSpeed } from "./audio";
-export { READER_MODES, isReaderMode, showsPinyinTranscript, showsPills } from "./readerMode";
+export { isReaderMode, showsPinyinTranscript, showsPills } from "./readerMode";
