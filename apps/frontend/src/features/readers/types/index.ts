@@ -24,4 +24,5 @@ export type {
   SentenceApiResponse,
   PassageDetailApiResponse,
   WordLookupResponse,
+  PivotStatusResponse,
 } from "./api";

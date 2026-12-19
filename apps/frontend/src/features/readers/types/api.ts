@@ -67,6 +67,25 @@ export type PassageDetailApiResponse = {
 };
 
 /**
+ * Response body for GET /v1/progression/pivot-status (Epic 40 / Story 40-5, unwrapped).
+ * `pivoted` is the effective flag (eligible and acknowledged); the reader switches on
+ * it only. `eligible` and `acknowledged` drive the one-time preview. The readiness
+ * block is diagnostic and never gates the reader.
+ */
+export type PivotStatusResponse = {
+  pivoted: boolean;
+  eligible: boolean;
+  acknowledged: boolean;
+  track: string | null;
+  masteredSpoken: number;
+  threshold: number;
+  readiness: {
+    dependencyRatio: number | null;
+    homophoneClusters: number;
+  };
+};
+
+/**
  * One reading recommendation (Epic 39 / Story 39-6). Mirrors the backend
  * `PassageRecommendation`: the payload carries the passage id and the stated
  * reason only. The title and HSK level come from the passage list.

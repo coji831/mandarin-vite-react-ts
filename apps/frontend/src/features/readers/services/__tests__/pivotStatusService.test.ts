@@ -1,0 +1,77 @@
+/**
+ * @file services/__tests__/pivotStatusService.test.ts
+ * @description Tests for the reader pivot service (Epic 40 / Story 40-6): the status GET
+ * unwraps the envelope, and the acknowledgment POST sends no body.
+ */
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { fetchPivotStatus, acknowledgePivotPreview } from "../pivotStatusService";
+
+const mockGet = vi.fn();
+const mockPost = vi.fn();
+
+vi.mock("shared/api", () => ({
+  apiClient: {
+    get: (...args: unknown[]) => mockGet(...args),
+    post: (...args: unknown[]) => mockPost(...args),
+  },
+}));
+
+const STATUS = {
+  pivoted: true,
+  eligible: true,
+  acknowledged: true,
+  track: "fast_casual",
+  masteredSpoken: 300,
+  threshold: 300,
+  readiness: { dependencyRatio: null, homophoneClusters: 0 },
+};
+
+describe("pivotStatusService", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  describe("fetchPivotStatus", () => {
+    it("GETs the pivot-status route and unwraps the data envelope", async () => {
+      mockGet.mockResolvedValue({ data: { data: STATUS } });
+
+      const result = await fetchPivotStatus();
+
+      expect(mockGet).toHaveBeenCalledWith("/v1/progression/pivot-status", expect.any(Object));
+      expect(result).toEqual(STATUS);
+    });
+
+    it("accepts an unwrapped body too", async () => {
+      mockGet.mockResolvedValue({ data: STATUS });
+
+      await expect(fetchPivotStatus()).resolves.toEqual(STATUS);
+    });
+
+    it("rethrows a failure so the hook can show its error state", async () => {
+      const failure = { response: { status: 500 } };
+      mockGet.mockRejectedValue(failure);
+
+      await expect(fetchPivotStatus()).rejects.toBe(failure);
+    });
+  });
+
+  describe("acknowledgePivotPreview", () => {
+    it("POSTs to the acknowledge route with no body", async () => {
+      mockPost.mockResolvedValue({ status: 204, data: "" });
+
+      await acknowledgePivotPreview();
+
+      expect(mockPost).toHaveBeenCalledTimes(1);
+      const [url, body] = mockPost.mock.calls[0] as [string, unknown];
+      expect(url).toBe("/v1/progression/pivot-preview/acknowledge");
+      expect(body).toBeUndefined();
+    });
+
+    it("rethrows a failure so the caller can keep the reader pre-pivot", async () => {
+      const failure = { response: { status: 500 } };
+      mockPost.mockRejectedValue(failure);
+
+      await expect(acknowledgePivotPreview()).rejects.toBe(failure);
+    });
+  });
+});

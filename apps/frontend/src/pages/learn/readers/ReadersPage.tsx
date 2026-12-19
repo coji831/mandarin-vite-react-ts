@@ -35,6 +35,8 @@ import {
   usePassageDetail,
   useGeneratePassage,
   useReadingStore,
+  usePivotStatus,
+  PivotPreviewPanel,
 } from "../../../features/readers";
 import type { PlaybackSpeed } from "../../../features/readers";
 import { useAuth } from "../../../features/auth";
@@ -118,6 +120,18 @@ export function ReadersPage() {
     hasError: readError,
     retry: readRetry,
   } = usePassageDetail(passageId ?? null);
+
+  // Pivot (Epic 40 / Story 40-6): the server status decides whether to offer the
+  // clean-hanzi preview. The mode itself still comes from the passage response.
+  // A guest is never asked, so the reader stays pre-pivot for them.
+  const pivot = usePivotStatus(isAuthenticated && isReadingRoute);
+  const [pivotPreviewDismissed, setPivotPreviewDismissed] = useState(false);
+
+  /** Confirm the preview: acknowledge, then reload the passage so its mode is the server's. */
+  const handleConfirmPivot = useCallback(async () => {
+    const acknowledged = await pivot.acknowledge();
+    if (acknowledged) readRetry();
+  }, [pivot, readRetry]);
 
   // Audio — shared AudioManager + readers-owned passage AUDIO BEHAVIOR (Phase D1 → 2)
   const isReading = isReadingRoute && !!passage;
@@ -289,6 +303,19 @@ export function ReadersPage() {
     // (ErrorScreen / Skeleton) carry dark-register ink that fails contrast on
     // paper — so those two states stay on the instrument plane.
     const isReadingContent = Boolean(passage) && !readError;
+    // Preview only when the server says eligible and unacknowledged. A status
+    // error shows a retry instead; loading, guest and not-eligible show nothing.
+    const pivotPanel =
+      pivot.state === "error" ? (
+        <PivotPreviewPanel state="error" onRetry={pivot.retry} />
+      ) : pivot.needsPreview && !pivotPreviewDismissed ? (
+        <PivotPreviewPanel
+          state="preview"
+          confirming={pivot.acknowledging}
+          onConfirm={handleConfirmPivot}
+          onDismiss={() => setPivotPreviewDismissed(true)}
+        />
+      ) : null;
     return (
       <PageShell archetype="detail" surface={isReadingContent ? "paper" : "instrument"}>
         <PageStack size="default">
@@ -301,38 +328,41 @@ export function ReadersPage() {
           ) : !passage ? (
             <LoadingScreen message={readLoading ? "Loading passage…" : "Passage unavailable"} />
           ) : (
-            <ReadingView
-              passage={passage}
-              surface="paper"
-              onBack={handleBack}
-              isLoading={false}
-              hasError={false}
-              onRetry={readRetry}
-              onTogglePlay={handleTogglePlay}
-              onStop={stop}
-              onSpeedChange={handleSpeedChange}
-              onComplete={handleComplete}
-              onFinish={handleComplete}
-              onSentenceVisible={setCurrentSentence}
-              onNextPassage={nextPassage ? handleNextPassage : undefined}
-              nextPassageTitle={nextPassage?.title}
-            >
-              {passage.sentences.map((sentence, index) => (
-                <div key={sentence.index} className="flex-col">
-                  <SentenceDisplay
-                    sentence={sentence}
-                    mode={passage.mode}
-                    onPopoverOpen={handlePopoverOpen}
-                    onPlay={handleSentencePlay}
-                  />
-                  {/* Paper reads as prose: no hairline between sentences
+            <>
+              {pivotPanel}
+              <ReadingView
+                passage={passage}
+                surface="paper"
+                onBack={handleBack}
+                isLoading={false}
+                hasError={false}
+                onRetry={readRetry}
+                onTogglePlay={handleTogglePlay}
+                onStop={stop}
+                onSpeedChange={handleSpeedChange}
+                onComplete={handleComplete}
+                onFinish={handleComplete}
+                onSentenceVisible={setCurrentSentence}
+                onNextPassage={nextPassage ? handleNextPassage : undefined}
+                nextPassageTitle={nextPassage?.title}
+              >
+                {passage.sentences.map((sentence, index) => (
+                  <div key={sentence.index} className="flex-col">
+                    <SentenceDisplay
+                      sentence={sentence}
+                      mode={passage.mode}
+                      onPopoverOpen={handlePopoverOpen}
+                      onPlay={handleSentencePlay}
+                    />
+                    {/* Paper reads as prose: no hairline between sentences
                       (the sheet's own rhythm carries the break). */}
-                  {index < passage.sentences.length - 1 && (
-                    <span className="reading-view__sentence-rule" aria-hidden="true" />
-                  )}
-                </div>
-              ))}
-            </ReadingView>
+                    {index < passage.sentences.length - 1 && (
+                      <span className="reading-view__sentence-rule" aria-hidden="true" />
+                    )}
+                  </div>
+                ))}
+              </ReadingView>
+            </>
           )}
 
           {/* WordPopover — reads glyph and position from readingStore */}

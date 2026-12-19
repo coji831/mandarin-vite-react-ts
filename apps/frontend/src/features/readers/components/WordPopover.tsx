@@ -36,7 +36,7 @@ import { login_page } from "shared/constants";
 import { openHub } from "shared/store";
 import { useAudioItemPlayback } from "shared/hooks";
 import { useReadingStore } from "../stores";
-import { useSaveWord, useWordLookup } from "../hooks";
+import { useRecordReveal, useSaveWord, useWordLookup } from "../hooks";
 import "./WordPopover.css";
 
 /** Exactly one Han character (surrogate-pair safe). */
@@ -53,6 +53,9 @@ export function WordPopover() {
   const displayGlyph = glyph ?? "";
   const lookup = useWordLookup(displayGlyph);
   const word = lookup.data;
+  // Epic 40 / Story 40-4: log the reveal tap once the word id is known. Best-effort;
+  // the popover renders the same whether or not the log lands.
+  useRecordReveal(word?.wordId ?? null);
   // Save is enabled only when the lookup grants a save dimension (a signed-in learner
   // with a track). The dimension itself is never sent: the server derives it.
   const saveAllowed = word !== null && word.saveDimension !== null;

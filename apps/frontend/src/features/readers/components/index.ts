@@ -14,5 +14,7 @@ export { ReadingView } from "./ReadingView";
 export type { ReadingViewProps, ReadingSurface } from "./ReadingView";
 export type { PassageDetail } from "./ReadingView";
 export { WordPopover } from "./WordPopover";
+export { PivotPreviewPanel } from "./PivotPreviewPanel";
+export type { PivotPreviewPanelProps } from "./PivotPreviewPanel";
 export { AudioControlBar } from "./AudioControlBar";
 export type { AudioControlBarProps } from "./AudioControlBar";
