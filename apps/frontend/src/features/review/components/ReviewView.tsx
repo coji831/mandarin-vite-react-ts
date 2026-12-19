@@ -7,7 +7,7 @@
  * Epic 35 / Story 35-12 (A28(1)): the picker lives only on the ReviewPage
  * overview entry; this Focus session never renders `ReviewPicker`.
  */
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useReview } from "../hooks/useReview";
 import type { ReviewSource } from "../types";
 import { useAudioItemPlayback } from "shared/hooks";
@@ -18,6 +18,15 @@ import { Progress } from "@coji831/spine-react";
 import { Button, ErrorScreen, LoadingScreen, GuestUpsell } from "shared/components";
 import { login_page } from "shared/constants";
 import { useAuth } from "features/auth";
+import {
+  AudioFirstHostNotes,
+  AudioFirstStateView,
+  AudioWindowCue,
+  WINDOW_EXPIRED_ANNOUNCEMENT,
+  resolveWindowConfig,
+  useAudioFirstTrack,
+  useOnlineStatus,
+} from "features/audio-first";
 
 type ReviewViewProps = {
   onBack: () => void;
@@ -36,6 +45,7 @@ export function ReviewView({ onBack, presetType, presetSource }: ReviewViewProps
     selectOption,
     selectTone,
     rateItem,
+    revealAnswer,
     progress,
     userPinyin,
     pinyinCorrect,
@@ -48,6 +58,12 @@ export function ReviewView({ onBack, presetType, presetSource }: ReviewViewProps
 
   const { play } = useAudioItemPlayback();
   const { isAuthenticated } = useAuth();
+  // Epic 38 / Story 38-7: the audio-first surface applies on the fast_casual track only.
+  const { isFastCasual, isLoading: trackLoading } = useAudioFirstTrack();
+  const online = useOnlineStatus();
+  // The expiry message lives in the host's persistent live region: the cue unmounts
+  // in the same tick as the reveal, so a region inside it would never be spoken.
+  const [expiredItemId, setExpiredItemId] = useState<string | null>(null);
   // BM-1: a guest can DO the review (session-local queue) — only persistence is
   // locked, so the one ask appears at completion.
   const isGuest = !isAuthenticated;
@@ -67,6 +83,14 @@ export function ReviewView({ onBack, presetType, presetSource }: ReviewViewProps
       startReview(presetSource as ReviewSource, presetType);
     }
   }, [presetType, presetSource, step, startReview]);
+
+  const windowConfig = resolveWindowConfig(currentItem ?? undefined);
+
+  // While the track is still unknown, show the audio-first skeleton rather than
+  // flashing the generic loader first.
+  if (loading && (isFastCasual || trackLoading)) {
+    return <AudioFirstStateView state="loading" />;
+  }
 
   if (loading) {
     return <LoadingScreen message="Loading review items..." />;
@@ -88,10 +112,20 @@ export function ReviewView({ onBack, presetType, presetSource }: ReviewViewProps
         </div>
       );
     }
+    if (isFastCasual) {
+      return (
+        <AudioFirstStateView
+          state="error"
+          message={error.message}
+          onRetry={() => startReview(source, contentType)}
+        />
+      );
+    }
     return <ErrorScreen error={error.message} onRetry={() => startReview(source, contentType)} />;
   }
 
   if (step === "complete" && totalItems === 0 && !loading) {
+    if (isFastCasual) return <AudioFirstStateView state="empty" />;
     return (
       <div className="flex-col-center gap-lg p-2xl">
         <h2 className="text-secondary">No items available</h2>
@@ -131,6 +165,30 @@ export function ReviewView({ onBack, presetType, presetSource }: ReviewViewProps
             </span>
           </header>
 
+          {/* Audio-first answer window: input steps only, fast_casual only. The
+              result step has no window; expiry reveals the answer, never advances. */}
+          {isFastCasual && step !== "result" && currentItem ? (
+            <AudioWindowCue
+              key={currentItem.id}
+              text={currentItem.character ?? currentItem.front}
+              windowMs={windowConfig.windowMs}
+              replayAllowed={windowConfig.replayAllowed}
+              enabled
+              onExpire={() => {
+                setExpiredItemId(currentItem.id);
+                revealAnswer();
+              }}
+            />
+          ) : null}
+          {isFastCasual ? (
+            <AudioFirstHostNotes
+              announcement={
+                currentItem && expiredItemId === currentItem.id ? WINDOW_EXPIRED_ANNOUNCEMENT : ""
+              }
+              showOffline={step === "result" && !online}
+            />
+          ) : null}
+
           {/* Flip card */}
           <ReviewCard
             item={currentItem!}
@@ -143,6 +201,7 @@ export function ReviewView({ onBack, presetType, presetSource }: ReviewViewProps
             onSelectOption={selectOption}
             onRate={rateItem}
             onPlayAudio={handlePlayAudio}
+            ratingsDisabled={isFastCasual && !online}
           />
 
           {/* Progress bar */}

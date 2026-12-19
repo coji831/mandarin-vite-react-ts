@@ -15,6 +15,7 @@ import { server } from "src/mocks/server";
 import { DailyPlanStrip } from "../DailyPlanStrip";
 import {
   makeDegradedPlan,
+  makeFastCasualPlan,
   makeNoTrackPlan,
   makePhaseGate,
   makeStandardPlan,
@@ -212,23 +213,91 @@ describe("DailyPlanStrip", () => {
     expect(screen.queryByRole("alert")).toBeNull();
   });
 
-  it("is hidden for fast_casual without requesting the queue", async () => {
-    let queueCalls = 0;
+  it("shows the fast_casual audio-first mix from the server bands only", async () => {
     server.use(
       http.get(PHASE_GATE_URL, () => HttpResponse.json(makePhaseGate({ track: "fast_casual" }))),
-      http.get(STUDY_QUEUE_URL, () => {
-        queueCalls += 1;
-        return HttpResponse.json(makeStandardPlan());
-      }),
+      http.get(STUDY_QUEUE_URL, () => HttpResponse.json(makeFastCasualPlan())),
     );
 
     renderStrip();
 
-    await waitFor(() =>
-      expect(screen.queryByRole("region", { name: "Today's standard plan" })).toBeNull(),
+    await waitFor(() => expect(screen.getByText("20 items")).toBeInTheDocument());
+    expect(
+      screen.getByRole("heading", { level: 2, name: "Today's audio-first plan" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Fast casual")).toBeInTheDocument();
+    expect(screen.getByText("Listening & speaking 80%")).toBeInTheDocument();
+    expect(screen.getByText("Reading & recognition 20%")).toBeInTheDocument();
+    // The server omitted the writing band: no fabricated 0% chip.
+    expect(screen.queryByText(/Writing/)).toBeNull();
+    expect(screen.queryByText(/45%|10%/)).toBeNull();
+    expect(screen.getByRole("button", { name: "Start today's session" }).className).toContain(
+      "sp-btn-secondary",
     );
-    expect(screen.queryByRole("heading", { name: "Today's standard plan" })).toBeNull();
-    expect(queueCalls).toBe(0);
+  });
+
+  it("shows a 0% writing chip for fast_casual only when the server returns that band", async () => {
+    server.use(
+      http.get(PHASE_GATE_URL, () => HttpResponse.json(makePhaseGate({ track: "fast_casual" }))),
+      http.get(STUDY_QUEUE_URL, () =>
+        HttpResponse.json(makeFastCasualPlan({ withZeroWriting: true })),
+      ),
+    );
+
+    renderStrip();
+
+    await waitFor(() => expect(screen.getByText("Listening & speaking 80%")).toBeInTheDocument());
+    expect(screen.getByText(/^Writing 0%/)).toBeInTheDocument();
+  });
+
+  it("renders the fast_casual loading state with the audio-first heading", async () => {
+    server.use(
+      http.get(PHASE_GATE_URL, () => HttpResponse.json(makePhaseGate({ track: "fast_casual" }))),
+      http.get(STUDY_QUEUE_URL, () => new Promise(() => {})),
+    );
+
+    renderStrip();
+
+    const region = await screen.findByRole("region", { name: "Today's audio-first plan" });
+    expect(region).toHaveAttribute("aria-busy", "true");
+    expect(screen.getByRole("button", { name: "Start today's session" })).toBeDisabled();
+  });
+
+  it("renders the fast_casual no-track and error states", async () => {
+    server.use(
+      http.get(PHASE_GATE_URL, () => HttpResponse.json(makePhaseGate({ track: "fast_casual" }))),
+      http.get(STUDY_QUEUE_URL, () => HttpResponse.json(makeNoTrackPlan())),
+    );
+    const first = renderStrip();
+    await waitFor(() => expect(screen.getByText("Choose your study track")).toBeInTheDocument());
+    first.unmount();
+
+    server.use(
+      http.get(STUDY_QUEUE_URL, () =>
+        HttpResponse.json(
+          { code: "LOAD_FAILED", message: "Failed to load study queue", requestId: "r" },
+          { status: 500 },
+        ),
+      ),
+    );
+    renderStrip();
+    await waitFor(() => expect(screen.getByRole("alert")).toBeInTheDocument());
+    expect(screen.getByRole("button", { name: "Try again" })).toBeInTheDocument();
+  });
+
+  it("shows the degraded note for a fast_casual shortfall using server values", async () => {
+    const plan = { ...makeFastCasualPlan(), degraded: true };
+    server.use(
+      http.get(PHASE_GATE_URL, () => HttpResponse.json(makePhaseGate({ track: "fast_casual" }))),
+      http.get(STUDY_QUEUE_URL, () => HttpResponse.json(plan)),
+    );
+
+    renderStrip();
+
+    await waitFor(() => expect(screen.getByText(/Some bands are short today/)).toBeInTheDocument());
+    expect(screen.getByText(/Some bands are short today/)).toHaveTextContent(
+      "Server bands: Listening & speaking 80%, Reading & recognition 20%.",
+    );
   });
 
   it("is hidden for guests without requesting the queue", async () => {

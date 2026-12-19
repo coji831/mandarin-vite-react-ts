@@ -99,3 +99,36 @@ describe("useReview — rating carries skillDimension (Story 35-3, F2)", () => {
     expect(mockRecordRating).toHaveBeenCalledWith("pinyin-syllable", "ch_1", "easy", null);
   });
 });
+
+describe("useReview — revealAnswer on window expiry (Epic 38 / Story 38-7)", () => {
+  it("moves to the result step as unanswered-incorrect without rating or advancing", async () => {
+    mockFetchItems.mockResolvedValue([WORD_ITEM, LEGACY_ITEM]);
+
+    const { result } = renderHook(() => useReview());
+    await act(async () => {
+      result.current.startReview("due", "word");
+    });
+    await waitFor(() => expect(result.current.currentItem?.id).toBe("word-1"));
+
+    act(() => result.current.revealAnswer());
+
+    expect(result.current.step).toBe("result");
+    expect(result.current.pinyinCorrect).toBe(false);
+    expect(result.current.sessionResult.pinyinTotal).toBe(1);
+    expect(result.current.sessionResult.pinyinCorrect).toBe(0);
+    expect(result.current.currentItem?.id).toBe("word-1");
+    expect(mockRecordRating).not.toHaveBeenCalled();
+  });
+
+  it("is a no-op once the answer is already shown", async () => {
+    mockFetchItems.mockResolvedValue([WORD_ITEM]);
+    const { result } = renderHook(() => useReview());
+    await act(async () => {
+      result.current.startReview("due", "word");
+    });
+    await waitFor(() => expect(result.current.currentItem?.id).toBe("word-1"));
+    act(() => result.current.submitPinyin("ni3"));
+    act(() => result.current.revealAnswer());
+    expect(result.current.sessionResult.pinyinTotal).toBe(1);
+  });
+});

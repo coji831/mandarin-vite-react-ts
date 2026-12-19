@@ -15,7 +15,7 @@ provenance: source: Vercel precision-minimal — why: airy whitespace, strong ty
 
 - **Guest (`DashboardGuest`):** header "Welcome to PinyinPal!" ("Start learning Mandarin — no account needed") with the one primary "Start the Blueprint ▸" → foundations; `ToneDemoCard` ("Hear your tone"; ghost "Practise the four tones" → the four-tones reference step); ghost "Create an account to keep your progress" → register. No daily-plan strip.
 - **Authed phase 1 (`DashboardWelcome`):** header "Welcome to PinyinPal!" + streak → primary "Start with Pinyin Basics ▸" → foundations; `ToneDemoCard`; dashed panel "The Blueprint is seven steps" (honest empty state). No daily-plan strip.
-- **Authed phase 2+ (`DashboardSections`):** `PageHeader` (eyebrow = phase title, title "Welcome back", streak description) → primary "Continue: {next step} ▸" → foundations; `ToneDemoCard`; `DailyPlanStrip` (hidden for `fast_casual`); resume section "Pick up where you left off" (latest activity row, or honest empty text). No destination tile grid — the rail carries every Learn surface.
+- **Authed phase 2+ (`DashboardSections`):** `PageHeader` (eyebrow = phase title, title "Welcome back", streak description) → primary "Continue: {next step} ▸" → foundations; `ToneDemoCard`; `DailyPlanStrip` (hidden for guests; `fast_casual` shows the audio-first mix from the server bands); resume section "Pick up where you left off" (latest activity row, or honest empty text). No destination tile grid — the rail carries every Learn surface.
 - **Edge (phase 4):** same `DashboardSections` shape with the phase-4 title ("Advanced Fluidity") and next step ("chengyu practice"); a phase outside 1–4 falls back to "Self-Directed Study".
 
 ## 2. Preview/reward split
@@ -135,7 +135,7 @@ DashboardPage            — Route container (`pages/dashboard/DashboardPage.tsx
   └── DashboardSections  — Authed (phase 2+, overview rhythm via PageStack)
         ├── PageHeader       — eyebrow (phase), title ("Welcome back"), streak, ONE primary CTA
         ├── ToneDemoCard     — BM-2 wedge ("Hear your tone")
-        ├── DailyPlanStrip   — Epic 35 Story 35-8 daily-plan strip (hidden for fast_casual/guests)
+        ├── DailyPlanStrip   — Epic 35 Story 35-8 daily-plan strip (hidden for guests; fast_casual audio-first mix, Epic 38 Story 38-8)
         │     └── DailyPlanStripView — props-based presentational shell (Box card,
         │                              Badge, Chip, Button, Skeleton, Empty, Alert, Icon)
         └── "Pick up where you left off" — section head + resumed activity row (or honest empty)
@@ -153,7 +153,7 @@ DashboardPage            — Route container (`pages/dashboard/DashboardPage.tsx
   "Open the goal router" → `/learn/goal-router`), `gated` (403 `TONE_GATE_REQUIRED` → `Empty`
   "Pass the tone check to open your study queue" + ghost "Take the tone gate" → `/learn/tone-gate`),
   `error` (`Alert tone="error"` + ghost "Try again"), `edge` (`degraded: true` → text note with the
-  server band values, never fabricated anchors), `hidden` (guest or `fast_casual` — not rendered).
+  server band values, never fabricated anchors), `hidden` (guest — not rendered).
 - **No `Progress`** (the response carries no completion state), no gradient/glass/glow/emoji, all
   strip actions secondary/ghost so `PageHeader` keeps the only primary CTA.
 - **a11y:** section labelled by the `h2`; band percentages are text; loading sets `aria-busy`;
@@ -171,8 +171,7 @@ No feature stores (no Zustand/Context here). `DashboardPage` reads auth via `use
 auth via `useAuth()` and the track via `usePhaseGate()` and calls `fetchStudyQueue()`
 (`features/dashboard/services/studyQueueService.ts`) → `GET /v1/study/queue`
 (`ROUTE_PATTERNS.studyQueue`; the dashboard calls it with no `limit`, server default 20). The hook
-maps 403 `TONE_GATE_REQUIRED` → `gated`, `activeTrack: null` → `no-track`, `fast_casual` (phase
-gate or response) → `hidden`, guest → `hidden` (no request), any other failure → `error` with
+maps 403 `TONE_GATE_REQUIRED` → `gated`, `activeTrack: null` → `no-track`, `fast_casual` → `populated` (server bands, heading "Today's audio-first plan"), guest → `hidden` (no request), any other failure → `error` with
 retry, and exposes the server `degraded` flag. No polling or real-time subscriptions.
 
 ## Responsive scope

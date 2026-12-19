@@ -1,7 +1,7 @@
 ---
 purpose: "High-level system design decisions, architectural patterns, and technology choices"
 status: active
-last-verified: 2026-12-18
+last-verified: 2026-12-19
 type: architecture
 ---
 
@@ -384,8 +384,8 @@ Items with repeated failures are flagged as "leeches" for targeted Pareto-based 
 - **Goal-router module**: goal-based track decision — `POST /v1/goal-router/decisions` (`RequireAuthGuard`): validates and recomputes the shared three-question decision matrix, writes `track` + goal fields (`weeklyStudyHours`, `syllabusPreference`, `goalObjective`, `goalHorizon`, `handwritingTolerance`) through `LearnerTrackService.setTrack(..., TRACK_SOURCES.GOAL_ROUTER, goalProfile)` in one `prisma.$transaction` (history row `source = "goal_router"`); same-track re-run upserts goal fields without a history row; guests rejected (401/403).
 - **Tone-gate module**: 20 inert drills + status read (`GET /v1/tone-gate/drills`, `GET /v1/tone-gate/status`) and the scoring orchestrator `POST /v1/tone-gate/attempts` (`OptionalAuthGuard`, `Idempotency-Key`) — sole server-side writer of `PhaseGate.toneGatePassed`/`toneGatePassedAt`, guest `toneGateToken` issued on pass, no fallback scoring path (scorer unavailable → 503 `SCORER_UNAVAILABLE`, latency > 1.5 s → 504 `SPEECH_API_LATENCY_EXCEEDED`).
 - **Speech-scoring module**: the `ToneScorer` seam (M1 fixture scorer / `NotConfiguredToneScorer`), the idempotent result-only `ToneGateAttempt` store (no audio/f0 persisted), the guest attempt budget (`toneGateAttemptBudget` + per-guest counter), and `POST /v1/speaking/attempts` (`OptionalAuthGuard`, A1 shadowing + A2 read-aloud).
-- **Study module** (Epic 35): guarded `GET /v1/study/queue` (`OptionalAuthGuard, RequireToneGateGuard`, `limit` default 20 / range 10–50) — the band allocator (45 % / 42.5 % / 12.5 % largest-remainder, also the AC5 rebalancer), candidate pools (all HSK 1–2 words reachable via `digital_recognition`, writing strictly `Character.isHskHandwritingSubset = true`, grammar in `hskLevel asc, sortOrder asc` only after `PhaseGate.phase1Passed` and capped at 1/3 of the reading band), PS-02 audio suppression via the shared `isMastered`, confusable interleaving (A28(2)), 24 module-local chunk frames (AC12), and the closed two-track switch (`fast_casual` → empty blocks).
-- **Goal-router preview**: public read-only `GET /v1/goal-router/preview` returning `{ standardHsk: LoopPreview, fastCasual: null }` — deterministic provider map in `modules/goal-router/providers/`; the `fast_casual` slot stays `null` until Epic 38.
+- **Study module** (Epic 35): guarded `GET /v1/study/queue` (`OptionalAuthGuard, RequireToneGateGuard`, `limit` default 20 / range 10–50) — the band allocator (45 % / 42.5 % / 12.5 % largest-remainder, also the AC5 rebalancer), candidate pools (all HSK 1–2 words reachable via `digital_recognition`, writing strictly `Character.isHskHandwritingSubset = true`, grammar in `hskLevel asc, sortOrder asc` only after `PhaseGate.phase1Passed` and capped at 1/3 of the reading band), PS-02 audio suppression via the shared `isMastered`, confusable interleaving (A28(2)), 24 module-local chunk frames (AC12), and the closed two-track switch. `fast_casual` (Epic 38) composes `listening_speaking` and `reading_recognition` blocks only (`FAST_CASUAL_BAND_BOUNDS` 75-85 / 15-25 / 0, `casualSpokenRank <= 200` first, no grammar, no writing candidates loaded); its listening items carry `responseWindowMs = 5000` and `replayAllowed`. Guests and a null track stay empty. Writing is also refused server-side on `POST /v1/review/result` and `POST /v1/study/handwriting/rate` (`HANDWRITING_SUPPRESSED`) and in the quiz pool.
+- **Goal-router preview**: public read-only `GET /v1/goal-router/preview` returning `{ standardHsk: LoopPreview, fastCasual: LoopPreview | null }` — deterministic provider map in `modules/goal-router/providers/`; Epic 38 registered `FastCasualLoopPreviewProvider` in the `fastCasual` slot (a slot left `null` is still served as `null`).
 
 **See detailed documentation:**
 
@@ -503,4 +503,4 @@ Personalized error explanations for incorrect quiz answers via Gemini API, with 
 
 ---
 
-**Last Updated:** December 18, 2026
+**Last Updated:** December 19, 2026

@@ -105,6 +105,37 @@ describe("StudyQueueRepository (Epic 35 / Story 35-5, 35-6)", () => {
     ]);
   });
 
+  it("carries casualSpokenRank onto ranked words only (Story 38-2)", async () => {
+    vi.mocked(prisma.word.findMany).mockResolvedValue([
+      {
+        id: "w_r",
+        simplified: "我",
+        pinyin: "wǒ",
+        meaning: "I",
+        hskLevel: 1,
+        casualSpokenRank: 3,
+        wordHskLevels: [{ hskLevel: 1 }],
+      },
+      {
+        id: "w_n",
+        simplified: "你",
+        pinyin: "nǐ",
+        meaning: "you",
+        hskLevel: 1,
+        casualSpokenRank: null,
+        wordHskLevels: [{ hskLevel: 1 }],
+      },
+    ] as never);
+
+    const words = await repository.findHsk12Words();
+
+    expect(words[0].casualSpokenRank).toBe(3);
+    expect(words[1]).not.toHaveProperty("casualSpokenRank");
+    expect(vi.mocked(prisma.word.findMany).mock.calls[0][0]?.select).toMatchObject({
+      casualSpokenRank: true,
+    });
+  });
+
   it("dedupes multi-level tagged words by wordId and keeps the lowest HSK 1–2 tag", async () => {
     vi.mocked(prisma.word.findMany).mockResolvedValue([
       {

@@ -17,6 +17,8 @@ type ReviewCardResultProps = {
   pinyinCorrect: boolean;
   toneCorrect: boolean;
   onRate: (rating: Rating) => void;
+  /** Offline in the audio-first session: ratings are not queued, so the controls are off. */
+  ratingsDisabled?: boolean;
 };
 
 const RATINGS: { value: Rating; label: string; desc: string }[] = [
@@ -30,6 +32,7 @@ function ReviewCardResultComponent({
   pinyinCorrect,
   toneCorrect,
   onRate,
+  ratingsDisabled = false,
 }: ReviewCardResultProps) {
   const displayChar = item.character ?? item.front;
   // Display the plain (digitless) pinyin when available — item.front may carry
@@ -109,6 +112,7 @@ function ReviewCardResultComponent({
                 }
                 data-rating={r.value}
                 className="review-card__rating-btn flex-col flex-1 gap-xs"
+                disabled={ratingsDisabled}
                 onClick={() => onRate(r.value)}
               >
                 <span className="font-lg">{r.label}</span>

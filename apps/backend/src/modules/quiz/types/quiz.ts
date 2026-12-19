@@ -12,6 +12,12 @@ export interface QuizStrategy {
   passThreshold: number;
   timeLimitMinutes?: number;
   tierRules?: Record<string, { passThreshold?: number }>;
+  /**
+   * The skill dimension a format exercises. Only a format that writes the
+   * handwriting dimension declares it; `fast_casual` learners are refused such
+   * a pool (Epic 38 / Story 38-3). Absent for every format today.
+   */
+  skillDimension?: string;
   generateQuestions(userId?: string, ...args: unknown[]): Promise<unknown[]>;
 }
 

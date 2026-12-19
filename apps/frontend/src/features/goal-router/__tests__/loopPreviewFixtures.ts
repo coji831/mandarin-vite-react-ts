@@ -70,52 +70,54 @@ export const STANDARD_HSK_PREVIEW: LoopPreview = {
   ],
 };
 
+/** Mirrors the real `FastCasualLoopPreviewProvider` output (Epic 38 / Story 38-5). */
 export const FAST_CASUAL_PREVIEW: LoopPreview = {
   track: "fast_casual",
   title: "Fast Casual Loop",
-  summary: "A light everyday loop for travel, family, and speaking — no writing subset.",
+  summary:
+    "A spoken-first daily loop: mostly listening and speaking, a little reading recognition, and no writing.",
   composition: [
-    { skillMode: "listening_speaking", min: 0.4, max: 0.5 },
-    { skillMode: "reading_recognition", min: 0.4, max: 0.45 },
-    { skillMode: "writing", min: 0.1, max: 0.15 },
+    { skillMode: "listening_speaking", min: 0.75, max: 0.85 },
+    { skillMode: "reading_recognition", min: 0.15, max: 0.25 },
+    { skillMode: "writing", min: 0, max: 0 },
   ],
   sampleItems: [
     {
       itemType: "chunk_frame",
-      itemId: "chunk_101",
-      front: "谢谢",
-      back: "xièxie — thank you",
+      itemId: "chunk_001",
+      front: "你好",
+      back: "nǐ hǎo — hello",
       skillDimension: null,
       hskLevel: null,
     },
     {
       itemType: "word",
-      itemId: "fc_00001",
-      front: "咖啡",
-      back: "kāfēi — coffee",
+      itemId: "w_00001",
+      front: "爱",
+      back: "ài — to love; to be fond of; to like",
       skillDimension: "audio_spoken",
       hskLevel: 1,
     },
     {
       itemType: "word",
-      itemId: "fc_00002",
-      front: "朋友",
-      back: "péngyou — friend",
+      itemId: "w_00003",
+      front: "八",
+      back: "bā — eight",
+      skillDimension: "audio_spoken",
+      hskLevel: 1,
+    },
+    {
+      itemType: "word",
+      itemId: "w_00002",
+      front: "爱好",
+      back: "àihào — hobby; interest",
       skillDimension: "digital_recognition",
-      hskLevel: 1,
-    },
-    {
-      itemType: "word",
-      itemId: "fc_00003",
-      front: "吃饭",
-      back: "chīfàn — to eat a meal",
-      skillDimension: "audio_spoken",
       hskLevel: 1,
     },
   ],
 };
 
-/** The real backend response in 35: standard preview present, fast_casual null. */
+/** A null-provider response: standard preview present, fast_casual slot null (honest empty state). */
 export function makePreviewResponse(
   overrides: Partial<LoopPreviewResponse> = {},
 ): LoopPreviewResponse {
@@ -126,7 +128,7 @@ export function makePreviewResponse(
   };
 }
 
-/** Both-loops response for the injectable fixture provider proof. */
+/** The real backend response since Epic 38: both providers registered. */
 export function makeBothLoopsResponse(): LoopPreviewResponse {
   return {
     standardHsk: clonePreview(STANDARD_HSK_PREVIEW),

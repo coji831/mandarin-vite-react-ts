@@ -589,28 +589,161 @@ describe("StudyQueueComposer — confusable interleaving (Story 35-7, A28(2))", 
   });
 });
 
-describe("StudyQueueComposer — closed tracks (AC6)", () => {
-  it("returns empty bands/blocks for fast_casual without loading candidates", async () => {
+function rankedListening(index: number, rank: number | null): StudyCandidate {
+  return {
+    ...listeningCandidate(index),
+    ...(rank !== null ? { casualSpokenRank: rank } : {}),
+  };
+}
+
+function rankedRecognition(index: number, rank: number | null): StudyCandidate {
+  return {
+    ...recognitionCandidate(index),
+    ...(rank !== null ? { casualSpokenRank: rank } : {}),
+  };
+}
+
+describe("StudyQueueComposer — fast_casual (Story 38-2)", () => {
+  const FAST_CASUAL_REQUEST = {
+    identity: REGISTERED,
+    track: LEARNING_TRACKS.FAST_CASUAL,
+    phase1Passed: true,
+    limit: 20,
+  };
+
+  it("composes listening_speaking + reading_recognition only with writing weights {0,0}", async () => {
+    const { provider, loadCandidates } = makeProvider(makePools(30, 30, 30));
+    const composer = new StudyQueueComposer(provider);
+
+    const response = await composer.compose(FAST_CASUAL_REQUEST);
+
+    expect(loadCandidates).toHaveBeenCalledWith({
+      identity: REGISTERED,
+      phase1Passed: false,
+      includeWriting: false,
+    });
+    expect(response.activeTrack).toBe("fast_casual");
+    expect(response.degraded).toBe(false);
+    expect(response.skillWeights).toEqual({
+      listening_speaking: { min: 0.75, max: 0.85 },
+      reading_recognition: { min: 0.15, max: 0.25 },
+      writing: { min: 0, max: 0 },
+    });
+    expect(response.blocks.map((block) => block.skillMode)).toEqual([LS, RR]);
+    expect(response.bands).toEqual([
+      { skillMode: LS, count: 16, ratio: 0.8, inBounds: true },
+      { skillMode: RR, count: 4, ratio: 0.2, inBounds: true },
+    ]);
+    const items = response.blocks.flatMap((block) => block.items);
+    expect(items).toHaveLength(20);
+    expect(items.some((item) => item.skillDimension === "handwriting")).toBe(false);
+    expect(items.some((item) => item.skillMode === WR)).toBe(false);
+  });
+
+  it("gives listening items a 5000 ms response window and replay; reading items none", async () => {
+    const composer = new StudyQueueComposer(makeProvider(makePools(30, 30, 0)).provider);
+
+    const response = await composer.compose(FAST_CASUAL_REQUEST);
+
+    const listening = response.blocks.find((block) => block.skillMode === LS)?.items ?? [];
+    const reading = response.blocks.find((block) => block.skillMode === RR)?.items ?? [];
+    expect(listening.length).toBeGreaterThan(0);
+    for (const item of listening) {
+      expect(item.responseWindowMs).toBe(5000);
+      expect(item.replayAllowed).toBe(true);
+    }
+    for (const item of reading) {
+      expect(item).not.toHaveProperty("responseWindowMs");
+      expect(item).not.toHaveProperty("replayAllowed");
+    }
+  });
+
+  it("leaves standard_hsk items without the audio-first fields", async () => {
+    const composer = new StudyQueueComposer(makeProvider(makePools(30, 30, 30)).provider);
+
+    const response = await composer.compose({
+      ...FAST_CASUAL_REQUEST,
+      track: LEARNING_TRACKS.STANDARD_HSK,
+    });
+
+    const items = response.blocks.flatMap((block) => block.items);
+    expect(items.length).toBeGreaterThan(0);
+    for (const item of items) {
+      expect(item).not.toHaveProperty("responseWindowMs");
+      expect(item).not.toHaveProperty("replayAllowed");
+    }
+  });
+
+  it("never emits grammar items even when the pool carries them", async () => {
+    const pools = makePools(30, 30, 0);
+    pools.reading_recognition = [
+      grammarCandidate(1, 1),
+      grammarCandidate(2, 1),
+      ...pools.reading_recognition,
+    ];
+    const composer = new StudyQueueComposer(makeProvider(pools).provider);
+
+    const response = await composer.compose(FAST_CASUAL_REQUEST);
+
+    const items = response.blocks.flatMap((block) => block.items);
+    expect(items.some((item) => item.itemType === "grammar")).toBe(false);
+  });
+
+  it("ranks casualSpokenRank <= 200 words ahead of lower-ranked and unranked words", async () => {
+    const pools: StudyBandCandidates = {
+      listening_speaking: [
+        rankedListening(0, null),
+        rankedListening(1, 900),
+        rankedListening(2, 150),
+        rankedListening(3, 3),
+        rankedListening(4, 201),
+        rankedListening(5, 200),
+      ],
+      reading_recognition: [
+        rankedRecognition(0, 500),
+        rankedRecognition(1, 7),
+        rankedRecognition(2, null),
+        rankedRecognition(3, 120),
+      ],
+      writing: [],
+    };
+    const composer = new StudyQueueComposer(makeProvider(pools).provider);
+
+    const response = await composer.compose({ ...FAST_CASUAL_REQUEST, limit: 10 });
+
+    const listening = response.blocks.find((block) => block.skillMode === LS)?.items ?? [];
+    const reading = response.blocks.find((block) => block.skillMode === RR)?.items ?? [];
+    const spoken = listening.filter((item) => item.kind !== "chunk_frame").map((i) => i.itemId);
+    // Rank <= 200 first (rank asc: 3, 150, 200), then the rest in provider order.
+    expect(spoken.slice(0, 3)).toEqual(["ls-3", "ls-2", "ls-5"]);
+    expect(reading.map((item) => item.itemId).slice(0, 2)).toEqual(["rr-1", "rr-3"]);
+  });
+
+  it("shrinks the band on a short pool and never back-fills writing", async () => {
+    const composer = new StudyQueueComposer(makeProvider(makePools(3, 1, 40)).provider);
+
+    const response = await composer.compose({ ...FAST_CASUAL_REQUEST, limit: 20 });
+
+    expect(response.degraded).toBe(true);
+    const items = response.blocks.flatMap((block) => block.items);
+    expect(items.length).toBeLessThan(20);
+    expect(response.blocks.map((block) => block.skillMode)).toEqual([LS, RR]);
+    expect(items.some((item) => item.skillDimension === "handwriting")).toBe(false);
+  });
+
+  it("keeps a guest empty for fast_casual (no candidate load)", async () => {
     const { provider, loadCandidates } = makeProvider(makePools(20, 20, 20));
     const composer = new StudyQueueComposer(provider);
 
-    const response = await composer.compose({
-      identity: REGISTERED,
-      track: LEARNING_TRACKS.FAST_CASUAL,
-      phase1Passed: true,
-      limit: 20,
-    });
+    const response = await composer.compose({ ...FAST_CASUAL_REQUEST, identity: null });
 
-    expect(response).toEqual({
-      activeTrack: "fast_casual",
-      skillWeights: EXPECTED_WEIGHTS,
-      bands: [],
-      blocks: [],
-      degraded: false,
-    });
+    expect(response.activeTrack).toBeNull();
+    expect(response.blocks).toEqual([]);
     expect(loadCandidates).not.toHaveBeenCalled();
   });
+});
 
+describe("StudyQueueComposer — closed tracks (AC6)", () => {
   it("returns activeTrack null and empty bands/blocks when no track is chosen", async () => {
     const { provider, loadCandidates } = makeProvider(makePools(20, 20, 20));
     const composer = new StudyQueueComposer(provider);
