@@ -1,9 +1,9 @@
 ---
 purpose: "Speaking guardrail — weekly minutes, 15-minute prompts, external tutor links and the two-week nudge that prevents Mute Chinese. Carries MVP-08. Net-new UI."
 status: ratified
-last-verified: 2026-12-16
+last-verified: 2026-12-19
 type: planning
-epic-status: planned
+epic-status: completed
 dependencies: [27, 30, 32, 35]
 ---
 
