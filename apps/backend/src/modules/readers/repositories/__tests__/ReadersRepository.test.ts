@@ -13,7 +13,11 @@ vi.mock("../../../../shared/infrastructure/database/client.js", () => {
     findUnique: vi.fn(),
     findMany: vi.fn(),
   };
-  return { prisma: { word } };
+  const passage = {
+    findFirst: vi.fn(),
+    findMany: vi.fn(),
+  };
+  return { prisma: { word, passage } };
 });
 
 import { prisma } from "../../../../shared/infrastructure/database/client.js";
@@ -107,6 +111,104 @@ describe("ReadersRepository word reads (Epic 39 / Stories 39-3, 39-6)", () => {
           where: { id: { in: ["w_1", "w_2"] }, simplified: { not: null } },
         }),
       );
+    });
+  });
+
+  describe("passage visibility (identity fix, Epic 39)", () => {
+    interface PassageFixture {
+      id: string;
+      hskLevel: number;
+      passageIndex: number;
+      generatedById: string | null;
+    }
+
+    /** Shared (`generatedById` null), user-a's own, and user-b's generated passage. */
+    const passages: PassageFixture[] = [
+      { id: "p-shared", hskLevel: 1, passageIndex: 0, generatedById: null },
+      { id: "p-a", hskLevel: 1, passageIndex: 1, generatedById: "user-a" },
+      { id: "p-b", hskLevel: 1, passageIndex: 2, generatedById: "user-b" },
+    ];
+
+    interface WhereClause {
+      id?: string;
+      hskLevel?: number;
+      generatedById?: string | null;
+      OR?: WhereClause[];
+    }
+
+    /** Evaluates the subset of Prisma `where` the visibility predicate uses. */
+    function matchesWhere(row: PassageFixture, where: WhereClause): boolean {
+      if (where.OR && !where.OR.some((clause) => matchesWhere(row, clause))) return false;
+      if (where.id !== undefined && row.id !== where.id) return false;
+      if (where.hskLevel !== undefined && row.hskLevel !== where.hskLevel) return false;
+      if ("generatedById" in where && row.generatedById !== where.generatedById) return false;
+      return true;
+    }
+
+    beforeEach(() => {
+      vi.mocked(prisma.passage.findFirst).mockImplementation(
+        (async ({ where }: { where: WhereClause }) =>
+          passages.find((row) => matchesWhere(row, where)) ?? null) as never,
+      );
+      vi.mocked(prisma.passage.findMany).mockImplementation((async ({
+        where,
+      }: {
+        where: WhereClause;
+      }) => passages.filter((row) => matchesWhere(row, where))) as never);
+    });
+
+    it("guest: findPassages lists shared passages only, never another user's generated one", async () => {
+      const listed = await repository.findPassages();
+
+      expect(listed.map((p) => p.id)).toEqual(["p-shared"]);
+      expect(prisma.passage.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({ where: { generatedById: null } }),
+      );
+    });
+
+    it("signed-in user: findPassages lists shared and the caller's own, not another user's", async () => {
+      const listed = await repository.findPassages(undefined, "user-a");
+
+      expect(listed.map((p) => p.id)).toEqual(["p-shared", "p-a"]);
+    });
+
+    it("findPassages keeps the hskLevel filter alongside the visibility predicate", async () => {
+      const listed = await repository.findPassages(2, "user-a");
+
+      expect(listed).toEqual([]);
+      expect(prisma.passage.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: {
+            hskLevel: 2,
+            OR: [{ generatedById: null }, { generatedById: "user-a" }],
+          },
+        }),
+      );
+    });
+
+    it("guest: findPassageById returns a shared passage and null for a user-generated one", async () => {
+      await expect(repository.findPassageById("p-shared")).resolves.toMatchObject({
+        id: "p-shared",
+      });
+      await expect(repository.findPassageById("p-a")).resolves.toBeNull();
+    });
+
+    it("user-a: findPassageById returns own and shared, and null for user-b's passage", async () => {
+      await expect(repository.findPassageById("p-a", "user-a")).resolves.toMatchObject({
+        id: "p-a",
+      });
+      await expect(repository.findPassageById("p-shared", "user-a")).resolves.toMatchObject({
+        id: "p-shared",
+      });
+      await expect(repository.findPassageById("p-b", "user-a")).resolves.toBeNull();
+    });
+
+    it("a hidden passage and a missing one are indistinguishable (both null)", async () => {
+      const hidden = await repository.findPassageById("p-b", "user-a");
+      const missing = await repository.findPassageById("no-such-passage", "user-a");
+
+      expect(hidden).toBeNull();
+      expect(missing).toBeNull();
     });
   });
 });

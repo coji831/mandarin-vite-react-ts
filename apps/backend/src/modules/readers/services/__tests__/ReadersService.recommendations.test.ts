@@ -177,21 +177,27 @@ describe("ReadersService.recommendPassages (Epic 39 / Story 39-6)", () => {
     expect(forB.map((r) => r.passageId)).toEqual(["p-chi"]);
   });
 
-  it("excludes the caller's own generated passages, as the passage list does", async () => {
+  it("candidates are shared or own: the caller's own are excluded as in the list, and another user's generated passage is never a candidate", async () => {
     mockRepository.findStudiedWordRows.mockResolvedValue([wordRow("w-ni")]);
-    mockRepository.findPassages.mockResolvedValue([
+    const everyPassage = [
       { ...passageWithText("p-own", "你好"), generatedById: "user-a" },
+      { ...passageWithText("p-other", "你好"), generatedById: "user-b" },
       passageWithText("p-shared", "你好"),
-    ]);
+    ];
+    // The repository applies the shared-or-own predicate in its query (ReadersRepository.findPassages).
+    mockRepository.findPassages.mockImplementation(async (_hskLevel?: number, userId?: string) =>
+      everyPassage.filter((p) => p.generatedById === null || p.generatedById === userId),
+    );
 
     await expect(service.recommendPassages("user-a")).resolves.toEqual([
       { passageId: "p-shared", reason: "Uses 1 words you have studied" },
     ]);
-    // Another learner sees the generated passage too; equal shares keep the passage order.
+    expect(mockRepository.findPassages).toHaveBeenCalledWith(undefined, "user-a");
+    // user-b never sees user-a's generated passage, and their own is excluded as in the list.
     await expect(service.recommendPassages("user-b")).resolves.toEqual([
-      { passageId: "p-own", reason: "Uses 1 words you have studied" },
       { passageId: "p-shared", reason: "Uses 1 words you have studied" },
     ]);
+    expect(mockRepository.findPassages).toHaveBeenCalledWith(undefined, "user-b");
   });
 
   it("segments only the passages that can contain a studied word (cold cache)", async () => {

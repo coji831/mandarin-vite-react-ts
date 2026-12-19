@@ -448,11 +448,27 @@ describe("ReadersNestController", () => {
       const result = await controller.getPassageAudio({ params: { id: "passage-1" } } as any);
 
       expect(result).toEqual({ data: audioResponse });
-      expect(mockService.getPassageAudio).toHaveBeenCalledWith("passage-1", {
-        userId: null,
-        guestKey: expect.stringMatching(/^[0-9a-f]{16}$/),
-        idempotencyKey: null,
-      });
+      expect(mockService.getPassageAudio).toHaveBeenCalledWith(
+        "passage-1",
+        {
+          userId: null,
+          guestKey: expect.stringMatching(/^[0-9a-f]{16}$/),
+          idempotencyKey: null,
+        },
+        undefined,
+      );
+    });
+
+    it("passes the signed-in caller id so the service scopes the passage to shared or own", async () => {
+      mockService.getPassageAudio.mockResolvedValue({ audioUrls: {} });
+
+      await controller.getPassageAudio({ params: { id: "passage-1" }, userId: "user-1" } as any);
+
+      expect(mockService.getPassageAudio).toHaveBeenCalledWith(
+        "passage-1",
+        expect.objectContaining({ userId: "user-1" }),
+        "user-1",
+      );
     });
 
     it("passes a 429 quota HttpException through unchanged (Story 34-7)", async () => {
@@ -787,6 +803,122 @@ describe("ReadersNestController", () => {
       await expect(
         controller.checkBookmarkByPassage({ params: { passageId: "passage-1" } } as any),
       ).rejects.toBeInstanceOf(UnauthorizedException);
+    });
+  });
+
+  // ── Identity fix (Epic 39): a passage the caller may not see is a 404 ─────
+
+  describe("hidden or missing passage (identity fix, Epic 39)", () => {
+    it("getPassage: a hidden passage and a missing one return the same 404 body", async () => {
+      mockService.getPassage.mockRejectedValueOnce(new PassageNotFoundError("passage-a"));
+      mockService.getPassage.mockRejectedValueOnce(new PassageNotFoundError("no-such-passage"));
+
+      const hidden = await controller
+        .getPassage({ params: { id: "passage-a" }, query: {}, userId: "user-b" } as any)
+        .catch((e: unknown) => e);
+      const missing = await controller
+        .getPassage({ params: { id: "no-such-passage" }, query: {}, userId: "user-b" } as any)
+        .catch((e: unknown) => e);
+
+      expect(mockService.getPassage).toHaveBeenNthCalledWith(1, "passage-a", "user-b");
+      expect(hidden).toBeInstanceOf(NotFoundException);
+      expect((hidden as NotFoundException).getResponse()).toEqual({
+        code: "NOT_FOUND",
+        message: "Failed to get passage",
+      });
+      expect((missing as NotFoundException).getResponse()).toEqual(
+        (hidden as NotFoundException).getResponse(),
+      );
+    });
+
+    it("getSession: a hidden passage maps to 404 NOT_FOUND", async () => {
+      mockService.getOrCreateSession.mockRejectedValue(new PassageNotFoundError("passage-a"));
+
+      const error = await controller
+        .getSession({ params: { passageId: "passage-a" }, userId: "user-b" } as any)
+        .catch((e: unknown) => e);
+
+      expect(error).toBeInstanceOf(NotFoundException);
+      expect((error as NotFoundException).getResponse()).toEqual({
+        code: "NOT_FOUND",
+        message: "Failed to get session",
+      });
+    });
+
+    it("updateSession: a hidden passage maps to 404 NOT_FOUND", async () => {
+      mockService.updatePosition.mockRejectedValue(new PassageNotFoundError("passage-a"));
+
+      const error = await controller
+        .updateSession(
+          { currentSentence: 1 } as any,
+          {
+            params: { passageId: "passage-a" },
+            userId: "user-b",
+          } as any,
+        )
+        .catch((e: unknown) => e);
+
+      expect(error).toBeInstanceOf(NotFoundException);
+      expect((error as NotFoundException).getResponse()).toEqual({
+        code: "NOT_FOUND",
+        message: "Failed to update session",
+      });
+    });
+
+    it("completePassage: a hidden passage maps to 404 NOT_FOUND", async () => {
+      mockService.markCompleted.mockRejectedValue(new PassageNotFoundError("passage-a"));
+
+      const error = await controller
+        .completePassage({ params: { passageId: "passage-a" }, userId: "user-b" } as any)
+        .catch((e: unknown) => e);
+
+      expect(error).toBeInstanceOf(NotFoundException);
+      expect((error as NotFoundException).getResponse()).toEqual({
+        code: "NOT_FOUND",
+        message: "Failed to complete passage",
+      });
+    });
+
+    it("addBookmark: a hidden passage maps to 404 NOT_FOUND", async () => {
+      mockService.addBookmark.mockRejectedValue(new PassageNotFoundError("passage-a"));
+
+      const error = await controller
+        .addBookmark({ passageId: "passage-a" } as any, { userId: "user-b" } as any)
+        .catch((e: unknown) => e);
+
+      expect(error).toBeInstanceOf(NotFoundException);
+      expect((error as NotFoundException).getResponse()).toEqual({
+        code: "NOT_FOUND",
+        message: "Failed to add bookmark",
+      });
+    });
+
+    it("deleteBookmarkByPassage: a hidden passage maps to 404 NOT_FOUND, not a silent 204", async () => {
+      mockService.removeBookmarkByPassage.mockRejectedValue(new PassageNotFoundError("passage-a"));
+
+      const error = await controller
+        .deleteBookmarkByPassage({ params: { passageId: "passage-a" }, userId: "user-b" } as any)
+        .catch((e: unknown) => e);
+
+      expect(error).toBeInstanceOf(NotFoundException);
+      expect((error as NotFoundException).getResponse()).toEqual({
+        code: "NOT_FOUND",
+        message: "Failed to remove bookmark",
+      });
+    });
+
+    it("checkBookmarkByPassage: a hidden passage maps to 404 NOT_FOUND", async () => {
+      mockService.checkBookmarkByPassage.mockRejectedValue(new PassageNotFoundError("passage-a"));
+
+      const error = await controller
+        .checkBookmarkByPassage({ params: { passageId: "passage-a" }, userId: "user-b" } as any)
+        .catch((e: unknown) => e);
+
+      expect(error).toBeInstanceOf(NotFoundException);
+      expect((error as NotFoundException).getResponse()).toEqual({
+        code: "NOT_FOUND",
+        message: "Failed to check bookmark",
+      });
     });
   });
 });

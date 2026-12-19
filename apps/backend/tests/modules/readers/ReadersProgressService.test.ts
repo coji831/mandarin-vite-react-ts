@@ -36,6 +36,8 @@ describe("ReadersService — Reading Progress", () => {
       deleteBookmarkByPassage: vi.fn(),
       findBookmarkByPassage: vi.fn(),
       findAllBookmarks: vi.fn(),
+      // A visible passage by default; the hidden-passage cases override this per test.
+      findPassageById: vi.fn(async (id: string) => ({ id })),
     } as unknown as ReadersRepository;
 
     mockSegmenterService = {} as unknown as SegmenterService;
@@ -211,6 +213,36 @@ describe("ReadersService — Reading Progress", () => {
       const result = await service.listBookmarks("user_001");
 
       expect(result).toEqual([]);
+    });
+  });
+
+  describe("hidden passage (identity fix, Epic 39)", () => {
+    beforeEach(() => {
+      // The repository hides another user's generated passage: the same null as a missing one.
+      vi.mocked(mockRepository.findPassageById).mockResolvedValue(null);
+    });
+
+    it("getOrCreateSession and markCompleted on a hidden passage throw PassageNotFoundError and write nothing", async () => {
+      await expect(service.getOrCreateSession("user_001", "passage_001")).rejects.toThrow(
+        "passage_001",
+      );
+      await expect(service.markCompleted("user_001", "passage_001")).rejects.toThrow("passage_001");
+      expect(mockRepository.getOrCreateSession).not.toHaveBeenCalled();
+      expect(mockRepository.completePassage).not.toHaveBeenCalled();
+      expect(mockRepository.findPassageById).toHaveBeenCalledWith("passage_001", "user_001");
+    });
+
+    it("addBookmark, removeBookmarkByPassage and checkBookmarkByPassage on a hidden passage write and read nothing", async () => {
+      await expect(service.addBookmark("user_001", "passage_001")).rejects.toThrow("passage_001");
+      await expect(service.removeBookmarkByPassage("user_001", "passage_001")).rejects.toThrow(
+        "passage_001",
+      );
+      await expect(service.checkBookmarkByPassage("user_001", "passage_001")).rejects.toThrow(
+        "passage_001",
+      );
+      expect(mockRepository.createBookmark).not.toHaveBeenCalled();
+      expect(mockRepository.deleteBookmarkByPassage).not.toHaveBeenCalled();
+      expect(mockRepository.findBookmarkByPassage).not.toHaveBeenCalled();
     });
   });
 });

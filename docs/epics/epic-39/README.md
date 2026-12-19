@@ -142,7 +142,7 @@ Tick evidence for AC6 and AC8 (close truth-check, 2026-12-19):
 
 ### Known gaps
 
-- `findPassages` has no identity predicate. `apps/backend/src/modules/readers/nest/readers-nest.controller.ts:120-127` documents that `ReadersRepository.findPassages(hskLevel?)` selects every passage and filters by nothing beyond `hskLevel`. This epic does not change it; the recommendation scorer (39-6) reads the result as returned -> not v1 — owner to assign. Recommendations carry the same gap for other users' generated passages where not excluded. Own-passage exclusion now applies to recommendations (`passage.generatedById === userId` in `ReadersService.recommendPassages`).
+- Resolved: passage reads filter by generatedById (shared or own), fix now per owner decision, in the epic-39 identity fix commit.
 - Strip focus ring offset: the strip heading's focus ring reads `--width-focus` and `--focus-ring` (`apps/frontend/src/features/dashboard/components/RecommendationStrip.css`) and no spine `outline-offset` token exists, so `outline-offset` is the default `0` (the original design was 2px). Owner decision: accept `0`, or add a spine token. Owning doc: story 39-7.
 - Save rating decision: moot. A save is not a rating (see Decisions), so the question of sending rating `again` on save does not apply. Owning doc: story 39-3.
 - The retired pre-rescope G4 note pins superseded tables (`ReviewItem`, `QuizAttemptAnswer`, `Bookmark`, `ReadingSession`); it is recorded superseded, and the read path stays cached (`docs/business/research/feature-validation-2026.md:90,96`).
