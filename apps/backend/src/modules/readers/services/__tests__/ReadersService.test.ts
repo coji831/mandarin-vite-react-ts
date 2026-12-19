@@ -544,7 +544,7 @@ describe("ReadersService", () => {
       const result = await service.getRawPassage("nonexistent");
 
       expect(result).toBeNull();
-      expect(mockRepository.findPassageById).toHaveBeenCalledWith("nonexistent");
+      expect(mockRepository.findPassageById).toHaveBeenCalledWith("nonexistent", undefined);
     });
 
     it("should return PassageRecord when passage exists", async () => {
@@ -553,7 +553,7 @@ describe("ReadersService", () => {
       const result = await service.getRawPassage("passage-1");
 
       expect(result).toEqual(mockPassage);
-      expect(mockRepository.findPassageById).toHaveBeenCalledWith("passage-1");
+      expect(mockRepository.findPassageById).toHaveBeenCalledWith("passage-1", undefined);
     });
   });
 
@@ -578,7 +578,7 @@ describe("ReadersService", () => {
       const result = await service.getPassageAudio("passage-1");
 
       expect(result).toEqual(mockAudioResponse);
-      expect(mockRepository.findPassageById).toHaveBeenCalledWith("passage-1");
+      expect(mockRepository.findPassageById).toHaveBeenCalledWith("passage-1", undefined);
       expect(mockReadersAudioService.getPassageAudio).toHaveBeenCalledWith(mockPassage);
     });
 
@@ -594,6 +594,165 @@ describe("ReadersService", () => {
       await service.getPassageAudio("passage-1", usage);
 
       expect(mockReadersAudioService.getPassageAudio).toHaveBeenCalledWith(mockPassage, usage);
+    });
+  });
+
+  describe("passage visibility (identity fix, Epic 39)", () => {
+    const sharedPassage: PassageRecord = {
+      ...mockPassage,
+      id: "passage-shared",
+      generatedById: null,
+    };
+    const userAPassage: PassageRecord = {
+      ...mockPassage,
+      id: "passage-a",
+      generatedById: "user-a",
+    };
+
+    /**
+     * The repository's visibility rule, stubbed for the service: shared rows always, a
+     * generated row only to its generating user. A hidden row is returned as null, the
+     * same as a missing one (the repository test covers the query itself).
+     */
+    function visibleLookup(id: string, userId?: string): PassageRecord | null {
+      const row = [sharedPassage, userAPassage].find((passage) => passage.id === id);
+      if (!row) return null;
+      if (row.generatedById === null) return row;
+      return userId !== undefined && row.generatedById === userId ? row : null;
+    }
+
+    beforeEach(() => {
+      mockRepository.findPassageById.mockImplementation(async (id: string, userId?: string) =>
+        visibleLookup(id, userId),
+      );
+      mockRepository.findPassages.mockResolvedValue([sharedPassage, userAPassage]);
+      mockRepository.getOrCreateSession = vi.fn();
+      mockRepository.upsertSession = vi.fn();
+      mockRepository.completePassage = vi.fn();
+      mockRepository.createBookmark = vi.fn();
+      mockRepository.deleteBookmarkByPassage = vi.fn();
+      mockRepository.findBookmarkByPassage = vi.fn();
+    });
+
+    it("getPassage: a guest cannot read a user-generated passage, and the read has no side effect", async () => {
+      const error = await service.getPassage("passage-a").catch((err: unknown) => err);
+
+      expect(error).toBeInstanceOf(PassageNotFoundError);
+      expect(mockRepository.findPassageById).toHaveBeenCalledWith("passage-a", undefined);
+      expect(mockRepository.incrementAccessCount).not.toHaveBeenCalled();
+    });
+
+    it("getPassage: another signed-in user cannot read user-a's generated passage", async () => {
+      const error = await service.getPassage("passage-a", "user-b").catch((err: unknown) => err);
+
+      expect(error).toBeInstanceOf(PassageNotFoundError);
+      expect(mockRepository.findPassageById).toHaveBeenCalledWith("passage-a", "user-b");
+    });
+
+    it("getPassageAudio: another user's generated passage is PassageNotFoundError and never reaches audio", async () => {
+      const error = await service
+        .getPassageAudio("passage-a", undefined, "user-b")
+        .catch((err: unknown) => err);
+
+      expect(error).toBeInstanceOf(PassageNotFoundError);
+      expect(mockReadersAudioService.getPassageAudio).not.toHaveBeenCalled();
+    });
+
+    it("getPassageAudio: the generating user reads their own passage audio", async () => {
+      mockReadersAudioService.getPassageAudio.mockResolvedValue({ audioUrls: {} });
+
+      await service.getPassageAudio("passage-a", undefined, "user-a");
+
+      expect(mockRepository.findPassageById).toHaveBeenCalledWith("passage-a", "user-a");
+      expect(mockReadersAudioService.getPassageAudio).toHaveBeenCalledWith(userAPassage);
+    });
+
+    it("getPassageAudio: a guest gets shared audio and not a user-generated passage", async () => {
+      mockReadersAudioService.getPassageAudio.mockResolvedValue({ audioUrls: {} });
+
+      await service.getPassageAudio("passage-shared");
+      const error = await service.getPassageAudio("passage-a").catch((err: unknown) => err);
+
+      expect(mockReadersAudioService.getPassageAudio).toHaveBeenCalledTimes(1);
+      expect(error).toBeInstanceOf(PassageNotFoundError);
+    });
+
+    it("getRawPassage: scopes the read to the caller (other user's passage is null)", async () => {
+      await expect(service.getRawPassage("passage-a", "user-b")).resolves.toBeNull();
+      await expect(service.getRawPassage("passage-a", "user-a")).resolves.toEqual(userAPassage);
+    });
+
+    it("listPassages: passes the caller to the repository and drops the caller's own passages", async () => {
+      const forUserA = await service.listPassages(undefined, "user-a");
+
+      expect(mockRepository.findPassages).toHaveBeenCalledWith(undefined, "user-a");
+      expect(forUserA).toEqual([sharedPassage]);
+    });
+
+    it("listPassages: a guest gets exactly what the repository returns for no identity", async () => {
+      mockRepository.findPassages.mockResolvedValue([sharedPassage]);
+
+      await expect(service.listPassages(2)).resolves.toEqual([sharedPassage]);
+      expect(mockRepository.findPassages).toHaveBeenCalledWith(2, undefined);
+    });
+
+    it("selectPassageForGate: the gate passage is drawn from the learner's visible set", async () => {
+      // The repository applies the visibility predicate in its query; stub it the same way.
+      mockRepository.findPassages.mockImplementation(async (_hskLevel?: number, userId?: string) =>
+        [userAPassage].filter((p) => p.generatedById === null || p.generatedById === userId),
+      );
+
+      await expect(service.selectPassageForGate(2, "user-b")).resolves.toBeNull();
+      await expect(service.selectPassageForGate(2, "user-a")).resolves.toEqual(userAPassage);
+      expect(mockRepository.findPassages).toHaveBeenCalledWith(2, "user-b");
+    });
+
+    it("sessions: a hidden passage is PassageNotFoundError and no session row is written", async () => {
+      const error = await service
+        .getOrCreateSession("user-b", "passage-a")
+        .catch((err: unknown) => err);
+
+      expect(error).toBeInstanceOf(PassageNotFoundError);
+      expect(mockRepository.getOrCreateSession).not.toHaveBeenCalled();
+    });
+
+    it("sessions: updatePosition and markCompleted on a hidden passage write nothing", async () => {
+      await expect(service.updatePosition("user-b", "passage-a", 1)).rejects.toBeInstanceOf(
+        PassageNotFoundError,
+      );
+      await expect(service.markCompleted("user-b", "passage-a")).rejects.toBeInstanceOf(
+        PassageNotFoundError,
+      );
+      expect(mockRepository.upsertSession).not.toHaveBeenCalled();
+      expect(mockRepository.completePassage).not.toHaveBeenCalled();
+    });
+
+    it("sessions: a visible passage still gets its session", async () => {
+      mockRepository.getOrCreateSession.mockResolvedValue({
+        id: "s1",
+        currentSentence: 0,
+        completed: false,
+      });
+
+      await expect(service.getOrCreateSession("user-a", "passage-a")).resolves.toEqual({
+        currentSentence: 0,
+        isCompleted: false,
+      });
+    });
+
+    it("bookmarks: add, remove and check on a hidden passage are PassageNotFoundError and touch no bookmark", async () => {
+      await expect(service.addBookmark("user-b", "passage-a")).rejects.toBeInstanceOf(
+        PassageNotFoundError,
+      );
+      await expect(service.removeBookmarkByPassage("user-b", "passage-a")).rejects.toBeInstanceOf(
+        PassageNotFoundError,
+      );
+      await expect(service.checkBookmarkByPassage("user-b", "passage-a")).rejects.toBeInstanceOf(
+        PassageNotFoundError,
+      );
+      expect(mockRepository.createBookmark).not.toHaveBeenCalled();
+      expect(mockRepository.deleteBookmarkByPassage).not.toHaveBeenCalled();
+      expect(mockRepository.findBookmarkByPassage).not.toHaveBeenCalled();
     });
   });
 });

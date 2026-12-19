@@ -212,8 +212,9 @@ const OPTIONAL_AUTH_ROUTES: OptionalAuthRouteRow[] = [
     path: "/v1/readers/passages",
     handler: "src/modules/readers/nest/readers-nest.controller.ts#listPassages",
     guestBehaviour:
-      "passages filtered by `hskLevel` only — the own-generated exclusion is a no-op for a guest (no identity predicate)",
-    reaches: "ReadersService.listPassages → ReadersRepository.findPassages (hskLevel only)",
+      "shared passages only (`generatedById` is null), filtered by `hskLevel`; another user's generated passage is never listed (identity fix, Epic 39)",
+    reaches:
+      "ReadersService.listPassages → ReadersRepository.findPassages(hskLevel, userId) → visibilityWhere (shared, or the caller's own when signed in)",
   },
   {
     verb: "GET",
@@ -367,11 +368,57 @@ const OPTIONAL_USER_ID_SIGNATURES: OptionalUserIdRow[] = [
     evidence: "if (userId) {",
   },
   {
+    // listPassages: the identity is passed to the repository, which applies the
+    // shared-or-own predicate in the query. A guest (undefined) reads shared rows only.
     declaresIn: "src/modules/readers/services/ReadersService.ts#listPassages",
     declares: "userId?: string",
     disposition:
+      "guest-safe-no-user-scope:src/modules/readers/services/ReadersService.ts#listPassages",
+    evidence: "const passages = await this.repository.findPassages(hskLevel, userId);",
+  },
+  {
+    // The visibility predicate (identity fix, Epic 39): shared rows only without a userId,
+    // shared or the caller's own rows with one.
+    declaresIn: "src/modules/readers/repositories/ReadersRepository.ts#visibilityWhere",
+    declares: "userId?: string",
+    disposition:
+      "guest-safe-no-user-scope:src/modules/readers/repositories/ReadersRepository.ts#visibilityWhere",
+    evidence: "if (userId === undefined) {",
+  },
+  {
+    declaresIn: "src/modules/readers/repositories/ReadersRepository.ts#findPassages",
+    declares: "userId?: string",
+    disposition:
       "guest-safe-no-user-scope:src/modules/readers/repositories/ReadersRepository.ts#findPassages",
-    evidence: "async findPassages(hskLevel?: number)",
+    evidence: "visibilityWhere(userId)",
+  },
+  {
+    declaresIn: "src/modules/readers/repositories/ReadersRepository.ts#findPassageById",
+    declares: "userId?: string",
+    disposition:
+      "guest-safe-no-user-scope:src/modules/readers/repositories/ReadersRepository.ts#findPassageById",
+    evidence: "visibilityWhere(userId)",
+  },
+  {
+    declaresIn: "src/modules/readers/services/ReadersService.ts#getRawPassage",
+    declares: "userId?: string",
+    disposition:
+      "guest-safe-no-user-scope:src/modules/readers/services/ReadersService.ts#getRawPassage",
+    evidence: "this.repository.findPassageById(id, userId)",
+  },
+  {
+    declaresIn: "src/modules/readers/services/ReadersService.ts#getPassageAudio",
+    declares: "userId?: string",
+    disposition:
+      "guest-safe-no-user-scope:src/modules/readers/services/ReadersService.ts#getPassageAudio",
+    evidence: "this.repository.findPassageById(id, userId)",
+  },
+  {
+    declaresIn: "src/modules/readers/services/ReadersService.ts#selectPassageForGate",
+    declares: "userId?: string",
+    disposition:
+      "guest-safe-no-user-scope:src/modules/readers/services/ReadersService.ts#selectPassageForGate",
+    evidence: "this.repository.findPassages(hskLevel, userId)",
   },
   {
     declaresIn: "src/modules/readers/services/ReadersService.ts#getPassage",
