@@ -18,8 +18,10 @@ export {
   ReadingView,
   WordPopover,
   AudioControlBar,
+  PivotPreviewPanel,
 } from "./components";
 export type {
+  PivotPreviewPanelProps,
   PassageCardProps,
   ReaderLibraryProps,
   PassageSummary,
@@ -41,7 +43,9 @@ export {
   useAutoSaveProgress,
   useRecommendations,
   RECOMMENDATION_LIMIT,
+  usePivotStatus,
 } from "./hooks";
+export type { UsePivotStatusResult } from "./hooks";
 
 // Audio (Phase 0: readers-owned passage resolver — shared/audio stays feature-free)
 export * from "./audio";

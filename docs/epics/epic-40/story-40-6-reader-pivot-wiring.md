@@ -1,13 +1,13 @@
 ---
-purpose: "Story 40-6 — Reader pivot wiring (backend acknowledgment slice; frontend part pending)"
-status: in-progress
+purpose: "Story 40-6 — Reader pivot wiring (backend acknowledgment slice and the reader preview)"
+status: completed
 last-verified: 2026-12-20
 type: story
 ---
 
 # Story 40-6: Reader pivot wiring
 
-**Status:** in-progress (backend acknowledgment slice landed; the frontend part sets `completed`)
+**Status:** completed (backend acknowledgment slice and the frontend reader wiring both landed)
 
 ## Requirement
 
@@ -15,11 +15,11 @@ type: story
 
 ### Acceptance criteria
 
-- [ ] The reader consumes `GET /v1/progression/pivot-status` and passes `pivotReached` to `resolveReaderMode` (`apps/backend/src/modules/readers/services/readerMode.ts`).
-- [ ] After the pivot, the default mode is `clean_hanzi`.
-- [ ] Before the default changes, the learner sees a preview of clean-hànzi mode (peek tier). The preview alone does not change the default.
-- [ ] Per-token tap-to-reveal works in `clean_hanzi`.
-- [ ] While the status loads, and on error or offline, the reader renders pre-pivot.
+- [x] The reader consumes `GET /v1/progression/pivot-status` (`usePivotStatus`, via `pivotStatusService`) to gate the preview. The client does not call `resolveReaderMode` or pass `pivotReached` itself: the server resolves the mode from the same pivot state on the passage request (the Rules section forbids a client-side mode decision). Reworded from the original "passes `pivotReached` to `resolveReaderMode`" for that reason.
+- [x] After the pivot, the default mode is `clean_hanzi`. The server resolves it; after the learner confirms, the page reloads the passage so the mode is the server's answer.
+- [x] Before the default changes, the learner sees a preview of clean-hànzi mode (peek tier, `PivotPreviewPanel`). The preview alone does not change the default: "Not yet" dismisses for this view and writes nothing.
+- [x] Per-token tap-to-reveal works in `clean_hanzi`. The tap handler is unchanged; the reveal log is added beside it (`useRecordReveal`).
+- [x] While the status loads, and on error or offline, the reader renders pre-pivot. A guest is never asked for status.
 
 ### Rules
 
@@ -28,16 +28,22 @@ type: story
 
 ## Verification
 
-| Command                                           | Result                                                                                                                                                                         |
-| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `npm run test:full` (apps/backend)                | pass: 224 files, 2383 tests (includes the acknowledgment, set-once repository, eligible-but-unacknowledged reader signal, 120-day and OpenAPI tests)                           |
-| `npx vitest run` (packages/shared-constants)      | pass: 10 files, 99 tests (includes the `progressionPivotPreviewAcknowledge` JS and `.d.ts` parity checks)                                                                      |
-| `npm run typecheck --workspace=@mandarin/backend` | pass (0 errors)                                                                                                                                                                |
-| `npm run build`                                   | pass                                                                                                                                                                           |
-| `npm run lint`                                    | pass: 0 errors (30 pre-existing warnings in files this story did not touch)                                                                                                    |
-| `npm run lint:css --workspace=@mandarin/frontend` | pass: 0 errors (6 pre-existing warnings, frontend untouched)                                                                                                                   |
-| `npm run format:check`                            | fail on `docs/epics/epic-40/story-40-5-pivot-status-readiness.md` only: the file fails prettier at HEAD (pre-existing, not touched here); every file this story changed passes |
-| `npm run check:commit-message` (gate 21)          | run after the story commit lands                                                                                                                                               |
+| Command                                            | Result                                                                                                                                                                              |
+| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run test:full` (apps/backend)                 | pass: 224 files, 2383 tests (includes the acknowledgment, set-once repository, eligible-but-unacknowledged reader signal, 120-day and OpenAPI tests)                                |
+| `npx vitest run` (packages/shared-constants)       | pass: 10 files, 99 tests (includes the `progressionPivotPreviewAcknowledge` JS and `.d.ts` parity checks)                                                                           |
+| `npm run typecheck --workspace=@mandarin/backend`  | pass (0 errors)                                                                                                                                                                     |
+| `npm run build`                                    | pass                                                                                                                                                                                |
+| `npm run lint`                                     | pass: 0 errors (30 pre-existing warnings in files this story did not touch)                                                                                                         |
+| `npm run lint:css --workspace=@mandarin/frontend`  | pass: 0 errors (6 pre-existing warnings, frontend untouched)                                                                                                                        |
+| `npm run format:check`                             | fail on `docs/epics/epic-40/story-40-5-pivot-status-readiness.md` only: the file fails prettier at HEAD (pre-existing, not touched here); every file this story changed passes      |
+| `npm run check:commit-message` (gate 21)           | run after the story commit lands                                                                                                                                                    |
+| `npm run test:full --workspace=@mandarin/frontend` | pass: 240 files, 1868 tests (includes the new pivot service, hook, panel, reveal and ReadersPage pivot tests; the AuthContext phaseGateEviction timing test did not flake this run) |
+| `npm run build`                                    | pass (frontend `tsc -b` and `vite build` included)                                                                                                                                  |
+| `npm run lint`                                     | pass: 0 errors (30 warnings; `ReadersPage.tsx` carries an unused `Box` import that predates this story)                                                                             |
+| `npm run lint:css --workspace=@mandarin/frontend`  | pass: 0 errors (6 pre-existing warnings)                                                                                                                                            |
+| `npm run design-audit`                             | no finding in any file this story touched; the repo-wide error count is pre-existing                                                                                                |
+| `npx vitest run` on readers + ReadersPage pivot    | pass: 27 readers files, plus the pivot page test (6 tests)                                                                                                                          |
 
 Migration: `apps/backend/prisma/migrations/20261220120000_add_pivot_preview_acknowledged_at/migration.sql`
 (additive, one nullable column). **Not applied to any remote or shared database.** Only `prisma generate` was run
@@ -45,8 +51,17 @@ locally; the migration is hand-written, as the Epic 29 migrations are, because `
 
 ## Status
 
-- **Status:** in-progress. Backend acknowledgment slice complete. The reader's preview UI, the mode resolution on the
-  client and the AC "the reader consumes `pivot-status`" remain for the frontend engineer, who sets `completed`.
+- **Status:** completed. Backend acknowledgment slice (earlier commit) and the frontend reader wiring (this commit) both landed.
+- Frontend landed:
+  - `services/pivotStatusService.ts`: `fetchPivotStatus` (GET) and `acknowledgePivotPreview` (POST, no body).
+  - `services/wordLookupService.ts`: `recordWordReveal` (POST `/reveal` with `surface: "reader"`), best-effort: it never rejects.
+  - `hooks/usePivotStatus.ts`: `idle | loading | ready | error`; `pivoted` and `needsPreview` are true only when ready. Confirm
+    acknowledges, then refreshes the status; a failed confirm stays pre-pivot.
+  - `hooks/useRecordReveal.ts`: logs one reveal per known `wordId`, called from `WordPopover`. The tap handler is unchanged.
+  - `components/PivotPreviewPanel.tsx`: spine `Card`, `Button` primary "Switch to clean hànzi", `Button` ghost "Not yet", and the
+    status error with a `Button` secondary retry. Imported from `@coji831/spine-react` at the call site.
+  - `pages/learn/readers/ReadersPage.tsx`: the reading route gates the panel; confirm reloads the passage; dismiss is page-local state.
+- Known flake: `AuthContext.phaseGateEviction` (timing-sensitive under parallel runs) did not fail in this run. Not changed.
 - Commits: the story commit on branch `epic-40-rolling-lag-pivot`, subject `feat(epic-40): add pivot preview acknowledgment`
   (SHA derived at epic close).
 - Decision: the acknowledgment step was added under the recommended option 1 (owner delegated, 2026-12-20). Reason: the

@@ -9,6 +9,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import {
   fetchWordLookup,
   saveWord,
+  recordWordReveal,
   isOfflineFailure,
   isUnauthorizedFailure,
 } from "../wordLookupService";
@@ -81,6 +82,26 @@ describe("wordLookupService", () => {
       const serialised = JSON.stringify(mockPost.mock.calls[0]);
       expect(serialised).not.toContain("skillDimension");
       expect(serialised).not.toContain("rating");
+    });
+  });
+
+  describe("recordWordReveal (Epic 40 / Story 40-4)", () => {
+    it("POSTs the reveal route keyed by wordId with the reader surface", async () => {
+      mockPost.mockResolvedValue({ status: 204, data: "" });
+
+      await recordWordReveal("w_hao");
+
+      expect(mockPost).toHaveBeenCalledWith(
+        "/v1/readers/words/w_hao/reveal",
+        { surface: "reader" },
+        expect.any(Object),
+      );
+    });
+
+    it("resolves when the write fails: a failed log never blocks the reveal", async () => {
+      mockPost.mockRejectedValue({ response: { status: 500 } });
+
+      await expect(recordWordReveal("w_hao")).resolves.toBeUndefined();
     });
   });
 

@@ -16,3 +16,6 @@ export type { WordLookupStatus, UseWordLookupResult } from "./useWordLookup";
 export { useSaveWord } from "./useSaveWord";
 export type { SaveWordState, UseSaveWordResult } from "./useSaveWord";
 export { useRecommendations, RECOMMENDATION_LIMIT } from "./useRecommendations";
+export { usePivotStatus } from "./usePivotStatus";
+export type { PivotStatusState, UsePivotStatusResult } from "./usePivotStatus";
+export { useRecordReveal } from "./useRecordReveal";
