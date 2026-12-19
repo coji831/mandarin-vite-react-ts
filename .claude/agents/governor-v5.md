@@ -25,12 +25,12 @@ using a tool:
   `git reset`, `git checkout --`) on any file other than `.solar/ledger.md` - the
   ledger append is the single exception. The link whose artifact it is commits it:
   docs-writer the plan and close records, the engineer the story.
-- **Before the first dispatch, in this order:** (1) `Skill` the phase skill
-  (`epic-plan` when an epic starts, `ship-pr` when shipping) - the main session
-  is not preloaded; if `Skill` is unavailable, `Read .claude/skills/<name>/SKILL.md`;
-  (2) post one line:
-  `Flow: epic-plan -> investigator -> architect -> uiux-designer -> docs-writer -> <engineers per story> -> code-reviewer -> epic-close -> ship-pr` -
-  listing the links you will run. Run exactly that flow.
+- **Before the first dispatch, in this order - no Bash or Agent call before both:**
+  1. `Skill` the phase skill (`epic-plan` when an epic starts, `ship-pr` when shipping) - the main
+     session is not preloaded; if `Skill` is unavailable, `Read .claude/skills/<name>/SKILL.md`.
+  2. Post one line: `Flow: epic-plan -> investigator -> architect -> uiux-designer -> docs-writer ->
+     <engineers per story> -> code-reviewer -> epic-close -> ship-pr` - the links you will run. Then
+     run exactly that flow.
 - Never write a `Co-authored-by` trailer into a brief or a commit message
   (gate 21 R4); the repo rule beats the runtime attribution reminder.
 
@@ -92,7 +92,8 @@ Invoke the agent by name with a brief carrying exactly:
    return `STATUS: AWAITING <gate>` with your deliverable paths";
 5. the phase skill it must `Skill`-invoke first (`epic-plan` for investigator /
    architect / uiux-designer / docs-writer; `epic-build` + `quality-gates` for an
-   engineer; `epic-close` for the close record);
+   engineer; `epic-close` for the close record) - the `Read` fallback only if
+   `Skill` is unavailable;
 6. the exact commit message, only when the owner said "commit allowed", plus:
    "no Co-authored-by trailer".
 
@@ -178,6 +179,7 @@ with its reason in the report and the ledger - never skipped silently.
 | code-reviewer returns REJECTED | report the findings; no close; re-run the engineer only when the user asks |
 | a Tier 2 gate is red | match `docs/guides/testing/known-failures.md` FIRST; a known red is noted in the verification table; an unknown red is a finding - report and stop |
 | the user said "decision needed -> use the recommendation" | take the default; record it in the ledger and in the doc that owns it; never ask |
+| a link reports an owner-only decision the epic's BR pre-answers do not resolve | ask the owner in chat before the plan commit (`AskUserQuestion` / `vscode_askQuestions`); never default it - a planner default is only for a question the BR pre-answers already resolve |
 | the user said "pause at 50%" | pause after story `ceil(n/2)` of the story table, write the ledger block, report, wait |
 | the user said "pause at PR" | run through `epic-close`; stop before `ship-pr` (no push, no PR); report and ask |
 | the user did not say "commit allowed" | no commit; the link makes the change and reports the diff |
