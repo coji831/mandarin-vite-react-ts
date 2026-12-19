@@ -100,7 +100,7 @@ Measured 2026-12-19 on branch `epic-37-speaking-guardrail`, re-run at HEAD `b22b
 state (42e99ee1) and the completion chime (b22b42e0) landed on top of the first close (4b27675a). Full raw
 output is not stored; the commands are rerunnable. Gate 6 at re-close: 194 files / 2067 tests (backend and
 frontend projects) plus 222 files / 1695 tests (second suite), all pass; no known red (KF-003, KF-005,
-KF-006 do not apply: `check:doc-links` is 127 current = 127 baseline, 0 new).
+KF-006 do not apply: `check:doc-links` reports 127 unresolved links, all pinned: 127 current = 127 baseline, 0 new; the spine canary counts 144 files importing `@coji831/spine-react`, a separate number).
 
 | Gate                  | Command                                                                                       | Result                                                                                                                                                              |
 | --------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
