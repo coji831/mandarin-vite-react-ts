@@ -68,7 +68,7 @@ export function DashboardSections({
       {/* BM-2 wedge — the home surface's proof, not another destination tile. */}
       <ToneDemoCard onTry={onTryToneDemo} />
 
-      {/* Standard HSK daily plan — hidden for guests and fast_casual. */}
+      {/* Standard HSK daily plan — hidden for guests; fast_casual shows the audio-first mix. */}
       <DailyPlanStrip />
 
       {/* ONE resume row — not a grid of destinations. */}

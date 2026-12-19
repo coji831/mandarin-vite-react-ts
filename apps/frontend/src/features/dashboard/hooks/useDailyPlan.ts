@@ -3,18 +3,20 @@
  * @description Dashboard daily-plan state machine (Epic 35 / Story 35-8, D14).
  *
  * Maps `GET /v1/study/queue` onto the closed `DailyPlanState` vocabulary:
- *   - guest or `fast_casual` track → `hidden` (no queue request is issued);
+ *   - guest → `hidden` (no queue request is issued);
  *   - in-flight gate / queue → `loading`;
  *   - `activeTrack: null` → `no-track` (honest empty + goal-router CTA);
  *   - 403 `TONE_GATE_REQUIRED` → `gated` (tone-gate CTA);
  *   - any other failure → `error` (Alert + retry);
- *   - `standard_hsk` → `populated` with the server `degraded` flag exposed.
+ *   - `standard_hsk` / `fast_casual` → `populated` with the server bands and
+ *     `degraded` flag exposed (Epic 38 / Story 38-8: the fast_casual rail shows
+ *     the audio-first mix from the server bands, never a client estimate).
  *
  * The hook owns the fetch through `studyQueueService` (never `apiClient`).
  * `retry()` re-runs the request from the error state.
  */
 import { useCallback, useEffect, useState } from "react";
-import type { StudyQueueResponse } from "@mandarin/shared-types";
+import type { LearningTrack, StudyQueueResponse } from "@mandarin/shared-types";
 import { useAuth } from "features/auth";
 import { toNormalizedError } from "shared/api";
 import { usePhaseGate } from "shared/hooks";
@@ -28,6 +30,8 @@ export type UseDailyPlanResult = {
   /** Server `degraded` flag — band shortfall, rendered as a text note. */
   degraded: boolean;
   errorMessage: string | null;
+  /** Learner's track from the phase gate — lets loading/error copy match the track. */
+  track: LearningTrack | null;
   retry: () => void;
 };
 
@@ -83,22 +87,12 @@ export function useDailyPlan(): UseDailyPlanResult {
       return;
     }
 
-    // `fast_casual` has no standard plan strip (D14) — never issue the request.
-    if (track === "fast_casual") {
-      setSnapshot((prev) => (prev.status === "hidden" ? prev : HIDDEN_SNAPSHOT));
-      return;
-    }
-
     let cancelled = false;
     setSnapshot((prev) => (prev.status === "loading" ? prev : LOADING_SNAPSHOT));
 
     fetchStudyQueue()
       .then((plan) => {
         if (cancelled) return;
-        if (plan.activeTrack === "fast_casual") {
-          setSnapshot(HIDDEN_SNAPSHOT);
-          return;
-        }
         if (plan.activeTrack === null) {
           setSnapshot({ status: "no-track", plan, errorMessage: null });
           return;
@@ -117,13 +111,14 @@ export function useDailyPlan(): UseDailyPlanResult {
     return () => {
       cancelled = true;
     };
-  }, [authLoading, isAuthenticated, phaseLoading, track, reloadCount]);
+  }, [authLoading, isAuthenticated, phaseLoading, reloadCount]);
 
   return {
     status: snapshot.status,
     plan: snapshot.plan,
     degraded: snapshot.plan?.degraded === true,
     errorMessage: snapshot.errorMessage,
+    track: snapshot.plan?.activeTrack ?? track,
     retry,
   };
 }
