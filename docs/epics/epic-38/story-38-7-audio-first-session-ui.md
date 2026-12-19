@@ -28,9 +28,9 @@ Surfaces `/practices/review` and `/practices/quiz`; see the README design note.
 
 ## Verification
 
-| Command | Result |
-| ------- | ------ |
-| `npm run test` | — |
+| Command        | Result |
+| -------------- | ------ |
+| `npm run test` | —      |
 
 ## Status
 

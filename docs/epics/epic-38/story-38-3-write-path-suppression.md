@@ -28,9 +28,9 @@ Starts by measuring `ReviewService.ts:402-460`; the controller already forwards 
 
 ## Verification
 
-| Command | Result |
-| ------- | ------ |
-| `npm run test` | — |
+| Command        | Result |
+| -------------- | ------ |
+| `npm run test` | —      |
 
 ## Status
 
