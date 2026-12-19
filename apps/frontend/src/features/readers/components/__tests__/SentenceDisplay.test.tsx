@@ -344,4 +344,24 @@ describe("single-hanzi tap target (UI-FIX-05, Story 39-5)", () => {
       style.remove();
     }
   });
+
+  it("applies var(--size-well) on both axes to the per-sentence play button", () => {
+    // Reads the cascaded style from the real stylesheet, so a literal px value fails here.
+    const style = document.createElement("style");
+    style.textContent = sentenceCss;
+    document.head.appendChild(style);
+
+    try {
+      render(
+        <SentenceDisplay sentence={SAMPLE_SENTENCE} onPopoverOpen={vi.fn()} onPlay={vi.fn()} />,
+      );
+      const playButton = screen.getByRole("button", { name: "Play sentence 1" });
+      const applied = getComputedStyle(playButton);
+
+      expect(applied.getPropertyValue("min-width")).toBe("var(--size-well)");
+      expect(applied.getPropertyValue("min-height")).toBe("var(--size-well)");
+    } finally {
+      style.remove();
+    }
+  });
 });
