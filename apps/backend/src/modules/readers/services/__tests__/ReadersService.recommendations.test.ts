@@ -16,6 +16,7 @@ vi.mock("../../../../shared/utils/logger", () => ({
 
 import { ReadersService } from "../ReadersService.js";
 import type { PassageRecord, WordSegment } from "../../types/readers.js";
+import { RECOMMENDATION_SEGMENT_CONCURRENCY } from "../recommendations.js";
 
 /** Word id per Hanzi character in the fixture passages; any other character is unmapped. */
 const WORD_BY_CHAR: Record<string, string> = {
@@ -24,6 +25,11 @@ const WORD_BY_CHAR: Record<string, string> = {
   学: "w-xue",
   吃: "w-chi",
 };
+
+/** The simplified glyph of each fixture word id (the repository's `findWordGlyphs`). */
+const GLYPH_BY_WORD: Record<string, string> = Object.fromEntries(
+  Object.entries(WORD_BY_CHAR).map(([glyph, wordId]) => [wordId, glyph]),
+);
 
 /** One segment per character: Hanzi maps to its word id, other characters are unmapped. */
 const segmentByCharacter = (text: string): WordSegment[] =>
@@ -72,6 +78,9 @@ describe("ReadersService.recommendPassages (Epic 39 / Story 39-6)", () => {
     mockRepository = {
       findStudiedWordRows: vi.fn(async () => []),
       findPassages: vi.fn(async () => []),
+      findWordGlyphs: vi.fn(async (wordIds: string[]) =>
+        wordIds.map((id) => GLYPH_BY_WORD[id]).filter((glyph): glyph is string => Boolean(glyph)),
+      ),
     };
     mockSegmenterService = {
       segment: vi.fn((text: string) => segmentByCharacter(text)),
@@ -98,6 +107,7 @@ describe("ReadersService.recommendPassages (Epic 39 / Story 39-6)", () => {
       {} as any,
       { getTrack: vi.fn(async () => null) },
       { isPivotReached: vi.fn(async () => false) },
+      { enqueueWordItem: vi.fn(async () => undefined) },
     );
   });
 
@@ -165,6 +175,74 @@ describe("ReadersService.recommendPassages (Epic 39 / Story 39-6)", () => {
 
     expect(forA.map((r) => r.passageId)).toEqual(["p-ni"]);
     expect(forB.map((r) => r.passageId)).toEqual(["p-chi"]);
+  });
+
+  it("excludes the caller's own generated passages, as the passage list does", async () => {
+    mockRepository.findStudiedWordRows.mockResolvedValue([wordRow("w-ni")]);
+    mockRepository.findPassages.mockResolvedValue([
+      { ...passageWithText("p-own", "你好"), generatedById: "user-a" },
+      passageWithText("p-shared", "你好"),
+    ]);
+
+    await expect(service.recommendPassages("user-a")).resolves.toEqual([
+      { passageId: "p-shared", reason: "Uses 1 words you have studied" },
+    ]);
+    // Another learner sees the generated passage too; equal shares keep the passage order.
+    await expect(service.recommendPassages("user-b")).resolves.toEqual([
+      { passageId: "p-own", reason: "Uses 1 words you have studied" },
+      { passageId: "p-shared", reason: "Uses 1 words you have studied" },
+    ]);
+  });
+
+  it("segments only the passages that can contain a studied word (cold cache)", async () => {
+    mockRepository.findStudiedWordRows.mockResolvedValue([wordRow("w-ni")]);
+    mockRepository.findPassages.mockResolvedValue([
+      passageWithText("p-none", "学习吃饭"),
+      passageWithText("p-hit", "你学"),
+    ]);
+
+    await service.recommendPassages("user-a");
+
+    expect(mockSegmenterService.segment).toHaveBeenCalledWith("你学");
+    expect(mockSegmenterService.segment).not.toHaveBeenCalledWith("学习吃饭");
+    expect(mockRepository.findWordGlyphs).toHaveBeenCalledWith(["w-ni"]);
+  });
+
+  it("bounds the cold-cache segmentation work to the concurrency limit, and still scores every candidate", async () => {
+    mockRepository.findStudiedWordRows.mockResolvedValue([wordRow("w-ni")]);
+    const candidateCount = 12;
+    mockRepository.findPassages.mockResolvedValue(
+      Array.from({ length: candidateCount }, (_, index) => passageWithText(`p${index}`, "你好")),
+    );
+
+    let inFlight = 0;
+    let maxInFlight = 0;
+    mockSegmenterService.getHskProfile = vi.fn(async () => {
+      inFlight += 1;
+      maxInFlight = Math.max(maxInFlight, inFlight);
+      await new Promise((resolve) => setTimeout(resolve, 2));
+      inFlight -= 1;
+      return { distribution: {}, unknownRatio: 0, knownWordRatio: 0, totalWords: 0 };
+    });
+
+    const result = await service.recommendPassages("user-a");
+
+    expect(maxInFlight).toBeLessThanOrEqual(RECOMMENDATION_SEGMENT_CONCURRENCY);
+    expect(maxInFlight).toBeGreaterThan(1);
+    expect(mockSegmenterService.getHskProfile).toHaveBeenCalledTimes(candidateCount);
+    expect(result).toHaveLength(3);
+  });
+
+  it("keeps the passage order as the tie-break for equal shares", async () => {
+    mockRepository.findStudiedWordRows.mockResolvedValue([wordRow("w-ni")]);
+    mockRepository.findPassages.mockResolvedValue([
+      passageWithText("first", "你吃"),
+      passageWithText("second", "你学"),
+    ]);
+
+    const result = await service.recommendPassages("user-a");
+
+    expect(result.map((entry) => entry.passageId)).toEqual(["first", "second"]);
   });
 
   it("reuses the passage segment cache, computing segments only on a miss", async () => {

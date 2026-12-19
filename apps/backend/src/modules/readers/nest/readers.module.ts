@@ -32,6 +32,7 @@ import { CacheService } from "../../../shared/infrastructure/cache/CacheService.
 import { AiModule, AI_GATEWAY, AI_QUOTA, type IAIGateway } from "../../ai/index.js";
 import { PIVOT_SIGNAL, PIVOT_SIGNAL_FIXTURE, type PivotSignal } from "../services/pivotSignal.js";
 import { LearnerTrackService } from "../../progression/index.js";
+import { ReviewRepository } from "../../review/index.js";
 import type { IAIQuota } from "@mandarin/shared-types";
 
 @Module({
@@ -65,6 +66,9 @@ import type { IAIQuota } from "@mandarin/shared-types";
     // Epic 39 / Story 39-2: the learner's track is read from the progression module's
     // service. Built here, not imported as ProgressionModule, which already imports this module.
     { provide: LearnerTrackService, useFactory: () => new LearnerTrackService() },
+    // Epic 39 / Story 39-3 save path: the review repository (no constructor deps) queues a
+    // saved word on the same `SrsCardState` table the review screen uses. No second store.
+    { provide: ReviewRepository, useFactory: () => new ReviewRepository() },
     {
       provide: ReadersService,
       useFactory: (
@@ -76,6 +80,7 @@ import type { IAIQuota } from "@mandarin/shared-types";
         aiQuota: IAIQuota,
         learnerTrackService: LearnerTrackService,
         pivotSignal: PivotSignal,
+        reviewRepository: ReviewRepository,
       ) =>
         new ReadersService(
           repository,
@@ -86,6 +91,7 @@ import type { IAIQuota } from "@mandarin/shared-types";
           aiQuota,
           learnerTrackService,
           pivotSignal,
+          reviewRepository,
         ),
       inject: [
         ReadersRepository,
@@ -96,6 +102,7 @@ import type { IAIQuota } from "@mandarin/shared-types";
         AI_QUOTA,
         LearnerTrackService,
         PIVOT_SIGNAL,
+        ReviewRepository,
       ],
     },
   ],

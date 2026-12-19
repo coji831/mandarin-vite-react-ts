@@ -6,12 +6,10 @@
  */
 import { describe, it, expect } from "vitest";
 import { LEARNING_TRACKS, SKILL_DIMENSIONS } from "@mandarin/shared-constants";
-import {
-  WORD_GLYPH_MAX_LENGTH,
-  isWordGlyph,
-  saveDimensionForTrack,
-  toneNumbersFor,
-} from "../wordLookup.js";
+import { isWordGlyph, saveDimensionForTrack, toneNumbersFor } from "../wordLookup.js";
+
+/** The glyph boundary is 10 characters; the constant is module-private, so the boundary is pinned here. */
+const GLYPH_MAX = 10;
 
 describe("saveDimensionForTrack (Epic 39 / Story 39-3)", () => {
   it("maps standard_hsk to digital_recognition", () => {
@@ -58,7 +56,7 @@ describe("isWordGlyph (Epic 39 / Story 39-3)", () => {
   it("accepts single and multi-character Hanzi up to the maximum length", () => {
     expect(isWordGlyph("学")).toBe(true);
     expect(isWordGlyph("你好")).toBe(true);
-    expect(isWordGlyph("一".repeat(WORD_GLYPH_MAX_LENGTH))).toBe(true);
+    expect(isWordGlyph("一".repeat(GLYPH_MAX))).toBe(true);
   });
 
   it.each([
@@ -67,7 +65,7 @@ describe("isWordGlyph (Epic 39 / Story 39-3)", () => {
     ["Hanzi mixed with Latin", "你好a"],
     ["punctuation", "你好!"],
     ["whitespace", " "],
-    ["longer than the maximum", "一".repeat(WORD_GLYPH_MAX_LENGTH + 1)],
+    ["longer than the maximum", "一".repeat(GLYPH_MAX + 1)],
   ])("rejects %s", (_label, glyph) => {
     expect(isWordGlyph(glyph)).toBe(false);
   });

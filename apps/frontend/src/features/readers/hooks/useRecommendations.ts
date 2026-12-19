@@ -20,7 +20,11 @@ import { useAuth } from "features/auth";
 import { fetchPassages } from "../services/passageService";
 import { fetchRecommendations } from "../services/recommendationService";
 
-/** Most suggestions the strip shows (the endpoint caps at the same number). */
+/**
+ * Most suggestions the strip shows. Mirrors the backend source of truth,
+ * `RECOMMENDATION_LIMIT` in apps/backend/src/modules/readers/services/recommendations.ts
+ * (the endpoint caps at that number). Keep the two equal by hand.
+ */
 export const RECOMMENDATION_LIMIT = 3;
 
 export type RecommendationStatus = "loading" | "populated" | "hidden";

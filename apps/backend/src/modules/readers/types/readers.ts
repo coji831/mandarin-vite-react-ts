@@ -111,6 +111,15 @@ export interface WordLookupData {
 }
 
 /**
+ * Result of a one-tap reader save (Epic 39 / Story 39-3, save path). `saveDimension`
+ * is the server-derived dimension the word was queued on; the caller never supplies it.
+ */
+export interface WordSaveData {
+  wordId: string;
+  saveDimension: Exclude<WordSaveDimension, null>;
+}
+
+/**
  * A sentence as served (Epic 39 / Story 39-2). `pinyin` is ABSENT, not empty, in
  * `clean_hanzi`: the server omits the key rather than leaving it for CSS to hide.
  */

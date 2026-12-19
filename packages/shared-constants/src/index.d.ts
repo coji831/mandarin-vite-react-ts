@@ -65,6 +65,7 @@ export declare const ROUTE_PATTERNS: {
   readonly readersBookmarks: string;
   readonly readersBookmarkByPassageId: (id: string) => string;
   readonly readersWordByGlyph: (glyph: string) => string;
+  readonly readersWordSave: (wordId: string) => string;
   readonly readersRecommendations: string;
   readonly phoneticClusters: string;
   readonly phoneticClustersById: (id: string) => string;

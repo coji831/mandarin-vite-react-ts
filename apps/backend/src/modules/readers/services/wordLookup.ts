@@ -10,11 +10,19 @@
 import { LEARNING_TRACKS, SKILL_DIMENSIONS } from "@mandarin/shared-constants";
 import { extractToneNumber } from "@mandarin/shared-utils";
 
-/** Longest glyph the lookup accepts; matches the segmenter's longest-match window. */
-export const WORD_GLYPH_MAX_LENGTH = 10;
+/** Longest glyph the lookup accepts; matches the segmenter's longest-match window. Module-private. */
+const WORD_GLYPH_MAX_LENGTH = 10;
 
 /** Hanzi only: CJK Unified Ideographs and Extension A. */
 const WORD_GLYPH_PATTERN = /^[\u3400-\u4dbf\u4e00-\u9fff]+$/;
+
+/** A `Word.id` path value: letters, digits, `_` and `-`, 1 to 64 characters (for example `w_00001`). */
+const WORD_ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
+
+/** True when `value` is a well-formed `Word.id` path segment. Anything else is rejected at the boundary. */
+export function isWordId(value: string): boolean {
+  return WORD_ID_PATTERN.test(value);
+}
 
 /** Reader save dimension for a track, or `null` when Save is disabled (guest or unchosen track). */
 export type WordSaveDimension =

@@ -33,6 +33,7 @@ describe("ReadersService", () => {
   let mockAiQuota: any;
   let mockLearnerTrack: any;
   let mockPivotSignal: any;
+  let mockReviewRepository: any;
 
   const mockPassage: PassageRecord = {
     id: "passage-1",
@@ -70,6 +71,7 @@ describe("ReadersService", () => {
 
     mockLearnerTrack = { getTrack: vi.fn(async () => null) };
     mockPivotSignal = { isPivotReached: vi.fn(async () => false) };
+    mockReviewRepository = { enqueueWordItem: vi.fn(async () => undefined) };
 
     mockPassageGenService = {
       generatePassage: vi.fn(),
@@ -112,6 +114,7 @@ describe("ReadersService", () => {
       mockAiQuota,
       mockLearnerTrack,
       mockPivotSignal,
+      mockReviewRepository,
     );
   });
 
@@ -446,6 +449,38 @@ describe("ReadersService", () => {
       expect(mockRepository.findFoundationalAnchorWordIds).toHaveBeenCalledWith(
         expect.arrayContaining(["w_anchor", "w_mastered"]),
       );
+    });
+
+    it("a mastered token with null pinyin is not pill-eligible (no pill without a reading)", async () => {
+      mockLearnerTrack.getTrack.mockResolvedValue("fast_casual");
+      mockSegmenterService.enrichSentences.mockReturnValue([
+        {
+          index: 0,
+          text: "学生。",
+          pinyin: "xué shēng。",
+          words: [
+            { glyph: "学", wordId: "w_mastered", hskLevel: 1, pinyin: null, isKnown: false },
+            { glyph: "生", wordId: "w_anchor", hskLevel: 1, pinyin: "shēng", isKnown: false },
+          ],
+        },
+      ]);
+
+      const result = await service.getPassage("passage-1", "user-1");
+
+      expect(result.mode).toBe("rolling_preview");
+      const nullPinyin = allWords(result.enrichedSentences).find((w) => w.glyph === "学");
+      expect(nullPinyin).toMatchObject({ pillEligible: false, pillRank: null });
+      const withPinyin = allWords(result.enrichedSentences).find((w) => w.glyph === "生");
+      expect(withPinyin).toMatchObject({ pillEligible: true });
+    });
+
+    it("a mastered token with pinyin is pill-eligible", async () => {
+      mockLearnerTrack.getTrack.mockResolvedValue("fast_casual");
+
+      const result = await service.getPassage("passage-1", "user-1");
+
+      const mastered = allWords(result.enrichedSentences).find((w) => w.wordId === "w_mastered");
+      expect(mastered).toMatchObject({ pinyin: "shēng", pillEligible: true });
     });
 
     it("removing mastery removes the pill on the next read (no cached mode or pills)", async () => {
