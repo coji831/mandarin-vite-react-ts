@@ -65,7 +65,7 @@ describe("AICallLogWriter.record (Story 34-3)", () => {
         createdAt: ROW_CREATED_AT,
       } satisfies AICallLogHandle),
     };
-    counterStore = new InMemoryQuotaCounterStore();
+    counterStore = new InMemoryQuotaCounterStore({ now: () => NOW.getTime() });
     writer = new AICallLogWriter(repository as unknown as AICallLogRepository, counterStore, {
       now: () => NOW,
       generateId: () => "pre-generated-id",
