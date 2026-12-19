@@ -42,3 +42,4 @@ Archetype `settings`.
 
 - Commits: 8d520e3f
 - Not done / limitations: none (landed: `/settings` study budget, speaking target editor, syllabus `"2025"` rows)
+- Fixed after gate 11: a failed speaking-status fetch now shows an error `Alert` with Retry and a blank, disabled target editor, so the 120 default is never shown as saved and no write can come from it. The study budget shows "Unavailable" with a reload note when `usePhaseGate` yields no gate (it swallows errors to null, so a settled null means failure, while an unset budget is a gate with a null `weeklyStudyHours`). Limitation: the budget has no in-place Retry, because `usePhaseGate` exposes no refetch and shared hooks stay unchanged.

@@ -19,6 +19,8 @@ export interface SpeakingTargetSettingProps {
   isGuest: boolean;
   /** Saved override in minutes; null or undefined shows the 120 default. */
   targetMinutes: number | null | undefined;
+  /** The saved value could not be read: the field is blank and nothing can be written. */
+  disabled?: boolean;
 }
 
 export const TARGET_TITLE = "Weekly speaking target";
@@ -31,15 +33,20 @@ export const TARGET_GUEST_TITLE = "Set your own speaking target";
 export const TARGET_GUEST_DESCRIPTION = `Guests use the default of ${SPEAKING_TARGET_FLOOR_MINUTES} minutes a week. Sign in to change it.`;
 export const TARGET_GUEST_CTA = "Sign in to set a target";
 
-export function SpeakingTargetSetting({ isGuest, targetMinutes }: SpeakingTargetSettingProps) {
+export function SpeakingTargetSetting({
+  isGuest,
+  targetMinutes,
+  disabled = false,
+}: SpeakingTargetSettingProps) {
   const { save, isSaving } = useSaveSpeakingTarget();
   const [draft, setDraft] = useState<string | null>(null);
   const [fieldError, setFieldError] = useState<string | null>(null);
   const [outcome, setOutcome] = useState<"saved" | "failed" | null>(null);
 
-  const shown = draft ?? String(targetMinutes ?? SPEAKING_TARGET_FLOOR_MINUTES);
+  const shown = disabled ? "" : (draft ?? String(targetMinutes ?? SPEAKING_TARGET_FLOOR_MINUTES));
 
   const submit = async () => {
+    if (disabled) return;
     setOutcome(null);
     const result = await save(shown);
     if (result.status === "invalid") {
@@ -92,6 +99,7 @@ export function SpeakingTargetSetting({ isGuest, targetMinutes }: SpeakingTarget
           max={SPEAKING_TARGET_MAX_MINUTES}
           step={1}
           value={shown}
+          disabled={disabled}
           onChange={(e) => {
             setDraft(e.target.value);
             setOutcome(null);
@@ -105,7 +113,7 @@ export function SpeakingTargetSetting({ isGuest, targetMinutes }: SpeakingTarget
           </p>
         ) : null}
         <div>
-          <Button type="submit" variant="primary" loading={isSaving}>
+          <Button type="submit" variant="primary" loading={isSaving} disabled={disabled}>
             {TARGET_SAVE}
           </Button>
         </div>

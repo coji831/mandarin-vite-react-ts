@@ -143,6 +143,55 @@ describe("SpeakingSettingsSection", () => {
     await waitFor(() => expect(puts).toEqual([{ targetMinutes: 300 }]));
   });
 
+  it("shows an error with Retry, a blank disabled editor and no write when status fails", async () => {
+    useGate(5);
+    let failing = true;
+    server.use(
+      http.get(STATUS_URL, () =>
+        failing
+          ? HttpResponse.json({ message: "boom" }, { status: 500 })
+          : HttpResponse.json({
+              isoWeekKey: "2026-W51",
+              weekMinutes: 0,
+              targetMinutes: 300,
+              paceMinutes: 0,
+              belowPace: false,
+              guardrailActive: false,
+              consecutiveZeroWeeks: 0,
+              tutorLinks: [],
+            }),
+      ),
+    );
+    const puts = captureTargetPuts();
+    renderSection(false);
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Could not load your speaking target",
+    );
+    const input = screen.getByLabelText(/speaking target/i);
+    expect(input).toBeDisabled();
+    expect(input).toHaveValue(null);
+    const save = screen.getByRole("button", { name: "Save target" });
+    expect(save).toBeDisabled();
+    fireEvent.click(save);
+    expect(puts).toHaveLength(0);
+
+    failing = false;
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    await waitFor(() => expect(screen.getByLabelText(/speaking target/i)).toHaveValue(300));
+    expect(screen.getByLabelText(/speaking target/i)).toBeEnabled();
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(puts).toHaveLength(0);
+  });
+
+  it("shows Unavailable, not Not set, when the study budget fails to load", async () => {
+    server.use(http.get(GATE_URL, () => HttpResponse.json({ message: "boom" }, { status: 500 })));
+    useStatus(300);
+    renderSection(false);
+    expect(await screen.findByText("Unavailable")).toBeInTheDocument();
+    expect(screen.queryByText("Not set")).toBeNull();
+    expect(await screen.findByLabelText(/speaking target/i)).toHaveValue(300);
+  });
+
   it("shows a guest the read-only default and a sign-in hint, with no speaking request", async () => {
     useGate(undefined);
     const requests: string[] = [];
