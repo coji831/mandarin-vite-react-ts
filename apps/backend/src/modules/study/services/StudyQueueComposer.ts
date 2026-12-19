@@ -34,6 +34,7 @@
  */
 import {
   FAST_CASUAL_BAND_BOUNDS,
+  FAST_CASUAL_RESPONSE_WINDOW_MS,
   LEARNING_TRACKS,
   STUDY_BAND_BOUNDS,
 } from "@mandarin/shared-constants";
@@ -191,7 +192,16 @@ export function selectReadingBandCandidates(
   return [...wordSelected, ...grammarSelected];
 }
 
-function toQueueItem(candidate: StudyCandidate, skillMode: StudySkillMode): StudyQueueItem {
+/**
+ * Map a candidate to a queue item. `audioFirst` (fast_casual listening band
+ * only, Story 38-6) adds the call-and-response shape; standard_hsk items never
+ * carry the optional fields.
+ */
+function toQueueItem(
+  candidate: StudyCandidate,
+  skillMode: StudySkillMode,
+  audioFirst = false,
+): StudyQueueItem {
   return {
     key: studyQueueItemKey(candidate.itemType, candidate.itemId, candidate.skillDimension),
     itemType: candidate.itemType,
@@ -208,6 +218,9 @@ function toQueueItem(candidate: StudyCandidate, skillMode: StudySkillMode): Stud
     // Confusable interleaving is scoped to the reading/recognition block only.
     ...(skillMode === "reading_recognition" && candidate.interleaveGroup != null
       ? { interleaveGroup: candidate.interleaveGroup }
+      : {}),
+    ...(audioFirst
+      ? { responseWindowMs: FAST_CASUAL_RESPONSE_WINDOW_MS, replayAllowed: true }
       : {}),
   };
 }
@@ -328,7 +341,9 @@ export class StudyQueueComposer {
       return {
         skillMode,
         lane: "review",
-        items: selected.map((candidate) => toQueueItem(candidate, skillMode)),
+        items: selected.map((candidate) =>
+          toQueueItem(candidate, skillMode, skillMode === "listening_speaking"),
+        ),
       };
     });
 
