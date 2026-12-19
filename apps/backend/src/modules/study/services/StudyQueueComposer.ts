@@ -8,8 +8,10 @@
  * `switch (request.track)`:
  *   - `standard_hsk` → load band candidates through the provider seam and run
  *     the band allocator (which is also the AC5 anti-passive-grind rebalancer);
- *   - `fast_casual` → `activeTrack: "fast_casual"`, empty bands/blocks,
- *     `degraded: false`;
+ *   - `fast_casual` → spoken-first composition (Epic 38 / Story 38-2): the
+ *     80/20/0 band profile, `listening_speaking` + `reading_recognition`
+ *     blocks only, no grammar, no writing candidates ever loaded, and words
+ *     with `casualSpokenRank <= 200` ranked ahead of the rest;
  *   - `null` (no track chosen) → `activeTrack: null`, empty.
  *
  * Guests (`identity === null`) never reach a repository or the candidate
@@ -30,7 +32,11 @@
  *     within confusable groups (phonetic cluster / homophone), blocked items
  *     keep their order, and nothing crosses bands.
  */
-import { LEARNING_TRACKS, STUDY_BAND_BOUNDS } from "@mandarin/shared-constants";
+import {
+  FAST_CASUAL_BAND_BOUNDS,
+  LEARNING_TRACKS,
+  STUDY_BAND_BOUNDS,
+} from "@mandarin/shared-constants";
 import type {
   LearningTrack,
   StudyQueueBlock,
@@ -38,27 +44,57 @@ import type {
   StudyQueueResponse,
   StudySkillMode,
 } from "@mandarin/shared-types";
-import { allocateBands, STUDY_BAND_ORDER } from "./band-allocator.js";
+import { allocateBands, FAST_CASUAL_BAND_PROFILE, STUDY_BAND_ORDER } from "./band-allocator.js";
 import { buildChunkFrameCandidates, chunkFrameCountForBand } from "./chunk-frame-emitter.js";
 import { interleaveConfusableCandidates } from "./confusable-interleaving.js";
 import type { StudyCandidate, StudyCandidateProvider, StudyQueueRequest } from "../types/index.js";
 
-/** Build the wire `skillWeights` map from the shared band bounds. */
-function buildSkillWeights(): Record<StudySkillMode, { min: number; max: number }> {
+type SkillBounds = Record<StudySkillMode, { min: number; max: number }>;
+
+/** Build the wire `skillWeights` map from a shared band-bounds table. */
+function buildSkillWeights(bounds: SkillBounds = STUDY_BAND_BOUNDS): SkillBounds {
   return {
     listening_speaking: {
-      min: STUDY_BAND_BOUNDS.listening_speaking.min,
-      max: STUDY_BAND_BOUNDS.listening_speaking.max,
+      min: bounds.listening_speaking.min,
+      max: bounds.listening_speaking.max,
     },
     reading_recognition: {
-      min: STUDY_BAND_BOUNDS.reading_recognition.min,
-      max: STUDY_BAND_BOUNDS.reading_recognition.max,
+      min: bounds.reading_recognition.min,
+      max: bounds.reading_recognition.max,
     },
     writing: {
-      min: STUDY_BAND_BOUNDS.writing.min,
-      max: STUDY_BAND_BOUNDS.writing.max,
+      min: bounds.writing.min,
+      max: bounds.writing.max,
     },
   };
+}
+
+/** Words ranked at or below this `casualSpokenRank` are the fast_casual glue-word core. */
+export const FAST_CASUAL_PRIORITY_RANK = 200;
+
+/** fast_casual blocks: spoken and recognition only, in band order. */
+const FAST_CASUAL_BAND_ORDER: readonly StudySkillMode[] = STUDY_BAND_ORDER.filter(
+  (skillMode) => skillMode !== "writing",
+);
+
+function isPriorityRanked(candidate: StudyCandidate): boolean {
+  return (
+    typeof candidate.casualSpokenRank === "number" &&
+    candidate.casualSpokenRank <= FAST_CASUAL_PRIORITY_RANK
+  );
+}
+
+/**
+ * Stable partition for fast_casual: words with `casualSpokenRank <= 200` first
+ * (rank ascending, ties keep provider order), everyone else after in provider
+ * order. Never excludes — every candidate stays reachable.
+ */
+export function prioritizeSpokenRank(candidates: readonly StudyCandidate[]): StudyCandidate[] {
+  const priority = candidates
+    .filter(isPriorityRanked)
+    .sort((a, b) => (a.casualSpokenRank as number) - (b.casualSpokenRank as number));
+  const rest = candidates.filter((candidate) => !isPriorityRanked(candidate));
+  return [...priority, ...rest];
 }
 
 /** `${itemType}:${itemId}` or `${itemType}:${itemId}:${skillDimension}`. */
@@ -189,7 +225,7 @@ export class StudyQueueComposer {
       case LEARNING_TRACKS.STANDARD_HSK:
         return this.composeStandardHsk(request);
       case LEARNING_TRACKS.FAST_CASUAL:
-        return this.emptyResponse(LEARNING_TRACKS.FAST_CASUAL);
+        return this.composeFastCasual(request);
       default:
         return this.emptyResponse(null);
     }
@@ -245,6 +281,61 @@ export class StudyQueueComposer {
       activeTrack: LEARNING_TRACKS.STANDARD_HSK,
       skillWeights: buildSkillWeights(),
       bands: allocation.bands,
+      blocks,
+      degraded: allocation.degraded,
+    };
+  }
+
+  private async composeFastCasual(request: StudyQueueRequest): Promise<StudyQueueResponse> {
+    const identity = request.identity;
+    if (identity === null) {
+      return this.emptyResponse(null);
+    }
+
+    // Grammar and writing are closed for this track: Phase 1 is not passed on
+    // to the provider (no grammar load) and the writing pool is never read.
+    const candidates = await this.candidateProvider.loadCandidates({
+      identity,
+      phase1Passed: false,
+      includeWriting: false,
+    });
+
+    const listening = prioritizeSpokenRank(candidates.listening_speaking);
+    const reading = prioritizeSpokenRank(
+      candidates.reading_recognition.filter(
+        (candidate) => candidate.itemType !== GRAMMAR_ITEM_TYPE,
+      ),
+    );
+
+    // Writing availability is pinned to 0: a short pool shrinks the band and
+    // the shortfall is never back-filled into writing.
+    const allocation = allocateBands(
+      request.limit,
+      {
+        listening_speaking: countDistinctCandidateKeys(listening),
+        reading_recognition: reading.length,
+        writing: 0,
+      },
+      FAST_CASUAL_BAND_PROFILE,
+    );
+
+    const blocks: StudyQueueBlock[] = FAST_CASUAL_BAND_ORDER.map((skillMode) => {
+      const count = allocation.counts[skillMode];
+      const selected =
+        skillMode === "listening_speaking"
+          ? selectListeningBandCandidates(listening, count)
+          : interleaveConfusableCandidates(selectReadingBandCandidates(reading, count, false));
+      return {
+        skillMode,
+        lane: "review",
+        items: selected.map((candidate) => toQueueItem(candidate, skillMode)),
+      };
+    });
+
+    return {
+      activeTrack: LEARNING_TRACKS.FAST_CASUAL,
+      skillWeights: buildSkillWeights(FAST_CASUAL_BAND_BOUNDS),
+      bands: allocation.bands.filter((band) => band.skillMode !== "writing"),
       blocks,
       degraded: allocation.degraded,
     };

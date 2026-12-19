@@ -56,6 +56,8 @@ const fixtureToneGatePassed = new Map<string, boolean>([
   ["unpassed-user", false],
   ["passed-user", true],
   ["failing-user", true],
+  ["casual-user", true],
+  ["casual-unpassed-user", false],
 ]);
 
 function buildPools(size: number) {
@@ -94,6 +96,9 @@ describe("GET /v1/study/queue — route-matrix queue half (Story 35-5, hermetic)
     findLearnerProfile.mockImplementation(async (identity: { userId: string }) => {
       if (identity.userId === "failing-user") {
         throw new Error("fixture repository failure");
+      }
+      if (identity.userId.startsWith("casual-")) {
+        return { track: "fast_casual", phase1Passed: true };
       }
       return { track: "standard_hsk", phase1Passed: false };
     });
@@ -196,6 +201,40 @@ describe("GET /v1/study/queue — route-matrix queue half (Story 35-5, hermetic)
     });
     expect(findLearnerProfile).toHaveBeenCalledWith({ userId: "passed-user" });
     expect(isToneGatePassed).toHaveBeenCalledWith("passed-user");
+  });
+
+  it("fast_casual learner without toneGatePassed → 403 TONE_GATE_REQUIRED", async () => {
+    const res = await request(server)
+      .get("/v1/study/queue")
+      .set("Authorization", `Bearer ${bearer("casual-unpassed-user")}`);
+
+    expectToneGateRequired(res);
+    expect(findLearnerProfile).not.toHaveBeenCalled();
+    expect(loadCandidates).not.toHaveBeenCalled();
+  });
+
+  it("fast_casual learner past the tone gate → 200 spoken-first queue, no writing or grammar", async () => {
+    const res = await request(server)
+      .get("/v1/study/queue")
+      .set("Authorization", `Bearer ${bearer("casual-user")}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body.activeTrack).toBe("fast_casual");
+    expect(res.body.skillWeights.writing).toEqual({ min: 0, max: 0 });
+    expect(res.body.blocks.map((block: { skillMode: string }) => block.skillMode)).toEqual([
+      "listening_speaking",
+      "reading_recognition",
+    ]);
+    expect(res.body.blocks.map((block: { items: unknown[] }) => block.items.length)).toEqual([
+      16, 4,
+    ]);
+    const items = res.body.blocks.flatMap((block: { items: unknown[] }) => block.items) as Array<{
+      itemType: string;
+      skillDimension: string | null;
+    }>;
+    expect(items.some((item) => item.skillDimension === "handwriting")).toBe(false);
+    expect(items.some((item) => item.itemType === "grammar")).toBe(false);
+    expect(loadCandidates).toHaveBeenCalledWith(expect.objectContaining({ includeWriting: false }));
   });
 
   it("honours the limit bounds 10 and 50 for a passed learner", async () => {

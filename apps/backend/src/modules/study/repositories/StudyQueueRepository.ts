@@ -34,6 +34,7 @@ interface RawHsk12WordRow {
   pinyin: string | null;
   meaning: string | null;
   hskLevel: number | null;
+  casualSpokenRank?: number | null;
   wordHskLevels?: Array<{ hskLevel: number }>;
 }
 
@@ -95,6 +96,7 @@ export class StudyQueueRepository {
         pinyin: true,
         meaning: true,
         hskLevel: true,
+        casualSpokenRank: true,
         wordHskLevels: {
           where: { hskLevel: { in: [1, 2] } },
           select: { hskLevel: true },
@@ -128,6 +130,9 @@ export class StudyQueueRepository {
         pinyin: row.pinyin,
         meaning: row.meaning,
         hskLevel: hsk12Tags.length > 0 ? hsk12Tags[0] : row.hskLevel,
+        ...(typeof row.casualSpokenRank === "number"
+          ? { casualSpokenRank: row.casualSpokenRank }
+          : {}),
       });
     }
     return words;
