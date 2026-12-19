@@ -40,6 +40,18 @@ describe("ROUTE_PATTERNS — Epic 35 loop routes (Story 35-1)", () => {
   });
 });
 
+describe("ROUTE_PATTERNS — Epic 40 typing verify route (Story 40-3)", () => {
+  it("declares studyTypingVerify without the /api prefix", () => {
+    expect(ROUTE_PATTERNS.studyTypingVerify).toBe("/v1/study/typing/verify");
+  });
+
+  it("index.d.ts declares the route key (declaration parity)", () => {
+    const routeStart = DTS_SOURCE.indexOf("export declare const ROUTE_PATTERNS");
+    const routeBlock = DTS_SOURCE.slice(routeStart, DTS_SOURCE.indexOf("};", routeStart));
+    expect(routeBlock).toContain("readonly studyTypingVerify: string;");
+  });
+});
+
 describe("Handwriting rate seam contracts (Story 36-1)", () => {
   it("declares studyHandwritingRate without the /api prefix", () => {
     expect(ROUTE_PATTERNS.studyHandwritingRate).toBe("/v1/study/handwriting/rate");

@@ -49,6 +49,7 @@ export const ROUTE_PATTERNS = {
   goalRouterDecisions: "/v1/goal-router/decisions",
   goalRouterPreview: "/v1/goal-router/preview",
   studyHandwritingRate: "/v1/study/handwriting/rate",
+  studyTypingVerify: "/v1/study/typing/verify",
   charactersByGlyph: (glyph) => `/v1/characters/${glyph}`,
   wordsByGlyph: (glyph) => `/v1/words/${glyph}`,
   wordsMeasureWords: (wordId) => `/v1/words/${wordId}/measure-words`,

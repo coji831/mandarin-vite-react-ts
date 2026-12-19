@@ -48,6 +48,7 @@ export declare const ROUTE_PATTERNS: {
   readonly goalRouterDecisions: string;
   readonly goalRouterPreview: string;
   readonly studyHandwritingRate: string;
+  readonly studyTypingVerify: string;
   readonly charactersByGlyph: (glyph: string) => string;
   readonly wordsByGlyph: (glyph: string) => string;
   readonly wordsMeasureWords: (wordId: string) => string;

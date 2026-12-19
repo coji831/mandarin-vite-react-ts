@@ -30,6 +30,18 @@ export class HandwritingRepository {
   }
 
   /**
+   * One character addressed by id or glyph, with the glyph the typing drill
+   * checks the candidate against (Epic 40 / Story 40-3); `null` when the
+   * character does not exist.
+   */
+  async findCharacterForTyping(itemId: string): Promise<{ id: string; glyph: string } | null> {
+    return prisma.character.findFirst({
+      where: { OR: [{ id: itemId }, { glyph: itemId }] },
+      select: { id: true, glyph: true },
+    });
+  }
+
+  /**
    * One word addressed by id or simplified form, resolved to its canonical id
    * with the subset flag of every character; `null` when the word does not exist.
    */
