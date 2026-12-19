@@ -1,7 +1,9 @@
 ---
-description: "The WCAG 2.2 floors every component and page must clear, and the one rule each floor implies. Applies to every file."
+description: "The WCAG 2.2 floors every component and page must clear, and the one rule each floor implies. Applies to UI files: frontend TSX, CSS and HTML."
 paths:
-  - "**"
+  - "apps/frontend/**/*.tsx"
+  - "apps/frontend/**/*.css"
+  - "apps/frontend/**/*.html"
 ---
 
 # Accessibility floor
