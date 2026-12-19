@@ -17,10 +17,10 @@ The pivot is an input here, not a computation: the signal is a fixture of `false
 
 ### Acceptance criteria
 
-- [ ] `resolveReaderMode({ track, pivotReached, hasMasteredAudioSpoken })` returns `pinyin_assisted`, `rolling_preview` or `clean_hanzi` per the precedence in Rules. Verify: unit test over every branch.
-- [ ] A `PivotSignal` injection token is provided with a fixture value `false`; a fixture-`true` test proves `clean_hanzi` wins. Verify: unit test.
-- [ ] `hasMasteredAudioSpoken` is computed with the shared `isMastered` over `audio_spoken` evidence. Verify: test with one mastered and one unmastered row.
-- [ ] No local mastered rule and no import of `PIVOT_MASTERED_SPOKEN_MIN`. Verify: grep.
+- [x] `resolveReaderMode({ track, pivotReached, hasMasteredAudioSpoken })` returns `pinyin_assisted`, `rolling_preview` or `clean_hanzi` per the precedence in Rules. Verify: unit test over every branch.
+- [x] A `PivotSignal` injection token is provided with a fixture value `false`; a fixture-`true` test proves `clean_hanzi` wins. Verify: unit test.
+- [x] `hasMasteredAudioSpoken` is computed with the shared `isMastered` over `audio_spoken` evidence. Verify: test with one mastered and one unmastered row.
+- [x] No local mastered rule and no import of `PIVOT_MASTERED_SPOKEN_MIN`. Verify: grep.
 
 ### Rules
 
