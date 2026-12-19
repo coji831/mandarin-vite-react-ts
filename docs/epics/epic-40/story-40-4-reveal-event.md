@@ -54,4 +54,4 @@ The taxonomy-only emitter scan gets one narrow allowlist entry (Epic 40 emitter 
 ## Status
 
 - Commits: one commit for this story (SHA derived at epic close).
-- Not done / limitations: the reveal route does not verify that the word id exists (a tap on a valid-format id is logged). The frontend call from the reader is Story 40-6, not this story.
+- Not done / limitations: none for the word-id check (fixed in `fix(epic-40): reject reveal for unknown word id`: an unknown id answers 404 NOT_FOUND and logs nothing). The frontend call from the reader is Story 40-6, not this story.

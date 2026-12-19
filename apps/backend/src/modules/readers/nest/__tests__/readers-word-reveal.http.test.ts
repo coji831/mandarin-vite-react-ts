@@ -33,6 +33,7 @@ const { JwtService } = await import("../../../../shared/infrastructure/security/
 
 const jwtService = new JwtService();
 const record = vi.fn();
+const assertWordExists = vi.fn();
 
 describe("POST /v1/readers/words/:wordId/reveal (Epic 40 / Story 40-4)", () => {
   let app: INestApplication;
@@ -43,7 +44,7 @@ describe("POST /v1/readers/words/:wordId/reveal (Epic 40 / Story 40-4)", () => {
     const moduleRef = await Test.createTestingModule({
       controllers: [ReadersNestController],
       providers: [
-        { provide: ReadersService, useValue: {} },
+        { provide: ReadersService, useValue: { assertWordExists } },
         { provide: ActivityService, useValue: { record } },
         { provide: JwtService, useValue: jwtService },
         RequireAuthGuard,
@@ -63,6 +64,7 @@ describe("POST /v1/readers/words/:wordId/reveal (Epic 40 / Story 40-4)", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    assertWordExists.mockResolvedValue(undefined);
   });
 
   const revealPath = ROUTE_PATTERNS.readersWordReveal("w_00001");
@@ -122,6 +124,20 @@ describe("POST /v1/readers/words/:wordId/reveal (Epic 40 / Story 40-4)", () => {
 
     expect(res.status).toBe(400);
     expect(res.body.code).toBe("VALIDATION_ERROR");
+    expect(record).not.toHaveBeenCalled();
+  });
+
+  it("an unknown word id answers 404 NOT_FOUND and writes nothing", async () => {
+    const { WordNotFoundError } = await import("../../types/readers-errors.js");
+    assertWordExists.mockRejectedValue(new WordNotFoundError("w_99999"));
+
+    const res = await request(server)
+      .post(ROUTE_PATTERNS.readersWordReveal("w_99999"))
+      .set("Authorization", authHeader)
+      .send({ surface: "reader" });
+
+    expect(res.status).toBe(404);
+    expect(res.body.code).toBe("NOT_FOUND");
     expect(record).not.toHaveBeenCalled();
   });
 

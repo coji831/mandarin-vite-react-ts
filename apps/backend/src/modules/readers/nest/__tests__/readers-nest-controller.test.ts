@@ -100,6 +100,7 @@ describe("ReadersNestController", () => {
       checkBookmarkByPassage: vi.fn(),
       lookupWord: vi.fn(),
       recommendPassages: vi.fn(),
+      assertWordExists: vi.fn().mockResolvedValue(undefined),
     };
     mockActivity = { record: vi.fn() };
     controller = new ReadersNestController(mockService, mockActivity);
@@ -169,6 +170,31 @@ describe("ReadersNestController", () => {
       await expect(
         controller.recordReveal({ surface: "reader" }, revealReq({ userId: undefined })),
       ).rejects.toBeInstanceOf(UnauthorizedException);
+      expect(mockActivity.record).not.toHaveBeenCalled();
+    });
+
+    it("an unknown word id answers 404 NOT_FOUND and never writes (Story 40-4 fix)", async () => {
+      mockService.assertWordExists.mockRejectedValue(new WordNotFoundError("w_99999"));
+
+      const err = await controller
+        .recordReveal({ surface: "reader" }, revealReq({ wordId: "w_99999" }))
+        .catch((e: unknown) => e);
+
+      expect(err).toBeInstanceOf(NotFoundException);
+      expect((err as NotFoundException).getResponse()).toEqual({
+        code: "NOT_FOUND",
+        message: "Failed to record reveal",
+      });
+      expect(mockService.assertWordExists).toHaveBeenCalledWith("w_99999");
+      expect(mockActivity.record).not.toHaveBeenCalled();
+    });
+
+    it("a failed word lookup answers 500 and never writes", async () => {
+      mockService.assertWordExists.mockRejectedValue(new Error("db down"));
+
+      await expect(
+        controller.recordReveal({ surface: "reader" }, revealReq()),
+      ).rejects.toBeInstanceOf(InternalServerErrorException);
       expect(mockActivity.record).not.toHaveBeenCalled();
     });
 
