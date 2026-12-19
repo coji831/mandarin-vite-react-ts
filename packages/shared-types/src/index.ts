@@ -769,6 +769,7 @@ export interface SpeakingStatus {
   consecutiveZeroWeeks: number;
   guardrailActive: boolean;
   belowPace: boolean;
+  paceMinutes: number;
   tutorLinks: SpeakingTutorLink[];
 }
 

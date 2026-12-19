@@ -1,0 +1,75 @@
+/**
+ * @file apps/backend/src/modules/speaking-guardrail/repositories/SpeakingGuardrailRepository.ts
+ * @description Prisma data access for the speaking guardrail (Epic 37 / Story 37-2):
+ * the weekly minutes sum, the idempotent log insert and the target override.
+ * The only file in the module that touches Prisma.
+ */
+import { Prisma } from "@prisma/client";
+import { prisma } from "../../../shared/infrastructure/database/client.js";
+import type { CreateSpeakingLogInput, SpeakingLogRecord } from "../types/index.js";
+
+const LOG_SELECT = {
+  id: true,
+  userId: true,
+  sessionType: true,
+  minutes: true,
+  completedAt: true,
+  isoWeekKey: true,
+  clientLogId: true,
+} as const;
+
+export class SpeakingGuardrailRepository {
+  /** Sum of `minutes` for one user and UTC ISO week key. */
+  async sumMinutesForWeek(userId: string, isoWeekKey: string): Promise<number> {
+    const result = await prisma.speakingLog.aggregate({
+      where: { userId, isoWeekKey },
+      _sum: { minutes: true },
+    });
+    return result._sum.minutes ?? 0;
+  }
+
+  /** The user's existing log for a client id, or `null`. */
+  async findByClientLogId(userId: string, clientLogId: string): Promise<SpeakingLogRecord | null> {
+    const row = await prisma.speakingLog.findUnique({
+      where: { userId_clientLogId: { userId, clientLogId } },
+      select: LOG_SELECT,
+    });
+    return row as SpeakingLogRecord | null;
+  }
+
+  /**
+   * Insert one log. Returns `null` when the `(userId, clientLogId)` unique
+   * constraint fires (a concurrent replay), so the caller re-reads the winner.
+   */
+  async createLog(input: CreateSpeakingLogInput): Promise<SpeakingLogRecord | null> {
+    try {
+      const row = await prisma.speakingLog.create({ data: input, select: LOG_SELECT });
+      return row as SpeakingLogRecord;
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+        return null;
+      }
+      throw error;
+    }
+  }
+
+  /** The stored target override, or `null` when the learner has none. */
+  async findTargetMinutes(userId: string): Promise<number | null> {
+    const row = await prisma.speakingTarget.findUnique({
+      where: { userId },
+      select: { targetMinutes: true },
+    });
+    return row?.targetMinutes ?? null;
+  }
+
+  /** Create or replace the learner's target override. */
+  async upsertTargetMinutes(userId: string, targetMinutes: number): Promise<number> {
+    const row = await prisma.speakingTarget.upsert({
+      where: { userId },
+      create: { userId, targetMinutes },
+      update: { targetMinutes },
+      select: { targetMinutes: true },
+    });
+    return row.targetMinutes;
+  }
+}

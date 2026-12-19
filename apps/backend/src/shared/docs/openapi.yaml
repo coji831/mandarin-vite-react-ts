@@ -4572,6 +4572,234 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorEnvelope"
 
+  /v1/speaking/status:
+    get:
+      summary: Read the weekly speaking guardrail status
+      tags:
+        - Speaking
+      security:
+        - bearerAuth: []
+      description: |
+        Current UTC ISO-week minutes, the weekly target (the 120-minute floor
+        unless overridden), the zero-week count, the guardrail and below-pace
+        flags, the pace minutes and the plain outbound tutor links. Required
+        auth (`RequireAuthGuard`); gates no tier or route.
+      responses:
+        "200":
+          description: Speaking status (camelCase)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  isoWeekKey:
+                    type: string
+                    example: 2026-W51
+                  weekMinutes:
+                    type: integer
+                    minimum: 0
+                  targetMinutes:
+                    type: integer
+                    minimum: 120
+                    maximum: 1200
+                  consecutiveZeroWeeks:
+                    type: integer
+                    minimum: 0
+                  guardrailActive:
+                    type: boolean
+                  belowPace:
+                    type: boolean
+                  paceMinutes:
+                    type: integer
+                    minimum: 0
+                  tutorLinks:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        label:
+                          type: string
+                        url:
+                          type: string
+                      required:
+                        - id
+                        - label
+                        - url
+                required:
+                  - isoWeekKey
+                  - weekMinutes
+                  - targetMinutes
+                  - consecutiveZeroWeeks
+                  - guardrailActive
+                  - belowPace
+                  - paceMinutes
+                  - tutorLinks
+        "401":
+          description: Missing token (AUTH_REQUIRED) or expired token (TOKEN_EXPIRED)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "500":
+          description: Status could not be loaded (LOAD_FAILED)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /v1/speaking/log:
+    post:
+      summary: Log one speaking session
+      tags:
+        - Speaking
+      security:
+        - bearerAuth: []
+      description: |
+        Records one in-app prompt (exactly 15 minutes) or one external session
+        (1 to 240 minutes). The server computes the UTC ISO week key from
+        `completedAt`; `completedAt` must not be in the future. Idempotent on
+        `clientLogId` per user: a replay returns the first row with
+        `replayed: true` and creates no second row. Required auth.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                clientLogId:
+                  type: string
+                  minLength: 1
+                  maxLength: 128
+                sessionType:
+                  type: string
+                  enum:
+                    - prompt
+                    - external
+                durationMinutes:
+                  type: integer
+                  minimum: 1
+                  maximum: 240
+                completedAt:
+                  type: string
+                  format: date-time
+              required:
+                - clientLogId
+                - sessionType
+                - durationMinutes
+                - completedAt
+      responses:
+        "200":
+          description: The stored log (first write or replay)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                  clientLogId:
+                    type: string
+                  sessionType:
+                    type: string
+                    enum:
+                      - prompt
+                      - external
+                  durationMinutes:
+                    type: integer
+                  completedAt:
+                    type: string
+                    format: date-time
+                  isoWeekKey:
+                    type: string
+                    example: 2026-W51
+                  replayed:
+                    type: boolean
+                required:
+                  - id
+                  - clientLogId
+                  - sessionType
+                  - durationMinutes
+                  - completedAt
+                  - isoWeekKey
+                  - replayed
+        "400":
+          description: Invalid log input (VALIDATION_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "401":
+          description: Missing token (AUTH_REQUIRED) or expired token (TOKEN_EXPIRED)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "500":
+          description: The session could not be stored (LOG_FAILED)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /v1/speaking/target:
+    put:
+      summary: Set the weekly speaking target override
+      tags:
+        - Speaking
+      security:
+        - bearerAuth: []
+      description: |
+        Stores a weekly target override of 120 to 1200 whole minutes. The
+        fixed 120-minute floor applies when no override exists. Required auth.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                targetMinutes:
+                  type: integer
+                  minimum: 120
+                  maximum: 1200
+              required:
+                - targetMinutes
+      responses:
+        "200":
+          description: The stored target
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  targetMinutes:
+                    type: integer
+                    minimum: 120
+                    maximum: 1200
+                required:
+                  - targetMinutes
+        "400":
+          description: Target below 120, above 1200 or not a whole number (VALIDATION_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "401":
+          description: Missing token (AUTH_REQUIRED) or expired token (TOKEN_EXPIRED)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "500":
+          description: The target could not be stored (UPDATE_FAILED)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
   # ══════════════════════════════════════════════════════════════════
   # Goal Router
   # ══════════════════════════════════════════════════════════════════
