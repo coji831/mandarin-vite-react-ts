@@ -5,3 +5,7 @@
  */
 export { ReviewService } from "./services/ReviewService.js";
 export { ReviewRepository } from "./repositories/ReviewRepository.js";
+export {
+  HandwritingSuppressedError,
+  WRITING_SUPPRESSED_TRACK,
+} from "./services/handwriting-suppressed.error.js";

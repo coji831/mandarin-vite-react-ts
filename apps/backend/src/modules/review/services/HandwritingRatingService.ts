@@ -12,6 +12,12 @@ import { SKILL_DIMENSIONS } from "@mandarin/shared-constants";
 import type { HandwritingRepository } from "../repositories/HandwritingRepository.js";
 import type { ReviewService } from "./ReviewService.js";
 import type { RatingResult } from "../types/review.js";
+import {
+  HandwritingSuppressedError,
+  WRITING_SUPPRESSED_TRACK,
+} from "./handwriting-suppressed.error.js";
+
+export { HandwritingSuppressedError };
 
 export const HANDWRITING_ITEM_TYPES = ["character", "word"] as const;
 export const HANDWRITING_MODES = ["guided_trace", "clean_recall"] as const;
@@ -25,14 +31,6 @@ export interface HandwritingRateInput {
   itemId: string;
   mode: (typeof HANDWRITING_MODES)[number];
   self_grade: HandwritingSelfGrade;
-}
-
-/** Thrown when the learner's track is `fast_casual`. */
-export class HandwritingSuppressedError extends Error {
-  constructor() {
-    super("Failed to rate handwriting: track suppresses handwriting");
-    this.name = "HandwritingSuppressedError";
-  }
 }
 
 /** Thrown when the item is not (entirely) in the writing subset. */
@@ -59,7 +57,7 @@ export class HandwritingRatingService {
 
   async rate(userId: string, input: HandwritingRateInput): Promise<RatingResult> {
     const track = await this.handwritingRepository.findTrack(userId);
-    if (track === "fast_casual") throw new HandwritingSuppressedError();
+    if (track === WRITING_SUPPRESSED_TRACK) throw new HandwritingSuppressedError();
 
     const canonicalId = await this.resolveSubsetItemId(input.itemType, input.itemId);
     if (canonicalId === null) throw new InvalidHandwritingSubsetError();
