@@ -63,3 +63,15 @@ describe("Handwriting rate seam contracts (Story 36-1)", () => {
     expect(DTS_SOURCE).toContain("readonly INVALID_SYLLABUS_OR_SUBSET: 422;");
   });
 });
+
+describe("ROUTE_PATTERNS — Epic 37 speaking guardrail routes (Story 37-1)", () => {
+  it("declares status, log and target and leaves speakingAttempts unchanged", () => {
+    expect(ROUTE_PATTERNS.speakingStatus).toBe("/v1/speaking/status");
+    expect(ROUTE_PATTERNS.speakingLog).toBe("/v1/speaking/log");
+    expect(ROUTE_PATTERNS.speakingTarget).toBe("/v1/speaking/target");
+    expect(ROUTE_PATTERNS.speakingAttempts).toBe("/v1/speaking/attempts");
+    expect(DTS_SOURCE).toContain("readonly speakingStatus: string;");
+    expect(DTS_SOURCE).toContain("readonly speakingLog: string;");
+    expect(DTS_SOURCE).toContain("readonly speakingTarget: string;");
+  });
+});
