@@ -66,6 +66,8 @@ describe("resolvePageMode", () => {
     expect(resolveArchetype("/learn/tone-gate")).toBe("wizard");
     expect(resolvePageMode("/learn/speaking")).toBe("focus"); // Speaking practice = detail
     expect(resolveArchetype("/learn/speaking")).toBe("detail");
+    expect(resolvePageMode("/learn/speaking-prompt")).toBe("focus"); // Speaking prompt = detail
+    expect(resolveArchetype("/learn/speaking-prompt")).toBe("detail");
     expect(resolvePageMode("/learn/readers/p_00001")).toBe("focus"); // reading = detail
   });
 
