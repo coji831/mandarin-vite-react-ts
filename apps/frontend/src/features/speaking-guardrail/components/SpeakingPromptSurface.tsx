@@ -27,6 +27,8 @@ import { TutorLinks } from "./TutorLinks";
 
 export interface SpeakingPromptSurfaceProps {
   isGuest: boolean;
+  /** Signed-in user id; scopes the offline queue. `null` for a guest. */
+  userId: string | null;
 }
 
 export const PROMPT_PAGE_TITLE = "15-minute speaking prompt";
@@ -36,6 +38,7 @@ export const PROMPT_FOCUS_TEXT = "Speaking prompt ready. Press Start when you ar
 export const LOGGED_PROMPT_MESSAGE = "Prompt complete. 15 minutes logged.";
 export const LOGGED_GUEST_SUFFIX = "Logged on this device only";
 export const SHORT_SESSION_MESSAGE = "Stopped. Under one minute is not logged.";
+export const REJECTED_MESSAGE = "Could not save these minutes. They were not kept.";
 export const QUEUED_MESSAGE =
   "Could not save right now. Your minutes are kept and will be sent later.";
 
@@ -43,11 +46,11 @@ function randomPrompt() {
   return SPEAKING_PROMPTS[Math.floor(Math.random() * SPEAKING_PROMPTS.length)];
 }
 
-export function SpeakingPromptSurface({ isGuest }: SpeakingPromptSurfaceProps) {
-  const { log } = useLogSpeaking({ isGuest });
+export function SpeakingPromptSurface({ isGuest, userId }: SpeakingPromptSurfaceProps) {
+  const { log } = useLogSpeaking({ isGuest, userId });
   const [prompt, setPrompt] = useState(randomPrompt);
   const [outcome, setOutcome] = useState("");
-  const [failed, setFailed] = useState(false);
+  const [failure, setFailure] = useState<"queued" | "failed" | null>(null);
   const anchorRef = useRef<HTMLSpanElement>(null);
 
   const completeRef = useRef<() => void>(() => undefined);
@@ -65,8 +68,9 @@ export function SpeakingPromptSurface({ isGuest }: SpeakingPromptSurfaceProps) {
         return;
       }
       const result = await log(plan);
-      setFailed(result === "queued");
-      if (result === "queued") {
+      const didFail = result === "queued" || result === "failed";
+      setFailure(didFail ? result : null);
+      if (didFail) {
         setOutcome("");
         return;
       }
@@ -94,6 +98,8 @@ export function SpeakingPromptSurface({ isGuest }: SpeakingPromptSurfaceProps) {
   timerRef.current = timer;
   const isGuestRef = useRef(isGuest);
   isGuestRef.current = isGuest;
+  const userIdRef = useRef(userId);
+  userIdRef.current = userId;
   useEffect(() => {
     const flushOnExit = () => {
       const current = timerRef.current;
@@ -112,7 +118,7 @@ export function SpeakingPromptSurface({ isGuest }: SpeakingPromptSurfaceProps) {
         completedAt: new Date().toISOString(),
       };
       if (isGuestRef.current) addGuestSpeakingLog(entry);
-      else enqueuePendingLog(entry);
+      else if (userIdRef.current) enqueuePendingLog(userIdRef.current, entry);
     };
     window.addEventListener("pagehide", flushOnExit);
     return () => {
@@ -123,7 +129,7 @@ export function SpeakingPromptSurface({ isGuest }: SpeakingPromptSurfaceProps) {
 
   const reset = () => {
     setOutcome("");
-    setFailed(false);
+    setFailure(null);
     setPrompt(randomPrompt());
     timer.reset();
   };
@@ -139,19 +145,19 @@ export function SpeakingPromptSurface({ isGuest }: SpeakingPromptSurfaceProps) {
         <PromptTimer
           phase={timer.phase}
           remainingMs={timer.remainingMs}
-          statusMessage={failed ? "" : outcome || timer.announcement}
+          statusMessage={failure ? "" : outcome || timer.announcement}
           onStart={timer.start}
           onPause={timer.pause}
           onResume={timer.resume}
           onFinishEarly={finishEarly}
           onReset={reset}
         />
-        {failed ? (
+        {failure ? (
           <p role="alert" className="font-md text-error m-0">
-            {QUEUED_MESSAGE}
+            {failure === "queued" ? QUEUED_MESSAGE : REJECTED_MESSAGE}
           </p>
         ) : null}
-        <ExternalLogForm isGuest={isGuest} />
+        <ExternalLogForm isGuest={isGuest} userId={userId} />
         <TutorLinks />
       </PageStack>
     </PageShell>

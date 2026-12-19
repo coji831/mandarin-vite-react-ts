@@ -20,6 +20,7 @@ import {
   enqueuePendingLog,
   flushPendingLogs,
 } from "..";
+import { pendingLogStorageKey } from "../stores/pendingLogQueue";
 import type { SpeakingLogRequest, SpeakingLogResponse, SpeakingStatus } from "..";
 
 const BASE = "http://localhost:3001/api";
@@ -37,6 +38,9 @@ const STATUS: SpeakingStatus = {
   paceMinutes: 60,
   tutorLinks: [],
 };
+
+const USER_A = "user-a";
+const USER_B = "user-b";
 
 const entry = (id: string): SpeakingLogRequest => ({
   clientLogId: id,
@@ -85,7 +89,7 @@ describe("useLogSpeaking", () => {
   it("AC3: a guest log makes no network request and stays in sessionStorage", async () => {
     const calls: string[] = [];
     server.events.on("request:start", ({ request }) => calls.push(request.url));
-    const { result } = renderHook(() => useLogSpeaking({ isGuest: true }));
+    const { result } = renderHook(() => useLogSpeaking({ isGuest: true, userId: null }));
 
     let outcome;
     await act(async () => {
@@ -95,13 +99,74 @@ describe("useLogSpeaking", () => {
     expect(outcome).toBe("guest");
     expect(calls).toEqual([]);
     expect(getGuestWeekMinutes()).toBe(15);
-    expect(listPendingLogs()).toEqual([]);
+    expect(listPendingLogs(USER_A)).toEqual([]);
     server.events.removeAllListeners();
+  });
+
+  it("does not queue a log the server rejects as invalid (400/422) and reports failed", async () => {
+    for (const status of [400, 422]) {
+      server.use(http.post(LOG_URL, () => HttpResponse.json({ message: "bad" }, { status })));
+      const { result } = renderHook(() => useLogSpeaking({ isGuest: false, userId: USER_A }));
+      let outcome;
+      await act(async () => {
+        outcome = await result.current.log({
+          clientLogId: `bad-${status}`,
+          sessionType: "external",
+          durationMinutes: 30,
+        });
+      });
+      expect(outcome).toBe("failed");
+      expect(listPendingLogs(USER_A)).toEqual([]);
+    }
+  });
+
+  it("still queues a 5xx failure for replay", async () => {
+    server.use(http.post(LOG_URL, () => HttpResponse.json({ message: "boom" }, { status: 503 })));
+    const { result } = renderHook(() => useLogSpeaking({ isGuest: false, userId: USER_A }));
+    let outcome;
+    await act(async () => {
+      outcome = await result.current.log({ sessionType: "prompt", durationMinutes: 15 });
+    });
+    expect(outcome).toBe("queued");
+    expect(listPendingLogs(USER_A)).toHaveLength(1);
+  });
+
+  it("user B's session never flushes user A's queued entries", async () => {
+    enqueuePendingLog(USER_A, entry("a-1"));
+    const seen: string[] = [];
+    server.use(
+      http.post(LOG_URL, async ({ request }) => {
+        const body = (await request.json()) as SpeakingLogRequest;
+        seen.push(body.clientLogId);
+        return HttpResponse.json(logResponse(body));
+      }),
+    );
+
+    const { result } = renderHook(() => useLogSpeaking({ isGuest: false, userId: USER_B }));
+    await act(async () => {
+      await result.current.flush();
+      window.dispatchEvent(new Event("online"));
+    });
+
+    expect(seen).toEqual([]);
+    expect(result.current.pendingCount).toBe(0);
+    expect(listPendingLogs(USER_A).map((e) => e.clientLogId)).toEqual(["a-1"]);
+    expect(localStorage.getItem(pendingLogStorageKey(USER_B))).toBeNull();
+  });
+
+  it("queues offline logs under the signed-in user's key only", async () => {
+    server.use(http.post(LOG_URL, () => HttpResponse.error()));
+    const { result } = renderHook(() => useLogSpeaking({ isGuest: false, userId: USER_B }));
+    await act(async () => {
+      await result.current.log({ clientLogId: "b-1", sessionType: "prompt", durationMinutes: 15 });
+    });
+    expect(listPendingLogs(USER_B).map((e) => e.clientLogId)).toEqual(["b-1"]);
+    expect(listPendingLogs(USER_A)).toEqual([]);
   });
 
   it("queues an offline log and replays it on the online event", async () => {
     server.use(http.post(LOG_URL, () => HttpResponse.error()));
-    const { result } = renderHook(() => useLogSpeaking({ isGuest: false }));
+    const { result } = renderHook(() => useLogSpeaking({ isGuest: false, userId: USER_A }));
 
     let outcome;
     await act(async () => {
@@ -112,7 +177,7 @@ describe("useLogSpeaking", () => {
       });
     });
     expect(outcome).toBe("queued");
-    expect(listPendingLogs().map((e) => e.clientLogId)).toEqual(["off-1"]);
+    expect(listPendingLogs(USER_A).map((e) => e.clientLogId)).toEqual(["off-1"]);
     await waitFor(() => expect(result.current.pendingCount).toBe(1));
 
     const seen: string[] = [];
@@ -126,34 +191,69 @@ describe("useLogSpeaking", () => {
     await act(async () => {
       window.dispatchEvent(new Event("online"));
     });
-    await waitFor(() => expect(listPendingLogs()).toEqual([]));
+    await waitFor(() => expect(listPendingLogs(USER_A)).toEqual([]));
     expect(seen).toContain("off-1");
   });
 });
 
 describe("pendingLogQueue", () => {
   it("treats a duplicate replay (replayed: true) as success and removes it", async () => {
-    enqueuePendingLog(entry("dup-1"));
-    enqueuePendingLog(entry("dup-1"));
-    expect(listPendingLogs()).toHaveLength(1);
+    enqueuePendingLog(USER_A, entry("dup-1"));
+    enqueuePendingLog(USER_A, entry("dup-1"));
+    expect(listPendingLogs(USER_A)).toHaveLength(1);
     server.use(
       http.post(LOG_URL, async ({ request }) =>
         HttpResponse.json(logResponse((await request.json()) as SpeakingLogRequest, true)),
       ),
     );
 
-    const remaining = await flushPendingLogs(postSpeakingLog);
+    const remaining = await flushPendingLogs(USER_A, postSpeakingLog);
 
     expect(remaining).toBe(0);
-    expect(listPendingLogs()).toEqual([]);
+    expect(listPendingLogs(USER_A)).toEqual([]);
+  });
+
+  it("removes entries the server rejects for good (non-retryable 4xx)", async () => {
+    for (const status of [400, 401, 403, 404, 409, 410, 422]) {
+      enqueuePendingLog(USER_A, entry(`drop-${status}`));
+      server.use(http.post(LOG_URL, () => HttpResponse.json({ message: "no" }, { status })));
+      expect(await flushPendingLogs(USER_A, postSpeakingLog)).toBe(0);
+      expect(listPendingLogs(USER_A)).toEqual([]);
+    }
+  });
+
+  it("keeps entries on 408, 429, 5xx and network errors", async () => {
+    for (const status of [408, 429, 500, 503]) {
+      localStorage.clear();
+      enqueuePendingLog(USER_A, entry(`keep-${status}`));
+      server.use(http.post(LOG_URL, () => HttpResponse.json({ message: "later" }, { status })));
+      expect(await flushPendingLogs(USER_A, postSpeakingLog)).toBe(1);
+    }
+    localStorage.clear();
+    enqueuePendingLog(USER_A, entry("keep-net"));
+    server.use(http.post(LOG_URL, () => HttpResponse.error()));
+    expect(await flushPendingLogs(USER_A, postSpeakingLog)).toBe(1);
+  });
+
+  it("flushing one user's queue leaves another user's entries alone", async () => {
+    enqueuePendingLog(USER_A, entry("a-1"));
+    enqueuePendingLog(USER_B, entry("b-1"));
+    server.use(
+      http.post(LOG_URL, async ({ request }) =>
+        HttpResponse.json(logResponse((await request.json()) as SpeakingLogRequest)),
+      ),
+    );
+    await flushPendingLogs(USER_B, postSpeakingLog);
+    expect(listPendingLogs(USER_A)).toHaveLength(1);
+    expect(listPendingLogs(USER_B)).toEqual([]);
   });
 
   it("keeps an entry when the replay fails", async () => {
-    enqueuePendingLog(entry("keep-1"));
+    enqueuePendingLog(USER_A, entry("keep-1"));
     server.use(http.post(LOG_URL, () => HttpResponse.json({ error: "boom" }, { status: 500 })));
 
-    expect(await flushPendingLogs(postSpeakingLog)).toBe(1);
-    expect(listPendingLogs()).toHaveLength(1);
+    expect(await flushPendingLogs(USER_A, postSpeakingLog)).toBe(1);
+    expect(listPendingLogs(USER_A)).toHaveLength(1);
   });
 });
 

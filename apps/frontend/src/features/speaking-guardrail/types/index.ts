@@ -14,8 +14,8 @@ export type {
   SpeakingTutorLink,
 } from "@mandarin/shared-types";
 
-/** Outcome of one log call: sent, kept for replay, or guest-local. */
-export type LogSpeakingOutcome = "saved" | "queued" | "guest";
+/** Outcome of one log call: sent, kept for replay, guest-local, or rejected (not kept). */
+export type LogSpeakingOutcome = "saved" | "queued" | "guest" | "failed";
 
 /** Caller-supplied fields; `clientLogId` and `completedAt` are generated when absent. */
 export type LogSpeakingInput = Pick<SpeakingLogRequest, "sessionType" | "durationMinutes"> &

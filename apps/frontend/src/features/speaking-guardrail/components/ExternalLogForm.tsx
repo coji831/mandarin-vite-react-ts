@@ -13,11 +13,13 @@ import { Box, Input } from "@coji831/spine-react";
 import { SPEAKING_SESSION_TYPES } from "@mandarin/shared-constants";
 import { Button } from "shared/components";
 import { useLogSpeaking } from "../hooks/useLogSpeaking";
-import type { SpeakingSessionType } from "../types";
+import type { LogSpeakingOutcome, SpeakingSessionType } from "../types";
 import { validateExternalMinutes } from "../utils/promptTimer";
 
 export interface ExternalLogFormProps {
   isGuest: boolean;
+  /** Signed-in user id; scopes the offline queue. `null` for a guest. */
+  userId: string | null;
 }
 
 export const EXTERNAL_LOG_TITLE = "Log speaking outside the app";
@@ -25,14 +27,16 @@ export const EXTERNAL_LOG_LABEL = "Minutes spoken";
 export const EXTERNAL_LOG_SUBMIT = "Log minutes";
 export const EXTERNAL_LOG_SAVED = "Logged. Thank you.";
 export const EXTERNAL_LOG_GUEST = "Logged on this device only";
+export const EXTERNAL_LOG_REJECTED =
+  "These minutes could not be saved. Check the number and try again.";
 export const EXTERNAL_LOG_QUEUED =
   "Could not save right now. Your minutes are kept and will be sent when you are back online.";
 
-export function ExternalLogForm({ isGuest }: ExternalLogFormProps) {
-  const { log, isSubmitting } = useLogSpeaking({ isGuest });
+export function ExternalLogForm({ isGuest, userId }: ExternalLogFormProps) {
+  const { log, isSubmitting } = useLogSpeaking({ isGuest, userId });
   const [value, setValue] = useState("");
   const [validationError, setValidationError] = useState<string | null>(null);
-  const [outcome, setOutcome] = useState<"saved" | "guest" | "queued" | null>(null);
+  const [outcome, setOutcome] = useState<LogSpeakingOutcome | null>(null);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -48,7 +52,7 @@ export function ExternalLogForm({ isGuest }: ExternalLogFormProps) {
       durationMinutes: result.minutes,
     });
     setOutcome(next);
-    if (next !== "queued") setValue("");
+    if (next !== "queued" && next !== "failed") setValue("");
   };
 
   return (
@@ -84,6 +88,11 @@ export function ExternalLogForm({ isGuest }: ExternalLogFormProps) {
       {outcome === "queued" ? (
         <p role="alert" className="font-md text-error m-0">
           {EXTERNAL_LOG_QUEUED}
+        </p>
+      ) : null}
+      {outcome === "failed" ? (
+        <p role="alert" className="font-md text-error m-0">
+          {EXTERNAL_LOG_REJECTED}
         </p>
       ) : null}
       {outcome === "saved" ? (
