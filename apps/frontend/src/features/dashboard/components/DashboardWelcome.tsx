@@ -10,6 +10,7 @@
  */
 import { Box } from "@coji831/spine-react";
 import { Button, Icon, PageHeader, PageStack } from "shared/components";
+import { RecommendationStrip } from "./RecommendationStrip";
 import { ToneDemoCard } from "./ToneDemoCard";
 
 export interface DashboardWelcomeProps {
@@ -39,6 +40,9 @@ export function DashboardWelcome({
           Start with Pinyin Basics
         </Button>
       </PageHeader>
+
+      {/* Epic 39 / Story 39-7: "Next to read" strip, below the focal-point CTA (A32). */}
+      <RecommendationStrip />
 
       <ToneDemoCard onTry={onTryToneDemo} />
 

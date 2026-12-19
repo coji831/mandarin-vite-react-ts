@@ -1,0 +1,10 @@
+/**
+ * @file ReaderCoachmark.css
+ * @description Styles for the first-visit reader coachmark (Story 39-5).
+ * Layout, inset, borders and type are global utilities on the element; this block
+ * owns only the tint, from a token.
+ */
+
+.reader-coachmark {
+  background-color: var(--surface-light-5);
+}

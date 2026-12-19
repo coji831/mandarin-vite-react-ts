@@ -48,7 +48,8 @@
   color: var(--text-paper-primary);
 }
 
-.reading-view--paper .sentence-display__pinyin {
+.reading-view--paper .sentence-display__pinyin,
+.reading-view--paper .sentence-word__pill {
   color: var(--text-paper-secondary);
 }
 

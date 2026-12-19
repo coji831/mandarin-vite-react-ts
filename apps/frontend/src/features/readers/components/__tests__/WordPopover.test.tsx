@@ -1,136 +1,145 @@
 /**
- * @file components/WordPopover/__tests__/WordPopover.test.tsx
- * @description Tests for WordPopover component
+ * @file components/__tests__/WordPopover.test.tsx
+ * @description Tests for WordPopover: lookup reveal, focus management, one-tap save
+ * (success, failure, offline, guest), TTS replay and the hub hand-off.
  * Story 21.4: Reading UI + LexicalHub Phase 1
+ * Story 39-5: Lookup-driven reveal, save through the review write, focus contract.
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
 import userEvent from "@testing-library/user-event";
+import { login_page } from "shared/constants";
 import { useReadingStore } from "../../stores";
 import { WordPopover } from "../WordPopover";
+import type { WordLookupResponse } from "../../types/api";
 
-const mockOpenHub = vi.hoisted(() => vi.fn());
-
-// Mock useWordDetail
-vi.mock("features/word-hub/hooks", () => ({
-  useWordDetail: vi.fn(),
+const mocks = vi.hoisted(() => ({
+  openHub: vi.fn(),
+  fetchWordLookup: vi.fn(),
+  saveWord: vi.fn(),
+  play: vi.fn(),
+  audio: { error: null as string | null, isLoading: false },
 }));
 
-// Mock useHubStore and openHub
-vi.mock("shared/store", async () => {
-  const actual = await vi.importActual("shared/store");
+vi.mock("../../services/wordLookupService", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../../services/wordLookupService")>();
   return {
     ...actual,
-    openHub: mockOpenHub,
-    useHubStore: Object.assign(
-      (selector?: (s: Record<string, unknown>) => unknown) => {
-        const state = {
-          open: vi.fn(),
-          close: vi.fn(),
-          currentEntity: null,
-        };
-        return selector ? selector(state) : state;
-      },
-      { getState: () => ({ open: vi.fn(), close: vi.fn() }) },
-    ),
+    fetchWordLookup: mocks.fetchWordLookup,
+    saveWord: mocks.saveWord,
   };
 });
 
-import { useWordDetail } from "features/word-hub/hooks";
+vi.mock("shared/store", async () => {
+  const actual = await vi.importActual("shared/store");
+  return { ...actual, openHub: mocks.openHub };
+});
+
+vi.mock("shared/hooks", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("shared/hooks")>();
+  return {
+    ...actual,
+    useAudioItemPlayback: () => ({
+      play: mocks.play,
+      pause: vi.fn(),
+      stop: vi.fn(),
+      status: "idle",
+      isPlaying: false,
+      isLoading: mocks.audio.isLoading,
+      error: mocks.audio.error,
+    }),
+  };
+});
+
+const HAO: WordLookupResponse = {
+  glyph: "好",
+  wordId: "w_hao",
+  pinyin: "hǎo",
+  toneNumbers: [3],
+  gloss: "good; fine",
+  saveDimension: "digital_recognition",
+};
+
+const DIALOG_NAME = /Word details: 好/;
+
+function renderPopover() {
+  return render(
+    <MemoryRouter>
+      <WordPopover />
+    </MemoryRouter>,
+  );
+}
+
+function openFor(glyph: string) {
+  useReadingStore.getState().openPopover(glyph, { left: 100, bottom: 200 } as DOMRect);
+}
 
 describe("WordPopover", () => {
   beforeEach(() => {
     useReadingStore.setState(useReadingStore.getInitialState());
     vi.clearAllMocks();
+    mocks.audio.error = null;
+    mocks.audio.isLoading = false;
+    mocks.fetchWordLookup.mockResolvedValue(HAO);
+    mocks.saveWord.mockResolvedValue(undefined);
   });
 
-  it("renders glyph from store", () => {
-    useReadingStore.getState().openPopover("好", { left: 100, bottom: 200 } as DOMRect);
+  it("renders the glyph from the store before the lookup settles", () => {
+    openFor("好");
+    mocks.fetchWordLookup.mockReturnValue(new Promise(() => {}));
 
-    vi.mocked(useWordDetail).mockReturnValue({
-      data: null,
-      isLoading: true,
-      isError: false,
-    });
-
-    render(<WordPopover />);
+    renderPopover();
 
     expect(screen.getByText("好")).toBeInTheDocument();
+    expect(screen.queryByText("hǎo")).not.toBeInTheDocument();
   });
 
-  it("shows loading skeleton while fetching", () => {
-    useReadingStore.getState().openPopover("好", { left: 100, bottom: 200 } as DOMRect);
+  it("shows pinyin, tone numbers and gloss from the lookup", async () => {
+    openFor("好");
 
-    vi.mocked(useWordDetail).mockReturnValue({
-      data: null,
-      isLoading: true,
-      isError: false,
-    });
+    renderPopover();
 
-    render(<WordPopover />);
-
-    expect(screen.getByText("好")).toBeInTheDocument();
-  });
-
-  it("shows pinyin and meaning after loading", () => {
-    useReadingStore.getState().openPopover("好", { left: 100, bottom: 200 } as DOMRect);
-
-    vi.mocked(useWordDetail).mockReturnValue({
-      data: {
-        id: "wd_hao",
-        glyph: "好",
-        pinyin: "hǎo",
-        definitions: ["good", "fine"],
-        hskLevel: 1,
-        constituentCharacters: [],
-      },
-      isLoading: false,
-      isError: false,
-    });
-
-    render(<WordPopover />);
-
-    expect(screen.getByText("hǎo")).toBeInTheDocument();
+    expect(await screen.findByText("hǎo")).toBeInTheDocument();
     expect(screen.getByText("good; fine")).toBeInTheDocument();
+    expect(mocks.fetchWordLookup).toHaveBeenCalledWith("好");
   });
 
-  it("closes popover on backdrop click", async () => {
-    useReadingStore.getState().openPopover("好", { left: 100, bottom: 200 } as DOMRect);
-
-    vi.mocked(useWordDetail).mockReturnValue({
-      data: null,
-      isLoading: true,
-      isError: false,
+  it("renders tone numbers for every syllable", async () => {
+    mocks.fetchWordLookup.mockResolvedValue({
+      ...HAO,
+      glyph: "你好",
+      pinyin: "nǐ hǎo",
+      toneNumbers: [3, 3],
     });
+    openFor("你好");
 
-    render(<WordPopover />);
+    renderPopover();
 
-    const backdrop = document.querySelector(".word-popover__backdrop");
-    expect(backdrop).toBeTruthy();
-
-    if (backdrop) {
-      await userEvent.click(backdrop);
-      expect(useReadingStore.getState().popover.glyph).toBeNull();
-    }
+    expect(await screen.findByText("Tones 3 3")).toBeInTheDocument();
   });
 
   it("moves focus into the dialog on open (WCAG 2.4.3)", () => {
-    useReadingStore.getState().openPopover("好", { left: 100, bottom: 200 } as DOMRect);
+    openFor("好");
+    mocks.fetchWordLookup.mockReturnValue(new Promise(() => {}));
 
-    vi.mocked(useWordDetail).mockReturnValue({
-      data: null,
-      isLoading: true,
-      isError: false,
-    });
+    renderPopover();
 
-    render(<WordPopover />);
-
-    const dialog = screen.getByRole("dialog", { name: /Word details: 好/ });
-    expect(dialog).toHaveFocus();
+    expect(screen.getByRole("dialog", { name: DIALOG_NAME })).toHaveFocus();
   });
 
-  it("returns focus to the trigger on close", () => {
+  it("closes on Escape", async () => {
+    openFor("好");
+
+    renderPopover();
+    await screen.findByText("hǎo");
+    await userEvent.keyboard("{Escape}");
+
+    expect(useReadingStore.getState().popover.glyph).toBeNull();
+  });
+
+  it("returns focus to the trigger on close", async () => {
     // Simulate a focused word trigger in the reading text before the popover opens.
     const trigger = document.createElement("button");
     trigger.textContent = "好";
@@ -138,19 +147,14 @@ describe("WordPopover", () => {
     trigger.focus();
     expect(trigger).toHaveFocus();
 
-    useReadingStore.getState().openPopover("好", { left: 100, bottom: 200 } as DOMRect);
+    openFor("好");
+    mocks.fetchWordLookup.mockReturnValue(new Promise(() => {}));
 
-    vi.mocked(useWordDetail).mockReturnValue({
-      data: null,
-      isLoading: true,
-      isError: false,
-    });
-
-    const { unmount } = render(<WordPopover />);
+    const { unmount } = renderPopover();
 
     // Focus moved away from the trigger into the dialog.
     expect(trigger).not.toHaveFocus();
-    expect(screen.getByRole("dialog", { name: /Word details: 好/ })).toHaveFocus();
+    expect(screen.getByRole("dialog", { name: DIALOG_NAME })).toHaveFocus();
 
     // Closing the popover unmounts the component → focus returns to the trigger.
     useReadingStore.getState().closePopover();
@@ -160,68 +164,227 @@ describe("WordPopover", () => {
     trigger.remove();
   });
 
-  it("opens the CHARACTER hub for a single hanzi the word API has no row for", async () => {
-    useReadingStore.getState().openPopover("喜", { left: 100, bottom: 200 } as DOMRect);
+  it("closes popover on backdrop click", async () => {
+    openFor("好");
+    mocks.fetchWordLookup.mockReturnValue(new Promise(() => {}));
 
-    // 404 from /words/喜 — the popover still renders, with no word detail.
-    vi.mocked(useWordDetail).mockReturnValue({
-      data: null,
-      isLoading: false,
-      isError: true,
+    renderPopover();
+
+    // The backdrop is decorative (aria-hidden), so it has no role to query: assert it is
+    // the hidden scrim and that a click on it closes the popover.
+    const backdrop = document.querySelector<HTMLElement>(".word-popover__backdrop");
+    expect(backdrop).toHaveAttribute("aria-hidden", "true");
+    await userEvent.click(backdrop as HTMLElement);
+    expect(useReadingStore.getState().popover.glyph).toBeNull();
+  });
+
+  describe("empty and error states", () => {
+    it("shows 'No definition yet' when the glyph has no word row", async () => {
+      mocks.fetchWordLookup.mockResolvedValue(null);
+      openFor("喜欢");
+
+      renderPopover();
+
+      expect(await screen.findByText("No definition yet")).toBeInTheDocument();
     });
 
-    render(<WordPopover />);
-    await userEvent.click(screen.getByRole("button", { name: /view details/i }));
+    it("shows an alert with retry on a lookup failure, and retry asks again", async () => {
+      mocks.fetchWordLookup.mockRejectedValueOnce(new Error("boom"));
+      openFor("好");
 
-    expect(mockOpenHub).toHaveBeenCalledWith({
-      entityType: "character",
-      entityId: "喜",
-      label: undefined,
+      renderPopover();
+
+      expect(await screen.findByRole("alert")).toHaveTextContent("Could not load this word.");
+      mocks.fetchWordLookup.mockResolvedValueOnce(HAO);
+      await userEvent.click(screen.getByRole("button", { name: "Try again" }));
+
+      expect(await screen.findByText("hǎo")).toBeInTheDocument();
+      expect(mocks.fetchWordLookup).toHaveBeenCalledTimes(2);
+    });
+
+    it("shows the offline copy when the lookup fails with a network error", async () => {
+      mocks.fetchWordLookup.mockRejectedValueOnce({ code: "ERR_NETWORK" });
+      openFor("好");
+
+      renderPopover();
+
+      expect(await screen.findByRole("alert")).toHaveTextContent(
+        "You are offline. Word details need a connection.",
+      );
     });
   });
 
-  it("opens the WORD hub for a multi-character token", async () => {
-    useReadingStore.getState().openPopover("喜欢", { left: 100, bottom: 200 } as DOMRect);
+  describe("save", () => {
+    it("saves by the lookup's wordId; the client sends no dimension", async () => {
+      openFor("好");
+      renderPopover();
+      await screen.findByText("hǎo");
 
-    vi.mocked(useWordDetail).mockReturnValue({
-      data: null,
-      isLoading: false,
-      isError: false,
+      await userEvent.click(screen.getByRole("button", { name: "Save" }));
+
+      await waitFor(() => expect(mocks.saveWord).toHaveBeenCalledWith("w_hao"));
+      expect(mocks.saveWord).toHaveBeenCalledTimes(1);
     });
 
-    render(<WordPopover />);
-    await userEvent.click(screen.getByRole("button", { name: /view details/i }));
+    it("shows the sign-in link on a 401 save and keeps Save available for retry", async () => {
+      mocks.saveWord.mockRejectedValueOnce({ response: { status: 401 } });
+      openFor("好");
+      renderPopover();
+      await screen.findByText("hǎo");
 
-    expect(mockOpenHub).toHaveBeenCalledWith({
-      entityType: "word",
-      entityId: "喜欢",
-      label: undefined,
+      await userEvent.click(screen.getByRole("button", { name: "Save" }));
+
+      expect(
+        await screen.findByRole("link", { name: "Sign in to save this word" }),
+      ).toHaveAttribute("href", login_page);
+      expect(screen.getByRole("button", { name: "Save" })).toBeEnabled();
     });
-  });
 
-  it("opens the WORD hub for a single hanzi that has a word record", async () => {
-    useReadingStore.getState().openPopover("好", { left: 100, bottom: 200 } as DOMRect);
+    it.each([400, 404])(
+      "announces a %i save failure with the save-error alert and re-enables Save",
+      async (status) => {
+        mocks.saveWord.mockRejectedValueOnce({ response: { status } });
+        openFor("好");
+        renderPopover();
+        await screen.findByText("hǎo");
 
-    vi.mocked(useWordDetail).mockReturnValue({
-      data: {
-        id: "wd_hao",
-        glyph: "好",
-        pinyin: "hǎo",
-        definitions: ["good", "fine"],
-        hskLevel: 1,
-        constituentCharacters: [],
+        await userEvent.click(screen.getByRole("button", { name: "Save" }));
+
+        expect(await screen.findByRole("alert")).toHaveTextContent(
+          "Could not save this word. Try again.",
+        );
+        expect(screen.getByRole("button", { name: "Save" })).toBeEnabled();
       },
-      isLoading: false,
-      isError: false,
+    );
+
+    it("announces success with role=status and disables Save; a second click is ignored", async () => {
+      openFor("好");
+      renderPopover();
+      await screen.findByText("hǎo");
+
+      await userEvent.click(screen.getByRole("button", { name: "Save" }));
+
+      expect(await screen.findByRole("status")).toHaveTextContent("Added to your review queue.");
+      const saved = screen.getByRole("button", { name: "Saved" });
+      expect(saved).toBeDisabled();
+
+      await userEvent.click(saved);
+      expect(mocks.saveWord).toHaveBeenCalledTimes(1);
     });
 
-    render(<WordPopover />);
-    await userEvent.click(screen.getByRole("button", { name: /view details/i }));
+    it("announces a failure with role=alert and re-enables Save for retry", async () => {
+      mocks.saveWord.mockRejectedValueOnce(new Error("server"));
+      openFor("好");
+      renderPopover();
+      await screen.findByText("hǎo");
 
-    expect(mockOpenHub).toHaveBeenCalledWith({
-      entityType: "word",
-      entityId: "好",
-      label: "hǎo",
+      await userEvent.click(screen.getByRole("button", { name: "Save" }));
+
+      expect(await screen.findByRole("alert")).toHaveTextContent(
+        "Could not save this word. Try again.",
+      );
+      expect(screen.getByRole("button", { name: "Save" })).toBeEnabled();
+    });
+
+    it("shows the offline copy when the save fails with a network error", async () => {
+      mocks.saveWord.mockRejectedValueOnce({ code: "ERR_NETWORK" });
+      openFor("好");
+      renderPopover();
+      await screen.findByText("hǎo");
+
+      await userEvent.click(screen.getByRole("button", { name: "Save" }));
+
+      expect(await screen.findByRole("alert")).toHaveTextContent(
+        "You are offline. Save when you reconnect.",
+      );
+    });
+
+    it("keeps Save disabled for a guest with a sign-in prompt", async () => {
+      mocks.fetchWordLookup.mockResolvedValue({ ...HAO, saveDimension: null });
+      openFor("好");
+      renderPopover();
+      await screen.findByText("hǎo");
+
+      expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
+      expect(screen.getByRole("link", { name: "Sign in to save" })).toBeInTheDocument();
+    });
+
+    it("disables Save when there is no word row to save", async () => {
+      mocks.fetchWordLookup.mockResolvedValue(null);
+      openFor("喜");
+      renderPopover();
+      await screen.findByText("No definition yet");
+
+      expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
+    });
+  });
+
+  describe("TTS replay", () => {
+    it("replays the glyph through the shared audio hook", async () => {
+      openFor("好");
+      renderPopover();
+
+      await userEvent.click(screen.getByRole("button", { name: "Replay pronunciation" }));
+
+      expect(mocks.play).toHaveBeenCalledWith("好");
+    });
+
+    it("hides the replay control when there is no audio source", () => {
+      mocks.audio.error = "no source";
+      openFor("好");
+      mocks.fetchWordLookup.mockReturnValue(new Promise(() => {}));
+
+      renderPopover();
+
+      expect(
+        screen.queryByRole("button", { name: "Replay pronunciation" }),
+      ).not.toBeInTheDocument();
+    });
+  });
+
+  describe("View Details hub hand-off", () => {
+    it("opens the CHARACTER hub for a single hanzi the word API has no row for", async () => {
+      mocks.fetchWordLookup.mockResolvedValue(null);
+      openFor("喜");
+
+      renderPopover();
+      await screen.findByText("No definition yet");
+      await userEvent.click(screen.getByRole("button", { name: /view details/i }));
+
+      expect(mocks.openHub).toHaveBeenCalledWith({
+        entityType: "character",
+        entityId: "喜",
+        label: undefined,
+      });
+    });
+
+    it("opens the WORD hub for a multi-character token", async () => {
+      mocks.fetchWordLookup.mockResolvedValue(null);
+      openFor("喜欢");
+
+      renderPopover();
+      await screen.findByText("No definition yet");
+      await userEvent.click(screen.getByRole("button", { name: /view details/i }));
+
+      expect(mocks.openHub).toHaveBeenCalledWith({
+        entityType: "word",
+        entityId: "喜欢",
+        label: undefined,
+      });
+    });
+
+    it("opens the WORD hub for a single hanzi that has a word record", async () => {
+      openFor("好");
+
+      renderPopover();
+      await screen.findByText("hǎo");
+      await userEvent.click(screen.getByRole("button", { name: /view details/i }));
+
+      expect(mocks.openHub).toHaveBeenCalledWith({
+        entityType: "word",
+        entityId: "好",
+        label: "hǎo",
+      });
     });
   });
 });

@@ -60,6 +60,9 @@ describe("ReadersService.computeKnownWordIds (Story 27-8)", () => {
       {} as never,
       {} as never,
       {} as never,
+      { getTrack: vi.fn() } as never,
+      { isPivotReached: vi.fn() } as never,
+      {} as never,
     );
 
     computeKnownWordIds = (

@@ -280,6 +280,40 @@ export class ReviewRepository {
   }
 
   /**
+   * Queue a word for review on one skill dimension, from a reader save (Epic 39 /
+   * Story 39-3, save path).
+   *
+   * Creates the `(word, wordId, skillDimension)` row when it is absent: due now, with
+   * no study, production or stability history. When the row exists the call changes
+   * nothing: `update` is empty, so no schedule column, no `stabilityDays`, no
+   * production counter and no `lastProductionAt` moves. A save is therefore never a
+   * rating and never resets mastery, and it does not count as a study (`studyCount`
+   * stays at its default). No recognition projection runs: that happens on a rating.
+   */
+  async enqueueWordItem(userId: string, wordId: string, skillDimension: string): Promise<void> {
+    await prisma.srsCardState.upsert({
+      where: {
+        userId_itemType_itemId_skillDimension: {
+          userId,
+          itemType: "word",
+          itemId: wordId,
+          skillDimension,
+        },
+      },
+      update: {},
+      create: {
+        userId,
+        itemType: "word",
+        itemId: wordId,
+        skillDimension,
+        nextReview: new Date(),
+        intervalDays: 1,
+        source: "viewed",
+      },
+    });
+  }
+
+  /**
    * Count SRS scheduling rows due for a user.
    *
    * P0-1 (Story 24-1 + 24-11): same structural `undefined`-userId rejection as

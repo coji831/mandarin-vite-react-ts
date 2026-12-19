@@ -5,6 +5,10 @@
  * Clean Architecture: Domain types (entities, value objects).
  */
 
+import type { MasteryEvidence } from "@mandarin/shared-constants";
+import type { ReaderMode } from "../services/readerMode.js";
+import type { WordSaveDimension } from "../services/wordLookup.js";
+
 /** A single word segment produced by the segmenter. */
 export interface WordSegment {
   text: string;
@@ -68,6 +72,85 @@ export interface PassageSentence {
   text: string;
 }
 
+/**
+ * A passage token as served (Epic 39 / Story 39-2). `pillEligible` is true only in
+ * `rolling_preview` on a word whose `audio_spoken` evidence passes the shared
+ * `isMastered` predicate. `pillRank` orders the eligible tokens (foundational
+ * anchors first, then reading order); it is null for every other token.
+ *
+ * `pinyin` is ABSENT, not null, in `clean_hanzi` (Epic 39 / Story 39-2 prerequisite):
+ * reveal data comes only from the on-demand word lookup, never from the passage.
+ */
+export interface PassageViewWord extends Omit<EnrichedWord, "pinyin"> {
+  pinyin?: string | null;
+  pillEligible: boolean;
+  pillRank: number | null;
+}
+
+/** A word row as the reader lookup reads it (Epic 39 / Story 39-3). */
+export interface WordRecord {
+  id: string;
+  simplified: string | null;
+  pinyin: string | null;
+  meaning: string | null;
+}
+
+/**
+ * Word lookup result for one tapped glyph (Epic 39 / Story 39-3). `saveDimension`
+ * is derived on the server from the caller's track; the client cannot set it.
+ * `wordId` is the `itemId` for the one-tap review save (`Word.id`, the key the
+ * review queue uses; the glyph is not).
+ */
+export interface WordLookupData {
+  glyph: string;
+  wordId: string;
+  pinyin: string | null;
+  toneNumbers: number[];
+  gloss: string | null;
+  saveDimension: WordSaveDimension;
+}
+
+/**
+ * Result of a one-tap reader save (Epic 39 / Story 39-3, save path). `saveDimension`
+ * is the server-derived dimension the word was queued on; the caller never supplies it.
+ */
+export interface WordSaveData {
+  wordId: string;
+  saveDimension: Exclude<WordSaveDimension, null>;
+}
+
+/**
+ * A sentence as served (Epic 39 / Story 39-2). `pinyin` is ABSENT, not empty, in
+ * `clean_hanzi`: the server omits the key rather than leaving it for CSS to hide.
+ */
+export interface PassageViewSentence extends Omit<EnrichedSentence, "pinyin" | "words"> {
+  pinyin?: string;
+  words: PassageViewWord[];
+}
+
+/**
+ * One reading recommendation (Epic 39 / Story 39-6). `reason` is the stated score
+ * reason shown on the Browse strip; the item carries no other passage data.
+ */
+export interface PassageRecommendation {
+  passageId: string;
+  reason: string;
+}
+
+/** `audio_spoken` SRS evidence for one word: the input to the shared `isMastered` rule. */
+export interface AudioSpokenEvidence extends MasteryEvidence {
+  itemId: string;
+}
+
+/** Result of reading or generating a passage: the view plus the server-derived render mode. */
+export interface PassageReadModel {
+  passage: PassageRecord;
+  segments: WordSegment[];
+  hskProfile: HskProfile;
+  enrichedSentences: PassageViewSentence[];
+  mode: ReaderMode;
+}
+
 /** Response shape for passage endpoints (dates serialized to ISO strings). */
 export interface PassageResponseData {
   id: string;
@@ -83,7 +166,9 @@ export interface PassageResponseData {
   lastAccessedAt: string | null;
   createdAt: string;
   updatedAt: string;
-  sentences: EnrichedSentence[];
+  /** Render mode, decided server-side; the client cannot override it. */
+  mode: ReaderMode;
+  sentences: PassageViewSentence[];
   segments: WordSegment[];
   hskProfile: HskProfile;
 }

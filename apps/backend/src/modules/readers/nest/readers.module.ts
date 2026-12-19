@@ -30,6 +30,9 @@ import { AudioModule, AUDIO_PASSAGE_PATHS } from "../../audio/nest/audio.module.
 import { AudioService } from "../../audio/services/AudioService.js";
 import { CacheService } from "../../../shared/infrastructure/cache/CacheService.js";
 import { AiModule, AI_GATEWAY, AI_QUOTA, type IAIGateway } from "../../ai/index.js";
+import { PIVOT_SIGNAL, PIVOT_SIGNAL_FIXTURE, type PivotSignal } from "../services/pivotSignal.js";
+import { LearnerTrackService } from "../../progression/index.js";
+import { ReviewRepository } from "../../review/index.js";
 import type { IAIQuota } from "@mandarin/shared-types";
 
 @Module({
@@ -37,6 +40,8 @@ import type { IAIQuota } from "@mandarin/shared-types";
   controllers: [ReadersNestController],
   providers: [
     { provide: ReadersRepository, useFactory: () => new ReadersRepository() },
+    // Epic 39 / Story 39-1: the pivot is a fixture until Epic 40 replaces the binding.
+    { provide: PIVOT_SIGNAL, useValue: PIVOT_SIGNAL_FIXTURE },
     {
       provide: PassageGenerationService,
       useFactory: (aiGateway: IAIGateway) => new PassageGenerationService(aiGateway),
@@ -58,6 +63,12 @@ import type { IAIQuota } from "@mandarin/shared-types";
       ) => new ReadersAudioService(audioService, passagePathHelpers),
       inject: [AudioService, AUDIO_PASSAGE_PATHS],
     },
+    // Epic 39 / Story 39-2: the learner's track is read from the progression module's
+    // service. Built here, not imported as ProgressionModule, which already imports this module.
+    { provide: LearnerTrackService, useFactory: () => new LearnerTrackService() },
+    // Epic 39 / Story 39-3 save path: the review repository (no constructor deps) queues a
+    // saved word on the same `SrsCardState` table the review screen uses. No second store.
+    { provide: ReviewRepository, useFactory: () => new ReviewRepository() },
     {
       provide: ReadersService,
       useFactory: (
@@ -67,6 +78,9 @@ import type { IAIQuota } from "@mandarin/shared-types";
         cacheService: CacheService,
         readersAudioService: ReadersAudioService,
         aiQuota: IAIQuota,
+        learnerTrackService: LearnerTrackService,
+        pivotSignal: PivotSignal,
+        reviewRepository: ReviewRepository,
       ) =>
         new ReadersService(
           repository,
@@ -75,6 +89,9 @@ import type { IAIQuota } from "@mandarin/shared-types";
           cacheService,
           readersAudioService,
           aiQuota,
+          learnerTrackService,
+          pivotSignal,
+          reviewRepository,
         ),
       inject: [
         ReadersRepository,
@@ -83,6 +100,9 @@ import type { IAIQuota } from "@mandarin/shared-types";
         CacheService,
         ReadersAudioService,
         AI_QUOTA,
+        LearnerTrackService,
+        PIVOT_SIGNAL,
+        ReviewRepository,
       ],
     },
   ],
