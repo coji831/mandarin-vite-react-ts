@@ -205,8 +205,8 @@ export class ProgressionService {
     // 1. Determine user's HSK level
     const hskLevel = await this.readersService.getUserKnownLevel(userId);
 
-    // 2. Select passage at learner's HSK level
-    const passage = await this.readersService.selectPassageForGate(hskLevel);
+    // 2. Select a passage at the learner's HSK level that this learner may see (shared or own)
+    const passage = await this.readersService.selectPassageForGate(hskLevel, userId);
 
     if (!passage) {
       return {

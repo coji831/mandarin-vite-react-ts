@@ -1,0 +1,30 @@
+/* ErrorCaptureConsentBanner.css - Inline consent banner spacing.
+   Desktop keeps the original spacing (md padding, sm gaps). Below the narrow
+   breakpoint the padding and gaps tighten so the reader's first sentence stays
+   above the fold. Only spacing changes here: the Alert and Button sizes, the
+   copy and the focus rings are owned by spine and Button. */
+
+.error-capture-consent-banner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+}
+
+.error-capture-consent-banner__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+/* Narrow screens (phones; matches the repo's 480px convention). */
+@media (max-width: 480px) {
+  .error-capture-consent-banner {
+    gap: var(--space-xs);
+    padding: var(--space-xs);
+  }
+
+  .error-capture-consent-banner__actions {
+    gap: var(--space-xs);
+  }
+}

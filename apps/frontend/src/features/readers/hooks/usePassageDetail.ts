@@ -9,6 +9,7 @@
  */
 import { useState, useEffect, useCallback } from "react";
 import { fetchPassageDetail } from "../services/passageService";
+import { isReaderMode } from "../constants/readerMode";
 import type {
   PassageDetail,
   PassageDetailApiResponse,
@@ -23,23 +24,31 @@ import type {
 /**
  * Maps a backend enriched word to the UI-facing SentenceWord type.
  * `isKnown` is always present from the backend — no fallback needed.
+ * `pillEligible` is read strictly: only an explicit `true` earns a pill.
+ * `pinyin` stays undefined in clean_hanzi (the server omits it there).
  */
 function mapWord(w: WordApiResponse): {
   glyph: string;
   isKnown: boolean;
   hskLevel?: number;
   pinyin?: string;
+  pillEligible: boolean;
+  pillRank: number | null;
 } {
   return {
     glyph: w.glyph,
     isKnown: w.isKnown,
     hskLevel: w.hskLevel ?? undefined,
     pinyin: w.pinyin ?? undefined,
+    pillEligible: w.pillEligible === true,
+    pillRank: w.pillRank ?? null,
   };
 }
 
 /**
  * Maps the raw API response body to the PassageDetail type expected by UI.
+ * An absent or unknown `mode` maps to `undefined`, which the view treats as
+ * fail-closed (no Pinyin line, no toggle, no pills).
  */
 function transformPassageResponse(data: PassageDetailApiResponse | null): PassageDetail | null {
   if (!data) return null;
@@ -49,10 +58,11 @@ function transformPassageResponse(data: PassageDetailApiResponse | null): Passag
     title: data.title,
     hskLevel: data.hskLevel,
     wordCount: data.wordCount,
+    mode: isReaderMode(data.mode) ? data.mode : undefined,
     sentences: data.sentences.map((s: SentenceApiResponse) => ({
       index: s.index,
       text: s.text,
-      pinyin: s.pinyin ?? "",
+      pinyin: s.pinyin,
       words: s.words.map(mapWord),
     })),
   };

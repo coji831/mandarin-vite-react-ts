@@ -1,0 +1,8 @@
+/* RecommendationStrip — the heading is a programmatic focus target after a
+   dismissal (SC 2.4.7). The ring reads the focus tokens: the colour is
+   --focus-ring and the stroke is --width-focus (spine width.focus). The offset
+   has no spine token yet, so the ring sits on the heading edge (outline-offset
+   left at its 0 default). */
+.recommendation-strip__heading:focus-visible {
+  outline: var(--width-focus) solid var(--focus-ring);
+}

@@ -35,6 +35,7 @@ import {
   PassageNotFoundError,
   RateLimitExceededError,
   PassageGenerationError,
+  WordNotFoundError,
 } from "../../types/readers-errors.js";
 import type { PassageRecord } from "../../types/readers.js";
 
@@ -69,6 +70,7 @@ describe("ReadersNestController", () => {
   };
 
   const mockPassageResult = {
+    mode: "pinyin_assisted" as const,
     passage: mockPassage,
     segments: [{ text: "你好", wordId: "w1", start: 0, end: 2 }],
     hskProfile: { distribution: { 2: 1 }, unknownRatio: 0, knownWordRatio: 1, totalWords: 1 },
@@ -95,11 +97,214 @@ describe("ReadersNestController", () => {
       addBookmark: vi.fn(),
       removeBookmarkByPassage: vi.fn(),
       checkBookmarkByPassage: vi.fn(),
+      lookupWord: vi.fn(),
+      recommendPassages: vi.fn(),
     };
     controller = new ReadersNestController(mockService);
   });
 
   // ── GET /v1/readers/passages ────────────────────────────────────────────
+
+  // ── GET /v1/readers/recommendations ─────────────────────────────────────
+
+  describe("getRecommendations (Epic 39 / Story 39-6)", () => {
+    const recommendation = { passageId: "passage-1", reason: "Uses 2 words you have studied" };
+
+    const reqFor = (query: Record<string, unknown> = {}, userId?: string): any => ({
+      query,
+      userId,
+    });
+
+    it("returns an empty list for a guest without calling the service", async () => {
+      const result = await controller.getRecommendations(reqFor());
+
+      expect(result).toEqual({ data: [] });
+      expect(mockService.recommendPassages).not.toHaveBeenCalled();
+    });
+
+    it("returns { data } for a signed-in caller, scoped to the authenticated userId", async () => {
+      mockService.recommendPassages.mockResolvedValue([recommendation]);
+
+      const result = await controller.getRecommendations(reqFor({}, "user-1"));
+
+      expect(result).toEqual({ data: [recommendation] });
+      expect(mockService.recommendPassages).toHaveBeenCalledWith("user-1");
+    });
+
+    it("returns an empty list (200, not an error) when the service finds nothing", async () => {
+      mockService.recommendPassages.mockResolvedValue([]);
+
+      await expect(controller.getRecommendations(reqFor({}, "user-1"))).resolves.toEqual({
+        data: [],
+      });
+    });
+
+    it.each([
+      ["a client-supplied userId", { userId: "user-2" }],
+      ["a client-supplied studied set", { studied: "w-ni" }],
+    ])(
+      "rejects %s with 400 VALIDATION_ERROR and never calls the service",
+      async (_label, query) => {
+        const err = await controller.getRecommendations(reqFor(query, "user-1")).then(
+          () => {
+            throw new Error("expected rejection");
+          },
+          (e: unknown) => e,
+        );
+
+        expect(err).toBeInstanceOf(BadRequestException);
+        expect((err as BadRequestException).getResponse()).toEqual({
+          code: "VALIDATION_ERROR",
+          message: "Failed to get recommendations",
+        });
+        expect(mockService.recommendPassages).not.toHaveBeenCalled();
+      },
+    );
+
+    it("maps an unexpected service failure to 500 INTERNAL_ERROR", async () => {
+      mockService.recommendPassages.mockRejectedValue(new Error("db down"));
+
+      const err = await controller.getRecommendations(reqFor({}, "user-1")).then(
+        () => {
+          throw new Error("expected rejection");
+        },
+        (e: unknown) => e,
+      );
+
+      expect(err).toBeInstanceOf(InternalServerErrorException);
+      expect((err as InternalServerErrorException).getResponse()).toEqual({
+        code: "INTERNAL_ERROR",
+        message: "Failed to get recommendations",
+      });
+    });
+
+    it("returns only passageId and reason per item (no ruby or rt markup, no passage body)", async () => {
+      mockService.recommendPassages.mockResolvedValue([recommendation]);
+
+      const result = await controller.getRecommendations(reqFor({}, "user-1"));
+      const serialized = JSON.stringify(result);
+
+      expect(Object.keys(result.data[0]).sort()).toEqual(["passageId", "reason"]);
+      expect(serialized).not.toMatch(/<ruby|<rt|"sentences"/);
+    });
+  });
+
+  // ── GET /v1/readers/words/:glyph ────────────────────────────────────────
+
+  describe("getWord (Epic 39 / Story 39-3)", () => {
+    const lookup = {
+      glyph: "你好",
+      wordId: "w_00001",
+      pinyin: "nǐ hǎo",
+      toneNumbers: [3, 3],
+      gloss: "hello; hi",
+      saveDimension: null,
+    };
+
+    const reqFor = (
+      glyph: string | undefined,
+      query: Record<string, unknown> = {},
+      userId?: string,
+    ): any => ({ params: { glyph }, query, userId });
+
+    it("returns { data } and passes only the glyph and the optional userId to the service", async () => {
+      mockService.lookupWord.mockResolvedValue(lookup);
+
+      const result = await controller.getWord(reqFor("你好"));
+
+      expect(result).toEqual({ data: lookup });
+      expect(mockService.lookupWord).toHaveBeenCalledWith("你好", undefined);
+    });
+
+    it("forwards the signed-in userId to the service", async () => {
+      mockService.lookupWord.mockResolvedValue({ ...lookup, saveDimension: "audio_spoken" });
+
+      await controller.getWord(reqFor("你好", {}, "user-1"));
+
+      expect(mockService.lookupWord).toHaveBeenCalledWith("你好", "user-1");
+    });
+
+    it.each([
+      ["a client-supplied saveDimension", { saveDimension: "audio_spoken" }],
+      ["a client-supplied track", { track: "fast_casual" }],
+    ])(
+      "rejects %s with 400 VALIDATION_ERROR and never calls the service",
+      async (_label, query) => {
+        const err = await controller.getWord(reqFor("你好", query, "user-1")).then(
+          () => {
+            throw new Error("expected rejection");
+          },
+          (e: unknown) => e,
+        );
+
+        expect(err).toBeInstanceOf(BadRequestException);
+        expect((err as BadRequestException).getResponse()).toEqual({
+          code: "VALIDATION_ERROR",
+          message: "Failed to get word",
+        });
+        expect(mockService.lookupWord).not.toHaveBeenCalled();
+      },
+    );
+
+    it.each([
+      ["missing", undefined],
+      ["empty", ""],
+      ["Latin letters", "hao"],
+      ["Hanzi mixed with Latin", "你好a"],
+      ["longer than ten characters", "一".repeat(11)],
+    ])(
+      "rejects a %s glyph with 400 VALIDATION_ERROR and never calls the service",
+      async (_label, glyph) => {
+        const err = await controller.getWord(reqFor(glyph)).then(
+          () => {
+            throw new Error("expected rejection");
+          },
+          (e: unknown) => e,
+        );
+
+        expect(err).toBeInstanceOf(BadRequestException);
+        expect((err as BadRequestException).getResponse()).toEqual({
+          code: "VALIDATION_ERROR",
+          message: "Failed to get word",
+        });
+        expect(mockService.lookupWord).not.toHaveBeenCalled();
+      },
+    );
+
+    it("maps an unknown glyph (WordNotFoundError) to 404 NOT_FOUND in the standard error format", async () => {
+      mockService.lookupWord.mockRejectedValue(new WordNotFoundError("你好"));
+
+      const err = await controller.getWord(reqFor("你好")).then(
+        () => {
+          throw new Error("expected rejection");
+        },
+        (e: unknown) => e,
+      );
+
+      expect(err).toBeInstanceOf(NotFoundException);
+      expect((err as NotFoundException).getResponse()).toEqual({
+        code: "NOT_FOUND",
+        message: "Failed to get word",
+      });
+    });
+
+    it("maps an unexpected failure to 500 INTERNAL_ERROR", async () => {
+      mockService.lookupWord.mockRejectedValue(new Error("db down"));
+
+      const err = await controller.getWord(reqFor("你好")).then(
+        () => {
+          throw new Error("expected rejection");
+        },
+        (e: unknown) => e,
+      );
+
+      expect(err).toBeInstanceOf(InternalServerErrorException);
+      expect((err as InternalServerErrorException).getResponse()).toEqual({
+        code: "INTERNAL_ERROR",
+        message: "Failed to get word",
+      });
+    });
+  });
 
   describe("listPassages", () => {
     it("returns { data: passages } for a guest (no hskLevel, no userId)", async () => {
@@ -188,6 +393,47 @@ describe("ReadersNestController", () => {
         controller.getPassage({ params: { id: "passage-1" } } as any),
       ).rejects.toBeInstanceOf(InternalServerErrorException);
     });
+
+    it("passes the server-derived mode through to the response (never client-supplied)", async () => {
+      mockService.getPassage.mockResolvedValue({ ...mockPassageResult, mode: "rolling_preview" });
+
+      const result = await controller.getPassage({
+        params: { id: "passage-1" },
+        query: {},
+        userId: "user-1",
+      } as any);
+
+      expect(result.data.mode).toBe("rolling_preview");
+    });
+
+    it("rejects a client-supplied mode query parameter with 400 and never calls the service", async () => {
+      await expect(
+        controller.getPassage({
+          params: { id: "passage-1" },
+          query: { mode: "clean_hanzi" },
+          userId: "user-1",
+        } as any),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      expect(mockService.getPassage).not.toHaveBeenCalled();
+    });
+
+    it("rejects any unknown query parameter with 400", async () => {
+      await expect(
+        controller.getPassage({
+          params: { id: "passage-1" },
+          query: { track: "standard_hsk" },
+        } as any),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      expect(mockService.getPassage).not.toHaveBeenCalled();
+    });
+
+    it("accepts a request with no query parameters", async () => {
+      mockService.getPassage.mockResolvedValue(mockPassageResult);
+
+      await expect(
+        controller.getPassage({ params: { id: "passage-1" }, query: {} } as any),
+      ).resolves.toMatchObject({ data: { mode: "pinyin_assisted" } });
+    });
   });
 
   // ── POST /v1/readers/passages/:id/audio ─────────────────────────────────
@@ -202,11 +448,27 @@ describe("ReadersNestController", () => {
       const result = await controller.getPassageAudio({ params: { id: "passage-1" } } as any);
 
       expect(result).toEqual({ data: audioResponse });
-      expect(mockService.getPassageAudio).toHaveBeenCalledWith("passage-1", {
-        userId: null,
-        guestKey: expect.stringMatching(/^[0-9a-f]{16}$/),
-        idempotencyKey: null,
-      });
+      expect(mockService.getPassageAudio).toHaveBeenCalledWith(
+        "passage-1",
+        {
+          userId: null,
+          guestKey: expect.stringMatching(/^[0-9a-f]{16}$/),
+          idempotencyKey: null,
+        },
+        undefined,
+      );
+    });
+
+    it("passes the signed-in caller id so the service scopes the passage to shared or own", async () => {
+      mockService.getPassageAudio.mockResolvedValue({ audioUrls: {} });
+
+      await controller.getPassageAudio({ params: { id: "passage-1" }, userId: "user-1" } as any);
+
+      expect(mockService.getPassageAudio).toHaveBeenCalledWith(
+        "passage-1",
+        expect.objectContaining({ userId: "user-1" }),
+        "user-1",
+      );
     });
 
     it("passes a 429 quota HttpException through unchanged (Story 34-7)", async () => {
@@ -541,6 +803,122 @@ describe("ReadersNestController", () => {
       await expect(
         controller.checkBookmarkByPassage({ params: { passageId: "passage-1" } } as any),
       ).rejects.toBeInstanceOf(UnauthorizedException);
+    });
+  });
+
+  // ── Identity fix (Epic 39): a passage the caller may not see is a 404 ─────
+
+  describe("hidden or missing passage (identity fix, Epic 39)", () => {
+    it("getPassage: a hidden passage and a missing one return the same 404 body", async () => {
+      mockService.getPassage.mockRejectedValueOnce(new PassageNotFoundError("passage-a"));
+      mockService.getPassage.mockRejectedValueOnce(new PassageNotFoundError("no-such-passage"));
+
+      const hidden = await controller
+        .getPassage({ params: { id: "passage-a" }, query: {}, userId: "user-b" } as any)
+        .catch((e: unknown) => e);
+      const missing = await controller
+        .getPassage({ params: { id: "no-such-passage" }, query: {}, userId: "user-b" } as any)
+        .catch((e: unknown) => e);
+
+      expect(mockService.getPassage).toHaveBeenNthCalledWith(1, "passage-a", "user-b");
+      expect(hidden).toBeInstanceOf(NotFoundException);
+      expect((hidden as NotFoundException).getResponse()).toEqual({
+        code: "NOT_FOUND",
+        message: "Failed to get passage",
+      });
+      expect((missing as NotFoundException).getResponse()).toEqual(
+        (hidden as NotFoundException).getResponse(),
+      );
+    });
+
+    it("getSession: a hidden passage maps to 404 NOT_FOUND", async () => {
+      mockService.getOrCreateSession.mockRejectedValue(new PassageNotFoundError("passage-a"));
+
+      const error = await controller
+        .getSession({ params: { passageId: "passage-a" }, userId: "user-b" } as any)
+        .catch((e: unknown) => e);
+
+      expect(error).toBeInstanceOf(NotFoundException);
+      expect((error as NotFoundException).getResponse()).toEqual({
+        code: "NOT_FOUND",
+        message: "Failed to get session",
+      });
+    });
+
+    it("updateSession: a hidden passage maps to 404 NOT_FOUND", async () => {
+      mockService.updatePosition.mockRejectedValue(new PassageNotFoundError("passage-a"));
+
+      const error = await controller
+        .updateSession(
+          { currentSentence: 1 } as any,
+          {
+            params: { passageId: "passage-a" },
+            userId: "user-b",
+          } as any,
+        )
+        .catch((e: unknown) => e);
+
+      expect(error).toBeInstanceOf(NotFoundException);
+      expect((error as NotFoundException).getResponse()).toEqual({
+        code: "NOT_FOUND",
+        message: "Failed to update session",
+      });
+    });
+
+    it("completePassage: a hidden passage maps to 404 NOT_FOUND", async () => {
+      mockService.markCompleted.mockRejectedValue(new PassageNotFoundError("passage-a"));
+
+      const error = await controller
+        .completePassage({ params: { passageId: "passage-a" }, userId: "user-b" } as any)
+        .catch((e: unknown) => e);
+
+      expect(error).toBeInstanceOf(NotFoundException);
+      expect((error as NotFoundException).getResponse()).toEqual({
+        code: "NOT_FOUND",
+        message: "Failed to complete passage",
+      });
+    });
+
+    it("addBookmark: a hidden passage maps to 404 NOT_FOUND", async () => {
+      mockService.addBookmark.mockRejectedValue(new PassageNotFoundError("passage-a"));
+
+      const error = await controller
+        .addBookmark({ passageId: "passage-a" } as any, { userId: "user-b" } as any)
+        .catch((e: unknown) => e);
+
+      expect(error).toBeInstanceOf(NotFoundException);
+      expect((error as NotFoundException).getResponse()).toEqual({
+        code: "NOT_FOUND",
+        message: "Failed to add bookmark",
+      });
+    });
+
+    it("deleteBookmarkByPassage: a hidden passage maps to 404 NOT_FOUND, not a silent 204", async () => {
+      mockService.removeBookmarkByPassage.mockRejectedValue(new PassageNotFoundError("passage-a"));
+
+      const error = await controller
+        .deleteBookmarkByPassage({ params: { passageId: "passage-a" }, userId: "user-b" } as any)
+        .catch((e: unknown) => e);
+
+      expect(error).toBeInstanceOf(NotFoundException);
+      expect((error as NotFoundException).getResponse()).toEqual({
+        code: "NOT_FOUND",
+        message: "Failed to remove bookmark",
+      });
+    });
+
+    it("checkBookmarkByPassage: a hidden passage maps to 404 NOT_FOUND", async () => {
+      mockService.checkBookmarkByPassage.mockRejectedValue(new PassageNotFoundError("passage-a"));
+
+      const error = await controller
+        .checkBookmarkByPassage({ params: { passageId: "passage-a" }, userId: "user-b" } as any)
+        .catch((e: unknown) => e);
+
+      expect(error).toBeInstanceOf(NotFoundException);
+      expect((error as NotFoundException).getResponse()).toEqual({
+        code: "NOT_FOUND",
+        message: "Failed to check bookmark",
+      });
     });
   });
 });

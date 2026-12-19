@@ -1,11 +1,19 @@
 /**
  * @file WordPopover.tsx
- * @description Inline popover near the tapped word — compact card with glyph,
- * pinyin, meaning, and a "View Details" button that escalates to the lexical hub
- * PEEK (a sheet over the passage, not a navigation — ADR-014).
+ * @description Inline popover near the tapped word — the glance-tier reveal of one
+ * token. Shows the glyph, pinyin with tone numbers, the English gloss and a TTS
+ * replay; a one-tap Save adds the word to the review queue; and a "View Details"
+ * button escalates to the lexical hub PEEK (a sheet over the passage, not a
+ * navigation — ADR-014).
  * Story 21.4: Reading UI + LexicalHub Phase 1
  * Story 21.x: Migrated onOpenHub prop → direct Zustand hubStore access.
  * Phase 4: Reads glyph, position, and closePopover from readingStore.
+ * Epic 39 / Story 39-5: Pinyin, tones and gloss come from the reader lookup
+ *   (`GET /v1/readers/words/:glyph`), not from the passage payload, so every render
+ *   mode reveals them. Save uses the lookup's `wordId` and server-derived
+ *   `saveDimension`; a guest (`saveDimension` null) sees Save disabled with a
+ *   sign-in prompt. Data flows through `useWordLookup` and `useSaveWord`; this
+ *   component calls no HTTP.
  *
  * Entity typing (regression fix, epic-25): a tapped token is not always a WORD. A
  * single hanzi with no word row used to be sent as `entityType: "word"`
@@ -13,15 +21,22 @@
  * which always renders; a token the word API returns detail for still opens the
  * word hub.
  *
- * Reads readingStore directly for popover state (glyph, position).
- * Must handle viewport edges (positions correctly near any edge).
+ * States: loading (skeleton on pinyin and gloss; glyph and TTS available at once),
+ * ready, empty ("No definition yet"), error and offline (role="alert" with retry).
+ * Save: default, saving, saved (role="status"), save-error, offline and
+ *   unauthorized (role="alert"; unauthorized shows the sign-in link).
+ *
+ * Focus (WCAG 2.4.3): the dialog takes focus on open, Escape closes, and focus
+ * returns to the tapped token on close.
  */
 import { useEffect, useRef, useState } from "react";
-import { Box, Skeleton } from "@coji831/spine-react";
-import { Button } from "shared/components";
+import { Box, Button, Icon, Skeleton, TextLink } from "@coji831/spine-react";
+import { Link } from "react-router-dom";
+import { login_page } from "shared/constants";
 import { openHub } from "shared/store";
+import { useAudioItemPlayback } from "shared/hooks";
 import { useReadingStore } from "../stores";
-import { useWordDetail } from "features/word-hub/hooks";
+import { useSaveWord, useWordLookup } from "../hooks";
 import "./WordPopover.css";
 
 /** Exactly one Han character (surrogate-pair safe). */
@@ -35,8 +50,14 @@ export function WordPopover() {
   const position = useReadingStore((s) => s.popover.position);
   const closePopover = useReadingStore((s) => s.closePopover);
 
-  // Self-fetch word detail (pinyin, definitions) using the same hook as WordHubContent
-  const { data: wordDetail, isLoading } = useWordDetail(glyph);
+  const displayGlyph = glyph ?? "";
+  const lookup = useWordLookup(displayGlyph);
+  const word = lookup.data;
+  // Save is enabled only when the lookup grants a save dimension (a signed-in learner
+  // with a track). The dimension itself is never sent: the server derives it.
+  const saveAllowed = word !== null && word.saveDimension !== null;
+  const save = useSaveWord(word?.wordId ?? null, saveAllowed);
+  const tts = useAudioItemPlayback();
   const [adjustedPos, setAdjustedPos] = useState({ top: 0, left: 0 });
 
   // Move focus into the dialog on open (WCAG 2.4.3); return it to the trigger on close.
@@ -94,15 +115,10 @@ export function WordPopover() {
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [closePopover]);
 
-  // Resolve display values
-  const displayGlyph = glyph ?? "";
-  const displayPinyin = wordDetail?.pinyin ?? "";
-  const displayMeaning = wordDetail?.definitions?.join("; ") ?? "";
-
   const viewDetailHandler = () => {
     // A single hanzi the word API has no row for has no word hub to open — the
     // character hub always renders, so prefer it instead of emitting a 404 route.
-    const opensCharacterHub = SINGLE_HAN_CHARACTER.test(displayGlyph) && !wordDetail;
+    const opensCharacterHub = SINGLE_HAN_CHARACTER.test(displayGlyph) && word === null;
 
     // The glance tier hands over to the peek: the sheet opens OVER the passage
     // (the origin is never dismantled), so this popover must stand down rather
@@ -112,9 +128,15 @@ export function WordPopover() {
     openHub({
       entityType: opensCharacterHub ? "character" : "word",
       entityId: displayGlyph,
-      label: displayPinyin || undefined,
+      label: word?.pinyin || undefined,
     });
   };
+
+  const isSaving = save.state === "saving";
+  const isSaved = save.state === "saved";
+  const isGuest = word !== null && word.saveDimension === null;
+  const saveDisabled = !saveAllowed || isSaving || isSaved;
+
   return (
     <>
       {/* Backdrop to capture outside clicks */}
@@ -148,35 +170,120 @@ export function WordPopover() {
           ×
         </button>
 
-        {/* Hero: glyph */}
+        {/* Hero: glyph and the TTS replay, available while the lookup is pending */}
         <div className="word-popover__hero text-center py-xs">
           <span className="word-popover__glyph font-3xl fw-700 text-primary lh-1 block">
             {displayGlyph}
           </span>
+          {!tts.error && (
+            <div className="flex-center py-xs">
+              <Button
+                variant="ghost"
+                size="sm"
+                aria-label="Replay pronunciation"
+                aria-busy={tts.isLoading || undefined}
+                loading={tts.isLoading}
+                onClick={() => tts.play(displayGlyph)}
+              >
+                <Icon size={16}>
+                  <path d="M3 9h4l5-4v14l-5-4H3z" />
+                  <path d="M16 9a4 4 0 0 1 0 6" />
+                </Icon>
+              </Button>
+            </div>
+          )}
         </div>
 
-        {/* Pinyin + meaning */}
+        {/* Pinyin, tone numbers and gloss */}
         <div className="word-popover__info flex-col gap-xs text-center py-xs">
-          {isLoading ? (
+          {lookup.status === "loading" && (
             <>
               <Skeleton variant="line" width="80px" height="16px" />
               <Skeleton variant="line" width="120px" height="14px" />
             </>
-          ) : (
+          )}
+
+          {lookup.status === "ready" && word && (
             <>
-              <span className="word-popover__pinyin font-md text-tertiary">{displayPinyin}</span>
+              <span className="word-popover__pinyin font-md text-tertiary">
+                {word.pinyin ?? ""}
+              </span>
+              {word.toneNumbers.length > 0 && (
+                <span className="font-xs text-tertiary">
+                  {`Tones ${word.toneNumbers.join(" ")}`}
+                </span>
+              )}
               <span className="word-popover__meaning font-sm text-secondary lh-1-4">
-                {displayMeaning}
+                {word.gloss ?? ""}
               </span>
             </>
           )}
+
+          {lookup.status === "missing" && (
+            <p className="font-sm text-secondary m-0">No definition yet</p>
+          )}
+
+          {(lookup.status === "error" || lookup.status === "offline") && (
+            <div className="flex-col gap-xs" role="alert">
+              <p className="font-sm text-secondary m-0">
+                {lookup.status === "offline"
+                  ? "You are offline. Word details need a connection."
+                  : "Could not load this word."}
+              </p>
+              <Button variant="secondary" size="sm" onClick={lookup.retry}>
+                Try again
+              </Button>
+            </div>
+          )}
         </div>
 
-        {/* CTA */}
-        <div className="word-popover__cta flex-center py-xs">
-          <Button variant="primary" size="sm" onClick={viewDetailHandler}>
-            View Details
-          </Button>
+        {/* Save and the hub link */}
+        <div className="word-popover__cta flex-col gap-xs py-xs">
+          <div className="flex-center gap-sm">
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={save.save}
+              disabled={saveDisabled}
+              loading={isSaving}
+              aria-busy={isSaving || undefined}
+            >
+              {isSaved ? "Saved" : "Save"}
+            </Button>
+            <Button variant="secondary" size="sm" onClick={viewDetailHandler}>
+              View Details
+            </Button>
+          </div>
+
+          {isGuest && (
+            <p className="font-xs text-secondary text-center m-0">
+              <TextLink asChild>
+                <Link to={login_page}>Sign in to save</Link>
+              </TextLink>
+            </p>
+          )}
+
+          {/* Status is always rendered so the announcement is not inserted with its text. */}
+          <p role="status" className="font-xs text-secondary text-center m-0">
+            {isSaved ? "Added to your review queue." : ""}
+          </p>
+          {save.state === "error" && (
+            <p role="alert" className="font-xs text-center m-0">
+              Could not save this word. Try again.
+            </p>
+          )}
+          {save.state === "offline" && (
+            <p role="alert" className="font-xs text-center m-0">
+              You are offline. Save when you reconnect.
+            </p>
+          )}
+          {save.state === "unauthorized" && (
+            <p role="alert" className="font-xs text-secondary text-center m-0">
+              <TextLink asChild>
+                <Link to={login_page}>Sign in to save this word</Link>
+              </TextLink>
+            </p>
+          )}
         </div>
       </Box>
     </>

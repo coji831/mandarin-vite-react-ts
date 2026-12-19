@@ -6,7 +6,7 @@
  *   toggleBookmark, saveProgress, restoreSession, fetchBookmarks.
  */
 
-import { describe, it, expect, beforeEach, vi } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { useReadingStore } from "../readingStore";
 
 // Mock the readingProgressService
@@ -322,6 +322,45 @@ describe("readingStore", () => {
       expect(useReadingStore.getState().bookmarkedPassages.has("p1")).toBe(true);
       expect(useReadingStore.getState().bookmarkedPassages.has("p3")).toBe(true);
       expect(useReadingStore.getState().bookmarkedPassages.has("p2")).toBe(false);
+    });
+  });
+
+  describe("coachmark persistence (Story 39-5)", () => {
+    beforeEach(() => {
+      window.localStorage.clear();
+      useReadingStore.setState({ coachmarkDismissed: false });
+    });
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    it("persists only coachmarkDismissed under the coachmark key", () => {
+      useReadingStore.getState().setPinyinVisible(false);
+      useReadingStore.getState().dismissCoachmark();
+
+      const stored = JSON.parse(window.localStorage.getItem("pinyinpal.reader.coachmark") ?? "{}");
+      expect(stored.state).toEqual({ coachmarkDismissed: true });
+    });
+
+    it("hydrates the coachmark slice synchronously when storage is available", () => {
+      expect(useReadingStore.persist.hasHydrated()).toBe(true);
+    });
+
+    it("falls back to in-memory storage when localStorage refuses writes", async () => {
+      vi.resetModules();
+      vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+        throw new DOMException("quota", "QuotaExceededError");
+      });
+      vi.spyOn(Storage.prototype, "removeItem").mockImplementation(() => {
+        throw new DOMException("denied", "SecurityError");
+      });
+
+      const { useReadingStore: fresh } = await import("../readingStore");
+
+      expect(() => fresh.getState().dismissCoachmark()).not.toThrow();
+      expect(fresh.getState().coachmarkDismissed).toBe(true);
+      expect(fresh.getState().coachmarkHydrated).toBe(true);
     });
   });
 });

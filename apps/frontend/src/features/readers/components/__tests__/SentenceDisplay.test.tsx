@@ -14,7 +14,10 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { SentenceDisplay } from "../SentenceDisplay";
 import { useAudioStore } from "shared/store";
+import { useReadingStore } from "../../stores";
 import type { SentenceData } from "../SentenceDisplay";
+import type { ReaderMode } from "../../types/api";
+import sentenceCss from "../SentenceDisplay.css?raw";
 
 const SAMPLE_SENTENCE: SentenceData = {
   index: 0,
@@ -33,10 +36,12 @@ describe("SentenceDisplay", () => {
 
   const defaultProps = {
     onPopoverOpen,
+    mode: "pinyin_assisted" as ReaderMode,
   };
 
   beforeEach(() => {
     useAudioStore.setState(useAudioStore.getInitialState());
+    useReadingStore.setState({ pinyinVisible: true });
   });
 
   afterEach(() => {
@@ -144,5 +149,219 @@ describe("SentenceDisplay", () => {
     const playButton = screen.getByRole("button", { name: "Replay sentence 1" });
     expect(playButton).toBeInTheDocument();
     expect(playButton.className).toContain("control-active");
+  });
+});
+
+/** Three-mode fixture: two pillEligible tokens (one unknown, one known), one not. */
+const MODE_SENTENCE: SentenceData = {
+  index: 0,
+  text: "你好吗。",
+  pinyin: "nǐ hǎo ma.",
+  words: [
+    { glyph: "你", isKnown: true, hskLevel: 1, pinyin: "nǐ", pillEligible: true, pillRank: 0 },
+    {
+      glyph: "好",
+      isKnown: false,
+      hskLevel: 1,
+      pinyin: "hǎo",
+      pillEligible: false,
+      pillRank: null,
+    },
+    { glyph: "吗", isKnown: true, hskLevel: 1, pinyin: "ma", pillEligible: true, pillRank: 1 },
+    { glyph: "。", isKnown: true },
+  ],
+};
+
+/** The same passage as the server serves it in clean_hanzi: no pinyin keys at all. */
+const CLEAN_SENTENCE: SentenceData = {
+  index: 0,
+  text: "你好吗。",
+  words: [
+    { glyph: "你", isKnown: true, hskLevel: 1 },
+    { glyph: "好", isKnown: false, hskLevel: 1 },
+    { glyph: "吗", isKnown: true, hskLevel: 1 },
+    { glyph: "。", isKnown: true },
+  ],
+};
+
+describe("SentenceDisplay render modes (Story 39-4)", () => {
+  beforeEach(() => {
+    useAudioStore.setState(useAudioStore.getInitialState());
+    useReadingStore.setState({ pinyinVisible: true });
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it.each<ReaderMode>(["pinyin_assisted", "rolling_preview", "clean_hanzi"])(
+    "never renders ruby or rt in %s",
+    (mode) => {
+      const { container } = render(
+        <SentenceDisplay
+          sentence={mode === "clean_hanzi" ? CLEAN_SENTENCE : MODE_SENTENCE}
+          onPopoverOpen={vi.fn()}
+          mode={mode}
+        />,
+      );
+      expect(container.querySelector("ruby")).toBeNull();
+      expect(container.querySelector("rt")).toBeNull();
+    },
+  );
+
+  it("shows the pinyin transcript in pinyin_assisted and rolling_preview", () => {
+    const { rerender } = render(
+      <SentenceDisplay sentence={MODE_SENTENCE} onPopoverOpen={vi.fn()} mode="pinyin_assisted" />,
+    );
+    expect(screen.getByLabelText("Pinyin")).toHaveTextContent("nǐ hǎo ma.");
+
+    rerender(
+      <SentenceDisplay sentence={MODE_SENTENCE} onPopoverOpen={vi.fn()} mode="rolling_preview" />,
+    );
+    expect(screen.getByLabelText("Pinyin")).toHaveTextContent("nǐ hǎo ma.");
+  });
+
+  it("clean_hanzi has no pinyin transcript and no pill in the DOM, even when the payload carries pinyin", () => {
+    const { container } = render(
+      <SentenceDisplay sentence={MODE_SENTENCE} onPopoverOpen={vi.fn()} mode="clean_hanzi" />,
+    );
+    expect(screen.queryByLabelText("Pinyin")).not.toBeInTheDocument();
+    expect(container.querySelector(".sentence-display__pinyin")).toBeNull();
+    expect(container.querySelector(".sentence-word__pill")).toBeNull();
+  });
+
+  it("clean_hanzi payload without pinyin keys renders no transcript line", () => {
+    const { container } = render(
+      <SentenceDisplay sentence={CLEAN_SENTENCE} onPopoverOpen={vi.fn()} mode="clean_hanzi" />,
+    );
+    expect(container.querySelector(".sentence-display__pinyin")).toBeNull();
+    expect(container.querySelector(".sentence-word__pill")).toBeNull();
+  });
+
+  it("rolling_preview renders pills on exactly the pillEligible tokens", () => {
+    const { container } = render(
+      <SentenceDisplay sentence={MODE_SENTENCE} onPopoverOpen={vi.fn()} mode="rolling_preview" />,
+    );
+    const pills = Array.from(container.querySelectorAll(".sentence-word__pill")).map(
+      (el) => el.textContent,
+    );
+    const eligibleGlyphPinyin = MODE_SENTENCE.words
+      .filter((w) => w.pillEligible === true && w.pinyin)
+      .map((w) => w.pinyin);
+    expect(pills).toEqual(eligibleGlyphPinyin);
+    // Each pill sits after its own token, not above it: the token is the previous sibling.
+    const pillEls = Array.from(container.querySelectorAll(".sentence-word__pill"));
+    for (const pill of pillEls) {
+      expect(pill.previousElementSibling?.classList.contains("sentence-word")).toBe(true);
+    }
+  });
+
+  it("pinyin_assisted renders no pills even when tokens are pillEligible", () => {
+    const { container } = render(
+      <SentenceDisplay sentence={MODE_SENTENCE} onPopoverOpen={vi.fn()} mode="pinyin_assisted" />,
+    );
+    expect(container.querySelector(".sentence-word__pill")).toBeNull();
+  });
+
+  it("fails closed on a null mode: no transcript and no pills", () => {
+    const { container } = render(
+      <SentenceDisplay sentence={MODE_SENTENCE} onPopoverOpen={vi.fn()} mode={null} />,
+    );
+    expect(screen.queryByLabelText("Pinyin")).not.toBeInTheDocument();
+    expect(container.querySelector(".sentence-word__pill")).toBeNull();
+  });
+
+  it("fails closed when the mode prop is omitted", () => {
+    const { container } = render(
+      <SentenceDisplay sentence={MODE_SENTENCE} onPopoverOpen={vi.fn()} />,
+    );
+    expect(screen.queryByLabelText("Pinyin")).not.toBeInTheDocument();
+    expect(container.querySelector(".sentence-word__pill")).toBeNull();
+  });
+
+  it("hides only the transcript when the session toggle is off; pills stay", () => {
+    useReadingStore.setState({ pinyinVisible: false });
+    const { container } = render(
+      <SentenceDisplay sentence={MODE_SENTENCE} onPopoverOpen={vi.fn()} mode="rolling_preview" />,
+    );
+    expect(screen.queryByLabelText("Pinyin")).not.toBeInTheDocument();
+    expect(container.querySelectorAll(".sentence-word__pill")).toHaveLength(2);
+  });
+
+  it("never writes the pinyin toggle to localStorage", () => {
+    const setItem = vi.spyOn(Storage.prototype, "setItem");
+    useReadingStore.getState().setPinyinVisible(false);
+    render(
+      <SentenceDisplay sentence={MODE_SENTENCE} onPopoverOpen={vi.fn()} mode="rolling_preview" />,
+    );
+    // Only the coachmark slice is persisted (Story 39-5); the toggle never reaches storage.
+    for (const [key, value] of setItem.mock.calls) {
+      expect(key).toBe("pinyinpal.reader.coachmark");
+      expect(String(value)).not.toContain("pinyinVisible");
+    }
+  });
+});
+
+describe("single-hanzi tap target (UI-FIX-05, Story 39-5)", () => {
+  const SINGLE_TOKENS: SentenceData = {
+    index: 0,
+    text: "好喜欢",
+    words: [
+      { glyph: "好", isKnown: false },
+      { glyph: "喜欢", isKnown: false },
+    ],
+  };
+
+  it("marks only single-hanzi tokens with the tap-target class", () => {
+    render(<SentenceDisplay sentence={SINGLE_TOKENS} onPopoverOpen={vi.fn()} mode="clean_hanzi" />);
+
+    expect(screen.getByRole("button", { name: /好 — tap for word details/ })).toHaveClass(
+      "sentence-word--single",
+    );
+    expect(screen.getByRole("button", { name: /喜欢 — tap for word details/ })).not.toHaveClass(
+      "sentence-word--single",
+    );
+  });
+
+  it("applies var(--size-touch) on both axes and var(--space-xs) horizontal padding to the single-hanzi token", () => {
+    // The real stylesheet is injected so the assertion reads the applied (cascaded)
+    // style on the element, not the source text of the rule.
+    const style = document.createElement("style");
+    style.textContent = sentenceCss;
+    document.head.appendChild(style);
+
+    try {
+      render(
+        <SentenceDisplay sentence={SINGLE_TOKENS} onPopoverOpen={vi.fn()} mode="clean_hanzi" />,
+      );
+      const token = screen.getByRole("button", { name: /好 — tap for word details/ });
+      const applied = getComputedStyle(token);
+
+      expect(applied.getPropertyValue("min-width")).toBe("var(--size-touch)");
+      expect(applied.getPropertyValue("min-height")).toBe("var(--size-touch)");
+      expect(applied.getPropertyValue("padding-inline")).toBe("var(--space-xs)");
+    } finally {
+      style.remove();
+    }
+  });
+
+  it("applies var(--size-well) on both axes to the per-sentence play button", () => {
+    // Reads the cascaded style from the real stylesheet, so a literal px value fails here.
+    const style = document.createElement("style");
+    style.textContent = sentenceCss;
+    document.head.appendChild(style);
+
+    try {
+      render(
+        <SentenceDisplay sentence={SAMPLE_SENTENCE} onPopoverOpen={vi.fn()} onPlay={vi.fn()} />,
+      );
+      const playButton = screen.getByRole("button", { name: "Play sentence 1" });
+      const applied = getComputedStyle(playButton);
+
+      expect(applied.getPropertyValue("min-width")).toBe("var(--size-well)");
+      expect(applied.getPropertyValue("min-height")).toBe("var(--size-well)");
+    } finally {
+      style.remove();
+    }
   });
 });
