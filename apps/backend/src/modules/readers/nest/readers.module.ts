@@ -30,6 +30,7 @@ import { AudioModule, AUDIO_PASSAGE_PATHS } from "../../audio/nest/audio.module.
 import { AudioService } from "../../audio/services/AudioService.js";
 import { CacheService } from "../../../shared/infrastructure/cache/CacheService.js";
 import { AiModule, AI_GATEWAY, AI_QUOTA, type IAIGateway } from "../../ai/index.js";
+import { PIVOT_SIGNAL, PIVOT_SIGNAL_FIXTURE } from "../services/pivotSignal.js";
 import type { IAIQuota } from "@mandarin/shared-types";
 
 @Module({
@@ -37,6 +38,8 @@ import type { IAIQuota } from "@mandarin/shared-types";
   controllers: [ReadersNestController],
   providers: [
     { provide: ReadersRepository, useFactory: () => new ReadersRepository() },
+    // Epic 39 / Story 39-1: the pivot is a fixture until Epic 40 replaces the binding.
+    { provide: PIVOT_SIGNAL, useValue: PIVOT_SIGNAL_FIXTURE },
     {
       provide: PassageGenerationService,
       useFactory: (aiGateway: IAIGateway) => new PassageGenerationService(aiGateway),

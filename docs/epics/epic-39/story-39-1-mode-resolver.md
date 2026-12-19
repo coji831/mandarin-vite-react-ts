@@ -1,13 +1,13 @@
 ---
 purpose: "Story 39-1 — Pure mode resolver and pivot signal"
-status: planned
+status: completed
 last-verified: 2026-12-19
 type: story
 ---
 
 # Story 39-1: Pure mode resolver and pivot signal
 
-**Status:** planned
+**Status:** completed
 
 ## Requirement
 
@@ -31,11 +31,20 @@ The pivot is an input here, not a computation: the signal is a fixture of `false
 
 ## Verification
 
-| Command                                                   | Result                       |
-| --------------------------------------------------------- | ---------------------------- |
-| `quality-gates` Tier 1 (rows 1-5, 21)                     | pending (story not started)  |
+| Command                                                              | Result                                                                                                  |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `npx prettier --write` on the touched code, test and doc files       | pass (files unchanged or formatted)                                                                     |
+| `npm run format:check` (row 1)                                       | pass (after format commit `27d09c07`)                                                                   |
+| `npm run lint` (row 2)                                               | pass, 0 errors (30 pre-existing warnings)                                                               |
+| `npm run lint:css --workspace=@mandarin/frontend` (row 3)            | pass                                                                                                    |
+| `npm run build` (row 4)                                              | pass                                                                                                    |
+| `npm test` (row 5, changed scope)                                    | pass                                                                                                    |
+| `npx vitest run src/modules/readers` in `apps/backend` (story tests) | pass: readers module 7 files, 85 tests; the two new files 2 files, 19 tests                             |
+| `rg PIVOT_MASTERED_SPOKEN_MIN apps/backend/src/modules/readers`      | no match in `readerMode.ts` or `pivotSignal.ts`; the seam guard test in `readerMode.test.ts` asserts it |
+| `npm run check:commit-message` (row 21)                              | pending commit (reads git history)                                                                      |
 
 ## Status
 
-- Commits: none yet.
-- Not done / limitations: all acceptance criteria pending.
+- Commits: one commit, `feat(epic-39): add reader render-mode resolver` (SHA derived at epic close, per epic-build).
+- Landed: `resolveReaderMode` and `hasMasteredAudioSpoken` (pure, `apps/backend/src/modules/readers/services/readerMode.ts`), the `PIVOT_SIGNAL` token bound to `PIVOT_SIGNAL_FIXTURE` (`services/pivotSignal.ts`, provided in `readers.module.ts`), and their tests.
+- Not done / limitations: the track is not read from `LearnerTrackService.getTrack` in this story; the resolver takes `track` as an input and the passage service that calls `getTrack` lands in 39-2.
