@@ -36,5 +36,5 @@ Starts by measuring `ReviewService.ts:402-460`; the controller already forwards 
 
 ## Status
 
-- Commits: this story's single commit
+- Commits: 4ef6189d
 - Not done / limitations: no registered quiz format writes the handwriting dimension today, so the pool guard keys on a format's declared `skillDimension` and is exercised with a test format; band tolerance and the audio-first session shape are Stories 38-4 onward.
