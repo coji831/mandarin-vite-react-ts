@@ -8,7 +8,13 @@
 
 import { prisma } from "../../../shared/infrastructure/database/client.js";
 import type { Prisma } from "@prisma/client";
-import type { CreatePassageInput, PassageRecord, PassageContent } from "../types/readers.js";
+import { SKILL_DIMENSIONS } from "@mandarin/shared-constants";
+import type {
+  AudioSpokenEvidence,
+  CreatePassageInput,
+  PassageRecord,
+  PassageContent,
+} from "../types/readers.js";
 
 /**
  * Repository for passage persistence.
@@ -136,6 +142,37 @@ export class ReadersRepository {
       where: { wordId: { in: wordIds } },
       select: { wordId: true, characterId: true },
     });
+  }
+
+  /**
+   * The learner's `audio_spoken` SRS evidence for word items (Epic 39 / 39-2). The
+   * caller applies the shared `isMastered` predicate; this method holds no rule.
+   */
+  async findAudioSpokenWordEvidence(userId: string): Promise<AudioSpokenEvidence[]> {
+    return prisma.srsCardState.findMany({
+      where: { userId, itemType: "word", skillDimension: SKILL_DIMENSIONS.AUDIO_SPOKEN },
+      select: {
+        itemId: true,
+        skillDimension: true,
+        stabilityDays: true,
+        productionSuccessCount: true,
+        productionSessionCount: true,
+      },
+    });
+  }
+
+  /**
+   * Of the given word IDs, those flagged as foundational anchors (`Word.isFoundationalAnchor`).
+   * Used for pill ordering only; it never filters tokens out.
+   */
+  async findFoundationalAnchorWordIds(wordIds: string[]): Promise<string[]> {
+    if (wordIds.length === 0) return [];
+
+    const rows = await prisma.word.findMany({
+      where: { id: { in: wordIds }, isFoundationalAnchor: true },
+      select: { id: true },
+    });
+    return rows.map((row) => row.id);
   }
 
   /**

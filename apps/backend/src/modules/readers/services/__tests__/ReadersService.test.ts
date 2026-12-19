@@ -16,7 +16,7 @@ vi.mock("../../../shared/utils/logger", () => ({
 
 import { ReadersService } from "../ReadersService.js";
 import { PassageNotFoundError, RateLimitExceededError } from "../../types/readers-errors.js";
-import type { PassageRecord } from "../../types/readers.js";
+import type { PassageRecord, PassageViewSentence, PassageViewWord } from "../../types/readers.js";
 import type { PassageAudioResponse } from "../../types/readers-audio.js";
 
 describe("ReadersService", () => {
@@ -27,6 +27,8 @@ describe("ReadersService", () => {
   let mockCacheService: any;
   let mockReadersAudioService: any;
   let mockAiQuota: any;
+  let mockLearnerTrack: any;
+  let mockPivotSignal: any;
 
   const mockPassage: PassageRecord = {
     id: "passage-1",
@@ -57,7 +59,12 @@ describe("ReadersService", () => {
       countKnownCharacters: vi.fn(),
       findWordCharacters: vi.fn(),
       findKnownCharacterIds: vi.fn(),
+      findAudioSpokenWordEvidence: vi.fn(async () => []),
+      findFoundationalAnchorWordIds: vi.fn(async () => []),
     };
+
+    mockLearnerTrack = { getTrack: vi.fn(async () => null) };
+    mockPivotSignal = { isPivotReached: vi.fn(async () => false) };
 
     mockPassageGenService = {
       generatePassage: vi.fn(),
@@ -98,6 +105,8 @@ describe("ReadersService", () => {
       mockCacheService,
       mockReadersAudioService,
       mockAiQuota,
+      mockLearnerTrack,
+      mockPivotSignal,
     );
   });
 
@@ -170,6 +179,225 @@ describe("ReadersService", () => {
       );
       expect(mockAiQuota.consume).not.toHaveBeenCalled();
       expect(mockPassageGenService.generatePassage).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("getPassage render mode (Epic 39 / Story 39-2)", () => {
+    const audioRow = (itemId: string, overrides: Record<string, unknown> = {}) => ({
+      itemId,
+      skillDimension: "audio_spoken",
+      stabilityDays: 21,
+      productionSuccessCount: 3,
+      productionSessionCount: 2,
+      ...overrides,
+    });
+
+    // "w_anchor" is a foundational anchor and sits after "w_mastered" in reading order,
+    // so the ordering test proves the anchor moves first. "w_plain" is never mastered.
+    const enrichedFixture = () => [
+      {
+        index: 0,
+        text: "学生。",
+        pinyin: "xué shēng。",
+        words: [
+          { glyph: "学", wordId: "w_plain", hskLevel: 1, pinyin: "xué", isKnown: false },
+          { glyph: "生", wordId: "w_mastered", hskLevel: 1, pinyin: "shēng", isKnown: false },
+        ],
+      },
+      {
+        index: 1,
+        text: "我。",
+        pinyin: "wǒ。",
+        words: [{ glyph: "我", wordId: "w_anchor", hskLevel: 1, pinyin: "wǒ", isKnown: false }],
+      },
+    ];
+
+    const allWords = (sentences: PassageViewSentence[]): PassageViewWord[] =>
+      sentences.flatMap((sentence) => sentence.words);
+
+    const pillEligibleIds = (sentences: PassageViewSentence[]): Array<string | null> =>
+      allWords(sentences)
+        .filter((word) => word.pillEligible === true)
+        .map((word) => word.wordId);
+
+    function collectKeys(value: unknown, out: string[] = []): string[] {
+      if (Array.isArray(value)) {
+        value.forEach((item) => collectKeys(item, out));
+      } else if (value !== null && typeof value === "object") {
+        for (const [key, child] of Object.entries(value)) {
+          out.push(key);
+          collectKeys(child, out);
+        }
+      }
+      return out;
+    }
+
+    beforeEach(() => {
+      mockRepository.incrementAccessCount.mockResolvedValue(undefined);
+      mockRepository.findPassageById.mockResolvedValue(mockPassage);
+      mockRepository.countKnownCharacters.mockResolvedValue(0);
+      mockRepository.getUserCharacterCoverage.mockResolvedValue([]);
+      mockRepository.findAudioSpokenWordEvidence.mockResolvedValue([
+        audioRow("w_mastered"),
+        audioRow("w_anchor"),
+        // 20 days of stability misses the locked predicate (>= 21): not a pill.
+        audioRow("w_plain", { stabilityDays: 20 }),
+      ]);
+      mockRepository.findFoundationalAnchorWordIds.mockResolvedValue(["w_anchor"]);
+      mockCacheService.get.mockResolvedValue(null);
+      mockSegmenterService.segment.mockReturnValue([]);
+      mockSegmenterService.getHskProfile.mockResolvedValue({
+        distribution: {},
+        unknownRatio: 0,
+        knownWordRatio: 1,
+        totalWords: 0,
+      });
+      mockSegmenterService.enrichSentences.mockReturnValue(enrichedFixture());
+      mockSegmenterService.getWordHskLevel.mockReturnValue(1);
+    });
+
+    it("guest: pinyin_assisted, no pills, sentence pinyin kept, no track or evidence lookup", async () => {
+      const result = await service.getPassage("passage-1");
+
+      expect(result.mode).toBe("pinyin_assisted");
+      expect(allWords(result.enrichedSentences).every((w) => w.pillEligible === false)).toBe(true);
+      expect(result.enrichedSentences[0].pinyin).toBe("xué shēng。");
+      expect(mockLearnerTrack.getTrack).not.toHaveBeenCalled();
+      expect(mockRepository.findAudioSpokenWordEvidence).not.toHaveBeenCalled();
+    });
+
+    it("signed-in learner with no track chosen (null): pinyin_assisted with sentence pinyin", async () => {
+      mockLearnerTrack.getTrack.mockResolvedValue(null);
+
+      const result = await service.getPassage("passage-1", "user-1");
+
+      expect(mockLearnerTrack.getTrack).toHaveBeenCalledWith("user-1");
+      expect(result.mode).toBe("pinyin_assisted");
+      expect(result.enrichedSentences[0].pinyin).toBe("xué shēng。");
+      expect(pillEligibleIds(result.enrichedSentences)).toEqual([]);
+    });
+
+    it("fast_casual without audio_spoken mastery: pinyin_assisted, no pills", async () => {
+      mockLearnerTrack.getTrack.mockResolvedValue("fast_casual");
+      mockRepository.findAudioSpokenWordEvidence.mockResolvedValue([
+        audioRow("w_plain", { stabilityDays: 20 }),
+      ]);
+
+      const result = await service.getPassage("passage-1", "user-1");
+
+      expect(result.mode).toBe("pinyin_assisted");
+      expect(result.enrichedSentences[0].pinyin).toBe("xué shēng。");
+      expect(pillEligibleIds(result.enrichedSentences)).toEqual([]);
+    });
+
+    it("fast_casual with audio_spoken mastery: rolling_preview, pills only on mastered words", async () => {
+      mockLearnerTrack.getTrack.mockResolvedValue("fast_casual");
+
+      const result = await service.getPassage("passage-1", "user-1");
+
+      expect(result.mode).toBe("rolling_preview");
+      expect(result.enrichedSentences[0].pinyin).toBe("xué shēng。");
+      expect(pillEligibleIds(result.enrichedSentences).sort()).toEqual(["w_anchor", "w_mastered"]);
+      const plain = allWords(result.enrichedSentences).find((w) => w.wordId === "w_plain");
+      expect(plain).toMatchObject({ pillEligible: false, pillRank: null });
+    });
+
+    it("standard_hsk: clean_hanzi, sentence pinyin key omitted (not blanked), no pills despite mastery", async () => {
+      mockLearnerTrack.getTrack.mockResolvedValue("standard_hsk");
+
+      const result = await service.getPassage("passage-1", "user-1");
+
+      expect(result.mode).toBe("clean_hanzi");
+      for (const sentence of result.enrichedSentences) {
+        expect(Object.keys(sentence)).not.toContain("pinyin");
+      }
+      expect(pillEligibleIds(result.enrichedSentences)).toEqual([]);
+    });
+
+    it("pivot reached (fixture path) forces clean_hanzi even on fast_casual", async () => {
+      mockLearnerTrack.getTrack.mockResolvedValue("fast_casual");
+      mockPivotSignal.isPivotReached.mockResolvedValue(true);
+
+      const result = await service.getPassage("passage-1", "user-1");
+
+      expect(mockPivotSignal.isPivotReached).toHaveBeenCalledWith("user-1");
+      expect(result.mode).toBe("clean_hanzi");
+      for (const sentence of result.enrichedSentences) {
+        expect(Object.keys(sentence)).not.toContain("pinyin");
+      }
+      expect(pillEligibleIds(result.enrichedSentences)).toEqual([]);
+    });
+
+    it("orders foundational anchors first among pill tokens (ordering only, no cap)", async () => {
+      mockLearnerTrack.getTrack.mockResolvedValue("fast_casual");
+
+      const result = await service.getPassage("passage-1", "user-1");
+
+      const words = allWords(result.enrichedSentences);
+      // Reading order is w_mastered then w_anchor; the anchor ranks first.
+      expect(words.find((w) => w.wordId === "w_anchor")).toMatchObject({ pillRank: 0 });
+      expect(words.find((w) => w.wordId === "w_mastered")).toMatchObject({ pillRank: 1 });
+      // Ordering does not drop or reorder the text itself.
+      expect(result.enrichedSentences.map((s) => s.words.map((w) => w.glyph))).toEqual([
+        ["学", "生"],
+        ["我"],
+      ]);
+      expect(mockRepository.findFoundationalAnchorWordIds).toHaveBeenCalledWith(
+        expect.arrayContaining(["w_anchor", "w_mastered"]),
+      );
+    });
+
+    it("removing mastery removes the pill on the next read (no cached mode or pills)", async () => {
+      mockLearnerTrack.getTrack.mockResolvedValue("fast_casual");
+
+      const first = await service.getPassage("passage-1", "user-1");
+      expect(first.mode).toBe("rolling_preview");
+      expect(pillEligibleIds(first.enrichedSentences).length).toBe(2);
+
+      mockRepository.findAudioSpokenWordEvidence.mockResolvedValue([]);
+      mockSegmenterService.enrichSentences.mockReturnValue(enrichedFixture());
+
+      const second = await service.getPassage("passage-1", "user-1");
+      expect(second.mode).toBe("pinyin_assisted");
+      expect(pillEligibleIds(second.enrichedSentences)).toEqual([]);
+    });
+
+    it("payload carries no ruby or rt keys and no ruby markup in any mode", async () => {
+      mockLearnerTrack.getTrack.mockResolvedValue("fast_casual");
+      const scenarios: Array<[string | null, boolean]> = [
+        ["fast_casual", false],
+        ["standard_hsk", false],
+        ["fast_casual", true],
+      ];
+
+      for (const [track, pivot] of scenarios) {
+        mockLearnerTrack.getTrack.mockResolvedValue(track);
+        mockPivotSignal.isPivotReached.mockResolvedValue(pivot);
+        const result = await service.getPassage("passage-1", "user-1");
+
+        const keys = collectKeys(result);
+        expect(keys).not.toContain("ruby");
+        expect(keys).not.toContain("rt");
+        expect(JSON.stringify(result)).not.toMatch(/<ruby>|<rt>/);
+      }
+    });
+
+    it("generatePassage serves the same server-derived mode and omits clean_hanzi pinyin", async () => {
+      mockLearnerTrack.getTrack.mockResolvedValue("standard_hsk");
+      mockRepository.countUserGenerated.mockResolvedValue(0);
+      mockRepository.getUserCharacterCoverage.mockResolvedValue([]);
+      mockRepository.getMaxPassageIndex.mockResolvedValue(0);
+      mockRepository.createPassage.mockResolvedValue(mockPassage);
+      mockPassageGenService.generatePassage = vi.fn(async () => ({
+        sentences: [{ index: 0, text: "学生。" }],
+      }));
+
+      const result = await service.generatePassage("我的爱好", "user-1");
+
+      expect(result.mode).toBe("clean_hanzi");
+      for (const sentence of result.enrichedSentences) {
+        expect(Object.keys(sentence)).not.toContain("pinyin");
+      }
     });
   });
 

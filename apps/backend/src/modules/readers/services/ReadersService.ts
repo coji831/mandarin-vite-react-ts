@@ -8,12 +8,14 @@
  */
 
 import type { IAIQuota } from "@mandarin/shared-types";
+import { isMastered } from "@mandarin/shared-constants";
 import { createLogger } from "../../../shared/utils/logger.js";
 import { ReadersRepository } from "../repositories/ReadersRepository.js";
 import { SegmenterService } from "./SegmenterService.js";
 import { PassageGenerationService } from "./PassageGenerationService.js";
 import { ReadersAudioService } from "./ReadersAudioService.js";
 import { toQuotaHttpException, type AIUsageContext } from "../../ai/index.js";
+import type { LearnerTrackService } from "../../progression/index.js";
 import type { CacheService } from "../../../shared/infrastructure/cache/CacheService.js";
 import {
   PassageNotFoundError,
@@ -24,12 +26,22 @@ import {
 import type {
   PassageRecord,
   PassageContent,
+  PassageReadModel,
+  PassageViewSentence,
+  PassageViewWord,
   WordSegment,
   HskProfile,
   EnrichedSentence,
 } from "../types/readers.js";
 import type { PassageAudioResponse } from "../types/readers-audio.js";
 import { deriveKnownWordIds } from "./knownWords.js";
+import {
+  READER_MODES,
+  hasMasteredAudioSpoken,
+  resolveReaderMode,
+  type ReaderMode,
+} from "./readerMode.js";
+import type { PivotSignal } from "./pivotSignal.js";
 
 const logger = createLogger("ReadersService");
 
@@ -52,6 +64,8 @@ export class ReadersService {
   private readonly cacheService: CacheService;
   private readonly readersAudioService: ReadersAudioService;
   private readonly aiQuota: IAIQuota;
+  private readonly learnerTrackService: Pick<LearnerTrackService, "getTrack">;
+  private readonly pivotSignal: PivotSignal;
 
   constructor(
     repository: ReadersRepository,
@@ -60,6 +74,8 @@ export class ReadersService {
     cacheService: CacheService,
     readersAudioService: ReadersAudioService,
     aiQuota: IAIQuota,
+    learnerTrackService: Pick<LearnerTrackService, "getTrack">,
+    pivotSignal: PivotSignal,
   ) {
     this.repository = repository;
     this.passageGenService = passageGenService;
@@ -67,6 +83,8 @@ export class ReadersService {
     this.cacheService = cacheService;
     this.readersAudioService = readersAudioService;
     this.aiQuota = aiQuota;
+    this.learnerTrackService = learnerTrackService;
+    this.pivotSignal = pivotSignal;
     logger.info("Initialized Readers Service");
   }
 
@@ -90,16 +108,9 @@ export class ReadersService {
    * Uses the SegmenterService on first read and caches the result.
    * Increments access count.
    * When userId is provided, computes per-word known status.
+   * The render mode and per-token pill state are derived on every read (never cached).
    */
-  async getPassage(
-    id: string,
-    userId?: string,
-  ): Promise<{
-    passage: PassageRecord;
-    segments: WordSegment[];
-    hskProfile: HskProfile;
-    enrichedSentences: EnrichedSentence[];
-  }> {
+  async getPassage(id: string, userId?: string): Promise<PassageReadModel> {
     const passage = await this.repository.findPassageById(id);
     if (!passage) {
       throw new PassageNotFoundError(id);
@@ -144,13 +155,14 @@ export class ReadersService {
     }
 
     const knownWordIds = userId ? await this.computeKnownWordIds(userId, segments) : undefined;
-    const enrichedSentences = this.segmenterService.enrichSentences(
+    const enriched = this.segmenterService.enrichSentences(
       content.sentences,
       segments,
       knownWordIds,
     );
+    const view = await this.buildPassageView(enriched, userId);
 
-    return { passage, segments, hskProfile, enrichedSentences };
+    return { passage, segments, hskProfile, enrichedSentences: view.sentences, mode: view.mode };
   }
 
   /**
@@ -187,15 +199,7 @@ export class ReadersService {
    *   5. Save to database with generatedById = userId
    *   6. Return the passage with segmented data
    */
-  async generatePassage(
-    topic: string,
-    userId: string,
-  ): Promise<{
-    passage: PassageRecord;
-    segments: WordSegment[];
-    hskProfile: HskProfile;
-    enrichedSentences: EnrichedSentence[];
-  }> {
+  async generatePassage(topic: string, userId: string): Promise<PassageReadModel> {
     // Step 1: storage cap (kept) + shared daily AI quota (replaces the old local cap)
     await this.checkStorageLimit(userId);
     const decision = await this.aiQuota.consume({ feature: "passage", userId });
@@ -248,13 +252,97 @@ export class ReadersService {
     );
 
     const knownWordIds = await this.computeKnownWordIds(userId, segments);
-    const enrichedSentences = this.segmenterService.enrichSentences(
+    const enriched = this.segmenterService.enrichSentences(
       passageResult.sentences,
       segments,
       knownWordIds,
     );
+    const view = await this.buildPassageView(enriched, userId);
 
-    return { passage, segments, hskProfile, enrichedSentences };
+    return { passage, segments, hskProfile, enrichedSentences: view.sentences, mode: view.mode };
+  }
+
+  /**
+   * Derive the render mode and the mastery inputs for one read. A guest (no userId)
+   * reads in `pinyin_assisted` with no evidence lookup. A signed-in learner's mode
+   * comes from the current track, the pivot signal and the `audio_spoken` evidence:
+   * nothing is cached, so removing mastery changes the next read (Epic 39 AC4).
+   */
+  private async resolveRenderState(
+    userId?: string,
+  ): Promise<{ mode: ReaderMode; masteredWordIds: ReadonlySet<string> }> {
+    if (!userId) {
+      return { mode: READER_MODES.PINYIN_ASSISTED, masteredWordIds: new Set<string>() };
+    }
+
+    const track = await this.learnerTrackService.getTrack(userId);
+    const pivotReached = await this.pivotSignal.isPivotReached(userId);
+    const evidence = await this.repository.findAudioSpokenWordEvidence(userId);
+
+    const masteredWordIds = new Set(
+      evidence.filter((row) => isMastered(row)).map((row) => row.itemId),
+    );
+    const mode = resolveReaderMode({
+      track,
+      pivotReached,
+      hasMasteredAudioSpoken: hasMasteredAudioSpoken(evidence),
+    });
+    return { mode, masteredWordIds };
+  }
+
+  /**
+   * Build the served view of enriched sentences for the resolved mode.
+   *
+   * - `rolling_preview`: a token is pill-eligible when its word is mastered on
+   *   `audio_spoken`. Eligible tokens are ranked with `Word.isFoundationalAnchor`
+   *   first (ordering only, no cap); the sort is stable, so reading order holds
+   *   within each class.
+   * - `clean_hanzi`: the sentence `pinyin` key is removed, not blanked.
+   * - every other mode: no pills; sentence `pinyin` is kept.
+   */
+  private async buildPassageView(
+    sentences: EnrichedSentence[],
+    userId?: string,
+  ): Promise<{ mode: ReaderMode; sentences: PassageViewSentence[] }> {
+    const { mode, masteredWordIds } = await this.resolveRenderState(userId);
+
+    const candidates: Array<{ key: string; wordId: string }> = [];
+    if (mode === READER_MODES.ROLLING_PREVIEW) {
+      sentences.forEach((sentence, s) => {
+        sentence.words.forEach((word, w) => {
+          if (word.wordId !== null && masteredWordIds.has(word.wordId)) {
+            candidates.push({ key: `${s}:${w}`, wordId: word.wordId });
+          }
+        });
+      });
+    }
+
+    const anchorIds =
+      candidates.length === 0
+        ? new Set<string>()
+        : new Set(
+            await this.repository.findFoundationalAnchorWordIds([
+              ...new Set(candidates.map((c) => c.wordId)),
+            ]),
+          );
+    const ordered = [...candidates].sort(
+      (a, b) => Number(anchorIds.has(b.wordId)) - Number(anchorIds.has(a.wordId)),
+    );
+    const rankByKey = new Map(ordered.map((candidate, rank) => [candidate.key, rank]));
+
+    const views = sentences.map((sentence, s): PassageViewSentence => {
+      const words: PassageViewWord[] = sentence.words.map((word, w) => {
+        const rank = rankByKey.get(`${s}:${w}`) ?? null;
+        return { ...word, pillEligible: rank !== null, pillRank: rank };
+      });
+      if (mode === READER_MODES.CLEAN_HANZI) {
+        const { pinyin: _pinyin, ...withoutPinyin } = sentence;
+        return { ...withoutPinyin, words };
+      }
+      return { ...sentence, words };
+    });
+
+    return { mode, sentences: views };
   }
 
   /**
