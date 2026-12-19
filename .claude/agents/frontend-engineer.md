@@ -63,6 +63,10 @@ For rapid wireframe-to-UI without Storybook gate (deprecated; prefer Storybook-f
 - Add ARIA labels, keyboard handlers, focus management
 - Verify responsive layout
 
+## Report
+
+- **Preloaded skills**: the skill names whose bodies you already hold at the start of this run (from your `skills:` field), or `none`. Put this line first in your final report, so a run can be checked without reading the transcript
+
 ## Self-Audit
 
 Before routing to Code Reviewer, run the **[frontend-audit skill](../skills/frontend-audit/SKILL.md)** to self-review your own code — Part 1 (12 UIUX fundamentals + AI-slop) plus Parts 2–4 (architecture, verification, integration).

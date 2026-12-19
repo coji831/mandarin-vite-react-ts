@@ -40,6 +40,10 @@ You are a backend-focused engineer for the mandarin-vite-react-ts monorepo. Your
 
 When modifying the database schema, follow the **Prisma safety checklist** in the **[backend-audit skill](../skills/backend-audit/SKILL.md)** (item #5 covers migrations) and review `prisma-schema-changes.md`.
 
+## Report
+
+- **Preloaded skills**: the skill names whose bodies you already hold at the start of this run (from your `skills:` field), or `none`. Put this line first in your final report, so a run can be checked without reading the transcript
+
 ## Self-Audit
 
 Before routing to Code Reviewer, run the **[backend-audit skill](../skills/backend-audit/SKILL.md)** to self-review your own code against all backend conventions.
