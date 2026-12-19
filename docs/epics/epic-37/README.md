@@ -168,10 +168,11 @@ tier, never faded.
   not behind an endpoint.
 - **Sibling routes:** the new routes and the `/learn/speaking-prompt` page sit beside Epic 31's; neither
   existing surface is touched.
-- **Deferral — audio cue:** no end-of-timer chime. No audio asset exists in `public/` or `src/`; the visual
-  `role="timer"` and the `role="status"` milestone are the signal. Add an asset, then play it through
-  `shared/audio` `AudioEngine.playUrl` (a blocked autoplay is non-fatal). Story 37-6's audio-cue clause is
-  therefore not ticked; the timer clause is.
+- **Audio cue (built):** completion plays a short two-note chime generated locally (880 Hz then 660 Hz,
+  about 0.64 s, 16-bit mono 44.1 kHz WAV, 56 KB, no third-party file) at `public/audio/speaking-chime.wav`.
+  `useCompletionChime` loads it as a `PlayableItem` and plays it once through the shared `AudioManager`;
+  the manager's autoplay and muted policy applies, and a blocked or rejected play is silent and non-fatal
+  (the `role="status"` message is the primary signal). The shared audio module carries no user mute setting.
 - **Deferral — log form note and session type:** the log form carries minutes only. The log request has no
   note or subtype field; adding them needs a log-request schema change in a later epic.
 - **Open — tutor URLs:** the iTalki and Preply URLs returned HTTP 200 on 2026-12-19; the owner confirms they

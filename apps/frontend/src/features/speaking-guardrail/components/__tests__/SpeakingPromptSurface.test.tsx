@@ -15,6 +15,9 @@ import { listPendingLogs } from "../../stores/pendingLogQueue";
 import { MS_PER_MINUTE } from "../../utils/promptTimer";
 import { SpeakingPromptSurface } from "../SpeakingPromptSurface";
 
+// The chime has its own tests (useCompletionChime.test.tsx); jsdom has no media playback.
+vi.mock("../../hooks/useCompletionChime", () => ({ useCompletionChime: () => () => undefined }));
+
 const LOG_URL = `http://localhost:3001/api${ROUTE_PATTERNS.speakingLog}`;
 
 const USER_ID = "user-1";
