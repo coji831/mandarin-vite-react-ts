@@ -47,6 +47,7 @@ You are the documentation specialist for the mandarin-vite-react-ts monorepo. Yo
 
 ## Output Format
 
+- **Preloaded skills**: the skill names whose bodies you already hold at the start of this run (from your `skills:` field), or `none`. Put this line first in your final report, so a run can be checked without reading the transcript
 - **Files touched**: list of docs/artifacts created or updated (path + change summary)
 - **Truth-check results**: what was verified and against which code source
 - **Compliance notes**: template matched, cross-links added
