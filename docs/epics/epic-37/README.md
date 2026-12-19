@@ -65,7 +65,7 @@ Request and response JSON is camelCase.
 - [ ] Zero spoken output for two completed ISO weeks while SRS or reading activity exists raises the banner once per week, not repeatedly, and blocks no route (37-3, 37-5). _Partly met: the flag, event and `SpeakingNudge` row are once per week and no route is blocked, but the banner shows on every load while the guardrail is active (Decisions); left unticked._
 - [x] A guest's log is session-local (`sessionStorage`); no server row is written for a guest session (37-4, MSW test asserts no request).
 - [x] The tutor links are plain outbound links labelled as external, with no tracking parameter (37-6).
-- [x] The target is the 120-minute floor; `weeklyStudyHours` is displayed as the study budget; an override is stored in `SpeakingTarget` and is never below 120 (cap 1200); a null `weeklyStudyHours` does not change the target (37-1, 37-2, 37-7).
+- [ ] The target (binding AC5 names `weeklyStudyHours`): delivered as the 120-minute floor by recommendation, with `weeklyStudyHours` shown as the study budget and a learner override never below 120 (37-1, 37-2, 37-7). **Owner decision open:** accept the floor, or keep `weeklyStudyHours` as the target (then only the null case needs pinning). The binding text is unchanged by this epic.
 - [x] Events: a log emits `speaking_session_logged` and the zero-output flag emits `speaking_zero_output_flagged` through `ActivityService.record`; no feature-local event type is declared (37-3).
 - [x] `/settings` shows the syllabus preference read-only as `"2025"` and offers no other option (37-7).
 - [x] The banner's primary CTA is "Start 15-Min Guided Prompt Now", tutor links are secondary, and no tier or route is gated (asserted) (37-5).
