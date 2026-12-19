@@ -29,4 +29,33 @@ export const GATE_THRESHOLDS = {
    * 20. 16 of 20 = 80% — owner-approved 2026-12-14; pass = correctPairs >= threshold.
    */
   TONE_GATE_MIN_CORRECT_PAIRS: 16,
+
+  /**
+   * Epic 40 / Story 40-1: Fast Casual pivot to clean hànzi, counted in mastered
+   * `audio_spoken` words (`isMastered`). Band ceiling 300, clamped to [200, 300]
+   * by `assertPivotMasteredSpokenThreshold` at load time.
+   */
+  PIVOT_MASTERED_SPOKEN_MIN: 300,
 } as const;
+
+/** Inclusive load-time band for `PIVOT_MASTERED_SPOKEN_MIN` (Epic 40). */
+export const PIVOT_MASTERED_SPOKEN_BAND = { min: 200, max: 300 } as const;
+
+/**
+ * Fail fast when the pivot threshold leaves its band. Runs at module load so a
+ * misconfigured value stops the process before any learner is evaluated.
+ */
+export function assertPivotMasteredSpokenThreshold(value: number): number {
+  if (
+    !Number.isInteger(value) ||
+    value < PIVOT_MASTERED_SPOKEN_BAND.min ||
+    value > PIVOT_MASTERED_SPOKEN_BAND.max
+  ) {
+    throw new Error(
+      `Failed to load gate thresholds: PIVOT_MASTERED_SPOKEN_MIN must be an integer within [${PIVOT_MASTERED_SPOKEN_BAND.min}, ${PIVOT_MASTERED_SPOKEN_BAND.max}], got ${value}`,
+    );
+  }
+  return value;
+}
+
+assertPivotMasteredSpokenThreshold(GATE_THRESHOLDS.PIVOT_MASTERED_SPOKEN_MIN);
