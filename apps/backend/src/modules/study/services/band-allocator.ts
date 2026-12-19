@@ -23,6 +23,7 @@
  */
 import {
   FAST_CASUAL_BAND_BOUNDS,
+  FAST_CASUAL_POST_PIVOT_BAND_BOUNDS,
   STUDY_BAND_BOUNDS,
   STUDY_SKILL_MODES,
 } from "@mandarin/shared-constants";
@@ -76,6 +77,26 @@ export const STANDARD_BAND_PROFILE: BandProfile = Object.freeze({
   percentBounds: BAND_PERCENT_BOUNDS,
 });
 
+/** Convert a fractional band-bounds table into integer-percent bounds. */
+function toPercentBounds(
+  bounds: Readonly<Record<StudySkillMode, { readonly min: number; readonly max: number }>>,
+): Readonly<Record<StudySkillMode, { min: number; max: number }>> {
+  return Object.freeze({
+    [STUDY_SKILL_MODES.LISTENING_SPEAKING]: {
+      min: Math.round(bounds.listening_speaking.min * 100),
+      max: Math.round(bounds.listening_speaking.max * 100),
+    },
+    [STUDY_SKILL_MODES.READING_RECOGNITION]: {
+      min: Math.round(bounds.reading_recognition.min * 100),
+      max: Math.round(bounds.reading_recognition.max * 100),
+    },
+    [STUDY_SKILL_MODES.WRITING]: {
+      min: Math.round(bounds.writing.min * 100),
+      max: Math.round(bounds.writing.max * 100),
+    },
+  });
+}
+
 /** The fast_casual profile (80 / 20 / 0), bounds from `FAST_CASUAL_BAND_BOUNDS`. */
 export const FAST_CASUAL_BAND_PROFILE: BandProfile = Object.freeze({
   anchors: Object.freeze({
@@ -83,20 +104,21 @@ export const FAST_CASUAL_BAND_PROFILE: BandProfile = Object.freeze({
     [STUDY_SKILL_MODES.READING_RECOGNITION]: 200,
     [STUDY_SKILL_MODES.WRITING]: 0,
   }),
-  percentBounds: Object.freeze({
-    [STUDY_SKILL_MODES.LISTENING_SPEAKING]: {
-      min: Math.round(FAST_CASUAL_BAND_BOUNDS.listening_speaking.min * 100),
-      max: Math.round(FAST_CASUAL_BAND_BOUNDS.listening_speaking.max * 100),
-    },
-    [STUDY_SKILL_MODES.READING_RECOGNITION]: {
-      min: Math.round(FAST_CASUAL_BAND_BOUNDS.reading_recognition.min * 100),
-      max: Math.round(FAST_CASUAL_BAND_BOUNDS.reading_recognition.max * 100),
-    },
-    [STUDY_SKILL_MODES.WRITING]: {
-      min: Math.round(FAST_CASUAL_BAND_BOUNDS.writing.min * 100),
-      max: Math.round(FAST_CASUAL_BAND_BOUNDS.writing.max * 100),
-    },
+  percentBounds: toPercentBounds(FAST_CASUAL_BAND_BOUNDS),
+});
+
+/**
+ * The post-pivot fast_casual profile (65 / 35 / 0 midpoints; 65–70 / 30–35 / 0
+ * bounds from `FAST_CASUAL_POST_PIVOT_BAND_BOUNDS`). Selected only when the
+ * learner has pivoted (Epic 40 / Story 40-2); the pre-pivot profile is unchanged.
+ */
+export const FAST_CASUAL_POST_PIVOT_BAND_PROFILE: BandProfile = Object.freeze({
+  anchors: Object.freeze({
+    [STUDY_SKILL_MODES.LISTENING_SPEAKING]: 675,
+    [STUDY_SKILL_MODES.READING_RECOGNITION]: 325,
+    [STUDY_SKILL_MODES.WRITING]: 0,
   }),
+  percentBounds: toPercentBounds(FAST_CASUAL_POST_PIVOT_BAND_BOUNDS),
 });
 
 /** Result of one integer band allocation. */

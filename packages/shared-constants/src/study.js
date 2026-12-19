@@ -36,5 +36,17 @@ export const FAST_CASUAL_BAND_BOUNDS = Object.freeze({
   [STUDY_SKILL_MODES.WRITING]: Object.freeze({ min: 0, max: 0 }),
 });
 
+/**
+ * Fast Casual post-pivot band bounds (Epic 40 / Story 40-2). Selected only when
+ * the learner has pivoted (`pivoted` predicate, Story 40-1): listening_speaking
+ * 0.65–0.70, reading_recognition 0.30–0.35, writing exactly 0. The three bands
+ * sum to 1. The pre-pivot `FAST_CASUAL_BAND_BOUNDS` is unchanged.
+ */
+export const FAST_CASUAL_POST_PIVOT_BAND_BOUNDS = Object.freeze({
+  [STUDY_SKILL_MODES.LISTENING_SPEAKING]: Object.freeze({ min: 0.65, max: 0.7 }),
+  [STUDY_SKILL_MODES.READING_RECOGNITION]: Object.freeze({ min: 0.3, max: 0.35 }),
+  [STUDY_SKILL_MODES.WRITING]: Object.freeze({ min: 0, max: 0 }),
+});
+
 /** Fast Casual per-item response window, in milliseconds. */
 export const FAST_CASUAL_RESPONSE_WINDOW_MS = 5000;
