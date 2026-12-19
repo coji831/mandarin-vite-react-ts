@@ -139,7 +139,10 @@ function readText(rel) {
 
 function size(rel) {
   const abs = path.join(ROOT, rel);
-  return fs.existsSync(abs) ? fs.statSync(abs).size : 0;
+  // Budgets count content, not CRLF: a Windows checkout would otherwise add a byte per line.
+  return fs.existsSync(abs)
+    ? Buffer.byteLength(fs.readFileSync(abs, "utf8").replace(/\r\n/g, "\n"))
+    : 0;
 }
 
 // ---- every instruction, with its compiled globs -------------------------------------------------
