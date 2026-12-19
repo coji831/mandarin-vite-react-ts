@@ -442,6 +442,7 @@ export class ReadersNestController {
    * Logs one Pinyin reveal tap as a `pinyin_reveal_logged` activity event (Epic 40 /
    * Story 40-4). Body: `{ surface }` only; `itemId` is the tapped word id from the path.
    * requireAuth: the event is keyed to a learner, so a guest is rejected 401 by the guard.
+   * An unknown word id answers 404 NOT_FOUND and logs nothing (Story 40-4 fix).
    * The write goes only through `ActivityService.record`. It is best-effort: a failure
    * to record is logged and the reveal still answers 204, so the reader never sees it.
    * `@HttpCode(204)` because the reveal returns nothing to the reader.
@@ -491,6 +492,19 @@ export class ReadersNestController {
     ) {
       throw new BadRequestException({
         code: "VALIDATION_ERROR",
+        message: "Failed to record reveal",
+      });
+    }
+
+    try {
+      await this.readersService.assertWordExists(wordId);
+    } catch (err) {
+      if (err instanceof WordNotFoundError) {
+        throw new NotFoundException({ code: "NOT_FOUND", message: "Failed to record reveal" });
+      }
+      logger.error("Failed to look up word for reveal", err);
+      throw new InternalServerErrorException({
+        code: "INTERNAL_ERROR",
         message: "Failed to record reveal",
       });
     }
