@@ -173,7 +173,7 @@ Research pack = `_archive/pinyinpal-vision/research/` in the owner's hub archive
 
 **Owner-only decisions:**
 
-- **Resolved (delegated to the planner, recommendation taken, 2026-12-19): the speaking target is the fixed 120 min/week floor; `weeklyStudyHours` is the study budget, shown and not the target; a learner override may raise it, never below 120 (cap 1200).** Recorded in `docs/epics/epic-37/README.md` `## Decisions`.
+- **Resolved by the owner (2026-12-19): accepted the 120 min/week floor.** The speaking target is the fixed floor; `weeklyStudyHours` is the study budget, shown and not the target; a learner override may raise it, never below 120 (cap 1200). A null `weeklyStudyHours` maps to 120. Recorded in `docs/epics/epic-37/README.md` `## Decisions`.
 
 ---
 

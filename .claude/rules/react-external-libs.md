@@ -1,10 +1,10 @@
 ---
 description: "Use when integrating external DOM-manipulating libraries (hanzi-writer, D3, charts, canvas libraries) with React components. Covers ref stability, DOM ownership, and lifecycle coordination."
 paths:
-  - "**/hanzi-writer*"
-  - "**/useHanziWriter*"
-  - "**/*canvas*"
-  - "**/*animation*"
+  - "apps/frontend/**/hanzi-writer*"
+  - "apps/frontend/**/useHanziWriter*"
+  - "apps/frontend/**/*canvas*"
+  - "apps/frontend/**/*animation*"
 ---
 
 # External Library Integration with React

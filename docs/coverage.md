@@ -198,7 +198,7 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 
 | Unit | Code | Doc | Status | Debt | Gate |
 | --- | --- | --- | --- | --- | --- |
-| **Agentic layer (instructions 16 + agents 9 + skills 8)** | ✅ | .claude/rules/agent-instructions.md | **documented** ⚠️ layer-level: `**Last updated:** 2026-11-04` | — | check:system-map |
+| **Agentic layer (instructions 16 + agents 9 + skills 8)** | ✅ | .claude/rules/agent-instructions.md | **documented** layer-level: `**Last updated:** 2026-12-19` | — | check:system-map |
 | instructions/a11y-floor | ✅ | .claude/rules/a11y-floor.md | documented | — | check:system-map |
 | instructions/backend-error-messages | ✅ | .claude/rules/backend-error-messages.md | documented | — | check:system-map |
 | instructions/documentation-standards | ✅ | .claude/rules/documentation-standards.md | documented | — | check:system-map |
@@ -324,6 +324,5 @@ Priority: (1) shipped + `undocumented` → (2) `partial` with declared gaps → 
 - ⚠️ A10 conventions/security: review (2026-06-07 > 6 weeks)
 - ⚠️ A10 conventions/state-management: review (2026-06-03 > 6 weeks)
 - ⚠️ A10 dev-flow-visualization.html: review (2026-08-18 > 6 weeks)
-- ⚠️ A10 agentic layer: agent-instructions.md `**Last updated:** 2026-11-04` > 6 weeks — layer-level review
 - ⚠️ features/README.md declares a docs/ per-feature convention; 11 feature(s) lack docs/design.md (chengyu, grammar, lexical-hub, library, phonetic-clusters, progress, speaking, speaking-guardrail, tone-gate, word-hub, writing-practice)
 <!-- /coverage:generated -->
