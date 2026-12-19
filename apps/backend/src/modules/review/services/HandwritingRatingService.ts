@@ -53,7 +53,7 @@ export class HandwritingRatingService {
     private readonly reviewService: Pick<ReviewService, "recordRating">,
     private readonly handwritingRepository: Pick<
       HandwritingRepository,
-      "findTrack" | "findCharacterSubsetFlag" | "findWordCharacterSubsetFlags"
+      "findTrack" | "findCharacterForHandwriting" | "findWordForHandwriting"
     >,
   ) {}
 
@@ -61,23 +61,34 @@ export class HandwritingRatingService {
     const track = await this.handwritingRepository.findTrack(userId);
     if (track === "fast_casual") throw new HandwritingSuppressedError();
 
-    if (!(await this.isInSubset(input.itemType, input.itemId))) {
-      throw new InvalidHandwritingSubsetError();
-    }
+    const canonicalId = await this.resolveSubsetItemId(input.itemType, input.itemId);
+    if (canonicalId === null) throw new InvalidHandwritingSubsetError();
 
     return this.reviewService.recordRating(userId, {
       itemType: input.itemType,
-      itemId: input.itemId,
+      itemId: canonicalId,
       rating: SELF_GRADE_TO_RATING[input.self_grade],
       skillDimension: SKILL_DIMENSIONS.HANDWRITING,
     });
   }
 
-  private async isInSubset(itemType: HandwritingItemType, itemId: string): Promise<boolean> {
+  /**
+   * The canonical id (Character.id / Word.id) of an in-subset item, or `null`
+   * when it is unknown or outside the subset. The SRS row is keyed by this id so
+   * an id-addressed and a glyph-addressed request share one handwriting row.
+   */
+  private async resolveSubsetItemId(
+    itemType: HandwritingItemType,
+    itemId: string,
+  ): Promise<string | null> {
     if (itemType === "character") {
-      return (await this.handwritingRepository.findCharacterSubsetFlag(itemId)) === true;
+      const character = await this.handwritingRepository.findCharacterForHandwriting(itemId);
+      return character?.isHskHandwritingSubset === true ? character.id : null;
     }
-    const flags = await this.handwritingRepository.findWordCharacterSubsetFlags(itemId);
-    return flags !== null && flags.length > 0 && flags.every(Boolean);
+    const word = await this.handwritingRepository.findWordForHandwriting(itemId);
+    if (!word || word.characterFlags.length === 0 || !word.characterFlags.every(Boolean)) {
+      return null;
+    }
+    return word.id;
   }
 }

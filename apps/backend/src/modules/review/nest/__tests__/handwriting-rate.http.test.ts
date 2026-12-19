@@ -37,8 +37,8 @@ const { JwtService } = await import("../../../../shared/infrastructure/security/
 const jwtService = new JwtService();
 const recordRating = vi.fn();
 const findTrack = vi.fn();
-const findCharacterSubsetFlag = vi.fn();
-const findWordCharacterSubsetFlags = vi.fn();
+const findCharacterForHandwriting = vi.fn();
+const findWordForHandwriting = vi.fn();
 const isToneGatePassed = vi.fn();
 
 const ROUTE = ROUTE_PATTERNS.studyHandwritingRate;
@@ -62,7 +62,7 @@ describe("POST /v1/study/handwriting/rate (Story 36-2, hermetic)", () => {
           provide: HandwritingRatingService,
           useValue: new HandwritingRatingService(
             { recordRating },
-            { findTrack, findCharacterSubsetFlag, findWordCharacterSubsetFlags },
+            { findTrack, findCharacterForHandwriting, findWordForHandwriting },
           ),
         },
         { provide: ToneGatePassRepository, useValue: { isToneGatePassed } },
@@ -89,12 +89,12 @@ describe("POST /v1/study/handwriting/rate (Story 36-2, hermetic)", () => {
     vi.clearAllMocks();
     isToneGatePassed.mockResolvedValue(true);
     findTrack.mockResolvedValue("standard_hsk");
-    findCharacterSubsetFlag.mockResolvedValue(true);
+    findCharacterForHandwriting.mockResolvedValue({ id: "ch_1001", isHskHandwritingSubset: true });
     recordRating.mockResolvedValue({ ok: true });
   });
 
   it("returns 422 INVALID_SYLLABUS_OR_SUBSET for a non-subset character", async () => {
-    findCharacterSubsetFlag.mockResolvedValue(false);
+    findCharacterForHandwriting.mockResolvedValue({ id: "ch_1001", isHskHandwritingSubset: false });
     const res = await request(server).post(ROUTE).set("Authorization", authHeader).send(validBody);
     expect(res.status).toBe(422);
     expect(res.body.code).toBe("INVALID_SYLLABUS_OR_SUBSET");
@@ -103,7 +103,7 @@ describe("POST /v1/study/handwriting/rate (Story 36-2, hermetic)", () => {
   });
 
   it("returns 422 for a word containing a non-subset character", async () => {
-    findWordCharacterSubsetFlags.mockResolvedValue([true, false]);
+    findWordForHandwriting.mockResolvedValue({ id: "w_1", characterFlags: [true, false] });
     const res = await request(server)
       .post(ROUTE)
       .set("Authorization", authHeader)
