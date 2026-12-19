@@ -96,16 +96,20 @@ Request and response JSON is camelCase.
 
 ## Verification (at close)
 
-Measured 2026-12-19 on branch `epic-37-speaking-guardrail`. Full raw output is not stored; the commands are
-rerunnable.
+Measured 2026-12-19 on branch `epic-37-speaking-guardrail`, re-run at HEAD `b22b42e0` after the settings error
+state (42e99ee1) and the completion chime (b22b42e0) landed on top of the first close (4b27675a). Full raw
+output is not stored; the commands are rerunnable. Gate 6 at re-close: 194 files / 2067 tests (backend and
+frontend projects) plus 222 files / 1695 tests (second suite), all pass; no known red (KF-003, KF-005,
+KF-006 do not apply: `check:doc-links` is 127 current = 127 baseline, 0 new).
 
 | Gate                  | Command                                                                                       | Result                                                                                                                                                              |
 | --------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 6 Full tests          | `npm run test:full`                                                                           | pass, 194 files / 2067 tests                                                                                                                                        |
+| 6 Full tests          | `npm run test:full`                                                                           | pass, re-run at b22b42e0 (194 files / 2067 tests; 222 files / 1695 tests)                                                                                           |
 | 7 Stories + ledgers   | `test-storybook`, `check:registry-stories`, `check:module-boundaries`, `check:page-inventory` | pass (46 story files / 181 tests; ledgers pass)                                                                                                                     |
 | 8 Design lint         | `npm run design:lint`                                                                         | pass                                                                                                                                                                |
 | 10 Backend type-check | `npm run typecheck --workspace=@mandarin/backend`                                             | pass                                                                                                                                                                |
-| 11, 12 Audit skills   | `frontend-audit`, `backend-audit`                                                             | not run in this close (no agent dispatch); the epic code review was APPROVED earlier and the post-review fixes passed the engineers' gates                          |
+| 11 Frontend audit     | `frontend-audit`                                                                              | pass, re-run 2026-12-19 after 42e99ee1 and b22b42e0: 0 important; nits recorded in Decisions                                                                        |
+| 12 Backend audit      | `backend-audit`                                                                               | pass, re-run 2026-12-19: 0 important; nits recorded in Decisions                                                                                                    |
 | 13 Docs + truth-check | `check:doc-links`                                                                             | pass after updating the spine canary count (138 -> 144 files import `@coji831/spine-react`, as the script derives it)                                               |
 | 13 System map         | `check:system-map`                                                                            | pass after `npm run generate:system-map` (the regenerated blocks carry the speaking-guardrail module and the 23 pages); the 2026-12-13 known-red was staleness only |
 | 14 Design parity      | `npm run check:design-parity`                                                                 | pass                                                                                                                                                                |
@@ -175,6 +179,16 @@ tier, never faded.
   (the `role="status"` message is the primary signal). The shared audio module carries no user mute setting.
 - **Deferral — log form note and session type:** the log form carries minutes only. The log request has no
   note or subtype field; adding them needs a log-request schema change in a later epic.
+- **Gate 11 nits (frontend audit PASS, 0 important):** the completion chime is not stopped on unmount;
+  Retry on the settings speaking section swaps it to the skeleton and loses focus; the settings page uses a
+  raw `h2` (and a raw `h1`). Earlier open nits: two primary fills on the dashboard, tutor-link duplication,
+  barrel exports, no `PromptTimer` story. None changes an AC.
+- **Gate 12 nits (backend audit PASS, 0 important):** `completedAt` can backdate into any past week, which can
+  clear the zero-output flag; `GET /v1/speaking/status` has a nudge write side effect, so a failed
+  `createNudge` fails the read; the two new count methods have no direct repository test; `promptId` is dead
+  schema.
+- **Note — chime length:** the plan said about 0.8 s; the built chime is 0.64 s. The 0.8 s figure was an
+  estimate and is not matched; 0.64 s is the measured build.
 - **Open — tutor URLs:** the iTalki and Preply URLs returned HTTP 200 on 2026-12-19; the owner confirms they
   are the intended landing pages.
 - **Timer is a text node:** spine has no timer component, so the timer is a styled `role="timer"` text.
