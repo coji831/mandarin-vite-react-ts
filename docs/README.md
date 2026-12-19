@@ -66,7 +66,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 - [Layer 3 · Architecture / Decisions — planned · 8 leaves](#layer-3)
 - [Layer 4 · Design System — review · 10 leaves](#layer-4)
 - [Layer 5 · Docs / Guides — review · 133 leaves](#layer-5)
-- [Layer 6 · Agentic System — review · 35 leaves](#layer-6)
+- [Layer 6 · Agentic System — active · 35 leaves](#layer-6)
 - [Layer 7 · Working / Evidence — active · 1 leaves](#layer-7)
 
 <details id="layer-1"><summary>Layer 1 · Product / Business — review · 5 leaves</summary>
@@ -401,28 +401,28 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 
 </details>
 
-<details id="layer-6"><summary>Layer 6 · Agentic System — review · 35 leaves</summary>
+<details id="layer-6"><summary>Layer 6 · Agentic System — active · 35 leaves</summary>
 
 #### Instructions
 
 | Purpose | Status | Link |
 | --- | --- | --- |
-| The WCAG 2.2 floors every component and page must clear, and the one rule each floor implies. Applies to UI files: frontend TSX, CSS and HTML. | **review** | [.claude/rules/a11y-floor.md](../.claude/rules/a11y-floor.md) |
-| Use when writing backend API controllers, services, or error handling. Covers consistent error response format and message conventions. | **review** | [.claude/rules/backend-error-messages.md](../.claude/rules/backend-error-messages.md) |
-| Use when writing or updating a doc under docs/. Covers the leaf front-matter contract, template compliance, and the doc-to-code truth-check. | **review** | [.claude/rules/documentation-standards.md](../.claude/rules/documentation-standards.md) |
-| Use when making API calls from frontend code. Mandates service layer pattern — never call apiClient directly from hooks or components. | **review** | [.claude/rules/frontend-api-client.md](../.claude/rules/frontend-api-client.md) |
-| Where React state and logic belong: the three-layer hierarchy, colocation, service and store placement. Read when building or refactoring a component. | **review** | [.claude/rules/frontend-component-architecture.md](../.claude/rules/frontend-component-architecture.md) |
-| CSS rules for PinyinPal: the token law, the three-file split, and the prohibitions. Read before writing any stylesheet or className. | **review** | [.claude/rules/frontend-css-styling.md](../.claude/rules/frontend-css-styling.md) |
-| Use when building input components with debounce, auto-submit, or timer functionality. Covers edge cases like multi-character input and countdown completion. | **review** | [.claude/rules/frontend-input-handling.md](../.claude/rules/frontend-input-handling.md) |
-| Use when editing Prisma schema, adding database models, changing columns, or running migrations. Covers safety checks and required commands. | **review** | [.claude/rules/prisma-schema-changes.md](../.claude/rules/prisma-schema-changes.md) |
-| Use when creating or modifying quiz modes, quiz strategies, quiz pages, or quiz routing. Covers strategy pattern compliance, routing conventions, and component reuse rules. | **review** | [.claude/rules/quiz-architecture.md](../.claude/rules/quiz-architecture.md) |
-| Use when changing answer grading, tone comparison, or pinyin normalization in quiz or review code. Covers neutral tone 0 and 5, mark and digit insensitive pinyin comparison, per-strategy correctPinyin forms, and never regressing a correct answer. | **review** | [.claude/rules/quiz-grading-normalization.md](../.claude/rules/quiz-grading-normalization.md) |
-| Use when integrating external DOM-manipulating libraries (hanzi-writer, D3, charts, canvas libraries) with React components. Covers ref stability, DOM ownership, and lifecycle coordination. | **review** | [.claude/rules/react-external-libs.md](../.claude/rules/react-external-libs.md) |
-| Storybook is for shared components only. Read before adding or changing a shared component or its story. | **review** | [.claude/rules/storybook-production-alignment.md](../.claude/rules/storybook-production-alignment.md) |
-| Minimum testing requirements per tier: what must be tested, at what level, before a story closes. Read when adding logic, writing tests, or completing a story. | **review** | [.claude/rules/testing-standards.md](../.claude/rules/testing-standards.md) |
-| A theme is a delta overlay over the same semantic token names: no new names, no component overrides, no fork. Applies to the live token layer and the design spec. | **review** | [.claude/rules/theme-delta.md](../.claude/rules/theme-delta.md) |
-| Composition rules for laying out a surface: hierarchy, spacing rhythm, container choice, CTA clarity, density. Read before composing a page or layout surface. | **review** | [.claude/rules/ui-composition.md](../.claude/rules/ui-composition.md) |
-| UIUX mandate and the design-system contract for any UI work: spine first, compose from the registry, every state designed. Read before writing UI code. | **review** | [.claude/rules/uiux-design-protocol.md](../.claude/rules/uiux-design-protocol.md) |
+| The WCAG 2.2 floors every component and page must clear, and the one rule each floor implies. Applies to UI files: frontend TSX, CSS and HTML. | active | [.claude/rules/a11y-floor.md](../.claude/rules/a11y-floor.md) |
+| Use when writing backend API controllers, services, or error handling. Covers consistent error response format and message conventions. | active | [.claude/rules/backend-error-messages.md](../.claude/rules/backend-error-messages.md) |
+| Use when writing or updating a doc under docs/. Covers the leaf front-matter contract, template compliance, and the doc-to-code truth-check. | active | [.claude/rules/documentation-standards.md](../.claude/rules/documentation-standards.md) |
+| Use when making API calls from frontend code. Mandates service layer pattern — never call apiClient directly from hooks or components. | active | [.claude/rules/frontend-api-client.md](../.claude/rules/frontend-api-client.md) |
+| Where React state and logic belong: the three-layer hierarchy, colocation, service and store placement. Read when building or refactoring a component. | active | [.claude/rules/frontend-component-architecture.md](../.claude/rules/frontend-component-architecture.md) |
+| CSS rules for PinyinPal: the token law, the three-file split, and the prohibitions. Read before writing any stylesheet or className. | active | [.claude/rules/frontend-css-styling.md](../.claude/rules/frontend-css-styling.md) |
+| Use when building input components with debounce, auto-submit, or timer functionality. Covers edge cases like multi-character input and countdown completion. | active | [.claude/rules/frontend-input-handling.md](../.claude/rules/frontend-input-handling.md) |
+| Use when editing Prisma schema, adding database models, changing columns, or running migrations. Covers safety checks and required commands. | active | [.claude/rules/prisma-schema-changes.md](../.claude/rules/prisma-schema-changes.md) |
+| Use when creating or modifying quiz modes, quiz strategies, quiz pages, or quiz routing. Covers strategy pattern compliance, routing conventions, and component reuse rules. | active | [.claude/rules/quiz-architecture.md](../.claude/rules/quiz-architecture.md) |
+| Use when changing answer grading, tone comparison, or pinyin normalization in quiz or review code. Covers neutral tone 0 and 5, mark and digit insensitive pinyin comparison, per-strategy correctPinyin forms, and never regressing a correct answer. | active | [.claude/rules/quiz-grading-normalization.md](../.claude/rules/quiz-grading-normalization.md) |
+| Use when integrating external DOM-manipulating libraries (hanzi-writer, D3, charts, canvas libraries) with React components. Covers ref stability, DOM ownership, and lifecycle coordination. | active | [.claude/rules/react-external-libs.md](../.claude/rules/react-external-libs.md) |
+| Storybook is for shared components only. Read before adding or changing a shared component or its story. | active | [.claude/rules/storybook-production-alignment.md](../.claude/rules/storybook-production-alignment.md) |
+| Minimum testing requirements per tier: what must be tested, at what level, before a story closes. Read when adding logic, writing tests, or completing a story. | active | [.claude/rules/testing-standards.md](../.claude/rules/testing-standards.md) |
+| A theme is a delta overlay over the same semantic token names: no new names, no component overrides, no fork. Applies to the live token layer and the design spec. | active | [.claude/rules/theme-delta.md](../.claude/rules/theme-delta.md) |
+| Composition rules for laying out a surface: hierarchy, spacing rhythm, container choice, CTA clarity, density. Read before composing a page or layout surface. | active | [.claude/rules/ui-composition.md](../.claude/rules/ui-composition.md) |
+| UIUX mandate and the design-system contract for any UI work: spine first, compose from the registry, every state designed. Read before writing UI code. | active | [.claude/rules/uiux-design-protocol.md](../.claude/rules/uiux-design-protocol.md) |
 
 _16 instruction leaves · 0 on disk._
 
@@ -430,35 +430,35 @@ _16 instruction leaves · 0 on disk._
 
 | Purpose | Status | Link |
 | --- | --- | --- |
-| Use when: designing system architecture, reviewing technical designs, evaluating architectural tradeoffs, defining tech strategy, or producing implementation plans. | **review** | [.claude/agents/architect.md](../.claude/agents/architect.md) |
-| Use when: building backend APIs, writing NestJS routes/controllers/services/modules, modifying Prisma schema and running migrations, implementing database queries, writing backend tests, performing backend audits, or ensuring database safety. | **review** | [.claude/agents/backend-engineer.md](../.claude/agents/backend-engineer.md) |
-| Review code for convention compliance, architecture violations, dead code, barrel pollution, and hardcoded values. Use when: code review, quality audit, PR review, checking for violations. | **review** | [.claude/agents/code-reviewer.md](../.claude/agents/code-reviewer.md) |
-| Use when: writing or updating BR/implementation docs, creating knowledge base articles or guides, documenting technical challenges, creating verification artifacts, running doc↔code truth-checks, checking template compliance, or auditing documentation for staleness. | **review** | [.claude/agents/docs-writer.md](../.claude/agents/docs-writer.md) |
-| Use when: building frontend UI, writing React components/hooks/stores, creating pages/screens from wireframes, implementing frontend features, writing frontend tests, or auditing frontend code for convention compliance. | **review** | [.claude/agents/frontend-engineer.md](../.claude/agents/frontend-engineer.md) |
-| Use when: running a task through the SOLAR v5 harness - ONE entry point that routes to a repo specialist, or runs an epic as a chain of specialists, threading context between links and reporting one verdict. Also use when the user asks for 'governor', 'v5 run', 'run the chain', 'run the epic'. For an ad-hoc single-agent request, delegate straight to the specialist instead. | **review** | [.claude/agents/governor-v5.md](../.claude/agents/governor-v5.md) |
-| Use when: decoding the user's request into an intent + flow before a SOLAR run (intake only). Governor v5 calls Hermes as the FIRST step of every new task. Also answers 'what would you route this as?'. Do NOT use for executing, coding, or designing — Hermes only classifies. | **review** | [.claude/agents/hermes.md](../.claude/agents/hermes.md) |
-| Use when: researching codebase structure, tracing code paths, finding all usages of a symbol, investigating bugs, collecting context before implementing, or understanding how a feature works. | **review** | [.claude/agents/investigator.md](../.claude/agents/investigator.md) |
-| Use when: specifying the component set for a surface, resolving a need to a spine or shared component, or checking that every visual state is designed before engineering starts. | **review** | [.claude/agents/uiux-designer.md](../.claude/agents/uiux-designer.md) |
+| Use when: designing system architecture, reviewing technical designs, evaluating architectural tradeoffs, defining tech strategy, or producing implementation plans. | active | [.claude/agents/architect.md](../.claude/agents/architect.md) |
+| Use when: building backend APIs, writing NestJS routes/controllers/services/modules, modifying Prisma schema and running migrations, implementing database queries, writing backend tests, performing backend audits, or ensuring database safety. | active | [.claude/agents/backend-engineer.md](../.claude/agents/backend-engineer.md) |
+| Review code for convention compliance, architecture violations, dead code, barrel pollution, and hardcoded values. Use when: code review, quality audit, PR review, checking for violations. | active | [.claude/agents/code-reviewer.md](../.claude/agents/code-reviewer.md) |
+| Use when: writing or updating BR/implementation docs, creating knowledge base articles or guides, documenting technical challenges, creating verification artifacts, running doc↔code truth-checks, checking template compliance, or auditing documentation for staleness. | active | [.claude/agents/docs-writer.md](../.claude/agents/docs-writer.md) |
+| Use when: building frontend UI, writing React components/hooks/stores, creating pages/screens from wireframes, implementing frontend features, writing frontend tests, or auditing frontend code for convention compliance. | active | [.claude/agents/frontend-engineer.md](../.claude/agents/frontend-engineer.md) |
+| Use when: running a task through the SOLAR v5 harness - ONE entry point that routes to a repo specialist, or runs an epic as a chain of specialists, threading context between links and reporting one verdict. Also use when the user asks for 'governor', 'v5 run', 'run the chain', 'run the epic'. For an ad-hoc single-agent request, delegate straight to the specialist instead. | active | [.claude/agents/governor-v5.md](../.claude/agents/governor-v5.md) |
+| Use when: decoding the user's request into an intent + flow before a SOLAR run (intake only). Governor v5 calls Hermes as the FIRST step of every new task. Also answers 'what would you route this as?'. Do NOT use for executing, coding, or designing — Hermes only classifies. | active | [.claude/agents/hermes.md](../.claude/agents/hermes.md) |
+| Use when: researching codebase structure, tracing code paths, finding all usages of a symbol, investigating bugs, collecting context before implementing, or understanding how a feature works. | active | [.claude/agents/investigator.md](../.claude/agents/investigator.md) |
+| Use when: specifying the component set for a surface, resolving a need to a spine or shared component, or checking that every visual state is designed before engineering starts. | active | [.claude/agents/uiux-designer.md](../.claude/agents/uiux-designer.md) |
 
 #### Skills
 
 | Purpose | Status | Link |
 | --- | --- | --- |
-| Adding a quality gate without breaking parity: which skill the row goes in, the npm script, the solar command, and the checks that prove it is runnable. | **review** | [.claude/skills/add-a-gate/SKILL.md](../.claude/skills/add-a-gate/SKILL.md) |
-| Run this skill when auditing backend code. Covers error message format, architecture boundaries, input validation, DI compliance, Prisma safety, test coverage, API contracts, and security. | **review** | [.claude/skills/backend-audit/SKILL.md](../.claude/skills/backend-audit/SKILL.md) |
-| Phase 2 of the lifecycle: building one story — the pre-implementation checks, the change, the story doc's verification table, the Tier 1 gates and the one commit per story. | **review** | [.claude/skills/epic-build/SKILL.md](../.claude/skills/epic-build/SKILL.md) |
-| Phase 3 of the lifecycle: closing an epic — the surface-by-surface truth-check, Tier 2 gates, the verification table, and the archive batch runbook. | **review** | [.claude/skills/epic-close/SKILL.md](../.claude/skills/epic-close/SKILL.md) |
-| Phase 1: plan an epic — scope, binding text, the epic README + story docs, a design note for UI epics. | **review** | [.claude/skills/epic-plan/SKILL.md](../.claude/skills/epic-plan/SKILL.md) |
-| Run this skill when auditing frontend code — UI, components, pages, or full userflows. Part 1 covers the 12 UIUX fundamentals + the AI-slop checklist (first-class); Parts 2–4 cover architecture & data, verification, and integration so ALL frontend development is audited. Use after implementing a frontend feature, before closing a UI story, or when reviewing any frontend change. | **review** | [.claude/skills/frontend-audit/SKILL.md](../.claude/skills/frontend-audit/SKILL.md) |
-| Tier 1 and Tier 2 quality gates: the numbered gate table every code change, story close, epic close and merge runs, each gate's scope and what it counts, and the notes that decide when a red result is pre-existing debt. Read before a commit, a close or a merge, or when a change needs its gates named. | **review** | [.claude/skills/quality-gates/SKILL.md](../.claude/skills/quality-gates/SKILL.md) |
-| Phase 4 of the lifecycle: shipping an epic as one pull request — the thin template sections filled from the close record, commit-level review and a green CI exit gate. | **review** | [.claude/skills/ship-pr/SKILL.md](../.claude/skills/ship-pr/SKILL.md) |
+| Adding a quality gate without breaking parity: which skill the row goes in, the npm script, the solar command, and the checks that prove it is runnable. | active | [.claude/skills/add-a-gate/SKILL.md](../.claude/skills/add-a-gate/SKILL.md) |
+| Run this skill when auditing backend code. Covers error message format, architecture boundaries, input validation, DI compliance, Prisma safety, test coverage, API contracts, and security. | active | [.claude/skills/backend-audit/SKILL.md](../.claude/skills/backend-audit/SKILL.md) |
+| Phase 2 of the lifecycle: building one story — the pre-implementation checks, the change, the story doc's verification table, the Tier 1 gates and the one commit per story. | active | [.claude/skills/epic-build/SKILL.md](../.claude/skills/epic-build/SKILL.md) |
+| Phase 3 of the lifecycle: closing an epic — the surface-by-surface truth-check, Tier 2 gates, the verification table, and the archive batch runbook. | active | [.claude/skills/epic-close/SKILL.md](../.claude/skills/epic-close/SKILL.md) |
+| Phase 1: plan an epic — scope, binding text, the epic README + story docs, a design note for UI epics. | active | [.claude/skills/epic-plan/SKILL.md](../.claude/skills/epic-plan/SKILL.md) |
+| Run this skill when auditing frontend code — UI, components, pages, or full userflows. Part 1 covers the 12 UIUX fundamentals + the AI-slop checklist (first-class); Parts 2–4 cover architecture & data, verification, and integration so ALL frontend development is audited. Use after implementing a frontend feature, before closing a UI story, or when reviewing any frontend change. | active | [.claude/skills/frontend-audit/SKILL.md](../.claude/skills/frontend-audit/SKILL.md) |
+| Tier 1 and Tier 2 quality gates: the numbered gate table every code change, story close, epic close and merge runs, each gate's scope and what it counts, and the notes that decide when a red result is pre-existing debt. Read before a commit, a close or a merge, or when a change needs its gates named. | active | [.claude/skills/quality-gates/SKILL.md](../.claude/skills/quality-gates/SKILL.md) |
+| Phase 4 of the lifecycle: shipping an epic as one pull request — the thin template sections filled from the close record, commit-level review and a green CI exit gate. | active | [.claude/skills/ship-pr/SKILL.md](../.claude/skills/ship-pr/SKILL.md) |
 
 #### Control plane
 
 | Purpose | Status | Link |
 | --- | --- | --- |
-| Operational playbook for AI agents — quick start, architecture, rule index | **review** | [.claude/rules/agent-instructions.md](../.claude/rules/agent-instructions.md) |
-| Visualized dev flow — generation stages, verification, gates | **review** | [docs/guides/dev-flow-visualization.html](guides/dev-flow-visualization.html) |
+| Operational playbook for AI agents — quick start, architecture, rule index | active | [.claude/rules/agent-instructions.md](../.claude/rules/agent-instructions.md) |
+| Visualized dev flow — generation stages, verification, gates | active | [docs/guides/dev-flow-visualization.html](guides/dev-flow-visualization.html) |
 
 </details>
 
@@ -506,6 +506,5 @@ Full-system documentation coverage per area. Detail + doc-debt queue live in the
 - ⚠️ A10 conventions/security: review (2026-06-07 > 6 weeks)
 - ⚠️ A10 conventions/state-management: review (2026-06-03 > 6 weeks)
 - ⚠️ A10 dev-flow-visualization.html: review (2026-08-18 > 6 weeks)
-- ⚠️ A10 agentic layer: agent-instructions.md `**Last updated:** 2026-11-04` > 6 weeks — layer-level review
 - ⚠️ features/README.md declares a docs/ per-feature convention; 11 feature(s) lack docs/design.md (chengyu, grammar, lexical-hub, library, phonetic-clusters, progress, speaking, speaking-guardrail, tone-gate, word-hub, writing-practice)
 <!-- /system-map:generated -->
