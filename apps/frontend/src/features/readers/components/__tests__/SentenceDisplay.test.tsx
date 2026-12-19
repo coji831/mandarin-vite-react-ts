@@ -17,6 +17,7 @@ import { useAudioStore } from "shared/store";
 import { useReadingStore } from "../../stores";
 import type { SentenceData } from "../SentenceDisplay";
 import type { ReaderMode } from "../../types/api";
+import sentenceCss from "../SentenceDisplay.css?raw";
 
 const SAMPLE_SENTENCE: SentenceData = {
   index: 0,
@@ -293,6 +294,41 @@ describe("SentenceDisplay render modes (Story 39-4)", () => {
     render(
       <SentenceDisplay sentence={MODE_SENTENCE} onPopoverOpen={vi.fn()} mode="rolling_preview" />,
     );
-    expect(setItem).not.toHaveBeenCalled();
+    // Only the coachmark slice is persisted (Story 39-5); the toggle never reaches storage.
+    for (const [key, value] of setItem.mock.calls) {
+      expect(key).toBe("pinyinpal.reader.coachmark");
+      expect(String(value)).not.toContain("pinyinVisible");
+    }
+  });
+});
+
+describe("single-hanzi tap target (UI-FIX-05, Story 39-5)", () => {
+  const SINGLE_TOKENS: SentenceData = {
+    index: 0,
+    text: "好喜欢",
+    words: [
+      { glyph: "好", isKnown: false },
+      { glyph: "喜欢", isKnown: false },
+    ],
+  };
+
+  it("marks only single-hanzi tokens with the tap-target class", () => {
+    render(<SentenceDisplay sentence={SINGLE_TOKENS} onPopoverOpen={vi.fn()} mode="clean_hanzi" />);
+
+    expect(screen.getByRole("button", { name: /好 — tap for word details/ })).toHaveClass(
+      "sentence-word--single",
+    );
+    expect(screen.getByRole("button", { name: /喜欢 — tap for word details/ })).not.toHaveClass(
+      "sentence-word--single",
+    );
+  });
+
+  it("sizes the single-hanzi hit area to var(--size-touch) on both axes with var(--space-xs) horizontal padding", () => {
+    const rule =
+      sentenceCss.match(/\.sentence-word\.sentence-word--single\s*\{([^}]*)\}/)?.[1] ?? "";
+
+    expect(rule).toMatch(/min-width:\s*var\(--size-touch\)/);
+    expect(rule).toMatch(/min-height:\s*var\(--size-touch\)/);
+    expect(rule).toMatch(/padding-inline:\s*var\(--space-xs\)/);
   });
 });

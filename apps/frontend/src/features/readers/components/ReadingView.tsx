@@ -38,6 +38,7 @@ import { Button, ErrorScreen } from "shared/components";
 import { useReadingStore } from "../stores";
 import { useAutoSaveProgress } from "../hooks";
 import { AudioControlBar } from "./AudioControlBar";
+import { ReaderCoachmark } from "./ReaderCoachmark";
 import type { SentenceData } from "./SentenceDisplay";
 import type { PlaybackSpeed } from "../constants/audio";
 import { showsPinyinTranscript } from "../constants/readerMode";
@@ -301,7 +302,11 @@ export function ReadingView({
         {passage.sentences.length === 0 ? (
           <Empty title="This passage has no sentences yet" />
         ) : (
-          children
+          <>
+            {/* First-visit coachmark (Story 39-5): inline above the first sentence. */}
+            <ReaderCoachmark />
+            {children}
+          </>
         )}
 
         {/* Completion — the CTA is the accomplishment, then the way on. */}

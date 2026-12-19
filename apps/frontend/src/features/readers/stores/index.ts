@@ -5,5 +5,5 @@
  * Phase D1: The readers audioStore was migrated to the shared presentational
  *   store (`shared/store/audioStore.ts`) — no audio store here anymore.
  */
-export { useReadingStore } from "./readingStore";
+export { useReadingStore, COACHMARK_STORAGE_KEY } from "./readingStore";
 export type { ReadersMode } from "./readingStore";
