@@ -38,6 +38,6 @@ Integration tests over a generated learner.
 
 ## Status
 
-- Commits: —
+- Commits: 2d6a50d3
 - Landed: `apps/backend/tests/fast-casual-band-week.test.ts` (week band test, track-switch test via `LearnerTrackService.setTrack`; in-memory persistence, no DB).
 - Not done / limitations: no composer defect found; the DB-backed `learner-track` integration stays opt-in.

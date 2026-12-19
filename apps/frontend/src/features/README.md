@@ -1,7 +1,7 @@
 ---
 purpose: Feature docs index — per-feature design docs (8 of 18 features documented)
 status: active
-last-verified: 2026-12-17
+last-verified: 2026-12-19
 type: area-index
 ---
 
@@ -28,26 +28,27 @@ feature-name/
 
 ## Available Features
 
-| Feature               | Description                                                                                                                                                   | README                             |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
-| **auth**              | JWT-based authentication with login, register, and token refresh                                                                                              | [`auth/README.md`](auth/README.md) |
-| **character-hub**     | Slide-up overlay panel showing character/word details, radical decomposition, mnemonics                                                                       | —                                  |
-| **foundations**       | Phase 1 learning: pinyin, tones, strokes, animations                                                                                                          | —                                  |
-| **grammar**           | Searchable grammar pattern reference — HSK/phase filters, LexicalHub GrammarHub                                                                               | —                                  |
-| **chengyu**           | Searchable idiom (成语) reference — search/theme/era filters, related idioms, ChengyuHub                                                                      | —                                  |
-| **quiz**              | Phase-gated assessment via Strategy pattern with multiple quiz modes                                                                                          | —                                  |
-| **radicals**          | Radical browser, detail cards, radical trees, character decomposition                                                                                         | —                                  |
-| **review**            | SRS flip-card practice with SM-2 scheduling, multiple content types                                                                                           | —                                  |
-| **dashboard**         | Learning statistics and activity overview                                                                                                                     | —                                  |
-| **lexical-hub**       | Entity detail hub — modal overlay hosting entity-specific detail panels                                                                                       | —                                  |
-| **phonetic-clusters** | DB-driven phonetic family browsing with HSK filtering                                                                                                         | —                                  |
-| **readers**           | Graded readers — passage browsing/reading, sessions, bookmarks, in-text word lookup                                                                           | —                                  |
-| **word-hub**          | Word detail panel — pinyin, definitions, HSK, character chips, measure words                                                                                  | —                                  |
-| **goal-router**       | Goal-based track router wizard at `/learn/goal-router` — four steps, shared decision matrix, guest local storage + sign-in handoff                            | —                                  |
-| **library**           | Library page content source and item→hub contract                                                                                                             | —                                  |
-| **progress**          | Progress page data (`useProgressSummary`) and its summary card                                                                                                | —                                  |
-| **tone-gate**         | Gate wizard at `/learn/tone-gate` — reference steps, 20 tone-pair drills, resumable progress, `PitchRecorder` provider slot, retry guidance                   | —                                  |
-| **speaking**          | A1 shadowing + A2 read-aloud speaking practice at `/learn/speaking` (`?format=shadowing\|read-aloud`) — prompts, `PitchRecorder`, score feedback, guest quota | —                                  |
+| Feature               | Description                                                                                                                                                           | README                             |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| **auth**              | JWT-based authentication with login, register, and token refresh                                                                                                      | [`auth/README.md`](auth/README.md) |
+| **character-hub**     | Slide-up overlay panel showing character/word details, radical decomposition, mnemonics                                                                               | —                                  |
+| **foundations**       | Phase 1 learning: pinyin, tones, strokes, animations                                                                                                                  | —                                  |
+| **grammar**           | Searchable grammar pattern reference — HSK/phase filters, LexicalHub GrammarHub                                                                                       | —                                  |
+| **chengyu**           | Searchable idiom (成语) reference — search/theme/era filters, related idioms, ChengyuHub                                                                              | —                                  |
+| **quiz**              | Phase-gated assessment via Strategy pattern with multiple quiz modes                                                                                                  | —                                  |
+| **radicals**          | Radical browser, detail cards, radical trees, character decomposition                                                                                                 | —                                  |
+| **review**            | SRS flip-card practice with SM-2 scheduling, multiple content types                                                                                                   | —                                  |
+| **dashboard**         | Learning statistics and activity overview                                                                                                                             | —                                  |
+| **lexical-hub**       | Entity detail hub — modal overlay hosting entity-specific detail panels                                                                                               | —                                  |
+| **phonetic-clusters** | DB-driven phonetic family browsing with HSK filtering                                                                                                                 | —                                  |
+| **readers**           | Graded readers — passage browsing/reading, sessions, bookmarks, in-text word lookup                                                                                   | —                                  |
+| **word-hub**          | Word detail panel — pinyin, definitions, HSK, character chips, measure words                                                                                          | —                                  |
+| **goal-router**       | Goal-based track router wizard at `/learn/goal-router` — four steps, shared decision matrix, guest local storage + sign-in handoff                                    | —                                  |
+| **library**           | Library page content source and item→hub contract                                                                                                                     | —                                  |
+| **progress**          | Progress page data (`useProgressSummary`) and its summary card                                                                                                        | —                                  |
+| **tone-gate**         | Gate wizard at `/learn/tone-gate` — reference steps, 20 tone-pair drills, resumable progress, `PitchRecorder` provider slot, retry guidance                           | —                                  |
+| **audio-first**       | Fast Casual audio-first session cue — `AudioWindowCue` (replay + 5 s answer-window chip), `useResponseWindow`, `useAudioFirstTrack`, offline/audio-failure state view | —                                  |
+| **speaking**          | A1 shadowing + A2 read-aloud speaking practice at `/learn/speaking` (`?format=shadowing\|read-aloud`) — prompts, `PitchRecorder`, score feedback, guest quota         | —                                  |
 
 ## Documentation
 

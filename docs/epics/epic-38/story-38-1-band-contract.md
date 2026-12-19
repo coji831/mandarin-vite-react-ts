@@ -36,5 +36,5 @@ Contract-first: no service logic lands here.
 
 ## Status
 
-- Commits: —
+- Commits: 0edbf466
 - Not done / limitations: none

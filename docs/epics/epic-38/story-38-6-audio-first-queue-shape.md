@@ -40,6 +40,6 @@ Promotes the 28-6 AC4 report-only verdict on Top-200 audio.
 
 ## Status
 
-- Commits: —
+- Commits: 0f9af11b
 - Landed: fast_casual listening-band items carry `responseWindowMs = 5000` and `replayAllowed = true` (reading and standard_hsk items leave both absent); the Top-200 check asserts 200/200 words resolve through `AudioService.getTtsUrl` (the `POST /v1/tts` path) with stubbed GCS, TTS and Redis; the live-synthesis probe is the opt-in `apps/backend/scripts/verify/probe-top200-tts.ts`.
 - Not done / limitations: the live probe is owner-run and was not executed; no pre-generated two-speed audio (not v1).
