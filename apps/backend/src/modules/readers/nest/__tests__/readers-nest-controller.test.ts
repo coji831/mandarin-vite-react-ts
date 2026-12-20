@@ -31,6 +31,8 @@ import {
   UnauthorizedException,
 } from "@nestjs/common";
 import { ReadersNestController } from "../readers-nest.controller.js";
+import { ActivityService } from "../../../activity/services/ActivityService.js";
+import type { ActivityEventRepository } from "../../../activity/repositories/ActivityEventRepository.js";
 import {
   PassageNotFoundError,
   RateLimitExceededError,
@@ -198,14 +200,19 @@ describe("ReadersNestController", () => {
       expect(mockActivity.record).not.toHaveBeenCalled();
     });
 
-    it("a failed event write does not break the reveal: it still resolves (best-effort)", async () => {
-      mockActivity.record.mockImplementation(() => {
-        throw new Error("activity writer unavailable");
-      });
+    it("a failed event write does not break the reveal: it still resolves 204 (best-effort)", async () => {
+      // Real ActivityService over a repository whose insert rejects: record() must
+      // absorb the persistence failure, so the reveal still answers 204.
+      const insert = vi.fn().mockRejectedValue(new Error("activity writer unavailable"));
+      const realActivity = new ActivityService({ insert } as unknown as ActivityEventRepository);
+      const resilientController = new ReadersNestController(mockService, realActivity);
 
       await expect(
-        controller.recordReveal({ surface: "reader" }, revealReq()),
+        resilientController.recordReveal({ surface: "reader" }, revealReq()),
       ).resolves.toBeUndefined();
+
+      await realActivity.drain();
+      expect(insert).toHaveBeenCalledTimes(1);
     });
   });
 

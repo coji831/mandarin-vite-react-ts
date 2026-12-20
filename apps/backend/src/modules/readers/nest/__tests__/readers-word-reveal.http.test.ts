@@ -27,6 +27,7 @@ process.env.JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET ?? "test-jwt-ref
 const { ReadersNestController } = await import("../readers-nest.controller.js");
 const { ReadersService } = await import("../../services/ReadersService.js");
 const { ActivityService } = await import("../../../activity/index.js");
+import type { ActivityEventRepository } from "../../../activity/repositories/ActivityEventRepository.js";
 const { RequireAuthGuard } = await import("../../../../nest/guards/require-auth.guard.js");
 const { AppExceptionFilter } = await import("../../../../nest/exception.filter.js");
 const { JwtService } = await import("../../../../shared/infrastructure/security/JwtService.js");
@@ -142,16 +143,34 @@ describe("POST /v1/readers/words/:wordId/reveal (Epic 40 / Story 40-4)", () => {
   });
 
   it("a failing event writer does not break the reveal: the learner still gets 204", async () => {
-    record.mockImplementation(() => {
-      throw new Error("activity writer unavailable");
-    });
+    // Real ActivityService over a repository whose insert rejects: record() absorbs
+    // the persistence failure, so the HTTP reveal still answers 204.
+    const insert = vi.fn().mockRejectedValue(new Error("activity writer unavailable"));
+    const realActivity = new ActivityService({ insert } as unknown as ActivityEventRepository);
+    const moduleRef = await Test.createTestingModule({
+      controllers: [ReadersNestController],
+      providers: [
+        { provide: ReadersService, useValue: { assertWordExists } },
+        { provide: ActivityService, useValue: realActivity },
+        { provide: JwtService, useValue: jwtService },
+        RequireAuthGuard,
+      ],
+    }).compile();
+    const failingApp = moduleRef.createNestApplication();
+    failingApp.useGlobalFilters(new AppExceptionFilter());
+    await failingApp.init();
 
-    const res = await request(server)
-      .post(revealPath)
-      .set("Authorization", authHeader)
-      .send({ surface: "reader" });
+    try {
+      const res = await request(failingApp.getHttpServer() as Server)
+        .post(revealPath)
+        .set("Authorization", authHeader)
+        .send({ surface: "reader" });
 
-    expect(res.status).toBe(204);
-    expect(record).toHaveBeenCalledTimes(1);
+      expect(res.status).toBe(204);
+      await realActivity.drain();
+      expect(insert).toHaveBeenCalledTimes(1);
+    } finally {
+      await failingApp.close();
+    }
   });
 });

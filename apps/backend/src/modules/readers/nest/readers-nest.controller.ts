@@ -443,8 +443,8 @@ export class ReadersNestController {
    * Story 40-4). Body: `{ surface }` only; `itemId` is the tapped word id from the path.
    * requireAuth: the event is keyed to a learner, so a guest is rejected 401 by the guard.
    * An unknown word id answers 404 NOT_FOUND and logs nothing (Story 40-4 fix).
-   * The write goes only through `ActivityService.record`. It is best-effort: a failure
-   * to record is logged and the reveal still answers 204, so the reader never sees it.
+   * The write goes only through `ActivityService.record`. It is best-effort: `record`
+   * never throws and logs a failed persistence, so the reveal still answers 204.
    * `@HttpCode(204)` because the reveal returns nothing to the reader.
    */
   @Post("words/:wordId/reveal")
@@ -509,14 +509,12 @@ export class ReadersNestController {
       });
     }
 
-    try {
-      this.activityService.record(userId, {
-        type: "pinyin_reveal_logged",
-        payload: { surface: surface.trim(), itemId: wordId },
-      });
-    } catch (err) {
-      logger.error("Failed to record reveal event", err);
-    }
+    // `record` never throws: it is synchronous fire-and-forget and logs its own
+    // persistence failures, so the reveal still answers 204 when the write fails.
+    this.activityService.record(userId, {
+      type: "pinyin_reveal_logged",
+      payload: { surface: surface.trim(), itemId: wordId },
+    });
   }
 
   /**
