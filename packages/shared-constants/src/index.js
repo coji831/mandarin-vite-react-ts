@@ -52,6 +52,7 @@ export const ROUTE_PATTERNS = {
   goalRouterPreview: "/v1/goal-router/preview",
   bridgeConfirm: "/v1/bridge/confirm",
   bridgeCarryover: "/v1/bridge/carryover",
+  bridgeQueue: "/v1/bridge/queue",
   bridgeItemComplete: "/v1/bridge/items/:bridge_item_id/complete",
   studyHandwritingRate: "/v1/study/handwriting/rate",
   studyTypingVerify: "/v1/study/typing/verify",

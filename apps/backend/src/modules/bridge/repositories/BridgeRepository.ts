@@ -33,6 +33,12 @@ export interface BridgeTransitionWrite {
 /** A `BridgeQueueItem` row as the complete route reads and returns it. */
 export type BridgeQueueItemRow = BridgeQueueItem;
 
+/** The learner's latest transition: its stored daily cap and the queue rows it owns. */
+export interface LatestBridgeTransition {
+  readonly dailyBridgeCap: number;
+  readonly items: readonly BridgeQueueItemRow[];
+}
+
 /** A stored transition with the number of queue rows it owns. */
 export interface StoredBridgeTransition {
   readonly transition: PathTransitionEvent;
@@ -104,6 +110,25 @@ export class BridgeRepository {
         })),
       })),
     };
+  }
+
+  /**
+   * The learner's most recent transition with its queue items, or `null` when the learner has no
+   * transition. Read-only; the items are ordered by day offset, then id, so the list is stable.
+   */
+  async findLatestTransitionWithItems(userId: string): Promise<LatestBridgeTransition | null> {
+    const row = await prisma.pathTransitionEvent.findFirst({
+      where: { user_id: userId },
+      orderBy: [{ triggered_at: "desc" }, { transition_id: "desc" }],
+      include: {
+        bridge_queue_items: {
+          where: { user_id: userId },
+          orderBy: [{ scheduled_day_offset: "asc" }, { bridge_item_id: "asc" }],
+        },
+      },
+    });
+    if (row === null) return null;
+    return { dailyBridgeCap: row.daily_bridge_cap, items: row.bridge_queue_items };
   }
 
   /** One bridge queue item owned by the learner, or `null` (another learner's id is not found). */

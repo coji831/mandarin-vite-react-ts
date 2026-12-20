@@ -244,6 +244,15 @@ const OPTIONAL_AUTH_ROUTES: OptionalAuthRouteRow[] = [
       "guest: none (the controller returns before BridgeCarryoverService). Signed-in: BridgeCarryoverService.read → BridgeRepository.listLearnerRows (srsCardState, the caller's rows only) + loadCatalog; computeCarryover (pure); no transaction, no write",
   },
   {
+    verb: "GET",
+    path: "/v1/bridge/queue",
+    handler: "src/modules/bridge/nest/bridge-nest.controller.ts#queue",
+    guestBehaviour:
+      "`{ queue: null }` (200) with no read and no service call when `req.userId === undefined`; read-only, never writes or changes the track (Epic 41 / 41-8 prerequisite)",
+    reaches:
+      "guest: none (the controller returns before BridgeQueueService). Signed-in: BridgeQueueService.read → BridgeRepository.findLatestTransitionWithItems (path_transition_events and bridge_queue_items, the caller's rows only); no srsCardState read, no transaction, no write",
+  },
+  {
     verb: "POST",
     path: "/v1/bridge/confirm",
     handler: "src/modules/bridge/nest/bridge-nest.controller.ts#confirm",
