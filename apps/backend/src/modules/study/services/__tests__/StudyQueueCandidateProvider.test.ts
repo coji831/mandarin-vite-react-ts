@@ -345,6 +345,37 @@ describe("StudyQueueCandidateProvider (Epic 35 / Story 35-5, 35-6, 35-7)", () =>
     expect(w2.some((candidate) => candidate.kind === "word_production")).toBe(true);
   });
 
+  it("carryover keeps the audio_spoken row unchanged (41-6), so a mastered row carried from the bridge is suppressed from audio_intro (PS-02, AC11)", async () => {
+    // Carried row: the same audio_spoken SRS shape the bridge hands over, mastered
+    // under the shared isMastered predicate (no new rule introduced here).
+    repository.findLearnerSrsRows.mockResolvedValue([
+      {
+        itemType: "word",
+        itemId: "w_1",
+        skillDimension: "audio_spoken",
+        studyCount: 4,
+        stabilityDays: 21,
+        productionSuccessCount: 3,
+        productionSessionCount: 2,
+      },
+    ]);
+
+    const pools = await provider.loadCandidates(CONTEXT);
+
+    // Assertion (b): the mastered carried word has no audio_intro candidate.
+    const carriedAudioIntro = pools.listening_speaking.filter(
+      (candidate) => candidate.itemId === "w_1" && candidate.kind === "audio_intro",
+    );
+    expect(carriedAudioIntro).toHaveLength(0);
+
+    // Assertion (c): control case. An unmastered audio_spoken word for the same
+    // learner still yields audio_intro, so the suppression cannot pass vacuously.
+    const controlAudioIntro = pools.listening_speaking.filter(
+      (candidate) => candidate.itemId === "w_2" && candidate.kind === "audio_intro",
+    );
+    expect(controlAudioIntro).toHaveLength(1);
+  });
+
   it("treats non-mastered and non-audio_spoken rows as not mastered (PS-02, AC10)", async () => {
     repository.findLearnerSrsRows.mockResolvedValue([
       {
