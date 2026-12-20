@@ -33,3 +33,36 @@ export interface CarryoverResponse {
  * - `error`: state could not be reconciled; the learner falls back to manual placement.
  */
 export type CarryoverStatus = "loading" | "ready" | "guest" | "error";
+
+/** Transition DTO returned by `POST /v1/bridge/confirm` (Story 41-4 `BridgeTransitionDto`). */
+export interface BridgeTransition {
+  transitionId: string;
+  fromTrack: string;
+  toTrack: string;
+  targetHskLevel: number;
+  carriedAudioCount: number;
+  carriedRecognitionCount: number;
+  dailyBridgeCap: number;
+  queueItemCount: number;
+  confirmedAt: string | null;
+}
+
+/** Response body of `POST /v1/bridge/confirm`. `transition: null` is a guest (no write). */
+export interface ConfirmResponse {
+  transition: BridgeTransition | null;
+  /** True when the Idempotency-Key matched an existing transition; nothing was written. */
+  replayed: boolean;
+}
+
+/** The wizard's four steps, in order. */
+export type TransitionStep = 1 | 2 | 3 | 4;
+
+/**
+ * Confirm request state.
+ * - `idle`: not yet sent.
+ * - `submitting`: POST in flight.
+ * - `pending`: the POST failed; the confirm is NOT sent again automatically. The learner retries
+ *   manually, and the retry reuses the stored Idempotency-Key.
+ * - `confirmed`: the transition exists (created or replayed).
+ */
+export type ConfirmStatus = "idle" | "submitting" | "pending" | "confirmed";

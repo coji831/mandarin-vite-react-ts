@@ -47,3 +47,68 @@ export const MANUAL_PLACEMENT_ACTION = "Set my level manually";
 /** Reason shown when the carryover read fails. */
 export const CARRYOVER_ERROR_REASON =
   "We could not read your carried-over progress, so you will set your level manually instead.";
+
+/** Number of wizard steps (review carryover, residual by tier, confirm daily cap, result). */
+export const TRANSITION_STEP_COUNT = 4;
+
+/** Daily Bridge Cap (new bridge items per day); not learner-editable in v1. */
+export const DAILY_BRIDGE_CAP = 10;
+
+export const TRANSITION_DESCRIPTION =
+  "Review what carries over, see what is left by tier, then confirm the daily cap. Nothing you already speak is re-earned.";
+
+export const TRANSITION_SECTION_LABEL = "Transition wizard";
+
+export const TRANSITION_PROGRESS_LABEL = "Transition progress";
+
+/** Step headings in wizard order (index = step - 1). */
+export const TRANSITION_STEP_TITLES: readonly string[] = [
+  "Review carryover",
+  "Review residual by tier",
+  "Confirm daily cap",
+  "Result",
+];
+
+/** Step position in text, so the position is not conveyed by the bar alone. */
+export function transitionStepEyebrow(step: number): string {
+  return `Step ${step} of ${TRANSITION_STEP_COUNT}`;
+}
+
+/** Text announced in the live region on step change. */
+export function transitionStepAnnouncement(step: number): string {
+  return `${transitionStepEyebrow(step)}: ${TRANSITION_STEP_TITLES[step - 1]}`;
+}
+
+export const TIER_2_UNLOCK_BADGE = "Unlocks after Tier 1 Recognition";
+
+export const DAILY_BRIDGE_CAP_LABEL = "Daily Bridge Cap";
+
+/** README copy for the Daily Bridge Cap tooltip (epic-41 design note). */
+export const DAILY_BRIDGE_CAP_TOOLTIP =
+  "Daily Bridge Cap: new bridge items are added at 10 per day, alongside your spoken reviews.";
+
+export const DAILY_CAP_STATEMENT_PREFIX = "New bridge items are added at";
+
+export const CONFIRM_ACTION_LABEL = "Confirm switch";
+
+export const RETRY_CONFIRM_LABEL = "Try confirming again";
+
+export const CONTINUE_LABEL = "Continue";
+
+export const BACK_LABEL = "Back";
+
+export const CONFIRM_PENDING_TITLE = "Your switch is not confirmed yet";
+
+/** Stated when the confirm POST fails; the learner decides when to retry. */
+export const CONFIRM_PENDING_REASON =
+  "We could not reach the server to confirm your switch. Nothing has changed yet. Retry when you are back online.";
+
+export const CONFIRM_RESULT_TITLE = "You are on the Standard HSK track";
+
+export const REPLAYED_NOTE = "This switch was already confirmed earlier, so nothing new was added.";
+
+export const TRANSITION_LOADING_LABEL = "Loading your carried-over progress";
+
+export const RESIDUAL_EMPTY_TITLE = "Nothing left to learn in these tiers";
+
+export const RESIDUAL_EMPTY_DESCRIPTION = "Every tier is clear for this switch.";

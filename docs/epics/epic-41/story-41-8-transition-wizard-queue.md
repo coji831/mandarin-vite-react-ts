@@ -1,13 +1,13 @@
 ---
 purpose: "Story 41-8 — Transition wizard and gap queue (frontend, wizard and list archetypes)"
-status: planned
+status: completed
 last-verified: 2026-12-20
 type: story
 ---
 
 # Story 41-8: Transition wizard and gap queue
 
-**Status:** planned
+**Status:** completed
 
 ## Requirement
 
@@ -31,11 +31,25 @@ Transition flow: wizard archetype, 720 px, focus (page-archetypes.md section 13)
 
 ## Verification
 
-| Command                                                          | Result |
-| ---------------------------------------------------------------- | ------ |
-| `npm run test --workspace=@mandarin/frontend` (wizard and queue) | —      |
+| Command                                                                 | Result                                                      |
+| ----------------------------------------------------------------------- | ----------------------------------------------------------- |
+| `npm run build --workspace=@mandarin/frontend` (tsc -b + vite build)    | pass                                                        |
+| `npm run test --workspace=@mandarin/frontend` (bridge wizard and queue) | pass: 5 files, 29 tests (service, hook, reducer, component) |
+| `npm run test:full --workspace=@mandarin/frontend`                      | pass: 249 files, 1944 tests                                 |
+| `npm run format:check`                                                  | pass                                                        |
+| `npm run lint`                                                          | 0 errors (warnings pre-existing, none in bridge files)      |
+| `npm run lint:css --workspace=@mandarin/frontend`                       | 0 errors (warnings pre-existing)                            |
+| `npm run typecheck --workspace=@mandarin/backend`                       | pass                                                        |
+| `npm run design-audit:foundation`                                       | PASS, 0 page-anatomy, 0 mode/chrome findings                |
+| `npm run check:page-inventory`                                          | PASS (26 entries)                                           |
+| `npm run check:module-boundaries`, `npm run check:registry-stories`     | PASS                                                        |
+| `npm run check:closure`                                                 | 0 dangling custom properties                                |
+
+Tooltip import: `Tooltip` resolves from the installed `@coji831/spine-react@0.10.0` (exported from `dist/index.d.ts`). Recorded at build time, as the rule asks.
 
 ## Status
 
-- Commits: none yet.
-- Not done / limitations: Tooltip export to be confirmed at build.
+- Commits: one commit on `epic-41-path-switch-bridge` (`feat(epic-41): add transition wizard and gap queue`).
+- Landed: `/learn/bridge/transition` route (`paths.ts`, `LearnRoutes.tsx`, `pageChrome.ts` focus mode, `.github/page-inventory.json` wizard entry); `useBridgeTransition` hook (step machine plus Idempotency-Key kept across retries, never auto-retried); `confirmBridgeTransition` service; `TransitionWizard` with four steps, Progress and "Step N of 4", live region, focus on step change, Tier 2 unlock badge, Daily Bridge Cap tooltip, pending and result states; guest renders null.
+- Deviations: (1) the gap queue is step 2 of the wizard, not a separate 1200 px list page, because no item-list read route exists (the carryover read returns per-tier counts only); (2) the 41-7 `CarryoverSummary` is not mounted, since it wraps its own PageShell and nesting would break the anatomy law; step 1 reuses its data and copy; (3) complete (`POST items/:id/complete`) is not wired in the UI, since no item ids reach the client; (4) `RadioGroup` and `Input` are not used, since the cap is not learner-editable; (5) `packages/shared-constants/src/index.d.ts` gained `bridgeConfirm` and `bridgeItemComplete` typings (the runtime constants already existed) so the frontend type-checks.
+- Not done: focus lands on the sr-only step anchor (the PageHeader has no ref API), not the heading element itself; no Storybook story was added for the wizard.

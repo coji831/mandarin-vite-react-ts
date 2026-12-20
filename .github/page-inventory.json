@@ -319,6 +319,23 @@
       "status": "conforms"
     },
     {
+      "route": "/learn/bridge/transition",
+      "component": "BridgeTransitionPage",
+      "archetype": "wizard",
+      "mode": "focus",
+      "chrome": {
+        "rail": "collapsed",
+        "topbar": "recessed"
+      },
+      "anatomy": {
+        "shell": "PageShell",
+        "measure": "wizard",
+        "gutter": "default",
+        "header": "PageHeader"
+      },
+      "status": "conforms"
+    },
+    {
       "route": "/learn/tone-gate",
       "component": "ToneGatePage",
       "archetype": "wizard",
