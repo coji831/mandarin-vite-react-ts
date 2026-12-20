@@ -169,8 +169,8 @@ function untickedACs(text) {
 // Epic-level close truth (H1/H2): an unticked epic AC means the epic is `completed-with-gaps`,
 // not `completed`; gates 11 and 12 need a recorded PASS row in the close record, not a skipped one.
 const CLOSE_GATE_ROWS = [
-  { gate: "11", name: /frontend audit/i },
-  { gate: "12", name: /backend audit/i },
+  { gate: "11", name: /frontend[ -]audit/i },
+  { gate: "12", name: /backend[ -]audit/i },
 ];
 
 function closeGateFindings(text) {
