@@ -391,6 +391,14 @@ if (alwaysOver)
   problems.push(
     `always-on ${num(alwaysOn)} B over cap ${num(alwaysCap)} (by ${num(alwaysOn - alwaysCap)})`,
   );
+// The governor is an agent prompt, not a skill, so it carries its own pair here: a ceiling that fails
+// and an ideal that reports. Without it the prompt can grow past its budget with no gate noticing.
+{
+  const gov = size(".claude/agents/governor-v5.md");
+  if (profile.governor_cap_bytes != null && gov > profile.governor_cap_bytes)
+    problems.push(`governor-v5.md ${num(gov)} B over cap ${num(profile.governor_cap_bytes)}`);
+  noteDebt("governor-v5.md", gov, profile.governor_ideal_bytes);
+}
 for (const p of overPaths) problems.push(`${p.path} ${num(p.total)} B over cap ${num(p.cap)}`);
 for (const r of overFiles)
   problems.push(`${r.name} ${num(r.bytes)} B over the per-file cap ${num(fileCap)}`);

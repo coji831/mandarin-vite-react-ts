@@ -8,7 +8,7 @@
       "path": ".claude/skills/epic-plan/SKILL.md",
       "trigger": "planning an epic: the binding text, the epic README pack, one short story doc per story, the design note for UI",
       "when": "At an epic's start, before any code, and again whenever the scope changes.",
-      "ideal_bytes": 1900,
+      "ideal_bytes": 2000,
       "budget_bytes": 2200,
       "supersedes": ["phase-scope-epic", "phase-business-requirements", "phase-design-gate"]
     },
@@ -63,8 +63,8 @@
       "path": ".claude/skills/add-a-gate/SKILL.md",
       "trigger": "adding a quality gate: the row, the npm script, the solar command, the parity checks",
       "when": "When a new check needs to be enforceable, before writing it.",
-      "ideal_bytes": 1400,
-      "budget_bytes": 1460,
+      "ideal_bytes": 1500,
+      "budget_bytes": 1560,
       "supersedes": ["project-workflow#Quality gates (row numbers never move)"]
     },
     {

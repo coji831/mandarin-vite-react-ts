@@ -35,5 +35,7 @@
       "path": "docs/guides/design/page-archetypes.md",
       "why": "a docs edit"
     }
-  ]
+  ],
+  "governor_cap_bytes": 13500,
+  "governor_ideal_bytes": 13000
 }

@@ -22,8 +22,8 @@ from agreed components and is covered by the integration suite.
 
 - **Input:** the component brief (which components, which page `archetype`, provenance), the epic ACs,
   `DESIGN.md`, `.github/component-registry.json`.
-- **Output:** a component set that exists, each with its state list, handed over as a file or a PR
-  comment. Not a conversation, and not a rendered page.
+- **Output:** a component set that exists, each with its state list, returned as text in your final
+  reply. The governor or docs-writer saves it to a file. Not a conversation, and not a rendered page.
 
 ## Procedure
 
