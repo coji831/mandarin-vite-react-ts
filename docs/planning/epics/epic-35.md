@@ -247,6 +247,15 @@ the non-subset rejection evidence and the mastery-seam contract test.
   503 `SCORER_UNAVAILABLE`, never a pass); production gate passability waits for M2 (the vendor
   scorer and the accepted Q11 validation-pass record, Story 31-1).
 
+## Incoming from Epic 41 (recorded 2026-12-20)
+
+- **PS-02 audio exclusion for bridge carried drills is deferred to this epic.** Epic 41 story 41-6
+  (AC11, un-ticked) could not wire the exclusion into the bridge module, which has no drill composer and
+  no item-list read route. The Standard-track suppression is applied by this epic's
+  `StudyQueueCandidateProvider` (`apps/backend/src/modules/study/services/StudyQueueCandidateProvider.ts`),
+  which already applies the `isMastered` suppression over `audio_spoken`. No change to this epic's locked
+  predicate or AC boxes is implied. Source: [story 41-6](../../epics/epic-41/story-41-6-srs-carry-maintenance.md).
+
 ## Amendments in force (BR)
 
 - **A28 — two preconditions** (`epics-25-49.md#2026-audit-amendments-po--designer-2026-10-26`), applied at
