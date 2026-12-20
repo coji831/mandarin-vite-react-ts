@@ -17,6 +17,7 @@
  */
 
 import { getStudiedSet, isMastered, type StudiedRow } from "@mandarin/shared-constants";
+import type { GapCatalog } from "./gapQueueBuilder.js";
 
 /** Bridge tiers, in the technical spec's order (matches `BridgeQueueItem.tier`). */
 export type BridgeTier =
@@ -95,4 +96,28 @@ export function computeCarryover(input: CarryoverInput): CarryoverSummary {
       tier_4_unseen_hsk: countUncredited(universe.tier_4_unseen_hsk, anyStudied),
     },
   };
+}
+
+/**
+ * Build the calculator input from a learner's SRS rows and the HSK 1-2 catalog. The confirm
+ * transaction and the carryover read share this, so the universe is defined in one place.
+ */
+export function buildCarryoverInput(
+  rows: readonly CarryoverRow[],
+  catalog: GapCatalog,
+): CarryoverInput {
+  const { hsk12Characters, hsk12Words, grammarPatterns } = catalog;
+  const universe: CarryoverUniverse = {
+    tier_1_recognition: new Set(hsk12Characters.map((c) => `character:${c.itemId}`)),
+    tier_2_handwriting: new Set(
+      hsk12Characters.filter((c) => c.isHskHandwritingSubset).map((c) => `character:${c.itemId}`),
+    ),
+    tier_3_grammar: new Set(grammarPatterns.map((p) => `grammar:${p.contentId}`)),
+    tier_4_unseen_hsk: new Set(hsk12Words.map((w) => `word:${w.itemId}`)),
+  };
+  const hsk12Keys = new Set([
+    ...hsk12Characters.map((c) => `character:${c.itemId}`),
+    ...hsk12Words.map((w) => `word:${w.itemId}`),
+  ]);
+  return { rows, hsk12Keys, universe };
 }

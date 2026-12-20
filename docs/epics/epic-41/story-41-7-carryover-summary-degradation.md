@@ -29,13 +29,24 @@ Reports archetype, 1200 px, browse. Renders before the HSK dashboard.
 - No page `max-width` or page CSS; page anatomy is `PageShell`, `PageHeader`, `PageStack`, `PageGrid`.
 - All eight states are designed: default, hover, focus-visible, active, disabled, loading, empty, error.
 
+## Prerequisite
+
+- Landed in `feat(epic-41): add carryover read route`: `GET /v1/bridge/carryover` (`bridgeCarryover` in
+  `ROUTE_PATTERNS`, `OptionalAuthGuard`), read-only over `BridgeRepository` via `BridgeCarryoverService`
+  and the pure `computeCarryover`. Returns `{ carryover: { carriedAudioCount, carriedRecognitionCount,
+residualByTier } }` for a registered learner and `{ carryover: null }` (200, no read) for a guest. It writes
+  nothing and does not change the track. Recorded as a deviation: the bridge module had no read route.
+- Optional-auth coverage: one row added to `OPTIONAL_AUTH_ROUTES` (required by the inventory guard); no
+  other allowlist row changed.
+
 ## Verification
 
-| Command                                                           | Result |
-| ----------------------------------------------------------------- | ------ |
-| `npm run test --workspace=@mandarin/frontend` (summary component) | —      |
+| Command                                                            | Result                                                                                                    |
+| ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
+| `npm run test --workspace=@mandarin/frontend` (summary component)  | —                                                                                                         |
+| `npx vitest run src/modules/bridge src/nest/guards` (apps/backend) | pass: 12 files, 101 tests (prerequisite: carryover controller contract, service, optional-auth inventory) |
 
 ## Status
 
-- Commits: none yet.
+- Commits: none yet for the frontend story; the prerequisite is the commit above.
 - Not done / limitations: none planned.

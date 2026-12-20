@@ -1,6 +1,6 @@
 /**
  * @file apps/backend/src/modules/bridge/nest/__tests__/bridge-nest.controller.test.ts
- * @description Epic 41 / Story 41-4: `POST /v1/bridge/confirm` controller contract. The service is
+ * @description Epic 41 / Story 41-4: `POST /v1/bridge/confirm` controller contract (and 41-7 carryover read). The service is
  *   mocked. Covers the Idempotency-Key boundary (400), the guest path (no write, no wall), the
  *   not-Fast-Casual conflict (409) and the unexpected-failure envelope (500).
  */
@@ -17,6 +17,7 @@ import {
   BridgeNotFastCasualError,
   type BridgeConfirmService,
 } from "../../services/BridgeConfirmService.js";
+import type { BridgeCarryoverService } from "../../services/BridgeCarryoverService.js";
 import {
   BridgeItemNotFoundError,
   BridgeTierLockedError,
@@ -44,6 +45,7 @@ describe("BridgeNestController (Epic 41 / Story 41-4)", () => {
     controller = new BridgeNestController(
       confirmService as unknown as BridgeConfirmService,
       itemCompleteService as unknown as BridgeItemCompleteService,
+      { read: vi.fn() } as unknown as BridgeCarryoverService,
     );
   });
 
@@ -121,6 +123,7 @@ describe("BridgeNestController.complete (Epic 41 / Story 41-5)", () => {
     controller = new BridgeNestController(
       confirmService as unknown as BridgeConfirmService,
       itemCompleteService as unknown as BridgeItemCompleteService,
+      { read: vi.fn() } as unknown as BridgeCarryoverService,
     );
   });
 
@@ -193,6 +196,86 @@ describe("BridgeNestController.complete (Epic 41 / Story 41-5)", () => {
     expect(error.getResponse()).toEqual({
       code: "UPDATE_FAILED",
       message: "Failed to complete bridge item",
+    });
+  });
+});
+
+describe("BridgeNestController.carryover (Epic 41 / Story 41-7 prerequisite)", () => {
+  let carryoverService: { read: ReturnType<typeof vi.fn> };
+  let controller: BridgeNestController;
+
+  beforeEach(() => {
+    carryoverService = { read: vi.fn() };
+    controller = new BridgeNestController(
+      { confirm: vi.fn() } as unknown as BridgeConfirmService,
+      { complete: vi.fn() } as unknown as BridgeItemCompleteService,
+      carryoverService as unknown as BridgeCarryoverService,
+    );
+  });
+
+  it("returns { carryover: null } for a guest with no read (not a 401 wall)", async () => {
+    const result = await controller.carryover(makeReq(undefined));
+
+    expect(result).toEqual({ carryover: null });
+    expect(carryoverService.read).not.toHaveBeenCalled();
+  });
+
+  it("returns the carryover summary for a signed-in learner", async () => {
+    const summary = {
+      carriedAudioCount: 4,
+      carriedRecognitionCount: 7,
+      residualByTier: {
+        tier_1_recognition: 10,
+        tier_2_handwriting: 5,
+        tier_3_grammar: 3,
+        tier_4_unseen_hsk: 20,
+      },
+    };
+    carryoverService.read.mockResolvedValue(summary);
+
+    const result = await controller.carryover(makeReq("user-1"));
+
+    expect(carryoverService.read).toHaveBeenCalledWith("user-1");
+    expect(result).toEqual({ carryover: summary });
+  });
+
+  it("returns zeros for an empty learner (no rows) without error", async () => {
+    carryoverService.read.mockResolvedValue({
+      carriedAudioCount: 0,
+      carriedRecognitionCount: 0,
+      residualByTier: {
+        tier_1_recognition: 0,
+        tier_2_handwriting: 0,
+        tier_3_grammar: 0,
+        tier_4_unseen_hsk: 0,
+      },
+    });
+
+    const result = await controller.carryover(makeReq("user-empty"));
+
+    expect(result).toEqual({
+      carryover: {
+        carriedAudioCount: 0,
+        carriedRecognitionCount: 0,
+        residualByTier: {
+          tier_1_recognition: 0,
+          tier_2_handwriting: 0,
+          tier_3_grammar: 0,
+          tier_4_unseen_hsk: 0,
+        },
+      },
+    });
+  });
+
+  it("maps an unexpected read failure to 500 LOAD_FAILED", async () => {
+    carryoverService.read.mockRejectedValue(new Error("db down"));
+
+    const error = await controller.carryover(makeReq("user-1")).catch((e) => e);
+
+    expect(error).toBeInstanceOf(InternalServerErrorException);
+    expect(error.getResponse()).toEqual({
+      code: "LOAD_FAILED",
+      message: "Failed to load bridge carryover",
     });
   });
 });
