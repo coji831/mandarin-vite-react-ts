@@ -32,6 +32,10 @@ import {
   FakeAssistantModelAdapter,
 } from "../services/assistant-model.adapter.js";
 import { TurnEventBuffer, createTurnEventBuffer } from "../services/turn-event-buffer.js";
+import {
+  ConversationMemoryStore,
+  createConversationMemoryStore,
+} from "../services/conversation-memory.store.js";
 import { redisClient } from "../../../shared/infrastructure/redis/RedisClient.js";
 import { ExplainCacheRepository } from "../repositories/ExplainCacheRepository.js";
 import { ExplainSubjectRepository } from "../repositories/ExplainSubjectRepository.js";
@@ -54,10 +58,17 @@ import type { AssistantFeedbackStore } from "../types/feedback.js";
     },
     { provide: AssistantModelAdapter, useFactory: () => new FakeAssistantModelAdapter() },
     {
+      provide: ConversationMemoryStore,
+      useFactory: () => createConversationMemoryStore(redisClient.getClient()),
+    },
+    {
       provide: AssistantTurnService,
-      useFactory: (buffer: TurnEventBuffer, model: AssistantModelAdapter) =>
-        new AssistantTurnService({ buffer, model }),
-      inject: [TurnEventBuffer, AssistantModelAdapter],
+      useFactory: (
+        buffer: TurnEventBuffer,
+        model: AssistantModelAdapter,
+        memory: ConversationMemoryStore,
+      ) => new AssistantTurnService({ buffer, model, memory }),
+      inject: [TurnEventBuffer, AssistantModelAdapter, ConversationMemoryStore],
     },
     { provide: WordContentRepository, useFactory: () => new WordContentRepository() },
     { provide: GrammarContentRepository, useFactory: () => new GrammarContentRepository() },

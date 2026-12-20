@@ -2,14 +2,19 @@
  * @file apps/backend/src/modules/assistant/nest/__tests__/assistant-turns.controller.test.ts
  * @description Controller tests for the assistant turn transport (Epic 43 / Story 43-01): body and
  *   turn-id validation, `Last-Event-ID` parsing, the POST response, the SSE event shapes and `id`
- *   lines, and the guard and route metadata. The turn service is a typed fake.
+ *   lines, the guard and route metadata, and the owner read from the request for session memory (43-02).
+ *   The turn service is a typed fake.
  */
 import { describe, it, expect } from "vitest";
 import { BadRequestException, InternalServerErrorException } from "@nestjs/common";
+import type { Request } from "express";
 import { lastValueFrom, toArray } from "rxjs";
 import { ROUTE_PATTERNS } from "@mandarin/shared-constants";
 import { OptionalAuthGuard } from "../../../../nest/guards/optional-auth.guard.js";
-import { AssistantTurnsController } from "../assistant-turns.controller.js";
+import {
+  AssistantTurnsController,
+  conversationOwnerFromUsage,
+} from "../assistant-turns.controller.js";
 import {
   parseLastEventId,
   parseStartTurnBody,
@@ -18,21 +23,32 @@ import {
 } from "../assistant-turns.controller.js";
 import { AssistantTurnService } from "../../services/AssistantTurnService.js";
 import type { StartTurnRequest, StartTurnResponse, TurnStreamItem } from "../../types/turns.js";
+import type { ConversationOwner } from "../../types/conversation-memory.js";
 
 const GUARDS_METADATA = "__guards__";
 const HTTP_CODE_METADATA = "__httpCode__";
 const TURN_ID = "11111111-2222-4333-8444-555555555555";
 
-/** Service fake: records the start request and replays scripted items. */
+/** Registered caller: `OptionalAuthGuard` sets `userId` on the request. */
+const USER_REQUEST = { userId: "user-1", headers: {}, ip: "203.0.113.7" } as unknown as Request;
+/** Guest caller: no `userId`, so the owner is the server-derived guest key. */
+const GUEST_REQUEST = {
+  headers: { "x-device-id": "device-1" },
+  ip: "203.0.113.8",
+} as unknown as Request;
+
+/** Service fake: records the start request and its owner, and replays scripted items. */
 class FakeTurnService {
   started: StartTurnRequest[] = [];
+  owners: ConversationOwner[] = [];
   replayCalls: Array<{ turnId: string; afterSeq: number }> = [];
   items: TurnStreamItem[] = [];
   failStart = false;
 
-  async startTurn(request: StartTurnRequest): Promise<StartTurnResponse> {
+  async startTurn(request: StartTurnRequest, owner: ConversationOwner): Promise<StartTurnResponse> {
     if (this.failStart) throw new Error("boundary down");
     this.started.push(request);
+    this.owners.push(owner);
     return { turnId: TURN_ID };
   }
 
@@ -146,17 +162,39 @@ describe("AssistantTurnsController", () => {
       const service = new FakeTurnService();
       const controller = makeController(service);
 
-      const result = await controller.startTurn({ sessionId: "s-1", message: "hello" });
+      const result = await controller.startTurn(
+        { sessionId: "s-1", message: "hello" },
+        USER_REQUEST,
+      );
 
       expect(result).toEqual({ turnId: TURN_ID });
       expect(service.started).toEqual([{ sessionId: "s-1", message: "hello" }]);
+      expect(service.owners).toEqual([{ userId: "user-1" }]);
+    });
+
+    it("scopes a guest turn by the server-derived guest key", async () => {
+      const service = new FakeTurnService();
+      const controller = makeController(service);
+
+      await controller.startTurn({ sessionId: "s-1", message: "hello" }, GUEST_REQUEST);
+
+      expect(service.owners).toEqual([{ guestKey: expect.stringMatching(/^[0-9a-f]{16}$/) }]);
+    });
+
+    it("scopes a request with no identifying headers to a guest key derived from the missing parts", async () => {
+      const service = new FakeTurnService();
+      const controller = makeController(service);
+
+      await controller.startTurn({ sessionId: "s-1", message: "hello" }, {} as Request);
+
+      expect(service.owners).toEqual([{ guestKey: expect.stringMatching(/^[0-9a-f]{16}$/) }]);
     });
 
     it("rejects an invalid body before the service runs", async () => {
       const service = new FakeTurnService();
       const controller = makeController(service);
 
-      await expect(controller.startTurn({ sessionId: "s-1" })).rejects.toBeInstanceOf(
+      await expect(controller.startTurn({ sessionId: "s-1" }, USER_REQUEST)).rejects.toBeInstanceOf(
         BadRequestException,
       );
       expect(service.started).toEqual([]);
@@ -167,12 +205,14 @@ describe("AssistantTurnsController", () => {
       service.failStart = true;
       const controller = makeController(service);
 
-      await expect(controller.startTurn({ sessionId: "s-1", message: "m" })).rejects.toMatchObject({
+      await expect(
+        controller.startTurn({ sessionId: "s-1", message: "m" }, USER_REQUEST),
+      ).rejects.toMatchObject({
         response: { code: "INTERNAL_ERROR", message: "Failed to start assistant turn" },
       });
-      await expect(controller.startTurn({ sessionId: "s-1", message: "m" })).rejects.toBeInstanceOf(
-        InternalServerErrorException,
-      );
+      await expect(
+        controller.startTurn({ sessionId: "s-1", message: "m" }, USER_REQUEST),
+      ).rejects.toBeInstanceOf(InternalServerErrorException);
     });
 
     it("is guarded by OptionalAuthGuard and answers 202", () => {
@@ -232,5 +272,29 @@ describe("AssistantTurnsController", () => {
       expect(() => controller.streamTurnEvents("bad", undefined)).toThrow(BadRequestException);
       expect(() => controller.streamTurnEvents(TURN_ID, "x")).toThrow(BadRequestException);
     });
+  });
+});
+
+describe("conversationOwnerFromUsage", () => {
+  it("maps a registered caller to its user id", () => {
+    expect(
+      conversationOwnerFromUsage({ userId: "user-1", guestKey: null, idempotencyKey: null }),
+    ).toEqual({ userId: "user-1" });
+  });
+
+  it("maps a guest to its guest key", () => {
+    expect(
+      conversationOwnerFromUsage({
+        userId: null,
+        guestKey: "abcdef0123456789",
+        idempotencyKey: null,
+      }),
+    ).toEqual({ guestKey: "abcdef0123456789" });
+  });
+
+  it("throws when the usage context has no identifier", () => {
+    expect(() =>
+      conversationOwnerFromUsage({ userId: null, guestKey: null, idempotencyKey: null }),
+    ).toThrow("Failed to resolve conversation owner");
   });
 });

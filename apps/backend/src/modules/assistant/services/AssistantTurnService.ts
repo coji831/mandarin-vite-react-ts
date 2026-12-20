@@ -10,6 +10,16 @@ import { randomUUID } from "node:crypto";
 import { createLogger } from "../../../shared/utils/logger.js";
 import type { AssistantModelAdapter } from "./assistant-model.adapter.js";
 import type { TurnEventBuffer } from "./turn-event-buffer.js";
+import {
+  ConversationMemoryStore,
+  InMemoryConversationMemoryStore,
+} from "./conversation-memory.store.js";
+import {
+  conversationMemoryKey,
+  conversationMemoryTtlSeconds,
+  type ConversationMessage,
+  type ConversationOwner,
+} from "../types/conversation-memory.js";
 import type {
   AssistantTurnInput,
   StartTurnRequest,
@@ -35,6 +45,7 @@ const DEFAULT_POLL_INTERVAL_MS = 50;
 export interface AssistantTurnServiceOptions {
   buffer: TurnEventBuffer;
   model: AssistantModelAdapter;
+  memory?: ConversationMemoryStore;
   pollIntervalMs?: number;
   startWindowMs?: number;
   now?: () => number;
@@ -52,6 +63,7 @@ const defaultSleep = (ms: number): Promise<void> =>
 export class AssistantTurnService {
   private readonly buffer: TurnEventBuffer;
   private readonly model: AssistantModelAdapter;
+  private readonly memory: ConversationMemoryStore;
   private readonly pollIntervalMs: number;
   private readonly startWindowMs: number;
   private readonly now: () => number;
@@ -61,6 +73,7 @@ export class AssistantTurnService {
   constructor(options: AssistantTurnServiceOptions) {
     this.buffer = options.buffer;
     this.model = options.model;
+    this.memory = options.memory ?? new InMemoryConversationMemoryStore({ now: options.now });
     this.pollIntervalMs = options.pollIntervalMs ?? DEFAULT_POLL_INTERVAL_MS;
     this.startWindowMs = options.startWindowMs ?? DEFAULT_START_WINDOW_MS;
     this.now = options.now ?? (() => Date.now());
@@ -68,10 +81,19 @@ export class AssistantTurnService {
     this.newTurnId = options.newTurnId ?? (() => randomUUID());
   }
 
-  /** Assign a turn id and start the model in the background. Resolves before any token exists. */
-  async startTurn(request: StartTurnRequest): Promise<StartTurnResponse> {
+  /**
+   * Assign a turn id and start the model in the background. Resolves before any token exists. The memory
+   * key is built here, so an owner or session without an identifier fails before a turn id is issued.
+   */
+  async startTurn(request: StartTurnRequest, owner: ConversationOwner): Promise<StartTurnResponse> {
+    const memoryKey = conversationMemoryKey(owner, request.sessionId);
     const turnId = this.newTurnId();
-    void this.runTurn({ turnId, sessionId: request.sessionId, message: request.message });
+    void this.runTurn({
+      turnId,
+      sessionId: request.sessionId,
+      message: request.message,
+      memoryKey,
+    });
     return { turnId };
   }
 
@@ -136,27 +158,63 @@ export class AssistantTurnService {
     }
   }
 
-  /** Run the model for one turn. Never rejects: failures are appended as an `error` event. */
-  private async runTurn(input: AssistantTurnInput): Promise<void> {
+  /**
+   * Run the model for one turn. Never rejects: failures are appended as an `error` event. The session
+   * memory is read before the model runs (fail-open: an unreadable memory answers with no history) and
+   * the completed exchange is written before `done` is appended, so a follow-up sent on `done` sees it.
+   * A turn that fails writes nothing to memory.
+   */
+  private async runTurn(
+    input: Omit<AssistantTurnInput, "history"> & { memoryKey: string },
+  ): Promise<void> {
+    const { memoryKey, ...turn } = input;
     let usage: TurnUsage = { inputTokens: 0, outputTokens: 0 };
+    let reply = "";
     try {
-      for await (const chunk of this.model.streamTurn(input)) {
+      const history = await this.readHistory(memoryKey);
+      for await (const chunk of this.model.streamTurn({ ...turn, history })) {
         if (chunk.kind === "text") {
-          await this.buffer.append(input.turnId, {
+          reply += chunk.text;
+          await this.buffer.append(turn.turnId, {
             event: "token",
-            data: { turnId: input.turnId, text: chunk.text },
+            data: { turnId: turn.turnId, text: chunk.text },
           });
         } else {
           usage = chunk.usage;
         }
       }
-      await this.buffer.append(input.turnId, {
+      await this.writeExchange(memoryKey, turn.message, reply);
+      await this.buffer.append(turn.turnId, {
         event: "done",
-        data: { turnId: input.turnId, usage },
+        data: { turnId: turn.turnId, usage },
       });
     } catch (error) {
-      logger.warn(`Failed to generate assistant turn ${input.turnId}`, error);
-      await this.appendModelFailure(input.turnId);
+      logger.warn(`Failed to generate assistant turn ${turn.turnId}`, error);
+      await this.appendModelFailure(turn.turnId);
+    }
+  }
+
+  private async readHistory(memoryKey: string): Promise<readonly ConversationMessage[]> {
+    try {
+      return await this.memory.readRecent(memoryKey);
+    } catch (error) {
+      logger.warn(
+        `Failed to read assistant conversation memory ${memoryKey}, continuing without it`,
+        error,
+      );
+      return [];
+    }
+  }
+
+  private async writeExchange(memoryKey: string, message: string, reply: string): Promise<void> {
+    const messages: ConversationMessage[] = [{ role: "user", content: message }];
+    if (reply !== "") {
+      messages.push({ role: "assistant", content: reply });
+    }
+    try {
+      await this.memory.append(memoryKey, messages, conversationMemoryTtlSeconds(this.now()));
+    } catch (error) {
+      logger.error(`Failed to write assistant conversation memory ${memoryKey}`, error);
     }
   }
 

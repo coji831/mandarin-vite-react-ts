@@ -28,9 +28,9 @@ The cap is Epic 34's `IAIQuota` contract on the shared `AICallLog`-backed counte
 
 ## Verification
 
-| Command                                    | Result                                   |
-| ------------------------------------------ | ---------------------------------------- |
-| `quality-gates` Tier 1 (rows 1-5, 21)      | not run — planned                        |
+| Command                               | Result            |
+| ------------------------------------- | ----------------- |
+| `quality-gates` Tier 1 (rows 1-5, 21) | not run — planned |
 
 ## Status
 

@@ -83,18 +83,18 @@ Ship the streaming conversation surface for a learner: a text chat turn streams 
 
 ## Stories
 
-| #     | Story                                                          | Status  | Commit |
-| ----- | -------------------------------------------------------------- | ------- | ------ |
-| 43-01 | SSE transport skeleton (AC1)                                   | planned | —      |
-| 43-02 | Redis conversation memory (AC1)                                | planned | —      |
-| 43-03 | Quota gate via IAIQuota, guest 1 session / 5 turns (AC2)       | planned | —      |
-| 43-04 | Learner-context snapshot via getStudiedSet, PhaseScope, signals (AC3 precondition) | planned | — |
-| 43-05 | Read-only tool boundary over Retriever + prompt-injection test (AC3) | planned | —  |
-| 43-06 | Activity events (four P6 events) + T20 sample capture (IN boundary) | planned | —   |
-| 43-07 | Frontend sseClient, reconnect-safe, Last-Event-ID (AC1 FE)     | planned | —      |
-| 43-08 | Chat panel UI, detail archetype, Storybook-first (AC4)         | planned | —      |
-| 43-09 | E2E for the panel (AC4)                                        | planned | —      |
-| 43-10 | RAG-1/FV14 verification artifact (AC5)                         | planned | —      |
+| #     | Story                                                                              | Status  | Commit |
+| ----- | ---------------------------------------------------------------------------------- | ------- | ------ |
+| 43-01 | SSE transport skeleton (AC1)                                                       | planned | —      |
+| 43-02 | Redis conversation memory (AC1)                                                    | planned | —      |
+| 43-03 | Quota gate via IAIQuota, guest 1 session / 5 turns (AC2)                           | planned | —      |
+| 43-04 | Learner-context snapshot via getStudiedSet, PhaseScope, signals (AC3 precondition) | planned | —      |
+| 43-05 | Read-only tool boundary over Retriever + prompt-injection test (AC3)               | planned | —      |
+| 43-06 | Activity events (four P6 events) + T20 sample capture (IN boundary)                | planned | —      |
+| 43-07 | Frontend sseClient, reconnect-safe, Last-Event-ID (AC1 FE)                         | planned | —      |
+| 43-08 | Chat panel UI, detail archetype, Storybook-first (AC4)                             | planned | —      |
+| 43-09 | E2E for the panel (AC4)                                                            | planned | —      |
+| 43-10 | RAG-1/FV14 verification artifact (AC5)                                             | planned | —      |
 
 Blocked stories: 43-08 and 43-09 stay `planned` in the Status column, because `blocked` is not in the status vocabulary (`planned`, `in-progress`, `completed`, `parked`, `retired`, `deferred`). Each carries a **Blocked** line in its story doc. Reason: spine change required for Transcript, turn bubble, streaming caret and streaming live region — owner to raise in spine. The owner decides whether to extend the vocabulary.
 
@@ -128,20 +128,20 @@ Mirrors the binding AC in `docs/planning/epics/epic-43.md`. Unticked until deliv
 
 Source: uiux-designer note (2026-12-21). Archetype `detail` (Focus): collapsed rail, fixed data-resilient shell with inner scroll, anchored composer, live region, one primary CTA (send). Registry components only; no portal; no new dependency (ADR-013 §2-3).
 
-| Component | Resolves to | States |
-| --------- | ----------- | ------ |
-| Transcript | **Spine gap** (not in `@coji831/spine-react`) | default, loading, empty, streaming, error |
-| Turn bubble (user / assistant) | **Spine gap** | default, streaming, error |
-| Streaming caret | **Spine gap** (static under reduced motion) | default |
-| Composer | `Textarea` + `Button` primary (`@coji831/spine-react`) | default, hover, focus-visible, active, disabled (while a turn is pending) |
-| Send button | `Button` with `loading` (`@coji831/spine-react`) | default, hover, focus-visible, active, disabled, loading |
-| Guest turn counter | `Chip` in top-bar peek (`@coji831/spine-react`) | default, focus-visible |
-| Quota notice | `Alert` tone info/warn with action (`@coji831/spine-react`) | default, focus-visible (action) |
-| Inline error with retry | `Alert` tone error with action (`@coji831/spine-react`) | error, focus-visible (retry) |
-| Empty (new session) | `Empty` (`@coji831/spine-react`) | empty |
-| Loading (time to first token) | `Spinner` with text (`@coji831/spine-react`) | loading |
-| Offline banner | `Alert` tone warn (`@coji831/spine-react`), not `Toast` | offline |
-| Streaming live region | **Spine gap** | streaming, done |
+| Component                      | Resolves to                                                 | States                                                                    |
+| ------------------------------ | ----------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Transcript                     | **Spine gap** (not in `@coji831/spine-react`)               | default, loading, empty, streaming, error                                 |
+| Turn bubble (user / assistant) | **Spine gap**                                               | default, streaming, error                                                 |
+| Streaming caret                | **Spine gap** (static under reduced motion)                 | default                                                                   |
+| Composer                       | `Textarea` + `Button` primary (`@coji831/spine-react`)      | default, hover, focus-visible, active, disabled (while a turn is pending) |
+| Send button                    | `Button` with `loading` (`@coji831/spine-react`)            | default, hover, focus-visible, active, disabled, loading                  |
+| Guest turn counter             | `Chip` in top-bar peek (`@coji831/spine-react`)             | default, focus-visible                                                    |
+| Quota notice                   | `Alert` tone info/warn with action (`@coji831/spine-react`) | default, focus-visible (action)                                           |
+| Inline error with retry        | `Alert` tone error with action (`@coji831/spine-react`)     | error, focus-visible (retry)                                              |
+| Empty (new session)            | `Empty` (`@coji831/spine-react`)                            | empty                                                                     |
+| Loading (time to first token)  | `Spinner` with text (`@coji831/spine-react`)                | loading                                                                   |
+| Offline banner                 | `Alert` tone warn (`@coji831/spine-react`), not `Toast`     | offline                                                                   |
+| Streaming live region          | **Spine gap**                                               | streaming, done                                                           |
 
 The `@coji831/spine-react` names were checked against the frontend imports (`apps/frontend/src`) on 2026-12-21: `Alert`, `Button`, `Chip`, `Empty`, `Spinner`, `Textarea` are already imported from it; the transcript, bubble, caret and live region are not.
 

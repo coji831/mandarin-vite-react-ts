@@ -94,9 +94,9 @@ const OPTIONAL_AUTH_ROUTES: OptionalAuthRouteRow[] = [
     path: "/v1/assistant/turns",
     handler: "src/modules/assistant/nest/assistant-turns.controller.ts#startTurn",
     guestBehaviour:
-      "starts a turn for any caller (Story 43-01 transport skeleton): no quota is enforced yet (43-03 adds the guest cap), and no `userId` is read",
+      "starts a turn for any caller (Story 43-01 transport skeleton): no quota is enforced yet (43-03 adds the guest cap); the caller's `userId` or guest key is read only to scope the session memory key (43-02)",
     reaches:
-      "AssistantTurnService.startTurn → TurnEventBuffer (Redis list, in-memory fallback) and the fake AssistantModelAdapter (no model call, no userId read)",
+      "AssistantTurnService.startTurn → ConversationMemoryStore (Redis list keyed by owner, in-memory fallback), TurnEventBuffer (Redis list, in-memory fallback) and the fake AssistantModelAdapter (no model call)",
   },
   {
     verb: "GET",

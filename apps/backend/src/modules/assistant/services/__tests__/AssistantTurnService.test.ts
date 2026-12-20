@@ -2,21 +2,29 @@
  * @file apps/backend/src/modules/assistant/services/__tests__/AssistantTurnService.test.ts
  * @description Unit tests for `AssistantTurnService` (Epic 43 / Story 43-01): the stream event shapes,
  *   replay after a `Last-Event-ID` cursor, reconnect after the terminal event, unknown turns, model
- *   failure after partial tokens, and buffer read failures. Clock, sleep and turn id are injected, so no
- *   wall-clock time is read.
+ *   failure after partial tokens, buffer read failures, and session memory (43-02: history into the model
+ *   input, the exchange written before `done`, a failed turn writes nothing). Clock, sleep and turn id are
+ *   injected, so no wall-clock time is read.
  */
 import { describe, it, expect, beforeEach } from "vitest";
 import { AssistantTurnService, TURN_ERROR_CODES } from "../AssistantTurnService.js";
 import { AssistantModelAdapter, FakeAssistantModelAdapter } from "../assistant-model.adapter.js";
 import { InMemoryTurnEventBuffer, TurnEventBuffer } from "../turn-event-buffer.js";
+import {
+  InMemoryConversationMemoryStore,
+  ConversationMemoryStore,
+} from "../conversation-memory.store.js";
 import type {
   AssistantModelChunk,
   AssistantTurnInput,
   StoredTurnEvent,
   TurnStreamItem,
 } from "../../types/turns.js";
+import type { ConversationMessage, ConversationOwner } from "../../types/conversation-memory.js";
 
 const TURN_ID = "11111111-2222-4333-8444-555555555555";
+const OWNER: ConversationOwner = { userId: "user-1" };
+const MEMORY_KEY = "assistant:conv:u:user-1:s-1";
 
 /** Model that emits the given chunks, then optionally throws. */
 class ScriptedModelAdapter extends AssistantModelAdapter {
@@ -61,11 +69,12 @@ async function collect(
 function makeService(
   buffer: TurnEventBuffer,
   model: AssistantModelAdapter,
-  options: { now?: () => number } = {},
+  options: { now?: () => number; memory?: ConversationMemoryStore } = {},
 ): AssistantTurnService {
   return new AssistantTurnService({
     buffer,
     model,
+    memory: options.memory,
     pollIntervalMs: 1,
     startWindowMs: 100,
     now: options.now,
@@ -96,7 +105,7 @@ describe("AssistantTurnService", () => {
     it("returns the turn id and streams token then done events with sequences", async () => {
       const service = makeService(buffer, new FakeAssistantModelAdapter());
 
-      const started = await service.startTurn({ sessionId: "s-1", message: "hello there" });
+      const started = await service.startTurn({ sessionId: "s-1", message: "hello there" }, OWNER);
       expect(started).toEqual({ turnId: TURN_ID });
       await settle(buffer, TURN_ID);
 
@@ -116,7 +125,7 @@ describe("AssistantTurnService", () => {
 
     it("emits token payloads carrying the turn id and text", async () => {
       const service = makeService(buffer, new ScriptedModelAdapter([{ kind: "text", text: "Hi" }]));
-      await service.startTurn({ sessionId: "s-1", message: "x" });
+      await service.startTurn({ sessionId: "s-1", message: "x" }, OWNER);
       await settle(buffer, TURN_ID);
 
       const items = await collect(service, TURN_ID);
@@ -135,7 +144,7 @@ describe("AssistantTurnService", () => {
           { kind: "usage", usage: { inputTokens: 1, outputTokens: 3 } },
         ]),
       );
-      await service.startTurn({ sessionId: "s-1", message: "x" });
+      await service.startTurn({ sessionId: "s-1", message: "x" }, OWNER);
       await settle(buffer, TURN_ID);
 
       const resumed = await collect(service, TURN_ID, 2);
@@ -145,7 +154,7 @@ describe("AssistantTurnService", () => {
 
     it("yields nothing when a reconnect arrives after the terminal event", async () => {
       const service = makeService(buffer, new FakeAssistantModelAdapter());
-      await service.startTurn({ sessionId: "s-1", message: "x" });
+      await service.startTurn({ sessionId: "s-1", message: "x" }, OWNER);
       await settle(buffer, TURN_ID);
 
       const all = await collect(service, TURN_ID);
@@ -173,7 +182,7 @@ describe("AssistantTurnService", () => {
         startWindowMs: 10_000,
         newTurnId: () => TURN_ID,
       });
-      await service.startTurn({ sessionId: "s-1", message: "x" });
+      await service.startTurn({ sessionId: "s-1", message: "x" }, OWNER);
 
       const seen: string[] = [];
       const reader = (async () => {
@@ -238,7 +247,7 @@ describe("AssistantTurnService", () => {
         buffer,
         new ScriptedModelAdapter([{ kind: "text", text: "partial" }], true),
       );
-      await service.startTurn({ sessionId: "s-1", message: "x" });
+      await service.startTurn({ sessionId: "s-1", message: "x" }, OWNER);
       await settle(buffer, TURN_ID);
 
       const items = await collect(service, TURN_ID);
@@ -269,5 +278,158 @@ describe("AssistantTurnService", () => {
         },
       ]);
     });
+  });
+});
+
+/** Model that records each input it receives and streams the given reply chunks. */
+class RecordingModelAdapter extends AssistantModelAdapter {
+  inputs: AssistantTurnInput[] = [];
+
+  constructor(
+    private readonly replyChunks: string[],
+    private readonly failAfterChunks = false,
+  ) {
+    super();
+  }
+
+  async *streamTurn(input: AssistantTurnInput): AsyncIterable<AssistantModelChunk> {
+    this.inputs.push(input);
+    for (const text of this.replyChunks) {
+      yield { kind: "text", text };
+    }
+    if (this.failAfterChunks) {
+      throw new Error("model down");
+    }
+    yield { kind: "usage", usage: { inputTokens: 1, outputTokens: this.replyChunks.length } };
+  }
+}
+
+/** Memory store that records whether `done` had already been appended when the exchange was written. */
+class ProbingMemory extends InMemoryConversationMemoryStore {
+  doneSeenAtWrite: boolean | null = null;
+
+  constructor(private readonly probe: () => Promise<boolean>) {
+    super({ now: () => 0 });
+  }
+
+  async append(
+    key: string,
+    messages: readonly ConversationMessage[],
+    ttlSeconds: number,
+  ): Promise<void> {
+    this.doneSeenAtWrite = await this.probe();
+    await super.append(key, messages, ttlSeconds);
+  }
+}
+
+/** Memory store whose reads always fail; writes are kept so the turn can still record its exchange. */
+class FailingReadMemory extends ConversationMemoryStore {
+  readonly kind = "memory" as const;
+  async readRecent(): Promise<ConversationMessage[]> {
+    throw new Error("memory gone");
+  }
+  async append(): Promise<void> {}
+}
+
+describe("AssistantTurnService session memory (Story 43-02)", () => {
+  let buffer: InMemoryTurnEventBuffer;
+
+  beforeEach(() => {
+    buffer = new InMemoryTurnEventBuffer();
+  });
+
+  it("passes an empty history for a new session", async () => {
+    const model = new RecordingModelAdapter(["ok"]);
+    const service = makeService(buffer, model);
+
+    await service.startTurn({ sessionId: "s-1", message: "hi" }, OWNER);
+    await settle(buffer, TURN_ID);
+
+    expect(model.inputs[0]?.history).toEqual([]);
+  });
+
+  it("passes the stored session history, oldest first, into the model input", async () => {
+    const memory = new InMemoryConversationMemoryStore({ now: () => 0 });
+    const prior: ConversationMessage[] = [
+      { role: "user", content: "first" },
+      { role: "assistant", content: "reply" },
+    ];
+    await memory.append(MEMORY_KEY, prior, 3600);
+    const model = new RecordingModelAdapter(["next"]);
+    const service = makeService(buffer, model, { memory });
+
+    await service.startTurn({ sessionId: "s-1", message: "follow up" }, OWNER);
+    await settle(buffer, TURN_ID);
+
+    expect(model.inputs[0]?.history).toEqual(prior);
+  });
+
+  it("writes the user message and the full reply to memory", async () => {
+    const memory = new InMemoryConversationMemoryStore({ now: () => 0 });
+    const model = new RecordingModelAdapter(["Hello", " there"]);
+    const service = makeService(buffer, model, { memory });
+
+    await service.startTurn({ sessionId: "s-1", message: "hi" }, OWNER);
+    await settle(buffer, TURN_ID);
+
+    expect(await memory.readRecent(MEMORY_KEY)).toEqual([
+      { role: "user", content: "hi" },
+      { role: "assistant", content: "Hello there" },
+    ]);
+  });
+
+  it("writes the exchange before the done event is appended", async () => {
+    const memory = new ProbingMemory(async () =>
+      (await buffer.readAll(TURN_ID)).some((item) => item.payload.event === "done"),
+    );
+    const service = makeService(buffer, new RecordingModelAdapter(["ok"]), { memory });
+
+    await service.startTurn({ sessionId: "s-1", message: "hi" }, OWNER);
+    await settle(buffer, TURN_ID);
+
+    expect(memory.doneSeenAtWrite).toBe(false);
+    expect(await memory.readRecent(MEMORY_KEY)).toHaveLength(2);
+  });
+
+  it("writes nothing to memory when the model fails", async () => {
+    const memory = new InMemoryConversationMemoryStore({ now: () => 0 });
+    const model = new RecordingModelAdapter(["partial"], true);
+    const service = makeService(buffer, model, { memory });
+
+    await service.startTurn({ sessionId: "s-1", message: "hi" }, OWNER);
+    await settle(buffer, TURN_ID);
+
+    expect(await memory.readRecent(MEMORY_KEY)).toEqual([]);
+  });
+
+  it("continues without history when memory cannot be read", async () => {
+    const model = new RecordingModelAdapter(["answer"]);
+    const service = makeService(buffer, model, { memory: new FailingReadMemory() });
+
+    await service.startTurn({ sessionId: "s-1", message: "hi" }, OWNER);
+    await settle(buffer, TURN_ID);
+    const items = await collect(service, TURN_ID);
+
+    expect(model.inputs[0]?.history).toEqual([]);
+    expect(items[items.length - 1]?.payload.event).toBe("done");
+  });
+
+  it("keeps a guest session apart from a registered user's session", async () => {
+    const memory = new InMemoryConversationMemoryStore({ now: () => 0 });
+    const service = makeService(buffer, new RecordingModelAdapter(["ok"]), { memory });
+
+    await service.startTurn({ sessionId: "s-1", message: "hi" }, { guestKey: "g1" });
+    await settle(buffer, TURN_ID);
+
+    expect(await memory.readRecent("assistant:conv:g:g1:s-1")).toHaveLength(2);
+    expect(await memory.readRecent(MEMORY_KEY)).toEqual([]);
+  });
+
+  it("rejects an owner without an identifier before a turn id is issued", async () => {
+    const service = makeService(buffer, new FakeAssistantModelAdapter());
+
+    await expect(
+      service.startTurn({ sessionId: "s-1", message: "x" }, { guestKey: "" }),
+    ).rejects.toThrow("Failed to build conversation memory key");
   });
 });

@@ -22,14 +22,18 @@ import {
   Param,
   Headers,
   Post,
+  Req,
   Sse,
   UseGuards,
   type MessageEvent,
 } from "@nestjs/common";
+import type { Request } from "express";
 import { from, map, type Observable } from "rxjs";
 import { createLogger } from "../../../shared/utils/logger.js";
 import { OptionalAuthGuard } from "../../../nest/guards/optional-auth.guard.js";
+import { buildAIUsageContext, type AIUsageContext } from "../../ai/index.js";
 import { AssistantTurnService } from "../services/AssistantTurnService.js";
+import type { ConversationOwner } from "../types/conversation-memory.js";
 import {
   TURN_MESSAGE_MAX_LENGTH,
   TURN_SESSION_ID_MAX_LENGTH,
@@ -139,21 +143,37 @@ export function toMessageEvent(item: TurnStreamItem): MessageEvent {
   return message;
 }
 
+/**
+ * Maps the request's usage context to the conversation owner that scopes session memory (D5): the
+ * registered `userId` when present, else the server-derived `guestKey`. Throws when neither is set.
+ */
+export function conversationOwnerFromUsage(usage: AIUsageContext): ConversationOwner {
+  if (typeof usage.userId === "string") {
+    return { userId: usage.userId };
+  }
+  if (typeof usage.guestKey === "string") {
+    return { guestKey: usage.guestKey };
+  }
+  throw new Error("Failed to resolve conversation owner: no userId or guestKey on the request");
+}
+
 @Controller("v1/assistant")
 export class AssistantTurnsController {
   constructor(@Inject(AssistantTurnService) private readonly turnService: AssistantTurnService) {}
 
   /**
    * POST /v1/assistant/turns
-   * Start one turn and return its id with HTTP 202. The reply streams on the events route.
+   * Start one turn and return its id with HTTP 202. The reply streams on the events route. The owner
+   * (registered user or guest key) is read from the request, never from the body, and scopes the memory.
    */
   @Post("turns")
   @HttpCode(202)
   @UseGuards(OptionalAuthGuard)
-  async startTurn(@Body() body: unknown): Promise<StartTurnResponse> {
+  async startTurn(@Body() body: unknown, @Req() req: Request): Promise<StartTurnResponse> {
     const request = parseStartTurnBody(body);
     try {
-      return await this.turnService.startTurn(request);
+      const owner = conversationOwnerFromUsage(buildAIUsageContext(req));
+      return await this.turnService.startTurn(request, owner);
     } catch (err) {
       logger.error("Failed to start assistant turn", err);
       throw new InternalServerErrorException({

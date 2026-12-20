@@ -5,6 +5,8 @@
  *   and `error {code, message}`; one stream per turn. The replay buffer key and TTL are fixed here.
  */
 
+import type { ConversationMessage } from "./conversation-memory.js";
+
 /** Replay buffer lifetime for one turn's events, in seconds (D3). */
 export const TURN_EVENTS_TTL_SECONDS = 300;
 
@@ -79,9 +81,10 @@ export interface StartTurnResponse {
 export type AssistantModelChunk =
   { kind: "text"; text: string } | { kind: "usage"; usage: TurnUsage };
 
-/** Input handed to a model adapter for one turn. */
+/** Input handed to a model adapter for one turn. `history` is the session memory, oldest first (43-02). */
 export interface AssistantTurnInput {
   turnId: string;
   sessionId: string;
   message: string;
+  history: readonly ConversationMessage[];
 }
