@@ -70,6 +70,7 @@ const PIVOT_BASE = {
   pivoted: false,
   needsPreview: true,
   acknowledging: false,
+  acknowledgeFailed: false,
   acknowledge: vi.fn(),
   retry: vi.fn(),
   status: null,
@@ -152,6 +153,29 @@ describe("ReadersPage pivot preview (Epic 40 / Story 40-6)", () => {
 
     expect(acknowledge).toHaveBeenCalledTimes(1);
     expect(retry).not.toHaveBeenCalled();
+  });
+
+  it("an acknowledgment failure shows its own message and retry, not the status error", async () => {
+    const acknowledge = vi.fn().mockResolvedValue(true);
+    const statusRetry = vi.fn();
+    const readRetry = vi.fn();
+    vi.mocked(usePassageDetail).mockReturnValue({ ...PASSAGE, retry: readRetry });
+    vi.mocked(usePivotStatus).mockReturnValue({
+      ...PIVOT_BASE,
+      acknowledge,
+      retry: statusRetry,
+      acknowledgeFailed: true,
+    });
+
+    renderReadingRoute();
+
+    expect(screen.getByText("Could not switch to clean hànzi")).toBeInTheDocument();
+    expect(screen.queryByText("Could not load your reader status")).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Try switching again" }));
+
+    expect(acknowledge).toHaveBeenCalledTimes(1);
+    expect(statusRetry).not.toHaveBeenCalled();
+    expect(readRetry).toHaveBeenCalledTimes(1);
   });
 
   it("shows the 0% Handwriting badge and the IME drill for a Fast Casual learner", () => {

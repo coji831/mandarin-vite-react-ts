@@ -113,7 +113,7 @@ describe("usePivotStatus", () => {
     expect(result.current.needsPreview).toBe(false);
   });
 
-  it("a failed acknowledgment keeps the reader pre-pivot and enters the error state", async () => {
+  it("a failed acknowledgment keeps the reader pre-pivot and keeps the status (not a status error)", async () => {
     mockFetch.mockResolvedValue(eligibleUnacknowledged);
     mockAcknowledge.mockRejectedValue(new Error("network"));
 
@@ -126,9 +126,43 @@ describe("usePivotStatus", () => {
     });
 
     expect(ok).toBe(false);
-    expect(result.current.state).toBe("error");
+    expect(result.current.acknowledgeFailed).toBe(true);
+    expect(result.current.state).toBe("ready");
+    expect(result.current.status).toEqual(eligibleUnacknowledged);
     expect(result.current.pivoted).toBe(false);
     expect(result.current.acknowledging).toBe(false);
+  });
+
+  it("retrying the acknowledgment re-sends it and clears the failure on success", async () => {
+    mockFetch.mockResolvedValueOnce(eligibleUnacknowledged).mockResolvedValueOnce(pivoted);
+    mockAcknowledge.mockRejectedValueOnce(new Error("network")).mockResolvedValueOnce(undefined);
+
+    const { result } = renderHook(() => usePivotStatus(true));
+    await waitFor(() => expect(result.current.needsPreview).toBe(true));
+
+    await act(async () => {
+      await result.current.acknowledge();
+    });
+    expect(result.current.acknowledgeFailed).toBe(true);
+
+    let ok = false;
+    await act(async () => {
+      ok = await result.current.acknowledge();
+    });
+
+    expect(ok).toBe(true);
+    expect(mockAcknowledge).toHaveBeenCalledTimes(2);
+    expect(result.current.acknowledgeFailed).toBe(false);
+    await waitFor(() => expect(result.current.pivoted).toBe(true));
+  });
+
+  it("a failed status load is not an acknowledgment failure", async () => {
+    mockFetch.mockRejectedValue(new Error("boom"));
+
+    const { result } = renderHook(() => usePivotStatus(true));
+
+    await waitFor(() => expect(result.current.state).toBe("error"));
+    expect(result.current.acknowledgeFailed).toBe(false);
   });
 
   it("a failed status load is the error state: pre-pivot, retry asks again", async () => {

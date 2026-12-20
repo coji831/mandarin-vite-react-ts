@@ -203,4 +203,13 @@ No page `max-width` or page grid in page CSS: the page-anatomy law owns the meas
 
 ---
 
+**Review fixes (Epic 40 review, `fix(epic-40)`):**
+
+- Reveal is gated on auth: `useRecordReveal(wordId, enabled)` is called from `WordPopover` with the signed-in state, so a
+  guest makes no `POST /reveal` request (no 401 into the auth-refresh interceptor). Signed-in tap sends one request.
+- Acknowledgment failure is separate from status-load failure: `usePivotStatus` exposes `acknowledgeFailed`; the page shows
+  its own `acknowledge-error` panel ("Could not switch to clean hànzi") whose retry re-sends the acknowledgment. The status
+  error panel and its retry are unchanged.
+- `buildImeDrillItem` is no longer exported from the readers hooks barrel; it stays in `useImeDrill.ts` for its tests.
+
 Back to the index: [Epic Plan 25-49](../../planning/epics-25-49.md) · [Epic packs](../README.md)
