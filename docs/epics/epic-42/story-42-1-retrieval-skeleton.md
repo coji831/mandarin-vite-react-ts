@@ -1,13 +1,13 @@
 ---
 purpose: "Story 42-1 — modules/retrieval skeleton: Retriever interface, PhaseScope, DeterministicRetriever stub, conformance test"
-status: planned
+status: completed
 last-verified: 2026-12-20
 type: story
 ---
 
 # Story 42-1: Retrieval module skeleton
 
-**Status:** planned
+**Status:** completed
 
 ## Requirement
 
@@ -28,11 +28,18 @@ The interface is the seam; consumers inject in-memory fakes and redeclare nothin
 
 ## Verification
 
-| Command        | Result                                 |
-| -------------- | -------------------------------------- |
-| `npm run test` | <pass, or the key line of the failure> |
+| Command                                               | Result                                                   |
+| ----------------------------------------------------- | -------------------------------------------------------- |
+| `npx vitest run src/modules/retrieval` (apps/backend) | pass: 1 file, 3 tests (conformance)                      |
+| `npm run typecheck --workspace=@mandarin/backend`     | pass: `tsc --noEmit` clean                               |
+| `npx eslint src/modules/retrieval` (apps/backend)     | pass: no findings in the new module                      |
+| `npm run format:check`                                | pass: all matched files use Prettier code style          |
+| `npm run lint`                                        | pass: 0 errors; 30 warnings, none in `modules/retrieval` |
+| `npm run build`                                       | pass: frontend and backend workspaces build              |
+| `npm test`                                            | pass: 3 files, 82 tests (changed scope)                  |
+| `npm run check:commit-message`                        | pass: 1 checked, 0 findings                              |
 
 ## Status
 
-- Commits: <one line: what landed>
-- Not done / limitations: <what was left, and where it went>
+- Commits: `modules/retrieval` skeleton landed: `Retriever`, `PhaseScope`, `RetrievalQuery`, `RetrievalHit`, `RetrievalResult` types (internal, exported through the module barrel only); `DeterministicRetriever` stub returning `confidence: "none"` with empty hits; conformance test.
+- Not done / limitations: match tiers (content_id, glyph, pinyin, NFKC fuzzy, BM25) and PhaseScope ranking are stories 42-2 and 42-3. Types follow the story objective: `grammarPhase` is a number (matches the `Int` `GrammarPattern.phase`), `kind` is the `"word" | "grammar" | "any"` union. The epic README seam lists `kind` and `grammarPhase` as strings and `matchedBy` as `fuzzy_nfkc`, which the code follows for `matchedBy` only.
