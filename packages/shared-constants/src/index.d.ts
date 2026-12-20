@@ -35,6 +35,7 @@ export declare const ROUTE_PATTERNS: {
   readonly studyQueue: string;
   readonly bridgeConfirm: string;
   readonly bridgeCarryover: string;
+  readonly bridgeQueue: string;
   readonly bridgeItemComplete: string;
   readonly radicals: string;
   readonly radicalsById: (radicalId: string) => string;

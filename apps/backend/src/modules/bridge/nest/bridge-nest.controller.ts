@@ -10,6 +10,10 @@
  *   - `bridgeCarryover` — `GET /v1/bridge/carryover` (`OptionalAuthGuard`). Read-only: returns the
  *     carryover summary (`{ carryover: { carriedAudioCount, carriedRecognitionCount, residualByTier } }`)
  *     for a registered learner, and `{ carryover: null }` with no read for a guest; it is not a 401 wall.
+ *   - `bridgeQueue` — `GET /v1/bridge/queue` (`OptionalAuthGuard`). Read-only: returns the caller's
+ *     `BridgeQueueItem` rows for their most recent transition
+ *     (`{ queue: { items, dailyBridgeCap } }`, `items: []` for an empty learner) and
+ *     `{ queue: null }` with no read for a guest; it is not a 401 wall.
  *   - `bridgeItemComplete` — `POST /v1/bridge/items/:bridge_item_id/complete` (`OptionalAuthGuard`).
  *     A registered learner completes its own queue item (`unlock_status` becomes `completed`). A
  *     Tier 2 item still `locked_pending_recognition` is refused with 409 `BRIDGE_TIER_LOCKED`. A
@@ -27,6 +31,7 @@
  *   - bridge item not found for the learner → 404 `NOT_FOUND` (`"Failed to complete bridge item"`)
  *   - unexpected write failure → 500 `UPDATE_FAILED` (`"Failed to {confirm bridge transition|complete bridge item}"`)
  *   - unexpected carryover read failure → 500 `LOAD_FAILED` (`"Failed to load bridge carryover"`)
+ *   - unexpected queue read failure → 500 `LOAD_FAILED` (`"Failed to load bridge queue"`)
  */
 import {
   BadRequestException,
@@ -49,6 +54,7 @@ import { createLogger } from "../../../shared/utils/logger.js";
 import { OptionalAuthGuard } from "../../../nest/guards/optional-auth.guard.js";
 import { BridgeCarryoverService } from "../services/BridgeCarryoverService.js";
 import type { CarryoverSummary } from "../services/carryoverCalculator.js";
+import { BridgeQueueService, type BridgeQueueView } from "../services/BridgeQueueService.js";
 import {
   BridgeConfirmService,
   BridgeNotFastCasualError,
@@ -76,6 +82,7 @@ export class BridgeNestController {
     @Inject(BridgeItemCompleteService)
     private readonly itemCompleteService: BridgeItemCompleteService,
     @Inject(BridgeCarryoverService) private readonly carryoverService: BridgeCarryoverService,
+    @Inject(BridgeQueueService) private readonly queueService: BridgeQueueService,
   ) {}
 
   /** POST /v1/bridge/confirm — validate the key, then confirm once per key. */
@@ -128,6 +135,24 @@ export class BridgeNestController {
       throw new InternalServerErrorException({
         code: "LOAD_FAILED",
         message: "Failed to load bridge carryover",
+      });
+    }
+  }
+
+  /** GET /v1/bridge/queue — read-only queue items; a guest gets `null` with no read. */
+  @Get("queue")
+  @UseGuards(OptionalAuthGuard)
+  async queue(@Req() req: Request): Promise<{ queue: BridgeQueueView | null }> {
+    const userId = req.userId as string | undefined;
+    if (userId === undefined) return { queue: null };
+
+    try {
+      return { queue: await this.queueService.read(userId) };
+    } catch (error) {
+      logger.error("Failed to load bridge queue", error);
+      throw new InternalServerErrorException({
+        code: "LOAD_FAILED",
+        message: "Failed to load bridge queue",
       });
     }
   }

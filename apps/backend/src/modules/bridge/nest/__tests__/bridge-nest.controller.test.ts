@@ -18,6 +18,7 @@ import {
   type BridgeConfirmService,
 } from "../../services/BridgeConfirmService.js";
 import type { BridgeCarryoverService } from "../../services/BridgeCarryoverService.js";
+import type { BridgeQueueService } from "../../services/BridgeQueueService.js";
 import {
   BridgeItemNotFoundError,
   BridgeTierLockedError,
@@ -46,6 +47,7 @@ describe("BridgeNestController (Epic 41 / Story 41-4)", () => {
       confirmService as unknown as BridgeConfirmService,
       itemCompleteService as unknown as BridgeItemCompleteService,
       { read: vi.fn() } as unknown as BridgeCarryoverService,
+      { read: vi.fn() } as unknown as BridgeQueueService,
     );
   });
 
@@ -124,6 +126,7 @@ describe("BridgeNestController.complete (Epic 41 / Story 41-5)", () => {
       confirmService as unknown as BridgeConfirmService,
       itemCompleteService as unknown as BridgeItemCompleteService,
       { read: vi.fn() } as unknown as BridgeCarryoverService,
+      { read: vi.fn() } as unknown as BridgeQueueService,
     );
   });
 
@@ -210,6 +213,7 @@ describe("BridgeNestController.carryover (Epic 41 / Story 41-7 prerequisite)", (
       { confirm: vi.fn() } as unknown as BridgeConfirmService,
       { complete: vi.fn() } as unknown as BridgeItemCompleteService,
       carryoverService as unknown as BridgeCarryoverService,
+      { read: vi.fn() } as unknown as BridgeQueueService,
     );
   });
 
@@ -276,6 +280,70 @@ describe("BridgeNestController.carryover (Epic 41 / Story 41-7 prerequisite)", (
     expect(error.getResponse()).toEqual({
       code: "LOAD_FAILED",
       message: "Failed to load bridge carryover",
+    });
+  });
+});
+
+describe("BridgeNestController.queue (Epic 41 / Story 41-8 prerequisite)", () => {
+  let queueService: { read: ReturnType<typeof vi.fn> };
+  let controller: BridgeNestController;
+
+  beforeEach(() => {
+    queueService = { read: vi.fn() };
+    controller = new BridgeNestController(
+      { confirm: vi.fn() } as unknown as BridgeConfirmService,
+      { complete: vi.fn() } as unknown as BridgeItemCompleteService,
+      { read: vi.fn() } as unknown as BridgeCarryoverService,
+      queueService as unknown as BridgeQueueService,
+    );
+  });
+
+  it("returns { queue: null } for a guest with no read (not a 401 wall)", async () => {
+    const result = await controller.queue(makeReq(undefined));
+
+    expect(result).toEqual({ queue: null });
+    expect(queueService.read).not.toHaveBeenCalled();
+  });
+
+  it("returns the queue items and daily cap for a signed-in learner", async () => {
+    const queue = {
+      items: [
+        {
+          bridgeItemId: ITEM_ID,
+          tier: "tier_2_handwriting",
+          unlockStatus: "locked_pending_recognition",
+          languageItemId: "好",
+          grammarPatternId: null,
+          scheduledDayOffset: 0,
+        },
+      ],
+      dailyBridgeCap: 10,
+    };
+    queueService.read.mockResolvedValue(queue);
+
+    const result = await controller.queue(makeReq("user-1"));
+
+    expect(queueService.read).toHaveBeenCalledWith("user-1");
+    expect(result).toEqual({ queue });
+  });
+
+  it("returns an empty items list for an empty learner without error", async () => {
+    queueService.read.mockResolvedValue({ items: [], dailyBridgeCap: 10 });
+
+    const result = await controller.queue(makeReq("user-empty"));
+
+    expect(result).toEqual({ queue: { items: [], dailyBridgeCap: 10 } });
+  });
+
+  it("maps an unexpected read failure to 500 LOAD_FAILED", async () => {
+    queueService.read.mockRejectedValue(new Error("db down"));
+
+    const error = await controller.queue(makeReq("user-1")).catch((e) => e);
+
+    expect(error).toBeInstanceOf(InternalServerErrorException);
+    expect(error.getResponse()).toEqual({
+      code: "LOAD_FAILED",
+      message: "Failed to load bridge queue",
     });
   });
 });

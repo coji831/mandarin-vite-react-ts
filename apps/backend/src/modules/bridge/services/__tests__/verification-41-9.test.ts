@@ -24,6 +24,7 @@ import { ConflictException, NotFoundException } from "@nestjs/common";
 import type { Request } from "express";
 import { getStudiedSet, isMastered } from "@mandarin/shared-constants";
 import { BridgeNestController } from "../../nest/bridge-nest.controller.js";
+import { BridgeQueueService } from "../BridgeQueueService.js";
 import {
   BridgeConfirmService,
   BRIDGE_TARGET_HSK_LEVEL,
@@ -258,7 +259,13 @@ describe("Epic 41 / Story 41-9: bridge verification suite", () => {
     const carryoverService = new BridgeCarryoverService(
       store.repository as unknown as BridgeRepository,
     );
-    controller = new BridgeNestController(confirmService, completeService, carryoverService);
+    const queueService = new BridgeQueueService(store.repository as unknown as BridgeRepository);
+    controller = new BridgeNestController(
+      confirmService,
+      completeService,
+      carryoverService,
+      queueService,
+    );
   });
 
   describe("AC1: Month-4 simulation (300 mastered audio_spoken words)", () => {

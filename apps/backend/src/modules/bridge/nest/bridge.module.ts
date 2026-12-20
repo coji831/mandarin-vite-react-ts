@@ -11,6 +11,7 @@ import { BridgeNestController } from "./bridge-nest.controller.js";
 import { BridgeConfirmService } from "../services/BridgeConfirmService.js";
 import { BridgeItemCompleteService } from "../services/BridgeItemCompleteService.js";
 import { BridgeCarryoverService } from "../services/BridgeCarryoverService.js";
+import { BridgeQueueService } from "../services/BridgeQueueService.js";
 import { BridgeRepository } from "../repositories/BridgeRepository.js";
 import { GuardsModule } from "../../../nest/guards/guards.module.js";
 import { LearnerTrackService } from "../../progression/index.js";
@@ -36,11 +37,21 @@ import { ProgressionModule } from "../../progression/nest/progression.module.js"
       inject: [BridgeRepository],
     },
     {
+      provide: BridgeQueueService,
+      useFactory: (repository: BridgeRepository) => new BridgeQueueService(repository),
+      inject: [BridgeRepository],
+    },
+    {
       provide: BridgeItemCompleteService,
       useFactory: (repository: BridgeRepository) => new BridgeItemCompleteService(repository),
       inject: [BridgeRepository],
     },
   ],
-  exports: [BridgeConfirmService, BridgeItemCompleteService, BridgeCarryoverService],
+  exports: [
+    BridgeConfirmService,
+    BridgeItemCompleteService,
+    BridgeCarryoverService,
+    BridgeQueueService,
+  ],
 })
 export class BridgeModule {}
