@@ -1,13 +1,13 @@
 ---
 purpose: "Epic 40 pack — Rolling Lag & the Pivot: readiness diagnostic, data-threshold pivot to clean hànzi, Pinyin-IME drill, pinned 0% Handwriting badge"
-status: completed-with-gaps
+status: completed
 last-verified: 2026-12-20
 type: planning
 ---
 
 # Epic 40: Rolling Lag & the Pivot
 
-**Status:** completed-with-gaps — closed 2026-12-20 on the binding text [`docs/planning/epics/epic-40.md`](../../planning/epics/epic-40.md), which wins on conflict. Six of seven stories are completed; story 40-5 is deferred (see the close record below). AC5 (readiness values) is unticked, so the epic cannot be `completed`. Carries MVP-11, MVP-12. Blocks 41 and 47; 48 follows transitively. `epic:ready` treats `completed-with-gaps` as not closed: see the open decision below.
+**Status:** completed — closed 2026-12-20 on the binding text [`docs/planning/epics/epic-40.md`](../../planning/epics/epic-40.md), which wins on conflict. Six of seven stories are completed; story 40-5 is deferred (see the close record below). AC5 (readiness values) is deferred to Epic 47 with the reason recorded under Deferrals. Carries MVP-11, MVP-12. Blocks 41 and 47 until they are planned; 48 follows transitively.
 
 ## Goal
 
@@ -122,14 +122,16 @@ Build order: 40-1 and 40-4 first (no UI); 40-2 and 40-3 after 40-1; 40-5 after 4
 - [x] Composition shifts into the 65-70 / 30-35 / 0 bands, and writing stays at zero. (S2)
 - [x] IME drills present a Pinyin prompt and accept only the correct candidate; a wrong candidate is recorded against
       `digital_recognition`. (S3, S7)
-- [ ] The readiness indicator explains itself in one sentence naming the measured signals, and never blocks the pivot. (S5, S7)
-      **Unticked, deferred:** the explanation and the non-blocking behaviour are delivered, but the measured values
-      are not recorded (`dependencyRatio` null, `homophoneClusters` 0). Deferral: Epic 32 taxonomy decision, carried to Epic 47.
 - [x] UI-FIX-04 (part: pinned 0% Handwriting badge): the badge renders on the Fast Casual surfaces, and a component
       test asserts it. (S7)
 
 ## Deferrals
 
+- **AC5 readiness values -> Epic 47.** The readiness explanation and the non-blocking behaviour are delivered (S5, S7),
+  but the measured values are not recorded: `dependencyRatio` is always `null` and `homophoneClusters` is always `0`,
+  because reader token opens and typing wrong-candidate events are not recorded yet. The inputs are reader token opens
+  and typing candidate events (see `docs/planning/epics/epic-47.md`, "Incoming from Epic 40"). Owner approved closing this
+  epic as `completed` with AC5 deferred to Epic 47 (2026-12-20).
 - Calendar-based pivot -> not v1 (binding non-goal; AC1 forbids a calendar input).
 - Diagnostic placement tests -> not v1 (binding non-goal).
 - Adaptive difficulty and adaptive sequencer -> not v1 (binding non-goal; the track weighting composes the queue).
@@ -220,10 +222,9 @@ The binding text is not edited, and no AC is reworded to make the close pass.
    recorded in `docs/planning/epics/epic-47.md` ("Incoming from Epic 40"), the epic that owns the readiness read.
    Owner decision, recommendation taken: the recommended default above.
 
-**Open decision for the owner: epic status and dependents.** This epic closes as `completed-with-gaps`, because an AC
-stays unticked. `scripts/epic-ready.mjs` requires dependencies to be `completed`, so Epics 41 and 47 will read as
-blocked by 40 until the owner decides. Recommendation: accept `completed-with-gaps` as closed in `epic-ready.mjs`
-(one-line change in a later story), or record an owner acknowledgement that 40's readiness gap is carried.
+**Resolved: epic status and dependents.** The owner approved closing Epic 40 as `completed` on 2026-12-20, with AC5
+(readiness values) deferred to Epic 47 (see Deferrals). The epic-ready rule reads `completed` as closed, so this
+unblocks Epic 41. Epic 47 still depends on Epic 41 and stays blocked by that.
 
 **Recorded follow-ups (not fixed in this close).**
 
