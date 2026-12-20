@@ -1,13 +1,13 @@
 ---
 purpose: "Story 41-7 — Carryover summary and degradation to manual placement (frontend, reports archetype)"
-status: planned
+status: completed
 last-verified: 2026-12-20
 type: story
 ---
 
 # Story 41-7: Carryover summary and degradation
 
-**Status:** planned
+**Status:** completed
 
 ## Requirement
 
@@ -41,12 +41,22 @@ residualByTier } }` for a registered learner and `{ carryover: null }` (200, no 
 
 ## Verification
 
-| Command                                                            | Result                                                                                                    |
-| ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
-| `npm run test --workspace=@mandarin/frontend` (summary component)  | —                                                                                                         |
-| `npx vitest run src/modules/bridge src/nest/guards` (apps/backend) | pass: 12 files, 101 tests (prerequisite: carryover controller contract, service, optional-auth inventory) |
+| Command                                                            | Result                                                                                                           |
+| ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| `npm run test --workspace=@mandarin/frontend` (summary component)  | —                                                                                                                |
+| `npx vitest run src/modules/bridge src/nest/guards` (apps/backend) | pass: 12 files, 101 tests (prerequisite: carryover controller contract, service, optional-auth inventory)        |
+| `npx vitest run src/features/bridge` (apps/frontend)               | pass: 3 files, 12 tests (service MSW contract, hook states and retry, component guest/loading/ready/empty/error) |
+| `npm run format:check`                                             | pass                                                                                                             |
+| `npm run lint`                                                     | pass: 0 errors (repo-wide warnings are pre-existing)                                                             |
+| `npm run lint:css --workspace=@mandarin/frontend`                  | pass: no CSS added                                                                                               |
+| `npm run build`                                                    | pass (workspace build and frontend type-check)                                                                   |
+| `npm test` (changed scope)                                         | pass: 3 files, 82 tests                                                                                          |
+| `npm run design-audit:foundation`                                  | pass: 0 page-anatomy findings                                                                                    |
 
 ## Status
 
-- Commits: none yet for the frontend story; the prerequisite is the commit above.
-- Not done / limitations: none planned.
+**Status:** completed. The carryover summary surface is built as a props-only `CarryoverSummary` (reports archetype: PageShell, PageHeader, PageStack, PageGrid) fed by `useCarryover` and `fetchCarryover` (`features/bridge`). Guest renders null; loading renders a Skeleton at final height; error renders a spine `Alert` with the stated reason and an optional manual-placement action; ready renders the carried counts, the skipped-beginner-audio statement and the four-tier residual; zero counts render as zeros.
+
+- Commits: this story's single commit, `feat(epic-41): add carryover summary and degradation`.
+- Deviations: no Storybook story (the storybook rule limits stories to shared components; the feature component is covered by the RTL suite). The summary is not mounted before the HSK dashboard: no bridge route exists yet and the mount belongs to the wizard in 41-8. The spine `Progress` and `Empty` imports are not used (no total to derive a percentage; zeros render as numbers).
+- Not done / limitations: mounting into the dashboard flow is deferred to 41-8.
