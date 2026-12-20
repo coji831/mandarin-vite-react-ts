@@ -1,7 +1,7 @@
 ---
 purpose: "Telemetry & KPIs — retention, pivot churn, switch adoption and speaking compliance on the activity log. Carries MVP-15."
 status: ratified
-last-verified: 2026-12-16
+last-verified: 2026-12-20
 type: planning
 epic-status: planned
 dependencies: [27, 32, 33, 35, 37, 38, 40, 41]
@@ -128,6 +128,18 @@ definition, the taxonomy assertion and the empty-cohort test.
   may rename it in its taxonomy (one member either way).
 - **Should the internal metrics surface sit behind the admin guard at launch?** Recommended default:
   yes — place it at `GET /v1/admin/telemetry/kpis`; 48's guard matrix closes it.
+
+## Incoming from Epic 40 (recorded 2026-12-20)
+
+- **Readiness inputs are not recorded yet.** Epic 40 closed with `completed-with-gaps`: its readiness
+  indicator returns `dependencyRatio: null` and `homophoneClusters: 0` for every learner (AC5 of
+  `docs/planning/epics/epic-40.md` stays unticked). Two sources are missing: reader token opens (the
+  dependency-ratio denominator) and typing wrong-candidate events (the homophone-cluster input; the verify
+  route records only the SRS rating, not the candidate or its syllable).
+- **Decision for the Epic 32 taxonomy (owner, not decided here).** Recommended default: record reader token
+  opens and typing candidate events as `ActivityEvent` members through Epic 32's single write path, the same
+  route `pinyin_reveal_logged` takes, so the readiness read can count them. The epic that owns the readiness
+  read is named in `docs/planning/epics-25-49.md` (Epic 47 reads `pinyin_reveal_logged` on fixture events).
 
 ---
 

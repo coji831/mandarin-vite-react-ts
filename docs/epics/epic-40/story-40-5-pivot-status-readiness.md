@@ -1,13 +1,13 @@
 ---
 purpose: "Story 40-5 — Pivot status and readiness endpoint (backend)"
-status: in-progress
+status: deferred
 last-verified: 2026-12-20
 type: story
 ---
 
 # Story 40-5: Pivot status and readiness
 
-**Status:** in-progress
+**Status:** deferred — the route, status service, provider and clock test landed; the two readiness-metric ACs stay open (no recorded data source). Deferred to the Epic 32 taxonomy decision carried to Epic 47 (see README, Verification (at close)).
 
 ## Requirement
 
@@ -46,7 +46,7 @@ The status replaces the always-false pivot fixture that Epic 39 left in place.
 
 ## Status
 
-- **Status:** in-progress. The route, the status service, the pivot provider, the study queue wiring and the clock test are complete. Two readiness inputs have no recorded data source, so `dependencyRatio` and `homophoneClusters` are in their empty state for every learner. The two ACs above stay open until the owner decides the source (see Not done).
+- **Status:** deferred (reason: two readiness-input ACs unmet, no recorded source). The route, the status service, the pivot provider, the study queue wiring and the clock test are complete. Two readiness inputs have no recorded data source, so `dependencyRatio` and `homophoneClusters` are in their empty state for every learner. The two ACs above stay open until the owner decides the source (see Not done).
 - Commits: the story commit on branch `epic-40-rolling-lag-pivot`, subject `feat(epic-40): add pivot status route and readiness diagnostic` (SHA derived at epic close). The reveal fix is a separate commit, `fix(epic-40): reject reveal for unknown word id`, which is the only change to Story 40-4's behaviour.
 - What landed:
   - `GET /v1/progression/pivot-status` (`optionalAuth`): `pivoted` from `isPivotReached` (Story 40-1) over the PhaseGate track and the `isMastered` count of `audio_spoken` rows; `threshold` is `GATE_THRESHOLDS.PIVOT_MASTERED_SPOKEN_MIN`. A guest gets the empty status and no read.
