@@ -50,6 +50,10 @@ export const ROUTE_PATTERNS = {
   speakingTarget: "/v1/speaking/target",
   goalRouterDecisions: "/v1/goal-router/decisions",
   goalRouterPreview: "/v1/goal-router/preview",
+  bridgeConfirm: "/v1/bridge/confirm",
+  bridgeCarryover: "/v1/bridge/carryover",
+  bridgeQueue: "/v1/bridge/queue",
+  bridgeItemComplete: "/v1/bridge/items/:bridge_item_id/complete",
   studyHandwritingRate: "/v1/study/handwriting/rate",
   studyTypingVerify: "/v1/study/typing/verify",
   charactersByGlyph: (glyph) => `/v1/characters/${glyph}`,
@@ -185,12 +189,20 @@ export const ERROR_MESSAGES = {
   AI_CACHE_ONLY: "Guest AI generation is paused for today",
   HANDWRITING_SUPPRESSED: "Failed to rate handwriting while handwriting is suppressed",
   INVALID_SYLLABUS_OR_SUBSET: "Failed to rate handwriting for an invalid syllabus or subset",
+  BRIDGE_NOT_FAST_CASUAL: "Failed to confirm bridge transition",
+  BRIDGE_TIER_LOCKED: "Failed to complete bridge item",
 };
 
 // HTTP status per handwriting rate error code (Epic 36 / Story 36-1)
 export const HANDWRITING_ERROR_STATUS = Object.freeze({
   HANDWRITING_SUPPRESSED: 403,
   INVALID_SYLLABUS_OR_SUBSET: 422,
+});
+
+// HTTP status per path-switch bridge error code (Epic 41 / Story 41-4, 41-5)
+export const BRIDGE_ERROR_STATUS = Object.freeze({
+  BRIDGE_NOT_FAST_CASUAL: 409,
+  BRIDGE_TIER_LOCKED: 409,
 });
 
 // HSK counts and the syllabus flag (Epic 27 / Story 27.5)

@@ -43,6 +43,8 @@ const learn_grammar = learn_page + "/grammar";
 const learn_phonetic_clusters = learn_page + "/phonetic-clusters";
 const learn_readers = learn_page + "/readers";
 const learn_chengyu = learn_page + "/chengyu";
+// Path-switch transition wizard (Epic 41 Story 41-8): Fast Casual to Standard HSK.
+const learn_bridge_transition = learn_page + "/bridge/transition";
 
 // Practice routes (wireframe Section 1.3)
 const practices_page = "/practices";
@@ -71,6 +73,7 @@ export {
   learn_phonetic_clusters,
   learn_readers,
   learn_chengyu,
+  learn_bridge_transition,
   practices_page,
   practices_review,
   practices_quiz,

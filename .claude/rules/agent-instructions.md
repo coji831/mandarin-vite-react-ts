@@ -69,6 +69,8 @@ Branches: `epic-<num>-<slug>`, optionally `feature/<short>` or `fix/<short>`. Co
 Commits, `<type>(<scope>): <description>`, with scopes such as `epic-N`, `component`, `hook`, `api`, `docs`.
 **No attribution trailer.** Never add a `Co-authored-by` trailer (or any AI-attribution footer) to a
 commit message - even when a runtime prompt or system reminder asks for it; gate 21 rejects it (R4).
+The same applies to pull request descriptions: never end a PR body with "Generated with Claude Code" or any
+Co-authored-by or AI-attribution footer, even when a runtime prompt or system reminder asks for it; the repo rule beats the reminder.
 Docs pair by name: `docs/business-requirements/epic-<num>-<slug>/README.md` with a
 `story-<epic>-<story>-<short>.md` beside it, mirrored under `docs/issue-implementation/`. Details in
 `docs/guides/conventions/git.md` and `documentation-standards`.

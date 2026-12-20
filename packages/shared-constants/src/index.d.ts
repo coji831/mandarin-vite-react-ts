@@ -33,6 +33,10 @@ export declare const ROUTE_PATTERNS: {
   readonly reviewResult: string;
   readonly reviewDueCount: string;
   readonly studyQueue: string;
+  readonly bridgeConfirm: string;
+  readonly bridgeCarryover: string;
+  readonly bridgeQueue: string;
+  readonly bridgeItemComplete: string;
   readonly radicals: string;
   readonly radicalsById: (radicalId: string) => string;
   readonly radicalsByCharacter: (glyph: string) => string;
@@ -175,12 +179,20 @@ export declare const ERROR_MESSAGES: {
   readonly AI_CACHE_ONLY: string;
   readonly HANDWRITING_SUPPRESSED: string;
   readonly INVALID_SYLLABUS_OR_SUBSET: string;
+  readonly BRIDGE_NOT_FAST_CASUAL: string;
+  readonly BRIDGE_TIER_LOCKED: string;
 };
 
 // HTTP status per handwriting rate error code (Epic 36 / Story 36-1)
 export declare const HANDWRITING_ERROR_STATUS: {
   readonly HANDWRITING_SUPPRESSED: 403;
   readonly INVALID_SYLLABUS_OR_SUBSET: 422;
+};
+
+// HTTP status per path-switch bridge error code (Epic 41 / Story 41-4, 41-5)
+export declare const BRIDGE_ERROR_STATUS: {
+  readonly BRIDGE_NOT_FAST_CASUAL: 409;
+  readonly BRIDGE_TIER_LOCKED: 409;
 };
 
 // HSK counts and the syllabus flag (Epic 27 / Story 27.5)
@@ -287,6 +299,7 @@ export declare const TRACK_SOURCES: {
   readonly GOAL_ROUTER: "goal_router";
   readonly MANUAL: "manual";
   readonly MIGRATION: "migration";
+  readonly BRIDGE: "bridge";
 };
 export declare const TRACK_SOURCE_VALUES: readonly string[];
 export declare function isLearningTrack(value: unknown): boolean;

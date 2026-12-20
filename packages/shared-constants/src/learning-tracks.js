@@ -22,6 +22,8 @@ export const TRACK_SOURCES = Object.freeze({
   GOAL_ROUTER: "goal_router",
   MANUAL: "manual",
   MIGRATION: "migration",
+  /** Epic 41 (additive): the Fast Casual to Standard HSK bridge confirm (Story 41-4). */
+  BRIDGE: "bridge",
 });
 
 /** The permitted `source` values, in declaration order. */
