@@ -1,13 +1,13 @@
 ---
 purpose: "Epic 40 pack — Rolling Lag & the Pivot: readiness diagnostic, data-threshold pivot to clean hànzi, Pinyin-IME drill, pinned 0% Handwriting badge"
-status: planned
+status: completed-with-gaps
 last-verified: 2026-12-20
 type: planning
 ---
 
 # Epic 40: Rolling Lag & the Pivot
 
-**Status:** planned — planned 2026-12-20 on the binding text [`docs/planning/epics/epic-40.md`](../../planning/epics/epic-40.md), which wins on conflict. `npm run epic:ready -- 40` is READY (dependencies 27, 30, 32, 35, 38, 39 all `completed`). Carries MVP-11, MVP-12. Blocks 41 and 47; 48 follows transitively.
+**Status:** completed-with-gaps — closed 2026-12-20 on the binding text [`docs/planning/epics/epic-40.md`](../../planning/epics/epic-40.md), which wins on conflict. Six of seven stories are completed; story 40-5 is deferred (see the close record below). AC5 (readiness values) is unticked, so the epic cannot be `completed`. Carries MVP-11, MVP-12. Blocks 41 and 47; 48 follows transitively. `epic:ready` treats `completed-with-gaps` as not closed: see the open decision below.
 
 ## Goal
 
@@ -95,11 +95,11 @@ The types, routes and events this epic owns. A consumer reads these, never this 
 
 | #    | Story                                    | Status    | Commit |
 | ---- | ---------------------------------------- | --------- | ------ |
-| 40-1 | Pivot threshold and predicate            | planned   | —      |
-| 40-2 | Post-pivot band profile                  | planned   | —      |
-| 40-3 | Typing verify endpoint                   | planned   | —      |
-| 40-4 | Reveal event through the activity writer | planned   | —      |
-| 40-5 | Pivot status and readiness               | planned   | —      |
+| 40-1 | Pivot threshold and predicate            | completed | —      |
+| 40-2 | Post-pivot band profile                  | completed | —      |
+| 40-3 | Typing verify endpoint                   | completed | —      |
+| 40-4 | Reveal event through the activity writer | completed | —      |
+| 40-5 | Pivot status and readiness               | deferred  | —      |
 | 40-6 | Reader pivot wiring                      | completed | —      |
 | 40-7 | IME drill and 0% Handwriting badge       | completed | —      |
 
@@ -115,15 +115,17 @@ Build order: 40-1 and 40-4 first (no UI); 40-2 and 40-3 after 40-1; 40-5 after 4
 
 ## Acceptance criteria
 
-- [ ] The pivot fires at the configured mastered-word threshold in both directions of the boundary (199/200, 299/300),
+- [x] The pivot fires at the configured mastered-word threshold in both directions of the boundary (199/200, 299/300),
       never on elapsed time: a learner whose state is unchanged across 120 simulated days keeps the same result.
       `PIVOT_MASTERED_SPOKEN_MIN` is test-asserted inside [200, 300]. The predicate is `isMastered`, imported from Epic 35, not redeclared. (S1)
-- [ ] After the pivot, the reader's default is clean hànzi, and tap-to-reveal still works per token. (S6)
-- [ ] Composition shifts into the 65-70 / 30-35 / 0 bands, and writing stays at zero. (S2)
-- [ ] IME drills present a Pinyin prompt and accept only the correct candidate; a wrong candidate is recorded against
+- [x] After the pivot, the reader's default is clean hànzi, and tap-to-reveal still works per token. (S6)
+- [x] Composition shifts into the 65-70 / 30-35 / 0 bands, and writing stays at zero. (S2)
+- [x] IME drills present a Pinyin prompt and accept only the correct candidate; a wrong candidate is recorded against
       `digital_recognition`. (S3, S7)
 - [ ] The readiness indicator explains itself in one sentence naming the measured signals, and never blocks the pivot. (S5, S7)
-- [ ] UI-FIX-04 (part: pinned 0% Handwriting badge): the badge renders on the Fast Casual surfaces, and a component
+      **Unticked, deferred:** the explanation and the non-blocking behaviour are delivered, but the measured values
+      are not recorded (`dependencyRatio` null, `homophoneClusters` 0). Deferral: Epic 32 taxonomy decision, carried to Epic 47.
+- [x] UI-FIX-04 (part: pinned 0% Handwriting badge): the badge renders on the Fast Casual surfaces, and a component
       test asserts it. (S7)
 
 ## Deferrals
@@ -141,9 +143,93 @@ Build order: 40-1 and 40-4 first (no UI); 40-2 and 40-3 after 40-1; 40-5 after 4
 
 ## Verification (at close)
 
-| Gate   | Command              | Result                               |
-| ------ | -------------------- | ------------------------------------ |
-| Tier 2 | `quality-gates` 6-20 | not run (planned; run at epic close) |
+Tier 2 measured at close on HEAD `e076a334` (run 2026-12-20; logs under `logs/`). Gate numbers follow `quality-gates`.
+
+| Gate | Command                                                                                                                              | Result                                                                                                                                                                                   |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 6    | `npm run test:full`                                                                                                                  | pass: exit 0, 225 files / 2385 tests passed (`logs/gate6-test-full-epic40-close.log`)                                                                                                    |
+| 7    | `npm run test-storybook --workspace=@mandarin/frontend`; `check:registry-stories`; `check:module-boundaries`; `check:page-inventory` | pass: storybook exit 0 (`logs/gate7-storybook-epic40-close.log`); 42 shared components PASS; direction rule clean; page inventory 25 entries (23 conforms, 2 diverges)                   |
+| 8    | `npm run design:lint`                                                                                                                | pass: 0 errors, 0 warnings, 0 infos                                                                                                                                                      |
+| 10   | `npm run typecheck --workspace=@mandarin/backend`                                                                                    | pass: `tsc --noEmit` exit 0 (`logs/gate10-typecheck-backend-epic40-close.log`)                                                                                                           |
+| 11   | `.claude/skills/frontend-audit/SKILL.md`                                                                                             | **not run in this close**: open. Gate 11 needs a recorded PASS row before the close is complete                                                                                          |
+| 12   | `.claude/skills/backend-audit/SKILL.md`                                                                                              | **not run in this close**: open. Gate 12 needs a recorded PASS row before the close is complete                                                                                          |
+| 13   | `npm run check:system-map`; `npm run check:doc-links`                                                                                | pass: system map PASS; doc links 127 current = 127 pinned baseline, 0 new, 0 stale; spine canary matches (152 files). Canary line in `spine-usage.md` corrected 149 -> 152 in this close |
+| 14   | `npm run check:design-parity`                                                                                                        | pass: 45 token/var pairs                                                                                                                                                                 |
+| 15   | `npm run check:spine-parity`                                                                                                         | pass: 92 canonical, 2 override, 48 domain, 0 generic, 0 deprecated                                                                                                                       |
+| 16   | `npm run check:class-catalog`                                                                                                        | pass: 160 classes                                                                                                                                                                        |
+| 17   | `npm run check:load`                                                                                                                 | pass: always-on 5,512 B (13,488 B headroom)                                                                                                                                              |
+| 18   | `npm run check:solar-parity`                                                                                                         | pass: every gate resolves and is runnable by solar                                                                                                                                       |
+| 19   | `npm run validate:radical-content`; `validate:grammar-content`; `validate:chengyu-content`                                           | pass: all three exit 0                                                                                                                                                                   |
+| 20   | `npm run check:closure`                                                                                                              | pass: 0 genuinely dangling                                                                                                                                                               |
+
+No red was matched to `known-failures.md`, and no unknown red blocks the close. Gates 11 and 12 are open (see the
+table). Gate 9 is parked in `quality-gates`.
+
+**Surface table (epic-close).** Each surface was opened or searched for Epic 40 terms and checked:
+
+| Surface                                           | Outcome                                                                                                                                                                                                                                                                                       |
+| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `docs/architecture.md`                            | verified current: no pivot, typing-verify or reveal claim; not edited                                                                                                                                                                                                                         |
+| `README.md` (root)                                | verified current: no Epic 40 reference; not edited                                                                                                                                                                                                                                            |
+| `apps/backend/README.md`                          | verified current: rows for `GET /api/v1/progression/pivot-status` and `POST /api/v1/progression/pivot-preview/acknowledge` match `ROUTE_PATTERNS` under the global `api` prefix (`apps/backend/src/nest/configure-app.ts`), and `pivoted = eligible && acknowledged` matches `pivotStatus.ts` |
+| `apps/frontend/README.md`                         | verified current: no Epic 40 reference                                                                                                                                                                                                                                                        |
+| `docs/knowledge-base/` and `docs/guides/`         | verified current: no pivot or Epic 40 claim; no article extracted at this close (see follow-ups)                                                                                                                                                                                              |
+| `docs/coverage.md` and generated `docs/README.md` | verified current: `check:system-map` PASS; the map row reads the epic front matter (`status: completed-with-gaps`) after regeneration                                                                                                                                                         |
+| epic and story docs                               | close sections updated; story 40-5 deferred, other stories completed                                                                                                                                                                                                                          |
+| `.claude/rules/` rules                            | none changed at this close                                                                                                                                                                                                                                                                    |
+
+**Truth-check (code, measured now).** Routes present in `ROUTE_PATTERNS` (`packages/shared-constants/src/index.js`):
+`progressionPivotStatus` (`/v1/progression/pivot-status`), `progressionPivotPreviewAcknowledge`
+(`/v1/progression/pivot-preview/acknowledge`), `studyTypingVerify` (`/v1/study/typing/verify`), `readersWordReveal`
+(`/v1/readers/words/:wordId/reveal`). Controllers declare the same verbs and paths (`progression-nest.controller.ts`,
+`typing-nest.controller.ts`, `readers-nest.controller.ts`). Named symbols all exist: `PIVOT_MASTERED_SPOKEN_MIN`
+(`apps/backend/src/config/gate-thresholds.ts`, value 300, load-time guard [200, 300]), `isPivotReached`
+(`apps/backend/src/modules/progression/services/pivotPredicate.ts`), `FAST_CASUAL_POST_PIVOT_BAND_BOUNDS`
+(`packages/shared-constants/src/study.js`), `PivotPreviewPanel`, `ImeDrill`, `PivotReadiness`, `usePivotStatus`,
+`useRecordReveal` (all under `apps/frontend/src/features/readers/`). Module and feature folders named in the README
+exist (`apps/backend/src/modules/progression`, `readers`, `study`; `apps/frontend/src/features/readers`). Counts
+above are measured now. Data source: pivot mastery reads `audio_spoken` `SrsCardState` rows via `isMastered`.
+
+**AC tick summary.** AC1 ticked (threshold, predicate, calendar independence, boundary via the threshold argument).
+AC2 ticked (clean-hanzi default after the preview acknowledgment; tap-to-reveal kept). AC3 ticked (composition bands
+server-side). AC4 ticked (IME drill accepts only the correct candidate; wrong candidate recorded via typing verify).
+AC5 **unticked**: the explanation and the non-blocking behaviour are delivered, but `dependencyRatio` is always `null`
+and `homophoneClusters` is always `0`, because reader token opens and typing wrong-candidate events are not recorded.
+Deferral: the Epic 32 taxonomy decision carried to Epic 47. AC6 ticked (pinned 0% Handwriting badge, component test).
+The binding text is not edited, and no AC is reworded to make the close pass.
+
+**Owner-delegated decisions and deviations (recorded at close).**
+
+1. Pivot effective only after the preview acknowledgment (option 1). `pivoted = eligible && acknowledged`; `eligible` is the
+   predicate alone, `acknowledged` is the learner's preview acknowledgment (Story 40-6).
+2. Typing verify is one atomic SRS upsert, without an explicit `prisma.$transaction` (Story 40-3).
+3. AC wording change for 40-6: the client never computes the mode; the server resolves it. The story's AC was reworded,
+   the binding text was not.
+4. Optional threshold argument on `isPivotReached`, so the boundary tests can pass the threshold explicitly.
+5. Readiness carry-forward: `dependencyRatio` null and `homophoneClusters` 0 until the sources exist. The metric
+   sources are carried forward to the Epic 32 taxonomy decision (reader token opens and typing candidate events as
+   `ActivityEvent` members through 32's single write path, the same route as `pinyin_reveal_logged`). The decision is
+   recorded in `docs/planning/epics/epic-47.md` ("Incoming from Epic 40"), the epic that owns the readiness read.
+   Owner decision, recommendation taken: the recommended default above.
+
+**Open decision for the owner: epic status and dependents.** This epic closes as `completed-with-gaps`, because an AC
+stays unticked. `scripts/epic-ready.mjs` requires dependencies to be `completed`, so Epics 41 and 47 will read as
+blocked by 40 until the owner decides. Recommendation: accept `completed-with-gaps` as closed in `epic-ready.mjs`
+(one-line change in a later story), or record an owner acknowledgement that 40's readiness gap is carried.
+
+**Recorded follow-ups (not fixed in this close).**
+
+- (a) `useRecordReveal` may double-log on an auth flicker while the popover stays open on the same word.
+- (b) The `acknowledge-error` panel has no dismiss action.
+- (c) Import grouping in `readers-word-reveal.http.test.ts`: not fixed here. The close run is documentation-only and
+  does not edit test files.
+- (d) The `recordReveal` JSDoc "never throws" wording (`readers-nest.controller.ts`, and the same claim in
+  `ActivityService.ts`): not fixed here. It sits in production source, and the close run does not edit code.
+- Architecture: the pivot status service lives in `progression`, but `readers` and `study` consume it (module
+  inversion). Three wirings. Follow-up refactor.
+
+**Deferred stories.** Story 40-5 is `deferred`: the route, status service, provider and clock test are complete; the
+two readiness-metric ACs have no recorded source (see its Status section).
 
 ## Design note (UI epics only)
 
