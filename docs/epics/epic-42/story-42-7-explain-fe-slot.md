@@ -51,8 +51,23 @@ The slot is collapsed by default inside the Focus chrome; it is not an always-on
 | Chromatic                                                                       | skipped by owner decision (the one gate left open; visual regression not run)                     |
 
 Frontend-audit Part 1 on the mounted slot: reviewed in the reader body at the component and DOM level (the slot sits
-in the existing `reading-view` body, collapsed by default, no page-scoped CSS, tokens only). A live browser pass was not
-run: no dev servers were up and the reader needs the backend with a seeded passage. The review found no real defects.
+in the existing `reading-view` body, collapsed by default, no page-scoped CSS, tokens only).
+
+Live browser review (2026-12-20, HEAD `ceff9d70`, frontend on port 5174 because 5173 was held by another chat's server,
+backend on 3001):
+
+- Reader `/learn/readers/p_00001` loads seeded passages from `GET /api/v1/readers/passages` (200). Tapping a character
+  selects a word; the slot mounts in the reader body and is collapsed by default (`Explain this` trigger, no panel).
+- Keyboard: the trigger shows a solid 2px focus-visible outline with a 2px offset after Shift+Tab/Tab; Enter expands it.
+- Expanded state: the request `POST /api/v1/assistant/explain` returned 500 `INTERNAL_ERROR` because the Gemini upstream
+  answered 402 (prepaid credits depleted). The error panel ("Explanation unavailable", "Try again") renders inside the
+  body. Slot height settled at 191 px on the first error frame and stayed there; no layout shift on the transition.
+- Not verified live: the loading skeleton (the 500 returned within 260 ms), the populated state, empty, offline, quota
+  and candidates states. Populated needs a working Gemini key and quota. Those states remain covered by the Storybook
+  `ExplainSlotView` stories and the unit tests only.
+- Console: no errors from the explain slot. Only the expected 400 from the unauthenticated `auth/refresh` call and a
+  pre-navigation 404.
+- No real visual defect was proven in the browser, so no CSS or component change was made.
 
 ## Status
 

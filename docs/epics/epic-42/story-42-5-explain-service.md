@@ -49,3 +49,5 @@ The chain is curated, then `ExplainCache`, then shared database rows, then gener
   - A quota refusal is the structured `quota_exhausted` status with HTTP 200, not a 429. `ExplainResponse.quota` was removed as unused.
   - The retriever resolves kind `grammar` through `GrammarContentRepository` (content_id, then fuzzy and BM25 over name and structure), so grammar items can reach the `db` step.
   - `db` explanations are not persisted and carry no `explainId`.
+  - OPEN (2026-12-20): the explain body is generated in English, but the epic requires L2-only (target-language) definitions (the L2-only rule in `docs/epics/epic-42/README.md` and `docs/planning/epics/epic-42.md`). Observed on word `w_00001` (爱): the generated body is English. The fix belongs to the explain prompt (`apps/backend/src/prompts/explain/v1.ts`) and is a separate story or dated follow-up; it is NOT fixed in this change.
+  - Live verification that passed (2026-12-20, after the migration in story 42-4 was applied): explain returns `status` `ok` with `source` `generated`; a repeat call returns `source` `cache`.
