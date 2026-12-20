@@ -38,6 +38,6 @@ type: story
 
 ## Status
 
-- Commits: none yet.
+- Commits: 32ac1b31 (`feat(epic-41): add SRS carry and maintenance`).
 - Landed: `services/srsCarry.ts` (carry owns no SRS field; read-only low-frequency maintenance selection; PS-02 drill filter over the shared `isMastered` and `getStudiedSet`); `services/bridgeSchedule.ts` (`scheduleGapQueue`: entry i due on offset `floor(i / cap)`); `BridgeConfirmService` now persists the full ordered queue with day offsets (BRIDGE_DAILY_CAP per day) instead of the day-one list.
 - Not done / limitations: "low-frequency review" is expressed as selection over the existing interval-based `nextReview`; no SRS row is rewritten, so AC5 holds by construction. The PS-02 filter `filterPs02Drills` is exported but has no production caller: the bridge module has no drill composer and no item-list read route (`GET /v1/bridge/carryover` returns counts only), and the study module cannot be imported from the bridge module. Wiring it would need a new read route, so AC11 is un-ticked and carried forward. The Standard-track suppression itself is applied by Epic 35's `StudyQueueCandidateProvider` (`apps/backend/src/modules/study/services/StudyQueueCandidateProvider.ts`, `isMastered` over `audio_spoken`), which serves every learner's mastered audio rows. Tier 2 gates (6-20) are not run in this story build.

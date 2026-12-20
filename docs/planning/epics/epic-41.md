@@ -3,7 +3,7 @@ purpose: "Path-switch bridge — carryover summary and the four-tier gap queue, 
 status: ratified
 last-verified: 2026-12-16
 type: planning
-epic-status: planned
+epic-status: completed-with-gaps
 dependencies: [27, 30, 35, 36, 39, 40]
 ---
 
