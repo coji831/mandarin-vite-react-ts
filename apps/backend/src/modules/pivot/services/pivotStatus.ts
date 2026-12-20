@@ -26,7 +26,7 @@ import {
 } from "./pivotPredicate.js";
 import { GATE_THRESHOLDS } from "../../../config/gate-thresholds.js";
 import { PivotRepository } from "../repositories/PivotRepository.js";
-import { ActivityService } from "../../activity/services/ActivityService.js";
+import { ActivityService } from "../../activity/index.js";
 
 /** Trailing window for the readiness diagnostic, in days (Epic 40 BR pre-answer). */
 export const READINESS_WINDOW_DAYS = 7;

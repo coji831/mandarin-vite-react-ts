@@ -31,8 +31,10 @@ import {
   UnauthorizedException,
 } from "@nestjs/common";
 import { ReadersNestController } from "../readers-nest.controller.js";
-import { ActivityService } from "../../../activity/services/ActivityService.js";
-import type { ActivityEventRepository } from "../../../activity/repositories/ActivityEventRepository.js";
+import { ActivityService } from "../../../activity/index.js";
+
+/** Test-local structural shape: the one repository method the record path calls on insert. */
+type ActivityInsertStore = { insert: (userId: string, event: unknown) => Promise<unknown> };
 import {
   PassageNotFoundError,
   RateLimitExceededError,
@@ -204,7 +206,10 @@ describe("ReadersNestController", () => {
       // Real ActivityService over a repository whose insert rejects: record() must
       // absorb the persistence failure, so the reveal still answers 204.
       const insert = vi.fn().mockRejectedValue(new Error("activity writer unavailable"));
-      const realActivity = new ActivityService({ insert } as unknown as ActivityEventRepository);
+      const insertOnlyStore: ActivityInsertStore = { insert };
+      const realActivity = new ActivityService(
+        insertOnlyStore as unknown as ConstructorParameters<typeof ActivityService>[0],
+      );
       const resilientController = new ReadersNestController(mockService, realActivity);
 
       await expect(

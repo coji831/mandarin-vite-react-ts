@@ -11,8 +11,7 @@
 import { Module } from "@nestjs/common";
 import { PivotRepository } from "../repositories/PivotRepository.js";
 import { createPivotStatusService, PivotStatusService } from "../services/pivotStatus.js";
-import { ActivityModule } from "../../activity/nest/activity.module.js";
-import { ActivityService } from "../../activity/services/ActivityService.js";
+import { ActivityModule, ActivityService } from "../../activity/index.js";
 
 @Module({
   imports: [ActivityModule],
