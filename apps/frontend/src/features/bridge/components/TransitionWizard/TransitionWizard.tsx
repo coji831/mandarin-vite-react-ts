@@ -23,7 +23,8 @@ import {
   transitionStepAnnouncement,
   transitionStepEyebrow,
 } from "../../constants";
-import type { UseBridgeTransitionResult } from "../../hooks";
+import type { UseBridgeQueueResult, UseBridgeTransitionResult } from "../../hooks";
+import { GapQueue } from "../GapQueue";
 import {
   CapStep,
   CarryoverErrorStep,
@@ -44,6 +45,8 @@ export type TransitionWizardProps = Pick<
   | "handleConfirm"
 > & {
   carryover: UseBridgeTransitionResult["carryover"];
+  /** Gap queue state, mounted in step 2 (review residual by tier). */
+  queue: UseBridgeQueueResult;
   /** Optional manual-placement action when the carryover read fails. */
   onManualPlacement?: () => void;
 };
@@ -54,6 +57,7 @@ export function TransitionWizard({
   transition,
   replayed,
   carryover,
+  queue,
   handleContinue,
   handleBack,
   handleConfirm,
@@ -88,7 +92,19 @@ export function TransitionWizard({
   } else if (step === 1) {
     body = <CarryoverStep summary={carryover.summary} />;
   } else if (step === 2) {
-    body = <ResidualStep residualByTier={carryover.summary.residualByTier} />;
+    body = (
+      <>
+        <ResidualStep residualByTier={carryover.summary.residualByTier} />
+        <GapQueue
+          status={queue.status}
+          rows={queue.rows}
+          dailyBridgeCap={queue.dailyBridgeCap}
+          reason={queue.reason}
+          retry={queue.retry}
+          complete={queue.complete}
+        />
+      </>
+    );
   } else if (step === 3) {
     body = (
       <CapStep
