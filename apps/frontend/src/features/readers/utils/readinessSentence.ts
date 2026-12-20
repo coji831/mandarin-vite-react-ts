@@ -18,5 +18,5 @@ export function formatReadinessSentence(status: PivotStatusResponse): string | n
   const percent = Math.round(ratio * 100);
   const clusters = status.readiness.homophoneClusters;
   const clusterNoun = clusters === 1 ? "homophone cluster" : "homophone clusters";
-  return `Readiness: Pinyin reveals on ${percent}% of tokens opened and ${clusters} ${clusterNoun} in the last 7 days, diagnostic only.`;
+  return `Readiness: Pinyin reveals on ${percent}% of tokens opened and ${clusters} ${clusterNoun} in the last 7 days. Diagnostic only; it does not affect your pivot.`;
 }

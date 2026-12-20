@@ -35,7 +35,7 @@ import type { IconName } from "shared/components";
 import { learn_foundations, SEARCH_PARAMS } from "shared/constants";
 import { useSearchParamState } from "shared/hooks";
 import { PictographGallery, FoundationsProgressBar } from "features/foundations";
-import { PivotReadiness } from "features/readers";
+import { PivotReadiness } from "features/readers/components";
 import { PinyinTab } from "./PinyinTab";
 import { TonesTab } from "./TonesTab";
 import { StrokeReferenceTab } from "./StrokeReferenceTab";
