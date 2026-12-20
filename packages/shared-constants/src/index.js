@@ -51,6 +51,7 @@ export const ROUTE_PATTERNS = {
   goalRouterDecisions: "/v1/goal-router/decisions",
   goalRouterPreview: "/v1/goal-router/preview",
   bridgeConfirm: "/v1/bridge/confirm",
+  bridgeItemComplete: "/v1/bridge/items/:bridge_item_id/complete",
   studyHandwritingRate: "/v1/study/handwriting/rate",
   studyTypingVerify: "/v1/study/typing/verify",
   charactersByGlyph: (glyph) => `/v1/characters/${glyph}`,

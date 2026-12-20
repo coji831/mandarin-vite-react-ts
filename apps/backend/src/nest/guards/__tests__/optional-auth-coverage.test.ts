@@ -244,6 +244,15 @@ const OPTIONAL_AUTH_ROUTES: OptionalAuthRouteRow[] = [
       "guest: none (the controller returns before BridgeConfirmService). Signed-in: BridgeConfirmService.confirm → BridgeRepository.findTransition (replay) → on first confirm, BridgeRepository.listLearnerRows (srsCardState, the caller's rows only) + loadCatalog, then one transaction: LearnerTrackService.setTrack (bridge) + PathTransitionEvent + BridgeQueueItem writes (Epic 41 / 41-4)",
   },
   {
+    verb: "POST",
+    path: "/v1/bridge/items/:bridge_item_id/complete",
+    handler: "src/modules/bridge/nest/bridge-nest.controller.ts#complete",
+    guestBehaviour:
+      "`{ item: null }` (200) with no write and no service call when `req.userId === undefined`; a malformed `bridge_item_id` is 400 before the guest check",
+    reaches:
+      "guest: none (the controller returns before BridgeItemCompleteService). Signed-in: BridgeItemCompleteService.complete → BridgeRepository.findBridgeItem (scoped to the caller's user_id) → on a locked Tier 2 item only, BridgeRepository.listLearnerRows (srsCardState, the caller's rows) for the digital_recognition check → BridgeRepository.markBridgeItemCompleted (Epic 41 / 41-5)",
+  },
+  {
     verb: "GET",
     path: "/v1/readers/recommendations",
     handler: "src/modules/readers/nest/readers-nest.controller.ts#getRecommendations",
