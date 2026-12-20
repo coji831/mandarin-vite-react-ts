@@ -1,13 +1,13 @@
 ---
 purpose: "Epic 41 pack — Path-Switch Bridge: carryover summary, four-tier gap queue, recognition-before-handwriting lock, daily cap, one-way Fast Casual to Standard HSK bridge"
-status: completed-with-gaps
+status: completed
 last-verified: 2026-12-20
 type: planning
 ---
 
 # Epic 41: Path-Switch Bridge
 
-**Status:** completed-with-gaps — nine stories completed on `epic-41-path-switch-bridge`; AC11 (PS-02) is unticked and deferred to Epic 35 (see Deferrals and the close record). The binding text is [`docs/planning/epics/epic-41.md`](../../planning/epics/epic-41.md), which wins on conflict. Readiness at plan time: `npm run epic:ready -- 41` READY (dependencies 27, 30, 35, 36, 39, 40 all completed). Carries MVP-13. Unidirectional in v1 (Fast Casual to Standard HSK). Blocks 47; 48 is the release gate.
+**Status:** completed — nine stories completed on `epic-41-path-switch-bridge`; all 11 acceptance criteria met (AC11 / PS-02 proven by a test, see the close record). The binding text is [`docs/planning/epics/epic-41.md`](../../planning/epics/epic-41.md), which wins on conflict. Readiness at plan time: `npm run epic:ready -- 41` READY (dependencies 27, 30, 35, 36, 39, 40 all completed). Carries MVP-13. Unidirectional in v1 (Fast Casual to Standard HSK). Blocks 47; 48 is the release gate.
 
 ## Goal
 
@@ -81,7 +81,7 @@ Mapped one-to-one to the binding epic's rough AC (`docs/planning/epics/epic-41.m
 - [x] AC8 (`BRIDGE_TIER_LOCKED`) — a bridge request for a Tier 2 item whose recognition is not passing returns 409 `BRIDGE_TIER_LOCKED` (API contract test). (41-5, 41-9)
 - [x] AC9 (persistence) — the switch writes `BridgeQueueItem` rows and one `PathTransitionEvent`; the Month-4 simulation asserts both. (41-4, 41-9)
 - [x] AC10 (idempotency) — a retried confirm with the same `Idempotency-Key` returns the existing transition and writes no second `PathTransitionEvent` and no duplicate `BridgeQueueItem` rows. (41-4, 41-9)
-- [ ] AC11 (PS-02) — a mastered-audio carried-over word is excluded from beginner Pinyin and isolated audio-intro drills. (41-6)
+- [x] AC11 (PS-02) — a mastered-audio carried-over word is excluded from beginner Pinyin and isolated audio-intro drills. (41-6; proof: test "carryover keeps the audio_spoken row unchanged (41-6), so a mastered row carried from the bridge is suppressed from audio_intro (PS-02, AC11)" in `apps/backend/src/modules/study/services/__tests__/StudyQueueCandidateProvider.test.ts`, commit abae86ae; control case passes. Receiver: Epic 35's composer, unchanged.)
 
 ## Deferrals
 
@@ -92,10 +92,10 @@ Mapped one-to-one to the binding epic's rough AC (`docs/planning/epics/epic-41.m
 
 **Carry-forwards (review fixes, 2026-12-20):**
 
-| Item                                                                                                                                     | Receiver                                                                                                                                                                                                                                     | Reason and evidence                                                                                                                                                                                                                             |
-| ---------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 41-6 AC11 PS-02 bridge-side filter (`filterPs02Drills`) has no production caller                                                         | Epic 35 composer: `StudyQueueCandidateProvider` (`apps/backend/src/modules/study/services/StudyQueueCandidateProvider.ts`)                                                                                                                   | The bridge has no drill composer and no item-list read route; the study module cannot be imported from the bridge module. The Standard-track suppression is already applied there by `isMastered` over `audio_spoken`.                          |
-| Client wiring: the complete route (`POST /v1/bridge/items/:id/complete`) and the per-item Tier 2 badge and queue rows (41-8 AC7 partial) | **Resolved 2026-12-20**, no receiver needed. `GET /v1/bridge/queue` (commit 439590f4) returns the queue items; `GapQueue` is wired in wizard step 2 with `completeBridgeItem` and 409 `BRIDGE_TIER_LOCKED` handled inline (commit c5801700). | Was: the carryover read returns per-tier counts only, so no item ids reached the client. The item-list read route and the client wiring now exist; the Storybook story gap for `GapQueue` is a recorded open item in story 41-8 (not blocking). |
+| Item                                                                                                                                     | Receiver                                                                                                                                                                                                                                                                                                                                                                       | Reason and evidence                                                                                                                                                                                                                                                                                   |
+| ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 41-6 AC11 PS-02 bridge-side filter (`filterPs02Drills`) has no production caller                                                         | **Resolved (commit abae86ae)**: receiver is Epic 35's composer `StudyQueueCandidateProvider` (`apps/backend/src/modules/study/services/StudyQueueCandidateProvider.ts`), whose behavior is proven by the AC11 test in `apps/backend/src/modules/study/services/__tests__/StudyQueueCandidateProvider.test.ts`. The Epic 35 Incoming entry stays as the record of the receiver. | The bridge has no drill composer and no item-list read route; the study module cannot be imported from the bridge module. The Standard-track suppression is applied there by `isMastered` over `audio_spoken`, and the carryover leaves the `audio_spoken` row unchanged, so the drill is suppressed. |
+| Client wiring: the complete route (`POST /v1/bridge/items/:id/complete`) and the per-item Tier 2 badge and queue rows (41-8 AC7 partial) | **Resolved 2026-12-20**, no receiver needed. `GET /v1/bridge/queue` (commit 439590f4) returns the queue items; `GapQueue` is wired in wizard step 2 with `completeBridgeItem` and 409 `BRIDGE_TIER_LOCKED` handled inline (commit c5801700).                                                                                                                                   | Was: the carryover read returns per-tier counts only, so no item ids reached the client. The item-list read route and the client wiring now exist; the Storybook story gap for `GapQueue` is a recorded open item in story 41-8 (not blocking).                                                       |
 
 ## Edge cases
 
@@ -147,10 +147,10 @@ Tier 2 gate 9 is parked per `quality-gates`. Truth-check against code:
 
 ## Close record
 
-- **Status:** `completed-with-gaps`. AC1 to AC10 ticked; AC11 (PS-02) unticked and deferred to Epic 35 (`StudyQueueCandidateProvider`).
-- **Epic-status:** flipped in `docs/planning/epics/epic-41.md` to `completed-with-gaps`; the binding text is otherwise unchanged.
-- **Recommendation (owner decision):** `npm run epic:ready` treats only `completed` as closed, so Epic 47, which depends on 41, reads BLOCKED until the owner decides whether `completed-with-gaps` counts as closed. AC11 was not reworded to make the close pass.
-- **Open items (not blocking):** no Storybook story for `GapQueue` (story 41-8). `epic:close` also flags Epic 40 for a missing gate-11 PASS row; that predates this close and is outside its scope.
+- **Status:** `completed`. All 11 AC met (AC1 to AC11 ticked).
+- **AC11 proof:** test "carryover keeps the audio_spoken row unchanged (41-6), so a mastered row carried from the bridge is suppressed from audio_intro (PS-02, AC11)" in `apps/backend/src/modules/study/services/__tests__/StudyQueueCandidateProvider.test.ts`, commit abae86ae. Its control case passes. The production code is unchanged; Epic 35's `StudyQueueCandidateProvider` already suppresses the drill.
+- **Epic-status:** flipped in `docs/planning/epics/epic-41.md` to `completed`; the binding text is otherwise unchanged.
+- **Open items (not blocking):** no Storybook story for `GapQueue` (story 41-8). This is not an AC and is not claimed as done. `epic:close` also flags Epic 40 for a missing gate-11 PASS row; that predates this close and is outside its scope.
 
 ## Design note (UI epics only)
 
