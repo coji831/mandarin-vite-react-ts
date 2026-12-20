@@ -1,9 +1,11 @@
 /**
  * @file apps/backend/src/modules/activity/index.ts
- * @description Activity module barrel exports (framework-agnostic surface only).
+ * @description Activity module barrel exports. The service surface is framework-agnostic;
+ *   `ActivityModule` is exported so consumers can import the Nest module through the barrel.
  *   `ActivityEventRepository` is intentionally NOT exported — consumers write
  *   only through `ActivityService.record`.
  */
+export { ActivityModule } from "./nest/activity.module.js";
 export { ActivityService } from "./services/ActivityService.js";
 export {
   ActivityRetentionService,

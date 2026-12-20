@@ -27,7 +27,9 @@ process.env.JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET ?? "test-jwt-ref
 const { ReadersNestController } = await import("../readers-nest.controller.js");
 const { ReadersService } = await import("../../services/ReadersService.js");
 const { ActivityService } = await import("../../../activity/index.js");
-import type { ActivityEventRepository } from "../../../activity/repositories/ActivityEventRepository.js";
+
+/** Test-local structural shape: the one repository method the record path calls on insert. */
+type ActivityInsertStore = { insert: (userId: string, event: unknown) => Promise<unknown> };
 const { RequireAuthGuard } = await import("../../../../nest/guards/require-auth.guard.js");
 const { AppExceptionFilter } = await import("../../../../nest/exception.filter.js");
 const { JwtService } = await import("../../../../shared/infrastructure/security/JwtService.js");
@@ -146,7 +148,10 @@ describe("POST /v1/readers/words/:wordId/reveal (Epic 40 / Story 40-4)", () => {
     // Real ActivityService over a repository whose insert rejects: record() absorbs
     // the persistence failure, so the HTTP reveal still answers 204.
     const insert = vi.fn().mockRejectedValue(new Error("activity writer unavailable"));
-    const realActivity = new ActivityService({ insert } as unknown as ActivityEventRepository);
+    const insertOnlyStore: ActivityInsertStore = { insert };
+    const realActivity = new ActivityService(
+      insertOnlyStore as unknown as ConstructorParameters<typeof ActivityService>[0],
+    );
     const moduleRef = await Test.createTestingModule({
       controllers: [ReadersNestController],
       providers: [
