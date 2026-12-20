@@ -93,7 +93,7 @@ Ship the streaming conversation surface for a learner: a text chat turn streams 
 | 43-06 | Activity events (four P6 events) + T20 sample capture (IN boundary)                | completed | —      |
 | 43-07 | Frontend sseClient, reconnect-safe, Last-Event-ID (AC1 FE)                         | completed | —      |
 | 43-08 | Chat panel UI, detail archetype, Storybook-first (AC4)                             | completed | —      |
-| 43-09 | E2E for the panel (AC4)                                                            | planned   | —      |
+| 43-09 | E2E for the panel (AC4)                                                            | completed | —      |
 | 43-10 | RAG-1/FV14 verification artifact (AC5)                                             | planned   | —      |
 
 Blocked stories: 43-08 and 43-09 stay `planned` in the Status column, because `blocked` is not in the status vocabulary (`planned`, `in-progress`, `completed`, `parked`, `retired`, `deferred`). Each carries a **Blocked** line in its story doc. Reason: spine change required for Transcript, turn bubble, streaming caret and streaming live region — owner to raise in spine. The owner decides whether to extend the vocabulary.
