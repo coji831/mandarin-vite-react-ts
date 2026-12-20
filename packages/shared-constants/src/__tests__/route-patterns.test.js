@@ -40,6 +40,42 @@ describe("ROUTE_PATTERNS — Epic 35 loop routes (Story 35-1)", () => {
   });
 });
 
+describe("ROUTE_PATTERNS — Epic 40 typing verify route (Story 40-3)", () => {
+  it("declares studyTypingVerify without the /api prefix", () => {
+    expect(ROUTE_PATTERNS.studyTypingVerify).toBe("/v1/study/typing/verify");
+  });
+
+  it("index.d.ts declares the route key (declaration parity)", () => {
+    const routeStart = DTS_SOURCE.indexOf("export declare const ROUTE_PATTERNS");
+    const routeBlock = DTS_SOURCE.slice(routeStart, DTS_SOURCE.indexOf("};", routeStart));
+    expect(routeBlock).toContain("readonly studyTypingVerify: string;");
+  });
+});
+
+describe("ROUTE_PATTERNS — Epic 40 pivot status route (Story 40-5)", () => {
+  it("declares progressionPivotStatus without the /api prefix", () => {
+    expect(ROUTE_PATTERNS.progressionPivotStatus).toBe("/v1/progression/pivot-status");
+  });
+
+  it("index.d.ts declares the route key (declaration parity)", () => {
+    const routeStart = DTS_SOURCE.indexOf("export declare const ROUTE_PATTERNS");
+    const routeBlock = DTS_SOURCE.slice(routeStart, DTS_SOURCE.indexOf("};", routeStart));
+    expect(routeBlock).toContain("readonly progressionPivotStatus: string;");
+  });
+});
+
+describe("ROUTE_PATTERNS — Epic 40 reveal-tap route (Story 40-4)", () => {
+  it("declares readersWordReveal without the /api prefix", () => {
+    expect(ROUTE_PATTERNS.readersWordReveal("w_00001")).toBe("/v1/readers/words/w_00001/reveal");
+  });
+
+  it("index.d.ts declares the route key (declaration parity)", () => {
+    const routeStart = DTS_SOURCE.indexOf("export declare const ROUTE_PATTERNS");
+    const routeBlock = DTS_SOURCE.slice(routeStart, DTS_SOURCE.indexOf("};", routeStart));
+    expect(routeBlock).toContain("readonly readersWordReveal: (wordId: string) => string;");
+  });
+});
+
 describe("Handwriting rate seam contracts (Story 36-1)", () => {
   it("declares studyHandwritingRate without the /api prefix", () => {
     expect(ROUTE_PATTERNS.studyHandwritingRate).toBe("/v1/study/handwriting/rate");

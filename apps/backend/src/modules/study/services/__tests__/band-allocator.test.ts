@@ -8,6 +8,7 @@ import { describe, it, expect } from "vitest";
 import { STUDY_BAND_BOUNDS, STUDY_SKILL_MODES } from "@mandarin/shared-constants";
 import {
   FAST_CASUAL_BAND_PROFILE,
+  FAST_CASUAL_POST_PIVOT_BAND_PROFILE,
   allocateBands,
   anchorTargets,
   isBandCountInBounds,
@@ -213,5 +214,39 @@ describe("allocateBands — fast_casual profile (Story 38-2)", () => {
     expect(allocation.counts.writing).toBe(0);
     expect(allocation.counts.listening_speaking).toBe(2);
     expect(allocation.degraded).toBe(true);
+  });
+});
+
+describe("allocateBands — post-pivot fast_casual profile (Story 40-2)", () => {
+  it("allocates into the 65-70 / 30-35 / 0 bands at limit 20 (14 / 6 / 0)", () => {
+    const allocation = allocateBands(20, ABUNDANT, FAST_CASUAL_POST_PIVOT_BAND_PROFILE);
+
+    expect(allocation.counts).toEqual({ [LS]: 14, [RR]: 6, [WR]: 0 });
+    expect(allocation.degraded).toBe(false);
+    expect(allocation.bands.find((band) => band.skillMode === LS)?.inBounds).toBe(true);
+    expect(allocation.bands.find((band) => band.skillMode === RR)?.inBounds).toBe(true);
+  });
+
+  it("allocates into the 65-70 / 30-35 / 0 bands at limit 30 (20 / 10 / 0)", () => {
+    const allocation = allocateBands(30, ABUNDANT, FAST_CASUAL_POST_PIVOT_BAND_PROFILE);
+
+    expect(allocation.counts).toEqual({ [LS]: 20, [RR]: 10, [WR]: 0 });
+    expect(allocation.degraded).toBe(false);
+  });
+
+  it("never seats writing even when writing is available", () => {
+    const allocation = allocateBands(
+      20,
+      { [LS]: 40, [RR]: 40, [WR]: 40 },
+      FAST_CASUAL_POST_PIVOT_BAND_PROFILE,
+    );
+
+    expect(allocation.counts[WR]).toBe(0);
+  });
+
+  it("keeps the pre-pivot 80/20/0 profile unchanged", () => {
+    const allocation = allocateBands(20, ABUNDANT, FAST_CASUAL_BAND_PROFILE);
+
+    expect(allocation.counts).toEqual({ [LS]: 16, [RR]: 4, [WR]: 0 });
   });
 });

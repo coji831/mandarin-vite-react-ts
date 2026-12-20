@@ -798,5 +798,29 @@ export interface SpeakingTargetRequest {
   targetMinutes: number;
 }
 
+/** Readiness diagnostic of the pivot status (Epic 40 / Story 40-5). Diagnostic, never a score. */
+export interface PivotReadiness {
+  /** Trailing-7-day reveal taps / reader tokens opened; `null` when the denominator is 0. */
+  dependencyRatio: number | null;
+  /** Trailing-7-day wrong IME candidates grouped by Pinyin syllable, counted as clusters. */
+  homophoneClusters: number;
+}
+
+/**
+ * Response body of `GET /v1/progression/pivot-status` (Epic 40 / Story 40-5).
+ * `pivoted` is `eligible && acknowledged`: the status means "effective now". `eligible` is the
+ * predicate alone (track and mastered count); `acknowledged` is the learner's preview acknowledgment
+ * (Epic 40 / Story 40-6).
+ */
+export interface PivotStatusResponse {
+  pivoted: boolean;
+  eligible: boolean;
+  acknowledged: boolean;
+  track: LearningTrack | null;
+  masteredSpoken: number;
+  threshold: number;
+  readiness: PivotReadiness;
+}
+
 // API Response types (Story 14.2a - Enhanced)
 export * from "./api";

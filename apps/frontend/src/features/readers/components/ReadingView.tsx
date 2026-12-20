@@ -39,6 +39,7 @@ import { useReadingStore } from "../stores";
 import { useAutoSaveProgress } from "../hooks";
 import { AudioControlBar } from "./AudioControlBar";
 import { ReaderCoachmark } from "./ReaderCoachmark";
+import { ImeDrill } from "./ImeDrill";
 import type { SentenceData } from "./SentenceDisplay";
 import type { PlaybackSpeed } from "../constants/audio";
 import { showsPinyinTranscript } from "../constants/readerMode";
@@ -95,6 +96,16 @@ export type ReadingViewProps = {
   onStop?: () => void;
   /** Speed change callback from the main useAudioManager instance. */
   onSpeedChange?: (speed: PlaybackSpeed) => void;
+  /**
+   * Shows the pinned "0% Handwriting" Badge beside the coachmark (Epic 40 / Story 40-7).
+   * The parent decides: true only for a signed-in Fast Casual learner.
+   */
+  showHandwritingBadge?: boolean;
+  /**
+   * The character for the Pinyin-IME drill (Epic 40 / Story 40-7). Null or absent hides
+   * the drill. The parent decides: only on the Fast Casual track.
+   */
+  imeDrillGlyph?: string | null;
 };
 
 const SKELETON_ROW_COUNT = 5;
@@ -115,6 +126,8 @@ export function ReadingView({
   onTogglePlay,
   onStop,
   onSpeedChange,
+  showHandwritingBadge = false,
+  imeDrillGlyph = null,
 }: ReadingViewProps) {
   // Story 21.7: Restore session on mount
   const restoreSession = useReadingStore((s) => s.restoreSession);
@@ -303,9 +316,14 @@ export function ReadingView({
           <Empty title="This passage has no sentences yet" />
         ) : (
           <>
-            {/* First-visit coachmark (Story 39-5): inline above the first sentence. */}
-            <ReaderCoachmark />
+            {/* First-visit coachmark (Story 39-5): inline above the first sentence,
+                with the pinned 0% Handwriting Badge beside it on Fast Casual (Story 40-7). */}
+            <div className="flex-align-center flex-wrap gap-sm">
+              <ReaderCoachmark />
+              {showHandwritingBadge && <Badge variant="accent">0% Handwriting</Badge>}
+            </div>
             {children}
+            {imeDrillGlyph && <ImeDrill key={imeDrillGlyph} glyph={imeDrillGlyph} />}
           </>
         )}
 

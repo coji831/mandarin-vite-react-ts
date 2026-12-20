@@ -23,12 +23,14 @@ const EMPTY_RESPONSE: StudyQueueResponse = {
 describe("StudyQueueService (Epic 35 / Story 35-5)", () => {
   let repository: { findLearnerProfile: ReturnType<typeof vi.fn> };
   let composer: { compose: ReturnType<typeof vi.fn> };
+  let pivotStatus: { isPivotReached: ReturnType<typeof vi.fn> };
   let service: StudyQueueService;
 
   beforeEach(() => {
     repository = { findLearnerProfile: vi.fn() };
     composer = { compose: vi.fn().mockResolvedValue(EMPTY_RESPONSE) };
-    service = new StudyQueueService(repository as never, composer as never);
+    pivotStatus = { isPivotReached: vi.fn().mockResolvedValue(false) };
+    service = new StudyQueueService(repository as never, composer as never, pivotStatus as never);
   });
 
   it("loads the registered learner's profile and passes it to the composer", async () => {
@@ -43,6 +45,7 @@ describe("StudyQueueService (Epic 35 / Story 35-5)", () => {
       track: "standard_hsk",
       phase1Passed: true,
       limit: 30,
+      pivoted: false,
     });
     expect(result).toBe(EMPTY_RESPONSE);
   });
@@ -58,6 +61,7 @@ describe("StudyQueueService (Epic 35 / Story 35-5)", () => {
       track: null,
       phase1Passed: false,
       limit: 20,
+      pivoted: false,
     });
   });
 
@@ -70,6 +74,7 @@ describe("StudyQueueService (Epic 35 / Story 35-5)", () => {
       track: null,
       phase1Passed: false,
       limit: 20,
+      pivoted: false,
     });
   });
 
@@ -78,5 +83,23 @@ describe("StudyQueueService (Epic 35 / Story 35-5)", () => {
 
     await expect(service.getQueue({ userId: "user-1" }, 20)).rejects.toThrow("db down");
     expect(composer.compose).not.toHaveBeenCalled();
+  });
+
+  it("passes pivoted true from the pivot status to the composer (Epic 40 / Story 40-5)", async () => {
+    repository.findLearnerProfile.mockResolvedValue({ track: "fast_casual", phase1Passed: true });
+    pivotStatus.isPivotReached.mockResolvedValue(true);
+    const identity = { userId: "user-3" };
+
+    await service.getQueue(identity, 30);
+
+    expect(pivotStatus.isPivotReached).toHaveBeenCalledWith("user-3");
+    expect(composer.compose).toHaveBeenCalledWith(expect.objectContaining({ pivoted: true }));
+  });
+
+  it("a guest is never pivoted and the pivot status is not read", async () => {
+    await service.getQueue(null, 30);
+
+    expect(pivotStatus.isPivotReached).not.toHaveBeenCalled();
+    expect(composer.compose).toHaveBeenCalledWith(expect.objectContaining({ pivoted: false }));
   });
 });

@@ -3,7 +3,7 @@ purpose: "Rolling lag and the digital-reading pivot — the readiness diagnostic
 status: ratified
 last-verified: 2026-12-16
 type: planning
-epic-status: planned
+epic-status: completed
 dependencies: [27, 30, 32, 35, 38, 39]
 ---
 

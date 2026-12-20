@@ -62,7 +62,7 @@ function baseGate(): PhaseGate {
 describe("tone-gate thresholds (Story 29.2)", () => {
   it("records TONE_GATE_MIN_CORRECT_PAIRS = 16 (16 of 20 = 80%)", () => {
     expect(GATE_THRESHOLDS.TONE_GATE_MIN_CORRECT_PAIRS).toBe(16);
-    expect(Object.keys(GATE_THRESHOLDS)).toHaveLength(7);
+    expect(Object.keys(GATE_THRESHOLDS)).toHaveLength(8);
   });
 
   it("keeps the six existing phase-gate constants unchanged", () => {

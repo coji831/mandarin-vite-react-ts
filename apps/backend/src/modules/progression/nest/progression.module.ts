@@ -28,14 +28,25 @@ import { SharedModule } from "../../../nest/shared/shared.module.js";
 import { GuardsModule } from "../../../nest/guards/guards.module.js";
 import { ReviewModule } from "../../review/nest/review.module.js";
 import { ReadersModule } from "../../readers/nest/readers.module.js";
-import { ReadersService } from "../../readers/services/ReadersService.js";
+import { ReadersService } from "../../readers/index.js";
 // Real (non-type) import required — `forwardRef(() => QuizModule)` reads the
 // class at callback time. ESM hoisting makes the module-level circular import
 // safe: the callback only evaluates after both modules are defined.
 import { QuizModule } from "../../quiz/nest/quiz.module.js";
+import { ActivityModule } from "../../activity/nest/activity.module.js";
+// PivotModule supplies `PivotStatusService` for GET /v1/progression/pivot-status (Epic 40 / 40-5).
+import { PivotModule } from "../../pivot/index.js";
 
 @Module({
-  imports: [SharedModule, GuardsModule, ReviewModule, ReadersModule, forwardRef(() => QuizModule)],
+  imports: [
+    SharedModule,
+    GuardsModule,
+    ReviewModule,
+    ReadersModule,
+    ActivityModule,
+    PivotModule,
+    forwardRef(() => QuizModule),
+  ],
   controllers: [ProgressionNestController],
   providers: [
     { provide: ProgressionRepository, useFactory: () => new ProgressionRepository() },

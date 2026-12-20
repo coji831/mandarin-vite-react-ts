@@ -31,6 +31,10 @@ import {
   UnauthorizedException,
 } from "@nestjs/common";
 import { ReadersNestController } from "../readers-nest.controller.js";
+import { ActivityService } from "../../../activity/index.js";
+
+/** Test-local structural shape: the one repository method the record path calls on insert. */
+type ActivityInsertStore = { insert: (userId: string, event: unknown) => Promise<unknown> };
 import {
   PassageNotFoundError,
   RateLimitExceededError,
@@ -51,6 +55,7 @@ vi.mock("../../../../shared/utils/logger", () => ({
 describe("ReadersNestController", () => {
   let controller: ReadersNestController;
   let mockService: any;
+  let mockActivity: any;
 
   const mockPassage: PassageRecord = {
     id: "passage-1",
@@ -99,11 +104,122 @@ describe("ReadersNestController", () => {
       checkBookmarkByPassage: vi.fn(),
       lookupWord: vi.fn(),
       recommendPassages: vi.fn(),
+      assertWordExists: vi.fn().mockResolvedValue(undefined),
     };
-    controller = new ReadersNestController(mockService);
+    mockActivity = { record: vi.fn() };
+    controller = new ReadersNestController(mockService, mockActivity);
   });
 
   // ── GET /v1/readers/passages ────────────────────────────────────────────
+
+  // ── POST /v1/readers/words/:wordId/reveal (Epic 40 / Story 40-4) ────────
+
+  describe("recordReveal (Epic 40 / Story 40-4)", () => {
+    const revealReq = (
+      opts: { query?: Record<string, unknown>; userId?: string; wordId?: string } = {},
+    ): any => ({
+      query: opts.query ?? {},
+      params: { wordId: opts.wordId ?? "w_00001" },
+      userId: "userId" in opts ? opts.userId : "user-1",
+    });
+
+    it("writes one pinyin_reveal_logged event through ActivityService.record and returns 204", async () => {
+      const result = await controller.recordReveal({ surface: "reader" }, revealReq());
+
+      expect(result).toBeUndefined();
+      expect(mockActivity.record).toHaveBeenCalledTimes(1);
+      expect(mockActivity.record).toHaveBeenCalledWith("user-1", {
+        type: "pinyin_reveal_logged",
+        payload: { surface: "reader", itemId: "w_00001" },
+      });
+    });
+
+    it("trims the surface before writing", async () => {
+      await controller.recordReveal({ surface: "  reader  " }, revealReq());
+
+      expect(mockActivity.record.mock.calls[0][1].payload.surface).toBe("reader");
+    });
+
+    it.each([
+      ["an empty body", {}],
+      ["a missing body", undefined],
+      ["an extra body field", { surface: "reader", itemId: "w_other" }],
+      ["a non-object body", "reader"],
+      ["an array body", ["reader"]],
+      ["a non-string surface", { surface: 3 }],
+      ["a blank surface", { surface: "   " }],
+      ["an over-long surface", { surface: "x".repeat(65) }],
+    ])("rejects %s with 400 VALIDATION_ERROR and never writes", async (_label, body) => {
+      await expect(controller.recordReveal(body, revealReq())).rejects.toBeInstanceOf(
+        BadRequestException,
+      );
+      expect(mockActivity.record).not.toHaveBeenCalled();
+    });
+
+    it("rejects a query string with 400 and never writes", async () => {
+      await expect(
+        controller.recordReveal({ surface: "reader" }, revealReq({ query: { itemId: "x" } })),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      expect(mockActivity.record).not.toHaveBeenCalled();
+    });
+
+    it("rejects a malformed wordId with 400 and never writes", async () => {
+      await expect(
+        controller.recordReveal({ surface: "reader" }, revealReq({ wordId: "w.1" })),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      expect(mockActivity.record).not.toHaveBeenCalled();
+    });
+
+    it("defense-in-depth: no userId gives 401 AUTH_ERROR and never writes", async () => {
+      await expect(
+        controller.recordReveal({ surface: "reader" }, revealReq({ userId: undefined })),
+      ).rejects.toBeInstanceOf(UnauthorizedException);
+      expect(mockActivity.record).not.toHaveBeenCalled();
+    });
+
+    it("an unknown word id answers 404 NOT_FOUND and never writes (Story 40-4 fix)", async () => {
+      mockService.assertWordExists.mockRejectedValue(new WordNotFoundError("w_99999"));
+
+      const err = await controller
+        .recordReveal({ surface: "reader" }, revealReq({ wordId: "w_99999" }))
+        .catch((e: unknown) => e);
+
+      expect(err).toBeInstanceOf(NotFoundException);
+      expect((err as NotFoundException).getResponse()).toEqual({
+        code: "NOT_FOUND",
+        message: "Failed to record reveal",
+      });
+      expect(mockService.assertWordExists).toHaveBeenCalledWith("w_99999");
+      expect(mockActivity.record).not.toHaveBeenCalled();
+    });
+
+    it("a failed word lookup answers 500 and never writes", async () => {
+      mockService.assertWordExists.mockRejectedValue(new Error("db down"));
+
+      await expect(
+        controller.recordReveal({ surface: "reader" }, revealReq()),
+      ).rejects.toBeInstanceOf(InternalServerErrorException);
+      expect(mockActivity.record).not.toHaveBeenCalled();
+    });
+
+    it("a failed event write does not break the reveal: it still resolves 204 (best-effort)", async () => {
+      // Real ActivityService over a repository whose insert rejects: record() must
+      // absorb the persistence failure, so the reveal still answers 204.
+      const insert = vi.fn().mockRejectedValue(new Error("activity writer unavailable"));
+      const insertOnlyStore: ActivityInsertStore = { insert };
+      const realActivity = new ActivityService(
+        insertOnlyStore as unknown as ConstructorParameters<typeof ActivityService>[0],
+      );
+      const resilientController = new ReadersNestController(mockService, realActivity);
+
+      await expect(
+        resilientController.recordReveal({ surface: "reader" }, revealReq()),
+      ).resolves.toBeUndefined();
+
+      await realActivity.drain();
+      expect(insert).toHaveBeenCalledTimes(1);
+    });
+  });
 
   // ── GET /v1/readers/recommendations ─────────────────────────────────────
 

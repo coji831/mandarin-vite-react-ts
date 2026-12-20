@@ -52,10 +52,12 @@ describe("ProgressionNestController (Story 24-13)", () => {
     getOrCreatePhaseGate: ReturnType<typeof vi.fn>;
     getGateStatus: ReturnType<typeof vi.fn>;
     updatePhaseGate: ReturnType<typeof vi.fn>;
+    acknowledgePivotPreview: ReturnType<typeof vi.fn>;
     getRadicalProgress: ReturnType<typeof vi.fn>;
     upsertRadicalProgress: ReturnType<typeof vi.fn>;
   };
   let mockReviewService: { recordRating: ReturnType<typeof vi.fn> };
+  let mockPivotStatus: { getStatus: ReturnType<typeof vi.fn> };
 
   beforeEach(() => {
     mockProgressionService = {
@@ -64,14 +66,77 @@ describe("ProgressionNestController (Story 24-13)", () => {
       getOrCreatePhaseGate: vi.fn(),
       getGateStatus: vi.fn(),
       updatePhaseGate: vi.fn(),
+      acknowledgePivotPreview: vi.fn(),
       getRadicalProgress: vi.fn(),
       upsertRadicalProgress: vi.fn(),
     };
     mockReviewService = { recordRating: vi.fn() };
+    mockPivotStatus = { getStatus: vi.fn() };
     controller = new ProgressionNestController(
       mockProgressionService as never,
       mockReviewService as never,
+      mockPivotStatus as never,
     );
+  });
+
+  describe("getPivotStatus (GET, optionalAuth; Epic 40 / Story 40-5)", () => {
+    const status = {
+      pivoted: true,
+      track: "fast_casual",
+      masteredSpoken: 300,
+      threshold: 300,
+      readiness: { dependencyRatio: null, homophoneClusters: 0 },
+    };
+
+    it("signed-in learner → 200 with the status for the authenticated userId", async () => {
+      mockPivotStatus.getStatus.mockResolvedValue(status);
+
+      const result = await controller.getPivotStatus(makeReq({ userId: "user-1" }));
+
+      expect(result).toEqual(status);
+      expect(mockPivotStatus.getStatus).toHaveBeenCalledWith("user-1");
+    });
+
+    it("guest → the status service answers the empty status for an undefined userId", async () => {
+      mockPivotStatus.getStatus.mockResolvedValue({ ...status, pivoted: false, track: null });
+
+      await controller.getPivotStatus(makeReq({ userId: undefined }));
+
+      expect(mockPivotStatus.getStatus).toHaveBeenCalledWith(undefined);
+    });
+
+    it("a failing status read answers 500 LOAD_FAILED", async () => {
+      mockPivotStatus.getStatus.mockRejectedValue(new Error("db down"));
+
+      await expect(controller.getPivotStatus(makeReq({ userId: "user-1" }))).rejects.toMatchObject({
+        status: 500,
+      });
+    });
+  });
+
+  describe("acknowledgePivotPreview (POST, requireAuth; Epic 40 / Story 40-6)", () => {
+    it("signed-in learner → resolves with no body and delegates the userId", async () => {
+      mockProgressionService.acknowledgePivotPreview.mockResolvedValue(undefined);
+
+      const result = await controller.acknowledgePivotPreview(makeReq({ userId: "user-1" }));
+
+      expect(result).toBeUndefined();
+      expect(mockProgressionService.acknowledgePivotPreview).toHaveBeenCalledWith("user-1");
+    });
+
+    it("a failing write answers 500 UPDATE_FAILED with the Failed to ... message", async () => {
+      mockProgressionService.acknowledgePivotPreview.mockRejectedValue(new Error("db down"));
+
+      await expect(
+        controller.acknowledgePivotPreview(makeReq({ userId: "user-1" })),
+      ).rejects.toMatchObject({
+        status: 500,
+        response: {
+          code: "UPDATE_FAILED",
+          message: "Failed to acknowledge pivot preview",
+        },
+      });
+    });
   });
 
   describe("getFoundationProgress (GET, optionalAuth)", () => {

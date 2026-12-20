@@ -30,18 +30,27 @@ import { AudioModule, AUDIO_PASSAGE_PATHS } from "../../audio/nest/audio.module.
 import { AudioService } from "../../audio/services/AudioService.js";
 import { CacheService } from "../../../shared/infrastructure/cache/CacheService.js";
 import { AiModule, AI_GATEWAY, AI_QUOTA, type IAIGateway } from "../../ai/index.js";
-import { PIVOT_SIGNAL, PIVOT_SIGNAL_FIXTURE, type PivotSignal } from "../services/pivotSignal.js";
+import { PIVOT_SIGNAL, createPivotSignal, type PivotSignal } from "../services/pivotSignal.js";
 import { LearnerTrackService } from "../../progression/index.js";
 import { ReviewRepository } from "../../review/index.js";
+import { ActivityModule } from "../../activity/nest/activity.module.js";
+import { PivotModule, PivotStatusService } from "../../pivot/index.js";
 import type { IAIQuota } from "@mandarin/shared-types";
 
 @Module({
-  imports: [SharedModule, GuardsModule, AudioModule, AiModule],
+  // ActivityModule supplies `ActivityService` for the reveal-tap route (Epic 40 / Story 40-4).
+  // PivotModule supplies `PivotStatusService` for the pivot signal (Epic 40 / Story 40-5).
+  imports: [SharedModule, GuardsModule, AudioModule, AiModule, ActivityModule, PivotModule],
   controllers: [ReadersNestController],
   providers: [
     { provide: ReadersRepository, useFactory: () => new ReadersRepository() },
-    // Epic 39 / Story 39-1: the pivot is a fixture until Epic 40 replaces the binding.
-    { provide: PIVOT_SIGNAL, useValue: PIVOT_SIGNAL_FIXTURE },
+    {
+      // Epic 40 / Story 40-5: the pivot signal is the real pivot status (track + audio_spoken
+      // evidence), read from the neutral pivot module's service.
+      provide: PIVOT_SIGNAL,
+      useFactory: (pivotStatus: PivotStatusService) => createPivotSignal(pivotStatus),
+      inject: [PivotStatusService],
+    },
     {
       provide: PassageGenerationService,
       useFactory: (aiGateway: IAIGateway) => new PassageGenerationService(aiGateway),

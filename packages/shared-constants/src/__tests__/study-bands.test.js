@@ -14,6 +14,7 @@ import {
   STUDY_SKILL_MODE_VALUES,
   STUDY_BAND_BOUNDS,
   FAST_CASUAL_BAND_BOUNDS,
+  FAST_CASUAL_POST_PIVOT_BAND_BOUNDS,
   FAST_CASUAL_RESPONSE_WINDOW_MS,
 } from "../study.js";
 
@@ -60,6 +61,31 @@ describe("study band contract (Epic 35 / Story 35-1)", () => {
     expect(DTS_SOURCE).toContain("export declare const STUDY_SKILL_MODES");
     expect(DTS_SOURCE).toContain("export declare const STUDY_SKILL_MODE_VALUES");
     expect(DTS_SOURCE).toContain("export declare const STUDY_BAND_BOUNDS");
+  });
+});
+
+describe("fast casual post-pivot band contract (Epic 40 / Story 40-2)", () => {
+  it("declares the post-pivot bounds 65-70 / 30-35 / 0", () => {
+    expect(FAST_CASUAL_POST_PIVOT_BAND_BOUNDS).toEqual({
+      listening_speaking: { min: 0.65, max: 0.7 },
+      reading_recognition: { min: 0.3, max: 0.35 },
+      writing: { min: 0, max: 0 },
+    });
+    expect(Object.keys(FAST_CASUAL_POST_PIVOT_BAND_BOUNDS)).toEqual(STUDY_SKILL_MODE_VALUES);
+  });
+
+  it("leaves the pre-pivot fast casual bounds unchanged", () => {
+    expect(FAST_CASUAL_BAND_BOUNDS.listening_speaking).toEqual({ min: 0.75, max: 0.85 });
+    expect(FAST_CASUAL_BAND_BOUNDS.reading_recognition).toEqual({ min: 0.15, max: 0.25 });
+  });
+
+  it("freezes the post-pivot bounds, re-exports them from the barrel and declares them in index.d.ts", () => {
+    expect(Object.isFrozen(FAST_CASUAL_POST_PIVOT_BAND_BOUNDS)).toBe(true);
+    for (const mode of STUDY_SKILL_MODE_VALUES) {
+      expect(Object.isFrozen(FAST_CASUAL_POST_PIVOT_BAND_BOUNDS[mode])).toBe(true);
+    }
+    expect(barrel.FAST_CASUAL_POST_PIVOT_BAND_BOUNDS).toBe(FAST_CASUAL_POST_PIVOT_BAND_BOUNDS);
+    expect(DTS_SOURCE).toContain("export declare const FAST_CASUAL_POST_PIVOT_BAND_BOUNDS");
   });
 });
 

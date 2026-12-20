@@ -350,6 +350,19 @@ export class ProgressionService {
   }
 
   /**
+   * Record the learner's acknowledgment of the clean-hanzi preview (Epic 40 / Story 40-6).
+   * Ensures the PhaseGate exists, then sets `pivotPreviewAcknowledgedAt` once. A repeat
+   * call changes nothing: the first acknowledgment time is kept.
+   *
+   * @param userId - Registered user (the route is requireAuth)
+   * @param at - Acknowledgment instant (defaults to now)
+   */
+  async acknowledgePivotPreview(userId: string, at: Date = new Date()): Promise<void> {
+    await this.getOrCreatePhaseGate(userId);
+    await this.progressionRepository.acknowledgePivotPreview(userId, at);
+  }
+
+  /**
    * Update phase gate progression based on quiz outcome.
    * Advances currentPhase when a phase is passed.
    * @param userId
