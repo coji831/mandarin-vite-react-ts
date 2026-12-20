@@ -31,9 +31,9 @@ Transition flow: wizard archetype, 720 px, focus (page-archetypes.md section 13)
 
 ## Verification
 
-| Command                                  | Result |
-| ---------------------------------------- | ------ |
-| `npm run test --workspace=@mandarin/frontend` (wizard and queue) | — |
+| Command                                                          | Result |
+| ---------------------------------------------------------------- | ------ |
+| `npm run test --workspace=@mandarin/frontend` (wizard and queue) | —      |
 
 ## Status
 

@@ -101,9 +101,9 @@ Mapped one-to-one to the binding epic's rough AC (`docs/planning/epics/epic-41.m
 
 Filled at close. The verification table (gate, command, result) and the surface table are recorded here by `epic-close`.
 
-| Gate   | Command              | Result                          |
-| ------ | -------------------- | ------------------------------- |
-| Tier 2 | `quality-gates` 6-20 | pending (epic not yet started)  |
+| Gate   | Command              | Result                         |
+| ------ | -------------------- | ------------------------------ |
+| Tier 2 | `quality-gates` 6-20 | pending (epic not yet started) |
 
 ## Design note (UI epics only)
 

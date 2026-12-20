@@ -27,9 +27,9 @@ type: story
 
 ## Verification
 
-| Command                                  | Result |
-| ---------------------------------------- | ------ |
-| `npx vitest run` on the SRS carry test (apps/backend) | — |
+| Command                                               | Result |
+| ----------------------------------------------------- | ------ |
+| `npx vitest run` on the SRS carry test (apps/backend) | —      |
 
 ## Status
 
