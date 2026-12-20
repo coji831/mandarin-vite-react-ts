@@ -67,6 +67,11 @@ export type ReadingViewProps = {
   passage: PassageDetail;
   onBack: () => void;
   children?: React.ReactNode;
+  /**
+   * Epic 42 / 42-7: optional Explain slot rendered inside the detail body, above the sentences.
+   * The parent supplies it only for a subject the explain service accepts (word or grammar).
+   */
+  explainSlot?: React.ReactNode;
   isLoading: boolean;
   hasError: boolean;
   onRetry: () => void;
@@ -114,6 +119,7 @@ export function ReadingView({
   passage,
   onBack,
   children,
+  explainSlot,
   isLoading,
   hasError,
   onRetry,
@@ -305,6 +311,8 @@ export function ReadingView({
           <Switch label="Show pinyin" checked={pinyinVisible} onChange={setPinyinVisible} />
         </div>
       )}
+
+      {explainSlot && <div className="flex-col shrink-0">{explainSlot}</div>}
 
       {/* Sentences — scrollable (rendered from parent via children) */}
       <div

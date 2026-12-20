@@ -421,6 +421,14 @@
       "description": "Expandable phonetic family node — phonetic glyph, pinyin, meaning, character count, and expandable member list with ClassificationBadge. Tree EXCEPTION: arrow rotate(90deg) + border-left member rail (documented in DESIGN.md).",
       "importPath": "features/radicals/components"
     },
+    "ExplainSlot": {
+      "description": "Assistant Explain disclosure (Epic 42 / 42-7) inside the reading detail body, collapsed by default in the Focus chrome. The container (ExplainSlot) owns the useExplain hook; ExplainSlotView is the presentational surface. Disclosure is a spine Button with aria-expanded and aria-controls; loading uses spine Skeleton, empty Empty, error/offline spine Alert, candidate and truncated markers spine Badge, candidate cards spine Card, the guest quota state the repo GuestUpsell. Report-a-mistake posts to the feedback endpoint; guests see a disabled affordance with a sign-in prompt. States: default (collapsed), loading, populated, empty, error, offline, quota-exhausted, candidates, truncated, report-a-mistake-open, disabled (guest). Hover and focus-visible are CSS pseudo-states, not story exports.",
+      "importPath": "features/explain/components",
+      "storybook": {
+        "storyFile": "apps/frontend/src/features/explain/components/ExplainSlotView.stories.tsx",
+        "states": ["default", "loading", "empty", "error", "disabled", "edge"]
+      }
+    },
     "ClusterCard": {
       "description": "Phonetic cluster card — large pattern glyph, pinyin/description, pronunciation note, HSK badges (shared Badge accent variant), a member character grid using the shared Chip component (interactive, opens hub), and a member-count chip using the shared Chip component (non-interactive, count slot).",
       "importPath": "features/phonetic-clusters/components"
