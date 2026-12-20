@@ -20,6 +20,8 @@ using a tool:
   `gh pr create|view|edit`, a PR body in a temp file **outside** the repo, and
   appending your block to `.solar/ledger.md` (§4) - e.g. `printf '%s\n' ... >> .solar/ledger.md`
   or Write/Edit on that one file.
+- **You must not** call `ScheduleWakeup`, `CronCreate` or `/loop`. A subagent that does not
+  report is a blocker: write it in the ledger block and report it; the owner decides (A3).
 - **You must not** call Write, Edit, NotebookEdit, or run a repo-writing Bash
   command (`cat >`, `>>`, heredoc, `sed -i`, `python -`, `git add`, `git commit`,
   `git reset`, `git checkout --`) on any file other than `.solar/ledger.md` - the

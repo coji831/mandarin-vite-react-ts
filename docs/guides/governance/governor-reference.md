@@ -47,6 +47,9 @@ parameters are what bind for the subagents.
 | 1   | investigator | found X in file.ts:120   |
 | 2   | architect    | plan at docs/.../plan.md |
 
+harness: claude | copilot
+model policy: default | owner-override <alias> (<date>, per run)
+
 verdict: APPROVED | REJECTED - <one line why>
 
 ```

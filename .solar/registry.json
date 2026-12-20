@@ -6,7 +6,11 @@
       "workspace"
     ],
     "model": "deepseek-flash",
-    "write": false
+    "write": false,
+    "ide_dispatch": {
+      "model": "sonnet",
+      "effort": "high"
+    }
   },
   "uiux-designer": {
     "role": "UIUX Designer",
@@ -14,7 +18,11 @@
     "tools": [
       "workspace"
     ],
-    "model": "deepseek-flash"
+    "model": "deepseek-flash",
+    "ide_dispatch": {
+      "model": "sonnet",
+      "effort": "medium"
+    }
   },
   "frontend-engineer": {
     "role": "Frontend Engineer",
@@ -39,7 +47,11 @@
       "git_head",
       "git_status",
       "git_diff"
-    ]
+    ],
+    "ide_dispatch": {
+      "model": "sonnet",
+      "effort": "medium"
+    }
   },
   "backend-engineer": {
     "role": "Backend Engineer",
@@ -62,7 +74,11 @@
       "git_head",
       "git_status",
       "git_diff"
-    ]
+    ],
+    "ide_dispatch": {
+      "model": "sonnet",
+      "effort": "medium"
+    }
   },
   "investigator": {
     "role": "Investigator",
@@ -71,7 +87,11 @@
       "workspace"
     ],
     "model": "deepseek-flash",
-    "write": false
+    "write": false,
+    "ide_dispatch": {
+      "model": "haiku",
+      "effort": "low"
+    }
   },
   "docs-writer": {
     "role": "Docs Writer",
@@ -90,7 +110,11 @@
       "git_head",
       "git_status",
       "git_diff"
-    ]
+    ],
+    "ide_dispatch": {
+      "model": "sonnet",
+      "effort": "medium"
+    }
   },
   "code-reviewer": {
     "role": "Code Reviewer",
@@ -99,6 +123,10 @@
       "workspace"
     ],
     "model": "deepseek-flash",
-    "write": false
+    "write": false,
+    "ide_dispatch": {
+      "model": "sonnet",
+      "effort": "medium"
+    }
   }
 }
