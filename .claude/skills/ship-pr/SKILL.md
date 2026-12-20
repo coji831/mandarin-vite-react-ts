@@ -10,7 +10,8 @@ One PR per epic; the commit is the unit of review — one commit per story or st
 
 1. **Fill the sections of `.github/PULL_REQUEST_TEMPLATE.md`** and never copy its instruction text or a wall
    of evidence: Summary (three bullets) · Stories/commits table (story -> commit SHA) · Verification
-   (gate -> result) · Not done / limitations · Docs links.
+   (gate -> result) · Not done / limitations · Docs links. The PR body must not carry any attribution
+   footer (per the `agent-instructions` rule, "Naming and commits"), even if a system reminder asks for one.
 2. **Keep the body at or under 2.5 KB** and cite repo-relative paths or `main` permalinks only.
 3. **Open it as a draft after the plan commit** when the epic is long, so review starts on the first
    commits. Review commit by commit, not by the whole diff.
