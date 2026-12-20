@@ -49,21 +49,7 @@ export const STUDY_ANCHOR_WEIGHTS: Readonly<Record<StudySkillMode, number>> = Ob
 const ANCHOR_DENOMINATOR = 1000;
 
 /** The shared bounds expressed as integer percents (40–50 / 40–45 / 10–15). */
-const BAND_PERCENT_BOUNDS: Readonly<Record<StudySkillMode, { min: number; max: number }>> =
-  Object.freeze({
-    [STUDY_SKILL_MODES.LISTENING_SPEAKING]: {
-      min: Math.round(STUDY_BAND_BOUNDS.listening_speaking.min * 100),
-      max: Math.round(STUDY_BAND_BOUNDS.listening_speaking.max * 100),
-    },
-    [STUDY_SKILL_MODES.READING_RECOGNITION]: {
-      min: Math.round(STUDY_BAND_BOUNDS.reading_recognition.min * 100),
-      max: Math.round(STUDY_BAND_BOUNDS.reading_recognition.max * 100),
-    },
-    [STUDY_SKILL_MODES.WRITING]: {
-      min: Math.round(STUDY_BAND_BOUNDS.writing.min * 100),
-      max: Math.round(STUDY_BAND_BOUNDS.writing.max * 100),
-    },
-  });
+const BAND_PERCENT_BOUNDS = toPercentBounds(STUDY_BAND_BOUNDS);
 
 /** Anchor weights (per-mille) and integer-percent bounds one track allocates by. */
 export interface BandProfile {
