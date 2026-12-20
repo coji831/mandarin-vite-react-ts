@@ -27,6 +27,9 @@ import type { IAIQuota } from "@mandarin/shared-types";
 import { AssistantNestController } from "./assistant-nest.controller.js";
 import { AssistantTurnsController } from "./assistant-turns.controller.js";
 import { AssistantTurnService } from "../services/AssistantTurnService.js";
+import { LearnerContextBuilder } from "../services/LearnerContextBuilder.js";
+import { LearnerContextRepository } from "../repositories/LearnerContextRepository.js";
+import { StudyQueueRepository } from "../../study/repositories/StudyQueueRepository.js";
 import {
   AssistantModelAdapter,
   FakeAssistantModelAdapter,
@@ -62,14 +65,37 @@ import type { AssistantFeedbackStore } from "../types/feedback.js";
       useFactory: () => createConversationMemoryStore(redisClient.getClient()),
     },
     {
+      provide: LearnerContextRepository,
+      useFactory: (activity: ActivityService) =>
+        new LearnerContextRepository(new StudyQueueRepository(), activity),
+      inject: [ActivityService],
+    },
+    {
+      provide: LearnerContextBuilder,
+      useFactory: (repository: LearnerContextRepository) =>
+        new LearnerContextBuilder({
+          studyRows: repository,
+          scope: repository,
+          signals: repository,
+        }),
+      inject: [LearnerContextRepository],
+    },
+    {
       provide: AssistantTurnService,
       useFactory: (
         buffer: TurnEventBuffer,
         model: AssistantModelAdapter,
         memory: ConversationMemoryStore,
         quota: IAIQuota,
-      ) => new AssistantTurnService({ buffer, model, memory, quota }),
-      inject: [TurnEventBuffer, AssistantModelAdapter, ConversationMemoryStore, AI_QUOTA],
+        learnerContext: LearnerContextBuilder,
+      ) => new AssistantTurnService({ buffer, model, memory, quota, learnerContext }),
+      inject: [
+        TurnEventBuffer,
+        AssistantModelAdapter,
+        ConversationMemoryStore,
+        AI_QUOTA,
+        LearnerContextBuilder,
+      ],
     },
     { provide: WordContentRepository, useFactory: () => new WordContentRepository() },
     { provide: GrammarContentRepository, useFactory: () => new GrammarContentRepository() },

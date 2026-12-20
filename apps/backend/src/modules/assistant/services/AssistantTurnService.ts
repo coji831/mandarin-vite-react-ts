@@ -22,6 +22,11 @@ import {
   type ConversationMessage,
   type ConversationOwner,
 } from "../types/conversation-memory.js";
+import {
+  emptyLearnerContextSnapshot,
+  type LearnerContextSnapshot,
+  type LearnerContextSource,
+} from "../types/learner-context.js";
 import type {
   AssistantTurnInput,
   StartTurnRequest,
@@ -50,6 +55,8 @@ export interface AssistantTurnServiceOptions {
   /** Epic 34's `IAIQuota`; every turn is consumed here before its model call (43-03). */
   quota: IAIQuota;
   memory?: ConversationMemoryStore;
+  /** Learner-context snapshot source (43-04). Absent: every turn gets the empty snapshot. */
+  learnerContext?: LearnerContextSource;
   pollIntervalMs?: number;
   startWindowMs?: number;
   now?: () => number;
@@ -69,6 +76,7 @@ export class AssistantTurnService {
   private readonly model: AssistantModelAdapter;
   private readonly quota: IAIQuota;
   private readonly memory: ConversationMemoryStore;
+  private readonly learnerContext: LearnerContextSource | undefined;
   private readonly pollIntervalMs: number;
   private readonly startWindowMs: number;
   private readonly now: () => number;
@@ -80,6 +88,7 @@ export class AssistantTurnService {
     this.model = options.model;
     this.quota = options.quota;
     this.memory = options.memory ?? new InMemoryConversationMemoryStore({ now: options.now });
+    this.learnerContext = options.learnerContext;
     this.pollIntervalMs = options.pollIntervalMs ?? DEFAULT_POLL_INTERVAL_MS;
     this.startWindowMs = options.startWindowMs ?? DEFAULT_START_WINDOW_MS;
     this.now = options.now ?? (() => Date.now());
@@ -102,6 +111,7 @@ export class AssistantTurnService {
       sessionId: request.sessionId,
       message: request.message,
       memoryKey,
+      owner,
     });
     return { turnId };
   }
@@ -174,14 +184,18 @@ export class AssistantTurnService {
    * A turn that fails writes nothing to memory.
    */
   private async runTurn(
-    input: Omit<AssistantTurnInput, "history"> & { memoryKey: string },
+    input: Omit<AssistantTurnInput, "history" | "learnerContext"> & {
+      memoryKey: string;
+      owner: ConversationOwner;
+    },
   ): Promise<void> {
-    const { memoryKey, ...turn } = input;
+    const { memoryKey, owner, ...turn } = input;
     let usage: TurnUsage = { inputTokens: 0, outputTokens: 0 };
     let reply = "";
     try {
       const history = await this.readHistory(memoryKey);
-      for await (const chunk of this.model.streamTurn({ ...turn, history })) {
+      const learnerContext = await this.readLearnerContext(owner);
+      for await (const chunk of this.model.streamTurn({ ...turn, history, learnerContext })) {
         if (chunk.kind === "text") {
           reply += chunk.text;
           await this.buffer.append(turn.turnId, {
@@ -212,6 +226,20 @@ export class AssistantTurnService {
         error,
       );
       return [];
+    }
+  }
+
+  /**
+   * Fail-open like the history read: an unreadable snapshot answers with the empty snapshot, which asserts no
+   * progress, and the failure is logged.
+   */
+  private async readLearnerContext(owner: ConversationOwner): Promise<LearnerContextSnapshot> {
+    if (this.learnerContext === undefined) return emptyLearnerContextSnapshot();
+    try {
+      return await this.learnerContext.build(owner);
+    } catch (error) {
+      logger.warn("Failed to build learner context, continuing with the empty snapshot", error);
+      return emptyLearnerContextSnapshot();
     }
   }
 

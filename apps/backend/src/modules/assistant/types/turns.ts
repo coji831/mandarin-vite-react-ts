@@ -7,6 +7,7 @@
 
 import type { QuotaDecisionReason } from "@mandarin/shared-types";
 import type { ConversationMessage } from "./conversation-memory.js";
+import type { LearnerContextSnapshot } from "./learner-context.js";
 
 /** Replay buffer lifetime for one turn's events, in seconds (D3). */
 export const TURN_EVENTS_TTL_SECONDS = 300;
@@ -82,12 +83,16 @@ export interface StartTurnResponse {
 export type AssistantModelChunk =
   { kind: "text"; text: string } | { kind: "usage"; usage: TurnUsage };
 
-/** Input handed to a model adapter for one turn. `history` is the session memory, oldest first (43-02). */
+/**
+ * Input handed to a model adapter for one turn. `history` is the session memory, oldest first (43-02).
+ * `learnerContext` is the in-process learner snapshot for the owner (43-04).
+ */
 export interface AssistantTurnInput {
   turnId: string;
   sessionId: string;
   message: string;
   history: readonly ConversationMessage[];
+  learnerContext: LearnerContextSnapshot;
 }
 
 /**

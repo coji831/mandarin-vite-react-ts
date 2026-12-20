@@ -78,6 +78,22 @@ export class ActivityEventRepository {
   }
 
   /**
+   * Count one learner's events grouped by type, for the listed types only (Epic 43 / Story 43-04
+   * learner-context signals). Types with no rows are omitted. A read only.
+   */
+  async countByType(
+    userId: string,
+    types: readonly string[],
+  ): Promise<Array<{ type: string; count: number }>> {
+    const groups = await prisma.activityEvent.groupBy({
+      by: ["type"],
+      where: { userId, type: { in: [...types] } },
+      _count: { _all: true },
+    });
+    return groups.map((group) => ({ type: group.type, count: group._count._all }));
+  }
+
+  /**
    * Idempotently create the monthly partition covering `monthStart` (UTC
    * year/month). Bounds are derived from integer year/month values only.
    */
