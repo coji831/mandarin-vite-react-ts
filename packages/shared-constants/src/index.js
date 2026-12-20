@@ -23,6 +23,8 @@ export const ROUTE_PATTERNS = {
     `/v1/progression/foundation-progress/${sectionId}`,
   progressionPhaseGate: "/v1/progression/phase-gate",
   progressionGates: "/v1/progression/gates",
+  progressionPivotStatus: "/v1/progression/pivot-status",
+  progressionPivotPreviewAcknowledge: "/v1/progression/pivot-preview/acknowledge",
   progressionRadicalProgress: "/v1/progression/radical-progress",
   progressionRadicalProgressById: (radicalId) => `/v1/progression/radical-progress/${radicalId}`,
   quizAttempts: "/v1/quiz/attempts",
@@ -49,6 +51,7 @@ export const ROUTE_PATTERNS = {
   goalRouterDecisions: "/v1/goal-router/decisions",
   goalRouterPreview: "/v1/goal-router/preview",
   studyHandwritingRate: "/v1/study/handwriting/rate",
+  studyTypingVerify: "/v1/study/typing/verify",
   charactersByGlyph: (glyph) => `/v1/characters/${glyph}`,
   wordsByGlyph: (glyph) => `/v1/words/${glyph}`,
   wordsMeasureWords: (wordId) => `/v1/words/${wordId}/measure-words`,
@@ -67,6 +70,7 @@ export const ROUTE_PATTERNS = {
   readersBookmarkByPassageId: (id) => `/v1/readers/bookmarks/by-passage/${id}`,
   readersWordByGlyph: (glyph) => `/v1/readers/words/${glyph}`,
   readersWordSave: (wordId) => `/v1/readers/words/${wordId}/save`,
+  readersWordReveal: (wordId) => `/v1/readers/words/${wordId}/reveal`,
   readersRecommendations: "/v1/readers/recommendations",
   phoneticClusters: "/v1/phonetic-clusters",
   phoneticClustersById: (id) => `/v1/phonetic-clusters/${id}`,
@@ -222,6 +226,7 @@ export {
   STUDY_SKILL_MODE_VALUES,
   STUDY_BAND_BOUNDS,
   FAST_CASUAL_BAND_BOUNDS,
+  FAST_CASUAL_POST_PIVOT_BAND_BOUNDS,
   FAST_CASUAL_RESPONSE_WINDOW_MS,
 } from "./study.js";
 

@@ -34,6 +34,7 @@
  */
 import {
   FAST_CASUAL_BAND_BOUNDS,
+  FAST_CASUAL_POST_PIVOT_BAND_BOUNDS,
   FAST_CASUAL_RESPONSE_WINDOW_MS,
   LEARNING_TRACKS,
   STUDY_BAND_BOUNDS,
@@ -45,7 +46,12 @@ import type {
   StudyQueueResponse,
   StudySkillMode,
 } from "@mandarin/shared-types";
-import { allocateBands, FAST_CASUAL_BAND_PROFILE, STUDY_BAND_ORDER } from "./band-allocator.js";
+import {
+  allocateBands,
+  FAST_CASUAL_BAND_PROFILE,
+  FAST_CASUAL_POST_PIVOT_BAND_PROFILE,
+  STUDY_BAND_ORDER,
+} from "./band-allocator.js";
 import { buildChunkFrameCandidates, chunkFrameCountForBand } from "./chunk-frame-emitter.js";
 import { interleaveConfusableCandidates } from "./confusable-interleaving.js";
 import type { StudyCandidate, StudyCandidateProvider, StudyQueueRequest } from "../types/index.js";
@@ -320,6 +326,11 @@ export class StudyQueueComposer {
       ),
     );
 
+    // The post-pivot profile (Epic 40 / Story 40-2) is selected only when the
+    // caller reports the pivot; the pre-pivot 80/20/0 profile is the default.
+    const pivoted = request.pivoted === true;
+    const profile = pivoted ? FAST_CASUAL_POST_PIVOT_BAND_PROFILE : FAST_CASUAL_BAND_PROFILE;
+
     // Writing availability is pinned to 0: a short pool shrinks the band and
     // the shortfall is never back-filled into writing.
     const allocation = allocateBands(
@@ -329,7 +340,7 @@ export class StudyQueueComposer {
         reading_recognition: reading.length,
         writing: 0,
       },
-      FAST_CASUAL_BAND_PROFILE,
+      profile,
     );
 
     const blocks: StudyQueueBlock[] = FAST_CASUAL_BAND_ORDER.map((skillMode) => {
@@ -349,7 +360,9 @@ export class StudyQueueComposer {
 
     return {
       activeTrack: LEARNING_TRACKS.FAST_CASUAL,
-      skillWeights: buildSkillWeights(FAST_CASUAL_BAND_BOUNDS),
+      skillWeights: buildSkillWeights(
+        pivoted ? FAST_CASUAL_POST_PIVOT_BAND_BOUNDS : FAST_CASUAL_BAND_BOUNDS,
+      ),
       bands: allocation.bands.filter((band) => band.skillMode !== "writing"),
       blocks,
       degraded: allocation.degraded,

@@ -25,6 +25,7 @@ process.env.JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET ?? "test-jwt-ref
 
 const { ReadersNestController } = await import("../readers-nest.controller.js");
 const { ReadersService } = await import("../../services/ReadersService.js");
+const { ActivityService } = await import("../../../activity/index.js");
 const { WordNotFoundError, ValidationError } = await import("../../types/readers-errors.js");
 const { RequireAuthGuard } = await import("../../../../nest/guards/require-auth.guard.js");
 const { AppExceptionFilter } = await import("../../../../nest/exception.filter.js");
@@ -43,6 +44,7 @@ describe("POST /v1/readers/words/:wordId/save (Epic 39 / Story 39-3)", () => {
       controllers: [ReadersNestController],
       providers: [
         { provide: ReadersService, useValue: { saveWord } },
+        { provide: ActivityService, useValue: { record: vi.fn() } },
         { provide: JwtService, useValue: jwtService },
         RequireAuthGuard,
       ],

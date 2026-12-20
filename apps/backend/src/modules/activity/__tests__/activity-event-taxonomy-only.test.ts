@@ -252,6 +252,21 @@ describe("taxonomy-only payload bounds and empty strings (Story 32-6)", () => {
     }
   });
 
+  it("rejects a pinyin_reveal_logged payload missing a required field (Epic 40 / Story 40-4)", () => {
+    expect(
+      parseActivityEvent({ type: "pinyin_reveal_logged", payload: { surface: "reader" } }).success,
+    ).toBe(false);
+    expect(
+      parseActivityEvent({ type: "pinyin_reveal_logged", payload: { itemId: "w_00001" } }).success,
+    ).toBe(false);
+    expect(
+      parseActivityEvent({
+        type: "pinyin_reveal_logged",
+        payload: { surface: "reader", itemId: "w_00001" },
+      }).success,
+    ).toBe(true);
+  });
+
   it("rejects unknown keys on all eight taxonomy-only payloads", () => {
     for (const name of TAXONOMY_ONLY_MEMBERS) {
       const fixture = TAXONOMY_ONLY_EVENT_FIXTURES[name];
@@ -360,6 +375,15 @@ const REVIEWED_NON_EMITTER_FILES = new Set(["src/modules/ai/types/ai-tasks.ts"])
 const EPIC_37_EMITTER_MODULE_PREFIX = "src/modules/speaking-guardrail/";
 const EPIC_37_EMITTED_TYPES = ["speaking_session_logged", "speaking_zero_output_flagged"];
 
+/**
+ * Epic 40 emitter allowlist: the readers reveal-tap route is the one sanctioned
+ * producer of `pinyin_reveal_logged` (Story 40-4). Scoped to that single file and
+ * only for that type; every other file, and every other taxonomy-only type inside
+ * it, stays a violation.
+ */
+const EPIC_40_EMITTER_FILE = "src/modules/readers/nest/readers-nest.controller.ts";
+const EPIC_40_EMITTED_TYPES = ["pinyin_reveal_logged"];
+
 describe("taxonomy-only member scan (Story 32-6)", () => {
   const pattern = buildQuotedMemberPattern(TAXONOMY_ONLY_MEMBERS);
 
@@ -384,7 +408,11 @@ describe("taxonomy-only member scan (Story 32-6)", () => {
         ? buildQuotedMemberPattern(
             TAXONOMY_ONLY_MEMBERS.filter((name) => !EPIC_37_EMITTED_TYPES.includes(name)),
           )
-        : pattern;
+        : relative === EPIC_40_EMITTER_FILE
+          ? buildQuotedMemberPattern(
+              TAXONOMY_ONLY_MEMBERS.filter((name) => !EPIC_40_EMITTED_TYPES.includes(name)),
+            )
+          : pattern;
       const hits = collectTaxonomyOnlyTypeHits(source, scanPattern);
       if (hits.length > 0) {
         violations.push(`${relative}: ${hits.join(", ")}`);

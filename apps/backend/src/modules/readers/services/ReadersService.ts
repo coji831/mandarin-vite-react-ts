@@ -537,6 +537,17 @@ export class ReadersService {
   }
 
   /**
+   * Confirm a word id exists before a learner-scoped write refers to it (Epic 40 / Story
+   * 40-4 fix). Throws WordNotFoundError for an unknown id and writes nothing.
+   */
+  async assertWordExists(wordId: string): Promise<void> {
+    const word = await this.repository.findWordById(wordId);
+    if (!word) {
+      throw new WordNotFoundError(wordId);
+    }
+  }
+
+  /**
    * One-tap save of a tapped word into the review queue (Epic 39 / Story 39-3, save
    * path). The skill dimension is derived here from the caller's track, never read from
    * the request: `standard_hsk` queues `digital_recognition`, `fast_casual` queues

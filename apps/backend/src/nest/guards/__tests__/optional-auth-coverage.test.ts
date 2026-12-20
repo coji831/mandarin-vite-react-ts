@@ -252,6 +252,15 @@ const OPTIONAL_AUTH_ROUTES: OptionalAuthRouteRow[] = [
     reaches:
       "ReadersService.getPassageAudio → ReadersAudioService → AudioSynthesizer (GCS exists-check) → IAIQuota.consume(tts) + AICallLogWriter.record(tts) on cache miss (no per-user read)",
   },
+  {
+    verb: "GET",
+    path: "/v1/progression/pivot-status",
+    handler: "src/modules/progression/nest/progression-nest.controller.ts#getPivotStatus",
+    guestBehaviour:
+      "empty status (`pivoted: false`, `track: null`, `masteredSpoken: 0`, empty readiness) — `PivotStatusService.getStatus` returns before any read",
+    reaches:
+      "signed-in only: ProgressionRepository.findPhaseGateByUser, ReadersRepository.findAudioSpokenWordEvidence and ActivityService.countRevealTapsSince (all reads, no write)",
+  },
 ];
 
 /**
@@ -527,6 +536,26 @@ const OPTIONAL_USER_ID_SIGNATURES: OptionalUserIdRow[] = [
     disposition:
       "guest-safe-no-user-scope:src/modules/quiz/services/QuizService.ts#generateQuestions",
     evidence: "await strategy.generateQuestions(/*userId*/);",
+  },
+  {
+    declaresIn: "src/modules/pivot/services/pivotStatus.ts#isPivotReached",
+    declares: "userId: string | null",
+    disposition:
+      "guest-safe-no-user-scope:src/modules/pivot/services/pivotStatus.ts#isPivotReached",
+    evidence: "if (!userId) return false;",
+  },
+  {
+    declaresIn: "src/modules/pivot/services/pivotStatus.ts#getStatus",
+    declares: "userId: string | null",
+    disposition: "guest-safe-no-user-scope:src/modules/pivot/services/pivotStatus.ts#getStatus",
+    evidence: "if (!userId) {",
+  },
+  {
+    declaresIn: "src/modules/study/services/StudyQueueService.ts#isPivotReached",
+    declares: "userId: string | null",
+    disposition:
+      "guest-safe-no-user-scope:src/modules/pivot/services/pivotStatus.ts#isPivotReached",
+    evidence: "if (!userId) return false;",
   },
 ];
 
@@ -1311,6 +1340,7 @@ describe("OptionalAuthGuard coverage inventory (Story 25-1)", () => {
       .map(relativeToBackend);
 
     expect(srsFiles).toEqual([
+      "src/modules/pivot/repositories/PivotRepository.ts",
       "src/modules/readers/repositories/ReadersRepository.ts",
       "src/modules/review/repositories/ReviewRepository.ts",
       "src/modules/study/repositories/StudyQueueRepository.ts",
@@ -1328,6 +1358,18 @@ describe("OptionalAuthGuard coverage inventory (Story 25-1)", () => {
     );
     expect(guestGuard).toBeGreaterThan(-1);
     expect(masteryRead).toBeGreaterThan(guestGuard);
+
+    // The pivot SRS read (optional-auth progression pivot-status route) is wired through
+    // the pivot repository port, which PivotStatusService.getStatus reaches only after its
+    // guest short-circuit.
+    const pivotStatusSource = fs.readFileSync(
+      path.join(MODULES_ROOT, "pivot", "services", "pivotStatus.ts"),
+      "utf-8",
+    );
+    const pivotGuestGuard = pivotStatusSource.indexOf("if (!userId) {");
+    const pivotSrsRead = pivotStatusSource.indexOf("findAudioSpokenWordEvidence(userId)");
+    expect(pivotGuestGuard).toBeGreaterThan(-1);
+    expect(pivotSrsRead).toBeGreaterThan(pivotGuestGuard);
 
     const reviewRoutes = CONTROLLER_FILES.filter((file) =>
       file.includes(`${path.sep}review${path.sep}`),

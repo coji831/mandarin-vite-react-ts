@@ -112,6 +112,19 @@ export class ProgressionRepository {
     });
   }
 
+  /**
+   * Set the pivot-preview acknowledgment once (Epic 40 / Story 40-6). The
+   * `pivotPreviewAcknowledgedAt IS NULL` predicate makes a repeat call a no-op,
+   * so the first acknowledgment time is the one kept.
+   */
+  async acknowledgePivotPreview(userId: string, at: Date): Promise<number> {
+    const result = await prisma.phaseGate.updateMany({
+      where: { userId, pivotPreviewAcknowledgedAt: null },
+      data: { pivotPreviewAcknowledgedAt: at },
+    });
+    return result.count;
+  }
+
   // ── Radical Progress ─────────────────────────────────────────────────────
 
   /**

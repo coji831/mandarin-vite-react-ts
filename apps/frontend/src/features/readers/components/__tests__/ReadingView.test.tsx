@@ -57,6 +57,36 @@ describe("ReadingView", () => {
     expect(screen.getByText("Test Passage")).toBeInTheDocument();
   });
 
+  it("shows the pinned 0% Handwriting badge only when the parent asks (Story 40-7)", () => {
+    const { unmount } = render(
+      <ReadingView
+        passage={SAMPLE_PASSAGE}
+        onBack={onBack}
+        isLoading={false}
+        hasError={false}
+        onRetry={onRetry}
+        showHandwritingBadge
+      >
+        <div>content</div>
+      </ReadingView>,
+    );
+    expect(screen.getByText("0% Handwriting")).toBeInTheDocument();
+    unmount();
+
+    render(
+      <ReadingView
+        passage={SAMPLE_PASSAGE}
+        onBack={onBack}
+        isLoading={false}
+        hasError={false}
+        onRetry={onRetry}
+      >
+        <div>content</div>
+      </ReadingView>,
+    );
+    expect(screen.queryByText("0% Handwriting")).not.toBeInTheDocument();
+  });
+
   it("renders HSK badge", () => {
     render(
       <ReadingView

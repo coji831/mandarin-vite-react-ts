@@ -18,8 +18,12 @@ export {
   ReadingView,
   WordPopover,
   AudioControlBar,
+  PivotPreviewPanel,
+  ImeDrill,
+  PivotReadiness,
 } from "./components";
 export type {
+  PivotPreviewPanelProps,
   PassageCardProps,
   ReaderLibraryProps,
   PassageSummary,
@@ -41,7 +45,11 @@ export {
   useAutoSaveProgress,
   useRecommendations,
   RECOMMENDATION_LIMIT,
+  usePivotStatus,
+  useImeDrill,
 } from "./hooks";
+export { pickDrillGlyph } from "./utils/imeDrill";
+export type { UsePivotStatusResult, UseImeDrillResult } from "./hooks";
 
 // Audio (Phase 0: readers-owned passage resolver — shared/audio stays feature-free)
 export * from "./audio";

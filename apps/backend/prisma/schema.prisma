@@ -326,6 +326,10 @@ model PhaseGate {
   phase2Retention    Float? // Retention rate for phase 2
   phase3Retention    Float? // Retention rate for phase 3
   gateCriteria       String? // "quiz" | "retention" | "both"
+  // Epic 40 (Story 40-6): the learner's acknowledgment of the clean-hanzi preview.
+  // Null until the learner acknowledges; the pivot is effective only once set
+  // (`pivoted` = eligible && acknowledged). Written once, never cleared.
+  pivotPreviewAcknowledgedAt DateTime?
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
 

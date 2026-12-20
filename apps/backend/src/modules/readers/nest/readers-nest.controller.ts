@@ -13,6 +13,7 @@
  *   - `GET    /v1/readers/passages/:id`                → optionalAuth (F5)
  *   - `GET    /v1/readers/words/:glyph`                → optionalAuth (Story 39-3: saveDimension null for a guest)
  *   - `POST   /v1/readers/words/:wordId/save`          → requireAuth (Story 39-3 save path: dimension derived server-side from the track)
+ *   - `POST   /v1/readers/words/:wordId/reveal`        → requireAuth (Story 40-4: logs `pinyin_reveal_logged` via ActivityService, 204)
  *   - `GET    /v1/readers/recommendations`             → optionalAuth (Story 39-6: guest or no studied word → empty list)
  *   - `POST   /v1/readers/passages/:id/audio`          → optionalAuth (calibrated F5: cache-first free for guests)
  *   - `POST   /v1/readers/generate`                    → requireAuth (shared daily AI quota + 5-passage storage cap)
@@ -63,6 +64,7 @@ import {
 import type { Request } from "express";
 import { createLogger } from "../../../shared/utils/logger.js";
 import { ReadersService } from "../services/ReadersService.js";
+import { ActivityService } from "../../activity/index.js";
 import { OptionalAuthGuard } from "../../../nest/guards/optional-auth.guard.js";
 import { RequireAuthGuard } from "../../../nest/guards/require-auth.guard.js";
 import { buildAIUsageContext } from "../../ai/index.js";
@@ -86,12 +88,18 @@ import { isWordGlyph, isWordId } from "../services/wordLookup.js";
 
 const logger = createLogger("ReadersNestController");
 
+/** Longest accepted `surface` on the reveal route (Epic 40 / Story 40-4). */
+const REVEAL_SURFACE_MAX_LENGTH = 64;
+
 /**
  * NestJS controller for the readers module (Story 24-12).
  */
 @Controller("v1/readers")
 export class ReadersNestController {
-  constructor(@Inject(ReadersService) private readonly readersService: ReadersService) {}
+  constructor(
+    @Inject(ReadersService) private readonly readersService: ReadersService,
+    @Inject(ActivityService) private readonly activityService: ActivityService,
+  ) {}
 
   /**
    * Format a passage service result into the standard API response shape —
@@ -427,6 +435,86 @@ export class ReadersNestController {
         message: "Failed to save word",
       });
     }
+  }
+
+  /**
+   * POST /v1/readers/words/:wordId/reveal
+   * Logs one Pinyin reveal tap as a `pinyin_reveal_logged` activity event (Epic 40 /
+   * Story 40-4). Body: `{ surface }` only; `itemId` is the tapped word id from the path.
+   * requireAuth: the event is keyed to a learner, so a guest is rejected 401 by the guard.
+   * An unknown word id answers 404 NOT_FOUND and logs nothing (Story 40-4 fix).
+   * The write goes only through `ActivityService.record`. It is best-effort: `record`
+   * never throws and logs a failed persistence, so the reveal still answers 204.
+   * `@HttpCode(204)` because the reveal returns nothing to the reader.
+   */
+  @Post("words/:wordId/reveal")
+  @HttpCode(204)
+  @UseGuards(RequireAuthGuard)
+  async recordReveal(@Body() body: unknown, @Req() req: Request): Promise<void> {
+    if (Object.keys(req.query ?? {}).length > 0) {
+      throw new BadRequestException({
+        code: "VALIDATION_ERROR",
+        message: "Failed to record reveal",
+      });
+    }
+
+    const userId = req.userId as string;
+    if (!userId) {
+      throw new UnauthorizedException({
+        code: "AUTH_ERROR",
+        message: "Failed to record reveal",
+      });
+    }
+
+    const wordId = String(req.params.wordId ?? "");
+    if (!isWordId(wordId)) {
+      throw new BadRequestException({
+        code: "VALIDATION_ERROR",
+        message: "Failed to record reveal",
+      });
+    }
+
+    const surface =
+      body !== null && typeof body === "object" && !Array.isArray(body)
+        ? (body as { surface?: unknown }).surface
+        : undefined;
+    const hasOnlySurface =
+      body !== null &&
+      typeof body === "object" &&
+      !Array.isArray(body) &&
+      Object.keys(body).length === 1 &&
+      Object.keys(body)[0] === "surface";
+    if (
+      !hasOnlySurface ||
+      typeof surface !== "string" ||
+      surface.trim().length === 0 ||
+      surface.length > REVEAL_SURFACE_MAX_LENGTH
+    ) {
+      throw new BadRequestException({
+        code: "VALIDATION_ERROR",
+        message: "Failed to record reveal",
+      });
+    }
+
+    try {
+      await this.readersService.assertWordExists(wordId);
+    } catch (err) {
+      if (err instanceof WordNotFoundError) {
+        throw new NotFoundException({ code: "NOT_FOUND", message: "Failed to record reveal" });
+      }
+      logger.error("Failed to look up word for reveal", err);
+      throw new InternalServerErrorException({
+        code: "INTERNAL_ERROR",
+        message: "Failed to record reveal",
+      });
+    }
+
+    // `record` never throws: it is synchronous fire-and-forget and logs its own
+    // persistence failures, so the reveal still answers 204 when the write fails.
+    this.activityService.record(userId, {
+      type: "pinyin_reveal_logged",
+      payload: { surface: surface.trim(), itemId: wordId },
+    });
   }
 
   /**

@@ -743,6 +743,80 @@ describe("StudyQueueComposer — fast_casual (Story 38-2)", () => {
   });
 });
 
+describe("StudyQueueComposer — fast_casual post-pivot profile (Story 40-2)", () => {
+  const FAST_CASUAL_REQUEST = {
+    identity: REGISTERED,
+    track: LEARNING_TRACKS.FAST_CASUAL,
+    phase1Passed: true,
+    limit: 20,
+  };
+
+  it("allocates 65-70 / 30-35 / 0 with writing held at zero when pivoted", async () => {
+    const composer = new StudyQueueComposer(makeProvider(makePools(30, 30, 30)).provider);
+
+    const response = await composer.compose({ ...FAST_CASUAL_REQUEST, pivoted: true });
+
+    expect(response.activeTrack).toBe("fast_casual");
+    expect(response.degraded).toBe(false);
+    expect(response.skillWeights).toEqual({
+      listening_speaking: { min: 0.65, max: 0.7 },
+      reading_recognition: { min: 0.3, max: 0.35 },
+      writing: { min: 0, max: 0 },
+    });
+    expect(response.bands).toEqual([
+      { skillMode: LS, count: 14, ratio: 0.7, inBounds: true },
+      { skillMode: RR, count: 6, ratio: 0.3, inBounds: true },
+    ]);
+    expect(response.blocks.map((block) => block.skillMode)).toEqual([LS, RR]);
+    const items = response.blocks.flatMap((block) => block.items);
+    expect(items).toHaveLength(20);
+    expect(items.some((item) => item.skillMode === WR)).toBe(false);
+    expect(items.some((item) => item.skillDimension === "handwriting")).toBe(false);
+  });
+
+  it("keeps the pre-pivot 80/20/0 composition when pivoted is false", async () => {
+    const composer = new StudyQueueComposer(makeProvider(makePools(30, 30, 30)).provider);
+
+    const response = await composer.compose({ ...FAST_CASUAL_REQUEST, pivoted: false });
+
+    expect(response.skillWeights).toEqual({
+      listening_speaking: { min: 0.75, max: 0.85 },
+      reading_recognition: { min: 0.15, max: 0.25 },
+      writing: { min: 0, max: 0 },
+    });
+    expect(response.bands).toEqual([
+      { skillMode: LS, count: 16, ratio: 0.8, inBounds: true },
+      { skillMode: RR, count: 4, ratio: 0.2, inBounds: true },
+    ]);
+  });
+
+  it("defaults to the pre-pivot composition when pivoted is omitted", async () => {
+    const composer = new StudyQueueComposer(makeProvider(makePools(30, 30, 30)).provider);
+
+    const response = await composer.compose(FAST_CASUAL_REQUEST);
+
+    expect(response.bands).toEqual([
+      { skillMode: LS, count: 16, ratio: 0.8, inBounds: true },
+      { skillMode: RR, count: 4, ratio: 0.2, inBounds: true },
+    ]);
+  });
+
+  it("leaves a pivoted standard_hsk queue on the standard bands", async () => {
+    const composer = new StudyQueueComposer(makeProvider(makePools(30, 30, 30)).provider);
+
+    const response = await composer.compose({
+      identity: REGISTERED,
+      track: LEARNING_TRACKS.STANDARD_HSK,
+      phase1Passed: true,
+      limit: 20,
+      pivoted: true,
+    });
+
+    expect(response.activeTrack).toBe("standard_hsk");
+    expect(response.skillWeights).toEqual(EXPECTED_WEIGHTS);
+  });
+});
+
 describe("StudyQueueComposer — closed tracks (AC6)", () => {
   it("returns activeTrack null and empty bands/blocks when no track is chosen", async () => {
     const { provider, loadCandidates } = makeProvider(makePools(20, 20, 20));

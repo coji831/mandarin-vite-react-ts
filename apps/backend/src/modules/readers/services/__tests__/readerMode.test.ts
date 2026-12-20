@@ -6,14 +6,14 @@
  * and one unmastered `audio_spoken` row, and the seam guards (no
  * `PIVOT_MASTERED_SPOKEN_MIN` import, no local mastery rule).
  */
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
 import { LEARNING_TRACKS, type MasteryEvidence } from "@mandarin/shared-constants";
 import { READER_MODES, hasMasteredAudioSpoken, resolveReaderMode } from "../readerMode.js";
-import { PIVOT_SIGNAL, PIVOT_SIGNAL_FIXTURE, type PivotSignal } from "../pivotSignal.js";
+import { PIVOT_SIGNAL, createPivotSignal, type PivotSignal } from "../pivotSignal.js";
 
 const READER_MODE_SOURCE = new URL("../readerMode.ts", import.meta.url);
 const PIVOT_SIGNAL_SOURCE = new URL("../pivotSignal.ts", import.meta.url);
@@ -175,8 +175,15 @@ describe("PivotSignal injection token (Epic 39 / Story 39-1)", () => {
     expect(PIVOT_SIGNAL).toBe("PIVOT_SIGNAL");
   });
 
-  it("fixture reports the pivot as not reached", async () => {
-    await expect(PIVOT_SIGNAL_FIXTURE.isPivotReached("user-1")).resolves.toBe(false);
+  it("createPivotSignal delegates each read to the pivot status (Story 40-5)", async () => {
+    const source = {
+      isPivotReached: vi.fn().mockResolvedValueOnce(false).mockResolvedValueOnce(true),
+    };
+    const signal = createPivotSignal(source);
+
+    await expect(signal.isPivotReached("user-1")).resolves.toBe(false);
+    await expect(signal.isPivotReached("user-1")).resolves.toBe(true);
+    expect(source.isPivotReached).toHaveBeenCalledWith("user-1");
   });
 
   it("a fixture-true signal makes clean_hanzi win over a fast_casual mastered learner", async () => {

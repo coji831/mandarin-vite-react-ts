@@ -35,6 +35,7 @@ process.env.JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET ?? "test-jwt-ref
 
 const { StudyNestController } = await import("../study-nest.controller.js");
 const { StudyQueueService } = await import("../../services/StudyQueueService.js");
+const { PivotStatusService } = await import("../../../pivot/index.js");
 const { StudyQueueComposer } = await import("../../services/StudyQueueComposer.js");
 const { StudyQueueRepository } = await import("../../repositories/StudyQueueRepository.js");
 const { STUDY_CANDIDATE_PROVIDER } = await import("../../types/index.js");
@@ -117,11 +118,12 @@ describe("GET /v1/study/queue — route-matrix queue half (Story 35-5, hermetic)
           useFactory: (provider: unknown) => new StudyQueueComposer(provider as never),
           inject: [STUDY_CANDIDATE_PROVIDER],
         },
+        { provide: PivotStatusService, useValue: { isPivotReached: async () => false } },
         {
           provide: StudyQueueService,
-          useFactory: (repository: unknown, composer: unknown) =>
-            new StudyQueueService(repository as never, composer as never),
-          inject: [StudyQueueRepository, StudyQueueComposer],
+          useFactory: (repository: unknown, composer: unknown, pivotStatus: unknown) =>
+            new StudyQueueService(repository as never, composer as never, pivotStatus as never),
+          inject: [StudyQueueRepository, StudyQueueComposer, PivotStatusService],
         },
         { provide: ToneGatePassRepository, useValue: { isToneGatePassed } },
         { provide: ToneGateTokenService, useValue: tokenService },

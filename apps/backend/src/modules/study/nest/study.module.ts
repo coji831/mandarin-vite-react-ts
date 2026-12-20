@@ -22,9 +22,11 @@ import { StudyQueueService } from "../services/StudyQueueService.js";
 import { GuardsModule } from "../../../nest/guards/guards.module.js";
 import { SharedModule } from "../../../nest/shared/shared.module.js";
 import { STUDY_CANDIDATE_PROVIDER, type StudyCandidateProvider } from "../types/index.js";
+import { ActivityModule } from "../../activity/nest/activity.module.js";
+import { PivotModule, PivotStatusService } from "../../pivot/index.js";
 
 @Module({
-  imports: [GuardsModule, SharedModule],
+  imports: [GuardsModule, SharedModule, ActivityModule, PivotModule],
   controllers: [StudyNestController],
   providers: [
     { provide: StudyQueueRepository, useFactory: () => new StudyQueueRepository() },
@@ -41,9 +43,12 @@ import { STUDY_CANDIDATE_PROVIDER, type StudyCandidateProvider } from "../types/
     },
     {
       provide: StudyQueueService,
-      useFactory: (repository: StudyQueueRepository, composer: StudyQueueComposer) =>
-        new StudyQueueService(repository, composer),
-      inject: [StudyQueueRepository, StudyQueueComposer],
+      useFactory: (
+        repository: StudyQueueRepository,
+        composer: StudyQueueComposer,
+        pivotStatus: PivotStatusService,
+      ) => new StudyQueueService(repository, composer, pivotStatus),
+      inject: [StudyQueueRepository, StudyQueueComposer, PivotStatusService],
     },
   ],
   exports: [StudyQueueService],

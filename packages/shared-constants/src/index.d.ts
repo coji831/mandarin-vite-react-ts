@@ -22,6 +22,8 @@ export declare const ROUTE_PATTERNS: {
   readonly progressionFoundationProgressSection: (sectionId: string) => string;
   readonly progressionPhaseGate: string;
   readonly progressionGates: string;
+  readonly progressionPivotStatus: string;
+  readonly progressionPivotPreviewAcknowledge: string;
   readonly progressionRadicalProgress: string;
   readonly progressionRadicalProgressById: (radicalId: string) => string;
   readonly quizAttempts: string;
@@ -48,6 +50,7 @@ export declare const ROUTE_PATTERNS: {
   readonly goalRouterDecisions: string;
   readonly goalRouterPreview: string;
   readonly studyHandwritingRate: string;
+  readonly studyTypingVerify: string;
   readonly charactersByGlyph: (glyph: string) => string;
   readonly wordsByGlyph: (glyph: string) => string;
   readonly wordsMeasureWords: (wordId: string) => string;
@@ -66,6 +69,7 @@ export declare const ROUTE_PATTERNS: {
   readonly readersBookmarkByPassageId: (id: string) => string;
   readonly readersWordByGlyph: (glyph: string) => string;
   readonly readersWordSave: (wordId: string) => string;
+  readonly readersWordReveal: (wordId: string) => string;
   readonly readersRecommendations: string;
   readonly phoneticClusters: string;
   readonly phoneticClustersById: (id: string) => string;
@@ -263,6 +267,11 @@ export declare const STUDY_BAND_BOUNDS: Record<
 >;
 // Fast Casual band contract (Epic 38 / Story 38-1)
 export declare const FAST_CASUAL_BAND_BOUNDS: Record<
+  "listening_speaking" | "reading_recognition" | "writing",
+  { readonly min: number; readonly max: number }
+>;
+// Fast Casual post-pivot band contract (Epic 40 / Story 40-2)
+export declare const FAST_CASUAL_POST_PIVOT_BAND_BOUNDS: Record<
   "listening_speaking" | "reading_recognition" | "writing",
   { readonly min: number; readonly max: number }
 >;

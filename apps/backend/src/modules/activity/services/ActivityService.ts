@@ -60,6 +60,15 @@ export class ActivityService {
   }
 
   /**
+   * Count one learner's `pinyin_reveal_logged` events created since `since` (Epic 40 / Story
+   * 40-5). A read for the readiness diagnostic only: it never writes and never changes the
+   * write path above.
+   */
+  async countRevealTapsSince(userId: string, since: Date): Promise<number> {
+    return this.repository.countSince(userId, "pinyin_reveal_logged", since);
+  }
+
+  /**
    * Await every in-flight insert (tests / shutdown). Rejections are swallowed;
    * this method never rethrows. Loops until the tracking set is empty so
    * writes enqueued while draining are also awaited.

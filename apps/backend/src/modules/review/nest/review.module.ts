@@ -16,8 +16,10 @@
 import { Module } from "@nestjs/common";
 import { ReviewNestController } from "./review-nest.controller.js";
 import { HandwritingNestController } from "./handwriting-nest.controller.js";
+import { TypingNestController } from "./typing-nest.controller.js";
 import { HandwritingRepository } from "../repositories/HandwritingRepository.js";
 import { HandwritingRatingService } from "../services/HandwritingRatingService.js";
+import { TypingVerifyService } from "../services/TypingVerifyService.js";
 import { ReviewRepository } from "../repositories/ReviewRepository.js";
 import { ReviewService } from "../services/ReviewService.js";
 import { GuardsModule } from "../../../nest/guards/guards.module.js";
@@ -26,7 +28,7 @@ import { ActivityService } from "../../activity/index.js";
 
 @Module({
   imports: [GuardsModule, ActivityModule],
-  controllers: [ReviewNestController, HandwritingNestController],
+  controllers: [ReviewNestController, HandwritingNestController, TypingNestController],
   providers: [
     { provide: ReviewRepository, useFactory: () => new ReviewRepository() },
     { provide: HandwritingRepository, useFactory: () => new HandwritingRepository() },
@@ -43,6 +45,12 @@ import { ActivityService } from "../../activity/index.js";
       provide: HandwritingRatingService,
       useFactory: (reviewService: ReviewService, repository: HandwritingRepository) =>
         new HandwritingRatingService(reviewService, repository),
+      inject: [ReviewService, HandwritingRepository],
+    },
+    {
+      provide: TypingVerifyService,
+      useFactory: (reviewService: ReviewService, repository: HandwritingRepository) =>
+        new TypingVerifyService(reviewService, repository),
       inject: [ReviewService, HandwritingRepository],
     },
   ],
