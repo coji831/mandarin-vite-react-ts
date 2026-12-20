@@ -53,4 +53,5 @@ Acceptance evidence:
 **Status:** completed. Adds the verification suite `apps/backend/src/modules/bridge/services/__tests__/verification-41-9.test.ts`. Schema, migrations and the radical progress migration are unchanged.
 
 - Commits: this story's single commit, `test(epic-41): add bridge verification suite`.
-- Not done / limitations: the story's Requirement names `verification-artifacts/test-report-41-9.md`; this story keeps the evidence in the table above and does not create that file, pending owner decision. AC6 evidence is the frontend component test, since manual placement is a UI behaviour; the backend suite does not exercise it.
+- Artifact: `verification-artifacts/test-report-41-9.md` (local, gitignored per `verification-artifacts/README.md`; not committed). It records the Month-4 numbers, the lock, the degradation path and the raw log path `logs/verify-41-9-simulation-20261220-134823.log` (gitignored).
+- Not done / limitations: AC6 evidence is the frontend component test, since manual placement is a UI behaviour; the backend suite does not exercise it.

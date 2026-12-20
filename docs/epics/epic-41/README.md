@@ -47,7 +47,8 @@ The types, routes and events this epic owns. A consumer reads these, never this 
 - `BridgeQueueItem` — Prisma model (new, 41-1). Fields: `bridge_item_id`, `transition_id`, `user_id`, `tier` enum `tier_1_recognition | tier_2_handwriting | tier_3_grammar | tier_4_unseen_hsk`, nullable `language_item_id` and `grammar_pattern_id`, `unlock_status` `active | locked_pending_recognition | completed`, `scheduled_day_offset`. Consumed by 41-3, 41-4, 41-5, 41-8.
 - `POST /v1/bridge/confirm` — new route (not in `ROUTE_PATTERNS` today; 41-4 adds `bridgeConfirm`). Header `Idempotency-Key`. Writes `PathTransitionEvent`, `BridgeQueueItem` rows and the track change in one transaction. Consumed by 41-8.
 - `POST /v1/bridge/items/{bridge_item_id}/complete` — new route (41-5 adds `bridgeItemComplete`). 409 `BRIDGE_TIER_LOCKED` while `unlock_status == 'locked_pending_recognition'`. Consumed by 41-8.
-- Error `BRIDGE_TIER_LOCKED` — API error contract (F-08). 409.
+- Error `BRIDGE_TIER_LOCKED` — API error contract (F-08). 409. Registered in the error catalogue `ERROR_MESSAGES` and `BRIDGE_ERROR_STATUS` (`packages/shared-constants/src/index.js`, typed in `index.d.ts`).
+- Error `BRIDGE_NOT_FAST_CASUAL` — 409 on `POST /v1/bridge/confirm` for a learner not on `fast_casual`. Registered in the same catalogue (`ERROR_MESSAGES`, `BRIDGE_ERROR_STATUS`).
 - `TRACK_SOURCES.BRIDGE` — additive member of Epic 30's `TRACK_SOURCES`. Track write goes through `LearnerTrackService.setTrack(userId, track, TRACK_SOURCES.BRIDGE)` (`apps/backend/src/modules/progression/services/LearnerTrackService.ts`), which appends a `LearnerTrackHistory` row with `source = "bridge"`.
 
 ## Stories
@@ -88,6 +89,13 @@ Mapped one-to-one to the binding epic's rough AC (`docs/planning/epics/epic-41.m
 - Phrase-level and chunk-level matching -> not v1.
 - Exam readiness score -> not v1.
 - Analytics dashboards -> not v1.
+
+**Carry-forwards (review fixes, 2026-12-20):**
+
+| Item                                                                                                                                                                                             | Receiver                                                                                                                                                                                            | Reason and evidence                                                                                                                                                                                                    |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 41-6 AC11 PS-02 bridge-side filter (`filterPs02Drills`) has no production caller                                                                                                                 | Epic 35 composer: `StudyQueueCandidateProvider` (`apps/backend/src/modules/study/services/StudyQueueCandidateProvider.ts`)                                                                          | The bridge has no drill composer and no item-list read route; the study module cannot be imported from the bridge module. The Standard-track suppression is already applied there by `isMastered` over `audio_spoken`. |
+| Client wiring: the complete route (`POST /v1/bridge/items/:id/complete`) is not called from the client; per-item Tier 2 badge and queue item rows are not reachable in the UI (41-8 AC7 partial) | Unassigned, owner decision needed. Not 47 (telemetry only) and not 48 (names only the bridge flags and the `/bridge/*` API boundary). Not marked "not v1" because the gap queue is in scope (S-12A) | The carryover read returns per-tier counts only, so no item ids reach the client. Needs an item-list read route.                                                                                                       |
 
 ## Edge cases
 
