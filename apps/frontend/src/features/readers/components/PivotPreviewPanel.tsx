@@ -22,6 +22,11 @@ export type PivotPreviewPanelProps =
   | {
       state: "error";
       onRetry: () => void;
+    }
+  | {
+      /** The acknowledgment POST failed; the status itself loaded. Retry re-sends it. */
+      state: "acknowledge-error";
+      onRetry: () => void;
     };
 
 export function PivotPreviewPanel(props: PivotPreviewPanelProps) {
@@ -31,6 +36,17 @@ export function PivotPreviewPanel(props: PivotPreviewPanelProps) {
         The passage stays in its current mode until it loads.
         <Button variant="secondary" size="sm" onClick={props.onRetry}>
           Try again
+        </Button>
+      </Alert>
+    );
+  }
+
+  if (props.state === "acknowledge-error") {
+    return (
+      <Alert tone="error" title="Could not switch to clean hànzi">
+        Your reading mode is unchanged. Try switching again.
+        <Button variant="secondary" size="sm" onClick={props.onRetry}>
+          Try switching again
         </Button>
       </Alert>
     );

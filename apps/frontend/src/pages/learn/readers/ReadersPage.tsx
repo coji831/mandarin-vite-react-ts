@@ -312,9 +312,13 @@ export function ReadersPage() {
     const isReadingContent = Boolean(passage) && !readError;
     // Preview only when the server says eligible and unacknowledged. A status
     // error shows a retry instead; loading, guest and not-eligible show nothing.
+    // An acknowledgment failure has its own panel: its retry re-sends the acknowledgment,
+    // not a status reload, and the status stays as loaded.
     const pivotPanel =
       pivot.state === "error" ? (
         <PivotPreviewPanel state="error" onRetry={pivot.retry} />
+      ) : pivot.acknowledgeFailed ? (
+        <PivotPreviewPanel state="acknowledge-error" onRetry={handleConfirmPivot} />
       ) : pivot.needsPreview && !pivotPreviewDismissed ? (
         <PivotPreviewPanel
           state="preview"

@@ -30,6 +30,12 @@ export type UsePivotStatusResult = {
   needsPreview: boolean;
   /** True while the acknowledgment POST is in flight. */
   acknowledging: boolean;
+  /**
+   * True when the last acknowledgment POST failed. A separate flag from `state`: the
+   * status itself loaded fine, so the reader stays pre-pivot with the status intact and
+   * the page offers a retry of the acknowledgment (not a status reload).
+   */
+  acknowledgeFailed: boolean;
   /** Confirms the preview. Resolves true on success, false when the POST failed. */
   acknowledge: () => Promise<boolean>;
   /** Asks the status again (used by the error state's retry). */
@@ -53,6 +59,7 @@ export function usePivotStatus(enabled: boolean): UsePivotStatusResult {
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<StatusResult | null>(null);
   const [acknowledging, setAcknowledging] = useState(false);
+  const [acknowledgeFailed, setAcknowledgeFailed] = useState(false);
 
   useEffect(() => {
     if (!enabled) return;
@@ -72,17 +79,19 @@ export function usePivotStatus(enabled: boolean): UsePivotStatusResult {
 
   const acknowledge = useCallback(async (): Promise<boolean> => {
     setAcknowledging(true);
+    setAcknowledgeFailed(false);
     try {
       await acknowledgePivotPreview();
     } catch {
+      // Acknowledgment failure is not a status-load failure: the status result is kept.
       setAcknowledging(false);
-      setResult((prev) => ({ attempt, status: prev?.status ?? null, failed: true }));
+      setAcknowledgeFailed(true);
       return false;
     }
     setAcknowledging(false);
     setAttempt((n) => n + 1);
     return true;
-  }, [attempt]);
+  }, []);
 
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
 
@@ -101,6 +110,7 @@ export function usePivotStatus(enabled: boolean): UsePivotStatusResult {
     pivoted: status?.pivoted === true,
     needsPreview: status !== null && status.eligible && !status.acknowledged,
     acknowledging,
+    acknowledgeFailed,
     acknowledge,
     retry,
     status,

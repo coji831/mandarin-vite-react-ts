@@ -69,6 +69,17 @@ describe("PivotPreviewPanel", () => {
     );
   });
 
+  it("shows the acknowledgment error with its own retry, not the status error copy", async () => {
+    const onRetry = vi.fn();
+    render(<PivotPreviewPanel state="acknowledge-error" onRetry={onRetry} />);
+
+    expect(screen.getByText("Could not switch to clean hànzi")).toBeInTheDocument();
+    expect(screen.queryByText("Could not load your reader status")).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Try switching again" }));
+
+    expect(onRetry).toHaveBeenCalledTimes(1);
+  });
+
   it("shows the status error with a secondary retry", async () => {
     const onRetry = vi.fn();
     render(<PivotPreviewPanel state="error" onRetry={onRetry} />);

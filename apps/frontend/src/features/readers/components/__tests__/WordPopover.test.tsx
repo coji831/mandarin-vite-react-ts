@@ -19,8 +19,10 @@ const mocks = vi.hoisted(() => ({
   openHub: vi.fn(),
   fetchWordLookup: vi.fn(),
   saveWord: vi.fn(),
+  recordWordReveal: vi.fn(),
   play: vi.fn(),
   audio: { error: null as string | null, isLoading: false },
+  auth: { isAuthenticated: true },
 }));
 
 vi.mock("../../services/wordLookupService", async (importOriginal) => {
@@ -29,8 +31,13 @@ vi.mock("../../services/wordLookupService", async (importOriginal) => {
     ...actual,
     fetchWordLookup: mocks.fetchWordLookup,
     saveWord: mocks.saveWord,
+    recordWordReveal: mocks.recordWordReveal,
   };
 });
+
+vi.mock("../../../auth", () => ({
+  useAuth: () => ({ isAuthenticated: mocks.auth.isAuthenticated }),
+}));
 
 vi.mock("shared/store", async () => {
   const actual = await vi.importActual("shared/store");
@@ -84,6 +91,28 @@ describe("WordPopover", () => {
     mocks.audio.isLoading = false;
     mocks.fetchWordLookup.mockResolvedValue(HAO);
     mocks.saveWord.mockResolvedValue(undefined);
+    mocks.recordWordReveal.mockResolvedValue(undefined);
+    mocks.auth.isAuthenticated = true;
+  });
+
+  it("signed-in tap: sends one reveal request for the lookup's word id", async () => {
+    openFor("好");
+
+    renderPopover();
+    await screen.findByText("hǎo");
+
+    expect(mocks.recordWordReveal).toHaveBeenCalledTimes(1);
+    expect(mocks.recordWordReveal).toHaveBeenCalledWith("w_hao");
+  });
+
+  it("guest tap: makes no reveal request and still shows the lookup", async () => {
+    mocks.auth.isAuthenticated = false;
+    openFor("好");
+
+    renderPopover();
+
+    expect(await screen.findByText("hǎo")).toBeInTheDocument();
+    expect(mocks.recordWordReveal).not.toHaveBeenCalled();
   });
 
   it("renders the glyph from the store before the lookup settles", () => {
