@@ -17,6 +17,8 @@ import {
   Body,
   Controller,
   HttpCode,
+  HttpException,
+  HttpStatus,
   Inject,
   InternalServerErrorException,
   Param,
@@ -33,6 +35,7 @@ import { createLogger } from "../../../shared/utils/logger.js";
 import { OptionalAuthGuard } from "../../../nest/guards/optional-auth.guard.js";
 import { buildAIUsageContext, type AIUsageContext } from "../../ai/index.js";
 import { AssistantTurnService } from "../services/AssistantTurnService.js";
+import { TurnQuotaRefusedError, turnQuotaErrorBody } from "../services/turn-quota.js";
 import type { ConversationOwner } from "../types/conversation-memory.js";
 import {
   TURN_MESSAGE_MAX_LENGTH,
@@ -157,6 +160,14 @@ export function conversationOwnerFromUsage(usage: AIUsageContext): ConversationO
   throw new Error("Failed to resolve conversation owner: no userId or guestKey on the request");
 }
 
+/**
+ * Maps a quota refusal to the POST response: HTTP 429 with the `{code, message}` body, where `code` is
+ * the decision reason (for example `conversation_quota_exhausted`). Not the REST envelope (D4).
+ */
+export function toTurnQuotaHttpException(refusal: TurnQuotaRefusedError): HttpException {
+  return new HttpException(turnQuotaErrorBody(refusal.decision), HttpStatus.TOO_MANY_REQUESTS);
+}
+
 @Controller("v1/assistant")
 export class AssistantTurnsController {
   constructor(@Inject(AssistantTurnService) private readonly turnService: AssistantTurnService) {}
@@ -165,6 +176,7 @@ export class AssistantTurnsController {
    * POST /v1/assistant/turns
    * Start one turn and return its id with HTTP 202. The reply streams on the events route. The owner
    * (registered user or guest key) is read from the request, never from the body, and scopes the memory.
+   * The turn is consumed from `IAIQuota` before it starts; a denial answers 429 `{code, message}`.
    */
   @Post("turns")
   @HttpCode(202)
@@ -175,6 +187,9 @@ export class AssistantTurnsController {
       const owner = conversationOwnerFromUsage(buildAIUsageContext(req));
       return await this.turnService.startTurn(request, owner);
     } catch (err) {
+      if (err instanceof TurnQuotaRefusedError) {
+        throw toTurnQuotaHttpException(err);
+      }
       logger.error("Failed to start assistant turn", err);
       throw new InternalServerErrorException({
         code: "INTERNAL_ERROR",

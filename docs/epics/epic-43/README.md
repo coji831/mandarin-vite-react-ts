@@ -83,18 +83,18 @@ Ship the streaming conversation surface for a learner: a text chat turn streams 
 
 ## Stories
 
-| #     | Story                                                                              | Status  | Commit |
-| ----- | ---------------------------------------------------------------------------------- | ------- | ------ |
-| 43-01 | SSE transport skeleton (AC1)                                                       | planned | —      |
-| 43-02 | Redis conversation memory (AC1)                                                    | planned | —      |
-| 43-03 | Quota gate via IAIQuota, guest 1 session / 5 turns (AC2)                           | planned | —      |
-| 43-04 | Learner-context snapshot via getStudiedSet, PhaseScope, signals (AC3 precondition) | planned | —      |
-| 43-05 | Read-only tool boundary over Retriever + prompt-injection test (AC3)               | planned | —      |
-| 43-06 | Activity events (four P6 events) + T20 sample capture (IN boundary)                | planned | —      |
-| 43-07 | Frontend sseClient, reconnect-safe, Last-Event-ID (AC1 FE)                         | planned | —      |
-| 43-08 | Chat panel UI, detail archetype, Storybook-first (AC4)                             | planned | —      |
-| 43-09 | E2E for the panel (AC4)                                                            | planned | —      |
-| 43-10 | RAG-1/FV14 verification artifact (AC5)                                             | planned | —      |
+| #     | Story                                                                              | Status    | Commit |
+| ----- | ---------------------------------------------------------------------------------- | --------- | ------ |
+| 43-01 | SSE transport skeleton (AC1)                                                       | planned   | —      |
+| 43-02 | Redis conversation memory (AC1)                                                    | planned   | —      |
+| 43-03 | Quota gate via IAIQuota, guest 1 session / 5 turns (AC2)                           | completed | —      |
+| 43-04 | Learner-context snapshot via getStudiedSet, PhaseScope, signals (AC3 precondition) | planned   | —      |
+| 43-05 | Read-only tool boundary over Retriever + prompt-injection test (AC3)               | planned   | —      |
+| 43-06 | Activity events (four P6 events) + T20 sample capture (IN boundary)                | planned   | —      |
+| 43-07 | Frontend sseClient, reconnect-safe, Last-Event-ID (AC1 FE)                         | planned   | —      |
+| 43-08 | Chat panel UI, detail archetype, Storybook-first (AC4)                             | planned   | —      |
+| 43-09 | E2E for the panel (AC4)                                                            | planned   | —      |
+| 43-10 | RAG-1/FV14 verification artifact (AC5)                                             | planned   | —      |
 
 Blocked stories: 43-08 and 43-09 stay `planned` in the Status column, because `blocked` is not in the status vocabulary (`planned`, `in-progress`, `completed`, `parked`, `retired`, `deferred`). Each carries a **Blocked** line in its story doc. Reason: spine change required for Transcript, turn bubble, streaming caret and streaming live region — owner to raise in spine. The owner decides whether to extend the vocabulary.
 

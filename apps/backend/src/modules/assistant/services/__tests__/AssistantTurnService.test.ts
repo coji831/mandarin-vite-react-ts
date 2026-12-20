@@ -21,6 +21,7 @@ import type {
   TurnStreamItem,
 } from "../../types/turns.js";
 import type { ConversationMessage, ConversationOwner } from "../../types/conversation-memory.js";
+import { GuestConversationQuotaFixture } from "../../__tests__/guest-conversation-quota.fixture.js";
 
 const TURN_ID = "11111111-2222-4333-8444-555555555555";
 const OWNER: ConversationOwner = { userId: "user-1" };
@@ -74,6 +75,7 @@ function makeService(
   return new AssistantTurnService({
     buffer,
     model,
+    quota: new GuestConversationQuotaFixture(),
     memory: options.memory,
     pollIntervalMs: 1,
     startWindowMs: 100,
@@ -178,6 +180,7 @@ describe("AssistantTurnService", () => {
       const service = new AssistantTurnService({
         buffer,
         model,
+        quota: new GuestConversationQuotaFixture(),
         pollIntervalMs: 1,
         startWindowMs: 10_000,
         newTurnId: () => TURN_ID,

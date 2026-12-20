@@ -5,6 +5,7 @@
  *   and `error {code, message}`; one stream per turn. The replay buffer key and TTL are fixed here.
  */
 
+import type { QuotaDecisionReason } from "@mandarin/shared-types";
 import type { ConversationMessage } from "./conversation-memory.js";
 
 /** Replay buffer lifetime for one turn's events, in seconds (D3). */
@@ -87,4 +88,13 @@ export interface AssistantTurnInput {
   sessionId: string;
   message: string;
   history: readonly ConversationMessage[];
+}
+
+/**
+ * The `{code, message}` body for a refused turn. `code` is the decision reason, so a guest sixth turn
+ * is `conversation_quota_exhausted`. The message follows "Failed to {action} {resource}".
+ */
+export interface TurnQuotaErrorBody {
+  code: QuotaDecisionReason;
+  message: string;
 }

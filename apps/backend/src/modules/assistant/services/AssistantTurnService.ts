@@ -7,9 +7,11 @@
  */
 
 import { randomUUID } from "node:crypto";
+import type { IAIQuota } from "@mandarin/shared-types";
 import { createLogger } from "../../../shared/utils/logger.js";
 import type { AssistantModelAdapter } from "./assistant-model.adapter.js";
 import type { TurnEventBuffer } from "./turn-event-buffer.js";
+import { consumeTurnQuota } from "./turn-quota.js";
 import {
   ConversationMemoryStore,
   InMemoryConversationMemoryStore,
@@ -45,6 +47,8 @@ const DEFAULT_POLL_INTERVAL_MS = 50;
 export interface AssistantTurnServiceOptions {
   buffer: TurnEventBuffer;
   model: AssistantModelAdapter;
+  /** Epic 34's `IAIQuota`; every turn is consumed here before its model call (43-03). */
+  quota: IAIQuota;
   memory?: ConversationMemoryStore;
   pollIntervalMs?: number;
   startWindowMs?: number;
@@ -63,6 +67,7 @@ const defaultSleep = (ms: number): Promise<void> =>
 export class AssistantTurnService {
   private readonly buffer: TurnEventBuffer;
   private readonly model: AssistantModelAdapter;
+  private readonly quota: IAIQuota;
   private readonly memory: ConversationMemoryStore;
   private readonly pollIntervalMs: number;
   private readonly startWindowMs: number;
@@ -73,6 +78,7 @@ export class AssistantTurnService {
   constructor(options: AssistantTurnServiceOptions) {
     this.buffer = options.buffer;
     this.model = options.model;
+    this.quota = options.quota;
     this.memory = options.memory ?? new InMemoryConversationMemoryStore({ now: options.now });
     this.pollIntervalMs = options.pollIntervalMs ?? DEFAULT_POLL_INTERVAL_MS;
     this.startWindowMs = options.startWindowMs ?? DEFAULT_START_WINDOW_MS;
@@ -82,12 +88,15 @@ export class AssistantTurnService {
   }
 
   /**
-   * Assign a turn id and start the model in the background. Resolves before any token exists. The memory
-   * key is built here, so an owner or session without an identifier fails before a turn id is issued.
+   * Assign a turn id, consume the turn from the quota, and start the model in the background. Resolves
+   * before any token exists. The memory key is built here, so an owner or session without an identifier
+   * fails before a turn id is issued. A quota denial rejects with `TurnQuotaRefusedError` and starts no
+   * turn, so the POST refusal is the only response a denied turn gets.
    */
   async startTurn(request: StartTurnRequest, owner: ConversationOwner): Promise<StartTurnResponse> {
     const memoryKey = conversationMemoryKey(owner, request.sessionId);
     const turnId = this.newTurnId();
+    await consumeTurnQuota(this.quota, { owner, sessionId: request.sessionId, turnId });
     void this.runTurn({
       turnId,
       sessionId: request.sessionId,
