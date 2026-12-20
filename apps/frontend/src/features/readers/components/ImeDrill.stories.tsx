@@ -66,6 +66,15 @@ export const EmptyState: Story = {
   },
 };
 
+export const Edge: Story = {
+  name: "Edge — prompt with no candidates",
+  args: {
+    ...READY,
+    prompt: "shì",
+    options: [],
+  },
+};
+
 export const WrongPick: Story = {
   name: "Edge — wrong pick, retry allowed",
   args: {
