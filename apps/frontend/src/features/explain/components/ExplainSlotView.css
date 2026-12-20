@@ -3,16 +3,26 @@
  * Tokens only. Single-property utilities (spacing, radius, type, gap, flex) come from globals.css
  * classes in the markup; this file keeps only the multi-property or structural rules the utility
  * set does not express. Focus rings and reduced motion come from spine and the token layer.
- * The loading block's min-height is the documented structural layout exception (fixed-height shell).
+ *
+ * The expanded panel is a reserved region: its block size is the spine region floor
+ * (--sp-size-region-floor, 320px) in every phase, so loading, populated, empty, error, offline,
+ * quota and candidates never change the slot's height. The markup adds the `min-h-0` and
+ * `overflow-y-auto` utilities, so a populated body longer than the region scrolls inside it. The
+ * panel is focusable only while populated, because that
+ * is the one phase where it is a scroll container with no focusable child of its own.
  */
 
 .explain-slot__toggle {
-  align-self: flex-start;
   min-height: var(--size-touch);
 }
 
-.explain-slot__loading {
-  min-height: var(--size-touch);
+.explain-slot__region {
+  block-size: var(--sp-size-region-floor);
+}
+
+.explain-slot__region:focus-visible {
+  outline: var(--width-focus) solid var(--focus-ring);
+  outline-offset: 0;
 }
 
 .explain-slot__candidates {

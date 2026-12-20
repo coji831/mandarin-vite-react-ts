@@ -13,6 +13,8 @@ export interface ExplainPromptInput {
   subjectText: string;
   /** The stored reference explanation for the item, when the content has one. */
   referenceExplanation: string | null;
+  /** The item's HSK level (1 or 2 in v1); scales the explanation's difficulty. */
+  level: number;
 }
 
 export interface ExplainPromptOutput {
@@ -40,8 +42,10 @@ export const explainV1 = definePrompt<ExplainPromptInput, ExplainPromptOutput>({
         : `Reference explanation: ${input.referenceExplanation}`;
     return `You are a Mandarin Chinese tutor writing a short explanation for a learner.
     Item: ${input.subjectText}
+    HSK level: ${input.level}
     ${reference}
-    Explain the item in plain language in at most 4 sentences. Do not add greetings or lists.
+    Scale the explanation to HSK level ${input.level}. For level 1, use only the simplest words and short sentences. For level 2, you may use HSK 2 vocabulary but no word beyond HSK 2. In v1, keep every word you use inside HSK 1–2 vocabulary, whatever the level.
+    Write the explanation in Simplified Chinese only, the learner's target language. Do not translate the item or its meaning into English or any other first language, and do not add an English gloss in parentheses. Explain the item in at most 4 sentences, using plain Chinese vocabulary a beginner can follow. Do not add greetings or lists.
 
 Respond ONLY with a valid JSON object in this exact format:
 {

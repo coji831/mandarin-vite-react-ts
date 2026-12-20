@@ -63,6 +63,25 @@ describe("ExplainSlotView", () => {
     expect(screen.getByText("Shortened")).toBeTruthy();
   });
 
+  it("reserves the same bounded region in loading and populated so the slot does not shift", () => {
+    const { container, unmount } = renderView({ expanded: true, phase: "loading" });
+    const loadingRegion = container.querySelector("#panel-1");
+    expect(loadingRegion?.classList.contains("explain-slot__region")).toBe(true);
+    expect(loadingRegion?.getAttribute("tabindex")).toBeNull();
+    unmount();
+
+    const { container: populated } = renderView({
+      expanded: true,
+      phase: "populated",
+      body: "we / us",
+    });
+    const populatedRegion = populated.querySelector("#panel-1");
+    expect(populatedRegion?.classList.contains("explain-slot__region")).toBe(true);
+    // Populated is the one phase where the region scrolls with no focusable child, so it is focusable.
+    expect(populatedRegion?.getAttribute("tabindex")).toBe("0");
+    expect(populatedRegion?.getAttribute("aria-label")).toBe("Explanation");
+  });
+
   it("renders the empty state", () => {
     renderView({ expanded: true, phase: "empty" });
     expect(screen.getByText("No explanation for this item yet")).toBeTruthy();
@@ -80,9 +99,10 @@ describe("ExplainSlotView", () => {
     expect(screen.getByText("You are offline")).toBeTruthy();
   });
 
-  it("reserves a fixed-height loading block so the slot does not jump", () => {
+  it("keeps the loading block inside the reserved region", () => {
     const { container } = renderView({ expanded: true, phase: "loading" });
-    expect(container.querySelector(".explain-slot__loading")).not.toBeNull();
+    const region = container.querySelector("#panel-1");
+    expect(region?.querySelector('[aria-busy="true"]')).not.toBeNull();
   });
 
   it("offline shows no report affordance for a signed-in user", () => {

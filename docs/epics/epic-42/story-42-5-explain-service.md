@@ -38,6 +38,9 @@ The chain is curated, then `ExplainCache`, then shared database rows, then gener
 | `npm run typecheck --workspace=@mandarin/backend`                                                                                                          | pass, no errors                                  |
 | `npm run format:check`                                                                                                                                     | pass                                             |
 | `npm run test:full`                                                                                                                                        | non-frontend suites pass (250 files, 2595 tests) |
+| `npx vitest run src/prompts src/modules/assistant` (backend, 2026-12-20, L2-only fix)                                                                      | pass, 91 of 91 across 7 files                    |
+| `npx vitest run src/prompts src/modules/assistant` (backend, 2026-12-20, level-scaled fix)                                                                 | pass, 93 of 93 across 7 files                    |
+| `POST http://localhost:3001/api/v1/assistant/explain` `{"contentId":"w_00002","kind":"word","level":1}` (2026-12-20, live)                                 | `status` ok, `source` generated, Chinese body    |
 
 ## Status
 
@@ -49,5 +52,6 @@ The chain is curated, then `ExplainCache`, then shared database rows, then gener
   - A quota refusal is the structured `quota_exhausted` status with HTTP 200, not a 429. `ExplainResponse.quota` was removed as unused.
   - The retriever resolves kind `grammar` through `GrammarContentRepository` (content_id, then fuzzy and BM25 over name and structure), so grammar items can reach the `db` step.
   - `db` explanations are not persisted and carry no `explainId`.
-  - OPEN (2026-12-20): the explain body is generated in English, but the epic requires L2-only (target-language) definitions (the L2-only rule in `docs/epics/epic-42/README.md` and `docs/planning/epics/epic-42.md`). Observed on word `w_00001` (爱): the generated body is English. The fix belongs to the explain prompt (`apps/backend/src/prompts/explain/v1.ts`) and is a separate story or dated follow-up; it is NOT fixed in this change.
+  - CLOSED (2026-12-20): the explain body was generated in English, but the epic requires L2-only (target-language) definitions (the L2-only rule in `docs/planning/epics/epic-42.md`). The `explain` prompt v1 now asks for Simplified Chinese only and forbids a first-language translation or English gloss; the JSON `{ body }` envelope is unchanged. Live check: `w_00002` (generated) returned a Chinese body. `w_00001` returned a cached English row written before the fix, so it does not exercise the prompt; it is not regenerated.
+  - CLOSED (2026-12-20): the explain prompt did not receive the item's HSK level, so the body was not level-scaled (AC4). `ExplainPromptInput` now has `level`; `ExplainService` passes `request.level` into the prompt; prompt v1 states `HSK level: N`, asks for the body at that level, and keeps vocabulary inside HSK 1-2. Cache-key behaviour is unchanged (the level was already in the key). Unit tests cover the level in the prompt and the service call. Live level-1 and level-2 check: not run in this change.
   - Live verification that passed (2026-12-20, after the migration in story 42-4 was applied): explain returns `status` `ok` with `source` `generated`; a repeat call returns `source` `cache`.

@@ -28,8 +28,13 @@
  *
  * Focus (WCAG 2.4.3): the dialog takes focus on open, Escape closes, and focus
  * returns to the tapped token on close.
+ *
+ * Epic 42 / Story 42-7: `explainSlot` renders as the LAST block of the popover body, below
+ *   the Save / View Details action row. The popover is a fixed overlay, so a slot placed in
+ *   the reader flow sat underneath it and the pointer hit Save instead of the Explain trigger.
+ *   Placing the slot after the action row keeps every control in the popover from covering it.
  */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Box, Button, Icon, Skeleton, TextLink } from "@coji831/spine-react";
 import { Link } from "react-router-dom";
 import { login_page } from "shared/constants";
@@ -43,7 +48,7 @@ import "./WordPopover.css";
 /** Exactly one Han character (surrogate-pair safe). */
 const SINGLE_HAN_CHARACTER = /^\p{Script=Han}$/u;
 
-export function WordPopover() {
+export function WordPopover({ explainSlot }: { explainSlot?: ReactNode } = {}) {
   const popoverRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
 
@@ -291,6 +296,9 @@ export function WordPopover() {
             </p>
           )}
         </div>
+
+        {/* Explain slot: below the action row so no popover control covers its trigger. */}
+        {explainSlot}
       </Box>
     </>
   );

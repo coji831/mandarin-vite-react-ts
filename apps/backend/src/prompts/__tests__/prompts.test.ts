@@ -38,6 +38,46 @@ describe("prompt registry (Story 34-4)", () => {
   });
 });
 
+describe("explain v1 (Epic 42 / Story 42-5, L2-only)", () => {
+  const prompt = resolvePrompt("explain", {
+    subjectText: "爱 (ài) — to love",
+    referenceExplanation: null,
+    level: 1,
+  });
+
+  it("states the item's HSK level and keeps vocabulary within HSK 1-2", () => {
+    expect(prompt.text).toContain("HSK level: 1");
+    expect(prompt.text).toContain("Scale the explanation to HSK level 1");
+    expect(prompt.text).toContain("keep every word you use inside HSK 1–2 vocabulary");
+  });
+
+  it("passes a level-2 item's level into the prompt", () => {
+    const level2 = resolvePrompt("explain", {
+      subjectText: "爱 (ài) — to love",
+      referenceExplanation: null,
+      level: 2,
+    });
+    expect(level2.text).toContain("HSK level: 2");
+    expect(level2.text).toContain("Scale the explanation to HSK level 2");
+    expect(level2.text).not.toContain("HSK level: 1");
+  });
+
+  it("asks for the explanation in Simplified Chinese only (target language)", () => {
+    expect(prompt.text).toContain("Write the explanation in Simplified Chinese only");
+  });
+
+  it("forbids a first-language translation or English gloss in the body", () => {
+    expect(prompt.text).toContain("Do not translate the item or its meaning into English");
+    expect(prompt.text).toContain("do not add an English gloss");
+  });
+
+  it("keeps the JSON body envelope the gateway expects", () => {
+    expect(prompt.text).toContain('"body"');
+    expect(prompt.schema.safeParse({ body: "爱是一种感情。" }).success).toBe(true);
+    expect(prompt.schema.safeParse({ text: "x" }).success).toBe(false);
+  });
+});
+
 describe("mnemonic_story v1 (Story 34-4)", () => {
   const prompt = resolvePrompt("mnemonic_story", {
     character: "沐",

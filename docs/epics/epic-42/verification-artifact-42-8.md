@@ -95,16 +95,31 @@ across both workspaces, and `npm run check:system-map` / `check:doc-links`. No c
   absent: no lesson detail body exists in this tree (no `lesson` feature or route), so the lesson half of D5 has no
   integration point and stays open.
   **Live review (2026-12-20):** the reader mounts the slot collapsed by default; the trigger shows focus-visible on
-  keyboard focus; expanding reaches the error state with no layout shift. Populated and loading states were not
-  observed live (Gemini returned 402 credits depleted). Details in `story-42-7-explain-fe-slot.md`.
+  keyboard focus (2px solid outline, 2px offset); expanding reaches the populated state with a Chinese-only body
+  (`POST /api/v1/assistant/explain` 200). The loading state renders (`aria-busy`, spinner, skeleton lines) but the
+  loading block was 130 px against 273 px populated, a 143 px layout shift on completion.
+  **Layout shift closed (2026-12-20):** the expanded panel reserves `var(--sp-size-region-floor)` (spine
+  `size.region-floor`, 320 px) in every phase, and a long populated body scrolls inside it. Measured on 是, slot
+  section height is 376.39 px in loading and 376.39 px populated (0 px shift); 我 populated is also 376.39 px.
+  **Live state review (2026-12-20, no new generation):** populated yes (我, w_00380; `w_00002` is not reachable from any
+  passage); empty not reachable in the UI (no tappable glyph without a word id); quota_exhausted yes (生, one request,
+  no retry); offline yes (是, network error, "You are offline", one request, no auto-retry); error yes (是, one 503,
+  "Explanation unavailable" with Try again). Generated, truncated and candidates are not reachable today.
+  **Overlap closed (2026-12-20):** the word popover's action row covered the Explain trigger for pointer users.
+  Before: `elementFromPoint` at the trigger centre returned the popover's pinyin/gloss block, not the trigger. After
+  the slot moved below the action row inside the popover: `elementFromPoint` at the trigger centre returns the trigger
+  button (`isTriggerOrDescendant` true). Details in `story-42-7-explain-fe-slot.md`.
 - **G6 Grammar resolves to empty in v1. CLOSED.** `DeterministicRetriever` resolves kind `grammar` through
   `GrammarContentRepository` (content_id, then fuzzy and BM25 over name and structure), so grammar items reach the
   `db` step. Tests in `DeterministicRetriever.grammar.test.ts` and `GrammarContentRepository.test.ts`.
 
-- **G7 Explain body is English, not L2-only. OPEN (2026-12-20).** The epic's L2-only rule requires target-language
-  definitions. Observed on word `w_00001` (爱): the generated explain body is English. The fix belongs to the explain
-  prompt (`apps/backend/src/prompts/explain/v1.ts`) and is a separate story or dated follow-up; it is not fixed in this
-  change. Tracked in `story-42-5-explain-service.md`.
+- **G7 Explain body is English, not L2-only. CLOSED (2026-12-20).** The epic's L2-only rule requires target-language
+  definitions. The `explain` prompt v1 (`apps/backend/src/prompts/explain/v1.ts`) now asks for Simplified Chinese only
+  and forbids a first-language translation or English gloss. Verification: `npx vitest run src/prompts src/modules/assistant`
+  (backend) pass, 91 of 91 across 7 files, including the pinned-instruction test in `prompts.test.ts`. Live:
+  `POST /api/v1/assistant/explain` `{"contentId":"w_00002","kind":"word","level":1}` returned `source` `generated` with a
+  Chinese body. `w_00001` returned a cached English row written before the fix, so it does not exercise the prompt.
+  Tracked in `story-42-5-explain-service.md`.
 - **Live explain verification (2026-12-20, after the migration in story 42-4 was applied):** explain returns `status` `ok`,
   `source` `generated`; a repeat call returns `source` `cache`. The earlier `table public.ExplainCache does not exist`
   failure is closed (migration applied with `prisma migrate deploy` to `neondb`).

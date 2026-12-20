@@ -164,6 +164,7 @@ export class ExplainService {
     const prompt = resolvePrompt("explain", {
       subjectText: subject.subjectText,
       referenceExplanation: subject.referenceExplanation,
+      level: request.level,
     });
     const result = await this.deps.gateway.generate<ExplainPromptOutput>({
       task: "explain",

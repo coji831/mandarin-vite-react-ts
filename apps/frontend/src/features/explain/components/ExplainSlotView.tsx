@@ -76,15 +76,20 @@ export function ExplainSlotView(props: ExplainSlotViewProps) {
         aria-expanded={expanded}
         aria-controls={panelId}
         onClick={onToggle}
-        className="explain-slot__toggle"
+        className="explain-slot__toggle self-start"
       >
         {expanded ? "Hide explanation" : "Explain this"}
       </Button>
 
       {expanded && (
-        <div id={panelId} className="flex-col gap-sm p-md radius-md">
+        <div
+          id={panelId}
+          className="explain-slot__region flex-col gap-sm p-md radius-md min-h-0 overflow-y-auto"
+          tabIndex={phase === "populated" ? 0 : undefined}
+          aria-label={phase === "populated" ? "Explanation" : undefined}
+        >
           {phase === "loading" && (
-            <div className="explain-slot__loading flex-align-center gap-sm" aria-busy="true">
+            <div className="flex-align-center gap-sm" aria-busy="true">
               <Spinner size="sm" />
               <span className="font-sm">Loading explanation</span>
               <Skeleton variant="line" />

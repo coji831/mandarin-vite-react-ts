@@ -357,6 +357,7 @@ describe("ExplainService", () => {
       maxTokens: 512,
       context: { surface: "explain", userId: "user-1" },
     });
+    expect(gateway.requests[0].prompt.text).toContain("HSK level: 1");
     expect(cache.inserts).toEqual([
       { contentId: WORD_ID, kind: "word", level: 1, body: "Generated body.", truncated: false },
     ]);

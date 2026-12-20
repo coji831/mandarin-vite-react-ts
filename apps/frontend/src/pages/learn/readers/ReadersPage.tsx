@@ -366,14 +366,6 @@ export function ReadersPage() {
                 onSentenceVisible={setCurrentSentence}
                 onNextPassage={nextPassage ? handleNextPassage : undefined}
                 nextPassageTitle={nextPassage?.title}
-                explainSlot={
-                  selectedWordId ? (
-                    <ExplainSlot
-                      key={selectedWordId}
-                      subject={{ contentId: selectedWordId, kind: "word", level: passage.hskLevel }}
-                    />
-                  ) : undefined
-                }
               >
                 {passage.sentences.map((sentence, index) => (
                   <div key={sentence.index} className="flex-col">
@@ -394,8 +386,20 @@ export function ReadersPage() {
             </>
           )}
 
-          {/* WordPopover — reads glyph and position from readingStore */}
-          {popover.glyph && <WordPopover />}
+          {/* WordPopover — reads glyph and position from readingStore. The Explain slot
+              renders inside it, below the action row (Epic 42 / 42-7). */}
+          {popover.glyph && (
+            <WordPopover
+              explainSlot={
+                selectedWordId && passage ? (
+                  <ExplainSlot
+                    key={selectedWordId}
+                    subject={{ contentId: selectedWordId, kind: "word", level: passage.hskLevel }}
+                  />
+                ) : undefined
+              }
+            />
+          )}
         </PageStack>
       </PageShell>
     );

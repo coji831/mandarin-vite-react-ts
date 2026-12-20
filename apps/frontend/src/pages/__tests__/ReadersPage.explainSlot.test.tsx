@@ -103,18 +103,24 @@ vi.mock("features/readers/hooks/useWordLookup", () => ({
   useWordLookup: (glyph: string) => mockUseWordLookup(glyph),
 }));
 
-// The popover is a separate surface with its own tests; this page test only needs it absent.
+// The popover's own behaviour has its own tests; this page test only needs its layout: the action
+// row first, then the explain slot the page hands it (Epic 42 / 42-7, slot below the actions).
 vi.mock("features/readers/components/WordPopover", () => ({
-  WordPopover: () => null,
+  WordPopover: (props: { explainSlot?: React.ReactNode }) => (
+    <div data-testid="word-popover">
+      <div>
+        <button type="button">Save</button>
+        <button type="button">View Details</button>
+      </div>
+      {props.explainSlot}
+    </div>
+  ),
 }));
 
-// The sentence list is not under test: the stub renders the explain slot it is handed.
+// The sentence list is not under test.
 vi.mock("features/readers/components/ReadingView", () => ({
-  ReadingView: (props: { explainSlot?: React.ReactNode; children?: React.ReactNode }) => (
-    <div data-testid="reading-view">
-      {props.explainSlot}
-      {props.children}
-    </div>
+  ReadingView: (props: { children?: React.ReactNode }) => (
+    <div data-testid="reading-view">{props.children}</div>
   ),
 }));
 
@@ -172,6 +178,28 @@ describe("ReadersPage explain slot (Epic 42 / Story 42-7)", () => {
     expect(slot).toHaveAttribute("data-kind", "word");
     expect(slot).toHaveAttribute("data-level", "2");
     expect(mockUseWordLookup).toHaveBeenCalledWith("我");
+  });
+
+  it("renders the slot after the popover action row in DOM order", () => {
+    selectedGlyph = "我";
+    mockUseWordLookup.mockReturnValue({
+      status: "ready",
+      data: {
+        glyph: "我",
+        wordId: "word-wo",
+        pinyin: "wǒ",
+        toneNumbers: [3],
+        gloss: "I, me",
+        saveDimension: null,
+      },
+      retry: vi.fn(),
+    });
+    renderReader();
+    const actions = screen.getByRole("button", { name: "View Details" });
+    const slot = screen.getByTestId("explain-slot");
+    expect(actions.compareDocumentPosition(slot) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByTestId("word-popover")).toContainElement(slot);
+    expect(screen.getByTestId("reading-view")).not.toContainElement(slot);
   });
 
   it("does not mount the slot while the selected word is still resolving", () => {
