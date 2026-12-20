@@ -15,9 +15,10 @@ describe("learning tracks (Epic 27 / Story 27-3)", () => {
     expect(Object.isFrozen(LEARNING_TRACKS)).toBe(true);
   });
 
-  it("declares the three switch sources", () => {
-    expect(TRACK_SOURCE_VALUES).toEqual(["goal_router", "manual", "migration"]);
+  it("declares the Epic 30 switch sources plus the additive Epic 41 bridge source", () => {
+    expect(TRACK_SOURCE_VALUES).toEqual(["goal_router", "manual", "migration", "bridge"]);
     expect(TRACK_SOURCES.GOAL_ROUTER).toBe("goal_router");
+    expect(TRACK_SOURCES.BRIDGE).toBe("bridge");
   });
 
   it("classifies only the two tracks", () => {

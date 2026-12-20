@@ -50,6 +50,7 @@ export const ROUTE_PATTERNS = {
   speakingTarget: "/v1/speaking/target",
   goalRouterDecisions: "/v1/goal-router/decisions",
   goalRouterPreview: "/v1/goal-router/preview",
+  bridgeConfirm: "/v1/bridge/confirm",
   studyHandwritingRate: "/v1/study/handwriting/rate",
   studyTypingVerify: "/v1/study/typing/verify",
   charactersByGlyph: (glyph) => `/v1/characters/${glyph}`,

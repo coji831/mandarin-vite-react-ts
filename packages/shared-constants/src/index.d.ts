@@ -287,6 +287,7 @@ export declare const TRACK_SOURCES: {
   readonly GOAL_ROUTER: "goal_router";
   readonly MANUAL: "manual";
   readonly MIGRATION: "migration";
+  readonly BRIDGE: "bridge";
 };
 export declare const TRACK_SOURCE_VALUES: readonly string[];
 export declare function isLearningTrack(value: unknown): boolean;
