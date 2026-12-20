@@ -88,6 +88,8 @@ export declare const ROUTE_PATTERNS: {
   readonly grammarPatternById: (id: string) => string;
   readonly chengyuIdioms: string;
   readonly chengyuIdiomById: (id: string) => string;
+  readonly assistantExplain: string;
+  readonly assistantFeedback: string;
 };
 
 // HSK Levels

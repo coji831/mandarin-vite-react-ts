@@ -81,6 +81,15 @@ interface OptionalAuthRouteRow {
 
 const OPTIONAL_AUTH_ROUTES: OptionalAuthRouteRow[] = [
   {
+    verb: "POST",
+    path: "/v1/assistant/explain",
+    handler: "src/modules/assistant/nest/assistant-nest.controller.ts#explain",
+    guestBehaviour:
+      "cache, curated and shared-row hits return with no quota and no vendor call; a miss generates under the L5 demo quota (`IAIQuota.consume` keyed by `guestKey`, not reads-only, AC5)",
+    reaches:
+      "ExplainService.explain → ExplainCacheRepository.findByKey / insertGenerated, ExplainSubjectRepository.findSubject, DeterministicRetriever → WordContentRepository, IAIQuota.consume, IAIGateway.generate (no userId read; guest actor carries `guestKey` only)",
+  },
+  {
     verb: "GET",
     path: "/v1/mnemonics/:character",
     handler: "src/modules/mnemonics/nest/mnemonics-nest.controller.ts#getMnemonic",

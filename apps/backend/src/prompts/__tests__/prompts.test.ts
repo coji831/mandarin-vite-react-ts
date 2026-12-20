@@ -19,8 +19,9 @@ import { resolvePrompt, PROMPTS } from "../index.js";
 import { DEFAULT_FALLBACK } from "../../shared/constants/ai.js";
 
 describe("prompt registry (Story 34-4)", () => {
-  it("registers the three v1 prompts", () => {
+  it("registers the v1 prompts", () => {
     expect(Object.keys(PROMPTS).sort()).toEqual([
+      "explain",
       "mnemonic_story",
       "passage_generation",
       "quiz_feedback",

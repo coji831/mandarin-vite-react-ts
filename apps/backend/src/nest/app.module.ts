@@ -29,6 +29,7 @@ import { FoundationsModule } from "../modules/foundations/nest/foundations.modul
 import { RadicalsModule } from "../modules/radicals/nest/radicals.module.js";
 import { CharactersModule } from "../modules/characters/nest/characters.module.js";
 import { MnemonicsModule } from "../modules/mnemonics/nest/mnemonics.module.js";
+import { AssistantModule } from "../modules/assistant/nest/assistant.module.js";
 import { AudioModule } from "../modules/audio/nest/audio.module.js";
 import { HealthModule } from "../modules/health/nest/health.module.js";
 import { ObservabilityModule } from "../modules/observability/observability.module.js";
@@ -145,6 +146,11 @@ import { AppExceptionFilter } from "./exception.filter.js";
     // (`ActivityService.record`, non-blocking, strict Zod + recursive no-PII).
     // No controllers and no route prefix — no mount-order interaction.
     ActivityModule,
+    // Assistant (Epic 42 / Story 42-6): `POST /v1/assistant/explain` (OptionalAuthGuard; guests
+    // read cache and shared rows and generate under the demo quota) and
+    // `POST /v1/assistant/feedback` (RequireAuthGuard; guests get 401). Path /v1/assistant/*
+    // shares no prefix with any other module.
+    AssistantModule,
     SharedModule,
     GuardsModule,
   ],

@@ -824,3 +824,51 @@ export interface PivotStatusResponse {
 
 // API Response types (Story 14.2a - Enhanced)
 export * from "./api";
+
+// ─── Assistant Explain contract (Epic 42 / Story 42-5, D10) ─────────────────
+
+/** Body of `POST /v1/assistant/explain`. */
+export interface ExplainRequest {
+  contentId: string;
+  kind: string;
+  level: number;
+}
+
+/** Where an explain body was served from. `db` is shared content, not the cache. */
+export type ExplainSource = "curated" | "cache" | "db" | "generated";
+
+/** Outcome status of an explain call. A quota refusal is a 429 error, not a status. */
+export type ExplainStatus = "ok" | "candidates" | "empty";
+
+/** Retrieval match tier for an explain candidate (mirrors the retrieval seam, kept structural here per D10). */
+export type ExplainCandidateMatchedBy = "content_id" | "glyph" | "pinyin" | "fuzzy_nfkc" | "bm25";
+
+/** A low-confidence candidate the learner can choose from. */
+export interface ExplainCandidate {
+  contentId: string;
+  kind: string;
+  score: number;
+  matchedBy: ExplainCandidateMatchedBy;
+}
+
+/** Response of `POST /v1/assistant/explain`. */
+export interface ExplainResponse {
+  status: ExplainStatus;
+  source?: ExplainSource;
+  body?: string;
+  truncated?: boolean;
+  candidates?: ExplainCandidate[];
+  explainId?: string;
+  quota?: AIQuotaState;
+}
+
+/** Body of `POST /v1/assistant/feedback` (authenticated only, D4). `note` is optional. */
+export interface FeedbackRequest {
+  explainId: string;
+  note?: string;
+}
+
+/** Response of `POST /v1/assistant/feedback`. */
+export interface FeedbackResponse {
+  accepted: true;
+}

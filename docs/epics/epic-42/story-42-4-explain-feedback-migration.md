@@ -1,13 +1,13 @@
 ---
 purpose: "Story 42-4 — Prisma migration adding ExplainCache and AssistantFeedback"
-status: planned
+status: completed
 last-verified: 2026-12-20
 type: story
 ---
 
 # Story 42-4: Prisma migration: ExplainCache and AssistantFeedback
 
-**Status:** planned
+**Status:** completed
 
 ## Requirement
 
@@ -28,11 +28,21 @@ The cache is a database table, not Redis (D1). The pgvector column already in `s
 
 ## Verification
 
-| Command                                           | Result                                 |
-| ------------------------------------------------- | -------------------------------------- |
-| `npm run db:migrate` or the repo migration script | <pass, or the key line of the failure> |
+| Command                                                                                         | Result                                                                                                                                         |
+| ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npx prisma validate` (apps/backend)                                                            | pass: "The schema at prisma\schema.prisma is valid"                                                                                            |
+| `npx prisma migrate diff --from-schema <HEAD schema> --to-schema prisma/schema.prisma --script` | pass: emits CreateTable ExplainCache, CreateTable AssistantFeedback, the unique and two indexes, and one FK; matches the migration SQL exactly |
+| `npx prisma generate` (apps/backend)                                                            | pass: client generated                                                                                                                         |
+| `npm run typecheck --workspace=@mandarin/backend`                                               | pass: exit 0                                                                                                                                   |
+| `npx prettier --check` on the migration SQL, the schema and this doc                            | pass: all matched files formatted                                                                                                              |
+| `npm run format:check`                                                                          | pass: all matched files use Prettier code style                                                                                                |
+| `npm run check:commit-message`                                                                  | pass: the subject checked with `--message` follows the template (72-character limit, no trailer)                                               |
+
+Migration folder: `apps/backend/prisma/migrations/20261220140000_add_explain_cache_and_assistant_feedback/`.
+`npm run db:migrate` was not run: no local database URL is set in the shell, and the migration was written by hand and checked against the schema offline.
+The pgvector reservation on `SrsCardState` and all existing tables are unchanged; the migration is additive only.
 
 ## Status
 
-- Commits: <one line: what landed>
-- Not done / limitations: <what was left, and where it went>
+- Commits: explain cache and assistant feedback Prisma models (`ExplainCache`, `AssistantFeedback`, `User.assistantFeedback` back-relation) and the additive migration `20261220140000_add_explain_cache_and_assistant_feedback`.
+- Not done / limitations: no local migrate run against a database (no local URL set); `AssistantFeedback.explainId` is a plain reference with no foreign key, since curated explains have no `ExplainCache` row. Repository, service and route are stories 42-5 and 42-6.
