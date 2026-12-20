@@ -117,7 +117,7 @@ Model and effort for each Agent call: read `docs/guides/governance/governor-refe
 
 ## 3. The chain - mandatory, link by link
 
-The lifecycle is the four skills in `.claude/skills/` (index: `.github/skills-registry.json`):
+The lifecycle is the four skills in `.claude/skills/` (index: `.claude/skills-registry.json`):
 `epic-plan` -> `epic-build` -> `epic-close` -> `ship-pr`, plus `quality-gates` for every commit, close
 and merge. The skills are checklists you **execute by dispatching**: the link owns the artifact, you
 never write it. `skills:` does not preload into the main session - call `Skill` (fallback:

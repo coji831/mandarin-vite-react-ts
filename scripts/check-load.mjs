@@ -284,12 +284,12 @@ if (fileCap != null && scopedRules.length) {
 
 // ---- skills: the budgets the registry declares ---------------------------------------------------
 // A skill loads on a task match, so it is not part of the always-on layer or of a path's fan-in and
-// was invisible to every gate here. `.github/skills-registry.json` declares a budget per skill; until
+// was invisible to every gate here. `.claude/skills-registry.json` declares a budget per skill; until
 // this section existed, nothing read it and the 12 numbers were decoration. Registry rows are checked
 // in both directions a row can be wrong: a path that is not on disk, and bytes over the row's budget.
 // Skills outside the registry are named but are not findings - the registry indexes the workflow
 // family, and the three audit skills predate it.
-const REGISTRY = path.join(ROOT, ".github", "skills-registry.json");
+const REGISTRY = path.join(ROOT, ".claude", "skills-registry.json");
 const skillsOnDisk = fs.existsSync(path.join(ROOT, ".claude", "skills"))
   ? fs
       .readdirSync(path.join(ROOT, ".claude", "skills"), { withFileTypes: true })

@@ -49,7 +49,7 @@ locally is a fork. If spine lacks a token, that is a spine change or an escalati
 
 Four phases, each with an exit gate: `epic-plan` (scope, pack, design note) -> `epic-build` (one story,
 one commit) -> `epic-close` (surface table, truth-check, Tier 2) -> `ship-pr` (one PR per epic). One PR
-per epic, one commit per story or step; `.github/skills-registry.json` indexes the skills. Archive is a
+per epic, one commit per story or step; `.claude/skills-registry.json` indexes the skills. Archive is a
 batch runbook in `epic-close`, not a phase.
 
 **Running gates is not optional.** The one gate table is `quality-gates`: Tier 1 (rows 1-5, 21) on every
@@ -84,5 +84,5 @@ Docs pair by name: `docs/business-requirements/epic-<num>-<slug>/README.md` with
 
 Rules load by their own `paths` or `description`, so each arrives when its subject is touched. `.claude/rules/`
 is the set; `.github/agent-surface.json` is the budget. Skills are invoked by name and indexed in
-`.github/skills-registry.json`: `epic-plan`, `epic-build`, `epic-close`, `ship-pr`, `quality-gates`,
+`.claude/skills-registry.json`: `epic-plan`, `epic-build`, `epic-close`, `ship-pr`, `quality-gates`,
 `frontend-audit`, `backend-audit`, `add-a-gate`. The UI accessibility floor loads with UI files (`a11y-floor`).
