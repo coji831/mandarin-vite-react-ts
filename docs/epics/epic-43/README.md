@@ -1,13 +1,13 @@
 ---
 purpose: "Epic 43 pack — Assistant Conversation (Text SSE): SSE turn stream, Redis short-TTL conversation memory, guest demo quota through IAIQuota, read-only Retriever tools, conversation panel (spine gap), RAG-1/FV14 verification artifact"
-status: planned
+status: completed
 last-verified: 2026-12-21
 type: planning
 ---
 
 # Epic 43: Assistant Conversation (Text SSE)
 
-**Status:** planned
+**Status:** completed (all five ACs ticked; disclosures (a)-(e) recorded below)
 
 Binding text: [`docs/planning/epics/epic-43.md`](../../planning/epics/epic-43.md) (wins on conflict). Roadmap: [Epic Plan 25-49](../../planning/epics-25-49.md). Readiness: `npm run epic:ready -- 43` reports READY (dependencies 32, 34, 35, 42 all completed, 2026-12-21).
 
@@ -55,7 +55,14 @@ Ship the streaming conversation surface for a learner: a text chat turn streams 
 - _D4_ Error envelope is `{code, message}`, not the REST `{success, data}` envelope. The stream is outside the REST envelope rule in `docs/guides/conventions/backend.md`.
 - _D5_ Memory key `assistant:conv:<ownerKey>:<sessionId>`, where `ownerKey` is `u:<userId>` or `g:<guestKey>`. TTL is seconds to the next UTC midnight plus 3600.
 - _D6_ Design is the `detail` archetype (Focus). The guest turn counter is a top-bar peek chip, not a composer element. The offline banner is an `Alert` with tone `warn`, not a `Toast`.
-- _D7_ Spine gap (Transcript, turn bubble, streaming caret, streaming live region are not in spine): recommendation taken as a spine change. Stories 43-08 and 43-09 are blocked until the owner raises the spine change (43-07 is not blocked: `sseClient` is not a spine component). The backend stories proceed.
+- _D7_ Spine gap (Transcript, turn bubble, streaming caret, streaming live region are not in spine). Resolved at build: the owner said "implement our component first, then log a ticket". Local stand-ins were built in `apps/frontend/src/features/assistant/components/`, and the spine request is https://github.com/coji831/spine/issues/1 (open at close). 43-08 and 43-09 completed on the stand-ins. 43-07 was never blocked (`sseClient` is not a spine component).
+- _Close decisions (2026-12-21)_: the owner said "use the recommendation" for the owner-only decisions, so the SSE contract (D1) and the memory TTL default (D5) are as drafted. The RAG-1 call (FV14) is the recommendation in `verification-artifact-43-10.md`; the owner may override it.
+- _Close disclosures (recorded exactly)_:
+  - (a) The production model adapter is `FakeAssistantModelAdapter` (`apps/backend/src/modules/assistant/nest/assistant.module.ts`), so the live `/learn/assistant` replies a fixed skeleton string. The real model is owned by a later epic.
+  - (b) `GET /v1/assistant/turns/:turnId/events` has no guard. The turn UUID is the capability, accepted by design.
+  - (c) `AssistantTurnServiceOptions` stays in the service file, because moving it into `types/` would make types import services. A noted decision.
+  - (d) The guest turn counter is a spine `Chip` in the page header, not the top-bar peek, because the top bar exposes no page-content slot. `PageGrid` is not used on the page, because its rendered `role=list` conflicts with a chat region. Intentional; the `/learn/assistant` page-inventory entry is `conforms`.
+  - (e) No production RAG-1 outcome data exists. The FIRE call rests on the seed golden set (top-1 83.3 %, low-confidence 42.5 %) and is a recommendation the owner may override.
 
 **Open questions (recorded, not blocking the plan):**
 
@@ -83,32 +90,32 @@ Ship the streaming conversation surface for a learner: a text chat turn streams 
 
 ## Stories
 
-| #     | Story                                                                              | Status    | Commit |
-| ----- | ---------------------------------------------------------------------------------- | --------- | ------ |
-| 43-01 | SSE transport skeleton (AC1)                                                       | planned   | —      |
-| 43-02 | Redis conversation memory (AC1)                                                    | planned   | —      |
-| 43-03 | Quota gate via IAIQuota, guest 1 session / 5 turns (AC2)                           | completed | —      |
-| 43-04 | Learner-context snapshot via getStudiedSet, PhaseScope, signals (AC3 precondition) | completed | —      |
-| 43-05 | Read-only tool boundary over Retriever + prompt-injection test (AC3)               | completed | —      |
-| 43-06 | Activity events (four P6 events) + T20 sample capture (IN boundary)                | completed | —      |
-| 43-07 | Frontend sseClient, reconnect-safe, Last-Event-ID (AC1 FE)                         | completed | —      |
-| 43-08 | Chat panel UI, detail archetype, Storybook-first (AC4)                             | completed | —      |
-| 43-09 | E2E for the panel (AC4)                                                            | completed | —      |
-| 43-10 | RAG-1/FV14 verification artifact (AC5)                                             | completed | —      |
+| #     | Story                                                                              | Status    | Commit   |
+| ----- | ---------------------------------------------------------------------------------- | --------- | -------- |
+| 43-01 | SSE transport skeleton (AC1)                                                       | completed | 18afb841 |
+| 43-02 | Redis conversation memory (AC1)                                                    | completed | 7e34ac69 |
+| 43-03 | Quota gate via IAIQuota, guest 1 session / 5 turns (AC2)                           | completed | 3edd84fe |
+| 43-04 | Learner-context snapshot via getStudiedSet, PhaseScope, signals (AC3 precondition) | completed | 758c2a77 |
+| 43-05 | Read-only tool boundary over Retriever + prompt-injection test (AC3)               | completed | c30d7240 |
+| 43-06 | Activity events (four P6 events) + T20 sample capture (IN boundary)                | completed | e6d1969d |
+| 43-07 | Frontend sseClient, reconnect-safe, Last-Event-ID (AC1 FE)                         | completed | 360ffe94 |
+| 43-08 | Chat panel UI, detail archetype, Storybook-first (AC4)                             | completed | 688e799f |
+| 43-09 | E2E for the panel (AC4)                                                            | completed | b0d998d0 |
+| 43-10 | RAG-1/FV14 verification artifact (AC5)                                             | completed | 0b7d4457 |
 
-Blocked stories: 43-08 and 43-09 stay `planned` in the Status column, because `blocked` is not in the status vocabulary (`planned`, `in-progress`, `completed`, `parked`, `retired`, `deferred`). Each carries a **Blocked** line in its story doc. Reason: spine change required for Transcript, turn bubble, streaming caret and streaming live region — owner to raise in spine. The owner decides whether to extend the vocabulary.
+All ten stories are `completed`. 43-08 and 43-09 were built on local stand-ins for the spine gap (decision D7); the spine request is https://github.com/coji831/spine/issues/1.
 
 Story docs: `story-43-NN-<short>.md` beside this README.
 
 ## Acceptance criteria
 
-Mirrors the binding AC in `docs/planning/epics/epic-43.md`. Unticked until delivered and verified at close.
+Mirrors the binding AC in `docs/planning/epics/epic-43.md`. Ticked where delivered and verified at close.
 
-- [ ] 1. BE: SSE streams tokens; session memory TTL'd in Redis; reconnect-safe client (`sseClient.ts`). Verify: 43-01, 43-02, 43-07 tests, including a `Last-Event-ID` reconnect test.
-- [ ] 2. BE: guests capped at 1 session ≤ 5 turns/day through Epic 34's `IAIQuota` contract (server-enforced, integration test on the shared `AICallLog`-backed counter, no Epic 43-local cap); registered users within 34's per-user daily budget. Verify: 43-03 integration test.
-- [ ] 3. BE: read-only tools call only `Retriever`-based reads; no write surface exposed to the model (prompt-injection test). Verify: 43-05 prompt-injection test.
-- [ ] 4. FE: conversation panel renders streaming turns + guest turn counter; story/e2e. Verify: 43-08 story and 43-09 e2e (both blocked on the spine change).
-- [ ] 5. BE: RAG-1 trigger computed from outcome linkage + conversation capture; fire-vs-hold recorded (FV14) in the close artifact. Verify: 43-10 verification artifact.
+- [x] 1. BE: SSE streams tokens; session memory TTL'd in Redis; reconnect-safe client (`sseClient.ts`). Verify: 43-01, 43-02, 43-07 tests, including a `Last-Event-ID` reconnect test.
+- [x] 2. BE: guests capped at 1 session ≤ 5 turns/day through Epic 34's `IAIQuota` contract (server-enforced, integration test on the shared `AICallLog`-backed counter, no Epic 43-local cap); registered users within 34's per-user daily budget. Verify: 43-03 integration test. Met by story 43-03's quota-gate integration tests (`apps/backend/src/modules/assistant/nest/__tests__/turn-quota.integration.test.ts`, with unit coverage in `services/__tests__/turn-quota.test.ts`).
+- [x] 3. BE: read-only tools call only `Retriever`-based reads; no write surface exposed to the model (prompt-injection test). Verify: 43-05 prompt-injection test.
+- [x] 4. FE: conversation panel renders streaming turns + guest turn counter; story/e2e. Verify: 43-08 story and 43-09 e2e. Both run on local stand-ins for the four spine gaps (decision D7); the spine request is https://github.com/coji831/spine/issues/1.
+- [x] 5. BE: RAG-1 trigger computed from outcome linkage + conversation capture; fire-vs-hold recorded (FV14) in the close artifact. Verify: 43-10 verification artifact (`verification-artifact-43-10.md`, FIRE, 2026-12-21). Caveat recorded in that artifact: the basis is the seed golden set, and conversation turns do not yet write outcome columns (open question 3).
 
 ## Deferrals
 
@@ -116,13 +123,59 @@ Mirrors the binding AC in `docs/planning/epics/epic-43.md`. Unticked until deliv
 - RAG embeddings build -> satellite (named in the epic only as "satellite"; the build is decided at RAG-1 and happens there if the gate fires).
 - Voice, video and avatar -> not v1.
 - Autonomous agent -> satellite `agents-pinyinpal`.
-- Transcript, turn bubble, streaming caret and streaming live region in spine -> spine change (owner to raise); 43-07, 43-08 and 43-09 wait on it.
+- Transcript, turn bubble, streaming caret and streaming live region in spine -> spine issue https://github.com/coji831/spine/issues/1 (open at close). Local stand-ins in `apps/frontend/src/features/assistant/components/` are used until spine ships them; the swap is a later change, not an epic 43 deferral of delivered behaviour.
+- Real model adapter (`FakeAssistantModelAdapter` in production wiring) -> a later epic that owns the model.
+- Conversation outcome linkage (`AICallLog` outcome columns for conversation turns, open question 3) -> open; no epic is named for it in the plan, and it is needed before a production RAG-1 rate can be measured.
 
 ## Verification (at close)
 
-| Gate   | Command              | Result                          |
-| ------ | -------------------- | ------------------------------- |
-| Tier 2 | `quality-gates` 6-20 | <pass, or the key failure line> |
+Run 2026-12-21 on branch `epic-43-assistant-conversation`, after the ten story commits. Raw output in `logs/close43-*.log`.
+
+| Gate | Command                                                                                                                                                      | Result                                                                       |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| 6    | `npm run test:full`                                                                                                                                          | pass: 263 files / 2759 tests and 263 files / 2060 tests, 0 failures          |
+| 7    | `npm run test-storybook --workspace=@mandarin/frontend`; `npm run check:registry-stories`; `npm run check:module-boundaries`; `npm run check:page-inventory` | pass, all rc 0                                                               |
+| 8    | `npm run design:lint`                                                                                                                                        | pass, rc 0                                                                   |
+| 10   | `npm run typecheck --workspace=@mandarin/backend`                                                                                                            | pass, rc 0                                                                   |
+| 11   | frontend audit, `docs/epics/epic-43/frontend-audit-43-close.md`; `npm run design-audit:foundation`                                                           | PASS: 0 HIGH, 0 foundation findings; 1 MEDIUM accepted (spine gap stand-ins) |
+| 12   | backend audit, `docs/epics/epic-43/backend-audit-43-close.md`                                                                                                | PASS: 0 HIGH; 1 MEDIUM owner-accepted (events route unguarded, disclosure b) |
+| 13   | `npm run check:system-map`; `npm run check:doc-links`                                                                                                        | pass, rc 0 (map regenerated in the close commit)                             |
+| 14   | `npm run check:design-parity`                                                                                                                                | pass, rc 0                                                                   |
+| 15   | `npm run check:spine-parity`                                                                                                                                 | pass, rc 0                                                                   |
+| 16   | `npm run check:class-catalog`                                                                                                                                | pass, rc 0                                                                   |
+| 17   | `npm run check:load`                                                                                                                                         | pass, rc 0                                                                   |
+| 18   | `npm run check:solar-parity`                                                                                                                                 | pass, rc 0                                                                   |
+| 19   | `npm run validate:radical-content`; `npm run validate:grammar-content`; `npm run validate:chengyu-content`                                                   | pass, rc 0                                                                   |
+| 20   | `npm run check:closure`                                                                                                                                      | pass, rc 0                                                                   |
+
+Gate 9 is parked (see `quality-gates`). Gate 21 (`npm run check:commit-message`) runs on the close commit and is reported with the close.
+
+No known-failures entry applied: no Tier 2 gate was red.
+
+**Epic close check** (`npm run epic:close -- --check`): before this commit it reported 7 findings, all against closed epics 37-42 (owner-ack and gate-row debt recorded in those epics). Epic 43 contributed none. The check is re-run after this commit (see the final report).
+
+**Surface table** (each surface opened and checked in this run):
+
+| Surface                   | Outcome                                                                                                                                                                                                   |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `docs/architecture.md`    | Updated: the `modules/assistant/` line now names the Epic 43 turn routes, the Redis-only memory and the fake model adapter. Date bumped. Module count 27 re-measured against `apps/backend/src/modules/`. |
+| `README.md`               | Verified current: no assistant or SSE claim to correct.                                                                                                                                                   |
+| `apps/backend/README.md`  | Verified current for its claims. Assistant routes (Epic 42 and 43) are not in its endpoint table; a pre-existing gap, not edited here (see open items).                                                   |
+| `apps/frontend/README.md` | Verified current for its claims. The assistant panel is not described there; pre-existing gap, not edited here.                                                                                           |
+| `docs/knowledge-base/`    | No epic 43 practice extracted in this close; nothing to correct.                                                                                                                                          |
+| `docs/guides/`            | No guide names the epic 43 routes or the `assistant:conv` key; nothing to correct.                                                                                                                        |
+| `docs/coverage.md`        | Pre-existing lines 32, 118, 262, 288 mark `assistant` undocumented; not regenerated here (see open items).                                                                                                |
+| `docs/README.md`          | Generated. Its map row for Epic 43 is regenerated from the epic file's front matter in the close commit.                                                                                                  |
+| Epic and story docs       | This README updated. Story docs unchanged: all ten already `completed`.                                                                                                                                   |
+| `.claude/rules/`          | No rule changed in epic 43 (`git diff --stat main -- .claude/rules` is empty).                                                                                                                            |
+
+**Truth-check** (against the code, 2026-12-21):
+
+- Endpoints: `ROUTE_PATTERNS` in `packages/shared-constants/src/index.js` lines 92-95 carry `assistantExplain`, `assistantFeedback`, `assistantTurns` and `assistantTurnEvents` (`/v1/assistant/turns/${turnId}/events`). The controllers declare `POST turns`, `@Sse turns/:turnId/events`, `POST explain` and `POST feedback` under `v1/assistant`.
+- Names: `apps/backend/src/modules/assistant/` and `apps/frontend/src/features/assistant/` exist. Backend modules counted 27 and frontend features counted 24 from the directory listings.
+- Data source: session memory is Redis (`ConversationMemoryStore`, with an in-memory fallback). Quota is `IAIQuota`. No Prisma model or migration was added by epic 43 (`git diff ... -- apps/backend/prisma` is empty).
+- Links: `npm run check:doc-links` rc 0.
+- Dates: `last-verified` and `Last Updated` bumped to 2026-12-21 in the changed docs.
 
 ## Design note (UI epics only)
 
@@ -145,7 +198,7 @@ Source: uiux-designer note (2026-12-21). Archetype `detail` (Focus): collapsed r
 
 The `@coji831/spine-react` names were checked against the frontend imports (`apps/frontend/src`) on 2026-12-21: `Alert`, `Button`, `Chip`, `Empty`, `Spinner`, `Textarea` are already imported from it; the transcript, bubble, caret and live region are not.
 
-**Spine gap (decision D7):** Transcript, turn bubble, streaming caret and the streaming live region are not in spine. The recommendation is a spine change. Owner to raise it in spine; stories 43-08 and 43-09 stay `blocked` until it lands. The backend stories and 43-07 are not blocked by it.
+**Spine gap (decision D7):** Transcript, turn bubble, streaming caret and the streaming live region are not in spine. The spine request is https://github.com/coji831/spine/issues/1 (open at close). Until spine ships them, the components are local stand-ins in `apps/frontend/src/features/assistant/components/`, and the swap to spine exports is a later change. Stories 43-08 and 43-09 completed on the stand-ins.
 
 **Accessibility points:**
 
