@@ -1,7 +1,7 @@
 ---
 purpose: "Story 42-7 — Explain FE slot: ExplainSlot component and hook in lesson and reading detail bodies, level-scaled, collapsed into Focus chrome"
 status: completed
-last-verified: 2026-12-20
+last-verified: 2026-12-21
 type: story
 ---
 
@@ -19,7 +19,7 @@ The slot is collapsed by default inside the Focus chrome; it is not an always-on
 
 - [ ] `ExplainSlot` and `useExplain` exist under the feature folder; state lives in the hook, not in `components/` (AC4).
 - [ ] The disclosure is a spine `Button` with `aria-expanded` and `aria-controls`; no new spine component (AC4).
-- [ ] Every state in the design note renders: default, loading, empty, error, offline, quota-exhausted, candidates, truncated, report-a-mistake-open, plus the focus-visible and disabled states (AC4).
+- [ ] Every state the live reader can reach renders: default, loading, error, offline, quota-exhausted, populated, plus the focus-visible and disabled states (AC4). Amended 2026-12-21 (README D12): empty and candidates are API and unit coverage, not visible UI states; truncated is unit-only (D13, 2026-12-21).
 - [ ] Storybook covers the component surface; no page story is created.
 
 ### Precondition
@@ -127,6 +127,11 @@ PID 29128). State-by-state, with evidence:
   No z-index change. After: at the same tap, `elementFromPoint` at the trigger centre (573, 681; trigger rect 505, 659,
   138x44) returns the trigger button itself, and the trigger sits below View Details. Keyboard activation was already
   working and is unchanged.
+- Live-state closure (epic close, 2026-12-20; evidence = the third live pass above):
+  - Empty: CLOSED as unit and Storybook coverage only. Not reachable live: the reader exposes no tappable glyph without a word id, so no empty state renders in the UI.
+  - Quota exhausted, populated, offline, error (503): CLOSED, verified live (third pass above).
+  - Generated, truncated, candidates: CLOSED as unit and Storybook coverage only. Reason: each needs a fresh generation, and the 5/day AI-generation quota was spent today. Re-check item for the next quota window.
+  - Live update (2026-12-21): generated is verified live (words `w_00007`, `w_00008`, `w_00009`, `status` `ok`, `source` `generated`, Chinese bodies) through a registered test account. Truncated is unit-tested only (the explain route does not reach the 512-token budget with the current prompts). Candidates is unit and Storybook only (the explain route takes an exact `contentId`; candidates come from the retrieval fallback for free-text queries, which the route does not expose). Owner decision still open: expose a free-text explain entry point, or accept candidates as a retrieval-only state.
 
 ## Status
 
@@ -137,4 +142,5 @@ PID 29128). State-by-state, with evidence:
   - **Live placement is the reader, for a selected word.** `ReadersPage` mounts `ExplainSlot` inside `WordPopover`, below the action row, with `kind` `word` and the word id from the word lookup, only while a word is selected. A passage is not an explain subject (the backend accepts `word` or `grammar` only), so the reader uses the selected word. No slot renders without a selected word.
   - **Lesson surface still absent.** No lesson detail body exists in this tree (no `lesson` feature or route), so the lesson half of D5 has no integration point. This stays open.
   - **Story states.** `check:registry-stories` accepts only a closed state list. The registry lists `default`, `loading`, `empty`, `error`, `disabled`, `edge`; the other design-note states (populated, offline, quota-exhausted, candidates, truncated, report-a-mistake-open) are named story exports. Hover and focus-visible are CSS pseudo-states, not exports.
+  - **Live coverage scope (2026-12-21, README D12).** Empty is not a visible state (a tap always resolves to a word id). Candidates is retrieval-only in v1; a free-text explain entry is new scope and is not added. Truncated is unit-only (owner decision D13, 2026-12-21); gate 11 is PASS.
   - **Spine resolves.** `@coji831/spine-react` 0.10.0 is installed under `apps/frontend/node_modules`; the brief's "not installed" caveat does not hold for this checkout.

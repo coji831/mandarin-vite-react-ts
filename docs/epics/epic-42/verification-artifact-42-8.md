@@ -1,7 +1,7 @@
 ---
 purpose: "Epic 42 story 42-8 verification record: retrieval contract and golden-set linkage test results, Explain AC evidence and known gaps"
 status: active
-last-verified: 2026-12-20
+last-verified: 2026-12-21
 type: implementation
 ---
 
@@ -47,7 +47,7 @@ so the figure is not a live rate.
 | AC2 (no vendor call on known items) | `modules/assistant/__tests__/ExplainService.test.ts` covers cache hit, curated hit and db hit with no gateway call. Phase scope ranks only (story 42-2 ranking tests).                                                                                                                                                                                                         | met (verified in the touched-scope run)                                                                            |
 | AC3 (budget, quota, AICallLog)      | 512 budget via `EXPLAIN_MAX_OUTPUT_TOKENS` and `fitExplainToBudget` tests; `IAIQuota.consume` before the vendor call; `AICallLog` row written by the gateway. Outcome columns are written on the explain AICallLog row (gap G4 outcome part closed; goldenSetId open). Quota is checked by `IAIQuota.state` and charged by `IAIQuota.consume` only on success (gap G2 closed). | met (quota charged on success; budget and AICallLog verified; G1 top-1 and G4 goldenSetId are separate open items) |
 | AC3 (feedback)                      | `POST /v1/assistant/feedback` accepts and stores a row (story 42-6).                                                                                                                                                                                                                                                                                                           | met per story 42-6                                                                                                 |
-| AC4 (FE slot)                       | Mounted in the reader (`ReadersPage.tsx` explainSlot, owner decision A). Lesson surface not in tree (gap G5 partly closed). Live populated, loading, empty, offline, quota and candidates states NOT verified (Gemini 402).                                                                                                                                                    | met (reader)                                                                                                       |
+| AC4 (FE slot)                       | Mounted in the reader (`ReadersPage.tsx` explainSlot, owner decision A). Lesson surface not in tree (gap G5 partly closed). Level-scaled body delivered (`e30600f7`, unit tests; live level-1 row in story 42-5). Live states: see section 5 G5.                                                                                                                               | met (reader; level-scaled unit-verified)                                                                           |
 | AC5 (guest)                         | Guest path test in `ExplainService.test.ts`; guest generation runs under `IAIQuota`.                                                                                                                                                                                                                                                                                           | met for the service; quota-exhausted UI is story 42-9                                                              |
 
 ## 4. Commands and results
@@ -69,7 +69,7 @@ across both workspaces, and `npm run check:system-map` / `check:doc-links`. No c
 
 ## 5. Known gaps
 
-- **G1 Top-1 accuracy now measured on seed data (2026-12-20). RAG-1 decision still needs the owner once live data exists.**
+- **G1 Top-1 accuracy now measured on seed data (2026-12-20). RAG-1 decided by owner (2026-12-20); live re-measure pending.**
   The Epic 34 fixture holds outcome rows only, so it is not used. The seed set is
   `apps/backend/src/modules/retrieval/__tests__/fixtures/seed-golden-queries.json` (`source` `seed-authored-2026-12-20`,
   40 rows: 36 with an expected content id, 4 expected-none), run through `DeterministicRetriever` by
@@ -80,6 +80,12 @@ across both workspaces, and `npm run check:system-map` / `check:doc-links`. No c
   seed is author-chosen from HSK 1 words, not labelled traffic; the pinyin tier is exercised only where CC-CEDICT gives a
   reading; the set is too small for a stable rate (one row is 2.5 points of top-1). The RAG-1 gate cannot be decided
   from live traffic from this artifact.
+
+  **Decision of record (2026-12-20; DECIDED by owner):** Epic 42 keeps the
+  deterministic retriever (no embeddings, no pgvector use). The RAG-1 trigger is recorded as MET on the seed data
+  (low-confidence 42.5% above 30%; top-1 83.3% below 85%). Re-measure top-1 and low-confidence on live Explain traffic
+  before the decision point before Epic 43. The pgvector column reservation (D9) stays.
+
 - **G2 Quota not refunded on generation failure. CLOSED.** `ExplainService` now runs `IAIQuota.state` for headroom
   before the vendor call and `IAIQuota.consume` only after a usable body. A gateway failure, empty body or
   gateway error consumes nothing and writes no cache row (D8 holds; tests in `ExplainService.test.ts`).
@@ -89,6 +95,9 @@ across both workspaces, and `npm run check:system-map` / `check:doc-links`. No c
   false and `redirect` false through `AICallLogWriter.recordOutcome` on a written explain, with outcome `accepted`.
   `goldenSetId` stays null: the Epic 34 fixture rows carry `goldenSetId` `rag-1-v1` but no content id or query text,
   so no explain request maps to a golden item. Recorded, not invented.
+  **CLOSED as by design (epic close, 2026-12-20):** `goldenSetId` marks evaluation rows of the golden set (the Epic 34
+  fixture rows). Explain requests are not golden queries, so the field stays null on Explain rows. Rule recorded in
+  `story-42-5-explain-service.md`. No code change.
 - **G5 Lesson surface and passage subject. PARTLY CLOSED.** The passage subject is closed: the reader explains the
   selected word (`kind` `word`, `contentId` the word id from the word lookup) and mounts `ExplainSlot` inside the reader
   body only while a word is selected; with no selected word the slot does not render. The lesson surface remains
@@ -105,10 +114,50 @@ across both workspaces, and `npm run check:system-map` / `check:doc-links`. No c
   passage); empty not reachable in the UI (no tappable glyph without a word id); quota_exhausted yes (生, one request,
   no retry); offline yes (是, network error, "You are offline", one request, no auto-retry); error yes (是, one 503,
   "Explanation unavailable" with Try again). Generated, truncated and candidates are not reachable today.
+  **Closure (epic close, 2026-12-20):** empty is CLOSED as unit and Storybook coverage only (no tappable glyph without a
+  word id, so the state is not reachable in the UI). Quota exhausted, populated, offline and error are CLOSED, verified live.
+  Generated, truncated and candidates are CLOSED as unit and Storybook coverage only: each needs a fresh generation and the
+  5/day AI-generation quota is spent today. Re-check item for the next quota window.
+  **Live generation (2026-12-21):** verified live through `POST /api/v1/assistant/explain` for a registered test account
+  (created through `POST /api/v1/auth/register`). Words `w_00007`, `w_00008` and `w_00009` returned `status` `ok`,
+  `source` `generated`, Chinese bodies, `truncated` false. The registered user has its own daily allowance
+  (`aicall:<userId>:<date>`); the guest allowance was spent on 2026-12-20.
+  **Level-2 live generation (2026-12-21): PASSED.** A fresh registered test account requested `w_00501` (`hskLevel` 2)
+  at level 2 through `POST /api/v1/assistant/explain`: `status` ok, `source` generated, Chinese body, `truncated` false.
+  **Truncated (2026-12-21): unit-only, owner decision (D13, README).** The reference data is
+  far under budget: the longest seed meaning is 579 characters (`content/seed/phase2/words.json`, `w_00186`). Generated
+  output is not bounded by the data. `fitExplainToBudget` (`ExplainService.ts:78-95`, called at 198) sets `truncated` only
+  when a generation reaches 512 output tokens with no sentence terminator. Truncated is reachable only through an
+  overrunning generation and is NOT on the live critical path. Covered by the `ExplainService` truncation tests, including
+  the terminator case.
+  **Candidates (2026-12-21): retrieval-only in v1 (owner decision, D12); not a user-facing explain state.** The explain
+  route takes an exact `contentId`, and a valid id gives a high-confidence exact match (`ExplainService.ts:134-137`).
+  Candidates come from the retrieval fallback for free-text queries, which the explain route does not expose. A free-text
+  explain entry point is new scope and is not added; it needs owner sign-off.
+  **Empty (2026-12-21): API and unit coverage only, not a visible UI state (owner decision, D12).** A tap always resolves
+  to a real word id (`ReadersPage.tsx:139-141`, `391-402`; `useWordLookup.ts:15, 42`). The API returns `empty` only on a
+  race (`ExplainService.ts:146-149`).
+  **Gate 11 state coverage (2026-12-21, decision D12):**
+
+  | State           | Coverage                                                            | Evidence                                               |
+  | --------------- | ------------------------------------------------------------------- | ------------------------------------------------------ |
+  | populated       | live                                                                | 我, w_00380                                            |
+  | loading         | live                                                                | 是 (loading block and layout-shift record, 2026-12-20) |
+  | offline         | live                                                                | 是, network error                                      |
+  | error           | live                                                                | 是, one 503                                            |
+  | quota_exhausted | live                                                                | 生                                                     |
+  | generated       | live                                                                | w_00007, w_00008, w_00009 (2026-12-21)                 |
+  | level-2 scaling | live                                                                | w_00501, level 2 (2026-12-21)                          |
+  | empty           | N/A by user reachability; API and unit tests                        | `ExplainService.test.ts`; `ExplainService.ts:146-149`  |
+  | candidates      | N/A by user reachability (retrieval-only in v1); API and unit tests | `DeterministicRetriever.ts`; `ExplainService.test.ts`  |
+  | truncated       | unit-only (D13)                                                     | `ExplainService.test.ts` `fitExplainToBudget` cases    |
+
+  **Gate 11 status: PASS (2026-12-21, D13).** The owner accepted truncated as unit-only. Frontend tests run on 2026-12-21: `npx vitest run src/features/explain src/features/readers` in `apps/frontend`, 38 files and 391 tests, all pass (`logs/epic42-d13-fe-tests.log`). The frontend-audit skill sweep itself was not re-run in this commit.
   **Overlap closed (2026-12-20):** the word popover's action row covered the Explain trigger for pointer users.
   Before: `elementFromPoint` at the trigger centre returned the popover's pinyin/gloss block, not the trigger. After
   the slot moved below the action row inside the popover: `elementFromPoint` at the trigger centre returns the trigger
   button (`isTriggerOrDescendant` true). Details in `story-42-7-explain-fe-slot.md`.
+
 - **G6 Grammar resolves to empty in v1. CLOSED.** `DeterministicRetriever` resolves kind `grammar` through
   `GrammarContentRepository` (content_id, then fuzzy and BM25 over name and structure), so grammar items reach the
   `db` step. Tests in `DeterministicRetriever.grammar.test.ts` and `GrammarContentRepository.test.ts`.
