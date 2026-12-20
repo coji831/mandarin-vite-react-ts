@@ -98,6 +98,9 @@ describe("useExplain", () => {
     const { result } = renderHook(() => useExplain(SUBJECT, { isGuest: false }));
     act(() => result.current.toggle());
     await waitFor(() => expect(result.current.phase).toBe("offline"));
+    expect(result.current.canReport).toBe(false);
+    act(() => result.current.openFeedback());
+    expect(result.current.feedbackPhase).toBe("closed");
 
     mockFetchExplain.mockResolvedValueOnce(OK);
     act(() => result.current.retry());

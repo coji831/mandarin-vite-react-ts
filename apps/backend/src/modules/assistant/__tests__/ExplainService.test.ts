@@ -190,6 +190,49 @@ describe("ExplainService", () => {
     expect(quota.consumes).toHaveLength(0);
   });
 
+  it("serves a guest from the cache with no retrieval, gateway or quota call", async () => {
+    cache.seed({
+      id: "row-guest-cache",
+      contentId: WORD_ID,
+      kind: "word",
+      level: 1,
+      body: "Guest-readable body.",
+      source: "generated",
+      truncated: false,
+    });
+
+    const response = await service.explain(REQUEST, GUEST_ACTOR);
+
+    expect(response).toEqual({
+      status: "ok",
+      source: "cache",
+      body: "Guest-readable body.",
+      truncated: false,
+      explainId: "row-guest-cache",
+    });
+    expect(retriever.queries).toHaveLength(0);
+    expect(gateway.requests).toHaveLength(0);
+    expect(quota.consumes).toHaveLength(0);
+  });
+
+  it("serves a guest a shared db explanation with no gateway or quota call", async () => {
+    retriever.result = {
+      hits: [{ contentId: "gr_0001", kind: "grammar", score: 1, matchedBy: "content_id" }],
+      confidence: "high",
+      candidates: [],
+    };
+    subjects.subject = { subjectText: "把 | structure", referenceExplanation: "Shared rule." };
+
+    const response = await service.explain(
+      { contentId: "gr_0001", kind: "grammar", level: 2 },
+      GUEST_ACTOR,
+    );
+
+    expect(response).toEqual({ status: "ok", source: "db", body: "Shared rule." });
+    expect(gateway.requests).toHaveLength(0);
+    expect(quota.consumes).toHaveLength(0);
+  });
+
   it("returns a curated row as source curated with no gateway or quota call", async () => {
     cache.seed({
       id: "row-curated",

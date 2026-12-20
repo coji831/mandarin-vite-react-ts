@@ -477,10 +477,10 @@ Full-system documentation coverage per area. Detail + doc-debt queue live in the
 
 | Area | Documented | Partial | Undocumented | Active | Deep-link |
 | --- | --- | --- | --- | --- | --- |
-| A1 Frontend Features | 4 | 5 | 13 | 22 | [coverage.md](coverage.md#a1) |
+| A1 Frontend Features | 4 | 5 | 14 | 23 | [coverage.md](coverage.md#a1) |
 | A2 Frontend Pages | 24 | 0 | 0 | 24 | [coverage.md](coverage.md#a2) |
 | A3 Frontend Shared | 0 | 1 | 11 | 12 | [coverage.md](coverage.md#a3) |
-| A4 Backend Modules | 20 | 3 | 2 | 25 | [coverage.md](coverage.md#a4) |
+| A4 Backend Modules | 20 | 3 | 4 | 27 | [coverage.md](coverage.md#a4) |
 | A5 Backend Shared / Infra | 8 | 0 | 0 | 8 | [coverage.md](coverage.md#a5) |
 | A6 Packages | 0 | 0 | 3 | 3 | [coverage.md](coverage.md#a6) |
 | A7 Content / Data | 0 | 9 | 0 | 9 | [coverage.md](coverage.md#a7) |
@@ -490,7 +490,7 @@ Full-system documentation coverage per area. Detail + doc-debt queue live in the
 
 ## Flags
 
-- ⚠️ backend/docs/design.md count-truth: declares 23/25 modules (missing: bridge, pivot)
+- ⚠️ backend/docs/design.md count-truth: declares 23/27 modules (missing: assistant, bridge, pivot, retrieval)
 - ⚠️ shared/components/README.md lists 7 of 42 shared components — stale
 - ⚠️ A1 auth: review (2026-07-20 > 6 weeks)
 - ⚠️ A1 character-hub: review (2026-07-22 > 6 weeks)
@@ -507,5 +507,5 @@ Full-system documentation coverage per area. Detail + doc-debt queue live in the
 - ⚠️ A10 conventions/security: review (2026-06-07 > 6 weeks)
 - ⚠️ A10 conventions/state-management: review (2026-06-03 > 6 weeks)
 - ⚠️ A10 dev-flow-visualization.html: review (2026-08-18 > 6 weeks)
-- ⚠️ features/README.md declares a docs/ per-feature convention; 13 feature(s) lack docs/design.md (audio-first, bridge, chengyu, grammar, lexical-hub, library, phonetic-clusters, progress, speaking, speaking-guardrail, tone-gate, word-hub, writing-practice)
+- ⚠️ features/README.md declares a docs/ per-feature convention; 14 feature(s) lack docs/design.md (audio-first, bridge, chengyu, explain, grammar, lexical-hub, library, phonetic-clusters, progress, speaking, speaking-guardrail, tone-gate, word-hub, writing-practice)
 <!-- /system-map:generated -->

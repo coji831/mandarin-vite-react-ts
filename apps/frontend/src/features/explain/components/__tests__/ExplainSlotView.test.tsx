@@ -80,6 +80,23 @@ describe("ExplainSlotView", () => {
     expect(screen.getByText("You are offline")).toBeTruthy();
   });
 
+  it("reserves a fixed-height loading block so the slot does not jump", () => {
+    const { container } = renderView({ expanded: true, phase: "loading" });
+    expect(container.querySelector(".explain-slot__loading")).not.toBeNull();
+  });
+
+  it("offline shows no report affordance for a signed-in user", () => {
+    renderView({ expanded: true, phase: "offline", canReport: true });
+    expect(screen.queryByRole("button", { name: "Report a mistake" })).toBeNull();
+    expect(screen.queryByRole("form", { name: "Report a mistake" })).toBeNull();
+  });
+
+  it("offline shows no report affordance for a guest either", () => {
+    renderView({ expanded: true, phase: "offline", isGuest: true });
+    expect(screen.queryByRole("button", { name: "Report a mistake" })).toBeNull();
+    expect(screen.queryByText("Sign in to report a mistake.")).toBeNull();
+  });
+
   it("renders the quota state as a sign-in prompt for guests and an alert for users", () => {
     const { unmount } = render(
       <MemoryRouter>

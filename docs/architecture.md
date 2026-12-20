@@ -1,7 +1,7 @@
 ---
 purpose: "High-level system design decisions, architectural patterns, and technology choices"
 status: active
-last-verified: 2026-12-19
+last-verified: 2026-12-20
 type: architecture
 ---
 
@@ -71,7 +71,8 @@ mandarin-vite-react-ts/
 
 - **App Layer** (`src/nest/`): NestJS 11 shell — entry (`main.ts`), composition root (`app.module.ts`), shared app config (`configure-app.ts`), HTTP-layer parity (exception filter, requestId middleware, rate-limit). The Express `src/app/` (index/routes/container) is retired.
 - **Module Layer** (`src/modules/*/`): Per-domain modules containing `nest/` (Nest controllers/modules), `services/` or `use-cases/` (business logic), `repositories/` (data access), `types/` (typed interfaces)
-  - Current modules (23): `activity`, `ai`, `audio`, `auth`, `characters`, `chengyu`, `foundations`, `goal-router`, `grammar`, `health`, `mnemonics`, `observability`, `phonetic-clusters`, `progression`, `quiz`, `radicals`, `readers`, `review`, `speaking-guardrail`, `speech-scoring`, `study`, `tone-gate`, `words`
+  - Current modules (27): `activity`, `ai`, `assistant`, `audio`, `auth`, `bridge`, `characters`, `chengyu`, `foundations`, `goal-router`, `grammar`, `health`, `mnemonics`, `observability`, `phonetic-clusters`, `pivot`, `progression`, `quiz`, `radicals`, `readers`, `retrieval`, `review`, `speaking-guardrail`, `speech-scoring`, `study`, `tone-gate`, `words`
+  - **`modules/assistant/`** — the Explain assistant (Epic 42): `POST /v1/assistant/explain` (`OptionalAuthGuard`; cache-first chain curated, `ExplainCache`, shared db rows, then generation through `IAIGateway` on a miss) and `POST /v1/assistant/feedback` (`RequireAuthGuard`, "report a mistake" rows in `AssistantFeedback`). **`modules/retrieval/`** — the deterministic `Retriever` seam (Epic 42): `DeterministicRetriever` and the `PhaseScope` ranking filter; no embeddings.
   - **`modules/ai/`** — the AI seam (Epic 34): `IAIGateway` over `GeminiClient` (task routing + ordered provider fallback + Zod-validated structured output), `AICallLog` writer (one row per call) + partition retainers, `IAIQuota` (`QuotaService` — guest demo meters, registered token budget, idempotency memo, guest-spend circuit breaker read), the cost snapshot + alerts behind `GET /api/v1/ai/cost`; prompts live in `apps/backend/src/prompts/`.
   - **`modules/audio/`** — the audio capability (renamed from the scaffolded `modules/tts` — capability modules are named after the capability, never the provider): HTTP-free `AudioService` facade → `AudioSynthesizer.synthesizeToPath` (path-parameterized exists-or-synthesize primitive) → `AudioPathCache` (Redis path cache + per-key single-flight) → `AudioUrlSigner` (signed URLs). HTTP mapping lives in `modules/audio/nest/` and mounts the public `POST /v1/tts` wire path.
 - **Shared Layer** (`src/shared/`): Cross-cutting — `infrastructure/` (external clients, cache, database, security), `middleware/`, `utils/`, `config/`. **Never contains capability logic**: `shared/infrastructure/external/` holds Tier-0 raw clients (`GCSClient`, `GoogleTTSClient`, `GeminiClient`) and the Tier-1 resilient `GeminiService` (relocated from `shared/services/`). `shared/services/` and `shared/tts/` are retired.
@@ -183,7 +184,7 @@ flowchart TD
   BrowserRouter → AuthProvider (auth) → AppLayout → LearnLayout → Outlet
   ```
 - **Persistence**: Backend API (PostgreSQL) for progress, localStorage for device identity
-- **Architecture**: store-scoped selectors over normalized state (no `useReducer` in `src/` — the Context/reducer providers are retired)
+- **Architecture**: store-scoped selectors over normalized state; no shared Context/reducer providers (retired). Two feature-local hooks still call React's `useReducer`: `features/bridge/hooks/useBridgeTransition.ts` and `features/writing-practice/hooks/useTraceCycle.ts`
 
 **See detailed documentation:**
 
@@ -503,4 +504,4 @@ Personalized error explanations for incorrect quiz answers via Gemini API, with 
 
 ---
 
-**Last Updated:** December 19, 2026
+**Last Updated:** December 20, 2026

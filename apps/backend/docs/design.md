@@ -1,14 +1,14 @@
 ---
 purpose: "Backend modulith architecture — modules, shared infrastructure, layer responsibilities"
 status: active
-last-verified: 2026-12-18
+last-verified: 2026-12-20
 covers: activity, ai, audio, auth, characters, chengyu, foundations, goal-router, grammar, health, mnemonics, observability, phonetic-clusters, progression, quiz, radicals, readers, review, speaking-guardrail, speech-scoring, study, tone-gate, words
 type: architecture
 ---
 
 # Backend Design
 
-**Last Updated:** December 18, 2026
+**Last Updated:** December 20, 2026
 
 ## Purpose
 
@@ -113,7 +113,7 @@ src/
 
 ### Key Features
 
-- **Modular Monolith**: 23 self-contained modules, each owning its domain
+- **Modular Monolith**: 27 self-contained modules under `modules/`, each owning its domain
 - **Dependency Injection**: NestJS `@Module` DI — feature modules declare their controllers/providers and import shared infrastructure via `SharedModule`/`DatabaseModule`; services receive dependencies via constructor injection
 - **Fail-Open Caching**: Redis failures degrade gracefully to live API calls
 - **Repository Pattern**: All database access through repositories (abstracts Prisma)
@@ -194,7 +194,7 @@ hand-rolled `container.ts` composition root:
 
 - `src/nest/main.ts` — production entry (`node dist/nest/main.js`): runs
   `validateConfig()`, then `NestFactory.create(AppModule, { bodyParser: false })`
-- `src/nest/app.module.ts` — root module: wires the 23 feature modules plus
+- `src/nest/app.module.ts` — root module: wires 25 feature modules plus
   `SharedModule` (which imports `DatabaseModule`) and `GuardsModule` (auth
   guards); registers the global `AppExceptionFilter` via `APP_FILTER`
 - `src/nest/configure-app.ts` — Express-adapter config: `/api` prefix, CORS

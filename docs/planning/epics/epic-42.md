@@ -3,7 +3,7 @@ purpose: "Assistant Explain + Deterministic Retrieval Seam"
 status: ratified
 last-verified: 2026-12-16
 type: planning
-epic-status: planned
+epic-status: in-progress
 dependencies: [27, 34, 35]
 ---
 
