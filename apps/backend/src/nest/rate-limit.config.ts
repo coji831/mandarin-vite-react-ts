@@ -294,6 +294,32 @@ export function rateLimitQuizFeedback(req: Request, res: Response, next: NextFun
   quizFeedbackLimiter(req, res, next);
 }
 
+// ── assistant feedback — [APPLIED] (Epic 42 / Story 42-6) ─────────────────
+
+/**
+ * Assistant feedback limiter — 10 req/min per IP. Mounted path-scoped on
+ * `/api/v1/assistant/feedback` in `configure-app.ts`, the same shape and key as the quiz
+ * feedback limiter. The route is authenticated, but the limiter runs before the Nest guards
+ * attach `req.userId`, so it keys by IP. The 429 body is the `message` object as `{ error, code }`.
+ */
+export const ASSISTANT_FEEDBACK_LIMITER_CONFIG: LimiterConfig = {
+  windowMs: 60 * 1000, // 1 minute
+  max: 10,
+  message: {
+    error: "Too many feedback requests.",
+    code: "RATE_LIMIT",
+  },
+  standardHeaders: true,
+  legacyHeaders: false,
+};
+
+const assistantFeedbackLimiter = rateLimit(ASSISTANT_FEEDBACK_LIMITER_CONFIG);
+
+/** Route-level middleware: assistant feedback limiter (10/min per IP). */
+export function rateLimitAssistantFeedback(req: Request, res: Response, next: NextFunction): void {
+  assistantFeedbackLimiter(req, res, next);
+}
+
 // ── client errors — [APPLIED] (Story 33-8) ────────────────────────────────
 
 /**

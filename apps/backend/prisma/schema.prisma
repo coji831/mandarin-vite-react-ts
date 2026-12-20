@@ -23,6 +23,7 @@ model User {
   speakingLogs      SpeakingLog[]
   speakingTarget    SpeakingTarget?
   speakingNudges    SpeakingNudge[]
+  assistantFeedback AssistantFeedback[]
 
   @@index([email])
 }
@@ -1298,4 +1299,42 @@ model BridgeQueueItem {
 
   @@index([user_id, unlock_status])
   @@index([transition_id])
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// Epic 42: Assistant Explain (Story 42-4) — explain cache and feedback
+// ═══════════════════════════════════════════════════════════════════════════
+// ExplainCache is a database table, not Redis (D1). One row per
+// (contentId, kind, level). `source` is "curated" | "generated" (written only
+// by the explain service in story 42-5; curated hits are not stored here).
+// `truncated` marks a body cut at a sentence boundary to fit the 512-token
+// budget (D7). The pgvector reservation on SrsCardState is untouched (D9).
+model ExplainCache {
+  id        String   @id @default(uuid())
+  contentId String
+  kind      String
+  level     Int
+  body      String
+  source    String // "curated" | "generated"
+  truncated Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([contentId, kind, level])
+}
+
+// AssistantFeedback: authenticated "report a mistake" rows (D4). Guest rows are
+// never written. `explainId` is a plain reference, not a foreign key: curated
+// explains have no ExplainCache row, so the id cannot be enforced there.
+model AssistantFeedback {
+  id        String   @id @default(uuid())
+  userId    String
+  explainId String
+  note      String?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([explainId])
 }

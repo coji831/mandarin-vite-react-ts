@@ -89,6 +89,8 @@ export const ROUTE_PATTERNS = {
   grammarPatternById: (id) => `/v1/grammar/patterns/${id}`,
   chengyuIdioms: "/v1/chengyu/idioms",
   chengyuIdiomById: (id) => `/v1/chengyu/idioms/${id}`,
+  assistantExplain: "/v1/assistant/explain",
+  assistantFeedback: "/v1/assistant/feedback",
 };
 
 // HSK Levels

@@ -39,9 +39,11 @@ import {
   usePivotStatus,
   PivotPreviewPanel,
   pickDrillGlyph,
+  useWordLookup,
 } from "../../../features/readers";
 import type { PlaybackSpeed } from "../../../features/readers";
 import { useAuth } from "../../../features/auth";
+import { ExplainSlot } from "../../../features/explain";
 
 /** Stable empty items reference for the non-reading (library) mount. */
 const EMPTY_ITEMS: PlayableItem[] = [];
@@ -132,6 +134,11 @@ export function ReadersPage() {
   // PhaseGate (track null) see neither.
   const isFastCasual = pivot.status?.track === LEARNING_TRACKS.FAST_CASUAL;
   const imeDrillGlyph = isFastCasual && passage ? pickDrillGlyph(passage.sentences) : null;
+  // Epic 42 / 42-7: the Explain slot explains the WORD the reader has selected. The popover
+  // lookup resolves the glyph to its word id; no selected word (or an unknown glyph) means no slot.
+  const selectedWordLookup = useWordLookup(popover.glyph ?? "");
+  const selectedWordId =
+    selectedWordLookup.status === "ready" ? selectedWordLookup.data?.wordId : undefined;
   const [pivotPreviewDismissed, setPivotPreviewDismissed] = useState(false);
 
   /** Confirm the preview: acknowledge, then reload the passage so its mode is the server's. */
@@ -379,8 +386,20 @@ export function ReadersPage() {
             </>
           )}
 
-          {/* WordPopover — reads glyph and position from readingStore */}
-          {popover.glyph && <WordPopover />}
+          {/* WordPopover — reads glyph and position from readingStore. The Explain slot
+              renders inside it, below the action row (Epic 42 / 42-7). */}
+          {popover.glyph && (
+            <WordPopover
+              explainSlot={
+                selectedWordId && passage ? (
+                  <ExplainSlot
+                    key={selectedWordId}
+                    subject={{ contentId: selectedWordId, kind: "word", level: passage.hskLevel }}
+                  />
+                ) : undefined
+              }
+            />
+          )}
         </PageStack>
       </PageShell>
     );

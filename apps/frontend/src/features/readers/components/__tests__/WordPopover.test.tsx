@@ -115,6 +115,24 @@ describe("WordPopover", () => {
     expect(mocks.recordWordReveal).not.toHaveBeenCalled();
   });
 
+  it("renders explainSlot after the Save / View Details action row (Epic 42 / 42-7)", async () => {
+    openFor("好");
+
+    render(
+      <MemoryRouter>
+        <WordPopover explainSlot={<div data-testid="explain-probe" />} />
+      </MemoryRouter>,
+    );
+    await screen.findByText("hǎo");
+
+    const viewDetails = screen.getByRole("button", { name: "View Details" });
+    const probe = screen.getByTestId("explain-probe");
+    expect(
+      viewDetails.compareDocumentPosition(probe) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(screen.getByRole("dialog", { name: DIALOG_NAME })).toContainElement(probe);
+  });
+
   it("renders the glyph from the store before the lookup settles", () => {
     openFor("好");
     mocks.fetchWordLookup.mockReturnValue(new Promise(() => {}));

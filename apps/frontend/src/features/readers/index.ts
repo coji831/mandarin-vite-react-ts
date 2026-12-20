@@ -47,6 +47,7 @@ export {
   RECOMMENDATION_LIMIT,
   usePivotStatus,
   useImeDrill,
+  useWordLookup,
 } from "./hooks";
 export { pickDrillGlyph } from "./utils/imeDrill";
 export type { UsePivotStatusResult, UseImeDrillResult } from "./hooks";
