@@ -13,13 +13,13 @@ type: implementation
 > **Epic Implementation:** [README.md](README.md)
 > **Status:** Completed
 > **Last Update:** October 31, 2026
-> **Key Commit:** `972b12ac` (feat(epic-26): story-26-3 guest lane scores locally at the value moment)
+> **Key Commit:** `45027315` (feat(epic-26): story-26-3 guest lane scores locally at the value moment)
 
 ## Implementation Summary
 
 **Attribution, stated first because it is a real boundary and the commit split shows it.** The guest display
 rule (`usesLocalScore`, the local `correct` / `passed`, the register-owned primary, `GUEST_NOTE`) shipped
-inside the 26-2 results rebuild at `19f41699` — `QuizResults.tsx` does not appear in this commit's diff.
+inside the 26-2 results rebuild at `3f4b581b` — `QuizResults.tsx` does not appear in this commit's diff.
 Splitting it out would have meant rebuilding the same region twice, so 26-2 carried the rule and this story
 did the four things that turn a rule into a guarantee:
 

@@ -69,4 +69,4 @@ the repo, or is labelled unverified with the epic that owns it.
 - **Status**: Completed _(corrected 2026-12-15 from body `Planned` to match front-matter/README)_
 - **PR**: #69
 - **Merge Date**: 2026-12-14
-- **Key Commit**: 58b7bb1a — docs(story-27-9): close the epic with its verification artifact
+- **Key Commit**: 7e7410d1 — docs(story-27-9): close the epic with its verification artifact

@@ -6,7 +6,7 @@
 > **Epic Implementation:** [README.md](README.md)
 > **Status:** Completed
 > **Last Update:** October 27, 2026
-> **Key Commit:** `1ace7681` (fix(story-25-2): one guest gate source, and a gate cache that cannot cross identities)
+> **Key Commit:** `afabf30f` (fix(story-25-2): one guest gate source, and a gate cache that cannot cross identities)
 
 ## Implementation Summary
 

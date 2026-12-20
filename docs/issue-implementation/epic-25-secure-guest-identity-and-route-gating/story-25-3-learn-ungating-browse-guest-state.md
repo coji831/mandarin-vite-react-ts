@@ -13,7 +13,7 @@ type: implementation
 > **Epic Implementation:** [README.md](README.md)
 > **Status:** Completed
 > **Last Update:** October 27, 2026
-> **Key Commit:** `8f507c66` (feat(story-25-3): un-gate the Learn routes and move guest state out of the shell)
+> **Key Commit:** `f485a285` (feat(story-25-3): un-gate the Learn routes and move guest state out of the shell)
 
 ## Implementation Summary
 
@@ -23,7 +23,7 @@ all 4 stages) | ✅ browse/demo (**no lock**)" and L6 ratifies the roadmap as "a
 **not a lock**" — signals, not walls. A25 therefore wins over any older prose: this story removes
 walls and never adds one.
 
-Measured starting state (branch `epic-25-guest-identity`, 25-2 at `1ace7681`):
+Measured starting state (branch `epic-25-guest-identity`, 25-2 at `afabf30f`):
 
 - **Three route walls** — the local `PhaseGate` helper in `router/LearnRoutes.tsx` wrapped grammar
   (phase 2), readers (phase 3) and chengyu (phase 4); foundations / radicals / phonetic-clusters had
@@ -249,7 +249,7 @@ worktree wrote it; on another machine the file is absent rather than misleading.
 | `shared/components/TopNav/TopNav.tsx` `phaseGate` / `requiredPhase` | Orphan: no consumer; `TopNav` itself is orphaned since Story 22.4. Annotated; behaviour unchanged.                                     | Epic 26 copy pass — delete the component or strip the lock props                                                                                                                                                                                          |
 | `features/radicals/components/RadicalTreesTab.tsx:39-40`            | `isPhase3 = effectivePhase >= 3` with a **DEV-only** `defaultPhase = 3` fallback: a feature-level phase gate that predates A25.        | **Epic-26 copy debt** — out of A25's stated boundary; recorded, not re-derived                                                                                                                                                                            |
 | `docs/architecture.md:128` ("sidebar's phase-gated Learn group")    | The story forbade touching `docs/architecture.md`; the stale phrase was accepted debt.                                                 | **Done at epic close (2026-10-27)** — the phase-gated phrasing in `docs/architecture.md` (LearnRoutes, SideNav/Learn group, layouts, hooks, the Phase-4-gated chengyu row, and the `/gates` guest `reason`/`details` sentence) was corrected to A25 state |
-| `usePhaseGate`, `phaseGateService`, `features/auth`                 | Story 25-2 delivered them (committed at `1ace7681`); 25-3 only removes the now-unused imports from `LearnRoutes` / `AppLayout`.        | —                                                                                                                                                                                                                                                         |
+| `usePhaseGate`, `phaseGateService`, `features/auth`                 | Story 25-2 delivered them (committed at `afabf30f`); 25-3 only removes the now-unused imports from `LearnRoutes` / `AppLayout`.        | —                                                                                                                                                                                                                                                         |
 
 ## A25 evidence (what the tests now prove)
 

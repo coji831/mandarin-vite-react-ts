@@ -44,5 +44,5 @@ This is the third unblocked story (sits on 24-3). It is the DI substrate of the 
 - **Status**: Completed
 - **PR**: TBD
 - **Merge Date**: TBD
-- **Commit hash**: `99620056`
+- **Commit hash**: `3b415a22`
 - **Implementation note:** `SharedModule`/`DatabaseModule` expose the shared infrastructure as Nest providers — `CacheService` via async `useFactory` (resolves the Express top-level await before the first request), `PrismaClient` via the Prisma 7 CJS-only + `PrismaPg` connection-string factory, the three config homes (`config`/`GATE_THRESHOLDS`/`audioConfig`), `contentUtils` (`CONTENT_UTILS`), shared `WordRepository`, `JwtService`/`PasswordService`, and external clients (`GeminiClient`/`GCSClient`/`GoogleTTSClient`/`GeminiService`/`GcsFileStore`) as lazy singletons; graceful shutdown (`DatabaseModule` → `$disconnect()`, `SharedModule` → `redisClient.quit()`); `GcsFileStore` DI fix (constructor-injected GCS client with lazy fallback). All 6 ACs verified against the shipped code — commit hash deferred to epic close.

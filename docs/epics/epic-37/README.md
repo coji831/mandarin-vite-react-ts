@@ -50,14 +50,14 @@ Request and response JSON is camelCase.
 
 | #    | Story                                                                                   | Status    | Commit             |
 | ---- | --------------------------------------------------------------------------------------- | --------- | ------------------ |
-| 37-0 | Plan pack and AC5 reconciliation                                                        | completed | b8d31a93           |
-| 37-1 | Seam contracts: shared constants and types, route patterns, Prisma models and migration | completed | 326ac477           |
-| 37-2 | Module: repository, service, log / target / status endpoints, openapi                   | completed | ac475b5a, e93de9d8 |
-| 37-3 | Nudges: zero-output flag, below-pace, idempotent `SpeakingNudge`, event emission        | completed | eab28b90           |
-| 37-4 | Frontend data layer: service, hooks, guest store, pending-log queue, MSW tests          | completed | 721dca45, ae89ecb4 |
-| 37-5 | Dashboard gauge, two-week banner and below-pace nudge, guest parity                     | completed | fc3400df           |
-| 37-6 | `/learn/speaking-prompt`: timer, external log form, tutor links, audio cue              | completed | bc6bcba3           |
-| 37-7 | `/settings` rows: study budget, target editor, syllabus read-only                       | completed | 8d520e3f           |
+| 37-0 | Plan pack and AC5 reconciliation                                                        | completed | b6d77603           |
+| 37-1 | Seam contracts: shared constants and types, route patterns, Prisma models and migration | completed | c5d0f1c7           |
+| 37-2 | Module: repository, service, log / target / status endpoints, openapi                   | completed | e5d59f7e, 0d9b77b7 |
+| 37-3 | Nudges: zero-output flag, below-pace, idempotent `SpeakingNudge`, event emission        | completed | c62ca230           |
+| 37-4 | Frontend data layer: service, hooks, guest store, pending-log queue, MSW tests          | completed | e3ee1b9c, 9c7e9716 |
+| 37-5 | Dashboard gauge, two-week banner and below-pace nudge, guest parity                     | completed | 57d562b7           |
+| 37-6 | `/learn/speaking-prompt`: timer, external log form, tutor links, audio cue              | completed | 603fcc90           |
+| 37-7 | `/settings` rows: study budget, target editor, syllabus read-only                       | completed | 73dc0eb4           |
 
 ## Acceptance criteria
 
@@ -96,19 +96,19 @@ Request and response JSON is camelCase.
 
 ## Verification (at close)
 
-Measured 2026-12-19 on branch `epic-37-speaking-guardrail`, re-run at HEAD `b22b42e0` after the settings error
-state (42e99ee1) and the completion chime (b22b42e0) landed on top of the first close (4b27675a). Full raw
+Measured 2026-12-19 on branch `epic-37-speaking-guardrail`, re-run at HEAD `7480e753` after the settings error
+state (212b649b) and the completion chime (7480e753) landed on top of the first close (67041310). Full raw
 output is not stored; the commands are rerunnable. Gate 6 at re-close: 194 files / 2067 tests (backend and
 frontend projects) plus 222 files / 1695 tests (second suite), all pass; no known red (KF-003, KF-005,
 KF-006 do not apply: `check:doc-links` reports 127 unresolved links, all pinned: 127 current = 127 baseline, 0 new; the spine canary counts 144 files importing `@coji831/spine-react`, a separate number).
 
 | Gate                  | Command                                                                                       | Result                                                                                                                                                              |
 | --------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 6 Full tests          | `npm run test:full`                                                                           | pass, re-run at b22b42e0 (194 files / 2067 tests; 222 files / 1695 tests)                                                                                           |
+| 6 Full tests          | `npm run test:full`                                                                           | pass, re-run at 7480e753 (194 files / 2067 tests; 222 files / 1695 tests)                                                                                           |
 | 7 Stories + ledgers   | `test-storybook`, `check:registry-stories`, `check:module-boundaries`, `check:page-inventory` | pass (46 story files / 181 tests; ledgers pass)                                                                                                                     |
 | 8 Design lint         | `npm run design:lint`                                                                         | pass                                                                                                                                                                |
 | 10 Backend type-check | `npm run typecheck --workspace=@mandarin/backend`                                             | pass                                                                                                                                                                |
-| 11 Frontend audit     | `frontend-audit`                                                                              | pass, re-run 2026-12-19 after 42e99ee1 and b22b42e0: 0 important; nits recorded in Decisions                                                                        |
+| 11 Frontend audit     | `frontend-audit`                                                                              | pass, re-run 2026-12-19 after 212b649b and 7480e753: 0 important; nits recorded in Decisions                                                                        |
 | 12 Backend audit      | `backend-audit`                                                                               | pass, re-run 2026-12-19: 0 important; nits recorded in Decisions                                                                                                    |
 | 13 Docs + truth-check | `check:doc-links`                                                                             | pass after updating the spine canary count (138 -> 144 files import `@coji831/spine-react`, as the script derives it)                                               |
 | 13 System map         | `check:system-map`                                                                            | pass after `npm run generate:system-map` (the regenerated blocks carry the speaking-guardrail module and the 23 pages); the 2026-12-13 known-red was staleness only |
@@ -128,7 +128,7 @@ KF-006 do not apply: `check:doc-links` reports 127 unresolved links, all pinned:
 | -------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
 | `docs/README.md`, `docs/coverage.md`               | regenerated; `check:system-map` passes (A1 20, A2 23, A4 23 active)                                 |
 | `docs/guides/design/spine-usage.md`                | spine canary updated to 144                                                                         |
-| `docs/architecture.md`, `README.md`, guides        | not edited in this close; the backend counts were aligned in e93de9d8                               |
+| `docs/architecture.md`, `README.md`, guides        | not edited in this close; the backend counts were aligned in 0d9b77b7                               |
 | epic and story docs                                | statuses, commits and AC boxes set in this close                                                    |
 | `docs/planning/epics/epic-37.md`, `epics-25-49.md` | `epic-status: completed`; roadmap and sequencing rows set to completed                              |
 | `.github/` rules                                   | `.github/page-inventory.json` gained the `/learn/speaking-prompt` row in 37-6; no rule file changed |
@@ -199,7 +199,7 @@ tier, never faded.
   the info below-pace nudge is `role="status"`.
 - **`SpeakingStatus` fields as built:** `weekMinutes`, `paceMinutes`, `consecutiveZeroWeeks`,
   `guardrailActive`, `belowPace`, `isoWeekKey` (plus `targetMinutes` and `tutorLinks`).
-- **Queue fixes in place (ae89ecb4):** a queued log rejected with a non-retryable 4xx (not 408 or 429) is
+- **Queue fixes in place (9c7e9716):** a queued log rejected with a non-retryable 4xx (not 408 or 429) is
   dropped; network errors, 5xx, 408 and 429 stay queued. The queue is per user
   (`speakingGuardrail.pendingLogs.<userId>`).
 - **Limitation — below-pace nudge is per device:** the once-per-week below-pace nudge is remembered in

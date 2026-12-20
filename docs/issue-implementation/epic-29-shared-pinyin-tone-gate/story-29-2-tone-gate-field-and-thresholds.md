@@ -137,8 +137,8 @@ validated by `npx prisma validate` + the schema/migration assertion test; under 
   default check (AC1) verified against the Neon dev branch 2026-12-14.
 - **PR**: #71
 - **Merge Date**: 2026-12-15
-- **Key Commit**: a5d1cbcf — `feat(story-29-2): add toneGatePassed field and tone-gate thresholds`;
-  verification `2716aadf` — `docs(story-29-2): record dev-db migration verification`
+- **Key Commit**: 5ffeefe6 — `feat(story-29-2): add toneGatePassed field and tone-gate thresholds`;
+  verification `4d28bd0f` — `docs(story-29-2): record dev-db migration verification`
 
 > **Note:** PR / Merge Date stay literal `TBD` until the epic ships as one PR; Key Commit is backfilled
 > from git history.

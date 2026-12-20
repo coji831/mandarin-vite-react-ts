@@ -10,7 +10,7 @@
 
 The calibrated design is **not yet integrated** — every surface Epic 25 is scoped to close is still in its pre-calibration state. This is expected (the calibration was "designs & reviews only"), and it confirms **Epic 25 is correctly scoped** — but under the **serial re-ratification (2026-08-21, D9)** Epic 24 (D7 NestJS shell-swap) runs **FIRST to completion** and Epic 25 lands **on NestJS after**. F1/F2/F6 map to Epic 24's absorbed scope (F1 → 24-7 guest identity; F2 → 24-1 P0-1 stopgap + 24-11 structural; F6 → 24-5/24-8/24-13 calibrated guards); F3/F5 are residual in 25 (FE route gating + TTS-surface verification on Nest).
 
-## Findings (verified against current `main` @ `d331e7ad`)
+## Findings (verified against current `main` @ `d3f5f1df`)
 
 ### 🔴 F1 — Guest gate still over-generous (Epic 25 AC2 target)
 

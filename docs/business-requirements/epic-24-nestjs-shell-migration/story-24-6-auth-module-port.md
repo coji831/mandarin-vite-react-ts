@@ -45,5 +45,5 @@ The auth module is the security-critical surface every other protected route dep
 - **Status**: Completed
 - **PR**: TBD
 - **Merge Date**: TBD
-- **Commit hash**: `19cf58b2`
+- **Commit hash**: `7d13caf3`
 - **Implementation note:** `AuthModule` is a 1:1 translation of `createAuthModule(deps)` (`AuthRepository` useFactory + `AuthService` useFactory injecting `AuthRepository` + `JwtService` + `PasswordService`; imports `SharedModule` + `GuardsModule`; exports `AuthService`); `AuthNestController` mirrors `AuthController.ts` 1:1 (routes verbatim, `@Res({passthrough:true})` cookie parity, `@HttpCode(200)` on login/refresh/logout); one shared `authLimiter` (5/min/IP) mounted on `/register` + `/login` in `configure-app.ts`; DB-gated parity harness (`auth-parity.test.ts`, +17 integration tests) proves status + body (deep-equal where deterministic, normalized contract for token-bearing 2xx, status/envelope for 4xx), refresh-token rotation (reuse R1 → 401 `INVALID_TOKEN`), and the 429 brute-force deep-equal. All 7 ACs verified against the shipped code — commit hash deferred to epic close.

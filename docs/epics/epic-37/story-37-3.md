@@ -43,5 +43,5 @@ Nudges read SRS and reading activity through barrels; they never gate a route.
 
 ## Status
 
-- Commits: eab28b90
+- Commits: c62ca230
 - Not done / limitations: none

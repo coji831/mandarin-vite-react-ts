@@ -90,7 +90,7 @@ Reviewed: `docs/business/business-model.md` (ratified L-series, P11-AMEND, Appen
 (`C:\CodeProjects\Personal\spine`) is the generic design-system source of truth; this repo owns only the
 theme overlay and `domain.pinyinpal` support tokens.
 
-**Current state (2026-10-21, commit `5b9f6012`):** foundation layer only — 5 `--page-measure-*` tokens plus
+**Current state (2026-10-21, commit `4c7596aa`):** foundation layer only — 5 `--page-measure-*` tokens plus
 pad / rhythm / gutter, `PageShell` as the single archetype→measure map (16/18 routes conform),
 `design-audit:foundation` gate, spine MCP wired. **Still open:** the Night Bench theme (ADR-011 ratified
 2026-09-12, unapplied), semantic token-name alignment, the component model (closed variants + 12 states +

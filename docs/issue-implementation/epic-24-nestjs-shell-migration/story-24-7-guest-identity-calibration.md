@@ -5,7 +5,7 @@
 > **BR Reference:** `docs/business-requirements/epic-24-nestjs-shell-migration/story-24-7-guest-identity-calibration.md`
 > **Last Updated:** August 21, 2026
 > **Status:** Completed
-> **Commit hash:** `09c59df8`
+> **Commit hash:** `94c9795c`
 
 ## Implementation Summary
 

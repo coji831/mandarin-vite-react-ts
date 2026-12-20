@@ -5,7 +5,7 @@
 > **BR Reference:** `docs/business-requirements/epic-24-nestjs-shell-migration/story-24-9-radicals-foundations-port.md`
 > **Last Updated:** August 21, 2026
 > **Status:** Completed
-> **Commit hash:** `edc1ec49`
+> **Commit hash:** `4d5de9ac`
 
 ## Implementation Summary
 

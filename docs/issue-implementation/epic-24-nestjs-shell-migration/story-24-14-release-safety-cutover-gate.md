@@ -5,7 +5,7 @@
 > **BR Reference:** `docs/business-requirements/epic-24-nestjs-shell-migration/story-24-14-release-safety-cutover-gate.md`
 > **Last Updated:** August 25, 2026
 > **Status:** Completed
-> **Commit hash:** `0b3fe00c`
+> **Commit hash:** `737924d3`
 
 ## Implementation Summary
 

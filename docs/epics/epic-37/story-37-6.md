@@ -42,5 +42,5 @@ Archetype `detail` (Focus); the existing `/learn/speaking` page is untouched.
 
 ## Status
 
-- Commits: bc6bcba3, b22b42e0 (generated completion chime)
+- Commits: 603fcc90, 7480e753 (generated completion chime)
 - Audio cue: generated chime, 0.64 s (plan said about 0.8 s, not matched), plays once through the shared `AudioManager`; no user-facing mute setting, silent when playback is blocked. Not done / limitations: Spine has no timer component (gap: styled `role="timer"` text). The log contract carries no note or subtype, so the form has minutes only (no note Textarea, no session-type control). An early stop or exit is logged as `external` whole minutes because the server accepts `prompt` only at 15; a reload or close logs the elapsed whole minutes and ends the session (the timer does not resume). Tutor URLs (iTalki, Preply) answered HTTP 200 on 2026-12-19; owner to confirm they are the intended landing pages.

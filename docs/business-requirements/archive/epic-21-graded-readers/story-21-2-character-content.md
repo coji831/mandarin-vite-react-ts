@@ -56,4 +56,4 @@ Character enrichment is the second critical prerequisite for the epic — withou
 - **Status**: Complete
 - **PR**: N/A (direct commit — no PR)
 - **Merge Date**: N/A
-- **Key Commit**: `46ea77ca`
+- **Key Commit**: `8224412e`

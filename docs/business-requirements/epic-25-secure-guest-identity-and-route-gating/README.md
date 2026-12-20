@@ -21,7 +21,7 @@ type: epic
 
 **Status:** Completed
 
-**PR:** #61 (single epic PR, merged 2026-10-30, commit `6e84c12e`) · **Branch:** `epic-25-guest-identity`
+**PR:** #61 (single epic PR, merged 2026-10-30, commit `8a73f52b`) · **Branch:** `epic-25-guest-identity`
 
 **Last Update:** October 30, 2026
 
@@ -40,7 +40,7 @@ type: epic
 
 > **Residual scope measured, not assumed.** Epic 24 (Completed, 15 stories) absorbed the original
 > P0-1 stopgap (24-1), guest identity (24-7) and the structural review port (24-11). Measured on `main`
-> at `4b6e629a`: `ReviewRepository.findByUserAndTypes`/`countDue` already reject `undefined` userId;
+> at `72eb00ce`: `ReviewRepository.findByUserAndTypes`/`countDue` already reject `undefined` userId;
 > `ProgressionNestController.getPhaseGate` already returns `createGuestPhaseGate()`; `AppLayout` no
 > longer hardcodes `: 4`. What therefore remains for Epic 25 is: **verify and close any remaining
 > `optionalAuth` SRS gap (25-1), prove the two progression endpoints agree under one cache key (25-2),

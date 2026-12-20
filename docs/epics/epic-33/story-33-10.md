@@ -58,7 +58,7 @@ ErrorBoundary, metrics and alerting evidence, **so that** Epic 33 closes on fact
 
 - Commits: `docs(story-33-10): add verification artifact and close epic 33` (the close commit on
   `epic-33-observability-hardening`, PR #80 HEAD, after the code-review fixes were folded into their
-  story commits via autosquash — story SHAs `d2b493c7` … `3b659ced` + the close commit on top, tree
+  story commits via autosquash — story SHAs `0ae20184` … `10c2d652` + the close commit on top, tree
   identical, 0 conflicts) — `verification-artifact-33-10.md`,
   README close record (status completed, ticked ACs, re-measured Verification table at 2026-12-18,
   close notes + surface table + code-review-fix notes), planning epic `epic-status: completed` +

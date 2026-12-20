@@ -1,6 +1,6 @@
 # Spine foundation — pre-merge UI review (rendered only)
 
-Reviewed 2026-10-21 on branch `ui/page-anatomy-convergence` at commit `5b9f6012`.
+Reviewed 2026-10-21 on branch `ui/page-anatomy-convergence` at commit `4c7596aa`.
 Reviewer: Design Lead (rendered-only pass). Orchestrator: runner session, pre-merge plan
 `Resume/context/spine/pre-merge-ui-review-plan.md`. Working file — not committed.
 

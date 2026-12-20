@@ -10,7 +10,7 @@ type: story
 > **BR Reference:** [`docs/business-requirements/epic-28-hsk-dataset/story-28-10-seed-count-gate.md`](../../business-requirements/epic-28-hsk-dataset/story-28-10-seed-count-gate.md)
 > **Last Updated:** December 14, 2026
 > **Status:** Completed
-> **Key Commit:** `c2218511` — feat(story-28-10): add five dataset counts to seed-count gate
+> **Key Commit:** `883fa6e3` — feat(story-28-10): add five dataset counts to seed-count gate
 
 ## Technical Scope
 

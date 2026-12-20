@@ -72,7 +72,7 @@ export function segmentToEntityRef(segment: GrammarSegment): EntityRef | null {
 
 ## Fix Context (2026-08-06)
 
-A reviewer round (commits after `5cd43667`) surfaced this contract
+A reviewer round (commits after `07025e4b`) surfaced this contract
 mismatch: grammar→hub cross-linking initially passed the seed `content_id`
 (`ch_20070`) to the glyph-keyed character hub, producing dead/blank hubs for
 linked tokens. The fix added the glyph translation in `segmentToEntityRef`

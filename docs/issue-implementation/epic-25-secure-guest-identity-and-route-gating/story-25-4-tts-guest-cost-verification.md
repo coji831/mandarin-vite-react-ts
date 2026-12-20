@@ -13,10 +13,10 @@ type: implementation
 > **Epic Implementation:** [README.md](README.md)
 > **Status:** Completed
 > **Last Update:** October 27, 2026
-> **Key Commit:** `0656e243` (test(story-25-4): pin the guest TTS cost surface and hand quotas to epic-29)
+> **Key Commit:** `6519df80` (test(story-25-4): pin the guest TTS cost surface and hand quotas to epic-29)
 
 > **Full local artifact (gitignored):** `verification-artifacts/epic-25-tts-guest-cost-surface.md` — measured
-> 2026-10-27 at `8f507c66`, including the verbatim runner output, the per-surface source walk, and the
+> 2026-10-27 at `f485a285`, including the verbatim runner output, the per-surface source walk, and the
 > cost-control greps. `verification-artifacts/` is gitignored by design (`.gitignore:46`,
 > `verification-artifacts/README.md`), so this document is the record that survives on `main`.
 
@@ -31,7 +31,7 @@ of the cost exposure that epic-29 sizes its counter against.
 **No production code changed.** Two test-only edits (one assertion pair on an existing TTS test, one new
 readers test), two suite header comments, and the two documents.
 
-Measured starting state (branch `epic-25-guest-identity`, 25-3 at `8f507c66`):
+Measured starting state (branch `epic-25-guest-identity`, 25-3 at `f485a285`):
 
 - A guest cache hit costs one GCS `stat` plus one URL signature — no vendor call. Proven for `/v1/tts`
   by `audio-health-parity.test.ts:258` and for readers by `readers-parity.test.ts:414`.
@@ -102,7 +102,7 @@ Guest semantics: `OptionalAuthGuard` returns `true` for a missing token and swal
 
 Guest and registered callers take an **identical** code path here — the handler never looks at the caller.
 
-## Cost-control inventory (measured at `8f507c66`)
+## Cost-control inventory (measured at `f485a285`)
 
 1. **The audio POST is deliberately un-limited.** `configure-app.ts:119-126` is the complete limiter mount
    list (`words`, `auth/register`, `auth/login`, `mnemonics`, `readers/passages`, `quiz/feedback`);

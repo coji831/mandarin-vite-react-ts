@@ -10,7 +10,7 @@ type: story
 > **BR Reference:** [`docs/business-requirements/epic-28-hsk-dataset/story-28-8-pinyin-phoneme-layer.md`](../../business-requirements/epic-28-hsk-dataset/story-28-8-pinyin-phoneme-layer.md)
 > **Last Updated:** December 14, 2026
 > **Status:** Completed
-> **Key Commit:** `395db90b` — feat(story-28-8): add nine pinyin phonemes to reach 59
+> **Key Commit:** `217c446c` — feat(story-28-8): add nine pinyin phonemes to reach 59
 
 ## Technical Scope
 

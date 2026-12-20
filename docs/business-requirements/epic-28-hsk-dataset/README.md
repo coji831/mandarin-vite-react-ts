@@ -68,7 +68,7 @@ without adding new learning content.
 > **Re-measured on 2026-12-14** (the `casualSpokenRank` and `grammarPatterns` line refs were refreshed
 > 2026-12-15 after subsequent migrations shifted the schema lines; other line refs in the 2026-12-14
 > measurement table are recorded as measured then) against the tree on branch `epic-28-hsk-dataset`, cut from `main` at
-> `4cdde903` with Epic 27 merged. Each premise was read from the file named in its Evidence column; no
+> `bbcffb79` with Epic 27 merged. Each premise was read from the file named in its Evidence column; no
 > number in the epic body is carried forward on trust. Re-running these reads is story 28.10's job, not
 > the next reader's.
 

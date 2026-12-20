@@ -88,4 +88,4 @@ state with an `aria-hidden` icon, so "current" and "passed" had no text alternat
 - **Status**: Completed
 - **PR**: not yet opened (epic branch `epic-26-practice-calibration` unmerged)
 - **Merge Date**: pending
-- **Key Commit**: `b61158ff` (feat(epic-26): story-26-1 quiz engine tells the truth about phases)
+- **Key Commit**: `86e066c0` (feat(epic-26): story-26-1 quiz engine tells the truth about phases)

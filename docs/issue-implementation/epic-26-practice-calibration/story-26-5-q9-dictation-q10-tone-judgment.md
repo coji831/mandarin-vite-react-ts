@@ -13,11 +13,11 @@ type: implementation
 > **Epic Implementation:** [README.md](README.md)
 > **Status:** Completed
 > **Last Update:** October 31, 2026
-> **Key Commit:** `82305f24` (feat(epic-26): story-26-5 Q9 dictation and Q10 tone judgment)
+> **Key Commit:** `39b72948` (feat(epic-26): story-26-5 Q9 dictation and Q10 tone judgment)
 
 ## Implementation Summary
 
-**Attribution first.** The two view shells landed in `5b27ff9a` (26-4's commit, which created all four
+**Attribution first.** The two view shells landed in `939dd501` (26-4's commit, which created all four
 surfaces). This commit supplies the proofs and the one behaviour those surfaces were missing:
 
 1. **`DictationQuestion.test.tsx` (3 cases)** and **`ToneJudgmentQuestion.test.tsx` (2 cases)** — including

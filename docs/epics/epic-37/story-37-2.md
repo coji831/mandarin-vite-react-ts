@@ -41,6 +41,6 @@ Lives in `apps/backend/src/modules/speaking-guardrail/`.
 
 ## Status
 
-- Commits: ac475b5a
+- Commits: e5d59f7e
 - Landed: `speaking-guardrail` module (repository, service, controller, module, validation), registered in `app.module.ts`, three openapi paths. Guard is `RequireAuthGuard` (the repo has no `JwtAuthGuard`). Status fields follow the 37-1 shared type (`isoWeekKey`, `weekMinutes`) plus a new `paceMinutes`.
 - Not done / limitations: zero-week, guardrail and below-pace evaluation are stubs (0/false) until 37-3; no activity events here.

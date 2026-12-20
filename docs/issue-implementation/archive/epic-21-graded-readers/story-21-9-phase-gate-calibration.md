@@ -330,7 +330,7 @@ Solution: Query CharacterProgress.count() with userId filter and confidence > 0 
 - **Status**: Implemented
 - **PR**: N/A (direct commit — no PR)
 - **Merge Date**: N/A
-- **Key Commit**: `5a136f77`
+- **Key Commit**: `9e7448d1`
 
 ### Doc Truth-Check (Verify Against Code)
 

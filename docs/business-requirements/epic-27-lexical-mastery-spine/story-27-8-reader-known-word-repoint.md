@@ -74,4 +74,4 @@ stories and runs with the Phase-3 regression suite in the same commit.
 - **Status**: Completed _(corrected 2026-12-15 from body `Planned` to match front-matter/README)_
 - **PR**: #69
 - **Merge Date**: 2026-12-14
-- **Key Commit**: cc3dba74 — refactor(story-27-8): make the reader known-word rule use the projection
+- **Key Commit**: 60d077cb — refactor(story-27-8): make the reader known-word rule use the projection

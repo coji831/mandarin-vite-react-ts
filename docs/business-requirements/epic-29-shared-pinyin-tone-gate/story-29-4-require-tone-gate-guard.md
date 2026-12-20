@@ -112,5 +112,5 @@ contract is recorded in both epics' `Incoming from Epic 29` sections (2026-12-14
   study-queue routes and AC3's issuance-on-pass remains open pending Story 29-3."
 - **PR**: #71
 - **Merge Date**: 2026-12-15
-- **Key Commit**: b771b3b4 — `feat(story-29-4): add RequireToneGateGuard and guest gate token`;
-  fixes `5d84b4a8` — `fix(story-29-4): drop record casts, add status openapi and comments`
+- **Key Commit**: 73fa8636 — `feat(story-29-4): add RequireToneGateGuard and guest gate token`;
+  fixes `f75e0106` — `fix(story-29-4): drop record casts, add status openapi and comments`

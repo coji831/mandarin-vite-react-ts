@@ -191,7 +191,7 @@ Solution: Environmental limitation, not a chengyu defect. Rendering is proven at
          pass headlessly, asserting populated/loading/empty/error states and hub navigation.
 ```
 
-Post-implementation — pagination & pager-detach (commit `c1b1c7b2`, August 8, 2026):
+Post-implementation — pagination & pager-detach (commit `a9db20ed`, August 8, 2026):
 
 ```
 Problem: Browser full-flow test (PASS-with-issues) surfaced BUG-1 — the idiom list

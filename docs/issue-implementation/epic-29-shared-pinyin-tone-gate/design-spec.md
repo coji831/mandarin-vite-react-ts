@@ -65,7 +65,7 @@ The Phase 2 design gate was owner-approved on 2026-12-14 (see the last section).
 
 The planning-time baseline (2026-12-14, before implementation) had no tone-gate code, schema, route,
 guard, threshold or dataset and 15 backend modules. Re-measured against the tree after commits
-`11877874`, `b08577f4`, `a5d1cbcf` and `b771b3b4`:
+`7405e67d`, `e0dbf4ee`, `5ffeefe6` and `73fa8636`:
 
 | Fact                                                | Measured state                                                                                                                                                                                                                                                                                                                                                                                                                | Evidence                                                                                                                       |
 | --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
@@ -91,18 +91,18 @@ guard, threshold or dataset and 15 backend modules. Re-measured against the tree
 
 **Slice 0 — COMPLETED 2026-12-14 (29-0):**
 
-- **29.0** — BR pack + story docs + this design spec + the BM-3 doc test (`11877874`; 6 tests pass).
+- **29.0** — BR pack + story docs + this design spec + the BM-3 doc test (`7405e67d`; 6 tests pass).
   Owner decisions recorded 2026-12-14 (no owner TBDs remain).
 
 **Slice 1 — M1 Gate engine (29-3/29-5 blocked on 34 → 31 → Q11):**
 
-- **29.1** — COMPLETED 2026-12-14 (`b08577f4`; fix `684b9b8a`; DB verification `b1f61ef3`): 20-item
+- **29.1** — COMPLETED 2026-12-14 (`e0dbf4ee`; fix `9900ab37`; DB verification `06700d61`): 20-item
   minimal-pair drill dataset (`content/seed/phase2/tone-gate-drills.json`, `gate-01`…`gate-20`),
   Prisma `ToneGateDrill`, new `tone-gate` backend module (`GET /v1/tone-gate/drills`); the 6 sandhi
   `TonePair` rows stay untouched. Seeded-table count = 20 and seed idempotency verified against the
   Neon dev branch 2026-12-14 (`prisma migrate deploy`, seed run + second run, DB counts,
   `db:verify:counts`, `db:verify:pipeline:phase2`, DB integration test).
-- **29.2** — COMPLETED 2026-12-14 (`a5d1cbcf`; DB verification `2716aadf`): `toneGatePassed` /
+- **29.2** — COMPLETED 2026-12-14 (`5ffeefe6`; DB verification `4d28bd0f`): `toneGatePassed` /
   `toneGatePassedAt` on `PhaseGate` migration; `GATE_THRESHOLDS.TONE_GATE_MIN_CORRECT_PAIRS = 16`;
   shared `PhaseGate` type alignment (optional additive `track`, `toneGatePassed`, `toneGatePassedAt`).
   Migration apply and existing-row default check (`toneGatePassed = false`, `toneGatePassedAt = null`)
@@ -112,7 +112,7 @@ guard, threshold or dataset and 15 backend modules. Re-measured against the tree
   seam — pass computation, per-pair verdict, **guidance names failing pairs**; test asserts **no
   fallback scoring path** (AC2). Owner-approved endpoint decision: `toneGateAttempts =
 "/v1/tone-gate/attempts"` (POST, `OptionalAuthGuard`) — not yet declared in `ROUTE_PATTERNS`.
-- **29.4** — IN PROGRESS 2026-12-14 (`b771b3b4`; fix `5d84b4a8`): `RequireToneGateGuard` +
+- **29.4** — IN PROGRESS 2026-12-14 (`73fa8636`; fix `f75e0106`): `RequireToneGateGuard` +
   `TONE_GATE_REQUIRED` error contract + guest signed gate token (`ToneGateTokenService`,
   `ToneGatePassRepository`, `GET /v1/tone-gate/status`); contract for Epics 35/38 to apply the guard
   to study-queue routes only (browse, freeform and retry stay open). Remaining: AC2's queue half

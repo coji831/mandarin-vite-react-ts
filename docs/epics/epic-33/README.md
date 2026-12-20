@@ -333,7 +333,7 @@ One commit per story, scope token `story-33-M`. The pack lands as one commit
 
 ## Verification (at close)
 
-Measured 2026-12-18 on `epic-33-observability-hardening` at pre-close HEAD `3b659ced` + the close
+Measured 2026-12-18 on `epic-33-observability-hardening` at pre-close HEAD `10c2d652` + the close
 commit on `epic-33-observability-hardening` (PR #80 HEAD), after the code-review fixes were folded —
 the full evidence table is
 [`verification-artifact-33-10.md`](verification-artifact-33-10.md).
@@ -400,7 +400,7 @@ the full evidence table is
 
 **Code-review fixes folded (2026-12-18):** the code reviewer rejected the close with 8 findings
 (2 MEDIUM + 6 LOW); all were fixed and folded into their story commits via autosquash (story SHAs
-`d2b493c7` … `3b659ced` + the close commit on top; tree identical after the rewrite, 0 conflicts).
+`0ae20184` … `10c2d652` + the close commit on top; tree identical after the rewrite, 0 conflicts).
 Re-measured at the close commit on `epic-33-observability-hardening` (PR #80 HEAD): backend
 `test:full` 131 files / **1400 tests** (+3 logger tests).
 

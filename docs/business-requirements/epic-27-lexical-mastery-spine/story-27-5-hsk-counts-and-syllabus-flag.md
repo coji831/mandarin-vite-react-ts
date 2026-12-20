@@ -89,4 +89,4 @@ claim the PDF was read.
 - **Status**: Completed _(corrected 2026-12-15 from body `Planned` to match front-matter/README)_
 - **PR**: #69
 - **Merge Date**: 2026-12-14
-- **Key Commit**: 8be60418 — feat(story-27-5): report HSK counts from a named syllabus
+- **Key Commit**: 97bfac6e — feat(story-27-5): report HSK counts from a named syllabus

@@ -160,7 +160,7 @@ reachable DB + `RUN_DB_WRITE_TESTS=1`) passed 1/1. Extracted practice:
 | `npx vitest run src/nest/guards/__tests__/optional-auth-coverage.test.ts`                                                  | 11 tests passed, exit 0                                                                                                                                                                                                |
 | `npm test --workspace=@mandarin/shared-constants`                                                                          | 4 files, 25 tests passed, exit 0                                                                                                                                                                                       |
 | `npm run format:check:changed`                                                                                             | exit 0 — every changed file is formatted                                                                                                                                                                               |
-| Fix pass `684b9b8a`                                                                                                        | drill-migration test (`tone-gate-drill-migration.test.ts`) + pipeline-counting test (`verify-pipeline.test.ts`) added; `verify-seed-counts` header; `/v1/tone-gate/drills` OpenAPI entry                               |
+| Fix pass `9900ab37`                                                                                                        | drill-migration test (`tone-gate-drill-migration.test.ts`) + pipeline-counting test (`verify-pipeline.test.ts`) added; `verify-seed-counts` header; `/v1/tone-gate/drills` OpenAPI entry                               |
 
 ## Implementation Status
 
@@ -169,9 +169,9 @@ reachable DB + `RUN_DB_WRITE_TESTS=1`) passed 1/1. Extracted practice:
   run, DB counts, `db:verify:counts`, `db:verify:pipeline:phase2`, DB integration tests).
 - **PR**: #71
 - **Merge Date**: 2026-12-15
-- **Key Commit**: b08577f4 — `feat(story-29-1): add 20-item tone-gate minimal-pair dataset`; fixes
-  `684b9b8a` — `fix(story-29-1): test drill migration and pipeline counting`; verification
-  `b1f61ef3` — `docs(story-29-1): record dev-db seed verification` (`2716aadf` is Story 29-2's
+- **Key Commit**: e0dbf4ee — `feat(story-29-1): add 20-item tone-gate minimal-pair dataset`; fixes
+  `9900ab37` — `fix(story-29-1): test drill migration and pipeline counting`; verification
+  `06700d61` — `docs(story-29-1): record dev-db seed verification` (`4d28bd0f` is Story 29-2's
   verification commit)
 
 > **Note:** PR / Merge Date stay literal `TBD` until the epic ships as one PR; Key Commit is backfilled

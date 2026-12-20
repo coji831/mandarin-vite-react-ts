@@ -228,8 +228,8 @@ The Code Reviewer audit returned **APPROVE-WITH-NITS** (0 blockers, 2 medium, 5 
 
 ## Key Commits
 
-- `6fdb51c9` — `feat(epic-22): implement story 22.4 sidebar navigation and account` (recorded in this `chore(docs)` commit, matching the 22.2/22.3 convention).
-- `47200b37` — `fix(epic-22): story 22.4 follow-up round + reviewer fixes (N1-N5)` (follow-up round — search-params convention, auth navigation, collapse footer, child hierarchy — plus review fixes N1–N5; recorded in this `chore(docs)` commit).
+- `8c4bc4a2` — `feat(epic-22): implement story 22.4 sidebar navigation and account` (recorded in this `chore(docs)` commit, matching the 22.2/22.3 convention).
+- `e60f7d83` — `fix(epic-22): story 22.4 follow-up round + reviewer fixes (N1-N5)` (follow-up round — search-params convention, auth navigation, collapse footer, child hierarchy — plus review fixes N1–N5; recorded in this `chore(docs)` commit).
 
 ## Follow-up Fixes (4 Issues) — Aug 5, 2026
 

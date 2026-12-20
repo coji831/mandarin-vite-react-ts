@@ -62,4 +62,4 @@ The technical audit identified that character endpoints are implemented ad-hoc a
 - **Status**: Implemented
 - **PR**: N/A (direct commit — no PR)
 - **Merge Date**: N/A
-- **Key Commit**: `e4a5ce7d`
+- **Key Commit**: `a5bdabf4`

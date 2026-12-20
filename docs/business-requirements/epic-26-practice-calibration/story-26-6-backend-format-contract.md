@@ -93,4 +93,4 @@ read because `0` is also a legal neutral tone, so a consumer must key off `categ
 - **Status**: Completed
 - **PR**: not yet opened (epic branch `epic-26-practice-calibration` unmerged)
 - **Merge Date**: pending
-- **Key Commit**: `a7fa1ae1` (feat(epic-26): story-26-6 backend accepts the four Phase-B quiz formats)
+- **Key Commit**: `793d9d7a` (feat(epic-26): story-26-6 backend accepts the four Phase-B quiz formats)

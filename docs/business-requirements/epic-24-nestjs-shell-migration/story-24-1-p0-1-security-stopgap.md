@@ -41,5 +41,5 @@ This is the **first story of the serial Epic 24** and the owner's P0-1-as-gate-1
 - **Status**: Completed
 - **PR**: TBD
 - **Merge Date**: TBD
-- **Commit hash**: `27d35573`
+- **Commit hash**: `7172cfc7`
 - **Implementation note:** Stopgap shipped on live Express — return-empty (`[]`/`0`) repository guards on `findByUserAndTypes`/`countDue` + explicit 401 (`AUTH_ERROR`) in `ReviewController`; T1 baseline + 10 P0-1 regression tests recorded in `../../../verification-artifacts/test-report-24-1.md` (mechanism = return-empty + 401 `AUTH_ERROR`).

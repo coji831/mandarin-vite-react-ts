@@ -10,7 +10,7 @@ type: story
 > **BR Reference:** [`docs/business-requirements/epic-28-hsk-dataset/story-28-9-character-index-core-300-radicals.md`](../../business-requirements/epic-28-hsk-dataset/story-28-9-character-index-core-300-radicals.md)
 > **Last Updated:** December 14, 2026
 > **Status:** Completed
-> **Key Commit:** `8d0b0345` — feat(story-28-9): add Character frequencyRank index migration
+> **Key Commit:** `cb60d0de` — feat(story-28-9): add Character frequencyRank index migration
 
 ## Technical Scope
 

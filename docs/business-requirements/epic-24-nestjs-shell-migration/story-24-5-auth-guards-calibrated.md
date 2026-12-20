@@ -48,5 +48,5 @@ It also ships the **calibrated guest contract** as the port target: a guest is a
 - **Status**: Completed
 - **PR**: TBD
 - **Merge Date**: TBD
-- **Commit hash**: `9c97ba95`
+- **Commit hash**: `e15974b6`
 - **Implementation note:** `AuthGuard`/`OptionalAuthGuard`/`RequireAuthGuard` shipped under `apps/backend/src/nest/guards/` with shared helpers (`resolveAccessToken` header→cookie, `attachAuthUser` → `req.user`/`req.userId`, `AUTH_GUARD_ERRORS` 401/403 bodies matching `authMiddleware.ts` byte-for-byte, `ACCESS_TOKEN_COOKIE` const), wired into `app.module.ts` via the `GuardsModule` providers module (not global — public routes unaffected); hermetic parity harness (`tests/integration/nest/auth-guards-parity.test.ts`) proves 401/403 + guest-vs-user identical to the real Express middleware; guard unit tests cover success/failure/guest/expired-token paths; additive `JwtService.verifyAccessToken` (+ tests); no code dependency on 24-7; no `packages/shared-constants` and no 25–28 zone file touched. All 7 ACs verified against the shipped code — commit hash deferred to epic close.

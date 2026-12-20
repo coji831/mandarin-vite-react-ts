@@ -43,7 +43,7 @@ Archetype `overview`; the design note in the README applies.
 
 ## Status
 
-- Commits: fc3400df
+- Commits: 57d562b7
 - Spine gaps: none. `Alert` has no dismiss unless `onDismiss` is passed (the banner passes none); `Progress` ships a `forced-colors` block and reduced-motion handling, so no local gauge CSS exists. The `warn` banner is announced `role="alert"` by spine; the info nudge is `role="status"`.
 - Route: `learn_speaking_prompt` (`/learn/speaking-prompt`) added to `paths.ts` here because 37-6 had not; 37-6 adds the route and page inventory row.
 - Not done / limitations: the below-pace nudge is remembered per ISO week in `localStorage` on this device.

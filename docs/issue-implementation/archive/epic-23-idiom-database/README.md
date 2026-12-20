@@ -78,12 +78,12 @@ The primary pre-implementation challenge is **cultural/historical accuracy of id
 
 All three stories are **Complete** and committed on `epic-23-idiom-database`:
 
-- **Story 23.1 — Chengyu Data** (`a49eb278`) — 55 idioms / 55 examples / 18 relations in `content/seed/phase2/chengyu.json`; models + migration + validator + hash-gated seed; manifest `chengyu: 55`.
-- **Story 23.2 — Chengyu Backend API** (`ed18a530`) — `modules/chengyu/`; `GET /v1/chengyu/idioms` (search/theme/era + pagination) + `GET /v1/chengyu/idioms/:id`, verbatim in `ROUTE_PATTERNS`.
-- **Story 23.3 — Chengyu UI** (`56867bb2`) — Phase-4-gated `/learn/chengyu` page + `ChengyuHub`; search/theme/era filters, audio, related-idiom + character cross-links.
-- **Post-story pagination refinement** (`c1b1c7b2`) — BUG-1 fix: the list endpoint was already paginated server-side; the UI now forwards `page`/`pageSize` with a page-scoped cache, resets to page 1 on filter change, and renders a `ChengyuPagination` footer detached from the scroll container (always visible while scrolling). Details in the story-23.3 IMP post-implementation entry.
+- **Story 23.1 — Chengyu Data** (`fb16c9ec`) — 55 idioms / 55 examples / 18 relations in `content/seed/phase2/chengyu.json`; models + migration + validator + hash-gated seed; manifest `chengyu: 55`.
+- **Story 23.2 — Chengyu Backend API** (`9d32875d`) — `modules/chengyu/`; `GET /v1/chengyu/idioms` (search/theme/era + pagination) + `GET /v1/chengyu/idioms/:id`, verbatim in `ROUTE_PATTERNS`.
+- **Story 23.3 — Chengyu UI** (`f1e47858`) — Phase-4-gated `/learn/chengyu` page + `ChengyuHub`; search/theme/era filters, audio, related-idiom + character cross-links.
+- **Post-story pagination refinement** (`a9db20ed`) — BUG-1 fix: the list endpoint was already paginated server-side; the UI now forwards `page`/`pageSize` with a page-scoped cache, resets to page 1 on filter change, and renders a `ChengyuPagination` footer detached from the scroll container (always visible while scrolling). Details in the story-23.3 IMP post-implementation entry.
 
-**Browser full-flow test: PASS-with-issues** (screenshots recorded as gitignored verification artifacts) — BUG-1 (pagination) fixed in `c1b1c7b2`; BUG-2 (900px responsive) is a pre-existing app-wide pattern, deferred.
+**Browser full-flow test: PASS-with-issues** (screenshots recorded as gitignored verification artifacts) — BUG-1 (pagination) fixed in `a9db20ed`; BUG-2 (900px responsive) is a pre-existing app-wide pattern, deferred.
 
 **Known deferred follow-ups (recorded at close; non-blocking):**
 

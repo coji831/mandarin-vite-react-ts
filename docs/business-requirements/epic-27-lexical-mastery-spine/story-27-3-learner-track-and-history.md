@@ -75,4 +75,4 @@ Nothing in this epic reads the track. It is storage plus a service, which is why
 - **Status**: Completed _(corrected 2026-12-15 from body `Planned` to match front-matter/README)_
 - **PR**: #69
 - **Merge Date**: 2026-12-14
-- **Key Commit**: 488e1bf5 — feat(story-27-3): give the learner a track and an append-only history
+- **Key Commit**: f660493f — feat(story-27-3): give the learner a track and an append-only history

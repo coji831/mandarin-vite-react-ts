@@ -32,7 +32,7 @@ was not chosen. Registered learners read the chosen track from the existing
 `GET /v1/progression/phase-gate` via `usePhaseGate` — no second fetch. This story is **M1**,
 unblocked for implementation (Q5 and Q8 approved 2026-12-15).
 
-**Fix pass (2026-12-15, `b00fa4d5`):** the authenticated handoff is offered only while the current
+**Fix pass (2026-12-15, `887e2d7c`):** the authenticated handoff is offered only while the current
 draft still matches the device-local guest choice; edited answers commit as a normal registered
 write. `pinyinpal.goalRouter.v1` is cleared after **any** successful server write (handoff or normal
 registered commit). An authenticated return with a matching local choice lands directly on step 4.
@@ -62,7 +62,7 @@ narrows the shared-constants string to the closed `GoalSyllabusPreference` union
       (edited answers commit as a normal registered write); `pinyinpal.goalRouter.v1` is cleared
       after **any** successful server write; an authenticated return with a matching local choice
       lands directly on step 4; `GuestUpsell` forwards optional router `state` and the goal-router
-      register CTA passes `{ from: "/learn/goal-router" }` (fix `b00fa4d5`). Verified by
+      register CTA passes `{ from: "/learn/goal-router" }` (fix `887e2d7c`). Verified by
       `goalRouterService.test.ts`, `useGoalRouter.test.tsx`, wizard RTL handoff/edit/return tests,
       `GuestUpsell.test.tsx` and `RegisterPage.test.tsx`.
 - [x] Registered learners read the chosen track from `GET /v1/progression/phase-gate` via
@@ -104,11 +104,11 @@ narrows the shared-constants string to the closed `GoalSyllabusPreference` union
 ## Implementation Status
 
 - **Status**: completed — guest storage, handoff service, types and copy landed 2026-12-15
-  (`e4a73209`); handoff gating, auth return path and key-clear semantics fixed 2026-12-15
-  (`b00fa4d5`); guest/handoff/read-path tests pass (targeted 8 files / 53 tests; frontend full suite
+  (`a64d0643`); handoff gating, auth return path and key-clear semantics fixed 2026-12-15
+  (`887e2d7c`); guest/handoff/read-path tests pass (targeted 8 files / 53 tests; frontend full suite
   169 files / 1274 tests passed); AC4's registered DB evidence verified against the Neon dev branch
   2026-12-15 (`goal-router.test.ts` 4/4 with `RUN_DB_WRITE_TESTS=1`; app-level phase-gate read)
 - **PR**: #72
 - **Merge Date**: 2026-12-15
-- **Key Commit**: e4a73209 — `feat(story-30-4): add goal-router guest storage and handoff semantics`
-  (fix: `b00fa4d5` — `fix(story-30-4): gate handoff on draft and keep auth return path`)
+- **Key Commit**: a64d0643 — `feat(story-30-4): add goal-router guest storage and handoff semantics`
+  (fix: `887e2d7c` — `fix(story-30-4): gate handoff on draft and keep auth return path`)

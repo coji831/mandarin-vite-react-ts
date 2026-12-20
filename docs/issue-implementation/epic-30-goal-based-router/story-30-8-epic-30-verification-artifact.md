@@ -236,7 +236,7 @@ Verification recorded for the M1 scope (story is `completed` 2026-12-15):
 | Dependency/scope-transfer close record                                  | **pass** — 30-6 → Epics 35/38; 30-7 → Epic 29; carry-forwards recorded in `epic-35.md`, `epic-38.md`, `epic-29.md` (and Story 29.6 docs)                                                                                                                                                                                   |
 | Design-gate post-implementation browser capture of `/learn/goal-router` | **not captured** — recorded honestly as a known limitation/close note; no capture is claimed                                                                                                                                                                                                                               |
 
-**Phase 5 close pass (2026-12-15, HEAD `5e98b7cd`, preserved history):** no verification artifact was
+**Phase 5 close pass (2026-12-15, HEAD `a8a5152b`, preserved history):** no verification artifact was
 written at that pass — Story 30.8 was `planned` (partially M1, fully M2), the Epic 30 close-readiness
 was **NOT CLOSED** (recorded in the [implementation README](README.md#phase-5-close--blocked-2026-12-15)),
 the design-gate browser capture of `/learn/goal-router` was pending, and AC3 evidence waited for the

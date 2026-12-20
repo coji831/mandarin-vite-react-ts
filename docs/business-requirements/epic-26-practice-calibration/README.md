@@ -36,7 +36,7 @@ type: epic
 (epic 28); Q8 comprehension and the P3→4 gate (epic 28); demo-quota server counters (epic 29);
 `srs-core`/ts-fsrs (epic 34).
 
-**PR:** [#62](https://github.com/coji831/mandarin-vite-react-ts/pull/62) (single epic PR, merged 2026-10-31, merge commit `6deb1c6d`) · **Branch:** `epic-26-practice-calibration` — the ten story commits are listed in the [epic implementation](../../issue-implementation/epic-26-practice-calibration/README.md)
+**PR:** [#62](https://github.com/coji831/mandarin-vite-react-ts/pull/62) (single epic PR, merged 2026-10-31, merge commit `dc907a6b`) · **Branch:** `epic-26-practice-calibration` — the ten story commits are listed in the [epic implementation](../../issue-implementation/epic-26-practice-calibration/README.md)
 
 **Last Update:** October 31, 2026
 
@@ -50,7 +50,7 @@ type: epic
 > The rail collapse is `AppLayout`'s archetype-driven mode (`isFocusMode` collapses the rail and recesses
 > the top bar), and `window.location.href` appears **nowhere** in `features/quiz/**` or
 > `pages/practices/**` — every exit uses `useNavigate`. Both landed with the guest-identity epic
-> (PR #61, merged 2026-10-30, commit `6e84c12e`), which is also where the shell's chrome law was
+> (PR #61, merged 2026-10-30, commit `8a73f52b`), which is also where the shell's chrome law was
 > enforced. A26 was written against a snapshot that predates that merge.
 >
 > **The unbuilt half was the completion slot, and that is the real finding.** The quiz session's chrome

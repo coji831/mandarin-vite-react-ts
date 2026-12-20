@@ -76,4 +76,4 @@ and nothing to reconcile later.
 - **Status**: Completed _(corrected 2026-12-15 from body `Planned` to match front-matter/README)_
 - **PR**: #69
 - **Merge Date**: 2026-12-14
-- **Key Commit**: ffc307e1 — feat(story-27-4): make CharacterProgress a projection with one writer
+- **Key Commit**: 49e02fd3 — feat(story-27-4): make CharacterProgress a projection with one writer

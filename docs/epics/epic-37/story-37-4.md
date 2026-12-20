@@ -39,7 +39,7 @@ No UI in this story.
 
 ## Status
 
-- Commits: 721dca45, ae89ecb4
+- Commits: e3ee1b9c, 9c7e9716
 - Not done / limitations: none
 
 **Fixed after review:** the offline queue is per user (`speakingGuardrail.pendingLogs.<userId>`, id from `useAuth` via `SpeakingPromptPage`), so one account's entries never flush under another's session. A replay rejected with a non-retryable 4xx (not 408/429) leaves the queue; network, 5xx, 408 and 429 stay. A first-attempt 400/422 is shown as `failed` and not queued.

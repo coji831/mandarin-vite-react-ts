@@ -48,7 +48,7 @@ This story delivers the learner-facing value of the epic. It replaces the `/lear
 - **Status**: Complete
 - **PR**: TBD (pending)
 - **Merge Date**: N/A
-- **Key Commit**: `56867bb2`
+- **Key Commit**: `f1e47858`
 
 ## Risks
 

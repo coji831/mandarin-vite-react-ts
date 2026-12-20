@@ -104,4 +104,4 @@ schema, route or UI is touched.
 - **Status**: completed — documentation delivered 2026-12-15; no production code touched
 - **PR**: #72
 - **Merge Date**: 2026-12-15
-- **Key Commit**: d4ea6701 — docs(epic-30): add BR, impl pack, design spec and approved decisions
+- **Key Commit**: 4fe79cf4 — docs(epic-30): add BR, impl pack, design spec and approved decisions

@@ -37,11 +37,11 @@ Pure builder: four tiers in the technical spec's order, Tier 2 locked until reco
 | `npm run lint`                                     | 0 errors, 30 warnings (none in touched files)            |
 | `npm run build`                                    | built (frontend and backend)                             |
 | `npm test` (changed scope)                         | 82 passed (shared-utils)                                 |
-| `npm run format:check`                             | red: 8 epic-41 docs from 688de14a, not in known-failures |
+| `npm run format:check`                             | red: 8 epic-41 docs from 6d71eaa6, not in known-failures |
 
 ## Status
 
-- Commits: 23bbce50 (`feat(epic-41): add gap queue builder`).
+- Commits: efd8b862 (`feat(epic-41): add gap queue builder`).
 - Tier 3 linkage: `GrammarExample.segments[].entityId` path taken (no column). An example qualifies when every entity segment (`entityType` + `entityId`) maps to an `audio_spoken` mastered row (`getStudiedSet` with `masteredOnly`). No `required_item_ids` column was added; `schema.prisma` and migrations are untouched.
 - Tier 2 locked rows are emitted `locked_pending_recognition` (not omitted), so 41-5 can return `BRIDGE_TIER_LOCKED` for them.
 - Not done / limitations: the queue is built as a single day-one list capped at 10; multi-day scheduling (`scheduled_day_offset` > 0) belongs to 41-6.

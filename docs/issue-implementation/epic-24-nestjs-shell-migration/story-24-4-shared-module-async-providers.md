@@ -5,7 +5,7 @@
 > **BR Reference:** `docs/business-requirements/epic-24-nestjs-shell-migration/story-24-4-shared-module-async-providers.md`
 > **Last Updated:** August 21, 2026
 > **Status:** Completed
-> **Commit hash:** `99620056`
+> **Commit hash:** `3b415a22`
 
 ## Implementation Summary
 

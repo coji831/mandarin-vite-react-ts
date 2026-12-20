@@ -6,7 +6,7 @@
  * its own `var()` chain and compares the RESOLVED, NORMALIZED values. 1a may move
  * a name; it may not move a value.
  *
- *   node scripts/check-token-values.mjs --before b2459591 [--after .]
+ *   node scripts/check-token-values.mjs --before 1144449b [--after .]
  *   node scripts/check-token-values.mjs --before-file a.css --after-file b.css
  *
  * Exit rules (fail closed):

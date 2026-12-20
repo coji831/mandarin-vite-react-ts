@@ -161,7 +161,7 @@ the non-subset rejection evidence and the mastery-seam contract test.
   and gate retry stay open.
 - Guard contract: a registered learner is checked against `PhaseGate.toneGatePassed`; a guest presents
   a server-signed, HttpOnly gate token; a deny returns `TONE_GATE_REQUIRED`. The guard is **already in
-  the tree** (Story 29-4, landed 2026-12-14 in `b771b3b4`, fixes `5d84b4a8`): `RequireToneGateGuard`,
+  the tree** (Story 29-4, landed 2026-12-14 in `73fa8636`, fixes `f75e0106`): `RequireToneGateGuard`,
   `TONE_GATE_REQUIRED` error contract, `ToneGateTokenService` and `ToneGatePassRepository`; this epic
   adopts it and does not build it. Stories 29-3 (scoring orchestrator) and 29-5 (guest attempt
   budget) moved to Epic 31 on 2026-12-16 and are 31's to build; this epic neither waits on them nor on the

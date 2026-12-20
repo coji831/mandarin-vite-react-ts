@@ -10,7 +10,7 @@ type: story
 > **BR Reference:** [`docs/business-requirements/epic-28-hsk-dataset/story-28-2-word-character-coverage.md`](../../business-requirements/epic-28-hsk-dataset/story-28-2-word-character-coverage.md)
 > **Last Updated:** December 14, 2026
 > **Status:** Completed
-> **Key Commit:** `1113585d` — feat(story-28-2): add HSK 1-2 word-character coverage check
+> **Key Commit:** `928b0b3c` — feat(story-28-2): add HSK 1-2 word-character coverage check
 
 ## Technical Scope
 

@@ -5,7 +5,7 @@
 > **BR Reference:** `docs/business-requirements/epic-24-nestjs-shell-migration/story-24-11-review-port-srs-schema.md`
 > **Last Updated:** August 21, 2026
 > **Status:** Completed
-> **Commit hash:** `94374fa8`
+> **Commit hash:** `1783d922`
 
 ## Implementation Summary
 

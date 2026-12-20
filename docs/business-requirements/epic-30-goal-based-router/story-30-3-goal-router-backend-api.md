@@ -25,7 +25,7 @@ route read or wrote `track` and no `goal-router` backend module existed (measure
 2026-12-15: 16 modules, none goal-router). This story adds the commit path: the implemented decision
 endpoint `POST /v1/goal-router/decisions` (`ROUTE_PATTERNS.goalRouterDecisions`), which validates
 answers against the shared constants, recomputes `decideGoal`, and writes once (landed 2026-12-15,
-`49989efd`; module count is now 17 including `goal-router`).
+`71e521a2`; module count is now 17 including `goal-router`).
 
 Two traps make this non-trivial. First, `setTrack(userId, track, source = TRACK_SOURCES.MANUAL)`
 defaults `source` to `"manual"` — the router **must** pass `TRACK_SOURCES.GOAL_ROUTER`
@@ -56,7 +56,7 @@ this story is **M1**, unblocked for implementation (Q8) and green on Epic 27's l
       `"2025"`), and rejects unknown values with a structured validation error. _Verify: unit + HTTP
       tests._ **2026-12-15:** verified — `GoalRouterService.test.ts` + controller HTTP tests cover
       validation, recompute, syllabus rule, a client-provided `track` being ignored, and 400
-      `VALIDATION_ERROR` (`"Failed to validate goal answers"`); passed. **Fix pass (`ed7210bd`,
+      `VALIDATION_ERROR` (`"Failed to validate goal answers"`); passed. **Fix pass (`2174e7f5`,
       2026-12-15):** dead `GoalAnswerDto` export removed; `GoalSyllabusPreference = "2025"` and
       closed union types applied to `GoalProfile` / response mapping; `it.each` title corrected;
       `GoalRouterService.test.ts` has 9 `it` blocks expanding to 14 test cases; shared-types tsc,
@@ -115,11 +115,11 @@ this story is **M1**, unblocked for implementation (Q8) and green on Epic 27's l
 ## Implementation Status
 
 - **Status**: completed — goal-router module and `POST /v1/goal-router/decisions` landed 2026-12-15
-  (`49989efd`), types tightened and dead export removed 2026-12-15 (`ed7210bd`); shared-types tsc,
+  (`71e521a2`), types tightened and dead export removed 2026-12-15 (`2174e7f5`); shared-types tsc,
   backend typecheck/lint and backend unit 84 files / 861 tests passed; opt-in DB integration test
   `apps/backend/tests/integration/goal-router.test.ts` passed 4/4 against the Neon dev branch
   2026-12-15 (`RUN_DB_WRITE_TESTS=1`; synthetic rows cleaned up)
 - **PR**: #72
 - **Merge Date**: 2026-12-15
-- **Key Commit**: 49989efd — `feat(story-30-3): add goal-router decisions API`
-  (fix: `ed7210bd` — `fix(story-30-3): tighten goal-router types and remove dead export`)
+- **Key Commit**: 71e521a2 — `feat(story-30-3): add goal-router decisions API`
+  (fix: `2174e7f5` — `fix(story-30-3): tighten goal-router types and remove dead export`)

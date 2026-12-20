@@ -13,7 +13,7 @@ type: implementation
 > **Epic Implementation:** [README.md](README.md)
 > **Status:** Completed
 > **Last Update:** October 31, 2026
-> **Key Commit:** `a83dda28` (feat(epic-26): story-26-7 curated quiz banks with seed verification)
+> **Key Commit:** `604562da` (feat(epic-26): story-26-7 curated quiz banks with seed verification)
 
 ## Implementation Summary
 

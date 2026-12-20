@@ -9,9 +9,9 @@ type: story
 
 > **BR Reference:** [`docs/business-requirements/epic-30-goal-based-router/story-30-1-decision-matrix-shared-constants-and-types.md`](../../business-requirements/epic-30-goal-based-router/story-30-1-decision-matrix-shared-constants-and-types.md)
 > **Last Updated:** December 15, 2026
-> **Status:** completed — implementation landed 2026-12-15 (`610cd825`); 36-row table test (30
+> **Status:** completed — implementation landed 2026-12-15 (`1a9bdfaa`); 36-row table test (30
 > `standard_hsk`, 6 `fast_casual`), rule/validation tests and shared types verified; shared-constants
-> suite 5 files / 42 tests passed; shared types narrowed to closed unions in fix `ed7210bd`;
+> suite 5 files / 42 tests passed; shared types narrowed to closed unions in fix `2174e7f5`;
 > shared-types tsc, backend typecheck/lint and backend unit 84 files / 861 tests passed; root
 > typecheck passed
 
@@ -44,7 +44,7 @@ exports `HSK_SYLLABUSES` and `DEFAULT_HSK_SYLLABUS`. `goal-router.js` imports `L
 - `packages/shared-types/src/index.ts` — update: `LearningTrack`, `GoalObjective`, `GoalHorizon`,
   `HandwritingTolerance`, `GoalAnswers`, `GoalDecision`, `GoalDecisionResponse`, and optional
   `PhaseGate` fields (`weeklyStudyHours?`, `syllabusPreference?`, `goalObjective?`,
-  `goalHorizon?`, `handwritingTolerance?`); `isPhaseGate` unchanged. Fix `ed7210bd` adds
+  `goalHorizon?`, `handwritingTolerance?`); `isPhaseGate` unchanged. Fix `2174e7f5` adds
   `GoalSyllabusPreference = "2025"` and narrows `syllabusPreference` on `GoalAnswers`,
   `GoalDecision` and `PhaseGate` to that union.
 
@@ -136,19 +136,19 @@ Verification (2026-12-15):
 | Exhaustive 36-row table test (30 `standard_hsk`, 6 `fast_casual`) | pass — all 36 rows + determinism across the full 3 × 4 × 3 space                                     |
 | Not-sure rule + syllabus gating tests                             | pass — not_sure → standard_hsk + intent; only `"2025"`; null otherwise                               |
 | Validation negative tests                                         | pass — unknown/missing values and non-certification syllabus rejected                                |
-| Barrel re-export + typecheck with the extended shared types       | pass — re-export test; root `npm run typecheck` passed; shared-types tsc passed after fix `ed7210bd` |
-| Backend gates after fix (`ed7210bd`, 2026-12-15)                  | shared-types tsc passed; backend typecheck/lint passed; backend unit 84 files / 861 tests passed     |
+| Barrel re-export + typecheck with the extended shared types       | pass — re-export test; root `npm run typecheck` passed; shared-types tsc passed after fix `2174e7f5` |
+| Backend gates after fix (`2174e7f5`, 2026-12-15)                  | shared-types tsc passed; backend typecheck/lint passed; backend unit 84 files / 861 tests passed     |
 
 ## Implementation Status
 
 - **Status**: completed — implementation landed 2026-12-15; all six ACs verified by code + tests
   (shared-constants suite 5 files / 42 tests passed; shared-types tsc, backend typecheck/lint and
-  backend unit 84 files / 861 tests passed after fix `ed7210bd`; root typecheck passed)
+  backend unit 84 files / 861 tests passed after fix `2174e7f5`; root typecheck passed)
 - **PR**: #72
 - **Merge Date**: 2026-12-15
-- **Key Commit**: 610cd825 — `feat(story-30-1): add goal-router decision matrix and shared types`
-  (types tightened in fix `ed7210bd` — `fix(story-30-3): tighten goal-router types and remove dead
-export`; frontend narrowing in fix `b00fa4d5`)
+- **Key Commit**: 1a9bdfaa — `feat(story-30-1): add goal-router decision matrix and shared types`
+  (types tightened in fix `2174e7f5` — `fix(story-30-3): tighten goal-router types and remove dead
+export`; frontend narrowing in fix `887e2d7c`)
 
 > **Note:** PR / Merge Date stay literal `TBD` until the epic ships as one PR; Key Commit is backfilled
 > from git history.

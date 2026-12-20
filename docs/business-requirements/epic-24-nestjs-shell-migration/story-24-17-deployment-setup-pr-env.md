@@ -49,7 +49,7 @@ It replaces the earlier "Deployment Setup (PR Env Scope) only" and "Release Infr
 
 - Epic 24: NestJS Shell Migration — [BR](README.md) (epic parent)
 - **Story 24.16: Docs-Truth Close + API Docs Expansion** ([BR](story-24-16-release-prep.md)) (the FIRST pre-merge story — all docs scope; this story's artifacts are forward-pointed from it)
-- **Story 24.15: Deployment Cutover + Retire Dual-Mode + Docs Refresh** ([BR](story-24-15-deployment-cutover.md)) (the cutover (`011a6c6d`) this release ships on; its `engines` tighten is the base this story's root engines extends)
+- **Story 24.15: Deployment Cutover + Retire Dual-Mode + Docs Refresh** ([BR](story-24-15-deployment-cutover.md)) (the cutover (`afb7a03c`) this release ships on; its `engines` tighten is the base this story's root engines extends)
 - **Story 24.14: Release-Safety Cutover Gate** ([BR](story-24-14-release-safety-cutover-gate.md)) (the pre-flight gate + release-safety artifact this story's post-flip smoke/watch extends; its recorded rollback strategy was retired here — see `deployment.md` §Rollback)
 - **Rollback note:** `docs/guides/operations/deployment.md` §Rollback (single-page rollback note — redeploy-previous Railway release + `git revert`; the former `docs/runbooks/backend-rollback.md` runbook is retired)
 - **Smoke script + workflow:** `apps/backend/scripts/pr-smoke.mjs` + `.github/workflows/preview.yml` (in-repo; cross-linked here)

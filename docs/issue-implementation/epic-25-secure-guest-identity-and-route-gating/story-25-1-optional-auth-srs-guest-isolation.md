@@ -6,7 +6,7 @@
 > **Epic Implementation:** [README.md](README.md)
 > **Status:** Completed
 > **Last Update:** October 27, 2026
-> **Key Commit:** `17fdbcdb` (test(story-25-1): pin P0-1 guest isolation with an executable inventory)
+> **Key Commit:** `4bcfe8e1` (test(story-25-1): pin P0-1 guest isolation with an executable inventory)
 
 ## Implementation Summary
 

@@ -36,5 +36,5 @@ Replaces `emptyResponse` at `StudyQueueComposer.ts:191-192`; ranks `casualSpoken
 
 ## Status
 
-- Commits: 874dc1c4
+- Commits: c95fe062
 - Not done / limitations: `responseWindowMs` / `replayAllowed` item fields are Story 38-6; write-path suppression is Story 38-3.

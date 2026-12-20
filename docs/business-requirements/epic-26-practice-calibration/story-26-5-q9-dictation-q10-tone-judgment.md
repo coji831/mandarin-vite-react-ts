@@ -55,8 +55,8 @@ real store, so the gate covers the wired path rather than four isolated shells.
 - [x] Q9 never autoplays, prints no glyph, accepts tone digits, and offers a replay control whose accessible
       name carries the replay count. _Verified: `DictationQuestionView` props (`instruction`, `fieldLabel`,
       `answer`, `onReplay`, `replaying`/`playing`, `replayCount`), reuse of `Input` + `Button(icon)`; no
-      character slot exists in the view. **Attribution note:** the view shell landed in `5b27ff9a` (26-4's
-      commit, which created all four shells); the test that pins it landed in `82305f24`._
+      character slot exists in the view. **Attribution note:** the view shell landed in `939dd501` (26-4's
+      commit, which created all four shells); the test that pins it landed in `39b72948`._
 - [x] Q9's replay and in-flight states stay operable: `aria-disabled` plus an early return, never the
       `disabled` attribute, so the control that was just activated keeps focus. _Verified:
       `DictationQuestionView` header contract and the `Button` `aria-disabled` prop added in story 26.2;
@@ -95,7 +95,7 @@ real store, so the gate covers the wired path rather than four isolated shells.
 - **Status**: Completed
 - **PR**: not yet opened (epic branch `epic-26-practice-calibration` unmerged)
 - **Merge Date**: pending
-- **Key Commit**: `82305f24` (feat(epic-26): story-26-5 Q9 dictation and Q10 tone judgment) — the two unit
+- **Key Commit**: `39b72948` (feat(epic-26): story-26-5 Q9 dictation and Q10 tone judgment) — the two unit
   suites, the authored-verdict announcement branch and the four page stories; the two view shells are
-  `5b27ff9a` (26-4), recorded in the
+  `939dd501` (26-4), recorded in the
   [implementation](../../issue-implementation/epic-26-practice-calibration/story-26-5-q9-dictation-q10-tone-judgment.md)

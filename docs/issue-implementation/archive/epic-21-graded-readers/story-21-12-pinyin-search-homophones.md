@@ -376,7 +376,7 @@ Test scenarios:
 - **Status**: Implemented
 - **PR**: N/A (direct commit — no PR)
 - **Merge Date**: N/A
-- **Key Commit**: `af1e83f8`
+- **Key Commit**: `f927966f`
 
 ### Doc Truth-Check (Verify Against Code)
 

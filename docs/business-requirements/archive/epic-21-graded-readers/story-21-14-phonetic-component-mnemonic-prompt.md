@@ -39,4 +39,4 @@ The current mnemonic AI prompt generates generic stories that often miss or misr
 - **Status**: Implemented
 - **PR**: N/A (direct commit — no PR)
 - **Merge Date**: N/A
-- **Key Commit**: `a75d6040`
+- **Key Commit**: `bcfad952`

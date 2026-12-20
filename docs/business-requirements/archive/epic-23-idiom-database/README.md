@@ -174,4 +174,4 @@ The normative per-story specs moved out of this epic BR into the story IMP docs 
 - Testing: `testing-standards.instructions.md` (Testing Trophy) — unit for pure logic, integration (MSW) for services/pages/hub, Storybook stories for pages.
 - Story files scaffolded from templates: `story-23-1-chengyu-data.md`, `story-23-2-chengyu-backend-api.md`, `story-23-3-chengyu-ui.md` (BR + IMP variants), linked bidirectionally (epic BR ↔ epic IMP ↔ story files).
 
-> **Closure note (2026-08-08):** Epic closed — all 3 stories complete (23.1 `a49eb278`, 23.2 `ed18a530`, 23.3 `56867bb2`); post-story pagination refinement in `c1b1c7b2` (see epic IMP closure actuals).
+> **Closure note (2026-08-08):** Epic closed — all 3 stories complete (23.1 `fb16c9ec`, 23.2 `9d32875d`, 23.3 `f1e47858`); post-story pagination refinement in `a9db20ed` (see epic IMP closure actuals).

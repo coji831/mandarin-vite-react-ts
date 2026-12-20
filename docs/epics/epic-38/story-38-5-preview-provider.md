@@ -38,6 +38,6 @@ Registers into the `fastCasual: null` slot at `loop-preview-provider-map.ts:20`.
 
 ## Status
 
-- Commits: 07d50f80
+- Commits: eeb30541
 - Landed: `FastCasualLoopPreviewProvider` registered in the `fastCasual` slot (80/20/0 from `FAST_CASUAL_BAND_BOUNDS`, four top-200 samples, no writing or grammar item); GET preview serves both real providers over HTTP with no `setTrack` or activity write; a null slot still renders the honest empty state; the wizard integration test renders both cards from the real adapter shape.
 - Not done / limitations: none.

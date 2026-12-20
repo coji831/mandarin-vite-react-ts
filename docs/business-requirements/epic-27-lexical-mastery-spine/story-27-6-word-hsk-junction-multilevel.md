@@ -85,4 +85,4 @@ without fixing the generator would change nothing measurable — which is why th
 - **Status**: Completed _(corrected 2026-12-15 from body `Planned` to match front-matter/README)_
 - **PR**: #69
 - **Merge Date**: 2026-12-14
-- **Key Commit**: 36072fce — fix(story-27-6): keep every word-HSK level tag, not just the lowest
+- **Key Commit**: 4617c063 — fix(story-27-6): keep every word-HSK level tag, not just the lowest

@@ -50,4 +50,4 @@ This story enhances the Phase 1 gate quiz from Epic 18 to align with the Mandari
 - **Status**: Implemented
 - **PR**: N/A (direct commit — no PR)
 - **Merge Date**: N/A
-- **Key Commit**: `d045a5c6`
+- **Key Commit**: `858994dd`

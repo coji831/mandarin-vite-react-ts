@@ -11,7 +11,7 @@
 
 Story 24-16 is the **BLOCKING pre-merge FIRST** story of the Epic 24 follow-on re-slice (owner decision, 2026-08-23) — **all docs-related scope**. It runs before **24-17 (Deployment Setup — PR Env Scope — deployment setup — PR env scope)**; both land before the single merge PR. Two work streams:
 
-1. **Docs-truth close (Docs Writer — complete in the working tree, committed in this story):** system map + coverage regenerated (`check:system-map` green), both index READMEs → `Completed`, `project-workflow.instructions.md` + `backend-development.md` Nest-rewritten, `copilot-instructions.md` / `.github/agents/*` / READMEs / env docs aligned to `validateConfig` (7 criticals incl. `GCS_CREDENTIALS_RAW`), the 24-15 docs-close hash `5834a51e` filled, the epic READMEs registered for the 16/17 stories, `apps/backend/docs/design.md` modernized (15 modules), and the Root-Directory contradiction reconciled (see Technical Challenges).
+1. **Docs-truth close (Docs Writer — complete in the working tree, committed in this story):** system map + coverage regenerated (`check:system-map` green), both index READMEs → `Completed`, `project-workflow.instructions.md` + `backend-development.md` Nest-rewritten, `copilot-instructions.md` / `.github/agents/*` / READMEs / env docs aligned to `validateConfig` (7 criticals incl. `GCS_CREDENTIALS_RAW`), the 24-15 docs-close hash `fcb1bed8` filled, the epic READMEs registered for the 16/17 stories, `apps/backend/docs/design.md` modernized (15 modules), and the Root-Directory contradiction reconciled (see Technical Challenges).
 2. **openapi ~54-route expansion (Docs Writer + Backend Engineer — REMAINING WORK, the primary remaining work item):** `apps/backend/src/shared/docs/openapi.yaml` from the 7-path System/Auth/TTS surface to the full ~54-route surface (63 registered incl. shadowed), reconciled against `ROUTE_PATTERNS` + the parity harness; `apps/backend/docs/api/*` per-domain specs reconciled/completed.
 
 DoD: openapi full surface + docs-truth committed; `check:system-map` + `check:doc-links` green. **Sequencing:** 24-16 (docs) is the **FIRST commit group(s)** and 24-17 (infra) the **second**, both before the single merge. 24-16's cross-references to the infra artifacts that land in 24-17 (the PR-env smoke — `apps/backend/scripts/pr-smoke.mjs` + `preview.yml` — root `engines`, `terraform/main.tf`, `eslint.config.js`) are **forward-pointers** ("delivered in 24-17") — those artifacts are **not** authored in this story. **No `git add -f`** is used (owner rule — `verification-artifacts/` stays gitignored; referenced by path only).
@@ -26,7 +26,7 @@ Close the docs-truth and expand the API docs to the full live surface — the do
 - `docs/business-requirements/README.md` + `docs/issue-implementation/README.md` — index READMEs → `Completed`
 - `.github/instructions/project-workflow.instructions.md` + `docs/guides/setup/backend-development.md` — Nest-rewritten (no deleted `container.ts`/`routes.ts`/`src/app/index.ts`; NestJS = production; 25–28 land on NestJS)
 - `.github/copilot-instructions.md`, `.github/agents/backend-engineer.agent.md`, `.github/agents/orchestrator.agent.md`, `README.md` (root), `apps/backend/README.md`, `apps/backend/docs/api/README.md`, `apps/backend/docs/api/env.md`, `docs/guides/getting-started/README.md`, `docs/guides/getting-started/environment-setup.md`, `verification-artifacts/README.md` — aligned to the Nest production entry + `validateConfig` (7 criticals incl. `GCS_CREDENTIALS_RAW`)
-- `docs/issue-implementation/epic-24-nestjs-shell-migration/story-24-15-deployment-cutover.md` — 24-15 docs-close hash `5834a51e` filled
+- `docs/issue-implementation/epic-24-nestjs-shell-migration/story-24-15-deployment-cutover.md` — 24-15 docs-close hash `fcb1bed8` filled
 - `apps/backend/docs/design.md` — modernized (15 modules; verified against `apps/backend/src/modules/`)
 - `docs/knowledge-base/infrastructure/iac-phase1-migration-runbook.md` — Root Directory row corrected (see Technical Challenges) + `last-verified` bumped
 - `docs/issue-implementation/epic-24-nestjs-shell-migration/README.md` + `docs/business-requirements/epic-24-nestjs-shell-migration/README.md` — epic READMEs updated for the 16/17 framing (this re-slice)
@@ -52,7 +52,7 @@ The docs-truth pass (prior working-tree pass, committed in this story) closed th
 - **Index READMEs → Completed** — `docs/business-requirements/README.md` + `docs/issue-implementation/README.md`.
 - **Workflow/backend-dev Nest-rewritten** — `.github/instructions/project-workflow.instructions.md` + `docs/guides/setup/backend-development.md` (no deleted `container.ts`/`routes.ts`/`src/app/index.ts`; NestJS = production; 25–28 land on NestJS).
 - **`validateConfig`-aligned env/READMEs** — `copilot-instructions.md`, both agents, root/backend/api READMEs, `env.md`, `environment-setup.md`, `verification-artifacts/README.md` (the 7 criticals incl. `GCS_CREDENTIALS_RAW`).
-- **24-15 docs-close hash filled** — `5834a51e` in `story-24-15-deployment-cutover.md` + the epic IMP README.
+- **24-15 docs-close hash filled** — `fcb1bed8` in `story-24-15-deployment-cutover.md` + the epic IMP README.
 - **`apps/backend/docs/design.md` modernized** — 15 modules (verified against `apps/backend/src/modules/`).
 - **Root Directory contradiction reconciled** — see Technical Challenges.
 
@@ -76,7 +76,7 @@ The infra artifacts this story's release gate depends on land in **24-17 (Deploy
 ├── Docs-truth close (Docs Writer) ─ committed, working tree done:
 │     system-map regen + coverage · index READMEs Completed · project-workflow
 │     + backend-development Nest-rewritten · copilot-instructions/agents/README/
-│     env docs → validateConfig (7 criticals) · 24-15 hash 5834a51e filled ·
+│     env docs → validateConfig (7 criticals) · 24-15 hash fcb1bed8 filled ·
 │     epic READMEs 16/17 · design.md modernized (15 modules) · runbook Root
 │     Directory reconcile (repo-root cwd)
 ├── openapi ~54-route expansion (Docs Writer + Backend Engineer) ─ REMAINING:
@@ -91,7 +91,7 @@ The infra artifacts this story's release gate depends on land in **24-17 (Deploy
     epics 25–28 land on NestJS after
 ```
 
-Dependencies: **24-15** (the cutover this story closes the docs for and whose docs-close hash `5834a51e` is filled here) and **24-14** (the release-safety gate). It is the **first** of the two pre-merge follow-on stories; **24-17 (deployment setup — PR env scope)** is the second. Parallel-safety: docs-only scope; the infra artifacts it references are confined to 24-17. Consumers: the merge PR review, the Backend Engineer (24-17), and epics 25–28 (unblocked once stable).
+Dependencies: **24-15** (the cutover this story closes the docs for and whose docs-close hash `fcb1bed8` is filled here) and **24-14** (the release-safety gate). It is the **first** of the two pre-merge follow-on stories; **24-17 (deployment setup — PR env scope)** is the second. Parallel-safety: docs-only scope; the infra artifacts it references are confined to 24-17. Consumers: the merge PR review, the Backend Engineer (24-17), and epics 25–28 (unblocked once stable).
 
 ## Technical Challenges & Solutions
 

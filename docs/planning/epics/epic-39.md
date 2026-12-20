@@ -135,7 +135,7 @@ Research refs are the hub-archive pack, `_archive/pinyinpal-vision/research/`.
   `Bookmark`/`ReadingSession`) and G10 a cached weak-item read path
   (`docs/business/research/feature-validation-2026.md:90,96`) — G4 predates the 27 rebuild; record it
   superseded and keep the read path cached. Old-32 weights exist only in pre-rescope git history
-  (`f80f4b1e^:docs/planning/epics/epic-32.md`).
+  (`06ba290e^:docs/planning/epics/epic-32.md`).
 - **Which routes/module?** → Today's reader routes are `/v1/readers/passages…`
   (`packages/shared-constants/src/index.js:47-54`; `apps/frontend/src/features/readers/docs/design.md`),
   detail archetype at `/learn/readers/:passageId`; the research's `/v1/study/reader/*` names are

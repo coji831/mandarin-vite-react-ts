@@ -10,8 +10,8 @@ type: story
 > **BR Reference:** [`docs/business-requirements/epic-30-goal-based-router/story-30-4-guest-and-session-boundary-semantics.md`](../../business-requirements/epic-30-goal-based-router/story-30-4-guest-and-session-boundary-semantics.md)
 > **Last Updated:** December 15, 2026
 > **Status:** completed — guest storage, handoff service, types and copy landed 2026-12-15
-> (`e4a73209`); handoff gating, auth return path and key-clear semantics fixed 2026-12-15
-> (`b00fa4d5`); targeted 8 files / 53 tests and frontend full suite 169 files / 1274 tests passed;
+> (`a64d0643`); handoff gating, auth return path and key-clear semantics fixed 2026-12-15
+> (`887e2d7c`); targeted 8 files / 53 tests and frontend full suite 169 files / 1274 tests passed;
 > AC4's registered DB evidence verified against the Neon dev branch 2026-12-15 (`goal-router.test.ts`
 > 4/4 with `RUN_DB_WRITE_TESTS=1`; migration applied; app-level phase-gate read)
 
@@ -22,7 +22,7 @@ preview (read-only) and commit a session-local choice (`localStorage` key
 `pinyinpal.goalRouter.v1`), labelled "saved on this device — sign in to save your track"; no server
 learner row is created. On sign-in/register, a local guest choice offers to persist through the
 router submit and the local key is cleared after **any** successful server write. Handoff semantics
-(fix `b00fa4d5`): the authenticated handoff is offered only while the current draft still matches
+(fix `887e2d7c`): the authenticated handoff is offered only while the current draft still matches
 the device-local guest choice; edited answers commit as a normal registered write; an authenticated
 return with a matching local choice lands directly on step 4; `GuestUpsell` forwards optional router
 `state` and the goal-router register CTA passes `{ from: "/learn/goal-router" }`. Registered learners
@@ -39,7 +39,7 @@ fetch and cache it; `apps/frontend/src/features/` has **16** features including 
 
 - `apps/frontend/src/features/goal-router/services/goalRouterStorage.ts` — **NEW**:
   `GOAL_ROUTER_STORAGE_KEY = "pinyinpal.goalRouter.v1"`, `buildGuestGoalChoice`,
-  `readGuestGoalChoice`, `saveGuestGoalChoice`, `clearGuestGoalChoice`; fix `b00fa4d5` adds
+  `readGuestGoalChoice`, `saveGuestGoalChoice`, `clearGuestGoalChoice`; fix `887e2d7c` adds
   `normalizeSyllabusPreference` (narrows the shared-constants string to `GoalSyllabusPreference`)
 - `apps/frontend/src/features/goal-router/services/goalRouterService.ts` — **NEW**:
   `buildGoalDecisionRequest`, `submitGoalDecision` (`POST ROUTE_PATTERNS.goalRouterDecisions`),
@@ -48,25 +48,25 @@ fetch and cache it; `apps/frontend/src/features/` has **16** features including 
   `GoalRouterStep`, `GoalAnswersDraft`, `GoalRouterCommitErrorTarget`, `GoalRouterOutcome`
 - `apps/frontend/src/features/goal-router/constants/copy.ts` — **NEW**: pinned guest labels/copy
   (`GUEST_SAVED_LABEL`, `GUEST_UPSELL_*`, `HANDOFF_CTA`, `handoffPrompt`, error/retry copy)
-- `apps/frontend/src/features/goal-router/hooks/useGoalRouter.ts` — update (fix `b00fa4d5`):
+- `apps/frontend/src/features/goal-router/hooks/useGoalRouter.ts` — update (fix `887e2d7c`):
   handoff offered only while the draft matches the device-local choice; edited draft commits as a
   normal registered write; `pinyinpal.goalRouter.v1` cleared after any successful server write;
   authenticated return with a matching local choice lands directly on step 4
 - `apps/frontend/src/features/goal-router/components/GoalRouterCommitArea.tsx` — update (fix
-  `b00fa4d5`): `handoffChoice` prop replaces `isAuthenticated`/`localChoice`; `GuestUpsell` receives
+  `887e2d7c`): `handoffChoice` prop replaces `isAuthenticated`/`localChoice`; `GuestUpsell` receives
   `state={{ from: learn_goal_router }}`; `GoalRouterWizard.tsx` passes `handoffChoice` through
-- `apps/frontend/src/shared/components/GuestUpsell/GuestUpsell.tsx` — update (fix `b00fa4d5`):
+- `apps/frontend/src/shared/components/GuestUpsell/GuestUpsell.tsx` — update (fix `887e2d7c`):
   optional router `state` forwarded to `navigate(to, { state })`; `.github/component-registry.json`
   description updated
 - `apps/frontend/src/features/goal-router/index.ts` — **NEW**: feature barrel (trimmed to the
-  consumer-facing surface in fix `f5582d20`)
+  consumer-facing surface in fix `ea3c6f03`)
 - `apps/frontend/src/features/goal-router/services/__tests__/goalRouterStorage.test.ts` — **NEW**
 - `apps/frontend/src/features/goal-router/services/__tests__/goalRouterService.test.ts` — **NEW**
 - `apps/frontend/src/features/goal-router/constants/__tests__/copy.test.ts` — **NEW**
 - `apps/frontend/src/features/goal-router/hooks/__tests__/useGoalRouter.test.tsx` — **NEW** (fix
-  `f5582d20`): edited-draft commit + key clear, handoff retry target
+  `ea3c6f03`): edited-draft commit + key clear, handoff retry target
 - `apps/frontend/src/features/goal-router/components/__tests__/GoalRouterWizard.integration.test.tsx`
-  — update (fixes `b00fa4d5`, `f5582d20`): register return path, immediate handoff, edited-draft
+  — update (fixes `887e2d7c`, `ea3c6f03`): register return path, immediate handoff, edited-draft
   commit
 - `apps/frontend/src/shared/components/GuestUpsell/__tests__/GuestUpsell.test.tsx` — update: router
   `state` forwarding
@@ -133,7 +133,7 @@ goal fields. **Solution:** the existing `GET /v1/progression/phase-gate` / `useP
 reused; tests assert the goal fields survive the single fetch and cache
 (`usePhaseGate.test.tsx`, `phaseGateService.test.ts`).
 
-**Problem (fix `b00fa4d5`):** an authenticated learner who edited answers after sign-in still saw
+**Problem (fix `887e2d7c`):** an authenticated learner who edited answers after sign-in still saw
 the stale device-local handoff, a normal registered commit did not clear `pinyinpal.goalRouter.v1`,
 an authenticated return with a matching local choice forced re-answering steps 1–3, and register
 lost the return path. **Solution:** `handoffChoice` is computed only when `isAuthenticated`, the
@@ -183,15 +183,15 @@ Verification (2026-12-15):
 
 ## Implementation Status
 
-- **Status**: completed — implementation landed 2026-12-15 (`e4a73209`); handoff gating, auth
-  return path and key-clear semantics fixed 2026-12-15 (`b00fa4d5`); guest storage, handoff, copy
+- **Status**: completed — implementation landed 2026-12-15 (`a64d0643`); handoff gating, auth
+  return path and key-clear semantics fixed 2026-12-15 (`887e2d7c`); guest storage, handoff, copy
   and read path tests pass (targeted 8 files / 53 tests; full suite 169 files / 1274 tests); AC4's
   registered-learner DB evidence verified against the Neon dev branch 2026-12-15 (`goal-router.test.ts`
   4/4 with `RUN_DB_WRITE_TESTS=1`; migration applied; app-level phase-gate read).
 - **PR**: #72
 - **Merge Date**: 2026-12-15
-- **Key Commit**: e4a73209 — `feat(story-30-4): add goal-router guest storage and handoff semantics`
-  (fix: `b00fa4d5` — `fix(story-30-4): gate handoff on draft and keep auth return path`)
+- **Key Commit**: a64d0643 — `feat(story-30-4): add goal-router guest storage and handoff semantics`
+  (fix: `887e2d7c` — `fix(story-30-4): gate handoff on draft and keep auth return path`)
 
 > **Note:** PR / Merge Date stay literal `TBD` until the epic ships as one PR; Key Commit is backfilled
 > from git history.

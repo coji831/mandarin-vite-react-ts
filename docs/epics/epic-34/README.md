@@ -609,7 +609,7 @@ commit — the full evidence tables are
 
 | Gate   | Command                                                                                        | Result                                                                                                                            |
 | ------ | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| Tier 1 | `npm run format:check:changed`                                                                 | PASS (`151 file(s) changed vs 52355d3d, 145 checked, 6 skipped as ignored or unknown — every changed file is formatted`)          |
+| Tier 1 | `npm run format:check:changed`                                                                 | PASS (`151 file(s) changed vs 1cec23bd, 145 checked, 6 skipped as ignored or unknown — every changed file is formatted`)          |
 | Tier 1 | `npm run lint`                                                                                 | PASS (exit 0 — backend clean; frontend 0 errors / 30 pre-existing warnings)                                                       |
 | Tier 1 | `npm run build`                                                                                | PASS (sweep — shared-utils tsc; backend tsc + openapi copy; frontend `tsc -b` + vite build, 2411 modules)                         |
 | Tier 1 | `npm test`                                                                                     | superseded by `npm run test:full` (sweep row 6)                                                                                   |
@@ -691,7 +691,7 @@ section remains the list of receivers (42/43/44/46, satellite `rag-mandarin-sear
 - Epic + story docs — closed: this README, `story-34-1.md` … `story-34-12.md` all `completed` with
   ticked ACs; `story-34-11.md` retention test count re-measured 14 → 13; planning epic
   `epic-status: completed` + close banner; `epics-25-49.md` row 34 completed + dated.
-- `.github/` — no rule changed in Epic 34 (diff `52355d3d..HEAD` touches no `.github/` path).
+- `.github/` — no rule changed in Epic 34 (diff `1cec23bd..HEAD` touches no `.github/` path).
   Verified current.
 
 **Open-item notes:**

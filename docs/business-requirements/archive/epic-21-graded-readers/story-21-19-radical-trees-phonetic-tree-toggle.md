@@ -48,4 +48,4 @@ The Radical Trees feature (Epic 19) currently shows only semantic radical relati
 - **Status**: Delivered
 - **PR**: N/A (direct commit — no PR)
 - **Merge Date**: N/A
-- **Key Commit**: `b4a27888`
+- **Key Commit**: `c3a9e4bc`

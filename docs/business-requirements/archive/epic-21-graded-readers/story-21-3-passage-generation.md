@@ -48,7 +48,7 @@ This story builds the entire server-side foundation for the graded readers featu
 - **Status**: Complete
 - **PR**: N/A (direct commit — no PR)
 - **Merge Date**: N/A
-- **Key Commit**: `6c7556ab`
+- **Key Commit**: `d5b04940`
 
 **Delivered:**
 

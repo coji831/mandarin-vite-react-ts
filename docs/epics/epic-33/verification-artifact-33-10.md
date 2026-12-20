@@ -8,7 +8,7 @@ type: implementation
 # Epic 33 — Verification Artifact (Story 33-10)
 
 **Scope:** this is the close record for Epic 33 (stories 33-1..33-10). All evidence below was
-re-measured 2026-12-18 on branch `epic-33-observability-hardening` at pre-close HEAD `3b659ced` + the
+re-measured 2026-12-18 on branch `epic-33-observability-hardening` at pre-close HEAD `10c2d652` + the
 close commit on `epic-33-observability-hardening` (PR #80 HEAD), after the code-review fixes were
 folded, unless a row names another HEAD.
 
@@ -34,7 +34,7 @@ folded, unless a row names another HEAD.
 
 ## Gates (at close)
 
-Measured 2026-12-18 on branch `epic-33-observability-hardening` at pre-close HEAD `3b659ced` + the
+Measured 2026-12-18 on branch `epic-33-observability-hardening` at pre-close HEAD `10c2d652` + the
 close commit on `epic-33-observability-hardening` (PR #80 HEAD, the gates below were re-run after the
 code-review fixes were folded).
 
@@ -85,7 +85,7 @@ code-review fixes were folded).
 ### Code-review fixes (folded 2026-12-18)
 
 The code reviewer rejected the close with 8 findings (2 MEDIUM + 6 LOW). All were fixed and folded
-into their story commits via autosquash (story SHAs `d2b493c7` … `3b659ced` + the close commit on
+into their story commits via autosquash (story SHAs `0ae20184` … `10c2d652` + the close commit on
 top; tree identical after the rewrite, 0 conflicts). Re-measured at the close commit on
 `epic-33-observability-hardening` (PR #80 HEAD, 2026-12-18): all gates in the table above PASS;
 backend `test:full` 131 files / 1400 tests (+3 logger tests); frontend 189 files / 1451 tests; the

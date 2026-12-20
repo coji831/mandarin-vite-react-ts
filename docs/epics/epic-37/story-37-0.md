@@ -19,7 +19,7 @@ This story is the plan commit itself.
 
 - [x] `docs/epics/epic-37/` holds the README and stories 37-0 to 37-7 in template shape. _Verify: file list._
 - [x] `docs/planning/epics/epic-37.md` AC5 and the owner-decision bullet, and the `epics-25-49.md` row, state the fixed 120-minute floor. _Verify: grep `weeklyStudyHours` in both._
-- [x] `epic-status` stayed `planned` through the plan commit; the epic close sets it to `completed`. _Verify: front-matter at b8d31a93._
+- [x] `epic-status` stayed `planned` through the plan commit; the epic close sets it to `completed`. _Verify: front-matter at b6d77603._
 
 ### Rules
 
@@ -34,5 +34,5 @@ This story is the plan commit itself.
 
 ## Status
 
-- Commits: b8d31a93
+- Commits: b6d77603
 - Not done / limitations: none

@@ -106,24 +106,24 @@ Status stays `ratified`; `last-verified` bumped to 2026-12-15.
 **Slice 1 — M1 Router engine, commit path and wizard surface (COMPLETED 2026-12-15 — Q8 approved
 2026-12-15; 30-0…30-5 completed):**
 
-- **30.1** — COMPLETED 2026-12-15 (`610cd825`) — decision matrix, option constants, timeline → hours
+- **30.1** — COMPLETED 2026-12-15 (`1a9bdfaa`) — decision matrix, option constants, timeline → hours
   table, `decideGoal`, validation in one pure shared module; shared types; exhaustive 36-row table
   test (Q1/Q2/Q3 approved 2026-12-15).
-- **30.2** — COMPLETED 2026-12-15 (`7c769956`) — additive storage migration on `PhaseGate`; shared
+- **30.2** — COMPLETED 2026-12-15 (`ce904559`) — additive storage migration on `PhaseGate`; shared
   `PhaseGate` type fields; OpenAPI for the phase-gate payload and the proposed goal-router
   endpoints (Q4 approved 2026-12-15, option A1). DB-verified on the Neon dev branch 2026-12-15:
   migration applied, columns nullable, 6/6 existing rows null.
-- **30.3** — COMPLETED 2026-12-15 (`49989efd`, fix `ed7210bd`) — goal-router backend
+- **30.3** — COMPLETED 2026-12-15 (`71e521a2`, fix `2174e7f5`) — goal-router backend
   module/controller/service; validates + recomputes the matrix; calls
   `LearnerTrackService.setTrack(userId, track, "goal_router", goalProfile)` as sole writer (single
   transaction); same-value no-op; history row; `ROUTE_PATTERNS` + OpenAPI; unit + DB integration
   tests (opt-in `RUN_DB_WRITE_TESTS=1`). DB-verified on the Neon dev branch 2026-12-15:
   `goal-router.test.ts` 4/4, `learner-track.test.ts` 1/1, progression parity 41/41; app-level read;
   cleanup audit 0 synthetic rows.
-- **30.4** — COMPLETED 2026-12-15 (`e4a73209`, fix `b00fa4d5`) — guest session-local choice +
+- **30.4** — COMPLETED 2026-12-15 (`a64d0643`, fix `887e2d7c`) — guest session-local choice +
   sign-in handoff; registered read path via `GET /v1/progression/phase-gate` / `usePhaseGate`
   (Q5 approved 2026-12-15, option (a)). AC4 DB evidence verified on the Neon dev branch 2026-12-15.
-- **30.5** — COMPLETED 2026-12-15 (`1c384706`, fix `f5582d20`) — `/learn/goal-router` route +
+- **30.5** — COMPLETED 2026-12-15 (`06ce36f3`, fix `ea3c6f03`) — `/learn/goal-router` route +
   page-inventory entry + `paths.ts`; wizard archetype, focus, wizard measure; four steps;
   shared-component stories only; RTL + a11y state matrix; `ProgressBar` + step text; preview step
   wired to the provider seam with an honest `EmptyState`; commit CTA → API; guest `GuestUpsell`
@@ -297,7 +297,7 @@ per-learner editing.
     track". Use `GuestUpsell` or an inline sign-in prompt; do not invent a guest row.
   - On sign-in/register, if a local guest choice exists and the draft still matches it, offer to
     persist it through the router submit; the server is authoritative; the local value is cleared
-    after any successful server write. Fix `b00fa4d5` (2026-12-15): edited answers suppress the
+    after any successful server write. Fix `887e2d7c` (2026-12-15): edited answers suppress the
     handoff and commit as a normal registered write; an authenticated return with a matching local
     choice lands directly on step 4; `GuestUpsell` forwards optional router `state` and the
     goal-router register CTA passes `{ from: "/learn/goal-router" }`.
@@ -658,7 +658,7 @@ gutter: "default", header: "PageHeader" }`, status `conforms`; page component `G
 | `LoadingScreen` | detail | preview-panel provider-pending block only (`message="Loading loop previews…"`); never gates step 1; not rendered in M1 · `default`                                                                                                                                                                                                                                                      |
 | `ErrorScreen`   | detail | reserved route-level fallback only; step-4 commit/preview errors use inline `Box variant="error"`; not rendered in M1 · `error`                                                                                                                                                                                                                                                         |
 | `EmptyState`    | detail | honest preview-unavailable state; `with-icon` (`Icon name="book"`); no action inside (controls row owns Back/commit) · `default`, `with-icon`, `with-action`                                                                                                                                                                                                                            |
-| `GuestUpsell`   | detail | guest saved state only; title `Save your track`, description `Your track is saved on this device. Sign in to keep it across devices.`, `icon="save"`, `ctaLabel="Create an account to save your track"`, `to={register_page}`; fix `b00fa4d5` forwards optional router `state` (registry description updated); goal-router CTA passes `state={{ from: learn_goal_router }}` · `default` |
+| `GuestUpsell`   | detail | guest saved state only; title `Save your track`, description `Your track is saved on this device. Sign in to keep it across devices.`, `icon="save"`, `ctaLabel="Create an account to save your track"`, `to={register_page}`; fix `887e2d7c` forwards optional router `state` (registry description updated); goal-router CTA passes `state={{ from: learn_goal_router }}` · `default` |
 | `Tabs`          | detail | optional preview switcher (`Standard HSK` \| `Fast Casual`) when both previews exist in M2; not rendered in M1 (both null) · `default`, `edge`                                                                                                                                                                                                                                          |
 
 **Not used:** spine `Stepper` (not barrelled/registered), local `BlueprintStepper`, any new
@@ -756,7 +756,7 @@ artifact — **not captured** (recorded honestly as a known limitation in Story 
   `validateGoalAnswers` + `decideGoal`; 36-row table test (30 `standard_hsk`, 6 `fast_casual`);
   shared-constants suite 5 files / 42 tests passed. Shared types in `packages/shared-types/src/index.ts`
   (`LearningTrack`, `GoalObjective`, `GoalHorizon`, `HandwritingTolerance`, `GoalAnswers`,
-  `GoalDecision`, `GoalDecisionResponse`, optional `PhaseGate` fields); fix `ed7210bd` adds
+  `GoalDecision`, `GoalDecisionResponse`, optional `PhaseGate` fields); fix `2174e7f5` adds
   `GoalSyllabusPreference = "2025"` and closed union types on `GoalProfile` / shared fields.
 - **Storage field list:** five nullable `PhaseGate` columns landed in
   `apps/backend/prisma/schema.prisma:282-286` — `weeklyStudyHours Int?`, `syllabusPreference String?`,
@@ -788,10 +788,10 @@ TRACK_SOURCES.GOAL_ROUTER, goalProfile)` in one `prisma.$transaction`; `goalProf
 - **Guest semantics:** `localStorage` key `pinyinpal.goalRouter.v1` (`readGuestGoalChoice`,
   `saveGuestGoalChoice`, `clearGuestGoalChoice`); guest commit writes the local key only; handoff
   `persistGuestGoalChoice` clears the key only after a successful POST (kept on failure); fix
-  `b00fa4d5` gates the handoff on the draft matching the device-local choice, clears the key after
+  `887e2d7c` gates the handoff on the draft matching the device-local choice, clears the key after
   any successful server write (including a normal registered commit), opens step 4 on authenticated
   return with a matching local choice, forwards router `state` through `GuestUpsell`, adds
-  `normalizeSyllabusPreference`, and trims the feature barrel (`f5582d20`); registered prefill/read
+  `normalizeSyllabusPreference`, and trims the feature barrel (`ea3c6f03`); registered prefill/read
   via the existing `GET /v1/progression/phase-gate` / `usePhaseGate` (single fetch).
 - **Verification (engineer-reported after the 2026-12-15 fix pass):** shared constants 5 files / 42
   tests passed; shared-types tsc passed; backend typecheck/lint passed; backend full unit 84 files /
@@ -810,7 +810,7 @@ TRACK_SOURCES.GOAL_ROUTER, goalProfile)` in one `prisma.$transaction`; `goalProf
   `weeklyStudyHours=5`, `syllabusPreference="2025"`, `goalObjective="certification"`,
   `goalHorizon="3_to_6m"`, `handwritingTolerance="some"`, history rows 1; cleanup audit 0 synthetic
   rows, 6 total `PhaseGate` rows, 0 non-null goal fields. **Skipped honestly:** `test-storybook` not
-  run (shared component `GuestUpsell` changed in `b00fa4d5` — optional `state` prop + registry
+  run (shared component `GuestUpsell` changed in `887e2d7c` — optional `state` prop + registry
   description — while no shared story file changed); design-gate post-implementation browser capture
   of `/learn/goal-router` was pending for Story 30.8 — **not captured** (Story 30.8 record, 2026-12-15).
   `apps/frontend/src/features/goal-router/docs/design.md` does not exist.

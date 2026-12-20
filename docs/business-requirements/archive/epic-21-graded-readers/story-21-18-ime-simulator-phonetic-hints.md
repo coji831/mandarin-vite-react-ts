@@ -44,7 +44,7 @@ The IME Simulator (Epic 19 feature in `features/quiz/`) currently shows correct/
 - **Status**: Implemented
 - **PR**: N/A (direct commit — no PR)
 - **Merge Date**: July 30, 2026
-- **Key Commit**: `d6f6d560`
+- **Key Commit**: `819b6b17`
 
 ## Completed
 

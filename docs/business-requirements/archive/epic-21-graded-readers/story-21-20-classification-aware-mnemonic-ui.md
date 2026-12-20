@@ -64,4 +64,4 @@ When the backend adds `classification` to the mnemonic response (parallel backen
 - **Status**: Delivered
 - **PR**: N/A (direct commit — no PR)
 - **Merge Date**: N/A
-- **Key Commit**: `e4a4be9a`
+- **Key Commit**: `fc586311`

@@ -64,7 +64,7 @@ story is **M1**, unblocked for implementation (Q4 and Q8 approved 2026-12-15).
 - [x] The shared `PhaseGate` type fields (from 30.1) match the migrated columns; `isPhaseGate` is
       unchanged so existing fixtures stay valid. _Verify: typecheck + tests._ **2026-12-15:**
       verified — shared type optional fields match the five columns; `isPhaseGate` unchanged; root
-      typecheck and existing fixtures pass. **Fix pass (`ed7210bd`, 2026-12-15):** shared-type
+      typecheck and existing fixtures pass. **Fix pass (`2174e7f5`, 2026-12-15):** shared-type
       `syllabusPreference` narrowed to `GoalSyllabusPreference | null` (`"2025"`), matching the
       approved closed set; shared-types tsc and backend typecheck/lint passed; backend unit 84 files
       / 861 tests passed.
@@ -110,11 +110,11 @@ story is **M1**, unblocked for implementation (Q4 and Q8 approved 2026-12-15).
 
 - **Status**: completed — schema, hand-written migration SQL, OpenAPI `PhaseGate` payload and
   contract tests landed 2026-12-15 (backend 84 files / 861 tests passed; shared-types tsc and
-  backend typecheck/lint passed after fix `ed7210bd`); migration apply and existing-row check
+  backend typecheck/lint passed after fix `2174e7f5`); migration apply and existing-row check
   verified against the Neon dev branch 2026-12-15 (`prisma migrate deploy` exit 0, status up to
   date, columns nullable, 6/6 existing rows null)
 - **PR**: #72
 - **Merge Date**: 2026-12-15
-- **Key Commit**: 7c769956 — `feat(story-30-2): add goal-router PhaseGate migration and OpenAPI`
-  (goal-router endpoint OpenAPI documentation completed in 49989efd, Story 30-3; shared-type
-  narrowing in fix `ed7210bd`, 2026-12-15)
+- **Key Commit**: ce904559 — `feat(story-30-2): add goal-router PhaseGate migration and OpenAPI`
+  (goal-router endpoint OpenAPI documentation completed in 71e521a2, Story 30-3; shared-type
+  narrowing in fix `2174e7f5`, 2026-12-15)

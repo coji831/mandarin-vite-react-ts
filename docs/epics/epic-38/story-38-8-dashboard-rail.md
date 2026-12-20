@@ -32,6 +32,6 @@ type: story
 
 ## Status
 
-- Commits: bdf4a7ea, 400e2776
+- Commits: b82050c6, b22489ee
 - Landed: `useDailyPlan` no longer hides `fast_casual`; the rail renders server bands with an audio-first heading and badge; guests stay hidden; a new `FastCasual` story.
 - Not done / limitations: none

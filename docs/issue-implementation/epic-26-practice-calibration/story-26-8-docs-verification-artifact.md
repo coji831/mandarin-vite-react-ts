@@ -16,7 +16,7 @@ type: implementation
 > **Key Commit:** docs-only commit for story 26.8 on `epic-26-practice-calibration` (no production code)
 
 > **Full local artifact (gitignored):** `verification-artifacts/epic-26-practice-calibration.md` — measured
-> 2026-10-31 at `82305f24` with the verbatim command output. `verification-artifacts/` is gitignored by
+> 2026-10-31 at `39b72948` with the verbatim command output. `verification-artifacts/` is gitignored by
 > design (`verification-artifacts/README.md`), so **this document is the record that survives on `main`**.
 
 ## Implementation Summary
@@ -73,7 +73,7 @@ Full command output, file/line evidence and the gate table are in the local arti
 ### As-built deltas worth recording (where the build differs from the plan)
 
 1. **A26's premise was two-thirds stale.** The rail collapse and the `window.location.href` escape hatch were
-   already gone (PR #61, `6e84c12e`). Only the completion slot was unbuilt. Recorded in the epic BR rather
+   already gone (PR #61, `8a73f52b`). Only the completion slot was unbuilt. Recorded in the epic BR rather
    than quietly implementing a fix for a fixed defect.
 2. **Story boundaries do not match commit boundaries, in two places.** The guest display rule
    (`usesLocalScore`, the register-owned primary) shipped inside 26-2's results rebuild and was **pinned** by

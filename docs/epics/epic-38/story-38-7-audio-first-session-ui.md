@@ -39,7 +39,7 @@ Surfaces `/practices/review` and `/practices/quiz`; see the README design note.
 
 ## Status
 
-- Commits: 0ebdcf2f
+- Commits: f15a4d24
 - Landed: `features/audio-first` (answer-window hook, cue view and container, state view), wired into `ReviewView` and `QuizSessionPage` on the `fast_casual` track only; `revealAnswer` on expiry; offline disables rating.
 - Spine gap for the owner: spine has no `AudioPlayer`; interim is the existing audio hook (its manager owns the native audio element) plus shared `Button` and `Icon` "audio". No local audio component built.
 - Limitations: `/v1/review/items` does not yet send `responseWindowMs` or `replayAllowed`, so review falls back to the shared 5 s constant; guests have no track, so the guest Empty state is unreachable; the quiz question view keeps its own `AudioPlayer` button beside the cue.

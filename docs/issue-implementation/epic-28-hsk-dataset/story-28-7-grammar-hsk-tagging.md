@@ -10,7 +10,7 @@ type: story
 > **BR Reference:** [`docs/business-requirements/epic-28-hsk-dataset/story-28-7-grammar-hsk-tagging.md`](../../business-requirements/epic-28-hsk-dataset/story-28-7-grammar-hsk-tagging.md)
 > **Last Updated:** December 15, 2026
 > **Status:** Completed
-> **Key Commit:** `fdc8b9a8` — feat(story-28-7): assert grammar hskLevel and level filter
+> **Key Commit:** `2ee96026` — feat(story-28-7): assert grammar hskLevel and level filter
 
 ## Technical Scope
 

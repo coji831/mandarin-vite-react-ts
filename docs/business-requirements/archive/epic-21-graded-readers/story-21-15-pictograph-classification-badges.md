@@ -56,4 +56,4 @@ The Radical Detail Card currently displays example characters without any indica
 - **Status**: Implemented
 - **PR**: N/A (direct commit — no PR)
 - **Merge Date**: N/A
-- **Key Commit**: `f548bf63`
+- **Key Commit**: `3d486a2b`

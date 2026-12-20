@@ -166,7 +166,7 @@ branch (`ToneGatePassRepository.isToneGatePassed`) are recorded; the inventory t
 | `npm test --workspace=@mandarin/shared-constants`                                                                                                         | 4 files, 25 tests passed, exit 0                                                                                                                                                                                         |
 | `npm run check:module-boundaries` / `npm run format:check:changed`                                                                                        | exit 0 / exit 0                                                                                                                                                                                                          |
 | Route matrix: study-queue gated, browse/read/freeform/retry stay open                                                                                     | open half pass (hermetic probe route 200 for unpassed guest); queue half closes with Epics 35/38 (contract documented) — AC2 re-sliced 2026-12-15: open half ticked, queue half moved to Epics 35/38 study-queue stories |
-| Fix pass `5d84b4a8`                                                                                                                                       | record casts removed; `GET /v1/tone-gate/status` added to OpenAPI; header comments added                                                                                                                                 |
+| Fix pass `f75e0106`                                                                                                                                       | record casts removed; `GET /v1/tone-gate/status` added to OpenAPI; header comments added                                                                                                                                 |
 
 ## Implementation Status
 
@@ -178,8 +178,8 @@ branch (`ToneGatePassRepository.isToneGatePassed`) are recorded; the inventory t
   the guard) and AC3's issuance-on-pass cookie set (Story 29-3)".
 - **PR**: #71
 - **Merge Date**: 2026-12-15
-- **Key Commit**: b771b3b4 — `feat(story-29-4): add RequireToneGateGuard and guest gate token`;
-  fixes `5d84b4a8` — `fix(story-29-4): drop record casts, add status openapi and comments`
+- **Key Commit**: 73fa8636 — `feat(story-29-4): add RequireToneGateGuard and guest gate token`;
+  fixes `f75e0106` — `fix(story-29-4): drop record casts, add status openapi and comments`
 
 > **Note:** PR / Merge Date stay literal `TBD` until the epic ships as one PR; Key Commit is backfilled
 > from git history.

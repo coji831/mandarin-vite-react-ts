@@ -109,4 +109,4 @@ The story also fixes two silent accessibility failures in the same session:
 - **Status**: Completed
 - **PR**: not yet opened (epic branch `epic-26-practice-calibration` unmerged)
 - **Merge Date**: pending
-- **Key Commit**: `19f41699` (feat(epic-26): story-26-2 completion slot and one position-locked CTA)
+- **Key Commit**: `3f4b581b` (feat(epic-26): story-26-2 completion slot and one position-locked CTA)

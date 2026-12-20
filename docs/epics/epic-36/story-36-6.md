@@ -41,6 +41,6 @@ Measured 2026-12-19.
 - Commits: `chore(epic-36): widened scope records and manifest checksum`
 - Writing-list transcription (27-7 AC1/AC4): the owner's 2025 syllabus PDF is not in the repo, so nothing was transcribed. The derived 100 (L1-2 by `frequencyRank`) ships unchanged. Shortfall: the syllabus writing list has 1,200 entries (0 at L1, 100 at L2); the real list is not reconciled against the derived set. No rows were invented. Closes when the owner attaches the PDF or an approved transcription.
 - Stroke-resolution check (27-7 AC3): ran network-capable against the `hanzi-writer-data` CDN; all 100 subset characters resolve.
-- Checksum defect (S-16): `verify-pipeline.ts` already counts object-rooted phase-2 files through `countManifestEntries` (introduced in 684b9b8a); no generator code change was needed. The manifest was regenerated with the repo script and contains no `entries: 0`; only `generatedAt` and the measured counts above are current.
+- Checksum defect (S-16): `verify-pipeline.ts` already counts object-rooted phase-2 files through `countManifestEntries` (introduced in 9900ab37); no generator code change was needed. The manifest was regenerated with the repo script and contains no `entries: 0`; only `generatedAt` and the measured counts above are current.
 - 1,100 writing characters above L2 (28-4 AC5): recorded as "not v1" in the content-plan deferral register (EXP-01 row of `docs/planning/epics-25-49.md`, HSK 3-4 slice). Nothing authored.
 - Not done / limitations: the transcription (see above).

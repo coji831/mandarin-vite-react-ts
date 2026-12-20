@@ -94,6 +94,6 @@ placing a token is not an answer, and "Check" is the commit.
 - **Status**: Completed
 - **PR**: not yet opened (epic branch `epic-26-practice-calibration` unmerged)
 - **Merge Date**: pending
-- **Key Commit**: `5b27ff9a` (feat(epic-26): story-26-4 dispatch map and the Q6/Q7 practice formats) — also
+- **Key Commit**: `939dd501` (feat(epic-26): story-26-4 dispatch map and the Q6/Q7 practice formats) — also
   creates all four format view shells, so 26-5's dictation and tone-judgment views share this commit; see
   the [implementation](../../issue-implementation/epic-26-practice-calibration/story-26-4-q6-cloze-q7-sentence-building.md)

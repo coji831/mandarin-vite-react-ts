@@ -609,7 +609,7 @@ All test files currently use mock data with `hsk_characters`. They must be updat
 - **Status**: Implemented
 - **PR**: N/A (direct commit — no PR)
 - **Merge Date**: N/A
-- **Key Commit**: `48d0229b`
+- **Key Commit**: `9e55a365`
 
 ### Doc Truth-Check (Verify Against Code)
 

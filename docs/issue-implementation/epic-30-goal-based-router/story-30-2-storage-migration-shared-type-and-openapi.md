@@ -10,8 +10,8 @@ type: story
 > **BR Reference:** [`docs/business-requirements/epic-30-goal-based-router/story-30-2-storage-migration-shared-type-and-openapi.md`](../../business-requirements/epic-30-goal-based-router/story-30-2-storage-migration-shared-type-and-openapi.md)
 > **Last Updated:** December 15, 2026
 > **Status:** completed — schema, hand-written migration SQL, OpenAPI `PhaseGate` payload and
-> contract tests landed 2026-12-15 (`7c769956`; endpoint OpenAPI docs completed in `49989efd`);
-> shared-type `syllabusPreference` narrowed in fix `ed7210bd` (2026-12-15); shared-types tsc,
+> contract tests landed 2026-12-15 (`ce904559`; endpoint OpenAPI docs completed in `71e521a2`);
+> shared-type `syllabusPreference` narrowed in fix `2174e7f5` (2026-12-15); shared-types tsc,
 > backend typecheck/lint and backend unit 84 files / 861 tests passed; migration apply +
 > existing-row check verified against the Neon dev branch 2026-12-15. **Re-slice note (2026-12-15):**
 > BR 30-2 AC4 was re-sliced to its delivered part (`PhaseGate` schema + the implemented
@@ -46,7 +46,7 @@ carries `track String?` (`:279`), `weeklyStudyHours Int?` (`:282`), `syllabusPre
 - `apps/backend/src/modules/goal-router/__tests__/goal-router-openapi.test.ts` — **NEW**: OpenAPI
   contract test (PhaseGate schema + GET/PUT refs; goal-router endpoint assertions added in 30-3)
 - `packages/shared-types/src/index.ts` — update: optional `PhaseGate` fields (landed in 30.1 commit);
-  fix `ed7210bd` narrows `PhaseGate.syllabusPreference` to `GoalSyllabusPreference | null`
+  fix `2174e7f5` narrows `PhaseGate.syllabusPreference` to `GoalSyllabusPreference | null`
   (`"2025"`)
 - `apps/backend/src/shared/docs/openapi.yaml` — update: `PhaseGate` schema + GET/PUT 200 refs;
   `POST /v1/goal-router/decisions` documented in 30-3 (`:3148`); preview endpoint remains M2
@@ -125,7 +125,7 @@ Verification (2026-12-15):
 | Backend full unit suite (includes migration + OpenAPI contract tests)                                            | 84 files / 861 tests passed (engineer gate after fix, 2026-12-15)                                                                                                                                                                                                                                                                               |
 | Schema + migration assertion test (`goal-router-fields-migration.test`)                                          | pass — five nullable columns (`Int?` / `String?`), additive-only SQL, commented reversal, `track`/`User` untouched                                                                                                                                                                                                                              |
 | OpenAPI contract test (`goal-router-openapi.test.ts`)                                                            | pass — `PhaseGate` schema + GET/PUT refs; goal-router endpoint assertions (added in 30-3)                                                                                                                                                                                                                                                       |
-| Shared type alignment typecheck                                                                                  | pass — root `npm run typecheck` passed; shared-types tsc passed after fix `ed7210bd` (engineer gate)                                                                                                                                                                                                                                            |
+| Shared type alignment typecheck                                                                                  | pass — root `npm run typecheck` passed; shared-types tsc passed after fix `2174e7f5` (engineer gate)                                                                                                                                                                                                                                            |
 | Backend typecheck / lint                                                                                         | passed (engineer gate after fix, 2026-12-15)                                                                                                                                                                                                                                                                                                    |
 | `npx prisma migrate status` → `npm run db:migrate:deploy --workspace=@mandarin/backend` (dev branch, 2026-12-15) | 1 pending migration (`20261215120000_add_goal_router_fields`); deploy exit 0 — applied; re-run status exit 0 (`Database schema is up to date!`); `_prisma_migrations` row finished and not rolled back                                                                                                                                          |
 | Columns + existing-row check on the Neon dev branch (2026-12-15)                                                 | **passed** — `information_schema` shows `weeklyStudyHours` integer nullable and `syllabusPreference` / `goalObjective` / `goalHorizon` / `handwritingTolerance` text nullable, all with no default; `PhaseGate.track` still nullable text; 6/6 existing rows read null for every new column; `User.track` absent, `LearnerProfile` table absent |
@@ -133,16 +133,16 @@ Verification (2026-12-15):
 
 ## Implementation Status
 
-- **Status**: completed — implementation landed 2026-12-15 (`7c769956`); shared-type narrowing
-  in fix `ed7210bd` (2026-12-15); schema/migration/OpenAPI/type checks pass (shared-types tsc,
+- **Status**: completed — implementation landed 2026-12-15 (`ce904559`); shared-type narrowing
+  in fix `2174e7f5` (2026-12-15); schema/migration/OpenAPI/type checks pass (shared-types tsc,
   backend typecheck/lint and backend unit 84 files / 861 tests passed); migration apply +
   existing-row query verified against the Neon dev branch 2026-12-15 (`prisma migrate deploy`
   exit 0, status up to date, columns nullable, 6/6 existing rows null)
 - **PR**: #72
 - **Merge Date**: 2026-12-15
-- **Key Commit**: 7c769956 — `feat(story-30-2): add goal-router PhaseGate migration and OpenAPI`
-  (goal-router endpoint OpenAPI documentation completed in 49989efd, Story 30-3; shared-type
-  narrowing in fix `ed7210bd`, 2026-12-15)
+- **Key Commit**: ce904559 — `feat(story-30-2): add goal-router PhaseGate migration and OpenAPI`
+  (goal-router endpoint OpenAPI documentation completed in 71e521a2, Story 30-3; shared-type
+  narrowing in fix `2174e7f5`, 2026-12-15)
 
 > **Note:** PR / Merge Date stay literal `TBD` until the epic ships as one PR; Key Commit is backfilled
 > from git history.

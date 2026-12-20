@@ -43,4 +43,4 @@ This story fixes a real navigation bug in the application shell: sidebar Learn l
 - **Status**: Complete
 - **PR**: TBD (pending)
 - **Merge Date**: TBD
-- **Key Commit**: `131b4420` (`fix(epic-22): story 22.5 nav-url sync + review nits`)
+- **Key Commit**: `9bf66389` (`fix(epic-22): story 22.5 nav-url sync + review nits`)

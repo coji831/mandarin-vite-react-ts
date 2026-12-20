@@ -5,11 +5,11 @@
 > **BR Reference:** `docs/business-requirements/epic-24-nestjs-shell-migration/story-24-15-deployment-cutover.md`
 > **Last Updated:** August 22, 2026
 > **Status:** Completed
-> **Commit hash:** `011a6c6d` (cutover impl) · docs-close `5834a51e` (epic-close commit)
+> **Commit hash:** `afb7a03c` (cutover impl) · docs-close `fcb1bed8` (epic-close commit)
 
 ## Implementation Summary
 
-Flipped the backend production entry to the NestJS 11 shell (commit `011a6c6d`) — the **final story of Epic 24**. `package.json` `start` → `node dist/nest/main.js` (`railway.toml` `startCommand` → `npm run start`, `healthcheckPath` `/api/v1/health`, `Procfile` `web: npm run start`); `engines` tightened `>=22` → `>=24`. The **entire Express surface was deleted**: `src/app/` (`index.ts`/`routes.ts`/`container.ts`), all `modules/*/api/` controllers/routes/`container.ts`, `authMiddleware.ts`/`cacheMiddleware.ts`/`asyncHandler.ts`, and the `req.xController`/`req.geminiService` `express.d.ts` augmentation. `openapi.yaml` was reconciled (9 dead routes + 4 dead schemas + 2 dead tags removed, 375 lines deleted / 0 added — the spec now documents the 7-path System/Auth/TTS surface; expansion to all ~54 real routes is a flagged follow-up). `/api-docs` + `/api-docs.json` are served **from Nest** via swagger-ui-express (both verified 200). Express-only tests were retired (`ReadersAudioController.test.ts` included) with coverage preserved — the 9 parity harnesses were refactored from dual-app boot to **Nest-only regression guards**. `docs/architecture.md` + backend conventions §4 + `module-level-containers.md` were updated + truth-checked. The post-flip verification record was appended to `verification-artifacts/release-safety-gate-24-14.md`.
+Flipped the backend production entry to the NestJS 11 shell (commit `afb7a03c`) — the **final story of Epic 24**. `package.json` `start` → `node dist/nest/main.js` (`railway.toml` `startCommand` → `npm run start`, `healthcheckPath` `/api/v1/health`, `Procfile` `web: npm run start`); `engines` tightened `>=22` → `>=24`. The **entire Express surface was deleted**: `src/app/` (`index.ts`/`routes.ts`/`container.ts`), all `modules/*/api/` controllers/routes/`container.ts`, `authMiddleware.ts`/`cacheMiddleware.ts`/`asyncHandler.ts`, and the `req.xController`/`req.geminiService` `express.d.ts` augmentation. `openapi.yaml` was reconciled (9 dead routes + 4 dead schemas + 2 dead tags removed, 375 lines deleted / 0 added — the spec now documents the 7-path System/Auth/TTS surface; expansion to all ~54 real routes is a flagged follow-up). `/api-docs` + `/api-docs.json` are served **from Nest** via swagger-ui-express (both verified 200). Express-only tests were retired (`ReadersAudioController.test.ts` included) with coverage preserved — the 9 parity harnesses were refactored from dual-app boot to **Nest-only regression guards**. `docs/architecture.md` + backend conventions §4 + `module-level-containers.md` were updated + truth-checked. The post-flip verification record was appended to `verification-artifacts/release-safety-gate-24-14.md`.
 
 ## Technical Scope
 
@@ -84,7 +84,7 @@ expressApp.get("/api-docs.json", (_req, res) => {
 ## Architecture Integration
 
 ```
-[Story 24-15: Deployment Cutover + Retire Dual-Mode + Docs Refresh] — PRODUCTION FLIP (commit 011a6c6d)
+[Story 24-15: Deployment Cutover + Retire Dual-Mode + Docs Refresh] — PRODUCTION FLIP (commit afb7a03c)
 ├── Deploy contract flipped to Nest:
 │     package.json start/dev → node dist/nest/main.js · railway.toml startCommand → npm run start
 │     healthcheckPath /api/v1/health · Procfile web: npm run start · engines >=24

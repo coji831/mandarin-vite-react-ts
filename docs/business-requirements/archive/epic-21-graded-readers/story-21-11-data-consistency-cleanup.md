@@ -65,4 +65,4 @@ This story strips the duplicated `hskCharacters` field from the single aggregate
 - **Status**: Implemented
 - **PR**: N/A (direct commit — no PR)
 - **Merge Date**: N/A
-- **Key Commit**: `48d0229b`
+- **Key Commit**: `9e55a365`

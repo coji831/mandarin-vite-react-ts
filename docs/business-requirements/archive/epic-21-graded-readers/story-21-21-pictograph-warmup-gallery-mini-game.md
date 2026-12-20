@@ -58,4 +58,4 @@ Pictographs are the foundation of Chinese writing — the earliest characters we
 - **Status**: Delivered
 - **PR**: N/A (direct commit — no PR)
 - **Merge Date**: N/A
-- **Key Commit**: `b718299f`
+- **Key Commit**: `127cda0f`

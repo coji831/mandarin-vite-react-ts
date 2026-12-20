@@ -209,7 +209,7 @@ One commit per story; scope token `story-32-M` (`feat(story-32-M): …`; docs-on
 
 ## Verification (at close)
 
-Measured 2026-12-17 on `epic-32-activityevent-substrate` at HEAD `ee79af7d` — the full evidence table
+Measured 2026-12-17 on `epic-32-activityevent-substrate` at HEAD `fd55a261` — the full evidence table
 is [`verification-artifact-32-7.md`](verification-artifact-32-7.md).
 
 | Gate   | Command                                                                                      | Result                                                                                                                                                                                        |

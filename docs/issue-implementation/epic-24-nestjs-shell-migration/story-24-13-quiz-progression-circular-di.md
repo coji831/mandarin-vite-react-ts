@@ -5,7 +5,7 @@
 > **BR Reference:** `docs/business-requirements/epic-24-nestjs-shell-migration/story-24-13-quiz-progression-circular-di.md`
 > **Last Updated:** August 21, 2026
 > **Status:** Completed
-> **Commit hash:** `e68e668a`
+> **Commit hash:** `d9744f8b`
 
 ## Implementation Summary
 
@@ -309,7 +309,7 @@ Impact: the parity harness proves the backend engine shape is byte-identical (mo
 ### Doc Truth-Check
 
 - [x] Endpoints match `ROUTE_PATTERNS` in `packages/shared-constants/src/index.js` (path + verb copied verbatim) — quiz: `quizConfig` (`GET`), `quizQuestions` (`GET`), `quizAttempts` (`POST`+`GET`), `quizAttemptAnswer(id)` (`POST`), `quizAttemptComplete(id)` (`PUT`), `quizFeedback` (`POST`), `quizSandhiDrill` (`GET`); progression: `progressionFoundationProgress` (`GET`+`PUT`), `progressionFoundationProgressSection(sectionId)` (`PUT`), `progressionPhaseGate` (`GET`+`PUT`), `progressionGates` (`GET`), `progressionRadicalProgress` (`GET`+`PUT`), `progressionRadicalProgressById(radicalId)` (`PUT`); `/api` prefix applied by the shell
-- [x] Feature/module/component names verified against `apps/backend/src/modules/` and `apps/frontend/src/features/` — `QuizModule`/`QuizNestController`/`SandhiDrillNestController`/`ProgressionModule`/`ProgressionNestController`/`ProgressionQuizBridge`/`QuizService`/`ProgressionService`/`SandhiDrillService`/`ProgressionRepository`/`QuizRepository`/`QUIZ_FEEDBACK_LIMITER_CONFIG`/`rateLimitQuizFeedback` copied from the shipped `modules/quiz/nest/**`, `modules/progression/nest/**`, `nest/rate-limit.config.ts`, `nest/configure-app.ts` files (commit `e68e668a`)
+- [x] Feature/module/component names verified against `apps/backend/src/modules/` and `apps/frontend/src/features/` — `QuizModule`/`QuizNestController`/`SandhiDrillNestController`/`ProgressionModule`/`ProgressionNestController`/`ProgressionQuizBridge`/`QuizService`/`ProgressionService`/`SandhiDrillService`/`ProgressionRepository`/`QuizRepository`/`QUIZ_FEEDBACK_LIMITER_CONFIG`/`rateLimitQuizFeedback` copied from the shipped `modules/quiz/nest/**`, `modules/progression/nest/**`, `nest/rate-limit.config.ts`, `nest/configure-app.ts` files (commit `d9744f8b`)
 - [x] Data source (static JSON vs Postgres/API) matches the backing service/repository code — quiz/progression are DB-backed via the shared Prisma singleton (`QuizRepository`/`ProgressionRepository` self-import Prisma, same as Express) + Gemini (`GeminiService` for AI-feedback) + the 5-strategy registry (shared `content`/strategy pool); the parity harness registers real users via Express `/auth/register` and module-mocks `GeminiService` (DB-gated via `checkDatabase`)
 - [x] All relative markdown links resolve (sibling story BRs 24-3/24-4/24-5/24-7/24-11/24-12 exist; the epic BR README exists; the IMP twin path resolves)
 - [x] Last Updated / Last Update date is current (same commit as the edit)

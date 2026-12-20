@@ -42,7 +42,7 @@ Contract-first: no service logic lands here.
 
 ## Status
 
-- Commits: 326ac477
+- Commits: c5d0f1c7
 - Not done / limitations: the iTalki and Preply URLs
   (`https://www.italki.com/en/teachers/chinese`, `https://preply.com/en/online/chinese-tutors`) are plain
   links; they returned HTTP 200 on 2026-12-19 (checked in 37-6); the owner confirms they are the intended pages.

@@ -47,7 +47,7 @@ Tone sandhi is one of the most challenging aspects of spoken Chinese for learner
 - **Status**: Implemented
 - **PR**: N/A (direct commit — no PR)
 - **Merge Date**: N/A
-- **Key Commit**: `6f351892`
+- **Key Commit**: `029eb9ea`
 
 ### Completed (Backend)
 

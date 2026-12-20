@@ -13,7 +13,7 @@ type: implementation
 > **Epic Implementation:** [README.md](README.md)
 > **Status:** Completed
 > **Last Update:** October 31, 2026
-> **Key Commit:** `19f41699` (feat(epic-26): story-26-2 completion slot and one position-locked CTA)
+> **Key Commit:** `3f4b581b` (feat(epic-26): story-26-2 completion slot and one position-locked CTA)
 
 ## Implementation Summary
 

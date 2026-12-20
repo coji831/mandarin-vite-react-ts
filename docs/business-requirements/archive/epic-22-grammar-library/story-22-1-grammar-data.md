@@ -43,4 +43,4 @@ This is the data-first story of the epic. It converts the platform's authoritati
 - **Status**: Complete
 - **PR**: TBD (pending)
 - **Merge Date**: N/A
-- **Key Commit**: `ddf9236f`
+- **Key Commit**: `c6856d71`

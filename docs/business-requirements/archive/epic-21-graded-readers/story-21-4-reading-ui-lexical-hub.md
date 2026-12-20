@@ -53,4 +53,4 @@ This story delivers the core learner-facing reading experience. It replaces the 
 - **Status**: Complete
 - **PR**: N/A (direct commit — no PR)
 - **Merge Date**: N/A
-- **Key Commit**: `23747f18`
+- **Key Commit**: `c6e2db1b`

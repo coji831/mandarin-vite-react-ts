@@ -96,4 +96,4 @@ Measured against the seeded Postgres database on branch `epic-28-hsk-dataset`:
 - **Status**: completed
 - **PR**: #70
 - **Merge Date**: 2026-12-14
-- **Key Commit**: `c54e8da5` — docs(story-28-5): prove Top 200 casual rank invariants
+- **Key Commit**: `210c2315` — docs(story-28-5): prove Top 200 casual rank invariants

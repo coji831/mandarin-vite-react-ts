@@ -13,7 +13,7 @@ type: implementation
 > **Epic Implementation:** [README.md](README.md)
 > **Status:** Completed
 > **Last Update:** October 31, 2026
-> **Key Commit:** `5b27ff9a` (feat(epic-26): story-26-4 dispatch map and the Q6/Q7 practice formats)
+> **Key Commit:** `939dd501` (feat(epic-26): story-26-4 dispatch map and the Q6/Q7 practice formats)
 
 ## Implementation Summary
 

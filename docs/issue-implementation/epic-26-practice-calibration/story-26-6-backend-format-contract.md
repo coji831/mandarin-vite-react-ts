@@ -13,7 +13,7 @@ type: implementation
 > **Epic Implementation:** [README.md](README.md)
 > **Status:** Completed
 > **Last Update:** October 31, 2026
-> **Key Commit:** `a7fa1ae1` (feat(epic-26): story-26-6 backend accepts the four Phase-B quiz formats)
+> **Key Commit:** `793d9d7a` (feat(epic-26): story-26-6 backend accepts the four Phase-B quiz formats)
 
 ## Implementation Summary
 

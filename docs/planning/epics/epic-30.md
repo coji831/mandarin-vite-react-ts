@@ -157,7 +157,7 @@ and 30.5 AC9 was refined to its verified M1-scope guarantee (the router is not g
 story AC must not bundle blocked work already owned by successor stories — move it to the owner
 story.
 
-**Phase 5 close-readiness (2026-12-15, branch `epic-30-goal-based-router`, HEAD `5e98b7cd`):**
+**Phase 5 close-readiness (2026-12-15, branch `epic-30-goal-based-router`, HEAD `a8a5152b`):**
 **NOT CLOSED.** Tier 2 gates green except two pre-existing reds — `check:load` (Gate 17: skill
 `quality-gates-tier-2` 8,440 B over its 6,700 B budget, recorded at Epic 29) and `design-audit` full
 (exit 1, 271 errors / 394 warnings / 665 findings, the pre-existing KF-006 baseline; zero goal-router

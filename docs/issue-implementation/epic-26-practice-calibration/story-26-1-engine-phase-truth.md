@@ -13,7 +13,7 @@ type: implementation
 > **Epic Implementation:** [README.md](README.md)
 > **Status:** Completed
 > **Last Update:** October 31, 2026
-> **Key Commit:** `b61158ff` (feat(epic-26): story-26-1 quiz engine tells the truth about phases)
+> **Key Commit:** `86e066c0` (feat(epic-26): story-26-1 quiz engine tells the truth about phases)
 
 ## Implementation Summary
 

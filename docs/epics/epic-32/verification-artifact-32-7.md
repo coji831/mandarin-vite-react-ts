@@ -8,7 +8,7 @@ type: implementation
 # Epic 32 — Verification Artifact (Story 32-7)
 
 **Scope:** this is the close record for Epic 32 (stories 32-1..32-7). All evidence below was measured
-2026-12-17 on branch `epic-32-activityevent-substrate` at HEAD `ee79af7d` (the pre-close gate run)
+2026-12-17 on branch `epic-32-activityevent-substrate` at HEAD `fd55a261` (the pre-close gate run)
 unless a row names another HEAD.
 
 ## Evidence by AC / story
@@ -95,7 +95,7 @@ the two pending migrations).
   timestamp fields on payloads"; `ReviewService.test.ts` — "emits a PII-free payload with no client
   timestamp anchor".
 
-## Tier 1 / Tier 2 gate results (measured 2026-12-17, HEAD `ee79af7d`)
+## Tier 1 / Tier 2 gate results (measured 2026-12-17, HEAD `fd55a261`)
 
 | Gate   | Command                                                                                      | Result                                                                                                                                                                                                                                                                                                                                                                 |
 | ------ | -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

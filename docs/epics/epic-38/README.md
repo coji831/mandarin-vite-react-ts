@@ -46,14 +46,14 @@ Reused, not owned: `HANDWRITING_SUPPRESSED`, `POST /v1/study/handwriting/rate`, 
 
 | #    | Story                                                                                    | Status    | Commit             |
 | ---- | ---------------------------------------------------------------------------------------- | --------- | ------------------ |
-| 38-1 | [Band contract](story-38-1-band-contract.md)                                             | completed | 0edbf466           |
-| 38-2 | [Fast casual queue composer](story-38-2-queue-composer.md)                               | completed | 874dc1c4           |
-| 38-3 | [Write-path suppression and quiz pool](story-38-3-write-path-suppression.md)             | completed | 4ef6189d           |
-| 38-4 | [Band test and track switch](story-38-4-band-test-track-switch.md)                       | completed | 2d6a50d3           |
-| 38-5 | [Fast casual preview provider](story-38-5-preview-provider.md)                           | completed | 07d50f80           |
-| 38-6 | [Audio-first queue shape and Top-200 audio check](story-38-6-audio-first-queue-shape.md) | completed | 0f9af11b           |
-| 38-7 | [Audio-first session UI](story-38-7-audio-first-session-ui.md)                           | completed | 0ebdcf2f           |
-| 38-8 | [Dashboard audio-first rail](story-38-8-dashboard-rail.md)                               | completed | bdf4a7ea, 400e2776 |
+| 38-1 | [Band contract](story-38-1-band-contract.md)                                             | completed | f4916c94           |
+| 38-2 | [Fast casual queue composer](story-38-2-queue-composer.md)                               | completed | c95fe062           |
+| 38-3 | [Write-path suppression and quiz pool](story-38-3-write-path-suppression.md)             | completed | 0847db55           |
+| 38-4 | [Band test and track switch](story-38-4-band-test-track-switch.md)                       | completed | 032864f1           |
+| 38-5 | [Fast casual preview provider](story-38-5-preview-provider.md)                           | completed | eeb30541           |
+| 38-6 | [Audio-first queue shape and Top-200 audio check](story-38-6-audio-first-queue-shape.md) | completed | ff4cc5d5           |
+| 38-7 | [Audio-first session UI](story-38-7-audio-first-session-ui.md)                           | completed | f15a4d24           |
+| 38-8 | [Dashboard audio-first rail](story-38-8-dashboard-rail.md)                               | completed | b82050c6, b22489ee |
 | 38-9 | [Close](story-38-9-close.md)                                                             | completed | this commit        |
 
 ## Acceptance criteria
@@ -86,7 +86,7 @@ Reused, not owned: `HANDWRITING_SUPPRESSED`, `POST /v1/study/handwriting/rate`, 
 
 ## Verification (at close)
 
-Measured 2026-12-19 on branch `epic-38-fast-casual-loop` at HEAD `400e2776` (plus the close edits). Raw output: `logs/gate6-test-full-20261219.log`, `logs/gate7-storybook-20261219.log`. No unknown red; no known-failures entry (`docs/guides/testing/known-failures.md`) was needed for a red result. KF-005 matched as expected: `check:doc-links` 127 current = 127 baseline, 0 new, 0 stale.
+Measured 2026-12-19 on branch `epic-38-fast-casual-loop` at HEAD `b22489ee` (plus the close edits). Raw output: `logs/gate6-test-full-20261219.log`, `logs/gate7-storybook-20261219.log`. No unknown red; no known-failures entry (`docs/guides/testing/known-failures.md`) was needed for a red result. KF-005 matched as expected: `check:doc-links` 127 current = 127 baseline, 0 new, 0 stale.
 
 | Gate | Command                                                                                                                                                | Result                                                                                                                                                                                                               |
 | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

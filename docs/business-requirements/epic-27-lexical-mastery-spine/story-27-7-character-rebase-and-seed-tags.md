@@ -111,4 +111,4 @@ data source_, and the seed must validate that claim without a network call — o
 - **Status**: Completed _(corrected 2026-12-15 from body `Planned` to match front-matter/README; scope-moved AC1/AC3/AC4 recorded above)_
 - **PR**: #69
 - **Merge Date**: 2026-12-14
-- **Key Commit**: 44431197 — feat(story-27-7): seed the three study tags from stated derivations
+- **Key Commit**: 94ab9e69 — feat(story-27-7): seed the three study tags from stated derivations

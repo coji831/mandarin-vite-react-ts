@@ -92,7 +92,7 @@ real-sample scope transferred.
 
 **Preserved history (2026-12-15, earlier on the same day):** "In Progress — M2 (30-6…30-8) remains
 blocked on Epics 35/38 and Story 29-6 (→ 29-3/29-5 → 34 → 31 → Q11). Phase 5 close-readiness
-(2026-12-15, HEAD `5e98b7cd`): NOT CLOSED — 30-6…30-8 blocked on Epics 35/38 preview providers and
+(2026-12-15, HEAD `a8a5152b`): NOT CLOSED — 30-6…30-8 blocked on Epics 35/38 preview providers and
 Story 29-6; Epic AC3 M2-gated and 30-6…30-8 unbuilt. Tier 2 gates green except two pre-existing
 reds (`check:load` Gate 17 and the `design-audit` full baseline 271/394/665, KF-006; zero
 goal-router findings)." The Phase 5 surface audit and gate table are recorded in the
@@ -255,14 +255,14 @@ M2 structure, plus a Slice 0 documentation story:
   recorded and approved 2026-12-15 with the recommended defaults.
 - **Slice 1 — M1 Router engine, commit path and wizard surface (landed 2026-12-15 — Q8 approved
   2026-12-15; green on Epic 27's substrate):** 30.1 (`completed` — decision matrix, shared constants
-  and types + exhaustive 36-row table test; `610cd825`), 30.2 (`completed` — storage migration,
-  shared type, OpenAPI; Q4 approved 2026-12-15, option A1; `7c769956`; migration applied to the
+  and types + exhaustive 36-row table test; `1a9bdfaa`), 30.2 (`completed` — storage migration,
+  shared type, OpenAPI; Q4 approved 2026-12-15, option A1; `ce904559`; migration applied to the
   Neon dev branch 2026-12-15, columns/rows verified), 30.3 (`completed` — goal-router backend API
-  through `LearnerTrackService.setTrack(..., "goal_router")`; `49989efd`, fix `ed7210bd`; opt-in DB
+  through `LearnerTrackService.setTrack(..., "goal_router")`; `71e521a2`, fix `2174e7f5`; opt-in DB
   integration test passed 4/4 on the Neon dev branch 2026-12-15), 30.4 (`completed` — guest and
-  session-boundary semantics; Q5 approved 2026-12-15, option (a); `e4a73209`, fix `b00fa4d5`; AC4
+  session-boundary semantics; Q5 approved 2026-12-15, option (a); `a64d0643`, fix `887e2d7c`; AC4
   DB evidence verified on the Neon dev branch 2026-12-15), 30.5 (`completed` — goal-router wizard
-  surface at `/learn/goal-router`; `1c384706`, fix `f5582d20`; design gate owner-approved
+  surface at `/learn/goal-router`; `06ce36f3`, fix `ea3c6f03`; design gate owner-approved
   2026-12-15; AC1–AC9 verified 2026-12-15 after the AC9 re-slice — the M2 preview real sample and
   `/learn/tone-gate` link are owned by 30.6 and 30.7).
 - **Slice 2 — M2 scope transferred 2026-12-15 (verification completed in Epic 30):** 30.6
@@ -428,22 +428,22 @@ only when verified against shipped code.
    architect's design brief, and the 12 premise corrections in `docs/planning/epics/epic-30.md`
    (Story 30.0). **Completed 2026-12-15.**
 2. M1 — decision matrix, shared constants and types + exhaustive 36-row table test (Story 30.1).
-   **Completed 2026-12-15 (`610cd825`) — shared constants 5 files / 42 tests passed; shared types
-   narrowed to closed unions in fix `ed7210bd` (2026-12-15).**
+   **Completed 2026-12-15 (`1a9bdfaa`) — shared constants 5 files / 42 tests passed; shared types
+   narrowed to closed unions in fix `2174e7f5` (2026-12-15).**
 3. M1 — storage migration, shared type and OpenAPI for the phase-gate payload + proposed goal-router
-   endpoints (Story 30.2). **Completed 2026-12-15 (`7c769956`) — schema, hand-written migration,
+   endpoints (Story 30.2). **Completed 2026-12-15 (`ce904559`) — schema, hand-written migration,
    OpenAPI `PhaseGate` schema and contract tests landed; migration applied to the Neon dev branch
    2026-12-15 (`prisma migrate deploy` exit 0, status up to date, columns nullable, 6/6 existing rows
    null).**
 4. M1 — goal-router backend API calling `LearnerTrackService.setTrack(userId, track, "goal_router")`
    as the sole writer (single transaction, history row, same-value no-op) (Story 30.3). **Completed
-   2026-12-15 (`49989efd`, fix `ed7210bd`) — module + `POST /v1/goal-router/decisions` landed; fix
+   2026-12-15 (`71e521a2`, fix `2174e7f5`) — module + `POST /v1/goal-router/decisions` landed; fix
    removed dead `GoalAnswerDto` and tightened `GoalProfile` / shared unions; shared-types tsc,
    backend typecheck/lint and backend unit 84 files / 861 tests passed; opt-in DB integration test
    passed 4/4 on the Neon dev branch 2026-12-15 (`RUN_DB_WRITE_TESTS=1`).**
 5. M1 — guest and session-boundary semantics: session-local guest choice + sign-in handoff; registered
-   read path via `GET /v1/progression/phase-gate` (Story 30.4). **Completed 2026-12-15 (`e4a73209`,
-   fix `b00fa4d5`) — storage/handoff/read-path tests pass (targeted 8 files / 53 tests; frontend 169
+   read path via `GET /v1/progression/phase-gate` (Story 30.4). **Completed 2026-12-15 (`a64d0643`,
+   fix `887e2d7c`) — storage/handoff/read-path tests pass (targeted 8 files / 53 tests; frontend 169
    files / 1274 tests); handoff gated on matching draft, key cleared after any successful server
    write, auth return path kept; AC4 DB evidence verified on the Neon dev branch 2026-12-15
    (`goal-router.test.ts` 4/4; `learner-track.test.ts` 1/1; `quiz-progression-parity.test.ts -t
@@ -452,7 +452,7 @@ only when verified against shipped code.
 6. M1 — goal-router wizard surface at `/learn/goal-router` (four steps, `Step N of 4`, "not sure"
    option, certification-gated syllabus field, confirm/commit; preview step wired to a provider seam
    with an honest `EmptyState`; page-inventory entry when the route lands) (Story 30.5). **Completed
-   2026-12-15 (`1c384706`, fix `f5582d20`) — wizard surface landed; barrel trimmed and hook
+   2026-12-15 (`06ce36f3`, fix `ea3c6f03`) — wizard surface landed; barrel trimmed and hook
    tests added; design gate owner-approved 2026-12-15; AC1–AC8 verified; AC9 re-sliced 2026-12-15
    to the verified M1-scope guarantee (no guard, no `/learn/tone-gate` link) and ticked — the M2
    preview real sample and post-gate link are owned by 30.6 and 30.7; browser capture pending
@@ -608,8 +608,8 @@ CLOSED" record is preserved above as history.
   Q11). Epic 30 is NOT CLOSED (AC3 M2-gated; 30-6…30-8 unbuilt)." The 12 owner decisions were approved
   2026-12-15 (owner: "approve with the recommendation"); the Phase 2 design gate was owner-approved
   2026-12-15. The M1 implementation review was REJECTED with 9 findings (1 HIGH, 2 MEDIUM, 6 LOW),
-  all resolved in the same-day fix commits `ed7210bd`, `b00fa4d5`, `f5582d20`, with docs fix
-  `f48affb7`; the M1 fix re-review returned **APPROVED** (9/9 prior findings PASS, 0 HIGH,
+  all resolved in the same-day fix commits `2174e7f5`, `887e2d7c`, `ea3c6f03`, with docs fix
+  `1af9dadc`; the M1 fix re-review returned **APPROVED** (9/9 prior findings PASS, 0 HIGH,
   0 MEDIUM, 2 new LOW — one doc wording fixed in the docs follow-up commit, one optional
   `GuestGoalChoice.syllabusPreference` typing note carried forward). See the
   [implementation README](../../issue-implementation/epic-30-goal-based-router/README.md)
@@ -627,11 +627,11 @@ CLOSED" record is preserved above as history.
   `check:module-boundaries` PASS; `check:registry-stories` PASS (39 shared components).
   **DB verification completed 2026-12-15 on the Neon dev branch** (see the DB verification record
   below). **Skipped honestly at M1:** `test-storybook` not run (shared component `GuestUpsell` changed in
-  `b00fa4d5` — optional `state` prop + registry description — while no shared story file changed);
+  `887e2d7c` — optional `state` prop + registry description — while no shared story file changed);
   design-gate post-implementation browser capture of `/learn/goal-router` remains pending for
-  Story 30.8. **Tier 2 (2026-12-15, HEAD `5e98b7cd`)** ran `test-storybook`: exit 0 — 40 files / 158
+  Story 30.8. **Tier 2 (2026-12-15, HEAD `a8a5152b`)** ran `test-storybook`: exit 0 — 40 files / 158
   tests.
-- **Phase 5 close-readiness record (2026-12-15, HEAD `5e98b7cd`).** Tier 2 gates green except
+- **Phase 5 close-readiness record (2026-12-15, HEAD `a8a5152b`).** Tier 2 gates green except
   `check:load` (Gate 17: skill `quality-gates-tier-2` 8,440 B over its 6,700 B budget — pre-existing,
   recorded Epic 29) and `design-audit` full (exit 1 — 271 errors / 394 warnings / 665 findings, the
   pre-existing KF-006 baseline; zero goal-router findings); Tier 2 evidence: `test:full` exit 0

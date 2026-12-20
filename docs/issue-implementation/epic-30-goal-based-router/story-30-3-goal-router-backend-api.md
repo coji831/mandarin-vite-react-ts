@@ -10,7 +10,7 @@ type: story
 > **BR Reference:** [`docs/business-requirements/epic-30-goal-based-router/story-30-3-goal-router-backend-api.md`](../../business-requirements/epic-30-goal-based-router/story-30-3-goal-router-backend-api.md)
 > **Last Updated:** December 15, 2026
 > **Status:** completed — goal-router module and `POST /v1/goal-router/decisions` landed
-> 2026-12-15 (`49989efd`); types tightened and dead export removed 2026-12-15 (`ed7210bd`);
+> 2026-12-15 (`71e521a2`); types tightened and dead export removed 2026-12-15 (`2174e7f5`);
 > shared-types tsc, backend typecheck/lint and backend full unit 84 files / 861 tests passed;
 > opt-in DB integration test passed 4/4 against the Neon dev branch 2026-12-15
 > (`RUN_DB_WRITE_TESTS=1`)
@@ -37,7 +37,7 @@ source `:45`; `goalProfile` requires source `'goal_router'` at `:54-55`);
 
 - `apps/backend/src/modules/goal-router/services/GoalRouterService.ts` — **NEW**: validate,
   recompute via shared `decideGoal`, narrow `syllabusPreference` via `toSyllabusPreferenceOrNull`
-  (fix `ed7210bd`), call
+  (fix `2174e7f5`), call
   `LearnerTrackService.setTrack(..., GOAL_ROUTER, goalProfile)`, map the response
 - `apps/backend/src/modules/goal-router/nest/goal-router-nest.controller.ts` — **NEW**:
   `@Controller("v1/goal-router")` + `@Post("decisions")` (`@HttpCode(200)`,
@@ -45,10 +45,10 @@ source `:45`; `goalProfile` requires source `'goal_router'` at `:54-55`);
 - `apps/backend/src/modules/goal-router/nest/goal-router.module.ts` — **NEW**: imports `GuardsModule`
   - `ProgressionModule`, provides `GoalRouterService` via `useFactory` + `@Inject(LearnerTrackService)`
 - `apps/backend/src/modules/goal-router/types/index.ts` — **NEW**: `GoalDecisionResponseDto`,
-  `GoalAnswersValidationError`; dead `GoalAnswerDto` removed in fix `ed7210bd`
+  `GoalAnswersValidationError`; dead `GoalAnswerDto` removed in fix `2174e7f5`
 - `apps/backend/src/modules/goal-router/index.ts` — **NEW**: barrel exports (`GoalRouterService`,
   `GoalAnswersValidationError`, `GoalDecisionResponseDto`; dead `GoalAnswerDto` removed in fix
-  `ed7210bd`)
+  `2174e7f5`)
 - `apps/backend/src/modules/progression/index.ts` — update: export `LearnerTrackService` and
   `GoalProfile` (`:24-25`)
 - `apps/backend/src/modules/progression/services/LearnerTrackService.ts` — update: optional
@@ -56,12 +56,12 @@ source `:45`; `goalProfile` requires source `'goal_router'` at `:54-55`);
   write
 - `apps/backend/src/modules/progression/repositories/LearnerTrackRepository.ts` — update: optional
   `GoalProfile` upserted in the same `prisma.$transaction`; a same-track re-run upserts goal fields
-  only and appends no history row; fix `ed7210bd` types `GoalProfile` fields with the shared union
+  only and appends no history row; fix `2174e7f5` types `GoalProfile` fields with the shared union
   types (`GoalObjective`, `GoalHorizon`, `HandwritingTolerance`, `GoalSyllabusPreference`)
-- `packages/shared-types/src/index.ts` — update (fix `ed7210bd`): closed
+- `packages/shared-types/src/index.ts` — update (fix `2174e7f5`): closed
   `GoalSyllabusPreference = "2025"` union applied to `GoalAnswers`, `GoalDecision` and `PhaseGate`
 - `apps/backend/src/modules/progression/services/__tests__/LearnerTrackService.test.ts` — update
-  (fix `ed7210bd`): typed `GoalProfile` fixtures
+  (fix `2174e7f5`): typed `GoalProfile` fixtures
 - `packages/shared-constants/src/index.js`, `index.d.ts` — update:
   `ROUTE_PATTERNS.goalRouterDecisions = "/v1/goal-router/decisions"`
 - `apps/backend/src/shared/docs/openapi.yaml` — update: `GoalRouterDecisionRequest` /
@@ -145,7 +145,7 @@ with `prisma migrate deploy` only, and
 `apps/backend/tests/integration/goal-router.test.ts` (gated on `RUN_DB_WRITE_TESTS=1`) was run
 there — 4/4 passed; synthetic rows were removed in `afterAll` (verified 0 leftover rows).
 
-**Problem (fix `ed7210bd`):** the goal profile and shared types carried loose `string` fields, the
+**Problem (fix `2174e7f5`):** the goal profile and shared types carried loose `string` fields, the
 backend goal-router types/barrel exported a dead `GoalAnswerDto`, and the `it.each` title
 hard-coded "everyday" while interpolating all three answers. **Solution:** added
 `GoalSyllabusPreference = "2025"` and narrowed `GoalAnswers` / `GoalDecision` / `PhaseGate` /
@@ -197,14 +197,14 @@ Verification (2026-12-15):
 
 ## Implementation Status
 
-- **Status**: completed — implementation landed 2026-12-15 (`49989efd`); types tightened and dead
-  export removed in fix `ed7210bd` (2026-12-15); unit/controller/module/HTTP and OpenAPI tests pass
+- **Status**: completed — implementation landed 2026-12-15 (`71e521a2`); types tightened and dead
+  export removed in fix `2174e7f5` (2026-12-15); unit/controller/module/HTTP and OpenAPI tests pass
   (backend 84 files / 861 tests); the opt-in DB integration test passed 4/4 against the Neon dev
   branch 2026-12-15 (`RUN_DB_WRITE_TESTS=1`; synthetic rows cleaned up).
 - **PR**: #72
 - **Merge Date**: 2026-12-15
-- **Key Commit**: 49989efd — `feat(story-30-3): add goal-router decisions API`
-  (fix: `ed7210bd` — `fix(story-30-3): tighten goal-router types and remove dead export`)
+- **Key Commit**: 71e521a2 — `feat(story-30-3): add goal-router decisions API`
+  (fix: `2174e7f5` — `fix(story-30-3): tighten goal-router types and remove dead export`)
 
 > **Note:** PR / Merge Date stay literal `TBD` until the epic ships as one PR; Key Commit is backfilled
 > from git history.

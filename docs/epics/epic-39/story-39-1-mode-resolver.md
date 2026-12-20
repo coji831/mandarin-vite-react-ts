@@ -34,7 +34,7 @@ The pivot is an input here, not a computation: the signal is a fixture of `false
 | Command                                                              | Result                                                                                                  |
 | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
 | `npx prettier --write` on the touched code, test and doc files       | pass (files unchanged or formatted)                                                                     |
-| `npm run format:check` (row 1)                                       | pass (after format commit `27d09c07`)                                                                   |
+| `npm run format:check` (row 1)                                       | pass (after format commit `ad365b69`)                                                                   |
 | `npm run lint` (row 2)                                               | pass, 0 errors (30 pre-existing warnings)                                                               |
 | `npm run lint:css --workspace=@mandarin/frontend` (row 3)            | pass                                                                                                    |
 | `npm run build` (row 4)                                              | pass                                                                                                    |

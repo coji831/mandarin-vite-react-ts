@@ -63,7 +63,7 @@ successor stories; move it to the owner story. The earlier dated record is kept 
       `learn_goal_router` (`paths.ts:32,56`), `LearnRoutes.tsx` `goal-router` route (`:54`) →
       `GoalRouterPage`, page-inventory entry (`/learn/goal-router`, `GoalRouterPage`, `wizard`/
       `focus`, `conforms`); `check:page-inventory` PASS (21 entries, 19 conforms, 2 existing
-      diverges); route test `LearnRoutes.goalRouter.test.tsx` passed. **Fix pass (`b00fa4d5`,
+      diverges); route test `LearnRoutes.goalRouter.test.tsx` passed. **Fix pass (`887e2d7c`,
       2026-12-15):** `GuestUpsell` forwards optional router `state` (registry description updated)
       and the goal-router register CTA passes `{ from: "/learn/goal-router" }`;
       `RegisterPage.test.tsx` covers the goal-router return path.
@@ -102,7 +102,7 @@ successor stories; move it to the owner story. The earlier dated record is kept 
       `submittingRef` double-submit guard + inline `Box variant="error"` (`role="alert"`) + retry;
       RTL tests cover 400/500 failure + retry, single POST, guest local error + retry, handoff
       failure/retry; server response renders the confirmation and moves focus to it. **Fix pass
-      (`b00fa4d5`, `f5582d20`, 2026-12-15):** edited answers suppress the handoff and commit as a
+      (`887e2d7c`, `ea3c6f03`, 2026-12-15):** edited answers suppress the handoff and commit as a
       normal registered write, clearing `pinyinpal.goalRouter.v1` after any successful server write;
       `useGoalRouter.test.tsx` and `useLoopPreviews.test.ts` added; wizard integration covers the
       register return path, immediate handoff offer and edited-draft commit; feature barrel trimmed
@@ -139,7 +139,7 @@ successor stories; move it to the owner story. The earlier dated record is kept 
 4. **Preview never commits.** Read-only GET only; only the confirm CTA writes.
 5. **Ownership:** Epic 30 owns the goal router at `/learn/goal-router`; Epic 29 owns the gate surface
    at `/learn/tone-gate` (linked, not guarded); Epics 35/38 own the loop preview content.
-6. **Handoff honesty (2026-12-15 fix `b00fa4d5`).** The authenticated handoff is offered only while
+6. **Handoff honesty (2026-12-15 fix `887e2d7c`).** The authenticated handoff is offered only while
    the draft matches the device-local guest choice; edited answers are a normal registered write;
    the device-local key is cleared after any successful server write; the register CTA returns to
    `/learn/goal-router` (`GuestUpsell` forwards optional router `state`).
@@ -162,7 +162,7 @@ successor stories; move it to the owner story. The earlier dated record is kept 
 ## Implementation Status
 
 - **Status**: completed — M1 wizard surface landed at `/learn/goal-router` 2026-12-15
-  (`1c384706`); handoff/return-path fixes and hook tests 2026-12-15 (`b00fa4d5`, `f5582d20`); design
+  (`06ce36f3`); handoff/return-path fixes and hook tests 2026-12-15 (`887e2d7c`, `ea3c6f03`); design
   gate owner-approved 2026-12-15; AC1–AC8 verified by code/tests (targeted 8 files / 53 tests;
   frontend full suite 169 files / 1274 tests passed; page-inventory/registry-stories/design checks
   pass). **Prior dated record (2026-12-15, before the re-slice):** "AC9 (M2 preview content + gate
@@ -177,6 +177,6 @@ successor stories; move it to the owner story. The earlier dated record is kept 
   branch 2026-12-15
 - **PR**: #72
 - **Merge Date**: 2026-12-15
-- **Key Commit**: 1c384706 — `feat(story-30-5): add goal-router wizard surface`
-  (fixes: `b00fa4d5` — `fix(story-30-4): gate handoff on draft and keep auth return path`;
-  `f5582d20` — `fix(story-30-5): trim goal-router barrel and cover fixes with tests`)
+- **Key Commit**: 06ce36f3 — `feat(story-30-5): add goal-router wizard surface`
+  (fixes: `887e2d7c` — `fix(story-30-4): gate handoff on draft and keep auth return path`;
+  `ea3c6f03` — `fix(story-30-5): trim goal-router barrel and cover fixes with tests`)

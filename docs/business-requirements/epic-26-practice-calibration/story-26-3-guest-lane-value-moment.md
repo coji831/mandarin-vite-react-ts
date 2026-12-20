@@ -47,7 +47,7 @@ nothing was saved server-side.
       computed from the local threshold. _Verified: `usesLocalScore`, `totalQuestions`, `correct`,
       `localPassed` and `passed` in `QuizResults.tsx`; `QuizResults.test.tsx` "renders a guest's local
       score after a real completeAttempt, never the stub's 0/0". **Attribution note:** the display rule
-      itself shipped inside the 26-2 results rebuild (`19f41699`) — this story pinned it with tests, changed
+      itself shipped inside the 26-2 results rebuild (`3f4b581b`) — this story pinned it with tests, changed
       the guest copy and added the guest page stories, because the rule cannot be separated from the region
       that 26-2 rebuilt._
 - [x] For a guest, the register CTA is the slot's single primary and "Back to Practices" is the ghost.
@@ -98,6 +98,6 @@ Practices" : null`; `QuizResults.test.tsx` "gives the guest exactly one primary 
 - **Status**: Completed
 - **PR**: not yet opened (epic branch `epic-26-practice-calibration` unmerged)
 - **Merge Date**: pending
-- **Key Commit**: `972b12ac` (feat(epic-26): story-26-3 guest lane scores locally at the value moment) —
-  tests, guest copy and page stories; the display rule itself is `19f41699` (26-2), recorded in the
+- **Key Commit**: `45027315` (feat(epic-26): story-26-3 guest lane scores locally at the value moment) —
+  tests, guest copy and page stories; the display rule itself is `3f4b581b` (26-2), recorded in the
   [implementation](../../issue-implementation/epic-26-practice-calibration/story-26-3-guest-lane-value-moment.md)

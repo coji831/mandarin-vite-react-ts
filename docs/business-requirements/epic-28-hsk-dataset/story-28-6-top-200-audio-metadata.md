@@ -113,4 +113,4 @@ Measured against the seeded Postgres database on branch `epic-28-hsk-dataset`:
 - **Status**: completed
 - **PR**: #70
 - **Merge Date**: 2026-12-14
-- **Key Commit**: `c3a1f727` — docs(story-28-6): record Top 200 resolved TTS audio reference
+- **Key Commit**: `7a779ce8` — docs(story-28-6): record Top 200 resolved TTS audio reference

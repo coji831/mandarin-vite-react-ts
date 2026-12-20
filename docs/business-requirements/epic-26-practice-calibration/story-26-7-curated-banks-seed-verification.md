@@ -90,4 +90,4 @@ that rots the moment someone edits the JSON.
 - **Status**: Completed
 - **PR**: not yet opened (epic branch `epic-26-practice-calibration` unmerged)
 - **Merge Date**: pending
-- **Key Commit**: `a83dda28` (feat(epic-26): story-26-7 curated quiz banks with seed verification)
+- **Key Commit**: `604562da` (feat(epic-26): story-26-7 curated quiz banks with seed verification)

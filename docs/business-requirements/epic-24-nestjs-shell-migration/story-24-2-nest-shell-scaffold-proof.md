@@ -45,5 +45,5 @@ This is the executable first story of Epic 24 (D7 shell-swap). It de-risks the e
 - **Status**: Completed
 - **PR**: TBD
 - **Merge Date**: TBD
-- **Commit hash**: `2dd55c0e`
+- **Commit hash**: `afd15444`
 - **Implementation note:** NestJS 11 dev-only shell booted on the Express adapter via `src/nest/main.ts` + `src/nest/app.module.ts` + the shared `configure-app.ts` boot shape; four reference modules (`words`, `phonetic-clusters`, `grammar`, `chengyu`) ported under `modules/<name>/nest/` with `useFactory` + `@Inject` reusing the existing services/repos unchanged; 23-assertion route-parity harness green under `vitest.integration.config.ts`; Express production path untouched (`dist/app/index.js` still emitted). All 8 ACs verified against the shipped code — commit hash deferred to epic close.

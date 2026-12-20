@@ -326,21 +326,21 @@ only when verified against shipped code.
 ## Implementation Plan
 
 1. Slice 0 — land this BR pack, the mirrored implementation docs, the design spec and the BM-3 doc test
-   (Story 29.0). **Completed 2026-12-14** (`11877874`).
+   (Story 29.0). **Completed 2026-12-14** (`7405e67d`).
 2. Wait for Epic 34 (quota counters / `AICallLog`) → Epic 31 (tone-pair scorer) → Q11 validation pass to
    be green for 29-3/29-5. **Owner proceed decision 2026-12-14** authorised the non-scorer stories
    29-0/29-1/29-2/29-4 now; the gate still stands for 29-3/29-5.
-3. M1 — 20-item minimal-pair dataset (29.1). **Landed 2026-12-14** (`b08577f4`, fix `684b9b8a`) —
+3. M1 — 20-item minimal-pair dataset (29.1). **Landed 2026-12-14** (`e0dbf4ee`, fix `9900ab37`) —
    status `completed` (seeded-table count 20 and seed idempotency DB-verified on the Neon dev branch
    2026-12-14).
 4. M1 — `toneGatePassed` / `toneGatePassedAt` migration + `GATE_THRESHOLDS` tone-gate constant + shared
-   `PhaseGate` type alignment (29.2). **Landed 2026-12-14** (`a5d1cbcf`) — status `completed`
+   `PhaseGate` type alignment (29.2). **Landed 2026-12-14** (`5ffeefe6`) — status `completed`
    (migration applied and existing-row defaults verified on the Neon dev branch 2026-12-14).
 5. M1 — scoring orchestrator over 31's tone-pair seam, no fallback scoring path, guidance names failing
    pairs (29.3). **Planned — blocked on 34 → 31 → Q11.**
 6. M1 — `RequireToneGateGuard` + `TONE_GATE_REQUIRED` error contract + guest signed gate token; contract
-   for Epics 35/38 to apply the guard to study queues only (29.4). **Landed 2026-12-14** (`b771b3b4`,
-   fix `5d84b4a8`) — status `completed` for its delivered scope (re-sliced 2026-12-15: queue-half
+   for Epics 35/38 to apply the guard to study queues only (29.4). **Landed 2026-12-14** (`73fa8636`,
+   fix `f75e0106`) — status `completed` for its delivered scope (re-sliced 2026-12-15: queue-half
    route-matrix moved to Epics 35/38; issuance-on-pass moved to Story 29-3, still blocked on 34 → 31 → Q11).
 7. M1 — guest attempt budget: ≤3 scored attempts inside 3+3; 4th attempt → self-check fallback (29.5).
    **Planned — blocked on 34 → 31 → Q11.**
