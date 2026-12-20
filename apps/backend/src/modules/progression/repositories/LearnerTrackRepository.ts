@@ -15,7 +15,7 @@ import type {
   GoalSyllabusPreference,
   HandwritingTolerance,
 } from "@mandarin/shared-types";
-import type { LearnerTrackHistory } from "@prisma/client";
+import type { LearnerTrackHistory, Prisma } from "@prisma/client";
 
 export interface TrackChangeResult {
   changed: boolean;
@@ -67,44 +67,60 @@ export class LearnerTrackRepository {
     track: string,
     source: string,
     goalProfile?: GoalProfile,
+    client?: Prisma.TransactionClient,
   ): Promise<TrackChangeResult> {
-    return prisma.$transaction(async (tx) => {
-      const gate = await tx.phaseGate.findUnique({
-        where: { userId },
-        select: { track: true },
-      });
-      const previousTrack = gate?.track ?? null;
-      const goalFields = goalProfile
-        ? {
-            weeklyStudyHours: goalProfile.weeklyStudyHours,
-            syllabusPreference: goalProfile.syllabusPreference,
-            goalObjective: goalProfile.goalObjective,
-            goalHorizon: goalProfile.goalHorizon,
-            handwritingTolerance: goalProfile.handwritingTolerance,
-          }
-        : {};
+    if (client) return writeTrack(client, userId, track, source, goalProfile);
+    return prisma.$transaction((tx) => writeTrack(tx, userId, track, source, goalProfile));
+  }
+}
 
-      if (previousTrack === track) {
-        if (goalProfile) {
-          await tx.phaseGate.upsert({
-            where: { userId },
-            update: goalFields,
-            create: { userId, track, ...goalFields },
-          });
-        }
-        return { changed: false, track, previousTrack };
+/**
+ * The track write itself. Runs inside the caller's transaction: either the one opened by
+ * `setTrack`, or a caller-owned client (Epic 41 bridge confirm) so the track, its history row and
+ * the bridge rows commit together. Module-level so the repository's public surface stays
+ * `setTrack` as the only write path.
+ */
+async function writeTrack(
+  tx: Prisma.TransactionClient,
+  userId: string,
+  track: string,
+  source: string,
+  goalProfile?: GoalProfile,
+): Promise<TrackChangeResult> {
+  const gate = await tx.phaseGate.findUnique({
+    where: { userId },
+    select: { track: true },
+  });
+  const previousTrack = gate?.track ?? null;
+  const goalFields = goalProfile
+    ? {
+        weeklyStudyHours: goalProfile.weeklyStudyHours,
+        syllabusPreference: goalProfile.syllabusPreference,
+        goalObjective: goalProfile.goalObjective,
+        goalHorizon: goalProfile.goalHorizon,
+        handwritingTolerance: goalProfile.handwritingTolerance,
       }
+    : {};
 
+  if (previousTrack === track) {
+    if (goalProfile) {
       await tx.phaseGate.upsert({
         where: { userId },
-        update: { track, ...goalFields },
+        update: goalFields,
         create: { userId, track, ...goalFields },
       });
-      await tx.learnerTrackHistory.create({
-        data: { userId, track, previousTrack, source },
-      });
-
-      return { changed: true, track, previousTrack };
-    });
+    }
+    return { changed: false, track, previousTrack };
   }
+
+  await tx.phaseGate.upsert({
+    where: { userId },
+    update: { track, ...goalFields },
+    create: { userId, track, ...goalFields },
+  });
+  await tx.learnerTrackHistory.create({
+    data: { userId, track, previousTrack, source },
+  });
+
+  return { changed: true, track, previousTrack };
 }

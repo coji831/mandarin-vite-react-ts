@@ -235,6 +235,15 @@ const OPTIONAL_AUTH_ROUTES: OptionalAuthRouteRow[] = [
       "ReadersService.lookupWord → ReadersRepository.findWordByGlyph (word table, no identity predicate); the `userId` guard skips LearnerTrackService.getTrack",
   },
   {
+    verb: "POST",
+    path: "/v1/bridge/confirm",
+    handler: "src/modules/bridge/nest/bridge-nest.controller.ts#confirm",
+    guestBehaviour:
+      "`{ transition: null, replayed: false }` (200) with no write and no service call when `req.userId === undefined`; a missing or invalid `Idempotency-Key` is 400 before the guest check",
+    reaches:
+      "guest: none (the controller returns before BridgeConfirmService). Signed-in: BridgeConfirmService.confirm → BridgeRepository.findTransition (replay) → on first confirm, BridgeRepository.listLearnerRows (srsCardState, the caller's rows only) + loadCatalog, then one transaction: LearnerTrackService.setTrack (bridge) + PathTransitionEvent + BridgeQueueItem writes (Epic 41 / 41-4)",
+  },
+  {
     verb: "GET",
     path: "/v1/readers/recommendations",
     handler: "src/modules/readers/nest/readers-nest.controller.ts#getRecommendations",
@@ -1340,6 +1349,7 @@ describe("OptionalAuthGuard coverage inventory (Story 25-1)", () => {
       .map(relativeToBackend);
 
     expect(srsFiles).toEqual([
+      "src/modules/bridge/repositories/BridgeRepository.ts",
       "src/modules/pivot/repositories/PivotRepository.ts",
       "src/modules/readers/repositories/ReadersRepository.ts",
       "src/modules/review/repositories/ReviewRepository.ts",
@@ -1358,6 +1368,17 @@ describe("OptionalAuthGuard coverage inventory (Story 25-1)", () => {
     );
     expect(guestGuard).toBeGreaterThan(-1);
     expect(masteryRead).toBeGreaterThan(guestGuard);
+
+    // The bridge SRS read (Epic 41 / 41-4, `POST /v1/bridge/confirm`) is reached only after the
+    // controller's guest short-circuit, so a guest never reaches BridgeConfirmService.
+    const bridgeControllerSource = fs.readFileSync(
+      path.join(MODULES_ROOT, "bridge", "nest", "bridge-nest.controller.ts"),
+      "utf-8",
+    );
+    const bridgeGuestGuard = bridgeControllerSource.indexOf("if (userId === undefined)");
+    const bridgeServiceCall = bridgeControllerSource.indexOf("this.confirmService.confirm(");
+    expect(bridgeGuestGuard).toBeGreaterThan(-1);
+    expect(bridgeServiceCall).toBeGreaterThan(bridgeGuestGuard);
 
     // The pivot SRS read (optional-auth progression pivot-status route) is wired through
     // the pivot repository port, which PivotStatusService.getStatus reaches only after its

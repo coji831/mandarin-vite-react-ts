@@ -18,7 +18,7 @@ import {
   type GoalProfile,
   type TrackChangeResult,
 } from "../repositories/LearnerTrackRepository.js";
-import type { LearnerTrackHistory } from "@prisma/client";
+import type { LearnerTrackHistory, Prisma } from "@prisma/client";
 
 export class LearnerTrackService {
   constructor(private readonly repository: LearnerTrackRepository = new LearnerTrackRepository()) {}
@@ -44,6 +44,7 @@ export class LearnerTrackService {
     track: string,
     source: string = TRACK_SOURCES.MANUAL,
     goalProfile?: GoalProfile,
+    client?: Prisma.TransactionClient,
   ): Promise<TrackChangeResult> {
     if (!isLearningTrack(track)) {
       throw new Error(`track must be one of '${LEARNING_TRACK_VALUES.join("', '")}'`);
@@ -55,6 +56,9 @@ export class LearnerTrackService {
       throw new Error("goalProfile requires source 'goal_router'");
     }
 
+    if (client !== undefined) {
+      return this.repository.setTrack(userId, track, source, goalProfile, client);
+    }
     if (goalProfile !== undefined) {
       return this.repository.setTrack(userId, track, source, goalProfile);
     }
