@@ -34,4 +34,4 @@ The Character Detail Hub is the central reference point for character informatio
 - **Status**: ✅ Completed
 - **PR**: TBD
 - **Merge Date**: TBD
-- **Key Commit**: 0cb2879
+- **Key Commit**: a21ea3c

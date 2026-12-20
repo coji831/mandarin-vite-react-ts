@@ -40,5 +40,5 @@ A compact examples panel increases scanability, helps beginners compare usage co
 - **Status**: Completed
 - **PR**:
 - **Merge Date**: 2026-04-09
-- **Key Commit**: dbae07c
+- **Key Commit**: e5c3a51
 - **Last Update**: 2026-04-09

@@ -41,16 +41,16 @@ Refactoring to clean architecture separates business logic from framework code, 
 - **PR**: N/A (direct commits to epic-13-production-backend-architecture branch)
 - **Merge Date**: N/A
 - **Key Commits**:
-  - `aa19cbb` - Phase 0: Prerequisites & Setup (GCS migration, shared packages)
-  - `0d849bc` - Phase 1: Folder Structure Setup
-  - `65df6bf` - Phase 2: Extract Repository Layer
-  - `d58e1c9` - Phase 3a: Cache/External/Conversation services refactor
-  - `12f0a8c` - Phase 3b: AuthService refactor + VocabularyService/CsvParser
-  - `f54ca60` - Phase 5a: Convert controllers to class-based DI pattern
+  - `4189790` - Phase 0: Prerequisites & Setup (GCS migration, shared packages)
+  - `c628bdb` - Phase 1: Folder Structure Setup
+  - `0345a64` - Phase 2: Extract Repository Layer
+  - `6a24d33` - Phase 3a: Cache/External/Conversation services refactor
+  - `48a3653` - Phase 3b: AuthService refactor + VocabularyService/CsvParser
+  - `496ac9f` - Phase 5a: Convert controllers to class-based DI pattern
   - `865e9af` - Phase 5b: Wire routes with DI + cleanup legacy files
   - (Phase 4 commit) - Vocabulary routes + import fixes
-  - `4f5c53c` - Phase 6: OpenAPI 3.1 documentation
-  - `e451c0e` - Phase 8: Documentation updates (.NET migration guide, README)
+  - `0a3f361` - Phase 6: OpenAPI 3.1 documentation
+  - `947e124` - Phase 8: Documentation updates (.NET migration guide, README)
   - Testing Audit Completion - Full unit test suite for core layers (146 tests passing)
 
 **Implementation Date**: 2026-01-23

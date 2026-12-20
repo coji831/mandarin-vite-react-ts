@@ -4,7 +4,7 @@
 
 Partially implemented feature extensions for the quiz system. Addresses note.md items: 10, 11, 13, 14, 15, 19, 23, 26, 27.
 
-**Verified Implemented (from commits 83145ef–d4d3ae9):**
+**Verified Implemented (from commits a08b3a8–f0ca8cc):**
 
 - `apps/frontend/src/features/quiz/utils/pinyinConverter.ts` — tone number → tone mark conversion (`convertToneMarks`, `removeToneMarks`)
 - `apps/frontend/src/features/quiz/components/inputs/PinyinToneInput.tsx` — real-time pinyin conversion with live preview tooltip (wraps common `Input`)

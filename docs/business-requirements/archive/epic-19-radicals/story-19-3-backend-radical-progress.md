@@ -45,4 +45,4 @@ RadicalProgress is the backend foundation for the entire radicals feature. Witho
 - **Status**: Completed
 - **PR**: TBD
 - **Merge Date**: TBD
-- **Key Commit**: `e40ca8c`
+- **Key Commit**: `a1f9f59`

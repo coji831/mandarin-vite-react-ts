@@ -365,7 +365,7 @@ Based on integration tests + load test config:
 
 ### Full Rollback (< 30 minutes)
 
-1. Revert commits: `git revert b7e950c 82ab568 853b774 bcae1d0 3cfbaed bb70a7f`
+1. Revert commits: `git revert b7e950c 82ab568 853b774 bcae1d0 e908d4f 68de6a0`
 2. Remove dependencies: `npm uninstall ioredis ioredis-mock testcontainers --workspace=@mandarin/backend`
 3. Delete cache service directory: `rm -rf apps/backend/src/services/cache`
 4. Update controllers to use `ttsService` and `conversationService` directly (remove `CachedTTSService`, `CachedConversationService`)
@@ -391,8 +391,8 @@ Based on integration tests + load test config:
 
 ## Implementation Timeline
 
-- **Phase 1**: Infrastructure setup (bb70a7f) - Dependencies, environment variables, README
-- **Phase 2**: Cache abstractions (3cfbaed) - RedisClient, RedisCacheService, NoOpCacheService, factory, 22 unit tests
+- **Phase 1**: Infrastructure setup (68de6a0) - Dependencies, environment variables, README
+- **Phase 2**: Cache abstractions (e908d4f) - RedisClient, RedisCacheService, NoOpCacheService, factory, 22 unit tests
 - **Phase 3**: Domain services (bcae1d0) - CachedTTSService, CachedConversationService, 12 unit tests
 - **Phase 4**: Server integration (853b774) - Initialization, shutdown handlers, metrics middleware, health endpoint, controllers
 - **Phase 5**: Testing (82ab568) - 11 integration tests, Artillery load test config, LOAD_TEST_README.md

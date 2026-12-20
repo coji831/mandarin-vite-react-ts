@@ -48,7 +48,7 @@ The Character Detail Hub is the central information access pattern for the entir
 - **Status**: Completed
 - **PR**: TBD
 - **Merge Date**: June 19, 2026
-- **Key Commit**: `b79c105`
+- **Key Commit**: `5d20f61`
 
 ## Implementation Notes
 
