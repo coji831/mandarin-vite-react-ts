@@ -2,7 +2,7 @@
  * @file constants/index.ts
  * @description Copy and tier labels for the carryover summary (Epic 41 / Story 41-7).
  */
-import type { BridgeTier } from "../types";
+import type { BridgeTier, BridgeUnlockStatus } from "../types";
 
 export const CARRYOVER_HEADING = "What carried over";
 
@@ -112,3 +112,36 @@ export const TRANSITION_LOADING_LABEL = "Loading your carried-over progress";
 export const RESIDUAL_EMPTY_TITLE = "Nothing left to learn in these tiers";
 
 export const RESIDUAL_EMPTY_DESCRIPTION = "Every tier is clear for this switch.";
+
+export const QUEUE_HEADING = "Your gap queue";
+
+export const QUEUE_SECTION_LABEL = "Gap queue";
+
+export const QUEUE_LOADING_LABEL = "Loading your gap queue";
+
+export const QUEUE_ERROR_TITLE = "Your gap queue could not be loaded";
+
+/** Stated when the queue read fails; the learner can retry from the Alert. */
+export const QUEUE_ERROR_REASON =
+  "We could not load your gap queue. Try again when the connection is back.";
+
+export const QUEUE_RETRY_LABEL = "Try loading again";
+
+export const QUEUE_EMPTY_TITLE = "Your gap queue is empty";
+
+export const QUEUE_EMPTY_DESCRIPTION = "No bridge items are waiting for this switch.";
+
+export const QUEUE_COMPLETE_ACTION_LABEL = "Mark complete";
+
+/** Row text when the server refuses completion with 409 `BRIDGE_TIER_LOCKED`. */
+export const QUEUE_LOCKED_ROW_TEXT =
+  "Locked: this item opens after your Tier 1 recognition passes.";
+
+export const QUEUE_COMPLETE_FAILED_TEXT = "We could not mark this item complete. Try again.";
+
+/** Unlock status labels, shown as text on every row. */
+export const UNLOCK_STATUS_LABELS: Readonly<Record<BridgeUnlockStatus, string>> = {
+  active: "Ready",
+  locked_pending_recognition: "Locked",
+  completed: "Completed",
+};

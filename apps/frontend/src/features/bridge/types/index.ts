@@ -66,3 +66,51 @@ export type TransitionStep = 1 | 2 | 3 | 4;
  * - `confirmed`: the transition exists (created or replayed).
  */
 export type ConfirmStatus = "idle" | "submitting" | "pending" | "confirmed";
+
+/** Unlock status of a gap-queue row (`BridgeQueueItem.unlock_status`). */
+export type BridgeUnlockStatus = "active" | "locked_pending_recognition" | "completed";
+
+/** One gap-queue row, as returned by `GET /v1/bridge/queue` (`BridgeQueueItemView`). */
+export interface BridgeQueueItem {
+  bridgeItemId: string;
+  tier: BridgeTier;
+  unlockStatus: BridgeUnlockStatus;
+  languageItemId: string | null;
+  grammarPatternId: string | null;
+  scheduledDayOffset: number;
+}
+
+/** The learner's queue: the rows of their latest transition and that transition's daily cap. */
+export interface BridgeQueue {
+  items: BridgeQueueItem[];
+  dailyBridgeCap: number;
+}
+
+/** Response body of `GET /v1/bridge/queue`. `queue: null` is a guest (no read). */
+export interface BridgeQueueResponse {
+  queue: BridgeQueue | null;
+}
+
+/** Response body of `POST /v1/bridge/items/:bridge_item_id/complete`. `item: null` is a guest. */
+export interface BridgeItemCompleteResponse {
+  item: BridgeQueueItem | null;
+}
+
+/**
+ * Queue load state.
+ * - `loading`: request in flight (Skeleton at final dimensions).
+ * - `ready`: queue loaded; an empty queue renders the Empty state.
+ * - `guest`: no read; the surface renders nothing.
+ * - `error`: the queue could not be read; an Alert states the reason and offers a retry.
+ */
+export type BridgeQueueStatus = "loading" | "ready" | "guest" | "error";
+
+/**
+ * Per-row complete request state.
+ * - `idle`: not yet sent.
+ * - `submitting`: POST in flight.
+ * - `completed`: the server marked the row completed.
+ * - `locked`: the server answered 409 `BRIDGE_TIER_LOCKED`; the row shows its locked state as text.
+ * - `failed`: any other failure; the learner retries manually.
+ */
+export type RowCompleteStatus = "idle" | "submitting" | "completed" | "locked" | "failed";
