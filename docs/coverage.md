@@ -12,7 +12,7 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 | Area | Documented | Partial | Undocumented | Active | Total |
 | --- | --- | --- | --- | --- | --- |
 | A1 Frontend Features | 4 | 5 | 15 | 24 | 24 |
-| A2 Frontend Pages | 24 | 0 | 0 | 24 | 26 |
+| A2 Frontend Pages | 25 | 0 | 0 | 25 | 27 |
 | A3 Frontend Shared | 0 | 1 | 11 | 12 | 12 |
 | A4 Backend Modules | 20 | 3 | 4 | 27 | 27 |
 | A5 Backend Shared / Infra | 8 | 0 | 0 | 8 | 8 |
@@ -56,7 +56,7 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 
 <a id="a2"></a>
 
-## A2 — Frontend Pages (26)  ·  score 24/24 documented · 0 partial · 0 undocumented
+## A2 — Frontend Pages (27)  ·  score 25/25 documented · 0 partial · 0 undocumented
 
 | Unit | Code | Doc | Status | Debt | Gate |
 | --- | --- | --- | --- | --- | --- |
@@ -80,6 +80,7 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 | /learn/goal-router | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
 | /learn/bridge/transition | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
 | /learn/tone-gate | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
+| /learn/assistant | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
 | /learn/speaking | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
 | /learn/speaking-prompt | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
 | /learn/writing-practice | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |

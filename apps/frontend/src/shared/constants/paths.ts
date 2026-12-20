@@ -45,6 +45,8 @@ const learn_readers = learn_page + "/readers";
 const learn_chengyu = learn_page + "/chengyu";
 // Path-switch transition wizard (Epic 41 Story 41-8): Fast Casual to Standard HSK.
 const learn_bridge_transition = learn_page + "/bridge/transition";
+// Assistant conversation panel — text SSE chat (Epic 43 Story 43-08; detail archetype, Focus).
+const learn_assistant = learn_page + "/assistant";
 
 // Practice routes (wireframe Section 1.3)
 const practices_page = "/practices";
@@ -74,6 +76,7 @@ export {
   learn_readers,
   learn_chengyu,
   learn_bridge_transition,
+  learn_assistant,
   practices_page,
   practices_review,
   practices_quiz,

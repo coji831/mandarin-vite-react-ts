@@ -180,7 +180,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | Purpose | Status | Link |
 | --- | --- | --- |
 | Shared-component registry — the machine-checked catalog | green | [.github/component-registry.json](../.github/component-registry.json) |
-| Page route→archetype→story consistency ledger — 24/24 conform · 0/24 diverges (2 doc-only) | diverges | [.github/page-inventory.json](../.github/page-inventory.json) |
+| Page route→archetype→story consistency ledger — 25/25 conform · 0/25 diverges (2 doc-only) | diverges | [.github/page-inventory.json](../.github/page-inventory.json) |
 
 </details>
 
@@ -478,7 +478,7 @@ Full-system documentation coverage per area. Detail + doc-debt queue live in the
 | Area | Documented | Partial | Undocumented | Active | Deep-link |
 | --- | --- | --- | --- | --- | --- |
 | A1 Frontend Features | 4 | 5 | 15 | 24 | [coverage.md](coverage.md#a1) |
-| A2 Frontend Pages | 24 | 0 | 0 | 24 | [coverage.md](coverage.md#a2) |
+| A2 Frontend Pages | 25 | 0 | 0 | 25 | [coverage.md](coverage.md#a2) |
 | A3 Frontend Shared | 0 | 1 | 11 | 12 | [coverage.md](coverage.md#a3) |
 | A4 Backend Modules | 20 | 3 | 4 | 27 | [coverage.md](coverage.md#a4) |
 | A5 Backend Shared / Infra | 8 | 0 | 0 | 8 | [coverage.md](coverage.md#a5) |

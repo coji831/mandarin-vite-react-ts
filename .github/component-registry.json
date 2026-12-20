@@ -460,6 +460,38 @@
         "storyFile": "apps/frontend/src/features/readers/components/PivotPreviewPanel.stories.tsx",
         "states": ["default", "loading", "error", "edge"]
       }
+    },
+    "ChatTranscript": {
+      "description": "Local transcript log (Epic 43 / 43-08). role=log with aria-live off; aria-busy while a turn streams; focusable scroll region. Spine gap stand-in: swap for spine transcript once shipped. States: default, loading, empty, error.",
+      "importPath": "features/assistant/components",
+      "storybook": {
+        "storyFile": "apps/frontend/src/features/assistant/components/ChatTranscript.stories.tsx",
+        "states": ["default", "loading", "empty", "error"]
+      }
+    },
+    "TurnBubble": {
+      "description": "Local turn bubble for user and assistant turns (Epic 43 / 43-08). Streaming shows the caret; a failed reply is stated in text. Spine gap stand-in. States: default, streaming, error.",
+      "importPath": "features/assistant/components",
+      "storybook": {
+        "storyFile": "apps/frontend/src/features/assistant/components/TurnBubble.stories.tsx",
+        "states": ["default", "loading", "error"]
+      }
+    },
+    "StreamingCaret": {
+      "description": "Local streaming caret (Epic 43 / 43-08). Decorative; static under prefers-reduced-motion. Spine gap stand-in. States: default, reduced motion.",
+      "importPath": "features/assistant/components",
+      "storybook": {
+        "storyFile": "apps/frontend/src/features/assistant/components/StreamingCaret.stories.tsx",
+        "states": ["default", "edge"]
+      }
+    },
+    "StreamingLiveRegion": {
+      "description": "Local polite live region for the completed assistant reply (Epic 43 / 43-08). Text is set once on done, never per token. Spine gap stand-in. States: streaming (empty), done.",
+      "importPath": "features/assistant/components",
+      "storybook": {
+        "storyFile": "apps/frontend/src/features/assistant/components/StreamingLiveRegion.stories.tsx",
+        "states": ["default", "edge"]
+      }
     }
   },
   "rules": [
