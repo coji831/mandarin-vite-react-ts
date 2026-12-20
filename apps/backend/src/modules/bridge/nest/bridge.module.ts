@@ -9,6 +9,7 @@
 import { Module } from "@nestjs/common";
 import { BridgeNestController } from "./bridge-nest.controller.js";
 import { BridgeConfirmService } from "../services/BridgeConfirmService.js";
+import { BridgeItemCompleteService } from "../services/BridgeItemCompleteService.js";
 import { BridgeRepository } from "../repositories/BridgeRepository.js";
 import { GuardsModule } from "../../../nest/guards/guards.module.js";
 import { LearnerTrackService } from "../../progression/index.js";
@@ -28,7 +29,12 @@ import { ProgressionModule } from "../../progression/nest/progression.module.js"
         new BridgeConfirmService(repository, learnerTrackService),
       inject: [BridgeRepository, LearnerTrackService],
     },
+    {
+      provide: BridgeItemCompleteService,
+      useFactory: (repository: BridgeRepository) => new BridgeItemCompleteService(repository),
+      inject: [BridgeRepository],
+    },
   ],
-  exports: [BridgeConfirmService],
+  exports: [BridgeConfirmService, BridgeItemCompleteService],
 })
 export class BridgeModule {}

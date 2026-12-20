@@ -8,7 +8,7 @@
  * to `LearnerTrackService.setTrack`, so the track, its history row and the bridge rows commit
  * together.
  */
-import type { PathTransitionEvent, Prisma } from "@prisma/client";
+import type { BridgeQueueItem, PathTransitionEvent, Prisma } from "@prisma/client";
 import { prisma } from "../../../shared/infrastructure/database/client.js";
 import type { CarryoverRow } from "../services/carryoverCalculator.js";
 import type { GapCatalog, GapGrammarSegment, GapQueueEntry } from "../services/gapQueueBuilder.js";
@@ -28,6 +28,9 @@ export interface BridgeTransitionWrite {
   readonly dailyBridgeCap: number;
   readonly queue: readonly GapQueueEntry[];
 }
+
+/** A `BridgeQueueItem` row as the complete route reads and returns it. */
+export type BridgeQueueItemRow = BridgeQueueItem;
 
 /** A stored transition with the number of queue rows it owns. */
 export interface StoredBridgeTransition {
@@ -100,6 +103,27 @@ export class BridgeRepository {
         })),
       })),
     };
+  }
+
+  /** One bridge queue item owned by the learner, or `null` (another learner's id is not found). */
+  async findBridgeItem(userId: string, bridgeItemId: string): Promise<BridgeQueueItemRow | null> {
+    return prisma.bridgeQueueItem.findFirst({
+      where: { bridge_item_id: bridgeItemId, user_id: userId },
+    });
+  }
+
+  /** Set a learner-owned bridge queue item's `unlock_status` to `completed`; returns the row. */
+  async markBridgeItemCompleted(userId: string, bridgeItemId: string): Promise<BridgeQueueItemRow> {
+    const result = await prisma.bridgeQueueItem.updateMany({
+      where: { bridge_item_id: bridgeItemId, user_id: userId },
+      data: { unlock_status: "completed" },
+    });
+    if (result.count === 0) throw new Error("Failed to complete bridge item: row not owned");
+    const row = await prisma.bridgeQueueItem.findFirst({
+      where: { bridge_item_id: bridgeItemId, user_id: userId },
+    });
+    if (row === null) throw new Error("Failed to complete bridge item: row missing after update");
+    return row;
   }
 
   /** The stored transition for a transition id, with its queue row count, or `null`. */

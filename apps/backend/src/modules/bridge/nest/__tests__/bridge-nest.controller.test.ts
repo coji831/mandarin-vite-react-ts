@@ -9,6 +9,7 @@ import {
   BadRequestException,
   ConflictException,
   InternalServerErrorException,
+  NotFoundException,
 } from "@nestjs/common";
 import type { Request } from "express";
 import { BridgeNestController } from "../bridge-nest.controller.js";
@@ -16,6 +17,11 @@ import {
   BridgeNotFastCasualError,
   type BridgeConfirmService,
 } from "../../services/BridgeConfirmService.js";
+import {
+  BridgeItemNotFoundError,
+  BridgeTierLockedError,
+  type BridgeItemCompleteService,
+} from "../../services/BridgeItemCompleteService.js";
 
 vi.mock("../../../../shared/utils/logger.js", () => ({
   createLogger: vi.fn(() => ({ info: vi.fn(), warn: vi.fn(), error: vi.fn() })),
@@ -25,13 +31,20 @@ function makeReq(userId: string | undefined): Request {
   return { userId } as unknown as Request;
 }
 
+const ITEM_ID = "3f2b8c1e-9d4a-4b7e-8f10-2a6c5d9e7b41";
+
 describe("BridgeNestController (Epic 41 / Story 41-4)", () => {
   let confirmService: { confirm: ReturnType<typeof vi.fn> };
+  let itemCompleteService: { complete: ReturnType<typeof vi.fn> };
   let controller: BridgeNestController;
 
   beforeEach(() => {
     confirmService = { confirm: vi.fn() };
-    controller = new BridgeNestController(confirmService as unknown as BridgeConfirmService);
+    itemCompleteService = { complete: vi.fn() };
+    controller = new BridgeNestController(
+      confirmService as unknown as BridgeConfirmService,
+      itemCompleteService as unknown as BridgeItemCompleteService,
+    );
   });
 
   it("rejects a missing Idempotency-Key with 400 VALIDATION_ERROR before any work", async () => {
@@ -93,6 +106,93 @@ describe("BridgeNestController (Epic 41 / Story 41-4)", () => {
     expect(error.getResponse()).toEqual({
       code: "UPDATE_FAILED",
       message: "Failed to confirm bridge transition",
+    });
+  });
+});
+
+describe("BridgeNestController.complete (Epic 41 / Story 41-5)", () => {
+  let confirmService: { confirm: ReturnType<typeof vi.fn> };
+  let itemCompleteService: { complete: ReturnType<typeof vi.fn> };
+  let controller: BridgeNestController;
+
+  beforeEach(() => {
+    confirmService = { confirm: vi.fn() };
+    itemCompleteService = { complete: vi.fn() };
+    controller = new BridgeNestController(
+      confirmService as unknown as BridgeConfirmService,
+      itemCompleteService as unknown as BridgeItemCompleteService,
+    );
+  });
+
+  it("rejects a malformed bridge_item_id with 400 VALIDATION_ERROR before any work", async () => {
+    const error = await controller.complete("not-a-uuid", makeReq("user-1")).catch((e) => e);
+
+    expect(error).toBeInstanceOf(BadRequestException);
+    expect(error.getResponse()).toEqual({
+      code: "VALIDATION_ERROR",
+      message: "Failed to validate bridge item id",
+    });
+    expect(itemCompleteService.complete).not.toHaveBeenCalled();
+  });
+
+  it("returns { item: null } for a guest with no write (not a 401 wall)", async () => {
+    const result = await controller.complete(ITEM_ID, makeReq(undefined));
+
+    expect(result).toEqual({ item: null });
+    expect(itemCompleteService.complete).not.toHaveBeenCalled();
+  });
+
+  it("returns the completed item for an unlocked item (AC: unlock_status becomes completed)", async () => {
+    const item = {
+      bridgeItemId: ITEM_ID,
+      transitionId: "t-1",
+      tier: "tier_1_recognition",
+      languageItemId: "好",
+      grammarPatternId: null,
+      unlockStatus: "completed",
+      scheduledDayOffset: 0,
+    };
+    itemCompleteService.complete.mockResolvedValue(item);
+
+    const result = await controller.complete(ITEM_ID, makeReq("user-1"));
+
+    expect(itemCompleteService.complete).toHaveBeenCalledWith("user-1", ITEM_ID);
+    expect(result).toEqual({ item });
+  });
+
+  it("maps a locked Tier 2 item to 409 BRIDGE_TIER_LOCKED (AC8)", async () => {
+    itemCompleteService.complete.mockRejectedValue(new BridgeTierLockedError());
+
+    const error = await controller.complete(ITEM_ID, makeReq("user-1")).catch((e) => e);
+
+    expect(error).toBeInstanceOf(ConflictException);
+    expect(error.getResponse()).toEqual({
+      code: "BRIDGE_TIER_LOCKED",
+      message: "Failed to complete bridge item",
+    });
+  });
+
+  it("maps an item not owned by the learner to 404 NOT_FOUND", async () => {
+    itemCompleteService.complete.mockRejectedValue(new BridgeItemNotFoundError());
+
+    const error = await controller.complete(ITEM_ID, makeReq("user-1")).catch((e) => e);
+
+    expect(error).toBeInstanceOf(NotFoundException);
+    expect(error.getResponse()).toEqual({
+      code: "NOT_FOUND",
+      message: "Failed to complete bridge item",
+    });
+  });
+
+  it("maps an unexpected failure to 500 UPDATE_FAILED", async () => {
+    itemCompleteService.complete.mockRejectedValue(new Error("db down"));
+
+    const error = await controller.complete(ITEM_ID, makeReq("user-1")).catch((e) => e);
+
+    expect(error).toBeInstanceOf(InternalServerErrorException);
+    expect(error.getResponse()).toEqual({
+      code: "UPDATE_FAILED",
+      message: "Failed to complete bridge item",
     });
   });
 });

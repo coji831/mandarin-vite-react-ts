@@ -7,13 +7,22 @@
  *     `Idempotency-Key` header. A registered learner gets the confirmed transition (replays return
  *     the stored one with `replayed: true`). A guest gets `{ transition: null }` with no write; it is
  *     not a 401 wall.
+ *   - `bridgeItemComplete` — `POST /v1/bridge/items/:bridge_item_id/complete` (`OptionalAuthGuard`).
+ *     A registered learner completes its own queue item (`unlock_status` becomes `completed`). A
+ *     Tier 2 item still `locked_pending_recognition` is refused with 409 `BRIDGE_TIER_LOCKED`. A
+ *     guest gets `{ item: null }` with no write; it is not a 401 wall.
  *
  * Error contract (serialized by the global `AppExceptionFilter` into `{ code, message, requestId }`):
  *   - missing or invalid `Idempotency-Key` → 400 `VALIDATION_ERROR`
  *     (`"Failed to validate Idempotency-Key header"`)
+ *   - invalid `bridge_item_id` path parameter → 400 `VALIDATION_ERROR`
+ *     (`"Failed to validate bridge item id"`)
  *   - learner not on the Fast Casual track → 409 `BRIDGE_NOT_FAST_CASUAL`
  *     (`"Failed to confirm bridge transition"`)
- *   - unexpected write failure → 500 `UPDATE_FAILED` (`"Failed to confirm bridge transition"`)
+ *   - Tier 2 item whose recognition is not passing → 409 `BRIDGE_TIER_LOCKED`
+ *     (`"Failed to complete bridge item"`)
+ *   - bridge item not found for the learner → 404 `NOT_FOUND` (`"Failed to complete bridge item"`)
+ *   - unexpected write failure → 500 `UPDATE_FAILED` (`"Failed to {confirm bridge transition|complete bridge item}"`)
  */
 import {
   BadRequestException,
@@ -23,6 +32,8 @@ import {
   HttpCode,
   Inject,
   InternalServerErrorException,
+  NotFoundException,
+  Param,
   Post,
   Req,
   UseGuards,
@@ -35,16 +46,27 @@ import {
   BridgeNotFastCasualError,
   type BridgeConfirmResult,
 } from "../services/BridgeConfirmService.js";
+import {
+  BridgeItemCompleteService,
+  BridgeItemNotFoundError,
+  BridgeTierLockedError,
+  type BridgeItemCompleteResult,
+} from "../services/BridgeItemCompleteService.js";
 
 const logger = createLogger("BridgeNestController");
 
 /** Upper bound on the `Idempotency-Key` length; longer keys are rejected at the boundary. */
 const MAX_IDEMPOTENCY_KEY_LENGTH = 128;
 
+/** Canonical UUID shape (the `BridgeQueueItem.bridge_item_id` default). Anything else is rejected. */
+const BRIDGE_ITEM_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 @Controller("v1/bridge")
 export class BridgeNestController {
   constructor(
     @Inject(BridgeConfirmService) private readonly confirmService: BridgeConfirmService,
+    @Inject(BridgeItemCompleteService)
+    private readonly itemCompleteService: BridgeItemCompleteService,
   ) {}
 
   /** POST /v1/bridge/confirm — validate the key, then confirm once per key. */
@@ -79,6 +101,48 @@ export class BridgeNestController {
       throw new InternalServerErrorException({
         code: "UPDATE_FAILED",
         message: "Failed to confirm bridge transition",
+      });
+    }
+  }
+
+  /** POST /v1/bridge/items/:bridge_item_id/complete — validate the id, then complete an unlocked item. */
+  @Post("items/:bridge_item_id/complete")
+  @HttpCode(200)
+  @UseGuards(OptionalAuthGuard)
+  async complete(
+    @Param("bridge_item_id") bridgeItemId: string,
+    @Req() req: Request,
+  ): Promise<BridgeItemCompleteResult> {
+    if (typeof bridgeItemId !== "string" || !BRIDGE_ITEM_ID_PATTERN.test(bridgeItemId)) {
+      throw new BadRequestException({
+        code: "VALIDATION_ERROR",
+        message: "Failed to validate bridge item id",
+      });
+    }
+
+    const userId = req.userId as string | undefined;
+    if (userId === undefined) return { item: null };
+
+    try {
+      const item = await this.itemCompleteService.complete(userId, bridgeItemId);
+      return { item };
+    } catch (error) {
+      if (error instanceof BridgeTierLockedError) {
+        throw new ConflictException({
+          code: "BRIDGE_TIER_LOCKED",
+          message: "Failed to complete bridge item",
+        });
+      }
+      if (error instanceof BridgeItemNotFoundError) {
+        throw new NotFoundException({
+          code: "NOT_FOUND",
+          message: "Failed to complete bridge item",
+        });
+      }
+      logger.error("Failed to complete bridge item", error);
+      throw new InternalServerErrorException({
+        code: "UPDATE_FAILED",
+        message: "Failed to complete bridge item",
       });
     }
   }
