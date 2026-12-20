@@ -4,6 +4,8 @@
  *   The service depends on these interfaces only; Prisma sits behind the repositories.
  */
 
+import type { AICallLogHandle, AIOutcomePatch } from "../../ai/index.js";
+
 /** Identity of one explainable item in the explain cache (`ExplainCache` unique key). */
 export interface ExplainCacheKey {
   contentId: string;
@@ -46,6 +48,14 @@ export interface ExplainSubject {
 export interface ExplainSubjectSource {
   /** The subject of this item, or null when the content does not exist or the kind is unsupported. */
   findSubject(contentId: string, kind: string): Promise<ExplainSubject | null>;
+}
+
+/**
+ * Writes the outcome columns of one AICallLog row (`retrievalHit`, `lowConfidence`, `redirect`).
+ * Implemented by `AICallLogWriter`, which swallows its own write failures.
+ */
+export interface ExplainOutcomeRecorder {
+  recordOutcome(handle: AICallLogHandle, patch: AIOutcomePatch): Promise<void>;
 }
 
 /** Thrown when generation produced no usable body. The route maps this to a server error. */

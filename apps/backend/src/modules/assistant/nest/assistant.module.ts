@@ -10,8 +10,18 @@
 
 import { Module } from "@nestjs/common";
 import { GuardsModule } from "../../../nest/guards/guards.module.js";
-import { AiModule, AI_GATEWAY, AI_QUOTA, type IAIGateway } from "../../ai/index.js";
-import { DeterministicRetriever, WordContentRepository } from "../../retrieval/index.js";
+import {
+  AiModule,
+  AI_GATEWAY,
+  AI_QUOTA,
+  AICallLogWriter,
+  type IAIGateway,
+} from "../../ai/index.js";
+import {
+  DeterministicRetriever,
+  GrammarContentRepository,
+  WordContentRepository,
+} from "../../retrieval/index.js";
 import type { Retriever } from "../../retrieval/index.js";
 import type { IAIQuota } from "@mandarin/shared-types";
 import { AssistantNestController } from "./assistant-nest.controller.js";
@@ -23,6 +33,7 @@ import {
   AssistantFeedbackService,
   createAssistantFeedbackService,
 } from "../services/AssistantFeedbackService.js";
+import type { ExplainOutcomeRecorder } from "../types/explain.js";
 import type { AssistantFeedbackStore } from "../types/feedback.js";
 
 @Module({
@@ -30,10 +41,12 @@ import type { AssistantFeedbackStore } from "../types/feedback.js";
   controllers: [AssistantNestController],
   providers: [
     { provide: WordContentRepository, useFactory: () => new WordContentRepository() },
+    { provide: GrammarContentRepository, useFactory: () => new GrammarContentRepository() },
     {
       provide: DeterministicRetriever,
-      useFactory: (source: WordContentRepository) => new DeterministicRetriever(source),
-      inject: [WordContentRepository],
+      useFactory: (words: WordContentRepository, grammar: GrammarContentRepository) =>
+        new DeterministicRetriever(words, grammar),
+      inject: [WordContentRepository, GrammarContentRepository],
     },
     { provide: ExplainCacheRepository, useFactory: () => new ExplainCacheRepository() },
     { provide: ExplainSubjectRepository, useFactory: () => new ExplainSubjectRepository() },
@@ -45,13 +58,15 @@ import type { AssistantFeedbackStore } from "../types/feedback.js";
         subjects: ExplainSubjectRepository,
         gateway: IAIGateway,
         quota: IAIQuota,
-      ) => createExplainService({ retriever, cache, subjects, gateway, quota }),
+        outcomes: ExplainOutcomeRecorder,
+      ) => createExplainService({ retriever, cache, subjects, gateway, quota, outcomes }),
       inject: [
         DeterministicRetriever,
         ExplainCacheRepository,
         ExplainSubjectRepository,
         AI_GATEWAY,
         AI_QUOTA,
+        AICallLogWriter,
       ],
     },
     { provide: AssistantFeedbackRepository, useFactory: () => new AssistantFeedbackRepository() },

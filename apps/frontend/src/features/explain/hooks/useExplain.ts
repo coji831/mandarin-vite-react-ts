@@ -5,7 +5,7 @@
  *
  * Phase transitions:
  *   idle --toggle open--> loading --ok--> populated | candidates | empty
- *                                  --429--> quota-exhausted (no retry on toggle)
+ *   (HTTP 200 body status 'quota_exhausted')  --> quota-exhausted (no retry on toggle)
  *                                  --503--> error      (toggle open retries)
  *                                  --network--> offline (toggle open retries)
  *   candidates --chooseCandidate--> loading (for the chosen subject)
@@ -77,10 +77,13 @@ const IDLE_STATE: ExplainState = {
   explainId: undefined,
 };
 
-/** Map a failed explain call to its UI phase. 429 is quota refusal; 503 and others are errors. */
+/**
+ * Map a failed explain call to its UI phase. The explain route answers a quota refusal with
+ * HTTP 200 and status `quota_exhausted` (see `stateFromResponse`), so a thrown error is never a
+ * quota state: HTTP 503 and every other status are errors, a status-less network failure is offline.
+ */
 export function classifyExplainError(error: unknown): ExplainPhase {
   const normalized = error as Partial<NormalizedError> | undefined;
-  if (normalized?.status === 429) return "quota-exhausted";
   const offlineBrowser = typeof navigator !== "undefined" && navigator.onLine === false;
   const networkFailure =
     normalized?.status === undefined &&
@@ -101,6 +104,9 @@ function stateFromResponse(response: ExplainResponse): ExplainState {
   }
   if (response.status === "candidates") {
     return { ...IDLE_STATE, phase: "candidates", candidates: response.candidates ?? [] };
+  }
+  if (response.status === "quota_exhausted") {
+    return { ...IDLE_STATE, phase: "quota-exhausted" };
   }
   return { ...IDLE_STATE, phase: "empty" };
 }

@@ -423,7 +423,7 @@
     },
     "ExplainSlot": {
       "description": "Assistant Explain disclosure (Epic 42 / 42-7) inside the reading detail body, collapsed by default in the Focus chrome. The container (ExplainSlot) owns the useExplain hook; ExplainSlotView is the presentational surface. Disclosure is a spine Button with aria-expanded and aria-controls; loading uses spine Skeleton, empty Empty, error/offline spine Alert, candidate and truncated markers spine Badge, candidate cards spine Card, the guest quota state the repo GuestUpsell. Report-a-mistake posts to the feedback endpoint; guests see a disabled affordance with a sign-in prompt. States: default (collapsed), loading, populated, empty, error, offline, quota-exhausted, candidates, truncated, report-a-mistake-open, disabled (guest). Hover and focus-visible are CSS pseudo-states, not story exports.",
-      "importPath": "features/explain/components",
+      "importPath": "features/explain/ExplainSlot.tsx",
       "storybook": {
         "storyFile": "apps/frontend/src/features/explain/components/ExplainSlotView.stories.tsx",
         "states": ["default", "loading", "empty", "error", "disabled", "edge"]

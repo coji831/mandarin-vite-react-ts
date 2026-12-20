@@ -5,6 +5,7 @@
  */
 export { DeterministicRetriever } from "./services/DeterministicRetriever.js";
 export { WordContentRepository } from "./repositories/WordContentRepository.js";
+export { GrammarContentRepository } from "./repositories/GrammarContentRepository.js";
 export type {
   PhaseScope,
   RetrievalQuery,
@@ -14,5 +15,7 @@ export type {
   RetrievalResult,
   RetrievalContentSource,
   RetrievalWordCandidate,
+  RetrievalGrammarContentSource,
+  RetrievalGrammarCandidate,
   Retriever,
 } from "./types/index.js";

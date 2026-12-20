@@ -151,8 +151,9 @@ export class AssistantNestController {
 
   /**
    * POST /v1/assistant/explain
-   * Explain one content item through the cache-first chain. A quota refusal surfaces as the
-   * 429 `HttpException` from `toQuotaHttpException`; a generation failure maps to 503.
+   * Explain one content item through the cache-first chain. A quota refusal is a structured
+   * `quota_exhausted` status with HTTP 200 (no generation, nothing consumed); a generation
+   * failure maps to 503.
    */
   @Post("explain")
   @HttpCode(200)

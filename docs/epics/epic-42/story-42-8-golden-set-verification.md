@@ -28,15 +28,16 @@ Golden-set authoring rides Epic 34's M2; this story links outcomes to it.
 
 ## Verification
 
-| Command                                                                                    | Result                   |
-| ------------------------------------------------------------------------------------------ | ------------------------ |
-| `npm run typecheck --workspace=@mandarin/backend`                                          | exit 0                   |
-| `npx vitest run src/modules/ai src/modules/retrieval src/modules/assistant` (apps/backend) | 31 files, 279 tests pass |
-| `npx eslint` on the touched test and modules (apps/backend)                                | exit 0                   |
-| `npm run format:check`                                                                     | exit 0                   |
-| `npm run check:commit-message`                                                             | exit 0                   |
+| Command                                                                                                                                                         | Result                   |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
+| `npm run typecheck --workspace=@mandarin/backend`                                                                                                               | exit 0                   |
+| `npx vitest run src/modules/assistant src/prompts src/modules/ai src/modules/retrieval src/nest/__tests__/rate-limit-assistant-feedback.test.ts` (apps/backend) | 39 files, 348 tests pass |
+| `npx eslint` on the touched test and modules (apps/backend)                                                                                                     | exit 0                   |
+| `npm run format:check`                                                                                                                                          | exit 0                   |
+| `npm run check:commit-message`                                                                                                                                  | exit 0                   |
 
 ## Status
 
 - Commits: golden-set linkage test (4 tests, low-confidence 2/5 = 40%, retrieval-hit 4/6), retrieval conformance linked, and the verification artifact `verification-artifact-42-8.md` with the known gaps (top-1 not measurable, quota not refunded, outcome columns not written, lesson surface and passage subject).
-- Not done / limitations: top-1 accuracy is not measured (the Epic 34 fixture has no query or expected id), so the RAG-1 gate decision is left to the owner; Explain does not write outcome columns (not required by this story's AC, see artifact G4). Full artifact: `docs/epics/epic-42/verification-artifact-42-8.md`.
+- Gap fixes in the epic 42 fix commit: Explain writes the `retrievalHit`, `lowConfidence` and `redirect` outcome columns on its AICallLog row (artifact G4, outcome part closed). The grammar kind resolves through a grammar content source, so the grammar `db` step is reachable (artifact G6 closed). Quota is charged on success only (artifact G2 closed).
+- Not done / limitations: top-1 accuracy is not measured (the Epic 34 fixture has no query or expected id), so the RAG-1 gate decision is left to the owner (artifact G1, still open). `goldenSetId` stays null on Explain rows (artifact G4, open): the fixture has no content id to map an explain request to a golden item. Full artifact: `docs/epics/epic-42/verification-artifact-42-8.md`.

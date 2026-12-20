@@ -72,6 +72,29 @@ export interface RetrievalWordCandidate {
   hskLevels: number[];
 }
 
+/** A grammar pattern as the retriever sees it: its business key, searchable text and phase. */
+export interface RetrievalGrammarCandidate {
+  /** `GrammarPattern.content_id`, e.g. "gr_0001". */
+  contentId: string;
+  /** `GrammarPattern.name`, e.g. "把 (bǎ) disposal construction". */
+  name: string;
+  /** `GrammarPattern.structure`, e.g. "Subj + 把 + Obj + Verb + Complement". */
+  structure: string;
+  /** `GrammarPattern.phase` (Int, roadmap placement). Matches `PhaseScope.grammarPhase`. */
+  phase: number;
+}
+
+/**
+ * Data-access seam for the grammar kind. Injected into `DeterministicRetriever` as an optional
+ * second source; the Prisma implementation is `GrammarContentRepository`.
+ */
+export interface RetrievalGrammarContentSource {
+  /** The pattern with this `content_id`, or null. */
+  findPatternById(contentId: string): Promise<RetrievalGrammarCandidate | null>;
+  /** Every grammar pattern, in a stable order (`content_id` asc). Feeds the fuzzy and BM25 tiers. */
+  findAllPatterns(): Promise<RetrievalGrammarCandidate[]>;
+}
+
 /**
  * Data-access seam for the exact tiers. Injected into `DeterministicRetriever` so the
  * retriever never touches Prisma. The Prisma implementation is `WordContentRepository`.

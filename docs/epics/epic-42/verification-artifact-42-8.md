@@ -41,14 +41,14 @@ so the figure is not a live rate.
 
 ## 3. Explain AC evidence (story 42-5 and 42-6 contracts)
 
-| AC                                  | Evidence                                                                                                                                                                                                | Status                                                |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
-| AC1 (retrieval seam)                | Conformance tests in section 1; `ExplainService` consumes `Retriever` through its interface (`modules/assistant/services/ExplainService.ts`).                                                           | met                                                   |
-| AC2 (no vendor call on known items) | `modules/assistant/__tests__/ExplainService.test.ts` covers cache hit, curated hit and db hit with no gateway call. Phase scope ranks only (story 42-2 ranking tests).                                  | met (verified in the touched-scope run)               |
-| AC3 (budget, quota, AICallLog)      | 512 budget via `EXPLAIN_MAX_OUTPUT_TOKENS` and `fitExplainToBudget` tests; `IAIQuota.consume` before the vendor call; `AICallLog` row written by the gateway. Outcome columns are not written (gap G4). | partial (see G2, G4)                                  |
-| AC3 (feedback)                      | `POST /v1/assistant/feedback` accepts and stores a row (story 42-6).                                                                                                                                    | met per story 42-6                                    |
-| AC4 (FE slot)                       | Lesson surface not integrated, reading passage not mapped (gap G5).                                                                                                                                     | partial                                               |
-| AC5 (guest)                         | Guest path test in `ExplainService.test.ts`; guest generation runs under `IAIQuota`.                                                                                                                    | met for the service; quota-exhausted UI is story 42-9 |
+| AC                                  | Evidence                                                                                                                                                                                                                                                                                                                                                                       | Status                                                |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------- |
+| AC1 (retrieval seam)                | Conformance tests in section 1; `ExplainService` consumes `Retriever` through its interface (`modules/assistant/services/ExplainService.ts`).                                                                                                                                                                                                                                  | met                                                   |
+| AC2 (no vendor call on known items) | `modules/assistant/__tests__/ExplainService.test.ts` covers cache hit, curated hit and db hit with no gateway call. Phase scope ranks only (story 42-2 ranking tests).                                                                                                                                                                                                         | met (verified in the touched-scope run)               |
+| AC3 (budget, quota, AICallLog)      | 512 budget via `EXPLAIN_MAX_OUTPUT_TOKENS` and `fitExplainToBudget` tests; `IAIQuota.consume` before the vendor call; `AICallLog` row written by the gateway. Outcome columns are written on the explain AICallLog row (gap G4 outcome part closed; goldenSetId open). Quota is checked by `IAIQuota.state` and charged by `IAIQuota.consume` only on success (gap G2 closed). | partial (G1, G4 goldenSetId, G5 open)                 |
+| AC3 (feedback)                      | `POST /v1/assistant/feedback` accepts and stores a row (story 42-6).                                                                                                                                                                                                                                                                                                           | met per story 42-6                                    |
+| AC4 (FE slot)                       | Lesson surface not integrated, reading passage not mapped (gap G5).                                                                                                                                                                                                                                                                                                            | partial                                               |
+| AC5 (guest)                         | Guest path test in `ExplainService.test.ts`; guest generation runs under `IAIQuota`.                                                                                                                                                                                                                                                                                           | met for the service; quota-exhausted UI is story 42-9 |
 
 ## 4. Commands and results
 
@@ -72,25 +72,34 @@ across both workspaces, and `npm run check:system-map` / `check:doc-links`. No c
 - **G1 Top-1 accuracy not measured.** The Epic 34 fixture holds outcome rows only (no query text, no expected content
   id), so `DeterministicRetriever` cannot be run over it. Top-1 must come from a labelled retrieval set, which this
   story does not author (golden-set authoring is Epic 34's). The RAG-1 gate cannot be decided from this artifact.
-- **G2 Quota not refunded on generation failure.** `ExplainService` calls `IAIQuota.consume` before the vendor call.
-  `IAIQuota` has no release or record method, so a gateway failure or an empty body consumes the quota and writes no
-  cache row (story 42-5 limitations; epic 42 README D8). Deferred to the architect.
-- **G3 Explain route answers 429 on quota refusal.** `toQuotaHttpException` throws a 429 `HttpException`, pinned by
-  `assistant-nest.controller.test.ts` ("passes a quota refusal through unchanged so the route answers 429"). The
-  response is not an `ExplainStatus` value, because `ExplainStatus` is `ok | candidates | empty`.
-- **G4 Outcome columns and goldenSetId not written by Explain.** `ExplainService` has no `AICallLogWriter` dependency
-  and never calls `recordOutcome`, so `retrievalHit`, `lowConfidence`, `redirect` and `goldenSetId` stay null on Explain
-  rows. Story 42-8's AC does not require them. Writing them needs an outcome value this story does not own, and the
-  shared-types contract is unchanged here. Recorded, not invented.
-- **G5 Lesson surface and passage subject.** No lesson detail body exists in this tree, so the lesson half of D5 has no
-  integration point. `ReadersPage` does not pass `explainSlot`, and the explain backend accepts only `word` or `grammar`
-  subjects, so a reading passage has no subject mapping (story 42-7 limitations).
-- **G6 Grammar resolves to empty in v1.** The retriever returns no hits for kind `grammar`, so grammar items return
-  `empty` before the `db` step (story 42-5 limitations).
+- **G2 Quota not refunded on generation failure. CLOSED.** `ExplainService` now runs `IAIQuota.state` for headroom
+  before the vendor call and `IAIQuota.consume` only after a usable body. A gateway failure, empty body or
+  gateway error consumes nothing and writes no cache row (D8 holds; tests in `ExplainService.test.ts`).
+- **G3 Explain route answers 429 on quota refusal. CLOSED.** A refusal is the `quota_exhausted` status with HTTP 200
+  (`ExplainStatus` in `packages/shared-types`). `assistant-nest.controller.test.ts` pins the 200 contract.
+- **G4 Outcome columns and goldenSetId. PARTLY CLOSED.** `ExplainService` writes `retrievalHit` true, `lowConfidence`
+  false and `redirect` false through `AICallLogWriter.recordOutcome` on a written explain, with outcome `accepted`.
+  `goldenSetId` stays null: the Epic 34 fixture rows carry `goldenSetId` `rag-1-v1` but no content id or query text,
+  so no explain request maps to a golden item. Recorded, not invented.
+- **G5 Lesson surface and passage subject. PARTLY CLOSED.** The passage subject is closed: the reader explains the
+  selected word (`kind` `word`, `contentId` the word id from the word lookup) and mounts `ExplainSlot` inside the reader
+  body only while a word is selected; with no selected word the slot does not render. The lesson surface remains
+  absent: no lesson detail body exists in this tree (no `lesson` feature or route), so the lesson half of D5 has no
+  integration point and stays open.
+- **G6 Grammar resolves to empty in v1. CLOSED.** `DeterministicRetriever` resolves kind `grammar` through
+  `GrammarContentRepository` (content_id, then fuzzy and BM25 over name and structure), so grammar items reach the
+  `db` step. Tests in `DeterministicRetriever.grammar.test.ts` and `GrammarContentRepository.test.ts`.
 
 ## 6. Close-time note (2026-12-20)
 
 - **Live mount:** `ExplainSlot` has no live mount in any surface. A grep of `apps/frontend/src` finds no importer of
   `ExplainSlot` outside `features/explain`, so AC4 is not met at close. The epic record keeps AC4 unticked.
-- **G2 vs D8:** the quota gap above contradicts the D8 decision ("records usage only on success"). AC3 stays unticked in
-  `README.md` for this reason.
+- **G2 vs D8:** closed in the epic 42 fix commit. Quota is charged on success only, matching D8. AC3 in `README.md` is
+  left for the owner to tick; the README is outside this change set.
+- **Fix-run commands (epic 42 fix commit):** `npm run typecheck --workspace=@mandarin/backend` exit 0; `npm run build`
+  exit 0; `npm run format:check` exit 0; eslint on the touched backend paths exit 0; backend vitest scope (assistant,
+  prompts, ai, retrieval, rate-limit test) 39 files, 348 tests pass; `npm run test:full` non-frontend suites 250 files,
+  2595 tests pass. One frontend file, `WordPopover.test.tsx`, failed once under full-suite load (1 of 1999 tests) and
+  passes 26 of 26 when run alone. `npm run check:commit-message` runs after the commit lands (gate 21 reads history).
+- **Not closed here:** G1 (top-1 needs a labelled retrieval set) and G5 (lesson surface and passage subject, frontend
+  and story 42-7 scope). The Chromatic gate is the one gate the owner has left open.

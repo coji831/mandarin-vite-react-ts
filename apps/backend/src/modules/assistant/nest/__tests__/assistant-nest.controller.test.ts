@@ -193,11 +193,27 @@ describe("AssistantNestController", () => {
       expect(explainService.explain).not.toHaveBeenCalled();
     });
 
-    it("passes a quota refusal through unchanged so the route answers 429", async () => {
-      const quotaError = new HttpException({ code: "QUOTA_EXHAUSTED" }, 429);
-      explainService.explain.mockRejectedValue(quotaError);
+    it("returns a quota refusal as the quota_exhausted status, not an error", async () => {
+      explainService.explain.mockResolvedValue({ status: "quota_exhausted" });
 
-      await expect(controller.explain(body, authedRequest("u"))).rejects.toBe(quotaError);
+      await expect(controller.explain(body, authedRequest("u"))).resolves.toEqual({
+        status: "quota_exhausted",
+      });
+    });
+
+    it("answers with HTTP 200 on every explain outcome, including quota_exhausted", () => {
+      const httpCode: unknown = Reflect.getMetadata(
+        "__httpCode__",
+        AssistantNestController.prototype.explain,
+      );
+      expect(httpCode).toBe(200);
+    });
+
+    it("rethrows an HttpException from the service unchanged", async () => {
+      const httpError = new HttpException({ code: "RATE_LIMIT" }, 429);
+      explainService.explain.mockRejectedValue(httpError);
+
+      await expect(controller.explain(body, authedRequest("u"))).rejects.toBe(httpError);
     });
 
     it("maps a generation failure to a 503 with a Failed to message", async () => {

@@ -1,9 +1,11 @@
 /**
  * @file apps/backend/src/modules/retrieval/services/DeterministicRetriever.ts
- * @description Deterministic retriever (Epic 42 / Stories 42-2 and 42-3). Resolves the
- * exact tiers in order: content_id, glyph, pinyin, then an NFKC-normalised exact match
- * (matchedBy "fuzzy_nfkc"). When none hits, it runs an NFKC-normalised edit-distance
- * fuzzy tier (matchedBy "fuzzy_nfkc"), then a BM25 tier (matchedBy "bm25").
+ * @description Deterministic retriever (Epic 42 / Stories 42-1, 42-2, 42-3 and grammar in the
+ * explain closure). Word kind resolves the exact tiers in order: content_id, glyph, pinyin, then
+ * an NFKC-normalised exact match (matchedBy "fuzzy_nfkc"). When none hits, it runs an
+ * NFKC-normalised edit-distance fuzzy tier (matchedBy "fuzzy_nfkc"), then a BM25 tier (matchedBy
+ * "bm25"). Grammar kind resolves content_id first, then the same fuzzy and BM25 tiers over each
+ * pattern's name and structure. Grammar has no glyph or pinyin tier.
  *
  * Confidence reflects match quality only. A hit whose best quality reaches
  * `CONFIDENCE_THRESHOLD` is returned as `high` with `hits`. Otherwise the result is
@@ -11,12 +13,18 @@
  * is `none` only when no tier matched at all. Retrieval never declines or redirects.
  *
  * PhaseScope is a ranking signal only: an out-of-scope match is ranked lower and is never
- * removed (D2), and it does not change confidence.
+ * removed (D2), and it does not change confidence. Word matches scope by `hskLevel`; grammar
+ * matches scope by `grammarPhase`.
+ *
+ * Kind "any" searches words only (the explain caller maps only word and grammar, so "any" is
+ * not reached from it). A grammar query without a grammar source returns `none`.
  */
 import type {
   PhaseScope,
   RetrievalContentSource,
   RetrievalExactTier,
+  RetrievalGrammarCandidate,
+  RetrievalGrammarContentSource,
   RetrievalHit,
   RetrievalMatchedBy,
   RetrievalQuery,
@@ -53,17 +61,29 @@ const BM25_B = 0.75;
 /** A Han character alone, or a run of letters, marks and digits (pinyin with tone marks included). */
 const TOKEN_PATTERN = /\p{Script=Han}|[\p{L}\p{M}\p{N}]+/gu;
 
-/** Content kind this retriever serves. Grammar has no source yet. */
+/** Content kinds this retriever serves. */
 const WORD_KIND = "word";
+const GRAMMAR_KIND = "grammar";
 
 interface TierMatch {
   matchedBy: RetrievalExactTier;
   candidates: RetrievalWordCandidate[];
 }
 
-/** One candidate that matched a tier, with its match quality before PhaseScope. */
+/**
+ * A searchable item in one content kind. `fields` are the text fields the fuzzy and BM25 tiers
+ * compare; `inScope` is the PhaseScope verdict, computed once per query.
+ */
+interface RetrievalDocument {
+  contentId: string;
+  kind: string;
+  fields: readonly (string | null)[];
+  inScope: boolean;
+}
+
+/** One document that matched a tier, with its match quality before PhaseScope. */
 interface ScoredMatch {
-  candidate: RetrievalWordCandidate;
+  document: RetrievalDocument;
   matchedBy: RetrievalMatchedBy;
   /** Match quality in (0, 1]; excludes PhaseScope. */
   quality: number;
@@ -83,9 +103,39 @@ function emptyResult(): RetrievalResult {
  * True when the word is inside the learner's scope. Only `hskLevel` applies to words;
  * `grammarPhase` describes grammar patterns and is ignored for word candidates.
  */
-function isInScope(candidate: RetrievalWordCandidate, scope: PhaseScope): boolean {
+function isWordInScope(candidate: RetrievalWordCandidate, scope: PhaseScope): boolean {
   if (scope.hskLevel === undefined) return true;
   return candidate.hskLevels.includes(scope.hskLevel);
+}
+
+/**
+ * True when the grammar pattern is inside the learner's scope. Only `grammarPhase` applies to
+ * grammar patterns; `hskLevel` describes words and is ignored here.
+ */
+function isGrammarInScope(candidate: RetrievalGrammarCandidate, scope: PhaseScope): boolean {
+  if (scope.grammarPhase === undefined) return true;
+  return candidate.phase === scope.grammarPhase;
+}
+
+function wordDocument(candidate: RetrievalWordCandidate, scope: PhaseScope): RetrievalDocument {
+  return {
+    contentId: candidate.contentId,
+    kind: WORD_KIND,
+    fields: [candidate.simplified, candidate.pinyin],
+    inScope: isWordInScope(candidate, scope),
+  };
+}
+
+function grammarDocument(
+  candidate: RetrievalGrammarCandidate,
+  scope: PhaseScope,
+): RetrievalDocument {
+  return {
+    contentId: candidate.contentId,
+    kind: GRAMMAR_KIND,
+    fields: [candidate.name, candidate.structure],
+    inScope: isGrammarInScope(candidate, scope),
+  };
 }
 
 /** NFKC then lowercase: the single folding applied to both the query and every compared field. */
@@ -120,21 +170,28 @@ function tokenise(text: string): string[] {
 
 export class DeterministicRetriever implements Retriever {
   private readonly source: RetrievalContentSource;
+  private readonly grammarSource: RetrievalGrammarContentSource | undefined;
 
-  constructor(source: RetrievalContentSource) {
+  constructor(source: RetrievalContentSource, grammarSource?: RetrievalGrammarContentSource) {
     this.source = source;
+    this.grammarSource = grammarSource;
   }
 
   async retrieve(query: RetrievalQuery): Promise<RetrievalResult> {
-    if (query.text.length === 0 || query.limit <= 0 || query.kind === "grammar") {
+    if (query.text.length === 0 || query.limit <= 0) {
       return emptyResult();
+    }
+    const normalised = query.text.normalize("NFKC");
+
+    if (query.kind === GRAMMAR_KIND) {
+      return this.retrieveGrammar(query, normalised);
     }
 
     const exact = await this.matchExactTiers(query.text);
     if (exact !== null) {
       return this.toResult(
         exact.candidates.map((candidate) => ({
-          candidate,
+          document: wordDocument(candidate, query.scope),
           matchedBy: exact.matchedBy,
           quality: TIER_SCORE[exact.matchedBy],
         })),
@@ -142,13 +199,12 @@ export class DeterministicRetriever implements Retriever {
       );
     }
 
-    const normalised = query.text.normalize("NFKC");
     if (normalised !== query.text) {
       const nfkc = await this.matchExactTiers(normalised);
       if (nfkc !== null) {
         return this.toResult(
           nfkc.candidates.map((candidate) => ({
-            candidate,
+            document: wordDocument(candidate, query.scope),
             matchedBy: "fuzzy_nfkc",
             quality: TIER_SCORE.fuzzy_nfkc,
           })),
@@ -158,13 +214,51 @@ export class DeterministicRetriever implements Retriever {
     }
 
     const corpus = await this.source.findAllWords();
+    const documents = corpus.map((candidate) => wordDocument(candidate, query.scope));
 
-    const fuzzy = this.matchFuzzy(normalised, corpus);
+    const fuzzy = this.matchFuzzy(normalised, documents);
     if (fuzzy.length > 0) {
       return this.toResult(fuzzy, query);
     }
 
-    return this.toResult(this.matchBm25(query.text, corpus), query);
+    return this.toResult(this.matchBm25(query.text, documents), query);
+  }
+
+  /**
+   * Grammar kind: content_id first, then the NFKC fuzzy and BM25 tiers over name and structure.
+   * Without a grammar source there is no content to match, so the result is `none`.
+   */
+  private async retrieveGrammar(
+    query: RetrievalQuery,
+    normalised: string,
+  ): Promise<RetrievalResult> {
+    if (this.grammarSource === undefined) {
+      return emptyResult();
+    }
+
+    const byId = await this.grammarSource.findPatternById(query.text);
+    if (byId !== null) {
+      return this.toResult(
+        [
+          {
+            document: grammarDocument(byId, query.scope),
+            matchedBy: "content_id",
+            quality: TIER_SCORE.content_id,
+          },
+        ],
+        query,
+      );
+    }
+
+    const corpus = await this.grammarSource.findAllPatterns();
+    const documents = corpus.map((candidate) => grammarDocument(candidate, query.scope));
+
+    const fuzzy = this.matchFuzzy(normalised, documents);
+    if (fuzzy.length > 0) {
+      return this.toResult(fuzzy, query);
+    }
+
+    return this.toResult(this.matchBm25(query.text, documents), query);
   }
 
   /** content_id, then glyph, then pinyin. Returns the first tier with any candidate, else null. */
@@ -188,15 +282,15 @@ export class DeterministicRetriever implements Retriever {
   }
 
   /**
-   * NFKC-folded edit-distance match against each word's simplified form and pinyin. A word
-   * matches on its best field and only when that similarity reaches FUZZY_MIN_SIMILARITY.
+   * NFKC-folded edit-distance match against each document's text fields. A document matches on
+   * its best field and only when that similarity reaches FUZZY_MIN_SIMILARITY.
    */
-  private matchFuzzy(normalised: string, corpus: readonly RetrievalWordCandidate[]): ScoredMatch[] {
+  private matchFuzzy(normalised: string, documents: readonly RetrievalDocument[]): ScoredMatch[] {
     const queryChars = Array.from(fold(normalised));
     const matches: ScoredMatch[] = [];
 
-    for (const candidate of corpus) {
-      const fields = [candidate.simplified, candidate.pinyin].filter(
+    for (const document of documents) {
+      const fields = document.fields.filter(
         (field): field is string => field !== null && field.length > 0,
       );
       const best = fields.reduce(
@@ -205,7 +299,7 @@ export class DeterministicRetriever implements Retriever {
       );
       if (best >= FUZZY_MIN_SIMILARITY) {
         matches.push({
-          candidate,
+          document,
           matchedBy: "fuzzy_nfkc",
           quality: TIER_SCORE.fuzzy_nfkc * best,
         });
@@ -216,38 +310,37 @@ export class DeterministicRetriever implements Retriever {
   }
 
   /**
-   * BM25 over each word's tokens (simplified characters plus pinyin syllables). Quality is the
-   * BM25 base scaled by the score relative to the best-scoring word, so the top word has
-   * quality TIER_SCORE.bm25.
+   * BM25 over each document's tokens (its text fields joined). Quality is the BM25 base scaled
+   * by the score relative to the best-scoring document, so the top document has quality
+   * TIER_SCORE.bm25.
    */
-  private matchBm25(text: string, corpus: readonly RetrievalWordCandidate[]): ScoredMatch[] {
+  private matchBm25(text: string, documents: readonly RetrievalDocument[]): ScoredMatch[] {
     const queryTerms = [...new Set(tokenise(text))];
     if (queryTerms.length === 0) return [];
 
-    const documents = corpus.map((candidate) => ({
-      candidate,
-      tokens: tokenise([candidate.simplified ?? "", candidate.pinyin ?? ""].join(" ")),
+    const scored = documents.map((document) => ({
+      document,
+      tokens: tokenise(document.fields.map((field) => field ?? "").join(" ")),
     }));
-    const documentCount = documents.length;
+    const documentCount = scored.length;
     const averageLength =
-      documents.reduce((total, document) => total + document.tokens.length, 0) /
-      Math.max(documentCount, 1);
+      scored.reduce((total, entry) => total + entry.tokens.length, 0) / Math.max(documentCount, 1);
 
     /** Documents containing each query term, aligned with `queryTerms` by index. */
     const documentFrequency = queryTerms.map(
-      (term) => documents.filter((document) => document.tokens.includes(term)).length,
+      (term) => scored.filter((entry) => entry.tokens.includes(term)).length,
     );
 
-    const scores = documents.map((document) => {
+    const scores = scored.map((entry) => {
       let score = 0;
       for (let termIndex = 0; termIndex < queryTerms.length; termIndex++) {
-        const termFrequency = document.tokens.filter(
+        const termFrequency = entry.tokens.filter(
           (token) => token === queryTerms[termIndex],
         ).length;
         if (termFrequency === 0) continue;
         const df = documentFrequency[termIndex];
         const idf = Math.log(1 + (documentCount - df + 0.5) / (df + 0.5));
-        const lengthNorm = 1 - BM25_B + BM25_B * (document.tokens.length / averageLength);
+        const lengthNorm = 1 - BM25_B + BM25_B * (entry.tokens.length / averageLength);
         score += (idf * termFrequency * (BM25_K1 + 1)) / (termFrequency + BM25_K1 * lengthNorm);
       }
       return score;
@@ -255,11 +348,11 @@ export class DeterministicRetriever implements Retriever {
 
     const bestScore = scores.reduce((top, score) => Math.max(top, score), 0);
     const matches: ScoredMatch[] = [];
-    documents.forEach((document, index) => {
+    scored.forEach((entry, index) => {
       const score = scores[index];
       if (score > 0) {
         matches.push({
-          candidate: document.candidate,
+          document: entry.document,
           matchedBy: "bm25",
           quality: TIER_SCORE.bm25 * (score / bestScore),
         });
@@ -280,10 +373,10 @@ export class DeterministicRetriever implements Retriever {
 
     const ranked: RetrievalHit[] = matches
       .map((match) => {
-        const scopeFactor = isInScope(match.candidate, query.scope) ? 1 : OUT_OF_SCOPE_FACTOR;
+        const scopeFactor = match.document.inScope ? 1 : OUT_OF_SCOPE_FACTOR;
         return {
-          contentId: match.candidate.contentId,
-          kind: WORD_KIND,
+          contentId: match.document.contentId,
+          kind: match.document.kind,
           score: match.quality * scopeFactor,
           matchedBy: match.matchedBy,
         };

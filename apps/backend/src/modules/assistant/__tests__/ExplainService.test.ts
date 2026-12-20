@@ -5,25 +5,36 @@
  *   error, low-confidence candidates, empty, guest path, truncation and the concurrent-write race.
  */
 import { describe, it, expect, beforeEach } from "vitest";
-import { HttpException } from "@nestjs/common";
-import type { AIQuotaConsumeRequest, AIQuotaDecision, IAIQuota } from "@mandarin/shared-types";
+import type {
+  AIQuotaConsumeRequest,
+  AIQuotaDecision,
+  AIQuotaState,
+  IAIQuota,
+} from "@mandarin/shared-types";
 import type { ExplainRequest } from "@mandarin/shared-types";
 import type {
   AIGenerateRequest,
   AIGenerateResult,
   IAIGateway,
 } from "../../ai/gateway/ai-gateway.types.js";
+import type { AICallLogHandle, AIOutcomePatch } from "../../ai/index.js";
 import type { RetrievalQuery, RetrievalResult, Retriever } from "../../retrieval/index.js";
 import {
   ExplainGenerationError,
   type ExplainCacheKey,
   type ExplainCacheRow,
   type ExplainCacheStore,
+  type ExplainOutcomeRecorder,
   type ExplainSubject,
   type ExplainSubjectSource,
   type NewGeneratedExplainRow,
 } from "../types/explain.js";
-import { ExplainService, fitExplainToBudget } from "../services/ExplainService.js";
+import {
+  ExplainService,
+  EXPLAIN_MAX_OUTPUT_TOKENS,
+  fitExplainToBudget,
+  hasQuotaHeadroom,
+} from "../services/ExplainService.js";
 
 const WORD_ID = "w_00001";
 const REQUEST: ExplainRequest = { contentId: WORD_ID, kind: "word", level: 1 };
@@ -126,6 +137,13 @@ class FakeGateway implements IAIGateway {
   }
 }
 
+const OPEN_STATE: AIQuotaState = {
+  feature: "explain",
+  used: { calls: 1, inputTokens: null, outputTokens: null },
+  limits: { calls: 5, inputTokens: null, outputTokens: null },
+  breaker: { active: false, until: null },
+};
+
 class FakeQuota implements IAIQuota {
   decision: AIQuotaDecision = {
     allowed: true,
@@ -135,15 +153,28 @@ class FakeQuota implements IAIQuota {
     remaining: 4,
     resetAt: "2026-12-21T00:00:00.000Z",
   };
+  stateValue: AIQuotaState = OPEN_STATE;
   consumes: AIQuotaConsumeRequest[] = [];
+  stateQueries: Array<Pick<AIQuotaConsumeRequest, "feature" | "userId" | "guestKey">> = [];
 
   async consume(request: AIQuotaConsumeRequest): Promise<AIQuotaDecision> {
     this.consumes.push(request);
     return this.decision;
   }
 
-  async state(): Promise<never> {
-    throw new Error("state is not used by the explain service");
+  async state(
+    query: Pick<AIQuotaConsumeRequest, "feature" | "userId" | "guestKey">,
+  ): Promise<AIQuotaState> {
+    this.stateQueries.push(query);
+    return this.stateValue;
+  }
+}
+
+class FakeOutcomes implements ExplainOutcomeRecorder {
+  recorded: Array<{ handle: AICallLogHandle; patch: AIOutcomePatch }> = [];
+
+  async recordOutcome(handle: AICallLogHandle, patch: AIOutcomePatch): Promise<void> {
+    this.recorded.push({ handle, patch });
   }
 }
 
@@ -153,6 +184,7 @@ describe("ExplainService", () => {
   let retriever: FakeRetriever;
   let gateway: FakeGateway;
   let quota: FakeQuota;
+  let outcomes: FakeOutcomes;
   let service: ExplainService;
 
   beforeEach(() => {
@@ -161,8 +193,9 @@ describe("ExplainService", () => {
     retriever = new FakeRetriever();
     gateway = new FakeGateway();
     quota = new FakeQuota();
+    outcomes = new FakeOutcomes();
     retriever.result = EXACT_HIT;
-    service = new ExplainService({ retriever, cache, subjects, gateway, quota });
+    service = new ExplainService({ retriever, cache, subjects, gateway, quota, outcomes });
   });
 
   it("returns a cache row with no retrieval, gateway or quota call", async () => {
@@ -278,8 +311,13 @@ describe("ExplainService", () => {
     expect(quota.consumes).toHaveLength(0);
   });
 
-  it("generates on a miss: consumes quota before the vendor call and persists the row", async () => {
+  it("generates on a miss: checks headroom, calls the vendor, consumes on success and persists the row", async () => {
     const order: string[] = [];
+    quota.state = async (query) => {
+      order.push("state");
+      quota.stateQueries.push(query);
+      return quota.stateValue;
+    };
     quota.consume = async (request) => {
       order.push("quota");
       quota.consumes.push(request);
@@ -305,8 +343,15 @@ describe("ExplainService", () => {
 
     const response = await service.explain(REQUEST, ACTOR);
 
-    expect(order).toEqual(["quota", "gateway"]);
+    expect(order).toEqual(["state", "gateway", "quota"]);
+    expect(quota.stateQueries[0]).toMatchObject({ feature: "explain", userId: "user-1" });
     expect(quota.consumes[0]).toMatchObject({ feature: "explain", userId: "user-1" });
+    expect(outcomes.recorded).toEqual([
+      {
+        handle: { id: "log-1", createdAt: "2026-12-20T00:00:00.000Z" },
+        patch: { outcome: "accepted", retrievalHit: true, lowConfidence: false, redirect: false },
+      },
+    ]);
     expect(gateway.requests[0]).toMatchObject({
       task: "explain",
       maxTokens: 512,
@@ -335,7 +380,35 @@ describe("ExplainService", () => {
     });
   });
 
-  it("refuses generation when quota is exhausted, before any vendor call", async () => {
+  it("answers quota_exhausted with no vendor call when headroom is gone", async () => {
+    quota.stateValue = {
+      ...OPEN_STATE,
+      used: { calls: 5, inputTokens: null, outputTokens: null },
+    };
+
+    const response = await service.explain(REQUEST, GUEST_ACTOR);
+
+    expect(response).toEqual({ status: "quota_exhausted" });
+    expect(quota.stateQueries[0]).toMatchObject({ feature: "explain", guestKey: "guest-hash" });
+    expect(gateway.requests).toHaveLength(0);
+    expect(quota.consumes).toHaveLength(0);
+    expect(cache.inserts).toHaveLength(0);
+    expect(outcomes.recorded).toHaveLength(0);
+  });
+
+  it("answers quota_exhausted with no vendor call when the breaker is active", async () => {
+    quota.stateValue = {
+      ...OPEN_STATE,
+      breaker: { active: true, until: "2026-12-21T00:00:00.000Z" },
+    };
+
+    const response = await service.explain(REQUEST, ACTOR);
+
+    expect(response).toEqual({ status: "quota_exhausted" });
+    expect(gateway.requests).toHaveLength(0);
+  });
+
+  it("answers quota_exhausted with no row and no outcome when consume refuses after a usable body", async () => {
     quota.decision = {
       allowed: false,
       reason: "guest_quota_exhausted",
@@ -346,12 +419,76 @@ describe("ExplainService", () => {
       retryAfterSeconds: 3600,
     };
 
-    const error = await service.explain(REQUEST, GUEST_ACTOR).catch((caught: unknown) => caught);
+    const response = await service.explain(REQUEST, GUEST_ACTOR);
 
-    expect(error).toBeInstanceOf(HttpException);
-    expect((error as HttpException).getStatus()).toBe(429);
-    expect(gateway.requests).toHaveLength(0);
+    expect(response).toEqual({ status: "quota_exhausted" });
+    expect(gateway.requests).toHaveLength(1);
+    expect(quota.consumes).toHaveLength(1);
     expect(cache.inserts).toHaveLength(0);
+    expect(outcomes.recorded).toHaveLength(0);
+  });
+
+  it("consumes nothing and writes no row when the gateway fails", async () => {
+    gateway.result = { ok: false, body: null, outputTokens: 0, errorCode: "timeout" };
+
+    await expect(service.explain(REQUEST, ACTOR)).rejects.toBeInstanceOf(ExplainGenerationError);
+
+    expect(gateway.requests).toHaveLength(1);
+    expect(quota.consumes).toHaveLength(0);
+    expect(cache.inserts).toHaveLength(0);
+    expect(outcomes.recorded).toHaveLength(0);
+  });
+
+  it("consumes nothing and writes no row when the model body is empty", async () => {
+    gateway.result = { ok: true, body: "   ", outputTokens: 5 };
+
+    await expect(service.explain(REQUEST, ACTOR)).rejects.toBeInstanceOf(ExplainGenerationError);
+
+    expect(quota.consumes).toHaveLength(0);
+    expect(cache.inserts).toHaveLength(0);
+    expect(outcomes.recorded).toHaveLength(0);
+  });
+
+  describe("hasQuotaHeadroom", () => {
+    it("has headroom when no dimension is at its cap and the breaker is open", () => {
+      expect(hasQuotaHeadroom(OPEN_STATE)).toBe(true);
+    });
+
+    it("has headroom when a dimension has no recorded use or no cap", () => {
+      expect(
+        hasQuotaHeadroom({
+          ...OPEN_STATE,
+          used: { calls: null, inputTokens: 900, outputTokens: null },
+          limits: { calls: 5, inputTokens: null, outputTokens: 10 },
+        }),
+      ).toBe(true);
+    });
+
+    it("has no headroom when a calls cap is reached", () => {
+      expect(
+        hasQuotaHeadroom({
+          ...OPEN_STATE,
+          used: { calls: 5, inputTokens: null, outputTokens: null },
+        }),
+      ).toBe(false);
+    });
+
+    it("has no headroom when a token cap is exceeded", () => {
+      expect(
+        hasQuotaHeadroom({
+          feature: "explain",
+          used: { calls: null, inputTokens: 1001, outputTokens: null },
+          limits: { calls: null, inputTokens: 1000, outputTokens: null },
+          breaker: { active: false, until: null },
+        }),
+      ).toBe(false);
+    });
+
+    it("has no headroom when the breaker is active", () => {
+      expect(hasQuotaHeadroom({ ...OPEN_STATE, breaker: { active: true, until: null } })).toBe(
+        false,
+      );
+    });
   });
 
   it("rejects an empty model body with no cache write", async () => {
@@ -481,6 +618,26 @@ describe("fitExplainToBudget", () => {
   it("keeps the whole body and flags truncation when no boundary exists", () => {
     expect(fitExplainToBudget("no boundary here", 512)).toEqual({
       body: "no boundary here",
+      truncated: true,
+    });
+  });
+
+  it("does not flag truncation when an at-budget body already ends on a sentence terminator", () => {
+    expect(
+      fitExplainToBudget("First sentence. Second sentence.", EXPLAIN_MAX_OUTPUT_TOKENS),
+    ).toEqual({ body: "First sentence. Second sentence.", truncated: false });
+  });
+
+  it("does not flag truncation for an at-budget body ending on a Chinese terminator", () => {
+    expect(fitExplainToBudget("这是一个词。它很常见！", EXPLAIN_MAX_OUTPUT_TOKENS)).toEqual({
+      body: "这是一个词。它很常见！",
+      truncated: false,
+    });
+  });
+
+  it("keeps the trailing terminator when an over-budget body is cut at a boundary", () => {
+    expect(fitExplainToBudget("Done here. Cut off", EXPLAIN_MAX_OUTPUT_TOKENS)).toEqual({
+      body: "Done here.",
       truncated: true,
     });
   });

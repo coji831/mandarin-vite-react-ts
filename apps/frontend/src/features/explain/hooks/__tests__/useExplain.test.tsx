@@ -1,6 +1,6 @@
 /**
  * useExplain.test.tsx — Epic 42 / Story 42-7. State transitions of the Explain hook:
- * collapsed default, loading, populated (truncated), candidates, empty, 429 quota, 503 error,
+ * collapsed default, loading, populated (truncated), candidates, empty, quota_exhausted (HTTP 200), 503 error,
  * network offline, retry, candidate choice, report-a-mistake (auth only), feedback submit.
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
@@ -21,6 +21,8 @@ const SUBJECT = { contentId: "我们", kind: "word", level: 1 };
 function httpError(status: number) {
   return { message: "x", status, code: undefined };
 }
+
+const QUOTA: ExplainResponse = { status: "quota_exhausted" };
 
 const OK: ExplainResponse = {
   status: "ok",
@@ -81,16 +83,27 @@ describe("useExplain", () => {
     await waitFor(() => expect(result.current.phase).toBe("empty"));
   });
 
-  it("maps 429 to quota-exhausted and 503 to error", async () => {
-    mockFetchExplain.mockRejectedValueOnce(httpError(429));
-    const quota = renderHook(() => useExplain(SUBJECT, { isGuest: false }));
-    act(() => quota.result.current.toggle());
-    await waitFor(() => expect(quota.result.current.phase).toBe("quota-exhausted"));
+  it("maps a quota_exhausted body (HTTP 200) to quota-exhausted, not to empty", async () => {
+    mockFetchExplain.mockResolvedValueOnce(QUOTA);
+    const { result } = renderHook(() => useExplain(SUBJECT, { isGuest: false }));
+    act(() => result.current.toggle());
+    await waitFor(() => expect(result.current.phase).toBe("quota-exhausted"));
+    expect(result.current.body).toBeUndefined();
+    expect(result.current.canReport).toBe(false);
+  });
 
+  it("maps 503 to error", async () => {
     mockFetchExplain.mockRejectedValueOnce(httpError(503));
     const failed = renderHook(() => useExplain(SUBJECT, { isGuest: false }));
     act(() => failed.result.current.toggle());
     await waitFor(() => expect(failed.result.current.phase).toBe("error"));
+  });
+
+  it("does not treat an HTTP 429 as quota (the explain route never answers 429)", async () => {
+    mockFetchExplain.mockRejectedValueOnce(httpError(429));
+    const { result } = renderHook(() => useExplain(SUBJECT, { isGuest: false }));
+    act(() => result.current.toggle());
+    await waitFor(() => expect(result.current.phase).toBe("error"));
   });
 
   it("maps a network failure to offline and retry reloads it", async () => {
@@ -109,7 +122,7 @@ describe("useExplain", () => {
   });
 
   it("does not auto-retry quota-exhausted on reopen", async () => {
-    mockFetchExplain.mockRejectedValueOnce(httpError(429));
+    mockFetchExplain.mockResolvedValueOnce(QUOTA);
     const { result } = renderHook(() => useExplain(SUBJECT, { isGuest: false }));
     act(() => result.current.toggle());
     await waitFor(() => expect(result.current.phase).toBe("quota-exhausted"));
@@ -202,8 +215,8 @@ describe("useExplain", () => {
 });
 
 describe("classifyExplainError", () => {
-  it("maps 429 to quota, a status-less network code to offline, anything else to error", () => {
-    expect(classifyExplainError({ status: 429 })).toBe("quota-exhausted");
+  it("maps a status-less network code to offline and anything else, 429 included, to error", () => {
+    expect(classifyExplainError({ status: 429 })).toBe("error");
     expect(classifyExplainError({ code: "ERR_NETWORK" })).toBe("offline");
     expect(classifyExplainError({ status: 503 })).toBe("error");
     expect(classifyExplainError(undefined)).toBe("error");

@@ -33,6 +33,7 @@ import { explainV1, type ExplainPromptInput, type ExplainPromptOutput } from "./
 
 export { definePrompt };
 export type { PromptDefinition, PromptDefaults, ResolvedPrompt };
+export type { ExplainPromptInput, ExplainPromptOutput } from "./explain/v1.js";
 
 export interface PromptMap {
   mnemonic_story: PromptDefinition<MnemonicStoryInput, MnemonicStoryOutput>;

@@ -5,7 +5,7 @@
  * `detail` body only (D5); never in review or quiz Focus surfaces.
  */
 import { useId } from "react";
-import { useAuth } from "../auth/context/AuthContext";
+import { useAuth } from "features/auth";
 import { ExplainSlotView } from "./components/ExplainSlotView";
 import { useExplain, type ExplainSubject } from "./hooks/useExplain";
 

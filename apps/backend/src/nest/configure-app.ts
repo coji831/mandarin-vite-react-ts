@@ -28,6 +28,7 @@ import { accessLogMiddleware } from "./access-log.middleware.js";
 import { corsOptions } from "./cors-options.js";
 import { requestIdMiddleware } from "./request-id.middleware.js";
 import {
+  rateLimitAssistantFeedback,
   rateLimitAuth,
   rateLimitClientErrors,
   rateLimitMnemonics,
@@ -95,6 +96,9 @@ export function configureNestShellApp(app: INestApplication): void {
   // Quiz AI-feedback limiter (10/min per IP) — path-scoped so it guards only
   // the POST /v1/quiz/feedback route.
   expressApp.use("/api/v1/quiz/feedback", rateLimitQuizFeedback);
+  // Assistant feedback limiter (10/min per IP, Epic 42 / Story 42-6) — path-scoped so it guards
+  // only the POST /v1/assistant/feedback route.
+  expressApp.use("/api/v1/assistant/feedback", rateLimitAssistantFeedback);
   // Client-error capture limiter (30/min per IP, Epic 33 / Story 33-8) —
   // path-scoped to the public POST /v1/client-errors route.
   expressApp.use("/api/v1/client-errors", rateLimitClientErrors);

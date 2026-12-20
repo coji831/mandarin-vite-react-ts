@@ -837,8 +837,11 @@ export interface ExplainRequest {
 /** Where an explain body was served from. `db` is shared content, not the cache. */
 export type ExplainSource = "curated" | "cache" | "db" | "generated";
 
-/** Outcome status of an explain call. A quota refusal is a 429 error, not a status. */
-export type ExplainStatus = "ok" | "candidates" | "empty";
+/**
+ * Outcome status of an explain call, returned with HTTP 200. `quota_exhausted` is a structured
+ * refusal (no generation ran, nothing was consumed), not an HTTP error.
+ */
+export type ExplainStatus = "ok" | "candidates" | "empty" | "quota_exhausted";
 
 /** Retrieval match tier for an explain candidate (mirrors the retrieval seam, kept structural here per D10). */
 export type ExplainCandidateMatchedBy = "content_id" | "glyph" | "pinyin" | "fuzzy_nfkc" | "bm25";
@@ -859,7 +862,6 @@ export interface ExplainResponse {
   truncated?: boolean;
   candidates?: ExplainCandidate[];
   explainId?: string;
-  quota?: AIQuotaState;
 }
 
 /** Body of `POST /v1/assistant/feedback` (authenticated only, D4). `note` is optional. */
