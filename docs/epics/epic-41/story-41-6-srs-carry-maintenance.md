@@ -1,13 +1,13 @@
 ---
 purpose: "Story 41-6 — SRS interval carry, spoken retention maintenance and PS-02 audio exclusion (backend)"
-status: planned
+status: completed
 last-verified: 2026-12-20
 type: story
 ---
 
 # Story 41-6: SRS carry and maintenance
 
-**Status:** planned
+**Status:** completed
 
 ## Requirement
 
@@ -15,10 +15,10 @@ type: story
 
 ### Acceptance criteria
 
-- [ ] AC5: existing `SrsCardState` timestamps (`lastReviewed`, `nextReview`, `intervalDays`) are equal before and after the switch (timestamp equality test).
-- [ ] Carried-over words remain in low-frequency review (spoken retention).
-- [ ] AC11 (PS-02): a carried-over item marked audio-and-meaning mastered is excluded from beginner Pinyin and isolated audio-intro drills on the Standard track.
-- [ ] AC4 (daily cap, across a week): the bridge schedule stays within 10 new items per day.
+- [x] AC5: existing `SrsCardState` timestamps (`lastReviewed`, `nextReview`, `intervalDays`) are equal before and after the switch (timestamp equality test).
+- [x] Carried-over words remain in low-frequency review (spoken retention).
+- [x] AC11 (PS-02): a carried-over item marked audio-and-meaning mastered is excluded from beginner Pinyin and isolated audio-intro drills on the Standard track.
+- [x] AC4 (daily cap, across a week): the bridge schedule stays within 10 new items per day.
 
 ### Rules
 
@@ -27,11 +27,17 @@ type: story
 
 ## Verification
 
-| Command                                               | Result |
-| ----------------------------------------------------- | ------ |
-| `npx vitest run` on the SRS carry test (apps/backend) | —      |
+| Command                                            | Result                                                                    |
+| -------------------------------------------------- | ------------------------------------------------------------------------- |
+| `npx vitest run src/modules/bridge` (apps/backend) | 7 files, 53 tests passed (incl. srsCarry.test.ts, bridgeSchedule.test.ts) |
+| `npm run typecheck --workspace=@mandarin/backend`  | clean                                                                     |
+| `npm run format:check`                             | all matched files use Prettier code style                                 |
+| `npm run lint`                                     | 0 errors, 30 warnings (pre-existing, none in bridge)                      |
+| `npm run build`                                    | exit 0                                                                    |
+| `npm test`                                         | exit 0 (changed scope)                                                    |
 
 ## Status
 
 - Commits: none yet.
-- Not done / limitations: none planned.
+- Landed: `services/srsCarry.ts` (carry owns no SRS field; read-only low-frequency maintenance selection; PS-02 drill filter over the shared `isMastered` and `getStudiedSet`); `services/bridgeSchedule.ts` (`scheduleGapQueue`: entry i due on offset `floor(i / cap)`); `BridgeConfirmService` now persists the full ordered queue with day offsets (BRIDGE_DAILY_CAP per day) instead of the day-one list.
+- Not done / limitations: "low-frequency review" is expressed as selection over the existing interval-based `nextReview`; no SRS row is rewritten, so AC5 holds by construction. The PS-02 filter is exported for the Standard-track drill composer; no bridge-module drill composer exists to call it yet (Epic 35's composer applies the same rule server-side). Tier 2 gates (6-20) are not run in this story build.
