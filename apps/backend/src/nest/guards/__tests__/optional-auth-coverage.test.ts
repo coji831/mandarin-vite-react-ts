@@ -235,6 +235,15 @@ const OPTIONAL_AUTH_ROUTES: OptionalAuthRouteRow[] = [
       "ReadersService.lookupWord → ReadersRepository.findWordByGlyph (word table, no identity predicate); the `userId` guard skips LearnerTrackService.getTrack",
   },
   {
+    verb: "GET",
+    path: "/v1/bridge/carryover",
+    handler: "src/modules/bridge/nest/bridge-nest.controller.ts#carryover",
+    guestBehaviour:
+      "`{ carryover: null }` (200) with no read and no service call when `req.userId === undefined`; read-only, never writes or changes the track (Epic 41 / 41-7 prerequisite)",
+    reaches:
+      "guest: none (the controller returns before BridgeCarryoverService). Signed-in: BridgeCarryoverService.read → BridgeRepository.listLearnerRows (srsCardState, the caller's rows only) + loadCatalog; computeCarryover (pure); no transaction, no write",
+  },
+  {
     verb: "POST",
     path: "/v1/bridge/confirm",
     handler: "src/modules/bridge/nest/bridge-nest.controller.ts#confirm",
