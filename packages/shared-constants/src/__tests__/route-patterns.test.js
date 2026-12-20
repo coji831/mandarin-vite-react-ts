@@ -98,6 +98,18 @@ describe("Handwriting rate seam contracts (Story 36-1)", () => {
     expect(DTS_SOURCE).toContain("readonly HANDWRITING_SUPPRESSED: 403;");
     expect(DTS_SOURCE).toContain("readonly INVALID_SYLLABUS_OR_SUBSET: 422;");
   });
+
+  it("registers the bridge error codes as 409 with a Failed-to message (Epic 41)", async () => {
+    const { ERROR_MESSAGES, BRIDGE_ERROR_STATUS } = await import("../index.js");
+    expect(ERROR_MESSAGES.BRIDGE_NOT_FAST_CASUAL).toMatch(/^Failed to /);
+    expect(ERROR_MESSAGES.BRIDGE_TIER_LOCKED).toMatch(/^Failed to /);
+    expect(BRIDGE_ERROR_STATUS).toEqual({
+      BRIDGE_NOT_FAST_CASUAL: 409,
+      BRIDGE_TIER_LOCKED: 409,
+    });
+    expect(DTS_SOURCE).toContain("readonly BRIDGE_TIER_LOCKED: string;");
+    expect(DTS_SOURCE).toContain("readonly BRIDGE_NOT_FAST_CASUAL: 409;");
+  });
 });
 
 describe("ROUTE_PATTERNS — Epic 37 speaking guardrail routes (Story 37-1)", () => {

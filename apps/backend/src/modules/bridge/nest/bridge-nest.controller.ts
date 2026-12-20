@@ -44,6 +44,7 @@ import {
   UseGuards,
 } from "@nestjs/common";
 import type { Request } from "express";
+import { ERROR_MESSAGES } from "@mandarin/shared-constants";
 import { createLogger } from "../../../shared/utils/logger.js";
 import { OptionalAuthGuard } from "../../../nest/guards/optional-auth.guard.js";
 import { BridgeCarryoverService } from "../services/BridgeCarryoverService.js";
@@ -102,7 +103,7 @@ export class BridgeNestController {
       if (error instanceof BridgeNotFastCasualError) {
         throw new ConflictException({
           code: "BRIDGE_NOT_FAST_CASUAL",
-          message: "Failed to confirm bridge transition",
+          message: ERROR_MESSAGES.BRIDGE_NOT_FAST_CASUAL,
         });
       }
       logger.error("Failed to confirm bridge transition", error);
@@ -156,7 +157,7 @@ export class BridgeNestController {
       if (error instanceof BridgeTierLockedError) {
         throw new ConflictException({
           code: "BRIDGE_TIER_LOCKED",
-          message: "Failed to complete bridge item",
+          message: ERROR_MESSAGES.BRIDGE_TIER_LOCKED,
         });
       }
       if (error instanceof BridgeItemNotFoundError) {

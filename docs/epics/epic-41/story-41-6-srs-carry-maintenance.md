@@ -17,7 +17,7 @@ type: story
 
 - [x] AC5: existing `SrsCardState` timestamps (`lastReviewed`, `nextReview`, `intervalDays`) are equal before and after the switch (timestamp equality test).
 - [x] Carried-over words remain in low-frequency review (spoken retention).
-- [x] AC11 (PS-02): a carried-over item marked audio-and-meaning mastered is excluded from beginner Pinyin and isolated audio-intro drills on the Standard track.
+- [ ] AC11 (PS-02): a carried-over item marked audio-and-meaning mastered is excluded from beginner Pinyin and isolated audio-intro drills on the Standard track. **Not met in this epic's code path**: carry-forward to Epic 35's composer (see the epic 41 README deferral table).
 - [x] AC4 (daily cap, across a week): the bridge schedule stays within 10 new items per day.
 
 ### Rules
@@ -40,4 +40,4 @@ type: story
 
 - Commits: none yet.
 - Landed: `services/srsCarry.ts` (carry owns no SRS field; read-only low-frequency maintenance selection; PS-02 drill filter over the shared `isMastered` and `getStudiedSet`); `services/bridgeSchedule.ts` (`scheduleGapQueue`: entry i due on offset `floor(i / cap)`); `BridgeConfirmService` now persists the full ordered queue with day offsets (BRIDGE_DAILY_CAP per day) instead of the day-one list.
-- Not done / limitations: "low-frequency review" is expressed as selection over the existing interval-based `nextReview`; no SRS row is rewritten, so AC5 holds by construction. The PS-02 filter is exported for the Standard-track drill composer; no bridge-module drill composer exists to call it yet (Epic 35's composer applies the same rule server-side). Tier 2 gates (6-20) are not run in this story build.
+- Not done / limitations: "low-frequency review" is expressed as selection over the existing interval-based `nextReview`; no SRS row is rewritten, so AC5 holds by construction. The PS-02 filter `filterPs02Drills` is exported but has no production caller: the bridge module has no drill composer and no item-list read route (`GET /v1/bridge/carryover` returns counts only), and the study module cannot be imported from the bridge module. Wiring it would need a new read route, so AC11 is un-ticked and carried forward. The Standard-track suppression itself is applied by Epic 35's `StudyQueueCandidateProvider` (`apps/backend/src/modules/study/services/StudyQueueCandidateProvider.ts`, `isMastered` over `audio_spoken`), which serves every learner's mastered audio rows. Tier 2 gates (6-20) are not run in this story build.
