@@ -97,6 +97,51 @@ const workers = Object.entries(registry)
   .map(([k]) => k);
 const runtime = Array.isArray(config.runtime_agents) ? config.runtime_agents : [];
 
+// E. dispatch policy parity (A2, 2026-12-20): the registry is the source of each role's IDE dispatch
+// model and effort (`ide_dispatch`; hermes via `config.runtime_dispatch`), and the governor reference
+// §2a table must say the same. Only haiku and sonnet are allowed; opus and fable are refused.
+const REF = "docs/guides/governance/governor-reference.md";
+const ALLOWED_MODELS = new Set(["haiku", "sonnet"]);
+function refDispatchTable() {
+  const text = fs.readFileSync(path.join(ROOT, REF), "utf8");
+  const start = text.indexOf("## 2a.");
+  if (start < 0) return null;
+  const rest = text.slice(start + 1);
+  const section = rest.slice(0, Math.max(0, rest.search(/\n## /)) || undefined);
+  const table = new Map();
+  for (const line of section.split("\n")) {
+    const m = /^\|\s*([a-z-]+)\s*\|[^|]*\|\s*`(\w+)`\s*\|\s*`(\w+)`\s*\|/.exec(line);
+    if (m) table.set(m[1], { model: m[2], effort: m[3] });
+  }
+  return table;
+}
+const expected = new Map();
+for (const [k, v] of Object.entries(registry)) {
+  if (v && typeof v === "object" && v.ide_dispatch) expected.set(k, v.ide_dispatch);
+}
+for (const [k, v] of Object.entries(config.runtime_dispatch ?? {})) expected.set(k, v);
+const refTable = refDispatchTable();
+const dispatchFails = [];
+if (!refTable) dispatchFails.push(`${REF} has no "## 2a." section`);
+else {
+  for (const [agent, want] of expected) {
+    const got = refTable.get(agent);
+    if (!got)
+      dispatchFails.push(
+        `${agent}: missing from ${REF} §2a (registry says ${want.model}/${want.effort})`,
+      );
+    else if (got.model !== want.model || got.effort !== want.effort)
+      dispatchFails.push(
+        `${agent}: ${REF} §2a says ${got.model}/${got.effort}, registry says ${want.model}/${want.effort}`,
+      );
+  }
+  for (const agent of refTable.keys())
+    if (!expected.has(agent)) dispatchFails.push(`${agent}: in ${REF} §2a but not in the registry`);
+}
+for (const [agent, want] of expected)
+  if (!ALLOWED_MODELS.has(want.model))
+    dispatchFails.push(`${agent}: model ${want.model} is not allowed (haiku or sonnet)`);
+
 const gatesFailed = rows.filter((r) => !r.ok || !r.runner);
 const agentFails = [
   ...workers.filter((k) => !onDisk.includes(k)).map((a) => `no .claude/agents/${a}.md`),
@@ -116,6 +161,7 @@ const fails = [
     .map((r) => `gate ${r.row} ${r.label}: no solar command runs "${r.script}"`),
   ...invented.map((e) => `solar:${e.key} runs nonexistent script(s): ${e.missing.join(", ")}`),
   ...agentFails,
+  ...dispatchFails.map((f) => `dispatch policy: ${f}`),
 ];
 
 const L = Math.max(...rows.map((r) => r.label.length), 5);
@@ -137,6 +183,9 @@ console.log(
   `  C solar invents nothing: ${invented.length ? `${invented.length} finding(s)` : "ok"}`,
 );
 console.log(`  D agent parity: ${agentFails.length ? `${agentFails.length} finding(s)` : "ok"}`);
+console.log(
+  `  E dispatch policy (registry = §2a): ${dispatchFails.length ? `${dispatchFails.length} finding(s)` : `ok, ${expected.size} agents`}`,
+);
 for (const f of fails) console.log(`  ✗ ${f}`);
 const verdict = fails.length
   ? `❌ ${fails.length} finding(s): a governed run cannot execute this gate set`

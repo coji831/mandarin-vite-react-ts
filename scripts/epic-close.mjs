@@ -280,11 +280,49 @@ function sweep(dirs) {
   return 0;
 }
 
+// A1 (owner rule, 2026-12-20): the close may not change a binding epic's status to `completed`, or
+// tick one of its acceptance criteria, without an owner ack in the commit that makes the change.
+// The ack is a body line `Owner-ack: <date> "<owner's words>"`. Checked on git history, because the
+// binding text is what wins on conflict and a close record can be rewritten after the fact.
+const BINDING = (epicId) => `docs/planning/epics/epic-${epicId}.md`;
+
+function ownerAckFindings(epicId) {
+  const rel = BINDING(epicId);
+  if (!fs.existsSync(path.join(ROOT, rel))) return [];
+  const shas = git(["log", "-G^epic-status:", "--format=%H", "--", rel])
+    .split("\n")
+    .filter(Boolean);
+  const findings = [];
+  for (const sha of shas) {
+    const diff = git(["show", "--format=", "-U0", sha, "--", rel]);
+    const addedStatus = diff.split("\n").filter((l) => /^\+epic-status:/.test(l));
+    const completedNow = addedStatus.some((l) => /completed\b/.test(l) && !/with-gaps/.test(l));
+    const ticked = diff.split("\n").filter((l) => /^\+\s*-\s*\[x\]/i.test(l)).length;
+    if (!completedNow && ticked === 0) continue;
+    const body = git(["log", "-1", "--format=%B", sha]);
+    if (!/^Owner-ack:\s*\S/m.test(body)) {
+      const what = [
+        completedNow ? "epic-status set to completed" : null,
+        ticked ? `${ticked} AC tick(s)` : null,
+      ]
+        .filter(Boolean)
+        .join(" and ");
+      findings.push(
+        `${rel} ${what} in ${sha.slice(0, 8)} without an owner ack (add an \`Owner-ack: <date> "<words>"\` line to that commit's body)`,
+      );
+    }
+    break; // only the latest change to the binding status is the close being judged
+  }
+  return findings;
+}
+
 function check(dirs) {
   const findings = [];
   console.log(`\n🔍 Epic close check — ${dirs.length} epic folder(s)`);
   for (const dir of dirs) {
     const closed = isClosed(dir);
+    if (closed && epicNumberOf(dir) >= GATES_FROM)
+      findings.push(...ownerAckFindings(epicNumberOf(dir)));
     for (const rel of mdFiles(dir)) {
       const text = fs.readFileSync(path.join(ROOT, rel), "utf8");
       const lines = text.split("\n");

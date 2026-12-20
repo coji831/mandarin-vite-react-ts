@@ -13,5 +13,11 @@
     "hermes",
     "governor-v5"
   ],
-  "runtime_agents_reason": "Both are the SOLAR runtime itself - the intake classifier and the governor entry point - not workers it orchestrates."
+  "runtime_agents_reason": "Both are the SOLAR runtime itself - the intake classifier and the governor entry point - not workers it orchestrates.",
+  "runtime_dispatch": {
+    "hermes": {
+      "model": "haiku",
+      "effort": "low"
+    }
+  }
 }

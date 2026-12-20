@@ -20,6 +20,8 @@ using a tool:
   `gh pr create|view|edit`, a PR body in a temp file **outside** the repo, and
   appending your block to `.solar/ledger.md` (§4) - e.g. `printf '%s\n' ... >> .solar/ledger.md`
   or Write/Edit on that one file.
+- **You must not** call `ScheduleWakeup`, `CronCreate` or `/loop`. A subagent that does not
+  report is a blocker: write it in the ledger block and report it; the owner decides (A3).
 - **You must not** call Write, Edit, NotebookEdit, or run a repo-writing Bash
   command (`cat >`, `>>`, heredoc, `sed -i`, `python -`, `git add`, `git commit`,
   `git reset`, `git checkout --`) on any file other than `.solar/ledger.md` - the
@@ -115,7 +117,7 @@ Model and effort for each Agent call: read `docs/guides/governance/governor-refe
 
 ## 3. The chain - mandatory, link by link
 
-The lifecycle is the four skills in `.claude/skills/` (index: `.github/skills-registry.json`):
+The lifecycle is the four skills in `.claude/skills/` (index: `.claude/skills-registry.json`):
 `epic-plan` -> `epic-build` -> `epic-close` -> `ship-pr`, plus `quality-gates` for every commit, close
 and merge. The skills are checklists you **execute by dispatching**: the link owns the artifact, you
 never write it. `skills:` does not preload into the main session - call `Skill` (fallback:
