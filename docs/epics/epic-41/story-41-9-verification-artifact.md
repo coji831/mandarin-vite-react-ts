@@ -28,9 +28,9 @@ Runs last. Writes the structured record `verification-artifacts/test-report-41-9
 
 ## Verification
 
-| Command                                  | Result |
-| ---------------------------------------- | ------ |
-| `npx vitest run` (apps/backend, simulation) | —   |
+| Command                                     | Result |
+| ------------------------------------------- | ------ |
+| `npx vitest run` (apps/backend, simulation) | —      |
 
 ## Status
 

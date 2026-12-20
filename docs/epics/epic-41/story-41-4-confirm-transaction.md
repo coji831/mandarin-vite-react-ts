@@ -29,9 +29,9 @@ One database transaction writes the track change, the `PathTransitionEvent` and 
 
 ## Verification
 
-| Command                                  | Result |
-| ---------------------------------------- | ------ |
-| `npx vitest run` on the confirm test (apps/backend) | — |
+| Command                                             | Result |
+| --------------------------------------------------- | ------ |
+| `npx vitest run` on the confirm test (apps/backend) | —      |
 
 ## Status
 

@@ -31,9 +31,9 @@ Reports archetype, 1200 px, browse. Renders before the HSK dashboard.
 
 ## Verification
 
-| Command                                  | Result |
-| ---------------------------------------- | ------ |
-| `npm run test --workspace=@mandarin/frontend` (summary component) | — |
+| Command                                                           | Result |
+| ----------------------------------------------------------------- | ------ |
+| `npm run test --workspace=@mandarin/frontend` (summary component) | —      |
 
 ## Status
 
