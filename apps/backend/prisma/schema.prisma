@@ -1248,3 +1248,54 @@ model SpeakingNudge {
 
   @@unique([userId, kind, isoWeekKey])
 }
+
+// ── Epic 41 Path-Switch Bridge (Story 41-1) ──
+// PathTransitionEvent: append-only record of one Fast Casual -> Standard HSK switch.
+// No update path in code; enforced by the service layer in story 41-4.
+// daily_bridge_cap is stored here (value 10 per the epic README decision), not learner-editable in v1.
+model PathTransitionEvent {
+  transition_id            String    @id @default(uuid())
+  user_id                  String
+  from_track               String
+  to_track                 String
+  target_hsk_level         Int
+  carried_audio_count      Int
+  carried_recognition_count Int
+  daily_bridge_cap         Int       @default(10)
+  triggered_at             DateTime  @default(now())
+  confirmed_at             DateTime?
+
+  bridge_queue_items BridgeQueueItem[]
+
+  @@index([user_id, triggered_at])
+}
+
+enum BridgeTier {
+  tier_1_recognition
+  tier_2_handwriting
+  tier_3_grammar
+  tier_4_unseen_hsk
+}
+
+enum BridgeUnlockStatus {
+  active
+  locked_pending_recognition
+  completed
+}
+
+// BridgeQueueItem: one queued gap item for a learner, created by a PathTransitionEvent.
+model BridgeQueueItem {
+  bridge_item_id       String           @id @default(uuid())
+  transition_id       String
+  user_id             String
+  tier                BridgeTier
+  language_item_id    String?
+  grammar_pattern_id  String?
+  unlock_status       BridgeUnlockStatus @default(active)
+  scheduled_day_offset Int              @default(0)
+
+  transition PathTransitionEvent @relation(fields: [transition_id], references: [transition_id], onDelete: Cascade)
+
+  @@index([user_id, unlock_status])
+  @@index([transition_id])
+}
