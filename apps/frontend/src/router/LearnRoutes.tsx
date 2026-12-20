@@ -46,6 +46,7 @@ import { WritingPracticePage } from "../pages/learn/writing-practice/WritingPrac
 import { SpeakingPage } from "../pages/learn/speaking/SpeakingPage";
 import { SpeakingPromptPage } from "../pages/learn/speaking-prompt/SpeakingPromptPage";
 import { ReadersPage } from "../features/readers";
+import { BridgeTransitionPage } from "../pages/learn/bridge/transition/BridgeTransitionPage";
 
 export function LearnRoutes() {
   return (
@@ -72,6 +73,8 @@ export function LearnRoutes() {
         {/* One reading session = one addressable surface (detail / Focus). */}
         <Route path="readers/:passageId" element={<ReadersPage />} />
         <Route path="chengyu" element={<ChengyuPage />} />
+        {/* Path-switch transition wizard (Epic 41 Story 41-8) — unguarded; guest renders nothing. */}
+        <Route path="bridge/transition" element={<BridgeTransitionPage />} />
         {/* Redirect old routes */}
         <Route path="flashcards/*" element={<Navigate to="/learn/foundations" replace />} />
         <Route path="quiz" element={<Navigate to={practices_quiz} replace />} />

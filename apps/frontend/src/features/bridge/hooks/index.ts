@@ -4,3 +4,5 @@
  */
 export { useCarryover } from "./useCarryover";
 export type { UseCarryoverResult } from "./useCarryover";
+export { useBridgeTransition, transitionReducer } from "./useBridgeTransition";
+export type { TransitionState, UseBridgeTransitionResult } from "./useBridgeTransition";
