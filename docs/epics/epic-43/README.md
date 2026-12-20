@@ -91,7 +91,7 @@ Ship the streaming conversation surface for a learner: a text chat turn streams 
 | 43-04 | Learner-context snapshot via getStudiedSet, PhaseScope, signals (AC3 precondition) | completed | —      |
 | 43-05 | Read-only tool boundary over Retriever + prompt-injection test (AC3)               | completed | —      |
 | 43-06 | Activity events (four P6 events) + T20 sample capture (IN boundary)                | completed | —      |
-| 43-07 | Frontend sseClient, reconnect-safe, Last-Event-ID (AC1 FE)                         | planned   | —      |
+| 43-07 | Frontend sseClient, reconnect-safe, Last-Event-ID (AC1 FE)                         | completed | —      |
 | 43-08 | Chat panel UI, detail archetype, Storybook-first (AC4)                             | planned   | —      |
 | 43-09 | E2E for the panel (AC4)                                                            | planned   | —      |
 | 43-10 | RAG-1/FV14 verification artifact (AC5)                                             | planned   | —      |
