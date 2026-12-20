@@ -1,13 +1,13 @@
 ---
 purpose: "Epic 41 pack — Path-Switch Bridge: carryover summary, four-tier gap queue, recognition-before-handwriting lock, daily cap, one-way Fast Casual to Standard HSK bridge"
-status: planned
+status: completed-with-gaps
 last-verified: 2026-12-20
 type: planning
 ---
 
 # Epic 41: Path-Switch Bridge
 
-**Status:** planned — the binding text is [`docs/planning/epics/epic-41.md`](../../planning/epics/epic-41.md), which wins on conflict. Readiness: `npm run epic:ready -- 41` READY (dependencies 27, 30, 35, 36, 39, 40 all completed). Carries MVP-13. Unidirectional in v1 (Fast Casual to Standard HSK). Blocks 47; 48 is the release gate.
+**Status:** completed-with-gaps — nine stories completed on `epic-41-path-switch-bridge`; AC11 (PS-02) is unticked and deferred to Epic 35 (see Deferrals and the close record). The binding text is [`docs/planning/epics/epic-41.md`](../../planning/epics/epic-41.md), which wins on conflict. Readiness at plan time: `npm run epic:ready -- 41` READY (dependencies 27, 30, 35, 36, 39, 40 all completed). Carries MVP-13. Unidirectional in v1 (Fast Casual to Standard HSK). Blocks 47; 48 is the release gate.
 
 ## Goal
 
@@ -53,17 +53,17 @@ The types, routes and events this epic owns. A consumer reads these, never this 
 
 ## Stories
 
-| #    | Story                                | Status  | Commit |
-| ---- | ------------------------------------ | ------- | ------ |
-| 41-1 | Schema migration (backend)           | planned | —      |
-| 41-2 | Carryover calculator (pure)          | planned | —      |
-| 41-3 | Gap queue builder (pure)             | planned | —      |
-| 41-4 | Confirm transaction                  | planned | —      |
-| 41-5 | Complete route and tier lock         | planned | —      |
-| 41-6 | SRS carry and maintenance            | planned | —      |
-| 41-7 | Carryover summary and degradation UI | planned | —      |
-| 41-8 | Transition wizard and gap queue UI   | planned | —      |
-| 41-9 | Verification artifact                | planned | —      |
+| #    | Story                                | Status    | Commit                                                                 |
+| ---- | ------------------------------------ | --------- | ---------------------------------------------------------------------- |
+| 41-1 | Schema migration (backend)           | completed | db0c4210                                                               |
+| 41-2 | Carryover calculator (pure)          | completed | ffc60558                                                               |
+| 41-3 | Gap queue builder (pure)             | completed | 23bbce50                                                               |
+| 41-4 | Confirm transaction                  | completed | 6180c4d4                                                               |
+| 41-5 | Complete route and tier lock         | completed | e57164bf                                                               |
+| 41-6 | SRS carry and maintenance            | completed | 32ac1b31                                                               |
+| 41-7 | Carryover summary and degradation UI | completed | 023472b7                                                               |
+| 41-8 | Transition wizard and gap queue UI   | completed | d8bfec96 (wizard); c5801700 (client wiring: GapQueue, complete action) |
+| 41-9 | Verification artifact                | completed | 9fea1f9e (suite); 2363f135, 8ad6f453 (evidence and deferral records)   |
 
 Order: 41-1 first (migration, via the Prisma protocol: `db:generate`, then `db:migrate`; no hand-edited migration SQL). 41-2 and 41-3 are pure and independent of 41-1. 41-4 needs 41-1 through 41-3. 41-5 needs 41-4. 41-6 needs 41-4. 41-7 and 41-8 need the API contracts (41-4, 41-5). 41-9 runs last.
 
@@ -71,16 +71,16 @@ Order: 41-1 first (migration, via the Prisma protocol: `db:generate`, then `db:m
 
 Mapped one-to-one to the binding epic's rough AC (`docs/planning/epics/epic-41.md`); the binding text is not reworded.
 
-- [ ] AC1 — a simulated Month-4 profile (300 mastered `audio_spoken` words) switches with zero duplicate lexical rows and 100% of `audio_spoken` retained. (41-9)
-- [ ] AC2 — the carryover summary's counts equal the state they were computed from (property test on a generated learner). (41-2)
-- [ ] AC3 — no writing item appears before its character's recognition passes, on a queue built from a zero-recognition profile. (41-3)
-- [ ] AC4 — the daily cap holds across a simulated week; the queue never exceeds the cap on day one. (41-3, 41-6)
-- [ ] AC5 — existing SRS intervals survive the switch unchanged (timestamp equality). (41-6)
-- [ ] AC6 — the unreconcilable path lands on manual placement and says so in the UI. (41-7, 41-9)
-- [ ] AC7 (UI-FIX-06) — Tier 2 rows show the "Unlocks after Tier 1 Recognition" badge and the daily cap carries the Daily Bridge Cap tooltip (UI test). (41-8)
-- [ ] AC8 (`BRIDGE_TIER_LOCKED`) — a bridge request for a Tier 2 item whose recognition is not passing returns 409 `BRIDGE_TIER_LOCKED` (API contract test). (41-5, 41-9)
-- [ ] AC9 (persistence) — the switch writes `BridgeQueueItem` rows and one `PathTransitionEvent`; the Month-4 simulation asserts both. (41-4, 41-9)
-- [ ] AC10 (idempotency) — a retried confirm with the same `Idempotency-Key` returns the existing transition and writes no second `PathTransitionEvent` and no duplicate `BridgeQueueItem` rows. (41-4, 41-9)
+- [x] AC1 — a simulated Month-4 profile (300 mastered `audio_spoken` words) switches with zero duplicate lexical rows and 100% of `audio_spoken` retained. (41-9)
+- [x] AC2 — the carryover summary's counts equal the state they were computed from (property test on a generated learner). (41-2)
+- [x] AC3 — no writing item appears before its character's recognition passes, on a queue built from a zero-recognition profile. (41-3)
+- [x] AC4 — the daily cap holds across a simulated week; the queue never exceeds the cap on day one. (41-3, 41-6)
+- [x] AC5 — existing SRS intervals survive the switch unchanged (timestamp equality). (41-6)
+- [x] AC6 — the unreconcilable path lands on manual placement and says so in the UI. (41-7, 41-9)
+- [x] AC7 (UI-FIX-06) — Tier 2 rows show the "Unlocks after Tier 1 Recognition" badge and the daily cap carries the Daily Bridge Cap tooltip (UI test). (41-8)
+- [x] AC8 (`BRIDGE_TIER_LOCKED`) — a bridge request for a Tier 2 item whose recognition is not passing returns 409 `BRIDGE_TIER_LOCKED` (API contract test). (41-5, 41-9)
+- [x] AC9 (persistence) — the switch writes `BridgeQueueItem` rows and one `PathTransitionEvent`; the Month-4 simulation asserts both. (41-4, 41-9)
+- [x] AC10 (idempotency) — a retried confirm with the same `Idempotency-Key` returns the existing transition and writes no second `PathTransitionEvent` and no duplicate `BridgeQueueItem` rows. (41-4, 41-9)
 - [ ] AC11 (PS-02) — a mastered-audio carried-over word is excluded from beginner Pinyin and isolated audio-intro drills. (41-6)
 
 ## Deferrals
@@ -92,10 +92,10 @@ Mapped one-to-one to the binding epic's rough AC (`docs/planning/epics/epic-41.m
 
 **Carry-forwards (review fixes, 2026-12-20):**
 
-| Item                                                                                                                                                                                             | Receiver                                                                                                                                                                                            | Reason and evidence                                                                                                                                                                                                    |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 41-6 AC11 PS-02 bridge-side filter (`filterPs02Drills`) has no production caller                                                                                                                 | Epic 35 composer: `StudyQueueCandidateProvider` (`apps/backend/src/modules/study/services/StudyQueueCandidateProvider.ts`)                                                                          | The bridge has no drill composer and no item-list read route; the study module cannot be imported from the bridge module. The Standard-track suppression is already applied there by `isMastered` over `audio_spoken`. |
-| Client wiring: the complete route (`POST /v1/bridge/items/:id/complete`) is not called from the client; per-item Tier 2 badge and queue item rows are not reachable in the UI (41-8 AC7 partial) | Unassigned, owner decision needed. Not 47 (telemetry only) and not 48 (names only the bridge flags and the `/bridge/*` API boundary). Not marked "not v1" because the gap queue is in scope (S-12A) | The carryover read returns per-tier counts only, so no item ids reach the client. Needs an item-list read route.                                                                                                       |
+| Item                                                                                                                                     | Receiver                                                                                                                                                                                                                                     | Reason and evidence                                                                                                                                                                                                                             |
+| ---------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 41-6 AC11 PS-02 bridge-side filter (`filterPs02Drills`) has no production caller                                                         | Epic 35 composer: `StudyQueueCandidateProvider` (`apps/backend/src/modules/study/services/StudyQueueCandidateProvider.ts`)                                                                                                                   | The bridge has no drill composer and no item-list read route; the study module cannot be imported from the bridge module. The Standard-track suppression is already applied there by `isMastered` over `audio_spoken`.                          |
+| Client wiring: the complete route (`POST /v1/bridge/items/:id/complete`) and the per-item Tier 2 badge and queue rows (41-8 AC7 partial) | **Resolved 2026-12-20**, no receiver needed. `GET /v1/bridge/queue` (commit 439590f4) returns the queue items; `GapQueue` is wired in wizard step 2 with `completeBridgeItem` and 409 `BRIDGE_TIER_LOCKED` handled inline (commit c5801700). | Was: the carryover read returns per-tier counts only, so no item ids reached the client. The item-list read route and the client wiring now exist; the Storybook story gap for `GapQueue` is a recorded open item in story 41-8 (not blocking). |
 
 ## Edge cases
 
@@ -107,11 +107,50 @@ Mapped one-to-one to the binding epic's rough AC (`docs/planning/epics/epic-41.m
 
 ## Verification (at close)
 
-Filled at close. The verification table (gate, command, result) and the surface table are recorded here by `epic-close`.
+Recorded by `epic-close` on 2026-12-20 against HEAD `c5801700` plus the close commit.
 
-| Gate   | Command              | Result                         |
-| ------ | -------------------- | ------------------------------ |
-| Tier 2 | `quality-gates` 6-20 | pending (epic not yet started) |
+| Gate    | Command                                                                                                                              | Result                                                                                                                                                                                                                                            |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 6       | `npm run test:full`                                                                                                                  | PASS: 1968 tests passed                                                                                                                                                                                                                           |
+| 7       | `npm run test-storybook --workspace=@mandarin/frontend`; `check:registry-stories`; `check:module-boundaries`; `check:page-inventory` | PASS: 211 story tests; registry, module boundaries (0 shared-direction violations) and page inventory (24 conforms, 2 diverges, pre-existing) pass                                                                                                |
+| 8       | `npm run design:lint`                                                                                                                | PASS                                                                                                                                                                                                                                              |
+| 10      | `npm run typecheck --workspace=@mandarin/backend`                                                                                    | PASS                                                                                                                                                                                                                                              |
+| 11      | frontend-audit skill, bridge UI scope (`features/bridge`)                                                                            | PASS: foundation gate (`design-audit:foundation`) 0 findings; no literal colour or px in bridge UI; spine imported at the call site; no `apiClient` call in a component. Bounded scope. Open item: no Storybook story for `GapQueue` (story 41-8) |
+| 12      | backend-audit skill, bridge module scope                                                                                             | PASS: error messages follow `Failed to {action} {resource}`; four bridge routes match `ROUTE_PATTERNS`; each route is on `OptionalAuthGuard` with a guest branch returning `null`                                                                 |
+| 13      | `npm run check:system-map`; `npm run check:doc-links`; truth-check (below)                                                           | PASS after fix: spine canary in `docs/guides/design/spine-usage.md` restated 152 to 156 (derived count; epic 41 added spine imports); map regenerated                                                                                             |
+| 14      | `npm run check:design-parity`                                                                                                        | PASS                                                                                                                                                                                                                                              |
+| 15      | `npm run check:spine-parity`                                                                                                         | PASS                                                                                                                                                                                                                                              |
+| 16      | `npm run check:class-catalog`                                                                                                        | PASS (160 classes)                                                                                                                                                                                                                                |
+| 17      | `npm run check:load`                                                                                                                 | PASS                                                                                                                                                                                                                                              |
+| 18      | `npm run check:solar-parity`                                                                                                         | PASS (25/25)                                                                                                                                                                                                                                      |
+| 19      | `validate:radical-content`; `validate:grammar-content`; `validate:chengyu-content`                                                   | PASS                                                                                                                                                                                                                                              |
+| 20      | `npm run check:closure`                                                                                                              | PASS                                                                                                                                                                                                                                              |
+| 1-5, 21 | `npm run check:commit-message`; `npm run format:check`; `npm run build`; `npm run lint`                                              | commit-message PASS; format and lint run on the close commit's files                                                                                                                                                                              |
+
+Tier 2 gate 9 is parked per `quality-gates`. Truth-check against code:
+
+- Endpoints: `bridgeConfirm`, `bridgeCarryover`, `bridgeQueue`, `bridgeItemComplete` in `packages/shared-constants/src/index.js` match the controller routes in `apps/backend/src/modules/bridge/nest/bridge-nest.controller.ts`.
+- Names: `apps/backend/src/modules/bridge/` and `apps/frontend/src/features/bridge/` exist; `CarryoverSummary`, `GapQueue` and `TransitionWizard` exist under `apps/frontend/src/features/bridge/components/`.
+- Data source: the bridge services read Prisma through `BridgeRepository`; `BridgeQueueItem` and `PathTransitionEvent` are in `apps/backend/prisma/schema.prisma`.
+- Links: `check:doc-links` reports 127 current, 127 baseline, 0 new, 0 stale.
+
+## Surface table
+
+| Surface                                                          | Result                                                                                |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `docs/architecture.md`                                           | verified current; no bridge claim to correct                                          |
+| `README.md`, `apps/backend/README.md`, `apps/frontend/README.md` | verified current; no epic 41 claim                                                    |
+| `docs/knowledge-base/`, `docs/guides/`                           | verified current; `spine-usage.md` canary fixed (152 to 156)                          |
+| `docs/coverage.md`, `docs/README.md` (generated)                 | regenerated by `generate:system-map`; `check:system-map` PASS                         |
+| epic and story docs (41-1 to 41-9)                               | status completed, commit cited; story 41-3 and 41-6 "none yet" commit lines corrected |
+| `.claude/rules/`                                                 | no rule changed by this epic (`git diff` empty)                                       |
+
+## Close record
+
+- **Status:** `completed-with-gaps`. AC1 to AC10 ticked; AC11 (PS-02) unticked and deferred to Epic 35 (`StudyQueueCandidateProvider`).
+- **Epic-status:** flipped in `docs/planning/epics/epic-41.md` to `completed-with-gaps`; the binding text is otherwise unchanged.
+- **Recommendation (owner decision):** `npm run epic:ready` treats only `completed` as closed, so Epic 47, which depends on 41, reads BLOCKED until the owner decides whether `completed-with-gaps` counts as closed. AC11 was not reworded to make the close pass.
+- **Open items (not blocking):** no Storybook story for `GapQueue` (story 41-8). `epic:close` also flags Epic 40 for a missing gate-11 PASS row; that predates this close and is outside its scope.
 
 ## Design note (UI epics only)
 
