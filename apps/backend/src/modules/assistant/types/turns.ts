@@ -8,6 +8,7 @@
 import type { QuotaDecisionReason } from "@mandarin/shared-types";
 import type { ConversationMessage } from "./conversation-memory.js";
 import type { LearnerContextSnapshot } from "./learner-context.js";
+import type { AssistantToolCall, AssistantToolDefinition, AssistantToolResult } from "./tools.js";
 
 /** Replay buffer lifetime for one turn's events, in seconds (D3). */
 export const TURN_EVENTS_TTL_SECONDS = 300;
@@ -79,13 +80,20 @@ export interface StartTurnResponse {
   turnId: string;
 }
 
-/** One chunk produced by a model adapter: a text delta, or the final usage report. */
+/**
+ * One chunk produced by a model adapter: a text delta, a tool call the model requests (43-05), or the usage
+ * report. A usage chunk ends one model round; a round that requested a tool is followed by another round.
+ */
 export type AssistantModelChunk =
-  { kind: "text"; text: string } | { kind: "usage"; usage: TurnUsage };
+  | { kind: "text"; text: string }
+  | { kind: "tool_call"; call: AssistantToolCall }
+  | { kind: "usage"; usage: TurnUsage };
 
 /**
- * Input handed to a model adapter for one turn. `history` is the session memory, oldest first (43-02).
- * `learnerContext` is the in-process learner snapshot for the owner (43-04).
+ * Input handed to a model adapter for one round of one turn. `history` is the session memory, oldest first
+ * (43-02). `learnerContext` is the in-process learner snapshot for the owner (43-04). `tools` is the closed,
+ * read-only registry the model may call (43-05). `toolResults` holds every result already produced this turn,
+ * oldest first, so the adapter can answer with them on the next round.
  */
 export interface AssistantTurnInput {
   turnId: string;
@@ -93,6 +101,8 @@ export interface AssistantTurnInput {
   message: string;
   history: readonly ConversationMessage[];
   learnerContext: LearnerContextSnapshot;
+  tools: readonly AssistantToolDefinition[];
+  toolResults: readonly AssistantToolResult[];
 }
 
 /**

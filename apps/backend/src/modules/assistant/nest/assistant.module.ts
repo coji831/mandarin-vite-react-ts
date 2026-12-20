@@ -27,6 +27,7 @@ import type { IAIQuota } from "@mandarin/shared-types";
 import { AssistantNestController } from "./assistant-nest.controller.js";
 import { AssistantTurnsController } from "./assistant-turns.controller.js";
 import { AssistantTurnService } from "../services/AssistantTurnService.js";
+import { AssistantToolRunner } from "../services/assistant-tools.js";
 import { LearnerContextBuilder } from "../services/LearnerContextBuilder.js";
 import { LearnerContextRepository } from "../repositories/LearnerContextRepository.js";
 import { StudyQueueRepository } from "../../study/repositories/StudyQueueRepository.js";
@@ -88,13 +89,15 @@ import type { AssistantFeedbackStore } from "../types/feedback.js";
         memory: ConversationMemoryStore,
         quota: IAIQuota,
         learnerContext: LearnerContextBuilder,
-      ) => new AssistantTurnService({ buffer, model, memory, quota, learnerContext }),
+        tools: AssistantToolRunner,
+      ) => new AssistantTurnService({ buffer, model, memory, quota, learnerContext, tools }),
       inject: [
         TurnEventBuffer,
         AssistantModelAdapter,
         ConversationMemoryStore,
         AI_QUOTA,
         LearnerContextBuilder,
+        AssistantToolRunner,
       ],
     },
     { provide: WordContentRepository, useFactory: () => new WordContentRepository() },
@@ -104,6 +107,11 @@ import type { AssistantFeedbackStore } from "../types/feedback.js";
       useFactory: (words: WordContentRepository, grammar: GrammarContentRepository) =>
         new DeterministicRetriever(words, grammar),
       inject: [WordContentRepository, GrammarContentRepository],
+    },
+    {
+      provide: AssistantToolRunner,
+      useFactory: (retriever: DeterministicRetriever) => new AssistantToolRunner(retriever),
+      inject: [DeterministicRetriever],
     },
     { provide: ExplainCacheRepository, useFactory: () => new ExplainCacheRepository() },
     { provide: ExplainSubjectRepository, useFactory: () => new ExplainSubjectRepository() },

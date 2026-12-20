@@ -17,9 +17,38 @@ export abstract class AssistantModelAdapter {
 /** The deterministic skeleton reply, split into the tokens the fake adapter streams. */
 export const FAKE_REPLY_TOKENS: readonly string[] = ["This ", "is ", "a ", "skeleton ", "reply."];
 
-/** Deterministic fake adapter for the transport skeleton. No model call is made. */
+/** A tool call the fake adapter requests once per turn, before its reply (tests only). */
+export interface FakeToolRequest {
+  name: string;
+  arguments: unknown;
+}
+
+/**
+ * Deterministic fake adapter for the transport skeleton. No model call is made. With `toolRequest`, the first
+ * round of a turn requests that tool call and the later rounds (which carry its result) reply as usual, so
+ * the tool loop can be exercised without a model.
+ */
 export class FakeAssistantModelAdapter extends AssistantModelAdapter {
+  private readonly toolRequest: FakeToolRequest | undefined;
+
+  constructor(options: { toolRequest?: FakeToolRequest } = {}) {
+    super();
+    this.toolRequest = options.toolRequest;
+  }
+
   async *streamTurn(input: AssistantTurnInput): AsyncIterable<AssistantModelChunk> {
+    if (this.toolRequest !== undefined && input.toolResults.length === 0) {
+      yield {
+        kind: "tool_call",
+        call: {
+          callId: `${input.turnId}-fake-call`,
+          name: this.toolRequest.name,
+          arguments: this.toolRequest.arguments,
+        },
+      };
+      yield { kind: "usage", usage: { inputTokens: 0, outputTokens: 0 } };
+      return;
+    }
     for (const text of FAKE_REPLY_TOKENS) {
       yield { kind: "text", text };
     }

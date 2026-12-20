@@ -1,13 +1,13 @@
 ---
 purpose: "Story 43-05 — Read-only tool boundary over the Retriever interface with a prompt-injection test"
-status: planned
+status: completed
 last-verified: 2026-12-21
 type: planning
 ---
 
 # Story 43-05: Read-only tool boundary
 
-**Status:** planned
+**Status:** completed
 
 ## Requirement
 
@@ -28,11 +28,23 @@ The tools call only `Retriever`-based reads from `apps/backend/src/modules/retri
 
 ## Verification
 
-| Command                               | Result            |
-| ------------------------------------- | ----------------- |
-| `quality-gates` Tier 1 (rows 1-5, 21) | not run — planned |
+| Command                                                              | Result                                                                                            |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `npm run format:check` (row 1)                                       | pass: all matched files use Prettier code style                                                   |
+| `npm run lint` (row 2)                                               | pass: 0 errors, 30 warnings (none in `modules/assistant`)                                         |
+| `npm run build` (row 4)                                              | pass: frontend and backend builds exit 0                                                          |
+| `npm run typecheck --workspace=@mandarin/backend` (row 4 type-check) | pass: `tsc --noEmit` clean                                                                        |
+| `npx vitest run src/modules/assistant src/modules/retrieval` (row 5) | pass: 23 files, 260 tests (includes the prompt-injection suite and the registry and runner suite) |
+| `npm test` (row 5)                                                   | pass: changed-scope run, 82 tests (shared-utils project)                                          |
+| `grep` for the E.5 routes in `modules/assistant` (AC3 deferral)      | pass: only the 43-04 test that asserts their absence                                              |
+| `npm run check:commit-message` (row 21)                              | run at commit                                                                                     |
 
 ## Status
 
-- Commits: none yet.
-- Not done / limitations: all. Depends on 43-04.
+- Commits: one, for this story (the SHA is derived by `npm run epic:close`).
+- Summary: closed read-only tool registry (`search_content` only) whose runner depends on the `Retriever` alone, with strict zod argument validation; the turn service runs a bounded tool loop (3 rounds) through the model adapter, and refuses unknown or write-shaped calls. Prompt-injection test passes.
+- Not done / limitations:
+  - The real model adapter does not exist yet; the fake adapter requests the tool deterministically only in tests.
+  - Model-visible tool definitions carry a JSON Schema description, not a provider tool-schema binding; the real adapter maps it when it arrives.
+  - Tool calls in the final allowed round are still executed (read-only) but their results are not shown to a model.
+  - Activity-event emission for tool calls is 43-06, not here.

@@ -35,8 +35,21 @@ import type {
   TurnStreamItem,
   TurnUsage,
 } from "../types/turns.js";
+import type {
+  AssistantToolCall,
+  AssistantToolContext,
+  AssistantToolResult,
+} from "../types/tools.js";
+import {
+  AssistantToolRunner,
+  assistantToolDefinitions,
+  refuseAssistantToolCall,
+} from "./assistant-tools.js";
 
 const logger = createLogger("AssistantTurnService");
+
+/** Model rounds per turn. A round that requested a tool is followed by another; the cap bounds the loop. */
+export const MAX_TOOL_ROUNDS = 3;
 
 /** Error codes carried in `error` events. */
 export const TURN_ERROR_CODES = {
@@ -57,6 +70,8 @@ export interface AssistantTurnServiceOptions {
   memory?: ConversationMemoryStore;
   /** Learner-context snapshot source (43-04). Absent: every turn gets the empty snapshot. */
   learnerContext?: LearnerContextSource;
+  /** Closed read-only tool registry (43-05). Absent: the model's tool calls are refused. */
+  tools?: AssistantToolRunner;
   pollIntervalMs?: number;
   startWindowMs?: number;
   now?: () => number;
@@ -77,6 +92,7 @@ export class AssistantTurnService {
   private readonly quota: IAIQuota;
   private readonly memory: ConversationMemoryStore;
   private readonly learnerContext: LearnerContextSource | undefined;
+  private readonly tools: AssistantToolRunner | undefined;
   private readonly pollIntervalMs: number;
   private readonly startWindowMs: number;
   private readonly now: () => number;
@@ -89,6 +105,7 @@ export class AssistantTurnService {
     this.quota = options.quota;
     this.memory = options.memory ?? new InMemoryConversationMemoryStore({ now: options.now });
     this.learnerContext = options.learnerContext;
+    this.tools = options.tools;
     this.pollIntervalMs = options.pollIntervalMs ?? DEFAULT_POLL_INTERVAL_MS;
     this.startWindowMs = options.startWindowMs ?? DEFAULT_START_WINDOW_MS;
     this.now = options.now ?? (() => Date.now());
@@ -184,27 +201,43 @@ export class AssistantTurnService {
    * A turn that fails writes nothing to memory.
    */
   private async runTurn(
-    input: Omit<AssistantTurnInput, "history" | "learnerContext"> & {
+    input: Omit<AssistantTurnInput, "history" | "learnerContext" | "tools" | "toolResults"> & {
       memoryKey: string;
       owner: ConversationOwner;
     },
   ): Promise<void> {
     const { memoryKey, owner, ...turn } = input;
-    let usage: TurnUsage = { inputTokens: 0, outputTokens: 0 };
+    const usage: TurnUsage = { inputTokens: 0, outputTokens: 0 };
+    const toolResults: AssistantToolResult[] = [];
     let reply = "";
     try {
       const history = await this.readHistory(memoryKey);
       const learnerContext = await this.readLearnerContext(owner);
-      for await (const chunk of this.model.streamTurn({ ...turn, history, learnerContext })) {
-        if (chunk.kind === "text") {
-          reply += chunk.text;
-          await this.buffer.append(turn.turnId, {
-            event: "token",
-            data: { turnId: turn.turnId, text: chunk.text },
-          });
-        } else {
-          usage = chunk.usage;
+      const tools = this.tools === undefined ? [] : assistantToolDefinitions();
+      for (let round = 1; ; round += 1) {
+        let requested = false;
+        for await (const chunk of this.model.streamTurn({
+          ...turn,
+          history,
+          learnerContext,
+          tools,
+          toolResults: [...toolResults],
+        })) {
+          if (chunk.kind === "text") {
+            reply += chunk.text;
+            await this.buffer.append(turn.turnId, {
+              event: "token",
+              data: { turnId: turn.turnId, text: chunk.text },
+            });
+          } else if (chunk.kind === "tool_call") {
+            requested = true;
+            toolResults.push(await this.runToolCall(chunk.call, learnerContext.scope));
+          } else {
+            usage.inputTokens += chunk.usage.inputTokens;
+            usage.outputTokens += chunk.usage.outputTokens;
+          }
         }
+        if (!requested || round >= MAX_TOOL_ROUNDS) break;
       }
       await this.writeExchange(memoryKey, turn.message, reply);
       await this.buffer.append(turn.turnId, {
@@ -215,6 +248,21 @@ export class AssistantTurnService {
       logger.warn(`Failed to generate assistant turn ${turn.turnId}`, error);
       await this.appendModelFailure(turn.turnId);
     }
+  }
+
+  /**
+   * Run one model-requested call. With no registry configured every call is refused as an unknown tool, so a
+   * turn without tools cannot reach any data path. The scope comes from the server-side snapshot only.
+   */
+  private async runToolCall(
+    call: AssistantToolCall,
+    scope: AssistantToolContext["scope"],
+  ): Promise<AssistantToolResult> {
+    if (this.tools === undefined) {
+      logger.warn(`Refused assistant tool call ${call.name}: no tool registry configured`);
+      return refuseAssistantToolCall(call, "unknown_tool");
+    }
+    return this.tools.run(call, { scope });
   }
 
   private async readHistory(memoryKey: string): Promise<readonly ConversationMessage[]> {
