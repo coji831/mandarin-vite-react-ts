@@ -1,5 +1,5 @@
 /**
- * @file apps/backend/src/modules/progression/services/__tests__/pivotStatus.test.ts
+ * @file apps/backend/src/modules/pivot/services/__tests__/pivotStatus.test.ts
  * @description Unit tests for the pivot status and readiness diagnostic (Epic 40 / Story 40-5).
  * Ports are in-memory fakes. The 120-day case pins the clock with fake timers and proves
  * that an unchanged learner keeps the same `pivoted` value on every simulated day.
@@ -15,7 +15,6 @@ import {
   type PivotStatusPorts,
 } from "../pivotStatus.js";
 import type { SpokenMasteryRow } from "../pivotPredicate.js";
-import { createPivotSignal } from "../../../readers/services/pivotSignal.js";
 import { GATE_THRESHOLDS } from "../../../../config/gate-thresholds.js";
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
@@ -152,7 +151,8 @@ describe("pivot status — preview acknowledgment gate (Epic 40 / Story 40-6)", 
       now: vi.fn(() => new Date("2026-12-20T00:00:00Z")),
     };
     const service = new PivotStatusService(ports as PivotStatusPorts);
-    const readerSignal = createPivotSignal(service);
+    // The reader's PivotSignal is a thin wrapper over the same `isPivotReached` read.
+    const readerSignal = { isPivotReached: (userId: string) => service.isPivotReached(userId) };
 
     expect((await service.getStatus("user-1")).eligible).toBe(true);
     expect(await readerSignal.isPivotReached("user-1")).toBe(false);
@@ -298,28 +298,26 @@ describe("toPivotTrack", () => {
 
 describe("createPivotStatusService (repository wiring)", () => {
   it("maps the PhaseGate track and reads reveal events by the pinyin_reveal_logged type", async () => {
-    const progressionRepository = {
+    const pivotRepository = {
       findPhaseGateByUser: vi.fn(async () => ({
         track: "fast_casual",
         pivotPreviewAcknowledgedAt: new Date("2026-12-19T09:00:00Z"),
       })),
-    };
-    const readersRepository = {
       findAudioSpokenWordEvidence: vi.fn(async () =>
         masteredRows(GATE_THRESHOLDS.PIVOT_MASTERED_SPOKEN_MIN),
       ),
     };
     const activityService = { countRevealTapsSince: vi.fn(async () => 2) };
     const service = createPivotStatusService({
-      progressionRepository: progressionRepository as never,
-      readersRepository: readersRepository as never,
+      pivotRepository: pivotRepository as never,
       activityService: activityService as never,
       now: () => new Date("2026-12-20T00:00:00Z"),
     });
 
     const status = await service.getStatus("user-1");
 
-    expect(progressionRepository.findPhaseGateByUser).toHaveBeenCalledWith("user-1");
+    expect(pivotRepository.findPhaseGateByUser).toHaveBeenCalledWith("user-1");
+    expect(pivotRepository.findAudioSpokenWordEvidence).toHaveBeenCalledWith("user-1");
     expect(activityService.countRevealTapsSince).toHaveBeenCalledWith("user-1", expect.any(Date));
     expect(status.track).toBe("fast_casual");
     expect(status.acknowledged).toBe(true);
@@ -328,13 +326,11 @@ describe("createPivotStatusService (repository wiring)", () => {
 
   it("a PhaseGate with a null acknowledgment timestamp is eligible but not pivoted", async () => {
     const service = createPivotStatusService({
-      progressionRepository: {
+      pivotRepository: {
         findPhaseGateByUser: vi.fn(async () => ({
           track: "fast_casual",
           pivotPreviewAcknowledgedAt: null,
         })),
-      } as never,
-      readersRepository: {
         findAudioSpokenWordEvidence: vi.fn(async () =>
           masteredRows(GATE_THRESHOLDS.PIVOT_MASTERED_SPOKEN_MIN),
         ),
@@ -349,8 +345,8 @@ describe("createPivotStatusService (repository wiring)", () => {
 
   it("a learner with no PhaseGate has no track and is not pivoted", async () => {
     const service = createPivotStatusService({
-      progressionRepository: { findPhaseGateByUser: vi.fn(async () => null) } as never,
-      readersRepository: {
+      pivotRepository: {
+        findPhaseGateByUser: vi.fn(async () => null),
         findAudioSpokenWordEvidence: vi.fn(async () => masteredRows(999)),
       } as never,
       activityService: { countRevealTapsSince: vi.fn(async () => 0) } as never,

@@ -65,7 +65,8 @@ import { createGuestPhaseGate } from "@mandarin/shared-constants";
 import { ProgressionService } from "../services/ProgressionService.js";
 import { buildGuestGateStatus } from "../services/gateStatus.factory.js";
 import { ReviewService } from "../../review/services/ReviewService.js";
-import { PivotStatusService, type PivotStatusResponse } from "../services/pivotStatus.js";
+import type { PivotStatusResponse } from "@mandarin/shared-types";
+import { PivotStatusService } from "../../pivot/index.js";
 import { OptionalAuthGuard } from "../../../nest/guards/optional-auth.guard.js";
 import { RequireAuthGuard } from "../../../nest/guards/require-auth.guard.js";
 

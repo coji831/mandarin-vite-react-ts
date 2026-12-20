@@ -106,6 +106,8 @@ describe("POST /v1/study/typing/verify (Story 40-3, hermetic)", () => {
       { itemId: "", candidate: "好" },
       { itemId: "ch_1001", candidate: "   " },
       { itemId: 7, candidate: "好" },
+      { itemId: "a".repeat(65), candidate: "好" },
+      { itemId: "ch_1001", candidate: "好".repeat(65) },
     ]) {
       const res = await request(server).post(ROUTE).set("Authorization", authHeader).send(bad);
       expect(res.status).toBe(400);
@@ -114,11 +116,21 @@ describe("POST /v1/study/typing/verify (Story 40-3, hermetic)", () => {
     expect(recordRating).not.toHaveBeenCalled();
   });
 
-  it("returns 404 NOT_FOUND for an unknown item and writes nothing", async () => {
+  it("accepts itemId and candidate at exactly the 64-character maximum", async () => {
+    const res = await request(server)
+      .post(ROUTE)
+      .set("Authorization", authHeader)
+      .send({ itemId: "a".repeat(64), candidate: "好".repeat(64) });
+    expect(res.status).toBe(200);
+    expect(findCharacterForTyping).toHaveBeenCalledWith("a".repeat(64));
+  });
+
+  it("returns 404 NOT_FOUND with the Failed-to message for an unknown item and writes nothing", async () => {
     findCharacterForTyping.mockResolvedValue(null);
     const res = await request(server).post(ROUTE).set("Authorization", authHeader).send(validBody);
     expect(res.status).toBe(404);
     expect(res.body.code).toBe("NOT_FOUND");
+    expect(res.body.message).toBe("Failed to verify typing");
     expect(recordRating).not.toHaveBeenCalled();
   });
 

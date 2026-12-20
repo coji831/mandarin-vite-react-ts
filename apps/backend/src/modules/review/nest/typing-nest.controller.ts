@@ -22,7 +22,6 @@ import {
   UseGuards,
 } from "@nestjs/common";
 import type { Request } from "express";
-import { ERROR_MESSAGES } from "@mandarin/shared-constants";
 import { createLogger } from "../../../shared/utils/logger.js";
 import { RequireAuthGuard } from "../../../nest/guards/require-auth.guard.js";
 import {
@@ -33,6 +32,9 @@ import {
 } from "../services/TypingVerifyService.js";
 
 const logger = createLogger("TypingNestController");
+
+/** Same ceiling as the reveal surface (`REVEAL_SURFACE_MAX_LENGTH` in readers-nest.controller). */
+const TYPING_FIELD_MAX_LENGTH = 64;
 
 function invalidBody(): BadRequestException {
   return new BadRequestException({
@@ -48,8 +50,10 @@ export function parseTypingVerifyBody(body: unknown): TypingVerifyInput {
   if (
     typeof itemId !== "string" ||
     itemId.trim() === "" ||
+    itemId.length > TYPING_FIELD_MAX_LENGTH ||
     typeof candidate !== "string" ||
-    candidate.trim() === ""
+    candidate.trim() === "" ||
+    candidate.length > TYPING_FIELD_MAX_LENGTH
   ) {
     throw invalidBody();
   }
@@ -69,7 +73,7 @@ export class TypingNestController {
   async verify(@Body() body: unknown, @Req() req: Request): Promise<TypingVerifyResult> {
     const userId = req.userId as string;
     if (!userId) {
-      throw new UnauthorizedException({ code: "AUTH_ERROR", message: "Authentication required" });
+      throw new UnauthorizedException({ code: "AUTH_ERROR", message: "Failed to verify typing" });
     }
     const input = parseTypingVerifyBody(body);
 
@@ -79,7 +83,7 @@ export class TypingNestController {
       if (error instanceof TypingItemNotFoundError) {
         throw new NotFoundException({
           code: "NOT_FOUND",
-          message: ERROR_MESSAGES.NOT_FOUND,
+          message: "Failed to verify typing",
         });
       }
       logger.error("Error verifying typing", error);

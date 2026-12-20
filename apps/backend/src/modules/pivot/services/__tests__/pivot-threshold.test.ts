@@ -1,5 +1,5 @@
 /**
- * @file apps/backend/src/modules/progression/services/__tests__/pivot-threshold.test.ts
+ * @file apps/backend/src/modules/pivot/services/__tests__/pivot-threshold.test.ts
  * @description Epic 40 / Story 40-1: pivot threshold guard and pivot predicate.
  *   - `PIVOT_MASTERED_SPOKEN_MIN` is inside [200, 300] (load-time guard);
  *   - boundary 199/200 and 299/300 on `fast_casual`;
