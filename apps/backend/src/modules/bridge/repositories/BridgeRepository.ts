@@ -11,7 +11,8 @@
 import type { BridgeQueueItem, PathTransitionEvent, Prisma } from "@prisma/client";
 import { prisma } from "../../../shared/infrastructure/database/client.js";
 import type { CarryoverRow } from "../services/carryoverCalculator.js";
-import type { GapCatalog, GapGrammarSegment, GapQueueEntry } from "../services/gapQueueBuilder.js";
+import type { GapCatalog, GapGrammarSegment } from "../services/gapQueueBuilder.js";
+import type { ScheduledGapQueueEntry } from "../services/bridgeSchedule.js";
 
 /** HSK levels the bridge sequences (Epic 41 scope: HSK 1-2). */
 const BRIDGE_HSK_LEVELS = [1, 2];
@@ -26,7 +27,7 @@ export interface BridgeTransitionWrite {
   readonly carriedAudioCount: number;
   readonly carriedRecognitionCount: number;
   readonly dailyBridgeCap: number;
-  readonly queue: readonly GapQueueEntry[];
+  readonly queue: readonly ScheduledGapQueueEntry[];
 }
 
 /** A `BridgeQueueItem` row as the complete route reads and returns it. */

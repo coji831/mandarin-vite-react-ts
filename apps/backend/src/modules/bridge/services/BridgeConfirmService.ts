@@ -19,6 +19,7 @@ import { LEARNING_TRACKS, TRACK_SOURCES } from "@mandarin/shared-constants";
 import type { LearnerTrackService } from "../../progression/services/LearnerTrackService.js";
 import type { BridgeRepository, StoredBridgeTransition } from "../repositories/BridgeRepository.js";
 import { computeCarryover, type CarryoverUniverse } from "./carryoverCalculator.js";
+import { scheduleGapQueue } from "./bridgeSchedule.js";
 import { BRIDGE_DAILY_CAP, buildGapQueue } from "./gapQueueBuilder.js";
 
 /** The HSK level a bridge transition targets (Epic 41 scope: HSK 1-2 gap queue). */
@@ -127,7 +128,11 @@ export class BridgeConfirmService {
       ...hsk12Words.map((w) => `word:${w.itemId}`),
     ]);
     const summary = computeCarryover({ rows, hsk12Keys, universe });
-    const queue = buildGapQueue({ rows, catalog, cap: BRIDGE_DAILY_CAP });
+    // Story 41-6: the full ordered queue is metered across days (BRIDGE_DAILY_CAP per offset).
+    const queue = scheduleGapQueue(
+      buildGapQueue({ rows, catalog, cap: Number.MAX_SAFE_INTEGER }),
+      BRIDGE_DAILY_CAP,
+    );
 
     try {
       return await this.repository.runInTransaction(async (tx) => {
