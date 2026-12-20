@@ -25,6 +25,14 @@ import {
 import type { Retriever } from "../../retrieval/index.js";
 import type { IAIQuota } from "@mandarin/shared-types";
 import { AssistantNestController } from "./assistant-nest.controller.js";
+import { AssistantTurnsController } from "./assistant-turns.controller.js";
+import { AssistantTurnService } from "../services/AssistantTurnService.js";
+import {
+  AssistantModelAdapter,
+  FakeAssistantModelAdapter,
+} from "../services/assistant-model.adapter.js";
+import { TurnEventBuffer, createTurnEventBuffer } from "../services/turn-event-buffer.js";
+import { redisClient } from "../../../shared/infrastructure/redis/RedisClient.js";
 import { ExplainCacheRepository } from "../repositories/ExplainCacheRepository.js";
 import { ExplainSubjectRepository } from "../repositories/ExplainSubjectRepository.js";
 import { AssistantFeedbackRepository } from "../repositories/AssistantFeedbackRepository.js";
@@ -38,8 +46,19 @@ import type { AssistantFeedbackStore } from "../types/feedback.js";
 
 @Module({
   imports: [GuardsModule, AiModule],
-  controllers: [AssistantNestController],
+  controllers: [AssistantNestController, AssistantTurnsController],
   providers: [
+    {
+      provide: TurnEventBuffer,
+      useFactory: () => createTurnEventBuffer(redisClient.getClient()),
+    },
+    { provide: AssistantModelAdapter, useFactory: () => new FakeAssistantModelAdapter() },
+    {
+      provide: AssistantTurnService,
+      useFactory: (buffer: TurnEventBuffer, model: AssistantModelAdapter) =>
+        new AssistantTurnService({ buffer, model }),
+      inject: [TurnEventBuffer, AssistantModelAdapter],
+    },
     { provide: WordContentRepository, useFactory: () => new WordContentRepository() },
     { provide: GrammarContentRepository, useFactory: () => new GrammarContentRepository() },
     {

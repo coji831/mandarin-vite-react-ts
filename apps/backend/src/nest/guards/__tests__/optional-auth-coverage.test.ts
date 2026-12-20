@@ -90,6 +90,15 @@ const OPTIONAL_AUTH_ROUTES: OptionalAuthRouteRow[] = [
       "ExplainService.explain → ExplainCacheRepository.findByKey / insertGenerated, ExplainSubjectRepository.findSubject, DeterministicRetriever → WordContentRepository, IAIQuota.consume, IAIGateway.generate (no userId read; guest actor carries `guestKey` only)",
   },
   {
+    verb: "POST",
+    path: "/v1/assistant/turns",
+    handler: "src/modules/assistant/nest/assistant-turns.controller.ts#startTurn",
+    guestBehaviour:
+      "starts a turn for any caller (Story 43-01 transport skeleton): no quota is enforced yet (43-03 adds the guest cap), and no `userId` is read",
+    reaches:
+      "AssistantTurnService.startTurn → TurnEventBuffer (Redis list, in-memory fallback) and the fake AssistantModelAdapter (no model call, no userId read)",
+  },
+  {
     verb: "GET",
     path: "/v1/mnemonics/:character",
     handler: "src/modules/mnemonics/nest/mnemonics-nest.controller.ts#getMnemonic",
