@@ -48,7 +48,7 @@ export const ErrorState: Story = {
   },
 };
 
-export const AcknowledgeError: Story = {
+export const Edge: Story = {
   name: "Edge — confirm failed, retry",
   args: {
     state: "acknowledge-error",

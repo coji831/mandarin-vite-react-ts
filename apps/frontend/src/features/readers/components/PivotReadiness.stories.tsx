@@ -58,6 +58,16 @@ export const EmptyState: Story = {
   },
 };
 
+export const Edge: Story = {
+  name: "Edge — no ratio, refresh failed",
+  args: {
+    state: "ready",
+    sentence: null,
+    notice: "refresh-failed",
+    onRetry: noop,
+  },
+};
+
 export const RefreshFailed: Story = {
   name: "Edge — refresh failed, last known shown",
   args: {
