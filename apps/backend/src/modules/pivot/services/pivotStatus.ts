@@ -1,5 +1,5 @@
 /**
- * @file apps/backend/src/modules/progression/services/pivotStatus.ts
+ * @file apps/backend/src/modules/pivot/services/pivotStatus.ts
  * @description Epic 40 / Story 40-5: the pivot status and its readiness diagnostic.
  *
  * `eligible` is the Story 40-1 predicate (`isPivotReached`) fed by the learner's
@@ -12,8 +12,12 @@
  * The readiness block is diagnostic only. It never changes `pivoted` and is never a
  * score. Its reveal-tap count reads `pinyin_reveal_logged` from the activity store
  * (Story 40-4) over a trailing window measured from an injected clock.
+ *
+ * The response shape (`PivotStatusResponse`, `PivotReadiness`) lives in
+ * `@mandarin/shared-types`; this service produces it.
  */
 
+import type { PivotReadiness, PivotStatusResponse } from "@mandarin/shared-types";
 import {
   countMasteredSpoken,
   isPivotReached as isPivotReachedPredicate,
@@ -21,38 +25,13 @@ import {
   type SpokenMasteryRow,
 } from "./pivotPredicate.js";
 import { GATE_THRESHOLDS } from "../../../config/gate-thresholds.js";
-import { ProgressionRepository } from "../repositories/ProgressionRepository.js";
-import { ReadersRepository } from "../../readers/repositories/ReadersRepository.js";
+import { PivotRepository } from "../repositories/PivotRepository.js";
 import { ActivityService } from "../../activity/services/ActivityService.js";
 
 /** Trailing window for the readiness diagnostic, in days (Epic 40 BR pre-answer). */
 export const READINESS_WINDOW_DAYS = 7;
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
-
-/** Readiness block of `GET /v1/progression/pivot-status`. Diagnostic, never a score. */
-export interface PivotReadiness {
-  /** Trailing-7-day reveal taps / reader tokens opened; `null` when the denominator is 0. */
-  dependencyRatio: number | null;
-  /** Trailing-7-day wrong IME candidates grouped by Pinyin syllable, counted as clusters. */
-  homophoneClusters: number;
-}
-
-/**
- * Response body of `GET /v1/progression/pivot-status`.
- * `pivoted` is `eligible && acknowledged`: the status means "effective now". `eligible` is the
- * predicate alone (track and mastered count); `acknowledged` is the learner's preview acknowledgment
- * (Epic 40 / Story 40-6). The reader and the band profile read `pivoted` only.
- */
-export interface PivotStatusResponse {
-  pivoted: boolean;
-  eligible: boolean;
-  acknowledged: boolean;
-  track: PivotTrack | null;
-  masteredSpoken: number;
-  threshold: number;
-  readiness: PivotReadiness;
-}
 
 /** One wrong typing candidate, keyed by the Pinyin syllable it was typed against. */
 export interface WrongCandidate {
@@ -139,6 +118,14 @@ export class PivotStatusService {
     const since = new Date(this.ports.now().getTime() - READINESS_WINDOW_DAYS * MS_PER_DAY);
     const revealTaps = await this.ports.countRevealTapsSince(userId, since);
 
+    const readiness: PivotReadiness = {
+      // The reader-token-open count is not recorded anywhere yet, so the denominator is
+      // unknown and the ratio stays in its empty state. See the Story 40-5 limitations.
+      dependencyRatio: computeDependencyRatio(revealTaps, null),
+      // Wrong IME candidates are not recorded per attempt yet, so no clusters are counted.
+      homophoneClusters: countHomophoneClusters([]),
+    };
+
     return {
       pivoted: eligible && gate.acknowledged,
       eligible,
@@ -146,38 +133,31 @@ export class PivotStatusService {
       track: gate.track,
       masteredSpoken,
       threshold,
-      readiness: {
-        // The reader-token-open count is not recorded anywhere yet, so the denominator is
-        // unknown and the ratio stays in its empty state. See the Story 40-5 limitations.
-        dependencyRatio: computeDependencyRatio(revealTaps, null),
-        // Wrong IME candidates are not recorded per attempt yet, so no clusters are counted.
-        homophoneClusters: countHomophoneClusters([]),
-      },
+      readiness,
     };
   }
 }
 
 /**
- * Build the status service over the real repositories and the activity writer's read path.
- * Shared by the progression and study modules and the readers pivot signal, each of which
- * constructs its own instance (the repositories are stateless).
+ * Build the status service over the pivot repository and the activity writer's read path.
+ * Registered once by the pivot module; the progression, readers and study modules consume
+ * that single instance through the pivot barrel.
  */
 export function createPivotStatusService(deps: {
-  progressionRepository: Pick<ProgressionRepository, "findPhaseGateByUser">;
-  readersRepository: Pick<ReadersRepository, "findAudioSpokenWordEvidence">;
+  pivotRepository: Pick<PivotRepository, "findPhaseGateByUser" | "findAudioSpokenWordEvidence">;
   activityService: Pick<ActivityService, "countRevealTapsSince">;
   now?: () => Date;
 }): PivotStatusService {
   return new PivotStatusService({
     findGate: async (userId) => {
-      const gate = await deps.progressionRepository.findPhaseGateByUser(userId);
+      const gate = await deps.pivotRepository.findPhaseGateByUser(userId);
       return {
         track: toPivotTrack(gate?.track ?? null),
         acknowledged: gate?.pivotPreviewAcknowledgedAt != null,
       };
     },
     findSpokenRows: async (userId) =>
-      (await deps.readersRepository.findAudioSpokenWordEvidence(userId)).map((row) => ({
+      (await deps.pivotRepository.findAudioSpokenWordEvidence(userId)).map((row) => ({
         skillDimension: row.skillDimension ?? null,
         stabilityDays: row.stabilityDays ?? null,
         productionSuccessCount: row.productionSuccessCount ?? 0,

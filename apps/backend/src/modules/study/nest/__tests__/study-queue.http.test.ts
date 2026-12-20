@@ -35,7 +35,7 @@ process.env.JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET ?? "test-jwt-ref
 
 const { StudyNestController } = await import("../study-nest.controller.js");
 const { StudyQueueService } = await import("../../services/StudyQueueService.js");
-const { PivotStatusService } = await import("../../../progression/services/pivotStatus.js");
+const { PivotStatusService } = await import("../../../pivot/index.js");
 const { StudyQueueComposer } = await import("../../services/StudyQueueComposer.js");
 const { StudyQueueRepository } = await import("../../repositories/StudyQueueRepository.js");
 const { STUDY_CANDIDATE_PROVIDER } = await import("../../types/index.js");

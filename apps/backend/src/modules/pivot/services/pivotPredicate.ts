@@ -1,5 +1,5 @@
 /**
- * @file apps/backend/src/modules/progression/services/pivotPredicate.ts
+ * @file apps/backend/src/modules/pivot/services/pivotPredicate.ts
  * @description Epic 40 / Story 40-1: the pivot predicate (pure, no I/O, no clock).
  *
  * The pivot fires on the count of mastered spoken words, never on elapsed time.

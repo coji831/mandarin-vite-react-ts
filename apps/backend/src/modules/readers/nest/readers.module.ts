@@ -32,32 +32,24 @@ import { CacheService } from "../../../shared/infrastructure/cache/CacheService.
 import { AiModule, AI_GATEWAY, AI_QUOTA, type IAIGateway } from "../../ai/index.js";
 import { PIVOT_SIGNAL, createPivotSignal, type PivotSignal } from "../services/pivotSignal.js";
 import { LearnerTrackService } from "../../progression/index.js";
-import { ProgressionRepository } from "../../progression/repositories/ProgressionRepository.js";
-import { createPivotStatusService } from "../../progression/services/pivotStatus.js";
 import { ReviewRepository } from "../../review/index.js";
 import { ActivityModule } from "../../activity/nest/activity.module.js";
-import { ActivityService } from "../../activity/services/ActivityService.js";
+import { PivotModule, PivotStatusService } from "../../pivot/index.js";
 import type { IAIQuota } from "@mandarin/shared-types";
 
 @Module({
   // ActivityModule supplies `ActivityService` for the reveal-tap route (Epic 40 / Story 40-4).
-  imports: [SharedModule, GuardsModule, AudioModule, AiModule, ActivityModule],
+  // PivotModule supplies `PivotStatusService` for the pivot signal (Epic 40 / Story 40-5).
+  imports: [SharedModule, GuardsModule, AudioModule, AiModule, ActivityModule, PivotModule],
   controllers: [ReadersNestController],
   providers: [
     { provide: ReadersRepository, useFactory: () => new ReadersRepository() },
-    // Epic 40 / Story 40-5: the pivot signal is the real pivot status (track + audio_spoken
-    // evidence). Built in place: ProgressionModule imports this module, so it cannot be imported.
     {
+      // Epic 40 / Story 40-5: the pivot signal is the real pivot status (track + audio_spoken
+      // evidence), read from the neutral pivot module's service.
       provide: PIVOT_SIGNAL,
-      useFactory: (readersRepository: ReadersRepository, activityService: ActivityService) =>
-        createPivotSignal(
-          createPivotStatusService({
-            progressionRepository: new ProgressionRepository(),
-            readersRepository,
-            activityService,
-          }),
-        ),
-      inject: [ReadersRepository, ActivityService],
+      useFactory: (pivotStatus: PivotStatusService) => createPivotSignal(pivotStatus),
+      inject: [PivotStatusService],
     },
     {
       provide: PassageGenerationService,

@@ -538,24 +538,23 @@ const OPTIONAL_USER_ID_SIGNATURES: OptionalUserIdRow[] = [
     evidence: "await strategy.generateQuestions(/*userId*/);",
   },
   {
-    declaresIn: "src/modules/progression/services/pivotStatus.ts#isPivotReached",
+    declaresIn: "src/modules/pivot/services/pivotStatus.ts#isPivotReached",
     declares: "userId: string | null",
     disposition:
-      "guest-safe-no-user-scope:src/modules/progression/services/pivotStatus.ts#isPivotReached",
+      "guest-safe-no-user-scope:src/modules/pivot/services/pivotStatus.ts#isPivotReached",
     evidence: "if (!userId) return false;",
   },
   {
-    declaresIn: "src/modules/progression/services/pivotStatus.ts#getStatus",
+    declaresIn: "src/modules/pivot/services/pivotStatus.ts#getStatus",
     declares: "userId: string | null",
-    disposition:
-      "guest-safe-no-user-scope:src/modules/progression/services/pivotStatus.ts#getStatus",
+    disposition: "guest-safe-no-user-scope:src/modules/pivot/services/pivotStatus.ts#getStatus",
     evidence: "if (!userId) {",
   },
   {
     declaresIn: "src/modules/study/services/StudyQueueService.ts#isPivotReached",
     declares: "userId: string | null",
     disposition:
-      "guest-safe-no-user-scope:src/modules/progression/services/pivotStatus.ts#isPivotReached",
+      "guest-safe-no-user-scope:src/modules/pivot/services/pivotStatus.ts#isPivotReached",
     evidence: "if (!userId) return false;",
   },
 ];
@@ -1341,6 +1340,7 @@ describe("OptionalAuthGuard coverage inventory (Story 25-1)", () => {
       .map(relativeToBackend);
 
     expect(srsFiles).toEqual([
+      "src/modules/pivot/repositories/PivotRepository.ts",
       "src/modules/readers/repositories/ReadersRepository.ts",
       "src/modules/review/repositories/ReviewRepository.ts",
       "src/modules/study/repositories/StudyQueueRepository.ts",
@@ -1358,6 +1358,18 @@ describe("OptionalAuthGuard coverage inventory (Story 25-1)", () => {
     );
     expect(guestGuard).toBeGreaterThan(-1);
     expect(masteryRead).toBeGreaterThan(guestGuard);
+
+    // The pivot SRS read (optional-auth progression pivot-status route) is wired through
+    // the pivot repository port, which PivotStatusService.getStatus reaches only after its
+    // guest short-circuit.
+    const pivotStatusSource = fs.readFileSync(
+      path.join(MODULES_ROOT, "pivot", "services", "pivotStatus.ts"),
+      "utf-8",
+    );
+    const pivotGuestGuard = pivotStatusSource.indexOf("if (!userId) {");
+    const pivotSrsRead = pivotStatusSource.indexOf("findAudioSpokenWordEvidence(userId)");
+    expect(pivotGuestGuard).toBeGreaterThan(-1);
+    expect(pivotSrsRead).toBeGreaterThan(pivotGuestGuard);
 
     const reviewRoutes = CONTROLLER_FILES.filter((file) =>
       file.includes(`${path.sep}review${path.sep}`),

@@ -23,16 +23,10 @@ import { GuardsModule } from "../../../nest/guards/guards.module.js";
 import { SharedModule } from "../../../nest/shared/shared.module.js";
 import { STUDY_CANDIDATE_PROVIDER, type StudyCandidateProvider } from "../types/index.js";
 import { ActivityModule } from "../../activity/nest/activity.module.js";
-import { ActivityService } from "../../activity/services/ActivityService.js";
-import { ProgressionRepository } from "../../progression/repositories/ProgressionRepository.js";
-import {
-  PivotStatusService,
-  createPivotStatusService,
-} from "../../progression/services/pivotStatus.js";
-import { ReadersRepository } from "../../readers/repositories/ReadersRepository.js";
+import { PivotModule, PivotStatusService } from "../../pivot/index.js";
 
 @Module({
-  imports: [GuardsModule, SharedModule, ActivityModule],
+  imports: [GuardsModule, SharedModule, ActivityModule, PivotModule],
   controllers: [StudyNestController],
   providers: [
     { provide: StudyQueueRepository, useFactory: () => new StudyQueueRepository() },
@@ -46,18 +40,6 @@ import { ReadersRepository } from "../../readers/repositories/ReadersRepository.
       useFactory: (candidateProvider: StudyCandidateProvider) =>
         new StudyQueueComposer(candidateProvider),
       inject: [STUDY_CANDIDATE_PROVIDER],
-    },
-    {
-      // Epic 40 / Story 40-5: the pivot flag the queue passes to the composer. Built in place
-      // from the same repositories as the progression and readers pivot status.
-      provide: PivotStatusService,
-      useFactory: (activityService: ActivityService) =>
-        createPivotStatusService({
-          progressionRepository: new ProgressionRepository(),
-          readersRepository: new ReadersRepository(),
-          activityService,
-        }),
-      inject: [ActivityService],
     },
     {
       provide: StudyQueueService,

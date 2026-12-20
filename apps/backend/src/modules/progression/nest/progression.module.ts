@@ -28,15 +28,14 @@ import { SharedModule } from "../../../nest/shared/shared.module.js";
 import { GuardsModule } from "../../../nest/guards/guards.module.js";
 import { ReviewModule } from "../../review/nest/review.module.js";
 import { ReadersModule } from "../../readers/nest/readers.module.js";
-import { ReadersService } from "../../readers/services/ReadersService.js";
-import { ReadersRepository } from "../../readers/repositories/ReadersRepository.js";
+import { ReadersService } from "../../readers/index.js";
 // Real (non-type) import required — `forwardRef(() => QuizModule)` reads the
 // class at callback time. ESM hoisting makes the module-level circular import
 // safe: the callback only evaluates after both modules are defined.
 import { QuizModule } from "../../quiz/nest/quiz.module.js";
 import { ActivityModule } from "../../activity/nest/activity.module.js";
-import { ActivityService } from "../../activity/services/ActivityService.js";
-import { PivotStatusService, createPivotStatusService } from "../services/pivotStatus.js";
+// PivotModule supplies `PivotStatusService` for GET /v1/progression/pivot-status (Epic 40 / 40-5).
+import { PivotModule } from "../../pivot/index.js";
 
 @Module({
   imports: [
@@ -45,6 +44,7 @@ import { PivotStatusService, createPivotStatusService } from "../services/pivotS
     ReviewModule,
     ReadersModule,
     ActivityModule,
+    PivotModule,
     forwardRef(() => QuizModule),
   ],
   controllers: [ProgressionNestController],
@@ -60,21 +60,6 @@ import { PivotStatusService, createPivotStatusService } from "../services/pivotS
       inject: [ProgressionRepository, ReadersService],
     },
     ProgressionQuizBridge,
-    {
-      // Epic 40 / Story 40-5: the pivot status reads the PhaseGate track, the audio_spoken
-      // evidence and the reveal-tap events. Built here from the same repositories.
-      provide: PivotStatusService,
-      useFactory: (
-        progressionRepository: ProgressionRepository,
-        activityService: ActivityService,
-      ) =>
-        createPivotStatusService({
-          progressionRepository,
-          readersRepository: new ReadersRepository(),
-          activityService,
-        }),
-      inject: [ProgressionRepository, ActivityService],
-    },
     { provide: LearnerTrackRepository, useFactory: () => new LearnerTrackRepository() },
     {
       provide: LearnerTrackService,
