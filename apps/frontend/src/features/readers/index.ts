@@ -47,8 +47,8 @@ export {
   RECOMMENDATION_LIMIT,
   usePivotStatus,
   useImeDrill,
-  pickDrillGlyph,
 } from "./hooks";
+export { pickDrillGlyph } from "./utils/imeDrill";
 export type { UsePivotStatusResult, UseImeDrillResult } from "./hooks";
 
 // Audio (Phase 0: readers-owned passage resolver — shared/audio stays feature-free)

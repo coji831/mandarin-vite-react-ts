@@ -135,10 +135,11 @@ export function ReadersPage() {
   const [pivotPreviewDismissed, setPivotPreviewDismissed] = useState(false);
 
   /** Confirm the preview: acknowledge, then reload the passage so its mode is the server's. */
+  const acknowledgePivot = pivot.acknowledge;
   const handleConfirmPivot = useCallback(async () => {
-    const acknowledged = await pivot.acknowledge();
+    const acknowledged = await acknowledgePivot();
     if (acknowledged) readRetry();
-  }, [pivot, readRetry]);
+  }, [acknowledgePivot, readRetry]);
 
   // Audio — shared AudioManager + readers-owned passage AUDIO BEHAVIOR (Phase D1 → 2)
   const isReading = isReadingRoute && !!passage;

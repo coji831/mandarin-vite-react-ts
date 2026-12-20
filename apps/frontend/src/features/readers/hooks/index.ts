@@ -20,5 +20,5 @@ export { usePivotStatus } from "./usePivotStatus";
 export type { PivotStatusState, UsePivotStatusResult } from "./usePivotStatus";
 export { useRecordReveal } from "./useRecordReveal";
 
-export { useImeDrill, pickDrillGlyph } from "./useImeDrill";
+export { useImeDrill } from "./useImeDrill";
 export type { UseImeDrillResult, ImeDrillState, ImeDrillOutcome } from "./useImeDrill";

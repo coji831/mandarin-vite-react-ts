@@ -4,7 +4,7 @@
  * measured signals, Empty (never 0%) when the ratio is null, loading, error with retry,
  * the last known status when offline, and nothing for a guest.
  */
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { PivotReadiness } from "../PivotReadiness";
@@ -58,7 +58,7 @@ describe("formatReadinessSentence", () => {
 
   it("names the measured signals in one sentence", () => {
     expect(formatReadinessSentence(WITH_DATA)).toBe(
-      "Readiness: Pinyin reveals on 25% of tokens opened and 2 homophone clusters in the last 7 days, diagnostic only.",
+      "Readiness: Pinyin reveals on 25% of tokens opened and 2 homophone clusters in the last 7 days. Diagnostic only; it does not affect your pivot.",
     );
   });
 
@@ -102,7 +102,7 @@ describe("PivotReadiness", () => {
 
     expect(
       screen.getByText(
-        "Readiness: Pinyin reveals on 25% of tokens opened and 2 homophone clusters in the last 7 days, diagnostic only.",
+        "Readiness: Pinyin reveals on 25% of tokens opened and 2 homophone clusters in the last 7 days. Diagnostic only; it does not affect your pivot.",
       ),
     ).toBeInTheDocument();
     expect(screen.getByText("Readiness", { selector: "span" })).toBeInTheDocument();
@@ -137,12 +137,51 @@ describe("PivotReadiness", () => {
     expect(retry).toHaveBeenCalledTimes(1);
   });
 
-  it("shows the last known status with an offline note when the request fails", () => {
-    mockUsePivotStatus.mockReturnValue(pivotState({ state: "error", lastKnown: WITH_DATA }));
+  describe("when the status request fails", () => {
+    const originalOnLine = Object.getOwnPropertyDescriptor(window.navigator, "onLine");
 
-    render(<PivotReadiness />);
+    function setOnLine(value: boolean) {
+      Object.defineProperty(window.navigator, "onLine", { value, configurable: true });
+    }
 
-    expect(screen.getByText(/Readiness: Pinyin reveals on 25%/)).toBeInTheDocument();
-    expect(screen.getByText(/Offline: showing the last status/)).toBeInTheDocument();
+    afterEach(() => {
+      if (originalOnLine) Object.defineProperty(window.navigator, "onLine", originalOnLine);
+    });
+
+    it("shows the last known status with a neutral notice while the browser is online", () => {
+      setOnLine(true);
+      mockUsePivotStatus.mockReturnValue(pivotState({ state: "error", lastKnown: WITH_DATA }));
+
+      render(<PivotReadiness />);
+
+      expect(screen.getByText(/Readiness: Pinyin reveals on 25%/)).toBeInTheDocument();
+      expect(
+        screen.getByText("Could not refresh the status. Showing the last known status."),
+      ).toBeInTheDocument();
+      expect(screen.queryByText(/offline/i)).not.toBeInTheDocument();
+    });
+
+    it("says offline only when the browser reports no network", () => {
+      setOnLine(false);
+      mockUsePivotStatus.mockReturnValue(pivotState({ state: "error", lastKnown: WITH_DATA }));
+
+      render(<PivotReadiness />);
+
+      expect(screen.getByText(/Readiness: Pinyin reveals on 25%/)).toBeInTheDocument();
+      expect(
+        screen.getByText("You are offline. Showing the last known status."),
+      ).toBeInTheDocument();
+      expect(screen.queryByText(/Could not refresh/)).not.toBeInTheDocument();
+    });
+
+    it("shows no notice for a fresh status", () => {
+      setOnLine(false);
+      mockUsePivotStatus.mockReturnValue(pivotState({ status: WITH_DATA }));
+
+      render(<PivotReadiness />);
+
+      expect(screen.queryByText(/offline/i)).not.toBeInTheDocument();
+      expect(screen.queryByText(/Could not refresh/)).not.toBeInTheDocument();
+    });
   });
 });

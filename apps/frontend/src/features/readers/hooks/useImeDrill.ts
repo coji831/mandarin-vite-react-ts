@@ -19,6 +19,7 @@ import { useCallback, useEffect, useState } from "react";
 import { applyToneMark } from "@mandarin/shared-utils";
 import type { CharacterHomophonesResponse } from "../types/api";
 import { fetchCharacterHomophones, verifyTypingCandidate } from "../services/imeDrillService";
+import { buildImeDrillItem, type DrillItem } from "../utils/imeDrill";
 
 export type ImeDrillState = "loading" | "ready" | "empty" | "error";
 export type ImeDrillOutcome = "idle" | "correct" | "wrong" | "error";
@@ -38,53 +39,11 @@ export type UseImeDrillResult = {
   retry: () => void;
 };
 
-type DrillItem = { pinyin: string; tone: number; options: string[] };
-
 type Loaded = {
   attempt: number;
   data: CharacterHomophonesResponse | null;
   failed: boolean;
 };
-
-/** Deterministic, glyph-seeded order so the answer is not always first. */
-function rank(seed: string, value: string): number {
-  let hash = 0;
-  for (const ch of `${seed}|${value}`) {
-    hash = (hash * 31 + (ch.codePointAt(0) ?? 0)) >>> 0;
-  }
-  return hash;
-}
-
-/**
- * Builds the drill from the first reading: the character plus its homophones under
- * that reading. Null when fewer than two distinct candidates exist.
- */
-export function buildImeDrillItem(
-  glyph: string,
-  data: CharacterHomophonesResponse,
-): DrillItem | null {
-  const reading = data.readings[0];
-  if (!reading) return null;
-  const candidates = [...new Set([glyph, ...reading.homophones.map((h) => h.glyph)])];
-  if (candidates.length < 2) return null;
-  const options = [...candidates].sort((a, b) => rank(glyph, a) - rank(glyph, b));
-  return { pinyin: reading.pinyin, tone: reading.tone, options };
-}
-
-/**
- * The first single Han character in the passage, the drill's item. Null when the
- * passage has none.
- */
-export function pickDrillGlyph(
-  sentences: ReadonlyArray<{ words: ReadonlyArray<{ glyph: string }> }>,
-): string | null {
-  for (const sentence of sentences) {
-    for (const word of sentence.words) {
-      if (/^\p{Script=Han}$/u.test(word.glyph)) return word.glyph;
-    }
-  }
-  return null;
-}
 
 export function useImeDrill(glyph: string): UseImeDrillResult {
   const [attempt, setAttempt] = useState(0);

@@ -1,11 +1,11 @@
 /**
- * @file hooks/__tests__/useImeDrill.test.ts
+ * @file utils/__tests__/imeDrill.test.ts
  * @description Pure helpers of the IME drill (Epic 40 / Story 40-7): the candidate set
  * (the character plus its homophones, deduplicated, fewer than two is empty) and the
  * passage's drill character (the first single Han character).
  */
 import { describe, it, expect } from "vitest";
-import { buildImeDrillItem, pickDrillGlyph } from "../useImeDrill";
+import { buildImeDrillItem, pickDrillGlyph } from "../imeDrill";
 
 const SHI = {
   glyph: "是",
