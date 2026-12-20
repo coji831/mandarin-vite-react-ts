@@ -10,6 +10,7 @@
 
 import { Module } from "@nestjs/common";
 import { GuardsModule } from "../../../nest/guards/guards.module.js";
+import { ActivityModule, ActivityService } from "../../activity/index.js";
 import {
   AiModule,
   AI_GATEWAY,
@@ -53,7 +54,7 @@ import type { ExplainOutcomeRecorder } from "../types/explain.js";
 import type { AssistantFeedbackStore } from "../types/feedback.js";
 
 @Module({
-  imports: [GuardsModule, AiModule],
+  imports: [GuardsModule, AiModule, ActivityModule],
   controllers: [AssistantNestController, AssistantTurnsController],
   providers: [
     {
@@ -90,7 +91,9 @@ import type { AssistantFeedbackStore } from "../types/feedback.js";
         quota: IAIQuota,
         learnerContext: LearnerContextBuilder,
         tools: AssistantToolRunner,
-      ) => new AssistantTurnService({ buffer, model, memory, quota, learnerContext, tools }),
+        activity: ActivityService,
+      ) =>
+        new AssistantTurnService({ buffer, model, memory, quota, learnerContext, tools, activity }),
       inject: [
         TurnEventBuffer,
         AssistantModelAdapter,
@@ -98,6 +101,7 @@ import type { AssistantFeedbackStore } from "../types/feedback.js";
         AI_QUOTA,
         LearnerContextBuilder,
         AssistantToolRunner,
+        ActivityService,
       ],
     },
     { provide: WordContentRepository, useFactory: () => new WordContentRepository() },

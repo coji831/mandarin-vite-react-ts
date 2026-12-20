@@ -10,6 +10,8 @@ import { randomUUID } from "node:crypto";
 import type { IAIQuota } from "@mandarin/shared-types";
 import { createLogger } from "../../../shared/utils/logger.js";
 import type { AssistantModelAdapter } from "./assistant-model.adapter.js";
+import { AssistantActivityEmitter } from "./assistant-activity.js";
+import type { AssistantActivityRecorder } from "../types/activity.js";
 import type { TurnEventBuffer } from "./turn-event-buffer.js";
 import { consumeTurnQuota } from "./turn-quota.js";
 import {
@@ -72,6 +74,8 @@ export interface AssistantTurnServiceOptions {
   learnerContext?: LearnerContextSource;
   /** Closed read-only tool registry (43-05). Absent: the model's tool calls are refused. */
   tools?: AssistantToolRunner;
+  /** P6 activity writer (43-06). Absent or guest owner: no activity events. Failures never fail a turn. */
+  activity?: AssistantActivityRecorder;
   pollIntervalMs?: number;
   startWindowMs?: number;
   now?: () => number;
@@ -93,6 +97,7 @@ export class AssistantTurnService {
   private readonly memory: ConversationMemoryStore;
   private readonly learnerContext: LearnerContextSource | undefined;
   private readonly tools: AssistantToolRunner | undefined;
+  private readonly activity: AssistantActivityEmitter;
   private readonly pollIntervalMs: number;
   private readonly startWindowMs: number;
   private readonly now: () => number;
@@ -106,6 +111,7 @@ export class AssistantTurnService {
     this.memory = options.memory ?? new InMemoryConversationMemoryStore({ now: options.now });
     this.learnerContext = options.learnerContext;
     this.tools = options.tools;
+    this.activity = new AssistantActivityEmitter(options.activity);
     this.pollIntervalMs = options.pollIntervalMs ?? DEFAULT_POLL_INTERVAL_MS;
     this.startWindowMs = options.startWindowMs ?? DEFAULT_START_WINDOW_MS;
     this.now = options.now ?? (() => Date.now());
@@ -213,6 +219,10 @@ export class AssistantTurnService {
     try {
       const history = await this.readHistory(memoryKey);
       const learnerContext = await this.readLearnerContext(owner);
+      if (history.length === 0) {
+        this.activity.conversationStarted(owner, turn.sessionId);
+      }
+      const turnIndex = history.filter((message) => message.role === "user").length;
       const tools = this.tools === undefined ? [] : assistantToolDefinitions();
       for (let round = 1; ; round += 1) {
         let requested = false;
@@ -240,6 +250,7 @@ export class AssistantTurnService {
         if (!requested || round >= MAX_TOOL_ROUNDS) break;
       }
       await this.writeExchange(memoryKey, turn.message, reply);
+      this.activity.turnCompleted(owner, turn.sessionId, turnIndex, toolResults);
       await this.buffer.append(turn.turnId, {
         event: "done",
         data: { turnId: turn.turnId, usage },
