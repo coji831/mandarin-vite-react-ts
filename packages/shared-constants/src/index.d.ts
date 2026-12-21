@@ -53,6 +53,8 @@ export declare const ROUTE_PATTERNS: {
   readonly speakingTarget: string;
   readonly goalRouterDecisions: string;
   readonly goalRouterPreview: string;
+  readonly examPrepMockStart: string;
+  readonly examPrepMockSubmit: string;
   readonly studyHandwritingRate: string;
   readonly studyTypingVerify: string;
   readonly charactersByGlyph: (glyph: string) => string;

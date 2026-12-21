@@ -50,6 +50,8 @@ export const ROUTE_PATTERNS = {
   speakingTarget: "/v1/speaking/target",
   goalRouterDecisions: "/v1/goal-router/decisions",
   goalRouterPreview: "/v1/goal-router/preview",
+  examPrepMockStart: "/v1/exam-prep/mocks/start",
+  examPrepMockSubmit: "/v1/exam-prep/mocks/submit",
   bridgeConfirm: "/v1/bridge/confirm",
   bridgeCarryover: "/v1/bridge/carryover",
   bridgeQueue: "/v1/bridge/queue",

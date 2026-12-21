@@ -40,6 +40,7 @@ import { ProgressionModule } from "../modules/progression/nest/progression.modul
 import { ToneGateModule } from "../modules/tone-gate/nest/tone-gate.module.js";
 import { SpeechScoringModule } from "../modules/speech-scoring/nest/speech-scoring.module.js";
 import { GoalRouterModule } from "../modules/goal-router/nest/goal-router.module.js";
+import { ExamPrepModule } from "../modules/exam-prep/nest/exam-prep.module.js";
 import { BridgeModule } from "../modules/bridge/nest/bridge.module.js";
 import { SpeakingGuardrailModule } from "../modules/speaking-guardrail/nest/speaking-guardrail.module.js";
 import { StudyModule } from "../modules/study/nest/study.module.js";
@@ -129,6 +130,9 @@ import { AppExceptionFilter } from "./exception.filter.js";
     // source `goal_router`. Path /v1/goal-router/* shares no prefix with any
     // other module.
     GoalRouterModule,
+    // Exam prep (Epic 46 / Story 46-4): `POST /v1/exam-prep/mocks/start` and `/submit`
+    // (public; stateless, nothing persisted). Path /v1/exam-prep/* shares no prefix.
+    ExamPrepModule,
     // Path-switch bridge (Epic 41 / Story 41-4): `POST /v1/bridge/confirm` (OptionalAuthGuard;
     // guests get no write). Path /v1/bridge/* shares no prefix with any other module.
     BridgeModule,

@@ -1,0 +1,15 @@
+/**
+ * @file apps/backend/src/modules/exam-prep/index.ts
+ * @description Exam-prep module barrel exports (framework-agnostic surface only).
+ */
+export { ExamMockService, levelLabelFor } from "./services/ExamMockService.js";
+export { assembleMock, countAuthoredItems, mockIdFor } from "./services/mock-assembly.js";
+export { scoreMock } from "./services/mock-scoring.js";
+export {
+  EXAM_PARTS,
+  ExamAnswerError,
+  ExamPartEmptyError,
+  type ExamPart,
+  type MockExamView,
+  type MockScore,
+} from "./types/index.js";

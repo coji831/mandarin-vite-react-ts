@@ -1,0 +1,41 @@
+/**
+ * @file apps/backend/src/modules/exam-prep/nest/exam-prep.module.ts
+ * @description NestJS `@Module` for HSK exam prep (Epic 46 / Story 46-4). Providers use
+ *   `useFactory` + `inject` because tsx/esbuild emits no decorator metadata in the dev loop.
+ *   Both routes are public, so no guard module is imported. The seed generator is a
+ *   DI token so tests pin it; production draws a random uint32 for a start without a seed.
+ */
+import { randomInt } from "node:crypto";
+import { Module } from "@nestjs/common";
+import { ExamItemRepository } from "../repositories/ExamItemRepository.js";
+import { DefaultSyllabusSource } from "../services/DefaultSyllabusSource.js";
+import { ExamMockService } from "../services/ExamMockService.js";
+import {
+  EXAM_ITEM_SOURCE,
+  EXAM_SEED_GENERATOR,
+  EXAM_SYLLABUS_SOURCE,
+  type ExamItemSource,
+  type SeedGenerator,
+  type SyllabusSource,
+} from "../types/index.js";
+import { ExamPrepNestController } from "./exam-prep-nest.controller.js";
+
+@Module({
+  controllers: [ExamPrepNestController],
+  providers: [
+    { provide: EXAM_ITEM_SOURCE, useFactory: (): ExamItemSource => new ExamItemRepository() },
+    {
+      provide: EXAM_SYLLABUS_SOURCE,
+      useFactory: (): SyllabusSource => new DefaultSyllabusSource(),
+    },
+    { provide: EXAM_SEED_GENERATOR, useFactory: (): SeedGenerator => () => randomInt(0, 2 ** 32) },
+    {
+      provide: ExamMockService,
+      useFactory: (items: ExamItemSource, syllabus: SyllabusSource, seed: SeedGenerator) =>
+        new ExamMockService(items, syllabus, seed),
+      inject: [EXAM_ITEM_SOURCE, EXAM_SYLLABUS_SOURCE, EXAM_SEED_GENERATOR],
+    },
+  ],
+  exports: [ExamMockService],
+})
+export class ExamPrepModule {}

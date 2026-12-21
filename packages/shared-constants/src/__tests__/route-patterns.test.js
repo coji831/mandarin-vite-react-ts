@@ -123,3 +123,17 @@ describe("ROUTE_PATTERNS — Epic 37 speaking guardrail routes (Story 37-1)", ()
     expect(DTS_SOURCE).toContain("readonly speakingTarget: string;");
   });
 });
+
+describe("ROUTE_PATTERNS — Epic 46 mock exam routes (Story 46-4)", () => {
+  it("declares examPrepMockStart and examPrepMockSubmit without the /api prefix", () => {
+    expect(ROUTE_PATTERNS.examPrepMockStart).toBe("/v1/exam-prep/mocks/start");
+    expect(ROUTE_PATTERNS.examPrepMockSubmit).toBe("/v1/exam-prep/mocks/submit");
+  });
+
+  it("index.d.ts declares both route keys (declaration parity)", () => {
+    const routeStart = DTS_SOURCE.indexOf("export declare const ROUTE_PATTERNS");
+    const routeBlock = DTS_SOURCE.slice(routeStart, DTS_SOURCE.indexOf("};", routeStart));
+    expect(routeBlock).toContain("readonly examPrepMockStart: string;");
+    expect(routeBlock).toContain("readonly examPrepMockSubmit: string;");
+  });
+});

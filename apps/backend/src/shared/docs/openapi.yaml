@@ -6,9 +6,9 @@ info:
     Production backend API for Mandarin vocabulary learning and AI-powered
     conversation generation. All endpoints are versioned under /api/v1.
 
-    This reference documents the full NestJS 11 route surface: 78 route paths
-    across the 24 backend modules (activity, ai, assistant, audio, auth, characters,
-    chengyu, foundations, goal-router, grammar, health, mnemonics,
+    This reference documents the full NestJS 11 route surface: 80 route paths
+    across the 25 backend modules (activity, ai, assistant, audio, auth, characters,
+    chengyu, exam-prep, foundations, goal-router, grammar, health, mnemonics,
     observability, phonetic-clusters, progression, quiz, radicals, readers,
     review, speaking-guardrail, speech-scoring, study, tone-gate, words — pinyin lives under
     foundations).
@@ -76,6 +76,8 @@ tags:
     description: Goal-based track decision (validated and recomputed server-side)
   - name: Study
     description: Track-specific daily study queue composition
+  - name: Exam Prep
+    description: HSK mock exams by exam part with deterministic scoring (stateless, no persistence)
 
 components:
   securitySchemes:
@@ -633,6 +635,224 @@ components:
         - summary
         - composition
         - sampleItems
+
+    MockExamStartRequest:
+      type: object
+      required:
+        - level
+        - part
+      properties:
+        level:
+          type: integer
+          enum: [1, 2, 3, 4, 5, 6]
+        part:
+          type: string
+          enum: [listening, reading]
+        seed:
+          type: integer
+          minimum: 0
+          maximum: 4294967295
+          description: Optional uint32 seed; drawn server-side when absent.
+
+    MockExamSubmitRequest:
+      type: object
+      required:
+        - level
+        - part
+        - seed
+        - answers
+      properties:
+        level:
+          type: integer
+          enum: [1, 2, 3, 4, 5, 6]
+        part:
+          type: string
+          enum: [listening, reading]
+        seed:
+          type: integer
+          minimum: 0
+          maximum: 4294967295
+        answers:
+          type: array
+          maxItems: 200
+          items:
+            $ref: "#/components/schemas/MockExamAnswer"
+
+    MockExamAnswer:
+      type: object
+      required:
+        - itemId
+        - optionId
+      properties:
+        itemId:
+          type: string
+        optionId:
+          type: string
+
+    MockExamLevelLabel:
+      type: object
+      description: Read from the 2025 count series (`hsk-word-counts.js`); never the 2021 draft.
+      required:
+        - level
+        - syllabus
+        - cumulativeWords
+        - newWords
+        - recognitionCharacters
+      properties:
+        level:
+          type: integer
+        syllabus:
+          type: string
+          enum: ["2025"]
+        cumulativeWords:
+          type: integer
+        newWords:
+          type: integer
+        recognitionCharacters:
+          type: integer
+
+    MockExamItem:
+      type: object
+      required:
+        - itemId
+        - prompt
+        - options
+      properties:
+        itemId:
+          type: string
+        prompt:
+          type: object
+          required:
+            - kind
+            - text
+          properties:
+            kind:
+              type: string
+              enum: [text, audio]
+            text:
+              type: string
+              description: Reading, the word shown. Listening, the text sent to `POST /v1/tts`.
+        options:
+          type: array
+          items:
+            type: object
+            required:
+              - id
+              - text
+            properties:
+              id:
+                type: string
+              text:
+                type: string
+
+    MockExam:
+      type: object
+      required:
+        - mockId
+        - level
+        - part
+        - seed
+        - levelLabel
+        - timeLimitSeconds
+        - timeLimitSource
+        - items
+      properties:
+        mockId:
+          type: string
+        level:
+          type: integer
+        part:
+          type: string
+          enum: [listening, reading]
+        seed:
+          type: integer
+        levelLabel:
+          $ref: "#/components/schemas/MockExamLevelLabel"
+        timeLimitSeconds:
+          type: integer
+        timeLimitSource:
+          type: string
+          enum: [per_item_default]
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/MockExamItem"
+
+    MockExamStartResponse:
+      type: object
+      required:
+        - success
+        - data
+      properties:
+        success:
+          type: boolean
+          enum: [true]
+        data:
+          $ref: "#/components/schemas/MockExam"
+
+    MockExamScore:
+      type: object
+      required:
+        - mockId
+        - level
+        - part
+        - seed
+        - total
+        - correct
+        - unanswered
+        - scaledScore
+        - results
+      properties:
+        mockId:
+          type: string
+        level:
+          type: integer
+        part:
+          type: string
+          enum: [listening, reading]
+        seed:
+          type: integer
+        total:
+          type: integer
+        correct:
+          type: integer
+        unanswered:
+          type: integer
+        scaledScore:
+          type: integer
+          minimum: 0
+          maximum: 100
+        results:
+          type: array
+          items:
+            type: object
+            required:
+              - itemId
+              - correct
+              - selectedOptionId
+              - correctOptionId
+            properties:
+              itemId:
+                type: string
+              correct:
+                type: boolean
+              selectedOptionId:
+                type: string
+                nullable: true
+              correctOptionId:
+                type: string
+
+    MockExamSubmitResponse:
+      type: object
+      required:
+        - success
+        - data
+      properties:
+        success:
+          type: boolean
+          enum: [true]
+        data:
+          $ref: "#/components/schemas/MockExamScore"
 
     LoopPreviewResponse:
       type: object
@@ -5591,6 +5811,91 @@ paths:
                 $ref: "#/components/schemas/LoopPreviewResponse"
         "500":
           description: Failed to load loop preview (LOAD_FAILED)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /v1/exam-prep/mocks/start:
+    post:
+      summary: Assemble a mock exam for one HSK level and exam part
+      tags:
+        - Exam Prep
+      description: |
+        Public: guests and signed-in learners get the same mock, nothing is persisted. Assembles a mock from
+        authored HSK words only (no LLM, no vendor call). The same `{level, part, seed}` always
+        yields the same items and option order; a missing `seed` is drawn server-side and echoed
+        back so the mock can be re-scored. The answer key is never returned. `timeLimitSeconds`
+        is 1 minute per item until a per-part published time is authored. A part with no authored
+        items answers 404 (the empty state).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MockExamStartRequest"
+      responses:
+        "200":
+          description: Assembled mock exam
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MockExamStartResponse"
+        "400":
+          description: Invalid level, part or seed (VALIDATION_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "404":
+          description: No authored items for this level and part (NOT_FOUND)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "500":
+          description: Failed to start mock exam (INTERNAL_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /v1/exam-prep/mocks/submit:
+    post:
+      summary: Score a mock exam deterministically
+      tags:
+        - Exam Prep
+      description: |
+        Public: guests and signed-in learners are scored the same way, nothing is persisted. The mock is
+        re-assembled from `{level, part, seed}` and scored as a pure function of the answers:
+        `scaledScore = round(correct / total * 100)`, unanswered items count as wrong.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MockExamSubmitRequest"
+      responses:
+        "200":
+          description: Mock exam score
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MockExamSubmitResponse"
+        "400":
+          description: Invalid level, part, seed or answers (VALIDATION_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "404":
+          description: No authored items for this level and part (NOT_FOUND)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "500":
+          description: Failed to submit mock exam (INTERNAL_ERROR)
           content:
             application/json:
               schema:
