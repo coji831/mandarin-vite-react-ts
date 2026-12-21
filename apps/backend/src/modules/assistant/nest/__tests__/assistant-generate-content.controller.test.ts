@@ -33,6 +33,9 @@ const GUARDS_METADATA = "__guards__";
 
 const VALID_BODY: GenerateContentRequest = { kind: "made_for_you", targetCount: 3 };
 
+/** The next UTC midnight after the pinned refusal instant, as the service derives it. */
+const RESET_AT = "2026-12-22T00:00:00.000Z";
+
 const SUCCESS_DATA: GenerateContentResponse = {
   content: {
     contentId: "set-1",
@@ -162,7 +165,9 @@ describe("AssistantNestController POST /v1/assistant/generate/content", () => {
     });
 
     it("maps quota exhaustion to 429 QUOTA_EXHAUSTED carrying the reason", async () => {
-      generate.mockRejectedValueOnce(new ContentQuotaExhaustedError("guest_quota_exhausted"));
+      generate.mockRejectedValueOnce(
+        new ContentQuotaExhaustedError("guest_quota_exhausted", RESET_AT),
+      );
 
       const error = await caught(controller.generateContent(VALID_BODY, authedRequest("user-1")));
 
@@ -171,6 +176,7 @@ describe("AssistantNestController POST /v1/assistant/generate/content", () => {
       expect((error as HttpException).getResponse()).toMatchObject({
         code: "QUOTA_EXHAUSTED",
         reason: "guest_quota_exhausted",
+        resetAt: RESET_AT,
       });
     });
 

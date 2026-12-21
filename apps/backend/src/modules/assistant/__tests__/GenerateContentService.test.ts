@@ -46,6 +46,8 @@ const GUEST_ACTOR: AIUsageContext = {
   idempotencyKey: "req-2",
 };
 const RESET_AT = "2026-12-22T00:00:00.000Z";
+/** The pinned refusal instant. Its next UTC midnight is `RESET_AT`, so the derived reset is fixed by the clock. */
+const REFUSAL_INSTANT = "2026-12-21T15:30:00.000Z";
 
 /** Word rows the fake content store holds; `w-unseen` exists but is not in the studied set. */
 const WORD_IDS: ReadonlySet<string> = new Set(["w-hello", "w-love", "w-unseen"]);
@@ -171,6 +173,8 @@ describe("GenerateContentService (Story 44-03)", () => {
   let quota: FakeQuota;
   let studiedSet: FakeStudiedSet;
   let service: GenerateContentService;
+  /** Builds the service over the same fakes with a pinned clock instant. */
+  let withClock: (instant: string) => GenerateContentService;
 
   beforeEach(() => {
     log = [];
@@ -178,18 +182,23 @@ describe("GenerateContentService (Story 44-03)", () => {
     quota = new FakeQuota(log);
     studiedSet = new FakeStudiedSet();
     let nextId = 0;
-    service = new GenerateContentService({
-      studiedSet,
-      words: { findWordById: async (id) => (WORD_IDS.has(id) ? { id } : null) },
-      grammar: { findPatternById: async (id) => (GRAMMAR_IDS.has(id) ? { content_id: id } : null) },
-      guardian: new ContentGuardian(),
-      gateway,
-      quota,
-      newContentId: () => {
-        nextId += 1;
-        return `set-${nextId}`;
-      },
-    });
+    withClock = (instant: string) =>
+      new GenerateContentService({
+        studiedSet,
+        words: { findWordById: async (id) => (WORD_IDS.has(id) ? { id } : null) },
+        grammar: {
+          findPatternById: async (id) => (GRAMMAR_IDS.has(id) ? { content_id: id } : null),
+        },
+        guardian: new ContentGuardian(),
+        gateway,
+        quota,
+        newContentId: () => {
+          nextId += 1;
+          return `set-${nextId}`;
+        },
+        clock: () => new Date(instant),
+      });
+    service = withClock(REFUSAL_INSTANT);
   });
 
   describe("cold start (empty studied set)", () => {
@@ -234,6 +243,16 @@ describe("GenerateContentService (Story 44-03)", () => {
       );
       expect(gateway.requests).toHaveLength(0);
       expect(quota.consumeRequests).toHaveLength(0);
+    });
+
+    it("carries the next UTC midnight as resetAt on the headroom refusal", async () => {
+      quota.stateValue = { ...quota.stateValue, breaker: { active: true, until: RESET_AT } };
+
+      const error = await service.generate(REQUEST, USER_ACTOR).catch((caught: unknown) => caught);
+
+      expect(error).toBeInstanceOf(ContentQuotaExhaustedError);
+      expect((error as ContentQuotaExhaustedError).reason).toBe("headroom");
+      expect((error as ContentQuotaExhaustedError).resetAt).toBe(RESET_AT);
     });
   });
 
@@ -359,6 +378,49 @@ describe("GenerateContentService (Story 44-03)", () => {
 
       expect(error).toBeInstanceOf(ContentQuotaExhaustedError);
       expect((error as ContentQuotaExhaustedError).reason).toBe("guest_quota_exhausted");
+    });
+
+    it("carries the next UTC midnight from the injected clock as resetAt on the consume refusal", async () => {
+      gateway.results.push(okGeneration(PASSING_ITEMS));
+      quota.consumeDecision = {
+        ...quota.consumeDecision,
+        allowed: false,
+        reason: "guest_quota_exhausted",
+      };
+
+      const error = await service.generate(REQUEST, USER_ACTOR).catch((caught: unknown) => caught);
+
+      expect(error).toBeInstanceOf(ContentQuotaExhaustedError);
+      expect((error as ContentQuotaExhaustedError).resetAt).toBe(RESET_AT);
+    });
+  });
+
+  describe("reset time derivation (next UTC midnight from the clock)", () => {
+    it("rolls a late-evening instant over to the next UTC day", async () => {
+      service = withClock("2026-12-21T23:59:59.999Z");
+      quota.stateValue = { ...quota.stateValue, breaker: { active: true, until: RESET_AT } };
+
+      const error = await service.generate(REQUEST, USER_ACTOR).catch((caught: unknown) => caught);
+
+      expect((error as ContentQuotaExhaustedError).resetAt).toBe("2026-12-22T00:00:00.000Z");
+    });
+
+    it("steps to the following day when the instant is exactly UTC midnight", async () => {
+      service = withClock("2026-12-22T00:00:00.000Z");
+      quota.stateValue = { ...quota.stateValue, breaker: { active: true, until: RESET_AT } };
+
+      const error = await service.generate(REQUEST, USER_ACTOR).catch((caught: unknown) => caught);
+
+      expect((error as ContentQuotaExhaustedError).resetAt).toBe("2026-12-23T00:00:00.000Z");
+    });
+
+    it("crosses a month boundary", async () => {
+      service = withClock("2026-12-31T12:00:00.000Z");
+      quota.stateValue = { ...quota.stateValue, breaker: { active: true, until: RESET_AT } };
+
+      const error = await service.generate(REQUEST, USER_ACTOR).catch((caught: unknown) => caught);
+
+      expect((error as ContentQuotaExhaustedError).resetAt).toBe("2027-01-01T00:00:00.000Z");
     });
   });
 

@@ -40,6 +40,7 @@ import {
   ContentRejectedError,
   ContentStudiedSetEmptyError,
   GENERATE_CONTENT_MAX_ATTEMPTS,
+  nextUtcMidnightIso,
 } from "../types/generate-content.js";
 import type { ConversationOwner } from "../types/conversation-memory.js";
 import type { StudiedSetLoader } from "./StudiedSetLoader.js";
@@ -60,6 +61,8 @@ export interface GenerateContentServiceDeps {
   quota: IAIQuota;
   /** Mints the `GeneratedContent.contentId` of each candidate set. Injected so tests fix the id. */
   newContentId?: () => string;
+  /** The instant a quota refusal is raised at. Injected so tests pin the UTC day that sets `resetAt`. */
+  clock?: () => Date;
   /**
    * C17 judge sample (Story 44-06). Called once per charged set; it samples, schedules and returns at once. It is
    * optional so a deployment without the judge wired behaves exactly as before.
@@ -80,9 +83,11 @@ function ownerFromActor(actor: AIUsageContext): ConversationOwner {
 
 export class GenerateContentService {
   private readonly newContentId: () => string;
+  private readonly clock: () => Date;
 
   constructor(private readonly deps: GenerateContentServiceDeps) {
     this.newContentId = deps.newContentId ?? randomUUID;
+    this.clock = deps.clock ?? (() => new Date());
   }
 
   /**
@@ -108,7 +113,7 @@ export class GenerateContentService {
     };
     const headroomState: AIQuotaState = await this.deps.quota.state(quotaScope);
     if (!hasQuotaHeadroom(headroomState)) {
-      throw new ContentQuotaExhaustedError("headroom");
+      throw new ContentQuotaExhaustedError("headroom", nextUtcMidnightIso(this.clock()));
     }
 
     const guardianContext = createGuardianContext({
@@ -120,7 +125,7 @@ export class GenerateContentService {
 
     const decision = await this.deps.quota.consume(quotaScope);
     if (!decision.allowed) {
-      throw new ContentQuotaExhaustedError(decision.reason);
+      throw new ContentQuotaExhaustedError(decision.reason, nextUtcMidnightIso(this.clock()));
     }
 
     this.deps.judge?.submit({ contentId: content.contentId, items: content.items, actor });

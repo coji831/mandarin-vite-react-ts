@@ -324,6 +324,7 @@ export class AssistantNestController {
             code: err.code,
             message: err.message,
             reason: err.reason,
+            resetAt: err.resetAt,
           },
           HttpStatus.TOO_MANY_REQUESTS,
         );

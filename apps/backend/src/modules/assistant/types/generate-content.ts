@@ -24,10 +24,26 @@ export class ContentStudiedSetEmptyError extends Error {
   }
 }
 
-/** The made-for-you quota has no headroom, either before the model call or when `consume` refuses after it. */
+/**
+ * The next UTC midnight strictly after `now`, as an ISO instant. Pure: the caller passes the instant, so a test pins
+ * the clock. Derived here rather than read from `IAIQuota`, so the shared quota contract is unchanged.
+ */
+export function nextUtcMidnightIso(now: Date): string {
+  return new Date(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1),
+  ).toISOString();
+}
+
+/**
+ * The made-for-you quota has no headroom, either before the model call or when `consume` refuses after it.
+ * `resetAt` is the next UTC midnight (ISO instant) at the moment of refusal.
+ */
 export class ContentQuotaExhaustedError extends Error {
   readonly code = "QUOTA_EXHAUSTED" as const;
-  constructor(readonly reason: string) {
+  constructor(
+    readonly reason: string,
+    readonly resetAt: string,
+  ) {
     super("Failed to generate content: the made-for-you quota is exhausted");
     this.name = "ContentQuotaExhaustedError";
   }

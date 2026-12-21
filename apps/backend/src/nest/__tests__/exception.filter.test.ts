@@ -122,6 +122,46 @@ describe("exception filter structured log (Story 33-1)", () => {
     });
   });
 
+  it("AppExceptionFilter passes an optional resetAt through (Epic 44 made-for-you refusal)", () => {
+    const req = { requestId: "req-filter-reset" } as Partial<Request>;
+    const { host, status, json } = fakeHost(req);
+
+    new AppExceptionFilter().catch(
+      new HttpException(
+        {
+          code: "QUOTA_EXHAUSTED",
+          message: "Failed to generate content: the made-for-you quota is exhausted",
+          reason: "headroom",
+          resetAt: "2026-12-22T00:00:00.000Z",
+        },
+        429,
+      ),
+      host,
+    );
+
+    expect(status).toHaveBeenCalledWith(429);
+    expect(json).toHaveBeenCalledWith({
+      code: "QUOTA_EXHAUSTED",
+      message: "Failed to generate content: the made-for-you quota is exhausted",
+      reason: "headroom",
+      resetAt: "2026-12-22T00:00:00.000Z",
+      requestId: "req-filter-reset",
+    });
+  });
+
+  it("AppExceptionFilter omits resetAt from the envelope when the body does not carry it", () => {
+    const req = { requestId: "req-filter-no-reset" } as Partial<Request>;
+    const { host, json } = fakeHost(req);
+
+    new AppExceptionFilter().catch(
+      new HttpException({ code: "QUOTA_EXHAUSTED", message: "Daily AI quota reached" }, 429),
+      host,
+    );
+
+    const body = json.mock.calls[0][0] as Record<string, unknown>;
+    expect(body).not.toHaveProperty("resetAt");
+  });
+
   it("AppExceptionFilter generates a requestId when req.requestId is absent", () => {
     const { host, json } = fakeHost({});
 

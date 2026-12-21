@@ -38,6 +38,8 @@ export interface ErrorLike {
   message?: string;
   /** Optional machine-readable sub-reason (Epic 34 quota denials). */
   reason?: string;
+  /** Optional ISO instant the denied quota resets at (Epic 44 made-for-you refusals). */
+  resetAt?: string;
   status?: number;
   statusCode?: number;
   stack?: string;
@@ -49,6 +51,7 @@ export interface ErrorEnvelope {
   message: string;
   requestId: string;
   reason?: string;
+  resetAt?: string;
 }
 
 /** Map a Nest `HttpException` into the Express `ErrorLike` shape. */
@@ -59,25 +62,40 @@ function fromHttpException(exception: HttpException): ErrorLike {
   let message: string | undefined;
   let code: string | undefined;
   let reason: string | undefined;
+  let resetAt: string | undefined;
 
   if (typeof response === "string") {
     message = response;
   } else if (response && typeof response === "object") {
-    const body = response as { message?: string | string[]; code?: string; reason?: string };
+    const body = response as {
+      message?: string | string[];
+      code?: string;
+      reason?: string;
+      resetAt?: string;
+    };
     message = Array.isArray(body.message) ? body.message.join(", ") : body.message;
     code = body.code;
     reason = typeof body.reason === "string" ? body.reason : undefined;
+    resetAt = typeof body.resetAt === "string" ? body.resetAt : undefined;
   }
 
-  return { status, statusCode: status, message, code, reason, stack: exception.stack };
+  return {
+    status,
+    statusCode: status,
+    message,
+    code,
+    reason,
+    resetAt,
+    stack: exception.stack,
+  };
 }
 
 /**
  * Pure mapping shared by the Nest filter AND the Express error bridge —
  * identical to `errorHandler.ts`: status `err.status || err.statusCode || 500`,
  * envelope `{ code: err.code || "INTERNAL_ERROR", message: err.message ||
- * "An unexpected error occurred", requestId }` plus `reason` when supplied
- * (additive; absent for every non-quota error).
+ * "An unexpected error occurred", requestId }` plus `reason` and `resetAt` when
+ * supplied (additive; absent for every error that does not carry them).
  */
 export function resolveHttpError(
   err: ErrorLike,
@@ -90,6 +108,7 @@ export function resolveHttpError(
       message: err.message || "An unexpected error occurred",
       requestId,
       ...(err.reason !== undefined ? { reason: err.reason } : {}),
+      ...(err.resetAt !== undefined ? { resetAt: err.resetAt } : {}),
     },
   };
 }
