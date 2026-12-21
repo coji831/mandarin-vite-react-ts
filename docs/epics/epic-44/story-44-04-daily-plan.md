@@ -29,10 +29,10 @@ The plan is a rule scheduler evaluated at request time. No scheduler package exi
 
 ## Verification
 
-| Command                                              | Result                                 |
-| ---------------------------------------------------- | -------------------------------------- |
-| `npm run test:full`                                  | planned; filled at build               |
-| `npm run typecheck --workspace=@mandarin/backend`    | planned; filled at build               |
+| Command                                           | Result                   |
+| ------------------------------------------------- | ------------------------ |
+| `npm run test:full`                               | planned; filled at build |
+| `npm run typecheck --workspace=@mandarin/backend` | planned; filled at build |
 
 ## Status
 

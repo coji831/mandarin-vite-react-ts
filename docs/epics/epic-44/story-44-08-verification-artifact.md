@@ -29,10 +29,10 @@ The artifact is `docs/epics/epic-44/verification-artifact-44-08.md`, following t
 
 ## Verification
 
-| Command                                              | Result                                 |
-| ---------------------------------------------------- | -------------------------------------- |
-| `npm run check:doc-links`                            | planned; filled at build               |
-| `npm run check:system-map`                           | planned; filled at build               |
+| Command                    | Result                   |
+| -------------------------- | ------------------------ |
+| `npm run check:doc-links`  | planned; filled at build |
+| `npm run check:system-map` | planned; filled at build |
 
 ## Status
 

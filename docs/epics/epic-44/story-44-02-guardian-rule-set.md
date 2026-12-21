@@ -28,10 +28,10 @@ No model is involved in the Guardian. The rule set lives in `apps/backend/src/mo
 
 ## Verification
 
-| Command                                              | Result                                 |
-| ---------------------------------------------------- | -------------------------------------- |
-| `npm run test:full`                                  | planned; filled at build               |
-| `npm run check:module-boundaries`                    | planned; filled at build               |
+| Command                           | Result                   |
+| --------------------------------- | ------------------------ |
+| `npm run test:full`               | planned; filled at build |
+| `npm run check:module-boundaries` | planned; filled at build |
 
 ## Status
 

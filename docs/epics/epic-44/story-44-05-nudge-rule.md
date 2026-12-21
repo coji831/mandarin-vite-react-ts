@@ -29,9 +29,9 @@ One rule, `nudge.review_due.v1`, evaluated at request time. Nothing is pushed an
 
 ## Verification
 
-| Command                                              | Result                                 |
-| ---------------------------------------------------- | -------------------------------------- |
-| `npm run test:full`                                  | planned; filled at build               |
+| Command             | Result                   |
+| ------------------- | ------------------------ |
+| `npm run test:full` | planned; filled at build |
 
 ## Status
 

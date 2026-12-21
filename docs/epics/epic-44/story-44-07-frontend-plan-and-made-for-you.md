@@ -30,10 +30,10 @@ The design is in the epic README's `## Design note (UI epics only)`. Components 
 
 ## Verification
 
-| Command                                                  | Result                                 |
-| -------------------------------------------------------- | -------------------------------------- |
-| `npm run test-storybook --workspace=@mandarin/frontend`  | planned; filled at build               |
-| `npm run check:page-inventory`                           | planned; filled at build               |
+| Command                                                 | Result                   |
+| ------------------------------------------------------- | ------------------------ |
+| `npm run test-storybook --workspace=@mandarin/frontend` | planned; filled at build |
+| `npm run check:page-inventory`                          | planned; filled at build |
 
 ## Status
 

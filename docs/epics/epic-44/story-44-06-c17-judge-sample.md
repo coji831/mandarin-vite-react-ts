@@ -28,9 +28,9 @@ C17 is homed at this epic in the feature inventory (`docs/business/research/feat
 
 ## Verification
 
-| Command                                              | Result                                 |
-| ---------------------------------------------------- | -------------------------------------- |
-| `npm run test:full`                                  | planned; filled at build               |
+| Command             | Result                   |
+| ------------------- | ------------------------ |
+| `npm run test:full` | planned; filled at build |
 
 ## Status
 

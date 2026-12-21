@@ -30,10 +30,10 @@ The route is new: no `ROUTE_PATTERNS` entry exists today. The builder calls `AI_
 
 ## Verification
 
-| Command                                              | Result                                 |
-| ---------------------------------------------------- | -------------------------------------- |
-| `npm run test:full`                                  | planned; filled at build               |
-| `npm run typecheck --workspace=@mandarin/backend`    | planned; filled at build               |
+| Command                                           | Result                   |
+| ------------------------------------------------- | ------------------------ |
+| `npm run test:full`                               | planned; filled at build |
+| `npm run typecheck --workspace=@mandarin/backend` | planned; filled at build |
 
 ## Status
 
