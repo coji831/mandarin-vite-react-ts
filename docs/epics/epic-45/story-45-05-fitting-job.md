@@ -27,6 +27,7 @@ Context: fitting inputs are the `review_rating` events from epic 32 plus `UserSr
 
 - Check support first: the package at version 0.6.3 publishes prebuilt `win32-x64-msvc` and `linux-x64-gnu`/`musl` binaries, and declares `engines.node >=24`; the repo declares `>=24` too. The Windows load and the CI load are still to be run in this story.
 - The job runs outside the request path; a schedule call never waits on it.
+- The batch script must run with `NODE_ENV=production` and an explicit `DATABASE_URL`, because the shared config may otherwise load a dev `.env.local`.
 - No from-scratch fitter.
 
 ## Verification

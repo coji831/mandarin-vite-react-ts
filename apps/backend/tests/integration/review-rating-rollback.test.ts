@@ -22,7 +22,10 @@ import { ActivityEventRepository } from "../../src/modules/activity/repositories
 
 const { PrismaClient } = prismaPkg;
 
-/** Read before the app config loads, so only the dedicated test variable selects the database. */
+/**
+ * Read at module top. ES imports are hoisted, so shared config loads first; this test never uses
+ * DATABASE_URL, and only TEST_DATABASE_URL selects the database.
+ */
 const testDatabaseUrl = process.env.TEST_DATABASE_URL;
 
 function createTestPrisma(connectionString: string) {

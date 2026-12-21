@@ -7,8 +7,9 @@
  * Run once per period (for example monthly) from a scheduler outside the API process:
  *   cd apps/backend && npm run script:fit-srs-params
  *
- * Prerequisites: DATABASE_URL set in the process environment by the caller (shell or ops runner)
- * and pointing at the target database. This script does not read any .env file itself.
+ * Prerequisites: run with NODE_ENV=production and DATABASE_URL set explicitly in the process
+ * environment by the caller. The shared config import may load the root .env.local when NODE_ENV
+ * is not production, so the production flag keeps a dev .env.local from selecting the database.
  */
 import { prisma } from "../client.js";
 import { config } from "../../src/shared/config/index.js";
