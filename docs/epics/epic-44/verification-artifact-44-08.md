@@ -72,9 +72,9 @@ Gate results for the close (Tier 2) are not recorded here. `epic-close` produces
 - Judge agreement measure: the current figure is the acceptance rate of the judge, not agreement with an independent comparator. Needs a comparator decision.
 - `daily_plan_summary` and `c17_judge` `AIFeature` additions: additive contract change to Epic 34 (`packages/shared-types/src/index.ts:581-582`). Needs Epic 34 sign-off.
 - Exception filter `resetAt` pass-through: `apps/backend/src/nest/exception.filter.ts` is a shared file touched by the 44-03 fix commit `967634b7`. Needs owner review before further change.
-- Start lesson destination: the "Start lesson" button in `MadeForYouPanel.tsx` only moves focus to the lesson heading. Closes when a lesson player exists.
-- Binding text not yet updated: AC5, AC6 and the PhaseScope wording (D2) live in the README Decisions D2–D9. The owner must acknowledge them in `docs/planning/epics/epic-44.md` before that file changes. `epic-status` is still `planned`.
-- `useOnlineStatus`: defined once in `features/audio-first/hooks/useOnlineStatus.ts`. Epic 44 code imports it across features (`content-plan` and `made-for-you` hooks). Other features read `navigator.onLine` directly. Out of scope for 44; the owner decides whether to move the hook to shared.
+- Start lesson destination: the "Start lesson" button in `MadeForYouPanel.tsx` only moves focus to the lesson heading. Named receiver: none. No epic or satellite owns a lesson player yet; the owner names one.
+- Binding text updated 2026-12-21 under the owner approval recorded in the README Decisions D9: AC5 and AC6 are in `docs/planning/epics/epic-44.md`, with the D2 superseded note and a dated closure note. `epic-status` is `completed-with-gaps`.
+- `useOnlineStatus`: defined once in `features/audio-first/hooks/useOnlineStatus.ts`. Epic 44 code imports it across features (`content-plan` and `made-for-you` hooks). Other features read `navigator.onLine` directly. Named follow-up, not a 44 change: the owner picks a shared location. No receiving epic is named.
 
 ## 5. Known limits
 

@@ -31,10 +31,12 @@ Required: `purpose`, `status`, `last-verified`, `type`. **No `title` field**: th
 
 | Class | `status` vocabulary |
 | --- | --- |
-| Epics | `planned` `in-progress` `completed` `parked` `retired` `deferred` |
+| Epics | `planned` `in-progress` `completed` `completed-with-gaps` `parked` `retired` `deferred` |
 | Docs, guides, KB | `active` `superseded` `retired` `review` |
 | Pages | `conforms` `diverges` |
 | Components | `green` `red` |
+
+`completed-with-gaps` (epics only): a close where some ACs are met and the rest carry named not-v1 deferrals.
 
 Use the vocabulary verbatim. Never invent a word; a status nobody can enumerate is a status nobody can
 query. Prose markers (`**Status:**`, `**Last Updated:**`) are archive-only **except where a template declares
