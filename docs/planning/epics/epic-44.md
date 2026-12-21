@@ -3,7 +3,7 @@ purpose: "Guardian Content + Agent Contract"
 status: ratified
 last-verified: 2026-12-22
 type: planning
-epic-status: completed-with-gaps
+epic-status: completed
 dependencies: [27, 32, 34, 35, 42, 43]
 ---
 
