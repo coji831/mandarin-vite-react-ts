@@ -1,0 +1,57 @@
+/*
+ * AssistantChat.css — Epic 43 / Story 43-08.
+ * Tokens only. Single-property utilities (spacing, radius, background, flex, type) come from globals.css
+ * classes in the markup; this file keeps only the structural rules those utilities do not express: the
+ * reading measure, the self-alignment of a user turn, the caret's animation, and focus rings. The caret
+ * keyframe lives in animations.css; this file names it.
+ */
+
+.chat-transcript:focus-visible {
+  outline: var(--width-focus) solid var(--focus-ring);
+  outline-offset: 0;
+}
+
+.turn-bubble {
+  max-width: var(--measure-prose);
+}
+
+.turn-bubble--user {
+  align-self: flex-end;
+}
+
+.turn-bubble__text {
+  line-height: var(--lh-relaxed);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.streaming-caret {
+  width: var(--space-xs);
+  height: 1em;
+  animation: assistant-caret-blink var(--duration-shimmer) steps(1, end) infinite;
+}
+
+.streaming-caret--static {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .streaming-caret {
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .streaming-caret {
+    background: CanvasText;
+  }
+}
+
+.assistant-chat__composer {
+  align-items: flex-end;
+}
+
+.assistant-chat__jump:focus-visible {
+  outline: var(--width-focus) solid var(--focus-ring);
+  outline-offset: 0;
+}

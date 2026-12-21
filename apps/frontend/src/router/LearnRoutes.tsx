@@ -47,6 +47,7 @@ import { SpeakingPage } from "../pages/learn/speaking/SpeakingPage";
 import { SpeakingPromptPage } from "../pages/learn/speaking-prompt/SpeakingPromptPage";
 import { ReadersPage } from "../features/readers";
 import { BridgeTransitionPage } from "../pages/learn/bridge/transition/BridgeTransitionPage";
+import { AssistantPage } from "../pages/learn/assistant/AssistantPage";
 
 export function LearnRoutes() {
   return (
@@ -75,6 +76,8 @@ export function LearnRoutes() {
         <Route path="chengyu" element={<ChengyuPage />} />
         {/* Path-switch transition wizard (Epic 41 Story 41-8) — unguarded; guest renders nothing. */}
         <Route path="bridge/transition" element={<BridgeTransitionPage />} />
+        {/* Assistant conversation panel (Epic 43 Story 43-08) — unguarded; guests are quota-capped server-side. */}
+        <Route path="assistant" element={<AssistantPage />} />
         {/* Redirect old routes */}
         <Route path="flashcards/*" element={<Navigate to="/learn/foundations" replace />} />
         <Route path="quiz" element={<Navigate to={practices_quiz} replace />} />

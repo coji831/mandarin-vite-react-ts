@@ -69,6 +69,17 @@ export class ActivityService {
   }
 
   /**
+   * Count one learner's events grouped by type for the listed types (Epic 43 / Story 43-04
+   * learner-context signals). A read for the assistant snapshot only: it never writes.
+   */
+  async countEventsByType(
+    userId: string,
+    types: readonly string[],
+  ): Promise<Array<{ type: string; count: number }>> {
+    return this.repository.countByType(userId, types);
+  }
+
+  /**
    * Await every in-flight insert (tests / shutdown). Rejections are swallowed;
    * this method never rethrows. Loops until the tracking set is empty so
    * writes enqueued while draining are also awaited.

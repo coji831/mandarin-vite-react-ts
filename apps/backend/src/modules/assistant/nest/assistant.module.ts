@@ -10,6 +10,7 @@
 
 import { Module } from "@nestjs/common";
 import { GuardsModule } from "../../../nest/guards/guards.module.js";
+import { ActivityModule, ActivityService } from "../../activity/index.js";
 import {
   AiModule,
   AI_GATEWAY,
@@ -25,6 +26,22 @@ import {
 import type { Retriever } from "../../retrieval/index.js";
 import type { IAIQuota } from "@mandarin/shared-types";
 import { AssistantNestController } from "./assistant-nest.controller.js";
+import { AssistantTurnsController } from "./assistant-turns.controller.js";
+import { AssistantTurnService } from "../services/AssistantTurnService.js";
+import { AssistantToolRunner } from "../services/assistant-tools.js";
+import { LearnerContextBuilder } from "../services/LearnerContextBuilder.js";
+import { LearnerContextRepository } from "../repositories/LearnerContextRepository.js";
+import { StudyQueueRepository } from "../../study/repositories/StudyQueueRepository.js";
+import {
+  AssistantModelAdapter,
+  FakeAssistantModelAdapter,
+} from "../services/assistant-model.adapter.js";
+import { TurnEventBuffer, createTurnEventBuffer } from "../services/turn-event-buffer.js";
+import {
+  ConversationMemoryStore,
+  createConversationMemoryStore,
+} from "../services/conversation-memory.store.js";
+import { redisClient } from "../../../shared/infrastructure/redis/RedisClient.js";
 import { ExplainCacheRepository } from "../repositories/ExplainCacheRepository.js";
 import { ExplainSubjectRepository } from "../repositories/ExplainSubjectRepository.js";
 import { AssistantFeedbackRepository } from "../repositories/AssistantFeedbackRepository.js";
@@ -37,9 +54,56 @@ import type { ExplainOutcomeRecorder } from "../types/explain.js";
 import type { AssistantFeedbackStore } from "../types/feedback.js";
 
 @Module({
-  imports: [GuardsModule, AiModule],
-  controllers: [AssistantNestController],
+  imports: [GuardsModule, AiModule, ActivityModule],
+  controllers: [AssistantNestController, AssistantTurnsController],
   providers: [
+    {
+      provide: TurnEventBuffer,
+      useFactory: () => createTurnEventBuffer(redisClient.getClient()),
+    },
+    { provide: AssistantModelAdapter, useFactory: () => new FakeAssistantModelAdapter() },
+    {
+      provide: ConversationMemoryStore,
+      useFactory: () => createConversationMemoryStore(redisClient.getClient()),
+    },
+    {
+      provide: LearnerContextRepository,
+      useFactory: (activity: ActivityService) =>
+        new LearnerContextRepository(new StudyQueueRepository(), activity),
+      inject: [ActivityService],
+    },
+    {
+      provide: LearnerContextBuilder,
+      useFactory: (repository: LearnerContextRepository) =>
+        new LearnerContextBuilder({
+          studyRows: repository,
+          scope: repository,
+          signals: repository,
+        }),
+      inject: [LearnerContextRepository],
+    },
+    {
+      provide: AssistantTurnService,
+      useFactory: (
+        buffer: TurnEventBuffer,
+        model: AssistantModelAdapter,
+        memory: ConversationMemoryStore,
+        quota: IAIQuota,
+        learnerContext: LearnerContextBuilder,
+        tools: AssistantToolRunner,
+        activity: ActivityService,
+      ) =>
+        new AssistantTurnService({ buffer, model, memory, quota, learnerContext, tools, activity }),
+      inject: [
+        TurnEventBuffer,
+        AssistantModelAdapter,
+        ConversationMemoryStore,
+        AI_QUOTA,
+        LearnerContextBuilder,
+        AssistantToolRunner,
+        ActivityService,
+      ],
+    },
     { provide: WordContentRepository, useFactory: () => new WordContentRepository() },
     { provide: GrammarContentRepository, useFactory: () => new GrammarContentRepository() },
     {
@@ -47,6 +111,11 @@ import type { AssistantFeedbackStore } from "../types/feedback.js";
       useFactory: (words: WordContentRepository, grammar: GrammarContentRepository) =>
         new DeterministicRetriever(words, grammar),
       inject: [WordContentRepository, GrammarContentRepository],
+    },
+    {
+      provide: AssistantToolRunner,
+      useFactory: (retriever: DeterministicRetriever) => new AssistantToolRunner(retriever),
+      inject: [DeterministicRetriever],
     },
     { provide: ExplainCacheRepository, useFactory: () => new ExplainCacheRepository() },
     { provide: ExplainSubjectRepository, useFactory: () => new ExplainSubjectRepository() },

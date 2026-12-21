@@ -3,7 +3,7 @@ purpose: "Assistant Conversation (Text SSE)"
 status: ratified
 last-verified: 2026-12-16
 type: planning
-epic-status: planned
+epic-status: completed
 dependencies: [32, 34, 35, 42]
 ---
 

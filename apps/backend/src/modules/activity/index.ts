@@ -7,6 +7,7 @@
  */
 export { ActivityModule } from "./nest/activity.module.js";
 export { ActivityService } from "./services/ActivityService.js";
+export { conversationActivityEvents } from "./services/conversation-activity-events.js";
 export {
   ActivityRetentionService,
   addMonthsUtc,
