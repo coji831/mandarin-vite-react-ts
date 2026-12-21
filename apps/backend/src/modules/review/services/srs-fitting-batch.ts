@@ -33,7 +33,6 @@ export interface FitBatchSummary {
   fitted: number;
   notDue: number;
   rejected: number;
-  belowFloor: number;
   failed: number;
 }
 
@@ -45,7 +44,7 @@ function describeError(error: unknown): string {
 /**
  * Run the fit over every candidate user. Candidates are read once, at or above `MIN_REVIEWS_FOR_FIT`
  * events within the ActivityEvent TTL window. A user below the floor by the time the fitter reads
- * is reported as `below-floor` by the fitter itself; the batch adds no cadence logic of its own.
+ * is reported as `rejected` by the fitter itself; the batch adds no cadence logic of its own.
  */
 export async function runFitBatch(options: FitBatchOptions): Promise<FitBatchSummary> {
   const { candidates, fitter, now, ttlMonths } = options;
@@ -63,7 +62,6 @@ export async function runFitBatch(options: FitBatchOptions): Promise<FitBatchSum
     fitted: 0,
     notDue: 0,
     rejected: 0,
-    belowFloor: 0,
     failed: 0,
   };
 
@@ -80,9 +78,6 @@ export async function runFitBatch(options: FitBatchOptions): Promise<FitBatchSum
         case "rejected":
           summary.rejected += 1;
           break;
-        case "below-floor":
-          summary.belowFloor += 1;
-          break;
       }
       log(`user ${userId}: ${outcome.status} (reviews ${outcome.reviewCount})`);
     } catch (error) {
@@ -93,8 +88,7 @@ export async function runFitBatch(options: FitBatchOptions): Promise<FitBatchSum
 
   log(
     `fit batch done: candidates ${summary.candidates}, fitted ${summary.fitted}, ` +
-      `not-due ${summary.notDue}, rejected ${summary.rejected}, below-floor ${summary.belowFloor}, ` +
-      `failed ${summary.failed}`,
+      `not-due ${summary.notDue}, rejected ${summary.rejected}, failed ${summary.failed}`,
   );
   return summary;
 }

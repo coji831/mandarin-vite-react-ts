@@ -6,8 +6,13 @@
  */
 import { FSRSBindingItem, FSRSBindingReview } from "@open-spaced-repetition/binding";
 
-/** Minimum `review_rating` events before a fit runs (story 45-05 floor). */
-export const MIN_REVIEWS_FOR_FIT = 400;
+/**
+ * Minimum `review_rating` events before a fit runs. The optimizer refuses shapes below its own
+ * minimum (it raises NotEnoughData), so the floor sits at the smallest accepted size found by the
+ * probe: 2000. Sizes between 800 and 2000 were not bisected, so 2000 is the accepted floor, not a
+ * tuned minimum.
+ */
+export const MIN_REVIEWS_FOR_FIT = 2000;
 
 /** Optimizer model. FSRS-6 yields the 21 weights `@mandarin/srs-core` validates. */
 export const FIT_MODEL_VERSION = "FSRS-6";

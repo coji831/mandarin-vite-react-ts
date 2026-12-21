@@ -18,24 +18,23 @@ function makeCandidates(userIds: string[]) {
 }
 
 describe("runFitBatch (Story 45-05 batch driver)", () => {
-  it("queries candidates with the review_rating type, the TTL window and the 400-review floor", async () => {
+  it("queries candidates with the review_rating type, the TTL window and the 2000-review floor", async () => {
     const candidates = makeCandidates([]);
     const fitter: UserFitter = { fitUserIfDue: vi.fn() };
 
     const summary = await runFitBatch({ candidates, fitter, now: NOW, ttlMonths: TTL_MONTHS });
 
-    expect(MIN_REVIEWS_FOR_FIT).toBe(400);
+    expect(MIN_REVIEWS_FOR_FIT).toBe(2000);
     expect(candidates.listUserIdsWithEventCountSince).toHaveBeenCalledWith(
       REVIEW_RATING_EVENT,
       harvestCutoff(NOW, TTL_MONTHS),
-      400,
+      2000,
     );
     expect(summary).toEqual({
       candidates: 0,
       fitted: 0,
       notDue: 0,
       rejected: 0,
-      belowFloor: 0,
       failed: 0,
     });
     expect(fitter.fitUserIfDue).not.toHaveBeenCalled();
@@ -44,7 +43,7 @@ describe("runFitBatch (Story 45-05 batch driver)", () => {
   it("delegates every cadence decision to fitUserIfDue and tallies each status", async () => {
     const candidates = makeCandidates(["u-fit", "u-due", "u-reject"]);
     const outcomes: Record<string, Awaited<ReturnType<UserFitter["fitUserIfDue"]>>> = {
-      "u-fit": { status: "fitted", reviewCount: 400, fittedAt: NOW },
+      "u-fit": { status: "fitted", reviewCount: 2000, fittedAt: NOW },
       "u-due": { status: "not-due", reviewCount: 450 },
       "u-reject": { status: "rejected", reviewCount: 500, reason: "bad weights" },
     };
@@ -63,7 +62,6 @@ describe("runFitBatch (Story 45-05 batch driver)", () => {
       fitted: 1,
       notDue: 1,
       rejected: 1,
-      belowFloor: 0,
       failed: 0,
     });
   });
@@ -75,7 +73,7 @@ describe("runFitBatch (Story 45-05 batch driver)", () => {
         if (userId === "u-broken") {
           throw new Error("connection reset");
         }
-        return { status: "fitted", reviewCount: 400, fittedAt: NOW } as const;
+        return { status: "fitted", reviewCount: 2000, fittedAt: NOW } as const;
       }),
     };
     const log = vi.fn();
@@ -93,19 +91,26 @@ describe("runFitBatch (Story 45-05 batch driver)", () => {
     expect(summary.fitted).toBe(1);
     expect(log).toHaveBeenCalledWith("user u-broken: failed (connection reset)");
     expect(log).toHaveBeenCalledWith(
-      "fit batch done: candidates 2, fitted 1, not-due 0, rejected 0, below-floor 0, failed 1",
+      "fit batch done: candidates 2, fitted 1, not-due 0, rejected 0, failed 1",
     );
   });
 
-  it("does not add its own cadence check: a below-floor outcome from the fitter is only tallied", async () => {
+  it("does not add its own cadence check: a rejected outcome from the fitter (below floor) is only tallied", async () => {
     const candidates = makeCandidates(["u-edge"]);
     const fitter: UserFitter = {
-      fitUserIfDue: vi.fn(async () => ({ status: "below-floor", reviewCount: 399 }) as const),
+      fitUserIfDue: vi.fn(
+        async () =>
+          ({
+            status: "rejected",
+            reviewCount: 1999,
+            reason: "NotEnoughData: 1999 review_rating events, floor is 2000",
+          }) as const,
+      ),
     };
 
     const summary = await runFitBatch({ candidates, fitter, now: NOW, ttlMonths: TTL_MONTHS });
 
-    expect(summary.belowFloor).toBe(1);
+    expect(summary.rejected).toBe(1);
     expect(summary.fitted).toBe(0);
     expect(fitter.fitUserIfDue).toHaveBeenCalledTimes(1);
   });

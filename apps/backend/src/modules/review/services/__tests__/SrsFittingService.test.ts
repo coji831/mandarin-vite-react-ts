@@ -1,7 +1,7 @@
 /**
  * @file apps/backend/src/modules/review/services/__tests__/SrsFittingService.test.ts
  * @description Epic 45 / Story 45-05: fitting job over fixture `review_rating` rows. Covers the
- *   400-review floor, the monthly and review-doubling cadence, invalid optimizer output (no write),
+ *   2000-review floor, the monthly and review-doubling cadence, invalid optimizer output (no write),
  *   the harvest window, and the review-to-binding item conversion. No live DB, no wall clock.
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
@@ -63,33 +63,42 @@ describe("SrsFittingService.fitUserIfDue (Story 45-05)", () => {
     vi.clearAllMocks();
   });
 
-  it("does nothing below the 400-review floor (399 events)", async () => {
+  it("sets the fit floor at 2000 review_rating events", () => {
+    expect(MIN_REVIEWS_FOR_FIT).toBe(2000);
+  });
+
+  it("refuses below the 2000-review floor (1999 events): rejected, previous params kept, no optimizer call, no write", async () => {
     const { service, paramsRepository, optimizer, activity } = makeDeps({
       reviewCount: MIN_REVIEWS_FOR_FIT - 1,
+      last: { fittedAt: addMonthsUtc(NOW, -2), reviewCountAtFit: 1500 },
     });
 
     const outcome = await service.fitUserIfDue(USER, NOW);
 
-    expect(outcome).toEqual({ status: "below-floor", reviewCount: 399 });
+    expect(outcome).toEqual({
+      status: "rejected",
+      reviewCount: 1999,
+      reason: "NotEnoughData: 1999 review_rating events, floor is 2000",
+    });
     expect(optimizer).not.toHaveBeenCalled();
     expect(paramsRepository.saveFit).not.toHaveBeenCalled();
     expect(activity.listEventsSince).not.toHaveBeenCalled();
   });
 
-  it("fits at exactly the floor (400 events) with no prior fit and writes source fitted", async () => {
+  it("calls the optimizer at exactly the floor (2000 events) with no prior fit and writes source fitted", async () => {
     const { service, paramsRepository, optimizer } = makeDeps({
       reviewCount: MIN_REVIEWS_FOR_FIT,
     });
 
     const outcome = await service.fitUserIfDue(USER, NOW);
 
-    expect(outcome).toEqual({ status: "fitted", reviewCount: 400, fittedAt: NOW });
+    expect(outcome).toEqual({ status: "fitted", reviewCount: 2000, fittedAt: NOW });
     expect(optimizer).toHaveBeenCalledTimes(1);
     expect(paramsRepository.saveFit).toHaveBeenCalledTimes(1);
     expect(paramsRepository.saveFit).toHaveBeenCalledWith(
       USER,
       { requestRetention: 0.88, weights: VALID_WEIGHTS },
-      { fittedAt: NOW, reviewCountAtFit: 400 },
+      { fittedAt: NOW, reviewCountAtFit: 2000 },
     );
   });
 
@@ -105,20 +114,20 @@ describe("SrsFittingService.fitUserIfDue (Story 45-05)", () => {
 
   it("is not due again when fewer than a month and fewer than double the reviews have passed", async () => {
     const { service, paramsRepository } = makeDeps({
-      reviewCount: 799,
-      last: { fittedAt: addMonthsUtc(NOW, -0), reviewCountAtFit: 400 },
+      reviewCount: 3999,
+      last: { fittedAt: addMonthsUtc(NOW, -0), reviewCountAtFit: 2000 },
     });
 
     const outcome = await service.fitUserIfDue(USER, NOW);
 
-    expect(outcome).toEqual({ status: "not-due", reviewCount: 799 });
+    expect(outcome).toEqual({ status: "not-due", reviewCount: 3999 });
     expect(paramsRepository.saveFit).not.toHaveBeenCalled();
   });
 
   it("fits when the review count doubles since the last fit, before a month has passed", async () => {
     const { service, paramsRepository } = makeDeps({
-      reviewCount: 800,
-      last: { fittedAt: new Date(NOW.getTime() - 5 * 86_400_000), reviewCountAtFit: 400 },
+      reviewCount: 4000,
+      last: { fittedAt: new Date(NOW.getTime() - 5 * 86_400_000), reviewCountAtFit: 2000 },
     });
 
     const outcome = await service.fitUserIfDue(USER, NOW);
@@ -126,14 +135,14 @@ describe("SrsFittingService.fitUserIfDue (Story 45-05)", () => {
     expect(outcome.status).toBe("fitted");
     expect(paramsRepository.saveFit).toHaveBeenCalledWith(USER, expect.any(Object), {
       fittedAt: NOW,
-      reviewCountAtFit: 800,
+      reviewCountAtFit: 4000,
     });
   });
 
   it("fits monthly even when the review count has not doubled", async () => {
     const { service, paramsRepository } = makeDeps({
-      reviewCount: 450,
-      last: { fittedAt: addMonthsUtc(NOW, -1), reviewCountAtFit: 420 },
+      reviewCount: 2050,
+      last: { fittedAt: addMonthsUtc(NOW, -1), reviewCountAtFit: 2020 },
     });
 
     const outcome = await service.fitUserIfDue(USER, NOW);
@@ -203,7 +212,7 @@ describe("srs-fitting pure helpers (Story 45-05)", () => {
   });
 
   it("isFitDue: no prior fit is due; a fresh fit with few new reviews is not", () => {
-    expect(isFitDue({ now: NOW, reviewCount: 400, last: null })).toBe(true);
+    expect(isFitDue({ now: NOW, reviewCount: 2000, last: null })).toBe(true);
     expect(
       isFitDue({
         now: NOW,

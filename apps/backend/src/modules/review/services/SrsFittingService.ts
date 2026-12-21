@@ -25,9 +25,11 @@ const logger = createLogger("SrsFittingService");
 /** Runs the optimizer over the binding items and resolves the fitted weight vector. */
 export type WeightOptimizer = (items: FSRSBindingItem[]) => Promise<number[]>;
 
-/** Outcome of one `fitUserIfDue` call. Only `fitted` writes `UserSrsParams`. */
+/**
+ * Outcome of one `fitUserIfDue` call. Only `fitted` writes `UserSrsParams`. A user below
+ * MIN_REVIEWS_FOR_FIT is `rejected` (the same outcome as an optimizer NotEnoughData refusal).
+ */
 export type FitOutcome =
-  | { status: "below-floor"; reviewCount: number }
   | { status: "not-due"; reviewCount: number }
   | { status: "fitted"; reviewCount: number; fittedAt: Date }
   | { status: "rejected"; reviewCount: number; reason: string };
@@ -55,7 +57,11 @@ export class SrsFittingService {
     const since = harvestCutoff(now, this.ttlMonths);
     const reviewCount = await this.activity.countEventsSince(userId, REVIEW_RATING_EVENT, since);
     if (reviewCount < MIN_REVIEWS_FOR_FIT) {
-      return { status: "below-floor", reviewCount };
+      const reason = `NotEnoughData: ${reviewCount} review_rating events, floor is ${MIN_REVIEWS_FOR_FIT}`;
+      logger.warn(
+        `Failed to fit SRS parameters for user ${userId}: ${reason}; keeping previous parameters`,
+      );
+      return { status: "rejected", reviewCount, reason };
     }
 
     const last = await this.paramsRepository.findFitState(userId);
