@@ -35,7 +35,7 @@ import { AssistantTurnService } from "../services/AssistantTurnService.js";
 import { AssistantToolRunner } from "../services/assistant-tools.js";
 import { LearnerContextBuilder } from "../services/LearnerContextBuilder.js";
 import { LearnerContextRepository } from "../repositories/LearnerContextRepository.js";
-import { StudyQueueRepository } from "../../study/repositories/StudyQueueRepository.js";
+import { StudyQueueRepository } from "../../study/index.js";
 import {
   AssistantModelAdapter,
   FakeAssistantModelAdapter,

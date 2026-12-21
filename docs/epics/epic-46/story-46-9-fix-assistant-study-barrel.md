@@ -1,13 +1,13 @@
 ---
 purpose: "Story 46-9 - gate 12 MEDIUM finding, deep import of StudyQueueRepository in assistant.module.ts"
-status: planned
+status: completed
 last-verified: 2026-12-22
 type: planning
 ---
 
 # Story 46-9: Fix: assistant imports study through the barrel (BE)
 
-**Status:** planned
+**Status:** completed
 
 ## Requirement
 
@@ -17,8 +17,8 @@ Carried from Epic 44 gate 12: `apps/backend/src/modules/assistant/nest/assistant
 
 ### Acceptance criteria
 
-- [ ] `study/index.ts` exports `StudyQueueRepository` and the assistant module imports from the barrel. Verify: grep shows no deep `study/` import in `assistant/`.
-- [ ] Backend tests and the architecture-boundary gate stay green. Verify: `npm test`, gate run.
+- [x] `study/index.ts` exports `StudyQueueRepository` and the assistant module imports from the barrel. Verify: grep shows no deep `study/` import in `assistant/`.
+- [x] Backend tests and the architecture-boundary gate stay green. Verify: `npm test`, gate run.
 
 ### Rules
 
@@ -26,11 +26,17 @@ Carried from Epic 44 gate 12: `apps/backend/src/modules/assistant/nest/assistant
 
 ## Verification
 
-| Command             | Result  |
-| ------------------- | ------- |
-| `npm test` (Tier 1) | pending |
+| Command                                                            | Result                              |
+| ------------------------------------------------------------------ | ----------------------------------- |
+| `grep -rn "study/repositories" apps/backend/src/modules/assistant` | no matches                          |
+| `npm run format:check` (1)                                         | pass                                |
+| `npm run lint` (2)                                                 | 0 errors (32 pre-existing warnings) |
+| `npm run build` (4)                                                | exit 0                              |
+| `npm test` (5)                                                     | exit 0                              |
+| `npm run check:module-boundaries`                                  | clean                               |
+| `npm run check:commit-message` (21)                                | pass after commit                   |
 
 ## Status
 
-- Commits: none yet.
-- Not done / limitations: not started.
+- Commits: see `npm run epic:close`.
+- Not done / limitations: none.

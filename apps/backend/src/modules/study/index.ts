@@ -3,6 +3,7 @@
  * @description Study module barrel exports (framework-agnostic public surface).
  */
 export { StudyQueueService } from "./services/StudyQueueService.js";
+export { StudyQueueRepository } from "./repositories/StudyQueueRepository.js";
 export type {
   StudyBandCandidates,
   StudyCandidate,
