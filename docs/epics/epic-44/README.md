@@ -1,13 +1,13 @@
 ---
 purpose: "Epic 44 pack — Guardian Content + Agent Contract, M1 only: deterministic Content-Guardian, Made-for-You lesson builder, rule-scheduled daily plan with cached summary, one opt-in nudge, C17 judge sample. M2 agent contract and machine tokens deferred (A33)."
 status: completed-with-gaps
-last-verified: 2026-12-21
+last-verified: 2026-12-22
 type: planning
 ---
 
 # Epic 44: Guardian Content + Agent Contract (M1)
 
-**Status:** completed-with-gaps — closed 2026-12-21 on the M1 scope. AC1, AC2 and AC6 are met; AC3, AC4 and AC5 are open, each with a not-v1 closure under Deferrals.
+**Status:** completed-with-gaps — closed 2026-12-21 on the M1 scope. AC1, AC2 and AC6 are met; AC3, AC4 and AC5 are open, each closed under Deferrals: the guest bucket is not v1 (BM L1), the rest re-homed to Epic 46 on 2026-12-22 (status unchanged until the gates pass).
 
 Binding text: [`docs/planning/epics/epic-44.md`](../../planning/epics/epic-44.md) (wins on conflict; edited 2026-12-21 under the owner approval recorded in Decisions D9). Roadmap: [Epic Plan 25-49](../../planning/epics-25-49.md). Readiness: `npm run epic:ready -- 44` reports READY (dependencies 27, 32, 34, 35, 42, 43 all completed, 2026-12-21).
 
@@ -121,10 +121,10 @@ AC1–AC4 are the binding text (`docs/planning/epics/epic-44.md`). AC5 and AC6 w
 
 ## Deferrals
 
-- **Guest whitelist source (AC3, guest `made_for_you` bucket): not v1.** A guest has no studied set, so a guest is refused before any model call with 409 `STUDIED_SET_EMPTY` and no charge. A guest can pass the studied-set gate only once a guest-keyed study store exists, and that store is a schema change. Closure: the owner decides when the store is owned. Source: [verification-artifact-44-08.md](verification-artifact-44-08.md) section 4.
-- **Nudge opt-in store and learner timezone (AC5, live): not v1.** Neither exists: `apps/backend/prisma/schema.prisma` has no learner timezone field and no Epic 44 opt-in model. The nudge fails closed, so no nudge is sent to any learner. Closure: a schema change in `apps/backend/prisma/schema.prisma`, decided by the owner. Until then AC5 is met as code only.
-- **Nudge settings control (AC4; 44-07 AC3, Settings Switch "Practice nudges", default off): not v1.** A Settings control would save to nothing while the opt-in store does not exist, so it is not built. Closure: it returns when the opt-in store exists. Recorded in `story-44-07-frontend-plan-and-made-for-you.md`.
-- **Start lesson destination (Made-for-You surface): not v1.** The "Start lesson" button only moves focus to the lesson heading. Named receiver: none. No epic or satellite owns a lesson player yet, so this deferral has no receiver; the owner names one to close it.
+- **Guest whitelist source (AC3, guest `made_for_you` bucket): not v1 (BM L1).** A guest has no studied set, so a guest is refused before any model call with 409 `STUDIED_SET_EMPTY` and no charge. A guest can pass the studied-set gate only once a guest-keyed study store exists, and that store is a schema change. Closure: not v1 (BM L1): a guest-keyed server study store breaks `business-model.md:63,144` (guests are session-local). Source: [verification-artifact-44-08.md](verification-artifact-44-08.md) section 4.
+- **Nudge opt-in store and learner timezone (AC5, live): Epic 46 (46-1).** Neither exists: `apps/backend/prisma/schema.prisma` has no learner timezone field and no Epic 44 opt-in model. The nudge fails closed, so no nudge is sent to any learner. Closure: re-homed to Epic 46 story 46-1 (`NudgePreference` model, 2026-12-22). Until it lands AC5 is met as code only.
+- **Nudge settings control (AC4; 44-07 AC3, Settings Switch "Practice nudges", default off): Epic 46 (46-2).** A Settings control would save to nothing while the opt-in store does not exist, so it is not built. Closure: re-homed to Epic 46 story 46-2 (2026-12-22). Recorded in `story-44-07-frontend-plan-and-made-for-you.md`.
+- **Start lesson destination (Made-for-You surface): Epic 46 (46-3).** The "Start lesson" button only moves focus to the lesson heading. Receiver: Epic 46 story 46-3, an in-page stepper (re-homed 2026-12-22).
 - M2 agent contract (`GET /v1/review/due`, `GET /v1/progress`, `GET /v1/recommendations/weak`) and machine-token infrastructure (G6): not v1 (A33; returns only when the owner re-sequences it).
 - Autonomous / LangGraph agent: satellite `agents-pinyinpal`.
 - RAG embeddings: satellite.
@@ -241,8 +241,8 @@ Approved:
 Not v1, with closures (open items 2 to 4):
 
 - Item 2, guest whitelist store: not v1. Closure: the owner decides when a guest-keyed study store (a schema change) is owned. Closes the guest bucket of AC3.
-- Item 3, nudge opt-in store and learner timezone field: not v1. Closure: a schema change in `apps/backend/prisma/schema.prisma`, decided by the owner. Closes AC5 live.
-- Item 4, nudge settings control: not v1. Closure: returns when the opt-in store exists. Closes AC4.
+- Item 3, nudge opt-in store and learner timezone field: Epic 46 (46-1), re-homed 2026-12-22. Closes AC5 live.
+- Item 4, nudge settings control: Epic 46 (46-2), re-homed 2026-12-22. Closes AC4.
 
 Still open:
 
@@ -254,7 +254,7 @@ Named follow-ups (2026-12-21):
 
 - `useOnlineStatus` cross-feature import: `content-plan` and `made-for-you` import the hook from `features/audio-first`. Named follow-up; the owner picks a shared location. No receiving epic is named.
 - Grammar constraint source (AC1): named follow-up. The decider is the grammar owner, who the docs do not name; the owner names them.
-- Start-lesson focus-only (Made-for-You): deferred with no named receiver (see Deferrals).
+- Start-lesson focus-only (Made-for-You): Epic 46 (46-3), re-homed 2026-12-22 (see Deferrals).
 - Knowledge-base extraction (epic-close step 4): step 4 asks for the practice to be extracted to `docs/knowledge-base/`. The exit gate does not list extraction (it lists Tier 2, mandatory-field TBD, the verification and surface tables, and the AC boxes), so step 4 is not a hard gate. Recorded as a named follow-up: the Guardian and daily-plan cache practice is extracted in a later docs pass; receiver: the docs owner. No article was written in this close.
 
 ## Design note (UI epics only)
