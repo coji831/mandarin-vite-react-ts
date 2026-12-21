@@ -8,9 +8,12 @@
  *     1. Rule plan: the studied set (`StudiedSetLoader`), the due count (`ReviewRepository.countDue`) and the HSK 1-2
  *        pool (the unstudied count). These are the only reads; the scheduler itself is pure.
  *     2. Empty plan (nothing available): returned with `summaryText: null`, with no cache read and no model call.
- *     3. Cache: a stored summary for `contentPlan:<userId>:<utcDay>` is returned with no model call and no charge.
+ *     3. Cache: a stored summary for `contentPlan:<userId>:<utcDay>` is returned with no model call and no charge. A
+ *        failure marker for the same day (`contentPlan:<userId>:<utcDay>:failed`) returns `summaryText: null` with no
+ *        model call, no quota check and no charge.
  *     4. Summary: quota pre-check (`IAIQuota.state`), one gateway call (task `daily_plan_summary`), the Guardian
- *        check, then `IAIQuota.consume` only after a usable text. Any failure returns `summaryText: null`.
+ *        check, then `IAIQuota.consume` only after a usable text. Any failure returns `summaryText: null` and writes
+ *        the failure marker, which lives until the UTC day ends.
  *
  *   A guest gets the rule-only plan: no studied set and no due rows exist, so the plan is the empty plan. A guest
  *   makes no read, no gateway call, no quota call and no cache write. The summary never throws; a summary failure is
@@ -61,6 +64,17 @@ const logger = createLogger("DailyPlanService");
 export function dailyPlanCacheKey(userId: string, utcDay: string): string {
   return `contentPlan:${userId}:${utcDay}`;
 }
+
+/**
+ * The cache key of the failure marker for one learner's summary on one UTC day. It sits beside the success key, not on
+ * it, so a marker can never be read back as summary text.
+ */
+export function dailyPlanFailureCacheKey(userId: string, utcDay: string): string {
+  return `${dailyPlanCacheKey(userId, utcDay)}:failed`;
+}
+
+/** The value stored under the failure marker. Only its presence is read. */
+const DAILY_PLAN_FAILURE_MARKER = "failed";
 
 export interface DailyPlanServiceDeps {
   reviews: Pick<ReviewRepository, "countDue">;
@@ -136,9 +150,18 @@ export class DailyPlanService {
       return { utcDay, tasks, summaryText: cached, nudge };
     }
 
+    const failureKey = dailyPlanFailureCacheKey(userId, utcDay);
+    const failed = await this.deps.cache.get(failureKey);
+    if (failed !== null) {
+      return { utcDay, tasks, summaryText: null, nudge };
+    }
+
+    const ttl = secondsUntilNextUtcMidnight(now);
     const summaryText = await this.summarize(userId, tasks);
     if (summaryText !== null) {
-      await this.deps.cache.set(cacheKey, summaryText, secondsUntilNextUtcMidnight(now));
+      await this.deps.cache.set(cacheKey, summaryText, ttl);
+    } else {
+      await this.deps.cache.set(failureKey, DAILY_PLAN_FAILURE_MARKER, ttl);
     }
     return { utcDay, tasks, summaryText, nudge };
   }

@@ -195,22 +195,23 @@ describe("wordIdsFromStudiedKeys (Story 44-02)", () => {
 
 describe("sanitized flag ownership (Story 44-02)", () => {
   it("sets sanitized: true only in the Guardian source file, never in any other backend or shared source", () => {
-    const roots = [
-      join(import.meta.dirname, "..", "..", "..", "..", "src"),
-      join(
-        import.meta.dirname,
-        "..",
-        "..",
-        "..",
-        "..",
-        "..",
-        "..",
-        "packages",
-        "shared-types",
-        "src",
-      ),
-    ];
+    const sharedTypesSrc = join(
+      import.meta.dirname,
+      "..",
+      "..",
+      "..",
+      "..",
+      "..",
+      "..",
+      "packages",
+      "shared-types",
+      "src",
+    );
+    const roots = [join(import.meta.dirname, "..", "..", "..", "..", "src"), sharedTypesSrc];
     const guardianFile = join(import.meta.dirname, "..", "types", "guardian.ts");
+    // The shape declaration names the literal type `sanitized: true`. A type declaration sets no value, so it is not
+    // a setter; the Guardian remains the only code that produces the flag.
+    const sharedContentShapeFile = join(sharedTypesSrc, "assistant-content.ts");
     const offenders: string[] = [];
 
     const walk = (dir: string): void => {
@@ -220,7 +221,13 @@ describe("sanitized flag ownership (Story 44-02)", () => {
           if (entry !== "__tests__" && entry !== "node_modules") walk(path);
           continue;
         }
-        if (!path.endsWith(".ts") || path.endsWith(".test.ts") || path === guardianFile) continue;
+        if (
+          !path.endsWith(".ts") ||
+          path.endsWith(".test.ts") ||
+          path === guardianFile ||
+          path === sharedContentShapeFile
+        )
+          continue;
         if (/sanitized:\s*true/.test(readFileSync(path, "utf8"))) offenders.push(path);
       }
     };

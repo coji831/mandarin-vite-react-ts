@@ -23,7 +23,7 @@ export interface GeneratedContentCandidate {
 
 /** A generated set the Guardian has sanitized. Only `ContentGuardian` sets the flag. */
 export interface GeneratedContent extends GeneratedContentCandidate {
-  sanitized: boolean;
+  sanitized: true;
 }
 
 /** The content kinds the generate route builds (Epic 44 D10; `made_for_you` is the only v1 kind). */

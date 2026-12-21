@@ -5422,9 +5422,11 @@ paths:
         Guardian-checked, and cached per (user, UTC day). Quota (`IAIQuota`, feature
         `daily_plan_summary`, the per-user daily budget) is charged once, only after a
         usable summary. A guest gets the rule-only plan with `summaryText: null` and no
-        model call or quota. An empty plan (cold start, nothing due) returns without a
-        model call. A summary failure returns the tasks with `summaryText: null` and is
-        not an error.
+        model call or quota. A learner with no studied vocabulary (cold start) gets the
+        empty plan with no model call. A learner with studied vocabulary gets a model call
+        even when nothing is due, because the `made_for_you` task is then available. A
+        summary failure returns the tasks with `summaryText: null`, is not an error, and is
+        not retried until the UTC day ends.
       responses:
         "200":
           description: The daily plan; `summaryText` is null when the summary is absent

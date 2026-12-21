@@ -4,7 +4,8 @@
  *   no read, no model call, no quota, no cache write), the cold start (empty plan, no model call), the cache hit and
  *   the UTC-day rollover with a pinned clock, the single charge after a usable Guardian-checked body, and the summary
  *   failure paths (gateway, Guardian, quota headroom, refused consume), each of which returns the tasks with
- *   `summaryText: null` and charges nothing.
+ *   `summaryText: null` and charges nothing. A failed summary is negative-cached per UTC day: the second GET makes no
+ *   model call, and the marker expires at the next UTC midnight (the fake cache honours TTL against the pinned clock).
  */
 import { describe, it, expect, beforeEach } from "vitest";
 import type {
@@ -26,6 +27,7 @@ import {
   DailyPlanService,
   createDailyPlanService,
   dailyPlanCacheKey,
+  dailyPlanFailureCacheKey,
   type DailyPlanServiceDeps,
 } from "../services/DailyPlanService.js";
 
@@ -102,20 +104,27 @@ class FakeQuota implements IAIQuota {
   }
 }
 
+/** An in-memory cache that honours TTL against the injected clock, so an entry expires at its set time plus its TTL. */
 class FakeCache {
-  readonly store = new Map<string, string>();
+  readonly store = new Map<string, { value: string; expiresAtMs: number }>();
   readonly gets: string[] = [];
   readonly sets: Array<{ key: string; value: string; ttl: number }> = [];
 
+  constructor(private readonly clock: () => Date) {}
+
   async get(key: string): Promise<string | null> {
     this.gets.push(key);
-    return this.store.get(key) ?? null;
+    const entry = this.store.get(key);
+    if (entry === undefined || entry.expiresAtMs <= this.clock().getTime()) {
+      return null;
+    }
+    return entry.value;
   }
 
   async set(key: string, value: string | object, ttl: number): Promise<void> {
     const text = typeof value === "string" ? value : JSON.stringify(value);
     this.sets.push({ key, value: text, ttl });
-    this.store.set(key, text);
+    this.store.set(key, { value: text, expiresAtMs: this.clock().getTime() + ttl * 1000 });
   }
 }
 
@@ -206,7 +215,7 @@ describe("DailyPlanService (Story 44-04)", () => {
     log = [];
     gateway = new FakeGateway(log);
     quota = new FakeQuota(log);
-    cache = new FakeCache();
+    cache = new FakeCache(() => now);
     reviews = new FakeReviews();
     studiedSet = new FakeStudiedSet();
     wordPool = new FakeWordPool();
@@ -326,7 +335,9 @@ describe("DailyPlanService (Story 44-04)", () => {
       expect(plan.summaryText).toBeNull();
       expect(plan.tasks.some((task) => task.available)).toBe(true);
       expect(quota.consumeRequests).toHaveLength(0);
-      expect(cache.sets).toHaveLength(0);
+      expect(cache.sets.map((set) => set.key)).toEqual([
+        dailyPlanFailureCacheKey("user-1", "2026-12-21"),
+      ]);
     });
 
     it("returns null when the gateway throws", async () => {
@@ -345,7 +356,9 @@ describe("DailyPlanService (Story 44-04)", () => {
 
       expect(plan.summaryText).toBeNull();
       expect(quota.consumeRequests).toHaveLength(0);
-      expect(cache.sets).toHaveLength(0);
+      expect(cache.sets.map((set) => set.key)).toEqual([
+        dailyPlanFailureCacheKey("user-1", "2026-12-21"),
+      ]);
     });
 
     it("returns null when the summary contains Chinese characters (invented vocabulary)", async () => {
@@ -378,7 +391,67 @@ describe("DailyPlanService (Story 44-04)", () => {
       const plan = await build().getPlan(USER_ACTOR);
 
       expect(plan.summaryText).toBeNull();
-      expect(cache.sets).toHaveLength(0);
+      expect(cache.sets.map((set) => set.key)).toEqual([
+        dailyPlanFailureCacheKey("user-1", "2026-12-21"),
+      ]);
+    });
+  });
+
+  describe("failed summary is negative-cached until the UTC day ends (Story 44-04 review fix)", () => {
+    it("makes zero gateway and quota calls on the second GET after a gateway failure", async () => {
+      gateway.results.push(failedSummary());
+      const service = build();
+      const first = await service.getPlan(USER_ACTOR);
+      const firstLog = [...log];
+
+      now = new Date("2026-12-21T20:00:00.000Z");
+      const second = await service.getPlan(USER_ACTOR);
+
+      expect(first.summaryText).toBeNull();
+      expect(second.summaryText).toBeNull();
+      expect(second.tasks).toEqual(first.tasks);
+      expect(gateway.requests).toHaveLength(1);
+      expect(log).toEqual(firstLog);
+      expect(quota.consumeRequests).toHaveLength(0);
+      expect(cache.sets).toEqual([
+        {
+          key: dailyPlanFailureCacheKey("user-1", "2026-12-21"),
+          value: "failed",
+          ttl: 14 * 60 * 60 + 45 * 60,
+        },
+      ]);
+    });
+
+    it("makes zero gateway calls on the second GET after a Guardian rejection", async () => {
+      gateway.results.push(okSummary("You have 7 reviews today."));
+      const service = build();
+      await service.getPlan(USER_ACTOR);
+
+      now = new Date("2026-12-21T20:00:00.000Z");
+      const second = await service.getPlan(USER_ACTOR);
+
+      expect(second.summaryText).toBeNull();
+      expect(gateway.requests).toHaveLength(1);
+      expect(quota.consumeRequests).toHaveLength(0);
+    });
+
+    it("keeps the marker until the UTC day ends and generates again from the next UTC midnight", async () => {
+      gateway.results.push(failedSummary());
+      gateway.results.push(okSummary("You have 3 reviews and 5 new words today."));
+      const service = build();
+      await service.getPlan(USER_ACTOR);
+
+      now = new Date("2026-12-21T23:59:59.000Z");
+      const lastSecond = await service.getPlan(USER_ACTOR);
+      expect(lastSecond.summaryText).toBeNull();
+      expect(gateway.requests).toHaveLength(1);
+
+      now = new Date("2026-12-22T00:00:00.000Z");
+      const nextDay = await service.getPlan(USER_ACTOR);
+      expect(nextDay.utcDay).toBe("2026-12-22");
+      expect(nextDay.summaryText).toBe("You have 3 reviews and 5 new words today.");
+      expect(gateway.requests).toHaveLength(2);
+      expect(quota.consumeRequests).toHaveLength(1);
     });
   });
 

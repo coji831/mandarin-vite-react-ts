@@ -68,11 +68,12 @@ The plan is a rule scheduler evaluated at request time. No scheduler package exi
   - `apps/backend/src/shared/docs/openapi.yaml` (path, schemas, `daily_plan_summary` in the cost enum, header count 78)
   - optional-auth inventory row; header route counts in the goal-router, study-queue and assistant OpenAPI tests (78)
   - tests under `apps/backend/src/modules/assistant/__tests__/`, `apps/backend/src/modules/assistant/nest/__tests__/`, `apps/backend/src/prompts/__tests__/`
+  - 2026-12-21 review fix: a failed summary (gateway, Guardian, quota headroom or refused consume) is negative-cached per (user, UTC day) with the success TTL, so a repeat GET makes no gateway call and no quota check; the OpenAPI cold-start text now states the real condition (no model call only with no studied vocabulary).
 - Not done / limitations:
   - **New-word target is a rule parameter the owner has not set.** `DAILY_NEW_WORDS_TARGET = 5` is a named constant in `types/daily-plan.ts`; the owner should confirm it. New words are zero until the learner has a studied vocabulary word, so a cold start schedules none.
   - **Quota constants.** `AI_QUOTA_DEFAULTS` was not changed. It has no per-user feature map (its per-feature map is the guest bucket), so an entry there would either touch the guest buckets or need a new field. The per-user budget is feature-agnostic and the feature needs no default of its own.
   - **Cached summary staleness.** Tasks are recomputed each request, but a cached summary keeps the counts it was generated with for the rest of the UTC day.
-  - **Failed summaries are not cached.** A failing gateway is called again on the next request. Quota is not charged, but each request costs a model call. Needs a negative cache or rate limit if this proves costly.
+  - **Failed summaries are negative-cached for the UTC day.** Resolved by the 2026-12-21 review fix under Landed; the failure marker is `contentPlan:<userId>:<utcDay>:failed`.
   - **Summary language.** English, per the prompt. The owner has not confirmed it against the Chinese-first prompts used elsewhere.
   - **Availability excludes quota.** `made_for_you` availability means studied vocabulary exists. Quota headroom is not part of it; 44-07 reads the counter.
   - **Guardian scope.** The summary check lives in `types/daily-plan.ts`, not in `ContentGuardian`. 44-02's rule set has no free-text rule.

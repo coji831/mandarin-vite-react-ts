@@ -113,12 +113,6 @@ export function wordIdsFromStudiedKeys(studiedKeys: ReadonlySet<string>): Readon
   return wordIds;
 }
 
-/** A repository-shaped existence source: resolves a row for the id, or null when the id names no row. */
-export interface ContentExistenceSource {
-  findWordById?(id: string): Promise<unknown>;
-  findPatternById?(contentId: string): Promise<unknown>;
-}
-
 /** Inputs to `createGuardianContext`. The retrieval repositories satisfy the source shapes structurally. */
 export interface GuardianContextInput {
   studiedKeys: ReadonlySet<string>;
