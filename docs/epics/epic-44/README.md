@@ -1,13 +1,13 @@
 ---
 purpose: "Epic 44 pack — Guardian Content + Agent Contract, M1 only: deterministic Content-Guardian, Made-for-You lesson builder, rule-scheduled daily plan with cached summary, one opt-in nudge, C17 judge sample. M2 agent contract and machine tokens deferred (A33)."
-status: planned
+status: completed-with-gaps
 last-verified: 2026-12-21
 type: planning
 ---
 
 # Epic 44: Guardian Content + Agent Contract (M1)
 
-**Status:** planned
+**Status:** completed-with-gaps — closed 2026-12-21 on the M1 scope. AC1, AC2 and AC6 are met; AC3, AC4 and AC5 are open, each with a not-v1 closure under Deferrals.
 
 Binding text: [`docs/planning/epics/epic-44.md`](../../planning/epics/epic-44.md) (wins on conflict; left unchanged by this plan, see Decisions D9). Roadmap: [Epic Plan 25-49](../../planning/epics-25-49.md). Readiness: `npm run epic:ready -- 44` reports READY (dependencies 27, 32, 34, 35, 42, 43 all completed, 2026-12-21).
 
@@ -97,47 +97,145 @@ Ship the E.4 content lane on M1: a deterministic Content-Guardian that every gen
 
 ## Stories
 
-| #     | Story                                                                          | Status  | Commit |
-| ----- | ------------------------------------------------------------------------------ | ------- | ------ |
-| 44-01 | Per-user studied-row loader feeding `getStudiedSet` (BE)                       | planned | —      |
-| 44-02 | Guardian rule set, validator, sanitize (BE; needs 01)                          | planned | —      |
-| 44-03 | `generate/content` route + Made-for-You builder (BE; needs 02)                 | planned | —      |
-| 44-04 | Daily plan: rule scheduler, UTC-day cache, summary (BE; needs 02)              | planned | —      |
-| 44-05 | Nudge rule: opt-in, quiet hours, A/B via 32/34 (BE; needs 04)                  | planned | —      |
-| 44-06 | C17 judge sample (BE; needs 03)                                                | planned | —      |
-| 44-07 | Frontend: ContentPlanStrip, Made-for-You, nudge control (FE; needs 03, 04, 05) | planned | —      |
-| 44-08 | Verification artifact and AC1–AC6 truth-check (docs; needs 01–07)              | planned | —      |
+| #     | Story                                                                          | Status    | Commit                 |
+| ----- | ------------------------------------------------------------------------------ | --------- | ---------------------- |
+| 44-01 | Per-user studied-row loader feeding `getStudiedSet` (BE)                       | completed | 38707c4c               |
+| 44-02 | Guardian rule set, validator, sanitize (BE; needs 01)                          | completed | 53774d0f               |
+| 44-03 | `generate/content` route + Made-for-You builder (BE; needs 02)                 | completed | c85e8015, fix 967634b7 |
+| 44-04 | Daily plan: rule scheduler, UTC-day cache, summary (BE; needs 02)              | completed | dea75f8a               |
+| 44-05 | Nudge rule: opt-in, quiet hours, A/B via 32/34 (BE; needs 04)                  | completed | b82255c1               |
+| 44-06 | C17 judge sample (BE; needs 03)                                                | completed | 81e974fc               |
+| 44-07 | Frontend: ContentPlanStrip, Made-for-You, nudge control (FE; needs 03, 04, 05) | completed | c1fc07e4               |
+| 44-08 | Verification artifact and AC1–AC6 truth-check (docs; needs 01–07)              | completed | bc81f6b2               |
 
 ## Acceptance criteria
 
 AC1–AC4 are the binding text (`docs/planning/epics/epic-44.md`). AC5 and AC6 are added by this plan and are not yet in the binding text (Decisions D9). Each box is ticked at close only if delivered and verified.
 
-- [ ] 1. BE: the Guardian rejects out-of-whitelist vocab and a non-existent `content_id` (integration test); generated content is sanitized (`sanitized: true` set only by the Guardian). Verify: 44-02 and 44-03 integration tests.
-- [ ] 2. BE: daily plan = rule scheduler + thin LLM summary (no autonomous agent); cached per (user, UTC day); the per-user daily budget is enforced through `IAIQuota` with no Epic 44-local cap. Verify: 44-04 tests, including a cache-hit test and a summary-failure test.
-- [ ] 3. BE: the Made-for-You builder generates Guardian-validated content under `IAIQuota` (guest = the `made_for_you` 1/day bucket; users within the per-user daily budget); the whitelist is `getStudiedSet`, imported not redeclared. Verify: 44-03 tests; grep shows no redeclared `getStudiedSet`.
-- [ ] 4. FE: `ContentPlanStrip` and the Made-for-You surface render all states listed in the design note; Storybook-first, no page story. Verify: 44-07 stories and component tests.
-- [ ] 5. BE (added by this plan, D9): one nudge, in-app, rule-scheduled and evaluated at request time, with no background job and no push; opt-in default OFF; nothing sent 21:00–08:00 learner-local; A/B payload through 32/34; suppressed when timezone or quiet hours are missing. Verify: 44-05 unit tests with a fixed clock.
-- [ ] 6. BE (added by this plan, D9): C17 judge on a 10 % sample of E.4 generations, charged to the system spend cap and not the learner quota, with one structured log record per judged item. Verify: 44-06 integration test on the sample rate and the log shape.
+- [x] 1. BE: the Guardian rejects out-of-whitelist vocab and a non-existent `content_id` (integration test); generated content is sanitized (`sanitized: true` set only by the Guardian). Verify: 44-02 and 44-03 integration tests.
+- [x] 2. BE: daily plan = rule scheduler + thin LLM summary (no autonomous agent); cached per (user, UTC day); the per-user daily budget is enforced through `IAIQuota` with no Epic 44-local cap. Verify: 44-04 tests, including a cache-hit test and a summary-failure test.
+- [ ] 3. BE: the Made-for-You builder generates Guardian-validated content under `IAIQuota` (guest = the `made_for_you` 1/day bucket; users within the per-user daily budget); the whitelist is `getStudiedSet`, imported not redeclared. Verify: 44-03 tests; grep shows no redeclared `getStudiedSet`. **Open, partially met:** the guest bucket is not met; guests cannot pass the studied-set gate until a guest-keyed study store exists (Deferrals).
+- [ ] 4. FE: `ContentPlanStrip` and the Made-for-You surface render all states listed in the design note; Storybook-first, no page story. Verify: 44-07 stories and component tests. **Open, partially met:** the nudge settings control is not built (Deferrals).
+- [ ] 5. BE (added by this plan, D9): one nudge, in-app, rule-scheduled and evaluated at request time, with no background job and no push; opt-in default OFF; nothing sent 21:00–08:00 learner-local; A/B payload through 32/34; suppressed when timezone or quiet hours are missing. Verify: 44-05 unit tests with a fixed clock. **Open, met as code and not live:** no opt-in store and no timezone field, so the nudge fails closed (Deferrals).
+- [x] 6. BE (added by this plan, D9): C17 judge on a 10 % sample of E.4 generations, charged to the system spend cap and not the learner quota, with one structured log record per judged item. Verify: 44-06 integration test on the sample rate and the log shape. **Met; cap decision open:** the cap value and unit are an owner decision (Verification, owner decisions open).
 
 ## Deferrals
 
-- Nudge settings control (44-07 AC3, Settings Switch "Practice nudges", default off): deferred, explicit. Reason: the opt-in store does not exist (44-05 fails closed), so a Settings control would save to nothing. Closed by the owner's opt-in store decision. Recorded in `story-44-07-frontend-plan-and-made-for-you.md`.
-- M2 agent contract (`GET /v1/review/due`, `GET /v1/progress`, `GET /v1/recommendations/weak`) and machine-token infrastructure (G6) → not v1 (A33; returns only when the owner re-sequences it).
-- Autonomous / LangGraph agent → satellite `agents-pinyinpal`.
-- RAG embeddings → satellite.
-- ML-bandit nudges → not v1.
-- Learner timezone storage → not v1: nudges stay suppressed for a learner with no timezone (Risks; 44-05 decides whether a schema change is needed).
-- Real model for the assistant turn adapter (`FakeAssistantModelAdapter`) → not in this epic; the Made-for-You path uses `AI_GATEWAY` (D10).
+- **Guest whitelist source (AC3, guest `made_for_you` bucket): not v1.** A guest has no studied set, so a guest is refused before any model call with 409 `STUDIED_SET_EMPTY` and no charge. A guest can pass the studied-set gate only once a guest-keyed study store exists, and that store is a schema change. Closure: the owner decides when the store is owned. Source: [verification-artifact-44-08.md](verification-artifact-44-08.md) section 4.
+- **Nudge opt-in store and learner timezone (AC5, live): not v1.** Neither exists: `apps/backend/prisma/schema.prisma` has no learner timezone field and no Epic 44 opt-in model. The nudge fails closed, so no nudge is sent to any learner. Closure: a schema change in `apps/backend/prisma/schema.prisma`, decided by the owner. Until then AC5 is met as code only.
+- **Nudge settings control (AC4; 44-07 AC3, Settings Switch "Practice nudges", default off): not v1.** A Settings control would save to nothing while the opt-in store does not exist, so it is not built. Closure: it returns when the opt-in store exists. Recorded in `story-44-07-frontend-plan-and-made-for-you.md`.
+- **Start lesson destination (Made-for-You surface): not v1.** The "Start lesson" button only moves focus to the lesson heading. Closure: when a lesson player exists.
+- M2 agent contract (`GET /v1/review/due`, `GET /v1/progress`, `GET /v1/recommendations/weak`) and machine-token infrastructure (G6): not v1 (A33; returns only when the owner re-sequences it).
+- Autonomous / LangGraph agent: satellite `agents-pinyinpal`.
+- RAG embeddings: satellite.
+- ML-bandit nudges: not v1.
+- Learner timezone storage: not v1; the closure is the nudge store entry above. Nudges stay suppressed for a learner with no timezone.
+- Real model for the assistant turn adapter (`FakeAssistantModelAdapter`): not in this epic; the Made-for-You path uses `AI_GATEWAY` (D10).
 
 ## Verification (at close)
 
-Not yet run. The close record is written at `epic-close`.
+Close date 2026-12-21. The gates ran on the branch at HEAD `bc81f6b2`. The close commit changes only documents and the `epic-status` flip in the binding file, so no gate input changed after the run. Raw logs are written under `logs/` (git-ignored) and named in the table.
 
-| Gate   | Command                                                              | Result             |
-| ------ | -------------------------------------------------------------------- | ------------------ |
-| Tier 2 | `quality-gates` 6–20, plus 11–12 (frontend and backend audits)       | not run (at close) |
-| Tier 2 | `npm run check:commit-message` (gate 21, on the close commit)        | not run (at close) |
-| Close  | Verification artifact `verification-artifact-44-08.md` (story 44-08) | not run (at close) |
+**Binding text and owner acknowledgement.** The binding file `docs/planning/epics/epic-44.md` was changed only to flip `epic-status` from `planned` to `completed-with-gaps`. The binding edits that Decisions D2 to D9 record (AC5 and AC6 added to the AC list, the PhaseScope wording superseded, the owner-only defaults recorded, and a dated Closure-notes line) were **not** applied. D9 records that these edits need owner acknowledgement first, and no owner acknowledgement is recorded in this README. The owner's standing direction is to use the recommendation when a decision is needed. The recommendation on D9 is to hold the binding text until acknowledgement, so it was held. D3 to D8 are recorded as recommendations taken. The owner ack for D2, AC5 and AC6 is an open item (see Owner decisions open).
+
+**Status.** `completed-with-gaps`, not `completed`: AC3, AC4 and AC5 are not delivered and stay unticked. The epic-close check requires that status for an unticked AC (`scripts/epic-close.mjs`).
+
+**Gate table.** Tier 1 rows 1 to 5 and 21 and Tier 2 rows 6 to 20 (row 9 is parked). Every command was run with exit code 0 unless stated.
+
+| Gate                          | Command                                                                                                                                                      | Result                                                                                                                                                                                                  |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1 Format                      | `npm run format:check`                                                                                                                                       | PASS, exit 0 (`logs/gate1-format-check-20261221-112829.log`)                                                                                                                                            |
+| 2 Lint                        | `npm run lint`                                                                                                                                               | PASS, exit 0 (`logs/gate2-lint-20261221-113008.log`)                                                                                                                                                    |
+| 3 CSS lint                    | `npm run lint:css --workspace=@mandarin/frontend`                                                                                                            | PASS, exit 0 (`logs/gate3-lint-css-20261221-113040.log`)                                                                                                                                                |
+| 4 Build and type-check        | `npm run build`                                                                                                                                              | PASS, exit 0 (`logs/gate4-build-20261221-113044.log`)                                                                                                                                                   |
+| 5 Tests, changed scope        | `npm test`                                                                                                                                                   | PASS, exit 0 (`logs/gate5-test-changed-20261221-113111.log`)                                                                                                                                            |
+| 6 Full tests                  | `npm run test:full`                                                                                                                                          | PASS: 268 files, 2089 tests passed, exit 0 (`logs/gate6-test-full-20261221-112829.log`)                                                                                                                 |
+| 7 Story tests and ledgers     | `npm run test-storybook --workspace=@mandarin/frontend`; `npm run check:registry-stories`; `npm run check:module-boundaries`; `npm run check:page-inventory` | PASS: storybook exit 0 (`logs/gate7-storybook-20261221-112829.log`); all 42 shared components pass the storybook contract; module boundaries clean; page inventory 28 entries (26 conforms, 2 diverges) |
+| 8 Design lint                 | `npm run design:lint`                                                                                                                                        | PASS: 0 errors, 0 warnings, 0 infos                                                                                                                                                                     |
+| 9 Parked                      | not run                                                                                                                                                      | Parked 2026-12-13 (`.claude/skills/quality-gates/references/tier2-notes.md`)                                                                                                                            |
+| 10 Backend type-check         | `npm run typecheck --workspace=@mandarin/backend`                                                                                                            | PASS, exit 0 (`logs/gate10-typecheck-backend-20261221-113118.log`)                                                                                                                                      |
+| 11 Frontend audit             | `npm run design-audit:foundation`, then the frontend-audit skill (scoped, see below)                                                                         | PASS: foundation gate 0 page-anatomy findings; judgement sweep of the epic 44 frontend files, no blocking finding                                                                                       |
+| 12 Backend audit              | the backend-audit skill (scoped, see below)                                                                                                                  | PASS: no HIGH finding in the epic 44 backend files; one MEDIUM finding (shared exception filter) for owner review                                                                                       |
+| 13 Docs, AC and truth-check   | `npm run check:system-map`; `npm run check:doc-links`                                                                                                        | PASS: system map CHECK PASS; doc links 127 current, 127 baseline, 0 new, 0 stale. AC3 to AC5 open by design (closes `completed-with-gaps`). Truth-check below                                           |
+| 14 Design parity              | `npm run check:design-parity`                                                                                                                                | PASS: 45 token/var pairs                                                                                                                                                                                |
+| 15 Name discipline            | `npm run check:spine-parity`                                                                                                                                 | PASS: 92 canonical, 2 override, 48 domain, 0 generic, 0 deprecated                                                                                                                                      |
+| 16 Class catalog              | `npm run check:class-catalog`                                                                                                                                | PASS: 160 classes, up to date                                                                                                                                                                           |
+| 17 Rule surface budget        | `npm run check:load`                                                                                                                                         | PASS: always-on 5,754 B with 13,246 B headroom; worst path 29,088 B                                                                                                                                     |
+| 18 Solar parity               | `npm run check:solar-parity`                                                                                                                                 | PASS: every gate resolves and is runnable by solar                                                                                                                                                      |
+| 19 Content seeds              | `npm run validate:radical-content`; `npm run validate:grammar-content`; `npm run validate:chengyu-content`                                                   | PASS: radicals clean; 153 grammar patterns (148 HSK 1 to 2); 55 idioms                                                                                                                                  |
+| 20 Custom-property closure    | `npm run check:closure`                                                                                                                                      | PASS: 0 genuinely dangling; 16 declared but unread (informational)                                                                                                                                      |
+| 21 Commit message             | `npm run check:commit-message`                                                                                                                               | PASS on the branch range before the close commit: 11 checked, 0 findings, 1 warning. Re-run on the close commit after it is made                                                                        |
+| Extra (frontend machine gate) | `npx --no-install @google/design.md lint DESIGN.md`                                                                                                          | PASS, exit 0 (`logs/gate13-design-md-lint-20261221-113140.log`)                                                                                                                                         |
+| Epic close                    | `npm run epic:close`                                                                                                                                         | Run on the working tree after the flip: 8 findings, all on epics 37 to 43 (other epics' close records); none on epic 44                                                                                 |
+
+**Known failures.** No gate was red, so no `KF-` entry was matched. The spine full design audit is the documented baseline: `276 error(s), 405 warning(s) in 681 finding(s)` (printed by `npm run design-audit:foundation`), and its page-anatomy count is 0. The 276 errors are pre-existing. This close did not re-attribute them to file paths, so none of them is recorded as epic 44 debt.
+
+**Frontend audit (gate 11, scoped).** The machine gates ran: the foundation gate (0 page-anatomy findings), the storybook run with the axe gate, the registry contract and the page inventory. The judgement sweep covered the epic 44 frontend files (`features/content-plan`, `features/made-for-you`, `pages/dashboard/DashboardPage.tsx`, `pages/learn/made-for-you`). Findings: no colour, spacing, z-index or font-size literal in the epic 44 code; the two hooks call their services and not `apiClient` (the matches are doc comments); stories exist for `ContentPlanStripView` and `MadeForYouPanel` and none for a page. One LOW finding is pre-existing and outside epic 44: three `Skeleton` height literals at `DashboardPage.tsx` lines 82 to 84 (lines 82 and 83 from 2026-09, line 84 from 2026-10). A full 12-fundamentals rubric walk per surface and a userflow walk were not recorded in this run; the owner can require them before ship.
+
+**Backend audit (gate 12, scoped).** Error messages in the epic 44 controller follow the `Failed to <action>` pattern (sampled: `Failed to generate content: ...`). Auth is intentional: `POST /v1/assistant/generate/content` and `GET /v1/assistant/daily-plan` both carry `OptionalAuthGuard`, and the guest path is tested (`refuses a guest, whose studied set is always empty, with no model call and no charge`; `never returns a nudge for a guest`; `optional-auth-coverage.test.ts` exists). The epic changed no Prisma schema or migration (no `apps/backend/prisma/` path in the changed-file list). The shared types changed in `packages/shared-types/src/assistant-content.ts` and `index.ts`. MEDIUM finding for owner review: commit `967634b7` added an additive `resetAt` pass-through to the shared exception filter `apps/backend/src/nest/exception.filter.ts`, which every route uses.
+
+**Surface table.** Each surface was opened and checked by name.
+
+| Surface                                             | Outcome                                                                                                                                                                                                                                              |
+| --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `docs/architecture.md`                              | Module count 27 re-measured. Epic 44 content lane added to the `modules/assistant/` paragraph, two feature bullets added (`ContentPlanStrip`, Made-for-You), and the Made-for-You page added to the `pages/learn/` list. Updated in the close commit |
+| `README.md`                                         | Opened. No Epic 44 claim (searched for the route, Guardian, daily plan, Made-for-You, ContentPlanStrip: no match). Verified current, unchanged                                                                                                       |
+| `apps/backend/README.md`, `apps/frontend/README.md` | Opened. No Epic 44 term. Verified current, unchanged                                                                                                                                                                                                 |
+| `docs/knowledge-base/`                              | Searched for the Guardian and daily-plan terms: no article. The practice is not extracted in this close (open item)                                                                                                                                  |
+| `docs/guides/`                                      | Searched for the same terms: none. Verified current, unchanged                                                                                                                                                                                       |
+| `docs/coverage.md` and generated `docs/README.md`   | Regenerated with `npm run generate:system-map` because the epic status row changed; `npm run check:system-map` PASS                                                                                                                                  |
+| Epic and story docs                                 | This README updated (status, stories table, AC boxes, Deferrals, this section). Binding file: status flip only. Story docs 44-01 to 44-08 already read `status: completed`                                                                           |
+| `.claude/rules/`                                    | No rule file in the epic 44 changed-file list. Verified current, unchanged                                                                                                                                                                           |
+| `docs/planning/epics-25-49.md`                      | Row 44 and the Last Updated line updated                                                                                                                                                                                                             |
+
+**Truth-check.** Every claim was re-derived from the code on 2026-12-21.
+
+| Claim                                 | Checked against                                                                                                                                                                                                                                 | Result                                                                              |
+| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `POST /v1/assistant/generate/content` | `ROUTE_PATTERNS.assistantGenerateContent` (`packages/shared-constants/src/index.js:94`); `@Post("generate/content")` at `apps/backend/src/modules/assistant/nest/assistant-nest.controller.ts:300`, `@UseGuards(OptionalAuthGuard)` at line 302 | match                                                                               |
+| `GET /v1/assistant/daily-plan`        | `ROUTE_PATTERNS.assistantDailyPlan` (`index.js:95`); `@Get("daily-plan")` at line 359, `@UseGuards(OptionalAuthGuard)` at line 360                                                                                                              | match                                                                               |
+| Module names                          | `apps/backend/src/modules/` lists 27 folders; the epic adds code to `assistant` only                                                                                                                                                            | match                                                                               |
+| Feature names                         | `apps/frontend/src/features/` lists 26 folders, including `content-plan` and `made-for-you`                                                                                                                                                     | match                                                                               |
+| Whitelist source                      | `getStudiedSet` is defined only in `packages/shared-constants/src/mastery.js:57` and re-exported by `index.js`; the backend imports it (`StudiedSetLoader.ts`)                                                                                  | no redeclaration in `apps/` or `packages/`                                          |
+| Data source                           | The epic 44 services read no `content/` file (no `readFile` match). A grep for `prisma` in the epic 44 services matched `DailyPlanWordPoolRepository.ts` and a comment in `nudge-sources.ts`                                                    | as described; no content file read                                                  |
+| Schema                                | No `apps/backend/prisma/` path in the epic 44 changed-file list                                                                                                                                                                                 | no migration in this epic                                                           |
+| Tooling                               | `package.json` contains no `jest` entry; the runner is Vitest                                                                                                                                                                                   | Jest is not named anywhere in this README                                           |
+| Links                                 | `npm run check:doc-links`                                                                                                                                                                                                                       | 127 current, 127 baseline, 0 new, 0 stale                                           |
+| Dates                                 | Front matter and Last Updated lines                                                                                                                                                                                                             | 2026-12-21                                                                          |
+| Counts                                | `gate6-test-full` log; `check:page-inventory`; `check:registry-stories`; `check:class-catalog`                                                                                                                                                  | 268 test files, 2089 tests; 28 inventory entries; 42 shared components; 160 classes |
+
+**Verification artifact.** [verification-artifact-44-08.md](verification-artifact-44-08.md): the Guardian rejection evidence and the AC1 to AC6 truth-check at `bc81f6b2`. Its section 4 is the deferral list, closed above.
+
+**Commits.**
+
+- `2e0d49d0` docs(epic-44): plan pack
+- `c48cf0e1` docs(epic-44): format plan pack
+- `38707c4c` feat(epic-44): per-user studied-row loader for the whitelist (44-01)
+- `53774d0f` feat(epic-44): content guardian rule set and sanitize (44-02)
+- `c85e8015` feat(epic-44): generate/content route with guardian and quota (44-03)
+- `967634b7` fix(epic-44): derive quota resetAt as next UTC midnight (44-03 fix). Also touched the shared exception filter `apps/backend/src/nest/exception.filter.ts` (additive `resetAt` pass-through); flagged for owner review
+- `dea75f8a` feat(epic-44): daily plan with rule scheduler and cached summary (44-04)
+- `b82255c1` feat(epic-44): rule-scheduled nudge with quiet hours and A/B (44-05)
+- `81e974fc` feat(epic-44): c17 judge spot-check sample with system cap (44-06)
+- `c1fc07e4` feat(epic-44): frontend content plan strip and made-for-you page (44-07)
+- `bc81f6b2` docs(epic-44): verification artifact (44-08)
+- The close commit `docs(epic-44): close record` adds this record and flips the status
+
+**Acceptance criteria at close.** AC1 met (ticked). AC2 met (ticked). AC3 partially met: the guest bucket is not met (unticked). AC4 partially met: the nudge settings control is not built (unticked). AC5 met as code, not live: no opt-in store and no timezone field (unticked). AC6 met, cap decision open (ticked).
+
+**Owner decisions open.**
+
+1. Owner acknowledgement of the D2 wording, AC5, AC6 and the Closure-notes line in `docs/planning/epics/epic-44.md` (D9). Until it is given, the binding text stays as it was. D3 to D8 are recorded as taken and need the same acknowledgement.
+2. Guest whitelist store (schema change): closes the guest bucket of AC3.
+3. Nudge opt-in store and learner timezone field (schema change): closes AC5 live.
+4. Nudge settings control: closes AC4.
+5. C17 judge cap value and unit (AC6). The code default is 50 calls per UTC day; the cap is Epic 34 governance.
+6. C17 judge agreement comparator: the current figure is the judge's acceptance rate, not agreement with an independent comparator.
+7. `daily_plan_summary` and `c17_judge` `AIFeature` additions: additive change to Epic 34 (`packages/shared-types/src/index.ts:581-582`); needs Epic 34 sign-off.
+8. Shared exception filter `resetAt` pass-through (commit `967634b7`): owner review.
+9. The daily-plan summary is not cached on failure, so gateway cost on repeated failures is open.
+10. `useOnlineStatus` is imported across features from `features/audio-first`: the owner decides whether it moves to shared.
+11. `completed-with-gaps` is not in the epic status vocabulary of `.claude/rules/documentation-standards.md`. It is used here because `scripts/epic-close.mjs` and the epics 37 and 40 use it. The owner or the docs owner confirms it.
 
 ## Design note (UI epics only)
 
