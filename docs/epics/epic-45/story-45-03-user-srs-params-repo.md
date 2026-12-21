@@ -1,13 +1,13 @@
 ---
 purpose: "Story 45-03 — UserSrsParams repository with read-on-schedule and default fallback; a bad row falls back to defaults and logs"
-status: planned
+status: completed
 last-verified: 2026-12-21
 type: planning
 ---
 
 # Story 45-03: `UserSrsParams` repository and fallback
 
-**Status:** planned
+**Status:** completed
 
 ## Requirement
 
@@ -28,11 +28,19 @@ Context: depends on 45-01 (model) and feeds 45-04 (scheduler) and 45-05 (fitting
 
 ## Verification
 
-| Command | Result  |
-| ------- | ------- |
-| not run | planned |
+| Command                                                                                                      | Result                                                                                                                                       |
+| ------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npx vitest run src/modules/review/repositories/__tests__/UserSrsParamsRepository.test.ts` (in apps/backend) | 13 passed (missing row, valid row, guest, three bad-row cases with log asserted, retention and weight rejection on write, no-userId refusal) |
+| `npm run typecheck --workspace=@mandarin/backend`                                                            | exit 0                                                                                                                                       |
+| `npm run format:check`                                                                                       | exit 0                                                                                                                                       |
+| `npm run lint`                                                                                               | exit 0 (0 errors, 32 warnings)                                                                                                               |
+| `npm run build`                                                                                              | exit 0                                                                                                                                       |
+| `npm test` (changed scope)                                                                                   | exit 0                                                                                                                                       |
+| `npm run check:commit-message`                                                                               | exit 0                                                                                                                                       |
+| `npm run test:parity`                                                                                        | exit 0 (srs-core 16, backend 82, frontend 8 parity cases)                                                                                    |
 
 ## Status
 
-- Commits: none yet.
-- Not done / limitations: all of it; the story has not started.
+- Commits: the story's single commit (SHA derived at close).
+- Landed: `UserSrsParamsRepository` (`findParams` read-on-schedule with defaults and bad-row warning; `saveRetention` and `saveFit` as the only write paths, both validated before any Prisma call), its unit tests, and the provider registration in `review.module.ts`.
+- Not done / limitations: `ReviewService` is not changed (story 45-04 wires the schedule path). A database error other than a missing row propagates to the caller and is not swallowed. The `UserSrsParams` table has no `fittedAt` or `reviewCountAtFit` columns, so the fit write does not record them.
