@@ -162,6 +162,23 @@ describe("exception filter structured log (Story 33-1)", () => {
     expect(body).not.toHaveProperty("resetAt");
   });
 
+  it("AppExceptionFilter keeps the pre-resetAt envelope exact when the body has no resetAt (epic 44 regression)", () => {
+    const req = { requestId: "req-filter-exact" } as Partial<Request>;
+    const { host, status, json } = fakeHost(req);
+
+    new AppExceptionFilter().catch(
+      new HttpException({ code: "QUOTA_EXHAUSTED", message: "Daily AI quota reached" }, 429),
+      host,
+    );
+
+    expect(status).toHaveBeenCalledWith(429);
+    expect(json.mock.calls[0][0]).toStrictEqual({
+      code: "QUOTA_EXHAUSTED",
+      message: "Daily AI quota reached",
+      requestId: "req-filter-exact",
+    });
+  });
+
   it("AppExceptionFilter generates a requestId when req.requestId is absent", () => {
     const { host, json } = fakeHost({});
 
