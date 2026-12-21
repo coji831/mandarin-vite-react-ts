@@ -17,9 +17,9 @@ Context: depends on 45-01 (model) and feeds 45-04 (scheduler) and 45-05 (fitting
 
 ### Acceptance criteria
 
-- [ ] A repository reads `UserSrsParams` by user on every schedule call; the write path is used only by the fitting job and by a retention change. Verify: repository tests.
-- [ ] No row means `DEFAULT_PARAMS` from `srs-core`; no per-user row is written at creation. Verify: test with no row asserts no insert.
-- [ ] A row that fails validation (`requestRetention` outside 0.85–0.90, weight count not 21, non-finite weight) falls back to defaults and logs a warning. Verify: three bad-row tests; the log line is asserted.
+- [x] A repository reads `UserSrsParams` by user on every schedule call; the write path is used only by the fitting job and by a retention change. Verify: repository tests.
+- [x] No row means `DEFAULT_PARAMS` from `srs-core`; no per-user row is written at creation. Verify: test with no row asserts no insert.
+- [x] A row that fails validation (`requestRetention` outside 0.85–0.90, weight count not 21, non-finite weight) falls back to defaults and logs a warning. Verify: three bad-row tests; the log line is asserted.
 
 ### Rules
 
@@ -41,6 +41,6 @@ Context: depends on 45-01 (model) and feeds 45-04 (scheduler) and 45-05 (fitting
 
 ## Status
 
-- Commits: the story's single commit (SHA derived at close).
+- Commit: `e3829976`.
 - Landed: `UserSrsParamsRepository` (`findParams` read-on-schedule with defaults and bad-row warning; `saveRetention` and `saveFit` as the only write paths, both validated before any Prisma call), its unit tests, and the provider registration in `review.module.ts`.
 - Not done / limitations: `ReviewService` is not changed (story 45-04 wires the schedule path). A database error other than a missing row propagates to the caller and is not swallowed. The `UserSrsParams` table has no `fittedAt` or `reviewCountAtFit` columns, so the fit write does not record them.

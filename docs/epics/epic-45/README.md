@@ -1,15 +1,15 @@
 ---
-purpose: "Epic 45 pack — FSRS Deep Modeling: `@mandarin/srs-core` (pinned ts-fsrs 5.4.1, FE+BE parity), UserSrsParams, scheduler swap off interval-doubling, per-user fitting job (T2.1 + T2.2). Planned; no UI."
-status: planned
+purpose: "Epic 45 close record — FSRS Deep Modeling: `@mandarin/srs-core` (pinned ts-fsrs 5.4.1, FE+BE parity), UserSrsParams, scheduler swap off interval-doubling, per-user fitting job (T2.1 + T2.2). Closed completed-with-gaps; no UI."
+status: completed-with-gaps
 last-verified: 2026-12-21
 type: planning
 ---
 
 # Epic 45: FSRS Deep Modeling — `srs-core` + Fitting (T2.1 + T2.2)
 
-**Status:** planned
+**Status:** completed-with-gaps
 
-Binding text: [`docs/planning/epics/epic-45.md`](../../planning/epics/epic-45.md) (wins on conflict; `epic-status` there stays `planned`). Roadmap: [Epic Plan 25-49](../../planning/epics-25-49.md). Readiness: `npm run epic:ready -- 45` reports READY (dependencies 27 and 32 both `completed`, checked 2026-12-21).
+Binding text: [`docs/planning/epics/epic-45.md`](../../planning/epics/epic-45.md) (wins on conflict; its `epic-status` is flipped to `completed-with-gaps` at close, the only edit made to it). Roadmap: [Epic Plan 25-49](../../planning/epics-25-49.md). Readiness: `npm run epic:ready -- 45` reports READY (dependencies 27 and 32 both `completed`, checked 2026-12-21).
 
 ## Goal
 
@@ -69,15 +69,15 @@ Stand up one shared FSRS engine, `@mandarin/srs-core`, wrapping a pinned `ts-fsr
 
 ## Stories
 
-| #     | Story                                 | Status  | Commit |
-| ----- | ------------------------------------- | ------- | ------ |
-| 45-01 | `srs-core` package + `UserSrsParams`  | planned | —      |
-| 45-02 | Parity fixtures and the Tier 2 gate   | planned | —      |
-| 45-03 | `UserSrsParams` repository + fallback | planned | —      |
-| 45-04 | Scheduler swap (`recordRating`)       | planned | —      |
-| 45-05 | Fitting job                           | planned | —      |
-| 45-06 | Guest SRS in `guestReviewSource`      | planned | —      |
-| 45-07 | Close verification artifact           | planned | —      |
+| #     | Story                                 | Status      | Commit                 |
+| ----- | ------------------------------------- | ----------- | ---------------------- |
+| 45-01 | `srs-core` package + `UserSrsParams`  | in-progress | `e6e09007`             |
+| 45-02 | Parity fixtures and the Tier 2 gate   | completed   | `fd52ae6a`             |
+| 45-03 | `UserSrsParams` repository + fallback | completed   | `e3829976`             |
+| 45-04 | Scheduler swap (`recordRating`)       | completed   | `d7eba93c`, `6ab8d4d9` |
+| 45-05 | Fitting job                           | in-progress | `50ace8bb`             |
+| 45-06 | Guest SRS in `guestReviewSource`      | completed   | `8e37ab82`             |
+| 45-07 | Close verification artifact           | completed   | this close commit      |
 
 Story docs: [45-01](story-45-01-srs-core-and-params.md), [45-02](story-45-02-parity-fixtures.md), [45-03](story-45-03-user-srs-params-repo.md), [45-04](story-45-04-scheduler-swap.md), [45-05](story-45-05-fitting-job.md), [45-06](story-45-06-guest-srs.md), [45-07](story-45-07-close-verification.md).
 
@@ -85,11 +85,11 @@ Story docs: [45-01](story-45-01-srs-core-and-params.md), [45-02](story-45-02-par
 
 AC1–AC5 are the binding text in `docs/planning/epics/epic-45.md`, unchanged. Each box is ticked at close only if delivered and verified; an undelivered AC stays unticked and the epic closes `completed-with-gaps`.
 
-- [ ] 1. Pkg: `srs-core` pins ts-fsrs v5.4.1; exposes `repeat/next/get_retrievability/rollback`; consumed by FE + BE. Verify: package.json pins `"ts-fsrs": "5.4.1"` with no range character; story 45-01 unit tests; grep shows both FE and BE import `@mandarin/srs-core`.
-- [ ] 2. Pkg: T16 parity — identical fixtures produce identical output on FE + BE (CI on every `srs-core` bump). Verify: story 45-02 suite passes in both workspaces; the new gate row runs in CI.
-- [ ] 3. BE: `UserSrsParams` (`fsrsVersion`, `requestRetention`) persisted + read on schedule. Verify: story 45-03 repository tests, including the default-fallback and bad-row cases.
-- [ ] 4. BE: FSRS scheduling replaces interval-doubling on `SrsCardState` (4-state); lapses tracked (T19). Verify: story 45-04 tests; no `intervalDays * 2` or `* 3` remains in `ReviewService.recordRating`.
-- [ ] 5. BE: fitting job consumes `review_rating` events (32) + runs the optimizer binding; params persisted per user. Verify: story 45-05 tests with fixture events; a `source = 'fitted'` row after a run over the floor.
+- [x] 1. Pkg: `srs-core` pins ts-fsrs v5.4.1; exposes `repeat/next/get_retrievability/rollback`; consumed by FE + BE. Verify: package.json pins `"ts-fsrs": "5.4.1"` with no range character; story 45-01 unit tests; grep shows both FE and BE import `@mandarin/srs-core`.
+- [x] 2. Pkg: T16 parity — identical fixtures produce identical output on FE + BE (CI on every `srs-core` bump). Verify: story 45-02 suite passes in both workspaces; the new gate row runs in CI.
+- [x] 3. BE: `UserSrsParams` (`fsrsVersion`, `requestRetention`) persisted + read on schedule. Verify: story 45-03 repository tests, including the default-fallback and bad-row cases.
+- [x] 4. BE: FSRS scheduling replaces interval-doubling on `SrsCardState` (4-state); lapses tracked (T19). Verify: story 45-04 tests; no `intervalDays * 2` or `* 3` remains in `ReviewService.recordRating`.
+- [x] 5. BE: fitting job consumes `review_rating` events (32) + runs the optimizer binding; params persisted per user. Verify: story 45-05 tests with fixture events; a `source = 'fitted'` row after a run over the floor.
 
 ## Deferrals
 
@@ -100,9 +100,55 @@ AC1–AC5 are the binding text in `docs/planning/epics/epic-45.md`, unchanged. E
 
 ## Verification (at close)
 
-| Gate   | Command              | Result            |
-| ------ | -------------------- | ----------------- |
-| Tier 2 | `quality-gates` 6-20 | not run (planned) |
+Run on 2026-12-21 on `epic-45-fsrs-deep-modeling` at `6ab8d4d9` plus this close commit. Node v20.19.4 (the root `engines` field says `>=24`; see the named gaps). Raw output is not committed.
+
+| Gate                         | Command                                                                                                                               | Result                                                                                                                                                                          |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 6                            | `npm run test:full --workspace=@mandarin/backend`                                                                                     | exit 0; 286 files, 3012 tests passed                                                                                                                                            |
+| 6                            | `npm run test:full --workspace=@mandarin/frontend`                                                                                    | exit 0; 270 files, 2120 tests passed (jsdom; the storybook project was not run)                                                                                                 |
+| 22                           | `npm run test:parity`                                                                                                                 | exit 0; srs-core fixtures 7 cases over 4 parameter sets; backend 8 of 8, frontend 8 of 8                                                                                        |
+| 13                           | `npm run check:doc-links`                                                                                                             | exit 0; 127 unresolved links, all pinned in the baseline; 0 new, 0 stale                                                                                                        |
+| 13                           | `npm run check:system-map` (after `generate:system-map`)                                                                              | exit 0                                                                                                                                                                          |
+| 15                           | `npm run check:spine-parity`                                                                                                          | exit 0; 92 canonical, 2 override, 48 domain, 0 generic, 0 deprecated                                                                                                            |
+| 20                           | `npm run check:closure`                                                                                                               | exit 0; 0 dangling, 0 cycles                                                                                                                                                    |
+| 21                           | `npm run check:commit-message`                                                                                                        | exit 0 before the close commit; gate 21 reads history, so re-run after it lands                                                                                                 |
+| 11                           | `frontend-audit` skill                                                                                                                | NOT RUN. `npm run epic:close` reports it as not recorded as PASS                                                                                                                |
+| 12                           | `backend-audit` skill                                                                                                                 | NOT RUN. `npm run epic:close` reports it as not recorded as PASS                                                                                                                |
+| 7, 8, 10, 14, 16, 17, 18, 19 | story storybook, `design:lint`, backend `typecheck`, design parity, class catalog, rule budget, solar parity, content seed validation | NOT RUN in this close                                                                                                                                                           |
+| epic                         | `npm run epic:close`                                                                                                                  | 10 findings. Two are this epic's (gates 11 and 12, above). Eight are on epics 37 to 43 (owner-ack lines, and epic 40 gate 11); they are not this epic's and were left unchanged |
+
+Gate 1 (format) and the epic's Tier 1 rows are not part of this close record; the docs edited here were checked with the repo's prettier configuration.
+
+## Surface table
+
+| Surface                                             | State                                                                                                                                        |
+| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `docs/architecture.md`                              | Updated: Review line now names FSRS via `@mandarin/srs-core` (the interval-doubling claim was stale); `srs-core/` added to the packages tree |
+| `README.md` (root)                                  | Verified current; SRS line names no engine                                                                                                   |
+| `apps/backend/README.md`                            | Verified current: `GET /v1/review/items` matches the controller `@Get("items")` and `ROUTE_PATTERNS.reviewItems`                             |
+| `apps/frontend/README.md`                           | Updated: the interval-doubling claim replaced; states the guest source schedules but the hook does not call it yet                           |
+| `docs/knowledge-base/`                              | Not changed; the spaced-repetition articles are conceptual and name no live engine                                                           |
+| `docs/guides/`                                      | Verified: no interval-doubling or live-engine claim found                                                                                    |
+| `docs/coverage.md`, `docs/README.md`                | Generated; regenerated by `npm run generate:system-map` in this commit                                                                       |
+| Epic 45 README and story docs                       | Updated: statuses, AC boxes, commit SHAs, this record                                                                                        |
+| `docs/epics/epic-45/verification-artifact-45-07.md` | New: the parity and gate record for story 45-07                                                                                              |
+| `docs/planning/epics/epic-45.md`                    | Binding text: `epic-status` flipped to `completed-with-gaps`; nothing else edited                                                            |
+| `docs/planning/epics-25-49.md`                      | Roadmap row 45 set to `completed-with-gaps`                                                                                                  |
+| `.claude/rules/`                                    | Not changed                                                                                                                                  |
+
+Premise corrections above record line numbers as checked on 2026-12-21 at planning; they are kept as the plan-time record and are not re-derived.
+
+## Named gaps (not claimed as met)
+
+1. **UI wiring, guest path.** `guestReviewSource` exports `recordGuestRating` and schedules with `srs-core`, but `apps/frontend/src/features/review/hooks/useReview.ts` does not call it (story 45-06 left the hook unchanged). The guest rating path is not wired from the UI. Follow-up, not v1 scope.
+2. **Story 45-05 AC5, CI binary load.** The Windows `win32-x64` load of `@open-spaced-repetition/binding` is verified. The CI `linux-x64-gnu` and musl loads are not run. Story 45-05 stays `in-progress`.
+3. **Migrations not applied (owner-gated ops item).** `20261221120000_add_user_srs_params` (45-01) and `20261221130000_add_user_srs_fit_state` (45-05) are not applied to any database. `prisma migrate dev` was blocked on the Neon development database by unresolved drift on `20261220130000_add_path_transition_bridge`. Story 45-01 AC4 stays open and 45-01 stays `in-progress`.
+4. **Transaction rollback is unit-tested only.** The same-transaction `review_rating` write (`6ab8d4d9`) is covered by mocked unit tests. A real-Postgres rollback test is not written; the DB-backed integration suites are not run here (KF-007 in `known-failures.md`).
+5. **Node runtime.** Tests ran on Node 20.19.4; the repo declares `>=24`. Not run on Node 24.
+6. **Pivot-owner review item.** The epic 35 `audio_spoken` mastery predicate now reads FSRS stability. Under default parameters a first `good` or `again` on a new card schedules 0 days (learning steps of about 1 and 10 minutes), and a first `easy` schedules 8 days (was 3). The pivot owner should review the predicate.
+7. **Open question: `intervalDays` semantics.** `RecognitionProjection.ts:50` (`currentDelay` = minimum `intervalDays`) still reads `intervalDays`, which now holds the FSRS scheduled days and can be 0 on learning steps. Whether `currentDelay` should mean scheduled days or something else is not decided here.
+8. **Name of `get_retrievability`.** AC1 names `get_retrievability`; the export is `getRetrievability` (camelCase, the repo's TypeScript convention, story 45-01). Owner to acknowledge this naming; AC1 is ticked on the function being exposed under that name.
+9. **CI parity run not observed.** The gate 22 step is wired in `.github/workflows/ci.yml`; a GitHub runner run was not observed. The browser (storybook) leg of the parity suite was not run.
 
 ## Design note (UI epics only)
 

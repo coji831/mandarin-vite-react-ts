@@ -3,7 +3,7 @@ purpose: "FSRS Deep Modeling: `srs-core` + Fitting"
 status: ratified
 last-verified: 2026-12-16
 type: planning
-epic-status: planned
+epic-status: completed-with-gaps
 dependencies: [27, 32]
 ---
 

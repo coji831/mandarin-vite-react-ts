@@ -1,13 +1,13 @@
 ---
 purpose: "Story 45-05 — backend FSRS parameter fitting job via @open-spaced-repetition/binding, ~400-review floor, monthly or at review-count doubling, 21-finite-weight validation, persists UserSrsParams with source fitted"
-status: completed
+status: in-progress
 last-verified: 2026-12-21
 type: planning
 ---
 
 # Story 45-05: Fitting job
 
-**Status:** completed
+**Status:** in-progress
 
 ## Requirement
 
@@ -17,10 +17,10 @@ Context: fitting inputs are the `review_rating` events from epic 32 plus `UserSr
 
 ### Acceptance criteria
 
-- [ ] The job runs only for users with at least about 400 `review_rating` events; below that it does nothing. Verify: test under and over the floor.
-- [ ] It runs monthly or when the review count doubles since the last fit. Verify: scheduling test with fixture timestamps.
-- [ ] The fitted weights must be 21 finite numbers, or the previous params are kept. Verify: invalid-output tests.
-- [ ] A successful fit persists `UserSrsParams` with `source = 'fitted'`. Verify: a fixture run writes the row.
+- [x] The job runs only for users with at least about 400 `review_rating` events; below that it does nothing. Verify: test under and over the floor.
+- [x] It runs monthly or when the review count doubles since the last fit. Verify: scheduling test with fixture timestamps.
+- [x] The fitted weights must be 21 finite numbers, or the previous params are kept. Verify: invalid-output tests.
+- [x] A successful fit persists `UserSrsParams` with `source = 'fitted'`. Verify: a fixture run writes the row.
 - [ ] Platform support is checked and recorded before the story closes (see Status). Verify: the Windows and CI binary load is run and its result written here.
 
 ### Rules
@@ -47,7 +47,7 @@ Context: fitting inputs are the `review_rating` events from epic 32 plus `UserSr
 
 ## Status
 
-- Commit: this story's single commit on `epic-45-fsrs-deep-modeling` (see `git log`).
+- Commit: `50ace8bb`. AC5 is open: the Windows load is verified; the CI `linux-x64-gnu` and musl load is not run. The story stays `in-progress` until that load is recorded here.
 - Binding: `@open-spaced-repetition/binding` 0.6.3, exact pin in `apps/backend`. The package's `optionalDependencies` are listed for every platform, but npm skips the `win32-x64-msvc` one under the Node 20 engine mismatch, so it was installed explicitly in the probe. The native load on this Windows box and a real `computeParameters` call (FSRS-6, 21 finite weights) were verified. The default model is FSRS-7 (35 weights), so the job passes `modelVersion: "FSRS-6"`.
 - Node caveat: this box runs Node v20.19.4; the repo engines say `>=24`. Engines field unchanged.
 - ActivityEvent TTL: `ACTIVITY_EVENT_TTL_MONTHS`, default 24, clamped to 12-24 (`apps/backend/src/shared/config/index.ts`). The harvest reads only `createdAt >= now - TTL months`, so it never reads past the retention window. Retention is explicit-invocation only (no scheduled purge yet), so older rows may still exist; the harvest window bounds them regardless.

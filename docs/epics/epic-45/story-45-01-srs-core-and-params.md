@@ -1,13 +1,13 @@
 ---
 purpose: "Story 45-01 — srs-core package (pinned ts-fsrs 5.4.1, repeat/next/get_retrievability/rollback, explicit now, requestRetention validation) plus the UserSrsParams model and an additive migration"
-status: completed
+status: in-progress
 last-verified: 2026-12-21
 type: planning
 ---
 
 # Story 45-01: `srs-core` package and `UserSrsParams`
 
-**Status:** completed
+**Status:** in-progress
 
 ## Requirement
 
@@ -17,9 +17,9 @@ Context: `packages/srs-core` and `UserSrsParams` do not exist in the tree (check
 
 ### Acceptance criteria
 
-- [ ] `packages/srs-core` is `@mandarin/srs-core`, pure TypeScript, depends on `ts-fsrs` at exactly `5.4.1` (no caret or tilde). Verify: `package.json` check in the story's test.
-- [ ] Exposes `repeat`, `next`, `get_retrievability`, `rollback`; each takes an explicit `now` and never reads the wall clock. Verify: unit tests with a fixed `now`.
-- [ ] `requestRetention` is validated to 0.85–0.90; outside it, a typed `InvalidRetentionError` is thrown. Verify: unit tests at 0.84, 0.85, 0.90, 0.91.
+- [x] `packages/srs-core` is `@mandarin/srs-core`, pure TypeScript, depends on `ts-fsrs` at exactly `5.4.1` (no caret or tilde). Verify: `package.json` check in the story's test.
+- [x] Exposes `repeat`, `next`, `get_retrievability`, `rollback`; each takes an explicit `now` and never reads the wall clock. Verify: unit tests with a fixed `now`.
+- [x] `requestRetention` is validated to 0.85–0.90; outside it, a typed `InvalidRetentionError` is thrown. Verify: unit tests at 0.84, 0.85, 0.90, 0.91.
 - [ ] Prisma: `UserSrsParams` model plus an additive migration. `SrsCardState` gains `difficulty`, `elapsedDays`, `scheduledDays` with defaults; existing rows stay valid. `stabilityDays` is reused, not re-added. Verify: `prisma migrate` applies on a clean database and on the existing one.
 
 ### Rules
@@ -49,4 +49,5 @@ Context: `packages/srs-core` and `UserSrsParams` do not exist in the tree (check
 
 - Landed: `packages/srs-core` (`@mandarin/srs-core`, ts-fsrs pinned to exactly 5.4.1) exporting `repeat`, `next`, `getRetrievability` (camelCase, see below), `rollback`, `createCard`, `DEFAULT_PARAMS` (21 FSRS-6 weights, requestRetention 0.90), and typed `InvalidRetentionError` (band 0.85-0.90, no clamping). Fuzz is disabled so output is deterministic. `UserSrsParams` model, `SrsCardState.difficulty`/`elapsedDays`/`scheduledDays` columns, and the additive migration `20261221120000_add_user_srs_params`. The stale epic-34 comment in `schema.prisma` now says epic 45.
 - Deviations: `get_retrievability` is exported as `getRetrievability` to follow the repo's camelCase TypeScript convention. `UserSrsParams` carries the story's field list only; `fittedAt` and `reviewCountAtFit` are deferred to story 45-05. The migration is hand-written from `prisma migrate diff` output, matching the repo's convention for this schema (`migrate dev` is unusable here).
-- Not done / limitations: the clean-database apply check (see the table). No FE or BE import of `@mandarin/srs-core` yet; that is story 45-04 and 45-06.
+- Commit: `e6e09007`.
+- Not done / limitations: AC4 is open. The migrations `20261221120000_add_user_srs_params` (45-01) and `20261221130000_add_user_srs_fit_state` (45-05) are not applied to any database; `migrate dev` is blocked by unresolved drift on the Neon development database (`20261220130000_add_path_transition_bridge`). Owner-gated ops item; the story stays `in-progress` until the apply is verified. No FE or BE import of `@mandarin/srs-core` yet; that is story 45-04 and 45-06.

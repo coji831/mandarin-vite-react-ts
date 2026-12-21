@@ -482,7 +482,7 @@ Full-system documentation coverage per area. Detail + doc-debt queue live in the
 | A3 Frontend Shared | 0 | 1 | 11 | 12 | [coverage.md](coverage.md#a3) |
 | A4 Backend Modules | 21 | 3 | 3 | 27 | [coverage.md](coverage.md#a4) |
 | A5 Backend Shared / Infra | 8 | 0 | 0 | 8 | [coverage.md](coverage.md#a5) |
-| A6 Packages | 0 | 0 | 3 | 3 | [coverage.md](coverage.md#a6) |
+| A6 Packages | 0 | 0 | 4 | 4 | [coverage.md](coverage.md#a6) |
 | A7 Content / Data | 0 | 9 | 0 | 9 | [coverage.md](coverage.md#a7) |
 | A8 Infra | 1 | 2 | 0 | 3 | [coverage.md](coverage.md#a8) |
 | A9 Tooling / Scripts | 0 | 2 | 0 | 2 | [coverage.md](coverage.md#a9) |

@@ -47,6 +47,7 @@ Context: the binding text's AC2 (T16 parity). The fixtures live in `packages/srs
 
 ## Status
 
+- Commit: `fd52ae6a`.
 - Landed: `packages/srs-core/fixtures/parity.json` (7 cases, four named parameter sets, expected outputs as epoch-ms integers and six-decimal strings); `src/parity.ts` (`runParityCase`, the one runner and serializer, exported from the package barrel); `test/parity.suite.ts` (the one suite, `defineParitySuite`); a thin leg in each workspace (`apps/backend/tests/srs-core-parity.test.ts`, `apps/frontend/src/__tests__/srs-core-parity.test.ts`); `scripts/generate-parity-fixtures.mjs` (regenerates the `expect` blocks, run by hand); root `test:parity` and per-workspace `test:parity` scripts; gate row 22 in `quality-gates`; solar command `test_parity`; `packages` class in `gates-changed` runs the gate; a CI step in the test job.
 - Expected values were captured once by running the engine through the generator. The suite never derives an expectation from the engine; it compares the serialized output to the fixture.
 - Deviations:

@@ -44,6 +44,6 @@ Context: `apps/frontend/src/features/review/services/guestReviewSource.ts` is in
 
 ## Status
 
-- Commits: see the commit that adds this story (`feat(epic-45): schedule guest reviews in-session with srs-core (45-06)`).
+- Commit: `8e37ab82`.
 - Landed: `guestReviewSource` schedules in memory through `@mandarin/srs-core` with `DEFAULT_PARAMS`; `recordGuestRating` accepts `again|good|easy` only; `orderGuestItemsByDue` and `resetGuestSchedule` added. No storage write, no request.
 - Not done / limitations: `useReview.ts` is unchanged, so the guest rating path does not yet call `recordGuestRating`; wiring it is a follow-up. Browser run not done. `check:commit-message` runs after the commit.

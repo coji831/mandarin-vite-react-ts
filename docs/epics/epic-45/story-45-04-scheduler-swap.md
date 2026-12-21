@@ -17,11 +17,11 @@ Context: the doubling is at `apps/backend/src/modules/review/services/ReviewServ
 
 ### Acceptance criteria
 
-- [ ] `recordRating` calls `srs-core.next` with the 45-03 params and the server `now`; the `intervalDays * 2` and `* 3` branches and `MAX_INTERVAL` are removed. Verify: grep finds neither; unit tests cover again/good/easy.
-- [ ] `lapses` is written from ts-fsrs `Card.lapses` on each rating. Verify: a lapse test increments the column.
-- [ ] Existing `Review` cards map as interval-as-stability: stability = `intervalDays`, difficulty 5, due unchanged. Verify: migration or first-touch test on a seeded legacy row.
-- [ ] The `review_rating` activity event is still written in the same transaction as the `SrsCardState` upsert, unchanged in shape. Verify: the existing epic 32 tests still pass.
-- [ ] No silent fallback to doubling: a `srs-core` failure throws and is surfaced, not replaced by the old arithmetic. Verify: a test forces a throw and asserts the rating is not persisted.
+- [x] `recordRating` calls `srs-core.next` with the 45-03 params and the server `now`; the `intervalDays * 2` and `* 3` branches and `MAX_INTERVAL` are removed. Verify: grep finds neither; unit tests cover again/good/easy.
+- [x] `lapses` is written from ts-fsrs `Card.lapses` on each rating. Verify: a lapse test increments the column.
+- [x] Existing `Review` cards map as interval-as-stability: stability = `intervalDays`, difficulty 5, due unchanged. Verify: migration or first-touch test on a seeded legacy row.
+- [x] The `review_rating` activity event is still written in the same transaction as the `SrsCardState` upsert, unchanged in shape. Verify: the existing epic 32 tests still pass.
+- [x] No silent fallback to doubling: a `srs-core` failure throws and is surfaced, not replaced by the old arithmetic. Verify: a test forces a throw and asserts the rating is not persisted.
 
 ### Rules
 
@@ -45,7 +45,7 @@ Context: the doubling is at `apps/backend/src/modules/review/services/ReviewServ
 
 ## Status
 
-- Commits: one story commit on `epic-45-fsrs-deep-modeling` (`feat(epic-45): swap interval doubling for srs-core scheduling (45-04)`).
+- Commits: `d7eba93c` (the story) and `6ab8d4d9` (same-transaction `review_rating` write, the epic 45 blocking fix).
 - Landed: `recordRating` calls `srs-core.next` with the 45-03 params and server `now`; the `* 2` / `* 3` doubling and `MAX_INTERVAL` are removed; `lapses` is written from the ts-fsrs card; legacy `Review` rows map as interval-as-stability (difficulty 5); the `review_rating` event keeps its shape; a `srs-core` failure throws and persists nothing; `Hard` is never emitted.
 - Behaviour change to review: a first `good` or `again` on a new card now yields `intervalDays` 0 (srs-core learning steps: due 10 minutes and 1 minute out), where the doubling gave 2 days and 1 day. A first `easy` yields 8 days (was 3). The new-card test covers `easy` only.
 - Mastery arithmetic change to review: the epic 35 `audio_spoken` mastery predicate now reads FSRS stability instead of doubled intervals. Under default parameters a run of `easy` ratings gives stability 8.30, 18.01, 26.82 days (was 3, 9, 27), so the 21-day threshold is crossed on the third UTC day as before, but the path differs; a lapse lowers stability rather than resetting it to 0. `mastery-seam.test.ts` was rewritten to the FSRS values. The pivot owner should review that predicate before epic 45 closes.
