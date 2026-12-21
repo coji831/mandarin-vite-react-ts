@@ -2,12 +2,17 @@
  * @file apps/backend/src/modules/assistant/nest/assistant-nest.controller.ts
  * @description NestJS controller for the assistant surface (Epic 42 / Story 42-6, D3, D4).
  *
- * Routes (ROUTE_PATTERNS.assistantExplain / assistantFeedback):
+ * Routes (ROUTE_PATTERNS.assistantExplain / assistantFeedback / assistantGenerateContent):
  *   - `POST /v1/assistant/explain`   → `@UseGuards(OptionalAuthGuard)`. Guests read the cache and
  *     shared rows first and generate under the demo quota (AC5); the actor comes from
  *     `buildAIUsageContext(req)`.
  *   - `POST /v1/assistant/feedback`  → `@UseGuards(RequireAuthGuard)`. Authenticated only: a guest
  *     gets 401 `AUTH_REQUIRED` before the handler runs, so guests never write (D4).
+ *   - `POST /v1/assistant/generate/content` → `@UseGuards(OptionalAuthGuard)`. The Made-for-You
+ *     builder (Epic 44 / Story 44-03). Success is `{ success: true, data }`; refusals are error
+ *     envelopes and charge nothing.
+ *   - `GET /v1/assistant/daily-plan` → `@UseGuards(OptionalAuthGuard)`. The rule-scheduled daily plan with a cached
+ *     summary (Epic 44 / Story 44-04). A guest gets the rule-only plan with no model call and no quota.
  *
  * Input is validated here at the boundary (fail-fast). Error bodies follow the global
  * `AppExceptionFilter` envelope `{ code, message, requestId }`; messages use "Failed to {action}
@@ -17,24 +22,32 @@
 import {
   BadRequestException,
   Body,
+  ConflictException,
   Controller,
+  Get,
   HttpCode,
   HttpException,
+  HttpStatus,
   Inject,
   InternalServerErrorException,
   Post,
   Req,
   ServiceUnavailableException,
   UnauthorizedException,
+  UnprocessableEntityException,
   UseGuards,
 } from "@nestjs/common";
 import type { Request } from "express";
 import { HSK_LEVELS } from "@mandarin/shared-constants";
 import type {
+  ContentDailyPlanEnvelope,
   ExplainRequest,
   ExplainResponse,
   FeedbackRequest,
   FeedbackResponse,
+  GenerateContentEnvelope,
+  GenerateContentFocus,
+  GenerateContentRequest,
 } from "@mandarin/shared-types";
 import { createLogger } from "../../../shared/utils/logger.js";
 import { OptionalAuthGuard } from "../../../nest/guards/optional-auth.guard.js";
@@ -42,8 +55,18 @@ import { RequireAuthGuard } from "../../../nest/guards/require-auth.guard.js";
 import { buildAIUsageContext } from "../../ai/index.js";
 import { ExplainService } from "../services/ExplainService.js";
 import { AssistantFeedbackService } from "../services/AssistantFeedbackService.js";
+import { GenerateContentService } from "../services/GenerateContentService.js";
+import { DailyPlanService } from "../services/DailyPlanService.js";
 import { ExplainGenerationError } from "../types/explain.js";
 import { FEEDBACK_EXPLAIN_ID_MAX_LENGTH, FEEDBACK_NOTE_MAX_LENGTH } from "../types/feedback.js";
+import {
+  ContentGenerationError,
+  ContentQuotaExhaustedError,
+  ContentRejectedError,
+  ContentStudiedSetEmptyError,
+  GENERATE_CONTENT_TARGET_MAX,
+  GENERATE_CONTENT_TARGET_MIN,
+} from "../types/generate-content.js";
 
 const logger = createLogger("AssistantNestController");
 
@@ -142,11 +165,69 @@ function parseFeedbackBody(body: unknown): FeedbackRequest {
   return { explainId };
 }
 
+const GENERATE_CONTENT_ALLOWED_KEYS: ReadonlySet<string> = new Set([
+  "kind",
+  "targetCount",
+  "focus",
+]);
+
+function isGenerateContentFocus(value: string): value is GenerateContentFocus {
+  return value === "vocab" || value === "grammar";
+}
+
+/** Returns the validated generate request, or throws a 400 naming the first invalid field. */
+function parseGenerateContentBody(body: unknown): GenerateContentRequest {
+  if (!isPlainObject(body)) {
+    throw new BadRequestException({
+      code: "VALIDATION_ERROR",
+      message: "Failed to generate content: body must be an object",
+    });
+  }
+  for (const key of Object.keys(body)) {
+    if (!GENERATE_CONTENT_ALLOWED_KEYS.has(key)) {
+      throw new BadRequestException({
+        code: "VALIDATION_ERROR",
+        message: `Failed to generate content: unknown field "${key}"`,
+      });
+    }
+  }
+  const { kind, targetCount, focus } = body;
+  if (kind !== "made_for_you") {
+    throw new BadRequestException({
+      code: "VALIDATION_ERROR",
+      message: "Failed to generate content: kind must be made_for_you",
+    });
+  }
+  if (
+    typeof targetCount !== "number" ||
+    !Number.isInteger(targetCount) ||
+    targetCount < GENERATE_CONTENT_TARGET_MIN ||
+    targetCount > GENERATE_CONTENT_TARGET_MAX
+  ) {
+    throw new BadRequestException({
+      code: "VALIDATION_ERROR",
+      message: `Failed to generate content: targetCount must be an integer from ${GENERATE_CONTENT_TARGET_MIN} to ${GENERATE_CONTENT_TARGET_MAX}`,
+    });
+  }
+  if (focus === undefined) {
+    return { kind, targetCount };
+  }
+  if (typeof focus !== "string" || !isGenerateContentFocus(focus)) {
+    throw new BadRequestException({
+      code: "VALIDATION_ERROR",
+      message: "Failed to generate content: focus must be one of vocab, grammar",
+    });
+  }
+  return { kind, targetCount, focus };
+}
+
 @Controller("v1/assistant")
 export class AssistantNestController {
   constructor(
     @Inject(ExplainService) private readonly explainService: ExplainService,
     @Inject(AssistantFeedbackService) private readonly feedbackService: AssistantFeedbackService,
+    @Inject(GenerateContentService) private readonly contentService: GenerateContentService,
+    @Inject(DailyPlanService) private readonly dailyPlanService: DailyPlanService,
   ) {}
 
   /**
@@ -205,6 +286,90 @@ export class AssistantNestController {
       throw new InternalServerErrorException({
         code: "INTERNAL_ERROR",
         message: "Failed to submit feedback",
+      });
+    }
+  }
+
+  /**
+   * POST /v1/assistant/generate/content
+   * Build one Made-for-You lesson from the learner's studied items. Refusals map to error
+   * envelopes and charge nothing: no studied vocabulary is 409 `STUDIED_SET_EMPTY`, no quota
+   * headroom is 429 `QUOTA_EXHAUSTED`, two Guardian rejections are 422 `CONTENT_REJECTED`, and a
+   * gateway failure is 503.
+   */
+  @Post("generate/content")
+  @HttpCode(200)
+  @UseGuards(OptionalAuthGuard)
+  async generateContent(
+    @Body() body: unknown,
+    @Req() req: Request,
+  ): Promise<GenerateContentEnvelope> {
+    const generateRequest = parseGenerateContentBody(body);
+    try {
+      const data = await this.contentService.generate(generateRequest, buildAIUsageContext(req));
+      return { success: true, data };
+    } catch (err) {
+      if (err instanceof HttpException) {
+        throw err;
+      }
+      if (err instanceof ContentStudiedSetEmptyError) {
+        throw new ConflictException({
+          code: err.code,
+          message: err.message,
+        });
+      }
+      if (err instanceof ContentQuotaExhaustedError) {
+        throw new HttpException(
+          {
+            code: err.code,
+            message: err.message,
+            reason: err.reason,
+            resetAt: err.resetAt,
+          },
+          HttpStatus.TOO_MANY_REQUESTS,
+        );
+      }
+      if (err instanceof ContentRejectedError) {
+        throw new UnprocessableEntityException({
+          code: err.code,
+          message: err.message,
+        });
+      }
+      if (err instanceof ContentGenerationError) {
+        logger.warn("Made-for-you generation failed", err);
+        throw new ServiceUnavailableException({
+          code: "SERVICE_UNAVAILABLE",
+          message: "Failed to generate content",
+        });
+      }
+      logger.error("Failed to generate content", err);
+      throw new InternalServerErrorException({
+        code: "INTERNAL_ERROR",
+        message: "Failed to generate content",
+      });
+    }
+  }
+
+  /**
+   * GET /v1/assistant/daily-plan
+   * The rule-scheduled daily plan for the caller, with a cached one-line summary when one is available. A guest
+   * gets the rule-only plan with no model call and no quota. A summary failure is not an error: the tasks return
+   * with `summaryText: null`.
+   */
+  @Get("daily-plan")
+  @UseGuards(OptionalAuthGuard)
+  async dailyPlan(@Req() req: Request): Promise<ContentDailyPlanEnvelope> {
+    try {
+      const data = await this.dailyPlanService.getPlan(buildAIUsageContext(req));
+      return { success: true, data };
+    } catch (err) {
+      if (err instanceof HttpException) {
+        throw err;
+      }
+      logger.error("Failed to load daily plan", err);
+      throw new InternalServerErrorException({
+        code: "LOAD_ERROR",
+        message: "Failed to load daily plan",
       });
     }
   }

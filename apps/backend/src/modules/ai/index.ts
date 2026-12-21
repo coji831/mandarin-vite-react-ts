@@ -34,6 +34,7 @@ export { computeTtsCostMicros } from "./services/ai-cost.js";
 export { FeatureFlagStore, DbFeatureFlagStore } from "./services/feature-flag.store.js";
 export { AICallLogWriter } from "./services/ai-call-log-writer.service.js";
 export type { AICallLogHandle, AIOutcome, AIOutcomePatch } from "./types/ai-call-log.js";
+export { QuotaCounterStore } from "./services/quota-counter.store.js";
 export { AiBreakerService } from "./services/ai-breaker.service.js";
 export type { AiBreakerStatus } from "./services/ai-breaker.service.js";
 export { RagMetricsService, RETRIEVAL_SURFACES } from "./services/rag-metrics.service.js";

@@ -1,0 +1,98 @@
+/**
+ * @file packages/shared-types/src/assistant-content.ts
+ * @description Epic 44 generated-content shapes (Story 44-02). A generated item is a vocabulary word or a grammar
+ *   pattern, identified by its `contentId`. `GeneratedContent` is the set a learner may see; only the Content-Guardian
+ *   (`ContentGuardian.check`, backend-only) may mark it as sanitized.
+ */
+
+/** The content kinds a generated item can reference. */
+export type GeneratedItemKind = "word" | "grammar";
+
+/** One generated item. `contentId` is `Word.id` for `word` and `GrammarPattern.content_id` for `grammar`. */
+export interface GeneratedItem {
+  kind: GeneratedItemKind;
+  contentId: string;
+  text: string;
+}
+
+/** A generated set as the model produces it, before the Guardian has checked it. Carries no `sanitized` flag. */
+export interface GeneratedContentCandidate {
+  contentId: string;
+  items: GeneratedItem[];
+}
+
+/** A generated set the Guardian has sanitized. Only `ContentGuardian` sets the flag. */
+export interface GeneratedContent extends GeneratedContentCandidate {
+  sanitized: true;
+}
+
+/** The content kinds the generate route builds (Epic 44 D10; `made_for_you` is the only v1 kind). */
+export type GenerateContentKind = "made_for_you";
+
+/** The optional focus a learner picks for a Made-for-You lesson. Omitted means both kinds. */
+export type GenerateContentFocus = "vocab" | "grammar";
+
+/** Request body for `POST /v1/assistant/generate/content`. `targetCount` is an integer from 1 to 10. */
+export interface GenerateContentRequest {
+  kind: GenerateContentKind;
+  targetCount: number;
+  focus?: GenerateContentFocus;
+}
+
+/**
+ * Data of a successful generate call. `quotaRemaining` and `resetAt` come from the `IAIQuota.consume` decision made
+ * after the Guardian passed; `quotaRemaining` is null when the feature's limit is a token budget with no call count.
+ */
+export interface GenerateContentResponse {
+  content: GeneratedContent;
+  quotaRemaining: number | null;
+  resetAt: string;
+}
+
+/** Wire envelope for a successful generate call (`{ success, data }`, `docs/guides/conventions/backend.md`). */
+export interface GenerateContentEnvelope {
+  success: true;
+  data: GenerateContentResponse;
+}
+
+/** The rule-scheduled task kinds of the daily plan (Epic 44 / Story 44-04). */
+export type DailyPlanTaskKind = "review_due" | "new_words" | "made_for_you";
+
+/**
+ * One rule-scheduled daily-plan task. For `review_due` and `new_words`, `count` is the number of items and `available`
+ * is `count > 0`. For `made_for_you`, `count` is null and `available` says whether the studied set can build a lesson.
+ */
+export interface ContentDailyPlanTask {
+  kind: DailyPlanTaskKind;
+  count: number | null;
+  available: boolean;
+}
+
+/**
+ * A practice nudge (Story 44-05). Null unless the rule matches at request time. `message` is null in the `control`
+ * variant, which is measured and not shown.
+ */
+export interface ContentNudge {
+  ruleId: "nudge.review_due.v1";
+  experimentId: string;
+  variant: string;
+  message: string | null;
+}
+
+/**
+ * The daily plan for `GET /v1/assistant/daily-plan`. `utcDay` is the `YYYY-MM-DD` UTC day the plan belongs to.
+ * `summaryText` is the Guardian-checked one-line summary, or null when the summary is absent (guest, empty plan, quota
+ * or summary failure). The summary never names a content id.
+ */
+export interface ContentDailyPlanSummary {
+  utcDay: string;
+  tasks: ContentDailyPlanTask[];
+  summaryText: string | null;
+  nudge: ContentNudge | null;
+}
+
+/** Wire envelope for `GET /v1/assistant/daily-plan` (`{ success, data }`). */
+export interface ContentDailyPlanEnvelope {
+  success: true;
+  data: ContentDailyPlanSummary;
+}

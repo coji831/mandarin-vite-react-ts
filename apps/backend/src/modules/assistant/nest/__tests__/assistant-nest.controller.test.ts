@@ -21,6 +21,8 @@ import { RequireAuthGuard } from "../../../../nest/guards/require-auth.guard.js"
 import { AssistantNestController } from "../assistant-nest.controller.js";
 import { ExplainService } from "../../services/ExplainService.js";
 import { AssistantFeedbackService } from "../../services/AssistantFeedbackService.js";
+import { GenerateContentService } from "../../services/GenerateContentService.js";
+import { DailyPlanService } from "../../services/DailyPlanService.js";
 import { ExplainGenerationError } from "../../types/explain.js";
 import type { AssistantFeedbackStore, NewAssistantFeedbackRow } from "../../types/feedback.js";
 
@@ -60,6 +62,8 @@ describe("AssistantNestController", () => {
     controller = new AssistantNestController(
       explainService as unknown as ExplainService,
       new AssistantFeedbackService(store),
+      { generate: vi.fn() } as unknown as GenerateContentService,
+      { getPlan: vi.fn() } as unknown as DailyPlanService,
     );
   });
 

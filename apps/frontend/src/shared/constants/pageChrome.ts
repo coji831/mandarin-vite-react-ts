@@ -97,6 +97,7 @@ const ROUTE_ARCHETYPES: RouteArchetypeEntry[] = [
   { path: "/learn/writing-practice", exact: true, archetype: "wizard" }, // WritingPracticePage (Epic 36 36-3)
   { path: "/learn/bridge/transition", exact: true, archetype: "wizard" }, // BridgeTransitionPage (Epic 41 41-8)
   { path: "/learn/assistant", exact: true, archetype: "detail" }, // AssistantPage (Epic 43 43-08)
+  { path: "/learn/made-for-you", exact: true, archetype: "detail" }, // MadeForYouPage (Epic 44 44-07)
   { path: "/learn/readers/", archetype: "detail" }, // ReaderPage (a reading session is Focus)
   { path: "/progress", archetype: "settings" }, // ProgressPage
   { path: "/profile", archetype: "profile" }, // ProfilePage

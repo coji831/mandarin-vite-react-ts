@@ -6,8 +6,8 @@ info:
     Production backend API for Mandarin vocabulary learning and AI-powered
     conversation generation. All endpoints are versioned under /api/v1.
 
-    This reference documents the full NestJS 11 route surface: 76 route paths
-    across the 23 backend modules (activity, ai, audio, auth, characters,
+    This reference documents the full NestJS 11 route surface: 78 route paths
+    across the 24 backend modules (activity, ai, assistant, audio, auth, characters,
     chengyu, foundations, goal-router, grammar, health, mnemonics,
     observability, phonetic-clusters, progression, quiz, radicals, readers,
     review, speaking-guardrail, speech-scoring, study, tone-gate, words — pinyin lives under
@@ -283,6 +283,192 @@ components:
         - gateCriteria
         - createdAt
         - updatedAt
+
+    ContentDailyPlanTask:
+      type: object
+      description: One rule-scheduled daily-plan task.
+      additionalProperties: false
+      required:
+        - kind
+        - count
+        - available
+      properties:
+        kind:
+          type: string
+          enum:
+            - review_due
+            - new_words
+            - made_for_you
+        count:
+          type: integer
+          minimum: 0
+          nullable: true
+          description: Item count for review_due and new_words; null for made_for_you.
+        available:
+          type: boolean
+
+    ContentDailyPlanSummary:
+      type: object
+      description: |
+        The daily plan. `summaryText` is the Guardian-checked one-line summary or null. It
+        never names a content id. `nudge` is null until Story 44-05.
+      additionalProperties: false
+      required:
+        - utcDay
+        - tasks
+        - summaryText
+        - nudge
+      properties:
+        utcDay:
+          type: string
+          format: date
+          description: The UTC day the plan belongs to (YYYY-MM-DD).
+        tasks:
+          type: array
+          items:
+            $ref: "#/components/schemas/ContentDailyPlanTask"
+        summaryText:
+          type: string
+          nullable: true
+          maxLength: 200
+        nudge:
+          type: object
+          nullable: true
+          description: >-
+            Practice nudge (Story 44-05). Null unless the learner opted in, it is outside the 21:00 to 08:00
+            learner-local quiet window, the learner has a stored timezone and reviews are due. `message` is null in
+            the `control` A/B variant (measured, not shown).
+          additionalProperties: false
+          required:
+            - ruleId
+            - experimentId
+            - variant
+            - message
+          properties:
+            ruleId:
+              type: string
+              enum:
+                - nudge.review_due.v1
+            experimentId:
+              type: string
+            variant:
+              type: string
+              enum:
+                - control
+                - nudge
+            message:
+              type: string
+              nullable: true
+
+    ContentDailyPlanEnvelope:
+      type: object
+      description: Success envelope for `GET /v1/assistant/daily-plan`.
+      required:
+        - success
+        - data
+      properties:
+        success:
+          type: boolean
+          enum:
+            - true
+        data:
+          $ref: "#/components/schemas/ContentDailyPlanSummary"
+
+    GenerateContentRequest:
+      type: object
+      description: |
+        Made-for-You build request. `kind` is closed to `made_for_you` in v1.
+        Unknown fields are rejected. `targetCount` is an integer from 1 to 10.
+      additionalProperties: false
+      required:
+        - kind
+        - targetCount
+      properties:
+        kind:
+          type: string
+          enum:
+            - made_for_you
+        targetCount:
+          type: integer
+          minimum: 1
+          maximum: 10
+        focus:
+          type: string
+          enum:
+            - vocab
+            - grammar
+          description: Optional focus. Omitted means a mix of vocabulary and grammar.
+
+    GeneratedItem:
+      type: object
+      description: One generated item. `contentId` is the `Word.id` for `word` and the `GrammarPattern.content_id` for `grammar`.
+      required:
+        - kind
+        - contentId
+        - text
+      properties:
+        kind:
+          type: string
+          enum:
+            - word
+            - grammar
+        contentId:
+          type: string
+        text:
+          type: string
+
+    GeneratedContent:
+      type: object
+      description: A generated set the Content-Guardian has sanitized. `sanitized` is set only by the Guardian and is always true in a response.
+      required:
+        - contentId
+        - items
+        - sanitized
+      properties:
+        contentId:
+          type: string
+          description: Server-assigned id of this generated set
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/GeneratedItem"
+        sanitized:
+          type: boolean
+          enum:
+            - true
+
+    GenerateContentResponse:
+      type: object
+      description: Data of a successful build. `quotaRemaining` and `resetAt` come from the quota decision charged after the Guardian passed.
+      required:
+        - content
+        - quotaRemaining
+        - resetAt
+      properties:
+        content:
+          $ref: "#/components/schemas/GeneratedContent"
+        quotaRemaining:
+          type: integer
+          nullable: true
+          description: Calls left for the feature after this charge; null when the limit is a token budget
+        resetAt:
+          type: string
+          format: date-time
+          description: The next UTC-midnight rollover
+
+    GenerateContentEnvelope:
+      type: object
+      description: Success envelope for `POST /v1/assistant/generate/content`.
+      required:
+        - success
+        - data
+      properties:
+        success:
+          type: boolean
+          enum:
+            - true
+        data:
+          $ref: "#/components/schemas/GenerateContentResponse"
 
     GoalRouterDecisionRequest:
       type: object
@@ -1029,6 +1215,8 @@ components:
             - exam_prep_summary
             - tts
             - asr
+            - daily_plan_summary
+            - c17_judge
         calls:
           type: integer
         inputTokens:
@@ -5213,6 +5401,114 @@ paths:
                 $ref: "#/components/schemas/ErrorEnvelope"
         "500":
           description: The target could not be stored (UPDATE_FAILED)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  # ══════════════════════════════════════════════════════════════════
+  # Assistant
+  # ══════════════════════════════════════════════════════════════════
+  /v1/assistant/daily-plan:
+    get:
+      summary: Rule-scheduled daily plan with a cached one-line summary
+      tags:
+        - Assistant
+      description: |
+        The daily plan for the caller (Epic 44 Story 44-04). The tasks (`review_due`,
+        `new_words`, `made_for_you`) come from a rule scheduler evaluated at request time,
+        with no background job. The one-line summary is an LLM rephrasing of those counts,
+        called through the production gateway (`AI_GATEWAY`, task `daily_plan_summary`),
+        Guardian-checked, and cached per (user, UTC day). Quota (`IAIQuota`, feature
+        `daily_plan_summary`, the per-user daily budget) is charged once, only after a
+        usable summary. A guest gets the rule-only plan with `summaryText: null` and no
+        model call or quota. A learner with no studied vocabulary (cold start) gets the
+        empty plan with no model call. A learner with studied vocabulary gets a model call
+        even when nothing is due, because the `made_for_you` task is then available. A
+        summary failure returns the tasks with `summaryText: null`, is not an error, and is
+        not retried until the UTC day ends.
+      responses:
+        "200":
+          description: The daily plan; `summaryText` is null when the summary is absent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContentDailyPlanEnvelope"
+        "500":
+          description: Unexpected failure (LOAD_ERROR); the plan is not returned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+  /v1/assistant/generate/content:
+    post:
+      summary: Build a Made-for-You lesson from studied items (Guardian-checked)
+      tags:
+        - Assistant
+      description: |
+        Builds a Made-for-You lesson of `targetCount` items (1 to 10) from the
+        learner's studied vocabulary (`getStudiedSet`, Epic 44 Story 44-01). The
+        builder calls the production AI gateway (`AI_GATEWAY`, task
+        `made_for_you`), then the Content-Guardian checks every item: an id that
+        names no content row, a vocabulary id outside the studied set, or a
+        forbidden grammar pattern rejects the candidate. One regeneration is
+        attempted; a second rejection returns `CONTENT_REJECTED`. Quota
+        (`IAIQuota`, feature `made_for_you`) is checked before the model call and
+        charged once, only after a Guardian-passed body. Refusals never charge.
+        No idempotency key is sent in v1 (Epic 44 D7). Guests may call the route
+        (`OptionalAuthGuard`); a guest has no study rows, so the studied set is
+        empty and the route returns `STUDIED_SET_EMPTY` for a guest.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GenerateContentRequest"
+      responses:
+        "200":
+          description: Guardian-passed lesson; quota charged once
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GenerateContentEnvelope"
+        "400":
+          description: Invalid body (VALIDATION_ERROR), before any model call or charge
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "409":
+          description: The studied set holds no vocabulary (STUDIED_SET_EMPTY); no model call, no charge
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "422":
+          description: Two Guardian rejections in a row (CONTENT_REJECTED); no charge
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "429":
+          description: Made-for-you quota has no headroom (QUOTA_EXHAUSTED); the body's reason names the bucket and resetAt is the next UTC midnight after the refusal (derived from the server clock, not a shared IAIQuota field); no charge
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+              example:
+                code: QUOTA_EXHAUSTED
+                message: "Failed to generate content: the made-for-you quota is exhausted"
+                reason: headroom
+                resetAt: "2026-12-22T00:00:00.000Z"
+                requestId: "9b1f0c2e-4d7a-4f3e-8a61-2c5d7e9f1a03"
+        "500":
+          description: Unexpected failure (INTERNAL_ERROR); no charge
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "503":
+          description: The generation gateway returned no usable body (SERVICE_UNAVAILABLE); no charge
           content:
             application/json:
               schema:

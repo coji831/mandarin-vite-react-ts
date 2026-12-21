@@ -11,11 +11,15 @@
 import { Module } from "@nestjs/common";
 import { GuardsModule } from "../../../nest/guards/guards.module.js";
 import { ActivityModule, ActivityService } from "../../activity/index.js";
+import { SharedModule } from "../../../nest/shared/shared.module.js";
+import { CacheService } from "../../../shared/infrastructure/cache/CacheService.js";
+import { ReviewRepository } from "../../review/index.js";
 import {
   AiModule,
   AI_GATEWAY,
   AI_QUOTA,
   AICallLogWriter,
+  QuotaCounterStore,
   type IAIGateway,
 } from "../../ai/index.js";
 import {
@@ -52,9 +56,19 @@ import {
 } from "../services/AssistantFeedbackService.js";
 import type { ExplainOutcomeRecorder } from "../types/explain.js";
 import type { AssistantFeedbackStore } from "../types/feedback.js";
+import { StudiedSetLoader } from "../services/StudiedSetLoader.js";
+import { ContentGuardian } from "../types/guardian.js";
+import {
+  GenerateContentService,
+  createGenerateContentService,
+} from "../services/GenerateContentService.js";
+import { DailyPlanWordPoolRepository } from "../repositories/DailyPlanWordPoolRepository.js";
+import { DailyPlanService, createDailyPlanService } from "../services/DailyPlanService.js";
+import { C17JudgeService, createC17JudgeService } from "../services/C17JudgeService.js";
+import { C17_JUDGE_DEFAULT_DAILY_CALL_CAP } from "../types/c17-judge.js";
 
 @Module({
-  imports: [GuardsModule, AiModule, ActivityModule],
+  imports: [SharedModule, GuardsModule, AiModule, ActivityModule],
   controllers: [AssistantNestController, AssistantTurnsController],
   providers: [
     {
@@ -144,7 +158,74 @@ import type { AssistantFeedbackStore } from "../types/feedback.js";
       useFactory: (store: AssistantFeedbackStore) => createAssistantFeedbackService(store),
       inject: [AssistantFeedbackRepository],
     },
+    {
+      provide: StudiedSetLoader,
+      useFactory: (rows: LearnerContextRepository) => new StudiedSetLoader(rows),
+      inject: [LearnerContextRepository],
+    },
+    { provide: ContentGuardian, useFactory: () => new ContentGuardian() },
+    {
+      provide: C17JudgeService,
+      useFactory: (gateway: IAIGateway, counter: QuotaCounterStore) =>
+        createC17JudgeService({
+          gateway,
+          counter,
+          dailyCallCap: C17_JUDGE_DEFAULT_DAILY_CALL_CAP,
+        }),
+      inject: [AI_GATEWAY, QuotaCounterStore],
+    },
+    {
+      provide: GenerateContentService,
+      useFactory: (
+        studiedSet: StudiedSetLoader,
+        words: WordContentRepository,
+        grammar: GrammarContentRepository,
+        guardian: ContentGuardian,
+        gateway: IAIGateway,
+        quota: IAIQuota,
+        judge: C17JudgeService,
+      ) =>
+        createGenerateContentService({
+          studiedSet,
+          words,
+          grammar,
+          guardian,
+          gateway,
+          quota,
+          judge,
+        }),
+      inject: [
+        StudiedSetLoader,
+        WordContentRepository,
+        GrammarContentRepository,
+        ContentGuardian,
+        AI_GATEWAY,
+        AI_QUOTA,
+        C17JudgeService,
+      ],
+    },
+    { provide: ReviewRepository, useFactory: () => new ReviewRepository() },
+    { provide: DailyPlanWordPoolRepository, useFactory: () => new DailyPlanWordPoolRepository() },
+    {
+      provide: DailyPlanService,
+      useFactory: (
+        reviews: ReviewRepository,
+        wordPool: DailyPlanWordPoolRepository,
+        studiedSet: StudiedSetLoader,
+        cache: CacheService,
+        gateway: IAIGateway,
+        quota: IAIQuota,
+      ) => createDailyPlanService({ reviews, wordPool, studiedSet, cache, gateway, quota }),
+      inject: [
+        ReviewRepository,
+        DailyPlanWordPoolRepository,
+        StudiedSetLoader,
+        CacheService,
+        AI_GATEWAY,
+        AI_QUOTA,
+      ],
+    },
   ],
-  exports: [ExplainService, AssistantFeedbackService],
+  exports: [ExplainService, AssistantFeedbackService, GenerateContentService, DailyPlanService],
 })
 export class AssistantModule {}

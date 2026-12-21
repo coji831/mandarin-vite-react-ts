@@ -99,6 +99,24 @@ const OPTIONAL_AUTH_ROUTES: OptionalAuthRouteRow[] = [
       "AssistantTurnService.startTurn → ConversationMemoryStore (Redis list keyed by owner, in-memory fallback), TurnEventBuffer (Redis list, in-memory fallback) and the fake AssistantModelAdapter (no model call); the learner-context read (43-04) runs only for a registered owner (LearnerContextBuilder returns the empty snapshot for a guest before any read) → LearnerContextRepository → StudyQueueRepository.findLearnerSrsRows (the SRS read, reviewed in the study repository)",
   },
   {
+    verb: "POST",
+    path: "/v1/assistant/generate/content",
+    handler: "src/modules/assistant/nest/assistant-nest.controller.ts#generateContent",
+    guestBehaviour:
+      "no studied set for a guest (StudiedSetLoader returns the empty set without a read), so the route refuses `STUDIED_SET_EMPTY` (409) before any model call or quota charge; a registered learner's studied set is read by user id only",
+    reaches:
+      "GenerateContentService.generate → StudiedSetLoader.load → LearnerContextRepository.listStudyRows (user id only), ContentGuardian with WordContentRepository / GrammarContentRepository, IAIQuota.state / consume (feature `made_for_you`, guest key or user id), IAIGateway.generate (task `made_for_you`)",
+  },
+  {
+    verb: "GET",
+    path: "/v1/assistant/daily-plan",
+    handler: "src/modules/assistant/nest/assistant-nest.controller.ts#dailyPlan",
+    guestBehaviour:
+      "rule-only plan: no studied set and no due rows for a guest, so the tasks are empty and summaryText is null; the handler makes no model call, no quota call and no cache write",
+    reaches:
+      "DailyPlanService.getPlan → StudiedSetLoader.load and ReviewRepository.countDue (registered owner only) and DailyPlanWordPoolRepository.findHsk12WordIds; a non-empty plan reads CacheService (contentPlan:<userId>:<utcDay>) and, on a miss, IAIQuota.state / consume (feature daily_plan_summary) and IAIGateway.generate (task daily_plan_summary)",
+  },
+  {
     verb: "GET",
     path: "/v1/mnemonics/:character",
     handler: "src/modules/mnemonics/nest/mnemonics-nest.controller.ts#getMnemonic",

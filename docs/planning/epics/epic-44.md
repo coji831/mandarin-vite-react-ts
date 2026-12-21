@@ -1,9 +1,9 @@
 ---
 purpose: "Guardian Content + Agent Contract"
 status: ratified
-last-verified: 2026-12-16
+last-verified: 2026-12-21
 type: planning
-epic-status: planned
+epic-status: completed-with-gaps
 dependencies: [27, 32, 34, 35, 42, 43]
 ---
 
@@ -18,12 +18,14 @@ dependencies: [27, 32, 34, 35, 42, 43]
 
 **Boundary — NON-GOALS (OUT):** autonomous/LangGraph agent → satellite (`agents-pinyinpal`; PinyinPal keeps the E.4 contract + Guardian); ML-bandit nudges → not v1; RAG embeddings → satellite; **the E.5 agent contract + machine-token infrastructure → deferred (A33 — out of v1; recorded in the DEFERRED note above)**.
 
-**Rough AC (4):**
+**Rough AC (6):**
 
 1. BE: Guardian rejects out-of-whitelist vocab + non-existent content_id (integration test); generated content sanitized.
 2. BE: daily plan = rule scheduler + thin LLM summary (no autonomous agent); cached; the per-user daily budget is enforced through Epic 34's `IAIQuota` contract (one shared `AICallLog`-backed counter — no Epic 44-local cap).
 3. BE: Made-for-You builder generates Guardian-validated content under Epic 34's `IAIQuota` contract (guest = the 5/3/1/1 AI-generation bucket via the shared counter; users within the per-user daily budget). The vocab whitelist comes from Epic 35's `getStudiedSet` (`packages/shared-constants`) — imported, never redeclared (moved from Epic 39, recorded 2026-12-16).
 4. FE: daily-plan strip + Made-for-You surface render (story).
+5. BE: one nudge, in-app, rule-scheduled and evaluated at request time, with no background job and no push; opt-in default OFF; nothing sent 21:00–08:00 learner-local; A/B payload through Epic 32/34; suppressed when timezone or quiet hours are missing. Verify: 44-05 unit tests with a fixed clock. (Added 2026-12-21, D5/D9.)
+6. BE: C17 judge on a 10 % sample of E.4 generations, charged to the system call cap (50 judge calls per UTC day) and not the learner quota, with one structured log record per judged item. Verify: 44-06 integration test on the sample rate and the log shape. (Added 2026-12-21, D6/D9.)
 
 _AC4 removed 2026-12-16 (A33): the former AC4 ("the 3 agent-contract endpoints work under machine-token auth (scoped + rate-limited); REST contract tests") belongs to the deferred M2 and is out of v1 acceptance; the former AC5 is now AC4._
 
@@ -58,13 +60,14 @@ _AC4 removed 2026-12-16 (A33): the former AC4 ("the 3 agent-contract endpoints w
   nudges out of Boundary IN. Recorded, not silently closed.
 - **Gap — C17 (S15-amended, feature-approved) is homed at epic-44** (`feature-inventory.md:105`) and is
   not in Boundary IN or the ACs today. Left open: add the E.4 question-quality spot-check at BR.
+- **2026-12-21 — epic 44 completed-with-gaps.** AC1, AC2 and AC6 met; AC3 and AC4 open as not-v1 deferrals (guest `made_for_you` bucket; nudge settings control); AC5 met as code and fail-closed until the nudge opt-in store and learner timezone exist.
 
 ## BR pre-answers (resolved from research/docs, recorded 2026-12-16)
 
 - **What does the Guardian check?** Vocab whitelist ⊆ studied set, `content_id` existence, grammar
   constraints, sanitize (Boundary IN) → `feature-validation-2026.md:78` (E.4 = `PhaseScope` + whitelist
   ⊆ unlocked + `content_id` existence; "correct provided P0-2 resolves first" — P0-2 is resolved by
-  Epic 27's `CharacterMastery` projection, `feature-inventory.md:118`).
+  Epic 27's `CharacterMastery` projection, `feature-inventory.md:118`). _Superseded by D2 in the epic 44 plan pack._
 - **Where does the whitelist come from?** Epic 35's `getStudiedSet` (`packages/shared-constants`,
   `epic-35.md:113`) — imported, never redeclared; edge 35 → 44 declared 2026-12-16 (clause 4).
 - **Made-for-You layout?** `detail` archetype, one primary CTA (A33) → `page-archetypes.md:175`.
@@ -92,7 +95,7 @@ _AC4 removed 2026-12-16 (A33): the former AC4 ("the 3 agent-contract endpoints w
   `feature-inventory.md:105` (S15-amendment: LLM-as-judge spot-check, ~85 % agreement +
   generate-then-validate, `research-findings-2026.md:270`); not in the ACs today (see Closure notes).
 
-**Owner-only decisions:**
+**Owner-only decisions:** _(taken 2026-12-21 by owner approval; D3 to D8 in the epic 44 plan pack)_
 
 - **Nudge quiet hours + opt-in default** (not in research/docs) — recommended default: opt-in off
   until the learner enables it; quiet hours 21:00–08:00 learner-local; nothing sent outside the window.
