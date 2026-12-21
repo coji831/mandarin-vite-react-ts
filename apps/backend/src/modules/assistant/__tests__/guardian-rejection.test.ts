@@ -25,6 +25,11 @@ const GRAMMAR_ROWS = new Map<string, { content_id: string; name: string }>([
 function fakeWordRepository() {
   return {
     findWordById: async (id: string) => WORD_ROWS.get(id) ?? null,
+    findWordsByIds: async (ids: readonly string[]) =>
+      ids.flatMap((id) => {
+        const row = WORD_ROWS.get(id);
+        return row === undefined ? [] : [{ simplified: row.simplified }];
+      }),
   };
 }
 
@@ -54,7 +59,7 @@ describe("Content-Guardian rejection with fake repositories (Story 44-02, AC1)",
       items: [
         { kind: "word", contentId: "w-hello", text: "你好" },
         { kind: "word", contentId: "w-love", text: "爱" },
-        { kind: "grammar", contentId: "gr_0001", text: "把" },
+        { kind: "grammar", contentId: "gr_0001", text: "你好" },
       ],
     };
 
@@ -75,14 +80,17 @@ describe("Content-Guardian rejection with fake repositories (Story 44-02, AC1)",
     );
 
     expect(verdict.ok).toBe(false);
-    expect(verdict.violations.map((violation) => violation.code)).toEqual(["vocab_not_studied"]);
+    expect(verdict.violations.map((violation) => violation.code)).toEqual([
+      "vocab_not_studied",
+      "text_not_studied",
+    ]);
   });
 
   it("rejects a word content_id that does not exist in the content store", async () => {
     const verdict = await guardian.check(
       {
         contentId: "gen-102",
-        items: [{ kind: "word", contentId: "w-invented", text: "假" }],
+        items: [{ kind: "word", contentId: "w-invented", text: "你好" }],
       },
       guardContext(),
     );

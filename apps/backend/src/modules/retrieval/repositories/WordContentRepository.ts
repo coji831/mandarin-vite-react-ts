@@ -45,6 +45,23 @@ export class WordContentRepository implements RetrievalContentSource {
     }
   }
 
+  /** The words with these ids; an unknown id yields no row. One query, in a stable order (`id` asc). */
+  async findWordsByIds(ids: readonly string[]): Promise<RetrievalWordCandidate[]> {
+    if (ids.length === 0) {
+      return [];
+    }
+    try {
+      const rows = await prisma.word.findMany({
+        where: { id: { in: [...ids] } },
+        select: WORD_CANDIDATE_SELECT,
+        orderBy: { id: "asc" },
+      });
+      return rows.map(toCandidate);
+    } catch (error) {
+      throw new Error("Failed to find words by ids", { cause: error });
+    }
+  }
+
   async findWordsByGlyph(glyph: string): Promise<RetrievalWordCandidate[]> {
     try {
       const rows = await prisma.word.findMany({

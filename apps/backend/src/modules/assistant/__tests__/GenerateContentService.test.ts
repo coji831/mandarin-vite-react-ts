@@ -51,6 +51,12 @@ const REFUSAL_INSTANT = "2026-12-21T15:30:00.000Z";
 
 /** Word rows the fake content store holds; `w-unseen` exists but is not in the studied set. */
 const WORD_IDS: ReadonlySet<string> = new Set(["w-hello", "w-love", "w-unseen"]);
+/** The `simplified` form of each stored word, which sets the characters a studied item text may use. */
+const WORD_SIMPLIFIED: Readonly<Record<string, string>> = {
+  "w-hello": "你好",
+  "w-love": "爱我",
+  "w-unseen": "猫",
+};
 const GRAMMAR_IDS: ReadonlySet<string> = new Set(["gr_0001"]);
 
 /** Ordered record of gateway and quota calls, so a test can assert the charge follows the model call. */
@@ -185,7 +191,13 @@ describe("GenerateContentService (Story 44-03)", () => {
     withClock = (instant: string) =>
       new GenerateContentService({
         studiedSet,
-        words: { findWordById: async (id) => (WORD_IDS.has(id) ? { id } : null) },
+        words: {
+          findWordById: async (id) => (WORD_IDS.has(id) ? { id } : null),
+          findWordsByIds: async (ids) =>
+            ids.flatMap((id) =>
+              id in WORD_SIMPLIFIED ? [{ simplified: WORD_SIMPLIFIED[id] }] : [],
+            ),
+        },
         grammar: {
           findPatternById: async (id) => (GRAMMAR_IDS.has(id) ? { content_id: id } : null),
         },
@@ -350,6 +362,95 @@ describe("GenerateContentService (Story 44-03)", () => {
       expect(error).toBeInstanceOf(ContentRejectedError);
       expect((error as ContentRejectedError).code).toBe("CONTENT_REJECTED");
       expect((error as ContentRejectedError).attempts).toBe(GENERATE_CONTENT_MAX_ATTEMPTS);
+    });
+  });
+
+  describe("studied text, targetCount and focus (Story 46-10)", () => {
+    const OUTSIDE_TEXT_ITEMS: MadeForYouPromptOutput["items"] = [
+      { kind: "word", contentId: "w-hello", text: "你好" },
+      { kind: "word", contentId: "w-love", text: "我爱猫" },
+    ];
+    const TOO_FEW_ITEMS: MadeForYouPromptOutput["items"] = [PASSING_ITEMS[0]];
+    const TOO_MANY_ITEMS: MadeForYouPromptOutput["items"] = [
+      ...PASSING_ITEMS,
+      { kind: "word", contentId: "w-hello", text: "你好" },
+    ];
+    const GRAMMAR_MIX_ITEMS: MadeForYouPromptOutput["items"] = [
+      { kind: "word", contentId: "w-hello", text: "你好" },
+      { kind: "grammar", contentId: "gr_0001", text: "你好" },
+    ];
+
+    it("fails closed with no charge when the text uses characters outside the studied words", async () => {
+      gateway.results.push(okGeneration(OUTSIDE_TEXT_ITEMS), okGeneration(OUTSIDE_TEXT_ITEMS));
+
+      await expect(service.generate(REQUEST, USER_ACTOR)).rejects.toBeInstanceOf(
+        ContentRejectedError,
+      );
+      expect(gateway.requests).toHaveLength(GENERATE_CONTENT_MAX_ATTEMPTS);
+      expect(quota.consumeRequests).toHaveLength(0);
+    });
+
+    it("regenerates once when the text is outside the studied words, then returns the passing set", async () => {
+      gateway.results.push(okGeneration(OUTSIDE_TEXT_ITEMS), okGeneration(PASSING_ITEMS));
+
+      const response = await service.generate(REQUEST, USER_ACTOR);
+
+      expect(response.content.items).toEqual(PASSING_ITEMS);
+      expect(quota.consumeRequests).toHaveLength(1);
+    });
+
+    it("rejects a set with fewer items than targetCount, with no charge", async () => {
+      gateway.results.push(okGeneration(TOO_FEW_ITEMS), okGeneration(TOO_FEW_ITEMS));
+
+      await expect(service.generate(REQUEST, USER_ACTOR)).rejects.toBeInstanceOf(
+        ContentRejectedError,
+      );
+      expect(gateway.requests).toHaveLength(GENERATE_CONTENT_MAX_ATTEMPTS);
+      expect(quota.consumeRequests).toHaveLength(0);
+    });
+
+    it("rejects a set with more items than targetCount, with no charge", async () => {
+      gateway.results.push(okGeneration(TOO_MANY_ITEMS), okGeneration(TOO_MANY_ITEMS));
+
+      await expect(service.generate(REQUEST, USER_ACTOR)).rejects.toBeInstanceOf(
+        ContentRejectedError,
+      );
+      expect(quota.consumeRequests).toHaveLength(0);
+    });
+
+    it("retries a wrong count within the attempt budget and charges once for the matching set", async () => {
+      gateway.results.push(okGeneration(TOO_FEW_ITEMS), okGeneration(PASSING_ITEMS));
+
+      const response = await service.generate(REQUEST, USER_ACTOR);
+
+      expect(response.content.items).toHaveLength(REQUEST.targetCount);
+      expect(log).toEqual(["state", "generate", "generate", "consume"]);
+    });
+
+    it("rejects a grammar item when the focus is vocab, with no charge", async () => {
+      gateway.results.push(okGeneration(GRAMMAR_MIX_ITEMS), okGeneration(GRAMMAR_MIX_ITEMS));
+
+      await expect(
+        service.generate({ ...REQUEST, focus: "vocab" }, USER_ACTOR),
+      ).rejects.toBeInstanceOf(ContentRejectedError);
+      expect(quota.consumeRequests).toHaveLength(0);
+    });
+
+    it("rejects a vocabulary item when the focus is grammar, with no charge", async () => {
+      gateway.results.push(okGeneration(PASSING_ITEMS), okGeneration(PASSING_ITEMS));
+
+      await expect(
+        service.generate({ ...REQUEST, focus: "grammar" }, USER_ACTOR),
+      ).rejects.toBeInstanceOf(ContentRejectedError);
+      expect(quota.consumeRequests).toHaveLength(0);
+    });
+
+    it("allows both kinds when no focus is set", async () => {
+      gateway.results.push(okGeneration(GRAMMAR_MIX_ITEMS));
+
+      const response = await service.generate(REQUEST, USER_ACTOR);
+
+      expect(response.content.items).toEqual(GRAMMAR_MIX_ITEMS);
     });
   });
 

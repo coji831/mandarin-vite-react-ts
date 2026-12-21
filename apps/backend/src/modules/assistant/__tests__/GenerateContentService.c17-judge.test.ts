@@ -35,6 +35,12 @@ const STUDIED_KEYS: ReadonlySet<string> = new Set([
 ]);
 const WORD_IDS: ReadonlySet<string> = new Set(["w-hello", "w-love"]);
 const GRAMMAR_IDS: ReadonlySet<string> = new Set(["gr_0001"]);
+/** The `simplified` form of each stored word, which sets the characters a studied item text may use. */
+const WORD_SIMPLIFIED: Readonly<Record<string, string>> = {
+  "w-hello": "你好",
+  "w-love": "爱我",
+  "w-unseen": "猫",
+};
 const REQUEST: GenerateContentRequest = { kind: "made_for_you", targetCount: 2 };
 const USER_ACTOR: AIUsageContext = { userId: "user-1", guestKey: null, idempotencyKey: "req-1" };
 const RESET_AT = "2026-12-22T00:00:00.000Z";
@@ -150,7 +156,11 @@ describe("GenerateContentService with the C17 judge sample (Story 44-06)", () =>
     });
     return new GenerateContentService({
       studiedSet: new FakeStudiedSet(),
-      words: { findWordById: async (id) => (WORD_IDS.has(id) ? { id } : null) },
+      words: {
+        findWordById: async (id) => (WORD_IDS.has(id) ? { id } : null),
+        findWordsByIds: async (ids) =>
+          ids.flatMap((id) => (id in WORD_SIMPLIFIED ? [{ simplified: WORD_SIMPLIFIED[id] }] : [])),
+      },
       grammar: { findPatternById: async (id) => (GRAMMAR_IDS.has(id) ? { content_id: id } : null) },
       guardian: new ContentGuardian(),
       gateway,
@@ -256,7 +266,11 @@ describe("GenerateContentService with the C17 judge sample (Story 44-06)", () =>
     };
     const service = new GenerateContentService({
       studiedSet: new FakeStudiedSet(),
-      words: { findWordById: async (id) => (WORD_IDS.has(id) ? { id } : null) },
+      words: {
+        findWordById: async (id) => (WORD_IDS.has(id) ? { id } : null),
+        findWordsByIds: async (ids) =>
+          ids.flatMap((id) => (id in WORD_SIMPLIFIED ? [{ simplified: WORD_SIMPLIFIED[id] }] : [])),
+      },
       grammar: { findPatternById: async (id) => (GRAMMAR_IDS.has(id) ? { content_id: id } : null) },
       guardian: new ContentGuardian(),
       gateway,

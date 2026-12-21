@@ -3,7 +3,7 @@
  * @description Content-Guardian rule set for Epic 44 (Story 44-02). Every generated item is checked here before a
  *   learner sees it. The check is a pure rule evaluation with no model call, no quota and no clock: the only I/O is
  *   the two existence checks the caller injects through `GuardianContext`, so no Prisma client is imported here.
- *   `ok` is false only for `vocab_not_studied`, `content_id_missing` and `grammar_constraint`. `unsafe_text_sanitized`
+ *   `ok` is false only for `vocab_not_studied`, `text_not_studied`, `content_id_missing` and `grammar_constraint`. `unsafe_text_sanitized`
  *   is recorded and never rejects. `sanitized: true` is set only by `ContentGuardian.check`.
  */
 
@@ -18,12 +18,30 @@ const WORD_KEY_PREFIX = "word:";
 
 /** The violation codes the Guardian can record. */
 export type GuardianViolationCode =
-  "vocab_not_studied" | "content_id_missing" | "grammar_constraint" | "unsafe_text_sanitized";
+  | "vocab_not_studied"
+  | "text_not_studied"
+  | "content_id_missing"
+  | "grammar_constraint"
+  | "unsafe_text_sanitized";
 
 /** Violation codes that reject a candidate (`ok` is false). `unsafe_text_sanitized` is not in this set. */
 const BLOCKING_VIOLATION_CODES: ReadonlySet<GuardianViolationCode> = new Set<GuardianViolationCode>(
-  ["vocab_not_studied", "content_id_missing", "grammar_constraint"],
+  ["vocab_not_studied", "text_not_studied", "content_id_missing", "grammar_constraint"],
 );
+
+/** A Han (CJK ideograph) character. Latin letters, digits, punctuation and whitespace are not vocabulary. */
+const HAN_CHARACTER = /\p{Script=Han}/u;
+
+/** The distinct Han characters of a text, in order of first appearance. */
+export function hanCharactersOf(text: string): string[] {
+  const seen = new Set<string>();
+  for (const character of text) {
+    if (HAN_CHARACTER.test(character)) {
+      seen.add(character);
+    }
+  }
+  return [...seen];
+}
 
 /** One recorded violation. `contentId` names the item that caused it when the violation is per item. */
 export interface GuardianViolation {
@@ -49,6 +67,11 @@ export interface GrammarConstraint {
  */
 export interface GuardianContext {
   studiedWordIds: ReadonlySet<string>;
+  /**
+   * Every Han character that appears in the `simplified` form of a studied word. An item's text may use only these
+   * characters. Resolved on demand and at most once per context, so a candidate with no Han text costs no read.
+   */
+  studiedGlyphs(): Promise<ReadonlySet<string>>;
   wordExists(contentId: string): Promise<boolean>;
   grammarPatternExists(contentId: string): Promise<boolean>;
   grammarConstraints: readonly GrammarConstraint[];
@@ -116,7 +139,11 @@ export function wordIdsFromStudiedKeys(studiedKeys: ReadonlySet<string>): Readon
 /** Inputs to `createGuardianContext`. The retrieval repositories satisfy the source shapes structurally. */
 export interface GuardianContextInput {
   studiedKeys: ReadonlySet<string>;
-  words: { findWordById(id: string): Promise<unknown> };
+  words: {
+    findWordById(id: string): Promise<unknown>;
+    /** The `simplified` form of each requested word that exists; an unknown id contributes no row. */
+    findWordsByIds(ids: readonly string[]): Promise<Array<{ simplified: string | null }>>;
+  };
   grammar: { findPatternById(contentId: string): Promise<unknown> };
   grammarConstraints?: readonly GrammarConstraint[];
 }
@@ -126,8 +153,22 @@ export interface GuardianContextInput {
  * `undefined` means the id does not exist. The grammar constraint list defaults to the explicit v1 empty list.
  */
 export function createGuardianContext(input: GuardianContextInput): GuardianContext {
+  const studiedWordIds = wordIdsFromStudiedKeys(input.studiedKeys);
+  let glyphs: Promise<ReadonlySet<string>> | null = null;
   return {
-    studiedWordIds: wordIdsFromStudiedKeys(input.studiedKeys),
+    studiedWordIds,
+    studiedGlyphs: () => {
+      glyphs ??= input.words.findWordsByIds([...studiedWordIds]).then((rows) => {
+        const studied = new Set<string>();
+        for (const row of rows) {
+          for (const character of hanCharactersOf(row.simplified ?? "")) {
+            studied.add(character);
+          }
+        }
+        return studied;
+      });
+      return glyphs;
+    },
     wordExists: async (contentId) => {
       const row = await input.words.findWordById(contentId);
       return row !== null && row !== undefined;
@@ -157,6 +198,7 @@ export class ContentGuardian {
       violations.push(...(await this.checkItem(item, ctx)));
 
       const cleanedText = sanitizeText(item.text);
+      violations.push(...(await this.checkText(item, cleanedText, ctx)));
       if (cleanedText !== item.text) {
         violations.push({
           code: "unsafe_text_sanitized",
@@ -173,6 +215,33 @@ export class ContentGuardian {
       violations,
       sanitized: { contentId: candidate.contentId, items, sanitized: true },
     };
+  }
+
+  /**
+   * The item text may use only Han characters found in a studied word. The check reads the sanitized text, so markup
+   * and zero-width characters cannot hide or fake a character. Text with no Han character is not checked.
+   */
+  private async checkText(
+    item: GeneratedItem,
+    cleanedText: string,
+    ctx: GuardianContext,
+  ): Promise<GuardianViolation[]> {
+    const characters = hanCharactersOf(cleanedText);
+    if (characters.length === 0) {
+      return [];
+    }
+    const studied = await ctx.studiedGlyphs();
+    const outside = characters.filter((character) => !studied.has(character));
+    if (outside.length === 0) {
+      return [];
+    }
+    return [
+      {
+        code: "text_not_studied",
+        contentId: item.contentId,
+        message: `Item text for ${item.contentId} uses characters outside the studied set: ${outside.join("")}`,
+      },
+    ];
   }
 
   /** The rejection rules for one item. An empty `contentId` is a missing id and is never sent to the store. */

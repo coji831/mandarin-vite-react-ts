@@ -13,6 +13,7 @@
  *     5. `IAIQuota.consume` only after a Guardian-passed body. No idempotency key is sent in v1 (D7).
  *     6. C17 judge sample (Story 44-06): `judge.submit` after the charge. Non-blocking, never throws, and never
  *        touches the learner quota; the judge runs after the response is returned.
+ *      A Guardian-passed set must also match `targetCount` (exact) and `focus`; a mismatch is handled as a rejection.
  *   The Guardian and quota are the only gates between the model and the learner; the prompt is advisory.
  */
 
@@ -81,6 +82,26 @@ function ownerFromActor(actor: AIUsageContext): ConversationOwner {
   throw new Error("Failed to generate content: no learner or guest identity on the request");
 }
 
+/**
+ * Why a Guardian-passed set does not match the request, or null when it does. `targetCount` is exact (the prompt asks
+ * for exactly that many) and `focus` narrows every item to one kind; an omitted focus allows both kinds.
+ */
+function requestMismatch(
+  request: GenerateContentRequest,
+  content: GeneratedContent,
+): "target_count" | "focus" | null {
+  if (content.items.length !== request.targetCount) {
+    return "target_count";
+  }
+  if (request.focus !== undefined) {
+    const kind = request.focus === "vocab" ? "word" : "grammar";
+    if (content.items.some((item) => item.kind !== kind)) {
+      return "focus";
+    }
+  }
+  return null;
+}
+
 export class GenerateContentService {
   private readonly newContentId: () => string;
   private readonly clock: () => Date;
@@ -142,7 +163,7 @@ export class GenerateContentService {
   }
 
   /**
-   * One generation, plus one regeneration when the Guardian rejects the first candidate. Returns the sanitized set
+   * One generation, plus one regeneration when the Guardian rejects the first candidate or the set misses the request. Returns the sanitized set
    * only when `ok` is true; a gateway failure throws `ContentGenerationError`.
    */
   private async generateAccepted(
@@ -176,7 +197,12 @@ export class GenerateContentService {
         guardianContext,
       );
       if (verdict.ok) {
-        return verdict.sanitized;
+        const mismatch = requestMismatch(request, verdict.sanitized);
+        if (mismatch === null) {
+          return verdict.sanitized;
+        }
+        logger.info("Made-for-you candidate does not match the request", { attempt, mismatch });
+        continue;
       }
       logger.info("Made-for-you candidate rejected by content guardian", {
         attempt,
