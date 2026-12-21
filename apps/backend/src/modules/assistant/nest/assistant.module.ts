@@ -52,6 +52,12 @@ import {
 } from "../services/AssistantFeedbackService.js";
 import type { ExplainOutcomeRecorder } from "../types/explain.js";
 import type { AssistantFeedbackStore } from "../types/feedback.js";
+import { StudiedSetLoader } from "../services/StudiedSetLoader.js";
+import { ContentGuardian } from "../types/guardian.js";
+import {
+  GenerateContentService,
+  createGenerateContentService,
+} from "../services/GenerateContentService.js";
 
 @Module({
   imports: [GuardsModule, AiModule, ActivityModule],
@@ -144,7 +150,32 @@ import type { AssistantFeedbackStore } from "../types/feedback.js";
       useFactory: (store: AssistantFeedbackStore) => createAssistantFeedbackService(store),
       inject: [AssistantFeedbackRepository],
     },
+    {
+      provide: StudiedSetLoader,
+      useFactory: (rows: LearnerContextRepository) => new StudiedSetLoader(rows),
+      inject: [LearnerContextRepository],
+    },
+    { provide: ContentGuardian, useFactory: () => new ContentGuardian() },
+    {
+      provide: GenerateContentService,
+      useFactory: (
+        studiedSet: StudiedSetLoader,
+        words: WordContentRepository,
+        grammar: GrammarContentRepository,
+        guardian: ContentGuardian,
+        gateway: IAIGateway,
+        quota: IAIQuota,
+      ) => createGenerateContentService({ studiedSet, words, grammar, guardian, gateway, quota }),
+      inject: [
+        StudiedSetLoader,
+        WordContentRepository,
+        GrammarContentRepository,
+        ContentGuardian,
+        AI_GATEWAY,
+        AI_QUOTA,
+      ],
+    },
   ],
-  exports: [ExplainService, AssistantFeedbackService],
+  exports: [ExplainService, AssistantFeedbackService, GenerateContentService],
 })
 export class AssistantModule {}

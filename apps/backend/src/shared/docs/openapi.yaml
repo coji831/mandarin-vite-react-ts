@@ -6,8 +6,8 @@ info:
     Production backend API for Mandarin vocabulary learning and AI-powered
     conversation generation. All endpoints are versioned under /api/v1.
 
-    This reference documents the full NestJS 11 route surface: 76 route paths
-    across the 23 backend modules (activity, ai, audio, auth, characters,
+    This reference documents the full NestJS 11 route surface: 77 route paths
+    across the 24 backend modules (activity, ai, assistant, audio, auth, characters,
     chengyu, foundations, goal-router, grammar, health, mnemonics,
     observability, phonetic-clusters, progression, quiz, radicals, readers,
     review, speaking-guardrail, speech-scoring, study, tone-gate, words — pinyin lives under
@@ -283,6 +283,102 @@ components:
         - gateCriteria
         - createdAt
         - updatedAt
+
+    GenerateContentRequest:
+      type: object
+      description: |
+        Made-for-You build request. `kind` is closed to `made_for_you` in v1.
+        Unknown fields are rejected. `targetCount` is an integer from 1 to 10.
+      additionalProperties: false
+      required:
+        - kind
+        - targetCount
+      properties:
+        kind:
+          type: string
+          enum:
+            - made_for_you
+        targetCount:
+          type: integer
+          minimum: 1
+          maximum: 10
+        focus:
+          type: string
+          enum:
+            - vocab
+            - grammar
+          description: Optional focus. Omitted means a mix of vocabulary and grammar.
+
+    GeneratedItem:
+      type: object
+      description: One generated item. `contentId` is the `Word.id` for `word` and the `GrammarPattern.content_id` for `grammar`.
+      required:
+        - kind
+        - contentId
+        - text
+      properties:
+        kind:
+          type: string
+          enum:
+            - word
+            - grammar
+        contentId:
+          type: string
+        text:
+          type: string
+
+    GeneratedContent:
+      type: object
+      description: A generated set the Content-Guardian has sanitized. `sanitized` is set only by the Guardian and is always true in a response.
+      required:
+        - contentId
+        - items
+        - sanitized
+      properties:
+        contentId:
+          type: string
+          description: Server-assigned id of this generated set
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/GeneratedItem"
+        sanitized:
+          type: boolean
+          enum:
+            - true
+
+    GenerateContentResponse:
+      type: object
+      description: Data of a successful build. `quotaRemaining` and `resetAt` come from the quota decision charged after the Guardian passed.
+      required:
+        - content
+        - quotaRemaining
+        - resetAt
+      properties:
+        content:
+          $ref: "#/components/schemas/GeneratedContent"
+        quotaRemaining:
+          type: integer
+          nullable: true
+          description: Calls left for the feature after this charge; null when the limit is a token budget
+        resetAt:
+          type: string
+          format: date-time
+          description: The next UTC-midnight rollover
+
+    GenerateContentEnvelope:
+      type: object
+      description: Success envelope for `POST /v1/assistant/generate/content`.
+      required:
+        - success
+        - data
+      properties:
+        success:
+          type: boolean
+          enum:
+            - true
+        data:
+          $ref: "#/components/schemas/GenerateContentResponse"
 
     GoalRouterDecisionRequest:
       type: object
@@ -5213,6 +5309,77 @@ paths:
                 $ref: "#/components/schemas/ErrorEnvelope"
         "500":
           description: The target could not be stored (UPDATE_FAILED)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  # ══════════════════════════════════════════════════════════════════
+  # Assistant
+  # ══════════════════════════════════════════════════════════════════
+  /v1/assistant/generate/content:
+    post:
+      summary: Build a Made-for-You lesson from studied items (Guardian-checked)
+      tags:
+        - Assistant
+      description: |
+        Builds a Made-for-You lesson of `targetCount` items (1 to 10) from the
+        learner's studied vocabulary (`getStudiedSet`, Epic 44 Story 44-01). The
+        builder calls the production AI gateway (`AI_GATEWAY`, task
+        `made_for_you`), then the Content-Guardian checks every item: an id that
+        names no content row, a vocabulary id outside the studied set, or a
+        forbidden grammar pattern rejects the candidate. One regeneration is
+        attempted; a second rejection returns `CONTENT_REJECTED`. Quota
+        (`IAIQuota`, feature `made_for_you`) is checked before the model call and
+        charged once, only after a Guardian-passed body. Refusals never charge.
+        No idempotency key is sent in v1 (Epic 44 D7). Guests may call the route
+        (`OptionalAuthGuard`); a guest has no study rows, so the studied set is
+        empty and the route returns `STUDIED_SET_EMPTY` for a guest.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GenerateContentRequest"
+      responses:
+        "200":
+          description: Guardian-passed lesson; quota charged once
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GenerateContentEnvelope"
+        "400":
+          description: Invalid body (VALIDATION_ERROR), before any model call or charge
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "409":
+          description: The studied set holds no vocabulary (STUDIED_SET_EMPTY); no model call, no charge
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "422":
+          description: Two Guardian rejections in a row (CONTENT_REJECTED); no charge
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "429":
+          description: Made-for-you quota has no headroom (QUOTA_EXHAUSTED); the body's reason names the bucket; no charge
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "500":
+          description: Unexpected failure (INTERNAL_ERROR); no charge
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "503":
+          description: The generation gateway returned no usable body (SERVICE_UNAVAILABLE); no charge
           content:
             application/json:
               schema:

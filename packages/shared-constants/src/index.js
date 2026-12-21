@@ -91,6 +91,7 @@ export const ROUTE_PATTERNS = {
   chengyuIdiomById: (id) => `/v1/chengyu/idioms/${id}`,
   assistantExplain: "/v1/assistant/explain",
   assistantFeedback: "/v1/assistant/feedback",
+  assistantGenerateContent: "/v1/assistant/generate/content",
   assistantTurns: "/v1/assistant/turns",
   assistantTurnEvents: (turnId) => `/v1/assistant/turns/${turnId}/events`,
 };

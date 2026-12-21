@@ -90,6 +90,7 @@ export declare const ROUTE_PATTERNS: {
   readonly chengyuIdiomById: (id: string) => string;
   readonly assistantExplain: string;
   readonly assistantFeedback: string;
+  readonly assistantGenerateContent: string;
   readonly assistantTurns: string;
   readonly assistantTurnEvents: (turnId: string) => string;
 };

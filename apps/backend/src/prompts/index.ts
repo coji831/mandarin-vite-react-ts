@@ -30,16 +30,23 @@ import {
 } from "./passage-generation/v1.js";
 
 import { explainV1, type ExplainPromptInput, type ExplainPromptOutput } from "./explain/v1.js";
+import {
+  madeForYouV1,
+  type MadeForYouPromptInput,
+  type MadeForYouPromptOutput,
+} from "./made-for-you/v1.js";
 
 export { definePrompt };
 export type { PromptDefinition, PromptDefaults, ResolvedPrompt };
 export type { ExplainPromptInput, ExplainPromptOutput } from "./explain/v1.js";
+export type { MadeForYouPromptInput, MadeForYouPromptOutput } from "./made-for-you/v1.js";
 
 export interface PromptMap {
   mnemonic_story: PromptDefinition<MnemonicStoryInput, MnemonicStoryOutput>;
   quiz_feedback: PromptDefinition<QuizFeedbackInput, QuizFeedbackOutput>;
   passage_generation: PromptDefinition<PassageGenerationInput, PassageGenerationOutput>;
   explain: PromptDefinition<ExplainPromptInput, ExplainPromptOutput>;
+  made_for_you: PromptDefinition<MadeForYouPromptInput, MadeForYouPromptOutput>;
 }
 
 export type PromptKey = keyof PromptMap;
@@ -58,6 +65,7 @@ export const PROMPTS: PromptMap = {
   quiz_feedback: quizFeedbackV1,
   passage_generation: passageGenerationV1,
   explain: explainV1,
+  made_for_you: madeForYouV1,
 };
 
 function resolveOne<I, O>(definition: PromptDefinition<I, O>, input: I): ResolvedPrompt<O> {

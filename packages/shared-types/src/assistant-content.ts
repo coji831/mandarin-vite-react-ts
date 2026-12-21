@@ -25,3 +25,32 @@ export interface GeneratedContentCandidate {
 export interface GeneratedContent extends GeneratedContentCandidate {
   sanitized: boolean;
 }
+
+/** The content kinds the generate route builds (Epic 44 D10; `made_for_you` is the only v1 kind). */
+export type GenerateContentKind = "made_for_you";
+
+/** The optional focus a learner picks for a Made-for-You lesson. Omitted means both kinds. */
+export type GenerateContentFocus = "vocab" | "grammar";
+
+/** Request body for `POST /v1/assistant/generate/content`. `targetCount` is an integer from 1 to 10. */
+export interface GenerateContentRequest {
+  kind: GenerateContentKind;
+  targetCount: number;
+  focus?: GenerateContentFocus;
+}
+
+/**
+ * Data of a successful generate call. `quotaRemaining` and `resetAt` come from the `IAIQuota.consume` decision made
+ * after the Guardian passed; `quotaRemaining` is null when the feature's limit is a token budget with no call count.
+ */
+export interface GenerateContentResponse {
+  content: GeneratedContent;
+  quotaRemaining: number | null;
+  resetAt: string;
+}
+
+/** Wire envelope for a successful generate call (`{ success, data }`, `docs/guides/conventions/backend.md`). */
+export interface GenerateContentEnvelope {
+  success: true;
+  data: GenerateContentResponse;
+}

@@ -1,0 +1,179 @@
+/**
+ * @file apps/backend/src/modules/assistant/services/GenerateContentService.ts
+ * @description Made-for-You builder (Epic 44 / Story 44-03). Builds a lesson from the learner's studied items, checked by
+ *   the Content-Guardian, and charges `IAIQuota` (feature `made_for_you`) only after a Guardian-passed body.
+ *
+ *   Order of work, cheapest refusal first:
+ *     1. Studied set (`StudiedSetLoader`): empty vocabulary is a cold start, refused with no model call and no charge.
+ *        A guest owner has no study rows, so a guest is refused here too (44-01 loader contract).
+ *     2. Quota pre-check (`IAIQuota.state` + `hasQuotaHeadroom`): no headroom means refused with no model call.
+ *     3. Generation through `AI_GATEWAY` (task `made_for_you`). A gateway failure throws and charges nothing.
+ *     4. Guardian (`ContentGuardian.check`) with the real context. A rejection gets one regeneration; a second
+ *        rejection throws `ContentRejectedError` and charges nothing.
+ *     5. `IAIQuota.consume` only after a Guardian-passed body. No idempotency key is sent in v1 (D7).
+ *   The Guardian and quota are the only gates between the model and the learner; the prompt is advisory.
+ */
+
+import { randomUUID } from "node:crypto";
+import type {
+  AIQuotaState,
+  GeneratedContent,
+  GenerateContentRequest,
+  GenerateContentResponse,
+  IAIQuota,
+} from "@mandarin/shared-types";
+import { createLogger } from "../../../shared/utils/logger.js";
+import { currentRequestId } from "../../../shared/observability/request-context.js";
+import { resolvePrompt, type AIUsageContext, type IAIGateway } from "../../ai/index.js";
+import type { MadeForYouPromptOutput } from "../../../prompts/index.js";
+import {
+  ContentGuardian,
+  createGuardianContext,
+  wordIdsFromStudiedKeys,
+  type GuardianContextInput,
+} from "../types/guardian.js";
+import {
+  ContentGenerationError,
+  ContentQuotaExhaustedError,
+  ContentRejectedError,
+  ContentStudiedSetEmptyError,
+  GENERATE_CONTENT_MAX_ATTEMPTS,
+} from "../types/generate-content.js";
+import type { ConversationOwner } from "../types/conversation-memory.js";
+import type { StudiedSetLoader } from "./StudiedSetLoader.js";
+import { hasQuotaHeadroom } from "./ExplainService.js";
+
+const logger = createLogger("GenerateContentService");
+
+/** The AI feature the Made-for-You quota is charged to (Epic 44 D7). */
+const MADE_FOR_YOU_FEATURE = "made_for_you" as const;
+
+export interface GenerateContentServiceDeps {
+  studiedSet: Pick<StudiedSetLoader, "load">;
+  words: GuardianContextInput["words"];
+  grammar: GuardianContextInput["grammar"];
+  guardian: ContentGuardian;
+  gateway: IAIGateway;
+  quota: IAIQuota;
+  /** Mints the `GeneratedContent.contentId` of each candidate set. Injected so tests fix the id. */
+  newContentId?: () => string;
+}
+
+/** The learner identity for the studied set, or the usage identity for quota. Never a raw device id. */
+function ownerFromActor(actor: AIUsageContext): ConversationOwner {
+  if (typeof actor.userId === "string" && actor.userId !== "") {
+    return { userId: actor.userId };
+  }
+  if (typeof actor.guestKey === "string" && actor.guestKey !== "") {
+    return { guestKey: actor.guestKey };
+  }
+  throw new Error("Failed to generate content: no learner or guest identity on the request");
+}
+
+export class GenerateContentService {
+  private readonly newContentId: () => string;
+
+  constructor(private readonly deps: GenerateContentServiceDeps) {
+    this.newContentId = deps.newContentId ?? randomUUID;
+  }
+
+  /**
+   * Builds one Made-for-You lesson. Throws a typed refusal (`ContentStudiedSetEmptyError`,
+   * `ContentQuotaExhaustedError`, `ContentRejectedError`, `ContentGenerationError`) for every failure path; a refusal
+   * charges nothing.
+   */
+  async generate(
+    request: GenerateContentRequest,
+    actor: AIUsageContext,
+  ): Promise<GenerateContentResponse> {
+    const owner = ownerFromActor(actor);
+    const studiedKeys = await this.deps.studiedSet.load(owner);
+    const allowedWordIds = [...wordIdsFromStudiedKeys(studiedKeys)].sort();
+    if (allowedWordIds.length === 0) {
+      throw new ContentStudiedSetEmptyError();
+    }
+
+    const quotaScope = {
+      feature: MADE_FOR_YOU_FEATURE,
+      userId: actor.userId ?? null,
+      guestKey: actor.guestKey ?? null,
+    };
+    const headroomState: AIQuotaState = await this.deps.quota.state(quotaScope);
+    if (!hasQuotaHeadroom(headroomState)) {
+      throw new ContentQuotaExhaustedError("headroom");
+    }
+
+    const guardianContext = createGuardianContext({
+      studiedKeys,
+      words: this.deps.words,
+      grammar: this.deps.grammar,
+    });
+    const content = await this.generateAccepted(request, allowedWordIds, guardianContext, actor);
+
+    const decision = await this.deps.quota.consume(quotaScope);
+    if (!decision.allowed) {
+      throw new ContentQuotaExhaustedError(decision.reason);
+    }
+
+    logger.info("Generated made-for-you content", {
+      targetCount: request.targetCount,
+      itemCount: content.items.length,
+    });
+    return {
+      content,
+      quotaRemaining: decision.remaining,
+      resetAt: decision.resetAt,
+    };
+  }
+
+  /**
+   * One generation, plus one regeneration when the Guardian rejects the first candidate. Returns the sanitized set
+   * only when `ok` is true; a gateway failure throws `ContentGenerationError`.
+   */
+  private async generateAccepted(
+    request: GenerateContentRequest,
+    allowedWordIds: readonly string[],
+    guardianContext: ReturnType<typeof createGuardianContext>,
+    actor: AIUsageContext,
+  ): Promise<GeneratedContent> {
+    for (let attempt = 1; attempt <= GENERATE_CONTENT_MAX_ATTEMPTS; attempt += 1) {
+      const prompt = resolvePrompt("made_for_you", {
+        targetCount: request.targetCount,
+        focus: request.focus ?? null,
+        allowedWordIds,
+      });
+      const result = await this.deps.gateway.generate<MadeForYouPromptOutput>({
+        task: "made_for_you",
+        prompt,
+        context: {
+          surface: MADE_FOR_YOU_FEATURE,
+          userId: actor.userId ?? null,
+          guestKey: actor.guestKey ?? null,
+          requestId: currentRequestId() ?? null,
+        },
+      });
+      if (!result.ok || result.data === null) {
+        throw new ContentGenerationError(`gateway ${result.errorCode ?? "failed"}`);
+      }
+
+      const verdict = await this.deps.guardian.check(
+        { contentId: this.newContentId(), items: result.data.items },
+        guardianContext,
+      );
+      if (verdict.ok) {
+        return verdict.sanitized;
+      }
+      logger.info("Made-for-you candidate rejected by content guardian", {
+        attempt,
+        violationCodes: verdict.violations.map((violation) => violation.code),
+      });
+    }
+    throw new ContentRejectedError(GENERATE_CONTENT_MAX_ATTEMPTS);
+  }
+}
+
+export function createGenerateContentService(
+  deps: GenerateContentServiceDeps,
+): GenerateContentService {
+  return new GenerateContentService(deps);
+}
