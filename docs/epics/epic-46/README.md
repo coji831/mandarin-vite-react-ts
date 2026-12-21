@@ -19,7 +19,7 @@ Ship HSK exam-prep on HSK levels (mock exams by exam part, score prediction, thi
 
 **In:**
 
-- Exam-prep scope of the binding text (AC1 to AC4). Its stories are planned when the exam-prep build starts; this pack lists the re-homed stories (46-1 to 46-3) only.
+- Exam-prep scope of the binding text (AC1 to AC4): stories 46-4 to 46-8, with the Epic 44 gate 12 fixes 46-9 and 46-10 (see Carried from Epic 44 gate 12).
 - Re-homed from Epic 44, 2026-12-22: nudge opt-in store and learner timezone (46-1), the Settings "Practice nudges" control (46-2), the Made-for-You "Start lesson" destination (46-3).
 
 **Out:**
@@ -44,19 +44,39 @@ Ship HSK exam-prep on HSK levels (mock exams by exam part, score prediction, thi
 
 ## Stories
 
-| #    | Story                                              | Status  | Commit |
-| ---- | -------------------------------------------------- | ------- | ------ |
-| 46-1 | Nudge preference store, timezone and route (BE)    | planned | —      |
-| 46-2 | Settings "Practice nudges" Switch (FE; needs 46-1) | planned | —      |
-| 46-3 | Made-for-You "Start lesson" in-page stepper (FE)   | planned | —      |
+| #     | Story                                                 | Status  | Commit |
+| ----- | ----------------------------------------------------- | ------- | ------ |
+| 46-1  | Nudge preference store, timezone and route (BE)       | planned | —      |
+| 46-2  | Settings "Practice nudges" Switch (FE; needs 46-1)    | planned | —      |
+| 46-3  | Made-for-You "Start lesson" in-page stepper (FE)      | planned | —      |
+| 46-4  | Mock exams by part, deterministic scoring (BE)        | planned | —      |
+| 46-5  | Persisted scores for users, session-local guests (BE) | planned | —      |
+| 46-6  | Score prediction per part (BE)                        | planned | —      |
+| 46-7  | Exam-prep UI: picker, timed mock, results (FE)        | planned | —      |
+| 46-8  | LLM summary under IAIQuota, Guardian-validated (BE)   | planned | —      |
+| 46-9  | Fix: assistant imports study via the barrel (BE)      | planned | —      |
+| 46-10 | Fix: Guardian studied-set, targetCount, focus (BE)    | planned | —      |
 
 ## Acceptance criteria
 
-AC1 to AC4 are the binding exam-prep criteria (stories planned later). AC5 to AC7 are the re-homed scope.
+AC1 to AC4 are the binding exam-prep criteria. AC5 to AC7 are the re-homed scope.
+
+- [ ] 1. Data: HSK-prep consumes the rebased 2025 syllabus via `syllabusPreference`, no stale labels. Verify: 46-4 fixture test.
+- [ ] 2. BE: mock exams by part, deterministic scoring, persisted for users, session-local for guests, score prediction. Verify: 46-4, 46-5, 46-6 tests.
+- [ ] 3. FE: part picker, timed mock, results plus prediction; story and e2e. Verify: 46-7.
+- [ ] 4. BE: thin LLM summary under `IAIQuota`, Guardian-validated, guests deterministic. Verify: 46-8 (after 46-9, 46-10).
 
 - [ ] 5. BE: `NudgePreference` store plus `GET`/`PUT /v1/assistant/nudge-preference` replace the fail-closed sources, so Epic 44 AC5 is live. Verify: 46-1 integration and OpenAPI contract tests.
 - [ ] 6. FE: Settings shows a "Practice nudges" Switch, default off, that saves the opt-in with the browser timezone (Epic 44 AC4). Verify: 46-2 component tests and story.
 - [ ] 7. FE: "Start lesson" opens an in-page stepper (Back, Next, Done), session-local, with no new route and no new event. Verify: 46-3 component tests and story.
+
+## Carried from Epic 44 gate 12
+
+| Severity | Finding                                                                                                                     | Where                                                            | Story         |
+| -------- | --------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | ------------- |
+| MEDIUM   | Deep import of `StudyQueueRepository` instead of the study module barrel                                                    | `apps/backend/src/modules/assistant/nest/assistant.module.ts:38` | 46-9          |
+| MEDIUM   | Guardian does not check item text vocab against the studied set; nothing enforces `targetCount` or `focus` after generation | `GenerateContentService.ts:174-177`, `types/guardian.ts:179-234` | 46-10         |
+| LOW      | Quota check and charge are separate around the model call                                                                   | `GenerateContentService.ts:114-126`                              | noted in 46-8 |
 
 ## Deferrals
 
@@ -71,7 +91,7 @@ AC1 to AC4 are the binding exam-prep criteria (stories planned later). AC5 to AC
 
 ## Design note (UI epics only)
 
-Components resolve to `@coji831/spine-react` exports (`Switch`, `Button`, `Alert`, `Spinner`) imported at the call site, and tokens only.
+Exam-prep surfaces (46-7) follow A37: part picker `list`, timed mock `detail` (timer in top bar), results `reports`; the component set and state list are finalised in the 46-7 build brief before code. Components resolve to `@coji831/spine-react` exports (`Switch`, `Button`, `Alert`, `Spinner`) imported at the call site, and tokens only.
 
 - **Settings "Practice nudges"** (46-2, in `SettingsPage`): explicit `Switch`, default off. States: default, focus-visible, disabled (offline, with Alert tone `warn`), loading ("Saving...", Switch disabled), error (toggle reverts, inline text message). Guest: hidden. Quiet hours as text: "Quiet hours 21:00 to 08:00, your time".
 - **Start lesson stepper** (46-3, inside `MadeForYouPanel`): one step per lesson item; Back (ghost, disabled on the first step), Next (secondary), Done (the single primary Button, last step only). States: default, focus-visible, disabled; focus moves to the step heading on change. Empty (no items): no stepper.
