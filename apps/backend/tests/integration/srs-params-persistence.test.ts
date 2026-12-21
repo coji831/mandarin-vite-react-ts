@@ -65,6 +65,18 @@ if (testPrisma && !available) {
 const SEED_CARD_COUNT = 100;
 const SEED_REVIEWS_PER_CARD = 4;
 
+/**
+ * ActivityEvent is range-partitioned monthly on "createdAt" and has no DEFAULT partition. The
+ * migrations create only `ActivityEvent_2026_12` (2026-12-01 inclusive to 2027-01-01 exclusive) and
+ * `ActivityEvent_2027_01` (2027-01-01 inclusive to 2027-02-01 exclusive). Every seeded createdAt
+ * must fall in [PARTITION_FLOOR_MS, PARTITION_CEILING_MS).
+ */
+const PARTITION_FLOOR_MS = Date.UTC(2026, 11, 1);
+const PARTITION_CEILING_MS = Date.UTC(2027, 1, 1);
+const DAY_MS = 86_400_000;
+/** Review spacing in days within one card; scaled down when the partition window is shorter. */
+const REVIEW_OFFSETS_DAYS = [0, 2, 7, 21];
+
 describe.skipIf(!available)("Epic 45 SRS params persistence round trip (real DB)", () => {
   const db = testPrisma as NonNullable<typeof testPrisma>;
   const runId = randomUUID();
@@ -133,14 +145,30 @@ describe.skipIf(!available)("Epic 45 SRS params persistence round trip (real DB)
 
   describe("AC5: fit round trip", () => {
     it("seeds valid review_rating events, fits with the real optimizer, and persists source fitted", async () => {
-      // Seed SEED_CARD_COUNT cards x SEED_REVIEWS_PER_CARD reviews = 400 events, all inside the
-      // default 12-24 month harvest window. Each card's reviews are spaced in days so the
-      // optimizer sees realistic intervals; the ratings are a deterministic mix of again/good/easy.
+      // Seed SEED_CARD_COUNT cards x SEED_REVIEWS_PER_CARD reviews = 400 events, every createdAt
+      // inside the migrated ActivityEvent partitions (see PARTITION_FLOOR_MS / PARTITION_CEILING_MS).
+      // The window runs from the partition floor to the earlier of now and the partition ceiling.
+      // Trade-off: until more partitions exist, the window is only as long as the days since
+      // 2026-12-01, so the review spacing is scaled down to fit and cards start at closer dates. The
+      // fit still sees 400 real events, with less spread than the earlier 300-day seed.
+      const windowEnd = Math.min(now.getTime(), PARTITION_CEILING_MS - 1000);
+      const windowDays = Math.floor((windowEnd - PARTITION_FLOOR_MS) / DAY_MS);
+      expect(
+        windowDays,
+        "Failed to seed fit events: no migrated ActivityEvent partition covers the current date",
+      ).toBeGreaterThanOrEqual(1);
+      const scale = Math.min(1, windowDays / REVIEW_OFFSETS_DAYS[REVIEW_OFFSETS_DAYS.length - 1]);
+      const offsetsDays = REVIEW_OFFSETS_DAYS.map((days) => Math.floor(days * scale));
+      const maxOffset = offsetsDays[offsetsDays.length - 1];
+      const startSlots = windowDays - maxOffset + 1;
+
+      // Each card's reviews are spaced in days so the optimizer sees realistic intervals; the
+      // ratings are a deterministic mix of again/good/easy.
       const ratings = ["good", "good", "easy", "good"] as const;
       const rows: { type: string; userId: string; payload: object; createdAt: Date }[] = [];
-      const offsetsDays = [0, 2, 7, 21];
       for (let card = 0; card < SEED_CARD_COUNT; card += 1) {
-        const startDaysAgo = 300 - (card % 200);
+        // daysBack counts backwards from windowEnd; 0 <= daysBack - offset and daysBack <= windowDays.
+        const startDaysBack = maxOffset + (card % startSlots);
         for (let review = 0; review < SEED_REVIEWS_PER_CARD; review += 1) {
           const rating = card % 5 === 0 && review === 1 ? "again" : ratings[review];
           const payload = {
@@ -151,9 +179,9 @@ describe.skipIf(!available)("Epic 45 SRS params persistence round trip (real DB)
           // Guard: the seed must match the schema the activity write path enforces.
           const parsed = parseActivityEvent({ type: REVIEW_RATING_EVENT, payload });
           expect(parsed.success).toBe(true);
-          const createdAt = new Date(
-            now.getTime() - (startDaysAgo - offsetsDays[review]) * 86_400_000,
-          );
+          const createdAt = new Date(windowEnd - (startDaysBack - offsetsDays[review]) * DAY_MS);
+          expect(createdAt.getTime()).toBeGreaterThanOrEqual(PARTITION_FLOOR_MS);
+          expect(createdAt.getTime()).toBeLessThan(PARTITION_CEILING_MS);
           rows.push({ type: REVIEW_RATING_EVENT, userId: fitUserId, payload, createdAt });
         }
       }
