@@ -180,7 +180,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | Purpose | Status | Link |
 | --- | --- | --- |
 | Shared-component registry — the machine-checked catalog | green | [.github/component-registry.json](../.github/component-registry.json) |
-| Page route→archetype→story consistency ledger — 26/26 conform · 0/26 diverges (2 doc-only) | diverges | [.github/page-inventory.json](../.github/page-inventory.json) |
+| Page route→archetype→story consistency ledger — 29/29 conform · 0/29 diverges (2 doc-only) | diverges | [.github/page-inventory.json](../.github/page-inventory.json) |
 
 </details>
 
@@ -477,8 +477,8 @@ Full-system documentation coverage per area. Detail + doc-debt queue live in the
 
 | Area | Documented | Partial | Undocumented | Active | Deep-link |
 | --- | --- | --- | --- | --- | --- |
-| A1 Frontend Features | 4 | 5 | 17 | 26 | [coverage.md](coverage.md#a1) |
-| A2 Frontend Pages | 26 | 0 | 0 | 26 | [coverage.md](coverage.md#a2) |
+| A1 Frontend Features | 4 | 5 | 18 | 27 | [coverage.md](coverage.md#a1) |
+| A2 Frontend Pages | 29 | 0 | 0 | 29 | [coverage.md](coverage.md#a2) |
 | A3 Frontend Shared | 0 | 1 | 11 | 12 | [coverage.md](coverage.md#a3) |
 | A4 Backend Modules | 22 | 3 | 3 | 28 | [coverage.md](coverage.md#a4) |
 | A5 Backend Shared / Infra | 8 | 0 | 0 | 8 | [coverage.md](coverage.md#a5) |
@@ -491,7 +491,7 @@ Full-system documentation coverage per area. Detail + doc-debt queue live in the
 ## Flags
 
 - ⚠️ backend/docs/design.md count-truth: declares 23/28 modules (missing: assistant, bridge, exam-prep, pivot, retrieval)
-- ⚠️ shared/components/README.md lists 7 of 42 shared components — stale
+- ⚠️ shared/components/README.md lists 7 of 43 shared components — stale
 - ⚠️ A1 auth: review (2026-07-20 > 6 weeks)
 - ⚠️ A1 character-hub: review (2026-07-22 > 6 weeks)
 - ⚠️ A1 foundations: review (2026-10-30 > 6 weeks)
@@ -507,5 +507,5 @@ Full-system documentation coverage per area. Detail + doc-debt queue live in the
 - ⚠️ A10 conventions/security: review (2026-06-07 > 6 weeks)
 - ⚠️ A10 conventions/state-management: review (2026-06-03 > 6 weeks)
 - ⚠️ A10 dev-flow-visualization.html: review (2026-08-18 > 6 weeks)
-- ⚠️ features/README.md declares a docs/ per-feature convention; 17 feature(s) lack docs/design.md (assistant, audio-first, bridge, chengyu, content-plan, explain, grammar, lexical-hub, library, made-for-you, phonetic-clusters, progress, speaking, speaking-guardrail, tone-gate, word-hub, writing-practice)
+- ⚠️ features/README.md declares a docs/ per-feature convention; 18 feature(s) lack docs/design.md (assistant, audio-first, bridge, chengyu, content-plan, exam-prep, explain, grammar, lexical-hub, library, made-for-you, phonetic-clusters, progress, speaking, speaking-guardrail, tone-gate, word-hub, writing-practice)
 <!-- /system-map:generated -->

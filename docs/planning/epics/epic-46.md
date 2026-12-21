@@ -3,7 +3,7 @@ purpose: "HSK Exam-Prep Mode"
 status: ratified
 last-verified: 2026-12-22
 type: planning
-epic-status: planned
+epic-status: completed
 dependencies: [27, 28, 30, 34, 44]
 ---
 
