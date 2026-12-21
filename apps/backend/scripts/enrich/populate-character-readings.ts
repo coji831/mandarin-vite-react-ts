@@ -50,7 +50,7 @@ async function main(): Promise<void> {
 
   // Filter to characters with non-empty readings AND no existing CharacterReading records
   const charsToProcess = allChars.filter((c) => {
-    const readings = c.readings as ReadingEntry[];
+    const readings = c.readings as unknown as ReadingEntry[];
     return readings && readings.length > 0 && !alreadyMigrated.has(c.id);
   });
 
@@ -75,7 +75,7 @@ async function main(): Promise<void> {
   const allRecords: ReadingRecord[] = [];
 
   for (const char of charsToProcess) {
-    const readings = char.readings as ReadingEntry[];
+    const readings = char.readings as unknown as ReadingEntry[];
     if (!readings || readings.length === 0) continue;
 
     for (let i = 0; i < readings.length; i++) {
