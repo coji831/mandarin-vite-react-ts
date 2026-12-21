@@ -70,15 +70,15 @@ Stand up one shared FSRS engine, `@mandarin/srs-core`, wrapping a pinned `ts-fsr
 
 ## Stories
 
-| #     | Story                                 | Status      | Commit                 |
-| ----- | ------------------------------------- | ----------- | ---------------------- |
-| 45-01 | `srs-core` package + `UserSrsParams`  | in-progress | `e6e09007`             |
-| 45-02 | Parity fixtures and the Tier 2 gate   | completed   | `fd52ae6a`             |
-| 45-03 | `UserSrsParams` repository + fallback | completed   | `e3829976`             |
-| 45-04 | Scheduler swap (`recordRating`)       | completed   | `d7eba93c`, `6ab8d4d9` |
-| 45-05 | Fitting job                           | in-progress | `50ace8bb`             |
-| 45-06 | Guest SRS in `guestReviewSource`      | completed   | `8e37ab82`             |
-| 45-07 | Close verification artifact           | completed   | this close commit      |
+| #     | Story                                 | Status      | Commit                             |
+| ----- | ------------------------------------- | ----------- | ---------------------------------- |
+| 45-01 | `srs-core` package + `UserSrsParams`  | in-progress | `e6e09007`                         |
+| 45-02 | Parity fixtures and the Tier 2 gate   | completed   | `fd52ae6a`                         |
+| 45-03 | `UserSrsParams` repository + fallback | completed   | `e3829976`                         |
+| 45-04 | Scheduler swap (`recordRating`)       | completed   | `d7eba93c`, `6ab8d4d9`             |
+| 45-05 | Fitting job                           | in-progress | `50ace8bb`, `8f9de979`, `dd54d7db` |
+| 45-06 | Guest SRS in `guestReviewSource`      | completed   | `8e37ab82`, `87a0ba13`             |
+| 45-07 | Close verification artifact           | completed   | this close commit                  |
 
 Story docs: [45-01](story-45-01-srs-core-and-params.md), [45-02](story-45-02-parity-fixtures.md), [45-03](story-45-03-user-srs-params-repo.md), [45-04](story-45-04-scheduler-swap.md), [45-05](story-45-05-fitting-job.md), [45-06](story-45-06-guest-srs.md), [45-07](story-45-07-close-verification.md).
 
@@ -86,11 +86,11 @@ Story docs: [45-01](story-45-01-srs-core-and-params.md), [45-02](story-45-02-par
 
 AC1–AC5 are the binding text in `docs/planning/epics/epic-45.md`, unchanged. Each box is ticked at close only if delivered and verified; an undelivered AC stays unticked and the epic closes `completed-with-gaps`.
 
-- [x] 1. Pkg: `srs-core` pins ts-fsrs v5.4.1; exposes `repeat/next/get_retrievability/rollback`; consumed by FE + BE. Verify: package.json pins `"ts-fsrs": "5.4.1"` with no range character; story 45-01 unit tests; grep shows both FE and BE import `@mandarin/srs-core`.
-- [x] 2. Pkg: T16 parity — identical fixtures produce identical output on FE + BE (CI on every `srs-core` bump). Verify: story 45-02 suite passes in both workspaces; the new gate row runs in CI.
-- [x] 3. BE: `UserSrsParams` (`fsrsVersion`, `requestRetention`) persisted + read on schedule. Verify: story 45-03 repository tests, including the default-fallback and bad-row cases.
+- [ ] 1. Pkg: `srs-core` pins ts-fsrs v5.4.1; exposes `repeat/next/get_retrievability/rollback`; consumed by FE + BE. Verify: package.json pins `"ts-fsrs": "5.4.1"` with no range character; story 45-01 unit tests; grep shows both FE and BE import `@mandarin/srs-core`. Held open: the export is `getRetrievability`, and the owner's acknowledgement of that naming is gap 8.
+- [x] 2. Pkg: T16 parity — identical fixtures produce identical output on FE + BE (CI on every `srs-core` bump). Verify: story 45-02 suite passes in both workspaces; the new gate row runs in CI. Local gate 22 run only; a GitHub CI run is not observed (gap 9).
+- [ ] 3. BE: `UserSrsParams` (`fsrsVersion`, `requestRetention`) persisted + read on schedule. Verify: story 45-03 repository tests, including the default-fallback and bad-row cases. Mock-verified only; the persistence proof waits on the scratch-DB apply (gap 3).
 - [x] 4. BE: FSRS scheduling replaces interval-doubling on `SrsCardState` (4-state); lapses tracked (T19). Verify: story 45-04 tests; no `intervalDays * 2` or `* 3` remains in `ReviewService.recordRating`.
-- [x] 5. BE: fitting job consumes `review_rating` events (32) + runs the optimizer binding; params persisted per user. Verify: story 45-05 tests with fixture events; a `source = 'fitted'` row after a run over the floor.
+- [ ] 5. BE: fitting job consumes `review_rating` events (32) + runs the optimizer binding; params persisted per user. Verify: story 45-05 tests with fixture events; a `source = 'fitted'` row after a run over the floor. Mock-verified only; the DB proof waits on the scratch-DB apply (gap 3).
 
 ## Deferrals
 
@@ -120,36 +120,41 @@ Run on 2026-12-21 on `epic-45-fsrs-deep-modeling` at `6ab8d4d9` plus this close 
 
 Gate 1 (format) and the epic's Tier 1 rows are not part of this close record; the docs edited here were checked with the repo's prettier configuration.
 
+**Gap-work update (2026-12-21, after `164254ce`).** The table above is the close-time record and is not re-measured here. No test suite was re-run in this update. Gate 1 was run on the touched doc (`prettier --check`), and its result is recorded in the commit report, not as a new row.
+
 ## Surface table
 
-| Surface                                             | State                                                                                                                                        |
-| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `docs/architecture.md`                              | Updated: Review line now names FSRS via `@mandarin/srs-core` (the interval-doubling claim was stale); `srs-core/` added to the packages tree |
-| `README.md` (root)                                  | Verified current; SRS line names no engine                                                                                                   |
-| `apps/backend/README.md`                            | Verified current: `GET /v1/review/items` matches the controller `@Get("items")` and `ROUTE_PATTERNS.reviewItems`                             |
-| `apps/frontend/README.md`                           | Updated: the interval-doubling claim replaced; states the guest source schedules but the hook does not call it yet                           |
-| `docs/knowledge-base/`                              | Not changed; the spaced-repetition articles are conceptual and name no live engine                                                           |
-| `docs/guides/`                                      | Verified: no interval-doubling or live-engine claim found                                                                                    |
-| `docs/coverage.md`, `docs/README.md`                | Generated; regenerated by `npm run generate:system-map` in this commit                                                                       |
-| Epic 45 README and story docs                       | Updated: statuses, AC boxes, commit SHAs, this record                                                                                        |
-| `docs/epics/epic-45/verification-artifact-45-07.md` | New: the parity and gate record for story 45-07                                                                                              |
-| `docs/planning/epics/epic-45.md`                    | Binding text: `epic-status` flipped to `completed-with-gaps`; nothing else edited                                                            |
-| `docs/planning/epics-25-49.md`                      | Roadmap row 45 set to `completed-with-gaps`                                                                                                  |
-| `.claude/rules/`                                    | Not changed                                                                                                                                  |
+| Surface                                             | State                                                                                                                                           |
+| --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `docs/architecture.md`                              | Updated: Review line now names FSRS via `@mandarin/srs-core` (the interval-doubling claim was stale); `srs-core/` added to the packages tree    |
+| `README.md` (root)                                  | Verified current; SRS line names no engine                                                                                                      |
+| `apps/backend/README.md`                            | Verified current: `GET /v1/review/items` matches the controller `@Get("items")` and `ROUTE_PATTERNS.reviewItems`                                |
+| `apps/frontend/README.md`                           | Stale, not edited in this update: still says the hook does not call the guest source; `useReview.ts` now does (`87a0ba13`). Open item           |
+| `docs/knowledge-base/`                              | Not changed; the spaced-repetition articles are conceptual and name no live engine                                                              |
+| `docs/guides/`                                      | Verified: no interval-doubling or live-engine claim found                                                                                       |
+| `docs/coverage.md`, `docs/README.md`                | Generated; regenerated by `npm run generate:system-map` in this commit                                                                          |
+| Epic 45 README and story docs                       | Updated: statuses, AC boxes, commit SHAs, this record; gap-work refresh 2026-12-21 (story 45-06 already `completed`, 45-05 stays `in-progress`) |
+| `docs/epics/epic-45/verification-artifact-45-07.md` | New: the parity and gate record for story 45-07                                                                                                 |
+| `docs/planning/epics/epic-45.md`                    | Binding text: `epic-status` flipped to `completed-with-gaps`; nothing else edited                                                               |
+| `docs/planning/epics-25-49.md`                      | Roadmap row 45 set to `completed-with-gaps`                                                                                                     |
+| `.claude/rules/`                                    | Not changed                                                                                                                                     |
 
 Premise corrections above record line numbers as checked on 2026-12-21 at planning; they are kept as the plan-time record and are not re-derived.
 
 ## Named gaps (not claimed as met)
 
-1. **UI wiring, guest path.** `guestReviewSource` exports `recordGuestRating` and schedules with `srs-core`, but `apps/frontend/src/features/review/hooks/useReview.ts` does not call it (story 45-06 left the hook unchanged). The guest rating path is not wired from the UI. Follow-up, not v1 scope.
-2. **Story 45-05 AC5, CI binary load.** The Windows `win32-x64` load of `@open-spaced-repetition/binding` is verified. The CI `linux-x64-gnu` and musl loads are not run. Story 45-05 stays `in-progress`.
-3. **Migrations not applied (owner-gated ops item).** `20261221120000_add_user_srs_params` (45-01) and `20261221130000_add_user_srs_fit_state` (45-05) are not applied to any database. `prisma migrate dev` was blocked on the Neon development database by unresolved drift on `20261220130000_add_path_transition_bridge`. Story 45-01 AC4 stays open and 45-01 stays `in-progress`.
-4. **Transaction rollback is unit-tested only.** The same-transaction `review_rating` write (`6ab8d4d9`) is covered by mocked unit tests. A real-Postgres rollback test is not written; the DB-backed integration suites are not run here (KF-007 in `known-failures.md`).
-5. **Node runtime.** Tests ran on Node 20.19.4; the repo declares `>=24`. Not run on Node 24.
-6. **Pivot-owner review item.** The epic 35 `audio_spoken` mastery predicate now reads FSRS stability. Under default parameters a first `good` or `again` on a new card schedules 0 days (learning steps of about 1 and 10 minutes), and a first `easy` schedules 8 days (was 3). The pivot owner should review the predicate.
-7. **`intervalDays` semantics: decided.** `intervalDays` is the FSRS scheduled days and can be 0 on a learning step; `RecognitionProjection.ts:50` (`currentDelay`) and the review-item read sites handle 0 as a real value. See the decision above (2026-12-21).
-8. **Name of `get_retrievability`.** AC1 names `get_retrievability`; the export is `getRetrievability` (camelCase, the repo's TypeScript convention, story 45-01). Owner to acknowledge this naming; AC1 is ticked on the function being exposed under that name.
+1. **UI wiring, guest path: closed in `87a0ba13`.** `useReview.ts` calls `recordGuestRating(item.id, rating)` for guests, covered by `useReview.guest.test.tsx`. No browser run. The statement in `apps/frontend/README.md` that the hook does not call it is stale (see the surface table).
+2. **Story 45-05 AC5, Linux binding load: open.** The Windows `win32-x64` load is verified. A `binding-linux` job was added in `dd54d7db` (`.github/workflows/ci.yml`, script `apps/backend/scripts/verify/binding-load-check.cjs`) for glibc on `ubuntu-latest` and musl on `node:24-alpine`. It has not been observed on a GitHub runner, and it is informational: it is not in the `ci` verdict's needs list. Story 45-05 stays `in-progress`.
+3. **Migrations not applied (owner-gated ops item).** `20261221120000_add_user_srs_params` (45-01) and `20261221130000_add_user_srs_fit_state` (45-05) are not applied to any database. Applying them to a scratch database needs owner approval. `prisma migrate dev` was blocked on the Neon development database by drift on `20261220130000_add_path_transition_bridge`. Story 45-01 AC4 stays open and 45-01 stays `in-progress`. AC3 and AC5 persistence is mock-verified until this runs.
+4. **Real-DB rollback test: written, not run against a database.** `apps/backend/tests/integration/review-rating-rollback.test.ts` was added in `a58773a1` and gated on `TEST_DATABASE_URL` in `05d4dc80`, so it skips by default. The same-transaction `review_rating` write (`6ab8d4d9`, which predates the `ddc51b5a` close record) is covered by mocked unit tests. KF-007 in `known-failures.md` is unchanged.
+5. **Fitting batch driver: driver closed in `8f9de979`, scheduling open.** `apps/backend/scripts/dev/fit-srs-params.ts` (`npm run script:fit-srs-params`) selects users at the review floor and calls `SrsFittingService.fitUserIfDue`. Nothing schedules it: the backend-audit medium (no caller in `apps/backend/src`) still stands. Ops prerequisite: run with `NODE_ENV=production` and `DATABASE_URL` set explicitly, because the shared config can load the root `.env.local` otherwise (a pre-existing behaviour, recorded in `164254ce`). Not yet run against a database.
+6. **Node runtime.** Tests ran on Node 20.19.4; the repo declares `>=24`. Node 24 is verified only through CI, and no CI run for this epic's jobs has been observed.
+7. **Pivot-owner decision: open.** The epic 35 `audio_spoken` mastery predicate now reads FSRS stability. Under default parameters a first `good` or `again` on a new card schedules 0 days (learning steps of about 1 and 10 minutes), and a first `easy` schedules 8 days (was 3). The pivot owner has not yet decided on the predicate.
+8. **Name of `get_retrievability`: owner acknowledgement open.** AC1 names `get_retrievability`; the export is `getRetrievability` (camelCase, the repo's TypeScript convention, story 45-01). AC1 is unticked until the owner acknowledges the naming.
 9. **CI parity run not observed.** The gate 22 step is wired in `.github/workflows/ci.yml`; a GitHub runner run was not observed. The browser (storybook) leg of the parity suite was not run.
+10. **Design-audit count drift: re-measure needed.** The KF-006 counts in `known-failures.md` are not re-measured by this update.
+11. **Three type errors in `scripts/enrich`: pre-existing, triage needed.** Not re-measured by this update.
+12. **`intervalDays` semantics: decided.** `intervalDays` is the FSRS scheduled days and can be 0 on a learning step; `RecognitionProjection.ts:50` (`currentDelay`) and the review-item read sites handle 0 as a real value. Unit tests cover the zero case (`88f43c65`). See the decision above (2026-12-21).
 
 ## Design note (UI epics only)
 
