@@ -12,7 +12,6 @@ import type { Tone } from "@prisma/client";
 import type { ReviewRatingPayload } from "@mandarin/shared-types";
 import { prisma } from "../../../shared/infrastructure/database/client.js";
 import { stripToneMarks, shuffleArray } from "../../../shared/utils/contentUtils.js";
-import { createLogger } from "../../../shared/utils/logger.js";
 import type { ActivityService } from "../../activity/index.js";
 import { normalizeTone, stripToneAndDigits } from "@mandarin/shared-utils";
 import {
@@ -39,8 +38,6 @@ import type {
   ReviewWordSource,
   SrsRecord,
 } from "../types/review.js";
-
-const logger = createLogger("ReviewService");
 
 /**
  * Collect up to `maxItems` built review items from a shuffled source pool.
@@ -716,6 +713,23 @@ export class ReviewService {
         ? audioSpokenMasteryUpdate(current, rating, now)
         : {};
 
+    // Epic 32 / Story 32-5 + Epic 45 blocking fix: the review_rating event is written
+    // inside the same transaction as the SrsCardState upsert (via the repository's
+    // afterWrite hook, which receives that transaction's client). Build the payload
+    // conditionally so no `undefined` optional keys are sent to the strict schema.
+    const payload: ReviewRatingPayload = { itemType, itemId, rating };
+    if (skillDimension !== undefined && skillDimension !== null) {
+      payload.skillDimension = skillDimension;
+    }
+    if (source !== undefined && source.length > 0) {
+      payload.source = source;
+    }
+    if (responseMs !== undefined) {
+      payload.responseMs = responseMs;
+    }
+
+    // A failed event write throws out of the transaction, rolling back the upsert,
+    // and the error propagates to the caller. It is not swallowed.
     await this.reviewRepository.upsert(
       userId,
       itemType,
@@ -731,30 +745,13 @@ export class ReviewService {
         ...mastery,
       },
       skillDimension ?? null,
-      projectsRecognition
-        ? (tx) => projectWordRecognition(tx, { userId, wordId: itemId })
-        : undefined,
+      async (tx) => {
+        if (projectsRecognition) {
+          await projectWordRecognition(tx, { userId, wordId: itemId });
+        }
+        await this.activityService.recordWithin(tx, userId, { type: "review_rating", payload });
+      },
     );
-
-    // Epic 32 / Story 32-5: review_rating — emitted AFTER the repository upsert
-    // (and its transaction/afterWrite) has resolved, outside the transaction.
-    // Build the payload conditionally so no `undefined` optional keys are sent
-    // to the strict schema. Fire-and-forget: telemetry never fails the rating.
-    const payload: ReviewRatingPayload = { itemType, itemId, rating };
-    if (skillDimension !== undefined && skillDimension !== null) {
-      payload.skillDimension = skillDimension;
-    }
-    if (source !== undefined && source.length > 0) {
-      payload.source = source;
-    }
-    if (responseMs !== undefined) {
-      payload.responseMs = responseMs;
-    }
-    try {
-      this.activityService.record(userId, { type: "review_rating", payload });
-    } catch (err) {
-      logger.warn("Failed to record review_rating activity event", err);
-    }
 
     return { nextReview, intervalDays, studyCount: (current?.studyCount || 0) + 1 };
   }

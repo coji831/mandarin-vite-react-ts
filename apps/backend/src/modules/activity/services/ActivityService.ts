@@ -13,6 +13,7 @@
  *   tone-gate (`gate_passed`) and goal-router (`track_selected`).
  */
 
+import type { Prisma } from "@prisma/client";
 import type { ActivityEventInput } from "@mandarin/shared-types";
 import { createLogger } from "../../../shared/utils/logger.js";
 import type { ActivityEventRepository } from "../repositories/ActivityEventRepository.js";
@@ -57,6 +58,26 @@ export class ActivityService {
       this.inFlight.delete(write);
     };
     write.then(settle, settle);
+  }
+
+  /**
+   * Validate and write one activity event inside the caller's transaction (Epic 45 blocking fix).
+   * Unlike `record`, this is awaited and never swallows: validation failure and persistence
+   * failure both throw, so the enclosing transaction rolls back with the caller's own write.
+   */
+  async recordWithin(
+    tx: Prisma.TransactionClient,
+    userId: string,
+    event: ActivityEventInput,
+  ): Promise<void> {
+    if (typeof userId !== "string" || userId.trim().length === 0) {
+      throw new Error("Failed to record activity event: missing userId");
+    }
+    const parsed = parseActivityEvent(event);
+    if (!parsed.success) {
+      throw new Error("Failed to record activity event: validation failed");
+    }
+    await this.repository.insertWithin(tx, userId, parsed.data);
   }
 
   /**

@@ -68,6 +68,25 @@ export class ActivityEventRepository {
   }
 
   /**
+   * Append one validated ActivityEvent row inside the caller's transaction (Epic 45 blocking fix:
+   * `review_rating` is written in the same transaction as the SrsCardState upsert). Unlike
+   * `insert`, errors propagate so the enclosing transaction rolls back.
+   */
+  async insertWithin(
+    tx: Prisma.TransactionClient,
+    userId: string,
+    event: ActivityEventInput,
+  ): Promise<void> {
+    await tx.activityEvent.create({
+      data: {
+        type: event.type,
+        userId,
+        payload: event.payload as Prisma.InputJsonValue,
+      },
+    });
+  }
+
+  /**
    * Count one learner's events of one type created at or after `since` (Epic 40 /
    * Story 40-5 readiness read). The type is a closed-union member chosen by the caller.
    */

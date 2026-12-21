@@ -29,7 +29,7 @@ describe("ReviewService.recordRating — FSRS scheduling (Epic 45 / Story 45-04)
     const paramsReader = { findParams } as unknown as SrsParamsReader;
     service = new ReviewService(
       { findByUserAndItem, upsert } as never,
-      { record: activityRecord } as never,
+      { recordWithin: activityRecord } as never,
       null,
       paramsReader,
     );

@@ -429,7 +429,7 @@ describe("ReviewService - recordRating skill dimension (Epic 27 / Story 27-2)", 
       "w_00001",
       expect.objectContaining({ studyCount: 1, correctCount: 1 }),
       "audio_spoken",
-      undefined,
+      expect.any(Function),
     );
   });
 
@@ -463,7 +463,7 @@ describe("ReviewService - recordRating skill dimension (Epic 27 / Story 27-2)", 
       "w_00001",
       expect.anything(),
       "handwriting",
-      undefined,
+      expect.any(Function),
     );
 
     await reviewService.recordRating("user123", {
@@ -479,7 +479,7 @@ describe("ReviewService - recordRating skill dimension (Epic 27 / Story 27-2)", 
       "rad_0001",
       expect.anything(),
       "digital_recognition",
-      undefined,
+      expect.any(Function),
     );
   });
 
@@ -502,7 +502,7 @@ describe("ReviewService - recordRating skill dimension (Epic 27 / Story 27-2)", 
       "rad_0001",
       expect.objectContaining({ studyCount: 1 }),
       null,
-      undefined,
+      expect.any(Function),
     );
   });
 
@@ -526,6 +526,8 @@ describe("ReviewService - recordRating skill dimension (Epic 27 / Story 27-2)", 
 });
 
 describe("ReviewService - review_rating activity event (Epic 32 / Story 32-5)", () => {
+  // Stand-in for the Prisma interactive-transaction client the repository hands to afterWrite.
+  const FAKE_TX = { wordCharacter: { findMany: vi.fn().mockResolvedValue([]) } };
   let reviewService: ReviewService;
   let mockReviewRepository: any;
   let mockActivityService: any;
@@ -535,22 +537,20 @@ describe("ReviewService - review_rating activity event (Epic 32 / Story 32-5)", 
 
     mockReviewRepository = {
       findByUserAndItem: vi.fn().mockResolvedValue(null),
-      upsert: vi.fn().mockResolvedValue({}),
+      // Mirrors ReviewRepository.upsert: the afterWrite hook runs with the transaction client.
+      upsert: vi.fn(async (...args: unknown[]) => {
+        const afterWrite = args[5] as ((tx: unknown) => Promise<void>) | undefined;
+        if (afterWrite) await afterWrite(FAKE_TX);
+        return {};
+      }),
     };
-    mockActivityService = { record: vi.fn() };
+    mockActivityService = { recordWithin: vi.fn().mockResolvedValue(undefined) };
 
     reviewService = new ReviewService(mockReviewRepository, mockActivityService);
   });
 
-  it("records review_rating only after the upsert promise resolves", async () => {
-    let resolveUpsert!: (value: unknown) => void;
-    mockReviewRepository.upsert.mockReturnValue(
-      new Promise((resolve) => {
-        resolveUpsert = resolve;
-      }),
-    );
-
-    const pending = reviewService.recordRating("user123", {
+  it("writes review_rating inside the upsert transaction with its client", async () => {
+    const result = await reviewService.recordRating("user123", {
       itemType: "word",
       itemId: "w_00001",
       rating: "good",
@@ -558,18 +558,12 @@ describe("ReviewService - review_rating activity event (Epic 32 / Story 32-5)", 
       source: "due",
       responseMs: 420,
     });
-    await new Promise((resolve) => setTimeout(resolve, 0));
-
-    expect(mockReviewRepository.upsert).toHaveBeenCalledTimes(1);
-    expect(mockActivityService.record).not.toHaveBeenCalled();
-
-    resolveUpsert({});
-    const result = await pending;
 
     // FSRS (Story 45-04): a first Good on a New card enters the 10-minute learning step.
     expect(result.intervalDays).toBe(0);
-    expect(mockActivityService.record).toHaveBeenCalledTimes(1);
-    expect(mockActivityService.record).toHaveBeenCalledWith("user123", {
+    expect(mockReviewRepository.upsert).toHaveBeenCalledTimes(1);
+    expect(mockActivityService.recordWithin).toHaveBeenCalledTimes(1);
+    expect(mockActivityService.recordWithin).toHaveBeenCalledWith(FAKE_TX, "user123", {
       type: "review_rating",
       payload: {
         itemType: "word",
@@ -582,23 +576,61 @@ describe("ReviewService - review_rating activity event (Epic 32 / Story 32-5)", 
     });
   });
 
-  it("does not call record from inside the repository transaction/afterWrite", async () => {
-    const sequence: string[] = [];
+  it("rolls the SrsCardState write back and propagates when the event write fails", async () => {
+    // Fake transaction: staged writes commit only when the whole callback resolves.
+    const committed: unknown[] = [];
     mockReviewRepository.upsert.mockImplementation(async (...args: unknown[]) => {
-      sequence.push("upsert:start");
+      const staged: unknown[] = [{ srsCardState: args[3] }];
       const afterWrite = args[5] as ((tx: unknown) => Promise<void>) | undefined;
-      if (afterWrite) {
-        await afterWrite({
-          wordCharacter: { findMany: vi.fn().mockResolvedValue([]) },
-        });
-      }
-      sequence.push("upsert:end");
+      if (afterWrite) await afterWrite(FAKE_TX);
+      committed.push(...staged);
       return {};
     });
-    mockActivityService.record.mockImplementation(() => {
-      sequence.push("record");
+    mockActivityService.recordWithin.mockRejectedValue(
+      new Error("Failed to record activity event"),
+    );
+
+    await expect(
+      reviewService.recordRating("user123", {
+        itemType: "word",
+        itemId: "w_00001",
+        rating: "good",
+        skillDimension: "audio_spoken",
+      }),
+    ).rejects.toThrow("Failed to record activity event");
+
+    expect(mockActivityService.recordWithin).toHaveBeenCalledTimes(1);
+    expect(committed).toEqual([]);
+  });
+
+  it("persists the SrsCardState and the event together when the event write succeeds", async () => {
+    const committed: unknown[] = [];
+    mockReviewRepository.upsert.mockImplementation(async (...args: unknown[]) => {
+      const staged: unknown[] = [{ srsCardState: args[3] }];
+      const afterWrite = args[5] as ((tx: unknown) => Promise<void>) | undefined;
+      if (afterWrite) await afterWrite(FAKE_TX);
+      committed.push(...staged, { activityEvent: "review_rating" });
+      return {};
     });
 
+    await reviewService.recordRating("user123", {
+      itemType: "word",
+      itemId: "w_00001",
+      rating: "good",
+      skillDimension: "audio_spoken",
+    });
+
+    expect(committed).toHaveLength(2);
+    expect(committed[0]).toEqual({ srsCardState: expect.objectContaining({ studyCount: 1 }) });
+    expect(committed[1]).toEqual({ activityEvent: "review_rating" });
+    expect(mockActivityService.recordWithin).toHaveBeenCalledWith(
+      FAKE_TX,
+      "user123",
+      expect.objectContaining({ type: "review_rating" }),
+    );
+  });
+
+  it("passes one afterWrite hook that projects recognition and records in the same transaction", async () => {
     await reviewService.recordRating("user123", {
       itemType: "word",
       itemId: "w_00001",
@@ -614,7 +646,13 @@ describe("ReviewService - review_rating activity event (Epic 32 / Story 32-5)", 
       "digital_recognition",
       expect.any(Function),
     );
-    expect(sequence).toEqual(["upsert:start", "upsert:end", "record"]);
+    // The projection ran on the transaction client before the event write, same client.
+    expect(FAKE_TX.wordCharacter.findMany).toHaveBeenCalled();
+    expect(mockActivityService.recordWithin).toHaveBeenCalledWith(
+      FAKE_TX,
+      "user123",
+      expect.objectContaining({ type: "review_rating" }),
+    );
   });
 
   it("omits optional keys that are absent or null (strict schema safe)", async () => {
@@ -625,7 +663,7 @@ describe("ReviewService - review_rating activity event (Epic 32 / Story 32-5)", 
       skillDimension: null,
     });
 
-    const [, event] = mockActivityService.record.mock.calls[0];
+    const [, , event] = mockActivityService.recordWithin.mock.calls[0];
     expect(event).toEqual({
       type: "review_rating",
       payload: { itemType: "radical", itemId: "rad_0001", rating: "easy" },
@@ -635,23 +673,17 @@ describe("ReviewService - review_rating activity event (Epic 32 / Story 32-5)", 
     expect(event.payload).not.toHaveProperty("responseMs");
   });
 
-  it("still returns the rating result when the activity service throws", async () => {
-    mockActivityService.record.mockImplementation(() => {
-      throw new Error("activity down");
-    });
+  it("does not swallow an activity write failure into a successful rating", async () => {
+    mockActivityService.recordWithin.mockRejectedValue(new Error("activity down"));
 
-    const result = await reviewService.recordRating("user123", {
-      itemType: "word",
-      itemId: "w_00001",
-      rating: "good",
-    });
-
-    expect(result).toEqual({
-      nextReview: expect.any(Date),
-      intervalDays: 0,
-      studyCount: 1,
-    });
-    expect(mockActivityService.record).toHaveBeenCalledTimes(1);
+    await expect(
+      reviewService.recordRating("user123", {
+        itemType: "word",
+        itemId: "w_00001",
+        rating: "good",
+      }),
+    ).rejects.toThrow("activity down");
+    expect(mockActivityService.recordWithin).toHaveBeenCalledTimes(1);
   });
 
   it("emits a PII-free payload with no client timestamp anchor", async () => {
@@ -664,7 +696,7 @@ describe("ReviewService - review_rating activity event (Epic 32 / Story 32-5)", 
       responseMs: 0,
     });
 
-    const [userId, event] = mockActivityService.record.mock.calls[0];
+    const [, userId, event] = mockActivityService.recordWithin.mock.calls[0];
     expect(userId).toBe("user123");
     expect(findPiiKeys(event)).toEqual([]);
     expect(Object.keys(event.payload).sort()).toEqual([
@@ -698,9 +730,9 @@ describe("ReviewService - review_rating activity event (Epic 32 / Story 32-5)", 
         intervalDays: 0,
       }),
       null,
-      undefined,
+      expect.any(Function),
     );
-    const [userId, event] = mockActivityService.record.mock.calls[0];
+    const [, userId, event] = mockActivityService.recordWithin.mock.calls[0];
     expect(userId).toBe("user123");
     expect(event).toEqual({
       type: "review_rating",
@@ -725,7 +757,7 @@ describe("ReviewService - review_rating activity event (Epic 32 / Story 32-5)", 
 
     expect(mockReviewRepository.findByUserAndItem).not.toHaveBeenCalled();
     expect(mockReviewRepository.upsert).not.toHaveBeenCalled();
-    expect(mockActivityService.record).not.toHaveBeenCalled();
+    expect(mockActivityService.recordWithin).not.toHaveBeenCalled();
   });
 });
 

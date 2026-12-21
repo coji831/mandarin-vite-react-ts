@@ -194,6 +194,30 @@ describe("ReviewRepository — P0-1 cross-tenant leak stopgap (Story 24-1 + 24-1
       expect(prisma.srsCardState.upsert).not.toHaveBeenCalled();
     });
 
+    it("runs afterWrite in the same transaction and propagates its failure (Epic 45 blocking fix)", async () => {
+      vi.mocked(prisma.srsCardState.upsert).mockResolvedValue({} as never);
+      const afterWrite = vi.fn().mockRejectedValue(new Error("Failed to record activity event"));
+
+      await expect(
+        repository.upsert(
+          "user123",
+          "word",
+          "w_00001",
+          { studyCount: 1 },
+          "audio_spoken",
+          afterWrite,
+        ),
+      ).rejects.toThrow("Failed to record activity event");
+
+      // One transaction wraps the write and the hook; the hook's rejection rejects the whole
+      // $transaction callback, which is what makes Prisma roll the SrsCardState write back.
+      expect(prisma.$transaction).toHaveBeenCalledTimes(1);
+      expect(afterWrite).toHaveBeenCalledTimes(1);
+      expect(afterWrite).toHaveBeenCalledWith(
+        expect.objectContaining({ srsCardState: expect.anything() }),
+      );
+    });
+
     it("creates the legacy row with a null dimension when none exists", async () => {
       vi.mocked(prisma.srsCardState.findFirst).mockResolvedValue(null);
       vi.mocked(prisma.srsCardState.create).mockResolvedValue({} as never);
