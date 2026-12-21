@@ -19,7 +19,7 @@ import {
   assertWeights,
   type SrsParams,
 } from "@mandarin/srs-core";
-import { prisma } from "../../../shared/infrastructure/database/client.js";
+import { prisma, type PrismaClientType } from "../../../shared/infrastructure/database/client.js";
 import { createLogger } from "../../../shared/utils/logger.js";
 
 const logger = createLogger("UserSrsParamsRepository");
@@ -56,6 +56,9 @@ function requireUserId(userId: string | undefined, action: string): asserts user
 }
 
 export class UserSrsParamsRepository {
+  /** Defaults to the shared client; tests inject their own client (same seam as ReviewRepository). */
+  constructor(private readonly db: PrismaClientType = prisma) {}
+
   /**
    * Read the user's FSRS parameters for scheduling. Never throws on a bad row; never creates a row.
    * Database errors other than a missing row propagate to the caller.
@@ -64,7 +67,7 @@ export class UserSrsParamsRepository {
     if (!userId) {
       return DEFAULT_PARAMS;
     }
-    const row = await prisma.userSrsParams.findUnique({ where: { userId } });
+    const row = await this.db.userSrsParams.findUnique({ where: { userId } });
     if (!row) {
       return DEFAULT_PARAMS;
     }
@@ -86,7 +89,7 @@ export class UserSrsParamsRepository {
   async saveRetention(userId: string, requestRetention: number): Promise<void> {
     requireUserId(userId, "save retention");
     const retention = assertRequestRetention(requestRetention);
-    await prisma.userSrsParams.upsert({
+    await this.db.userSrsParams.upsert({
       where: { userId },
       update: { requestRetention: retention },
       create: {
@@ -106,7 +109,7 @@ export class UserSrsParamsRepository {
    */
   async findFitState(userId: string): Promise<{ fittedAt: Date; reviewCountAtFit: number } | null> {
     requireUserId(userId, "read fitted parameters");
-    const row = await prisma.userSrsParams.findUnique({
+    const row = await this.db.userSrsParams.findUnique({
       where: { userId },
       select: { fittedAt: true, reviewCountAtFit: true },
     });
@@ -141,7 +144,7 @@ export class UserSrsParamsRepository {
       fittedAt: fit.fittedAt,
       reviewCountAtFit: fit.reviewCountAtFit,
     };
-    await prisma.userSrsParams.upsert({
+    await this.db.userSrsParams.upsert({
       where: { userId },
       update: data,
       create: { userId, ...data },
