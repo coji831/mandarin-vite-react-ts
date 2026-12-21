@@ -23,7 +23,7 @@
  * through a route; this check is defense-in-depth shared with the Express path.
  */
 import { prisma } from "../../../shared/infrastructure/database/client.js";
-import type { SrsCardState, Prisma } from "@prisma/client";
+import type { SrsCardState, SrsState, Prisma } from "@prisma/client";
 import type { ReviewWordSource } from "../types/review.js";
 
 /** The study fields an SRS upsert may set. */
@@ -34,6 +34,12 @@ interface SrsUpsertData {
   nextReview?: Date;
   intervalDays?: number;
   source?: string;
+  // FSRS scheduling columns (Epic 45 / Story 45-04) — written on every rating.
+  state?: SrsState;
+  lapses?: number;
+  difficulty?: number;
+  elapsedDays?: number;
+  scheduledDays?: number;
   // Mastery backing (Epic 35 / Story 35-2) — written only for audio_spoken rows.
   stabilityDays?: number;
   productionSuccessCount?: number;
@@ -52,6 +58,11 @@ function upsertUpdate(data: SrsUpsertData) {
     // rating source (e.g. `quiz_failure` on an already-due item). `undefined`
     // is ignored by Prisma, so callers that omit `source` leave it untouched.
     source: data.source,
+    state: data.state,
+    lapses: data.lapses,
+    difficulty: data.difficulty,
+    elapsedDays: data.elapsedDays,
+    scheduledDays: data.scheduledDays,
     stabilityDays: data.stabilityDays,
     productionSuccessCount: data.productionSuccessCount,
     productionSessionCount: data.productionSessionCount,
@@ -67,6 +78,11 @@ function upsertCreate(data: SrsUpsertData) {
     nextReview: data.nextReview,
     intervalDays: data.intervalDays,
     source: data.source || "viewed",
+    state: data.state,
+    lapses: data.lapses,
+    difficulty: data.difficulty,
+    elapsedDays: data.elapsedDays,
+    scheduledDays: data.scheduledDays,
     stabilityDays: data.stabilityDays,
     productionSuccessCount: data.productionSuccessCount,
     productionSessionCount: data.productionSessionCount,

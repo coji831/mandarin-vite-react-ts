@@ -43,6 +43,12 @@ function parseStoredParams(row: UserSrsParams): ParseResult {
   }
 }
 
+function requireUserId(userId: string | undefined, action: string): asserts userId is string {
+  if (!userId) {
+    throw new Error(`Failed to ${action}: userId is required`);
+  }
+}
+
 export class UserSrsParamsRepository {
   /**
    * Read the user's FSRS parameters for scheduling. Never throws on a bad row; never creates a row.
@@ -106,11 +112,5 @@ export class UserSrsParamsRepository {
       update: data,
       create: { userId, ...data },
     });
-  }
-}
-
-function requireUserId(userId: string | undefined, action: string): asserts userId is string {
-  if (!userId) {
-    throw new Error(`Failed to ${action}: userId is required`);
   }
 }

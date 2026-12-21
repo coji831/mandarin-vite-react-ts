@@ -3,7 +3,7 @@
  * @description Type definitions for the Review module
  */
 
-import type { Prisma, SrsCardState } from "@prisma/client";
+import type { Prisma, SrsCardState, SrsState } from "@prisma/client";
 import type { ContentFile } from "../../../shared/utils/contentUtils.js";
 
 /** A review item as returned by the service (after merging content + SRS state). */
@@ -70,6 +70,12 @@ export interface IReviewRepository {
       nextReview: Date;
       intervalDays: number;
       source: string;
+      /** FSRS scheduling columns (Epic 45 / Story 45-04): written on every rating. */
+      state?: SrsState;
+      lapses?: number;
+      difficulty?: number;
+      elapsedDays?: number;
+      scheduledDays?: number;
       /** Mastery backing (Epic 35 / Story 35-2) — audio_spoken rows only. */
       stabilityDays?: number;
       productionSuccessCount?: number;
@@ -93,6 +99,12 @@ export interface SrsRecord {
   lastReviewed: Date | null;
   nextReview: Date;
   intervalDays: number;
+  /** FSRS scheduling columns (Epic 45 / Story 45-01) — present on SrsCardState rows. */
+  state?: SrsState;
+  lapses?: number;
+  difficulty?: number;
+  elapsedDays?: number;
+  scheduledDays?: number;
   /** Mastery backing (Epic 35 / Story 35-2) — present on SrsCardState rows. */
   stabilityDays?: number | null;
   productionSuccessCount?: number;

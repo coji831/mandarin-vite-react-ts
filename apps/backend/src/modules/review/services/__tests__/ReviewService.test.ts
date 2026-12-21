@@ -566,7 +566,8 @@ describe("ReviewService - review_rating activity event (Epic 32 / Story 32-5)", 
     resolveUpsert({});
     const result = await pending;
 
-    expect(result.intervalDays).toBe(2);
+    // FSRS (Story 45-04): a first Good on a New card enters the 10-minute learning step.
+    expect(result.intervalDays).toBe(0);
     expect(mockActivityService.record).toHaveBeenCalledTimes(1);
     expect(mockActivityService.record).toHaveBeenCalledWith("user123", {
       type: "review_rating",
@@ -647,7 +648,7 @@ describe("ReviewService - review_rating activity event (Epic 32 / Story 32-5)", 
 
     expect(result).toEqual({
       nextReview: expect.any(Date),
-      intervalDays: 2,
+      intervalDays: 0,
       studyCount: 1,
     });
     expect(mockActivityService.record).toHaveBeenCalledTimes(1);
@@ -694,7 +695,7 @@ describe("ReviewService - review_rating activity event (Epic 32 / Story 32-5)", 
         source: "quiz_failure",
         studyCount: 1,
         correctCount: 0,
-        intervalDays: 1,
+        intervalDays: 0,
       }),
       null,
       undefined,
@@ -783,11 +784,11 @@ describe("ReviewService - audio_spoken mastery accounting (Epic 35 / Story 35-2)
       skillDimension: "audio_spoken",
     });
 
-    // good from a missing row: interval 1 * 2 = 2 days.
+    // good from a missing row (FSRS, default parameters): learning step, stability = w[2].
     expect(upsertData()).toEqual(
       expect.objectContaining({
-        intervalDays: 2,
-        stabilityDays: 2,
+        intervalDays: 0,
+        stabilityDays: 2.3065,
         productionSuccessCount: 1,
         productionSessionCount: 1,
         lastProductionAt: NOW,
@@ -795,7 +796,7 @@ describe("ReviewService - audio_spoken mastery accounting (Epic 35 / Story 35-2)
     );
   });
 
-  it("easy raises stabilityDays to max(previous, new interval) and starts a new UTC-day session", async () => {
+  it("easy takes stabilityDays from the FSRS schedule and starts a new UTC-day session", async () => {
     mockReviewRepository.findByUserAndItem.mockResolvedValue(storedAudioSpokenRow());
 
     await reviewService.recordRating("user123", {
@@ -805,11 +806,11 @@ describe("ReviewService - audio_spoken mastery accounting (Epic 35 / Story 35-2)
       skillDimension: "audio_spoken",
     });
 
-    // easy: interval 10 * 3 = 30 → stabilityDays max(12, 30) = 30.
+    // Legacy row (interval 10, no difficulty): stability 10 under interval-as-stability, then easy.
     expect(upsertData()).toEqual(
       expect.objectContaining({
-        intervalDays: 30,
-        stabilityDays: 30,
+        intervalDays: 21,
+        stabilityDays: expect.closeTo(20.91025641, 5),
         productionSuccessCount: 3,
         productionSessionCount: 3,
         lastProductionAt: NOW,
@@ -817,7 +818,7 @@ describe("ReviewService - audio_spoken mastery accounting (Epic 35 / Story 35-2)
     );
   });
 
-  it("keeps stabilityDays monotonic when the new interval is shorter", async () => {
+  it("does not clamp stabilityDays to the previous value (FSRS owns stability)", async () => {
     mockReviewRepository.findByUserAndItem.mockResolvedValue(
       storedAudioSpokenRow({ stabilityDays: 45 }),
     );
@@ -829,10 +830,11 @@ describe("ReviewService - audio_spoken mastery accounting (Epic 35 / Story 35-2)
       skillDimension: "audio_spoken",
     });
 
+    // Legacy row: stability = intervalDays 10, then FSRS Good. The stored 45 is not used.
     expect(upsertData()).toEqual(
       expect.objectContaining({
-        intervalDays: 20,
-        stabilityDays: 45,
+        intervalDays: 16,
+        stabilityDays: expect.closeTo(15.82532778, 5),
         productionSuccessCount: 3,
       }),
     );
@@ -858,8 +860,8 @@ describe("ReviewService - audio_spoken mastery accounting (Epic 35 / Story 35-2)
 
     expect(upsertData()).toEqual(
       expect.objectContaining({
-        intervalDays: 6,
-        stabilityDays: 6,
+        intervalDays: 9,
+        stabilityDays: expect.closeTo(8.9649747, 5),
         productionSuccessCount: 2,
         productionSessionCount: 1,
         lastProductionAt: NOW,
@@ -867,7 +869,7 @@ describe("ReviewService - audio_spoken mastery accounting (Epic 35 / Story 35-2)
     );
   });
 
-  it("again resets stabilityDays to 0 and leaves the cumulative counters untouched", async () => {
+  it("again lowers stabilityDays via FSRS (not reset to 0) and leaves the cumulative counters untouched", async () => {
     mockReviewRepository.findByUserAndItem.mockResolvedValue(
       storedAudioSpokenRow({
         stabilityDays: 45,
@@ -886,8 +888,10 @@ describe("ReviewService - audio_spoken mastery accounting (Epic 35 / Story 35-2)
     const data = upsertData();
     expect(data).toEqual(
       expect.objectContaining({
-        intervalDays: 1,
-        stabilityDays: 0,
+        intervalDays: 0,
+        stabilityDays: expect.closeTo(1.23464828, 5),
+        state: "Relearning",
+        lapses: 1,
       }),
     );
     expect(data).not.toHaveProperty("productionSuccessCount");
@@ -906,7 +910,9 @@ describe("ReviewService - audio_spoken mastery accounting (Epic 35 / Story 35-2)
       });
 
       const data = upsertData();
-      expect(data).not.toHaveProperty("stabilityDays");
+      // FSRS columns are written on every row (Story 45-04); mastery counters are not.
+      expect(data).toHaveProperty("stabilityDays", expect.any(Number));
+      expect(data).toHaveProperty("lapses", 0);
       expect(data).not.toHaveProperty("productionSuccessCount");
       expect(data).not.toHaveProperty("productionSessionCount");
       expect(data).not.toHaveProperty("lastProductionAt");
@@ -1397,7 +1403,8 @@ describe("ReviewService - type unification and word queue (Epic 35 / Story 35-3)
         skillDimension: "digital_recognition",
         studyCount: 1,
         correctCount: 1,
-        intervalDays: 2,
+        // Stored FSRS interval is 0 (learning step); the read path maps 0 to 1 (`|| 1`).
+        intervalDays: 1,
       });
       expect(store.has(srsKey("word", "w_00001", null))).toBe(false);
     });
@@ -1422,8 +1429,8 @@ describe("ReviewService - type unification and word queue (Epic 35 / Story 35-3)
         skillDimension: "audio_spoken",
         studyCount: 1,
         correctCount: 1,
-        intervalDays: 2,
-        stabilityDays: 2,
+        intervalDays: 0,
+        stabilityDays: 2.3065,
         productionSuccessCount: 1,
         productionSessionCount: 1,
       });

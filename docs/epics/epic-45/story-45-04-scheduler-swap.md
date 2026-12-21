@@ -1,13 +1,13 @@
 ---
 purpose: "Story 45-04 — replace the interval-doubling in ReviewService.recordRating with srs-core.next; write lapses; map existing Review cards by interval-as-stability; keep the same-transaction review_rating write; no silent doubling fallback"
-status: planned
+status: completed
 last-verified: 2026-12-21
 type: planning
 ---
 
 # Story 45-04: Scheduler swap
 
-**Status:** planned
+**Status:** completed
 
 ## Requirement
 
@@ -31,11 +31,23 @@ Context: the doubling is at `apps/backend/src/modules/review/services/ReviewServ
 
 ## Verification
 
-| Command | Result  |
-| ------- | ------- |
-| not run | planned |
+| Command                                                                                  | Result                                                                             |
+| ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `npx vitest run src/nest/guards/__tests__/optional-auth-coverage.test.ts` (apps/backend) | 11 passed / 11 (after adding the two 45-03 rows)                                   |
+| `npx vitest run src/modules/review` (apps/backend)                                       | 15 files, 199 tests passed                                                         |
+| `npx vitest run` (apps/backend, full suite)                                              | 284 files, 2988 tests passed, 0 failed                                             |
+| `npm run typecheck --workspace=@mandarin/backend`                                        | exit 0                                                                             |
+| `npm run test:parity`                                                                    | exit 0; srs-core parity 8 passed (backend project) and 8 passed (frontend project) |
+| `npm run format:check`                                                                   | exit 0, all matched files use Prettier code style                                  |
+| `npm run lint`                                                                           | exit 0, 0 errors, 32 warnings (all in frontend files outside this story)           |
+| `npm run build`                                                                          | exit 0                                                                             |
+| `npm run check:commit-message`                                                           | exit 0 (pre-commit range; re-run after the commit lands)                           |
 
 ## Status
 
-- Commits: none yet.
-- Not done / limitations: all of it; the story has not started.
+- Commits: one story commit on `epic-45-fsrs-deep-modeling` (`feat(epic-45): swap interval doubling for srs-core scheduling (45-04)`).
+- Landed: `recordRating` calls `srs-core.next` with the 45-03 params and server `now`; the `* 2` / `* 3` doubling and `MAX_INTERVAL` are removed; `lapses` is written from the ts-fsrs card; legacy `Review` rows map as interval-as-stability (difficulty 5); the `review_rating` event keeps its shape; a `srs-core` failure throws and persists nothing; `Hard` is never emitted.
+- Behaviour change to review: a first `good` or `again` on a new card now yields `intervalDays` 0 (srs-core learning steps: due 10 minutes and 1 minute out), where the doubling gave 2 days and 1 day. A first `easy` yields 8 days (was 3). The new-card test covers `easy` only.
+- Mastery arithmetic change to review: the epic 35 `audio_spoken` mastery predicate now reads FSRS stability instead of doubled intervals. Under default parameters a run of `easy` ratings gives stability 8.30, 18.01, 26.82 days (was 3, 9, 27), so the 21-day threshold is crossed on the third UTC day as before, but the path differs; a lapse lowers stability rather than resetting it to 0. `mastery-seam.test.ts` was rewritten to the FSRS values. The pivot owner should review that predicate before epic 45 closes.
+- Optional-auth inventory: `UserSrsParamsRepository.ts#findParams` and `#requireUserId` were added as reviewed `guest-safe-no-user-scope` rows. `requireUserId` moved above the class so the inventory scanner binds its declaration rather than its call sites.
+- Not done / limitations: the integration (DB-backed) project was not run here; KF-007 in `known-failures.md` covers that gap.

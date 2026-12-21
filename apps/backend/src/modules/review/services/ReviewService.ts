@@ -22,7 +22,9 @@ import {
   isSkillDimension,
   normalizeReviewItemType,
 } from "@mandarin/shared-constants";
+import { DEFAULT_PARAMS, next, type SrsGrade, type SrsParams } from "@mandarin/srs-core";
 import { projectWordRecognition } from "./RecognitionProjection.js";
+import { srsCardColumns, srsRowToCard } from "./srsCardMapping.js";
 import {
   HandwritingSuppressedError,
   WRITING_SUPPRESSED_TRACK,
@@ -39,9 +41,6 @@ import type {
 } from "../types/review.js";
 
 const logger = createLogger("ReviewService");
-
-// Interval progression: simple doubling capped at 60 days
-const MAX_INTERVAL = 60;
 
 /**
  * Collect up to `maxItems` built review items from a shuffled source pool.
@@ -373,15 +372,11 @@ function utcDayKey(date: Date): string {
 /**
  * Mastery accounting for an `audio_spoken` rating (Epic 35 / Story 35-2, D2).
  *
- * Semantics (documented so Epic 45 can swap real FSRS stability into
- * `stabilityDays`):
- *  - `good` / `easy`: `productionSuccessCount + 1`; `stabilityDays =
- *    max(stabilityDays, intervalDays)` where `intervalDays` is the interval the
- *    service just computed; `productionSessionCount + 1` only when
- *    `lastProductionAt` is absent or on an earlier UTC day; `lastProductionAt`
- *    becomes `now`.
- *  - `again`: `stabilityDays` resets to 0; the cumulative counters and
- *    `lastProductionAt` are left untouched.
+ * Counters only (Epic 45 / Story 45-04): `stabilityDays` is no longer set here; the
+ * FSRS scheduler owns it for every row.
+ *  - `good` / `easy`: `productionSuccessCount + 1`; `productionSessionCount + 1` only when
+ *    `lastProductionAt` is absent or on an earlier UTC day; `lastProductionAt` becomes `now`.
+ *  - `again`: the cumulative counters and `lastProductionAt` are left untouched.
  *
  * Callers invoke this only for `skillDimension === "audio_spoken"`; other
  * dimensions and the legacy `null` row never write these columns.
@@ -389,23 +384,20 @@ function utcDayKey(date: Date): string {
 function audioSpokenMasteryUpdate(
   current: SrsRecord | null,
   rating: string,
-  intervalDays: number,
   now: Date,
 ): {
-  stabilityDays?: number;
   productionSuccessCount?: number;
   productionSessionCount?: number;
   lastProductionAt?: Date | null;
 } {
   if (rating === "again") {
-    return { stabilityDays: 0 };
+    return {};
   }
 
   const lastProductionAt = current?.lastProductionAt ?? null;
   const isNewUtcDay = lastProductionAt === null || utcDayKey(lastProductionAt) !== utcDayKey(now);
 
   return {
-    stabilityDays: Math.max(current?.stabilityDays ?? 0, intervalDays),
     productionSuccessCount: (current?.productionSuccessCount ?? 0) + 1,
     productionSessionCount: (current?.productionSessionCount ?? 0) + (isNewUtcDay ? 1 : 0),
     lastProductionAt: now,
@@ -417,19 +409,27 @@ export interface ReviewTrackReader {
   findTrack(userId: string): Promise<string | null>;
 }
 
+/** Reads the learner's FSRS parameters (`UserSrsParamsRepository.findParams`, Story 45-03). */
+export interface SrsParamsReader {
+  findParams(userId: string): Promise<SrsParams>;
+}
+
 export class ReviewService {
   private reviewRepository: IReviewRepository;
   private activityService: ActivityService;
   private trackReader: ReviewTrackReader | null;
+  private paramsReader: SrsParamsReader | null;
 
   constructor(
     reviewRepository: IReviewRepository,
     activityService: ActivityService,
     trackReader: ReviewTrackReader | null = null,
+    paramsReader: SrsParamsReader | null = null,
   ) {
     this.reviewRepository = reviewRepository;
     this.activityService = activityService;
     this.trackReader = trackReader;
+    this.paramsReader = paramsReader;
   }
 
   /**
@@ -646,8 +646,9 @@ export class ReviewService {
   }
 
   /**
-   * Record a rating for a review item and compute next review date.
-   * Simple SRS: again=reset to 1d, good=double, easy=triple, capped at MAX_INTERVAL.
+   * Record a rating for a review item and compute the next review date.
+   * Scheduling is FSRS via `@mandarin/srs-core` (Epic 45 / Story 45-04) with the learner's
+   * stored parameters; `again|good|easy` only, never `Hard`. A scheduling error throws.
    */
   async recordRating(
     userId: string,
@@ -692,21 +693,15 @@ export class ReviewService {
       skillDimension ?? null,
     );
 
-    let intervalDays: number = 1;
-    switch (rating) {
-      case "again":
-        intervalDays = 1;
-        break;
-      case "good":
-        intervalDays = Math.min((current?.intervalDays || 1) * 2, MAX_INTERVAL);
-        break;
-      case "easy":
-        intervalDays = Math.min((current?.intervalDays || 1) * 3, MAX_INTERVAL);
-        break;
-    }
-
+    // The server clock is read once per request and passed to the scheduler as `now`.
     const now = new Date();
-    const nextReview = new Date(now.getTime() + intervalDays * 86400000);
+    const params = this.paramsReader ? await this.paramsReader.findParams(userId) : DEFAULT_PARAMS;
+
+    // Epic 45 / Story 45-04: FSRS scheduling via srs-core. No fallback to interval arithmetic:
+    // a scheduling error propagates before any write, so the rating is not persisted.
+    const scheduled = next(srsRowToCard(current, now), now, rating as SrsGrade, params).card;
+    const intervalDays = scheduled.scheduled_days;
+    const nextReview = scheduled.due;
 
     // If "again", it's marked as incorrect (doesn't increment correctCount)
     const correctCount = (current?.correctCount || 0) + (rating !== "again" ? 1 : 0);
@@ -714,11 +709,11 @@ export class ReviewService {
     const projectsRecognition =
       itemType === "word" && skillDimension === SKILL_DIMENSIONS.DIGITAL_RECOGNITION;
 
-    // Epic 35 / Story 35-2 (D2): audio_spoken rows carry mastery backing.
+    // Epic 35 / Story 35-2 (D2): audio_spoken rows carry mastery counters.
     // Other dimensions and the legacy `null` row stay untouched.
     const mastery =
       skillDimension === SKILL_DIMENSIONS.AUDIO_SPOKEN
-        ? audioSpokenMasteryUpdate(current, rating, intervalDays, now)
+        ? audioSpokenMasteryUpdate(current, rating, now)
         : {};
 
     await this.reviewRepository.upsert(
@@ -732,6 +727,7 @@ export class ReviewService {
         nextReview,
         intervalDays,
         source: source || "viewed",
+        ...srsCardColumns(scheduled),
         ...mastery,
       },
       skillDimension ?? null,
