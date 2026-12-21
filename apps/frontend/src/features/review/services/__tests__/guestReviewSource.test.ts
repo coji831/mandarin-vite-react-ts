@@ -5,7 +5,15 @@
  * the pinyin step, and keeps the existing public-content fallback.
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { fetchGuestReviewItems } from "../guestReviewSource";
+import {
+  fetchGuestReviewItems,
+  getGuestCard,
+  orderGuestItemsByDue,
+  recordGuestRating,
+  resetGuestSchedule,
+} from "../guestReviewSource";
+import { DEFAULT_PARAMS, createCard, next } from "@mandarin/srs-core";
+import type { ReviewItem } from "../../types";
 import type { PinyinTonesPool } from "features/foundations";
 import type { RadicalData } from "features/radicals";
 
@@ -133,5 +141,72 @@ describe("fetchGuestReviewItems — canonical types (Story 35-3)", () => {
 
     expect(items).toHaveLength(2);
     expect(items.every((item) => item.itemType === "pinyin-syllable")).toBe(true);
+  });
+});
+
+describe("guest in-session scheduling (Story 45-06)", () => {
+  const NOW = new Date("2026-12-21T10:00:00.000Z");
+  const ITEM_ID = "guest-pinyin-八";
+
+  beforeEach(() => {
+    resetGuestSchedule();
+  });
+
+  it("advances the due time of a rated item using srs-core with DEFAULT_PARAMS", () => {
+    const expected = next(createCard(NOW), NOW, "good", DEFAULT_PARAMS).card;
+
+    const card = recordGuestRating(ITEM_ID, "good", NOW);
+
+    expect(card.due.getTime()).toBeGreaterThan(NOW.getTime());
+    expect(card.due.getTime()).toBe(expected.due.getTime());
+    expect(card.stability).toBe(expected.stability);
+    expect(getGuestCard(ITEM_ID)).toBe(card);
+  });
+
+  it("schedules a repeat rating from the stored in-session card, not from scratch", () => {
+    const first = recordGuestRating(ITEM_ID, "good", NOW);
+    const later = new Date(first.due.getTime());
+    const second = recordGuestRating(ITEM_ID, "good", later);
+
+    expect(second.reps).toBe(first.reps + 1);
+    expect(second.due.getTime()).toBeGreaterThan(later.getTime());
+  });
+
+  it("accepts again and easy as well as good", () => {
+    expect(recordGuestRating("guest-a", "again", NOW).reps).toBe(1);
+    expect(recordGuestRating("guest-b", "easy", NOW).reps).toBe(1);
+  });
+
+  it("writes nothing to localStorage or sessionStorage and makes no request", () => {
+    const localSet = vi.spyOn(Storage.prototype, "setItem");
+    const fetchSpy = vi.spyOn(globalThis, "fetch");
+
+    recordGuestRating(ITEM_ID, "good", NOW);
+    recordGuestRating(ITEM_ID, "again", NOW);
+
+    expect(localSet).not.toHaveBeenCalled();
+    expect(fetchSpy).not.toHaveBeenCalled();
+    localSet.mockRestore();
+    fetchSpy.mockRestore();
+  });
+
+  it("orders unrated items first, then rated items by ascending due time", () => {
+    const a = { id: "guest-a" } as ReviewItem;
+    const b = { id: "guest-b" } as ReviewItem;
+    const c = { id: "guest-c" } as ReviewItem;
+    recordGuestRating("guest-a", "good", NOW);
+    recordGuestRating("guest-b", "again", NOW);
+
+    const ordered = orderGuestItemsByDue([a, b, c]);
+
+    expect(ordered.map((item) => item.id)).toEqual(["guest-c", "guest-b", "guest-a"]);
+  });
+
+  it("clears the in-session schedule on reset", () => {
+    recordGuestRating(ITEM_ID, "good", NOW);
+
+    resetGuestSchedule();
+
+    expect(getGuestCard(ITEM_ID)).toBeUndefined();
   });
 });
