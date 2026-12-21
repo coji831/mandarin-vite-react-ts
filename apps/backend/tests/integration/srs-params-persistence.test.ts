@@ -67,15 +67,34 @@ const SEED_REVIEWS_PER_CARD = 4;
 
 /**
  * ActivityEvent is range-partitioned monthly on "createdAt" and has no DEFAULT partition. The
- * migrations create only `ActivityEvent_2026_12` (2026-12-01 inclusive to 2027-01-01 exclusive) and
- * `ActivityEvent_2027_01` (2027-01-01 inclusive to 2027-02-01 exclusive). Every seeded createdAt
- * must fall in [PARTITION_FLOOR_MS, PARTITION_CEILING_MS).
+ * migrations create `ActivityEvent_2026_12` (2026-12-01 inclusive to 2027-01-01 exclusive) and
+ * `ActivityEvent_2027_01` (2027-01-01 inclusive to 2027-02-01 exclusive).
  */
 const PARTITION_FLOOR_MS = Date.UTC(2026, 11, 1);
-const PARTITION_CEILING_MS = Date.UTC(2027, 1, 1);
+/**
+ * Seed window: 2026-12-01T00:00:00Z through 2027-01-30T23:59:59Z, entirely inside the two existing
+ * partitions above. Every seeded createdAt is asserted inside this window before insert.
+ */
+const SEED_WINDOW_START_MS = PARTITION_FLOOR_MS;
+const SEED_WINDOW_END_MS = Date.UTC(2027, 0, 30, 23, 59, 59);
+/** Fixed clock for the fit. The fit never reads the wall clock. */
+const FIT_NOW = new Date("2027-01-31T00:00:00.000Z");
 const DAY_MS = 86_400_000;
-/** Review spacing in days within one card; scaled down when the partition window is shorter. */
-const REVIEW_OFFSETS_DAYS = [0, 2, 7, 21];
+const HOUR_MS = 3_600_000;
+
+/**
+ * Review offsets in days from the card's first review, all within the seed window. The first
+ * review start is spread across the window by a multiplier coprime with 28, and the three gaps
+ * rotate with the card index, so intervals vary across cards and within a card. The last offset
+ * is at most 27 + 5 + 9 + 18 = 59 days, so the whole span stays inside the window.
+ */
+function cardOffsetsDays(card: number): number[] {
+  const first = (card * 13) % 28;
+  const gap1 = 1 + (card % 5);
+  const gap2 = 3 + (card % 7);
+  const gap3 = 8 + (card % 11);
+  return [first, first + gap1, first + gap1 + gap2, first + gap1 + gap2 + gap3];
+}
 
 describe.skipIf(!available)("Epic 45 SRS params persistence round trip (real DB)", () => {
   const db = testPrisma as NonNullable<typeof testPrisma>;
@@ -83,7 +102,6 @@ describe.skipIf(!available)("Epic 45 SRS params persistence round trip (real DB)
   const userId = `srs-params-${runId}`;
   const fitUserId = `srs-fit-${runId}`;
   const userIds = [userId, fitUserId];
-  const now = new Date();
 
   /** Adds one User row per generated id: UserSrsParams has a foreign key to User. */
   beforeAll(async () => {
@@ -144,31 +162,17 @@ describe.skipIf(!available)("Epic 45 SRS params persistence round trip (real DB)
   });
 
   describe("AC5: fit round trip", () => {
-    it("seeds valid review_rating events, fits with the real optimizer, and persists source fitted", async () => {
-      // Seed SEED_CARD_COUNT cards x SEED_REVIEWS_PER_CARD reviews = 400 events, every createdAt
-      // inside the migrated ActivityEvent partitions (see PARTITION_FLOOR_MS / PARTITION_CEILING_MS).
-      // The window runs from the partition floor to the earlier of now and the partition ceiling.
-      // Trade-off: until more partitions exist, the window is only as long as the days since
-      // 2026-12-01, so the review spacing is scaled down to fit and cards start at closer dates. The
-      // fit still sees 400 real events, with less spread than the earlier 300-day seed.
-      const windowEnd = Math.min(now.getTime(), PARTITION_CEILING_MS - 1000);
-      const windowDays = Math.floor((windowEnd - PARTITION_FLOOR_MS) / DAY_MS);
-      expect(
-        windowDays,
-        "Failed to seed fit events: no migrated ActivityEvent partition covers the current date",
-      ).toBeGreaterThanOrEqual(1);
-      const scale = Math.min(1, windowDays / REVIEW_OFFSETS_DAYS[REVIEW_OFFSETS_DAYS.length - 1]);
-      const offsetsDays = REVIEW_OFFSETS_DAYS.map((days) => Math.floor(days * scale));
-      const maxOffset = offsetsDays[offsetsDays.length - 1];
-      const startSlots = windowDays - maxOffset + 1;
-
-      // Each card's reviews are spaced in days so the optimizer sees realistic intervals; the
-      // ratings are a deterministic mix of again/good/easy.
+    it("seeds valid review_rating events, fits at a fixed now, and persists source fitted", async () => {
+      // Seed SEED_CARD_COUNT cards x SEED_REVIEWS_PER_CARD reviews = 400 events. Every createdAt sits
+      // inside [SEED_WINDOW_START_MS, SEED_WINDOW_END_MS], which lies in the existing December 2026
+      // and January 2027 ActivityEvent partitions. Each card's first review is spread across the
+      // window and its gaps vary (1-5, 3-9, 8-18 days), so the optimizer sees a real spread of
+      // intervals. The ratings are a deterministic mix of again/good/easy.
       const ratings = ["good", "good", "easy", "good"] as const;
       const rows: { type: string; userId: string; payload: object; createdAt: Date }[] = [];
       for (let card = 0; card < SEED_CARD_COUNT; card += 1) {
-        // daysBack counts backwards from windowEnd; 0 <= daysBack - offset and daysBack <= windowDays.
-        const startDaysBack = maxOffset + (card % startSlots);
+        const offsetsDays = cardOffsetsDays(card);
+        const hourMs = ((card * 7) % 24) * HOUR_MS;
         for (let review = 0; review < SEED_REVIEWS_PER_CARD; review += 1) {
           const rating = card % 5 === 0 && review === 1 ? "again" : ratings[review];
           const payload = {
@@ -179,12 +183,13 @@ describe.skipIf(!available)("Epic 45 SRS params persistence round trip (real DB)
           // Guard: the seed must match the schema the activity write path enforces.
           const parsed = parseActivityEvent({ type: REVIEW_RATING_EVENT, payload });
           expect(parsed.success).toBe(true);
-          const createdAt = new Date(windowEnd - (startDaysBack - offsetsDays[review]) * DAY_MS);
-          expect(createdAt.getTime()).toBeGreaterThanOrEqual(PARTITION_FLOOR_MS);
-          expect(createdAt.getTime()).toBeLessThan(PARTITION_CEILING_MS);
+          const createdAt = new Date(SEED_WINDOW_START_MS + offsetsDays[review] * DAY_MS + hourMs);
+          expect(createdAt.getTime()).toBeGreaterThanOrEqual(SEED_WINDOW_START_MS);
+          expect(createdAt.getTime()).toBeLessThanOrEqual(SEED_WINDOW_END_MS);
           rows.push({ type: REVIEW_RATING_EVENT, userId: fitUserId, payload, createdAt });
         }
       }
+      expect(rows.length).toBe(SEED_CARD_COUNT * SEED_REVIEWS_PER_CARD);
       expect(rows.length).toBeGreaterThanOrEqual(MIN_REVIEWS_FOR_FIT);
       await db.activityEvent.createMany({ data: rows });
 
@@ -201,7 +206,7 @@ describe.skipIf(!available)("Epic 45 SRS params persistence round trip (real DB)
       };
       const service = new SrsFittingService(new UserSrsParamsRepository(db), reader);
 
-      const outcome = await service.fitUserIfDue(fitUserId, now);
+      const outcome = await service.fitUserIfDue(fitUserId, FIT_NOW);
 
       expect(outcome.status).toBe("fitted");
       const row = await db.userSrsParams.findUniqueOrThrow({ where: { userId: fitUserId } });
