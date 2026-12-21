@@ -1,0 +1,1169 @@
+{
+  "fixtureVersion": 1,
+  "engine": "ts-fsrs@5.4.1 (FSRS-6), fuzz disabled",
+  "paramSets": {
+    "retention-0.84": {
+      "requestRetention": 0.84,
+      "weights": [
+        0.212, 1.2931, 2.3065, 8.2956, 6.4133, 0.8334, 3.0194, 0.001, 1.8722, 0.1666, 0.796, 1.4835,
+        0.0614, 0.2629, 1.6483, 0.6014, 1.8729, 0.5425, 0.0912, 0.0658, 0.1542
+      ]
+    },
+    "retention-0.85": {
+      "requestRetention": 0.85,
+      "weights": [
+        0.212, 1.2931, 2.3065, 8.2956, 6.4133, 0.8334, 3.0194, 0.001, 1.8722, 0.1666, 0.796, 1.4835,
+        0.0614, 0.2629, 1.6483, 0.6014, 1.8729, 0.5425, 0.0912, 0.0658, 0.1542
+      ]
+    },
+    "retention-0.90": {
+      "requestRetention": 0.9,
+      "weights": [
+        0.212, 1.2931, 2.3065, 8.2956, 6.4133, 0.8334, 3.0194, 0.001, 1.8722, 0.1666, 0.796, 1.4835,
+        0.0614, 0.2629, 1.6483, 0.6014, 1.8729, 0.5425, 0.0912, 0.0658, 0.1542
+      ]
+    },
+    "retention-0.91": {
+      "requestRetention": 0.91,
+      "weights": [
+        0.212, 1.2931, 2.3065, 8.2956, 6.4133, 0.8334, 3.0194, 0.001, 1.8722, 0.1666, 0.796, 1.4835,
+        0.0614, 0.2629, 1.6483, 0.6014, 1.8729, 0.5425, 0.0912, 0.0658, 0.1542
+      ]
+    }
+  },
+  "cases": [
+    {
+      "id": "new-card-preview-0.90",
+      "paramSet": "retention-0.90",
+      "start": "2026-12-21T09:00:00.000Z",
+      "history": [],
+      "queryAt": "2026-12-21T09:00:00.000Z",
+      "expect": {
+        "initial": {
+          "due": 1797843600000,
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0,
+          "last_review": null
+        },
+        "steps": [],
+        "preview": {
+          "1": {
+            "card": {
+              "due": 1797843660000,
+              "stability": "0.212000",
+              "difficulty": "6.413300",
+              "elapsed_days": 0,
+              "scheduled_days": 0,
+              "reps": 1,
+              "lapses": 0,
+              "learning_steps": 0,
+              "state": 1,
+              "last_review": 1797843600000
+            },
+            "log": {
+              "rating": 1,
+              "state": 0,
+              "due": 1797843600000,
+              "stability": 0,
+              "difficulty": 0,
+              "elapsed_days": 0,
+              "last_elapsed_days": 0,
+              "scheduled_days": 0,
+              "learning_steps": 0,
+              "review": 1797843600000
+            }
+          },
+          "2": {
+            "card": {
+              "due": 1797843960000,
+              "stability": "1.293100",
+              "difficulty": "5.112171",
+              "elapsed_days": 0,
+              "scheduled_days": 0,
+              "reps": 1,
+              "lapses": 0,
+              "learning_steps": 0,
+              "state": 1,
+              "last_review": 1797843600000
+            },
+            "log": {
+              "rating": 2,
+              "state": 0,
+              "due": 1797843600000,
+              "stability": 0,
+              "difficulty": 0,
+              "elapsed_days": 0,
+              "last_elapsed_days": 0,
+              "scheduled_days": 0,
+              "learning_steps": 0,
+              "review": 1797843600000
+            }
+          },
+          "3": {
+            "card": {
+              "due": 1797844200000,
+              "stability": "2.306500",
+              "difficulty": "2.118104",
+              "elapsed_days": 0,
+              "scheduled_days": 0,
+              "reps": 1,
+              "lapses": 0,
+              "learning_steps": 1,
+              "state": 1,
+              "last_review": 1797843600000
+            },
+            "log": {
+              "rating": 3,
+              "state": 0,
+              "due": 1797843600000,
+              "stability": 0,
+              "difficulty": 0,
+              "elapsed_days": 0,
+              "last_elapsed_days": 0,
+              "scheduled_days": 0,
+              "learning_steps": 0,
+              "review": 1797843600000
+            }
+          },
+          "4": {
+            "card": {
+              "due": 1798534800000,
+              "stability": "8.295600",
+              "difficulty": 1,
+              "elapsed_days": 0,
+              "scheduled_days": 8,
+              "reps": 1,
+              "lapses": 0,
+              "learning_steps": 0,
+              "state": 2,
+              "last_review": 1797843600000
+            },
+            "log": {
+              "rating": 4,
+              "state": 0,
+              "due": 1797843600000,
+              "stability": 0,
+              "difficulty": 0,
+              "elapsed_days": 0,
+              "last_elapsed_days": 0,
+              "scheduled_days": 0,
+              "learning_steps": 0,
+              "review": 1797843600000
+            }
+          }
+        },
+        "retrievability": 0
+      }
+    },
+    {
+      "id": "good-good-good-0.90",
+      "paramSet": "retention-0.90",
+      "start": "2026-12-21T09:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-12-21T09:00:00.000Z",
+          "grade": "good"
+        },
+        {
+          "at": "2026-12-22T09:00:00.000Z",
+          "grade": "good"
+        },
+        {
+          "at": "2026-12-26T09:00:00.000Z",
+          "grade": "good"
+        }
+      ],
+      "queryAt": "2027-01-02T09:00:00.000Z",
+      "expect": {
+        "initial": {
+          "due": 1797843600000,
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0,
+          "last_review": null
+        },
+        "steps": [
+          {
+            "card": {
+              "due": 1797844200000,
+              "stability": "2.306500",
+              "difficulty": "2.118104",
+              "elapsed_days": 0,
+              "scheduled_days": 0,
+              "reps": 1,
+              "lapses": 0,
+              "learning_steps": 1,
+              "state": 1,
+              "last_review": 1797843600000
+            },
+            "log": {
+              "rating": 3,
+              "state": 0,
+              "due": 1797843600000,
+              "stability": 0,
+              "difficulty": 0,
+              "elapsed_days": 0,
+              "last_elapsed_days": 0,
+              "scheduled_days": 0,
+              "learning_steps": 0,
+              "review": 1797843600000
+            }
+          },
+          {
+            "card": {
+              "due": 1798534800000,
+              "stability": "7.315301",
+              "difficulty": "2.111214",
+              "elapsed_days": 1,
+              "scheduled_days": 7,
+              "reps": 2,
+              "lapses": 0,
+              "learning_steps": 0,
+              "state": 2,
+              "last_review": 1797930000000
+            },
+            "log": {
+              "rating": 3,
+              "state": 1,
+              "due": 1797843600000,
+              "stability": "2.306500",
+              "difficulty": "2.118104",
+              "elapsed_days": 1,
+              "last_elapsed_days": 0,
+              "scheduled_days": 0,
+              "learning_steps": 1,
+              "review": 1797930000000
+            }
+          },
+          {
+            "card": {
+              "due": 1800262800000,
+              "stability": "23.188957",
+              "difficulty": "2.104331",
+              "elapsed_days": 4,
+              "scheduled_days": 23,
+              "reps": 3,
+              "lapses": 0,
+              "learning_steps": 0,
+              "state": 2,
+              "last_review": 1798275600000
+            },
+            "log": {
+              "rating": 3,
+              "state": 2,
+              "due": 1797930000000,
+              "stability": "7.315301",
+              "difficulty": "2.111214",
+              "elapsed_days": 4,
+              "last_elapsed_days": 1,
+              "scheduled_days": 7,
+              "learning_steps": 0,
+              "review": 1798275600000
+            }
+          }
+        ],
+        "preview": {
+          "1": {
+            "card": {
+              "due": 1798881000000,
+              "stability": "1.981613",
+              "difficulty": "7.389976",
+              "elapsed_days": 7,
+              "scheduled_days": 0,
+              "reps": 4,
+              "lapses": 1,
+              "learning_steps": 0,
+              "state": 3,
+              "last_review": 1798880400000
+            },
+            "log": {
+              "rating": 1,
+              "state": 2,
+              "due": 1798275600000,
+              "stability": "23.188957",
+              "difficulty": "2.104331",
+              "elapsed_days": 7,
+              "last_elapsed_days": 4,
+              "scheduled_days": 23,
+              "learning_steps": 0,
+              "review": 1798880400000
+            }
+          },
+          "2": {
+            "card": {
+              "due": 1802163600000,
+              "stability": "38.327352",
+              "difficulty": "4.743716",
+              "elapsed_days": 7,
+              "scheduled_days": 38,
+              "reps": 4,
+              "lapses": 0,
+              "learning_steps": 0,
+              "state": 2,
+              "last_review": 1798880400000
+            },
+            "log": {
+              "rating": 2,
+              "state": 2,
+              "due": 1798275600000,
+              "stability": "23.188957",
+              "difficulty": "2.104331",
+              "elapsed_days": 7,
+              "last_elapsed_days": 4,
+              "scheduled_days": 23,
+              "learning_steps": 0,
+              "review": 1798880400000
+            }
+          },
+          "3": {
+            "card": {
+              "due": 1803027600000,
+              "stability": "48.360881",
+              "difficulty": "2.097455",
+              "elapsed_days": 7,
+              "scheduled_days": 48,
+              "reps": 4,
+              "lapses": 0,
+              "learning_steps": 0,
+              "state": 2,
+              "last_review": 1798880400000
+            },
+            "log": {
+              "rating": 3,
+              "state": 2,
+              "due": 1798275600000,
+              "stability": "23.188957",
+              "difficulty": "2.104331",
+              "elapsed_days": 7,
+              "last_elapsed_days": 4,
+              "scheduled_days": 23,
+              "learning_steps": 0,
+              "review": 1798880400000
+            }
+          },
+          "4": {
+            "card": {
+              "due": 1804928400000,
+              "stability": "70.333453",
+              "difficulty": 1,
+              "elapsed_days": 7,
+              "scheduled_days": 70,
+              "reps": 4,
+              "lapses": 0,
+              "learning_steps": 0,
+              "state": 2,
+              "last_review": 1798880400000
+            },
+            "log": {
+              "rating": 4,
+              "state": 2,
+              "due": 1798275600000,
+              "stability": "23.188957",
+              "difficulty": "2.104331",
+              "elapsed_days": 7,
+              "last_elapsed_days": 4,
+              "scheduled_days": 23,
+              "learning_steps": 0,
+              "review": 1798880400000
+            }
+          }
+        },
+        "retrievability": "0.960815"
+      }
+    },
+    {
+      "id": "again-then-recover-0.85",
+      "paramSet": "retention-0.85",
+      "start": "2026-12-21T09:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-12-21T09:00:00.000Z",
+          "grade": "again"
+        },
+        {
+          "at": "2026-12-21T09:10:00.000Z",
+          "grade": "good"
+        },
+        {
+          "at": "2026-12-22T09:10:00.000Z",
+          "grade": "good"
+        }
+      ],
+      "queryAt": "2026-12-23T09:00:00.000Z",
+      "expect": {
+        "initial": {
+          "due": 1797843600000,
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0,
+          "last_review": null
+        },
+        "steps": [
+          {
+            "card": {
+              "due": 1797843660000,
+              "stability": "0.212000",
+              "difficulty": "6.413300",
+              "elapsed_days": 0,
+              "scheduled_days": 0,
+              "reps": 1,
+              "lapses": 0,
+              "learning_steps": 0,
+              "state": 1,
+              "last_review": 1797843600000
+            },
+            "log": {
+              "rating": 1,
+              "state": 0,
+              "due": 1797843600000,
+              "stability": 0,
+              "difficulty": 0,
+              "elapsed_days": 0,
+              "last_elapsed_days": 0,
+              "scheduled_days": 0,
+              "learning_steps": 0,
+              "review": 1797843600000
+            }
+          },
+          {
+            "card": {
+              "due": 1797844800000,
+              "stability": "0.246689",
+              "difficulty": "6.402115",
+              "elapsed_days": 0,
+              "scheduled_days": 0,
+              "reps": 2,
+              "lapses": 0,
+              "learning_steps": 1,
+              "state": 1,
+              "last_review": 1797844200000
+            },
+            "log": {
+              "rating": 3,
+              "state": 1,
+              "due": 1797843600000,
+              "stability": "0.212000",
+              "difficulty": "6.413300",
+              "elapsed_days": 0,
+              "last_elapsed_days": 0,
+              "scheduled_days": 0,
+              "learning_steps": 0,
+              "review": 1797844200000
+            }
+          },
+          {
+            "card": {
+              "due": 1798276200000,
+              "stability": "2.021477",
+              "difficulty": "6.390941",
+              "elapsed_days": 1,
+              "scheduled_days": 4,
+              "reps": 3,
+              "lapses": 0,
+              "learning_steps": 0,
+              "state": 2,
+              "last_review": 1797930600000
+            },
+            "log": {
+              "rating": 3,
+              "state": 1,
+              "due": 1797844200000,
+              "stability": "0.246689",
+              "difficulty": "6.402115",
+              "elapsed_days": 1,
+              "last_elapsed_days": 0,
+              "scheduled_days": 0,
+              "learning_steps": 1,
+              "review": 1797930600000
+            }
+          }
+        ],
+        "preview": {
+          "1": {
+            "card": {
+              "due": 1798017000000,
+              "stability": "0.492341",
+              "difficulty": "8.798955",
+              "elapsed_days": 1,
+              "scheduled_days": 0,
+              "reps": 4,
+              "lapses": 1,
+              "learning_steps": 0,
+              "state": 3,
+              "last_review": 1798016400000
+            },
+            "log": {
+              "rating": 1,
+              "state": 2,
+              "due": 1797930600000,
+              "stability": "2.021477",
+              "difficulty": "6.390941",
+              "elapsed_days": 1,
+              "last_elapsed_days": 1,
+              "scheduled_days": 4,
+              "learning_steps": 0,
+              "review": 1798016400000
+            }
+          },
+          "2": {
+            "card": {
+              "due": 1798621200000,
+              "stability": "3.583627",
+              "difficulty": "7.589367",
+              "elapsed_days": 1,
+              "scheduled_days": 7,
+              "reps": 4,
+              "lapses": 0,
+              "learning_steps": 0,
+              "state": 2,
+              "last_review": 1798016400000
+            },
+            "log": {
+              "rating": 2,
+              "state": 2,
+              "due": 1797930600000,
+              "stability": "2.021477",
+              "difficulty": "6.390941",
+              "elapsed_days": 1,
+              "last_elapsed_days": 1,
+              "scheduled_days": 4,
+              "learning_steps": 0,
+              "review": 1798016400000
+            }
+          },
+          "3": {
+            "card": {
+              "due": 1798794000000,
+              "stability": "4.618999",
+              "difficulty": "6.379779",
+              "elapsed_days": 1,
+              "scheduled_days": 9,
+              "reps": 4,
+              "lapses": 0,
+              "learning_steps": 0,
+              "state": 2,
+              "last_review": 1798016400000
+            },
+            "log": {
+              "rating": 3,
+              "state": 2,
+              "due": 1797930600000,
+              "stability": "2.021477",
+              "difficulty": "6.390941",
+              "elapsed_days": 1,
+              "last_elapsed_days": 1,
+              "scheduled_days": 4,
+              "learning_steps": 0,
+              "review": 1798016400000
+            }
+          },
+          "4": {
+            "card": {
+              "due": 1799139600000,
+              "stability": "6.886377",
+              "difficulty": "5.170190",
+              "elapsed_days": 1,
+              "scheduled_days": 13,
+              "reps": 4,
+              "lapses": 0,
+              "learning_steps": 0,
+              "state": 2,
+              "last_review": 1798016400000
+            },
+            "log": {
+              "rating": 4,
+              "state": 2,
+              "due": 1797930600000,
+              "stability": "2.021477",
+              "difficulty": "6.390941",
+              "elapsed_days": 1,
+              "last_elapsed_days": 1,
+              "scheduled_days": 4,
+              "learning_steps": 0,
+              "review": 1798016400000
+            }
+          }
+        },
+        "retrievability": 1
+      }
+    },
+    {
+      "id": "lapse-relearning-0.85",
+      "paramSet": "retention-0.85",
+      "start": "2026-12-21T09:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-12-21T09:00:00.000Z",
+          "grade": "good"
+        },
+        {
+          "at": "2026-12-22T09:00:00.000Z",
+          "grade": "good"
+        },
+        {
+          "at": "2026-12-26T09:00:00.000Z",
+          "grade": "good"
+        },
+        {
+          "at": "2027-01-05T09:00:00.000Z",
+          "grade": "again"
+        },
+        {
+          "at": "2027-01-05T09:10:00.000Z",
+          "grade": "good"
+        },
+        {
+          "at": "2027-01-09T09:00:00.000Z",
+          "grade": "good"
+        }
+      ],
+      "queryAt": "2027-01-20T09:00:00.000Z",
+      "expect": {
+        "initial": {
+          "due": 1797843600000,
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0,
+          "last_review": null
+        },
+        "steps": [
+          {
+            "card": {
+              "due": 1797844200000,
+              "stability": "2.306500",
+              "difficulty": "2.118104",
+              "elapsed_days": 0,
+              "scheduled_days": 0,
+              "reps": 1,
+              "lapses": 0,
+              "learning_steps": 1,
+              "state": 1,
+              "last_review": 1797843600000
+            },
+            "log": {
+              "rating": 3,
+              "state": 0,
+              "due": 1797843600000,
+              "stability": 0,
+              "difficulty": 0,
+              "elapsed_days": 0,
+              "last_elapsed_days": 0,
+              "scheduled_days": 0,
+              "learning_steps": 0,
+              "review": 1797843600000
+            }
+          },
+          {
+            "card": {
+              "due": 1799139600000,
+              "stability": "7.315301",
+              "difficulty": "2.111214",
+              "elapsed_days": 1,
+              "scheduled_days": 14,
+              "reps": 2,
+              "lapses": 0,
+              "learning_steps": 0,
+              "state": 2,
+              "last_review": 1797930000000
+            },
+            "log": {
+              "rating": 3,
+              "state": 1,
+              "due": 1797843600000,
+              "stability": "2.306500",
+              "difficulty": "2.118104",
+              "elapsed_days": 1,
+              "last_elapsed_days": 0,
+              "scheduled_days": 0,
+              "learning_steps": 1,
+              "review": 1797930000000
+            }
+          },
+          {
+            "card": {
+              "due": 1802077200000,
+              "stability": "23.188957",
+              "difficulty": "2.104331",
+              "elapsed_days": 4,
+              "scheduled_days": 44,
+              "reps": 3,
+              "lapses": 0,
+              "learning_steps": 0,
+              "state": 2,
+              "last_review": 1798275600000
+            },
+            "log": {
+              "rating": 3,
+              "state": 2,
+              "due": 1797930000000,
+              "stability": "7.315301",
+              "difficulty": "2.111214",
+              "elapsed_days": 4,
+              "last_elapsed_days": 1,
+              "scheduled_days": 14,
+              "learning_steps": 0,
+              "review": 1798275600000
+            }
+          },
+          {
+            "card": {
+              "due": 1799140200000,
+              "stability": "2.026985",
+              "difficulty": "7.389976",
+              "elapsed_days": 10,
+              "scheduled_days": 0,
+              "reps": 4,
+              "lapses": 1,
+              "learning_steps": 0,
+              "state": 3,
+              "last_review": 1799139600000
+            },
+            "log": {
+              "rating": 1,
+              "state": 2,
+              "due": 1798275600000,
+              "stability": "23.188957",
+              "difficulty": "2.104331",
+              "elapsed_days": 10,
+              "last_elapsed_days": 4,
+              "scheduled_days": 44,
+              "learning_steps": 0,
+              "review": 1799139600000
+            }
+          },
+          {
+            "card": {
+              "due": 1799485800000,
+              "stability": "2.033044",
+              "difficulty": "7.377814",
+              "elapsed_days": 0,
+              "scheduled_days": 4,
+              "reps": 5,
+              "lapses": 1,
+              "learning_steps": 0,
+              "state": 2,
+              "last_review": 1799140200000
+            },
+            "log": {
+              "rating": 3,
+              "state": 3,
+              "due": 1799139600000,
+              "stability": "2.026985",
+              "difficulty": "7.389976",
+              "elapsed_days": 0,
+              "last_elapsed_days": 10,
+              "scheduled_days": 0,
+              "learning_steps": 0,
+              "review": 1799140200000
+            }
+          },
+          {
+            "card": {
+              "due": 1800694800000,
+              "stability": "7.532095",
+              "difficulty": "7.365665",
+              "elapsed_days": 4,
+              "scheduled_days": 14,
+              "reps": 6,
+              "lapses": 1,
+              "learning_steps": 0,
+              "state": 2,
+              "last_review": 1799485200000
+            },
+            "log": {
+              "rating": 3,
+              "state": 2,
+              "due": 1799140200000,
+              "stability": "2.033044",
+              "difficulty": "7.377814",
+              "elapsed_days": 4,
+              "last_elapsed_days": 0,
+              "scheduled_days": 4,
+              "learning_steps": 0,
+              "review": 1799485200000
+            }
+          }
+        ],
+        "preview": {
+          "1": {
+            "card": {
+              "due": 1800436200000,
+              "stability": "1.226892",
+              "difficulty": "9.119340",
+              "elapsed_days": 11,
+              "scheduled_days": 0,
+              "reps": 7,
+              "lapses": 2,
+              "learning_steps": 0,
+              "state": 3,
+              "last_review": 1800435600000
+            },
+            "log": {
+              "rating": 1,
+              "state": 2,
+              "due": 1799485200000,
+              "stability": "7.532095",
+              "difficulty": "7.365665",
+              "elapsed_days": 11,
+              "last_elapsed_days": 4,
+              "scheduled_days": 14,
+              "learning_steps": 0,
+              "review": 1800435600000
+            }
+          },
+          "2": {
+            "card": {
+              "due": 1803027600000,
+              "stability": "15.737598",
+              "difficulty": "8.236434",
+              "elapsed_days": 11,
+              "scheduled_days": 30,
+              "reps": 7,
+              "lapses": 1,
+              "learning_steps": 0,
+              "state": 2,
+              "last_review": 1800435600000
+            },
+            "log": {
+              "rating": 2,
+              "state": 2,
+              "due": 1799485200000,
+              "stability": "7.532095",
+              "difficulty": "7.365665",
+              "elapsed_days": 11,
+              "last_elapsed_days": 4,
+              "scheduled_days": 14,
+              "learning_steps": 0,
+              "review": 1800435600000
+            }
+          },
+          "3": {
+            "card": {
+              "due": 1803891600000,
+              "stability": "21.176097",
+              "difficulty": "7.353527",
+              "elapsed_days": 11,
+              "scheduled_days": 40,
+              "reps": 7,
+              "lapses": 1,
+              "learning_steps": 0,
+              "state": 2,
+              "last_review": 1800435600000
+            },
+            "log": {
+              "rating": 3,
+              "state": 2,
+              "due": 1799485200000,
+              "stability": "7.532095",
+              "difficulty": "7.365665",
+              "elapsed_days": 11,
+              "last_elapsed_days": 4,
+              "scheduled_days": 14,
+              "learning_steps": 0,
+              "review": 1800435600000
+            }
+          },
+          "4": {
+            "card": {
+              "due": 1805878800000,
+              "stability": "33.085946",
+              "difficulty": "6.470621",
+              "elapsed_days": 11,
+              "scheduled_days": 63,
+              "reps": 7,
+              "lapses": 1,
+              "learning_steps": 0,
+              "state": 2,
+              "last_review": 1800435600000
+            },
+            "log": {
+              "rating": 4,
+              "state": 2,
+              "due": 1799485200000,
+              "stability": "7.532095",
+              "difficulty": "7.365665",
+              "elapsed_days": 11,
+              "last_elapsed_days": 4,
+              "scheduled_days": 14,
+              "learning_steps": 0,
+              "review": 1800435600000
+            }
+          }
+        },
+        "retrievability": "0.871951"
+      }
+    },
+    {
+      "id": "easy-path-0.90",
+      "paramSet": "retention-0.90",
+      "start": "2026-12-21T09:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-12-21T09:00:00.000Z",
+          "grade": "easy"
+        },
+        {
+          "at": "2026-12-25T09:00:00.000Z",
+          "grade": "easy"
+        },
+        {
+          "at": "2027-01-08T09:00:00.000Z",
+          "grade": "easy"
+        }
+      ],
+      "queryAt": "2027-02-01T09:00:00.000Z",
+      "expect": {
+        "initial": {
+          "due": 1797843600000,
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0,
+          "last_review": null
+        },
+        "steps": [
+          {
+            "card": {
+              "due": 1798534800000,
+              "stability": "8.295600",
+              "difficulty": 1,
+              "elapsed_days": 0,
+              "scheduled_days": 8,
+              "reps": 1,
+              "lapses": 0,
+              "learning_steps": 0,
+              "state": 2,
+              "last_review": 1797843600000
+            },
+            "log": {
+              "rating": 4,
+              "state": 0,
+              "due": 1797843600000,
+              "stability": 0,
+              "difficulty": 0,
+              "elapsed_days": 0,
+              "last_elapsed_days": 0,
+              "scheduled_days": 0,
+              "learning_steps": 0,
+              "review": 1797843600000
+            }
+          },
+          {
+            "card": {
+              "due": 1801818000000,
+              "stability": "41.819013",
+              "difficulty": 1,
+              "elapsed_days": 4,
+              "scheduled_days": 42,
+              "reps": 2,
+              "lapses": 0,
+              "learning_steps": 0,
+              "state": 2,
+              "last_review": 1798189200000
+            },
+            "log": {
+              "rating": 4,
+              "state": 2,
+              "due": 1797843600000,
+              "stability": "8.295600",
+              "difficulty": 1,
+              "elapsed_days": 4,
+              "last_elapsed_days": 0,
+              "scheduled_days": 8,
+              "learning_steps": 0,
+              "review": 1798189200000
+            }
+          },
+          {
+            "card": {
+              "due": 1811235600000,
+              "stability": "136.628292",
+              "difficulty": 1,
+              "elapsed_days": 14,
+              "scheduled_days": 137,
+              "reps": 3,
+              "lapses": 0,
+              "learning_steps": 0,
+              "state": 2,
+              "last_review": 1799398800000
+            },
+            "log": {
+              "rating": 4,
+              "state": 2,
+              "due": 1798189200000,
+              "stability": "41.819013",
+              "difficulty": 1,
+              "elapsed_days": 14,
+              "last_elapsed_days": 4,
+              "scheduled_days": 42,
+              "learning_steps": 0,
+              "review": 1799398800000
+            }
+          }
+        ],
+        "preview": {
+          "1": {
+            "card": {
+              "due": 1801473000000,
+              "stability": "4.090933",
+              "difficulty": "7.026990",
+              "elapsed_days": 24,
+              "scheduled_days": 0,
+              "reps": 4,
+              "lapses": 1,
+              "learning_steps": 0,
+              "state": 3,
+              "last_review": 1801472400000
+            },
+            "log": {
+              "rating": 1,
+              "state": 2,
+              "due": 1799398800000,
+              "stability": "136.628292",
+              "difficulty": 1,
+              "elapsed_days": 24,
+              "last_elapsed_days": 14,
+              "scheduled_days": 137,
+              "learning_steps": 0,
+              "review": 1801472400000
+            }
+          },
+          "2": {
+            "card": {
+              "due": 1817197200000,
+              "stability": "182.440231",
+              "difficulty": "4.010609",
+              "elapsed_days": 24,
+              "scheduled_days": 182,
+              "reps": 4,
+              "lapses": 0,
+              "learning_steps": 0,
+              "state": 2,
+              "last_review": 1801472400000
+            },
+            "log": {
+              "rating": 2,
+              "state": 2,
+              "due": 1799398800000,
+              "stability": "136.628292",
+              "difficulty": 1,
+              "elapsed_days": 24,
+              "last_elapsed_days": 14,
+              "scheduled_days": 137,
+              "learning_steps": 0,
+              "review": 1801472400000
+            }
+          },
+          "3": {
+            "card": {
+              "due": 1819875600000,
+              "stability": "212.803782",
+              "difficulty": 1,
+              "elapsed_days": 24,
+              "scheduled_days": 213,
+              "reps": 4,
+              "lapses": 0,
+              "learning_steps": 0,
+              "state": 2,
+              "last_review": 1801472400000
+            },
+            "log": {
+              "rating": 3,
+              "state": 2,
+              "due": 1799398800000,
+              "stability": "136.628292",
+              "difficulty": 1,
+              "elapsed_days": 24,
+              "last_elapsed_days": 14,
+              "scheduled_days": 137,
+              "learning_steps": 0,
+              "review": 1801472400000
+            }
+          },
+          "4": {
+            "card": {
+              "due": 1825578000000,
+              "stability": "279.297366",
+              "difficulty": 1,
+              "elapsed_days": 24,
+              "scheduled_days": 279,
+              "reps": 4,
+              "lapses": 0,
+              "learning_steps": 0,
+              "state": 2,
+              "last_review": 1801472400000
+            },
+            "log": {
+              "rating": 4,
+              "state": 2,
+              "due": 1799398800000,
+              "stability": "136.628292",
+              "difficulty": 1,
+              "elapsed_days": 24,
+              "last_elapsed_days": 14,
+              "scheduled_days": 137,
+              "learning_steps": 0,
+              "review": 1801472400000
+            }
+          }
+        },
+        "retrievability": "0.975797"
+      }
+    },
+    {
+      "id": "retention-0.84-rejected",
+      "paramSet": "retention-0.84",
+      "start": "2026-12-21T09:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-12-21T09:00:00.000Z",
+          "grade": "good"
+        }
+      ],
+      "queryAt": "2026-12-21T09:00:00.000Z",
+      "expect": {
+        "error": "InvalidRetentionError"
+      }
+    },
+    {
+      "id": "retention-0.91-rejected",
+      "paramSet": "retention-0.91",
+      "start": "2026-12-21T09:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-12-21T09:00:00.000Z",
+          "grade": "good"
+        }
+      ],
+      "queryAt": "2026-12-21T09:00:00.000Z",
+      "expect": {
+        "error": "InvalidRetentionError"
+      }
+    }
+  ]
+}

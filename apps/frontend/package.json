@@ -20,7 +20,8 @@
     "build-storybook": "storybook build",
     "chromatic": "npx chromatic --exit-on-upload-errors --exit-zero-on-changes",
     "test-storybook": "vitest run --project storybook",
-    "e2e": "node e2e/writing-practice-320.e2e.mjs && node e2e/assistant-panel.e2e.mjs"
+    "e2e": "node e2e/writing-practice-320.e2e.mjs && node e2e/assistant-panel.e2e.mjs",
+    "test:parity": "vitest run --project='!storybook' src/__tests__/srs-core-parity.test.ts"
   },
   "dependencies": {
     "@coji831/spine-react": "^0.10.0",
@@ -28,6 +29,7 @@
     "@mandarin/shared-constants": "*",
     "@mandarin/shared-types": "*",
     "@mandarin/shared-utils": "*",
+    "@mandarin/srs-core": "*",
     "axios": "^1.18.0",
     "hanzi-writer": "^3.7.3",
     "lucide-react": "^1.32.0",

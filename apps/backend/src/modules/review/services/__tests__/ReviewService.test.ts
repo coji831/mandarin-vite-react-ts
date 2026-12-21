@@ -257,6 +257,32 @@ describe("ReviewService - buildRadicalItem", () => {
       expect(items[0].studyCount).toBe(5);
     });
 
+    it("keeps a zero intervalDays (FSRS learning step, Epic 45 / Story 45-04) instead of defaulting to 1", async () => {
+      const radical = createMockRadical("rad_0001");
+      vi.mocked(prisma.radical.findMany).mockResolvedValue([radical] as any);
+      mockReviewRepository.findByUserAndTypes.mockResolvedValue([
+        {
+          id: "srs-zero",
+          itemType: "radical",
+          itemId: "rad_0001",
+          nextReview: new Date(Date.now() + 600_000),
+          lastReviewed: new Date(),
+          studyCount: 1,
+          correctCount: 0,
+          intervalDays: 0,
+        },
+      ]);
+
+      const items = await reviewService.getReviewItems("user123", {
+        source: "all",
+        type: "radical",
+        limit: 10,
+      });
+
+      expect(items).toHaveLength(1);
+      expect(items[0].intervalDays).toBe(0);
+    });
+
     it("should return item when no SRS record exists (new item) with source=due", async () => {
       const radical = createMockRadical("rad_0001");
       vi.mocked(prisma.radical.findMany).mockResolvedValue([radical] as any);
@@ -429,7 +455,7 @@ describe("ReviewService - recordRating skill dimension (Epic 27 / Story 27-2)", 
       "w_00001",
       expect.objectContaining({ studyCount: 1, correctCount: 1 }),
       "audio_spoken",
-      undefined,
+      expect.any(Function),
     );
   });
 
@@ -463,7 +489,7 @@ describe("ReviewService - recordRating skill dimension (Epic 27 / Story 27-2)", 
       "w_00001",
       expect.anything(),
       "handwriting",
-      undefined,
+      expect.any(Function),
     );
 
     await reviewService.recordRating("user123", {
@@ -479,7 +505,7 @@ describe("ReviewService - recordRating skill dimension (Epic 27 / Story 27-2)", 
       "rad_0001",
       expect.anything(),
       "digital_recognition",
-      undefined,
+      expect.any(Function),
     );
   });
 
@@ -502,7 +528,7 @@ describe("ReviewService - recordRating skill dimension (Epic 27 / Story 27-2)", 
       "rad_0001",
       expect.objectContaining({ studyCount: 1 }),
       null,
-      undefined,
+      expect.any(Function),
     );
   });
 
@@ -526,6 +552,8 @@ describe("ReviewService - recordRating skill dimension (Epic 27 / Story 27-2)", 
 });
 
 describe("ReviewService - review_rating activity event (Epic 32 / Story 32-5)", () => {
+  // Stand-in for the Prisma interactive-transaction client the repository hands to afterWrite.
+  const FAKE_TX = { wordCharacter: { findMany: vi.fn().mockResolvedValue([]) } };
   let reviewService: ReviewService;
   let mockReviewRepository: any;
   let mockActivityService: any;
@@ -535,22 +563,20 @@ describe("ReviewService - review_rating activity event (Epic 32 / Story 32-5)", 
 
     mockReviewRepository = {
       findByUserAndItem: vi.fn().mockResolvedValue(null),
-      upsert: vi.fn().mockResolvedValue({}),
+      // Mirrors ReviewRepository.upsert: the afterWrite hook runs with the transaction client.
+      upsert: vi.fn(async (...args: unknown[]) => {
+        const afterWrite = args[5] as ((tx: unknown) => Promise<void>) | undefined;
+        if (afterWrite) await afterWrite(FAKE_TX);
+        return {};
+      }),
     };
-    mockActivityService = { record: vi.fn() };
+    mockActivityService = { recordWithin: vi.fn().mockResolvedValue(undefined) };
 
     reviewService = new ReviewService(mockReviewRepository, mockActivityService);
   });
 
-  it("records review_rating only after the upsert promise resolves", async () => {
-    let resolveUpsert!: (value: unknown) => void;
-    mockReviewRepository.upsert.mockReturnValue(
-      new Promise((resolve) => {
-        resolveUpsert = resolve;
-      }),
-    );
-
-    const pending = reviewService.recordRating("user123", {
+  it("writes review_rating inside the upsert transaction with its client", async () => {
+    const result = await reviewService.recordRating("user123", {
       itemType: "word",
       itemId: "w_00001",
       rating: "good",
@@ -558,17 +584,12 @@ describe("ReviewService - review_rating activity event (Epic 32 / Story 32-5)", 
       source: "due",
       responseMs: 420,
     });
-    await new Promise((resolve) => setTimeout(resolve, 0));
 
+    // FSRS (Story 45-04): a first Good on a New card enters the 10-minute learning step.
+    expect(result.intervalDays).toBe(0);
     expect(mockReviewRepository.upsert).toHaveBeenCalledTimes(1);
-    expect(mockActivityService.record).not.toHaveBeenCalled();
-
-    resolveUpsert({});
-    const result = await pending;
-
-    expect(result.intervalDays).toBe(2);
-    expect(mockActivityService.record).toHaveBeenCalledTimes(1);
-    expect(mockActivityService.record).toHaveBeenCalledWith("user123", {
+    expect(mockActivityService.recordWithin).toHaveBeenCalledTimes(1);
+    expect(mockActivityService.recordWithin).toHaveBeenCalledWith(FAKE_TX, "user123", {
       type: "review_rating",
       payload: {
         itemType: "word",
@@ -581,23 +602,61 @@ describe("ReviewService - review_rating activity event (Epic 32 / Story 32-5)", 
     });
   });
 
-  it("does not call record from inside the repository transaction/afterWrite", async () => {
-    const sequence: string[] = [];
+  it("rolls the SrsCardState write back and propagates when the event write fails", async () => {
+    // Fake transaction: staged writes commit only when the whole callback resolves.
+    const committed: unknown[] = [];
     mockReviewRepository.upsert.mockImplementation(async (...args: unknown[]) => {
-      sequence.push("upsert:start");
+      const staged: unknown[] = [{ srsCardState: args[3] }];
       const afterWrite = args[5] as ((tx: unknown) => Promise<void>) | undefined;
-      if (afterWrite) {
-        await afterWrite({
-          wordCharacter: { findMany: vi.fn().mockResolvedValue([]) },
-        });
-      }
-      sequence.push("upsert:end");
+      if (afterWrite) await afterWrite(FAKE_TX);
+      committed.push(...staged);
       return {};
     });
-    mockActivityService.record.mockImplementation(() => {
-      sequence.push("record");
+    mockActivityService.recordWithin.mockRejectedValue(
+      new Error("Failed to record activity event"),
+    );
+
+    await expect(
+      reviewService.recordRating("user123", {
+        itemType: "word",
+        itemId: "w_00001",
+        rating: "good",
+        skillDimension: "audio_spoken",
+      }),
+    ).rejects.toThrow("Failed to record activity event");
+
+    expect(mockActivityService.recordWithin).toHaveBeenCalledTimes(1);
+    expect(committed).toEqual([]);
+  });
+
+  it("persists the SrsCardState and the event together when the event write succeeds", async () => {
+    const committed: unknown[] = [];
+    mockReviewRepository.upsert.mockImplementation(async (...args: unknown[]) => {
+      const staged: unknown[] = [{ srsCardState: args[3] }];
+      const afterWrite = args[5] as ((tx: unknown) => Promise<void>) | undefined;
+      if (afterWrite) await afterWrite(FAKE_TX);
+      committed.push(...staged, { activityEvent: "review_rating" });
+      return {};
     });
 
+    await reviewService.recordRating("user123", {
+      itemType: "word",
+      itemId: "w_00001",
+      rating: "good",
+      skillDimension: "audio_spoken",
+    });
+
+    expect(committed).toHaveLength(2);
+    expect(committed[0]).toEqual({ srsCardState: expect.objectContaining({ studyCount: 1 }) });
+    expect(committed[1]).toEqual({ activityEvent: "review_rating" });
+    expect(mockActivityService.recordWithin).toHaveBeenCalledWith(
+      FAKE_TX,
+      "user123",
+      expect.objectContaining({ type: "review_rating" }),
+    );
+  });
+
+  it("passes one afterWrite hook that projects recognition and records in the same transaction", async () => {
     await reviewService.recordRating("user123", {
       itemType: "word",
       itemId: "w_00001",
@@ -613,7 +672,13 @@ describe("ReviewService - review_rating activity event (Epic 32 / Story 32-5)", 
       "digital_recognition",
       expect.any(Function),
     );
-    expect(sequence).toEqual(["upsert:start", "upsert:end", "record"]);
+    // The projection ran on the transaction client before the event write, same client.
+    expect(FAKE_TX.wordCharacter.findMany).toHaveBeenCalled();
+    expect(mockActivityService.recordWithin).toHaveBeenCalledWith(
+      FAKE_TX,
+      "user123",
+      expect.objectContaining({ type: "review_rating" }),
+    );
   });
 
   it("omits optional keys that are absent or null (strict schema safe)", async () => {
@@ -624,7 +689,7 @@ describe("ReviewService - review_rating activity event (Epic 32 / Story 32-5)", 
       skillDimension: null,
     });
 
-    const [, event] = mockActivityService.record.mock.calls[0];
+    const [, , event] = mockActivityService.recordWithin.mock.calls[0];
     expect(event).toEqual({
       type: "review_rating",
       payload: { itemType: "radical", itemId: "rad_0001", rating: "easy" },
@@ -634,23 +699,17 @@ describe("ReviewService - review_rating activity event (Epic 32 / Story 32-5)", 
     expect(event.payload).not.toHaveProperty("responseMs");
   });
 
-  it("still returns the rating result when the activity service throws", async () => {
-    mockActivityService.record.mockImplementation(() => {
-      throw new Error("activity down");
-    });
+  it("does not swallow an activity write failure into a successful rating", async () => {
+    mockActivityService.recordWithin.mockRejectedValue(new Error("activity down"));
 
-    const result = await reviewService.recordRating("user123", {
-      itemType: "word",
-      itemId: "w_00001",
-      rating: "good",
-    });
-
-    expect(result).toEqual({
-      nextReview: expect.any(Date),
-      intervalDays: 2,
-      studyCount: 1,
-    });
-    expect(mockActivityService.record).toHaveBeenCalledTimes(1);
+    await expect(
+      reviewService.recordRating("user123", {
+        itemType: "word",
+        itemId: "w_00001",
+        rating: "good",
+      }),
+    ).rejects.toThrow("activity down");
+    expect(mockActivityService.recordWithin).toHaveBeenCalledTimes(1);
   });
 
   it("emits a PII-free payload with no client timestamp anchor", async () => {
@@ -663,7 +722,7 @@ describe("ReviewService - review_rating activity event (Epic 32 / Story 32-5)", 
       responseMs: 0,
     });
 
-    const [userId, event] = mockActivityService.record.mock.calls[0];
+    const [, userId, event] = mockActivityService.recordWithin.mock.calls[0];
     expect(userId).toBe("user123");
     expect(findPiiKeys(event)).toEqual([]);
     expect(Object.keys(event.payload).sort()).toEqual([
@@ -694,12 +753,12 @@ describe("ReviewService - review_rating activity event (Epic 32 / Story 32-5)", 
         source: "quiz_failure",
         studyCount: 1,
         correctCount: 0,
-        intervalDays: 1,
+        intervalDays: 0,
       }),
       null,
-      undefined,
+      expect.any(Function),
     );
-    const [userId, event] = mockActivityService.record.mock.calls[0];
+    const [, userId, event] = mockActivityService.recordWithin.mock.calls[0];
     expect(userId).toBe("user123");
     expect(event).toEqual({
       type: "review_rating",
@@ -724,7 +783,7 @@ describe("ReviewService - review_rating activity event (Epic 32 / Story 32-5)", 
 
     expect(mockReviewRepository.findByUserAndItem).not.toHaveBeenCalled();
     expect(mockReviewRepository.upsert).not.toHaveBeenCalled();
-    expect(mockActivityService.record).not.toHaveBeenCalled();
+    expect(mockActivityService.recordWithin).not.toHaveBeenCalled();
   });
 });
 
@@ -783,11 +842,11 @@ describe("ReviewService - audio_spoken mastery accounting (Epic 35 / Story 35-2)
       skillDimension: "audio_spoken",
     });
 
-    // good from a missing row: interval 1 * 2 = 2 days.
+    // good from a missing row (FSRS, default parameters): learning step, stability = w[2].
     expect(upsertData()).toEqual(
       expect.objectContaining({
-        intervalDays: 2,
-        stabilityDays: 2,
+        intervalDays: 0,
+        stabilityDays: 2.3065,
         productionSuccessCount: 1,
         productionSessionCount: 1,
         lastProductionAt: NOW,
@@ -795,7 +854,7 @@ describe("ReviewService - audio_spoken mastery accounting (Epic 35 / Story 35-2)
     );
   });
 
-  it("easy raises stabilityDays to max(previous, new interval) and starts a new UTC-day session", async () => {
+  it("easy takes stabilityDays from the FSRS schedule and starts a new UTC-day session", async () => {
     mockReviewRepository.findByUserAndItem.mockResolvedValue(storedAudioSpokenRow());
 
     await reviewService.recordRating("user123", {
@@ -805,11 +864,11 @@ describe("ReviewService - audio_spoken mastery accounting (Epic 35 / Story 35-2)
       skillDimension: "audio_spoken",
     });
 
-    // easy: interval 10 * 3 = 30 → stabilityDays max(12, 30) = 30.
+    // Legacy row (interval 10, no difficulty): stability 10 under interval-as-stability, then easy.
     expect(upsertData()).toEqual(
       expect.objectContaining({
-        intervalDays: 30,
-        stabilityDays: 30,
+        intervalDays: 21,
+        stabilityDays: expect.closeTo(20.91025641, 5),
         productionSuccessCount: 3,
         productionSessionCount: 3,
         lastProductionAt: NOW,
@@ -817,7 +876,7 @@ describe("ReviewService - audio_spoken mastery accounting (Epic 35 / Story 35-2)
     );
   });
 
-  it("keeps stabilityDays monotonic when the new interval is shorter", async () => {
+  it("does not clamp stabilityDays to the previous value (FSRS owns stability)", async () => {
     mockReviewRepository.findByUserAndItem.mockResolvedValue(
       storedAudioSpokenRow({ stabilityDays: 45 }),
     );
@@ -829,10 +888,11 @@ describe("ReviewService - audio_spoken mastery accounting (Epic 35 / Story 35-2)
       skillDimension: "audio_spoken",
     });
 
+    // Legacy row: stability = intervalDays 10, then FSRS Good. The stored 45 is not used.
     expect(upsertData()).toEqual(
       expect.objectContaining({
-        intervalDays: 20,
-        stabilityDays: 45,
+        intervalDays: 16,
+        stabilityDays: expect.closeTo(15.82532778, 5),
         productionSuccessCount: 3,
       }),
     );
@@ -858,8 +918,8 @@ describe("ReviewService - audio_spoken mastery accounting (Epic 35 / Story 35-2)
 
     expect(upsertData()).toEqual(
       expect.objectContaining({
-        intervalDays: 6,
-        stabilityDays: 6,
+        intervalDays: 9,
+        stabilityDays: expect.closeTo(8.9649747, 5),
         productionSuccessCount: 2,
         productionSessionCount: 1,
         lastProductionAt: NOW,
@@ -867,7 +927,7 @@ describe("ReviewService - audio_spoken mastery accounting (Epic 35 / Story 35-2)
     );
   });
 
-  it("again resets stabilityDays to 0 and leaves the cumulative counters untouched", async () => {
+  it("again lowers stabilityDays via FSRS (not reset to 0) and leaves the cumulative counters untouched", async () => {
     mockReviewRepository.findByUserAndItem.mockResolvedValue(
       storedAudioSpokenRow({
         stabilityDays: 45,
@@ -886,8 +946,10 @@ describe("ReviewService - audio_spoken mastery accounting (Epic 35 / Story 35-2)
     const data = upsertData();
     expect(data).toEqual(
       expect.objectContaining({
-        intervalDays: 1,
-        stabilityDays: 0,
+        intervalDays: 0,
+        stabilityDays: expect.closeTo(1.23464828, 5),
+        state: "Relearning",
+        lapses: 1,
       }),
     );
     expect(data).not.toHaveProperty("productionSuccessCount");
@@ -906,7 +968,9 @@ describe("ReviewService - audio_spoken mastery accounting (Epic 35 / Story 35-2)
       });
 
       const data = upsertData();
-      expect(data).not.toHaveProperty("stabilityDays");
+      // FSRS columns are written on every row (Story 45-04); mastery counters are not.
+      expect(data).toHaveProperty("stabilityDays", expect.any(Number));
+      expect(data).toHaveProperty("lapses", 0);
       expect(data).not.toHaveProperty("productionSuccessCount");
       expect(data).not.toHaveProperty("productionSessionCount");
       expect(data).not.toHaveProperty("lastProductionAt");
@@ -1397,7 +1461,9 @@ describe("ReviewService - type unification and word queue (Epic 35 / Story 35-3)
         skillDimension: "digital_recognition",
         studyCount: 1,
         correctCount: 1,
-        intervalDays: 2,
+        // intervalDays is the FSRS scheduled_days (Epic 45 decision, 2026-12-21): 0 on a learning
+        // step, and the read path keeps it (`?? 1` only covers a missing row).
+        intervalDays: 0,
       });
       expect(store.has(srsKey("word", "w_00001", null))).toBe(false);
     });
@@ -1422,8 +1488,8 @@ describe("ReviewService - type unification and word queue (Epic 35 / Story 35-3)
         skillDimension: "audio_spoken",
         studyCount: 1,
         correctCount: 1,
-        intervalDays: 2,
-        stabilityDays: 2,
+        intervalDays: 0,
+        stabilityDays: 2.3065,
         productionSuccessCount: 1,
         productionSessionCount: 1,
       });

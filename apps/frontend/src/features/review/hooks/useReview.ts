@@ -6,13 +6,14 @@
  *
  * Guests (rework-proposal §1 / BM-1): practice is NOT locked — only persistence
  * is. When no one is signed in the queue is derived in memory from public
- * content (`fetchGuestReviewItems`) and ratings are never posted, because the
+ * content (`fetchGuestReviewItems`). Guest ratings are scheduled in memory via
+ * `recordGuestRating` (srs-core, Story 45-06) and never posted, because the
  * SRS endpoints are requireAuth and there is nothing to persist yet.
  */
 import { useState, useCallback } from "react";
 import type { ReviewItem, Rating, ReviewSource, ReviewStep, ReviewSessionResult } from "../types";
 import { reviewService } from "../services/reviewService";
-import { fetchGuestReviewItems } from "../services/guestReviewSource";
+import { fetchGuestReviewItems, recordGuestRating } from "../services/guestReviewSource";
 import { getReviewStrategy } from "../engine/strategies";
 import { stripToneAndDigits, extractToneNumber } from "@mandarin/shared-utils";
 import { toNormalizedError } from "shared/api";
@@ -229,10 +230,12 @@ export function useReview() {
       if (!item || step !== "result") return;
 
       try {
-        // Guests have nowhere to persist a rating (BM-1 §5) — skip the call
-        // instead of firing a request that is guaranteed to 401.
         if (isAuthenticated) {
           await reviewService.recordRating(item.itemType, item.itemId, rating, item.skillDimension);
+        } else {
+          // Guests: schedule in memory only (Story 45-06). No request, no storage
+          // write. Keyed by item.id, the same key orderGuestItemsByDue reads.
+          recordGuestRating(item.id, rating);
         }
       } catch {
         // Rating save failed — non-critical, review continues

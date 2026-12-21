@@ -300,8 +300,53 @@ jobs:
         env:
           DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
 
+      # Gate 22: the srs-core parity suite, run as its own step so a fixture drift fails the
+      # test job on its own name. It builds @mandarin/srs-core first, then runs the shared
+      # fixtures in both workspaces.
+      - name: Parity gate (srs-core, gate 22)
+        run: npm run test:parity
+
       - name: Tests (full suite)
         run: npm run test:full
+
+  # Story 45-05 AC5: the optional native `@open-spaced-repetition/binding` must load on Linux, both
+  # glibc (the ubuntu runner) and musl (node:24-alpine, run with docker on the same runner, so no new
+  # secret or container checkout is needed). The check fits a fixed fixture and expects 21 finite
+  # FSRS-6 weights. Informational for now: it is not in the `ci` verdict's needs list yet.
+  binding-linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          registry-url: https://npm.pkg.github.com
+          scope: "@coji831"
+
+      - name: Install dependencies
+        run: npm ci
+        env:
+          # Same token wiring as the other jobs: the committed .npmrc reads NPM_TOKEN.
+          NPM_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Binding load and FSRS-6 fit (glibc, linux-x64-gnu)
+        run: node -e "$(cat apps/backend/scripts/verify/binding-load-check.cjs)"
+
+      # Installs with --ignore-scripts: the check needs only the prebuilt musl binding package, and
+      # the alpine image has no build toolchain for the workspace's postinstall steps.
+      - name: Binding load and FSRS-6 fit (musl, alpine container)
+        run: |
+          docker run --rm -e NPM_TOKEN -v "$GITHUB_WORKSPACE:/work" -w /work node:24-alpine \
+            sh -c 'npm ci --ignore-scripts && node -e "$(cat apps/backend/scripts/verify/binding-load-check.cjs)"'
+        env:
+          NPM_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   # The verdict, and the branch-protection requirement (settings on `main` require
   # exactly this context: `ci`). It is ALWAYS reported, so a PR that legitimately

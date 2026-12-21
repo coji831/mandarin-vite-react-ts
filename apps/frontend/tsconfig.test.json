@@ -25,7 +25,9 @@
     "src/setupTests.d.ts",
     "src/vite-env.d.ts",
     ".storybook/**/*",
-    "vite.config.ts"
+    "vite.config.ts",
+    "../../packages/srs-core/test/parity.suite.ts",
+    "../../packages/srs-core/fixtures/parity.json"
   ],
   "exclude": []
 }

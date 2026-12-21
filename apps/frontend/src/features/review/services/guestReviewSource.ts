@@ -22,6 +22,12 @@
  *  - `pinyin-syllable` / `word` → show the glyph, type its pinyin.
  *  - `tone-syllable` → show the glyph, pick its tone.
  *  - `radical` / `character-radical` → show the radical, pick its meaning.
+ *
+ * In-session scheduling (Story 45-06): ratings are scheduled with
+ * `@mandarin/srs-core` using `DEFAULT_PARAMS` (retention 0.90, no per-user fit).
+ * Cards live in a module-level map for the lifetime of the page only. Nothing is
+ * written to storage and no request is made (BM-1). Only `again|good|easy` are
+ * accepted; `Hard` is not part of the product's grade set.
  */
 import { normalizeReviewItemType } from "@mandarin/shared-constants";
 import {
@@ -30,10 +36,52 @@ import {
   resolveHanzi,
   stripToneAndDigits,
 } from "@mandarin/shared-utils";
+import { DEFAULT_PARAMS, createCard, next, type Card, type SrsGrade } from "@mandarin/srs-core";
 import { fetchPinyinCharacterMap } from "shared/services";
 import { foundationsService, type PinyinTonesPool } from "features/foundations";
 import { radicalsService, type RadicalData } from "features/radicals";
 import type { ReviewItem, ReviewItemType } from "../types";
+
+/** In-memory guest cards keyed by review item id. Session-local; never persisted. */
+const guestCards = new Map<string, Card>();
+
+/**
+ * Applies one guest rating to the in-session card for `itemId` and returns the
+ * updated card. A card with no history starts in the New state at `now`.
+ * Uses the shared default parameters; no network call and no storage write.
+ */
+export function recordGuestRating(itemId: string, grade: SrsGrade, now: Date = new Date()): Card {
+  const current = guestCards.get(itemId) ?? createCard(now);
+  const { card } = next(current, now, grade, DEFAULT_PARAMS);
+  guestCards.set(itemId, card);
+  return card;
+}
+
+/** The in-session card for `itemId`, or undefined if the item was never rated. */
+export function getGuestCard(itemId: string): Card | undefined {
+  return guestCards.get(itemId);
+}
+
+/**
+ * Orders items for the guest session: unrated items first (original order), then
+ * rated items by ascending due time. Items with a due time in the future sort last.
+ */
+export function orderGuestItemsByDue(items: ReviewItem[]): ReviewItem[] {
+  const unrated = items.filter((item) => !guestCards.has(item.id));
+  const rated = items
+    .filter((item) => guestCards.has(item.id))
+    .sort((a, b) => {
+      const dueA = (guestCards.get(a.id) as Card).due.getTime();
+      const dueB = (guestCards.get(b.id) as Card).due.getTime();
+      return dueA - dueB;
+    });
+  return [...unrated, ...rated];
+}
+
+/** Clears every in-session guest card. Used between sessions and by tests. */
+export function resetGuestSchedule(): void {
+  guestCards.clear();
+}
 
 /** How many items a guest session holds (one page, no scheduling). */
 export const GUEST_QUEUE_SIZE = 20;

@@ -97,7 +97,7 @@ function loadClassificationMap(): Map<string, string | null> {
 export async function seedCharacterClassification(prisma: {
   character: {
     findMany: (args: {
-      select: Record<string, boolean>;
+      select: { id: true; glyph: true; classification: true };
     }) => Promise<Array<{ id: string; glyph: string; classification: string | null }>>;
     update: (args: {
       where: { id: string };

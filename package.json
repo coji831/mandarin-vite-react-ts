@@ -8,7 +8,7 @@
     "packages/*"
   ],
   "scripts": {
-    "postinstall": "npm run build --workspace=@mandarin/shared-utils",
+    "postinstall": "npm run build --workspace=@mandarin/shared-utils && npm run build --workspace=@mandarin/srs-core",
     "dev": "concurrently \"npm run dev:frontend\" \"npm run dev:backend\"",
     "dev:frontend": "npm run dev --workspace=@mandarin/frontend",
     "dev:backend": "npm run dev --workspace=@mandarin/backend",
@@ -57,7 +57,8 @@
     "test:changed:backend": "node scripts/test-changed.mjs apps/backend",
     "logs:capture": "node scripts/capture-log.mjs",
     "logs:prune": "node scripts/capture-log.mjs --prune",
-    "e2e": "npm run e2e --workspace=apps/frontend --if-present"
+    "e2e": "npm run e2e --workspace=apps/frontend --if-present",
+    "test:parity": "npm run build --workspace=@mandarin/srs-core && npm run test:parity --workspace=@mandarin/backend && npm run test:parity --workspace=@mandarin/frontend"
   },
   "dependencies": {
     "concurrently": "^9.1.2",

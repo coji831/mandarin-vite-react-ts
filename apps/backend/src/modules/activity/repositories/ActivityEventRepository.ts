@@ -68,6 +68,25 @@ export class ActivityEventRepository {
   }
 
   /**
+   * Append one validated ActivityEvent row inside the caller's transaction (Epic 45 blocking fix:
+   * `review_rating` is written in the same transaction as the SrsCardState upsert). Unlike
+   * `insert`, errors propagate so the enclosing transaction rolls back.
+   */
+  async insertWithin(
+    tx: Prisma.TransactionClient,
+    userId: string,
+    event: ActivityEventInput,
+  ): Promise<void> {
+    await tx.activityEvent.create({
+      data: {
+        type: event.type,
+        userId,
+        payload: event.payload as Prisma.InputJsonValue,
+      },
+    });
+  }
+
+  /**
    * Count one learner's events of one type created at or after `since` (Epic 40 /
    * Story 40-5 readiness read). The type is a closed-union member chosen by the caller.
    */
@@ -75,6 +94,48 @@ export class ActivityEventRepository {
     return prisma.activityEvent.count({
       where: { userId, type, createdAt: { gte: since } },
     });
+  }
+
+  /**
+   * List one learner's events of one type created at or after `since`, oldest first (Epic 45 /
+   * Story 45-05 fitting-job read: `createdAt` and `payload` only). A read only.
+   */
+  async listSince(
+    userId: string,
+    type: string,
+    since: Date,
+  ): Promise<{ createdAt: Date; payload: unknown }[]> {
+    const rows = await prisma.activityEvent.findMany({
+      where: { userId, type, createdAt: { gte: since } },
+      select: { createdAt: true, payload: true },
+      orderBy: { createdAt: "asc" },
+    });
+    return rows.map((row) => ({ createdAt: row.createdAt, payload: row.payload }));
+  }
+
+  /**
+   * List the distinct users whose events of one type created at or after `since` number at least
+   * `minCount` (Epic 45 / Story 45-05 batch driver candidate read). Parameterised; a read only.
+   */
+  async listUserIdsWithCountAtLeast(
+    type: string,
+    since: Date,
+    minCount: number,
+  ): Promise<string[]> {
+    if (!Number.isInteger(minCount) || minCount < 1) {
+      throw new Error(
+        "Failed to list ActivityEvent candidate users: minCount must be a positive integer",
+      );
+    }
+    const rows = await prisma.$queryRaw<Array<{ userId: string }>>`
+      SELECT "userId"
+      FROM "ActivityEvent"
+      WHERE "type" = ${type} AND "createdAt" >= ${since}
+      GROUP BY "userId"
+      HAVING COUNT(*) >= ${minCount}
+      ORDER BY "userId"
+    `;
+    return (rows ?? []).map((row) => row.userId);
   }
 
   /**

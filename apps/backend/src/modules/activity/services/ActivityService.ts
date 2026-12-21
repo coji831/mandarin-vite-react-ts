@@ -13,6 +13,7 @@
  *   tone-gate (`gate_passed`) and goal-router (`track_selected`).
  */
 
+import type { Prisma } from "@prisma/client";
 import type { ActivityEventInput } from "@mandarin/shared-types";
 import { createLogger } from "../../../shared/utils/logger.js";
 import type { ActivityEventRepository } from "../repositories/ActivityEventRepository.js";
@@ -60,12 +61,64 @@ export class ActivityService {
   }
 
   /**
+   * Validate and write one activity event inside the caller's transaction (Epic 45 blocking fix).
+   * Unlike `record`, this is awaited and never swallows: validation failure and persistence
+   * failure both throw, so the enclosing transaction rolls back with the caller's own write.
+   */
+  async recordWithin(
+    tx: Prisma.TransactionClient,
+    userId: string,
+    event: ActivityEventInput,
+  ): Promise<void> {
+    if (typeof userId !== "string" || userId.trim().length === 0) {
+      throw new Error("Failed to record activity event: missing userId");
+    }
+    const parsed = parseActivityEvent(event);
+    if (!parsed.success) {
+      throw new Error("Failed to record activity event: validation failed");
+    }
+    await this.repository.insertWithin(tx, userId, parsed.data);
+  }
+
+  /**
    * Count one learner's `pinyin_reveal_logged` events created since `since` (Epic 40 / Story
    * 40-5). A read for the readiness diagnostic only: it never writes and never changes the
    * write path above.
    */
   async countRevealTapsSince(userId: string, since: Date): Promise<number> {
     return this.repository.countSince(userId, "pinyin_reveal_logged", since);
+  }
+
+  /**
+   * Count one learner's events of one type created at or after `since` (Epic 45 / Story 45-05
+   * fitting job). A read only: it never writes and never changes the write path above.
+   */
+  async countEventsSince(userId: string, type: string, since: Date): Promise<number> {
+    return this.repository.countSince(userId, type, since);
+  }
+
+  /**
+   * List one learner's events of one type created at or after `since`, oldest first (Epic 45 /
+   * Story 45-05 fitting job). A read only: it never writes.
+   */
+  async listEventsSince(
+    userId: string,
+    type: string,
+    since: Date,
+  ): Promise<{ createdAt: Date; payload: unknown }[]> {
+    return this.repository.listSince(userId, type, since);
+  }
+
+  /**
+   * List the distinct users with at least `minCount` events of one type created at or after
+   * `since` (Epic 45 / Story 45-05 batch driver candidate read). A read only: it never writes.
+   */
+  async listUserIdsWithEventCountSince(
+    type: string,
+    since: Date,
+    minCount: number,
+  ): Promise<string[]> {
+    return this.repository.listUserIdsWithCountAtLeast(type, since, minCount);
   }
 
   /**

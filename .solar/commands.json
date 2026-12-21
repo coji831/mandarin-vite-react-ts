@@ -1,193 +1,366 @@
 {
   "typecheck": {
-    "argv": ["npm", "--silent", "run", "typecheck"],
+    "argv": [
+      "npm",
+      "--silent",
+      "run",
+      "typecheck"
+    ],
     "kind": "check",
     "timeout": 300,
     "describe": "tsc across all workspaces. The first thing to run after touching types."
   },
   "lint": {
-    "argv": ["npm", "--silent", "run", "lint"],
+    "argv": [
+      "npm",
+      "--silent",
+      "run",
+      "lint"
+    ],
     "kind": "check",
     "timeout": 240,
     "describe": "ESLint across all workspaces."
   },
   "lint_css": {
-    "argv": ["npm", "--silent", "run", "lint:css", "--workspace=@mandarin/frontend"],
+    "argv": [
+      "npm",
+      "--silent",
+      "run",
+      "lint:css",
+      "--workspace=@mandarin/frontend"
+    ],
     "kind": "check",
     "timeout": 240,
     "describe": "stylelint over the frontend stylesheets: the CSS-only rules ESLint does not see."
   },
   "test": {
-    "argv": ["npm", "--silent", "run", "test"],
+    "argv": [
+      "npm",
+      "--silent",
+      "run",
+      "test"
+    ],
     "kind": "check",
     "timeout": 600,
     "describe": "The workspace unit suites (Vitest under --if-present)."
   },
   "test_full": {
-    "argv": ["npm", "--silent", "run", "test:full"],
+    "argv": [
+      "npm",
+      "--silent",
+      "run",
+      "test:full"
+    ],
     "kind": "check",
     "timeout": 900,
     "describe": "The full workspace suites, including the slower tiers the default `test` skips."
   },
+  "test_parity": {
+    "argv": [
+      "npm",
+      "--silent",
+      "run",
+      "test:parity"
+    ],
+    "kind": "check",
+    "timeout": 900,
+    "describe": "The srs-core parity gate: builds @mandarin/srs-core, then runs the shared fixture suite in the backend and the frontend with exact equality. Gate 22."
+  },
   "test_storybook": {
-    "argv": ["npm", "--silent", "run", "test-storybook", "--workspace=@mandarin/frontend"],
+    "argv": [
+      "npm",
+      "--silent",
+      "run",
+      "test-storybook",
+      "--workspace=@mandarin/frontend"
+    ],
     "kind": "check",
     "timeout": 600,
     "describe": "The storybook Vitest project: every story's state set renders."
   },
   "format_check": {
-    "argv": ["npm", "--silent", "run", "format:check"],
+    "argv": [
+      "npm",
+      "--silent",
+      "run",
+      "format:check"
+    ],
     "kind": "check",
     "timeout": 180,
     "describe": "prettier --check. It prints one line per unformatted file, so only the final count is kept - and CRLF noise is not a defect.",
-    "shape": { "summary_only": true }
+    "shape": {
+      "summary_only": true
+    }
   },
   "build": {
-    "argv": ["npm", "--silent", "run", "build"],
+    "argv": [
+      "npm",
+      "--silent",
+      "run",
+      "build"
+    ],
     "kind": "check",
     "timeout": 600,
     "describe": "tsc -b plus the vite build across the workspaces. This IS the frontend type-check; the frontend has no separate typecheck script."
   },
   "format": {
-    "argv": ["npm", "--silent", "run", "format"],
+    "argv": [
+      "npm",
+      "--silent",
+      "run",
+      "format"
+    ],
     "kind": "check",
     "timeout": 240,
     "describe": "prettier --write across the workspaces. The write form of format:check - it rewrites files rather than failing on them."
   },
   "design_lint": {
-    "argv": ["npm", "--silent", "run", "design:lint"],
+    "argv": [
+      "npm",
+      "--silent",
+      "run",
+      "design:lint"
+    ],
     "kind": "check",
     "timeout": 180,
     "describe": "tools/design-lint.mjs - token and style-rule violations."
   },
   "design_audit": {
-    "argv": ["npm", "--silent", "run", "design-audit"],
+    "argv": [
+      "npm",
+      "--silent",
+      "run",
+      "design-audit"
+    ],
     "kind": "check",
     "timeout": 240,
     "describe": "Spine's design-audit via tools/design-audit-foundation.mjs --full: the design-system compliance audit, every rule. Floor 250/436/686 (S3, 2026-10-24)."
   },
   "design_audit_foundation": {
-    "argv": ["npm", "--silent", "run", "design-audit:foundation"],
+    "argv": [
+      "npm",
+      "--silent",
+      "run",
+      "design-audit:foundation"
+    ],
     "kind": "check",
     "timeout": 240,
     "describe": "Spine's design-audit, page-anatomy family only: the foundation gate that fails on a page max-width, a hand-rolled centering wrapper, or a page-defined grid."
   },
   "check_closure": {
-    "argv": ["npm", "--silent", "run", "check:closure"],
+    "argv": [
+      "npm",
+      "--silent",
+      "run",
+      "check:closure"
+    ],
     "kind": "check",
     "timeout": 120,
     "describe": "Custom-property closure: every var(--x) resolves to a declaration, with declared/referenced/dangling/cycles counters. Dangling must be 0."
   },
   "check_registry_stories": {
-    "argv": ["npm", "--silent", "run", "check:registry-stories"],
+    "argv": [
+      "npm",
+      "--silent",
+      "run",
+      "check:registry-stories"
+    ],
     "kind": "check",
     "timeout": 120,
     "describe": "Every registry entry has a matching Storybook story."
   },
   "check_page_inventory": {
-    "argv": ["npm", "--silent", "run", "check:page-inventory"],
+    "argv": [
+      "npm",
+      "--silent",
+      "run",
+      "check:page-inventory"
+    ],
     "kind": "check",
     "timeout": 120,
     "describe": "The page inventory matches the routes that exist."
   },
   "check_design_parity": {
-    "argv": ["npm", "--silent", "run", "check:design-parity"],
+    "argv": [
+      "npm",
+      "--silent",
+      "run",
+      "check:design-parity"
+    ],
     "kind": "check",
     "timeout": 120,
     "describe": "Design parity across the surfaces that must agree."
   },
   "check_spine_parity": {
-    "argv": ["npm", "--silent", "run", "check:spine-parity"],
+    "argv": [
+      "npm",
+      "--silent",
+      "run",
+      "check:spine-parity"
+    ],
     "kind": "check",
     "timeout": 120,
     "describe": "Name discipline: the globals.css class names against the spine snapshot."
   },
   "check_class_catalog": {
-    "argv": ["npm", "--silent", "run", "check:class-catalog"],
+    "argv": [
+      "npm",
+      "--silent",
+      "run",
+      "check:class-catalog"
+    ],
     "kind": "check",
     "timeout": 120,
     "describe": "The generated class catalog against the three stylesheets. A class added by hand is a finding."
   },
   "check_module_boundaries": {
-    "argv": ["npm", "--silent", "run", "check:module-boundaries"],
+    "argv": [
+      "npm",
+      "--silent",
+      "run",
+      "check:module-boundaries"
+    ],
     "kind": "check",
     "timeout": 120,
     "describe": "Module-boundary violations (the architectural rule that is cheapest to check and most expensive to fix later)."
   },
   "check_system_map": {
-    "argv": ["npm", "--silent", "run", "check:system-map"],
+    "argv": [
+      "npm",
+      "--silent",
+      "run",
+      "check:system-map"
+    ],
     "kind": "check",
     "timeout": 120,
     "describe": "system-map.html is in sync with the repo (--check, so it reports and does not write)."
   },
   "check_doc_links": {
-    "argv": ["npm", "--silent", "run", "check:doc-links"],
+    "argv": [
+      "npm",
+      "--silent",
+      "run",
+      "check:doc-links"
+    ],
     "kind": "check",
     "timeout": 120,
     "describe": "No broken links in the docs tree."
   },
   "check_load": {
-    "argv": ["npm", "--silent", "run", "check:load"],
+    "argv": [
+      "npm",
+      "--silent",
+      "run",
+      "check:load"
+    ],
     "kind": "check",
     "timeout": 120,
     "describe": "The rule-surface budget: always-on bytes and per-path fan-in against the ceilings in .github/agent-surface.json."
   },
   "check_solar_parity": {
-    "argv": ["npm", "--silent", "run", "check:solar-parity"],
+    "argv": [
+      "npm",
+      "--silent",
+      "run",
+      "check:solar-parity"
+    ],
     "kind": "check",
     "timeout": 120,
     "describe": "Every gate in the workflow table resolves and has a solar command that runs it, and every registry agent has an agent file."
   },
   "check_gate_liveness": {
-    "argv": ["npm", "--silent", "run", "check:gate-liveness"],
+    "argv": [
+      "npm",
+      "--silent",
+      "run",
+      "check:gate-liveness"
+    ],
     "kind": "check",
     "timeout": 120,
     "describe": "Every numbered gate declares what it measures, every scripts/check-*.mjs is a table gate or a stated exemption, and each probed gate prints a non-zero denominator."
   },
   "check_commit_message": {
-    "argv": ["npm", "--silent", "run", "check:commit-message"],
+    "argv": [
+      "npm",
+      "--silent",
+      "run",
+      "check:commit-message"
+    ],
     "kind": "check",
     "timeout": 120,
     "describe": "Conventional Commits format on the branch's authored commits: type, scope, description and the 72-character subject limit."
   },
   "validate_radical_content": {
-    "argv": ["npm", "--silent", "run", "validate:radical-content"],
+    "argv": [
+      "npm",
+      "--silent",
+      "run",
+      "validate:radical-content"
+    ],
     "kind": "check",
     "timeout": 300,
     "describe": "Radical content data validates against its schema and invariants."
   },
   "validate_grammar_content": {
-    "argv": ["npm", "--silent", "run", "validate:grammar-content"],
+    "argv": [
+      "npm",
+      "--silent",
+      "run",
+      "validate:grammar-content"
+    ],
     "kind": "check",
     "timeout": 300,
     "describe": "Grammar content data validates against its schema and invariants."
   },
   "validate_chengyu_content": {
-    "argv": ["npm", "--silent", "run", "validate:chengyu-content"],
+    "argv": [
+      "npm",
+      "--silent",
+      "run",
+      "validate:chengyu-content"
+    ],
     "kind": "check",
     "timeout": 300,
     "describe": "Chengyu content data validates against its schema and invariants."
   },
   "git_head": {
-    "argv": ["git", "rev-parse", "--short", "HEAD"],
+    "argv": [
+      "git",
+      "rev-parse",
+      "--short",
+      "HEAD"
+    ],
     "kind": "read",
     "timeout": 30,
     "describe": "Current HEAD commit - cite this when reporting what you read."
   },
   "git_status": {
-    "argv": ["git", "status", "--short"],
+    "argv": [
+      "git",
+      "status",
+      "--short"
+    ],
     "kind": "read",
     "timeout": 30,
     "describe": "Working-tree changes, so a report can separate your edits from what was already there."
   },
   "git_diff": {
-    "argv": ["git", "diff", "--stat"],
+    "argv": [
+      "git",
+      "diff",
+      "--stat"
+    ],
     "kind": "read",
     "timeout": 30,
     "describe": "A stat summary of uncommitted changes."
   },
   "git_log": {
-    "argv": ["git", "log", "--oneline", "-10"],
+    "argv": [
+      "git",
+      "log",
+      "--oneline",
+      "-10"
+    ],
     "kind": "read",
     "timeout": 30,
     "describe": "The last 10 commits."

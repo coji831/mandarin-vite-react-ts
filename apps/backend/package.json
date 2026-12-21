@@ -41,6 +41,7 @@
     "script:import-cc-cedict": "npx tsx scripts/enrich/import-cc-cedict.ts",
     "script:check-phase": "npx tsx scripts/dev/check-phase-gate.ts",
     "script:unlock-phase2": "npx tsx scripts/dev/unlock-phase2.ts",
+    "script:fit-srs-params": "npx tsx scripts/dev/fit-srs-params.ts",
     "script:health-check": "npx tsx scripts/verify/health-check.ts",
     "script:gen-hsk": "npx tsx scripts/generate/hsk-words.ts",
     "script:gen-cc-cedict": "npx tsx scripts/generate/cc-cedict-entries.ts",
@@ -72,7 +73,8 @@
     "db:verify:counts": "npx tsx scripts/verify/verify-seed-counts.ts",
     "db:checksum": "npx tsx scripts/verify/verify-pipeline.ts --checksum",
     "db:studio": "prisma studio",
-    "db:reset": "prisma migrate reset"
+    "db:reset": "prisma migrate reset",
+    "test:parity": "vitest run tests/srs-core-parity.test.ts"
   },
   "dependencies": {
     "@google-cloud/storage": "^7.21.0",
@@ -80,9 +82,11 @@
     "@mandarin/shared-constants": "*",
     "@mandarin/shared-types": "*",
     "@mandarin/shared-utils": "*",
+    "@mandarin/srs-core": "*",
     "@nestjs/common": "^11",
     "@nestjs/core": "^11",
     "@nestjs/platform-express": "^11",
+    "@open-spaced-repetition/binding": "0.6.3",
     "@prisma/adapter-pg": "^7.8.0",
     "@prisma/client": "^7.8.0",
     "bcrypt": "^6.0.0",

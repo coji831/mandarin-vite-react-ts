@@ -152,33 +152,34 @@ describe("mastery seam — audio_spoken write path (Epic 35 / Story 35-2, D12)",
   }
 
   it("flips isMastered true after simulated multi-day audio_spoken successes", async () => {
-    // easy triples the interval: 3 → 9 → 27 days; one session per UTC day.
+    // FSRS (default parameters): one easy per UTC day; stability 8.30 → 18.01 → 26.82 days.
+    // The 21-day threshold is crossed on day 3.
     const day1 = await rate("2026-12-01T10:00:00.000Z", "easy");
-    expect(day1.stabilityDays).toBe(3);
+    expect(day1.stabilityDays).toBeCloseTo(8.2956, 3);
     expect(day1.productionSuccessCount).toBe(1);
     expect(day1.productionSessionCount).toBe(1);
     expect(isMastered(day1)).toBe(false);
 
     const day2 = await rate("2026-12-02T10:00:00.000Z", "easy");
-    expect(day2.stabilityDays).toBe(9);
+    expect(day2.stabilityDays).toBeCloseTo(18.015, 2);
     expect(day2.productionSuccessCount).toBe(2);
     expect(day2.productionSessionCount).toBe(2);
     expect(isMastered(day2)).toBe(false);
 
     const day3 = await rate("2026-12-03T10:00:00.000Z", "easy");
-    expect(day3.stabilityDays).toBe(27);
+    expect(day3.stabilityDays).toBeCloseTo(26.823, 2);
     expect(day3.productionSuccessCount).toBe(3);
     expect(day3.productionSessionCount).toBe(3);
     expect(isMastered(day3)).toBe(true);
   });
 
   it("treats two successes on the same UTC day as one session (still unmastered)", async () => {
-    await rate("2026-12-01T00:10:00.000Z", "easy"); // interval 3, stability 3
-    await rate("2026-12-01T12:00:00.000Z", "easy"); // interval 9, stability 9
-    const third = await rate("2026-12-01T23:50:00.000Z", "easy"); // interval 27, stability 27
+    await rate("2026-12-01T00:10:00.000Z", "easy");
+    await rate("2026-12-01T12:00:00.000Z", "easy");
+    const third = await rate("2026-12-01T23:50:00.000Z", "easy");
 
-    // Stability and production thresholds are met, but it is still ONE UTC day.
-    expect(third.stabilityDays).toBe(27);
+    // Production successes are met, but it is still ONE UTC day, so unmastered.
+    expect(third.stabilityDays).toBeCloseTo(19.91465949, 4);
     expect(third.productionSuccessCount).toBe(3);
     expect(third.productionSessionCount).toBe(1);
     expect(isMastered(third)).toBe(false);
@@ -187,7 +188,7 @@ describe("mastery seam — audio_spoken write path (Epic 35 / Story 35-2, D12)",
     const nextDay = await rate("2026-12-02T00:05:00.000Z", "easy");
     expect(nextDay.productionSessionCount).toBe(2);
     expect(nextDay.productionSuccessCount).toBe(4);
-    expect(nextDay.stabilityDays).toBe(60); // 27 * 3 capped at MAX_INTERVAL
+    expect(nextDay.stabilityDays).toBeGreaterThanOrEqual(21);
     expect(isMastered(nextDay)).toBe(true);
   });
 
@@ -198,15 +199,17 @@ describe("mastery seam — audio_spoken write path (Epic 35 / Story 35-2, D12)",
     expect(isMastered(mastered)).toBe(true);
 
     const afterAgain = await rate("2026-12-04T10:00:00.000Z", "again");
-    expect(afterAgain.stabilityDays).toBe(0);
+    // FSRS lowers stability on a lapse; it is not reset to 0. Still below the 21-day threshold.
+    expect(afterAgain.stabilityDays).toBeGreaterThan(0);
+    expect(afterAgain.stabilityDays).toBeLessThan(21);
     expect(afterAgain.productionSuccessCount).toBe(3);
     expect(afterAgain.productionSessionCount).toBe(3);
     expect(afterAgain.lastProductionAt).toEqual(new Date("2026-12-03T10:00:00.000Z"));
     expect(isMastered(afterAgain)).toBe(false);
 
-    // A subsequent success rebuilds stability from zero; counters keep climbing.
+    // A subsequent success keeps stability positive; counters keep climbing.
     const rebuilt = await rate("2026-12-04T11:00:00.000Z", "good");
-    expect(rebuilt.stabilityDays).toBe(2); // interval 1 (again) * 2
+    expect(rebuilt.stabilityDays).toBeGreaterThan(0);
     expect(rebuilt.productionSuccessCount).toBe(4);
     expect(isMastered(rebuilt)).toBe(false);
   });
@@ -218,7 +221,8 @@ describe("mastery seam — audio_spoken write path (Epic 35 / Story 35-2, D12)",
       await rate("2026-12-02T10:00:00.000Z", "easy", dimension);
       const row = await rate("2026-12-03T10:00:00.000Z", "easy", dimension);
 
-      expect(row.stabilityDays).toBe(0);
+      // FSRS stability is written on every row; the mastery counters are not.
+      expect(row.stabilityDays).toBeGreaterThan(0);
       expect(row.productionSuccessCount).toBe(0);
       expect(row.productionSessionCount).toBe(0);
       expect(row.lastProductionAt).toBeNull();

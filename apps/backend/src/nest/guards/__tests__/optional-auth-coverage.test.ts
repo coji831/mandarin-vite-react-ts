@@ -375,6 +375,22 @@ interface OptionalUserIdRow {
 
 const OPTIONAL_USER_ID_SIGNATURES: OptionalUserIdRow[] = [
   {
+    // UserSrsParams read path (Epic 45 / 45-03): a guest gets DEFAULT_PARAMS before any Prisma call.
+    declaresIn: "src/modules/review/repositories/UserSrsParamsRepository.ts#findParams",
+    declares: "userId: string | undefined",
+    disposition:
+      "guest-safe-no-user-scope:src/modules/review/repositories/UserSrsParamsRepository.ts#findParams",
+    evidence: "if (!userId) {",
+  },
+  {
+    // UserSrsParams write guard (Epic 45 / 45-03): an absent userId throws before any Prisma call.
+    declaresIn: "src/modules/review/repositories/UserSrsParamsRepository.ts#requireUserId",
+    declares: "userId: string | undefined",
+    disposition:
+      "guest-safe-no-user-scope:src/modules/review/repositories/UserSrsParamsRepository.ts#requireUserId",
+    evidence: "if (!userId) {",
+  },
+  {
     declaresIn: "src/modules/review/repositories/ReviewRepository.ts#findByUserAndTypes",
     declares: "userId: string | undefined",
     disposition:

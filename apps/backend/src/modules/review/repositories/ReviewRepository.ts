@@ -22,8 +22,8 @@
  * (401 before the controller), so `undefined` cannot reach this repository
  * through a route; this check is defense-in-depth shared with the Express path.
  */
-import { prisma } from "../../../shared/infrastructure/database/client.js";
-import type { SrsCardState, Prisma } from "@prisma/client";
+import { prisma, type PrismaClientType } from "../../../shared/infrastructure/database/client.js";
+import type { SrsCardState, SrsState, Prisma } from "@prisma/client";
 import type { ReviewWordSource } from "../types/review.js";
 
 /** The study fields an SRS upsert may set. */
@@ -34,6 +34,12 @@ interface SrsUpsertData {
   nextReview?: Date;
   intervalDays?: number;
   source?: string;
+  // FSRS scheduling columns (Epic 45 / Story 45-04) — written on every rating.
+  state?: SrsState;
+  lapses?: number;
+  difficulty?: number;
+  elapsedDays?: number;
+  scheduledDays?: number;
   // Mastery backing (Epic 35 / Story 35-2) — written only for audio_spoken rows.
   stabilityDays?: number;
   productionSuccessCount?: number;
@@ -52,6 +58,11 @@ function upsertUpdate(data: SrsUpsertData) {
     // rating source (e.g. `quiz_failure` on an already-due item). `undefined`
     // is ignored by Prisma, so callers that omit `source` leave it untouched.
     source: data.source,
+    state: data.state,
+    lapses: data.lapses,
+    difficulty: data.difficulty,
+    elapsedDays: data.elapsedDays,
+    scheduledDays: data.scheduledDays,
     stabilityDays: data.stabilityDays,
     productionSuccessCount: data.productionSuccessCount,
     productionSessionCount: data.productionSessionCount,
@@ -67,6 +78,11 @@ function upsertCreate(data: SrsUpsertData) {
     nextReview: data.nextReview,
     intervalDays: data.intervalDays,
     source: data.source || "viewed",
+    state: data.state,
+    lapses: data.lapses,
+    difficulty: data.difficulty,
+    elapsedDays: data.elapsedDays,
+    scheduledDays: data.scheduledDays,
     stabilityDays: data.stabilityDays,
     productionSuccessCount: data.productionSuccessCount,
     productionSessionCount: data.productionSessionCount,
@@ -113,12 +129,19 @@ async function writeWithin(
 }
 
 export class ReviewRepository {
+  /**
+   * The Prisma client is injected so integration tests can bind a dedicated test database. The
+   * default is the app's shared client, so every production construction (`new ReviewRepository()`)
+   * is unchanged.
+   */
+  constructor(private readonly db: PrismaClientType = prisma) {}
+
   async findDueItems(
     userId: string,
     itemTypePrefix: string,
     limit: number = 10,
   ): Promise<SrsCardState[]> {
-    return prisma.srsCardState.findMany({
+    return this.db.srsCardState.findMany({
       where: {
         userId,
         nextReview: { lte: new Date() },
@@ -136,7 +159,7 @@ export class ReviewRepository {
     days: number = 7,
   ): Promise<SrsCardState[]> {
     const since = new Date(Date.now() - days * 86400000);
-    return prisma.srsCardState.findMany({
+    return this.db.srsCardState.findMany({
       where: {
         userId,
         lastReviewed: { gte: since },
@@ -162,12 +185,12 @@ export class ReviewRepository {
     skillDimension: string | null = null,
   ): Promise<SrsCardState | null> {
     if (skillDimension === null) {
-      return prisma.srsCardState.findFirst({
+      return this.db.srsCardState.findFirst({
         where: { userId, itemType, itemId, skillDimension: null },
       });
     }
 
-    return prisma.srsCardState.findUnique({
+    return this.db.srsCardState.findUnique({
       where: {
         userId_itemType_itemId_skillDimension: { userId, itemType, itemId, skillDimension },
       },
@@ -190,7 +213,7 @@ export class ReviewRepository {
     if (userId === undefined) {
       return [];
     }
-    return prisma.srsCardState.findMany({
+    return this.db.srsCardState.findMany({
       where: {
         userId,
         itemType: { in: [...itemTypes] },
@@ -207,7 +230,7 @@ export class ReviewRepository {
    * is shuffled by the service.
    */
   async findWordReviewPool(): Promise<ReviewWordSource[]> {
-    return prisma.word.findMany({
+    return this.db.word.findMany({
       where: {
         simplified: { not: null },
         wordHskLevels: { some: { hskLevel: { in: [1, 2] } } },
@@ -221,21 +244,21 @@ export class ReviewRepository {
    * Find a single SRS scheduling row by its primary key.
    */
   async findById(id: string): Promise<SrsCardState | null> {
-    return prisma.srsCardState.findUnique({ where: { id } });
+    return this.db.srsCardState.findUnique({ where: { id } });
   }
 
   /**
    * Create a new SRS scheduling row.
    */
   async create(data: Prisma.SrsCardStateCreateInput): Promise<SrsCardState> {
-    return prisma.srsCardState.create({ data });
+    return this.db.srsCardState.create({ data });
   }
 
   /**
    * Update an SRS scheduling row's study fields by primary key.
    */
   async update(id: string, data: Prisma.SrsCardStateUpdateInput): Promise<SrsCardState> {
-    return prisma.srsCardState.update({
+    return this.db.srsCardState.update({
       where: { id },
       data,
     });
@@ -261,7 +284,7 @@ export class ReviewRepository {
     afterWrite?: (tx: Prisma.TransactionClient) => Promise<void>,
   ): Promise<SrsCardState> {
     if (skillDimension === null || afterWrite) {
-      return prisma.$transaction(async (tx) => {
+      return this.db.$transaction(async (tx) => {
         const row = await writeWithin(tx, userId, itemType, itemId, data, skillDimension);
         if (afterWrite) {
           await afterWrite(tx);
@@ -270,7 +293,7 @@ export class ReviewRepository {
       });
     }
 
-    return prisma.srsCardState.upsert({
+    return this.db.srsCardState.upsert({
       where: {
         userId_itemType_itemId_skillDimension: { userId, itemType, itemId, skillDimension },
       },
@@ -291,7 +314,7 @@ export class ReviewRepository {
    * stays at its default). No recognition projection runs: that happens on a rating.
    */
   async enqueueWordItem(userId: string, wordId: string, skillDimension: string): Promise<void> {
-    await prisma.srsCardState.upsert({
+    await this.db.srsCardState.upsert({
       where: {
         userId_itemType_itemId_skillDimension: {
           userId,
@@ -324,7 +347,7 @@ export class ReviewRepository {
     if (userId === undefined) {
       return 0;
     }
-    return prisma.srsCardState.count({
+    return this.db.srsCardState.count({
       where: {
         userId,
         nextReview: { lte: new Date() },
@@ -338,7 +361,7 @@ export class ReviewRepository {
    * speaking guardrail (Epic 37) to tell "learning but not speaking" from "away".
    */
   async countReviewLogsBetween(userId: string, from: Date, to: Date): Promise<number> {
-    return prisma.reviewLog.count({
+    return this.db.reviewLog.count({
       where: { userId, timestamp: { gte: from, lt: to } },
     });
   }

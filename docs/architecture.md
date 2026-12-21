@@ -45,6 +45,7 @@ mandarin-vite-react-ts/
 │   └── backend/           # NestJS API (Node.js + Prisma)
 ├── packages/
 │   ├── shared-types/      # Shared TypeScript interfaces
+│   ├── srs-core/          # FSRS scheduling (pinned ts-fsrs 5.4.1), shared by FE and BE
 │   ├── shared-constants/  # API routes, HSK levels, regex patterns
 │   └── shared-utils/      # Shared utility functions
 ├── docs/                  # Architecture, guides, business requirements
@@ -109,7 +110,7 @@ mandarin-vite-react-ts/
   - **Chengyu** (`features/chengyu`): searchable idiom (成语) reference — list/detail via `GET /v1/chengyu/idioms` (+ `/idioms/:id`), detail panel in the LexicalHub `ChengyuHub`, and the `/learn/chengyu` library page (open to every visitor — phase is sequencing metadata, never a route gate)
   - **PhoneticClusters** (`features/phonetic-clusters`): DB-driven phonetic family browsing — cluster membership from `GET /v1/phonetic-clusters` with HSK filtering
   - **Quiz**: Strategy-pattern-based practice engine — eight registered frontend formats (`audio-to-pinyin-tone`, `ime-simulator`, `radical-gate`, `cloze`, `sentence-building`, `listening-dictation`, `tone-judgment`, `comprehension` with `ComprehensionQuestionView`) dispatched through one exhaustive `QUESTION_VIEWS: Record<StrategyType, ComponentType>` map, so a new format cannot be added without naming its surface. Scored locally for guests, persisted for registered users; completion ends in a shared `CompletionSlot` (one position-locked primary).
-  - **Review**: Strategy-driven SRS flip-card practice (`ReviewStrategy` registry covering all five `SRS_ITEM_TYPES` — `word` reuses the pinyin step) for pinyin, tone, radical, character-radical and word identification with interval-doubling spaced repetition; the picker lives on the `ReviewPage` overview entry, and Standard HSK surfaces carry the `WRITING_SUBSET_COPY` line (Epic 35)
+  - **Review**: Strategy-driven SRS flip-card practice (`ReviewStrategy` registry covering all five `SRS_ITEM_TYPES` — `word` reuses the pinyin step) for pinyin, tone, radical, character-radical and word identification. Server scheduling is FSRS via `@mandarin/srs-core` (Epic 45 replaced interval-doubling; per-user parameters in `UserSrsParams`); the guest source schedules in memory with `srs-core` but the review hook does not yet call it. The picker lives on the `ReviewPage` overview entry, and Standard HSK surfaces carry the `WRITING_SUBSET_COPY` line (Epic 35)
   - **Radicals** (`features/radicals`): Radical browser, detail cards, and dual radical/phonetic trees (Phase 2 preview / Phase 3 full expansion)
   - **Character Hub**: Character detail panel with identity card, mnemonics, radicals, readings, common words, and stroke animation
   - **Word Hub** (`features/word-hub`): Word detail panel — pinyin, definitions, HSK badge, constituent character chips, and measure words (量词) fetched via `GET /v1/words/:id/measure-words`

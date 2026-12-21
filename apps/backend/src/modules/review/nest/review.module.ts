@@ -21,6 +21,7 @@ import { HandwritingRepository } from "../repositories/HandwritingRepository.js"
 import { HandwritingRatingService } from "../services/HandwritingRatingService.js";
 import { TypingVerifyService } from "../services/TypingVerifyService.js";
 import { ReviewRepository } from "../repositories/ReviewRepository.js";
+import { UserSrsParamsRepository } from "../repositories/UserSrsParamsRepository.js";
 import { ReviewService } from "../services/ReviewService.js";
 import { GuardsModule } from "../../../nest/guards/guards.module.js";
 import { ActivityModule } from "../../activity/nest/activity.module.js";
@@ -31,6 +32,7 @@ import { ActivityService } from "../../activity/index.js";
   controllers: [ReviewNestController, HandwritingNestController, TypingNestController],
   providers: [
     { provide: ReviewRepository, useFactory: () => new ReviewRepository() },
+    { provide: UserSrsParamsRepository, useFactory: () => new UserSrsParamsRepository() },
     { provide: HandwritingRepository, useFactory: () => new HandwritingRepository() },
     {
       provide: ReviewService,
@@ -38,8 +40,9 @@ import { ActivityService } from "../../activity/index.js";
         repository: ReviewRepository,
         activityService: ActivityService,
         handwritingRepository: HandwritingRepository,
-      ) => new ReviewService(repository, activityService, handwritingRepository),
-      inject: [ReviewRepository, ActivityService, HandwritingRepository],
+        paramsRepository: UserSrsParamsRepository,
+      ) => new ReviewService(repository, activityService, handwritingRepository, paramsRepository),
+      inject: [ReviewRepository, ActivityService, HandwritingRepository, UserSrsParamsRepository],
     },
     {
       provide: HandwritingRatingService,

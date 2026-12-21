@@ -120,7 +120,7 @@ const CLASSES = [
     name: "packages",
     why: "a shared package rebuilds every consumer",
     match: (f) => f.startsWith("packages/"),
-    gates: ["lint", "build", "test:full"],
+    gates: ["lint", "build", "test:full", "test:parity"],
   },
 ];
 
