@@ -34,6 +34,7 @@ type Story = StoryObj<typeof MadeForYouPanel>;
 export const Default: Story = {};
 export const Loading: Story = { args: { status: "loading", submitDisabled: true } };
 export const Populated: Story = { args: { status: "populated", items: LESSON } };
+export const PopulatedSingleItem: Story = { args: { status: "populated", items: [LESSON[0]] } };
 export const Empty: Story = { args: { status: "empty" } };
 export const ErrorState: Story = { args: { status: "error" } };
 export const Guest: Story = { args: { guestNotice: "Guest lessons left: 2." } };

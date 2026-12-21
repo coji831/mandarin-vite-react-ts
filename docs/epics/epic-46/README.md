@@ -44,18 +44,18 @@ Ship HSK exam-prep on HSK levels (mock exams by exam part, score prediction, thi
 
 ## Stories
 
-| #     | Story                                                 | Status  | Commit |
-| ----- | ----------------------------------------------------- | ------- | ------ |
-| 46-1  | Nudge preference store, timezone and route (BE)       | planned | —      |
-| 46-2  | Settings "Practice nudges" Switch (FE; needs 46-1)    | planned | —      |
-| 46-3  | Made-for-You "Start lesson" in-page stepper (FE)      | planned | —      |
-| 46-4  | Mock exams by part, deterministic scoring (BE)        | planned | —      |
-| 46-5  | Persisted scores for users, session-local guests (BE) | planned | —      |
-| 46-6  | Score prediction per part (BE)                        | planned | —      |
-| 46-7  | Exam-prep UI: picker, timed mock, results (FE)        | planned | —      |
-| 46-8  | LLM summary under IAIQuota, Guardian-validated (BE)   | planned | —      |
-| 46-9  | Fix: assistant imports study via the barrel (BE)      | planned | —      |
-| 46-10 | Fix: Guardian studied-set, targetCount, focus (BE)    | planned | —      |
+| #     | Story                                                 | Status    | Commit |
+| ----- | ----------------------------------------------------- | --------- | ------ |
+| 46-1  | Nudge preference store, timezone and route (BE)       | planned   | —      |
+| 46-2  | Settings "Practice nudges" Switch (FE; needs 46-1)    | planned   | —      |
+| 46-3  | Made-for-You "Start lesson" in-page stepper (FE)      | completed | —      |
+| 46-4  | Mock exams by part, deterministic scoring (BE)        | planned   | —      |
+| 46-5  | Persisted scores for users, session-local guests (BE) | planned   | —      |
+| 46-6  | Score prediction per part (BE)                        | planned   | —      |
+| 46-7  | Exam-prep UI: picker, timed mock, results (FE)        | planned   | —      |
+| 46-8  | LLM summary under IAIQuota, Guardian-validated (BE)   | planned   | —      |
+| 46-9  | Fix: assistant imports study via the barrel (BE)      | planned   | —      |
+| 46-10 | Fix: Guardian studied-set, targetCount, focus (BE)    | planned   | —      |
 
 ## Acceptance criteria
 

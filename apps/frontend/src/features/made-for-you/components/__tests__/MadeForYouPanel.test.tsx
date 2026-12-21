@@ -63,6 +63,67 @@ describe("MadeForYouPanel", () => {
     expect(screen.getByRole("button", { name: "Start lesson" })).toBeTruthy();
   });
 
+  describe("Start lesson stepper (Epic 46 / 46-3)", () => {
+    it("steps Next to the last item, where Done is the single primary Button", () => {
+      const { container, props } = renderPanel({ status: "populated", items: ITEMS });
+      fireEvent.click(screen.getByRole("button", { name: "Start lesson" }));
+      const heading = screen.getByRole("heading", { name: "Step 1 of 2" });
+      expect(document.activeElement).toBe(heading);
+      expect(screen.getByText("学习 (xuéxí) to study")).toBeTruthy();
+      expect(container.querySelectorAll("li")).toHaveLength(0);
+      expect(primaryButtons(container)).toHaveLength(0);
+      fireEvent.click(screen.getByRole("button", { name: "Next" }));
+      expect(document.activeElement).toBe(screen.getByRole("heading", { name: "Step 2 of 2" }));
+      expect(screen.getByText("把 + object + verb")).toBeTruthy();
+      expect(screen.queryByRole("button", { name: "Next" })).toBeNull();
+      expect(primaryButtons(container)).toHaveLength(1);
+      expect(screen.getByRole("button", { name: "Done" })).toBeTruthy();
+      expect(props.onBuild).not.toHaveBeenCalled();
+      expect(props.onStudy).not.toHaveBeenCalled();
+      expect(container.querySelector("a")).toBeNull();
+    });
+
+    it("Back is disabled on the first step and returns from the second", () => {
+      renderPanel({ status: "populated", items: ITEMS });
+      fireEvent.click(screen.getByRole("button", { name: "Start lesson" }));
+      expect(screen.getByRole("button", { name: "Back" }).hasAttribute("disabled")).toBe(true);
+      fireEvent.click(screen.getByRole("button", { name: "Next" }));
+      fireEvent.click(screen.getByRole("button", { name: "Back" }));
+      expect(screen.getByRole("heading", { name: "Step 1 of 2" })).toBeTruthy();
+    });
+
+    it("Done returns the panel to its normal populated state", () => {
+      renderPanel({ status: "populated", items: ITEMS });
+      fireEvent.click(screen.getByRole("button", { name: "Start lesson" }));
+      fireEvent.click(screen.getByRole("button", { name: "Next" }));
+      fireEvent.click(screen.getByRole("button", { name: "Done" }));
+      expect(screen.getByRole("heading", { name: "Your lesson" })).toBeTruthy();
+      expect(screen.getByRole("button", { name: "Start lesson" })).toBeTruthy();
+      expect(screen.getByRole("button", { name: "Build a new one" })).toBeTruthy();
+    });
+
+    it("a single item: Back disabled and Done on the only step", () => {
+      renderPanel({ status: "populated", items: [ITEMS[0]] });
+      fireEvent.click(screen.getByRole("button", { name: "Start lesson" }));
+      expect(screen.getByRole("heading", { name: "Step 1 of 1" })).toBeTruthy();
+      expect(screen.getByRole("button", { name: "Back" }).hasAttribute("disabled")).toBe(true);
+      expect(screen.getByRole("button", { name: "Done" })).toBeTruthy();
+    });
+
+    it("no items: no Start lesson button", () => {
+      renderPanel({ status: "populated", items: [] });
+      expect(screen.queryByRole("button", { name: "Start lesson" })).toBeNull();
+    });
+
+    it("empty, loading, error and offline: no Start lesson button", () => {
+      for (const status of ["empty", "loading", "error", "offline"] as const) {
+        const { unmount } = renderPanel({ status, items: ITEMS, submitDisabled: true });
+        expect(screen.queryByRole("button", { name: "Start lesson" })).toBeNull();
+        unmount();
+      }
+    });
+  });
+
   it("empty: the cold start shows an Empty with a study TextLink and no generate button", () => {
     const { props } = renderPanel({ status: "empty" });
     expect(screen.getByText("Study characters first")).toBeTruthy();
