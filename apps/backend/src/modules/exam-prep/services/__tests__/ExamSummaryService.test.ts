@@ -46,7 +46,7 @@ function stateOf(used: number | null, limit: number | null): AIQuotaState {
 function decision(allowed: boolean): AIQuotaDecision {
   return {
     allowed,
-    reason: allowed ? "ok" : "user_quota_exhausted",
+    reason: allowed ? "ok" : "user_budget_exhausted",
     feature: "exam_prep_summary",
     limit: null,
     remaining: null,
@@ -81,7 +81,7 @@ function build(
     gatewayThrows?: boolean;
   } = {},
 ) {
-  const generate = vi.fn(async () => {
+  const generate = vi.fn(async (_request: Parameters<IAIGateway["generate"]>[0]) => {
     if (options.gatewayThrows) throw new Error("boom");
     return gatewayResult(options.result ?? {});
   });
