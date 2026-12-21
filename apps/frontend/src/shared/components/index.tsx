@@ -30,6 +30,8 @@ export { PageShell } from "./PageShell/PageShell";
 export type { PageShellProps, PageArchetype, PageSurface } from "./PageShell/PageShell";
 export { PageStack } from "./PageStack/PageStack";
 export type { PageStackProps, PageStackSize } from "./PageStack/PageStack";
+export { CountdownTimer } from "./CountdownTimer/CountdownTimer";
+export type { CountdownTimerProps } from "./CountdownTimer/CountdownTimer";
 export { PageGrid } from "./PageGrid/PageGrid";
 export type { PageGridProps, PageGridColumns, PageGridGutter } from "./PageGrid/PageGrid";
 export { AnimationCanvas } from "./CharacterStroke";

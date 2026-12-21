@@ -91,9 +91,14 @@ AC1 to AC4 are the binding exam-prep criteria. AC5 to AC7 are the re-homed scope
 
 ## Design note (UI epics only)
 
-Exam-prep surfaces (46-7) follow A37: part picker `list`, timed mock `detail` (timer in top bar), results `reports`; the component set and state list are finalised in the 46-7 build brief before code. Components resolve to `@coji831/spine-react` exports (`Switch`, `Button`, `Alert`, `Spinner`) imported at the call site, and tokens only.
+Exam-prep surfaces (46-7) follow A37: part picker `list`, timed mock `detail` (timer in top bar), results `reports`. Components resolve to `@coji831/spine-react` exports (`Switch`, `Button`, `Alert`, `Spinner`, `Card`, `Badge`, `Empty`, `Skeleton`, `RadioGroup`, `Progress`, `DataTable`) imported at the call site, and tokens only.
 
 - **Settings "Practice nudges"** (46-2, in `SettingsPage`): explicit `Switch`, default off. States: default, focus-visible, disabled (offline, with Alert tone `warn`), loading ("Saving...", Switch disabled), error (toggle reverts, inline text message). Guest: hidden. Quiet hours as text: "Quiet hours 21:00 to 08:00, your time".
 - **Start lesson stepper** (46-3, inside `MadeForYouPanel`): one step per lesson item; Back (ghost, disabled on the first step), Next (secondary), Done (the single primary Button, last step only). States: default, focus-visible, disabled; focus moves to the step heading on change. Empty (no items): no stepper.
+- **Exam prep** (46-7, three pages under `/learn/exam-prep`, each `AppLayout`/`LearnLayout` -> `PageShell` -> `PageHeader` -> `PageStack` -> `PageGrid`, no page CSS):
+  - Picker (`list`): `PageHeader` with the one primary Button "Start mock"; a `Card` per authored part with a level `Badge` and the open action; no list toolbar. States: default, focus-visible, loading (`Skeleton`), empty (`Empty`), error (`Alert` error with retry), offline (`Alert` warn, Start disabled).
+  - Timed mock (`detail`, Focus): `RadioGroup` choices, primary Button Next (Submit on the last item or at time-up), ghost Back, Play audio for listening. A polite live region announces time-up and the autosubmit (4.1.3); time-up is an explicit state that locks the choices. States: default, focus-visible, selected, last item, listening, time up, offline (Submit disabled, answers kept), submit error with retry.
+  - Results (`reports`): headline `Progress` plus a `Badge` with a text band ("Pass range" or "Not yet"), a per-part prediction list, and a spine `DataTable` of history for a signed-in learner. Guest: the session score and an info `Alert` with a sign-in action, no history block. States: user, guest, not yet, loading, error, empty history, offline.
+  - Timer decision taken: **generalise the quiz Timer.** `CountdownTimer` (`shared/components`, registry entry, stories) is props-driven (seconds in, M:SS plus a state word out); the quiz `Timer` renders it, quiz behaviour and tests unchanged. No local ExamTimer was needed.
 
 Back to the index: [Epic Plan 25-49](../../planning/epics-25-49.md) | Binding epic: [epic-46](../../planning/epics/epic-46.md)

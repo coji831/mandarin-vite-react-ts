@@ -49,6 +49,9 @@ import { ReadersPage } from "../features/readers";
 import { BridgeTransitionPage } from "../pages/learn/bridge/transition/BridgeTransitionPage";
 import { AssistantPage } from "../pages/learn/assistant/AssistantPage";
 import { MadeForYouPage } from "../pages/learn/made-for-you/MadeForYouPage";
+import { ExamPrepPage } from "../pages/learn/exam-prep/ExamPrepPage";
+import { ExamMockPage } from "../pages/learn/exam-prep/ExamMockPage";
+import { ExamResultsPage } from "../pages/learn/exam-prep/ExamResultsPage";
 
 export function LearnRoutes() {
   return (
@@ -81,6 +84,10 @@ export function LearnRoutes() {
         <Route path="assistant" element={<AssistantPage />} />
         {/* Made-for-You lesson (Epic 44 Story 44-07): unguarded; guests are quota-capped server-side. */}
         <Route path="made-for-you" element={<MadeForYouPage />} />
+        {/* HSK exam prep (Epic 46 Story 46-7): picker, timed mock, results; unguarded, guests score session-locally. */}
+        <Route path="exam-prep" element={<ExamPrepPage />} />
+        <Route path="exam-prep/mock" element={<ExamMockPage />} />
+        <Route path="exam-prep/results" element={<ExamResultsPage />} />
         {/* Redirect old routes */}
         <Route path="flashcards/*" element={<Navigate to="/learn/foundations" replace />} />
         <Route path="quiz" element={<Navigate to={practices_quiz} replace />} />

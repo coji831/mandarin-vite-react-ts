@@ -143,6 +143,14 @@
         "states": ["default"]
       }
     },
+    "CountdownTimer": {
+      "description": "Props-driven countdown display (seconds in, M:SS plus a state word out; warning, danger and time-up are words, not colour alone). Generalised from the quiz Timer; the host owns the clock.",
+      "importPath": "shared/components",
+      "storybook": {
+        "storyFile": "apps/frontend/src/shared/components/CountdownTimer/CountdownTimer.stories.tsx",
+        "states": ["default", "edge", "error"]
+      }
+    },
     "FilterChip": {
       "description": "Toggle chip for filter selection; selected state shows a primary tint (bg + border + text) + aria-pressed.",
       "importPath": "shared/components",
