@@ -13,11 +13,9 @@
  *     - A/B: the variant is `control` or `nudge`, assigned by a hash of `(experimentId, userId)`, so a learner keeps the
  *       same variant on every request. The control variant is measured but not shown: its `message` is null.
  *
- *   OWNER DECISION (blocks live nudges): the opt-in store and the learner timezone field do not exist in the tree
- *   (`apps/backend/prisma/schema.prisma` has neither). Until the owner approves a store, the default sources in
- *   `services/nudge-sources.ts` return "not opted in" and "no timezone", so no nudge reaches a learner. The question
- *   the owner must answer: "Where is the per-learner nudge opt-in stored (a new Prisma field or model), and where is
- *   the learner IANA timezone stored (a new field on the user profile, set by which surface)?"
+ *   The opt-in and timezone live in the `NudgePreference` store (Epic 46 / Story 46-1). A learner with no row is not
+ *   opted in and has no timezone, so the default sources in `services/nudge-sources.ts` and a missing row both fail
+ *   closed.
  */
 
 import { createHash } from "node:crypto";
@@ -63,7 +61,7 @@ export interface NudgeRule {
   matches(context: NudgeRuleContext): boolean;
 }
 
-/** Reads whether a learner opted in to practice nudges. The default source is fail-closed (see nudge-sources.ts). */
+/** Reads whether a learner opted in to practice nudges. A missing preference row is not opted in (see nudge-sources.ts). */
 export interface NudgeOptInSource {
   isOptedIn(userId: string): Promise<boolean>;
 }

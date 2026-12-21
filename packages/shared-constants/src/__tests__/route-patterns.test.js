@@ -143,3 +143,13 @@ describe("ROUTE_PATTERNS — Epic 46 mock exam routes (Story 46-4)", () => {
     expect(routeBlock).toContain("readonly examPrepSummaries: string;");
   });
 });
+
+describe("ROUTE_PATTERNS — Epic 46 nudge preference route (Story 46-1)", () => {
+  it("declares assistantNudgePreference without the /api prefix", () => {
+    expect(ROUTE_PATTERNS.assistantNudgePreference).toBe("/v1/assistant/nudge-preference");
+  });
+
+  it("index.d.ts declares the route key (declaration parity)", () => {
+    expect(DTS_SOURCE).toContain("readonly assistantNudgePreference: string;");
+  });
+});

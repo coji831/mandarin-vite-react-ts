@@ -96,3 +96,22 @@ export interface ContentDailyPlanEnvelope {
   success: true;
   data: ContentDailyPlanSummary;
 }
+
+/** A registered learner's practice-nudge choice (Epic 46 / Story 46-1). A missing row reads as opted out. */
+export interface NudgePreference {
+  optedIn: boolean;
+  /** IANA zone such as `Asia/Ho_Chi_Minh`, or null when none is stored. */
+  timeZone: string | null;
+}
+
+/** Request body of `PUT /v1/assistant/nudge-preference`. An omitted `timeZone` keeps the stored zone. */
+export interface NudgePreferenceUpdate {
+  optedIn: boolean;
+  timeZone?: string | null;
+}
+
+/** Wire envelope for `GET` and `PUT /v1/assistant/nudge-preference` (`{ success, data }`). */
+export interface NudgePreferenceEnvelope {
+  success: true;
+  data: NudgePreference;
+}

@@ -26,6 +26,7 @@ model User {
   assistantFeedback AssistantFeedback[]
   srsParams         UserSrsParams?
   examAttempts      ExamAttempt[]
+  nudgePreference   NudgePreference?
 
   @@index([email])
 }
@@ -1383,4 +1384,15 @@ model ExamAttempt {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, completedAt])
+}
+
+// NudgePreference: a registered learner's practice-nudge opt-in and IANA timezone (Epic 46 / Story 46-1).
+// A missing row means opted out with no timezone. Guests never get a row (BM L1).
+model NudgePreference {
+  userId    String   @id
+  optedIn   Boolean  @default(false)
+  timeZone  String?
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }

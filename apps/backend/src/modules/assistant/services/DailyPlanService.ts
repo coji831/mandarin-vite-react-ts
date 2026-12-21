@@ -87,9 +87,9 @@ export interface DailyPlanServiceDeps {
   clock?: () => Date;
   /** The nudge rule (Story 44-05). Defaults to `nudge.review_due.v1`. */
   nudgeRule?: NudgeRule;
-  /** The opt-in source. Defaults to the fail-closed source (not opted in). See `services/nudge-sources.ts`. */
+  /** The opt-in source. The module injects the store-backed one; the fallback is fail-closed (not opted in). */
   optIn?: NudgeOptInSource;
-  /** The learner timezone source. Defaults to the no-timezone source, which suppresses the nudge. */
+  /** The learner timezone source. The module injects the store-backed one; the fallback has no timezone, which suppresses the nudge. */
   timeZone?: LearnerTimeZoneSource;
 }
 

@@ -6,7 +6,7 @@ info:
     Production backend API for Mandarin vocabulary learning and AI-powered
     conversation generation. All endpoints are versioned under /api/v1.
 
-    This reference documents the full NestJS 11 route surface: 83 route paths
+    This reference documents the full NestJS 11 route surface: 84 route paths
     across the 25 backend modules (activity, ai, assistant, audio, auth, characters,
     chengyu, exam-prep, foundations, goal-router, grammar, health, mnemonics,
     observability, phonetic-clusters, progression, quiz, radicals, readers,
@@ -375,6 +375,49 @@ components:
             - true
         data:
           $ref: "#/components/schemas/ContentDailyPlanSummary"
+
+    NudgePreference:
+      type: object
+      description: A registered learner's practice-nudge choice. A learner with no row is opted out with no timezone.
+      required:
+        - optedIn
+        - timeZone
+      properties:
+        optedIn:
+          type: boolean
+        timeZone:
+          type: string
+          nullable: true
+          description: IANA zone name such as `Asia/Ho_Chi_Minh`, or null when none is stored.
+
+    NudgePreferenceUpdate:
+      type: object
+      description: Unknown fields are rejected. An omitted `timeZone` keeps the stored zone; null clears it.
+      additionalProperties: false
+      required:
+        - optedIn
+      properties:
+        optedIn:
+          type: boolean
+        timeZone:
+          type: string
+          nullable: true
+          maxLength: 64
+          description: IANA zone name. An invalid zone is a 400 VALIDATION_ERROR.
+
+    NudgePreferenceEnvelope:
+      type: object
+      description: Success envelope for `GET` and `PUT /v1/assistant/nudge-preference`.
+      required:
+        - success
+        - data
+      properties:
+        success:
+          type: boolean
+          enum:
+            - true
+        data:
+          $ref: "#/components/schemas/NudgePreference"
 
     GenerateContentRequest:
       type: object
@@ -5871,6 +5914,75 @@ paths:
                 $ref: "#/components/schemas/ContentDailyPlanEnvelope"
         "500":
           description: Unexpected failure (LOAD_ERROR); the plan is not returned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+  /v1/assistant/nudge-preference:
+    get:
+      summary: Read the signed-in learner's practice-nudge preference
+      tags:
+        - Assistant
+      security:
+        - cookieAuth: []
+      description: |
+        Guarded by `RequireAuthGuard`: a guest gets 401. A learner with no stored row reads as
+        `{ optedIn: false, timeZone: null }` (opted out), so the Epic 44 nudge stays off.
+      responses:
+        "200":
+          description: The stored preference
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NudgePreferenceEnvelope"
+        "401":
+          description: Guest or missing token (AUTH_REQUIRED)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "500":
+          description: Failed to load nudge preference (LOAD_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+    put:
+      summary: Save the signed-in learner's practice-nudge preference
+      tags:
+        - Assistant
+      security:
+        - cookieAuth: []
+      description: |
+        Guarded by `RequireAuthGuard`: a guest gets 401 and nothing is written. `optedIn` is required;
+        `timeZone` is an IANA zone validated server-side, and an invalid zone is 400 `VALIDATION_ERROR`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NudgePreferenceUpdate"
+      responses:
+        "200":
+          description: The preference as stored
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NudgePreferenceEnvelope"
+        "400":
+          description: Invalid body or timezone (VALIDATION_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "401":
+          description: Guest or missing token (AUTH_REQUIRED)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "500":
+          description: Failed to save nudge preference (INTERNAL_ERROR)
           content:
             application/json:
               schema:
