@@ -78,6 +78,23 @@ export class ActivityEventRepository {
   }
 
   /**
+   * List one learner's events of one type created at or after `since`, oldest first (Epic 45 /
+   * Story 45-05 fitting-job read: `createdAt` and `payload` only). A read only.
+   */
+  async listSince(
+    userId: string,
+    type: string,
+    since: Date,
+  ): Promise<{ createdAt: Date; payload: unknown }[]> {
+    const rows = await prisma.activityEvent.findMany({
+      where: { userId, type, createdAt: { gte: since } },
+      select: { createdAt: true, payload: true },
+      orderBy: { createdAt: "asc" },
+    });
+    return rows.map((row) => ({ createdAt: row.createdAt, payload: row.payload }));
+  }
+
+  /**
    * Count one learner's events grouped by type, for the listed types only (Epic 43 / Story 43-04
    * learner-context signals). Types with no rows are omitted. A read only.
    */

@@ -69,6 +69,26 @@ export class ActivityService {
   }
 
   /**
+   * Count one learner's events of one type created at or after `since` (Epic 45 / Story 45-05
+   * fitting job). A read only: it never writes and never changes the write path above.
+   */
+  async countEventsSince(userId: string, type: string, since: Date): Promise<number> {
+    return this.repository.countSince(userId, type, since);
+  }
+
+  /**
+   * List one learner's events of one type created at or after `since`, oldest first (Epic 45 /
+   * Story 45-05 fitting job). A read only: it never writes.
+   */
+  async listEventsSince(
+    userId: string,
+    type: string,
+    since: Date,
+  ): Promise<{ createdAt: Date; payload: unknown }[]> {
+    return this.repository.listSince(userId, type, since);
+  }
+
+  /**
    * Count one learner's events grouped by type for the listed types (Epic 43 / Story 43-04
    * learner-context signals). A read for the assistant snapshot only: it never writes.
    */

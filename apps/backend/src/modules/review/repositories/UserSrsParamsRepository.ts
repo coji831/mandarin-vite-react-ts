@@ -26,6 +26,12 @@ const logger = createLogger("UserSrsParamsRepository");
 
 type ParseResult = { ok: true; params: SrsParams } | { ok: false; reason: string };
 
+/** Cadence state written with a fit: when it ran and the review count it saw (Story 45-05). */
+export interface FitState {
+  fittedAt: Date;
+  reviewCountAtFit: number;
+}
+
 /** Validates a stored row. Returns the params, or the reason the row cannot be used. */
 function parseStoredParams(row: UserSrsParams): ParseResult {
   if (row.fsrsVersion !== FSRS_VERSION) {
@@ -94,18 +100,46 @@ export class UserSrsParamsRepository {
   }
 
   /**
-   * Persist a fitted parameter set (source `fitted`). Validates retention and the 21 weights before
+   * Read the last successful fit's cadence state (Story 45-05). Returns null when the user has no
+   * row or the row was never fitted (`fittedAt` NULL). Never throws on a bad weight row: cadence
+   * only reads the two columns, the weights are validated on the scheduling read path.
+   */
+  async findFitState(userId: string): Promise<{ fittedAt: Date; reviewCountAtFit: number } | null> {
+    requireUserId(userId, "read fitted parameters");
+    const row = await prisma.userSrsParams.findUnique({
+      where: { userId },
+      select: { fittedAt: true, reviewCountAtFit: true },
+    });
+    if (!row || row.fittedAt === null || row.reviewCountAtFit === null) {
+      return null;
+    }
+    return { fittedAt: row.fittedAt, reviewCountAtFit: row.reviewCountAtFit };
+  }
+
+  /**
+   * Persist a fitted parameter set (source `fitted`) with the cadence state of that fit
+   * (`fittedAt`, `reviewCountAtFit`). Validates retention, the 21 weights and the fit state before
    * any Prisma call. Used only by the fitting job (Story 45-05).
    */
-  async saveFit(userId: string, params: SrsParams): Promise<void> {
+  async saveFit(userId: string, params: SrsParams, fit: FitState): Promise<void> {
     requireUserId(userId, "save fitted parameters");
     const requestRetention = assertRequestRetention(params.requestRetention);
     const weights = [...assertWeights(params.weights)];
+    if (!(fit.fittedAt instanceof Date) || Number.isNaN(fit.fittedAt.getTime())) {
+      throw new Error("Failed to save fitted parameters: fittedAt must be a valid Date");
+    }
+    if (!Number.isInteger(fit.reviewCountAtFit) || fit.reviewCountAtFit < 0) {
+      throw new Error(
+        "Failed to save fitted parameters: reviewCountAtFit must be a non-negative integer",
+      );
+    }
     const data = {
       fsrsVersion: FSRS_VERSION,
       requestRetention,
       weights: weights as Prisma.InputJsonValue,
       source: "fitted",
+      fittedAt: fit.fittedAt,
+      reviewCountAtFit: fit.reviewCountAtFit,
     };
     await prisma.userSrsParams.upsert({
       where: { userId },

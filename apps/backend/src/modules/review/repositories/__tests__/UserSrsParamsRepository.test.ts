@@ -157,7 +157,12 @@ describe("UserSrsParamsRepository write path (Story 45-03)", () => {
   it("saves a fitted set with source 'fitted'", async () => {
     const weights = Array.from({ length: 21 }, () => 0.5);
 
-    await repository.saveFit("user-1", { requestRetention: 0.9, weights });
+    const fittedAt = new Date("2026-12-21T00:00:00.000Z");
+    await repository.saveFit(
+      "user-1",
+      { requestRetention: 0.9, weights },
+      { fittedAt, reviewCountAtFit: 400 },
+    );
 
     const args = upsert.mock.calls[0][0];
     expect(args.update).toEqual({
@@ -165,13 +170,20 @@ describe("UserSrsParamsRepository write path (Story 45-03)", () => {
       requestRetention: 0.9,
       weights,
       source: "fitted",
+      fittedAt,
+      reviewCountAtFit: 400,
     });
     expect(args.create.userId).toBe("user-1");
+    expect(args.create.reviewCountAtFit).toBe(400);
   });
 
   it("rejects a fit with the wrong weight count before any Prisma call", async () => {
     await expect(
-      repository.saveFit("user-1", { requestRetention: 0.9, weights: [1, 2] }),
+      repository.saveFit(
+        "user-1",
+        { requestRetention: 0.9, weights: [1, 2] },
+        { fittedAt: new Date(0), reviewCountAtFit: 400 },
+      ),
     ).rejects.toBeInstanceOf(InvalidWeightsError);
     expect(upsert).not.toHaveBeenCalled();
   });
@@ -179,9 +191,45 @@ describe("UserSrsParamsRepository write path (Story 45-03)", () => {
   it("rejects a fit with an out-of-band retention before any Prisma call", async () => {
     const weights = Array.from({ length: 21 }, () => 0.5);
     await expect(
-      repository.saveFit("user-1", { requestRetention: 0.8, weights }),
+      repository.saveFit(
+        "user-1",
+        { requestRetention: 0.8, weights },
+        { fittedAt: new Date(0), reviewCountAtFit: 400 },
+      ),
     ).rejects.toBeInstanceOf(InvalidRetentionError);
     expect(upsert).not.toHaveBeenCalled();
+  });
+
+  it("rejects a fit with an invalid fit state before any Prisma call", async () => {
+    const weights = Array.from({ length: 21 }, () => 0.5);
+    await expect(
+      repository.saveFit(
+        "user-1",
+        { requestRetention: 0.9, weights },
+        { fittedAt: new Date("not a date"), reviewCountAtFit: 400 },
+      ),
+    ).rejects.toThrow("Failed to save fitted parameters");
+    await expect(
+      repository.saveFit(
+        "user-1",
+        { requestRetention: 0.9, weights },
+        { fittedAt: new Date(0), reviewCountAtFit: -1 },
+      ),
+    ).rejects.toThrow("Failed to save fitted parameters");
+    expect(upsert).not.toHaveBeenCalled();
+  });
+
+  it("findFitState returns null for a missing or never-fitted row", async () => {
+    findUnique.mockResolvedValueOnce(null);
+    expect(await repository.findFitState("user-1")).toBeNull();
+    findUnique.mockResolvedValueOnce({ fittedAt: null, reviewCountAtFit: null });
+    expect(await repository.findFitState("user-1")).toBeNull();
+  });
+
+  it("findFitState returns the last fit's cadence state", async () => {
+    const fittedAt = new Date("2026-12-01T00:00:00.000Z");
+    findUnique.mockResolvedValueOnce({ fittedAt, reviewCountAtFit: 512 });
+    expect(await repository.findFitState("user-1")).toEqual({ fittedAt, reviewCountAtFit: 512 });
   });
 
   it("refuses to write without a userId", async () => {

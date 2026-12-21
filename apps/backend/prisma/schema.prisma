@@ -511,15 +511,19 @@ model SrsCardState {
 // One row per user, written only after a fit or a retention change. A user with
 // no row schedules with the shared DEFAULT_PARAMS in @mandarin/srs-core.
 // `weights` holds the 21-element FSRS-6 vector as JSON (null = defaults).
-// `source` is 'default' | 'fitted' (fitting job, story 45-05).
+// `source` is 'default' | 'fitted' (fitting job, story 45-05). `fittedAt` and
+// `reviewCountAtFit` record the last successful fit so the monthly / doubling
+// cadence can be evaluated (both null until the first fit).
 model UserSrsParams {
-  id               String   @id @default(uuid())
-  userId           String   @unique
+  id               String    @id @default(uuid())
+  userId           String    @unique
   fsrsVersion      String
-  requestRetention Float    @default(0.9)
+  requestRetention Float     @default(0.9)
   weights          Json?
-  source           String   @default("default")
-  updatedAt        DateTime @updatedAt
+  source           String    @default("default")
+  fittedAt         DateTime?
+  reviewCountAtFit Int?
+  updatedAt        DateTime  @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
