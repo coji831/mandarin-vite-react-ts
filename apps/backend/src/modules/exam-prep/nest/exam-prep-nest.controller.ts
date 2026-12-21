@@ -8,6 +8,8 @@
  *     `OptionalAuthGuard`: a registered user's score is persisted (Story 46-5), a guest's is returned
  *     and nothing is written. A failed write still returns the score with `persistence.retryable`.
  *   - `examPrepAttempts`   — `GET /v1/exam-prep/attempts`; `RequireAuthGuard` (guest 401), the user's history.
+ *   - `examPrepSummaries`  — `POST /v1/exam-prep/summaries` `{ level, part, seed, answers }`; `OptionalAuthGuard`:
+ *     a user gets the Guardian-validated LLM summary under `IAIQuota`, a guest the deterministic one (Story 46-8).
  *
  * Responses use the `{ success, data }` envelope. Invalid input fails fast with 400
  * `VALIDATION_ERROR`; a part with no authored items is a 404 `NOT_FOUND` empty state; other
@@ -35,6 +37,7 @@ import { createLogger } from "../../../shared/utils/logger.js";
 import { ExamAttemptService } from "../services/ExamAttemptService.js";
 import { predictScores } from "../services/score-prediction.js";
 import { ExamMockService } from "../services/ExamMockService.js";
+import { ExamSummaryService } from "../services/ExamSummaryService.js";
 import {
   EXAM_LEVELS,
   EXAM_PARTS,
@@ -43,6 +46,7 @@ import {
   type ExamAttemptView,
   type ExamPart,
   type ExamPersistence,
+  type ExamSummary,
   type MockAnswer,
   type MockExamView,
   type MockScore,
@@ -130,6 +134,7 @@ export class ExamPrepNestController {
   constructor(
     @Inject(ExamMockService) private readonly examMockService: ExamMockService,
     @Inject(ExamAttemptService) private readonly attempts: ExamAttemptService,
+    @Inject(ExamSummaryService) private readonly summaries: ExamSummaryService,
   ) {}
 
   /** POST /v1/exam-prep/mocks/start — assemble a mock for one `{level, part}`. */
@@ -230,6 +235,38 @@ export class ExamPrepNestController {
         : predictScores(level, guestAttempts);
       return { success: true, data };
     } catch (error) {
+      logger.error(message, error);
+      throw new InternalServerErrorException({ code: "INTERNAL_ERROR", message });
+    }
+  }
+
+  /** POST /v1/exam-prep/summaries — written summary of a scored mock; nothing is persisted. */
+  @Post("summaries")
+  @HttpCode(200)
+  @UseGuards(OptionalAuthGuard)
+  async summarize(
+    @Body() body: unknown,
+    @Req() req: Request,
+  ): Promise<{ success: true; data: ExamSummary }> {
+    const message = "Failed to summarize exam result";
+    if (!isRecord(body)) throw validationError(message);
+    const level = parseLevel(body.level, message);
+    const part = parsePart(body.part, message);
+    const seed = parseSeed(body.seed, message);
+    const answers = parseAnswers(body.answers, message);
+
+    try {
+      const score = await this.examMockService.submitMock({ level, part, seed, answers });
+      const userId = req.userId;
+      const data = userId
+        ? await this.summaries.summarizeForUser(score, userId)
+        : this.summaries.summarizeForGuest(score);
+      return { success: true, data };
+    } catch (error) {
+      if (error instanceof ExamAnswerError) throw validationError(message);
+      if (error instanceof ExamPartEmptyError) {
+        throw new NotFoundException({ code: "NOT_FOUND", message });
+      }
       logger.error(message, error);
       throw new InternalServerErrorException({ code: "INTERNAL_ERROR", message });
     }

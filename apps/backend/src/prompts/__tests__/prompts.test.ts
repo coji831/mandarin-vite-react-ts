@@ -23,6 +23,7 @@ describe("prompt registry (Story 34-4)", () => {
     expect(Object.keys(PROMPTS).sort()).toEqual([
       "c17_judge",
       "daily_plan_summary",
+      "exam_prep_summary",
       "explain",
       "made_for_you",
       "mnemonic_story",

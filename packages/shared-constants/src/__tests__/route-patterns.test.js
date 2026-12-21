@@ -130,6 +130,7 @@ describe("ROUTE_PATTERNS — Epic 46 mock exam routes (Story 46-4)", () => {
     expect(ROUTE_PATTERNS.examPrepMockSubmit).toBe("/v1/exam-prep/mocks/submit");
     expect(ROUTE_PATTERNS.examPrepAttempts).toBe("/v1/exam-prep/attempts");
     expect(ROUTE_PATTERNS.examPrepPredictions).toBe("/v1/exam-prep/predictions");
+    expect(ROUTE_PATTERNS.examPrepSummaries).toBe("/v1/exam-prep/summaries");
   });
 
   it("index.d.ts declares both route keys (declaration parity)", () => {
@@ -139,5 +140,6 @@ describe("ROUTE_PATTERNS — Epic 46 mock exam routes (Story 46-4)", () => {
     expect(routeBlock).toContain("readonly examPrepMockSubmit: string;");
     expect(routeBlock).toContain("readonly examPrepAttempts: string;");
     expect(routeBlock).toContain("readonly examPrepPredictions: string;");
+    expect(routeBlock).toContain("readonly examPrepSummaries: string;");
   });
 });

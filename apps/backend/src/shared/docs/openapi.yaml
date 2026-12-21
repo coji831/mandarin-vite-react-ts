@@ -6,7 +6,7 @@ info:
     Production backend API for Mandarin vocabulary learning and AI-powered
     conversation generation. All endpoints are versioned under /api/v1.
 
-    This reference documents the full NestJS 11 route surface: 82 route paths
+    This reference documents the full NestJS 11 route surface: 83 route paths
     across the 25 backend modules (activity, ai, assistant, audio, auth, characters,
     chengyu, exam-prep, foundations, goal-router, grammar, health, mnemonics,
     observability, phonetic-clusters, progression, quiz, radicals, readers,
@@ -1006,6 +1006,68 @@ components:
               type: array
               items:
                 $ref: "#/components/schemas/PartPrediction"
+
+    ExamSummaryRequest:
+      type: object
+      required:
+        - level
+        - part
+        - seed
+        - answers
+      properties:
+        level:
+          type: integer
+          enum: [1, 2, 3, 4, 5, 6]
+        part:
+          type: string
+          enum: [listening, reading]
+        seed:
+          type: integer
+          minimum: 0
+        answers:
+          type: array
+          maxItems: 200
+          items:
+            type: object
+            required:
+              - itemId
+              - optionId
+            properties:
+              itemId:
+                type: string
+              optionId:
+                type: string
+
+    ExamSummaryResponse:
+      type: object
+      required:
+        - success
+        - data
+      properties:
+        success:
+          type: boolean
+          enum: [true]
+        data:
+          type: object
+          required:
+            - text
+            - source
+            - quotaExhausted
+            - resetAt
+          properties:
+            text:
+              type: string
+            source:
+              type: string
+              enum: [llm, deterministic]
+            quotaExhausted:
+              type: boolean
+              description: True when the user's daily AI budget stopped the model; the text is then the deterministic summary.
+            resetAt:
+              type: string
+              format: date-time
+              nullable: true
+              description: Next UTC midnight; present only when `quotaExhausted`.
 
     LoopPreviewResponse:
       type: object
@@ -6119,6 +6181,50 @@ paths:
                 $ref: "#/components/schemas/ErrorEnvelope"
         "500":
           description: Failed to predict exam score (INTERNAL_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /v1/exam-prep/summaries:
+    post:
+      summary: Written summary of a scored mock
+      tags:
+        - Exam Prep
+      description: |
+        Optional auth (`OptionalAuthGuard`). The mock is re-assembled from `{level, part, seed}` and scored from
+        `answers`; nothing is persisted. A signed-in learner gets a short model summary under the per-user daily
+        AI budget (`IAIQuota` feature `exam_prep_summary`, the AI-generation bucket), validated by the summary
+        Guardian. A guest, an exhausted budget, a model error or a Guardian rejection returns the deterministic
+        template with `source: deterministic` (`resetAt` is set when the budget was the cause). Only a
+        Guardian-passed model text is charged.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExamSummaryRequest"
+      responses:
+        "200":
+          description: The summary and where it came from
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExamSummaryResponse"
+        "400":
+          description: Invalid level, part, seed or answers (VALIDATION_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "404":
+          description: No authored items for the requested level and part (NOT_FOUND)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "500":
+          description: Failed to summarize exam result (INTERNAL_ERROR)
           content:
             application/json:
               schema:

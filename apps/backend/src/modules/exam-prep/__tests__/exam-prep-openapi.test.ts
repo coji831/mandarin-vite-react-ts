@@ -117,3 +117,26 @@ describe("OpenAPI examPrepPredictions (Story 46-6)", () => {
     expect(schemas.PartPrediction?.properties?.status?.enum).toEqual(["none", "predicted"]);
   });
 });
+
+describe("OpenAPI examPrepSummaries (Story 46-8)", () => {
+  const operation = spec.paths?.["/v1/exam-prep/summaries"]?.post;
+
+  it("matches ROUTE_PATTERNS verbatim, is tagged Exam Prep and allows guests", () => {
+    expect(ROUTE_PATTERNS.examPrepSummaries).toBe("/v1/exam-prep/summaries");
+    expect(operation?.tags).toEqual(["Exam Prep"]);
+    expect(operation?.security).toBeUndefined();
+  });
+
+  it("references the request, the success envelope and the error envelopes", () => {
+    expect(json(operation?.requestBody)?.$ref).toBe("#/components/schemas/ExamSummaryRequest");
+    expect(json(operation?.responses?.["200"])?.$ref).toBe(
+      "#/components/schemas/ExamSummaryResponse",
+    );
+    for (const status of ["400", "404", "500"]) {
+      expect(json(operation?.responses?.[status])?.$ref, status).toBe(
+        "#/components/schemas/ErrorEnvelope",
+      );
+    }
+    expect(schemas.ExamSummaryResponse?.required).toEqual(["success", "data"]);
+  });
+});

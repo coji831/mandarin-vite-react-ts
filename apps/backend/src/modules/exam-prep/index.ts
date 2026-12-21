@@ -18,3 +18,6 @@ export {
   type MockScore,
   type ScorePrediction,
 } from "./types/index.js";
+export { ExamSummaryService } from "./services/ExamSummaryService.js";
+export { deterministicSummary } from "./services/deterministic-summary.js";
+export type { ExamSummary, ExamSummarySource } from "./types/index.js";

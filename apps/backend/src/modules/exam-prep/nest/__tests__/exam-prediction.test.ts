@@ -11,6 +11,7 @@ import { ROUTE_PATTERNS } from "@mandarin/shared-constants";
 import { ExamPrepNestController } from "../exam-prep-nest.controller.js";
 import { ExamMockService } from "../../services/ExamMockService.js";
 import { ExamAttemptService } from "../../services/ExamAttemptService.js";
+import { ExamSummaryService } from "../../services/ExamSummaryService.js";
 import { JwtService } from "../../../../shared/infrastructure/security/JwtService.js";
 import { AppExceptionFilter } from "../../../../nest/exception.filter.js";
 import type { ExamAttemptStore, ExamAttemptView } from "../../types/index.js";
@@ -57,6 +58,7 @@ beforeAll(async () => {
         },
       },
       { provide: ExamAttemptService, useValue: new ExamAttemptService(store) },
+      { provide: ExamSummaryService, useValue: {} },
       { provide: ExamMockService, useValue: {} },
     ],
   }).compile();

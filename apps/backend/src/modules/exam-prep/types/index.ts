@@ -220,3 +220,20 @@ export interface ScorePrediction {
   level: number;
   parts: PartPrediction[];
 }
+
+/** Where a summary came from: the model, or the deterministic template. */
+export type ExamSummarySource = "llm" | "deterministic";
+
+/** The `AI_GATEWAY` surface and `IAIQuota` feature the exam-prep summary is charged to (Epic 34 bucket). */
+export const EXAM_SUMMARY_FEATURE = "exam_prep_summary" as const;
+
+/**
+ * `POST /v1/exam-prep/summaries` response data. A deterministic summary is a normal result, never an error.
+ * `resetAt` is the next UTC midnight and is present only when the user's quota stopped the model.
+ */
+export interface ExamSummary {
+  text: string;
+  source: ExamSummarySource;
+  quotaExhausted: boolean;
+  resetAt: string | null;
+}

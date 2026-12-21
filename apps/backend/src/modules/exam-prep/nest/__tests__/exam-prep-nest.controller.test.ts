@@ -14,6 +14,7 @@ import { ExamMockService } from "../../services/ExamMockService.js";
 import { DefaultSyllabusSource } from "../../services/DefaultSyllabusSource.js";
 import { makePool } from "../../services/__tests__/test-pool.js";
 import { ExamAttemptService } from "../../services/ExamAttemptService.js";
+import { ExamSummaryService } from "../../services/ExamSummaryService.js";
 import { JwtService } from "../../../../shared/infrastructure/security/JwtService.js";
 import { AppExceptionFilter } from "../../../../nest/exception.filter.js";
 
@@ -33,6 +34,7 @@ beforeAll(async () => {
         provide: ExamAttemptService,
         useValue: new ExamAttemptService({ create: vi.fn(), listByUser: vi.fn() }),
       },
+      { provide: ExamSummaryService, useValue: {} },
       {
         provide: ExamMockService,
         useFactory: () =>

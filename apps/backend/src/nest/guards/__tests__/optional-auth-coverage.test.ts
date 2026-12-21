@@ -182,6 +182,15 @@ const OPTIONAL_AUTH_ROUTES: OptionalAuthRouteRow[] = [
   },
   {
     verb: "POST",
+    path: "/v1/exam-prep/summaries",
+    handler: "src/modules/exam-prep/nest/exam-prep-nest.controller.ts#summarize",
+    guestBehaviour:
+      "deterministic template summary; no quota call and no model call for a guest (Story 46-8)",
+    reaches:
+      "ExamMockService.submitMock (authored pool), then ExamSummaryService: IAIQuota.state/consume and AI_GATEWAY keyed by `req.userId` for a signed-in learner only",
+  },
+  {
+    verb: "POST",
     path: "/v1/quiz/attempts",
     handler: "src/modules/quiz/nest/quiz-nest.controller.ts#createQuizAttempt",
     guestBehaviour: "session-local mock attempt (201, `userId: null`, no persistence, no tracking)",
