@@ -11,6 +11,9 @@
 import { Module } from "@nestjs/common";
 import { GuardsModule } from "../../../nest/guards/guards.module.js";
 import { ActivityModule, ActivityService } from "../../activity/index.js";
+import { SharedModule } from "../../../nest/shared/shared.module.js";
+import { CacheService } from "../../../shared/infrastructure/cache/CacheService.js";
+import { ReviewRepository } from "../../review/index.js";
 import {
   AiModule,
   AI_GATEWAY,
@@ -58,9 +61,11 @@ import {
   GenerateContentService,
   createGenerateContentService,
 } from "../services/GenerateContentService.js";
+import { DailyPlanWordPoolRepository } from "../repositories/DailyPlanWordPoolRepository.js";
+import { DailyPlanService, createDailyPlanService } from "../services/DailyPlanService.js";
 
 @Module({
-  imports: [GuardsModule, AiModule, ActivityModule],
+  imports: [SharedModule, GuardsModule, AiModule, ActivityModule],
   controllers: [AssistantNestController, AssistantTurnsController],
   providers: [
     {
@@ -175,7 +180,28 @@ import {
         AI_QUOTA,
       ],
     },
+    { provide: ReviewRepository, useFactory: () => new ReviewRepository() },
+    { provide: DailyPlanWordPoolRepository, useFactory: () => new DailyPlanWordPoolRepository() },
+    {
+      provide: DailyPlanService,
+      useFactory: (
+        reviews: ReviewRepository,
+        wordPool: DailyPlanWordPoolRepository,
+        studiedSet: StudiedSetLoader,
+        cache: CacheService,
+        gateway: IAIGateway,
+        quota: IAIQuota,
+      ) => createDailyPlanService({ reviews, wordPool, studiedSet, cache, gateway, quota }),
+      inject: [
+        ReviewRepository,
+        DailyPlanWordPoolRepository,
+        StudiedSetLoader,
+        CacheService,
+        AI_GATEWAY,
+        AI_QUOTA,
+      ],
+    },
   ],
-  exports: [ExplainService, AssistantFeedbackService, GenerateContentService],
+  exports: [ExplainService, AssistantFeedbackService, GenerateContentService, DailyPlanService],
 })
 export class AssistantModule {}

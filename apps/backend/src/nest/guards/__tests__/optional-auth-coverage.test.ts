@@ -109,6 +109,15 @@ const OPTIONAL_AUTH_ROUTES: OptionalAuthRouteRow[] = [
   },
   {
     verb: "GET",
+    path: "/v1/assistant/daily-plan",
+    handler: "src/modules/assistant/nest/assistant-nest.controller.ts#dailyPlan",
+    guestBehaviour:
+      "rule-only plan: no studied set and no due rows for a guest, so the tasks are empty and summaryText is null; the handler makes no model call, no quota call and no cache write",
+    reaches:
+      "DailyPlanService.getPlan → StudiedSetLoader.load and ReviewRepository.countDue (registered owner only) and DailyPlanWordPoolRepository.findHsk12WordIds; a non-empty plan reads CacheService (contentPlan:<userId>:<utcDay>) and, on a miss, IAIQuota.state / consume (feature daily_plan_summary) and IAIGateway.generate (task daily_plan_summary)",
+  },
+  {
+    verb: "GET",
     path: "/v1/mnemonics/:character",
     handler: "src/modules/mnemonics/nest/mnemonics-nest.controller.ts#getMnemonic",
     guestBehaviour:

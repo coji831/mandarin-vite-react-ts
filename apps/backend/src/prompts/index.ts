@@ -35,11 +35,20 @@ import {
   type MadeForYouPromptInput,
   type MadeForYouPromptOutput,
 } from "./made-for-you/v1.js";
+import {
+  dailyPlanSummaryV1,
+  type DailyPlanSummaryPromptInput,
+  type DailyPlanSummaryPromptOutput,
+} from "./daily-plan-summary/v1.js";
 
 export { definePrompt };
 export type { PromptDefinition, PromptDefaults, ResolvedPrompt };
 export type { ExplainPromptInput, ExplainPromptOutput } from "./explain/v1.js";
 export type { MadeForYouPromptInput, MadeForYouPromptOutput } from "./made-for-you/v1.js";
+export type {
+  DailyPlanSummaryPromptInput,
+  DailyPlanSummaryPromptOutput,
+} from "./daily-plan-summary/v1.js";
 
 export interface PromptMap {
   mnemonic_story: PromptDefinition<MnemonicStoryInput, MnemonicStoryOutput>;
@@ -47,6 +56,7 @@ export interface PromptMap {
   passage_generation: PromptDefinition<PassageGenerationInput, PassageGenerationOutput>;
   explain: PromptDefinition<ExplainPromptInput, ExplainPromptOutput>;
   made_for_you: PromptDefinition<MadeForYouPromptInput, MadeForYouPromptOutput>;
+  daily_plan_summary: PromptDefinition<DailyPlanSummaryPromptInput, DailyPlanSummaryPromptOutput>;
 }
 
 export type PromptKey = keyof PromptMap;
@@ -66,6 +76,7 @@ export const PROMPTS: PromptMap = {
   passage_generation: passageGenerationV1,
   explain: explainV1,
   made_for_you: madeForYouV1,
+  daily_plan_summary: dailyPlanSummaryV1,
 };
 
 function resolveOne<I, O>(definition: PromptDefinition<I, O>, input: I): ResolvedPrompt<O> {

@@ -11,6 +11,8 @@
  *   - `POST /v1/assistant/generate/content` → `@UseGuards(OptionalAuthGuard)`. The Made-for-You
  *     builder (Epic 44 / Story 44-03). Success is `{ success: true, data }`; refusals are error
  *     envelopes and charge nothing.
+ *   - `GET /v1/assistant/daily-plan` → `@UseGuards(OptionalAuthGuard)`. The rule-scheduled daily plan with a cached
+ *     summary (Epic 44 / Story 44-04). A guest gets the rule-only plan with no model call and no quota.
  *
  * Input is validated here at the boundary (fail-fast). Error bodies follow the global
  * `AppExceptionFilter` envelope `{ code, message, requestId }`; messages use "Failed to {action}
@@ -22,6 +24,7 @@ import {
   Body,
   ConflictException,
   Controller,
+  Get,
   HttpCode,
   HttpException,
   HttpStatus,
@@ -37,6 +40,7 @@ import {
 import type { Request } from "express";
 import { HSK_LEVELS } from "@mandarin/shared-constants";
 import type {
+  ContentDailyPlanEnvelope,
   ExplainRequest,
   ExplainResponse,
   FeedbackRequest,
@@ -52,6 +56,7 @@ import { buildAIUsageContext } from "../../ai/index.js";
 import { ExplainService } from "../services/ExplainService.js";
 import { AssistantFeedbackService } from "../services/AssistantFeedbackService.js";
 import { GenerateContentService } from "../services/GenerateContentService.js";
+import { DailyPlanService } from "../services/DailyPlanService.js";
 import { ExplainGenerationError } from "../types/explain.js";
 import { FEEDBACK_EXPLAIN_ID_MAX_LENGTH, FEEDBACK_NOTE_MAX_LENGTH } from "../types/feedback.js";
 import {
@@ -222,6 +227,7 @@ export class AssistantNestController {
     @Inject(ExplainService) private readonly explainService: ExplainService,
     @Inject(AssistantFeedbackService) private readonly feedbackService: AssistantFeedbackService,
     @Inject(GenerateContentService) private readonly contentService: GenerateContentService,
+    @Inject(DailyPlanService) private readonly dailyPlanService: DailyPlanService,
   ) {}
 
   /**
@@ -339,6 +345,30 @@ export class AssistantNestController {
       throw new InternalServerErrorException({
         code: "INTERNAL_ERROR",
         message: "Failed to generate content",
+      });
+    }
+  }
+
+  /**
+   * GET /v1/assistant/daily-plan
+   * The rule-scheduled daily plan for the caller, with a cached one-line summary when one is available. A guest
+   * gets the rule-only plan with no model call and no quota. A summary failure is not an error: the tasks return
+   * with `summaryText: null`.
+   */
+  @Get("daily-plan")
+  @UseGuards(OptionalAuthGuard)
+  async dailyPlan(@Req() req: Request): Promise<ContentDailyPlanEnvelope> {
+    try {
+      const data = await this.dailyPlanService.getPlan(buildAIUsageContext(req));
+      return { success: true, data };
+    } catch (err) {
+      if (err instanceof HttpException) {
+        throw err;
+      }
+      logger.error("Failed to load daily plan", err);
+      throw new InternalServerErrorException({
+        code: "LOAD_ERROR",
+        message: "Failed to load daily plan",
       });
     }
   }

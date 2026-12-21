@@ -578,6 +578,7 @@ export const AI_FEATURES = [
   "exam_prep_summary",
   "tts",
   "asr",
+  "daily_plan_summary",
 ] as const;
 export type AIFeature = (typeof AI_FEATURES)[number];
 

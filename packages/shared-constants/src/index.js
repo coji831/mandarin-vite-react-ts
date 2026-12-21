@@ -92,6 +92,7 @@ export const ROUTE_PATTERNS = {
   assistantExplain: "/v1/assistant/explain",
   assistantFeedback: "/v1/assistant/feedback",
   assistantGenerateContent: "/v1/assistant/generate/content",
+  assistantDailyPlan: "/v1/assistant/daily-plan",
   assistantTurns: "/v1/assistant/turns",
   assistantTurnEvents: (turnId) => `/v1/assistant/turns/${turnId}/events`,
 };

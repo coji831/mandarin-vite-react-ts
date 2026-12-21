@@ -6,7 +6,7 @@ info:
     Production backend API for Mandarin vocabulary learning and AI-powered
     conversation generation. All endpoints are versioned under /api/v1.
 
-    This reference documents the full NestJS 11 route surface: 77 route paths
+    This reference documents the full NestJS 11 route surface: 78 route paths
     across the 24 backend modules (activity, ai, assistant, audio, auth, characters,
     chengyu, foundations, goal-router, grammar, health, mnemonics,
     observability, phonetic-clusters, progression, quiz, radicals, readers,
@@ -283,6 +283,72 @@ components:
         - gateCriteria
         - createdAt
         - updatedAt
+
+    ContentDailyPlanTask:
+      type: object
+      description: One rule-scheduled daily-plan task.
+      additionalProperties: false
+      required:
+        - kind
+        - count
+        - available
+      properties:
+        kind:
+          type: string
+          enum:
+            - review_due
+            - new_words
+            - made_for_you
+        count:
+          type: integer
+          minimum: 0
+          nullable: true
+          description: Item count for review_due and new_words; null for made_for_you.
+        available:
+          type: boolean
+
+    ContentDailyPlanSummary:
+      type: object
+      description: |
+        The daily plan. `summaryText` is the Guardian-checked one-line summary or null. It
+        never names a content id. `nudge` is null until Story 44-05.
+      additionalProperties: false
+      required:
+        - utcDay
+        - tasks
+        - summaryText
+        - nudge
+      properties:
+        utcDay:
+          type: string
+          format: date
+          description: The UTC day the plan belongs to (YYYY-MM-DD).
+        tasks:
+          type: array
+          items:
+            $ref: "#/components/schemas/ContentDailyPlanTask"
+        summaryText:
+          type: string
+          nullable: true
+          maxLength: 200
+        nudge:
+          type: object
+          nullable: true
+          description: Practice nudge (Story 44-05). Always null in Story 44-04.
+
+    ContentDailyPlanEnvelope:
+      type: object
+      description: Success envelope for `GET /v1/assistant/daily-plan`.
+      required:
+        - success
+        - data
+      properties:
+        success:
+          type: boolean
+          enum:
+            - true
+        data:
+          $ref: "#/components/schemas/ContentDailyPlanSummary"
 
     GenerateContentRequest:
       type: object
@@ -1125,6 +1191,7 @@ components:
             - exam_prep_summary
             - tts
             - asr
+            - daily_plan_summary
         calls:
           type: integer
         inputTokens:
@@ -5317,6 +5384,35 @@ paths:
   # ══════════════════════════════════════════════════════════════════
   # Assistant
   # ══════════════════════════════════════════════════════════════════
+  /v1/assistant/daily-plan:
+    get:
+      summary: Rule-scheduled daily plan with a cached one-line summary
+      tags:
+        - Assistant
+      description: |
+        The daily plan for the caller (Epic 44 Story 44-04). The tasks (`review_due`,
+        `new_words`, `made_for_you`) come from a rule scheduler evaluated at request time,
+        with no background job. The one-line summary is an LLM rephrasing of those counts,
+        called through the production gateway (`AI_GATEWAY`, task `daily_plan_summary`),
+        Guardian-checked, and cached per (user, UTC day). Quota (`IAIQuota`, feature
+        `daily_plan_summary`, the per-user daily budget) is charged once, only after a
+        usable summary. A guest gets the rule-only plan with `summaryText: null` and no
+        model call or quota. An empty plan (cold start, nothing due) returns without a
+        model call. A summary failure returns the tasks with `summaryText: null` and is
+        not an error.
+      responses:
+        "200":
+          description: The daily plan; `summaryText` is null when the summary is absent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContentDailyPlanEnvelope"
+        "500":
+          description: Unexpected failure (LOAD_ERROR); the plan is not returned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
   /v1/assistant/generate/content:
     post:
       summary: Build a Made-for-You lesson from studied items (Guardian-checked)

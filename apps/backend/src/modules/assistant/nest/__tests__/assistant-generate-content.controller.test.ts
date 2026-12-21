@@ -20,6 +20,7 @@ import { AssistantNestController } from "../assistant-nest.controller.js";
 import { ExplainService } from "../../services/ExplainService.js";
 import { AssistantFeedbackService } from "../../services/AssistantFeedbackService.js";
 import { GenerateContentService } from "../../services/GenerateContentService.js";
+import { DailyPlanService } from "../../services/DailyPlanService.js";
 import {
   ContentGenerationError,
   ContentQuotaExhaustedError,
@@ -66,6 +67,7 @@ describe("AssistantNestController POST /v1/assistant/generate/content", () => {
       { explain: vi.fn() } as unknown as ExplainService,
       { submit: vi.fn() } as unknown as AssistantFeedbackService,
       { generate } as unknown as GenerateContentService,
+      { getPlan: vi.fn() } as unknown as DailyPlanService,
     );
   });
 

@@ -54,3 +54,42 @@ export interface GenerateContentEnvelope {
   success: true;
   data: GenerateContentResponse;
 }
+
+/** The rule-scheduled task kinds of the daily plan (Epic 44 / Story 44-04). */
+export type DailyPlanTaskKind = "review_due" | "new_words" | "made_for_you";
+
+/**
+ * One rule-scheduled daily-plan task. For `review_due` and `new_words`, `count` is the number of items and `available`
+ * is `count > 0`. For `made_for_you`, `count` is null and `available` says whether the studied set can build a lesson.
+ */
+export interface ContentDailyPlanTask {
+  kind: DailyPlanTaskKind;
+  count: number | null;
+  available: boolean;
+}
+
+/** A practice nudge (Story 44-05). The daily plan carries `nudge: null` until 44-05 sets it. */
+export interface ContentNudge {
+  ruleId: "nudge.review_due.v1";
+  experimentId: string;
+  variant: string;
+  message: string | null;
+}
+
+/**
+ * The daily plan for `GET /v1/assistant/daily-plan`. `utcDay` is the `YYYY-MM-DD` UTC day the plan belongs to.
+ * `summaryText` is the Guardian-checked one-line summary, or null when the summary is absent (guest, empty plan, quota
+ * or summary failure). The summary never names a content id.
+ */
+export interface ContentDailyPlanSummary {
+  utcDay: string;
+  tasks: ContentDailyPlanTask[];
+  summaryText: string | null;
+  nudge: ContentNudge | null;
+}
+
+/** Wire envelope for `GET /v1/assistant/daily-plan` (`{ success, data }`). */
+export interface ContentDailyPlanEnvelope {
+  success: true;
+  data: ContentDailyPlanSummary;
+}

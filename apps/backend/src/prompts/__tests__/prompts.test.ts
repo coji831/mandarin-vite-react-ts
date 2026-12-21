@@ -21,6 +21,7 @@ import { DEFAULT_FALLBACK } from "../../shared/constants/ai.js";
 describe("prompt registry (Story 34-4)", () => {
   it("registers the v1 prompts", () => {
     expect(Object.keys(PROMPTS).sort()).toEqual([
+      "daily_plan_summary",
       "explain",
       "made_for_you",
       "mnemonic_story",

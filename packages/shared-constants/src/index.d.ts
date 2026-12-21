@@ -91,6 +91,7 @@ export declare const ROUTE_PATTERNS: {
   readonly assistantExplain: string;
   readonly assistantFeedback: string;
   readonly assistantGenerateContent: string;
+  readonly assistantDailyPlan: string;
   readonly assistantTurns: string;
   readonly assistantTurnEvents: (turnId: string) => string;
 };
