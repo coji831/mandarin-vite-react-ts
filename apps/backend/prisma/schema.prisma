@@ -24,6 +24,7 @@ model User {
   speakingTarget    SpeakingTarget?
   speakingNudges    SpeakingNudge[]
   assistantFeedback AssistantFeedback[]
+  srsParams         UserSrsParams?
 
   @@index([email])
 }
@@ -454,7 +455,7 @@ model ReviewItem {
 // per-item scheduling state (`ReviewItem → SrsCardState`, inventory D5). The
 // review service/repository RE-POINTS reads/writes here with interval-doubling
 // semantics PRESERVED (simple SRS: again=1d, good=double, easy=triple, capped
-// at 60d) — FSRS scheduling replaces doubling in epic-34, NOT here.
+// at 60d) — FSRS scheduling replaces doubling in epic 45, NOT here.
 enum SrsState {
   New
   Learning
@@ -490,6 +491,12 @@ model SrsCardState {
   productionSuccessCount Int       @default(0)
   productionSessionCount Int       @default(0)
   lastProductionAt       DateTime?
+  // Epic 45 (Story 45-01): ts-fsrs Card fields the FSRS scheduler needs beyond
+  // stabilityDays/state/lapses. Defaults keep existing rows valid (a row with
+  // difficulty 0 is re-initialised by srs-core on its next review).
+  difficulty             Float     @default(0)
+  elapsedDays            Int       @default(0)
+  scheduledDays          Int       @default(0)
   vector       Unsupported("vector")? // reserved pgvector column (FV14 hedge) — EMPTY until RAG-1 (epic-21 provisioned pgvector on Neon; extension enabled in the migration)
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
@@ -498,6 +505,23 @@ model SrsCardState {
   @@index([userId, nextReview])
   @@index([userId, phaseId])
   @@index([userId, source])
+}
+
+// ── UserSrsParams: per-user FSRS parameters (Epic 45 / Story 45-01, ADDITIVE) ──
+// One row per user, written only after a fit or a retention change. A user with
+// no row schedules with the shared DEFAULT_PARAMS in @mandarin/srs-core.
+// `weights` holds the 21-element FSRS-6 vector as JSON (null = defaults).
+// `source` is 'default' | 'fitted' (fitting job, story 45-05).
+model UserSrsParams {
+  id               String   @id @default(uuid())
+  userId           String   @unique
+  fsrsVersion      String
+  requestRetention Float    @default(0.9)
+  weights          Json?
+  source           String   @default("default")
+  updatedAt        DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model MnemonicStory {

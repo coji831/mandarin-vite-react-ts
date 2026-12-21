@@ -1,13 +1,13 @@
 ---
 purpose: "Story 45-01 — srs-core package (pinned ts-fsrs 5.4.1, repeat/next/get_retrievability/rollback, explicit now, requestRetention validation) plus the UserSrsParams model and an additive migration"
-status: planned
+status: completed
 last-verified: 2026-12-21
 type: planning
 ---
 
 # Story 45-01: `srs-core` package and `UserSrsParams`
 
-**Status:** planned
+**Status:** completed
 
 ## Requirement
 
@@ -31,11 +31,22 @@ Context: `packages/srs-core` and `UserSrsParams` do not exist in the tree (check
 
 ## Verification
 
-| Command | Result  |
-| ------- | ------- |
-| not run | planned |
+| Command                                                                                                                                                                                                 | Result                                                                                                                     |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `npx tsc --noEmit` in `packages/srs-core`                                                                                                                                                               | pass                                                                                                                       |
+| `npm test` in `packages/srs-core` (vitest, 16 tests: 21 default weights, exact ts-fsrs pin, retention 0.84/0.85/0.90/0.91 band, deterministic `repeat`/`next` at fixed `now`, retrievability, rollback) | pass, 16/16                                                                                                                |
+| `npx prisma validate` and `npx prisma generate` in `apps/backend`                                                                                                                                       | pass                                                                                                                       |
+| `npx prisma migrate diff --from-schema <HEAD schema> --to-schema prisma/schema.prisma --script`                                                                                                         | additive only; matches `20261221120000_add_user_srs_params/migration.sql`                                                  |
+| `npm run format:check`                                                                                                                                                                                  | pass                                                                                                                       |
+| `npm run lint`                                                                                                                                                                                          | 0 errors (32 pre-existing warnings)                                                                                        |
+| `npm run lint:css --workspace=@mandarin/frontend`                                                                                                                                                       | 0 errors (6 pre-existing warnings)                                                                                         |
+| `npm run build`                                                                                                                                                                                         | pass                                                                                                                       |
+| `npm run typecheck --workspace=@mandarin/backend`                                                                                                                                                       | pass                                                                                                                       |
+| `npm test` (changed scope)                                                                                                                                                                              | pass                                                                                                                       |
+| Migration applied on a clean database and on the existing one                                                                                                                                           | not run: no database access from this session; owner to verify with `npm run db:migrate:deploy` against a scratch database |
 
 ## Status
 
-- Commits: none yet.
-- Not done / limitations: all of it; the story has not started.
+- Landed: `packages/srs-core` (`@mandarin/srs-core`, ts-fsrs pinned to exactly 5.4.1) exporting `repeat`, `next`, `getRetrievability` (camelCase, see below), `rollback`, `createCard`, `DEFAULT_PARAMS` (21 FSRS-6 weights, requestRetention 0.90), and typed `InvalidRetentionError` (band 0.85-0.90, no clamping). Fuzz is disabled so output is deterministic. `UserSrsParams` model, `SrsCardState.difficulty`/`elapsedDays`/`scheduledDays` columns, and the additive migration `20261221120000_add_user_srs_params`. The stale epic-34 comment in `schema.prisma` now says epic 45.
+- Deviations: `get_retrievability` is exported as `getRetrievability` to follow the repo's camelCase TypeScript convention. `UserSrsParams` carries the story's field list only; `fittedAt` and `reviewCountAtFit` are deferred to story 45-05. The migration is hand-written from `prisma migrate diff` output, matching the repo's convention for this schema (`migrate dev` is unusable here).
+- Not done / limitations: the clean-database apply check (see the table). No FE or BE import of `@mandarin/srs-core` yet; that is story 45-04 and 45-06.
