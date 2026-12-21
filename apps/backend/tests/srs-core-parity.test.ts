@@ -1,0 +1,8 @@
+/**
+ * Backend leg of the srs-core parity gate (gate 22). Runs the shared suite from
+ * packages/srs-core/test against the same fixture file the frontend runs.
+ */
+import { runParityCase } from "@mandarin/srs-core";
+import { defineParitySuite } from "../../../packages/srs-core/test/parity.suite";
+
+defineParitySuite(runParityCase);

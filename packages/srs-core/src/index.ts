@@ -2,7 +2,7 @@
  * @mandarin/srs-core barrel.
  * Pure TypeScript FSRS engine over the pinned ts-fsrs 5.4.1 (FSRS-6).
  */
-export { InvalidRetentionError, InvalidWeightsError } from "./errors";
+export { InvalidRetentionError, InvalidWeightsError } from "./errors.js";
 export {
   DEFAULT_PARAMS,
   DEFAULT_REQUEST_RETENTION,
@@ -13,7 +13,7 @@ export {
   assertRequestRetention,
   assertWeights,
   type SrsParams,
-} from "./params";
+} from "./params.js";
 export {
   createCard,
   getRetrievability,
@@ -25,4 +25,11 @@ export {
   type RecordLogItem,
   type ReviewLogInput,
   type SrsGrade,
-} from "./scheduler";
+} from "./scheduler.js";
+export {
+  runParityCase,
+  type ParityCase,
+  type ParityFixture,
+  type ParityHistoryStep,
+  type ParityParamSet,
+} from "./parity.js";

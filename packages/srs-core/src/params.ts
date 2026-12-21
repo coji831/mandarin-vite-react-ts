@@ -3,7 +3,7 @@
  * The default weight vector is read from the pinned ts-fsrs (5.4.1, FSRS-6, 21 values).
  */
 import { default_w } from "ts-fsrs";
-import { InvalidRetentionError, InvalidWeightsError } from "./errors";
+import { InvalidRetentionError, InvalidWeightsError } from "./errors.js";
 
 /** Engine identifier stored in UserSrsParams.fsrsVersion. ts-fsrs 5.4.1 implements FSRS-6. */
 export const FSRS_VERSION = "fsrs-6";

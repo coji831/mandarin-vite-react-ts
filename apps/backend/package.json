@@ -72,7 +72,8 @@
     "db:verify:counts": "npx tsx scripts/verify/verify-seed-counts.ts",
     "db:checksum": "npx tsx scripts/verify/verify-pipeline.ts --checksum",
     "db:studio": "prisma studio",
-    "db:reset": "prisma migrate reset"
+    "db:reset": "prisma migrate reset",
+    "test:parity": "vitest run tests/srs-core-parity.test.ts"
   },
   "dependencies": {
     "@google-cloud/storage": "^7.21.0",
@@ -80,6 +81,7 @@
     "@mandarin/shared-constants": "*",
     "@mandarin/shared-types": "*",
     "@mandarin/shared-utils": "*",
+    "@mandarin/srs-core": "*",
     "@nestjs/common": "^11",
     "@nestjs/core": "^11",
     "@nestjs/platform-express": "^11",

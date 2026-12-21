@@ -300,6 +300,12 @@ jobs:
         env:
           DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
 
+      # Gate 22: the srs-core parity suite, run as its own step so a fixture drift fails the
+      # test job on its own name. It builds @mandarin/srs-core first, then runs the shared
+      # fixtures in both workspaces.
+      - name: Parity gate (srs-core, gate 22)
+        run: npm run test:parity
+
       - name: Tests (full suite)
         run: npm run test:full
 

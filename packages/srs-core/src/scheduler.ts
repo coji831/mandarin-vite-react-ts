@@ -14,7 +14,7 @@ import {
   type RecordLogItem,
   type ReviewLogInput,
 } from "ts-fsrs";
-import { DEFAULT_PARAMS, assertRequestRetention, assertWeights, type SrsParams } from "./params";
+import { DEFAULT_PARAMS, assertRequestRetention, assertWeights, type SrsParams } from "./params.js";
 
 /** The three grades the product exposes. `Hard` is never emitted (FSRS-6 grades on four). */
 export type SrsGrade = "again" | "good" | "easy";
