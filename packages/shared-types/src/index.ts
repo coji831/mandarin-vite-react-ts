@@ -579,6 +579,7 @@ export const AI_FEATURES = [
   "tts",
   "asr",
   "daily_plan_summary",
+  "c17_judge",
 ] as const;
 export type AIFeature = (typeof AI_FEATURES)[number];
 

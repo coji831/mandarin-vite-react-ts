@@ -65,6 +65,7 @@ describe("ai-flag defaults (Story 34-2)", () => {
     expect(taskProviders.quiz_feedback).toEqual(["gemini-3.1-flash-lite", "gemini-3.1-pro"]);
     expect(taskProviders.conversation_turn).toEqual(["gemini-3.1-flash-lite", "gemini-3.1-pro"]);
     expect(taskProviders.daily_plan_summary).toEqual(["gemini-3.1-flash-lite", "gemini-3.1-pro"]);
+    expect(taskProviders.c17_judge).toEqual(["gemini-3.1-flash-lite", "gemini-3.1-pro"]);
   });
 
   it("resolves the provider map to config.gemini.model and config.gemini.qualityModel", () => {

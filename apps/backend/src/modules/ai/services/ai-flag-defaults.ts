@@ -42,6 +42,7 @@ export function buildAIFlagDefaults(): AIFlagValueMap {
       quiz_feedback: ["gemini-3.1-flash-lite", "gemini-3.1-pro"],
       conversation_turn: ["gemini-3.1-flash-lite", "gemini-3.1-pro"],
       daily_plan_summary: ["gemini-3.1-flash-lite", "gemini-3.1-pro"],
+      c17_judge: ["gemini-3.1-flash-lite", "gemini-3.1-pro"],
       passage_generation: ["gemini-3.1-pro", "gemini-3.1-flash-lite"],
       made_for_you: ["gemini-3.1-pro", "gemini-3.1-flash-lite"],
       exam_prep_summary: ["gemini-3.1-pro", "gemini-3.1-flash-lite"],

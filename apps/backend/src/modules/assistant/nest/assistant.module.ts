@@ -19,6 +19,7 @@ import {
   AI_GATEWAY,
   AI_QUOTA,
   AICallLogWriter,
+  QuotaCounterStore,
   type IAIGateway,
 } from "../../ai/index.js";
 import {
@@ -63,6 +64,8 @@ import {
 } from "../services/GenerateContentService.js";
 import { DailyPlanWordPoolRepository } from "../repositories/DailyPlanWordPoolRepository.js";
 import { DailyPlanService, createDailyPlanService } from "../services/DailyPlanService.js";
+import { C17JudgeService, createC17JudgeService } from "../services/C17JudgeService.js";
+import { C17_JUDGE_DEFAULT_DAILY_CALL_CAP } from "../types/c17-judge.js";
 
 @Module({
   imports: [SharedModule, GuardsModule, AiModule, ActivityModule],
@@ -162,6 +165,16 @@ import { DailyPlanService, createDailyPlanService } from "../services/DailyPlanS
     },
     { provide: ContentGuardian, useFactory: () => new ContentGuardian() },
     {
+      provide: C17JudgeService,
+      useFactory: (gateway: IAIGateway, counter: QuotaCounterStore) =>
+        createC17JudgeService({
+          gateway,
+          counter,
+          dailyCallCap: C17_JUDGE_DEFAULT_DAILY_CALL_CAP,
+        }),
+      inject: [AI_GATEWAY, QuotaCounterStore],
+    },
+    {
       provide: GenerateContentService,
       useFactory: (
         studiedSet: StudiedSetLoader,
@@ -170,7 +183,17 @@ import { DailyPlanService, createDailyPlanService } from "../services/DailyPlanS
         guardian: ContentGuardian,
         gateway: IAIGateway,
         quota: IAIQuota,
-      ) => createGenerateContentService({ studiedSet, words, grammar, guardian, gateway, quota }),
+        judge: C17JudgeService,
+      ) =>
+        createGenerateContentService({
+          studiedSet,
+          words,
+          grammar,
+          guardian,
+          gateway,
+          quota,
+          judge,
+        }),
       inject: [
         StudiedSetLoader,
         WordContentRepository,
@@ -178,6 +201,7 @@ import { DailyPlanService, createDailyPlanService } from "../services/DailyPlanS
         ContentGuardian,
         AI_GATEWAY,
         AI_QUOTA,
+        C17JudgeService,
       ],
     },
     { provide: ReviewRepository, useFactory: () => new ReviewRepository() },

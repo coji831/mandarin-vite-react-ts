@@ -11,6 +11,8 @@
  *     4. Guardian (`ContentGuardian.check`) with the real context. A rejection gets one regeneration; a second
  *        rejection throws `ContentRejectedError` and charges nothing.
  *     5. `IAIQuota.consume` only after a Guardian-passed body. No idempotency key is sent in v1 (D7).
+ *     6. C17 judge sample (Story 44-06): `judge.submit` after the charge. Non-blocking, never throws, and never
+ *        touches the learner quota; the judge runs after the response is returned.
  *   The Guardian and quota are the only gates between the model and the learner; the prompt is advisory.
  */
 
@@ -41,6 +43,7 @@ import {
 } from "../types/generate-content.js";
 import type { ConversationOwner } from "../types/conversation-memory.js";
 import type { StudiedSetLoader } from "./StudiedSetLoader.js";
+import type { C17JudgeService } from "./C17JudgeService.js";
 import { hasQuotaHeadroom } from "./ExplainService.js";
 
 const logger = createLogger("GenerateContentService");
@@ -57,6 +60,11 @@ export interface GenerateContentServiceDeps {
   quota: IAIQuota;
   /** Mints the `GeneratedContent.contentId` of each candidate set. Injected so tests fix the id. */
   newContentId?: () => string;
+  /**
+   * C17 judge sample (Story 44-06). Called once per charged set; it samples, schedules and returns at once. It is
+   * optional so a deployment without the judge wired behaves exactly as before.
+   */
+  judge?: Pick<C17JudgeService, "submit">;
 }
 
 /** The learner identity for the studied set, or the usage identity for quota. Never a raw device id. */
@@ -114,6 +122,8 @@ export class GenerateContentService {
     if (!decision.allowed) {
       throw new ContentQuotaExhaustedError(decision.reason);
     }
+
+    this.deps.judge?.submit({ contentId: content.contentId, items: content.items, actor });
 
     logger.info("Generated made-for-you content", {
       targetCount: request.targetCount,

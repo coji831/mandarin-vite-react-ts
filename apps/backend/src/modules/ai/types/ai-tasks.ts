@@ -14,6 +14,7 @@ export const AI_TASKS = [
   "conversation_turn",
   "exam_prep_summary",
   "daily_plan_summary",
+  "c17_judge",
   "tts",
 ] as const;
 

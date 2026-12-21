@@ -40,6 +40,7 @@ import {
   type DailyPlanSummaryPromptInput,
   type DailyPlanSummaryPromptOutput,
 } from "./daily-plan-summary/v1.js";
+import { c17JudgeV1, type C17JudgePromptInput, type C17JudgePromptOutput } from "./c17-judge/v1.js";
 
 export { definePrompt };
 export type { PromptDefinition, PromptDefaults, ResolvedPrompt };
@@ -49,6 +50,7 @@ export type {
   DailyPlanSummaryPromptInput,
   DailyPlanSummaryPromptOutput,
 } from "./daily-plan-summary/v1.js";
+export type { C17JudgePromptInput, C17JudgePromptOutput } from "./c17-judge/v1.js";
 
 export interface PromptMap {
   mnemonic_story: PromptDefinition<MnemonicStoryInput, MnemonicStoryOutput>;
@@ -57,6 +59,7 @@ export interface PromptMap {
   explain: PromptDefinition<ExplainPromptInput, ExplainPromptOutput>;
   made_for_you: PromptDefinition<MadeForYouPromptInput, MadeForYouPromptOutput>;
   daily_plan_summary: PromptDefinition<DailyPlanSummaryPromptInput, DailyPlanSummaryPromptOutput>;
+  c17_judge: PromptDefinition<C17JudgePromptInput, C17JudgePromptOutput>;
 }
 
 export type PromptKey = keyof PromptMap;
@@ -77,6 +80,7 @@ export const PROMPTS: PromptMap = {
   explain: explainV1,
   made_for_you: madeForYouV1,
   daily_plan_summary: dailyPlanSummaryV1,
+  c17_judge: c17JudgeV1,
 };
 
 function resolveOne<I, O>(definition: PromptDefinition<I, O>, input: I): ResolvedPrompt<O> {

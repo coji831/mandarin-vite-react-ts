@@ -1216,6 +1216,7 @@ components:
             - tts
             - asr
             - daily_plan_summary
+            - c17_judge
         calls:
           type: integer
         inputTokens:
