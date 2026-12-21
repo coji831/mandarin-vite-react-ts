@@ -24,6 +24,7 @@ export {
   learn_readers,
   learn_chengyu,
   learn_bridge_transition,
+  learn_made_for_you,
   practices_page,
   practices_review,
   practices_quiz,

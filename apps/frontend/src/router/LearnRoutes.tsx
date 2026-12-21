@@ -48,6 +48,7 @@ import { SpeakingPromptPage } from "../pages/learn/speaking-prompt/SpeakingPromp
 import { ReadersPage } from "../features/readers";
 import { BridgeTransitionPage } from "../pages/learn/bridge/transition/BridgeTransitionPage";
 import { AssistantPage } from "../pages/learn/assistant/AssistantPage";
+import { MadeForYouPage } from "../pages/learn/made-for-you/MadeForYouPage";
 
 export function LearnRoutes() {
   return (
@@ -78,6 +79,8 @@ export function LearnRoutes() {
         <Route path="bridge/transition" element={<BridgeTransitionPage />} />
         {/* Assistant conversation panel (Epic 43 Story 43-08) — unguarded; guests are quota-capped server-side. */}
         <Route path="assistant" element={<AssistantPage />} />
+        {/* Made-for-You lesson (Epic 44 Story 44-07): unguarded; guests are quota-capped server-side. */}
+        <Route path="made-for-you" element={<MadeForYouPage />} />
         {/* Redirect old routes */}
         <Route path="flashcards/*" element={<Navigate to="/learn/foundations" replace />} />
         <Route path="quiz" element={<Navigate to={practices_quiz} replace />} />

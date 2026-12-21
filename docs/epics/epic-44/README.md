@@ -121,6 +121,7 @@ AC1–AC4 are the binding text (`docs/planning/epics/epic-44.md`). AC5 and AC6 a
 
 ## Deferrals
 
+- Nudge settings control (44-07 AC3, Settings Switch "Practice nudges", default off): deferred, explicit. Reason: the opt-in store does not exist (44-05 fails closed), so a Settings control would save to nothing. Closed by the owner's opt-in store decision. Recorded in `story-44-07-frontend-plan-and-made-for-you.md`.
 - M2 agent contract (`GET /v1/review/due`, `GET /v1/progress`, `GET /v1/recommendations/weak`) and machine-token infrastructure (G6) → not v1 (A33; returns only when the owner re-sequences it).
 - Autonomous / LangGraph agent → satellite `agents-pinyinpal`.
 - RAG embeddings → satellite.

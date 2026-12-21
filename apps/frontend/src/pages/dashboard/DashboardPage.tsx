@@ -19,6 +19,7 @@ import { useNavigate } from "react-router-dom";
 import { usePhaseGate } from "shared/hooks";
 import { Skeleton } from "@coji831/spine-react";
 import { PageShell, PageStack } from "shared/components";
+import { ContentPlanStrip } from "features/content-plan";
 import { learn_foundations } from "shared/constants";
 import { DashboardWelcome, DashboardSections } from "features/dashboard";
 import { DashboardGuest } from "features/dashboard";
@@ -106,6 +107,9 @@ function DashboardPage() {
           onTryToneDemo={openToneDrill}
         />
       )}
+      <PageStack size="default">
+        <ContentPlanStrip />
+      </PageStack>
     </PageShell>
   );
 }
