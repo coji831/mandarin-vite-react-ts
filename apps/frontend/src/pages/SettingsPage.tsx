@@ -3,10 +3,12 @@
  *
  * Story 22.4 reserved the route; Epic 37 Story 37-7 adds the study budget
  * (read-only), the speaking target editor and the read-only syllabus rows.
+ * Epic 46 Story 46-2 adds the Practice nudges switch.
  * The page only resolves guest versus signed-in and delegates to the feature.
  *
  * Anatomy (page-anatomy law): PageShell(settings measure) → PageStack → rows.
  */
+import { PracticeNudgesSection } from "features/assistant";
 import { useAuth } from "features/auth";
 import { SpeakingSettingsSection } from "features/speaking-guardrail";
 import { LoadingScreen, PageShell, PageStack } from "shared/components";
@@ -20,7 +22,10 @@ export function SettingsPage() {
         {isLoading ? (
           <LoadingScreen message="Loading" />
         ) : (
-          <SpeakingSettingsSection isGuest={!isAuthenticated} />
+          <>
+            <SpeakingSettingsSection isGuest={!isAuthenticated} />
+            <PracticeNudgesSection isGuest={!isAuthenticated} />
+          </>
         )}
       </PageStack>
     </PageShell>

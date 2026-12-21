@@ -16,3 +16,7 @@ export type {
   UseAssistantConversationResult,
 } from "./hooks/useAssistantConversation";
 export { useTranscriptScroll } from "./hooks/useTranscriptScroll";
+export { PracticeNudgesSection } from "./components/PracticeNudgesSection";
+export type { PracticeNudgesSectionProps } from "./components/PracticeNudgesSection";
+export { useNudgePreference } from "./hooks/useNudgePreference";
+export type { UseNudgePreferenceResult } from "./hooks/useNudgePreference";

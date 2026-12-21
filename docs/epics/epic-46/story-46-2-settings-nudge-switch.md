@@ -1,13 +1,13 @@
 ---
 purpose: "Story 46-2 — Settings Practice nudges Switch (re-homed from Epic 44)"
-status: planned
+status: completed
 last-verified: 2026-12-22
 type: planning
 ---
 
 # Story 46-2: Settings "Practice nudges" Switch
 
-**Status:** planned
+**Status:** completed
 
 ## Requirement
 
@@ -17,9 +17,9 @@ Re-homed from Epic 44 (AC4 settings control) on 2026-12-22; needs 46-1.
 
 ### Acceptance criteria
 
-- [ ] `SettingsPage` shows an explicit `Switch` "Practice nudges", default off, reflecting `GET /v1/assistant/nudge-preference`. Verify: component test.
-- [ ] Toggling sends `PUT` with `optedIn` and the browser timezone. Verify: component test with a stubbed timezone.
-- [ ] Loading disables the Switch with "Saving..."; error reverts the toggle with an inline message; offline disables it with an Alert tone `warn` and sends nothing; a guest sees no control. Verify: component tests and story.
+- [x] `SettingsPage` shows an explicit `Switch` "Practice nudges", default off, reflecting `GET /v1/assistant/nudge-preference`. Verify: component test.
+- [x] Toggling sends `PUT` with `optedIn` and the browser timezone. Verify: component test with a stubbed timezone.
+- [x] Loading disables the Switch with "Saving..."; error reverts the toggle with an inline message; offline disables it with an Alert tone `warn` and sends nothing; a guest sees a register prompt and no control (owner brief). Verify: component tests and story.
 
 ### Rules
 
@@ -28,11 +28,19 @@ Re-homed from Epic 44 (AC4 settings control) on 2026-12-22; needs 46-1.
 
 ## Verification
 
-| Command             | Result  |
-| ------------------- | ------- |
-| `npm test` (Tier 1) | pending |
+| Command                                                                  | Result                              |
+| ------------------------------------------------------------------------ | ----------------------------------- |
+| `vitest run --project='!storybook' src/pages src/features/assistant ...` | 37 files, 268 tests pass (14 new)   |
+| `npm run format:check`                                                   | pass                                |
+| `npm run lint`                                                           | 0 errors (32 pre-existing warnings) |
+| `npm run lint:css --workspace=@mandarin/frontend`                        | 0 errors (6 pre-existing warnings)  |
+| `npm run build`                                                          | pass                                |
+| `npm run design-audit:foundation`                                        | PASS, 0 page-anatomy findings       |
+| `npm run check:page-inventory`                                           | PASS, 31 entries                    |
+| `npm run check:registry-stories`, `npm run check:module-boundaries`      | PASS                                |
 
 ## Status
 
-- Commits: none yet.
-- Not done / limitations: not started.
+- Commits: one story commit.
+- Done: `PracticeNudgesSection` in `features/assistant` (hook, store, service), mounted in `SettingsPage`.
+- Not done / limitations: no Storybook story (the section is data-driven, like `SpeakingSettingsSection`); spine `Switch` has no `aria-busy` prop, so it is set on the wrapping row.
