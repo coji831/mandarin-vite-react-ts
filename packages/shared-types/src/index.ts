@@ -825,6 +825,9 @@ export interface PivotStatusResponse {
 // API Response types (Story 14.2a - Enhanced)
 export * from "./api";
 
+// Epic 44 generated-content shapes (Story 44-02)
+export * from "./assistant-content";
+
 // ─── Assistant Explain contract (Epic 42 / Story 42-5, D10) ─────────────────
 
 /** Body of `POST /v1/assistant/explain`. */
