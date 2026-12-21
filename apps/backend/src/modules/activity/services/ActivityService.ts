@@ -110,6 +110,18 @@ export class ActivityService {
   }
 
   /**
+   * List the distinct users with at least `minCount` events of one type created at or after
+   * `since` (Epic 45 / Story 45-05 batch driver candidate read). A read only: it never writes.
+   */
+  async listUserIdsWithEventCountSince(
+    type: string,
+    since: Date,
+    minCount: number,
+  ): Promise<string[]> {
+    return this.repository.listUserIdsWithCountAtLeast(type, since, minCount);
+  }
+
+  /**
    * Count one learner's events grouped by type for the listed types (Epic 43 / Story 43-04
    * learner-context signals). A read for the assistant snapshot only: it never writes.
    */

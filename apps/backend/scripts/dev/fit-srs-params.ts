@@ -1,0 +1,47 @@
+/**
+ * @file apps/backend/scripts/dev/fit-srs-params.ts
+ * @description Ops batch driver for the per-user FSRS fitting job (Epic 45 / Story 45-05). Selects
+ *   users at or above the review floor and calls `SrsFittingService.fitUserIfDue` for each. Cadence
+ *   and fit decisions live in the service; this script only wires dependencies and reports.
+ *
+ * Run once per period (for example monthly) from a scheduler outside the API process:
+ *   cd apps/backend && npm run script:fit-srs-params
+ *
+ * Prerequisites: .env.local at the monorepo root with DATABASE_URL pointing at the target database.
+ */
+import { prisma } from "../client.js";
+import { loadEnv } from "../utils.js";
+import { config } from "../../src/shared/config/index.js";
+import { ActivityEventRepository } from "../../src/modules/activity/repositories/ActivityEventRepository.js";
+import { ActivityService } from "../../src/modules/activity/services/ActivityService.js";
+import { UserSrsParamsRepository } from "../../src/modules/review/repositories/UserSrsParamsRepository.js";
+import { SrsFittingService } from "../../src/modules/review/services/SrsFittingService.js";
+import { runFitBatch } from "../../src/modules/review/services/srs-fitting-batch.js";
+
+async function main(): Promise<void> {
+  loadEnv();
+
+  const activity = new ActivityService(new ActivityEventRepository());
+  const fitter = new SrsFittingService(new UserSrsParamsRepository(), activity);
+
+  const summary = await runFitBatch({
+    candidates: activity,
+    fitter,
+    now: new Date(),
+    ttlMonths: config.activity.eventTtlMonths,
+    log: (line) => console.log(line),
+  });
+
+  if (summary.failed > 0) {
+    console.error(`Failed to complete SRS fit batch for ${summary.failed} user(s)`);
+    process.exitCode = 1;
+  }
+}
+
+main()
+  .catch((error: unknown) => {
+    const reason = error instanceof Error ? error.message : String(error);
+    console.error(`Failed to run SRS fit batch: ${reason}`);
+    process.exitCode = 1;
+  })
+  .finally(() => prisma.$disconnect());

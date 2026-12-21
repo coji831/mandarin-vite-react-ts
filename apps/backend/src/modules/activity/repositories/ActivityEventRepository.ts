@@ -114,6 +114,31 @@ export class ActivityEventRepository {
   }
 
   /**
+   * List the distinct users whose events of one type created at or after `since` number at least
+   * `minCount` (Epic 45 / Story 45-05 batch driver candidate read). Parameterised; a read only.
+   */
+  async listUserIdsWithCountAtLeast(
+    type: string,
+    since: Date,
+    minCount: number,
+  ): Promise<string[]> {
+    if (!Number.isInteger(minCount) || minCount < 1) {
+      throw new Error(
+        "Failed to list ActivityEvent candidate users: minCount must be a positive integer",
+      );
+    }
+    const rows = await prisma.$queryRaw<Array<{ userId: string }>>`
+      SELECT "userId"
+      FROM "ActivityEvent"
+      WHERE "type" = ${type} AND "createdAt" >= ${since}
+      GROUP BY "userId"
+      HAVING COUNT(*) >= ${minCount}
+      ORDER BY "userId"
+    `;
+    return (rows ?? []).map((row) => row.userId);
+  }
+
+  /**
    * Count one learner's events grouped by type, for the listed types only (Epic 43 / Story 43-04
    * learner-context signals). Types with no rows are omitted. A read only.
    */

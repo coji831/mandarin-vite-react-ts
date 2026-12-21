@@ -41,6 +41,7 @@
     "script:import-cc-cedict": "npx tsx scripts/enrich/import-cc-cedict.ts",
     "script:check-phase": "npx tsx scripts/dev/check-phase-gate.ts",
     "script:unlock-phase2": "npx tsx scripts/dev/unlock-phase2.ts",
+    "script:fit-srs-params": "npx tsx scripts/dev/fit-srs-params.ts",
     "script:health-check": "npx tsx scripts/verify/health-check.ts",
     "script:gen-hsk": "npx tsx scripts/generate/hsk-words.ts",
     "script:gen-cc-cedict": "npx tsx scripts/generate/cc-cedict-entries.ts",
