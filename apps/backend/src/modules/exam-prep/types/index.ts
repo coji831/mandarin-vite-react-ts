@@ -180,3 +180,43 @@ export interface ExamPersistence {
 export const EXAM_ATTEMPT_STORE = "EXAM_ATTEMPT_STORE" as const;
 /** History page size. */
 export const EXAM_HISTORY_LIMIT = 50;
+
+/** Scaled score (percent) at or above which a part is predicted `pass`; below it is `not_yet`. */
+export const PREDICTION_PASS_THRESHOLD = 60;
+/** Most attempts a guest may pass in one prediction request. */
+export const MAX_GUEST_ATTEMPTS = 200;
+
+export type PredictionBand = "pass" | "not_yet";
+
+/** An attempt as the prediction reads it: the stored row or a guest's session-local one. */
+export interface PredictionAttempt {
+  part: ExamPart;
+  score: number;
+  total: number;
+  /** ISO-8601 completion time; the latest per part wins. */
+  completedAt: string;
+}
+
+/** The latest completed attempt a prediction rests on. */
+export interface PredictionBasis {
+  score: number;
+  total: number;
+  completedAt: string;
+}
+
+export type PartPrediction =
+  | { part: ExamPart; status: "none" }
+  | {
+      part: ExamPart;
+      status: "predicted";
+      /** Equals the accuracy percent of the basis attempt (owner default, no model). */
+      predictedScore: number;
+      band: PredictionBand;
+      basedOn: PredictionBasis;
+    };
+
+/** `POST /v1/exam-prep/predictions` response data: one entry per exam part. */
+export interface ScorePrediction {
+  level: number;
+  parts: PartPrediction[];
+}

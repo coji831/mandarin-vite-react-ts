@@ -6,7 +6,7 @@ info:
     Production backend API for Mandarin vocabulary learning and AI-powered
     conversation generation. All endpoints are versioned under /api/v1.
 
-    This reference documents the full NestJS 11 route surface: 81 route paths
+    This reference documents the full NestJS 11 route surface: 82 route paths
     across the 25 backend modules (activity, ai, assistant, audio, auth, characters,
     chengyu, exam-prep, foundations, goal-router, grammar, health, mnemonics,
     observability, phonetic-clusters, progression, quiz, radicals, readers,
@@ -916,6 +916,96 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/ExamAttempt"
+
+    ExamPredictionRequest:
+      type: object
+      required:
+        - level
+      properties:
+        level:
+          type: integer
+          enum: [1, 2, 3, 4, 5, 6]
+        attempts:
+          type: array
+          maxItems: 200
+          description: Guest only. Session-local completed attempts; ignored for a signed-in learner, whose stored attempts are used.
+          items:
+            type: object
+            required:
+              - part
+              - score
+              - total
+              - completedAt
+            properties:
+              part:
+                type: string
+                enum: [listening, reading]
+              score:
+                type: integer
+              total:
+                type: integer
+              completedAt:
+                type: string
+                format: date-time
+
+    PartPrediction:
+      type: object
+      required:
+        - part
+        - status
+      properties:
+        part:
+          type: string
+          enum: [listening, reading]
+        status:
+          type: string
+          enum: [none, predicted]
+          description: "`none` is the explicit empty state (no usable completed attempt for the part)."
+        predictedScore:
+          type: integer
+          minimum: 0
+          maximum: 100
+          description: Accuracy percent of the latest completed attempt (present when `predicted`).
+        band:
+          type: string
+          enum: [pass, not_yet]
+          description: "`pass` at or above 60, otherwise `not_yet` (present when `predicted`)."
+        basedOn:
+          type: object
+          required:
+            - score
+            - total
+            - completedAt
+          properties:
+            score:
+              type: integer
+            total:
+              type: integer
+            completedAt:
+              type: string
+              format: date-time
+
+    ExamPredictionResponse:
+      type: object
+      required:
+        - success
+        - data
+      properties:
+        success:
+          type: boolean
+          enum: [true]
+        data:
+          type: object
+          required:
+            - level
+            - parts
+          properties:
+            level:
+              type: integer
+            parts:
+              type: array
+              items:
+                $ref: "#/components/schemas/PartPrediction"
 
     LoopPreviewResponse:
       type: object
@@ -5992,6 +6082,43 @@ paths:
                 $ref: "#/components/schemas/ErrorEnvelope"
         "500":
           description: Failed to load exam history (INTERNAL_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /v1/exam-prep/predictions:
+    post:
+      summary: Predict the score per exam part from the latest completed mock
+      tags:
+        - Exam Prep
+      description: |
+        Optional auth (`OptionalAuthGuard`). A pure function of the latest completed attempt per part at
+        the requested level: `predictedScore` is its accuracy percent and `band` is `pass` at 60 or above,
+        otherwise `not_yet`. A part with no usable attempt returns `status: none`. A signed-in learner's
+        prediction reads the stored attempts; a guest's is computed from the session-local `attempts` in the
+        request. Nothing is written.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExamPredictionRequest"
+      responses:
+        "200":
+          description: One prediction entry per exam part
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExamPredictionResponse"
+        "400":
+          description: Invalid level or attempts (VALIDATION_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "500":
+          description: Failed to predict exam score (INTERNAL_ERROR)
           content:
             application/json:
               schema:

@@ -33,6 +33,7 @@ import { OptionalAuthGuard } from "../../../nest/guards/optional-auth.guard.js";
 import { RequireAuthGuard } from "../../../nest/guards/require-auth.guard.js";
 import { createLogger } from "../../../shared/utils/logger.js";
 import { ExamAttemptService } from "../services/ExamAttemptService.js";
+import { predictScores } from "../services/score-prediction.js";
 import { ExamMockService } from "../services/ExamMockService.js";
 import {
   EXAM_LEVELS,
@@ -45,6 +46,9 @@ import {
   type MockAnswer,
   type MockExamView,
   type MockScore,
+  type PredictionAttempt,
+  type ScorePrediction,
+  MAX_GUEST_ATTEMPTS,
 } from "../types/index.js";
 
 const logger = createLogger("ExamPrepNestController");
@@ -97,6 +101,27 @@ function parseAnswers(value: unknown, message: string): MockAnswer[] {
       throw validationError(message);
     }
     return { itemId: entry.itemId, optionId: entry.optionId };
+  });
+}
+
+function parseGuestAttempts(value: unknown, message: string): PredictionAttempt[] {
+  if (value === undefined) return [];
+  if (!Array.isArray(value) || value.length > MAX_GUEST_ATTEMPTS) throw validationError(message);
+  return value.map((entry) => {
+    if (
+      !isRecord(entry) ||
+      typeof entry.score !== "number" ||
+      typeof entry.total !== "number" ||
+      typeof entry.completedAt !== "string"
+    ) {
+      throw validationError(message);
+    }
+    return {
+      part: parsePart(entry.part, message),
+      score: entry.score,
+      total: entry.total,
+      completedAt: entry.completedAt,
+    };
   });
 }
 
@@ -179,6 +204,31 @@ export class ExamPrepNestController {
     }
     try {
       return { success: true, data: await this.attempts.history(userId) };
+    } catch (error) {
+      logger.error(message, error);
+      throw new InternalServerErrorException({ code: "INTERNAL_ERROR", message });
+    }
+  }
+
+  /** POST /v1/exam-prep/predictions � per-part prediction from the latest completed mock. */
+  @Post("predictions")
+  @HttpCode(200)
+  @UseGuards(OptionalAuthGuard)
+  async predict(
+    @Body() body: unknown,
+    @Req() req: Request,
+  ): Promise<{ success: true; data: ScorePrediction }> {
+    const message = "Failed to predict exam score";
+    if (!isRecord(body)) throw validationError(message);
+    const level = parseLevel(body.level, message);
+    const guestAttempts = parseGuestAttempts(body.attempts, message);
+
+    try {
+      const userId = req.userId;
+      const data = userId
+        ? await this.attempts.predict(userId, level)
+        : predictScores(level, guestAttempts);
+      return { success: true, data };
     } catch (error) {
       logger.error(message, error);
       throw new InternalServerErrorException({ code: "INTERNAL_ERROR", message });

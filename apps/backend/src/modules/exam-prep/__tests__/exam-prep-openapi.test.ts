@@ -92,3 +92,28 @@ describe("OpenAPI exam-prep schemas (Story 46-4)", () => {
     expect(schemas.MockExamScore?.properties?.scaledScore?.type).toBe("integer");
   });
 });
+
+describe("OpenAPI examPrepPredictions (Story 46-6)", () => {
+  const operation = spec.paths?.["/v1/exam-prep/predictions"]?.post;
+
+  it("matches ROUTE_PATTERNS verbatim, is tagged Exam Prep and allows guests", () => {
+    expect(ROUTE_PATTERNS.examPrepPredictions).toBe("/v1/exam-prep/predictions");
+    expect(operation?.tags).toEqual(["Exam Prep"]);
+    expect(operation?.security).toBeUndefined();
+  });
+
+  it("references the request, the success envelope and the error envelopes", () => {
+    expect(json(operation?.requestBody)?.$ref).toBe("#/components/schemas/ExamPredictionRequest");
+    expect(json(operation?.responses?.["200"])?.$ref).toBe(
+      "#/components/schemas/ExamPredictionResponse",
+    );
+    for (const status of ["400", "500"]) {
+      expect(json(operation?.responses?.[status])?.$ref, status).toBe(
+        "#/components/schemas/ErrorEnvelope",
+      );
+    }
+    expect(schemas.ExamPredictionResponse?.required).toEqual(["success", "data"]);
+    expect(schemas.PartPrediction?.properties?.band?.enum).toEqual(["pass", "not_yet"]);
+    expect(schemas.PartPrediction?.properties?.status?.enum).toEqual(["none", "predicted"]);
+  });
+});

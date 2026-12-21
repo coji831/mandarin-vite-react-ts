@@ -191,8 +191,8 @@ describe("OpenAPI goal-router decision endpoint (Story 30-3)", () => {
 
   it("keeps the header route/module counts truthful", () => {
     const description = spec.info?.description ?? "";
-    expect(Object.keys(spec.paths ?? {})).toHaveLength(81);
-    expect(description).toContain("81 route paths");
+    expect(Object.keys(spec.paths ?? {})).toHaveLength(82);
+    expect(description).toContain("82 route paths");
     expect(description).toContain("25 backend modules");
     expect(description).toContain("assistant");
     expect(description).toContain("activity");

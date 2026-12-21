@@ -56,6 +56,7 @@ export declare const ROUTE_PATTERNS: {
   readonly examPrepMockStart: string;
   readonly examPrepMockSubmit: string;
   readonly examPrepAttempts: string;
+  readonly examPrepPredictions: string;
   readonly studyHandwritingRate: string;
   readonly studyTypingVerify: string;
   readonly charactersByGlyph: (glyph: string) => string;

@@ -5,6 +5,7 @@
 export { ExamMockService, levelLabelFor } from "./services/ExamMockService.js";
 export { assembleMock, countAuthoredItems, mockIdFor } from "./services/mock-assembly.js";
 export { ExamAttemptService } from "./services/ExamAttemptService.js";
+export { predictScores } from "./services/score-prediction.js";
 export { scoreMock } from "./services/mock-scoring.js";
 export {
   EXAM_PARTS,
@@ -15,4 +16,5 @@ export {
   type ExamPersistence,
   type MockExamView,
   type MockScore,
+  type ScorePrediction,
 } from "./types/index.js";

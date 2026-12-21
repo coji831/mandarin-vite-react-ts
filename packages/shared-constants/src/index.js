@@ -53,6 +53,7 @@ export const ROUTE_PATTERNS = {
   examPrepMockStart: "/v1/exam-prep/mocks/start",
   examPrepMockSubmit: "/v1/exam-prep/mocks/submit",
   examPrepAttempts: "/v1/exam-prep/attempts",
+  examPrepPredictions: "/v1/exam-prep/predictions",
   bridgeConfirm: "/v1/bridge/confirm",
   bridgeCarryover: "/v1/bridge/carryover",
   bridgeQueue: "/v1/bridge/queue",

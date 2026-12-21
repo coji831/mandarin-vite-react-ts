@@ -9,9 +9,13 @@ import {
   EXAM_HISTORY_LIMIT,
   type ExamAttemptStore,
   type ExamAttemptView,
+  type ExamPart,
   type ExamPersistence,
   type MockScore,
+  type PredictionAttempt,
+  type ScorePrediction,
 } from "../types/index.js";
+import { predictScores } from "./score-prediction.js";
 
 const logger = createLogger("ExamAttemptService");
 
@@ -36,5 +40,19 @@ export class ExamAttemptService {
 
   history(userId: string): Promise<ExamAttemptView[]> {
     return this.store.listByUser(userId, EXAM_HISTORY_LIMIT);
+  }
+
+  /** Prediction for one level from the learner's stored attempts (guests use `predictScores` directly). */
+  async predict(userId: string, level: number): Promise<ScorePrediction> {
+    const rows = await this.store.listByUser(userId, EXAM_HISTORY_LIMIT);
+    const attempts: PredictionAttempt[] = rows
+      .filter((row) => row.level === level)
+      .map((row) => ({
+        part: row.part as ExamPart,
+        score: row.score,
+        total: row.total,
+        completedAt: row.completedAt,
+      }));
+    return predictScores(level, attempts);
   }
 }

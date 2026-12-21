@@ -173,6 +173,15 @@ const OPTIONAL_AUTH_ROUTES: OptionalAuthRouteRow[] = [
   },
   {
     verb: "POST",
+    path: "/v1/exam-prep/predictions",
+    handler: "src/modules/exam-prep/nest/exam-prep-nest.controller.ts#predict",
+    guestBehaviour:
+      "predicted from the session-local `attempts` in the request body; nothing is read or written for a guest (Story 46-6)",
+    reaches:
+      "predictScores (pure); for a signed-in learner ExamAttemptService.predict, then ExamAttemptRepository.listByUser keyed by `req.userId`",
+  },
+  {
+    verb: "POST",
     path: "/v1/quiz/attempts",
     handler: "src/modules/quiz/nest/quiz-nest.controller.ts#createQuizAttempt",
     guestBehaviour: "session-local mock attempt (201, `userId: null`, no persistence, no tracking)",
