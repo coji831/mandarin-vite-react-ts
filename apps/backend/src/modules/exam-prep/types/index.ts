@@ -142,3 +142,41 @@ export const EXAM_ITEM_SOURCE = "EXAM_ITEM_SOURCE" as const;
 export const EXAM_SYLLABUS_SOURCE = "EXAM_SYLLABUS_SOURCE" as const;
 export const EXAM_SEED_GENERATOR = "EXAM_SEED_GENERATOR" as const;
 export type SeedGenerator = () => number;
+
+/** A completed mock as stored for a registered user (Story 46-5). `score` is the correct count. */
+export interface NewExamAttempt {
+  userId: string;
+  level: number;
+  part: ExamPart;
+  score: number;
+  total: number;
+}
+
+/** A stored attempt as returned by the history route. */
+export interface ExamAttemptView {
+  id: string;
+  level: number;
+  part: ExamPart;
+  score: number;
+  total: number;
+  /** `round(score / total * 100)`, an integer 0-100; 0 for an empty mock. */
+  scaledScore: number;
+  completedAt: string;
+}
+
+/** Write/read port for exam attempts; user-keyed only (no guest rows exist). */
+export interface ExamAttemptStore {
+  create(attempt: NewExamAttempt): Promise<void>;
+  /** Most recent first, at most `limit` rows. */
+  listByUser(userId: string, limit: number): Promise<ExamAttemptView[]>;
+}
+
+/** Whether a submit was persisted; a failed write is retryable and never loses the score. */
+export interface ExamPersistence {
+  saved: boolean;
+  retryable: boolean;
+}
+
+export const EXAM_ATTEMPT_STORE = "EXAM_ATTEMPT_STORE" as const;
+/** History page size. */
+export const EXAM_HISTORY_LIMIT = 50;

@@ -14,7 +14,7 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 | A1 Frontend Features | 4 | 5 | 17 | 26 | 26 |
 | A2 Frontend Pages | 26 | 0 | 0 | 26 | 28 |
 | A3 Frontend Shared | 0 | 1 | 11 | 12 | 12 |
-| A4 Backend Modules | 21 | 3 | 3 | 27 | 27 |
+| A4 Backend Modules | 22 | 3 | 3 | 28 | 28 |
 | A5 Backend Shared / Infra | 8 | 0 | 0 | 8 | 8 |
 | A6 Packages | 0 | 0 | 4 | 4 | 4 |
 | A7 Content / Data | 0 | 9 | 0 | 9 | 9 |
@@ -112,7 +112,7 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 
 <a id="a4"></a>
 
-## A4 — Backend Modules (27)  ·  score 21/27 documented · 3 partial · 3 undocumented
+## A4 — Backend Modules (28)  ·  score 22/28 documented · 3 partial · 3 undocumented
 
 | Unit | Code | Doc | Status | Debt | Gate |
 | --- | --- | --- | --- | --- | --- |
@@ -124,6 +124,7 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 | bridge | ✅ | — | **undocumented** | **write design.md row + api spec for bridge** | module-boundaries |
 | characters | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |
 | chengyu | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |
+| exam-prep | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |
 | foundations | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |
 | goal-router | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |
 | grammar | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |
@@ -332,7 +333,7 @@ Priority: (1) shipped + `undocumented` → (2) `partial` with declared gaps → 
 
 ## Flags
 
-- ⚠️ backend/docs/design.md count-truth: declares 23/27 modules (missing: assistant, bridge, pivot, retrieval)
+- ⚠️ backend/docs/design.md count-truth: declares 23/28 modules (missing: assistant, bridge, exam-prep, pivot, retrieval)
 - ⚠️ shared/components/README.md lists 7 of 42 shared components — stale
 - ⚠️ A1 auth: review (2026-07-20 > 6 weeks)
 - ⚠️ A1 character-hub: review (2026-07-22 > 6 weeks)

@@ -4,12 +4,15 @@
  */
 export { ExamMockService, levelLabelFor } from "./services/ExamMockService.js";
 export { assembleMock, countAuthoredItems, mockIdFor } from "./services/mock-assembly.js";
+export { ExamAttemptService } from "./services/ExamAttemptService.js";
 export { scoreMock } from "./services/mock-scoring.js";
 export {
   EXAM_PARTS,
   ExamAnswerError,
   ExamPartEmptyError,
+  type ExamAttemptView,
   type ExamPart,
+  type ExamPersistence,
   type MockExamView,
   type MockScore,
 } from "./types/index.js";

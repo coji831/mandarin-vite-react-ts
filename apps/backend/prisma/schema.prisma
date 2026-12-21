@@ -25,6 +25,7 @@ model User {
   speakingNudges    SpeakingNudge[]
   assistantFeedback AssistantFeedback[]
   srsParams         UserSrsParams?
+  examAttempts      ExamAttempt[]
 
   @@index([email])
 }
@@ -1365,4 +1366,21 @@ model AssistantFeedback {
 
   @@index([userId])
   @@index([explainId])
+}
+
+// ExamAttempt: one completed HSK mock exam for a registered user (Epic 46 / Story 46-5).
+// Guests never get a row (guest scores are session-local). `score` is the correct count out of
+// `total`; the 0-100 scaled score is derived on read.
+model ExamAttempt {
+  id          String   @id @default(uuid())
+  userId      String
+  level       Int
+  part        String
+  score       Int
+  total       Int
+  completedAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, completedAt])
 }

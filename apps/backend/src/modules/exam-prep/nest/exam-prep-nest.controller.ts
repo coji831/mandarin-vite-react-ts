@@ -2,10 +2,12 @@
  * @file apps/backend/src/modules/exam-prep/nest/exam-prep-nest.controller.ts
  * @description NestJS controller for HSK mock exams (Epic 46 / Story 46-4).
  *
- * Routes (ROUTE_PATTERNS), both public and stateless (guests and users get the same mock, nothing
- * is persisted, no identity is read):
- *   - `examPrepMockStart`  — `POST /v1/exam-prep/mocks/start` `{ level, part, seed? }`
- *   - `examPrepMockSubmit` — `POST /v1/exam-prep/mocks/submit` `{ level, part, seed, answers }`
+ * Routes (ROUTE_PATTERNS):
+ *   - `examPrepMockStart`  — `POST /v1/exam-prep/mocks/start` `{ level, part, seed? }`; public, stateless.
+ *   - `examPrepMockSubmit` — `POST /v1/exam-prep/mocks/submit` `{ level, part, seed, answers }`;
+ *     `OptionalAuthGuard`: a registered user's score is persisted (Story 46-5), a guest's is returned
+ *     and nothing is written. A failed write still returns the score with `persistence.retryable`.
+ *   - `examPrepAttempts`   — `GET /v1/exam-prep/attempts`; `RequireAuthGuard` (guest 401), the user's history.
  *
  * Responses use the `{ success, data }` envelope. Invalid input fails fast with 400
  * `VALIDATION_ERROR`; a part with no authored items is a 404 `NOT_FOUND` empty state; other
@@ -20,22 +22,35 @@ import {
   Inject,
   InternalServerErrorException,
   NotFoundException,
+  UnauthorizedException,
+  Get,
   Post,
+  Req,
+  UseGuards,
 } from "@nestjs/common";
+import type { Request } from "express";
+import { OptionalAuthGuard } from "../../../nest/guards/optional-auth.guard.js";
+import { RequireAuthGuard } from "../../../nest/guards/require-auth.guard.js";
 import { createLogger } from "../../../shared/utils/logger.js";
+import { ExamAttemptService } from "../services/ExamAttemptService.js";
 import { ExamMockService } from "../services/ExamMockService.js";
 import {
   EXAM_LEVELS,
   EXAM_PARTS,
   ExamAnswerError,
   ExamPartEmptyError,
+  type ExamAttemptView,
   type ExamPart,
+  type ExamPersistence,
   type MockAnswer,
   type MockExamView,
   type MockScore,
 } from "../types/index.js";
 
 const logger = createLogger("ExamPrepNestController");
+
+/** A guest score is session-local: nothing is written and there is nothing to retry. */
+const GUEST_PERSISTENCE: ExamPersistence = { saved: false, retryable: false };
 
 const MAX_ANSWERS = 200;
 const MAX_SEED = 0xffffffff;
@@ -85,12 +100,15 @@ function parseAnswers(value: unknown, message: string): MockAnswer[] {
   });
 }
 
-@Controller("v1/exam-prep/mocks")
+@Controller("v1/exam-prep")
 export class ExamPrepNestController {
-  constructor(@Inject(ExamMockService) private readonly examMockService: ExamMockService) {}
+  constructor(
+    @Inject(ExamMockService) private readonly examMockService: ExamMockService,
+    @Inject(ExamAttemptService) private readonly attempts: ExamAttemptService,
+  ) {}
 
   /** POST /v1/exam-prep/mocks/start — assemble a mock for one `{level, part}`. */
-  @Post("start")
+  @Post("mocks/start")
   @HttpCode(200)
   async start(@Body() body: unknown): Promise<{ success: true; data: MockExamView }> {
     const message = "Failed to start mock exam";
@@ -115,10 +133,14 @@ export class ExamPrepNestController {
     }
   }
 
-  /** POST /v1/exam-prep/mocks/submit — score answers; nothing is persisted. */
-  @Post("submit")
+  /** POST /v1/exam-prep/mocks/submit — score answers; persisted for a registered user only. */
+  @Post("mocks/submit")
   @HttpCode(200)
-  async submit(@Body() body: unknown): Promise<{ success: true; data: MockScore }> {
+  @UseGuards(OptionalAuthGuard)
+  async submit(
+    @Body() body: unknown,
+    @Req() req: Request,
+  ): Promise<{ success: true; data: MockScore & { persistence: ExamPersistence } }> {
     const message = "Failed to submit mock exam";
     if (!isRecord(body)) throw validationError(message);
     const level = parseLevel(body.level, message);
@@ -127,13 +149,37 @@ export class ExamPrepNestController {
     const answers = parseAnswers(body.answers, message);
 
     try {
-      const data = await this.examMockService.submitMock({ level, part, seed, answers });
-      return { success: true, data };
+      const score = await this.examMockService.submitMock({ level, part, seed, answers });
+      const userId = req.userId;
+      const persistence: ExamPersistence = userId
+        ? await this.attempts.record(userId, score)
+        : GUEST_PERSISTENCE;
+      return { success: true, data: { ...score, persistence } };
     } catch (error) {
       if (error instanceof ExamAnswerError) throw validationError(message);
       if (error instanceof ExamPartEmptyError) {
         throw new NotFoundException({ code: "NOT_FOUND", message });
       }
+      logger.error(message, error);
+      throw new InternalServerErrorException({ code: "INTERNAL_ERROR", message });
+    }
+  }
+
+  /** GET /v1/exam-prep/attempts — the signed-in learner's mock history, newest first. */
+  @Get("attempts")
+  @UseGuards(RequireAuthGuard)
+  async history(@Req() req: Request): Promise<{ success: true; data: ExamAttemptView[] }> {
+    const message = "Failed to load exam history";
+    const userId = req.userId;
+    if (!userId) {
+      throw new UnauthorizedException({
+        code: "AUTH_REQUIRED",
+        message: "Please sign in to access this feature",
+      });
+    }
+    try {
+      return { success: true, data: await this.attempts.history(userId) };
+    } catch (error) {
       logger.error(message, error);
       throw new InternalServerErrorException({ code: "INTERNAL_ERROR", message });
     }

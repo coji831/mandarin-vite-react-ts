@@ -6,7 +6,7 @@ info:
     Production backend API for Mandarin vocabulary learning and AI-powered
     conversation generation. All endpoints are versioned under /api/v1.
 
-    This reference documents the full NestJS 11 route surface: 80 route paths
+    This reference documents the full NestJS 11 route surface: 81 route paths
     across the 25 backend modules (activity, ai, assistant, audio, auth, characters,
     chengyu, exam-prep, foundations, goal-router, grammar, health, mnemonics,
     observability, phonetic-clusters, progression, quiz, radicals, readers,
@@ -852,7 +852,70 @@ components:
           type: boolean
           enum: [true]
         data:
-          $ref: "#/components/schemas/MockExamScore"
+          allOf:
+            - $ref: "#/components/schemas/MockExamScore"
+            - type: object
+              required:
+                - persistence
+              properties:
+                persistence:
+                  $ref: "#/components/schemas/ExamPersistence"
+
+    ExamPersistence:
+      type: object
+      required:
+        - saved
+        - retryable
+      properties:
+        saved:
+          type: boolean
+        retryable:
+          type: boolean
+          description: True when a signed-in learner's write failed and the same submit may be retried.
+
+    ExamAttempt:
+      type: object
+      required:
+        - id
+        - level
+        - part
+        - score
+        - total
+        - scaledScore
+        - completedAt
+      properties:
+        id:
+          type: string
+        level:
+          type: integer
+        part:
+          type: string
+          enum: [listening, reading]
+        score:
+          type: integer
+        total:
+          type: integer
+        scaledScore:
+          type: integer
+          minimum: 0
+          maximum: 100
+        completedAt:
+          type: string
+          format: date-time
+
+    ExamAttemptHistoryResponse:
+      type: object
+      required:
+        - success
+        - data
+      properties:
+        success:
+          type: boolean
+          enum: [true]
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/ExamAttempt"
 
     LoopPreviewResponse:
       type: object
@@ -5866,9 +5929,12 @@ paths:
       tags:
         - Exam Prep
       description: |
-        Public: guests and signed-in learners are scored the same way, nothing is persisted. The mock is
-        re-assembled from `{level, part, seed}` and scored as a pure function of the answers:
-        `scaledScore = round(correct / total * 100)`, unanswered items count as wrong.
+        Optional auth (`OptionalAuthGuard`): guests and signed-in learners are scored the same way. The
+        mock is re-assembled from `{level, part, seed}` and scored as a pure function of the answers:
+        `scaledScore = round(correct / total * 100)`, unanswered items count as wrong. A signed-in
+        learner's attempt is persisted; a guest's score is session-local and nothing is written
+        (`persistence.saved: false, retryable: false`). If the write fails the score is still returned
+        with `persistence: { saved: false, retryable: true }`, never a 500.
       requestBody:
         required: true
         content:
@@ -5896,6 +5962,36 @@ paths:
                 $ref: "#/components/schemas/ErrorEnvelope"
         "500":
           description: Failed to submit mock exam (INTERNAL_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /v1/exam-prep/attempts:
+    get:
+      summary: List the signed-in learner's mock exam history
+      tags:
+        - Exam Prep
+      security:
+        - cookieAuth: []
+      description: |
+        Guarded by `RequireAuthGuard`: a guest gets 401. Returns the learner's most recent attempts
+        (newest first, at most 50) with `scaledScore = round(score / total * 100)`.
+      responses:
+        "200":
+          description: Attempt history
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExamAttemptHistoryResponse"
+        "401":
+          description: Guest or missing token (AUTH_REQUIRED)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "500":
+          description: Failed to load exam history (INTERNAL_ERROR)
           content:
             application/json:
               schema:

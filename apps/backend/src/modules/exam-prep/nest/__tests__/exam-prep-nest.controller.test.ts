@@ -13,6 +13,8 @@ import { ExamPrepNestController } from "../exam-prep-nest.controller.js";
 import { ExamMockService } from "../../services/ExamMockService.js";
 import { DefaultSyllabusSource } from "../../services/DefaultSyllabusSource.js";
 import { makePool } from "../../services/__tests__/test-pool.js";
+import { ExamAttemptService } from "../../services/ExamAttemptService.js";
+import { JwtService } from "../../../../shared/infrastructure/security/JwtService.js";
 import { AppExceptionFilter } from "../../../../nest/exception.filter.js";
 
 vi.mock("../../../../shared/utils/logger.js", () => ({
@@ -26,6 +28,11 @@ beforeAll(async () => {
   const moduleRef = await Test.createTestingModule({
     controllers: [ExamPrepNestController],
     providers: [
+      { provide: JwtService, useValue: { verifyAccessToken: vi.fn() } },
+      {
+        provide: ExamAttemptService,
+        useValue: new ExamAttemptService({ create: vi.fn(), listByUser: vi.fn() }),
+      },
       {
         provide: ExamMockService,
         useFactory: () =>

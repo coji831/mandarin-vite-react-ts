@@ -164,6 +164,15 @@ const OPTIONAL_AUTH_ROUTES: OptionalAuthRouteRow[] = [
   },
   {
     verb: "POST",
+    path: "/v1/exam-prep/mocks/submit",
+    handler: "src/modules/exam-prep/nest/exam-prep-nest.controller.ts#submit",
+    guestBehaviour:
+      "scored and returned with `persistence: { saved: false, retryable: false }`; nothing is written (no guest-keyed store, Story 46-5)",
+    reaches:
+      "ExamMockService.submitMock → ExamItemRepository (authored word pool, no per-user read); the controller skips ExamAttemptService when `req.userId` is undefined",
+  },
+  {
+    verb: "POST",
     path: "/v1/quiz/attempts",
     handler: "src/modules/quiz/nest/quiz-nest.controller.ts#createQuizAttempt",
     guestBehaviour: "session-local mock attempt (201, `userId: null`, no persistence, no tracking)",

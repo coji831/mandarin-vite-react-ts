@@ -128,6 +128,7 @@ describe("ROUTE_PATTERNS — Epic 46 mock exam routes (Story 46-4)", () => {
   it("declares examPrepMockStart and examPrepMockSubmit without the /api prefix", () => {
     expect(ROUTE_PATTERNS.examPrepMockStart).toBe("/v1/exam-prep/mocks/start");
     expect(ROUTE_PATTERNS.examPrepMockSubmit).toBe("/v1/exam-prep/mocks/submit");
+    expect(ROUTE_PATTERNS.examPrepAttempts).toBe("/v1/exam-prep/attempts");
   });
 
   it("index.d.ts declares both route keys (declaration parity)", () => {
@@ -135,5 +136,6 @@ describe("ROUTE_PATTERNS — Epic 46 mock exam routes (Story 46-4)", () => {
     const routeBlock = DTS_SOURCE.slice(routeStart, DTS_SOURCE.indexOf("};", routeStart));
     expect(routeBlock).toContain("readonly examPrepMockStart: string;");
     expect(routeBlock).toContain("readonly examPrepMockSubmit: string;");
+    expect(routeBlock).toContain("readonly examPrepAttempts: string;");
   });
 });
