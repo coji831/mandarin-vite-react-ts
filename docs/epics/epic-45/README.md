@@ -47,6 +47,7 @@ Stand up one shared FSRS engine, `@mandarin/srs-core`, wrapping a pinned `ts-fsr
 - **Existing cards:** interval-as-stability for existing `Review` cards (stability = `intervalDays`, difficulty 5, due unchanged). Recorded in story 45-04.
 - **Parity:** exact equality on same-engine fixtures. Recorded in story 45-02.
 - **Defaults:** `requestRetention` 0.90; keep the three shipped buttons (`again|good|easy`) and never emit `Hard`; one shared default weight set, with a per-user `UserSrsParams` row written only after a fit or a retention change. Recorded in stories 45-01 and 45-03.
+- **`intervalDays` semantics** (2026-12-21): `intervalDays` equals FSRS `scheduled_days` (the 45-04 behaviour), so it can be 0 on a learning step. Readers treat 0 as a real value (`??` not `||` on the review-item read sites; `currentDelay` keeps the 0). Resolves named gap 7.
 - **Binding-text corrections:** the pointers in `BR pre-answers` and the Boundary IN block (`ReviewService.ts:439`, `schema.prisma:422`, `schema.prisma:442`) are stale. The corrections below are recorded here as the recommendation. The binding file is not edited by this pack; its wording changes only after the owner acknowledges them.
 
 **Premise corrections** (checked against the tree, 2026-12-21):
@@ -146,7 +147,7 @@ Premise corrections above record line numbers as checked on 2026-12-21 at planni
 4. **Transaction rollback is unit-tested only.** The same-transaction `review_rating` write (`6ab8d4d9`) is covered by mocked unit tests. A real-Postgres rollback test is not written; the DB-backed integration suites are not run here (KF-007 in `known-failures.md`).
 5. **Node runtime.** Tests ran on Node 20.19.4; the repo declares `>=24`. Not run on Node 24.
 6. **Pivot-owner review item.** The epic 35 `audio_spoken` mastery predicate now reads FSRS stability. Under default parameters a first `good` or `again` on a new card schedules 0 days (learning steps of about 1 and 10 minutes), and a first `easy` schedules 8 days (was 3). The pivot owner should review the predicate.
-7. **Open question: `intervalDays` semantics.** `RecognitionProjection.ts:50` (`currentDelay` = minimum `intervalDays`) still reads `intervalDays`, which now holds the FSRS scheduled days and can be 0 on learning steps. Whether `currentDelay` should mean scheduled days or something else is not decided here.
+7. **`intervalDays` semantics: decided.** `intervalDays` is the FSRS scheduled days and can be 0 on a learning step; `RecognitionProjection.ts:50` (`currentDelay`) and the review-item read sites handle 0 as a real value. See the decision above (2026-12-21).
 8. **Name of `get_retrievability`.** AC1 names `get_retrievability`; the export is `getRetrievability` (camelCase, the repo's TypeScript convention, story 45-01). Owner to acknowledge this naming; AC1 is ticked on the function being exposed under that name.
 9. **CI parity run not observed.** The gate 22 step is wired in `.github/workflows/ci.yml`; a GitHub runner run was not observed. The browser (storybook) leg of the parity suite was not run.
 

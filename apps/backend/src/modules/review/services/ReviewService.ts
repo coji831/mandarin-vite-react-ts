@@ -129,7 +129,7 @@ function buildToneItem(
     studyCount: srs?.studyCount || 0,
     correctCount: srs?.correctCount || 0,
     nextReview: nextReview.toISOString(),
-    intervalDays: srs?.intervalDays || 1,
+    intervalDays: srs?.intervalDays ?? 1,
     skillDimension: null,
   };
 }
@@ -180,7 +180,7 @@ function buildPinyinItem(
     studyCount: srs?.studyCount || 0,
     correctCount: srs?.correctCount || 0,
     nextReview: nextReview.toISOString(),
-    intervalDays: srs?.intervalDays || 1,
+    intervalDays: srs?.intervalDays ?? 1,
     skillDimension: null,
   };
 }
@@ -253,7 +253,7 @@ function buildRadicalItem(
     studyCount: srs?.studyCount || 0,
     correctCount: srs?.correctCount || 0,
     nextReview: nextReview.toISOString(),
-    intervalDays: srs?.intervalDays || 1,
+    intervalDays: srs?.intervalDays ?? 1,
     skillDimension: null,
   };
 }
@@ -302,7 +302,7 @@ function buildCharacterRadicalItem(
     studyCount: srs?.studyCount || 0,
     correctCount: srs?.correctCount || 0,
     nextReview: nextReview.toISOString(),
-    intervalDays: srs?.intervalDays || 1,
+    intervalDays: srs?.intervalDays ?? 1,
     skillDimension: null,
   };
 }
@@ -353,7 +353,7 @@ function buildWordItem(
     studyCount: srs?.studyCount || 0,
     correctCount: srs?.correctCount || 0,
     nextReview: nextReview.toISOString(),
-    intervalDays: srs?.intervalDays || 1,
+    intervalDays: srs?.intervalDays ?? 1,
   };
 }
 

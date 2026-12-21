@@ -257,6 +257,32 @@ describe("ReviewService - buildRadicalItem", () => {
       expect(items[0].studyCount).toBe(5);
     });
 
+    it("keeps a zero intervalDays (FSRS learning step, Epic 45 / Story 45-04) instead of defaulting to 1", async () => {
+      const radical = createMockRadical("rad_0001");
+      vi.mocked(prisma.radical.findMany).mockResolvedValue([radical] as any);
+      mockReviewRepository.findByUserAndTypes.mockResolvedValue([
+        {
+          id: "srs-zero",
+          itemType: "radical",
+          itemId: "rad_0001",
+          nextReview: new Date(Date.now() + 600_000),
+          lastReviewed: new Date(),
+          studyCount: 1,
+          correctCount: 0,
+          intervalDays: 0,
+        },
+      ]);
+
+      const items = await reviewService.getReviewItems("user123", {
+        source: "all",
+        type: "radical",
+        limit: 10,
+      });
+
+      expect(items).toHaveLength(1);
+      expect(items[0].intervalDays).toBe(0);
+    });
+
     it("should return item when no SRS record exists (new item) with source=due", async () => {
       const radical = createMockRadical("rad_0001");
       vi.mocked(prisma.radical.findMany).mockResolvedValue([radical] as any);
@@ -1435,8 +1461,9 @@ describe("ReviewService - type unification and word queue (Epic 35 / Story 35-3)
         skillDimension: "digital_recognition",
         studyCount: 1,
         correctCount: 1,
-        // Stored FSRS interval is 0 (learning step); the read path maps 0 to 1 (`|| 1`).
-        intervalDays: 1,
+        // intervalDays is the FSRS scheduled_days (Epic 45 decision, 2026-12-21): 0 on a learning
+        // step, and the read path keeps it (`?? 1` only covers a missing row).
+        intervalDays: 0,
       });
       expect(store.has(srsKey("word", "w_00001", null))).toBe(false);
     });

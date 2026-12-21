@@ -66,6 +66,16 @@ describe("recomputeCharacterProgress (Story 27-4)", () => {
       lapseCount: 1,
     });
   });
+
+  it("treats a zero intervalDays (learning step, scheduled_days 0) as a real delay, not as missing", () => {
+    const projection = recomputeCharacterProgress([
+      row({ studyCount: 1, correctCount: 0, intervalDays: 0, nextReview: NEXT_WEEK }),
+      row({ studyCount: 1, correctCount: 1, intervalDays: 3, nextReview: NEXT_MONTH }),
+    ]);
+
+    expect(projection.currentDelay).toBe(0);
+    expect(projection.confidence).toBe(0.5);
+  });
 });
 
 describe("projectWordRecognition (Story 27-4)", () => {
