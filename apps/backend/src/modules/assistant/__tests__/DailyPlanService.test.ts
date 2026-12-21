@@ -381,4 +381,135 @@ describe("DailyPlanService (Story 44-04)", () => {
       expect(cache.sets).toHaveLength(0);
     });
   });
+
+  describe("practice nudge (Story 44-05)", () => {
+    /** 09:15 UTC is 16:15 in Asia/Ho_Chi_Minh: outside quiet hours. */
+    const DAYTIME = new Date("2026-12-21T09:15:00.000Z");
+    /** 14:00 UTC is 21:00 in Asia/Ho_Chi_Minh: the first quiet hour. */
+    const QUIET_START = new Date("2026-12-21T14:00:00.000Z");
+    const HCM = "Asia/Ho_Chi_Minh";
+
+    function optInFor(
+      ids: ReadonlySet<string> | "all",
+      failure: boolean = false,
+    ): NonNullable<DailyPlanServiceDeps["optIn"]> {
+      return {
+        async isOptedIn(userId: string): Promise<boolean> {
+          if (failure) {
+            throw new Error("Failed to read nudge opt-in: store unavailable");
+          }
+          return ids === "all" || ids.has(userId);
+        },
+      };
+    }
+
+    function zoneFor(zone: string | null): NonNullable<DailyPlanServiceDeps["timeZone"]> {
+      return {
+        async timeZoneOf(): Promise<string | null> {
+          return zone;
+        },
+      };
+    }
+
+    it("keeps the nudge null by default: the fail-closed opt-in source reports not opted in", async () => {
+      now = DAYTIME;
+      gateway.results.push(okSummary("You have 3 reviews and 5 new words today."));
+      const plan = await build({ timeZone: zoneFor(HCM) }).getPlan(USER_ACTOR);
+
+      expect(plan.nudge).toBeNull();
+      expect(plan.summaryText).toBe("You have 3 reviews and 5 new words today.");
+    });
+
+    it("returns the control payload with a null message for an opted-in learner in the control bucket", async () => {
+      now = DAYTIME;
+      gateway.results.push(okSummary("You have 3 reviews and 5 new words today."));
+      const plan = await build({ optIn: optInFor("all"), timeZone: zoneFor(HCM) }).getPlan(
+        USER_ACTOR,
+      );
+
+      expect(plan.nudge).toEqual({
+        ruleId: "nudge.review_due.v1",
+        experimentId: "nudge_review_due_v1",
+        variant: "control",
+        message: null,
+      });
+    });
+
+    it("returns the nudge message for an opted-in learner in the nudge bucket", async () => {
+      now = DAYTIME;
+      gateway.results.push(okSummary("You have 3 reviews and 5 new words today."));
+      const nudgeUser: AIUsageContext = { userId: "user-2", guestKey: null, idempotencyKey: "r" };
+      const plan = await build({ optIn: optInFor("all"), timeZone: zoneFor(HCM) }).getPlan(
+        nudgeUser,
+      );
+
+      expect(plan.nudge?.variant).toBe("nudge");
+      expect(plan.nudge?.message).toBe(
+        "You have 3 reviews due. A few minutes now keeps them fresh.",
+      );
+    });
+
+    it("returns null inside quiet hours even for an opted-in learner", async () => {
+      now = QUIET_START;
+      gateway.results.push(okSummary("You have 3 reviews and 5 new words today."));
+      const plan = await build({ optIn: optInFor("all"), timeZone: zoneFor(HCM) }).getPlan(
+        USER_ACTOR,
+      );
+
+      expect(plan.nudge).toBeNull();
+    });
+
+    it("returns null when the learner timezone is missing (fails closed)", async () => {
+      now = DAYTIME;
+      const plan = await build({ optIn: optInFor("all"), timeZone: zoneFor(null) }).getPlan(
+        USER_ACTOR,
+      );
+
+      expect(plan.nudge).toBeNull();
+    });
+
+    it("returns null when no review is due", async () => {
+      now = DAYTIME;
+      reviews.dueCount = 0;
+      gateway.results.push(okSummary("You have 0 reviews and 5 new words today."));
+      const plan = await build({ optIn: optInFor("all"), timeZone: zoneFor(HCM) }).getPlan(
+        USER_ACTOR,
+      );
+
+      expect(plan.nudge).toBeNull();
+    });
+
+    it("returns null on a cold start (no studied vocabulary), even with reviews due", async () => {
+      now = DAYTIME;
+      studiedSet.keys = new Set();
+      gateway.results.push(okSummary("You have 3 reviews and 0 new words today."));
+      const plan = await build({ optIn: optInFor("all"), timeZone: zoneFor(HCM) }).getPlan(
+        USER_ACTOR,
+      );
+
+      expect(reviews.dueCount).toBe(3);
+      expect(plan.nudge).toBeNull();
+    });
+
+    it("returns null when the opt-in read throws, and the summary still returns", async () => {
+      now = DAYTIME;
+      gateway.results.push(okSummary("You have 3 reviews and 5 new words today."));
+      const plan = await build({ optIn: optInFor("all", true), timeZone: zoneFor(HCM) }).getPlan(
+        USER_ACTOR,
+      );
+
+      expect(plan.nudge).toBeNull();
+      expect(plan.summaryText).toBe("You have 3 reviews and 5 new words today.");
+    });
+
+    it("never returns a nudge for a guest", async () => {
+      now = DAYTIME;
+      const plan = await build({ optIn: optInFor("all"), timeZone: zoneFor(HCM) }).getPlan(
+        GUEST_ACTOR,
+      );
+
+      expect(plan.nudge).toBeNull();
+      expect(reviews.calls).toHaveLength(0);
+    });
+  });
 });

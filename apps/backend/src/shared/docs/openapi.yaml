@@ -334,7 +334,31 @@ components:
         nudge:
           type: object
           nullable: true
-          description: Practice nudge (Story 44-05). Always null in Story 44-04.
+          description: >-
+            Practice nudge (Story 44-05). Null unless the learner opted in, it is outside the 21:00 to 08:00
+            learner-local quiet window, the learner has a stored timezone and reviews are due. `message` is null in
+            the `control` A/B variant (measured, not shown).
+          additionalProperties: false
+          required:
+            - ruleId
+            - experimentId
+            - variant
+            - message
+          properties:
+            ruleId:
+              type: string
+              enum:
+                - nudge.review_due.v1
+            experimentId:
+              type: string
+            variant:
+              type: string
+              enum:
+                - control
+                - nudge
+            message:
+              type: string
+              nullable: true
 
     ContentDailyPlanEnvelope:
       type: object

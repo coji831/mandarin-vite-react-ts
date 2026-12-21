@@ -68,7 +68,10 @@ export interface ContentDailyPlanTask {
   available: boolean;
 }
 
-/** A practice nudge (Story 44-05). The daily plan carries `nudge: null` until 44-05 sets it. */
+/**
+ * A practice nudge (Story 44-05). Null unless the rule matches at request time. `message` is null in the `control`
+ * variant, which is measured and not shown.
+ */
 export interface ContentNudge {
   ruleId: "nudge.review_due.v1";
   experimentId: string;

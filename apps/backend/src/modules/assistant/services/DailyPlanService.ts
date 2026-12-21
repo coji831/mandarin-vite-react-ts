@@ -21,6 +21,7 @@ import type {
   AIQuotaState,
   ContentDailyPlanSummary,
   ContentDailyPlanTask,
+  ContentNudge,
   IAIQuota,
 } from "@mandarin/shared-types";
 import { createLogger } from "../../../shared/utils/logger.js";
@@ -44,6 +45,15 @@ import {
   utcDayOf,
 } from "../types/daily-plan.js";
 import { wordIdsFromStudiedKeys } from "../types/guardian.js";
+import {
+  buildNudge,
+  createReviewDueNudgeRule,
+  localHourIn,
+  type LearnerTimeZoneSource,
+  type NudgeOptInSource,
+  type NudgeRule,
+} from "../types/nudge.js";
+import { FailClosedNudgeOptInSource, NoLearnerTimeZoneSource } from "./nudge-sources.js";
 
 const logger = createLogger("DailyPlanService");
 
@@ -61,13 +71,25 @@ export interface DailyPlanServiceDeps {
   quota: IAIQuota;
   /** The instant the plan is built for. Injected so tests pin the UTC day. */
   clock?: () => Date;
+  /** The nudge rule (Story 44-05). Defaults to `nudge.review_due.v1`. */
+  nudgeRule?: NudgeRule;
+  /** The opt-in source. Defaults to the fail-closed source (not opted in). See `services/nudge-sources.ts`. */
+  optIn?: NudgeOptInSource;
+  /** The learner timezone source. Defaults to the no-timezone source, which suppresses the nudge. */
+  timeZone?: LearnerTimeZoneSource;
 }
 
 export class DailyPlanService {
   private readonly clock: () => Date;
+  private readonly nudgeRule: NudgeRule;
+  private readonly optIn: NudgeOptInSource;
+  private readonly timeZone: LearnerTimeZoneSource;
 
   constructor(private readonly deps: DailyPlanServiceDeps) {
     this.clock = deps.clock ?? (() => new Date());
+    this.nudgeRule = deps.nudgeRule ?? createReviewDueNudgeRule();
+    this.optIn = deps.optIn ?? new FailClosedNudgeOptInSource();
+    this.timeZone = deps.timeZone ?? new NoLearnerTimeZoneSource();
   }
 
   /** The daily plan for the caller. A guest gets the rule-only plan; a registered learner gets the cached summary. */
@@ -102,21 +124,54 @@ export class DailyPlanService {
       hasStudiedVocabulary: studiedWordIds.size > 0,
     });
 
+    const nudge = await this.resolveNudge(userId, reviewDueCount, studiedWordIds.size > 0, now);
+
     if (isEmptyDailyPlan(tasks)) {
-      return { utcDay, tasks, summaryText: null, nudge: null };
+      return { utcDay, tasks, summaryText: null, nudge };
     }
 
     const cacheKey = dailyPlanCacheKey(userId, utcDay);
     const cached = await this.deps.cache.get(cacheKey);
     if (cached !== null) {
-      return { utcDay, tasks, summaryText: cached, nudge: null };
+      return { utcDay, tasks, summaryText: cached, nudge };
     }
 
     const summaryText = await this.summarize(userId, tasks);
     if (summaryText !== null) {
       await this.deps.cache.set(cacheKey, summaryText, secondsUntilNextUtcMidnight(now));
     }
-    return { utcDay, tasks, summaryText, nudge: null };
+    return { utcDay, tasks, summaryText, nudge };
+  }
+
+  /**
+   * The practice nudge for a registered learner (Story 44-05), or null. It is null for a cold start (no studied
+   * vocabulary) and whenever the rule does not match. The opt-in and timezone reads fail closed: a read that throws
+   * returns null, and the summary path is never affected.
+   */
+  private async resolveNudge(
+    userId: string,
+    reviewDueCount: number,
+    hasStudiedVocabulary: boolean,
+    now: Date,
+  ): Promise<ContentNudge | null> {
+    if (!hasStudiedVocabulary) {
+      return null;
+    }
+    try {
+      const optedIn = await this.optIn.isOptedIn(userId);
+      if (!optedIn) {
+        return null;
+      }
+      const timeZone = await this.timeZone.timeZoneOf(userId);
+      const localHour = localHourIn(now, timeZone);
+      if (!this.nudgeRule.matches({ reviewDueCount, optedIn, localHour })) {
+        return null;
+      }
+      return buildNudge(this.nudgeRule, userId, reviewDueCount);
+    } catch (error) {
+      logger.warn("Failed to resolve practice nudge", error);
+      return null;
+    }
   }
 
   /**
