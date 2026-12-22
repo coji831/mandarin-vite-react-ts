@@ -49,6 +49,10 @@ const learn_bridge_transition = learn_page + "/bridge/transition";
 const learn_assistant = learn_page + "/assistant";
 // Made-for-You detail page: one lesson built from studied items (Epic 44 Story 44-07; detail archetype, Focus).
 const learn_made_for_you = learn_page + "/made-for-you";
+// HSK exam prep (Epic 46 Story 46-7): part picker (list), timed mock (detail, Focus), results (reports).
+const learn_exam_prep = learn_page + "/exam-prep";
+const learn_exam_prep_mock = learn_exam_prep + "/mock";
+const learn_exam_prep_results = learn_exam_prep + "/results";
 
 // Practice routes (wireframe Section 1.3)
 const practices_page = "/practices";
@@ -80,6 +84,9 @@ export {
   learn_bridge_transition,
   learn_assistant,
   learn_made_for_you,
+  learn_exam_prep,
+  learn_exam_prep_mock,
+  learn_exam_prep_results,
   practices_page,
   practices_review,
   practices_quiz,

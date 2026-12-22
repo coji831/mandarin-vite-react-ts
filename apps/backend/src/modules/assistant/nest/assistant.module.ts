@@ -35,7 +35,7 @@ import { AssistantTurnService } from "../services/AssistantTurnService.js";
 import { AssistantToolRunner } from "../services/assistant-tools.js";
 import { LearnerContextBuilder } from "../services/LearnerContextBuilder.js";
 import { LearnerContextRepository } from "../repositories/LearnerContextRepository.js";
-import { StudyQueueRepository } from "../../study/repositories/StudyQueueRepository.js";
+import { StudyQueueRepository } from "../../study/index.js";
 import {
   AssistantModelAdapter,
   FakeAssistantModelAdapter,
@@ -66,10 +66,14 @@ import { DailyPlanWordPoolRepository } from "../repositories/DailyPlanWordPoolRe
 import { DailyPlanService, createDailyPlanService } from "../services/DailyPlanService.js";
 import { C17JudgeService, createC17JudgeService } from "../services/C17JudgeService.js";
 import { C17_JUDGE_DEFAULT_DAILY_CALL_CAP } from "../types/c17-judge.js";
+import { NudgePreferenceRepository } from "../repositories/NudgePreferenceRepository.js";
+import { NudgePreferenceService } from "../services/NudgePreferenceService.js";
+import { StoreLearnerTimeZoneSource, StoreNudgeOptInSource } from "../services/nudge-sources.js";
+import { NudgePreferenceNestController } from "./nudge-preference-nest.controller.js";
 
 @Module({
   imports: [SharedModule, GuardsModule, AiModule, ActivityModule],
-  controllers: [AssistantNestController, AssistantTurnsController],
+  controllers: [AssistantNestController, AssistantTurnsController, NudgePreferenceNestController],
   providers: [
     {
       provide: TurnEventBuffer,
@@ -204,6 +208,12 @@ import { C17_JUDGE_DEFAULT_DAILY_CALL_CAP } from "../types/c17-judge.js";
         C17JudgeService,
       ],
     },
+    { provide: NudgePreferenceRepository, useFactory: () => new NudgePreferenceRepository() },
+    {
+      provide: NudgePreferenceService,
+      useFactory: (store: NudgePreferenceRepository) => new NudgePreferenceService(store),
+      inject: [NudgePreferenceRepository],
+    },
     { provide: ReviewRepository, useFactory: () => new ReviewRepository() },
     { provide: DailyPlanWordPoolRepository, useFactory: () => new DailyPlanWordPoolRepository() },
     {
@@ -215,7 +225,18 @@ import { C17_JUDGE_DEFAULT_DAILY_CALL_CAP } from "../types/c17-judge.js";
         cache: CacheService,
         gateway: IAIGateway,
         quota: IAIQuota,
-      ) => createDailyPlanService({ reviews, wordPool, studiedSet, cache, gateway, quota }),
+        preferences: NudgePreferenceRepository,
+      ) =>
+        createDailyPlanService({
+          reviews,
+          wordPool,
+          studiedSet,
+          cache,
+          gateway,
+          quota,
+          optIn: new StoreNudgeOptInSource(preferences),
+          timeZone: new StoreLearnerTimeZoneSource(preferences),
+        }),
       inject: [
         ReviewRepository,
         DailyPlanWordPoolRepository,
@@ -223,6 +244,7 @@ import { C17_JUDGE_DEFAULT_DAILY_CALL_CAP } from "../types/c17-judge.js";
         CacheService,
         AI_GATEWAY,
         AI_QUOTA,
+        NudgePreferenceRepository,
       ],
     },
   ],

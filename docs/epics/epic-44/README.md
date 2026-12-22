@@ -1,13 +1,13 @@
 ---
 purpose: "Epic 44 pack — Guardian Content + Agent Contract, M1 only: deterministic Content-Guardian, Made-for-You lesson builder, rule-scheduled daily plan with cached summary, one opt-in nudge, C17 judge sample. M2 agent contract and machine tokens deferred (A33)."
-status: completed-with-gaps
-last-verified: 2026-12-21
+status: completed
+last-verified: 2026-12-22
 type: planning
 ---
 
 # Epic 44: Guardian Content + Agent Contract (M1)
 
-**Status:** completed-with-gaps — closed 2026-12-21 on the M1 scope. AC1, AC2 and AC6 are met; AC3, AC4 and AC5 are open, each with a not-v1 closure under Deferrals.
+**Status:** completed — closed 2026-12-22 on the M1 scope after the gaps were re-homed. AC1 to AC6 are met as delivered; the guest bucket is not v1 (BM L1), the nudge store, Settings control and Start lesson destination moved to Epic 46 (stories 46-1 to 46-3), and M2 is deferred (A33). Owner-ack 2026-12-22: "close epic 44".
 
 Binding text: [`docs/planning/epics/epic-44.md`](../../planning/epics/epic-44.md) (wins on conflict; edited 2026-12-21 under the owner approval recorded in Decisions D9). Roadmap: [Epic Plan 25-49](../../planning/epics-25-49.md). Readiness: `npm run epic:ready -- 44` reports READY (dependencies 27, 32, 34, 35, 42, 43 all completed, 2026-12-21).
 
@@ -110,21 +110,21 @@ Ship the E.4 content lane on M1: a deterministic Content-Guardian that every gen
 
 ## Acceptance criteria
 
-AC1–AC4 are the binding text (`docs/planning/epics/epic-44.md`). AC5 and AC6 were added to the binding file on 2026-12-21 under owner approval (Decisions D9). Each box is ticked at close only if delivered and verified.
+AC1–AC6 are the binding text (`docs/planning/epics/epic-44.md`); AC3 and AC4 carry the re-homed wording of 2026-12-22. AC5 and AC6 were added on 2026-12-21 under owner approval (Decisions D9). Each box is ticked at close only if delivered and verified.
 
 - [x] 1. BE: the Guardian rejects out-of-whitelist vocab and a non-existent `content_id` (integration test); generated content is sanitized (`sanitized: true` set only by the Guardian). Verify: 44-02 and 44-03 integration tests. The v1 grammar constraint list is empty (`V1_GRAMMAR_CONSTRAINTS = []`, `apps/backend/src/modules/assistant/types/guardian.ts:71`), so the grammar leg is a no-op in v1. Named follow-up: define the constraint source, with the grammar owner as the decider (the docs do not name one; the owner names them).
 - [x] 2. BE: daily plan = rule scheduler + thin LLM summary (no autonomous agent); cached per (user, UTC day); the per-user daily budget is enforced through `IAIQuota` with no Epic 44-local cap. Verify: 44-04 tests, including a cache-hit test and a summary-failure test.
-- [ ] 3. BE: the Made-for-You builder generates Guardian-validated content under `IAIQuota` (guest = the `made_for_you` 1/day bucket; users within the per-user daily budget); the whitelist is `getStudiedSet`, imported not redeclared. Verify: 44-03 tests; grep shows no redeclared `getStudiedSet`. **Open, partially met:** the guest bucket is not met; guests cannot pass the studied-set gate until a guest-keyed study store exists (Deferrals).
-- [ ] 4. FE: `ContentPlanStrip` and the Made-for-You surface render all states listed in the design note; Storybook-first, no page story. Verify: 44-07 stories and component tests. **Open, partially met:** the nudge settings control is not built (Deferrals).
-- [ ] 5. BE (added by this plan, D9): one nudge, in-app, rule-scheduled and evaluated at request time, with no background job and no push; opt-in default OFF; nothing sent 21:00–08:00 learner-local; A/B payload through 32/34; suppressed when timezone or quiet hours are missing. Verify: 44-05 unit tests with a fixed clock. **Open, met as code and not live:** no opt-in store and no timezone field, so the nudge fails closed (Deferrals).
+- [x] 3. BE: the Made-for-You builder generates Guardian-validated content under `IAIQuota` (users within the per-user daily budget); the whitelist is `getStudiedSet`, imported not redeclared. The guest `made_for_you` bucket is not v1 (BM L1): a guest-keyed server study store breaks `business-model.md:63,144` (guests are session-local). Verify: 44-03 tests; grep shows no redeclared `getStudiedSet`.
+- [x] 4. FE: `ContentPlanStrip` and the Made-for-You surface render all states listed in the design note; Storybook-first, no page story. Verify: 44-07 stories and component tests. The nudge settings control moved to Epic 46 (story 46-2), 2026-12-22.
+- [x] 5. BE (added by this plan, D9): one nudge, in-app, rule-scheduled and evaluated at request time, with no background job and no push; opt-in default OFF; nothing sent 21:00–08:00 learner-local; A/B payload through 32/34; suppressed when timezone or quiet hours are missing. Verify: 44-05 unit tests with a fixed clock. Met as code; not live until Epic 46 story 46-1 lands the store and timezone: no opt-in store and no timezone field today, so the nudge fails closed (Deferrals). The store-backed opt-in and timezone source moved to Epic 46 (46-1), 2026-12-22.
 - [x] 6. BE (added by this plan, D9): C17 judge on a 10 % sample of E.4 generations, charged to the system call cap (50 judge calls per UTC day) and not the learner quota, with one structured log record per judged item. Verify: 44-06 integration test on the sample rate and the log shape. **Met; cap decided 2026-12-21:** the owner approved 50 judge calls per UTC day (Verification, owner decisions).
 
 ## Deferrals
 
-- **Guest whitelist source (AC3, guest `made_for_you` bucket): not v1.** A guest has no studied set, so a guest is refused before any model call with 409 `STUDIED_SET_EMPTY` and no charge. A guest can pass the studied-set gate only once a guest-keyed study store exists, and that store is a schema change. Closure: the owner decides when the store is owned. Source: [verification-artifact-44-08.md](verification-artifact-44-08.md) section 4.
-- **Nudge opt-in store and learner timezone (AC5, live): not v1.** Neither exists: `apps/backend/prisma/schema.prisma` has no learner timezone field and no Epic 44 opt-in model. The nudge fails closed, so no nudge is sent to any learner. Closure: a schema change in `apps/backend/prisma/schema.prisma`, decided by the owner. Until then AC5 is met as code only.
-- **Nudge settings control (AC4; 44-07 AC3, Settings Switch "Practice nudges", default off): not v1.** A Settings control would save to nothing while the opt-in store does not exist, so it is not built. Closure: it returns when the opt-in store exists. Recorded in `story-44-07-frontend-plan-and-made-for-you.md`.
-- **Start lesson destination (Made-for-You surface): not v1.** The "Start lesson" button only moves focus to the lesson heading. Named receiver: none. No epic or satellite owns a lesson player yet, so this deferral has no receiver; the owner names one to close it.
+- **Guest whitelist source (AC3, guest `made_for_you` bucket): not v1 (BM L1).** A guest has no studied set, so a guest is refused before any model call with 409 `STUDIED_SET_EMPTY` and no charge. A guest can pass the studied-set gate only once a guest-keyed study store exists, and that store is a schema change. Closure: not v1 (BM L1): a guest-keyed server study store breaks `business-model.md:63,144` (guests are session-local). Source: [verification-artifact-44-08.md](verification-artifact-44-08.md) section 4.
+- **Nudge opt-in store and learner timezone (AC5, live): Epic 46 (46-1).** Neither exists: `apps/backend/prisma/schema.prisma` has no learner timezone field and no Epic 44 opt-in model. The nudge fails closed, so no nudge is sent to any learner. Closure: re-homed to Epic 46 story 46-1 (`NudgePreference` model, 2026-12-22). Until it lands AC5 is met as code only.
+- **Nudge settings control (AC4; 44-07 AC3, Settings Switch "Practice nudges", default off): Epic 46 (46-2).** A Settings control would save to nothing while the opt-in store does not exist, so it is not built. Closure: re-homed to Epic 46 story 46-2 (2026-12-22). Recorded in `story-44-07-frontend-plan-and-made-for-you.md`.
+- **Start lesson destination (Made-for-You surface): Epic 46 (46-3).** The "Start lesson" button only moves focus to the lesson heading. Receiver: Epic 46 story 46-3, an in-page stepper (re-homed 2026-12-22).
 - M2 agent contract (`GET /v1/review/due`, `GET /v1/progress`, `GET /v1/recommendations/weak`) and machine-token infrastructure (G6): not v1 (A33; returns only when the owner re-sequences it).
 - Autonomous / LangGraph agent: satellite `agents-pinyinpal`.
 - RAG embeddings: satellite.
@@ -134,13 +134,42 @@ AC1–AC4 are the binding text (`docs/planning/epics/epic-44.md`). AC5 and AC6 w
 
 ## Verification (at close)
 
-Close date 2026-12-21. The gates ran on the branch at HEAD `bc81f6b2`. Three code commits landed after that run: `86a14b36` (failed-summary negative cache), `f1ea7c3f` (exception filter test) and `1085ea1d` (made-for-you service tests). The gate table is therefore **pending re-run** at the current HEAD: re-run at HEAD `<pending re-run>`, the sha to be filled once the owner's governor records the run. The rows below are the `bc81f6b2` results and stand until that re-run is recorded. Raw logs are written under `logs/` (git-ignored) and named in the table.
+Close date 2026-12-22. The first gate run was at `bc81f6b2` (2026-12-21); three code commits landed after it (`86a14b36`, `f1ea7c3f`, `1085ea1d`). The Tier 2 gates were re-run at HEAD `59823a60` on 2026-12-22 and are recorded in the re-run table below; the second table is the earlier `bc81f6b2` record, kept for history. Raw logs are written under `logs/` (git-ignored).
 
 **Binding text and owner acknowledgement.** The binding edits that Decisions D2 to D9 record (AC5 and AC6 added, the PhaseScope note superseded, the owner-only defaults, and the dated closure note) were applied in commit `835f2de4`, and the owner acknowledged them on 2026-12-21 ("approve all"). The `epic-status` flip is part of the same binding change.
 
-**Status.** `completed-with-gaps`, not `completed`: AC3, AC4 and AC5 are not delivered and stay unticked. The epic-close check requires that status for an unticked AC (`scripts/epic-close.mjs`).
+**Status.** `completed`. On 2026-12-21 the epic closed `completed-with-gaps` with AC3 to AC5 open. On 2026-12-22 the owner said "move all the gap of epic 44 to 46", "close epic 44" and "start epic 46": the gaps were re-homed to Epic 46 (stories 46-1 to 46-3) in commit `59823a60`, the binding AC3 and AC4 text was reworded to what was delivered, and all six AC boxes are ticked against that text. Nothing is ticked that was not delivered: the nudge store, Settings control and Start lesson destination are Epic 46 work and are not claimed here.
 
-**Gate table.** Tier 1 rows 1 to 5 and 21 and Tier 2 rows 6 to 20 (row 9 is parked). Every command was run with exit code 0 unless stated. Results are from `bc81f6b2`; re-run at HEAD: pending re-run.
+**Tier 2 re-run at HEAD `59823a60` (2026-12-22).** Row 9 is parked and not run.
+
+| Gate                        | Command                                                                                               | Result at `59823a60`                                                         |
+| --------------------------- | ----------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| 6 Full tests                | `npm run test:full`                                                                                   | PASS: 288 files, 3023 tests                                                  |
+| 7 Story tests and ledgers   | `npm run test-storybook`; `check:registry-stories`; `check:module-boundaries`; `check:page-inventory` | PASS                                                                         |
+| 8 Design lint               | `npm run design:lint`                                                                                 | PASS                                                                         |
+| 9 Parked                    | not run                                                                                               | Parked 2026-12-13 (`.claude/skills/quality-gates/references/tier2-notes.md`) |
+| 10 Backend type-check       | `npm run typecheck --workspace=@mandarin/backend`                                                     | PASS                                                                         |
+| 11 Frontend audit           | `npm run design-audit:foundation`                                                                     | PASS (machine part; KF-006 baseline)                                         |
+| 12 Backend audit            | the backend-audit skill                                                                               | PASS: 0 HIGH, 2 MEDIUM, 3 LOW findings, carried below                        |
+| 13 Docs, AC and truth-check | `npm run check:system-map`; `npm run check:doc-links`                                                 | PASS: doc links 127 unresolved, all pinned in the baseline                   |
+| 14 Design parity            | `npm run check:design-parity`                                                                         | PASS                                                                         |
+| 15 Name discipline          | `npm run check:spine-parity`                                                                          | PASS                                                                         |
+| 16 Class catalog            | `npm run check:class-catalog`                                                                         | PASS                                                                         |
+| 17 Rule surface budget      | `npm run check:load`                                                                                  | PASS                                                                         |
+| 18 Solar parity             | `npm run check:solar-parity`                                                                          | PASS                                                                         |
+| 19 Content seeds            | `validate:radical-content`; `validate:grammar-content`; `validate:chengyu-content`                    | PASS                                                                         |
+| 20 Custom-property closure  | `npm run check:closure`                                                                               | PASS                                                                         |
+| Extra                       | `npm run test:parity`                                                                                 | PASS                                                                         |
+
+**Gate 12 findings at `59823a60` (known limits, not fixed in this close).**
+
+- MEDIUM: `assistant.module.ts:38` deep-imports `StudyQueueRepository` from another module's internals, not its `index.js` barrel. Carried to Epic 46 as a fix story.
+- MEDIUM: `GenerateContentService.ts:174-177`: the Guardian checks `contentId` against the studied set but not that item text uses only studied vocabulary, and nothing enforces `targetCount` or focus after generation. Carried to Epic 46 (the Guardian is consumed by Epic 46 AC4).
+- LOW: the nudge sources are not wired in the module (fail-closed defaults). This is the Epic 46 re-home, story 46-1.
+- LOW: the quota check and the charge are separate around the model call, so concurrent requests can overspend the headroom. Carried to Epic 46 as a note.
+- LOW: `DailyPlanService.ts:131` uses an empty `itemTypePrefix` (`""`) to mean all types. Note only.
+
+**Earlier gate table at `bc81f6b2` (2026-12-21), kept for history.** Tier 1 rows 1 to 5 and 21 and Tier 2 rows 6 to 20 (row 9 is parked). Every command was run with exit code 0 unless stated.
 
 | Gate                          | Command                                                                                                                                                      | Result                                                                                                                                                                                                  |
 | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -225,7 +254,7 @@ Close date 2026-12-21. The gates ran on the branch at HEAD `bc81f6b2`. Three cod
 - `1085ea1d` test(epic-44): cover made-for-you service generate and refusal. Closes carry-forward item 12
 - Correction commit `docs(epic-44): apply approved decisions and correct close record`: the binding-text edits, the README decisions and close record, the status vocabulary rule, and the verification artifact corrections
 
-**Acceptance criteria at close.** AC1 met (ticked). AC2 met (ticked). AC3 partially met: the guest bucket is not met (unticked). AC4 partially met: the nudge settings control is not built (unticked). AC5 met as code, not live: no opt-in store and no timezone field (unticked). AC6 met, cap decided 2026-12-21 at 50 judge calls per UTC day (ticked).
+**Acceptance criteria at close.** AC1 and AC2 met (ticked). AC3 met as reworded: the guest bucket is not v1 (BM L1) (ticked). AC4 met as reworded: the nudge settings control moved to Epic 46, story 46-2 (ticked). AC5 met as code, not live until Epic 46 story 46-1 (ticked). AC6 met, cap decided 2026-12-21 at 50 judge calls per UTC day (ticked).
 
 **Owner decisions (approved 2026-12-21).** The owner approved all recommended decisions. The numbers 6 to 10 are the approved-decision list for this close; the bracketed open-item numbers are the earlier list they resolve.
 
@@ -241,20 +270,21 @@ Approved:
 Not v1, with closures (open items 2 to 4):
 
 - Item 2, guest whitelist store: not v1. Closure: the owner decides when a guest-keyed study store (a schema change) is owned. Closes the guest bucket of AC3.
-- Item 3, nudge opt-in store and learner timezone field: not v1. Closure: a schema change in `apps/backend/prisma/schema.prisma`, decided by the owner. Closes AC5 live.
-- Item 4, nudge settings control: not v1. Closure: returns when the opt-in store exists. Closes AC4.
+- Item 3, nudge opt-in store and learner timezone field: Epic 46 (46-1), re-homed 2026-12-22. Closes AC5 live.
+- Item 4, nudge settings control: Epic 46 (46-2), re-homed 2026-12-22. Closes AC4.
 
 Still open:
 
 - C17 judge agreement comparator (open item 6): the current figure is the judge's acceptance rate, not agreement with an independent comparator.
 - Epic 34 sign-off for the additive `AIFeature` values (open item 7).
-- Gate re-run at HEAD (see Verification): pending re-run.
+- Gate re-run at HEAD: done 2026-12-22 at `59823a60` (see Verification).
+- Gate 12 findings carried to Epic 46: the `StudyQueueRepository` deep import, the Guardian text and `targetCount` enforcement, and the quota check/charge race (see Verification).
 
 Named follow-ups (2026-12-21):
 
 - `useOnlineStatus` cross-feature import: `content-plan` and `made-for-you` import the hook from `features/audio-first`. Named follow-up; the owner picks a shared location. No receiving epic is named.
 - Grammar constraint source (AC1): named follow-up. The decider is the grammar owner, who the docs do not name; the owner names them.
-- Start-lesson focus-only (Made-for-You): deferred with no named receiver (see Deferrals).
+- Start-lesson focus-only (Made-for-You): Epic 46 (46-3), re-homed 2026-12-22 (see Deferrals).
 - Knowledge-base extraction (epic-close step 4): step 4 asks for the practice to be extracted to `docs/knowledge-base/`. The exit gate does not list extraction (it lists Tier 2, mandatory-field TBD, the verification and surface tables, and the AC boxes), so step 4 is not a hard gate. Recorded as a named follow-up: the Guardian and daily-plan cache practice is extracted in a later docs pass; receiver: the docs owner. No article was written in this close.
 
 ## Design note (UI epics only)

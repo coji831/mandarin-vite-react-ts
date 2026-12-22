@@ -86,6 +86,10 @@ A1 shadowing + A2 read-aloud speaking practice at `/learn/speaking` (`SpeakingPa
 
 Word detail panel — pinyin, definitions, HSK badge, constituent character chips, and measure words (量词).
 
+### Exam Prep
+
+HSK mock exams by part under `/learn/exam-prep` (`ExamPrepPage` picker, `ExamMockPage` timed mock, `ExamResultsPage` score, per-part prediction and history). Data goes through `examPrepService` to `/v1/exam-prep/*`; a guest's score is session-local (`examSessionStore`), a signed-in learner's attempt is persisted. The timer is the shared `CountdownTimer`.
+
 ### Navigation & Account
 
 Persistent collapsible `SideNav` (Learn group where phase is sequencing metadata only — no locked or disabled children); single account surface via `AppTopBar` → `UserMenu` (Profile/Settings/Logout; guest Login/Register); thin `/profile` + `/settings` pages; shareable search-param deep links via `SEARCH_PARAMS`/`buildSearchParams`/`useSearchParamState`/`useSearchParamsBatch`.

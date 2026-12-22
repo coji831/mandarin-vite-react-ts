@@ -4,3 +4,5 @@
  */
 export { useMadeForYou, formatResetTime } from "./useMadeForYou";
 export type { UseMadeForYouResult } from "./useMadeForYou";
+export { useLessonStepper } from "./useLessonStepper";
+export type { UseLessonStepperResult } from "./useLessonStepper";

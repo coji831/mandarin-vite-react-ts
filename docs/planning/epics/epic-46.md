@@ -1,9 +1,9 @@
 ---
 purpose: "HSK Exam-Prep Mode"
 status: ratified
-last-verified: 2026-12-16
+last-verified: 2026-12-22
 type: planning
-epic-status: planned
+epic-status: completed
 dependencies: [27, 28, 30, 34, 44]
 ---
 
@@ -15,7 +15,7 @@ dependencies: [27, 28, 30, 34, 44]
 
 **Boundary — NON-GOALS (OUT):** HSK "Bands 1–9" structure → deferred; learning-road phase coupling → none (L7); Pro gating → free-for-now (O1).
 
-**Rough AC (4):**
+**Rough AC (4 exam-prep, plus 3 re-homed from Epic 44, see below):**
 
 1. Data: HSK-prep consumes the rebased syllabus (L1–6 300/500/…/5400; char 3,088) from 27-M2 — no stale 2021-draft labels — selected from the per-learner `syllabusPreference` (`"2025"` only, Q3), not from the environment-only `HSK_SYLLABUS` flag.
 2. BE: mock exams by exam part with deterministic scoring; scores persisted for users, session-local for guests.
@@ -25,6 +25,20 @@ dependencies: [27, 28, 30, 34, 44]
 **UI scope:** `UI: HSK exam-prep mode (part picker, timed mock, results + score prediction) — design spec TBD`.
 
 **Dependencies:** needs 27 (the rebase data / 2025 count series), 28 (the HSK 1–2 dataset), 30 (the per-learner `syllabusPreference`), 34 (the `IAIQuota` contract — AC4's LLM summary runs under 34's per-user daily budget) and 44 (the Content-Guardian that validates the AC4 summary; added 2026-12-16 — edge legal, 44 closes before 46 on the DAG closing order — clauses 2, 4). L7 holds: exam prep is organized by HSK level, independent of the track weighting. **Blocks:** 48 (release gate). _(Blocks line added 2026-12-16; dependency line corrected 2026-12-15: formerly "needs 28 only", which contradicted AC1's 27-M2 rebase and the `Incoming from Epic 27` section; 34 added 2026-12-16 — AC4 consumes 34's `IAIQuota`.)_
+
+**Re-homed scope (2026-12-22, owner: "Move into 46"):** Epic 44's three open gaps move here as stories 46-1 to 46-3 (nudge opt-in store and learner timezone; Settings "Practice nudges" control; Made-for-You "Start lesson" stepper). This is a re-home from Epic 44, not a new dependency: the `Dependencies:` line is unchanged (44 -> 46 stays). The guest `made_for_you` bucket is **not v1** (BM L1): a guest-keyed server study store breaks `business-model.md:63,144`; AC4 above already keeps guests deterministic. Pack: [`docs/epics/epic-46/README.md`](../../epics/epic-46/README.md).
+
+**Re-homed AC (added 2026-12-22):**
+
+5. BE: `NudgePreference` store (missing row = opted out) with store-backed nudge sources and `GET`/`PUT /v1/assistant/nudge-preference` (auth, IANA zone validated, 400 on invalid), making Epic 44 AC5 live (story 46-1).
+6. FE: Settings "Practice nudges" Switch, default off, saves the browser timezone on toggle (story 46-2; Epic 44 AC4).
+7. FE: "Start lesson" opens a session-local in-page stepper in `MadeForYouPanel`, no new route and no new event (story 46-3).
+
+| Story | Title                                           | Status  |
+| ----- | ----------------------------------------------- | ------- |
+| 46-1  | Nudge preference store, timezone and route (BE) | planned |
+| 46-2  | Settings "Practice nudges" Switch (FE)          | planned |
+| 46-3  | Made-for-You "Start lesson" stepper (FE)        | planned |
 
 **Close criteria:** BR/impl + Storybook-first prep UI; Tier 1 + Tier 2; verification artifact confirming rebase-consistency (no stale labels).
 

@@ -123,3 +123,33 @@ describe("ROUTE_PATTERNS — Epic 37 speaking guardrail routes (Story 37-1)", ()
     expect(DTS_SOURCE).toContain("readonly speakingTarget: string;");
   });
 });
+
+describe("ROUTE_PATTERNS — Epic 46 mock exam routes (Story 46-4)", () => {
+  it("declares examPrepMockStart and examPrepMockSubmit without the /api prefix", () => {
+    expect(ROUTE_PATTERNS.examPrepMockStart).toBe("/v1/exam-prep/mocks/start");
+    expect(ROUTE_PATTERNS.examPrepMockSubmit).toBe("/v1/exam-prep/mocks/submit");
+    expect(ROUTE_PATTERNS.examPrepAttempts).toBe("/v1/exam-prep/attempts");
+    expect(ROUTE_PATTERNS.examPrepPredictions).toBe("/v1/exam-prep/predictions");
+    expect(ROUTE_PATTERNS.examPrepSummaries).toBe("/v1/exam-prep/summaries");
+  });
+
+  it("index.d.ts declares both route keys (declaration parity)", () => {
+    const routeStart = DTS_SOURCE.indexOf("export declare const ROUTE_PATTERNS");
+    const routeBlock = DTS_SOURCE.slice(routeStart, DTS_SOURCE.indexOf("};", routeStart));
+    expect(routeBlock).toContain("readonly examPrepMockStart: string;");
+    expect(routeBlock).toContain("readonly examPrepMockSubmit: string;");
+    expect(routeBlock).toContain("readonly examPrepAttempts: string;");
+    expect(routeBlock).toContain("readonly examPrepPredictions: string;");
+    expect(routeBlock).toContain("readonly examPrepSummaries: string;");
+  });
+});
+
+describe("ROUTE_PATTERNS — Epic 46 nudge preference route (Story 46-1)", () => {
+  it("declares assistantNudgePreference without the /api prefix", () => {
+    expect(ROUTE_PATTERNS.assistantNudgePreference).toBe("/v1/assistant/nudge-preference");
+  });
+
+  it("index.d.ts declares the route key (declaration parity)", () => {
+    expect(DTS_SOURCE).toContain("readonly assistantNudgePreference: string;");
+  });
+});

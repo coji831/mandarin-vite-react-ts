@@ -1,28 +1,42 @@
 /**
  * @file apps/backend/src/modules/assistant/services/nudge-sources.ts
- * @description Default sources for the practice nudge (Epic 44 / Story 44-05). Both defaults fail closed, so no nudge
- *   reaches a learner until the owner approves a real store.
- *
- *   OWNER DECISION (blocks live nudges): there is no opt-in store and no learner timezone field in
- *   `apps/backend/prisma/schema.prisma`. The question for the owner: "Where is the per-learner nudge opt-in stored (a
- *   new Prisma field or model), and where is the learner IANA timezone stored (a new field on the user profile, and
- *   which surface sets it)?" Until the answer lands, `FailClosedNudgeOptInSource` reports "not opted in" for every
- *   learner and `NoLearnerTimeZoneSource` reports "no timezone" for every learner. Both are replaced by a store-backed
- *   implementation of the same interface; the rule and the service do not change.
+ * @description Sources for the practice nudge (Epic 44 / Story 44-05, store added in Epic 46 / Story 46-1). The
+ *   store-backed sources read `NudgePreference` rows: a learner with no row is opted out and has no timezone, so the
+ *   nudge fails closed. The fail-closed sources remain only as the `DailyPlanService` fallback when no source is
+ *   injected; the assistant module injects the store-backed ones. The rule and the service do not change.
  */
 
 import type { LearnerTimeZoneSource, NudgeOptInSource } from "../types/nudge.js";
+import type { NudgePreferenceStore } from "../types/nudge-preference.js";
 
-/** Reports every learner as not opted in (`optInDefault: false`). See the OWNER DECISION above. */
+/** Reports every learner as not opted in (`optInDefault: false`). The fallback when no store is injected. */
 export class FailClosedNudgeOptInSource implements NudgeOptInSource {
   async isOptedIn(_userId: string): Promise<boolean> {
     return false;
   }
 }
 
-/** Reports every learner as having no stored timezone, which suppresses the nudge. See the OWNER DECISION above. */
+/** Reports every learner as having no stored timezone, which suppresses the nudge. The fallback when no store is injected. */
 export class NoLearnerTimeZoneSource implements LearnerTimeZoneSource {
   async timeZoneOf(_userId: string): Promise<string | null> {
     return null;
+  }
+}
+
+/** Opt-in read from the preference store; a missing row means opted out. */
+export class StoreNudgeOptInSource implements NudgeOptInSource {
+  constructor(private readonly store: Pick<NudgePreferenceStore, "find">) {}
+
+  async isOptedIn(userId: string): Promise<boolean> {
+    return (await this.store.find(userId))?.optedIn === true;
+  }
+}
+
+/** Learner timezone read from the preference store; a missing row or a null zone means no timezone. */
+export class StoreLearnerTimeZoneSource implements LearnerTimeZoneSource {
+  constructor(private readonly store: Pick<NudgePreferenceStore, "find">) {}
+
+  async timeZoneOf(userId: string): Promise<string | null> {
+    return (await this.store.find(userId))?.timeZone ?? null;
   }
 }

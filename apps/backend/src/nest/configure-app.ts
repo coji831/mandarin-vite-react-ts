@@ -28,9 +28,11 @@ import { accessLogMiddleware } from "./access-log.middleware.js";
 import { corsOptions } from "./cors-options.js";
 import { requestIdMiddleware } from "./request-id.middleware.js";
 import {
+  EXAM_PREP_LIMITED_PATHS,
   rateLimitAssistantFeedback,
   rateLimitAuth,
   rateLimitClientErrors,
+  rateLimitExamPrep,
   rateLimitMnemonics,
   rateLimitQuizFeedback,
   rateLimitReadersByAuth,
@@ -102,6 +104,11 @@ export function configureNestShellApp(app: INestApplication): void {
   // Client-error capture limiter (30/min per IP, Epic 33 / Story 33-8) —
   // path-scoped to the public POST /v1/client-errors route.
   expressApp.use("/api/v1/client-errors", rateLimitClientErrors);
+  // Exam-prep limiter (20/min per IP, Epic 46) — path-scoped to the four public POST routes
+  // (mocks/start, mocks/submit, predictions, summaries); GET attempts is authenticated and unlimited.
+  for (const path of EXAM_PREP_LIMITED_PATHS) {
+    expressApp.use(path, rateLimitExamPrep);
+  }
 
   // Swagger (24-15): mounts the `/api-docs` UI + `/api-docs.json` spec
   // (swagger-ui-express) on the Express adapter before the error bridge. The

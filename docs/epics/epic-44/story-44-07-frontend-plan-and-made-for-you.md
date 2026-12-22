@@ -1,7 +1,7 @@
 ---
 purpose: "Story 44-07 — Frontend: ContentPlanStrip on the dashboard and the Made-for-You detail page at /learn/made-for-you, Storybook-first. The nudge settings control is an explicit deferral (the opt-in store does not exist)."
 status: completed
-last-verified: 2026-12-21
+last-verified: 2026-12-22
 type: planning
 ---
 
@@ -19,7 +19,7 @@ The design is in the epic README's `## Design note (UI epics only)`. Components 
 
 - [x] `ContentPlanStrip` renders populated, loading, empty, error, offline and hidden (guest); verified with `ContentPlanStripView.stories.tsx` and `features/content-plan/components/__tests__/`.
 - [x] `/learn/made-for-you` renders its states and has exactly one primary Button; verified with `pages/learn/made-for-you/__tests__/MadeForYouPage.test.tsx`, `features/made-for-you/components/__tests__/MadeForYouPanel.test.tsx` and the page-inventory entry.
-- [ ] DEFERRED: the nudge Switch in Settings (default off, guest hidden). Not built in this story. Reason: the opt-in store does not exist (44-05 fails closed; the owner decision on the store is open), so a Settings control would save to nothing. Closed by the owner's opt-in store decision; see the epic README, Deferrals.
+- [ ] DEFERRED to Epic 46 (story 46-2): the nudge Switch in Settings (default off, guest hidden). Not built in this story. Reason: the opt-in store does not exist (44-05 fails closed), so a Settings control would save to nothing. Re-homed 2026-12-22; see the epic README, Deferrals.
 - [x] Storybook covers the components (`ContentPlanStripView` states, `MadeForYouPanel` states); no page story is created.
 
 ### Rules
@@ -62,7 +62,7 @@ The design is in the epic README's `## Design note (UI epics only)`. Components 
 - Built: `features/content-plan/` (ContentPlanStrip container, ContentPlanStripView, useContentPlan, contentPlanService); `features/made-for-you/` (MadeForYouPanel, useMadeForYou, madeForYouService, constants); `pages/learn/made-for-you/MadeForYouPage.tsx`; `DashboardPage` renders the strip under `PageStack`; `/learn/made-for-you` route, `pageChrome` entry and `page-inventory.json` entry.
 - Tests: strip states (container and view), hook refusal mapping (409, 429, 422, offline, guest counts), panel states, page composition and the axe sweep for the new route.
 - Not done / limitations:
-  - The nudge settings control (AC3) is deferred, as recorded above.
-  - "Start lesson" focuses the lesson heading; there is no lesson player yet.
+  - The nudge settings control (AC3) is deferred to Epic 46 story 46-2, as recorded above.
+  - "Start lesson" focuses the lesson heading; there is no lesson player yet. Receiver: Epic 46 story 46-3 (in-page stepper), re-homed 2026-12-22.
   - The guest remaining count is unknown until the first build.
   - `features/audio-first` `useOnlineStatus` is reused; its duplicate in the assistant feature is not consolidated here.

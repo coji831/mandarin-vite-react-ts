@@ -1,9 +1,9 @@
 ---
 purpose: "Guardian Content + Agent Contract"
 status: ratified
-last-verified: 2026-12-21
+last-verified: 2026-12-22
 type: planning
-epic-status: completed-with-gaps
+epic-status: completed
 dependencies: [27, 32, 34, 35, 42, 43]
 ---
 
@@ -22,9 +22,9 @@ dependencies: [27, 32, 34, 35, 42, 43]
 
 1. BE: Guardian rejects out-of-whitelist vocab + non-existent content_id (integration test); generated content sanitized.
 2. BE: daily plan = rule scheduler + thin LLM summary (no autonomous agent); cached; the per-user daily budget is enforced through Epic 34's `IAIQuota` contract (one shared `AICallLog`-backed counter — no Epic 44-local cap).
-3. BE: Made-for-You builder generates Guardian-validated content under Epic 34's `IAIQuota` contract (guest = the 5/3/1/1 AI-generation bucket via the shared counter; users within the per-user daily budget). The vocab whitelist comes from Epic 35's `getStudiedSet` (`packages/shared-constants`) — imported, never redeclared (moved from Epic 39, recorded 2026-12-16).
-4. FE: daily-plan strip + Made-for-You surface render (story).
-5. BE: one nudge, in-app, rule-scheduled and evaluated at request time, with no background job and no push; opt-in default OFF; nothing sent 21:00–08:00 learner-local; A/B payload through Epic 32/34; suppressed when timezone or quiet hours are missing. Verify: 44-05 unit tests with a fixed clock. (Added 2026-12-21, D5/D9.)
+3. BE: Made-for-You builder generates Guardian-validated content under Epic 34's `IAIQuota` contract (users within the per-user daily budget). The vocab whitelist comes from Epic 35's `getStudiedSet` (`packages/shared-constants`) — imported, never redeclared (moved from Epic 39, recorded 2026-12-16). The guest `made_for_you` bucket is **not v1** (BM L1): a guest-keyed server study store breaks `business-model.md:63,144` (guests are session-local). _(Edited 2026-12-22.)_
+4. FE: daily-plan strip + Made-for-You surface render (story). The nudge settings control moved to Epic 46 (story 46-2), 2026-12-22.
+5. BE: one nudge, in-app, rule-scheduled and evaluated at request time, with no background job and no push; opt-in default OFF; nothing sent 21:00–08:00 learner-local; A/B payload through Epic 32/34; suppressed when timezone or quiet hours are missing. Verify: 44-05 unit tests with a fixed clock. The store-backed opt-in and timezone source moved to Epic 46 (story 46-1), 2026-12-22. (Added 2026-12-21, D5/D9.)
 6. BE: C17 judge on a 10 % sample of E.4 generations, charged to the system call cap (50 judge calls per UTC day) and not the learner quota, with one structured log record per judged item. Verify: 44-06 integration test on the sample rate and the log shape. (Added 2026-12-21, D6/D9.)
 
 _AC4 removed 2026-12-16 (A33): the former AC4 ("the 3 agent-contract endpoints work under machine-token auth (scoped + rate-limited); REST contract tests") belongs to the deferred M2 and is out of v1 acceptance; the former AC5 is now AC4._
@@ -55,12 +55,14 @@ _AC4 removed 2026-12-16 (A33): the former AC4 ("the 3 agent-contract endpoints w
   `epic-46.md`, 2026-12-16).
 - **A/B nudges need 32 + 34 (both now on the line).** `experimentId`/`variant` payload = Epic 32 (T18
   amendment, `feature-validation-2026.md:135`); server-side flag store = Epic 34 (`epic-34.md:14`).
-- **Gap — the Boundary-IN nudges (rule + A/B, quiet-hours, opt-in) have no AC among AC1–AC4.** Left
-  open: the BR must add a nudge AC (rule-scheduled, opt-in, quiet-hours, A/B through 32/34) or move
-  nudges out of Boundary IN. Recorded, not silently closed.
-- **Gap — C17 (S15-amended, feature-approved) is homed at epic-44** (`feature-inventory.md:105`) and is
-  not in Boundary IN or the ACs today. Left open: add the E.4 question-quality spot-check at BR.
+- [x] **Gap — the Boundary-IN nudges (rule + A/B, quiet-hours, opt-in) have no AC among AC1–AC4.** Left
+      open: the BR must add a nudge AC (rule-scheduled, opt-in, quiet-hours, A/B through 32/34) or move
+      nudges out of Boundary IN. Recorded, not silently closed. **Resolved: AC5 and AC6, 2026-12-21.**
+- [x] **Gap — C17 (S15-amended, feature-approved) is homed at epic-44** (`feature-inventory.md:105`) and is
+      not in Boundary IN or the ACs today. Left open: add the E.4 question-quality spot-check at BR. **Resolved: AC5 and AC6, 2026-12-21.**
 - **2026-12-21 — epic 44 completed-with-gaps.** AC1, AC2 and AC6 met; AC3 and AC4 open as not-v1 deferrals (guest `made_for_you` bucket; nudge settings control); AC5 met as code and fail-closed until the nudge opt-in store and learner timezone exist.
+
+- **2026-12-22 re-home into Epic 46:** nudge store and timezone, Settings control and Start lesson; guest bucket not-v1 (BM L1); M2 deferred (A33). Stories 46-1 to 46-3 in `docs/epics/epic-46/`. The `epic-status` is unchanged until the gates pass.
 
 ## BR pre-answers (resolved from research/docs, recorded 2026-12-16)
 

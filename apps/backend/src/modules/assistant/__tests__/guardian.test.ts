@@ -15,12 +15,15 @@ import {
   sanitizeText,
   V1_GRAMMAR_CONSTRAINTS,
   wordIdsFromStudiedKeys,
+  createGuardianContext,
+  hanCharactersOf,
   type GuardianContext,
 } from "../types/guardian.js";
 
 function context(overrides: Partial<GuardianContext> = {}): GuardianContext {
   return {
     studiedWordIds: new Set(["w-1", "w-2"]),
+    studiedGlyphs: vi.fn(async () => new Set(["你", "好", "把"]) as ReadonlySet<string>),
     wordExists: vi.fn(async (contentId: string) =>
       ["w-1", "w-2", "w-unstudied"].includes(contentId),
     ),
@@ -98,6 +101,62 @@ describe("ContentGuardian (Story 44-02)", () => {
     expect(verdict.ok).toBe(false);
     expect(verdict.violations).toEqual([expect.objectContaining({ code: "content_id_missing" })]);
     expect(ctx.wordExists).not.toHaveBeenCalled();
+  });
+
+  it("rejects item text that uses a character outside the studied set with text_not_studied", async () => {
+    const verdict = await guardian.check(
+      candidate([{ kind: "word", contentId: "w-1", text: "你好猫" }]),
+      context(),
+    );
+
+    expect(verdict.ok).toBe(false);
+    expect(verdict.violations).toEqual([
+      expect.objectContaining({
+        code: "text_not_studied",
+        contentId: "w-1",
+        message: expect.stringContaining("猫"),
+      }),
+    ]);
+  });
+
+  it("rejects out-of-set text on a grammar item too", async () => {
+    const verdict = await guardian.check(
+      candidate([{ kind: "grammar", contentId: "gr_0001", text: "把猫" }]),
+      context(),
+    );
+
+    expect(verdict.ok).toBe(false);
+    expect(verdict.violations.map((violation) => violation.code)).toEqual(["text_not_studied"]);
+  });
+
+  it("checks the sanitized text, so markup cannot hide an unstudied character", async () => {
+    const verdict = await guardian.check(
+      candidate([{ kind: "word", contentId: "w-1", text: "你<b>猫</b>" }]),
+      context(),
+    );
+
+    expect(verdict.ok).toBe(false);
+    expect(verdict.violations.map((violation) => violation.code)).toContain("text_not_studied");
+  });
+
+  it("does not check Latin letters, digits or punctuation, and reads no glyphs for such text", async () => {
+    const ctx = context();
+    const verdict = await guardian.check(
+      candidate([{ kind: "word", contentId: "w-1", text: "Hello, 123!" }]),
+      ctx,
+    );
+
+    expect(verdict.ok).toBe(true);
+    expect(ctx.studiedGlyphs).not.toHaveBeenCalled();
+  });
+
+  it("accepts text whose every Han character is in the studied set", async () => {
+    const verdict = await guardian.check(
+      candidate([{ kind: "word", contentId: "w-1", text: "你好，你好！" }]),
+      context(),
+    );
+
+    expect(verdict.ok).toBe(true);
   });
 
   it("rejects a grammar pattern that a constraint forbids with grammar_constraint", async () => {
@@ -234,5 +293,45 @@ describe("sanitized flag ownership (Story 44-02)", () => {
     for (const root of roots) walk(root);
 
     expect(offenders).toEqual([]);
+  });
+});
+
+describe("studied glyph whitelist (Story 46-10)", () => {
+  it("derives the glyphs from the simplified form of the studied words only", async () => {
+    const findWordsByIds = vi.fn(async () => [{ simplified: "你好" }, { simplified: null }]);
+    const ctx = createGuardianContext({
+      studiedKeys: new Set(["word:w-1", "word:w-2", "grammar:gr_0001"]),
+      words: { findWordById: async () => ({}), findWordsByIds },
+      grammar: { findPatternById: async () => ({}) },
+    });
+
+    expect([...(await ctx.studiedGlyphs())].sort()).toEqual(["你", "好"]);
+    expect(findWordsByIds).toHaveBeenCalledWith(["w-1", "w-2"]);
+  });
+
+  it("loads the glyphs once per context however many items are checked", async () => {
+    const findWordsByIds = vi.fn(async () => [{ simplified: "你好" }]);
+    const ctx = createGuardianContext({
+      studiedKeys: new Set(["word:w-1"]),
+      words: { findWordById: async () => ({}), findWordsByIds },
+      grammar: { findPatternById: async () => ({}) },
+    });
+
+    await new ContentGuardian().check(
+      {
+        contentId: "gen-1",
+        items: [
+          { kind: "word", contentId: "w-1", text: "你" },
+          { kind: "word", contentId: "w-1", text: "好" },
+        ],
+      },
+      ctx,
+    );
+
+    expect(findWordsByIds).toHaveBeenCalledTimes(1);
+  });
+
+  it("lists each distinct Han character once", () => {
+    expect(hanCharactersOf("你好 hello 你!")).toEqual(["你", "好"]);
   });
 });

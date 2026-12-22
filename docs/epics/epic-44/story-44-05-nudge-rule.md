@@ -1,7 +1,7 @@
 ---
 purpose: "Story 44-05 — One in-app nudge rule: opt-in default off, quiet hours 21:00–08:00 learner-local, A/B through the Epic 32/34 payload, fails closed without a timezone"
 status: completed
-last-verified: 2026-12-21
+last-verified: 2026-12-22
 type: planning
 ---
 
@@ -17,9 +17,9 @@ One rule, `nudge.review_due.v1`, evaluated at request time. Nothing is pushed an
 
 ### Acceptance criteria
 
-- [ ] A new learner gets no nudge (`optInDefault: false`); verify with a unit test.
-- [ ] Nothing is returned 21:00–08:00 learner-local; verify with a unit test on a fixed clock.
-- [ ] A missing timezone or quiet-hours value returns `null` (fails closed); verify with a test.
+- [x] A new learner gets no nudge (`optInDefault: false`); verify with a unit test.
+- [x] Nothing is returned 21:00–08:00 learner-local; verify with a unit test on a fixed clock.
+- [x] A missing timezone or quiet-hours value returns `null` (fails closed); verify with a test.
 - [ ] `experimentId` and `variant` come from the Epic 32 payload and the Epic 34 flag store; verify with a test.
 
 ### Rules
@@ -52,7 +52,7 @@ One rule, `nudge.review_due.v1`, evaluated at request time. Nothing is pushed an
   - `apps/backend/src/shared/docs/openapi.yaml` (the `nudge` object now lists its properties)
   - tests: `apps/backend/src/modules/assistant/__tests__/nudge-rule.test.ts`, and the nudge block of `apps/backend/src/modules/assistant/__tests__/DailyPlanService.test.ts`
 - Not done / limitations:
-  - **OWNER DECISION (blocks live nudges).** There is no opt-in store and no learner timezone field in `apps/backend/prisma/schema.prisma`. Both default sources fail closed, so no nudge reaches a learner until the owner approves a store. Question: "Where is the per-learner nudge opt-in stored (a new Prisma field or model), and where is the learner IANA timezone stored (a new field on the user profile, and which surface sets it)?" No Prisma model or migration was added in this story.
+  - **Live nudges re-homed to Epic 46 story 46-1 (2026-12-22).** There is no opt-in store and no learner timezone field in `apps/backend/prisma/schema.prisma`. Both default sources fail closed, so no nudge reaches a learner until the owner approves a store. Question: "Where is the per-learner nudge opt-in stored (a new Prisma field or model), and where is the learner IANA timezone stored (a new field on the user profile, and which surface sets it)?" No Prisma model or migration was added in this story. The owner decision is taken: Epic 46 story 46-1 adds the `NudgePreference` model (opt-in and IANA timezone) and wires the sources.
   - **Epic 34 flag key not added.** `AI_FLAG_KEYS` has no nudge or A/B key. `experimentId` is the rule constant `nudge_review_due_v1`, carried into the payload; the variant is a hash of `experimentId:userId`. A flag key would be an Epic 34 change and is not in this story.
   - **Control variant is measured, not shown.** A matched control learner receives `message: null`. Nothing records the exposure yet; the activity event wiring (Epic 32 `experimentId`/`variant`) is not part of this story.
   - **Rule is evaluated per request.** No background job and no push. The nudge is not cached, so each request re-reads opt-in and timezone.

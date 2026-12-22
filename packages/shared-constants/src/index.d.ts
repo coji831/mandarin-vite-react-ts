@@ -53,6 +53,11 @@ export declare const ROUTE_PATTERNS: {
   readonly speakingTarget: string;
   readonly goalRouterDecisions: string;
   readonly goalRouterPreview: string;
+  readonly examPrepMockStart: string;
+  readonly examPrepMockSubmit: string;
+  readonly examPrepAttempts: string;
+  readonly examPrepPredictions: string;
+  readonly examPrepSummaries: string;
   readonly studyHandwritingRate: string;
   readonly studyTypingVerify: string;
   readonly charactersByGlyph: (glyph: string) => string;
@@ -92,6 +97,7 @@ export declare const ROUTE_PATTERNS: {
   readonly assistantFeedback: string;
   readonly assistantGenerateContent: string;
   readonly assistantDailyPlan: string;
+  readonly assistantNudgePreference: string;
   readonly assistantTurns: string;
   readonly assistantTurnEvents: (turnId: string) => string;
 };

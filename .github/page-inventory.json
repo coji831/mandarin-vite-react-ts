@@ -370,6 +370,57 @@
       "status": "conforms"
     },
     {
+      "route": "/learn/exam-prep",
+      "component": "ExamPrepPage",
+      "archetype": "list",
+      "mode": "browse",
+      "chrome": {
+        "rail": "expanded",
+        "topbar": "standard"
+      },
+      "anatomy": {
+        "shell": "PageShell",
+        "measure": "list",
+        "gutter": "default",
+        "header": "PageHeader"
+      },
+      "status": "conforms"
+    },
+    {
+      "route": "/learn/exam-prep/mock",
+      "component": "ExamMockPage",
+      "archetype": "detail",
+      "mode": "focus",
+      "chrome": {
+        "rail": "collapsed",
+        "topbar": "recessed"
+      },
+      "anatomy": {
+        "shell": "PageShell",
+        "measure": "detail",
+        "gutter": "default",
+        "header": "PageHeader"
+      },
+      "status": "conforms"
+    },
+    {
+      "route": "/learn/exam-prep/results",
+      "component": "ExamResultsPage",
+      "archetype": "reports",
+      "mode": "browse",
+      "chrome": {
+        "rail": "expanded",
+        "topbar": "standard"
+      },
+      "anatomy": {
+        "shell": "PageShell",
+        "measure": "reports",
+        "gutter": "default",
+        "header": "PageHeader"
+      },
+      "status": "conforms"
+    },
+    {
       "route": "/learn/made-for-you",
       "component": "MadeForYouPage",
       "archetype": "detail",
