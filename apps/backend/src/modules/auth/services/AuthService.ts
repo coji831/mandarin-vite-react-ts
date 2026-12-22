@@ -85,7 +85,7 @@ export class AuthService {
     }
 
     // Generate tokens
-    const tokens = await this.generateTokens(user.id);
+    const tokens = await this.generateTokens(user.id, user.isAdmin);
 
     return { user: this.sanitizeUser(user), tokens };
   }
@@ -106,7 +106,7 @@ export class AuthService {
       throw new Error("Invalid credentials");
     }
 
-    const tokens = await this.generateTokens(user.id);
+    const tokens = await this.generateTokens(user.id, user.isAdmin);
     return { user: this.sanitizeUser(user), tokens };
   }
 
@@ -126,7 +126,10 @@ export class AuthService {
       }
 
       // Generate new tokens
-      const tokens = await this.generateTokens(payload.userId);
+      // Re-read the role on refresh so a revoked or soft-deleted admin does not keep the claim.
+      const user = await this.repository.findUserById(payload.userId);
+      const isAdmin = user?.isAdmin === true && !user.deletedAt;
+      const tokens = await this.generateTokens(payload.userId, isAdmin);
 
       // Delete old session (token rotation)
       await this.repository.deleteSession(session.id);
@@ -149,9 +152,10 @@ export class AuthService {
    * Generate JWT access and refresh tokens
    * @private
    * @param userId - User ID
+   * @param isAdmin - Admin role flag carried in the access token (default false)
    */
-  private async generateTokens(userId: string): Promise<TokenPair> {
-    const accessToken = this.jwtService.generateAccessToken(userId);
+  private async generateTokens(userId: string, isAdmin: boolean = false): Promise<TokenPair> {
+    const accessToken = this.jwtService.generateAccessToken(userId, isAdmin);
     const refreshToken = this.jwtService.generateRefreshToken(userId);
 
     // Store refresh token in database
@@ -174,6 +178,16 @@ export class AuthService {
   }
 
   /**
+   * Get the current user's profile for `GET /me`: the sanitized user plus the `isAdmin` role flag.
+   * Login and register bodies never carry `isAdmin`; only the authenticated profile read exposes it.
+   * @param userId - User ID from the verified access token
+   */
+  async getProfileWithRole(userId: string): Promise<(SanitizedUser & { isAdmin: boolean }) | null> {
+    const user = await this.repository.findUserById(userId);
+    return user ? { ...this.sanitizeUser(user), isAdmin: user.isAdmin } : null;
+  }
+
+  /**
    * Get raw user by ID (includes all Prisma fields)
    * @param userId - User ID
    */
@@ -182,12 +196,13 @@ export class AuthService {
   }
 
   /**
-   * Remove sensitive fields from user object (business logic)
+   * Remove sensitive fields from user object (business logic). The admin claim travels only in the
+   * access token, so `isAdmin` is stripped from the response body as well.
    * @private
    * @param user - User object from database
    */
   private sanitizeUser(user: User): SanitizedUser {
-    const { passwordHash: _pw, deletedAt: _da, ...sanitized } = user;
+    const { passwordHash: _pw, deletedAt: _da, isAdmin: _ia, ...sanitized } = user;
     return sanitized;
   }
 }

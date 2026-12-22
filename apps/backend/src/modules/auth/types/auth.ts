@@ -36,7 +36,7 @@ export interface SanitizedUser {
 import type { TokenPayload } from "../../../shared/infrastructure/security/JwtService.js";
 
 export interface IJwtService {
-  generateAccessToken(userId: string): string;
+  generateAccessToken(userId: string, isAdmin?: boolean): string;
   generateRefreshToken(userId: string): string;
   verifyRefreshToken(token: string): TokenPayload;
   getRefreshTokenExpiration(): Date;

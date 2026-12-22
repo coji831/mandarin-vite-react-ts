@@ -840,6 +840,9 @@ export * from "./api";
 // Epic 44 generated-content shapes (Story 44-02)
 export * from "./assistant-content";
 
+// Epic 47 KPI report contract (Story 47-9): GET /v1/admin/telemetry/kpis
+export * from "./telemetry-kpi";
+
 // ─── Assistant Explain contract (Epic 42 / Story 42-5, D10) ─────────────────
 
 /** Body of `POST /v1/assistant/explain`. */

@@ -21,3 +21,8 @@ export type {
   PathTransitionReadRow,
   TelemetryWindow,
 } from "./repositories/TelemetryReadRepository.js";
+export { buildKpiReport } from "./services/kpiReport.js";
+export type { KpiReportInput } from "./services/kpiReport.js";
+export { KpiReportService } from "./services/KpiReportService.js";
+export { CrPsMissingRowError } from "./services/crPsCompliance.js";
+export { TelemetryModule } from "./nest/telemetry.module.js";

@@ -302,7 +302,7 @@ export class AuthNestController {
   async getCurrentUser(@Req() req: Request): Promise<unknown> {
     const userId = req.userId as string;
 
-    const user = await this.authService.getUserById(userId).catch((error) => {
+    const user = await this.authService.getProfileWithRole(userId).catch((error) => {
       const err = error instanceof Error ? error : new Error(String(error));
       logger.error("Failed to load user profile", { error: err.message });
       throw new InternalServerErrorException({ code: "PROFILE_LOAD_FAILED" });

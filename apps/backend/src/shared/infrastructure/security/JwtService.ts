@@ -17,6 +17,11 @@ const { JsonWebTokenError } = jwt;
 /** Payload shape with userId guaranteed by our token generation. */
 export interface TokenPayload {
   userId: string;
+  /**
+   * Admin role flag (Epic 47 / Story 47-9 prerequisite). Absent on tokens minted before the claim
+   * existed; a missing claim is treated as non-admin by `AdminGuard`.
+   */
+  isAdmin?: boolean;
   /** Deployment env the token is bound to (Story 24-17 env isolation). */
   env?: string;
   timestamp?: number;
@@ -70,10 +75,11 @@ export class JwtService {
   /**
    * Generate JWT access token
    * @param userId - User ID
+   * @param isAdmin - Admin role flag carried in the claim (default false)
    * @returns Access token
    */
-  generateAccessToken(userId: string): string {
-    return jwt.sign({ userId, env: this.expectedEnv() }, this.JWT_SECRET, {
+  generateAccessToken(userId: string, isAdmin: boolean = false): string {
+    return jwt.sign({ userId, env: this.expectedEnv(), isAdmin }, this.JWT_SECRET, {
       expiresIn: this.ACCESS_TOKEN_EXPIRY as jwt.SignOptions["expiresIn"],
     });
   }

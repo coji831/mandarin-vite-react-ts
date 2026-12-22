@@ -19,6 +19,7 @@
 
 import { Module } from "@nestjs/common";
 import { SharedModule } from "../shared/shared.module.js";
+import { AdminGuard } from "./admin.guard.js";
 import { AuthGuard } from "./auth-guard.js";
 import { OptionalAuthGuard } from "./optional-auth.guard.js";
 import { RequireAuthGuard } from "./require-auth.guard.js";
@@ -26,7 +27,14 @@ import { RequireToneGateGuard } from "./require-tone-gate.guard.js";
 
 @Module({
   imports: [SharedModule],
-  providers: [AuthGuard, OptionalAuthGuard, RequireAuthGuard, RequireToneGateGuard],
-  exports: [SharedModule, AuthGuard, OptionalAuthGuard, RequireAuthGuard, RequireToneGateGuard],
+  providers: [AuthGuard, OptionalAuthGuard, RequireAuthGuard, RequireToneGateGuard, AdminGuard],
+  exports: [
+    SharedModule,
+    AuthGuard,
+    OptionalAuthGuard,
+    RequireAuthGuard,
+    RequireToneGateGuard,
+    AdminGuard,
+  ],
 })
 export class GuardsModule {}
