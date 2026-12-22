@@ -5,19 +5,20 @@
  *   then asserts that guest rows never leave a read (AC3), that the window is half-open, that the
  *   type filter and the learner filter apply, and that the withdrawn names are rejected.
  *
- *   Database selection: reads `TEST_DATABASE_URL` only, never `DATABASE_URL`, and builds its own
- *   Prisma client. Skipped when `TEST_DATABASE_URL` is unset or does not answer a probe. Every row
- *   it writes uses a generated id and is deleted in `afterAll`.
+ *   Database selection: reads `DATABASE_URL` through `getDatabaseUrl()`, and builds its own Prisma
+ *   client. Throws when `DATABASE_URL` is unset; skipped when the database does not answer a probe.
+ *   Every row it writes uses a generated id and is deleted in `afterAll`.
  */
 import { randomUUID } from "node:crypto";
 import prismaPkg from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { describe, it, expect, afterAll, beforeAll } from "vitest";
 import { TelemetryReadRepository } from "../../src/modules/telemetry/repositories/TelemetryReadRepository.js";
+import { getDatabaseUrl } from "./helpers/db.js";
 
 const { PrismaClient } = prismaPkg;
 
-const testDatabaseUrl = process.env.TEST_DATABASE_URL;
+const testDatabaseUrl = getDatabaseUrl();
 
 function createTestPrisma(connectionString: string) {
   // Same adapter convention as src/shared/infrastructure/database/client.ts.

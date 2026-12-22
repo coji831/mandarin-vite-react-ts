@@ -39,8 +39,8 @@
  *
  * DB-backed (real Prisma against the test database — never real external
  * services): registers real users, then deletes them (+ cascade sessions) in
- * `afterAll`. A missing `DATABASE_URL` / unreachable DB skips the whole suite
- * (the `checkDatabase` pattern).
+ * `afterAll`. A missing `DATABASE_URL` fails the suite fast (`checkDatabase()` calls
+ * `getDatabaseUrl()`, which throws); an unreachable DB skips it (`describe.skipIf`).
  *
  * Placed under `tests/integration/` → runs via `npm run test:integration`.
  */

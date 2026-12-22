@@ -26,10 +26,14 @@ const log = createLogger("Config");
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 // Load .env.local in development only. Production env vars are injected by Railway.
-if (process.env.NODE_ENV !== "production") {
+// Under Vitest, `tests/setup.ts` alone decides whether the file loads (integration runs only).
+// `quiet: true` stops dotenv's "injected env" banner, which it prints to stdout.
+// The load line is debug-level: the logger writes info to stdout, and scripts such
+// as scripts/verify/query.ts must keep stdout to their own output.
+if (process.env.NODE_ENV !== "production" && !process.env.VITEST) {
   const envFile = path.resolve(__dirname, "..", "..", "..", "..", "..", ".env.local");
-  dotenv.config({ path: envFile });
-  log.info("Loaded .env.local", { path: envFile });
+  dotenv.config({ path: envFile, quiet: true });
+  log.debug("Loaded .env.local", { path: envFile });
 }
 
 // ── Helpers ────────────────────────────────────────────────────────────────

@@ -1,13 +1,13 @@
 ---
 purpose: Single source of truth for all environment variables used by the system
 status: active
-last-verified: 2026-12-18
+last-verified: 2026-12-22
 type: guide
 ---
 
 # Environment Setup Guide
 
-**Last Updated:** December 18, 2026  
+**Last Updated:** December 22, 2026  
 **Purpose:** Single source of truth for all environment variables used by the system  
 **Audience:** Developers setting up local development or configuring a new deployment
 
@@ -30,33 +30,33 @@ mandarin-vite-react-ts/
 
 ## Environment Variable Catalog
 
-| Variable                          | Required                                           | Source (file)                 | Validated at startup? | Since   |
-| --------------------------------- | -------------------------------------------------- | ----------------------------- | --------------------- | ------- |
-| `DATABASE_URL`                    | ✅ **Mandatory**                                   | `shared/config/index.js`      | ✅ `validateConfig()` | Epic 13 |
-| `JWT_SECRET`                      | ✅ **Mandatory**                                   | `shared/config/index.js`      | ✅ `validateConfig()` | Epic 13 |
-| `JWT_REFRESH_SECRET`              | ✅ **Mandatory**                                   | `shared/config/index.js`      | ✅ `validateConfig()` | Epic 13 |
-| `GCS_BUCKET_NAME`                 | ✅ **Mandatory**                                   | `shared/config/index.js`      | ✅ `validateConfig()` | Epic 13 |
-| `GOOGLE_TTS_CREDENTIALS_RAW`      | ✅ **Mandatory**                                   | `external/GoogleTTSClient.js` | ✅ `validateConfig()` | Epic 13 |
-| `GEMINI_API_CREDENTIALS_RAW`      | ✅ **Mandatory**                                   | `external/GeminiClient.js`    | ✅ `validateConfig()` | Epic 13 |
-| `GCS_CREDENTIALS_RAW`             | ✅ **Mandatory**                                   | `shared/config/index.js`      | ✅ `validateConfig()` | Epic 13 |
-| `REDIS_URL`                       | 🟡 Optional (cache auto-enabled when set)          | `shared/config/index.js`      | ❌                    | Epic 13 |
-| `FRONTEND_URL`                    | 🟡 Optional (default: `localhost:5173`)            | `shared/config/index.js`      | ❌                    | Epic 13 |
-| `PORT`                            | 🟡 Optional (default: `3001`)                      | `shared/config/index.js`      | ❌                    | —       |
-| `NODE_ENV`                        | 🟡 Optional (default: `development`)               | `shared/config/index.js`      | ❌                    | —       |
-| `VITE_API_URL`                    | ✅ **Mandatory (frontend)**                        | Frontend services             | ❌                    | —       |
-| `LOG_LEVEL`                       | 🟡 Optional (default: `info`)                      | Logger (`process.env`)        | ❌                    | Epic 33 |
-| `ACCESS_LOG_ENABLED`              | 🟡 Optional (default: `true`)                      | `shared/config/index.ts`      | ❌                    | Epic 33 |
-| `GEMINI_CHECK_INTERVAL_MS`        | 🟡 Optional (default: `900000`, clamp ≥ `60000`)   | `shared/config/index.ts`      | ❌                    | Epic 33 |
-| `HEALTH_PROBE_EXTERNAL`           | 🟡 Optional (default: `true`)                      | `shared/config/index.ts`      | ❌                    | Epic 33 |
-| `METRICS_TOKEN`                   | 🟡 Optional (no default — unset → `/metrics` 404)  | `shared/config/index.ts`      | ❌                    | Epic 33 |
-| `GEMINI_QUALITY_MODEL`            | 🟡 Optional (default: `models/gemini-3.1-pro`)     | `shared/config/index.ts`      | ❌                    | Epic 34 |
-| `AI_COST_ALERT_INTERVAL_MS`       | 🟡 Optional (default: `300000`, clamp ≥ `60000`)   | `shared/config/index.ts`      | ❌                    | Epic 34 |
-| `AI_CALL_RETENTION_INTERVAL_MS`   | 🟡 Optional (default: `86400000`, clamp ≥ `60000`) | `shared/config/index.ts`      | ❌                    | Epic 34 |
-| `ALERT_EVAL_INTERVAL_MS`          | 🟡 Optional (default: `60000`)                     | `shared/config/index.ts`      | ❌                    | Epic 33 |
-| `ALERT_ERROR_RATE_THRESHOLD`      | 🟡 Optional (default: `0.05`)                      | `shared/config/index.ts`      | ❌                    | Epic 33 |
-| `ALERT_ERROR_RATE_WINDOW_SECONDS` | 🟡 Optional (default: `300`)                       | `shared/config/index.ts`      | ❌                    | Epic 33 |
-| `ALERT_ERROR_RATE_MIN_REQUESTS`   | 🟡 Optional (default: `20`)                        | `shared/config/index.ts`      | ❌                    | Epic 33 |
-| `ALERT_CONFIRMATIONS`             | 🟡 Optional (default: `2`)                         | `shared/config/index.ts`      | ❌                    | Epic 33 |
+| Variable                          | Required                                                                                                                                                       | Source (file)                 | Validated at startup? | Since   |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- | --------------------- | ------- |
+| `DATABASE_URL`                    | ✅ **Mandatory** (app, Prisma, `npm run test:integration` in `apps/backend`; a missing value fails the integration run fast with an error naming `.env.local`) | `shared/config/index.js`      | ✅ `validateConfig()` | Epic 13 |
+| `JWT_SECRET`                      | ✅ **Mandatory**                                                                                                                                               | `shared/config/index.js`      | ✅ `validateConfig()` | Epic 13 |
+| `JWT_REFRESH_SECRET`              | ✅ **Mandatory**                                                                                                                                               | `shared/config/index.js`      | ✅ `validateConfig()` | Epic 13 |
+| `GCS_BUCKET_NAME`                 | ✅ **Mandatory**                                                                                                                                               | `shared/config/index.js`      | ✅ `validateConfig()` | Epic 13 |
+| `GOOGLE_TTS_CREDENTIALS_RAW`      | ✅ **Mandatory**                                                                                                                                               | `external/GoogleTTSClient.js` | ✅ `validateConfig()` | Epic 13 |
+| `GEMINI_API_CREDENTIALS_RAW`      | ✅ **Mandatory**                                                                                                                                               | `external/GeminiClient.js`    | ✅ `validateConfig()` | Epic 13 |
+| `GCS_CREDENTIALS_RAW`             | ✅ **Mandatory**                                                                                                                                               | `shared/config/index.js`      | ✅ `validateConfig()` | Epic 13 |
+| `REDIS_URL`                       | 🟡 Optional (cache auto-enabled when set)                                                                                                                      | `shared/config/index.js`      | ❌                    | Epic 13 |
+| `FRONTEND_URL`                    | 🟡 Optional (default: `localhost:5173`)                                                                                                                        | `shared/config/index.js`      | ❌                    | Epic 13 |
+| `PORT`                            | 🟡 Optional (default: `3001`)                                                                                                                                  | `shared/config/index.js`      | ❌                    | —       |
+| `NODE_ENV`                        | 🟡 Optional (default: `development`)                                                                                                                           | `shared/config/index.js`      | ❌                    | —       |
+| `VITE_API_URL`                    | ✅ **Mandatory (frontend)**                                                                                                                                    | Frontend services             | ❌                    | —       |
+| `LOG_LEVEL`                       | 🟡 Optional (default: `info`)                                                                                                                                  | Logger (`process.env`)        | ❌                    | Epic 33 |
+| `ACCESS_LOG_ENABLED`              | 🟡 Optional (default: `true`)                                                                                                                                  | `shared/config/index.ts`      | ❌                    | Epic 33 |
+| `GEMINI_CHECK_INTERVAL_MS`        | 🟡 Optional (default: `900000`, clamp ≥ `60000`)                                                                                                               | `shared/config/index.ts`      | ❌                    | Epic 33 |
+| `HEALTH_PROBE_EXTERNAL`           | 🟡 Optional (default: `true`)                                                                                                                                  | `shared/config/index.ts`      | ❌                    | Epic 33 |
+| `METRICS_TOKEN`                   | 🟡 Optional (no default — unset → `/metrics` 404)                                                                                                              | `shared/config/index.ts`      | ❌                    | Epic 33 |
+| `GEMINI_QUALITY_MODEL`            | 🟡 Optional (default: `models/gemini-3.1-pro`)                                                                                                                 | `shared/config/index.ts`      | ❌                    | Epic 34 |
+| `AI_COST_ALERT_INTERVAL_MS`       | 🟡 Optional (default: `300000`, clamp ≥ `60000`)                                                                                                               | `shared/config/index.ts`      | ❌                    | Epic 34 |
+| `AI_CALL_RETENTION_INTERVAL_MS`   | 🟡 Optional (default: `86400000`, clamp ≥ `60000`)                                                                                                             | `shared/config/index.ts`      | ❌                    | Epic 34 |
+| `ALERT_EVAL_INTERVAL_MS`          | 🟡 Optional (default: `60000`)                                                                                                                                 | `shared/config/index.ts`      | ❌                    | Epic 33 |
+| `ALERT_ERROR_RATE_THRESHOLD`      | 🟡 Optional (default: `0.05`)                                                                                                                                  | `shared/config/index.ts`      | ❌                    | Epic 33 |
+| `ALERT_ERROR_RATE_WINDOW_SECONDS` | 🟡 Optional (default: `300`)                                                                                                                                   | `shared/config/index.ts`      | ❌                    | Epic 33 |
+| `ALERT_ERROR_RATE_MIN_REQUESTS`   | 🟡 Optional (default: `20`)                                                                                                                                    | `shared/config/index.ts`      | ❌                    | Epic 33 |
+| `ALERT_CONFIRMATIONS`             | 🟡 Optional (default: `2`)                                                                                                                                     | `shared/config/index.ts`      | ❌                    | Epic 33 |
 
 > `CACHE_ENABLED` has been **deprecated** — cache is now enabled automatically when `REDIS_URL` is present. Remove it from your env config.
 
@@ -243,18 +243,14 @@ export const config = {
 
 ## Test Configuration
 
-Load root `.env.local` in test setup:
+The backend test setup is `apps/backend/tests/setup.ts`. It loads the monorepo-root `.env.local` explicitly:
 
 ```typescript
-// setupTests.ts
-import dotenv from "dotenv";
-import path from "path";
-
-// Share .env.local with tests
-dotenv.config({ path: path.resolve(__dirname, "../.env.local") });
-
-// Override test-specific values if needed
-process.env.NODE_ENV = "test";
+// apps/backend/tests/setup.ts
+dotenv.config({
+  path: fileURLToPath(new URL("../../../.env.local", import.meta.url)),
+  quiet: true,
+});
 ```
 
 ## Frontend Variables
@@ -304,7 +300,7 @@ GOOGLE_API_KEY=your-google-api-key-here
 
 **Tests using different config:**
 
-1. Confirm setupTests.ts loads root `.env.local`
+1. Confirm `apps/backend/tests/setup.ts` loads root `.env.local`
 2. Check test runner working directory
 3. Verify no `.env.test` overriding values
 

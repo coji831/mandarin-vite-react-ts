@@ -25,8 +25,31 @@ export interface DbStatus {
   error?: string;
 }
 
-/** Probe the DB with `SELECT 1`. Returns a status instead of throwing. */
+/**
+ * Return the integration database URL from `DATABASE_URL`.
+ *
+ * Throws when the variable is unset or empty. The throw happens only when a suite calls this, so
+ * unit runs are unaffected. The variable is read from `.env.local` at the monorepo root, which
+ * `tests/setup.ts` loads before any integration suite runs.
+ */
+export function getDatabaseUrl(): string {
+  const url = process.env.DATABASE_URL;
+  if (!url) {
+    throw new Error(
+      "Failed to load integration database URL: DATABASE_URL is not set. " +
+        "Define DATABASE_URL in .env.local at the monorepo root, then run " +
+        "`npm run test:integration` in apps/backend.",
+    );
+  }
+  return url;
+}
+
+/**
+ * Probe the DB with `SELECT 1`. Returns a status instead of throwing on an unreachable database.
+ * A missing `DATABASE_URL` is not a skip: `getDatabaseUrl()` throws before the probe runs.
+ */
 export async function checkDatabase(): Promise<DbStatus> {
+  getDatabaseUrl();
   try {
     await prisma.$queryRaw`SELECT 1`;
     return { available: true };

@@ -1,14 +1,14 @@
 ---
 purpose: Comprehensive PostgreSQL and Prisma setup for local development and production
 status: active
-last-verified: 2026-06-03
+last-verified: 2026-12-22
 type: guide
 audience: backend
 ---
 
 # Database Setup Guide
 
-**Last Updated:** June 3, 2026  
+**Last Updated:** December 22, 2026  
 **Purpose:** Comprehensive PostgreSQL and Prisma setup for local development and production  
 **Audience:** Backend developers and DevOps engineers setting up the database layer
 
@@ -271,6 +271,8 @@ npx prisma migrate reset
 # 3. Run all migrations
 # 4. Run seed script (if exists)
 ```
+
+`npx prisma migrate reset` drops the database that `DATABASE_URL` points to. The integration suites use the same `DATABASE_URL` today, so do not run reset against a shared branch. A separate test database is planned.
 
 ### View Database
 

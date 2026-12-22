@@ -38,8 +38,8 @@
  *
  * DB-backed (real Prisma against the test database — registers two real users
  * and rates a tone item; rows are cleaned up in `afterAll`). A missing
- * `DATABASE_URL` / unreachable DB skips the whole suite (the `checkDatabase`
- * pattern).
+ * `DATABASE_URL` fails the suite fast (`checkDatabase()` calls `getDatabaseUrl()`, which
+ * throws); an unreachable DB skips it (`describe.skipIf`).
  *
  * Run via: cd apps/backend && npm run test:integration
  */

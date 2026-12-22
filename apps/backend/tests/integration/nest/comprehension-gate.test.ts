@@ -15,7 +15,8 @@
  *      and `GET /api/v1/progression/gates` reports `phase3To4Gate.passed: true`.
  *
  * DB-backed; all rows created by the test are removed in `afterAll`. A missing
- * `DATABASE_URL` / unreachable DB skips the whole suite (`checkDatabase`).
+ * `DATABASE_URL` fails the suite fast (`checkDatabase()` calls `getDatabaseUrl()`, which
+ * throws); an unreachable DB skips it (`describe.skipIf`).
  */
 import "reflect-metadata";
 import type { Server } from "node:http";

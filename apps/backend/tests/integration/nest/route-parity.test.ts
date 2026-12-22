@@ -35,7 +35,8 @@
  * `vitest.integration.config.ts` (real DB, `fileParallelism: false`, 30s
  * timeout) and is EXCLUDED from the default `test:full` / Tier-1 `npm test`
  * (the base vitest config excludes `tests/integration/**`). A missing
- * `DATABASE_URL` / unreachable DB skips the whole suite with a message.
+ * `DATABASE_URL` fails the suite fast (`checkDatabase()` calls `getDatabaseUrl()`, which
+ * throws); an unreachable DB skips it (`describe.skipIf`).
  *
  * Run via: cd apps/backend && npm run test:integration
  */
