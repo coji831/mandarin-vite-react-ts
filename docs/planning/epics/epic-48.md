@@ -1,7 +1,7 @@
 ---
 purpose: "Release readiness — minimal RBAC, end-to-end verification across every CR/PS path, feature flags, gated rollout and rollback. Carries MVP-14, 16, 17 and VER-01..04."
 status: ratified
-last-verified: 2026-12-16
+last-verified: 2026-12-22
 type: planning
 epic-status: planned
 dependencies: [31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47]
@@ -22,12 +22,19 @@ surfaces are behind flags, and a bad cohort can be rolled back without a deploy.
   the dataset / HSK-mapping / flag routes; **deny-by-default**; an admin **cannot read decrypted PII**
   (`encrypted_pii_profile`); every admin write (curriculum edit, carryover-weight change, flag
   toggle) appends an **audit-log** row — who / when / what (F-05, recorded 2026-12-16).
+- **Role model (reconciled 2026-12-22):** `User.isAdmin` (Boolean, default false; migration
+  `20261222140000_add_user_is_admin`) is the interim admin flag. Epic 48 adds `User.role` (`ADMIN` |
+  `LEARNER`) as the source of truth; role `ADMIN` maps to `isAdmin` true. `isAdmin` stays as a derived
+  interim flag until 48 lands. 48's first migration backfills `role` from `isAdmin`; the flag is removed
+  only after the route guards read `role`. No code change.
 - **End-to-end suite** across the whole chain: router → tone gate → both loops → writing → reader →
   pivot → bridge, covering the CR and PS criteria and the four skill dimensions; plus the
   guarded-route matrix test (every admin route rejects a Learner token — F-05).
 - **Feature flags** for the pivot, the bridge, the writing surface and the guardrail nudges —
   **evaluated at the API/router** (enforcement is server-side; a client flag is not enforcement), and
-  **telemetry is non-blocking** (async, never fails or slows a request) — ADR-06, F-15, recorded
+  **telemetry is non-blocking** (async, never fails or slows a request), except `review_rating`, which is
+  written inside the SRS transaction through `ActivityService.recordWithin(tx)` (epic 32
+  `## Decision 2026-12-22: review_rating write path`, amended 2026-12-22) — ADR-06, F-15, recorded
   2026-12-16. The server-side flag store is Epic 34's (`epic-34.md:14`; OI-6
   `open-items-oi-1-10.md:59`) — clause 4, recorded 2026-12-16: one owner per contract; 48 owns the
   release flag keys, the cohort/override and the API/router evaluation, never a second store.
@@ -77,7 +84,8 @@ environment tier; 60 fps stroke validation (post-v1).
    `User.encrypted_pii_profile` is separate from the pseudonymous `User.id` (premise corrected
    2026-12-16, clause 3: the column is not in the tree and Epic 27 is closed, so 48 lands it).
 9. **ADR-06 clauses (F-15):** a test proves flags are evaluated at the API/router (a client-side flag
-   change does not unlock a surface) and that telemetry writes are non-blocking (a slow or failing
+   change does not unlock a surface) and that telemetry writes are non-blocking (except `review_rating`,
+   where a failing write rolls the review back, `apps/backend/src/modules/review/services/__tests__/ReviewService.test.ts:615`; a slow or failing
    telemetry sink does not fail or slow the request).
 
 **UI scope:** `UI: none new — the ErrorBoundary and consent banner come from 33.` _(Premise correction 2026-12-15: "39" was old-numbering residue — old 39 → new 33 (Observability & Production Hardening), which owns the ErrorBoundary and consent banner; see [Old to new](../epics-25-49.md#old-to-new).)_
@@ -85,6 +93,17 @@ environment tier; 60 fps stroke validation (post-v1).
 **Dependencies:** needs 31-47 complete — **32 and 33 included** (closure clause 1's sole declared exception: the release gate assembles 31–47). **Blocks:** launch — **the only declared release gate** in epics 27-49. _(Updated 2026-12-16: wording aligned to clause 1 — "assembles 31–47 (32/33 included)"; 31 named — it took the moved 29-3/29-5/29-6.)_
 
 **Close criteria:** E2E evidence, the rollback drill record, the **rollback runbook committed** in the repo (F-13), the RBAC matrix, the UAT record, the VER-02 / VER-03 records, the staging PII assertion, the goal-router `docs/design.md` + design-gate browser capture (Incoming from Epic 30), and Tier 1 + Tier 2 green on both apps.
+
+## Decisions
+
+- **Owner acknowledgement, 2026-12-22 (review_rating write path).** The owner delegated the epic 32 / epic 47
+  conflict (AC1 non-blocking versus the in-transaction `review_rating` write) to the architect and accepted
+  the recommendation: `review_rating` stays inside the SRS transaction through `ActivityService.recordWithin(tx)`.
+  The exception is written into the flags bullet and AC9 above. Source: `docs/epics/epic-47/README.md`
+  `## Owner decisions (recorded)`; decision text in epic 32 `## Decision 2026-12-22: review_rating write path`.
+- **Owner acknowledgement, 2026-12-22 (role model).** The owner accepted the reconciled role model in the
+  Minimal RBAC bullet (`User.isAdmin` is the interim flag; `User.role` lands in this epic, role `ADMIN` maps
+  to `isAdmin` true). Source: `docs/epics/epic-47/README.md` carry-forward (f).
 
 ## Incoming from Epic 30 (recorded 2026-12-16)
 

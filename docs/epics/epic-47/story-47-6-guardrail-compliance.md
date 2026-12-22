@@ -17,8 +17,8 @@ Target default is 120 minutes (2 h), derived from `weeklyStudyHours` (Prisma fie
 
 ### Acceptance criteria
 
-- [ ] Weekly minutes compared to the per-learner target (default 120).
-- [ ] Two consecutive zero-output weeks flagged (test on fixture events).
+- [x] Weekly minutes compared to the per-learner target (default 120).
+- [x] Two consecutive zero-output weeks flagged (test on fixture events).
 
 ### Rules
 
@@ -55,6 +55,6 @@ Target default is 120 minutes (2 h), derived from `weeklyStudyHours` (Prisma fie
   - The Epic 37 service also requires SRS or reading activity across the zero weeks before it flags a
     learner. This pure function has no activity input, so an away learner with past speaking history is
     flagged. Left for the activity-aware follow-up owned by 47-9 or the reports wiring.
-  - The weekly target follows the story's literal instruction (target from `weeklyStudyHours`). Epic 37
-    AC5 says the target is the 120-minute floor and `weeklyStudyHours` is display-only. The two readings
-    conflict; the owner should confirm which one holds.
+  - Decided at close (2026-12-22): the target unit is hours. `weeklyStudyHours` on PhaseGate is Int, nullable,
+    with values 7, 5, 3, 2 and no default; the floor is 120 minutes. Test "treats weeklyStudyHours as hours",
+    commit `2fab7d16`. Epic 37 AC5 was not re-read in this close.

@@ -67,3 +67,17 @@ Rows: CR-01 shared Pinyin/tone lock-in; CR-02 recognition vs handwriting split; 
   - CR-05's "Month 4" clause is not modelled separately: the pivot check uses the spoken-word threshold
     only. The research text gives "Month 4 (or 200-300 spoken words)" as an alternative trigger.
   - The rows are not yet read by the KPI endpoint or the reports page (47-9, 47-10).
+
+### Close record for the five rows (2026-12-22)
+
+The research Stage 2 Curriculum Specification and Path-Switcher spec are not in this repository (no `_archive/`
+folder; no matching file under `docs/`). Their text was therefore not re-read in this close, and no row is
+recorded as "matches the implementation" on that basis. Each verdict below rests on the limitations recorded above.
+
+| Row   | Verdict                                  | Basis                                                                                              |
+| ----- | ---------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| CR-02 | named limitation, implementation differs | Two-clause row takes the lower ratio (recognition entry; handwriting subset), a mapping choice.    |
+| CR-03 | named limitation, implementation differs | "Next tier unlocks" is not implemented. The nudge never locks a tier (epic 37 AC5 and F-10).       |
+| CR-04 | named limitation, implementation differs | No month filter; the caller supplies months 1 to 3 queues.                                         |
+| CR-05 | named limitation, implementation differs | Two-clause row; the "Month 4" alternative trigger is not modelled, only the spoken-word threshold. |
+| PS-06 | named limitation, implementation differs | Checks the example items only; the Tier 4 ordering clause is not checked.                          |

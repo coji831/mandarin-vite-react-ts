@@ -17,9 +17,9 @@ Five named members are present: `account_registered`, `speaking_session_logged`,
 
 ### Acceptance criteria
 
-- [ ] Test asserts no feature writes an event type outside `ACTIVITY_EVENT_TYPES` (`packages/shared-types/src/index.ts`).
-- [ ] Test asserts the five named members are present.
-- [ ] Test asserts the two withdrawn names appear in no metric query.
+- [x] Test asserts no feature writes an event type outside `ACTIVITY_EVENT_TYPES` (`packages/shared-types/src/index.ts`).
+- [x] Test asserts the five named members are present.
+- [x] Test asserts the two withdrawn names appear in no metric query.
 
 ### Rules
 

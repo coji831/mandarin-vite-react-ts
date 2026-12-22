@@ -17,9 +17,9 @@ Week 2 is days 8 to 14 after `account_registered`. Active in week 2 means any `A
 
 ### Acceptance criteria
 
-- [ ] Pure function computes the share of registered learners active on days 8 to 14 (unit test with pinned time).
-- [ ] Zero denominator returns value 0 with `insufficient: true` (unit test).
-- [ ] Definition text is the same one recorded in the verification artifact (47-11).
+- [x] Pure function computes the share of registered learners active on days 8 to 14 (unit test with pinned time).
+- [x] Zero denominator returns value 0 with `insufficient: true` (unit test).
+- [x] Definition text is the same one recorded in the verification artifact (47-11).
 
 ### Rules
 

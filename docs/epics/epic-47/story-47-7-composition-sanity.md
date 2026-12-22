@@ -17,8 +17,8 @@ Composer: `apps/backend/src/modules/study/services/StudyQueueComposer.ts` (class
 
 ### Acceptance criteria
 
-- [ ] Served mix computed over fixture composed queues.
-- [ ] Served mix compared against intended bands; out-of-band mixes are reported.
+- [x] Served mix computed over fixture composed queues.
+- [x] Served mix compared against intended bands; out-of-band mixes are reported.
 
 ### Rules
 
