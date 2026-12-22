@@ -101,7 +101,7 @@ describe("WordPopover", () => {
     renderPopover();
     await screen.findByText("hǎo");
 
-    expect(mocks.recordWordReveal).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(mocks.recordWordReveal).toHaveBeenCalledTimes(1));
     expect(mocks.recordWordReveal).toHaveBeenCalledWith("w_hao");
   });
 
