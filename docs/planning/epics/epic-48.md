@@ -104,6 +104,47 @@ environment tier; 60 fps stroke validation (post-v1).
 - **Owner acknowledgement, 2026-12-22 (role model).** The owner accepted the reconciled role model in the
   Minimal RBAC bullet (`User.isAdmin` is the interim flag; `User.role` lands in this epic, role `ADMIN` maps
   to `isAdmin` true). Source: `docs/epics/epic-47/README.md` carry-forward (f).
+- **Owner acceptance, 2026-12-22 (take over open items from the epic 47 close).** The owner accepted the
+  epic 47 open items below as epic 48 scope. Source: `docs/epics/epic-47/README.md` `### Open items found at
+close` and its owner-move record. Epic 40 is not reopened by this entry.
+  - (a) **Pivot learner-state read adapter** (47 item A). Moved to 48; epic 40 is not reopened for it. The
+    adapter needs a story: **story to be planned in 48** (no story id is assigned here).
+  - (b) **Whole-log KPI read volume gate** (47 item B). Owner-confirmed threshold: p95 <= 1 s at 10^6 rows.
+    The gate runs before the 10% step. The index stays with epic 32.
+  - (c) **ADR-06 source missing** (47 item D). Epic 48 is the fallback home. The ADR-06 clause text is recorded
+    in the repo (`docs/epics/epic-47/README.md`, carry-forward (q)) so AC9 does not depend on the missing
+    research pack. 48 AC9 verifies those clauses.
+  - (d) **Telemetry feature design doc** (47 item I). Epic 48 is the receiver, through its close criteria.
+  - (e) **47 items E and F** (repo-wide `states[]` and 401 wording; backend and `docs/design.md` module count),
+    as assigned to 48 by the owner. Item G (epic 40 status reconciliation) is **not** moved; the owner
+    decision on it is closed by owner answer 1A (2026-12-22): roadmap row 40 set to completed to match its file.
+  - (f) **Gaps from completed-with-gaps epics 45 and 47** that the "31-47 complete" rule depends on, as named
+    in those epics' close records (`docs/epics/epic-45/README.md` named gaps; `docs/epics/epic-47/README.md`
+    carry-forwards and open items). Carried into 48 so the release gate sees them.
+  - Scope note: the items above are explicit scope items for 48. The ACs 1-9 are unchanged and not renumbered.
+    Decided by owner answer 3A below: completed-with-gaps counts as complete under the "31-47 complete" rule.
+
+  - **Owner answers, 2026-12-22 (1A to 7A).** Acknowledgement recorded first in `docs/epics/epic-47/README.md` `## Owner decisions (recorded)`; applied here.
+    - **1A, epic 40 and item G.** Roadmap row 40 set to completed to match `epic-status: completed` in `epic-40.md`. Item G of epic 47 is closed. No epic is reopened. The pivot learner-state read adapter stays with epic 48 (item (a) above).
+    - **2A, epic 45 named gaps.** Epic 48 takes over the 12 named gaps in `docs/epics/epic-45/README.md` `## Named gaps`, with the status recorded there, by owner answer 2A on 2026-12-22. Epic 45 is not edited. The source section names no owner per gap; the owner is "not named in epic 45" except item 7 (pivot owner).
+
+      1. UI wiring, guest path (`useReview.ts`). Status: closed (`87a0ba13`, `d6b0eba4`). Owner: not named in epic 45.
+      2. Story 45-05 AC5, Linux binding load. Status: open (`binding-linux` job added, not yet observed on a runner; story stays `in-progress`). Owner: not named in epic 45.
+      3. Migrations applied to the dev database, 2026-12-21. Status: closed. Owner: not named in epic 45.
+      4. Real-DB rollback test (`review-rating-rollback.test.ts`). Status: open (written; reads `DATABASE_URL` through the shared helper `getDatabaseUrl()` and fails fast when it is missing; not run against a database). Owner: not named in epic 45.
+      5. Fitting batch driver and scheduling. Status: closed in part (driver `8f9de979`; scheduling by decision, 2026-12-21); open for a database run. Owner: not named in epic 45.
+      6. Node runtime (Node 24). Status: open (verified only through CI; no CI run observed). Owner: not named in epic 45.
+      7. Pivot-owner decision (`audio_spoken` predicate reads FSRS stability). Status: closed (2026-12-21). Owner: pivot owner (role named in the item, no name recorded).
+      8. Name of `get_retrievability`. Status: closed by decision (2026-12-21). Owner: not named in epic 45.
+      9. CI parity run not observed (gate 22 wired; browser leg not run). Status: open. Owner: not named in epic 45.
+      10. Design-audit count drift (KF-006). Status: closed (re-measured 2026-12-21). Owner: not named in epic 45.
+      11. Three type errors in `scripts/enrich`. Status: closed (`372e10de`). Owner: not named in epic 45.
+      12. `intervalDays` semantics. Status: decided (2026-12-21). Owner: not named in epic 45.
+
+  - **3A, "31-47 complete" rule.** "31-47 complete" counts `completed-with-gaps` as complete; the gaps of epics 45 and 47 move into epic 48 (owner answer 3A, 2026-12-22).
+  - **ADR-06 clause, recorded in repo** (owner answer 4A, 2026-12-22): "review_rating is written inside the SRS write transaction via ActivityService.recordWithin(tx); a failing write rolls the review back. All other telemetry is non-blocking (fire-and-forget); flags are evaluated at the API/router." Evidence: `docs/planning/epics/epic-32.md` `## Decision 2026-12-22: review_rating write path`; `apps/backend/src/modules/review/services/__tests__/ReviewService.test.ts:615` (failing `recordWithin` mock). Carry-forward (q) in `docs/epics/epic-47/README.md` is closed by this answer.
+  - **Epic 41 gate (owner answer 6A, 2026-12-22).** Epic 41 must close before epic 48 starts (owner answer 6A, 2026-12-22). Epic 41 status is unchanged in this record.
+  - **Pivot adapter story timing (owner answer 7A, 2026-12-22).** The pivot learner-state adapter story is planned as part of epic 48's planning, not before (owner answer 7A, 2026-12-22).
 
 ## Incoming from Epic 30 (recorded 2026-12-16)
 
