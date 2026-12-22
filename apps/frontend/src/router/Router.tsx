@@ -21,7 +21,9 @@ import {
   register_page,
   profile_page,
   settings_page,
+  admin_telemetry_kpis,
 } from "shared/constants";
+import { AdminRoute, ProtectedRoute } from "features/auth";
 import { LearnRoutes } from "./LearnRoutes";
 import { AppLayout } from "../shared/layouts/AppLayout";
 import { DashboardPage } from "../pages/dashboard/DashboardPage";
@@ -33,6 +35,7 @@ import { RegisterPage } from "../pages/RegisterPage";
 import { ProfilePage } from "../pages/ProfilePage";
 import { SettingsPage } from "../pages/SettingsPage";
 import { NotFoundPage } from "../pages/NotFoundPage";
+import { TelemetryReportsPage } from "../pages/admin/telemetry/TelemetryReportsPage";
 
 function MainRoutes() {
   return (
@@ -48,6 +51,17 @@ function MainRoutes() {
         <Route path={settings_page} element={<SettingsPage />} />
         <Route path={login_page} element={<LoginPage />} />
         <Route path={register_page} element={<RegisterPage />} />
+        {/* Epic 47 Story 47-10: admin KPI reports. Signed-in admins only (AdminRoute redirects others); the API AdminGuard enforces. */}
+        <Route
+          path={admin_telemetry_kpis}
+          element={
+            <ProtectedRoute>
+              <AdminRoute>
+                <TelemetryReportsPage />
+              </AdminRoute>
+            </ProtectedRoute>
+          }
+        />
         {/* One catch-all, INSIDE AppLayout so the chrome stays (rework-proposal
             §10: never render a blank frame). No per-feature 404 fallbacks. */}
         <Route path="*" element={<NotFoundPage />} />

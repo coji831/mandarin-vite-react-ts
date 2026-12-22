@@ -421,6 +421,23 @@
       "status": "conforms"
     },
     {
+      "route": "/admin/telemetry",
+      "component": "TelemetryReportsPage",
+      "archetype": "reports",
+      "mode": "browse",
+      "chrome": {
+        "rail": "expanded",
+        "topbar": "standard"
+      },
+      "anatomy": {
+        "shell": "PageShell",
+        "measure": "reports",
+        "gutter": "default",
+        "header": "PageHeader"
+      },
+      "status": "conforms"
+    },
+    {
       "route": "/learn/made-for-you",
       "component": "MadeForYouPage",
       "archetype": "detail",

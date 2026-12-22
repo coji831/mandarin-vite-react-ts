@@ -32,6 +32,7 @@ export {
   practices_review,
   practices_quiz,
   progress_page,
+  admin_telemetry_kpis,
   learn_basic,
   auth_page,
   login_page,
