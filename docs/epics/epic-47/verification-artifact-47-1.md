@@ -9,7 +9,7 @@ type: implementation
 
 **Scope:** committed evidence for the Epic 47 close criteria: "verification artifact with the retention
 definition, the taxonomy assertion and the empty-cohort test". Measured on branch `epic-47-telemetry-kpis`
-at HEAD `cfee5bff` (stories 47-1..47-10 and fix commit `a18fb50f`), 2026-12-22, unless a row names
+at HEAD `ffa878b9` (stories 47-1..47-10 and the backend test fixes folded into them), 2026-12-22, unless a row names
 another source. This artifact does not close Epic 47; epic close is a separate phase.
 
 Pack: [Epic 47 README](README.md). Story: [Story 47-11](story-47-11-verification-artifact.md).
@@ -124,7 +124,7 @@ Each item is taken from the named story's own Status section, or from the epic's
   either way.
 - **Guardrail target unit and floor (decided, 2026-12-22).** The target unit is hours: `weeklyStudyHours` on PhaseGate
   (Int, nullable, values 7, 5, 3, 2, no default), with a 120-minute floor. Test "treats weeklyStudyHours as hours",
-  commit `2fab7d16`. The earlier conflict with Epic 37 AC5 is closed for 47's reads; Epic 37's own text was not
+  commit `9860dd05`. The earlier conflict with Epic 37 AC5 is closed for 47's reads; Epic 37's own text was not
   re-checked in this close.
 - **Soft-deleted users still count as registered.** Registered-only is enforced by a `User` existence join, not a
   `deletedAt` filter (47-3). Deletion policy for these reads is not decided in epic 47.
@@ -133,14 +133,14 @@ Each item is taken from the named story's own Status section, or from the epic's
   behind the admin guard (`GET /v1/admin/telemetry/kpis`) until it is measured. Any index: owner epic 32. A volume
   threshold at which a window or cache is required: owner the epic 48 release gate. Carry-forward (b).
 - **Soft-deleted refresh (closed, owner decision: fail closed).** Refresh rejects every soft-deleted user, not only
-  admins (commit `97426339`). `getProfileWithRole` returns `isAdmin` false for a soft-deleted profile (commit `980519b0`).
+  admins (commit `3aaa2d54`). `getProfileWithRole` returns `isAdmin` false for a soft-deleted profile (commit `3aaa2d54`).
   Carry-forward (o) closed by the owner's decision.
-- **Behaviour changes for review.** (1) `GET /me` returns `isAdmin` (commit `03e13aa1`). (2) The `/admin/telemetry` route
-  is behind an admin route guard (commit `c8263f3d`). (3) AuthContext refetches `/auth/me` after login and register; the
-  login body is no longer cast to a user, and `isAdmin` is false when `/auth/me` fails (commit `da6b6592`). (4) Refresh
-  rejects every soft-deleted user, a fail-closed tightening (commit `97426339`). (5) `isAdmin` fails closed for a
-  soft-deleted profile (commit `980519b0`). (6) Unused `getUserById` and the activity barrel re-export are removed
-  (commits `74b595c2`, `040d305e`); no behaviour change.
+- **Behaviour changes for review.** (1) `GET /me` returns `isAdmin` (commit `d58cafcd`). (2) The `/admin/telemetry` route
+  is behind an admin route guard (commit `ffa878b9`). (3) AuthContext refetches `/auth/me` after login and register; the
+  login body is no longer cast to a user, and `isAdmin` is false when `/auth/me` fails (commit `ffa878b9`). (4) Refresh
+  rejects every soft-deleted user, a fail-closed tightening (commit `3aaa2d54`). (5) `isAdmin` fails closed for a
+  soft-deleted profile (commit `3aaa2d54`). (6) Unused `getUserById` and the activity barrel re-export are removed
+  (commit `3aaa2d54` and story 47-4); no behaviour change.
 - **Admin caption is a client gate.** `TelemetryReportView` renders the caption from an `isAdmin` prop, which the page
   derives from the auth user's `isAdmin` (from `GET /me`). The API `AdminGuard` enforces the data; the caption only
   hides UI and is not a server-side control.
@@ -191,7 +191,7 @@ Nothing here is an estimate. A row reads "not run" where no run was made.
 | Reports page                           | `npm run test:full` (47-10)                                                                                                                             | 322 + 288 + 1 files, 5562 tests pass                                                                                      | Story 47-10 record                           |
 | Design foundation audit                | `npm run design-audit:foundation` (47-10)                                                                                                               | pass, no page-anatomy findings                                                                                            | Story 47-10 record                           |
 | Page inventory                         | `npm run check:page-inventory` (47-10)                                                                                                                  | pass, 32 entries                                                                                                          | Story 47-10 record                           |
-| Full suite after story 47-9            | `npm run test:full` (47-9)                                                                                                                              | 5 backend failures, all in 47-1..47-8 code; fixed in `a18fb50f`                                                           | Story 47-9 record and fix commit             |
+| Full suite after story 47-9            | `npm run test:full` (47-9)                                                                                                                              | 5 backend failures, all in 47-1..47-8 code; fixed in the 47-3 to 47-9 story commits                                       | Story 47-9 record and fix commit             |
 | Tier 2 at epic close (gates 6-20)      | `quality-gates`                                                                                                                                         | Run at close, recorded in the Epic 47 README verification table; gates 7, 11, 12 PASS; integration rows PASS (2026-12-22) | Epic 47 README                               |
 | Backend audit                          | `backend-audit` skill                                                                                                                                   | **Not run** in this story                                                                                                 | This story                                   |
 | Full backend test changed scope        | `npm run test:changed:backend`                                                                                                                          | Not run as a script; targeted vitest run above used instead                                                               | This session                                 |

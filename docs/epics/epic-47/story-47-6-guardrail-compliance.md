@@ -57,4 +57,4 @@ Target default is 120 minutes (2 h), derived from `weeklyStudyHours` (Prisma fie
     flagged. Left for the activity-aware follow-up owned by 47-9 or the reports wiring.
   - Decided at close (2026-12-22): the target unit is hours. `weeklyStudyHours` on PhaseGate is Int, nullable,
     with values 7, 5, 3, 2 and no default; the floor is 120 minutes. Test "treats weeklyStudyHours as hours",
-    commit `2fab7d16`. Epic 37 AC5 was not re-read in this close.
+    commit `9860dd05`. Epic 37 AC5 was not re-read in this close.
