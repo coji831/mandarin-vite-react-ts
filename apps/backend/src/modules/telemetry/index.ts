@@ -13,3 +13,11 @@ export type {
   RegisteredLearnerRecord,
   Week2RetentionResult,
 } from "./services/week2Retention.js";
+export { TelemetryReadRepository } from "./repositories/TelemetryReadRepository.js";
+export type {
+  ActivityEventReadQuery,
+  ActivityEventReadRow,
+  PathTransitionReadQuery,
+  PathTransitionReadRow,
+  TelemetryWindow,
+} from "./repositories/TelemetryReadRepository.js";
