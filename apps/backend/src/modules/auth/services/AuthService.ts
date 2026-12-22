@@ -125,11 +125,13 @@ export class AuthService {
         throw new Error("Invalid refresh token");
       }
 
-      // Generate new tokens
-      // Re-read the role on refresh so a revoked or soft-deleted admin does not keep the claim.
+      // Re-read the user on refresh: a missing or soft-deleted user cannot refresh (same 401 as an
+      // invalid session), and a demoted user loses the admin claim.
       const user = await this.repository.findUserById(payload.userId);
-      const isAdmin = user?.isAdmin === true && !user.deletedAt;
-      const tokens = await this.generateTokens(payload.userId, isAdmin);
+      if (!user || user.deletedAt) {
+        throw new Error("Invalid refresh token");
+      }
+      const tokens = await this.generateTokens(payload.userId, user.isAdmin === true);
 
       // Delete old session (token rotation)
       await this.repository.deleteSession(session.id);
@@ -169,22 +171,15 @@ export class AuthService {
   }
 
   /**
-   * Get user by ID (sanitized, excludes sensitive fields)
-   * @param userId - User ID
-   */
-  async getUserById(userId: string): Promise<SanitizedUser | null> {
-    const user = await this.repository.findUserById(userId);
-    return user ? this.sanitizeUser(user) : null;
-  }
-
-  /**
    * Get the current user's profile for `GET /me`: the sanitized user plus the `isAdmin` role flag.
    * Login and register bodies never carry `isAdmin`; only the authenticated profile read exposes it.
    * @param userId - User ID from the verified access token
    */
   async getProfileWithRole(userId: string): Promise<(SanitizedUser & { isAdmin: boolean }) | null> {
     const user = await this.repository.findUserById(userId);
-    return user ? { ...this.sanitizeUser(user), isAdmin: user.isAdmin } : null;
+    return user
+      ? { ...this.sanitizeUser(user), isAdmin: user.isAdmin === true && !user.deletedAt }
+      : null;
   }
 
   /**

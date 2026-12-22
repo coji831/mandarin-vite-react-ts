@@ -47,7 +47,7 @@ function build(
     passwordService as never,
     activityService as never,
   );
-  return { service, jwtService };
+  return { service, jwtService, repository };
 }
 
 describe("AuthService isAdmin claim (Epic 47 / Story 47-9)", () => {
@@ -75,20 +75,31 @@ describe("AuthService isAdmin claim (Epic 47 / Story 47-9)", () => {
     expect(jwtService.generateAccessToken).toHaveBeenCalledWith("user-1", true);
   });
 
-  it("mints with isAdmin false on refresh when the user no longer exists", async () => {
+  it("rejects refresh with the invalid-session error when the user no longer exists", async () => {
     const { service, jwtService } = build(null);
-    await service.refresh("refresh-token");
-    expect(jwtService.generateAccessToken).toHaveBeenCalledWith("user-1", false);
+    await expect(service.refresh("refresh-token")).rejects.toThrow("Invalid refresh token");
+    expect(jwtService.generateAccessToken).not.toHaveBeenCalled();
   });
 
-  it("mints with isAdmin false on refresh for a soft-deleted admin", async () => {
-    const { service, jwtService } = build({
+  it("rejects refresh with the invalid-session error for a soft-deleted admin", async () => {
+    const { service, jwtService, repository } = build({
       ...BASE_USER,
       isAdmin: true,
       deletedAt: new Date(0),
     });
-    await service.refresh("refresh-token");
-    expect(jwtService.generateAccessToken).toHaveBeenCalledWith("user-1", false);
+    await expect(service.refresh("refresh-token")).rejects.toThrow("Invalid refresh token");
+    expect(jwtService.generateAccessToken).not.toHaveBeenCalled();
+    expect(repository.createSession).not.toHaveBeenCalled();
+  });
+
+  it("rejects refresh for a soft-deleted non-admin user as well", async () => {
+    const { service, jwtService } = build({
+      ...BASE_USER,
+      isAdmin: false,
+      deletedAt: new Date(0),
+    });
+    await expect(service.refresh("refresh-token")).rejects.toThrow("Invalid refresh token");
+    expect(jwtService.generateAccessToken).not.toHaveBeenCalled();
   });
 
   it("omits isAdmin from the login response body while the token keeps the claim", async () => {
@@ -110,6 +121,12 @@ describe("AuthService isAdmin claim (Epic 47 / Story 47-9)", () => {
     const profile = await service.getProfileWithRole("user-1");
     expect(profile?.isAdmin).toBe(true);
     expect(profile).not.toHaveProperty("passwordHash");
+  });
+
+  it("reports isAdmin false on the GET /me profile for a soft-deleted admin", async () => {
+    const { service } = build({ ...BASE_USER, isAdmin: true, deletedAt: new Date(0) });
+    const profile = await service.getProfileWithRole("user-1");
+    expect(profile?.isAdmin).toBe(false);
   });
 
   it("reports isAdmin false on the GET /me profile for a non-admin", async () => {
