@@ -30,17 +30,18 @@ Reads the level and syllabus from `PhaseGate.syllabusPreference` (`"2025"` only)
 
 ## Verification
 
-| Command                                                                                                                              | Result         |
-| ------------------------------------------------------------------------------------------------------------------------------------ | -------------- |
-| `npx vitest run src/modules/exam-prep` (apps/backend; assembly, scoring, service, controller, DI, counts fixtures, OpenAPI contract) | pass           |
-| `npx vitest run src/modules/assistant src/nest` (apps/backend; assistant suite plus the OptionalAuthGuard inventory)                 | pass           |
-| `npm run test:full` (route change)                                                                                                   | pass           |
-| `npm run format:check` (gate 1)                                                                                                      | pass           |
-| `npm run lint` (gate 2)                                                                                                              | pass, 0 errors |
-| `npm run lint:css --workspace=@mandarin/frontend` (gate 3)                                                                           | pass, 0 errors |
-| `npm run build` (gate 4)                                                                                                             | pass           |
-| `npm test` (gate 5)                                                                                                                  | pass           |
-| `npm run check:commit-message` (gate 21)                                                                                             | pass           |
+| Command                                                                                                                                                              | Result         |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
+| `npx vitest run src/modules/exam-prep` (apps/backend; assembly, scoring, service, controller, DI, counts fixtures, OpenAPI contract)                                 | pass           |
+| `npx vitest run src/modules/assistant src/nest` (apps/backend; assistant suite plus the OptionalAuthGuard inventory)                                                 | pass           |
+| `npm run test:full` (route change)                                                                                                                                   | pass           |
+| `npm run format:check` (gate 1)                                                                                                                                      | pass           |
+| `npm run lint` (gate 2)                                                                                                                                              | pass, 0 errors |
+| `npm run lint:css --workspace=@mandarin/frontend` (gate 3)                                                                                                           | pass, 0 errors |
+| `npm run build` (gate 4)                                                                                                                                             | pass           |
+| `npm test` (gate 5)                                                                                                                                                  | pass           |
+| `npm run check:commit-message` (gate 21)                                                                                                                             | pass           |
+| `npx vitest run src/nest` (apps/backend; exam-prep limiter config, 429 after the cap, mounted on mocks/start, mocks/submit, predictions, summaries and not attempts) | pass           |
 
 ## Status
 

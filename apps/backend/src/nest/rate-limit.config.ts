@@ -347,6 +347,43 @@ export function rateLimitClientErrors(req: Request, res: Response, next: NextFun
   clientErrorsLimiter(req, res, next);
 }
 
+// ── exam prep — [APPLIED] (Epic 46 carry-forward) ─────────────────────────
+
+/**
+ * Exam-prep limiter — 20 req/min per IP. One shared instance (one counter per IP) is mounted
+ * path-scoped in `configure-app.ts` on the four POST routes: `/v1/exam-prep/mocks/start`,
+ * `mocks/submit`, `predictions` and `summaries`. These are public (optional auth) and read the
+ * full authored pool or call the model, so they are bounded by IP. `GET /v1/exam-prep/attempts`
+ * is authenticated and is not mounted. The 429 body is `{ error, code }`.
+ */
+export const EXAM_PREP_LIMITER_MAX = 20;
+
+export const EXAM_PREP_LIMITER_CONFIG: LimiterConfig = {
+  windowMs: 60 * 1000, // 1 minute
+  max: EXAM_PREP_LIMITER_MAX,
+  message: {
+    error: "Too many exam prep requests.",
+    code: "RATE_LIMIT",
+  },
+  standardHeaders: true,
+  legacyHeaders: false,
+};
+
+/** Path-scoped mounts for the exam-prep limiter; `attempts` is deliberately absent. */
+export const EXAM_PREP_LIMITED_PATHS = [
+  "/api/v1/exam-prep/mocks/start",
+  "/api/v1/exam-prep/mocks/submit",
+  "/api/v1/exam-prep/predictions",
+  "/api/v1/exam-prep/summaries",
+] as const;
+
+const examPrepLimiter = rateLimit(EXAM_PREP_LIMITER_CONFIG);
+
+/** Route-level middleware: exam-prep limiter (20/min per IP). */
+export function rateLimitExamPrep(req: Request, res: Response, next: NextFunction): void {
+  examPrepLimiter(req, res, next);
+}
+
 // ── test — [TEST] (parity harness seeded 429 route) ───────────────────────
 
 /**
