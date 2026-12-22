@@ -62,6 +62,10 @@ const practices_quiz = "/practices/quiz";
 // Progress page (quick-tile + nav target)
 const progress_page = "/progress";
 
+// Admin telemetry KPI reports page (Epic 47 Story 47-10; reports archetype). Behind ProtectedRoute; the
+// backend's admin guard on GET /v1/admin/telemetry/kpis is the authority, not this route.
+const admin_telemetry_kpis = "/admin/telemetry";
+
 export {
   root,
   profile_page,
@@ -91,6 +95,7 @@ export {
   practices_review,
   practices_quiz,
   progress_page,
+  admin_telemetry_kpis,
   learn_basic,
   auth_page,
   login_page,

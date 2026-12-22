@@ -153,3 +153,13 @@ describe("ROUTE_PATTERNS — Epic 46 nudge preference route (Story 46-1)", () =>
     expect(DTS_SOURCE).toContain("readonly assistantNudgePreference: string;");
   });
 });
+
+describe("ROUTE_PATTERNS — Epic 47 KPI route (Story 47-9)", () => {
+  it("declares adminTelemetryKpis without the /api prefix", () => {
+    expect(ROUTE_PATTERNS.adminTelemetryKpis).toBe("/v1/admin/telemetry/kpis");
+  });
+
+  it("index.d.ts declares the route key (declaration parity)", () => {
+    expect(DTS_SOURCE).toContain("readonly adminTelemetryKpis: string;");
+  });
+});

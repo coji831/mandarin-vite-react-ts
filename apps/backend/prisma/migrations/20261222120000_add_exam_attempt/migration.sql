@@ -1,4 +1,3 @@
-◇ injected env (17) from ..\..\.env.local // tip: ⌘ enable debugging { debug: true }
 -- CreateTable
 CREATE TABLE "ExamAttempt" (
     "id" TEXT NOT NULL,

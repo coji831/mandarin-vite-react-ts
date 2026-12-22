@@ -25,6 +25,15 @@ export const AuthContext = createContext<AuthContextValue | null>(null);
 const TOKEN_KEY = "accessToken";
 const baseApiUrl = API_CONFIG.baseURL;
 
+/**
+ * Resolves the signed-in user after login/register. The login and register bodies
+ * omit `isAdmin`; the profile read (`GET /auth/me`) carries it. If that read fails,
+ * sign in with the body user and fail closed: `isAdmin` is explicitly `false`.
+ */
+function resolveSignedInUser(bodyUser: Omit<User, "isAdmin">): Promise<User> {
+  return authService.getCurrentUser().catch(() => ({ ...bodyUser, isAdmin: false }));
+}
+
 // Helper to decode JWT and check if expired
 function isTokenExpired(token: string): boolean {
   try {
@@ -182,7 +191,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // cache BEFORE `setUser` so `usePhaseGate`'s refetch can never fall back
       // to the previous identity's cached gate.
       clearPhaseGateCache();
-      setUser(userData);
+      setUser(await resolveSignedInUser(userData));
     } finally {
       setIsLoading(false);
     }
@@ -210,7 +219,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // guest → user: evict BOTH buckets (the guest gate must not survive the
       // sign-up) before `setUser` triggers `usePhaseGate`'s refetch.
       clearPhaseGateCache();
-      setUser(userData);
+      setUser(await resolveSignedInUser(userData));
     } finally {
       setIsLoading(false);
     }

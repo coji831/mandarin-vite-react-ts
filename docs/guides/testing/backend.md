@@ -1,14 +1,14 @@
 ---
 purpose: "Patterns, examples, and configuration for testing backend services (apps/backend)"
 status: active
-last-verified: 2026-08-02
+last-verified: 2026-12-22
 type: guide
 audience: backend
 ---
 
 # Backend Testing Guide
 
-**Last Updated:** August 2, 2026  
+**Last Updated:** December 22, 2026  
 **Purpose:** Patterns, examples, and configuration for testing backend services in this repository (apps/backend)  
 **Audience:** Backend developers writing tests for services, repositories, controllers, and middleware
 
@@ -202,6 +202,14 @@ test("GET /api/v1/progress returns list", async () => {
 - Backend setup: [Backend Development Guide](../setup/backend-development.md)
 - Prisma schema: `apps/backend/prisma/schema.prisma`
 - API response patterns: [../knowledge-base/backend/api-response-patterns.md](../../knowledge-base/backend/api-response-patterns.md)
+
+13. Integration suites
+
+- Command: `npm run test:integration` in `apps/backend` (config: `vitest.integration.config.ts`, which includes `tests/integration/**/*.test.ts`).
+- Variable: `DATABASE_URL`, read from the monorepo-root `.env.local` (loaded by `tests/setup.ts`).
+- `getDatabaseUrl()` in `tests/integration/helpers/db.ts` fails fast when `DATABASE_URL` is missing.
+- An unreachable database is skipped via `describe.skipIf`, not failed.
+- The integration suites currently use the same database as dev. A separate test database is a planned later step.
 
 ---
 

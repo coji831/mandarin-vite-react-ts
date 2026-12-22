@@ -57,8 +57,8 @@
  *
  * DB-backed (real Prisma against the test database — registers users, creates
  * a generated passage, and inserts the rate-limit rows; all cleaned up in
- * `afterAll`). A missing `DATABASE_URL` / unreachable DB skips the whole suite
- * (the `checkDatabase` pattern).
+ * `afterAll`). A missing `DATABASE_URL` fails the suite fast (`checkDatabase()` calls
+ * `getDatabaseUrl()`, which throws); an unreachable DB skips it (`describe.skipIf`).
  *
  * Run via: cd apps/backend && npm run test:integration
  */

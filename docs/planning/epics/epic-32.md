@@ -1,7 +1,7 @@
 ---
 purpose: "ActivityEvent Substrate"
 status: ratified
-last-verified: 2026-12-17
+last-verified: 2026-12-22
 type: planning
 epic-status: completed
 dependencies: [25, 27]
@@ -13,7 +13,7 @@ dependencies: [25, 27]
 
 **Goal:** Land the append-only event log — the learning-behavior + AI/analytics truth spine — with retention, taxonomy, conversation events, and sample capture.
 
-**Boundary — IN:** `ActivityEvent` (M0/M1) — Zod typed union at a single write path (`ActivityService`); retention/partition (monthly by `createdAt`, 12–24 mo TTL), no-PII (T12); taxonomy (`object.action`, past tense, in `shared-types`) + **P6 conversation events** (`conversation_started`, `conversation_turn`, `topic_coverage`, `vocab_produced`) + the **guardrail events** `speaking_session_logged` and `speaking_zero_output_flagged` (names owned here; emitted by 37) + **`account_registered`** (OI-6: registration timestamp only with the pseudonymous `user_id`, no PII; written on account creation through the single write path, never for guests — T12); index set (btree `(type, createdAt)`, GIN optional); **T20 leg-1** conversation-sample capture (low-confidence/redirect tags); `responseMs` (G2); **T18 amendment** (`experimentId`/`variant` payloads); `review_rating` events recorded on the `SrsCardState` write path and emitted asynchronously after the commit, not in its transaction (ADR-06; AC4 — recorded 2026-12-16), with its own additive migration (premise correction 2026-12-15: was "28", old numbering; re-measured 2026-12-16: 27's migrations are already shipped, so 32 adds a new migration instead of riding 27's); T11/T16 pin + parity fixture.
+**Boundary — IN:** `ActivityEvent` (M0/M1) — Zod typed union at a single write path (`ActivityService`); retention/partition (monthly by `createdAt`, 12–24 mo TTL), no-PII (T12); taxonomy (`object.action`, past tense, in `shared-types`) + **P6 conversation events** (`conversation_started`, `conversation_turn`, `topic_coverage`, `vocab_produced`) + the **guardrail events** `speaking_session_logged` and `speaking_zero_output_flagged` (names owned here; emitted by 37) + **`account_registered`** (OI-6: registration timestamp only with the pseudonymous `user_id`, no PII; written on account creation through the single write path, never for guests — T12); index set (btree `(type, createdAt)`, GIN optional); **T20 leg-1** conversation-sample capture (low-confidence/redirect tags); `responseMs` (G2); **T18 amendment** (`experimentId`/`variant` payloads); `review_rating` events recorded inside the `SrsCardState` write transaction (`recordWithin(tx)`; decision 2026-12-22, supersedes the 2026-12-16 async wording), with its own additive migration (premise correction 2026-12-15: was "28", old numbering; re-measured 2026-12-16: 27's migrations are already shipped, so 32 adds a new migration instead of riding 27's); T11/T16 pin + parity fixture.
 
 **Boundary — NON-GOALS (OUT):** `AICallLog` → 34 (premise correction 2026-12-15: was "29", old numbering; deliberately separate); funnels/analytics split → deferred (T18); FSRS/DSR engine → 45 (premise correction 2026-12-15: was "34", old numbering); guest server rows without consent → none (T12/Q-C, client-side v1).
 
@@ -21,10 +21,10 @@ dependencies: [25, 27]
 
 **Rough AC (6):**
 
-1. BE: `ActivityEvent` table + typed union migrated (M0/M1 additive); single write path enforced (no feature writes another's events); the write path is **non-blocking** — telemetry never fails or slows the request (fire-and-forget/async; ADR-06, F-15, recorded 2026-12-16).
+1. BE: `ActivityEvent` table + typed union migrated (M0/M1 additive); single write path enforced (no feature writes another's events); the write path is **non-blocking** for every event except `review_rating`: `ActivityService.record` is fire-and-forget and never fails or slows the request. `review_rating` is the one exception, written inside the SRS transaction so a committed review always has its activity row (decision 2026-12-22; see `## Decision 2026-12-22: review_rating write path`).
 2. BE: retention — monthly partition + TTL/archival config; no-PII rule validated (test on event payloads).
 3. BE: taxonomy includes the P6 conversation events, the guardrail events (`speaking_session_logged`, `speaking_zero_output_flagged` — emitted by 37), `pinyin_reveal_logged` (emitted by 40) and `account_registered` (OI-6; no PII; never written for guests); the closed member list also carries the OI-6 conversion-adjacent names (`gate_passed`, `quiz_completed`, the quota-exhausted register CTA), see `Taxonomy membership` above (clause 7, recorded 2026-12-16); sample capture tagged (low-confidence/redirect).
-4. BE: `review_rating` events recorded at the `SrsCardState` write path — emitted asynchronously after the commit, never inside the SRS transaction (ADR-06 non-blocking, AC1; corrected 2026-12-16: "same-tx" contradicted AC1 and research ADR-06, "emit TelemetryEvent records asynchronously via a non-blocking analytics pipeline separate from transactional UserItemState SRS writes") (coordination with 27 — premise correction 2026-12-15: was "28", old numbering); server-time anchor only (T16 — the parity fixture lives in Epic 45's AC2, clause 4, recorded 2026-12-16).
+4. BE: `review_rating` events recorded at the `SrsCardState` write path — written inside the SRS transaction, not after the commit: a failed write rolls back the SRS upsert (`ReviewService.recordRating`, `recordWithin(tx)`; decision 2026-12-22, supersedes the 2026-12-16 correction) (coordination with 27 — premise correction 2026-12-15: was "28", old numbering); server-time anchor only (T16 — the parity fixture lives in Epic 45's AC2, clause 4, recorded 2026-12-16).
 5. BE: T18 amendment — `experimentId`/`variant` accepted on event payloads.
 6. BE: `account_registered` (OI-6) is a member of the typed union and is written through the single write path — fixture test asserts the payload carries no PII and no guest is ever written.
 
@@ -68,8 +68,7 @@ object; `account_registered` carries the pseudonymous `user_id` only.
   and `packages/shared-types` is deliberately dependency-free (its `src/index.ts` re-declares types
   locally for that reason). Default: the plain union type in `packages/shared-types`, the Zod schemas in
   the backend writer (`ActivityService`), `zod` added to the backend workspace in 32's first story.
-- **`review_rating` emission** → asynchronous, not same-tx: ADR-06 and `POST /v1/study/srs/rate` "emits
-  async TelemetryEvent". Source: research Stage 4 ADRs (ADR-06); Stage 4 API contracts §3; AC4 above.
+- **`review_rating` emission** → inside the SRS transaction (decision 2026-12-22; ADR-06 async wording superseded for this event).
 - **`account_registered` payload and PII** → registration timestamp + pseudonymous `user_id` only, never
   for guests (OI-6:56); the learner record keeps PII separate from `user_id` and no telemetry row carries
   raw PII (`docs/planning/epics/epic-27.md:38`; research Stage 4 Access Control & Privacy).
@@ -94,6 +93,18 @@ object; `account_registered` carries the pseudonymous `user_id` only.
 - **`ActivityEvent` TTL** — the plan leaves a 12–24 month range and no doc pins the value. **Default: 24
   months hard delete** (the T12 ceiling the plan cites; consistent with OI-4's 24-month aggregate tier),
   config-tunable.
+
+---
+
+## Decision 2026-12-22: review_rating write path
+
+**Decision:** `review_rating` is written inside the `SrsCardState` write transaction through `ActivityService.recordWithin(tx)` (`ReviewService.recordRating`, `apps/backend/src/modules/review/services/ReviewService.ts:752`). The code already does this; no code change follows from this decision.
+
+**Reason:** Epic 45's SRS fit reads one row per card review, and a lost async write silently drifts the fit. Epic 47's KPIs read the same rows. Writing in the same transaction means every committed review has its activity row.
+
+**Trade-off:** a failed activity insert fails that one review. The same database fault would already fail the SRS upsert in that transaction, so the only added failure is the insert itself. AC1's non-blocking claim therefore holds for every event except `review_rating`.
+
+**Open (flagged, not edited here):** the ADR-06 source in the research docs still describes `review_rating` as asynchronous after the commit. It needs a supersession note that points to this section.
 
 ---
 

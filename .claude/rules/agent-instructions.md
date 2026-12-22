@@ -1,6 +1,6 @@
 # PinyinPal - agent instructions
 
-**Last updated:** 2026-12-19. This file is the law that loads on every task. Everything else is scoped by
+**Last updated:** 2026-12-22. This file is the law that loads on every task. Everything else is scoped by
 a glob or invoked as a skill; "Where to read next" below is the index.
 
 ## COMMIT GATE (binding, read first)
@@ -24,6 +24,7 @@ the user already approved for commit earlier in the same session.
 - Never store state inside a `components/` directory, and never call `apiClient` from a component or hook.
 - Never create a page story or a page shell. Storybook is a component surface.
 - Never bypass a CSS import restriction with an eslint-disable.
+- Never decide that an env var is missing from the shell or from reading env files. Run the project's own command (for integration: `npm run test:integration` in apps/backend) and report its error verbatim.
 
 ## The page-anatomy law
 

@@ -46,6 +46,7 @@ import { SpeakingGuardrailModule } from "../modules/speaking-guardrail/nest/spea
 import { StudyModule } from "../modules/study/nest/study.module.js";
 import { ActivityModule } from "../modules/activity/nest/activity.module.js";
 import { AiModule } from "../modules/ai/nest/ai.module.js";
+import { TelemetryModule } from "../modules/telemetry/nest/telemetry.module.js";
 import { SharedModule } from "./shared/shared.module.js";
 import { GuardsModule } from "./guards/guards.module.js";
 import { AppExceptionFilter } from "./exception.filter.js";
@@ -155,6 +156,9 @@ import { AppExceptionFilter } from "./exception.filter.js";
     // `POST /v1/assistant/feedback` (RequireAuthGuard; guests get 401). Path /v1/assistant/*
     // shares no prefix with any other module.
     AssistantModule,
+    // Telemetry (Epic 47 / Story 47-9): `GET /v1/admin/telemetry/kpis` (AuthGuard + AdminGuard).
+    // Path /v1/admin/* shares no prefix with any other module.
+    TelemetryModule,
     SharedModule,
     GuardsModule,
   ],

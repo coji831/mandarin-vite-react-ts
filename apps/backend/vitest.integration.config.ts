@@ -28,6 +28,9 @@ export default defineConfig({
       exclude: ["node_modules/", "tests/", "src/index.ts"],
     },
 
+    // Tells tests/setup.ts to load the monorepo-root .env.local
+    env: { LOAD_ROOT_ENV: "true" },
+
     // Setup files
     setupFiles: ["./tests/setup.ts"],
 

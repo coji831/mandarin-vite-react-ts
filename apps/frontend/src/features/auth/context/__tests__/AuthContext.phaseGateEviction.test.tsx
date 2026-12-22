@@ -118,6 +118,12 @@ function authHandlers() {
       );
     }),
     http.post(LOGOUT, () => HttpResponse.json({ success: true }, { status: 200 })),
+    // Login is followed by GET /auth/me (the profile carries isAdmin); answer for the caller's token.
+    http.get(ME, ({ request }) => {
+      const auth = request.headers.get("authorization") ?? "";
+      const email = auth.includes(TOKEN_A) ? "a@example.com" : "b@example.com";
+      return HttpResponse.json({ success: true, data: { user: userFor(email) } }, { status: 200 });
+    }),
   ];
 }
 

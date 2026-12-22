@@ -8,6 +8,8 @@ export type User = {
   displayName: string | null;
   createdAt: string;
   updatedAt: string;
+  /** Admin role flag. Sent by GET /v1/auth/me only; absent on login and register bodies. */
+  isAdmin?: boolean;
 };
 
 export type AuthTokens = {

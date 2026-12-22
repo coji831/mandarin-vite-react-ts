@@ -446,6 +446,16 @@ export const ACTIVITY_EVENT_TYPES = [
 
 export type ActivityEventType = (typeof ACTIVITY_EVENT_TYPES)[number];
 
+/**
+ * Named handles for the taxonomy-only members that telemetry reads by name (Epic 47 compliance and
+ * guardrail metrics). Consumers import these from `@mandarin/shared-types`, never the activity module.
+ */
+export const TAXONOMY_ONLY_EVENT_NAME = {
+  speakingSessionLogged: "speaking_session_logged",
+  speakingZeroOutputFlagged: "speaking_zero_output_flagged",
+  pinyinRevealLogged: "pinyin_reveal_logged",
+} as const satisfies Record<string, ActivityEventType>;
+
 /** Fields accepted on every ActivityEvent payload (T18 amendment). */
 export interface ActivityEventPayloadBase {
   experimentId?: string | null;
@@ -829,6 +839,9 @@ export * from "./api";
 
 // Epic 44 generated-content shapes (Story 44-02)
 export * from "./assistant-content";
+
+// Epic 47 KPI report contract (Story 47-9): GET /v1/admin/telemetry/kpis
+export * from "./telemetry-kpi";
 
 // ─── Assistant Explain contract (Epic 42 / Story 42-5, D10) ─────────────────
 

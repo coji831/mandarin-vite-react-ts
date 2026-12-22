@@ -49,8 +49,8 @@
  *
  * DB-backed (real Prisma against the test database — used only to register a
  * real user for the authed-TTS surface; TTS/health themselves write no DB
- * rows). A missing `DATABASE_URL` / unreachable DB skips the whole suite (the
- * `checkDatabase` pattern).
+ * rows). A missing `DATABASE_URL` fails the suite fast (`checkDatabase()` calls
+ * `getDatabaseUrl()`, which throws); an unreachable DB skips it (`describe.skipIf`).
  *
  * Run via: cd apps/backend && npm run test:integration
  */

@@ -1,9 +1,9 @@
 ---
 purpose: "Telemetry & KPIs — retention, pivot churn, switch adoption and speaking compliance on the activity log. Carries MVP-15."
 status: ratified
-last-verified: 2026-12-20
+last-verified: 2026-12-22
 type: planning
-epic-status: planned
+epic-status: completed-with-gaps
 dependencies: [27, 32, 33, 35, 37, 38, 40, 41]
 ---
 
@@ -83,8 +83,8 @@ definition, the taxonomy assertion and the empty-cohort test.
   never for guests, no PII (`epic-32.md:12,23`; OI-6 in `open-items-oi-1-10.md:56-59`);
   `speaking_session_logged` / `speaking_zero_output_flagged` — names owned by 32, emitted by 37
   (`epic-32.md:12,20`, `epic-37.md:34-37,62`); `review_rating` — in 32's union, written
-  **asynchronously after the commit** at the `SrsCardState` write path (ADR-06; `epic-32.md` AC4,
-  corrected 2026-12-16 — never same-tx); `pinyin_reveal_logged` — owned by 32, emitted by 40
+  written **inside the SRS write transaction** at the `SrsCardState` write path, through `recordWithin(tx)`
+  (decision 2026-12-22; `epic-32.md` AC4 and scope bullet, superseding the 2026-12-16 async wording); `pinyin_reveal_logged` — owned by 32, emitted by 40
   (`epic-40.md`, MVP-12). No other name is a member.
 - **Taxonomy shape and write path?** `object.action`, past tense, Zod union in `packages/shared-types`;
   single `ActivityService` write path, non-blocking; no PII (T12); monthly partition, 12–24 mo TTL

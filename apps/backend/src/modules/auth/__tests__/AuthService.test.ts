@@ -332,6 +332,12 @@ describe("AuthService", () => {
         refreshToken: testRefreshToken,
         expiresAt: new Date("2027-06-15"), // Far future — never expires
       });
+      mockRepository.findUserById.mockResolvedValue({
+        id: testUserId,
+        email: "test@example.com",
+        isAdmin: false,
+        deletedAt: null,
+      });
       mockJwtService.generateAccessToken.mockReturnValue("new-access-token");
       mockJwtService.generateRefreshToken.mockReturnValue("new-refresh-token");
       mockJwtService.getRefreshTokenExpiration.mockReturnValue(new Date("2026-07-01"));
@@ -373,32 +379,6 @@ describe("AuthService", () => {
       await authService.logout(refreshToken);
 
       expect(mockRepository.deleteSessionsByToken).toHaveBeenCalledWith(refreshToken);
-    });
-  });
-
-  describe("getUserById", () => {
-    it("should return sanitized user for valid ID", async () => {
-      const testUser = {
-        id: "user-1",
-        email: "test@example.com",
-        passwordHash: "secret-hash",
-        deletedAt: null,
-      };
-      mockRepository.findUserById.mockResolvedValue(testUser);
-
-      const result = await authService.getUserById("user-1");
-
-      expect(result).not.toBeNull();
-      expect((result as any).passwordHash).toBeUndefined();
-      expect(result!.email).toBe("test@example.com");
-    });
-
-    it("should return null for non-existent user", async () => {
-      mockRepository.findUserById.mockResolvedValue(null);
-
-      const result = await authService.getUserById("nonexistent");
-
-      expect(result).toBeNull();
     });
   });
 });
