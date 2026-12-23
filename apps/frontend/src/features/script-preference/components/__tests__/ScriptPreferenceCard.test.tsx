@@ -22,7 +22,13 @@ import { ScriptPreferenceSync } from "../ScriptPreferenceSync";
 const loader = vi.hoisted(() => ({ load: vi.fn() }));
 vi.mock("shared/script/loadScriptMap", () => ({ loadScriptMap: loader.load }));
 
-const MAP: ScriptMap = { chars: { 爱: "愛" }, words: {}, reverseChars: { 愛: "爱" }, radicals: {} };
+const MAP: ScriptMap = {
+  chars: { 爱: "愛" },
+  words: {},
+  reverseChars: { 愛: "爱" },
+  aliases: {},
+  radicals: {},
+};
 
 function Probe() {
   const { text, lang } = useHanzi();
@@ -242,16 +248,33 @@ describe("ScriptPreferenceCard", () => {
     expect(probe()).toBe("爱|");
   });
 
-  it("stays on and simplified when the map chunk fails, and recovers on Retry", async () => {
+  it("stays on and simplified when the map chunk fails, and Retry reloads the page", async () => {
+    const reload = vi.fn();
+    vi.stubGlobal("location", { ...window.location, href: window.location.href, reload });
     loader.load.mockRejectedValueOnce(new Error("chunk"));
-    render(tree(null));
+    const page = render(tree(null));
     fireEvent.click(getSwitch());
     expect(await screen.findByText("Could not load traditional characters")).toBeInTheDocument();
     expect(getSwitch()).toBeChecked();
     expect(getSwitch()).not.toBeDisabled();
     expect(probe()).toBe("爱|");
     fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    expect(reload).toHaveBeenCalledTimes(1);
+    // The new document: an empty store, with the guest's choice still in the session.
+    page.unmount();
+    useScriptStore.getState().reset();
+    render(tree(null));
     await waitFor(() => expect(probe()).toBe("愛|zh-Hant"));
     expect(screen.queryByText("Could not load traditional characters")).toBeNull();
+    vi.unstubAllGlobals();
+  });
+
+  it("offers no Retry for a failed map chunk while offline", async () => {
+    vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+    loader.load.mockRejectedValueOnce(new Error("chunk"));
+    render(tree(null));
+    fireEvent.click(getSwitch());
+    expect(await screen.findByText("Could not load traditional characters")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Retry" })).toBeNull();
   });
 });

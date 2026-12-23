@@ -14,6 +14,7 @@ import { ComprehensionQuestionView } from "../ComprehensionQuestionView";
 import { useQuizSessionStore } from "../../../stores/quizSessionStore";
 import { createInitialSession } from "../../../types";
 import { useScriptStore } from "shared/store";
+import scriptMap from "shared/script/scriptMap.generated.json";
 import { showTraditionalScript } from "src/mocks/scriptMapFixture";
 import type { QuizQuestion } from "../../../types";
 
@@ -250,5 +251,23 @@ describe("ComprehensionQuestionView — traditional script (Story 49-4)", () => 
     await userEvent.type(input, "學習{Enter}");
 
     expect(submitSpy).toHaveBeenCalledWith("学习", 0);
+  });
+
+  it.each([
+    ["看着", "看著", "看着"],
+    ["于是", "於是", "于是"],
+    ["他看着你。", "他看著妳。", "他看着你。"],
+    ["看着", "看者", "看者"],
+  ])("answer %s typed as %s submits %s", async (expected, typed, submitted) => {
+    useScriptStore.setState({ script: "traditional", map: scriptMap });
+    seed(TYPED, { correctAnswer: expected, acceptedAnswers: [expected.normalize("NFKC")] });
+    const submitSpy = vi
+      .spyOn(useQuizSessionStore.getState(), "submitAnswer")
+      .mockResolvedValue(undefined);
+    renderView();
+
+    await userEvent.type(screen.getByLabelText("Your answer"), `${typed}{Enter}`);
+
+    expect(submitSpy).toHaveBeenCalledWith(submitted.normalize("NFKC"), 0);
   });
 });

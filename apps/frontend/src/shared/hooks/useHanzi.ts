@@ -5,7 +5,7 @@
  */
 import { useMemo } from "react";
 import type { ScriptPreference } from "@mandarin/shared-types";
-import { toCanonical, toRadical, toTraditional } from "../script/convert";
+import { toAnswer, toCanonical, toRadical, toTraditional } from "../script/convert";
 import { useScriptStore } from "../store/scriptStore";
 
 export interface UseHanziResult {
@@ -19,11 +19,16 @@ export interface UseHanziResult {
   radical: (value: string) => string;
   /** Text the learner typed or picked, back in the simplified form that is graded and stored. */
   canonical: (value: string) => string;
+  /**
+   * A typed answer to submit for grading: the expected answer it spells in traditional characters,
+   * else `canonical(typed)`.
+   */
+  answer: (typed: string, expected: readonly string[]) => string;
 }
 
 const identity = (value: string): string => value;
 
-/** All three converters are identity functions while simplified or until the map has loaded. */
+/** All converters are identity functions while simplified or until the map has loaded. */
 export function useHanzi(): UseHanziResult {
   const script = useScriptStore((state) => state.script);
   const map = useScriptStore((state) => state.map);
@@ -31,7 +36,14 @@ export function useHanzi(): UseHanziResult {
   return useMemo(() => {
     const active = script === "traditional" ? map : null;
     if (!active) {
-      return { script, lang: undefined, text: identity, radical: identity, canonical: identity };
+      return {
+        script,
+        lang: undefined,
+        text: identity,
+        radical: identity,
+        canonical: identity,
+        answer: identity,
+      };
     }
     return {
       script,
@@ -39,6 +51,7 @@ export function useHanzi(): UseHanziResult {
       text: (value) => toTraditional(value, active),
       radical: (value) => toRadical(value, active),
       canonical: (value) => toCanonical(value, active),
+      answer: (typed, expected) => toAnswer(typed, expected, active),
     };
   }, [script, map]);
 }

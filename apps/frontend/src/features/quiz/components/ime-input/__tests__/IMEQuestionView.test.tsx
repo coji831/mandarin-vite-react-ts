@@ -17,6 +17,7 @@ import { http, HttpResponse } from "msw";
 import { server } from "src/mocks/server";
 import { showTraditionalScript } from "src/mocks/scriptMapFixture";
 import { useScriptStore } from "shared/store";
+import scriptMap from "shared/script/scriptMap.generated.json";
 import { IMEQuestionView } from "../IMEQuestionView";
 import { useQuizSessionStore } from "../../../stores/quizSessionStore";
 import { createInitialSession } from "../../../types/session";
@@ -281,13 +282,29 @@ describe("IMEQuestionView traditional input (Story 49-4)", () => {
     expect(submitTyped("爱", "愛")).toHaveBeenCalledWith("爱", 0);
   });
 
-  it("keeps a simplified answer that is also a traditional form of another character", () => {
-    showTraditionalScript();
-    useScriptStore.setState({
-      map: { chars: { 着: "著" }, words: {}, reverseChars: {}, radicals: {} },
-    });
+  it.each([
+    ["着", "著"],
+    ["于", "於"],
+    ["干", "乾"],
+    ["了", "瞭"],
+    ["征", "徵"],
+    ["折", "摺"],
+    ["熏", "薰"],
+    ["你", "妳"],
+  ])("grades %s as answered by its traditional form %s", (character, typed) => {
+    useScriptStore.setState({ script: "traditional", map: scriptMap });
 
-    expect(submitTyped("着", "著")).toHaveBeenCalledWith("着", 0);
+    expect(submitTyped(character, typed)).toHaveBeenCalledWith(character, 0);
+  });
+
+  it.each([
+    ["著", "着"],
+    ["乾", "干"],
+    ["看", "著"],
+  ])("does not turn a wrong answer to %s into a right one (typed %s)", (character, typed) => {
+    useScriptStore.setState({ script: "traditional", map: scriptMap });
+
+    expect(submitTyped(character, typed)).toHaveBeenCalledWith(typed, 0);
   });
 
   it("leaves typed text unchanged in simplified mode", () => {

@@ -106,7 +106,7 @@ export function ScriptPreferenceCardView({
         <Alert
           tone="warn"
           title={SCRIPT_MAP_ERROR_TITLE}
-          action={{ label: SCRIPT_RETRY, onClick: retryMap }}
+          action={retryMap ? { label: SCRIPT_RETRY, onClick: retryMap } : undefined}
         >
           {SCRIPT_MAP_ERROR_BODY}
         </Alert>

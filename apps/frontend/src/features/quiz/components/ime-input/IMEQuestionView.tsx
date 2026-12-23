@@ -24,7 +24,7 @@ export function IMEQuestionView() {
   const currentIndex = useQuizSessionStore((s) => s.currentIndex);
   const questions = useQuizSessionStore((s) => s.questions);
   const question = questions[currentIndex];
-  const { text, radical, canonical, lang } = useHanzi();
+  const { text, radical, answer, lang } = useHanzi();
   const hintsRemaining = useQuizSessionStore((s) => s.hintsRemaining);
   const showRadicalHint = useQuizSessionStore((s) => s.showRadicalHint);
   const currentPhoneticHint = useQuizSessionStore((s) => s.currentPhoneticHint);
@@ -79,12 +79,10 @@ export function IMEQuestionView() {
   const handleSubmit = useCallback(() => {
     const raw = inputValue.trim();
     if (!raw) return;
-    // Graded in simplified. The answer's own simplified or displayed form is taken as is:
-    // some traditional forms (著 for 着) are also simplified characters and cannot map back.
-    const character = question?.character;
-    const answer = character && (raw === character || raw === text(character));
-    useQuizSessionStore.getState().submitAnswer(answer ? character : canonical(raw), 0);
-  }, [inputValue, question?.character, text, canonical]);
+    // Graded in simplified; `answer` also accepts traditional forms such as 著 for 着.
+    const expected = question?.character ? [question.character] : [];
+    useQuizSessionStore.getState().submitAnswer(answer(raw, expected), 0);
+  }, [inputValue, question?.character, answer]);
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {

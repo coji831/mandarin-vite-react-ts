@@ -21,7 +21,7 @@ D1 to D11 and the settings card design note are in the [Epic 49 pack](../../../.
 | `components/ScriptPreferenceSync`     | Hands the signed-in identity to the store on every route                      |
 | `hooks/useScriptPreference`           | Card state and actions, including offline                                     |
 | `shared/store/scriptStore`            | Choice, lazy map, server save for registered learners                         |
-| `shared/hooks/useHanzi`               | `text`, `radical`, `canonical` and `lang` for any surface                     |
+| `shared/hooks/useHanzi`               | `text`, `radical`, `canonical`, `answer` and `lang`                           |
 | `shared/script`                       | Pure converter and generated map ([README](../../../shared/script/README.md)) |
 
 ## Rules for a surface
@@ -29,4 +29,6 @@ D1 to D11 and the settings card design note are in the [Epic 49 pack](../../../.
 - Paint Chinese through `useHanzi()` and put `lang` on Chinese-only elements.
 - Ids, keys, URLs, hub requests, API bodies, audio, grading and stored data stay simplified.
 - Writing practice and the stroke player stay simplified.
-- Typed input goes through `canonical()` before it is compared or looked up.
+- Typed input goes through `canonical()` before it is looked up, and through `answer()` when it is graded against a
+  known expected answer.
+- A failed map chunk is retried by a page reload, because browsers cache a failed dynamic `import()`.

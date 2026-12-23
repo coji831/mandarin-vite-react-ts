@@ -53,4 +53,7 @@ The registered-learner path was checked with MSW only; no backend ran.
 - Landed: `useScriptStore`, `useHanzi`, the script preference service, the `script-preference` feature (card, view with stories, identity sync) and the `:lang(zh-Hant)` rule.
 - Beyond the listed files: `vite.config.ts` keeps the map out of the `shared` chunk, `shared/script/loadScriptMap.ts` holds the dynamic import, and a `.text-underline` utility was added so the card's inline links pass the accessibility check.
 - `useHanzi` also returns `lang`, set only once text is converted, for the wiring stories.
-- Not done / limitations: some browsers cache a failed dynamic import, so Retry after a failed map download may need a page reload. This was not tested in a browser.
+- Review fix: Retry after a failed map download reloads the page. In Chromium 149 against a production build with
+  the map chunk blocked, then unblocked, the earlier Retry sent no new request (the failed `import()` is cached); the
+  reload fetched the chunk and cleared the alert. Offline, the alert shows no Retry.
+- Not done / limitations: the reload check was run in Chromium only, as a guest.

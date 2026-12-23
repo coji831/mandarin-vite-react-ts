@@ -5,7 +5,7 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { toCanonical, toRadical, toTraditional } from "../convert";
+import { toAnswer, toCanonical, toRadical, toTraditional } from "../convert";
 import scriptMap from "../scriptMap.generated.json";
 
 const ROOT = resolve(__dirname, "../../../../../..");
@@ -84,6 +84,46 @@ describe("toCanonical", () => {
 
   it("accepts traditional forms the display conversion does not produce", () => {
     expect(toCanonical("髮發", scriptMap)).toBe("发发");
+  });
+});
+
+describe("toAnswer", () => {
+  const answer = (typed: string, expected: string) => toAnswer(typed, [expected], scriptMap);
+
+  it.each([
+    ["著", "着"],
+    ["於", "于"],
+    ["乾", "干"],
+    ["瞭", "了"],
+    ["徵", "征"],
+    ["摺", "折"],
+    ["薰", "熏"],
+    ["妳", "你"],
+    ["看著", "看着"],
+    ["著急", "着急"],
+  ])("accepts typed %s for %s", (typed, expected) => {
+    expect(answer(typed, expected)).toBe(expected);
+  });
+
+  it.each([
+    ["着", "著"],
+    ["干", "乾"],
+    ["奶", "你"],
+    ["妳", "奶"],
+    ["看著", "看了"],
+    ["著", "看着"],
+  ])("leaves typed %s wrong for %s", (typed, expected) => {
+    expect(answer(typed, expected)).not.toBe(expected);
+  });
+
+  it("accepts the displayed form of every corpus word", () => {
+    const failures = corpus.filter((word) => answer(traditional(word), word) !== word);
+    expect(failures).toEqual([]);
+  });
+
+  it("changes neither display conversion nor toCanonical", () => {
+    expect(traditional("着")).toBe("着");
+    expect(toCanonical("著", scriptMap)).toBe("著");
   });
 });
 

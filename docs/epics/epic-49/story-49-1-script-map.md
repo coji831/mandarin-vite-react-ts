@@ -34,7 +34,7 @@ Owner of the work: frontend-engineer. Independent of 49-2. Decisions D1 to D6 in
 
 | Command                                                 | Result                                                                                   |
 | ------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `npm run generate:script-map`                           | 2446 characters, 602 words, 3402 reverse characters, 25 radicals                         |
+| `npm run generate:script-map`                           | 2446 characters, 602 words, 3402 reverse characters, 25 radicals, 42 aliases             |
 | `npx vitest run src/shared/script` (in `apps/frontend`) | 19 passed (AC cases, round trip, idempotency, stroke data, two identical generator runs) |
 | `npm run format:check`                                  | pass                                                                                     |
 | `npm run lint`                                          | 0 errors, 32 warnings                                                                    |
@@ -49,6 +49,9 @@ Owner of the work: frontend-engineer. Independent of 49-2. Decisions D1 to D6 in
 - Converter signatures: `toTraditional(text, map)`, `toRadical(text, map)`, `toCanonical(text, map)`. The map is an argument so that 49-3 can load it lazily.
 - Refinement of D2: a traditional form that is itself used in simplified text is not mapped, because it cannot be converted back (着 to 著, 幺 to 么). A standalone 着 stays simplified; HSK words and chengyu containing it (接着 to 接著) convert through the word exceptions.
 - Refinement of D8: `variant of` only entries do not make a character "simplified" (so 燉 converts back to 炖). `toCanonical` reverses the word exceptions first, then single characters.
+- Review fix (D8): the generator also writes 42 input-only `aliases` (traditional to the simplified characters it may
+  stand for, for the pairs `chars` and `reverseChars` cannot express), read by `toAnswer(typed, expected, map)`.
+  Display conversion and `toCanonical` are unchanged.
 - D3 re-measured: 602 word exceptions (the architect measured about 539).
 - D5: 丬爿, 飞飛, 龟龜, 齐齊, 卤鹵 and 黾黽 are included as "like forms".
 - Not done / limitations: the CC-CEDICT preferred forms are taken as they are (for example 叁 to 參).

@@ -71,6 +71,9 @@ announcements) keep the page language.
 
 ## Status
 
-- IME answers: the answer's own simplified or displayed form is submitted as the simplified character before
-  `canonical()` runs, because a form such as 著 (for 着) is also a simplified character and cannot map back (D8).
-- Not done / limitations: a typed comprehension answer whose traditional form has no reverse mapping stays as typed.
+- Typed answers (IME and typed comprehension) go through `useHanzi().answer(typed, expected)` (D8). Review fix:
+  the earlier IME special case did not accept 著 for 着 with the shipped map, which carried neither direction of
+  that pair. The map now lists such pairs in `aliases`, and the tests run against the committed map.
+- Not done / limitations: matching is by character, not by sense, so any traditional form CC-CEDICT pairs with an
+  expected character is accepted in that position (for example 乾 wherever 干 is expected). A form CC-CEDICT does
+  not pair with the character, or marks only as a "variant of", stays as typed.

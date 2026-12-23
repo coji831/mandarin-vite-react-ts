@@ -15,6 +15,8 @@ export interface ScriptMap {
   readonly words: Readonly<Record<string, string>>;
   /** Traditional character to simplified; no key is itself a simplified character. */
   readonly reverseChars: Readonly<Record<string, string>>;
+  /** Input only: a traditional character to the other simplified characters it may stand for. */
+  readonly aliases: Readonly<Record<string, string>>;
   /** Simplified radical (component) forms to traditional ones. */
   readonly radicals: Readonly<Record<string, string>>;
 }
@@ -50,8 +52,11 @@ function wordTables(map: ScriptMap): WordTables {
   return tables;
 }
 
+const has = (table: Readonly<Record<string, string>>, char: string): boolean =>
+  Object.prototype.hasOwnProperty.call(table, char);
+
 const lookup = (table: Readonly<Record<string, string>>, char: string): string =>
-  Object.prototype.hasOwnProperty.call(table, char) ? table[char] : char;
+  has(table, char) ? table[char] : char;
 
 /** Longest word exception first at each position, else the single character. */
 function convert(text: string, words: WordTable, chars: Readonly<Record<string, string>>): string {
@@ -89,4 +94,29 @@ export function toRadical(text: string, map: ScriptMap): string {
 /** Traditional input back to the simplified form that content is stored and graded in. */
 export function toCanonical(text: string, map: ScriptMap): string {
   return convert(text, wordTables(map).reverse, map.reverseChars);
+}
+
+/** The server's typed-answer normalisation: NFKC, trimmed, single spaces. */
+const normalise = (text: string): string => text.normalize("NFKC").trim().replace(/\s+/g, " ");
+
+/** Whether `typed` is `expected`, or a traditional way of writing that simplified character. */
+const writes = (typed: string, expected: string, map: ScriptMap): boolean =>
+  typed === expected ||
+  lookup(map.reverseChars, typed) === expected ||
+  (has(map.aliases, typed) && map.aliases[typed].includes(expected));
+
+/**
+ * What to submit for text typed in traditional mode. When every character of `typed` writes the
+ * matching character of an expected answer, that answer is returned; otherwise the plain
+ * `toCanonical` text. Matching runs from typed to expected only, so typing 着 never answers 著.
+ */
+export function toAnswer(typed: string, expected: readonly string[], map: ScriptMap): string {
+  const source = [...normalise(typed)];
+  const match = expected.find((answer) => {
+    const target = [...normalise(answer)];
+    return (
+      target.length === source.length && source.every((char, i) => writes(char, target[i], map))
+    );
+  });
+  return match ?? toCanonical(typed, map);
 }

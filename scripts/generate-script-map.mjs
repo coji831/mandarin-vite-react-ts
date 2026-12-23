@@ -106,7 +106,7 @@ function collect(entries) {
 /**
  * D2: preferred traditional form per simplified character. A form that is itself used in simplified
  * text (着 to 著) is dropped: it could not be converted back. Words containing it still convert
- * through the word exceptions.
+ * through the word exceptions, and `aliases` keeps the pair for typed input.
  */
 function buildChars({ positional, singles, inMultiChar, simplifiedChars }) {
   const chars = new Map();
@@ -173,17 +173,41 @@ function buildWords(chars, cedictWords) {
   return words;
 }
 
+/**
+ * Input-only aliases (D8): the traditional forms CC-CEDICT pairs with a simplified character that
+ * neither `chars` nor `reverseChars` can express, mostly because the form is also a simplified
+ * character (著 for 着). Grading reads them only against a known answer; no conversion uses them.
+ * Each value lists the simplified characters the key may stand for.
+ */
+function buildAliases(entries, reverse) {
+  const aliases = new Map();
+  for (const { simplified, traditional, definitions } of entries) {
+    const simp = [...simplified];
+    const trad = [...traditional];
+    if (simp.length !== trad.length) continue;
+    if (definitions.every((definition) => VARIANT_ONLY_RE.test(definition))) continue;
+    trad.forEach((char, i) => {
+      if (char === simp[i] || !inRange(char) || !inRange(simp[i])) return;
+      if (reverse.get(char) === simp[i]) return;
+      aliases.set(char, (aliases.get(char) ?? new Set()).add(simp[i]));
+    });
+  }
+  return new Map([...aliases].map(([char, forms]) => [char, [...forms].sort().join("")]));
+}
+
 export function buildScriptMap() {
   const entries = readJson(CEDICT_FILE);
   const collected = collect(entries);
   const chars = buildChars(collected);
+  const reverse = buildReverseChars(entries, chars, collected.simplifiedChars);
   return {
     source: "Adapted from CC-CEDICT (MDBG), https://www.mdbg.net/chinese/dictionary?page=cc-cedict",
     license: "CC BY-SA 4.0",
     licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
     chars: sorted(chars),
     words: sorted(buildWords(chars, collected.words)),
-    reverseChars: sorted(buildReverseChars(entries, chars, collected.simplifiedChars)),
+    reverseChars: sorted(reverse),
+    aliases: sorted(buildAliases(entries, reverse)),
     radicals: sorted(new Map(RADICALS.map((pair) => [...pair]))),
   };
 }

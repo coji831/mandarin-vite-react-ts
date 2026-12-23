@@ -44,9 +44,9 @@ A learner who needs traditional characters (Taiwan, Hong Kong, overseas communit
 
 None of the items below exists in the tree on 2026-12-23; each is what this epic will add.
 
-- Script map - `apps/frontend/src/shared/script/scriptMap.generated.json` with `{chars, words, reverseChars, radicals}` plus source and licence fields - consumed by the converter (49-1).
-- Converter - `apps/frontend/src/shared/script/convert.ts`: `toTraditional`, `toRadical`, `toCanonical` (pure) - consumed by the hook.
-- Hook - `apps/frontend/src/shared/hooks/useHanzi.ts`: `{script, text, radical, canonical}`, identity functions when simplified or while the map is not loaded - consumed by 49-4 and 49-5.
+- Script map - `apps/frontend/src/shared/script/scriptMap.generated.json` with `{chars, words, reverseChars, aliases, radicals}` plus source and licence fields - consumed by the converter (49-1).
+- Converter - `apps/frontend/src/shared/script/convert.ts`: `toTraditional`, `toRadical`, `toCanonical`, `toAnswer` (pure) - consumed by the hook.
+- Hook - `apps/frontend/src/shared/hooks/useHanzi.ts`: `{script, lang, text, radical, canonical, answer}`, identity functions when simplified or while the map is not loaded - consumed by 49-4 and 49-5.
 - Store - `apps/frontend/src/shared/store/scriptStore.ts`. `shared/` does not import `features/`.
 - Column - nullable `User.scriptPreference` (null means simplified), migration `add_user_script_preference`, with a timestamp after `20261223160000_add_carryover_weight`.
 - `GET /v1/preferences/script` (served under `/api`) - `RequireAuthGuard` - `{success: true, data: {script: "simplified" | "traditional"}}`.
@@ -103,7 +103,7 @@ D1 to D11 and the design note come from the architect's plan for this epic, acce
 - **D5, radicals (2026-12-23)** — a separate explicit allowlist of simplified component forms only (讠訁, 钅釒, 纟糹, 饣飠, 门門, 车車, 贝貝, 见見, 马馬, 鸟鳥, 鱼魚, 页頁, 风風, 长長, 齿齒, 龙龍, 韦韋, 麦麥, 黄黃 and like forms). Everything else is unchanged; the 气 radical stays.
 - **D6, seam (2026-12-23)** — see Seam contracts. The map is loaded by dynamic import only when the script is traditional. Only painted text is converted (including `aria-label`, `title` and live regions); never ids, keys, URLs, `?char=`, `entityId`, API bodies, audio or TTS, grading or the DB.
 - **D7, what stays simplified (2026-12-23)** — grading and stored attempts, audio and TTS, ids and URLs, search data, DB content, the mnemonic edit textarea, the learner's own chat messages, and writing and stroke practice (trace and stroke player). The writing-practice choice follows the design note's recommendation and overrides the architect's earlier idea to draw converted glyphs.
-- **D8, typed input in traditional mode (2026-12-23)** — `IMEQuestionView` submits `raw === question.character ? raw : canonical(raw)` and displays converted labels; `ComprehensionQuestionView` sends `canonical(answer)`. No backend grading change. `reverseChars` holds only characters that are never themselves simplified. No item requires traditional.
+- **D8, typed input in traditional mode (2026-12-23)** — `IMEQuestionView` (expected: the question's character) and `ComprehensionQuestionView` (expected: `acceptedAnswers`) submit `answer(typed, expected)`: the expected answer when every typed character is that character or a traditional form of it, else `canonical(typed)`. `IMEQuestionView` displays converted labels. No backend grading change. `reverseChars` holds only characters that are never themselves simplified; the other CC-CEDICT pairs (著 for 着, 於 for 于) are in `aliases`, which only `answer` reads. Matching is by character, not by sense. No item requires traditional. (Revised 2026-12-23 after code review.)
 - **D9, storage (2026-12-23)** — the nullable column for registered learners; guests use `sessionStorage` with no request. The client caches `{owner, script}` in `sessionStorage`; an identity change resets to simplified, then fetches. A guest choice is not carried into a new account.
 - **D10, API (2026-12-23)** — new module `apps/backend/src/modules/preferences` with the routes under Seam contracts. The `PUT` joins `STUDY_WRITE_INVENTORY` in `apps/backend/tests/integration/admin-study-write-refusal.test.ts` and `apps/backend/src/shared/docs/openapi.yaml`.
 - **D11, attribution (2026-12-23)** — the settings card states "Traditional forms adapted from CC-CEDICT (MDBG), CC BY-SA 4.0" with links, and `content/seed/ATTRIBUTION.md` gets a section (share-alike).
@@ -128,19 +128,19 @@ Approved on recommendation, owner-delegated, 2026-12-23.
 
 **States:**
 
-| State              | Switch                  | Other                                                                                                                                                                   |
-| ------------------ | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Default            | Off                     | —                                                                                                                                                                       |
-| On                 | On                      | Content converted                                                                                                                                                       |
-| Guest              | Works                   | Guest note; no preference request                                                                                                                                       |
-| Preference loading | Disabled, `aria-busy`   | Status "Loading..."                                                                                                                                                     |
-| Load error         | Disabled                | Error `Alert` with Retry                                                                                                                                                |
-| Saving             | Optimistic, disabled    | Status "Saving..."                                                                                                                                                      |
-| Save error         | Reverted                | `Alert`                                                                                                                                                                 |
-| Offline registered | Disabled                | Warn `Alert` "Nothing was sent."                                                                                                                                        |
-| Offline guest      | Works if the map cached | Otherwise the chunk-failure state                                                                                                                                       |
-| Map loading        | `aria-busy`             | Status "Loading..."; preview shows both strings                                                                                                                         |
-| Map chunk failure  | Stays On and enabled    | Content simplified; warn `Alert` "Could not load traditional characters" / "Text is shown in simplified characters for now." with Retry; other pages fall back silently |
+| State              | Switch                  | Other                                                                                                                                                                                                           |
+| ------------------ | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Default            | Off                     | —                                                                                                                                                                                                               |
+| On                 | On                      | Content converted                                                                                                                                                                                               |
+| Guest              | Works                   | Guest note; no preference request                                                                                                                                                                               |
+| Preference loading | Disabled, `aria-busy`   | Status "Loading..."                                                                                                                                                                                             |
+| Load error         | Disabled                | Error `Alert` with Retry                                                                                                                                                                                        |
+| Saving             | Optimistic, disabled    | Status "Saving..."                                                                                                                                                                                              |
+| Save error         | Reverted                | `Alert`                                                                                                                                                                                                         |
+| Offline registered | Disabled                | Warn `Alert` "Nothing was sent."                                                                                                                                                                                |
+| Offline guest      | Works if the map cached | Otherwise the chunk-failure state                                                                                                                                                                               |
+| Map loading        | `aria-busy`             | Status "Loading..."; preview shows both strings                                                                                                                                                                 |
+| Map chunk failure  | Stays On and enabled    | Content simplified; warn `Alert` "Could not load traditional characters" / "Text is shown in simplified characters for now." with Retry (reloads the page; not offered offline); other pages fall back silently |
 
 Hover, focus-visible and active styles are the spine component defaults. The card has no empty state; non-Han or unmapped text passes through unchanged.
 

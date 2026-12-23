@@ -38,7 +38,7 @@ export function ComprehensionQuestionView() {
   const error = useQuizSessionStore((s) => s.error);
   const question = questions[currentIndex];
 
-  const { text, canonical, lang } = useHanzi();
+  const { text, answer: toGraded, lang } = useHanzi();
 
   const [answer, setAnswer] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -81,7 +81,9 @@ export function ComprehensionQuestionView() {
   const commit = () => {
     if (!canCommit) return;
     setSubmitting(true);
-    void submitAnswer(canonical(answer.trim()), 0).finally(() => setSubmitting(false));
+    const expected =
+      question.acceptedAnswers ?? (question.correctAnswer ? [question.correctAnswer] : []);
+    void submitAnswer(toGraded(answer.trim(), expected), 0).finally(() => setSubmitting(false));
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
