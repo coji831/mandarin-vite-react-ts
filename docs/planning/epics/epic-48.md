@@ -48,8 +48,8 @@ surfaces are behind flags, and a bad cohort can be rolled back without a deploy.
 - **Gated rollout:** 10% → 50% → 100% with the retention and churn baselines from 47 as the stop signal.
 - **Rollback drill:** revert a flag and confirm the product returns to the prior state without data loss;
   a **1-click rollback runbook** is committed in the repo (F-13, recorded 2026-12-16), in
-  `docs/guides/operations/deployment.md` §Rollback (`:425`) — the repo retired the two-layer runbook
-  and `docs/runbooks/backend-rollback.md` on 2026-08-25 (`:446`); this drill supersedes that note's
+  `docs/guides/operations/deployment.md` §Rollback (`:482`) — the repo retired the two-layer runbook
+  and `docs/runbooks/backend-rollback.md` on 2026-08-25 (`:503`); this drill supersedes that note's
   "no rehearsal" stance (recorded 2026-12-16).
 - **Staging data hygiene (F-07, recorded 2026-12-16):** the staging seed carries **zero raw PII**,
   asserted at staging seed time. _(Premise corrected 2026-12-16, clause 3: the tree has no
@@ -90,7 +90,7 @@ environment tier; 60 fps stroke validation (post-v1).
 
 **UI scope:** `UI: none new — the ErrorBoundary and consent banner come from 33.` _(Premise correction 2026-12-15: "39" was old-numbering residue — old 39 → new 33 (Observability & Production Hardening), which owns the ErrorBoundary and consent banner; see [Old to new](../epics-25-49.md#old-to-new).)_
 
-**Dependencies:** needs 31-47 complete — **32 and 33 included** (closure clause 1's sole declared exception: the release gate assembles 31–47). **Blocks:** launch — **the only declared release gate** in epics 27-49. _(Updated 2026-12-16: wording aligned to clause 1 — "assembles 31–47 (32/33 included)"; 31 named — it took the moved 29-3/29-5/29-6.)_
+**Dependencies:** needs 31-47 complete, with 45 and 47 `completed` before 48 starts (owner answer 3A restated 2026-12-22; matches `scripts/epic-ready.mjs`) — **32 and 33 included** (closure clause 1's sole declared exception: the release gate assembles 31–47). **Blocks:** launch — **the only declared release gate** in epics 27-49. _(Updated 2026-12-16: wording aligned to clause 1 — "assembles 31–47 (32/33 included)"; 31 named — it took the moved 29-3/29-5/29-6.)_
 
 **Close criteria:** E2E evidence, the rollback drill record, the **rollback runbook committed** in the repo (F-13), the RBAC matrix, the UAT record, the VER-02 / VER-03 records, the staging PII assertion, the goal-router `docs/design.md` + design-gate browser capture (Incoming from Epic 30), and Tier 1 + Tier 2 green on both apps.
 
@@ -141,7 +141,7 @@ close` and its owner-move record. Epic 40 is not reopened by this entry.
       11. Three type errors in `scripts/enrich`. Status: closed (`372e10de`). Owner: not named in epic 45.
       12. `intervalDays` semantics. Status: decided (2026-12-21). Owner: not named in epic 45.
 
-  - **3A, "31-47 complete" rule.** "31-47 complete" counts `completed-with-gaps` as complete; the gaps of epics 45 and 47 move into epic 48 (owner answer 3A, 2026-12-22).
+  - **3A, "31-47 complete" rule.** "31-47 complete" is restated (2026-12-22): 45 and 47 are `completed` before 48 starts. This supersedes the earlier `completed-with-gaps` wording. The gaps of epics 45 and 47 move into epic 48 (owner answer 3A, 2026-12-22).
   - **ADR-06 clause, recorded in repo** (owner answer 4A, 2026-12-22): "review_rating is written inside the SRS write transaction via ActivityService.recordWithin(tx); a failing write rolls the review back. All other telemetry is non-blocking (fire-and-forget); flags are evaluated at the API/router." Evidence: `docs/planning/epics/epic-32.md` `## Decision 2026-12-22: review_rating write path`; `apps/backend/src/modules/review/services/__tests__/ReviewService.test.ts:615` (failing `recordWithin` mock). Carry-forward (q) in `docs/epics/epic-47/README.md` is closed by this answer.
   - **Epic 41 gate (owner answer 6A, 2026-12-22).** Epic 41 must close before epic 48 starts (owner answer 6A, 2026-12-22). Epic 41 status is unchanged in this record.
   - **Pivot adapter story timing (owner answer 7A, 2026-12-22).** The pivot learner-state adapter story is planned as part of epic 48's planning, not before (owner answer 7A, 2026-12-22).
@@ -150,11 +150,9 @@ close` and its owner-move record. Epic 40 is not reopened by this entry.
 
 - **Design-gate browser capture + missing `design.md` (S-16 owner assignment).** Epic 30's two unowned
   residual items — the design-gate post-implementation browser capture of `/learn/goal-router` (not
-  captured at Epic 30 close, recorded as a known limitation) and the missing
-  `apps/frontend/src/features/goal-router/docs/design.md` (docs debt; the design spec carries the
-  design record) — were assigned to this epic (Epic 30's `## Planning reconciliation`, recorded
+  captured at Epic 30 close, recorded as a known limitation) and the goal-router design doc `apps/frontend/src/features/goal-router/docs/design.md` (present in the tree, checked 2026-12-22; the remaining item is the design-gate browser capture) — were assigned to this epic (Epic 30's `## Planning reconciliation`, recorded
   2026-12-15). Both are 48's own deliverables (clause 1): the route exists
-  (`apps/frontend/src/router/LearnRoutes.tsx:54`) and the file is absent from the feature folder;
+  (`apps/frontend/src/router/LearnRoutes.tsx:64`) and the file is absent from the feature folder;
   they are captured/written inside 48's stories and listed in its close criteria (recorded
   2026-12-16).
 
@@ -184,8 +182,8 @@ close` and its owner-move record. Epic 40 is not reopened by this entry.
   rollback = toggle the offending flag off (zero-downtime behavioural rollback) or CD rollback to the
   prior immutable container artifact, "rehearsed in staging prior to launch". → research Stage 4
   IaC §5.1; ADR-06 (flag evaluation at API/router, async telemetry).
-- **Where does the runbook live?** `docs/guides/operations/deployment.md` §Rollback (`:425`);
-  `docs/runbooks/` does not exist (retired 2026-08-25, `:446`). The repo's "no rehearsal" note is
+- **Where does the runbook live?** `docs/guides/operations/deployment.md` §Rollback (`:482`);
+  `docs/runbooks/` does not exist (retired 2026-08-25, `:503`). The repo's "no rehearsal" note is
   superseded by VER-04's drill (Boundary correction).
 - **What do the load/rate-limit/audio checks run against?** `express-rate-limit` configs
   (`apps/backend/src/nest/rate-limit.config.ts`), artillery harness

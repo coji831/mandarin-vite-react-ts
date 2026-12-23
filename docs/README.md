@@ -200,7 +200,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | Purpose | Status | Link |
 | --- | --- | --- |
 | Complete guide for running the NestJS backend locally, understanding architecture, and following development best practices | active | [docs/guides/setup/backend-development.md](guides/setup/backend-development.md) |
-| Comprehensive PostgreSQL and Prisma setup for local development and production | **review** | [docs/guides/setup/database.md](guides/setup/database.md) |
+| Comprehensive PostgreSQL and Prisma setup for local development and production | active | [docs/guides/setup/database.md](guides/setup/database.md) |
 | Comprehensive guide for frontend development with React, TypeScript, and Vite | **review** | [docs/guides/setup/frontend-development.md](guides/setup/frontend-development.md) |
 | Configure ESLint, Prettier, and TypeScript checking in the project | **review** | [docs/guides/setup/linting.md](guides/setup/linting.md) |
 | Configure Redis for caching, session management, and rate limiting | **review** | [docs/guides/setup/redis.md](guides/setup/redis.md) |
@@ -225,7 +225,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 
 | Purpose | Status | Link |
 | --- | --- | --- |
-| Patterns, examples, and configuration for testing backend services (apps/backend) | **review** | [docs/guides/testing/backend.md](guides/testing/backend.md) |
+| Patterns, examples, and configuration for testing backend services (apps/backend) | active | [docs/guides/testing/backend.md](guides/testing/backend.md) |
 | How to pin a security or coverage audit as a test that re-derives its subject from source, and how to leave tripwires when a feature is deliberately removed | **review** | [docs/guides/testing/executable-audits.md](guides/testing/executable-audits.md) |
 | Patterns, examples, and configuration for testing frontend code | **review** | [docs/guides/testing/frontend.md](guides/testing/frontend.md) |
 | Maintained, versioned list of KNOWN pre-existing failures so agents don't re-triage the same known-broken items | active | [docs/guides/testing/known-failures.md](guides/testing/known-failures.md) |

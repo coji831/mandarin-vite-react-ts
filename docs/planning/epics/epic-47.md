@@ -3,7 +3,7 @@ purpose: "Telemetry & KPIs — retention, pivot churn, switch adoption and speak
 status: ratified
 last-verified: 2026-12-22
 type: planning
-epic-status: completed-with-gaps
+epic-status: in-progress
 dependencies: [27, 32, 33, 35, 37, 38, 40, 41]
 ---
 

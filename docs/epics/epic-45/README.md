@@ -1,7 +1,7 @@
 ---
 purpose: "Epic 45 close record — FSRS Deep Modeling: `@mandarin/srs-core` (pinned ts-fsrs 5.4.1, FE+BE parity), UserSrsParams, scheduler swap off interval-doubling, per-user fitting job (T2.1 + T2.2). Closed completed-with-gaps; no UI."
 status: completed-with-gaps
-last-verified: 2026-12-21
+last-verified: 2026-12-22
 type: planning
 ---
 
@@ -88,6 +88,8 @@ Stand up one shared FSRS engine, `@mandarin/srs-core`, wrapping a pinned `ts-fsr
 
 Story docs: [45-01](story-45-01-srs-core-and-params.md), [45-02](story-45-02-parity-fixtures.md), [45-03](story-45-03-user-srs-params-repo.md), [45-04](story-45-04-scheduler-swap.md), [45-05](story-45-05-fitting-job.md), [45-06](story-45-06-guest-srs.md), [45-07](story-45-07-close-verification.md).
 
+Gap stories (planned, 2026-12-22): [45-G1](story-45-g1-binding-linux-ci.md) (named gap 2), [45-G2](story-45-g2-node24-ci-parity.md) (named gaps 6 and 9), [45-G3](story-45-g3-db-integration-tests.md) (named gap 4, AC3), [45-G4](story-45-g4-fitting-run.md) (named gap 5, AC5). Their ids carry a letter, so the numeric story-name pattern in `scripts/epic-close.mjs` does not read them.
+
 ## Acceptance criteria
 
 AC1–AC5 are the binding text in `docs/planning/epics/epic-45.md`, unchanged. Each box is ticked at close only if delivered and verified; an undelivered AC stays unticked and the epic closes `completed-with-gaps`.
@@ -128,7 +130,7 @@ Gate 1 (format) and the epic's Tier 1 rows are not part of this close record; th
 
 **Gap-work update (2026-12-21, after `164254ce`).** The table above is the close-time record and is not re-measured here. No test suite was re-run in this update. Gate 1 was run on the touched doc (`prettier --check`), and its result is recorded in the commit report, not as a new row.
 
-**Open-items close (2026-12-21, after `d6b0eba4`).** Design-audit re-measured for KF-006: 276 errors, 405 warnings, 681 findings; no finding is in a file touched by epic 45 (checked against `git diff --name-only main...HEAD`). Frontend README corrected (`d6b0eba4`). No test suite was re-run in this update; the close-time table above is unchanged. Still open, and why: the Linux binding job (named gap 2) and the rollback integration test (named gap 4) need a push and a `TEST_DATABASE_URL`; Node 24 and the CI parity run (named gaps 6 and 9) are observed only through CI.
+**Open-items close (2026-12-21, after `d6b0eba4`).** Design-audit re-measured for KF-006: 276 errors, 405 warnings, 681 findings; no finding is in a file touched by epic 45 (checked against `git diff --name-only main...HEAD`). Frontend README corrected (`d6b0eba4`). No test suite was re-run in this update; the close-time table above is unchanged. Still open, and why: the Linux binding job (named gap 2) and the rollback integration test (named gap 4) need a push and a disposable `DATABASE_URL`; Node 24 and the CI parity run (named gaps 6 and 9) are observed only through CI.
 
 ## Surface table
 
@@ -154,7 +156,7 @@ Premise corrections above record line numbers as checked on 2026-12-21 at planni
 1. **UI wiring, guest path: closed in `87a0ba13`.** `useReview.ts` calls `recordGuestRating(item.id, rating)` for guests, covered by `useReview.guest.test.tsx`. No browser run. The stale statement in `apps/frontend/README.md` is corrected in `d6b0eba4`.
 2. **Story 45-05 AC5, Linux binding load: open.** The Windows `win32-x64` load is verified. A `binding-linux` job was added in `dd54d7db` (`.github/workflows/ci.yml`, script `apps/backend/scripts/verify/binding-load-check.cjs`) for glibc on `ubuntu-latest` and musl on `node:24-alpine`. It has not been observed on a GitHub runner, and it is informational: it is not in the `ci` verdict's needs list. Story 45-05 stays `in-progress`.
 3. **Migrations applied to the dev database, 2026-12-21 (closed).** `20261221120000_add_user_srs_params` (45-01) and `20261221130000_add_user_srs_fit_state` (45-05) were applied via `prisma migrate deploy` (status up to date; 15 of 15 columns confirmed read-only). `prisma migrate dev` was blocked on the Neon development database by drift on `20261220130000_add_path_transition_bridge`. AC3 and AC5 stay unticked above, because no row-level persistence proof is recorded. The story file for 45-01 (AC4 and its `in-progress` status) is not yet updated for this; that is a follow-up.
-4. **Real-DB rollback test: written, not run against a database.** `apps/backend/tests/integration/review-rating-rollback.test.ts` was added in `a58773a1` and gated on `TEST_DATABASE_URL` in `05d4dc80`, so it skips by default. The same-transaction `review_rating` write (`6ab8d4d9`, which predates the `ddc51b5a` close record) is covered by mocked unit tests. KF-007 in `known-failures.md` is unchanged.
+4. **Real-DB rollback test: written, not run against a database.** `apps/backend/tests/integration/review-rating-rollback.test.ts` was added in `a58773a1` and gated on `TEST_DATABASE_URL` in `05d4dc80`. The variable is now `DATABASE_URL` through `getDatabaseUrl()` (corrected 2026-12-22): the test throws when it is unset and skips only when the database does not answer a probe. The same-transaction `review_rating` write (`6ab8d4d9`, which predates the `ddc51b5a` close record) is covered by mocked unit tests. KF-007 in `known-failures.md` is unchanged.
 5. **Fitting batch driver: driver closed in `8f9de979`; scheduling closed by decision (2026-12-21).** `apps/backend/scripts/dev/fit-srs-params.ts` (`npm run script:fit-srs-params`) selects users at the review floor and calls `SrsFittingService.fitUserIfDue`. Scheduling is an ops responsibility, not an in-process timer (decision, 2026-12-21), so the backend-audit medium (no caller in `apps/backend/src`) is accepted on that basis. Ops prerequisite: run with `NODE_ENV=production` and `DATABASE_URL` set explicitly, because the shared config can load the root `.env.local` otherwise (a pre-existing behaviour, recorded in `164254ce`). Not yet run against a database.
 6. **Node runtime.** Tests ran on Node 20.19.4; the repo declares `>=24`. Node 24 is verified only through CI, and no CI run for this epic's jobs has been observed.
 7. **Pivot-owner decision: closed (2026-12-21).** The epic 35 `audio_spoken` mastery predicate now reads FSRS stability. Under default parameters a first `good` or `again` on a new card schedules 0 days (learning steps of about 1 and 10 minutes), and a first `easy` schedules 8 days (was 3). The pivot owner's sign-off is recorded as the acceptance in the Decisions section (2026-12-21); no predicate change in epic 45.

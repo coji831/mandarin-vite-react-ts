@@ -220,7 +220,7 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 
 | Unit | Code | Doc | Status | Debt | Gate |
 | --- | --- | --- | --- | --- | --- |
-| **Agentic layer (instructions 16 + agents 9 + skills 8)** | ✅ | .claude/rules/agent-instructions.md | **documented** layer-level: `**Last updated:** 2026-12-19` | — | check:system-map |
+| **Agentic layer (instructions 16 + agents 9 + skills 8)** | ✅ | .claude/rules/agent-instructions.md | **documented** layer-level: `**Last updated:** 2026-12-22` | — | check:system-map |
 | instructions/a11y-floor | ✅ | .claude/rules/a11y-floor.md | documented | — | check:system-map |
 | instructions/backend-error-messages | ✅ | .claude/rules/backend-error-messages.md | documented | — | check:system-map |
 | instructions/documentation-standards | ✅ | .claude/rules/documentation-standards.md | documented | — | check:system-map |

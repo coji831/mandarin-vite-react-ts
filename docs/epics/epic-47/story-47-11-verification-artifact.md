@@ -33,7 +33,7 @@ Artifact: `docs/epics/epic-47/verification-artifact-47-1.md`, committed. Repo-ro
 | `npx vitest run src/modules/activity/__tests__/activity-taxonomy-assertion.test.ts src/modules/telemetry` (apps/backend) | pass, 10 files, 108 tests (taxonomy assertion 5/5 on its own)       |
 | `npx prettier --check docs/epics/epic-47/verification-artifact-47-1.md`                                                  | pass, Prettier code style                                           |
 | `npm run test:changed:backend`                                                                                           | not run as a script; the targeted vitest run above was used instead |
-| Integration test `tests/integration/telemetry-read-adapters.test.ts` (needs `TEST_DATABASE_URL`)                         | not run in this story; 47-3 recorded 8 passing on fixture rows      |
+| Integration test `tests/integration/telemetry-read-adapters.test.ts` (needs `DATABASE_URL`, a disposable database)       | not run in this story; 47-3 recorded 8 passing on fixture rows      |
 | `backend-audit` skill                                                                                                    | not run in this story                                               |
 
 ## Status
