@@ -57,6 +57,7 @@
    than accent ink, so the affordance is not colour-only (SC 1.4.1). */
 .reading-view--paper .sentence-word.sentence-word--unknown {
   color: var(--text-paper-primary);
+  /* Stays local: the underline is scoped to the paper sheet state, not the markup. */
   text-decoration: underline;
   text-decoration-color: var(--text-paper-tertiary);
   text-underline-offset: 0.15em;

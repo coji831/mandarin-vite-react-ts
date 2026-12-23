@@ -101,7 +101,6 @@
 .chengyu-hub__segment-token {
   padding: 0;
   color: var(--accent-fill);
-  text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
 }

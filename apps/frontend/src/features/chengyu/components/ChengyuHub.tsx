@@ -72,7 +72,7 @@ function ExampleBlock({
                 key={`${idx}-${segment.text}`}
                 type="button"
                 lang={lang}
-                className="chengyu-hub__segment-token btn-base font-sm"
+                className="chengyu-hub__segment-token btn-base font-sm text-underline"
                 title={title}
                 aria-label={title}
                 onClick={() => onSegmentClick(segment)}

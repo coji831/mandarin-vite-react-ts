@@ -74,7 +74,7 @@ function ExampleBlock({
                 key={`${idx}-${segment.text}`}
                 type="button"
                 lang={lang}
-                className="grammar-hub__segment-token btn-base font-sm"
+                className="grammar-hub__segment-token btn-base font-sm text-underline"
                 title={title}
                 aria-label={title}
                 onClick={() => onSegmentClick(segment)}
