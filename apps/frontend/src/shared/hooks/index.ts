@@ -26,3 +26,5 @@ export type {
   SetSearchParamState,
   SearchParamsBatch,
 } from "./useSearchParamState";
+export { useHanzi } from "./useHanzi";
+export type { UseHanziResult } from "./useHanzi";

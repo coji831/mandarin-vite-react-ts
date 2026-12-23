@@ -7,3 +7,5 @@ export type { HubState, HubPeek, HubOrigin } from "./hubStore";
 export { openHub, closeHub, closeHubFromHistory } from "../hub-entry";
 export { useAudioStore } from "./audioStore";
 export type { AudioStoreState } from "./audioStore";
+export { useScriptStore, GUEST_SCRIPT_OWNER, SCRIPT_CACHE_KEY } from "./scriptStore";
+export type { ScriptState, ScriptMapStatus } from "./scriptStore";

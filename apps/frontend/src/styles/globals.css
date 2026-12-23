@@ -719,6 +719,9 @@ body {
 /* ═══════════════════════════════════════════════
    Utility: Text Alignment & Whitespace
    ═══════════════════════════════════════════════ */
+.text-underline {
+  text-decoration: underline;
+}
 .text-center {
   text-align: center;
 }
@@ -955,6 +958,13 @@ body {
 }
 .focus\:border-primary:focus {
   border-color: var(--accent-fill);
+}
+
+/* Traditional-character text (Epic 49): a Traditional Chinese face, so shared code points take the
+   traditional glyph shapes. */
+:lang(zh-Hant) {
+  --font-hanzi: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  font-family: var(--font-hanzi);
 }
 
 /* ═══════════════════════════════════════════════

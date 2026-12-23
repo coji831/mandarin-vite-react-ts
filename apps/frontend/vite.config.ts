@@ -21,8 +21,13 @@ export default defineConfig({
         manualChunks(id) {
           // Keep shared/ modules together to prevent circular dependency
           // warnings when feature chunks import from shared barrels that
-          // re-export from internal source files.
-          if (id.includes("/src/shared/") && !id.includes("node_modules")) {
+          // re-export from internal source files. The script map is excluded so it
+          // stays its own chunk, downloaded only for traditional characters.
+          if (
+            id.includes("/src/shared/") &&
+            !id.includes("node_modules") &&
+            !id.endsWith("scriptMap.generated.json")
+          ) {
             return "shared";
           }
         },
