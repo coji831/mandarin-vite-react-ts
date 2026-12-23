@@ -164,6 +164,14 @@ const OPTIONAL_AUTH_ROUTES: OptionalAuthRouteRow[] = [
   },
   {
     verb: "POST",
+    path: "/v1/exam-prep/mocks/start",
+    handler: "src/modules/exam-prep/nest/exam-prep-nest.controller.ts#start",
+    guestBehaviour:
+      "assembles the mock from the authored item pool and returns it; the handler reads no `req.userId` and writes nothing (Story 48-2: the guard only refuses an ADMIN-role token)",
+    reaches: "ExamMockService.startMock → ExamItemRepository (authored pool, no per-user read)",
+  },
+  {
+    verb: "POST",
     path: "/v1/exam-prep/mocks/submit",
     handler: "src/modules/exam-prep/nest/exam-prep-nest.controller.ts#submit",
     guestBehaviour:
@@ -458,7 +466,7 @@ const OPTIONAL_USER_ID_SIGNATURES: OptionalUserIdRow[] = [
     declares: "userId: string | null",
     disposition:
       "guarded-unreachable:src/modules/mnemonics/nest/mnemonics-nest.controller.ts#generateMnemonic",
-    evidence: "@UseGuards(RequireAuthGuard)",
+    evidence: "@UseGuards(RequireAuthGuard, DenyAdminStudyWriteGuard)",
   },
   {
     // Contract mirror of `MnemonicsRepository.findByCharacterAndUser`.
@@ -474,7 +482,7 @@ const OPTIONAL_USER_ID_SIGNATURES: OptionalUserIdRow[] = [
     declares: "userId: string | null",
     disposition:
       "guarded-unreachable:src/modules/mnemonics/nest/mnemonics-nest.controller.ts#generateMnemonic",
-    evidence: "@UseGuards(RequireAuthGuard)",
+    evidence: "@UseGuards(RequireAuthGuard, DenyAdminStudyWriteGuard)",
   },
   {
     // Contract mirror of `MnemonicsService.getMnemonic`.

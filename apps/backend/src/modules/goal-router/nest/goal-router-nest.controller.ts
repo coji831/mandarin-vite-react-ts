@@ -36,6 +36,7 @@ import type { Request } from "express";
 import type { LoopPreviewResponse } from "@mandarin/shared-types";
 import { createLogger } from "../../../shared/utils/logger.js";
 import { RequireAuthGuard } from "../../../nest/guards/require-auth.guard.js";
+import { DenyAdminStudyWriteGuard } from "../../../nest/guards/deny-admin-study-write.guard.js";
 import { GoalRouterService } from "../services/GoalRouterService.js";
 import { LoopPreviewService } from "../services/LoopPreviewService.js";
 import { GoalAnswersValidationError, type GoalDecisionResponseDto } from "../types/index.js";
@@ -52,7 +53,7 @@ export class GoalRouterNestController {
   /** POST /v1/goal-router/decisions — validate, recompute and commit. */
   @Post("decisions")
   @HttpCode(200)
-  @UseGuards(RequireAuthGuard)
+  @UseGuards(RequireAuthGuard, DenyAdminStudyWriteGuard)
   async decide(@Body() body: unknown, @Req() req: Request): Promise<GoalDecisionResponseDto> {
     try {
       const userId = req.userId as string;

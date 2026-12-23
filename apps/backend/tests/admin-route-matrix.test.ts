@@ -43,7 +43,25 @@ const GLOBAL_PREFIX = "/api";
  * Reviewed admin route inventory, as `METHOD path`. The matrix enumerates the live app; this list
  * is the reviewer's confirmation. A new `/v1/admin/*` route fails until it is added here.
  */
-export const ADMIN_ROUTE_INVENTORY = ["GET /v1/admin/telemetry/kpis"];
+export const ADMIN_ROUTE_INVENTORY = [
+  "GET /v1/admin/telemetry/kpis",
+  "PUT /v1/admin/flags/:flagKey",
+  "PUT /v1/admin/curriculum/words/:wordId/hsk-level",
+  "PUT /v1/admin/curriculum/characters/:characterId/hsk-level",
+  "GET /v1/admin/carryover/weight",
+  "PUT /v1/admin/carryover/weight",
+];
+
+/**
+ * Reviewed admin WRITE inventory, as `METHOD path`. Each write appends an AuditLog row (who, when,
+ * what) in the same transaction. A new admin write fails until it is added here and audited.
+ */
+export const ADMIN_WRITE_INVENTORY = [
+  "PUT /v1/admin/flags/:flagKey",
+  "PUT /v1/admin/curriculum/words/:wordId/hsk-level",
+  "PUT /v1/admin/curriculum/characters/:characterId/hsk-level",
+  "PUT /v1/admin/carryover/weight",
+];
 
 export interface EnumeratedRoute {
   /** HTTP method name, e.g. `GET`. */
@@ -195,8 +213,10 @@ describe("admin route matrix (Epic 48 / Story 48-2)", () => {
     },
   );
 
-  it("is read-only: no admin route is a write, so an admin token has no admin path that mutates study state", () => {
-    expect(adminRoutes.filter((route) => route.method !== "GET").map(adminRouteLabel)).toEqual([]);
+  it("admin writes are exactly the reviewed write inventory, so no admin write reaches study state", () => {
+    expect(adminRoutes.filter((route) => route.method !== "GET").map(adminRouteLabel)).toEqual(
+      ADMIN_WRITE_INVENTORY,
+    );
   });
 
   it("the deny-by-default check fails a synthetic admin route that lacks AdminGuard", () => {

@@ -9,8 +9,9 @@
  *     refuses an anonymous request with 401;
  *   - a refused admin request writes no `AuditLog` row.
  *
- *   Not covered here, and left open in the story: an admin token mutating personal study state
- *   (no admin write route exists), and an `AuditLog` row written by an admin write route (none exists).
+ *   The admin write route `PUT /v1/admin/flags/:flagKey` and its AuditLog row are proved in
+ *   `admin-flag-toggle-audit.test.ts`. Curriculum edit and carryover-weight change have no route yet
+ *   (see the story's Status section).
  *
  *   No `describe.skipIf`: an unreachable test database fails this file instead of skipping it.
  */
@@ -44,7 +45,22 @@ const ADMIN_PATH_PREFIX = "/v1/admin";
 const GLOBAL_PREFIX = "/api";
 
 /** Reviewed admin route inventory, as `METHOD path`. A new admin route fails until reviewed here. */
-const ADMIN_ROUTE_INVENTORY = ["GET /v1/admin/telemetry/kpis"];
+const ADMIN_ROUTE_INVENTORY = [
+  "GET /v1/admin/telemetry/kpis",
+  "PUT /v1/admin/flags/:flagKey",
+  "PUT /v1/admin/curriculum/words/:wordId/hsk-level",
+  "PUT /v1/admin/curriculum/characters/:characterId/hsk-level",
+  "GET /v1/admin/carryover/weight",
+  "PUT /v1/admin/carryover/weight",
+];
+
+/** Reviewed admin WRITE inventory. Each write appends one AuditLog row in the same transaction. */
+const ADMIN_WRITE_INVENTORY = [
+  "PUT /v1/admin/flags/:flagKey",
+  "PUT /v1/admin/curriculum/words/:wordId/hsk-level",
+  "PUT /v1/admin/curriculum/characters/:characterId/hsk-level",
+  "PUT /v1/admin/carryover/weight",
+];
 
 /** Sentinel that rolls a transaction back after the assertions have read what they need. */
 const ROLLBACK = new Error("rollback: AuditLog insert test leaves no rows behind");

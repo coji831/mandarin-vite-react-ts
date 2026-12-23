@@ -24,6 +24,7 @@ import {
 import type { Request } from "express";
 import { createLogger } from "../../../shared/utils/logger.js";
 import { RequireAuthGuard } from "../../../nest/guards/require-auth.guard.js";
+import { DenyAdminStudyWriteGuard } from "../../../nest/guards/deny-admin-study-write.guard.js";
 import {
   TypingItemNotFoundError,
   TypingVerifyService,
@@ -69,7 +70,7 @@ export class TypingNestController {
 
   @Post("verify")
   @HttpCode(200)
-  @UseGuards(RequireAuthGuard)
+  @UseGuards(RequireAuthGuard, DenyAdminStudyWriteGuard)
   async verify(@Body() body: unknown, @Req() req: Request): Promise<TypingVerifyResult> {
     const userId = req.userId as string;
     if (!userId) {

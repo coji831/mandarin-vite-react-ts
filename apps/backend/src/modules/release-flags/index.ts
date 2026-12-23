@@ -14,3 +14,5 @@ export { ReleaseFlagEvaluator, decide } from "./services/release-flag.evaluator.
 export { RELEASE_FLAG_OFF_ERROR, ReleaseFlagGuard } from "./nest/release-flag.guard.js";
 export { RELEASE_FLAG_METADATA, RequireReleaseFlag } from "./nest/release-flag.decorator.js";
 export { ReleaseFlagsModule } from "./nest/release-flags.module.js";
+export { ReleaseFlagAdminController } from "./nest/release-flag-admin.controller.js";
+export { ReleaseFlagAdminService } from "./services/release-flag-admin.service.js";

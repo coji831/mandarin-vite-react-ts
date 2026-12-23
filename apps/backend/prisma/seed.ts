@@ -705,6 +705,56 @@ async function main() {
   }
   console.log("  ✅ Grammar hskLevel coverage OK: 0 null levels\n");
 
+  // ── Post-seed HSK-level consistency (Epic 48 / Story 48-2, curriculum edit) ──
+  // The admin curriculum route writes Word.hskLevel with one WordHskLevel row at the same level, and
+  // Character.hskLevel with its CharacterHskLevel row. A reseed must leave the two sides in step, so any
+  // drift fails the seed rather than surfacing later as a wrong level in the app.
+  //   - a word's primary level must equal the minimum of its WordHskLevel rows;
+  //   - a character's level must equal its CharacterHskLevel row, in both directions;
+  //   - no WordHskLevel row may point at a word with a null primary level.
+  console.log("🏷️  Post-seed: HSK-level consistency (Word / Character vs their level rows)...");
+  const hskCounts = await prisma.$queryRaw<
+    Array<{
+      wordPrimaryMismatch: bigint;
+      characterLevelMismatch: bigint;
+      characterTagWithoutLevel: bigint;
+      wordTagWithoutLevel: bigint;
+    }>
+  >`
+    SELECT
+      (SELECT COUNT(*) FROM "Word" w
+        WHERE w."hskLevel" IS NOT NULL
+          AND (SELECT MIN(h."hskLevel") FROM "WordHskLevel" h WHERE h."wordId" = w."id")
+              IS DISTINCT FROM w."hskLevel") AS "wordPrimaryMismatch",
+      (SELECT COUNT(*) FROM "Character" c
+        WHERE c."hskLevel" IS NOT NULL
+          AND (SELECT h."hskLevel" FROM "CharacterHskLevel" h WHERE h."characterId" = c."id")
+              IS DISTINCT FROM c."hskLevel") AS "characterLevelMismatch",
+      (SELECT COUNT(*) FROM "CharacterHskLevel" h
+        JOIN "Character" c ON c."id" = h."characterId"
+        WHERE c."hskLevel" IS NULL) AS "characterTagWithoutLevel",
+      (SELECT COUNT(*) FROM "WordHskLevel" h
+        JOIN "Word" w ON w."id" = h."wordId"
+        WHERE w."hskLevel" IS NULL) AS "wordTagWithoutLevel"
+  `;
+  const hc = hskCounts[0] ?? {
+    wordPrimaryMismatch: 0n,
+    characterLevelMismatch: 0n,
+    characterTagWithoutLevel: 0n,
+    wordTagWithoutLevel: 0n,
+  };
+  const hskBad =
+    Number(hc.wordPrimaryMismatch) +
+    Number(hc.characterLevelMismatch) +
+    Number(hc.characterTagWithoutLevel) +
+    Number(hc.wordTagWithoutLevel);
+  if (hskBad > 0) {
+    throw new Error(
+      `HSK-level consistency failed: wordPrimaryMismatch=${Number(hc.wordPrimaryMismatch)}, characterLevelMismatch=${Number(hc.characterLevelMismatch)}, characterTagWithoutLevel=${Number(hc.characterTagWithoutLevel)}, wordTagWithoutLevel=${Number(hc.wordTagWithoutLevel)}`,
+    );
+  }
+  console.log("  ✅ HSK-level consistency OK: word and character levels match their level rows\n");
+
   // ── Post-seed quiz-format bank verification (anchor resolution + counts) ──
   // The items live ON the anchor row, so an orphan is structurally impossible —
   // the check that CAN fail is a count mismatch: a bank item whose anchor lost

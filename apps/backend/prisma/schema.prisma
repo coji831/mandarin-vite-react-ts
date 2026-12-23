@@ -1244,6 +1244,20 @@ model AuditLog {
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
+// CarryoverWeight (Epic 48 / Story 48-2 — carryover-weight admin setting)
+// ═══════════════════════════════════════════════════════════════════════════
+// Single-row settings table: the one row carries `id = "default"`. A missing row means the code default
+// (`CARRYOVER_WEIGHT_DEFAULT`, src/modules/carryover-weight). `updated_by_admin_id` names the admin who last
+// changed the value. Written only by `PUT /v1/admin/carryover/weight`, in the same transaction as its
+// AuditLog row.
+model CarryoverWeight {
+  id               String   @id @default("default")
+  weight           Float
+  updatedByAdminId String?  @map("updated_by_admin_id")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
 // AICallLog (Epic 34 — AI/seam call ledger, monthly range-partitioned)
 // ═══════════════════════════════════════════════════════════════════════════
 // Append-only call log mirrored on ActivityEvent: the monthly range-partitioned

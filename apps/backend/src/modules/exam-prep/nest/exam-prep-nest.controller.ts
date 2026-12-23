@@ -32,6 +32,7 @@ import {
 } from "@nestjs/common";
 import type { Request } from "express";
 import { OptionalAuthGuard } from "../../../nest/guards/optional-auth.guard.js";
+import { DenyAdminStudyWriteGuard } from "../../../nest/guards/deny-admin-study-write.guard.js";
 import { RequireAuthGuard } from "../../../nest/guards/require-auth.guard.js";
 import { createLogger } from "../../../shared/utils/logger.js";
 import { ExamAttemptService } from "../services/ExamAttemptService.js";
@@ -140,6 +141,7 @@ export class ExamPrepNestController {
   /** POST /v1/exam-prep/mocks/start — assemble a mock for one `{level, part}`. */
   @Post("mocks/start")
   @HttpCode(200)
+  @UseGuards(OptionalAuthGuard, DenyAdminStudyWriteGuard)
   async start(@Body() body: unknown): Promise<{ success: true; data: MockExamView }> {
     const message = "Failed to start mock exam";
     if (!isRecord(body)) throw validationError(message);
@@ -166,7 +168,7 @@ export class ExamPrepNestController {
   /** POST /v1/exam-prep/mocks/submit — score answers; persisted for a registered user only. */
   @Post("mocks/submit")
   @HttpCode(200)
-  @UseGuards(OptionalAuthGuard)
+  @UseGuards(OptionalAuthGuard, DenyAdminStudyWriteGuard)
   async submit(
     @Body() body: unknown,
     @Req() req: Request,
@@ -218,7 +220,7 @@ export class ExamPrepNestController {
   /** POST /v1/exam-prep/predictions � per-part prediction from the latest completed mock. */
   @Post("predictions")
   @HttpCode(200)
-  @UseGuards(OptionalAuthGuard)
+  @UseGuards(OptionalAuthGuard, DenyAdminStudyWriteGuard)
   async predict(
     @Body() body: unknown,
     @Req() req: Request,
@@ -243,7 +245,7 @@ export class ExamPrepNestController {
   /** POST /v1/exam-prep/summaries — written summary of a scored mock; nothing is persisted. */
   @Post("summaries")
   @HttpCode(200)
-  @UseGuards(OptionalAuthGuard)
+  @UseGuards(OptionalAuthGuard, DenyAdminStudyWriteGuard)
   async summarize(
     @Body() body: unknown,
     @Req() req: Request,

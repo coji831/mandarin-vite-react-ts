@@ -51,6 +51,7 @@ import { ReviewService } from "../services/ReviewService.js";
 import type { RatingInput } from "../types/review.js";
 import { HandwritingSuppressedError } from "../services/handwriting-suppressed.error.js";
 import { RequireAuthGuard } from "../../../nest/guards/require-auth.guard.js";
+import { DenyAdminStudyWriteGuard } from "../../../nest/guards/deny-admin-study-write.guard.js";
 
 const logger = createLogger("ReviewNestController");
 
@@ -168,7 +169,7 @@ export class ReviewNestController {
    */
   @Post("result")
   @HttpCode(200) // Express `res.status(200).json(result)` — Nest's default POST status is 201
-  @UseGuards(RequireAuthGuard)
+  @UseGuards(RequireAuthGuard, DenyAdminStudyWriteGuard)
   async recordRating(
     @Body()
     body: {

@@ -29,6 +29,7 @@ import type { Request } from "express";
 import { ERROR_MESSAGES } from "@mandarin/shared-constants";
 import { createLogger } from "../../../shared/utils/logger.js";
 import { RequireAuthGuard } from "../../../nest/guards/require-auth.guard.js";
+import { DenyAdminStudyWriteGuard } from "../../../nest/guards/deny-admin-study-write.guard.js";
 import { RequireToneGateGuard } from "../../../nest/guards/require-tone-gate.guard.js";
 import {
   HANDWRITING_ITEM_TYPES,
@@ -78,7 +79,7 @@ export class HandwritingNestController {
 
   @Post("rate")
   @HttpCode(200)
-  @UseGuards(RequireAuthGuard, RequireToneGateGuard)
+  @UseGuards(RequireAuthGuard, DenyAdminStudyWriteGuard, RequireToneGateGuard)
   async rate(@Body() body: unknown, @Req() req: Request): Promise<unknown> {
     const userId = req.userId as string;
     if (!userId) {

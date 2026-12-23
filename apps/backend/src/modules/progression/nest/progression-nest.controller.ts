@@ -68,6 +68,7 @@ import { ReviewService } from "../../review/services/ReviewService.js";
 import type { PivotStatusResponse } from "@mandarin/shared-types";
 import { PivotStatusService } from "../../pivot/index.js";
 import { OptionalAuthGuard } from "../../../nest/guards/optional-auth.guard.js";
+import { DenyAdminStudyWriteGuard } from "../../../nest/guards/deny-admin-study-write.guard.js";
 import { RequireAuthGuard } from "../../../nest/guards/require-auth.guard.js";
 
 const logger = createLogger("ProgressionNestController");
@@ -114,7 +115,7 @@ export class ProgressionNestController {
    * requires a registered user.
    */
   @Put("foundation-progress/:sectionId")
-  @UseGuards(RequireAuthGuard)
+  @UseGuards(RequireAuthGuard, DenyAdminStudyWriteGuard)
   async markSectionCompleted(
     @Param("sectionId") sectionIdParam: string,
     @Req() req: Request,
@@ -207,7 +208,7 @@ export class ProgressionNestController {
    * gating requires a registered user (guests never reach this handler).
    */
   @Put("phase-gate")
-  @UseGuards(RequireAuthGuard)
+  @UseGuards(RequireAuthGuard, DenyAdminStudyWriteGuard)
   async updatePhaseGate(
     @Body() body: { phase?: number; passed?: boolean; gateCriteria?: string },
     @Req() req: Request,
@@ -287,7 +288,7 @@ export class ProgressionNestController {
    */
   @Post("pivot-preview/acknowledge")
   @HttpCode(204)
-  @UseGuards(RequireAuthGuard)
+  @UseGuards(RequireAuthGuard, DenyAdminStudyWriteGuard)
   async acknowledgePivotPreview(@Req() req: Request): Promise<void> {
     try {
       const userId = req.userId as string;
@@ -309,7 +310,7 @@ export class ProgressionNestController {
    * persistence requires a registered user.
    */
   @Put("radical-progress/:radicalId")
-  @UseGuards(RequireAuthGuard)
+  @UseGuards(RequireAuthGuard, DenyAdminStudyWriteGuard)
   async upsertRadicalProgress(
     @Param("radicalId") radicalIdParam: string,
     @Body() body: { memorized?: boolean; recognitionLevel?: number },

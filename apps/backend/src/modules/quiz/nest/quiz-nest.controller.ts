@@ -86,6 +86,7 @@ import {
 import { AI_GATEWAY, AI_QUOTA, resolvePrompt, toQuotaHttpException } from "../../ai/index.js";
 import type { IAIGateway } from "../../ai/index.js";
 import { OptionalAuthGuard } from "../../../nest/guards/optional-auth.guard.js";
+import { DenyAdminStudyWriteGuard } from "../../../nest/guards/deny-admin-study-write.guard.js";
 import { RequireAuthGuard } from "../../../nest/guards/require-auth.guard.js";
 
 const logger = createLogger("QuizNestController");
@@ -125,7 +126,7 @@ export class QuizNestController {
    */
   @Post("attempts")
   @HttpCode(201)
-  @UseGuards(OptionalAuthGuard)
+  @UseGuards(OptionalAuthGuard, DenyAdminStudyWriteGuard)
   async createQuizAttempt(
     @Body()
     body: { quizType?: string; phase?: number; metadata?: unknown; passageId?: string },
@@ -176,7 +177,7 @@ export class QuizNestController {
    */
   @Post("attempts/:id/answers")
   @HttpCode(200)
-  @UseGuards(OptionalAuthGuard)
+  @UseGuards(OptionalAuthGuard, DenyAdminStudyWriteGuard)
   async submitAnswer(
     @Param("id") idParam: string,
     @Body() body: Record<string, unknown>,
@@ -260,7 +261,7 @@ export class QuizNestController {
    * (404 missing / 403 foreign — same guard and envelope as `submitAnswer`).
    */
   @Put("attempts/:id/complete")
-  @UseGuards(OptionalAuthGuard)
+  @UseGuards(OptionalAuthGuard, DenyAdminStudyWriteGuard)
   async completeQuizAttempt(
     @Param("id") idParam: string,
     @Body() body: { responseMs?: number } | undefined,
@@ -408,7 +409,7 @@ export class QuizNestController {
    */
   @Post("feedback")
   @HttpCode(200)
-  @UseGuards(RequireAuthGuard)
+  @UseGuards(RequireAuthGuard, DenyAdminStudyWriteGuard)
   async generateFeedback(
     @Body()
     body: {

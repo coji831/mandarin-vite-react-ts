@@ -27,6 +27,8 @@ const { HandwritingNestController } = await import("../handwriting-nest.controll
 const { HandwritingRatingService } = await import("../../services/HandwritingRatingService.js");
 const { RequireAuthGuard } = await import("../../../../nest/guards/require-auth.guard.js");
 const { RequireToneGateGuard } = await import("../../../../nest/guards/require-tone-gate.guard.js");
+const { DenyAdminStudyWriteGuard } =
+  await import("../../../../nest/guards/deny-admin-study-write.guard.js");
 const { AppExceptionFilter } = await import("../../../../nest/exception.filter.js");
 const { ToneGatePassRepository } =
   await import("../../../../shared/infrastructure/repositories/ToneGatePassRepository.js");
@@ -150,12 +152,12 @@ describe("POST /v1/study/handwriting/rate (Story 36-2, hermetic)", () => {
   });
 
   describe("RequireToneGateGuard wrapping", () => {
-    it("registers RequireAuthGuard then RequireToneGateGuard on the route", () => {
+    it("registers RequireAuthGuard, DenyAdminStudyWriteGuard, then RequireToneGateGuard on the route", () => {
       const guards = Reflect.getMetadata(
         "__guards__",
         HandwritingNestController.prototype.rate,
       ) as unknown[];
-      expect(guards).toEqual([RequireAuthGuard, RequireToneGateGuard]);
+      expect(guards).toEqual([RequireAuthGuard, DenyAdminStudyWriteGuard, RequireToneGateGuard]);
     });
 
     it("returns 403 TONE_GATE_REQUIRED for a learner who has not passed the gate", async () => {

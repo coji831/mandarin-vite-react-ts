@@ -51,6 +51,7 @@ import type {
 } from "@mandarin/shared-types";
 import { createLogger } from "../../../shared/utils/logger.js";
 import { OptionalAuthGuard } from "../../../nest/guards/optional-auth.guard.js";
+import { DenyAdminStudyWriteGuard } from "../../../nest/guards/deny-admin-study-write.guard.js";
 import { RequireAuthGuard } from "../../../nest/guards/require-auth.guard.js";
 import { buildAIUsageContext } from "../../ai/index.js";
 import { ExplainService } from "../services/ExplainService.js";
@@ -238,7 +239,7 @@ export class AssistantNestController {
    */
   @Post("explain")
   @HttpCode(200)
-  @UseGuards(OptionalAuthGuard)
+  @UseGuards(OptionalAuthGuard, DenyAdminStudyWriteGuard)
   async explain(@Body() body: unknown, @Req() req: Request): Promise<ExplainResponse> {
     const explainRequest = parseExplainBody(body);
     try {
@@ -269,7 +270,7 @@ export class AssistantNestController {
    */
   @Post("feedback")
   @HttpCode(201)
-  @UseGuards(RequireAuthGuard)
+  @UseGuards(RequireAuthGuard, DenyAdminStudyWriteGuard)
   async feedback(@Body() body: unknown, @Req() req: Request): Promise<FeedbackResponse> {
     const feedbackRequest = parseFeedbackBody(body);
     const userId = req.userId as string | undefined;
@@ -299,7 +300,7 @@ export class AssistantNestController {
    */
   @Post("generate/content")
   @HttpCode(200)
-  @UseGuards(OptionalAuthGuard)
+  @UseGuards(OptionalAuthGuard, DenyAdminStudyWriteGuard)
   async generateContent(
     @Body() body: unknown,
     @Req() req: Request,

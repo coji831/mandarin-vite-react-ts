@@ -52,6 +52,7 @@ import type { Request } from "express";
 import { ERROR_MESSAGES } from "@mandarin/shared-constants";
 import { createLogger } from "../../../shared/utils/logger.js";
 import { OptionalAuthGuard } from "../../../nest/guards/optional-auth.guard.js";
+import { DenyAdminStudyWriteGuard } from "../../../nest/guards/deny-admin-study-write.guard.js";
 import { BridgeCarryoverService } from "../services/BridgeCarryoverService.js";
 import type { CarryoverSummary } from "../services/carryoverCalculator.js";
 import { BridgeQueueService, type BridgeQueueView } from "../services/BridgeQueueService.js";
@@ -88,7 +89,7 @@ export class BridgeNestController {
   /** POST /v1/bridge/confirm — validate the key, then confirm once per key. */
   @Post("confirm")
   @HttpCode(200)
-  @UseGuards(OptionalAuthGuard)
+  @UseGuards(OptionalAuthGuard, DenyAdminStudyWriteGuard)
   async confirm(
     @Headers("idempotency-key") idempotencyKey: string | undefined,
     @Req() req: Request,
@@ -160,7 +161,7 @@ export class BridgeNestController {
   /** POST /v1/bridge/items/:bridge_item_id/complete — validate the id, then complete an unlocked item. */
   @Post("items/:bridge_item_id/complete")
   @HttpCode(200)
-  @UseGuards(OptionalAuthGuard)
+  @UseGuards(OptionalAuthGuard, DenyAdminStudyWriteGuard)
   async complete(
     @Param("bridge_item_id") bridgeItemId: string,
     @Req() req: Request,
