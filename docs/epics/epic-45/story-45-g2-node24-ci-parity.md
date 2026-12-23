@@ -1,13 +1,13 @@
 ---
 purpose: "Story 45-G2 - Node 24 and CI parity: the gate 22 parity run and the browser leg observed on a runner (named gaps 6 and 9)"
-status: planned
+status: in-progress
 last-verified: 2026-12-22
 type: story
 ---
 
 # Story 45-G2: Node 24 and CI parity
 
-**Status:** planned
+**Status:** in-progress
 
 ## Requirement
 
@@ -17,9 +17,9 @@ The root `engines` field declares `node >=24` (`package.json:69`). Epic 45 ran i
 
 ### Acceptance criteria
 
-- [ ] A CI run on Node 24 is observed green for gate 22 (`npm run test:parity`), covering the backend and frontend parity suites.
-- [ ] The browser leg (`npm run test-storybook --workspace=@mandarin/frontend`) is observed green on a runner.
-- [ ] 45 README named gaps 6 and 9 are updated with the run reference.
+- [ ] A CI run on Node 24 is observed green for gate 22 (`npm run test:parity`), covering the backend and frontend parity suites. (pending CI observation)
+- [ ] The browser leg (`npm run test-storybook --workspace=@mandarin/frontend`) is observed green on a runner. (pending CI observation)
+- [ ] 45 README named gaps 6 and 9 are updated with the run reference. (pending CI observation)
 
 ### Rules
 
@@ -27,13 +27,19 @@ The root `engines` field declares `node >=24` (`package.json:69`). Epic 45 ran i
 
 ## Verification
 
-| Command                                                 | Result  |
-| ------------------------------------------------------- | ------- |
-| `npm run test:parity`                                   | planned |
-| `npm run test-storybook --workspace=@mandarin/frontend` | planned |
-| `gh run view <run-id>` for the `ci` run                 | planned |
+| Command                                                 | Result                                                                                                                               |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `grep -n "node-version" .github/workflows/ci.yml`       | Lines 167, 252, 286, 328: `node-version: 24` in static, build, test and binding-linux. No job uses another version.                  |
+| `grep -n -A4 "engines" package.json`                    | Lines 68-70: `"node": ">=24"`. This is the source of truth; there is no `.nvmrc` or `.node-version`.                                 |
+| `node -v` (local shell)                                 | `v20.19.4`. Below the declared engine, so local runs are not evidence for AC1 or AC2.                                                |
+| `grep -n "test-storybook" apps/frontend/package.json`   | Line 22: `"test-storybook": "vitest run --project storybook"`. The script exists; nothing was invented.                              |
+| `grep -n "test:parity" package.json`                    | Line 61: exists (gate 22).                                                                                                           |
+| `npm run test:parity`                                   | pending CI observation                                                                                                               |
+| `npm run test-storybook --workspace=@mandarin/frontend` | pending CI observation. `storybook-checks.yml` is `workflow_dispatch` only (parked 2026-12-12), so no automatic run covers this leg. |
+| `gh run view <run-id>` for the `ci` run                 | pending CI observation                                                                                                               |
 
 ## Status
 
-- Commits: none yet.
-- Not done / limitations: planned. Requires the push.
+- Commits: doc-only commit `docs(epic-45): record 45-G2 Node 24 CI parity findings`. No workflow change was needed.
+- Landed: the Node source-of-truth check. CI runs Node 24 in every job and `engines` declares `>=24`, so there is no CI mismatch. The only mismatch is local: the shell runs Node 20.19.4, which is below the declared engine. The browser-leg command exists in `apps/frontend/package.json`.
+- Not done / limitations: no CI run has been observed. The parity gate runs in the `test` job of `ci.yml` only on a PR run. The browser leg runs only if the coordinator dispatches `storybook-checks.yml` on the pushed branch, which also runs `build-storybook`, `check:registry-stories` and `lint:css`, not only `test-storybook`.
