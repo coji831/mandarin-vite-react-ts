@@ -3,8 +3,10 @@
  * @description Step bodies for the transition wizard (Epic 41 / Story 41-8). Presentational only:
  * every value arrives as props. Imports spine components at the call site.
  */
-import { Alert, Badge, Box, Empty, Skeleton, Tooltip } from "@coji831/spine-react";
+import { Alert, Badge, Box, Empty, Skeleton, TextLink, Tooltip } from "@coji831/spine-react";
+import { Link } from "react-router-dom";
 import { Button } from "shared/components";
+import { learn_goal_router } from "shared/constants";
 import {
   CARRIED_AUDIO_LABEL,
   CARRIED_RECOGNITION_LABEL,
@@ -16,6 +18,9 @@ import {
   DAILY_CAP_STATEMENT_PREFIX,
   ERROR_TITLE,
   MANUAL_PLACEMENT_ACTION,
+  REFUSED_GOAL_ROUTER_LABEL,
+  REFUSED_REASON,
+  REFUSED_TITLE,
   RESIDUAL_EMPTY_DESCRIPTION,
   RESIDUAL_EMPTY_TITLE,
   RESIDUAL_HEADING,
@@ -26,6 +31,9 @@ import {
   TIER_2_UNLOCK_BADGE,
   TIER_LABELS,
   TIER_ORDER,
+  TRACK_UNKNOWN_ACTION_LABEL,
+  TRACK_UNKNOWN_REASON,
+  TRACK_UNKNOWN_TITLE,
   TRANSITION_LOADING_LABEL,
   skippedBeginnerAudioStatement,
 } from "../../constants";
@@ -84,7 +92,11 @@ export interface CapStepProps {
   onConfirm: () => void;
 }
 
-/** Step 3: the daily cap (with its tooltip) and the confirm action. */
+/**
+ * Step 3: the daily cap (with its tooltip) and the confirm action. A `refused` switch is terminal:
+ * the refusal is stated, no confirm or retry control is offered, and the one link forward goes to
+ * the goal router.
+ */
 export function CapStep({ dailyBridgeCap, confirmStatus, onConfirm }: CapStepProps) {
   const submitting = confirmStatus === "submitting";
   return (
@@ -95,14 +107,27 @@ export function CapStep({ dailyBridgeCap, confirmStatus, onConfirm }: CapStepPro
         </Tooltip>
         {`: ${DAILY_CAP_STATEMENT_PREFIX} ${dailyBridgeCap} per day.`}
       </p>
-      {confirmStatus === "pending" && (
-        <Alert tone="warn" title={CONFIRM_PENDING_TITLE}>
-          {CONFIRM_PENDING_REASON}
-        </Alert>
+      {confirmStatus === "refused" ? (
+        <>
+          <Alert tone="warn" title={REFUSED_TITLE}>
+            {REFUSED_REASON}
+          </Alert>
+          <TextLink asChild>
+            <Link to={learn_goal_router}>{REFUSED_GOAL_ROUTER_LABEL}</Link>
+          </TextLink>
+        </>
+      ) : (
+        <>
+          {confirmStatus === "pending" && (
+            <Alert tone="warn" title={CONFIRM_PENDING_TITLE}>
+              {CONFIRM_PENDING_REASON}
+            </Alert>
+          )}
+          <Button variant="primary" disabled={submitting} onClick={onConfirm}>
+            {confirmStatus === "pending" ? RETRY_CONFIRM_LABEL : CONFIRM_ACTION_LABEL}
+          </Button>
+        </>
       )}
-      <Button variant="primary" disabled={submitting} onClick={onConfirm}>
-        {confirmStatus === "pending" ? RETRY_CONFIRM_LABEL : CONFIRM_ACTION_LABEL}
-      </Button>
     </>
   );
 }
@@ -137,6 +162,26 @@ export function LoadingStep({ label = TRANSITION_LOADING_LABEL }: LoadingStepPro
     <div aria-label={label}>
       <Skeleton variant="card" height={LOADING_HEIGHT} />
     </div>
+  );
+}
+
+export interface TrackUnknownStepProps {
+  onRetry: () => void;
+}
+
+/**
+ * The learner's track could not be checked (Epic 48): a neutral error with a retry. Claims nothing
+ * about the track, offers no step navigation and no confirm control.
+ */
+export function TrackUnknownStep({ onRetry }: TrackUnknownStepProps) {
+  return (
+    <Alert
+      tone="warn"
+      title={TRACK_UNKNOWN_TITLE}
+      action={{ label: TRACK_UNKNOWN_ACTION_LABEL, onClick: onRetry }}
+    >
+      {TRACK_UNKNOWN_REASON}
+    </Alert>
   );
 }
 

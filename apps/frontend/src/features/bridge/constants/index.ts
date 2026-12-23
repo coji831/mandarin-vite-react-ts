@@ -103,6 +103,33 @@ export const CONFIRM_PENDING_TITLE = "Your switch is not confirmed yet";
 export const CONFIRM_PENDING_REASON =
   "We could not reach the server to confirm your switch. Nothing has changed yet. Retry when you are back online.";
 
+/** Gate title for a learner whose path is not Fast Casual (no switch to make). */
+export const TRACK_GATE_TITLE = "This switch is not available on your path";
+
+/** Gate description for a learner whose path is not Fast Casual. */
+export const TRACK_GATE_DESCRIPTION =
+  "The switch moves Fast Casual learners to Standard HSK. Your path is already Standard HSK.";
+
+/** Title of the neutral error shown when the learner's track cannot be checked (Epic 48). */
+export const TRACK_UNKNOWN_TITLE = "Your track could not be checked";
+
+/** Reason shown when the track read failed or returned no known track. Nothing is claimed. */
+export const TRACK_UNKNOWN_REASON =
+  "We could not confirm your learning track. Nothing has changed. Try again when the connection is back.";
+
+/** Action label that re-runs the track read. */
+export const TRACK_UNKNOWN_ACTION_LABEL = "Try checking again";
+
+/** Title of the terminal refusal shown when the server answers 409 BRIDGE_NOT_FAST_CASUAL. */
+export const REFUSED_TITLE = "Your switch was not confirmed";
+
+/** Body of the terminal refusal. Terminal: no retry action is offered. */
+export const REFUSED_REASON =
+  "This switch is only available from Fast Casual. Nothing has changed.";
+
+/** Link under the terminal refusal: the one way forward, to the goal router. */
+export const REFUSED_GOAL_ROUTER_LABEL = "Choose a learning goal";
+
 export const CONFIRM_RESULT_TITLE = "You are on the Standard HSK track";
 
 export const REPLAYED_NOTE = "This switch was already confirmed earlier, so nothing new was added.";

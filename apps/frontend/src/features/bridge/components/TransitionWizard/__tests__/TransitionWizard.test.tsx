@@ -7,7 +7,9 @@
  */
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
+import type { AudioFirstTrackState } from "features/audio-first";
 import {
   CARRYOVER_ERROR_REASON,
   DAILY_BRIDGE_CAP_TOOLTIP,
@@ -54,12 +56,38 @@ function props(overrides: Partial<TransitionWizardProps> = {}): TransitionWizard
       retry: vi.fn(),
       complete: vi.fn(),
     },
+    track: FAST_CASUAL_TRACK,
     handleContinue: vi.fn(),
     handleBack: vi.fn(),
     handleConfirm: vi.fn(),
     ...overrides,
   } as TransitionWizardProps;
 }
+
+const FAST_CASUAL_TRACK: AudioFirstTrackState = {
+  status: "fast_casual",
+  isFastCasual: true,
+  isLoading: false,
+  refetch: vi.fn(),
+};
+const STANDARD_TRACK: AudioFirstTrackState = {
+  status: "standard",
+  isFastCasual: false,
+  isLoading: false,
+  refetch: vi.fn(),
+};
+const LOADING_TRACK: AudioFirstTrackState = {
+  status: "loading",
+  isFastCasual: false,
+  isLoading: true,
+  refetch: vi.fn(),
+};
+const UNKNOWN_TRACK: AudioFirstTrackState = {
+  status: "unknown",
+  isFastCasual: false,
+  isLoading: false,
+  refetch: vi.fn(),
+};
 
 describe("TransitionWizard", () => {
   it("renders nothing for a guest", () => {
@@ -138,6 +166,85 @@ describe("TransitionWizard", () => {
 
     expect(screen.getByText("Your switch is not confirmed yet")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Try confirming again" })).toBeEnabled();
+  });
+
+  it("gates a Standard learner: the not-available state, no Confirm button, no action", () => {
+    const handleConfirm = vi.fn();
+    render(<TransitionWizard {...props({ track: STANDARD_TRACK, step: 3, handleConfirm })} />);
+
+    expect(screen.getByText("This switch is not available on your path")).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "The switch moves Fast Casual learners to Standard HSK. Your path is already Standard HSK.",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Confirm switch" })).toBeNull();
+    expect(screen.queryByRole("button")).toBeNull();
+    expect(handleConfirm).not.toHaveBeenCalled();
+  });
+
+  it("shows the loading skeleton, not the gate, while the track is resolving", () => {
+    render(<TransitionWizard {...props({ track: LOADING_TRACK })} />);
+
+    expect(screen.getByLabelText("Loading your carried-over progress")).toBeInTheDocument();
+    expect(screen.queryByText("This switch is not available on your path")).toBeNull();
+  });
+
+  it("shows the neutral error with a retry, and no Standard copy, when the track is unknown", async () => {
+    const handleConfirm = vi.fn();
+    const refetch = vi.fn();
+    render(
+      <TransitionWizard
+        {...props({ track: { ...UNKNOWN_TRACK, refetch }, step: 3, handleConfirm })}
+      />,
+    );
+
+    expect(screen.getByText("Your track could not be checked")).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "We could not confirm your learning track. Nothing has changed. Try again when the connection is back.",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("This switch is not available on your path")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Confirm switch" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Continue" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Back" })).toBeNull();
+
+    await userEvent.click(screen.getByRole("button", { name: "Try checking again" }));
+    expect(refetch).toHaveBeenCalledTimes(1);
+    expect(handleConfirm).not.toHaveBeenCalled();
+  });
+
+  it("links the refusal to the goal router as the terminal way forward", () => {
+    render(
+      <MemoryRouter>
+        <TransitionWizard {...props({ step: 3, confirmStatus: "refused" })} />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByRole("link", { name: "Choose a learning goal" })).toHaveAttribute(
+      "href",
+      "/learn/goal-router",
+    );
+  });
+
+  it("shows the exact refusal copy with no retry for a Fast Casual 409 refusal", () => {
+    const handleConfirm = vi.fn();
+    render(
+      <MemoryRouter>
+        <TransitionWizard {...props({ step: 3, confirmStatus: "refused", handleConfirm })} />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByText("Your switch was not confirmed")).toBeInTheDocument();
+    expect(
+      screen.getByText("This switch is only available from Fast Casual. Nothing has changed."),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Confirm switch" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Try confirming again" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Back" })).toBeNull();
+    expect(screen.queryByText("Failed to confirm bridge transition")).toBeNull();
+    expect(handleConfirm).not.toHaveBeenCalled();
   });
 
   it("shows the confirmed result on step 4 with no back action", () => {

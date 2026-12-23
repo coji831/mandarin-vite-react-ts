@@ -61,16 +61,16 @@ describe("goal-router copy", () => {
   });
 
   it("pins the preview copy (Story 35-14)", () => {
-    expect(PREVIEW_EMPTY_TITLE).toBe("Preview of both loops arrives with the loops");
+    expect(PREVIEW_EMPTY_TITLE).toBe("No loop previews for this goal yet");
     expect(PREVIEW_EMPTY_DESCRIPTION).toBe(
-      "The real sample appears when the study loops are built — nothing here is a placeholder.",
+      "Your choice above still applies. You can start it below or go back to change your answers.",
     );
-    expect(PREVIEW_SLOT_EMPTY_TITLE).toBe("Preview arrives with the loop");
+    expect(PREVIEW_SLOT_EMPTY_TITLE).toBe("No preview for this loop yet");
     expect(PREVIEW_SLOT_EMPTY_DESCRIPTIONS.standard_hsk).toBe(
-      "The Standard HSK loop preview arrives with the Standard HSK loop — nothing here is a placeholder.",
+      "There is no Standard HSK sample to show for this goal yet. Your choice above still applies.",
     );
     expect(PREVIEW_SLOT_EMPTY_DESCRIPTIONS.fast_casual).toBe(
-      "The Fast Casual loop preview arrives with the Fast Casual loop — nothing here is a placeholder.",
+      "There is no Fast Casual sample to show for this goal yet. Your choice above still applies.",
     );
     expect(PREVIEW_ERROR_TITLE).toBe("Could not load the loop previews");
     expect(PREVIEW_ERROR_DESCRIPTION).toBe("We could not load the loop previews. Try again.");

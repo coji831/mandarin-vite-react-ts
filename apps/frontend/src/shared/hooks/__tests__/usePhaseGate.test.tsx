@@ -192,4 +192,27 @@ describe("usePhaseGate", () => {
 
     await waitFor(() => expect(result.current.phaseGate).toEqual(USER_GATE));
   });
+
+  it("exposes isError on a failed read and recovers through refetch (Epic 48 bug fix)", async () => {
+    let fail = true;
+    server.use(
+      http.get(PHASE_GATE_URL, () =>
+        fail
+          ? HttpResponse.json({ error: "unavailable" }, { status: 500 })
+          : HttpResponse.json(GUEST_GATE),
+      ),
+    );
+
+    const { result } = renderHook(() => usePhaseGate());
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    expect(result.current.isError).toBe(true);
+    expect(result.current.phaseGate).toBeNull();
+
+    fail = false;
+    act(() => result.current.refetch());
+
+    await waitFor(() => expect(result.current.phaseGate).toEqual(GUEST_GATE));
+    expect(result.current.isError).toBe(false);
+  });
 });

@@ -102,17 +102,17 @@ export const NOT_SURE_COPY =
   "You chose not sure, so we started you on Standard HSK — changeable later.";
 
 /** Both-null preview (neither provider slot returned a preview). */
-export const PREVIEW_EMPTY_TITLE = "Preview of both loops arrives with the loops";
+export const PREVIEW_EMPTY_TITLE = "No loop previews for this goal yet";
 export const PREVIEW_EMPTY_DESCRIPTION =
-  "The real sample appears when the study loops are built — nothing here is a placeholder.";
+  "Your choice above still applies. You can start it below or go back to change your answers.";
 
 /** Per-slot empty copy: one provider slot is null while the other has a preview. */
-export const PREVIEW_SLOT_EMPTY_TITLE = "Preview arrives with the loop";
+export const PREVIEW_SLOT_EMPTY_TITLE = "No preview for this loop yet";
 export const PREVIEW_SLOT_EMPTY_DESCRIPTIONS: Record<keyof typeof TRACK_LABELS, string> = {
   standard_hsk:
-    "The Standard HSK loop preview arrives with the Standard HSK loop — nothing here is a placeholder.",
+    "There is no Standard HSK sample to show for this goal yet. Your choice above still applies.",
   fast_casual:
-    "The Fast Casual loop preview arrives with the Fast Casual loop — nothing here is a placeholder.",
+    "There is no Fast Casual sample to show for this goal yet. Your choice above still applies.",
 };
 
 /** Preview load failure state (Alert + ghost retry). */

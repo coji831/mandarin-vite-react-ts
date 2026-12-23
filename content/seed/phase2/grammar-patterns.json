@@ -745,13 +745,13 @@
         {
           "content_id": "gr_0007_ex1",
           "chinese": "一个人。",
-          "pinyin": "yī gè rén",
+          "pinyin": "yí gè rén",
           "english": "one person",
           "sortOrder": 1,
           "segments": [
             {
               "text": "一",
-              "pinyin": "yī",
+              "pinyin": "yí",
               "gloss": "one",
               "entityType": "character",
               "entityId": "ch_19968"
@@ -775,13 +775,13 @@
         {
           "content_id": "gr_0007_ex2",
           "chinese": "一本书。",
-          "pinyin": "yī běn shū",
+          "pinyin": "yì běn shū",
           "english": "one book",
           "sortOrder": 2,
           "segments": [
             {
               "text": "一",
-              "pinyin": "yī",
+              "pinyin": "yì",
               "gloss": "one",
               "entityType": "character",
               "entityId": "ch_19968"
@@ -1907,7 +1907,7 @@
         {
           "content_id": "gr_0017_ex1",
           "chinese": "因为我累，所以不去。",
-          "pinyin": "yīnwèi wǒ lèi, suǒyǐ bù qù",
+          "pinyin": "yīnwèi wǒ lèi, suǒyǐ bú qù",
           "english": "Because I am tired, I am not going.",
           "sortOrder": 1,
           "segments": [
@@ -1941,7 +1941,7 @@
             },
             {
               "text": "不",
-              "pinyin": "bù",
+              "pinyin": "bú",
               "gloss": "not",
               "entityType": "character",
               "entityId": "ch_19981"
@@ -1958,7 +1958,7 @@
         {
           "content_id": "gr_0017_ex2",
           "chinese": "因为天气不好，所以我们不去。",
-          "pinyin": "yīnwèi tiānqì bù hǎo, suǒyǐ wǒmen bù qù",
+          "pinyin": "yīnwèi tiānqì bù hǎo, suǒyǐ wǒmen bú qù",
           "english": "Because the weather is bad, we are not going.",
           "sortOrder": 2,
           "segments": [
@@ -2006,7 +2006,7 @@
             },
             {
               "text": "不",
-              "pinyin": "bù",
+              "pinyin": "bú",
               "gloss": "not",
               "entityType": "character",
               "entityId": "ch_19981"
@@ -3997,7 +3997,7 @@
         {
           "content_id": "gr_0032_ex1",
           "chinese": "你为什么不去？",
-          "pinyin": "nǐ wèishénme bù qù",
+          "pinyin": "nǐ wèishénme bú qù",
           "english": "Why aren't you going?",
           "sortOrder": 1,
           "segments": [
@@ -4017,7 +4017,7 @@
             },
             {
               "text": "不",
-              "pinyin": "bù",
+              "pinyin": "bú",
               "gloss": "not",
               "entityType": "character",
               "entityId": "ch_19981"
@@ -4522,7 +4522,7 @@
         {
           "content_id": "gr_0036_ex1",
           "chinese": "我不是学生。",
-          "pinyin": "wǒ bù shì xuésheng",
+          "pinyin": "wǒ bú shì xuésheng",
           "english": "I am not a student.",
           "sortOrder": 1,
           "segments": [
@@ -4535,7 +4535,7 @@
             },
             {
               "text": "不",
-              "pinyin": "bù",
+              "pinyin": "bú",
               "gloss": "not",
               "entityType": "character",
               "entityId": "ch_19981"
@@ -5891,7 +5891,7 @@
         {
           "content_id": "gr_0046_ex3",
           "chinese": "我们常常一起学习。",
-          "pinyin": "wǒmen chángcháng yīqǐ xuéxí",
+          "pinyin": "wǒmen chángcháng yìqǐ xuéxí",
           "english": "We often study together.",
           "sortOrder": 3,
           "segments": [
@@ -5911,7 +5911,7 @@
             },
             {
               "text": "一起",
-              "pinyin": "yīqǐ",
+              "pinyin": "yìqǐ",
               "gloss": "together",
               "entityType": "word",
               "entityId": "w_00438"
@@ -5980,7 +5980,7 @@
         {
           "content_id": "gr_0047_ex2",
           "chinese": "请再给我一杯茶。",
-          "pinyin": "qǐng zài gěi wǒ yī bēi chá",
+          "pinyin": "qǐng zài gěi wǒ yì bēi chá",
           "english": "Please give me one more cup of tea.",
           "sortOrder": 2,
           "segments": [
@@ -6014,7 +6014,7 @@
             },
             {
               "text": "一",
-              "pinyin": "yī",
+              "pinyin": "yì",
               "gloss": "one",
               "entityType": "character",
               "entityId": "ch_19968"
@@ -6038,7 +6038,7 @@
         {
           "content_id": "gr_0047_ex3",
           "chinese": "我们再等一会儿。",
-          "pinyin": "wǒmen zài děng yīhuìr",
+          "pinyin": "wǒmen zài děng yíhuìr",
           "english": "Let's wait a little longer.",
           "sortOrder": 3,
           "segments": [
@@ -6065,7 +6065,7 @@
             },
             {
               "text": "一会儿",
-              "pinyin": "yīhuìr",
+              "pinyin": "yíhuìr",
               "gloss": "a short while",
               "entityType": "word",
               "entityId": "w_00432"
@@ -6258,7 +6258,7 @@
         {
           "content_id": "gr_0049_ex1",
           "chinese": "我们一起学习。",
-          "pinyin": "wǒmen yīqǐ xuéxí",
+          "pinyin": "wǒmen yìqǐ xuéxí",
           "english": "We study together.",
           "sortOrder": 1,
           "segments": [
@@ -6271,7 +6271,7 @@
             },
             {
               "text": "一起",
-              "pinyin": "yīqǐ",
+              "pinyin": "yìqǐ",
               "gloss": "together",
               "entityType": "word",
               "entityId": "w_00438"
@@ -6288,7 +6288,7 @@
         {
           "content_id": "gr_0049_ex2",
           "chinese": "我们一起吃饭吧。",
-          "pinyin": "wǒmen yīqǐ chī fàn ba",
+          "pinyin": "wǒmen yìqǐ chī fàn ba",
           "english": "Let's eat together.",
           "sortOrder": 2,
           "segments": [
@@ -6301,7 +6301,7 @@
             },
             {
               "text": "一起",
-              "pinyin": "yīqǐ",
+              "pinyin": "yìqǐ",
               "gloss": "together",
               "entityType": "word",
               "entityId": "w_00438"
@@ -6332,7 +6332,7 @@
         {
           "content_id": "gr_0049_ex3",
           "chinese": "他们一起回家。",
-          "pinyin": "tāmen yīqǐ huíjiā",
+          "pinyin": "tāmen yìqǐ huíjiā",
           "english": "They go home together.",
           "sortOrder": 3,
           "segments": [
@@ -6345,7 +6345,7 @@
             },
             {
               "text": "一起",
-              "pinyin": "yīqǐ",
+              "pinyin": "yìqǐ",
               "gloss": "together",
               "entityType": "word",
               "entityId": "w_00438"
@@ -6377,7 +6377,7 @@
         {
           "content_id": "gr_0050_ex1",
           "chinese": "请给我一点儿水。",
-          "pinyin": "qǐng gěi wǒ yīdiǎnr shuǐ",
+          "pinyin": "qǐng gěi wǒ yìdiǎnr shuǐ",
           "english": "Please give me a little water.",
           "sortOrder": 1,
           "segments": [
@@ -6404,7 +6404,7 @@
             },
             {
               "text": "一点儿",
-              "pinyin": "yīdiǎnr",
+              "pinyin": "yìdiǎnr",
               "gloss": "a little",
               "entityType": "word",
               "entityId": "w_00437"
@@ -6421,7 +6421,7 @@
         {
           "content_id": "gr_0050_ex2",
           "chinese": "我会说一点儿中文。",
-          "pinyin": "wǒ huì shuō yīdiǎnr zhōngwén",
+          "pinyin": "wǒ huì shuō yìdiǎnr zhōngwén",
           "english": "I can speak a little Chinese.",
           "sortOrder": 2,
           "segments": [
@@ -6448,7 +6448,7 @@
             },
             {
               "text": "一点儿",
-              "pinyin": "yīdiǎnr",
+              "pinyin": "yìdiǎnr",
               "gloss": "a little",
               "entityType": "word",
               "entityId": "w_00437"
@@ -6465,7 +6465,7 @@
         {
           "content_id": "gr_0050_ex3",
           "chinese": "你吃一点儿米饭吧。",
-          "pinyin": "nǐ chī yīdiǎnr mǐfàn ba",
+          "pinyin": "nǐ chī yìdiǎnr mǐfàn ba",
           "english": "Have a little rice.",
           "sortOrder": 3,
           "segments": [
@@ -6485,7 +6485,7 @@
             },
             {
               "text": "一点儿",
-              "pinyin": "yīdiǎnr",
+              "pinyin": "yìdiǎnr",
               "gloss": "a little",
               "entityType": "word",
               "entityId": "w_00437"
@@ -6748,7 +6748,7 @@
         {
           "content_id": "gr_0053_ex1",
           "chinese": "我有一本书。",
-          "pinyin": "wǒ yǒu yī běn shū",
+          "pinyin": "wǒ yǒu yì běn shū",
           "english": "I have a book.",
           "sortOrder": 1,
           "segments": [
@@ -6768,7 +6768,7 @@
             },
             {
               "text": "一",
-              "pinyin": "yī",
+              "pinyin": "yì",
               "gloss": "one",
               "entityType": "character",
               "entityId": "ch_19968"
@@ -6792,7 +6792,7 @@
         {
           "content_id": "gr_0053_ex2",
           "chinese": "我有一个哥哥。",
-          "pinyin": "wǒ yǒu yī ge gēge",
+          "pinyin": "wǒ yǒu yí ge gēge",
           "english": "I have an older brother.",
           "sortOrder": 2,
           "segments": [
@@ -6812,7 +6812,7 @@
             },
             {
               "text": "一",
-              "pinyin": "yī",
+              "pinyin": "yí",
               "gloss": "one",
               "entityType": "character",
               "entityId": "ch_19968"
@@ -7252,7 +7252,7 @@
         {
           "content_id": "gr_0057_ex1",
           "chinese": "桌子上有一本书。",
-          "pinyin": "zhuōzi shàng yǒu yī běn shū",
+          "pinyin": "zhuōzi shàng yǒu yì běn shū",
           "english": "There is a book on the table.",
           "sortOrder": 1,
           "segments": [
@@ -7279,7 +7279,7 @@
             },
             {
               "text": "一",
-              "pinyin": "yī",
+              "pinyin": "yì",
               "gloss": "one",
               "entityType": "character",
               "entityId": "ch_19968"
@@ -7735,7 +7735,7 @@
         {
           "content_id": "gr_0060_ex1",
           "chinese": "我买了一些书。",
-          "pinyin": "wǒ mǎi le yīxiē shū",
+          "pinyin": "wǒ mǎi le yìxiē shū",
           "english": "I bought some books.",
           "sortOrder": 1,
           "segments": [
@@ -7762,7 +7762,7 @@
             },
             {
               "text": "一些",
-              "pinyin": "yīxiē",
+              "pinyin": "yìxiē",
               "gloss": "some",
               "entityType": "word",
               "entityId": "w_00439"
@@ -7779,7 +7779,7 @@
         {
           "content_id": "gr_0060_ex2",
           "chinese": "我有一些朋友。",
-          "pinyin": "wǒ yǒu yīxiē péngyou",
+          "pinyin": "wǒ yǒu yìxiē péngyou",
           "english": "I have some friends.",
           "sortOrder": 2,
           "segments": [
@@ -7799,7 +7799,7 @@
             },
             {
               "text": "一些",
-              "pinyin": "yīxiē",
+              "pinyin": "yìxiē",
               "gloss": "some",
               "entityType": "word",
               "entityId": "w_00439"
@@ -7816,13 +7816,13 @@
         {
           "content_id": "gr_0060_ex3",
           "chinese": "一些学生喜欢唱歌。",
-          "pinyin": "yīxiē xuésheng xǐhuan chànggē",
+          "pinyin": "yìxiē xuésheng xǐhuan chànggē",
           "english": "Some students like singing.",
           "sortOrder": 3,
           "segments": [
             {
               "text": "一些",
-              "pinyin": "yīxiē",
+              "pinyin": "yìxiē",
               "gloss": "some",
               "entityType": "word",
               "entityId": "w_00439"
@@ -8141,7 +8141,7 @@
         {
           "content_id": "gr_0063_ex1",
           "chinese": "我要一杯茶。",
-          "pinyin": "wǒ yào yī bēi chá",
+          "pinyin": "wǒ yào yì bēi chá",
           "english": "I want a cup of tea.",
           "sortOrder": 1,
           "segments": [
@@ -8161,7 +8161,7 @@
             },
             {
               "text": "一",
-              "pinyin": "yī",
+              "pinyin": "yì",
               "gloss": "one",
               "entityType": "character",
               "entityId": "ch_19968"
@@ -8334,7 +8334,7 @@
         {
           "content_id": "gr_0064_ex3",
           "chinese": "我不会做饭。",
-          "pinyin": "wǒ bù huì zuòfàn",
+          "pinyin": "wǒ bú huì zuòfàn",
           "english": "I can't cook.",
           "sortOrder": 3,
           "segments": [
@@ -8347,7 +8347,7 @@
             },
             {
               "text": "不",
-              "pinyin": "bù",
+              "pinyin": "bú",
               "gloss": "not",
               "entityType": "character",
               "entityId": "ch_19981"
@@ -8778,7 +8778,7 @@
         {
           "content_id": "gr_0068_ex1",
           "chinese": "我给你一本书。",
-          "pinyin": "wǒ gěi nǐ yī běn shū",
+          "pinyin": "wǒ gěi nǐ yì běn shū",
           "english": "I give you a book.",
           "sortOrder": 1,
           "segments": [
@@ -8805,7 +8805,7 @@
             },
             {
               "text": "一",
-              "pinyin": "yī",
+              "pinyin": "yì",
               "gloss": "one",
               "entityType": "character",
               "entityId": "ch_19968"
@@ -8873,7 +8873,7 @@
         {
           "content_id": "gr_0068_ex3",
           "chinese": "他给我买了一杯咖啡。",
-          "pinyin": "tā gěi wǒ mǎi le yī bēi kāfēi",
+          "pinyin": "tā gěi wǒ mǎi le yì bēi kāfēi",
           "english": "He bought me a cup of coffee.",
           "sortOrder": 3,
           "segments": [
@@ -8914,7 +8914,7 @@
             },
             {
               "text": "一",
-              "pinyin": "yī",
+              "pinyin": "yì",
               "gloss": "one",
               "entityType": "character",
               "entityId": "ch_19968"
@@ -9051,7 +9051,7 @@
         {
           "content_id": "gr_0070_ex1",
           "chinese": "我跟朋友一起吃饭。",
-          "pinyin": "wǒ gēn péngyou yīqǐ chī fàn",
+          "pinyin": "wǒ gēn péngyou yìqǐ chī fàn",
           "english": "I eat together with my friend.",
           "sortOrder": 1,
           "segments": [
@@ -9078,7 +9078,7 @@
             },
             {
               "text": "一起",
-              "pinyin": "yīqǐ",
+              "pinyin": "yìqǐ",
               "gloss": "together",
               "entityType": "word",
               "entityId": "w_00438"
@@ -9102,7 +9102,7 @@
         {
           "content_id": "gr_0070_ex2",
           "chinese": "他跟妈妈一起回家。",
-          "pinyin": "tā gēn māma yīqǐ huíjiā",
+          "pinyin": "tā gēn māma yìqǐ huíjiā",
           "english": "He goes home together with Mom.",
           "sortOrder": 2,
           "segments": [
@@ -9129,7 +9129,7 @@
             },
             {
               "text": "一起",
-              "pinyin": "yīqǐ",
+              "pinyin": "yìqǐ",
               "gloss": "together",
               "entityType": "word",
               "entityId": "w_00438"
@@ -9146,7 +9146,7 @@
         {
           "content_id": "gr_0070_ex3",
           "chinese": "我跟你一起去。",
-          "pinyin": "wǒ gēn nǐ yīqǐ qù",
+          "pinyin": "wǒ gēn nǐ yìqǐ qù",
           "english": "I'll go with you.",
           "sortOrder": 3,
           "segments": [
@@ -9173,7 +9173,7 @@
             },
             {
               "text": "一起",
-              "pinyin": "yīqǐ",
+              "pinyin": "yìqǐ",
               "gloss": "together",
               "entityType": "word",
               "entityId": "w_00438"
@@ -11508,7 +11508,7 @@
         {
           "content_id": "gr_0086_ex1",
           "chinese": "我不去，他也不去。",
-          "pinyin": "wǒ bù qù, tā yě bù qù",
+          "pinyin": "wǒ bú qù, tā yě bú qù",
           "english": "I'm not going, and he isn't either.",
           "sortOrder": 1,
           "segments": [
@@ -11521,7 +11521,7 @@
             },
             {
               "text": "不",
-              "pinyin": "bù",
+              "pinyin": "bú",
               "gloss": "not",
               "entityType": "character",
               "entityId": "ch_19981"
@@ -11549,7 +11549,7 @@
             },
             {
               "text": "不",
-              "pinyin": "bù",
+              "pinyin": "bú",
               "gloss": "not",
               "entityType": "character",
               "entityId": "ch_19981"
@@ -15465,7 +15465,7 @@
         {
           "content_id": "gr_0112_ex2",
           "chinese": "这个句子我不太懂。",
-          "pinyin": "zhè ge jùzi wǒ bùtài dǒng",
+          "pinyin": "zhè ge jùzi wǒ bútài dǒng",
           "english": "I don't quite understand this sentence.",
           "sortOrder": 2,
           "segments": [
@@ -15499,7 +15499,7 @@
             },
             {
               "text": "不太",
-              "pinyin": "bùtài",
+              "pinyin": "bútài",
               "gloss": "not very",
               "entityType": "word",
               "entityId": "w_00534"

@@ -12,6 +12,7 @@ import {
   confirmBridgeTransition,
   fetchBridgeQueue,
   fetchCarryover,
+  isBridgeNotFastCasual,
   isBridgeTierLocked,
 } from "../bridgeService";
 
@@ -114,6 +115,57 @@ describe("confirmBridgeTransition", () => {
     );
 
     await expect(confirmBridgeTransition("key-fail")).rejects.toBeDefined();
+  });
+
+  it("classifies a 409 BRIDGE_NOT_FAST_CASUAL refusal as a terminal refusal", async () => {
+    server.use(
+      http.post(CONFIRM_URL, () =>
+        HttpResponse.json(
+          { code: "BRIDGE_NOT_FAST_CASUAL", message: "Failed to confirm bridge transition" },
+          { status: 409 },
+        ),
+      ),
+    );
+
+    const error = await confirmBridgeTransition("key-refused").catch((caught: unknown) => caught);
+
+    expect(isBridgeNotFastCasual(error)).toBe(true);
+  });
+
+  it("keeps a 5xx confirm failure retryable (not a refusal)", async () => {
+    server.use(
+      http.post(CONFIRM_URL, () =>
+        HttpResponse.json(
+          { code: "UPDATE_FAILED", message: "Failed to confirm bridge transition" },
+          { status: 500 },
+        ),
+      ),
+    );
+
+    const error = await confirmBridgeTransition("key-5xx").catch((caught: unknown) => caught);
+
+    expect(isBridgeNotFastCasual(error)).toBe(false);
+  });
+
+  it("keeps a network failure retryable (not a refusal)", async () => {
+    server.use(http.post(CONFIRM_URL, () => HttpResponse.error()));
+
+    const error = await confirmBridgeTransition("key-offline").catch((caught: unknown) => caught);
+
+    expect(isBridgeNotFastCasual(error)).toBe(false);
+  });
+
+  it("does not classify a 409 with another code as a Fast Casual refusal", async () => {
+    server.use(
+      http.post(CONFIRM_URL, () =>
+        HttpResponse.json({ code: "BRIDGE_TIER_LOCKED", message: "x" }, { status: 409 }),
+      ),
+    );
+
+    const error = await confirmBridgeTransition("key-other").catch((caught: unknown) => caught);
+
+    expect(isBridgeNotFastCasual(error)).toBe(false);
+    expect(isBridgeNotFastCasual(undefined)).toBe(false);
   });
 });
 

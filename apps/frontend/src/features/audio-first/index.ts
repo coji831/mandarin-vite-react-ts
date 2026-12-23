@@ -21,4 +21,10 @@ export {
   useAudioFirstTrack,
   resolveWindowConfig,
 } from "./hooks";
-export type { ResponseWindowState, ResponseWindowConfig, AudioFirstSurfaceState } from "./types";
+export type {
+  ResponseWindowState,
+  ResponseWindowConfig,
+  AudioFirstSurfaceState,
+  AudioFirstTrackState,
+  AudioFirstTrackStatus,
+} from "./types";

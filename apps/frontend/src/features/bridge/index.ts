@@ -20,6 +20,7 @@ export {
   confirmBridgeTransition,
   fetchBridgeQueue,
   fetchCarryover,
+  isBridgeNotFastCasual,
   isBridgeTierLocked,
 } from "./services";
 export type {
