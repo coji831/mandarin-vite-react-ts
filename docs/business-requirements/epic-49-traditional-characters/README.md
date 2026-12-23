@@ -1,10 +1,14 @@
 ---
 purpose: Global Simplified↔Traditional character toggle for Phase 4 learners
-status: deferred
-last-verified: 2026-12-16
+status: superseded
+last-verified: 2026-12-23
 ---
 
 # Epic 49: Traditional Character Toggle
+
+> **Superseded (2026-12-23).** The epic is scheduled; the current plan is the
+> [Epic 49 pack](../../epics/epic-49/README.md). The text below is kept as the original record and is not
+> the plan of record.
 
 _(Renumbered 2026-08-17 from 41 → 49 and re-titled 2026-12-16; the deferred plan entry is
 [`docs/planning/epics/epic-49.md`](../../planning/epics/epic-49.md) in the 27–49 plan.)_
@@ -24,9 +28,9 @@ _(Renumbered 2026-08-17 from 41 → 49 and re-titled 2026-12-16; the deferred pl
 - Static character mapping data (Simplified → Traditional lookup table)
 - No backend API dependencies
 
-**Status:** Deferred — Phase-4, out of 25–40 scope, not scheduled in this plan
+**Status:** Superseded — see the [Epic 49 pack](../../epics/epic-49/README.md)
 
-**Last Update:** 2026-10-26
+**Last Update:** 2026-12-23
 
 > **2026 audit amendment (PO × Designer):** this epic was written before BM-1's L1/L2 decisions. On
 > pickup, **re-derive** two things against the current model: (1) the "gated to Phase 4+" wall becomes a
