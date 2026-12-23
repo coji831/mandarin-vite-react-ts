@@ -176,10 +176,15 @@ function buildWords(chars, cedictWords) {
 /**
  * Input-only aliases (D8): the traditional forms CC-CEDICT pairs with a simplified character that
  * neither `chars` nor `reverseChars` can express, mostly because the form is also a simplified
- * character (著 for 着). Grading reads them only against a known answer; no conversion uses them.
- * Each value lists the simplified characters the key may stand for.
+ * character (著 for 着). A pair is kept only when a single-character entry also states it (a
+ * `variant of` entry counts), so a pair seen only inside compounds (座標 for 坐标) is dropped.
+ * Grading reads them only against a known answer; no conversion uses them. Each value lists the
+ * simplified characters the key may stand for.
  */
 function buildAliases(entries, reverse) {
+  const singlePairs = new Set(
+    entries.map(({ simplified, traditional }) => `${traditional} ${simplified}`),
+  );
   const aliases = new Map();
   for (const { simplified, traditional, definitions } of entries) {
     const simp = [...simplified];
@@ -188,7 +193,7 @@ function buildAliases(entries, reverse) {
     if (definitions.every((definition) => VARIANT_ONLY_RE.test(definition))) continue;
     trad.forEach((char, i) => {
       if (char === simp[i] || !inRange(char) || !inRange(simp[i])) return;
-      if (reverse.get(char) === simp[i]) return;
+      if (reverse.get(char) === simp[i] || !singlePairs.has(`${char} ${simp[i]}`)) return;
       aliases.set(char, (aliases.get(char) ?? new Set()).add(simp[i]));
     });
   }
