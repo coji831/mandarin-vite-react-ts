@@ -1,13 +1,13 @@
 ---
 purpose: "Story 48-6 - pivot learner-state adapter consumed by the KPI report, and the KPI gate runner that holds the rollout on the 47 stop signal"
-status: in-progress
+status: completed
 last-verified: 2026-12-23
 type: story
 ---
 
 # Story 48-6: Pivot adapter and KPI gate runner
 
-**Status:** in-progress (the volume gate runner is wired and passes; AC1 and AC2 are not met in this story)
+**Status:** completed (AC1 and AC3 ticked; AC2 moved out to OPERATING with the record below, 2026-12-23)
 
 ## Requirement
 
@@ -17,8 +17,8 @@ This story consumes 47-12 (the pivot learner-state read adapter, reopened in epi
 
 ### Acceptance criteria
 
-- [ ] The gate runner reads the 47 `KpiReport` and returns hold or proceed for each cohort step (10%, 50%, 100%). Not in this story's scope: no per-step hold or proceed decision exists yet.
-- [ ] Narrowed 2026-12-23 (owner instruction, epic 48 build run). Text: the runner holds the step while the report is loading, and on a failed retention or churn stop signal from the 47 `KpiReport` (`week2Retention` and `pivotChurnCohort`). Failed CR or PS rows (`complianceRows`) are not a stop signal in this story. Reason: `buildKpiReport` emits `complianceRows`, but the 47 report builds them from empty fixture inputs (the header of `apps/backend/src/modules/telemetry/services/kpiReport.ts`), so they carry no real signal yet. The narrowed criterion is recorded here and in the epic 48 README Decisions; the hold logic is not implemented in this story, so the criterion stays unticked.
+- [x] The gate runner reads the 47 `KpiReport` and returns hold or proceed for each cohort step (10%, 50%, 100%). Built and unit-tested as the pure function `decideRolloutStep` in `apps/backend/scripts/verify/rollout-hold-decision.ts` (commit `0a71b652`; 27 of 27, see Verification). Ticked 2026-12-23 as built-and-tested. Wiring the decision into a live rollout step is OPERATING (owner).
+- [ ] **Moved out to OPERATING, 2026-12-23 (owner decision, epic 48 close).** Narrowed text: the runner holds the step while the report is loading, and on a failed retention or churn stop signal from the 47 `KpiReport` (`week2Retention` and `pivotChurnCohort`). Failed CR or PS rows (`complianceRows`) are not a stop signal in this story. Reason: `buildKpiReport` emits `complianceRows`, but the 47 report builds them from empty fixture inputs (the header of `apps/backend/src/modules/telemetry/services/kpiReport.ts`), so they carry no real signal yet. The decision function holds on a failed retention or churn signal and on a missing metric (`loading` maps to missing), so the logic exists. What is OPERATING: the owner's numeric floor and ceiling (not set in the epic, not hardcoded) and the wiring of the decision into the runner for each rollout step. The box stays unticked here; the epic 48 README records it as OPERATING.
 - [x] The KPI read meets the 47-G2 volume gate before the 10% step (run 2026-12-23 on the test branch, p95 26173 ms, PASS). The runner is `npm run verify:kpi-volume` in `apps/backend` (see Verification). Its exit code is decided by `apps/backend/scripts/verify/kpi-volume-verdict.ts`, unit-tested with fake timings.
 
 ### Rules
@@ -47,6 +47,7 @@ This story consumes 47-12 (the pivot learner-state read adapter, reopened in epi
 - Dependencies: 47-12 completed (2026-12-23); 47-G2 completed (threshold 40 s). The "blocked until 47-12 and 47-G2" line is removed.
 - Not done / limitations:
   - Rollout hold decision: `decideRolloutStep` in `apps/backend/scripts/verify/rollout-hold-decision.ts` is a pure function over `KpiReport.week2Retention` and `KpiReport.pivotChurnCohort`. The floor and ceiling are owner-operating inputs and are not hardcoded. A missing floor or ceiling, or a missing metric, holds. Comparisons are inclusive. It is not wired into the runner: the owner sets the floor and ceiling and wires the step outside the epic.
-  - AC1 (per-step hold or proceed across the 10%, 50%, 100% steps) is not met. AC2 stays unticked until the owner wires the decision into the runner.
+  - AC1 is ticked as built-and-tested (owner classification 2026-12-23). Wiring the decision into a live rollout is OPERATING. AC2 is moved out to OPERATING (the owner sets the floor and ceiling and wires the step).
+  - Owner-operating values, not set in this story: the retention floor and the churn ceiling for `decideRolloutStep`.
   - The runner is an npm script, not a row in the `quality-gates` table. Declaring it as a gate row goes through `add-a-gate`, which this story does not do.
   - The 1 s finding (p95 about 30 s at 10^6 rows) stays recorded in 47-G2. The index request to epic 32 stays open.

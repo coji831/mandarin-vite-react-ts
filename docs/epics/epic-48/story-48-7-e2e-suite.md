@@ -64,6 +64,9 @@ The browser leg is UI smoke coverage. It does not walk the chain or the guest pa
 ## Status
 
 - Commits: the 48-7 test commit and the docs commit on `epic-48-release-readiness`, and a gate commit for the pivot acknowledge route (SHA derived by `epic:close`).
+- Close record, 2026-12-23 (epic 48 close, HEAD `fdb51e48`):
+  - 48-7 walks the tone gate with `TONE_SCORER` stubbed; a real tone-gate pass is not claimed. Launch precondition (OPERATING): wire a production ToneScorer under epic 31-1 before any learner passes the gate.
+  - NON-REQUIRED: no in-app link to `/learn/bridge/transition`; the owner names the link outside the epic. 48-7 covers the API.
 - Not done / limitations:
   - **The production tone scorer is not configured.** `apps/backend/src/modules/speech-scoring/nest/speech-scoring.module.ts` binds `TONE_SCORER` to `NotConfiguredToneScorer` (M1; vendor wiring is Story 31-1, M2). A real learner cannot pass the tone gate on any environment until that is wired. The chain test overrides `TONE_SCORER` with a stub that returns a passing verdict; that is the only reason step 2 passes here. This is a launch gap for the owner, not closed by 48-7.
   - The orphan suite sets the tone-gate pass through a fixture `PhaseGate` row. The real pass route is walked in the chain suite.

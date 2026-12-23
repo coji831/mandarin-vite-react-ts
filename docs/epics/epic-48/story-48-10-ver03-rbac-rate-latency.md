@@ -69,5 +69,6 @@ The audio p95 was 0.0074 ms in an earlier isolated run of the same file, so the 
 
 ## Status
 
+- Ratified (architect, 2026-12-23): record-only latency, CDN out of v1.
 - Commits: none yet. The code and the test files are in the working tree; the commit is held because the repo's commit gate needs the user's own "commit allowed" in chat.
 - Not done / limitations: the load runner is inert, as recorded above. External network latency and the CDN are not claimed.

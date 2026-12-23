@@ -1,14 +1,14 @@
 ---
 purpose: "Backend modulith architecture — modules, shared infrastructure, layer responsibilities"
 status: active
-last-verified: 2026-12-22
-covers: activity, ai, assistant, audio, auth, bridge, characters, chengyu, exam-prep, foundations, goal-router, grammar, health, mnemonics, observability, phonetic-clusters, pivot, progression, quiz, radicals, readers, retrieval, review, speaking-guardrail, speech-scoring, study, telemetry, tone-gate, words
+last-verified: 2026-12-23
+covers: activity, ai, assistant, audio, audit, auth, bridge, carryover-weight, characters, chengyu, curriculum-hsk-admin, exam-prep, foundations, goal-router, grammar, health, mnemonics, observability, phonetic-clusters, pivot, progression, quiz, radicals, readers, release-flags, retrieval, review, speaking-guardrail, speech-scoring, study, telemetry, tone-gate, words
 type: architecture
 ---
 
 # Backend Design
 
-**Last Updated:** December 22, 2026
+**Last Updated:** December 23, 2026
 
 ## Purpose
 
@@ -37,9 +37,12 @@ src/
 │   ├── ai/                       ← AI seam: IAIGateway (routing + provider fallback + Zod), AICallLog writer + retention, IAIQuota (guest demo meters, breaker), cost snapshot + alerts, GET /v1/ai/cost (34-1..34-11)
 │   ├── assistant/                ← Assistant module barrel (framework-agnostic surface); exam-prep reuses its Guardian summary check and quota helpers (Epic 46, Story 46-8)
 │   ├── auth/                     ← Simple CRUD (login, register, refresh)
+│   ├── audit/                    ← AuditLog append path, pure buildAuditRecord for admin writes (48-2); service code only, no Nest module
 │   ├── bridge/                   ← Path-switch bridge: BridgeConfirmService + BridgeRepository; writes PathTransitionEvent inside the confirm transaction (Epic 41)
+│   ├── carryover-weight/         ← Single-row CarryoverWeight, GET and PUT /v1/admin/carryover/weight, default 1.0 (48-2)
 │   ├── characters/               ← Read-only character detail, phonetic, homophones, search, frequency APIs
 │   ├── chengyu/                  ← Read-only idiom reference: search + detail (Prisma)
+│   ├── curriculum-hsk-admin/     ← PUT /v1/admin/curriculum/words/:id/hsk-level and /characters/:id/hsk-level, one AuditLog row per write (48-2)
 │   ├── exam-prep/                ← Exam-prep module barrel (framework-agnostic surface)
 │   ├── foundations/              ← Simple CRUD (pinyin, tones, strokes)
 │   ├── goal-router/              ← Goal-based track decision: validate + recompute + write via LearnerTrackService (30-3); public read-only GET /v1/goal-router/preview + deterministic standard_hsk LoopPreview provider (35-13)
@@ -53,6 +56,7 @@ src/
 │   ├── quiz/                     ← Clean Architecture (strategies/, services/, repositories/)
 │   ├── radicals/                 ← Simple CRUD (radical data)
 │   ├── readers/                  ← Graded readers: passages, sessions, bookmarks, audio
+│   ├── release-flags/            ← FeatureFlag store and API/router evaluation; PUT /v1/admin/flags/:flagKey audited (48-4)
 │   ├── retrieval/                ← Retriever seam, its types and the v1 deterministic implementation (Epic 42, Story 42-1); service code only, no Nest module
 │   ├── review/                   ← Clean Architecture (SRS review)
 │   ├── speaking-guardrail/       ← Speaking guardrail: weekly speaking target + study budget, GET /v1/speaking/status, POST /v1/speaking/log, GET/PUT /v1/speaking/target, nudge evaluation + speaking activity events (37)
@@ -119,7 +123,7 @@ src/
 
 ### Key Features
 
-- **Modular Monolith**: 31 self-contained modules under `modules/`, each owning its domain
+- **Modular Monolith**: 33 self-contained modules under `modules/`, each owning its domain
 - **Dependency Injection**: NestJS `@Module` DI — feature modules declare their controllers/providers and import shared infrastructure via `SharedModule`/`DatabaseModule`; services receive dependencies via constructor injection
 - **Fail-Open Caching**: Redis failures degrade gracefully to live API calls
 - **Repository Pattern**: All database access through repositories (abstracts Prisma)

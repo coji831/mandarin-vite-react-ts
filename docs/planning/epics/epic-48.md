@@ -3,7 +3,7 @@ purpose: "Release readiness — minimal RBAC, end-to-end verification across eve
 status: ratified
 last-verified: 2026-12-22
 type: planning
-epic-status: planned
+epic-status: completed
 dependencies: [31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47]
 ---
 
@@ -87,6 +87,8 @@ environment tier; 60 fps stroke validation (post-v1).
    change does not unlock a surface) and that telemetry writes are non-blocking (except `review_rating`,
    where a failing write rolls the review back, `apps/backend/src/modules/review/services/__tests__/ReviewService.test.ts:615`; a slow or failing
    telemetry sink does not fail or slow the request).
+
+_Note (owner direction, 2026-12-23): AC5 above is demoted to OPERATING, owner-run outside the epic, and is no longer an acceptance criterion of this epic. Its text is kept unchanged here; the record is in `docs/epics/epic-48/README.md` (Launch preconditions and Decisions)._
 
 **UI scope:** `UI: none new — the ErrorBoundary and consent banner come from 33.` _(Premise correction 2026-12-15: "39" was old-numbering residue — old 39 → new 33 (Observability & Production Hardening), which owns the ErrorBoundary and consent banner; see [Old to new](../epics-25-49.md#old-to-new).)_
 

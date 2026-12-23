@@ -14,7 +14,7 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 | A1 Frontend Features | 5 | 5 | 18 | 28 | 28 |
 | A2 Frontend Pages | 30 | 0 | 0 | 30 | 32 |
 | A3 Frontend Shared | 0 | 1 | 11 | 12 | 12 |
-| A4 Backend Modules | 22 | 7 | 4 | 33 | 33 |
+| A4 Backend Modules | 22 | 11 | 0 | 33 | 33 |
 | A5 Backend Shared / Infra | 8 | 0 | 0 | 8 | 8 |
 | A6 Packages | 0 | 0 | 4 | 4 | 4 |
 | A7 Content / Data | 0 | 9 | 0 | 9 | 9 |
@@ -118,7 +118,7 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 
 <a id="a4"></a>
 
-## A4 — Backend Modules (33)  ·  score 22/33 documented · 7 partial · 4 undocumented
+## A4 — Backend Modules (33)  ·  score 22/33 documented · 11 partial · 0 undocumented
 
 | Unit | Code | Doc | Status | Debt | Gate |
 | --- | --- | --- | --- | --- | --- |
@@ -126,13 +126,13 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 | ai | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |
 | assistant | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |
 | audio | ✅ | apps/backend/docs/api/tts.md | documented | — | module-boundaries |
-| audit | ✅ | — | **undocumented** | **write design.md row + api spec for audit** | module-boundaries |
+| audit | ✅ | apps/backend/docs/design.md | **partial** ⚠️ design.md line + epic docs; no API spec (per-domain or shared openapi.yaml) | — | module-boundaries |
 | auth | ✅ | apps/backend/docs/api/auth.md | documented | — | module-boundaries |
 | bridge | ✅ | apps/backend/docs/design.md | **partial** ⚠️ design.md line + epic docs; no API spec (per-domain or shared openapi.yaml) | — | module-boundaries |
-| carryover-weight | ✅ | — | **undocumented** | **write design.md row + api spec for carryover-weight** | module-boundaries |
+| carryover-weight | ✅ | apps/backend/docs/design.md | **partial** ⚠️ design.md line + epic docs; no API spec (per-domain or shared openapi.yaml) | — | module-boundaries |
 | characters | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |
 | chengyu | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |
-| curriculum-hsk-admin | ✅ | — | **undocumented** | **write design.md row + api spec for curriculum-hsk-admin** | module-boundaries |
+| curriculum-hsk-admin | ✅ | apps/backend/docs/design.md | **partial** ⚠️ design.md line + epic docs; no API spec (per-domain or shared openapi.yaml) | — | module-boundaries |
 | exam-prep | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |
 | foundations | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |
 | goal-router | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |
@@ -146,7 +146,7 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 | quiz | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |
 | radicals | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |
 | readers | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |
-| release-flags | ✅ | — | **undocumented** | **write design.md row + api spec for release-flags** | module-boundaries |
+| release-flags | ✅ | apps/backend/docs/design.md | **partial** ⚠️ design.md line + epic docs; no API spec (per-domain or shared openapi.yaml) | — | module-boundaries |
 | retrieval | ✅ | apps/backend/docs/design.md | **partial** ⚠️ design.md line + epic docs; no API spec (per-domain or shared openapi.yaml) | — | module-boundaries |
 | review | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |
 | speaking-guardrail | ✅ | apps/backend/docs/design.md | **partial** ⚠️ design.md line + epic docs; no API spec (per-domain or shared openapi.yaml) | — | module-boundaries |
@@ -304,23 +304,23 @@ Priority: (1) shipped + `undocumented` → (2) `partial` with declared gaps → 
 | 27 | services | A3 | — | **write doc for services** | — |
 | 28 | store | A3 | — | **write doc for store** | — |
 | 29 | types | A3 | — | **write doc for types** | — |
-| 30 | audit | A4 | — | **write design.md row + api spec for audit** | — |
-| 31 | carryover-weight | A4 | — | **write design.md row + api spec for carryover-weight** | — |
-| 32 | curriculum-hsk-admin | A4 | — | **write design.md row + api spec for curriculum-hsk-admin** | — |
-| 33 | release-flags | A4 | — | **write design.md row + api spec for release-flags** | — |
-| 34 | shared-constants | A6 | — | **write packages/shared-constants/README.md** | — |
-| 35 | shared-types | A6 | — | **write packages/shared-types/README.md** | — |
-| 36 | shared-utils | A6 | — | **write packages/shared-utils/README.md** | — |
-| 37 | srs-core | A6 | — | **write packages/srs-core/README.md** | — |
-| 38 | auth | A1 | apps/frontend/src/features/auth/docs/design.md | — | — |
-| 39 | character-hub | A1 | apps/frontend/src/features/character-hub/docs/design.md | — | — |
-| 40 | foundations | A1 | apps/frontend/src/features/foundations/docs/design.md | — | — |
-| 41 | radicals | A1 | apps/frontend/src/features/radicals/docs/design.md | — | — |
-| 42 | readers | A1 | apps/frontend/src/features/readers/docs/design.md | — | — |
-| 43 | components | A3 | apps/frontend/src/shared/components/README.md | — | — |
-| 44 | activity | A4 | apps/backend/docs/design.md | — | — |
-| 45 | bridge | A4 | apps/backend/docs/design.md | — | — |
-| 46 | pivot | A4 | apps/backend/docs/design.md | — | — |
+| 30 | shared-constants | A6 | — | **write packages/shared-constants/README.md** | — |
+| 31 | shared-types | A6 | — | **write packages/shared-types/README.md** | — |
+| 32 | shared-utils | A6 | — | **write packages/shared-utils/README.md** | — |
+| 33 | srs-core | A6 | — | **write packages/srs-core/README.md** | — |
+| 34 | auth | A1 | apps/frontend/src/features/auth/docs/design.md | — | — |
+| 35 | character-hub | A1 | apps/frontend/src/features/character-hub/docs/design.md | — | — |
+| 36 | foundations | A1 | apps/frontend/src/features/foundations/docs/design.md | — | — |
+| 37 | radicals | A1 | apps/frontend/src/features/radicals/docs/design.md | — | — |
+| 38 | readers | A1 | apps/frontend/src/features/readers/docs/design.md | — | — |
+| 39 | components | A3 | apps/frontend/src/shared/components/README.md | — | — |
+| 40 | activity | A4 | apps/backend/docs/design.md | — | — |
+| 41 | audit | A4 | apps/backend/docs/design.md | — | — |
+| 42 | bridge | A4 | apps/backend/docs/design.md | — | — |
+| 43 | carryover-weight | A4 | apps/backend/docs/design.md | — | — |
+| 44 | curriculum-hsk-admin | A4 | apps/backend/docs/design.md | — | — |
+| 45 | pivot | A4 | apps/backend/docs/design.md | — | — |
+| 46 | release-flags | A4 | apps/backend/docs/design.md | — | — |
 | 47 | retrieval | A4 | apps/backend/docs/design.md | — | — |
 | 48 | speaking-guardrail | A4 | apps/backend/docs/design.md | — | — |
 | 49 | speech-scoring | A4 | apps/backend/docs/design.md | — | — |
@@ -350,7 +350,6 @@ Priority: (1) shipped + `undocumented` → (2) `partial` with declared gaps → 
 
 ## Flags
 
-- ⚠️ backend/docs/design.md count-truth: declares 29/33 modules (missing: audit, carryover-weight, curriculum-hsk-admin, release-flags)
 - ⚠️ shared/components/README.md lists 7 of 43 shared components — stale
 - ⚠️ A1 auth: review (2026-07-20 > 6 weeks)
 - ⚠️ A1 character-hub: review (2026-07-22 > 6 weeks)

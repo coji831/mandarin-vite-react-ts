@@ -125,6 +125,10 @@ Each moved-out id is registered in [docs/planning/enhancements.md](../../plannin
 
 ## Verification
 
+### Epic 48 close re-run, 2026-12-23 (HEAD `fdb51e48`)
+
+Epic 45 closure is part of epic 48 (owner direction, 2026-12-23). The epic 48 Tier 2 run at `fdb51e48` is recorded in [`docs/epics/epic-48/evidence/tier2-run.md`](../epic-48/evidence/tier2-run.md): gate 22 (`npm run test:parity`) PASS at backend 8 of 8 and frontend 8 of 8, and gate 2 and gate 5 PASS. Binding ACs 1 to 5 are unchanged and ticked by the 2026-12-22 record below. Story 45-01 AC4 stays moved out to ENH-45-MIGRATE-CLEAN-DB, and story 45-G1 stays deferred with its three ACs moved out to ENH-45-LINUX (see Moved-out records).
+
 ### Close verification, 2026-12-22
 
 Run on the epic 48 branch `epic-48-release-readiness` (HEAD `21078447` before the close commit). The close-time table below is the 2026-12-21 record and is kept as history.

@@ -1,13 +1,13 @@
 ---
 purpose: "Story 48-8 - gated rollout (10%, 50%, 100%) and the rollback rehearsal against the deployment runbook, with the 47 stop signal"
-status: in-progress
+status: deferred
 last-verified: 2026-12-23
 type: story
 ---
 
 # Story 48-8: Rollout and rollback rehearsal
 
-**Status:** in-progress (the in-repo flag-revert drill is done; the staging rehearsal, the rollout steps and step 0 are owner-run and not performed here)
+**Status:** deferred (owner-run, 2026-12-23). The in-repo flag-revert drill closes the in-repo part of AC2. Owner-run (OPERATING): staging rehearsal and 10/50/100 rollout run outside the epic. Step 0 (production `FeatureFlag` rows) is an owner-run launch precondition, also OPERATING. Record: "Owner-run (OPERATING): staging rehearsal and 10/50/100 rollout run outside the epic. The in-repo flag-revert drill closes the in-repo part of AC2."
 
 ## Requirement
 
@@ -93,14 +93,14 @@ The route `POST /v1/progression/pivot-preview/acknowledge` is gated behind `mont
 
 **404 handling:** a visible error. `PivotPreviewPanel` (`apps/frontend/src/features/readers/components/PivotPreviewPanel.tsx`, state `acknowledge-error`) shows the alert "Could not switch to clean hànzi" with a "Try switching again" button. Retry re-posts and gets 404 again while the flag stays OFF. **Launch note L-1:** a learner who confirms after the flag has been reverted sees that alert. It is not a crash; no frontend code was changed.
 
-**Launch note L-2 (wider, from 48-4, not from the acknowledge gate):** the status read `GET /v1/progression/pivot-status` is also gated by `month4_pivot_enabled`. With the flag OFF it returns 404, so `usePivotStatus` sets `state` to `error` for every signed-in learner on the reading route (`enabled` is `isAuthenticated && isReadingRoute`), and `ReadersPage.tsx:326-327` renders "Could not load your reader status" with "Try again". Guests see nothing. This is the visible result of the flag being OFF on the reader page, not the prior behaviour (the status route returned 200 with `pivoted` false before the gate). Owner decision needed before launch: accept it for the OFF window, or ask for a frontend change. Not changed here.
+**Launch note L-2 (corrected 2026-12-23; closed by code, not open):** the status read `GET /v1/progression/pivot-status` is no longer gated by a 404. With `month4_pivot_enabled` OFF it answers 200 with the same empty pre-pivot body a guest gets (`apps/backend/src/modules/progression/nest/progression-nest.controller.ts`, `PivotStatusService.getStatusForRequest` in `apps/backend/src/modules/pivot/services/pivotStatus.ts`, `apps/backend/src/shared/docs/openapi.yaml`; commit `98c35b05`, "return the empty pivot status when the flag is off"). The earlier wording in this note (404, `usePivotStatus` error state, "Could not load your reader status") described the pre-`98c35b05` state and is withdrawn. The frontend contract for the flag-off body is covered in `apps/frontend/src/features/readers/services/__tests__/pivotStatusService.test.ts`. Only L-1 (acknowledge 404) remains.
 
 ## Status
 
 - Commits: the drill test commit (`test(epic-48)`) and the 48-8 docs commit (`docs(epic-48)`) on `epic-48-release-readiness`; SHAs are derived at close. Not pushed.
 - Not done / limitations:
-  - Owner-run, not performed here: step 0 (O-0), the staging rehearsal (O-1), and the rollout steps 10%, 50% and 100% (O-2, O-3, O-4). Their ACs stay unticked. Story status is `in-progress` because these remain owner-run.
+  - Owner-run, not performed here: step 0 (O-0), the staging rehearsal (O-1), and the rollout steps 10%, 50% and 100% (O-2, O-3, O-4). Their ACs stay unticked. Story status is `deferred` because these remain owner-run (OPERATING).
   - The drill proves the revert on the test branch only, through the admin route and the app. It does not prove staging or production behaviour.
   - The drill's numeric row counts are asserted equal, not printed.
-  - Launch notes L-1 and L-2 above are open for the owner.
-  - `format:check` is red on pre-existing 48-11 evidence files; not caused by this story.
+  - Launch note L-1 is open for the owner. Launch note L-2 is closed by code (see the corrected note above).
+  - `format:check` was red on pre-existing 48-11 evidence files when this story was written. Resolved by commit `0360b108` (binary evidence excluded from the format check); the Tier 2 run at `fdb51e48` is PASS.
