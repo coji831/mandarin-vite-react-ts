@@ -736,6 +736,12 @@ const OPTIONAL_USER_ID_EXCLUSIONS: OptionalUserIdExclusion[] = [
       "`TtsOwner.userId` interface property (Epic 34 / Story 34-7) — internal ledger-attribution record built by `consumeTtsQuota` (resolved owner), not a call-facing parameter and never read into a Prisma query",
   },
   {
+    at: "src/modules/release-flags/types/release-flags.ts:34",
+    declares: "userId: string | null",
+    reason:
+      "`ReleaseFlagActor.userId` interface property (Epic 48 / Story 48-4) — the evaluation input record built by `ReleaseFlagGuard` from the verified `req.user`; `null` is a guest, and `ReleaseFlagEvaluator.isEnabled` returns OFF for a null actor before any read, so the optional identity can never widen a query",
+  },
+  {
     at: "src/modules/ai/types/ai-call-log.ts:63",
     declares: "userId: string | null",
     reason:

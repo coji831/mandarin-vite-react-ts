@@ -119,7 +119,7 @@ src/
 
 ### Key Features
 
-- **Modular Monolith**: 29 self-contained modules under `modules/`, each owning its domain
+- **Modular Monolith**: 31 self-contained modules under `modules/`, each owning its domain
 - **Dependency Injection**: NestJS `@Module` DI — feature modules declare their controllers/providers and import shared infrastructure via `SharedModule`/`DatabaseModule`; services receive dependencies via constructor injection
 - **Fail-Open Caching**: Redis failures degrade gracefully to live API calls
 - **Repository Pattern**: All database access through repositories (abstracts Prisma)

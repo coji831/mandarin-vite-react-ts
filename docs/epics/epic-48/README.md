@@ -53,20 +53,20 @@ The types, routes and events this epic owns. Items marked planned are not in the
 
 ## Stories
 
-| #     | Story                                                    | Status  | Commit |
-| ----- | -------------------------------------------------------- | ------- | ------ |
-| 48-1  | Role model: `User.role` from `isAdmin`; guards read role | planned | -      |
-| 48-2  | Route-matrix test, deny-by-default, `AuditLog`           | planned | -      |
-| 48-3  | `User.encrypted_pii_profile` and staging PII assertion   | planned | -      |
-| 48-4  | `FeatureFlag` model and router evaluation                | planned | -      |
-| 48-5  | ADR-06 tests (flag placement, non-blocking telemetry)    | planned | -      |
-| 48-6  | Pivot adapter and KPI gate runner (needs 47-12, 47-G2)   | planned | -      |
-| 48-7  | End-to-end suite (AC1)                                   | planned | -      |
-| 48-8  | Rollout and rollback rehearsal (staging is owner-run)    | planned | -      |
-| 48-9  | VER-02: 16 simulated weeks                               | planned | -      |
-| 48-10 | VER-03: route RBAC, rate limit, audio cache latency      | planned | -      |
-| 48-11 | Goal-router design-gate browser capture                  | planned | -      |
-| 48-12 | VER-01: UAT with tutor sign-off (owner-run)              | planned | -      |
+| #     | Story                                                    | Status      | Commit |
+| ----- | -------------------------------------------------------- | ----------- | ------ |
+| 48-1  | Role model: `User.role` from `isAdmin`; guards read role | planned     | -      |
+| 48-2  | Route-matrix test, deny-by-default, `AuditLog`           | in-progress | -      |
+| 48-3  | `User.encrypted_pii_profile` and staging PII assertion   | planned     | -      |
+| 48-4  | `FeatureFlag` model and router evaluation                | planned     | -      |
+| 48-5  | ADR-06 tests (flag placement, non-blocking telemetry)    | planned     | -      |
+| 48-6  | Pivot adapter and KPI gate runner (needs 47-12, 47-G2)   | planned     | -      |
+| 48-7  | End-to-end suite (AC1)                                   | planned     | -      |
+| 48-8  | Rollout and rollback rehearsal (staging is owner-run)    | planned     | -      |
+| 48-9  | VER-02: 16 simulated weeks                               | planned     | -      |
+| 48-10 | VER-03: route RBAC, rate limit, audio cache latency      | planned     | -      |
+| 48-11 | Goal-router design-gate browser capture                  | planned     | -      |
+| 48-12 | VER-01: UAT with tutor sign-off (owner-run)              | planned     | -      |
 
 Story docs: [48-1](story-48-1-role-model.md), [48-2](story-48-2-route-matrix-audit-log.md), [48-3](story-48-3-pii-staging-assertion.md), [48-4](story-48-4-feature-flags.md), [48-5](story-48-5-adr06-tests.md), [48-6](story-48-6-pivot-adapter-kpi-gate.md), [48-7](story-48-7-e2e-suite.md), [48-8](story-48-8-rollout-rollback.md), [48-9](story-48-9-ver02-carryover-audit.md), [48-10](story-48-10-ver03-rbac-rate-latency.md), [48-11](story-48-11-goal-router-capture.md), [48-12](story-48-12-ver01-uat.md).
 

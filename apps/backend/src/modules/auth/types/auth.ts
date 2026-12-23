@@ -33,10 +33,11 @@ export interface SanitizedUser {
 /**
  * JWT service interface consumed by AuthService.
  */
+import type { UserRole } from "@prisma/client";
 import type { TokenPayload } from "../../../shared/infrastructure/security/JwtService.js";
 
 export interface IJwtService {
-  generateAccessToken(userId: string, isAdmin?: boolean): string;
+  generateAccessToken(userId: string, role?: UserRole): string;
   generateRefreshToken(userId: string): string;
   verifyRefreshToken(token: string): TokenPayload;
   getRefreshTokenExpiration(): Date;

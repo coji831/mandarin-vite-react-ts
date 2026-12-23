@@ -64,6 +64,12 @@ import { fileURLToPath } from "url";
 import bcrypt from "bcrypt";
 import { prisma } from "../scripts/client.js";
 import {
+  assertStagingSeedHasNoRawPii,
+  DEMO_SEED_USER,
+  STAGING_SEED_USERS,
+  TEST_SEED_USER,
+} from "./staging-seed-pii.js";
+import {
   syncTable,
   syncDerived,
   syncCharacter,
@@ -497,27 +503,31 @@ async function main() {
   // ──────────────────────────────────────────────────────────────────────────
   console.log("👤 Step 26/29: Creating test users...");
   if (process.env.NODE_ENV !== "production") {
+    // Story 48-3: the staging seed carries zero raw PII. The assertion runs here, at seed time,
+    // before any row is written; it throws on a raw email or display name.
+    assertStagingSeedHasNoRawPii(STAGING_SEED_USERS);
+
     await prisma.user.upsert({
-      where: { email: "test@example.com" },
+      where: { email: TEST_SEED_USER.email },
       update: {},
       create: {
-        email: "test@example.com",
+        email: TEST_SEED_USER.email,
         passwordHash: await bcrypt.hash("Test1234!", 10),
-        displayName: "Test User",
+        displayName: TEST_SEED_USER.displayName,
       },
     });
 
     await prisma.user.upsert({
-      where: { email: "demo@example.com" },
+      where: { email: DEMO_SEED_USER.email },
       update: {},
       create: {
-        email: "demo@example.com",
+        email: DEMO_SEED_USER.email,
         passwordHash: await bcrypt.hash("Demo1234!", 10),
-        displayName: "Demo User",
+        displayName: DEMO_SEED_USER.displayName,
       },
     });
 
-    console.log("  ✅ Test users created\n");
+    console.log("  ✅ Test users created (PII assertion passed)\n");
   } else {
     console.log("  ⏭️  Skipping test users (production)\n");
   }
