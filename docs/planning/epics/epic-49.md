@@ -3,7 +3,7 @@ purpose: "Traditional Characters — the pre-existing deferred epic, renumbered 
 status: ratified
 last-verified: 2026-12-23
 type: planning
-epic-status: in-progress
+epic-status: completed
 dependencies: [35, 37, 39]
 ---
 

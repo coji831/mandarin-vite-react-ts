@@ -1,13 +1,13 @@
 ---
 purpose: "Epic 49 pack: Traditional Characters - a per-learner display preference backed by a generated, render-time script map. Scheduled by owner request 2026-12-23."
-status: in-progress
+status: completed
 last-verified: 2026-12-23
 type: planning
 ---
 
 # Epic 49: Traditional Characters
 
-**Status:** in-progress
+**Status:** completed
 
 Binding text: [`docs/planning/epics/epic-49.md`](../../planning/epics/epic-49.md) (wins on conflict; this plan flips its `epic-status` to `in-progress` and changes none of its prose). Roadmap: [Epic Plan 25-49](../../planning/epics-25-49.md). Old business requirements: [superseded BR README](../../business-requirements/epic-49-traditional-characters/README.md).
 
@@ -83,7 +83,7 @@ None of the items below exists in the tree on 2026-12-23; each is what this epic
 
 ## Verification (at close)
 
-Close evidence recorded 2026-12-23. **The epic stays `in-progress`: every acceptance criterion is ticked, and completion awaits the owner's acknowledgement.** No `Owner-ack` line is written, and `docs/planning/epics/epic-49.md` and the roadmap are not changed.
+Close evidence recorded 2026-12-23. **The epic is `completed`: every acceptance criterion is ticked, and the owner approved completion on 2026-12-23** (see Decisions).
 
 Gates ran at `38620010`. Gate 11 was not passed there: `npm run design-audit` reported 280 errors against 277 on `main` (`cad3bd80`). The three new errors were fixed in `705c6e57`, and the gates that commit could affect were run again at `705c6e57`. Raw logs are in `logs/epic49-close/` (git-ignored).
 
@@ -138,7 +138,7 @@ Gates ran at `38620010`. Gate 11 was not passed there: `npm run design-audit` re
 - **Development database (story 49-2).** `db:migrate:deploy` applied `add_user_script_preference` together with 5 pending Epic 48 migrations. `prisma migrate dev` asks for a reset because `20261220130000_add_path_transition_bridge` and `20261222120000_add_exam_attempt` were modified after they were applied. No reset was done, and the cause is unknown.
 - **Exception to D6.** The Character Hub loads the script map in either mode, for its badge.
 - **Retry after a failed map download** was checked in Chromium only, as a guest.
-- **Completion** awaits the owner's acknowledgement. It is then recorded as an `Owner-ack` line in the commit that flips `epic-status`.
+- **Completion** was approved by the owner on 2026-12-23, after the close evidence was recorded.
 
 ### Surface table (re-opened at close)
 
@@ -160,6 +160,7 @@ Gates ran at `38620010`. Gate 11 was not passed there: `npm run design-audit` re
 
 D1 to D11 and the design note come from the architect's plan for this epic, accepted on 2026-12-23 under the owner's direction "if a decision needed, use the recommendation".
 
+- **Completion, 2026-12-23.** Owner-ack: 2026-12-23 "Approve completion". `epic-status` and the roadmap row are set to completed.
 - **Schedule, 2026-12-23** — the owner asked to start Epic 49. This answers the binding text's "no work starts until the owner schedules it".
 - **Corrections to the binding text, 2026-12-23** (recorded here; the binding prose is left as written):
   - `Character.traditional` is at `apps/backend/prisma/schema.prisma:272`, not line 230.
