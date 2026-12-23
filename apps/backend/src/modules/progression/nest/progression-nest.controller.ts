@@ -286,11 +286,13 @@ export class ProgressionNestController {
    * POST /v1/progression/pivot-preview/acknowledge
    * Record the learner's acknowledgment of the clean-hanzi preview (Epic 40 / Story 40-6).
    * Sets the acknowledgment once; a repeat call is a no-op. requireAuth: a guest gets 401
-   * from the guard and never reaches this handler.
+   * from the guard and never reaches this handler. Gated by `month4_pivot_enabled` (Epic 48 /
+   * Story 48-4, 2026-12-23): with the flag off the route answers 404 and writes no row.
    */
   @Post("pivot-preview/acknowledge")
   @HttpCode(204)
-  @UseGuards(RequireAuthGuard, DenyAdminStudyWriteGuard)
+  @UseGuards(RequireAuthGuard, DenyAdminStudyWriteGuard, ReleaseFlagGuard)
+  @RequireReleaseFlag("month4_pivot_enabled")
   async acknowledgePivotPreview(@Req() req: Request): Promise<void> {
     try {
       const userId = req.userId as string;

@@ -8,6 +8,7 @@ import { describe, it, expect, vi } from "vitest";
 import { UnauthorizedException, type ExecutionContext } from "@nestjs/common";
 import { ProgressionNestController } from "../progression-nest.controller.js";
 import { RequireAuthGuard } from "../../../../nest/guards/require-auth.guard.js";
+import { ReleaseFlagGuard } from "../../../release-flags/index.js";
 
 function contextFor(req: Record<string, unknown>): ExecutionContext {
   return {
@@ -24,6 +25,17 @@ describe("POST /v1/progression/pivot-preview/acknowledge — guest rejection (Ep
       ) ?? [];
 
     expect(guards).toContain(RequireAuthGuard);
+  });
+
+  it("the handler is also guarded by ReleaseFlagGuard, after RequireAuthGuard (Epic 48 / Story 48-4)", () => {
+    const guards: unknown[] =
+      Reflect.getMetadata(
+        "__guards__",
+        ProgressionNestController.prototype.acknowledgePivotPreview,
+      ) ?? [];
+
+    expect(guards).toContain(ReleaseFlagGuard);
+    expect(guards.indexOf(RequireAuthGuard)).toBeLessThan(guards.indexOf(ReleaseFlagGuard));
   });
 
   it("a guest request with no token is rejected with 401 and never reaches the service", () => {

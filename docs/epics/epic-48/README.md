@@ -33,7 +33,7 @@ Ship it safely. Every CR and PS path is exercised end to end, the release surfac
 
 **Edge cases:**
 
-- **Guest:** no flag or admin route applies to a guest. The E2E suite (48-7) walks the guest path of the router, review and reader. Guest activity writes no server event row (47 AC3).
+- **Guest:** no admin route applies to a guest. A release flag applies to a guest only when its key is marked `follow` (`bridge_enabled` and `month4_pivot_enabled`, decision 2026-12-23): the guest gets the row value, ON only for an enabled row with an empty cohort. Every other key is OFF for a guest. The E2E suite (48-7) walks the guest path of the router, review and reader. Guest activity writes no server event row (47 AC3).
 - **Empty:** a flag with no row evaluates to its default, off (recommended default, 48-4). An empty pivot cohort returns 0, not an error (47 AC4).
 - **Error:** a flag that cannot be evaluated falls back to the prior behaviour, and 48-8 rehearses that rollback. A failed `review_rating` write rolls the review back (ADR-06 exception, 48-5).
 - **Loading:** the rollout gate holds the next cohort step while the 47 KPI report is loading (48-6).
@@ -46,7 +46,7 @@ The types, routes and events this epic owns. Items marked planned are not in the
 - `User.role` (`ADMIN` | `LEARNER`) - planned, 48-1. Not in `apps/backend/prisma/schema.prisma`; the `User` model has `isAdmin` (line 14). Consumer: the route guards.
 - `AuditLog` - planned, 48-2. No such model in the schema. Consumer: every admin write (curriculum edit, carryover-weight change, flag toggle).
 - `User.encrypted_pii_profile` - planned, 48-3. Not in the schema. Consumer: the staging seed assertion.
-- `FeatureFlag` - planned, 48-4. Not in the schema. Release keys: `month4_pivot_enabled` and `path_switcher_enabled` (binding pre-answers), plus bridge, writing and nudge keys named in 48-4.
+- `FeatureFlag` - built, 48-4 (migration `20261223140000_add_feature_flag`). Release keys, closed set (2026-12-23): `month4_pivot_enabled` (binding pre-answer), `bridge_enabled`, `writing_surface_enabled`, `guardrail_nudges_enabled`. `path_switcher_enabled` was removed on 2026-12-23 (see Decisions).
 - `GET /v1/admin/telemetry/kpis` - exists (`ROUTE_PATTERNS.adminTelemetryKpis`, `packages/shared-constants/src/index.js:58`; controller `apps/backend/src/modules/telemetry/nest/telemetry-kpi.controller.ts`). It is the only `/v1/admin/*` route in `ROUTE_PATTERNS` today. The curriculum and flag routes named in the binding text do not exist; 48-2 decides whether they are created or the matrix covers only what exists.
 - Learner routes the E2E walks: `reviewItems` (`/v1/review/items`, line 33), `bridgeConfirm`, `bridgeCarryover`, `bridgeQueue`, `bridgeItemComplete` (lines 59-62).
 - Stop signal: the 47 `KpiReport` (retention and churn sections), read through `GET /v1/admin/telemetry/kpis`.
@@ -58,10 +58,10 @@ The types, routes and events this epic owns. Items marked planned are not in the
 | 48-1  | Role model: `User.role` from `isAdmin`; guards read role | planned     | -      |
 | 48-2  | Route-matrix test, deny-by-default, `AuditLog`           | in-progress | -      |
 | 48-3  | `User.encrypted_pii_profile` and staging PII assertion   | planned     | -      |
-| 48-4  | `FeatureFlag` model and router evaluation                | planned     | -      |
+| 48-4  | `FeatureFlag` model and router evaluation                | completed   | -      |
 | 48-5  | ADR-06 tests (flag placement, non-blocking telemetry)    | completed   | -      |
 | 48-6  | Pivot adapter and KPI gate runner (needs 47-12, 47-G2)   | in-progress | -      |
-| 48-7  | End-to-end suite (AC1)                                   | planned     | -      |
+| 48-7  | End-to-end suite (AC1, AC2, 48-4 AC3)                    | completed   | -      |
 | 48-8  | Rollout and rollback rehearsal (staging is owner-run)    | planned     | -      |
 | 48-9  | VER-02: 16 simulated weeks                               | planned     | -      |
 | 48-10 | VER-03: route RBAC, rate limit, audio cache latency      | planned     | -      |
@@ -94,6 +94,14 @@ The binding ACs are AC1 to AC9 in `docs/planning/epics/epic-48.md`, unchanged an
 - Audio CDN -> post-v1 cost decision (owner). 48-10 tests the existing path.
 - Scheduled production fitting run -> owner ops, outside this plan (see 45-G4).
 
+## Launch preconditions
+
+These are required states before a deploy. They are not deferrals: each one is a step the deploy depends on. Deferrals above holds not-v1 items only.
+
+- **Production release flags ON (48-4, 48-8 step 0).** Before the deploy that carries 48-4, the production `FeatureFlag` rows for `writing_surface_enabled`, `guardrail_nudges_enabled`, `bridge_enabled` and `month4_pivot_enabled` must be ON with an empty cohort (an empty cohort means every signed-in learner). A missing row evaluates OFF, so without these rows the gated surfaces return 404 to learners on production. The seed is not the production path.
+  - Set each row through `PUT /v1/admin/flags/:flagKey` (audited, one `AuditLog` row per write), or through a reviewed one-off script.
+  - Verify each row with a read before the deploy, and record the four flag keys with their state and the date in story 48-8.
+
 ## Verification (at close)
 
 Not run. This is a plan pack; the table is filled by `epic-close` at close.
@@ -103,6 +111,16 @@ Not run. This is a plan pack; the table is filled by `epic-close` at close.
 | Tier 2 | `quality-gates` 6-20 | not run (plan only) |
 
 ## Decisions
+
+- **Story 48-7 gating amendment, 2026-12-23 (architect decision, option a; not a narrowing).** `month4_pivot_enabled` now also gates `POST /v1/progression/pivot-preview/acknowledge`, after `RequireAuthGuard` and `DenyAdminStudyWriteGuard`. A flag-OFF probe had returned 204 and written `PhaseGate.pivotPreviewAcknowledgedAt`, which breaks 48-4 AC3 as written. With the flag OFF the route answers 404 and writes no row. Acknowledged rows written earlier are not orphans and are not backfilled.
+- **Story 48-7 limitation carried to launch, 2026-12-23.** The production tone scorer is `NotConfiguredToneScorer` (Story 31-1, M2), so a real tone-gate pass cannot run until a scorer is wired. The 48-7 chain test stubs `TONE_SCORER`; it does not close this gap.
+- **Architect decisions applied, 2026-12-23 (owner final on the three points below).** Recorded on branch `epic-48-release-readiness`.
+  - **Bridge and pivot gated, guest policy `follow`.** `bridge_enabled` and `month4_pivot_enabled` are gated (48-4). Both routes are guest-reachable, so both keys carry guest policy `follow` in `RELEASE_FLAG_GUEST_POLICY`: a guest gets the row value (ON only for an enabled row with an empty cohort). The other keys keep guest OFF. The 48-4 cohort text is amended to "guests OFF, except keys marked follow".
+  - **`path_switcher_enabled` removed, 2026-12-23.** No backend or frontend route or caller existed (grep). The key is removed from the registry, the evaluator tests and the admin-service tests. `bridge_enabled` replaces it. The binding pre-answer text is left as history.
+  - **Production ON rows are a launch precondition, not a deferral.** See "Launch preconditions" above and 48-8 step 0.
+  - **Study-write rule (48-2).** Every non-admin route with POST, PUT, PATCH or DELETE, enumerated from Nest metadata, is a study write unless named in the explicit exclusion list with a reason. The exclusion list is pinned by set equality, so a new exclusion is a reviewed change. The five unverified routes stay included by scope, with "persistence unverified" recorded in 48-2 Gaps.
+  - **Gemini stubbed in the route matrices (48-2).** The `GeminiClient` provider is overridden in `tests/admin-route-matrix.test.ts` and the integration matrix, and the boot health probe is disabled. The suites assert zero calls reached the stub. No production code changed.
+  - **Story 48-6 volume gate and the 45 and 47 closure.** Owner direction (2026-12-23): 45 and 47 closure is part of epic 48 in this PR, and any limitation is narrowed on record, never by weakening an assertion.
 
 - **Owner acknowledgement, 2026-12-22 (gap-closure plan).** Recorded before any binding-text change in the plan commit. Source: owner answers relayed to the planning run on 2026-12-22.
   - **3A restated.** "45 and 47 are `completed` before 48 starts" (matches `scripts/epic-ready.mjs:29,64`; the script is not edited). This supersedes the earlier "completed-with-gaps counts as complete" wording. The binding Dependencies line and the 3A Decisions text in `epic-48.md` are corrected to the restated wording.
