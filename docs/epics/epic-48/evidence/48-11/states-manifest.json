@@ -1,0 +1,264 @@
+{
+  "captures": [
+    {
+      "file": "1280-step1-default-continue-disabled.png",
+      "viewport": "1280",
+      "state": "step1-default-continue-disabled"
+    },
+    {
+      "file": "1280-step1-certification-selected.png",
+      "viewport": "1280",
+      "state": "step1-certification-selected"
+    },
+    {
+      "file": "1280-step2-continue-hover.png",
+      "viewport": "1280",
+      "state": "step2-continue-hover"
+    },
+    {
+      "file": "1280-step2-continue-focus-visible.png",
+      "viewport": "1280",
+      "state": "step2-continue-focus-visible"
+    },
+    {
+      "file": "1280-step2-continue-active.png",
+      "viewport": "1280",
+      "state": "step2-continue-active"
+    },
+    {
+      "file": "1280-step3-handwriting-selected.png",
+      "viewport": "1280",
+      "state": "step3-handwriting-selected"
+    },
+    {
+      "file": "1280-step4-default-both-loops-live.png",
+      "viewport": "1280",
+      "state": "step4-default-both-loops-live"
+    },
+    {
+      "file": "1280-step4-loading-skeleton.png",
+      "viewport": "1280",
+      "state": "step4-loading-skeleton",
+      "renderedHeightsPx": [
+        364,
+        176
+      ]
+    },
+    {
+      "file": "1280-step4-error-try-again.png",
+      "viewport": "1280",
+      "state": "step4-error-try-again"
+    },
+    {
+      "file": "1280-step4-empty-both-slots.png",
+      "viewport": "1280",
+      "state": "step4-empty-both-slots"
+    },
+    {
+      "file": "1280-step4-empty-fast-casual-slot-stubbed.png",
+      "viewport": "1280",
+      "state": "step4-empty-fast-casual-slot-stubbed"
+    },
+    {
+      "file": "375-step1-default-continue-disabled.png",
+      "viewport": "375",
+      "state": "step1-default-continue-disabled"
+    },
+    {
+      "file": "375-step1-certification-selected.png",
+      "viewport": "375",
+      "state": "step1-certification-selected"
+    },
+    {
+      "file": "375-step2-continue-hover.png",
+      "viewport": "375",
+      "state": "step2-continue-hover"
+    },
+    {
+      "file": "375-step2-continue-focus-visible.png",
+      "viewport": "375",
+      "state": "step2-continue-focus-visible"
+    },
+    {
+      "file": "375-step2-continue-active.png",
+      "viewport": "375",
+      "state": "step2-continue-active"
+    },
+    {
+      "file": "375-step3-handwriting-selected.png",
+      "viewport": "375",
+      "state": "step3-handwriting-selected"
+    },
+    {
+      "file": "375-step4-default-both-loops-live.png",
+      "viewport": "375",
+      "state": "step4-default-both-loops-live"
+    },
+    {
+      "file": "375-step4-loading-skeleton.png",
+      "viewport": "375",
+      "state": "step4-loading-skeleton",
+      "renderedHeightsPx": [
+        364,
+        176
+      ]
+    },
+    {
+      "file": "375-step4-error-try-again.png",
+      "viewport": "375",
+      "state": "step4-error-try-again"
+    },
+    {
+      "file": "375-step4-empty-both-slots.png",
+      "viewport": "375",
+      "state": "step4-empty-both-slots"
+    },
+    {
+      "file": "375-step4-empty-fast-casual-slot-stubbed.png",
+      "viewport": "375",
+      "state": "step4-empty-fast-casual-slot-stubbed"
+    }
+  ],
+  "consoleErrors": [
+    {
+      "label": "1280:flow",
+      "kind": "response",
+      "text": "400 POST /api/v1/auth/refresh"
+    },
+    {
+      "label": "1280:flow",
+      "kind": "console",
+      "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    },
+    {
+      "label": "1280:step4-loading-skeleton",
+      "kind": "response",
+      "text": "400 POST /api/v1/auth/refresh"
+    },
+    {
+      "label": "1280:step4-loading-skeleton",
+      "kind": "console",
+      "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    },
+    {
+      "label": "1280:step4-error-try-again",
+      "kind": "response",
+      "text": "500 GET /api/v1/goal-router/preview"
+    },
+    {
+      "label": "1280:step4-error-try-again",
+      "kind": "console",
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    },
+    {
+      "label": "1280:step4-error-try-again",
+      "kind": "response",
+      "text": "500 GET /api/v1/goal-router/preview"
+    },
+    {
+      "label": "1280:step4-error-try-again",
+      "kind": "console",
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    },
+    {
+      "label": "1280:step4-error-try-again",
+      "kind": "response",
+      "text": "400 POST /api/v1/auth/refresh"
+    },
+    {
+      "label": "1280:step4-error-try-again",
+      "kind": "console",
+      "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    },
+    {
+      "label": "1280:step4-empty-both-slots",
+      "kind": "response",
+      "text": "400 POST /api/v1/auth/refresh"
+    },
+    {
+      "label": "1280:step4-empty-both-slots",
+      "kind": "console",
+      "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    },
+    {
+      "label": "1280:step4-empty-fast-casual-slot-stubbed",
+      "kind": "response",
+      "text": "400 POST /api/v1/auth/refresh"
+    },
+    {
+      "label": "1280:step4-empty-fast-casual-slot-stubbed",
+      "kind": "console",
+      "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    },
+    {
+      "label": "375:flow",
+      "kind": "response",
+      "text": "400 POST /api/v1/auth/refresh"
+    },
+    {
+      "label": "375:flow",
+      "kind": "console",
+      "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    },
+    {
+      "label": "375:step4-loading-skeleton",
+      "kind": "response",
+      "text": "400 POST /api/v1/auth/refresh"
+    },
+    {
+      "label": "375:step4-loading-skeleton",
+      "kind": "console",
+      "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    },
+    {
+      "label": "375:step4-error-try-again",
+      "kind": "response",
+      "text": "400 POST /api/v1/auth/refresh"
+    },
+    {
+      "label": "375:step4-error-try-again",
+      "kind": "console",
+      "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    },
+    {
+      "label": "375:step4-error-try-again",
+      "kind": "response",
+      "text": "500 GET /api/v1/goal-router/preview"
+    },
+    {
+      "label": "375:step4-error-try-again",
+      "kind": "console",
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    },
+    {
+      "label": "375:step4-error-try-again",
+      "kind": "response",
+      "text": "500 GET /api/v1/goal-router/preview"
+    },
+    {
+      "label": "375:step4-error-try-again",
+      "kind": "console",
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    },
+    {
+      "label": "375:step4-empty-both-slots",
+      "kind": "response",
+      "text": "400 POST /api/v1/auth/refresh"
+    },
+    {
+      "label": "375:step4-empty-both-slots",
+      "kind": "console",
+      "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    },
+    {
+      "label": "375:step4-empty-fast-casual-slot-stubbed",
+      "kind": "response",
+      "text": "400 POST /api/v1/auth/refresh"
+    },
+    {
+      "label": "375:step4-empty-fast-casual-slot-stubbed",
+      "kind": "console",
+      "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    }
+  ]
+}

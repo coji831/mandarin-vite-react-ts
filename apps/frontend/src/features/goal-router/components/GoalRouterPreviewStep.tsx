@@ -45,6 +45,9 @@ export type GoalRouterPreviewStepProps = {
   previewSource?: LoopPreviewSource;
 };
 
+/** Loading card height, token-derived: 4 × `--space-2xl` (40px) + `--space-md` (16px) = 176px. */
+const LOOP_SKELETON_HEIGHT = "calc(var(--space-2xl) * 4 + var(--space-md))";
+
 function LoopPreviewCard({ preview }: { preview: LoopPreview }) {
   return (
     <Box variant="card" padding="lg" className="flex-col gap-sm">
@@ -111,7 +114,7 @@ function LoopPreviews({
         aria-busy="true"
         className="flex-col gap-md"
       >
-        <Skeleton variant="card" height="176px" count={2} />
+        <Skeleton variant="card" height={LOOP_SKELETON_HEIGHT} count={2} />
       </Box>
     );
   }
