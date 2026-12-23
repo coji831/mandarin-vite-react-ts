@@ -106,7 +106,7 @@ const sampleItems: ChengyuSummary[] = [
   {
     id: "cy_0016",
     chengyu: "背水一战",
-    pinyin: "bèi shuǐ yī zhàn",
+    pinyin: "bèi shuǐ yí zhàn",
     literalMeaning: "Fight with one's back to the river",
     figurativeMeaning: "To fight to the last ditch; to be in a do-or-die situation",
     era: "Han",

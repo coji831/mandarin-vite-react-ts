@@ -1,14 +1,14 @@
 ---
 purpose: "Backend modulith architecture — modules, shared infrastructure, layer responsibilities"
 status: active
-last-verified: 2026-12-20
-covers: activity, ai, audio, auth, characters, chengyu, foundations, goal-router, grammar, health, mnemonics, observability, phonetic-clusters, progression, quiz, radicals, readers, review, speaking-guardrail, speech-scoring, study, tone-gate, words
+last-verified: 2026-12-23
+covers: activity, ai, assistant, audio, audit, auth, bridge, carryover-weight, characters, chengyu, curriculum-hsk-admin, exam-prep, foundations, goal-router, grammar, health, mnemonics, observability, phonetic-clusters, pivot, progression, quiz, radicals, readers, release-flags, retrieval, review, speaking-guardrail, speech-scoring, study, telemetry, tone-gate, words
 type: architecture
 ---
 
 # Backend Design
 
-**Last Updated:** December 20, 2026
+**Last Updated:** December 23, 2026
 
 ## Purpose
 
@@ -35,9 +35,15 @@ src/
 ├── modules/                      ← Business modules (Nest controller + module under each <name>/nest/)
 │   ├── activity/                 ← Append-only ActivityEvent event log: strict Zod taxonomy, single non-blocking write path, monthly-partitioned retention, closed-epic emitters (32-1..32-6)
 │   ├── ai/                       ← AI seam: IAIGateway (routing + provider fallback + Zod), AICallLog writer + retention, IAIQuota (guest demo meters, breaker), cost snapshot + alerts, GET /v1/ai/cost (34-1..34-11)
+│   ├── assistant/                ← Assistant module barrel (framework-agnostic surface); exam-prep reuses its Guardian summary check and quota helpers (Epic 46, Story 46-8)
 │   ├── auth/                     ← Simple CRUD (login, register, refresh)
+│   ├── audit/                    ← AuditLog append path, pure buildAuditRecord for admin writes (48-2); service code only, no Nest module
+│   ├── bridge/                   ← Path-switch bridge: BridgeConfirmService + BridgeRepository; writes PathTransitionEvent inside the confirm transaction (Epic 41)
+│   ├── carryover-weight/         ← Single-row CarryoverWeight, GET and PUT /v1/admin/carryover/weight, default 1.0 (48-2)
 │   ├── characters/               ← Read-only character detail, phonetic, homophones, search, frequency APIs
 │   ├── chengyu/                  ← Read-only idiom reference: search + detail (Prisma)
+│   ├── curriculum-hsk-admin/     ← PUT /v1/admin/curriculum/words/:id/hsk-level and /characters/:id/hsk-level, one AuditLog row per write (48-2)
+│   ├── exam-prep/                ← Exam-prep module barrel (framework-agnostic surface)
 │   ├── foundations/              ← Simple CRUD (pinyin, tones, strokes)
 │   ├── goal-router/              ← Goal-based track decision: validate + recompute + write via LearnerTrackService (30-3); public read-only GET /v1/goal-router/preview + deterministic standard_hsk LoopPreview provider (35-13)
 │   ├── grammar/                  ← Read-only grammar pattern reference: search + detail (Prisma)
@@ -45,14 +51,18 @@ src/
 │   ├── mnemonics/                ← AI mnemonic generation (Gemini)
 │   ├── observability/            ← Metrics snapshot (/v1/metrics), alert evaluator, client-error capture (/v1/client-errors) (33-4..33-8)
 │   ├── phonetic-clusters/        ← DB-driven phonetic cluster browser
+│   ├── pivot/                    ← Pivot module barrel: the neutral cross-module surface for pivot status (Epic 40, Story 40-5)
 │   ├── progression/              ← Clean Architecture (learner progression)
 │   ├── quiz/                     ← Clean Architecture (strategies/, services/, repositories/)
 │   ├── radicals/                 ← Simple CRUD (radical data)
 │   ├── readers/                  ← Graded readers: passages, sessions, bookmarks, audio
+│   ├── release-flags/            ← FeatureFlag store and API/router evaluation; PUT /v1/admin/flags/:flagKey audited (48-4)
+│   ├── retrieval/                ← Retriever seam, its types and the v1 deterministic implementation (Epic 42, Story 42-1); service code only, no Nest module
 │   ├── review/                   ← Clean Architecture (SRS review)
 │   ├── speaking-guardrail/       ← Speaking guardrail: weekly speaking target + study budget, GET /v1/speaking/status, POST /v1/speaking/log, GET/PUT /v1/speaking/target, nudge evaluation + speaking activity events (37)
 │   ├── speech-scoring/           ← Scoring seam + fixture scorer (M1), idempotent ToneGateAttempt store, guest attempt budget, POST /v1/speaking/attempts (31-2..31-5)
 │   ├── study/                    ← Standard HSK study queue: guarded GET /v1/study/queue, band allocator + AC5 rebalancer, candidate pools (recognition reachability, writing subset, grammar order), PS-02 suppression, confusable interleaving, chunk frames (35-5..35-7)
+│   ├── telemetry/                ← Telemetry KPI reports: week-2 retention, pivot, switch and compliance rows behind GET /v1/admin/telemetry/kpis (Epic 47)
 │   ├── tone-gate/                ← Shared Pinyin & tone gate: 20 inert drills + status read (29-1/29-4) + POST /v1/tone-gate/attempts orchestrator (31-4)
 │   ├── audio/                    ← Audio (TTS) capability: exists-or-synthesize, Redis path index → GCS → Google TTS
 │   └── words/                    ← Word + measure-word data APIs
@@ -113,7 +123,7 @@ src/
 
 ### Key Features
 
-- **Modular Monolith**: 27 self-contained modules under `modules/`, each owning its domain
+- **Modular Monolith**: 33 self-contained modules under `modules/`, each owning its domain
 - **Dependency Injection**: NestJS `@Module` DI — feature modules declare their controllers/providers and import shared infrastructure via `SharedModule`/`DatabaseModule`; services receive dependencies via constructor injection
 - **Fail-Open Caching**: Redis failures degrade gracefully to live API calls
 - **Repository Pattern**: All database access through repositories (abstracts Prisma)
@@ -194,7 +204,7 @@ hand-rolled `container.ts` composition root:
 
 - `src/nest/main.ts` — production entry (`node dist/nest/main.js`): runs
   `validateConfig()`, then `NestFactory.create(AppModule, { bodyParser: false })`
-- `src/nest/app.module.ts` — root module: wires 25 feature modules plus
+- `src/nest/app.module.ts` — root module: imports 27 feature modules directly (`modules/pivot` is reached through the progression, readers, study and telemetry modules; `modules/retrieval` has no Nest module) plus
   `SharedModule` (which imports `DatabaseModule`) and `GuardsModule` (auth
   guards); registers the global `AppExceptionFilter` via `APP_FILTER`
 - `src/nest/configure-app.ts` — Express-adapter config: `/api` prefix, CORS

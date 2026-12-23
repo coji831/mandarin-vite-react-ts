@@ -1684,7 +1684,7 @@
     {
       "content_id": "cy_0025",
       "chengyu": "一鼓作气",
-      "pinyin": "yī gǔ zuò qì",
+      "pinyin": "yì gǔ zuò qì",
       "literalMeaning": "At the first drumbeat, rouse the spirit",
       "figurativeMeaning": "To do something in one determined push while morale is high",
       "story": "Before the battle of Changshao, Duke Zhuang of Lu asked his minister Cao Gui when to attack. Cao Gui answered: at the first drumbeat, an army's courage is at its peak; by the second it weakens, and by the third it is spent. The enemy had beaten their drums three times and their spirit had drained, so Lu struck on its own first beat and won the battle.",
@@ -1701,13 +1701,13 @@
         {
           "content_id": "cy_0025_ex1",
           "chinese": "趁着大家热情高涨，我们一鼓作气完成任务。",
-          "pinyin": "chèn zhe dà jiā rè qíng gāo zhǎng wǒ men yī gǔ zuò qì wán chéng rèn wu",
+          "pinyin": "chèn zhe dà jiā rè qíng gāo zhǎng wǒ men yì gǔ zuò qì wán chéng rèn wu",
           "english": "While everyone's enthusiasm is high, let's push through and finish the task in one go.",
           "sortOrder": 1,
           "segments": [
             {
               "text": "一",
-              "pinyin": "yī",
+              "pinyin": "yì",
               "gloss": "one",
               "entityType": "character",
               "entityId": "ch_19968"
@@ -2511,7 +2511,7 @@
     {
       "content_id": "cy_0037",
       "chengyu": "一鸣惊人",
-      "pinyin": "yī míng jīng rén",
+      "pinyin": "yì míng jīng rén",
       "literalMeaning": "One cry startles everyone",
       "figurativeMeaning": "To remain quiet at first and then achieve something remarkable all at once",
       "story": "King Wei of Qi had neglected his duties for years, indulging in pleasure while his state decayed. The jester Chunyu Kun told him a riddle: there is a great bird in the courtyard that neither flies nor sings — what kind of bird is it? The king understood at once, rose to action, and reformed the state so decisively that every neighboring state was taken by surprise. Such was the 'one cry' that startled the world.",
@@ -2529,13 +2529,13 @@
         {
           "content_id": "cy_0037_ex1",
           "chinese": "她平时很低调，这次比赛却一鸣惊人，拿了第一名。",
-          "pinyin": "tā píng shí hěn dī diào zhè cì bǐ sài què yī míng jīng rén ná le dì yī míng",
+          "pinyin": "tā píng shí hěn dī diào zhè cì bǐ sài què yì míng jīng rén ná le dì yī míng",
           "english": "She's usually low-key, but this time she startled everyone by winning the championship.",
           "sortOrder": 1,
           "segments": [
             {
               "text": "一",
-              "pinyin": "yī",
+              "pinyin": "yì",
               "gloss": "one",
               "entityType": "character",
               "entityId": "ch_19968"
@@ -2863,7 +2863,7 @@
     {
       "content_id": "cy_0042",
       "chengyu": "背水一战",
-      "pinyin": "bèi shuǐ yī zhàn",
+      "pinyin": "bèi shuǐ yí zhàn",
       "literalMeaning": "Fight with one's back to the river",
       "figurativeMeaning": "To make a last stand; to fight with no possibility of retreat",
       "story": "At the battle of Jingxing, the general Han Xin placed his army with their backs to the river, a position usually considered disastrous because there was no room to retreat. His officers were baffled, but Han Xin knew his men would fight desperately when retreat was impossible, while the enemy would grow careless with apparent victory at hand. His gamble worked: his troops fought ferociously and won a decisive victory.",
@@ -2881,7 +2881,7 @@
         {
           "content_id": "cy_0042_ex1",
           "chinese": "决赛就是背水一战，没有退路，只能全力一搏。",
-          "pinyin": "jué sài jiù shì bèi shuǐ yī zhàn méi yǒu tuì lù zhǐ néng quán lì yī bó",
+          "pinyin": "jué sài jiù shì bèi shuǐ yí zhàn méi yǒu tuì lù zhǐ néng quán lì yì bó",
           "english": "The final is a do-or-die battle — there's no retreat, so we can only give it everything.",
           "sortOrder": 1,
           "segments": [
@@ -2901,7 +2901,7 @@
             },
             {
               "text": "一",
-              "pinyin": "yī",
+              "pinyin": "yí",
               "gloss": "one",
               "entityType": "character",
               "entityId": "ch_19968"
@@ -3683,7 +3683,7 @@
     {
       "content_id": "cy_0054",
       "chengyu": "一诺千金",
-      "pinyin": "yī nuò qiān jīn",
+      "pinyin": "yí nuò qiān jīn",
       "literalMeaning": "One promise worth a thousand gold pieces",
       "figurativeMeaning": "A person of absolute trustworthiness whose word can be relied upon",
       "story": "Ji Bu of Chu was famous for keeping his word so faithfully that people said a promise from him was worth more than a hundred catties of gold. Even his enemies respected his integrity, and his reputation for reliability shielded him when he was hunted. The Records of the Grand Historian preserve the saying that his single pledge outweighed a fortune.",
@@ -3701,13 +3701,13 @@
         {
           "content_id": "cy_0054_ex1",
           "chinese": "他是个一诺千金的人，答应的事一定做到。",
-          "pinyin": "tā shì gè yī nuò qiān jīn de rén dā yìng de shì yí dìng zuò dào",
+          "pinyin": "tā shì gè yí nuò qiān jīn de rén dā yìng de shì yí dìng zuò dào",
           "english": "He's a man of his word — whatever he promises, he delivers.",
           "sortOrder": 1,
           "segments": [
             {
               "text": "一",
-              "pinyin": "yī",
+              "pinyin": "yí",
               "gloss": "one",
               "entityType": "character",
               "entityId": "ch_19968"

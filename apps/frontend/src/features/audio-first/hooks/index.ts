@@ -4,4 +4,8 @@
 export { useResponseWindow } from "./useResponseWindow";
 export type { UseResponseWindowOptions, UseResponseWindowReturn } from "./useResponseWindow";
 export { useOnlineStatus } from "./useOnlineStatus";
-export { useAudioFirstTrack, resolveWindowConfig } from "./useAudioFirstTrack";
+export {
+  useAudioFirstTrack,
+  resolveAudioFirstTrackStatus,
+  resolveWindowConfig,
+} from "./useAudioFirstTrack";

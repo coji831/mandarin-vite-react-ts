@@ -14,7 +14,7 @@
  *   - `GET  /v1/progression/gates`                      → optionalAuth (CALIBRATED guest)
  *   - `PUT  /v1/progression/phase-gate`                 → requireAuth
  *   - `GET  /v1/progression/radical-progress`           → optionalAuth
- *   - `GET  /v1/progression/pivot-status`             → optionalAuth (Epic 40 / Story 40-5: a guest gets the empty status)
+ *   - `GET  /v1/progression/pivot-status`             → optionalAuth (Epic 40 / Story 40-5: a guest gets the empty status; Epic 48 / 48-4: flag OFF answers the empty status with 200, not 404)
  *   - `POST /v1/progression/pivot-preview/acknowledge` → requireAuth (Epic 40 / Story 40-6: 204, idempotent)
  *   - `PUT  /v1/progression/radical-progress/:radicalId` → requireAuth
  *
@@ -68,6 +68,8 @@ import { ReviewService } from "../../review/services/ReviewService.js";
 import type { PivotStatusResponse } from "@mandarin/shared-types";
 import { PivotStatusService } from "../../pivot/index.js";
 import { OptionalAuthGuard } from "../../../nest/guards/optional-auth.guard.js";
+import { ReleaseFlagGuard, RequireReleaseFlag } from "../../release-flags/index.js";
+import { DenyAdminStudyWriteGuard } from "../../../nest/guards/deny-admin-study-write.guard.js";
 import { RequireAuthGuard } from "../../../nest/guards/require-auth.guard.js";
 
 const logger = createLogger("ProgressionNestController");
@@ -114,7 +116,7 @@ export class ProgressionNestController {
    * requires a registered user.
    */
   @Put("foundation-progress/:sectionId")
-  @UseGuards(RequireAuthGuard)
+  @UseGuards(RequireAuthGuard, DenyAdminStudyWriteGuard)
   async markSectionCompleted(
     @Param("sectionId") sectionIdParam: string,
     @Req() req: Request,
@@ -207,7 +209,7 @@ export class ProgressionNestController {
    * gating requires a registered user (guests never reach this handler).
    */
   @Put("phase-gate")
-  @UseGuards(RequireAuthGuard)
+  @UseGuards(RequireAuthGuard, DenyAdminStudyWriteGuard)
   async updatePhaseGate(
     @Body() body: { phase?: number; passed?: boolean; gateCriteria?: string },
     @Req() req: Request,
@@ -264,12 +266,16 @@ export class ProgressionNestController {
    * The Fast Casual pivot status (Epic 40 / Story 40-5): `pivoted`, the track, the mastered
    * spoken count, the threshold and the readiness diagnostic. optionalAuth: a guest gets the
    * empty status (not pivoted, no track). The read never writes.
+   *
+   * Epic 48 / Story 48-4 (M4 contract change): `month4_pivot_enabled` OFF is an expected state,
+   * not an error. The route answers 200 with the same empty pre-pivot body a guest gets, never
+   * the learner's own status. The flag still gates pivot writes (the acknowledgment route).
    */
   @Get("pivot-status")
   @UseGuards(OptionalAuthGuard)
   async getPivotStatus(@Req() req: Request): Promise<PivotStatusResponse> {
     try {
-      return await this.pivotStatusService.getStatus(req.userId);
+      return await this.pivotStatusService.getStatusForRequest(req.userId);
     } catch (error) {
       logger.error("Error fetching pivot status", error);
       throw new InternalServerErrorException({
@@ -283,11 +289,13 @@ export class ProgressionNestController {
    * POST /v1/progression/pivot-preview/acknowledge
    * Record the learner's acknowledgment of the clean-hanzi preview (Epic 40 / Story 40-6).
    * Sets the acknowledgment once; a repeat call is a no-op. requireAuth: a guest gets 401
-   * from the guard and never reaches this handler.
+   * from the guard and never reaches this handler. Gated by `month4_pivot_enabled` (Epic 48 /
+   * Story 48-4, 2026-12-23): with the flag off the route answers 404 and writes no row.
    */
   @Post("pivot-preview/acknowledge")
   @HttpCode(204)
-  @UseGuards(RequireAuthGuard)
+  @UseGuards(RequireAuthGuard, DenyAdminStudyWriteGuard, ReleaseFlagGuard)
+  @RequireReleaseFlag("month4_pivot_enabled")
   async acknowledgePivotPreview(@Req() req: Request): Promise<void> {
     try {
       const userId = req.userId as string;
@@ -309,7 +317,7 @@ export class ProgressionNestController {
    * persistence requires a registered user.
    */
   @Put("radical-progress/:radicalId")
-  @UseGuards(RequireAuthGuard)
+  @UseGuards(RequireAuthGuard, DenyAdminStudyWriteGuard)
   async upsertRadicalProgress(
     @Param("radicalId") radicalIdParam: string,
     @Body() body: { memorized?: boolean; recognitionLevel?: number },

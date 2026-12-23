@@ -149,7 +149,7 @@ describe.skipIf(!db.available)("Chengyu delta sync (hash-gated, integration)", (
   it("edit-propagates regression: an edited example reaches the DB + content_version bumps to 2; unchanged rows untouched", async () => {
     const result = await syncChengyu(
       prisma,
-      makeChengyu({ exampleChinese: "他背水一战。", examplePinyin: "tā bèi shuǐ yī zhàn" }),
+      makeChengyu({ exampleChinese: "他背水一战。", examplePinyin: "tā bèi shuǐ yí zhàn" }),
       { log: silentLog },
     );
     // Only the example changed → 1 updated; idiom + relation unchanged.
@@ -159,7 +159,7 @@ describe.skipIf(!db.available)("Chengyu delta sync (hash-gated, integration)", (
 
     const example = await prisma.chengyuExample.findUnique({ where: { content_id: EX_1 } });
     expect(example!.chinese).toBe("他背水一战。");
-    expect(example!.pinyin).toBe("tā bèi shuǐ yī zhàn");
+    expect(example!.pinyin).toBe("tā bèi shuǐ yí zhàn");
     expect(example!.content_version).toBe(2);
 
     // The unedited idiom (cy_9902) stays at version 1.

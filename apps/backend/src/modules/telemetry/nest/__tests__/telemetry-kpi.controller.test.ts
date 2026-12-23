@@ -106,7 +106,7 @@ describe("GET /v1/admin/telemetry/kpis (Epic 47 / Story 47-9)", () => {
   });
 
   it("refuses a non-admin token with 403 and never loads the report", async () => {
-    verifyAccessToken.mockReturnValue({ userId: "learner-1", isAdmin: false });
+    verifyAccessToken.mockReturnValue({ userId: "learner-1", role: "LEARNER", isAdmin: false });
     const res = await request(app.getHttpServer())
       .get("/v1/admin/telemetry/kpis")
       .set("Authorization", "Bearer learner-token");
@@ -116,7 +116,7 @@ describe("GET /v1/admin/telemetry/kpis (Epic 47 / Story 47-9)", () => {
     expect(loadReport).not.toHaveBeenCalled();
   });
 
-  it("refuses a token with no isAdmin claim with 403", async () => {
+  it("refuses a token with no role claim with 403", async () => {
     verifyAccessToken.mockReturnValue({ userId: "legacy-1" });
     const res = await request(app.getHttpServer())
       .get("/v1/admin/telemetry/kpis")
@@ -126,7 +126,7 @@ describe("GET /v1/admin/telemetry/kpis (Epic 47 / Story 47-9)", () => {
   });
 
   it("allows an admin token and returns the KpiReport in the success envelope", async () => {
-    verifyAccessToken.mockReturnValue({ userId: "admin-1", isAdmin: true });
+    verifyAccessToken.mockReturnValue({ userId: "admin-1", role: "ADMIN", isAdmin: true });
     loadReport.mockResolvedValue(REPORT);
     const res = await request(app.getHttpServer())
       .get("/v1/admin/telemetry/kpis")
@@ -137,7 +137,7 @@ describe("GET /v1/admin/telemetry/kpis (Epic 47 / Story 47-9)", () => {
   });
 
   it("returns LOAD_ERROR with the fixed message when the report fails to load", async () => {
-    verifyAccessToken.mockReturnValue({ userId: "admin-1", isAdmin: true });
+    verifyAccessToken.mockReturnValue({ userId: "admin-1", role: "ADMIN", isAdmin: true });
     loadReport.mockRejectedValue(new Error("db down"));
     const res = await request(app.getHttpServer())
       .get("/v1/admin/telemetry/kpis")
@@ -148,7 +148,7 @@ describe("GET /v1/admin/telemetry/kpis (Epic 47 / Story 47-9)", () => {
   });
 
   it("surfaces a missing CR/PS row as a LOAD_ERROR export failure, not an unhandled page error", async () => {
-    verifyAccessToken.mockReturnValue({ userId: "admin-1", isAdmin: true });
+    verifyAccessToken.mockReturnValue({ userId: "admin-1", role: "ADMIN", isAdmin: true });
     loadReport.mockRejectedValue(new CrPsMissingRowError(["CR-01"]));
     const res = await request(app.getHttpServer())
       .get("/v1/admin/telemetry/kpis")

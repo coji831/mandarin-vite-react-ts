@@ -66,6 +66,7 @@ import { createLogger } from "../../../shared/utils/logger.js";
 import { ReadersService } from "../services/ReadersService.js";
 import { ActivityService } from "../../activity/index.js";
 import { OptionalAuthGuard } from "../../../nest/guards/optional-auth.guard.js";
+import { DenyAdminStudyWriteGuard } from "../../../nest/guards/deny-admin-study-write.guard.js";
 import { RequireAuthGuard } from "../../../nest/guards/require-auth.guard.js";
 import { buildAIUsageContext } from "../../ai/index.js";
 import {
@@ -268,7 +269,7 @@ export class ReadersNestController {
    */
   @Post("generate")
   @HttpCode(201)
-  @UseGuards(RequireAuthGuard)
+  @UseGuards(RequireAuthGuard, DenyAdminStudyWriteGuard)
   async generatePassage(
     @Body() body: { topic?: unknown },
     @Req() req: Request,
@@ -383,7 +384,7 @@ export class ReadersNestController {
    */
   @Post("words/:wordId/save")
   @HttpCode(200)
-  @UseGuards(RequireAuthGuard)
+  @UseGuards(RequireAuthGuard, DenyAdminStudyWriteGuard)
   async saveWord(@Body() body: unknown, @Req() req: Request): Promise<{ data: WordSaveData }> {
     if (Object.keys(req.query ?? {}).length > 0) {
       throw new BadRequestException({
@@ -449,7 +450,7 @@ export class ReadersNestController {
    */
   @Post("words/:wordId/reveal")
   @HttpCode(204)
-  @UseGuards(RequireAuthGuard)
+  @UseGuards(RequireAuthGuard, DenyAdminStudyWriteGuard)
   async recordReveal(@Body() body: unknown, @Req() req: Request): Promise<void> {
     if (Object.keys(req.query ?? {}).length > 0) {
       throw new BadRequestException({
@@ -596,7 +597,7 @@ export class ReadersNestController {
    * Update reading position. Body: { currentSentence: number }. requireAuth.
    */
   @Put("sessions/:passageId")
-  @UseGuards(RequireAuthGuard)
+  @UseGuards(RequireAuthGuard, DenyAdminStudyWriteGuard)
   async updateSession(
     @Body() body: { currentSentence?: unknown },
     @Req() req: Request,
@@ -650,7 +651,7 @@ export class ReadersNestController {
    */
   @Post("sessions/:passageId/complete")
   @HttpCode(200)
-  @UseGuards(RequireAuthGuard)
+  @UseGuards(RequireAuthGuard, DenyAdminStudyWriteGuard)
   async completePassage(@Req() req: Request): Promise<{ data: { passageId: string } }> {
     const userId = req.userId as string;
     if (!userId) {
@@ -718,7 +719,7 @@ export class ReadersNestController {
    */
   @Post("bookmarks")
   @HttpCode(201)
-  @UseGuards(RequireAuthGuard)
+  @UseGuards(RequireAuthGuard, DenyAdminStudyWriteGuard)
   async addBookmark(
     @Body() body: { passageId?: unknown },
     @Req() req: Request,
@@ -760,7 +761,7 @@ export class ReadersNestController {
    */
   @Delete("bookmarks/by-passage/:passageId")
   @HttpCode(204)
-  @UseGuards(RequireAuthGuard)
+  @UseGuards(RequireAuthGuard, DenyAdminStudyWriteGuard)
   async deleteBookmarkByPassage(@Req() req: Request): Promise<void> {
     const userId = req.userId as string;
     if (!userId) {

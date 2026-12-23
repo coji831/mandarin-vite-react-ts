@@ -21,6 +21,10 @@ import type { BridgeRepository, StoredBridgeTransition } from "../repositories/B
 import { buildCarryoverInput, computeCarryover } from "./carryoverCalculator.js";
 import { scheduleGapQueue } from "./bridgeSchedule.js";
 import { BRIDGE_DAILY_CAP, buildGapQueue } from "./gapQueueBuilder.js";
+import {
+  DEFAULT_CARRYOVER_WEIGHT_READER,
+  type CarryoverWeightReader,
+} from "./carryoverWeightReader.js";
 
 /** The HSK level a bridge transition targets (Epic 41 scope: HSK 1-2 gap queue). */
 export const BRIDGE_TARGET_HSK_LEVEL = 2;
@@ -97,6 +101,7 @@ export class BridgeConfirmService {
   constructor(
     private readonly repository: BridgeRepository,
     private readonly learnerTrackService: LearnerTrackService,
+    private readonly weightReader: CarryoverWeightReader = DEFAULT_CARRYOVER_WEIGHT_READER,
   ) {}
 
   /**
@@ -110,11 +115,12 @@ export class BridgeConfirmService {
     const existing = await this.repository.findTransition(transitionId);
     if (existing !== null) return { transition: toDto(existing), replayed: true };
 
-    const [rows, catalog] = await Promise.all([
+    const [rows, catalog, weight] = await Promise.all([
       this.repository.listLearnerRows(userId),
       this.repository.loadCatalog(),
+      this.weightReader.readWeight(),
     ]);
-    const summary = computeCarryover(buildCarryoverInput(rows, catalog));
+    const summary = computeCarryover(buildCarryoverInput(rows, catalog), weight);
     // Story 41-6: the full ordered queue is metered across days (BRIDGE_DAILY_CAP per offset).
     const queue = scheduleGapQueue(
       buildGapQueue({ rows, catalog, cap: Number.MAX_SAFE_INTEGER }),

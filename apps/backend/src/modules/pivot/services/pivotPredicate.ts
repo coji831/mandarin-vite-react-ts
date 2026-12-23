@@ -29,6 +29,27 @@ export interface SpokenMasteryRow {
   productionSessionCount: number;
 }
 
+/** A stored `audio_spoken` evidence row as the repository returns it (nullable counts). */
+interface SpokenEvidenceRecord {
+  skillDimension: string | null;
+  stabilityDays: number | null;
+  productionSuccessCount: number | null;
+  productionSessionCount: number | null;
+}
+
+/**
+ * Map a stored evidence row to the mastery input. A null count reads as zero, so a row written
+ * before the Epic 35 columns existed never counts as mastered by accident.
+ */
+export function toSpokenMasteryRow(row: SpokenEvidenceRecord): SpokenMasteryRow {
+  return {
+    skillDimension: row.skillDimension ?? null,
+    stabilityDays: row.stabilityDays ?? null,
+    productionSuccessCount: row.productionSuccessCount ?? 0,
+    productionSessionCount: row.productionSessionCount ?? 0,
+  };
+}
+
 /**
  * Count the rows that are mastered `audio_spoken` words, using the shared
  * `isMastered` predicate. Non-`audio_spoken` rows never count.

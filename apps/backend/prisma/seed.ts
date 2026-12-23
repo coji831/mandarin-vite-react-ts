@@ -63,6 +63,13 @@ import fs from "fs";
 import { fileURLToPath } from "url";
 import bcrypt from "bcrypt";
 import { prisma } from "../scripts/client.js";
+import { shouldCreateFixtureUsers } from "./fixture-user-gate.js";
+import {
+  assertStagingSeedHasNoRawPii,
+  DEMO_SEED_USER,
+  STAGING_SEED_USERS,
+  TEST_SEED_USER,
+} from "./staging-seed-pii.js";
 import {
   syncTable,
   syncDerived,
@@ -215,6 +222,20 @@ interface ChengyuRelationRow {
 }
 
 // ── Main ─────────────────────────────────────────────────────────────────────
+
+/**
+ * Release flags that gate a live surface today (Epic 48 / Story 48-4). The seed writes an ON row
+ * for each, so the default-off rule does not switch the surface off. Keys for surfaces that are not
+ * gated yet are not listed here: a seeded row with no gate changes nothing.
+ * Launch precondition (epic 48 README): production rows for these keys are set ON by the owner
+ * before the deploy; the seed is not the production path.
+ */
+const LIVE_RELEASE_FLAG_KEYS = [
+  "writing_surface_enabled",
+  "guardrail_nudges_enabled",
+  "bridge_enabled",
+  "month4_pivot_enabled",
+] as const;
 
 async function main() {
   console.log("🌱 Starting database seed (Phase 3 — bulk-insert pipeline)...");
@@ -493,33 +514,63 @@ async function main() {
   console.log("");
 
   // ──────────────────────────────────────────────────────────────────────────
-  // 26. Test users (dev only)
+  // 26. Test users (dev, or the verified test-target wrapper run; see fixture-user-gate.ts)
   // ──────────────────────────────────────────────────────────────────────────
   console.log("👤 Step 26/29: Creating test users...");
-  if (process.env.NODE_ENV !== "production") {
+  // One default-deny rule decides both the fixture users and the LIVE flag rows (26b below).
+  const fixturesAllowed = shouldCreateFixtureUsers(process.env);
+  if (fixturesAllowed) {
+    // Story 48-3: the staging seed carries zero raw PII. The assertion runs here, at seed time,
+    // before any row is written; it throws on a raw email or display name.
+    assertStagingSeedHasNoRawPii(STAGING_SEED_USERS);
+
     await prisma.user.upsert({
-      where: { email: "test@example.com" },
+      where: { email: TEST_SEED_USER.email },
       update: {},
       create: {
-        email: "test@example.com",
+        email: TEST_SEED_USER.email,
         passwordHash: await bcrypt.hash("Test1234!", 10),
-        displayName: "Test User",
+        displayName: TEST_SEED_USER.displayName,
       },
     });
 
     await prisma.user.upsert({
-      where: { email: "demo@example.com" },
+      where: { email: DEMO_SEED_USER.email },
       update: {},
       create: {
-        email: "demo@example.com",
+        email: DEMO_SEED_USER.email,
         passwordHash: await bcrypt.hash("Demo1234!", 10),
-        displayName: "Demo User",
+        displayName: DEMO_SEED_USER.displayName,
       },
     });
 
-    console.log("  ✅ Test users created\n");
+    console.log("  ✅ Test users created (PII assertion passed)\n");
   } else {
     console.log("  ⏭️  Skipping test users (production)\n");
+  }
+
+  // ──────────────────────────────────────────────────────────────────────────
+  // 26b. Release flags (Epic 48 / Story 48-4). Explicit ON rows for the live surfaces, so the
+  //      default-off rule (no row = OFF) does not switch live behaviour off. Create-only: an
+  //      existing row keeps the state an owner set, so a reseed never overrides a toggle.
+  //      Default-deny: written only on the same gate as the fixture users (a verified test-target
+  //      run or an explicit development/test NODE_ENV). Production owners set these rows themselves.
+  // ──────────────────────────────────────────────────────────────────────────
+  if (fixturesAllowed) {
+    for (const flagKey of LIVE_RELEASE_FLAG_KEYS) {
+      await prisma.featureFlag.upsert({
+        where: { flagKey },
+        update: {},
+        create: { flagKey, isEnabled: true, rolloutCohort: [] },
+      });
+    }
+    console.log(
+      `🚩 Step 26b: Release flags seeded ON for ${LIVE_RELEASE_FLAG_KEYS.length} live surfaces\n`,
+    );
+  } else {
+    console.log(
+      "  ⏭️  Skipping live release flag rows (default-deny: not a test or development run)\n",
+    );
   }
 
   // ──────────────────────────────────────────────────────────────────────────
@@ -694,6 +745,56 @@ async function main() {
     );
   }
   console.log("  ✅ Grammar hskLevel coverage OK: 0 null levels\n");
+
+  // ── Post-seed HSK-level consistency (Epic 48 / Story 48-2, curriculum edit) ──
+  // The admin curriculum route writes Word.hskLevel with one WordHskLevel row at the same level, and
+  // Character.hskLevel with its CharacterHskLevel row. A reseed must leave the two sides in step, so any
+  // drift fails the seed rather than surfacing later as a wrong level in the app.
+  //   - a word's primary level must equal the minimum of its WordHskLevel rows;
+  //   - a character's level must equal its CharacterHskLevel row, in both directions;
+  //   - no WordHskLevel row may point at a word with a null primary level.
+  console.log("🏷️  Post-seed: HSK-level consistency (Word / Character vs their level rows)...");
+  const hskCounts = await prisma.$queryRaw<
+    Array<{
+      wordPrimaryMismatch: bigint;
+      characterLevelMismatch: bigint;
+      characterTagWithoutLevel: bigint;
+      wordTagWithoutLevel: bigint;
+    }>
+  >`
+    SELECT
+      (SELECT COUNT(*) FROM "Word" w
+        WHERE w."hskLevel" IS NOT NULL
+          AND (SELECT MIN(h."hskLevel") FROM "WordHskLevel" h WHERE h."wordId" = w."id")
+              IS DISTINCT FROM w."hskLevel") AS "wordPrimaryMismatch",
+      (SELECT COUNT(*) FROM "Character" c
+        WHERE c."hskLevel" IS NOT NULL
+          AND (SELECT h."hskLevel" FROM "CharacterHskLevel" h WHERE h."characterId" = c."id")
+              IS DISTINCT FROM c."hskLevel") AS "characterLevelMismatch",
+      (SELECT COUNT(*) FROM "CharacterHskLevel" h
+        JOIN "Character" c ON c."id" = h."characterId"
+        WHERE c."hskLevel" IS NULL) AS "characterTagWithoutLevel",
+      (SELECT COUNT(*) FROM "WordHskLevel" h
+        JOIN "Word" w ON w."id" = h."wordId"
+        WHERE w."hskLevel" IS NULL) AS "wordTagWithoutLevel"
+  `;
+  const hc = hskCounts[0] ?? {
+    wordPrimaryMismatch: 0n,
+    characterLevelMismatch: 0n,
+    characterTagWithoutLevel: 0n,
+    wordTagWithoutLevel: 0n,
+  };
+  const hskBad =
+    Number(hc.wordPrimaryMismatch) +
+    Number(hc.characterLevelMismatch) +
+    Number(hc.characterTagWithoutLevel) +
+    Number(hc.wordTagWithoutLevel);
+  if (hskBad > 0) {
+    throw new Error(
+      `HSK-level consistency failed: wordPrimaryMismatch=${Number(hc.wordPrimaryMismatch)}, characterLevelMismatch=${Number(hc.characterLevelMismatch)}, characterTagWithoutLevel=${Number(hc.characterTagWithoutLevel)}, wordTagWithoutLevel=${Number(hc.wordTagWithoutLevel)}`,
+    );
+  }
+  console.log("  ✅ HSK-level consistency OK: word and character levels match their level rows\n");
 
   // ── Post-seed quiz-format bank verification (anchor resolution + counts) ──
   // The items live ON the anchor row, so an orphan is structurally impossible —

@@ -1,0 +1,915 @@
+{
+  "viewport": 375,
+  "minimum": 44,
+  "measuredElements": 87,
+  "hiddenInputsSkipped": 10,
+  "belowMinimum": 26,
+  "below": [
+    {
+      "step": 1,
+      "selector": "div#root > div.app-layout.flex > div.app-main.flex > header.app-top-bar.flex > div.user-menu.user-menu--guest:nth-of-type(2) > button.sp-btn.sp-btn-secondary:nth-of-type(1)",
+      "tag": "button",
+      "text": "Login",
+      "width": 70.7,
+      "height": 36
+    },
+    {
+      "step": 1,
+      "selector": "div#root > div.app-layout.flex > div.app-main.flex > header.app-top-bar.flex > div.user-menu.user-menu--guest:nth-of-type(2) > button.sp-btn.sp-btn-ghost:nth-of-type(2)",
+      "tag": "button",
+      "text": "Register",
+      "width": 90.5,
+      "height": 36
+    },
+    {
+      "step": 2,
+      "selector": "div#root > div.app-layout.flex > div.app-main.flex > header.app-top-bar.flex > div.user-menu.user-menu--guest:nth-of-type(2) > button.sp-btn.sp-btn-secondary:nth-of-type(1)",
+      "tag": "button",
+      "text": "Login",
+      "width": 70.7,
+      "height": 36
+    },
+    {
+      "step": 2,
+      "selector": "div#root > div.app-layout.flex > div.app-main.flex > header.app-top-bar.flex > div.user-menu.user-menu--guest:nth-of-type(2) > button.sp-btn.sp-btn-ghost:nth-of-type(2)",
+      "tag": "button",
+      "text": "Register",
+      "width": 90.5,
+      "height": 36
+    },
+    {
+      "step": 2,
+      "selector": "div#root > div.app-layout.flex > div.app-main.flex > main.app-content.flex > div.learn-layout.flex > div.learn-content.flex > div.page-shell.page-shell--wizard > div.page-stack.page-stack--default > div.sp-box.sp-box-dark:nth-of-type(2) > fieldset.sp-radio-group.sp-radio-group--vertical > label.sp-radio-group__option.sp-radio-group__option--selected:nth-of-type(1)",
+      "tag": "label",
+      "text": "Within 3 months",
+      "width": 221,
+      "height": 39
+    },
+    {
+      "step": 2,
+      "selector": "div#root > div.app-layout.flex > div.app-main.flex > main.app-content.flex > div.learn-layout.flex > div.learn-content.flex > div.page-shell.page-shell--wizard > div.page-stack.page-stack--default > div.sp-box.sp-box-dark:nth-of-type(2) > fieldset.sp-radio-group.sp-radio-group--vertical > label.sp-radio-group__option:nth-of-type(2)",
+      "tag": "label",
+      "text": "3–6 months",
+      "width": 221,
+      "height": 39
+    },
+    {
+      "step": 2,
+      "selector": "div#root > div.app-layout.flex > div.app-main.flex > main.app-content.flex > div.learn-layout.flex > div.learn-content.flex > div.page-shell.page-shell--wizard > div.page-stack.page-stack--default > div.sp-box.sp-box-dark:nth-of-type(2) > fieldset.sp-radio-group.sp-radio-group--vertical > label.sp-radio-group__option:nth-of-type(3)",
+      "tag": "label",
+      "text": "6–12 months",
+      "width": 221,
+      "height": 39
+    },
+    {
+      "step": 2,
+      "selector": "div#root > div.app-layout.flex > div.app-main.flex > main.app-content.flex > div.learn-layout.flex > div.learn-content.flex > div.page-shell.page-shell--wizard > div.page-stack.page-stack--default > div.sp-box.sp-box-dark:nth-of-type(2) > fieldset.sp-radio-group.sp-radio-group--vertical > label.sp-radio-group__option:nth-of-type(4)",
+      "tag": "label",
+      "text": "No fixed timeline",
+      "width": 221,
+      "height": 39
+    },
+    {
+      "step": 3,
+      "selector": "div#root > div.app-layout.flex > div.app-main.flex > header.app-top-bar.flex > div.user-menu.user-menu--guest:nth-of-type(2) > button.sp-btn.sp-btn-secondary:nth-of-type(1)",
+      "tag": "button",
+      "text": "Login",
+      "width": 70.7,
+      "height": 36
+    },
+    {
+      "step": 3,
+      "selector": "div#root > div.app-layout.flex > div.app-main.flex > header.app-top-bar.flex > div.user-menu.user-menu--guest:nth-of-type(2) > button.sp-btn.sp-btn-ghost:nth-of-type(2)",
+      "tag": "button",
+      "text": "Register",
+      "width": 90.5,
+      "height": 36
+    },
+    {
+      "step": 4,
+      "selector": "div#root > div.app-layout.flex > div.app-main.flex > header.app-top-bar.flex > div.user-menu.user-menu--guest:nth-of-type(2) > button.sp-btn.sp-btn-secondary:nth-of-type(1)",
+      "tag": "button",
+      "text": "Login",
+      "width": 70.7,
+      "height": 36
+    },
+    {
+      "step": 4,
+      "selector": "div#root > div.app-layout.flex > div.app-main.flex > header.app-top-bar.flex > div.user-menu.user-menu--guest:nth-of-type(2) > button.sp-btn.sp-btn-ghost:nth-of-type(2)",
+      "tag": "button",
+      "text": "Register",
+      "width": 90.5,
+      "height": 36
+    },
+    {
+      "step": 4,
+      "selector": "div#root > div.app-layout.flex > div.app-main.flex > main.app-content.flex > div.learn-layout.flex > div.learn-content.flex > div.page-shell.page-shell--wizard > div.page-stack.page-stack--default > a.sp-text-link",
+      "tag": "a",
+      "text": "Take the tone gate",
+      "width": 271,
+      "height": 24
+    },
+    {
+      "step": 4,
+      "selector": "div#root > div.app-layout.flex > div.app-main.flex > header.app-top-bar.flex > div.user-menu.user-menu--guest:nth-of-type(2) > button.sp-btn.sp-btn-secondary:nth-of-type(1)",
+      "tag": "button",
+      "text": "Login",
+      "width": 70.7,
+      "height": 36
+    },
+    {
+      "step": 4,
+      "selector": "div#root > div.app-layout.flex > div.app-main.flex > header.app-top-bar.flex > div.user-menu.user-menu--guest:nth-of-type(2) > button.sp-btn.sp-btn-ghost:nth-of-type(2)",
+      "tag": "button",
+      "text": "Register",
+      "width": 90.5,
+      "height": 36
+    },
+    {
+      "step": 4,
+      "selector": "div#root > div.app-layout.flex > div.app-main.flex > main.app-content.flex > div.learn-layout.flex > div.learn-content.flex > div.page-shell.page-shell--wizard > div.page-stack.page-stack--default > a.sp-text-link",
+      "tag": "a",
+      "text": "Take the tone gate",
+      "width": 271,
+      "height": 24
+    },
+    {
+      "step": 4,
+      "selector": "div#root > div.app-layout.flex > div.app-main.flex > header.app-top-bar.flex > div.user-menu.user-menu--guest:nth-of-type(2) > button.sp-btn.sp-btn-secondary:nth-of-type(1)",
+      "tag": "button",
+      "text": "Login",
+      "width": 70.7,
+      "height": 36
+    },
+    {
+      "step": 4,
+      "selector": "div#root > div.app-layout.flex > div.app-main.flex > header.app-top-bar.flex > div.user-menu.user-menu--guest:nth-of-type(2) > button.sp-btn.sp-btn-ghost:nth-of-type(2)",
+      "tag": "button",
+      "text": "Register",
+      "width": 90.5,
+      "height": 36
+    },
+    {
+      "step": 4,
+      "selector": "div#root > div.app-layout.flex > div.app-main.flex > main.app-content.flex > div.learn-layout.flex > div.learn-content.flex > div.page-shell.page-shell--wizard > div.page-stack.page-stack--default > a.sp-text-link",
+      "tag": "a",
+      "text": "Take the tone gate",
+      "width": 271,
+      "height": 24
+    },
+    {
+      "step": 4,
+      "selector": "div#root > div.app-layout.flex > div.app-main.flex > main.app-content.flex > div.learn-layout.flex > div.learn-content.flex > div.page-shell.page-shell--wizard > div.page-stack.page-stack--default > div.sp-box.sp-box-dark-alt:nth-of-type(3) > div.sp-box.sp-box-dark-alt:nth-of-type(2) > button.sp-btn.sp-btn-ghost",
+      "tag": "button",
+      "text": "Try again",
+      "width": 94.2,
+      "height": 36
+    },
+    {
+      "step": 4,
+      "selector": "div#root > div.app-layout.flex > div.app-main.flex > header.app-top-bar.flex > div.user-menu.user-menu--guest:nth-of-type(2) > button.sp-btn.sp-btn-secondary:nth-of-type(1)",
+      "tag": "button",
+      "text": "Login",
+      "width": 70.7,
+      "height": 36
+    },
+    {
+      "step": 4,
+      "selector": "div#root > div.app-layout.flex > div.app-main.flex > header.app-top-bar.flex > div.user-menu.user-menu--guest:nth-of-type(2) > button.sp-btn.sp-btn-ghost:nth-of-type(2)",
+      "tag": "button",
+      "text": "Register",
+      "width": 90.5,
+      "height": 36
+    },
+    {
+      "step": 4,
+      "selector": "div#root > div.app-layout.flex > div.app-main.flex > main.app-content.flex > div.learn-layout.flex > div.learn-content.flex > div.page-shell.page-shell--wizard > div.page-stack.page-stack--default > a.sp-text-link",
+      "tag": "a",
+      "text": "Take the tone gate",
+      "width": 271,
+      "height": 24
+    },
+    {
+      "step": 4,
+      "selector": "div#root > div.app-layout.flex > div.app-main.flex > header.app-top-bar.flex > div.user-menu.user-menu--guest:nth-of-type(2) > button.sp-btn.sp-btn-secondary:nth-of-type(1)",
+      "tag": "button",
+      "text": "Login",
+      "width": 70.7,
+      "height": 36
+    },
+    {
+      "step": 4,
+      "selector": "div#root > div.app-layout.flex > div.app-main.flex > header.app-top-bar.flex > div.user-menu.user-menu--guest:nth-of-type(2) > button.sp-btn.sp-btn-ghost:nth-of-type(2)",
+      "tag": "button",
+      "text": "Register",
+      "width": 90.5,
+      "height": 36
+    },
+    {
+      "step": 4,
+      "selector": "div#root > div.app-layout.flex > div.app-main.flex > main.app-content.flex > div.learn-layout.flex > div.learn-content.flex > div.page-shell.page-shell--wizard > div.page-stack.page-stack--default > a.sp-text-link",
+      "tag": "a",
+      "text": "Take the tone gate",
+      "width": 271,
+      "height": 24
+    }
+  ],
+  "all": [
+    {
+      "step": 1,
+      "selector": "div#root > div.app-layout.flex > aside.side-nav.flex > nav.side-nav__links.flex > a.side-nav__link.gap-sm:nth-of-type(1)",
+      "tag": "a",
+      "text": "Dashboard",
+      "width": 44,
+      "height": 53
+    },
+    {
+      "step": 1,
+      "selector": "div#root > div.app-layout.flex > aside.side-nav.flex > nav.side-nav__links.flex > div.side-nav__group.flex > a.side-nav__group-header.gap-sm",
+      "tag": "a",
+      "text": "Learn",
+      "width": 44,
+      "height": 53
+    },
+    {
+      "step": 1,
+      "selector": "div#root > div.app-layout.flex > aside.side-nav.flex > nav.side-nav__links.flex > a.side-nav__link.gap-sm:nth-of-type(2)",
+      "tag": "a",
+      "text": "Practices",
+      "width": 44,
+      "height": 53
+    },
+    {
+      "step": 1,
+      "selector": "div#root > div.app-layout.flex > aside.side-nav.flex > nav.side-nav__links.flex > a.side-nav__link.gap-sm:nth-of-type(3)",
+      "tag": "a",
+      "text": "Library",
+      "width": 44,
+      "height": 53
+    },
+    {
+      "step": 1,
+      "selector": "div#root > div.app-layout.flex > aside.side-nav.flex > nav.side-nav__links.flex > a.side-nav__link.gap-sm:nth-of-type(4)",
+      "tag": "a",
+      "text": "Progress",
+      "width": 44,
+      "height": 53
+    },
+    {
+      "step": 1,
+      "selector": "div#root > div.app-layout.flex > div.app-main.flex > header.app-top-bar.flex > div.user-menu.user-menu--guest:nth-of-type(2) > button.sp-btn.sp-btn-secondary:nth-of-type(1)",
+      "tag": "button",
+      "text": "Login",
+      "width": 70.7,
+      "height": 36
+    },
+    {
+      "step": 1,
+      "selector": "div#root > div.app-layout.flex > div.app-main.flex > header.app-top-bar.flex > div.user-menu.user-menu--guest:nth-of-type(2) > button.sp-btn.sp-btn-ghost:nth-of-type(2)",
+      "tag": "button",
+      "text": "Register",
+      "width": 90.5,
+      "height": 36
+    },
+    {
+      "step": 1,
+      "selector": "div#root > div.app-layout.flex > div.app-main.flex > main.app-content.flex > div.learn-layout.flex > div.learn-content.flex > div.page-shell.page-shell--wizard > div.page-stack.page-stack--default > div.sp-box.sp-box-dark:nth-of-type(2) > fieldset.sp-radio-group.sp-radio-group--vertical > label.sp-radio-group__option:nth-of-type(1)",
+      "tag": "label",
+      "text": "Certification or academic — HSK exams, formal study",
+      "width": 221,
+      "height": 60
+    },
+    {
+      "step": 1,
+      "selector": "div#root > div.app-layout.flex > div.app-main.flex > main.app-content.flex > div.learn-layout.flex > div.learn-content.flex > div.page-shell.page-shell--wizard > div.page-stack.page-stack--default > div.sp-box.sp-box-dark:nth-of-type(2) > fieldset.sp-radio-group.sp-radio-group--vertical > label.sp-radio-group__option:nth-of-type(2)",
+      "tag": "label",
+      "text": "Travel, family, or everyday speaking",
+      "width": 221,
+      "height": 60
+    },
+    {
+      "step": 1,
+      "selector": "div#root > div.app-layout.flex > div.app-main.flex > main.app-content.flex > div.learn-layout.flex > div.learn-content.flex > div.page-shell.page-shell--wizard > div.page-stack.page-stack--default > div.sp-box.sp-box-dark:nth-of-type(2) > fieldset.sp-radio-group.sp-radio-group--vertical > label.sp-radio-group__option:nth-of-type(3)",
+      "tag": "label",
+      "text": "Not sure — start with Standard HSK, changeable later",
+      "width": 221,
+      "height": 81
+    },
+    {
+      "step": 1,
+      "selector": "div#root > div.app-layout.flex > div.app-main.flex > main.app-content.flex > div.learn-layout.flex > div.learn-content.flex > div.page-shell.page-shell--wizard > div.page-stack.page-stack--default > div.flex.items-center:nth-of-type(3) > button.sp-btn.sp-btn-primary",
+      "tag": "button",
+      "text": "Continue",
+      "width": 112.6,
+      "height": 48
+    },
+    {
+      "step": 2,
+      "selector": "div#root > div.app-layout.flex > aside.side-nav.flex > nav.side-nav__links.flex > a.side-nav__link.gap-sm:nth-of-type(1)",
+      "tag": "a",
+      "text": "Dashboard",
+      "width": 44,
+      "height": 53
+    },
+    {
+      "step": 2,
+      "selector": "div#root > div.app-layout.flex > aside.side-nav.flex > nav.side-nav__links.flex > div.side-nav__group.flex > a.side-nav__group-header.gap-sm",
+      "tag": "a",
+      "text": "Learn",
+      "width": 44,
+      "height": 53
+    },
+    {
+      "step": 2,
+      "selector": "div#root > div.app-layout.flex > aside.side-nav.flex > nav.side-nav__links.flex > a.side-nav__link.gap-sm:nth-of-type(2)",
+      "tag": "a",
+      "text": "Practices",
+      "width": 44,
+      "height": 53
+    },
+    {
+      "step": 2,
+      "selector": "div#root > div.app-layout.flex > aside.side-nav.flex > nav.side-nav__links.flex > a.side-nav__link.gap-sm:nth-of-type(3)",
+      "tag": "a",
+      "text": "Library",
+      "width": 44,
+      "height": 53
+    },
+    {
+      "step": 2,
+      "selector": "div#root > div.app-layout.flex > aside.side-nav.flex > nav.side-nav__links.flex > a.side-nav__link.gap-sm:nth-of-type(4)",
+      "tag": "a",
+      "text": "Progress",
+      "width": 44,
+      "height": 53
+    },
+    {
+      "step": 2,
+      "selector": "div#root > div.app-layout.flex > div.app-main.flex > header.app-top-bar.flex > div.user-menu.user-menu--guest:nth-of-type(2) > button.sp-btn.sp-btn-secondary:nth-of-type(1)",
+      "tag": "button",
+      "text": "Login",
+      "width": 70.7,
+      "height": 36
+    },
+    {
+      "step": 2,
+      "selector": "div#root > div.app-layout.flex > div.app-main.flex > header.app-top-bar.flex > div.user-menu.user-menu--guest:nth-of-type(2) > button.sp-btn.sp-btn-ghost:nth-of-type(2)",
+      "tag": "button",
+      "text": "Register",
+      "width": 90.5,
+      "height": 36
+    },
+    {
+      "step": 2,
+      "selector": "div#root > div.app-layout.flex > div.app-main.flex > main.app-content.flex > div.learn-layout.flex > div.learn-content.flex > div.page-shell.page-shell--wizard > div.page-stack.page-stack--default > div.sp-box.sp-box-dark:nth-of-type(2) > fieldset.sp-radio-group.sp-radio-group--vertical > label.sp-radio-group__option.sp-radio-group__option--selected:nth-of-type(1)",
+      "tag": "label",
+      "text": "Within 3 months",
+      "width": 221,
+      "height": 39
+    },
+    {
+      "step": 2,
+      "selector": "div#root > div.app-layout.flex > div.app-main.flex > main.app-content.flex > div.learn-layout.flex > div.learn-content.flex > div.page-shell.page-shell--wizard > div.page-stack.page-stack--default > div.sp-box.sp-box-dark:nth-of-type(2) > fieldset.sp-radio-group.sp-radio-group--vertical > label.sp-radio-group__option:nth-of-type(2)",
+      "tag": "label",
+      "text": "3–6 months",
+      "width": 221,
+      "height": 39
+    },
+    {
+      "step": 2,
+      "selector": "div#root > div.app-layout.flex > div.app-main.flex > main.app-content.flex > div.learn-layout.flex > div.learn-content.flex > div.page-shell.page-shell--wizard > div.page-stack.page-stack--default > div.sp-box.sp-box-dark:nth-of-type(2) > fieldset.sp-radio-group.sp-radio-group--vertical > label.sp-radio-group__option:nth-of-type(3)",
+      "tag": "label",
+      "text": "6–12 months",
+      "width": 221,
+      "height": 39
+    },
+    {
+      "step": 2,
+      "selector": "div#root > div.app-layout.flex > div.app-main.flex > main.app-content.flex > div.learn-layout.flex > div.learn-content.flex > div.page-shell.page-shell--wizard > div.page-stack.page-stack--default > div.sp-box.sp-box-dark:nth-of-type(2) > fieldset.sp-radio-group.sp-radio-group--vertical > label.sp-radio-group__option:nth-of-type(4)",
+      "tag": "label",
+      "text": "No fixed timeline",
+      "width": 221,
+      "height": 39
+    },
+    {
+      "step": 2,
+      "selector": "div#root > div.app-layout.flex > div.app-main.flex > main.app-content.flex > div.learn-layout.flex > div.learn-content.flex > div.page-shell.page-shell--wizard > div.page-stack.page-stack--default > div.flex.items-center:nth-of-type(3) > button.sp-btn.sp-btn-ghost:nth-of-type(1)",
+      "tag": "button",
+      "text": "Back",
+      "width": 82,
+      "height": 48
+    },
+    {
+      "step": 2,
+      "selector": "div#root > div.app-layout.flex > div.app-main.flex > main.app-content.flex > div.learn-layout.flex > div.learn-content.flex > div.page-shell.page-shell--wizard > div.page-stack.page-stack--default > div.flex.items-center:nth-of-type(3) > button.sp-btn.sp-btn-primary:nth-of-type(2)",
+      "tag": "button",
+      "text": "Continue",
+      "width": 112.6,
+      "height": 48
+    },
+    {
+      "step": 3,
+      "selector": "div#root > div.app-layout.flex > aside.side-nav.flex > nav.side-nav__links.flex > a.side-nav__link.gap-sm:nth-of-type(1)",
+      "tag": "a",
+      "text": "Dashboard",
+      "width": 44,
+      "height": 53
+    },
+    {
+      "step": 3,
+      "selector": "div#root > div.app-layout.flex > aside.side-nav.flex > nav.side-nav__links.flex > div.side-nav__group.flex > a.side-nav__group-header.gap-sm",
+      "tag": "a",
+      "text": "Learn",
+      "width": 44,
+      "height": 53
+    },
+    {
+      "step": 3,
+      "selector": "div#root > div.app-layout.flex > aside.side-nav.flex > nav.side-nav__links.flex > a.side-nav__link.gap-sm:nth-of-type(2)",
+      "tag": "a",
+      "text": "Practices",
+      "width": 44,
+      "height": 53
+    },
+    {
+      "step": 3,
+      "selector": "div#root > div.app-layout.flex > aside.side-nav.flex > nav.side-nav__links.flex > a.side-nav__link.gap-sm:nth-of-type(3)",
+      "tag": "a",
+      "text": "Library",
+      "width": 44,
+      "height": 53
+    },
+    {
+      "step": 3,
+      "selector": "div#root > div.app-layout.flex > aside.side-nav.flex > nav.side-nav__links.flex > a.side-nav__link.gap-sm:nth-of-type(4)",
+      "tag": "a",
+      "text": "Progress",
+      "width": 44,
+      "height": 53
+    },
+    {
+      "step": 3,
+      "selector": "div#root > div.app-layout.flex > div.app-main.flex > header.app-top-bar.flex > div.user-menu.user-menu--guest:nth-of-type(2) > button.sp-btn.sp-btn-secondary:nth-of-type(1)",
+      "tag": "button",
+      "text": "Login",
+      "width": 70.7,
+      "height": 36
+    },
+    {
+      "step": 3,
+      "selector": "div#root > div.app-layout.flex > div.app-main.flex > header.app-top-bar.flex > div.user-menu.user-menu--guest:nth-of-type(2) > button.sp-btn.sp-btn-ghost:nth-of-type(2)",
+      "tag": "button",
+      "text": "Register",
+      "width": 90.5,
+      "height": 36
+    },
+    {
+      "step": 3,
+      "selector": "div#root > div.app-layout.flex > div.app-main.flex > main.app-content.flex > div.learn-layout.flex > div.learn-content.flex > div.page-shell.page-shell--wizard > div.page-stack.page-stack--default > div.sp-box.sp-box-dark:nth-of-type(2) > fieldset.sp-radio-group.sp-radio-group--vertical > label.sp-radio-group__option:nth-of-type(1)",
+      "tag": "label",
+      "text": "Prefer to avoid handwriting for now",
+      "width": 221,
+      "height": 60
+    },
+    {
+      "step": 3,
+      "selector": "div#root > div.app-layout.flex > div.app-main.flex > main.app-content.flex > div.learn-layout.flex > div.learn-content.flex > div.page-shell.page-shell--wizard > div.page-stack.page-stack--default > div.sp-box.sp-box-dark:nth-of-type(2) > fieldset.sp-radio-group.sp-radio-group--vertical > label.sp-radio-group__option.sp-radio-group__option--selected:nth-of-type(2)",
+      "tag": "label",
+      "text": "Willing to handwrite the HSK subset",
+      "width": 221,
+      "height": 60
+    },
+    {
+      "step": 3,
+      "selector": "div#root > div.app-layout.flex > div.app-main.flex > main.app-content.flex > div.learn-layout.flex > div.learn-content.flex > div.page-shell.page-shell--wizard > div.page-stack.page-stack--default > div.sp-box.sp-box-dark:nth-of-type(2) > fieldset.sp-radio-group.sp-radio-group--vertical > label.sp-radio-group__option:nth-of-type(3)",
+      "tag": "label",
+      "text": "Want handwriting / writing practice",
+      "width": 221,
+      "height": 60
+    },
+    {
+      "step": 3,
+      "selector": "div#root > div.app-layout.flex > div.app-main.flex > main.app-content.flex > div.learn-layout.flex > div.learn-content.flex > div.page-shell.page-shell--wizard > div.page-stack.page-stack--default > div.flex.items-center:nth-of-type(3) > button.sp-btn.sp-btn-ghost:nth-of-type(1)",
+      "tag": "button",
+      "text": "Back",
+      "width": 82,
+      "height": 48
+    },
+    {
+      "step": 3,
+      "selector": "div#root > div.app-layout.flex > div.app-main.flex > main.app-content.flex > div.learn-layout.flex > div.learn-content.flex > div.page-shell.page-shell--wizard > div.page-stack.page-stack--default > div.flex.items-center:nth-of-type(3) > button.sp-btn.sp-btn-primary:nth-of-type(2)",
+      "tag": "button",
+      "text": "Continue",
+      "width": 112.6,
+      "height": 48
+    },
+    {
+      "step": 4,
+      "selector": "div#root > div.app-layout.flex > aside.side-nav.flex > nav.side-nav__links.flex > a.side-nav__link.gap-sm:nth-of-type(1)",
+      "tag": "a",
+      "text": "Dashboard",
+      "width": 44,
+      "height": 53
+    },
+    {
+      "step": 4,
+      "selector": "div#root > div.app-layout.flex > aside.side-nav.flex > nav.side-nav__links.flex > div.side-nav__group.flex > a.side-nav__group-header.gap-sm",
+      "tag": "a",
+      "text": "Learn",
+      "width": 44,
+      "height": 53
+    },
+    {
+      "step": 4,
+      "selector": "div#root > div.app-layout.flex > aside.side-nav.flex > nav.side-nav__links.flex > a.side-nav__link.gap-sm:nth-of-type(2)",
+      "tag": "a",
+      "text": "Practices",
+      "width": 44,
+      "height": 53
+    },
+    {
+      "step": 4,
+      "selector": "div#root > div.app-layout.flex > aside.side-nav.flex > nav.side-nav__links.flex > a.side-nav__link.gap-sm:nth-of-type(3)",
+      "tag": "a",
+      "text": "Library",
+      "width": 44,
+      "height": 53
+    },
+    {
+      "step": 4,
+      "selector": "div#root > div.app-layout.flex > aside.side-nav.flex > nav.side-nav__links.flex > a.side-nav__link.gap-sm:nth-of-type(4)",
+      "tag": "a",
+      "text": "Progress",
+      "width": 44,
+      "height": 53
+    },
+    {
+      "step": 4,
+      "selector": "div#root > div.app-layout.flex > div.app-main.flex > header.app-top-bar.flex > div.user-menu.user-menu--guest:nth-of-type(2) > button.sp-btn.sp-btn-secondary:nth-of-type(1)",
+      "tag": "button",
+      "text": "Login",
+      "width": 70.7,
+      "height": 36
+    },
+    {
+      "step": 4,
+      "selector": "div#root > div.app-layout.flex > div.app-main.flex > header.app-top-bar.flex > div.user-menu.user-menu--guest:nth-of-type(2) > button.sp-btn.sp-btn-ghost:nth-of-type(2)",
+      "tag": "button",
+      "text": "Register",
+      "width": 90.5,
+      "height": 36
+    },
+    {
+      "step": 4,
+      "selector": "div#root > div.app-layout.flex > div.app-main.flex > main.app-content.flex > div.learn-layout.flex > div.learn-content.flex > div.page-shell.page-shell--wizard > div.page-stack.page-stack--default > a.sp-text-link",
+      "tag": "a",
+      "text": "Take the tone gate",
+      "width": 271,
+      "height": 24
+    },
+    {
+      "step": 4,
+      "selector": "div#root > div.app-layout.flex > div.app-main.flex > main.app-content.flex > div.learn-layout.flex > div.learn-content.flex > div.page-shell.page-shell--wizard > div.page-stack.page-stack--default > div.flex-col.gap-md:nth-of-type(4) > div.flex.items-center > button.sp-btn.sp-btn-ghost:nth-of-type(1)",
+      "tag": "button",
+      "text": "Back",
+      "width": 82,
+      "height": 48
+    },
+    {
+      "step": 4,
+      "selector": "div#root > div.app-layout.flex > div.app-main.flex > main.app-content.flex > div.learn-layout.flex > div.learn-content.flex > div.page-shell.page-shell--wizard > div.page-stack.page-stack--default > div.flex-col.gap-md:nth-of-type(4) > div.flex.items-center > button.sp-btn.sp-btn-primary:nth-of-type(2)",
+      "tag": "button",
+      "text": "Start Standard HSK",
+      "width": 179.3,
+      "height": 48
+    },
+    {
+      "step": 4,
+      "selector": "div#root > div.app-layout.flex > aside.side-nav.flex > nav.side-nav__links.flex > a.side-nav__link.gap-sm:nth-of-type(1)",
+      "tag": "a",
+      "text": "Dashboard",
+      "width": 44,
+      "height": 53
+    },
+    {
+      "step": 4,
+      "selector": "div#root > div.app-layout.flex > aside.side-nav.flex > nav.side-nav__links.flex > div.side-nav__group.flex > a.side-nav__group-header.gap-sm",
+      "tag": "a",
+      "text": "Learn",
+      "width": 44,
+      "height": 53
+    },
+    {
+      "step": 4,
+      "selector": "div#root > div.app-layout.flex > aside.side-nav.flex > nav.side-nav__links.flex > a.side-nav__link.gap-sm:nth-of-type(2)",
+      "tag": "a",
+      "text": "Practices",
+      "width": 44,
+      "height": 53
+    },
+    {
+      "step": 4,
+      "selector": "div#root > div.app-layout.flex > aside.side-nav.flex > nav.side-nav__links.flex > a.side-nav__link.gap-sm:nth-of-type(3)",
+      "tag": "a",
+      "text": "Library",
+      "width": 44,
+      "height": 53
+    },
+    {
+      "step": 4,
+      "selector": "div#root > div.app-layout.flex > aside.side-nav.flex > nav.side-nav__links.flex > a.side-nav__link.gap-sm:nth-of-type(4)",
+      "tag": "a",
+      "text": "Progress",
+      "width": 44,
+      "height": 53
+    },
+    {
+      "step": 4,
+      "selector": "div#root > div.app-layout.flex > div.app-main.flex > header.app-top-bar.flex > div.user-menu.user-menu--guest:nth-of-type(2) > button.sp-btn.sp-btn-secondary:nth-of-type(1)",
+      "tag": "button",
+      "text": "Login",
+      "width": 70.7,
+      "height": 36
+    },
+    {
+      "step": 4,
+      "selector": "div#root > div.app-layout.flex > div.app-main.flex > header.app-top-bar.flex > div.user-menu.user-menu--guest:nth-of-type(2) > button.sp-btn.sp-btn-ghost:nth-of-type(2)",
+      "tag": "button",
+      "text": "Register",
+      "width": 90.5,
+      "height": 36
+    },
+    {
+      "step": 4,
+      "selector": "div#root > div.app-layout.flex > div.app-main.flex > main.app-content.flex > div.learn-layout.flex > div.learn-content.flex > div.page-shell.page-shell--wizard > div.page-stack.page-stack--default > a.sp-text-link",
+      "tag": "a",
+      "text": "Take the tone gate",
+      "width": 271,
+      "height": 24
+    },
+    {
+      "step": 4,
+      "selector": "div#root > div.app-layout.flex > div.app-main.flex > main.app-content.flex > div.learn-layout.flex > div.learn-content.flex > div.page-shell.page-shell--wizard > div.page-stack.page-stack--default > div.flex-col.gap-md:nth-of-type(3) > div.flex.items-center > button.sp-btn.sp-btn-ghost:nth-of-type(1)",
+      "tag": "button",
+      "text": "Back",
+      "width": 82,
+      "height": 48
+    },
+    {
+      "step": 4,
+      "selector": "div#root > div.app-layout.flex > div.app-main.flex > main.app-content.flex > div.learn-layout.flex > div.learn-content.flex > div.page-shell.page-shell--wizard > div.page-stack.page-stack--default > div.flex-col.gap-md:nth-of-type(3) > div.flex.items-center > button.sp-btn.sp-btn-primary:nth-of-type(2)",
+      "tag": "button",
+      "text": "Start Standard HSK",
+      "width": 179.3,
+      "height": 48
+    },
+    {
+      "step": 4,
+      "selector": "div#root > div.app-layout.flex > aside.side-nav.flex > nav.side-nav__links.flex > a.side-nav__link.gap-sm:nth-of-type(1)",
+      "tag": "a",
+      "text": "Dashboard",
+      "width": 44,
+      "height": 53
+    },
+    {
+      "step": 4,
+      "selector": "div#root > div.app-layout.flex > aside.side-nav.flex > nav.side-nav__links.flex > div.side-nav__group.flex > a.side-nav__group-header.gap-sm",
+      "tag": "a",
+      "text": "Learn",
+      "width": 44,
+      "height": 53
+    },
+    {
+      "step": 4,
+      "selector": "div#root > div.app-layout.flex > aside.side-nav.flex > nav.side-nav__links.flex > a.side-nav__link.gap-sm:nth-of-type(2)",
+      "tag": "a",
+      "text": "Practices",
+      "width": 44,
+      "height": 53
+    },
+    {
+      "step": 4,
+      "selector": "div#root > div.app-layout.flex > aside.side-nav.flex > nav.side-nav__links.flex > a.side-nav__link.gap-sm:nth-of-type(3)",
+      "tag": "a",
+      "text": "Library",
+      "width": 44,
+      "height": 53
+    },
+    {
+      "step": 4,
+      "selector": "div#root > div.app-layout.flex > aside.side-nav.flex > nav.side-nav__links.flex > a.side-nav__link.gap-sm:nth-of-type(4)",
+      "tag": "a",
+      "text": "Progress",
+      "width": 44,
+      "height": 53
+    },
+    {
+      "step": 4,
+      "selector": "div#root > div.app-layout.flex > div.app-main.flex > header.app-top-bar.flex > div.user-menu.user-menu--guest:nth-of-type(2) > button.sp-btn.sp-btn-secondary:nth-of-type(1)",
+      "tag": "button",
+      "text": "Login",
+      "width": 70.7,
+      "height": 36
+    },
+    {
+      "step": 4,
+      "selector": "div#root > div.app-layout.flex > div.app-main.flex > header.app-top-bar.flex > div.user-menu.user-menu--guest:nth-of-type(2) > button.sp-btn.sp-btn-ghost:nth-of-type(2)",
+      "tag": "button",
+      "text": "Register",
+      "width": 90.5,
+      "height": 36
+    },
+    {
+      "step": 4,
+      "selector": "div#root > div.app-layout.flex > div.app-main.flex > main.app-content.flex > div.learn-layout.flex > div.learn-content.flex > div.page-shell.page-shell--wizard > div.page-stack.page-stack--default > a.sp-text-link",
+      "tag": "a",
+      "text": "Take the tone gate",
+      "width": 271,
+      "height": 24
+    },
+    {
+      "step": 4,
+      "selector": "div#root > div.app-layout.flex > div.app-main.flex > main.app-content.flex > div.learn-layout.flex > div.learn-content.flex > div.page-shell.page-shell--wizard > div.page-stack.page-stack--default > div.sp-box.sp-box-dark-alt:nth-of-type(3) > div.sp-box.sp-box-dark-alt:nth-of-type(2) > button.sp-btn.sp-btn-ghost",
+      "tag": "button",
+      "text": "Try again",
+      "width": 94.2,
+      "height": 36
+    },
+    {
+      "step": 4,
+      "selector": "div#root > div.app-layout.flex > div.app-main.flex > main.app-content.flex > div.learn-layout.flex > div.learn-content.flex > div.page-shell.page-shell--wizard > div.page-stack.page-stack--default > div.flex-col.gap-md:nth-of-type(4) > div.flex.items-center > button.sp-btn.sp-btn-ghost:nth-of-type(1)",
+      "tag": "button",
+      "text": "Back",
+      "width": 82,
+      "height": 48
+    },
+    {
+      "step": 4,
+      "selector": "div#root > div.app-layout.flex > div.app-main.flex > main.app-content.flex > div.learn-layout.flex > div.learn-content.flex > div.page-shell.page-shell--wizard > div.page-stack.page-stack--default > div.flex-col.gap-md:nth-of-type(4) > div.flex.items-center > button.sp-btn.sp-btn-primary:nth-of-type(2)",
+      "tag": "button",
+      "text": "Start Standard HSK",
+      "width": 179.3,
+      "height": 48
+    },
+    {
+      "step": 4,
+      "selector": "div#root > div.app-layout.flex > aside.side-nav.flex > nav.side-nav__links.flex > a.side-nav__link.gap-sm:nth-of-type(1)",
+      "tag": "a",
+      "text": "Dashboard",
+      "width": 44,
+      "height": 53
+    },
+    {
+      "step": 4,
+      "selector": "div#root > div.app-layout.flex > aside.side-nav.flex > nav.side-nav__links.flex > div.side-nav__group.flex > a.side-nav__group-header.gap-sm",
+      "tag": "a",
+      "text": "Learn",
+      "width": 44,
+      "height": 53
+    },
+    {
+      "step": 4,
+      "selector": "div#root > div.app-layout.flex > aside.side-nav.flex > nav.side-nav__links.flex > a.side-nav__link.gap-sm:nth-of-type(2)",
+      "tag": "a",
+      "text": "Practices",
+      "width": 44,
+      "height": 53
+    },
+    {
+      "step": 4,
+      "selector": "div#root > div.app-layout.flex > aside.side-nav.flex > nav.side-nav__links.flex > a.side-nav__link.gap-sm:nth-of-type(3)",
+      "tag": "a",
+      "text": "Library",
+      "width": 44,
+      "height": 53
+    },
+    {
+      "step": 4,
+      "selector": "div#root > div.app-layout.flex > aside.side-nav.flex > nav.side-nav__links.flex > a.side-nav__link.gap-sm:nth-of-type(4)",
+      "tag": "a",
+      "text": "Progress",
+      "width": 44,
+      "height": 53
+    },
+    {
+      "step": 4,
+      "selector": "div#root > div.app-layout.flex > div.app-main.flex > header.app-top-bar.flex > div.user-menu.user-menu--guest:nth-of-type(2) > button.sp-btn.sp-btn-secondary:nth-of-type(1)",
+      "tag": "button",
+      "text": "Login",
+      "width": 70.7,
+      "height": 36
+    },
+    {
+      "step": 4,
+      "selector": "div#root > div.app-layout.flex > div.app-main.flex > header.app-top-bar.flex > div.user-menu.user-menu--guest:nth-of-type(2) > button.sp-btn.sp-btn-ghost:nth-of-type(2)",
+      "tag": "button",
+      "text": "Register",
+      "width": 90.5,
+      "height": 36
+    },
+    {
+      "step": 4,
+      "selector": "div#root > div.app-layout.flex > div.app-main.flex > main.app-content.flex > div.learn-layout.flex > div.learn-content.flex > div.page-shell.page-shell--wizard > div.page-stack.page-stack--default > a.sp-text-link",
+      "tag": "a",
+      "text": "Take the tone gate",
+      "width": 271,
+      "height": 24
+    },
+    {
+      "step": 4,
+      "selector": "div#root > div.app-layout.flex > div.app-main.flex > main.app-content.flex > div.learn-layout.flex > div.learn-content.flex > div.page-shell.page-shell--wizard > div.page-stack.page-stack--default > div.flex-col.gap-md:nth-of-type(4) > div.flex.items-center > button.sp-btn.sp-btn-ghost:nth-of-type(1)",
+      "tag": "button",
+      "text": "Back",
+      "width": 82,
+      "height": 48
+    },
+    {
+      "step": 4,
+      "selector": "div#root > div.app-layout.flex > div.app-main.flex > main.app-content.flex > div.learn-layout.flex > div.learn-content.flex > div.page-shell.page-shell--wizard > div.page-stack.page-stack--default > div.flex-col.gap-md:nth-of-type(4) > div.flex.items-center > button.sp-btn.sp-btn-primary:nth-of-type(2)",
+      "tag": "button",
+      "text": "Start Standard HSK",
+      "width": 179.3,
+      "height": 48
+    },
+    {
+      "step": 4,
+      "selector": "div#root > div.app-layout.flex > aside.side-nav.flex > nav.side-nav__links.flex > a.side-nav__link.gap-sm:nth-of-type(1)",
+      "tag": "a",
+      "text": "Dashboard",
+      "width": 44,
+      "height": 53
+    },
+    {
+      "step": 4,
+      "selector": "div#root > div.app-layout.flex > aside.side-nav.flex > nav.side-nav__links.flex > div.side-nav__group.flex > a.side-nav__group-header.gap-sm",
+      "tag": "a",
+      "text": "Learn",
+      "width": 44,
+      "height": 53
+    },
+    {
+      "step": 4,
+      "selector": "div#root > div.app-layout.flex > aside.side-nav.flex > nav.side-nav__links.flex > a.side-nav__link.gap-sm:nth-of-type(2)",
+      "tag": "a",
+      "text": "Practices",
+      "width": 44,
+      "height": 53
+    },
+    {
+      "step": 4,
+      "selector": "div#root > div.app-layout.flex > aside.side-nav.flex > nav.side-nav__links.flex > a.side-nav__link.gap-sm:nth-of-type(3)",
+      "tag": "a",
+      "text": "Library",
+      "width": 44,
+      "height": 53
+    },
+    {
+      "step": 4,
+      "selector": "div#root > div.app-layout.flex > aside.side-nav.flex > nav.side-nav__links.flex > a.side-nav__link.gap-sm:nth-of-type(4)",
+      "tag": "a",
+      "text": "Progress",
+      "width": 44,
+      "height": 53
+    },
+    {
+      "step": 4,
+      "selector": "div#root > div.app-layout.flex > div.app-main.flex > header.app-top-bar.flex > div.user-menu.user-menu--guest:nth-of-type(2) > button.sp-btn.sp-btn-secondary:nth-of-type(1)",
+      "tag": "button",
+      "text": "Login",
+      "width": 70.7,
+      "height": 36
+    },
+    {
+      "step": 4,
+      "selector": "div#root > div.app-layout.flex > div.app-main.flex > header.app-top-bar.flex > div.user-menu.user-menu--guest:nth-of-type(2) > button.sp-btn.sp-btn-ghost:nth-of-type(2)",
+      "tag": "button",
+      "text": "Register",
+      "width": 90.5,
+      "height": 36
+    },
+    {
+      "step": 4,
+      "selector": "div#root > div.app-layout.flex > div.app-main.flex > main.app-content.flex > div.learn-layout.flex > div.learn-content.flex > div.page-shell.page-shell--wizard > div.page-stack.page-stack--default > a.sp-text-link",
+      "tag": "a",
+      "text": "Take the tone gate",
+      "width": 271,
+      "height": 24
+    },
+    {
+      "step": 4,
+      "selector": "div#root > div.app-layout.flex > div.app-main.flex > main.app-content.flex > div.learn-layout.flex > div.learn-content.flex > div.page-shell.page-shell--wizard > div.page-stack.page-stack--default > div.flex-col.gap-md:nth-of-type(4) > div.flex.items-center > button.sp-btn.sp-btn-ghost:nth-of-type(1)",
+      "tag": "button",
+      "text": "Back",
+      "width": 82,
+      "height": 48
+    },
+    {
+      "step": 4,
+      "selector": "div#root > div.app-layout.flex > div.app-main.flex > main.app-content.flex > div.learn-layout.flex > div.learn-content.flex > div.page-shell.page-shell--wizard > div.page-stack.page-stack--default > div.flex-col.gap-md:nth-of-type(4) > div.flex.items-center > button.sp-btn.sp-btn-primary:nth-of-type(2)",
+      "tag": "button",
+      "text": "Start Standard HSK",
+      "width": 179.3,
+      "height": 48
+    }
+  ]
+}

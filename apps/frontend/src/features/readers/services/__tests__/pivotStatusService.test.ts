@@ -75,6 +75,21 @@ describe("pivotStatusService", () => {
       await expect(fetchPivotStatus()).resolves.toEqual(STATUS);
     });
 
+    it("returns the flag-off 200 empty body as the pre-pivot status, not as an error", async () => {
+      const flagOffBody = {
+        pivoted: false,
+        eligible: false,
+        acknowledged: false,
+        track: null,
+        masteredSpoken: 0,
+        threshold: 300,
+        readiness: { dependencyRatio: null, homophoneClusters: 0 },
+      };
+      mockGet.mockResolvedValue({ data: { data: flagOffBody } });
+
+      await expect(fetchPivotStatus()).resolves.toEqual(flagOffBody);
+    });
+
     it("rethrows a failure so the hook can show its error state", async () => {
       const failure = { response: { status: 500 } };
       mockGet.mockRejectedValue(failure);

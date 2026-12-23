@@ -51,6 +51,7 @@ import { createLogger } from "../../../shared/utils/logger.js";
 import { MnemonicsService } from "../services/MnemonicsService.js";
 import { MnemonicNotFoundError } from "../types/mnemonics.js";
 import { OptionalAuthGuard } from "../../../nest/guards/optional-auth.guard.js";
+import { DenyAdminStudyWriteGuard } from "../../../nest/guards/deny-admin-study-write.guard.js";
 import { RequireAuthGuard } from "../../../nest/guards/require-auth.guard.js";
 
 // ── Constants (mirror the Express controller) ──────────────────────────────
@@ -118,7 +119,7 @@ export class MnemonicsNestController {
    */
   @Post(":character")
   @HttpCode(201)
-  @UseGuards(RequireAuthGuard)
+  @UseGuards(RequireAuthGuard, DenyAdminStudyWriteGuard)
   async generateMnemonic(
     @Param("character") character: string,
     @Req() req: Request,
@@ -176,7 +177,7 @@ export class MnemonicsNestController {
    * requireAuth — user-edited persistence is user-scoped.
    */
   @Put(":character")
-  @UseGuards(RequireAuthGuard)
+  @UseGuards(RequireAuthGuard, DenyAdminStudyWriteGuard)
   async updateMnemonic(
     @Param("character") character: string,
     @Body() body: { story?: string; radicalIds?: string[] },
@@ -253,7 +254,7 @@ export class MnemonicsNestController {
    */
   @Delete(":character")
   @HttpCode(204)
-  @UseGuards(RequireAuthGuard)
+  @UseGuards(RequireAuthGuard, DenyAdminStudyWriteGuard)
   async resetMnemonic(@Param("character") character: string, @Req() req: Request): Promise<void> {
     const characterValue = String(character);
     const userId = req.userId as string | undefined;

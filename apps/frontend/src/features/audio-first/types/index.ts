@@ -14,3 +14,19 @@ export type ResponseWindowConfig = {
 
 /** Closed state set of the non-populated session surfaces. */
 export type AudioFirstSurfaceState = "loading" | "empty" | "error";
+
+/**
+ * The learner's server-held track as an audio-first surface may act on it (Epic 48).
+ * `standard` and `fast_casual` are confirmed by the gate read; `unknown` covers a failed read, a
+ * missing gate and an unrecognised track, and never resolves to either confirmed track.
+ */
+export type AudioFirstTrackStatus = "loading" | "standard" | "fast_casual" | "unknown";
+
+/** Track read returned by `useAudioFirstTrack`. `isFastCasual` and `isLoading` mirror `status`. */
+export interface AudioFirstTrackState {
+  status: AudioFirstTrackStatus;
+  isFastCasual: boolean;
+  isLoading: boolean;
+  /** Re-runs the track read (used by the neutral error's retry action). */
+  refetch: () => void;
+}

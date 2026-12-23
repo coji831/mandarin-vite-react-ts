@@ -5,8 +5,8 @@
  *   then asserts that guest rows never leave a read (AC3), that the window is half-open, that the
  *   type filter and the learner filter apply, and that the withdrawn names are rejected.
  *
- *   Database selection: reads `DATABASE_URL` through `getDatabaseUrl()`, and builds its own Prisma
- *   client. Throws when `DATABASE_URL` is unset; skipped when the database does not answer a probe.
+ *   Database selection: reads `TEST_DATABASE_URL` through `getDatabaseUrl()`, and builds its own Prisma
+ *   client. Throws when `TEST_DATABASE_URL` is unset; skipped when the database does not answer a probe.
  *   Every row it writes uses a generated id and is deleted in `afterAll`.
  */
 import { randomUUID } from "node:crypto";

@@ -1,7 +1,7 @@
 ---
 purpose: Canonical secrets/resources ledger — one logical credential traced across GitHub, Railway, Vercel, GCP, Neon, Upstash, and local surfaces (store map, master registry, fixed identifiers, aliases/fan-out, dead names, refresh cadence)
 status: active
-last-verified: 2026-12-17
+last-verified: 2026-12-22
 type: guide
 audience: backend
 tags: secrets, registry, inventory, github-actions, railway, gcp, terraform, vercel
@@ -9,7 +9,7 @@ tags: secrets, registry, inventory, github-actions, railway, gcp, terraform, ver
 
 # Secrets & Resources — Canonical Inventory (Cross-Surface Ledger)
 
-**Last Updated:** December 17, 2026
+**Last Updated:** December 22, 2026
 **Purpose:** The single source of truth for every secret, variable, and fixed resource identifier across **LOCAL → GITHUB → GCP → RAILWAY → NEON → UPSTASH → VERCEL**. Docs and runbooks link here; **never duplicate these tables elsewhere**.
 
 > **No real secret value appears in this document.** Every value is either a **fixed identifier** (project/bucket/SA/service ids, public URLs — safe to write down) or marked **`{GENERATE_AT_RUNTIME}`** (minted at rotation time in the owning console — never committed, never pasted into a doc or chat).
@@ -78,14 +78,17 @@ One row per **logical credential/resource**. Columns: **Logical name** (canonica
 
 ### Group C — Database & cache credentials (Neon / Upstash)
 
-| Logical                    | GitHub | Railway prod   | Railway preview                                       | Vercel | GCP SA / local file                    | Local `.env`   | Value source                                                                                                                                                                    | Sens.                  | Rotation owner  | Consumed by                                       |
-| -------------------------- | ------ | -------------- | ----------------------------------------------------- | ------ | -------------------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- | --------------- | ------------------------------------------------- |
-| Neon pooled connection URL | —      | `DATABASE_URL` | `DATABASE_URL` = Neon branch `preview/<head_ref>` URL | —      | Neon project `pinyin-pal-db` (console) | `DATABASE_URL` | prod: TF output `neon_database_url_pooler` · preview: auto (Neon branch action) · local: **Neon `dev` branch** (parent `main`, pooled — isolated from prod, created 2026-09-04) | 🔴 (contains password) | Owner (on leak) | `config/index.ts` (critical) · Prisma             |
-| Upstash Redis URL          | —      | `REDIS_URL`    | **not upserted** → preview runs cache-less            | —      | Upstash `pinyin-pal-cache` (console)   | `REDIS_URL`    | prod: TF output `upstash_redis_url` · local: dev                                                                                                                                | 🟠 (contains password) | Owner (on leak) | `config`/`redisConfig` (optional — warn if unset) |
+| Logical                    | GitHub | Railway prod   | Railway preview                                       | Vercel | GCP SA / local file                    | Local `.env`        | Value source                                                                                                                                                                    | Sens.                  | Rotation owner  | Consumed by                                             |
+| -------------------------- | ------ | -------------- | ----------------------------------------------------- | ------ | -------------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- | --------------- | ------------------------------------------------------- |
+| Neon pooled connection URL | —      | `DATABASE_URL` | `DATABASE_URL` = Neon branch `preview/<head_ref>` URL | —      | Neon project `pinyin-pal-db` (console) | `DATABASE_URL`      | prod: TF output `neon_database_url_pooler` · preview: auto (Neon branch action) · local: **Neon `dev` branch** (parent `main`, pooled — isolated from prod, created 2026-09-04) | 🔴 (contains password) | Owner (on leak) | `config/index.ts` (critical) · Prisma                   |
+| Neon test-branch URL       | —      | —              | —                                                     | —      | Neon project `pinyin-pal-db` (console) | `TEST_DATABASE_URL` | local only: pooled URL of the **Neon `test` branch** (cloned from `dev`, disposable; created by owner 2026-12-22)                                                               | 🔴 (contains password) | Owner (on leak) | `tests/setup.ts` · `db:test:migrate` (integration only) |
+| Upstash Redis URL          | —      | `REDIS_URL`    | **not upserted** → preview runs cache-less            | —      | Upstash `pinyin-pal-cache` (console)   | `REDIS_URL`         | prod: TF output `upstash_redis_url` · local: dev                                                                                                                                | 🟠 (contains password) | Owner (on leak) | `config`/`redisConfig` (optional — warn if unset)       |
 
 > Related **identifiers** (`NEON_PROJECT_ID`, GCS bucket names) are not credentials — they live in Group E and the Fixed-Identifier registry (§3).
 
 > **Dev isolation (2026-09-04):** local `.env.local` no longer points at the prod `main` branch / prod `mandarin:` cache keyspace. `DATABASE_URL` now uses the Neon **`dev` branch** (parent `main`, created 2026-09-04 — isolated from prod) and the cache keyspace is dev-scoped via `REDIS_KEY_PREFIX=mandarin:dev:` (Group F). Reset dev data by deleting/recreating the `dev` branch; prod `main` is never the local dev DB.
+
+> **Test branch (2026-12-22):** integration tests use `TEST_DATABASE_URL`, the Neon **`test` branch** (cloned from `dev`). It is disposable and is never the `dev` branch. The `tests/setup.ts` guard refuses only when it equals `DATABASE_URL`, so keep the branch name checked. Setup and reset: [Test Database](../setup/database.md#test-database-neon-branch-test).
 
 ### Group D — CI / provider console tokens (GitHub-side; Terraform + preview consume)
 

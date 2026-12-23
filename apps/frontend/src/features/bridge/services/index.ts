@@ -7,5 +7,6 @@ export {
   confirmBridgeTransition,
   fetchBridgeQueue,
   fetchCarryover,
+  isBridgeNotFastCasual,
   isBridgeTierLocked,
 } from "./bridgeService";

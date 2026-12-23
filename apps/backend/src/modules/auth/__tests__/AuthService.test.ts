@@ -336,6 +336,7 @@ describe("AuthService", () => {
         id: testUserId,
         email: "test@example.com",
         isAdmin: false,
+        role: "LEARNER",
         deletedAt: null,
       });
       mockJwtService.generateAccessToken.mockReturnValue("new-access-token");

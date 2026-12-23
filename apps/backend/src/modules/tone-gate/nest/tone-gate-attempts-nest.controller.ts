@@ -47,6 +47,7 @@ import type { ToneGateAttemptResponse } from "@mandarin/shared-types";
 import { createLogger } from "../../../shared/utils/logger.js";
 import { config } from "../../../shared/config/index.js";
 import { OptionalAuthGuard } from "../../../nest/guards/optional-auth.guard.js";
+import { DenyAdminStudyWriteGuard } from "../../../nest/guards/deny-admin-study-write.guard.js";
 import {
   TONE_GATE_TOKEN_COOKIE,
   TONE_GATE_TOKEN_TTL_SECONDS,
@@ -92,7 +93,7 @@ export class ToneGateAttemptsNestController {
   /** POST /v1/tone-gate/attempts — score one drill of the gate attempt. */
   @Post("attempts")
   @HttpCode(200)
-  @UseGuards(OptionalAuthGuard)
+  @UseGuards(OptionalAuthGuard, DenyAdminStudyWriteGuard)
   @UseInterceptors(
     FileInterceptor("audio", {
       storage: multer.memoryStorage(),

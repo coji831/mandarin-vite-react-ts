@@ -13,6 +13,7 @@ import { SpeakingGuardrailNestController } from "../speaking-guardrail-nest.cont
 import { SpeakingGuardrailService } from "../../services/SpeakingGuardrailService.js";
 import { AppExceptionFilter } from "../../../../nest/exception.filter.js";
 import { RequireAuthGuard } from "../../../../nest/guards/require-auth.guard.js";
+import { ReleaseFlagEvaluator, ReleaseFlagGuard } from "../../../release-flags/index.js";
 import { JwtService } from "../../../../shared/infrastructure/security/JwtService.js";
 import { ROUTE_PATTERNS } from "@mandarin/shared-constants";
 
@@ -52,7 +53,11 @@ describe("SpeakingGuardrailNestController (Epic 37 / Story 37-2)", () => {
       providers: [
         { provide: SpeakingGuardrailService, useValue: service },
         { provide: JwtService, useValue: jwt },
+        // Hermetic: the guardrail flag is ON; the flag is proved against the database in
+        // tests/integration/release-flag-gated-surfaces.test.ts.
+        { provide: ReleaseFlagEvaluator, useValue: { isEnabled: async () => true } },
         RequireAuthGuard,
+        ReleaseFlagGuard,
       ],
     }).compile();
     app = moduleRef.createNestApplication();
@@ -75,6 +80,7 @@ describe("SpeakingGuardrailNestController (Epic 37 / Story 37-2)", () => {
   it("declares RequireAuthGuard on the controller and the three paths match ROUTE_PATTERNS", () => {
     const guards = Reflect.getMetadata(GUARDS_METADATA, SpeakingGuardrailNestController);
     expect(guards).toContain(RequireAuthGuard);
+    expect(guards).toContain(ReleaseFlagGuard);
     expect(ROUTE_PATTERNS.speakingStatus).toBe("/v1/speaking/status");
     expect(ROUTE_PATTERNS.speakingLog).toBe("/v1/speaking/log");
     expect(ROUTE_PATTERNS.speakingTarget).toBe("/v1/speaking/target");

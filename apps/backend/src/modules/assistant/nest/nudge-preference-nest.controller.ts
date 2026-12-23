@@ -28,6 +28,7 @@ import type { Request } from "express";
 import type { NudgePreferenceEnvelope, NudgePreferenceUpdate } from "@mandarin/shared-types";
 import { createLogger } from "../../../shared/utils/logger.js";
 import { RequireAuthGuard } from "../../../nest/guards/require-auth.guard.js";
+import { DenyAdminStudyWriteGuard } from "../../../nest/guards/deny-admin-study-write.guard.js";
 import { NudgePreferenceService } from "../services/NudgePreferenceService.js";
 import { NUDGE_TIME_ZONE_MAX_LENGTH, isValidIanaTimeZone } from "../types/nudge-preference.js";
 
@@ -105,7 +106,7 @@ export class NudgePreferenceNestController {
   /** PUT /v1/assistant/nudge-preference: saves opt-in and, when sent, the IANA timezone. */
   @Put("nudge-preference")
   @HttpCode(200)
-  @UseGuards(RequireAuthGuard)
+  @UseGuards(RequireAuthGuard, DenyAdminStudyWriteGuard)
   async put(@Body() body: unknown, @Req() req: Request): Promise<NudgePreferenceEnvelope> {
     const update = parseUpdateBody(body);
     const userId = requireUserId(req);

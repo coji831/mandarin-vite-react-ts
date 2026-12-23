@@ -14,9 +14,14 @@
  * `@mandarin/shared-constants`. Item keys use the `${itemType}:${itemId}` form that
  * `getStudiedSet` returns. The Epic 41 PS-02 beginner-audio exclusion is a drill filter owned
  * by story 41-6; it does not change these counts.
+ *
+ * Carryover weight (Epic 48 / Story 48-2 wiring): the admin-set weight multiplies the two carried
+ * counts, `carried = Math.round(raw * weight)`, because the stored columns are integers. Residuals
+ * are not weighted: they measure what is still to learn, not what carries over.
  */
 
 import { getStudiedSet, isMastered, type StudiedRow } from "@mandarin/shared-constants";
+import { CARRYOVER_WEIGHT_DEFAULT } from "../../carryover-weight/types/carryover-weight.js";
 import type { GapCatalog } from "./gapQueueBuilder.js";
 
 /** Bridge tiers, in the technical spec's order (matches `BridgeQueueItem.tier`). */
@@ -71,14 +76,26 @@ function countUncredited(
  *
  * Tier credit: tier 1 is credited by a passing `digital_recognition` row, tier 2 by a studied
  * `handwriting` row, and tiers 3 and 4 by any studied row for the item.
+ *
+ * Weight: `weight` is the carryover weight in effect (the caller reads it through the carryover-weight
+ * read path). Both carried counts become `Math.round(raw * weight)`; at 1.0 the result is unchanged.
+ * The default is only for callers built without a weight source; production passes the stored weight.
+ *
+ * @throws {Error} when `weight` is not a finite number of 0 or more.
  */
-export function computeCarryover(input: CarryoverInput): CarryoverSummary {
+export function computeCarryover(
+  input: CarryoverInput,
+  weight: number = CARRYOVER_WEIGHT_DEFAULT,
+): CarryoverSummary {
+  if (!Number.isFinite(weight) || weight < 0) {
+    throw new Error("Failed to compute carryover: weight must be a finite number of 0 or more");
+  }
   const { rows, hsk12Keys, universe } = input;
 
-  let carriedAudioCount = 0;
+  let carriedAudioRaw = 0;
   for (const row of rows) {
     if (isMastered(row) && hsk12Keys.has(`${row.itemType}:${row.itemId}`)) {
-      carriedAudioCount += 1;
+      carriedAudioRaw += 1;
     }
   }
 
@@ -87,8 +104,8 @@ export function computeCarryover(input: CarryoverInput): CarryoverSummary {
   const anyStudied = getStudiedSet(rows);
 
   return {
-    carriedAudioCount,
-    carriedRecognitionCount: recognitionStudied.size,
+    carriedAudioCount: Math.round(carriedAudioRaw * weight),
+    carriedRecognitionCount: Math.round(recognitionStudied.size * weight),
     residualByTier: {
       tier_1_recognition: countUncredited(universe.tier_1_recognition, recognitionStudied),
       tier_2_handwriting: countUncredited(universe.tier_2_handwriting, handwritingStudied),

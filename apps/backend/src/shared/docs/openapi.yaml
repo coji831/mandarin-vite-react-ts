@@ -2722,6 +2722,10 @@ paths:
         `readiness` is a diagnostic only: it never changes `pivoted`, and `dependencyRatio`
         is null when its denominator is unknown or zero.
         Optional auth: a guest gets the empty status (not pivoted, no track). Read-only.
+        When the `month4_pivot_enabled` release flag is OFF (Epic 48 / Story 48-4), the route
+        still answers 200 with the same empty status a guest gets (not pivoted, no track,
+        `eligible` and `acknowledged` false); it does not answer 404. The flag still gates
+        `POST /v1/progression/pivot-preview/acknowledge`.
       responses:
         "200":
           description: Pivot status

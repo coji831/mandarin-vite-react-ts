@@ -57,7 +57,7 @@ describe("ProgressionNestController (Story 24-13)", () => {
     upsertRadicalProgress: ReturnType<typeof vi.fn>;
   };
   let mockReviewService: { recordRating: ReturnType<typeof vi.fn> };
-  let mockPivotStatus: { getStatus: ReturnType<typeof vi.fn> };
+  let mockPivotStatus: { getStatusForRequest: ReturnType<typeof vi.fn> };
 
   beforeEach(() => {
     mockProgressionService = {
@@ -71,7 +71,7 @@ describe("ProgressionNestController (Story 24-13)", () => {
       upsertRadicalProgress: vi.fn(),
     };
     mockReviewService = { recordRating: vi.fn() };
-    mockPivotStatus = { getStatus: vi.fn() };
+    mockPivotStatus = { getStatusForRequest: vi.fn() };
     controller = new ProgressionNestController(
       mockProgressionService as never,
       mockReviewService as never,
@@ -88,25 +88,40 @@ describe("ProgressionNestController (Story 24-13)", () => {
       readiness: { dependencyRatio: null, homophoneClusters: 0 },
     };
 
-    it("signed-in learner → 200 with the status for the authenticated userId", async () => {
-      mockPivotStatus.getStatus.mockResolvedValue(status);
+    it("signed-in learner → 200 with the status the service returns for the authenticated userId", async () => {
+      mockPivotStatus.getStatusForRequest.mockResolvedValue(status);
 
       const result = await controller.getPivotStatus(makeReq({ userId: "user-1" }));
 
       expect(result).toEqual(status);
-      expect(mockPivotStatus.getStatus).toHaveBeenCalledWith("user-1");
+      expect(mockPivotStatus.getStatusForRequest).toHaveBeenCalledTimes(1);
+      expect(mockPivotStatus.getStatusForRequest).toHaveBeenCalledWith("user-1");
     });
 
-    it("guest → the status service answers the empty status for an undefined userId", async () => {
-      mockPivotStatus.getStatus.mockResolvedValue({ ...status, pivoted: false, track: null });
+    it("returns the service's empty pre-pivot body unchanged, the flag policy being the service's (Epic 48 contract change: was 404)", async () => {
+      const emptyBody = { ...status, pivoted: false, track: null };
+      mockPivotStatus.getStatusForRequest.mockResolvedValue(emptyBody);
+
+      const result = await controller.getPivotStatus(makeReq({ userId: "user-1" }));
+
+      expect(result).toEqual(emptyBody);
+      expect(mockPivotStatus.getStatusForRequest).toHaveBeenCalledWith("user-1");
+    });
+
+    it("guest → the userId is passed as undefined and the service's guest status is returned", async () => {
+      mockPivotStatus.getStatusForRequest.mockResolvedValue({
+        ...status,
+        pivoted: false,
+        track: null,
+      });
 
       await controller.getPivotStatus(makeReq({ userId: undefined }));
 
-      expect(mockPivotStatus.getStatus).toHaveBeenCalledWith(undefined);
+      expect(mockPivotStatus.getStatusForRequest).toHaveBeenCalledWith(undefined);
     });
 
     it("a failing status read answers 500 LOAD_FAILED", async () => {
-      mockPivotStatus.getStatus.mockRejectedValue(new Error("db down"));
+      mockPivotStatus.getStatusForRequest.mockRejectedValue(new Error("db down"));
 
       await expect(controller.getPivotStatus(makeReq({ userId: "user-1" }))).rejects.toMatchObject({
         status: 500,

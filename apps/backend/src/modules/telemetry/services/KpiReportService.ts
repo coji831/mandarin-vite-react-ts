@@ -14,9 +14,18 @@ import {
   REVEAL_TAP_EVENT_TYPE,
   REVIEW_RATING_EVENT_TYPE,
   type PivotActivityRecord,
+  type PivotLearnerRecord,
 } from "./pivotMetrics.js";
 import { SPEAKING_SESSION_EVENT_TYPE, type GuardrailEventRecord } from "./guardrailCompliance.js";
 import { buildKpiReport } from "./kpiReport.js";
+
+/**
+ * The pivot learner-state read (Epic 47 / Story 47-12). `PivotLearnerStateReader` in the pivot
+ * barrel satisfies it; telemetry depends on this shape, not on the pivot module.
+ */
+interface PivotLearnerSource {
+  listFastCasualLearners(): Promise<readonly PivotLearnerRecord[]>;
+}
 
 /** Earliest instant read. The whole log is read; the window is `[epoch, now)`. */
 const EPOCH = new Date(0);
@@ -34,6 +43,7 @@ function minutesOf(payload: unknown): number | null {
 export class KpiReportService {
   constructor(
     private readonly repository: TelemetryReadRepository,
+    private readonly pivotLearners: PivotLearnerSource,
     private readonly clock: () => Date = () => new Date(),
   ) {}
 
@@ -70,12 +80,14 @@ export class KpiReportService {
         minutes: minutesOf(row.payload),
       }));
 
+    const pivotLearners = await this.pivotLearners.listFastCasualLearners();
+
     return buildKpiReport({
       now,
       registrations,
       activity,
       pivotActivity,
-      pivotLearners: [],
+      pivotLearners,
       switchTransitions: transitions,
       guardrailEvents,
     });

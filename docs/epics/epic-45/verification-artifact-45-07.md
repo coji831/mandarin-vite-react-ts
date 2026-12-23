@@ -1,7 +1,7 @@
 ---
 purpose: "Story 45-07 — close verification artifact for epic 45: parity evidence, Tier 1 and Tier 2 gate results with counts"
 status: active
-last-verified: 2026-12-21
+last-verified: 2026-12-22
 type: planning
 ---
 
@@ -19,13 +19,15 @@ Run on 2026-12-21 at `6ab8d4d9` plus the close commit. Node v20.19.4 (repo `engi
 
 ## Raw results
 
-| Command                                            | Result                                                               |
-| -------------------------------------------------- | -------------------------------------------------------------------- |
-| `npm run test:full --workspace=@mandarin/backend`  | exit 0; 286 files, 3012 tests passed                                 |
-| `npm run test:full --workspace=@mandarin/frontend` | exit 0; 270 files, 2120 tests passed                                 |
-| `npm run check:closure`                            | exit 0; 0 dangling, 0 cycles                                         |
-| `npm run check:spine-parity`                       | exit 0; 92 canonical, 2 override, 48 domain, 0 generic, 0 deprecated |
-| `npm run check:doc-links`                          | exit 0; 127 unresolved, all baselined; 0 new, 0 stale                |
-| `npm run epic:close`                               | 2 findings on epic 45 (gates 11 and 12 not run); see the README      |
+| Command                                            | Result                                                                                                               |
+| -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `npm run test:full --workspace=@mandarin/backend`  | exit 0; 286 files, 3012 tests passed                                                                                 |
+| `npm run test:full --workspace=@mandarin/frontend` | exit 0; 270 files, 2120 tests passed                                                                                 |
+| `npm run check:closure`                            | exit 0; 0 dangling, 0 cycles                                                                                         |
+| `npm run check:spine-parity`                       | exit 0; 92 canonical, 2 override, 48 domain, 0 generic, 0 deprecated                                                 |
+| `npm run check:doc-links`                          | exit 0; 127 unresolved, all baselined; 0 new, 0 stale                                                                |
+| `npm run epic:close`                               | 2 findings on epic 45 at the first close (gates 11 and 12 not run); the 2026-12-21 README records both gates as PASS |
 
-Gates 11 and 12 (frontend-audit and backend-audit) were not run in this close. The epic is not shipped until they are run or the owner accepts the exception.
+Gates 11 and 12 (frontend-audit and backend-audit) were not run at the first close of 2026-12-21 and were run afterwards: PASS, recorded in the epic 45 README (Close-time record). The later real-database and CI evidence (Neon `test` branch runs, CI run `51105232503` for gate 22 and `51105229174` for the browser leg) is recorded in the README's Close verification table, not in this artifact.
+
+Correction (2026-12-22): this artifact names no dev-branch database run. The integration runs of epic 45 (stories 45-G3 and 45-G4) ran on the Neon `test` branch through `TEST_DATABASE_URL`, never on the shared dev branch. The dev database received only the migrations of 2026-12-21.

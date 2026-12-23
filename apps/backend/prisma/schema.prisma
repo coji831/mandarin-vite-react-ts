@@ -6,12 +6,23 @@ datasource db {
   provider = "postgresql"
 }
 
+// Epic 48 / Story 48-1: the access role. `ADMIN` is the source of truth for admin access; the route
+// guards read it. `User.isAdmin` is the interim flag kept as a derived mirror (ADMIN <=> isAdmin true)
+// until the guards no longer need it, then removed in a later change recorded in story 48-1.
+enum UserRole {
+  ADMIN
+  LEARNER
+}
+
 model User {
   id                String              @id @default(uuid())
   email             String              @unique
   passwordHash      String
   displayName       String?
   isAdmin           Boolean             @default(false)
+  role              UserRole            @default(LEARNER)
+  // Epic 48 / Story 48-3: encrypted personal profile in its own column, so the pseudonymous `id` never carries PII.
+  encryptedPiiProfile String?             @map("encrypted_pii_profile")
   createdAt         DateTime            @default(now())
   updatedAt         DateTime            @updatedAt
   deletedAt         DateTime?
@@ -1192,6 +1203,58 @@ model AiFeatureFlag {
   value     Json
   updatedAt DateTime @updatedAt
   createdAt DateTime @default(now())
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// FeatureFlag (Epic 48 / Story 48-4 — release feature flags)
+// ═══════════════════════════════════════════════════════════════════════════
+// Release flag store, evaluated at the API/router by `ReleaseFlagEvaluator`
+// (src/modules/release-flags). Separate from `AiFeatureFlag` (Epic 34, AI-only).
+// A flag with no row evaluates to OFF. `rollout_cohort` is an allow-list of
+// User.id values: an empty list with `is_enabled` true means every signed-in
+// learner. `updated_by_admin_id` names the admin who last changed the row.
+model FeatureFlag {
+  flagKey          String   @id @map("flag_key")
+  isEnabled        Boolean  @default(false) @map("is_enabled")
+  rolloutCohort    String[] @default([]) @map("rollout_cohort")
+  updatedByAdminId String?  @map("updated_by_admin_id")
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// AuditLog (Epic 48 / Story 48-2 — admin write audit trail)
+// ═══════════════════════════════════════════════════════════════════════════
+// Append-only record of every admin write: who (`actorUserId`), when (`occurredAt`) and what (`action`,
+// `targetType`, `targetId`, `details`). The application only inserts rows; it never updates or deletes
+// them. There is no relation to `User`, so a row outlives the actor's account. `details` carries
+// identifiers and before/after values only, never personal data. Rows are built by
+// `buildAuditRecord` (src/modules/audit); the action vocabulary is validated there, not in the database.
+model AuditLog {
+  id          String   @id @default(uuid())
+  actorUserId String   @map("actor_user_id")
+  action      String
+  targetType  String   @map("target_type")
+  targetId    String?  @map("target_id")
+  details     Json?
+  occurredAt  DateTime @default(now()) @map("occurred_at")
+
+  @@index([actorUserId, occurredAt])
+  @@index([action, occurredAt])
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// CarryoverWeight (Epic 48 / Story 48-2 — carryover-weight admin setting)
+// ═══════════════════════════════════════════════════════════════════════════
+// Single-row settings table: the one row carries `id = "default"`. A missing row means the code default
+// (`CARRYOVER_WEIGHT_DEFAULT`, src/modules/carryover-weight). `updated_by_admin_id` names the admin who last
+// changed the value. Written only by `PUT /v1/admin/carryover/weight`, in the same transaction as its
+// AuditLog row.
+model CarryoverWeight {
+  id               String   @id @default("default")
+  weight           Float
+  updatedByAdminId String?  @map("updated_by_admin_id")
+  updatedAt        DateTime @updatedAt @map("updated_at")
 }
 
 // ═══════════════════════════════════════════════════════════════════════════

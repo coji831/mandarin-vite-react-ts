@@ -1,7 +1,9 @@
 /**
- * @file apps/backend/src/modules/auth/__tests__/AuthService.isAdmin.test.ts
- * @description Epic 47 / Story 47-9 prerequisite: the `isAdmin` role flag flows into the access token on
- * login and on refresh. Refresh re-reads the user, so a revoked admin does not keep the claim.
+ * @file apps/backend/src/modules/auth/__tests__/AuthService.role.test.ts
+ * @description Epic 48 / Story 48-1: the `role` column is the source of the access-token role claim on
+ * login, register and refresh. Refresh re-reads the user, so a demoted admin loses ADMIN on the next
+ * token. The response body never carries `role` or the interim `isAdmin` flag, and the GET /me
+ * `isAdmin` field is derived from `role`.
  */
 import { describe, it, expect, vi } from "vitest";
 import { AuthService } from "../services/AuthService.js";
@@ -14,6 +16,8 @@ const BASE_USER = {
   createdAt: new Date(0),
   updatedAt: new Date(0),
   deletedAt: null,
+  isAdmin: false,
+  role: "LEARNER",
 };
 
 function build(
@@ -50,29 +54,29 @@ function build(
   return { service, jwtService, repository };
 }
 
-describe("AuthService isAdmin claim (Epic 47 / Story 47-9)", () => {
-  it("mints the access token with isAdmin true on login for an admin user", async () => {
-    const { service, jwtService } = build({ ...BASE_USER, isAdmin: true });
+describe("AuthService role claim (Epic 48 / Story 48-1)", () => {
+  it("mints the access token with role ADMIN on login for an admin row", async () => {
+    const { service, jwtService } = build({ ...BASE_USER, role: "ADMIN", isAdmin: true });
     await service.login("learner@example.com", "pw");
-    expect(jwtService.generateAccessToken).toHaveBeenCalledWith("user-1", true);
+    expect(jwtService.generateAccessToken).toHaveBeenCalledWith("user-1", "ADMIN");
   });
 
-  it("mints with isAdmin false on login for a non-admin user", async () => {
-    const { service, jwtService } = build({ ...BASE_USER, isAdmin: false });
+  it("mints with role LEARNER on login for a learner row", async () => {
+    const { service, jwtService } = build({ ...BASE_USER, role: "LEARNER" });
     await service.login("learner@example.com", "pw");
-    expect(jwtService.generateAccessToken).toHaveBeenCalledWith("user-1", false);
+    expect(jwtService.generateAccessToken).toHaveBeenCalledWith("user-1", "LEARNER");
   });
 
-  it("re-reads the role on refresh and drops the claim for a demoted user", async () => {
-    const { service, jwtService } = build({ ...BASE_USER, isAdmin: false });
+  it("re-reads the role on refresh and drops ADMIN for a demoted user", async () => {
+    const { service, jwtService } = build({ ...BASE_USER, role: "LEARNER" });
     await service.refresh("refresh-token");
-    expect(jwtService.generateAccessToken).toHaveBeenCalledWith("user-1", false);
+    expect(jwtService.generateAccessToken).toHaveBeenCalledWith("user-1", "LEARNER");
   });
 
-  it("keeps the claim on refresh for a user who is still an admin", async () => {
-    const { service, jwtService } = build({ ...BASE_USER, isAdmin: true });
+  it("keeps ADMIN on refresh for a user who is still an admin", async () => {
+    const { service, jwtService } = build({ ...BASE_USER, role: "ADMIN", isAdmin: true });
     await service.refresh("refresh-token");
-    expect(jwtService.generateAccessToken).toHaveBeenCalledWith("user-1", true);
+    expect(jwtService.generateAccessToken).toHaveBeenCalledWith("user-1", "ADMIN");
   });
 
   it("rejects refresh with the invalid-session error when the user no longer exists", async () => {
@@ -84,6 +88,7 @@ describe("AuthService isAdmin claim (Epic 47 / Story 47-9)", () => {
   it("rejects refresh with the invalid-session error for a soft-deleted admin", async () => {
     const { service, jwtService, repository } = build({
       ...BASE_USER,
+      role: "ADMIN",
       isAdmin: true,
       deletedAt: new Date(0),
     });
@@ -92,45 +97,53 @@ describe("AuthService isAdmin claim (Epic 47 / Story 47-9)", () => {
     expect(repository.createSession).not.toHaveBeenCalled();
   });
 
-  it("rejects refresh for a soft-deleted non-admin user as well", async () => {
+  it("rejects refresh for a soft-deleted learner as well", async () => {
     const { service, jwtService } = build({
       ...BASE_USER,
-      isAdmin: false,
+      role: "LEARNER",
       deletedAt: new Date(0),
     });
     await expect(service.refresh("refresh-token")).rejects.toThrow("Invalid refresh token");
     expect(jwtService.generateAccessToken).not.toHaveBeenCalled();
   });
 
-  it("omits isAdmin from the login response body while the token keeps the claim", async () => {
-    const { service, jwtService } = build({ ...BASE_USER, isAdmin: true });
+  it("omits role and isAdmin from the login response body while the token keeps the role", async () => {
+    const { service, jwtService } = build({ ...BASE_USER, role: "ADMIN", isAdmin: true });
     const result = await service.login("learner@example.com", "pw");
+    expect(result.user).not.toHaveProperty("role");
     expect(result.user).not.toHaveProperty("isAdmin");
-    expect(jwtService.generateAccessToken).toHaveBeenCalledWith("user-1", true);
+    expect(jwtService.generateAccessToken).toHaveBeenCalledWith("user-1", "ADMIN");
   });
 
-  it("omits isAdmin from the register response body while the token keeps the claim", async () => {
-    const { service, jwtService } = build({ ...BASE_USER, isAdmin: true }, null);
+  it("omits role and isAdmin from the register response body while the token keeps the role", async () => {
+    const { service, jwtService } = build({ ...BASE_USER, role: "ADMIN", isAdmin: true }, null);
     const result = await service.register("learner@example.com", "pw");
+    expect(result.user).not.toHaveProperty("role");
     expect(result.user).not.toHaveProperty("isAdmin");
-    expect(jwtService.generateAccessToken).toHaveBeenCalledWith("user-1", true);
+    expect(jwtService.generateAccessToken).toHaveBeenCalledWith("user-1", "ADMIN");
   });
 
-  it("includes the isAdmin role flag on the GET /me profile for an admin", async () => {
-    const { service } = build({ ...BASE_USER, isAdmin: true });
+  it("derives the GET /me isAdmin flag from role ADMIN", async () => {
+    const { service } = build({ ...BASE_USER, role: "ADMIN", isAdmin: false });
     const profile = await service.getProfileWithRole("user-1");
     expect(profile?.isAdmin).toBe(true);
     expect(profile).not.toHaveProperty("passwordHash");
+    expect(profile).not.toHaveProperty("role");
   });
 
-  it("reports isAdmin false on the GET /me profile for a soft-deleted admin", async () => {
-    const { service } = build({ ...BASE_USER, isAdmin: true, deletedAt: new Date(0) });
+  it("reports isAdmin false on GET /me for a soft-deleted admin", async () => {
+    const { service } = build({
+      ...BASE_USER,
+      role: "ADMIN",
+      isAdmin: true,
+      deletedAt: new Date(0),
+    });
     const profile = await service.getProfileWithRole("user-1");
     expect(profile?.isAdmin).toBe(false);
   });
 
-  it("reports isAdmin false on the GET /me profile for a non-admin", async () => {
-    const { service } = build({ ...BASE_USER, isAdmin: false });
+  it("reports isAdmin false on GET /me for a learner", async () => {
+    const { service } = build({ ...BASE_USER, role: "LEARNER" });
     const profile = await service.getProfileWithRole("user-1");
     expect(profile?.isAdmin).toBe(false);
   });

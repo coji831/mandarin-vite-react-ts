@@ -33,7 +33,7 @@ import { Test } from "@nestjs/testing";
 
 // ── Hermetic env — MUST run before any module under test is evaluated ──────
 process.env.REDIS_URL = ""; // no-op cache → async CacheService provider is instant
-process.env.DATABASE_URL = process.env.DATABASE_URL ?? "postgresql://test:test@localhost:5432/test"; // lazy, no connect
+process.env.DATABASE_URL = process.env.DATABASE_URL ?? "postgresql://localhost:5432/test"; // lazy, no connect
 process.env.JWT_SECRET = process.env.JWT_SECRET ?? "test-jwt-secret-for-unit-tests";
 process.env.JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET ?? "test-jwt-refresh-secret";
 

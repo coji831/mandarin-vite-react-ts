@@ -5,9 +5,9 @@
  *   ActivityEvent inside one transaction. This test forces the activity write to fail after the
  *   upsert and asserts that neither the SrsCardState change nor an ActivityEvent row persists.
  *
- *   Database selection: the test reads `DATABASE_URL` through `getDatabaseUrl()` and builds its own
+ *   Database selection: the test reads `TEST_DATABASE_URL` through `getDatabaseUrl()` and builds its own
  *   Prisma client from it, injecting that client into the repository, so no write reaches the app's
- *   shared client. Throws when `DATABASE_URL` is unset; skipped when the database does not answer a
+ *   shared client. Throws when `TEST_DATABASE_URL` is unset; skipped when the database does not answer a
  *   probe. It writes and then deletes rows for one generated user id only.
  */
 import { randomUUID } from "node:crypto";
@@ -22,7 +22,7 @@ import { getDatabaseUrl } from "./helpers/db.js";
 
 const { PrismaClient } = prismaPkg;
 
-/** Read at module top. Throws when DATABASE_URL is unset, so a missing variable never skips. */
+/** Read at module top. Throws when TEST_DATABASE_URL is unset, so a missing variable never skips. */
 const testDatabaseUrl = getDatabaseUrl();
 
 function createTestPrisma(connectionString: string) {

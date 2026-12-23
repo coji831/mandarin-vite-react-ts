@@ -11,7 +11,10 @@
  * seeded values survive the `.env.local` load below.
  *
  * The root `.env.local` loads only when `LOAD_ROOT_ENV` is `"true"`, which
- * `vitest.integration.config.ts` sets. Unit runs never read it.
+ * `vitest.integration.config.ts` sets. Unit runs never read it. On those integration runs the
+ * setup also copies `TEST_DATABASE_URL` into `DATABASE_URL` (refusing when both name the same
+ * database, by parsed target, not by raw string), so the app's Prisma client never reaches the shared
+ * dev database.
  *
  * The seed is a deliberately NON-SECRET, LOW-ENTROPY test constant — a long
  * lowercase marker phrase, NOT 64-char pure hex — so secret scanners
@@ -20,10 +23,23 @@
 
 import dotenv from "dotenv";
 import { fileURLToPath } from "node:url";
+import { resolveIntegrationDatabaseUrl } from "../scripts/database/test-database-target.js";
 
 process.env.JWT_SECRET = "ci-only-test-jwt-secret-not-a-real-secret-0123456789abcdef0123";
 process.env.JWT_REFRESH_SECRET =
   "ci-only-test-jwt-refresh-secret-not-a-real-secret-0123456789abcdef0123";
+
+/**
+ * Point the app at the integration test database. Runs after the `.env.local` load and before any
+ * test file imports `src/shared/config`, which reads `DATABASE_URL` at import time.
+ *
+ * `TEST_DATABASE_URL` is required for integration runs. The shared dev database is protected by the
+ * parsed-target guard (`resolveIntegrationDatabaseUrl`): a respelled URL naming the same database
+ * refuses the run. Values are never printed.
+ */
+function bindIntegrationDatabase(): void {
+  process.env.DATABASE_URL = resolveIntegrationDatabaseUrl(process.env);
+}
 
 // Load the monorepo-root .env.local explicitly (tests/ → apps/backend → apps → repo root).
 // `quiet: true` keeps dotenv's "injected env" line out of the test output.
@@ -32,4 +48,5 @@ if (process.env.LOAD_ROOT_ENV === "true") {
     path: fileURLToPath(new URL("../../../.env.local", import.meta.url)),
     quiet: true,
   });
+  bindIntegrationDatabase();
 }

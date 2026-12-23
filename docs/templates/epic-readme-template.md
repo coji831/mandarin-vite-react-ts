@@ -1,7 +1,7 @@
 ---
 purpose: Copyable epic pack README template (docs/epics/epic-NN/README.md)
 status: active
-last-verified: 2026-12-16
+last-verified: 2026-12-23
 type: template
 ---
 
@@ -45,11 +45,21 @@ per story. The mirrored business-requirements / issue-implementation pair stays 
 
 - <what was deferred> -> epic <NN> (<why>)
 
+## Launch preconditions
+
+<Owner-run or launch-time states that a deploy depends on, each tagged OPERATING. Deferrals holds not-v1 items only.>
+
+- **<Item> (OPERATING):** <what the owner executes outside the epic, and when>
+
 ## Verification (at close)
 
 | Gate   | Command              | Result                          |
 | ------ | -------------------- | ------------------------------- |
 | Tier 2 | `quality-gates` 6-20 | <pass, or the key failure line> |
+
+## Decisions
+
+- **<Decision, date (YYYY-MM-DD)>** — <what was decided, who decided, and the source it cites.>
 
 ## Design note (UI epics only)
 

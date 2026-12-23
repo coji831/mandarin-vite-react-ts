@@ -30,6 +30,8 @@ import type { Request } from "express";
 import type { SpeakingLogResponse, SpeakingStatus } from "@mandarin/shared-types";
 import { createLogger } from "../../../shared/utils/logger.js";
 import { RequireAuthGuard } from "../../../nest/guards/require-auth.guard.js";
+import { DenyAdminStudyWriteGuard } from "../../../nest/guards/deny-admin-study-write.guard.js";
+import { ReleaseFlagGuard, RequireReleaseFlag } from "../../release-flags/index.js";
 import { SpeakingGuardrailService } from "../services/SpeakingGuardrailService.js";
 import { SpeakingValidationError } from "../types/index.js";
 import { parseLogBody, parseTargetBody } from "./speaking-guardrail-validation.js";
@@ -37,7 +39,8 @@ import { parseLogBody, parseTargetBody } from "./speaking-guardrail-validation.j
 const logger = createLogger("SpeakingGuardrailNestController");
 
 @Controller("v1/speaking")
-@UseGuards(RequireAuthGuard)
+@UseGuards(RequireAuthGuard, ReleaseFlagGuard)
+@RequireReleaseFlag("guardrail_nudges_enabled")
 export class SpeakingGuardrailNestController {
   constructor(
     @Inject(SpeakingGuardrailService) private readonly service: SpeakingGuardrailService,
@@ -58,6 +61,7 @@ export class SpeakingGuardrailNestController {
 
   @Post("log")
   @HttpCode(200)
+  @UseGuards(DenyAdminStudyWriteGuard)
   async log(@Body() body: unknown, @Req() req: Request): Promise<SpeakingLogResponse> {
     try {
       const input = parseLogBody(body);
@@ -78,6 +82,7 @@ export class SpeakingGuardrailNestController {
   }
 
   @Put("target")
+  @UseGuards(DenyAdminStudyWriteGuard)
   async setTarget(@Body() body: unknown, @Req() req: Request): Promise<{ targetMinutes: number }> {
     try {
       const request = parseTargetBody(body);

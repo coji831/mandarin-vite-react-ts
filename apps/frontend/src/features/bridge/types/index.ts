@@ -61,11 +61,13 @@ export type TransitionStep = 1 | 2 | 3 | 4;
  * Confirm request state.
  * - `idle`: not yet sent.
  * - `submitting`: POST in flight.
- * - `pending`: the POST failed; the confirm is NOT sent again automatically. The learner retries
- *   manually, and the retry reuses the stored Idempotency-Key.
+ * - `pending`: the POST failed with no response, a timeout or a 5xx; the confirm is NOT sent again
+ *   automatically. The learner retries manually, and the retry reuses the stored Idempotency-Key.
+ * - `refused`: the server answered 409 `BRIDGE_NOT_FAST_CASUAL`. Terminal: the switch is not
+ *   available from this track, so no retry is offered.
  * - `confirmed`: the transition exists (created or replayed).
  */
-export type ConfirmStatus = "idle" | "submitting" | "pending" | "confirmed";
+export type ConfirmStatus = "idle" | "submitting" | "pending" | "refused" | "confirmed";
 
 /** Unlock status of a gap-queue row (`BridgeQueueItem.unlock_status`). */
 export type BridgeUnlockStatus = "active" | "locked_pending_recognition" | "completed";

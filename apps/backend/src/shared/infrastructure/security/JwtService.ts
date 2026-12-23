@@ -5,6 +5,7 @@
  */
 
 import jwt from "jsonwebtoken";
+import type { UserRole } from "@prisma/client";
 import { config } from "../../config/index.js";
 
 // jsonwebtoken@9 is CommonJS; under real Node ESM a named import of
@@ -18,8 +19,14 @@ const { JsonWebTokenError } = jwt;
 export interface TokenPayload {
   userId: string;
   /**
-   * Admin role flag (Epic 47 / Story 47-9 prerequisite). Absent on tokens minted before the claim
-   * existed; a missing claim is treated as non-admin by `AdminGuard`.
+   * Access role (Epic 48 / Story 48-1): the source of truth `AdminGuard` reads. Absent on tokens
+   * minted before the claim existed; a missing role is refused by `AdminGuard` until the token is
+   * refreshed (access tokens live 15 minutes).
+   */
+  role?: UserRole;
+  /**
+   * Interim admin flag (Epic 47 / Story 47-9), kept for compatibility. Always `role === "ADMIN"`
+   * on tokens minted by this service; no guard reads it.
    */
   isAdmin?: boolean;
   /** Deployment env the token is bound to (Story 24-17 env isolation). */
@@ -75,13 +82,16 @@ export class JwtService {
   /**
    * Generate JWT access token
    * @param userId - User ID
-   * @param isAdmin - Admin role flag carried in the claim (default false)
+   * @param role - Access role carried in the `role` claim (default LEARNER). The `isAdmin` claim is
+   *   derived from it so existing readers keep working during the Story 48-1 transition.
    * @returns Access token
    */
-  generateAccessToken(userId: string, isAdmin: boolean = false): string {
-    return jwt.sign({ userId, env: this.expectedEnv(), isAdmin }, this.JWT_SECRET, {
-      expiresIn: this.ACCESS_TOKEN_EXPIRY as jwt.SignOptions["expiresIn"],
-    });
+  generateAccessToken(userId: string, role: UserRole = "LEARNER"): string {
+    return jwt.sign(
+      { userId, env: this.expectedEnv(), role, isAdmin: role === "ADMIN" },
+      this.JWT_SECRET,
+      { expiresIn: this.ACCESS_TOKEN_EXPIRY as jwt.SignOptions["expiresIn"] },
+    );
   }
 
   /**

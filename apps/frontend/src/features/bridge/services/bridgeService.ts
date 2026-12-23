@@ -6,7 +6,8 @@
  *   receives `{ carryover: null }` with no read, returned here as `null`.
  * - `GET ROUTE_PATTERNS.bridgeQueue` (`/v1/bridge/queue`, read-only, optional auth). A guest receives
  *   `{ queue: null }`, returned here as `null`.
- * - `POST ROUTE_PATTERNS.bridgeConfirm` (`/v1/bridge/confirm`) with the `Idempotency-Key`.
+ * - `POST ROUTE_PATTERNS.bridgeConfirm` (`/v1/bridge/confirm`) with the `Idempotency-Key`. A confirm
+ *   refused as 409 `BRIDGE_NOT_FAST_CASUAL` is terminal; see `isBridgeNotFastCasual`.
  * - `POST ROUTE_PATTERNS.bridgeItemComplete` (`/v1/bridge/items/:bridge_item_id/complete`). A Tier 2
  *   item whose recognition is not passing is refused with 409 `BRIDGE_TIER_LOCKED`; see
  *   `isBridgeTierLocked`.
@@ -32,6 +33,9 @@ import type {
 
 /** Backend error code for a Tier 2 item whose Tier 1 recognition has not passed. */
 const BRIDGE_TIER_LOCKED_CODE = "BRIDGE_TIER_LOCKED";
+
+/** Backend error code for a confirm refused because the learner is not on the Fast Casual track. */
+const BRIDGE_NOT_FAST_CASUAL_CODE = "BRIDGE_NOT_FAST_CASUAL";
 
 /**
  * Fetch the carryover summary for the signed-in learner.
@@ -81,16 +85,33 @@ export async function completeBridgeItem(bridgeItemId: string): Promise<BridgeQu
 }
 
 /**
- * True when a rejected complete request was refused as `BRIDGE_TIER_LOCKED` (409). The backend code
- * sits on the raw axios response body; the normalized `status` is 409.
+ * True when a rejected request was refused with the given 409 code. The backend code sits on the raw
+ * axios response body; the normalized `status` is 409.
  */
-export function isBridgeTierLocked(error: unknown): boolean {
+function isConflictWithCode(error: unknown, code: string): boolean {
   if (!error || typeof error !== "object") return false;
   const normalized = error as Partial<NormalizedError>;
   if (normalized.status !== 409) return false;
   const original = normalized.originalError as
     { response?: { data?: { code?: string } } } | undefined;
-  return original?.response?.data?.code === BRIDGE_TIER_LOCKED_CODE;
+  return original?.response?.data?.code === code;
+}
+
+/**
+ * True when a rejected complete request was refused as `BRIDGE_TIER_LOCKED` (409). The backend code
+ * sits on the raw axios response body; the normalized `status` is 409.
+ */
+export function isBridgeTierLocked(error: unknown): boolean {
+  return isConflictWithCode(error, BRIDGE_TIER_LOCKED_CODE);
+}
+
+/**
+ * True when a rejected confirm was refused as `BRIDGE_NOT_FAST_CASUAL` (409). This is a terminal
+ * refusal: the switch is not available from this track, so the caller must not retry. A 5xx, a
+ * timeout or a network failure is not a refusal and stays retryable.
+ */
+export function isBridgeNotFastCasual(error: unknown): boolean {
+  return isConflictWithCode(error, BRIDGE_NOT_FAST_CASUAL_CODE);
 }
 
 /**

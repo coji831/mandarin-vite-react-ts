@@ -14,10 +14,33 @@ import {
   type TransitionState,
 } from "../useBridgeTransition";
 
-vi.mock("../../services", () => ({
+vi.mock("../../services", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../services")>()),
   fetchCarryover: vi.fn(),
   confirmBridgeTransition: vi.fn(),
 }));
+
+/** A normalized 409 refusal, shaped as `apiClient` rejects it (`originalError` carries the body). */
+function refusal() {
+  return {
+    status: 409,
+    message: "Failed to confirm bridge transition",
+    originalError: {
+      response: {
+        data: { code: "BRIDGE_NOT_FAST_CASUAL", message: "Failed to confirm bridge transition" },
+      },
+    },
+  };
+}
+
+/** A normalized 500, shaped as `apiClient` rejects it. */
+function serverError() {
+  return {
+    status: 500,
+    message: "Failed to confirm bridge transition",
+    originalError: { response: { data: { code: "UPDATE_FAILED" } } },
+  };
+}
 
 const fetchMock = vi.mocked(fetchCarryover);
 const confirmMock = vi.mocked(confirmBridgeTransition);
@@ -88,6 +111,13 @@ describe("transitionReducer", () => {
     expect(ok).toMatchObject({ step: 4, confirmStatus: "confirmed", replayed: true });
     expect(transitionReducer(sub, { type: "submitFailure" }).confirmStatus).toBe("pending");
   });
+
+  it("marks a refusal terminal on the cap step and does not go back from it", () => {
+    const sub = transitionReducer({ ...INITIAL, step: 3 }, { type: "submitStart" });
+    const refused = transitionReducer(sub, { type: "submitRefused" });
+    expect(refused).toMatchObject({ step: 3, confirmStatus: "refused" });
+    expect(transitionReducer(refused, { type: "back" })).toEqual(refused);
+  });
 });
 
 describe("useBridgeTransition", () => {
@@ -131,6 +161,44 @@ describe("useBridgeTransition", () => {
     expect(firstKey).toBeTruthy();
     expect(secondKey).toBe(firstKey);
     expect(result.current.replayed).toBe(true);
+  });
+
+  it("refuses a Fast Casual 409 terminally: no retry, no way back to the cap step", async () => {
+    fetchMock.mockResolvedValue(SUMMARY);
+    confirmMock.mockRejectedValue(refusal());
+    const { result } = renderHook(() => useBridgeTransition());
+    await waitFor(() => expect(result.current.carryover.status).toBe("ready"));
+    act(() => result.current.handleContinue());
+    act(() => result.current.handleContinue());
+
+    act(() => result.current.handleConfirm());
+    await waitFor(() => expect(result.current.confirmStatus).toBe("refused"));
+    expect(result.current.step).toBe(3);
+
+    act(() => result.current.handleConfirm());
+    act(() => result.current.handleBack());
+    expect(result.current.confirmStatus).toBe("refused");
+    expect(result.current.step).toBe(3);
+    expect(confirmMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps a 5xx confirm pending and retries with the same Idempotency-Key", async () => {
+    fetchMock.mockResolvedValue(SUMMARY);
+    confirmMock
+      .mockRejectedValueOnce(serverError())
+      .mockResolvedValueOnce({ transition: TRANSITION, replayed: false });
+    const { result } = renderHook(() => useBridgeTransition());
+    await waitFor(() => expect(result.current.carryover.status).toBe("ready"));
+    act(() => result.current.handleContinue());
+    act(() => result.current.handleContinue());
+
+    act(() => result.current.handleConfirm());
+    await waitFor(() => expect(result.current.confirmStatus).toBe("pending"));
+    act(() => result.current.handleConfirm());
+    await waitFor(() => expect(result.current.step).toBe(4));
+
+    expect(confirmMock).toHaveBeenCalledTimes(2);
+    expect(confirmMock.mock.calls[1][0]).toBe(confirmMock.mock.calls[0][0]);
   });
 
   it("resolves to guest and never confirms", async () => {

@@ -38,7 +38,7 @@
  *
  * DB-backed (real Prisma against the test database — registers two real users
  * and rates a tone item; rows are cleaned up in `afterAll`). A missing
- * `DATABASE_URL` fails the suite fast (`checkDatabase()` calls `getDatabaseUrl()`, which
+ * `TEST_DATABASE_URL` fails the suite fast (`checkDatabase()` calls `getDatabaseUrl()`, which
  * throws); an unreachable DB skips it (`describe.skipIf`).
  *
  * Run via: cd apps/backend && npm run test:integration
@@ -245,19 +245,19 @@ describe.skipIf(!db.available)("Nest review regression (integration, DB)", () =>
     });
   });
 
-  describe("review — POST result (recordRating, interval-doubling preserved)", () => {
-    it("rating 'good' — 200 { intervalDays: 2, studyCount: 1 } (1×2 doubling)", async () => {
+  describe("review — POST result (recordRating, FSRS scheduling, Story 45-04)", () => {
+    it("rating 'good' — 200 { intervalDays: 0, studyCount: 1 } (FSRS learning step on a New card)", async () => {
       const res = await postBoth(
         "/api/v1/review/result",
         { itemType: "tone-syllable", itemId: "1", rating: "good" },
         `Bearer ${tokenA}`,
       );
       expect(res.nestRes.status).toBe(200);
-      // Normalize the `now + interval` timestamp; intervalDays/studyCount are
-      // the deterministic interval-doubling assertions.
+      // Normalize the `now + interval` timestamp. intervalDays is FSRS scheduled_days, which is 0
+      // while a card is on a learning step (Epic 45 README: intervalDays semantics).
       expect({ ...res.nestRes.body, nextReview: "NEXT" }).toEqual({
         nextReview: "NEXT",
-        intervalDays: 2,
+        intervalDays: 0,
         studyCount: 1,
       });
     });
@@ -268,7 +268,7 @@ describe.skipIf(!db.available)("Nest review regression (integration, DB)", () =>
       expect(res.nestRes.body).toEqual({ count: 0 });
     });
 
-    it("rating 'again' — 200 { intervalDays: 1, studyCount: 2 } (reset to 1d)", async () => {
+    it("rating 'again' — 200 { intervalDays: 0, studyCount: 2 } (FSRS relearning step, not a 1d reset)", async () => {
       const res = await postBoth(
         "/api/v1/review/result",
         { itemType: "tone-syllable", itemId: "1", rating: "again" },
@@ -277,7 +277,7 @@ describe.skipIf(!db.available)("Nest review regression (integration, DB)", () =>
       expect(res.nestRes.status).toBe(200);
       expect({ ...res.nestRes.body, nextReview: "NEXT" }).toEqual({
         nextReview: "NEXT",
-        intervalDays: 1,
+        intervalDays: 0,
         studyCount: 2,
       });
     });
@@ -356,7 +356,7 @@ describe.skipIf(!db.available)("Nest review regression (integration, DB)", () =>
       expect(rate.nestRes.status).toBe(200);
       expect({ ...rate.nestRes.body, nextReview: "NEXT" }).toEqual({
         nextReview: "NEXT",
-        intervalDays: 2,
+        intervalDays: 0,
         studyCount: 1,
       });
 
@@ -373,7 +373,7 @@ describe.skipIf(!db.available)("Nest review regression (integration, DB)", () =>
         skillDimension: "digital_recognition",
         studyCount: 1,
         correctCount: 1,
-        intervalDays: 2,
+        intervalDays: 0,
       });
 
       const legacyRow = await prisma.srsCardState.findFirst({
@@ -409,8 +409,9 @@ describe.skipIf(!db.available)("Nest review regression (integration, DB)", () =>
       expect(audioRow).toMatchObject({
         studyCount: 1,
         correctCount: 1,
-        intervalDays: 2,
-        stabilityDays: 2,
+        intervalDays: 0,
+        // FSRS stability is a float from the scheduler (srs-core), so it is compared with a tolerance.
+        stabilityDays: expect.closeTo(2.3065, 3),
         productionSuccessCount: 1,
         productionSessionCount: 1,
       });

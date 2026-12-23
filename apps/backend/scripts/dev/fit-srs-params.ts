@@ -10,6 +10,12 @@
  * Prerequisites: run with NODE_ENV=production and DATABASE_URL set explicitly in the process
  * environment by the caller. The shared config import may load the root .env.local when NODE_ENV
  * is not production, so the production flag keeps a dev .env.local from selecting the database.
+ *
+ * Ops exception: this is the one script that writes to the configured database without a test-database
+ * guard. That is by design (the scheduled ops run writes UserSrsParams). Ops runs it only, with DATABASE_URL
+ * set explicitly. Do not add a guard here, and do not point anyone else at the shared database with it.
+ * A rehearsal goes through the wrapper on the test branch only (`npm run db:test:run`, see
+ * scripts/database/run-against-test-db.ts).
  */
 import { prisma } from "../client.js";
 import { config } from "../../src/shared/config/index.js";

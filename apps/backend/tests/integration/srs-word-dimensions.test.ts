@@ -5,7 +5,7 @@
  *
  * WRITES ROWS, so it is opt-in: it runs only with `RUN_DB_WRITE_TESTS=1`.
  * Every row uses one synthetic userId and is deleted in `afterAll`, so it never
- * depends on or disturbs seed data. Point `DATABASE_URL` at a disposable
+ * depends on or disturbs seed data. Point `TEST_DATABASE_URL` at a disposable
  * database before enabling it.
  */
 import { describe, it, expect, afterAll } from "vitest";

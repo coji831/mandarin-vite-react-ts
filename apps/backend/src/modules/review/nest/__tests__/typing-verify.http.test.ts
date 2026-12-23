@@ -20,13 +20,15 @@ vi.mock("../../../../shared/utils/logger.js", () => ({
 }));
 
 process.env.REDIS_URL = "";
-process.env.DATABASE_URL = process.env.DATABASE_URL ?? "postgresql://test:test@localhost:5432/test";
+process.env.DATABASE_URL = process.env.DATABASE_URL ?? "postgresql://localhost:5432/test";
 process.env.JWT_SECRET = process.env.JWT_SECRET ?? "test-jwt-secret-for-unit-tests";
 process.env.JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET ?? "test-jwt-refresh-secret";
 
 const { TypingNestController } = await import("../typing-nest.controller.js");
 const { TypingVerifyService } = await import("../../services/TypingVerifyService.js");
 const { RequireAuthGuard } = await import("../../../../nest/guards/require-auth.guard.js");
+const { DenyAdminStudyWriteGuard } =
+  await import("../../../../nest/guards/deny-admin-study-write.guard.js");
 const { AppExceptionFilter } = await import("../../../../nest/exception.filter.js");
 const { JwtService } = await import("../../../../shared/infrastructure/security/JwtService.js");
 
@@ -152,11 +154,11 @@ describe("POST /v1/study/typing/verify (Story 40-3, hermetic)", () => {
     expect(recordRating).not.toHaveBeenCalled();
   });
 
-  it("registers RequireAuthGuard on the route", () => {
+  it("registers RequireAuthGuard then DenyAdminStudyWriteGuard on the route", () => {
     const guards = Reflect.getMetadata(
       "__guards__",
       TypingNestController.prototype.verify,
     ) as unknown[];
-    expect(guards).toEqual([RequireAuthGuard]);
+    expect(guards).toEqual([RequireAuthGuard, DenyAdminStudyWriteGuard]);
   });
 });

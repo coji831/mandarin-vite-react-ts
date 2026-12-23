@@ -11,7 +11,9 @@
  *   - The file must hold a single statement. It is sent over the extended query protocol, so
  *     Postgres rejects multi-statement input and the input cannot end the transaction and go on.
  *     Prisma's raw API cannot select that protocol, so this script uses `pg` directly.
- *   - Rows print as a JSON array on stdout. int8 and numeric values print as strings.
+ *   - Rows print as a JSON array on stdout. int8 and numeric values print as strings. timestamp
+ *     without time zone and date values print as the text Postgres stores, independent of the
+ *     machine timezone.
  *   - Exit code is 0 on success and 1 on any failure (missing argument, unreadable file, SQL error).
  */
 
@@ -22,8 +24,30 @@ import { config } from "../../src/shared/config/index.js";
 
 const DEFAULT_EXIT_CODE = 1;
 
+/**
+ * Postgres OIDs returned as their text form: timestamp without time zone (1114) and date (1082).
+ * The default pg parser reads both as machine-local Dates, so JSON output shifts the value by the
+ * machine's UTC offset. The text form has no zone to shift and prints the value as stored.
+ */
+const TEXT_PASSTHROUGH_OIDS: ReadonlySet<number> = new Set([1114, 1082]);
+
+function identityParser(value: string): string {
+  return value;
+}
+
+/** pg type-parser lookup: text passthrough for the timestamp and date OIDs, pg defaults otherwise. */
+function verifyTypeParser(oid: number, format?: "text" | "binary"): (value: string) => unknown {
+  if (TEXT_PASSTHROUGH_OIDS.has(oid)) {
+    return identityParser;
+  }
+  return pg.types.getTypeParser(oid, format) as (value: string) => unknown;
+}
+
 async function queryReadOnly(sql: string): Promise<unknown[]> {
-  const client = new pg.Client({ connectionString: config.databaseUrl });
+  const client = new pg.Client({
+    connectionString: config.databaseUrl,
+    types: { getTypeParser: verifyTypeParser },
+  });
   await client.connect();
   try {
     await client.query("BEGIN READ ONLY");

@@ -2,8 +2,9 @@
  * @file apps/backend/tests/integration/grammar-api.test.ts
  * @description DB-backed integration tests for the Grammar API module
  * (Story 22.2 — Grammar Backend API). Exercises GrammarRepository +
- * GrammarService against the SEEDED grammar tables (21 patterns / 63
- * examples / 12 relations, all-in-DB from Story 22.1).
+ * GrammarService against the SEEDED grammar tables (153 patterns / 461
+ * examples / 42 relations, measured from content/seed/phase2/grammar-patterns.json,
+ * all-in-DB from Story 22.1).
  *
  * Covers: list filters (phase / hskLevel / search across name, structure,
  * explanation and example english/pinyin) + pagination; detail-by-content_id
@@ -25,6 +26,9 @@ import {
 
 const db = await checkDatabase();
 
+/** The list endpoint caps a page at 100 (pageSize 101 is a 400), so the full list is read page by page. */
+const MAX_PAGE_SIZE = 100;
+
 describe.skipIf(!db.available)("Grammar API (integration, DB)", () => {
   let repository: GrammarRepository;
   let service: GrammarService;
@@ -38,12 +42,26 @@ describe.skipIf(!db.available)("Grammar API (integration, DB)", () => {
     await disconnectDatabase();
   });
 
+  /** Reads every pattern through GrammarService, one capped page at a time, in service order. */
+  async function listAllPatterns() {
+    const first = await service.listPatterns({ page: 1, pageSize: MAX_PAGE_SIZE });
+    const items = [...first.items];
+    for (let page = 2; items.length < first.total; page++) {
+      const next = await service.listPatterns({ page, pageSize: MAX_PAGE_SIZE });
+      if (next.items.length === 0) break;
+      items.push(...next.items);
+    }
+    return { items, total: first.total };
+  }
+
   describe("GrammarRepository.findPatterns", () => {
     it("returns the full library paginated when unfiltered (no 'at least one filter' requirement)", async () => {
-      const { items, total } = await repository.findPatterns({ page: 1, pageSize: 100 });
+      const seeded = await prisma.grammarPattern.count();
+      const { items, total } = await repository.findPatterns({ page: 1, pageSize: MAX_PAGE_SIZE });
 
-      expect(total).toBeGreaterThanOrEqual(21);
-      expect(items.length).toBe(total);
+      expect(seeded).toBeGreaterThan(0);
+      expect(total).toBe(seeded);
+      expect(items.length).toBe(Math.min(MAX_PAGE_SIZE, seeded));
       // Ordered by phase asc then sortOrder asc
       for (let i = 1; i < items.length; i++) {
         const prev = items[i - 1];
@@ -210,7 +228,7 @@ describe.skipIf(!db.available)("Grammar API (integration, DB)", () => {
     });
 
     it("unfiltered list returns every pattern in phase/sortOrder order with the summary shape", async () => {
-      const { items, total } = await service.listPatterns({ page: 1, pageSize: 100 });
+      const { items, total } = await listAllPatterns();
       const rows = await prisma.grammarPattern.findMany({
         orderBy: [{ phase: "asc" }, { sortOrder: "asc" }],
         select: { content_id: true },

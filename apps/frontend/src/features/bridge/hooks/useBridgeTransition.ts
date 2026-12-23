@@ -10,7 +10,7 @@
  */
 import { useCallback, useReducer, useRef } from "react";
 import { useCarryover, type UseCarryoverResult } from "./useCarryover";
-import { confirmBridgeTransition } from "../services";
+import { confirmBridgeTransition, isBridgeNotFastCasual } from "../services";
 import type { BridgeTransition, ConfirmStatus, TransitionStep } from "../types";
 
 export interface TransitionState {
@@ -25,7 +25,8 @@ type TransitionAction =
   | { type: "back" }
   | { type: "submitStart" }
   | { type: "submitSuccess"; transition: BridgeTransition | null; replayed: boolean }
-  | { type: "submitFailure" };
+  | { type: "submitFailure" }
+  | { type: "submitRefused" };
 
 const INITIAL_STATE: TransitionState = {
   step: 1,
@@ -33,6 +34,11 @@ const INITIAL_STATE: TransitionState = {
   transition: null,
   replayed: false,
 };
+
+/** `confirmed` and `refused` end the switch: no further confirm, no back. */
+function isTerminal(status: ConfirmStatus): boolean {
+  return status === "confirmed" || status === "refused";
+}
 
 function clampStep(step: number): TransitionStep {
   if (step <= 1) return 1;
@@ -50,8 +56,9 @@ export function transitionReducer(
       if (state.step === 3 || state.step === 4) return state;
       return { ...state, step: clampStep(state.step + 1) };
     case "back":
-      // Once confirmed, the switch is final: no going back to the cap step.
-      if (state.step === 1 || state.confirmStatus === "confirmed") return state;
+      // Once confirmed, the switch is final; once refused, it is terminal. Neither can return to the
+      // cap step, where a retry would be offered.
+      if (state.step === 1 || isTerminal(state.confirmStatus)) return state;
       return { ...state, step: clampStep(state.step - 1), confirmStatus: "idle" };
     case "submitStart":
       return { ...state, confirmStatus: "submitting" };
@@ -65,6 +72,8 @@ export function transitionReducer(
       };
     case "submitFailure":
       return { ...state, confirmStatus: "pending" };
+    case "submitRefused":
+      return { ...state, confirmStatus: "refused" };
     default:
       return state;
   }
@@ -76,7 +85,10 @@ export interface UseBridgeTransitionResult extends TransitionState {
   handleContinue: () => void;
   /** Return to the previous step (not available after confirm). */
   handleBack: () => void;
-  /** Confirm the switch on step 3, or retry from `pending` with the same key. */
+  /**
+   * Confirm the switch on step 3, or retry from `pending` with the same key. A `refused` switch is
+   * terminal and never sent again.
+   */
   handleConfirm: () => void;
 }
 
@@ -89,7 +101,7 @@ export function useBridgeTransition(): UseBridgeTransitionResult {
   const handleBack = useCallback(() => dispatch({ type: "back" }), []);
 
   const handleConfirm = useCallback(() => {
-    if (state.confirmStatus === "submitting" || state.confirmStatus === "confirmed") return;
+    if (state.confirmStatus === "submitting" || isTerminal(state.confirmStatus)) return;
     if (keyRef.current === null) keyRef.current = crypto.randomUUID();
     dispatch({ type: "submitStart" });
     confirmBridgeTransition(keyRef.current).then(
@@ -99,7 +111,9 @@ export function useBridgeTransition(): UseBridgeTransitionResult {
           transition: response.transition,
           replayed: response.replayed,
         }),
-      () => dispatch({ type: "submitFailure" }),
+      (error: unknown) =>
+        // A 409 refusal is terminal; no response, a timeout or a 5xx stays retryable with the same key.
+        dispatch({ type: isBridgeNotFastCasual(error) ? "submitRefused" : "submitFailure" }),
     );
   }, [state.confirmStatus]);
 

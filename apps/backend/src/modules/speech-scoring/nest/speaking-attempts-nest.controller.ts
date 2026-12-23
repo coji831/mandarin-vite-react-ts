@@ -45,6 +45,7 @@ import { ERROR_MESSAGES } from "@mandarin/shared-constants";
 import type { ToneGateAttemptResponse } from "@mandarin/shared-types";
 import { createLogger } from "../../../shared/utils/logger.js";
 import { OptionalAuthGuard } from "../../../nest/guards/optional-auth.guard.js";
+import { DenyAdminStudyWriteGuard } from "../../../nest/guards/deny-admin-study-write.guard.js";
 import { ToneGateGuestIdentityService } from "../../../shared/infrastructure/security/ToneGateGuestIdentityService.js";
 import { resolveScoringOwner } from "./scoring-owner.js";
 import { SpeakingAttemptsService } from "../services/SpeakingAttemptsService.js";
@@ -84,7 +85,7 @@ export class SpeakingAttemptsNestController {
   /** POST /v1/speaking/attempts — validate and score one speaking take. */
   @Post("attempts")
   @HttpCode(200)
-  @UseGuards(OptionalAuthGuard)
+  @UseGuards(OptionalAuthGuard, DenyAdminStudyWriteGuard)
   @UseInterceptors(
     FileInterceptor("audio", {
       storage: multer.memoryStorage(),

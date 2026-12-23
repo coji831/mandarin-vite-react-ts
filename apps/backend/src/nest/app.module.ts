@@ -47,6 +47,9 @@ import { StudyModule } from "../modules/study/nest/study.module.js";
 import { ActivityModule } from "../modules/activity/nest/activity.module.js";
 import { AiModule } from "../modules/ai/nest/ai.module.js";
 import { TelemetryModule } from "../modules/telemetry/nest/telemetry.module.js";
+import { ReleaseFlagsModule } from "../modules/release-flags/nest/release-flags.module.js";
+import { CurriculumHskAdminModule } from "../modules/curriculum-hsk-admin/nest/curriculum-hsk-admin.module.js";
+import { CarryoverWeightModule } from "../modules/carryover-weight/nest/carryover-weight.module.js";
 import { SharedModule } from "./shared/shared.module.js";
 import { GuardsModule } from "./guards/guards.module.js";
 import { AppExceptionFilter } from "./exception.filter.js";
@@ -159,6 +162,15 @@ import { AppExceptionFilter } from "./exception.filter.js";
     // Telemetry (Epic 47 / Story 47-9): `GET /v1/admin/telemetry/kpis` (AuthGuard + AdminGuard).
     // Path /v1/admin/* shares no prefix with any other module.
     TelemetryModule,
+    // Release flags (Epic 48 / Story 48-4, audit 48-2): `PUT /v1/admin/flags/:flagKey` (AuthGuard +
+    // AdminGuard; appends an AuditLog row in the same transaction). No learner route is gated yet.
+    ReleaseFlagsModule,
+    // Curriculum HSK edit (Epic 48 / Story 48-2): `PUT /v1/admin/curriculum/{words,characters}/:id/hsk-level`
+    // (AuthGuard + AdminGuard; appends an AuditLog row in the same transaction).
+    CurriculumHskAdminModule,
+    // Carryover weight (Epic 48 / Story 48-2): `GET` and `PUT /v1/admin/carryover/weight` (AuthGuard +
+    // AdminGuard; PUT appends an AuditLog row in the same transaction).
+    CarryoverWeightModule,
     SharedModule,
     GuardsModule,
   ],

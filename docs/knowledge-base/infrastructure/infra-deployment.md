@@ -85,7 +85,7 @@ Express backends, Prisma-based apps, services requiring persistent connections
 # .env.local (Never commit this!)
 VITE_API_URL=http://localhost:3001
 GOOGLE_TTS_CREDENTIALS_RAW='{"type":"service_account",...}'
-DATABASE_URL=postgresql://user:pass@pg.neon.tech/mandarin_dev?sslmode=require
+DATABASE_URL=postgresql://pg.neon.tech/mandarin_dev?sslmode=require
 REDIS_URL=rediss://default:password@us1-robust-wasp-12345.upstash.io:6379
 JWT_SECRET=supersecret123
 ```
@@ -149,7 +149,7 @@ const env = loadEnv(); // Fails fast if missing
 ```.env.example
 # Copy to .env.local and fill in real values
 GOOGLE_TTS_CREDENTIALS_RAW='{"type":"service_account",...}'
-DATABASE_URL=postgresql://user:pass@pg.neon.tech/mandarin_dev?sslmode=require
+DATABASE_URL=postgresql://pg.neon.tech/mandarin_dev?sslmode=require
 REDIS_URL=rediss://default:password@us1-robust-wasp-12345.upstash.io:6379
 ```
 
@@ -250,7 +250,7 @@ Railway supports persistent database connections — no special pooling config n
 ```javascript
 // Prisma handles pooling automatically
 // .env.local (Production - use Neon connection string)
-DATABASE_URL = "postgresql://user:password@pg.neon.tech/mandarin_dev?sslmode=require";
+DATABASE_URL = "postgresql://pg.neon.tech/mandarin_dev?sslmode=require";
 ```
 
 **3. Cookie Domain**

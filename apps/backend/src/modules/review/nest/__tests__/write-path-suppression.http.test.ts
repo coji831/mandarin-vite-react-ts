@@ -19,7 +19,7 @@ vi.mock("../../../../shared/utils/logger.js", () => ({
 }));
 
 process.env.REDIS_URL = "";
-process.env.DATABASE_URL = process.env.DATABASE_URL ?? "postgresql://test:test@localhost:5432/test";
+process.env.DATABASE_URL = process.env.DATABASE_URL ?? "postgresql://localhost:5432/test";
 process.env.JWT_SECRET = process.env.JWT_SECRET ?? "test-jwt-secret-for-unit-tests";
 process.env.JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET ?? "test-jwt-refresh-secret";
 
@@ -28,6 +28,7 @@ const { HandwritingNestController } = await import("../handwriting-nest.controll
 const { ReviewService } = await import("../../services/ReviewService.js");
 const { HandwritingRatingService } = await import("../../services/HandwritingRatingService.js");
 const { RequireAuthGuard } = await import("../../../../nest/guards/require-auth.guard.js");
+const { ReleaseFlagEvaluator, ReleaseFlagGuard } = await import("../../../release-flags/index.js");
 const { RequireToneGateGuard } = await import("../../../../nest/guards/require-tone-gate.guard.js");
 const { AppExceptionFilter } = await import("../../../../nest/exception.filter.js");
 const { ToneGatePassRepository } =
@@ -71,8 +72,12 @@ describe("write-path suppression matrix (Story 38-3)", () => {
         { provide: ToneGatePassRepository, useValue: { isToneGatePassed } },
         { provide: ToneGateTokenService, useValue: new ToneGateTokenService(jwtService) },
         { provide: JwtService, useValue: jwtService },
+        // Hermetic: the writing-surface flag is ON; the flag is proved against the database in
+        // tests/integration/release-flag-gated-surfaces.test.ts.
+        { provide: ReleaseFlagEvaluator, useValue: { isEnabled: async () => true } },
         RequireAuthGuard,
         RequireToneGateGuard,
+        ReleaseFlagGuard,
       ],
     }).compile();
 

@@ -11,6 +11,7 @@ import {
 } from "@nestjs/common";
 import type { Request } from "express";
 import { RequireAuthGuard } from "../../../../nest/guards/require-auth.guard.js";
+import { DenyAdminStudyWriteGuard } from "../../../../nest/guards/deny-admin-study-write.guard.js";
 import { NudgePreferenceNestController } from "../nudge-preference-nest.controller.js";
 import type { NudgePreferenceService } from "../../services/NudgePreferenceService.js";
 
@@ -105,10 +106,12 @@ describe("NudgePreferenceNestController (Story 46-1)", () => {
     );
   });
 
-  it("guards both handlers with RequireAuthGuard", () => {
+  it("guards the GET handler with RequireAuthGuard and the PUT handler with RequireAuthGuard then DenyAdminStudyWriteGuard", () => {
     const proto = NudgePreferenceNestController.prototype;
-    for (const handler of [proto.get, proto.put]) {
-      expect(Reflect.getMetadata(GUARDS_METADATA, handler)).toEqual([RequireAuthGuard]);
-    }
+    expect(Reflect.getMetadata(GUARDS_METADATA, proto.get)).toEqual([RequireAuthGuard]);
+    expect(Reflect.getMetadata(GUARDS_METADATA, proto.put)).toEqual([
+      RequireAuthGuard,
+      DenyAdminStudyWriteGuard,
+    ]);
   });
 });

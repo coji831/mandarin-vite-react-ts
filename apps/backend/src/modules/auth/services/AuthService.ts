@@ -10,7 +10,7 @@
  * - Pure business logic for registration, login, token management
  */
 
-import type { User, Session } from "@prisma/client";
+import type { User, Session, UserRole } from "@prisma/client";
 import { createLogger } from "../../../shared/utils/logger.js";
 import type { ActivityService } from "../../activity/index.js";
 import type {
@@ -85,7 +85,7 @@ export class AuthService {
     }
 
     // Generate tokens
-    const tokens = await this.generateTokens(user.id, user.isAdmin);
+    const tokens = await this.generateTokens(user.id, user.role);
 
     return { user: this.sanitizeUser(user), tokens };
   }
@@ -106,7 +106,7 @@ export class AuthService {
       throw new Error("Invalid credentials");
     }
 
-    const tokens = await this.generateTokens(user.id, user.isAdmin);
+    const tokens = await this.generateTokens(user.id, user.role);
     return { user: this.sanitizeUser(user), tokens };
   }
 
@@ -126,12 +126,12 @@ export class AuthService {
       }
 
       // Re-read the user on refresh: a missing or soft-deleted user cannot refresh (same 401 as an
-      // invalid session), and a demoted user loses the admin claim.
+      // invalid session), and a demoted user loses the admin role claim.
       const user = await this.repository.findUserById(payload.userId);
       if (!user || user.deletedAt) {
         throw new Error("Invalid refresh token");
       }
-      const tokens = await this.generateTokens(payload.userId, user.isAdmin === true);
+      const tokens = await this.generateTokens(payload.userId, user.role);
 
       // Delete old session (token rotation)
       await this.repository.deleteSession(session.id);
@@ -154,10 +154,10 @@ export class AuthService {
    * Generate JWT access and refresh tokens
    * @private
    * @param userId - User ID
-   * @param isAdmin - Admin role flag carried in the access token (default false)
+   * @param role - Access role carried in the access token (default LEARNER)
    */
-  private async generateTokens(userId: string, isAdmin: boolean = false): Promise<TokenPair> {
-    const accessToken = this.jwtService.generateAccessToken(userId, isAdmin);
+  private async generateTokens(userId: string, role: UserRole = "LEARNER"): Promise<TokenPair> {
+    const accessToken = this.jwtService.generateAccessToken(userId, role);
     const refreshToken = this.jwtService.generateRefreshToken(userId);
 
     // Store refresh token in database
@@ -178,7 +178,7 @@ export class AuthService {
   async getProfileWithRole(userId: string): Promise<(SanitizedUser & { isAdmin: boolean }) | null> {
     const user = await this.repository.findUserById(userId);
     return user
-      ? { ...this.sanitizeUser(user), isAdmin: user.isAdmin === true && !user.deletedAt }
+      ? { ...this.sanitizeUser(user), isAdmin: user.role === "ADMIN" && !user.deletedAt }
       : null;
   }
 
@@ -191,13 +191,19 @@ export class AuthService {
   }
 
   /**
-   * Remove sensitive fields from user object (business logic). The admin claim travels only in the
-   * access token, so `isAdmin` is stripped from the response body as well.
+   * Project the public user fields (allow-list). Every response body that carries a user goes through
+   * here, so a column added to the User row (the encrypted profile, the role, the password hash) is never
+   * exposed unless it is named explicitly. The admin claim travels only in the access token.
    * @private
    * @param user - User object from database
    */
   private sanitizeUser(user: User): SanitizedUser {
-    const { passwordHash: _pw, deletedAt: _da, isAdmin: _ia, ...sanitized } = user;
-    return sanitized;
+    return {
+      id: user.id,
+      email: user.email,
+      displayName: user.displayName,
+      createdAt: user.createdAt,
+      updatedAt: user.updatedAt,
+    };
   }
 }

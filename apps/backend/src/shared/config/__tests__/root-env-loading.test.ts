@@ -28,6 +28,10 @@ describe("root env loading under Vitest", () => {
 
   it("happens once, in the test setup, when the integration flag is set", async () => {
     vi.stubEnv("LOAD_ROOT_ENV", "true");
+    // The integration guard in tests/setup.ts requires TEST_DATABASE_URL and refuses when it equals
+    // DATABASE_URL. dotenv is mocked here, so both values are stubbed with distinct fake URLs.
+    vi.stubEnv("DATABASE_URL", "postgresql://localhost:5432/unused_dev");
+    vi.stubEnv("TEST_DATABASE_URL", "postgresql://localhost:5432/unused_test");
 
     await import("../../../../tests/setup.js");
     await import("../index.js");

@@ -49,6 +49,7 @@ function makePorts(
     rows: SpokenMasteryRow[];
     revealTaps: number;
     now: Date;
+    flagOn: boolean;
   }> = {},
 ) {
   const ports = {
@@ -60,7 +61,16 @@ function makePorts(
     countRevealTapsSince: vi.fn(async () => overrides.revealTaps ?? 0),
     now: vi.fn(() => overrides.now ?? new Date("2026-12-20T00:00:00Z")),
   };
-  return { ports, service: new PivotStatusService(ports as PivotStatusPorts) };
+  const releaseFlags = {
+    isEnabled: vi.fn(
+      async (_flagKey: string, _actor: { userId: string | null }) => overrides.flagOn ?? true,
+    ),
+  };
+  return {
+    ports,
+    releaseFlags,
+    service: new PivotStatusService(ports as PivotStatusPorts, releaseFlags),
+  };
 }
 
 describe("pivot status — the pivot flag (Epic 40 / Story 40-5 AC1)", () => {
@@ -150,7 +160,9 @@ describe("pivot status — preview acknowledgment gate (Epic 40 / Story 40-6)", 
       countRevealTapsSince: vi.fn(async () => 0),
       now: vi.fn(() => new Date("2026-12-20T00:00:00Z")),
     };
-    const service = new PivotStatusService(ports as PivotStatusPorts);
+    const service = new PivotStatusService(ports as PivotStatusPorts, {
+      isEnabled: async () => true,
+    });
     // The reader's PivotSignal is a thin wrapper over the same `isPivotReached` read.
     const readerSignal = { isPivotReached: (userId: string) => service.isPivotReached(userId) };
 
@@ -296,6 +308,63 @@ describe("toPivotTrack", () => {
   });
 });
 
+describe("pivot status — flag-gated status for a request (Epic 48 / Story 48-4)", () => {
+  const PRE_PIVOT_EMPTY = {
+    pivoted: false,
+    eligible: false,
+    acknowledged: false,
+    track: null,
+    masteredSpoken: 0,
+    threshold: GATE_THRESHOLDS.PIVOT_MASTERED_SPOKEN_MIN,
+    readiness: { dependencyRatio: null, homophoneClusters: 0 },
+  };
+
+  it("flag ON: a signed-in learner gets their own status, evaluated for that user", async () => {
+    const { ports, releaseFlags, service } = makePorts({ rows: masteredRows(7), flagOn: true });
+
+    const status = await service.getStatusForRequest("learner-1");
+
+    expect(releaseFlags.isEnabled).toHaveBeenCalledWith("month4_pivot_enabled", {
+      userId: "learner-1",
+    });
+    expect(ports.findGate).toHaveBeenCalledWith("learner-1");
+    expect(status).toMatchObject({
+      track: "fast_casual",
+      masteredSpoken: 7,
+      threshold: GATE_THRESHOLDS.PIVOT_MASTERED_SPOKEN_MIN,
+    });
+  });
+
+  it("flag OFF: a signed-in learner gets the empty pre-pivot body and no learner row is read", async () => {
+    const { ports, releaseFlags, service } = makePorts({
+      rows: masteredRows(GATE_THRESHOLDS.PIVOT_MASTERED_SPOKEN_MIN),
+      flagOn: false,
+    });
+
+    await expect(service.getStatusForRequest("learner-1")).resolves.toEqual(PRE_PIVOT_EMPTY);
+    expect(releaseFlags.isEnabled).toHaveBeenCalledWith("month4_pivot_enabled", {
+      userId: "learner-1",
+    });
+    expect(ports.findGate).not.toHaveBeenCalled();
+    expect(ports.findSpokenRows).not.toHaveBeenCalled();
+    expect(ports.countRevealTapsSince).not.toHaveBeenCalled();
+  });
+
+  it("guest, flag ON: evaluated with a null userId and answered with the empty guest status", async () => {
+    const { ports, releaseFlags, service } = makePorts({ flagOn: true });
+
+    await expect(service.getStatusForRequest(undefined)).resolves.toEqual(PRE_PIVOT_EMPTY);
+    expect(releaseFlags.isEnabled).toHaveBeenCalledWith("month4_pivot_enabled", { userId: null });
+    expect(ports.findGate).not.toHaveBeenCalled();
+  });
+
+  it("guest, flag OFF: the same empty pre-pivot body a guest gets with the flag on", async () => {
+    const { service } = makePorts({ flagOn: false });
+
+    await expect(service.getStatusForRequest(undefined)).resolves.toEqual(PRE_PIVOT_EMPTY);
+  });
+});
+
 describe("createPivotStatusService (repository wiring)", () => {
   it("maps the PhaseGate track and reads reveal events by the pinyin_reveal_logged type", async () => {
     const pivotRepository = {
@@ -311,6 +380,7 @@ describe("createPivotStatusService (repository wiring)", () => {
     const service = createPivotStatusService({
       pivotRepository: pivotRepository as never,
       activityService: activityService as never,
+      releaseFlags: { isEnabled: async () => true },
       now: () => new Date("2026-12-20T00:00:00Z"),
     });
 
@@ -336,6 +406,7 @@ describe("createPivotStatusService (repository wiring)", () => {
         ),
       } as never,
       activityService: { countRevealTapsSince: vi.fn(async () => 0) } as never,
+      releaseFlags: { isEnabled: async () => true },
     });
 
     const status = await service.getStatus("user-1");
@@ -350,6 +421,7 @@ describe("createPivotStatusService (repository wiring)", () => {
         findAudioSpokenWordEvidence: vi.fn(async () => masteredRows(999)),
       } as never,
       activityService: { countRevealTapsSince: vi.fn(async () => 0) } as never,
+      releaseFlags: { isEnabled: async () => true },
     });
 
     const status = await service.getStatus("user-1");

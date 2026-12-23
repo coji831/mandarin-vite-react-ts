@@ -164,6 +164,14 @@ const OPTIONAL_AUTH_ROUTES: OptionalAuthRouteRow[] = [
   },
   {
     verb: "POST",
+    path: "/v1/exam-prep/mocks/start",
+    handler: "src/modules/exam-prep/nest/exam-prep-nest.controller.ts#start",
+    guestBehaviour:
+      "assembles the mock from the authored item pool and returns it; the handler reads no `req.userId` and writes nothing (Story 48-2: the guard only refuses an ADMIN-role token)",
+    reaches: "ExamMockService.startMock → ExamItemRepository (authored pool, no per-user read)",
+  },
+  {
+    verb: "POST",
     path: "/v1/exam-prep/mocks/submit",
     handler: "src/modules/exam-prep/nest/exam-prep-nest.controller.ts#submit",
     guestBehaviour:
@@ -356,7 +364,7 @@ const OPTIONAL_AUTH_ROUTES: OptionalAuthRouteRow[] = [
     path: "/v1/progression/pivot-status",
     handler: "src/modules/progression/nest/progression-nest.controller.ts#getPivotStatus",
     guestBehaviour:
-      "empty status (`pivoted: false`, `track: null`, `masteredSpoken: 0`, empty readiness) — `PivotStatusService.getStatus` returns before any read",
+      "empty status (`pivoted: false`, `track: null`, `masteredSpoken: 0`, empty readiness) — `PivotStatusService.getStatusForRequest` evaluates the flag for a null userId, then `getStatus` returns before any read",
     reaches:
       "signed-in only: ProgressionRepository.findPhaseGateByUser, ReadersRepository.findAudioSpokenWordEvidence and ActivityService.countRevealTapsSince (all reads, no write)",
   },
@@ -458,7 +466,7 @@ const OPTIONAL_USER_ID_SIGNATURES: OptionalUserIdRow[] = [
     declares: "userId: string | null",
     disposition:
       "guarded-unreachable:src/modules/mnemonics/nest/mnemonics-nest.controller.ts#generateMnemonic",
-    evidence: "@UseGuards(RequireAuthGuard)",
+    evidence: "@UseGuards(RequireAuthGuard, DenyAdminStudyWriteGuard)",
   },
   {
     // Contract mirror of `MnemonicsRepository.findByCharacterAndUser`.
@@ -474,7 +482,7 @@ const OPTIONAL_USER_ID_SIGNATURES: OptionalUserIdRow[] = [
     declares: "userId: string | null",
     disposition:
       "guarded-unreachable:src/modules/mnemonics/nest/mnemonics-nest.controller.ts#generateMnemonic",
-    evidence: "@UseGuards(RequireAuthGuard)",
+    evidence: "@UseGuards(RequireAuthGuard, DenyAdminStudyWriteGuard)",
   },
   {
     // Contract mirror of `MnemonicsService.getMnemonic`.
@@ -666,6 +674,13 @@ const OPTIONAL_USER_ID_SIGNATURES: OptionalUserIdRow[] = [
     evidence: "if (!userId) {",
   },
   {
+    declaresIn: "src/modules/pivot/services/pivotStatus.ts#getStatusForRequest",
+    declares: "userId: string | null",
+    disposition:
+      "guest-safe-no-user-scope:src/modules/pivot/services/pivotStatus.ts#getStatusForRequest",
+    evidence: "userId: userId ?? null,",
+  },
+  {
     declaresIn: "src/modules/study/services/StudyQueueService.ts#isPivotReached",
     declares: "userId: string | null",
     disposition:
@@ -734,6 +749,12 @@ const OPTIONAL_USER_ID_EXCLUSIONS: OptionalUserIdExclusion[] = [
     declares: "userId: string | null",
     reason:
       "`TtsOwner.userId` interface property (Epic 34 / Story 34-7) — internal ledger-attribution record built by `consumeTtsQuota` (resolved owner), not a call-facing parameter and never read into a Prisma query",
+  },
+  {
+    at: "src/modules/release-flags/types/release-flags.ts:53",
+    declares: "userId: string | null",
+    reason:
+      "`ReleaseFlagActor.userId` interface property (Epic 48 / Story 48-4) — the evaluation input record built by `ReleaseFlagGuard` from the verified `req.user`; `null` is a guest. `ReleaseFlagEvaluator.isEnabled` returns OFF for a null actor on an off-policy key before any read; on a follow key (`bridge_enabled`, `month4_pivot_enabled`, decision 2026-12-23) it reads the row and applies `decideGuest`, which is ON only for an enabled row with an empty cohort. The optional identity never selects a row, so it cannot widen a query",
   },
   {
     at: "src/modules/ai/types/ai-call-log.ts:63",

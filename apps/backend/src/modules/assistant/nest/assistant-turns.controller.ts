@@ -33,6 +33,7 @@ import type { Request } from "express";
 import { from, map, type Observable } from "rxjs";
 import { createLogger } from "../../../shared/utils/logger.js";
 import { OptionalAuthGuard } from "../../../nest/guards/optional-auth.guard.js";
+import { DenyAdminStudyWriteGuard } from "../../../nest/guards/deny-admin-study-write.guard.js";
 import { buildAIUsageContext, type AIUsageContext } from "../../ai/index.js";
 import { AssistantTurnService } from "../services/AssistantTurnService.js";
 import { TurnQuotaRefusedError, turnQuotaErrorBody } from "../services/turn-quota.js";
@@ -180,7 +181,7 @@ export class AssistantTurnsController {
    */
   @Post("turns")
   @HttpCode(202)
-  @UseGuards(OptionalAuthGuard)
+  @UseGuards(OptionalAuthGuard, DenyAdminStudyWriteGuard)
   async startTurn(@Body() body: unknown, @Req() req: Request): Promise<StartTurnResponse> {
     const request = parseStartTurnBody(body);
     try {

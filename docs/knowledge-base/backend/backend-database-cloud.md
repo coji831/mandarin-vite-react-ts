@@ -127,10 +127,10 @@ const prisma = new PrismaClient({
 
 ```env
 # Standard connection
-DATABASE_URL=postgresql://user:pass@host:5432/db
+DATABASE_URL=postgresql://host:5432/db
 
 # With connection pool settings
-DATABASE_URL=postgresql://user:pass@host:5432/db?connection_limit=10&pool_timeout=20
+DATABASE_URL=postgresql://host:5432/db?connection_limit=10&pool_timeout=20
 ```
 
 **2. External Connection Pooler (PgBouncer)**
@@ -149,10 +149,10 @@ PostgreSQL (10 actual connections)
 
 ```env
 # Direct connection (limited)
-DATABASE_URL=postgresql://postgres.[ref]:[pwd]@db.[ref].supabase.co:5432/postgres
+DATABASE_URL=postgresql://db.[ref].supabase.co:5432/postgres
 
 # Pooled connection (recommended)
-DATABASE_URL=postgresql://postgres.[ref]:[pwd]@db.[ref].supabase.co:6543/postgres?pgbouncer=true
+DATABASE_URL=postgresql://db.[ref].supabase.co:6543/postgres?pgbouncer=true
 ```
 
 Note the port: `5432` (direct) vs `6543` (pooled via PgBouncer).
@@ -172,7 +172,7 @@ Note the port: `5432` (direct) vs `6543` (pooled via PgBouncer).
 DATABASE_URL=postgresql://localhost:5432/db?connection_limit=5&pool_timeout=10
 
 # Production (high traffic, using PgBouncer)
-DATABASE_URL=postgresql://user:pass@host:6543/db?pgbouncer=true&connection_limit=20
+DATABASE_URL=postgresql://host:6543/db?pgbouncer=true&connection_limit=20
 ```
 
 ### Connection Pool Best Practices
@@ -232,7 +232,7 @@ Serverless functions should ALWAYS use pooled connections:
 
 ```env
 # Vercel/Netlify/AWS Lambda
-DATABASE_URL=postgresql://user:pass@host:6543/db?pgbouncer=true
+DATABASE_URL=postgresql://host:6543/db?pgbouncer=true
 ```
 
 ### Troubleshooting Connection Issues
@@ -288,10 +288,10 @@ Project Settings → Database → Connection String
 
 ```env
 # Direct connection (migration, dev)
-DATABASE_URL=postgresql://postgres.[ref]:[pwd]@db.[ref].supabase.co:5432/postgres
+DATABASE_URL=postgresql://db.[ref].supabase.co:5432/postgres
 
 # Pooled connection (production)
-DATABASE_URL=postgresql://postgres.[ref]:[pwd]@db.[ref].supabase.co:6543/postgres?pgbouncer=true
+DATABASE_URL=postgresql://db.[ref].supabase.co:6543/postgres?pgbouncer=true
 ```
 
 **3. Configure Prisma:**
@@ -325,7 +325,7 @@ DATABASE_URL=postgresql://...6543/postgres?pgbouncer=true
 Database Service → Connect → Postgres Connection URL
 
 ```env
-DATABASE_URL=postgresql://postgres:password@containers-us-west-123.railway.app:1234/railway
+DATABASE_URL=postgresql://containers-us-west-123.railway.app:1234/railway
 ```
 
 **3. Configure Connection Pooling:**
@@ -333,7 +333,7 @@ DATABASE_URL=postgresql://postgres:password@containers-us-west-123.railway.app:1
 Railway doesn't include PgBouncer by default. Add Prisma pooling:
 
 ```env
-DATABASE_URL=postgresql://postgres:password@host:port/db?connection_limit=10&pool_timeout=20
+DATABASE_URL=postgresql://host:port/db?connection_limit=10&pool_timeout=20
 ```
 
 **Railway-Specific Tips:**
@@ -357,10 +357,10 @@ Database → Connect → External Connection String
 
 ```env
 # External (from internet)
-DATABASE_URL=postgresql://user:pass@oregon-postgres.render.com/db
+DATABASE_URL=postgresql://oregon-postgres.render.com/db
 
 # Internal (from Render services)
-DATABASE_URL=postgresql://user:pass@db:5432/db
+DATABASE_URL=postgresql://db:5432/db
 ```
 
 **Render-Specific Tips:**
@@ -388,7 +388,7 @@ DATABASE_URL=postgresql://user:pass@db:5432/db
 ```typescript
 // ❌ Hardcoded
 const prisma = new PrismaClient({
-  datasources: { db: { url: "postgresql://user:pass@host/db" } },
+  datasources: { db: { url: "postgresql://host/db" } },
 });
 
 // ✅ Environment variable
@@ -399,7 +399,7 @@ const prisma = new PrismaClient(); // Reads DATABASE_URL from .env
 
 ```env
 # Require SSL in production
-DATABASE_URL=postgresql://user:pass@host/db?sslmode=require
+DATABASE_URL=postgresql://host/db?sslmode=require
 ```
 
 **4. Rotate Passwords**

@@ -1,0 +1,132 @@
+/**
+ * @file apps/backend/scripts/verify/kpi-volume-harness.ts
+ * @description Epic 47 / Story 47-G2 whole-log KPI volume harness. Seeds 1,000,000 `ActivityEvent`
+ *   rows for 1,000 registered fixture users on the disposable test database, times the whole-log KPI
+ *   report (`KpiReportService.loadReport`) over 30 runs, prints the p95 against the 40 s owner
+ *   threshold, and deletes its own rows afterwards. Verification only: not a production path, and it
+ *   adds no index (the index is epic 32's).
+ *
+ *   The rows sit in the December 2026 ActivityEvent partition (2026-12-01 to 2026-12-14), the only
+ *   partition the harness can write to without a new migration. The harness never writes outside
+ *   the `volume-user-*` fixture users.
+ *
+ *   Run through the test-branch wrapper so DATABASE_URL is TEST_DATABASE_URL, never the dev database:
+ *     cd apps/backend && npm run db:test:run -- scripts/verify/kpi-volume-harness.ts
+ *
+ *   Exit code is 0 when p95 is at or under 40000 ms, 1 when it is over, and 1 on any failure.
+ */
+import { performance } from "node:perf_hooks";
+import { Prisma } from "@prisma/client";
+import { prisma } from "../client.js";
+import { assertRunningOnTestDatabase } from "../database/test-database-target.js";
+import { PivotLearnerStateReader } from "../../src/modules/pivot/services/PivotLearnerStateReader.js";
+import { PivotRepository } from "../../src/modules/pivot/repositories/PivotRepository.js";
+import { TelemetryReadRepository } from "../../src/modules/telemetry/repositories/TelemetryReadRepository.js";
+import { KpiReportService } from "../../src/modules/telemetry/services/KpiReportService.js";
+import { P95_THRESHOLD_MS, summarizeVolumeTimings } from "./kpi-volume-verdict.js";
+
+const VOLUME_ROWS = 1_000_000;
+const BATCH_ROWS = 100_000;
+const FIXTURE_USERS = 1_000;
+const RUNS = 30;
+const USER_PREFIX = "volume-user-";
+const EVENT_TYPES = [
+  "review_rating",
+  "pinyin_reveal_logged",
+  "speaking_session_logged",
+  "quiz_completed",
+];
+
+function fixtureUserIds(): string[] {
+  return Array.from({ length: FIXTURE_USERS }, (_, index) => `${USER_PREFIX}${index}`);
+}
+
+async function ensureFixtureUsers(): Promise<void> {
+  await prisma.user.createMany({
+    data: fixtureUserIds().map((id) => ({
+      id,
+      email: `${id}@volume.test.invalid`,
+      passwordHash: "fixture-not-a-credential",
+    })),
+    skipDuplicates: true,
+  });
+}
+
+async function clearVolumeRows(): Promise<number> {
+  return prisma.activityEvent
+    .deleteMany({ where: { userId: { startsWith: USER_PREFIX } } })
+    .then((r) => r.count);
+}
+
+/** Insert `VOLUME_ROWS` rows in batches with one `generate_series` statement per batch. */
+async function seedVolumeRows(): Promise<{ rows: number; elapsedMs: number }> {
+  const started = performance.now();
+  const typeArray = Prisma.raw(`ARRAY[${EVENT_TYPES.map((t) => `'${t}'`).join(",")}]`);
+  for (let from = 1; from <= VOLUME_ROWS; from += BATCH_ROWS) {
+    const to = Math.min(from + BATCH_ROWS - 1, VOLUME_ROWS);
+    await prisma.$executeRaw(Prisma.sql`
+      INSERT INTO "ActivityEvent" ("id", "type", "userId", "payload", "createdAt")
+      SELECT
+        gen_random_uuid()::text,
+        (${typeArray})[1 + (g % CAST(${EVENT_TYPES.length} AS integer))],
+        CAST(${USER_PREFIX} AS text) || CAST((g % CAST(${FIXTURE_USERS} AS integer)) AS text),
+        '{}'::jsonb,
+        TIMESTAMP '2026-12-01 00:00:00' + ((g % 20160) * INTERVAL '1 minute')
+      FROM generate_series(CAST(${from} AS integer), CAST(${to} AS integer)) AS g
+    `);
+  }
+  const elapsedMs = performance.now() - started;
+  const rows = await prisma.activityEvent.count({ where: { userId: { startsWith: USER_PREFIX } } });
+  return { rows, elapsedMs };
+}
+
+async function timeWholeLogReport(): Promise<number[]> {
+  const service = new KpiReportService(
+    new TelemetryReadRepository(prisma),
+    new PivotLearnerStateReader(new PivotRepository()),
+  );
+  const timings: number[] = [];
+  for (let run = 0; run < RUNS; run += 1) {
+    const started = performance.now();
+    await service.loadReport();
+    timings.push(performance.now() - started);
+  }
+  return timings;
+}
+
+async function main(): Promise<void> {
+  assertRunningOnTestDatabase(process.env);
+
+  await ensureFixtureUsers();
+  const previous = await clearVolumeRows();
+  console.log(`cleared ${previous} rows from an earlier harness run`);
+
+  let cleaned = 0;
+  try {
+    const seeded = await seedVolumeRows();
+    const totalRows = await prisma.activityEvent.count();
+    console.log(
+      `seeded volume rows: ${seeded.rows} (target ${VOLUME_ROWS}) in ${(seeded.elapsedMs / 1000).toFixed(1)} s; whole ActivityEvent log: ${totalRows} rows`,
+    );
+
+    const timings = await timeWholeLogReport();
+    const verdict = summarizeVolumeTimings(timings, P95_THRESHOLD_MS);
+    console.log(`runs: ${verdict.runs}`);
+    console.log(
+      `whole-log KPI report ms: min ${verdict.minMs.toFixed(0)}, median ${verdict.medianMs.toFixed(0)}, p95 ${verdict.p95Ms.toFixed(0)}, max ${verdict.maxMs.toFixed(0)}`,
+    );
+    console.log(`threshold p95 <= ${verdict.thresholdMs} ms: ${verdict.pass ? "PASS" : "FAIL"}`);
+    process.exitCode = verdict.exitCode;
+  } finally {
+    cleaned = await clearVolumeRows();
+    console.log(`cleaned up ${cleaned} volume rows`);
+  }
+}
+
+main()
+  .catch((error: unknown) => {
+    const reason = error instanceof Error ? error.message : String(error);
+    console.error(`Failed to run KPI volume harness: ${reason}`);
+    process.exitCode = 1;
+  })
+  .finally(() => prisma.$disconnect());
