@@ -13,7 +13,7 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 | --- | --- | --- | --- | --- | --- |
 | A1 Frontend Features | 5 | 5 | 18 | 28 | 28 |
 | A2 Frontend Pages | 30 | 0 | 0 | 30 | 32 |
-| A3 Frontend Shared | 0 | 1 | 11 | 12 | 12 |
+| A3 Frontend Shared | 0 | 1 | 12 | 13 | 13 |
 | A4 Backend Modules | 22 | 11 | 0 | 33 | 33 |
 | A5 Backend Shared / Infra | 8 | 0 | 0 | 8 | 8 |
 | A6 Packages | 0 | 0 | 4 | 4 | 4 |
@@ -99,7 +99,7 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 
 <a id="a3"></a>
 
-## A3 — Frontend Shared (12)  ·  score 0/12 documented · 1 partial · 11 undocumented
+## A3 — Frontend Shared (13)  ·  score 0/13 documented · 1 partial · 12 undocumented
 
 | Unit | Code | Doc | Status | Debt | Gate |
 | --- | --- | --- | --- | --- | --- |
@@ -112,6 +112,7 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 | hooks | ✅ | — | **undocumented** | **write doc for hooks** | design-audit |
 | hub-entry | ✅ | — | **undocumented** | **write doc for hub-entry** | design-audit |
 | layouts | ✅ | — | **undocumented** | **write doc for layouts** | design-audit |
+| script | ✅ | — | **undocumented** | **write doc for script** | design-audit |
 | services | ✅ | — | **undocumented** | **write doc for services** | design-audit |
 | store | ✅ | — | **undocumented** | **write doc for store** | design-audit |
 | types | ✅ | — | **undocumented** | **write doc for types** | design-audit |
@@ -301,52 +302,53 @@ Priority: (1) shipped + `undocumented` → (2) `partial` with declared gaps → 
 | 24 | hooks | A3 | — | **write doc for hooks** | — |
 | 25 | hub-entry | A3 | — | **write doc for hub-entry** | — |
 | 26 | layouts | A3 | — | **write doc for layouts** | — |
-| 27 | services | A3 | — | **write doc for services** | — |
-| 28 | store | A3 | — | **write doc for store** | — |
-| 29 | types | A3 | — | **write doc for types** | — |
-| 30 | shared-constants | A6 | — | **write packages/shared-constants/README.md** | — |
-| 31 | shared-types | A6 | — | **write packages/shared-types/README.md** | — |
-| 32 | shared-utils | A6 | — | **write packages/shared-utils/README.md** | — |
-| 33 | srs-core | A6 | — | **write packages/srs-core/README.md** | — |
-| 34 | auth | A1 | apps/frontend/src/features/auth/docs/design.md | — | — |
-| 35 | character-hub | A1 | apps/frontend/src/features/character-hub/docs/design.md | — | — |
-| 36 | foundations | A1 | apps/frontend/src/features/foundations/docs/design.md | — | — |
-| 37 | radicals | A1 | apps/frontend/src/features/radicals/docs/design.md | — | — |
-| 38 | readers | A1 | apps/frontend/src/features/readers/docs/design.md | — | — |
-| 39 | components | A3 | apps/frontend/src/shared/components/README.md | — | — |
-| 40 | activity | A4 | apps/backend/docs/design.md | — | — |
-| 41 | audit | A4 | apps/backend/docs/design.md | — | — |
-| 42 | bridge | A4 | apps/backend/docs/design.md | — | — |
-| 43 | carryover-weight | A4 | apps/backend/docs/design.md | — | — |
-| 44 | curriculum-hsk-admin | A4 | apps/backend/docs/design.md | — | — |
-| 45 | pivot | A4 | apps/backend/docs/design.md | — | — |
-| 46 | release-flags | A4 | apps/backend/docs/design.md | — | — |
-| 47 | retrieval | A4 | apps/backend/docs/design.md | — | — |
-| 48 | speaking-guardrail | A4 | apps/backend/docs/design.md | — | — |
-| 49 | speech-scoring | A4 | apps/backend/docs/design.md | — | — |
-| 50 | telemetry | A4 | apps/backend/docs/design.md | — | — |
-| 51 | characters | A7 | docs/guides/data/seed-pipeline.md | — | — |
-| 52 | pinyin | A7 | docs/guides/data/seed-pipeline.md | — | — |
-| 53 | radicals | A7 | docs/guides/data/seed-pipeline.md | — | — |
-| 54 | references | A7 | docs/guides/data/seed-pipeline.md | — | — |
-| 55 | seed | A7 | docs/guides/data/seed-pipeline.md | — | — |
-| 56 | strokes | A7 | docs/guides/data/seed-pipeline.md | — | — |
-| 57 | tones | A7 | docs/guides/data/seed-pipeline.md | — | — |
-| 58 | words | A7 | docs/guides/data/seed-pipeline.md | — | — |
-| 59 | manifest.json | A7 | docs/guides/data/seed-pipeline.md | — | — |
-| 60 | terraform/ | A8 | terraform/README.md | — | — |
-| 61 | .github/workflows/ | A8 | docs/guides/operations/infrastructure.md | — | — |
-| 62 | scripts/ | A9 | gate tables (quality-gates skills) | — | — |
-| 63 | tools/ | A9 | — | — | — |
-| 64 | conventions/api-client | A10 | docs/guides/conventions/api-client.md | — | — |
-| 65 | conventions/backend | A10 | docs/guides/conventions/backend.md | — | — |
-| 66 | conventions/data-import-scripts | A10 | docs/guides/conventions/data-import-scripts.md | — | — |
-| 67 | conventions/naming-standards | A10 | docs/guides/conventions/naming-standards.md | — | — |
-| 68 | conventions/security | A10 | docs/guides/conventions/security.md | — | — |
-| 69 | conventions/state-management | A10 | docs/guides/conventions/state-management.md | — | — |
-| 70 | dev-flow-visualization.html | A10 | docs/guides/dev-flow-visualization.html | — | — |
-| 71 | /learn | A2 | docs/guides/design/page-archetypes.md | — | — |
-| 72 | /learn/basic | A2 | — | — | — |
+| 27 | script | A3 | — | **write doc for script** | — |
+| 28 | services | A3 | — | **write doc for services** | — |
+| 29 | store | A3 | — | **write doc for store** | — |
+| 30 | types | A3 | — | **write doc for types** | — |
+| 31 | shared-constants | A6 | — | **write packages/shared-constants/README.md** | — |
+| 32 | shared-types | A6 | — | **write packages/shared-types/README.md** | — |
+| 33 | shared-utils | A6 | — | **write packages/shared-utils/README.md** | — |
+| 34 | srs-core | A6 | — | **write packages/srs-core/README.md** | — |
+| 35 | auth | A1 | apps/frontend/src/features/auth/docs/design.md | — | — |
+| 36 | character-hub | A1 | apps/frontend/src/features/character-hub/docs/design.md | — | — |
+| 37 | foundations | A1 | apps/frontend/src/features/foundations/docs/design.md | — | — |
+| 38 | radicals | A1 | apps/frontend/src/features/radicals/docs/design.md | — | — |
+| 39 | readers | A1 | apps/frontend/src/features/readers/docs/design.md | — | — |
+| 40 | components | A3 | apps/frontend/src/shared/components/README.md | — | — |
+| 41 | activity | A4 | apps/backend/docs/design.md | — | — |
+| 42 | audit | A4 | apps/backend/docs/design.md | — | — |
+| 43 | bridge | A4 | apps/backend/docs/design.md | — | — |
+| 44 | carryover-weight | A4 | apps/backend/docs/design.md | — | — |
+| 45 | curriculum-hsk-admin | A4 | apps/backend/docs/design.md | — | — |
+| 46 | pivot | A4 | apps/backend/docs/design.md | — | — |
+| 47 | release-flags | A4 | apps/backend/docs/design.md | — | — |
+| 48 | retrieval | A4 | apps/backend/docs/design.md | — | — |
+| 49 | speaking-guardrail | A4 | apps/backend/docs/design.md | — | — |
+| 50 | speech-scoring | A4 | apps/backend/docs/design.md | — | — |
+| 51 | telemetry | A4 | apps/backend/docs/design.md | — | — |
+| 52 | characters | A7 | docs/guides/data/seed-pipeline.md | — | — |
+| 53 | pinyin | A7 | docs/guides/data/seed-pipeline.md | — | — |
+| 54 | radicals | A7 | docs/guides/data/seed-pipeline.md | — | — |
+| 55 | references | A7 | docs/guides/data/seed-pipeline.md | — | — |
+| 56 | seed | A7 | docs/guides/data/seed-pipeline.md | — | — |
+| 57 | strokes | A7 | docs/guides/data/seed-pipeline.md | — | — |
+| 58 | tones | A7 | docs/guides/data/seed-pipeline.md | — | — |
+| 59 | words | A7 | docs/guides/data/seed-pipeline.md | — | — |
+| 60 | manifest.json | A7 | docs/guides/data/seed-pipeline.md | — | — |
+| 61 | terraform/ | A8 | terraform/README.md | — | — |
+| 62 | .github/workflows/ | A8 | docs/guides/operations/infrastructure.md | — | — |
+| 63 | scripts/ | A9 | gate tables (quality-gates skills) | — | — |
+| 64 | tools/ | A9 | — | — | — |
+| 65 | conventions/api-client | A10 | docs/guides/conventions/api-client.md | — | — |
+| 66 | conventions/backend | A10 | docs/guides/conventions/backend.md | — | — |
+| 67 | conventions/data-import-scripts | A10 | docs/guides/conventions/data-import-scripts.md | — | — |
+| 68 | conventions/naming-standards | A10 | docs/guides/conventions/naming-standards.md | — | — |
+| 69 | conventions/security | A10 | docs/guides/conventions/security.md | — | — |
+| 70 | conventions/state-management | A10 | docs/guides/conventions/state-management.md | — | — |
+| 71 | dev-flow-visualization.html | A10 | docs/guides/dev-flow-visualization.html | — | — |
+| 72 | /learn | A2 | docs/guides/design/page-archetypes.md | — | — |
+| 73 | /learn/basic | A2 | — | — | — |
 
 ## Flags
 
