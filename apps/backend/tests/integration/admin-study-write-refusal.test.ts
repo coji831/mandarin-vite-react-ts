@@ -67,6 +67,7 @@ const STUDY_WRITE_INVENTORY = [
   "POST /v1/mnemonics/:character",
   "PUT /v1/mnemonics/:character",
   "DELETE /v1/mnemonics/:character",
+  "PUT /v1/preferences/script",
   "PUT /v1/progression/foundation-progress/:sectionId",
   "PUT /v1/progression/phase-gate",
   "POST /v1/progression/pivot-preview/acknowledge",

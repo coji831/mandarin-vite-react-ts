@@ -106,6 +106,7 @@ export const ROUTE_PATTERNS = {
   assistantNudgePreference: "/v1/assistant/nudge-preference",
   assistantTurns: "/v1/assistant/turns",
   assistantTurnEvents: (turnId) => `/v1/assistant/turns/${turnId}/events`,
+  preferencesScript: "/v1/preferences/script",
 };
 
 // HSK Levels

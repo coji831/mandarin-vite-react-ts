@@ -58,7 +58,7 @@ None of the items below exists in the tree on 2026-12-23; each is what this epic
 | #    | Story                                                               | Needs      | Status    | Commit |
 | ---- | ------------------------------------------------------------------- | ---------- | --------- | ------ |
 | 49-1 | [Script map and converter](story-49-1-script-map.md)                | —          | completed | —      |
-| 49-2 | [Preference column and API](story-49-2-preference-api.md)           | —          | planned   | —      |
+| 49-2 | [Preference column and API](story-49-2-preference-api.md)           | —          | completed | —      |
 | 49-3 | [Store, hook and settings card](story-49-3-settings-card.md)        | 49-1, 49-2 | planned   | —      |
 | 49-4 | [Reader, practice and review wiring](story-49-4-reader-practice.md) | 49-3       | planned   | —      |
 | 49-5 | [Other character-display surfaces](story-49-5-other-surfaces.md)    | 49-3       | planned   | —      |

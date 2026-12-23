@@ -6,10 +6,10 @@ info:
     Production backend API for Mandarin vocabulary learning and AI-powered
     conversation generation. All endpoints are versioned under /api/v1.
 
-    This reference documents the full NestJS 11 route surface: 84 route paths
-    across the 25 backend modules (activity, ai, assistant, audio, auth, characters,
+    This reference documents the full NestJS 11 route surface: 85 route paths
+    across the 26 backend modules (activity, ai, assistant, audio, auth, characters,
     chengyu, exam-prep, foundations, goal-router, grammar, health, mnemonics,
-    observability, phonetic-clusters, progression, quiz, radicals, readers,
+    observability, phonetic-clusters, preferences, progression, quiz, radicals, readers,
     review, speaking-guardrail, speech-scoring, study, tone-gate, words — pinyin lives under
     foundations).
 
@@ -78,6 +78,8 @@ tags:
     description: Track-specific daily study queue composition
   - name: Exam Prep
     description: HSK mock exams by exam part with deterministic scoring (stateless, no persistence)
+  - name: Preferences
+    description: Registered learner display preferences
 
 components:
   securitySchemes:
@@ -418,6 +420,33 @@ components:
             - true
         data:
           $ref: "#/components/schemas/NudgePreference"
+
+    ScriptPreference:
+      type: object
+      description: The script Chinese text is displayed in. Nothing stored reads as `simplified`.
+      additionalProperties: false
+      required:
+        - script
+      properties:
+        script:
+          type: string
+          enum:
+            - simplified
+            - traditional
+
+    ScriptPreferenceEnvelope:
+      type: object
+      description: Success envelope for `GET` and `PUT /v1/preferences/script`.
+      required:
+        - success
+        - data
+      properties:
+        success:
+          type: boolean
+          enum:
+            - true
+        data:
+          $ref: "#/components/schemas/ScriptPreference"
 
     GenerateContentRequest:
       type: object
@@ -5987,6 +6016,80 @@ paths:
                 $ref: "#/components/schemas/ErrorEnvelope"
         "500":
           description: Failed to save nudge preference (INTERNAL_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+  /v1/preferences/script:
+    get:
+      summary: Read the signed-in learner's display script
+      tags:
+        - Preferences
+      security:
+        - cookieAuth: []
+      description: |
+        Guarded by `RequireAuthGuard`: a guest gets 401. A learner with nothing stored reads as `simplified`.
+      responses:
+        "200":
+          description: The stored script
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScriptPreferenceEnvelope"
+        "401":
+          description: Guest or missing token (AUTH_REQUIRED)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "500":
+          description: Failed to load script preference (LOAD_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+    put:
+      summary: Save the signed-in learner's display script
+      tags:
+        - Preferences
+      security:
+        - cookieAuth: []
+      description: |
+        Guarded by `RequireAuthGuard` and `DenyAdminStudyWriteGuard`: a guest gets 401, an admin gets 403,
+        and neither writes.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ScriptPreference"
+      responses:
+        "200":
+          description: The script as stored
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScriptPreferenceEnvelope"
+        "400":
+          description: Invalid body (VALIDATION_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "401":
+          description: Guest or missing token (AUTH_REQUIRED)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "403":
+          description: Admin token (FORBIDDEN)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "500":
+          description: Failed to save script preference (INTERNAL_ERROR)
           content:
             application/json:
               schema:
