@@ -323,13 +323,13 @@ Supabase warning: "Not IPv4 compatible - Use Session Pooler if on IPv4 network"
 
 ```bash
 # ❌ Direct Connection (IPv6 only, failed)
-postgresql://postgres:pass@db.xxx.supabase.co:5432/postgres
+postgresql://db.xxx.supabase.co:5432/postgres
 
 # ❌ Transaction Pooler (hung on migrations)
-postgresql://postgres.xxx:pass@aws-1-region.pooler.supabase.com:6543/postgres
+postgresql://aws-1-region.pooler.supabase.com:6543/postgres
 
 # ✅ Session Pooler (IPv4 compatible, works with migrations)
-postgresql://postgres.xxx:pass@aws-1-region.pooler.supabase.com:5432/postgres?pgbouncer=true
+postgresql://aws-1-region.pooler.supabase.com:5432/postgres?pgbouncer=true
 ```
 
 **Supabase Dashboard Settings:**
@@ -352,7 +352,7 @@ postgresql://postgres.xxx:pass@aws-1-region.pooler.supabase.com:5432/postgres?pg
 **Problem:** Password contained `#` character which breaks URL parsing
 
 ```
-postgresql://postgres:umIT6uR#wFy3a*a2@...
+postgresql://...
                               ↑ parsed as URL fragment
 ```
 
@@ -363,7 +363,7 @@ postgresql://postgres:umIT6uR#wFy3a*a2@...
 # Encoded password:  umIT6uR%23wFy3a*a2
 #                           ↑↑↑ # → %23
 
-DATABASE_URL="postgresql://postgres:umIT6uR%23wFy3a*a2@aws-1-region.pooler.supabase.com:5432/postgres?pgbouncer=true"
+DATABASE_URL="postgresql://aws-1-region.pooler.supabase.com:5432/postgres?pgbouncer=true"
 ```
 
 **Special Characters to Encode:**
@@ -435,7 +435,7 @@ npx prisma migrate dev
 **Connection String (Production-Ready):**
 
 ```bash
-DATABASE_URL="postgresql://postgres.project:password@aws-1-region.pooler.supabase.com:5432/postgres?pgbouncer=true"
+DATABASE_URL="postgresql://aws-1-region.pooler.supabase.com:5432/postgres?pgbouncer=true"
 ```
 
 **Key Features:**

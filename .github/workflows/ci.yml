@@ -184,7 +184,7 @@ jobs:
       - name: Generate Prisma client (backend)
         run: npm run db:generate --workspace=@mandarin/backend
         env:
-          DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
+          DATABASE_URL: postgresql://localhost:5432/ci
 
       - name: Format (changed files, fail-open to the full sweep)
         # `format:check` costs 13 s warm because it walks every glob, to re-check files a given PR did
@@ -264,7 +264,7 @@ jobs:
       - name: Generate Prisma client (backend)
         run: npm run db:generate --workspace=@mandarin/backend
         env:
-          DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
+          DATABASE_URL: postgresql://localhost:5432/ci
 
       - name: Type-check + build
         run: npm run build
@@ -298,7 +298,7 @@ jobs:
       - name: Generate Prisma client (backend)
         run: npm run db:generate --workspace=@mandarin/backend
         env:
-          DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
+          DATABASE_URL: postgresql://localhost:5432/ci
 
       # Gate 22: the srs-core parity suite, run as its own step so a fixture drift fails the
       # test job on its own name. It builds @mandarin/srs-core first, then runs the shared

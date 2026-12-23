@@ -1,7 +1,7 @@
 ---
 purpose: "Story 47-12 - pivot learner-state read adapter so cleanHanziAdoption and pivotChurnCohort stop reporting insufficient in production (carry-forward a)"
 status: completed
-last-verified: 2026-12-22
+last-verified: 2026-12-23
 type: story
 ---
 
@@ -13,7 +13,7 @@ type: story
 
 **As a** platform owner, **I want** the two pivot tiles to read real learner state, **so that** the pivot churn and clean-hanzi adoption numbers mean something in production.
 
-`KpiReportService` passes an empty list for pivot learners (`apps/backend/src/modules/telemetry/services/KpiReportService.ts:78`, `pivotLearners: []`), so `cleanHanziAdoption` and `pivotChurnCohort` (`apps/backend/src/modules/telemetry/services/kpiReport.ts:129-130`) report insufficient. The pivot module already reads learner state through `PivotRepository` (`apps/backend/src/modules/pivot/repositories/PivotRepository.ts`: `findPhaseGateByUser`, `findAudioSpokenWordEvidence`).
+Before 47-12, `KpiReportService.loadReport` (`apps/backend/src/modules/telemetry/services/KpiReportService.ts`; cited by symbol because the line has moved) passed an empty list for pivot learners (`pivotLearners: []`), so `cleanHanziAdoption` and `pivotChurnCohort` (`apps/backend/src/modules/telemetry/services/kpiReport.ts:129-130`) report insufficient. The pivot module already reads learner state through `PivotRepository` (`apps/backend/src/modules/pivot/repositories/PivotRepository.ts`: `findPhaseGateByUser`, `findAudioSpokenWordEvidence`).
 
 ### Acceptance criteria
 

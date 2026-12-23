@@ -7,4 +7,3 @@
 export { PivotModule } from "./nest/pivot.module.js";
 export { PivotStatusService, createPivotStatusService } from "./services/pivotStatus.js";
 export { PivotLearnerStateReader } from "./services/PivotLearnerStateReader.js";
-export type { PivotLearnerState } from "./services/PivotLearnerStateReader.js";

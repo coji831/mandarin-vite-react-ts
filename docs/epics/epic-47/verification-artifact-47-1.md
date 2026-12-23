@@ -144,7 +144,7 @@ Each item is taken from the named story's own Status section, or from the epic's
 - **Admin caption is a client gate.** `TelemetryReportView` renders the caption from an `isAdmin` prop, which the page
   derives from the auth user's `isAdmin` (from `GET /me`). The API `AdminGuard` enforces the data; the caption only
   hides UI and is not a server-side control.
-- **Telemetry integration test passes 8 of 8 (re-run 2026-12-22).** `tests/integration/telemetry-read-adapters.test.ts`
+- **Telemetry integration test passes 8 of 8 (re-run 2026-12-22; test-branch re-run in story 47-G5 is the evidence of record).** `tests/integration/telemetry-read-adapters.test.ts`
   was re-run in this session through `npx vitest --config vitest.integration.config.ts run` in `apps/backend`. The earlier
   "no disposable test database" blocker was a shell-level check (`DATABASE_URL` and `TEST_DATABASE_URL` are not visible in
   the shell); the project's test runner loads `.env.local` itself. It is not a blocker. Carry-forward (j) closed.
@@ -164,7 +164,7 @@ Each item is taken from the named story's own Status section, or from the epic's
 - **The admin flag is `isAdmin`, not the epic 48 role.** 47-9 adds `User.isAdmin` (migration
   `20261222140000_add_user_is_admin`) and the `AdminGuard`. Epic 48's Minimal RBAC names a `role` field. Epic 48
   must reconcile: derive `role` from `isAdmin`, or replace `isAdmin` with `role` in one migration that backfills
-  it. Epic 48's doc is not changed here.
+  it. Epic 48's doc is not changed here. Reconciled 2026-12-22: `User.role` lands in epic 48 with `ADMIN` mapped to `isAdmin` true (epic 48 `## Decisions`, owner acknowledgement).
 - **Zero-output flag is not activity-aware.** The pure guardrail function has no activity input, so a learner away
   with past speaking history can be flagged (47-6).
 - **Week-2 maturity.** Retention does not exclude learners whose week 2 has not yet closed (section 1).
@@ -176,7 +176,7 @@ Each item is taken from the named story's own Status section, or from the epic's
 
 Results are copied from the story docs' verification tables or measured in this session, as the Source column says.
 
-Correction (2026-12-22, test database): in the read-adapter integration row, the variable is `TEST_DATABASE_URL` (the Neon `test` branch, copied into `DATABASE_URL` by `tests/setup.ts`), not `DATABASE_URL`. The row's dev-branch result is subject to the re-run note in the epic 47 README.
+Correction (2026-12-22, test database): in the read-adapter integration row, the variable is `TEST_DATABASE_URL` (the Neon `test` branch, copied into `DATABASE_URL` by `tests/setup.ts`), not `DATABASE_URL`. The row's result was first recorded on the dev branch database in this session; integration runs never target the dev branch. The re-run on the Neon `test` branch (story 47-G5, 2026-12-22, 8 of 8, 0 skipped) is the evidence of record.
 Nothing here is an estimate. A row reads "not run" where no run was made.
 
 | Gate                                   | Command                                                                                                                                                 | Result                                                                                                                    | Source                                       |
@@ -185,8 +185,8 @@ Nothing here is an estimate. A row reads "not run" where no run was made.
 | Taxonomy assertion alone               | `npx vitest run --root apps/backend src/modules/activity/__tests__/activity-taxonomy-assertion.test.ts`                                                 | 5 of 5 passed                                                                                                             | Measured 2026-12-22                          |
 | Week-2 retention unit tests            | `npx vitest run src/modules/telemetry` (47-1)                                                                                                           | 11 passed, 0 failed                                                                                                       | Story 47-1 record                            |
 | Taxonomy mutation check                | temporary `track_switch_intent` write under telemetry                                                                                                   | fails 2 tests as intended; write removed                                                                                  | Story 47-2 record                            |
-| Read-adapter integration test          | `npx vitest run --config vitest.integration.config.ts tests/integration/telemetry-read-adapters.test.ts` (in `apps/backend`, needs `TEST_DATABASE_URL`) | **PASS 8 of 8** (re-run 2026-12-22 in this session; earlier "URL unset" was a shell-level check, not a blocker)           | Re-run 2026-12-22. Carry-forward (j) closed  |
-| Auth parity integration test           | `npx vitest run --config vitest.integration.config.ts tests/integration/nest/auth-parity.test.ts` (in `apps/backend`)                                   | **PASS 17 of 17** (re-run 2026-12-22 in this session)                                                                     | Re-run 2026-12-22. Carry-forward (p) closed  |
+| Read-adapter integration test          | `npx vitest run --config vitest.integration.config.ts tests/integration/telemetry-read-adapters.test.ts` (in `apps/backend`, needs `TEST_DATABASE_URL`) | **PASS 8 of 8, 0 skipped** (Neon `test` branch, story 47-G5, 2026-12-22; the earlier dev-branch run is superseded)        | Re-run 2026-12-22. Carry-forward (j) closed  |
+| Auth parity integration test           | `npx vitest run --config vitest.integration.config.ts tests/integration/nest/auth-parity.test.ts` (in `apps/backend`)                                   | **PASS 17 of 17, 0 skipped** (Neon `test` branch, story 47-G5, 2026-12-22)                                                | Re-run 2026-12-22. Carry-forward (p) closed  |
 | Storybook suite                        | `npm run test-storybook --workspace=@mandarin/frontend`                                                                                                 | PASS: 64 files, 280 tests                                                                                                 | Measured at close 2026-12-22 (README gate 7) |
 | CR/PS compliance                       | `npx vitest run apps/backend/src/modules/telemetry` (47-8)                                                                                              | 7 files, 89 tests pass                                                                                                    | Story 47-8 record                            |
 | KPI endpoint and guard                 | `npx vitest run` (47-9)                                                                                                                                 | 16 files, 192 tests pass                                                                                                  | Story 47-9 record                            |

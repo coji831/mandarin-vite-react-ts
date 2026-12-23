@@ -463,7 +463,7 @@ fetch("/api/protected", {
 
 ```bash
 # Test connection directly
-psql postgresql://user:password@host:5432/db_name
+psql postgresql://host:5432/db_name
 
 # In Node.js
 const prisma = require("@prisma/client").PrismaClient;
@@ -478,13 +478,13 @@ client.$connect()
 
 ```env
 # Local development
-DATABASE_URL="postgresql://user:password@localhost:5432/mandarin_db"
+DATABASE_URL="postgresql://localhost:5432/mandarin_db"
 
 # Neon (recommended for production)
-DATABASE_URL="postgresql://user:password@pg.neon.tech/mandarin_dev?sslmode=require"
+DATABASE_URL="postgresql://pg.neon.tech/mandarin_dev?sslmode=require"
 
 # Railway
-DATABASE_URL="postgresql://username:password@containers-us-west-xyz.railway.app:5432/railway"
+DATABASE_URL="postgresql://containers-us-west-xyz.railway.app:5432/railway"
 ```
 
 **Run Migrations:**

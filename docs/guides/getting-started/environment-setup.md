@@ -87,7 +87,7 @@ cp .env.example .env.local
 # .env.local
 
 # === DATABASE (Neon) ===
-DATABASE_URL=postgresql://user:password@pg.neon.tech/mandarin_dev?sslmode=require
+DATABASE_URL=postgresql://pg.neon.tech/mandarin_dev?sslmode=require
 
 # === AUTHENTICATION ===
 # Generate with: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
@@ -287,7 +287,7 @@ const API_URL = import.meta.env.VITE_API_URL;
 
 ```env
 # .env.example
-DATABASE_URL=postgresql://postgres:[PASSWORD]@localhost:5432/mandarin_dev
+DATABASE_URL=postgresql://localhost:5432/mandarin_dev
 JWT_SECRET=change-me-to-random-string-min-32-characters
 GOOGLE_API_KEY=your-google-api-key-here
 ```

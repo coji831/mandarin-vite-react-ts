@@ -14,6 +14,7 @@
  *   npm run db:test:run -- scripts/dev/seed-srs-fit-fixtures.ts
  */
 import { prisma } from "../client.js";
+import { assertRunningOnTestDatabase } from "../database/test-database-target.js";
 import { parseActivityEvent } from "../../src/modules/activity/schemas/activity-event.schema.js";
 import {
   MIN_REVIEWS_FOR_FIT,
@@ -75,11 +76,7 @@ function buildSrsFitFixtureRows(userId: string, runTag: string): FixtureRow[] {
 }
 
 async function main(): Promise<void> {
-  if (!process.env.DATABASE_URL) {
-    throw new Error(
-      "Failed to seed SRS fit fixtures: DATABASE_URL is not set in the process environment",
-    );
-  }
+  assertRunningOnTestDatabase(process.env);
 
   const rows = buildSrsFitFixtureRows(SRS_FIT_FIXTURE_USER_ID, "v1");
   if (rows.length < MIN_REVIEWS_FOR_FIT) {

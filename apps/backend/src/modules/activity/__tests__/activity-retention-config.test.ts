@@ -8,7 +8,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import type { MockInstance } from "vitest";
 
 // Hermetic env — `config` is evaluated fresh per test via `vi.resetModules()`.
-process.env.DATABASE_URL = process.env.DATABASE_URL ?? "postgresql://test:test@localhost:5432/test";
+process.env.DATABASE_URL = process.env.DATABASE_URL ?? "postgresql://localhost:5432/test";
 process.env.REDIS_URL = process.env.REDIS_URL || "rediss://default:test@localhost:6379";
 
 const ORIGINAL_TTL = process.env.ACTIVITY_EVENT_TTL_MONTHS;

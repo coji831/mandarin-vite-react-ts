@@ -30,7 +30,7 @@ export interface SpokenMasteryRow {
 }
 
 /** A stored `audio_spoken` evidence row as the repository returns it (nullable counts). */
-export interface SpokenEvidenceRecord {
+interface SpokenEvidenceRecord {
   skillDimension: string | null;
   stabilityDays: number | null;
   productionSuccessCount: number | null;

@@ -1,25 +1,25 @@
 /**
  * @file apps/backend/scripts/database/run-against-test-db.ts
  * @description Run one backend script against the disposable test database only. Loads the root
- *   `.env.local`, resolves `TEST_DATABASE_URL` through the shared guard, then runs the script in a
- *   child process whose `DATABASE_URL` is that value and whose `NODE_ENV` is `production`, so the
- *   shared config does not load a dev `.env.local` over the target. Child output is redacted: no
- *   connection string or datasource host is printed.
+ *   `.env.local`, builds the child environment through the shared guard (`buildTestRunChildEnv`), then
+ *   runs the script in a child process whose `DATABASE_URL` is the test URL and which carries the
+ *   `PINYINPAL_TEST_DB_WRAPPER=1` marker that a writing script checks.
+ *   `NODE_ENV=production` is the fit-srs-params ops prerequisite: the shared config
+ *   (src/shared/config/index.ts) then skips the dev `.env.local` load. It does not protect the target:
+ *   dotenv never overrides a variable already set, so the `DATABASE_URL` set here wins either way.
+ *   Child output is redacted: no connection string or datasource host is printed.
  *
  * Usage (apps/backend):
  *   npm run db:test:run -- scripts/dev/seed-srs-fit-fixtures.ts
  *   npm run db:test:run -- scripts/dev/fit-srs-params.ts
+ *
+ * The fit-srs-params example is for the test branch only (a rehearsal). The scheduled ops run of that script
+ * is not wrapped: it is the one ops exception, run with DATABASE_URL set explicitly.
  */
 import { spawn } from "node:child_process";
 import { loadEnv } from "../utils.js";
-import { resolveTestDatabaseUrl } from "./test-database-target.js";
-
-/** Strip connection strings and datasource hosts from child output before it is printed. */
-function redact(text: string): string {
-  return text
-    .replace(/postgres(?:ql)?:\/\/\S+/gi, "<redacted-url>")
-    .replace(/ at "[^"]*"/g, ' at "<redacted-host>"');
-}
+import { buildTestRunChildEnv } from "./test-database-target.js";
+import { redactChildOutput } from "./redact-child-output.js";
 
 function fail(message: string): never {
   console.error(message);
@@ -35,16 +35,16 @@ if (!scriptArg) {
 
 loadEnv();
 
-let testUrl: string;
+let childEnv: NodeJS.ProcessEnv;
 try {
-  testUrl = resolveTestDatabaseUrl(process.env);
+  childEnv = buildTestRunChildEnv(process.env);
 } catch (err) {
   fail(err instanceof Error ? err.message : String(err));
 }
 
 // `shell: true` is required for `npx` on Windows. The script path comes from the developer's command line.
 const child = spawn("npx", ["tsx", scriptArg, ...process.argv.slice(3)], {
-  env: { ...process.env, DATABASE_URL: testUrl, NODE_ENV: "production" },
+  env: childEnv,
   shell: true,
   stdio: ["ignore", "pipe", "pipe"],
 });
@@ -57,11 +57,11 @@ child.stderr.on("data", (chunk: Buffer) => {
   output += chunk.toString();
 });
 child.on("error", (err) => {
-  fail(`Failed to run against test database: ${redact(err.message)}`);
+  fail(`Failed to run against test database: ${redactChildOutput(err.message)}`);
 });
 child.on("close", (code) => {
   if (output.trim()) {
-    process.stdout.write(redact(output));
+    process.stdout.write(redactChildOutput(output));
   }
   if (code !== 0) {
     process.exitCode = code ?? 1;

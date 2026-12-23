@@ -17,7 +17,7 @@ import { ROUTE_PATTERNS } from "@mandarin/shared-constants";
 // (mirrors goal-router.module.test.ts): an empty REDIS_URL keeps the shared
 // CacheFactory in no-op mode so compiling HealthModule makes no connection.
 process.env.REDIS_URL = "";
-process.env.DATABASE_URL = process.env.DATABASE_URL ?? "postgresql://test:test@localhost:5432/test";
+process.env.DATABASE_URL = process.env.DATABASE_URL ?? "postgresql://localhost:5432/test";
 process.env.JWT_SECRET = process.env.JWT_SECRET ?? "test-jwt-secret-for-unit-tests";
 process.env.JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET ?? "test-jwt-refresh-secret";
 

@@ -55,7 +55,7 @@ Edit `.env.local` with required variables. See **[Environment Setup Guide](../ge
 
 ```env
 # Database (Neon)
-DATABASE_URL="postgresql://user:password@pg.neon.tech/mandarin_dev?sslmode=require"
+DATABASE_URL="postgresql://pg.neon.tech/mandarin_dev?sslmode=require"
 
 # Authentication
 # Generate with: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"

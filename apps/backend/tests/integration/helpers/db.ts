@@ -20,6 +20,7 @@
  */
 
 import { prisma } from "../../../src/shared/infrastructure/database/client.js";
+import { isSameDatabaseTarget } from "../../../scripts/database/test-database-target.js";
 
 export interface DbStatus {
   available: boolean;
@@ -34,6 +35,10 @@ export interface DbStatus {
  * `tests/setup.ts` loads before any integration suite runs. `tests/setup.ts` also copies this value
  * into `DATABASE_URL` before the app config is imported, so the app's shared Prisma client points at
  * the test database for the whole integration run.
+ *
+ * When `DATABASE_URL` is set and names a different database, this throws. That state means the suite was
+ * started without the `vitest.integration.config.ts` binding, so the app's Prisma client would reach a
+ * database other than the test branch. The refusal names the variables only, never their values.
  */
 export function getDatabaseUrl(): string {
   const url = process.env.TEST_DATABASE_URL;
@@ -42,6 +47,14 @@ export function getDatabaseUrl(): string {
       "Failed to load integration database URL: TEST_DATABASE_URL is not set. " +
         "Define TEST_DATABASE_URL in .env.local at the monorepo root (the Neon test branch), " +
         "then run `npm run test:integration` in apps/backend.",
+    );
+  }
+  const bound = process.env.DATABASE_URL;
+  if (bound && !isSameDatabaseTarget(url, bound)) {
+    throw new Error(
+      "Failed to load integration database URL: DATABASE_URL names a different database than TEST_DATABASE_URL. " +
+        "Refusing to run against it; run the suite with `npm run test:integration` in apps/backend, " +
+        "which binds DATABASE_URL to TEST_DATABASE_URL.",
     );
   }
   return url;

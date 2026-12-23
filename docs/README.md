@@ -55,17 +55,17 @@ The per-class status vocabulary lives in
 **Last Updated:** December 15, 2026
 
 <!-- system-map:generated -->
-<!-- generated 2026-12-22 by scripts/generate-system-map.mjs — DO NOT EDIT; run `npm run generate:system-map` -->
+<!-- generated 2026-12-23 by scripts/generate-system-map.mjs — DO NOT EDIT; run `npm run generate:system-map` -->
 
 ## The tree
 
 Generated full tree — every tracked leaf (purpose · status · link), nested layer → small branch. `review` = stale > 6 weeks (machine override); scanned .md leaves must carry YAML front-matter (purpose/status/last-verified) — absence is a hard `check:system-map` failure; HTML leaves use a `<!-- last-verified: -->` marker.
 
 - [Layer 1 · Product / Business — review · 5 leaves](#layer-1)
-- [Layer 2 · Planning — review · 33 leaves](#layer-2)
+- [Layer 2 · Planning — review · 34 leaves](#layer-2)
 - [Layer 3 · Architecture / Decisions — planned · 8 leaves](#layer-3)
 - [Layer 4 · Design System — review · 10 leaves](#layer-4)
-- [Layer 5 · Docs / Guides — review · 133 leaves](#layer-5)
+- [Layer 5 · Docs / Guides — review · 134 leaves](#layer-5)
 - [Layer 6 · Agentic System — active · 35 leaves](#layer-6)
 - [Layer 7 · Working / Evidence — active · 1 leaves](#layer-7)
 
@@ -88,7 +88,17 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 
 </details>
 
-<details id="layer-2"><summary>Layer 2 · Planning — review · 33 leaves</summary>
+<details id="layer-2"><summary>Layer 2 · Planning — review · 34 leaves</summary>
+
+#### Planning
+
+| Purpose | Status | Link |
+| --- | --- | --- |
+| Area index for ratified planning docs — epics 25–49 + the D7 backend shell-swap track | active | [docs/planning/README.md](planning/README.md) |
+| Backlog of enhancement ids moved out of epic acceptance criteria by owner decision so that an epic could close, each with its origin, the decision date and the trigger to pick it up. | active | [docs/planning/enhancements.md](planning/enhancements.md) |
+| Ratified epic plan 25–49 — dual-path product track + retained platform track, with the OI-1…OI-10 decision record | ratified | [docs/planning/epics-25-49.md](planning/epics-25-49.md) |
+| Decision record for open items OI-1 to OI-10 raised during the 25-40 re-slice | ratified | [docs/planning/open-items-oi-1-10.md](planning/open-items-oi-1-10.md) |
+| How the 25-40 plan differs from the earlier slice, and why each change was made | historical | [docs/planning/re-slice-notes.md](planning/re-slice-notes.md) |
 
 #### Epics
 
@@ -119,15 +129,6 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | Telemetry & KPIs — retention, pivot churn, switch adoption and speaking compliance on the activity log. Carries MVP-15. | ratified | [docs/planning/epics/epic-47.md](planning/epics/epic-47.md) |
 | Release readiness — minimal RBAC, end-to-end verification across every CR/PS path, feature flags, gated rollout and rollback. Carries MVP-14, 16, 17 and VER-01..04. | ratified | [docs/planning/epics/epic-48.md](planning/epics/epic-48.md) |
 | Traditional Characters — the pre-existing deferred epic, renumbered from 41. Not scheduled; kept so its scope and its re-derivation condition survive the rescope. | ratified | [docs/planning/epics/epic-49.md](planning/epics/epic-49.md) |
-
-#### Planning
-
-| Purpose | Status | Link |
-| --- | --- | --- |
-| Area index for ratified planning docs — epics 25–49 + the D7 backend shell-swap track | active | [docs/planning/README.md](planning/README.md) |
-| Ratified epic plan 25–49 — dual-path product track + retained platform track, with the OI-1…OI-10 decision record | ratified | [docs/planning/epics-25-49.md](planning/epics-25-49.md) |
-| Decision record for open items OI-1 to OI-10 raised during the 25-40 re-slice | ratified | [docs/planning/open-items-oi-1-10.md](planning/open-items-oi-1-10.md) |
-| How the 25-40 plan differs from the earlier slice, and why each change was made | historical | [docs/planning/re-slice-notes.md](planning/re-slice-notes.md) |
 
 #### Business requirements
 
@@ -184,7 +185,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 
 </details>
 
-<details id="layer-5"><summary>Layer 5 · Docs / Guides — review · 133 leaves</summary>
+<details id="layer-5"><summary>Layer 5 · Docs / Guides — review · 134 leaves</summary>
 
 #### Getting started
 
@@ -392,6 +393,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | Design spec for the radicals browser, trees, and detail views (phase 2/3) | **review** | [apps/frontend/src/features/radicals/docs/design.md](../apps/frontend/src/features/radicals/docs/design.md) |
 | Design spec for graded readers — passage library, sentence-by-sentence reading, per-sentence audio, progress autosave | **review** | [apps/frontend/src/features/readers/docs/design.md](../apps/frontend/src/features/readers/docs/design.md) |
 | Design spec for strategy-pattern SRS review sessions — flip-card practice across content types | active | [apps/frontend/src/features/review/docs/design.md](../apps/frontend/src/features/review/docs/design.md) |
+| Design spec for the telemetry feature: the admin KPI reports page at /admin/telemetry, the KpiReport contract it renders, and its guard, state and export behaviour (Epic 47, Stories 47-9 and 47-10) | active | [apps/frontend/src/features/telemetry/docs/design.md](../apps/frontend/src/features/telemetry/docs/design.md) |
 
 #### Shared docs
 
@@ -477,10 +479,10 @@ Full-system documentation coverage per area. Detail + doc-debt queue live in the
 
 | Area | Documented | Partial | Undocumented | Active | Deep-link |
 | --- | --- | --- | --- | --- | --- |
-| A1 Frontend Features | 4 | 5 | 19 | 28 | [coverage.md](coverage.md#a1) |
+| A1 Frontend Features | 5 | 5 | 18 | 28 | [coverage.md](coverage.md#a1) |
 | A2 Frontend Pages | 30 | 0 | 0 | 30 | [coverage.md](coverage.md#a2) |
 | A3 Frontend Shared | 0 | 1 | 11 | 12 | [coverage.md](coverage.md#a3) |
-| A4 Backend Modules | 22 | 3 | 4 | 29 | [coverage.md](coverage.md#a4) |
+| A4 Backend Modules | 22 | 7 | 0 | 29 | [coverage.md](coverage.md#a4) |
 | A5 Backend Shared / Infra | 8 | 0 | 0 | 8 | [coverage.md](coverage.md#a5) |
 | A6 Packages | 0 | 0 | 4 | 4 | [coverage.md](coverage.md#a6) |
 | A7 Content / Data | 0 | 9 | 0 | 9 | [coverage.md](coverage.md#a7) |
@@ -490,7 +492,6 @@ Full-system documentation coverage per area. Detail + doc-debt queue live in the
 
 ## Flags
 
-- ⚠️ backend/docs/design.md count-truth: declares 23/29 modules (missing: assistant, bridge, exam-prep, pivot, retrieval, telemetry)
 - ⚠️ shared/components/README.md lists 7 of 43 shared components — stale
 - ⚠️ A1 auth: review (2026-07-20 > 6 weeks)
 - ⚠️ A1 character-hub: review (2026-07-22 > 6 weeks)
@@ -507,5 +508,5 @@ Full-system documentation coverage per area. Detail + doc-debt queue live in the
 - ⚠️ A10 conventions/security: review (2026-06-07 > 6 weeks)
 - ⚠️ A10 conventions/state-management: review (2026-06-03 > 6 weeks)
 - ⚠️ A10 dev-flow-visualization.html: review (2026-08-18 > 6 weeks)
-- ⚠️ features/README.md declares a docs/ per-feature convention; 19 feature(s) lack docs/design.md (assistant, audio-first, bridge, chengyu, content-plan, exam-prep, explain, grammar, lexical-hub, library, made-for-you, phonetic-clusters, progress, speaking, speaking-guardrail, telemetry, tone-gate, word-hub, writing-practice)
+- ⚠️ features/README.md declares a docs/ per-feature convention; 18 feature(s) lack docs/design.md (assistant, audio-first, bridge, chengyu, content-plan, exam-prep, explain, grammar, lexical-hub, library, made-for-you, phonetic-clusters, progress, speaking, speaking-guardrail, tone-gate, word-hub, writing-practice)
 <!-- /system-map:generated -->

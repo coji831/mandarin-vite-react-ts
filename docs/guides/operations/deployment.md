@@ -562,7 +562,7 @@ VITE_API_URL=https://mandarin-vite-react-ts-production.up.railway.app
 
 ```env
 # Database (Railway auto-injects when PostgreSQL plugin is attached)
-DATABASE_URL=postgresql://user:pass@provider:5432/mandarin_prod
+DATABASE_URL=postgresql://provider:5432/mandarin_prod
 
 # Authentication
 JWT_SECRET=<production-secret-32-chars>

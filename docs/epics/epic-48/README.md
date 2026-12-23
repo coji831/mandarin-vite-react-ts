@@ -1,5 +1,5 @@
 ---
-purpose: "Epic 48 pack: Release Readiness - minimal RBAC, server-evaluated flags, E2E, gated rollout and rollback, VER-01..04. Planned; BLOCKED by the epic-ready gate until 45 and 47 are completed."
+purpose: "Epic 48 pack: Release Readiness - minimal RBAC, server-evaluated flags, E2E, gated rollout and rollback, VER-01..04. Planned; the epic-ready gate is READY since epics 45 and 47 closed as completed (2026-12-22)."
 status: planned
 last-verified: 2026-12-22
 type: planning
@@ -11,7 +11,7 @@ type: planning
 
 Binding text: [`docs/planning/epics/epic-48.md`](../../planning/epics/epic-48.md) (wins on conflict). Roadmap: [Epic Plan 25-49](../../planning/epics-25-49.md).
 
-Readiness: `npm run epic:ready -- 48` reports BLOCKED on 2026-12-22 (dependencies 45 and 47 are `completed-with-gaps`, and 47 is reopened to `in-progress`). This pack is the plan that closes those gaps. No story of 48 starts until `epic:ready -- 48` is READY.
+Readiness: `npm run epic:ready -- 48` was BLOCKED on 2026-12-22 before the epic 45 and epic 47 closes (both `completed-with-gaps` or `in-progress`). Re-run after the close commits: READY, every dependency `completed` (31 to 47). This pack is the plan that closes the release gate; stories of 48 may start from this point.
 
 ## Goal
 

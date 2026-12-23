@@ -7,7 +7,7 @@
  */
 import { describe, it, expect, afterEach } from "vitest";
 
-process.env.DATABASE_URL = process.env.DATABASE_URL ?? "postgresql://test:test@localhost:5432/test";
+process.env.DATABASE_URL = process.env.DATABASE_URL ?? "postgresql://localhost:5432/test";
 process.env.REDIS_URL = process.env.REDIS_URL || "rediss://default:test@localhost:6379";
 
 const ORIGINAL = process.env.AI_CALL_RETENTION_INTERVAL_MS;

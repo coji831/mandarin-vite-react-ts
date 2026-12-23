@@ -48,14 +48,16 @@ describe("db:test:migrate refusal branches", () => {
   }, 30000);
 
   it("refuses when TEST_DATABASE_URL equals DATABASE_URL, without printing the value", async () => {
-    const sharedUrl = "postgresql://migrate_test:not-a-secret@127.0.0.1:1/shared_db";
+    const sharedUrl = "postgresql://127.0.0.1:1/shared_db";
     const result = await runMigrateScript({
       TEST_DATABASE_URL: sharedUrl,
       DATABASE_URL: sharedUrl,
     });
 
     expect(result.code).toBe(1);
-    expect(result.output).toContain("TEST_DATABASE_URL equals DATABASE_URL");
+    expect(result.output).toContain(
+      "Failed to migrate test database: TEST_DATABASE_URL names the same database as DATABASE_URL",
+    );
     expect(result.output).not.toContain(sharedUrl);
     expect(result.output).not.toContain("not-a-secret");
   }, 30000);

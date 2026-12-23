@@ -1,7 +1,7 @@
 ---
 purpose: Comprehensive PostgreSQL and Prisma setup for local development and production
 status: active
-last-verified: 2026-12-22
+last-verified: 2026-12-23
 type: guide
 audience: backend
 ---
@@ -49,7 +49,7 @@ sudo createdb -U postgres mandarin_dev
 **Configure `.env.local`:**
 
 ```env
-DATABASE_URL="postgresql://postgres:password@localhost:5432/mandarin_dev?schema=public"
+DATABASE_URL="postgresql://localhost:5432/mandarin_dev?schema=public"
 ```
 
 ### Option 2: Prisma Cloud Database (No Installation)
@@ -71,7 +71,7 @@ This creates a free Prisma PostgreSQL database and auto-configures `DATABASE_URL
 4. Add to `.env.local` as `DATABASE_URL` with `sslmode=require`:
 
 ```env
-DATABASE_URL="postgresql://user:password@pg.neon.tech/mandarin_dev?sslmode=require"
+DATABASE_URL="postgresql://pg.neon.tech/mandarin_dev?sslmode=require"
 ```
 
 ---
@@ -306,13 +306,15 @@ Integration tests (`npm run test:integration`, run in `apps/backend`) write to a
 
 1. In the Neon project `pinyin-pal-db`, confirm the `test` branch exists and was cloned from `dev`.
 2. Copy the pooled connection URL of the `test` branch into `TEST_DATABASE_URL` in the root `.env.local`. The placeholder is in `.env.example`.
-3. Leave `DATABASE_URL` on dev. The two values must differ: `tests/setup.ts` refuses to run when they are equal.
+3. Leave `DATABASE_URL` on dev. The two values must name different databases: `tests/setup.ts` and the script guard both compare the parsed targets and refuse when they name one database (see `scripts/database/test-database-target.ts`).
 4. Apply migrations to the test branch: `npm run db:test:migrate` (in `apps/backend`).
 
 ### Commands (in `apps/backend`)
 
-- `npm run db:test:migrate` runs `prisma migrate deploy` against `TEST_DATABASE_URL` only (`scripts/database/migrate-test-db.ts`). It refuses when the variable is unset or equal to `DATABASE_URL`, and it does not print the URL.
-- `npm run test:integration` runs the integration folder against the test branch. Set `RUN_DB_WRITE_TESTS=1` (the template sets it) to run the seven suites that write rows. Without it those suites skip, and the rest still run.
+- `npm run db:test:migrate` runs `prisma migrate deploy` against `TEST_DATABASE_URL` only (`scripts/database/migrate-test-db.ts`). It refuses when the variable is unset or names the same database as `DATABASE_URL` (same Neon endpoint id, pooled or direct, or the same host, port and database name), and it does not print the URL.
+- `npm run db:test:run -- <script>` runs one backend script in a child process whose `DATABASE_URL` is `TEST_DATABASE_URL`. It sets the marker `PINYINPAL_TEST_DB_WRAPPER=1`. The row-writing scripts (`scripts/verify/kpi-volume-harness.ts`, `scripts/dev/seed-srs-fit-fixtures.ts`) refuse unless the marker is set and `DATABASE_URL` names the test database, so a direct `npx tsx` run of either script refuses before any database call.
+- `npm run test:integration` runs the integration folder against the test branch. Set `RUN_DB_WRITE_TESTS=1` (the template sets it) to run the seven suites that write rows. Without it those suites skip, and the rest still run. `tests/integration/helpers/db.ts` refuses when `DATABASE_URL` is set and names a different database than `TEST_DATABASE_URL`, so a run started without the integration config's binding fails before any query.
+- `scripts/dev/fit-srs-params.ts` is the one ops exception: it writes `UserSrsParams` to the configured database and has no test-database guard, by design (the scheduled ops run). Ops runs it only, with `DATABASE_URL` set explicitly in the process environment and `NODE_ENV=production`, as the script header describes. Nobody else runs it against a shared database. To rehearse it, use the wrapper on the test branch only: `npm run db:test:run -- scripts/dev/fit-srs-params.ts`.
 
 ### Reset when the branch drifts
 
@@ -324,7 +326,7 @@ The integration suites write rows, so the `test` branch accumulates data over ti
 
 ### Never point `TEST_DATABASE_URL` at dev
 
-The guard in `tests/setup.ts` refuses only when `TEST_DATABASE_URL` equals `DATABASE_URL`. A URL that points at dev passes the guard if `DATABASE_URL` differs. Check the branch name in the Neon console before you paste the URL.
+`TEST_DATABASE_URL` must be the endpoint of the Neon `test` branch. The guards in `tests/setup.ts` and `scripts/database/test-database-target.ts` compare it with `DATABASE_URL`, not with a branch name: they refuse only when the two URLs name one database (same Neon endpoint id, or the same host, port and database name). They cannot verify the branch name. A URL that points at dev passes the guard if `DATABASE_URL` names something else. Check the branch name in the Neon console before you paste the URL.
 
 ## Environment Variables
 
@@ -332,9 +334,9 @@ The guard in `tests/setup.ts` refuses only when `TEST_DATABASE_URL` equals `DATA
 
 ```env
 # .env.local (project root)
-DATABASE_URL=postgresql://postgres:password@localhost:5432/mandarin_dev?schema=public
+DATABASE_URL=postgresql://localhost:5432/mandarin_dev?schema=public
 # Only for integration tests: the Neon 'test' branch (see Test Database above)
-TEST_DATABASE_URL=postgresql://user:password@ep-test-xxxx.us-east-2.aws.neon.tech/neondb?sslmode=require
+TEST_DATABASE_URL=postgresql://ep-test-xxxx.us-east-2.aws.neon.tech/neondb?sslmode=require
 ```
 
 ### Format
@@ -342,26 +344,26 @@ TEST_DATABASE_URL=postgresql://user:password@ep-test-xxxx.us-east-2.aws.neon.tec
 **Local PostgreSQL:**
 
 ```
-postgresql://user:password@host:port/database?schema=public
+postgresql://host:port/database?schema=public
 ```
 
 **Neon:**
 
 ```
-postgresql://user:password@pg.neon.tech/mandarin_dev?sslmode=require
+postgresql://pg.neon.tech/mandarin_dev?sslmode=require
 ```
 
 **Neon:**
 
 ```
-postgresql://user:password@pg.neon.tech/database?schema=public&sslmode=require
+postgresql://pg.neon.tech/database?schema=public&sslmode=require
 ```
 
 **Connection Pooling (Production):**
 
 ```
 # Neon with connection pooling
-postgresql://user:password@pg.neon.tech/mandarin_dev?sslmode=require&pool=1
+postgresql://pg.neon.tech/mandarin_dev?sslmode=require&pool=1
 ```
 
 ---
@@ -475,7 +477,7 @@ For production, use connection pooling to limit concurrent connections:
 
 ```env
 # Neon with connection pooling
-DATABASE_URL=postgresql://user:pass@pg.neon.tech/db?sslmode=require
+DATABASE_URL=postgresql://pg.neon.tech/db?sslmode=require
 
 # Connection pool settings
 # Neon default: 100 connections (scales automatically)

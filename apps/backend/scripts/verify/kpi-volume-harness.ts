@@ -18,6 +18,7 @@
 import { performance } from "node:perf_hooks";
 import { Prisma } from "@prisma/client";
 import { prisma } from "../client.js";
+import { assertRunningOnTestDatabase } from "../database/test-database-target.js";
 import { PivotLearnerStateReader } from "../../src/modules/pivot/services/PivotLearnerStateReader.js";
 import { PivotRepository } from "../../src/modules/pivot/repositories/PivotRepository.js";
 import { TelemetryReadRepository } from "../../src/modules/telemetry/repositories/TelemetryReadRepository.js";
@@ -98,11 +99,7 @@ async function timeWholeLogReport(): Promise<number[]> {
 }
 
 async function main(): Promise<void> {
-  if (!process.env.DATABASE_URL) {
-    throw new Error(
-      "Failed to run KPI volume harness: DATABASE_URL is not set in the process environment",
-    );
-  }
+  assertRunningOnTestDatabase(process.env);
 
   await ensureFixtureUsers();
   const previous = await clearVolumeRows();

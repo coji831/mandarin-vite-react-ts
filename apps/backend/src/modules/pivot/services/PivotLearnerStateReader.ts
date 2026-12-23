@@ -18,7 +18,7 @@ import {
 export const EVIDENCE_QUERY_CHUNK_SIZE = 5000;
 
 /** One Fast Casual learner's pivot inputs. */
-export interface PivotLearnerState {
+interface PivotLearnerState {
   userId: string;
   track: "fast_casual";
   /** Mastered `audio_spoken` words for this learner. */

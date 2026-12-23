@@ -226,7 +226,7 @@ export const env = schema.parse(process.env);
 
 ```env
 # .env.production (committed)
-DATABASE_URL=postgresql://user:actual-password@prod-host/db
+DATABASE_URL=postgresql://prod-host/db
 JWT_SECRET=actual-secret-key-12345
 ```
 
@@ -236,7 +236,7 @@ JWT_SECRET=actual-secret-key-12345
 
 ```env
 # .env.example
-DATABASE_URL=postgresql://postgres:[PASSWORD]@localhost:5432/app_dev
+DATABASE_URL=postgresql://localhost:5432/app_dev
 JWT_SECRET=change-me-to-random-string-min-32-characters
 GOOGLE_API_KEY=your-google-api-key-here
 ```
@@ -245,7 +245,7 @@ GOOGLE_API_KEY=your-google-api-key-here
 
 ```env
 # .env.example
-DATABASE_URL=postgresql://postgres:password@localhost:5432/app_dev
+DATABASE_URL=postgresql://localhost:5432/app_dev
 JWT_SECRET=secret
 GOOGLE_API_KEY=
 ```
@@ -493,7 +493,7 @@ NODE_ENV=production
 LOG_LEVEL=info
 
 # Managed services
-DATABASE_URL=postgresql://user:pass@prod-host.cloud/db
+DATABASE_URL=postgresql://prod-host.cloud/db
 REDIS_URL=redis://prod-cache.cloud:6379
 
 # Strict security

@@ -23,7 +23,7 @@ import { buildKpiReport } from "./kpiReport.js";
  * The pivot learner-state read (Epic 47 / Story 47-12). `PivotLearnerStateReader` in the pivot
  * barrel satisfies it; telemetry depends on this shape, not on the pivot module.
  */
-export interface PivotLearnerSource {
+interface PivotLearnerSource {
   listFastCasualLearners(): Promise<readonly PivotLearnerRecord[]>;
 }
 
