@@ -618,7 +618,7 @@ describe("syncChengyu (orchestrator — one interactive transaction)", () => {
     // Second run: the example's Chinese changed; the idiom is unchanged.
     const edited = baseFile();
     (edited.idioms[0].examples![0] as any).chinese = "他背水一战。";
-    (edited.idioms[0].examples![0] as any).pinyin = "tā bèi shuǐ yī zhàn";
+    (edited.idioms[0].examples![0] as any).pinyin = "tā bèi shuǐ yí zhàn";
 
     const result = await syncChengyu(db, edited, { log: () => undefined });
     expect(result.examples.updated).toBe(1);
