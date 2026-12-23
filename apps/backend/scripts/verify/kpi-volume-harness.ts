@@ -23,12 +23,12 @@ import { PivotLearnerStateReader } from "../../src/modules/pivot/services/PivotL
 import { PivotRepository } from "../../src/modules/pivot/repositories/PivotRepository.js";
 import { TelemetryReadRepository } from "../../src/modules/telemetry/repositories/TelemetryReadRepository.js";
 import { KpiReportService } from "../../src/modules/telemetry/services/KpiReportService.js";
+import { P95_THRESHOLD_MS, summarizeVolumeTimings } from "./kpi-volume-verdict.js";
 
 const VOLUME_ROWS = 1_000_000;
 const BATCH_ROWS = 100_000;
 const FIXTURE_USERS = 1_000;
 const RUNS = 30;
-const P95_THRESHOLD_MS = 40_000;
 const USER_PREFIX = "volume-user-";
 const EVENT_TYPES = [
   "review_rating",
@@ -36,10 +36,6 @@ const EVENT_TYPES = [
   "speaking_session_logged",
   "quiz_completed",
 ];
-
-function p95Index(runs: number): number {
-  return Math.ceil(0.95 * runs) - 1;
-}
 
 function fixtureUserIds(): string[] {
   return Array.from({ length: FIXTURE_USERS }, (_, index) => `${USER_PREFIX}${index}`);
@@ -114,18 +110,13 @@ async function main(): Promise<void> {
     );
 
     const timings = await timeWholeLogReport();
-    const sorted = [...timings].sort((a, b) => a - b);
-    const p95 = sorted[p95Index(RUNS)];
-    const median = sorted[Math.floor(RUNS / 2)];
-    console.log(`runs: ${RUNS}`);
+    const verdict = summarizeVolumeTimings(timings, P95_THRESHOLD_MS);
+    console.log(`runs: ${verdict.runs}`);
     console.log(
-      `whole-log KPI report ms: min ${sorted[0].toFixed(0)}, median ${median.toFixed(0)}, p95 ${p95.toFixed(0)}, max ${sorted[RUNS - 1].toFixed(0)}`,
+      `whole-log KPI report ms: min ${verdict.minMs.toFixed(0)}, median ${verdict.medianMs.toFixed(0)}, p95 ${verdict.p95Ms.toFixed(0)}, max ${verdict.maxMs.toFixed(0)}`,
     );
-    const verdict = p95 <= P95_THRESHOLD_MS ? "PASS" : "FAIL";
-    console.log(`threshold p95 <= ${P95_THRESHOLD_MS} ms: ${verdict}`);
-    if (verdict === "FAIL") {
-      process.exitCode = 1;
-    }
+    console.log(`threshold p95 <= ${verdict.thresholdMs} ms: ${verdict.pass ? "PASS" : "FAIL"}`);
+    process.exitCode = verdict.exitCode;
   } finally {
     cleaned = await clearVolumeRows();
     console.log(`cleaned up ${cleaned} volume rows`);

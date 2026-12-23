@@ -34,6 +34,7 @@
     "db:migrate:deploy": "prisma migrate deploy",
     "db:test:migrate": "npx tsx scripts/database/migrate-test-db.ts",
     "db:test:run": "npx tsx scripts/database/run-against-test-db.ts",
+    "verify:kpi-volume": "npm run db:test:run -- scripts/verify/kpi-volume-harness.ts",
     "db:push": "prisma db push",
     "db:seed": "prisma db seed",
     "script:cleanup-deprecated": "npx tsx scripts/archive/cleanup-deprecated.ts",

@@ -53,6 +53,7 @@ import { ERROR_MESSAGES } from "@mandarin/shared-constants";
 import { createLogger } from "../../../shared/utils/logger.js";
 import { OptionalAuthGuard } from "../../../nest/guards/optional-auth.guard.js";
 import { DenyAdminStudyWriteGuard } from "../../../nest/guards/deny-admin-study-write.guard.js";
+import { ReleaseFlagGuard, RequireReleaseFlag } from "../../release-flags/index.js";
 import { BridgeCarryoverService } from "../services/BridgeCarryoverService.js";
 import type { CarryoverSummary } from "../services/carryoverCalculator.js";
 import { BridgeQueueService, type BridgeQueueView } from "../services/BridgeQueueService.js";
@@ -76,7 +77,16 @@ const MAX_IDEMPOTENCY_KEY_LENGTH = 128;
 /** Canonical UUID shape (the `BridgeQueueItem.bridge_item_id` default). Anything else is rejected. */
 const BRIDGE_ITEM_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/**
+ * Epic 48 / Story 48-4: every bridge route is gated by `bridge_enabled`. The class-level chain runs
+ * `OptionalAuthGuard` first, so `req.user` is set before `ReleaseFlagGuard` evaluates the flag. The
+ * flag is `follow` for guests (see `RELEASE_FLAG_GUEST_POLICY`): a guest gets the row value. The
+ * per-route `OptionalAuthGuard` below is kept so the handler inventory in
+ * `optional-auth-coverage.test.ts` stays exact; running it twice is idempotent.
+ */
 @Controller("v1/bridge")
+@UseGuards(OptionalAuthGuard, ReleaseFlagGuard)
+@RequireReleaseFlag("bridge_enabled")
 export class BridgeNestController {
   constructor(
     @Inject(BridgeConfirmService) private readonly confirmService: BridgeConfirmService,

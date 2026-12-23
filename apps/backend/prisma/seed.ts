@@ -222,6 +222,20 @@ interface ChengyuRelationRow {
 
 // ── Main ─────────────────────────────────────────────────────────────────────
 
+/**
+ * Release flags that gate a live surface today (Epic 48 / Story 48-4). The seed writes an ON row
+ * for each, so the default-off rule does not switch the surface off. Keys for surfaces that are not
+ * gated yet are not listed here: a seeded row with no gate changes nothing.
+ * Launch precondition (epic 48 README): production rows for these keys are set ON by the owner
+ * before the deploy; the seed is not the production path.
+ */
+const LIVE_RELEASE_FLAG_KEYS = [
+  "writing_surface_enabled",
+  "guardrail_nudges_enabled",
+  "bridge_enabled",
+  "month4_pivot_enabled",
+] as const;
+
 async function main() {
   console.log("🌱 Starting database seed (Phase 3 — bulk-insert pipeline)...");
   console.log(`   Phase 2 directory: ${PHASE2_DIR}`);
@@ -531,6 +545,22 @@ async function main() {
   } else {
     console.log("  ⏭️  Skipping test users (production)\n");
   }
+
+  // ──────────────────────────────────────────────────────────────────────────
+  // 26b. Release flags (Epic 48 / Story 48-4). Explicit ON rows for the live surfaces, so the
+  //      default-off rule (no row = OFF) does not switch live behaviour off. Create-only: an
+  //      existing row keeps the state an owner set, so a reseed never overrides a toggle.
+  // ──────────────────────────────────────────────────────────────────────────
+  for (const flagKey of LIVE_RELEASE_FLAG_KEYS) {
+    await prisma.featureFlag.upsert({
+      where: { flagKey },
+      update: {},
+      create: { flagKey, isEnabled: true, rolloutCohort: [] },
+    });
+  }
+  console.log(
+    `🚩 Step 26b: Release flags seeded ON for ${LIVE_RELEASE_FLAG_KEYS.length} live surfaces\n`,
+  );
 
   // ──────────────────────────────────────────────────────────────────────────
   // 22. Grammar (Epic 22 — Story 22.1) — Steps 27–29 via the hash-gated delta

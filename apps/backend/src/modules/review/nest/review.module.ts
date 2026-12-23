@@ -25,10 +25,11 @@ import { UserSrsParamsRepository } from "../repositories/UserSrsParamsRepository
 import { ReviewService } from "../services/ReviewService.js";
 import { GuardsModule } from "../../../nest/guards/guards.module.js";
 import { ActivityModule } from "../../activity/nest/activity.module.js";
+import { ReleaseFlagsModule } from "../../release-flags/index.js";
 import { ActivityService } from "../../activity/index.js";
 
 @Module({
-  imports: [GuardsModule, ActivityModule],
+  imports: [GuardsModule, ActivityModule, ReleaseFlagsModule],
   controllers: [ReviewNestController, HandwritingNestController, TypingNestController],
   providers: [
     { provide: ReviewRepository, useFactory: () => new ReviewRepository() },

@@ -99,6 +99,20 @@ const NON_STUDY_WRITE_EXCLUSIONS: Record<string, string> = {
     "content: shared passage audio read-through (cache-first), not study state",
 };
 
+/**
+ * The exclusion keys, pinned a second time by set equality (Epic 48 / Story 48-2 decision
+ * 2026-12-23). A new exclusion must be added here as well as above, so it is a reviewed change.
+ */
+const PINNED_NON_STUDY_WRITE_EXCLUSIONS = [
+  "POST /v1/auth/register",
+  "POST /v1/auth/login",
+  "POST /v1/auth/refresh",
+  "POST /v1/auth/logout",
+  "POST /v1/client-errors",
+  "POST /v1/tts",
+  "POST /v1/readers/passages/:id/audio",
+];
+
 const ADMIN_PATH_PREFIX = "/v1/admin";
 const DENY_MESSAGE = DENY_ADMIN_STUDY_WRITE_ERROR.message;
 
@@ -222,6 +236,12 @@ describe("admin tokens cannot mutate personal study state against the test datab
     for (const [key, reason] of Object.entries(NON_STUDY_WRITE_EXCLUSIONS)) {
       expect(reason.length, `exclusion ${key} needs a reason`).toBeGreaterThan(0);
     }
+  });
+
+  it("pins the exclusion list by set equality, so a new exclusion is a reviewed change", () => {
+    expect(Object.keys(NON_STUDY_WRITE_EXCLUSIONS).sort()).toEqual(
+      [...PINNED_NON_STUDY_WRITE_EXCLUSIONS].sort(),
+    );
   });
 
   it("guards every study write route with DenyAdminStudyWriteGuard", () => {

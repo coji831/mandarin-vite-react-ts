@@ -9,6 +9,9 @@
  *     refuses an anonymous request with 401;
  *   - a refused admin request writes no `AuditLog` row.
  *
+ *   Gemini is stubbed at the provider (`tests/support/gemini-client-stub.ts`); the last cases assert
+ *   that zero calls reached it.
+ *
  *   The admin write route `PUT /v1/admin/flags/:flagKey` and its AuditLog row are proved in
  *   `admin-flag-toggle-audit.test.ts`. Curriculum edit and carryover-weight change have no route yet
  *   (see the story's Status section).
@@ -23,12 +26,14 @@ import request from "supertest";
 import { RequestMethod } from "@nestjs/common";
 import type { INestApplication } from "@nestjs/common";
 import { GUARDS_METADATA, METHOD_METADATA, PATH_METADATA } from "@nestjs/common/constants";
-import { DiscoveryService, MetadataScanner, ModulesContainer, NestFactory } from "@nestjs/core";
+import { Test } from "@nestjs/testing";
+import { DiscoveryService, MetadataScanner, ModulesContainer } from "@nestjs/core";
 import { prisma } from "../../src/shared/infrastructure/database/client.js";
 import { AdminGuard, ADMIN_FORBIDDEN_ERROR } from "../../src/nest/guards/admin.guard.js";
 import { buildAuditRecord } from "../../src/modules/audit/index.js";
 import { JwtService } from "../../src/shared/infrastructure/security/JwtService.js";
 import { checkDatabase, disconnectDatabase } from "./helpers/db.js";
+import { createGeminiClientStub } from "../support/gemini-client-stub.js";
 
 const db = await checkDatabase();
 if (!db.available) {
@@ -157,7 +162,16 @@ function sendRoute(
 
 // ── Boot the real shell against the test database ─────────────────────────
 
-const app: INestApplication = await NestFactory.create(AppModule, { logger: false });
+// Gemini is stubbed (Epic 48 / Story 48-2): no boot-time external probe, and the GeminiClient
+// provider is overridden so a call that reaches it is counted and refused.
+process.env.HEALTH_PROBE_EXTERNAL = "false";
+const { GeminiClient } = await import("../../src/shared/infrastructure/external/GeminiClient.js");
+const geminiStub = createGeminiClientStub();
+const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
+  .overrideProvider(GeminiClient)
+  .useValue(geminiStub)
+  .compile();
+const app: INestApplication = moduleRef.createNestApplication({ logger: false });
 configureNestShellApp(app);
 await app.init();
 
@@ -247,7 +261,8 @@ describe("admin routes and AuditLog against the test database (Epic 48 / Story 4
   });
 
   it("enumerates the admin routes the app serves, matching the reviewed inventory", () => {
-    expect(adminRoutes.map(adminRouteLabel)).toEqual(ADMIN_ROUTE_INVENTORY);
+    // Set equality: route registration order follows module import order, which is not semantic.
+    expect([...adminRoutes.map(adminRouteLabel)].sort()).toEqual([...ADMIN_ROUTE_INVENTORY].sort());
   });
 
   it("is deny-by-default: every admin route carries AdminGuard", () => {
@@ -280,5 +295,13 @@ describe("admin routes and AuditLog against the test database (Epic 48 / Story 4
     }
     expect(await prisma.auditLog.count()).toBe(totalBefore);
     expect(await prisma.auditLog.count({ where: { actorUserId: learnerUserId } })).toBe(0);
+  });
+
+  it("resolves the GeminiClient provider to the stub, so the zero-call count below is meaningful", () => {
+    expect(app.get(GeminiClient, { strict: false })).toBe(geminiStub);
+  });
+
+  it("sends zero calls to the Gemini endpoint across boot and every matrix request", () => {
+    expect(geminiStub.callCount()).toBe(0);
   });
 });

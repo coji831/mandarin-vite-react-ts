@@ -5,7 +5,8 @@
  *   in a Nest app with `GuardsModule` and `ReleaseFlagsModule`), and the real Prisma client:
  *   - the `FeatureFlag` table exists with the columns the release store needs;
  *   - a flag with no row evaluates to OFF, for a signed-in learner;
- *   - a guest is OFF, even when the flag is on for every learner;
+ *   - a guest is OFF on an off-policy key, even when the flag is on for every learner; on the
+ *     follow key `bridge_enabled` a guest reads the row value (ON for everyone, OFF when disabled);
  *   - a signed-in learner in the rollout is ON (positive control for the cases above);
  *   - a flag that is OFF refuses a signed-in learner, even when the request carries client-supplied
  *     "on" values (header, query, body, cookie);
@@ -45,6 +46,13 @@ if (!db.available) {
 const FLAG: ReleaseFlagKey = "bridge_enabled";
 const PROBE_PATH = "/v1/release-flag-probe/bridge";
 
+/**
+ * A guest-OFF key for the guest-refusal case. `bridge_enabled` is guest policy `follow` (decision
+ * 2026-12-23), so a guest reads its row value there; the refusal case needs an `off` key.
+ */
+const GUEST_OFF_FLAG: ReleaseFlagKey = "writing_surface_enabled";
+const GUEST_OFF_PATH = "/v1/release-flag-probe/writing";
+
 /** Probe route gated by the release flag, with the auth guard that sets `req.user` for signed-in users. */
 @Controller()
 class BridgeProbeController {
@@ -54,6 +62,14 @@ class BridgeProbeController {
   @RequireReleaseFlag(FLAG)
   open(): { surface: "bridge" } {
     return { surface: "bridge" };
+  }
+
+  @Post(GUEST_OFF_PATH)
+  @HttpCode(200)
+  @UseGuards(OptionalAuthGuard, ReleaseFlagGuard)
+  @RequireReleaseFlag(GUEST_OFF_FLAG)
+  writing(): { surface: "writing" } {
+    return { surface: "writing" };
   }
 }
 
@@ -68,6 +84,7 @@ interface PriorFlagState {
 }
 
 let priorState: PriorFlagState | null = null;
+let priorGuestOffState: PriorFlagState | null = null;
 let app: INestApplication;
 let learnerToken: string;
 
@@ -79,6 +96,14 @@ async function setFlag(isEnabled: boolean, rolloutCohort: string[] = []): Promis
   });
 }
 
+async function setGuestOffFlag(isEnabled: boolean, rolloutCohort: string[] = []): Promise<void> {
+  await prisma.featureFlag.upsert({
+    where: { flagKey: GUEST_OFF_FLAG },
+    create: { flagKey: GUEST_OFF_FLAG, isEnabled, rolloutCohort },
+    update: { isEnabled, rolloutCohort },
+  });
+}
+
 async function removeFlag(): Promise<void> {
   await prisma.featureFlag.deleteMany({ where: { flagKey: FLAG } });
 }
@@ -86,8 +111,9 @@ async function removeFlag(): Promise<void> {
 function postProbe(
   token: string | undefined,
   extra: (call: request.Test) => request.Test = (call) => call,
+  path: string = PROBE_PATH,
 ): request.Test {
-  const call = request(app.getHttpServer()).post(PROBE_PATH);
+  const call = request(app.getHttpServer()).post(path);
   if (token !== undefined) {
     call.set("Authorization", `Bearer ${token}`);
   }
@@ -97,6 +123,9 @@ function postProbe(
 describe("release feature flags against the test database (Epic 48 / Story 48-4, DB)", () => {
   beforeAll(async () => {
     priorState = await prisma.featureFlag.findUnique({ where: { flagKey: FLAG } });
+    priorGuestOffState = await prisma.featureFlag.findUnique({
+      where: { flagKey: GUEST_OFF_FLAG },
+    });
     await removeFlag();
 
     const moduleRef = await Test.createTestingModule({
@@ -116,6 +145,11 @@ describe("release feature flags against the test database (Epic 48 / Story 48-4,
     await removeFlag();
     if (priorState) {
       await setFlag(priorState.isEnabled, priorState.rolloutCohort);
+    }
+    if (priorGuestOffState) {
+      await setGuestOffFlag(priorGuestOffState.isEnabled, priorGuestOffState.rolloutCohort);
+    } else {
+      await prisma.featureFlag.deleteMany({ where: { flagKey: GUEST_OFF_FLAG } });
     }
     await disconnectDatabase();
   });
@@ -137,8 +171,22 @@ describe("release feature flags against the test database (Epic 48 / Story 48-4,
     expect((await postProbe(learnerToken)).status).toBe(404);
   });
 
-  it("evaluates a guest to OFF even when the flag is on for every learner", async () => {
+  it("evaluates a guest to OFF on an off-policy key even when the flag is on for every learner", async () => {
+    await setGuestOffFlag(true, []);
+    expect(await app.get(ReleaseFlagEvaluator).isEnabled(GUEST_OFF_FLAG, { userId: null })).toBe(
+      false,
+    );
+    expect((await postProbe(undefined, undefined, GUEST_OFF_PATH)).status).toBe(404);
+  });
+
+  it("evaluates a guest on the follow key (bridge) to the row value: ON when enabled for every learner", async () => {
     await setFlag(true, []);
+    expect(await app.get(ReleaseFlagEvaluator).isEnabled(FLAG, { userId: null })).toBe(true);
+    expect((await postProbe(undefined)).status).toBe(200);
+  });
+
+  it("evaluates a guest on the follow key (bridge) to OFF when the row is OFF", async () => {
+    await setFlag(false, []);
     expect(await app.get(ReleaseFlagEvaluator).isEnabled(FLAG, { userId: null })).toBe(false);
     expect((await postProbe(undefined)).status).toBe(404);
   });

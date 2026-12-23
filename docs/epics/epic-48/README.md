@@ -59,8 +59,8 @@ The types, routes and events this epic owns. Items marked planned are not in the
 | 48-2  | Route-matrix test, deny-by-default, `AuditLog`           | in-progress | -      |
 | 48-3  | `User.encrypted_pii_profile` and staging PII assertion   | planned     | -      |
 | 48-4  | `FeatureFlag` model and router evaluation                | planned     | -      |
-| 48-5  | ADR-06 tests (flag placement, non-blocking telemetry)    | planned     | -      |
-| 48-6  | Pivot adapter and KPI gate runner (needs 47-12, 47-G2)   | planned     | -      |
+| 48-5  | ADR-06 tests (flag placement, non-blocking telemetry)    | completed   | -      |
+| 48-6  | Pivot adapter and KPI gate runner (needs 47-12, 47-G2)   | in-progress | -      |
 | 48-7  | End-to-end suite (AC1)                                   | planned     | -      |
 | 48-8  | Rollout and rollback rehearsal (staging is owner-run)    | planned     | -      |
 | 48-9  | VER-02: 16 simulated weeks                               | planned     | -      |
@@ -114,6 +114,8 @@ Not run. This is a plan pack; the table is filled by `epic-close` at close.
   - **Epic 41 stays `completed`.** AC9 and AC10 evidence is present in code: `apps/backend/src/modules/bridge/services/__tests__/verification-41-9.test.ts` (describe "AC9: persistence row counts and replay"). The not-closed lines in the 47 pack are corrected; 47-G3 re-runs the evidence against real rows.
   - **Volume gate, recommended default taken:** p95 at or under 1 s at 10^6 rows (47-G2). The index stays with epic 32.
   - **Epic 41 is not reopened.** The roadmap 41 row now reads completed.
+- **Story 48-6 AC2 narrowed, 2026-12-23 (owner instruction, epic 48 build run).** The stop signal is the 47 `KpiReport` retention and churn sections (`week2Retention` and `pivotChurnCohort`), not failed CR or PS rows. The runner holds the step while the report is loading and on a failed retention or churn signal. Failed CR and PS rows are excluded: `buildKpiReport` emits `complianceRows`, but the 47 report builds them from empty fixture inputs, so they carry no real signal yet. Full text and status: [`story-48-6-pivot-adapter-kpi-gate.md`](story-48-6-pivot-adapter-kpi-gate.md). The per-step hold logic is not implemented in 48-6, so this criterion stays unticked.
+- **Story 48-6 status, 2026-12-23.** 47-12 and 47-G2 are both completed in their records. The volume gate runner is `npm run verify:kpi-volume` in `apps/backend` (test branch only, p95 at or under 40 s).
 - **Recorded recommendation, binding text NOT edited (decision reversal).** The owner direction is that 48 builds `FeatureFlag` as the release store and epic 34 stays unchanged. The binding text says the server-side flag store is Epic 34's and that 48 never builds a second store (`docs/planning/epics/epic-48.md`, flags bullet and clause 4). Recorded here as the recommendation: 48 owns the release keys, the cohort or override and the API/router evaluation (48-4), with the store question returned to the owner. The binding line is left unchanged until the owner acknowledges the reversal in chat.
 - **Other recommended defaults taken (owner to confirm):** VER-01 is an owner-run UAT with tutor sign-off as the precondition for the 10% step; item E of epic 47 (repo-wide `states[]` and 401 wording) is flagged only, not changed in 48; no branch-history rewrite; the scheduled production fitting run is owner ops and outside this plan.
 - **Premise corrections applied to the binding text in the plan commit** (acknowledged above): the runbook anchor moves from `deployment.md` `:425` to `:482` (heading `## Rollback`); the retirement note moves from `:446` to `:503`; the goal-router design doc exists at `apps/frontend/src/features/goal-router/docs/design.md`, so the "absent" premise becomes "design-gate browser capture only"; the goal-router route is `apps/frontend/src/router/LearnRoutes.tsx:64` (the binding said `:54`).

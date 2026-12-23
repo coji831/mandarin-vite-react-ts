@@ -67,7 +67,7 @@ describe("ReleaseFlagAdminService.setFlag (Epic 48 / Story 48-4, audit 48-2)", (
 
   it("records the prior state as the before value when the flag already had a row", async () => {
     const prior: ReleaseFlagRow = {
-      flagKey: "path_switcher_enabled",
+      flagKey: "bridge_enabled",
       isEnabled: false,
       rolloutCohort: ["u-1", "u-2"],
     };
@@ -76,7 +76,7 @@ describe("ReleaseFlagAdminService.setFlag (Epic 48 / Story 48-4, audit 48-2)", (
 
     const row = await service.setFlag({
       actorUserId: "admin-9",
-      flagKey: "path_switcher_enabled",
+      flagKey: "bridge_enabled",
       isEnabled: true,
       rolloutCohort: ["u-3"],
     });
@@ -84,7 +84,7 @@ describe("ReleaseFlagAdminService.setFlag (Epic 48 / Story 48-4, audit 48-2)", (
     expect(row).toMatchObject({
       audit: {
         actorUserId: "admin-9",
-        targetId: "path_switcher_enabled",
+        targetId: "bridge_enabled",
         details: {
           previousIsEnabled: false,
           isEnabled: true,

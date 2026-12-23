@@ -13,9 +13,13 @@ vi.mock("../../../shared/utils/logger.js", () => ({
   createLogger: vi.fn(() => ({ info: vi.fn(), warn, error: vi.fn(), debug: vi.fn() })),
 }));
 
-import { ReleaseFlagEvaluator, decide } from "../services/release-flag.evaluator.js";
+import { ReleaseFlagEvaluator, decide, decideGuest } from "../services/release-flag.evaluator.js";
 import type { ReleaseFlagRepository } from "../repositories/release-flag.repository.js";
-import { RELEASE_FLAG_KEYS, isReleaseFlagKey } from "../types/release-flags.js";
+import {
+  RELEASE_FLAG_GUEST_POLICY,
+  RELEASE_FLAG_KEYS,
+  isReleaseFlagKey,
+} from "../types/release-flags.js";
 
 function makeRepo() {
   return { findByKey: vi.fn() };
@@ -66,10 +70,8 @@ describe("ReleaseFlagEvaluator (Story 48-4)", () => {
 
   it("evaluates a flag with no row as OFF", async () => {
     repo.findByKey.mockResolvedValue(null);
-    await expect(evaluator.isEnabled("path_switcher_enabled", { userId: "user-1" })).resolves.toBe(
-      false,
-    );
-    expect(repo.findByKey).toHaveBeenCalledWith("path_switcher_enabled");
+    await expect(evaluator.isEnabled("bridge_enabled", { userId: "user-1" })).resolves.toBe(false);
+    expect(repo.findByKey).toHaveBeenCalledWith("bridge_enabled");
   });
 
   it("reads the stored row and applies cohort membership", async () => {
@@ -88,11 +90,60 @@ describe("ReleaseFlagEvaluator (Story 48-4)", () => {
 
   it("evaluates a guest (no userId) as OFF even when the flag is on for everyone", async () => {
     repo.findByKey.mockResolvedValue({
+      flagKey: "writing_surface_enabled",
+      isEnabled: true,
+      rolloutCohort: [],
+    });
+    await expect(evaluator.isEnabled("writing_surface_enabled", { userId: null })).resolves.toBe(
+      false,
+    );
+    expect(repo.findByKey).not.toHaveBeenCalled();
+  });
+
+  it("evaluates a guest on a follow key (bridge) to the row value: ON when enabled for everyone", async () => {
+    repo.findByKey.mockResolvedValue({
       flagKey: "bridge_enabled",
       isEnabled: true,
       rolloutCohort: [],
     });
+    await expect(evaluator.isEnabled("bridge_enabled", { userId: null })).resolves.toBe(true);
+    expect(repo.findByKey).toHaveBeenCalledWith("bridge_enabled");
+  });
+
+  it("evaluates a guest on a follow key (pivot) to OFF when the row is disabled", async () => {
+    repo.findByKey.mockResolvedValue({
+      flagKey: "month4_pivot_enabled",
+      isEnabled: false,
+      rolloutCohort: [],
+    });
+    await expect(evaluator.isEnabled("month4_pivot_enabled", { userId: null })).resolves.toBe(
+      false,
+    );
+  });
+
+  it("evaluates a guest on a follow key to OFF when the cohort is restricted (a guest is not named)", async () => {
+    repo.findByKey.mockResolvedValue({
+      flagKey: "bridge_enabled",
+      isEnabled: true,
+      rolloutCohort: ["user-1"],
+    });
     await expect(evaluator.isEnabled("bridge_enabled", { userId: null })).resolves.toBe(false);
+  });
+
+  it("evaluates a guest on a follow key to OFF with no row", async () => {
+    repo.findByKey.mockResolvedValue(null);
+    await expect(evaluator.isEnabled("month4_pivot_enabled", { userId: null })).resolves.toBe(
+      false,
+    );
+  });
+
+  it("fails closed for a guest on a follow key when the row read throws", async () => {
+    repo.findByKey.mockRejectedValue(new Error("connection reset"));
+    await expect(evaluator.isEnabled("bridge_enabled", { userId: null })).resolves.toBe(false);
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining('Failed to read release feature flag "bridge_enabled"'),
+      expect.any(Error),
+    );
   });
 
   it("fails closed when the row read throws", async () => {
@@ -112,15 +163,51 @@ describe("ReleaseFlagEvaluator (Story 48-4)", () => {
   });
 });
 
+describe("decideGuest (Story 48-4, guest policy follow)", () => {
+  it("is OFF with no row or a disabled row", () => {
+    expect(decideGuest(null)).toBe(false);
+    expect(decideGuest({ flagKey: "bridge_enabled", isEnabled: false, rolloutCohort: [] })).toBe(
+      false,
+    );
+  });
+
+  it("is ON when enabled with an empty or NULL cohort, and OFF for any non-empty cohort", () => {
+    expect(decideGuest({ flagKey: "bridge_enabled", isEnabled: true, rolloutCohort: [] })).toBe(
+      true,
+    );
+    expect(
+      decideGuest({
+        flagKey: "bridge_enabled",
+        isEnabled: true,
+        rolloutCohort: null as unknown as string[],
+      }),
+    ).toBe(true);
+    expect(
+      decideGuest({ flagKey: "bridge_enabled", isEnabled: true, rolloutCohort: ["u-1"] }),
+    ).toBe(false);
+  });
+});
+
+describe("release flag guest policy (Story 48-4, decision 2026-12-23)", () => {
+  it("marks bridge_enabled and month4_pivot_enabled as follow and every other key as off", () => {
+    expect(RELEASE_FLAG_GUEST_POLICY).toEqual({
+      month4_pivot_enabled: "follow",
+      bridge_enabled: "follow",
+      writing_surface_enabled: "off",
+      guardrail_nudges_enabled: "off",
+    });
+  });
+});
+
 describe("release flag key registry (Story 48-4)", () => {
-  it("contains the binding pre-answer keys and the pivot, bridge, writing and nudge keys", () => {
+  it("contains the pivot, bridge, writing and nudge keys, and no path switcher key", () => {
     expect(RELEASE_FLAG_KEYS).toEqual([
       "month4_pivot_enabled",
-      "path_switcher_enabled",
       "bridge_enabled",
       "writing_surface_enabled",
       "guardrail_nudges_enabled",
     ]);
+    expect(isReleaseFlagKey("path_switcher_enabled")).toBe(false);
   });
 
   it("refuses anything outside the closed list", () => {

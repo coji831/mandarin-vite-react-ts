@@ -14,7 +14,7 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 | A1 Frontend Features | 5 | 5 | 18 | 28 | 28 |
 | A2 Frontend Pages | 30 | 0 | 0 | 30 | 32 |
 | A3 Frontend Shared | 0 | 1 | 11 | 12 | 12 |
-| A4 Backend Modules | 22 | 7 | 2 | 31 | 31 |
+| A4 Backend Modules | 22 | 7 | 4 | 33 | 33 |
 | A5 Backend Shared / Infra | 8 | 0 | 0 | 8 | 8 |
 | A6 Packages | 0 | 0 | 4 | 4 | 4 |
 | A7 Content / Data | 0 | 9 | 0 | 9 | 9 |
@@ -118,7 +118,7 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 
 <a id="a4"></a>
 
-## A4 — Backend Modules (31)  ·  score 22/31 documented · 7 partial · 2 undocumented
+## A4 — Backend Modules (33)  ·  score 22/33 documented · 7 partial · 4 undocumented
 
 | Unit | Code | Doc | Status | Debt | Gate |
 | --- | --- | --- | --- | --- | --- |
@@ -129,8 +129,10 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 | audit | ✅ | — | **undocumented** | **write design.md row + api spec for audit** | module-boundaries |
 | auth | ✅ | apps/backend/docs/api/auth.md | documented | — | module-boundaries |
 | bridge | ✅ | apps/backend/docs/design.md | **partial** ⚠️ design.md line + epic docs; no API spec (per-domain or shared openapi.yaml) | — | module-boundaries |
+| carryover-weight | ✅ | — | **undocumented** | **write design.md row + api spec for carryover-weight** | module-boundaries |
 | characters | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |
 | chengyu | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |
+| curriculum-hsk-admin | ✅ | — | **undocumented** | **write design.md row + api spec for curriculum-hsk-admin** | module-boundaries |
 | exam-prep | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |
 | foundations | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |
 | goal-router | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |
@@ -303,50 +305,52 @@ Priority: (1) shipped + `undocumented` → (2) `partial` with declared gaps → 
 | 28 | store | A3 | — | **write doc for store** | — |
 | 29 | types | A3 | — | **write doc for types** | — |
 | 30 | audit | A4 | — | **write design.md row + api spec for audit** | — |
-| 31 | release-flags | A4 | — | **write design.md row + api spec for release-flags** | — |
-| 32 | shared-constants | A6 | — | **write packages/shared-constants/README.md** | — |
-| 33 | shared-types | A6 | — | **write packages/shared-types/README.md** | — |
-| 34 | shared-utils | A6 | — | **write packages/shared-utils/README.md** | — |
-| 35 | srs-core | A6 | — | **write packages/srs-core/README.md** | — |
-| 36 | auth | A1 | apps/frontend/src/features/auth/docs/design.md | — | — |
-| 37 | character-hub | A1 | apps/frontend/src/features/character-hub/docs/design.md | — | — |
-| 38 | foundations | A1 | apps/frontend/src/features/foundations/docs/design.md | — | — |
-| 39 | radicals | A1 | apps/frontend/src/features/radicals/docs/design.md | — | — |
-| 40 | readers | A1 | apps/frontend/src/features/readers/docs/design.md | — | — |
-| 41 | components | A3 | apps/frontend/src/shared/components/README.md | — | — |
-| 42 | activity | A4 | apps/backend/docs/design.md | — | — |
-| 43 | bridge | A4 | apps/backend/docs/design.md | — | — |
-| 44 | pivot | A4 | apps/backend/docs/design.md | — | — |
-| 45 | retrieval | A4 | apps/backend/docs/design.md | — | — |
-| 46 | speaking-guardrail | A4 | apps/backend/docs/design.md | — | — |
-| 47 | speech-scoring | A4 | apps/backend/docs/design.md | — | — |
-| 48 | telemetry | A4 | apps/backend/docs/design.md | — | — |
-| 49 | characters | A7 | docs/guides/data/seed-pipeline.md | — | — |
-| 50 | pinyin | A7 | docs/guides/data/seed-pipeline.md | — | — |
-| 51 | radicals | A7 | docs/guides/data/seed-pipeline.md | — | — |
-| 52 | references | A7 | docs/guides/data/seed-pipeline.md | — | — |
-| 53 | seed | A7 | docs/guides/data/seed-pipeline.md | — | — |
-| 54 | strokes | A7 | docs/guides/data/seed-pipeline.md | — | — |
-| 55 | tones | A7 | docs/guides/data/seed-pipeline.md | — | — |
-| 56 | words | A7 | docs/guides/data/seed-pipeline.md | — | — |
-| 57 | manifest.json | A7 | docs/guides/data/seed-pipeline.md | — | — |
-| 58 | terraform/ | A8 | terraform/README.md | — | — |
-| 59 | .github/workflows/ | A8 | docs/guides/operations/infrastructure.md | — | — |
-| 60 | scripts/ | A9 | gate tables (quality-gates skills) | — | — |
-| 61 | tools/ | A9 | — | — | — |
-| 62 | conventions/api-client | A10 | docs/guides/conventions/api-client.md | — | — |
-| 63 | conventions/backend | A10 | docs/guides/conventions/backend.md | — | — |
-| 64 | conventions/data-import-scripts | A10 | docs/guides/conventions/data-import-scripts.md | — | — |
-| 65 | conventions/naming-standards | A10 | docs/guides/conventions/naming-standards.md | — | — |
-| 66 | conventions/security | A10 | docs/guides/conventions/security.md | — | — |
-| 67 | conventions/state-management | A10 | docs/guides/conventions/state-management.md | — | — |
-| 68 | dev-flow-visualization.html | A10 | docs/guides/dev-flow-visualization.html | — | — |
-| 69 | /learn | A2 | docs/guides/design/page-archetypes.md | — | — |
-| 70 | /learn/basic | A2 | — | — | — |
+| 31 | carryover-weight | A4 | — | **write design.md row + api spec for carryover-weight** | — |
+| 32 | curriculum-hsk-admin | A4 | — | **write design.md row + api spec for curriculum-hsk-admin** | — |
+| 33 | release-flags | A4 | — | **write design.md row + api spec for release-flags** | — |
+| 34 | shared-constants | A6 | — | **write packages/shared-constants/README.md** | — |
+| 35 | shared-types | A6 | — | **write packages/shared-types/README.md** | — |
+| 36 | shared-utils | A6 | — | **write packages/shared-utils/README.md** | — |
+| 37 | srs-core | A6 | — | **write packages/srs-core/README.md** | — |
+| 38 | auth | A1 | apps/frontend/src/features/auth/docs/design.md | — | — |
+| 39 | character-hub | A1 | apps/frontend/src/features/character-hub/docs/design.md | — | — |
+| 40 | foundations | A1 | apps/frontend/src/features/foundations/docs/design.md | — | — |
+| 41 | radicals | A1 | apps/frontend/src/features/radicals/docs/design.md | — | — |
+| 42 | readers | A1 | apps/frontend/src/features/readers/docs/design.md | — | — |
+| 43 | components | A3 | apps/frontend/src/shared/components/README.md | — | — |
+| 44 | activity | A4 | apps/backend/docs/design.md | — | — |
+| 45 | bridge | A4 | apps/backend/docs/design.md | — | — |
+| 46 | pivot | A4 | apps/backend/docs/design.md | — | — |
+| 47 | retrieval | A4 | apps/backend/docs/design.md | — | — |
+| 48 | speaking-guardrail | A4 | apps/backend/docs/design.md | — | — |
+| 49 | speech-scoring | A4 | apps/backend/docs/design.md | — | — |
+| 50 | telemetry | A4 | apps/backend/docs/design.md | — | — |
+| 51 | characters | A7 | docs/guides/data/seed-pipeline.md | — | — |
+| 52 | pinyin | A7 | docs/guides/data/seed-pipeline.md | — | — |
+| 53 | radicals | A7 | docs/guides/data/seed-pipeline.md | — | — |
+| 54 | references | A7 | docs/guides/data/seed-pipeline.md | — | — |
+| 55 | seed | A7 | docs/guides/data/seed-pipeline.md | — | — |
+| 56 | strokes | A7 | docs/guides/data/seed-pipeline.md | — | — |
+| 57 | tones | A7 | docs/guides/data/seed-pipeline.md | — | — |
+| 58 | words | A7 | docs/guides/data/seed-pipeline.md | — | — |
+| 59 | manifest.json | A7 | docs/guides/data/seed-pipeline.md | — | — |
+| 60 | terraform/ | A8 | terraform/README.md | — | — |
+| 61 | .github/workflows/ | A8 | docs/guides/operations/infrastructure.md | — | — |
+| 62 | scripts/ | A9 | gate tables (quality-gates skills) | — | — |
+| 63 | tools/ | A9 | — | — | — |
+| 64 | conventions/api-client | A10 | docs/guides/conventions/api-client.md | — | — |
+| 65 | conventions/backend | A10 | docs/guides/conventions/backend.md | — | — |
+| 66 | conventions/data-import-scripts | A10 | docs/guides/conventions/data-import-scripts.md | — | — |
+| 67 | conventions/naming-standards | A10 | docs/guides/conventions/naming-standards.md | — | — |
+| 68 | conventions/security | A10 | docs/guides/conventions/security.md | — | — |
+| 69 | conventions/state-management | A10 | docs/guides/conventions/state-management.md | — | — |
+| 70 | dev-flow-visualization.html | A10 | docs/guides/dev-flow-visualization.html | — | — |
+| 71 | /learn | A2 | docs/guides/design/page-archetypes.md | — | — |
+| 72 | /learn/basic | A2 | — | — | — |
 
 ## Flags
 
-- ⚠️ backend/docs/design.md count-truth: declares 29/31 modules (missing: audit, release-flags)
+- ⚠️ backend/docs/design.md count-truth: declares 29/33 modules (missing: audit, carryover-weight, curriculum-hsk-admin, release-flags)
 - ⚠️ shared/components/README.md lists 7 of 43 shared components — stale
 - ⚠️ A1 auth: review (2026-07-20 > 6 weeks)
 - ⚠️ A1 character-hub: review (2026-07-22 > 6 weeks)

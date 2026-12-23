@@ -36,6 +36,8 @@ import { QuizModule } from "../../quiz/nest/quiz.module.js";
 import { ActivityModule } from "../../activity/nest/activity.module.js";
 // PivotModule supplies `PivotStatusService` for GET /v1/progression/pivot-status (Epic 40 / 40-5).
 import { PivotModule } from "../../pivot/index.js";
+// ReleaseFlagsModule supplies ReleaseFlagGuard for GET /v1/progression/pivot-status (Epic 48 / 48-4).
+import { ReleaseFlagsModule } from "../../release-flags/index.js";
 
 @Module({
   imports: [
@@ -45,6 +47,7 @@ import { PivotModule } from "../../pivot/index.js";
     ReadersModule,
     ActivityModule,
     PivotModule,
+    ReleaseFlagsModule,
     forwardRef(() => QuizModule),
   ],
   controllers: [ProgressionNestController],

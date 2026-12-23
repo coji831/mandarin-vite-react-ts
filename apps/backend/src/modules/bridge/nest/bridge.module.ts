@@ -22,9 +22,10 @@ import { LearnerTrackService } from "../../progression/index.js";
 import { ProgressionModule } from "../../progression/nest/progression.module.js";
 import { CarryoverWeightService } from "../../carryover-weight/index.js";
 import { CarryoverWeightRepository } from "../../carryover-weight/repositories/carryover-weight.repository.js";
+import { ReleaseFlagsModule } from "../../release-flags/index.js";
 
 @Module({
-  imports: [GuardsModule, ProgressionModule],
+  imports: [GuardsModule, ProgressionModule, ReleaseFlagsModule],
   controllers: [BridgeNestController],
   providers: [
     {

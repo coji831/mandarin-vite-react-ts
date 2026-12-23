@@ -55,6 +55,14 @@ class ReleaseFlagProbeController {
   pivot() {
     return { surface: "pivot" };
   }
+
+  /** `writing_surface_enabled` is guest policy `off`: a guest is refused whatever the row says. */
+  @Get("writing")
+  @UseGuards(StandInAuthGuard, ReleaseFlagGuard)
+  @RequireReleaseFlag("writing_surface_enabled")
+  writing() {
+    return { surface: "writing" };
+  }
 }
 
 describe("release flags at the router (Epic 48 / Story 48-4, AC2 + AC9)", () => {
@@ -136,9 +144,31 @@ describe("release flags at the router (Epic 48 / Story 48-4, AC2 + AC9)", () => 
   });
 
   it("refuses a guest even when the flag is on for every signed-in learner", async () => {
+    rows.set("writing_surface_enabled", {
+      flagKey: "writing_surface_enabled",
+      isEnabled: true,
+      rolloutCohort: [],
+    });
+    currentUserId = null;
+    expect((await request(app.getHttpServer()).get("/v1/release-flag-probe/writing")).status).toBe(
+      404,
+    );
+  });
+
+  it("serves a guest on a follow key (pivot) the row value: 200 when ON for everyone", async () => {
     rows.set("month4_pivot_enabled", {
       flagKey: "month4_pivot_enabled",
       isEnabled: true,
+      rolloutCohort: [],
+    });
+    currentUserId = null;
+    expect((await probe()).status).toBe(200);
+  });
+
+  it("refuses a guest on a follow key (pivot) when the row is OFF", async () => {
+    rows.set("month4_pivot_enabled", {
+      flagKey: "month4_pivot_enabled",
+      isEnabled: false,
       rolloutCohort: [],
     });
     currentUserId = null;

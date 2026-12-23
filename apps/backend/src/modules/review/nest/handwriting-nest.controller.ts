@@ -31,6 +31,7 @@ import { createLogger } from "../../../shared/utils/logger.js";
 import { RequireAuthGuard } from "../../../nest/guards/require-auth.guard.js";
 import { DenyAdminStudyWriteGuard } from "../../../nest/guards/deny-admin-study-write.guard.js";
 import { RequireToneGateGuard } from "../../../nest/guards/require-tone-gate.guard.js";
+import { ReleaseFlagGuard, RequireReleaseFlag } from "../../release-flags/index.js";
 import {
   HANDWRITING_ITEM_TYPES,
   HANDWRITING_MODES,
@@ -79,7 +80,8 @@ export class HandwritingNestController {
 
   @Post("rate")
   @HttpCode(200)
-  @UseGuards(RequireAuthGuard, DenyAdminStudyWriteGuard, RequireToneGateGuard)
+  @UseGuards(RequireAuthGuard, DenyAdminStudyWriteGuard, ReleaseFlagGuard, RequireToneGateGuard)
+  @RequireReleaseFlag("writing_surface_enabled")
   async rate(@Body() body: unknown, @Req() req: Request): Promise<unknown> {
     const userId = req.userId as string;
     if (!userId) {
