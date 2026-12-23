@@ -303,7 +303,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | Storybook MSW handler factories | **review** | [docs/knowledge-base/frontend/storybook-msw-handlers.md](knowledge-base/frontend/storybook-msw-handlers.md) |
 | Strategy pattern on the frontend | active | [docs/knowledge-base/frontend/strategy-pattern-frontend.md](knowledge-base/frontend/strategy-pattern-frontend.md) |
 | IaC migration — Phase 1 deployment runbook | **review** | [docs/knowledge-base/infrastructure/iac-phase1-migration-runbook.md](knowledge-base/infrastructure/iac-phase1-migration-runbook.md) |
-| Infrastructure configuration management | **review** | [docs/knowledge-base/infrastructure/infra-configuration-management.md](knowledge-base/infrastructure/infra-configuration-management.md) |
+| Infrastructure configuration management | active | [docs/knowledge-base/infrastructure/infra-configuration-management.md](knowledge-base/infrastructure/infra-configuration-management.md) |
 | Deployment & infrastructure | **review** | [docs/knowledge-base/infrastructure/infra-deployment.md](knowledge-base/infrastructure/infra-deployment.md) |
 | Caching strategies (third-party integrations) | **review** | [docs/knowledge-base/infrastructure/integration-caching.md](knowledge-base/infrastructure/integration-caching.md) |
 | Google Cloud services | **review** | [docs/knowledge-base/infrastructure/integration-google-cloud.md](knowledge-base/infrastructure/integration-google-cloud.md) |

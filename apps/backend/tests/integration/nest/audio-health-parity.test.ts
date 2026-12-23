@@ -49,7 +49,7 @@
  *
  * DB-backed (real Prisma against the test database — used only to register a
  * real user for the authed-TTS surface; TTS/health themselves write no DB
- * rows). A missing `DATABASE_URL` fails the suite fast (`checkDatabase()` calls
+ * rows). A missing `TEST_DATABASE_URL` fails the suite fast (`checkDatabase()` calls
  * `getDatabaseUrl()`, which throws); an unreachable DB skips it (`describe.skipIf`).
  *
  * Run via: cd apps/backend && npm run test:integration
@@ -149,11 +149,14 @@ if (rawRedis) {
 
 // ── Test-net IPs (unique per request — never trips a limiter) ──────────────
 
-/** TEST-NET-3 range (203.0.113.0/24) — documented, never routable. */
-let ipCounter = 0;
+/**
+ * A fresh random address per call. Guest AI quota is keyed by a hash of the client IP and persists
+ * for the day in the shared counter store (Redis when REDIS_URL is set), so a deterministic sequence
+ * reuses counters left by earlier runs and trips QUOTA_EXHAUSTED.
+ */
 function nextIp(): string {
-  ipCounter += 1;
-  return `203.0.113.${(ipCounter % 200) + 1}`;
+  const octet = (): number => Math.floor(Math.random() * 255) + 1;
+  return `10.${octet()}.${octet()}.${octet()}`;
 }
 
 // ── Parity suite ───────────────────────────────────────────────────────────

@@ -65,7 +65,8 @@ describe.skipIf(!db.available || !writesAllowed)(
       const res = await request(server).get("/api/v1/goal-router/preview");
 
       expect(res.status).toBe(200);
-      expect(res.body.fastCasual).toBeNull();
+      // The fastCasual slot is filled by FastCasualLoopPreviewProvider (Story 38-5); it is no longer null.
+      expect(res.body.fastCasual).toMatchObject({ track: "fast_casual" });
       expect(res.body.standardHsk).toMatchObject({ track: "standard_hsk" });
       expect(res.body.standardHsk.composition).toHaveLength(3);
       expect(res.body.standardHsk.sampleItems.length).toBeGreaterThanOrEqual(4);

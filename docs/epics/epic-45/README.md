@@ -21,7 +21,7 @@ Stand up one shared FSRS engine, `@mandarin/srs-core`, wrapping a pinned `ts-fsr
 
 - M1 (T2.1): `packages/srs-core` (`@mandarin/srs-core`, pure TypeScript, pinned `ts-fsrs` 5.4.1 exact, no caret). Exposes `repeat`, `next`, `get_retrievability`, `rollback`, takes an explicit `now`, validates `requestRetention` to 0.85–0.90 and throws a typed error outside it. `UserSrsParams` Prisma model plus an additive migration. A parity suite of fixed fixtures run by BE and FE with exact equality, registered as a Tier 2 gate row via `add-a-gate`.
 - M1 scheduler swap: `ReviewService.recordRating` stops doubling and calls `srs-core.next`; `lapses` is written; the same-transaction `review_rating` write is kept.
-- M2 (T2.2): backend fitting job via `@open-spaced-repetition/binding`, floor of about 400 reviews, run monthly or at a review-count doubling, validates 21 finite weights, persists `UserSrsParams` with `source = 'fitted'`.
+- M2 (T2.2): backend fitting job via `@open-spaced-repetition/binding`, floor of 2000 `review_rating` events (`MIN_REVIEWS_FOR_FIT`), run monthly or at a review-count doubling, validates 21 finite weights, persists `UserSrsParams` with `source = 'fitted'`.
 - Guest path: `srs-core` in `guestReviewSource` (in-memory, default parameters, no persistence).
 - Verification artifact with the parity evidence (story 45-07).
 
@@ -96,9 +96,9 @@ AC1–AC5 are the binding text in `docs/planning/epics/epic-45.md`, unchanged. E
 
 - [x] 1. Pkg: `srs-core` pins ts-fsrs v5.4.1; exposes `repeat/next/get_retrievability/rollback`; consumed by FE + BE. Verify: package.json pins `"ts-fsrs": "5.4.1"` with no range character; story 45-01 unit tests; grep shows both FE and BE import `@mandarin/srs-core`. Ticked 2026-12-21 on the renamed export `getRetrievability` (checked: `packages/srs-core/src/scheduler.ts`), accepted by the owner (named gap 8). The binding wording is unchanged.
 - [x] 2. Pkg: T16 parity — identical fixtures produce identical output on FE + BE (CI on every `srs-core` bump). Verify: story 45-02 suite passes in both workspaces; the new gate row runs in CI. Local gate 22 run only; a GitHub CI run is not observed (gap 9).
-- [ ] 3. BE: `UserSrsParams` (`fsrsVersion`, `requestRetention`) persisted + read on schedule. Verify: story 45-03 repository tests, including the default-fallback and bad-row cases. Migrations are applied to the dev database (2026-12-21), but no row-level persistence round trip is recorded for this close, so the box stays open (named gap 3).
+- [x] 3. BE: `UserSrsParams` (`fsrsVersion`, `requestRetention`) persisted + read on schedule. Verify: story 45-03 repository tests, including the default-fallback and bad-row cases. Migrations are applied to the dev database (2026-12-21), but no row-level persistence round trip is recorded for this close, so the box stays open (named gap 3). **Ticked 2026-12-22** by story 45-G3: `srs-params-persistence.test.ts` passed 4 of 4 on the Neon `test` branch (`TEST_DATABASE_URL`), 0 skipped; see [story 45-G3](story-45-g3-db-integration-tests.md).
 - [x] 4. BE: FSRS scheduling replaces interval-doubling on `SrsCardState` (4-state); lapses tracked (T19). Verify: story 45-04 tests; no `intervalDays * 2` or `* 3` remains in `ReviewService.recordRating`.
-- [ ] 5. BE: fitting job consumes `review_rating` events (32) + runs the optimizer binding; params persisted per user. Verify: story 45-05 tests with fixture events; a `source = 'fitted'` row after a run over the floor. The schema is applied to the dev database (2026-12-21), but no `source = 'fitted'` row has been written: the fitting batch has not been run against a database, so the box stays open (named gaps 2 and 5).
+- [ ] 5. BE: fitting job consumes `review_rating` events (32) + runs the optimizer binding; params persisted per user. Verify: story 45-05 tests with fixture events; a `source = 'fitted'` row after a run over the floor. The schema is applied to the dev database (2026-12-21), The fitting batch ran once against the Neon test branch on 2026-12-22 (story 45-G4): fixture user `srs-fit-fixture-user`, 2400 `review_rating` events, batch summary `fitted 1, failed 0`, and one `UserSrsParams` row with `source = 'fitted'` and `reviewCountAtFit = 2400`. The box stays unticked because the Linux binding (named gap 2) is open; the production schedule is owner ops (named gap 5).
 
 ## Deferrals
 
@@ -152,6 +152,8 @@ Gate 1 (format) and the epic's Tier 1 rows are not part of this close record; th
 Premise corrections above record line numbers as checked on 2026-12-21 at planning; they are kept as the plan-time record and are not re-derived.
 
 ## Named gaps (not claimed as met)
+
+**Correction (2026-12-22, test database).** Where this record says `DATABASE_URL` for the integration run (the open-items paragraph above and named gap 4), the variable is `TEST_DATABASE_URL`: the Neon `test` branch, cloned from dev and disposable. `tests/setup.ts` copies it into `DATABASE_URL` for the run and refuses to run when the two are equal. Named gap 4 is closed by story 45-G3 (the rollback test passed 1 of 1 and the SRS persistence suite 4 of 4 on the test branch, 0 skipped). The AC3 wording above is superseded by the tick in AC3. The close-time record is otherwise unchanged.
 
 1. **UI wiring, guest path: closed in `87a0ba13`.** `useReview.ts` calls `recordGuestRating(item.id, rating)` for guests, covered by `useReview.guest.test.tsx`. No browser run. The stale statement in `apps/frontend/README.md` is corrected in `d6b0eba4`.
 2. **Story 45-05 AC5, Linux binding load: open.** The Windows `win32-x64` load is verified. A `binding-linux` job was added in `dd54d7db` (`.github/workflows/ci.yml`, script `apps/backend/scripts/verify/binding-load-check.cjs`) for glibc on `ubuntu-latest` and musl on `node:24-alpine`. It has not been observed on a GitHub runner, and it is informational: it is not in the `ci` verdict's needs list. Story 45-05 stays `in-progress`.

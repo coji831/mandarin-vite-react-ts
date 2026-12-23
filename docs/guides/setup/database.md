@@ -272,7 +272,7 @@ npx prisma migrate reset
 # 4. Run seed script (if exists)
 ```
 
-`npx prisma migrate reset` drops the database that `DATABASE_URL` points to. The integration suites use the same `DATABASE_URL` today, so do not run reset against a shared branch. A separate test database is planned.
+`npx prisma migrate reset` drops the database that `DATABASE_URL` points to. Never run it against the dev branch. During an integration run, `tests/setup.ts` copies `TEST_DATABASE_URL` into `DATABASE_URL`, so the writes go to the Neon `test` branch (see [Test Database](#test-database-neon-branch-test)). To clean that branch, reset it from dev in the Neon console instead.
 
 ### View Database
 
@@ -298,6 +298,34 @@ SELECT * FROM users;  # Query data
 
 ---
 
+## Test Database (Neon branch `test`)
+
+Integration tests (`npm run test:integration`, run in `apps/backend`) write to a separate, disposable Neon branch named `test`. The branch is cloned from `dev`. Integration runs never target the dev branch or production.
+
+### Setup (once per machine)
+
+1. In the Neon project `pinyin-pal-db`, confirm the `test` branch exists and was cloned from `dev`.
+2. Copy the pooled connection URL of the `test` branch into `TEST_DATABASE_URL` in the root `.env.local`. The placeholder is in `.env.example`.
+3. Leave `DATABASE_URL` on dev. The two values must differ: `tests/setup.ts` refuses to run when they are equal.
+4. Apply migrations to the test branch: `npm run db:test:migrate` (in `apps/backend`).
+
+### Commands (in `apps/backend`)
+
+- `npm run db:test:migrate` runs `prisma migrate deploy` against `TEST_DATABASE_URL` only (`scripts/database/migrate-test-db.ts`). It refuses when the variable is unset or equal to `DATABASE_URL`, and it does not print the URL.
+- `npm run test:integration` runs the integration folder against the test branch. Set `RUN_DB_WRITE_TESTS=1` (the template sets it) to run the seven suites that write rows. Without it those suites skip, and the rest still run.
+
+### Reset when the branch drifts
+
+The integration suites write rows, so the `test` branch accumulates data over time. To reset it:
+
+1. In the Neon console, reset the `test` branch from its parent, `dev`. This is an owner action.
+2. Run `npm run db:test:migrate` in `apps/backend`, so migrations newer than the parent are applied.
+3. Run `RUN_DB_WRITE_TESTS=1 npm run test:integration` again.
+
+### Never point `TEST_DATABASE_URL` at dev
+
+The guard in `tests/setup.ts` refuses only when `TEST_DATABASE_URL` equals `DATABASE_URL`. A URL that points at dev passes the guard if `DATABASE_URL` differs. Check the branch name in the Neon console before you paste the URL.
+
 ## Environment Variables
 
 ### Required for Development
@@ -305,6 +333,8 @@ SELECT * FROM users;  # Query data
 ```env
 # .env.local (project root)
 DATABASE_URL=postgresql://postgres:password@localhost:5432/mandarin_dev?schema=public
+# Only for integration tests: the Neon 'test' branch (see Test Database above)
+TEST_DATABASE_URL=postgresql://user:password@ep-test-xxxx.us-east-2.aws.neon.tech/neondb?sslmode=require
 ```
 
 ### Format

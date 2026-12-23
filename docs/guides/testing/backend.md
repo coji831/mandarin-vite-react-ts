@@ -206,10 +206,13 @@ test("GET /api/v1/progress returns list", async () => {
 13. Integration suites
 
 - Command: `npm run test:integration` in `apps/backend` (config: `vitest.integration.config.ts`, which includes `tests/integration/**/*.test.ts`).
-- Variable: `DATABASE_URL`, read from the monorepo-root `.env.local` (loaded by `tests/setup.ts`).
-- `getDatabaseUrl()` in `tests/integration/helpers/db.ts` fails fast when `DATABASE_URL` is missing.
+- Variable: `TEST_DATABASE_URL`, read from the monorepo-root `.env.local`. It is the Neon `test` branch, cloned from dev and disposable. `tests/setup.ts` copies it into `DATABASE_URL` for the run and refuses to run when the two are equal.
+- `getDatabaseUrl()` in `tests/integration/helpers/db.ts` reads `TEST_DATABASE_URL` and fails fast when it is unset.
+- Migrations for the test branch: `npm run db:test:migrate` (in `apps/backend`). It touches `TEST_DATABASE_URL` only.
+- Write suites run only with `RUN_DB_WRITE_TESTS=1`. Without it, seven suites skip and the rest run.
 - An unreachable database is skipped via `describe.skipIf`, not failed.
-- The integration suites currently use the same database as dev. A separate test database is a planned later step.
+- Setup, reset and the never-dev rule: [Test Database](../setup/database.md#test-database-neon-branch-test).
+- Re-runs: guest AI quota is keyed by a hash of the client IP per day. The audio and readers parity tests send a random `X-Forwarded-For` per call, so repeated runs do not collide on the shared counter.
 
 ---
 

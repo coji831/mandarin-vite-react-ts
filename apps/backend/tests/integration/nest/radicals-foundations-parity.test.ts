@@ -42,7 +42,7 @@
  * 4xx contract: the 24-3 `{ code, message, requestId }` envelope with the
  * calibrated `code`/`message` per the backend error-message convention.
  *
- * DB-backed (real Prisma against the test database). A missing `DATABASE_URL` fails the
+ * DB-backed (real Prisma against the test database). A missing `TEST_DATABASE_URL` fails the
  * suite fast (`checkDatabase()` calls `getDatabaseUrl()`, which throws); an unreachable DB
  * skips it (`describe.skipIf`).
  *

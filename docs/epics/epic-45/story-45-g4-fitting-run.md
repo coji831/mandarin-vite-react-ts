@@ -1,13 +1,13 @@
 ---
 purpose: "Story 45-G4 - fitting batch run against a disposable database with at least 400 review_rating fixtures, producing a source='fitted' UserSrsParams row (gap 5, 45 AC5)"
-status: planned
+status: completed
 last-verified: 2026-12-22
 type: story
 ---
 
 # Story 45-G4: Fitting run
 
-**Status:** planned
+**Status:** completed
 
 ## Requirement
 
@@ -17,10 +17,10 @@ The batch is `npm run script:fit-srs-params --workspace=@mandarin/backend`, whic
 
 ### Acceptance criteria
 
-- [ ] At least 400 `review_rating` fixture events exist for one user on the disposable database.
-- [ ] The batch runs with `NODE_ENV=production` and an explicit `DATABASE_URL`, per the 45 ops prerequisite.
-- [ ] A `UserSrsParams` row with `source = 'fitted'` is observed afterward (45 AC5).
-- [ ] 45 README named gap 5 and the AC5 box are updated with the run reference.
+- [x] At least 2000 `review_rating` fixture events (the `MIN_REVIEWS_FOR_FIT` floor; the earlier "400" wording was stale) exist for one user on the disposable database. Seeded: 2400 events for `srs-fit-fixture-user` by `scripts/dev/seed-srs-fit-fixtures.ts`.
+- [x] The batch runs with `NODE_ENV=production` and an explicit `DATABASE_URL`, per the 45 ops prerequisite. The run goes through `npm run db:test:run`, which sets both from the guarded `TEST_DATABASE_URL`.
+- [x] A `UserSrsParams` row with `source = 'fitted'` is observed afterward (45 AC5). Observed on the test branch 2026-12-22.
+- [x] 45 README named gap 5 and the AC5 box are updated with the run reference (AC5 box stays unticked for named gap 2).
 
 ### Rules
 
@@ -29,12 +29,19 @@ The batch is `npm run script:fit-srs-params --workspace=@mandarin/backend`, whic
 
 ## Verification
 
-| Command                                                                       | Result  |
-| ----------------------------------------------------------------------------- | ------- |
-| `npm run script:fit-srs-params --workspace=@mandarin/backend` (disposable DB) | planned |
-| query for `UserSrsParams` with `source = 'fitted'` on the disposable DB       | planned |
+| Command                                                                                                                                         | Result                                                                                                                                |
+| ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `npx vitest run scripts/__tests__/test-database-target.test.ts` (apps/backend)                                                                  | PASS: 5 of 5 (guard: returns the test URL, refuses unset or equal values, never prints the value)                                     |
+| `npm run db:test:run -- scripts/dev/seed-srs-fit-fixtures.ts` (apps/backend, test branch)                                                       | `seeded SRS fit fixtures: user srs-fit-fixture-user, review_rating events 2400 (floor 2000)`                                          |
+| `npm run db:test:run -- scripts/dev/fit-srs-params.ts` (apps/backend, test branch, `NODE_ENV=production` and `DATABASE_URL` set by the wrapper) | `user srs-fit-fixture-user: fitted (reviews 2400)`; `fit batch done: candidates 1, fitted 1, not-due 0, rejected 0, failed 0`; exit 0 |
+| `npm run db:test:run -- scripts/verify/query.ts <srs-fit-check.sql>` (read-only query of `UserSrsParams`, test branch)                          | one row: `source` `fitted`, `fsrsVersion` `fsrs-6`, `reviewCountAtFit` 2400, `has_fitted_at` true, `has_weights` true                 |
+| `npm run typecheck --workspace=@mandarin/backend`                                                                                               | PASS (`tsc --noEmit`, no output)                                                                                                      |
+| `npm run test:full --workspace=@mandarin/backend`                                                                                               | PASS: 325 files, 3328 tests                                                                                                           |
+
+Run the batch against the disposable branch only. The wrapper refuses when `TEST_DATABASE_URL` is unset or equal to `DATABASE_URL`.
 
 ## Status
 
-- Commits: none yet.
-- Not done / limitations: planned. Needs the owner's disposable `DATABASE_URL`.
+- Commits: the 45-G4 commit (`feat(epic-45): run the SRS fitting batch against the test database`).
+- Landed: test-branch wrapper `db:test:run` with a unit-tested guard; fixture seed; one fitting batch run with a `source = 'fitted'` row observed.
+- Not done / limitations: the scheduled production run is owner ops and out of scope. The Linux binding (named gap 2) is a separate open item.

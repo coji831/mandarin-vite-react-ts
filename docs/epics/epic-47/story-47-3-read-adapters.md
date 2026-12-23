@@ -49,6 +49,8 @@ type: planning
 | `npm test` (changed scope)                                                                                                                                            | 1 file, 16 tests passed                                                                                                                                                                                                                       |
 | `npm run check:commit-message`                                                                                                                                        | 0 findings; the subject is 71 characters, so the 72-character limit holds                                                                                                                                                                     |
 
+Correction (2026-12-22, test database): the integration row above reads `TEST_DATABASE_URL` (the Neon `test` branch, copied into `DATABASE_URL` by `tests/setup.ts`), not `DATABASE_URL`. The partition note below was written against the database the run used at the time.
+
 Test-database note: the integration file issues an idempotent `CREATE TABLE IF NOT EXISTS "ActivityEvent_2026_01" PARTITION OF "ActivityEvent"` in `beforeAll`, because `ActivityEvent` is range-partitioned by month and the test database had no January 2026 partition. It is the same DDL `ActivityEventRepository.ensureMonthPartition` issues. The partition is left in place; rows the test writes are deleted in `afterAll`.
 
 ## Status

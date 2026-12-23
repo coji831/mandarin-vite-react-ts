@@ -1,11 +1,13 @@
 ---
 purpose: "Verify hand-written Prisma migrations and hash-gated seed idempotency against the Neon dev branch without destructive cleanup — migrate status/deploy, row-defaults check, seed ×2, verify:counts/pipeline, RUN_DB_WRITE_TESTS integration tests"
 status: active
-last-verified: 2026-12-14
+last-verified: 2026-12-22
 type: guide
 ---
 
 # Neon Dev-Branch DB Verification for Hand-Written Migrations and Seed Idempotency
+
+> **Correction (2026-12-22):** integration write tests (`RUN_DB_WRITE_TESTS=1`) no longer run against the dev branch. They run against the Neon `test` branch, supplied as `TEST_DATABASE_URL`, which `tests/setup.ts` copies into `DATABASE_URL` for the run. Setup, the test-branch commands and the reset procedure: [Test Database (Neon branch `test`)](../../guides/setup/database.md#test-database-neon-branch-test). The dev-branch migrate and seed steps below still apply to dev. The "dedicated test database" follow-up at the end is resolved by the `test` branch.
 
 **Category:** Database Verification
 **Last Updated:** December 14, 2026

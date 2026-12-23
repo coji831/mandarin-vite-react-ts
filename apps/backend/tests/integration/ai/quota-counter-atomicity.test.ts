@@ -17,16 +17,21 @@ import {
 
 const CAP = 5;
 const PARALLEL = 25;
-const RESET_AT = Math.floor(Date.UTC(2026, 11, 19, 1, 0, 0, 0) / 1000);
+const ONE_DAY_S = 86_400;
+/** Pinned clock for the in-memory store: its expiry check reads this, so the reset epoch is always ahead of it. */
+const MEMORY_NOW_MS = Date.UTC(2026, 11, 22, 12, 0, 0, 0);
+const MEMORY_RESET_AT = Math.floor(MEMORY_NOW_MS / 1000) + ONE_DAY_S;
+/** Redis expires keys on the server's real clock, so its reset epoch is taken from the wall clock at test time. */
+const redisResetAt = (): number => Math.floor(Date.now() / 1000) + ONE_DAY_S;
 
 describe("InMemoryQuotaCounterStore atomicity (Story 34-5)", () => {
   it("never exceeds the cap under parallel guestConsume calls", async () => {
-    const store = new InMemoryQuotaCounterStore();
-    const key = "guestquota:2026-12-18:parallel-memory";
+    const store = new InMemoryQuotaCounterStore({ now: () => MEMORY_NOW_MS });
+    const key = "guestquota:2026-12-22:parallel-memory";
 
     const results = await Promise.all(
       Array.from({ length: PARALLEL }, () =>
-        store.guestConsume(key, [{ field: "ai.total", cap: CAP }], RESET_AT),
+        store.guestConsume(key, [{ field: "ai.total", cap: CAP }], MEMORY_RESET_AT),
       ),
     );
 
@@ -50,11 +55,12 @@ describe.skipIf(!hasRedis)("RedisQuotaCounterStore Lua atomicity (Story 34-5)", 
     redis = new Redis(redisConfig);
     const store = new RedisQuotaCounterStore(redis);
     const key = `guestquota:integration:${Date.now()}`;
+    const resetAt = redisResetAt();
 
     try {
       const results = await Promise.all(
         Array.from({ length: PARALLEL }, () =>
-          store.guestConsume(key, [{ field: "ai.total", cap: CAP }], RESET_AT),
+          store.guestConsume(key, [{ field: "ai.total", cap: CAP }], resetAt),
         ),
       );
 

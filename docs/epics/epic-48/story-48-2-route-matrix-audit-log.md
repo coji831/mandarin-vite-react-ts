@@ -25,7 +25,7 @@ Today the only `/v1/admin/*` entry in `ROUTE_PATTERNS` is `adminTelemetryKpis` (
 ### Rules
 
 - The matrix runs on the existing `GET /v1/admin/telemetry/kpis` route from day one.
-- Integration tests run against the disposable `DATABASE_URL` only.
+- Integration tests run against the disposable `TEST_DATABASE_URL` (the Neon `test` branch; `tests/setup.ts` maps it into `DATABASE_URL`) only.
 
 ## Verification
 

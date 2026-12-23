@@ -36,6 +36,8 @@ Artifact: `docs/epics/epic-47/verification-artifact-47-1.md`, committed. Repo-ro
 | Integration test `tests/integration/telemetry-read-adapters.test.ts` (needs `DATABASE_URL`, a disposable database)       | not run in this story; 47-3 recorded 8 passing on fixture rows      |
 | `backend-audit` skill                                                                                                    | not run in this story                                               |
 
+Correction (2026-12-22, test database): the integration row above needs `TEST_DATABASE_URL` (the Neon `test` branch, copied into `DATABASE_URL` by `tests/setup.ts`), not `DATABASE_URL`. It was not run in this story.
+
 ## Status
 
 - Commits: this story's single commit (`docs(epic-47): verification artifact for telemetry and KPIs (story 47-11)`); the SHA is derived by `npm run epic:close`.

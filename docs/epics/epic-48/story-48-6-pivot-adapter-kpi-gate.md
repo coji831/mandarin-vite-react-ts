@@ -24,7 +24,7 @@ This story consumes 47-12 (the pivot learner-state read adapter, reopened in epi
 ### Rules
 
 - The gate reads 47 metrics only. No second metric source is added.
-- Integration tests run against the disposable `DATABASE_URL` only.
+- Integration tests run against the disposable `TEST_DATABASE_URL` (the Neon `test` branch; `tests/setup.ts` maps it into `DATABASE_URL`) only.
 
 ## Verification
 

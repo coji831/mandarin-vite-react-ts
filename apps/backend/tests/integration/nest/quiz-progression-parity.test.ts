@@ -60,7 +60,7 @@
  *
  * DB-backed (real Prisma against the test database — registers real users,
  * creates attempts/answers/gates; all cleaned up in `afterAll`). A missing
- * `DATABASE_URL` fails the suite fast (`checkDatabase()` calls `getDatabaseUrl()`, which
+ * `TEST_DATABASE_URL` fails the suite fast (`checkDatabase()` calls `getDatabaseUrl()`, which
  * throws); an unreachable DB skips it (`describe.skipIf`).
  *
  * Run via: cd apps/backend && npm run test:integration
@@ -1095,7 +1095,8 @@ describe.skipIf(!db.available)(
           source: "quiz_failure",
           studyCount: 1,
           correctCount: 0,
-          intervalDays: 1,
+          // FSRS scheduled_days: a failed New card enters the learning step (0), not a 1-day interval.
+          intervalDays: 0,
         });
         expect(srsRow!.lastReviewed).not.toBeNull();
         expect(srsRow!.nextReview.getTime()).toBeGreaterThan(Date.now());
@@ -1153,7 +1154,8 @@ describe.skipIf(!db.available)(
           source: "quiz_failure",
           studyCount: 3,
           correctCount: 2,
-          intervalDays: 1,
+          // FSRS scheduled_days: the failed item is back on a learning step (0), not a 1-day interval.
+          intervalDays: 0,
         });
         expect(rows[0]!.nextReview.getTime()).toBeLessThan(future.getTime());
         expect(rows[0]!.nextReview.getTime()).toBeLessThanOrEqual(Date.now() + 86400000 + 60000);

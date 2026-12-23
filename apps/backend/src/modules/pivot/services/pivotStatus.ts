@@ -21,6 +21,7 @@ import type { PivotReadiness, PivotStatusResponse } from "@mandarin/shared-types
 import {
   countMasteredSpoken,
   isPivotReached as isPivotReachedPredicate,
+  toSpokenMasteryRow,
   type PivotTrack,
   type SpokenMasteryRow,
 } from "./pivotPredicate.js";
@@ -157,12 +158,7 @@ export function createPivotStatusService(deps: {
       };
     },
     findSpokenRows: async (userId) =>
-      (await deps.pivotRepository.findAudioSpokenWordEvidence(userId)).map((row) => ({
-        skillDimension: row.skillDimension ?? null,
-        stabilityDays: row.stabilityDays ?? null,
-        productionSuccessCount: row.productionSuccessCount ?? 0,
-        productionSessionCount: row.productionSessionCount ?? 0,
-      })),
+      (await deps.pivotRepository.findAudioSpokenWordEvidence(userId)).map(toSpokenMasteryRow),
     countRevealTapsSince: (userId, since) =>
       deps.activityService.countRevealTapsSince(userId, since),
     now: deps.now ?? (() => new Date()),

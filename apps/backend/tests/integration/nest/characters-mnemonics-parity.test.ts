@@ -54,7 +54,7 @@
  * GET 60/min, POST 10/min, PUT 30/min, DELETE 30/min, auth 5/min) so each
  * request gets its own bucket and never trips a limiter mid-suite.
  *
- * DB-backed (real Prisma against the test database). A missing `DATABASE_URL` fails the
+ * DB-backed (real Prisma against the test database). A missing `TEST_DATABASE_URL` fails the
  * suite fast (`checkDatabase()` calls `getDatabaseUrl()`, which throws); an unreachable DB
  * skips it (`describe.skipIf`).
  *

@@ -119,6 +119,8 @@ describe("buildKpiReport (Epic 47 / Story 47-9)", () => {
   });
 });
 
+const noPivotLearners = { listFastCasualLearners: async () => [] };
+
 describe("KpiReportService (Epic 47 / Story 47-9)", () => {
   function fakeRepository(rows: Array<Record<string, unknown>>, transitions: unknown[] = []) {
     return {
@@ -138,7 +140,11 @@ describe("KpiReportService (Epic 47 / Story 47-9)", () => {
         createdAt: NOW,
       },
     ]);
-    const service = new KpiReportService(repo as unknown as TelemetryReadRepository, () => NOW);
+    const service = new KpiReportService(
+      repo as unknown as TelemetryReadRepository,
+      noPivotLearners,
+      () => NOW,
+    );
 
     const report = await service.loadReport();
 
@@ -156,7 +162,11 @@ describe("KpiReportService (Epic 47 / Story 47-9)", () => {
 
   it("marks the pivot-state and CR/PS rows insufficient when the learner lists are empty", async () => {
     const repo = fakeRepository([]);
-    const service = new KpiReportService(repo as unknown as TelemetryReadRepository, () => NOW);
+    const service = new KpiReportService(
+      repo as unknown as TelemetryReadRepository,
+      noPivotLearners,
+      () => NOW,
+    );
 
     const report = await service.loadReport();
 
@@ -169,12 +179,54 @@ describe("KpiReportService (Epic 47 / Story 47-9)", () => {
     }
   });
 
+  it("feeds the pivot learner source into the clean-hanzi and churn tiles (Story 47-12)", async () => {
+    const repo = fakeRepository([]);
+    const pivotLearners = {
+      listFastCasualLearners: vi.fn().mockResolvedValue([
+        {
+          userId: "adopter",
+          track: "fast_casual",
+          masteredSpoken: 1000,
+          pivotAcknowledgedAt: new Date(NOW.getTime() - 10 * 86_400_000),
+        },
+        { userId: "waiting", track: "fast_casual", masteredSpoken: 0, pivotAcknowledgedAt: null },
+      ]),
+    };
+    const service = new KpiReportService(
+      repo as unknown as TelemetryReadRepository,
+      pivotLearners,
+      () => NOW,
+    );
+
+    const report = await service.loadReport();
+
+    expect(pivotLearners.listFastCasualLearners).toHaveBeenCalledTimes(1);
+    // One of the two Fast Casual learners has adopted clean hanzi.
+    expect(report.cleanHanziAdoption).toMatchObject({
+      value: 0.5,
+      insufficient: false,
+      numerator: 1,
+      denominator: 2,
+    });
+    // The only cohort member (the adopter) has no activity in the window, so the cohort churned.
+    expect(report.pivotChurnCohort).toMatchObject({
+      value: 1,
+      insufficient: false,
+      numerator: 1,
+      denominator: 1,
+    });
+  });
+
   it("propagates a repository failure to the caller", async () => {
     const repo = {
       listActivityEvents: vi.fn().mockRejectedValue(new Error("db down")),
       listPathTransitions: vi.fn(),
     };
-    const service = new KpiReportService(repo as unknown as TelemetryReadRepository, () => NOW);
+    const service = new KpiReportService(
+      repo as unknown as TelemetryReadRepository,
+      noPivotLearners,
+      () => NOW,
+    );
     await expect(service.loadReport()).rejects.toThrow("db down");
   });
 });

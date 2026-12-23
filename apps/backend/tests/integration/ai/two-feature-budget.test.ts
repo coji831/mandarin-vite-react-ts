@@ -44,7 +44,9 @@ describe.skipIf(!db.available)("two-feature shared AI budget (Story 34-6)", () =
     const nowIso = "2026-12-18T10:00:00.000Z";
     const userId = "user-two-feature-1";
     const flags = new DefaultFlagStore();
-    const counterStore = new InMemoryQuotaCounterStore();
+    // Pin the counter store to the same clock as the writer and QuotaService so its expiry
+    // (next UTC midnight after nowIso) is ahead of the store's clock, whatever the wall clock is.
+    const counterStore = new InMemoryQuotaCounterStore({ now: () => new Date(nowIso).getTime() });
     const rows: AICallLogInsert[] = [];
 
     const fakeRepository = {

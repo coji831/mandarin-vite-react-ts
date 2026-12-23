@@ -16,12 +16,16 @@ const db = await checkDatabase();
 const backendRoot = fileURLToPath(new URL("../../", import.meta.url));
 const workDir = fs.mkdtempSync(path.join(os.tmpdir(), "verify-query-"));
 
-function runQuery(sql: string): { status: number | null; stdout: string; stderr: string } {
+function runQuery(
+  sql: string,
+  env: Record<string, string> = {},
+): { status: number | null; stdout: string; stderr: string } {
   const file = path.join(workDir, "statement.sql");
   fs.writeFileSync(file, sql, "utf8");
   return spawnSync(process.execPath, ["--import", "tsx", "scripts/verify/query.ts", file], {
     cwd: backendRoot,
     encoding: "utf8",
+    env: { ...process.env, ...env },
   });
 }
 
@@ -48,4 +52,14 @@ describe.skipIf(!db.available)("verify/query.ts read-only guard", () => {
     expect(result.status).toBe(1);
     expect(result.stderr).toContain("read-only transaction");
   });
+
+  it.each(["UTC", "Asia/Tokyo", "America/Los_Angeles"])(
+    "returns timestamp and date values unshifted when the machine timezone is %s",
+    (timezone) => {
+      const sql = "SELECT TIMESTAMP '2026-12-22 10:30:00' AS ts, DATE '2026-12-22' AS d";
+      const result = runQuery(sql, { TZ: timezone });
+      expect(result.status).toBe(0);
+      expect(JSON.parse(result.stdout)).toEqual([{ ts: "2026-12-22 10:30:00", d: "2026-12-22" }]);
+    },
+  );
 });

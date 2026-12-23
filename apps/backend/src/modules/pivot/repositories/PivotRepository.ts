@@ -22,6 +22,49 @@ export class PivotRepository {
     });
   }
 
+  /**
+   * Every Fast Casual learner's PhaseGate pivot fields, for the admin KPI read. A learner with no
+   * track is never a Fast Casual learner, so the filter lives in the query.
+   */
+  async listFastCasualGateStates(): Promise<
+    { userId: string; pivotPreviewAcknowledgedAt: Date | null }[]
+  > {
+    return prisma.phaseGate.findMany({
+      where: { track: "fast_casual" },
+      select: { userId: true, pivotPreviewAcknowledgedAt: true },
+    });
+  }
+
+  /**
+   * The `audio_spoken` word SRS rows for a set of learners, in one query, for the admin KPI read.
+   * An empty list returns `[]` without a query.
+   */
+  async listAudioSpokenWordEvidenceForUsers(userIds: readonly string[]): Promise<
+    {
+      userId: string;
+      skillDimension: string | null;
+      stabilityDays: number | null;
+      productionSuccessCount: number | null;
+      productionSessionCount: number | null;
+    }[]
+  > {
+    if (userIds.length === 0) return [];
+    return prisma.srsCardState.findMany({
+      where: {
+        userId: { in: [...userIds] },
+        itemType: "word",
+        skillDimension: SKILL_DIMENSIONS.AUDIO_SPOKEN,
+      },
+      select: {
+        userId: true,
+        skillDimension: true,
+        stabilityDays: true,
+        productionSuccessCount: true,
+        productionSessionCount: true,
+      },
+    });
+  }
+
   /** The learner's `audio_spoken` word SRS rows, for the mastered-spoken count. */
   async findAudioSpokenWordEvidence(userId: string): Promise<
     {

@@ -28,7 +28,7 @@
  *
  * DB-backed (real Prisma against the test database — registers two real users,
  * seeds their SRS rows, cleans everything up in `afterAll`). A missing
- * `DATABASE_URL` fails the suite fast (`checkDatabase()` calls `getDatabaseUrl()`, which
+ * `TEST_DATABASE_URL` fails the suite fast (`checkDatabase()` calls `getDatabaseUrl()`, which
  * throws); an unreachable DB skips it (`describe.skipIf`).
  *
  * Run via: cd apps/backend && npm run test:integration -- review-guest-isolation

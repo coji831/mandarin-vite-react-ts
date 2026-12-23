@@ -30,7 +30,7 @@ describe.skipIf(!db.available || !writesAllowed)(
   "CharacterProgress projection (Story 27-4, DB)",
   () => {
     const review = new ReviewService(new ReviewRepository(), {
-      record: () => undefined,
+      recordWithin: async () => undefined,
     } as never);
     const progression = new ProgressionService(new ProgressionRepository());
     let USER = "";

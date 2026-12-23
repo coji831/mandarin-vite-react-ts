@@ -11,6 +11,7 @@
 import { Module } from "@nestjs/common";
 import { PivotRepository } from "../repositories/PivotRepository.js";
 import { createPivotStatusService, PivotStatusService } from "../services/pivotStatus.js";
+import { PivotLearnerStateReader } from "../services/PivotLearnerStateReader.js";
 import { ActivityModule, ActivityService } from "../../activity/index.js";
 
 @Module({
@@ -18,12 +19,18 @@ import { ActivityModule, ActivityService } from "../../activity/index.js";
   providers: [
     { provide: PivotRepository, useFactory: () => new PivotRepository() },
     {
+      provide: PivotLearnerStateReader,
+      useFactory: (pivotRepository: PivotRepository) =>
+        new PivotLearnerStateReader(pivotRepository),
+      inject: [PivotRepository],
+    },
+    {
       provide: PivotStatusService,
       useFactory: (pivotRepository: PivotRepository, activityService: ActivityService) =>
         createPivotStatusService({ pivotRepository, activityService }),
       inject: [PivotRepository, ActivityService],
     },
   ],
-  exports: [PivotStatusService],
+  exports: [PivotStatusService, PivotLearnerStateReader],
 })
 export class PivotModule {}

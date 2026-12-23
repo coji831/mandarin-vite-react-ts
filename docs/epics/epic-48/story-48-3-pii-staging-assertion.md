@@ -25,7 +25,7 @@ type: story
 ### Rules
 
 - The assertion runs at staging seed time, not only in unit tests.
-- Integration tests run against the disposable `DATABASE_URL` only.
+- Integration tests run against the disposable `TEST_DATABASE_URL` (the Neon `test` branch; `tests/setup.ts` maps it into `DATABASE_URL`) only.
 
 ## Verification
 

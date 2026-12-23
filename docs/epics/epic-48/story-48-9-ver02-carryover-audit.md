@@ -13,7 +13,7 @@ type: story
 
 **As a** platform owner, **I want** the carryover maths and the pivot telemetry checked over a long simulated history, **so that** the launch gate VER-02 is evidence and not an assumption.
 
-The carryover calculator is the pure function from epic 41 (story 41-2). The pivot telemetry is the 47 read path. Both run over seeded histories on the disposable `DATABASE_URL`.
+The carryover calculator is the pure function from epic 41 (story 41-2). The pivot telemetry is the 47 read path. Both run over seeded histories on the disposable `TEST_DATABASE_URL` (the Neon `test` branch).
 
 ### Acceptance criteria
 
@@ -23,7 +23,7 @@ The carryover calculator is the pure function from epic 41 (story 41-2). The piv
 
 ### Rules
 
-- Integration tests run against the disposable `DATABASE_URL` only.
+- Integration tests run against the disposable `TEST_DATABASE_URL` (the Neon `test` branch; `tests/setup.ts` maps it into `DATABASE_URL`) only.
 
 ## Verification
 

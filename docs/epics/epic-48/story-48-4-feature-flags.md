@@ -27,7 +27,7 @@ Store decision (recorded in the epic README): the recommended default is that 48
 ### Rules
 
 - A flag that cannot be evaluated falls back to the prior behaviour.
-- Integration tests run against the disposable `DATABASE_URL` only.
+- Integration tests run against the disposable `TEST_DATABASE_URL` (the Neon `test` branch; `tests/setup.ts` maps it into `DATABASE_URL`) only.
 
 ## Verification
 

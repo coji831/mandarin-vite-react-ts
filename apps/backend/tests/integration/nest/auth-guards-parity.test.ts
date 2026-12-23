@@ -36,7 +36,7 @@
  *
  * HERMETIC: no database — `PrismaClient` is overridden with a stub and
  * `REDIS_URL` is emptied (no-op cache), so this file runs even without a
- * DATABASE_URL (unlike the DB-gated `route-parity.test.ts`).
+ * TEST_DATABASE_URL (unlike the DB-gated `route-parity.test.ts`).
  *
  * Placed under `tests/integration/` → runs via `npm run test:integration`.
  */

@@ -1,14 +1,14 @@
 ---
 purpose: Infrastructure configuration management
 status: active
-last-verified: 2026-01-09
+last-verified: 2026-12-22
 type: guide
 ---
 
 # Infrastructure Configuration Management
 
 **Category:** Infrastructure & DevOps  
-**Last Updated:** January 9, 2026
+**Last Updated:** December 22, 2026
 
 ---
 
@@ -110,14 +110,14 @@ DATABASE_URL=postgresql://localhost:5432/my_custom_db
 
 ### When to Use Each File
 
-| File               | Purpose            | Committed? | Use Case                                   |
-| ------------------ | ------------------ | ---------- | ------------------------------------------ |
-| `.env`             | Shared defaults    | ✅ Yes     | Non-sensitive defaults all developers need |
-| `.env.example`     | Template           | ✅ Yes     | Onboarding new developers                  |
-| `.env.local`       | Local overrides    | ❌ No      | Developer-specific settings, secrets       |
-| `.env.development` | Dev-only defaults  | ✅ Yes     | Dev-specific non-sensitive config          |
-| `.env.production`  | Prod-only defaults | ✅ Yes     | Prod-specific non-sensitive config         |
-| `.env.test`        | Test-specific      | ⚠️ Maybe   | Only if tests need different config        |
+| File               | Purpose            | Committed? | Use Case                                                                                                        |
+| ------------------ | ------------------ | ---------- | --------------------------------------------------------------------------------------------------------------- |
+| `.env`             | Shared defaults    | ✅ Yes     | Non-sensitive defaults all developers need                                                                      |
+| `.env.example`     | Template           | ✅ Yes     | Onboarding new developers                                                                                       |
+| `.env.local`       | Local overrides    | ❌ No      | Developer-specific settings, secrets                                                                            |
+| `.env.development` | Dev-only defaults  | ✅ Yes     | Dev-specific non-sensitive config                                                                               |
+| `.env.production`  | Prod-only defaults | ✅ Yes     | Prod-specific non-sensitive config                                                                              |
+| `.env.test`        | Test-specific      | ⚠️ Maybe   | Only if tests need different config (this repo does not use it: see the callout under Test Database Management) |
 
 ---
 
@@ -394,6 +394,8 @@ jest.mock("./config/env", () => ({
 ### Test Database Management
 
 **Pattern:** Separate test database
+
+> **This repo (2026-12-22):** the pattern is one root `.env.local` that holds both values. `DATABASE_URL` is the Neon dev branch. `TEST_DATABASE_URL` is the Neon `test` branch, cloned from dev and disposable. `tests/setup.ts` maps the second into the first for integration runs and refuses to run when they are equal. No `.env.test` file is read. Setup, commands and the reset procedure: [Test Database (Neon branch `test`)](../../guides/setup/database.md#test-database-neon-branch-test). The example below is the generic pattern.
 
 ```env
 # .env.local (development)

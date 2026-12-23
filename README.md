@@ -138,6 +138,8 @@ cp .env.example .env.local
 
 > **Full variable reference:** See [Environment Setup Guide](docs/guides/getting-started/environment-setup.md) for all required and optional variables, including database, auth, Redis, and Google Cloud configuration.
 
+> **Integration tests** (`npm run test:integration` in `apps/backend`) use `TEST_DATABASE_URL`, the disposable Neon `test` branch, never the dev branch. See [Test Database](docs/guides/setup/database.md#test-database-neon-branch-test).
+
 ## 🤝 Contributing
 
 We welcome contributions! Please follow these guidelines:

@@ -7,8 +7,8 @@
  *   `SrsFittingService.fitUserIfDue` run with the real optimizer; the row ends `fitted` with 21
  *   finite weights and `fittedAt` set.
  *
- *   Database selection: the test reads `DATABASE_URL` through `getDatabaseUrl()` and builds its own
- *   Prisma client from it, injecting that client into the repository. Throws when `DATABASE_URL` is
+ *   Database selection: the test reads `TEST_DATABASE_URL` through `getDatabaseUrl()` and builds its own
+ *   Prisma client from it, injecting that client into the repository. Throws when `TEST_DATABASE_URL` is
  *   unset; skipped when the database does not answer a probe. It writes and then deletes rows for
  *   generated user ids only.
  *
@@ -33,7 +33,7 @@ import { getDatabaseUrl } from "./helpers/db.js";
 
 const { PrismaClient } = prismaPkg;
 
-/** Read at module top. Throws when DATABASE_URL is unset, so a missing variable never skips. */
+/** Read at module top. Throws when TEST_DATABASE_URL is unset, so a missing variable never skips. */
 const testDatabaseUrl = getDatabaseUrl();
 
 function createTestPrisma(connectionString: string) {
