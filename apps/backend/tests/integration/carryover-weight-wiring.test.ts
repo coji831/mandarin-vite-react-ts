@@ -58,6 +58,8 @@ let priorBridgeFlag: {
   rolloutCohort: string[];
   updatedByAdminId: string | null;
 } | null = null;
+/** True only once the prior-state read has resolved. A thrown read leaves `priorBridgeFlag` null, which must not mean "row absent". */
+let priorBridgeFlagRead = false;
 
 /** Puts `bridge_enabled` ON for every learner so the carryover read reaches its handler. */
 async function setBridgeFlagOn(): Promise<void> {
@@ -97,6 +99,7 @@ describe("carryover weight wired into the carryover read against the test databa
       where: { flagKey: BRIDGE_FLAG_KEY },
       select: { isEnabled: true, rolloutCohort: true, updatedByAdminId: true },
     });
+    priorBridgeFlagRead = true;
     await setBridgeFlagOn();
 
     await prisma.carryoverWeight.deleteMany({ where: { id: ROW_ID } });
@@ -127,7 +130,9 @@ describe("carryover weight wired into the carryover read against the test databa
       await prisma.carryoverWeight.deleteMany({ where: { id: ROW_ID } });
     } finally {
       try {
-        await restoreBridgeFlag();
+        if (priorBridgeFlagRead) {
+          await restoreBridgeFlag();
+        }
       } finally {
         await disconnectDatabase();
       }

@@ -68,11 +68,7 @@ import { ReviewService } from "../../review/services/ReviewService.js";
 import type { PivotStatusResponse } from "@mandarin/shared-types";
 import { PivotStatusService } from "../../pivot/index.js";
 import { OptionalAuthGuard } from "../../../nest/guards/optional-auth.guard.js";
-import {
-  ReleaseFlagEvaluator,
-  ReleaseFlagGuard,
-  RequireReleaseFlag,
-} from "../../release-flags/index.js";
+import { ReleaseFlagGuard, RequireReleaseFlag } from "../../release-flags/index.js";
 import { DenyAdminStudyWriteGuard } from "../../../nest/guards/deny-admin-study-write.guard.js";
 import { RequireAuthGuard } from "../../../nest/guards/require-auth.guard.js";
 
@@ -87,7 +83,6 @@ export class ProgressionNestController {
     @Inject(ProgressionService) private readonly progressionService: ProgressionService,
     @Inject(ReviewService) private readonly reviewService: ReviewService,
     @Inject(PivotStatusService) private readonly pivotStatusService: PivotStatusService,
-    @Inject(ReleaseFlagEvaluator) private readonly releaseFlags: ReleaseFlagEvaluator,
   ) {}
 
   /**
@@ -280,11 +275,7 @@ export class ProgressionNestController {
   @UseGuards(OptionalAuthGuard)
   async getPivotStatus(@Req() req: Request): Promise<PivotStatusResponse> {
     try {
-      const userId = req.userId;
-      const enabled = await this.releaseFlags.isEnabled("month4_pivot_enabled", {
-        userId: userId ?? null,
-      });
-      return await this.pivotStatusService.getStatus(enabled ? userId : undefined);
+      return await this.pivotStatusService.getStatusForRequest(req.userId);
     } catch (error) {
       logger.error("Error fetching pivot status", error);
       throw new InternalServerErrorException({

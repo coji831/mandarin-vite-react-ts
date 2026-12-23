@@ -212,6 +212,8 @@ let priorBridgeFlag: {
   rolloutCohort: string[];
   updatedByAdminId: string | null;
 } | null = null;
+/** True only once the prior-state read has resolved. A thrown read leaves `priorBridgeFlag` null, which must not mean "row absent". */
+let priorBridgeFlagRead = false;
 
 /** Puts `bridge_enabled` ON for every learner so the bridge routes reach the admin guard. */
 async function setBridgeFlagOn(): Promise<void> {
@@ -241,6 +243,7 @@ describe("admin tokens cannot mutate personal study state against the test datab
       where: { flagKey: BRIDGE_FLAG_KEY },
       select: { isEnabled: true, rolloutCohort: true, updatedByAdminId: true },
     });
+    priorBridgeFlagRead = true;
     await setBridgeFlagOn();
 
     app = await NestFactory.create(AppModule, { logger: false });
@@ -262,7 +265,9 @@ describe("admin tokens cannot mutate personal study state against the test datab
       await app?.close();
     } finally {
       try {
-        await restoreBridgeFlag();
+        if (priorBridgeFlagRead) {
+          await restoreBridgeFlag();
+        }
       } finally {
         await disconnectDatabase();
       }

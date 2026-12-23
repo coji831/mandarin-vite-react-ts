@@ -28,9 +28,16 @@ import {
 import { GATE_THRESHOLDS } from "../../../config/gate-thresholds.js";
 import { PivotRepository } from "../repositories/PivotRepository.js";
 import { ActivityService } from "../../activity/index.js";
+import type { ReleaseFlagEvaluator } from "../../release-flags/index.js";
 
 /** Trailing window for the readiness diagnostic, in days (Epic 40 BR pre-answer). */
 export const READINESS_WINDOW_DAYS = 7;
+
+/** The release flag that gates the pivot status read and the acknowledgment write (Epic 48 / 48-4). */
+export const PIVOT_RELEASE_FLAG_KEY = "month4_pivot_enabled";
+
+/** The one evaluator method the status read needs; injected, never constructed here. */
+export type PivotReleaseFlags = Pick<ReleaseFlagEvaluator, "isEnabled">;
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
@@ -82,7 +89,22 @@ export function toPivotTrack(value: string | null | undefined): PivotTrack | nul
 }
 
 export class PivotStatusService {
-  constructor(private readonly ports: PivotStatusPorts) {}
+  constructor(
+    private readonly ports: PivotStatusPorts,
+    private readonly releaseFlags: PivotReleaseFlags,
+  ) {}
+
+  /**
+   * The status a request is served (Epic 48 / Story 48-4). `month4_pivot_enabled` OFF answers the
+   * empty pre-pivot body a guest gets, never the learner's own status, and reads no learner row.
+   * The flag is evaluated for the signed-in userId, or for a null userId when the request is a guest.
+   */
+  async getStatusForRequest(userId: string | null | undefined): Promise<PivotStatusResponse> {
+    const enabled = await this.releaseFlags.isEnabled(PIVOT_RELEASE_FLAG_KEY, {
+      userId: userId ?? null,
+    });
+    return this.getStatus(enabled ? userId : undefined);
+  }
 
   /**
    * The effective pivot flag (`eligible && acknowledged`), for callers that do not need
@@ -147,20 +169,24 @@ export class PivotStatusService {
 export function createPivotStatusService(deps: {
   pivotRepository: Pick<PivotRepository, "findPhaseGateByUser" | "findAudioSpokenWordEvidence">;
   activityService: Pick<ActivityService, "countRevealTapsSince">;
+  releaseFlags: PivotReleaseFlags;
   now?: () => Date;
 }): PivotStatusService {
-  return new PivotStatusService({
-    findGate: async (userId) => {
-      const gate = await deps.pivotRepository.findPhaseGateByUser(userId);
-      return {
-        track: toPivotTrack(gate?.track ?? null),
-        acknowledged: gate?.pivotPreviewAcknowledgedAt != null,
-      };
+  return new PivotStatusService(
+    {
+      findGate: async (userId) => {
+        const gate = await deps.pivotRepository.findPhaseGateByUser(userId);
+        return {
+          track: toPivotTrack(gate?.track ?? null),
+          acknowledged: gate?.pivotPreviewAcknowledgedAt != null,
+        };
+      },
+      findSpokenRows: async (userId) =>
+        (await deps.pivotRepository.findAudioSpokenWordEvidence(userId)).map(toSpokenMasteryRow),
+      countRevealTapsSince: (userId, since) =>
+        deps.activityService.countRevealTapsSince(userId, since),
+      now: deps.now ?? (() => new Date()),
     },
-    findSpokenRows: async (userId) =>
-      (await deps.pivotRepository.findAudioSpokenWordEvidence(userId)).map(toSpokenMasteryRow),
-    countRevealTapsSince: (userId, since) =>
-      deps.activityService.countRevealTapsSince(userId, since),
-    now: deps.now ?? (() => new Date()),
-  });
+    deps.releaseFlags,
+  );
 }

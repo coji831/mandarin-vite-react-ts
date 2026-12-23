@@ -13,9 +13,10 @@ import { PivotRepository } from "../repositories/PivotRepository.js";
 import { createPivotStatusService, PivotStatusService } from "../services/pivotStatus.js";
 import { PivotLearnerStateReader } from "../services/PivotLearnerStateReader.js";
 import { ActivityModule, ActivityService } from "../../activity/index.js";
+import { ReleaseFlagsModule, ReleaseFlagEvaluator } from "../../release-flags/index.js";
 
 @Module({
-  imports: [ActivityModule],
+  imports: [ActivityModule, ReleaseFlagsModule],
   providers: [
     { provide: PivotRepository, useFactory: () => new PivotRepository() },
     {
@@ -26,9 +27,12 @@ import { ActivityModule, ActivityService } from "../../activity/index.js";
     },
     {
       provide: PivotStatusService,
-      useFactory: (pivotRepository: PivotRepository, activityService: ActivityService) =>
-        createPivotStatusService({ pivotRepository, activityService }),
-      inject: [PivotRepository, ActivityService],
+      useFactory: (
+        pivotRepository: PivotRepository,
+        activityService: ActivityService,
+        releaseFlags: ReleaseFlagEvaluator,
+      ) => createPivotStatusService({ pivotRepository, activityService, releaseFlags }),
+      inject: [PivotRepository, ActivityService, ReleaseFlagEvaluator],
     },
   ],
   exports: [PivotStatusService, PivotLearnerStateReader],

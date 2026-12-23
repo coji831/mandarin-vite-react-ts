@@ -84,7 +84,7 @@ describe("usePivotStatus", () => {
     expect(result.current.pivoted).toBe(false);
   });
 
-  it("a 200 empty body from the flag-off route is the pre-pivot not-eligible state, not an error (Epic 48 contract change)", async () => {
+  it("a not-eligible status from the service (no track, none mastered) maps to pre-pivot, not an error", async () => {
     const flagOffBody: PivotStatusResponse = {
       pivoted: false,
       eligible: false,

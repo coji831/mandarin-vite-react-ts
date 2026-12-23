@@ -1,12 +1,14 @@
 /**
  * @file apps/backend/src/modules/progression/nest/__tests__/pivot-status-release-flag-gate.test.ts
- * @description Epic 48 / Story 48-4 (hermetic): `GET /v1/progression/pivot-status` is gated by
- *   `month4_pivot_enabled`. The controller runs in a Nest testing module with the real
- *   `OptionalAuthGuard` and `ReleaseFlagGuard`; the flag store is a stub `ReleaseFlagEvaluator`, so
- *   no database is queried. The DB-backed proof is `tests/integration/release-flag-gated-surfaces.test.ts`.
- *   Covers: ON serves a signed-in learner; OFF answers 200 with the empty pre-pivot status (flag-off
- *   is an expected state, not an error: Epic 48 contract change from 404); a guest reaches the status
- *   branch when the evaluator says ON (the evaluator owns the guest follow policy).
+ * @description Epic 48 / Story 48-4 (hermetic): the `GET /v1/progression/pivot-status` HTTP contract.
+ *   The controller runs in a Nest testing module with the real `OptionalAuthGuard`; the pivot status
+ *   service is a stub. The flag policy (`month4_pivot_enabled`, the guest follow rule, the choice of
+ *   userId) lives in `PivotStatusService.getStatusForRequest` and is pinned by
+ *   `modules/pivot/services/__tests__/pivotStatus.test.ts`. The DB-backed proof is
+ *   `tests/integration/release-flag-gated-surfaces.test.ts`.
+ *   Covers the controller's part: the signed-in userId (or undefined for a guest) reaches the service,
+ *   and the service's body is returned as a 200. Flag-off is an expected state, not an error (Epic 48
+ *   contract change from 404), so the empty pre-pivot body is a 200 here too.
  */
 import "reflect-metadata";
 import { describe, it, expect, vi, beforeAll, afterAll, beforeEach } from "vitest";
@@ -28,16 +30,13 @@ import { ReleaseFlagEvaluator } from "../../../release-flags/index.js";
 const LEARNER_ID = "learner-pivot-gate-1";
 const LEARNER_TOKEN = "learner-token";
 
-const EMPTY_STATUS = {
+const SIGNED_IN_STATUS = {
   pivoted: false,
-  track: null,
-  masteredSpoken: 0,
+  track: "fast_casual",
+  masteredSpoken: 7,
 };
 
-/**
- * The pre-pivot body the service returns for a guest (no userId, `getStatus(undefined)`). The
- * flag-off answer is this same body: Epic 48 / Story 48-4 contract change, flag-off is 200 not 404.
- */
+/** The pre-pivot body the service returns when the flag is off or for a guest. */
 const PRE_PIVOT_EMPTY = {
   pivoted: false,
   eligible: false,
@@ -48,10 +47,11 @@ const PRE_PIVOT_EMPTY = {
   readiness: { dependencyRatio: null, homophoneClusters: 0 },
 };
 
-const getStatus = vi.fn(async (userId?: string) => (userId ? EMPTY_STATUS : PRE_PIVOT_EMPTY));
-const isEnabled = vi.fn(async () => true);
+const getStatusForRequest = vi.fn(async (userId?: string) =>
+  userId ? SIGNED_IN_STATUS : PRE_PIVOT_EMPTY,
+);
 
-describe("GET /v1/progression/pivot-status is gated by month4_pivot_enabled (Epic 48 / Story 48-4, hermetic)", () => {
+describe("GET /v1/progression/pivot-status passes the request's userId to the pivot status service (Epic 48 / Story 48-4, hermetic)", () => {
   let app: INestApplication;
 
   beforeAll(async () => {
@@ -60,8 +60,9 @@ describe("GET /v1/progression/pivot-status is gated by month4_pivot_enabled (Epi
       providers: [
         { provide: ProgressionService, useValue: {} },
         { provide: ReviewService, useValue: {} },
-        { provide: PivotStatusService, useValue: { getStatus } },
-        { provide: ReleaseFlagEvaluator, useValue: { isEnabled } },
+        { provide: PivotStatusService, useValue: { getStatusForRequest } },
+        // The acknowledge route's ReleaseFlagGuard needs the evaluator; the status route does not use it.
+        { provide: ReleaseFlagEvaluator, useValue: { isEnabled: vi.fn(async () => true) } },
         {
           provide: JwtService,
           useValue: {
@@ -84,22 +85,20 @@ describe("GET /v1/progression/pivot-status is gated by month4_pivot_enabled (Epi
 
   beforeEach(() => {
     vi.clearAllMocks();
-    isEnabled.mockResolvedValue(true);
   });
 
-  it("serves a signed-in learner when month4_pivot_enabled is ON, evaluated for that user", async () => {
+  it("serves a signed-in learner the status the service returns for that learner", async () => {
     const res = await request(app.getHttpServer())
       .get("/v1/progression/pivot-status")
       .set("Authorization", `Bearer ${LEARNER_TOKEN}`);
 
     expect(res.status).toBe(200);
-    expect(res.body).toEqual(EMPTY_STATUS);
-    expect(isEnabled).toHaveBeenCalledWith("month4_pivot_enabled", { userId: LEARNER_ID });
-    expect(getStatus).toHaveBeenCalledWith(LEARNER_ID);
+    expect(res.body).toEqual(SIGNED_IN_STATUS);
+    expect(getStatusForRequest).toHaveBeenCalledWith(LEARNER_ID);
   });
 
-  it("answers 200 with the empty pre-pivot status for a signed-in learner when month4_pivot_enabled is OFF (contract change: was 404)", async () => {
-    isEnabled.mockResolvedValue(false);
+  it("answers 200 with the empty pre-pivot body the service returns for a signed-in learner when the flag is off (contract change: was 404)", async () => {
+    getStatusForRequest.mockResolvedValueOnce(PRE_PIVOT_EMPTY);
 
     const res = await request(app.getHttpServer())
       .get("/v1/progression/pivot-status")
@@ -107,26 +106,14 @@ describe("GET /v1/progression/pivot-status is gated by month4_pivot_enabled (Epi
 
     expect(res.status).toBe(200);
     expect(res.body).toEqual(PRE_PIVOT_EMPTY);
-    expect(isEnabled).toHaveBeenCalledWith("month4_pivot_enabled", { userId: LEARNER_ID });
-    expect(getStatus).toHaveBeenCalledWith(undefined);
-    expect(getStatus).not.toHaveBeenCalledWith(LEARNER_ID);
+    expect(getStatusForRequest).toHaveBeenCalledWith(LEARNER_ID);
   });
 
-  it("evaluates a guest with a null userId and serves the status when the evaluator says ON", async () => {
-    const res = await request(app.getHttpServer()).get("/v1/progression/pivot-status");
-
-    expect(res.status).toBe(200);
-    expect(isEnabled).toHaveBeenCalledWith("month4_pivot_enabled", { userId: null });
-    expect(getStatus).toHaveBeenCalledWith(undefined);
-  });
-
-  it("answers a guest 200 with the empty pre-pivot status when the evaluator says OFF (contract change: was 404)", async () => {
-    isEnabled.mockResolvedValue(false);
-
+  it("passes an undefined userId for a guest and serves the service's guest status", async () => {
     const res = await request(app.getHttpServer()).get("/v1/progression/pivot-status");
 
     expect(res.status).toBe(200);
     expect(res.body).toEqual(PRE_PIVOT_EMPTY);
-    expect(getStatus).toHaveBeenCalledWith(undefined);
+    expect(getStatusForRequest).toHaveBeenCalledWith(undefined);
   });
 });

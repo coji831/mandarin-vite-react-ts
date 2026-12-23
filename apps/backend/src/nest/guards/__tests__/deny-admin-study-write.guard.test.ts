@@ -7,10 +7,14 @@
  *   - an ADMIN token on a study-write route is refused with 403 FORBIDDEN and the stable refusal payload;
  *   - a LEARNER token passes, and so does a guest (no req.user), so the guard never changes guest behaviour;
  *   - an excluded (non-study) route does not carry the guard, so an ADMIN token there is not refused by it.
+ *
+ * Production wiring (every study-write route carries the guard) is not asserted here: a local fixture
+ * class cannot prove it. `tests/integration/admin-study-write-refusal.test.ts` enumerates the real
+ * controllers and asserts the guard on each study-write route.
  */
 import { describe, it, expect } from "vitest";
 import type { ExecutionContext } from "@nestjs/common";
-import { ForbiddenException, Post, UseGuards } from "@nestjs/common";
+import { ForbiddenException, Post } from "@nestjs/common";
 import { GUARDS_METADATA } from "@nestjs/common/constants.js";
 import type { Request } from "express";
 import {
@@ -29,13 +33,6 @@ function createContext(req: Request): ExecutionContext {
 
 function requestWithUser(user: Record<string, unknown> | undefined): Request {
   return { user } as unknown as Request;
-}
-
-/** A study-write route, guarded the way the production controllers guard it. */
-class StudyWriteRouteController {
-  @Post("attempts")
-  @UseGuards(DenyAdminStudyWriteGuard)
-  write(): void {}
 }
 
 /** A non-study route (the login exclusion): no DenyAdminStudyWriteGuard on its handler. */
@@ -77,12 +74,6 @@ describe("DenyAdminStudyWriteGuard", () => {
     const ctx = createContext(requestWithUser(undefined));
 
     expect(guard.canActivate(ctx)).toBe(true);
-  });
-
-  it("is attached to a study-write route handler", () => {
-    const guards = Reflect.getMetadata(GUARDS_METADATA, StudyWriteRouteController.prototype.write);
-
-    expect(guards).toEqual([DenyAdminStudyWriteGuard]);
   });
 
   it("is not attached to an excluded route, so an ADMIN token there is not refused by this guard", () => {
