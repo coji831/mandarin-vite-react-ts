@@ -55,7 +55,8 @@ vi.mock("../../hooks/useReview", () => ({
   useReview: () => mockUseReview(),
 }));
 
-vi.mock("shared/hooks", () => ({
+vi.mock("shared/hooks", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("shared/hooks")>()),
   useAudioItemPlayback: () => ({
     play: vi.fn(),
     isPlaying: false,

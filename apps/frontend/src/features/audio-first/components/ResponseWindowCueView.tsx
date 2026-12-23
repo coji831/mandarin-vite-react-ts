@@ -33,6 +33,8 @@ export type ResponseWindowCueViewProps = {
   /** Audio failed: the item's text is shown in its place. */
   audioFailed: boolean;
   fallbackText?: string;
+  /** Language tag of the fallback text when it is shown in traditional characters. */
+  fallbackLang?: string;
   offline: boolean;
 };
 
@@ -56,6 +58,7 @@ export function ResponseWindowCueView({
   onReplay,
   audioFailed,
   fallbackText,
+  fallbackLang,
   offline,
 }: ResponseWindowCueViewProps) {
   return (
@@ -80,7 +83,11 @@ export function ResponseWindowCueView({
       </div>
       {audioFailed ? (
         <Alert tone="warn" title={AUDIO_FAILED_TITLE}>
-          {fallbackText ? <span className="font-2xl fw-600">{fallbackText}</span> : null}
+          {fallbackText ? (
+            <span lang={fallbackLang} className="font-2xl fw-600">
+              {fallbackText}
+            </span>
+          ) : null}
         </Alert>
       ) : null}
       {offline ? (

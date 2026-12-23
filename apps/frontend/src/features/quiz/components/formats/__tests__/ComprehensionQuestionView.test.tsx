@@ -13,6 +13,8 @@ import { MemoryRouter } from "react-router-dom";
 import { ComprehensionQuestionView } from "../ComprehensionQuestionView";
 import { useQuizSessionStore } from "../../../stores/quizSessionStore";
 import { createInitialSession } from "../../../types";
+import { useScriptStore } from "shared/store";
+import { showTraditionalScript } from "src/mocks/scriptMapFixture";
 import type { QuizQuestion } from "../../../types";
 
 const TYPED: QuizQuestion = {
@@ -226,5 +228,27 @@ describe("ComprehensionQuestionView — empty state", () => {
 
     expect(screen.getByText("No comprehension questions yet")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Back to Practices" })).toBeInTheDocument();
+  });
+});
+
+describe("ComprehensionQuestionView — traditional script (Story 49-4)", () => {
+  afterEach(() => {
+    useScriptStore.getState().reset();
+    vi.restoreAllMocks();
+  });
+
+  it("shows the sentence converted and submits a traditional answer in simplified", async () => {
+    showTraditionalScript();
+    seed(TYPED, { sentence: "小王学习。" });
+    const submitSpy = vi
+      .spyOn(useQuizSessionStore.getState(), "submitAnswer")
+      .mockResolvedValue(undefined);
+    renderView();
+
+    expect(screen.getByText("小王學習。")).toHaveAttribute("lang", "zh-Hant");
+    const input = screen.getByLabelText("Your answer");
+    await userEvent.type(input, "學習{Enter}");
+
+    expect(submitSpy).toHaveBeenCalledWith("学习", 0);
   });
 });

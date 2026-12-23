@@ -22,7 +22,7 @@ import {
   PageShell,
   PageStack,
 } from "shared/components";
-import { useAudioItemPlayback } from "shared/hooks";
+import { useAudioItemPlayback, useHanzi } from "shared/hooks";
 import {
   BACK_TO_LEARN_LABEL,
   CHECK_AGAIN_LABEL,
@@ -43,6 +43,7 @@ import { SpeakingTaskCard } from "./SpeakingTaskCard";
 export function SpeakingSurface() {
   const session = useSpeakingSession();
   const audio = useAudioItemPlayback();
+  const { text, lang } = useHanzi();
 
   const promptId = session.prompt?.id ?? null;
   // Explicit play only — stop the shared model audio when the prompt changes
@@ -86,7 +87,7 @@ export function SpeakingSurface() {
     <PageShell archetype="detail">
       <PageStack size="default">
         <p role="status" aria-live="polite" aria-atomic="true" className="sr-only">
-          {session.announcement}
+          {text(session.announcement)}
         </p>
 
         <Progress
@@ -97,14 +98,15 @@ export function SpeakingSurface() {
 
         <PageHeader
           eyebrow={session.eyebrow}
-          title={session.headerTitle}
+          title={text(session.headerTitle)}
+          titleLang={session.prompt ? lang : undefined}
           description={session.instruction}
         />
 
         {/* Feature-owned focus anchor adjacent to the prompt header; PageHeader
             keeps no ref API. Focused only on prompt advance / after scoring. */}
         <span ref={session.focusAnchorRef} tabIndex={-1} className="sr-only">
-          {session.announcement}
+          {text(session.announcement)}
         </span>
 
         {session.prompt && (

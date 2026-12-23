@@ -39,7 +39,7 @@ import { Box, Button, Icon, Skeleton, TextLink } from "@coji831/spine-react";
 import { Link } from "react-router-dom";
 import { login_page } from "shared/constants";
 import { openHub } from "shared/store";
-import { useAudioItemPlayback } from "shared/hooks";
+import { useAudioItemPlayback, useHanzi } from "shared/hooks";
 import { useReadingStore } from "../stores";
 import { useRecordReveal, useSaveWord, useWordLookup } from "../hooks";
 import { useAuth } from "../../auth";
@@ -56,7 +56,9 @@ export function WordPopover({ explainSlot }: { explainSlot?: ReactNode } = {}) {
   const position = useReadingStore((s) => s.popover.position);
   const closePopover = useReadingStore((s) => s.closePopover);
 
+  // `displayGlyph` stays simplified for lookup, TTS and the hub; only painted text converts.
   const displayGlyph = glyph ?? "";
+  const { text, lang } = useHanzi();
   const lookup = useWordLookup(displayGlyph);
   const word = lookup.data;
   // Epic 40 / Story 40-4: log the reveal tap once the word id is known. Best-effort;
@@ -169,7 +171,7 @@ export function WordPopover({ explainSlot }: { explainSlot?: ReactNode } = {}) {
           left: `${adjustedPos.left}px`,
         }}
         role="dialog"
-        aria-label={`Word details: ${displayGlyph}`}
+        aria-label={`Word details: ${text(displayGlyph)}`}
       >
         {/* Close button */}
         <button
@@ -183,8 +185,8 @@ export function WordPopover({ explainSlot }: { explainSlot?: ReactNode } = {}) {
 
         {/* Hero: glyph and the TTS replay, available while the lookup is pending */}
         <div className="word-popover__hero text-center py-xs">
-          <span className="word-popover__glyph font-3xl fw-700 text-primary lh-1 block">
-            {displayGlyph}
+          <span lang={lang} className="word-popover__glyph font-3xl fw-700 text-primary lh-1 block">
+            {text(displayGlyph)}
           </span>
           {!tts.error && (
             <div className="flex-center py-xs">
@@ -225,7 +227,7 @@ export function WordPopover({ explainSlot }: { explainSlot?: ReactNode } = {}) {
                 </span>
               )}
               <span className="word-popover__meaning font-sm text-secondary lh-1-4">
-                {word.gloss ?? ""}
+                {text(word.gloss ?? "")}
               </span>
             </>
           )}

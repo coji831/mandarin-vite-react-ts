@@ -7,6 +7,7 @@
  * labels the tone number.
  */
 import { Card } from "@coji831/spine-react";
+import { useHanzi } from "shared/hooks";
 import {
   FINALS_TITLE,
   INITIALS_TITLE,
@@ -20,6 +21,8 @@ export type ToneGateReferenceStepProps = {
 };
 
 export function ToneGateReferenceStep({ variant }: ToneGateReferenceStepProps) {
+  const { text } = useHanzi();
+
   if (variant === "initials") {
     return (
       <div className="flex-col gap-md">
@@ -43,7 +46,7 @@ export function ToneGateReferenceStep({ variant }: ToneGateReferenceStepProps) {
         <Card
           key={tone.tone}
           title={`${tone.label} — ${tone.mark}`}
-          subtitle={tone.example}
+          subtitle={text(tone.example)}
           supportingText={tone.description}
           badge={tone.label}
         />

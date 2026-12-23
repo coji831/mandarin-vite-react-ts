@@ -10,6 +10,7 @@ import { Button, Icon } from "shared/components";
 import { openHub } from "shared/store";
 import { getReviewStrategy } from "../engine/strategies";
 import type { Rating, ReviewItem } from "../types";
+import { useHanzi } from "shared/hooks";
 import "./ReviewCard.css";
 
 type ReviewCardResultProps = {
@@ -35,6 +36,8 @@ function ReviewCardResultComponent({
   ratingsDisabled = false,
 }: ReviewCardResultProps) {
   const displayChar = item.character ?? item.front;
+  const { text, radical, lang } = useHanzi();
+  const shownChar = (item.itemType === "radical" ? radical : text)(displayChar);
   // Display the plain (digitless) pinyin when available — item.front may carry
   // a trailing tone digit ("ba1") that reads as noise in the answer line.
   const correctPinyin = item.plainPinyin ?? item.pinyinPlain ?? item.front;
@@ -56,9 +59,9 @@ function ReviewCardResultComponent({
                   label: item.plainPinyin ?? item.pinyinPlain ?? item.front,
                 })
               }
-              aria-label={`View details for ${displayChar}`}
+              aria-label={`View details for ${shownChar}`}
             >
-              {displayChar}
+              {lang ? <span lang={lang}>{shownChar}</span> : shownChar}
             </button>
           </h1>
           {item.meaning && (

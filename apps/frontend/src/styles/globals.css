@@ -964,6 +964,8 @@ body {
    traditional glyph shapes. */
 :lang(zh-Hant) {
   --font-hanzi: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  /* spine's own hanzi slot (Chip glyphs) follows the same face. */
+  --sp-font-hanzi: var(--font-hanzi);
   font-family: var(--font-hanzi);
 }
 

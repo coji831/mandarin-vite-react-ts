@@ -31,6 +31,8 @@ import { getStrategy } from "../../engine/strategies";
 import { Box } from "@coji831/spine-react";
 import { Button, CompletionSlot, Icon } from "shared/components";
 import { ClassificationBadge } from "shared/components";
+import { useHanzi } from "shared/hooks";
+import { RADICAL_GLYPH_CATEGORY } from "../../engine/constants";
 import { useAuth } from "features/auth";
 import { practices_page, register_page, withSearchParams } from "shared/constants";
 
@@ -74,6 +76,7 @@ export function QuizResults() {
   const navigate = useNavigate();
   const headingRef = useRef<HTMLHeadingElement>(null);
   const { isAuthenticated } = useAuth();
+  const { text, radical } = useHanzi();
   const answers = useQuizSessionStore((s) => s.answers);
   const questions = useQuizSessionStore((s) => s.questions);
   const score = useQuizSessionStore((s) => s.score);
@@ -258,7 +261,10 @@ export function QuizResults() {
               >
                 <div className="flex-col gap-xs">
                   <span className="font-sm text-primary">
-                    Q{i + 1}: {q.character || q.displayPinyin || q.correctPinyin}
+                    Q{i + 1}:{" "}
+                    {(q.category === RADICAL_GLYPH_CATEGORY ? radical : text)(
+                      q.character || q.displayPinyin || q.correctPinyin,
+                    )}
                   </span>
                   {q.meaning && <span className="font-xs text-muted">{q.meaning}</span>}
                 </div>

@@ -11,6 +11,7 @@
  */
 import { Badge, Box, Chip, Empty, Progress } from "@coji831/spine-react";
 import { Button } from "shared/components";
+import { useHanzi } from "shared/hooks";
 import type {
   PitchContourPoint,
   PitchRecorderError,
@@ -68,6 +69,7 @@ export function ToneGateDrillStep({
   onReviewTonePairs,
   onReload,
 }: ToneGateDrillStepProps) {
+  const { text, lang } = useHanzi();
   if (!drill) {
     return (
       <Empty
@@ -94,7 +96,9 @@ export function ToneGateDrillStep({
       {drillPosition && <p className="font-sm text-secondary m-0">{drillPosition}</p>}
 
       <Box variant="dark" padding="lg" className="flex-col gap-sm">
-        <p className="font-xl fw-600 text-primary m-0">{drill.chinese}</p>
+        <p lang={lang} className="font-xl fw-600 text-primary m-0">
+          {text(drill.chinese)}
+        </p>
         <div className="flex items-center gap-sm flex-wrap">
           <Badge variant="primary">{drill.tonePattern}</Badge>
           <Chip variant="outline" interactive={false} label={drill.firstPinyin} />

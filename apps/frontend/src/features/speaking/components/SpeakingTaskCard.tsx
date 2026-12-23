@@ -12,6 +12,7 @@
 import { Badge, Box, Chip } from "@coji831/spine-react";
 import { Button, Icon, PitchRecorder } from "shared/components";
 import type { PitchRecorderError, PitchTake, PitchVerdict } from "shared/components";
+import { useHanzi } from "shared/hooks";
 import { MODEL_AUDIO_ERROR_MESSAGE, MODEL_AUDIO_LABEL } from "../constants";
 import type { SpeakingPrompt } from "../types";
 import { SpeakingScoreFeedback } from "./SpeakingScoreFeedback";
@@ -50,6 +51,8 @@ export function SpeakingTaskCard({
   onRetry,
   onDiscard,
 }: SpeakingTaskCardProps) {
+  const { text } = useHanzi();
+
   return (
     <Box variant="card" padding="md" className="flex-col gap-md">
       <div className="flex items-center flex-wrap gap-sm">
@@ -65,7 +68,7 @@ export function SpeakingTaskCard({
         ))}
         <Button
           variant="icon"
-          aria-label={`${MODEL_AUDIO_LABEL}: ${prompt.chinese}`}
+          aria-label={`${MODEL_AUDIO_LABEL}: ${text(prompt.chinese)}`}
           onClick={onPlayModelAudio}
           disabled={modelAudioLoading}
         >

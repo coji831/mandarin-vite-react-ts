@@ -14,6 +14,7 @@ import { Box, RadioGroup } from "@coji831/spine-react";
 import { Button } from "shared/components";
 import type { RadioOption } from "@coji831/spine-react";
 import type { ButtonVariant } from "shared/components";
+import { useHanzi } from "shared/hooks";
 import "./ReviewCard.css";
 
 const TONE_BUTTONS = TONE_BUTTONS_BASE.map((btn) => ({
@@ -35,6 +36,8 @@ function ReviewCardToneSelectComponent({
   showMeaning = true,
 }: ReviewCardToneSelectProps) {
   const displayChar = item.character ?? item.front;
+  const { text, radical, lang } = useHanzi();
+  const shownChar = (item.itemType === "radical" ? radical : text)(displayChar);
 
   const toneOptions: RadioOption[] = TONE_BUTTONS_BASE.map((btn) => ({
     value: String(btn.tone),
@@ -57,9 +60,9 @@ function ReviewCardToneSelectComponent({
                   label: item.plainPinyin ?? item.pinyinPlain ?? item.front,
                 })
               }
-              aria-label={`View details for ${displayChar}`}
+              aria-label={`View details for ${shownChar}`}
             >
-              {displayChar}
+              {lang ? <span lang={lang}>{shownChar}</span> : shownChar}
             </button>
           </h1>
           {item.meaning && showMeaning !== false && (

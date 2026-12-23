@@ -23,8 +23,10 @@ import {
   QuizRouter,
   Timer,
   QuizProgressBar,
+  RADICAL_GLYPH_CATEGORY,
 } from "../../features/quiz";
 import { getStrategy } from "features/quiz";
+import { useHanzi } from "shared/hooks";
 import { LoadingScreen, PageHeader, PageShell, PageStack } from "shared/components";
 import {
   AudioFirstHostNotes,
@@ -46,6 +48,7 @@ type QuizSessionPageProps = {
 /** Full quiz session orchestrator with header, content, and progress bar */
 export function QuizSessionPage({ strategyType, passageId = null }: QuizSessionPageProps) {
   useQuizEngine(strategyType, passageId);
+  const { text } = useHanzi();
 
   const strategy = getStrategy(strategyType);
   const strategyConfig = useQuizSessionStore((s) => s.strategyConfig);
@@ -112,7 +115,7 @@ export function QuizSessionPage({ strategyType, passageId = null }: QuizSessionP
           threshold / completion. The timer's per-second value never enters it.
         */}
         <p role="status" aria-live="polite" aria-atomic="true" className="sr-only">
-          {announcement}
+          {text(announcement)}
         </p>
 
         {isFastCasual ? (
@@ -135,6 +138,7 @@ export function QuizSessionPage({ strategyType, passageId = null }: QuizSessionP
           <AudioWindowCue
             key={currentIndex}
             text={question.character}
+            isRadical={question.category === RADICAL_GLYPH_CATEGORY}
             windowMs={windowConfig.windowMs}
             replayAllowed={windowConfig.replayAllowed}
             enabled

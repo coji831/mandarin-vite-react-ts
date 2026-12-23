@@ -22,6 +22,7 @@ import { useNavigate } from "react-router-dom";
 import { Alert, Box, Empty, Input, Spinner } from "@coji831/spine-react";
 import { Button, Icon } from "shared/components";
 import { practices_page } from "shared/constants";
+import { useHanzi } from "shared/hooks";
 import { useQuizSessionStore } from "../../stores/quizSessionStore";
 import { MultipleChoiceView } from "../MultipleChoiceView";
 import { isComposingKey } from "./keyGuard";
@@ -36,6 +37,8 @@ export function ComprehensionQuestionView() {
   const submitAnswer = useQuizSessionStore((s) => s.submitAnswer);
   const error = useQuizSessionStore((s) => s.error);
   const question = questions[currentIndex];
+
+  const { text, canonical, lang } = useHanzi();
 
   const [answer, setAnswer] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -78,7 +81,7 @@ export function ComprehensionQuestionView() {
   const commit = () => {
     if (!canCommit) return;
     setSubmitting(true);
-    void submitAnswer(answer.trim(), 0).finally(() => setSubmitting(false));
+    void submitAnswer(canonical(answer.trim()), 0).finally(() => setSubmitting(false));
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -98,10 +101,14 @@ export function ComprehensionQuestionView() {
       className="quiz-question flex-col gap-md"
     >
       <h2 ref={headingRef} tabIndex={-1} className="font-lg fw-600 text-primary m-0">
-        {prompt}
+        {text(prompt)}
       </h2>
 
-      {sentence ? <p className="font-md text-primary m-0 lh-normal">{sentence}</p> : null}
+      {sentence ? (
+        <p lang={lang} className="font-md text-primary m-0 lh-normal">
+          {text(sentence)}
+        </p>
+      ) : null}
 
       {error ? (
         <Alert

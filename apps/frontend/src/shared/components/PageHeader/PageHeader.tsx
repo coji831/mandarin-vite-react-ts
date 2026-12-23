@@ -13,6 +13,8 @@ import "./PageHeader.css";
 export type PageHeaderProps = {
   /** Renders <h1> — font-3xl fw-700 tracking-tight text-primary m-0 */
   title: string;
+  /** Language tag of the title when it is not in the page language. */
+  titleLang?: string;
   /** Eyebrow / sub-label above the title — font-xs fw-500 text-muted tracking-wide */
   eyebrow?: string;
   /** Supporting line below the title — font-md text-secondary. ReactNode so
@@ -22,12 +24,14 @@ export type PageHeaderProps = {
   children?: React.ReactNode;
 };
 
-export function PageHeader({ title, eyebrow, description, children }: PageHeaderProps) {
+export function PageHeader({ title, titleLang, eyebrow, description, children }: PageHeaderProps) {
   return (
     <header className="page-header flex-between gap-lg">
       <div className="flex-col gap-xs">
         {eyebrow && <span className="font-xs fw-500 text-muted tracking-wide">{eyebrow}</span>}
-        <h1 className="font-3xl fw-700 tracking-tight text-primary m-0">{title}</h1>
+        <h1 lang={titleLang} className="font-3xl fw-700 tracking-tight text-primary m-0">
+          {title}
+        </h1>
         {description && <p className="font-md text-secondary m-0">{description}</p>}
       </div>
       {children && <div className="shrink-0">{children}</div>}

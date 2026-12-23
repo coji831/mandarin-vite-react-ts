@@ -22,6 +22,7 @@
 import { type KeyboardEvent, type Ref, useId } from "react";
 import { Box, Empty, Input } from "@coji831/spine-react";
 import { Button, ErrorScreen, Icon } from "shared/components";
+import { useHanzi } from "shared/hooks";
 import { isComposingKey } from "./keyGuard";
 import "../Quiz.css";
 import "./DictationQuestionView.css";
@@ -84,6 +85,7 @@ export function DictationQuestionView({
   className,
 }: DictationQuestionViewProps) {
   const fieldId = useId();
+  const { text } = useHanzi();
   const isLocked = locked || submitting;
   const canCommit = answer.trim().length > 0 && !isLocked;
 
@@ -191,7 +193,7 @@ export function DictationQuestionView({
         <Box variant={outcome.correct ? "pass" : "fail"} padding="md" className="flex-col gap-xs">
           <p className="flex-align-center gap-xs font-md fw-600 text-primary m-0">
             <Icon name={outcome.correct ? "check" : "cross"} size={16} aria-hidden />
-            {outcome.correct ? "Correct" : `Incorrect. It was ${outcome.expected}.`}
+            {outcome.correct ? "Correct" : `Incorrect. It was ${text(outcome.expected)}.`}
           </p>
           {outcome.displayPinyin && (
             <p className="font-sm text-secondary m-0 lh-normal">{outcome.displayPinyin}</p>

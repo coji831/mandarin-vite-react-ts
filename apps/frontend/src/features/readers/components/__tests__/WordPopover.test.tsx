@@ -11,6 +11,8 @@ import { render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import userEvent from "@testing-library/user-event";
 import { login_page } from "shared/constants";
+import { useScriptStore } from "shared/store";
+import { showTraditionalScript } from "src/mocks/scriptMapFixture";
 import { useReadingStore } from "../../stores";
 import { WordPopover } from "../WordPopover";
 import type { WordLookupResponse } from "../../types/api";
@@ -93,6 +95,20 @@ describe("WordPopover", () => {
     mocks.saveWord.mockResolvedValue(undefined);
     mocks.recordWordReveal.mockResolvedValue(undefined);
     mocks.auth.isAuthenticated = true;
+  });
+
+  it("traditional script: paints the glyph converted and keeps lookup and TTS simplified", async () => {
+    showTraditionalScript();
+    openFor("学习");
+
+    renderPopover();
+
+    expect(screen.getByText("學習")).toHaveAttribute("lang", "zh-Hant");
+    expect(screen.getByRole("dialog", { name: "Word details: 學習" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Replay pronunciation" }));
+    expect(mocks.play).toHaveBeenCalledWith("学习");
+    expect(mocks.fetchWordLookup.mock.calls[0][0]).toBe("学习");
+    useScriptStore.getState().reset();
   });
 
   it("signed-in tap: sends one reveal request for the lookup's word id", async () => {

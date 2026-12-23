@@ -35,6 +35,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Badge, Box, Empty, Skeleton, Switch } from "@coji831/spine-react";
 import { Button, ErrorScreen } from "shared/components";
+import { useHanzi } from "shared/hooks";
 import { useReadingStore } from "../stores";
 import { useAutoSaveProgress } from "../hooks";
 import { AudioControlBar } from "./AudioControlBar";
@@ -129,6 +130,7 @@ export function ReadingView({
   showHandwritingBadge = false,
   imeDrillGlyph = null,
 }: ReadingViewProps) {
+  const { text, lang } = useHanzi();
   // Story 21.7: Restore session on mount
   const restoreSession = useReadingStore((s) => s.restoreSession);
   const currentSentence = useReadingStore((s) => s.currentSentence);
@@ -276,8 +278,11 @@ export function ReadingView({
         >
           ← Back
         </Button>
-        <h1 className="reading-view__title overflow-hidden whitespace-nowrap text-ellipsis font-xl fw-600 m-0 flex-1">
-          {passage.title}
+        <h1
+          lang={lang}
+          className="reading-view__title overflow-hidden whitespace-nowrap text-ellipsis font-xl fw-600 m-0 flex-1"
+        >
+          {text(passage.title)}
         </h1>
         {/* On paper the shared Badge's dark-register surface would fail contrast,
             so the level is plain meta ink inside the sheet. */}
@@ -334,12 +339,15 @@ export function ReadingView({
             role="status"
             aria-label="Passage complete"
           >
-            <p className="font-sm m-0">You finished reading “{passage.title}”.</p>
+            <p className="font-sm m-0">
+              You finished reading “<span lang={lang}>{text(passage.title)}</span>”.
+            </p>
             {hasFinished ? (
               <div className="flex-row gap-sm flex-wrap items-center justify-center">
                 {onNextPassage && (
                   <Button variant="primary" size="md" onClick={onNextPassage}>
-                    Next passage{nextPassageTitle ? `: ${nextPassageTitle}` : ""}
+                    Next passage{nextPassageTitle ? ": " : ""}
+                    {nextPassageTitle && <span lang={lang}>{text(nextPassageTitle)}</span>}
                   </Button>
                 )}
                 {/* The way on is primary. On the last passage in the list there

@@ -1,13 +1,13 @@
 ---
 purpose: "Story 49-4 - wire the script preference into reader, practice and review surfaces"
-status: planned
+status: completed
 last-verified: 2026-12-23
 type: story
 ---
 
 # Story 49-4: Reader, practice and review wiring
 
-**Status:** planned
+**Status:** completed
 
 ## Requirement
 
@@ -17,10 +17,10 @@ Owner of the work: frontend-engineer. Needs 49-3. Delivers epic AC1. Decisions D
 
 ### Acceptance criteria
 
-- [ ] Switching the script changes the text on the listed surfaces; simplified mode is unchanged.
-- [ ] A traditional typed answer is graded correct, and simplified-mode grading is unchanged (tests).
-- [ ] TTS input, ids and request bodies stay simplified (asserted in tests).
-- [ ] The features are swept for missed Han text and a surface table is recorded for `epic-close`.
+- [x] Switching the script changes the text on the listed surfaces; simplified mode is unchanged.
+- [x] A traditional typed answer is graded correct, and simplified-mode grading is unchanged (tests).
+- [x] TTS input, ids and request bodies stay simplified (asserted in tests).
+- [x] The features are swept for missed Han text and a surface table is recorded for `epic-close`.
 
 ### Rules
 
@@ -34,14 +34,43 @@ Surfaces (under `apps/frontend/src/features/` unless marked shared; `.tsx` names
 
 The lists come from a pattern search and are a floor, not the limit of the sweep.
 
+## Surface table
+
+| Surface                                                                                                                                               | Converted / deliberately not                                                 |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Reader: SentenceDisplay, ReadingView (title, completion, next passage), PassageCard, WordPopover (glyph, gloss, dialog name), ImeDrillView candidates | converted                                                                    |
+| Reader: ReaderLibrary                                                                                                                                 | not itself: titles are painted by PassageCard                                |
+| Reader: PivotPreviewPanel, PivotReadinessView, ReaderCoachmark, AudioControlBar                                                                       | not: no Chinese content                                                      |
+| Quiz: QuestionView, MultipleChoiceView, FeedbackView, QuizResults, IMEQuestionView (candidates, hints, picked glyph)                                  | converted (`radical()` for radical-gate and phonetic components)             |
+| Quiz: Cloze, SentenceBuilder, ToneJudgment, Dictation and Comprehension views                                                                         | converted (values and request bodies stay simplified)                        |
+| Quiz session live region and audio-failure text fallback (QuizSessionPage, AudioWindowCue; swept in)                                                  | converted                                                                    |
+| Quiz: PinyinToneInput, QuizCard, CategoryBreakdown; the dictation "You typed" echo                                                                    | not: pinyin or English; the echo is the learner's own input                  |
+| Review: ReviewCardPinyinInput, ToneSelect, Result, OptionSelect                                                                                       | converted (`radical()` for radical items)                                    |
+| Review: ReviewCard, ReviewView, ReviewPicker, ReviewComplete                                                                                          | not: paint no Chinese (ReviewView only flags radical items for the fallback) |
+| Exam prep: ExamMockView prompt and options                                                                                                            | converted                                                                    |
+| Speaking: SpeakingSurface (title, announcements; swept in), SpeakingTaskCard (model audio name), SpeakingScoreFeedback (server text; swept in)        | converted                                                                    |
+| Speaking guardrail: SpeakingPromptSurface                                                                                                             | not: its prompts are English                                                 |
+| Tone gate: drill pair, reference examples, failing pairs                                                                                              | converted (the recorder slot's `pairText` stays simplified data)             |
+| PitchRecorder (verdict summary, syllable labels)                                                                                                      | converted                                                                    |
+| Chip glyphs (`.sp-chip__glyph`)                                                                                                                       | `--sp-font-hanzi` follows `--font-hanzi` under `:lang(zh-Hant)`              |
+
+`lang="zh-Hant"` is set on Chinese-only elements. Strings mixed with English (radio labels, `Card` props,
+announcements) keep the page language.
+
 ## Verification
 
-| Command         | Result  |
-| --------------- | ------- |
-| `npm test`      | not run |
-| `npm run build` | not run |
+| Command                                             | Result                |
+| --------------------------------------------------- | --------------------- |
+| `npm run format:check`                              | pass                  |
+| `npm run lint`                                      | 0 errors, 32 warnings |
+| `npm run lint:css --workspace=@mandarin/frontend`   | 0 errors, 6 warnings  |
+| `npm run build`                                     | pass                  |
+| `npm test`                                          | pass (changed scope)  |
+| `npm run check:commit-message`                      | pass                  |
+| Frontend vitest, touched features, pages and shared | 1454 passed           |
 
 ## Status
 
-- Commits: none yet
-- Not done / limitations: none recorded
+- IME answers: the answer's own simplified or displayed form is submitted as the simplified character before
+  `canonical()` runs, because a form such as 著 (for 着) is also a simplified character and cannot map back (D8).
+- Not done / limitations: a typed comprehension answer whose traditional form has no reverse mapping stays as typed.
