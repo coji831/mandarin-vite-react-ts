@@ -20,9 +20,14 @@
 import { useEffect, useRef } from "react";
 import { useQuizSessionStore } from "../stores/quizSessionStore";
 import { AudioPlayer } from "./AudioPlayer";
-import { AUTHORED_ANNOUNCEMENT_STRATEGIES, SELECT_ONE_STRATEGIES } from "../engine/constants";
+import {
+  AUTHORED_ANNOUNCEMENT_STRATEGIES,
+  RADICAL_GLYPH_CATEGORY,
+  SELECT_ONE_STRATEGIES,
+} from "../engine/constants";
 import { Box } from "@coji831/spine-react";
 import { Button, Icon } from "shared/components";
+import { useHanzi } from "shared/hooks";
 
 /** Tone descriptions for feedback text */
 const TONE_DESCS: Record<number, string> = {
@@ -77,6 +82,7 @@ export function FeedbackView() {
   const currentIndex = useQuizSessionStore((s) => s.currentIndex);
   const strategyType = useQuizSessionStore((s) => s.strategyType);
   const nextQuestion = useQuizSessionStore((s) => s.nextQuestion);
+  const { text, radical, lang } = useHanzi();
 
   const lastAnswer = answers.length > 0 ? answers[answers.length - 1] : null;
   const question = questions[currentIndex];
@@ -95,7 +101,9 @@ export function FeedbackView() {
 
     return (
       <FeedbackCard correct={lastAnswer.correct}>
-        <p className="ime-quiz-feedback__char font-3xl fw-700 m-0">{question.character}</p>
+        <p lang={lang} className="ime-quiz-feedback__char font-3xl fw-700 m-0">
+          {text(question.character ?? "")}
+        </p>
         <p className="ime-quiz-feedback__detail font-md text-secondary m-0">
           {question.displayPinyin ?? question.correctPinyin}
           {question.meaning ? ` \u2014 ${question.meaning}` : ""}
@@ -107,7 +115,7 @@ export function FeedbackView() {
             {phoneticHint ? (
               <p className="font-sm text-secondary m-0 lh-normal">
                 <strong>Hint:</strong> This character contains phonetic component{" "}
-                <strong>{phoneticHint.glyph}</strong> (pinyin:{" "}
+                <strong lang={lang}>{radical(phoneticHint.glyph)}</strong> (pinyin:{" "}
                 <strong>{phoneticHint.pinyin}</strong>, meaning:{" "}
                 <strong>{phoneticHint.meaning}</strong>). Try to connect the sound!
               </p>
@@ -139,15 +147,15 @@ export function FeedbackView() {
         : lastAnswer.correct
           ? null
           : strategyType === "cloze" || strategyType === "comprehension"
-            ? `The answer is ${lastAnswer.correctPinyin}.`
+            ? `The answer is ${text(lastAnswer.correctPinyin)}.`
             : strategyType === "sentence-building"
-              ? `The correct order is ${lastAnswer.correctPinyin}.`
-              : `It was ${lastAnswer.correctPinyin}.`;
+              ? `The correct order is ${text(lastAnswer.correctPinyin)}.`
+              : `It was ${text(lastAnswer.correctPinyin)}.`;
 
     return (
       <FeedbackCard correct={lastAnswer.correct}>
         <p className="text-secondary font-md m-0">
-          You answered: {lastAnswer.userPinyin || "(nothing)"}
+          You answered: {text(lastAnswer.userPinyin) || "(nothing)"}
           {strategyType === "tone-judgment"
             ? ` (${TONE_DESCS[lastAnswer.userTone] ?? "unknown"} tone)`
             : ""}
@@ -162,9 +170,10 @@ export function FeedbackView() {
 
   // ── Choose-one feedback (radical gate) ──
   if (SELECT_ONE_STRATEGIES.has(strategyType)) {
+    const feedbackText = question.category === RADICAL_GLYPH_CATEGORY ? radical : text;
     return (
       <FeedbackCard correct={lastAnswer.correct}>
-        <p className="text-secondary font-md m-0">{lastAnswer.feedback}</p>
+        <p className="text-secondary font-md m-0">{feedbackText(lastAnswer.feedback)}</p>
         <Button variant="primary" className="quiz-feedback__next-btn" onClick={nextQuestion}>
           Next Question →
         </Button>

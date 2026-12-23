@@ -9,7 +9,8 @@ import { describe, it, expect, beforeEach, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ReviewCardPinyinInput } from "../ReviewCardPinyinInput";
-import { useHubStore } from "shared/store";
+import { useHubStore, useScriptStore } from "shared/store";
+import { showTraditionalScript } from "src/mocks/scriptMapFixture";
 import type { ReviewItem } from "../../types";
 
 const ITEM: ReviewItem = {
@@ -61,5 +62,34 @@ describe("ReviewCardPinyinInput", () => {
 
     expect(onPlayAudio).toHaveBeenCalledWith("认");
     expect(useHubStore.getState().isOpen).toBe(false);
+  });
+});
+
+describe("ReviewCardPinyinInput traditional script (Story 49-4)", () => {
+  it("shows the traditional glyph while audio and the hub id stay simplified", async () => {
+    useHubStore.getState().close();
+    showTraditionalScript();
+    const onPlayAudio = vi.fn();
+    render(<ReviewCardPinyinInput {...defaultProps} onPlayAudio={onPlayAudio} />);
+
+    await userEvent.click(screen.getByRole("button", { name: "Play audio" }));
+    await userEvent.click(screen.getByRole("button", { name: "View details for 認" }));
+
+    expect(onPlayAudio).toHaveBeenCalledWith("认");
+    expect(useHubStore.getState().currentEntity?.entityId).toBe("认");
+    useScriptStore.getState().reset();
+  });
+
+  it("converts a radical card with the radical forms only", () => {
+    showTraditionalScript();
+    render(
+      <ReviewCardPinyinInput
+        {...defaultProps}
+        item={{ ...ITEM, itemType: "radical", character: "几" }}
+      />,
+    );
+
+    expect(screen.getByRole("button", { name: "View details for 几" })).toBeInTheDocument();
+    useScriptStore.getState().reset();
   });
 });

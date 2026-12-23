@@ -24,7 +24,10 @@ vi.mock("features/auth", () => ({
   useAuth: () => ({ isAuthenticated: authed, isLoading: false }),
 }));
 vi.mock("features/audio-first", () => ({ useOnlineStatus: () => true }));
-vi.mock("shared/hooks", () => ({ useAudioItemPlayback: () => ({ play: vi.fn() }) }));
+vi.mock("shared/hooks", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("shared/hooks")>()),
+  useAudioItemPlayback: () => ({ play: vi.fn() }),
+}));
 
 import { useExamSessionStore } from "features/exam-prep";
 import { ExamPrepPage } from "../ExamPrepPage";

@@ -7,6 +7,7 @@
 import { Box } from "@coji831/spine-react";
 import type { BasicStroke } from "../../types";
 import "./BasicStrokesGrid.css";
+import { useHanzi } from "shared/hooks";
 
 export interface BasicStrokesGridProps {
   strokes: BasicStroke[];
@@ -29,6 +30,7 @@ const STROKE_COLORS: Record<string, string> = {
  * Each card displays the glyph, pinyin, and meaning with a distinct accent color.
  */
 export function BasicStrokesGrid({ strokes }: BasicStrokesGridProps) {
+  const { text, lang } = useHanzi();
   return (
     <Box variant="dark-alt" padding="xs" className="stroke-grid flex flex-wrap">
       {strokes.map((stroke) => {
@@ -42,11 +44,12 @@ export function BasicStrokesGrid({ strokes }: BasicStrokesGridProps) {
             style={{ "--accent-color": accentColor } as React.CSSProperties}
           >
             <span
+              lang={lang}
               className="stroke-glyph font-3xl lh-1 fw-600 transition-transform"
               style={{ color: accentColor }}
             >
               {/* inline: dynamic accent color — per-stroke color from data */}
-              {stroke.glyph}
+              {text(stroke.glyph)}
             </span>
             <span className="stroke-pinyin font-xs text-tertiary">{stroke.pinyin}</span>
             <span className="stroke-meaning font-xs text-muted">{stroke.meaning}</span>

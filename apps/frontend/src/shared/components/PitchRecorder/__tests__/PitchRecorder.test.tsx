@@ -34,7 +34,8 @@ const hookControl = vi.hoisted(() => ({
   stopPlayback: vi.fn(),
 }));
 
-vi.mock("shared/hooks", () => ({
+vi.mock("shared/hooks", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("shared/hooks")>()),
   usePitchCapture: (options: { onTake: (take: unknown) => void }) => {
     hookControl.onTake = options.onTake;
     return {

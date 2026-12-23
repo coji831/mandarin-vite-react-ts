@@ -1,7 +1,7 @@
 ---
 purpose: "Every utility, pattern and animation class the three stylesheets declare, with its first declarations"
 status: active
-last-verified: 2026-12-13
+last-verified: 2026-12-23
 audience: agent
 type: guide
 ---
@@ -11,14 +11,14 @@ type: guide
 Generated from the live sheets by `node scripts/generate-class-catalog.mjs`. **Do not hand-edit**;
 add the class to its sheet and re-run. `npm run check:class-catalog` fails when this file is stale.
 
-Classes found: **160** across 3 sheets.
+Classes found: **161** across 3 sheets.
 
 The rule it serves is in `.claude/rules/frontend-css-styling.md`: a value comes
 from a token, and a repeated shape comes from one of these classes rather than a new block.
 
 ## globals.css
 
-Tokens plus single-property utilities: `apps/frontend/src/styles/globals.css`. 141 classes.
+Tokens plus single-property utilities: `apps/frontend/src/styles/globals.css`. 142 classes.
 
 | Class | First declarations |
 | --- | --- |
@@ -150,6 +150,7 @@ Tokens plus single-property utilities: `apps/frontend/src/styles/globals.css`. 1
 | `.text-secondary` | `color: var(--ink-2);` |
 | `.text-success` | `color: var(--color-success);` |
 | `.text-tertiary` | `color: var(--ink-3);` |
+| `.text-underline` | `text-decoration: underline;` |
 | `.text-uppercase` | `text-transform: uppercase;` |
 | `.text-warning` | `color: var(--color-warn);` |
 | `.text-white` | `color: white;` |

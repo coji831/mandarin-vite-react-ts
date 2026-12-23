@@ -65,7 +65,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 - [Layer 2 · Planning — review · 34 leaves](#layer-2)
 - [Layer 3 · Architecture / Decisions — planned · 8 leaves](#layer-3)
 - [Layer 4 · Design System — review · 10 leaves](#layer-4)
-- [Layer 5 · Docs / Guides — review · 134 leaves](#layer-5)
+- [Layer 5 · Docs / Guides — review · 136 leaves](#layer-5)
 - [Layer 6 · Agentic System — active · 35 leaves](#layer-6)
 - [Layer 7 · Working / Evidence — active · 1 leaves](#layer-7)
 
@@ -185,7 +185,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 
 </details>
 
-<details id="layer-5"><summary>Layer 5 · Docs / Guides — review · 134 leaves</summary>
+<details id="layer-5"><summary>Layer 5 · Docs / Guides — review · 136 leaves</summary>
 
 #### Getting started
 
@@ -291,6 +291,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | How one lexical item carries four independent skill schedules, one learner track, and a syllabus-selected count series | active | [docs/knowledge-base/data/lexical-mastery-spine.md](knowledge-base/data/lexical-mastery-spine.md) |
 | Shared data model across packages | active | [docs/knowledge-base/data/shared-data-model.md](knowledge-base/data/shared-data-model.md) |
 | Discriminated union state machines with useReducer | **review** | [docs/knowledge-base/frontend/discriminated-union-state-machine.md](knowledge-base/frontend/discriminated-union-state-machine.md) |
+| Why Retry after a failed dynamic import() reloads the page | active | [docs/knowledge-base/frontend/failed-dynamic-import-retry.md](knowledge-base/frontend/failed-dynamic-import-retry.md) |
 | Focus rings on controls whose input is visually hidden — :has(), the design-audit duplicate-utility rule, and forced-colors survival | **review** | [docs/knowledge-base/frontend/focus-ring-hidden-input.md](knowledge-base/frontend/focus-ring-hidden-input.md) |
 | Advanced React patterns | **review** | [docs/knowledge-base/frontend/frontend-advanced-patterns.md](knowledge-base/frontend/frontend-advanced-patterns.md) |
 | Data migration & versioning on the frontend | **review** | [docs/knowledge-base/frontend/frontend-data-migration.md](knowledge-base/frontend/frontend-data-migration.md) |
@@ -382,7 +383,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 
 | Purpose | Status | Link |
 | --- | --- | --- |
-| Feature docs index — per-feature design docs (8 of 18 features documented) | active | [apps/frontend/src/features/README.md](../apps/frontend/src/features/README.md) |
+| Feature docs index — per-feature design docs (11 of 29 features have a design doc) | active | [apps/frontend/src/features/README.md](../apps/frontend/src/features/README.md) |
 | Authentication feature — JWT-based login/register UI | **review** | [apps/frontend/src/features/auth/README.md](../apps/frontend/src/features/auth/README.md) |
 | Design spec for login/register pages and JWT token-based authentication UI | **review** | [apps/frontend/src/features/auth/docs/design.md](../apps/frontend/src/features/auth/docs/design.md) |
 | Design spec for the slide-up character detail hub (glyph, readings, radicals, mnemonics, common words) | **review** | [apps/frontend/src/features/character-hub/docs/design.md](../apps/frontend/src/features/character-hub/docs/design.md) |
@@ -393,6 +394,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | Design spec for the radicals browser, trees, and detail views (phase 2/3) | **review** | [apps/frontend/src/features/radicals/docs/design.md](../apps/frontend/src/features/radicals/docs/design.md) |
 | Design spec for graded readers — passage library, sentence-by-sentence reading, per-sentence audio, progress autosave | **review** | [apps/frontend/src/features/readers/docs/design.md](../apps/frontend/src/features/readers/docs/design.md) |
 | Design spec for strategy-pattern SRS review sessions — flip-card practice across content types | active | [apps/frontend/src/features/review/docs/design.md](../apps/frontend/src/features/review/docs/design.md) |
+| Design doc for the simplified / traditional display preference — settings card, identity sync and where conversion applies | active | [apps/frontend/src/features/script-preference/docs/design.md](../apps/frontend/src/features/script-preference/docs/design.md) |
 | Design spec for the telemetry feature: the admin KPI reports page at /admin/telemetry, the KpiReport contract it renders, and its guard, state and export behaviour (Epic 47, Stories 47-9 and 47-10) | active | [apps/frontend/src/features/telemetry/docs/design.md](../apps/frontend/src/features/telemetry/docs/design.md) |
 
 #### Shared docs
@@ -479,10 +481,10 @@ Full-system documentation coverage per area. Detail + doc-debt queue live in the
 
 | Area | Documented | Partial | Undocumented | Active | Deep-link |
 | --- | --- | --- | --- | --- | --- |
-| A1 Frontend Features | 5 | 5 | 18 | 28 | [coverage.md](coverage.md#a1) |
+| A1 Frontend Features | 6 | 5 | 18 | 29 | [coverage.md](coverage.md#a1) |
 | A2 Frontend Pages | 30 | 0 | 0 | 30 | [coverage.md](coverage.md#a2) |
-| A3 Frontend Shared | 0 | 1 | 11 | 12 | [coverage.md](coverage.md#a3) |
-| A4 Backend Modules | 22 | 11 | 0 | 33 | [coverage.md](coverage.md#a4) |
+| A3 Frontend Shared | 1 | 1 | 11 | 13 | [coverage.md](coverage.md#a3) |
+| A4 Backend Modules | 23 | 11 | 0 | 34 | [coverage.md](coverage.md#a4) |
 | A5 Backend Shared / Infra | 8 | 0 | 0 | 8 | [coverage.md](coverage.md#a5) |
 | A6 Packages | 0 | 0 | 4 | 4 | [coverage.md](coverage.md#a6) |
 | A7 Content / Data | 0 | 9 | 0 | 9 | [coverage.md](coverage.md#a7) |

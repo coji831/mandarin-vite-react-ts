@@ -31,6 +31,9 @@ export const SELECT_ONE_STRATEGIES: ReadonlySet<StrategyType> = new Set<Strategy
   "tone-judgment",
 ]);
 
+/** Question category whose glyph is a radical, shown with the radical forms (Story 49-4). */
+export const RADICAL_GLYPH_CATEGORY = "radical-core-lockdown";
+
 /**
  * Formats whose strategy authors the announcement sentence itself.
  *

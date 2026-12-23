@@ -12,6 +12,7 @@ import { useState } from "react";
 import { isValidHanzi } from "features/foundations";
 import { Box, Input } from "@coji831/spine-react";
 import { Button } from "shared/components";
+import { useHanzi } from "shared/hooks";
 
 export interface CharacterSearchBarProps {
   onCharacterSelect: (character: string) => void;
@@ -23,11 +24,13 @@ export function CharacterSearchBar({
   compact = false,
 }: CharacterSearchBarProps) {
   const [searchInput, setSearchInput] = useState("");
+  const { canonical } = useHanzi();
 
   const handleSearch = () => {
     const trimmed = searchInput.trim();
     if (trimmed && isValidHanzi(trimmed)) {
-      onCharacterSelect(trimmed);
+      // Traditional input is accepted; stroke data is keyed by the simplified form.
+      onCharacterSelect(canonical(trimmed));
     }
   };
 

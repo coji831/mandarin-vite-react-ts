@@ -30,7 +30,7 @@ import { createPortal } from "react-dom";
 import { useLocation } from "react-router-dom";
 import { Button } from "shared/components";
 import { closeHub, closeHubFromHistory } from "shared/hub-entry";
-import { useFocusTrap, useMediaQuery } from "shared/hooks";
+import { useFocusTrap, useMediaQuery, useHanzi } from "shared/hooks";
 import { useHubStore } from "shared/store";
 import type { EntityRef } from "shared/types";
 import { LexicalHubRouter } from "../LexicalHubRouter";
@@ -76,6 +76,9 @@ export function HubSheet({ forceModal }: HubSheetProps = {}) {
   const isOpen = peek !== null;
 
   const titleId = useId();
+  const { text, radical } = useHanzi();
+  const shownName = (ref: EntityRef) =>
+    (ref.entityType === "radical" ? radical : text)(entityName(ref));
   const [attempt, setAttempt] = useState(0);
   const panelRef = useFocusTrap<HTMLDivElement>({
     active: isOpen && isModal,
@@ -181,7 +184,7 @@ export function HubSheet({ forceModal }: HubSheetProps = {}) {
             id={titleId}
             className="hub-sheet__title m-0 font-md fw-600 text-primary whitespace-nowrap overflow-hidden"
           >
-            {entityName(current)}
+            {shownName(current)}
           </h2>
           <Button
             variant="icon"
@@ -208,13 +211,13 @@ export function HubSheet({ forceModal }: HubSheetProps = {}) {
                 variant="ghost"
                 size="sm"
                 onClick={() => jumpTo(index)}
-                aria-label={`Return to ${entityName(ref)}`}
+                aria-label={`Return to ${shownName(ref)}`}
               >
-                {entityName(ref)}
+                {shownName(ref)}
               </Button>
             ))}
             <span className="font-xs text-tertiary" aria-current="location">
-              {entityName(current)}
+              {shownName(current)}
             </span>
           </nav>
         )}
@@ -229,7 +232,7 @@ export function HubSheet({ forceModal }: HubSheetProps = {}) {
         </div>
 
         <p role="status" className="sr-only">
-          {`Now showing ${entityName(current)} — ${current.entityType}`}
+          {`Now showing ${shownName(current)} — ${current.entityType}`}
         </p>
       </div>
     </>,

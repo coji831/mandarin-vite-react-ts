@@ -10,6 +10,7 @@
 import { Icon } from "./Icon/Icon";
 import type { IconName } from "./Icon/Icon";
 import "./ClassificationBadge.css";
+import { useHanzi } from "shared/hooks";
 
 export type ClassificationType =
   "pictograph" | "phono_semantic" | "compound_ideograph" | "ideograph";
@@ -34,6 +35,8 @@ export function ClassificationBadge({
   showLabel = true,
   size = "sm",
 }: ClassificationBadgeProps) {
+  const { text } = useHanzi();
+
   if (!classification) {
     return null;
   }
@@ -46,7 +49,7 @@ export function ClassificationBadge({
 
   const titleText =
     classification === "pictograph" && etymology
-      ? etymology
+      ? text(etymology)
       : `This character is a ${info.label.toLowerCase()}`;
 
   // Classification values are snake_case in data (e.g. phono_semantic) but CSS

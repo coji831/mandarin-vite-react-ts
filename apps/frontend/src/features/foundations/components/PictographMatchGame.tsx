@@ -14,6 +14,7 @@ import { Progress } from "@coji831/spine-react";
 import { Button, Icon } from "shared/components";
 import { usePictographMatchStore } from "../stores/pictographMatchStore";
 import "./PictographMatchGame.css";
+import { useHanzi } from "shared/hooks";
 
 interface PictographMatchGameProps {
   onBackToGallery?: () => void;
@@ -32,6 +33,8 @@ export function PictographMatchGame({ onBackToGallery }: PictographMatchGameProp
     nextQuestion,
     reset,
   } = usePictographMatchStore();
+
+  const { text, lang } = useHanzi();
 
   // Start a round when component mounts (if none started)
   useEffect(() => {
@@ -155,9 +158,10 @@ export function PictographMatchGame({ onBackToGallery }: PictographMatchGameProp
                 }}
                 disabled={showResult}
                 type="button"
-                aria-label={`Select character ${option}`}
+                lang={lang}
+                aria-label={`Select character ${text(option)}`}
               >
-                {option}
+                {text(option)}
               </button>
             );
           })}
@@ -173,7 +177,7 @@ export function PictographMatchGame({ onBackToGallery }: PictographMatchGameProp
           ) : (
             <p className="pictograph-match__result-text text-error flex-align-center gap-xs">
               <Icon name="cross" size={16} aria-hidden /> The correct answer was:{" "}
-              <strong>{question.correctAnswer}</strong>
+              <strong lang={lang}>{text(question.correctAnswer)}</strong>
             </p>
           )}
           <p className="pictograph-match__etymology">

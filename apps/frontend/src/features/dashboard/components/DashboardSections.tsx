@@ -19,6 +19,7 @@ import { SpeakingGuardrailPanel } from "features/speaking-guardrail";
 import { DailyPlanStrip } from "./DailyPlanStrip";
 import { RecommendationStrip } from "./RecommendationStrip";
 import { ToneDemoCard } from "./ToneDemoCard";
+import { useHanzi } from "shared/hooks";
 
 export type ActivityItem = {
   icon: IconName;
@@ -46,6 +47,7 @@ export function DashboardSections({
   onContinueLearning,
   onTryToneDemo,
 }: DashboardSectionsProps) {
+  const { text } = useHanzi();
   return (
     <PageStack size="default">
       <PageHeader
@@ -85,7 +87,7 @@ export function DashboardSections({
             <span aria-hidden="true">
               <Icon name={lastActivity.icon} size={16} />
             </span>
-            <span>{lastActivity.text}</span>
+            <span>{text(lastActivity.text)}</span>
           </Box>
         ) : (
           <p className="font-sm text-tertiary m-0">

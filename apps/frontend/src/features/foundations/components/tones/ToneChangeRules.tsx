@@ -18,6 +18,7 @@ import type { ToneRule } from "../../types";
 import { Box, Spinner } from "@coji831/spine-react";
 import { Button, Icon } from "shared/components";
 import "./ToneChangeRules.css";
+import { useHanzi } from "shared/hooks";
 
 export interface ToneChangeRulesProps {
   rules: ToneRule[];
@@ -64,6 +65,8 @@ function extractCharacterInfo(title: string): { char: string; pinyin: string } |
 }
 
 function ToneChangeRulesComponent({ rules, onPlay, loadingPinyin }: ToneChangeRulesProps) {
+  const { text, lang } = useHanzi();
+
   if (rules.length === 0) {
     return (
       <Box
@@ -98,8 +101,11 @@ function ToneChangeRulesComponent({ rules, onPlay, loadingPinyin }: ToneChangeRu
               {/* Character + pinyin from title (e.g., "一 (yī)") */}
               {charInfo ? (
                 <>
-                  <span className="tone-rule-character font-sm shrink-0 fw-500 text-primary">
-                    {charInfo.char}
+                  <span
+                    lang={lang}
+                    className="tone-rule-character font-sm shrink-0 fw-500 text-primary"
+                  >
+                    {text(charInfo.char)}
                   </span>
                   <span className="tone-rule-pinyin-inline font-xs shrink-0 text-tertiary">
                     {charInfo.pinyin}
@@ -107,7 +113,7 @@ function ToneChangeRulesComponent({ rules, onPlay, loadingPinyin }: ToneChangeRu
                 </>
               ) : (
                 <span className="tone-rule-title font-xs whitespace-nowrap shrink-0 fw-600 text-secondary">
-                  {rule.title}
+                  {text(rule.title)}
                 </span>
               )}
 
@@ -116,12 +122,12 @@ function ToneChangeRulesComponent({ rules, onPlay, loadingPinyin }: ToneChangeRu
 
               {/* Rule description (e.g., "yí before 4th tone") */}
               <span className="tone-rule-description font-xs shrink-0 text-tertiary">
-                {rule.rule}
+                {text(rule.rule)}
               </span>
 
               {/* Example inline (e.g., "(一个 → yí gè)") */}
               <span className="tone-rule-example-inline text-tertiary whitespace-nowrap">
-                ({example.chinese} → <ColorizedPinyin pinyin={example.spoken} />)
+                ({text(example.chinese)} → <ColorizedPinyin pinyin={example.spoken} />)
               </span>
 
               {/* Play button */}
@@ -129,8 +135,8 @@ function ToneChangeRulesComponent({ rules, onPlay, loadingPinyin }: ToneChangeRu
                 variant="icon"
                 onClick={() => onPlay(example.chinese)}
                 disabled={isLoading}
-                title={isLoading ? "Generating audio..." : `Play ${example.chinese}`}
-                aria-label={isLoading ? "Generating audio..." : `Play ${example.chinese}`}
+                title={isLoading ? "Generating audio..." : `Play ${text(example.chinese)}`}
+                aria-label={isLoading ? "Generating audio..." : `Play ${text(example.chinese)}`}
               >
                 {isLoading ? <Spinner size="xs" /> : <Icon name="play" size={16} aria-hidden />}
               </Button>

@@ -9,6 +9,7 @@
 
 import React from "react";
 import { renderStoryText } from "./renderStoryText";
+import { useHanzi } from "shared/hooks";
 
 type SimpleIdeographLayoutProps = {
   character: string;
@@ -24,18 +25,22 @@ export const SimpleIdeographLayout = React.memo(function SimpleIdeographLayout({
   story,
   isEdited,
 }: SimpleIdeographLayoutProps) {
+  const { text, lang } = useHanzi();
+  const shownChar = text(character);
   return (
-    <div aria-label={`Simple ideograph layout for ${character}`}>
-      <div className="mnemonic-card__glyph">{character}</div>
+    <div aria-label={`Simple ideograph layout for ${shownChar}`}>
+      <div lang={lang} className="mnemonic-card__glyph">
+        {shownChar}
+      </div>
 
       {story ? (
         <div className="mnemonic-card__story-container">
-          <div className="mnemonic-card__story">{renderStoryText(story)}</div>
+          <div className="mnemonic-card__story">{renderStoryText(text(story))}</div>
           {isEdited && <span className="mnemonic-card__edited-tag">(edited)</span>}
         </div>
       ) : (
         <p className="text-tertiary font-sm m-0 lh-normal">
-          This character (&ldquo;{character}&rdquo;) is an ideograph representing an abstract
+          This character (&ldquo;{shownChar}&rdquo;) is an ideograph representing an abstract
           concept. No mnemonic story is currently available.
         </p>
       )}

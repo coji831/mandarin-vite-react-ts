@@ -10,3 +10,5 @@ export * from "./audio";
 
 // Pinyin service (shared/services/pinyin sub-barrel) — shared pinyin→Hanzi map.
 export * from "./pinyin";
+
+export { fetchScriptPreference, putScriptPreference } from "./scriptPreferenceService";

@@ -10,6 +10,7 @@
 import { Box } from "@coji831/spine-react";
 import type { RadicalData } from "../types";
 import { BranchNode } from "./BranchNode";
+import { useHanzi } from "shared/hooks";
 
 interface CharacterListNodeProps {
   radical: RadicalData;
@@ -17,6 +18,7 @@ interface CharacterListNodeProps {
 }
 
 export function CharacterListNode({ radical, characters }: CharacterListNodeProps) {
+  const { radical: shownRadical, lang } = useHanzi();
   if (characters.length === 0) {
     return (
       <div className="character-list-node p-md">
@@ -32,8 +34,11 @@ export function CharacterListNode({ radical, characters }: CharacterListNodeProp
         className="character-list-node__header flex-center gap-md bg-surface-light-5"
         padding="md"
       >
-        <span className="character-list-node__radical-glyph font-3xl text-primary-light lh-1">
-          {radical.glyph}
+        <span
+          lang={lang}
+          className="character-list-node__radical-glyph font-3xl text-primary-light lh-1"
+        >
+          {shownRadical(radical.glyph)}
         </span>
         <div className="character-list-node__radical-info flex-col flex-1">
           <span className="font-md text-primary fw-500">{radical.meaning}</span>

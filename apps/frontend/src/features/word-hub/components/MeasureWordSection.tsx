@@ -18,6 +18,7 @@ import { Button } from "shared/components";
 import type { MeasureWord } from "../services";
 import { useMeasureWords } from "../hooks";
 import "./WordHub.css";
+import { useHanzi } from "shared/hooks";
 
 interface MeasureWordSectionProps {
   /** Internal word ID (e.g., "w_00284") used to fetch measure words. */
@@ -34,6 +35,7 @@ export function MeasureWordSection({
   const fetchWordId = measureWordsProp ? null : (wordId ?? null);
   const { data, isLoading, isError, refetch } = useMeasureWords(fetchWordId);
   const measureWords = measureWordsProp ?? data?.measureWords ?? [];
+  const { text, lang } = useHanzi();
 
   // Selected detail; defaults to the canonical measure word (isDefault) or the first.
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -94,10 +96,12 @@ export function MeasureWordSection({
             interactive
             active={selected?.id === mw.id}
             onClick={() => handleSelect(mw.id)}
-            ariaLabel={`Measure word: ${mw.simplified}`}
+            ariaLabel={`Measure word: ${text(mw.simplified)}`}
             className="h-auto py-xs flex-col items-center bg-surface-light-5"
           >
-            <span className="font-lg fw-600">{mw.simplified}</span>
+            <span lang={lang} className="font-lg fw-600">
+              {text(mw.simplified)}
+            </span>
             <span className="font-xs text-tertiary">{mw.pinyin}</span>
             {mw.category && <span className="font-xs text-muted">{mw.category}</span>}
           </Chip>
@@ -108,23 +112,25 @@ export function MeasureWordSection({
         <Box variant="surface" padding="sm" className="flex-col gap-xs">
           <div className="flex-between gap-sm">
             <span className="font-md fw-600">
-              {selected.simplified} {selected.pinyin}
+              {text(selected.simplified)} {selected.pinyin}
             </span>
             {selected.isDefault && (
               <Chip interactive={false} variant="primary" size="sm" label="default" />
             )}
           </div>
-          {selected.meaning && <p className="font-sm text-secondary m-0">{selected.meaning}</p>}
+          {selected.meaning && (
+            <p className="font-sm text-secondary m-0">{text(selected.meaning)}</p>
+          )}
           {selected.exampleSentence && (
             <p className="font-sm text-tertiary m-0">
               <span className="fw-600">Example: </span>
-              {selected.exampleSentence}
+              <span lang={lang}>{text(selected.exampleSentence)}</span>
             </p>
           )}
           {selected.usageNote && (
             <p className="font-sm text-tertiary m-0">
               <span className="fw-600">Usage: </span>
-              {selected.usageNote}
+              {text(selected.usageNote)}
             </p>
           )}
         </Box>

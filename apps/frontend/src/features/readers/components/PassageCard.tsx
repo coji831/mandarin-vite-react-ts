@@ -17,6 +17,7 @@
  */
 import { memo } from "react";
 import { Badge, Box } from "@coji831/spine-react";
+import { useHanzi } from "shared/hooks";
 import "./PassageCard.css";
 
 export type PassageCardProps = {
@@ -40,6 +41,8 @@ export const PassageCard = memo(function PassageCard({
   onClick,
   onBookmarkToggle,
 }: PassageCardProps) {
+  const { text, lang } = useHanzi();
+  const shownTitle = text(title);
   const meta = [
     wordCount !== undefined ? `${wordCount} words` : null,
     isCompleted ? "finished" : null,
@@ -120,10 +123,13 @@ export const PassageCard = memo(function PassageCard({
         type="button"
         className="passage-card__open flex-col gap-sm"
         onClick={onClick}
-        aria-label={`Read passage: ${title}, HSK level ${hskLevel}${meta ? `, ${meta}` : ""}`}
+        aria-label={`Read passage: ${shownTitle}, HSK level ${hskLevel}${meta ? `, ${meta}` : ""}`}
       >
-        <h2 className="passage-card__title overflow-hidden whitespace-nowrap text-ellipsis font-md fw-600 text-secondary m-0 lh-1-3">
-          {title}
+        <h2
+          lang={lang}
+          className="passage-card__title overflow-hidden whitespace-nowrap text-ellipsis font-md fw-600 text-secondary m-0 lh-1-3"
+        >
+          {shownTitle}
         </h2>
 
         <div className="flex-between gap-sm font-xs text-tertiary">

@@ -14,7 +14,7 @@
 import { useCallback } from "react";
 import { Button, ClassificationBadge } from "shared/components";
 import { openHub } from "shared/store";
-import { useAudioItemPlayback } from "shared/hooks";
+import { useAudioItemPlayback, useHanzi } from "shared/hooks";
 import "./ExampleCharCell.css";
 
 interface ExampleCharCellProps {
@@ -33,6 +33,8 @@ export function ExampleCharCell({
   etymology,
 }: ExampleCharCellProps) {
   const { play } = useAudioItemPlayback();
+  const { text, lang } = useHanzi();
+  const shownChar = text(character);
 
   const handleHubClick = useCallback(() => {
     openHub({ entityType: "character", entityId: character, label: pinyin });
@@ -44,7 +46,7 @@ export function ExampleCharCell({
   }
 
   const isPictograph = classification === "pictograph";
-  const cellTitle = isPictograph && etymology ? etymology : undefined;
+  const cellTitle = isPictograph && etymology ? text(etymology) : undefined;
   const cellClass = [
     "example-char-row",
     isPictograph ? "example-char-cell--pictograph" : "",
@@ -59,8 +61,11 @@ export function ExampleCharCell({
 
   return (
     <div className={cellClass} role="listitem" title={cellTitle}>
-      <span className="example-char-row__glyph text-primary lh-1 text-center font-xl shrink-0">
-        {character}
+      <span
+        lang={lang}
+        className="example-char-row__glyph text-primary lh-1 text-center font-xl shrink-0"
+      >
+        {shownChar}
       </span>
 
       <div className="example-char-row__info flex-1 flex items-center gap-md">
@@ -83,7 +88,7 @@ export function ExampleCharCell({
           width={28}
           height={28}
           onClick={handleAudioClick}
-          aria-label={`Play audio for ${character}`}
+          aria-label={`Play audio for ${shownChar}`}
           title="Listen to pronunciation"
         >
           🔊
@@ -93,7 +98,7 @@ export function ExampleCharCell({
           width={28}
           height={28}
           onClick={handleHubClick}
-          aria-label={`${character} — ${pinyin} — ${meaning}`}
+          aria-label={`${shownChar} — ${pinyin} — ${meaning}`}
           title="View character details"
         >
           ↗

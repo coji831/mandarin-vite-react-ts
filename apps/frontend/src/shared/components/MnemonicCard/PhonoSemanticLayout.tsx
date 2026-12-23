@@ -10,6 +10,7 @@
 
 import React from "react";
 import { renderStoryText } from "./renderStoryText";
+import { useHanzi } from "shared/hooks";
 
 type PhonoSemanticLayoutProps = {
   character: string;
@@ -32,6 +33,7 @@ export const PhonoSemanticLayout = React.memo(function PhonoSemanticLayout({
   radicalIds,
   isEdited,
 }: PhonoSemanticLayoutProps) {
+  const { text } = useHanzi();
   // Heuristic: splits radicalIds in half. When the API provides explicit
   // semanticRadicalIds/phoneticRadicalIds (future), update to use those instead.
   const midPoint = Math.ceil(radicalIds.length / 2);
@@ -39,7 +41,7 @@ export const PhonoSemanticLayout = React.memo(function PhonoSemanticLayout({
   const soundRadicals = radicalIds.slice(midPoint);
 
   return (
-    <div aria-label={`Phono-semantic layout for ${character}`}>
+    <div aria-label={`Phono-semantic layout for ${text(character)}`}>
       <div className="mnemonic-card__two-column">
         <div className="mnemonic-card__column">
           <div className="mnemonic-card__column-label">Meaning Clue</div>
@@ -79,7 +81,7 @@ export const PhonoSemanticLayout = React.memo(function PhonoSemanticLayout({
 
       {story && (
         <div className="mnemonic-card__story-container">
-          <div className="mnemonic-card__story">{renderStoryText(story)}</div>
+          <div className="mnemonic-card__story">{renderStoryText(text(story))}</div>
           {isEdited && <span className="mnemonic-card__edited-tag">(edited)</span>}
         </div>
       )}

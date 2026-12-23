@@ -17,7 +17,8 @@ vi.mock("shared/store", async () => {
 
 // Mock the audio playback hook
 const mockPlay = vi.hoisted(() => vi.fn());
-vi.mock("shared/hooks", () => ({
+vi.mock("shared/hooks", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("shared/hooks")>()),
   useAudioItemPlayback: () => ({
     play: mockPlay,
   }),

@@ -13,6 +13,7 @@ import { Icon } from "shared/components";
 import { openHub } from "shared/store";
 import type { PhoneticClusterDetail } from "../types";
 import "./ClusterCard.css";
+import { useHanzi } from "shared/hooks";
 
 interface ClusterCardProps {
   cluster: PhoneticClusterDetail;
@@ -20,6 +21,8 @@ interface ClusterCardProps {
 
 export const ClusterCard = React.memo(function ClusterCard({ cluster }: ClusterCardProps) {
   const [isExpanded, setIsExpanded] = useState(false);
+  const { text, radical, lang } = useHanzi();
+  const shownPattern = radical(cluster.phoneticPattern);
 
   const toggleExpanded = useCallback(() => {
     setIsExpanded((prev) => !prev);
@@ -49,7 +52,7 @@ export const ClusterCard = React.memo(function ClusterCard({ cluster }: ClusterC
         role="button"
         tabIndex={0}
         aria-expanded={isExpanded}
-        aria-label={`${cluster.phoneticPattern} (${cluster.pinyin}) — ${cluster.description} — ${cluster.memberCount} members`}
+        aria-label={`${shownPattern} (${cluster.pinyin}) — ${text(cluster.description)} — ${cluster.memberCount} members`}
         onClick={toggleExpanded}
         onKeyDown={handleKeyDown}
       >
@@ -59,15 +62,15 @@ export const ClusterCard = React.memo(function ClusterCard({ cluster }: ClusterC
         </span>
 
         {/* Phonetic Pattern — large glyph + pinyin */}
-        <span className="cluster-card__glyph font-5xl text-primary lh-1 shrink-0">
-          {cluster.phoneticPattern}
+        <span lang={lang} className="cluster-card__glyph font-5xl text-primary lh-1 shrink-0">
+          {shownPattern}
         </span>
         <div className="flex-col gap-xs flex-1">
           <span className="cluster-card__pinyin font-lg text-primary-light font-italic">
             {cluster.pinyin}
           </span>
           <span className="cluster-card__description text-secondary font-sm">
-            {cluster.description}
+            {text(cluster.description)}
           </span>
         </div>
 
@@ -87,7 +90,9 @@ export const ClusterCard = React.memo(function ClusterCard({ cluster }: ClusterC
           <span className="text-accent">
             <Icon name="audio" size={16} aria-hidden />
           </span>
-          <span className="font-sm text-secondary font-italic">{cluster.pronunciationNote}</span>
+          <span className="font-sm text-secondary font-italic">
+            {text(cluster.pronunciationNote)}
+          </span>
         </div>
       )}
 
@@ -114,11 +119,13 @@ export const ClusterCard = React.memo(function ClusterCard({ cluster }: ClusterC
               onClick={() =>
                 openHub({ entityType: "character", entityId: member.glyph, label: member.pinyin })
               }
-              ariaLabel={`${member.glyph} — ${member.pinyin} — ${member.meaning}`}
-              title={`${member.glyph} (${member.pinyin}) — ${member.meaning}`}
+              ariaLabel={`${text(member.glyph)} — ${member.pinyin} — ${member.meaning}`}
+              title={`${text(member.glyph)} (${member.pinyin}) — ${member.meaning}`}
               className="h-auto py-xs radius-md flex-col items-center bg-surface-light-5"
             >
-              <span className="font-xl text-primary lh-1">{member.glyph}</span>
+              <span lang={lang} className="font-xl text-primary lh-1">
+                {text(member.glyph)}
+              </span>
               <span className="font-xs text-primary-light font-italic lh-1">{member.pinyin}</span>
             </Chip>
           ))}

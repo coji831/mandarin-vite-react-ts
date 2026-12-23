@@ -12,7 +12,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { resolveHanzi, isHanziText } from "@mandarin/shared-utils";
-import { useAudioItemPlayback, usePinyinCharacterMap } from "shared/hooks";
+import { useAudioItemPlayback, usePinyinCharacterMap, useHanzi } from "shared/hooks";
 import { Box } from "@coji831/spine-react";
 import { ErrorScreen, LoadingScreen } from "shared/components";
 import {
@@ -29,6 +29,7 @@ import type { PinyinTonesPool } from "features/foundations";
 import "./TonesTab.css";
 
 export function TonesTab() {
+  const { text } = useHanzi();
   const [data, setData] = useState<PinyinTonesPool | null>(null);
   const [loadingPinyin, setLoadingPinyin] = useState<string | null>(null);
   const [hasError, setHasError] = useState(false);
@@ -184,8 +185,9 @@ export function TonesTab() {
           <span className="font-sm fw-600 text-secondary">Tip:</span>
         </div>
         <p className="font-sm text-tertiary mt-xs">
-          Tones are meaning-distinguishing — mā (妈/mother), má (麻/hemp), mǎ (马/horse), and mà
-          (骂/scold) are completely different words despite sharing the same consonant and vowel.
+          Tones are meaning-distinguishing — mā ({text("妈")}/mother), má ({text("麻")}/hemp), mǎ (
+          {text("马")}/horse), and mà ({text("骂")}/scold) are completely different words despite
+          sharing the same consonant and vowel.
         </p>
       </Box>
     </div>

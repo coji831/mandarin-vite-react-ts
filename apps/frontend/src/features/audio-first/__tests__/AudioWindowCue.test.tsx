@@ -11,7 +11,8 @@ const audio = vi.hoisted(() => ({
   state: { isPlaying: false, isLoading: false, status: "idle", error: null as string | null },
 }));
 
-vi.mock("shared/hooks", () => ({
+vi.mock("shared/hooks", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("shared/hooks")>()),
   useAudioItemPlayback: () => ({
     play: audio.play,
     pause: vi.fn(),

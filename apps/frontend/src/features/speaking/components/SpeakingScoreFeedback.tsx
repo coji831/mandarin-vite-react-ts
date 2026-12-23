@@ -12,6 +12,7 @@
 import { Box, Chip } from "@coji831/spine-react";
 import { Icon } from "shared/components";
 import type { PitchVerdict } from "shared/components";
+import { useHanzi } from "shared/hooks";
 import {
   FAILING_GUIDANCE_LABEL,
   SCORE_FEEDBACK_LABEL,
@@ -23,6 +24,7 @@ export type SpeakingScoreFeedbackProps = {
 };
 
 export function SpeakingScoreFeedback({ verdict }: SpeakingScoreFeedbackProps) {
+  const { text } = useHanzi();
   const passed =
     verdict.syllables.length > 0 && verdict.syllables.every((item) => item.verdict === "pass");
   const failing = verdict.syllables.filter((item) => item.verdict === "fail");
@@ -37,7 +39,7 @@ export function SpeakingScoreFeedback({ verdict }: SpeakingScoreFeedbackProps) {
     >
       <div className="flex items-center gap-sm flex-wrap">
         <Icon name={passed ? "check" : "cross"} size={20} aria-hidden />
-        <p className="font-md fw-600 text-primary m-0">{verdict.summary}</p>
+        <p className="font-md fw-600 text-primary m-0">{text(verdict.summary)}</p>
       </div>
       <div className="flex flex-wrap gap-sm" role="group" aria-label={SYLLABLE_FEEDBACK_LABEL}>
         {verdict.syllables.map((syllable) => {
@@ -48,14 +50,14 @@ export function SpeakingScoreFeedback({ verdict }: SpeakingScoreFeedbackProps) {
               variant="outline"
               interactive={false}
               icon={<Icon name={syllablePassed ? "check" : "cross"} size={16} aria-hidden />}
-              label={`${syllable.label} — ${syllablePassed ? "Pass" : "Needs work"}`}
+              label={`${text(syllable.label)} — ${syllablePassed ? "Pass" : "Needs work"}`}
             />
           );
         })}
       </div>
       {!passed && failing.length > 0 && (
         <p className="font-sm text-secondary m-0">
-          {FAILING_GUIDANCE_LABEL}: {failing.map((item) => item.label).join(", ")}
+          {FAILING_GUIDANCE_LABEL}: {failing.map((item) => text(item.label)).join(", ")}
         </p>
       )}
     </Box>

@@ -23,6 +23,8 @@ model User {
   role              UserRole            @default(LEARNER)
   // Epic 48 / Story 48-3: encrypted personal profile in its own column, so the pseudonymous `id` never carries PII.
   encryptedPiiProfile String?             @map("encrypted_pii_profile")
+  // Epic 49 / Story 49-2: display script choice; null reads as "simplified".
+  scriptPreference  String?
   createdAt         DateTime            @default(now())
   updatedAt         DateTime            @updatedAt
   deletedAt         DateTime?

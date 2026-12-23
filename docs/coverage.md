@@ -11,10 +11,10 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 
 | Area | Documented | Partial | Undocumented | Active | Total |
 | --- | --- | --- | --- | --- | --- |
-| A1 Frontend Features | 5 | 5 | 18 | 28 | 28 |
+| A1 Frontend Features | 6 | 5 | 18 | 29 | 29 |
 | A2 Frontend Pages | 30 | 0 | 0 | 30 | 32 |
-| A3 Frontend Shared | 0 | 1 | 11 | 12 | 12 |
-| A4 Backend Modules | 22 | 11 | 0 | 33 | 33 |
+| A3 Frontend Shared | 1 | 1 | 11 | 13 | 13 |
+| A4 Backend Modules | 23 | 11 | 0 | 34 | 34 |
 | A5 Backend Shared / Infra | 8 | 0 | 0 | 8 | 8 |
 | A6 Packages | 0 | 0 | 4 | 4 | 4 |
 | A7 Content / Data | 0 | 9 | 0 | 9 | 9 |
@@ -25,7 +25,7 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 
 <a id="a1"></a>
 
-## A1 — Frontend Features (28)  ·  score 5/28 documented · 5 partial · 18 undocumented
+## A1 — Frontend Features (29)  ·  score 6/29 documented · 5 partial · 18 undocumented
 
 | Unit | Code | Doc | Status | Debt | Gate |
 | --- | --- | --- | --- | --- | --- |
@@ -51,6 +51,7 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 | radicals | ✅ | apps/frontend/src/features/radicals/docs/design.md | **partial** ⚠️ review (last-verified 2026-07-08 > 6 weeks) | — | module-boundaries |
 | readers | ✅ | apps/frontend/src/features/readers/docs/design.md | **partial** ⚠️ review (last-verified 2026-10-29 > 6 weeks) | — | module-boundaries |
 | review | ✅ | apps/frontend/src/features/review/docs/design.md | documented | — | module-boundaries |
+| script-preference | ✅ | apps/frontend/src/features/script-preference/docs/design.md | documented | — | module-boundaries |
 | speaking | ✅ | — | **undocumented** | **write features/speaking/docs/design.md** | module-boundaries |
 | speaking-guardrail | ✅ | — | **undocumented** | **write features/speaking-guardrail/docs/design.md** | module-boundaries |
 | telemetry | ✅ | apps/frontend/src/features/telemetry/docs/design.md | documented | — | module-boundaries |
@@ -99,7 +100,7 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 
 <a id="a3"></a>
 
-## A3 — Frontend Shared (12)  ·  score 0/12 documented · 1 partial · 11 undocumented
+## A3 — Frontend Shared (13)  ·  score 1/13 documented · 1 partial · 11 undocumented
 
 | Unit | Code | Doc | Status | Debt | Gate |
 | --- | --- | --- | --- | --- | --- |
@@ -112,13 +113,14 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 | hooks | ✅ | — | **undocumented** | **write doc for hooks** | design-audit |
 | hub-entry | ✅ | — | **undocumented** | **write doc for hub-entry** | design-audit |
 | layouts | ✅ | — | **undocumented** | **write doc for layouts** | design-audit |
+| script | ✅ | apps/frontend/src/shared/script/README.md | documented | — | design-audit |
 | services | ✅ | — | **undocumented** | **write doc for services** | design-audit |
 | store | ✅ | — | **undocumented** | **write doc for store** | design-audit |
 | types | ✅ | — | **undocumented** | **write doc for types** | design-audit |
 
 <a id="a4"></a>
 
-## A4 — Backend Modules (33)  ·  score 22/33 documented · 11 partial · 0 undocumented
+## A4 — Backend Modules (34)  ·  score 23/34 documented · 11 partial · 0 undocumented
 
 | Unit | Code | Doc | Status | Debt | Gate |
 | --- | --- | --- | --- | --- | --- |
@@ -142,6 +144,7 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 | observability | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |
 | phonetic-clusters | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |
 | pivot | ✅ | apps/backend/docs/design.md | **partial** ⚠️ design.md line + epic docs; no API spec (per-domain or shared openapi.yaml) | — | module-boundaries |
+| preferences | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |
 | progression | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |
 | quiz | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |
 | radicals | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |

@@ -8,6 +8,7 @@ import type { ReviewItem } from "../types";
 import { openHub } from "shared/store";
 import { Box } from "@coji831/spine-react";
 import { Button, Icon } from "shared/components";
+import { useHanzi } from "shared/hooks";
 import "./ReviewCard.css";
 
 type ReviewCardOptionSelectProps = {
@@ -22,6 +23,8 @@ function ReviewCardOptionSelectComponent({
   onPlayAudio,
 }: ReviewCardOptionSelectProps) {
   const displayChar = item.character ?? item.front;
+  const { text, radical, lang } = useHanzi();
+  const shownChar = (item.itemType === "radical" ? radical : text)(displayChar);
   const options = item.options ?? [];
 
   return (
@@ -40,9 +43,9 @@ function ReviewCardOptionSelectComponent({
                   label: item.plainPinyin ?? item.pinyinPlain ?? item.front,
                 })
               }
-              aria-label={`View details for ${displayChar}`}
+              aria-label={`View details for ${shownChar}`}
             >
-              {displayChar}
+              {lang ? <span lang={lang}>{shownChar}</span> : shownChar}
             </button>
           </h1>
         </div>

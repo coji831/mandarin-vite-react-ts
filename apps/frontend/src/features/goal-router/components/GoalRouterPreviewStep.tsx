@@ -37,6 +37,7 @@ import {
 import { bandRangeLabel } from "../utils";
 import { useLoopPreviews } from "../hooks";
 import type { LoopPreviewSource } from "../hooks";
+import { useHanzi } from "shared/hooks";
 
 export type GoalRouterPreviewStepProps = {
   decision: GoalDecision;
@@ -49,6 +50,8 @@ export type GoalRouterPreviewStepProps = {
 const LOOP_SKELETON_HEIGHT = "calc(var(--space-2xl) * 4 + var(--space-md))";
 
 function LoopPreviewCard({ preview }: { preview: LoopPreview }) {
+  const { text, lang } = useHanzi();
+
   return (
     <Box variant="card" padding="lg" className="flex-col gap-sm">
       <Box className="flex items-center gap-xs flex-wrap">
@@ -71,7 +74,9 @@ function LoopPreviewCard({ preview }: { preview: LoopPreview }) {
               role="listitem"
               className="flex items-center gap-sm flex-wrap"
             >
-              <span className="font-md fw-600 text-primary">{item.front}</span>
+              <span lang={lang} className="font-md fw-600 text-primary">
+                {text(item.front)}
+              </span>
               <span className="font-sm text-secondary">{item.back}</span>
             </Box>
           ))}

@@ -10,6 +10,7 @@
 
 import React from "react";
 import { renderStoryText } from "./renderStoryText";
+import { useHanzi } from "shared/hooks";
 
 type CompoundIdeographLayoutProps = {
   character: string;
@@ -30,8 +31,10 @@ export const CompoundIdeographLayout = React.memo(function CompoundIdeographLayo
   radicalIds,
   isEdited,
 }: CompoundIdeographLayoutProps) {
+  const { text } = useHanzi();
+  const shownChar = text(character);
   return (
-    <div aria-label={`Compound ideograph layout for ${character}`}>
+    <div aria-label={`Compound ideograph layout for ${shownChar}`}>
       <div className="mnemonic-card__compound-breakdown">
         {radicalIds.length > 0 ? (
           radicalIds.map((id, index) => (
@@ -56,13 +59,13 @@ export const CompoundIdeographLayout = React.memo(function CompoundIdeographLayo
           </span>
         )}
         {radicalIds.length > 0 && (
-          <span className="mnemonic-card__radical-pill">Combined: {character}</span>
+          <span className="mnemonic-card__radical-pill">Combined: {shownChar}</span>
         )}
       </div>
 
       {story && (
         <div className="mnemonic-card__story-container">
-          <div className="mnemonic-card__story">{renderStoryText(story)}</div>
+          <div className="mnemonic-card__story">{renderStoryText(text(story))}</div>
           {isEdited && <span className="mnemonic-card__edited-tag">(edited)</span>}
         </div>
       )}

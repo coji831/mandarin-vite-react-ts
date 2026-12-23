@@ -13,6 +13,7 @@ import "./components/Quiz.css";
 export { getStrategy, QUIZ_STRATEGIES } from "./engine/strategies";
 export { getPhaseQuizzes, getQuizzesUpToPhase } from "./engine/PhaseStrategyRegistry";
 export type { PhaseConfig, PhaseQuizConfig, PhaseQuizEntry } from "./engine/PhaseStrategyRegistry";
+export { RADICAL_GLYPH_CATEGORY } from "./engine/constants";
 
 // Types
 export type {

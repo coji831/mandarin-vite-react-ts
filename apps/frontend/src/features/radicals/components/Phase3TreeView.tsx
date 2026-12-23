@@ -14,6 +14,7 @@ import type { RadicalData } from "../types";
 import { RadicalChipPicker } from "./RadicalChipPicker";
 import { TreeRootNode } from "./TreeRootNode";
 import "./Phase3TreeView.css";
+import { useHanzi } from "shared/hooks";
 
 interface Phase3TreeViewProps {
   searchQuery: string;
@@ -45,6 +46,8 @@ export function Phase3TreeView({
   const [treeCharacters, setTreeCharacters] = useState<
     Array<{ glyph: string; pinyin: string; meaning: string }>
   >([]);
+
+  const { radical: shownRadical } = useHanzi();
 
   // Fetch characters when activeRadical changes
   useEffect(() => {
@@ -133,8 +136,8 @@ export function Phase3TreeView({
             {/* Selected indicator */}
             {activeRadical && (
               <div className="phase3-tree-view__selected-indicator font-sm text-secondary p-md text-center">
-                Selected: {activeRadical.glyph} ({activeRadical.meaning}) — known ★ — click to
-                expand
+                Selected: {shownRadical(activeRadical.glyph)} ({activeRadical.meaning}) — known ★ —
+                click to expand
               </div>
             )}
           </Box>

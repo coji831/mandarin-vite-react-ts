@@ -12,6 +12,7 @@ import type { KeyboardEvent } from "react";
 import { Badge, Box } from "@coji831/spine-react";
 import type { GrammarPatternData } from "../types";
 import "./GrammarCard.css";
+import { useHanzi } from "shared/hooks";
 
 export interface GrammarCardProps {
   pattern: GrammarPatternData;
@@ -19,6 +20,7 @@ export interface GrammarCardProps {
 }
 
 export function GrammarCard({ pattern, onClick }: GrammarCardProps) {
+  const { text } = useHanzi();
   const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     // Keyboard single-activation (Enter/Space) for the div[role=button] card.
     if (e.key === "Enter" || e.key === " ") {
@@ -34,19 +36,19 @@ export function GrammarCard({ pattern, onClick }: GrammarCardProps) {
       className="grammar-card flex-col gap-sm"
       role="button"
       tabIndex={0}
-      aria-label={`${pattern.name} — ${pattern.structure}`}
+      aria-label={`${text(pattern.name)} — ${text(pattern.structure)}`}
       onClick={onClick}
       onKeyDown={handleKeyDown}
     >
       <div className="grammar-card__header">
-        <h3 className="grammar-card__name font-md fw-600 text-secondary">{pattern.name}</h3>
+        <h3 className="grammar-card__name font-md fw-600 text-secondary">{text(pattern.name)}</h3>
       </div>
 
-      <p className="grammar-card__structure font-sm text-tertiary">{pattern.structure}</p>
+      <p className="grammar-card__structure font-sm text-tertiary">{text(pattern.structure)}</p>
 
       {pattern.previewExample && (
         <p className="grammar-card__preview font-sm text-primary-light font-italic">
-          {pattern.previewExample}
+          {text(pattern.previewExample)}
         </p>
       )}
 

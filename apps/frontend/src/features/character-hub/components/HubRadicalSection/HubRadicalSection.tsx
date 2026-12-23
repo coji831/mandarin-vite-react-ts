@@ -10,7 +10,7 @@
  * Phase-gated: visible only for Phase 2+ users.
  */
 
-import { usePhaseGate } from "shared/hooks";
+import { usePhaseGate, useHanzi } from "shared/hooks";
 import { Skeleton } from "@coji831/spine-react";
 import { Button } from "shared/components";
 import { openHub } from "shared/store";
@@ -24,6 +24,7 @@ type HubRadicalSectionProps = {
 
 export function HubRadicalSection({ character, loading: externalLoading }: HubRadicalSectionProps) {
   const { phaseGate } = usePhaseGate();
+  const { radical: shownRadical, lang } = useHanzi();
   const { radicals: matchingRadicals, isLoading } = useMergedRadicals(character);
 
   // Phase gate: same pattern as RadicalsPage
@@ -76,9 +77,11 @@ export function HubRadicalSection({ character, loading: externalLoading }: HubRa
                 label: `${radical.glyph} (${radical.name_pinyin})`,
               });
             }}
-            aria-label={`View radical: ${radical.glyph} ${radical.meaning}`}
+            aria-label={`View radical: ${shownRadical(radical.glyph)} ${radical.meaning}`}
           >
-            <span className="hub-radical-section__glyph font-md fw-600">{radical.glyph}</span>
+            <span lang={lang} className="hub-radical-section__glyph font-md fw-600">
+              {shownRadical(radical.glyph)}
+            </span>
             <span className="hub-radical-section__meaning font-xs text-tertiary">
               {radical.meaning}
             </span>

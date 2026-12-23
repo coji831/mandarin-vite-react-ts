@@ -11,6 +11,7 @@ import type { ReviewItem } from "../types";
 import { openHub } from "shared/store";
 import { Box, Input } from "@coji831/spine-react";
 import { Button } from "shared/components";
+import { useHanzi } from "shared/hooks";
 import "./ReviewCard.css";
 
 type ReviewCardPinyinInputProps = {
@@ -29,6 +30,8 @@ function ReviewCardPinyinInputComponent({
   const [localPinyin, setLocalPinyin] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
   const displayChar = item.character ?? item.front;
+  const { text, radical, lang } = useHanzi();
+  const shownChar = (item.itemType === "radical" ? radical : text)(displayChar);
   // Short, unambiguous placeholders: the input is narrow (max-w-320 next to a
   // Submit button) and the old "Type pinyin without tone..." was clipped by the
   // input's letter-spacing (rework-proposal §4).
@@ -59,9 +62,9 @@ function ReviewCardPinyinInputComponent({
               type="button"
               className="review-card__character review-card__character-btn font-5xl lh-1 text-primary fw-700"
               onClick={handleOpenHub}
-              aria-label={`View details for ${displayChar}`}
+              aria-label={`View details for ${shownChar}`}
             >
-              {displayChar}
+              {lang ? <span lang={lang}>{shownChar}</span> : shownChar}
             </button>
           </h1>
           {item.meaning && showMeaning !== false && (

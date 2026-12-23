@@ -20,7 +20,7 @@
  */
 import { useEffect, useRef } from "react";
 import { Box, Spinner } from "@coji831/spine-react";
-import { usePitchCapture } from "shared/hooks";
+import { useHanzi, usePitchCapture } from "shared/hooks";
 import { Button } from "../Button/Button";
 import { Icon } from "../Icon/Icon";
 import "./PitchRecorder.css";
@@ -169,6 +169,7 @@ export function PitchRecorder({
   onDiscard,
 }: PitchRecorderProps) {
   const capture = usePitchCapture({ onTake });
+  const { text } = useHanzi();
   const { stopPlayback } = capture;
   const previousTakeRef = useRef(take);
   // Stop any take playback when the parent clears the take or replaces it with
@@ -245,7 +246,7 @@ export function PitchRecorder({
       return "We couldn't hear a clear pitch — try again closer to the mic.";
     }
     if (verdict) {
-      return <p className="font-sm text-primary m-0">{verdict.summary}</p>;
+      return <p className="font-sm text-primary m-0">{text(verdict.summary)}</p>;
     }
     if (disabled) {
       return "Recording is locked right now.";
@@ -436,7 +437,7 @@ export function PitchRecorder({
                   ].join(" ")}
                 >
                   <Icon name={passed ? "check" : "cross"} size={16} aria-hidden />
-                  <span className="font-sm fw-600">{syllable.label}</span>
+                  <span className="font-sm fw-600">{text(syllable.label)}</span>
                   <span className="font-xs text-secondary">
                     Tone {syllable.tone} · {passed ? "Pass" : "Needs work"}
                   </span>

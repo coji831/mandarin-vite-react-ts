@@ -77,3 +77,20 @@ export interface NormalizedError {
   requestId?: string;
   originalError: unknown;
 }
+
+/** The script Chinese text is displayed in (Epic 49 / Story 49-2). */
+export type ScriptPreference = "simplified" | "traditional";
+
+/** A learner's display script. A learner with no stored choice reads as `simplified`. */
+export interface ScriptPreferenceData {
+  script: ScriptPreference;
+}
+
+/** Request body of `PUT /v1/preferences/script`. */
+export type ScriptPreferenceUpdate = ScriptPreferenceData;
+
+/** Wire envelope for `GET` and `PUT /v1/preferences/script` (`{ success, data }`). */
+export interface ScriptPreferenceEnvelope {
+  success: true;
+  data: ScriptPreferenceData;
+}

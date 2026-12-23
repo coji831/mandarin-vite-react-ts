@@ -50,6 +50,7 @@ import { TelemetryModule } from "../modules/telemetry/nest/telemetry.module.js";
 import { ReleaseFlagsModule } from "../modules/release-flags/nest/release-flags.module.js";
 import { CurriculumHskAdminModule } from "../modules/curriculum-hsk-admin/nest/curriculum-hsk-admin.module.js";
 import { CarryoverWeightModule } from "../modules/carryover-weight/nest/carryover-weight.module.js";
+import { PreferencesModule } from "../modules/preferences/nest/preferences.module.js";
 import { SharedModule } from "./shared/shared.module.js";
 import { GuardsModule } from "./guards/guards.module.js";
 import { AppExceptionFilter } from "./exception.filter.js";
@@ -171,6 +172,9 @@ import { AppExceptionFilter } from "./exception.filter.js";
     // Carryover weight (Epic 48 / Story 48-2): `GET` and `PUT /v1/admin/carryover/weight` (AuthGuard +
     // AdminGuard; PUT appends an AuditLog row in the same transaction).
     CarryoverWeightModule,
+    // Preferences (Epic 49 / Story 49-2): `GET` and `PUT /v1/preferences/script` (RequireAuthGuard).
+    // Path /v1/preferences/* shares no prefix with any other module.
+    PreferencesModule,
     SharedModule,
     GuardsModule,
   ],

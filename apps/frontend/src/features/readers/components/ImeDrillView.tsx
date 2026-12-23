@@ -13,6 +13,7 @@
  * Feedback is text in an `aria-live="polite"` region, never colour alone.
  */
 import { Alert, Button, Chip, Empty, Spinner } from "@coji831/spine-react";
+import { useHanzi } from "shared/hooks";
 import type { ImeDrillOutcome, UseImeDrillResult } from "../hooks/useImeDrill";
 
 export type ImeDrillViewProps = UseImeDrillResult;
@@ -36,6 +37,7 @@ export function ImeDrillView({
   retry,
 }: ImeDrillViewProps) {
   const locked = outcome === "correct";
+  const { text, lang } = useHanzi();
 
   return (
     <section
@@ -79,8 +81,8 @@ export function ImeDrillView({
                 key={candidate}
                 variant="outline"
                 size="lg"
-                label={candidate}
-                ariaLabel={`Candidate ${candidate}`}
+                label={<span lang={lang}>{text(candidate)}</span>}
+                ariaLabel={`Candidate ${text(candidate)}`}
                 active={selected === candidate}
                 disabled={locked}
                 onClick={() => select(candidate)}

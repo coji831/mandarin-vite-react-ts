@@ -22,6 +22,7 @@
  */
 import { memo, useCallback } from "react";
 import { Button, Icon } from "shared/components";
+import { useHanzi } from "shared/hooks";
 import { useAudioStore } from "shared/store";
 import { useReadingStore } from "../stores";
 import { showsPills, showsPinyinTranscript } from "../constants/readerMode";
@@ -146,14 +147,16 @@ function SentenceWord({
   pill?: string;
   onPopoverOpen: (glyph: string, rect: DOMRect) => void;
 }) {
+  const { text, lang } = useHanzi();
+  const shown = text(word.glyph);
   const isSingleHanzi = SINGLE_HAN_CHARACTER.test(word.glyph);
   const sizeClass = isSingleHanzi ? " sentence-word--single text-center" : "";
   const token = word.isKnown ? (
     <span
       className={`sentence-word sentence-word--known text-primary${sizeClass}`}
-      aria-label={`${word.glyph} (known)`}
+      aria-label={`${shown} (known)`}
     >
-      {word.glyph}
+      {lang ? <span lang={lang}>{shown}</span> : shown}
     </span>
   ) : (
     <Button
@@ -164,10 +167,10 @@ function SentenceWord({
         // Open popover at tap position
         onPopoverOpen(word.glyph, rect);
       }}
-      aria-label={`${word.glyph} — tap for word details`}
+      aria-label={`${shown} — tap for word details`}
       title="Tap for word details"
     >
-      {word.glyph}
+      {lang ? <span lang={lang}>{shown}</span> : shown}
     </Button>
   );
 

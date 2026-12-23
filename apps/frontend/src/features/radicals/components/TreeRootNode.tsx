@@ -15,6 +15,7 @@ import { openHub } from "shared/store";
 import type { RadicalData } from "../types";
 import { BranchNode } from "./BranchNode";
 import "./TreeRootNode.css";
+import { useHanzi } from "shared/hooks";
 
 interface TreeRootNodeProps {
   radical: RadicalData;
@@ -23,6 +24,7 @@ interface TreeRootNodeProps {
 
 export function TreeRootNode({ radical, characters }: TreeRootNodeProps) {
   const [isExpanded, setIsExpanded] = useState(false);
+  const { radical: shownRadical, lang } = useHanzi();
 
   const toggleExpand = useCallback(() => {
     setIsExpanded((prev) => !prev);
@@ -64,10 +66,10 @@ export function TreeRootNode({ radical, characters }: TreeRootNodeProps) {
           className="tree-root-node__radical gap-md flex-1"
           onClick={handleRadicalClick}
           title={`${radical.stroke_count} stroke${radical.stroke_count !== 1 ? "s" : ""}`}
-          aria-label={`${radical.glyph} — ${radical.meaning} — ${radical.stroke_count} strokes`}
+          aria-label={`${shownRadical(radical.glyph)} — ${radical.meaning} — ${radical.stroke_count} strokes`}
         >
-          <span className="tree-root-node__glyph font-3xl text-accent lh-1 text-center">
-            {radical.glyph}
+          <span lang={lang} className="tree-root-node__glyph font-3xl text-accent lh-1 text-center">
+            {shownRadical(radical.glyph)}
           </span>
           <div className="tree-root-node__info flex-col">
             <span className="font-md text-primary fw-500">{radical.meaning}</span>

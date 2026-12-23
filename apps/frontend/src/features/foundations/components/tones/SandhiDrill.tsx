@@ -22,6 +22,7 @@ import {
   submitSandhiDrillAttempt,
 } from "../../services/sandhiDrillService";
 import "./SandhiDrill.css";
+import { useHanzi } from "shared/hooks";
 
 // ─── Constants ──────────────────────────────────────────────────────────
 
@@ -93,6 +94,7 @@ function getRuleLabel(ruleId: string): string {
 // ─── Sub-Components ────────────────────────────────────────────────────
 
 function RuleCardsIntro({ onStart }: { onStart: () => void }) {
+  const { text, lang } = useHanzi();
   return (
     <div className="sandhi-drill flex-col gap-lg">
       <Box variant="dark" padding="md" className="sandhi-drill-header">
@@ -106,15 +108,15 @@ function RuleCardsIntro({ onStart }: { onStart: () => void }) {
       <div className="sandhi-drill-rules-grid">
         {RULE_CARDS.map((rule) => (
           <Box key={rule.ruleId} variant="card" padding="sm" className="sandhi-drill-rule-card">
-            <h4 className="font-sm fw-700 text-secondary m-0">{rule.name}</h4>
+            <h4 className="font-sm fw-700 text-secondary m-0">{text(rule.name)}</h4>
             <p className="sandhi-drill-rule-formula text-primary fw-600 font-xs m-0 mt-xs op-80">
               {rule.formula}
             </p>
-            <p className="font-xs text-tertiary m-0 mt-xs lh-normal">{rule.description}</p>
+            <p className="font-xs text-tertiary m-0 mt-xs lh-normal">{text(rule.description)}</p>
             <div className="sandhi-drill-rule-examples text-tertiary mt-sm flex-col gap-4px">
               {rule.examples.map((ex, i) => (
                 <span key={i} className="font-xs">
-                  {ex.characters} →{" "}
+                  <span lang={lang}>{text(ex.characters)}</span> →{" "}
                   <span className="fw-600" style={{ color: "var(--accent-fill)" }}>
                     {ex.sandhi}
                   </span>{" "}
@@ -149,6 +151,7 @@ function DrillActive({
   onSelectAnswer: (answer: string) => void;
 }) {
   const question = questions[currentIndex];
+  const { text, lang } = useHanzi();
   const progress = ((currentIndex + 1) / questions.length) * 100;
   const isCorrect = selectedAnswer === question.correctAnswer;
 
@@ -164,7 +167,9 @@ function DrillActive({
 
       {/* Character Display */}
       <Box variant="dark" padding="lg" className="sandhi-drill-active">
-        <div className="sandhi-drill-character text-secondary fw-700">{question.characters}</div>
+        <div lang={lang} className="sandhi-drill-character text-secondary fw-700">
+          {text(question.characters)}
+        </div>
         <p className="font-xs text-tertiary m-0 mt-xs">Dictionary: {question.dictionaryPinyin}</p>
         <p className="font-xs text-muted m-0 mt-4px">Which spoken (sandhi) pinyin is correct?</p>
       </Box>
@@ -222,6 +227,7 @@ function DrillResults({
   onReviewRules: () => void;
   onTryAgain: () => void;
 }) {
+  const { text } = useHanzi();
   const result = calculateScore(answers);
   const percentage = result.total > 0 ? Math.round((result.score / result.total) * 100) : 0;
   const passed = percentage >= PASS_THRESHOLD;
@@ -266,7 +272,7 @@ function DrillResults({
             <tbody>
               {ruleEntries.map(([ruleId, score]) => (
                 <tr key={ruleId}>
-                  <td className="text-secondary">{getRuleLabel(ruleId)}</td>
+                  <td className="text-secondary">{text(getRuleLabel(ruleId))}</td>
                   <td className="text-secondary">
                     {score.correct}/{score.total}
                   </td>

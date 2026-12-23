@@ -7,7 +7,7 @@
  * a fresh window. Never calls `apiClient`; HTTP stays in the audio service layer.
  */
 import { useEffect } from "react";
-import { useAudioItemPlayback } from "shared/hooks";
+import { useAudioItemPlayback, useHanzi } from "shared/hooks";
 import { useOnlineStatus } from "../hooks/useOnlineStatus";
 import { useResponseWindow } from "../hooks/useResponseWindow";
 import { ResponseWindowCueView } from "./ResponseWindowCueView";
@@ -15,6 +15,8 @@ import { ResponseWindowCueView } from "./ResponseWindowCueView";
 export type AudioWindowCueProps = {
   /** Text sent to TTS; also the text fallback when audio fails. */
   text: string;
+  /** The text is a radical, so the fallback shows its radical form. */
+  isRadical?: boolean;
   windowMs: number;
   replayAllowed: boolean;
   /** False once the item is answered or revealed: the clock stops. */
@@ -25,6 +27,7 @@ export type AudioWindowCueProps = {
 
 export function AudioWindowCue({
   text,
+  isRadical = false,
   windowMs,
   replayAllowed,
   enabled,
@@ -32,6 +35,7 @@ export function AudioWindowCue({
 }: AudioWindowCueProps) {
   const { play, isPlaying, isLoading, status, error } = useAudioItemPlayback();
   const online = useOnlineStatus();
+  const script = useHanzi();
   const audioFailed = Boolean(error) || status === "error";
   const paused = audioFailed || status === "blocked";
   const { state, remainingSeconds } = useResponseWindow({
@@ -55,7 +59,8 @@ export function AudioWindowCue({
       replayDisabled={isLoading}
       onReplay={() => play(text)}
       audioFailed={audioFailed}
-      fallbackText={text}
+      fallbackText={(isRadical ? script.radical : script.text)(text)}
+      fallbackLang={script.lang}
       offline={!online}
     />
   );

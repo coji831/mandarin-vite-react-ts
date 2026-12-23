@@ -1,9 +1,9 @@
 ---
 purpose: "Traditional Characters — the pre-existing deferred epic, renumbered from 41. Not scheduled; kept so its scope and its re-derivation condition survive the rescope."
 status: ratified
-last-verified: 2026-12-16
+last-verified: 2026-12-23
 type: planning
-epic-status: deferred
+epic-status: completed
 dependencies: [35, 37, 39]
 ---
 

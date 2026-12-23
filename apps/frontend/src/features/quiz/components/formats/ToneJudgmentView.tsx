@@ -21,6 +21,7 @@
 import { type KeyboardEvent, type Ref, useId } from "react";
 import { Badge, Box, Empty, RadioGroup } from "@coji831/spine-react";
 import { Button, ErrorScreen, Icon } from "shared/components";
+import { useHanzi } from "shared/hooks";
 import { isComposingKey, optionIndexFromKey } from "./keyGuard";
 import type { SelectOption } from "./ClozeQuestionView";
 import "../Quiz.css";
@@ -102,6 +103,7 @@ export function ToneJudgmentView({
   className,
 }: ToneJudgmentViewProps) {
   const groupName = useId();
+  const { text } = useHanzi();
   const isLocked = locked || submitting;
   const canCommit = selected !== null && !isLocked;
 
@@ -166,11 +168,11 @@ export function ToneJudgmentView({
       onKeyDown={handleKeyDown}
     >
       <h2 ref={headingRef} tabIndex={-1} className="font-lg fw-600 text-primary m-0">
-        {question}
+        {text(question)}
       </h2>
 
       <div className="flex-align-center gap-sm flex-wrap">
-        <Badge variant="surface">{ruleName}</Badge>
+        <Badge variant="surface">{text(ruleName)}</Badge>
       </div>
 
       <div className="flex-align-center flex-wrap gap-xs">
@@ -237,7 +239,7 @@ export function ToneJudgmentView({
           </p>
           <p className="font-sm text-secondary m-0 lh-normal">Surface tones: {outcome.reveal}</p>
           {outcome.ruleTitle && (
-            <p className="font-sm text-muted m-0 lh-normal">{outcome.ruleTitle}</p>
+            <p className="font-sm text-muted m-0 lh-normal">{text(outcome.ruleTitle)}</p>
           )}
         </Box>
       )}

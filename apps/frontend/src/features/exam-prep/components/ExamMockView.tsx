@@ -9,6 +9,7 @@
  * Offline: Submit is disabled, answers are kept and the reason is stated in text.
  */
 import { Alert, Box, Button, RadioGroup, Stack } from "@coji831/spine-react";
+import { useHanzi } from "shared/hooks";
 import { EXAM_OFFLINE_MESSAGE } from "../constants";
 import type { ExamSubmitStatus } from "../hooks";
 import { examAnnouncement } from "./examLogic";
@@ -50,10 +51,11 @@ export function ExamMockView({
   onSubmit,
   onPlayAudio,
 }: ExamMockViewProps) {
+  const { text, lang } = useHanzi();
   const locked = timeUp || submitStatus === "submitting" || submitStatus === "done";
   const options = item.options.map((option) => ({
     value: option.id,
-    label: option.text,
+    label: text(option.text),
     disabled: locked,
   }));
   const showSubmit = isLast || timeUp;
@@ -86,8 +88,8 @@ export function ExamMockView({
               Play audio
             </Button>
           ) : (
-            <p lang="zh" className="font-3xl">
-              {item.prompt.text}
+            <p lang={lang ?? "zh"} className="font-3xl">
+              {text(item.prompt.text)}
             </p>
           )}
           <RadioGroup

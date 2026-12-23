@@ -1,7 +1,7 @@
 ---
 purpose: "High-level system design decisions, architectural patterns, and technology choices"
 status: active
-last-verified: 2026-12-21
+last-verified: 2026-12-23
 type: architecture
 ---
 
@@ -72,7 +72,7 @@ mandarin-vite-react-ts/
 
 - **App Layer** (`src/nest/`): NestJS 11 shell — entry (`main.ts`), composition root (`app.module.ts`), shared app config (`configure-app.ts`), HTTP-layer parity (exception filter, requestId middleware, rate-limit). The Express `src/app/` (index/routes/container) is retired.
 - **Module Layer** (`src/modules/*/`): Per-domain modules containing `nest/` (Nest controllers/modules), `services/` or `use-cases/` (business logic), `repositories/` (data access), `types/` (typed interfaces)
-  - Current modules (28): `activity`, `ai`, `assistant`, `audio`, `auth`, `bridge`, `characters`, `chengyu`, `exam-prep`, `foundations`, `goal-router`, `grammar`, `health`, `mnemonics`, `observability`, `phonetic-clusters`, `pivot`, `progression`, `quiz`, `radicals`, `readers`, `retrieval`, `review`, `speaking-guardrail`, `speech-scoring`, `study`, `tone-gate`, `words`
+  - Current modules (34): `activity`, `ai`, `assistant`, `audio`, `audit`, `auth`, `bridge`, `carryover-weight`, `characters`, `chengyu`, `curriculum-hsk-admin`, `exam-prep`, `foundations`, `goal-router`, `grammar`, `health`, `mnemonics`, `observability`, `phonetic-clusters`, `pivot`, `preferences`, `progression`, `quiz`, `radicals`, `readers`, `release-flags`, `retrieval`, `review`, `speaking-guardrail`, `speech-scoring`, `study`, `telemetry`, `tone-gate`, `words`
   - **`modules/assistant/`** — the Explain assistant (Epic 42): `POST /v1/assistant/explain` (`OptionalAuthGuard`; cache-first chain curated, `ExplainCache`, shared db rows, then generation through `IAIGateway` on a miss) and `POST /v1/assistant/feedback` (`RequireAuthGuard`, "report a mistake" rows in `AssistantFeedback`). The conversation turn surface (Epic 43): `POST /v1/assistant/turns` (`OptionalAuthGuard`, `202 {turnId}`, quota consumed through `IAIQuota` before the model call) and `GET /v1/assistant/turns/:turnId/events` (`@Sse` named events, `Last-Event-ID` replay; no guard, the turn UUID is the capability). Session memory is Redis-only (`assistant:conv:<ownerKey>:<sessionId>`), and the model adapter is `FakeAssistantModelAdapter` until a later epic wires the real model. **`modules/retrieval/`** — the deterministic `Retriever` seam (Epic 42): `DeterministicRetriever` and the `PhaseScope` ranking filter; no embeddings. The content lane (Epic 44, M1): `POST /v1/assistant/generate/content` (`OptionalAuthGuard`; the Content-Guardian accepts or refuses a candidate before the `IAIQuota` charge, and a guest with an empty studied set is refused) and `GET /v1/assistant/daily-plan` (`OptionalAuthGuard`; rule-scheduled tasks, one summary cached per user and UTC day, a guest gets the rule-only plan). `C17JudgeService` judges a 10 % sample of generations against the system spend cap, never the learner quota. The nudge rule now reads a store-backed opt-in and learner timezone (Epic 46): `GET`/`PUT /v1/assistant/nudge-preference` (`RequireAuthGuard`, IANA zone validated, no row means opted out) over the `NudgePreference` model. **`modules/exam-prep/`** — HSK mock exams by part (Epic 46): `POST /v1/exam-prep/mocks/start` (public, authored items only, deterministic per seed), `POST /v1/exam-prep/mocks/submit` (`OptionalAuthGuard`; a registered user's attempt is persisted as an `ExamAttempt`, a guest's is not), `GET /v1/exam-prep/attempts` (`RequireAuthGuard`), `POST /v1/exam-prep/predictions` and `POST /v1/exam-prep/summaries` (`OptionalAuthGuard`; the summary is LLM-generated, Guardian-validated and under `IAIQuota` for a user, deterministic for a guest).
   - **`modules/ai/`** — the AI seam (Epic 34): `IAIGateway` over `GeminiClient` (task routing + ordered provider fallback + Zod-validated structured output), `AICallLog` writer (one row per call) + partition retainers, `IAIQuota` (`QuotaService` — guest demo meters, registered token budget, idempotency memo, guest-spend circuit breaker read), the cost snapshot + alerts behind `GET /api/v1/ai/cost`; prompts live in `apps/backend/src/prompts/`.
   - **`modules/audio/`** — the audio capability (renamed from the scaffolded `modules/tts` — capability modules are named after the capability, never the provider): HTTP-free `AudioService` facade → `AudioSynthesizer.synthesizeToPath` (path-parameterized exists-or-synthesize primitive) → `AudioPathCache` (Redis path cache + per-key single-flight) → `AudioUrlSigner` (signed URLs). HTTP mapping lives in `modules/audio/nest/` and mounts the public `POST /v1/tts` wire path.
@@ -126,6 +126,7 @@ mandarin-vite-react-ts/
   - `pages/learn/`: Learn section pages (FoundationsPage with 4 sub-tabs; GoalRouterPage wizard at `/learn/goal-router`; ToneGatePage wizard at `/learn/tone-gate`; SpeakingPage at `/learn/speaking`; MadeForYouPage at `/learn/made-for-you`; `ContentPlaceholderPage` is a retained "Coming in a future update" placeholder with no current route consumer — Learn sections are not locked)
 - **Router** (`src/router/`): React Router configuration
   - `LearnRoutes.tsx`: Route definitions for the `/learn/*` section with redirects from deprecated routes — **no phase gate**: every Learn route renders for every visitor (including a Phase-1 guest)
+- **Script display** (`features/script-preference`, Epic 49): a simplified or traditional choice on `/settings` that changes painted text only, through `useHanzi()` (`shared/hooks`) and a generated, lazy-loaded script map (`shared/script`); a registered learner's choice is stored through `GET` and `PUT /v1/preferences/script`, a guest's in `sessionStorage`; ids, request bodies, audio, grading and stored data stay simplified
 - **Navigation & Account**: persistent collapsible `SideNav` (auth-free; "Learn" group where phase is sequencing metadata only — no locked or disabled children) + `AppTopBar` → `UserMenu` as the single account surface (Profile/Settings/Logout; guest Login/Register), present on all routes; thin `/profile` + `/settings` pages. URL state follows a single search-param convention (`SEARCH_PARAMS`/`buildSearchParams` in `shared/constants/searchParams.ts` + `useSearchParamState`/`useSearchParamsBatch` in `shared/hooks/useSearchParamState.ts`): route-scoped params, `replace: true` sub-state writes, shareable deep links.
 - **Shared Layer** (`src/shared/`): Cross-cutting concerns
   - **api/**: HTTP client (axiosClient, aliased as `services`)
@@ -182,7 +183,7 @@ flowchart TD
 
 **State Management:**
 
-- **Pattern**: Zustand stores — shared stores in `src/shared/store/` (`userStore`, `uiStore`, `hubStore`, `audioStore`) plus feature-scoped stores (`mnemonicStore`, `quizSessionStore`, `readingStore`, `pictographMatchStore`); auth keeps a React Context (`AuthContext`)
+- **Pattern**: Zustand stores — shared stores in `src/shared/store/` (`userStore`, `uiStore`, `hubStore`, `audioStore`, `scriptStore`) plus feature-scoped stores (`mnemonicStore`, `quizSessionStore`, `readingStore`, `pictographMatchStore`); auth keeps a React Context (`AuthContext`)
 - **Provider Hierarchy**:
   ```
   BrowserRouter → AuthProvider (auth) → AppLayout → LearnLayout → Outlet
@@ -487,7 +488,7 @@ Personalized error explanations for incorrect quiz answers via Gemini API, with 
 **Frontend:**
 
 - **Feature-Based**: Self-contained modules with own components/hooks/services
-- **Zustand Stores**: Shared stores in `src/shared/store/` (`userStore`, `uiStore`, `hubStore`, `audioStore`) plus feature-scoped stores (`mnemonicStore`, `quizSessionStore`, `readingStore`, `pictographMatchStore`); auth keeps a React Context (`AuthContext`) — no `useReducer` in `src/`
+- **Zustand Stores**: Shared stores in `src/shared/store/` (`userStore`, `uiStore`, `hubStore`, `audioStore`, `scriptStore`) plus feature-scoped stores (`mnemonicStore`, `quizSessionStore`, `readingStore`, `pictographMatchStore`); auth keeps a React Context (`AuthContext`) — no `useReducer` in `src/`
 - **Scoped Selectors**: Store-scoped selectors over normalized state (immutable updates)
 
 **Shared:**

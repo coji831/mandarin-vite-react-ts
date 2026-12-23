@@ -13,6 +13,9 @@ import { MemoryRouter } from "react-router-dom";
 import { ComprehensionQuestionView } from "../ComprehensionQuestionView";
 import { useQuizSessionStore } from "../../../stores/quizSessionStore";
 import { createInitialSession } from "../../../types";
+import { useScriptStore } from "shared/store";
+import scriptMap from "shared/script/scriptMap.generated.json";
+import { showTraditionalScript } from "src/mocks/scriptMapFixture";
 import type { QuizQuestion } from "../../../types";
 
 const TYPED: QuizQuestion = {
@@ -226,5 +229,45 @@ describe("ComprehensionQuestionView — empty state", () => {
 
     expect(screen.getByText("No comprehension questions yet")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Back to Practices" })).toBeInTheDocument();
+  });
+});
+
+describe("ComprehensionQuestionView — traditional script (Story 49-4)", () => {
+  afterEach(() => {
+    useScriptStore.getState().reset();
+    vi.restoreAllMocks();
+  });
+
+  it("shows the sentence converted and submits a traditional answer in simplified", async () => {
+    showTraditionalScript();
+    seed(TYPED, { sentence: "小王学习。" });
+    const submitSpy = vi
+      .spyOn(useQuizSessionStore.getState(), "submitAnswer")
+      .mockResolvedValue(undefined);
+    renderView();
+
+    expect(screen.getByText("小王學習。")).toHaveAttribute("lang", "zh-Hant");
+    const input = screen.getByLabelText("Your answer");
+    await userEvent.type(input, "學習{Enter}");
+
+    expect(submitSpy).toHaveBeenCalledWith("学习", 0);
+  });
+
+  it.each([
+    ["看着", "看著", "看着"],
+    ["于是", "於是", "于是"],
+    ["他看着你。", "他看著妳。", "他看着你。"],
+    ["看着", "看者", "看者"],
+  ])("answer %s typed as %s submits %s", async (expected, typed, submitted) => {
+    useScriptStore.setState({ script: "traditional", map: scriptMap });
+    seed(TYPED, { correctAnswer: expected, acceptedAnswers: [expected.normalize("NFKC")] });
+    const submitSpy = vi
+      .spyOn(useQuizSessionStore.getState(), "submitAnswer")
+      .mockResolvedValue(undefined);
+    renderView();
+
+    await userEvent.type(screen.getByLabelText("Your answer"), `${typed}{Enter}`);
+
+    expect(submitSpy).toHaveBeenCalledWith(submitted.normalize("NFKC"), 0);
   });
 });

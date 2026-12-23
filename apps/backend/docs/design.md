@@ -2,7 +2,7 @@
 purpose: "Backend modulith architecture — modules, shared infrastructure, layer responsibilities"
 status: active
 last-verified: 2026-12-23
-covers: activity, ai, assistant, audio, audit, auth, bridge, carryover-weight, characters, chengyu, curriculum-hsk-admin, exam-prep, foundations, goal-router, grammar, health, mnemonics, observability, phonetic-clusters, pivot, progression, quiz, radicals, readers, release-flags, retrieval, review, speaking-guardrail, speech-scoring, study, telemetry, tone-gate, words
+covers: activity, ai, assistant, audio, audit, auth, bridge, carryover-weight, characters, chengyu, curriculum-hsk-admin, exam-prep, foundations, goal-router, grammar, health, mnemonics, observability, phonetic-clusters, pivot, preferences, progression, quiz, radicals, readers, release-flags, retrieval, review, speaking-guardrail, speech-scoring, study, telemetry, tone-gate, words
 type: architecture
 ---
 
@@ -51,6 +51,7 @@ src/
 │   ├── mnemonics/                ← AI mnemonic generation (Gemini)
 │   ├── observability/            ← Metrics snapshot (/v1/metrics), alert evaluator, client-error capture (/v1/client-errors) (33-4..33-8)
 │   ├── phonetic-clusters/        ← DB-driven phonetic cluster browser
+│   ├── preferences/              ← Learner display preferences: GET and PUT /v1/preferences/script (49-2)
 │   ├── pivot/                    ← Pivot module barrel: the neutral cross-module surface for pivot status (Epic 40, Story 40-5)
 │   ├── progression/              ← Clean Architecture (learner progression)
 │   ├── quiz/                     ← Clean Architecture (strategies/, services/, repositories/)
@@ -123,7 +124,7 @@ src/
 
 ### Key Features
 
-- **Modular Monolith**: 33 self-contained modules under `modules/`, each owning its domain
+- **Modular Monolith**: 34 self-contained modules under `modules/`, each owning its domain
 - **Dependency Injection**: NestJS `@Module` DI — feature modules declare their controllers/providers and import shared infrastructure via `SharedModule`/`DatabaseModule`; services receive dependencies via constructor injection
 - **Fail-Open Caching**: Redis failures degrade gracefully to live API calls
 - **Repository Pattern**: All database access through repositories (abstracts Prisma)

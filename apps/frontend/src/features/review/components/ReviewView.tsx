@@ -171,6 +171,7 @@ export function ReviewView({ onBack, presetType, presetSource }: ReviewViewProps
             <AudioWindowCue
               key={currentItem.id}
               text={currentItem.character ?? currentItem.front}
+              isRadical={currentItem.itemType === "radical"}
               windowMs={windowConfig.windowMs}
               replayAllowed={windowConfig.replayAllowed}
               enabled

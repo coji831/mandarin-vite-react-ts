@@ -15,6 +15,7 @@ import type { KeyboardEvent } from "react";
 import { Badge, Box } from "@coji831/spine-react";
 import type { ChengyuData } from "../types";
 import "./ChengyuCard.css";
+import { useHanzi } from "shared/hooks";
 
 export interface ChengyuCardProps {
   idiom: ChengyuData;
@@ -22,6 +23,7 @@ export interface ChengyuCardProps {
 }
 
 export function ChengyuCard({ idiom, onClick }: ChengyuCardProps) {
+  const { text, lang } = useHanzi();
   const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     // Keyboard single-activation (Enter/Space) for the div[role=button] card.
     if (e.key === "Enter" || e.key === " ") {
@@ -37,12 +39,14 @@ export function ChengyuCard({ idiom, onClick }: ChengyuCardProps) {
       className="chengyu-card flex-col gap-sm"
       role="button"
       tabIndex={0}
-      aria-label={`${idiom.chengyu} — ${idiom.pinyin} — ${idiom.figurativeMeaning}`}
+      aria-label={`${text(idiom.chengyu)} — ${idiom.pinyin} — ${idiom.figurativeMeaning}`}
       onClick={onClick}
       onKeyDown={handleKeyDown}
     >
       <div className="chengyu-card__header">
-        <h3 className="chengyu-card__chengyu font-lg fw-700 text-secondary m-0">{idiom.chengyu}</h3>
+        <h3 lang={lang} className="chengyu-card__chengyu font-lg fw-700 text-secondary m-0">
+          {text(idiom.chengyu)}
+        </h3>
         <span className="chengyu-card__count font-xs text-muted shrink-0">
           {idiom.exampleCount} {idiom.exampleCount === 1 ? "example" : "examples"}
         </span>
@@ -52,11 +56,13 @@ export function ChengyuCard({ idiom, onClick }: ChengyuCardProps) {
         {idiom.pinyin}
       </p>
 
-      <p className="chengyu-card__meaning font-sm text-tertiary m-0">{idiom.figurativeMeaning}</p>
+      <p className="chengyu-card__meaning font-sm text-tertiary m-0">
+        {text(idiom.figurativeMeaning)}
+      </p>
 
       {idiom.previewExample && (
-        <p className="chengyu-card__preview font-sm text-primary-light font-italic m-0">
-          {idiom.previewExample}
+        <p lang={lang} className="chengyu-card__preview font-sm text-primary-light font-italic m-0">
+          {text(idiom.previewExample)}
         </p>
       )}
 

@@ -22,6 +22,7 @@
 import { type KeyboardEvent, type Ref, useId } from "react";
 import { Badge, Box, Empty, RadioGroup } from "@coji831/spine-react";
 import { Button, ErrorScreen, Icon } from "shared/components";
+import { useHanzi } from "shared/hooks";
 import { isComposingKey, optionIndexFromKey } from "./keyGuard";
 import "../Quiz.css";
 import "./ClozeQuestionView.css";
@@ -91,6 +92,8 @@ export function ClozeQuestionView({
   className,
 }: ClozeQuestionViewProps) {
   const groupName = useId();
+  // Values stay simplified (they are graded); only the painted labels and sentence convert.
+  const { text, lang } = useHanzi();
   const isLocked = locked || submitting;
   const canCommit = selected !== null && !isLocked;
 
@@ -159,11 +162,11 @@ export function ClozeQuestionView({
       </h2>
 
       <div className="flex-align-center gap-sm flex-wrap">
-        <Badge variant="surface">{patternName}</Badge>
+        <Badge variant="surface">{text(patternName)}</Badge>
       </div>
 
-      <p className="quiz-cloze__sentence font-xl text-primary m-0">
-        {sentenceBefore}
+      <p lang={lang} className="quiz-cloze__sentence font-xl text-primary m-0">
+        {text(sentenceBefore)}
         <Box
           variant={blankVariant}
           as="span"
@@ -171,7 +174,7 @@ export function ClozeQuestionView({
           className="quiz-cloze__blank inline-flex items-center justify-center"
         >
           {blankText ? (
-            <span>{blankText}</span>
+            <span>{text(blankText)}</span>
           ) : (
             <>
               <span aria-hidden="true" className="tracking-wide">
@@ -181,7 +184,7 @@ export function ClozeQuestionView({
             </>
           )}
         </Box>
-        {sentenceAfter}
+        {text(sentenceAfter)}
       </p>
 
       <p className="font-sm text-secondary m-0 lh-normal">{gloss}</p>
@@ -189,7 +192,7 @@ export function ClozeQuestionView({
       <div className="quiz-select__options">
         <RadioGroup
           name={groupName}
-          options={options}
+          options={options.map((option) => ({ ...option, label: text(option.label) }))}
           value={selected}
           onChange={(value) => onSelect?.(value)}
           layout="vertical"
@@ -215,10 +218,10 @@ export function ClozeQuestionView({
         <Box variant={outcome.correct ? "pass" : "fail"} padding="md" className="flex-col gap-xs">
           <p className="flex-align-center gap-xs font-md fw-600 text-primary m-0">
             <Icon name={outcome.correct ? "check" : "cross"} size={16} aria-hidden />
-            {outcome.correct ? "Correct" : `Incorrect. The answer is ${outcome.answer}.`}
+            {outcome.correct ? "Correct" : `Incorrect. The answer is ${text(outcome.answer)}.`}
           </p>
           {outcome.explanation && (
-            <p className="font-sm text-secondary m-0 lh-normal">{outcome.explanation}</p>
+            <p className="font-sm text-secondary m-0 lh-normal">{text(outcome.explanation)}</p>
           )}
         </Box>
       )}

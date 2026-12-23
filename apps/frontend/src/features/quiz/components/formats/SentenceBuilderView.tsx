@@ -22,6 +22,7 @@
 import { type Ref } from "react";
 import { Box, Chip, Empty } from "@coji831/spine-react";
 import { Button, ErrorScreen, Icon } from "shared/components";
+import { useHanzi } from "shared/hooks";
 import "../Quiz.css";
 import "./SentenceBuilderView.css";
 
@@ -79,6 +80,7 @@ export function SentenceBuilderView({
   headingRef,
   className,
 }: SentenceBuilderViewProps) {
+  const { text, lang } = useHanzi();
   const isLocked = locked || submitting;
   const canCommit = answer.length > 0 && !isLocked;
   const placedIds = new Set(answer.map((token) => token.id));
@@ -139,7 +141,7 @@ export function SentenceBuilderView({
                 className="quiz-sentence__answer-item flex-align-center gap-xs flex-wrap"
               >
                 <Chip variant="surface" size="md">
-                  {token.text}
+                  <span lang={lang}>{text(token.text)}</span>
                 </Chip>
                 <span className="font-xs text-muted">
                   {index + 1} of {answer.length}
@@ -148,7 +150,7 @@ export function SentenceBuilderView({
                   variant="icon"
                   width={28}
                   height={28}
-                  aria-label={`Move ${token.text} left`}
+                  aria-label={`Move ${text(token.text)} left`}
                   aria-disabled={isLocked || index === 0}
                   onClick={() => {
                     if (isLocked || index === 0) return;
@@ -161,7 +163,7 @@ export function SentenceBuilderView({
                   variant="icon"
                   width={28}
                   height={28}
-                  aria-label={`Move ${token.text} right`}
+                  aria-label={`Move ${text(token.text)} right`}
                   aria-disabled={isLocked || index === answer.length - 1}
                   onClick={() => {
                     if (isLocked || index === answer.length - 1) return;
@@ -174,7 +176,7 @@ export function SentenceBuilderView({
                   variant="icon"
                   width={28}
                   height={28}
-                  aria-label={`Remove ${token.text}`}
+                  aria-label={`Remove ${text(token.text)}`}
                   aria-disabled={isLocked}
                   onClick={() => {
                     if (isLocked) return;
@@ -205,13 +207,15 @@ export function SentenceBuilderView({
                 size="md"
                 interactive
                 active={placed}
-                ariaLabel={placed ? `${token.text} (placed in your answer)` : token.text}
+                ariaLabel={
+                  placed ? `${text(token.text)} (placed in your answer)` : text(token.text)
+                }
                 onClick={() => {
                   if (isLocked) return;
                   onAppend?.(token.id);
                 }}
               >
-                {token.text}
+                <span lang={lang}>{text(token.text)}</span>
               </Chip>
             );
           })}
@@ -246,7 +250,7 @@ export function SentenceBuilderView({
               <div className="flex-align-center flex-wrap gap-xs">
                 {outcome.canonical.map((token, index) => (
                   <Chip key={`${token}-${index}`} variant="outline" size="md">
-                    {token}
+                    <span lang={lang}>{text(token)}</span>
                   </Chip>
                 ))}
               </div>

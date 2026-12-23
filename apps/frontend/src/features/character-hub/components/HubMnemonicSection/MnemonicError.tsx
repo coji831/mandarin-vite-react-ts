@@ -5,6 +5,7 @@
  */
 
 import { Button } from "shared/components";
+import { useHanzi } from "shared/hooks";
 
 type MnemonicErrorProps = {
   character: string;
@@ -19,13 +20,14 @@ export function MnemonicError({
   isTimeout = false,
   onRetry,
 }: MnemonicErrorProps) {
+  const { text } = useHanzi();
   return (
     <div
       className="hub-mnemonic-section"
       aria-label={
         isTimeout
-          ? `Timeout generating mnemonic for ${character}`
-          : `Error loading mnemonic for ${character}`
+          ? `Timeout generating mnemonic for ${text(character)}`
+          : `Error loading mnemonic for ${text(character)}`
       }
     >
       <div className="flex-col-center gap-sm">

@@ -1,7 +1,7 @@
 ---
-purpose: Feature docs index — per-feature design docs (8 of 18 features documented)
+purpose: Feature docs index — per-feature design docs (11 of 29 features have a design doc)
 status: active
-last-verified: 2026-12-19
+last-verified: 2026-12-23
 type: area-index
 ---
 
@@ -51,6 +51,7 @@ feature-name/
 | **tone-gate**         | Gate wizard at `/learn/tone-gate` — reference steps, 20 tone-pair drills, resumable progress, `PitchRecorder` provider slot, retry guidance                           | —                                  |
 | **audio-first**       | Fast Casual audio-first session cue — `AudioWindowCue` (replay + 5 s answer-window chip), `useResponseWindow`, `useAudioFirstTrack`, offline/audio-failure state view | —                                  |
 | **speaking**          | A1 shadowing + A2 read-aloud speaking practice at `/learn/speaking` (`?format=shadowing\|read-aloud`) — prompts, `PitchRecorder`, score feedback, guest quota         | —                                  |
+| **script-preference** | Simplified or traditional display choice — the `/settings` "Characters" card and identity sync (Epic 49)                                                              | —                                  |
 
 ## Documentation
 

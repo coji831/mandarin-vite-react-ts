@@ -17,6 +17,7 @@ import type { TonePairDrill } from "../../types";
 import { Box, Spinner } from "@coji831/spine-react";
 import { Button, Icon } from "shared/components";
 import "./TonePairDrills.css";
+import { useHanzi } from "shared/hooks";
 
 export interface TonePairDrillsProps {
   drills: TonePairDrill[];
@@ -51,6 +52,8 @@ export function ColorizedPinyin({ pinyin }: { pinyin: string }) {
 }
 
 export function TonePairDrills({ drills, onPlay, loadingPinyin }: TonePairDrillsProps) {
+  const { text, lang } = useHanzi();
+
   if (drills.length === 0) {
     return (
       <Box
@@ -76,8 +79,11 @@ export function TonePairDrills({ drills, onPlay, loadingPinyin }: TonePairDrills
             </span>
 
             {/* Chinese characters */}
-            <span className="tone-pair-drill-chinese font-sm shrink-0 fw-500 text-primary">
-              {drill.chinese}
+            <span
+              lang={lang}
+              className="tone-pair-drill-chinese font-sm shrink-0 fw-500 text-primary"
+            >
+              {text(drill.chinese)}
             </span>
 
             {/* Spoken pinyin — primary result */}
@@ -103,8 +109,8 @@ export function TonePairDrills({ drills, onPlay, loadingPinyin }: TonePairDrills
               variant="icon"
               onClick={() => onPlay(drill.chinese)}
               disabled={isLoading}
-              title={isLoading ? "Generating audio..." : `Play ${drill.chinese}`}
-              aria-label={isLoading ? "Generating audio..." : `Play ${drill.chinese}`}
+              title={isLoading ? "Generating audio..." : `Play ${text(drill.chinese)}`}
+              aria-label={isLoading ? "Generating audio..." : `Play ${text(drill.chinese)}`}
             >
               {isLoading ? <Spinner size="xs" /> : <Icon name="play" size={16} aria-hidden />}
             </Button>

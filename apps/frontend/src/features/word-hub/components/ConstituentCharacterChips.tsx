@@ -1,5 +1,6 @@
 import { Chip } from "@coji831/spine-react";
 import { openHub } from "shared/store";
+import { useHanzi } from "shared/hooks";
 
 /**
  * @file ConstituentCharacterChips.tsx
@@ -13,6 +14,7 @@ interface ConstituentCharacterChipsProps {
 }
 
 export function ConstituentCharacterChips({ characters }: ConstituentCharacterChipsProps) {
+  const { text, lang } = useHanzi();
   if (!characters || characters.length === 0) return null;
   const handleCharacterClick = (charGlyph: string) => {
     openHub({ entityType: "character", entityId: charGlyph, label: charGlyph });
@@ -28,10 +30,12 @@ export function ConstituentCharacterChips({ characters }: ConstituentCharacterCh
             variant="surface"
             size="md"
             onClick={() => handleCharacterClick(char.glyph)}
-            ariaLabel={`Character: ${char.glyph}`}
+            ariaLabel={`Character: ${text(char.glyph)}`}
             className="h-auto py-xs radius-md flex-col items-center bg-surface-light-5"
           >
-            <span className="font-lg fw-600">{char.glyph}</span>
+            <span lang={lang} className="font-lg fw-600">
+              {text(char.glyph)}
+            </span>
             <span className="font-xs text-tertiary">{char.pinyin}</span>
             <span className="font-xs text-muted">{char.meaning}</span>
           </Chip>

@@ -12,6 +12,7 @@ import { getRadicalHint, searchPinyinCandidates } from "../../services/hintServi
 import type { ImeCandidate } from "../../services/hintService";
 import { Input, Box, Chip } from "@coji831/spine-react";
 import { Button } from "shared/components";
+import { useHanzi } from "shared/hooks";
 import "./IMEQuestionView.css";
 
 /** Debounce for the live IME candidate fetch — reset on every keystroke (typing pause). */
@@ -23,6 +24,7 @@ export function IMEQuestionView() {
   const currentIndex = useQuizSessionStore((s) => s.currentIndex);
   const questions = useQuizSessionStore((s) => s.questions);
   const question = questions[currentIndex];
+  const { text, radical, answer, lang } = useHanzi();
   const hintsRemaining = useQuizSessionStore((s) => s.hintsRemaining);
   const showRadicalHint = useQuizSessionStore((s) => s.showRadicalHint);
   const currentPhoneticHint = useQuizSessionStore((s) => s.currentPhoneticHint);
@@ -75,9 +77,12 @@ export function IMEQuestionView() {
   }, [currentIndex]);
 
   const handleSubmit = useCallback(() => {
-    if (!inputValue.trim()) return;
-    useQuizSessionStore.getState().submitAnswer(inputValue.trim(), 0);
-  }, [inputValue]);
+    const raw = inputValue.trim();
+    if (!raw) return;
+    // Graded in simplified; `answer` also accepts traditional forms such as 著 for 着.
+    const expected = question?.character ? [question.character] : [];
+    useQuizSessionStore.getState().submitAnswer(answer(raw, expected), 0);
+  }, [inputValue, question?.character, answer]);
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
@@ -178,11 +183,14 @@ export function IMEQuestionView() {
     return () => clearTimeout(timer);
   }, [inputValue, question?.character, question?.displayPinyin, mergeCandidates]);
 
-  const handleCandidateSelect = useCallback((candidate: ImeCandidate) => {
-    // Commit the glyph as the answer — the controlled input reflects it and
-    // Submit grades the glyph exactly as before.
-    setInputValue(candidate.glyph);
-  }, []);
+  const handleCandidateSelect = useCallback(
+    (candidate: ImeCandidate) => {
+      // Commit the glyph as the answer: the input shows it in the learner's script and
+      // Submit grades it in simplified.
+      setInputValue(text(candidate.glyph));
+    },
+    [text],
+  );
 
   if (!question) {
     return (
@@ -215,7 +223,7 @@ export function IMEQuestionView() {
         <Input
           ref={inputRef}
           className="ime-quiz-question__input focus-ring"
-          lang="zh"
+          lang={lang ?? "zh"}
           inputMode="text"
           value={inputValue}
           onChange={(e) => setInputValue(e.target.value)}
@@ -242,11 +250,13 @@ export function IMEQuestionView() {
               variant="surface"
               size="md"
               onClick={() => handleCandidateSelect(c)}
-              ariaLabel={`${c.glyph} — ${c.pinyin}${c.meaning ? ` — ${c.meaning}` : ""}`}
-              title={`${c.glyph} (${c.pinyin})${c.meaning ? ` — ${c.meaning}` : ""}`}
+              ariaLabel={`${text(c.glyph)} — ${c.pinyin}${c.meaning ? ` — ${c.meaning}` : ""}`}
+              title={`${text(c.glyph)} (${c.pinyin})${c.meaning ? ` — ${c.meaning}` : ""}`}
               className="h-auto py-sm radius-md flex-col items-center bg-surface-light-5"
             >
-              <span className="font-lg text-primary lh-1">{c.glyph}</span>
+              <span lang={lang} className="font-lg text-primary lh-1">
+                {text(c.glyph)}
+              </span>
               <span className="font-xs text-primary-light font-italic lh-1">{c.pinyin}</span>
               {c.meaning && <span className="font-xs text-muted lh-1">{c.meaning}</span>}
             </Chip>
@@ -283,7 +293,7 @@ export function IMEQuestionView() {
           {currentPhoneticHint.data ? (
             <p className="font-sm text-secondary m-0 lh-normal">
               <strong>Hint:</strong> This character contains phonetic component{" "}
-              <strong>{currentPhoneticHint.data.glyph}</strong> (pinyin:{" "}
+              <strong lang={lang}>{radical(currentPhoneticHint.data.glyph)}</strong> (pinyin:{" "}
               <strong>{currentPhoneticHint.data.pinyin}</strong>, meaning:{" "}
               <strong>{currentPhoneticHint.data.meaning}</strong>). Try to connect the sound!
             </p>
@@ -327,7 +337,9 @@ export function IMEQuestionView() {
             <>
               {radicalHintData ? (
                 <p className="font-sm text-secondary m-0 lh-normal">
-                  <strong>Radical:</strong> {radicalHintData.glyph} — {radicalHintData.meaning}
+                  <strong>Radical:</strong>{" "}
+                  <span lang={lang}>{radical(radicalHintData.glyph)}</span> —{" "}
+                  {radicalHintData.meaning}
                 </p>
               ) : (
                 <p className="font-sm text-muted m-0">

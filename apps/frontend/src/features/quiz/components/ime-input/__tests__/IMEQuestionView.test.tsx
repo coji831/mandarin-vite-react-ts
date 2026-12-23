@@ -15,6 +15,9 @@ import { describe, it, expect, vi, afterEach, beforeAll, afterAll } from "vitest
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { server } from "src/mocks/server";
+import { showTraditionalScript } from "src/mocks/scriptMapFixture";
+import { useScriptStore } from "shared/store";
+import scriptMap from "shared/script/scriptMap.generated.json";
 import { IMEQuestionView } from "../IMEQuestionView";
 import { useQuizSessionStore } from "../../../stores/quizSessionStore";
 import { createInitialSession } from "../../../types/session";
@@ -251,5 +254,60 @@ describe("IMEQuestionView live candidates (VisFix W6a)", () => {
     );
     // 家 (correct, pinyin jiā) must not be merged into a "lu" candidate list.
     expect(screen.queryByLabelText("家 — jiā")).not.toBeInTheDocument();
+  });
+});
+
+describe("IMEQuestionView traditional input (Story 49-4)", () => {
+  afterEach(() => {
+    useScriptStore.getState().reset();
+    vi.restoreAllMocks();
+  });
+
+  function submitTyped(character: string, typed: string) {
+    const submit = vi
+      .spyOn(useQuizSessionStore.getState(), "submitAnswer")
+      .mockResolvedValue(undefined);
+    seedSession(makeQuestion(character));
+    useQuizSessionStore.setState({ showRadicalHint: false });
+    render(<IMEQuestionView />);
+    const input = screen.getByPlaceholderText("Type character here...");
+    fireEvent.change(input, { target: { value: typed } });
+    fireEvent.keyDown(input, { key: "Enter" });
+    return submit;
+  }
+
+  it("submits a traditional answer in its simplified form", () => {
+    showTraditionalScript();
+
+    expect(submitTyped("爱", "愛")).toHaveBeenCalledWith("爱", 0);
+  });
+
+  it.each([
+    ["着", "著"],
+    ["于", "於"],
+    ["干", "乾"],
+    ["了", "瞭"],
+    ["征", "徵"],
+    ["折", "摺"],
+    ["熏", "薰"],
+    ["你", "妳"],
+  ])("grades %s as answered by its traditional form %s", (character, typed) => {
+    useScriptStore.setState({ script: "traditional", map: scriptMap });
+
+    expect(submitTyped(character, typed)).toHaveBeenCalledWith(character, 0);
+  });
+
+  it.each([
+    ["著", "着"],
+    ["乾", "干"],
+    ["看", "著"],
+  ])("does not turn a wrong answer to %s into a right one (typed %s)", (character, typed) => {
+    useScriptStore.setState({ script: "traditional", map: scriptMap });
+
+    expect(submitTyped(character, typed)).toHaveBeenCalledWith(typed, 0);
+  });
+
+  it("leaves typed text unchanged in simplified mode", () => {
+    expect(submitTyped("爱", "愛")).toHaveBeenCalledWith("愛", 0);
   });
 });

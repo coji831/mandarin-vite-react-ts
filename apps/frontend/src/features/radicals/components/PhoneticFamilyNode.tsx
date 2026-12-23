@@ -22,6 +22,7 @@ import {
   type PhoneticFamilyMember,
 } from "../services/phoneticTreeService";
 import "./PhoneticFamilyNode.css";
+import { useHanzi } from "shared/hooks";
 
 interface PhoneticFamilyNodeProps {
   family: PhoneticFamily;
@@ -31,6 +32,8 @@ export function PhoneticFamilyNode({ family }: PhoneticFamilyNodeProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [enrichedFamily, setEnrichedFamily] = useState<PhoneticFamily | null>(null);
   const enrichmentRef = useRef(false);
+  const { text, radical, lang } = useHanzi();
+  const shownPattern = radical(family.phoneticPattern);
 
   const toggleExpanded = useCallback(() => {
     setIsExpanded((prev) => !prev);
@@ -83,7 +86,7 @@ export function PhoneticFamilyNode({ family }: PhoneticFamilyNodeProps) {
         role="button"
         tabIndex={0}
         aria-expanded={isExpanded}
-        aria-label={`${family.phoneticPattern} (${family.pinyin}) — ${family.description} — ${family.memberCount} characters`}
+        aria-label={`${shownPattern} (${family.pinyin}) — ${text(family.description)} — ${family.memberCount} characters`}
         onClick={toggleExpanded}
         onKeyDown={handleKeyDown}
       >
@@ -93,13 +96,15 @@ export function PhoneticFamilyNode({ family }: PhoneticFamilyNodeProps) {
         </span>
 
         {/* Phonetic glyph */}
-        <span className="font-xl text-primary lh-1 shrink-0">{family.phoneticPattern}</span>
+        <span lang={lang} className="font-xl text-primary lh-1 shrink-0">
+          {shownPattern}
+        </span>
 
         {/* Pinyin */}
         <span className="font-sm text-primary-light font-italic shrink-0">{family.pinyin}</span>
 
         {/* Description / meaning */}
-        <span className="font-sm text-muted flex-1 truncate">— {family.description}</span>
+        <span className="font-sm text-muted flex-1 truncate">— {text(family.description)}</span>
 
         {/* Character count */}
         <span className="font-xs text-secondary whitespace-nowrap shrink-0">
@@ -124,10 +129,10 @@ export function PhoneticFamilyNode({ family }: PhoneticFamilyNodeProps) {
                   variant="ghost"
                   className="flex-1 flex items-center gap-sm"
                   onClick={() => handleMemberClick(member)}
-                  aria-label={`${member.glyph} — ${member.pinyin} — ${member.meaning}`}
+                  aria-label={`${text(member.glyph)} — ${member.pinyin} — ${member.meaning}`}
                 >
-                  <span className="font-md text-primary lh-1 shrink-0 text-center">
-                    {member.glyph}
+                  <span lang={lang} className="font-md text-primary lh-1 shrink-0 text-center">
+                    {text(member.glyph)}
                   </span>
                   <span className="font-sm text-primary-light lh-1">{member.pinyin}</span>
                   <span className="font-xs text-muted lh-1">—</span>
@@ -150,7 +155,7 @@ export function PhoneticFamilyNode({ family }: PhoneticFamilyNodeProps) {
                   variant="ghost"
                   className="font-xs p-xs radius-md transition-fast whitespace-nowrap shrink-0"
                   onClick={() => handleMemberClick(member)}
-                  aria-label={`Open ${member.glyph} in Character Detail Hub`}
+                  aria-label={`Open ${text(member.glyph)} in Character Detail Hub`}
                   title="Open in Character Detail Hub"
                 >
                   Hub ▸

@@ -16,6 +16,7 @@ import { ConstituentCharacterChips } from "./ConstituentCharacterChips";
 import { DefinitionList } from "./DefinitionList";
 import { MeasureWordSection } from "./MeasureWordSection";
 import "./WordHub.css";
+import { useHanzi } from "shared/hooks";
 
 export type WordDetail = {
   /** Internal word ID (e.g., "w_00284") — used to look up measure words. */
@@ -37,6 +38,8 @@ export type WordHubProps = {
 };
 
 export function WordHub({ entityId, word: wordProp }: WordHubProps) {
+  const { text, lang } = useHanzi();
+
   // When word prop is provided (Storybook mode), skip self-fetch
   const glyph = wordProp ? null : entityId;
 
@@ -123,8 +126,8 @@ export function WordHub({ entityId, word: wordProp }: WordHubProps) {
       {/* Hero row: glyph + pinyin + HSK badge */}
       <div className="word-hub__hero-row flex-row items-center gap-sm">
         <div className="word-hub__hero flex-row items-center gap-sm py-md">
-          <span className="word-hub__glyph font-4xl fw-700 text-primary lh-1 block">
-            {wordData.glyph}
+          <span lang={lang} className="word-hub__glyph font-4xl fw-700 text-primary lh-1 block">
+            {text(wordData.glyph)}
           </span>
           <span className="word-hub__pinyin font-md">
             {renderToneColoredPinyin(wordData.pinyin)}

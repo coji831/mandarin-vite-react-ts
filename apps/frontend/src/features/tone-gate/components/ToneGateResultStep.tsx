@@ -18,6 +18,7 @@
  */
 import { Box, Card, Empty } from "@coji831/spine-react";
 import { Button, ErrorScreen, Icon } from "shared/components";
+import { useHanzi } from "shared/hooks";
 import {
   CONFIRM_PASS_FALLBACK,
   CONFIRM_PASS_TITLE,
@@ -50,6 +51,8 @@ export function ToneGateResultStep({
   onRetryDrills,
   onConfirmPassRetry,
 }: ToneGateResultStepProps) {
+  const { text } = useHanzi();
+
   if (outcome?.status === "passed") {
     return (
       <Box variant="pass" padding="lg" className="flex-col gap-sm">
@@ -76,7 +79,7 @@ export function ToneGateResultStep({
           {outcome.failingPairs.map((pair) => (
             <Card
               key={pair.id}
-              title={pair.pairText}
+              title={text(pair.pairText)}
               subtitle={`Pair ${pair.id}`}
               supportingText={`Tone pattern ${pair.tonePattern}`}
               badge={pair.tonePattern}

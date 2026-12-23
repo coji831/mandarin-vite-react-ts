@@ -14,6 +14,7 @@ import { PICTOGRAPH_SET } from "../services/pictographGalleryService";
 import type { PictographData } from "../services/pictographGalleryService";
 import { PictographMatchGame } from "./PictographMatchGame";
 import "./PictographGallery.css";
+import { useHanzi } from "shared/hooks";
 
 type GalleryView = "gallery" | "detail" | "game";
 
@@ -24,6 +25,7 @@ interface DetailState {
 export function PictographGallery() {
   const [view, setView] = useState<GalleryView>("gallery");
   const [detail, setDetail] = useState<DetailState | null>(null);
+  const { text } = useHanzi();
 
   // ─── Gallery View ────────────────────────────────────────────────────
 
@@ -61,7 +63,7 @@ export function PictographGallery() {
               onClick={() => setDetail({ data: pictograph })}
               role="button"
               tabIndex={0}
-              aria-label={`View details for ${pictograph.glyph} (${pictograph.meaning})`}
+              aria-label={`View details for ${text(pictograph.glyph)} (${pictograph.meaning})`}
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {
                   e.preventDefault();

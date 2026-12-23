@@ -20,7 +20,8 @@ import { DetailPanel } from "../DetailPanel";
 const mockPlay = vi.hoisted(() => vi.fn());
 const mockOpenHub = vi.hoisted(() => vi.fn());
 
-vi.mock("shared/hooks", () => ({
+vi.mock("shared/hooks", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("shared/hooks")>()),
   useAudioItemPlayback: () => ({
     play: mockPlay,
     pause: vi.fn(),
