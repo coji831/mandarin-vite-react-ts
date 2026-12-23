@@ -84,6 +84,28 @@ describe("usePivotStatus", () => {
     expect(result.current.pivoted).toBe(false);
   });
 
+  it("a 200 empty body from the flag-off route is the pre-pivot not-eligible state, not an error (Epic 48 contract change)", async () => {
+    const flagOffBody: PivotStatusResponse = {
+      pivoted: false,
+      eligible: false,
+      acknowledged: false,
+      track: null,
+      masteredSpoken: 0,
+      threshold: 300,
+      readiness: { dependencyRatio: null, homophoneClusters: 0 },
+    };
+    mockFetch.mockResolvedValue(flagOffBody);
+
+    const { result } = renderHook(() => usePivotStatus(true));
+
+    await waitFor(() => expect(result.current.state).toBe("ready"));
+    expect(result.current.status).toEqual(flagOffBody);
+    expect(result.current.pivoted).toBe(false);
+    expect(result.current.needsPreview).toBe(false);
+    expect(result.current.acknowledgeFailed).toBe(false);
+    expect(result.current.lastKnown).toBeNull();
+  });
+
   it("reports pivoted only from the server and hides the preview once acknowledged", async () => {
     mockFetch.mockResolvedValue(pivoted);
 

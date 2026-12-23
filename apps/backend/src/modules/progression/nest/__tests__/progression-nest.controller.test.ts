@@ -58,6 +58,7 @@ describe("ProgressionNestController (Story 24-13)", () => {
   };
   let mockReviewService: { recordRating: ReturnType<typeof vi.fn> };
   let mockPivotStatus: { getStatus: ReturnType<typeof vi.fn> };
+  let mockReleaseFlags: { isEnabled: ReturnType<typeof vi.fn> };
 
   beforeEach(() => {
     mockProgressionService = {
@@ -72,10 +73,12 @@ describe("ProgressionNestController (Story 24-13)", () => {
     };
     mockReviewService = { recordRating: vi.fn() };
     mockPivotStatus = { getStatus: vi.fn() };
+    mockReleaseFlags = { isEnabled: vi.fn().mockResolvedValue(true) };
     controller = new ProgressionNestController(
       mockProgressionService as never,
       mockReviewService as never,
       mockPivotStatus as never,
+      mockReleaseFlags as never,
     );
   });
 
@@ -94,7 +97,22 @@ describe("ProgressionNestController (Story 24-13)", () => {
       const result = await controller.getPivotStatus(makeReq({ userId: "user-1" }));
 
       expect(result).toEqual(status);
+      expect(mockReleaseFlags.isEnabled).toHaveBeenCalledWith("month4_pivot_enabled", {
+        userId: "user-1",
+      });
       expect(mockPivotStatus.getStatus).toHaveBeenCalledWith("user-1");
+    });
+
+    it("flag OFF for a signed-in learner → 200 with the empty pre-pivot status, never the learner's status (Epic 48 contract change: was 404)", async () => {
+      mockReleaseFlags.isEnabled.mockResolvedValue(false);
+      mockPivotStatus.getStatus.mockResolvedValue({ ...status, pivoted: false, track: null });
+
+      const result = await controller.getPivotStatus(makeReq({ userId: "user-1" }));
+
+      expect(result).toEqual({ ...status, pivoted: false, track: null });
+      expect(mockPivotStatus.getStatus).toHaveBeenCalledTimes(1);
+      expect(mockPivotStatus.getStatus).toHaveBeenCalledWith(undefined);
+      expect(mockPivotStatus.getStatus).not.toHaveBeenCalledWith("user-1");
     });
 
     it("guest → the status service answers the empty status for an undefined userId", async () => {

@@ -63,6 +63,7 @@ import fs from "fs";
 import { fileURLToPath } from "url";
 import bcrypt from "bcrypt";
 import { prisma } from "../scripts/client.js";
+import { shouldCreateFixtureUsers } from "./fixture-user-gate.js";
 import {
   assertStagingSeedHasNoRawPii,
   DEMO_SEED_USER,
@@ -513,10 +514,12 @@ async function main() {
   console.log("");
 
   // ──────────────────────────────────────────────────────────────────────────
-  // 26. Test users (dev only)
+  // 26. Test users (dev, or the verified test-target wrapper run; see fixture-user-gate.ts)
   // ──────────────────────────────────────────────────────────────────────────
   console.log("👤 Step 26/29: Creating test users...");
-  if (process.env.NODE_ENV !== "production") {
+  // One default-deny rule decides both the fixture users and the LIVE flag rows (26b below).
+  const fixturesAllowed = shouldCreateFixtureUsers(process.env);
+  if (fixturesAllowed) {
     // Story 48-3: the staging seed carries zero raw PII. The assertion runs here, at seed time,
     // before any row is written; it throws on a raw email or display name.
     assertStagingSeedHasNoRawPii(STAGING_SEED_USERS);
@@ -550,17 +553,25 @@ async function main() {
   // 26b. Release flags (Epic 48 / Story 48-4). Explicit ON rows for the live surfaces, so the
   //      default-off rule (no row = OFF) does not switch live behaviour off. Create-only: an
   //      existing row keeps the state an owner set, so a reseed never overrides a toggle.
+  //      Default-deny: written only on the same gate as the fixture users (a verified test-target
+  //      run or an explicit development/test NODE_ENV). Production owners set these rows themselves.
   // ──────────────────────────────────────────────────────────────────────────
-  for (const flagKey of LIVE_RELEASE_FLAG_KEYS) {
-    await prisma.featureFlag.upsert({
-      where: { flagKey },
-      update: {},
-      create: { flagKey, isEnabled: true, rolloutCohort: [] },
-    });
+  if (fixturesAllowed) {
+    for (const flagKey of LIVE_RELEASE_FLAG_KEYS) {
+      await prisma.featureFlag.upsert({
+        where: { flagKey },
+        update: {},
+        create: { flagKey, isEnabled: true, rolloutCohort: [] },
+      });
+    }
+    console.log(
+      `🚩 Step 26b: Release flags seeded ON for ${LIVE_RELEASE_FLAG_KEYS.length} live surfaces\n`,
+    );
+  } else {
+    console.log(
+      "  ⏭️  Skipping live release flag rows (default-deny: not a test or development run)\n",
+    );
   }
-  console.log(
-    `🚩 Step 26b: Release flags seeded ON for ${LIVE_RELEASE_FLAG_KEYS.length} live surfaces\n`,
-  );
 
   // ──────────────────────────────────────────────────────────────────────────
   // 22. Grammar (Epic 22 — Story 22.1) — Steps 27–29 via the hash-gated delta

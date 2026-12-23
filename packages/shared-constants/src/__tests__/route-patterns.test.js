@@ -163,3 +163,23 @@ describe("ROUTE_PATTERNS — Epic 47 KPI route (Story 47-9)", () => {
     expect(DTS_SOURCE).toContain("readonly adminTelemetryKpis: string;");
   });
 });
+
+describe("ROUTE_PATTERNS — admin route constants (Epic 48 declaration parity)", () => {
+  it("declares the admin curriculum, carryover and flag routes without the /api prefix", () => {
+    expect(ROUTE_PATTERNS.adminCurriculumWordHskLevel).toBe(
+      "/v1/admin/curriculum/words/:wordId/hsk-level",
+    );
+    expect(ROUTE_PATTERNS.adminCurriculumCharacterHskLevel).toBe(
+      "/v1/admin/curriculum/characters/:characterId/hsk-level",
+    );
+    expect(ROUTE_PATTERNS.adminCarryoverWeight).toBe("/v1/admin/carryover/weight");
+  });
+
+  it("index.d.ts declares the three admin route keys (declaration parity)", () => {
+    const routeStart = DTS_SOURCE.indexOf("export declare const ROUTE_PATTERNS");
+    const routeBlock = DTS_SOURCE.slice(routeStart, DTS_SOURCE.indexOf("};", routeStart));
+    expect(routeBlock).toContain("readonly adminCurriculumWordHskLevel: string;");
+    expect(routeBlock).toContain("readonly adminCurriculumCharacterHskLevel: string;");
+    expect(routeBlock).toContain("readonly adminCarryoverWeight: string;");
+  });
+});

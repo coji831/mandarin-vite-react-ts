@@ -10,6 +10,10 @@
  *   The suite writes to the test branch only. `afterAll` removes the learner's SRS rows and the admin's audit rows,
  *   and deletes the `CarryoverWeight` row so the weight returns to the code default 1.0. No `describe.skipIf`: an
  *   unreachable test database fails this file.
+ *
+ *   The carryover read sits behind `bridge_enabled`, and a missing row evaluates OFF (404). This suite sets the
+ *   flag ON in `beforeAll` and restores its prior state in `afterAll`, so the result does not depend on the
+ *   state an earlier suite left on the test branch.
  */
 
 import "reflect-metadata";
@@ -44,9 +48,38 @@ const recognisedItemIds = [
   `wt-${crypto.randomUUID().slice(0, 8)}`,
 ];
 
+const BRIDGE_FLAG_KEY = "bridge_enabled";
+
 let app: INestApplication;
 let adminToken: string;
 let learnerToken: string;
+let priorBridgeFlag: {
+  isEnabled: boolean;
+  rolloutCohort: string[];
+  updatedByAdminId: string | null;
+} | null = null;
+
+/** Puts `bridge_enabled` ON for every learner so the carryover read reaches its handler. */
+async function setBridgeFlagOn(): Promise<void> {
+  await prisma.featureFlag.upsert({
+    where: { flagKey: BRIDGE_FLAG_KEY },
+    update: { isEnabled: true, rolloutCohort: [] },
+    create: { flagKey: BRIDGE_FLAG_KEY, isEnabled: true, rolloutCohort: [] },
+  });
+}
+
+/** Restores the `bridge_enabled` row to the state read in `beforeAll`; removes it when none existed. */
+async function restoreBridgeFlag(): Promise<void> {
+  if (priorBridgeFlag === null) {
+    await prisma.featureFlag.deleteMany({ where: { flagKey: BRIDGE_FLAG_KEY } });
+    return;
+  }
+  await prisma.featureFlag.upsert({
+    where: { flagKey: BRIDGE_FLAG_KEY },
+    update: priorBridgeFlag,
+    create: { flagKey: BRIDGE_FLAG_KEY, ...priorBridgeFlag },
+  });
+}
 
 /** The carried recognition count from `GET /v1/bridge/carryover`, which returns `{ carryover: summary }`. */
 function carriedRecognition(body: {
@@ -60,6 +93,12 @@ function carriedRecognition(body: {
 
 describe("carryover weight wired into the carryover read against the test database (Epic 48 / Story 48-2, DB)", () => {
   beforeAll(async () => {
+    priorBridgeFlag = await prisma.featureFlag.findUnique({
+      where: { flagKey: BRIDGE_FLAG_KEY },
+      select: { isEnabled: true, rolloutCohort: true, updatedByAdminId: true },
+    });
+    await setBridgeFlagOn();
+
     await prisma.carryoverWeight.deleteMany({ where: { id: ROW_ID } });
     await prisma.srsCardState.createMany({
       data: recognisedItemIds.map((itemId) => ({
@@ -81,11 +120,18 @@ describe("carryover weight wired into the carryover read against the test databa
   });
 
   afterAll(async () => {
-    await app?.close();
-    await prisma.srsCardState.deleteMany({ where: { userId: learnerUserId } });
-    await prisma.auditLog.deleteMany({ where: { actorUserId: adminUserId } });
-    await prisma.carryoverWeight.deleteMany({ where: { id: ROW_ID } });
-    await disconnectDatabase();
+    try {
+      await app?.close();
+      await prisma.srsCardState.deleteMany({ where: { userId: learnerUserId } });
+      await prisma.auditLog.deleteMany({ where: { actorUserId: adminUserId } });
+      await prisma.carryoverWeight.deleteMany({ where: { id: ROW_ID } });
+    } finally {
+      try {
+        await restoreBridgeFlag();
+      } finally {
+        await disconnectDatabase();
+      }
+    }
   });
 
   it("the carryover read uses the default weight 1.0 when no row is stored", async () => {

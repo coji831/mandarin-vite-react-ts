@@ -60,3 +60,7 @@ docs/guides/design/css-class-catalog.md
 # root-only); this entry keeps `format:check:changed` in agreement with it, because that script asks
 # prettier directly instead of walking the gate's globs.
 .solar/
+
+# Binary screenshots kept as epic evidence: Prettier has no parser for PNG, so they are excluded.
+# Evidence JSON and Markdown under the same folders stay checked.
+docs/epics/**/evidence/**/*.png

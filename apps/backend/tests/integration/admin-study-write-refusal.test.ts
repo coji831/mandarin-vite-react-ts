@@ -15,6 +15,10 @@
  *   positive control sends an empty body; the handlers reject that with validation before any write.
  *   The tokens are signed with the same secret and env claim `JwtService` uses. No `describe.skipIf`:
  *   an unreachable test database fails this file instead of skipping it.
+ *
+ *   The bridge routes sit behind `bridge_enabled`, and a missing row evaluates OFF (404 before the guard).
+ *   This suite therefore sets `bridge_enabled` ON in `beforeAll` and restores its prior state in `afterAll`,
+ *   so the result does not depend on what an earlier suite left on the test branch.
  */
 
 import "reflect-metadata";
@@ -25,6 +29,7 @@ import type { INestApplication } from "@nestjs/common";
 import { RequestMethod } from "@nestjs/common";
 import { GUARDS_METADATA, METHOD_METADATA, PATH_METADATA } from "@nestjs/common/constants";
 import { DiscoveryService, MetadataScanner, ModulesContainer, NestFactory } from "@nestjs/core";
+import { prisma } from "../../src/shared/infrastructure/database/client.js";
 import { JwtService } from "../../src/shared/infrastructure/security/JwtService.js";
 import {
   DenyAdminStudyWriteGuard,
@@ -196,13 +201,48 @@ function sendWrite(server: Parameters<typeof request>[0], route: EnumeratedRoute
 const adminUserId = crypto.randomUUID();
 const learnerUserId = crypto.randomUUID();
 
+const BRIDGE_FLAG_KEY = "bridge_enabled";
+
 let app: INestApplication;
 let adminToken: string;
 let learnerToken: string;
 let allWriteRoutes: EnumeratedRoute[] = [];
+let priorBridgeFlag: {
+  isEnabled: boolean;
+  rolloutCohort: string[];
+  updatedByAdminId: string | null;
+} | null = null;
+
+/** Puts `bridge_enabled` ON for every learner so the bridge routes reach the admin guard. */
+async function setBridgeFlagOn(): Promise<void> {
+  await prisma.featureFlag.upsert({
+    where: { flagKey: BRIDGE_FLAG_KEY },
+    update: { isEnabled: true, rolloutCohort: [] },
+    create: { flagKey: BRIDGE_FLAG_KEY, isEnabled: true, rolloutCohort: [] },
+  });
+}
+
+/** Restores the `bridge_enabled` row to the state read in `beforeAll`; removes it when none existed. */
+async function restoreBridgeFlag(): Promise<void> {
+  if (priorBridgeFlag === null) {
+    await prisma.featureFlag.deleteMany({ where: { flagKey: BRIDGE_FLAG_KEY } });
+    return;
+  }
+  await prisma.featureFlag.upsert({
+    where: { flagKey: BRIDGE_FLAG_KEY },
+    update: priorBridgeFlag,
+    create: { flagKey: BRIDGE_FLAG_KEY, ...priorBridgeFlag },
+  });
+}
 
 describe("admin tokens cannot mutate personal study state against the test database (Epic 48 / Story 48-2 AC1, DB)", () => {
   beforeAll(async () => {
+    priorBridgeFlag = await prisma.featureFlag.findUnique({
+      where: { flagKey: BRIDGE_FLAG_KEY },
+      select: { isEnabled: true, rolloutCohort: true, updatedByAdminId: true },
+    });
+    await setBridgeFlagOn();
+
     app = await NestFactory.create(AppModule, { logger: false });
     configureNestShellApp(app);
     await app.init();
@@ -218,8 +258,15 @@ describe("admin tokens cannot mutate personal study state against the test datab
   }, 60000);
 
   afterAll(async () => {
-    await app?.close();
-    await disconnectDatabase();
+    try {
+      await app?.close();
+    } finally {
+      try {
+        await restoreBridgeFlag();
+      } finally {
+        await disconnectDatabase();
+      }
+    }
   });
 
   it("classifies every non-admin write route as a study write or a named exclusion", () => {

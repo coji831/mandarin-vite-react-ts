@@ -163,16 +163,13 @@ describe("release flags gate the live surfaces against the test database (Epic 4
     expect(off.body).toMatchObject({ code: RELEASE_FLAG_OFF_ERROR.code });
   });
 
-  it("refuses the pivot surface with 404 NOT_FOUND when its flag is OFF, and serves a signed-in learner when ON", async () => {
+  it("answers the pivot status with 200 and the empty pre-pivot body when its flag is OFF (contract change: was 404), and serves a signed-in learner when ON", async () => {
     await setFlag(PIVOT_FLAG, false);
     const off = await request(app.getHttpServer())
       .get(PIVOT_PATH)
       .set("Authorization", `Bearer ${learnerToken}`);
-    expect(off.status).toBe(404);
-    expect(off.body).toMatchObject({
-      code: RELEASE_FLAG_OFF_ERROR.code,
-      message: RELEASE_FLAG_OFF_ERROR.message,
-    });
+    expect(off.status).toBe(200);
+    expect(off.body).toMatchObject({ pivoted: false, eligible: false, track: null });
 
     await setFlag(PIVOT_FLAG, true);
     const on = await request(app.getHttpServer())
@@ -181,12 +178,14 @@ describe("release flags gate the live surfaces against the test database (Epic 4
     expect(on.status).toBe(200);
   });
 
-  it("follows the row for a guest on the pivot surface: 200 when ON, 404 when OFF", async () => {
+  it("follows the row for a guest on the pivot surface: 200 when ON, 200 with the empty body when OFF (contract change: was 404)", async () => {
     await setFlag(PIVOT_FLAG, true);
     expect((await request(app.getHttpServer()).get(PIVOT_PATH)).status).toBe(200);
 
     await setFlag(PIVOT_FLAG, false);
-    expect((await request(app.getHttpServer()).get(PIVOT_PATH)).status).toBe(404);
+    const off = await request(app.getHttpServer()).get(PIVOT_PATH);
+    expect(off.status).toBe(200);
+    expect(off.body).toMatchObject({ pivoted: false, eligible: false, track: null });
   });
 
   it("keeps the auth guard first: a guest gets 401 on the guardrail surface whatever the flag says", async () => {

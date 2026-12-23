@@ -39,10 +39,7 @@
       "file": "1280-step4-loading-skeleton.png",
       "viewport": "1280",
       "state": "step4-loading-skeleton",
-      "renderedHeightsPx": [
-        364,
-        176
-      ]
+      "renderedHeightsPx": [364, 176]
     },
     {
       "file": "1280-step4-error-try-again.png",
@@ -98,10 +95,7 @@
       "file": "375-step4-loading-skeleton.png",
       "viewport": "375",
       "state": "step4-loading-skeleton",
-      "renderedHeightsPx": [
-        364,
-        176
-      ]
+      "renderedHeightsPx": [364, 176]
     },
     {
       "file": "375-step4-error-try-again.png",

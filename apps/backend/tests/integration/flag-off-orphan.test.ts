@@ -305,16 +305,19 @@ describe("flag OFF returns the prior behaviour with no orphaned rows (Epic 48 / 
     expect((await learnerRowCounts()).pathTransitionEvent).toBe(before.pathTransitionEvent + 1);
   });
 
-  it("pivot surface: OFF refuses the status (learner and guest) and the acknowledgment with no row written; ON serves both", async () => {
+  it("pivot surface: OFF answers the status (learner and guest) with the empty pre-pivot body and refuses the acknowledgment with no row written; ON serves both", async () => {
     await toggleFlag(PIVOT_FLAG, false);
     const before = await learnerRowCounts();
 
-    expectFlagOff(
-      await request(app.getHttpServer())
-        .get(api("/v1/progression/pivot-status"))
-        .set("Authorization", `Bearer ${learnerToken}`),
-    );
-    expectFlagOff(await request(app.getHttpServer()).get(api("/v1/progression/pivot-status")));
+    // Flag-off is an expected state for the status read: 200 with the pre-pivot body (Epic 48 contract change).
+    const offLearner = await request(app.getHttpServer())
+      .get(api("/v1/progression/pivot-status"))
+      .set("Authorization", `Bearer ${learnerToken}`);
+    expect(offLearner.status).toBe(200);
+    expect(offLearner.body).toMatchObject({ pivoted: false, eligible: false, track: null });
+    const offGuest = await request(app.getHttpServer()).get(api("/v1/progression/pivot-status"));
+    expect(offGuest.status).toBe(200);
+    expect(offGuest.body).toMatchObject({ pivoted: false, eligible: false, track: null });
     expectFlagOff(
       await request(app.getHttpServer())
         .post(api("/v1/progression/pivot-preview/acknowledge"))

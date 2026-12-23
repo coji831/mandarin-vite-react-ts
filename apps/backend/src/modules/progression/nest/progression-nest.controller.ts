@@ -14,7 +14,7 @@
  *   - `GET  /v1/progression/gates`                      → optionalAuth (CALIBRATED guest)
  *   - `PUT  /v1/progression/phase-gate`                 → requireAuth
  *   - `GET  /v1/progression/radical-progress`           → optionalAuth
- *   - `GET  /v1/progression/pivot-status`             → optionalAuth + `month4_pivot_enabled` (Epic 40 / Story 40-5: a guest gets the empty status; Epic 48 / 48-4: the flag is `follow` for guests)
+ *   - `GET  /v1/progression/pivot-status`             → optionalAuth (Epic 40 / Story 40-5: a guest gets the empty status; Epic 48 / 48-4: flag OFF answers the empty status with 200, not 404)
  *   - `POST /v1/progression/pivot-preview/acknowledge` → requireAuth (Epic 40 / Story 40-6: 204, idempotent)
  *   - `PUT  /v1/progression/radical-progress/:radicalId` → requireAuth
  *
@@ -68,7 +68,11 @@ import { ReviewService } from "../../review/services/ReviewService.js";
 import type { PivotStatusResponse } from "@mandarin/shared-types";
 import { PivotStatusService } from "../../pivot/index.js";
 import { OptionalAuthGuard } from "../../../nest/guards/optional-auth.guard.js";
-import { ReleaseFlagGuard, RequireReleaseFlag } from "../../release-flags/index.js";
+import {
+  ReleaseFlagEvaluator,
+  ReleaseFlagGuard,
+  RequireReleaseFlag,
+} from "../../release-flags/index.js";
 import { DenyAdminStudyWriteGuard } from "../../../nest/guards/deny-admin-study-write.guard.js";
 import { RequireAuthGuard } from "../../../nest/guards/require-auth.guard.js";
 
@@ -83,6 +87,7 @@ export class ProgressionNestController {
     @Inject(ProgressionService) private readonly progressionService: ProgressionService,
     @Inject(ReviewService) private readonly reviewService: ReviewService,
     @Inject(PivotStatusService) private readonly pivotStatusService: PivotStatusService,
+    @Inject(ReleaseFlagEvaluator) private readonly releaseFlags: ReleaseFlagEvaluator,
   ) {}
 
   /**
@@ -266,13 +271,20 @@ export class ProgressionNestController {
    * The Fast Casual pivot status (Epic 40 / Story 40-5): `pivoted`, the track, the mastered
    * spoken count, the threshold and the readiness diagnostic. optionalAuth: a guest gets the
    * empty status (not pivoted, no track). The read never writes.
+   *
+   * Epic 48 / Story 48-4 (M4 contract change): `month4_pivot_enabled` OFF is an expected state,
+   * not an error. The route answers 200 with the same empty pre-pivot body a guest gets, never
+   * the learner's own status. The flag still gates pivot writes (the acknowledgment route).
    */
   @Get("pivot-status")
-  @UseGuards(OptionalAuthGuard, ReleaseFlagGuard)
-  @RequireReleaseFlag("month4_pivot_enabled")
+  @UseGuards(OptionalAuthGuard)
   async getPivotStatus(@Req() req: Request): Promise<PivotStatusResponse> {
     try {
-      return await this.pivotStatusService.getStatus(req.userId);
+      const userId = req.userId;
+      const enabled = await this.releaseFlags.isEnabled("month4_pivot_enabled", {
+        userId: userId ?? null,
+      });
+      return await this.pivotStatusService.getStatus(enabled ? userId : undefined);
     } catch (error) {
       logger.error("Error fetching pivot status", error);
       throw new InternalServerErrorException({
