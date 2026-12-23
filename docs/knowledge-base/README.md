@@ -1,13 +1,13 @@
 ---
 purpose: "Area index for deep-dive concepts, patterns, and reference materials"
 status: active
-last-verified: 2026-12-15
+last-verified: 2026-12-23
 type: area-index
 ---
 
 # Knowledge Base
 
-**Last Updated:** December 15, 2026
+**Last Updated:** December 23, 2026
 
 Central repository for deep-dive concepts, patterns, and reference materials.
 
@@ -35,6 +35,7 @@ Central repository for deep-dive concepts, patterns, and reference materials.
 | [Discriminated Union State Machines](./frontend/discriminated-union-state-machine.md) | Type-safe UI state machines with `useReducer`                          |
 | [Storybook MSW Handlers](./frontend/storybook-msw-handlers.md)                        | DRY MSW handler factories for every story state                        |
 | [URL Search-Param Persistence Rule](./frontend/frontend-url-search-params.md)         | Route-scoped URL sub-state, replace/push, shareable deep links         |
+| [Retrying a Failed Dynamic Import](./frontend/failed-dynamic-import-retry.md)         | Why Retry reloads the page                                             |
 | [Hub Entity-ID Contract](./frontend/hub-entity-id-contract.md)                        | content_id vs glyph-keyed hub/API entity identifiers                   |
 
 ## Backend

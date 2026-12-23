@@ -55,19 +55,19 @@ None of the items below exists in the tree on 2026-12-23; each is what this epic
 
 ## Stories
 
-| #    | Story                                                               | Needs      | Status    | Commit |
-| ---- | ------------------------------------------------------------------- | ---------- | --------- | ------ |
-| 49-1 | [Script map and converter](story-49-1-script-map.md)                | —          | completed | —      |
-| 49-2 | [Preference column and API](story-49-2-preference-api.md)           | —          | completed | —      |
-| 49-3 | [Store, hook and settings card](story-49-3-settings-card.md)        | 49-1, 49-2 | completed | —      |
-| 49-4 | [Reader, practice and review wiring](story-49-4-reader-practice.md) | 49-3       | completed | —      |
-| 49-5 | [Other character-display surfaces](story-49-5-other-surfaces.md)    | 49-3       | completed | —      |
+| #    | Story                                                               | Needs      | Status    | Commit   |
+| ---- | ------------------------------------------------------------------- | ---------- | --------- | -------- |
+| 49-1 | [Script map and converter](story-49-1-script-map.md)                | —          | completed | 9d045ec1 |
+| 49-2 | [Preference column and API](story-49-2-preference-api.md)           | —          | completed | d1c15ea5 |
+| 49-3 | [Store, hook and settings card](story-49-3-settings-card.md)        | 49-1, 49-2 | completed | 0d244ef4 |
+| 49-4 | [Reader, practice and review wiring](story-49-4-reader-practice.md) | 49-3       | completed | cc1df0bd |
+| 49-5 | [Other character-display surfaces](story-49-5-other-surfaces.md)    | 49-3       | completed | dc538f77 |
 
 ## Acceptance criteria
 
-- [ ] A registered learner can switch script and see the change across reader, practice and review.
-- [ ] A guest can switch for the session; the preference is not persisted server-side for guests (L1).
-- [ ] No content or route is gated on the preference, and no quiz item requires traditional forms.
+- [x] A registered learner can switch script and see the change across reader, practice and review.
+- [x] A guest can switch for the session; the preference is not persisted server-side for guests (L1).
+- [x] No content or route is gated on the preference, and no quiz item requires traditional forms.
 
 ## Deferrals
 
@@ -83,9 +83,78 @@ None of the items below exists in the tree on 2026-12-23; each is what this epic
 
 ## Verification (at close)
 
-| Gate   | Command              | Result  |
-| ------ | -------------------- | ------- |
-| Tier 2 | `quality-gates` 6-20 | not run |
+Close evidence recorded 2026-12-23. **The epic stays `in-progress`: every acceptance criterion is ticked, and completion awaits the owner's acknowledgement.** No `Owner-ack` line is written, and `docs/planning/epics/epic-49.md` and the roadmap are not changed.
+
+Gates ran at `38620010`. Gate 11 was not passed there: `npm run design-audit` reported 280 errors against 277 on `main` (`cad3bd80`). The three new errors were fixed in `705c6e57`, and the gates that commit could affect were run again at `705c6e57`. Raw logs are in `logs/epic49-close/` (git-ignored).
+
+| Gate | Command or check                                                                              | Run at       | Result                                                                |
+| ---- | --------------------------------------------------------------------------------------------- | ------------ | --------------------------------------------------------------------- |
+| 1    | `npm run format:check`                                                                        | `705c6e57`   | pass                                                                  |
+| 2    | `npm run lint`                                                                                | `705c6e57`   | pass, 0 errors, 32 warnings                                           |
+| 3    | `npm run lint:css --workspace=@mandarin/frontend`                                             | `705c6e57`   | pass, 0 errors, 6 warnings                                            |
+| 4    | `npm run build`                                                                               | `705c6e57`   | pass                                                                  |
+| 5    | `npm test`                                                                                    | `38620010`   | pass (changed scope)                                                  |
+| 6    | `npm run test:full`                                                                           | `705c6e57`   | pass: 355 files / 3639 tests; 299 / 2350; 1 / 16                      |
+| 7    | `test-storybook`, `check:registry-stories`, `check:module-boundaries`, `check:page-inventory` | `705c6e57`   | pass: 65 story files / 290 tests                                      |
+| 8    | `npm run design:lint`                                                                         | `38620010`   | pass                                                                  |
+| 9    | `npm run design-audit:foundation` (parked gate)                                               | `705c6e57`   | pass, 0 page-anatomy findings                                         |
+| 10   | `npm run typecheck --workspace=@mandarin/backend`                                             | `38620010`   | pass                                                                  |
+| 11   | Frontend audit (`frontend-audit` skill)                                                       | `705c6e57`   | PASS, 0 blocking, 2 low findings, 2026-12-23                          |
+| 12   | Backend audit (`backend-audit` skill)                                                         | `38620010`   | PASS, 0 blocking, 0 findings, 2026-12-23                              |
+| 13   | `check:system-map`, `check:doc-links`, truth-check                                            | close commit | pass: 127 unresolved links, all pinned in the baseline                |
+| 14   | `npm run check:design-parity`                                                                 | `705c6e57`   | pass                                                                  |
+| 15   | `npm run check:spine-parity`                                                                  | `38620010`   | pass                                                                  |
+| 16   | `npm run check:class-catalog`                                                                 | `705c6e57`   | pass                                                                  |
+| 17   | `npm run check:load`                                                                          | `38620010`   | pass                                                                  |
+| 18   | `npm run check:solar-parity`                                                                  | `38620010`   | pass                                                                  |
+| 19   | the three `validate:*-content` commands                                                       | `38620010`   | pass                                                                  |
+| 20   | `npm run check:closure`                                                                       | `705c6e57`   | pass                                                                  |
+| 21   | `npm run check:commit-message`                                                                | `705c6e57`   | pass                                                                  |
+| 22   | `npm run test:parity`                                                                         | `38620010`   | pass                                                                  |
+| —    | `npm run test:integration` (in `apps/backend`)                                                | `38620010`   | pass: 54 files passed, 9 skipped; 518 tests passed, 24 skipped        |
+| —    | `npm run design-audit` (full, a baseline comparison)                                          | `705c6e57`   | exit 1: 277 errors, 411 warnings; `main` has 277 errors, 409 warnings |
+| —    | `npm run epic:close`                                                                          | `38620010`   | exit 1: 11 findings, all on epics 38 to 48, none on 49                |
+
+**Gate 11 scope.** Machine gates, a read of the new store, hooks, card and service, and a filtered pass over the converted surfaces for literal values, component state and `apiClient` use. Story accessibility checks ran in Storybook. No live browser walk was made at the close, and the 12 fundamentals were not scored surface by surface. The two low findings are design-audit warnings in `ScriptPreferenceCardView.tsx`, left as they are: a uniform `gap-sm` rhythm, and no `tracking-tight` on the `font-2xl` hanzi preview.
+
+**Gate 12 scope.** The `preferences` module, the migration, the route constant, the shared types and the module registration. Test files were not line-audited.
+
+### Acceptance evidence
+
+| AC                                                                | Evidence                                                                                                               | Limitation                                                                                                   |
+| ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Registered learner sees the change in reader, practice and review | Surface tables in stories 49-4 and 49-5; surface, card, controller, service and repository tests                       | The registered path was not tested end to end: the card was checked against MSW and the API by backend tests |
+| Guest switches for the session, nothing persisted server-side     | `ScriptPreferenceCard.test.tsx` (no request); the routes answer 401 to a guest; story 49-3 dev-server check as a guest | —                                                                                                            |
+| No content or route gated, no item requires traditional           | No router or guard reads the preference; D8 (typed simplified input is graded as before)                               | —                                                                                                            |
+
+### Review history
+
+- Code review **rejected** the branch on D8 (traditional-alias grading of typed answers); fixed in `55c5e660`.
+- Re-review **approved** with 2 low findings; fixed in `38620010`, which was not re-reviewed.
+- The close run found 3 new design-audit errors, caused by the new `.text-underline` utility; fixed in `705c6e57`, which was not code-reviewed.
+
+### Records and open items
+
+- **Development database (story 49-2).** `db:migrate:deploy` applied `add_user_script_preference` together with 5 pending Epic 48 migrations. `prisma migrate dev` asks for a reset because `20261220130000_add_path_transition_bridge` and `20261222120000_add_exam_attempt` were modified after they were applied. No reset was done, and the cause is unknown.
+- **Exception to D6.** The Character Hub loads the script map in either mode, for its badge.
+- **Retry after a failed map download** was checked in Chromium only, as a guest.
+- **Completion** awaits the owner's acknowledgement. It is then recorded as an `Owner-ack` line in the commit that flips `epic-status`.
+
+### Surface table (re-opened at close)
+
+| Surface                                               | Outcome                                                                                                                                                    |
+| ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `docs/architecture.md`                                | Updated: module list (34, measured), `scriptStore` in the shared stores, script display bullet                                                             |
+| `README.md` (root)                                    | Verified current: no endpoint or count claim about this feature. No edit                                                                                   |
+| `apps/frontend/README.md`                             | Updated: Script Preference section                                                                                                                         |
+| `apps/backend/README.md`                              | Updated: `GET` and `PUT /v1/preferences/script` rows                                                                                                       |
+| `apps/frontend/src/features/README.md`                | Updated: `script-preference` row; 11 of 29 features have a design doc (measured)                                                                           |
+| `docs/knowledge-base/`                                | New article [Retrying a Failed Dynamic Import](../../knowledge-base/frontend/failed-dynamic-import-retry.md), indexed                                      |
+| `docs/guides/`                                        | `css-class-catalog.md` and `spine-usage.md` were updated by the stories; `check:class-catalog` passes. No edit                                             |
+| Feature and module design docs                        | `script-preference` and `shared/script` docs verified; map counts re-measured (2446 characters, 602 words, 3402 reverse, 38 aliases, 25 radicals). No edit |
+| Epic and story docs                                   | Story commits filled, AC ticked, this record written                                                                                                       |
+| `docs/coverage.md` and the generated `docs/README.md` | Regenerated with `npm run generate:system-map`; `check:system-map` passes                                                                                  |
+| `.claude/rules/`                                      | No rule changed                                                                                                                                            |
 
 ## Decisions
 

@@ -90,6 +90,10 @@ Word detail panel — pinyin, definitions, HSK badge, constituent character chip
 
 HSK mock exams by part under `/learn/exam-prep` (`ExamPrepPage` picker, `ExamMockPage` timed mock, `ExamResultsPage` score, per-part prediction and history). Data goes through `examPrepService` to `/v1/exam-prep/*`; a guest's score is session-local (`examSessionStore`), a signed-in learner's attempt is persisted. The timer is the shared `CountdownTimer`.
 
+### Script Preference
+
+Simplified or traditional characters, chosen in the "Characters" card on `/settings` (`ScriptPreferenceCard`). Only painted text changes, through `useHanzi()`. A registered learner's choice is saved through `/v1/preferences/script`; a guest's lasts for the browser session. Writing practice stays simplified. See the [design doc](src/features/script-preference/docs/design.md).
+
 ### Navigation & Account
 
 Persistent collapsible `SideNav` (Learn group where phase is sequencing metadata only — no locked or disabled children); single account surface via `AppTopBar` → `UserMenu` (Profile/Settings/Logout; guest Login/Register); thin `/profile` + `/settings` pages; shareable search-param deep links via `SEARCH_PARAMS`/`buildSearchParams`/`useSearchParamState`/`useSearchParamsBatch`.
