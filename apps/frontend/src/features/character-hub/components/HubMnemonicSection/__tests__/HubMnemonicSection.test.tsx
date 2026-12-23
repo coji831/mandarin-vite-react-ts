@@ -28,7 +28,8 @@ vi.mock("../../../constants", () => ({
   PICTOGRAPH_CHARS: new Set(["人", "大", "小", "口", "目", "山", "水", "火", "日", "月"]),
 }));
 
-vi.mock("shared/hooks", () => ({
+vi.mock("shared/hooks", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("shared/hooks")>()),
   usePhaseGate: () => mockUsePhaseGate(),
 }));
 

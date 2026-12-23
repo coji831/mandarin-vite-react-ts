@@ -7,6 +7,7 @@
 import { Button, Icon } from "shared/components";
 import type { RadicalData } from "../types";
 import "./RadicalCard.css";
+import { useHanzi } from "shared/hooks";
 
 interface RadicalCardProps {
   radical: RadicalData;
@@ -14,6 +15,7 @@ interface RadicalCardProps {
 }
 
 export function RadicalCard({ radical, onClick }: RadicalCardProps) {
+  const { radical: shownRadical, lang } = useHanzi();
   return (
     <Button
       variant="control"
@@ -37,7 +39,9 @@ export function RadicalCard({ radical, onClick }: RadicalCardProps) {
           aria-label={`Frequency rank ${radical.metadata.frequency_rank}`}
         />
       )}
-      <span className="radical-card__glyph font-5xl text-primary lh-tight">{radical.glyph}</span>
+      <span lang={lang} className="radical-card__glyph font-5xl text-primary lh-tight">
+        {shownRadical(radical.glyph)}
+      </span>
       <span className="radical-card__pinyin font-sm text-primary-light font-italic">
         {radical.name_pinyin}
       </span>

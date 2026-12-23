@@ -19,6 +19,7 @@ import { renderStoryText } from "./renderStoryText";
 import { resolveEffectiveClassification } from "./layoutSelection";
 import type { EffectiveLayout } from "./layoutSelection";
 import "./MnemonicCard.css";
+import { useHanzi } from "shared/hooks";
 
 export type { EffectiveLayout };
 
@@ -72,6 +73,7 @@ function LayoutRenderer({
   radicalIds: string[];
   isEdited: boolean;
 }) {
+  const { text } = useHanzi();
   switch (effectiveLayout) {
     case "pictograph":
       return <PictographLayout character={character} story={story} isEdited={isEdited} />;
@@ -102,7 +104,7 @@ function LayoutRenderer({
         <div>
           {story ? (
             <div className="mnemonic-card__story-container">
-              <div className="mnemonic-card__story">{renderStoryText(story)}</div>
+              <div className="mnemonic-card__story">{renderStoryText(text(story))}</div>
               {isEdited && <span className="mnemonic-card__edited-tag">(edited)</span>}
             </div>
           ) : (
@@ -126,6 +128,8 @@ export function MnemonicCard({
   isLoading = false,
   isGenerating = false,
 }: MnemonicCardProps) {
+  const { text } = useHanzi();
+
   // Loading state
   if (isLoading || isGenerating) {
     return <MnemonicCardSkeleton isGenerating={isGenerating} />;
@@ -138,7 +142,7 @@ export function MnemonicCard({
       : getRegenerationTip(effectiveLayout);
 
   return (
-    <div className="mnemonic-card" aria-label={`Mnemonic for ${character}`}>
+    <div className="mnemonic-card" aria-label={`Mnemonic for ${text(character)}`}>
       {/* Card Header */}
       <div className="mnemonic-card__header">
         <div className="mnemonic-card__header-left">

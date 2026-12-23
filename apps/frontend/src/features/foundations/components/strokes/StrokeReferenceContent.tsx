@@ -12,9 +12,11 @@ import { Box } from "@coji831/spine-react";
 import { Button } from "shared/components";
 import { BasicStrokesGrid } from "./BasicStrokesGrid";
 import { StrokeRulesList } from "./StrokeRulesList";
+import { useHanzi } from "shared/hooks";
 
 export function StrokeReferenceContent() {
   const { data, isLoading, error, retry } = useStrokeReferenceData();
+  const { text, lang } = useHanzi();
 
   if (isLoading) {
     return (
@@ -98,9 +100,10 @@ export function StrokeReferenceContent() {
               key={char}
               variant="item"
               as="span"
+              lang={lang}
               className="stroke-ref-suggested-char text-secondary font-lg fw-500"
             >
-              {char}
+              {text(char)}
             </Box>
           ))}
         </Box>

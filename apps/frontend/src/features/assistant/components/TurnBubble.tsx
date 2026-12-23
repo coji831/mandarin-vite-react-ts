@@ -8,6 +8,7 @@
  */
 import { StreamingCaret } from "./StreamingCaret";
 import "./AssistantChat.css";
+import { useHanzi } from "shared/hooks";
 
 export interface TurnBubbleProps {
   role: "user" | "assistant";
@@ -18,6 +19,7 @@ export interface TurnBubbleProps {
 
 export function TurnBubble({ role, text, complete, failed }: TurnBubbleProps) {
   const speaker = role === "user" ? "You" : "Assistant";
+  const { text: toScript } = useHanzi();
   const streaming = role === "assistant" && !complete && !failed;
   return (
     <article
@@ -26,7 +28,7 @@ export function TurnBubble({ role, text, complete, failed }: TurnBubbleProps) {
     >
       <span className="font-xs fw-600 text-secondary">{speaker}</span>
       <p className="turn-bubble__text font-md text-primary m-0">
-        {text}
+        {role === "assistant" ? toScript(text) : text}
         {streaming && <StreamingCaret />}
       </p>
       {failed && <span className="font-xs fw-600 text-error">This reply did not finish.</span>}

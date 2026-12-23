@@ -25,6 +25,7 @@ import { learn_readers } from "shared/constants";
 import { RECOMMENDATION_LIMIT, useRecommendations } from "features/readers/hooks";
 import { useRecommendationDismissStore } from "features/readers/stores";
 import "./RecommendationStrip.css";
+import { useHanzi } from "shared/hooks";
 
 const HEADING_ID = "recommendation-strip-title";
 const SKELETON_SLOTS = [0, 1, 2] as const;
@@ -36,6 +37,7 @@ function readerPath(passageId: string): string {
 
 export function RecommendationStrip() {
   const { status, items } = useRecommendations();
+  const { text } = useHanzi();
   const dismissedIds = useRecommendationDismissStore((state) => state.dismissedPassageIds);
   const dismiss = useRecommendationDismissStore((state) => state.dismiss);
 
@@ -105,15 +107,15 @@ export function RecommendationStrip() {
                 }}
               >
                 <Card
-                  title={item.title}
-                  supportingText={item.reason}
+                  title={text(item.title)}
+                  supportingText={text(item.reason)}
                   href={readerPath(item.passageId)}
                   badge={`HSK ${item.hskLevel}`}
                 />
                 <Button
                   variant="ghost"
                   size="sm"
-                  aria-label={`Dismiss ${item.title}`}
+                  aria-label={`Dismiss ${text(item.title)}`}
                   onClick={() => handleDismiss(item.passageId)}
                 >
                   Dismiss

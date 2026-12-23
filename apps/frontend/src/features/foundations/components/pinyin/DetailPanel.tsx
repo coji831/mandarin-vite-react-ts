@@ -16,7 +16,7 @@ import {
 import type { PinyinCharacterMap } from "@mandarin/shared-utils";
 import { Box } from "@coji831/spine-react";
 import { Button, ButtonVariant, Icon } from "shared/components";
-import { useAudioItemPlayback } from "shared/hooks";
+import { useAudioItemPlayback, useHanzi } from "shared/hooks";
 import { openHub } from "shared/store";
 import { TONE_COLORS } from "../../utils/pinyinUtils";
 import "./DetailPanel.css";
@@ -103,6 +103,7 @@ export function DetailPanel({ initial, final, tones, charMap, onClose }: DetailP
   const defaultTone = tones[0] ?? "";
   const [activeTone, setActiveTone] = useState(defaultTone);
   const { play } = useAudioItemPlayback();
+  const { text, lang } = useHanzi();
   const toneNum = extractToneNumber(activeTone);
   const toneColor = TONE_COLORS[toneNum] ?? TONE_COLORS[0];
   // Display form: always tone-marked ("bai1" → "bāi"), never raw tone numbers.
@@ -156,7 +157,9 @@ export function DetailPanel({ initial, final, tones, charMap, onClose }: DetailP
               }
               title="View character details"
             >
-              <span className="font-2xl text-primary">{chineseChar}</span>
+              <span lang={lang} className="font-2xl text-primary">
+                {text(chineseChar)}
+              </span>
               <span className="flex-center">
                 <Icon name="search" size={16} aria-hidden />
               </span>

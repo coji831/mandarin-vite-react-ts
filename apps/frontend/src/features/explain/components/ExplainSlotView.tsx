@@ -21,6 +21,7 @@ import {
 import { GuestUpsell } from "shared/components";
 import type { ExplainPhase, FeedbackPhase } from "../hooks/useExplain";
 import "./ExplainSlotView.css";
+import { useHanzi } from "shared/hooks";
 
 export interface ExplainSlotViewProps {
   /** Id of the panel the disclosure controls (aria-controls). */
@@ -67,6 +68,7 @@ export function ExplainSlotView(props: ExplainSlotViewProps) {
     onSubmitFeedback,
   } = props;
 
+  const { text } = useHanzi();
   const showReportAffordance = phase === "populated" && (canReport || isGuest);
 
   return (
@@ -98,7 +100,7 @@ export function ExplainSlotView(props: ExplainSlotViewProps) {
 
           {phase === "populated" && (
             <div className="flex-col gap-sm">
-              <p className="m-0 font-md">{body}</p>
+              <p className="m-0 font-md">{body && text(body)}</p>
               {truncated && <Badge variant="surface">Shortened</Badge>}
             </div>
           )}
@@ -114,7 +116,7 @@ export function ExplainSlotView(props: ExplainSlotViewProps) {
                 {candidates.map((candidate) => (
                   <li key={`${candidate.kind}:${candidate.contentId}`}>
                     <Card
-                      title={candidate.contentId}
+                      title={text(candidate.contentId)}
                       subtitle={candidate.kind}
                       badge={<Badge variant="accent">{candidate.matchedBy}</Badge>}
                       onClick={() => onChooseCandidate(candidate)}

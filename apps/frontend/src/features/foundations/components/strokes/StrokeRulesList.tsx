@@ -6,6 +6,7 @@
 
 import { Box } from "@coji831/spine-react";
 import type { StrokeOrderRule } from "../../types";
+import { useHanzi } from "shared/hooks";
 
 export interface StrokeRulesListProps {
   rules: StrokeOrderRule[];
@@ -15,6 +16,7 @@ export interface StrokeRulesListProps {
  * Renders a list of stroke order rules with number, name, example character, and description.
  */
 export function StrokeRulesList({ rules }: StrokeRulesListProps) {
+  const { text, lang } = useHanzi();
   return (
     <Box variant="dark-alt" padding="xs" className="stroke-rules-container flex-col">
       {rules.map((rule) => (
@@ -23,13 +25,13 @@ export function StrokeRulesList({ rules }: StrokeRulesListProps) {
             {rule.number}.
           </span>
           <span className="stroke-rule-name font-sm whitespace-nowrap fw-600 text-secondary">
-            {rule.name}
+            {text(rule.name)}
           </span>
-          <span className="stroke-rule-example font-lg shrink-0 fw-500 text-primary">
-            {rule.example}
+          <span lang={lang} className="stroke-rule-example font-lg shrink-0 fw-500 text-primary">
+            {text(rule.example)}
           </span>
           <span className="stroke-rule-desc font-xs font-italic text-muted">
-            ({rule.description})
+            ({text(rule.description)})
           </span>
         </Box>
       ))}

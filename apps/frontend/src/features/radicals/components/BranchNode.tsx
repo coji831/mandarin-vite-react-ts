@@ -13,7 +13,7 @@
 import { useCallback } from "react";
 import { Box } from "@coji831/spine-react";
 import { Button, Icon } from "shared/components";
-import { useAudioItemPlayback } from "shared/hooks";
+import { useAudioItemPlayback, useHanzi } from "shared/hooks";
 import { openHub } from "shared/store";
 import "./BranchNode.css";
 
@@ -33,6 +33,8 @@ export function BranchNode({
   ariaRole = "listitem",
 }: BranchNodeProps) {
   const { play } = useAudioItemPlayback();
+  const { text, lang } = useHanzi();
+  const shownChar = text(character);
 
   const handleClick = useCallback(() => {
     openHub({ entityType: "character", entityId: character, label: pinyin });
@@ -66,10 +68,10 @@ export function BranchNode({
         variant="ghost"
         className="branch-node__main flex-1"
         onClick={handleClick}
-        aria-label={`${character} — ${pinyin} — ${meaning}`}
+        aria-label={`${shownChar} — ${pinyin} — ${meaning}`}
       >
-        <span className="branch-node__glyph font-lg text-primary lh-1 text-center">
-          {character}
+        <span lang={lang} className="branch-node__glyph font-lg text-primary lh-1 text-center">
+          {shownChar}
         </span>
         <span className="branch-node__pinyin font-sm text-primary-light lh-1">{pinyin}</span>
         <span className="font-sm text-muted lh-1">—</span>
@@ -81,7 +83,7 @@ export function BranchNode({
         variant="ghost"
         className="branch-node__audio-btn font-sm p-xs transition-fast lh-1 shrink-0 hover:border-primary-border"
         onClick={handlePlayAudio}
-        aria-label={`Play pronunciation for ${character}`}
+        aria-label={`Play pronunciation for ${shownChar}`}
         title="Play pronunciation"
       >
         <Icon name="audio" size={16} aria-hidden />
@@ -92,7 +94,7 @@ export function BranchNode({
         variant="ghost"
         className="branch-node__hub-btn font-xs p-xs radius-md transition-fast whitespace-nowrap shrink-0 hover:border-primary-border"
         onClick={handleClick}
-        aria-label={`Open ${character} in Character Detail Hub`}
+        aria-label={`Open ${shownChar} in Character Detail Hub`}
         title="Open in Character Detail Hub"
       >
         Hub ▸

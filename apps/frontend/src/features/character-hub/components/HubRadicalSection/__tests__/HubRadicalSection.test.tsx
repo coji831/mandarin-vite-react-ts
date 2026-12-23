@@ -26,7 +26,8 @@ vi.mock("shared/store", () => ({
 }));
 
 // Mock shared hooks
-vi.mock("shared/hooks", () => ({
+vi.mock("shared/hooks", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("shared/hooks")>()),
   usePhaseGate: () => ({ phaseGate: { currentPhase: 2 } }),
 }));
 

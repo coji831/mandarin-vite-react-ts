@@ -14,6 +14,7 @@ import type { GeneratedItem, GeneratedItemKind } from "@mandarin/shared-types";
 import { MADE_FOR_YOU_ERROR_MESSAGE } from "../constants";
 import { useLessonStepper } from "../hooks/useLessonStepper";
 import type { MadeForYouStatus } from "../types";
+import { useHanzi } from "shared/hooks";
 
 export interface MadeForYouPanelProps {
   status: MadeForYouStatus;
@@ -45,6 +46,7 @@ export function MadeForYouPanel({
   const errorRef = useRef<HTMLDivElement>(null);
   const stepRef = useRef<HTMLHeadingElement>(null);
   const stepper = useLessonStepper(items.length);
+  const { text, lang } = useHanzi();
   const currentItem = items[stepper.index];
 
   useEffect(() => {
@@ -89,7 +91,9 @@ export function MadeForYouPanel({
               <Box variant="item" padding="sm" radius="md">
                 <Stack direction="row" gap="sm" align="center">
                   <Badge variant="surface">{KIND_LABEL[currentItem.kind]}</Badge>
-                  <span>{currentItem.text}</span>
+                  <span lang={currentItem.kind === "word" ? lang : undefined}>
+                    {text(currentItem.text)}
+                  </span>
                 </Stack>
               </Box>
             </>
@@ -109,7 +113,7 @@ export function MadeForYouPanel({
                   >
                     <Stack direction="row" gap="sm" align="center">
                       <Badge variant="surface">{KIND_LABEL[item.kind]}</Badge>
-                      <span>{item.text}</span>
+                      <span lang={item.kind === "word" ? lang : undefined}>{text(item.text)}</span>
                     </Stack>
                   </Box>
                 ))}

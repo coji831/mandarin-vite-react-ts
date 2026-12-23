@@ -27,7 +27,8 @@ const RECOMMENDATIONS_URL = "http://localhost:3001/api/v1/readers/recommendation
 const READERS_PASSAGES_URL = "http://localhost:3001/api/v1/readers/passages";
 
 // Mock usePhaseGate
-vi.mock("shared/hooks", () => ({
+vi.mock("shared/hooks", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("shared/hooks")>()),
   usePhaseGate: vi.fn(),
 }));
 

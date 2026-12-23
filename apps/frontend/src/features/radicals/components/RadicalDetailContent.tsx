@@ -29,6 +29,7 @@ import { Box, Skeleton } from "@coji831/spine-react";
 import { Button } from "shared/components";
 import { radicalsService } from "../services/radicalsService";
 import "./RadicalDetailContent.css";
+import { useHanzi } from "shared/hooks";
 
 export interface ExampleCharacter {
   glyph: string;
@@ -77,12 +78,15 @@ export function RadicalDetailContent({
 
   const hasNameDiffers = radical.name_chinese && radical.name_chinese !== radical.glyph;
   const hasVariants = radical.alternate_glyphs.length > 0;
+  const { text, radical: shownRadical, lang } = useHanzi();
 
   return (
     <div className="radical-detail-card flex flex-col gap-md">
       {/* ── Hero: glyph | info side-by-side ── */}
       <div className="rdc__hero flex gap-lg items-center">
-        <span className="rdc__glyph text-primary lh-1 shrink-0 text-center">{radical.glyph}</span>
+        <span lang={lang} className="rdc__glyph text-primary lh-1 shrink-0 text-center">
+          {shownRadical(radical.glyph)}
+        </span>
         <div className="rdc__info flex-1 flex flex-col gap-xs">
           <span className="rdc__pinyin font-lg text-primary-light font-italic">
             {radical.name_pinyin}
@@ -101,7 +105,7 @@ export function RadicalDetailContent({
             )}
             {radical.metadata?.is_also_character && (
               <span className="font-xs inline-flex items-center gap-xs bg-surface-light-5 border-surface-light-10 border-1 radius-sm">
-                Also a character: {radical.glyph} ({radical.meaning})
+                Also a character: {shownRadical(radical.glyph)} ({radical.meaning})
               </span>
             )}
           </div>
@@ -120,7 +124,7 @@ export function RadicalDetailContent({
             {hasNameDiffers && (
               <>
                 <span className="rdc__meta-sep op-40">·</span>
-                <span>Chinese name: {radical.name_chinese}</span>
+                <span>Chinese name: {text(radical.name_chinese ?? "")}</span>
               </>
             )}
           </div>
@@ -137,7 +141,7 @@ export function RadicalDetailContent({
             className="rdc__etymology flex flex-col gap-xs"
           >
             <span className="font-xs text-muted text-uppercase tracking-wide">Etymology</span>
-            <p className="font-sm text-secondary">{radical.metadata.etymology}</p>
+            <p className="font-sm text-secondary">{text(radical.metadata.etymology)}</p>
           </Box>
         )}
 
@@ -187,7 +191,7 @@ export function RadicalDetailContent({
           <Box variant="divider" className="w-full" />
           <div className="flex flex-col gap-xs p-sm">
             <span className="font-xs text-muted text-uppercase tracking-wide">Notes</span>
-            <p className="font-sm text-secondary">{radical.metadata.notes}</p>
+            <p className="font-sm text-secondary">{text(radical.metadata.notes)}</p>
           </div>
         </>
       )}

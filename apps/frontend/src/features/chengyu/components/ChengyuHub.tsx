@@ -13,7 +13,7 @@
 import { Badge, Box, Skeleton } from "@coji831/spine-react";
 import { Button, ErrorScreen, Icon } from "shared/components";
 import { openHub } from "shared/hub-entry";
-import { useAudioItemPlayback } from "shared/hooks";
+import { useAudioItemPlayback, useHanzi } from "shared/hooks";
 import { useChengyuDetail } from "../hooks";
 import { segmentToEntityRef } from "../utils";
 import type { ChengyuExample, ChengyuSegment } from "../types";
@@ -35,18 +35,19 @@ function ExampleBlock({
   onPlay: () => void;
   onSegmentClick: (segment: ChengyuSegment) => void;
 }) {
+  const { text, lang } = useHanzi();
   return (
     <div className="chengyu-hub__example flex-col gap-xs p-sm radius-md border-1 border-surface bg-surface-dark">
       <div className="chengyu-hub__example-head flex-between gap-sm">
-        <p className="chengyu-hub__example-chinese font-lg text-primary fw-600 m-0">
-          {example.chinese}
+        <p lang={lang} className="chengyu-hub__example-chinese font-lg text-primary fw-600 m-0">
+          {text(example.chinese)}
         </p>
         <Button
           variant="circle"
           size="sm"
           className="chengyu-hub__play-btn shrink-0"
           disabled={audioLoading}
-          aria-label={`Play example audio: ${example.chinese}`}
+          aria-label={`Play example audio: ${text(example.chinese)}`}
           onClick={onPlay}
         >
           {audioLoading ? "…" : <Icon name="audio" size={16} aria-hidden />}
@@ -65,25 +66,27 @@ function ExampleBlock({
         >
           {example.segments.map((segment, idx) => {
             const ref = segmentToEntityRef(segment);
-            const title = `${segment.text} — ${segment.pinyin} — ${segment.gloss}`;
+            const title = `${text(segment.text)} — ${segment.pinyin} — ${segment.gloss}`;
             return ref ? (
               <button
                 key={`${idx}-${segment.text}`}
                 type="button"
+                lang={lang}
                 className="chengyu-hub__segment-token btn-base font-sm"
                 title={title}
                 aria-label={title}
                 onClick={() => onSegmentClick(segment)}
               >
-                {segment.text}
+                {text(segment.text)}
               </button>
             ) : (
               <span
                 key={`${idx}-${segment.text}`}
+                lang={lang}
                 className="chengyu-hub__segment-text font-sm"
                 title={title}
               >
-                {segment.text}
+                {text(segment.text)}
               </span>
             );
           })}
@@ -96,6 +99,7 @@ function ExampleBlock({
 export function ChengyuHub({ entityId }: ChengyuHubProps) {
   const { idiom, isLoading, isError, refetch } = useChengyuDetail(entityId);
   const { play, isLoading: audioLoading } = useAudioItemPlayback();
+  const { text, lang } = useHanzi();
 
   // ─── Error state ───────────────────────────────────────────────────────
   if (isError) {
@@ -157,13 +161,15 @@ export function ChengyuHub({ entityId }: ChengyuHubProps) {
       {/* Header — idiom + pinyin + badges + audio + clickable characters */}
       <div className="chengyu-hub__header flex-col gap-xs">
         <div className="chengyu-hub__title-row flex-between gap-sm">
-          <h2 className="chengyu-hub__title font-xl fw-700 text-primary m-0">{idiom.chengyu}</h2>
+          <h2 lang={lang} className="chengyu-hub__title font-xl fw-700 text-primary m-0">
+            {text(idiom.chengyu)}
+          </h2>
           <Button
             variant="circle"
             size="sm"
             className="chengyu-hub__play-btn shrink-0"
             disabled={audioLoading}
-            aria-label={`Play idiom audio: ${idiom.chengyu}`}
+            aria-label={`Play idiom audio: ${text(idiom.chengyu)}`}
             onClick={() => play(idiom.chengyu, { textIsChinese: true })}
           >
             {audioLoading ? "…" : "🔊"}
@@ -175,17 +181,22 @@ export function ChengyuHub({ entityId }: ChengyuHubProps) {
 
         {/* The idiom's characters are clickable → Character Hub */}
         <div className="chengyu-hub__chars flex gap-xs" aria-label="Idiom characters">
-          {Array.from(idiom.chengyu).map((char, idx) => (
-            <button
-              key={`${idx}-${char}`}
-              type="button"
-              className="chengyu-hub__char"
-              aria-label={`Open character hub: ${char}`}
-              onClick={() => handleCharClick(char)}
-            >
-              {char}
-            </button>
-          ))}
+          {Array.from(idiom.chengyu).map((char, idx) => {
+            // Converted as a whole idiom so word exceptions apply; the hub opens `char`.
+            const shownChar = Array.from(text(idiom.chengyu))[idx];
+            return (
+              <button
+                key={`${idx}-${char}`}
+                type="button"
+                className="chengyu-hub__char"
+                lang={lang}
+                aria-label={`Open character hub: ${shownChar}`}
+                onClick={() => handleCharClick(char)}
+              >
+                {shownChar}
+              </button>
+            );
+          })}
         </div>
 
         <div className="chengyu-hub__badges flex flex-wrap gap-xs">
@@ -199,8 +210,10 @@ export function ChengyuHub({ entityId }: ChengyuHubProps) {
       {/* Narrative story */}
       <div className="chengyu-hub__section flex-col gap-xs">
         <h3 className="chengyu-hub__section-title font-sm fw-600 text-secondary m-0">Story</h3>
-        <p className="chengyu-hub__story font-sm text-secondary lh-normal m-0">{idiom.story}</p>
-        <p className="chengyu-hub__source font-xs text-muted m-0">{idiom.storySource}</p>
+        <p className="chengyu-hub__story font-sm text-secondary lh-normal m-0">
+          {text(idiom.story)}
+        </p>
+        <p className="chengyu-hub__source font-xs text-muted m-0">{text(idiom.storySource)}</p>
       </div>
 
       {/* Literal meaning */}
@@ -209,7 +222,7 @@ export function ChengyuHub({ entityId }: ChengyuHubProps) {
           Literal meaning
         </h3>
         <p className="chengyu-hub__literal font-sm text-secondary lh-normal m-0">
-          {idiom.literalMeaning}
+          {text(idiom.literalMeaning)}
         </p>
       </div>
 
@@ -219,7 +232,7 @@ export function ChengyuHub({ entityId }: ChengyuHubProps) {
           Figurative meaning
         </h3>
         <p className="chengyu-hub__figurative font-sm text-primary lh-normal m-0">
-          {idiom.figurativeMeaning}
+          {text(idiom.figurativeMeaning)}
         </p>
       </div>
 
@@ -251,7 +264,7 @@ export function ChengyuHub({ entityId }: ChengyuHubProps) {
                 key={related.id}
                 type="button"
                 className="chengyu-hub__related-link btn-base font-sm text-accent"
-                aria-label={`Open related idiom: ${related.chengyu} (${related.relationType})`}
+                aria-label={`Open related idiom: ${text(related.chengyu)} (${related.relationType})`}
                 onClick={() =>
                   openHub({
                     entityType: "chengyu",
@@ -260,7 +273,7 @@ export function ChengyuHub({ entityId }: ChengyuHubProps) {
                   })
                 }
               >
-                {related.chengyu}
+                {text(related.chengyu)}
                 <span className="chengyu-hub__relation-type font-xs text-muted">
                   {related.relationType}
                 </span>

@@ -15,7 +15,7 @@
 import { Badge, Box, Skeleton } from "@coji831/spine-react";
 import { Button, ErrorScreen, Icon } from "shared/components";
 import { openHub } from "shared/hub-entry";
-import { useAudioItemPlayback } from "shared/hooks";
+import { useAudioItemPlayback, useHanzi } from "shared/hooks";
 import { useGrammarDetail } from "../hooks";
 import { segmentToEntityRef } from "../utils";
 import type { GrammarExample, GrammarSegment } from "../types";
@@ -37,18 +37,19 @@ function ExampleBlock({
   onPlay: () => void;
   onSegmentClick: (segment: GrammarSegment) => void;
 }) {
+  const { text, lang } = useHanzi();
   return (
     <div className="grammar-hub__example flex-col gap-xs p-sm radius-md border-1 border-surface bg-surface-dark">
       <div className="grammar-hub__example-head flex-between gap-sm">
-        <p className="grammar-hub__example-chinese font-lg text-primary fw-600 m-0">
-          {example.chinese}
+        <p lang={lang} className="grammar-hub__example-chinese font-lg text-primary fw-600 m-0">
+          {text(example.chinese)}
         </p>
         <Button
           variant="circle"
           size="sm"
           className="grammar-hub__play-btn shrink-0"
           disabled={audioLoading}
-          aria-label={`Play example audio: ${example.chinese}`}
+          aria-label={`Play example audio: ${text(example.chinese)}`}
           onClick={onPlay}
         >
           {audioLoading ? "…" : <Icon name="audio" size={16} aria-hidden />}
@@ -67,25 +68,27 @@ function ExampleBlock({
         >
           {example.segments.map((segment, idx) => {
             const ref = segmentToEntityRef(segment);
-            const title = `${segment.text} — ${segment.pinyin} — ${segment.gloss}`;
+            const title = `${text(segment.text)} — ${segment.pinyin} — ${segment.gloss}`;
             return ref ? (
               <button
                 key={`${idx}-${segment.text}`}
                 type="button"
+                lang={lang}
                 className="grammar-hub__segment-token btn-base font-sm"
                 title={title}
                 aria-label={title}
                 onClick={() => onSegmentClick(segment)}
               >
-                {segment.text}
+                {text(segment.text)}
               </button>
             ) : (
               <span
                 key={`${idx}-${segment.text}`}
+                lang={lang}
                 className="grammar-hub__segment-text font-sm"
                 title={title}
               >
-                {segment.text}
+                {text(segment.text)}
               </span>
             );
           })}
@@ -98,6 +101,7 @@ function ExampleBlock({
 export function GrammarHub({ entityId }: GrammarHubProps) {
   const { pattern, isLoading, isError, refetch } = useGrammarDetail(entityId);
   const { play, isLoading: audioLoading } = useAudioItemPlayback();
+  const { text } = useHanzi();
 
   // ─── Error state ───────────────────────────────────────────────────────
   if (isError) {
@@ -154,7 +158,7 @@ export function GrammarHub({ entityId }: GrammarHubProps) {
     <Box variant="card" padding="md" className="grammar-hub w-full flex-col gap-md animate-fade-in">
       {/* Header — name + badges */}
       <div className="grammar-hub__header flex-col gap-xs">
-        <h2 className="grammar-hub__title font-lg fw-700 text-primary m-0">{pattern.name}</h2>
+        <h2 className="grammar-hub__title font-lg fw-700 text-primary m-0">{text(pattern.name)}</h2>
         <div className="grammar-hub__badges flex flex-wrap gap-xs">
           {pattern.hskLevel !== null && pattern.hskLevel !== undefined && (
             <Badge variant="primary">HSK {pattern.hskLevel}</Badge>
@@ -168,7 +172,7 @@ export function GrammarHub({ entityId }: GrammarHubProps) {
       {/* Structure */}
       <div className="grammar-hub__section flex-col gap-xs">
         <h3 className="grammar-hub__section-title font-sm fw-600 text-secondary m-0">Structure</h3>
-        <p className="grammar-hub__structure font-md text-primary m-0">{pattern.structure}</p>
+        <p className="grammar-hub__structure font-md text-primary m-0">{text(pattern.structure)}</p>
       </div>
 
       {/* Explanation */}
@@ -177,7 +181,7 @@ export function GrammarHub({ entityId }: GrammarHubProps) {
           Explanation
         </h3>
         <p className="grammar-hub__explanation font-sm text-secondary lh-normal m-0">
-          {pattern.explanation}
+          {text(pattern.explanation)}
         </p>
       </div>
 
@@ -211,7 +215,7 @@ export function GrammarHub({ entityId }: GrammarHubProps) {
                   openHub({ entityType: "grammar", entityId: related.id, label: related.name })
                 }
               >
-                {related.name}
+                {text(related.name)}
               </button>
             ))}
           </div>

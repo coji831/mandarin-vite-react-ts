@@ -16,6 +16,7 @@ import type { ToneDefinition } from "../../types";
 import { Box, Spinner } from "@coji831/spine-react";
 import { Button, Icon } from "shared/components";
 import "./ToneContourCard.css";
+import { useHanzi } from "shared/hooks";
 
 export interface ToneContourCardProps {
   tone: ToneDefinition;
@@ -58,6 +59,7 @@ const TONE_SHORT_NAMES: Record<number, string> = {
 
 export function ToneContourCard({ tone, onPlay, isLoading = false }: ToneContourCardProps) {
   const contourPath = buildContourPath(tone.contour);
+  const { text, lang } = useHanzi();
   const toneColor = TONE_COLORS[tone.number] ?? tone.color;
   const shortName = TONE_SHORT_NAMES[tone.number] ?? tone.name;
 
@@ -83,8 +85,8 @@ export function ToneContourCard({ tone, onPlay, isLoading = false }: ToneContour
         <span className="tone-contour-description font-xs text-muted whitespace-nowrap">
           ({tone.description.toLowerCase()})
         </span>
-        <span className="tone-contour-chinese font-sm fw-500 text-primary">
-          {tone.chineseExample}
+        <span lang={lang} className="tone-contour-chinese font-sm fw-500 text-primary">
+          {text(tone.chineseExample)}
         </span>
       </div>
 

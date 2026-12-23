@@ -11,8 +11,10 @@
 
 import { Badge, Skeleton } from "@coji831/spine-react";
 import { useCharacterDetail } from "../../hooks";
+import { useTraditionalForm } from "../../hooks/useTraditionalForm";
 import { getToneClass, extractTone } from "../../utils/toneUtils";
 import "./HubIdentityCard.css";
+import { useHanzi } from "shared/hooks";
 
 export type HubIdentityCardProps = {
   character: string;
@@ -21,7 +23,6 @@ export type HubIdentityCardProps = {
   meaning?: string;
   hskLevel?: number;
   strokeCount?: number;
-  traditional?: string;
   frequencyRank?: number;
   etymology?: string;
   loading?: boolean;
@@ -33,20 +34,19 @@ export function HubIdentityCard({
   meaning: propMeaning,
   hskLevel: propHskLevel,
   strokeCount: propStrokeCount,
-  traditional: propTraditional,
   frequencyRank: propFreqRank,
   etymology: propEtymology,
   loading: propLoading,
 }: HubIdentityCardProps) {
   const { data, loading: hookLoading } = useCharacterDetail(character);
+  const { text, lang } = useHanzi();
+  const traditionalForm = useTraditionalForm(character);
 
   // Use props if provided (Storybook), otherwise self-fetched data
   const loading = propLoading ?? hookLoading;
   const meaning = propMeaning ?? data?.definition ?? data?.readings?.[0]?.core_meaning;
   const hskLevel = propHskLevel ?? data?.hskLevel;
   const strokeCount = propStrokeCount ?? data?.strokeCount;
-  const traditional =
-    propTraditional ?? (data?.traditional !== character ? data?.traditional : undefined);
   const frequencyRank = propFreqRank ?? data?.frequencyRank;
   const etymology = propEtymology ?? data?.etymology;
 
@@ -90,7 +90,10 @@ export function HubIdentityCard({
   const badges: string[] = [];
   if (hskLevel) badges.push(`HSK ${hskLevel}`);
   if (strokeCount) badges.push(`${strokeCount} strokes`);
-  if (traditional) badges.push(`传统: ${traditional}`);
+  // Badge and glyph read the same script map (not the sparse `Character.traditional` column).
+  if (traditionalForm !== character) {
+    badges.push(lang ? `简体: ${character}` : `传统: ${traditionalForm}`);
+  }
   if (frequencyRank) badges.push(`#${frequencyRank}`);
 
   return (
@@ -98,8 +101,11 @@ export function HubIdentityCard({
       {/* Top row: glyph + pinyin/meaning (left) | badges (right) */}
       <div className="flex items-center justify-between gap-sm">
         <div className="hub-identity__header flex items-center gap-md">
-          <span className="hub-identity__glyph font-4xl fw-600 lh-tight text-primary shrink-0">
-            {character}
+          <span
+            lang={lang}
+            className="hub-identity__glyph font-4xl fw-600 lh-tight text-primary shrink-0"
+          >
+            {text(character)}
           </span>
           <div className="flex-col gap-xs">
             {pinyin && (
@@ -112,8 +118,8 @@ export function HubIdentityCard({
         </div>
         {badges.length > 0 && (
           <div className="hub-identity__badges flex gap-xs flex-wrap">
-            {badges.map((badge) => (
-              <Badge key={badge} variant="surface">
+            {badges.map((badge, index) => (
+              <Badge key={index} variant="surface">
                 {badge}
               </Badge>
             ))}
@@ -123,7 +129,7 @@ export function HubIdentityCard({
 
       {/* Etymology */}
       {etymology && (
-        <p className="hub-identity__etymology text-tertiary font-xs m-0">{etymology}</p>
+        <p className="hub-identity__etymology text-tertiary font-xs m-0">{text(etymology)}</p>
       )}
     </div>
   );

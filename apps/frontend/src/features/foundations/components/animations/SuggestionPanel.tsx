@@ -14,6 +14,7 @@ import { loadStrokeData, getCachedStrokeData } from "features/foundations";
 import { Box } from "@coji831/spine-react";
 import { Button } from "shared/components";
 import "./SuggestedCharacters.css";
+import { useHanzi } from "shared/hooks";
 
 export interface SuggestionPanelProps {
   onSelect: (character: string) => void;
@@ -28,6 +29,7 @@ export function SuggestionPanel({
 }: SuggestionPanelProps) {
   const [strokeData, setStrokeData] = useState<StrokeData | null>(getCachedStrokeData());
   const fetchAttempted = useRef(false);
+  const { text, lang } = useHanzi();
 
   useEffect(() => {
     if (strokeData) return;
@@ -56,9 +58,9 @@ export function SuggestionPanel({
             size="sm"
             className={`stroke-anim-suggested-btn font-sm ${currentCharacter === char ? "stroke-anim-suggested-btn--active bg-primary-bg fw-600" : ""}`}
             onClick={() => onSelect(char)}
-            aria-label={`Show stroke animation for ${char}`}
+            aria-label={`Show stroke animation for ${text(char)}`}
           >
-            {char}
+            {lang ? <span lang={lang}>{text(char)}</span> : text(char)}
           </Button>
         ))}
       </div>
@@ -80,9 +82,9 @@ export function SuggestionPanel({
               size="sm"
               className={`stroke-anim-suggested-btn font-sm ${currentCharacter === char ? "stroke-anim-suggested-btn--active bg-primary-bg fw-600" : ""}`}
               onClick={() => onSelect(char)}
-              aria-label={`Show stroke animation for ${char}`}
+              aria-label={`Show stroke animation for ${text(char)}`}
             >
-              {char}
+              {lang ? <span lang={lang}>{text(char)}</span> : text(char)}
             </Button>
           ))}
         </div>

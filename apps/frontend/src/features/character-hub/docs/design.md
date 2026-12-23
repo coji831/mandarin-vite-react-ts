@@ -22,6 +22,11 @@ cardinal grid stacks (`.hub-sheet .hub-cardinal__middle`) and the NORTH identity
 non-clipping (`.hub-sheet .hub-cardinal__identity` → `block-size: auto; overflow-y: visible`), so the
 sheet body stays the ONE scroll region instead of nesting a second scrollbar inside it.
 
+The NORTH glyph follows the script preference. The badge shows the other form (`传统:` in simplified
+mode, `简体:` in traditional mode), is omitted when both are the same, and reads the script map through
+`useTraditionalForm`, so opening the hub loads the map in either mode. The stroke player stays
+simplified.
+
 ## Storybook References
 
 - `?path=/story/features-characterhub-characterhub--loaded`

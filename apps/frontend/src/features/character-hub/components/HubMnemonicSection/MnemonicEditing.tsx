@@ -7,6 +7,7 @@
 import { Textarea } from "@coji831/spine-react";
 import { Button, Icon } from "shared/components";
 import { useMnemonicStore } from "../../stores/mnemonicStore";
+import { useHanzi } from "shared/hooks";
 
 type MnemonicEditingProps = {
   character: string;
@@ -24,9 +25,10 @@ export function MnemonicEditing({
   isSaving = false,
 }: MnemonicEditingProps) {
   const updateEdit = useMnemonicStore((s) => s.updateEdit);
+  const { text } = useHanzi();
 
   return (
-    <div className="hub-mnemonic-section" aria-label={`Editing mnemonic for ${character}`}>
+    <div className="hub-mnemonic-section" aria-label={`Editing mnemonic for ${text(character)}`}>
       <Textarea
         value={story}
         onChange={(newValue) => updateEdit(newValue)}

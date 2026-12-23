@@ -13,7 +13,7 @@ import { Box, Skeleton } from "@coji831/spine-react";
 import { Button, Icon } from "shared/components";
 import { openHub } from "shared/hub-entry";
 import { applyToneMark, resolveHanzi } from "@mandarin/shared-utils";
-import { useAudioItemPlayback, usePinyinCharacterMap } from "shared/hooks";
+import { useAudioItemPlayback, usePinyinCharacterMap, useHanzi } from "shared/hooks";
 import { PinyinCell } from "../pinyin/PinyinCell";
 import { ToneContourCard } from "../tones/ToneContourCard";
 import { TonePairDrills } from "../tones/TonePairDrills";
@@ -53,6 +53,7 @@ function firstCharacters(
 export function BlueprintStepBody({ stepId }: BlueprintStepBodyProps) {
   const { pool, radicals, isLoading, hasError, retry } = useBlueprintContent();
   const { charMap } = usePinyinCharacterMap();
+  const { text, radical: shownRadical, lang } = useHanzi();
   const { play } = useAudioItemPlayback();
   const [playing, setPlaying] = useState<string | null>(null);
 
@@ -166,7 +167,9 @@ export function BlueprintStepBody({ stepId }: BlueprintStepBodyProps) {
                 })
               }
             >
-              <span className="font-3xl lh-1 text-primary">{radical.glyph}</span>
+              <span lang={lang} className="font-3xl lh-1 text-primary">
+                {shownRadical(radical.glyph)}
+              </span>
               <span className="font-sm fw-600 text-secondary">{radical.meaning}</span>
               <span className="font-xs text-tertiary">
                 {radical.name_pinyin} · {radical.stroke_count} strokes
@@ -186,9 +189,11 @@ export function BlueprintStepBody({ stepId }: BlueprintStepBodyProps) {
               variant="control"
               className="blueprint-step__character flex-col justify-center gap-xs"
               onClick={() => playSyllable(character.pinyin)}
-              aria-label={`Hear ${character.glyph}`}
+              aria-label={`Hear ${text(character.glyph)}`}
             >
-              <span className="font-3xl lh-1 text-primary">{character.glyph}</span>
+              <span lang={lang} className="font-3xl lh-1 text-primary">
+                {text(character.glyph)}
+              </span>
               <span className="font-xs text-tertiary">
                 {applyToneMark(character.pinyin.replace(/[1-5]$/, ""), character.tone)}
               </span>

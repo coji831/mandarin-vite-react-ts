@@ -11,6 +11,7 @@
 import { Skeleton } from "@coji831/spine-react";
 import { Button } from "shared/components";
 import { useCharacterDetail } from "../../hooks";
+import { useHanzi } from "shared/hooks";
 
 export type HubCommonWordsProps = {
   commonWords?: string[];
@@ -24,6 +25,7 @@ export function HubCommonWords({
   glyph,
 }: HubCommonWordsProps) {
   const { data } = useCharacterDetail(glyph ?? "");
+  const { text, lang } = useHanzi();
 
   // Use prop data if provided (Storybook), otherwise self-fetched data
   const commonWords = propWords ?? data?.commonWords ?? null;
@@ -52,10 +54,10 @@ export function HubCommonWords({
             variant="tag"
             size="sm"
             className="hub-word-chip font-sm"
-            title={`View details for ${word}`}
-            aria-label={`View word: ${word}`}
+            title={`View details for ${text(word)}`}
+            aria-label={`View word: ${text(word)}`}
           >
-            {word}
+            {lang ? <span lang={lang}>{text(word)}</span> : text(word)}
           </Button>
         ))}
       </div>

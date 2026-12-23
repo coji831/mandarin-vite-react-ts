@@ -20,6 +20,7 @@
 import { Button, Icon } from "shared/components";
 import type { IconName } from "shared/components";
 import type { ContentItem, ContentType } from "./types";
+import { useHanzi } from "shared/hooks";
 
 export { ContentCard };
 
@@ -48,6 +49,11 @@ function ContentCard({
 }) {
   const { contentType, title, subtitle, translation, hskLevel, isLocked } = item;
   const typeIcon = TYPE_ICONS[contentType];
+  const { text, radical, lang } = useHanzi();
+  const isComponent = contentType === "radical" || contentType === "phonetic";
+  const shownTitle = (isComponent ? radical : text)(title);
+  // Grammar and foundations titles mix in English, so they keep the page language.
+  const titleLang = contentType === "grammar" || contentType === "foundations" ? undefined : lang;
   const handleClick = () => {
     if (!isLocked && onClick) {
       onClick(item);
@@ -72,7 +78,7 @@ function ContentCard({
     <Button
       variant="control"
       className={`content-card flex-col ${isLocked ? "content-card--locked op-60" : "content-card--unlocked"}`}
-      aria-label={`${title}${subtitle ? ` - ${subtitle}` : ""}${isLocked ? " (locked)" : ""}${isActive ? " (open)" : ""}`}
+      aria-label={`${shownTitle}${subtitle ? ` - ${subtitle}` : ""}${isLocked ? " (locked)" : ""}${isActive ? " (open)" : ""}`}
       aria-current={isActive ? "true" : undefined}
       disabled={isLocked}
       onClick={handleClick}
@@ -91,7 +97,9 @@ function ContentCard({
           <span className="content-card__type-badge lh-1" aria-hidden="true">
             <Icon name={typeIcon} size={16} />
           </span>
-          <span className="content-card__title font-lg">{title}</span>
+          <span lang={titleLang} className="content-card__title font-lg">
+            {shownTitle}
+          </span>
           {/* Second, non-colour cue for the open item: a check glyph. */}
           {isActive && (
             <span className="text-success fw-700" aria-hidden="true">
@@ -103,7 +111,7 @@ function ContentCard({
           <p className="content-card__subtitle-row">
             {subtitle}
             {subtitle && translation && <span className="content-card__separator"> · </span>}
-            {translation}
+            {translation && text(translation)}
           </p>
         )}
         <div className="content-card__meta-row flex-center gap-xs">

@@ -8,6 +8,7 @@ import { Box } from "@coji831/spine-react";
 import { Button } from "shared/components";
 import type { RadicalData } from "../types";
 import "./RadicalChipPicker.css";
+import { useHanzi } from "shared/hooks";
 
 interface RadicalChipPickerProps {
   filteredChips: RadicalData[];
@@ -20,6 +21,8 @@ export function RadicalChipPicker({
   activeRadicalId,
   onChipClick,
 }: RadicalChipPickerProps) {
+  const { radical: shownRadical, lang } = useHanzi();
+
   return (
     <Box
       variant="divider"
@@ -38,7 +41,9 @@ export function RadicalChipPicker({
             onClick={() => onChipClick(radical.id)}
             aria-label={`Select ${radical.meaning} radical`}
           >
-            <span className="font-md">{radical.glyph}</span>
+            <span lang={lang} className="font-md">
+              {shownRadical(radical.glyph)}
+            </span>
             <span className="font-xs">{radical.meaning}</span>
           </Button>
         );

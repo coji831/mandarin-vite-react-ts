@@ -20,7 +20,8 @@ vi.mock("../services/radicalProgressService", () => ({
   },
 }));
 
-vi.mock("shared/hooks", () => ({
+vi.mock("shared/hooks", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("shared/hooks")>()),
   usePhaseGate: (...args: unknown[]) => mockUsePhaseGate(...args),
 }));
 
