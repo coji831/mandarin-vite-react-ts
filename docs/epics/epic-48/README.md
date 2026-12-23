@@ -1,7 +1,7 @@
 ---
 purpose: "Epic 48 pack: Release Readiness - minimal RBAC, server-evaluated flags, E2E, gated rollout and rollback, VER-01..04. Planned; the epic-ready gate is READY since epics 45 and 47 closed as completed (2026-12-22)."
 status: planned
-last-verified: 2026-12-22
+last-verified: 2026-12-23
 type: planning
 ---
 
@@ -63,8 +63,8 @@ The types, routes and events this epic owns. Items marked planned are not in the
 | 48-6  | Pivot adapter and KPI gate runner (needs 47-12, 47-G2)   | in-progress | -      |
 | 48-7  | End-to-end suite (AC1, AC2, 48-4 AC3)                    | completed   | -      |
 | 48-8  | Rollout and rollback rehearsal (staging is owner-run)    | planned     | -      |
-| 48-9  | VER-02: 16 simulated weeks                               | planned     | -      |
-| 48-10 | VER-03: route RBAC, rate limit, audio cache latency      | planned     | -      |
+| 48-9  | VER-02: 16 simulated weeks                               | completed   | -      |
+| 48-10 | VER-03: route RBAC, rate limit, audio cache latency      | completed   | -      |
 | 48-11 | Goal-router design-gate browser capture                  | planned     | -      |
 | 48-12 | VER-01: UAT with tutor sign-off (owner-run)              | planned     | -      |
 
@@ -138,6 +138,11 @@ Not run. This is a plan pack; the table is filled by `epic-close` at close.
 - **Other recommended defaults taken (owner to confirm):** VER-01 is an owner-run UAT with tutor sign-off as the precondition for the 10% step; item E of epic 47 (repo-wide `states[]` and 401 wording) is flagged only, not changed in 48; no branch-history rewrite; the scheduled production fitting run is owner ops and outside this plan.
 - **Premise corrections applied to the binding text in the plan commit** (acknowledged above): the runbook anchor moves from `deployment.md` `:425` to `:482` (heading `## Rollback`); the retirement note moves from `:446` to `:503`; the goal-router design doc exists at `apps/frontend/src/features/goal-router/docs/design.md`, so the "absent" premise becomes "design-gate browser capture only"; the goal-router route is `apps/frontend/src/router/LearnRoutes.tsx:64` (the binding said `:54`).
 - **Owner-only decisions, recommended default recorded, owner to confirm:** the tutor and beta learners for VER-01 (owner names them; if none by the business requirement, the 10% precondition holds); the numeric stop floor (hard stop on any failed CR or PS row; hold at 50% if week-1 retention is below baseline); cohort percentage plus a named QA allow-list; one seed-provisioned admin, no self-registration; keep the PII split (48-3 fails on any raw PII).
+
+- **Story 48-9 (VER-02) built, 2026-12-23 (architect decisions, binding).** 20 seeded learners over 16 simulated weeks (1,600 transitions, fixed seed 48009). The carryover calculator is checked against an independent oracle: 320 learner-week checkpoints, 0 mismatches. The audit runs at the code default carryover weight 1.0; the stored weight and the weighted path are not audited (narrowed). The database is used only for one pivot read (`PivotLearnerStateReader`, 20 of 20 fixture learners, 45 mastered spoken words read vs 45 by the oracle). Results and the mutation check: [`story-48-9-ver02-carryover-audit.md`](story-48-9-ver02-carryover-audit.md). The VER-02 binding text says "lag-threshold" without a definition; the record reads it as the CR-05 pivot threshold (`PIVOT_MASTERED_SPOKEN_MIN` 300), which no simulated learner reaches (maximum 4 mastered words), so that path is checked at the boundary only. **Proposed for the architect to ratify.**
+- **Ratified 2026-12-23 (architect):** 48-9 lag-threshold reading (Epic 40 pivot trigger, boundary-checked); 48-10 latency recorded, not gated. AC6 and AC7 stay unticked until epic-close.
+- **Story 48-10 (VER-03) built, 2026-12-23 (architect decisions, binding).** RBAC is the 48-2 route matrix (route-level, 18 of 18 passing, no screen). The rate limit is proved in process on the real Nest shell: 30 of 30 under budget accepted, request 31 refused with 429 on `POST /api/v1/client-errors`. The audio path is timed in process with GCS, TTS and cache stubbed: 1,000 cache-hit calls, p95 recorded as 0.0067 ms. **Narrowed (recorded, not weakened):** no GCS network latency, no CDN (out of v1), no distributed rate-limit counter, no load run. `apps/backend/scripts/loadTest.yml` stays inert; `artillery` is not added and is a post-v1 enhancement. The architect set no audio millisecond ceiling, so the p95 is recorded, not gated; **proposed for the architect to ratify or to set a ceiling.** Results: [`story-48-10-ver03-rbac-rate-latency.md`](story-48-10-ver03-rbac-rate-latency.md).
+- **Epic 48 integration totals, 2026-12-23 (after 48-9 and 48-10).** `RUN_DB_WRITE_TESTS=1 npm run test:integration` in apps/backend: `Test Files 62 passed (62)`, `Tests 536 passed (536)`, 0 skipped. The epic-level ACs AC6 and AC7 stay unticked until `epic-close` reads the records above.
 
 ## Design note (UI epics only)
 
