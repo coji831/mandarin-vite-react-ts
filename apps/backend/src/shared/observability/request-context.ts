@@ -10,9 +10,12 @@
  */
 
 import { AsyncLocalStorage } from "node:async_hooks";
+import { randomUUID } from "node:crypto";
 
 export interface RequestContext {
   requestId: string;
+  /** Generated here for every request. `requestId` can come from the caller; this never does. */
+  chargeKey: string;
 }
 
 export const requestContext = new AsyncLocalStorage<RequestContext>();
@@ -22,7 +25,12 @@ export function currentRequestId(): string | undefined {
   return requestContext.getStore()?.requestId;
 }
 
+/** The charge-once key of the active request, or `undefined` outside a request. */
+export function currentChargeKey(): string | undefined {
+  return requestContext.getStore()?.chargeKey;
+}
+
 /** Run `fn` with `requestId` bound as the active request context. */
 export function runWithRequestId<T>(requestId: string, fn: () => T): T {
-  return requestContext.run({ requestId }, fn);
+  return requestContext.run({ requestId, chargeKey: randomUUID() }, fn);
 }
