@@ -1,0 +1,13 @@
+# Never send secrets, local state or build output into the image.
+**/.env*
+**/node_modules
+**/dist
+**/coverage
+**/storybook-static
+**/test-results
+**/playwright-report
+**/*.log
+.git
+.railway
+.solar
+.claude
