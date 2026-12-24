@@ -38,11 +38,14 @@ variable "billing_account" {
 }
 
 variable "monthly_budget" {
-  type = number
+  description = "Alert amount in VND, the billing account's currency"
+  type        = number
+  default     = 50000
 }
 
 variable "neon_org_id" {
-  type = string
+  type    = string
+  default = "org-empty-wildflower-68701288"
 }
 
 module "environment" {

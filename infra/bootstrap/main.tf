@@ -51,3 +51,11 @@ resource "google_storage_bucket" "state" {
 
   depends_on = [google_project_service.storage]
 }
+
+# The environments call Google on behalf of their own project, which needs this on first.
+resource "google_project_service" "serviceusage" {
+  for_each           = local.environments
+  project            = google_project.env[each.key].project_id
+  service            = "serviceusage.googleapis.com"
+  disable_on_destroy = false
+}

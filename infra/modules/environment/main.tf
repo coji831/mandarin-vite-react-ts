@@ -72,6 +72,8 @@ resource "google_storage_bucket_iam_member" "app_objects" {
 
 data "google_project" "this" {
   project_id = var.project_id
+  # A new project cannot be read until the Resource Manager API is on.
+  depends_on = [google_project_service.api]
 }
 
 # An alert only. The Gemini spend cap is set by hand (see infra/README.md).
