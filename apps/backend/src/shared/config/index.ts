@@ -388,30 +388,61 @@ export const cacheConfig = {
 
 // ── Startup validation ─────────────────────────────────────────────────────
 
-type Check = [value: unknown, label: string];
+/** A service-account key is usable only with both fields. */
+function hasServiceAccount(credentials: Record<string, unknown> | null): boolean {
+  return Boolean(credentials?.client_email && credentials?.private_key);
+}
+
+/** Every problem found in the configuration, so one start-up reports all of them. */
+function configProblems(): string[] {
+  const problems: string[] = [];
+  const required: [ok: boolean, label: string][] = [
+    [Boolean(config.databaseUrl), "DATABASE_URL (Neon Postgres)"],
+    [Boolean(config.jwtSecret), "JWT_SECRET"],
+    [Boolean(config.jwtRefreshSecret), "JWT_REFRESH_SECRET"],
+    [Boolean(config.gcsBucket), "GCS_BUCKET_NAME"],
+    [hasServiceAccount(config.gcsCredentials), "GCS_CREDENTIALS_RAW (SA: gcs-storage-service)"],
+    [
+      hasServiceAccount(config.googleTtsCredentials),
+      "GOOGLE_TTS_CREDENTIALS_RAW (SA: tts-service)",
+    ],
+    [
+      hasServiceAccount(config.geminiCredentials),
+      "GEMINI_API_CREDENTIALS_RAW (SA: gemini-service)",
+    ],
+  ];
+  // In production the localhost default would silently break the allowed origin.
+  if (config.nodeEnvironment === "production") {
+    required.push([Boolean(process.env.FRONTEND_URL), "FRONTEND_URL"]);
+  }
+  for (const [ok, label] of required) {
+    if (!ok) problems.push(`${label} is required but not set or incomplete`);
+  }
+
+  if (config.databaseUrl && !/^postgres(ql)?:\/\//.test(config.databaseUrl)) {
+    problems.push("DATABASE_URL must start with postgresql://");
+  }
+  if (config.jwtSecret && config.jwtSecret === config.jwtRefreshSecret) {
+    problems.push("JWT_REFRESH_SECRET must differ from JWT_SECRET");
+  }
+  // REDIS_URL is optional, but a value that cannot be parsed is a mistake.
+  if (process.env.REDIS_URL && !URL.canParse(process.env.REDIS_URL)) {
+    problems.push("REDIS_URL is not a valid URL");
+  }
+
+  return problems;
+}
 
 /**
  * Validate required configuration at startup (fail-fast).
- * Throws on the first missing critical value.
+ * Throws once, listing every problem. Values are never included.
  */
 export function validateConfig(): void {
   log.info("Validating configuration…");
 
-  // Critical — app cannot start without these
-  const critical: Check[] = [
-    [config.databaseUrl, "DATABASE_URL (Neon Postgres)"],
-    [config.jwtSecret, "JWT_SECRET"],
-    [config.jwtRefreshSecret, "JWT_REFRESH_SECRET"],
-    [config.gcsBucket, "GCS_BUCKET_NAME"],
-    [config.gcsCredentials?.client_email, "GCS_CREDENTIALS_RAW (SA: gcs-storage-service)"],
-    [config.googleTtsCredentials?.client_email, "GOOGLE_TTS_CREDENTIALS_RAW (SA: tts-service)"],
-    [config.geminiCredentials?.client_email, "GEMINI_API_CREDENTIALS_RAW (SA: gemini-service)"],
-  ];
-
-  for (const [value, label] of critical) {
-    if (!value) {
-      throw new Error(`[Config] ${label} is required but not set`);
-    }
+  const problems = configProblems();
+  if (problems.length > 0) {
+    throw new Error(`[Config] ${problems.join("; ")}`);
   }
 
   log.info(`GCS:    ${config.gcsBucket} ← ${config.gcsCredentials!.client_email}`);
