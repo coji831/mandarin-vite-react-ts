@@ -450,7 +450,7 @@ Personalized error explanations for incorrect quiz answers via Gemini API, with 
 **CI/CD:**
 
 - Automatic deployments on push to `main`
-- Backend runs Prisma migrations before deploy (`railway.toml` `preDeployCommand`)
+- Backend runs Prisma migrations before deploy (`.railway/railway.ts` `preDeploy`)
 - Frontend builds via Vercel with automatic preview URLs
 
 **See deployment guides:**

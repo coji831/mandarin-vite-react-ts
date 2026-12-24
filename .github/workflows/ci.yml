@@ -178,7 +178,7 @@ jobs:
 
       # @prisma/client@7 has NO postinstall hook — after a clean `npm ci` the
       # generated client is gone and backend typecheck/build/tests fail until
-      # `prisma generate` runs (mirrors apps/backend/railway.toml buildCommand).
+      # `prisma generate` runs (mirrors .railway/railway.ts build).
       # Runs from apps/backend cwd so prisma.config.ts is found. `generate`
       # never connects, so a placeholder DATABASE_URL is safe.
       - name: Generate Prisma client (backend)

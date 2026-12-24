@@ -4,7 +4,7 @@
  *
  * Applies the Express-platform-adapter middleware configuration via
  * `configureNestShellApp` + `mountExpressErrorBridge`. Since 24-15 this is the
- * PRODUCTION entry — `railway.toml`/`Procfile`/`start` run
+ * PRODUCTION entry — `.railway/railway.ts`/`Procfile`/`start` run
  * `node dist/nest/main.js`. Graceful shutdown via `app.enableShutdownHooks()`
  * (DatabaseModule + SharedModule hooks).
  */
