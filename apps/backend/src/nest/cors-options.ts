@@ -11,9 +11,16 @@
 import type { CorsOptions } from "@nestjs/common/interfaces/external/cors-options.interface.js";
 import { config } from "../shared/config/index.js";
 
-/** CORS — explicit origin allowlist (frontendUrl + local dev ports + preview hosts). */
+/**
+ * CORS — exact origins only. Credentials are sent, so no wildcard hosts: anyone can publish a page on
+ * a shared domain such as `*.vercel.app`.
+ */
 const allowedOrigins: string[] = [
   config.frontendUrl, // Production frontend (from FRONTEND_URL env var)
+  "https://pinyin-pal.com",
+  "https://www.pinyin-pal.com",
+  "https://pinyin-pal.online",
+  "https://www.pinyin-pal.online",
   "http://localhost:5173", // Local Vite dev server
   "http://localhost:5174", // Local Vite dev server (fallback port)
   "http://localhost:3000", // Alternative local port
@@ -43,16 +50,6 @@ export const corsOptions: CorsOptions = {
 
     // Check if origin is explicitly whitelisted
     if (allowedOrigins.includes(origin)) {
-      return callback(null, true);
-    }
-
-    // Allow Vercel preview deployments (*.vercel.app)
-    if (origin.endsWith(".vercel.app")) {
-      return callback(null, true);
-    }
-
-    // Allow Railway preview deployments (*.up.railway.app)
-    if (origin.endsWith(".up.railway.app")) {
       return callback(null, true);
     }
 
