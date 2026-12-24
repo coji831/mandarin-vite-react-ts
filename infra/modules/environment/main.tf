@@ -1,6 +1,7 @@
 locals {
   name = "pinyin-pal-${var.environment}"
   apis = toset([
+    "apikeys.googleapis.com",
     "billingbudgets.googleapis.com",
     "cloudresourcemanager.googleapis.com",
     "generativelanguage.googleapis.com",

@@ -7,7 +7,8 @@
  *   Upstash   → REDIS_URL                 (Redis cache, TLS via rediss://)
  *   GCP       → GCS_BUCKET_NAME           (content & audio storage)
  *            → GCS_CREDENTIALS_RAW       (SA: gcs-storage-service — crucial)
- *            → GEMINI_API_CREDENTIALS_RAW (SA: gemini-service)
+ *            → GEMINI_API_KEY (authorization key bound to gemini-service), or else
+ *              GEMINI_API_CREDENTIALS_RAW (SA: gemini-service)
  *            → GOOGLE_TTS_CREDENTIALS_RAW (SA: tts-service)
  *   Railway   → PORT, NODE_ENV
  *   Vercel    → FRONTEND_URL              (CORS allowlist)
@@ -241,6 +242,8 @@ export const config = {
   googleTtsCredentials: jsonEnv("GOOGLE_TTS_CREDENTIALS_RAW"),
   geminiCredentials: jsonEnv("GEMINI_API_CREDENTIALS_RAW"),
   gcsCredentials: jsonEnv("GCS_CREDENTIALS_RAW"),
+  // Gemini authorization key (an API key bound to gemini-service). Preferred over the JSON key.
+  geminiApiKey: process.env.GEMINI_API_KEY?.trim() || undefined,
 
   // ── GCS (content storage — crucial) ────────────────────────────────────
   gcsBucket: process.env.GCS_BUCKET_NAME!,
@@ -407,8 +410,8 @@ function configProblems(): string[] {
       "GOOGLE_TTS_CREDENTIALS_RAW (SA: tts-service)",
     ],
     [
-      hasServiceAccount(config.geminiCredentials),
-      "GEMINI_API_CREDENTIALS_RAW (SA: gemini-service)",
+      Boolean(config.geminiApiKey) || hasServiceAccount(config.geminiCredentials),
+      "GEMINI_API_KEY or GEMINI_API_CREDENTIALS_RAW (SA: gemini-service)",
     ],
   ];
   // In production the localhost default would silently break the allowed origin.
@@ -447,6 +450,8 @@ export function validateConfig(): void {
 
   log.info(`GCS:    ${config.gcsBucket} ← ${config.gcsCredentials!.client_email}`);
   log.info(`TTS:    ${config.googleTtsCredentials!.client_email}`);
-  log.info(`Gemini: ${config.geminiCredentials!.client_email}`);
+  log.info(
+    `Gemini: ${config.geminiApiKey ? "authorization key" : config.geminiCredentials!.client_email}`,
+  );
   log.info("Configuration validated ✓");
 }

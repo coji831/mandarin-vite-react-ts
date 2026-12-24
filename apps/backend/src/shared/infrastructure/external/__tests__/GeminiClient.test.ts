@@ -230,3 +230,32 @@ describe("GeminiClient.healthCheck", () => {
     await expect(new GeminiClient().healthCheck()).resolves.toBe(false);
   });
 });
+
+describe("GeminiClient authentication", () => {
+  afterEach(() => {
+    config.geminiApiKey = undefined;
+  });
+
+  const sentHeaders = () => fetchMock.mock.lastCall![1].headers as Record<string, string>;
+
+  it.each([
+    ["generation", () => new GeminiClient().generateText("hi")],
+    ["the health check", () => new GeminiClient().healthCheck()],
+  ])("sends the authorization key for %s, and no token", async (_name, call) => {
+    config.geminiApiKey = "test-authorization-key";
+    mockFetchJson({ candidates: [{ content: { parts: [{ text: "ok" }] } }] });
+
+    await call();
+
+    expect(sentHeaders()["x-goog-api-key"]).toBe("test-authorization-key");
+    expect(sentHeaders().Authorization).toBeUndefined();
+  });
+
+  it("falls back to the service account token without a key", async () => {
+    mockFetchJson({ candidates: [{ content: { parts: [{ text: "ok" }] } }] });
+
+    await new GeminiClient().generateText("hi");
+
+    expect(sentHeaders().Authorization).toBe("Bearer test-access-token");
+  });
+});

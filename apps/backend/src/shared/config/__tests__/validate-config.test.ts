@@ -51,6 +51,15 @@ describe("validateConfig", () => {
     expect(validate).toThrow(/GEMINI_API_CREDENTIALS_RAW/);
   });
 
+  it("accepts a Gemini authorization key in place of the service account", async () => {
+    const validate = await validateWith({
+      GEMINI_API_CREDENTIALS_RAW: "",
+      GEMINI_API_KEY: "test-authorization-key",
+    });
+
+    expect(validate).not.toThrow();
+  });
+
   it.each([
     ["DATABASE_URL", "mysql://localhost/x", /postgresql/],
     ["JWT_REFRESH_SECRET", "first-secret", /must differ/],
