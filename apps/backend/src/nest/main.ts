@@ -15,6 +15,7 @@ import { createLogger } from "../shared/utils/logger.js";
 import { config, validateConfig } from "../shared/config/index.js";
 import { configureNestShellApp } from "./configure-app.js";
 import { mountExpressErrorBridge } from "./exception.filter.js";
+import { serveWebApp } from "./serve-web.js";
 import { AppModule } from "./app.module.js";
 
 const logger = createLogger("NestShell");
@@ -31,6 +32,10 @@ const app = await NestFactory.create(AppModule, { bufferLogs: false, bodyParser:
 // limiters, /api-docs swagger (see configure-app.ts), then the Express error
 // bridge LAST so pre-router middleware errors (body-parser 413) emit the same
 // {code, message, requestId} envelope.
+// The built web app, when this process serves it (container). Mounted first, so static requests
+// skip the API middleware.
+if (process.env.WEB_DIST_DIR) serveWebApp(app, process.env.WEB_DIST_DIR);
+
 configureNestShellApp(app);
 mountExpressErrorBridge(app);
 
