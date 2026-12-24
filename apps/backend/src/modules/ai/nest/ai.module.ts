@@ -65,11 +65,13 @@ import type { IAIQuota } from "@mandarin/shared-types";
         repository: AICallLogRepository,
         counterStore: QuotaCounterStore,
         breaker: AiBreakerService,
+        alerts: AICostAlertService,
       ) =>
         new AICallLogWriter(repository, counterStore, {
           onGuestSpend: (totalMicros, date) => breaker.onGuestSpend(totalMicros, date),
+          onRecorded: () => alerts.onCallRecorded(),
         }),
-      inject: [AICallLogRepository, QuotaCounterStore, AiBreakerService],
+      inject: [AICallLogRepository, QuotaCounterStore, AiBreakerService, AICostAlertService],
     },
     {
       provide: AI_GATEWAY,

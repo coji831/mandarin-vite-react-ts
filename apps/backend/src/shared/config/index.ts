@@ -267,9 +267,8 @@ export const config = {
   },
 
   // ── AI cost governance (Epic 34 / Stories 34-10, 34-11) ───────────────
-  // `AI_COST_ALERT_INTERVAL_MS` (default 300000, clamp >= 60000) drives the
-  // in-process AI-cost alert evaluator. Everything else tunable lives in the
-  // DB-backed flag store.
+  // `AI_COST_ALERT_INTERVAL_MS` (default 300000, clamp >= 60000): the shortest gap between two AI
+  // cost-alert checks. A check runs only after AI calls.
   ai: {
     costAlertIntervalMs: parseIntervalMsWithFloor(
       "AI_COST_ALERT_INTERVAL_MS",

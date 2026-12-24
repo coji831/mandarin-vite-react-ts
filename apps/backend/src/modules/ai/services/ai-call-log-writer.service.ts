@@ -37,12 +37,15 @@ export interface AICallLogWriterOptions {
   generateId?: () => string;
   /** Breaker check hook invoked after a guest `guestspend:` increment (Story 34-8). */
   onGuestSpend?: AIGuestSpendHook;
+  /** Called after each recorded call, once its counters are written (cost alerts). */
+  onRecorded?: () => void;
 }
 
 export class AICallLogWriter {
   private readonly now: () => Date;
   private readonly generateId: () => string;
   private readonly onGuestSpend?: AIGuestSpendHook;
+  private readonly onRecorded?: () => void;
 
   constructor(
     private readonly repository: AICallLogRepository,
@@ -52,6 +55,7 @@ export class AICallLogWriter {
     this.now = options.now ?? (() => new Date());
     this.generateId = options.generateId ?? (() => randomUUID());
     this.onGuestSpend = options.onGuestSpend;
+    this.onRecorded = options.onRecorded;
   }
 
   async record(entry: AICallLogEntry): Promise<AICallLogHandle> {
@@ -77,6 +81,7 @@ export class AICallLogWriter {
     const resetAtEpoch = keyResetAtEpochSeconds(utcDate);
 
     await this.writeCounters(data, utcDate, resetAtEpoch);
+    this.onRecorded?.();
     return handle;
   }
 

@@ -2,9 +2,12 @@
  * @file apps/backend/src/modules/ai/services/ai-cost-alert.service.ts
  * @description AI-cost alerts (Epic 34 / Story 34-10, decision D12).
  *
- * Runs on an interval (`AI_COST_ALERT_INTERVAL_MS`, default 300000, clamp
- * >= 60000, `unref()`'d, cleared in `onModuleDestroy`) and evaluates two
- * signals:
+ * Runs after recorded AI calls, never on a timer of its own, so an idle app
+ * sends Postgres nothing and it can scale to zero. Checks are at least
+ * `AI_COST_ALERT_INTERVAL_MS` apart (default 300000, clamp >= 60000); calls
+ * inside that gap share one later check (`unref()`'d, cleared in
+ * `onModuleDestroy`). A "resolved" line therefore waits for the next call.
+ * Evaluates two signals:
  *   - `ai_guest_spend_alert` — today's `guestspend:<date>` USD is at or above
  *     `ai.alerts.guestSpendAlertPct` % (default 80) of
  *     `ai.cost.guestDailyBreakerUsd` (severity `critical` once the cap itself
@@ -21,7 +24,7 @@
  * is the kill switch. The 33 `/v1/metrics` surface is untouched.
  */
 
-import type { OnApplicationBootstrap, OnModuleDestroy } from "@nestjs/common";
+import type { OnModuleDestroy } from "@nestjs/common";
 import { AI_FEATURES, type AIFeature } from "@mandarin/shared-types";
 import { config } from "../../../shared/config/index.js";
 import { createLogger } from "../../../shared/utils/logger.js";
@@ -54,10 +57,11 @@ function parseMicrosToUsd(raw: string | null): number {
   return Number.isFinite(micros) && micros > 0 ? micros / 1_000_000 : 0;
 }
 
-export class AICostAlertService implements OnApplicationBootstrap, OnModuleDestroy {
+export class AICostAlertService implements OnModuleDestroy {
   private readonly intervalMs: number;
   private readonly now: () => Date;
-  private timer: ReturnType<typeof setInterval> | null = null;
+  private timer: ReturnType<typeof setTimeout> | null = null;
+  private lastRunMs = Number.NEGATIVE_INFINITY;
   private evaluating = false;
   private readonly firing = new Map<string, AICostAlert>();
 
@@ -70,19 +74,30 @@ export class AICostAlertService implements OnApplicationBootstrap, OnModuleDestr
     this.now = deps.now ?? (() => new Date());
   }
 
-  /** Start the evaluation interval (`unref()`'d so it never blocks exit). */
-  onApplicationBootstrap(): void {
+  /** An AI call was recorded: check now, or once the minimum gap has passed. */
+  onCallRecorded(): void {
     if (this.timer) return;
-    this.timer = setInterval(() => {
-      void this.evaluate();
-    }, this.intervalMs);
+    const waitMs = this.lastRunMs + this.intervalMs - this.now().getTime();
+    if (waitMs <= 0) {
+      this.run();
+      return;
+    }
+    this.timer = setTimeout(() => {
+      this.timer = null;
+      this.run();
+    }, waitMs);
     this.timer.unref?.();
   }
 
-  /** Clear the evaluation interval. */
+  private run(): void {
+    this.lastRunMs = this.now().getTime();
+    void this.evaluate();
+  }
+
+  /** Drop a pending check. */
   onModuleDestroy(): void {
     if (this.timer) {
-      clearInterval(this.timer);
+      clearTimeout(this.timer);
       this.timer = null;
     }
   }

@@ -72,6 +72,19 @@ describe("AICallLogWriter.record (Story 34-3)", () => {
     });
   });
 
+  it("tells the cost alerts after each recorded call", async () => {
+    const onRecorded = vi.fn();
+    const notifying = new AICallLogWriter(
+      repository as unknown as AICallLogRepository,
+      counterStore,
+      { onRecorded },
+    );
+
+    await notifying.record(baseEntry);
+
+    expect(onRecorded).toHaveBeenCalledTimes(1);
+  });
+
   it("inserts the row with a pre-generated id and returns the DB handle", async () => {
     const handle = await writer.record(baseEntry);
 
