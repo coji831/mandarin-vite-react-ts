@@ -107,6 +107,12 @@ resource "neon_project" "db" {
   region_id                 = "aws-ap-southeast-1"
   pg_version                = 17
   history_retention_seconds = var.neon_history_seconds
+
+  # Neon's smallest size, fixed: the cheapest setting.
+  default_endpoint_settings {
+    autoscaling_limit_min_cu = 0.25
+    autoscaling_limit_max_cu = 0.25
+  }
 }
 
 resource "upstash_redis_database" "cache" {
