@@ -256,12 +256,21 @@ export class GeminiClient {
   }
 
   /**
-   * Health check for Gemini API connectivity
+   * Health check for Gemini API connectivity. Reads the configured model's metadata: it proves the
+   * credentials and the model without generating text, so it uses no tokens. A fault that affects
+   * only generation is not detected here.
    * @returns True if API is accessible
    */
   async healthCheck(): Promise<boolean> {
     try {
-      await this.generateText("Hello", { maxTokens: 5 });
+      const client = await this.getAuthenticatedClient();
+      const accessToken = await client.getAccessToken();
+      const response = await fetch(`${config.gemini.endpoint}/${config.gemini.model}`, {
+        headers: { Authorization: `Bearer ${accessToken.token}` },
+      });
+      if (!response.ok) {
+        throw new Error(`Gemini API failed: ${response.status} ${response.statusText}`);
+      }
       return true;
     } catch (error) {
       logger.error(`Gemini health check failed: ${(error as Error).message}`, error as Error);
