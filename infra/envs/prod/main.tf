@@ -81,3 +81,9 @@ output "redis_url" {
   value     = module.environment.redis_url
   sensitive = true
 }
+
+# Created outside Terraform (the Upstash connector). This adopts it instead of creating a second one.
+import {
+  to = module.environment.upstash_redis_database.cache
+  id = "af0f111f-2d44-4fc9-86f3-db767f238847"
+}
