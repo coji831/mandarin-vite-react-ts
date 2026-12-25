@@ -117,7 +117,7 @@ Persistent collapsible `SideNav` (Learn group where phase is sequencing metadata
 | `npm run build-storybook` | Build the Storybook static site        |
 | `npm run test-storybook`  | Run Storybook story tests              |
 
-> **Visual QA:** `npm run chromatic --workspace=@mandarin/frontend` (needs `CHROMATIC_PROJECT_TOKEN`); see `docs/guides/testing/visual-qa.md`.
+> **Visual QA:** `npm run chromatic --workspace=@mandarin/frontend` (needs `CHROMATIC_PROJECT_TOKEN`).
 
 ## Environment
 
@@ -143,9 +143,8 @@ The web app is built with `VITE_API_URL=/` and served by the backend: see the
 
 ## Configuration Files
 
-- **`vite.config.ts`**: Vite configuration with dev proxy, aliases, plugins
+- **`vite.config.ts`**: Vite and Vitest configuration
 - **`tsconfig.json`**: TypeScript configuration (strict mode enabled)
-- **`vitest.config.ts`**: Vitest test configuration
 - **`package.json`**: Dependencies and scripts
 
 ## Related Documentation
@@ -189,8 +188,8 @@ npm run build
 
 **Cookies not working in development**:
 
-- Verify Vite proxy is configured with `credentials: 'include'`
-- Check backend CORS allows credentials
+- Check `VITE_API_URL` points at your local backend, so the client sends cookies
+- Check `APP_ORIGIN` matches the address you open the app on (CORS)
 - See [Vite Configuration Guide](../../docs/guides/setup/vite.md)
 
 **More Help**: See [Troubleshooting Guide](../../docs/guides/operations/troubleshooting.md)

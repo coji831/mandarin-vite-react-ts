@@ -1,119 +1,77 @@
 ---
-purpose: Get the frontend running in 5 minutes
+purpose: Get the app running locally
 status: active
-last-verified: 2026-06-03
+last-verified: 2026-12-25
 type: guide
 audience: new-dev
 ---
 
 # Quick Start Guide
 
-**Last Updated:** June 3, 2026  
-**Purpose:** Get the frontend running in 5 minutes  
-**Audience:** New developers getting started  
-**Time to Complete:** 5 minutes
+**Last Updated:** December 25, 2026
+**Purpose:** Get the app running locally
+**Audience:** New developers getting started
 
-> **When to read this:** When you need to get the frontend running quickly for the first time.
-> **Note:** Get the frontend running in 5 minutes. For backend setup, see [Backend Development Guide](../setup/backend-development.md).
+> **When to read this:** When you set up the project for the first time.
 
 ---
 
 ## Prerequisites
 
 - **Node.js:** v24+ (check: `node --version`)
-- **npm:** v9+ (check: `npm --version`)
-- **Git:** v2.30+ (check: `git --version`)
+- **Git**
+- **GitHub token** with `read:packages`, for the private `@coji831` packages
+- A PostgreSQL database and Google Cloud credentials (see [Environment Setup](./environment-setup.md))
 
 ---
 
-## 🚀 Frontend Setup (5 Minutes)
+## Setup
 
-### 1. Clone & Install
+### 1. Clone and install
 
 ```bash
-# Clone repository
 git clone https://github.com/coji831/mandarin-vite-react-ts.git
 cd mandarin-vite-react-ts
-
-# Install dependencies (takes 1-2 minutes)
+export NPM_TOKEN=<your token>   # PowerShell: $env:NPM_TOKEN="<your token>"
 npm install
 ```
 
-### 2. Start Development Server
+### 2. Create `.env.local`
 
 ```bash
-# Start frontend
+cp .env.example .env.local
+```
+
+Fill in every uncommented line. The backend stops at startup and lists whatever is missing. On Windows, with access to the project's non-production accounts, `.\scripts\setup-local-env.ps1` fills the gaps for you.
+
+### 3. Start
+
+```bash
 npm run dev
 ```
 
-**✅ App is now running at:** `http://localhost:5173`
-
-Open your browser and you should see the Mandarin learning app!
-
-> **Note:** The frontend uses a Vite proxy to connect to the production backend by default. API features (vocabulary, flashcards, audio) work out of the box without backend setup.
+The web app is at `http://localhost:5173` and the API at `http://localhost:3001`. The web app calls the address in `VITE_API_URL` directly; there is no dev proxy.
 
 ---
 
 ## Basic Commands
 
 ```bash
-# Development
-npm run dev              # Start frontend (localhost:5173)
-
-# Testing
-npm test                 # Run all tests
-
-# Production
-npm run build           # Build for production
-npm run preview         # Preview production build
+npm run dev          # Frontend and backend
+npm test             # Changed-scope tests
+npm run test:full    # Full test suite
+npm run build        # Build all workspaces
 ```
 
 ---
 
 ## Next Steps
 
-### Need Backend Development?
-
-- **Run Local Backend:** See [Backend Development Guide](../setup/backend-development.md) for 10-minute backend setup
-
-### Learn the Codebase
-
-- **System Architecture:** [docs/architecture.md](../../architecture.md)
-- **Frontend Architecture:** [apps/frontend/README.md](../../../apps/frontend/README.md)
-
-### Explore Topics
-
-- **Vite Configuration:** [Vite Setup Guide](../setup/vite.md)
-- **Testing:** [Frontend Testing Guide](../testing/frontend.md) | [Backend Testing Guide](../testing/backend.md)
-- **Frontend Conventions:** [Frontend Conventions](../conventions/frontend.md)
-- **Git Workflow:** [Git Conventions](../conventions/git.md)
-
----
+- [Project Overview](./project-overview.md): layout and where to put code
+- [Backend Development Guide](../setup/backend-development.md)
+- [Frontend Development Guide](../setup/frontend-development.md)
+- [System Architecture](../../architecture.md)
 
 ## Troubleshooting
 
-### Port 5173 already in use
-
-```bash
-# Windows
-netstat -ano | findstr :5173
-taskkill /PID <PID> /F
-```
-
-### Module not found errors
-
-```bash
-npm install
-```
-
-### Changes not appearing
-
-Press `Ctrl+Shift+R` (hard refresh) in browser
-
-### More Issues?
-
-See [Troubleshooting Guide](../operations/troubleshooting.md) for comprehensive solutions.
-
----
-
-**You're all set! Start exploring the codebase.**
+See the [Troubleshooting Guide](../operations/troubleshooting.md).

@@ -28,14 +28,14 @@ npm start
 
 ## Development Commands
 
-| Command                  | Description                                                                                   |
-| ------------------------ | --------------------------------------------------------------------------------------------- |
-| `npm run dev`            | Start dev server with hot reload                                                              |
-| `npm start`              | Start production mode                                                                         |
-| `npm run dev:backend`    | Backend-only dev (root script — run from project root; inside apps/backend use `npm run dev`) |
-| `npm test`               | Run tests (changed scope)                                                                     |
-| `npx prisma studio`      | Open Prisma Studio (DB UI)                                                                    |
-| `npx prisma migrate dev` | Apply database migrations                                                                     |
+| Command                     | Description                                                                                   |
+| --------------------------- | --------------------------------------------------------------------------------------------- |
+| `npm run dev`               | Start dev server with hot reload                                                              |
+| `npm start`                 | Start production mode                                                                         |
+| `npm run dev:backend`       | Backend-only dev (root script — run from project root; inside apps/backend use `npm run dev`) |
+| `npm test`                  | Run tests (changed scope)                                                                     |
+| `npx prisma studio`         | Open Prisma Studio (DB UI)                                                                    |
+| `npm run db:migrate:deploy` | Apply database migrations                                                                     |
 
 > **Selected commands** — see [`apps/backend/package.json`](./package.json) for the full set (~50 scripts).
 
@@ -144,15 +144,15 @@ npm test -- errorHandler.test.ts
 
 ## Troubleshooting
 
-### "GCS credentials not found"
+### A missing or invalid credential at startup
 
-- Ensure `TTS_SERVICE_ACCOUNT_JSON` is set and valid JSON
-- Or set `GCS_SERVICE_ACCOUNT_JSON` with dedicated GCS service account
+The server lists every problem at once. Service account values (`GCS_SERVICE_ACCOUNT_JSON`,
+`TTS_SERVICE_ACCOUNT_JSON`) must be JSON with `client_email` and `private_key`.
 
 ### "Gemini API failed: 403"
 
-- Check `GEMINI_API_CREDENTIALS_RAW` service account has correct roles
-- Verify Gemini API is enabled in Google Cloud project
+- Check that `GEMINI_API_KEY` is set and bound to the `gemini-service` account
+- Verify the Gemini API is enabled in the Google Cloud project
 
 ## Documentation
 

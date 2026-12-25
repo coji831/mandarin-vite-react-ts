@@ -1,7 +1,7 @@
 ---
 purpose: "High-level system design decisions, architectural patterns, and technology choices"
 status: active
-last-verified: 2026-12-23
+last-verified: 2026-12-25
 type: architecture
 ---
 
@@ -236,7 +236,7 @@ The passage-audio wire contract lives in `@mandarin/shared-types`: `AudioSource`
 
 **See detailed integration:**
 
-- Vite proxy config: [Vite Setup Guide](./guides/setup/vite.md)
+- Dev server config: [Vite Setup Guide](./guides/setup/vite.md)
 - Backend setup: [Backend Development Guide](./guides/setup/backend-development.md)
 
 ### Content Data Flow
@@ -336,7 +336,7 @@ See the canonical reference: [Seed Pipeline Guide](./guides/data/seed-pipeline.m
 
 ## Quiz & Review System
 
-The platform has two distinct assessment systems. **Quiz** is a timed, auto-scored assessment for phase gating — strategy-pattern-based with `QuizAttempt` records. **Review** is a self-paced, self-rated spaced repetition system using SM-2 with active recall (prompt → type pinyin → select tone → self-rate retention).
+The platform has two distinct assessment systems. **Quiz** is a timed, auto-scored assessment for phase gating — strategy-pattern-based with `QuizAttempt` records. **Review** is a self-paced, self-rated spaced repetition system using FSRS with active recall (prompt → type pinyin → select tone → self-rate retention).
 
 ### Practice Formats
 
@@ -384,7 +384,7 @@ Items with repeated failures are flagged as "leeches" for targeted Pareto-based 
 - **Mnemonics module**: CRUD + AI generation of mnemonic stories per character via Gemini API, with 30-day caching and stampede prevention. Endpoints: `GET /api/v1/mnemonics/:glyph`, `POST /api/v1/mnemonics/:glyph`, `PUT /api/v1/mnemonics/:glyph`
 - **Quiz module**: Strategy-based quiz engine, generates questions from content data, evaluates answers, manages attempt lifecycle. Nine registered ids behind one `STRATEGY_MAP`; the four practice formats read anchored questions from `metadata.quizFormats` first and fall back to generating from the corpus when a bank is absent or thin (fail-open, never a 500 for thin content)
 - **Progression module**: Handles phase gating, foundation progress tracking, quiz attempt coordination with pass threshold evaluation
-- **Review module**: Builds review items from content files and SRS state, manages SM-2 scheduling; normalized exact item types (`REVIEW_ITEM_TYPE_ALIASES`), a `word` queue branch, the dimension-aware `srsKey()` and the additive `SrsCardState` mastery columns (`stabilityDays`, `productionSuccessCount`, `productionSessionCount`, `lastProductionAt`) with `audio_spoken` accounting in `recordRating` (Epic 35)
+- **Review module**: Builds review items from content files and SRS state, schedules with FSRS (`packages/srs-core`); normalized exact item types (`REVIEW_ITEM_TYPE_ALIASES`), a `word` queue branch, the dimension-aware `srsKey()` and the additive `SrsCardState` mastery columns (`stabilityDays`, `productionSuccessCount`, `productionSessionCount`, `lastProductionAt`) with `audio_spoken` accounting in `recordRating` (Epic 35)
 - **Grammar module**: searchable, HSK/phase-tagged grammar pattern reference — `GET /v1/grammar/patterns` (list with additive `search`/`hskLevel`/`phase` filters + `page`/`pageSize`) and `GET /v1/grammar/patterns/:id` (detail by `content_id` `gr_XXXX`, with `examples[].segments[]` + `relatedPatterns[]`); `optionalAuth`. Seeded from `content/seed/phase2/grammar-patterns.json` (153 patterns — L1 60 · L2 88 · L3 2 · L4 3, `gr_XXXX` business keys) via `syncGrammar`.
 - **Chengyu module**: searchable idiom reference — `GET /v1/chengyu/idioms` (list with additive `search`/`theme`/`era` filters + `page`/`pageSize`) and `GET /v1/chengyu/idioms/:id` (detail by `content_id` `cy_XXXX`, with `examples[].segments[]` + `relatedIdioms[]`); public (no auth). Seeded from `content/seed/phase2/chengyu.json` (55 idioms, `cy_XXXX` business keys) via `syncChengyu`.
 - **Goal-router module**: goal-based track decision — `POST /v1/goal-router/decisions` (`RequireAuthGuard`): validates and recomputes the shared three-question decision matrix, writes `track` + goal fields (`weeklyStudyHours`, `syllabusPreference`, `goalObjective`, `goalHorizon`, `handwritingTolerance`) through `LearnerTrackService.setTrack(..., TRACK_SOURCES.GOAL_ROUTER, goalProfile)` in one `prisma.$transaction` (history row `source = "goal_router"`); same-track re-run upserts goal fields without a history row; guests rejected (401/403).
@@ -444,7 +444,7 @@ Personalized error explanations for incorrect quiz answers via Gemini API, with 
 
 - **Frontend**: Vite dev server (port 5173) with HMR
 - **Backend**: NestJS with `tsx watch` (port 3001) hot reload
-- **Proxy**: Vite proxies `/api/*` to localhost:3001 for seamless development
+- **API calls**: the frontend calls `VITE_API_URL` (localhost:3001) directly; the backend allows `APP_ORIGIN` by CORS
 
 **CI/CD:**
 
@@ -507,4 +507,4 @@ Personalized error explanations for incorrect quiz answers via Gemini API, with 
 
 ---
 
-**Last Updated:** December 22, 2026
+**Last Updated:** December 25, 2026

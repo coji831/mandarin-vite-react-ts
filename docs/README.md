@@ -191,10 +191,10 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 
 | Purpose | Status | Link |
 | --- | --- | --- |
-| Comprehensive setup and workflow documentation for the PinyinPal project | **review** | [docs/guides/getting-started/README.md](guides/getting-started/README.md) |
+| Comprehensive setup and workflow documentation for the PinyinPal project | active | [docs/guides/getting-started/README.md](guides/getting-started/README.md) |
 | Single source of truth for all environment variables used by the system | active | [docs/guides/getting-started/environment-setup.md](guides/getting-started/environment-setup.md) |
 | High-level overview of the monorepo structure, tech stack, and development workflow | active | [docs/guides/getting-started/project-overview.md](guides/getting-started/project-overview.md) |
-| Get the frontend running in 5 minutes | **review** | [docs/guides/getting-started/quickstart.md](guides/getting-started/quickstart.md) |
+| Get the app running locally | active | [docs/guides/getting-started/quickstart.md](guides/getting-started/quickstart.md) |
 
 #### Setup
 
