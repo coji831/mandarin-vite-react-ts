@@ -7,6 +7,8 @@ type: planning
 
 # Story 47-5: Switch adoption from PathTransitionEvent
 
+> **Update 2026-12-25:** the writer exists (Epic 41 bridge confirm) and story 47-G3 checked a real row end to end. The fixture-only statements below are the state at this story's close.
+
 **Status:** completed
 
 ## Requirement

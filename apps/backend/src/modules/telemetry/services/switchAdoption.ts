@@ -8,9 +8,9 @@
  *   switches, counted once per `transition_id`. The metric reads committed transition rows only and
  *   introduces no event name: `PathTransitionEvent` is a Prisma model, not an `ActivityEvent` type.
  *
- *   FIXTURE-ONLY: no committed writer of `PathTransitionEvent` exists yet (Epic 41 gap). In
- *   production the rows come from `TelemetryReadRepository.listPathTransitions` and are empty until
- *   Epic 41 ships a writer; this function is exercised only on fixture rows until then.
+ *   Rows are written by the Epic 41 bridge confirm (`BridgeRepository.createTransition`) and read by
+ *   `TelemetryReadRepository.listPathTransitions`; `tests/integration/bridge-switch-metric.test.ts`
+ *   proves the path end to end.
  *
  *   An empty input returns `value: 0` with `insufficient: true`, never an error.
  */

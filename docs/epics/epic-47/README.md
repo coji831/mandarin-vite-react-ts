@@ -21,7 +21,7 @@ Make the product's own claims measurable: the north star (registered retention),
 
 - North star: week-2 registered retention (days 8 to 14 after `account_registered`), with no guest telemetry. Stories 47-1 and 47-3.
 - Pivot instrument: clean-hanzi adoption around `PIVOT_MASTERED_SPOKEN_MIN`, the reveal-tap rate (`pinyin_reveal_logged`) and the month 3-4 churn cohort keyed on pivot state. Story 47-4. The learner-state read that feeds the two pivot tiles is story 47-12.
-- Switch instrument: completed switches counted from `PathTransitionEvent` rows, on fixtures. Story 47-5.
+- Switch instrument: completed switches counted from `PathTransitionEvent` rows, written by the Epic 41 bridge confirm. Story 47-5.
 - Guardrail compliance: weekly speaking minutes against the per-learner target, and the two-consecutive-zero-output-week flag. Story 47-6.
 - Composition sanity: served mix against intended bands over fixture composed queues. Story 47-7.
 - CR-01 to CR-06 and PS-01 to PS-06 compliance rows from fixture events and state; a missing row fails the export. Story 47-8.
@@ -37,7 +37,7 @@ Make the product's own claims measurable: the north star (registered retention),
 - A third-party analytics vendor: not v1.
 - A chart primitive on the reports page: not v1. Spine has no chart primitive; a chart is a spine change (see the Design note).
 - Any new event type or any change to the write path: not v1 (clause 7). 47 reads 32's union only.
-- The switch real-row check (bridge confirm writes a `PathTransitionEvent` that the switch metric reads back): moved out to ENH-47-SWITCH (see Moved-out records).
+- The switch real-row check (bridge confirm writes a `PathTransitionEvent` that the switch metric reads back): moved out to ENH-47-SWITCH on 2026-12-22, done 2026-12-25 (story 47-G3).
 
 **Edge cases (named for the stories that own them):**
 
@@ -64,7 +64,7 @@ Make the product's own claims measurable: the north star (registered retention),
 | 47-2  | Taxonomy assertion and withdrawn-name absence                    | completed | 8eadc9ae                    |
 | 47-3  | Read adapters over ActivityEvent and PathTransitionEvent         | completed | e583b24e                    |
 | 47-4  | Pivot metrics: adoption, reveal-tap rate, churn cohort           | completed | a2af1f35                    |
-| 47-5  | Switch adoption from PathTransitionEvent (fixture-only)          | completed | 35cac64b                    |
+| 47-5  | Switch adoption from PathTransitionEvent                         | completed | 35cac64b                    |
 | 47-6  | Guardrail compliance: weekly minutes and zero-output flag        | completed | 9860dd05                    |
 | 47-7  | Composition sanity over fixture composed queues                  | completed | d9f84aa2                    |
 | 47-8  | CR-01..06 and PS-01..06 compliance rows                          | completed | 7ab74257                    |
@@ -99,7 +99,7 @@ These are the binding AC from `docs/planning/epics/epic-47.md`, restated. Clause
 - Guest funnel capture -> not v1 (O3). Guest rows only with consent (T12).
 - Third-party analytics vendor -> not v1.
 - Chart on the reports page -> not v1 (spine has no chart primitive; a chart is a spine change). v1 is tables and tiles.
-- Switch real-row check (bridge confirm writes a `PathTransitionEvent`, read back by the switch metric) -> ENH-47-SWITCH (moved out 2026-12-22; see Moved-out records).
+- Switch real-row check (bridge confirm writes a `PathTransitionEvent`, read back by the switch metric) -> ENH-47-SWITCH (moved out 2026-12-22; see Moved-out records; done 2026-12-25, story 47-G3).
 - Zero-output flag emitter (cron or request path) -> epic 37 owns the emission; 47-6 reads fixtures.
 - Fast Casual composer owner: epic 35 (weighted composition, 80/20/0 bands, LoopPreview). Epic 38 owns the fast_casual adapter only. Source: docs/planning/epics-25-49.md rows 35 and 38. CLOSED (2026-12-22).
 
@@ -107,7 +107,7 @@ These are the binding AC from `docs/planning/epics/epic-47.md`, restated. Clause
 
 - (a) **closed by story 47-12 (2026-12-22).** Pivot KPIs `cleanHanziAdoption` and `pivotChurnCohort` read real learner state through `PivotLearnerStateReader`. Integration on the Neon test branch: `pivot-learner-state.test.ts` 2 of 2, 0 skipped. Epic 40 is not reopened.
 - (b) **closed (2026-12-22, owner threshold, measured).** The KPI aggregate reads the whole activity log per request. Owner decision 2: gate p95 at or under 40 s at 10^6 rows. Measured by 47-G2: p95 29958 ms, max 31896 ms over 30 runs on 1,002,595 rows, PASS. The index is not added in 47: it stays with epic 32, and an index request to epic 32 is the follow-up if the threshold is tightened. The admin guard stays on the endpoint.
-- (c) **moved out: ENH-47-SWITCH (2026-12-22).** The switch metric is fixture-only in 47. A `PathTransitionEvent` insert exists in code at `apps/backend/src/modules/bridge/repositories/BridgeRepository.ts:186` (`createTransition`, inside the bridge confirm transaction), and epic 41 is `completed` (2026-12-20). The real-row check is not done (story 47-G3, deferred); the label stays until ENH-47-SWITCH lands.
+- (c) **moved out: ENH-47-SWITCH (2026-12-22).** The switch metric is fixture-only in 47. A `PathTransitionEvent` insert exists in code at `apps/backend/src/modules/bridge/repositories/BridgeRepository.ts:186` (`createTransition`, inside the bridge confirm transaction), and epic 41 is `completed` (2026-12-20). The real-row check is not done (story 47-G3, deferred); the label stayed until ENH-47-SWITCH landed (2026-12-25, `tests/integration/bridge-switch-metric.test.ts`).
 - (d) **decided.** Guardrail target: unit is hours (`weeklyStudyHours` on PhaseGate, Int nullable, values 7/5/3/2, no default); floor 120 minutes; test "treats weeklyStudyHours as hours" (commit `9860dd05`).
 - (e) **CLOSED (decided 2026-12-22, same-transaction).** `review_rating` is written inside the SRS write transaction at `apps/backend/src/modules/review/services/ReviewService.ts:752` through `recordWithin(tx)`. Epic 32 was updated to match in the epic 32 commit (scope bullet, AC1, AC4, BR pre-answers, and `## Decision 2026-12-22: review_rating write path`). Epic 48's release-gate exception is closed: the telemetry flags bullet (line 35) and AC9 (line 87) of `epic-48.md` carry the `review_rating` exception (owner acknowledgement in epic 48 `## Decisions`, 2026-12-22).
 - (f) **closed (2026-12-22).** Epic 48 reconciles `User.isAdmin` (added in 47-9) with the Minimal RBAC `User.role`: `Role model (reconciled 2026-12-22)` in epic 48's RBAC section, with owner acknowledgement in epic 48 `## Decisions`.
@@ -166,7 +166,7 @@ Each item cites the commit that carries it. Items marked "behaviour change" need
 - **CR/PS rows (recorded).** CR-02, CR-04, CR-05 and PS-06: named limitation, implementation differs (see story 47-8). CR-03 "next tier unlocks": named limitation, not implemented; the nudge never locks a tier. Carry-forward (i) closed as recorded.
 - **WordPopover race (fixed).** Fixed with an awaited `waitFor` in the test, commit `2d41559e`. Not added to `known-failures`.
 - **Storybook gate (PASS).** `npm run test-storybook --workspace=@mandarin/frontend`: 64 files, 280 tests (the 2026-12-22 close record).
-- **Switch metric (correction).** The earlier "no committed writer" statement is withdrawn. A `PathTransitionEvent` insert exists at `apps/backend/src/modules/bridge/repositories/BridgeRepository.ts:186`, inside the bridge confirm transaction. The switch metric stays labelled fixture-only until ENH-47-SWITCH.
+- **Switch metric (correction).** The earlier "no committed writer" statement is withdrawn. A `PathTransitionEvent` insert exists at `apps/backend/src/modules/bridge/repositories/BridgeRepository.ts:186`, inside the bridge confirm transaction. The switch metric was labelled fixture-only until ENH-47-SWITCH landed (2026-12-25).
 
 ### Cross-epic recommendations (not applied: owner acknowledgement required)
 
@@ -320,7 +320,7 @@ AC ticks: AC1 to AC5 are ticked and each names evidence that exists in the tree 
 
 Each item keeps its home and its blocking impact. None of these blocks epic 48 under the "31-47 complete" rule: completed epics count as complete. Moved-out ids are registered in [docs/planning/enhancements.md](../../planning/enhancements.md).
 
-- **ENH-47-SWITCH — switch real-row check.** Moved out of story 47-G3 (criteria 2 and 3) and of the epic 47 fixture-only label. Dated 2026-12-22 by owner decision, the approved fallback (close-all proposal, item 3). What is not done: a bridge confirm writes a `PathTransitionEvent` on the disposable test branch and the switch metric reads it back; the fixture-only label is removed after that. What is done: the 41-9 suite passes 12 of 12 (in-memory); the telemetry read adapter passes 8 of 8 on seeded `PathTransitionEvent` rows on the test branch. Re-entry: a DB-backed bridge-confirm integration test, as a named enhancement. Commit subject note: commit `21078447` (`test(epic-47): verify switch metric reads real PathTransitionEvent rows`) is historical and was not rewritten. Its subject overstates the test: story [47-G3](story-47-g3-switch-metric-evidence.md) shows the rows are seeded with `createMany`, not written by a bridge confirm, so the test proves the read path only.
+- **ENH-47-SWITCH — switch real-row check (DONE 2026-12-25, story 47-G3; the text below is the 2026-12-22 record).** Moved out of story 47-G3 (criteria 2 and 3) and of the epic 47 fixture-only label. Dated 2026-12-22 by owner decision, the approved fallback (close-all proposal, item 3). What is not done: a bridge confirm writes a `PathTransitionEvent` on the disposable test branch and the switch metric reads it back; the fixture-only label is removed after that. What is done: the 41-9 suite passes 12 of 12 (in-memory); the telemetry read adapter passes 8 of 8 on seeded `PathTransitionEvent` rows on the test branch. Re-entry: a DB-backed bridge-confirm integration test, as a named enhancement. Commit subject note: commit `21078447` (`test(epic-47): verify switch metric reads real PathTransitionEvent rows`) is historical and was not rewritten. Its subject overstates the test: story [47-G3](story-47-g3-switch-metric-evidence.md) shows the rows are seeded with `createMany`, not written by a bridge confirm, so the test proves the read path only.
 - **ENH-REPO-STATES-401 — repo-wide `states[]` and 401 wording.** Carry-forwards (m) and (n) and item E. Dated 2026-12-22 by owner decision (close-all proposal, item 5). What moved: `states[]` absent from every `.github/page-inventory.json` entry (epics 36, 43 and 49 still design states under the epic template), and the shared auth-guard 401 message wording. Epic 47's own page entry needs no `states[]`. Owner: the repo owner.
 - **ENH-47-KPI-MEMORY — whole-log KPI read holds the full log in memory (backend audit M1).** Dated 2026-12-23, owner direction (non-blocking items move out with a record). What moved: `KpiReportService.loadReport` reads the whole `ActivityEvent` log into one array with no limit or paging, so one admin request at the 1M-row volume can exhaust the Node heap. What is not done: a paged or streamed read, and a memory measurement; the 47-G2 harness measures time only. The p95 time gate (carry-forward (b)) is unaffected. Re-entry: a paged or streamed read in `KpiReportService`, with a memory check in the volume harness. Registered in [docs/planning/enhancements.md](../../planning/enhancements.md).
 - **ENH-AUDIT-FOLLOWUPS — backend audit low findings L1 to L6.** Dated 2026-12-23, owner direction (non-blocking items move out with a record). What moved: the six low findings in the Follow-ups list above, each with its file. None is an AC; none blocks the close. Re-entry: a backend-hygiene pass that clears the list, or the rule-owner update for L3. Registered in [docs/planning/enhancements.md](../../planning/enhancements.md).
@@ -335,7 +335,7 @@ Each row records the new home and the blocking impact. The epic 40 status questi
 | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------- | ---------------------------------------- |
 | A. Pivot KPIs need learner-state read adapter              | CLOSED: story 47-12 completed (ebdd835e); integration 2 of 2                                                         | None                | Owner (reopen answer)                    |
 | B. Whole-log KPI read                                      | CLOSED: owner threshold p95 <= 40 s at 10^6 rows, measured p95 29958 ms PASS (story 47-G2); index stays with epic 32 | None                | Owner (threshold); epic 32 owner (index) |
-| C. Switch metric fixture-only                              | MOVED OUT: ENH-47-SWITCH (story 47-G3 deferred)                                                                      | None by AC          | Owner (approved fallback)                |
+| C. Switch metric fixture-only                              | DONE 2026-12-25: ENH-47-SWITCH (story 47-G3 completed)                                                               | None by AC          | Owner (approved fallback)                |
 | D. ADR-06 source missing                                   | CLOSED: clause text recorded in epic 48 `## Decisions` (owner answer 4A)                                             | None                | Repo owner                               |
 | E. states[] repo-wide; 401 wording                         | MOVED OUT: ENH-REPO-STATES-401                                                                                       | None by AC          | Repo owner                               |
 | F. backend/docs/design.md 23 of 29 modules                 | CLOSED: corrected to 29 (story 47-G6)                                                                                | None                | Done                                     |
