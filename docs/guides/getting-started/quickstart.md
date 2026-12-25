@@ -20,7 +20,7 @@ audience: new-dev
 
 ## Prerequisites
 
-- **Node.js:** v18+ (check: `node --version`)
+- **Node.js:** v24+ (check: `node --version`)
 - **npm:** v9+ (check: `npm --version`)
 - **Git:** v2.30+ (check: `git --version`)
 

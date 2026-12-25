@@ -72,6 +72,9 @@ mandarin-vite-react-ts/
 cp .env.example .env.local
 ```
 
+> Deployed environments use `GEMINI_API_KEY` (an authorization key) instead of
+> `GEMINI_API_CREDENTIALS_RAW`; either one satisfies the startup check.
+
 ## Setup Steps
 
 **1. Copy example file (at project root):**
@@ -135,7 +138,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 | `GOOGLE_TTS_CREDENTIALS_RAW` | `external/GoogleTTSClient.js`             | Dev service account JSON in `.env.local` | Production service account in platform Dashboard | Dev account has lower TTS quotas                                       |
 | `GEMINI_API_CREDENTIALS_RAW` | `external/GeminiClient.js`                | Dev service account JSON in `.env.local` | Production service account in platform Dashboard | Used for Gemini AI + GCS auth fallback                                 |
 | `GCS_CREDENTIALS_RAW`        | `shared/config/index.js`                  | Dev service account JSON in `.env.local` | Production service account in platform Dashboard | Dedicated GCS SA (gcs-storage-service). Used for content/audio storage |
-| `VITE_API_URL`               | Frontend services                         | `http://localhost:3001` in `.env.local`  | Production backend URL in Vercel Dashboard       | Mandatory for frontend (not validated by backend)                      |
+| `VITE_API_URL`               | Frontend services                         | `http://localhost:3001` in `.env.local`  | `/`, set by the image build                      | Mandatory for frontend (not validated by backend)                      |
 
 ### Optional (safe defaults)
 
@@ -180,7 +183,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 1. Add it to `.env.example` with a comment explaining its purpose
 2. Add it to the catalog table above
 3. Add validation in `apps/backend/src/shared/config/index.js` if it should be mandatory
-4. Set it in Railway Dashboard (backend) and/or Vercel Dashboard (frontend)
+4. Set it on the Railway service ([secret inventory](../operations/secret-inventory.md))
 5. Document in the story/epic that introduced it
 
 ---

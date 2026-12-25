@@ -9,6 +9,9 @@ tags: terraform, iac, infrastructure, preview-environments
 
 # Terraform — Infrastructure as Code
 
+> **Old setup, stopped on 2026-12-25. Do not apply.** Its data is kept. Current infrastructure is in
+> [`infra/`](../infra/README.md).
+
 Manages the GCP + SaaS infrastructure for the mandarin-vite-react-ts platform.
 
 - **GCP** (buckets, service accounts, IAM, APIs) — `main.tf`, `service-accounts.tf`, `iam.tf`, `apis.tf`

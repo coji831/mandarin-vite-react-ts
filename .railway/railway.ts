@@ -1,3 +1,6 @@
+// STALE since the 2026-12-25 cutover: describes the old, stopped project. Do not apply.
+// The live projects (pinyin-pal-nonprod, pinyin-pal-prod) are set up by hand; see
+// docs/guides/operations/deployment.md.
 // Railway infrastructure as code. Replaces apps/backend/railway.toml.
 // Run `railway config plan` and read it before any `railway config apply`:
 // anything left out of this file may be deleted.

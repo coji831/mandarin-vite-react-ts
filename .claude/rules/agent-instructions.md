@@ -81,6 +81,11 @@ Docs pair by name: `docs/business-requirements/epic-<num>-<slug>/README.md` with
 `npm install`, then `npm run dev` (5173) and `npm run dev:backend` (3001). The gates are not repeated here:
 `quality-gates` is the only gate list, and `package.json` has the rest.
 
+Node 24 (`engines`). Database tests need `TEST_DATABASE_URL` (a disposable database); CI runs them.
+`npm run db:seed:audit` in apps/backend rebuilds the audit accounts, on a local or test database only.
+A merge deploys nothing to staging or production: that is `railway up`, on the owner's yes
+(`docs/guides/operations/deployment.md`). Never apply `.railway/railway.ts` or `terraform/`.
+
 ## Where to read next
 
 Rules load by their own `paths` or `description`, so each arrives when its subject is touched. `.claude/rules/`

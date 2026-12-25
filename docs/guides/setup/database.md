@@ -370,24 +370,12 @@ postgresql://pg.neon.tech/mandarin_dev?sslmode=require&pool=1
 
 ## Production Deployment
 
-### Railway
+### Deployed environments
 
-1. **Create PostgreSQL service** in Railway dashboard
-2. **Copy connection string** from Variables tab
-3. **Set DATABASE_URL** environment variable in Railway backend service
-4. **Run migrations** in deployment:
-
-   ```bash
-   # In Railway Procfile or deployment script
-   npx prisma migrate deploy
-   ```
-
-### Railway/Neon
-
-1. **Create Neon project**
-2. **Copy connection string** (with `sslmode=require`)
-3. **Set `DATABASE_URL`** in Railway backend service environment variables
-4. **Run migrations** via Procfile: `npx prisma migrate deploy`
+Each environment has its own database (Neon for production and staging, Railway Postgres for previews),
+set as `DATABASE_URL` on the Railway service. Railway runs
+`npm run db:migrate:deploy --workspace=@mandarin/backend` before each start. See the
+[Deployment Guide](../operations/deployment.md).
 
 ### Database Backups
 

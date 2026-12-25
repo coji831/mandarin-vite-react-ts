@@ -7,7 +7,7 @@ Replaces `terraform/`, which still manages the old resources. Nothing runs this 
 | `bootstrap/`                | the two Google Cloud projects, billing link, and one state bucket each | local file, keep it             |
 | `envs/nonprod`, `envs/prod` | one environment each, from `modules/environment`                       | that environment's state bucket |
 
-Railway is defined in `.railway/railway.ts`.
+Railway is set up by hand, not from this folder: `.railway/railway.ts` describes the old, stopped project.
 
 Redis is not managed here. `pinyin-pal-nonprod` and `pinyin-pal-prod` were made once in Upstash (Singapore,
 pay-as-you-go, TLS, eviction on, $20 monthly cap each); change them in the Upstash console. Put each

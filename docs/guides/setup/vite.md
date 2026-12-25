@@ -17,7 +17,7 @@ type: guide
 
 - **Monorepo**: Frontend in `apps/frontend/`, backend in `apps/backend/`
 - **Development**: Vite dev server (port 5173) proxies `/api/*` to Express backend (port 3001)
-- **Production**: Frontend deployed to Vercel, backend to Railway (direct HTTPS communication)
+- **Production**: the backend serves the built frontend from the same origin
 
 ---
 
@@ -109,41 +109,9 @@ The `proxyRes` handler above forwards `Set-Cookie` headers from the backend to t
 
 ## Production Deployment
 
-**Architecture:**
-
-```
-Browser → Vercel (Frontend) → Railway (Backend via HTTPS)
-          Direct fetch() calls to backend URL
-          NO PROXY in production
-```
-
-### Key Differences from Development
-
-1. **No Proxy**: Production frontend makes direct HTTPS requests to Railway backend
-2. **Environment Variable**: `VITE_API_URL` must point to Railway backend URL (e.g., `https://mandarin-vite-react-ts-production.up.railway.app`)
-3. **CORS**: Backend CORS must allow Vercel origin (configured via `FRONTEND_URL` env var)
-4. **Cookies**: httpOnly cookies work across domains if CORS credentials enabled
-
-### Production Configuration
-
-```env
-# .env.production (Vercel environment variables)
-VITE_API_URL=https://mandarin-vite-react-ts-production.up.railway.app
-```
-
-### Vercel Deployment
-
-- Automatic deployment on push to `main` branch
-- Build command: `npm run build` (runs Vite build from monorepo)
-- Output directory: `apps/frontend/dist`
-- Environment variables configured in Vercel dashboard
-
-### Railway Backend
-
-- Deployed from `apps/backend/` directory
-- Exposes REST API at `/api/*` routes
-- CORS configured to accept requests from Vercel domain
-- See [Backend Setup Guide](./backend-development.md) for deployment details
+The image build runs `VITE_API_URL=/ npm run build`, and the backend serves `apps/frontend/dist`
+(`WEB_DIST_DIR`), so browser and API share one origin and no proxy or cross-origin setup is involved. See
+the [Deployment Guide](../operations/deployment.md).
 
 ---
 
@@ -167,7 +135,7 @@ export function getApiUrl(endpoint: string): string {
 }
 
 // Development: VITE_API_URL is "http://localhost:3001" (proxy handles /api/*)
-// Production:  VITE_API_URL is Railway backend URL (direct HTTPS fetch)
+// Production:  VITE_API_URL is "/" (same origin)
 ```
 
 > **Auth & cookie setup:** See [Frontend-Backend Integration Guide](../integrations/frontend-backend.md) for cookie-based JWT flow, `credentials: "include"`, and CORS configuration.
@@ -196,7 +164,7 @@ Must use `VITE_` prefix:
 ```env
 # .env.local (monorepo root)
 VITE_API_URL="http://localhost:3001"  # Development
-# VITE_API_URL="https://backend.railway.app"  # Production (set in Vercel)
+# Production builds use VITE_API_URL=/ (set by the build)
 ```
 
 **Usage in Frontend Code:**

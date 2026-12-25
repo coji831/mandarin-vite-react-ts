@@ -34,7 +34,7 @@ PinyinPal is an interactive web application designed to help new learners master
 | **Cache**      | Redis (Upstash)                             |
 | **Auth**       | JWT with httpOnly cookies                   |
 | **APIs**       | Google Cloud TTS, Gemini AI                 |
-| **Deployment** | Vercel (frontend) + Railway (backend)       |
+| **Deployment** | Railway (one service: API and web app)      |
 
 > **Detailed breakdown:** See [Project Overview](docs/guides/getting-started/project-overview.md#tech-stack)
 
@@ -97,7 +97,8 @@ mandarin-vite-react-ts/
 │   └── shared-constants/  # Shared constants
 ├── content/               # Mandarin reference data (characters, radicals, pinyin, tones)
 ├── docs/                  # Architecture, guides, KB, BRs
-└── terraform/             # Infrastructure as Code
+├── infra/                 # Terraform for the current environments
+└── terraform/             # Old setup, do not apply
 ```
 
 ### Workspaces
@@ -153,29 +154,8 @@ For detailed workflow, see [Workflow Guide](docs/guides/operations/workflow.md).
 
 ## 🚀 Deployment
 
-**Production Deployment:**
-
-- **Frontend:** Deployed to Vercel (automatic deployment from main branch)
-- **Backend:** Deployed to Railway with PostgreSQL and Redis
-- **Live App:** [https://mandarin-vite-react-ts.vercel.app/](https://mandarin-vite-react-ts.vercel.app/)
-
-**Deploy Your Own:**
-
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/coji831/mandarin-vite-react-ts)
-
-**Manual Deployment:**
-
-```bash
-# Frontend (Vercel CLI)
-npm install -g vercel
-vercel
-
-# Backend (Railway CLI)
-npm install -g @railway/cli
-railway up
-```
-
-For detailed deployment instructions, see [Backend Development Guide](docs/guides/setup/backend-development.md).
+Production is [pinyin-pal.com](https://pinyin-pal.com): one Railway service serving the API and the web
+app, deployed by hand with `railway up`. See the [Deployment Guide](docs/guides/operations/deployment.md).
 
 ## 📄 License
 

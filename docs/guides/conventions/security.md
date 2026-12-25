@@ -42,7 +42,7 @@ audience: all
 
 - Use `.env.example` with placeholder values
 - Document required env vars in [Environment Setup Guide](../getting-started/environment-setup.md)
-- Store production secrets in Railway/Vercel dashboards
+- Store production secrets in the Railway dashboard
 - Rotate secrets regularly
 
 **Emergency response if secrets committed:**

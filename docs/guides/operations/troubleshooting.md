@@ -822,6 +822,9 @@ taskkill /PID <PID> /F
 
 ### 🔴 Railway→Vercel Integration — `VITE_API_URL` Not Syncing
 
+> **Old setup only (before 2026-12-25).** The web app is now served by the backend; see the
+> [Deployment Guide](./deployment.md).
+
 **Symptom:** Railway environment variables were synced to Vercel, but `RAILWAY_PUBLIC_DOMAIN` (a Railway system variable) was not.
 
 **Root Cause:** Railway's Vercel integration only syncs **custom user-defined variables**, not Railway system-provided variables like `RAILWAY_PUBLIC_DOMAIN`.

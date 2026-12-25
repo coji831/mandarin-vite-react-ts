@@ -54,7 +54,7 @@ export const corsMiddleware = cors({
 
 ```env
 # .env.local
-FRONTEND_URL=http://localhost:5173  # Dev: localhost, Prod: Vercel domain
+FRONTEND_URL=http://localhost:5173  # Dev: localhost, Prod: the app's own public origin
 ```
 
 **Server Initialization:**
@@ -92,13 +92,10 @@ app.use(corsMiddleware); // CORS configuration (apply ONCE only)
 - Cookies: Forwarded by Vite proxy to backend
 - Credentials: `include` in fetch requests
 
-**Production (Vercel + Railway):**
+**Production (one service):**
 
-- Frontend: `https://yourapp.vercel.app`
-- Backend: `https://yourapp-backend.railway.app`
-- CORS origin: `https://yourapp.vercel.app`
-- Cookies: Direct HTTPS requests, no proxy
-- Credentials: `include` in fetch requests
+- The backend serves the built frontend, so both are `https://pinyin-pal.com`
+- `VITE_API_URL=/`; requests are same-origin, no proxy
 
 ---
 
@@ -280,17 +277,15 @@ JWT_ACCESS_EXPIRY=15m
 JWT_REFRESH_EXPIRY=7d
 ```
 
-**Production (Railway / Vercel):**
+**Production (Railway):**
 
 ```env
-# Vercel Environment Variables
-VITE_API_URL=https://yourapp-backend.railway.app
-
-# Railway Backend Environment Variables
-FRONTEND_URL=https://yourapp.vercel.app
-JWT_SECRET=[generate with: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"]
-JWT_REFRESH_SECRET=[generate with: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"]
+FRONTEND_URL=https://pinyin-pal.com
+JWT_SECRET=[generate]
+JWT_REFRESH_SECRET=[generate, different]
 ```
+
+See the [secret inventory](../operations/secret-inventory.md).
 
 ---
 

@@ -7,6 +7,9 @@ type: guide
 
 # IaC Migration — Phase 1 Deployment Runbook
 
+> **Historical:** describes the hosting used before 2026-12-25. Current setup: the
+> [Deployment Guide](../../guides/operations/deployment.md).
+
 **Date:** 2026-07-04 | **Repo:** coji831/mandarin-vite-react-ts  
 **Author:** AI Agent (Copilot DeepSeek Flash)  
 **Status:** Phase 1 complete — all core infrastructure provisioned and verified  

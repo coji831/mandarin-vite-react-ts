@@ -28,8 +28,8 @@ type: architecture
 
 PinyinPal is a **full-stack Mandarin learning platform** built with:
 
-- **Frontend**: React 19.1.0 + TypeScript + Vite (deployed to Vercel)
-- **Backend**: Node.js + NestJS 11 (Express adapter) (deployed to Railway)
+- **Frontend**: React 19.1.0 + TypeScript + Vite
+- **Backend**: Node.js + NestJS 11 (Express adapter), which also serves the built frontend (Railway)
 - **Database**: PostgreSQL with Prisma ORM (hosted on Neon)
 - **Cache**: Redis (Upstash) for API response caching
 - **External APIs**: Google Cloud TTS, Google Cloud Storage, Gemini AI
@@ -56,7 +56,8 @@ mandarin-vite-react-ts/
 │   ├── words/            # words.json + index.json
 │   ├── pinyin/ strokes/ tones/ references/   # Reference data sets
 │   └── seed/             # Seed pipeline source — phase1/, phase2/ aggregate JSON
-└── terraform/             # Infrastructure as Code (GCS, IAM)
+├── infra/                 # Terraform: Google projects, buckets, Neon
+└── terraform/             # Old setup, do not apply
 ```
 
 **See detailed structure:**
@@ -434,12 +435,11 @@ Personalized error explanations for incorrect quiz answers via Gemini API, with 
 
 **Production Environment:**
 
-| Component | Platform | Trigger          | Runtime                 |
-| --------- | -------- | ---------------- | ----------------------- |
-| Frontend  | Vercel   | Push to `main`   | Node.js 20 (Vite build) |
-| Backend   | Railway  | Push to `main`   | Node.js 24 (NestJS 11)  |
-| Database  | Neon     | Manual migration | PostgreSQL 17           |
-| Cache     | Upstash  | Always-on        | Redis 7                 |
+| Component     | Platform | Updated by                   | Runtime       |
+| ------------- | -------- | ---------------------------- | ------------- |
+| API + web app | Railway  | `railway up`, by hand        | Node.js 24    |
+| Database      | Neon     | migrations before each start | PostgreSQL 17 |
+| Cache         | Upstash  | always on                    | Redis         |
 
 **Development Environment:**
 
@@ -449,13 +449,12 @@ Personalized error explanations for incorrect quiz answers via Gemini API, with 
 
 **CI/CD:**
 
-- Automatic deployments on push to `main`
-- Backend runs Prisma migrations before deploy (`.railway/railway.ts` `preDeploy`)
-- Frontend builds via Vercel with automatic preview URLs
+- CI checks pull requests and `main`; nothing is deployed to staging or production automatically
+- Previews follow `main`, and each pull request gets its own environment
 
 **See deployment guides:**
 
-- Backend: [Backend Development Guide](./guides/setup/backend-development.md#deployment)
+- [Deployment Guide](./guides/operations/deployment.md)
 - Environment variables: [Environment Setup Guide](./guides/getting-started/environment-setup.md)
 
 ## Testing Strategy

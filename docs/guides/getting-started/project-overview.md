@@ -24,7 +24,7 @@ type: guide
 | **Database**   | PostgreSQL + Prisma ORM                           | Data persistence, migrations, type-safe queries  |
 | **Cache**      | Redis (optional)                                  | TTS caching, conversation caching, rate limiting |
 | **Auth**       | JWT (access + refresh tokens)                     | Cookie-based authentication                      |
-| **Deployment** | Vercel (frontend) + Railway (backend)             | Production hosting                               |
+| **Deployment** | Railway (one service: API and web app)            | Production hosting                               |
 
 ---
 
