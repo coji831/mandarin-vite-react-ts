@@ -11,12 +11,18 @@ import { TypingItemNotFoundError, TypingVerifyService } from "../TypingVerifySer
 const recordRating = vi.fn();
 const findCharacterForTyping = vi.fn();
 
-const service = new TypingVerifyService({ recordRating }, { findCharacterForTyping });
+const record = vi.fn();
+
+const service = new TypingVerifyService({ recordRating }, { findCharacterForTyping }, { record });
 
 describe("TypingVerifyService.verify (Story 40-3)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    findCharacterForTyping.mockResolvedValue({ id: "ch_1001", glyph: "好" });
+    findCharacterForTyping.mockResolvedValue({
+      id: "ch_1001",
+      glyph: "好",
+      readings: [{ pinyin: "hǎo" }],
+    });
     recordRating.mockResolvedValue({ nextReview: new Date(), intervalDays: 1, studyCount: 1 });
   });
 
@@ -41,6 +47,21 @@ describe("TypingVerifyService.verify (Story 40-3)", () => {
       rating: "again",
       skillDimension: "digital_recognition",
     });
+  });
+
+  it("logs a wrong candidate by syllable, never the candidate itself (Story 40-5)", async () => {
+    await service.verify("u1", { itemId: "ch_1001", candidate: "中" });
+    expect(record).toHaveBeenCalledWith("u1", {
+      type: "typing_candidate_wrong",
+      payload: { itemId: "ch_1001", syllable: "hǎo" },
+    });
+  });
+
+  it("logs nothing for a correct candidate or a character with no reading (Story 40-5)", async () => {
+    await service.verify("u1", { itemId: "ch_1001", candidate: "好" });
+    findCharacterForTyping.mockResolvedValue({ id: "ch_2", glyph: "嗯", readings: [] });
+    await service.verify("u1", { itemId: "ch_2", candidate: "中" });
+    expect(record).not.toHaveBeenCalled();
   });
 
   it("looks the item up by the id it was given", async () => {

@@ -48,6 +48,8 @@ function makePorts(
     acknowledged: boolean;
     rows: SpokenMasteryRow[];
     revealTaps: number;
+    tokensOpened: number;
+    wrongSyllables: string[];
     now: Date;
     flagOn: boolean;
   }> = {},
@@ -59,6 +61,10 @@ function makePorts(
     })),
     findSpokenRows: vi.fn(async () => overrides.rows ?? masteredRows(0)),
     countRevealTapsSince: vi.fn(async () => overrides.revealTaps ?? 0),
+    sumReaderTokensSince: vi.fn(async () => overrides.tokensOpened ?? 0),
+    listWrongCandidatesSince: vi.fn(async () =>
+      (overrides.wrongSyllables ?? []).map((syllable) => ({ syllable })),
+    ),
     now: vi.fn(() => overrides.now ?? new Date("2026-12-20T00:00:00Z")),
   };
   const releaseFlags = {
@@ -126,6 +132,18 @@ describe("pivot status — the pivot flag (Epic 40 / Story 40-5 AC1)", () => {
     expect(ports.countRevealTapsSince).not.toHaveBeenCalled();
   });
 
+  it("readiness is taps over tokens opened, and distinct wrong syllables (Story 40-5)", async () => {
+    const { service } = makePorts({
+      revealTaps: 5,
+      tokensOpened: 100,
+      wrongSyllables: ["hao", "hao", "ma"],
+    });
+
+    const status = await service.getStatus("user-1");
+
+    expect(status.readiness).toEqual({ dependencyRatio: 0.05, homophoneClusters: 2 });
+  });
+
   it("the status carries the track, the mastered count and the threshold", async () => {
     const { service } = makePorts({ rows: masteredRows(7) });
 
@@ -158,6 +176,8 @@ describe("pivot status — preview acknowledgment gate (Epic 40 / Story 40-6)", 
       findGate: vi.fn(async () => ({ track: "fast_casual" as const, acknowledged })),
       findSpokenRows: vi.fn(async () => masteredRows(threshold)),
       countRevealTapsSince: vi.fn(async () => 0),
+      sumReaderTokensSince: vi.fn(async () => 0),
+      listWrongCandidatesSince: vi.fn(async () => []),
       now: vi.fn(() => new Date("2026-12-20T00:00:00Z")),
     };
     const service = new PivotStatusService(ports as PivotStatusPorts, {
@@ -376,7 +396,14 @@ describe("createPivotStatusService (repository wiring)", () => {
         masteredRows(GATE_THRESHOLDS.PIVOT_MASTERED_SPOKEN_MIN),
       ),
     };
-    const activityService = { countRevealTapsSince: vi.fn(async () => 2) };
+    const activityService = {
+      countRevealTapsSince: vi.fn(async () => 2),
+      listEventsSince: vi.fn(async (_userId: string, type: string) =>
+        type === "reader_tokens_opened"
+          ? [{ payload: { tokenCount: 30 } }, { payload: { tokenCount: 10 } }]
+          : [{ payload: { syllable: "hao" } }],
+      ),
+    };
     const service = createPivotStatusService({
       pivotRepository: pivotRepository as never,
       activityService: activityService as never,
@@ -392,6 +419,7 @@ describe("createPivotStatusService (repository wiring)", () => {
     expect(status.track).toBe("fast_casual");
     expect(status.acknowledged).toBe(true);
     expect(status.pivoted).toBe(true);
+    expect(status.readiness).toEqual({ dependencyRatio: 0.05, homophoneClusters: 1 });
   });
 
   it("a PhaseGate with a null acknowledgment timestamp is eligible but not pivoted", async () => {
@@ -405,7 +433,10 @@ describe("createPivotStatusService (repository wiring)", () => {
           masteredRows(GATE_THRESHOLDS.PIVOT_MASTERED_SPOKEN_MIN),
         ),
       } as never,
-      activityService: { countRevealTapsSince: vi.fn(async () => 0) } as never,
+      activityService: {
+        countRevealTapsSince: vi.fn(async () => 0),
+        listEventsSince: vi.fn(async () => []),
+      } as never,
       releaseFlags: { isEnabled: async () => true },
     });
 
@@ -420,7 +451,10 @@ describe("createPivotStatusService (repository wiring)", () => {
         findPhaseGateByUser: vi.fn(async () => null),
         findAudioSpokenWordEvidence: vi.fn(async () => masteredRows(999)),
       } as never,
-      activityService: { countRevealTapsSince: vi.fn(async () => 0) } as never,
+      activityService: {
+        countRevealTapsSince: vi.fn(async () => 0),
+        listEventsSince: vi.fn(async () => []),
+      } as never,
       releaseFlags: { isEnabled: async () => true },
     });
 

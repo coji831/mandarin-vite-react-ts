@@ -50,7 +50,11 @@ describe("POST /v1/study/typing/verify (Story 40-3, hermetic)", () => {
       providers: [
         {
           provide: TypingVerifyService,
-          useValue: new TypingVerifyService({ recordRating }, { findCharacterForTyping }),
+          useValue: new TypingVerifyService(
+            { recordRating },
+            { findCharacterForTyping },
+            { record: vi.fn() },
+          ),
         },
         { provide: JwtService, useValue: jwtService },
         RequireAuthGuard,

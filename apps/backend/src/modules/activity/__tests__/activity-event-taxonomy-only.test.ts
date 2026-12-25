@@ -1,7 +1,7 @@
 /**
  * @file apps/backend/src/modules/activity/__tests__/activity-event-taxonomy-only.test.ts
  * @description Epic 32 / Story 32-6 tests: the discriminated union covers all
- *   13 `ACTIVITY_EVENT_TYPES` (both directions), the eight taxonomy-only
+ *   15 `ACTIVITY_EVENT_TYPES` (both directions), the eight taxonomy-only
  *   members validate their fixtures (incl. T20 leg-1 sample capture tags),
  *   strict bounds/unknown-key rejection, recursive PII rejection and a
  *   conservative production-source scan proving nothing outside the activity
@@ -38,6 +38,8 @@ const EXPECTED_ACTIVITY_EVENT_TYPES = [
   "quiz_completed",
   "register_cta_shown",
   "track_selected",
+  "reader_tokens_opened",
+  "typing_candidate_wrong",
 ];
 
 const TAXONOMY_ONLY_MEMBERS = [...TAXONOMY_ONLY_ACTIVITY_EVENT_TYPES];
@@ -59,14 +61,14 @@ function withPayloadOverride(event: ActivityEventInput, overrides: Record<string
   return { type: event.type, payload };
 }
 
-describe("ActivityEvent 13-member union parity (Story 32-6)", () => {
+describe("ActivityEvent 15-member union parity (Story 32-6)", () => {
   it("discriminated union keys match ACTIVITY_EVENT_TYPES exactly (both directions)", () => {
     const unionKeys = activityEventSchema.options.map(
       (option) => option.shape.type.value as string,
     );
 
-    expect(unionKeys).toHaveLength(13);
-    expect(new Set(unionKeys).size).toBe(13);
+    expect(unionKeys).toHaveLength(15);
+    expect(new Set(unionKeys).size).toBe(15);
     expect([...unionKeys].sort()).toEqual([...ACTIVITY_EVENT_TYPES].sort());
     expect([...ACTIVITY_EVENT_TYPES]).toEqual(EXPECTED_ACTIVITY_EVENT_TYPES);
 

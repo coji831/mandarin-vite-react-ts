@@ -116,7 +116,7 @@ describe("LearnerContextBuilder (Story 43-04)", () => {
       const snapshot = await builderWith().build(USER);
 
       expect(snapshot.signals.map((signal) => signal.type)).toEqual([...ACTIVITY_EVENT_TYPES]);
-      expect(snapshot.signals).toHaveLength(13);
+      expect(snapshot.signals).toHaveLength(15);
     });
 
     it("carries the counts the signal source reports", async () => {

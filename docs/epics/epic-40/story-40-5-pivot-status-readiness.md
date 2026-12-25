@@ -1,13 +1,13 @@
 ---
 purpose: "Story 40-5 — Pivot status and readiness endpoint (backend)"
-status: deferred
-last-verified: 2026-12-20
+status: completed
+last-verified: 2026-12-25
 type: story
 ---
 
 # Story 40-5: Pivot status and readiness
 
-**Status:** deferred — the route, status service, provider and clock test landed; the two readiness-metric ACs stay open (no recorded data source). Deferred to the Epic 32 taxonomy decision carried to Epic 47 (see README, Verification (at close)).
+**Status:** completed (2026-12-25). Deferred at the epic close (2026-12-20) for two unrecorded readiness inputs; both are now recorded.
 
 ## Requirement
 
@@ -20,8 +20,8 @@ The status replaces the always-false pivot fixture that Epic 39 left in place.
 - [x] `GET /v1/progression/pivot-status` returns `{ pivoted, track, masteredSpoken, threshold, readiness: { dependencyRatio, homophoneClusters } }`, with an OpenAPI entry.
 - [x] The route is added to `ROUTE_PATTERNS` as `progressionPivotStatus` in the same commit.
 - [x] `PIVOT_SIGNAL_FIXTURE` (`apps/backend/src/modules/readers/services/pivotSignal.ts`) is replaced by the real provider; the `PIVOT_SIGNAL` token is kept.
-- [ ] `dependencyRatio` is trailing-7-day reveal taps divided by reader tokens opened, and is `null` when the denominator is 0. **Not met:** the reveal-tap numerator is read; no store records reader tokens opened, so the ratio is always `null` (see Not done).
-- [ ] `homophoneClusters` is trailing-7-day wrong IME candidates grouped by Pinyin syllable. **Not met:** the verify route (Story 40-3) records only the SRS rating, not the candidate or its syllable, so the count is always `0` (see Not done).
+- [x] `dependencyRatio` is trailing-7-day reveal taps divided by reader tokens opened, and is `null` when the denominator is 0.
+- [x] `homophoneClusters` is trailing-7-day wrong IME candidates grouped by Pinyin syllable.
 - [x] Readiness never changes `pivoted` (test).
 
 ### Rules
@@ -44,7 +44,14 @@ The status replaces the always-false pivot fixture that Epic 39 left in place.
 | `npm test` (changed scope)                        | pass: shared-constants 99 tests, shared-utils 82 tests                                                                               |
 | `npm run check:commit-message` (gate 21)          | run after the story commit lands                                                                                                     |
 
-## Status
+## Close of the two readiness inputs (2026-12-25)
+
+- `reader_tokens_opened` (`passageId`, `tokenCount` = the passage word count) is logged on each `GET /v1/readers/passages/:id` by a signed-in learner. Opening the same passage again counts again.
+- `typing_candidate_wrong` (`itemId`, `syllable` = the character's first reading) is logged by the typing verify service after a wrong candidate. The candidate itself is not stored, and a character with no reading logs nothing.
+- Both go through `ActivityService.record` (best-effort) and need no migration. Counting starts at deploy; earlier opens and candidates are not backfilled.
+- Checked 2026-12-25: `npx vitest run` in apps/backend passed (359 files, 3677 tests before the switch metric test was added); `npm run typecheck` passed.
+
+## Status (at epic close, 2026-12-20)
 
 - **Status:** deferred (reason: two readiness-input ACs unmet, no recorded source). The route, the status service, the pivot provider, the study queue wiring and the clock test are complete. Two readiness inputs have no recorded data source, so `dependencyRatio` and `homophoneClusters` are in their empty state for every learner. The two ACs above stay open until the owner decides the source (see Not done).
 - Commits: the story commit on branch `epic-40-rolling-lag-pivot`, subject `feat(epic-40): add pivot status route and readiness diagnostic` (SHA derived at epic close). The reveal fix is a separate commit, `fix(epic-40): reject reveal for unknown word id`, which is the only change to Story 40-4's behaviour.

@@ -27,6 +27,10 @@ import {
 } from "./pivotPredicate.js";
 import { GATE_THRESHOLDS } from "../../../config/gate-thresholds.js";
 import { PivotRepository } from "../repositories/PivotRepository.js";
+import type {
+  ReaderTokensOpenedPayload,
+  TypingCandidateWrongPayload,
+} from "@mandarin/shared-types";
 import { ActivityService } from "../../activity/index.js";
 import type { ReleaseFlagEvaluator } from "../../release-flags/index.js";
 
@@ -79,6 +83,10 @@ export interface PivotStatusPorts {
   findSpokenRows(userId: string): Promise<SpokenMasteryRow[]>;
   /** Count of `pinyin_reveal_logged` events created at or after `since`. */
   countRevealTapsSince(userId: string, since: Date): Promise<number>;
+  /** Word tokens in the passages opened at or after `since`. */
+  sumReaderTokensSince(userId: string, since: Date): Promise<number>;
+  /** The Pinyin syllable of each wrong typing candidate at or after `since`. */
+  listWrongCandidatesSince(userId: string, since: Date): Promise<WrongCandidate[]>;
   /** Clock for the readiness window only; the pivot never reads it. */
   now(): Date;
 }
@@ -141,12 +149,12 @@ export class PivotStatusService {
     const since = new Date(this.ports.now().getTime() - READINESS_WINDOW_DAYS * MS_PER_DAY);
     const revealTaps = await this.ports.countRevealTapsSince(userId, since);
 
+    const tokensOpened = await this.ports.sumReaderTokensSince(userId, since);
+    const wrongCandidates = await this.ports.listWrongCandidatesSince(userId, since);
+
     const readiness: PivotReadiness = {
-      // The reader-token-open count is not recorded anywhere yet, so the denominator is
-      // unknown and the ratio stays in its empty state. See the Story 40-5 limitations.
-      dependencyRatio: computeDependencyRatio(revealTaps, null),
-      // Wrong IME candidates are not recorded per attempt yet, so no clusters are counted.
-      homophoneClusters: countHomophoneClusters([]),
+      dependencyRatio: computeDependencyRatio(revealTaps, tokensOpened),
+      homophoneClusters: countHomophoneClusters(wrongCandidates),
     };
 
     return {
@@ -168,7 +176,7 @@ export class PivotStatusService {
  */
 export function createPivotStatusService(deps: {
   pivotRepository: Pick<PivotRepository, "findPhaseGateByUser" | "findAudioSpokenWordEvidence">;
-  activityService: Pick<ActivityService, "countRevealTapsSince">;
+  activityService: Pick<ActivityService, "countRevealTapsSince" | "listEventsSince">;
   releaseFlags: PivotReleaseFlags;
   now?: () => Date;
 }): PivotStatusService {
@@ -185,6 +193,15 @@ export function createPivotStatusService(deps: {
         (await deps.pivotRepository.findAudioSpokenWordEvidence(userId)).map(toSpokenMasteryRow),
       countRevealTapsSince: (userId, since) =>
         deps.activityService.countRevealTapsSince(userId, since),
+      sumReaderTokensSince: async (userId, since) =>
+        (await deps.activityService.listEventsSince(userId, "reader_tokens_opened", since)).reduce(
+          (total, event) => total + (event.payload as ReaderTokensOpenedPayload).tokenCount,
+          0,
+        ),
+      listWrongCandidatesSince: async (userId, since) =>
+        (await deps.activityService.listEventsSince(userId, "typing_candidate_wrong", since)).map(
+          (event) => ({ syllable: (event.payload as TypingCandidateWrongPayload).syllable }),
+        ),
       now: deps.now ?? (() => new Date()),
     },
     deps.releaseFlags,

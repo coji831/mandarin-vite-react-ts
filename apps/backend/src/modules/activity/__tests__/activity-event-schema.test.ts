@@ -1,7 +1,7 @@
 /**
  * @file apps/backend/src/modules/activity/__tests__/activity-event-schema.test.ts
  * @description Contract + schema tests for Epic 32 / Story 32-1: the closed
- *   13-member taxonomy in `@mandarin/shared-types` and the strict Zod schemas
+ *   15-member taxonomy in `@mandarin/shared-types` and the strict Zod schemas
  *   for the five closed-epic write-surface members.
  */
 import { describe, it, expect } from "vitest";
@@ -26,6 +26,8 @@ const EXPECTED_EVENT_TYPES = [
   "quiz_completed",
   "register_cta_shown",
   "track_selected",
+  "reader_tokens_opened",
+  "typing_candidate_wrong",
 ];
 
 const VALID_EVENTS = {
@@ -75,8 +77,8 @@ const VALID_EVENTS = {
 } as const;
 
 describe("ActivityEvent taxonomy contract (shared-types)", () => {
-  it("exports exactly the 13 closed taxonomy members in README order", () => {
-    expect(ACTIVITY_EVENT_TYPES).toHaveLength(13);
+  it("exports exactly the 15 closed taxonomy members in README order", () => {
+    expect(ACTIVITY_EVENT_TYPES).toHaveLength(15);
     expect([...ACTIVITY_EVENT_TYPES]).toEqual(EXPECTED_EVENT_TYPES);
   });
 

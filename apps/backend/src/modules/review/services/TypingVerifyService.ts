@@ -12,6 +12,7 @@
  * write throws, no SRS write happens.
  */
 import { SKILL_DIMENSIONS } from "@mandarin/shared-constants";
+import type { ActivityService } from "../../activity/index.js";
 import type { HandwritingRepository } from "../repositories/HandwritingRepository.js";
 import type { ReviewService } from "./ReviewService.js";
 
@@ -32,10 +33,17 @@ export class TypingItemNotFoundError extends Error {
   }
 }
 
+/** The primary reading's Pinyin, or `null` when the character has none. */
+function primarySyllable(readings: unknown): string | null {
+  const first = Array.isArray(readings) ? (readings[0] as { pinyin?: unknown } | undefined) : null;
+  return typeof first?.pinyin === "string" && first.pinyin.length > 0 ? first.pinyin : null;
+}
+
 export class TypingVerifyService {
   constructor(
     private readonly reviewService: Pick<ReviewService, "recordRating">,
     private readonly handwritingRepository: Pick<HandwritingRepository, "findCharacterForTyping">,
+    private readonly activityService: Pick<ActivityService, "record">,
   ) {}
 
   async verify(userId: string, input: TypingVerifyInput): Promise<TypingVerifyResult> {
@@ -49,6 +57,14 @@ export class TypingVerifyService {
       rating: isCorrect ? "good" : "again",
       skillDimension: SKILL_DIMENSIONS.DIGITAL_RECOGNITION,
     });
+    // Story 40-5: a wrong candidate is logged by syllable, after the SRS write succeeded.
+    const syllable = primarySyllable(character.readings);
+    if (!isCorrect && syllable !== null) {
+      this.activityService.record(userId, {
+        type: "typing_candidate_wrong",
+        payload: { itemId: character.id, syllable },
+      });
+    }
     return { is_correct: isCorrect };
   }
 }

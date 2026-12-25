@@ -193,6 +193,13 @@ export class ReadersNestController {
 
     try {
       const result = await this.readersService.getPassage(id, userId);
+      // Story 40-5: the dependency-ratio denominator. Fire-and-forget, signed-in only.
+      if (userId) {
+        this.activityService.record(userId, {
+          type: "reader_tokens_opened",
+          payload: { passageId: id, tokenCount: result.passage.wordCount },
+        });
+      }
       return this.formatPassageResponse(result);
     } catch (err) {
       if (err instanceof PassageNotFoundError) {

@@ -7,7 +7,7 @@ type: planning
 
 # Epic 40: Rolling Lag & the Pivot
 
-**Status:** completed — closed 2026-12-20 on the binding text [`docs/planning/epics/epic-40.md`](../../planning/epics/epic-40.md), which wins on conflict. Six of seven stories are completed; story 40-5 is deferred (see the close record below). AC5 (readiness values) is deferred to Epic 47 with the reason recorded under Deferrals. Carries MVP-11, MVP-12. Blocks 41 and 47 until they are planned; 48 follows transitively.
+**Status:** completed — closed 2026-12-20 on the binding text [`docs/planning/epics/epic-40.md`](../../planning/epics/epic-40.md), which wins on conflict. Six of seven stories are completed; story 40-5 is deferred (see the close record below). AC5 (readiness values) is deferred to Epic 47 with the reason recorded under Deferrals. Carries MVP-11, MVP-12. Blocks 41 and 47 until they are planned; 48 follows transitively. Update 2026-12-25: story 40-5 is completed; both readiness values are now recorded (see its story doc).
 
 ## Goal
 
@@ -99,7 +99,7 @@ The types, routes and events this epic owns. A consumer reads these, never this 
 | 40-2 | Post-pivot band profile                  | completed | —      |
 | 40-3 | Typing verify endpoint                   | completed | —      |
 | 40-4 | Reveal event through the activity writer | completed | —      |
-| 40-5 | Pivot status and readiness               | deferred  | —      |
+| 40-5 | Pivot status and readiness               | completed | —      |
 | 40-6 | Reader pivot wiring                      | completed | —      |
 | 40-7 | IME drill and 0% Handwriting badge       | completed | —      |
 
@@ -242,6 +242,8 @@ unblocks Epic 41. Epic 47 still depends on Epic 41 and stays blocked by that.
 - (f) Review fixes for story 40-6 (see the "Review fixes" section below): reveal gating on auth, the separate
   `acknowledge-error` state, and `buildImeDrillItem` removed from the hooks barrel. Recorded here so the carry-forward is
   visible from the follow-ups list.
+
+**Update 2026-12-25:** story 40-5 is completed and AC5's readiness values are measured. The close statements below that say `dependencyRatio` is always `null` and `homophoneClusters` is always `0` record the 2026-12-20 state.
 
 **Deferred stories.** Story 40-5 is `deferred`: the route, status service, provider and clock test are complete; the
 two readiness-metric ACs have no recorded source (see its Status section).
