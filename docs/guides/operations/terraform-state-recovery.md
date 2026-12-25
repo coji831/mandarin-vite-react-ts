@@ -9,6 +9,8 @@ tags: epic-24, terraform, iac, state, gcp, preview-environments
 
 # Terraform State Recovery — State-Loss Hazard & Runbook (Remote State in GCS)
 
+> **Stale since the 2026-12-25 cutover:** `preview.yml` and `apps/backend/railway.toml` were removed, and production now deploys to Railway `pinyin-pal-prod` with `railway up`. Passages below that describe the old setup have not been rewritten; see [`.railway/railway.ts`](../../../.railway/railway.ts).
+
 **Last Updated:** September 4, 2026
 **Purpose:** Concise owner runbook for recovering Terraform state if it is ever lost/missing — now that state is **remote** in `gs://pinyin-pal-tfstate` (versioned; backend `gcs`, prefix `terraform/state`; adopted 2026-09-03) rather than a local-only file. Path A = restore from the bucket, Path B = reconstruct by import, Path C = stop. Includes the full 13-resource import table (the old `tts_role` project-IAM never existed live and is removed), the plan guard, and the post-apply `GCP_PREVIEW_SA_KEY` steps.
 
@@ -314,4 +316,4 @@ After the secret is set, confirm the per-PR wiring end to end. **`preview.yml` i
 - **IaC onboarding:** [`../iac-onboarding.html`](../iac-onboarding.html) (full infra walkthrough; §4 secret rotation `#secret-rotation`; documents the 2026-09-04 simplification — Vercel = single TF Production `VITE_API_URL`, previews Vercel-native, per-PR Vercel automation removed)
 - **IaC Phase-1 runbook:** [`../../knowledge-base/infrastructure/iac-phase1-migration-runbook.md`](../../knowledge-base/infrastructure/iac-phase1-migration-runbook.md) (inventory §2, GitHub table §4.3, disaster recovery §8 — note its §5.2 "Railway → Vercel auto-syncs `VITE_API_URL`" narrative is **superseded** — the integration is real but does not sync `VITE_API_URL`, which is Terraform-managed in `vercel.tf` as a **single Production var**; Vercel previews are **Vercel-native** auto-builds, 2026-09-04)
 - **Terraform:** [`../../../terraform/README.md`](../../../terraform/README.md) (file layout, additive preview SA + sandbox bucket, **remote-state + locking adopted 2026-09-03** — GCS bucket `gs://pinyin-pal-tfstate`, versioned)
-- **Workflow truth source:** [`../../../.github/workflows/preview.yml`](../../../.github/workflows/preview.yml) (per-PR env upserts that consume `GCP_PREVIEW_SA_KEY`)
+- **Workflow truth source:** `.github/workflows/preview.yml` (removed 2026-12-25) (per-PR env upserts that consume `GCP_PREVIEW_SA_KEY`)

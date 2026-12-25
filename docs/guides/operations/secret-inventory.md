@@ -9,6 +9,8 @@ tags: secrets, registry, inventory, github-actions, railway, gcp, terraform, ver
 
 # Secrets & Resources — Canonical Inventory (Cross-Surface Ledger)
 
+> **Stale since the 2026-12-25 cutover:** `preview.yml` and `apps/backend/railway.toml` were removed, and production now deploys to Railway `pinyin-pal-prod` with `railway up`. Passages below that describe the old setup have not been rewritten; see [`.railway/railway.ts`](../../../.railway/railway.ts).
+
 **Last Updated:** December 22, 2026
 **Purpose:** The single source of truth for every secret, variable, and fixed resource identifier across **LOCAL → GITHUB → GCP → RAILWAY → NEON → UPSTASH → VERCEL**. Docs and runbooks link here; **never duplicate these tables elsewhere**.
 
@@ -225,4 +227,4 @@ This ledger is correct as of `last-verified` 2026-09-04. Refresh it **on every r
 - **IaC file layout & plan/apply workflow:** [`../../../terraform/README.md`](../../../terraform/README.md) — Terraform file map, service-account keys, the `GCP_TF_SA_KEY`/`GCP_PREVIEW_SA_KEY` plan/apply contract.
 - **IaC Phase-1 runbook:** [`../../knowledge-base/infrastructure/iac-phase1-migration-runbook.md`](../../knowledge-base/infrastructure/iac-phase1-migration-runbook.md) — inventory + GitHub table §4.3 (its §4.3 dead-name rows pruned 2026-09-03; `UPSTASH_EMAIL` re-added there 2026-09-04 (required — Upstash provider)) + disaster recovery.
 - **Backend-authoritative env surface:** [`../../../apps/backend/src/shared/config/index.ts`](../../../apps/backend/src/shared/config/index.ts) — full env list + `validateConfig()` (7 fail-fast criticals) + direct readers (`shared/utils/logger.ts` `LOG_LEVEL`, `JwtService`/`ToneGateTokenService`/`ToneGateGuestIdentityService` `APP_ENV`, `GeminiService`/`AudioService` `HEALTH_PROBE_EXTERNAL`, `config/hsk.ts` `HSK_SYLLABUS`).
-- **Ground-truth workflows:** [`../../../.github/workflows/preview.yml`](../../../.github/workflows/preview.yml) (per-PR upserts) · `terraform-plan.yml` / `terraform-apply.yml` (provider env contract).
+- **Ground-truth workflows:** `.github/workflows/preview.yml` (removed 2026-12-25) (per-PR upserts) · `terraform-plan.yml` / `terraform-apply.yml` (provider env contract).

@@ -1,13 +1,15 @@
 ---
 purpose: "Story 31-1 — Q11 validation record & vendor scorer wiring (M2 gate: AC4 is the M2 gated-milestone record, not an M1 close condition; OI-7 six-part record; vendor path, pre-registered threshold, latency baseline; #10 dense-data premise escalation)"
 status: planned
-last-verified: 2026-12-17
+last-verified: 2026-12-25
 type: story
 ---
 
 # Story 31-1: Q11 Validation Record & De-Gate Evidence
 
 **Status:** planned
+
+> **Owner decision (2026-12-25):** deferred to its own track. The product audit does not wait for it: tone grading stays not served (`NotConfiguredToneScorer`), and the audit records that as a known, waived gap. Nothing in this story has been built.
 
 ## Requirement
 

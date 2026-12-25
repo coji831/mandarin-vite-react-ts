@@ -7,6 +7,8 @@ type: guide
 
 # Deployment Guide
 
+> **Stale since the 2026-12-25 cutover:** `preview.yml` and `apps/backend/railway.toml` were removed, and production now deploys to Railway `pinyin-pal-prod` with `railway up`. Passages below that describe the old setup have not been rewritten; see [`.railway/railway.ts`](../../../.railway/railway.ts).
+
 **Last Updated:** December 17, 2026
 **Purpose:** Step-by-step guide to deploy or add a new deployment environment
 **Audience:** DevOps engineers and developers managing deployments
@@ -101,7 +103,7 @@ For the full list of frontend env vars, see [Environment Setup](../getting-start
 
 **Build Configuration:**
 
-See the actual config in [`apps/backend/railway.toml`](../../../apps/backend/railway.toml) and [`apps/backend/Procfile`](../../../apps/backend/Procfile):
+See the actual config in `apps/backend/railway.toml` (removed 2026-12-25) and [`apps/backend/Procfile`](../../../apps/backend/Procfile):
 
 ```toml
 # railway.toml (current)

@@ -9,6 +9,8 @@ tags: secrets, rotation, github-actions, railway, gcp
 
 # Secret & Key Rotation (Production + Preview)
 
+> **Stale since the 2026-12-25 cutover:** `preview.yml` and `apps/backend/railway.toml` were removed, and production now deploys to Railway `pinyin-pal-prod` with `railway up`. Passages below that describe the old setup have not been rewritten; see [`.railway/railway.ts`](../../../.railway/railway.ts).
+
 **Last Updated:** September 4, 2026
 **Purpose:** Durable owner operations guide covering production **and** preview secrets/key rotation: what the owner pastes into GitHub, what to rotate at T+0, and which fixed identifiers to keep. **Cutover event note:** this rotation is tied to per-PR preview isolation (cutover 2026-08/09); it was last applied for the `epic-24-…` release (PR #54).
 
@@ -260,4 +262,4 @@ Per-PR JWTs are **fully independent of prod**: `preview.yml` mints fresh `openss
 - **IaC Phase-1 runbook:** [`../../knowledge-base/infrastructure/iac-phase1-migration-runbook.md`](../../knowledge-base/infrastructure/iac-phase1-migration-runbook.md) (inventory §2, GitHub table §4.3, disaster recovery §8 — its GitHub table §4.3 dead-name rows pruned 2026-09-03 (`UPSTASH_EMAIL` re-added there 2026-09-04 — required))
 - **Terraform:** [`../../../terraform/README.md`](../../../terraform/README.md) (additive preview SA + sandbox bucket; local-state note)
 - **Story 24-17:** [`../../business-requirements/epic-24-nestjs-shell-migration/story-24-17-deployment-setup-pr-env.md`](../../business-requirements/epic-24-nestjs-shell-migration/story-24-17-deployment-setup-pr-env.md)
-- **Code truth sources:** [`../../../.github/workflows/preview.yml`](../../../.github/workflows/preview.yml) (per-PR upserts) · [`../../../apps/backend/src/shared/config/index.ts`](../../../apps/backend/src/shared/config/index.ts) (7 fail-fast criticals) · `apps/backend/src/shared/infrastructure/security/JwtService.ts` (env claim)
+- **Code truth sources:** `.github/workflows/preview.yml` (removed 2026-12-25) (per-PR upserts) · [`../../../apps/backend/src/shared/config/index.ts`](../../../apps/backend/src/shared/config/index.ts) (7 fail-fast criticals) · `apps/backend/src/shared/infrastructure/security/JwtService.ts` (env claim)
