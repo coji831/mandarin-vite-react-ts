@@ -1050,8 +1050,8 @@
         <div class="int-item">
           <div class="int-title">⚡ Vite Dev Proxy</div>
           <div class="int-desc">
-            In dev, Vite proxies <code>/api/*</code> to <code>localhost:3001</code>. In prod,
-            frontend (Vercel) calls backend (Railway) directly via API routes.
+            In dev, Vite proxies <code>/api/*</code> to <code>localhost:3001</code>. In prod, the
+            backend serves the built frontend from the same origin.
           </div>
           <div class="int-path">
             npm run dev (FE :5173) → proxy → npm run dev:backend (BE :3001)

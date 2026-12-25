@@ -53,9 +53,12 @@ import { ActivityService } from "../../activity/index.js";
     },
     {
       provide: TypingVerifyService,
-      useFactory: (reviewService: ReviewService, repository: HandwritingRepository) =>
-        new TypingVerifyService(reviewService, repository),
-      inject: [ReviewService, HandwritingRepository],
+      useFactory: (
+        reviewService: ReviewService,
+        repository: HandwritingRepository,
+        activityService: ActivityService,
+      ) => new TypingVerifyService(reviewService, repository, activityService),
+      inject: [ReviewService, HandwritingRepository, ActivityService],
     },
   ],
   exports: [ReviewService],

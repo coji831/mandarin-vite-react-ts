@@ -34,10 +34,12 @@ export class HandwritingRepository {
    * checks the candidate against (Epic 40 / Story 40-3); `null` when the
    * character does not exist.
    */
-  async findCharacterForTyping(itemId: string): Promise<{ id: string; glyph: string } | null> {
+  async findCharacterForTyping(
+    itemId: string,
+  ): Promise<{ id: string; glyph: string; readings: unknown } | null> {
     return prisma.character.findFirst({
       where: { OR: [{ id: itemId }, { glyph: itemId }] },
-      select: { id: true, glyph: true },
+      select: { id: true, glyph: true, readings: true },
     });
   }
 

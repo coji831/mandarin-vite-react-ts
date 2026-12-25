@@ -3,7 +3,7 @@
  *
  * Fake timers cover the bootstrap check + interval cadence, the `unref()` on
  * the timer, cleanup on destroy, `getStatus()` age/stale, the emitted
- * `gemini_health_check` event line and the `HEALTH_PROBE_EXTERNAL=false`
+ * `gemini_health_check` event line and the `HEALTH_PROBE_EXTERNAL_ENABLED=false`
  * short-circuit through the real `GeminiService.healthCheck` gate.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
@@ -28,23 +28,23 @@ import {
   GEMINI_CHECK_INTERVAL_MIN_MS,
 } from "../gemini-health.monitor.js";
 
-const ORIGINAL_HEALTH_PROBE_EXTERNAL = process.env.HEALTH_PROBE_EXTERNAL;
+const ORIGINAL_HEALTH_PROBE_EXTERNAL = process.env.HEALTH_PROBE_EXTERNAL_ENABLED;
 
 describe("GeminiHealthMonitor (Story 33-3)", () => {
   beforeEach(() => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-12-17T00:00:00.000Z"));
     eventMock.mockClear();
-    process.env.HEALTH_PROBE_EXTERNAL = "true";
+    process.env.HEALTH_PROBE_EXTERNAL_ENABLED = "true";
   });
 
   afterEach(() => {
     vi.useRealTimers();
     vi.restoreAllMocks();
     if (ORIGINAL_HEALTH_PROBE_EXTERNAL === undefined) {
-      delete process.env.HEALTH_PROBE_EXTERNAL;
+      delete process.env.HEALTH_PROBE_EXTERNAL_ENABLED;
     } else {
-      process.env.HEALTH_PROBE_EXTERNAL = ORIGINAL_HEALTH_PROBE_EXTERNAL;
+      process.env.HEALTH_PROBE_EXTERNAL_ENABLED = ORIGINAL_HEALTH_PROBE_EXTERNAL;
     }
   });
 
@@ -227,8 +227,8 @@ describe("GeminiHealthMonitor (Story 33-3)", () => {
     );
   });
 
-  it("HEALTH_PROBE_EXTERNAL=false short-circuits to false without calling the Gemini client", async () => {
-    process.env.HEALTH_PROBE_EXTERNAL = "false";
+  it("HEALTH_PROBE_EXTERNAL_ENABLED=false short-circuits to false without calling the Gemini client", async () => {
+    process.env.HEALTH_PROBE_EXTERNAL_ENABLED = "false";
     const clientHealthCheck = vi.fn(async () => true);
     const geminiService = new GeminiService({ healthCheck: clientHealthCheck } as never);
     const monitor = new GeminiHealthMonitor(geminiService, { intervalMs: 60_000 });

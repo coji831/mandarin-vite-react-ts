@@ -106,7 +106,7 @@ The backend will skip Redis initialization entirely and all cache operations ret
 | ------------------------ | -------- | ------------------------ | -------------------------------------- |
 | `REDIS_URL`              | No       | `redis://localhost:6379` | Redis connection string                |
 | `CACHE_ENABLED`          | No       | `true`                   | Enable/disable caching                 |
-| `CACHE_TTL_TTS`          | No       | `86400`                  | TTS cache TTL in seconds (24h)         |
+| `TTS_CACHE_TTL_SECONDS`  | No       | `86400`                  | TTS cache TTL in seconds (24h)         |
 | `CACHE_TTL_CONVERSATION` | No       | `3600`                   | Conversation cache TTL in seconds (1h) |
 
 **URL Formats:**
@@ -176,7 +176,7 @@ export const redisConfig = {
 export const cacheConfig = {
   enabled: process.env.CACHE_ENABLED === "true",
   ttl: {
-    tts: parseInt(process.env.CACHE_TTL_TTS || "86400", 10), // 24 hours
+    tts: parseInt(process.env.TTS_CACHE_TTL_SECONDS || "86400", 10), // 24 hours
     conversation: parseInt(process.env.CACHE_TTL_CONVERSATION || "3600", 10), // 1 hour
   },
 };

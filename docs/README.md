@@ -25,7 +25,7 @@ graph TD
 
 ## TL;DR — this repo at a glance
 
-- **Stack:** React 19 + Vite + TypeScript (frontend) · NestJS 11 (Express platform adapter) + Prisma on PostgreSQL (backend; NestJS 11 is the production entry) · Redis/Upstash cache · Vercel (FE) + Railway (BE) + Neon DB, Terraform IaC.
+- **Stack:** React 19 + Vite + TypeScript (frontend) · NestJS 11 (Express platform adapter) + Prisma on PostgreSQL (backend; NestJS 11 is the production entry) · Redis/Upstash cache · Railway (one service: API and web) + Neon DB, Terraform IaC in `infra/`.
 - **State:** Context + reducers + shared Zustand stores (`userStore`, `uiStore`, `hubStore`) plus feature stores (mnemonic, quizSession, reading, audio).
 - **Epics:** ratified roadmap + decision records in [planning](planning/) · archived back-catalog in [archive](business-requirements/archive/README.md).
 - **Ratified decisions:** BM-1 business model · epic plan 25–49 + OI-1…OI-10 · D1/D7 (NestJS 11 shell-swap) · ADR-001…005 design ADRs · ADR-006 `proposed`. Full list in `.github/decision-log.json`.
@@ -55,7 +55,7 @@ The per-class status vocabulary lives in
 **Last Updated:** December 15, 2026
 
 <!-- system-map:generated -->
-<!-- generated 2026-12-23 by scripts/generate-system-map.mjs — DO NOT EDIT; run `npm run generate:system-map` -->
+<!-- generated 2026-12-25 by scripts/generate-system-map.mjs — DO NOT EDIT; run `npm run generate:system-map` -->
 
 ## The tree
 
@@ -65,7 +65,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 - [Layer 2 · Planning — review · 34 leaves](#layer-2)
 - [Layer 3 · Architecture / Decisions — planned · 8 leaves](#layer-3)
 - [Layer 4 · Design System — review · 10 leaves](#layer-4)
-- [Layer 5 · Docs / Guides — review · 136 leaves](#layer-5)
+- [Layer 5 · Docs / Guides — review · 133 leaves](#layer-5)
 - [Layer 6 · Agentic System — active · 35 leaves](#layer-6)
 - [Layer 7 · Working / Evidence — active · 1 leaves](#layer-7)
 
@@ -185,16 +185,16 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 
 </details>
 
-<details id="layer-5"><summary>Layer 5 · Docs / Guides — review · 136 leaves</summary>
+<details id="layer-5"><summary>Layer 5 · Docs / Guides — review · 133 leaves</summary>
 
 #### Getting started
 
 | Purpose | Status | Link |
 | --- | --- | --- |
-| Comprehensive setup and workflow documentation for the PinyinPal project | **review** | [docs/guides/getting-started/README.md](guides/getting-started/README.md) |
+| Comprehensive setup and workflow documentation for the PinyinPal project | active | [docs/guides/getting-started/README.md](guides/getting-started/README.md) |
 | Single source of truth for all environment variables used by the system | active | [docs/guides/getting-started/environment-setup.md](guides/getting-started/environment-setup.md) |
 | High-level overview of the monorepo structure, tech stack, and development workflow | active | [docs/guides/getting-started/project-overview.md](guides/getting-started/project-overview.md) |
-| Get the frontend running in 5 minutes | **review** | [docs/guides/getting-started/quickstart.md](guides/getting-started/quickstart.md) |
+| Get the app running locally | active | [docs/guides/getting-started/quickstart.md](guides/getting-started/quickstart.md) |
 
 #### Setup
 
@@ -213,12 +213,12 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | Purpose | Status | Link |
 | --- | --- | --- |
 | Application-specific Redis caching patterns, key strategies, monitoring, and performance tuning | active | [docs/guides/operations/caching-patterns.md](guides/operations/caching-patterns.md) |
-| Step-by-step guide to deploy or add a new deployment environment | active | [docs/guides/operations/deployment.md](guides/operations/deployment.md) |
-| Env-isolation verification — separated-vs-shared matrix, R1–R6 risks, and the 7 owner verification items for the Epic 24 release | active | [docs/guides/operations/env-isolation.md](guides/operations/env-isolation.md) |
-| How the system's infrastructure services work together — dependencies, data flow, and ops tasks | **review** | [docs/guides/operations/infrastructure.md](guides/operations/infrastructure.md) |
-| Canonical secrets/resources ledger — one logical credential traced across GitHub, Railway, Vercel, GCP, Neon, Upstash, and local surfaces (store map, master registry, fixed identifiers, aliases/fan-out, dead names, refresh cadence) | active | [docs/guides/operations/secret-inventory.md](guides/operations/secret-inventory.md) |
-| Production + preview secrets/keys rotation — GitHub secrets/vars master table, T+0 rotation decisions, fixed identifiers, and rotation ordering | **review** | [docs/guides/operations/secret-rotation.md](guides/operations/secret-rotation.md) |
-| Runbook for Terraform state-loss recovery now that state is remote (GCS gs://pinyin-pal-tfstate, versioned) — restore state from the bucket (Path A) or reconstruct by import (Path B), with the plan guard and post-apply GCP_PREVIEW_SA_KEY steps | **review** | [docs/guides/operations/terraform-state-recovery.md](guides/operations/terraform-state-recovery.md) |
+| How to deploy, verify and roll back pinyin-pal on Railway, and how previews and staging work | active | [docs/guides/operations/deployment.md](guides/operations/deployment.md) |
+| What each pinyin-pal environment owns and what previews share | active | [docs/guides/operations/env-isolation.md](guides/operations/env-isolation.md) |
+| How the system's infrastructure services work together — dependencies, data flow, and ops tasks | active | [docs/guides/operations/infrastructure.md](guides/operations/infrastructure.md) |
+| Which variables each pinyin-pal environment needs and where each value comes from; names only | active | [docs/guides/operations/secret-inventory.md](guides/operations/secret-inventory.md) |
+| How to rotate each pinyin-pal secret without losing service | active | [docs/guides/operations/secret-rotation.md](guides/operations/secret-rotation.md) |
+| Where Terraform state lives for infra/ and how to recover it | active | [docs/guides/operations/terraform-state-recovery.md](guides/operations/terraform-state-recovery.md) |
 | Common development, deployment, and integration issues and how to resolve them | **review** | [docs/guides/operations/troubleshooting.md](guides/operations/troubleshooting.md) |
 | Step-by-step development workflow — design, plan, implement, test, review | **review** | [docs/guides/operations/workflow.md](guides/operations/workflow.md) |
 
@@ -304,9 +304,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | Hub entity-ID contract | **review** | [docs/knowledge-base/frontend/hub-entity-id-contract.md](knowledge-base/frontend/hub-entity-id-contract.md) |
 | Storybook MSW handler factories | **review** | [docs/knowledge-base/frontend/storybook-msw-handlers.md](knowledge-base/frontend/storybook-msw-handlers.md) |
 | Strategy pattern on the frontend | active | [docs/knowledge-base/frontend/strategy-pattern-frontend.md](knowledge-base/frontend/strategy-pattern-frontend.md) |
-| IaC migration — Phase 1 deployment runbook | **review** | [docs/knowledge-base/infrastructure/iac-phase1-migration-runbook.md](knowledge-base/infrastructure/iac-phase1-migration-runbook.md) |
 | Infrastructure configuration management | active | [docs/knowledge-base/infrastructure/infra-configuration-management.md](knowledge-base/infrastructure/infra-configuration-management.md) |
-| Deployment & infrastructure | **review** | [docs/knowledge-base/infrastructure/infra-deployment.md](knowledge-base/infrastructure/infra-deployment.md) |
 | Caching strategies (third-party integrations) | **review** | [docs/knowledge-base/infrastructure/integration-caching.md](knowledge-base/infrastructure/integration-caching.md) |
 | Google Cloud services | **review** | [docs/knowledge-base/infrastructure/integration-google-cloud.md](knowledge-base/infrastructure/integration-google-cloud.md) |
 | Local-first CQRS for language learning | **review** | [docs/knowledge-base/infrastructure/local-first-cqrs-language-learning.md](knowledge-base/infrastructure/local-first-cqrs-language-learning.md) |
@@ -361,7 +359,6 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 
 | Purpose | Status | Link |
 | --- | --- | --- |
-| iac onboarding | **review** | [docs/guides/iac-onboarding.html](guides/iac-onboarding.html) |
 | epic21 data architecture | **review** | [docs/visualizations/epic21-data-architecture.html](visualizations/epic21-data-architecture.html) |
 
 #### Backend docs
@@ -488,7 +485,7 @@ Full-system documentation coverage per area. Detail + doc-debt queue live in the
 | A5 Backend Shared / Infra | 8 | 0 | 0 | 8 | [coverage.md](coverage.md#a5) |
 | A6 Packages | 0 | 0 | 4 | 4 | [coverage.md](coverage.md#a6) |
 | A7 Content / Data | 0 | 9 | 0 | 9 | [coverage.md](coverage.md#a7) |
-| A8 Infra | 1 | 2 | 0 | 3 | [coverage.md](coverage.md#a8) |
+| A8 Infra | 2 | 0 | 0 | 2 | [coverage.md](coverage.md#a8) |
 | A9 Tooling / Scripts | 0 | 2 | 0 | 2 | [coverage.md](coverage.md#a9) |
 | A10 Agentic / Dev-Flow | 36 | 7 | 0 | 43 | [coverage.md](coverage.md#a10) |
 
@@ -501,8 +498,6 @@ Full-system documentation coverage per area. Detail + doc-debt queue live in the
 - ⚠️ A1 radicals: review (2026-07-08 > 6 weeks)
 - ⚠️ A1 readers: review (2026-10-29 > 6 weeks)
 - ⚠️ A3 components: review (2026-08-18 > 6 weeks)
-- ⚠️ A8 terraform/: review (2026-09-04 > 6 weeks)
-- ⚠️ A8 .github/workflows/: review (2026-06-12 > 6 weeks)
 - ⚠️ A10 conventions/api-client: review (2026-08-07 > 6 weeks)
 - ⚠️ A10 conventions/backend: review (2026-09-03 > 6 weeks)
 - ⚠️ A10 conventions/data-import-scripts: review (2026-07-24 > 6 weeks)

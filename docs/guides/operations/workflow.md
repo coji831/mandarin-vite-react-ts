@@ -93,7 +93,7 @@ See [Infrastructure Setup Guide](../operations/infrastructure.md) for complete w
 
 - [ ] **Terraform:** Run `terraform plan` → review → apply → document (see [Terraform Workflow](../operations/infrastructure.md#terraform-quick-reference))
 - [ ] **Database Schema:** Create migration → test locally → document rollback (see [Database Migrations](../operations/infrastructure.md#database-migrations-quick-reference))
-- [ ] **Deployment Config:** Update vercel.json/railway.toml → test build → deploy (see [Deployment](../operations/infrastructure.md#deployment-quick-reference))
+- [ ] **Deployment Config:** Update Dockerfile/Railway settings → test build → deploy (see [Deployment](../operations/infrastructure.md#deployment-quick-reference))
 - [ ] **Environment Variables:** Add to code with validation → update .env.example → add to production → document (see [Environment Variables](../operations/infrastructure.md#environment-variables))
 - [ ] **CI/CD Pipeline:** Test locally with `act` → update workflow YAML → test on PR (see [CI/CD Workflows](../operations/infrastructure.md#cicd-workflows))
 - [ ] **Dependencies:** Review changelog → test → update → run security audit (see [Dependency Updates](../operations/infrastructure.md#dependency-updates))

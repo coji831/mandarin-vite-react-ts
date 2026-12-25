@@ -21,7 +21,7 @@ vi.mock("../../../../shared/utils/logger.js", () => ({
 
 process.env.REDIS_URL = "";
 process.env.DATABASE_URL = process.env.DATABASE_URL ?? "postgresql://localhost:5432/test";
-process.env.JWT_SECRET = process.env.JWT_SECRET ?? "test-jwt-secret-for-unit-tests";
+process.env.JWT_ACCESS_SECRET = process.env.JWT_ACCESS_SECRET ?? "test-jwt-secret-for-unit-tests";
 process.env.JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET ?? "test-jwt-refresh-secret";
 
 const { TypingNestController } = await import("../typing-nest.controller.js");
@@ -50,7 +50,11 @@ describe("POST /v1/study/typing/verify (Story 40-3, hermetic)", () => {
       providers: [
         {
           provide: TypingVerifyService,
-          useValue: new TypingVerifyService({ recordRating }, { findCharacterForTyping }),
+          useValue: new TypingVerifyService(
+            { recordRating },
+            { findCharacterForTyping },
+            { record: vi.fn() },
+          ),
         },
         { provide: JwtService, useValue: jwtService },
         RequireAuthGuard,

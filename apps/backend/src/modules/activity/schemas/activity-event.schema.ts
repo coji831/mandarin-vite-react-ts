@@ -141,6 +141,22 @@ export const registerCtaShownPayloadSchema = activityEventPayloadBaseSchema
   })
   .strict();
 
+/** Reader passage opened by a signed-in learner (Story 40-5). */
+export const readerTokensOpenedPayloadSchema = activityEventPayloadBaseSchema
+  .extend({
+    passageId: nonEmptyString,
+    tokenCount: z.number().int().min(0),
+  })
+  .strict();
+
+/** Wrong Pinyin-IME candidate (Story 40-5). */
+export const typingCandidateWrongPayloadSchema = activityEventPayloadBaseSchema
+  .extend({
+    itemId: nonEmptyString,
+    syllable: nonEmptyString,
+  })
+  .strict();
+
 /** Account registered — payload is base-only (timestamp is the record `createdAt`). */
 export const accountRegisteredPayloadSchema = activityEventPayloadBaseSchema;
 
@@ -278,6 +294,20 @@ export const trackSelectedEventSchema = z
   })
   .strict();
 
+export const readerTokensOpenedEventSchema = z
+  .object({
+    type: z.literal("reader_tokens_opened"),
+    payload: readerTokensOpenedPayloadSchema,
+  })
+  .strict();
+
+export const typingCandidateWrongEventSchema = z
+  .object({
+    type: z.literal("typing_candidate_wrong"),
+    payload: typingCandidateWrongPayloadSchema,
+  })
+  .strict();
+
 export const activityEventSchema = z.discriminatedUnion("type", [
   conversationStartedEventSchema,
   conversationTurnEventSchema,
@@ -292,6 +322,8 @@ export const activityEventSchema = z.discriminatedUnion("type", [
   quizCompletedEventSchema,
   registerCtaShownEventSchema,
   trackSelectedEventSchema,
+  readerTokensOpenedEventSchema,
+  typingCandidateWrongEventSchema,
 ]);
 
 // ─── Recursive no-PII rule (Epic 32 / Story 32-3) ───────────────────────────

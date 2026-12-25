@@ -18,7 +18,7 @@ import { ROUTE_PATTERNS } from "@mandarin/shared-constants";
 // CacheFactory in no-op mode so compiling HealthModule makes no connection.
 process.env.REDIS_URL = "";
 process.env.DATABASE_URL = process.env.DATABASE_URL ?? "postgresql://localhost:5432/test";
-process.env.JWT_SECRET = process.env.JWT_SECRET ?? "test-jwt-secret-for-unit-tests";
+process.env.JWT_ACCESS_SECRET = process.env.JWT_ACCESS_SECRET ?? "test-jwt-secret-for-unit-tests";
 process.env.JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET ?? "test-jwt-refresh-secret";
 
 const { ObservabilityModule } = await import("../observability.module.js");

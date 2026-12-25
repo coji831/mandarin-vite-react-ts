@@ -110,3 +110,6 @@ keys/
 
 # Personal Claude Code settings (2026-12-19): holds this machine's session agent + env.
 .claude/settings.local.json
+
+# Railway CLI local state
+.railway/

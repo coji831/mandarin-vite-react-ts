@@ -26,7 +26,7 @@ npm run dev                    # Start Vite dev server + backend
 
 **Prerequisites:**
 
-- Node.js 18+
+- Node.js 24+
 - See [Environment Setup Guide](./environment-setup-guide.md) for `.env.local` configuration
 
 ---
@@ -158,9 +158,7 @@ export default defineConfig({
 VITE_API_URL=http://localhost:3001  # Backend URL (dev)
 ```
 
-**Production (Vercel):**
-
-- Set `VITE_API_URL` to Railway backend URL in Vercel dashboard
+**Production:** the build sets `VITE_API_URL=/`; the backend serves the web app.
 
 ---
 
@@ -509,12 +507,9 @@ npm run build:frontend     # Outputs to apps/frontend/dist
 npm run build              # Builds all apps
 ```
 
-### Deployment to Vercel
+### Deployment
 
-- Automatic on push to `main` branch
-- Build command: `npm run build:frontend`
-- Output directory: `apps/frontend/dist`
-- Environment: Set `VITE_API_URL` to Railway backend URL
+The web app ships inside the backend service: see the [Deployment Guide](../operations/deployment.md).
 
 ---
 

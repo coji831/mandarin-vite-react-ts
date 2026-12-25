@@ -3,7 +3,7 @@
  * @description Vitest test setup - seeds deterministic test env; loads env vars for integration runs.
  *
  * Seeds JWT secrets BEFORE any test module imports `src/shared/config`, which
- * captures `JWT_SECRET`/`JWT_REFRESH_SECRET` at module-import time
+ * captures `JWT_ACCESS_SECRET`/`JWT_REFRESH_SECRET` at module-import time
  * (config/index.ts → JwtService.ts). Without this, the JwtService suite (and
  * anything constructing JwtService) fails 24/24 on a clean checkout where the
  * gitignored root `.env.local` is absent (CI quality gate). Setting the vars
@@ -25,7 +25,7 @@ import dotenv from "dotenv";
 import { fileURLToPath } from "node:url";
 import { resolveIntegrationDatabaseUrl } from "../scripts/database/test-database-target.js";
 
-process.env.JWT_SECRET = "ci-only-test-jwt-secret-not-a-real-secret-0123456789abcdef0123";
+process.env.JWT_ACCESS_SECRET = "ci-only-test-jwt-secret-not-a-real-secret-0123456789abcdef0123";
 process.env.JWT_REFRESH_SECRET =
   "ci-only-test-jwt-refresh-secret-not-a-real-secret-0123456789abcdef0123";
 

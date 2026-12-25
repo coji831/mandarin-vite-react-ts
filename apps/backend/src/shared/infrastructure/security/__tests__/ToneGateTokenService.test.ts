@@ -49,7 +49,7 @@ describe("ToneGateTokenService (Story 29-4)", () => {
   it("rejects an expired token", () => {
     const expired = jwt.sign(
       { scope: TONE_GATE_TOKEN_SCOPE, env: EXPECTED_ENV },
-      jwtService.JWT_SECRET,
+      jwtService.JWT_ACCESS_SECRET,
       { expiresIn: -1 },
     );
 
@@ -67,7 +67,7 @@ describe("ToneGateTokenService (Story 29-4)", () => {
   it("rejects a token minted for a different deployment env", () => {
     const wrongEnv = jwt.sign(
       { scope: TONE_GATE_TOKEN_SCOPE, env: `${EXPECTED_ENV}-other` },
-      jwtService.JWT_SECRET,
+      jwtService.JWT_ACCESS_SECRET,
       { expiresIn: 60 },
     );
 

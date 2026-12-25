@@ -42,7 +42,7 @@ audience: all
 
 - Use `.env.example` with placeholder values
 - Document required env vars in [Environment Setup Guide](../getting-started/environment-setup.md)
-- Store production secrets in Railway/Vercel dashboards
+- Store production secrets in the Railway dashboard
 - Rotate secrets regularly
 
 **Emergency response if secrets committed:**
@@ -60,7 +60,7 @@ audience: all
 
 ```javascript
 // NEVER use fallback secrets
-const JWT_SECRET = process.env.JWT_SECRET || "default_jwt_secret";
+const JWT_ACCESS_SECRET = process.env.JWT_ACCESS_SECRET || "default_jwt_secret";
 const API_KEY = process.env.API_KEY || "development_key";
 ```
 
@@ -68,9 +68,9 @@ const API_KEY = process.env.API_KEY || "development_key";
 
 ```javascript
 // Fail fast if required env var missing
-const JWT_SECRET = process.env.JWT_SECRET;
-if (!JWT_SECRET) {
-  throw new Error("JWT_SECRET environment variable is required");
+const JWT_ACCESS_SECRET = process.env.JWT_ACCESS_SECRET;
+if (!JWT_ACCESS_SECRET) {
+  throw new Error("JWT_ACCESS_SECRET environment variable is required");
 }
 ```
 
@@ -89,7 +89,7 @@ if (!JWT_SECRET) {
 ```javascript
 // apps/backend/src/config/index.js
 export function validateConfig() {
-  const required = ["JWT_SECRET", "JWT_REFRESH_SECRET", "DATABASE_URL", "FRONTEND_URL"];
+  const required = ["JWT_ACCESS_SECRET", "JWT_REFRESH_SECRET", "DATABASE_URL", "APP_ORIGIN"];
   const missing = required.filter((key) => !process.env[key]);
 
   if (missing.length > 0) {

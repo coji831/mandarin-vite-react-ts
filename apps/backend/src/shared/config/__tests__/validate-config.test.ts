@@ -8,13 +8,13 @@ const account = JSON.stringify({ client_email: "sa@example.com", private_key: "k
 const VALID: Record<string, string> = {
   NODE_ENV: "production",
   DATABASE_URL: "postgresql://localhost:5432/test",
-  JWT_SECRET: "first-secret",
+  JWT_ACCESS_SECRET: "first-secret",
   JWT_REFRESH_SECRET: "second-secret",
   GCS_BUCKET_NAME: "bucket",
-  GCS_CREDENTIALS_RAW: account,
-  GOOGLE_TTS_CREDENTIALS_RAW: account,
+  GCS_SERVICE_ACCOUNT_JSON: account,
+  TTS_SERVICE_ACCOUNT_JSON: account,
   GEMINI_API_CREDENTIALS_RAW: account,
-  FRONTEND_URL: "https://pinyin-pal.com",
+  APP_ORIGIN: "https://pinyin-pal.com",
   REDIS_URL: "rediss://default:test@localhost:6379",
 };
 
@@ -38,9 +38,13 @@ describe("validateConfig", () => {
   });
 
   it("lists every missing value in one error", async () => {
-    const validate = await validateWith({ JWT_SECRET: "", GCS_BUCKET_NAME: "", FRONTEND_URL: "" });
+    const validate = await validateWith({
+      JWT_ACCESS_SECRET: "",
+      GCS_BUCKET_NAME: "",
+      APP_ORIGIN: "",
+    });
 
-    expect(validate).toThrow(/JWT_SECRET .*GCS_BUCKET_NAME .*FRONTEND_URL/);
+    expect(validate).toThrow(/JWT_ACCESS_SECRET .*GCS_BUCKET_NAME .*APP_ORIGIN/);
   });
 
   it("rejects a service account without a private key", async () => {

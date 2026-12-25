@@ -252,7 +252,7 @@ import cors from "cors";
 // REQUIRED: Specific origin + credentials
 app.use(
   cors({
-    origin: process.env.FRONTEND_URL || "http://localhost:5173", // Specific origin (not *)
+    origin: process.env.APP_ORIGIN || "http://localhost:5173", // Specific origin (not *)
     credentials: true, // Allow cookies
     methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"],

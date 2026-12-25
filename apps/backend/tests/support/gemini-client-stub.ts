@@ -7,7 +7,7 @@
  *
  *   The boot path that would otherwise call Gemini is `GeminiHealthMonitor.onApplicationBootstrap`
  *   -> `GeminiService.healthCheck`. `GeminiService.healthCheck` returns `false` without calling the
- *   client when `HEALTH_PROBE_EXTERNAL=false`; the matrix suites set that variable before boot.
+ *   client when `HEALTH_PROBE_EXTERNAL_ENABLED=false`; the matrix suites set that variable before boot.
  *   No production code is changed for the stub.
  */
 

@@ -1,25 +1,24 @@
 ---
 purpose: Comprehensive setup and workflow documentation for the PinyinPal project
 status: active
-last-verified: 2026-08-22
+last-verified: 2026-12-25
 type: area-index
 ---
 
 # PinyinPal Development Guides
 
-**Last Updated:** August 22, 2026  
+**Last Updated:** December 25, 2026  
 **Purpose:** Comprehensive setup and workflow documentation for the PinyinPal project
 
 > **For New Developers:** Start with [Quickstart](quickstart.md) → [Project Overview](project-overview.md) → [Environment Setup](environment-setup.md)
 
 > **For DevOps Engineers:** Recommended reading order for infrastructure/systems setup:
 >
-> 1. [`iac-phase1-migration-runbook.md`](../../knowledge-base/infrastructure/iac-phase1-migration-runbook.md) (Sections 1–3 first — architecture + provisioning order)
-> 2. [`docs/guides/operations/infrastructure.md`](../operations/infrastructure.md) (Terraform quickstart)
+> 1. [`infra/README.md`](../../../infra/README.md) (what Terraform creates)
+> 2. [`docs/guides/operations/infrastructure.md`](../operations/infrastructure.md) (how the parts fit)
 > 3. [`docs/guides/getting-started/environment-setup.md`](environment-setup.md) (env var catalog)
 > 4. [`docs/guides/operations/deployment.md`](../operations/deployment.md) (deploy walkthrough)
 > 5. [`docs/guides/operations/troubleshooting.md`](../operations/troubleshooting.md) (how to debug)
-> 6. Back to runbook Sections 4–9 (deep reference)
 
 > **For Transferable Patterns:** See [`docs/knowledge-base/`](../../knowledge-base/) for concepts applicable to other projects
 
@@ -53,7 +52,7 @@ Then proceed to:
 
 ### Development Environment
 
-- **[Vite Setup](../setup/vite.md)** - Configure Vite dev server, proxy setup, environment variables
+- **[Vite Setup](../setup/vite.md)** - Configure the Vite dev server and environment variables
 - **[Linting Setup](../setup/linting.md)** - ESLint and Prettier setup for code quality
 - **[Frontend Testing](../testing/frontend.md)** - Vitest + React Testing Library setup and patterns
 - **[Backend Testing](../testing/backend.md)** - Backend service, repository, and API testing
@@ -76,7 +75,7 @@ Then proceed to:
 
 ---
 
-## ðŸ“‹ Workflow Guides
+## 📋 Workflow Guides
 
 ### Development Process
 
@@ -88,13 +87,13 @@ Then proceed to:
 
 ---
 
-## ðŸ”§ Troubleshooting
+## 🔧 Troubleshooting
 
 - **[Common Issues](../operations/troubleshooting.md)** - Known project-specific errors and solutions
 
 ---
 
-## ðŸ§­ Quick Reference
+## 🧭 Quick Reference
 
 ### Quick Reference Card
 
@@ -105,11 +104,11 @@ Then proceed to:
 | Run tests                | `npm test`                     | [frontend-testing](../testing/frontend.md) / [backend-testing](../testing/backend.md) |
 | Configure env vars       | Edit `.env.local`              | [environment-setup](environment-setup.md)                                             |
 | Frontend React setup     | `src/features/`                | [frontend-development](../setup/frontend-development.md)                              |
-| Fix CORS/cookie issues   | Check integration guide â†’    | [frontend-backend-integration](../integrations/frontend-backend.md)                   |
+| Fix CORS/cookie issues   | Check integration guide →      | [frontend-backend-integration](../integrations/frontend-backend.md)                   |
 | Database setup           | `DATABASE_URL` in `.env.local` | [database-setup](../setup/database.md)                                                |
 | Database migrations      | `npm run db:migrate`           | [database-setup](../setup/database.md)                                                |
-| Add new feature          | See workflow checklist â†’     | [workflow](../operations/workflow.md)                                                 |
-| Troubleshooting          | Check error message â†’        | [troubleshooting](../operations/troubleshooting.md)                                   |
+| Add new feature          | See workflow checklist →       | [workflow](../operations/workflow.md)                                                 |
+| Troubleshooting          | Check error message →          | [troubleshooting](../operations/troubleshooting.md)                                   |
 | Commit message format    | `type(scope): description`     | [git-convention](../conventions/git.md)                                               |
 | Redis caching setup      | `REDIS_URL` in `.env.local`    | [redis-setup-guide](../setup/redis.md)                                                |
 | State management pattern | Reducer + Context API          | [state-management-patterns](../conventions/state-management.md)                       |
@@ -128,7 +127,6 @@ Then proceed to:
 - [Vite Documentation](https://vitejs.dev/)
 - [React Router Documentation](https://reactrouter.com/)
 - [Prisma Documentation](https://www.prisma.io/docs/)
-- [Supabase Documentation](https://supabase.com/docs)
 
 ### Project-Specific Docs
 
@@ -138,7 +136,7 @@ Then proceed to:
 
 ---
 
-## ðŸŽ¯ How to Use These Guides
+## 🎯 How to Use These Guides
 
 ### For New Team Members
 
@@ -160,11 +158,11 @@ Then proceed to:
 
 1. Check [Troubleshooting](../operations/troubleshooting.md) first
 2. Review relevant setup guide:
-   - Backend issues â†’ [Backend Development](../setup/backend-development.md)
-   - Frontend issues â†’ [Frontend Development](../setup/frontend-development.md)
-   - Database issues â†’ [Database Setup](../setup/database.md)
-   - Proxy/cookie issues â†’ [Frontend-Backend Integration](../integrations/frontend-backend.md)
-   - Environment issues â†’ [Environment Setup](environment-setup.md)
+   - Backend issues → [Backend Development](../setup/backend-development.md)
+   - Frontend issues → [Frontend Development](../setup/frontend-development.md)
+   - Database issues → [Database Setup](../setup/database.md)
+   - Proxy/cookie issues → [Frontend-Backend Integration](../integrations/frontend-backend.md)
+   - Environment issues → [Environment Setup](environment-setup.md)
 
 ---
 

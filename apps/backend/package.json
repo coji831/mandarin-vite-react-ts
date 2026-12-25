@@ -37,6 +37,7 @@
     "verify:kpi-volume": "npm run db:test:run -- scripts/verify/kpi-volume-harness.ts",
     "db:push": "prisma db push",
     "db:seed": "node scripts/database/seed-dev.mjs",
+    "db:seed:audit": "npx tsx scripts/database/seed-audit-accounts.ts",
     "script:cleanup-deprecated": "npx tsx scripts/archive/cleanup-deprecated.ts",
     "script:generate-word-content": "npx tsx scripts/generate/generate-word-content.ts",
     "script:generate-char-enrichment": "npx tsx scripts/generate/generate-character-enrichment.ts",

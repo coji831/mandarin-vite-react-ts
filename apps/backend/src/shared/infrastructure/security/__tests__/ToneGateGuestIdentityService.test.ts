@@ -58,7 +58,7 @@ describe("ToneGateGuestIdentityService (Story 31-5)", () => {
   it("rejects a token minted for another scope", () => {
     const wrongScope = jwt.sign(
       { scope: "tone_gate", env: EXPECTED_ENV, guestId: "guest-123" },
-      jwtService.JWT_SECRET,
+      jwtService.JWT_ACCESS_SECRET,
       { expiresIn: 60 },
     );
 
@@ -69,7 +69,7 @@ describe("ToneGateGuestIdentityService (Story 31-5)", () => {
   it("rejects a token minted for a different deployment env", () => {
     const wrongEnv = jwt.sign(
       { scope: TONE_GATE_GUEST_SCOPE, env: `${EXPECTED_ENV}-other`, guestId: "guest-123" },
-      jwtService.JWT_SECRET,
+      jwtService.JWT_ACCESS_SECRET,
       { expiresIn: 60 },
     );
 
@@ -87,7 +87,7 @@ describe("ToneGateGuestIdentityService (Story 31-5)", () => {
   it("rejects an expired token", () => {
     const expired = jwt.sign(
       { scope: TONE_GATE_GUEST_SCOPE, env: EXPECTED_ENV, guestId: "guest-123" },
-      jwtService.JWT_SECRET,
+      jwtService.JWT_ACCESS_SECRET,
       { expiresIn: -1 },
     );
 
@@ -98,7 +98,7 @@ describe("ToneGateGuestIdentityService (Story 31-5)", () => {
   it("rejects a guest token without a guestId claim", () => {
     const missingGuestId = jwt.sign(
       { scope: TONE_GATE_GUEST_SCOPE, env: EXPECTED_ENV },
-      jwtService.JWT_SECRET,
+      jwtService.JWT_ACCESS_SECRET,
       { expiresIn: 60 },
     );
 

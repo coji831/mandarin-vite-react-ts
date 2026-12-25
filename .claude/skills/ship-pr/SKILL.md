@@ -23,4 +23,4 @@ One PR per epic; the commit is the unit of review — one commit per story or st
 `ci` green (gates 1, 2, 4, 6, 10, 21) and the review recorded. Paste the local Tier 2 results from the
 close record. Merge with a merge commit, not squash; the branch commits stay in history.
 
-Hand off to the archive batch in `epic-close`.
+A merge deploys nothing to staging or production. Hand off to the archive batch in `epic-close`.

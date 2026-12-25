@@ -4,7 +4,7 @@
  * gate). The `GeminiClient` is MOCKED — no real Gemini API, no SA credentials.
  *
  * Covers: delegation to the client's health result, the
- * `HEALTH_PROBE_EXTERNAL=false` short-circuit (returns `false` WITHOUT calling
+ * `HEALTH_PROBE_EXTERNAL_ENABLED=false` short-circuit (returns `false` WITHOUT calling
  * the client — PR/preview environments must not make paid API calls), and the
  * client-throw → `false` degradation.
  *
@@ -50,18 +50,18 @@ describe("GeminiService.healthCheck", () => {
     await expect(service.healthCheck()).resolves.toBe(false);
   });
 
-  it("probe gate — returns false without calling the client when HEALTH_PROBE_EXTERNAL=false", async () => {
-    const prev = process.env.HEALTH_PROBE_EXTERNAL;
+  it("probe gate — returns false without calling the client when HEALTH_PROBE_EXTERNAL_ENABLED=false", async () => {
+    const prev = process.env.HEALTH_PROBE_EXTERNAL_ENABLED;
     try {
-      process.env.HEALTH_PROBE_EXTERNAL = "false";
+      process.env.HEALTH_PROBE_EXTERNAL_ENABLED = "false";
       mockClient.healthCheck.mockResolvedValue(true);
       await expect(service.healthCheck()).resolves.toBe(false);
       expect(mockClient.healthCheck).not.toHaveBeenCalled();
     } finally {
       if (prev === undefined) {
-        delete process.env.HEALTH_PROBE_EXTERNAL;
+        delete process.env.HEALTH_PROBE_EXTERNAL_ENABLED;
       } else {
-        process.env.HEALTH_PROBE_EXTERNAL = prev;
+        process.env.HEALTH_PROBE_EXTERNAL_ENABLED = prev;
       }
     }
   });

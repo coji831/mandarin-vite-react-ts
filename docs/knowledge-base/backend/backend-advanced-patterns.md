@@ -371,4 +371,3 @@ All production APIs
 **Related Guides:**
 
 - [Backend Architecture](./backend-architecture.md) — Modulith Architecture
-- [Deployment](./infra-deployment.md) — Environment configuration

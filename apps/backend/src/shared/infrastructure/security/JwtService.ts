@@ -38,19 +38,21 @@ export interface TokenPayload {
 }
 
 export class JwtService {
-  public readonly JWT_SECRET: string;
+  public readonly JWT_ACCESS_SECRET: string;
   public readonly JWT_REFRESH_SECRET: string;
   public readonly ACCESS_TOKEN_EXPIRY: string;
   public readonly REFRESH_TOKEN_EXPIRY: string;
 
   constructor() {
-    this.JWT_SECRET = config.jwtSecret!;
+    this.JWT_ACCESS_SECRET = config.jwtSecret!;
     this.JWT_REFRESH_SECRET = config.jwtRefreshSecret!;
     this.ACCESS_TOKEN_EXPIRY = "15m";
     this.REFRESH_TOKEN_EXPIRY = "7d";
 
-    if (!this.JWT_SECRET || !this.JWT_REFRESH_SECRET) {
-      throw new Error("JWT_SECRET and JWT_REFRESH_SECRET must be set in environment variables");
+    if (!this.JWT_ACCESS_SECRET || !this.JWT_REFRESH_SECRET) {
+      throw new Error(
+        "JWT_ACCESS_SECRET and JWT_REFRESH_SECRET must be set in environment variables",
+      );
     }
   }
 
@@ -89,7 +91,7 @@ export class JwtService {
   generateAccessToken(userId: string, role: UserRole = "LEARNER"): string {
     return jwt.sign(
       { userId, env: this.expectedEnv(), role, isAdmin: role === "ADMIN" },
-      this.JWT_SECRET,
+      this.JWT_ACCESS_SECRET,
       { expiresIn: this.ACCESS_TOKEN_EXPIRY as jwt.SignOptions["expiresIn"] },
     );
   }
@@ -132,7 +134,7 @@ export class JwtService {
    * check (rejects tokens minted for a different/missing deployment env).
    */
   verifyAccessToken(token: string): TokenPayload {
-    const payload = jwt.verify(token, this.JWT_SECRET) as TokenPayload;
+    const payload = jwt.verify(token, this.JWT_ACCESS_SECRET) as TokenPayload;
     this.assertEnvClaim(payload);
     return payload;
   }

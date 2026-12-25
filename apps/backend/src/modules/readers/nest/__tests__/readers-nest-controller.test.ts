@@ -486,6 +486,19 @@ describe("ReadersNestController", () => {
       expect(result.data.hskProfile).toEqual(mockPassageResult.hskProfile);
     });
 
+    it("logs the passage word count for a signed-in reader only (Story 40-5)", async () => {
+      mockService.getPassage.mockResolvedValue(mockPassageResult);
+
+      await controller.getPassage({ params: { id: "passage-1" }, userId: undefined } as any);
+      expect(mockActivity.record).not.toHaveBeenCalled();
+
+      await controller.getPassage({ params: { id: "passage-1" }, userId: "user-1" } as any);
+      expect(mockActivity.record).toHaveBeenCalledWith("user-1", {
+        type: "reader_tokens_opened",
+        payload: { passageId: "passage-1", tokenCount: mockPassageResult.passage.wordCount },
+      });
+    });
+
     it("passes userId for an authed reader", async () => {
       mockService.getPassage.mockResolvedValue(mockPassageResult);
 

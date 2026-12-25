@@ -21,7 +21,6 @@ apps/frontend/storybook-static/
 *.toml
 *.prisma
 *.sql
-Procfile
 *.svg
 **/.gitignore
 **/.node-version
@@ -64,3 +63,5 @@ docs/guides/design/css-class-catalog.md
 # Binary screenshots kept as epic evidence: Prettier has no parser for PNG, so they are excluded.
 # Evidence JSON and Markdown under the same folders stay checked.
 docs/epics/**/evidence/**/*.png
+# Prettier has no parser for PowerShell.
+*.ps1

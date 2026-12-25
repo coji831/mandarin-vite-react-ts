@@ -2,16 +2,16 @@
  * @file apps/backend/src/shared/config/index.ts
  * @description Centralized configuration — maps environment variables to typed config.
  *
- * Infrastructure (IaC-managed — see terraform/):
+ * Infrastructure (see infra/README.md and docs/guides/operations/secret-inventory.md):
  *   Neon      → DATABASE_URL              (serverless PostgreSQL)
  *   Upstash   → REDIS_URL                 (Redis cache, TLS via rediss://)
  *   GCP       → GCS_BUCKET_NAME           (content & audio storage)
- *            → GCS_CREDENTIALS_RAW       (SA: gcs-storage-service — crucial)
+ *            → GCS_SERVICE_ACCOUNT_JSON       (SA: gcs-storage-service — crucial)
  *            → GEMINI_API_KEY (authorization key bound to gemini-service), or else
  *              GEMINI_API_CREDENTIALS_RAW (SA: gemini-service)
- *            → GOOGLE_TTS_CREDENTIALS_RAW (SA: tts-service)
+ *            → TTS_SERVICE_ACCOUNT_JSON (SA: tts-service)
  *   Railway   → PORT, NODE_ENV
- *   Vercel    → FRONTEND_URL              (CORS allowlist)
+ *   per env   → APP_ORIGIN, APP_ENV     (CORS allowlist, token env claim)
  */
 
 import dotenv from "dotenv";
@@ -227,21 +227,21 @@ function parseAlertErrorRateThreshold(raw: string | undefined): number {
 export const config = {
   // ── Server (Railway) ──────────────────────────────────────────────────
   port: parseInt(process.env.PORT || "3001", 10),
-  frontendUrl: process.env.FRONTEND_URL || "http://localhost:5173",
+  frontendUrl: process.env.APP_ORIGIN || "http://localhost:5173",
   nodeEnvironment: process.env.NODE_ENV || "development",
 
   // ── Database (Neon serverless PostgreSQL) ─────────────────────────────
   databaseUrl: process.env.DATABASE_URL!,
 
   // ── Auth ──────────────────────────────────────────────────────────────
-  jwtSecret: process.env.JWT_SECRET!,
+  jwtSecret: process.env.JWT_ACCESS_SECRET!,
   jwtRefreshSecret: process.env.JWT_REFRESH_SECRET!,
 
   // ── GCP service account credentials ───────────────────────────────────
   // Each env var is a JSON key for a dedicated SA (least privilege).
-  googleTtsCredentials: jsonEnv("GOOGLE_TTS_CREDENTIALS_RAW"),
+  googleTtsCredentials: jsonEnv("TTS_SERVICE_ACCOUNT_JSON"),
   geminiCredentials: jsonEnv("GEMINI_API_CREDENTIALS_RAW"),
-  gcsCredentials: jsonEnv("GCS_CREDENTIALS_RAW"),
+  gcsCredentials: jsonEnv("GCS_SERVICE_ACCOUNT_JSON"),
   // Gemini authorization key (an API key bound to gemini-service). Preferred over the JSON key.
   geminiApiKey: process.env.GEMINI_API_KEY?.trim() || undefined,
 
@@ -384,7 +384,7 @@ export const redisConfig = {
 export const cacheConfig = {
   enabled: !!process.env.REDIS_URL,
   ttl: {
-    tts: parseInt(process.env.CACHE_TTL_TTS || "86400", 10),
+    tts: parseInt(process.env.TTS_CACHE_TTL_SECONDS || "86400", 10),
   },
 };
 
@@ -400,14 +400,14 @@ function configProblems(): string[] {
   const problems: string[] = [];
   const required: [ok: boolean, label: string][] = [
     [Boolean(config.databaseUrl), "DATABASE_URL (Neon Postgres)"],
-    [Boolean(config.jwtSecret), "JWT_SECRET"],
+    [Boolean(config.jwtSecret), "JWT_ACCESS_SECRET"],
     [Boolean(config.jwtRefreshSecret), "JWT_REFRESH_SECRET"],
     [Boolean(config.gcsBucket), "GCS_BUCKET_NAME"],
-    [hasServiceAccount(config.gcsCredentials), "GCS_CREDENTIALS_RAW (SA: gcs-storage-service)"],
     [
-      hasServiceAccount(config.googleTtsCredentials),
-      "GOOGLE_TTS_CREDENTIALS_RAW (SA: tts-service)",
+      hasServiceAccount(config.gcsCredentials),
+      "GCS_SERVICE_ACCOUNT_JSON (SA: gcs-storage-service)",
     ],
+    [hasServiceAccount(config.googleTtsCredentials), "TTS_SERVICE_ACCOUNT_JSON (SA: tts-service)"],
     [
       Boolean(config.geminiApiKey) || hasServiceAccount(config.geminiCredentials),
       "GEMINI_API_KEY or GEMINI_API_CREDENTIALS_RAW (SA: gemini-service)",
@@ -415,7 +415,7 @@ function configProblems(): string[] {
   ];
   // In production the localhost default would silently break the allowed origin.
   if (config.nodeEnvironment === "production") {
-    required.push([Boolean(process.env.FRONTEND_URL), "FRONTEND_URL"]);
+    required.push([Boolean(process.env.APP_ORIGIN), "APP_ORIGIN"]);
   }
   for (const [ok, label] of required) {
     if (!ok) problems.push(`${label} is required but not set or incomplete`);
@@ -425,7 +425,7 @@ function configProblems(): string[] {
     problems.push("DATABASE_URL must start with postgresql://");
   }
   if (config.jwtSecret && config.jwtSecret === config.jwtRefreshSecret) {
-    problems.push("JWT_REFRESH_SECRET must differ from JWT_SECRET");
+    problems.push("JWT_REFRESH_SECRET must differ from JWT_ACCESS_SECRET");
   }
   // REDIS_URL is optional, but a value that cannot be parsed is a mistake.
   if (process.env.REDIS_URL && !URL.canParse(process.env.REDIS_URL)) {

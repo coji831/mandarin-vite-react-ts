@@ -113,4 +113,4 @@ Playback is transport-only: the shared `AudioManager` (`shared/audio/`) plays `P
 - [TTS Caching](../../../apps/backend/docs/api/caching.md) — low-level cache key/TTL reference
 - [TTS Endpoints](../../../apps/backend/docs/api/tts.md) — `POST /v1/tts` endpoint reference
 - [Google Cloud Integration](../../knowledge-base/infrastructure/integration-google-cloud.md) — GCS setup, credentials, roles
-- [Environment Setup](../../guides/getting-started/environment-setup.md) — `GOOGLE_TTS_CREDENTIALS_RAW` / `GCS_CREDENTIALS_RAW`
+- [Environment Setup](../../guides/getting-started/environment-setup.md) — `TTS_SERVICE_ACCOUNT_JSON` / `GCS_SERVICE_ACCOUNT_JSON`

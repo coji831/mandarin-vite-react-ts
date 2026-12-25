@@ -300,12 +300,12 @@ SELECT * FROM users;  # Query data
 
 ## Test Database (Neon branch `test`)
 
-Integration tests (`npm run test:integration`, run in `apps/backend`) write to a separate, disposable Neon branch named `test`. The branch is cloned from `dev`. Integration runs never target the dev branch or production.
+Integration tests (`npm run test:integration`, run in `apps/backend`) write to a separate, disposable Neon branch named `test`. `dev` is branched from `main` and `test` from `dev`, all in the Neon project `pinyin-pal-nonprod`. `main` is staging's database: never point a local variable at it. Integration runs never target the dev branch, staging or production.
 
 ### Setup (once per machine)
 
-1. In the Neon project `pinyin-pal-db`, confirm the `test` branch exists and was cloned from `dev`.
-2. Copy the pooled connection URL of the `test` branch into `TEST_DATABASE_URL` in the root `.env.local`. The placeholder is in `.env.example`.
+1. In the Neon project `pinyin-pal-nonprod`, confirm the `dev` and `test` branches exist. Copy the pooled URL of `dev` into `DATABASE_URL`.
+2. Copy the pooled connection URL of the `test` branch into `TEST_DATABASE_URL` in the root `.env.local`. The variable names are listed in `.env.example`.
 3. Leave `DATABASE_URL` on dev. The two values must name different databases: `tests/setup.ts` and the script guard both compare the parsed targets and refuse when they name one database (see `scripts/database/test-database-target.ts`).
 4. Apply migrations to the test branch: `npm run db:test:migrate` (in `apps/backend`).
 
@@ -370,24 +370,12 @@ postgresql://pg.neon.tech/mandarin_dev?sslmode=require&pool=1
 
 ## Production Deployment
 
-### Railway
+### Deployed environments
 
-1. **Create PostgreSQL service** in Railway dashboard
-2. **Copy connection string** from Variables tab
-3. **Set DATABASE_URL** environment variable in Railway backend service
-4. **Run migrations** in deployment:
-
-   ```bash
-   # In Railway Procfile or deployment script
-   npx prisma migrate deploy
-   ```
-
-### Railway/Neon
-
-1. **Create Neon project**
-2. **Copy connection string** (with `sslmode=require`)
-3. **Set `DATABASE_URL`** in Railway backend service environment variables
-4. **Run migrations** via Procfile: `npx prisma migrate deploy`
+Each environment has its own database (Neon for production and staging, Railway Postgres for previews),
+set as `DATABASE_URL` on the Railway service. Railway runs
+`npm run db:migrate:deploy --workspace=@mandarin/backend` before each start. See the
+[Deployment Guide](../operations/deployment.md).
 
 ### Database Backups
 

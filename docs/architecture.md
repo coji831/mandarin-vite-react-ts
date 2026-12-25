@@ -1,7 +1,7 @@
 ---
 purpose: "High-level system design decisions, architectural patterns, and technology choices"
 status: active
-last-verified: 2026-12-23
+last-verified: 2026-12-25
 type: architecture
 ---
 
@@ -28,8 +28,8 @@ type: architecture
 
 PinyinPal is a **full-stack Mandarin learning platform** built with:
 
-- **Frontend**: React 19.1.0 + TypeScript + Vite (deployed to Vercel)
-- **Backend**: Node.js + NestJS 11 (Express adapter) (deployed to Railway)
+- **Frontend**: React 19.1.0 + TypeScript + Vite
+- **Backend**: Node.js + NestJS 11 (Express adapter), which also serves the built frontend (Railway)
 - **Database**: PostgreSQL with Prisma ORM (hosted on Neon)
 - **Cache**: Redis (Upstash) for API response caching
 - **External APIs**: Google Cloud TTS, Google Cloud Storage, Gemini AI
@@ -56,7 +56,7 @@ mandarin-vite-react-ts/
 │   ├── words/            # words.json + index.json
 │   ├── pinyin/ strokes/ tones/ references/   # Reference data sets
 │   └── seed/             # Seed pipeline source — phase1/, phase2/ aggregate JSON
-└── terraform/             # Infrastructure as Code (GCS, IAM)
+└── infra/                 # Terraform: Google projects, buckets, Neon
 ```
 
 **See detailed structure:**
@@ -236,7 +236,7 @@ The passage-audio wire contract lives in `@mandarin/shared-types`: `AudioSource`
 
 **See detailed integration:**
 
-- Vite proxy config: [Vite Setup Guide](./guides/setup/vite.md)
+- Dev server config: [Vite Setup Guide](./guides/setup/vite.md)
 - Backend setup: [Backend Development Guide](./guides/setup/backend-development.md)
 
 ### Content Data Flow
@@ -336,7 +336,7 @@ See the canonical reference: [Seed Pipeline Guide](./guides/data/seed-pipeline.m
 
 ## Quiz & Review System
 
-The platform has two distinct assessment systems. **Quiz** is a timed, auto-scored assessment for phase gating — strategy-pattern-based with `QuizAttempt` records. **Review** is a self-paced, self-rated spaced repetition system using SM-2 with active recall (prompt → type pinyin → select tone → self-rate retention).
+The platform has two distinct assessment systems. **Quiz** is a timed, auto-scored assessment for phase gating — strategy-pattern-based with `QuizAttempt` records. **Review** is a self-paced, self-rated spaced repetition system using FSRS with active recall (prompt → type pinyin → select tone → self-rate retention).
 
 ### Practice Formats
 
@@ -384,7 +384,7 @@ Items with repeated failures are flagged as "leeches" for targeted Pareto-based 
 - **Mnemonics module**: CRUD + AI generation of mnemonic stories per character via Gemini API, with 30-day caching and stampede prevention. Endpoints: `GET /api/v1/mnemonics/:glyph`, `POST /api/v1/mnemonics/:glyph`, `PUT /api/v1/mnemonics/:glyph`
 - **Quiz module**: Strategy-based quiz engine, generates questions from content data, evaluates answers, manages attempt lifecycle. Nine registered ids behind one `STRATEGY_MAP`; the four practice formats read anchored questions from `metadata.quizFormats` first and fall back to generating from the corpus when a bank is absent or thin (fail-open, never a 500 for thin content)
 - **Progression module**: Handles phase gating, foundation progress tracking, quiz attempt coordination with pass threshold evaluation
-- **Review module**: Builds review items from content files and SRS state, manages SM-2 scheduling; normalized exact item types (`REVIEW_ITEM_TYPE_ALIASES`), a `word` queue branch, the dimension-aware `srsKey()` and the additive `SrsCardState` mastery columns (`stabilityDays`, `productionSuccessCount`, `productionSessionCount`, `lastProductionAt`) with `audio_spoken` accounting in `recordRating` (Epic 35)
+- **Review module**: Builds review items from content files and SRS state, schedules with FSRS (`packages/srs-core`); normalized exact item types (`REVIEW_ITEM_TYPE_ALIASES`), a `word` queue branch, the dimension-aware `srsKey()` and the additive `SrsCardState` mastery columns (`stabilityDays`, `productionSuccessCount`, `productionSessionCount`, `lastProductionAt`) with `audio_spoken` accounting in `recordRating` (Epic 35)
 - **Grammar module**: searchable, HSK/phase-tagged grammar pattern reference — `GET /v1/grammar/patterns` (list with additive `search`/`hskLevel`/`phase` filters + `page`/`pageSize`) and `GET /v1/grammar/patterns/:id` (detail by `content_id` `gr_XXXX`, with `examples[].segments[]` + `relatedPatterns[]`); `optionalAuth`. Seeded from `content/seed/phase2/grammar-patterns.json` (153 patterns — L1 60 · L2 88 · L3 2 · L4 3, `gr_XXXX` business keys) via `syncGrammar`.
 - **Chengyu module**: searchable idiom reference — `GET /v1/chengyu/idioms` (list with additive `search`/`theme`/`era` filters + `page`/`pageSize`) and `GET /v1/chengyu/idioms/:id` (detail by `content_id` `cy_XXXX`, with `examples[].segments[]` + `relatedIdioms[]`); public (no auth). Seeded from `content/seed/phase2/chengyu.json` (55 idioms, `cy_XXXX` business keys) via `syncChengyu`.
 - **Goal-router module**: goal-based track decision — `POST /v1/goal-router/decisions` (`RequireAuthGuard`): validates and recomputes the shared three-question decision matrix, writes `track` + goal fields (`weeklyStudyHours`, `syllabusPreference`, `goalObjective`, `goalHorizon`, `handwritingTolerance`) through `LearnerTrackService.setTrack(..., TRACK_SOURCES.GOAL_ROUTER, goalProfile)` in one `prisma.$transaction` (history row `source = "goal_router"`); same-track re-run upserts goal fields without a history row; guests rejected (401/403).
@@ -403,11 +403,11 @@ Items with repeated failures are flagged as "leeches" for targeted Pareto-based 
 
 **Google Cloud Platform:**
 
-| Service             | Purpose                                    | Client Location                                                          | Configuration                |
-| ------------------- | ------------------------------------------ | ------------------------------------------------------------------------ | ---------------------------- |
-| Text-to-Speech      | Audio generation for vocabulary            | `src/shared/infrastructure/external/GoogleTTSClient.ts`                  | `GOOGLE_TTS_CREDENTIALS_RAW` |
-| Cloud Storage (GCS) | Audio/file storage                         | `src/shared/infrastructure/external/GCSClient.ts`                        | `GCS_BUCKET_NAME`            |
-| Gemini AI           | AI feedback, examples, mnemonic generation | `src/shared/infrastructure/external/GeminiClient.ts` via `GeminiService` | `GEMINI_API_CREDENTIALS_RAW` |
+| Service             | Purpose                                    | Client Location                                                          | Configuration              |
+| ------------------- | ------------------------------------------ | ------------------------------------------------------------------------ | -------------------------- |
+| Text-to-Speech      | Audio generation for vocabulary            | `src/shared/infrastructure/external/GoogleTTSClient.ts`                  | `TTS_SERVICE_ACCOUNT_JSON` |
+| Cloud Storage (GCS) | Audio/file storage                         | `src/shared/infrastructure/external/GCSClient.ts`                        | `GCS_BUCKET_NAME`          |
+| Gemini AI           | AI feedback, examples, mnemonic generation | `src/shared/infrastructure/external/GeminiClient.ts` via `GeminiService` | `GEMINI_API_KEY`           |
 
 **Upstash Redis:**
 
@@ -434,28 +434,26 @@ Personalized error explanations for incorrect quiz answers via Gemini API, with 
 
 **Production Environment:**
 
-| Component | Platform | Trigger          | Runtime                 |
-| --------- | -------- | ---------------- | ----------------------- |
-| Frontend  | Vercel   | Push to `main`   | Node.js 20 (Vite build) |
-| Backend   | Railway  | Push to `main`   | Node.js 24 (NestJS 11)  |
-| Database  | Neon     | Manual migration | PostgreSQL 17           |
-| Cache     | Upstash  | Always-on        | Redis 7                 |
+| Component     | Platform | Updated by                   | Runtime       |
+| ------------- | -------- | ---------------------------- | ------------- |
+| API + web app | Railway  | `railway up`, by hand        | Node.js 24    |
+| Database      | Neon     | migrations before each start | PostgreSQL 17 |
+| Cache         | Upstash  | always on                    | Redis         |
 
 **Development Environment:**
 
 - **Frontend**: Vite dev server (port 5173) with HMR
 - **Backend**: NestJS with `tsx watch` (port 3001) hot reload
-- **Proxy**: Vite proxies `/api/*` to localhost:3001 for seamless development
+- **API calls**: the frontend calls `VITE_API_URL` (localhost:3001) directly; the backend allows `APP_ORIGIN` by CORS
 
 **CI/CD:**
 
-- Automatic deployments on push to `main`
-- Backend runs Prisma migrations before deploy (`.railway/railway.ts` `preDeploy`)
-- Frontend builds via Vercel with automatic preview URLs
+- CI checks pull requests and `main`; nothing is deployed to staging or production automatically
+- Previews follow `main`, and each pull request gets its own environment
 
 **See deployment guides:**
 
-- Backend: [Backend Development Guide](./guides/setup/backend-development.md#deployment)
+- [Deployment Guide](./guides/operations/deployment.md)
 - Environment variables: [Environment Setup Guide](./guides/getting-started/environment-setup.md)
 
 ## Testing Strategy
@@ -509,4 +507,4 @@ Personalized error explanations for incorrect quiz answers via Gemini API, with 
 
 ---
 
-**Last Updated:** December 22, 2026
+**Last Updated:** December 25, 2026

@@ -141,7 +141,7 @@ describe("RequireToneGateGuard (Story 29-4)", () => {
     );
     const expired = jwt.sign(
       { scope: TONE_GATE_TOKEN_SCOPE, env: EXPECTED_ENV },
-      jwtService.JWT_SECRET,
+      jwtService.JWT_ACCESS_SECRET,
       { expiresIn: -1 },
     );
 

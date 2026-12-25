@@ -45,7 +45,7 @@ Response with Set-Cookie header (if refresh token rotation)
 import cors from "cors";
 
 export const corsMiddleware = cors({
-  origin: process.env.FRONTEND_URL || "http://localhost:5173",
+  origin: process.env.APP_ORIGIN || "http://localhost:5173",
   credentials: true, // CRITICAL: Enables cookie forwarding
 });
 ```
@@ -54,7 +54,7 @@ export const corsMiddleware = cors({
 
 ```env
 # .env.local
-FRONTEND_URL=http://localhost:5173  # Dev: localhost, Prod: Vercel domain
+APP_ORIGIN=http://localhost:5173  # Dev: localhost, Prod: the app's own public origin
 ```
 
 **Server Initialization:**
@@ -92,13 +92,10 @@ app.use(corsMiddleware); // CORS configuration (apply ONCE only)
 - Cookies: Forwarded by Vite proxy to backend
 - Credentials: `include` in fetch requests
 
-**Production (Vercel + Railway):**
+**Production (one service):**
 
-- Frontend: `https://yourapp.vercel.app`
-- Backend: `https://yourapp-backend.railway.app`
-- CORS origin: `https://yourapp.vercel.app`
-- Cookies: Direct HTTPS requests, no proxy
-- Credentials: `include` in fetch requests
+- The backend serves the built frontend, so both are `https://pinyin-pal.com`
+- `VITE_API_URL=/`; requests are same-origin, no proxy
 
 ---
 
@@ -175,7 +172,7 @@ export async function authenticateToken(req: Request, res: Response, next: NextF
   if (!token) return res.status(401).json({ error: "No token" });
 
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET!) as JwtPayload;
+    const decoded = jwt.verify(token, process.env.JWT_ACCESS_SECRET!) as JwtPayload;
     req.user = decoded;
     next();
   } catch (err) {
@@ -185,9 +182,13 @@ export async function authenticateToken(req: Request, res: Response, next: NextF
       if (!refreshToken) return res.status(401).json({ error: "No refresh token" });
       try {
         const decoded = jwt.verify(refreshToken, process.env.JWT_REFRESH_SECRET!) as JwtPayload;
-        const newAccessToken = jwt.sign({ userId: decoded.userId }, process.env.JWT_SECRET!, {
-          expiresIn: "15m",
-        });
+        const newAccessToken = jwt.sign(
+          { userId: decoded.userId },
+          process.env.JWT_ACCESS_SECRET!,
+          {
+            expiresIn: "15m",
+          },
+        );
         res.set("X-New-Access-Token", newAccessToken);
         req.user = decoded;
         next();
@@ -270,27 +271,25 @@ export default defineConfig({
 ```env
 # Frontend (Vite prefix required)
 VITE_API_URL=http://localhost:3001  # Must match backend URL
-FRONTEND_URL=http://localhost:5173
+APP_ORIGIN=http://localhost:5173
 
 # Backend
-FRONTEND_URL=http://localhost:5173
-JWT_SECRET=your-super-secret-jwt-key-min-32-chars-change-in-production
+APP_ORIGIN=http://localhost:5173
+JWT_ACCESS_SECRET=your-super-secret-jwt-key-min-32-chars-change-in-production
 JWT_REFRESH_SECRET=different-refresh-secret-min-32-chars
 JWT_ACCESS_EXPIRY=15m
 JWT_REFRESH_EXPIRY=7d
 ```
 
-**Production (Railway / Vercel):**
+**Production (Railway):**
 
 ```env
-# Vercel Environment Variables
-VITE_API_URL=https://yourapp-backend.railway.app
-
-# Railway Backend Environment Variables
-FRONTEND_URL=https://yourapp.vercel.app
-JWT_SECRET=[generate with: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"]
-JWT_REFRESH_SECRET=[generate with: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"]
+APP_ORIGIN=https://pinyin-pal.com
+JWT_ACCESS_SECRET=[generate]
+JWT_REFRESH_SECRET=[generate, different]
 ```
+
+See the [secret inventory](../operations/secret-inventory.md).
 
 ---
 

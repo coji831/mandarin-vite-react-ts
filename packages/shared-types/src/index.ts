@@ -424,7 +424,7 @@ export type ToneGateAttemptBudget = typeof toneGateAttemptBudget;
 // ─── ActivityEvent taxonomy contract (Epic 32 / Story 32-1) ────────────────
 
 /**
- * The closed 13-member ActivityEvent taxonomy (Epic 32 / Story 32-1).
+ * The closed 15-member ActivityEvent taxonomy (Epic 32 / Story 32-1).
  * Order matches `docs/epics/epic-32/README.md`; dependency-free (`as const`,
  * no Zod import — the backend writer owns validation).
  */
@@ -442,6 +442,8 @@ export const ACTIVITY_EVENT_TYPES = [
   "quiz_completed",
   "register_cta_shown",
   "track_selected",
+  "reader_tokens_opened",
+  "typing_candidate_wrong",
 ] as const;
 
 export type ActivityEventType = (typeof ACTIVITY_EVENT_TYPES)[number];
@@ -548,7 +550,19 @@ export interface TrackSelectedPayload extends ActivityEventPayloadBase {
   source: string;
 }
 
-/** Closed discriminated union of every ActivityEvent input (all 13 members). */
+/** A signed-in learner opened a reader passage (Story 40-5: dependency-ratio denominator). */
+export interface ReaderTokensOpenedPayload extends ActivityEventPayloadBase {
+  passageId: string;
+  tokenCount: number;
+}
+
+/** A wrong Pinyin-IME candidate (Story 40-5: homophone clusters). The candidate is not stored. */
+export interface TypingCandidateWrongPayload extends ActivityEventPayloadBase {
+  itemId: string;
+  syllable: string;
+}
+
+/** Closed discriminated union of every ActivityEvent input (all 15 members). */
 export type ActivityEventInput =
   | { type: "conversation_started"; payload: ConversationStartedPayload }
   | { type: "conversation_turn"; payload: ConversationTurnPayload }
@@ -562,7 +576,9 @@ export type ActivityEventInput =
   | { type: "gate_passed"; payload: GatePassedPayload }
   | { type: "quiz_completed"; payload: QuizCompletedPayload }
   | { type: "register_cta_shown"; payload: RegisterCtaShownPayload }
-  | { type: "track_selected"; payload: TrackSelectedPayload };
+  | { type: "track_selected"; payload: TrackSelectedPayload }
+  | { type: "reader_tokens_opened"; payload: ReaderTokensOpenedPayload }
+  | { type: "typing_candidate_wrong"; payload: TypingCandidateWrongPayload };
 
 /** Persisted ActivityEvent row as read by consumers (server-time anchored). */
 export type ActivityEventRecord = ActivityEventInput & {

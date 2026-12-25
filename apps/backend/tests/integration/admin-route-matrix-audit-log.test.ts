@@ -164,7 +164,7 @@ function sendRoute(
 
 // Gemini is stubbed (Epic 48 / Story 48-2): no boot-time external probe, and the GeminiClient
 // provider is overridden so a call that reaches it is counted and refused.
-process.env.HEALTH_PROBE_EXTERNAL = "false";
+process.env.HEALTH_PROBE_EXTERNAL_ENABLED = "false";
 const { GeminiClient } = await import("../../src/shared/infrastructure/external/GeminiClient.js");
 const geminiStub = createGeminiClientStub();
 const moduleRef = await Test.createTestingModule({ imports: [AppModule] })

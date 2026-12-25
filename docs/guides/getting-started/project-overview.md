@@ -1,13 +1,13 @@
 ---
 purpose: "High-level overview of the monorepo structure, tech stack, and development workflow"
 status: active
-last-verified: 2026-12-18
+last-verified: 2026-12-25
 type: guide
 ---
 
 # Project Overview
 
-**Last Updated:** December 18, 2026
+**Last Updated:** December 25, 2026
 **Purpose:** High-level overview of the monorepo structure, tech stack, and development workflow
 **Audience:** New developers joining the project
 
@@ -24,7 +24,7 @@ type: guide
 | **Database**   | PostgreSQL + Prisma ORM                           | Data persistence, migrations, type-safe queries  |
 | **Cache**      | Redis (optional)                                  | TTS caching, conversation caching, rate limiting |
 | **Auth**       | JWT (access + refresh tokens)                     | Cookie-based authentication                      |
-| **Deployment** | Vercel (frontend) + Railway (backend)             | Production hosting                               |
+| **Deployment** | Railway (one service: API and web app)            | Production hosting                               |
 
 ---
 
@@ -35,7 +35,7 @@ mandarin-vite-react-ts/
 ├── apps/
 │   ├── frontend/          # React + Vite SPA (port 5173)
 │   │   ├── src/
-│   │   │   ├── features/  # Feature modules (auth, character-hub, chengyu, dashboard, foundations, goal-router, grammar, lexical-hub, library, phonetic-clusters, progress, quiz, radicals, readers, review, speaking, tone-gate, word-hub)
+│   │   │   ├── features/  # Feature modules (assistant, audio-first, auth, bridge, character-hub, chengyu, content-plan, dashboard, exam-prep, explain, foundations, goal-router, grammar, lexical-hub, library, made-for-you, phonetic-clusters, progress, quiz, radicals, readers, review, script-preference, speaking, speaking-guardrail, telemetry, tone-gate, word-hub, writing-practice)
 │   │   │   ├── shared/
 │   │   │   │   ├── components/  # Shared UI components
 │   │   │   │   ├── hooks/       # Shared custom hooks
@@ -48,12 +48,13 @@ mandarin-vite-react-ts/
 │   └── backend/           # NestJS 11 API server (port 3001)
 │       ├── src/
 │       │   ├── nest/      # NestJS shell — bootstrap, app.module, guards, filters (production entry)
-│       │   ├── modules/   # Business modules (activity, ai, audio, auth, characters, chengyu, foundations, goal-router, grammar, health, mnemonics, observability, phonetic-clusters, progression, quiz, radicals, readers, review, speech-scoring, study, tone-gate, words)
+│       │   ├── modules/   # Business modules (activity, ai, assistant, audio, audit, auth, bridge, carryover-weight, characters, chengyu, curriculum-hsk-admin, exam-prep, foundations, goal-router, grammar, health, mnemonics, observability, phonetic-clusters, pivot, preferences, progression, quiz, radicals, readers, release-flags, retrieval, review, speaking-guardrail, speech-scoring, study, telemetry, tone-gate, words)
 │       │   └── shared/    # Cross-cutting: infrastructure, middleware, config, utils
 │       └── prisma/        # Schema, migrations, seeds
 ├── packages/
 │   ├── shared-types/      # TypeScript types shared across apps
 │   ├── shared-utils/      # Shared utility functions
+│   ├── srs-core/          # FSRS scheduling, shared by both apps
 │   └── shared-constants/  # Constants shared across apps
 ├── docs/
 │   ├── guides/            # Setup, conventions, testing, operations
@@ -100,7 +101,7 @@ mandarin-vite-react-ts/
 
 New developers should follow this path:
 
-1. **[Quickstart](./quickstart.md)** — Get the frontend running in 5 minutes
+1. **[Quickstart](./quickstart.md)** — Get the app running locally
 2. **This document** — Understand the monorepo structure
 3. **[Environment Setup](./environment-setup.md)** — Configure environment variables
 4. **[Frontend Development](../setup/frontend-development.md)** — Frontend architecture and patterns

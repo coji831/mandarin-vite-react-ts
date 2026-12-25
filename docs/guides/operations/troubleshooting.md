@@ -127,7 +127,7 @@ netstat -ano | findstr :3001
 
 1. G�� Verify CORS middleware is **before** routes in Express app
 2. G�� Check for duplicate CORS calls
-3. G�� Confirm `FRONTEND_URL` is set in `.env.local`
+3. G�� Confirm `APP_ORIGIN` is set in `.env.local`
 4. G�� Ensure `credentials: true` in both frontend fetch AND backend CORS config
 
 **Example Fix:**
@@ -137,7 +137,7 @@ netstat -ano | findstr :3001
 const cors = require("cors");
 app.use(
   cors({
-    origin: process.env.FRONTEND_URL || "http://localhost:5173",
+    origin: process.env.APP_ORIGIN || "http://localhost:5173",
     credentials: true,
     methods: ["GET", "POST", "PUT", "DELETE"],
     allowedHeaders: ["Content-Type", "Authorization"],
@@ -165,7 +165,7 @@ fetch("/api/auth/login", {
 
 **Checks:**
 
-1. G�� `JWT_SECRET` and `JWT_REFRESH_SECRET` match between sign and verify
+1. G�� `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET` match between sign and verify
 2. G�� Token extraction logic handles Bearer prefix correctly
 3. G�� Prisma client is properly initialized before auth middleware
 4. G�� Token expiration times are reasonable (not immediately expired)
@@ -178,12 +178,12 @@ fetch("/api/auth/login", {
 function authMiddleware(req, res, next) {
   const token = req.headers.authorization?.replace("Bearer ", "");
   console.log("Token extracted:", token ? `${token.substring(0, 20)}...` : "NONE");
-  console.log("JWT_SECRET available:", !!process.env.JWT_SECRET);
+  console.log("JWT_ACCESS_SECRET available:", !!process.env.JWT_ACCESS_SECRET);
 
   if (!token) return res.status(401).json({ error: "No token" });
 
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const decoded = jwt.verify(token, process.env.JWT_ACCESS_SECRET);
     console.log("Token verified successfully");
     req.userId = decoded.userId;
     next();
@@ -291,15 +291,13 @@ export default defineConfig({
 
 ### Production deployment issues
 
-**Symptoms:** Works locally but breaks on Vercel/production
+**Symptoms:** Works locally but breaks on a deployed environment
 
 **Checks:**
 
-1. G�� `VITE_API_URL` is set in Vercel environment variables (not just `.env.local`)
-2. G�� Railway backend URL is accessible: `curl https://backend.railway.app/api/health`
-3. G�� Backend `FRONTEND_URL` includes your Vercel domain (CORS allow-list)
-4. G�� Test with DevTools G�� Network to see actual fetch URLs
-5. G�� Remember: **no proxy in production** G�� uses direct HTTPS requests
+1. `/api/v1/health` reports `gemini`, `tts` and `redis`
+2. `APP_ORIGIN` on the Railway service is the environment's own origin
+3. Railway deploy logs, including the pre-deploy migration
 
 **Debug:**
 
@@ -820,23 +818,6 @@ taskkill /PID <PID> /F
 
 **Prevention:** Never set custom target ports unless you have a specific reason. Railway's proxy + PORT env var should auto-match.
 
-### 🔴 Railway→Vercel Integration — `VITE_API_URL` Not Syncing
-
-**Symptom:** Railway environment variables were synced to Vercel, but `RAILWAY_PUBLIC_DOMAIN` (a Railway system variable) was not.
-
-**Root Cause:** Railway's Vercel integration only syncs **custom user-defined variables**, not Railway system-provided variables like `RAILWAY_PUBLIC_DOMAIN`.
-
-**Fix (historical):** Create a custom reference variable: `VITE_API_URL = https://${{RAILWAY_PUBLIC_DOMAIN}}`. This is a custom variable that users defined, so it gets synced. The `${{}}` syntax resolves to the Railway-provided domain at runtime.
-
-> **Superseded (2026-09-03):** this Railway→Vercel variable-sync fix is **no
-> longer the live mechanism** and should NOT be re-applied. `VITE_API_URL` is
-> now **Terraform-managed** in `terraform/vercel.tf` (Production scope only —
-> value `https://mandarin-vite-react-ts-production.up.railway.app`). Vercel
-> **preview deployments are disabled** (`ignore_command` in `vercel.tf` — only
-> `main` builds), and the Railway→Vercel integration is **not
-> verified/superseded** by either vendor. See `terraform/README.md` +
-> `terraform/vercel.tf` for the current source of truth.
-
 ### 🔴 GCS CORS — ERR_BLOCKED_BY_ORB on TTS Audio
 
 **Symptom:** Browser blocked TTS audio files from `storage.googleapis.com` with `ERR_BLOCKED_BY_ORB`.
@@ -867,7 +848,7 @@ taskkill /PID <PID> /F
 
 **Root Cause:** The `texttospeech.googleapis.com` API wasn't enabled. Previous version was enabled manually in the old GCP project.
 
-**Fix:** Enable via Terraform (`apis.tf`) or manually:
+**Fix:** `infra/` enables it for new projects; manually:
 
 ```bash
 gcloud services enable texttospeech.googleapis.com
@@ -880,21 +861,6 @@ gcloud services enable texttospeech.googleapis.com
 **Root Cause:** Railway's proxy sets `X-Forwarded-For` header, but Express has `trust proxy` disabled by default.
 
 **Fix:** Added `app.set("trust proxy", 1)` after the Express app creation.
-
-### 🟢 SPA Deep-Linking Returns 404
-
-**Symptom:** Direct navigation to `/learn/radicals` returns 404 on Vercel.
-
-**Root Cause:** `vercel.json` (which contained SPA rewrite rules) was deleted during the IaC migration as it was redundant with Terraform build config. But the SPA rewrite rules were NOT ported to Terraform.
-
-**Fix:** Restore `vercel.json` with:
-
-```json
-{
-  "$schema": "https://openapi.vercel.sh/vercel.json",
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
-}
-```
 
 ---
 
@@ -910,7 +876,7 @@ gcloud services enable texttospeech.googleapis.com
 - [Redis Setup Guide](./redis-setup-guide.md) - Cache configuration and setup
 - [Vite Setup Guide](./vite-setup-guide.md) - Dev server, proxy setup
 - [Database Setup Guide](./database-setup-guide.md) - PostgreSQL, Prisma setup
-- [Deployment Guide](../deployment-guide.md) - Vercel, Railway deployment
+- [Deployment Guide](./deployment.md) - Railway deployment
 
 ### External Documentation
 

@@ -139,7 +139,7 @@ describe("RequireToneGateGuard — HTTP contract (Story 29-4, hermetic)", () => 
   it("guest with an expired token → 403", async () => {
     const expired = jwt.sign(
       { scope: TONE_GATE_TOKEN_SCOPE, env: EXPECTED_ENV },
-      jwtService.JWT_SECRET,
+      jwtService.JWT_ACCESS_SECRET,
       { expiresIn: -1 },
     );
 

@@ -18,11 +18,11 @@
  *
  *   GEMINI STUBBED (Epic 48 / Story 48-2): the `GeminiClient` provider is overridden with a stub
  *   (`tests/support/gemini-client-stub.ts`), and the boot-time external health probe is disabled with
- *   `HEALTH_PROBE_EXTERNAL=false`. The last case asserts that zero calls reached the stub.
+ *   `HEALTH_PROBE_EXTERNAL_ENABLED=false`. The last case asserts that zero calls reached the stub.
  */
 
 process.env.REDIS_URL = process.env.REDIS_URL ?? ""; // no-op cache, as in auth-guards-parity
-process.env.HEALTH_PROBE_EXTERNAL = "false"; // no boot-time Gemini probe (GeminiService.healthCheck)
+process.env.HEALTH_PROBE_EXTERNAL_ENABLED = "false"; // no boot-time Gemini probe (GeminiService.healthCheck)
 
 import "reflect-metadata";
 import { describe, it, expect, afterAll } from "vitest";

@@ -14,7 +14,7 @@
  * `stale` is true before the first check lands or when the last check is older
  * than two intervals (a missed cadence).
  *
- * The existing `HEALTH_PROBE_EXTERNAL === "false"` gate lives in
+ * The existing `HEALTH_PROBE_EXTERNAL_ENABLED === "false"` gate lives in
  * `GeminiService.healthCheck` — the monitor calls that method and therefore
  * never calls the vendor when the gate is closed (and reports `ok: false`).
  * There is no on-demand trigger route.

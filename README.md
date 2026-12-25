@@ -34,18 +34,21 @@ PinyinPal is an interactive web application designed to help new learners master
 | **Cache**      | Redis (Upstash)                             |
 | **Auth**       | JWT with httpOnly cookies                   |
 | **APIs**       | Google Cloud TTS, Gemini AI                 |
-| **Deployment** | Vercel (frontend) + Railway (backend)       |
+| **Deployment** | Railway (one service: API and web app)      |
 
 > **Detailed breakdown:** See [Project Overview](docs/guides/getting-started/project-overview.md#tech-stack)
 
 ## 🚀 Quick Start
 
+You need Node.js 24 or later and a GitHub token with `read:packages` for the private `@coji831` packages.
+
 ```bash
 git clone https://github.com/coji831/mandarin-vite-react-ts.git
 cd mandarin-vite-react-ts
-export NPM_TOKEN=<GitHub token with read:packages>   # private @coji831 packages; PowerShell: $env:NPM_TOKEN="..."
+export NPM_TOKEN=<your token>   # PowerShell: $env:NPM_TOKEN="<your token>"
 npm install
-npm run dev    # Frontend: http://localhost:5173  Backend: http://localhost:3001
+cp .env.example .env.local      # then fill it in, see Environment Variables below
+npm run dev                     # Frontend: http://localhost:5173  Backend: http://localhost:3001
 ```
 
 > **Full setup guide:** See [Project Overview → Quick Start](docs/guides/getting-started/project-overview.md) for environment configuration, database setup, and troubleshooting.
@@ -93,11 +96,14 @@ mandarin-vite-react-ts/
 │   └── backend/           # NestJS 11 API (port 3001)
 ├── packages/
 │   ├── shared-types/      # Shared TypeScript types
+│   ├── srs-core/          # Spaced repetition scheduling (FSRS), shared by both apps
 │   ├── shared-utils/      # Shared utilities
 │   └── shared-constants/  # Shared constants
 ├── content/               # Mandarin reference data (characters, radicals, pinyin, tones)
 ├── docs/                  # Architecture, guides, KB, BRs
-└── terraform/             # Infrastructure as Code
+├── scripts/               # Repo checks and setup scripts
+├── tools/                 # Design audit and lint tools
+└── infra/                 # Terraform for Google projects, buckets and Neon
 ```
 
 ### Workspaces
@@ -107,6 +113,7 @@ mandarin-vite-react-ts/
 | `@mandarin/frontend`         | `apps/frontend/`             | React + Vite SPA            |
 | `@mandarin/backend`          | `apps/backend/`              | NestJS 11 API server        |
 | `@mandarin/shared-types`     | `packages/shared-types/`     | TypeScript type definitions |
+| `@mandarin/srs-core`         | `packages/srs-core/`         | FSRS scheduling             |
 | `@mandarin/shared-utils`     | `packages/shared-utils/`     | Shared utility functions    |
 | `@mandarin/shared-constants` | `packages/shared-constants/` | Shared constants            |
 
@@ -132,8 +139,16 @@ mandarin-vite-react-ts/
 
 This project uses a **single `.env.local` file at the project root** for both frontend and backend configuration.
 
+`.env.example` lists every variable: an uncommented line is one you set. Copy it and fill it in:
+
 ```bash
 cp .env.example .env.local
+```
+
+With access to the project's non-production accounts, this fills in only what is missing (Windows; sign-ins are listed at the top of the script):
+
+```powershell
+.\scripts\setup-local-env.ps1
 ```
 
 > **Full variable reference:** See [Environment Setup Guide](docs/guides/getting-started/environment-setup.md) for all required and optional variables, including database, auth, Redis, and Google Cloud configuration.
@@ -153,29 +168,8 @@ For detailed workflow, see [Workflow Guide](docs/guides/operations/workflow.md).
 
 ## 🚀 Deployment
 
-**Production Deployment:**
-
-- **Frontend:** Deployed to Vercel (automatic deployment from main branch)
-- **Backend:** Deployed to Railway with PostgreSQL and Redis
-- **Live App:** [https://mandarin-vite-react-ts.vercel.app/](https://mandarin-vite-react-ts.vercel.app/)
-
-**Deploy Your Own:**
-
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/coji831/mandarin-vite-react-ts)
-
-**Manual Deployment:**
-
-```bash
-# Frontend (Vercel CLI)
-npm install -g vercel
-vercel
-
-# Backend (Railway CLI)
-npm install -g @railway/cli
-railway up
-```
-
-For detailed deployment instructions, see [Backend Development Guide](docs/guides/setup/backend-development.md).
+Production is [pinyin-pal.com](https://pinyin-pal.com): one Railway service serving the API and the web
+app, deployed by hand with `railway up`. See the [Deployment Guide](docs/guides/operations/deployment.md).
 
 ## 📄 License
 

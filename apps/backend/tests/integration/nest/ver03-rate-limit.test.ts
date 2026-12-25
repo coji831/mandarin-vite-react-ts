@@ -64,7 +64,7 @@ vi.mock("../../../src/shared/infrastructure/external/GeminiService.js", () => ({
 // ── Hermetic env, set before any module that boots a listener is evaluated ──
 process.env.PORT = "0";
 process.env.REDIS_URL = process.env.REDIS_URL ?? ""; // no-op cache
-process.env.HEALTH_PROBE_EXTERNAL = "false"; // no boot-time external probe
+process.env.HEALTH_PROBE_EXTERNAL_ENABLED = "false"; // no boot-time external probe
 
 const { NestFactory } = await import("@nestjs/core");
 const { AppModule } = await import("../../../src/nest/app.module.js");

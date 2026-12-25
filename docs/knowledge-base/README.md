@@ -74,7 +74,6 @@ Central repository for deep-dive concepts, patterns, and reference materials.
 | Article                                                                        | Description                                |
 | ------------------------------------------------------------------------------ | ------------------------------------------ |
 | [Configuration Management](./infrastructure/infra-configuration-management.md) | Environment strategies, validation         |
-| [Deployment](./infrastructure/infra-deployment.md)                             | CI/CD, Railway, Vercel                     |
 | [Caching](./infrastructure/integration-caching.md)                             | Redis, response caching strategies         |
 | [Google Cloud Integration](./infrastructure/integration-google-cloud.md)       | TTS, Storage                               |
 | [Local-First CQRS](./infrastructure/local-first-cqrs-language-learning.md)     | Static content vs dynamic event separation |
