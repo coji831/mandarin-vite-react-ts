@@ -1,8 +1,7 @@
 # Local run of the production image: http://localhost:3001
 # Build first (NPM_TOKEN set in the shell): docker compose build. Then: docker compose up -d
 # Google credentials come from your shell; without real ones, audio and AI calls fail.
-x-app: &app
-  # One image for both services. Only `app` builds it.
+x-app: &app # One image for both services. Only `app` builds it.
   image: pinyinpal:local
   environment:
     DATABASE_URL: postgresql://app:app@db:5432/app

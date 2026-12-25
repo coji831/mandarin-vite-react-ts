@@ -2,10 +2,10 @@
 
 Replaces `terraform/`, which still manages the old resources. Nothing runs this folder automatically.
 
-| Folder | Creates | State |
-| --- | --- | --- |
-| `bootstrap/` | the two Google Cloud projects, billing link, and one state bucket each | local file, keep it |
-| `envs/nonprod`, `envs/prod` | one environment each, from `modules/environment` | that environment's state bucket |
+| Folder                      | Creates                                                                | State                           |
+| --------------------------- | ---------------------------------------------------------------------- | ------------------------------- |
+| `bootstrap/`                | the two Google Cloud projects, billing link, and one state bucket each | local file, keep it             |
+| `envs/nonprod`, `envs/prod` | one environment each, from `modules/environment`                       | that environment's state bucket |
 
 Railway is defined in `.railway/railway.ts`.
 
