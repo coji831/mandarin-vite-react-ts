@@ -43,7 +43,7 @@
 
 // ── Hermetic env — MUST run before any module under test is evaluated ──────
 process.env.REDIS_URL = process.env.REDIS_URL ?? ""; // no-op cache (async CacheService is instant)
-process.env.JWT_SECRET = process.env.JWT_SECRET ?? "auth-guards-parity-test-secret";
+process.env.JWT_ACCESS_SECRET = process.env.JWT_ACCESS_SECRET ?? "auth-guards-parity-test-secret";
 process.env.JWT_REFRESH_SECRET =
   process.env.JWT_REFRESH_SECRET ?? "auth-guards-parity-test-refresh-secret";
 

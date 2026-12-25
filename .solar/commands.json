@@ -290,6 +290,17 @@
     "timeout": 120,
     "describe": "Conventional Commits format on the branch's authored commits: type, scope, description and the 72-character subject limit."
   },
+  "check_env_template": {
+    "argv": [
+      "npm",
+      "--silent",
+      "run",
+      "check:env-template"
+    ],
+    "kind": "check",
+    "timeout": 120,
+    "describe": "Every environment variable the code reads is listed in .env.example, and nothing listed is unused."
+  },
   "validate_radical_content": {
     "argv": [
       "npm",

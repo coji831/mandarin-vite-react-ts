@@ -49,7 +49,7 @@ function signClaims(
 ) {
   return jwt.sign(
     { userId, env: process.env.APP_ENV ?? "production", ...claims },
-    jwtService.JWT_SECRET,
+    jwtService.JWT_ACCESS_SECRET,
     { expiresIn: "15m" },
   );
 }

@@ -185,8 +185,8 @@ No prefix required:
 ```env
 # Backend reads from same .env.local file
 DATABASE_URL="postgresql://..."
-JWT_SECRET="your-secret-key"
-FRONTEND_URL="http://localhost:5173"
+JWT_ACCESS_SECRET="your-secret-key"
+APP_ORIGIN="http://localhost:5173"
 ```
 
 ### Important Notes

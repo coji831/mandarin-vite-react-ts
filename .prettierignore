@@ -21,7 +21,6 @@ apps/frontend/storybook-static/
 *.toml
 *.prisma
 *.sql
-Procfile
 *.svg
 **/.gitignore
 **/.node-version

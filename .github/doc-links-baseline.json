@@ -164,10 +164,6 @@
     },
     {
       "file": "docs/guides/operations/troubleshooting.md",
-      "target": "../deployment-guide.md"
-    },
-    {
-      "file": "docs/guides/operations/troubleshooting.md",
       "target": "../knowledge-base/backend/backend-architecture.md"
     },
     {
@@ -477,10 +473,6 @@
     {
       "file": "docs/issue-implementation/archive/epic-5-vocabulary-list-ui-enhancement/story-5-4-visual-enhancements-responsive-design.md",
       "target": "../../business-requirements/epic-5-vocabulary-list-ui-enhancement/story-5-4-visual-enhancements-responsive-design.md"
-    },
-    {
-      "file": "docs/knowledge-base/backend/backend-advanced-patterns.md",
-      "target": "./infra-deployment.md"
     },
     {
       "file": "docs/knowledge-base/backend/backend-architecture.md",

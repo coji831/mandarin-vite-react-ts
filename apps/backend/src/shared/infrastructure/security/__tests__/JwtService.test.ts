@@ -13,7 +13,8 @@ describe("JwtService", () => {
 
   beforeAll(() => {
     // Ensure test environment has required secrets
-    process.env.JWT_SECRET = process.env.JWT_SECRET || "test-jwt-secret-key-for-unit-tests";
+    process.env.JWT_ACCESS_SECRET =
+      process.env.JWT_ACCESS_SECRET || "test-jwt-secret-key-for-unit-tests";
     process.env.JWT_REFRESH_SECRET =
       process.env.JWT_REFRESH_SECRET || "test-jwt-refresh-secret-key-for-unit-tests";
   });
@@ -24,7 +25,7 @@ describe("JwtService", () => {
 
   describe("constructor", () => {
     it("should initialize with required secrets", () => {
-      expect(jwtService.JWT_SECRET).toBeDefined();
+      expect(jwtService.JWT_ACCESS_SECRET).toBeDefined();
       expect(jwtService.JWT_REFRESH_SECRET).toBeDefined();
       expect(jwtService.ACCESS_TOKEN_EXPIRY).toBe("15m");
       expect(jwtService.REFRESH_TOKEN_EXPIRY).toBe("7d");
@@ -38,13 +39,13 @@ describe("JwtService", () => {
       expect(token).toBeDefined();
       expect(typeof token).toBe("string");
 
-      const decoded = jwt.verify(token, jwtService.JWT_SECRET) as jwt.JwtPayload;
+      const decoded = jwt.verify(token, jwtService.JWT_ACCESS_SECRET) as jwt.JwtPayload;
       expect(decoded.userId).toBe(testUserId);
     });
 
     it("should set correct expiration time", () => {
       const token = jwtService.generateAccessToken(testUserId);
-      const decoded = jwt.verify(token, jwtService.JWT_SECRET) as jwt.JwtPayload;
+      const decoded = jwt.verify(token, jwtService.JWT_ACCESS_SECRET) as jwt.JwtPayload;
 
       const now = Math.floor(Date.now() / 1000);
       const expectedExpiry = now + 15 * 60; // 15 minutes
@@ -138,7 +139,7 @@ describe("JwtService", () => {
     });
 
     it("should throw TokenExpiredError for an expired access token", () => {
-      const expiredToken = jwt.sign({ userId: testUserId }, jwtService.JWT_SECRET, {
+      const expiredToken = jwt.sign({ userId: testUserId }, jwtService.JWT_ACCESS_SECRET, {
         expiresIn: "-1s",
       });
 
@@ -180,9 +181,13 @@ describe("JwtService", () => {
     });
 
     it("rejects an access token with a wrong env claim", () => {
-      const wrongEnvToken = jwt.sign({ userId: testUserId, env: wrongEnv }, jwtService.JWT_SECRET, {
-        expiresIn: "15m",
-      });
+      const wrongEnvToken = jwt.sign(
+        { userId: testUserId, env: wrongEnv },
+        jwtService.JWT_ACCESS_SECRET,
+        {
+          expiresIn: "15m",
+        },
+      );
       expect(() => jwtService.verifyAccessToken(wrongEnvToken)).toThrowError("env claim");
     });
 
@@ -196,7 +201,7 @@ describe("JwtService", () => {
     });
 
     it("rejects an access token with a missing env claim", () => {
-      const noEnvToken = jwt.sign({ userId: testUserId }, jwtService.JWT_SECRET, {
+      const noEnvToken = jwt.sign({ userId: testUserId }, jwtService.JWT_ACCESS_SECRET, {
         expiresIn: "15m",
       });
       expect(() => jwtService.verifyAccessToken(noEnvToken)).toThrowError("env claim");

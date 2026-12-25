@@ -51,7 +51,7 @@ cp .env.example .env.local
 
 Edit `.env.local` with required variables. See **[Environment Setup Guide](../getting-started/environment-setup.md)** for the full catalog.
 
-**Required at startup — the 7 fail-fast criticals (`validateConfig()` in `apps/backend/src/shared/config/index.ts` throws if any are missing):** `DATABASE_URL`, `JWT_SECRET`, `JWT_REFRESH_SECRET`, `GCS_BUCKET_NAME`, `GCS_CREDENTIALS_RAW`, `GOOGLE_TTS_CREDENTIALS_RAW`, `GEMINI_API_CREDENTIALS_RAW`.
+**Required at startup — the 7 fail-fast criticals (`validateConfig()` in `apps/backend/src/shared/config/index.ts` throws if any are missing):** `DATABASE_URL`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `GCS_BUCKET_NAME`, `GCS_SERVICE_ACCOUNT_JSON`, `TTS_SERVICE_ACCOUNT_JSON`, `GEMINI_API_CREDENTIALS_RAW`.
 
 ```env
 # Database (Neon)
@@ -59,19 +59,19 @@ DATABASE_URL="postgresql://pg.neon.tech/mandarin_dev?sslmode=require"
 
 # Authentication
 # Generate with: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
-JWT_SECRET="your-32-char-secret-here"
+JWT_ACCESS_SECRET="your-32-char-secret-here"
 JWT_REFRESH_SECRET="your-other-32-char-secret-here"
 
 # Google Cloud (dev-tier service account)
-GOOGLE_TTS_CREDENTIALS_RAW='{"type":"service_account","project_id":"..."}'
+TTS_SERVICE_ACCOUNT_JSON='{"type":"service_account","project_id":"..."}'
 GEMINI_API_CREDENTIALS_RAW='{"type":"service_account","project_id":"..."}'
-GCS_CREDENTIALS_RAW='{"type":"service_account","project_id":"..."}'
+GCS_SERVICE_ACCOUNT_JSON='{"type":"service_account","project_id":"..."}'
 GCS_BUCKET_NAME="your-dev-bucket-name"
 
 # Server
 PORT=3001
 NODE_ENV=development
-FRONTEND_URL=http://localhost:5173
+APP_ORIGIN=http://localhost:5173
 
 # Frontend API URL (Required for frontend services)
 VITE_API_URL=http://localhost:3001

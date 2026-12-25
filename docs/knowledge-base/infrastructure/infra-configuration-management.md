@@ -129,7 +129,7 @@ Validate required variables immediately:
 
 ```typescript
 // config/env.ts
-const requiredEnvVars = ["DATABASE_URL", "JWT_SECRET", "FRONTEND_URL"] as const;
+const requiredEnvVars = ["DATABASE_URL", "JWT_ACCESS_SECRET", "APP_ORIGIN"] as const;
 
 export function validateEnv() {
   const missing = requiredEnvVars.filter((key) => !process.env[key]);
@@ -162,10 +162,10 @@ import { z } from "zod";
 
 const envSchema = z.object({
   DATABASE_URL: z.string().url(),
-  JWT_SECRET: z.string().min(32),
+  JWT_ACCESS_SECRET: z.string().min(32),
   PORT: z.coerce.number().positive(),
   NODE_ENV: z.enum(["development", "test", "production"]),
-  FRONTEND_URL: z.string().url(),
+  APP_ORIGIN: z.string().url(),
 });
 
 export const env = envSchema.parse(process.env);
@@ -187,7 +187,7 @@ Different environments need different variables:
 ```typescript
 const baseSchema = z.object({
   DATABASE_URL: z.string().url(),
-  JWT_SECRET: z.string().min(32),
+  JWT_ACCESS_SECRET: z.string().min(32),
 });
 
 const developmentSchema = baseSchema.extend({
@@ -227,7 +227,7 @@ export const env = schema.parse(process.env);
 ```env
 # .env.production (committed)
 DATABASE_URL=postgresql://prod-host/db
-JWT_SECRET=actual-secret-key-12345
+JWT_ACCESS_SECRET=actual-secret-key-12345
 ```
 
 ### 2. Use Placeholder Values in Examples
@@ -237,7 +237,7 @@ JWT_SECRET=actual-secret-key-12345
 ```env
 # .env.example
 DATABASE_URL=postgresql://localhost:5432/app_dev
-JWT_SECRET=change-me-to-random-string-min-32-characters
+JWT_ACCESS_SECRET=change-me-to-random-string-min-32-characters
 GOOGLE_API_KEY=your-google-api-key-here
 ```
 
@@ -246,7 +246,7 @@ GOOGLE_API_KEY=your-google-api-key-here
 ```env
 # .env.example
 DATABASE_URL=postgresql://localhost:5432/app_dev
-JWT_SECRET=secret
+JWT_ACCESS_SECRET=secret
 GOOGLE_API_KEY=
 ```
 
@@ -256,7 +256,7 @@ GOOGLE_API_KEY=
 
 ```typescript
 // Development: .env.local
-process.env.JWT_SECRET;
+process.env.JWT_ACCESS_SECRET;
 
 // Production: Secret manager
 import { SecretManagerServiceClient } from "@google-cloud/secret-manager";
@@ -269,8 +269,10 @@ async function getSecret(name: string) {
   return version.payload?.data?.toString();
 }
 
-const JWT_SECRET =
-  process.env.NODE_ENV === "production" ? await getSecret("jwt-secret") : process.env.JWT_SECRET;
+const JWT_ACCESS_SECRET =
+  process.env.NODE_ENV === "production"
+    ? await getSecret("jwt-secret")
+    : process.env.JWT_ACCESS_SECRET;
 ```
 
 ### 4. Rotate Secrets Regularly
@@ -358,7 +360,7 @@ sed -i "s|__API_URL__|${API_URL}|g" dist/index.html
 ```typescript
 // Tests mutate process.env directly
 test("should validate token", () => {
-  process.env.JWT_SECRET = "test-secret";
+  process.env.JWT_ACCESS_SECRET = "test-secret";
   // Other tests now see modified value
 });
 ```
@@ -371,7 +373,7 @@ let originalEnv: NodeJS.ProcessEnv;
 
 beforeEach(() => {
   originalEnv = { ...process.env };
-  process.env.JWT_SECRET = "test-secret";
+  process.env.JWT_ACCESS_SECRET = "test-secret";
 });
 
 afterEach(() => {
@@ -385,7 +387,7 @@ afterEach(() => {
 // Use mocks
 jest.mock("./config/env", () => ({
   env: {
-    JWT_SECRET: "test-secret",
+    JWT_ACCESS_SECRET: "test-secret",
     DATABASE_URL: "mock-db",
   },
 }));
@@ -538,7 +540,7 @@ dotenv.config({ path: path.resolve(__dirname, "../.env.local") });
 ```typescript
 console.log("Environment loaded:", {
   DATABASE_URL: process.env.DATABASE_URL?.replace(/:.+@/, ":***@"), // Hide password
-  JWT_SECRET: process.env.JWT_SECRET ? "[SET]" : "[MISSING]",
+  JWT_ACCESS_SECRET: process.env.JWT_ACCESS_SECRET ? "[SET]" : "[MISSING]",
   PORT: process.env.PORT,
 });
 ```
@@ -619,7 +621,7 @@ import { cleanEnv, str, port, url } from "envalid";
 export const env = cleanEnv(process.env, {
   DATABASE_URL: url(),
   PORT: port({ default: 3001 }),
-  JWT_SECRET: str({ minLength: 32 }),
+  JWT_ACCESS_SECRET: str({ minLength: 32 }),
 });
 ```
 
@@ -643,7 +645,7 @@ DATABASE_URL = "postgresql://localhost:5432/app";
 // config/index.js (variable NOT exported)
 export const config = {
   port: process.env.PORT || 3001,
-  jwtSecret: process.env.JWT_SECRET,
+  jwtSecret: process.env.JWT_ACCESS_SECRET,
   // Missing: databaseUrl export!
 };
 
@@ -668,7 +670,7 @@ Explicitly export all required environment variables in your config module:
 // config/index.js - FIXED
 export const config = {
   port: process.env.PORT || 3001,
-  jwtSecret: process.env.JWT_SECRET,
+  jwtSecret: process.env.JWT_ACCESS_SECRET,
   databaseUrl: process.env.DATABASE_URL, // ✅ Now exported
 };
 ```
@@ -697,7 +699,6 @@ In Story 13.6, Prisma failed to connect during login because `DATABASE_URL` wasn
 
 ## Related Patterns
 
-- **Secret Management**: [Deployment & Infrastructure - Environment Variables](./infra-deployment.md#environment-variables)
 - **Database Configuration**: [Backend Database Patterns](./backend-database-cloud.md)
 - **Frontend Build Config**: [Frontend Development Server](./frontend-development-server.md)
 

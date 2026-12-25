@@ -146,8 +146,8 @@ npm test -- errorHandler.test.ts
 
 ### "GCS credentials not found"
 
-- Ensure `GOOGLE_TTS_CREDENTIALS_RAW` is set and valid JSON
-- Or set `GCS_CREDENTIALS_RAW` with dedicated GCS service account
+- Ensure `TTS_SERVICE_ACCOUNT_JSON` is set and valid JSON
+- Or set `GCS_SERVICE_ACCOUNT_JSON` with dedicated GCS service account
 
 ### "Gemini API failed: 403"
 

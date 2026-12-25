@@ -56,8 +56,7 @@ mandarin-vite-react-ts/
 │   ├── words/            # words.json + index.json
 │   ├── pinyin/ strokes/ tones/ references/   # Reference data sets
 │   └── seed/             # Seed pipeline source — phase1/, phase2/ aggregate JSON
-├── infra/                 # Terraform: Google projects, buckets, Neon
-└── terraform/             # Old setup, do not apply
+└── infra/                 # Terraform: Google projects, buckets, Neon
 ```
 
 **See detailed structure:**
@@ -404,11 +403,11 @@ Items with repeated failures are flagged as "leeches" for targeted Pareto-based 
 
 **Google Cloud Platform:**
 
-| Service             | Purpose                                    | Client Location                                                          | Configuration                |
-| ------------------- | ------------------------------------------ | ------------------------------------------------------------------------ | ---------------------------- |
-| Text-to-Speech      | Audio generation for vocabulary            | `src/shared/infrastructure/external/GoogleTTSClient.ts`                  | `GOOGLE_TTS_CREDENTIALS_RAW` |
-| Cloud Storage (GCS) | Audio/file storage                         | `src/shared/infrastructure/external/GCSClient.ts`                        | `GCS_BUCKET_NAME`            |
-| Gemini AI           | AI feedback, examples, mnemonic generation | `src/shared/infrastructure/external/GeminiClient.ts` via `GeminiService` | `GEMINI_API_CREDENTIALS_RAW` |
+| Service             | Purpose                                    | Client Location                                                          | Configuration              |
+| ------------------- | ------------------------------------------ | ------------------------------------------------------------------------ | -------------------------- |
+| Text-to-Speech      | Audio generation for vocabulary            | `src/shared/infrastructure/external/GoogleTTSClient.ts`                  | `TTS_SERVICE_ACCOUNT_JSON` |
+| Cloud Storage (GCS) | Audio/file storage                         | `src/shared/infrastructure/external/GCSClient.ts`                        | `GCS_BUCKET_NAME`          |
+| Gemini AI           | AI feedback, examples, mnemonic generation | `src/shared/infrastructure/external/GeminiClient.ts` via `GeminiService` | `GEMINI_API_KEY`           |
 
 **Upstash Redis:**
 

@@ -28,7 +28,7 @@ import textToSpeech from '@google-cloud/text-to-speech';
 
 // 2. Initialize client (lazy-init pattern)
 function getTTSClient(): textToSpeech.TextToSpeechClient {
-  const credentials = JSON.parse(process.env.GOOGLE_TTS_CREDENTIALS_RAW!);
+  const credentials = JSON.parse(process.env.TTS_SERVICE_ACCOUNT_JSON!);
   return new textToSpeech.TextToSpeechClient({ credentials });
 }
 
@@ -96,7 +96,7 @@ import { Storage } from '@google-cloud/storage';
 
 // Lazy-init pattern: credentials parsed from env var at first use
 function getStorageClient(): Storage {
-  const credentials = JSON.parse(process.env.GOOGLE_TTS_CREDENTIALS_RAW!);
+  const credentials = JSON.parse(process.env.TTS_SERVICE_ACCOUNT_JSON!);
   return new Storage({ credentials });
 }
 
@@ -225,4 +225,3 @@ AI-generated content, adaptive learning, personalized experiences
 **Related Guides:**
 
 - [Caching Strategies](./integration-caching.md) — Cache TTS audio and conversations
-- [Deployment](./infra-deployment.md) — Environment variables for API keys

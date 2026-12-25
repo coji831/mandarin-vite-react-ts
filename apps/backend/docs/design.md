@@ -178,13 +178,13 @@ Key differences from the legacy session-based system:
 **Database & Auth:**
 
 - `DATABASE_URL`: PostgreSQL connection string (Prisma)
-- `JWT_SECRET`: JWT signing secret (min 32 chars)
+- `JWT_ACCESS_SECRET`: JWT signing secret (min 32 chars)
 - `JWT_REFRESH_SECRET`: Refresh token signing secret
 
 **Google Cloud:**
 
 - `GCS_BUCKET_NAME`: Google Cloud Storage bucket for caching
-- `GOOGLE_TTS_CREDENTIALS_RAW`: Service account JSON for TTS
+- `TTS_SERVICE_ACCOUNT_JSON`: Service account JSON for TTS
 - `GEMINI_API_CREDENTIALS_RAW`: Service account JSON for Gemini API
 
 **Redis (optional):**
@@ -194,7 +194,7 @@ Key differences from the legacy session-based system:
 **Optional:**
 
 - `PORT`: Server port (default: 3001)
-- `FRONTEND_URL`: CORS allowed origin (default: `http://localhost:5173`)
+- `APP_ORIGIN`: CORS allowed origin (default: `http://localhost:5173`)
 - `GEMINI_MODEL`: Model name (default: `models/gemini-3.1-flash-lite`)
 - `ENABLE_DETAILED_LOGS`: Enable debug logging (`true`/`false`)
 

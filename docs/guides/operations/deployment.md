@@ -24,13 +24,12 @@ Postgres, and share the non-production Redis (its own key prefix), bucket and ke
 
 ## Backend (Railway)
 
-- Build: Railway's builder on the uploaded source. CI builds the `Dockerfile` separately and starts it.
+- Build: Railway builds the repository `Dockerfile` from the uploaded source. CI builds and starts it too.
 - Pre-deploy: `npm run db:migrate:deploy --workspace=@mandarin/backend`.
 - Healthcheck: `/api/v1/live`.
 - The web app is served by the same process from `apps/frontend/dist` (`WEB_DIST_DIR`).
 
-These settings live in the Railway dashboard. `.railway/railway.ts` still describes the old, stopped
-project and must not be applied.
+These settings live in the Railway dashboard.
 
 ## Deploy to staging or production
 
@@ -81,5 +80,5 @@ and refuses to run without them.
 
 ## The old setup
 
-The earlier Vercel frontend plus Railway backend, and the `terraform/` resources, are stopped. Their data is
-kept. `.github/workflows/terraform-apply.yml` is disabled on GitHub.
+The earlier Vercel frontend plus Railway backend is stopped and its data is kept. Its Terraform code is in
+git history.

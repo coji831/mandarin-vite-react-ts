@@ -7,7 +7,7 @@
  * daily UTC reset. The server issues an HttpOnly `toneGateGuest` cookie whose
  * claims are `{ scope: "tone_gate_guest", env, guestId }` with a 30-day TTL.
  * It is signed with the same access-token secret through
- * `JwtService.JWT_SECRET` and bound to the deployment env
+ * `JwtService.JWT_ACCESS_SECRET` and bound to the deployment env
  * (`APP_ENV ?? "production"`) exactly like `ToneGateTokenService`.
  */
 
@@ -47,7 +47,7 @@ export class ToneGateGuestIdentityService {
   signToken(guestId: string): string {
     return jwt.sign(
       { scope: TONE_GATE_GUEST_SCOPE, env: this.expectedEnv(), guestId },
-      this.jwtService.JWT_SECRET,
+      this.jwtService.JWT_ACCESS_SECRET,
       { expiresIn: TONE_GATE_GUEST_TTL_SECONDS },
     );
   }
@@ -60,7 +60,7 @@ export class ToneGateGuestIdentityService {
   verifyToken(token: string): ToneGateGuestTokenPayload {
     const payload = jwt.verify(
       token,
-      this.jwtService.JWT_SECRET,
+      this.jwtService.JWT_ACCESS_SECRET,
     ) as Partial<ToneGateGuestTokenPayload>;
     if (payload.scope !== TONE_GATE_GUEST_SCOPE) {
       throw new JsonWebTokenError("Tone gate guest token scope mismatch");

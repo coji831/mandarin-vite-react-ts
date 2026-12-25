@@ -12,11 +12,11 @@ type: guide
 | Variable                     | Description                                                         |
 | ---------------------------- | ------------------------------------------------------------------- |
 | `DATABASE_URL`               | Neon Postgres connection string                                     |
-| `JWT_SECRET`                 | JWT access-token signing secret                                     |
+| `JWT_ACCESS_SECRET`          | JWT access-token signing secret                                     |
 | `JWT_REFRESH_SECRET`         | JWT refresh-token signing secret                                    |
 | `GCS_BUCKET_NAME`            | Google Cloud Storage bucket name                                    |
-| `GCS_CREDENTIALS_RAW`        | Service account JSON for GCS (SA: gcs-storage-service), stringified |
-| `GOOGLE_TTS_CREDENTIALS_RAW` | Service account JSON for TTS (SA: tts-service), stringified         |
+| `GCS_SERVICE_ACCOUNT_JSON`   | Service account JSON for GCS (SA: gcs-storage-service), stringified |
+| `TTS_SERVICE_ACCOUNT_JSON`   | Service account JSON for TTS (SA: tts-service), stringified         |
 | `GEMINI_API_CREDENTIALS_RAW` | Service account JSON for Gemini (SA: gemini-service), stringified   |
 
 ## Optional (safe defaults)
@@ -27,16 +27,16 @@ type: guide
 | `RUN_DB_WRITE_TESTS`              | _(unset)_                                          | `1` runs the integration suites that write rows; unset, they skip                                                                              |
 | `PORT`                            | `3001`                                             | Server port                                                                                                                                    |
 | `NODE_ENV`                        | `development`                                      | `development` / `production`                                                                                                                   |
-| `FRONTEND_URL`                    | `http://localhost:5173`                            | CORS allowed origin                                                                                                                            |
+| `APP_ORIGIN`                      | `http://localhost:5173`                            | CORS allowed origin                                                                                                                            |
 | `REDIS_URL`                       | _disabled_                                         | Redis/Upstash URL (`rediss://` TLS) — enables cache when set                                                                                   |
 | `GEMINI_MODEL`                    | `models/gemini-3.1-flash-lite`                     | Gemini model name                                                                                                                              |
 | `GEMINI_QUALITY_MODEL`            | `models/gemini-3.1-pro`                            | Quality-task Gemini model (`config.gemini.qualityModel`; the `gemini-3.1-pro` provider id resolves to it; 34-4)                                |
 | `GEMINI_ENDPOINT`                 | `https://generativelanguage.googleapis.com/v1beta` | Gemini API endpoint                                                                                                                            |
-| `CACHE_TTL_TTS`                   | `86400`                                            | TTS cache TTL (seconds)                                                                                                                        |
+| `TTS_CACHE_TTL_SECONDS`           | `86400`                                            | TTS cache TTL (seconds)                                                                                                                        |
 | `LOG_LEVEL`                       | `info`                                             | Structured JSON log level: `debug`/`info`/`warn`/`error` (invalid → warn once + `info`)                                                        |
 | `ACCESS_LOG_ENABLED`              | `true`                                             | `"false"` disables the access-log line (request metrics still record)                                                                          |
 | `GEMINI_CHECK_INTERVAL_MS`        | `900000`                                           | Low-frequency Gemini health-check cadence (ms, clamped ≥ `60000`); probes never call Gemini                                                    |
-| `HEALTH_PROBE_EXTERNAL`           | `true`                                             | `"false"` makes external health probes return `false` without calling the vendor                                                               |
+| `HEALTH_PROBE_EXTERNAL_ENABLED`   | `true`                                             | `"false"` makes external health probes return `false` without calling the vendor                                                               |
 | `METRICS_TOKEN`                   | _(none)_                                           | Bearer token for `GET /api/v1/metrics` and `GET /api/v1/ai/cost`; unset/empty → 404 (no default secret)                                        |
 | `AI_COST_ALERT_INTERVAL_MS`       | `300000`                                           | AI-cost alert evaluator tick (ms, clamped ≥ `60000`; Story 34-10)                                                                              |
 | `AI_CALL_RETENTION_INTERVAL_MS`   | `86400000`                                         | `AICallLog` retention timer tick (ms, clamped ≥ `60000`; Story 34-11)                                                                          |

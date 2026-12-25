@@ -16,7 +16,7 @@ import { config } from "../shared/config/index.js";
  * a shared domain such as `*.vercel.app`.
  */
 const allowedOrigins: string[] = [
-  config.frontendUrl, // Production frontend (from FRONTEND_URL env var)
+  config.frontendUrl, // Production frontend (from APP_ORIGIN env var)
   "https://pinyin-pal.com",
   "https://www.pinyin-pal.com",
   "https://pinyin-pal.online",

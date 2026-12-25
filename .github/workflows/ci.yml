@@ -2,9 +2,8 @@
 # Runs the repo's canonical quality gates (lint, type-check/build, full tests)
 # on PRs to main and pushes to main, scoped to code changes.
 #
-# 2026-12-12 — of the eight workflows, only TWO still run automatically: this one
-# and `terraform-apply.yml` (push to main, `terraform/**` only — it is the deploy).
-# The other six are manual, five of them parked for fast delivery today
+# 2026-12-12 — only this workflow still runs automatically.
+# The others are manual, five of them parked for fast delivery today
 # (dev-throughput, hub repo `context/topics/dev-throughput/`). Each carries its own
 # reason and restore steps in its header. What that costs, and the local command
 # that stands in:
@@ -15,7 +14,6 @@
 #   • rule-budget.yml         → npm run check:load
 #   • spine-foundation.yml    → npm run design-audit:foundation (never ran on a runner)
 #   • chromatic.yml           visual regression (its verdict was already pending)
-#   • terraform-plan.yml      was already manual before today
 #
 # Wired (canonical table: .claude/skills/quality-gates/SKILL.md):
 #   • Format           → npm run format:check  (gate #1, both)
@@ -180,7 +178,7 @@ jobs:
 
       # @prisma/client@7 has NO postinstall hook — after a clean `npm ci` the
       # generated client is gone and backend typecheck/build/tests fail until
-      # `prisma generate` runs (mirrors .railway/railway.ts build).
+      # `prisma generate` runs.
       # Runs from apps/backend cwd so prisma.config.ts is found. `generate`
       # never connects, so a placeholder DATABASE_URL is safe.
       - name: Generate Prisma client (backend)
@@ -220,6 +218,9 @@ jobs:
 
       - name: Type-check (backend full)
         run: npm run typecheck
+
+      - name: Env template (gate 23)
+        run: npm run check:env-template
 
       - name: Commit messages (gate 21, pull requests)
         # Every commit the branch authors, against the base branch: type, comma scope, subject limit,
@@ -339,11 +340,11 @@ jobs:
         options: >-
           --health-cmd "redis-cli ping" --health-interval 3s --health-retries 20
     env:
-      FRONTEND_URL: http://localhost:3001
+      APP_ORIGIN: http://localhost:3001
       REDIS_URL: redis://localhost:6379
       GCS_BUCKET_NAME: ci
-      GCS_CREDENTIALS_RAW: '{"client_email":"ci@example.invalid","private_key":"ci"}'
-      GOOGLE_TTS_CREDENTIALS_RAW: '{"client_email":"ci@example.invalid","private_key":"ci"}'
+      GCS_SERVICE_ACCOUNT_JSON: '{"client_email":"ci@example.invalid","private_key":"ci"}'
+      TTS_SERVICE_ACCOUNT_JSON: '{"client_email":"ci@example.invalid","private_key":"ci"}'
       GEMINI_API_CREDENTIALS_RAW: '{"client_email":"ci@example.invalid","private_key":"ci"}'
     steps:
       - uses: actions/checkout@v4

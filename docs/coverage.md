@@ -18,7 +18,7 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 | A5 Backend Shared / Infra | 8 | 0 | 0 | 8 | 8 |
 | A6 Packages | 0 | 0 | 4 | 4 | 4 |
 | A7 Content / Data | 0 | 9 | 0 | 9 | 9 |
-| A8 Infra | 2 | 1 | 0 | 3 | 4 |
+| A8 Infra | 2 | 0 | 0 | 2 | 3 |
 | A9 Tooling / Scripts | 0 | 2 | 0 | 2 | 2 |
 | A10 Agentic / Dev-Flow | 36 | 7 | 0 | 43 | 43 |
 
@@ -203,12 +203,11 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 
 <a id="a8"></a>
 
-## A8 — Infra (4)  ·  score 2/3 documented · 1 partial · 0 undocumented
+## A8 — Infra (3)  ·  score 2/2 documented · 0 partial · 0 undocumented
 
 | Unit | Code | Doc | Status | Debt | Gate |
 | --- | --- | --- | --- | --- | --- |
-| terraform/ | ✅ | terraform/README.md | **partial** ⚠️ review (last-verified 2026-09-04 > 6 weeks) | — | terraform plan workflows |
-| .github/workflows/ | ✅ | docs/guides/operations/infrastructure.md | documented | — | terraform plan workflows |
+| .github/workflows/ | ✅ | docs/guides/operations/infrastructure.md | documented | — | — |
 | vercel.json | ✅ | — | n/a (config — self-evident) | — | — |
 | backend/DATABASE.md (redirect) | — | docs/guides/setup/database.md | documented (redirect → guides/setup/database.md) | — | — |
 
@@ -337,18 +336,17 @@ Priority: (1) shipped + `undocumented` → (2) `partial` with declared gaps → 
 | 57 | tones | A7 | docs/guides/data/seed-pipeline.md | — | — |
 | 58 | words | A7 | docs/guides/data/seed-pipeline.md | — | — |
 | 59 | manifest.json | A7 | docs/guides/data/seed-pipeline.md | — | — |
-| 60 | terraform/ | A8 | terraform/README.md | — | — |
-| 61 | scripts/ | A9 | gate tables (quality-gates skills) | — | — |
-| 62 | tools/ | A9 | — | — | — |
-| 63 | conventions/api-client | A10 | docs/guides/conventions/api-client.md | — | — |
-| 64 | conventions/backend | A10 | docs/guides/conventions/backend.md | — | — |
-| 65 | conventions/data-import-scripts | A10 | docs/guides/conventions/data-import-scripts.md | — | — |
-| 66 | conventions/naming-standards | A10 | docs/guides/conventions/naming-standards.md | — | — |
-| 67 | conventions/security | A10 | docs/guides/conventions/security.md | — | — |
-| 68 | conventions/state-management | A10 | docs/guides/conventions/state-management.md | — | — |
-| 69 | dev-flow-visualization.html | A10 | docs/guides/dev-flow-visualization.html | — | — |
-| 70 | /learn | A2 | docs/guides/design/page-archetypes.md | — | — |
-| 71 | /learn/basic | A2 | — | — | — |
+| 60 | scripts/ | A9 | gate tables (quality-gates skills) | — | — |
+| 61 | tools/ | A9 | — | — | — |
+| 62 | conventions/api-client | A10 | docs/guides/conventions/api-client.md | — | — |
+| 63 | conventions/backend | A10 | docs/guides/conventions/backend.md | — | — |
+| 64 | conventions/data-import-scripts | A10 | docs/guides/conventions/data-import-scripts.md | — | — |
+| 65 | conventions/naming-standards | A10 | docs/guides/conventions/naming-standards.md | — | — |
+| 66 | conventions/security | A10 | docs/guides/conventions/security.md | — | — |
+| 67 | conventions/state-management | A10 | docs/guides/conventions/state-management.md | — | — |
+| 68 | dev-flow-visualization.html | A10 | docs/guides/dev-flow-visualization.html | — | — |
+| 69 | /learn | A2 | docs/guides/design/page-archetypes.md | — | — |
+| 70 | /learn/basic | A2 | — | — | — |
 
 ## Flags
 
@@ -359,7 +357,6 @@ Priority: (1) shipped + `undocumented` → (2) `partial` with declared gaps → 
 - ⚠️ A1 radicals: review (2026-07-08 > 6 weeks)
 - ⚠️ A1 readers: review (2026-10-29 > 6 weeks)
 - ⚠️ A3 components: review (2026-08-18 > 6 weeks)
-- ⚠️ A8 terraform/: review (2026-09-04 > 6 weeks)
 - ⚠️ A10 conventions/api-client: review (2026-08-07 > 6 weeks)
 - ⚠️ A10 conventions/backend: review (2026-09-03 > 6 weeks)
 - ⚠️ A10 conventions/data-import-scripts: review (2026-07-24 > 6 weeks)

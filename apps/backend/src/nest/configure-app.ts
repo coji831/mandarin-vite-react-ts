@@ -51,8 +51,8 @@ export function configureNestShellApp(app: INestApplication): void {
   // Express mounts routes under /api — mirror with the global prefix.
   app.setGlobalPrefix("api");
 
-  // CORS — explicit origin allowlist (frontendUrl + localhost:5173/5174/3000
-  // + *.vercel.app + *.up.railway.app). Mounted before the body parsers so
+  // CORS — explicit origin allowlist (exact origins only: see
+  // `cors-options.ts`). Mounted before the body parsers so
   // error responses also carry CORS headers. Options live in `cors-options.ts`
   // so the preflight contract (`Idempotency-Key`) is tested against the real
   // config.

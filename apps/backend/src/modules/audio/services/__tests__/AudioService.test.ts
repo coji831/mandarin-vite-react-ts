@@ -238,18 +238,18 @@ describe("AudioService", () => {
       await expect(service.healthCheck()).resolves.toBe(false);
     });
 
-    it("probe gate — returns false without calling the TTS client when HEALTH_PROBE_EXTERNAL=false", async () => {
-      const prev = process.env.HEALTH_PROBE_EXTERNAL;
+    it("probe gate — returns false without calling the TTS client when HEALTH_PROBE_EXTERNAL_ENABLED=false", async () => {
+      const prev = process.env.HEALTH_PROBE_EXTERNAL_ENABLED;
       try {
-        process.env.HEALTH_PROBE_EXTERNAL = "false";
+        process.env.HEALTH_PROBE_EXTERNAL_ENABLED = "false";
         mockTtsClient.healthCheck.mockResolvedValue(true);
         await expect(service.healthCheck()).resolves.toBe(false);
         expect(mockTtsClient.healthCheck).not.toHaveBeenCalled();
       } finally {
         if (prev === undefined) {
-          delete process.env.HEALTH_PROBE_EXTERNAL;
+          delete process.env.HEALTH_PROBE_EXTERNAL_ENABLED;
         } else {
-          process.env.HEALTH_PROBE_EXTERNAL = prev;
+          process.env.HEALTH_PROBE_EXTERNAL_ENABLED = prev;
         }
       }
     });

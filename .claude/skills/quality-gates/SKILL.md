@@ -21,6 +21,7 @@ new gate takes the next free one.
 | 4 | Type-check + build | `npm run build` | both | workspace builds from the package.json workspaces list; none printed |
 | 5 | Tests, changed scope | `npm test` | both | changed-scope tests from the non-storybook frontend and backend vitest projects |
 | 21 | Commit message | `npm run check:commit-message` | both | non-merge commits in <merge-base(main, HEAD)>..HEAD: type, scope, description and the 72-character subject limit |
+| 23 | Env template | `npm run check:env-template` | both | variable names read by tracked code against those listed in `.env.example` |
 
 Notes that cost a run when missed:
 

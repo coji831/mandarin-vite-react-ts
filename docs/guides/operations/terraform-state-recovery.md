@@ -22,4 +22,4 @@ type: guide
 3. Run `terraform plan` and read it. Never apply a plan that creates something that already exists, or
    destroys the database.
 
-The old `terraform/` folder manages the stopped setup, in `gs://pinyin-pal-tfstate`. Do not apply it.
+The stopped setup's state is still in `gs://pinyin-pal-tfstate`; its code is in git history.

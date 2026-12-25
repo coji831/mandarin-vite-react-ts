@@ -100,12 +100,12 @@ export class AudioService implements AudioServiceLike {
   /**
    * Health check — delegates to the underlying TTS client.
    *
-   * Story 24-17 probe gate: when `HEALTH_PROBE_EXTERNAL=false` (PR/preview
+   * Story 24-17 probe gate: when `HEALTH_PROBE_EXTERNAL_ENABLED=false` (PR/preview
    * environments), short-circuits to `false` without calling the external TTS
    * API. The `/health` envelope stays 200 — it just reports `services.tts: false`.
    */
   async healthCheck(): Promise<boolean> {
-    if (process.env.HEALTH_PROBE_EXTERNAL === "false") {
+    if (process.env.HEALTH_PROBE_EXTERNAL_ENABLED === "false") {
       return false;
     }
     try {

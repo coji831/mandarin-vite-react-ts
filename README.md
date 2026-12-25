@@ -97,8 +97,7 @@ mandarin-vite-react-ts/
 │   └── shared-constants/  # Shared constants
 ├── content/               # Mandarin reference data (characters, radicals, pinyin, tones)
 ├── docs/                  # Architecture, guides, KB, BRs
-├── infra/                 # Terraform for the current environments
-└── terraform/             # Old setup, do not apply
+└── infra/                 # Terraform for the environments
 ```
 
 ### Workspaces

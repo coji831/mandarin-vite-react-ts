@@ -2,10 +2,10 @@
 // Google Cloud Storage (GCS) infrastructure client
 // Low-level storage operations - business logic belongs in core/services/
 //
-// NOTE: Currently uses GOOGLE_TTS_CREDENTIALS_RAW as fallback for GCS operations.
+// NOTE: Currently uses TTS_SERVICE_ACCOUNT_JSON as fallback for GCS operations.
 // For production, consider creating a dedicated GCS service account with only
 // Storage Object Creator and Storage Object Viewer roles for better security isolation.
-// Set via GCS_CREDENTIALS_RAW environment variable.
+// Set via GCS_SERVICE_ACCOUNT_JSON environment variable.
 //
 import { Storage, File } from "@google-cloud/storage";
 import { config } from "../../config/index.js";
@@ -22,7 +22,7 @@ export class GCSClient {
       const credentials = config.gcsCredentials;
       if (!credentials) {
         throw new Error(
-          "GCS credentials not found. Set GCS_CREDENTIALS_RAW or GOOGLE_TTS_CREDENTIALS_RAW with a service account that has Storage Object Creator role.",
+          "GCS credentials not found. Set GCS_SERVICE_ACCOUNT_JSON or TTS_SERVICE_ACCOUNT_JSON with a service account that has Storage Object Creator role.",
         );
       }
       this.storageClient = new Storage({

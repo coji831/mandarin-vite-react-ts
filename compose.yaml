@@ -5,13 +5,13 @@ x-app: &app # One image for both services. Only `app` builds it.
   image: pinyinpal:local
   environment:
     DATABASE_URL: postgresql://app:app@db:5432/app
-    FRONTEND_URL: http://localhost:3001
+    APP_ORIGIN: http://localhost:3001
     APP_ENV: local
-    JWT_SECRET: local-only-access-secret-not-for-deployment
+    JWT_ACCESS_SECRET: local-only-access-secret-not-for-deployment
     JWT_REFRESH_SECRET: local-only-refresh-secret-not-for-deployment
     GCS_BUCKET_NAME: ${GCS_BUCKET_NAME:-local}
-    GCS_CREDENTIALS_RAW: ${GCS_CREDENTIALS_RAW:-{"client_email":"local@example.invalid","private_key":"local"}}
-    GOOGLE_TTS_CREDENTIALS_RAW: ${GOOGLE_TTS_CREDENTIALS_RAW:-{"client_email":"local@example.invalid","private_key":"local"}}
+    GCS_SERVICE_ACCOUNT_JSON: ${GCS_SERVICE_ACCOUNT_JSON:-{"client_email":"local@example.invalid","private_key":"local"}}
+    TTS_SERVICE_ACCOUNT_JSON: ${TTS_SERVICE_ACCOUNT_JSON:-{"client_email":"local@example.invalid","private_key":"local"}}
     GEMINI_API_CREDENTIALS_RAW: ${GEMINI_API_CREDENTIALS_RAW:-{"client_email":"local@example.invalid","private_key":"local"}}
 
 services:

@@ -300,12 +300,12 @@ SELECT * FROM users;  # Query data
 
 ## Test Database (Neon branch `test`)
 
-Integration tests (`npm run test:integration`, run in `apps/backend`) write to a separate, disposable Neon branch named `test`. The branch is cloned from `dev`. Integration runs never target the dev branch or production.
+Integration tests (`npm run test:integration`, run in `apps/backend`) write to a separate, disposable Neon branch named `test`. `dev` is branched from `main` and `test` from `dev`, all in the Neon project `pinyin-pal-nonprod`. `main` is staging's database: never point a local variable at it. Integration runs never target the dev branch, staging or production.
 
 ### Setup (once per machine)
 
-1. In the Neon project `pinyin-pal-db`, confirm the `test` branch exists and was cloned from `dev`.
-2. Copy the pooled connection URL of the `test` branch into `TEST_DATABASE_URL` in the root `.env.local`. The placeholder is in `.env.example`.
+1. In the Neon project `pinyin-pal-nonprod`, confirm the `dev` and `test` branches exist. Copy the pooled URL of `dev` into `DATABASE_URL`.
+2. Copy the pooled connection URL of the `test` branch into `TEST_DATABASE_URL` in the root `.env.local`. The variable names are listed in `.env.example`.
 3. Leave `DATABASE_URL` on dev. The two values must name different databases: `tests/setup.ts` and the script guard both compare the parsed targets and refuse when they name one database (see `scripts/database/test-database-target.ts`).
 4. Apply migrations to the test branch: `npm run db:test:migrate` (in `apps/backend`).
 

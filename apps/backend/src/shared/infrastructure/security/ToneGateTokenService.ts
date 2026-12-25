@@ -6,7 +6,7 @@
  * pass is proven by a server-signed HttpOnly cookie `toneGateToken` whose
  * claims are `{ scope: "tone_gate", env }` and whose TTL is 24 hours
  * (`TONE_GATE_TOKEN_TTL_SECONDS = 86400`). The token is signed with the same
- * access-token secret through `JwtService.JWT_SECRET` and bound to the
+ * access-token secret through `JwtService.JWT_ACCESS_SECRET` and bound to the
  * deployment env (`APP_ENV ?? "production"`) exactly like `JwtService`.
  *
  * The `scope` claim prevents an access token (which has no scope) from being
@@ -48,7 +48,7 @@ export class ToneGateTokenService {
   signToken(): string {
     return jwt.sign(
       { scope: TONE_GATE_TOKEN_SCOPE, env: this.expectedEnv() },
-      this.jwtService.JWT_SECRET,
+      this.jwtService.JWT_ACCESS_SECRET,
       { expiresIn: TONE_GATE_TOKEN_TTL_SECONDS },
     );
   }
@@ -59,7 +59,10 @@ export class ToneGateTokenService {
    * tampered/malformed/wrong-scope/wrong-env tokens.
    */
   verifyToken(token: string): ToneGateTokenPayload {
-    const payload = jwt.verify(token, this.jwtService.JWT_SECRET) as Partial<ToneGateTokenPayload>;
+    const payload = jwt.verify(
+      token,
+      this.jwtService.JWT_ACCESS_SECRET,
+    ) as Partial<ToneGateTokenPayload>;
     if (payload.scope !== TONE_GATE_TOKEN_SCOPE) {
       throw new JsonWebTokenError("Tone gate token scope mismatch");
     }

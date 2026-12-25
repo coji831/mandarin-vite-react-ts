@@ -200,7 +200,6 @@ const LAYER_ROOTS = {
       { path: "docs/audits", branch: "Audits", include: /\.md$/ },
       { path: "docs/automation", branch: "Automation", include: /\.md$/ },
       { path: "docs/visualizations", branch: "Visualizations", include: /\.html$/ },
-      { path: "docs/guides/iac-onboarding.html", branch: "Visualizations" },
       { path: "docs/guides/prompt-templates.md", branch: "Templates" },
       { path: "apps/backend/docs", branch: "Backend docs", single: true, include: /\.md$/ },
       {
@@ -732,28 +731,15 @@ function collectContent() {
 
 function collectInfra() {
   const infraDoc = "docs/guides/operations/infrastructure.md";
-  const terraformDoc = "terraform/README.md";
   const dbRedirectTarget = "docs/guides/setup/database.md";
   return [
-    {
-      unit: "terraform/",
-      code: true,
-      docPath: exists(terraformDoc) ? terraformDoc : null,
-      docDisplay: exists(terraformDoc) ? terraformDoc : null,
-      meta: exists(terraformDoc) ? readLeafMeta(terraformDoc) : null,
-      // klass deliberately unset — buildAreas() classifies from docPath/meta, so
-      // terraform/ becomes `documented` once terraform/README.md exists (with its
-      // front-matter freshness marker) instead of being hardcoded undocumented.
-      gate: "terraform plan workflows",
-      area: "A8",
-    },
     {
       unit: ".github/workflows/",
       code: true,
       docPath: exists(infraDoc) ? infraDoc : null,
       docDisplay: exists(infraDoc) ? infraDoc : null,
       meta: exists(infraDoc) ? readLeafMeta(infraDoc) : null,
-      gate: "terraform plan workflows",
+      gate: "—",
       area: "A8",
     },
     {
@@ -1638,7 +1624,7 @@ function defaultTarget(area, unitName) {
     case "A6":
       return `packages/${unitName}/README.md`;
     case "A8":
-      return unitName === "terraform/" ? "terraform/README.md" : `README for ${unitName}`;
+      return `README for ${unitName}`;
     default:
       return `doc for ${unitName}`;
   }

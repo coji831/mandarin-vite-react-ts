@@ -54,7 +54,7 @@ import jwt from "jsonwebtoken";
 
 // ── Hermetic env — MUST run before any module under test is evaluated ──────
 process.env.PORT = "0";
-process.env.JWT_SECRET = process.env.JWT_SECRET ?? "auth-parity-test-secret";
+process.env.JWT_ACCESS_SECRET = process.env.JWT_ACCESS_SECRET ?? "auth-parity-test-secret";
 process.env.JWT_REFRESH_SECRET =
   process.env.JWT_REFRESH_SECRET ?? "auth-parity-test-refresh-secret";
 

@@ -61,7 +61,7 @@ audience: devops
 | SQL Database     | Neon PostgreSQL      | `DATABASE_URL` (Prisma ORM)     |
 | KV Cache         | Upstash Redis        | `REDIS_URL`                     |
 | Blob Storage     | Google Cloud Storage | `GCS_BUCKET_NAME` + credentials |
-| TTS API          | Google Cloud TTS     | `GOOGLE_TTS_CREDENTIALS_RAW`    |
+| TTS API          | Google Cloud TTS     | `TTS_SERVICE_ACCOUNT_JSON`      |
 | LLM / AI         | Google Gemini        | `GEMINI_API_KEY`                |
 
 **Data Flow:**
@@ -137,8 +137,7 @@ const analyticsCache = await CacheFactory.create("analytics", { enabled: false }
 ## Terraform Quick Reference
 
 `infra/` creates the Google projects, buckets, service accounts, budgets and Neon projects. Railway and
-Redis are managed by hand. See [infra/README.md](../../../infra/README.md). The `terraform/` folder belongs
-to the old setup: do not apply it.
+Redis are managed by hand. See [infra/README.md](../../../infra/README.md).
 
 ---
 

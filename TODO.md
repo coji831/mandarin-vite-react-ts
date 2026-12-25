@@ -40,7 +40,7 @@ Sections
 
 ### Story 16 — Example Caching & Service Alignment: Infrastructure Verification
 
-- [ ] **[GCP Setup] Verify Google Cloud credentials and GCS infrastructure** — Create GCS bucket `mandarin-vocab-example-data`, confirm GOOGLE_TTS_CREDENTIALS_RAW service account has Storage Object Creator/Viewer roles. Manual bucket creation is sufficient for local testing (the legacy `terraform/gcs/examples-bucket.tf` and `docs/deployment-guide.md` were removed). Priority: Critical (blocks example caching from persisting to GCS). **Status: Open** — epic-16 is complete; this GCS infrastructure item remains pending.
+- [ ] **[GCP Setup] Verify Google Cloud credentials and GCS infrastructure** — Create GCS bucket `mandarin-vocab-example-data`, confirm TTS_SERVICE_ACCOUNT_JSON service account has Storage Object Creator/Viewer roles. Manual bucket creation is sufficient for local testing (the legacy `terraform/gcs/examples-bucket.tf` and `docs/deployment-guide.md` were removed). Priority: Critical (blocks example caching from persisting to GCS). **Status: Open** — epic-16 is complete; this GCS infrastructure item remains pending.
 
 ### Story 15.11 — Quiz Feature Extensions (incomplete AC items)
 

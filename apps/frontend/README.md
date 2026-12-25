@@ -136,16 +136,10 @@ VITE_API_URL=http://localhost:3001  # Backend URL (dev)
 - [Features README](../../docs/../apps/frontend/src/features/README.md) — Feature module organization
 - [Routing Constants](../../docs/../apps/frontend/src/shared/constants/paths.ts) — Type-safe route definitions
 
-```env
-VITE_API_URL=https://your-backend.railway.app
-```
+## Deployment
 
-**Build Settings**:
-
-- Framework Preset: Vite
-- Build Command: `npm run build`
-- Output Directory: `dist`
-- Install Command: `npm install`
+The web app is built with `VITE_API_URL=/` and served by the backend: see the
+[Deployment Guide](../../docs/guides/operations/deployment.md).
 
 ## Configuration Files
 

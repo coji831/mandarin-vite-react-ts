@@ -14,12 +14,11 @@ type: area-index
 
 > **For DevOps Engineers:** Recommended reading order for infrastructure/systems setup:
 >
-> 1. [`iac-phase1-migration-runbook.md`](../../knowledge-base/infrastructure/iac-phase1-migration-runbook.md) (Sections 1–3 first — architecture + provisioning order)
-> 2. [`docs/guides/operations/infrastructure.md`](../operations/infrastructure.md) (Terraform quickstart)
+> 1. [`infra/README.md`](../../../infra/README.md) (what Terraform creates)
+> 2. [`docs/guides/operations/infrastructure.md`](../operations/infrastructure.md) (how the parts fit)
 > 3. [`docs/guides/getting-started/environment-setup.md`](environment-setup.md) (env var catalog)
 > 4. [`docs/guides/operations/deployment.md`](../operations/deployment.md) (deploy walkthrough)
 > 5. [`docs/guides/operations/troubleshooting.md`](../operations/troubleshooting.md) (how to debug)
-> 6. Back to runbook Sections 4–9 (deep reference)
 
 > **For Transferable Patterns:** See [`docs/knowledge-base/`](../../knowledge-base/) for concepts applicable to other projects
 

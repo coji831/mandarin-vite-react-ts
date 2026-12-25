@@ -133,7 +133,7 @@ async function checkEnvironment(): Promise<void> {
 
   // 1c. Other key env vars
   if (process.env.NODE_ENV) pass("env", `NODE_ENV=${process.env.NODE_ENV}`);
-  if (process.env.JWT_SECRET) pass("env", "JWT_SECRET is set");
+  if (process.env.JWT_ACCESS_SECRET) pass("env", "JWT_ACCESS_SECRET is set");
   if (process.env.REDIS_URL) pass("env", "REDIS_URL is set (Upstash Redis)");
 }
 

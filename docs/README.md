@@ -65,7 +65,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 - [Layer 2 · Planning — review · 34 leaves](#layer-2)
 - [Layer 3 · Architecture / Decisions — planned · 8 leaves](#layer-3)
 - [Layer 4 · Design System — review · 10 leaves](#layer-4)
-- [Layer 5 · Docs / Guides — review · 136 leaves](#layer-5)
+- [Layer 5 · Docs / Guides — review · 133 leaves](#layer-5)
 - [Layer 6 · Agentic System — active · 35 leaves](#layer-6)
 - [Layer 7 · Working / Evidence — active · 1 leaves](#layer-7)
 
@@ -185,7 +185,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 
 </details>
 
-<details id="layer-5"><summary>Layer 5 · Docs / Guides — review · 136 leaves</summary>
+<details id="layer-5"><summary>Layer 5 · Docs / Guides — review · 133 leaves</summary>
 
 #### Getting started
 
@@ -304,9 +304,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | Hub entity-ID contract | **review** | [docs/knowledge-base/frontend/hub-entity-id-contract.md](knowledge-base/frontend/hub-entity-id-contract.md) |
 | Storybook MSW handler factories | **review** | [docs/knowledge-base/frontend/storybook-msw-handlers.md](knowledge-base/frontend/storybook-msw-handlers.md) |
 | Strategy pattern on the frontend | active | [docs/knowledge-base/frontend/strategy-pattern-frontend.md](knowledge-base/frontend/strategy-pattern-frontend.md) |
-| IaC migration — Phase 1 deployment runbook | **review** | [docs/knowledge-base/infrastructure/iac-phase1-migration-runbook.md](knowledge-base/infrastructure/iac-phase1-migration-runbook.md) |
 | Infrastructure configuration management | active | [docs/knowledge-base/infrastructure/infra-configuration-management.md](knowledge-base/infrastructure/infra-configuration-management.md) |
-| Deployment & infrastructure | **review** | [docs/knowledge-base/infrastructure/infra-deployment.md](knowledge-base/infrastructure/infra-deployment.md) |
 | Caching strategies (third-party integrations) | **review** | [docs/knowledge-base/infrastructure/integration-caching.md](knowledge-base/infrastructure/integration-caching.md) |
 | Google Cloud services | **review** | [docs/knowledge-base/infrastructure/integration-google-cloud.md](knowledge-base/infrastructure/integration-google-cloud.md) |
 | Local-first CQRS for language learning | **review** | [docs/knowledge-base/infrastructure/local-first-cqrs-language-learning.md](knowledge-base/infrastructure/local-first-cqrs-language-learning.md) |
@@ -361,7 +359,6 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 
 | Purpose | Status | Link |
 | --- | --- | --- |
-| iac onboarding | **review** | [docs/guides/iac-onboarding.html](guides/iac-onboarding.html) |
 | epic21 data architecture | **review** | [docs/visualizations/epic21-data-architecture.html](visualizations/epic21-data-architecture.html) |
 
 #### Backend docs
@@ -488,7 +485,7 @@ Full-system documentation coverage per area. Detail + doc-debt queue live in the
 | A5 Backend Shared / Infra | 8 | 0 | 0 | 8 | [coverage.md](coverage.md#a5) |
 | A6 Packages | 0 | 0 | 4 | 4 | [coverage.md](coverage.md#a6) |
 | A7 Content / Data | 0 | 9 | 0 | 9 | [coverage.md](coverage.md#a7) |
-| A8 Infra | 2 | 1 | 0 | 3 | [coverage.md](coverage.md#a8) |
+| A8 Infra | 2 | 0 | 0 | 2 | [coverage.md](coverage.md#a8) |
 | A9 Tooling / Scripts | 0 | 2 | 0 | 2 | [coverage.md](coverage.md#a9) |
 | A10 Agentic / Dev-Flow | 36 | 7 | 0 | 43 | [coverage.md](coverage.md#a10) |
 
@@ -501,7 +498,6 @@ Full-system documentation coverage per area. Detail + doc-debt queue live in the
 - ⚠️ A1 radicals: review (2026-07-08 > 6 weeks)
 - ⚠️ A1 readers: review (2026-10-29 > 6 weeks)
 - ⚠️ A3 components: review (2026-08-18 > 6 weeks)
-- ⚠️ A8 terraform/: review (2026-09-04 > 6 weeks)
 - ⚠️ A10 conventions/api-client: review (2026-08-07 > 6 weeks)
 - ⚠️ A10 conventions/backend: review (2026-09-03 > 6 weeks)
 - ⚠️ A10 conventions/data-import-scripts: review (2026-07-24 > 6 weeks)

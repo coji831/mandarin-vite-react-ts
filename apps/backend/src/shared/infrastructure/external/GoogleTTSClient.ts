@@ -26,7 +26,7 @@ export class GoogleTTSClient {
     if (this.ttsClient) return this.ttsClient;
     const ttsCredentials = config.googleTtsCredentials as TtsCredentials | undefined;
     if (!ttsCredentials) {
-      throw new Error("GOOGLE_TTS_CREDENTIALS_RAW environment variable is not set");
+      throw new Error("TTS_SERVICE_ACCOUNT_JSON environment variable is not set");
     }
     this.ttsClient = new TextToSpeechClient({
       credentials: ttsCredentials,
