@@ -1,4 +1,4 @@
-# One image: the API and the built web app. Not yet built or run; see compose.yaml.
+# One image: the API and the built web app. CI builds and starts it (compose.yaml).
 FROM node:24-bookworm-slim AS base
 RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates \
   && rm -rf /var/lib/apt/lists/*

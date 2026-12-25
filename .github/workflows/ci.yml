@@ -26,6 +26,7 @@
 #                                               check gate; frontend has no separate
 #                                               typecheck script by design)
 #   • Full tests       → npm run test:full     (gate #6, both)
+#   • Image            → docker compose build + up, then liveness and web page (job `image`)
 #   • Commit messages  → node scripts/check-commit-message.mjs --range origin/<base>..HEAD
 #                                              (gate #21, branch — rejects the
 #                                              Co-authored-by trailer, owner rule 2026-12-13)
@@ -120,7 +121,7 @@ jobs:
           echo "changed files:"
           printf '%s\n' "$CHANGED"
           # `code` = the heavy suite (build + tests) is worth running.
-          if printf '%s\n' "$CHANGED" | grep -qE '^(apps/|packages/|content/|package\.json$|package-lock\.json$|\.github/workflows/ci\.yml$)'; then
+          if printf '%s\n' "$CHANGED" | grep -qE '^(apps/|packages/|content/|package\.json$|package-lock\.json$|Dockerfile$|compose\.yaml$|\.dockerignore$|\.github/workflows/ci\.yml$)'; then
             echo "code=true" >> "$GITHUB_OUTPUT"
           else
             echo "code=false" >> "$GITHUB_OUTPUT"
@@ -309,13 +310,46 @@ jobs:
       - name: Tests (full suite)
         run: npm run test:full
 
+  # The deployed artifact: build the one-container image, migrate a throwaway database, start the
+  # app and ask it for its liveness route and the web page. No real credentials (see compose.yaml).
+  image:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: read
+    env:
+      # Build argument of the Dockerfile's build stage; the job's own token, never a stored secret.
+      NPM_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the image
+        run: docker compose build
+
+      - name: Migrate and start
+        run: docker compose up -d
+
+      - name: The app answers
+        run: |
+          set -euo pipefail
+          curl -fsS --retry 30 --retry-delay 2 --retry-all-errors http://localhost:3001/api/v1/live
+          echo
+          curl -fsS http://localhost:3001/ | grep -qi "<!doctype html"
+
+      - name: Logs
+        if: failure()
+        run: docker compose logs --no-color --tail 200
+
   # The verdict, and the branch-protection requirement (settings on `main` require
   # exactly this context: `ci`). It is ALWAYS reported, so a PR that legitimately
   # skipped the heavy jobs still has a check to show. Fails closed: anything other
   # than "every heavy job succeeded" or "every heavy job was skipped because
   # nothing code-related changed" is red.
   ci:
-    needs: [changes, static, build, test]
+    needs: [changes, static, build, test, image]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -331,9 +365,10 @@ jobs:
           STATIC: ${{ needs.static.result }}
           BUILD: ${{ needs.build.result }}
           TEST: ${{ needs.test.result }}
+          IMAGE: ${{ needs.image.result }}
         run: |
           echo "changes=$CHANGES  code=$CODE  rule=$RULE"
-          echo "static=$STATIC  build=$BUILD  test=$TEST"
+          echo "static=$STATIC  build=$BUILD  test=$TEST  image=$IMAGE"
           if [ "$CHANGES" != "success" ]; then
             echo "::error::changed-file detection did not succeed ($CHANGES)"
             exit 1
@@ -365,4 +400,5 @@ jobs:
           verdict static "$STATIC" "$static_required"
           verdict build  "$BUILD"  "$CODE"
           verdict test   "$TEST"   "$CODE"
+          verdict image  "$IMAGE"  "$CODE"
           echo "::notice::verdict: green"
