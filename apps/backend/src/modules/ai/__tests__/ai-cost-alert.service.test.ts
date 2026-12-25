@@ -4,8 +4,8 @@
  *   guest-spend alert at 80 % of the breaker (warning) / at the cap
  *   (critical), feature spend spike vs the trailing 7-day daily mean,
  *   zero-history surfaces skipped, transition-only structured log lines,
- *   kill switch, fake-timer interval lifecycle (clamp 60000, unref, destroy
- *   clears the interval) and error resilience.
+ *   kill switch, checks driven by recorded calls (none while idle, minimum gap
+ *   clamped to 60000, unref, destroy drops a pending check) and error resilience.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
@@ -41,12 +41,18 @@ const NOW = new Date(NOW_MS);
 const DAY_MS = 86_400_000;
 const GUEST_DATE_KEY = "2026-12-18";
 
+/** Sample numbers for these tests, independent of the shipped defaults. */
+const PINNED: Partial<Record<AIFlagKey, unknown>> = {
+  "ai.cost.guestDailyBreakerUsd": 10,
+};
+
 class FakeFlags extends FeatureFlagStore {
   constructor(public readonly overrides: Partial<Record<AIFlagKey, unknown>> = {}) {
     super();
   }
   async get<T>(key: AIFlagKey): Promise<T> {
     if (key in this.overrides) return this.overrides[key] as T;
+    if (key in PINNED) return PINNED[key] as T;
     return buildAIFlagDefaults()[key] as T;
   }
   async set(): Promise<void> {
@@ -288,12 +294,10 @@ describe("AICostAlertService transition-only logging (Story 34-10)", () => {
   });
 });
 
-describe("AICostAlertService interval lifecycle (Story 34-10)", () => {
+describe("AICostAlertService checks after AI calls", () => {
   beforeEach(() => {
     vi.useFakeTimers();
     vi.setSystemTime(NOW);
-    eventMock.mockReset();
-    warnMock.mockReset();
   });
 
   afterEach(() => {
@@ -301,43 +305,60 @@ describe("AICostAlertService interval lifecycle (Story 34-10)", () => {
     vi.restoreAllMocks();
   });
 
-  it("runs on the configured interval and stops after onModuleDestroy", async () => {
-    const { service, aggregateBySurface } = setup({ intervalMs: 60_000 });
-    const evaluateSpy = vi.spyOn(service, "evaluate");
+  function liveSetup(intervalMs: number) {
+    const base = setup();
+    const service = new AICostAlertService({
+      repository: base.repository,
+      flags: base.flags,
+      counterStore: base.counterStore,
+      intervalMs,
+    });
+    return { service, evaluate: vi.spyOn(service, "evaluate") };
+  }
 
-    service.onApplicationBootstrap();
-    await vi.advanceTimersByTimeAsync(59_999);
-    expect(evaluateSpy).not.toHaveBeenCalled();
+  it("touches nothing while no call is made", async () => {
+    const { evaluate } = liveSetup(60_000);
 
-    await vi.advanceTimersByTimeAsync(1);
-    expect(evaluateSpy).toHaveBeenCalledTimes(1);
-    expect(aggregateBySurface).toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(DAY_MS);
 
-    service.onModuleDestroy();
-    await vi.advanceTimersByTimeAsync(60_000 * 3);
-    expect(evaluateSpy).toHaveBeenCalledTimes(1);
+    expect(evaluate).not.toHaveBeenCalled();
   });
 
-  it("clamps the interval to >= 60000 and unrefs the timer", () => {
-    const fakeSetInterval = globalThis.setInterval;
-    let capturedTimeout: number | undefined;
-    const unrefSpy = vi.fn();
-    const setIntervalSpy = vi.spyOn(globalThis, "setInterval").mockImplementation(((
-      handler: () => void,
-      timeout?: number,
-    ) => {
-      capturedTimeout = timeout;
-      const timer = fakeSetInterval(handler, timeout);
-      (timer as unknown as { unref: () => void }).unref = unrefSpy;
-      return timer;
-    }) as typeof setInterval);
+  it("checks at once, then shares one later check among calls inside the gap", async () => {
+    const { service, evaluate } = liveSetup(60_000);
 
-    const { service } = setup({ intervalMs: 1_000 });
-    service.onApplicationBootstrap();
+    service.onCallRecorded();
+    expect(evaluate).toHaveBeenCalledTimes(1);
 
-    expect(capturedTimeout).toBe(AI_COST_ALERT_MIN_INTERVAL_MS);
-    expect(unrefSpy).toHaveBeenCalledTimes(1);
+    service.onCallRecorded();
+    service.onCallRecorded();
+    await vi.advanceTimersByTimeAsync(59_999);
+    expect(evaluate).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(evaluate).toHaveBeenCalledTimes(2);
+
+    await vi.advanceTimersByTimeAsync(DAY_MS);
+    expect(evaluate).toHaveBeenCalledTimes(2);
+  });
+
+  it("keeps the gap at 60000 or more", async () => {
+    const { service, evaluate } = liveSetup(1_000);
+
+    service.onCallRecorded();
+    service.onCallRecorded();
+    await vi.advanceTimersByTimeAsync(AI_COST_ALERT_MIN_INTERVAL_MS - 1);
+
+    expect(evaluate).toHaveBeenCalledTimes(1);
+  });
+
+  it("drops a pending check on destroy", async () => {
+    const { service, evaluate } = liveSetup(60_000);
+    service.onCallRecorded();
+    service.onCallRecorded();
+
     service.onModuleDestroy();
-    setIntervalSpy.mockRestore();
+    await vi.advanceTimersByTimeAsync(DAY_MS);
+
+    expect(evaluate).toHaveBeenCalledTimes(1);
   });
 });

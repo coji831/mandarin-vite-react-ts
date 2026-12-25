@@ -58,6 +58,7 @@ It is written from the approved 24-17 plan (2026-08-25) and cross-references the
 - **R1 + R2 → in 24-17** (Workstream C): code deltas (the `JwtService` env claim + the probe gate + unit tests) + CI upserts (`preview.yml` per-env JWT / probe flag / preview SA + sandbox bucket).
 - **R3 → non-blocking in 24-17** (Workstream C): the Neon `demo` parent branch (`parent_branch: demo`) — owner action to create/seed; fallback if not ready.
 - **R4/R5 → deferred to Phase-2**: CORS wildcard origins (`*.vercel.app` + `*.up.railway.app`) — GCS half permanently infeasible; shared Redis keyspace (`mandarin:` not env-scoped) — matters epics 29+ (documented here, not implemented in 24-17).
+- **R4 update (2026-12-24):** the wildcard origins are removed; `cors-options.ts` allows exact origins only. A cross-origin preview is refused unless its origin is set in `FRONTEND_URL`.
 - **R6 → doc-only in 24-17**: the backup gate lands in `docs/guides/operations/deployment.md` (Neon backup console-side; not automated).
 - **Phase-2 master doc deferred** (not authored in 24-17).
 

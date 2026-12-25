@@ -2,9 +2,9 @@
 # Runs the repo's canonical quality gates (lint, type-check/build, full tests)
 # on PRs to main and pushes to main, scoped to code changes.
 #
-# 2026-12-12 — of the nine workflows, only TWO still run automatically: this one
+# 2026-12-12 — of the eight workflows, only TWO still run automatically: this one
 # and `terraform-apply.yml` (push to main, `terraform/**` only — it is the deploy).
-# The other seven are manual, six of them parked for fast delivery today
+# The other six are manual, five of them parked for fast delivery today
 # (dev-throughput, hub repo `context/topics/dev-throughput/`). Each carries its own
 # reason and restore steps in its header. What that costs, and the local command
 # that stands in:
@@ -15,7 +15,6 @@
 #   • rule-budget.yml         → npm run check:load
 #   • spine-foundation.yml    → npm run design-audit:foundation (never ran on a runner)
 #   • chromatic.yml           visual regression (its verdict was already pending)
-#   • preview.yml             per-PR Neon branch + Railway vars + smoke
 #   • terraform-plan.yml      was already manual before today
 #
 # Wired (canonical table: .claude/skills/quality-gates/SKILL.md):
@@ -26,6 +25,8 @@
 #                                               check gate; frontend has no separate
 #                                               typecheck script by design)
 #   • Full tests       → npm run test:full     (gate #6, both)
+#   • Image            → docker compose build + up; liveness, web page, sign-up/sign-in (job `image`)
+#   • Database tests   → migrate + seed an empty Postgres, then test:integration (job `integration`)
 #   • Commit messages  → node scripts/check-commit-message.mjs --range origin/<base>..HEAD
 #                                              (gate #21, branch — rejects the
 #                                              Co-authored-by trailer, owner rule 2026-12-13)
@@ -47,7 +48,8 @@
 #     the debt clears.
 #   • Design lint (#8) — its own DESIGN.md-only spec gate (design-gates.yml),
 #     parked 2026-12-12; run `npm run design:lint && npm run check:design-parity`.
-#   • Chromatic visual regression / preview smoke — parked 2026-12-12.
+#   • Chromatic visual regression — parked 2026-12-12.
+#   • Pull-request previews — Railway PR environments, not a workflow.
 
 name: CI Quality Gates
 
@@ -120,7 +122,7 @@ jobs:
           echo "changed files:"
           printf '%s\n' "$CHANGED"
           # `code` = the heavy suite (build + tests) is worth running.
-          if printf '%s\n' "$CHANGED" | grep -qE '^(apps/|packages/|content/|package\.json$|package-lock\.json$|\.github/workflows/ci\.yml$)'; then
+          if printf '%s\n' "$CHANGED" | grep -qE '^(apps/|packages/|content/|package\.json$|package-lock\.json$|Dockerfile$|compose\.yaml$|\.dockerignore$|\.github/workflows/ci\.yml$)'; then
             echo "code=true" >> "$GITHUB_OUTPUT"
           else
             echo "code=false" >> "$GITHUB_OUTPUT"
@@ -178,7 +180,7 @@ jobs:
 
       # @prisma/client@7 has NO postinstall hook — after a clean `npm ci` the
       # generated client is gone and backend typecheck/build/tests fail until
-      # `prisma generate` runs (mirrors apps/backend/railway.toml buildCommand).
+      # `prisma generate` runs (mirrors .railway/railway.ts build).
       # Runs from apps/backend cwd so prisma.config.ts is found. `generate`
       # never connects, so a placeholder DATABASE_URL is safe.
       - name: Generate Prisma client (backend)
@@ -309,13 +311,121 @@ jobs:
       - name: Tests (full suite)
         run: npm run test:full
 
+  # The database tests: migrate and seed an empty Postgres, then run tests/integration against it
+  # with a real Redis. Throwaway service containers, no real credentials.
+  integration:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: read
+    services:
+      db:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_USER: app
+          POSTGRES_PASSWORD: app
+          POSTGRES_DB: app
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U app" --health-interval 3s --health-retries 20
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 3s --health-retries 20
+    env:
+      FRONTEND_URL: http://localhost:3001
+      REDIS_URL: redis://localhost:6379
+      GCS_BUCKET_NAME: ci
+      GCS_CREDENTIALS_RAW: '{"client_email":"ci@example.invalid","private_key":"ci"}'
+      GOOGLE_TTS_CREDENTIALS_RAW: '{"client_email":"ci@example.invalid","private_key":"ci"}'
+      GEMINI_API_CREDENTIALS_RAW: '{"client_email":"ci@example.invalid","private_key":"ci"}'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          registry-url: https://npm.pkg.github.com
+          scope: "@coji831"
+
+      - name: Install dependencies
+        run: npm ci
+        env:
+          NPM_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Generate Prisma client (backend)
+        run: npm run db:generate --workspace=@mandarin/backend
+        env:
+          DATABASE_URL: postgresql://localhost:5432/ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Migrate and seed an empty database
+        run: |
+          npm run db:migrate:deploy --workspace=@mandarin/backend
+          npm run db:seed --workspace=@mandarin/backend
+        env:
+          DATABASE_URL: postgresql://app:app@localhost:5432/app
+
+      # DATABASE_URL stays unset here: the test setup binds it to TEST_DATABASE_URL and refuses
+      # to run when both already name one database.
+      - name: Database tests
+        run: npm run test:integration --workspace=@mandarin/backend -- --run
+        env:
+          TEST_DATABASE_URL: postgresql://app:app@localhost:5432/app
+
+  # The deployed artifact: build the one-container image, migrate a throwaway database, start the
+  # app and ask it for its liveness route and the web page. No real credentials (see compose.yaml).
+  image:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: read
+    env:
+      # Build argument of the Dockerfile's build stage; the job's own token, never a stored secret.
+      NPM_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the image
+        run: docker compose build
+
+      - name: Migrate and start
+        run: docker compose up -d
+
+      - name: The app answers
+        run: |
+          set -euo pipefail
+          curl -fsS --retry 30 --retry-delay 2 --retry-all-errors http://localhost:3001/api/v1/live
+          echo
+          curl -fsS http://localhost:3001/ | grep -qi "<!doctype html"
+
+      - name: Sign-up and sign-in work
+        run: node apps/backend/scripts/pr-smoke.mjs http://localhost:3001
+
+      - name: Logs
+        if: failure()
+        run: docker compose logs --no-color --tail 200
+
   # The verdict, and the branch-protection requirement (settings on `main` require
   # exactly this context: `ci`). It is ALWAYS reported, so a PR that legitimately
   # skipped the heavy jobs still has a check to show. Fails closed: anything other
   # than "every heavy job succeeded" or "every heavy job was skipped because
   # nothing code-related changed" is red.
   ci:
-    needs: [changes, static, build, test]
+    needs: [changes, static, build, test, integration, image]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -331,9 +441,11 @@ jobs:
           STATIC: ${{ needs.static.result }}
           BUILD: ${{ needs.build.result }}
           TEST: ${{ needs.test.result }}
+          IMAGE: ${{ needs.image.result }}
+          INTEGRATION: ${{ needs.integration.result }}
         run: |
           echo "changes=$CHANGES  code=$CODE  rule=$RULE"
-          echo "static=$STATIC  build=$BUILD  test=$TEST"
+          echo "static=$STATIC  build=$BUILD  test=$TEST  integration=$INTEGRATION  image=$IMAGE"
           if [ "$CHANGES" != "success" ]; then
             echo "::error::changed-file detection did not succeed ($CHANGES)"
             exit 1
@@ -365,4 +477,6 @@ jobs:
           verdict static "$STATIC" "$static_required"
           verdict build  "$BUILD"  "$CODE"
           verdict test   "$TEST"   "$CODE"
+          verdict image  "$IMAGE"  "$CODE"
+          verdict integration "$INTEGRATION" "$CODE"
           echo "::notice::verdict: green"

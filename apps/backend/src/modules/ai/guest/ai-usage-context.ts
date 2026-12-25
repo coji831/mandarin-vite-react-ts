@@ -3,12 +3,12 @@
  * @description Build the `AIUsageContext` for an HTTP request (Epic 34 /
  *   Story 34-7). Registered callers (`req.userId` set by `OptionalAuthGuard`)
  *   carry the user id; guests carry the server-derived `resolveAIGuestKey`
- *   hash (never a raw device id); the caller's request id is the charge-once
+ *   hash (never a raw device id); a server-generated key per request is the charge-once
  *   idempotency key for `IAIQuota.consume`.
  */
 
 import type { Request } from "express";
-import { currentRequestId } from "../../../shared/observability/request-context.js";
+import { currentChargeKey } from "../../../shared/observability/request-context.js";
 import { resolveAIGuestKey } from "./guest-identity.js";
 import type { AIUsageContext } from "../types/ai-usage.js";
 
@@ -17,6 +17,6 @@ export function buildAIUsageContext(req: Request): AIUsageContext {
   return {
     userId,
     guestKey: userId === null ? resolveAIGuestKey(req) : null,
-    idempotencyKey: currentRequestId() ?? null,
+    idempotencyKey: currentChargeKey() ?? null,
   };
 }

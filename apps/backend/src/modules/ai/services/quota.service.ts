@@ -177,18 +177,13 @@ export class QuotaService implements IAIQuota {
   }
 
   /**
-   * Wait briefly for the claim winner to write the final decision. Memory
-   * polling yields microtasks (no timer dependency); Redis polls on a short
-   * interval. Returns null when the placeholder is still pending.
+   * Wait briefly for the claim winner to write the final decision. Returns null
+   * when the placeholder is still pending.
    */
   private async waitForMemoDecision(memoKey: string): Promise<AIQuotaDecision | null> {
-    const isMemory = this.deps.counterStore.kind === "memory";
     for (let attempt = 0; attempt < MEMO_WAIT_MAX_POLLS; attempt += 1) {
-      if (isMemory) {
-        await Promise.resolve();
-      } else {
-        await sleep(MEMO_WAIT_POLL_MS);
-      }
+      // Real time has to pass: the winner may be waiting on a database read.
+      await sleep(MEMO_WAIT_POLL_MS);
       const raw = await this.deps.counterStore.get(memoKey);
       if (raw === null) continue;
       const parsed = parseMemo(raw);

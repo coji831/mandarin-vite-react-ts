@@ -205,3 +205,57 @@ describe("GeminiClient.generateContent (Story 34-4)", () => {
     await expect(client.generateText("hi", { maxTokens: 5 })).resolves.toBe("wrapped");
   });
 });
+
+describe("GeminiClient.healthCheck", () => {
+  beforeEach(() => {
+    fetchMock.mockReset();
+  });
+
+  it("reads the model's metadata and generates nothing", async () => {
+    mockFetchJson({ name: "models/x" });
+
+    await expect(new GeminiClient().healthCheck()).resolves.toBe(true);
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe(`${config.gemini.endpoint}/${config.gemini.model}`);
+    expect(url).not.toContain("generateContent");
+    expect(init.method).toBeUndefined();
+    expect(init.headers.Authorization).toBe("Bearer test-access-token");
+  });
+
+  it("reports false when the lookup is refused", async () => {
+    fetchMock.mockResolvedValue({ ok: false, status: 403, statusText: "Forbidden" });
+
+    await expect(new GeminiClient().healthCheck()).resolves.toBe(false);
+  });
+});
+
+describe("GeminiClient authentication", () => {
+  afterEach(() => {
+    config.geminiApiKey = undefined;
+  });
+
+  const sentHeaders = () => fetchMock.mock.lastCall![1].headers as Record<string, string>;
+
+  it.each([
+    ["generation", () => new GeminiClient().generateText("hi")],
+    ["the health check", () => new GeminiClient().healthCheck()],
+  ])("sends the authorization key for %s, and no token", async (_name, call) => {
+    config.geminiApiKey = "test-authorization-key";
+    mockFetchJson({ candidates: [{ content: { parts: [{ text: "ok" }] } }] });
+
+    await call();
+
+    expect(sentHeaders()["x-goog-api-key"]).toBe("test-authorization-key");
+    expect(sentHeaders().Authorization).toBeUndefined();
+  });
+
+  it("falls back to the service account token without a key", async () => {
+    mockFetchJson({ candidates: [{ content: { parts: [{ text: "ok" }] } }] });
+
+    await new GeminiClient().generateText("hi");
+
+    expect(sentHeaders().Authorization).toBe("Bearer test-access-token");
+  });
+});

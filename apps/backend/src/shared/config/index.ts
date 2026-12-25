@@ -7,7 +7,8 @@
  *   Upstash   → REDIS_URL                 (Redis cache, TLS via rediss://)
  *   GCP       → GCS_BUCKET_NAME           (content & audio storage)
  *            → GCS_CREDENTIALS_RAW       (SA: gcs-storage-service — crucial)
- *            → GEMINI_API_CREDENTIALS_RAW (SA: gemini-service)
+ *            → GEMINI_API_KEY (authorization key bound to gemini-service), or else
+ *              GEMINI_API_CREDENTIALS_RAW (SA: gemini-service)
  *            → GOOGLE_TTS_CREDENTIALS_RAW (SA: tts-service)
  *   Railway   → PORT, NODE_ENV
  *   Vercel    → FRONTEND_URL              (CORS allowlist)
@@ -241,6 +242,8 @@ export const config = {
   googleTtsCredentials: jsonEnv("GOOGLE_TTS_CREDENTIALS_RAW"),
   geminiCredentials: jsonEnv("GEMINI_API_CREDENTIALS_RAW"),
   gcsCredentials: jsonEnv("GCS_CREDENTIALS_RAW"),
+  // Gemini authorization key (an API key bound to gemini-service). Preferred over the JSON key.
+  geminiApiKey: process.env.GEMINI_API_KEY?.trim() || undefined,
 
   // ── GCS (content storage — crucial) ────────────────────────────────────
   gcsBucket: process.env.GCS_BUCKET_NAME!,
@@ -250,11 +253,11 @@ export const config = {
 
   // ── Gemini AI ─────────────────────────────────────────────────────────
   // `qualityModel` (Epic 34 / Story 34-4, env `GEMINI_QUALITY_MODEL`, default
-  // `models/gemini-3.1-pro`) is the routing target the `ai.routing.providers`
+  // `models/gemini-3.1-flash-lite`, the cheapest; the former pro default does not exist) is the routing target the `ai.routing.providers`
   // flag default resolves the `gemini-3.1-pro` provider id to.
   gemini: {
     model: process.env.GEMINI_MODEL || "models/gemini-3.1-flash-lite",
-    qualityModel: process.env.GEMINI_QUALITY_MODEL || "models/gemini-3.1-pro",
+    qualityModel: process.env.GEMINI_QUALITY_MODEL || "models/gemini-3.1-flash-lite",
     endpoint: process.env.GEMINI_ENDPOINT || "https://generativelanguage.googleapis.com/v1beta",
   },
 
@@ -264,9 +267,8 @@ export const config = {
   },
 
   // ── AI cost governance (Epic 34 / Stories 34-10, 34-11) ───────────────
-  // `AI_COST_ALERT_INTERVAL_MS` (default 300000, clamp >= 60000) drives the
-  // in-process AI-cost alert evaluator. Everything else tunable lives in the
-  // DB-backed flag store.
+  // `AI_COST_ALERT_INTERVAL_MS` (default 300000, clamp >= 60000): the shortest gap between two AI
+  // cost-alert checks. A check runs only after AI calls.
   ai: {
     costAlertIntervalMs: parseIntervalMsWithFloor(
       "AI_COST_ALERT_INTERVAL_MS",
@@ -388,34 +390,67 @@ export const cacheConfig = {
 
 // ── Startup validation ─────────────────────────────────────────────────────
 
-type Check = [value: unknown, label: string];
+/** A service-account key is usable only with both fields. */
+function hasServiceAccount(credentials: Record<string, unknown> | null): boolean {
+  return Boolean(credentials?.client_email && credentials?.private_key);
+}
+
+/** Every problem found in the configuration, so one start-up reports all of them. */
+function configProblems(): string[] {
+  const problems: string[] = [];
+  const required: [ok: boolean, label: string][] = [
+    [Boolean(config.databaseUrl), "DATABASE_URL (Neon Postgres)"],
+    [Boolean(config.jwtSecret), "JWT_SECRET"],
+    [Boolean(config.jwtRefreshSecret), "JWT_REFRESH_SECRET"],
+    [Boolean(config.gcsBucket), "GCS_BUCKET_NAME"],
+    [hasServiceAccount(config.gcsCredentials), "GCS_CREDENTIALS_RAW (SA: gcs-storage-service)"],
+    [
+      hasServiceAccount(config.googleTtsCredentials),
+      "GOOGLE_TTS_CREDENTIALS_RAW (SA: tts-service)",
+    ],
+    [
+      Boolean(config.geminiApiKey) || hasServiceAccount(config.geminiCredentials),
+      "GEMINI_API_KEY or GEMINI_API_CREDENTIALS_RAW (SA: gemini-service)",
+    ],
+  ];
+  // In production the localhost default would silently break the allowed origin.
+  if (config.nodeEnvironment === "production") {
+    required.push([Boolean(process.env.FRONTEND_URL), "FRONTEND_URL"]);
+  }
+  for (const [ok, label] of required) {
+    if (!ok) problems.push(`${label} is required but not set or incomplete`);
+  }
+
+  if (config.databaseUrl && !/^postgres(ql)?:\/\//.test(config.databaseUrl)) {
+    problems.push("DATABASE_URL must start with postgresql://");
+  }
+  if (config.jwtSecret && config.jwtSecret === config.jwtRefreshSecret) {
+    problems.push("JWT_REFRESH_SECRET must differ from JWT_SECRET");
+  }
+  // REDIS_URL is optional, but a value that cannot be parsed is a mistake.
+  if (process.env.REDIS_URL && !URL.canParse(process.env.REDIS_URL)) {
+    problems.push("REDIS_URL is not a valid URL");
+  }
+
+  return problems;
+}
 
 /**
  * Validate required configuration at startup (fail-fast).
- * Throws on the first missing critical value.
+ * Throws once, listing every problem. Values are never included.
  */
 export function validateConfig(): void {
   log.info("Validating configuration…");
 
-  // Critical — app cannot start without these
-  const critical: Check[] = [
-    [config.databaseUrl, "DATABASE_URL (Neon Postgres)"],
-    [config.jwtSecret, "JWT_SECRET"],
-    [config.jwtRefreshSecret, "JWT_REFRESH_SECRET"],
-    [config.gcsBucket, "GCS_BUCKET_NAME"],
-    [config.gcsCredentials?.client_email, "GCS_CREDENTIALS_RAW (SA: gcs-storage-service)"],
-    [config.googleTtsCredentials?.client_email, "GOOGLE_TTS_CREDENTIALS_RAW (SA: tts-service)"],
-    [config.geminiCredentials?.client_email, "GEMINI_API_CREDENTIALS_RAW (SA: gemini-service)"],
-  ];
-
-  for (const [value, label] of critical) {
-    if (!value) {
-      throw new Error(`[Config] ${label} is required but not set`);
-    }
+  const problems = configProblems();
+  if (problems.length > 0) {
+    throw new Error(`[Config] ${problems.join("; ")}`);
   }
 
   log.info(`GCS:    ${config.gcsBucket} ← ${config.gcsCredentials!.client_email}`);
   log.info(`TTS:    ${config.googleTtsCredentials!.client_email}`);
-  log.info(`Gemini: ${config.geminiCredentials!.client_email}`);
+  log.info(
+    `Gemini: ${config.geminiApiKey ? "authorization key" : config.geminiCredentials!.client_email}`,
+  );
   log.info("Configuration validated ✓");
 }

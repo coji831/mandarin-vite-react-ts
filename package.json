@@ -79,6 +79,7 @@
     "chromatic": "^18.5.0",
     "jsdom": "^24.0.0",
     "prettier": "^3.9.4",
+    "railway": "^3.26.0",
     "typescript": "^5.9.3"
   }
 }

@@ -49,12 +49,23 @@ import { InMemoryQuotaCounterStore } from "../services/quota-counter.store.js";
 import type { AICallLogEntry, AICallLogInsert } from "../types/ai-call-log.js";
 import type { AICallLogRepository } from "../repositories/ai-call-log.repository.js";
 
+/** Sample numbers for these tests, independent of the shipped defaults. */
+const PINNED: Partial<Record<AIFlagKey, unknown>> = {
+  "ai.cost.rates": {
+    "gemini-3.1-flash-lite": { inputPer1MUsd: 0.1, outputPer1MUsd: 0.4 },
+    "gemini-3.1-pro": { inputPer1MUsd: 1.25, outputPer1MUsd: 10.0 },
+    tts: { per1kCharsUsd: 0.016 },
+    asr: { perMinuteUsd: 0.0167 },
+  },
+};
+
 class FakeFlags extends FeatureFlagStore {
   constructor(private readonly overrides: Partial<Record<AIFlagKey, unknown>> = {}) {
     super();
   }
   async get<T>(key: AIFlagKey): Promise<T> {
     if (key in this.overrides) return this.overrides[key] as T;
+    if (key in PINNED) return PINNED[key] as T;
     return buildAIFlagDefaults()[key] as T;
   }
   async set(): Promise<void> {
@@ -221,7 +232,7 @@ describe("AIGateway (Story 34-4)", () => {
     expect(calls[0].config).toEqual({
       id: "gemini-3.1-pro",
       kind: "gemini",
-      model: "models/gemini-3.1-pro",
+      model: "models/gemini-3.1-flash-lite",
     });
     expect(result.ok).toBe(true);
     expect(result.data).toEqual({ sentences: [{ index: 0, text: "你好。" }] });
@@ -546,7 +557,7 @@ describe("AIGateway (Story 34-4)", () => {
       expect(calls[0].config.model).toBe("models/gemini-env-override");
       expect(record.mock.calls[0][0]).toMatchObject({
         model: "models/gemini-env-override",
-        costMicros: 300, // round(1000*0.1 + 500*0.4) via provider-id rate key
+        costMicros: 1000, // round(1000*0.1 + 500*0.4) via provider-id rate key
       });
       expect(gatewayWarns()).toEqual([]);
     } finally {

@@ -1,0 +1,24 @@
+# Allow-list: nothing enters the image unless named here. Untracked folders in this checkout hold
+# keys, tokens and Terraform state.
+*
+!package.json
+!package-lock.json
+!.npmrc
+!tsconfig*.json
+!apps
+!packages
+!content
+!scripts
+
+# Inside the allowed folders.
+**/.env*
+**/node_modules
+**/dist
+**/coverage
+**/storybook-static
+**/test-results
+**/playwright-report
+**/*.log
+**/*.tfstate*
+**/*key*.json
+**/*.pem

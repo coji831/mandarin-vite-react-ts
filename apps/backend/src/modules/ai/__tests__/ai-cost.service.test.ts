@@ -115,6 +115,17 @@ function aggregateOutcomesFixture(
   };
 }
 
+/** Sample numbers for these tests, independent of the shipped defaults. */
+const PINNED: Partial<Record<AIFlagKey, unknown>> = {
+  "ai.cost.guestDailyBreakerUsd": 10,
+  "ai.cost.rates": {
+    "gemini-3.1-flash-lite": { inputPer1MUsd: 0.1, outputPer1MUsd: 0.4 },
+    "gemini-3.1-pro": { inputPer1MUsd: 1.25, outputPer1MUsd: 10.0 },
+    tts: { per1kCharsUsd: 0.016 },
+    asr: { perMinuteUsd: 0.0167 },
+  },
+};
+
 class FakeFlags extends FeatureFlagStore {
   constructor(private readonly overrides: Partial<Record<AIFlagKey, unknown>> = {}) {
     super();
@@ -123,6 +134,7 @@ class FakeFlags extends FeatureFlagStore {
   async get<T>(key: AIFlagKey): Promise<T> {
     if (this.fail) throw new Error("flag store down");
     if (key in this.overrides) return this.overrides[key] as T;
+    if (key in PINNED) return PINNED[key] as T;
     return buildAIFlagDefaults()[key] as T;
   }
   async set(): Promise<void> {
@@ -409,7 +421,7 @@ describe("AICostService.snapshot on the golden set (Story 34-10)", () => {
     });
     expect(snapshot.today).toEqual({
       guestSpendUsd: 0,
-      breakerCapUsd: 10,
+      breakerCapUsd: 0.5,
       breakerTrip: false,
       cacheOnlyUntil: null,
     });

@@ -106,7 +106,7 @@ describe.skipIf(!db.available)("two-feature shared AI budget (Story 34-6)", () =
     expect(rows[0]).toMatchObject({
       surface: "mnemonics",
       inputTokens: 60_000,
-      costMicros: 6000,
+      costMicros: 15000,
     });
     expect(await counterStore.hgetall(`aicall:${userId}:2026-12-18`)).toEqual({
       inputTokens: "60000",
@@ -128,7 +128,7 @@ describe.skipIf(!db.available)("two-feature shared AI budget (Story 34-6)", () =
     });
     expect(secondResult.ok).toBe(true);
     expect(rows).toHaveLength(2);
-    expect(rows[1]).toMatchObject({ inputTokens: 50_000, costMicros: 5000 });
+    expect(rows[1]).toMatchObject({ inputTokens: 50_000, costMicros: 12500 });
     expect((await counterStore.hgetall(`aicall:${userId}:2026-12-18`)).inputTokens).toBe("110000");
 
     const passageAfterSecond = await quota.consume({ feature: "passage", userId });

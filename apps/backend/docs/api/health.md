@@ -7,7 +7,7 @@ type: guide
 
 # Health Endpoints
 
-The health surface is split into a liveness probe (`/api/v1/live`), a dependency-readiness probe (`/api/v1/ready`), and the legacy 5-key alias (`/api/v1/health`). All three are public (no auth) and excluded from the access log and request metrics. `apps/backend/railway.toml` sets `healthcheckPath = "/api/v1/live"`. Full schemas: [`src/shared/docs/openapi.yaml`](../../src/shared/docs/openapi.yaml).
+The health surface is split into a liveness probe (`/api/v1/live`), a dependency-readiness probe (`/api/v1/ready`), and the legacy 5-key alias (`/api/v1/health`). All three are public (no auth) and excluded from the access log and request metrics. `.railway/railway.ts` sets `healthcheck: "/api/v1/live"`. Full schemas: [`src/shared/docs/openapi.yaml`](../../src/shared/docs/openapi.yaml).
 
 ## GET /api/v1/live
 

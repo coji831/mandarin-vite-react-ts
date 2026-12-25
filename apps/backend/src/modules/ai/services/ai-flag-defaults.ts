@@ -53,8 +53,10 @@ export function buildAIFlagDefaults(): AIFlagValueMap {
       "gemini-3.1-pro": { kind: "gemini", model: config.gemini.qualityModel },
     },
     "ai.cost.rates": {
-      "gemini-3.1-flash-lite": { inputPer1MUsd: 0.1, outputPer1MUsd: 0.4 },
-      "gemini-3.1-pro": { inputPer1MUsd: 1.25, outputPer1MUsd: 10.0 },
+      // Google's paid-tier prices. The "pro" provider resolves to flash-lite by default, so it
+      // carries the same rate; raise it together with GEMINI_QUALITY_MODEL.
+      "gemini-3.1-flash-lite": { inputPer1MUsd: 0.25, outputPer1MUsd: 1.5 },
+      "gemini-3.1-pro": { inputPer1MUsd: 0.25, outputPer1MUsd: 1.5 },
       tts: { per1kCharsUsd: 0.016 },
       asr: { perMinuteUsd: 0.0167 },
     },

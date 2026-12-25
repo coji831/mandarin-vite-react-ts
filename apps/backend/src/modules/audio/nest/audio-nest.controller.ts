@@ -72,7 +72,7 @@ export class AudioNestController {
 
     // Owner attribution for the TTS quota + ledger (Story 34-7): registered
     // callers carry `userId`; guests carry the server-derived guest hash; the
-    // request id is the charge-once idempotency key.
+    // request's server-generated charge key is the charge-once idempotency key.
     const usage = buildAIUsageContext(req);
     // `text` is typed optional on the body; the service validates `undefined`
     // at runtime (400 "Text is required.") — the cast mirrors the Express

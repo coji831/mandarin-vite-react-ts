@@ -21,7 +21,7 @@
  *     `IAIQuota.consume({ feature: "tts", userId, guestKey, idempotencyKey })`
  *     runs BEFORE `tts.synthesizeSpeech`; a denial throws the shared 429
  *     `QUOTA_EXHAUSTED` / `AI_CACHE_ONLY` `HttpException` (never a 500 TTS
- *     error). A multi-sentence passage shares the HTTP request id, so the
+ *     error). A multi-sentence passage shares the request's charge key, so the
  *     idempotency memo charges once per request.
  *   - One `AICallLog` row per synthesized chunk (`surface: "tts"`, zero
  *     tokens, `costMicros` from the char count × `ai.cost.rates.tts`); a
@@ -32,7 +32,10 @@
 import { HttpException } from "@nestjs/common";
 import type { IAIQuota } from "@mandarin/shared-types";
 import { createLogger } from "../../../shared/utils/logger.js";
-import { currentRequestId } from "../../../shared/observability/request-context.js";
+import {
+  currentChargeKey,
+  currentRequestId,
+} from "../../../shared/observability/request-context.js";
 import {
   computeTtsCostMicros,
   toQuotaHttpException,
@@ -193,7 +196,7 @@ export class AudioSynthesizer {
   ): Promise<TtsOwner> {
     const userId = usage?.userId ?? null;
     const guestKey = userId === null ? (usage?.guestKey ?? null) : null;
-    const idempotencyKey = usage?.idempotencyKey ?? currentRequestId() ?? null;
+    const idempotencyKey = usage?.idempotencyKey ?? currentChargeKey() ?? null;
     const decision = await ai.quota.consume({
       feature: "tts",
       userId,
@@ -207,7 +210,7 @@ export class AudioSynthesizer {
       userId,
       guestKey,
       idempotencyKey,
-      requestId: usage?.idempotencyKey ?? currentRequestId() ?? null,
+      requestId: currentRequestId() ?? usage?.idempotencyKey ?? null,
     };
   }
 

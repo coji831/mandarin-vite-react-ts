@@ -608,7 +608,7 @@ export const AI_QUOTA_DEFAULTS = {
   guestTtsGeneratedPerDay: 2,
   userDailyInputTokens: 100_000,
   userDailyOutputTokens: 50_000,
-  guestDailyBreakerUsd: 10,
+  guestDailyBreakerUsd: 0.5,
   guestSpendAlertPct: 80,
   featureSpendSpikeMultiplier: 2,
 } as const;
@@ -835,13 +835,13 @@ export interface PivotStatusResponse {
 }
 
 // API Response types (Story 14.2a - Enhanced)
-export * from "./api";
+export * from "./api.ts";
 
 // Epic 44 generated-content shapes (Story 44-02)
-export * from "./assistant-content";
+export * from "./assistant-content.ts";
 
 // Epic 47 KPI report contract (Story 47-9): GET /v1/admin/telemetry/kpis
-export * from "./telemetry-kpi";
+export * from "./telemetry-kpi.ts";
 
 // ─── Assistant Explain contract (Epic 42 / Story 42-5, D10) ─────────────────
 

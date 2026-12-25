@@ -127,6 +127,17 @@ export class GeminiClient {
   }
 
   /**
+   * Headers that authenticate a Gemini call. Google refuses service-account access tokens on newer
+   * projects, so an authorization key (`GEMINI_API_KEY`) is used when set; the token otherwise.
+   */
+  private async authHeaders(): Promise<Record<string, string>> {
+    if (config.geminiApiKey) return { "x-goog-api-key": config.geminiApiKey };
+    const client = await this.getAuthenticatedClient();
+    const accessToken = await client.getAccessToken();
+    return { Authorization: `Bearer ${accessToken.token}` };
+  }
+
+  /**
    * Generate content using Gemini API (Epic 34 / Story 34-4). Returns the
    * extracted text, finish reason, parsed `usageMetadata` usage and the model
    * that answered. Throws on provider error / timeout / empty candidates.
@@ -143,8 +154,7 @@ export class GeminiClient {
       timeoutMs,
     } = request;
 
-    const client = await this.getAuthenticatedClient();
-    const accessToken = await client.getAccessToken();
+    const headers = await this.authHeaders();
 
     const endpoint = `${config.gemini.endpoint}/${model}:generateContent`;
 
@@ -170,7 +180,7 @@ export class GeminiClient {
       const response = await fetch(endpoint, {
         method: "POST",
         headers: {
-          Authorization: `Bearer ${accessToken.token}`,
+          ...headers,
           "Content-Type": "application/json",
         },
         body: JSON.stringify(requestBody),
@@ -256,12 +266,19 @@ export class GeminiClient {
   }
 
   /**
-   * Health check for Gemini API connectivity
+   * Health check for Gemini API connectivity. Reads the configured model's metadata: it proves the
+   * credentials and the model without generating text, so it uses no tokens. A fault that affects
+   * only generation is not detected here.
    * @returns True if API is accessible
    */
   async healthCheck(): Promise<boolean> {
     try {
-      await this.generateText("Hello", { maxTokens: 5 });
+      const response = await fetch(`${config.gemini.endpoint}/${config.gemini.model}`, {
+        headers: await this.authHeaders(),
+      });
+      if (!response.ok) {
+        throw new Error(`Gemini API failed: ${response.status} ${response.statusText}`);
+      }
       return true;
     } catch (error) {
       logger.error(`Gemini health check failed: ${(error as Error).message}`, error as Error);

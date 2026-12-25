@@ -745,7 +745,7 @@ const OPTIONAL_USER_ID_EXCLUSIONS: OptionalUserIdExclusion[] = [
       "`AIUsageContext.userId` interface property (Epic 34 / Story 34-7) — TTS quota/ledger attribution context passed to `AudioSynthesizer.synthesizeToPath`; not a guest-reachable read parameter and never gates a Prisma query",
   },
   {
-    at: "src/modules/audio/services/AudioSynthesizer.ts:67",
+    at: "src/modules/audio/services/AudioSynthesizer.ts:70",
     declares: "userId: string | null",
     reason:
       "`TtsOwner.userId` interface property (Epic 34 / Story 34-7) — internal ledger-attribution record built by `consumeTtsQuota` (resolved owner), not a call-facing parameter and never read into a Prisma query",

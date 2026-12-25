@@ -1,0 +1,47 @@
+# Local run of the production image: http://localhost:3001
+# Build first (NPM_TOKEN set in the shell): docker compose build. Then: docker compose up -d
+# Google credentials come from your shell; without real ones, audio and AI calls fail.
+x-app: &app # One image for both services. Only `app` builds it.
+  image: pinyinpal:local
+  environment:
+    DATABASE_URL: postgresql://app:app@db:5432/app
+    FRONTEND_URL: http://localhost:3001
+    APP_ENV: local
+    JWT_SECRET: local-only-access-secret-not-for-deployment
+    JWT_REFRESH_SECRET: local-only-refresh-secret-not-for-deployment
+    GCS_BUCKET_NAME: ${GCS_BUCKET_NAME:-local}
+    GCS_CREDENTIALS_RAW: ${GCS_CREDENTIALS_RAW:-{"client_email":"local@example.invalid","private_key":"local"}}
+    GOOGLE_TTS_CREDENTIALS_RAW: ${GOOGLE_TTS_CREDENTIALS_RAW:-{"client_email":"local@example.invalid","private_key":"local"}}
+    GEMINI_API_CREDENTIALS_RAW: ${GEMINI_API_CREDENTIALS_RAW:-{"client_email":"local@example.invalid","private_key":"local"}}
+
+services:
+  db:
+    image: pgvector/pgvector:pg17 # the migrations need the vector extension
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+      POSTGRES_DB: app
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app"]
+      interval: 3s
+      retries: 20
+
+  migrate:
+    <<: *app
+    pull_policy: never
+    command: npm run db:migrate:deploy --workspace=@mandarin/backend
+    depends_on:
+      db:
+        condition: service_healthy
+
+  app:
+    <<: *app
+    build:
+      context: .
+      args:
+        NPM_TOKEN: ${NPM_TOKEN:-}
+    ports:
+      - "127.0.0.1:3001:3001"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully

@@ -13,7 +13,10 @@ describe("request-context (AsyncLocalStorage)", () => {
   it("runWithRequestId returns the callback result and binds requestId", () => {
     const result = runWithRequestId("req-12345678", () => {
       expect(currentRequestId()).toBe("req-12345678");
-      expect(requestContext.getStore()).toEqual({ requestId: "req-12345678" });
+      expect(requestContext.getStore()).toEqual({
+        requestId: "req-12345678",
+        chargeKey: expect.any(String),
+      });
       return "ok";
     });
 

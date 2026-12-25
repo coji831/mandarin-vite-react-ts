@@ -5,6 +5,14 @@
  * Story 14.2a: Enhanced with security, validation, and flexible timeouts
  */
 
+/** `VITE_API_URL=/` means the API is served from the same origin as the app (the container). */
+const SAME_ORIGIN = "/";
+
+function resolveBaseUrl(configured?: string): string {
+  if (configured === SAME_ORIGIN) return "/api";
+  return validateApiUrl(configured || "http://localhost:3001") + "/api";
+}
+
 /**
  * Validate API URL format at startup
  * Fail-fast if VITE_API_URL is malformed
@@ -24,6 +32,7 @@ function validateApiUrl(url: string): string {
  */
 function isCredentialedDomain(url?: string): boolean {
   if (!url) return true; // localhost default is trusted
+  if (url === SAME_ORIGIN) return true;
 
   try {
     const apiUrl = new URL(url);
@@ -45,7 +54,7 @@ function isCredentialedDomain(url?: string): boolean {
  * Centralized API configuration
  */
 export const API_CONFIG = {
-  baseURL: validateApiUrl(import.meta.env.VITE_API_URL || "http://localhost:3001") + "/api",
+  baseURL: resolveBaseUrl(import.meta.env.VITE_API_URL),
 
   /**
    * Default timeout for most operations (10s)
