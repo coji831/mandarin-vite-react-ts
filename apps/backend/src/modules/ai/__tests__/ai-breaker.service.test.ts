@@ -37,6 +37,11 @@ const GUEST = "a1b2c3d4e5f60718";
 const USER = "user-1";
 const DAY_END = "2026-12-19T00:00:00.000Z";
 
+/** Sample numbers for these tests, independent of the shipped defaults. */
+const PINNED: Partial<Record<AIFlagKey, unknown>> = {
+  "ai.cost.guestDailyBreakerUsd": 10,
+};
+
 class FakeFlags extends FeatureFlagStore {
   readonly sets: Array<{ key: AIFlagKey; value: unknown }> = [];
   private readonly values: Map<AIFlagKey, unknown>;
@@ -46,7 +51,7 @@ class FakeFlags extends FeatureFlagStore {
     super();
     const defaults = buildAIFlagDefaults();
     this.values = new Map(Object.entries(defaults) as Array<[AIFlagKey, unknown]>);
-    for (const [key, value] of Object.entries(overrides)) {
+    for (const [key, value] of Object.entries({ ...PINNED, ...overrides })) {
       this.values.set(key as AIFlagKey, value);
     }
   }

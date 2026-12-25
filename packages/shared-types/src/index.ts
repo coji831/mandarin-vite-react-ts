@@ -608,7 +608,7 @@ export const AI_QUOTA_DEFAULTS = {
   guestTtsGeneratedPerDay: 2,
   userDailyInputTokens: 100_000,
   userDailyOutputTokens: 50_000,
-  guestDailyBreakerUsd: 10,
+  guestDailyBreakerUsd: 0.5,
   guestSpendAlertPct: 80,
   featureSpendSpikeMultiplier: 2,
 } as const;

@@ -41,12 +41,18 @@ const NOW = new Date(NOW_MS);
 const DAY_MS = 86_400_000;
 const GUEST_DATE_KEY = "2026-12-18";
 
+/** Sample numbers for these tests, independent of the shipped defaults. */
+const PINNED: Partial<Record<AIFlagKey, unknown>> = {
+  "ai.cost.guestDailyBreakerUsd": 10,
+};
+
 class FakeFlags extends FeatureFlagStore {
   constructor(public readonly overrides: Partial<Record<AIFlagKey, unknown>> = {}) {
     super();
   }
   async get<T>(key: AIFlagKey): Promise<T> {
     if (key in this.overrides) return this.overrides[key] as T;
+    if (key in PINNED) return PINNED[key] as T;
     return buildAIFlagDefaults()[key] as T;
   }
   async set(): Promise<void> {

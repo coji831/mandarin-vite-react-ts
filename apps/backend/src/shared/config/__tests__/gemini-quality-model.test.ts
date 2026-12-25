@@ -1,7 +1,7 @@
 /**
  * @file apps/backend/src/shared/config/__tests__/gemini-quality-model.test.ts
  * @description Unit tests for `GEMINI_QUALITY_MODEL` → `config.gemini.qualityModel`
- *   (Epic 34 / Story 34-4): default `models/gemini-3.1-pro` when unset, env
+ *   (Epic 34 / Story 34-4): default `models/gemini-3.1-flash-lite` when unset, env
  *   override honoured.
  */
 import { describe, it, expect, afterEach } from "vitest";
@@ -34,9 +34,9 @@ describe("config.gemini.qualityModel (Story 34-4)", () => {
     }
   });
 
-  it("defaults to models/gemini-3.1-pro when GEMINI_QUALITY_MODEL is unset", async () => {
+  it("defaults to models/gemini-3.1-flash-lite when GEMINI_QUALITY_MODEL is unset", async () => {
     const config = await loadConfigWith(undefined);
-    expect(config.gemini.qualityModel).toBe("models/gemini-3.1-pro");
+    expect(config.gemini.qualityModel).toBe("models/gemini-3.1-flash-lite");
   });
 
   it("honours an explicit GEMINI_QUALITY_MODEL override", async () => {

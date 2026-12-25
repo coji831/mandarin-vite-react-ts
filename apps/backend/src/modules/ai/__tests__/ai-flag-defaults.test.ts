@@ -45,7 +45,7 @@ describe("ai-flag defaults (Story 34-2)", () => {
     });
     expect(defaults["ai.quota.guestTtsPerDay"]).toBe(2);
     expect(defaults["ai.quota.userDailyTokens"]).toEqual({ input: 100_000, output: 50_000 });
-    expect(defaults["ai.cost.guestDailyBreakerUsd"]).toBe(10);
+    expect(defaults["ai.cost.guestDailyBreakerUsd"]).toBe(0.5);
     expect(defaults["ai.breaker.guestCacheOnlyUntil"]).toBeNull();
     expect(defaults["ai.alerts.enabled"]).toBe(true);
     expect(defaults["ai.alerts.guestSpendAlertPct"]).toBe(80);
@@ -73,13 +73,13 @@ describe("ai-flag defaults (Story 34-2)", () => {
       "gemini-3.1-flash-lite": { kind: "gemini", model: config.gemini.model },
       "gemini-3.1-pro": { kind: "gemini", model: config.gemini.qualityModel },
     });
-    expect(config.gemini.qualityModel).toBe("models/gemini-3.1-pro");
+    expect(config.gemini.qualityModel).toBe("models/gemini-3.1-flash-lite");
   });
 
   it("seeds the cost rates keyed by provider id (flash-lite, pro, tts, asr)", () => {
     expect(defaults["ai.cost.rates"]).toEqual({
-      "gemini-3.1-flash-lite": { inputPer1MUsd: 0.1, outputPer1MUsd: 0.4 },
-      "gemini-3.1-pro": { inputPer1MUsd: 1.25, outputPer1MUsd: 10.0 },
+      "gemini-3.1-flash-lite": { inputPer1MUsd: 0.25, outputPer1MUsd: 1.5 },
+      "gemini-3.1-pro": { inputPer1MUsd: 0.25, outputPer1MUsd: 1.5 },
       tts: { per1kCharsUsd: 0.016 },
       asr: { perMinuteUsd: 0.0167 },
     });
@@ -101,8 +101,8 @@ describe("ai-flag defaults (Story 34-2)", () => {
         "gemini-3.1-pro": { kind: "gemini", model: "models/custom-pro" },
       });
       expect(overridden["ai.cost.rates"]).toMatchObject({
-        "gemini-3.1-flash-lite": { inputPer1MUsd: 0.1, outputPer1MUsd: 0.4 },
-        "gemini-3.1-pro": { inputPer1MUsd: 1.25, outputPer1MUsd: 10.0 },
+        "gemini-3.1-flash-lite": { inputPer1MUsd: 0.25, outputPer1MUsd: 1.5 },
+        "gemini-3.1-pro": { inputPer1MUsd: 0.25, outputPer1MUsd: 1.5 },
       });
     } finally {
       if (prevModel === undefined) {
