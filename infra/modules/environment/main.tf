@@ -33,12 +33,7 @@ resource "google_service_account" "app" {
   depends_on   = [google_project_service.api]
 }
 
-# Text-to-Speech needs no role. This role matches the current Gemini account.
-resource "google_project_iam_member" "gemini" {
-  project = var.project_id
-  role    = "roles/aiplatform.user"
-  member  = "serviceAccount:${google_service_account.app["gemini"].email}"
-}
+# Text-to-Speech needs no role, and Gemini is called with an authorization key bound to gemini-service.
 
 resource "google_storage_bucket" "data" {
   project       = var.project_id
