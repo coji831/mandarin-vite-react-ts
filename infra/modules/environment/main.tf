@@ -115,11 +115,3 @@ resource "neon_project" "db" {
     autoscaling_limit_max_cu = 0.25
   }
 }
-
-resource "upstash_redis_database" "cache" {
-  database_name  = local.name
-  region         = "global"
-  primary_region = "ap-southeast-1"
-  tls            = true
-  eviction       = true
-}

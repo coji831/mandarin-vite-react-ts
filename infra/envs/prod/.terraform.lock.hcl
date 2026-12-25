@@ -16,11 +16,3 @@ provider "registry.terraform.io/kislerdm/neon" {
     "h1:AjuhQ5j5QR9BkfbMn9sfJ8y3yQDnmb+pSd6b2gYD4GI=",
   ]
 }
-
-provider "registry.terraform.io/upstash/upstash" {
-  version     = "2.1.0"
-  constraints = "~> 2.0"
-  hashes = [
-    "h1:5oAARAPhUTqzO9v1eQdhLFyHcQPdBC3e3UocvDpbRXM=",
-  ]
-}

@@ -16,8 +16,3 @@ output "database_url_pooled" {
   value     = neon_project.db.connection_uri_pooler
   sensitive = true
 }
-
-output "redis_url" {
-  value     = "rediss://default:${upstash_redis_database.cache.password}@${upstash_redis_database.cache.endpoint}:6379"
-  sensitive = true
-}

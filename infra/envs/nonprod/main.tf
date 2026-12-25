@@ -15,10 +15,6 @@ terraform {
       source  = "kislerdm/neon"
       version = "~> 0.13"
     }
-    upstash = {
-      source  = "upstash/upstash"
-      version = "~> 2.0"
-    }
   }
 }
 
@@ -30,8 +26,6 @@ provider "google" {
 }
 
 provider "neon" {}
-
-provider "upstash" {}
 
 variable "billing_account" {
   type = string
@@ -75,15 +69,4 @@ output "database_url" {
 output "database_url_pooled" {
   value     = module.environment.database_url_pooled
   sensitive = true
-}
-
-output "redis_url" {
-  value     = module.environment.redis_url
-  sensitive = true
-}
-
-# Created outside Terraform (the Upstash connector). This adopts it instead of creating a second one.
-import {
-  to = module.environment.upstash_redis_database.cache
-  id = "f8e8114f-5bbe-45c0-a8d1-601a8b8538ae"
 }

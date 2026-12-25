@@ -8,9 +8,5 @@ terraform {
       source  = "kislerdm/neon"
       version = "~> 0.13"
     }
-    upstash = {
-      source  = "upstash/upstash"
-      version = "~> 2.0"
-    }
   }
 }
