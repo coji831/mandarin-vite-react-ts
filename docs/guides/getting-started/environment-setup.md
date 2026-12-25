@@ -80,6 +80,9 @@ cp .env.example .env.local
 
 ## Setup Steps
 
+On Windows, `.\scripts\setup-local-env.ps1` fills `.env.local` with whatever is missing from the CLIs you
+are signed in to (the sign-ins are listed at the top of the script). To do it by hand:
+
 **1. Copy example file (at project root):**
 
 ```bash

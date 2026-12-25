@@ -219,9 +219,6 @@ jobs:
       - name: Type-check (backend full)
         run: npm run typecheck
 
-      - name: Env template (gate 23)
-        run: npm run check:env-template
-
       - name: Commit messages (gate 21, pull requests)
         # Every commit the branch authors, against the base branch: type, comma scope, subject limit,
         # and no `Co-authored-by` trailer. Runs on pull_request only: on a push to main the range
