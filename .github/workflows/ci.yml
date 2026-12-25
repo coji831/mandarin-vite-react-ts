@@ -2,9 +2,9 @@
 # Runs the repo's canonical quality gates (lint, type-check/build, full tests)
 # on PRs to main and pushes to main, scoped to code changes.
 #
-# 2026-12-12 — of the nine workflows, only TWO still run automatically: this one
+# 2026-12-12 — of the eight workflows, only TWO still run automatically: this one
 # and `terraform-apply.yml` (push to main, `terraform/**` only — it is the deploy).
-# The other seven are manual, six of them parked for fast delivery today
+# The other six are manual, five of them parked for fast delivery today
 # (dev-throughput, hub repo `context/topics/dev-throughput/`). Each carries its own
 # reason and restore steps in its header. What that costs, and the local command
 # that stands in:
@@ -15,7 +15,6 @@
 #   • rule-budget.yml         → npm run check:load
 #   • spine-foundation.yml    → npm run design-audit:foundation (never ran on a runner)
 #   • chromatic.yml           visual regression (its verdict was already pending)
-#   • preview.yml             per-PR Neon branch + Railway vars + smoke
 #   • terraform-plan.yml      was already manual before today
 #
 # Wired (canonical table: .claude/skills/quality-gates/SKILL.md):
@@ -48,7 +47,8 @@
 #     the debt clears.
 #   • Design lint (#8) — its own DESIGN.md-only spec gate (design-gates.yml),
 #     parked 2026-12-12; run `npm run design:lint && npm run check:design-parity`.
-#   • Chromatic visual regression / preview smoke — parked 2026-12-12.
+#   • Chromatic visual regression — parked 2026-12-12.
+#   • Pull-request previews — Railway PR environments, not a workflow.
 
 name: CI Quality Gates
 
