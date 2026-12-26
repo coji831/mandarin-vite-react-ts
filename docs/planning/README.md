@@ -49,6 +49,7 @@ _start order_, never for _closing_. The eight clauses hold for every epic file u
 | Document                                                | Description                                                                                                        |
 | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
 | [Epic Plan 25–49](epics-25-49.md)                       | Ratified epic plan: dual-path product + retained platform epics 25–49, sequencing, DAG, decision record OI-1…OI-10 |
+| [Epics 50–58](epics-50-58.md)                           | UI redesign roadmap: two feature sets under five tabs, with its build and audit process                            |
 | [Epic files 27–49](epics/epic-27.md)                    | One planning file per epic (ordered by build sequence; pinned targets are 27–49)                                   |
 | [Re-slice Notes](re-slice-notes.md)                     | Historical record of the pre-rescope re-slice (old numbering; kept as history)                                     |
 | [Resolved Open Items OI-1…OI-10](open-items-oi-1-10.md) | Decision record for open items OI-1 to OI-10 raised during the 25–40 re-slice                                      |

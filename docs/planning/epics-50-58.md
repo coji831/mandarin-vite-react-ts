@@ -1,0 +1,77 @@
+---
+purpose: Roadmap for epics 50–58, the UI redesign around two open feature sets, with its build and audit process
+status: ratified
+last-verified: 2026-12-26
+type: planning
+---
+
+# Epics 50–58 — UI redesign
+
+**Last Updated:** December 26, 2026
+
+Continues the [epic plan 25–49](epics-25-49.md).
+
+A redesign of routes, pages and layouts around two feature sets, everyday and HSK, open to every learner under
+five tabs: Today, Read, Speak, HSK, Progress. These rows are the outline. Each epic gets its file under
+`epics/` and its pack under `docs/epics/` when it is planned, under the same
+[closure contract](README.md#closure-contract-epics-2749). One PR per epic.
+
+| Gate (dependencies) | Epic                         | What the learner gets                                                 |
+| ------------------- | ---------------------------- | --------------------------------------------------------------------- |
+| none                | 50 — Shell                   | Five tabs, new addresses, old links redirect                          |
+| needs 50            | 51 — Today and daily session | One Start that runs what is due                                       |
+| needs 50, 51        | 52 — First visit             | Goal and time, skippable tone check, guest sample                     |
+| needs 50, 51        | 53 — Progress                | Progress counts everything the learner did                            |
+| needs 50            | 54 — Reading                 | Linked words, previews, real-life texts                               |
+| needs 50, 51        | 55 — HSK and writing         | HSK goal, mock exams, writing from memory, grammar practice           |
+| needs 50            | 56 — Speaking                | Timer, log, weekly target, audio drills                               |
+| needs 50–56         | 57 — Library, settings, tidy | Kept screens move across, replaced screens are removed                |
+| needs 57            | 58 — Launch readiness        | Account export and deletion, security scan, alerts, load and sign-off |
+
+## How each epic runs
+
+Each epic runs its full cycle in this repo. Two stops wait for the owner's review from outside the build:
+
+1. **Plan**, then wait: the plan is reviewed against the screens before building starts.
+2. **Build.**
+3. **Before the PR merges**, wait: the epic is checked against its screens on the running app, then audited as a
+   learner by a reviewer who did not build it.
+
+After each merge, later rows and screen lists are checked and adjusted before the next plan.
+Epic 50 is the foundation for the others, so its plan is written ahead, together with this map.
+
+## Screen map
+
+The screens are in [`docs/design/ui-redesign/wireframes.html`](../design/ui-redesign/wireframes.html); open it in a
+browser. Each id below is a screen there (`wireframes.html#<id>`). The wireframe decides layout, flow and wording;
+spine decides the look. All 104 screens have one owner.
+
+| Epic | Screens | Ids                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| ---- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 50   | 3       | `menu` `menu-guest` `notfound`, plus the tabs and top bar on every screen                                                                                                                                                                                                                                                                                                                                                                                  |
+| 51   | 26      | `today-everyday` `today-hsk` `today-back` `today-done` `today-loading` `today-error` `today-offline` `today-resume` `session-front` `session-answer` `session-miss` `session-read` `session-read-rated` `session-write` `session-write-result` `session-sentence` `session-summary` `session-savefail` `session-expired` `session-new` `session-new-answer` `session-word-ni` `session-word-xihuan` `session-word-he` `session-word-cha` `session-word-ma` |
+| 52   | 16      | `today-guest` `today-guest-done` `today-nofocus` `today-tone-reminder` `start` `tone` `tone-2` `tone-nomic` `tone-nomic-2` `guest-front` `guest-answer` `guest-read` `guest-summary` `register` `login` `login-error`                                                                                                                                                                                                                                      |
+| 53   | 3       | `progress` `progress-empty` `exams`                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| 54   | 14      | `read` `read-empty` `reader` `typing` `word-ni` `word-xihuan` `word-he` `word-cha` `word-ma` `char-ni` `char-xihuan` `char-he` `char-cha` `char-ma`                                                                                                                                                                                                                                                                                                        |
+| 55   | 14      | `hsk` `hsk-new` `hsk-resume` `hsk-guest` `hsk-grammar` `write` `write-result` `test-intro` `test-question` `test-leave` `test-results` `quick-intro` `quick-question` `quick-result`                                                                                                                                                                                                                                                                       |
+| 56   | 7       | `speak` `speak-guest` `speak-prompt` `speak-nomic` `speak-later` `speak-log` `speak-saved`                                                                                                                                                                                                                                                                                                                                                                 |
+| 57   | 20      | `library` `library-words` `item-words` `library-radicals` `item-radicals` `library-grammar` `item-grammar` `library-idioms` `item-idioms` `foundations` `assistant` `assistant-limit` `settings` `settings-saved` `settings-guest` `settings-guest-saved` `feedback` `feedback-app` `problem` `feedback-sent`                                                                                                                                              |
+| 58   | 1       | `delete`                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+
+### What epics hand to each other
+
+| Contract                                                               | Owner | Used by        |
+| ---------------------------------------------------------------------- | ----- | -------------- |
+| Route table and redirects, tabs, top menu, which screens hide the tabs | 50    | all            |
+| Sheet (bottom sheet on a phone, side panel on desktop)                 | 50    | 51, 54, 56, 57 |
+| Daily session: the list of steps and how a step joins it               | 51    | 54, 55         |
+| Focus (everyday or HSK): where it is stored and read                   | 51    | 52, 55         |
+| Word sheet                                                             | 51    | 54, 57         |
+| What counts as activity for Progress                                   | 53    | 51, 54, 55, 56 |
+
+## Notes
+
+- **Before 52:** the business model records that no wall stands between the two feature sets. That replaces
+  BM-3 and the one-way bridge in BM-4, and changes only by a BM decision.
+- **Phone width, contrast and keyboard use** are met in each epic; 58 takes only what is left.
+- **51 may split** in two when planned.

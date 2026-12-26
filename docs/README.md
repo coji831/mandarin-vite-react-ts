@@ -55,14 +55,14 @@ The per-class status vocabulary lives in
 **Last Updated:** December 15, 2026
 
 <!-- system-map:generated -->
-<!-- generated 2026-12-25 by scripts/generate-system-map.mjs — DO NOT EDIT; run `npm run generate:system-map` -->
+<!-- generated 2026-12-26 by scripts/generate-system-map.mjs — DO NOT EDIT; run `npm run generate:system-map` -->
 
 ## The tree
 
 Generated full tree — every tracked leaf (purpose · status · link), nested layer → small branch. `review` = stale > 6 weeks (machine override); scanned .md leaves must carry YAML front-matter (purpose/status/last-verified) — absence is a hard `check:system-map` failure; HTML leaves use a `<!-- last-verified: -->` marker.
 
 - [Layer 1 · Product / Business — review · 5 leaves](#layer-1)
-- [Layer 2 · Planning — review · 34 leaves](#layer-2)
+- [Layer 2 · Planning — review · 36 leaves](#layer-2)
 - [Layer 3 · Architecture / Decisions — planned · 8 leaves](#layer-3)
 - [Layer 4 · Design System — review · 10 leaves](#layer-4)
 - [Layer 5 · Docs / Guides — review · 133 leaves](#layer-5)
@@ -88,7 +88,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 
 </details>
 
-<details id="layer-2"><summary>Layer 2 · Planning — review · 34 leaves</summary>
+<details id="layer-2"><summary>Layer 2 · Planning — review · 36 leaves</summary>
 
 #### Planning
 
@@ -97,6 +97,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | Area index for ratified planning docs — epics 25–49 + the D7 backend shell-swap track | active | [docs/planning/README.md](planning/README.md) |
 | Backlog of enhancement ids moved out of epic acceptance criteria by owner decision so that an epic could close, each with its origin, the decision date and the trigger to pick it up. | active | [docs/planning/enhancements.md](planning/enhancements.md) |
 | Ratified epic plan 25–49 — dual-path product track + retained platform track, with the OI-1…OI-10 decision record | ratified | [docs/planning/epics-25-49.md](planning/epics-25-49.md) |
+| Roadmap for epics 50–58, the UI redesign around two open feature sets, with its build and audit process | ratified | [docs/planning/epics-50-58.md](planning/epics-50-58.md) |
 | Decision record for open items OI-1 to OI-10 raised during the 25-40 re-slice | ratified | [docs/planning/open-items-oi-1-10.md](planning/open-items-oi-1-10.md) |
 | How the 25-40 plan differs from the earlier slice, and why each change was made | historical | [docs/planning/re-slice-notes.md](planning/re-slice-notes.md) |
 
@@ -129,6 +130,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | Telemetry & KPIs — retention, pivot churn, switch adoption and speaking compliance on the activity log. Carries MVP-15. | ratified | [docs/planning/epics/epic-47.md](planning/epics/epic-47.md) |
 | Release readiness — minimal RBAC, end-to-end verification across every CR/PS path, feature flags, gated rollout and rollback. Carries MVP-14, 16, 17 and VER-01..04. | ratified | [docs/planning/epics/epic-48.md](planning/epics/epic-48.md) |
 | Traditional Characters — the pre-existing deferred epic, renumbered from 41. Not scheduled; kept so its scope and its re-derivation condition survive the rescope. | ratified | [docs/planning/epics/epic-49.md](planning/epics/epic-49.md) |
+| Shell: five tabs, new addresses with redirects, the top menu and the screen check the redesign epics build on | ratified | [docs/planning/epics/epic-50.md](planning/epics/epic-50.md) |
 
 #### Business requirements
 

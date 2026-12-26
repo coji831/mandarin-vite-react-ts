@@ -11,7 +11,7 @@ design note is the README's `## Design note (UI epics only)` section. Templates:
 `docs/templates/epic-readme-template.md`, `story-template.md`; a structural change edits the template.
 
 1. **Readiness first**: `npm run epic:ready -- NN`. BLOCKED → stop: do not plan, no branch. Else read
-   the roadmap row in `docs/planning/epics-25-49.md` and the epic file under `docs/planning/epics/`.
+   the roadmap row in `docs/planning/epics-*.md` and the epic file under `docs/planning/epics/`.
    Plan-level pre-answers and the epic's `## BR pre-answers` settle what they answer — do not ask the
    owner. On disagreement the `Dependencies:` line and the epic file win (clause 8).
 2. **Re-measure every premise an amendment names** — read its premises again from the tree.
