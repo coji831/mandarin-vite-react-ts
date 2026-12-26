@@ -3,9 +3,8 @@
  *
  * Layout for the content and study surfaces (`router/LearnRoutes.tsx`).
  *
- * Story 22.4: the phase-gated pill tab bar (TopNav) was removed — the Learn
- * tabs (Foundations/Radicals/Grammar/Phonetic/Readers/Chengyu) now live in
- * the sidebar's Learn group (IA Option A). This layout remains a scroll
+ * Story 22.4: the phase-gated pill tab bar (TopNav) was removed. App
+ * navigation is the five tabs in AppLayout. This layout remains a scroll
  * container around the outlet to minimize story churn.
  */
 import { Outlet } from "react-router-dom";

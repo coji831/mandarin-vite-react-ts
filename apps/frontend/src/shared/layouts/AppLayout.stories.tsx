@@ -2,12 +2,12 @@
  * AppLayout stories
  *
  * Visual stories for the REAL AppLayout (AppTopBar + auth-free SideNav with
- * the Learn group + Outlet), rendered inside MemoryRouter + Routes so nav
+ * the five tabs + Outlet), rendered inside MemoryRouter + Routes so nav
  * active states work. The global preview decorator provides the authenticated
  * MockAuthProvider + a default phase-4 MSW handler; guest variants override via
  * decorators.
  *
- * States: authenticated (Dashboard / Learn active) · collapsed rail · guest ·
+ * States: authenticated (Today current / no tab current) · collapsed rail · guest ·
  * mobile. A25 / Story 25-3: the shell reads no phase for navigation, so there
  * is no phase-locked shell story — chrome + <Outlet /> only, and guest state
  * lives on the dashboard (`DashboardGuest`).
@@ -81,7 +81,7 @@ const meta: Meta<AppLayoutArgs> = {
     docs: {
       description: {
         component:
-          "Root application layout — AppTopBar (UserMenu) + SideNav (Learn group, collapsible rail) + Outlet. Lexical sessions are routed detail pages, not an overlay.",
+          "Root application layout — AppTopBar (UserMenu) + five tabs (rail above 767px, bottom bar below) + Outlet. Lexical sessions are routed detail pages, not an overlay.",
       },
     },
   },
@@ -109,7 +109,7 @@ export const LoggedInDashboard: Story = {
   render: () => <PageContent />,
 };
 
-export const LoggedInLearnActive: Story = {
+export const LoggedInNoTabCurrent: Story = {
   decorators: [withAppLayoutPath("/library/grammar")],
   render: () => <PageContent />,
   parameters: {

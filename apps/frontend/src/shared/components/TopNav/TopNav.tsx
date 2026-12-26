@@ -24,7 +24,7 @@ export type TopNavProps = {
   items: TopNavItem[];
   /**
    * ORPHANED lock props (Story 25-3 / A25 tripwire) — no consumer passes these;
-   * `TopNav` itself is orphaned (Learn tabs moved to the SideNav Learn group,
+   * `TopNav` itself is orphaned (the Learn tabs it held are gone,
    * Story 22.4). Phase-driven nav locks are NOT a sanctioned pattern post-A25
    * (BM-1 L6: "signals, not walls"), so these props must not be wired up or
    * copied into a live surface. Behaviour is unchanged; removal is deferred to

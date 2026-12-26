@@ -14,7 +14,11 @@
  *   - The route -> archetype table lives here (route strings must match
  *     `.github/page-inventory.json` `route` values exactly — the
  *     `design-audit:foundation` chrome check parses this table for parity).
+ *   - Which tab is current, and which screens have no tabs at all, read the
+ *     one list in `tabs.ts` (Epic 50 Story 50-2). A hidden screen renders
+ *     neither rail nor bar, whatever its mode.
  */
+import { TAB_HIDDEN_SCREENS, TABS, type TabId } from "./tabs";
 
 export type PageMode = "browse" | "focus" | "auth";
 export type RailState = "expanded" | "collapsed" | "none";
@@ -182,4 +186,36 @@ export function resolveArchetype(pathname: string, search = ""): string {
  */
 export function resolvePageMode(pathname: string, search = ""): PageMode {
   return modeForArchetype(resolveArchetype(pathname, search));
+}
+
+/** A trailing slash reaches the same route, so it must resolve the same way. */
+function trimSlash(pathname: string): string {
+  return pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+}
+
+function covers(root: string, pathname: string, subPages: boolean): boolean {
+  if (pathname === root) return true;
+  return subPages && pathname.startsWith(`${root}/`);
+}
+
+/** The tab that owns `pathname`, or null (library, settings, not found, ...). */
+export function resolveCurrentTab(pathname: string): TabId | null {
+  const path = trimSlash(pathname);
+  const tab = TABS.find((t) => t.owns.some((root) => covers(root, path, root !== "/")));
+  return tab?.id ?? null;
+}
+
+/**
+ * On a screen without tabs, the address its Close link leads to; null on every
+ * screen that shows the tabs.
+ */
+export function resolveTabHiddenExit(pathname: string, search = ""): string | null {
+  const path = trimSlash(pathname);
+  const screen = TAB_HIDDEN_SCREENS.find((s) => covers(s.path, path, s.subPages === true));
+  if (!screen) return null;
+  if (screen.sessionOnly) {
+    const session = SESSION_QUERY_ROUTES.find((r) => r.path === screen.path);
+    if (!session || !hasSessionParams(search, session.requiredParams)) return null;
+  }
+  return screen.closeTo;
 }

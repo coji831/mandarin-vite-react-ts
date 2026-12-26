@@ -4,7 +4,15 @@
  * page-archetypes.md §0). Mode derives from archetype; chrome follows mode.
  */
 import { describe, it, expect } from "vitest";
-import { modeForArchetype, chromeForMode, resolveArchetype, resolvePageMode } from "../pageChrome";
+import {
+  modeForArchetype,
+  chromeForMode,
+  resolveArchetype,
+  resolvePageMode,
+  resolveCurrentTab,
+  resolveTabHiddenExit,
+} from "../pageChrome";
+import { TABS } from "../tabs";
 
 describe("modeForArchetype", () => {
   it("maps focus archetypes (detail, wizard) to focus", () => {
@@ -123,5 +131,77 @@ describe("resolvePageMode", () => {
 
   it("defaults unknown routes to browse", () => {
     expect(resolvePageMode("/does-not-exist")).toBe("browse");
+  });
+});
+
+// Epic 50 Story 50-2: one tab list decides the current tab and the screens without tabs.
+describe("resolveCurrentTab", () => {
+  it("lists the five tabs in order", () => {
+    expect(TABS.map((t) => t.label)).toEqual(["Today", "Read", "Speak", "HSK", "Progress"]);
+  });
+
+  it.each([
+    ["/", "today"],
+    ["/read", "read"],
+    ["/read/p_00001", "read"],
+    ["/read/made-for-you", "read"],
+    ["/speak", "speak"],
+    ["/speak/prompt", "speak"],
+    ["/hsk", "hsk"],
+    ["/hsk/bridge", "hsk"],
+    ["/write", "hsk"],
+    ["/test/quiz", "hsk"],
+    ["/test/mock", "hsk"],
+    ["/test/results", "hsk"],
+    ["/progress", "progress"],
+    ["/progress/", "progress"],
+  ])("gives %s to the %s tab only", (path, tab) => {
+    expect(resolveCurrentTab(path)).toBe(tab);
+  });
+
+  it.each([
+    "/library",
+    "/library/foundations",
+    "/assistant",
+    "/settings",
+    "/profile",
+    "/admin/telemetry",
+    "/session",
+    "/does-not-exist",
+    "/reading",
+  ])("marks no tab current on %s", (path) => {
+    expect(resolveCurrentTab(path)).toBeNull();
+  });
+});
+
+describe("resolveTabHiddenExit", () => {
+  it.each([
+    ["/start", "", "/"],
+    ["/start/", "", "/"],
+    ["/start/tone", "", "/"],
+    ["/session", "?type=radical&filter=due", "/"],
+    ["/test/quiz", "?type=audio-to-type", "/hsk"],
+    ["/test/mock", "", "/hsk"],
+    ["/test/results", "", "/hsk"],
+    ["/speak/prompt", "", "/speak"],
+    ["/auth/login", "", "/"],
+    ["/auth/register", "", "/"],
+  ])("hides the tabs on %s%s and leads out to %s", (path, search, exit) => {
+    expect(resolveTabHiddenExit(path, search)).toBe(exit);
+  });
+
+  it.each([
+    ["/", ""],
+    ["/session", ""],
+    ["/session", "?type=radical"],
+    ["/test/quiz", ""],
+    ["/speak", ""],
+    ["/read/p_00001", ""],
+    ["/hsk/bridge", ""],
+    ["/write", ""],
+    ["/library/foundations", ""],
+    ["/does-not-exist", ""],
+  ])("shows the tabs on %s%s", (path, search) => {
+    expect(resolveTabHiddenExit(path, search)).toBeNull();
   });
 });

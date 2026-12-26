@@ -53,8 +53,7 @@ const meta: Meta<typeof LearnLayout> = {
     layout: "fullscreen",
     docs: {
       description: {
-        component:
-          "Learn section layout — nav-less scroll container around the outlet (Learn tabs live in the sidebar's Learn group since Story 22.4).",
+        component: "Learn section layout — nav-less scroll container around the outlet.",
       },
     },
   },

@@ -17,3 +17,12 @@
   background: var(--canvas);
   border-bottom-color: transparent;
 }
+
+/* Close link on screens without tabs. Narrow padding: at 320px it shares the bar
+   with the guest's Login and Register. */
+.app-top-bar__close {
+  flex-shrink: 0;
+  min-height: var(--sp-control-height);
+  padding-inline: var(--space-xs);
+  text-decoration: none;
+}

@@ -46,15 +46,6 @@ device inherits a position, not an achievement, and BM-1 already lets any visito
 order sequencing metadata, so every step and every reference tab is reachable by every visitor,
 guest included. Ordering is a suggestion offered by the primary CTA.
 
-### Known follow-up (not implemented here — touches shared chrome)
-
-`/library/foundations` and `/library/foundations/reference` are reachable from each other and from
-`Continue`, but the Learn rail has no `Reference` child: `learnNav.LEARN_NAV_ITEMS` lists six
-destinations and `SideNav` renders them flat, so a "reference" entry needs (a) an `exact` flag on
-`LearnNavItem` — without it the `Foundations` child would also read as current on
-`/library/foundations/reference` — and (b) updates to the `name: /Foundations/` queries in
-`SideNav.test.tsx`. That is a nav-model change, deliberately left out of this pass.
-
 ## Reference tab structure
 
 The five siblings live on `FoundationsReferencePage.tsx`, not on the Blueprint page:

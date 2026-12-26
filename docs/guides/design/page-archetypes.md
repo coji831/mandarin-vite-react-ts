@@ -30,6 +30,9 @@ Two structural modes:
 
 Every route declares its mode as part of its page archetype — never ad hoc.
 
+The rail is a bottom bar at 767px and below (same five tabs). The screens listed in
+`apps/frontend/src/shared/constants/tabs.ts` render neither, whatever their mode, and the top bar holds a Close link.
+
 ### The 6 non-negotiables (5 + page-anatomy law)
 
 1. **Dual-mode chrome law** — Browse = rail expanded + standard top bar; Focus = rail collapsed + recessed top bar. Enforced via the page's declared mode (archetype), not per-page taste.

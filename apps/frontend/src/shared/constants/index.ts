@@ -36,9 +36,16 @@ export {
   register_page,
   admin_telemetry_kpis,
 } from "./paths";
-export { LEARN_NAV_ITEMS } from "./learnNav";
-export type { LearnNavItem } from "./learnNav";
-export { modeForArchetype, chromeForMode, resolveArchetype, resolvePageMode } from "./pageChrome";
+export { TABS, TAB_HIDDEN_SCREENS } from "./tabs";
+export type { Tab, TabId, TabHiddenScreen } from "./tabs";
+export {
+  modeForArchetype,
+  chromeForMode,
+  resolveArchetype,
+  resolvePageMode,
+  resolveCurrentTab,
+  resolveTabHiddenExit,
+} from "./pageChrome";
 export type { PageMode, RailState, TopBarState, ChromeState } from "./pageChrome";
 export { SEARCH_PARAMS, withSearchParams, buildSearchParams } from "./searchParams";
 export type { SearchParamName, SearchParamInput, BuildSearchParamsOptions } from "./searchParams";

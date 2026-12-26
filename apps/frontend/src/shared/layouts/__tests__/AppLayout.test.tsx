@@ -1,12 +1,13 @@
 /**
  * @file shared/layouts/__tests__/AppLayout.test.tsx
- * @description Tests for AppLayout (Story 22.4 composition: AppTopBar +
- * auth-free SideNav with the Learn group + Outlet; lexical sessions are routed
- * detail pages, so the shell mounts a navigation bridge and no overlay).
+ * @description Tests for AppLayout: AppTopBar + the five tabs (rail and bottom
+ * bar, Epic 50 Story 50-2) + Outlet. The CSS applies at a desktop width here,
+ * so the rail is the one navigation in the accessibility tree and the bar is
+ * `display: none`; the phone width is checked in a browser.
  *
  * Story 25-3 / A25 (BM-1 §3, L6): the shell renders chrome + <Outlet /> only.
  * It reads NO phase for navigation (the `usePhaseGate`/`effectivePhase` wiring
- * and the SideNav phase props are deleted), every Learn item is an ordinary
+ * and the SideNav phase props are deleted), every tab is an ordinary
  * link for every visitor, and there is no guest region/banner/badge here —
  * guest state lives on the Browse dashboard (`features/dashboard`
  * `DashboardGuest`).
@@ -20,9 +21,9 @@
  * removes the key to reach `undecided` and covers both choices + storage throw.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, within } from "@testing-library/react";
 import { MemoryRouter, Routes, Route } from "react-router-dom";
-import { LEARN_NAV_ITEMS } from "shared/constants";
+import { TABS } from "shared/constants";
 import { ERROR_CAPTURE_CONSENT_STORAGE_KEY, getConsentStatus } from "shared/errors";
 import { AppLayout } from "../AppLayout";
 
@@ -46,7 +47,15 @@ function renderAppLayout(initialPath: string, initialCollapsed?: boolean) {
   );
 }
 
-const mainNav = () => screen.queryByRole("navigation", { name: "Main navigation" });
+const mainNavs = () => screen.queryAllByRole("navigation", { name: "Main navigation" });
+/**
+ * Current tab labels per bar, the CSS-hidden one included. Read from the DOM:
+ * a `display: none` element has no accessible name for a role query to match.
+ */
+const currentTabs = () =>
+  Array.from(document.querySelectorAll('nav[aria-label="Main navigation"]')).map((nav) =>
+    Array.from(nav.querySelectorAll('a[aria-current="page"]')).map((link) => link.textContent),
+  );
 const userMenu = () => screen.queryByLabelText(/Account menu for/);
 
 beforeEach(() => {
@@ -71,43 +80,77 @@ const mockGuest = () => {
   });
 };
 
-describe("AppLayout auth-page sidebar behavior", () => {
-  it("hides the sidebar on the login page but keeps the AppTopBar UserMenu (standalone)", () => {
-    renderAppLayout("/auth/login");
-    expect(mainNav()).not.toBeInTheDocument();
-    expect(userMenu()).toBeInTheDocument();
+describe("AppLayout tabs (Epic 50 Story 50-2)", () => {
+  it.each([
+    ["/", "Today"],
+    ["/read/p_00001", "Read"],
+    ["/speak", "Speak"],
+    ["/write", "HSK"],
+    ["/test/quiz", "HSK"],
+    ["/progress", "Progress"],
+  ])("gives %s one current tab (%s) in both bars", (path, label) => {
+    renderAppLayout(path);
+    expect(currentTabs()).toEqual([[label], [label]]);
+  });
+
+  it.each(["/library", "/settings", "/does-not-exist"])(
+    "shows the tabs with none current on %s",
+    (path) => {
+      renderAppLayout(path);
+      expect(currentTabs()).toEqual([[], []]);
+    },
+  );
+
+  it.each([
+    ["/start", "/"],
+    ["/start/tone", "/"],
+    ["/session?type=radical&filter=due", "/"],
+    ["/test/quiz?type=audio-to-type", "/hsk"],
+    ["/test/mock", "/hsk"],
+    ["/test/results", "/hsk"],
+    ["/speak/prompt", "/speak"],
+    ["/auth/login", "/"],
+    ["/auth/register", "/"],
+  ])("renders no tabs on %s and gives a Close link to %s", (path, exit) => {
+    renderAppLayout(path);
+    expect(mainNavs()).toHaveLength(0);
+    expect(screen.getByRole("link", { name: "Close" })).toHaveAttribute("href", exit);
     expect(screen.getByText("page content")).toBeInTheDocument();
   });
 
-  it("hides the sidebar on the register page — matches login (VisFix W5)", () => {
-    renderAppLayout("/auth/register");
-    expect(mainNav()).not.toBeInTheDocument();
-    expect(screen.getByText("page content")).toBeInTheDocument();
+  it("has no Close link where the tabs show", () => {
+    renderAppLayout("/session");
+    expect(screen.queryByRole("link", { name: "Close" })).not.toBeInTheDocument();
   });
 
-  it("shows the sidebar on non-auth pages", () => {
+  it("puts the bottom bar after <main>, inside the main column", () => {
+    const { container } = renderAppLayout("/");
+    const main = container.querySelector(".app-main > main")!;
+    expect(main.nextElementSibling).toHaveClass("bottom-nav");
+  });
+
+  it("leaves every tab enabled for a guest", () => {
+    mockGuest();
     renderAppLayout("/");
-    expect(mainNav()).toBeInTheDocument();
+    const [rail] = mainNavs();
+    for (const tab of TABS) {
+      const link = within(rail).getByRole("link", { name: tab.label });
+      expect(link).toHaveAttribute("href", tab.path);
+      expect(link).not.toHaveAttribute("aria-disabled");
+      expect(link).not.toHaveAttribute("tabindex");
+    }
   });
 });
 
 describe("AppLayout composition (Story 22.4)", () => {
-  it("renders the AppTopBar UserMenu on non-auth pages", () => {
-    renderAppLayout("/");
+  it("renders the AppTopBar UserMenu on tabbed and auth pages", () => {
+    renderAppLayout("/auth/login");
     expect(userMenu()).toBeInTheDocument();
   });
 
-  it("renders the Learn group in the sidebar with every child present", () => {
-    renderAppLayout("/library/grammar");
-    for (const item of LEARN_NAV_ITEMS) {
-      expect(screen.getByRole("link", { name: item.label })).toBeInTheDocument();
-    }
-  });
-
-  it("renders the collapsed rail when initialized collapsed (no Learn children, has expand toggle)", () => {
+  it("renders the collapsed rail when initialized collapsed (has expand toggle)", () => {
     renderAppLayout("/", true);
     expect(screen.getByRole("button", { name: "Expand sidebar" })).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: /Grammar/ })).not.toBeInTheDocument();
   });
 
   it("renders chrome + <Outlet /> only — no guest region, banner, or badge (A25)", () => {
@@ -140,21 +183,6 @@ describe("AppLayout composition (Story 22.4)", () => {
     expect(screen.queryByText(/^guest$/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/sign up/i)).not.toBeInTheDocument();
   });
-
-  it("leaves every Learn item enabled for a guest — no lock, no title prompt (A25)", () => {
-    mockGuest();
-    renderAppLayout("/library/idioms");
-
-    for (const item of LEARN_NAV_ITEMS) {
-      const link = screen.getByRole("link", { name: item.label });
-      expect(link).toHaveAttribute("href", item.path);
-      expect(link).not.toHaveAttribute("aria-disabled");
-      expect(link).not.toHaveAttribute("tabindex");
-      expect(link.getAttribute("title") ?? "").not.toMatch(/unlock|locked|requires/i);
-    }
-    // The deep-linked phase-ahead item is current — the pill is not suppressed.
-    expect(screen.getByRole("link", { name: "Chengyu" })).toHaveAttribute("aria-current", "page");
-  });
 });
 
 describe("AppLayout mode-aware chrome (dual-mode chrome law)", () => {
@@ -162,11 +190,10 @@ describe("AppLayout mode-aware chrome (dual-mode chrome law)", () => {
     // A session is a Focus surface. Since §4/§7 the practice sessions live on a
     // query, and the Blueprint (`/library/foundations`, wizard) is Focus outright.
     const { container } = renderAppLayout("/library/foundations");
-    // The rail is mounted (non-auth) but forced to the icon rail — Learn
-    // children are unmounted and the manual collapse toggle is hidden (Focus
-    // chrome is fixed, not user-toggled).
-    expect(mainNav()).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: /Grammar/ })).not.toBeInTheDocument();
+    // The rail is mounted but forced to the icon rail, and the manual collapse
+    // toggle is hidden (Focus chrome is fixed, not user-toggled).
+    expect(mainNavs()).toHaveLength(1);
+    expect(container.querySelector(".side-nav--collapsed")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /sidebar/i })).not.toBeInTheDocument();
     // The top bar recedes (Focus chrome).
     expect(container.querySelector(".app-top-bar--recessed")).toBeInTheDocument();
@@ -189,7 +216,7 @@ describe("AppLayout mode-aware chrome (dual-mode chrome law)", () => {
 
   it("keeps auth routes rail-less (no sidebar) with the standard top bar", () => {
     const { container } = renderAppLayout("/auth/login");
-    expect(mainNav()).not.toBeInTheDocument();
+    expect(mainNavs()).toHaveLength(0);
     expect(container.querySelector(".app-top-bar--recessed")).not.toBeInTheDocument();
   });
 });

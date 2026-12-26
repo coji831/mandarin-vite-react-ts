@@ -20,7 +20,7 @@
  * content … browse/demo (no lock)"). The route-level phase gate that used to
  * wrap `/library/idioms` is deleted, so the page renders for guests at phase 1
  * exactly as for any other learner. Idiom cards carry no phase/lock state, and
- * phase is sequencing metadata only (`shared/constants/learnNav.ts`) — the page
+ * phase is sequencing metadata only — the page
  * never re-derives a gate. Do not reintroduce a route wall.
  */
 import { PageHeader, PageShell, PageStack } from "shared/components";

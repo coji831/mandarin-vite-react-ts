@@ -2,7 +2,7 @@
  * withAppLayout — Storybook decorator for full AppLayout context
  *
  * Renders the story inside the production AppLayout (Story 22.4 composition:
- * AppTopBar + auth-free SideNav with the phase-gated Learn group + Outlet +
+ * AppTopBar + auth-free five tabs + Outlet +
  * HubModal). Uses MemoryRouter at "/library/radicals" as default path so nav
  * active states render correctly. AppLayout consumes `usePhaseGate()` — the
  * global preview provides a default phase-4 MSW handler.

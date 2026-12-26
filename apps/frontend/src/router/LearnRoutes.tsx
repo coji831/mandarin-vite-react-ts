@@ -13,7 +13,7 @@
  *
  * Story 25-3 / A25 (BM-1 §3, L6): EVERY one of these routes renders for EVERY
  * visitor — a guest gets "Learn — all content … browse/demo (no lock)". Phase
- * is sequencing metadata only (`shared/constants/learnNav.ts`) and no route may
+ * is sequencing metadata only and no route may
  * turn it into a prerequisite again.
  *
  * Rework (epic-25) route splits — two archetypes each, deliberately:

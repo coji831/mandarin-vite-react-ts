@@ -3,7 +3,7 @@
  *
  * Rework-proposal §10: an unknown path used to render AppLayout chrome around
  * an empty <Outlet> — a blank frame that reads as a loading failure. The route
- * sits INSIDE AppLayout so the chrome (rail + top bar) stays and the visitor is
+ * sits INSIDE AppLayout so the chrome (tabs + top bar, no tab current) stays and the visitor is
  * never trapped; this page supplies the missing content.
  *
  * Contract (§10): the message is the page's <h1>; the single way back is the
@@ -13,13 +13,12 @@
  * Anatomy (page-anatomy law): PageShell(not-found measure) → PageStack →
  * PageHeader (h1 + description + the one CTA).
  */
-import { useNavigate } from "react-router-dom";
-import { Button, PageHeader, PageShell, PageStack } from "shared/components";
+import { Button } from "@coji831/spine-react";
+import { Link } from "react-router-dom";
+import { PageHeader, PageShell, PageStack } from "shared/components";
 import { root } from "shared/constants";
 
 export function NotFoundPage() {
-  const navigate = useNavigate();
-
   return (
     <PageShell archetype="not-found">
       <PageStack size="default">
@@ -27,8 +26,8 @@ export function NotFoundPage() {
           title="Page not found"
           description="That address does not match a page in PinyinPal. It may have moved, or the link may be out of date."
         >
-          <Button variant="primary" onClick={() => navigate(root)}>
-            Back to dashboard
+          <Button asChild variant="primary">
+            <Link to={root}>Go to Today</Link>
           </Button>
         </PageHeader>
       </PageStack>

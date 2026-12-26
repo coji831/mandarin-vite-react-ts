@@ -1,12 +1,13 @@
 /* SideNav.css - Left sidebar navigation (BEM: .side-nav)
  *
- * Story 25-3 / A25: there is no locked/dimmed nav state. Every row navigates
- * for every visitor (BM-1 §3 "Learn … no lock"; L6 "signals, not walls"), so
- * the former `.side-nav__child--locked` affordance is gone and the active pill
- * is driven by `aria-current` alone. Do not reintroduce a lock style here.
+ * Shown above 767px only; BottomNav.css shows the phone bar in the same query.
+ * There is no locked or dimmed nav state.
  */
 
 .side-nav {
+  /* Declared here, not with a `flex` utility, which would outrank the phone query below. */
+  display: flex;
+  flex-direction: column;
   width: 220px;
   height: 100%;
   /* Padding lives here, not in a `p-md` utility: at 72px the rail has to narrow it, and
@@ -83,8 +84,8 @@
 }
 
 .side-nav__collapse-toggle {
-  min-width: var(--size-touch);
-  min-height: var(--size-touch);
+  min-width: var(--sp-control-height);
+  min-height: var(--sp-control-height);
   gap: var(--space-xs);
   padding: var(--space-xs) var(--space-sm);
   cursor: pointer;
@@ -107,117 +108,40 @@
   display: none;
 }
 
-/* Collapse is desktop-only — hide the footer on the forced mobile icon rail */
-@media (max-width: 768px) {
-  .side-nav__footer {
-    display: none;
-  }
-}
-
 /* Navigation links */
 .side-nav__links {
   gap: var(--space-xs);
 }
 
-.side-nav__link,
-.side-nav__group-header,
-.side-nav__child {
-  text-decoration: none;
+.side-nav__link {
   display: flex;
   align-items: center;
   justify-content: flex-start;
+  min-height: var(--sp-control-height);
+  border: 1px solid transparent;
+  text-decoration: none;
 }
 
-.side-nav__link:hover,
-.side-nav__group-header:hover,
-.side-nav__child:hover {
+.side-nav__link:hover {
   background: var(--surface-light-8);
   color: var(--ink-2);
 }
 
-/* Keyboard focus — app-wide pattern (3 declarations, tokens only; mirrors
-   Card.css / Button.css). Story 25-3: SideNav declared no focus rule and five
-   Learn rows became newly focusable once the phase walls came down, so every
-   interactive row in the rail gets the same ring. */
-.side-nav__link:focus-visible,
-.side-nav__group-header:focus-visible,
-.side-nav__child:focus-visible {
+.side-nav__link:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
-/* Active state — single deterministic source for the pill. Driven by
-   `aria-current="page"` (specificity 3 beats any bare utility and the shared
-   :hover rule above, so an active pill stays active under the cursor). Same
-   tokens as ACTIVE_LINK_CLASS (fw-600 bg-primary-bg border-primary-border
-   text-primary-light); the JSX keeps ACTIVE_LINK_CLASS for parity + tests.
-   NavLink auto-sets `aria-current="page"` on ANY matching URL — and since A25
-   every Learn child is navigable, so a deep-linked phase-ahead child keeps its
-   pill like any other. */
-.side-nav .side-nav__link[aria-current="page"],
-.side-nav .side-nav__group-header[aria-current="page"],
-.side-nav .side-nav__child[aria-current="page"] {
+/* Current tab, driven by `aria-current` alone: border, background and weight,
+   never colour alone. */
+.side-nav .side-nav__link[aria-current="page"] {
   background: var(--accent-tint);
   border-color: var(--edge-control);
   color: var(--accent-ink);
   font-weight: var(--fw-600);
 }
 
-/* Learn group header — row container (parent: font-sm fw-600 text-secondary
-   via utility classes; the font-weight/color live on the JSX classes so the
-   shared token utilities win over this structural rule). The header's
-   transparent background now comes from the `bg-transparent` utility in JSX
-   so the `bg-primary-bg` active pill wins by stylesheet order.
-   Story 22.5: the expanded header is split — the LABEL is a default-landing
-   link (flex-1, navigates to the group's default child) and the CHEVRON is
-   the accordion toggle button. */
-.side-nav__group-header {
-  font-family: inherit;
-  width: 100%;
-  cursor: pointer;
-}
-
-/* Default-landing label link (Story 22.5) — inherits the header's
-   text/weight so the active pill reads correctly; flex-1 fills the row so
-   the whole label area is clickable. */
-.side-nav__group-label {
-  text-decoration: none;
-  color: inherit;
-  min-width: 0;
-}
-
-/* Chevron accordion toggle (Story 22.5) — the only interactive part of the
-   header that expands/collapses the group; `aria-expanded` lives here. */
-/* Desktop this is a 32x32 control (16px glyph + 8px padding). At <=768 it is hidden
-   outright — see the media query below — because its children are hidden there too, so
-   the toggle had no visible effect while still being a focusable disclosure that
-   announced a region absent from the tree. It was briefly reported as a WCAG 2.5.8
-   target-size defect at that width; the measurement said the spacing exception covered
-   it, but the control should not have existed at all, and hiding it is the smaller fix. */
-.side-nav__group-chevron-btn {
-  font-family: inherit;
-  background: transparent;
-  border: none;
-  margin-left: auto;
-  padding: var(--space-xs);
-  cursor: pointer;
-  color: var(--ink-quiet);
-  border-radius: var(--radius-sm);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.side-nav__group-chevron-btn:hover {
-  color: var(--ink-1);
-}
-
-.side-nav__group-chevron-btn .side-nav__group-chevron {
-  margin-left: 0; /* the chevron span's auto margin belonged to the old single-button header row */
-}
-
-.side-nav__icon,
-.side-nav__child-icon {
+.side-nav__icon {
   width: var(--side-nav-icon-w);
 }
 
@@ -225,63 +149,29 @@
   text-overflow: ellipsis;
 }
 
-/* Learn group children — indented under the group header (hierarchy fixes):
-   children step down to font-xs + text-tertiary (utility classes) and are
-   subordinated by a label-alignment indent — the child icon sits directly
-   under the parent's label (12 + 24 + 12 = 48px). Indentation is the sole
-   structural cue; the 2px left rail was removed so children share the same
-   base shape (radius-sm, transition, flex row) as parents/links. */
-.side-nav__group-children {
-  gap: var(--space-xs);
-  margin-top: var(--space-xs);
-}
-
-/* Scoped (`.side-nav .side-nav__child`) so this padding-left beats the `p-sm`
-   utility in globals.css by specificity — (0,2,0) vs `.p-sm`'s (0,1,0) — and
-   wins regardless of load order; the label-alignment indent must win or
-   children collapse back to 12px. */
-.side-nav .side-nav__child {
-  padding-left: calc(
-    var(--space-sm) + var(--side-nav-icon-w) + var(--space-sm)
-  ); /* 48px label-alignment indent */
-}
-
-.side-nav__group-chevron {
-  margin-left: auto;
-  transition: transform var(--transition-fast);
-}
-
-.side-nav__group-chevron--open {
-  transform: rotate(180deg);
-}
-
 /* ===========================
-   Collapsed rail (desktop, via `collapsed` prop)
+   Collapsed rail (via `collapsed` prop)
    =========================== */
 
-/* spine pads for a 72px rail (`--sp-size-rail-collapsed`); at 60px the aside measured
-   scrollWidth 67 and grew a stray horizontal scrollbar. 72px is the library's contract,
-   so the consumer adopts it rather than re-padding every child to save 12px.
-
-   Padding narrows to 12px here so the rail's own content box fits: 72 - 2 border - 24
-   padding = 46px, which clears the 44px figure the a11y pass measured against (the repo's
-   AA floor is `--size-touch` at 28px, so 44 is the stricter HIG/2.5.5 number — free to
-   meet here, and it removes the last 3px of hidden overflow). */
+/* spine pads for a 72px rail (`--sp-size-rail-collapsed`); padding narrows so the
+   rail's own content box keeps a full-size target. */
 .side-nav--collapsed {
   width: 72px;
   padding: var(--space-sm);
   align-items: center;
 }
 
-.side-nav--collapsed .side-nav__link,
-.side-nav--collapsed .side-nav__group-header,
-.side-nav--collapsed .side-nav__collapse-toggle {
-  min-width: 44px;
-  min-height: 44px;
+.side-nav--collapsed .side-nav__link {
+  min-width: var(--sp-control-height);
   justify-content: center;
 }
 
-.side-nav--collapsed .side-nav__title {
+.side-nav--collapsed .side-nav__collapse-toggle {
+  justify-content: center;
+}
+
+.side-nav--collapsed .side-nav__title,
+.side-nav--collapsed .side-nav__label {
   display: none;
 }
 
@@ -289,70 +179,24 @@
   justify-content: center;
 }
 
-.side-nav--collapsed .side-nav__link,
-.side-nav--collapsed .side-nav__group-header {
-  justify-content: center;
-}
-
-.side-nav--collapsed .side-nav__icon,
-.side-nav--collapsed .side-nav__child-icon {
+.side-nav--collapsed .side-nav__icon {
   width: auto;
   font-size: var(--font-lg);
 }
 
-.side-nav--collapsed .side-nav__label,
-.side-nav--collapsed .side-nav__group-children,
-.side-nav--collapsed .side-nav__group-chevron {
-  display: none;
+@media (forced-colors: active) {
+  .side-nav .side-nav__link {
+    border: 2px solid Canvas;
+  }
+
+  .side-nav .side-nav__link[aria-current="page"] {
+    border-color: Highlight;
+  }
 }
 
-/* ===========================
-   Narrow viewport fallback (≤768px) — icon rail
-   (kept for the current no-mobile-layout state; the collapsed rail is
-   auth-free since Story 22.4, so nothing overflows or overlaps)
-   =========================== */
-
-@media (max-width: 768px) {
+/* Phones use the bottom bar. */
+@media not all and (min-width: 768px) {
   .side-nav {
-    width: 72px;
-    padding: var(--space-sm);
-    align-items: center;
-  }
-
-  .side-nav .side-nav__link,
-  .side-nav .side-nav__group-header {
-    min-width: 44px;
-    min-height: 44px;
-  }
-
-  .side-nav .side-nav__title {
-    display: none;
-  }
-
-  .side-nav .side-nav__brand {
-    justify-content: center;
-  }
-
-  .side-nav .side-nav__link,
-  .side-nav .side-nav__group-header {
-    justify-content: center;
-  }
-
-  .side-nav .side-nav__icon,
-  .side-nav .side-nav__child-icon {
-    width: auto;
-    font-size: var(--font-lg);
-  }
-
-  /* The chevron BUTTON goes with its glyph. With the children hidden at this width the
-     toggle has no visible effect, and its aria-expanded/aria-controls describe a region
-     that is not in the tree — it was a blank 16x16 focus stop announcing a disclosure
-     over nothing. Hiding it is the fix; enlarging it (the 2.5.8 reading) would have grown
-     the nav's min-content to make a dead control easier to hit. */
-  .side-nav .side-nav__label,
-  .side-nav .side-nav__group-children,
-  .side-nav .side-nav__group-chevron,
-  .side-nav .side-nav__group-chevron-btn {
     display: none;
   }
 }

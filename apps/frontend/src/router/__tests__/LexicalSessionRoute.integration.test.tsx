@@ -72,6 +72,6 @@ describe("lexical hub as a peek", () => {
     // Chrome does NOT flip: Browse keeps its standard top bar and the origin
     // list is still mounted behind the sheet (nothing was dismantled).
     expect(container.querySelector(".app-top-bar--recessed")).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Chengyu/ })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Today" })).toBeInTheDocument();
   });
 });
