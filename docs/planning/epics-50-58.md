@@ -1,13 +1,13 @@
 ---
 purpose: Roadmap for epics 50–58, the UI redesign around two open feature sets, with its build and audit process
 status: ratified
-last-verified: 2026-12-26
+last-verified: 2026-12-27
 type: planning
 ---
 
 # Epics 50–58 — UI redesign
 
-**Last Updated:** December 26, 2026
+**Last Updated:** December 27, 2026
 
 Continues the [epic plan 25–49](epics-25-49.md).
 
@@ -75,3 +75,12 @@ spine decides the look. All 104 screens have one owner.
   BM-3 and the one-way bridge in BM-4, and changes only by a BM decision.
 - **Phone width, contrast and keyboard use** are met in each epic; 58 takes only what is left.
 - **51 may split** in two when planned.
+
+## Carried from epic 50
+
+Each moves into the receiving epic's own file when that file is written.
+
+- **54:** remove the lexical hub sheet; its `animation` declaration (`HubSheet.css:15`) is invalid today.
+- **55:** the "Back to quizzes" button in four quiz empty states does nothing.
+- **56:** the Speak error state has no `h1`; decide whether the `/speak` desktop rail stays icon-only.
+- **57:** add the Feedback menu entry; remove the unused `TopNav`.
