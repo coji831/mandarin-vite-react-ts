@@ -127,7 +127,7 @@ export function ClozeQuestionView({
           description="This phase has no cloze items available right now."
           action={
             <Button variant="secondary" onClick={onExit ?? NOOP}>
-              Back to Practices
+              Back to quizzes
             </Button>
           }
         />

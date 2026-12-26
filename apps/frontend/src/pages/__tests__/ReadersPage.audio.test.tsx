@@ -155,10 +155,10 @@ async function renderReadingPage(isAuthenticated: boolean) {
   // rendered at its address with the param matched.
   renderWithProviders(
     <Routes>
-      <Route path="/learn/readers/:passageId" element={<ReadersPage />} />
+      <Route path="/read/:passageId" element={<ReadersPage />} />
     </Routes>,
     {
-      route: `/learn/readers/${PASSAGE_ID}`,
+      route: `/read/${PASSAGE_ID}`,
       auth: isAuthenticated ? { isAuthenticated: true } : { isAuthenticated: false, user: null },
     },
   );
@@ -329,10 +329,10 @@ async function renderReadingPageAsReturned(isAuthenticated: boolean) {
   server.use(passagesHandler(), passageDetailHandler());
   const result = renderWithProviders(
     <Routes>
-      <Route path="/learn/readers/:passageId" element={<ReadersPage />} />
+      <Route path="/read/:passageId" element={<ReadersPage />} />
     </Routes>,
     {
-      route: `/learn/readers/${PASSAGE_ID}`,
+      route: `/read/${PASSAGE_ID}`,
       auth: isAuthenticated ? { isAuthenticated: true } : { isAuthenticated: false, user: null },
     },
   );

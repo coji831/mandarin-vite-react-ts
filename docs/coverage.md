@@ -12,7 +12,7 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 | Area | Documented | Partial | Undocumented | Active | Total |
 | --- | --- | --- | --- | --- | --- |
 | A1 Frontend Features | 6 | 5 | 18 | 29 | 29 |
-| A2 Frontend Pages | 30 | 0 | 0 | 30 | 32 |
+| A2 Frontend Pages | 29 | 0 | 0 | 29 | 29 |
 | A3 Frontend Shared | 1 | 1 | 11 | 13 | 13 |
 | A4 Backend Modules | 23 | 11 | 0 | 34 | 34 |
 | A5 Backend Shared / Infra | 8 | 0 | 0 | 8 | 8 |
@@ -61,41 +61,38 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 
 <a id="a2"></a>
 
-## A2 — Frontend Pages (32)  ·  score 30/30 documented · 0 partial · 0 undocumented
+## A2 — Frontend Pages (29)  ·  score 29/29 documented · 0 partial · 0 undocumented
 
 | Unit | Code | Doc | Status | Debt | Gate |
 | --- | --- | --- | --- | --- | --- |
 | / | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
-| /learn | — | docs/guides/design/page-archetypes.md | doc-only (route without page container (redirect/planned)) | — | page-inventory |
-| /practices | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
 | /library | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
-| /learn/readers | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
-| /learn/radicals | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
-| /learn/grammar | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
-| /learn/chengyu | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
-| /practices/review | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
-| /practices/quiz | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
+| /read | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
+| /library/radicals | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
+| /library/grammar | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
+| /library/idioms | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
+| /session | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
+| /test/quiz | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
 | /progress | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
 | /auth/login | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
 | /auth/register | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
 | /settings | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
 | /profile | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
-| /learn/foundations | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
-| /learn/foundations/reference | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
-| /learn/goal-router | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
-| /learn/bridge/transition | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
-| /learn/tone-gate | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
-| /learn/assistant | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
-| /learn/exam-prep | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
-| /learn/exam-prep/mock | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
-| /learn/exam-prep/results | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
+| /library/foundations | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
+| /library/foundations/reference | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
+| /start | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
+| /hsk/bridge | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
+| /start/tone | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
+| /assistant | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
+| /hsk | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
+| /test/mock | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
+| /test/results | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
 | /admin/telemetry | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
-| /learn/made-for-you | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
-| /learn/speaking | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
-| /learn/speaking-prompt | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
-| /learn/writing-practice | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
-| /learn/phonetic-clusters | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
-| /learn/basic | — | — | doc-only (route without page container (redirect/planned)) | — | page-inventory |
+| /read/made-for-you | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
+| /speak | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
+| /speak/prompt | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
+| /write | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
+| /library/sounds | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
 | * | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
 
 <a id="a3"></a>
@@ -345,8 +342,6 @@ Priority: (1) shipped + `undocumented` → (2) `partial` with declared gaps → 
 | 66 | conventions/security | A10 | docs/guides/conventions/security.md | — | — |
 | 67 | conventions/state-management | A10 | docs/guides/conventions/state-management.md | — | — |
 | 68 | dev-flow-visualization.html | A10 | docs/guides/dev-flow-visualization.html | — | — |
-| 69 | /learn | A2 | docs/guides/design/page-archetypes.md | — | — |
-| 70 | /learn/basic | A2 | — | — | — |
 
 ## Flags
 

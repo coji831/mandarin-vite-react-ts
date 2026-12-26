@@ -7,7 +7,7 @@
  * isGuest: true}` — imported from `@mandarin/shared-constants` (the single
  * source of truth).
  *
- * Story 25-3 / A25 inverted this file: a guest at `/learn/grammar` sees the page
+ * Story 25-3 / A25 inverted this file: a guest at `/library/grammar` sees the page
  * and an unimpeded sidebar. The gate handler is kept ON PURPOSE — the shell no
  * longer reads it for navigation, so if a phase wall (route or nav) ever comes
  * back it will read this Phase-1 gate, lock Phase-2+ items, and fail here.
@@ -47,7 +47,7 @@ function renderGuestShell() {
         <Route path="*" element={<div>page content</div>} />
       </Route>
     </Routes>,
-    { route: "/learn/grammar", auth: { isAuthenticated: false, user: null } },
+    { route: "/library/grammar", auth: { isAuthenticated: false, user: null } },
   );
 }
 
@@ -62,7 +62,7 @@ function expectEveryLearnItemEnabled() {
 }
 
 describe("AppLayout — guest shell (A25: no phase wall)", () => {
-  it("renders the guest page and an unimpeded Learn group at /learn/grammar", async () => {
+  it("renders the guest page and an unimpeded Learn group at /library/grammar", async () => {
     // Serve the ACTUAL calibrated guest gate from the shared source of truth.
     server.use(http.get(PHASE_GATE_URL, () => HttpResponse.json(createGuestPhaseGate())));
 

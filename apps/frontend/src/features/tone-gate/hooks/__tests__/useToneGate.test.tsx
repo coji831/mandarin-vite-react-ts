@@ -72,7 +72,7 @@ function makeTake(): PitchTake {
 }
 
 function wrapper({ children }: { children: ReactNode }) {
-  return <MemoryRouter initialEntries={["/learn/tone-gate"]}>{children}</MemoryRouter>;
+  return <MemoryRouter initialEntries={["/start/tone"]}>{children}</MemoryRouter>;
 }
 
 async function readyHook() {

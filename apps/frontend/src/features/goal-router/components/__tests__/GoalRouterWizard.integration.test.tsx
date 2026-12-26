@@ -117,7 +117,7 @@ function renderWizard({ authenticated = false }: { authenticated?: boolean } = {
   lastLocation = null;
   return render(
     <AuthContext.Provider value={authenticated ? USER_AUTH : GUEST_AUTH}>
-      <MemoryRouter initialEntries={["/learn/goal-router"]}>
+      <MemoryRouter initialEntries={["/start"]}>
         <LocationProbe />
         <GoalRouterWizard />
       </MemoryRouter>
@@ -713,7 +713,7 @@ describe("GoalRouterWizard — guest semantics and sign-in handoff", () => {
     expect(signIn).toHaveAttribute("href", "/auth/login");
     await user.click(signIn);
     await waitFor(() => expect(lastLocation?.pathname).toBe("/auth/login"));
-    expect(lastLocation?.state).toEqual({ from: "/learn/goal-router" });
+    expect(lastLocation?.state).toEqual({ from: "/start" });
   });
 
   it("guest upsell CTA navigates to register with the goal-router return path", async () => {
@@ -729,7 +729,7 @@ describe("GoalRouterWizard — guest semantics and sign-in handoff", () => {
     await user.click(screen.getByRole("button", { name: GUEST_UPSELL_CTA }));
 
     await waitFor(() => expect(lastLocation?.pathname).toBe("/auth/register"));
-    expect(lastLocation?.state).toEqual({ from: "/learn/goal-router" });
+    expect(lastLocation?.state).toEqual({ from: "/start" });
   });
 
   it("keeps the guest choice across a session boundary and shows it saved on return", async () => {
@@ -971,36 +971,36 @@ describe("GoalRouterWizard — no router guard", () => {
       await screen.findByRole("heading", { level: 1, name: "Your main goal" }),
     ).toBeInTheDocument();
     await waitFor(() => expect(statusRead).toBe(true));
-    expect(lastLocation?.pathname).toBe("/learn/goal-router");
+    expect(lastLocation?.pathname).toBe("/start");
     expect(screen.queryByRole("link", { name: /tone gate/i })).not.toBeInTheDocument();
   });
 });
 
 describe("GoalRouterWizard — tone-gate link (Story 31-9)", () => {
-  it("links a guest to /learn/tone-gate when the server reports the gate unpassed", async () => {
+  it("links a guest to /start/tone when the server reports the gate unpassed", async () => {
     const user = userEvent.setup();
     server.use(http.get(TONE_GATE_STATUS_URL, () => HttpResponse.json({ passed: false })));
 
     renderWizard();
 
     const link = await screen.findByRole("link", { name: "Take the tone gate" });
-    expect(link).toHaveAttribute("href", "/learn/tone-gate");
+    expect(link).toHaveAttribute("href", "/start/tone");
     expect(screen.getByRole("heading", { level: 1, name: "Your main goal" })).toBeInTheDocument();
-    expect(lastLocation?.pathname).toBe("/learn/goal-router");
+    expect(lastLocation?.pathname).toBe("/start");
 
     await user.click(link);
-    expect(lastLocation?.pathname).toBe("/learn/tone-gate");
+    expect(lastLocation?.pathname).toBe("/start/tone");
   });
 
-  it("links a registered learner to /learn/tone-gate when the server reports the gate unpassed", async () => {
+  it("links a registered learner to /start/tone when the server reports the gate unpassed", async () => {
     server.use(http.get(TONE_GATE_STATUS_URL, () => HttpResponse.json({ passed: false })));
 
     renderWizard({ authenticated: true });
 
     const link = await screen.findByRole("link", { name: "Take the tone gate" });
-    expect(link).toHaveAttribute("href", "/learn/tone-gate");
+    expect(link).toHaveAttribute("href", "/start/tone");
     expect(screen.getByRole("heading", { level: 1, name: "Your main goal" })).toBeInTheDocument();
-    expect(lastLocation?.pathname).toBe("/learn/goal-router");
+    expect(lastLocation?.pathname).toBe("/start");
   });
 
   it("shows no tone-gate link for a registered learner when the server reports the gate passed", async () => {

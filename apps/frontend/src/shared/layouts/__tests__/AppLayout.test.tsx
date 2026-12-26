@@ -98,7 +98,7 @@ describe("AppLayout composition (Story 22.4)", () => {
   });
 
   it("renders the Learn group in the sidebar with every child present", () => {
-    renderAppLayout("/learn/grammar");
+    renderAppLayout("/library/grammar");
     for (const item of LEARN_NAV_ITEMS) {
       expect(screen.getByRole("link", { name: item.label })).toBeInTheDocument();
     }
@@ -143,7 +143,7 @@ describe("AppLayout composition (Story 22.4)", () => {
 
   it("leaves every Learn item enabled for a guest — no lock, no title prompt (A25)", () => {
     mockGuest();
-    renderAppLayout("/learn/chengyu");
+    renderAppLayout("/library/idioms");
 
     for (const item of LEARN_NAV_ITEMS) {
       const link = screen.getByRole("link", { name: item.label });
@@ -160,8 +160,8 @@ describe("AppLayout composition (Story 22.4)", () => {
 describe("AppLayout mode-aware chrome (dual-mode chrome law)", () => {
   it("renders a Focus route with a forced-collapsed rail and a recessed top bar", () => {
     // A session is a Focus surface. Since §4/§7 the practice sessions live on a
-    // query, and the Blueprint (`/learn/foundations`, wizard) is Focus outright.
-    const { container } = renderAppLayout("/learn/foundations");
+    // query, and the Blueprint (`/library/foundations`, wizard) is Focus outright.
+    const { container } = renderAppLayout("/library/foundations");
     // The rail is mounted (non-auth) but forced to the icon rail — Learn
     // children are unmounted and the manual collapse toggle is hidden (Focus
     // chrome is fixed, not user-toggled).
@@ -175,7 +175,7 @@ describe("AppLayout mode-aware chrome (dual-mode chrome law)", () => {
   it("keeps the review picker in Browse until a session starts", () => {
     // §4: choosing a deck is not a change of intent — the rail stays expanded
     // and the top bar stays standard with no session params in the URL.
-    const { container } = renderAppLayout("/practices/review");
+    const { container } = renderAppLayout("/session");
     expect(screen.getByRole("button", { name: "Collapse sidebar" })).toBeInTheDocument();
     expect(container.querySelector(".app-top-bar--recessed")).not.toBeInTheDocument();
   });

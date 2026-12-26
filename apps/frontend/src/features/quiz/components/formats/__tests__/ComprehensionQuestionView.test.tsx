@@ -228,7 +228,7 @@ describe("ComprehensionQuestionView — empty state", () => {
     renderView();
 
     expect(screen.getByText("No comprehension questions yet")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Back to Practices" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Back to quizzes" })).toBeInTheDocument();
   });
 });
 

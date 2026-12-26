@@ -1,7 +1,7 @@
 /**
  * LearnLayout component
  *
- * Layout for the Learn section (/learn/* routes).
+ * Layout for the content and study surfaces (`router/LearnRoutes.tsx`).
  *
  * Story 22.4: the phase-gated pill tab bar (TopNav) was removed — the Learn
  * tabs (Foundations/Radicals/Grammar/Phonetic/Readers/Chengyu) now live in

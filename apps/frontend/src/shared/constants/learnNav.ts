@@ -26,12 +26,12 @@
  * URL (see SideNav — `to = withSearchParams(path, defaultParams)`).
  */
 import {
-  learn_foundations,
-  learn_radicals,
-  learn_grammar,
-  learn_phonetic_clusters,
-  learn_readers,
-  learn_chengyu,
+  library_foundations,
+  library_radicals,
+  library_grammar,
+  library_sounds,
+  read_page,
+  library_idioms,
 } from "./paths";
 import type { SearchParamInput } from "./searchParams";
 import type { IconName } from "shared/components";
@@ -66,18 +66,18 @@ export const LEARN_NAV_ITEMS: LearnNavItem[] = [
     id: "foundations",
     label: "Foundations",
     icon: "letters",
-    path: learn_foundations,
+    path: library_foundations,
     phase: 1,
   },
-  { id: "radicals", label: "Radicals", icon: "radicals", path: learn_radicals, phase: 2 },
-  { id: "grammar", label: "Grammar", icon: "grammar", path: learn_grammar, phase: 2 },
+  { id: "radicals", label: "Radicals", icon: "radicals", path: library_radicals, phase: 2 },
+  { id: "grammar", label: "Grammar", icon: "grammar", path: library_grammar, phase: 2 },
   {
     id: "phonetic",
     label: "Phonetic",
     icon: "audio",
-    path: learn_phonetic_clusters,
+    path: library_sounds,
     phase: 3,
   },
-  { id: "readers", label: "Readers", icon: "book", path: learn_readers, phase: 3 },
-  { id: "chengyu", label: "Chengyu", icon: "chengyu", path: learn_chengyu, phase: 4 },
+  { id: "readers", label: "Readers", icon: "book", path: read_page, phase: 3 },
+  { id: "chengyu", label: "Chengyu", icon: "chengyu", path: library_idioms, phase: 4 },
 ];

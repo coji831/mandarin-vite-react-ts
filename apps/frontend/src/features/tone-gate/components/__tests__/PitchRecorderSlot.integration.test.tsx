@@ -114,7 +114,7 @@ function installAudioMocks() {
 function renderToneGatePage() {
   return render(
     <AuthContext.Provider value={GUEST_AUTH}>
-      <MemoryRouter initialEntries={["/learn/tone-gate"]}>
+      <MemoryRouter initialEntries={["/start/tone"]}>
         <ToneGatePage />
       </MemoryRouter>
     </AuthContext.Provider>,

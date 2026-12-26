@@ -15,10 +15,10 @@ The Foundations feature provides the Phase 1 character foundations learning path
 
 ## Two surfaces, one subject
 
-| Surface           | Route                          | Archetype / mode   | What it is                                                                     |
-| ----------------- | ------------------------------ | ------------------ | ------------------------------------------------------------------------------ |
-| The **Blueprint** | `/learn/foundations`           | `wizard` / Focus   | Week 1 as ONE sequential task: 7 steps, one per screen, one primary `Continue` |
-| The **Reference** | `/learn/foundations/reference` | `reports` / Browse | The dense 409-cell index (`?tab=`): every initial, final, tone pair and stroke |
+| Surface           | Route                            | Archetype / mode   | What it is                                                                     |
+| ----------------- | -------------------------------- | ------------------ | ------------------------------------------------------------------------------ |
+| The **Blueprint** | `/library/foundations`           | `wizard` / Focus   | Week 1 as ONE sequential task: 7 steps, one per screen, one primary `Continue` |
+| The **Reference** | `/library/foundations/reference` | `reports` / Browse | The dense 409-cell index (`?tab=`): every initial, final, tone pair and stroke |
 
 The two link to each other: the Blueprint's wayfinding block offers `Reference` on every
 step, and the reference's header offers `Blueprint` back. Neither is a dead end.
@@ -48,11 +48,11 @@ guest included. Ordering is a suggestion offered by the primary CTA.
 
 ### Known follow-up (not implemented here — touches shared chrome)
 
-`/learn/foundations` and `/learn/foundations/reference` are reachable from each other and from
+`/library/foundations` and `/library/foundations/reference` are reachable from each other and from
 `Continue`, but the Learn rail has no `Reference` child: `learnNav.LEARN_NAV_ITEMS` lists six
 destinations and `SideNav` renders them flat, so a "reference" entry needs (a) an `exact` flag on
 `LearnNavItem` — without it the `Foundations` child would also read as current on
-`/learn/foundations/reference` — and (b) updates to the `name: /Foundations/` queries in
+`/library/foundations/reference` — and (b) updates to the `name: /Foundations/` queries in
 `SideNav.test.tsx`. That is a nav-model change, deliberately left out of this pass.
 
 ## Reference tab structure

@@ -6,7 +6,7 @@
 import { Alert, Badge, Box, Empty, Skeleton, TextLink, Tooltip } from "@coji831/spine-react";
 import { Link } from "react-router-dom";
 import { Button } from "shared/components";
-import { learn_goal_router } from "shared/constants";
+import { start_page } from "shared/constants";
 import {
   CARRIED_AUDIO_LABEL,
   CARRIED_RECOGNITION_LABEL,
@@ -113,7 +113,7 @@ export function CapStep({ dailyBridgeCap, confirmStatus, onConfirm }: CapStepPro
             {REFUSED_REASON}
           </Alert>
           <TextLink asChild>
-            <Link to={learn_goal_router}>{REFUSED_GOAL_ROUTER_LABEL}</Link>
+            <Link to={start_page}>{REFUSED_GOAL_ROUTER_LABEL}</Link>
           </TextLink>
         </>
       ) : (

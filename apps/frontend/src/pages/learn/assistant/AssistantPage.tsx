@@ -1,6 +1,6 @@
 /**
  * @file pages/learn/assistant/AssistantPage.tsx
- * @description Route container for `/learn/assistant` (Epic 43 Story 43-08; `detail` archetype, Focus).
+ * @description Route container for `/assistant` (Epic 43 Story 43-08; `detail` archetype, Focus).
  * Composes the page-anatomy chain PageShell -> PageHeader -> PageStack and delegates the chat to the
  * assistant feature. Guests may chat (the server caps guest turns); the guest turn counter is a spine
  * Chip in the header, and it counts turns sent in this session.

@@ -110,7 +110,7 @@ export const LoggedInDashboard: Story = {
 };
 
 export const LoggedInLearnActive: Story = {
-  decorators: [withAppLayoutPath("/learn/grammar")],
+  decorators: [withAppLayoutPath("/library/grammar")],
   render: () => <PageContent />,
   parameters: {
     msw: { handlers: [mswHandlers.progression.phaseGate(2)] },

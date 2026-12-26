@@ -3,12 +3,12 @@
  * @description Page container for Graded Readers — TWO routes, two archetypes
  * (rework-proposal §2):
  *
- *   /learn/readers              → the library   (`list` / Browse)
- *   /learn/readers/:passageId   → reading one   (`detail` / Focus, PAPER register)
+ *   /read              → the library   (`list` / Browse)
+ *   /read/:passageId   → reading one   (`detail` / Focus, PAPER register)
  *
  * The reading session used to be a mode inside the library page, which meant it
  * had no address, no Focus chrome and no end. A reading session now has a URL, a
- * collapsed rail and a recessed top bar (pageChrome's `/learn/readers/` entry),
+ * collapsed rail and a recessed top bar (pageChrome's `/read/` entry),
  * and `PageShell surface="paper"` paints the reading register — the ADR-012
  * declaration that until now had no call sites.
  *
@@ -48,7 +48,7 @@ import { ExplainSlot } from "../../../features/explain";
 /** Stable empty items reference for the non-reading (library) mount. */
 const EMPTY_ITEMS: PlayableItem[] = [];
 
-const LIBRARY_PATH = "/learn/readers";
+const LIBRARY_PATH = "/read";
 
 export function ReadersPage() {
   const navigate = useNavigate();

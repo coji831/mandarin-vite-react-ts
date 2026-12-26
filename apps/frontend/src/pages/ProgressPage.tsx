@@ -18,7 +18,7 @@
 import { useNavigate } from "react-router-dom";
 import { Box, Empty, Skeleton } from "@coji831/spine-react";
 import { Button, ErrorScreen, PageHeader, PageShell, PageStack, Icon } from "shared/components";
-import { practices_review } from "shared/constants";
+import { session_page } from "shared/constants";
 import { ProgressSummaryCard, useProgressSummary } from "features/progress";
 
 export { ProgressPage };
@@ -52,7 +52,7 @@ function ProgressPage() {
                 title="Badges appear after your first review"
                 description="Milestone badges are not built yet. Reviewed items and masteries are what they will be counted from."
                 action={
-                  <Button variant="primary" onClick={() => navigate(practices_review)}>
+                  <Button variant="primary" onClick={() => navigate(session_page)}>
                     Start a review
                   </Button>
                 }
@@ -67,7 +67,7 @@ function ProgressPage() {
               title="Nothing to show yet"
               description="Finish a review or a foundation section and your numbers appear here."
               action={
-                <Button variant="primary" onClick={() => navigate(practices_review)}>
+                <Button variant="primary" onClick={() => navigate(session_page)}>
                   Start a review
                 </Button>
               }

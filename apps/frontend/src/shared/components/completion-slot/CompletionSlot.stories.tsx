@@ -38,7 +38,7 @@ export const Default: Story = {
     ),
     secondary: (
       <Button variant="ghost" onClick={fn()}>
-        Back to Practices
+        Back to quizzes
       </Button>
     ),
   },
@@ -50,7 +50,7 @@ export const RegisteredPerfect: Story = {
     label: "Next step",
     primary: (
       <Button variant="primary" onClick={fn()}>
-        Back to Practices
+        Back to quizzes
       </Button>
     ),
   },
@@ -68,7 +68,7 @@ export const Guest: Story = {
     ),
     secondary: (
       <Button variant="ghost" onClick={fn()}>
-        Back to Practices
+        Back to quizzes
       </Button>
     ),
   },
@@ -85,7 +85,7 @@ export const CustomLabel: Story = {
     ),
     secondary: (
       <Button variant="ghost" onClick={fn()}>
-        Back to Practices
+        Back to quizzes
       </Button>
     ),
   },
@@ -107,7 +107,7 @@ export const Edge: Story = {
     secondary: (
       <>
         <Button variant="ghost" onClick={fn()}>
-          Back to Practices
+          Back to quizzes
         </Button>
         <Button variant="ghost" onClick={fn()}>
           Share result

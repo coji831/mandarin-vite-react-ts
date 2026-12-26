@@ -3,20 +3,19 @@
  *
  * Defines the top-level routing structure for the entire application:
  * - Wraps all authenticated routes in AppLayout (global nav)
- * - Routes: / (Dashboard), /dashboard (Dashboard alias), /learn/* (LearnRoutes),
- *           /practices/* (PracticesRoutes), /library (LibraryPage),
- *           /progress (ProgressPage), /auth (login/register)
+ * - Addresses come from `shared/constants/paths.ts`; the content and study
+ *   surfaces are `learnRoutes`, and moved addresses redirect from
+ *   `legacyRedirects.ts`
  * - `*` → NotFoundPage (one catch-all, inside AppLayout — rework-proposal §10)
- *
- * Story 17.7: Added /practices/* and /library routes.
- * VisFix W6b: Added /dashboard as an alias for the dashboard (index stays at /).
  */
 
 import { Route, Routes } from "react-router-dom";
 import {
-  learn_page,
   root,
-  dashboard_route,
+  session_page,
+  test_quiz,
+  library_page,
+  progress_page,
   login_page,
   register_page,
   profile_page,
@@ -24,10 +23,13 @@ import {
   admin_telemetry_kpis,
 } from "shared/constants";
 import { AdminRoute, ProtectedRoute } from "features/auth";
-import { LearnRoutes } from "./LearnRoutes";
+import { learnRoutes } from "./LearnRoutes";
+import { LegacyRedirect } from "./LegacyRedirect";
+import { LEGACY_REDIRECTS } from "./legacyRedirects";
 import { AppLayout } from "../shared/layouts/AppLayout";
 import { DashboardPage } from "../pages/dashboard/DashboardPage";
-import { PracticesRoutes } from "./PracticesRoutes";
+import { ReviewPage } from "../pages/practices/ReviewPage";
+import { QuizPage } from "../pages/practices/QuizPage";
 import LibraryPage from "../pages/LibraryPage";
 import { ProgressPage } from "../pages/ProgressPage";
 import { LoginPage } from "../pages/LoginPage";
@@ -42,11 +44,12 @@ function MainRoutes() {
     <Routes>
       <Route path={root} element={<AppLayout />}>
         <Route index element={<DashboardPage />} />
-        <Route path={dashboard_route} element={<DashboardPage />} />
-        <Route path={learn_page + "/*"} element={<LearnRoutes />} />
-        <Route path="practices/*" element={<PracticesRoutes />} />
-        <Route path="library" element={<LibraryPage />} />
-        <Route path="progress" element={<ProgressPage />} />
+        {learnRoutes}
+        {/* Review is open to a guest (BM-1): the queue is session-local. */}
+        <Route path={session_page} element={<ReviewPage />} />
+        <Route path={test_quiz} element={<QuizPage />} />
+        <Route path={library_page} element={<LibraryPage />} />
+        <Route path={progress_page} element={<ProgressPage />} />
         <Route path={profile_page} element={<ProfilePage />} />
         <Route path={settings_page} element={<SettingsPage />} />
         <Route path={login_page} element={<LoginPage />} />
@@ -62,6 +65,9 @@ function MainRoutes() {
             </ProtectedRoute>
           }
         />
+        {LEGACY_REDIRECTS.map(({ from, to }) => (
+          <Route key={from} path={from} element={<LegacyRedirect to={to} />} />
+        ))}
         {/* One catch-all, INSIDE AppLayout so the chrome stays (rework-proposal
             §10: never render a blank frame). No per-feature 404 fallbacks. */}
         <Route path="*" element={<NotFoundPage />} />

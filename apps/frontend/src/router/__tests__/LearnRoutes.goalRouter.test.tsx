@@ -1,16 +1,16 @@
 /**
  * @file router/__tests__/LearnRoutes.goalRouter.test.tsx
- * @description Route tests for `/learn/goal-router` (Epic 30 Story 30-5):
+ * @description Route tests for `/start` (Epic 30 Story 30-5):
  * the path constant is exposed, the route renders GoalRouterPage for guest and
  * registered visitors with no guard and no redirect (owner decision Q10).
  */
 import { screen } from "@testing-library/react";
-import { Route, Routes } from "react-router-dom";
+import { Routes } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 import type { AuthContextValue } from "features/auth";
-import { learn_goal_router } from "shared/constants";
+import { start_page } from "shared/constants";
 import { renderWithProviders } from "src/test-utils";
-import { LearnRoutes } from "../LearnRoutes";
+import { learnRoutes } from "../LearnRoutes";
 
 vi.mock("../../pages/learn/goal-router/GoalRouterPage", () => ({
   GoalRouterPage: () => <div>GoalRouterPage page</div>,
@@ -21,17 +21,12 @@ vi.mock("../../pages/learn/foundations/FoundationsPage", () => ({
 }));
 
 function renderAtGoalRouter(auth: Partial<AuthContextValue>) {
-  return renderWithProviders(
-    <Routes>
-      <Route path="/learn/*" element={<LearnRoutes />} />
-    </Routes>,
-    { route: "/learn/goal-router", auth },
-  );
+  return renderWithProviders(<Routes>{learnRoutes}</Routes>, { route: "/start", auth });
 }
 
-describe("LearnRoutes — /learn/goal-router", () => {
+describe("learnRoutes — /start", () => {
   it("exposes the approved route constant", () => {
-    expect(learn_goal_router).toBe("/learn/goal-router");
+    expect(start_page).toBe("/start");
   });
 
   it.each([

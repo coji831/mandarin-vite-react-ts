@@ -28,7 +28,7 @@
  *   - Learn child `to` = `withSearchParams(child.path, child.defaultParams)`
  *     — bare canonical today (no item defines defaultParams).
  *   - The Learn group header is split: the LABEL is the default-landing link
- *     (navigates to `/learn/foundations`) while the CHEVRON stays the
+ *     (navigates to `/library/foundations`) while the CHEVRON stays the
  *     accordion toggle (`aria-expanded` stays on the toggle).
  *
  * Highlights the active nav item using React Router's NavLink (isActive),
@@ -39,7 +39,7 @@ import { Link, NavLink, useNavigate } from "react-router-dom";
 import type { LearnNavItem, SearchParamInput } from "shared/constants";
 import {
   buildSearchParams,
-  learn_foundations,
+  library_foundations,
   LEARN_NAV_ITEMS,
   withSearchParams,
 } from "shared/constants";
@@ -97,7 +97,9 @@ function SideNav({
   // the path-only `currentPath` for callers that don't pass it.
   const resolvedLocation = location ?? { pathname: currentPath, search: "" };
 
-  const isGroupActive = (path: string) => resolvedLocation.pathname.startsWith(path);
+  // Group pages share no URL prefix, so the group is active when any child is.
+  const isGroupActive = (children: LearnNavItem[]) =>
+    children.some((child) => resolvedLocation.pathname.startsWith(child.path));
 
   /**
    * Same-path guard (Story 22.5): clicking a sidebar link whose target
@@ -164,7 +166,7 @@ function SideNav({
           // hardcoded path, so the label target stays in sync with nav data.
           const foundationsItem = LEARN_NAV_ITEMS.find((i) => i.id === "foundations");
           const foundationsTo = withSearchParams(
-            foundationsItem?.path ?? learn_foundations,
+            foundationsItem?.path ?? library_foundations,
             foundationsItem?.defaultParams,
           );
 
@@ -178,16 +180,16 @@ function SideNav({
                   to={foundationsTo}
                   onClick={(e) => guardSamePath(e, foundationsTo, foundationsItem?.defaultParams)}
                   aria-label={item.label}
-                  aria-current={isGroupActive(item.path) ? "page" : undefined}
+                  aria-current={isGroupActive(item.children) ? "page" : undefined}
                   title={
-                    isGroupActive(item.path)
+                    isGroupActive(item.children)
                       ? activeChild
                         ? `${item.label} — ${activeChild.label}`
                         : item.label
                       : item.label
                   }
                   className={`side-nav__group-header gap-sm radius-sm text-secondary font-sm fw-600 p-sm transition-all border-1 border-transparent bg-transparent ${
-                    isGroupActive(item.path) ? ACTIVE_LINK_CLASS : ""
+                    isGroupActive(item.children) ? ACTIVE_LINK_CLASS : ""
                   }`}
                 >
                   <span className="side-nav__icon font-md text-center shrink-0" aria-hidden="true">
@@ -200,7 +202,7 @@ function SideNav({
               ) : (
                 <div
                   className={`side-nav__group-header gap-sm radius-sm text-secondary font-sm fw-600 p-sm transition-all border-1 border-transparent bg-transparent ${
-                    isGroupActive(item.path) ? ACTIVE_LINK_CLASS : ""
+                    isGroupActive(item.children) ? ACTIVE_LINK_CLASS : ""
                   }`}
                 >
                   {/* Label = default landing link (Story 22.5): navigates to
@@ -211,7 +213,7 @@ function SideNav({
                   <Link
                     to={foundationsTo}
                     onClick={(e) => guardSamePath(e, foundationsTo, foundationsItem?.defaultParams)}
-                    aria-current={isGroupActive(item.path) ? "page" : undefined}
+                    aria-current={isGroupActive(item.children) ? "page" : undefined}
                     title={item.label}
                     className="side-nav__group-label flex flex-1 items-center gap-sm"
                   >

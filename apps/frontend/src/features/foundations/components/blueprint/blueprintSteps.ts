@@ -11,7 +11,7 @@
  * Radicals are therefore never last, and they never precede pinyin.
  *
  * Every step names the reference view it summarises — the dense 409-cell index
- * survives one ghost link away (`/learn/foundations/reference`).
+ * survives one ghost link away (`/library/foundations/reference`).
  */
 
 export type BlueprintStepId =

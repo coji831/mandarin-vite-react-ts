@@ -64,12 +64,12 @@ export default meta;
 type Story = StoryObj<typeof LearnLayout>;
 
 export const Default: Story = {
-  decorators: [withLearnLayoutPath("/learn/foundations")],
+  decorators: [withLearnLayoutPath("/library/foundations")],
   render: () => <PageContent />,
 };
 
 export const Mobile: Story = {
-  decorators: [withLearnLayoutPath("/learn/radicals")],
+  decorators: [withLearnLayoutPath("/library/radicals")],
   render: () => <PageContent />,
   parameters: {
     viewport: { defaultViewport: "mobile2" },

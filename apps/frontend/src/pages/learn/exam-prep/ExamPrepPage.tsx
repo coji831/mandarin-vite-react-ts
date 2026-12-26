@@ -1,6 +1,6 @@
 /**
  * @file pages/learn/exam-prep/ExamPrepPage.tsx
- * @description Route container for `/learn/exam-prep` (Epic 46 Story 46-7; `list` archetype, Browse). Composes
+ * @description Route container for `/hsk` (Epic 46 Story 46-7; `list` archetype, Browse). Composes
  * PageShell (list measure) -> PageHeader (the one primary "Start mock") -> PageStack -> the part picker. State lives
  * in `useExamPicker`; starting a mock navigates to the timed mock.
  */
@@ -9,11 +9,11 @@ import { useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { ExamPartPicker, useExamPicker } from "features/exam-prep";
 import { PageHeader, PageShell, PageStack } from "shared/components";
-import { learn_exam_prep_mock } from "shared/constants";
+import { test_mock } from "shared/constants";
 
 export function ExamPrepPage() {
   const navigate = useNavigate();
-  const onStarted = useCallback(() => navigate(learn_exam_prep_mock), [navigate]);
+  const onStarted = useCallback(() => navigate(test_mock), [navigate]);
   const picker = useExamPicker(onStarted);
   const busy = picker.status === "loading";
   const defaultPart = picker.lastPart ?? picker.parts[0];

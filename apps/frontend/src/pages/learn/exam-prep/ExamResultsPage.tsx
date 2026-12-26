@@ -1,6 +1,6 @@
 /**
  * @file pages/learn/exam-prep/ExamResultsPage.tsx
- * @description Route container for `/learn/exam-prep/results` (Epic 46 Story 46-7; `reports` archetype, Browse).
+ * @description Route container for `/test/results` (Epic 46 Story 46-7; `reports` archetype, Browse).
  * PageShell (reports measure) -> PageHeader (the one primary "Take another mock") -> PageStack -> the results view.
  * Without a scored mock in the session the page shows an empty state that leads back to the picker.
  */
@@ -8,7 +8,7 @@ import { Button, Empty } from "@coji831/spine-react";
 import { useNavigate } from "react-router-dom";
 import { ExamResultsView, useExamResults, useExamSessionStore } from "features/exam-prep";
 import { PageHeader, PageShell, PageStack } from "shared/components";
-import { learn_exam_prep, login_page } from "shared/constants";
+import { hsk_page, login_page } from "shared/constants";
 
 export function ExamResultsPage() {
   const navigate = useNavigate();
@@ -17,7 +17,7 @@ export function ExamResultsPage() {
 
   const takeAnother = () => {
     reset();
-    navigate(learn_exam_prep);
+    navigate(hsk_page);
   };
 
   return (
@@ -45,7 +45,7 @@ export function ExamResultsPage() {
             title="No results yet"
             description="Finish a mock to see your score here."
             action={
-              <Button variant="secondary" onClick={() => navigate(learn_exam_prep)}>
+              <Button variant="secondary" onClick={() => navigate(hsk_page)}>
                 Choose a part
               </Button>
             }

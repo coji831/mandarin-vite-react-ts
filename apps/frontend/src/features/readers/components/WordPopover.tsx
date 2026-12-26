@@ -17,7 +17,7 @@
  *
  * Entity typing (regression fix, epic-25): a tapped token is not always a WORD. A
  * single hanzi with no word row used to be sent as `entityType: "word"`
- * (`/learn/hub/word/喜` → `GET /words/喜` → 404). It now opens the character hub,
+ * (a word hub page → `GET /words/喜` → 404). It now opens the character hub,
  * which always renders; a token the word API returns detail for still opens the
  * word hub.
  *
@@ -37,7 +37,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Box, Button, Icon, Skeleton, TextLink } from "@coji831/spine-react";
 import { Link } from "react-router-dom";
-import { learn_goal_router, login_page } from "shared/constants";
+import { start_page, login_page } from "shared/constants";
 import { openHub } from "shared/store";
 import { useAudioItemPlayback, useHanzi } from "shared/hooks";
 import { useReadingStore } from "../stores";
@@ -281,7 +281,7 @@ export function WordPopover({ explainSlot }: { explainSlot?: ReactNode } = {}) {
           {needsTrack && (
             <p className="font-xs text-secondary text-center m-0">
               <TextLink asChild>
-                <Link to={learn_goal_router}>Choose your learning goal to save words</Link>
+                <Link to={start_page}>Choose your learning goal to save words</Link>
               </TextLink>
             </p>
           )}

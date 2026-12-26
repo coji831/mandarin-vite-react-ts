@@ -5,7 +5,7 @@
  * correction; BM-1 L2/L6 — sequencing is a suggestion, never a wall).
  *
  * Two facts are persisted, and nothing else:
- *   - `lastStepId` — the cursor, so `/learn/foundations` resumes instead of
+ *   - `lastStepId` — the cursor, so `/library/foundations` resumes instead of
  *     restarting at step 1 on every mount;
  *   - `completedAt` — the one-time onboarding signal, written by the step-7
  *     CTA. It changes COPY and the default CTA; it never gates a step.

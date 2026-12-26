@@ -5,7 +5,7 @@
  * `phonetic-clusters`, `readers`) are OPEN to a guest at Phase 1
  * (Story 25-3 / A25; BM-1 §3 "Learn — all content … no lock", L6).
  *
- * Companion to the inverted wall tests (`LearnRoutes.grammar.test.tsx`,
+ * Companion to the inverted wall tests (`learnRoutes.grammar.test.tsx`,
  * `LearnRoutes.chengyu.test.tsx`) — together they pin the guest-at-phase-1
  * assertion on all six Learn routes.
  *
@@ -17,12 +17,12 @@
  */
 import { screen, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
-import { Route, Routes } from "react-router-dom";
+import { Routes } from "react-router-dom";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { createGuestPhaseGate } from "@mandarin/shared-constants";
 import { server } from "src/mocks/server";
 import { renderWithProviders } from "src/test-utils";
-import { LearnRoutes } from "../LearnRoutes";
+import { learnRoutes } from "../LearnRoutes";
 
 vi.mock("../../pages/learn/foundations/FoundationsPage", () => ({
   FoundationsPage: () => <div>FoundationsPage page</div>,
@@ -44,10 +44,10 @@ const PHASE_GATE_URL = "http://localhost:3001/api/v1/progression/phase-gate";
 const FOUNDATIONS_PAGE = "FoundationsPage page";
 
 const ROUTES = [
-  { path: "/learn/foundations", page: FOUNDATIONS_PAGE },
-  { path: "/learn/radicals", page: "RadicalsPage page" },
-  { path: "/learn/phonetic-clusters", page: "PhoneticClustersPage page" },
-  { path: "/learn/readers", page: "ReadersPage page" },
+  { path: "/library/foundations", page: FOUNDATIONS_PAGE },
+  { path: "/library/radicals", page: "RadicalsPage page" },
+  { path: "/library/sounds", page: "PhoneticClustersPage page" },
+  { path: "/read", page: "ReadersPage page" },
 ];
 
 beforeAll(() => server.listen({ onUnhandledRequest: "error" }));
@@ -56,12 +56,10 @@ afterAll(() => server.close());
 
 describe.each(ROUTES)("LearnRoutes — $path is un-gated (A25)", ({ path, page }) => {
   function renderAtRoute() {
-    renderWithProviders(
-      <Routes>
-        <Route path="/learn/*" element={<LearnRoutes />} />
-      </Routes>,
-      { route: path, auth: { isAuthenticated: false, user: null } },
-    );
+    renderWithProviders(<Routes>{learnRoutes}</Routes>, {
+      route: path,
+      auth: { isAuthenticated: false, user: null },
+    });
   }
 
   it("renders the page for a guest at Phase 1 (no gate screen, no redirect)", async () => {
@@ -71,7 +69,7 @@ describe.each(ROUTES)("LearnRoutes — $path is un-gated (A25)", ({ path, page }
     renderAtRoute();
 
     await waitFor(() => expect(screen.getByText(page)).toBeInTheDocument());
-    if (path !== "/learn/foundations") {
+    if (path !== "/library/foundations") {
       // Nothing redirected to the old gate target.
       expect(screen.queryByText(FOUNDATIONS_PAGE)).not.toBeInTheDocument();
     }

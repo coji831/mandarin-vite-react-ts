@@ -15,8 +15,14 @@ import { LEARN_NAV_ITEMS } from "shared/constants";
 
 const navItems: SideNavProps["navItems"] = [
   { path: "/", label: "Dashboard", icon: "dashboard", exact: true },
-  { path: "/learn", label: "Learn", icon: "learn", exact: false, children: LEARN_NAV_ITEMS },
-  { path: "/practices", label: "Practices", icon: "practice", exact: false },
+  {
+    path: "/library/foundations",
+    label: "Learn",
+    icon: "learn",
+    exact: false,
+    children: LEARN_NAV_ITEMS,
+  },
+  { path: "/session", label: "Review", icon: "practice", exact: false },
 ];
 
 function renderSideNav(props: Partial<SideNavProps> = {}, entries?: string[]) {
@@ -50,11 +56,11 @@ describe("SideNav", () => {
     renderSideNav();
     expect(screen.getByRole("navigation", { name: "Main navigation" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Dashboard/ })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Practices/ })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Review/ })).toBeInTheDocument();
   });
 
   it("renders the Learn group children when expanded", () => {
-    renderSideNav({ currentPath: "/learn/grammar" });
+    renderSideNav({ currentPath: "/library/grammar" });
     expect(screen.getByRole("link", { name: /Grammar/ })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Foundations/ })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Chengyu/ })).toBeInTheDocument();
@@ -107,7 +113,7 @@ describe("SideNav", () => {
     });
 
     it("presents phase as tooltip metadata only — never as a permission prompt", () => {
-      renderGuestAt("/learn/foundations");
+      renderGuestAt("/library/foundations");
 
       for (const child of LEARN_NAV_ITEMS) {
         const link = screen.getByRole("link", { name: child.label });
@@ -121,7 +127,7 @@ describe("SideNav", () => {
       // Chengyu is phase 4; a deep link at "phase 1" must still read as the
       // current page — the retired `:not(.side-nav__child--locked)` CSS guard
       // is gone, so nothing suppresses the pill.
-      renderGuestAt("/learn/chengyu");
+      renderGuestAt("/library/idioms");
 
       const chengyu = screen.getByRole("link", { name: "Chengyu" });
       expect(chengyu).toHaveAttribute("aria-current", "page");
@@ -134,7 +140,7 @@ describe("SideNav", () => {
       // The phase props are deleted, not renamed, so there is no phase value to
       // compare against: what remains to assert is that neither the expanded
       // nor the collapsed rail renders a lock affordance at all.
-      const expanded = renderGuestAt("/learn/foundations");
+      const expanded = renderGuestAt("/library/foundations");
       for (const child of LEARN_NAV_ITEMS) {
         const link = screen.getByRole("link", { name: child.label });
         expect(link).not.toHaveClass("side-nav__child--locked");
@@ -144,7 +150,7 @@ describe("SideNav", () => {
 
       // In rail mode the children are unmounted, so the group header is the only
       // Learn affordance left — it too carries no lock/disabled state.
-      const rail = renderSideNav({ currentPath: "/learn/foundations", collapsed: true });
+      const rail = renderSideNav({ currentPath: "/library/foundations", collapsed: true });
       const header = rail.container.querySelector(".side-nav__group-header");
       expect(header).not.toBeNull();
       expect(header).not.toHaveAttribute("aria-disabled");
@@ -152,7 +158,7 @@ describe("SideNav", () => {
     });
 
     it("keeps the collapsed Learn group tooltip phase-free (Focus chrome stays phase-free)", () => {
-      renderSideNav({ currentPath: "/learn/grammar", collapsed: true });
+      renderSideNav({ currentPath: "/library/grammar", collapsed: true });
       const header = screen.getByRole("link", { name: "Learn" });
       expect(header).toHaveAttribute("title", "Learn — Grammar");
       expect(header.getAttribute("title")).not.toMatch(/phase/i);
@@ -167,14 +173,14 @@ describe("SideNav", () => {
     });
 
     it("marks the collapsed group header current and titles it with the active child", () => {
-      const { container } = renderSideNav({ currentPath: "/learn/grammar", collapsed: true });
+      const { container } = renderSideNav({ currentPath: "/library/grammar", collapsed: true });
       // Collapsed rail renders the group header as a keyboard-reachable link
       // to the Learn default landing (Story: mode-aware chrome a11y — the
       // icon-only rail must stay keyboard/AT reachable).
       const header = container.querySelector(".side-nav__group-header");
       expect(header).not.toBeNull();
       expect(header!.tagName).toBe("A");
-      expect(header).toHaveAttribute("href", "/learn/foundations");
+      expect(header).toHaveAttribute("href", "/library/foundations");
       expect(header).toHaveAttribute("aria-label", "Learn");
       expect(header).toHaveAttribute("aria-current", "page");
       expect(header).toHaveAttribute("title", "Learn — Grammar");
@@ -211,13 +217,13 @@ describe("SideNav", () => {
 
   describe("child hierarchy", () => {
     it('marks the active child with aria-current="page"', () => {
-      renderSideNav({ currentPath: "/learn/grammar" });
+      renderSideNav({ currentPath: "/library/grammar" });
       const grammar = screen.getByRole("link", { name: /Grammar/ });
       expect(grammar).toHaveAttribute("aria-current", "page");
     });
 
     it("marks the Learn group header current when a child is active (expanded)", () => {
-      renderSideNav({ currentPath: "/learn/grammar" });
+      renderSideNav({ currentPath: "/library/grammar" });
       // Story 22.5: aria-current lives on the label link (default landing);
       // the chevron button is the accordion toggle and carries aria-expanded.
       const label = screen.getByRole("link", { name: /Learn/ });
@@ -233,7 +239,7 @@ describe("SideNav", () => {
     });
 
     it("never dims or disables a Learn child (the locked class is retired — A25)", () => {
-      renderSideNav({ currentPath: "/learn/foundations" });
+      renderSideNav({ currentPath: "/library/foundations" });
       const children = document.querySelectorAll(".side-nav__child");
       expect(children).toHaveLength(LEARN_NAV_ITEMS.length);
       children.forEach((child) => {
@@ -250,7 +256,7 @@ describe("SideNav", () => {
     it("keeps a deep-linked phase-ahead child fully styled and current", () => {
       // Deep-link to Grammar (phase 2) with no phase input at all: NavLink sets
       // aria-current="page" and the active pill classes apply unconditionally.
-      renderSideNav({ currentPath: "/learn/grammar" });
+      renderSideNav({ currentPath: "/library/grammar" });
       const grammar = screen.getByRole("link", { name: /Grammar/ });
       expect(grammar).toHaveAttribute("aria-current", "page");
       expect(grammar).not.toHaveClass("side-nav__child--locked");
@@ -277,45 +283,45 @@ describe("SideNav", () => {
     }
 
     it("builds Learn child `to` from defaultParams (bare canonical today)", () => {
-      renderSideNav({ currentPath: "/learn/foundations" });
+      renderSideNav({ currentPath: "/library/foundations" });
       const foundations = screen.getByRole("link", { name: /Foundations/ });
-      expect(foundations).toHaveAttribute("href", "/learn/foundations");
+      expect(foundations).toHaveAttribute("href", "/library/foundations");
       const radicals = screen.getByRole("link", { name: /Radicals/ });
-      expect(radicals).toHaveAttribute("href", "/learn/radicals");
+      expect(radicals).toHaveAttribute("href", "/library/radicals");
     });
 
     it("same-path child click is a no-op that preserves the sub-state", () => {
-      renderUrlAware("/learn/foundations?tab=tones");
+      renderUrlAware("/library/foundations?tab=tones");
       const foundations = screen.getByRole("link", { name: /Foundations/ });
       fireEvent.click(foundations);
       // No navigation performed — `?tab=tones` is preserved, nothing stacked.
-      expect(screen.getByTestId("url")).toHaveTextContent("/learn/foundations?tab=tones");
+      expect(screen.getByTestId("url")).toHaveTextContent("/library/foundations?tab=tones");
     });
 
     it("cross-item child click lands on the bare canonical path (sub-state dropped)", () => {
-      renderUrlAware("/learn/foundations?tab=tones");
+      renderUrlAware("/library/foundations?tab=tones");
       fireEvent.click(screen.getByRole("link", { name: /Radicals/ }));
-      expect(screen.getByTestId("url")).toHaveTextContent("/learn/radicals");
+      expect(screen.getByTestId("url")).toHaveTextContent("/library/radicals");
     });
 
     it("keeps the active child highlight regardless of search params", () => {
-      renderUrlAware("/learn/foundations?tab=tones");
+      renderUrlAware("/library/foundations?tab=tones");
       const foundations = screen.getByRole("link", { name: /Foundations/ });
       expect(foundations).toHaveAttribute("aria-current", "page");
     });
 
-    it("Learn group header label navigates to /learn/foundations (default landing)", () => {
-      renderUrlAware("/learn/radicals");
+    it("Learn group header label navigates to /library/foundations (default landing)", () => {
+      renderUrlAware("/library/radicals");
       const label = screen.getByRole("link", { name: /Learn/ });
-      expect(label).toHaveAttribute("href", "/learn/foundations");
+      expect(label).toHaveAttribute("href", "/library/foundations");
       fireEvent.click(label);
-      expect(screen.getByTestId("url")).toHaveTextContent("/learn/foundations");
+      expect(screen.getByTestId("url")).toHaveTextContent("/library/foundations");
     });
 
     it("Learn group header label same-page click preserves the sub-state", () => {
-      renderUrlAware("/learn/foundations?tab=tones");
+      renderUrlAware("/library/foundations?tab=tones");
       fireEvent.click(screen.getByRole("link", { name: /Learn/ }));
-      expect(screen.getByTestId("url")).toHaveTextContent("/learn/foundations?tab=tones");
+      expect(screen.getByTestId("url")).toHaveTextContent("/library/foundations?tab=tones");
     });
 
     it("chevron button is the accordion toggle (aria-expanded stays on the toggle)", () => {

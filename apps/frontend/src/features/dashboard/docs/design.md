@@ -20,7 +20,7 @@ provenance: source: Vercel precision-minimal — why: airy whitespace, strong ty
 
 ## 2. Preview/reward split
 
-The dashboard shows previews only (phase eyebrow, next step, streak, server band percentages, item count). Detail/task lives in the Focus surface — the strip's "Start today's session" opens the existing review entry (`/practices/review`); nothing is worked inline on the dashboard (ui-composition §7 master-detail law).
+The dashboard shows previews only (phase eyebrow, next step, streak, server band percentages, item count). Detail/task lives in the Focus surface — the strip's "Start today's session" opens the existing review entry (`/session`); nothing is worked inline on the dashboard (ui-composition §7 master-detail law).
 
 ## 3. States
 
@@ -148,12 +148,12 @@ DashboardPage            — Route container (`pages/dashboard/DashboardPage.tsx
 - **Section:** `<Box as="section" variant="card" padding="lg" aria-labelledby="daily-plan-title">`
   with `h2` "Today's standard plan", track `Badge` ("Standard HSK"), item-count `Chip`, band
   `Chip`s with server percentages as text (writing names the official subset) and a secondary
-  "Start today's session" `Button` opening the existing review entry (`/practices/review`; no
+  "Start today's session" `Button` opening the existing review entry (`/session`; no
   composed review+quiz session route exists yet, so the CTA invents none).
 - **States (closed):** `loading` (Skeleton + `aria-busy`, disabled Start), `populated`,
   `no-track` (`activeTrack: null` → `Empty` "Choose your study track" + secondary
-  "Open the goal router" → `/learn/goal-router`), `gated` (403 `TONE_GATE_REQUIRED` → `Empty`
-  "Pass the tone check to open your study queue" + ghost "Take the tone gate" → `/learn/tone-gate`),
+  "Open the goal router" → `/start`), `gated` (403 `TONE_GATE_REQUIRED` → `Empty`
+  "Pass the tone check to open your study queue" + ghost "Take the tone gate" → `/start/tone`),
   `error` (`Alert tone="error"` + ghost "Try again"), `edge` (`degraded: true` → text note with the
   server band values, never fabricated anchors), `hidden` (guest — not rendered).
 - **No `Progress`** (the response carries no completion state), no gradient/glass/glow/emoji, all
@@ -165,7 +165,7 @@ DashboardPage            — Route container (`pages/dashboard/DashboardPage.tsx
 
 - **Section:** `<section aria-labelledby="recommendation-strip-title">` with `h2` "Next to read"
   and a `PageGrid` card home (`columns={3}`, the card gutter token).
-- **Card:** spine `Card` with `href` to `/learn/readers/:passageId` (the card's anchor is the
+- **Card:** spine `Card` with `href` to `/read/:passageId` (the card's anchor is the
   title link), `supportingText` = the server reason, `badge` = "HSK n". Spine `Card` has no actions
   slot, so the dismiss control is a shared `Button` ghost composed beside the card in the same cell,
   labelled "Dismiss {title}".

@@ -33,7 +33,7 @@ describe("serveWebApp", () => {
     rmSync(dist, { recursive: true, force: true });
   });
 
-  it.each(["/", "/learn/readers", "/auth/login"])("answers %s with the app", async (route) => {
+  it.each(["/", "/read", "/auth/login"])("answers %s with the app", async (route) => {
     const res = await request(app.getHttpServer()).get(route);
 
     expect(res.status).toBe(200);

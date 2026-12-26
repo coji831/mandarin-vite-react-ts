@@ -20,7 +20,7 @@ import { usePhaseGate } from "shared/hooks";
 import { Skeleton } from "@coji831/spine-react";
 import { PageShell, PageStack } from "shared/components";
 import { ContentPlanStrip } from "features/content-plan";
-import { learn_foundations } from "shared/constants";
+import { library_foundations } from "shared/constants";
 import { DashboardWelcome, DashboardSections } from "features/dashboard";
 import { DashboardGuest } from "features/dashboard";
 import { useAuth } from "features/auth";
@@ -51,7 +51,7 @@ const PHASE_NEXT: Record<number, string> = {
 const PHASE_FALLBACK_TITLE = "Self-Directed Study";
 
 /** The tone drill that stands in for the (not yet live) grading demo. */
-const TONE_DRILL_PATH = `${learn_foundations}/reference?tab=tones`;
+const TONE_DRILL_PATH = `${library_foundations}/reference?tab=tones`;
 
 function DashboardPage() {
   const navigate = useNavigate();
@@ -94,7 +94,7 @@ function DashboardPage() {
       ) : currentPhase === 1 ? (
         <DashboardWelcome
           streakDays={streakDays}
-          onStartLearning={() => navigate(learn_foundations)}
+          onStartLearning={() => navigate(library_foundations)}
           onTryToneDemo={openToneDrill}
         />
       ) : (
@@ -103,7 +103,7 @@ function DashboardPage() {
           nextStep={nextStep}
           streakDays={streakDays}
           lastActivity={activities[0] ?? null}
-          onContinueLearning={() => navigate(learn_foundations)}
+          onContinueLearning={() => navigate(library_foundations)}
           onTryToneDemo={openToneDrill}
         />
       )}

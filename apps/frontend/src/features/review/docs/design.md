@@ -23,10 +23,10 @@ type: design
 
 The review feature has two views controlled by URL params:
 
-| URL                                 | View           | Purpose                 |
-| ----------------------------------- | -------------- | ----------------------- |
-| `/practices/review`                 | `ReviewPicker` | Source + type selection |
-| `/practices/review?type=T&filter=F` | `ReviewView`   | Active review session   |
+| URL                        | View           | Purpose                 |
+| -------------------------- | -------------- | ----------------------- |
+| `/session`                 | `ReviewPicker` | Source + type selection |
+| `/session?type=T&filter=F` | `ReviewView`   | Active review session   |
 
 Epic 35 / Story 35-12 (A28(1)): `ReviewPicker` lives only on the `ReviewPage`
 overview entry. `ReviewView` no longer imports or renders it; the `case "pick"`
@@ -42,7 +42,7 @@ branch is removed and the pre-auto-start frame shows the existing
   `"Official HSK 1–2 Writing Subset: 100 chars (80% of study focuses on recognition)"`
   (en dash U+2013 in `1–2`, colon after "Subset", parentheses around the
   80 % clause; never reword).
-- **Render 1:** `/practices/review` overview entry — a static text line inside
+- **Render 1:** `/session` overview entry — a static text line inside
   `PageStack`, directly beneath the `PageHeader` description and before
   `ReviewPicker`. No new component; `PageHeader` keeps its existing
   title/description/no CTA.
@@ -100,7 +100,6 @@ Review uses a **Strategy Pattern** similar to quiz:
 | `ReviewCardOptionSelect` | Custom in `components/`          | Multiple choice option step                                            |
 | `ReviewCardResult`       | Custom in `components/`          | Result step with correct/incorrect mark (shared `Icon`) + A/G/E rating |
 | `ReviewComplete`         | Custom in `components/`          | Session complete summary (Standard HSK writing-subset line, AC9)       |
-| `ReviewLaunchCard`       | Custom in `components/`          | Launch card in picker                                                  |
 
 ### Step Flow
 

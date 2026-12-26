@@ -183,7 +183,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | Purpose | Status | Link |
 | --- | --- | --- |
 | Shared-component registry — the machine-checked catalog | green | [.github/component-registry.json](../.github/component-registry.json) |
-| Page route→archetype→story consistency ledger — 30/30 conform · 0/30 diverges (2 doc-only) | diverges | [.github/page-inventory.json](../.github/page-inventory.json) |
+| Page route→archetype→story consistency ledger — 29/29 conform · 0/29 diverges (0 doc-only) | green | [.github/page-inventory.json](../.github/page-inventory.json) |
 
 </details>
 
@@ -388,7 +388,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | Design spec for the slide-up character detail hub (glyph, readings, radicals, mnemonics, common words) | **review** | [apps/frontend/src/features/character-hub/docs/design.md](../apps/frontend/src/features/character-hub/docs/design.md) |
 | Design spec for the Dashboard demo (overview) — guest + authenticated landing | active | [apps/frontend/src/features/dashboard/docs/design.md](../apps/frontend/src/features/dashboard/docs/design.md) |
 | Design doc for the Phase-1 foundations learning path — the Blueprint wizard plus the pinyin/tones/strokes/animations/pictographs reference index | **review** | [apps/frontend/src/features/foundations/docs/design.md](../apps/frontend/src/features/foundations/docs/design.md) |
-| Design spec for the goal-router wizard at /learn/goal-router — four steps, shared decision matrix, guest local storage + sign-in handoff, read-only loop previews | active | [apps/frontend/src/features/goal-router/docs/design.md](../apps/frontend/src/features/goal-router/docs/design.md) |
+| Design spec for the goal-router wizard at /start — four steps, shared decision matrix, guest local storage + sign-in handoff, read-only loop previews | active | [apps/frontend/src/features/goal-router/docs/design.md](../apps/frontend/src/features/goal-router/docs/design.md) |
 | Quiz feature design spec: layout, strategy architecture, components, tokens and visual acceptance | active | [apps/frontend/src/features/quiz/docs/design.md](../apps/frontend/src/features/quiz/docs/design.md) |
 | Design spec for the radicals browser, trees, and detail views (phase 2/3) | **review** | [apps/frontend/src/features/radicals/docs/design.md](../apps/frontend/src/features/radicals/docs/design.md) |
 | Design spec for graded readers — passage library, sentence-by-sentence reading, per-sentence audio, progress autosave | **review** | [apps/frontend/src/features/readers/docs/design.md](../apps/frontend/src/features/readers/docs/design.md) |
@@ -481,7 +481,7 @@ Full-system documentation coverage per area. Detail + doc-debt queue live in the
 | Area | Documented | Partial | Undocumented | Active | Deep-link |
 | --- | --- | --- | --- | --- | --- |
 | A1 Frontend Features | 6 | 5 | 18 | 29 | [coverage.md](coverage.md#a1) |
-| A2 Frontend Pages | 30 | 0 | 0 | 30 | [coverage.md](coverage.md#a2) |
+| A2 Frontend Pages | 29 | 0 | 0 | 29 | [coverage.md](coverage.md#a2) |
 | A3 Frontend Shared | 1 | 1 | 11 | 13 | [coverage.md](coverage.md#a3) |
 | A4 Backend Modules | 23 | 11 | 0 | 34 | [coverage.md](coverage.md#a4) |
 | A5 Backend Shared / Infra | 8 | 0 | 0 | 8 | [coverage.md](coverage.md#a5) |

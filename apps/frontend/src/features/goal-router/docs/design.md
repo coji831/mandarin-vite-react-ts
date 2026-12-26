@@ -1,5 +1,5 @@
 ---
-purpose: Design spec for the goal-router wizard at /learn/goal-router — four steps, shared decision matrix, guest local storage + sign-in handoff, read-only loop previews
+purpose: Design spec for the goal-router wizard at /start — four steps, shared decision matrix, guest local storage + sign-in handoff, read-only loop previews
 status: active
 last-verified: 2026-12-18
 type: design
@@ -14,9 +14,9 @@ type: design
 
 ## Route and archetype
 
-| Route                | Shell                                 | Archetype                      | Mode / chrome                                                  |
-| -------------------- | ------------------------------------- | ------------------------------ | -------------------------------------------------------------- |
-| `/learn/goal-router` | `GoalRouterPage` → `GoalRouterWizard` | existing **`wizard`** (720 px) | Focus: collapsed rail, recessed top bar; no guard, no redirect |
+| Route    | Shell                                 | Archetype                      | Mode / chrome                                                  |
+| -------- | ------------------------------------- | ------------------------------ | -------------------------------------------------------------- |
+| `/start` | `GoalRouterPage` → `GoalRouterWizard` | existing **`wizard`** (720 px) | Focus: collapsed rail, recessed top bar; no guard, no redirect |
 
 The wizard surface composes shared/spine primitives only (`PageShell`, `PageStack`, `PageHeader`,
 `Progress`, `Box`, `Badge`, `Chip`, `Empty`, `Skeleton`, `Alert`, `Button`, `Icon`, `TextLink`). No
@@ -104,7 +104,7 @@ handoff card ("Save my choice"); any successful server write clears the local ke
 | `goalRouterStorage`      | device-local key `pinyinpal.goalRouter.v1` | guest choice read/save/clear; corrupt values degrade to null   |
 | `useGoalRouter`          | —                                          | 4-step machine, display decision, commit/handoff orchestration |
 | `useLoopPreviews`        | —                                          | preview fetch state + injectable source                        |
-| `useToneGateLink`        | `GET /v1/tone-gate/status`                 | link-only hint to `/learn/tone-gate` (no guard)                |
+| `useToneGateLink`        | `GET /v1/tone-gate/status`                 | link-only hint to `/start/tone` (no guard)                     |
 
 ## Verification surface
 

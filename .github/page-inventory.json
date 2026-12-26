@@ -1,6 +1,6 @@
 {
-  "description": "PinyinPal page inventory — the machine-readable page contract and divergence snapshot. One entry per page container under apps/frontend/src/pages/** plus the Learn home ('/learn'). An entry is 'conforms' when it declares an archetype, a component, mode/chrome derived from that archetype, and anatomy matching it; 'diverges' surfaces the gap (redirect by design, unassigned archetype, or anatomy not yet audited). Enforced by scripts/check-page-inventory.mjs.",
-  "scope": "Pages = route-registered page containers under apps/frontend/src/pages/** plus the Learn home ('/learn'). Component names mirror the routed page component. Archetype ids come from page-archetypes.md and spine's closed generic set (overview, list, detail, create-edit, settings, auth, search, profile, notifications, reports, empty, not-found, wizard). Storybook stories are not tracked here: page stories were retired, and shared-component stories are enforced by check:registry-stories.",
+  "description": "PinyinPal page inventory — the machine-readable page contract and divergence snapshot. One entry per page container under apps/frontend/src/pages/**. An entry is 'conforms' when it declares an archetype, a component, mode/chrome derived from that archetype, and anatomy matching it; 'diverges' surfaces the gap (redirect by design, unassigned archetype, or anatomy not yet audited). Enforced by scripts/check-page-inventory.mjs.",
+  "scope": "Pages = route-registered page containers under apps/frontend/src/pages/**. Component names mirror the routed page component. Archetype ids come from page-archetypes.md and spine's closed generic set (overview, list, detail, create-edit, settings, auth, search, profile, notifications, reports, empty, not-found, wizard). Storybook stories are not tracked here: page stories were retired, and shared-component stories are enforced by check:registry-stories.",
   "version": "1.0",
   "archetypes": [
     "overview",
@@ -36,34 +36,6 @@
       "status": "conforms"
     },
     {
-      "route": "/learn",
-      "component": null,
-      "archetype": "overview",
-      "mode": "browse",
-      "chrome": {
-        "rail": "expanded",
-        "topbar": "standard"
-      },
-      "status": "diverges"
-    },
-    {
-      "route": "/practices",
-      "component": "PracticesPage",
-      "archetype": "overview",
-      "mode": "browse",
-      "chrome": {
-        "rail": "expanded",
-        "topbar": "standard"
-      },
-      "anatomy": {
-        "shell": "PageShell",
-        "measure": "overview",
-        "gutter": "default",
-        "header": "PageHeader"
-      },
-      "status": "conforms"
-    },
-    {
       "route": "/library",
       "component": "LibraryPage",
       "archetype": "list",
@@ -81,7 +53,7 @@
       "status": "conforms"
     },
     {
-      "route": "/learn/readers",
+      "route": "/read",
       "component": "ReadersPage",
       "archetype": "list",
       "mode": "browse",
@@ -98,7 +70,7 @@
       "status": "conforms"
     },
     {
-      "route": "/learn/radicals",
+      "route": "/library/radicals",
       "component": "RadicalsPage",
       "archetype": "list",
       "mode": "browse",
@@ -115,7 +87,7 @@
       "status": "conforms"
     },
     {
-      "route": "/learn/grammar",
+      "route": "/library/grammar",
       "component": "GrammarPage",
       "archetype": "list",
       "mode": "browse",
@@ -132,7 +104,7 @@
       "status": "conforms"
     },
     {
-      "route": "/learn/chengyu",
+      "route": "/library/idioms",
       "component": "ChengyuPage",
       "archetype": "list",
       "mode": "browse",
@@ -149,7 +121,7 @@
       "status": "conforms"
     },
     {
-      "route": "/practices/review",
+      "route": "/session",
       "component": "ReviewPage",
       "archetype": "overview",
       "mode": "browse",
@@ -166,7 +138,7 @@
       "status": "conforms"
     },
     {
-      "route": "/practices/quiz",
+      "route": "/test/quiz",
       "component": "QuizPage",
       "archetype": "empty",
       "mode": "browse",
@@ -268,7 +240,7 @@
       "status": "conforms"
     },
     {
-      "route": "/learn/foundations",
+      "route": "/library/foundations",
       "component": "FoundationsPage",
       "archetype": "wizard",
       "mode": "focus",
@@ -285,7 +257,7 @@
       "status": "conforms"
     },
     {
-      "route": "/learn/foundations/reference",
+      "route": "/library/foundations/reference",
       "component": "FoundationsReferencePage",
       "archetype": "reports",
       "mode": "browse",
@@ -302,7 +274,7 @@
       "status": "conforms"
     },
     {
-      "route": "/learn/goal-router",
+      "route": "/start",
       "component": "GoalRouterPage",
       "archetype": "wizard",
       "mode": "focus",
@@ -319,7 +291,7 @@
       "status": "conforms"
     },
     {
-      "route": "/learn/bridge/transition",
+      "route": "/hsk/bridge",
       "component": "BridgeTransitionPage",
       "archetype": "wizard",
       "mode": "focus",
@@ -336,7 +308,7 @@
       "status": "conforms"
     },
     {
-      "route": "/learn/tone-gate",
+      "route": "/start/tone",
       "component": "ToneGatePage",
       "archetype": "wizard",
       "mode": "focus",
@@ -353,7 +325,7 @@
       "status": "conforms"
     },
     {
-      "route": "/learn/assistant",
+      "route": "/assistant",
       "component": "AssistantPage",
       "archetype": "detail",
       "mode": "focus",
@@ -370,7 +342,7 @@
       "status": "conforms"
     },
     {
-      "route": "/learn/exam-prep",
+      "route": "/hsk",
       "component": "ExamPrepPage",
       "archetype": "list",
       "mode": "browse",
@@ -387,7 +359,7 @@
       "status": "conforms"
     },
     {
-      "route": "/learn/exam-prep/mock",
+      "route": "/test/mock",
       "component": "ExamMockPage",
       "archetype": "detail",
       "mode": "focus",
@@ -404,7 +376,7 @@
       "status": "conforms"
     },
     {
-      "route": "/learn/exam-prep/results",
+      "route": "/test/results",
       "component": "ExamResultsPage",
       "archetype": "reports",
       "mode": "browse",
@@ -438,7 +410,7 @@
       "status": "conforms"
     },
     {
-      "route": "/learn/made-for-you",
+      "route": "/read/made-for-you",
       "component": "MadeForYouPage",
       "archetype": "detail",
       "mode": "focus",
@@ -455,7 +427,7 @@
       "status": "conforms"
     },
     {
-      "route": "/learn/speaking",
+      "route": "/speak",
       "component": "SpeakingPage",
       "archetype": "detail",
       "mode": "focus",
@@ -472,7 +444,7 @@
       "status": "conforms"
     },
     {
-      "route": "/learn/speaking-prompt",
+      "route": "/speak/prompt",
       "component": "SpeakingPromptPage",
       "archetype": "detail",
       "mode": "focus",
@@ -489,7 +461,7 @@
       "status": "conforms"
     },
     {
-      "route": "/learn/writing-practice",
+      "route": "/write",
       "component": "WritingPracticePage",
       "archetype": "wizard",
       "mode": "focus",
@@ -506,7 +478,7 @@
       "status": "conforms"
     },
     {
-      "route": "/learn/phonetic-clusters",
+      "route": "/library/sounds",
       "component": "PhoneticClustersPage",
       "archetype": "list",
       "mode": "browse",
@@ -521,14 +493,6 @@
         "header": "PageHeader"
       },
       "status": "conforms"
-    },
-    {
-      "route": "/learn/basic",
-      "component": null,
-      "archetype": null,
-      "mode": null,
-      "chrome": null,
-      "status": "diverges"
     },
     {
       "route": "*",

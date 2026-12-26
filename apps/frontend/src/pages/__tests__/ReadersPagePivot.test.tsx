@@ -98,9 +98,9 @@ const PASSAGE_WITH_GLYPHS = {
 function renderReadingRoute(authenticated = true) {
   return renderWithProviders(
     <Routes>
-      <Route path="/learn/readers/:passageId" element={<ReadersPage />} />
+      <Route path="/read/:passageId" element={<ReadersPage />} />
     </Routes>,
-    { route: "/learn/readers/p1", auth: { isAuthenticated: authenticated } },
+    { route: "/read/p1", auth: { isAuthenticated: authenticated } },
   );
 }
 

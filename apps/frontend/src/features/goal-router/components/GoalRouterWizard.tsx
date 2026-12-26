@@ -1,18 +1,18 @@
 /**
  * @file components/GoalRouterWizard.tsx
- * @description The goal-router wizard surface at `/learn/goal-router`
+ * @description The goal-router wizard surface at `/start`
  * (Epic 30 Story 30-5): wizard/focus archetype, `Step N of 4` eyebrow + live
  * region + Progress, one question per step, preview/confirm step, single
  * primary CTA per step. Composes registry components only.
  *
  * Story 31-9 (moved 30.7 link clause): when `GET /v1/tone-gate/status`
  * reports the gate unpassed, the surface also renders a link to
- * `/learn/tone-gate`. Link-only — the router is never guarded or redirected.
+ * `/start/tone`. Link-only — the router is never guarded or redirected.
  */
 import { Link } from "react-router-dom";
 import { Progress, TextLink } from "@coji831/spine-react";
 import { Button, PageHeader, PageShell, PageStack } from "shared/components";
-import { learn_tone_gate } from "shared/constants";
+import { start_tone } from "shared/constants";
 import {
   BACK_LABEL,
   CONTINUE_LABEL,
@@ -57,7 +57,7 @@ export function GoalRouterWizard() {
 
         {showToneGateLink && (
           <TextLink asChild>
-            <Link to={learn_tone_gate}>{TONE_GATE_LINK_LABEL}</Link>
+            <Link to={start_tone}>{TONE_GATE_LINK_LABEL}</Link>
           </TextLink>
         )}
 

@@ -78,30 +78,32 @@ type RouteArchetypeEntry = {
  */
 const ROUTE_ARCHETYPES: RouteArchetypeEntry[] = [
   { path: "/", exact: true, archetype: "overview" }, // DashboardPage
-  { path: "/dashboard", exact: true, archetype: "overview" }, // dashboard alias
-  { path: "/practices", exact: true, archetype: "overview" }, // PracticesPage
-  // Review + Quiz are ONE route with two surfaces (rework-proposal §4/§7): the
-  // picker/empty entry is Browse, and the SESSION (every session param present)
-  // is Focus — see SESSION_QUERY_ROUTES below. The archetype here is therefore
-  // the no-query one; the ledger records the same value.
-  { path: "/practices/review", exact: true, archetype: "overview" }, // ReviewPage (picker)
-  { path: "/practices/quiz", exact: true, archetype: "empty" }, // QuizPage (no ?type=)
+  // Review is ONE route with two surfaces (rework-proposal §4/§7), as is the
+  // quiz: the picker/empty entry is Browse, and the SESSION (every session param
+  // present) is Focus — see SESSION_QUERY_ROUTES below. The archetype here is
+  // therefore the no-query one; the ledger records the same value.
+  { path: "/session", exact: true, archetype: "overview" }, // ReviewPage (picker)
+  { path: "/test/quiz", exact: true, archetype: "empty" }, // QuizPage (no ?type=)
+  { path: "/test/mock", exact: true, archetype: "detail" }, // ExamMockPage (Epic 46 46-7)
+  { path: "/test/results", exact: true, archetype: "reports" }, // ExamResultsPage (Epic 46 46-7)
+  { path: "/start", exact: true, archetype: "wizard" }, // GoalRouterPage (Epic 30)
+  { path: "/start/tone", exact: true, archetype: "wizard" }, // ToneGatePage (Epic 31 31-8)
+  { path: "/read", exact: true, archetype: "overview" }, // ReadersPage (the list)
+  { path: "/read/made-for-you", exact: true, archetype: "detail" }, // MadeForYouPage (Epic 44 44-07)
+  { path: "/read/", archetype: "detail" }, // ReaderPage (a reading session is Focus)
+  { path: "/speak", exact: true, archetype: "detail" }, // SpeakingPage (Epic 31 31-7)
+  { path: "/speak/prompt", exact: true, archetype: "detail" }, // SpeakingPromptPage (Epic 37 37-6)
+  { path: "/hsk", exact: true, archetype: "list" }, // ExamPrepPage (Epic 46 46-7)
+  { path: "/hsk/bridge", exact: true, archetype: "wizard" }, // BridgeTransitionPage (Epic 41 41-8)
+  { path: "/write", exact: true, archetype: "wizard" }, // WritingPracticePage (Epic 36 36-3)
   { path: "/library", archetype: "list" }, // LibraryPage
-  { path: "/learn", archetype: "overview" }, // Learn subtree (radicals/grammar/… — all Browse)
-  { path: "/learn/foundations", exact: true, archetype: "wizard" }, // FoundationsPage (Blueprint)
-  { path: "/learn/foundations/reference", exact: true, archetype: "reports" }, // reference index
-  { path: "/learn/goal-router", exact: true, archetype: "wizard" }, // GoalRouterPage (Epic 30)
-  { path: "/learn/tone-gate", exact: true, archetype: "wizard" }, // ToneGatePage (Epic 31 31-8)
-  { path: "/learn/speaking", exact: true, archetype: "detail" }, // SpeakingPage (Epic 31 31-7)
-  { path: "/learn/speaking-prompt", exact: true, archetype: "detail" }, // SpeakingPromptPage (Epic 37 37-6)
-  { path: "/learn/writing-practice", exact: true, archetype: "wizard" }, // WritingPracticePage (Epic 36 36-3)
-  { path: "/learn/bridge/transition", exact: true, archetype: "wizard" }, // BridgeTransitionPage (Epic 41 41-8)
-  { path: "/learn/assistant", exact: true, archetype: "detail" }, // AssistantPage (Epic 43 43-08)
-  { path: "/learn/made-for-you", exact: true, archetype: "detail" }, // MadeForYouPage (Epic 44 44-07)
-  { path: "/learn/exam-prep", exact: true, archetype: "list" }, // ExamPrepPage (Epic 46 46-7)
-  { path: "/learn/exam-prep/mock", exact: true, archetype: "detail" }, // ExamMockPage (Epic 46 46-7)
-  { path: "/learn/exam-prep/results", exact: true, archetype: "reports" }, // ExamResultsPage (Epic 46 46-7)
-  { path: "/learn/readers/", archetype: "detail" }, // ReaderPage (a reading session is Focus)
+  { path: "/library/radicals", exact: true, archetype: "overview" }, // RadicalsPage
+  { path: "/library/grammar", exact: true, archetype: "overview" }, // GrammarPage
+  { path: "/library/sounds", exact: true, archetype: "overview" }, // PhoneticClustersPage
+  { path: "/library/idioms", exact: true, archetype: "overview" }, // ChengyuPage
+  { path: "/library/foundations", exact: true, archetype: "wizard" }, // FoundationsPage (Blueprint)
+  { path: "/library/foundations/reference", exact: true, archetype: "reports" }, // reference index
+  { path: "/assistant", exact: true, archetype: "detail" }, // AssistantPage (Epic 43 43-08)
   { path: "/progress", archetype: "settings" }, // ProgressPage
   { path: "/profile", archetype: "profile" }, // ProfilePage
   { path: "/settings", archetype: "settings" }, // SettingsPage
@@ -126,14 +128,14 @@ type SessionQueryEntry = {
 
 const SESSION_QUERY_ROUTES: SessionQueryEntry[] = [
   {
-    path: "/practices/review",
+    path: "/session",
     entryArchetype: "overview",
     sessionArchetype: "detail",
     // ReviewPage only auto-starts when BOTH are present.
     requiredParams: ["type", "filter"],
   },
   {
-    path: "/practices/quiz",
+    path: "/test/quiz",
     entryArchetype: "empty",
     sessionArchetype: "detail",
     requiredParams: ["type"],
@@ -176,7 +178,7 @@ export function resolveArchetype(pathname: string, search = ""): string {
 /**
  * Resolve a route pathname to its mode (browse | focus | auth).
  * `search` is required for the two routes that host a session on a query
- * (`/practices/review`, `/practices/quiz`) — AppLayout passes `location.search`.
+ * (`/session`, `/test/quiz`) — AppLayout passes `location.search`.
  */
 export function resolvePageMode(pathname: string, search = ""): PageMode {
   return modeForArchetype(resolveArchetype(pathname, search));

@@ -40,7 +40,14 @@ import { useState } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { Alert } from "@coji831/spine-react";
 
-import { login_page, practices_page, progress_page } from "../constants/paths";
+import {
+  library_foundations,
+  library_page,
+  login_page,
+  progress_page,
+  session_page,
+  test_quiz,
+} from "../constants/paths";
 import { resolvePageMode, chromeForMode } from "../constants/pageChrome";
 import { LEARN_NAV_ITEMS } from "../constants/learnNav";
 import { AppTopBar, ErrorCaptureConsentBanner, SideNav, type NavItem } from "shared/components";
@@ -121,14 +128,16 @@ function AppLayout({ initialCollapsed }: { initialCollapsed?: boolean } = {}) {
   const navItems: NavItem[] = [
     { path: "/", label: "Dashboard", icon: "dashboard", exact: true },
     {
-      path: "/learn",
+      path: library_foundations,
       label: "Learn",
       icon: "learn",
       exact: false,
       children: LEARN_NAV_ITEMS,
     },
-    { path: practices_page, label: "Practices", icon: "practice", exact: false },
-    { path: "/library", label: "Library", icon: "book", exact: false },
+    { path: session_page, label: "Review", icon: "practice", exact: false },
+    { path: test_quiz, label: "Quiz", icon: "quiz", exact: false },
+    // Exact: the content pages under /library belong to the Learn group above.
+    { path: library_page, label: "Library", icon: "book", exact: true },
     { path: progress_page, label: "Progress", icon: "progress", exact: false },
   ];
 

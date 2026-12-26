@@ -1,6 +1,6 @@
 /**
  * @file e2e/exam-prep.e2e.mjs
- * @description Epic 46 / Story 46-7: smoke coverage for exam prep at /learn/exam-prep. Two guest journeys, no live
+ * @description Epic 46 / Story 46-7: smoke coverage for exam prep at /hsk. Two guest journeys, no live
  * backend (the exam-prep routes are stubbed at the network layer):
  *   (a) picker -> timed mock -> keyboard answer -> Submit -> results with the session score, a sign-in prompt and
  *       no history block;
@@ -129,7 +129,7 @@ async function openPicker(browser, timeLimitSeconds) {
   const context = await browser.newContext();
   const page = await context.newPage();
   const seen = await stubExamPrep(page, timeLimitSeconds);
-  await page.goto(`${BASE_URL}/learn/exam-prep`);
+  await page.goto(`${BASE_URL}/hsk`);
   // The error-report consent banner is modal until answered; decline the optional report.
   await page.getByRole("button", { name: "No thanks" }).click();
   await page.getByRole("heading", { level: 1, name: "Exam prep" }).waitFor();

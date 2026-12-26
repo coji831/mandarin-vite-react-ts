@@ -1,7 +1,7 @@
 /**
  * @file features/speaking/components/SpeakingSurface.tsx
  * @description The A1 shadowing + A2 read-aloud speaking surface at
- * `/learn/speaking` (Epic 31 Story 31-7; README Design note §1):
+ * `/speak` (Epic 31 Story 31-7; README Design note §1):
  * `detail` / `focus` / `detail` measure.
  *
  * Page anatomy: `PageShell archetype="detail"` → `PageStack size="default"` →

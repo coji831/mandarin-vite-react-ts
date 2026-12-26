@@ -150,7 +150,7 @@ function renderWizard() {
   lastPathname = "";
   return render(
     <AuthContext.Provider value={GUEST_AUTH}>
-      <MemoryRouter initialEntries={["/learn/tone-gate"]}>
+      <MemoryRouter initialEntries={["/start/tone"]}>
         <LocationProbe />
         <ToneGateWizard recorderSlot={stubRecorderSlot} />
       </MemoryRouter>
@@ -407,7 +407,7 @@ describe("ToneGateWizard — pass, fail and step-4 result", () => {
     expect(localStorage.getItem(TONE_GATE_STORAGE_KEY)).toBeNull();
 
     await user.click(screen.getByRole("button", { name: "Choose your track" }));
-    expect(lastPathname).toBe("/learn/goal-router");
+    expect(lastPathname).toBe("/start");
   });
 
   it("pass: with a track present the pass CTA goes to the dashboard", async () => {

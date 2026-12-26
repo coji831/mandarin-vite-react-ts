@@ -18,7 +18,7 @@
  *
  * // Learn page active
  * export const LearnActive: Story = {
- *   decorators: [withRouter(["/learn"], { outlet: <div>Learn content</div> })],
+ *   decorators: [withRouter(["/library/foundations"], { outlet: <div>Learn content</div> })],
  * };
  */
 import type { Decorator } from "@storybook/react-vite";

@@ -15,7 +15,7 @@
  *
  * Usage:
  *   renderWithProviders(<ReadersPage mode="library" />);
- *   renderWithProviders(<SomePage />, { route: "/learn/radicals?radical=x", auth: { isAuthenticated: false } });
+ *   renderWithProviders(<SomePage />, { route: "/library/radicals?radical=x", auth: { isAuthenticated: false } });
  */
 import { render, type RenderOptions, type RenderResult } from "@testing-library/react";
 import type { ReactElement, ReactNode } from "react";

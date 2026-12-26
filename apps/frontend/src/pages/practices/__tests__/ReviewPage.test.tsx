@@ -97,32 +97,32 @@ describe("ReviewPage — canonical review queue params (Story 35-3)", () => {
     ["tones", "tone-syllable"],
     ["radicals", "radical"],
   ])("auto-starts the ?type=%s session as %s", (rawType, canonical) => {
-    renderReviewPage(`/practices/review?type=${rawType}&filter=due`);
+    renderReviewPage(`/session?type=${rawType}&filter=due`);
 
     expect(screen.getByTestId("review-view")).toHaveTextContent(`${canonical}|due`);
   });
 
   it("pre-selects the canonical type on the picker when only ?type= is present", () => {
-    renderReviewPage("/practices/review?type=char-radical");
+    renderReviewPage("/session?type=char-radical");
 
     expect(screen.getByTestId("picker-preset")).toHaveTextContent("character-radical");
     expect(screen.queryByTestId("review-view")).not.toBeInTheDocument();
   });
 
   it("degrades an unknown ?type= to no preselection", () => {
-    renderReviewPage("/practices/review?type=bogus");
+    renderReviewPage("/session?type=bogus");
 
     expect(screen.getByTestId("picker-preset")).toHaveTextContent("null");
   });
 
   it("navigates to the canonical session URL when a review starts", async () => {
     const user = userEvent.setup();
-    renderReviewPage("/practices/review");
+    renderReviewPage("/session");
 
     await user.click(screen.getByRole("button", { name: "start character-radical" }));
 
     expect(screen.getByTestId("location")).toHaveTextContent(
-      "/practices/review?type=character-radical&filter=due",
+      "/session?type=character-radical&filter=due",
     );
   });
 });
@@ -130,7 +130,7 @@ describe("ReviewPage — canonical review queue params (Story 35-3)", () => {
 describe("ReviewPage — writing-subset copy (Story 35-15, AC9)", () => {
   it("renders the copy beneath the PageHeader description and before ReviewPicker for standard_hsk", () => {
     trackGate("standard_hsk");
-    renderReviewPage("/practices/review");
+    renderReviewPage("/session");
 
     const copy = screen.getByText(WRITING_SUBSET_COPY);
     expect(copy).toBeInTheDocument();
@@ -151,14 +151,14 @@ describe("ReviewPage — writing-subset copy (Story 35-15, AC9)", () => {
     ["null track", null],
   ] as const)("omits the copy for %s", (_label, track) => {
     trackGate(track);
-    renderReviewPage("/practices/review");
+    renderReviewPage("/session");
 
     expect(screen.queryByText(WRITING_SUBSET_COPY)).toBeNull();
   });
 
   it("omits the copy while the phase gate is loading", () => {
     mockUsePhaseGate.mockReturnValue({ phaseGate: null, isLoading: true });
-    renderReviewPage("/practices/review");
+    renderReviewPage("/session");
 
     expect(screen.queryByText(WRITING_SUBSET_COPY)).toBeNull();
   });
@@ -168,14 +168,14 @@ describe("ReviewPage — writing-subset copy (Story 35-15, AC9)", () => {
       phaseGate: { id: "guest-gate", currentPhase: 1, isGuest: true },
       isLoading: false,
     });
-    renderReviewPage("/practices/review");
+    renderReviewPage("/session");
 
     expect(screen.queryByText(WRITING_SUBSET_COPY)).toBeNull();
   });
 
   it("has no control matching /immersion/i on the entry surface", () => {
     trackGate("standard_hsk");
-    const { container } = renderReviewPage("/practices/review");
+    const { container } = renderReviewPage("/session");
 
     expect(screen.queryByRole("button", { name: /immersion/i })).toBeNull();
     expect(screen.queryByRole("link", { name: /immersion/i })).toBeNull();

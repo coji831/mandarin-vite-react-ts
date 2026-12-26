@@ -21,7 +21,7 @@ import { type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Alert, Box, Empty, Input, Spinner } from "@coji831/spine-react";
 import { Button, Icon } from "shared/components";
-import { practices_page } from "shared/constants";
+import { test_quiz } from "shared/constants";
 import { useHanzi } from "shared/hooks";
 import { useQuizSessionStore } from "../../stores/quizSessionStore";
 import { MultipleChoiceView } from "../MultipleChoiceView";
@@ -59,8 +59,8 @@ export function ComprehensionQuestionView() {
           title="No comprehension questions yet"
           description="This passage has no comprehension questions available right now."
           action={
-            <Button variant="secondary" onClick={() => navigate(practices_page)}>
-              Back to Practices
+            <Button variant="secondary" onClick={() => navigate(test_quiz)}>
+              Back to quizzes
             </Button>
           }
         />

@@ -24,8 +24,14 @@ import { withRouter } from "../../../../.storybook/decorators";
 
 const navItems: NavItem[] = [
   { path: "/", label: "Dashboard", icon: "dashboard", exact: true },
-  { path: "/learn", label: "Learn", icon: "learn", exact: false, children: LEARN_NAV_ITEMS },
-  { path: "/practices", label: "Practices", icon: "practice", exact: false },
+  {
+    path: "/library/foundations",
+    label: "Learn",
+    icon: "learn",
+    exact: false,
+    children: LEARN_NAV_ITEMS,
+  },
+  { path: "/session", label: "Review", icon: "practice", exact: false },
   { path: "/library", label: "Library", icon: "book", exact: false },
   { path: "/progress", label: "Progress", icon: "progress", exact: false },
 ];
@@ -65,9 +71,9 @@ export const Default: Story = {
 
 export const ExpandedLearnActive: Story = {
   name: "Expanded — Learn active (hierarchy fixes)",
-  decorators: [withRouter(["/learn/grammar"])],
+  decorators: [withRouter(["/library/grammar"])],
   args: {
-    currentPath: "/learn/grammar",
+    currentPath: "/library/grammar",
   },
 };
 
@@ -82,18 +88,18 @@ export const Edge: Story = {
 
 export const CollapsedRailActive: Story = {
   name: "Collapsed rail — active Learn group (pill + tooltip)",
-  decorators: [withRouter(["/learn/grammar"])],
+  decorators: [withRouter(["/library/grammar"])],
   args: {
-    currentPath: "/learn/grammar",
+    currentPath: "/library/grammar",
     collapsed: true,
   },
 };
 
 export const ChildHierarchy: Story = {
   name: "Learn — active child (indent-only, no rail)",
-  decorators: [withRouter(["/learn/grammar"])],
+  decorators: [withRouter(["/library/grammar"])],
   args: {
-    currentPath: "/learn/grammar",
+    currentPath: "/library/grammar",
   },
 };
 
@@ -104,30 +110,30 @@ export const ChildHierarchy: Story = {
  */
 export const LearnPhaseAheadNothingBlocked: Story = {
   name: "Learn — phase ahead, nothing blocked (phase 1)",
-  decorators: [withRouter(["/learn/foundations"])],
+  decorators: [withRouter(["/library/foundations"])],
   args: {
-    currentPath: "/learn/foundations",
+    currentPath: "/library/foundations",
   },
 };
 
 /**
  * Story 22.5 — split Learn header: the LABEL is the default-landing link
- * (navigates to /learn/foundations) and the CHEVRON is the accordion toggle.
+ * (navigates to /library/foundations) and the CHEVRON is the accordion toggle.
  * Rendered URL-aware (full `location` prop) with sub-state in the URL so the
  * same-path guard is in play: clicking "Foundations" while already on
- * `/learn/foundations?tab=tones` is a no-op that preserves the tab.
+ * `/library/foundations?tab=tones` is a no-op that preserves the tab.
  */
 export const LearnHeaderSplit: Story = {
   name: "Learn — split header (label link + chevron toggle)",
   decorators: [
     (Story) => (
-      <MemoryRouter initialEntries={["/learn/foundations?tab=tones"]}>
+      <MemoryRouter initialEntries={["/library/foundations?tab=tones"]}>
         <Story />
       </MemoryRouter>
     ),
   ],
   args: {
-    currentPath: "/learn/foundations",
-    location: { pathname: "/learn/foundations", search: "?tab=tones" },
+    currentPath: "/library/foundations",
+    location: { pathname: "/library/foundations", search: "?tab=tones" },
   },
 };

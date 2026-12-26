@@ -84,7 +84,7 @@ function renderLoginPage(entry: string | { pathname: string; state?: { from?: st
         <Route path="/auth/login" element={<LoginPage />} />
         <Route path="/auth/register" element={<RegisterStateProbe />} />
         <Route path="/" element={<div>Dashboard Page</div>} />
-        <Route path="/learn/grammar" element={<div>Grammar Page</div>} />
+        <Route path="/library/grammar" element={<div>Grammar Page</div>} />
       </Routes>
     </MemoryRouter>,
   );
@@ -97,7 +97,7 @@ describe("LoginPage return-to-origin", () => {
 
   it("navigates to `location.state.from` on the false→true auth transition", async () => {
     const user = userEvent.setup();
-    renderLoginPage({ pathname: "/auth/login", state: { from: "/learn/grammar" } });
+    renderLoginPage({ pathname: "/auth/login", state: { from: "/library/grammar" } });
     await user.click(screen.getByRole("button", { name: "login-success" }));
     expect(await screen.findByText("Grammar Page")).toBeInTheDocument();
   });
@@ -125,9 +125,9 @@ describe("LoginPage return-to-origin", () => {
 
   it("forwards `location.state` (from) when switching to Register", async () => {
     const user = userEvent.setup();
-    renderLoginPage({ pathname: "/auth/login", state: { from: "/learn/grammar" } });
+    renderLoginPage({ pathname: "/auth/login", state: { from: "/library/grammar" } });
     await user.click(screen.getByRole("button", { name: "switch-to-register" }));
-    expect(await screen.findByText("Register Page /learn/grammar")).toBeInTheDocument();
+    expect(await screen.findByText("Register Page /library/grammar")).toBeInTheDocument();
   });
 
   it("redirects already-authenticated users away from /auth/login on mount", async () => {

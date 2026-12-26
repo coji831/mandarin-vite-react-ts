@@ -76,7 +76,7 @@ describe("RadicalsPage (integration + MSW)", () => {
       http.get(PHASE_GATE_URL, () => HttpResponse.json(PHASE_THREE_GATE)),
     );
 
-    renderWithProviders(<RadicalsPage />, { route: "/learn/radicals" });
+    renderWithProviders(<RadicalsPage />, { route: "/library/radicals" });
 
     // Loading state first
     expect(screen.getByText(/loading radicals/i)).toBeInTheDocument();
@@ -94,7 +94,7 @@ describe("RadicalsPage (integration + MSW)", () => {
     );
 
     renderWithProviders(<RadicalsPage />, {
-      route: "/learn/radicals?view=trees",
+      route: "/library/radicals?view=trees",
       auth: { isAuthenticated: false, user: null },
     });
 

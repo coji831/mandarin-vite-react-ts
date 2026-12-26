@@ -34,10 +34,10 @@ const STATUS: SpeakingStatus = {
 
 function renderPanel(isGuest: boolean) {
   return render(
-    <MemoryRouter initialEntries={["/dashboard"]}>
+    <MemoryRouter initialEntries={["/"]}>
       <Routes>
-        <Route path="/dashboard" element={<SpeakingGuardrailPanel isGuest={isGuest} />} />
-        <Route path="/learn/speaking-prompt" element={<p>prompt page</p>} />
+        <Route path="/" element={<SpeakingGuardrailPanel isGuest={isGuest} />} />
+        <Route path="/speak/prompt" element={<p>prompt page</p>} />
       </Routes>
     </MemoryRouter>,
   );
@@ -128,10 +128,10 @@ describe("SpeakingGuardrailPanel", () => {
 
   it("does not block navigation: the banner leaves other routes reachable", async () => {
     render(
-      <MemoryRouter initialEntries={["/dashboard"]}>
+      <MemoryRouter initialEntries={["/"]}>
         <SpeakingNudgeBanner kind="zero-output" onStartPrompt={() => {}} />
         <Routes>
-          <Route path="/dashboard" element={<a href="/elsewhere">elsewhere</a>} />
+          <Route path="/" element={<a href="/elsewhere">elsewhere</a>} />
         </Routes>
       </MemoryRouter>,
     );

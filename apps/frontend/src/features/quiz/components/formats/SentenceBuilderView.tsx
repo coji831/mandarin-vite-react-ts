@@ -100,7 +100,7 @@ export function SentenceBuilderView({
           description="This phase has no sentences available to assemble right now."
           action={
             <Button variant="secondary" onClick={onExit ?? NOOP}>
-              Back to Practices
+              Back to quizzes
             </Button>
           }
         />

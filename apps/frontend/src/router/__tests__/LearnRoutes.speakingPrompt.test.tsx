@@ -1,17 +1,17 @@
 /**
  * @file router/__tests__/LearnRoutes.speakingPrompt.test.tsx
- * @description Route test for `/learn/speaking-prompt` (Epic 37 Story 37-6):
+ * @description Route test for `/speak/prompt` (Epic 37 Story 37-6):
  * the constant, the unguarded render for guest and signed-in visitors, and the
  * detail archetype shell with exactly one h1.
  */
 import { screen } from "@testing-library/react";
-import { Route, Routes } from "react-router-dom";
+import { Routes } from "react-router-dom";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import type { AuthContextValue } from "features/auth";
-import { learn_speaking_prompt } from "shared/constants";
+import { speak_prompt } from "shared/constants";
 import { server } from "src/mocks/server";
 import { renderWithProviders } from "src/test-utils";
-import { LearnRoutes } from "../LearnRoutes";
+import { learnRoutes } from "../LearnRoutes";
 
 vi.mock("../../pages/learn/foundations/FoundationsPage", () => ({
   FoundationsPage: () => <div>FoundationsPage stub</div>,
@@ -22,17 +22,12 @@ afterEach(() => server.resetHandlers());
 afterAll(() => server.close());
 
 function renderAt(auth: Partial<AuthContextValue>) {
-  return renderWithProviders(
-    <Routes>
-      <Route path="/learn/*" element={<LearnRoutes />} />
-    </Routes>,
-    { route: "/learn/speaking-prompt", auth },
-  );
+  return renderWithProviders(<Routes>{learnRoutes}</Routes>, { route: "/speak/prompt", auth });
 }
 
-describe("LearnRoutes - /learn/speaking-prompt", () => {
+describe("learnRoutes - /speak/prompt", () => {
   it("exposes the route constant", () => {
-    expect(learn_speaking_prompt).toBe("/learn/speaking-prompt");
+    expect(speak_prompt).toBe("/speak/prompt");
   });
 
   it.each([

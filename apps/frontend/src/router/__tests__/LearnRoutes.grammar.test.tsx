@@ -1,11 +1,11 @@
 /**
  * @file router/__tests__/LearnRoutes.grammar.test.tsx
  * @description Integration test (Testing Trophy, INTEGRATION tier) —
- * `/learn/grammar` is OPEN to every visitor (Story 25-3 / A25; BM-1 §3, L6).
+ * `/library/grammar` is OPEN to every visitor (Story 25-3 / A25; BM-1 §3, L6).
  * Story 22.3: Grammar UI — inverted by Story 25-3.
  *
  * - guest at currentPhase 1 → GrammarPage renders (the old PhaseGate redirect
- *   to `/learn/foundations` is deleted)
+ *   to `/library/foundations` is deleted)
  * - currentPhase 2 → GrammarPage renders (unchanged)
  *
  * The MSW gate handler is kept deliberately: it serves the calibrated guest gate
@@ -15,11 +15,11 @@
  */
 import { screen, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
-import { Route, Routes } from "react-router-dom";
+import { Routes } from "react-router-dom";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { server, grammarHandlers } from "src/mocks/server";
 import { renderWithProviders } from "src/test-utils";
-import { LearnRoutes } from "../LearnRoutes";
+import { learnRoutes } from "../LearnRoutes";
 
 // FoundationsPage fetches pinyin data on mount — stub it so the assertion
 // targets the route's page, not unrelated network calls.
@@ -58,16 +58,11 @@ beforeAll(() => server.listen({ onUnhandledRequest: "error" }));
 afterEach(() => server.resetHandlers());
 afterAll(() => server.close());
 
-describe("LearnRoutes — /learn/grammar is un-gated (A25)", () => {
-  // The real app mounts LearnRoutes under `/learn/*` (Router.tsx) — replicate
-  // that wiring so LearnRoutes' internal Routes match `/learn/grammar`.
+describe("learnRoutes — /library/grammar is un-gated (A25)", () => {
+  // The real app nests learnRoutes (Router.tsx) — replicate
+  // that wiring so learnRoutes match `/library/grammar`.
   function renderAtGrammarRoute() {
-    renderWithProviders(
-      <Routes>
-        <Route path="/learn/*" element={<LearnRoutes />} />
-      </Routes>,
-      { route: "/learn/grammar" },
-    );
+    renderWithProviders(<Routes>{learnRoutes}</Routes>, { route: "/library/grammar" });
   }
 
   it("renders the GrammarPage for a guest at Phase 1 (no gate, no redirect)", async () => {

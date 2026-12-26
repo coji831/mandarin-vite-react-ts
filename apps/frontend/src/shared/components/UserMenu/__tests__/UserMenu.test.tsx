@@ -25,7 +25,7 @@ function renderUserMenu(
   };
   return renderWithProviders(
     <Routes>
-      {/* Wildcard so UserMenu renders at any initial route (e.g. "/learn/grammar")
+      {/* Wildcard so UserMenu renders at any initial route (e.g. "/library/grammar")
        * for the "from" navigation test; specific routes below take precedence. */}
       <Route path="*" element={<UserMenu {...merged} />} />
       <Route path="/auth/login" element={<div>Login Page</div>} />
@@ -60,7 +60,7 @@ describe("UserMenu", () => {
     });
 
     it("navigates to /auth/login with the current location as `from`", async () => {
-      renderUserMenu(guestProps, { route: "/learn/grammar" });
+      renderUserMenu(guestProps, { route: "/library/grammar" });
       fireEvent.click(screen.getByRole("button", { name: "Login" }));
       expect(await screen.findByText("Login Page")).toBeInTheDocument();
     });

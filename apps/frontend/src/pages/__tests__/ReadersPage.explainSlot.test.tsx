@@ -139,9 +139,9 @@ vi.mock("features/explain/ExplainSlot", () => ({
 function renderReader() {
   return renderWithProviders(
     <Routes>
-      <Route path="/learn/readers/:passageId" element={<ReadersPage />} />
+      <Route path="/read/:passageId" element={<ReadersPage />} />
     </Routes>,
-    { route: "/learn/readers/p1", auth: { isAuthenticated: true } },
+    { route: "/read/p1", auth: { isAuthenticated: true } },
   );
 }
 

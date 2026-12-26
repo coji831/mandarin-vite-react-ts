@@ -57,16 +57,11 @@ describe("GuestUpsell", () => {
 
   it("forwards router location state when provided", () => {
     render(
-      <GuestUpsell
-        title="T"
-        description="D"
-        to="/auth/register"
-        state={{ from: "/learn/goal-router" }}
-      />,
+      <GuestUpsell title="T" description="D" to="/auth/register" state={{ from: "/start" }} />,
     );
     fireEvent.click(screen.getByRole("button", { name: "Create an account to unlock ▸" }));
     expect(mockNavigate).toHaveBeenCalledWith("/auth/register", {
-      state: { from: "/learn/goal-router" },
+      state: { from: "/start" },
     });
   });
 });

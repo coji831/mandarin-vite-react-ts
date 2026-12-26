@@ -24,11 +24,11 @@ audience: agents
 
 Quiz sessions use a single-page pattern with phase-based routing. All quiz types go through the same page and are distinguished by `?type=` query parameter.
 
-| Route                                               | Component         | Purpose                                              |
-| --------------------------------------------------- | ----------------- | ---------------------------------------------------- |
-| `/practices/quiz?type=<strategy>`                   | `QuizSessionPage` | Active quiz session                                  |
-| `/practices/quiz?type=comprehension&passageId=<id>` | `QuizSessionPage` | Passage comprehension session (`passageId` required) |
-| `/practices/quiz`                                   | `QuizPage`        | Fallback — no strategy selected                      |
+| Route                                          | Component         | Purpose                                              |
+| ---------------------------------------------- | ----------------- | ---------------------------------------------------- |
+| `/test/quiz?type=<strategy>`                   | `QuizSessionPage` | Active quiz session                                  |
+| `/test/quiz?type=comprehension&passageId=<id>` | `QuizSessionPage` | Passage comprehension session (`passageId` required) |
+| `/test/quiz`                                   | `QuizPage`        | Quiz picker — the `QuizCard` entry surface           |
 
 Story 35-12: comprehension is passage-based. The `passageId` query param is the
 route-scoped source (also added to `SEARCH_PARAMS.passageId`) and is threaded
@@ -70,7 +70,7 @@ The quiz system uses the **Strategy Pattern**:
 | `PhaseGateBadge`            | Custom in `components/results/`                   | Phase gate pass/fail badge                                              |
 | `Timer`                     | Custom in `components/`                           | Countdown timer per question                                            |
 | `QuizProgressBar`           | Custom (composes `shared/components/ProgressBar`) | Score progress bar with pass/fail threshold                             |
-| `QuizCard`                  | Custom in `components/`                           | Question card wrapper                                                   |
+| `QuizCard`                  | Custom in `components/`                           | Quiz picker on the `/test/quiz` entry surface                           |
 | `AudioPlayer`               | Custom in `components/`                           | Audio playback for aural questions                                      |
 | `AnswerInput`               | Custom in `components/`                           | Text input for pinyin/character answers                                 |
 | `PinyinToneInput`           | Custom in `components/inputs/`                    | Combined pinyin + tone input                                            |

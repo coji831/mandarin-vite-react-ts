@@ -18,7 +18,7 @@
  *
  * Access: OPEN for every visitor (Story 25-3 / A25 — BM-1 §3 "Learn — all
  * content … browse/demo (no lock)"). The route-level phase gate that used to
- * wrap `/learn/chengyu` is deleted, so the page renders for guests at phase 1
+ * wrap `/library/idioms` is deleted, so the page renders for guests at phase 1
  * exactly as for any other learner. Idiom cards carry no phase/lock state, and
  * phase is sequencing metadata only (`shared/constants/learnNav.ts`) — the page
  * never re-derives a gate. Do not reintroduce a route wall.

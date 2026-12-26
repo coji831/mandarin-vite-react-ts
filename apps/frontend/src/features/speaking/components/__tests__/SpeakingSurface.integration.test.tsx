@@ -1,7 +1,7 @@
 /**
  * @file components/__tests__/SpeakingSurface.integration.test.tsx
  * @description RTL integration tests for the speaking practice surface at
- * `/learn/speaking` (Epic 31 Story 31-7; Testing Trophy INTEGRATION tier).
+ * `/speak` (Epic 31 Story 31-7; Testing Trophy INTEGRATION tier).
  *
  * Drives the REAL `PitchRecorder` (mocked `getUserMedia` / `AudioContext` /
  * `MediaRecorder`), the real hook and service through MSW-mocked endpoints
@@ -201,7 +201,7 @@ function LocationProbe() {
   return null;
 }
 
-function renderSurface(route = "/learn/speaking") {
+function renderSurface(route = "/speak") {
   lastPathname = "";
   return render(
     <MemoryRouter initialEntries={[route]}>
@@ -514,11 +514,11 @@ describe("SpeakingSurface — route/prompt loading, loading (evaluating), disabl
     await user.click(screen.getByRole("button", { name: "Score" }));
     await screen.findByRole("group", { name: "Server score feedback" });
     await user.click(screen.getByRole("button", { name: "Back to Learn" }));
-    expect(lastPathname).toBe("/learn");
+    expect(lastPathname).toBe("/library/foundations");
   });
 
   it("format read-aloud: ?format=read-aloud renders the A2 copy", async () => {
-    renderSurface("/learn/speaking?format=read-aloud");
+    renderSurface("/speak?format=read-aloud");
     expect(await screen.findByRole("heading", { level: 1, name: "你好" })).toBeInTheDocument();
     expect(screen.getByText("Read aloud · 1 of 2")).toBeInTheDocument();
     expect(screen.getByText("Read aloud", { selector: "p" })).toBeInTheDocument();

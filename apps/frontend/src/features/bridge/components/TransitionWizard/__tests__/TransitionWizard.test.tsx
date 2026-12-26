@@ -224,7 +224,7 @@ describe("TransitionWizard", () => {
 
     expect(screen.getByRole("link", { name: "Choose a learning goal" })).toHaveAttribute(
       "href",
-      "/learn/goal-router",
+      "/start",
     );
   });
 

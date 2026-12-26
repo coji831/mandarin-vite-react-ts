@@ -1,6 +1,6 @@
 /**
  * @file e2e/goal-router-capture.e2e.mjs
- * @description Epic 48 / Story 48-11: browser capture of `/learn/goal-router` at 1280 px and 375 px for
+ * @description Epic 48 / Story 48-11: browser capture of `/start` at 1280 px and 375 px for
  * the states listed in `features/goal-router/docs/design.md`, plus a 44 x 44 CSS px touch-target scan
  * on interactive elements at 375 px. Attaches to a dev server that is already running
  * (`E2E_BASE_URL`, default `http://localhost:5173`); it never spawns one. The backend must answer
@@ -43,7 +43,7 @@ function continueButton(page) {
 }
 
 async function openRouter(page) {
-  await page.goto(`${BASE_URL}/learn/goal-router`);
+  await page.goto(`${BASE_URL}/start`);
   await page.getByRole("heading", { name: "Your main goal" }).waitFor({ timeout: 60000 });
   // Decline the app-level crash-report consent banner (the privacy-preserving choice), so it does
   // not overlay the goal-router capture or the touch-target measurement.

@@ -38,9 +38,9 @@ function renderAt(path: string) {
   return render(
     <MemoryRouter initialEntries={[path]}>
       <Routes>
-        <Route path="/learn/exam-prep" element={<ExamPrepPage />} />
-        <Route path="/learn/exam-prep/mock" element={<ExamMockPage />} />
-        <Route path="/learn/exam-prep/results" element={<ExamResultsPage />} />
+        <Route path="/hsk" element={<ExamPrepPage />} />
+        <Route path="/test/mock" element={<ExamMockPage />} />
+        <Route path="/test/results" element={<ExamResultsPage />} />
       </Routes>
     </MemoryRouter>,
   );
@@ -57,7 +57,7 @@ beforeEach(() => {
 
 describe("ExamPrepPage", () => {
   it("renders one h1, a card per part and one primary Start mock, with no request on render", () => {
-    const { container } = renderAt("/learn/exam-prep");
+    const { container } = renderAt("/hsk");
     expect(screen.getByRole("heading", { level: 1, name: "Exam prep" })).toBeTruthy();
     expect(screen.getByText("Listening")).toBeTruthy();
     expect(container.querySelectorAll(".sp-btn-primary")).toHaveLength(1);
@@ -66,7 +66,7 @@ describe("ExamPrepPage", () => {
 
   it("Start mock starts a mock and moves to the timed mock", async () => {
     startMock.mockResolvedValue(MOCK);
-    renderAt("/learn/exam-prep");
+    renderAt("/hsk");
     fireEvent.click(screen.getByRole("button", { name: "Start mock" }));
     await waitFor(() => expect(screen.getByText("Question 1 of 2. 0 answered.")).toBeTruthy());
     expect(screen.getByRole("heading", { level: 1, name: "Reading mock" })).toBeTruthy();
@@ -74,7 +74,7 @@ describe("ExamPrepPage", () => {
 
   it("an empty part shows the empty state", async () => {
     startMock.mockRejectedValue({ status: 404 });
-    renderAt("/learn/exam-prep");
+    renderAt("/hsk");
     fireEvent.click(screen.getByText("Listening"));
     await waitFor(() => expect(screen.getByText("No mock exams yet")).toBeTruthy());
   });
@@ -82,7 +82,7 @@ describe("ExamPrepPage", () => {
 
 describe("ExamMockPage", () => {
   it("without a mock, shows an empty state that leads back to the picker", () => {
-    renderAt("/learn/exam-prep/mock");
+    renderAt("/test/mock");
     expect(screen.getByText("No mock in progress")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Choose a part" }));
     expect(screen.getByRole("heading", { level: 1, name: "Exam prep" })).toBeTruthy();
@@ -90,7 +90,7 @@ describe("ExamMockPage", () => {
 
   it("with a mock, shows the countdown and one primary Next", () => {
     useExamSessionStore.getState().begin(MOCK, Date.now());
-    const { container } = renderAt("/learn/exam-prep/mock");
+    const { container } = renderAt("/test/mock");
     expect(screen.getByText("2:00")).toBeTruthy();
     expect(container.querySelectorAll(".sp-btn-primary")).toHaveLength(1);
     expect(screen.getByRole("button", { name: "Next" })).toBeTruthy();
@@ -99,13 +99,13 @@ describe("ExamMockPage", () => {
 
 describe("ExamResultsPage", () => {
   it("without a score, shows an empty state", () => {
-    renderAt("/learn/exam-prep/results");
+    renderAt("/test/results");
     expect(screen.getByText("No results yet")).toBeTruthy();
   });
 
   it("a user sees score, prediction and history, and one primary button", async () => {
     useExamSessionStore.setState({ score: SCORE });
-    const { container } = renderAt("/learn/exam-prep/results");
+    const { container } = renderAt("/test/results");
     expect(screen.getByRole("heading", { level: 1, name: "Exam results" })).toBeTruthy();
     await waitFor(() => expect(screen.getByRole("table")).toBeTruthy());
     expect(container.querySelectorAll(".sp-btn-primary")).toHaveLength(1);
@@ -114,7 +114,7 @@ describe("ExamResultsPage", () => {
   it("a guest sees the session score, a sign-in prompt and no history", async () => {
     authed = false;
     useExamSessionStore.setState({ score: SCORE });
-    renderAt("/learn/exam-prep/results");
+    renderAt("/test/results");
     expect(screen.getByText("Sign in to save your scores")).toBeTruthy();
     await waitFor(() => expect(fetchPrediction).toHaveBeenCalled());
     expect(fetchAttempts).not.toHaveBeenCalled();
