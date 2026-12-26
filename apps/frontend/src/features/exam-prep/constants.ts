@@ -16,7 +16,7 @@ export const EXAM_PART_LABEL: Record<ExamPart, string> = {
 };
 
 export const EXAM_PART_DESCRIPTION: Record<ExamPart, string> = {
-  listening: "Hear a word and choose its meaning.",
+  listening: "Hear a word and choose its pinyin.",
   reading: "Read a word and choose its meaning.",
 };
 

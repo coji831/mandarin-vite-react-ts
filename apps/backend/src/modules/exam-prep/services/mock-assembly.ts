@@ -4,6 +4,7 @@
  *   the same mock, item for item and option for option. No clock, no I/O, no LLM: items come from
  *   authored words only.
  */
+import { pinyinStringToToneMarks } from "../../../shared/utils/pinyinFormatUtils.js";
 import {
   MOCK_ITEM_COUNT,
   OPTION_COUNT,
@@ -63,7 +64,7 @@ const PART_SPECS: Record<ExamPart, PartSpec> = {
   },
   listening: {
     prompt: (record) => ({ kind: "audio", text: record.simplified }),
-    answer: (record) => record.pinyin.trim(),
+    answer: (record) => pinyinStringToToneMarks(record.pinyin.trim()),
   },
 };
 
