@@ -5,7 +5,8 @@
  *
  * Representative selection is the SINGLE source of truth for which glyph
  * represents each syllable at runtime (pinyin→character map + quiz strategies).
- * Order of precedence per syllable:
+ * Order of precedence per syllable (after the curated entry, a character whose
+ * usual reading is the syllable beats one that only rarely has it):
  *   1. Curated authoring entry (content/seed/curated/pinyin-representatives.json)
  *      → that (syllable, glyph) row is rank 0. When the curated entry declares
  *      `syntheticReading: true` and no genuine CEDICT-derived mapping row exists
@@ -39,6 +40,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { writeJsonAtomic, ensureDir } from "../utils.js";
 import { scriptLogger } from "../logger.js";
+import { toNumbered } from "./pick-reading.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -67,6 +69,8 @@ export interface CharacterFacts {
   glyph: string;
   hskLevel: number | null;
   frequencyRank: number | null;
+  /** The character's readings; the `primary` one is how it is usually said. */
+  readings?: Array<{ pinyin: string; type: string }>;
 }
 
 export interface CuratedRepresentative {
@@ -91,6 +95,13 @@ export interface RepresentativeInput {
 
 // ── Pure logic (unit-testable) ──
 
+function readingFit(ch: CharacterFacts | undefined, syllablePretty: string | undefined): number {
+  const usual = ch?.readings?.find((r) => r.type === "primary")?.pinyin;
+  if (!usual) return 1;
+  // Compared by tone number: some stored readings mark the wrong vowel (líu).
+  return syllablePretty && toNumbered(usual) === toNumbered(syllablePretty) ? 0 : 2;
+}
+
 /** Compare two nullable numbers, nulls LAST, ascending otherwise. */
 function nullsLastNumberCompare(a: number | null, b: number | null): number {
   if (a == null && b == null) return 0;
@@ -104,6 +115,8 @@ interface Candidate {
   readingType: string;
   hskLevel: number | null;
   frequencyRank: number | null;
+  /** 0: usually said this way, 1: no reading data, 2: usually said another way. */
+  readingFit: number;
 }
 
 /**
@@ -112,6 +125,8 @@ interface Candidate {
  * readingType "primary" first → characterId asc.
  */
 function compareCandidates(a: Candidate, b: Candidate): number {
+  // A glyph shown for a syllable must be said that way: 不 is bù, never bū.
+  if (a.readingFit !== b.readingFit) return a.readingFit - b.readingFit;
   const hsk = nullsLastNumberCompare(a.hskLevel, b.hskLevel);
   if (hsk !== 0) return hsk;
   const freq = nullsLastNumberCompare(a.frequencyRank, b.frequencyRank);
@@ -235,6 +250,7 @@ export function computeRepresentativeRanks(input: RepresentativeInput): {
         readingType: m.readingType,
         hskLevel: ch?.hskLevel ?? null,
         frequencyRank: ch?.frequencyRank ?? null,
+        readingFit: readingFit(ch, syllablePretty),
       };
     });
 
@@ -270,7 +286,12 @@ export function computeRepresentativeRanks(input: RepresentativeInput): {
         .filter((_, idx) => idx !== existingIndex)
         .map((m) => {
           const ch = charById.get(m.characterId);
-          return { m, hskLevel: ch?.hskLevel ?? null, frequencyRank: ch?.frequencyRank ?? null };
+          return {
+            m,
+            hskLevel: ch?.hskLevel ?? null,
+            frequencyRank: ch?.frequencyRank ?? null,
+            readingFit: readingFit(ch, syllablePretty),
+          };
         })
         .sort((a, b) =>
           compareCandidates(
@@ -279,12 +300,14 @@ export function computeRepresentativeRanks(input: RepresentativeInput): {
               readingType: a.m.readingType,
               hskLevel: a.hskLevel,
               frequencyRank: a.frequencyRank,
+              readingFit: a.readingFit,
             },
             {
               characterId: b.m.characterId,
               readingType: b.m.readingType,
               hskLevel: b.hskLevel,
               frequencyRank: b.frequencyRank,
+              readingFit: b.readingFit,
             },
           ),
         )

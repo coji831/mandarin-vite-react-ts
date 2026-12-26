@@ -12,7 +12,15 @@
  */
 
 import { ROUTE_PATTERNS } from "@mandarin/shared-constants";
-import { createContext, ReactNode, useCallback, useContext, useEffect, useState } from "react";
+import {
+  createContext,
+  ReactNode,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 
 import { API_CONFIG } from "config";
 import { clearLogoutCallback, requestAccessToken, setLogoutCallback } from "services";
@@ -50,6 +58,10 @@ function isTokenExpired(token: string): boolean {
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [sessionExpired, setSessionExpired] = useState(false);
+  // True while this browser believes it is signed in: a stored token or a user.
+  // A guest's failed boot refresh must not read as an expired session.
+  const hadSessionRef = useRef(!!localStorage.getItem(TOKEN_KEY));
 
   const refreshTokens = useCallback(async () => {
     // Delegate to the shared single-flight refresh (`requestAccessToken` in
@@ -87,6 +99,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             const user = await authService.getCurrentUser();
             if (isMounted) {
               setUser(user);
+              hadSessionRef.current = true;
               // Refresh-cookie restore is an identity transition (the earlier
               // `phaseGate:user` may belong to a different person) — evict it
               // before `usePhaseGate` re-fetches with the restored token.
@@ -111,6 +124,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const user = await authService.getCurrentUser();
         if (isMounted) {
           setUser(user);
+          hadSessionRef.current = true;
         }
       } catch {
         // Refresh failed — the shared refresh already cleared the token and
@@ -161,6 +175,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       localStorage.removeItem(TOKEN_KEY);
       clearPhaseGateCache();
       setUser(null);
+      if (hadSessionRef.current) setSessionExpired(true);
     };
 
     setLogoutCallback(handleApiClientLogout);
@@ -192,6 +207,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // to the previous identity's cached gate.
       clearPhaseGateCache();
       setUser(await resolveSignedInUser(userData));
+      hadSessionRef.current = true;
+      setSessionExpired(false);
     } finally {
       setIsLoading(false);
     }
@@ -220,6 +237,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // sign-up) before `setUser` triggers `usePhaseGate`'s refetch.
       clearPhaseGateCache();
       setUser(await resolveSignedInUser(userData));
+      hadSessionRef.current = true;
+      setSessionExpired(false);
     } finally {
       setIsLoading(false);
     }
@@ -241,6 +260,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       localStorage.removeItem(TOKEN_KEY);
       clearPhaseGateCache();
       setUser(null);
+      hadSessionRef.current = false;
+      setSessionExpired(false);
       setIsLoading(false);
     }
   }, []);
@@ -249,6 +270,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     user,
     isLoading,
     isAuthenticated: !!user,
+    sessionExpired,
     login,
     register,
     logout,

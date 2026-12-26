@@ -14,7 +14,7 @@ import { useAudioItemPlayback } from "shared/hooks";
 import { isAuthFailure } from "shared/api";
 import { ReviewCard } from "./ReviewCard";
 import { ReviewComplete } from "./ReviewComplete";
-import { Progress } from "@coji831/spine-react";
+import { Alert, Progress } from "@coji831/spine-react";
 import { Button, ErrorScreen, LoadingScreen, GuestUpsell } from "shared/components";
 import { login_page } from "shared/constants";
 import { useAuth } from "features/auth";
@@ -54,10 +54,12 @@ export function ReviewView({ onBack, presetType, presetSource }: ReviewViewProps
     totalItems,
     contentType,
     source,
+    unsaved,
+    lost,
   } = useReview();
 
   const { play } = useAudioItemPlayback();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, sessionExpired } = useAuth();
   // Epic 38 / Story 38-7: the audio-first surface applies on the fast_casual track only.
   const { isFastCasual, isLoading: trackLoading } = useAudioFirstTrack();
   const online = useOnlineStatus();
@@ -66,7 +68,16 @@ export function ReviewView({ onBack, presetType, presetSource }: ReviewViewProps
   const [expiredItemId, setExpiredItemId] = useState<string | null>(null);
   // BM-1: a guest can DO the review (session-local queue) — only persistence is
   // locked, so the one ask appears at completion.
-  const isGuest = !isAuthenticated;
+  const isGuest = !isAuthenticated && !sessionExpired;
+  const saveNotice = lost ? (
+    <Alert tone="error" title="A rating was not saved">
+      It could not be sent or kept on this device.
+    </Alert>
+  ) : unsaved > 0 ? (
+    <Alert tone="warn" title={`${unsaved} rating${unsaved === 1 ? "" : "s"} not saved yet`}>
+      Kept on this device and sent the next time you review while signed in.
+    </Alert>
+  ) : null;
 
   const handlePlayAudio = useCallback(
     (text: string) => {
@@ -190,6 +201,8 @@ export function ReviewView({ onBack, presetType, presetSource }: ReviewViewProps
             />
           ) : null}
 
+          {saveNotice}
+
           {/* Flip card */}
           <ReviewCard
             item={currentItem!}
@@ -212,13 +225,16 @@ export function ReviewView({ onBack, presetType, presetSource }: ReviewViewProps
 
     case "complete":
       return (
-        <ReviewComplete
-          result={sessionResult}
-          totalItems={totalItems}
-          onReviewAgain={() => startReview(source, contentType)}
-          onBack={onBack}
-          isGuest={isGuest}
-        />
+        <>
+          {saveNotice}
+          <ReviewComplete
+            result={sessionResult}
+            totalItems={totalItems}
+            onReviewAgain={() => startReview(source, contentType)}
+            onBack={onBack}
+            isGuest={isGuest}
+          />
+        </>
       );
   }
 }

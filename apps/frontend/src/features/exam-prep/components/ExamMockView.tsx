@@ -94,7 +94,9 @@ export function ExamMockView({
           )}
           <RadioGroup
             name={`exam-item-${item.itemId}`}
-            label="Choose the meaning"
+            label={
+              item.prompt.kind === "audio" ? "Choose the pinyin you heard" : "Choose the meaning"
+            }
             layout="vertical"
             options={options}
             value={selectedOptionId}

@@ -10,9 +10,10 @@
  * `recordGuestRating` (srs-core, Story 45-06) and never posted, because the
  * SRS endpoints are requireAuth and there is nothing to persist yet.
  */
-import { useState, useCallback } from "react";
+import { useState, useCallback, useRef } from "react";
 import type { ReviewItem, Rating, ReviewSource, ReviewStep, ReviewSessionResult } from "../types";
 import { reviewService } from "../services/reviewService";
+import { addPendingRating, sendPendingRatings } from "../services/ratingOutbox";
 import { fetchGuestReviewItems, recordGuestRating } from "../services/guestReviewSource";
 import { getReviewStrategy } from "../engine/strategies";
 import { stripToneAndDigits, extractToneNumber } from "@mandarin/shared-utils";
@@ -31,7 +32,13 @@ export function parsePinyinInput(input: string): { pinyin: string; tone: number 
 }
 
 export function useReview() {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
+  // Who this session's ratings belong to, fixed when the queue is fetched: a
+  // session that expires mid-review must not turn into a guest session.
+  const ownerRef = useRef<string | null>(null);
+  const savingRef = useRef(false);
+  const [unsaved, setUnsaved] = useState(0);
+  const [lost, setLost] = useState(false);
   const [items, setItems] = useState<ReviewItem[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [step, setStep] = useState<ReviewStep>("pick");
@@ -93,6 +100,10 @@ export function useReview() {
       try {
         // Registered learners get the scheduled SRS queue; guests get the same
         // cards derived from public content, in memory, for this session only.
+        ownerRef.current = isAuthenticated ? (user?.id ?? null) : null;
+        setLost(false);
+        // Send what an earlier session could not, so the due queue reflects it.
+        setUnsaved(ownerRef.current ? await sendPendingRatings(ownerRef.current) : 0);
         const data = isAuthenticated
           ? await reviewService.fetchItems(src, type)
           : await fetchGuestReviewItems(type);
@@ -110,7 +121,7 @@ export function useReview() {
         setLoading(false);
       }
     },
-    [resetPerItem, isAuthenticated],
+    [resetPerItem, isAuthenticated, user?.id],
   );
 
   const startReview = useCallback(
@@ -229,8 +240,12 @@ export function useReview() {
       const item = items[currentIndex];
       if (!item || step !== "result") return;
 
+      if (savingRef.current) return;
+      savingRef.current = true;
+      const owner = ownerRef.current;
       try {
-        if (isAuthenticated) {
+        if (owner) {
+          if (!isAuthenticated) throw new Error("Session ended");
           await reviewService.recordRating(item.itemType, item.itemId, rating, item.skillDimension);
         } else {
           // Guests: schedule in memory only (Story 45-06). No request, no storage
@@ -238,7 +253,14 @@ export function useReview() {
           recordGuestRating(item.id, rating);
         }
       } catch {
-        // Rating save failed — non-critical, review continues
+        const { itemType, itemId, skillDimension } = item;
+        if (owner && addPendingRating(owner, { itemType, itemId, rating, skillDimension })) {
+          setUnsaved((n) => n + 1);
+        } else {
+          setLost(true);
+        }
+      } finally {
+        savingRef.current = false;
       }
 
       setSessionResult((prev) => ({
@@ -266,6 +288,8 @@ export function useReview() {
 
   return {
     /* State */
+    unsaved,
+    lost,
     step,
     currentItem,
     loading,

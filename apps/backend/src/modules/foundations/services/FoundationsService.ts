@@ -29,13 +29,17 @@ const logger = createLogger("FoundationsService");
 function groupCombosByPair(syllables: PinyinComboRow[]): ComboPair[] {
   const comboMap = new Map<string, { initial: string; final: string; tones: (string | null)[] }>();
   for (const s of syllables) {
+    // The source list has lui and nui, which are not Mandarin syllables. Filtered
+    // here, not in the seed: syllable ids come from the list position.
+    if (/^[ln]ui\d?$/.test(s.syllable)) continue;
     const key = `${s.initial ?? ""}-${s.final ?? ""}`;
     if (!comboMap.has(key)) {
       comboMap.set(key, { initial: s.initial ?? "", final: s.final ?? "", tones: [] });
     }
     const entry = comboMap.get(key)!;
     const toneIdx = s.tone === 0 ? 4 : s.tone - 1;
-    entry.tones[toneIdx] = s.syllable;
+    // ü is written u after j, q and x (ju, jue), never jü.
+    entry.tones[toneIdx] = s.syllable.replace(/^([jqx])ü/, "$1u");
   }
   return Array.from(comboMap.values()).map((c) => ({
     initial: c.initial.replace(/^init_/, ""),

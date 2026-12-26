@@ -12,7 +12,7 @@
 import React from "react";
 import type { ReviewSource } from "../types";
 import { useReviewSources } from "../hooks/useReviewSources";
-import { RadioGroup, Spinner } from "@coji831/spine-react";
+import { RadioGroup, Spinner, Alert } from "@coji831/spine-react";
 import { Button, Icon } from "shared/components";
 import type { IconName } from "shared/components";
 import "./ReviewPicker.css";
@@ -74,6 +74,7 @@ function ReviewPickerComponent({ onStart, presetType }: ReviewPickerProps) {
   const {
     sourceCounts,
     checking,
+    checkFailed,
     selectedType,
     setSelectedType,
     selectedSource,
@@ -117,6 +118,11 @@ function ReviewPickerComponent({ onStart, presetType }: ReviewPickerProps) {
         <label className="review-picker__step-label text-secondary fw-600 font-md">
           Step 2: Source (optional)
         </label>
+        {checkFailed && !checking ? (
+          <Alert tone="warn" title="Could not check what is due">
+            The server did not answer. Due and recent may be missing below.
+          </Alert>
+        ) : null}
         {checking ? (
           <div className="flex-center gap-sm text-tertiary font-sm p-sm">
             <Spinner size="xs" /> Checking available sources...

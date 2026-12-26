@@ -65,7 +65,8 @@ function ReviewCardToneSelectComponent({
               {lang ? <span lang={lang}>{shownChar}</span> : shownChar}
             </button>
           </h1>
-          {item.meaning && showMeaning !== false && (
+          {/* A tone card's meaning is the pitch description, which is the answer. */}
+          {item.meaning && showMeaning !== false && item.itemType !== "tone-syllable" && (
             <span className="review-card__meaning text-secondary fw-500 font-md">
               ({item.meaning})
             </span>

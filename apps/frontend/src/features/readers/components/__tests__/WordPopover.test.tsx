@@ -363,6 +363,7 @@ describe("WordPopover", () => {
     });
 
     it("keeps Save disabled for a guest with a sign-in prompt", async () => {
+      mocks.auth.isAuthenticated = false;
       mocks.fetchWordLookup.mockResolvedValue({ ...HAO, saveDimension: null });
       openFor("好");
       renderPopover();
@@ -370,6 +371,17 @@ describe("WordPopover", () => {
 
       expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
       expect(screen.getByRole("link", { name: "Sign in to save" })).toBeInTheDocument();
+    });
+
+    it("asks a signed-in learner with no track to choose one, never to sign in", async () => {
+      mocks.fetchWordLookup.mockResolvedValue({ ...HAO, saveDimension: null });
+      openFor("好");
+      renderPopover();
+      await screen.findByText("hǎo");
+
+      expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
+      expect(screen.queryByRole("link", { name: "Sign in to save" })).toBeNull();
+      expect(screen.getByRole("link", { name: /Choose your learning goal/ })).toBeInTheDocument();
     });
 
     it("disables Save when there is no word row to save", async () => {

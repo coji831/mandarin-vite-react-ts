@@ -109,7 +109,7 @@
     {
       "content_id": "gr_0002",
       "name": "No inflection — context/time words carry tense",
-      "structure": "Subject + Verb (+ Object) (+ Time word)",
+      "structure": "Subject (+ Time word) + Verb (+ Object)",
       "explanation": "Chinese verbs have no tense, number, or gender inflection: 吃 (chī) can mean eat, eats, ate, or eating depending on context. Tense is understood from time words (昨天 yesterday, 明天 tomorrow), surrounding context, or aspect particles such as 了. The verb form never changes.",
       "phase": 2,
       "hskLevel": 1,
