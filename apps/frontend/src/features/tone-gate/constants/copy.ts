@@ -81,7 +81,7 @@ export const FINALS_TITLE = "Finals";
 export const PASS_TITLE = "You passed the tone gate";
 export const PASS_DESCRIPTION = "The server confirmed your pass. Your track queues are open.";
 export const PASS_CTA_CHOOSE_TRACK = "Choose your track";
-export const PASS_CTA_DASHBOARD = "Back to dashboard";
+export const PASS_CTA_DASHBOARD = "Back to Today";
 
 /** Step 4 — below threshold: retry naming the failing tone pairs. */
 export const FAIL_TITLE = "Not yet — review these tone pairs and try again";

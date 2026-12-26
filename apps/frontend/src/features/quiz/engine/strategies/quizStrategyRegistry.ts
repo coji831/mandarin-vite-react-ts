@@ -6,8 +6,11 @@
  * New strategies register here to be discoverable by the quiz engine.
  *
  * Note: radical-splitter moved to Review system as CharacterRadicalReviewStrategy.
+ * The ids are listed in `shared/constants/quizTypes.ts`, so the page chrome can
+ * tell a session from the picker; add the id there first.
  */
 
+import { isQuizType, type QuizTypeId } from "shared/constants";
 import type { QuizStrategy } from "../../types";
 import { audioToPinyinAndToneStrategy } from "./AudioToPinyinAndToneStrategy";
 import { clozeStrategy } from "./ClozeStrategy";
@@ -23,7 +26,7 @@ import { toneJudgmentStrategy } from "./ToneJudgmentStrategy";
  * what turns `?type=<id>` into a session; an id missing from this map falls back
  * to the empty entry surface with no error (the silent-fallback trap, §26.4.4).
  */
-export const QUIZ_STRATEGIES: Record<string, QuizStrategy> = {
+const STRATEGIES: Record<QuizTypeId, QuizStrategy> = {
   "audio-to-pinyin-tone": audioToPinyinAndToneStrategy,
   "ime-simulator": imeQuizStrategy,
   "radical-gate": radicalGateQuizStrategy,
@@ -36,7 +39,9 @@ export const QUIZ_STRATEGIES: Record<string, QuizStrategy> = {
   comprehension: comprehensionStrategy,
 };
 
+export const QUIZ_STRATEGIES: Record<string, QuizStrategy> = STRATEGIES;
+
 /** Look up a strategy by type string */
 export function getStrategy(type: string): QuizStrategy | undefined {
-  return QUIZ_STRATEGIES[type];
+  return isQuizType(type) ? STRATEGIES[type] : undefined;
 }

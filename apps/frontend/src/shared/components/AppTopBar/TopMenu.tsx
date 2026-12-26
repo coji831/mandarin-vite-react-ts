@@ -32,7 +32,7 @@ const ITEMS: MenuItem[] = [
   { label: "Settings", to: settings_page },
 ];
 
-export type TopMenuLinksProps = {
+type TopMenuLinksProps = {
   isAuthenticated: boolean;
   /** Runs on every item click. */
   onSelect?: () => void;
@@ -69,7 +69,7 @@ export function TopMenuLinks({ isAuthenticated, onSelect }: TopMenuLinksProps) {
   );
 }
 
-export type TopMenuProps = { isAuthenticated: boolean };
+type TopMenuProps = { isAuthenticated: boolean };
 
 export function TopMenu({ isAuthenticated }: TopMenuProps) {
   const { key } = useLocation();

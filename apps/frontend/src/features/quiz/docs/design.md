@@ -44,7 +44,7 @@ not invent a passage-selection route or cross-import the readers feature.
 The quiz system uses the **Strategy Pattern**:
 
 - `QuizStrategy` interface in `types/engine.ts` defines the contract
-- Strategies registered in `engine/strategies/quizStrategyRegistry.ts` (8):
+- Strategies registered in `engine/strategies/quizStrategyRegistry.ts`, with their ids listed in `shared/constants/quizTypes.ts` (8):
   - `audio-to-pinyin-tone`, `ime-simulator`, `radical-gate`, `cloze`, `sentence-building`, `listening-dictation`, `tone-judgment`, `comprehension`
 - Each strategy implements `generateQuestions()` and `evaluateAnswer()`
 - **Note:** `audio-to-type` and `pinyin-to-char` are **not** registered strategies — the registry contains only the eight above. The tone-sandhi drill (`SandhiDrill`) is a **foundations widget** (`features/foundations/components/tones/SandhiDrill.tsx`) served by its own `GET /v1/quiz/sandhi-drill/questions` endpoint — an explicit non-registry exception, not a quiz strategy (Story 21.17)

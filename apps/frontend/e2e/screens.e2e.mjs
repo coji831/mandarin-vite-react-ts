@@ -39,8 +39,9 @@ const LONG_PAGE = "/settings";
  * `rebuiltIn`: the tab still shows today's page, so only the shell is compared with the wireframe (the
  * size and scroll checks still cover the whole page). The owning epic removes the field.
  * `deferred`: wireframe Menu entries a later epic adds, by epic number.
- * `differs`: a known, recorded difference from the wireframe, by check name.
- * A `deferred` entry that has appeared, or a `differs` that no longer differs, fails the run.
+ * `differs`: a known, recorded difference from the wireframe, by check name, with what is built instead.
+ * A `deferred` entry that has appeared, a `differs` that no longer differs, or a built value other than
+ * the recorded one, fails the run.
  */
 const SCREENS = [
   { id: "menu", address: "/", state: { auth: "user", menu: true }, deferred: { Feedback: 57 } },
@@ -55,8 +56,8 @@ const SCREENS = [
     address: "/no-such-page",
     state: { auth: "guest" },
     differs: {
-      menuButton: "the top bar keeps Menu on the not-found page",
-      currentTab: "no tab is current on an unknown address (story 50-2)",
+      menuButton: { built: true, why: "the top bar keeps Menu on the not-found page" },
+      currentTab: { built: null, why: "no tab is current on an unknown address (story 50-2)" },
     },
   },
   { id: "today-everyday", address: "/", state: { auth: "guest" }, rebuiltIn: 51 },
@@ -242,20 +243,22 @@ function smallTargets(page) {
 }
 
 /** Runs one comparison, turning a failed assertion into a line of the report. */
-function compare(failures, label, actual, expected) {
+function compare(failures, label, actual, expected, source = "wireframe") {
   try {
     assert.deepEqual(actual, expected);
   } catch {
     failures.push(
-      `${label}: built ${JSON.stringify(actual)}, wireframe ${JSON.stringify(expected)}`,
+      `${label}: built ${JSON.stringify(actual)}, ${source} ${JSON.stringify(expected)}`,
     );
   }
 }
 
-/** Like `compare`, but a recorded difference must still differ. */
+/** Like `compare`, but a recorded difference must still differ, and in the recorded way. */
 function compareUnlessRecorded(failures, screen, label, actual, expected) {
-  if (!screen.differs?.[label]) return compare(failures, label, actual, expected);
+  const recorded = screen.differs?.[label];
+  if (!recorded) return compare(failures, label, actual, expected);
   if (actual === expected) failures.push(`${label}: recorded as different but now matches`);
+  else compare(failures, label, actual, recorded.built, "recorded difference");
 }
 
 async function checkScreen(page, screen, wanted, viewport) {
@@ -391,7 +394,7 @@ async function main() {
     await mkdir(SHOTS, { recursive: true });
     let failed = 0;
     for (const screen of SCREENS) {
-      for (const [check, why] of Object.entries(screen.differs ?? {})) {
+      for (const [check, { why }] of Object.entries(screen.differs ?? {})) {
         console.log(`  note ${screen.id} differs (${check}): ${why}`);
       }
       for (const [label, epic] of Object.entries(screen.deferred ?? {})) {

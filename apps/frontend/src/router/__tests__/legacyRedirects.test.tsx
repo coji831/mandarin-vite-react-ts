@@ -1,14 +1,22 @@
 /**
  * @file router/__tests__/legacyRedirects.test.tsx
  * @description Epic 50 Story 50-1: every old address lands on its new one with
- * path parameters, query and hash intact, and replaces the history entry.
+ * path parameters, query, hash and navigation state intact, and replaces the
+ * history entry.
  *
  * The table is written out here, not imported, so it checks the redirect list
  * against the route table in the epic README instead of against itself.
  */
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter, Route, Routes, useLocation, useNavigate } from "react-router-dom";
+import {
+  MemoryRouter,
+  Route,
+  Routes,
+  useLocation,
+  useNavigate,
+  type InitialEntry,
+} from "react-router-dom";
 import { describe, expect, it } from "vitest";
 import { LegacyRedirect } from "../LegacyRedirect";
 import { LEGACY_REDIRECTS } from "../legacyRedirects";
@@ -48,17 +56,18 @@ const TABLE: [string, string][] = [
 ];
 
 function Landing() {
-  const { pathname, search, hash } = useLocation();
+  const { pathname, search, hash, state } = useLocation();
   const navigate = useNavigate();
   return (
     <>
       <div data-testid="location">{pathname + search + hash}</div>
+      <div data-testid="state">{JSON.stringify(state)}</div>
       <button onClick={() => navigate(-1)}>Back</button>
     </>
   );
 }
 
-function renderAt(entries: string[]) {
+function renderAt(entries: InitialEntry[]) {
   return render(
     <MemoryRouter initialEntries={entries} initialIndex={entries.length - 1}>
       <Routes>
@@ -75,6 +84,12 @@ describe("legacy address redirects", () => {
   it.each(TABLE)("%s lands on %s with the query and hash intact", (from, to) => {
     renderAt([`${from}?type=radical&filter=due#top`]);
     expect(screen.getByTestId("location").textContent).toBe(`${to}?type=radical&filter=due#top`);
+  });
+
+  it("carries the navigation state to the new address", () => {
+    renderAt([{ pathname: "/learn/readers/p_00001", state: { from: "/progress" } }]);
+    expect(screen.getByTestId("location").textContent).toBe("/read/p_00001");
+    expect(screen.getByTestId("state").textContent).toBe('{"from":"/progress"}');
   });
 
   it("replaces the old entry, so Back does not loop", async () => {

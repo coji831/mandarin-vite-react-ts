@@ -30,7 +30,7 @@ import {
   write_page,
 } from "shared/constants";
 
-export type LegacyRedirectEntry = { from: string; to: string };
+type LegacyRedirectEntry = { from: string; to: string };
 
 export const LEGACY_REDIRECTS: LegacyRedirectEntry[] = [
   { from: "/dashboard", to: dashboard_page },

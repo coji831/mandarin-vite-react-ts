@@ -425,7 +425,7 @@ describe("ToneGateWizard — pass, fail and step-4 result", () => {
     await completeTwoDrills(user);
 
     await waitFor(() => expect(screen.getByText(PASS_TITLE)).toBeInTheDocument());
-    await user.click(screen.getByRole("button", { name: "Back to dashboard" }));
+    await user.click(screen.getByRole("button", { name: "Back to Today" }));
     expect(lastPathname).toBe("/");
   });
 

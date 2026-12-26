@@ -105,7 +105,7 @@ describe("AppLayout tabs (Epic 50 Story 50-2)", () => {
     ["/start", "/"],
     ["/start/tone", "/"],
     ["/session?type=radical&filter=due", "/"],
-    ["/test/quiz?type=audio-to-type", "/hsk"],
+    ["/test/quiz?type=cloze", "/hsk"],
     ["/test/mock", "/hsk"],
     ["/test/results", "/hsk"],
     ["/speak/prompt", "/speak"],

@@ -531,7 +531,7 @@ describe("GoalRouterWizard — registered commit", () => {
       release();
     });
 
-    const backLink = await screen.findByRole("link", { name: "Back to dashboard" });
+    const backLink = await screen.findByRole("link", { name: "Back to Today" });
     const confirmation = backLink.closest("[tabindex='-1']") as HTMLElement;
 
     expect(calls).toBe(1);
@@ -594,7 +594,7 @@ describe("GoalRouterWizard — registered commit", () => {
       expect(screen.getByRole("button", { name: "Try again" })).toBeInTheDocument();
 
       await user.click(screen.getByRole("button", { name: "Try again" }));
-      await screen.findByRole("link", { name: "Back to dashboard" });
+      await screen.findByRole("link", { name: "Back to Today" });
       expect(calls).toBe(2);
     },
   );
@@ -649,7 +649,7 @@ describe("GoalRouterWizard — registered commit", () => {
     expect(screen.getByText("Current track: Standard HSK.")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Start Standard HSK" }));
-    const backLink = await screen.findByRole("link", { name: "Back to dashboard" });
+    const backLink = await screen.findByRole("link", { name: "Back to Today" });
     const confirmation = backLink.closest("[tabindex='-1']") as HTMLElement;
 
     expect(calls).toBe(1);
@@ -870,7 +870,7 @@ describe("GoalRouterWizard — guest semantics and sign-in handoff", () => {
 
     await user.click(screen.getByRole("button", { name: "Start Standard HSK" }));
 
-    await screen.findByRole("link", { name: "Back to dashboard" });
+    await screen.findByRole("link", { name: "Back to Today" });
     expect(calls).toBe(1);
     expect(postedBody).toEqual({
       objective: "certification",
@@ -938,7 +938,7 @@ describe("GoalRouterWizard — guest semantics and sign-in handoff", () => {
 
     await user.click(screen.getByRole("button", { name: "Try again" }));
 
-    const backLink = await screen.findByRole("link", { name: "Back to dashboard" });
+    const backLink = await screen.findByRole("link", { name: "Back to Today" });
     const confirmation = backLink.closest("[tabindex='-1']") as HTMLElement;
     expect(calls).toBe(2);
     expect(postedBody).toEqual({

@@ -160,8 +160,17 @@ async function walk(): Promise<string[]> {
   return [...seen];
 }
 
+const STATIC_ROUTES = new Set(pageRoutes().filter((path) => !path.includes(":")));
+
+/**
+ * An address that is a page of its own never counts for a param route:
+ * `/read/made-for-you` does not show that the passage page is reachable.
+ */
+const reaches = (route: string, path: string) =>
+  matchPath(route, path) !== null && (path === route || !STATIC_ROUTES.has(path));
+
 const unreached = (reached: string[]) =>
-  REQUIRED.filter((route) => !reached.some((path) => matchPath(route, path)));
+  REQUIRED.filter((route) => !reached.some((path) => reaches(route, path)));
 
 beforeEach(() => {
   localStorage.clear();

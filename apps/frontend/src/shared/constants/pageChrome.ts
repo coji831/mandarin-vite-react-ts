@@ -18,6 +18,8 @@
  *     one list in `tabs.ts` (Epic 50 Story 50-2). A hidden screen renders
  *     neither rail nor bar, whatever its mode.
  */
+import { normalizeReviewItemType } from "@mandarin/shared-constants";
+import { isQuizType } from "./quizTypes";
 import { TAB_HIDDEN_SCREENS, TABS, type TabId } from "./tabs";
 
 export type PageMode = "browse" | "focus" | "auth";
@@ -118,16 +120,17 @@ const ROUTE_ARCHETYPES: RouteArchetypeEntry[] = [
  * Routes whose mode depends on the QUERY, because one route hosts two surfaces
  * (rework-proposal §4 + §7): a picker/empty entry surface (Browse) and a live
  * session (Focus). A session is `detail`/Focus by the dual-mode chrome law, and
- * the learner has not started one until every required param is present.
- * `requiredParams.length === 0` would make every visit a session — never do it.
+ * the learner has not started one until the query holds values the page accepts:
+ * anything else renders the picker.
  */
 type SessionQueryEntry = {
   path: string;
-  /** Archetype while no session param is present (the entry surface). */
+  /** Archetype while the query starts no session (the entry surface). */
   entryArchetype: string;
-  /** Archetype once EVERY `requiredParams` key is present (the session). */
+  /** Archetype of the session. */
   sessionArchetype: string;
-  requiredParams: string[];
+  /** The test the page applies before it renders a session. */
+  startsSession: (params: URLSearchParams) => boolean;
 };
 
 const SESSION_QUERY_ROUTES: SessionQueryEntry[] = [
@@ -135,37 +138,29 @@ const SESSION_QUERY_ROUTES: SessionQueryEntry[] = [
     path: "/session",
     entryArchetype: "overview",
     sessionArchetype: "detail",
-    // ReviewPage only auto-starts when BOTH are present.
-    requiredParams: ["type", "filter"],
+    // ReviewPage only auto-starts with a known type AND a filter.
+    startsSession: (params) =>
+      normalizeReviewItemType(params.get("type")) !== null && Boolean(params.get("filter")),
   },
   {
     path: "/test/quiz",
     entryArchetype: "empty",
     sessionArchetype: "detail",
-    requiredParams: ["type"],
+    // QuizPage renders the picker for an unregistered type.
+    startsSession: (params) => isQuizType(params.get("type")),
   },
 ];
-
-/** True when `search` carries every param in `requiredParams` (non-empty values). */
-function hasSessionParams(search: string, requiredParams: string[]): boolean {
-  if (requiredParams.length === 0) return false;
-  const params = new URLSearchParams(search);
-  return requiredParams.every((key) => {
-    const value = params.get(key);
-    return value !== null && value !== "";
-  });
-}
 
 /** Resolve a route pathname (+ optional query) to its declared archetype. */
 export function resolveArchetype(pathname: string, search = ""): string {
   // Query-dependent override FIRST for the two routes that host two surfaces:
   // the no-query reading is the table's declared archetype (the ledger records
-  // that), and a complete session query promotes the route to its session
+  // that), and a valid session query promotes the route to its session
   // archetype. Evaluated before the table lookup so an EXACT table entry cannot
   // short-circuit it.
   const sessionRoute = SESSION_QUERY_ROUTES.find((r) => r.path === pathname);
   if (sessionRoute) {
-    return hasSessionParams(search, sessionRoute.requiredParams)
+    return sessionRoute.startsSession(new URLSearchParams(search))
       ? sessionRoute.sessionArchetype
       : sessionRoute.entryArchetype;
   }
@@ -215,7 +210,7 @@ export function resolveTabHiddenExit(pathname: string, search = ""): string | nu
   if (!screen) return null;
   if (screen.sessionOnly) {
     const session = SESSION_QUERY_ROUTES.find((r) => r.path === screen.path);
-    if (!session || !hasSessionParams(search, session.requiredParams)) return null;
+    if (!session?.startsSession(new URLSearchParams(search))) return null;
   }
   return screen.closeTo;
 }

@@ -36,6 +36,8 @@ export {
   register_page,
   admin_telemetry_kpis,
 } from "./paths";
+export { QUIZ_TYPE_IDS, isQuizType } from "./quizTypes";
+export type { QuizTypeId } from "./quizTypes";
 export { TABS, TAB_HIDDEN_SCREENS } from "./tabs";
 export type { Tab, TabId, TabHiddenScreen } from "./tabs";
 export {

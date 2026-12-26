@@ -1674,7 +1674,7 @@ components:
           minLength: 1
           maxLength: 120
           description: Pathname only — no query string or hash
-          example: /learn/speaking
+          example: /speak
         source:
           type: string
           enum: [error, unhandledrejection, react-boundary]

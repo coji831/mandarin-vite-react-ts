@@ -35,6 +35,7 @@ The screens and the map of which epic owns them are in `docs/planning/epics-50-5
 | Screen check, mutated: unknown id in the list                                                                              | Fails: `screen id not in wireframes.html: "no-such-screen"`                                                                |
 | Mutated: rail and bar removed; tabs placed inside the menu sheet; a tab label changed                                      | Fails on tabs shown, hidden and order, and on the current tab; with no bar the last-item check fails too                   |
 | Mutated: wrong tab marked current; Menu shown only on Today                                                                | Fails on current tab and Menu button, and reports both recorded `notfound` differences as stale                            |
+| Mutated: Read marked current on an unknown address                                                                         | Fails at all three widths: `currentTab: built "Read", recorded difference null`                                            |
 | Mutated: a Menu entry renamed, Feedback added, the signed-in note and the not-found button reworded                        | Fails on Menu entries, Menu notes and main button                                                                          |
 | Mutated: 900 px block on a page; Menu button 30 px tall; card title no longer stretched over its card                      | Fails on sideways scroll at 320 and 360 px, and on 44 px targets                                                           |
 | Mutated: bottom bar `position: fixed`                                                                                      | Fails: the last item on `/settings` is covered at 320 and 360 px                                                           |
@@ -50,11 +51,13 @@ Each mutation was reverted after its run.
 - Commits: one, `feat(epic-50): check built screens against the wireframe`.
 - Landed: `apps/frontend/e2e/screens.e2e.mjs` in `npm run e2e`, the two review stops in the `epic-plan` and
   `epic-close` skills, and a 48 px "Practise the four tones" button on the guest Today page (it was 36 px).
-  The `epic-close` exit gate was also worded more briefly to stay inside its size budget.
+  The `epic-close` exit gate was reworded with its requirements kept, and two repeated phrases elsewhere in the
+  skill were cut to stay inside its size budget.
 - Screenshots, wireframe on the left: `verification-artifacts/screens/<id>-<320|360|desktop>.png` (not committed).
 - A new screen is one line in `SCREENS`; an epic that rebuilds a tab removes its `rebuiltIn` field, which turns
   the main button check on.
-- Recorded differences from the wireframe, for the owner's audit:
+- Recorded differences from the wireframe, for the owner's audit (the check holds the built value of the first
+  two, so any other value fails):
   - `notfound`: the top bar keeps Menu, and no tab is marked current (the wireframe marks Today).
   - `notfound`: a description sits under the heading, and the button label is underlined.
   - `menu`, `menu-guest`: no Feedback entry (epic 57); Close is an icon named "Close", not the word.
