@@ -37,9 +37,10 @@
  * UIUX D-5) rather than falsely reporting it as granted.
  */
 import { useState } from "react";
-import { Outlet, useLocation } from "react-router-dom";
+import { Outlet, useLocation, useNavigate } from "react-router-dom";
+import { Alert } from "@coji831/spine-react";
 
-import { practices_page, progress_page } from "../constants/paths";
+import { login_page, practices_page, progress_page } from "../constants/paths";
 import { resolvePageMode, chromeForMode } from "../constants/pageChrome";
 import { LEARN_NAV_ITEMS } from "../constants/learnNav";
 import { AppTopBar, ErrorCaptureConsentBanner, SideNav, type NavItem } from "shared/components";
@@ -61,8 +62,9 @@ export { AppLayout };
 const SIDEBAR_COLLAPSE_KEY = "mandarin:sidebar-collapsed";
 
 function AppLayout({ initialCollapsed }: { initialCollapsed?: boolean } = {}) {
-  const { user, isAuthenticated, logout } = useAuth();
+  const { user, isAuthenticated, logout, sessionExpired } = useAuth();
   const location = useLocation();
+  const navigate = useNavigate();
 
   // Error-capture consent (Story 33-7): `getConsentStatus()` is default-deny —
   // absent is `undecided` (banner shown), a storage read throw is `denied`
@@ -160,6 +162,19 @@ function AppLayout({ initialCollapsed }: { initialCollapsed?: boolean } = {}) {
             onAllow={handleAllowErrorReports}
             onDecline={handleDeclineErrorReports}
           />
+        )}
+        {sessionExpired && !isAuthPage && (
+          <Alert
+            tone="warn"
+            title="Your session ended"
+            action={{
+              label: "Sign in again",
+              onClick: () =>
+                navigate(login_page, { state: { from: location.pathname + location.search } }),
+            }}
+          >
+            Sign in again to keep saving your work.
+          </Alert>
         )}
         <main className="app-content flex flex-col flex-1">
           <Outlet />

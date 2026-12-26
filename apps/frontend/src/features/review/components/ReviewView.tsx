@@ -59,7 +59,7 @@ export function ReviewView({ onBack, presetType, presetSource }: ReviewViewProps
   } = useReview();
 
   const { play } = useAudioItemPlayback();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, sessionExpired } = useAuth();
   // Epic 38 / Story 38-7: the audio-first surface applies on the fast_casual track only.
   const { isFastCasual, isLoading: trackLoading } = useAudioFirstTrack();
   const online = useOnlineStatus();
@@ -68,7 +68,7 @@ export function ReviewView({ onBack, presetType, presetSource }: ReviewViewProps
   const [expiredItemId, setExpiredItemId] = useState<string | null>(null);
   // BM-1: a guest can DO the review (session-local queue) — only persistence is
   // locked, so the one ask appears at completion.
-  const isGuest = !isAuthenticated;
+  const isGuest = !isAuthenticated && !sessionExpired;
   const saveNotice = lost ? (
     <Alert tone="error" title="A rating was not saved">
       It could not be sent or kept on this device.
