@@ -4,7 +4,7 @@ paths:
   - "**/quiz/**/*.ts"
   - "**/quiz/**/*.tsx"
   - "**/pages/practices/**/*.tsx"
-  - "**/router/PracticesRoutes.tsx"
+  - "**/router/Router.tsx"
   - "**/shared/constants/paths.ts"
 ---
 
@@ -24,17 +24,17 @@ QuizPage (?type=) → QuizSessionPage → useQuizEngine → quizSessionStore →
 
 ### Adding a New Quiz Mode
 
-1. **Extend `StrategyType`** — Add the new type string to `features/quiz/types/engine.ts`
+1. **Add the id** — Add the new type string to `QUIZ_TYPE_IDS` in `shared/constants/quizTypes.ts` and to `StrategyType` in `features/quiz/types/engine.ts`
 2. **Create strategy** — New file in `features/quiz/engine/strategies/<Name>Strategy.ts` implementing `QuizStrategy` interface
-3. **Register strategy** — Add to `QUIZ_STRATEGIES` in `features/quiz/engine/strategies/index.ts`
-4. **Create custom input view** (if needed) — New component in `features/quiz/components/<name>/`, add to `QuizRouter.tsx`
+3. **Register strategy** — Add to the typed `STRATEGIES` map in `features/quiz/engine/strategies/quizStrategyRegistry.ts`
+4. **Name its question view** — Add the type to `QUESTION_VIEWS` in `features/quiz/components/questionViews.ts`; for a custom input view, create the component in `features/quiz/components/<name>/`
 5. **Route via query param** — Use `?type=<strategy-type>` via existing `QuizPage.tsx`
 
 ### Routing Conventions
 
-- ✅ DO use `?type=` query param: `/practices/quiz?type=ime-simulator`
-- ✅ DO navigate from `PracticesPage.tsx` via: ``navigate(`${practices_quiz}?type=...`)``
-- ❌ DON'T create standalone routes like `/practices/quiz/ime-simulator`
+- ✅ DO use `?type=` query param: `/test/quiz?type=ime-simulator`
+- ✅ DO navigate as `takeQuiz` in `features/quiz/hooks/useQuizCard.ts` does: `navigate(withSearchParams(test_quiz, { type }))`
+- ❌ DON'T create standalone routes like `/test/quiz/ime-simulator`
 - ❌ DON'T create standalone quiz page components
 
 ### Data Sources
@@ -52,10 +52,10 @@ Always reuse these existing quiz components instead of reimplementing: `Timer` (
 
 The quiz system supports dynamic values per strategy:
 
-- `QuizResults.tsx` — Reads `passThreshold` from the strategy (NOT hardcoded 90%)
-- `QuizSessionPage.tsx` — Renders dynamic header: `"Phase {strategy.phase} Quiz — {strategy.label}"`
+- `QuizResults.tsx` — Reads `passThreshold` from the store's `strategyConfig`, fetched from the backend (NOT hardcoded 90%)
+- `QuizSessionPage.tsx` — Renders dynamic header: `"Quiz: {strategy.label}"`
 - `PhaseGateBadge` — Supports `unlockedPhase` prop for correct phase number on pass
-- `Timer` — Gets initial value from `strategy.timeLimitMinutes * 60`
+- `Timer` — Reads the store's `timer`, which starts at `strategyConfig.timeLimitMinutes * 60`
 
 ## ✅ DO
 
