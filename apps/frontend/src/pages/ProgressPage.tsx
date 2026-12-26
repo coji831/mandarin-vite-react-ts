@@ -17,11 +17,21 @@
  */
 import { useNavigate } from "react-router-dom";
 import { Box, Empty, Skeleton } from "@coji831/spine-react";
-import { Button, ErrorScreen, PageHeader, PageShell, PageStack, Icon } from "shared/components";
+import {
+  Button,
+  ErrorScreen,
+  PageHeader,
+  PageLinks,
+  PageShell,
+  PageStack,
+  Icon,
+} from "shared/components";
 import { session_page } from "shared/constants";
 import { ProgressSummaryCard, useProgressSummary } from "features/progress";
 
 export { ProgressPage };
+
+const REVIEW_LINKS = [{ label: "Review session", to: session_page }];
 
 function ProgressPage() {
   const navigate = useNavigate();
@@ -31,6 +41,7 @@ function ProgressPage() {
     <PageShell archetype="settings">
       <PageStack size="default">
         <PageHeader title="Your Progress" description="The numbers PinyinPal can measure today." />
+        <PageLinks label="Practice" links={REVIEW_LINKS} />
 
         {summary.isLoading ? (
           <div className="flex-col gap-md" role="status" aria-label="Loading progress">

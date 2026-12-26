@@ -26,6 +26,8 @@ export { SideNav } from "./SideNav/SideNav";
 export type { SideNavProps } from "./SideNav/SideNav";
 export { BottomNav } from "./BottomNav/BottomNav";
 export type { BottomNavProps } from "./BottomNav/BottomNav";
+export { PageLinks } from "./PageLinks/PageLinks";
+export type { PageLink, PageLinksProps } from "./PageLinks/PageLinks";
 export { PageHeader } from "./PageHeader/PageHeader";
 export type { PageHeaderProps } from "./PageHeader/PageHeader";
 export { PageShell } from "./PageShell/PageShell";

@@ -19,9 +19,11 @@ import {
   ErrorScreen,
   LoadingScreen,
   PageHeader,
+  PageLinks,
   PageShell,
   PageStack,
 } from "shared/components";
+import { speak_prompt } from "shared/constants";
 import { useAudioItemPlayback, useHanzi } from "shared/hooks";
 import {
   BACK_TO_LEARN_LABEL,
@@ -39,6 +41,8 @@ import {
 } from "../constants";
 import { useSpeakingSession } from "../hooks";
 import { SpeakingTaskCard } from "./SpeakingTaskCard";
+
+const PROMPT_LINKS = [{ label: "Guided speaking prompt", to: speak_prompt }];
 
 export function SpeakingSurface() {
   const session = useSpeakingSession();
@@ -65,11 +69,14 @@ export function SpeakingSurface() {
   if (session.loadState === "error") {
     return (
       <PageShell archetype="detail">
-        <ErrorScreen
-          title={LOAD_ERROR_TITLE}
-          error={session.loadError ?? LOAD_ERROR_FALLBACK}
-          onRetry={session.handleReload}
-        />
+        <PageStack size="default">
+          <ErrorScreen
+            title={LOAD_ERROR_TITLE}
+            error={session.loadError ?? LOAD_ERROR_FALLBACK}
+            onRetry={session.handleReload}
+          />
+          <PageLinks label="More speaking" links={PROMPT_LINKS} />
+        </PageStack>
       </PageShell>
     );
   }
@@ -156,6 +163,8 @@ export function SpeakingSurface() {
             }
           />
         )}
+
+        <PageLinks label="More speaking" links={PROMPT_LINKS} />
 
         <CompletionSlot
           label={COMPLETION_LABEL}

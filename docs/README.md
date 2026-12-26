@@ -493,7 +493,7 @@ Full-system documentation coverage per area. Detail + doc-debt queue live in the
 
 ## Flags
 
-- ⚠️ shared/components/README.md lists 7 of 44 shared components — stale
+- ⚠️ shared/components/README.md lists 7 of 45 shared components — stale
 - ⚠️ A1 auth: review (2026-07-20 > 6 weeks)
 - ⚠️ A1 character-hub: review (2026-07-22 > 6 weeks)
 - ⚠️ A1 foundations: review (2026-10-30 > 6 weeks)

@@ -8,8 +8,14 @@ import { Button } from "@coji831/spine-react";
 import { useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { ExamPartPicker, useExamPicker } from "features/exam-prep";
-import { PageHeader, PageShell, PageStack } from "shared/components";
-import { test_mock } from "shared/constants";
+import { PageHeader, PageLinks, PageShell, PageStack } from "shared/components";
+import { hsk_bridge, test_mock, test_quiz, write_page } from "shared/constants";
+
+const PRACTICE_LINKS = [
+  { label: "Writing practice", to: write_page },
+  { label: "Quiz", to: test_quiz },
+  { label: "Switch your study path", to: hsk_bridge },
+];
 
 export function ExamPrepPage() {
   const navigate = useNavigate();
@@ -34,6 +40,7 @@ export function ExamPrepPage() {
             Start mock
           </Button>
         </PageHeader>
+        <PageLinks label="More HSK practice" links={PRACTICE_LINKS} />
         <ExamPartPicker
           status={picker.status}
           parts={picker.parts}

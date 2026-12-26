@@ -18,9 +18,9 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { usePhaseGate } from "shared/hooks";
 import { Skeleton } from "@coji831/spine-react";
-import { PageShell, PageStack } from "shared/components";
+import { PageLinks, PageShell, PageStack } from "shared/components";
 import { ContentPlanStrip } from "features/content-plan";
-import { library_foundations } from "shared/constants";
+import { library_foundations, start_page, start_tone } from "shared/constants";
 import { DashboardWelcome, DashboardSections } from "features/dashboard";
 import { DashboardGuest } from "features/dashboard";
 import { useAuth } from "features/auth";
@@ -52,6 +52,11 @@ const PHASE_FALLBACK_TITLE = "Self-Directed Study";
 
 /** The tone drill that stands in for the (not yet live) grading demo. */
 const TONE_DRILL_PATH = `${library_foundations}/reference?tab=tones`;
+
+const SETUP_LINKS = [
+  { label: "Learning goal", to: start_page },
+  { label: "Tone check", to: start_tone },
+];
 
 function DashboardPage() {
   const navigate = useNavigate();
@@ -109,6 +114,7 @@ function DashboardPage() {
       )}
       <PageStack size="default">
         <ContentPlanStrip />
+        <PageLinks label="Study setup" links={SETUP_LINKS} />
       </PageStack>
     </PageShell>
   );

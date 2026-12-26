@@ -333,6 +333,16 @@
         "states": ["default"]
       }
     },
+    "PageLinks": {
+      "description": "A named navigation row of plain links to other pages, each at least 44px both ways (spine TextLink around a router Link). Keeps every page reachable until its epic rebuilds the host page.",
+      "importPath": "shared/components",
+      "variants": [],
+      "tokens": ["--sp-control-height", "--space-md"],
+      "storybook": {
+        "storyFile": "apps/frontend/src/shared/components/PageLinks/PageLinks.stories.tsx",
+        "states": ["default", "edge"]
+      }
+    },
     "PageHeader": {
       "description": "Precision-minimal page header (overview). Renders the page's single <h1> with optional eyebrow, description, and a top-right CTA slot (≤1 primary Button). No border, no background.",
       "importPath": "shared/components",

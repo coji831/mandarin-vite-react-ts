@@ -23,7 +23,15 @@ import { useState, useCallback, useEffect, useMemo, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Box } from "@coji831/spine-react";
 import { LEARNING_TRACKS } from "@mandarin/shared-constants";
-import { ErrorScreen, LoadingScreen, PageHeader, PageShell, PageStack } from "shared/components";
+import {
+  ErrorScreen,
+  LoadingScreen,
+  PageHeader,
+  PageLinks,
+  PageShell,
+  PageStack,
+} from "shared/components";
+import { read_made_for_you } from "shared/constants";
 import { useAudioManager } from "shared/hooks";
 import type { AudioBehavior, PlayableItem } from "shared/audio";
 import {
@@ -49,6 +57,7 @@ import { ExplainSlot } from "../../../features/explain";
 const EMPTY_ITEMS: PlayableItem[] = [];
 
 const LIBRARY_PATH = "/read";
+const LIST_LINKS = [{ label: "Made for you", to: read_made_for_you }];
 
 export function ReadersPage() {
   const navigate = useNavigate();
@@ -413,6 +422,8 @@ export function ReadersPage() {
           title="Graded Readers"
           description="Read graded passages with sentence audio, word popovers, and saved progress."
         />
+
+        <PageLinks label="More reading" links={LIST_LINKS} />
 
         <ReaderLibrary
           passages={passagesWithProgress}
