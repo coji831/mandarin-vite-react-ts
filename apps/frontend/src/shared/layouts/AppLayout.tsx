@@ -3,7 +3,7 @@
  *
  * Root layout for the entire application.
  *
- * Story 22.4: composes AppTopBar (account UserMenu) + the five tabs + <main>
+ * Story 22.4: composes AppTopBar (the Menu) + the five tabs + <main>
  * Outlet. Sidebar collapse state is persisted via localStorage.
  *
  * Epic 50 Story 50-2: the tabs are a left rail (SideNav) above 767px and a
@@ -53,7 +53,7 @@ import { AppTopBar, BottomNav, ErrorCaptureConsentBanner, SideNav } from "shared
 import { getConsentStatus, setConsentStatus as persistConsentStatus } from "shared/errors";
 // NOTE (deliberate exception): AppLayout (shared) imports from features for the
 // two app-wide surfaces that MUST be mounted once at the shell — the account
-// chrome from `features/auth` (`user`, `isAuthenticated`, `logout`) and the
+// chrome from `features/auth` (`isAuthenticated`, `sessionExpired`) and the
 // lexical hub peek sheet from `features/lexical-hub/components`. Post-A25
 // (Story 25-3) the shell reads no phase, so sign-in state here is account chrome,
 // not gating. Both shared → feature inversions are intentional and should NOT be
@@ -68,7 +68,7 @@ export { AppLayout };
 const SIDEBAR_COLLAPSE_KEY = "mandarin:sidebar-collapsed";
 
 function AppLayout({ initialCollapsed }: { initialCollapsed?: boolean } = {}) {
-  const { user, isAuthenticated, logout, sessionExpired } = useAuth();
+  const { isAuthenticated, sessionExpired } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -115,7 +115,7 @@ function AppLayout({ initialCollapsed }: { initialCollapsed?: boolean } = {}) {
   // Mode-aware chrome (dual-mode chrome law, page-archetypes.md §0): the mode
   // comes from the page's archetype, not per-page hacks. Focus = rail collapsed
   // + recessed top bar; Browse = rail expanded + standard top bar; auth = no rail
-  // (the UserMenu top bar remains so auth pages are never a dead-end).
+  // (the top bar remains, with its Close link, so auth pages are never a dead end).
   const mode = resolvePageMode(location.pathname, location.search);
   const chrome = chromeForMode(mode);
   const isFocusMode = mode === "focus";
@@ -142,9 +142,7 @@ function AppLayout({ initialCollapsed }: { initialCollapsed?: boolean } = {}) {
 
       <div className="app-main flex flex-col flex-1">
         <AppTopBar
-          user={user}
           isAuthenticated={isAuthenticated}
-          logout={logout}
           variant={chrome.topbar === "recessed" ? "recessed" : "standard"}
           closeTo={closeTo ?? undefined}
         />

@@ -81,7 +81,7 @@ const meta: Meta<AppLayoutArgs> = {
     docs: {
       description: {
         component:
-          "Root application layout — AppTopBar (UserMenu) + five tabs (rail above 767px, bottom bar below) + Outlet. Lexical sessions are routed detail pages, not an overlay.",
+          "Root application layout — AppTopBar (Menu) + five tabs (rail above 767px, bottom bar below) + Outlet. Lexical sessions are routed detail pages, not an overlay.",
       },
     },
   },
@@ -119,7 +119,7 @@ export const LoggedInNoTabCurrent: Story = {
 
 /**
  * CollapsedRail — desktop mini-rail (the 22.4 bug scenario). Auth chrome is
- * gone from the rail entirely (it lives in the AppTopBar UserMenu), so there
+ * gone from the rail entirely (account actions live in the top Menu), so there
  * is no oversized button / stray border / overlap.
  */
 export const CollapsedRail: Story = {
@@ -128,8 +128,8 @@ export const CollapsedRail: Story = {
 };
 
 /**
- * LoggedOut — guest user: the sidebar renders no auth chrome; the AppTopBar
- * UserMenu shows Login/Register CTAs. withGuestAuth overrides the global
+ * LoggedOut — guest user: the sidebar renders no auth chrome; the top Menu
+ * offers Create account and Sign in. withGuestAuth overrides the global
  * authenticated MockAuthProvider.
  */
 export const LoggedOut: Story = {

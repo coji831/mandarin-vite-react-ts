@@ -45,7 +45,7 @@ describe("chromeForMode", () => {
     expect(chromeForMode("browse")).toEqual({ rail: "expanded", topbar: "standard" });
   });
 
-  it("auth = no rail + standard top bar (UserMenu stays reachable)", () => {
+  it("auth = no rail + standard top bar (the Close link stays reachable)", () => {
     expect(chromeForMode("auth")).toEqual({ rail: "none", topbar: "standard" });
   });
 });

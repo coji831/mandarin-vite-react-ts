@@ -1,0 +1,10 @@
+/* AccountSection.css — the settings "Account" card (BEM: .account-section) */
+
+/* A long email wraps instead of widening a 320px page. */
+.account-section__name {
+  overflow-wrap: anywhere;
+}
+
+.account-section__link {
+  text-decoration: none;
+}

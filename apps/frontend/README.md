@@ -96,7 +96,7 @@ Simplified or traditional characters, chosen in the "Characters" card on `/setti
 
 ### Navigation & Account
 
-Five tabs (Today, Read, Speak, HSK, Progress) as a collapsible `SideNav` rail above 767px and a `BottomNav` bar below, from one list in `shared/constants/tabs.ts` (no locked or disabled tab); single account surface via `AppTopBar` → `UserMenu` (Profile/Settings/Logout; guest Login/Register); thin `/profile` + `/settings` pages; shareable search-param deep links via `SEARCH_PARAMS`/`buildSearchParams`/`useSearchParamState`/`useSearchParamsBatch`.
+Five tabs (Today, Read, Speak, HSK, Progress) as a collapsible `SideNav` rail above 767px and a `BottomNav` bar below, from one list in `shared/constants/tabs.ts` (no locked or disabled tab); a top-bar Menu in a shared `Sheet` (Library, Assistant, Settings; guest Create account and Sign in), with Sign out and Profile on `/settings`; thin `/profile` + `/settings` pages; shareable search-param deep links via `SEARCH_PARAMS`/`buildSearchParams`/`useSearchParamState`/`useSearchParamsBatch`.
 
 ## Available Scripts
 

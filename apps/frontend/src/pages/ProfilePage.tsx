@@ -1,7 +1,7 @@
 /**
  * ProfilePage — thin placeholder for the user profile route (/profile).
  *
- * Story 22.4: reachable from the UserMenu. Full profile implementation is a
+ * Story 22.4: reachable from the Settings page. Full profile implementation is a
  * future follow-up; this reserves the route with a clean placeholder surface.
  *
  * Anatomy (page-anatomy law): PageShell(profile measure) → PageStack → card.

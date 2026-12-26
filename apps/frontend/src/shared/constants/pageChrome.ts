@@ -47,8 +47,8 @@ export function modeForArchetype(archetype: string | null | undefined): PageMode
 /**
  * chromeForMode — the mode -> chrome law.
  *   focus  -> rail collapsed (icon rail) + recessed top bar
- *   auth   -> rail none + standard top bar (AppLayout keeps the UserMenu
- *             reachable on auth pages — page-archetypes.md lists `top-bar: none`
+ *   auth   -> rail none + standard top bar (AppLayout keeps the top bar
+ *             on auth pages — page-archetypes.md lists `top-bar: none`
  *             for the archetype, but the app deliberately keeps the top bar so
  *             auth pages are never a dead end; the chrome consequence here
  *             records what the app actually renders.)

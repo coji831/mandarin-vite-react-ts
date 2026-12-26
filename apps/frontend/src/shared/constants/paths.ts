@@ -53,7 +53,7 @@ const assistant_page = "/assistant";
 // Progress tab
 const progress_page = "/progress";
 
-// Account pages (Story 22.4) — thin placeholder routes reachable from the UserMenu.
+// Account pages (Story 22.4) — thin placeholder routes reached from the top menu and Settings.
 const profile_page = "/profile";
 const settings_page = "/settings";
 

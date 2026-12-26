@@ -1,11 +1,10 @@
 /**
  * AppTopBar stories
  *
- * The slim global top bar hosting the UserMenu (single account surface).
- * Auth is threaded in via props (AppLayout → AppTopBar → UserMenu);
- * `withRouter` provides the navigation context.
+ * The slim global top bar: the Menu button, or a Close link on a screen without
+ * tabs. Auth is threaded in as a prop; `withRouter` provides navigation.
  *
- * States: authed (UserMenu) · guest (Login/Register).
+ * States: signed in · guest · recessed · without tabs (Close).
  */
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { AppTopBar } from "./AppTopBar";
@@ -19,7 +18,7 @@ const meta: Meta<typeof AppTopBar> = {
     layout: "fullscreen",
     docs: {
       description: {
-        component: "Slim global top bar (56px) hosting the account UserMenu on the right.",
+        component: "Slim global top bar (56px) with the Menu button on the right.",
       },
     },
   },
@@ -29,18 +28,20 @@ const meta: Meta<typeof AppTopBar> = {
 export default meta;
 type Story = StoryObj<typeof AppTopBar>;
 
-const authedArgs = {
-  user: { id: "storybook-user", email: "user@example.com", displayName: "Storybook User" },
-  isAuthenticated: true,
-  logout: async () => {},
-};
-
 export const Default: Story = {
-  name: "Authed — UserMenu",
-  args: authedArgs,
+  name: "Signed in",
+  args: { isAuthenticated: true },
 };
 
 export const Guest: Story = {
-  name: "Guest — Login / Register",
-  args: { user: null, isAuthenticated: false, logout: async () => {} },
+  args: { isAuthenticated: false },
+};
+
+export const Recessed: Story = {
+  args: { isAuthenticated: true, variant: "recessed" },
+};
+
+export const WithoutTabs: Story = {
+  name: "Without tabs — Close",
+  args: { isAuthenticated: true, closeTo: "/" },
 };

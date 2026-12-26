@@ -132,3 +132,24 @@
     opacity: 0;
   }
 }
+
+/* ═══════════════════════════════════════════════
+   @keyframes: Sheet (shared/components/Sheet)
+   ═══════════════════════════════════════════════ */
+@keyframes sheet-enter-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes sheet-enter-side {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}

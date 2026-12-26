@@ -13,7 +13,7 @@
  * `DashboardGuest`).
  *
  * Auth-page behavior (VisFix W5): Login AND Register must both render
- * standalone (no main nav sidebar), but the AppTopBar/UserMenu remain.
+ * standalone (no main nav sidebar), but the AppTopBar remains, with its Close link.
  *
  * Story 33-7: AppLayout is also the error-capture consent banner host. Tests
  * that are not exercising the banner seed `mandarin:error-capture-consent:v1 =
@@ -56,7 +56,7 @@ const currentTabs = () =>
   Array.from(document.querySelectorAll('nav[aria-label="Main navigation"]')).map((nav) =>
     Array.from(nav.querySelectorAll('a[aria-current="page"]')).map((link) => link.textContent),
   );
-const userMenu = () => screen.queryByLabelText(/Account menu for/);
+const menuButton = () => screen.queryByRole("button", { name: "Menu" });
 
 beforeEach(() => {
   localStorage.clear();
@@ -143,9 +143,11 @@ describe("AppLayout tabs (Epic 50 Story 50-2)", () => {
 });
 
 describe("AppLayout composition (Story 22.4)", () => {
-  it("renders the AppTopBar UserMenu on tabbed and auth pages", () => {
-    renderAppLayout("/auth/login");
-    expect(userMenu()).toBeInTheDocument();
+  it.each(TABS.map((tab) => tab.path))("has the Menu, with Settings in it, on %s", (path) => {
+    // Sign out lives on Settings, so this is how it stays findable from a tab.
+    renderAppLayout(path);
+    fireEvent.click(menuButton()!);
+    expect(screen.getByRole("link", { name: "Settings" })).toHaveAttribute("href", "/settings");
   });
 
   it("renders the collapsed rail when initialized collapsed (has expand toggle)", () => {
@@ -173,13 +175,8 @@ describe("AppLayout composition (Story 22.4)", () => {
       "app-main",
     ]);
 
-    // The only guest-marked node is the TopBar account control (UserMenu) —
-    // no guest banner/badge/region was added to the layout.
-    const guestNodes = Array.from(
-      container.querySelectorAll("[class*='guest'], [data-testid*='guest']"),
-    );
-    expect(guestNodes).toHaveLength(1);
-    expect(guestNodes[0]).toHaveClass("user-menu--guest");
+    // No guest banner/badge/region was added to the layout.
+    expect(container.querySelector("[class*='guest'], [data-testid*='guest']")).toBeNull();
     expect(screen.queryByText(/^guest$/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/sign up/i)).not.toBeInTheDocument();
   });

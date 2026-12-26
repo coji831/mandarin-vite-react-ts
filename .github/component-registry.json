@@ -302,7 +302,7 @@
       }
     },
     "SideNav": {
-      "description": "The five tabs as a left rail above 767px, with a collapsed icon rail. Nav-only (auth lives in the AppTopBar UserMenu); reads the shared tab list; no lock state or user-phase props.",
+      "description": "The five tabs as a left rail above 767px, with a collapsed icon rail. Nav-only (account actions live in the top Menu); reads the shared tab list; no lock state or user-phase props.",
       "importPath": "shared/components",
       "storybook": {
         "storyFile": "apps/frontend/src/shared/components/SideNav/SideNav.stories.tsx",
@@ -317,16 +317,16 @@
         "states": ["default", "edge"]
       }
     },
-    "UserMenu": {
-      "description": "Single account control (login/user-info/logout) — avatar trigger + popover (Profile/Settings/Logout); guest state = Login/Register CTAs. Hosted in the AppTopBar.",
+    "Sheet": {
+      "description": "Modal sheet: at the bottom of a phone screen, a side panel above 767px, on spine Modal (focus trap, Escape, scrim, focus return). Local until spine ships a sheet (spine#3).",
       "importPath": "shared/components",
       "storybook": {
-        "storyFile": "apps/frontend/src/shared/components/UserMenu/UserMenu.stories.tsx",
+        "storyFile": "apps/frontend/src/shared/components/Sheet/Sheet.stories.tsx",
         "states": ["default", "edge"]
       }
     },
     "AppTopBar": {
-      "description": "Slim global top bar hosting the UserMenu on the right; auth threaded in via props (AppLayout → AppTopBar → UserMenu).",
+      "description": "Slim global top bar with the Menu button (Library, Assistant, Settings; guest Create account and Sign in) in a Sheet, or a Close link on screens without tabs; auth threaded in as a prop.",
       "importPath": "shared/components",
       "storybook": {
         "storyFile": "apps/frontend/src/shared/components/AppTopBar/AppTopBar.stories.tsx",

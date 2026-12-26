@@ -18,11 +18,33 @@
   border-bottom-color: transparent;
 }
 
-/* Close link on screens without tabs. Narrow padding: at 320px it shares the bar
-   with the guest's Login and Register. */
+/* Close link on screens without tabs. */
 .app-top-bar__close {
   flex-shrink: 0;
   min-height: var(--sp-control-height);
   padding-inline: var(--space-xs);
   text-decoration: none;
+}
+
+/* Menu button: spine's control height clears the 44px target. */
+.top-menu__button {
+  flex-shrink: 0;
+}
+
+.top-menu__item {
+  text-decoration: none;
+}
+
+/* Current destination: weight, edge and fill, never colour alone. */
+.top-menu__item[aria-current="page"] {
+  border-color: var(--accent-ink);
+  background: var(--accent-tint);
+  color: var(--accent-ink);
+  font-weight: var(--fw-700);
+}
+
+@media (forced-colors: active) {
+  .top-menu__item[aria-current="page"] {
+    border: 4px double Highlight;
+  }
 }
