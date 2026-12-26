@@ -37,7 +37,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Box, Button, Icon, Skeleton, TextLink } from "@coji831/spine-react";
 import { Link } from "react-router-dom";
-import { login_page } from "shared/constants";
+import { learn_goal_router, login_page } from "shared/constants";
 import { openHub } from "shared/store";
 import { useAudioItemPlayback, useHanzi } from "shared/hooks";
 import { useReadingStore } from "../stores";
@@ -147,7 +147,9 @@ export function WordPopover({ explainSlot }: { explainSlot?: ReactNode } = {}) {
 
   const isSaving = save.state === "saving";
   const isSaved = save.state === "saved";
-  const isGuest = word !== null && word.saveDimension === null;
+  // A null dimension means a guest, or a signed-in learner with no track yet.
+  const isGuest = !isAuthenticated && word !== null && word.saveDimension === null;
+  const needsTrack = isAuthenticated && word !== null && word.saveDimension === null;
   const saveDisabled = !saveAllowed || isSaving || isSaved;
 
   return (
@@ -272,6 +274,14 @@ export function WordPopover({ explainSlot }: { explainSlot?: ReactNode } = {}) {
             <p className="font-xs text-secondary text-center m-0">
               <TextLink asChild>
                 <Link to={login_page}>Sign in to save</Link>
+              </TextLink>
+            </p>
+          )}
+
+          {needsTrack && (
+            <p className="font-xs text-secondary text-center m-0">
+              <TextLink asChild>
+                <Link to={learn_goal_router}>Choose your learning goal to save words</Link>
               </TextLink>
             </p>
           )}
