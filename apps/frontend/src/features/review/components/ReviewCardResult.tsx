@@ -9,6 +9,7 @@ import { Box } from "@coji831/spine-react";
 import { Button, Icon } from "shared/components";
 import { openHub } from "shared/store";
 import { getReviewStrategy } from "../engine/strategies";
+import { TONE_BUTTONS_BASE } from "shared/constants";
 import type { Rating, ReviewItem } from "../types";
 import { useHanzi } from "shared/hooks";
 import "./ReviewCard.css";
@@ -41,6 +42,10 @@ function ReviewCardResultComponent({
   // Display the plain (digitless) pinyin when available — item.front may carry
   // a trailing tone digit ("ba1") that reads as noise in the answer line.
   const correctPinyin = item.plainPinyin ?? item.pinyinPlain ?? item.front;
+  const isToneItem = getReviewStrategy(item.itemType)?.initialStep === "tone";
+  const correctTone = isToneItem
+    ? TONE_BUTTONS_BASE.find((btn) => btn.tone === item.correctTone)
+    : undefined;
 
   return (
     <Box variant="dark" padding="md" className="review-card flex-col w-full">
@@ -98,6 +103,14 @@ function ReviewCardResultComponent({
             );
           })()}
         </div>
+
+        {correctTone && !toneCorrect ? (
+          <p className="text-primary fw-600 m-0">
+            {correctTone.tone === 0
+              ? "The answer is the neutral tone."
+              : `The answer is the ${correctTone.label} tone (${correctTone.mark}).`}
+          </p>
+        ) : null}
 
         {/* Rating buttons */}
         <div className="flex-col-center gap-md w-full">
