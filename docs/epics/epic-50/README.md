@@ -76,7 +76,7 @@ Unchanged: `/progress`, `/library`, `/settings`, `/profile` (moves in 57), `/aut
 | 50-2 | [Five tabs](story-50-2-tabs.md)                             | completed | —      |
 | 50-3 | [Sheet and top menu](story-50-3-menu.md)                    | completed | —      |
 | 50-4 | [Every page stays reachable](story-50-4-links.md)           | completed | —      |
-| 50-5 | [Screen check and review stops](story-50-5-screen-check.md) | planned   | —      |
+| 50-5 | [Screen check and review stops](story-50-5-screen-check.md) | completed | —      |
 
 ## Acceptance criteria
 

@@ -30,4 +30,6 @@ design note is the README's `## Design note (UI epics only)` section. Templates:
 
 The owner has approved the scope and, when there is UI, the design. The plan is one commit.
 
+Epics 50 onward: **stop** after the plan and wait for the owner's plan review; do not start building.
+
 Hand off to `epic-build`.

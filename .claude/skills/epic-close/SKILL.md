@@ -53,8 +53,7 @@ Open each surface and record its outcome: "verified current" is a result, silenc
 
 ## Exit gate
 
-Tier 2 green (every row pass, or an owner-accepted exception named in the table; gates 11-12 included),
-no mandatory-field `TBD`, the verification table and surface table recorded, the README AC boxes
-matching the ACs.
+Tier 2 green (every row passes or is an owner-accepted exception; gates 11-12 too), no mandatory `TBD`,
+both tables recorded, README AC boxes true.
 
-Hand off to `ship-pr`.
+Hand off to `ship-pr`. Epics 50 on: **stop**, no merge before the owner's audit.
