@@ -17,6 +17,7 @@ import type { FoundationProgress } from "@mandarin/shared-types";
 export function useFoundationsProgress() {
   const [progress, setProgress] = useState<FoundationProgress[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [hasError, setHasError] = useState(false);
 
   useEffect(() => {
     setIsLoading(true);
@@ -24,8 +25,9 @@ export function useFoundationsProgress() {
       .getFoundationProgress()
       .then(setProgress)
       .catch(() => {
-        // [Foundations] Foundation progress fetch failed
-        // Keep default empty array — UI shows 0/4 which is accurate for first visit
+        // Keep the default empty array; callers that must tell "none" from
+        // "unknown" read `hasError`.
+        setHasError(true);
       })
       .finally(() => setIsLoading(false));
   }, []);
@@ -35,6 +37,7 @@ export function useFoundationsProgress() {
   return {
     progress,
     isLoading,
+    hasError,
     completedCount,
     totalSections: FOUNDATION_SECTIONS.length,
   };

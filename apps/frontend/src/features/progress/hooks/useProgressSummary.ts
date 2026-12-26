@@ -29,10 +29,18 @@ export type ProgressSummary = {
   /** True once at least one real number is non-zero. */
   hasData: boolean;
   isLoading: boolean;
+  /** A source could not be read, so the numbers are unknown, not zero. */
+  hasError: boolean;
 };
 
 export function useProgressSummary(): ProgressSummary {
-  const { completedCount, totalSections, isLoading: foundationsLoading } = useFoundationsProgress();
+  const {
+    completedCount,
+    totalSections,
+    isLoading: foundationsLoading,
+    hasError: foundationsError,
+  } = useFoundationsProgress();
+  const [radicalsError, setRadicalsError] = useState(false);
   const [masteredRadicals, setMasteredRadicals] = useState(0);
   const [radicalsLoading, setRadicalsLoading] = useState(true);
 
@@ -44,8 +52,7 @@ export function useProgressSummary(): ProgressSummary {
         if (active) setMasteredRadicals(items.filter((item) => item.memorized).length);
       })
       .catch(() => {
-        // Non-blocking: a failed fetch leaves the count at 0 rather than
-        // breaking the page (progress is a read-only summary).
+        if (active) setRadicalsError(true);
       })
       .finally(() => {
         if (active) setRadicalsLoading(false);
@@ -61,5 +68,6 @@ export function useProgressSummary(): ProgressSummary {
     masteredRadicals,
     hasData: completedCount > 0 || masteredRadicals > 0,
     isLoading: foundationsLoading || radicalsLoading,
+    hasError: foundationsError || radicalsError,
   };
 }

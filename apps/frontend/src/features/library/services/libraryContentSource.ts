@@ -54,7 +54,8 @@ function radicalItems(radicals: RadicalData[]): ContentItem[] {
 /**
  * Load every browsable item once, then serve filtered + paginated slices.
  * A failed endpoint degrades the Library to the sources that answered rather
- * than emptying it (`allSettled`).
+ * than emptying it (`allSettled`); when none answers, that is an error, never
+ * an empty library.
  */
 async function loadAll(): Promise<ContentItem[]> {
   const [radicals, grammar, chengyu] = await Promise.allSettled([
@@ -62,6 +63,13 @@ async function loadAll(): Promise<ContentItem[]> {
     grammarService.loadPatterns(),
     chengyuService.loadIdioms({ page: 1, pageSize: 100 }),
   ]);
+
+  const answers = [radicals, grammar, chengyu];
+  if (answers.every((answer) => answer.status === "rejected")) {
+    throw new Error("The library could not be loaded.");
+  }
+  // A partial answer is served but not kept, so the next read asks again.
+  if (answers.some((answer) => answer.status === "rejected")) cache = null;
 
   const items: ContentItem[] = [];
 
@@ -120,7 +128,12 @@ export function clearLibraryContentCache(): void {
 
 export const libraryContentSource: ContentSource = {
   async getItems({ contentType, searchQuery, hskLevel, phase, page, pageSize }) {
-    if (!cache) cache = loadAll();
+    if (!cache) {
+      cache = loadAll().catch((error: unknown) => {
+        cache = null;
+        throw error;
+      });
+    }
     const all = await cache;
 
     const query = searchQuery?.trim().toLowerCase();

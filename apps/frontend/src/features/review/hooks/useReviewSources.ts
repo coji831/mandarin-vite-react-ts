@@ -26,6 +26,8 @@ type UseReviewSourcesReturn = {
   sourceCounts: SourceCounts;
   /** Whether availability is being checked */
   checking: boolean;
+  /** The counts could not be read; they are unknown, not zero */
+  checkFailed: boolean;
   /** The content type being checked */
   selectedType: string;
   /** Change the content type (triggers re-check) */
@@ -52,11 +54,13 @@ export function useReviewSources(initialType?: string): UseReviewSourcesReturn {
     all: -1,
   });
   const [checking, setChecking] = useState(true);
+  const [checkFailed, setCheckFailed] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
     const checkAvailability = async () => {
       setChecking(true);
+      setCheckFailed(false);
       try {
         const [dueResult, recentResult] = await Promise.allSettled([
           reviewService.fetchItems("due", selectedType, 1),
@@ -70,6 +74,7 @@ export function useReviewSources(initialType?: string): UseReviewSourcesReturn {
         };
 
         if (!cancelled) {
+          setCheckFailed(dueResult.status === "rejected" || recentResult.status === "rejected");
           setSourceCounts(counts);
           // Auto-switch if current selection is now unavailable
           setSelectedSource((prev) => {
@@ -81,6 +86,7 @@ export function useReviewSources(initialType?: string): UseReviewSourcesReturn {
       } catch {
         if (!cancelled) {
           setSourceCounts({ due: 0, recent: 0, all: -1 });
+          setCheckFailed(true);
         }
       } finally {
         if (!cancelled) setChecking(false);
@@ -95,6 +101,7 @@ export function useReviewSources(initialType?: string): UseReviewSourcesReturn {
   return {
     sourceCounts,
     checking,
+    checkFailed,
     selectedType,
     setSelectedType,
     selectedSource,

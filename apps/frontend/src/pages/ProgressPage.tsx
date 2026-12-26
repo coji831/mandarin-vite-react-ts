@@ -17,7 +17,7 @@
  */
 import { useNavigate } from "react-router-dom";
 import { Box, Empty, Skeleton } from "@coji831/spine-react";
-import { Button, PageHeader, PageShell, PageStack, Icon } from "shared/components";
+import { Button, ErrorScreen, PageHeader, PageShell, PageStack, Icon } from "shared/components";
 import { practices_review } from "shared/constants";
 import { ProgressSummaryCard, useProgressSummary } from "features/progress";
 
@@ -37,6 +37,11 @@ function ProgressPage() {
             <Skeleton variant="card" height="160px" />
             <Skeleton variant="card" height="120px" />
           </div>
+        ) : summary.hasError ? (
+          <ErrorScreen
+            error="Your progress could not be loaded."
+            onRetry={() => window.location.reload()}
+          />
         ) : summary.hasData ? (
           <>
             <ProgressSummaryCard summary={summary} />
