@@ -23,6 +23,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { writeJsonAtomic, ensureDir, charsOf } from "../utils.js";
 import { scriptLogger } from "../logger.js";
+import { pickReading, type CuratedWordReading } from "./pick-reading.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -154,9 +155,11 @@ function main(): void {
     );
     process.exit(1);
   }
-  const characters: Array<{ id: string; glyph: string }> = JSON.parse(
-    fs.readFileSync(phase2CharsPath, "utf-8"),
-  );
+  const characters: Array<{
+    id: string;
+    glyph: string;
+    readings?: Array<{ pinyin: string; type: string }>;
+  }> = JSON.parse(fs.readFileSync(phase2CharsPath, "utf-8"));
   logger.info(`  📄 Phase 2 characters: ${characters.length}`);
 
   // Load existing words
@@ -171,13 +174,20 @@ function main(): void {
 
   // ── Build lookup maps ──
 
-  // CC-CEDICT: simplified → entry (first match)
-  const cedictBySimplified = new Map<string, CedictEntry>();
+  // CC-CEDICT: simplified → all entries; pickReading chooses one per word
+  const cedictBySimplified = new Map<string, CedictEntry[]>();
   for (const entry of cedictEntries) {
-    if (!cedictBySimplified.has(entry.simplified)) {
-      cedictBySimplified.set(entry.simplified, entry);
-    }
+    const list = cedictBySimplified.get(entry.simplified);
+    if (list) list.push(entry);
+    else cedictBySimplified.set(entry.simplified, [entry]);
   }
+
+  const curatedPath = path.join(PROJECT_ROOT, "content", "seed", "curated", "word-readings.json");
+  const curatedReadings: CuratedWordReading[] = JSON.parse(fs.readFileSync(curatedPath, "utf-8"));
+  const curatedBySimplified = new Map(curatedReadings.map((c) => [c.simplified, c]));
+  const usualByGlyph = new Map(
+    characters.map((c) => [c.glyph, c.readings?.find((r) => r.type === "primary")?.pinyin]),
+  );
   logger.info(`  📄 CC-CEDICT lookup: ${cedictBySimplified.size} entries`);
 
   // Character glyph → ID
@@ -231,7 +241,11 @@ function main(): void {
     hskLevelsBySimplified.get(simplified)!.add(hsk.hskLevel);
 
     // Look up in CC-CEDICT for pinyin, meaning, word class
-    const cedictMatch = cedictBySimplified.get(simplified);
+    const cedictMatch = pickReading(
+      cedictBySimplified.get(simplified) ?? [],
+      usualByGlyph.get(simplified),
+      curatedBySimplified.get(simplified),
+    );
     let pinyin: string | null = null;
     let meaning: string | null = null;
     let wordClass: string | null = null;
