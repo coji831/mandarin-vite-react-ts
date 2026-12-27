@@ -64,11 +64,22 @@ export function parseGateTable(markdown) {
   return rows;
 }
 
-/** The gate tables of a checkout, parsed and concatenated in `GATE_TABLES` order. */
+const GATE_SET = /^node scripts\/run-gate-set\.mjs (.+)$/;
+
+/**
+ * The gate tables of a checkout, parsed and concatenated in `GATE_TABLES` order. A command that is a
+ * gate set (`npm run check`) is replaced by its members, so each one is still judged by name.
+ */
 export function readGateTable(root) {
+  const { scripts = {} } = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
+  const expand = (command) =>
+    scripts[command.script]
+      ?.match(GATE_SET)?.[1]
+      .split(/\s+/)
+      .map((script) => ({ script, workspace: null })) ?? [command];
   return GATE_TABLES.flatMap((rel) =>
     parseGateTable(fs.readFileSync(path.join(root, rel), "utf8")),
-  );
+  ).map((row) => ({ ...row, commands: row.commands.flatMap(expand) }));
 }
 
 /**
