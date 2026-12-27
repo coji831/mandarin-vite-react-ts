@@ -32,6 +32,11 @@ Use existing `globals.css` classNames before writing custom CSS. Refer to `DESIG
 - **Styles**: CSS custom properties from `apps/frontend/src/styles/globals.css` — never Tailwind or other frameworks
 - **State**: Context + reducers + Zustand
 
+## Wireframed screens (epic 50 on)
+
+The design input is the screen's frame in `docs/design/ui-redesign/wireframes.html`: match its layout, controls
+and wording, and record differences as `docs/planning/epics-50-58.md` says. Where no frame exists, use Step 2.
+
 ## Approach — Step 2: Code Conversion (consume the Step 1 design)
 
 Your design input is the **UIUX Designer's approved Step 1 handoff** — Storybook stories + design spec + screenshots, after the User Preview Gate. You convert that approved design to code. If no designer handoff exists (quick fix, or working solo), run Step 1 yourself per `uiux-design-protocol.md` — but design is the UIUX Designer's domain whenever that agent is available.
@@ -44,24 +49,6 @@ Your design input is the **UIUX Designer's approved Step 1 handoff** — Storybo
 4. **Test** — write/update unit + component tests; run the suite to verify.
 5. **Audit** — run **[frontend-audit skill](../skills/frontend-audit/SKILL.md)** — Part 1 (UIUX + AI-slop) if you touched the design, plus Parts 2–4 (architecture, verification, integration) — then route to Code Reviewer.
 6. **Cleanup** — close terminal sessions.
-
-## Two-Pass Workflow (Legacy — UI from Wireframes)
-
-For rapid wireframe-to-UI without Storybook gate (deprecated; prefer Storybook-first above):
-
-### Pass 1: Skeleton Structure
-
-- Create the component file with full JSX structure
-- Apply layout classes (`.flex-center`, `.grid-2-col`, `.card-dark`, etc.)
-- Use placeholder content (dashed borders for missing visuals)
-- Present to the user for feedback
-
-### Pass 2: Visual Polish
-
-- Replace skeletons with real content
-- Apply visual classes (`.gradient-primary`, `.hover-lift`, `.animate-fade-in`)
-- Add ARIA labels, keyboard handlers, focus management
-- Verify responsive layout
 
 ## Report
 

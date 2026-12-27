@@ -6,7 +6,7 @@ user-invocable: true
 
 # Quality gates
 
-The canonical gate table. Tier 1 (rows 1-5, 21) runs on every change; Tier 2 (rows 6-20, 22) runs at a story
+The canonical gate table. Tier 1 (rows 1-5, 21) runs on every change; Tier 2 (rows 6-20, 22, 24) runs at a story
 close, an epic close and a merge. **A gate appears in exactly one place**, and nowhere else: any other doc
 points here or shows the command verbatim. No doc defines its own gate set. Row numbers are permanent; a
 new gate takes the next free one.
@@ -52,5 +52,6 @@ Notes that cost a run when missed:
 | 19 | Content seed validation | `npm run validate:radical-content; npm run validate:grammar-content; npm run validate:chengyu-content` | `content/**` | records validated from `content/radicals/radicals.json` and `content/seed/phase2/{grammar-patterns,chengyu}.json` |
 | 20 | Custom-property closure | `npm run check:closure` | `apps/frontend/src` + the two stylesheets `src/main.tsx` imports | `var(--name)` references resolved against a declared name, where "declared" includes the names the installed spine packages ship (resolved through their `exports`, exactly as the bundler does) — so a legitimate `--sp-*` read closes while a typo in that namespace still fails |
 | 22 | Parity | `npm run test:parity` | `packages/srs-core` (fixtures, runner, suite) and the pinned ts-fsrs | the shared fixtures run through the BE and FE vitest projects with exact equality on every serialized output field |
+| 24 | Screens | `npm run e2e:screens --workspace=@mandarin/frontend` | frontend | the screens listed in `apps/frontend/e2e/screens.e2e.mjs` against their wireframe frames; CI job `screens` |
 
 Notes that cost a run when missed: read `references/tier2-notes.md` before running Tier 2 or when a Tier 2 gate is red (gate 9 parked, `check:reflow` deleted, `check:doc-links` ratchet, the fast paths).

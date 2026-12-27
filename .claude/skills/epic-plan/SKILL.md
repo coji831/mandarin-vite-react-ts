@@ -26,6 +26,9 @@ design note is the README's `## Design note (UI epics only)` section. Templates:
    only this repo's components; a spine gap (audio, ink, tokenized text) is a spine change or a scope
    question, not a local build.
 
+7. **Wireframed**: list screens owned and affected; AC name placement and control look, spine
+   components included.
+
 ## Exit gate
 
 The owner has approved the scope and, when there is UI, the design. The plan is one commit.

@@ -55,6 +55,18 @@
     "timeout": 900,
     "describe": "The full workspace suites, including the slower tiers the default `test` skips."
   },
+  "e2e_screens": {
+    "argv": [
+      "npm",
+      "--silent",
+      "run",
+      "e2e:screens",
+      "--workspace=@mandarin/frontend"
+    ],
+    "kind": "check",
+    "timeout": 600,
+    "describe": "Built screens against the wireframes, with a stubbed API. Gate 24."
+  },
   "test_parity": {
     "argv": [
       "npm",

@@ -24,6 +24,7 @@
 #                                               typecheck script by design)
 #   • Full tests       → npm run test:full     (gate #6, both)
 #   • Image            → docker compose build + up; liveness, web page, sign-up/sign-in (job `image`)
+#   • Screens          → npm run e2e:screens   (gate #24, built screens against the wireframes, job `screens`)
 #   • Database tests   → migrate + seed an empty Postgres, then test:integration (job `integration`)
 #   • Commit messages  → node scripts/check-commit-message.mjs --range origin/<base>..HEAD
 #                                              (gate #21, branch — rejects the
@@ -120,7 +121,7 @@ jobs:
           echo "changed files:"
           printf '%s\n' "$CHANGED"
           # `code` = the heavy suite (build + tests) is worth running.
-          if printf '%s\n' "$CHANGED" | grep -qE '^(apps/|packages/|content/|package\.json$|package-lock\.json$|Dockerfile$|compose\.yaml$|\.dockerignore$|\.github/workflows/ci\.yml$)'; then
+          if printf '%s\n' "$CHANGED" | grep -qE '^(apps/|packages/|content/|package\.json$|package-lock\.json$|Dockerfile$|compose\.yaml$|docs/design/ui-redesign/|\.dockerignore$|\.github/workflows/ci\.yml$)'; then
             echo "code=true" >> "$GITHUB_OUTPUT"
           else
             echo "code=false" >> "$GITHUB_OUTPUT"
@@ -417,13 +418,54 @@ jobs:
         if: failure()
         run: docker compose logs --no-color --tail 200
 
+  # The built screens against the wireframes (gate 24). No backend: the check stubs the API. The images
+  # (wireframe, build, one laid over the other) are kept for the reviewer who classes the differences.
+  screens:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          registry-url: https://npm.pkg.github.com
+          scope: "@coji831"
+
+      - name: Install dependencies
+        run: npm ci
+        env:
+          NPM_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Install the browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Screens match the wireframes (gate 24)
+        run: npm run e2e:screens --workspace=@mandarin/frontend
+
+      - name: Keep the screen images
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screens
+          path: verification-artifacts/screens/
+          if-no-files-found: ignore
+          retention-days: 14
+
   # The verdict, and the branch-protection requirement (settings on `main` require
   # exactly this context: `ci`). It is ALWAYS reported, so a PR that legitimately
   # skipped the heavy jobs still has a check to show. Fails closed: anything other
   # than "every heavy job succeeded" or "every heavy job was skipped because
   # nothing code-related changed" is red.
   ci:
-    needs: [changes, static, build, test, integration, image]
+    needs: [changes, static, build, test, integration, image, screens]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -441,9 +483,10 @@ jobs:
           TEST: ${{ needs.test.result }}
           IMAGE: ${{ needs.image.result }}
           INTEGRATION: ${{ needs.integration.result }}
+          SCREENS: ${{ needs.screens.result }}
         run: |
           echo "changes=$CHANGES  code=$CODE  rule=$RULE"
-          echo "static=$STATIC  build=$BUILD  test=$TEST  integration=$INTEGRATION  image=$IMAGE"
+          echo "static=$STATIC  build=$BUILD  test=$TEST  integration=$INTEGRATION  image=$IMAGE  screens=$SCREENS"
           if [ "$CHANGES" != "success" ]; then
             echo "::error::changed-file detection did not succeed ($CHANGES)"
             exit 1
@@ -477,4 +520,5 @@ jobs:
           verdict test   "$TEST"   "$CODE"
           verdict image  "$IMAGE"  "$CODE"
           verdict integration "$INTEGRATION" "$CODE"
+          verdict screens "$SCREENS" "$CODE"
           echo "::notice::verdict: green"

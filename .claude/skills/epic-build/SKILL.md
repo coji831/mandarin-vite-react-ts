@@ -24,6 +24,11 @@ commit before it lands; there are no follow-up fix commits.
 - Types are real, not `any`; a new public symbol has a named interface.
 - A new component has a registry entry, a story and its state set.
 
+## A wireframed screen
+
+Add it to `apps/frontend/e2e/screens.e2e.mjs`; run gate 24. Class each overlay difference in the epic
+README, "Differences from the wireframe" (rule: `docs/planning/epics-50-58.md`).
+
 ## The story doc
 
 Fill the story doc's **Verification** table (command -> result) and **Status** (`completed`, what
