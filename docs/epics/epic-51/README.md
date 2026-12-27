@@ -163,6 +163,14 @@ these 26 screens is in scope and must match. The miss tip is not listed: it is k
 | `session-answer`, `session-new-answer` | no "Report"                                                                 | Later epic 57 |
 | `session-summary`                      | no "Save by creating an account"                                            | Later epic 52 |
 | Menu                                   | no Feedback entry                                                           | Later epic 57 |
+| `today-back`                           | not reached from `/`: no last-activity source, the activity check returns "no activity" | stub: replaced by epic 53 |
+| `today-everyday`                       | "Read 1 short story · Use 1 word" not drawn: the step list has no Read kind | stub: replaced by epic 54 |
+| `today-hsk`                            | "Write 5 characters" not drawn: the step list has no Write kind             | stub: replaced by epic 55 |
+| `today-hsk`                            | "Read 1 passage" not drawn: the step list has no Read kind                   | stub: replaced by epic 54 |
+| `/` (Today)                            | "Study setup" links (`/start`, `/start/tone`) stay below Today              | stub: replaced by epic 52 |
+
+The per-step minutes (`review_due` 8, `new_words` 4, story 51-2) are confirmed by the owner and kept. They replace
+nothing and are not a wireframe difference, so they have no row here.
 
 No spine issue is needed: audio, recording, handwriting and tappable words are covered by components the app has.
 

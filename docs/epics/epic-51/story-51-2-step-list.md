@@ -71,3 +71,7 @@ it were updated with it.
 - Not done / limitations: the per-step minutes (8 and 4) are the values chosen for this story, since the pack did not
   record them; they are not yet checked against the wireframe copy. The guest default is the empty list, which is the
   reading of "safe everyday default" used here.
+- Stub (kinds): the step list returns only `review_due` and `new_words`; no Read or Write kind exists. Replaced by epic 54
+  (reader step) and epic 55 (HSK writing step). Pinned by `apps/backend/src/modules/assistant/__tests__/assistant-daily-steps-openapi.test.ts`
+  ("closes the step kinds to review_due and new_words").
+- Confirmed by the owner: per-step minutes 8 (`review_due`) and 4 (`new_words`) are kept; no replacing epic.
