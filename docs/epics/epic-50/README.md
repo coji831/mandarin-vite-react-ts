@@ -1,13 +1,13 @@
 ---
 purpose: "Epic 50 plan: five tabs, new addresses, top menu, shared sheet and the screen check"
-status: in-progress
+status: completed
 last-verified: 2026-12-27
 type: epic
 ---
 
 # Epic 50: Shell
 
-**Status:** in-progress (close recorded at `460d8411`; not to be merged before the owner's outside audit)
+**Status:** completed (closed 2026-12-27, after the outside audit; merged in #104)
 
 ## Goal
 
@@ -92,101 +92,80 @@ Unchanged: `/progress`, `/library`, `/settings`, `/profile` (moves in 57), `/aut
 
 ## Verification (at close)
 
-Run 2026-12-27 on branch `epic-50-five-tab-shell`, HEAD `460d8411`, base `origin/main` `083966ab`. Gate 11 and 12
-audits were done at `71a54366`; `460d8411` changes only `package.json` and `package-lock.json`.
+Closed 2026-12-27, on the owner's instruction, at `main` `578cbe05`, on Node 24.22.3. It replaces the record taken at
+`460d8411`, before the outside audit. The audit fixes (`4bbe7dd3`, `3277585f`, `33826f35`) and the check and gate
+changes merged with them had no separate code review; CI passed on `578cbe05`. Gate numbers follow the table as
+folded on 2026-12-27.
 
-- **Node.** The local Node was v20.19.4 while `package.json` asks for 24 or later, and the first close run
-  (`71a54366`) used it. The installer log shows Node 26.15.1 installed at 01:00 on 2026-12-27. The results below come
-  from a rerun on Node 24.22.3, put first on `PATH` for that run only.
-- **`460d8411` did not go through code review.** It declares `tsx` at the root, which fixes gate 19. Side effect: the
-  root `esbuild` moved from 0.27.2 to 0.28.2 and the lock file was regenerated.
+| #   | Gate                    | Command                                                       | Result                                                                                |
+| --- | ----------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| 1   | Format                  | `npm run format:check`                                        | PASS                                                                                  |
+| 2   | Lint                    | `npm run lint`                                                | PASS: 0 errors, 33 warnings                                                           |
+| 3   | CSS lint                | `npm run lint:css --workspace=@mandarin/frontend`             | PASS                                                                                  |
+| 4   | Type-check and build    | `npm run build`                                               | PASS                                                                                  |
+| 6   | Full tests, parity      | `npm run test:full`; `npm run test:parity`                    | PASS: backend 360 files / 3682 tests, frontend 305 / 2477, shared-utils 1 / 16; 8+8   |
+| 7   | Story tests and ledgers | `test-storybook`, registry, module boundaries, page inventory | PASS: 68 files / 296 tests                                                            |
+| 9   | Design audit (parked)   | `npm run design-audit:foundation`; `npm run design-audit`     | Foundation PASS; full audit red, KF-006: 278 errors, 406 warnings (277 at `460d8411`) |
+| 10  | Backend type-check      | `npm run typecheck --workspace=@mandarin/backend`             | PASS                                                                                  |
+| 11  | Frontend audit skill    | `.claude/skills/frontend-audit/SKILL.md`                      | PASS: 0 high, 1 medium, 9 low (below)                                                 |
+| 12  | Backend audit skill     | `.claude/skills/backend-audit/SKILL.md`                       | PASS: no backend file changed since `460d8411`                                        |
+| 13  | Docs, contracts, AC     | `npm run check`                                               | PASS: 13 of 13                                                                        |
+| 21  | Commit message          | `npm run check:commit-message`                                | PASS                                                                                  |
+| 24  | Screens                 | `npm run e2e:screens`, run as part of `npm run e2e`           | PASS: all four e2e scripts, on a server started for them                              |
+| -   | Epic close check        | `npm run epic:close`                                          | FAIL: 11 findings, all on epics 37 to 48; none on 50                                  |
 
-| #   | Gate                     | Command                                                            | Result                                                                                                  |
-| --- | ------------------------ | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
-| 1   | Format                   | `npm run format:check`                                             | PASS                                                                                                    |
-| 2   | Lint                     | `npm run lint`                                                     | PASS: 0 errors, 32 warnings                                                                             |
-| 3   | CSS lint                 | `npm run lint:css --workspace=@mandarin/frontend`                  | PASS: 0 errors, 6 warnings                                                                              |
-| 4   | Type-check and build     | `npm run build`                                                    | PASS                                                                                                    |
-| 5   | Tests, changed scope     | `npm test`                                                         | PASS: no changed app files (docs-only tree); package suites ran                                         |
-| 6   | Full tests               | `npm run test:full`                                                | PASS: backend 360 files / 3682 tests, frontend 305 / 2475, shared-utils 1 / 16                          |
-| 7   | Story tests and ledgers  | `test-storybook`, registry, module boundaries, page inventory      | PASS: 68 files / 296 tests; inventory 29 of 29 conform                                                  |
-| 8   | Design lint              | `npm run design:lint`                                              | PASS                                                                                                    |
-| 9   | Design audit (parked)    | `npm run design-audit:foundation`; `npm run design-audit`          | Foundation PASS; full audit red, KF-006: 277 errors, 406 warnings                                       |
-| 10  | Backend type-check       | `npm run typecheck --workspace=@mandarin/backend`                  | PASS                                                                                                    |
-| 11  | Frontend audit skill     | `.claude/skills/frontend-audit/SKILL.md`                           | PASS: 0 high, 1 medium, 5 low (below)                                                                   |
-| 12  | Backend audit skill      | `.claude/skills/backend-audit/SKILL.md`                            | PASS: 0 findings (below)                                                                                |
-| 13  | Docs, AC and truth-check | `npm run check:system-map`; `npm run check:doc-links`              | PASS: 125 links pinned, 0 new, 0 stale                                                                  |
-| 14  | Design parity            | `npm run check:design-parity`                                      | PASS                                                                                                    |
-| 15  | Name discipline          | `npm run check:spine-parity`                                       | PASS                                                                                                    |
-| 16  | Class catalog            | `npm run check:class-catalog`                                      | PASS                                                                                                    |
-| 17  | Rule surface budget      | `npm run check:load`                                               | PASS                                                                                                    |
-| 18  | Solar parity             | `npm run check:solar-parity`                                       | PASS                                                                                                    |
-| 19  | Content seed validation  | `validate:radical-content`, `:grammar-content`, `:chengyu-content` | PASS, all three: 55 idioms, 153 grammar patterns, radicals clean (fixed by `460d8411`)                  |
-| 20  | Custom-property closure  | `npm run check:closure`                                            | PASS                                                                                                    |
-| 21  | Commit message           | `npm run check:commit-message`                                     | PASS: 9 checked, 0 findings                                                                             |
-| 22  | Parity                   | `npm run test:parity`                                              | PASS: 8 tests in each of backend and frontend                                                           |
-| 23  | Env template             | `npm run check:env-template`                                       | PASS                                                                                                    |
-| -   | End to end               | `npm run e2e`                                                      | PASS: four scripts, screen check included, against a fresh server on port 5207 (note below)             |
-| -   | Epic close check         | `npm run epic:close -- --check`                                    | **FAIL: 11 findings, all on epics 37 to 48** (missing owner-ack lines; epic 40 gate 11 row); none on 50 |
+**Not verified:** a screen reader, and the study-path gate as a Fast Casual learner on the running app. The owner
+closed the epic knowing this.
 
-**End to end.** A Vite server left over from before this rerun still held port 5197, the screen check's own port, so the
-first `npm run e2e` of the rerun passed against that server. The row records the repeat with
-`E2E_BASE_URL=http://localhost:5207` and a server started for it.
+### Differences from the wireframe
 
-KF-010 did not reproduce in either run. The claim that it passes alone has no log.
+| Screen                     | Difference                                           | Class | Action          |
+| -------------------------- | ---------------------------------------------------- | ----- | --------------- |
+| `menu`, `menu-guest`       | No Feedback entry                                    | won't | Epic 57         |
+| `menu`, `menu-guest`       | "Close" is a style workaround on spine's icon button | spine | coji831/spine#8 |
+| Settings, Profile, library | The Menu is on its own row; the wireframe has Back   | won't | Epic 57         |
+| Reader                     | The same                                             | won't | Epic 54         |
+| `/speak` with no backend   | The error state has no title beside the Menu         | won't | Epic 56         |
+| Tab pages                  | Page contents differ                                 | won't | Epics 51 to 56  |
+
+No must or should is open. Fonts and title sizes differ from the drawings; spine decides the look
+([roadmap](../../planning/epics-50-58.md#screen-map)).
+
+**Open against the plan, not the wireframe:** some pages are three taps away through the menu, while story 50-4 says one
+or two. Not signed off.
 
 ### Frontend audit (gate 11)
 
-Scope: the frontend files changed from `origin/main`. Machine gates as in the table; screenshots from the screen
-check were looked at. No backend ran, so loaded data states were not seen.
+The audit at `71a54366` found the six items below marked "earlier". This run covered the source changed since
+`460d8411`, with the screen images; no screen reader.
 
-| Severity | Finding                                                                                                                                | Origin         |
-| -------- | -------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
-| Medium   | "Back to quizzes" in the cloze, dictation, sentence-building and tone-judgment empty states does nothing: no caller passes `onExit`    | before 50      |
-| Low      | `HubSheet.css:15` adds `ease-out` after `var(--transition-normal)`, which already holds one, so the `animation` declaration is invalid | before 50      |
-| Low      | Comments still say "sidebar" or "Learn group" (`LearnLayout.stories.tsx`, `searchParams.ts`)                                           | left by 50     |
-| Low      | `TopNav` has no consumer and is still present                                                                                          | before 50      |
-| Low      | `/speak` is a tab root with a Focus archetype, so the desktop rail shows icons only there                                              | archetype kept |
-| Low      | With no backend the Speak error state has no `h1` and shows the raw message "not signed in"                                            | before 50      |
+| Severity | Finding                                                                                            | Origin      |
+| -------- | -------------------------------------------------------------------------------------------------- | ----------- |
+| Medium   | "Back to quizzes" in four quiz empty states does nothing                                           | earlier     |
+| Low      | `HubSheet.css:15` has an invalid `animation` declaration                                           | earlier     |
+| Low      | Comments still say "sidebar" or "Learn group"                                                      | earlier     |
+| Low      | `TopNav` has no consumer and is still present                                                      | earlier     |
+| Low      | `/speak` shows the desktop rail as icons only                                                      | earlier     |
+| Low      | With no backend the Speak error state has no `h1` and shows "not signed in"                        | earlier     |
+| Low      | On tab screens the Menu's `header` is inside `main`, so those pages have no banner landmark        | audit fixes |
+| Low      | `AppTopBar.css` places the Menu by styling `.page-shell` and `.page-header`, which it does not own | audit fixes |
+| Low      | Fixed pixel values: 88px title padding, 72px Close width, 52px tab height                          | audit fixes |
+| Low      | The guest study-path page says "Sign in" with no sign-in link; the Menu has one                    | audit fixes |
 
-### Backend audit (gate 12)
-
-The branch changes one non-test backend file, `shared/docs/openapi.yaml` (the example value of a route field), and
-the route strings in two tests. No controller, service, repository, schema or DI change, so areas 1 to 8 have no
-changed code. Area 9: the example names a route that exists (`/speak`). 0 findings.
+The sheet's shown "Close" and its `closeLabel` are set apart, which spine#8 would remove.
 
 ### Surfaces
 
-| Surface                                   | Outcome                                                                                    |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `docs/architecture.md`                    | verified current (34 backend modules counted; tabs, routes, redirects)                     |
-| `README.md`, `apps/*/README.md`           | verified current                                                                           |
-| `docs/knowledge-base/`, `docs/guides/`    | fixed the URL search-param guide and the ADR-013 overlay row; no new article extracted yet |
-| `docs/coverage.md`, `docs/README.md`      | regenerated                                                                                |
-| Epic and story docs                       | story commits filled; epic AC ticked from the gate 6 and e2e runs                          |
-| `.claude/rules/` (`quiz-architecture.md`) | verified current                                                                           |
-| `docs/planning/epics-50-58.md`            | carry-forward added                                                                        |
-| `docs/planning/epics/epic-50.md`          | not edited: `epic-status` stays `planned` until the owner has audited                      |
-
-### For the auditor
-
-After the outside audit (2026-12-27), compared by laying the wireframe over the app: Menu sits on the title row, the
-bottom tabs are text only, the sheet shows Close, the not-found page is title and button, Sign out wording is
-correct, only Fast Casual learners see the study-path switch and a standard learner's gate page has a heading. The two Library pages that cut off content at 320 px
-(sounds, foundations reference) are fixed, as are the reference tabs, which printed icon names.
-
-Differences from the plan or the wireframe, none signed off:
-
-- Sign out and Profile moved to Settings; the wireframe's note assumed Sign out was already there.
-- The not-found page now follows the wireframe: Today is current and there is no Menu. An unknown address under a
-  tab (`/read/a/b`) keeps that tab current, as story 50-2 says.
-- The sheet's "Close" text is a style workaround on spine's icon button; a spine issue is still to be logged.
-- The menu has no Feedback entry (epic 57).
-- Some pages are three taps away through the menu; story 50-4's requirement says one or two.
-- The screen check runs with no backend and a stubbed signed-in session, so a "Your session ended" banner can show
-  behind the signed-in menu. Tab screens are compared for the shell only.
-- Review history: rejected twice, fixed in `b2373c65` and `71a54366`, then approved. Open lows: the quiz id list and
-  `StrategyType` are kept separately; KF-010 "passes alone" has no log. `460d8411` came after that review.
+| Surface                                | Outcome                                                                     |
+| -------------------------------------- | --------------------------------------------------------------------------- |
+| `docs/architecture.md`                 | verified current                                                            |
+| `DESIGN.md`, component registry        | updated the `AppTopBar` description                                         |
+| `README.md`, `apps/*/README.md`        | not changed since the earlier close                                         |
+| `docs/knowledge-base/`, `docs/guides/` | no new article                                                              |
+| `docs/coverage.md`, `docs/README.md`   | regenerated                                                                 |
+| Epic and story docs                    | this record; `epic-50.md` marked completed                                  |
+| `.claude/rules/`                       | `uiux-design-protocol.md` and `agent-instructions.md` changed with #104-106 |
+| `docs/planning/epics-50-58.md`         | carry-forward added                                                         |
 
 ## Launch preconditions
 

@@ -326,7 +326,7 @@
       }
     },
     "AppTopBar": {
-      "description": "Slim global top bar with the Menu button (Library, Assistant, Settings; guest Create account and Sign in) in a Sheet, or a Close link on screens without tabs; auth threaded in as a prop.",
+      "description": "The Menu button (Library, Assistant, Settings; guest Create account and Sign in) in a Sheet, on the title row of screens with tabs; a slim top bar with a Close link on screens without them; auth threaded in as a prop.",
       "importPath": "shared/components",
       "storybook": {
         "storyFile": "apps/frontend/src/shared/components/AppTopBar/AppTopBar.stories.tsx",
