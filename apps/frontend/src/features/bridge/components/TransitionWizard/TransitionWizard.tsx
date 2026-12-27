@@ -17,6 +17,8 @@ import { Button, PageHeader, PageShell, PageStack } from "shared/components";
 import {
   BACK_LABEL,
   CONTINUE_LABEL,
+  GUEST_DESCRIPTION,
+  GUEST_TITLE,
   TRACK_GATE_DESCRIPTION,
   TRACK_GATE_TITLE,
   TRANSITION_DESCRIPTION,
@@ -88,7 +90,16 @@ export function TransitionWizard({
     anchorRef.current?.focus();
   }, [step]);
 
-  if (carryover.status === "guest") return null;
+  // A guest has no path to switch: the page says so rather than rendering nothing.
+  if (carryover.status === "guest") {
+    return (
+      <PageShell archetype="wizard" aria-label={TRANSITION_SECTION_LABEL}>
+        <PageStack size="default">
+          <PageHeader title={GUEST_TITLE} description={GUEST_DESCRIPTION} />
+        </PageStack>
+      </PageShell>
+    );
+  }
 
   // A confirmed Standard learner gets the not-available state, with no step and no action.
   if (track.status === "standard") {

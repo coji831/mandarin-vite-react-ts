@@ -59,6 +59,9 @@ export const TRANSITION_DESCRIPTION =
 
 export const TRANSITION_SECTION_LABEL = "Transition wizard";
 
+export const GUEST_TITLE = "Switch your study path";
+export const GUEST_DESCRIPTION = "Sign in to switch your study path.";
+
 export const TRANSITION_PROGRESS_LABEL = "Transition progress";
 
 /** Step headings in wizard order (index = step - 1). */

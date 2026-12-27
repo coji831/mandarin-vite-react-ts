@@ -38,6 +38,7 @@
  * UIUX D-5) rather than falsely reporting it as granted.
  */
 import { useState } from "react";
+import type { NotFoundContext } from "shared/hooks";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { Alert } from "@coji831/spine-react";
 
@@ -123,7 +124,11 @@ function AppLayout({ initialCollapsed }: { initialCollapsed?: boolean } = {}) {
   // Screens without tabs (tabs.ts) show a Close link in the top bar instead.
   const closeTo = resolveTabHiddenExit(location.pathname, location.search);
   const showTabs = closeTo === null;
-  const currentTab = resolveCurrentTab(location.pathname);
+  // The not-found page reports itself: an unknown address that no tab owns marks Today,
+  // and the screen carries no Menu (wireframe `#notfound`).
+  const [isNotFound, setNotFound] = useState(false);
+  const showMenu = showTabs && !isNotFound;
+  const currentTab = resolveCurrentTab(location.pathname) ?? (isNotFound ? "today" : null);
   const isAuthPage = mode === "auth";
 
   return (
@@ -167,16 +172,16 @@ function AppLayout({ initialCollapsed }: { initialCollapsed?: boolean } = {}) {
             Sign in again to keep saving your work.
           </Alert>
         )}
-        <main className={`app-content flex flex-col flex-1${showTabs ? " app-content--menu" : ""}`}>
+        <main className={`app-content flex flex-col flex-1${showMenu ? " app-content--menu" : ""}`}>
           {/* Inside the scroll area, so Menu sits on the title row and scrolls with it. */}
-          {showTabs && (
+          {showMenu && (
             <AppTopBar
               isAuthenticated={isAuthenticated}
               variant={chrome.topbar === "recessed" ? "recessed" : "standard"}
               className="app-top-bar--inline"
             />
           )}
-          <Outlet />
+          <Outlet context={{ setNotFound } satisfies NotFoundContext} />
         </main>
         {/* In the flex flow after <main>, so it never covers content or focus. */}
         {showTabs && <BottomNav tabs={TABS} currentTab={currentTab} />}

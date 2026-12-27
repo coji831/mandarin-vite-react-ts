@@ -40,6 +40,23 @@ Each epic runs its full cycle in this repo. Two stops wait for the owner's revie
 After each merge, later rows and screen lists are checked and adjusted before the next plan.
 Epic 50 is the foundation for the others, so its plan is written ahead, together with this map.
 
+### Differences from the wireframe
+
+The owner's rule, 2026-12-27. Each plan lists the screens it owns and the screens it affects.
+
+| The difference is                                  | Action                                                          |
+| -------------------------------------------------- | --------------------------------------------------------------- |
+| In the epic's scope                                | **Must** fix                                                    |
+| Related to the epic: the epic caused or exposed it | **Should** fix                                                  |
+| A later epic's                                     | Won't fix; name the epic                                        |
+| A spine bug or gap                                 | Log an issue in coji831/spine, work around it until spine ships |
+
+`apps/frontend/e2e/screens.e2e.mjs` enforces the record: a difference it lists names a later epic, a spine issue
+or the owner's sign-off, and its frame checks cover the Menu, the tabs, the sheet's Close and the main button. It
+does not see spacing or style, so stop 3 includes laying each wireframe screen over the build
+(`verification-artifacts/screens/`) and classing every difference with the table above. Each epic raises `EPIC` in
+that file and adds its screens.
+
 ## Screen map
 
 The screens are in [`docs/design/ui-redesign/wireframes.html`](../design/ui-redesign/wireframes.html); open it in a

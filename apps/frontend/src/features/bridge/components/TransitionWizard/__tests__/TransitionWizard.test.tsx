@@ -1,7 +1,7 @@
 /**
  * @file components/TransitionWizard/__tests__/TransitionWizard.test.tsx
- * @description Component tests for the transition wizard (Epic 41 / Story 41-8): guest renders
- * nothing, loading shows the skeleton, the carryover error states its reason, "Step N of 4" and
+ * @description Component tests for the transition wizard (Epic 41 / Story 41-8): guest gets a
+ * heading only, loading shows the skeleton, the carryover error states its reason, "Step N of 4" and
  * the live region, the Tier 2 badge without a lock, the Daily Bridge Cap tooltip, the confirm
  * action and the result step.
  */
@@ -90,15 +90,16 @@ const UNKNOWN_TRACK: AudioFirstTrackState = {
 };
 
 describe("TransitionWizard", () => {
-  it("renders nothing for a guest", () => {
-    const { container } = render(
+  it("tells a guest to sign in, under one heading", () => {
+    render(
       <TransitionWizard
         {...props({
           carryover: { status: "guest", summary: null, reason: null, retry: vi.fn() },
         })}
       />,
     );
-    expect(container).toBeEmptyDOMElement();
+    expect(screen.getByRole("heading", { level: 1, name: "Switch your study path" })).toBeVisible();
+    expect(screen.queryByRole("button")).toBeNull();
   });
 
   it("shows the Step 1 of 4 position in text and a live announcement", () => {

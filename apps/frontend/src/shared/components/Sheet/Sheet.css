@@ -31,6 +31,19 @@
   display: none;
 }
 
+/* The links start right under the heading (wireframe `#menu`). */
+.sheet.sp-modal {
+  gap: 0;
+}
+
+.sheet .sp-modal__header {
+  padding-bottom: var(--space-sm);
+}
+
+.sheet .sp-modal__body {
+  padding-top: 0;
+}
+
 /* Spine's close control is an "✕" icon button with the name "Close"; show that
    name, as the wireframe does, with a full touch target. */
 .sheet .sp-modal__header .sp-btn-icon {

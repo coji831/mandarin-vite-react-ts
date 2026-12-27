@@ -5,7 +5,7 @@
  * `detail` / `focus` / `detail` measure.
  *
  * Page anatomy: `PageShell archetype="detail"` → `PageStack size="default"` →
- * (`role="status"` live region · `Progress` · `PageHeader` · task
+ * (`PageHeader` · `role="status"` live region · `Progress` · task
  * `Box variant="card"` · `CompletionSlot` last child). One `h1` via
  * `PageHeader`, one primary CTA in `CompletionSlot`, no page max-width or
  * page-scoped layout CSS — all styling is shared components and globals
@@ -93,6 +93,13 @@ export function SpeakingSurface() {
   return (
     <PageShell archetype="detail">
       <PageStack size="default">
+        <PageHeader
+          eyebrow={session.eyebrow}
+          title={text(session.headerTitle)}
+          titleLang={session.prompt ? lang : undefined}
+          description={session.instruction}
+        />
+
         <p role="status" aria-live="polite" aria-atomic="true" className="sr-only">
           {text(session.announcement)}
         </p>
@@ -101,13 +108,6 @@ export function SpeakingSurface() {
           value={session.progressValue}
           label={PROGRESS_LABEL}
           aria-label={PROGRESS_LABEL}
-        />
-
-        <PageHeader
-          eyebrow={session.eyebrow}
-          title={text(session.headerTitle)}
-          titleLang={session.prompt ? lang : undefined}
-          description={session.instruction}
         />
 
         {/* Feature-owned focus anchor adjacent to the prompt header; PageHeader

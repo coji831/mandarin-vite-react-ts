@@ -6,9 +6,15 @@
  * Menu button, Menu entries, main button wording) is read from the wireframe figure with the same id, so
  * the list holds only the id, the address and the state. An id the wireframe does not have fails the run.
  *
- * Also checked: no sideways scroll at 320 and 360 px, 44 px targets, and on a long page the last focusable
- * item is fully visible above the bottom bar. Each screen is saved beside its wireframe screen in
- * `verification-artifacts/screens/` (ignored by git).
+ * Also checked on a phone, the frame: Menu on the title row, text-only tabs, the sheet's "Close", and a
+ * full-width main button. And: no sideways scroll at 320 and 360 px, 44 px targets, and on a long page the
+ * last focusable item is fully visible above the bottom bar. Each screen is saved in
+ * `verification-artifacts/screens/` (ignored by git): wireframe, build, and the wireframe laid over the build.
+ *
+ * A difference from the wireframe (rule in docs/planning/epics-50-58.md, "Differences from the wireframe"):
+ * in this epic's scope or related to it, it is fixed and gets no entry here. Otherwise the entry names one
+ * reason: `epic` (a later one), `spine` (an issue in coji831/spine) or `signedOff` (the owner, with a date).
+ * The overlay images are read before the merge: the checks below do not see spacing or style.
  *
  * Run with `npm run e2e --workspace=@mandarin/frontend` (starts the Vite dev server unless E2E_BASE_URL is
  * set). No backend: the API is stubbed at the network layer, including the signed-in session.
@@ -29,7 +35,12 @@ const VIEWPORTS = [
   { name: "360", width: 360, height: 740, phone: true },
   { name: "desktop", width: 1280, height: 800, phone: false },
 ];
+/** The viewport the wireframe is laid over. */
+const OVERLAY = VIEWPORTS.find((v) => v.name === "360");
 const TARGET_MIN = 44;
+/** The epic being built. Raise it with each epic: entries waiting for it then fail until they are built. */
+const EPIC = 50;
+const SPINE_ISSUE = /^https:\/\/github\.com\/coji831\/spine\/issues\/\d+$/;
 /** A guest page taller than a phone screen, ending in a focusable control. */
 const LONG_PAGE = "/settings";
 
@@ -39,7 +50,7 @@ const LONG_PAGE = "/settings";
  * `rebuiltIn`: the tab still shows today's page, so only the shell is compared with the wireframe (the
  * size and scroll checks still cover the whole page). The owning epic removes the field.
  * `deferred`: wireframe Menu entries a later epic adds, by epic number.
- * `differs`: a known, recorded difference from the wireframe, by check name, with what is built instead.
+ * `differs`: a difference from the wireframe, by check name, with what is built instead and its reason.
  * A `deferred` entry that has appeared, a `differs` that no longer differs, or a built value other than
  * the recorded one, fails the run.
  */
@@ -51,21 +62,44 @@ const SCREENS = [
     state: { auth: "guest", menu: true },
     deferred: { Feedback: 57 },
   },
-  {
-    id: "notfound",
-    address: "/no-such-page",
-    state: { auth: "guest" },
-    differs: {
-      menuButton: { built: true, why: "the not-found page keeps Menu" },
-      currentTab: { built: null, why: "no tab is current on an unknown address (story 50-2)" },
-    },
-  },
+  { id: "notfound", address: "/no-such-page", state: { auth: "guest" } },
   { id: "today-everyday", address: "/", state: { auth: "guest" }, rebuiltIn: 51 },
   { id: "read", address: "/read", state: { auth: "guest" }, rebuiltIn: 54 },
-  { id: "speak", address: "/speak", state: { auth: "guest" }, rebuiltIn: 56 },
+  {
+    id: "speak",
+    address: "/speak",
+    state: { auth: "guest" },
+    rebuiltIn: 56,
+    // With no backend the page is its error state, which has no heading.
+    differs: { menuOnTitleRow: { built: false, epic: 56, why: "the error state has no title" } },
+  },
   { id: "hsk", address: "/hsk", state: { auth: "guest" }, rebuiltIn: 55 },
   { id: "progress", address: "/progress", state: { auth: "guest" }, rebuiltIn: 53 },
 ];
+
+/** Every recorded difference waits for a later epic, a spine issue or the owner's sign-off. */
+function checkReasons() {
+  const bad = [];
+  for (const screen of SCREENS) {
+    const later = (epic) => Number.isInteger(epic) && epic > EPIC;
+    if (screen.rebuiltIn !== undefined && !later(screen.rebuiltIn))
+      bad.push(`${screen.id}: rebuiltIn ${screen.rebuiltIn} is not after epic ${EPIC}`);
+    for (const [label, epic] of Object.entries(screen.deferred ?? {})) {
+      if (!later(epic))
+        bad.push(`${screen.id}: "${label}" is deferred to ${epic}, not after ${EPIC}`);
+    }
+    for (const [check, entry] of Object.entries(screen.differs ?? {})) {
+      const reasons = [
+        later(entry.epic),
+        SPINE_ISSUE.test(entry.spine ?? ""),
+        /\d{4}-\d{2}-\d{2}/.test(entry.signedOff ?? ""),
+      ].filter(Boolean);
+      if (reasons.length !== 1)
+        bad.push(`${screen.id}: "${check}" needs one of: a later epic, a spine issue, signedOff`);
+    }
+  }
+  assert.equal(bad.length, 0, `recorded differences without a reason:\n  ${bad.join("\n  ")}`);
+}
 
 /** Reads what each listed screen must show. Throws when an id is not in the wireframe. */
 async function readWireframes(browser) {
@@ -99,6 +133,14 @@ async function readWireframes(browser) {
         primary: all(root, ".sp-btn-primary").map(text),
       };
     });
+    // Sized like the 360 px build, so the two line up when laid over each other.
+    await figure.locator(".phone").evaluate((phone, { width, height }) => {
+      Object.assign(phone.style, {
+        width: `${width}px`,
+        height: `${height}px`,
+        boxSizing: "border-box",
+      });
+    }, OVERLAY);
     const shot = await figure.locator(".phone").screenshot();
     expected.set(id, { ...data, shot });
   }
@@ -196,6 +238,37 @@ function readApp(page) {
   });
 }
 
+/** The frame of a phone screen: what sits where, which labels and order alone do not show. */
+async function checkFrame(page, screen, wanted) {
+  const failures = [];
+  const frame = await page.evaluate(() => {
+    const box = (el) => el?.getBoundingClientRect();
+    const menu = box(
+      [...document.querySelectorAll("header button")].find((b) => b.textContent.trim() === "Menu"),
+    );
+    const title = box(document.querySelector("main h1"));
+    const close = document.querySelector('[role="dialog"] button[aria-label="Close"]');
+    const primary = document.querySelector("main .sp-btn-primary");
+    const column = primary?.closest(".page-stack");
+    return {
+      menuOnTitleRow: Boolean(menu && title && title.top < menu.bottom && title.bottom > menu.top),
+      tabIcons: document.querySelectorAll(".bottom-nav svg").length,
+      closeText: close ? getComputedStyle(close, "::after").content.replaceAll('"', "") : null,
+      fullWidth: Boolean(column && box(primary).width >= box(column).width - 1),
+    };
+  });
+  // A sheet covers the title row, so menu screens are not compared on it.
+  if (wanted.menuButton) {
+    compareUnlessRecorded(failures, screen, "menuOnTitleRow", frame.menuOnTitleRow, true);
+  }
+  compare(failures, "icons in the tabs", frame.tabIcons, 0);
+  if (wanted.menu) compare(failures, "sheet close text", frame.closeText, "Close");
+  if (!screen.rebuiltIn && !wanted.menu && wanted.primary.length > 0) {
+    compare(failures, "main button is full width", frame.fullWidth, true);
+  }
+  return failures;
+}
+
 /** Every element that could scroll sideways, or clip content that should have wrapped. */
 function sidewaysScroll(page) {
   return page.evaluate(() =>
@@ -282,19 +355,24 @@ async function checkScreen(page, screen, wanted, viewport) {
   }
   if (!screen.rebuiltIn) compare(failures, "main button", built.primary, wanted.primary);
   if (viewport.phone) {
+    failures.push(...(await checkFrame(page, screen, wanted)));
     failures.push(...(await sidewaysScroll(page)).map((line) => `sideways scroll: ${line}`));
   }
   failures.push(...(await smallTargets(page)).map((line) => `target under 44 px: ${line}`));
   return failures;
 }
 
-/** Saves the wireframe screen (left) and the built screen (right) in one image. */
-async function saveSideBySide(browser, path, wireframe, built) {
-  const context = await browser.newContext({ viewport: { width: 600, height: 400 } });
+/** Saves the wireframe screen, the built screen, and the first laid over the second, in one image. */
+async function saveSideBySide(browser, path, wireframe, built, overlay) {
+  const context = await browser.newContext({ viewport: { width: 900, height: 400 } });
   const page = await context.newPage();
-  const img = (buffer) => `<img src="data:image/png;base64,${buffer.toString("base64")}">`;
+  const img = (buffer, style = "") =>
+    `<img style="${style}" src="data:image/png;base64,${buffer.toString("base64")}">`;
+  const laid = overlay
+    ? `<div style="position:relative">${img(built)}${img(wireframe, "position:absolute;left:0;top:0;opacity:.5")}</div>`
+    : "";
   await page.setContent(
-    `<body style="margin:0;display:inline-flex;gap:24px;padding:24px;align-items:flex-start;background:#888">${img(wireframe)}${img(built)}</body>`,
+    `<body style="margin:0;display:inline-flex;gap:24px;padding:24px;align-items:flex-start;background:#888">${img(wireframe)}${img(built)}${laid}</body>`,
   );
   const body = await page.locator("body").boundingBox();
   await page.setViewportSize({ width: Math.ceil(body.width), height: Math.ceil(body.height) });
@@ -388,6 +466,7 @@ async function main() {
   let server = null;
   try {
     console.log("screens e2e");
+    checkReasons();
     const wireframes = await readWireframes(browser);
     server = startServer();
     await waitForServer(BASE_URL);
@@ -406,7 +485,8 @@ async function main() {
         try {
           const failures = await checkScreen(page, screen, wanted, viewport);
           const path = `${SHOTS}${screen.id}-${viewport.name}.png`;
-          await saveSideBySide(browser, path, wanted.shot, await page.screenshot());
+          const built = await page.screenshot();
+          await saveSideBySide(browser, path, wanted.shot, built, viewport === OVERLAY);
           failed += report(`${screen.id} @ ${viewport.name}`, failures);
         } finally {
           await context.close();

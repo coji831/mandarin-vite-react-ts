@@ -26,6 +26,7 @@ import { MemoryRouter, Routes, Route } from "react-router-dom";
 import { TABS } from "shared/constants";
 import { ERROR_CAPTURE_CONSENT_STORAGE_KEY, getConsentStatus } from "shared/errors";
 import { AppLayout } from "../AppLayout";
+import { NotFoundPage } from "../../../pages/NotFoundPage";
 
 const { mockUseAuth } = vi.hoisted(() => ({
   mockUseAuth: vi.fn(),
@@ -91,6 +92,20 @@ describe("AppLayout tabs (Epic 50 Story 50-2)", () => {
   ])("gives %s one current tab (%s) in both bars", (path, label) => {
     renderAppLayout(path);
     expect(currentTabs()).toEqual([[label], [label]]);
+  });
+
+  it("marks Today and drops the Menu on the not-found page", () => {
+    render(
+      <MemoryRouter initialEntries={["/does-not-exist"]}>
+        <Routes>
+          <Route element={<AppLayout />}>
+            <Route path="*" element={<NotFoundPage />} />
+          </Route>
+        </Routes>
+      </MemoryRouter>,
+    );
+    expect(currentTabs()).toEqual([["Today"], ["Today"]]);
+    expect(menuButton()).toBeNull();
   });
 
   it.each(["/library", "/settings", "/does-not-exist"])(

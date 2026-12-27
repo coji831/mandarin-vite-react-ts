@@ -178,7 +178,9 @@ correct, only Fast Casual learners see the study-path switch and a standard lear
 Differences from the plan or the wireframe, none signed off:
 
 - Sign out and Profile moved to Settings; the wireframe's note assumed Sign out was already there.
-- The not-found page keeps Menu and marks no tab current; the wireframe marks Today.
+- The not-found page now follows the wireframe: Today is current and there is no Menu. An unknown address under a
+  tab (`/read/a/b`) keeps that tab current, as story 50-2 says.
+- The sheet's "Close" text is a style workaround on spine's icon button; a spine issue is still to be logged.
 - The menu has no Feedback entry (epic 57).
 - Some pages are three taps away through the menu; story 50-4's requirement says one or two.
 - The screen check runs with no backend and a stubbed signed-in session, so a "Your session ended" banner can show
