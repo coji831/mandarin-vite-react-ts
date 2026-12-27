@@ -1,9 +1,9 @@
 ---
 purpose: "Shell: five tabs, new addresses with redirects, the top menu and the screen check the redesign epics build on"
 status: ratified
-last-verified: 2026-12-26
+last-verified: 2026-12-27
 type: planning
-epic-status: planned
+epic-status: completed
 dependencies: []
 ---
 

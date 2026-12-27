@@ -97,7 +97,8 @@ spine decides the look. All 104 screens have one owner.
 
 Each moves into the receiving epic's own file when that file is written.
 
-- **54:** remove the lexical hub sheet; its `animation` declaration (`HubSheet.css:15`) is invalid today.
+- **51:** raise `EPIC` to 51 in `apps/frontend/e2e/screens.e2e.mjs`.
+- **54:** give the reader its Back control (the Menu sits on its own row); remove the lexical hub sheet; its `animation` declaration (`HubSheet.css:15`) is invalid today.
 - **55:** the "Back to quizzes" button in four quiz empty states does nothing.
 - **56:** the Speak error state has no `h1`; decide whether the `/speak` desktop rail stays icon-only.
-- **57:** add the Feedback menu entry; remove the unused `TopNav`.
+- **57:** give Settings, Profile and the library pages their Back control; add the Feedback menu entry; remove the unused `TopNav`.
