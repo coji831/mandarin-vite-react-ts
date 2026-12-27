@@ -84,11 +84,13 @@ type RouteArchetypeEntry = {
  */
 const ROUTE_ARCHETYPES: RouteArchetypeEntry[] = [
   { path: "/", exact: true, archetype: "overview" }, // DashboardPage
-  // Review is ONE route with two surfaces (rework-proposal §4/§7), as is the
-  // quiz: the picker/empty entry is Browse, and the SESSION (every session param
-  // present) is Focus — see SESSION_QUERY_ROUTES below. The archetype here is
-  // therefore the no-query one; the ledger records the same value.
-  { path: "/session", exact: true, archetype: "overview" }, // ReviewPage (picker)
+  // /session is ONE route with two surfaces (rework-proposal §4/§7), as is the
+  // quiz. The no-query reading is the daily run (51-6): a session, so Focus.
+  // A review query (?type=&filter=) that starts no session renders the picker
+  // (Browse). The query-dependent choice is in SESSION_QUERY_ROUTES below, which
+  // resolveArchetype consults first; the table records the no-query archetype,
+  // and the ledger records the same value for bare /session.
+  { path: "/session", exact: true, archetype: "detail" }, // SessionPage (daily run, 51-6)
   { path: "/test/quiz", exact: true, archetype: "empty" }, // QuizPage (no ?type=)
   { path: "/test/mock", exact: true, archetype: "detail" }, // ExamMockPage (Epic 46 46-7)
   { path: "/test/results", exact: true, archetype: "reports" }, // ExamResultsPage (Epic 46 46-7)
