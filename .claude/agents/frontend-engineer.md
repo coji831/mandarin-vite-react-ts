@@ -32,10 +32,10 @@ Use existing `globals.css` classNames before writing custom CSS. Refer to `DESIG
 - **Styles**: CSS custom properties from `apps/frontend/src/styles/globals.css` — never Tailwind or other frameworks
 - **State**: Context + reducers + Zustand
 
-## Wireframed screens (epic 50 on)
+## Binding references
 
-The design input is the screen's frame in `docs/design/ui-redesign/wireframes.html`: match its layout, controls
-and wording, and record differences as `docs/planning/epics-50-58.md` says. Where no frame exists, use Step 2.
+Where the epic's roadmap or plan names a wireframe or a spec, it is the design input: match it and record
+differences as the roadmap says. Where none exists, use Step 2.
 
 ## Approach — Step 2: Code Conversion (consume the Step 1 design)
 

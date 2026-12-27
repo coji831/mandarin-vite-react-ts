@@ -32,9 +32,9 @@ a verification table and the status. The commit and its tests are the record: no
 
 ## Verification
 
-| Command       | Result                                 |
-| ------------- | -------------------------------------- |
-| `npm run <g>` | <pass, or the key line of the failure> |
+| Command                              | Result                                 |
+| ------------------------------------ | -------------------------------------- |
+| `npm run <a script in package.json>` | <pass, or the key line of the failure> |
 
 ## Status
 

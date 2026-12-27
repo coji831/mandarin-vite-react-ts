@@ -40,6 +40,15 @@ Each epic runs its full cycle in this repo. Two stops wait for the owner's revie
 After each merge, later rows and screen lists are checked and adjusted before the next plan.
 Epic 50 is the foundation for the others, so its plan is written ahead, together with this map.
 
+### What each plan, build and close does with the wireframe
+
+- **Plan:** for each owned screen, the story records its frame, each control with its variant, its text, its
+  states and the source of each value. A default never removes or contradicts them without the owner's sign-off.
+- **Build:** add each screen to `apps/frontend/e2e/screens.e2e.mjs`, run `npm run e2e:screens`, and class each
+  difference in the epic README, "Differences from the wireframe". That table lists only what will still differ
+  when the epic is done.
+- **Close:** `EPIC` in that file is this epic, and no Must or Should is open.
+
 ### Differences from the wireframe
 
 The owner's rule, 2026-12-27. Each plan lists the screens it owns and the screens it affects.

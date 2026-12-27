@@ -26,7 +26,7 @@ Open each surface and record its outcome: "verified current" is a result, silenc
 - **The data source** is what the code reads, guest fallback included.
 - **Links** resolve, **dates** are current, and any tooling a doc names is installed.
 
-**Wireframed:** `screens.e2e.mjs` `EPIC` = this epic; no open must/should.
+**The roadmap's close checks** (`docs/planning/epics-*.md`) pass.
 
 ## Steps
 
@@ -53,8 +53,8 @@ Open each surface and record its outcome: "verified current" is a result, silenc
 
 ## Exit gate
 
-Tier 2 green (every row passes or is an owner-accepted exception named in the table; gates 11-12 too),
+Tier 2 green (every row passes or is an owner-accepted exception named in the table, audits too),
 no mandatory-field `TBD`, the verification table and surface table recorded, README AC boxes matching
 the story ACs.
 
-Hand off to `ship-pr`. Epics 50 on: **stop**, no merge before the owner's audit.
+Hand off to `ship-pr`. **Stop** before the merge where the epic's roadmap sets a review stop.
