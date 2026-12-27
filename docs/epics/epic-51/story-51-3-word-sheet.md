@@ -1,11 +1,11 @@
 ---
-purpose: "Story 51-3: word sheet component and save route, opened in the shared Sheet"
+purpose: "Story 51-3: word sheet component opened in the shared Sheet"
 status: active
 last-verified: 2026-12-27
 type: story
 ---
 
-# Story 51-3: Word sheet and save route
+# Story 51-3: Word sheet
 
 **Status:** planned
 
@@ -18,22 +18,24 @@ Depends on the shared `Sheet` (`apps/frontend/src/shared/components/Sheet/Sheet.
 ### Acceptance criteria
 
 - [ ] The word sheet opens in the shared `Sheet`: bottom sheet on a phone, side panel on desktop.
-- [ ] The sheet's Save control is a `Button` `primary`; Close is the Sheet's own close.
-- [ ] A save route records the word for the learner; a failed save shows an error, not a silent drop.
+- [ ] Frame: word and pinyin with Close on one row, the meaning in this sentence, then Play and Save side by side,
+      both `Button` `secondary`.
+- [ ] Lookup and save reuse `useWordLookup` and `useSaveWord`; no new save route. Saving, saved, error, offline and
+      sign-in states follow `useSaveWord`.
 - [ ] Screens covered: `session-word-ni`, `session-word-xihuan`, `session-word-he`, `session-word-cha`, `session-word-ma`.
 
 ### Rules
 
-- Consumed by 54 and 57: the component and route are a seam contract.
-- Tokenised text (ruby) is a spine gap; a `Chip` glyph with subtitle is the workaround.
+- Consumed by 54 and 57: the component is a seam contract.
+- `WordPopover` stays the reader's surface until epic 54 moves it to this sheet.
 
 ## Verification
 
-| Command              | Result                                  |
-| -------------------- | --------------------------------------- |
-| `npm run test:frontend` | Pending: filled at story close       |
+| Command             | Result                         |
+| ------------------- | ------------------------------ |
+| `npm run test:full` | Pending: filled at story close |
 
 ## Status
 
 - Commits: —
-- Not done / limitations: ruby rendering waits on spine.
+- Not done / limitations: Save is disabled for a learner with no track, as in the reader.

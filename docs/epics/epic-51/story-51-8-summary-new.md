@@ -13,13 +13,14 @@ type: story
 
 **As a** learner, **I want** a summary when the run ends and to add new words, **so that** I know what I did and what comes next.
 
-Depends on 51-3 (word sheet) and 51-6 (run core).
+Depends on 51-6 (run core).
 
 ### Acceptance criteria
 
 - [ ] Screens: `session-summary`, `session-new`, `session-new-answer`.
-- [ ] "Answer saved" appears as a Toast, not inline text (Should, from the design note).
-- [ ] Adding a new word opens the word sheet from 51-3 in the shared `Sheet`.
+- [ ] Summary: "Session done", the run counts and next review, "One more short round" (secondary), "Back to Today"
+      (primary).
+- [ ] A new word shows "New word · N left at HSK 1", then the same front and answer controls as a review.
 
 ### Rules
 
@@ -27,11 +28,11 @@ Depends on 51-3 (word sheet) and 51-6 (run core).
 
 ## Verification
 
-| Command              | Result                                  |
-| -------------------- | --------------------------------------- |
-| `npm run test:frontend` | Pending: filled at story close       |
+| Command             | Result                         |
+| ------------------- | ------------------------------ |
+| `npm run test:full` | Pending: filled at story close |
 
 ## Status
 
 - Commits: —
-- Not done / limitations: none.
+- Not done / limitations: the guest's account button is 52.

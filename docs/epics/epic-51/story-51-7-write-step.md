@@ -16,21 +16,25 @@ type: story
 ### Acceptance criteria
 
 - [ ] Screens: `session-write` and `session-write-result`.
-- [ ] The ink canvas is a spine gap (no spine component). Workaround: `Textarea`, pending owner question 6.
-- [ ] The result screen shows the verdict with `Button` primary for Next.
+- [ ] Frame: "Write it from memory", pinyin and meaning, the writing area, Show strokes and Clear side by side, Skip
+      this, then Check (primary).
+- [ ] The canvas reuses `CharacterStrokePlayer` with `TraceOverlay`; the guide is hidden until "Show strokes".
+- [ ] Result: the verdict, the character, the strokes written against strokes needed, "Try again" (secondary) and
+      Continue (primary).
+- [ ] The result is saved through the handwriting rating service; a failed save is kept and resent.
 
 ### Rules
 
-- If owner question 6 answers "ship without the canvas", the write step shows the `Textarea` form only and the
-  Progress count is still recorded.
+- No stroke coordinates are sent; the stroke count is compared in the browser.
+- Only characters in the writing subset are asked (open question 8).
 
 ## Verification
 
-| Command              | Result                                  |
-| -------------------- | --------------------------------------- |
-| `npm run test:frontend` | Pending: filled at story close       |
+| Command             | Result                         |
+| ------------------- | ------------------------------ |
+| `npm run test:full` | Pending: filled at story close |
 
 ## Status
 
 - Commits: —
-- Not done / limitations: the canvas waits on spine or owner decision.
+- Not done / limitations: none.

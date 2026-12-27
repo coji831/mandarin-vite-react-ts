@@ -21,7 +21,7 @@ and `made_for_you` with no time estimate. This story adds a separate step list; 
 
 - [ ] A type `{ steps: [{ kind, count, estimateMinutes }], totalEstimateMinutes }` lives in `packages/shared-types`.
 - [ ] A GET route for the list is added to `ROUTE_PATTERNS` (path set here) and documented in this story.
-- [ ] `estimateMinutes` comes from one fixed per-step constant (open question 4); the total is the sum rounded to 5.
+- [ ] `estimateMinutes` comes from one fixed per-step constant (open question 3); the total is the plain sum (the wireframe shows 12).
 
 ### Rules
 
@@ -30,11 +30,11 @@ and `made_for_you` with no time estimate. This story adds a separate step list; 
 
 ## Verification
 
-| Command              | Result                                  |
-| -------------------- | --------------------------------------- |
-| `npm run test:backend` | Pending: filled at story close        |
+| Command             | Result                         |
+| ------------------- | ------------------------------ |
+| `npm run test:full` | Pending: filled at story close |
 
 ## Status
 
 - Commits: —
-- Not done / limitations: the estimate rule is a constant until owner question 4 is answered.
+- Not done / limitations: the estimate rule is a constant until owner question 3 is answered.

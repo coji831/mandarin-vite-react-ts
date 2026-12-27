@@ -18,8 +18,9 @@ line 42, currently `50`; `today-everyday` carries `rebuiltIn: 51` at line 66).
 
 ### Acceptance criteria
 
-- [ ] `EPIC` is 51; the 26 ids from the epic README are added with their addresses and states.
-- [ ] Every wireframe difference is classed Must, Should, later epic or spine gap, per the epic README table.
+- [ ] `EPIC` is 51; the 26 ids are added with their addresses and states, signed in.
+- [ ] `today-everyday` loses `rebuiltIn: 51` and runs signed in; the guest `/` entry stays covered until 52.
+- [ ] Each screen is laid over the wireframe at 360px and every difference is in the README table.
 - [ ] `npm run e2e:screens` passes on a server started for it.
 
 ### Rules
@@ -29,9 +30,9 @@ line 42, currently `50`; `today-everyday` carries `rebuiltIn: 51` at line 66).
 
 ## Verification
 
-| Command              | Result                                  |
-| -------------------- | --------------------------------------- |
-| `npm run e2e:screens` | Pending: filled at story close         |
+| Command               | Result                         |
+| --------------------- | ------------------------------ |
+| `npm run e2e:screens` | Pending: filled at story close |
 
 ## Status
 

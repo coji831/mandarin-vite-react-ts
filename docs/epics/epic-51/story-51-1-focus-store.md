@@ -30,9 +30,9 @@ fields are `track` (`fast_casual` | `standard_hsk`) and `goalObjective` on the l
 
 ## Verification
 
-| Command              | Result                                  |
-| -------------------- | --------------------------------------- |
-| `npm run test:frontend` | Pending: filled at story close       |
+| Command             | Result                         |
+| ------------------- | ------------------------------ |
+| `npm run test:full` | Pending: filled at story close |
 
 ## Status
 

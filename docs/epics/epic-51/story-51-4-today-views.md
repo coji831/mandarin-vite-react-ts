@@ -18,10 +18,13 @@ Replaces the dashboard shown on `/` (`dashboard_page` in `apps/frontend/src/shar
 
 ### Acceptance criteria
 
-- [ ] `today-everyday`, `today-hsk` and `today-back` render for the focus from 51-1.
-- [ ] The focus toggle is a two-option control row above the plan card: spine `Button` `control` /
-  `control-active`, `aria-pressed`.
-- [ ] Start is a primary `Button` below the plan card, full width on a phone.
+- [ ] `today-everyday`, `today-hsk` and `today-back` render for a signed-in learner with the focus from 51-1.
+- [ ] Frame: title and Menu, focus toggle (spine `Button` `control` / `control-active`, `aria-pressed`), plan card,
+      full-width primary Start, then the secondary block.
+- [ ] Everyday secondary block: "Practise speaking". HSK: "HSK shortcuts" with Writing, Mock exam and Words left,
+      linking to the pages that exist today (rebuilt in 55).
+- [ ] `today-back` has no focus toggle: the welcome notice, the plan card, "Start small" (primary) and "See everything
+      waiting" (secondary, to `/progress`).
 - [ ] Start navigates to `/session` (`session_page`).
 
 ### Rules
@@ -31,11 +34,11 @@ Replaces the dashboard shown on `/` (`dashboard_page` in `apps/frontend/src/shar
 
 ## Verification
 
-| Command              | Result                                  |
-| -------------------- | --------------------------------------- |
-| `npm run test:frontend` | Pending: filled at story close       |
+| Command             | Result                         |
+| ------------------- | ------------------------------ |
+| `npm run test:full` | Pending: filled at story close |
 
 ## Status
 
 - Commits: —
-- Not done / limitations: the guest view is 52.
+- Not done / limitations: a guest keeps the current dashboard on `/` until 52.

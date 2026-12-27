@@ -20,22 +20,27 @@ session runs (`TAB_HIDDEN_SCREENS`, `sessionOnly: true`, `apps/frontend/src/shar
 ### Acceptance criteria
 
 - [ ] Screens: `session-front`, `session-answer`, `session-miss`, `session-read`, `session-read-rated`, `session-sentence`.
-- [ ] The step line is text "Step n of 4" above the prompt.
-- [ ] A miss shows `session-miss`; Start-to-answer uses `Button` primary.
-- [ ] `session-read` audio uses a `Button` secondary "Play" (spine gap: audio playback); Record is hidden.
+- [ ] Frame: Close top left (to the resume state), "Step n of 4" top right, progress bar, main button at the bottom,
+      "Skip this" above it.
+- [ ] Front: Show answer (primary). Answer: Again, Good, Easy (secondary, one row). Miss: the tone line, "Play slowly",
+      "Saved as Again", Continue.
+- [ ] Read: the known-words line, tappable tokens that open the 51-3 sheet, "Show meaning", Play, "I understood it".
+- [ ] "Answer saved" is inline text on `session-read-rated`.
+- [ ] Sentence: a text input, Record, Play mine, Finish.
+- [ ] Bare `/session` is the run; `/session?type=&filter=` still opens the existing review.
 
 ### Rules
 
 - The tabs stay hidden for every run screen.
-- Tokenised text in read and answer uses a `Chip` glyph with subtitle (spine gap).
+- Reuse the reader's tokens and audio, and `usePitchCapture` for recording (no scoring).
 
 ## Verification
 
-| Command              | Result                                  |
-| -------------------- | --------------------------------------- |
-| `npm run test:frontend` | Pending: filled at story close       |
+| Command             | Result                         |
+| ------------------- | ------------------------------ |
+| `npm run test:full` | Pending: filled at story close |
 
 ## Status
 
 - Commits: —
-- Not done / limitations: canvas and recorder are not in this story.
+- Not done / limitations: the write step is 51-7; "Report" is epic 57.
