@@ -1,9 +1,9 @@
 /**
  * @file pages/learn/speaking-prompt/SpeakingPromptPage.tsx
- * @description Thin route container for `/learn/speaking-prompt` (Epic 37 Story
+ * @description Thin route container for `/speak/prompt` (Epic 37 Story
  * 37-6; `detail` archetype, Focus). It only resolves guest versus signed-in and
  * delegates to the feature surface. Unguarded: a guest runs the timer and logs
- * on this device only. `/learn/speaking` is untouched.
+ * on this device only. `/speak` is untouched.
  */
 import { useAuth } from "features/auth";
 import { SpeakingPromptSurface } from "features/speaking-guardrail";

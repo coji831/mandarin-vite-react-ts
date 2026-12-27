@@ -1,11 +1,11 @@
 /**
  * @file features/speaking/components/SpeakingSurface.tsx
  * @description The A1 shadowing + A2 read-aloud speaking surface at
- * `/learn/speaking` (Epic 31 Story 31-7; README Design note §1):
+ * `/speak` (Epic 31 Story 31-7; README Design note §1):
  * `detail` / `focus` / `detail` measure.
  *
  * Page anatomy: `PageShell archetype="detail"` → `PageStack size="default"` →
- * (`role="status"` live region · `Progress` · `PageHeader` · task
+ * (`PageHeader` · `role="status"` live region · `Progress` · task
  * `Box variant="card"` · `CompletionSlot` last child). One `h1` via
  * `PageHeader`, one primary CTA in `CompletionSlot`, no page max-width or
  * page-scoped layout CSS — all styling is shared components and globals
@@ -19,9 +19,11 @@ import {
   ErrorScreen,
   LoadingScreen,
   PageHeader,
+  PageLinks,
   PageShell,
   PageStack,
 } from "shared/components";
+import { speak_prompt } from "shared/constants";
 import { useAudioItemPlayback, useHanzi } from "shared/hooks";
 import {
   BACK_TO_LEARN_LABEL,
@@ -39,6 +41,8 @@ import {
 } from "../constants";
 import { useSpeakingSession } from "../hooks";
 import { SpeakingTaskCard } from "./SpeakingTaskCard";
+
+const PROMPT_LINKS = [{ label: "Guided speaking prompt", to: speak_prompt }];
 
 export function SpeakingSurface() {
   const session = useSpeakingSession();
@@ -65,11 +69,14 @@ export function SpeakingSurface() {
   if (session.loadState === "error") {
     return (
       <PageShell archetype="detail">
-        <ErrorScreen
-          title={LOAD_ERROR_TITLE}
-          error={session.loadError ?? LOAD_ERROR_FALLBACK}
-          onRetry={session.handleReload}
-        />
+        <PageStack size="default">
+          <ErrorScreen
+            title={LOAD_ERROR_TITLE}
+            error={session.loadError ?? LOAD_ERROR_FALLBACK}
+            onRetry={session.handleReload}
+          />
+          <PageLinks label="More speaking" links={PROMPT_LINKS} />
+        </PageStack>
       </PageShell>
     );
   }
@@ -86,6 +93,13 @@ export function SpeakingSurface() {
   return (
     <PageShell archetype="detail">
       <PageStack size="default">
+        <PageHeader
+          eyebrow={session.eyebrow}
+          title={text(session.headerTitle)}
+          titleLang={session.prompt ? lang : undefined}
+          description={session.instruction}
+        />
+
         <p role="status" aria-live="polite" aria-atomic="true" className="sr-only">
           {text(session.announcement)}
         </p>
@@ -94,13 +108,6 @@ export function SpeakingSurface() {
           value={session.progressValue}
           label={PROGRESS_LABEL}
           aria-label={PROGRESS_LABEL}
-        />
-
-        <PageHeader
-          eyebrow={session.eyebrow}
-          title={text(session.headerTitle)}
-          titleLang={session.prompt ? lang : undefined}
-          description={session.instruction}
         />
 
         {/* Feature-owned focus anchor adjacent to the prompt header; PageHeader
@@ -156,6 +163,8 @@ export function SpeakingSurface() {
             }
           />
         )}
+
+        <PageLinks label="More speaking" links={PROMPT_LINKS} />
 
         <CompletionSlot
           label={COMPLETION_LABEL}

@@ -8,7 +8,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { SPEAKING_TARGET_FLOOR_MINUTES } from "@mandarin/shared-constants";
-import { learn_speaking_prompt } from "shared/constants";
+import { speak_prompt } from "shared/constants";
 import { useSpeakingStatus } from "../hooks";
 import { hasSeenBelowPaceNudge, markBelowPaceNudgeSeen } from "../stores/nudgeSeenStore";
 import { SpeakingGauge } from "./SpeakingGauge";
@@ -33,7 +33,7 @@ export function SpeakingGuardrailPanel({ isGuest }: SpeakingGuardrailPanelProps)
     }
   }, [belowPaceWeek]);
 
-  const openPrompt = () => navigate(learn_speaking_prompt);
+  const openPrompt = () => navigate(speak_prompt);
   const weekMinutes = isGuest ? guestWeekMinutes : (status?.weekMinutes ?? 0);
   const targetMinutes = status?.targetMinutes ?? SPEAKING_TARGET_FLOOR_MINUTES;
 

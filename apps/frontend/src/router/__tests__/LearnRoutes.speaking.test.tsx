@@ -1,6 +1,6 @@
 /**
  * @file router/__tests__/LearnRoutes.speaking.test.tsx
- * @description Route tests for `/learn/speaking` (Epic 31 Story 31-7): the
+ * @description Route tests for `/speak` (Epic 31 Story 31-7): the
  * path constant is exposed, the route renders SpeakingPage for guest and
  * registered visitors with no guard and no redirect (A25), and the `?format=`
  * query (default absent → shadowing, `?format=read-aloud` → A2) reaches the
@@ -9,10 +9,10 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { AuthContextValue } from "features/auth";
-import { learn_speaking } from "shared/constants";
+import { speak_page } from "shared/constants";
 import { renderWithProviders } from "src/test-utils";
-import { Route, Routes } from "react-router-dom";
-import { LearnRoutes } from "../LearnRoutes";
+import { Routes } from "react-router-dom";
+import { learnRoutes } from "../LearnRoutes";
 
 vi.mock("../../pages/learn/speaking/SpeakingPage", async () => {
   const { useLocation } = await import("react-router-dom");
@@ -29,17 +29,12 @@ vi.mock("../../pages/learn/foundations/FoundationsPage", () => ({
 }));
 
 function renderAtSpeaking(route: string, auth: Partial<AuthContextValue>) {
-  return renderWithProviders(
-    <Routes>
-      <Route path="/learn/*" element={<LearnRoutes />} />
-    </Routes>,
-    { route, auth },
-  );
+  return renderWithProviders(<Routes>{learnRoutes}</Routes>, { route, auth });
 }
 
-describe("LearnRoutes — /learn/speaking", () => {
+describe("learnRoutes — /speak", () => {
   it("exposes the approved route constant", () => {
-    expect(learn_speaking).toBe("/learn/speaking");
+    expect(speak_page).toBe("/speak");
   });
 
   it.each([
@@ -48,7 +43,7 @@ describe("LearnRoutes — /learn/speaking", () => {
   ] as { label: string; auth: Partial<AuthContextValue> }[])(
     "renders SpeakingPage for a $label visitor (no guard, no redirect)",
     ({ auth }) => {
-      renderAtSpeaking("/learn/speaking", auth);
+      renderAtSpeaking("/speak", auth);
 
       expect(screen.getByText("SpeakingPage page")).toBeInTheDocument();
       expect(screen.queryByText("FoundationsPage stub")).not.toBeInTheDocument();
@@ -56,7 +51,7 @@ describe("LearnRoutes — /learn/speaking", () => {
   );
 
   it("keeps ?format=read-aloud on the route for the surface (default has no format param)", () => {
-    renderAtSpeaking("/learn/speaking?format=read-aloud", { isAuthenticated: false, user: null });
+    renderAtSpeaking("/speak?format=read-aloud", { isAuthenticated: false, user: null });
 
     expect(screen.getByText("SpeakingPage page?format=read-aloud")).toBeInTheDocument();
   });

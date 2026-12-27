@@ -59,7 +59,7 @@ describe("clientErrorCapture (Story 33-6)", () => {
 
   it("posts the strict PII-safe payload with consent granted", () => {
     grantConsent();
-    window.history.replaceState({}, "", "/learn/quiz?token=secret#section");
+    window.history.replaceState({}, "", "/test/quiz?token=secret#section");
 
     captureClientError(
       new TypeError("Failed at https://example.com/user?id=1 for alice@example.com"),
@@ -79,7 +79,7 @@ describe("clientErrorCapture (Story 33-6)", () => {
     ]);
     expect(payload.name).toBe("TypeError");
     expect(payload.message).toBe("Failed at for");
-    expect(payload.route).toBe("/learn/quiz");
+    expect(payload.route).toBe("/test/quiz");
     expect(payload.source).toBe("error");
     expect(payload.requestId).toMatch(UUID_RE);
     expect(config).toEqual({

@@ -32,8 +32,8 @@ type TopNavPreviewProps = {
 };
 
 const SAMPLE_ITEMS: TopNavPreviewItem[] = [
-  { id: "dashboard", label: "Dashboard", icon: "📊", path: "/dashboard" },
-  { id: "learn", label: "Learn", icon: "📚", path: "/learn" },
+  { id: "dashboard", label: "Dashboard", icon: "📊", path: "/" },
+  { id: "learn", label: "Learn", icon: "📚", path: "/library/foundations" },
   { id: "review", label: "Review", icon: "🔄", path: "/review" },
   { id: "practice", label: "Practice", icon: "✍️", path: "/practice" },
   { id: "dictionary", label: "Dictionary", icon: "📖", path: "/dictionary" },

@@ -983,3 +983,8 @@ body {
   white-space: nowrap;
   border: 0;
 }
+
+/* A link drawn as a button is not underlined. */
+a.sp-btn {
+  text-decoration: none;
+}

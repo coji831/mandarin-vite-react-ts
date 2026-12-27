@@ -107,7 +107,7 @@ describe("RecommendationStrip", () => {
     renderStrip();
 
     const link = await screen.findByRole("link", { name: /Passage One/ });
-    expect(link).toHaveAttribute("href", "/learn/readers/p1");
+    expect(link).toHaveAttribute("href", "/read/p1");
   });
 
   it("labels each dismiss control with the passage title", async () => {

@@ -1,0 +1,107 @@
+/* Sheet.css — bottom sheet on a phone, side panel above 767px (BEM: .sheet).
+   Scoped with :has() so spine's other modals keep their centred backdrop. */
+
+.sp-modal-backdrop:has(> .sheet) {
+  align-items: stretch;
+  justify-content: flex-end;
+  padding: 0;
+}
+
+.sheet.sp-modal {
+  width: var(--sp-modal-width);
+  max-width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  border-width: 0 0 0 1px;
+  border-radius: 0;
+  animation: sheet-enter-side var(--transition-normal);
+}
+
+.sheet .sp-modal__header,
+.sheet .sp-modal__body {
+  padding-inline: var(--space-md);
+}
+
+.sheet .sp-modal__title {
+  font-size: var(--sp-font-xl);
+  font-weight: var(--sp-fw-700);
+}
+
+.sheet .sp-modal__divider {
+  display: none;
+}
+
+/* The links start right under the heading (wireframe `#menu`). */
+.sheet.sp-modal {
+  gap: 0;
+}
+
+.sheet .sp-modal__header {
+  padding-bottom: var(--space-sm);
+}
+
+.sheet .sp-modal__body {
+  padding-top: 0;
+}
+
+/* Spine's close control is an "✕" icon button with the name "Close"; show that
+   name, as the wireframe does, with a full touch target. */
+.sheet .sp-modal__header .sp-btn-icon {
+  flex-shrink: 0;
+  width: auto;
+  min-width: 72px;
+  height: var(--sp-control-height);
+  padding-inline: var(--space-md);
+  border: 1px solid var(--sp-edge-control);
+  font-size: 0;
+}
+
+.sheet .sp-modal__header .sp-btn-icon::after {
+  content: "Close";
+  font-size: var(--sp-font-sm);
+  font-weight: var(--sp-fw-600);
+}
+
+/* The body scrolls, so the header and its Close control stay on screen. */
+.sheet .sp-modal__body {
+  min-height: 0;
+  overscroll-behavior: contain;
+}
+
+/* Below --breakpoint-md (768px): the same query as BottomNav.css. */
+@media not all and (min-width: 768px) {
+  .sp-modal-backdrop:has(> .sheet) {
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+
+  .sheet.sp-modal {
+    width: 100%;
+    height: auto;
+    max-height: 90dvh;
+    border-width: 1px 0 0;
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
+    animation-name: sheet-enter-up;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet.sp-modal {
+    animation: none;
+  }
+}
+
+/* Forced colours drop the scrim, so the panel edge carries the boundary. */
+@media (forced-colors: active) {
+  .sheet.sp-modal {
+    border-color: CanvasText;
+    border-style: solid;
+    border-width: 0 0 0 2px;
+  }
+}
+
+@media (forced-colors: active) and (not (min-width: 768px)) {
+  .sheet.sp-modal {
+    border-width: 2px 0 0;
+  }
+}

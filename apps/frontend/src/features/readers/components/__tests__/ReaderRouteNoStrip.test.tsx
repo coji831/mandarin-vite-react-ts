@@ -1,7 +1,7 @@
 /**
  * @file components/__tests__/ReaderRouteNoStrip.test.tsx
  * @description A32 guard (Epic 39 / Story 39-7): the reader route
- * `/learn/readers/:passageId` renders no "Next to read" strip and never requests
+ * `/read/:passageId` renders no "Next to read" strip and never requests
  * the recommendations endpoint. The strip is Browse-only.
  */
 import { render, screen, waitFor } from "@testing-library/react";
@@ -60,9 +60,9 @@ describe("reader route", () => {
 
     render(
       <AuthContext.Provider value={AUTH}>
-        <MemoryRouter initialEntries={["/learn/readers/p1"]}>
+        <MemoryRouter initialEntries={["/read/p1"]}>
           <Routes>
-            <Route path="/learn/readers/:passageId" element={<ReadersPage />} />
+            <Route path="/read/:passageId" element={<ReadersPage />} />
           </Routes>
         </MemoryRouter>
       </AuthContext.Provider>,

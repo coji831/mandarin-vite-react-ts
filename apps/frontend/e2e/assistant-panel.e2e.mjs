@@ -1,7 +1,7 @@
 /**
  * @file e2e/assistant-panel.e2e.mjs
  * @description Epic 43 / Story 43-09: end-to-end coverage for the assistant conversation panel at
- * /learn/assistant. Three journeys, each deterministic (no live model, no backend):
+ * /assistant. Three journeys, each deterministic (no live model, no backend):
  *   (a) happy path — a guest sends a turn, the streamed reply appears, the turn completes and the
  *       guest turn counter increases;
  *   (b) quota — the sixth guest turn is refused with 429 `conversation_quota_exhausted`, the quota
@@ -122,7 +122,7 @@ function completeStream(turnId, pieces) {
 async function openPanel(browser) {
   const context = await browser.newContext();
   const page = await context.newPage();
-  await page.goto(`${BASE_URL}/learn/assistant`);
+  await page.goto(`${BASE_URL}/assistant`);
   const composer = page.getByRole("textbox", { name: "Message the assistant" });
   await composer.waitFor();
   return { context, page, composer };

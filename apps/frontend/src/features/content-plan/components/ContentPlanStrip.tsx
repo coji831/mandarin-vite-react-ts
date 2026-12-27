@@ -4,7 +4,7 @@
  * `useContentPlan` and the navigation; renders `ContentPlanStripView`. A guest gets nothing (`hidden`).
  */
 import { useNavigate } from "react-router-dom";
-import { learn_foundations, learn_made_for_you } from "shared/constants";
+import { library_foundations, read_made_for_you } from "shared/constants";
 import { useContentPlan } from "../hooks";
 import { ContentPlanStripView } from "./ContentPlanStripView";
 
@@ -19,8 +19,8 @@ export function ContentPlanStrip() {
       state={status}
       summary={summary}
       onRetry={retry}
-      onStudy={() => navigate(learn_foundations)}
-      onOpenMadeForYou={() => navigate(learn_made_for_you)}
+      onStudy={() => navigate(library_foundations)}
+      onOpenMadeForYou={() => navigate(read_made_for_you)}
     />
   );
 }

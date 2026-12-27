@@ -3,12 +3,12 @@
  * @description Page container for Graded Readers — TWO routes, two archetypes
  * (rework-proposal §2):
  *
- *   /learn/readers              → the library   (`list` / Browse)
- *   /learn/readers/:passageId   → reading one   (`detail` / Focus, PAPER register)
+ *   /read              → the library   (`list` / Browse)
+ *   /read/:passageId   → reading one   (`detail` / Focus, PAPER register)
  *
  * The reading session used to be a mode inside the library page, which meant it
  * had no address, no Focus chrome and no end. A reading session now has a URL, a
- * collapsed rail and a recessed top bar (pageChrome's `/learn/readers/` entry),
+ * collapsed rail and a recessed top bar (pageChrome's `/read/` entry),
  * and `PageShell surface="paper"` paints the reading register — the ADR-012
  * declaration that until now had no call sites.
  *
@@ -23,7 +23,15 @@ import { useState, useCallback, useEffect, useMemo, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Box } from "@coji831/spine-react";
 import { LEARNING_TRACKS } from "@mandarin/shared-constants";
-import { ErrorScreen, LoadingScreen, PageHeader, PageShell, PageStack } from "shared/components";
+import {
+  ErrorScreen,
+  LoadingScreen,
+  PageHeader,
+  PageLinks,
+  PageShell,
+  PageStack,
+} from "shared/components";
+import { read_made_for_you } from "shared/constants";
 import { useAudioManager } from "shared/hooks";
 import type { AudioBehavior, PlayableItem } from "shared/audio";
 import {
@@ -48,7 +56,8 @@ import { ExplainSlot } from "../../../features/explain";
 /** Stable empty items reference for the non-reading (library) mount. */
 const EMPTY_ITEMS: PlayableItem[] = [];
 
-const LIBRARY_PATH = "/learn/readers";
+const LIBRARY_PATH = "/read";
+const LIST_LINKS = [{ label: "Made for you", to: read_made_for_you }];
 
 export function ReadersPage() {
   const navigate = useNavigate();
@@ -413,6 +422,8 @@ export function ReadersPage() {
           title="Graded Readers"
           description="Read graded passages with sentence audio, word popovers, and saved progress."
         />
+
+        <PageLinks label="More reading" links={LIST_LINKS} />
 
         <ReaderLibrary
           passages={passagesWithProgress}

@@ -15,26 +15,21 @@
  *
  * Rework (§7): `?type=` is the SESSION (detail / Focus, per pageChrome's
  * session-query rule). Without it this route is the `empty` / Browse entry
- * surface — it used to print "Select a quiz type from the practices page" and
- * strand the learner there, so it is now an `Empty` whose single action is
- * the way back.
+ * surface. Epic 50 Story 50-1 removed the practices hub, so the entry surface
+ * now holds the hub's QuizCard: one button per assessment.
  *
  * Story 35-12: `?passageId=` is read for passage-based quizzes
  * (`type=comprehension`) and threaded to `QuizSessionPage`.
  */
 
 import type { StrategyType } from "features/quiz";
-import { getStrategy } from "features/quiz";
-import { SEARCH_PARAMS, practices_page } from "shared/constants";
+import { getStrategy, QuizCard, useQuizCard } from "features/quiz";
+import { SEARCH_PARAMS } from "shared/constants";
 import { useSearchParamState } from "shared/hooks";
-import { Empty } from "@coji831/spine-react";
-import { Button, PageShell, PageStack, Icon } from "shared/components";
-import { useNavigate } from "react-router-dom";
+import { PageHeader, PageShell, PageStack } from "shared/components";
 import { QuizSessionPage } from "./QuizSessionPage";
 
 export function QuizPage() {
-  const navigate = useNavigate();
-
   // Validate ?type= against the strategy registry — invalid/absent → null.
   const [quizType] = useSearchParamState<string | null>(SEARCH_PARAMS.type, {
     defaultValue: null,
@@ -52,20 +47,23 @@ export function QuizPage() {
     return <QuizSessionPage strategyType={quizType as StrategyType} passageId={passageId} />;
   }
 
-  // Entry surface — no quiz selected. One way out, no dead end.
+  return <QuizPicker />;
+}
+
+/** Entry surface: no quiz selected yet, so the learner picks one. */
+function QuizPicker() {
+  const { currentPhase, label, quizzes, takeQuiz, timeline } = useQuizCard();
+
   return (
     <PageShell archetype="empty">
       <PageStack size="default">
-        <Empty
-          icon={<Icon name="quiz" />}
-          iconTone="accent"
-          title="No quiz selected"
-          description="Quizzes are started from Practices, where you pick the mode and the phase."
-          action={
-            <Button variant="primary" onClick={() => navigate(practices_page)}>
-              Back to Practices
-            </Button>
-          }
+        <PageHeader title="Quiz" description="Pick a quiz for your phase." />
+        <QuizCard
+          currentPhase={currentPhase}
+          label={label}
+          quizzes={quizzes}
+          takeQuiz={takeQuiz}
+          timeline={timeline}
         />
       </PageStack>
     </PageShell>

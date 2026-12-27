@@ -56,11 +56,11 @@ DB-driven phonetic family browsing with HSK filtering (cluster membership from `
 
 ### Grammar
 
-Searchable HSK/phase-tagged grammar pattern reference — `/learn/grammar` page (`GrammarPage`, `PhaseGate` 2) with search/filter and locked higher-phase cards, TTS example-sentence audio, and `GrammarHub` detail panel with clickable word tokens → Character Hub cross-linking (data via `GET /v1/grammar/patterns`).
+Searchable HSK/phase-tagged grammar pattern reference — `/library/grammar` page (`GrammarPage`, `PhaseGate` 2) with search/filter and locked higher-phase cards, TTS example-sentence audio, and `GrammarHub` detail panel with clickable word tokens → Character Hub cross-linking (data via `GET /v1/grammar/patterns`).
 
 ### Chengyu
 
-Searchable idiom (成语) reference — `/learn/chengyu` library page (`ChengyuPage`) and `ChengyuHub` detail panel in the LexicalHub (data via `GET /v1/chengyu/idioms`). Open to every visitor — phase is sequencing metadata, never a route gate.
+Searchable idiom (成语) reference — `/library/idioms` library page (`ChengyuPage`) and `ChengyuHub` detail panel in the LexicalHub (data via `GET /v1/chengyu/idioms`). Open to every visitor — phase is sequencing metadata, never a route gate.
 
 ### Radicals
 
@@ -72,15 +72,15 @@ Graded readers — passage browsing/reading, reading sessions, bookmarks, and in
 
 ### Goal Router
 
-Goal-based track router wizard at `/learn/goal-router` — four steps (`Step N of 4`: objective, timeline, handwriting tolerance, preview/confirm) with an explicit "not sure" option and a certification-gated syllabus line. The shared decision matrix is display/prefill only; registered learners commit through `POST /v1/goal-router/decisions`, guests save to `localStorage` (`pinyinpal.goalRouter.v1`) with a sign-in handoff. The preview step consumes `GET /v1/goal-router/preview` (`useLoopPreviews` + `goalRouterService.fetchLoopPreviews`): the real deterministic `standard_hsk` and `fast_casual` loop cards render, and a null slot still shows an honest per-slot `Empty`; preview issues no decision POST and no storage write. No route guard; links to `/learn/tone-gate` when the server reports the gate unpassed (link-only).
+Goal-based track router wizard at `/start` — four steps (`Step N of 4`: objective, timeline, handwriting tolerance, preview/confirm) with an explicit "not sure" option and a certification-gated syllabus line. The shared decision matrix is display/prefill only; registered learners commit through `POST /v1/goal-router/decisions`, guests save to `localStorage` (`pinyinpal.goalRouter.v1`) with a sign-in handoff. The preview step consumes `GET /v1/goal-router/preview` (`useLoopPreviews` + `goalRouterService.fetchLoopPreviews`): the real deterministic `standard_hsk` and `fast_casual` loop cards render, and a null slot still shows an honest per-slot `Empty`; preview issues no decision POST and no storage write. No route guard; links to `/start/tone` when the server reports the gate unpassed (link-only).
 
 ### Tone Gate
 
-Gate wizard at `/learn/tone-gate` (`ToneGatePage`) — initials/finals reference, four tones plus neutral, 20 tone-pair drills, one task per step, resumable progress, retry guidance naming the failing pairs. The drill step fills its provider slot with the registered shared `PitchRecorder` (pitch-contour-first recording + evaluating spinner + 504 latency retry fallback). Posts to `POST /v1/tone-gate/attempts` with the take id as `Idempotency-Key`; a guest 4th attempt renders the server's self-check guidance with no pass, token or queue; the pass CTA links to `/learn/goal-router` when `track` is null.
+Gate wizard at `/start/tone` (`ToneGatePage`) — initials/finals reference, four tones plus neutral, 20 tone-pair drills, one task per step, resumable progress, retry guidance naming the failing pairs. The drill step fills its provider slot with the registered shared `PitchRecorder` (pitch-contour-first recording + evaluating spinner + 504 latency retry fallback). Posts to `POST /v1/tone-gate/attempts` with the take id as `Idempotency-Key`; a guest 4th attempt renders the server's self-check guidance with no pass, token or queue; the pass CTA links to `/start` when `track` is null.
 
 ### Speaking
 
-A1 shadowing + A2 read-aloud speaking practice at `/learn/speaking` (`SpeakingPage`, `?format=shadowing|read-aloud`) — prompt list, recording/pitch overlay via `PitchRecorder`, server-verdict score feedback, guest quota state as text, offline/error never a false score, 504 latency retry fallback (same take, same key). Posts to `POST /v1/speaking/attempts`.
+A1 shadowing + A2 read-aloud speaking practice at `/speak` (`SpeakingPage`, `?format=shadowing|read-aloud`) — prompt list, recording/pitch overlay via `PitchRecorder`, server-verdict score feedback, guest quota state as text, offline/error never a false score, 504 latency retry fallback (same take, same key). Posts to `POST /v1/speaking/attempts`.
 
 ### Word Hub
 
@@ -88,7 +88,7 @@ Word detail panel — pinyin, definitions, HSK badge, constituent character chip
 
 ### Exam Prep
 
-HSK mock exams by part under `/learn/exam-prep` (`ExamPrepPage` picker, `ExamMockPage` timed mock, `ExamResultsPage` score, per-part prediction and history). Data goes through `examPrepService` to `/v1/exam-prep/*`; a guest's score is session-local (`examSessionStore`), a signed-in learner's attempt is persisted. The timer is the shared `CountdownTimer`.
+HSK mock exams by part under `/hsk` (`ExamPrepPage` picker, `ExamMockPage` timed mock, `ExamResultsPage` score, per-part prediction and history). Data goes through `examPrepService` to `/v1/exam-prep/*`; a guest's score is session-local (`examSessionStore`), a signed-in learner's attempt is persisted. The timer is the shared `CountdownTimer`.
 
 ### Script Preference
 
@@ -96,7 +96,7 @@ Simplified or traditional characters, chosen in the "Characters" card on `/setti
 
 ### Navigation & Account
 
-Persistent collapsible `SideNav` (Learn group where phase is sequencing metadata only — no locked or disabled children); single account surface via `AppTopBar` → `UserMenu` (Profile/Settings/Logout; guest Login/Register); thin `/profile` + `/settings` pages; shareable search-param deep links via `SEARCH_PARAMS`/`buildSearchParams`/`useSearchParamState`/`useSearchParamsBatch`.
+Five tabs (Today, Read, Speak, HSK, Progress) as a collapsible `SideNav` rail above 767px and a `BottomNav` bar below, from one list in `shared/constants/tabs.ts` (no locked or disabled tab); a top-bar Menu in a shared `Sheet` (Library, Assistant, Settings; guest Create account and Sign in), with Sign out and Profile on `/settings`; thin `/profile` + `/settings` pages; shareable search-param deep links via `SEARCH_PARAMS`/`buildSearchParams`/`useSearchParamState`/`useSearchParamsBatch`.
 
 ## Available Scripts
 

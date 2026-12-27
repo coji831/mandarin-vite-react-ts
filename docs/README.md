@@ -55,14 +55,14 @@ The per-class status vocabulary lives in
 **Last Updated:** December 15, 2026
 
 <!-- system-map:generated -->
-<!-- generated 2026-12-25 by scripts/generate-system-map.mjs — DO NOT EDIT; run `npm run generate:system-map` -->
+<!-- generated 2026-12-27 by scripts/generate-system-map.mjs — DO NOT EDIT; run `npm run generate:system-map` -->
 
 ## The tree
 
 Generated full tree — every tracked leaf (purpose · status · link), nested layer → small branch. `review` = stale > 6 weeks (machine override); scanned .md leaves must carry YAML front-matter (purpose/status/last-verified) — absence is a hard `check:system-map` failure; HTML leaves use a `<!-- last-verified: -->` marker.
 
 - [Layer 1 · Product / Business — review · 5 leaves](#layer-1)
-- [Layer 2 · Planning — review · 34 leaves](#layer-2)
+- [Layer 2 · Planning — review · 36 leaves](#layer-2)
 - [Layer 3 · Architecture / Decisions — planned · 8 leaves](#layer-3)
 - [Layer 4 · Design System — review · 10 leaves](#layer-4)
 - [Layer 5 · Docs / Guides — review · 133 leaves](#layer-5)
@@ -88,7 +88,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 
 </details>
 
-<details id="layer-2"><summary>Layer 2 · Planning — review · 34 leaves</summary>
+<details id="layer-2"><summary>Layer 2 · Planning — review · 36 leaves</summary>
 
 #### Planning
 
@@ -97,6 +97,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | Area index for ratified planning docs — epics 25–49 + the D7 backend shell-swap track | active | [docs/planning/README.md](planning/README.md) |
 | Backlog of enhancement ids moved out of epic acceptance criteria by owner decision so that an epic could close, each with its origin, the decision date and the trigger to pick it up. | active | [docs/planning/enhancements.md](planning/enhancements.md) |
 | Ratified epic plan 25–49 — dual-path product track + retained platform track, with the OI-1…OI-10 decision record | ratified | [docs/planning/epics-25-49.md](planning/epics-25-49.md) |
+| Roadmap for epics 50–58, the UI redesign around two open feature sets, with its build and audit process | ratified | [docs/planning/epics-50-58.md](planning/epics-50-58.md) |
 | Decision record for open items OI-1 to OI-10 raised during the 25-40 re-slice | ratified | [docs/planning/open-items-oi-1-10.md](planning/open-items-oi-1-10.md) |
 | How the 25-40 plan differs from the earlier slice, and why each change was made | historical | [docs/planning/re-slice-notes.md](planning/re-slice-notes.md) |
 
@@ -129,6 +130,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | Telemetry & KPIs — retention, pivot churn, switch adoption and speaking compliance on the activity log. Carries MVP-15. | ratified | [docs/planning/epics/epic-47.md](planning/epics/epic-47.md) |
 | Release readiness — minimal RBAC, end-to-end verification across every CR/PS path, feature flags, gated rollout and rollback. Carries MVP-14, 16, 17 and VER-01..04. | ratified | [docs/planning/epics/epic-48.md](planning/epics/epic-48.md) |
 | Traditional Characters — the pre-existing deferred epic, renumbered from 41. Not scheduled; kept so its scope and its re-derivation condition survive the rescope. | ratified | [docs/planning/epics/epic-49.md](planning/epics/epic-49.md) |
+| Shell: five tabs, new addresses with redirects, the top menu and the screen check the redesign epics build on | ratified | [docs/planning/epics/epic-50.md](planning/epics/epic-50.md) |
 
 #### Business requirements
 
@@ -181,7 +183,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | Purpose | Status | Link |
 | --- | --- | --- |
 | Shared-component registry — the machine-checked catalog | green | [.github/component-registry.json](../.github/component-registry.json) |
-| Page route→archetype→story consistency ledger — 30/30 conform · 0/30 diverges (2 doc-only) | diverges | [.github/page-inventory.json](../.github/page-inventory.json) |
+| Page route→archetype→story consistency ledger — 29/29 conform · 0/29 diverges (0 doc-only) | green | [.github/page-inventory.json](../.github/page-inventory.json) |
 
 </details>
 
@@ -300,7 +302,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | React patterns | **review** | [docs/knowledge-base/frontend/frontend-react-patterns.md](knowledge-base/frontend/frontend-react-patterns.md) |
 | State management patterns | **review** | [docs/knowledge-base/frontend/frontend-state-management.md](knowledge-base/frontend/frontend-state-management.md) |
 | UI & component patterns | **review** | [docs/knowledge-base/frontend/frontend-ui-patterns.md](knowledge-base/frontend/frontend-ui-patterns.md) |
-| URL search-param persistence rule | **review** | [docs/knowledge-base/frontend/frontend-url-search-params.md](knowledge-base/frontend/frontend-url-search-params.md) |
+| URL search-param persistence rule | active | [docs/knowledge-base/frontend/frontend-url-search-params.md](knowledge-base/frontend/frontend-url-search-params.md) |
 | Hub entity-ID contract | **review** | [docs/knowledge-base/frontend/hub-entity-id-contract.md](knowledge-base/frontend/hub-entity-id-contract.md) |
 | Storybook MSW handler factories | **review** | [docs/knowledge-base/frontend/storybook-msw-handlers.md](knowledge-base/frontend/storybook-msw-handlers.md) |
 | Strategy pattern on the frontend | active | [docs/knowledge-base/frontend/strategy-pattern-frontend.md](knowledge-base/frontend/strategy-pattern-frontend.md) |
@@ -386,7 +388,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | Design spec for the slide-up character detail hub (glyph, readings, radicals, mnemonics, common words) | **review** | [apps/frontend/src/features/character-hub/docs/design.md](../apps/frontend/src/features/character-hub/docs/design.md) |
 | Design spec for the Dashboard demo (overview) — guest + authenticated landing | active | [apps/frontend/src/features/dashboard/docs/design.md](../apps/frontend/src/features/dashboard/docs/design.md) |
 | Design doc for the Phase-1 foundations learning path — the Blueprint wizard plus the pinyin/tones/strokes/animations/pictographs reference index | **review** | [apps/frontend/src/features/foundations/docs/design.md](../apps/frontend/src/features/foundations/docs/design.md) |
-| Design spec for the goal-router wizard at /learn/goal-router — four steps, shared decision matrix, guest local storage + sign-in handoff, read-only loop previews | active | [apps/frontend/src/features/goal-router/docs/design.md](../apps/frontend/src/features/goal-router/docs/design.md) |
+| Design spec for the goal-router wizard at /start — four steps, shared decision matrix, guest local storage + sign-in handoff, read-only loop previews | active | [apps/frontend/src/features/goal-router/docs/design.md](../apps/frontend/src/features/goal-router/docs/design.md) |
 | Quiz feature design spec: layout, strategy architecture, components, tokens and visual acceptance | active | [apps/frontend/src/features/quiz/docs/design.md](../apps/frontend/src/features/quiz/docs/design.md) |
 | Design spec for the radicals browser, trees, and detail views (phase 2/3) | **review** | [apps/frontend/src/features/radicals/docs/design.md](../apps/frontend/src/features/radicals/docs/design.md) |
 | Design spec for graded readers — passage library, sentence-by-sentence reading, per-sentence audio, progress autosave | **review** | [apps/frontend/src/features/readers/docs/design.md](../apps/frontend/src/features/readers/docs/design.md) |
@@ -479,7 +481,7 @@ Full-system documentation coverage per area. Detail + doc-debt queue live in the
 | Area | Documented | Partial | Undocumented | Active | Deep-link |
 | --- | --- | --- | --- | --- | --- |
 | A1 Frontend Features | 6 | 5 | 18 | 29 | [coverage.md](coverage.md#a1) |
-| A2 Frontend Pages | 30 | 0 | 0 | 30 | [coverage.md](coverage.md#a2) |
+| A2 Frontend Pages | 29 | 0 | 0 | 29 | [coverage.md](coverage.md#a2) |
 | A3 Frontend Shared | 1 | 1 | 11 | 13 | [coverage.md](coverage.md#a3) |
 | A4 Backend Modules | 23 | 11 | 0 | 34 | [coverage.md](coverage.md#a4) |
 | A5 Backend Shared / Infra | 8 | 0 | 0 | 8 | [coverage.md](coverage.md#a5) |
@@ -491,7 +493,7 @@ Full-system documentation coverage per area. Detail + doc-debt queue live in the
 
 ## Flags
 
-- ⚠️ shared/components/README.md lists 7 of 43 shared components — stale
+- ⚠️ shared/components/README.md lists 7 of 45 shared components — stale
 - ⚠️ A1 auth: review (2026-07-20 > 6 weeks)
 - ⚠️ A1 character-hub: review (2026-07-22 > 6 weeks)
 - ⚠️ A1 foundations: review (2026-10-30 > 6 weeks)

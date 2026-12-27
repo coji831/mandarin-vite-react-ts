@@ -17,7 +17,7 @@ import { useNavigate } from "react-router-dom";
 import type { ReviewSessionResult } from "../types";
 import { Box } from "@coji831/spine-react";
 import { Button } from "shared/components";
-import { practices_page, register_page } from "shared/constants";
+import { session_page, register_page } from "shared/constants";
 import { usePhaseGate } from "shared/hooks";
 import { WRITING_SUBSET_COPY } from "../constants";
 import "./ReviewComplete.css";
@@ -137,7 +137,7 @@ function ReviewCompleteComponent({
       ) : null}
 
       {/* ONE primary: guests get the single persistence ask (BM-1 §5), everyone
-          else gets the next session. Back to Practices is the ghost. */}
+          else gets the next session. Back to review is the ghost. */}
       <div className="flex-center gap-md flex-wrap">
         {isGuest ? (
           <Button variant="primary" onClick={() => navigate(register_page)}>
@@ -152,10 +152,10 @@ function ReviewCompleteComponent({
           variant="ghost"
           onClick={() => {
             onBack();
-            navigate(practices_page);
+            navigate(session_page);
           }}
         >
-          Back to Practices
+          Back to review
         </Button>
       </div>
     </div>

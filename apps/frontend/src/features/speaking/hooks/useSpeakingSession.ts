@@ -1,7 +1,7 @@
 /**
  * @file features/speaking/hooks/useSpeakingSession.ts
  * @description Speaking practice session state and scoring orchestration at
- * `/learn/speaking` (Epic 31 Story 31-7; README Design note §1).
+ * `/speak` (Epic 31 Story 31-7; README Design note §1).
  *
  * Owns the format from `?format=` (`shadowing` default, `read-aloud`), the
  * prompt list from `GET /v1/foundations/data/pinyin-tones`, the current prompt
@@ -19,7 +19,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { RefObject } from "react";
 import { useNavigate } from "react-router-dom";
 import type { PitchRecorderError, PitchTake, PitchVerdict } from "shared/components";
-import { learn_page, SEARCH_PARAMS } from "shared/constants";
+import { library_foundations, SEARCH_PARAMS } from "shared/constants";
 import { useSearchParamState } from "shared/hooks";
 import { toNormalizedError } from "shared/api";
 import {
@@ -234,14 +234,14 @@ export function useSpeakingSession(): UseSpeakingSessionResult {
   }, []);
 
   const handleExit = useCallback(() => {
-    navigate(learn_page);
+    navigate(library_foundations);
   }, [navigate]);
 
   const handleNext = useCallback(() => {
     if (evaluating) return;
     if (!verdict) return;
     if (promptIndex >= prompts.length - 1) {
-      navigate(learn_page);
+      navigate(library_foundations);
       return;
     }
     setPromptIndex(promptIndex + 1);

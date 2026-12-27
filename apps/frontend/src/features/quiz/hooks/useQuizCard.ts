@@ -2,13 +2,13 @@
  * useQuizCard
  *
  * Hook for the QuizCard — provides phase gate data, quiz assessments,
- * navigation actions, and phase timeline info for the Practices index page.
+ * navigation actions, and phase timeline info for the quiz entry page.
  * Quizzes are read from PHASE_CONFIGS (single source of truth) and aggregated
  * across every phase up to the learner's current one, so a passed phase keeps
  * its assessments available as optional practice instead of disappearing.
  */
 import { useNavigate } from "react-router-dom";
-import { practices_quiz, withSearchParams } from "shared/constants";
+import { test_quiz, withSearchParams } from "shared/constants";
 import { usePhaseGate } from "shared/hooks";
 import { getQuizzesUpToPhase } from "features/quiz";
 
@@ -73,7 +73,7 @@ export function useQuizCard() {
   }));
 
   const takeQuiz = (type: string) => {
-    navigate(withSearchParams(practices_quiz, { type }));
+    navigate(withSearchParams(test_quiz, { type }));
   };
 
   const passedByPhase: Record<number, boolean> = {

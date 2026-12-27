@@ -2,8 +2,8 @@
  * withAppLayout — Storybook decorator for full AppLayout context
  *
  * Renders the story inside the production AppLayout (Story 22.4 composition:
- * AppTopBar + auth-free SideNav with the phase-gated Learn group + Outlet +
- * HubModal). Uses MemoryRouter at "/learn/radicals" as default path so nav
+ * AppTopBar + auth-free five tabs + Outlet +
+ * HubModal). Uses MemoryRouter at "/library/radicals" as default path so nav
  * active states render correctly. AppLayout consumes `usePhaseGate()` — the
  * global preview provides a default phase-4 MSW handler.
  *
@@ -28,11 +28,11 @@ import { AppLayout } from "../../src/shared/layouts/AppLayout";
 /**
  * Decorator factory — wraps story in AppLayout inside MemoryRouter.
  *
- * @param initialPath - URL path for the story (default: "/learn/radicals")
+ * @param initialPath - URL path for the story (default: "/library/radicals")
  * @param outletContent - Content for the Outlet (default: the Story itself)
  */
 export function withAppLayout(initialPath?: string, outletContent?: ReactNode): Decorator {
-  const path = initialPath ?? "/learn/radicals";
+  const path = initialPath ?? "/library/radicals";
 
   return (Story) => (
     <MemoryRouter initialEntries={[path]}>

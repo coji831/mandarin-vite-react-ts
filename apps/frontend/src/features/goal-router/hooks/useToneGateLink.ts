@@ -5,7 +5,7 @@
  *
  * Reads the server's gate pass state from `GET /v1/tone-gate/status` through
  * the tone-gate service (never `apiClient`) to decide whether the router
- * surface shows a link to `/learn/tone-gate`. Link-only: no guard, no
+ * surface shows a link to `/start/tone`. Link-only: no guard, no
  * redirect, no client pass computation (`status.passed` is server truth).
  *
  * A failed status read is treated as unknown — no link, no error state — so

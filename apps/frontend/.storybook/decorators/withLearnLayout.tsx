@@ -20,7 +20,7 @@
  *
  * // Full learn page story (with sidebar)
  * export const FullPage: Story = {
- *   decorators: [withAppLayout("/learn/radicals"), withLearnLayout()],
+ *   decorators: [withAppLayout("/library/radicals"), withLearnLayout()],
  *   parameters: { layout: "fullscreen" },
  * };
  */
@@ -38,7 +38,7 @@ import { LearnLayout } from "../../src/shared/layouts/LearnLayout";
  */
 export function withLearnLayout(outletContent?: ReactNode): Decorator {
   return (Story) => (
-    <MemoryRouter initialEntries={["/learn"]}>
+    <MemoryRouter initialEntries={["/library/foundations"]}>
       <Routes>
         <Route element={<LearnLayout />}>
           <Route index element={outletContent ?? <Story />} />

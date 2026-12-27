@@ -3,7 +3,7 @@
  * @description The Blueprint — week 1 as ONE sequential task (rework-proposal §3),
  * made re-enterable so the walk is a first-run guide, not a treadmill.
  *
- * `/learn/foundations` is a `wizard` / Focus surface: one step per screen, one
+ * `/library/foundations` is a `wizard` / Focus surface: one step per screen, one
  * primary `Continue` at the bottom of the step, `Back` as the ghost, and a
  * stepper showing where the learner is in the seven-step sequence (initials →
  * finals → 4 tones → tone pairs → stroke order → first radicals → first 20
@@ -20,7 +20,7 @@
  * The signal lives in `useBlueprintPosition` (one device-local key).
  *
  * The dense 409-cell reference is NOT here — it is its own route,
- * `/learn/foundations/reference` (`reports` / Browse), linked from the header of
+ * `/library/foundations/reference` (`reports` / Browse), linked from the header of
  * every step and back again from its own header. A tab bar of five sibling
  * references was the original bug: it read as a lookup surface, so nobody
  * finished it.
@@ -32,7 +32,7 @@
  */
 import { useNavigate } from "react-router-dom";
 import { Button, PageHeader, PageShell, PageStack } from "shared/components";
-import { learn_foundations_reference, SEARCH_PARAMS } from "shared/constants";
+import { library_foundations_reference, SEARCH_PARAMS } from "shared/constants";
 import { useSearchParamState } from "shared/hooks";
 import {
   BLUEPRINT_STEPS,
@@ -81,10 +81,10 @@ export function FoundationsPage() {
 
   const finishBlueprint = () => {
     // Finishing is also a position: record the step the CTA was pressed on so a
-    // later bare `/learn/foundations` resumes there instead of jumping back.
+    // later bare `/library/foundations` resumes there instead of jumping back.
     recordStep(step.id);
     complete();
-    navigate(learn_foundations_reference);
+    navigate(library_foundations_reference);
   };
 
   return (
@@ -96,7 +96,7 @@ export function FoundationsPage() {
             the task keeps its single focal point. */}
         <div className="flex items-center gap-sm flex-wrap">
           <BlueprintStepper currentId={step.id} onJump={handleJump} />
-          <Button variant="ghost" size="sm" onClick={() => navigate(learn_foundations_reference)}>
+          <Button variant="ghost" size="sm" onClick={() => navigate(library_foundations_reference)}>
             Reference
           </Button>
         </div>

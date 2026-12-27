@@ -1,6 +1,6 @@
 /**
  * @file components/SpeakingPromptSurface.tsx
- * @description `/learn/speaking-prompt` surface (Epic 37 Story 37-6): detail
+ * @description `/speak/prompt` surface (Epic 37 Story 37-6): detail
  * archetype, PageShell -> PageHeader -> PageStack. Composes the 15-minute timer,
  * the external log form and the tutor links; no page max-width, no page grid.
  *

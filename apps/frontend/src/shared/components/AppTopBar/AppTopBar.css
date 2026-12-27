@@ -17,3 +17,69 @@
   background: var(--canvas);
   border-bottom-color: transparent;
 }
+
+/* Close link on screens without tabs. */
+.app-top-bar__close {
+  flex-shrink: 0;
+  min-height: var(--sp-control-height);
+  padding-inline: var(--space-xs);
+  text-decoration: none;
+}
+
+/* Menu button: spine's control height clears the 44px target. */
+.top-menu__button {
+  flex-shrink: 0;
+}
+
+.top-menu__item {
+  text-decoration: none;
+}
+
+/* Current destination: weight, edge and fill, never colour alone. */
+.top-menu__item[aria-current="page"] {
+  border-color: var(--accent-ink);
+  background: var(--accent-tint);
+  color: var(--accent-ink);
+  font-weight: var(--fw-700);
+}
+
+@media (forced-colors: active) {
+  .top-menu__item[aria-current="page"] {
+    border: 4px double Highlight;
+  }
+}
+
+/* The Menu on a screen with tabs: top right of the scroll area (wireframe title row). */
+.app-content--menu {
+  position: relative;
+  padding-top: calc(var(--sp-control-height) + var(--space-sm));
+}
+
+.app-content > .app-top-bar--inline {
+  position: absolute;
+  top: var(--space-md);
+  right: var(--space-md);
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  z-index: var(--z-chrome);
+}
+
+/* Phone: a page that opens with its header shares that row with the Menu. */
+@media not all and (min-width: 768px) {
+  .app-content--menu:has(.page-shell > .page-stack > .page-header:first-child) {
+    padding-top: 0;
+  }
+
+  .app-content--menu .page-shell:has(> .page-stack > .page-header:first-child) {
+    padding-top: var(--space-md);
+  }
+
+  .app-content--menu .page-shell > .page-stack > .page-header:first-child h1 {
+    display: flex;
+    align-items: center;
+    min-height: var(--sp-control-height);
+    padding-right: 88px; /* the Menu button and a gap */
+  }
+}

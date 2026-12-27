@@ -1,6 +1,6 @@
 /**
  * @file pages/learn/foundations/__tests__/FoundationsReferencePage.test.tsx
- * @description Tests for the dense reference index (`/learn/foundations/reference`).
+ * @description Tests for the dense reference index (`/library/foundations/reference`).
  * The contract this pins (§1 + §3):
  *  - NO tab is locked — the old "Complete Phase 2 to unlock" gate on the
  *    Pictographs tab is gone (a lock that clicks through teaches the learner to
@@ -46,7 +46,7 @@ function LocationProbe() {
   return <div data-testid="location">{location.pathname + location.search}</div>;
 }
 
-function renderReference(initialEntry = "/learn/foundations/reference") {
+function renderReference(initialEntry = "/library/foundations/reference") {
   return render(
     <MemoryRouter initialEntries={[initialEntry]}>
       <FoundationsReferencePage />
@@ -82,7 +82,7 @@ describe("FoundationsReferencePage", () => {
   });
 
   it("seeds the active tab from ?tab= (URL wins over the default)", async () => {
-    renderReference("/learn/foundations/reference?tab=pictographs");
+    renderReference("/library/foundations/reference?tab=pictographs");
 
     const pictographsTab = await screen.findByRole("tab", { name: /pictographs/i });
     expect(pictographsTab).toHaveAttribute("aria-selected", "true");
@@ -92,6 +92,6 @@ describe("FoundationsReferencePage", () => {
     renderReference();
 
     await userEvent.click(await screen.findByRole("button", { name: "Blueprint" }));
-    expect(screen.getByTestId("location")).toHaveTextContent("/learn/foundations");
+    expect(screen.getByTestId("location")).toHaveTextContent("/library/foundations");
   });
 });

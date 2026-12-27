@@ -3,7 +3,7 @@
  *
  * The assessment list and the phase timeline are semantic <ul>/<ol>s, so their
  * markers are removed by a component class (never a raw element selector). The
- * fixed minimum height keeps the card in the Practices grid the same size
+ * fixed minimum height keeps the card in its column the same size
  * whether it lists one assessment or five.
  */
 

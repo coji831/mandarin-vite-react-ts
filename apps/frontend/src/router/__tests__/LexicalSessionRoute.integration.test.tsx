@@ -49,7 +49,7 @@ describe("lexical hub as a peek", () => {
       http.get(PHASE_GATE_URL, () => HttpResponse.json(phaseGateBody(4))),
     );
 
-    const { container } = renderWithProviders(<MainRoutes />, { route: "/learn/grammar" });
+    const { container } = renderWithProviders(<MainRoutes />, { route: "/library/grammar" });
 
     // Browse surface first: the grammar list renders cards.
     const card = await screen.findByRole("button", {
@@ -65,13 +65,13 @@ describe("lexical hub as a peek", () => {
     await waitFor(() => expect(screen.getByText("Structure")).toBeInTheDocument());
     expect(screen.getByText("Explanation")).toBeInTheDocument();
 
-    // It is a peek, not a location: the URL never becomes `/learn/hub/...`.
+    // It is a peek, not a location: the URL never becomes a hub page.
     expect(window.location.pathname).toBe(urlBefore);
-    expect(window.location.pathname).not.toContain("/learn/hub");
+    expect(window.location.pathname).not.toContain("/hub");
 
     // Chrome does NOT flip: Browse keeps its standard top bar and the origin
     // list is still mounted behind the sheet (nothing was dismantled).
     expect(container.querySelector(".app-top-bar--recessed")).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Chengyu/ })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Today" })).toBeInTheDocument();
   });
 });

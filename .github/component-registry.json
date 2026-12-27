@@ -302,27 +302,45 @@
       }
     },
     "SideNav": {
-      "description": "Side navigation panel. Nav-only (auth lives in the AppTopBar UserMenu); Learn group + desktop collapsed rail. A25: phase is sequencing metadata only — every Learn item navigates for every visitor (no lock state, no user-phase props).",
+      "description": "The five tabs as a left rail above 767px, with a collapsed icon rail. Nav-only (account actions live in the top Menu); reads the shared tab list; no lock state or user-phase props.",
       "importPath": "shared/components",
       "storybook": {
         "storyFile": "apps/frontend/src/shared/components/SideNav/SideNav.stories.tsx",
         "states": ["default", "edge"]
       }
     },
-    "UserMenu": {
-      "description": "Single account control (login/user-info/logout) — avatar trigger + popover (Profile/Settings/Logout); guest state = Login/Register CTAs. Hosted in the AppTopBar.",
+    "BottomNav": {
+      "description": "The five tabs as a bar at the foot of a phone screen (767px and below); reads the shared tab list. Local until spine ships a bottom bar (spine#2).",
       "importPath": "shared/components",
       "storybook": {
-        "storyFile": "apps/frontend/src/shared/components/UserMenu/UserMenu.stories.tsx",
+        "storyFile": "apps/frontend/src/shared/components/BottomNav/BottomNav.stories.tsx",
+        "states": ["default", "edge"]
+      }
+    },
+    "Sheet": {
+      "description": "Modal sheet: at the bottom of a phone screen, a side panel above 767px, on spine Modal (focus trap, Escape, scrim, focus return). Local until spine ships a sheet (spine#3).",
+      "importPath": "shared/components",
+      "storybook": {
+        "storyFile": "apps/frontend/src/shared/components/Sheet/Sheet.stories.tsx",
         "states": ["default", "edge"]
       }
     },
     "AppTopBar": {
-      "description": "Slim global top bar hosting the UserMenu on the right; auth threaded in via props (AppLayout → AppTopBar → UserMenu).",
+      "description": "Slim global top bar with the Menu button (Library, Assistant, Settings; guest Create account and Sign in) in a Sheet, or a Close link on screens without tabs; auth threaded in as a prop.",
       "importPath": "shared/components",
       "storybook": {
         "storyFile": "apps/frontend/src/shared/components/AppTopBar/AppTopBar.stories.tsx",
         "states": ["default"]
+      }
+    },
+    "PageLinks": {
+      "description": "A named navigation row of plain links to other pages, each at least 44px both ways (spine TextLink around a router Link). Keeps every page reachable until its epic rebuilds the host page.",
+      "importPath": "shared/components",
+      "variants": [],
+      "tokens": ["--sp-control-height", "--space-md"],
+      "storybook": {
+        "storyFile": "apps/frontend/src/shared/components/PageLinks/PageLinks.stories.tsx",
+        "states": ["default", "edge"]
       }
     },
     "PageHeader": {
@@ -398,7 +416,7 @@
       }
     },
     "TopNav": {
-      "description": "Orphaned component — Learn tabs live in the SideNav Learn group; phase-driven navigation locks are not a sanctioned pattern (A25 / BM-1 L6). The lock props are dead and must not be wired up.",
+      "description": "Orphaned component — the Learn tabs it held are gone; phase-driven navigation locks are not a sanctioned pattern (A25 / BM-1 L6). The lock props are dead and must not be wired up.",
       "importPath": "shared/components",
       "storybook": {
         "storyFile": "apps/frontend/src/shared/components/TopNav/TopNav.stories.tsx",

@@ -11,7 +11,8 @@
 
 .phonetic-clusters-content__grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  /* As many columns as fit; one on a phone. */
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
   gap: var(--space-md);
 }
 

@@ -105,7 +105,7 @@ describe("DailyPlanStrip", () => {
 
     // No composed session route exists: Start opens the existing review entry.
     await user.click(start);
-    expect(screen.getByTestId("location")).toHaveTextContent("/practices/review");
+    expect(screen.getByTestId("location")).toHaveTextContent("/session");
   });
 
   it("renders the loading state with aria-busy and a disabled Start", () => {
@@ -132,7 +132,7 @@ describe("DailyPlanStrip", () => {
     expect(cta.className).toContain("sp-btn-secondary");
 
     await user.click(cta);
-    expect(screen.getByTestId("location")).toHaveTextContent("/learn/goal-router");
+    expect(screen.getByTestId("location")).toHaveTextContent("/start");
   });
 
   it("renders the gated state on 403 TONE_GATE_REQUIRED and routes to the tone gate", async () => {
@@ -160,7 +160,7 @@ describe("DailyPlanStrip", () => {
     expect(screen.queryByRole("alert")).toBeNull();
 
     await user.click(cta);
-    expect(screen.getByTestId("location")).toHaveTextContent("/learn/tone-gate");
+    expect(screen.getByTestId("location")).toHaveTextContent("/start/tone");
   });
 
   it("renders the error state with an Alert and retries into the populated state", async () => {

@@ -84,7 +84,7 @@ vi.mock("../ReviewComplete", () => ({
 
 function renderReviewView() {
   return render(
-    <MemoryRouter initialEntries={["/practices/review"]}>
+    <MemoryRouter initialEntries={["/session"]}>
       <ReviewView onBack={vi.fn()} presetType="pinyin-syllable" presetSource="due" />
     </MemoryRouter>,
   );

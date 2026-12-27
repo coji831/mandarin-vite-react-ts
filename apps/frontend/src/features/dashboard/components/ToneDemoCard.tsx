@@ -45,7 +45,7 @@ export function ToneDemoCard({ freeTriesPerDay = 3, isLive = false, onTry }: Ton
       </p>
 
       <div>
-        <Button variant="ghost" size="sm" onClick={onTry}>
+        <Button variant="ghost" size="md" onClick={onTry}>
           {isLive ? "Try a tone" : "Practise the four tones"}
         </Button>
       </div>

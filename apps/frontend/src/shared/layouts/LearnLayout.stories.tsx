@@ -53,8 +53,7 @@ const meta: Meta<typeof LearnLayout> = {
     layout: "fullscreen",
     docs: {
       description: {
-        component:
-          "Learn section layout — nav-less scroll container around the outlet (Learn tabs live in the sidebar's Learn group since Story 22.4).",
+        component: "Learn section layout — nav-less scroll container around the outlet.",
       },
     },
   },
@@ -64,12 +63,12 @@ export default meta;
 type Story = StoryObj<typeof LearnLayout>;
 
 export const Default: Story = {
-  decorators: [withLearnLayoutPath("/learn/foundations")],
+  decorators: [withLearnLayoutPath("/library/foundations")],
   render: () => <PageContent />,
 };
 
 export const Mobile: Story = {
-  decorators: [withLearnLayoutPath("/learn/radicals")],
+  decorators: [withLearnLayoutPath("/library/radicals")],
   render: () => <PageContent />,
   parameters: {
     viewport: { defaultViewport: "mobile2" },

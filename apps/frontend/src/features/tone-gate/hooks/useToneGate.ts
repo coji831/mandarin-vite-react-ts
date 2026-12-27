@@ -23,7 +23,7 @@ import type {
   PitchTake,
   PitchVerdict,
 } from "shared/components";
-import { dashboard_page, learn_goal_router } from "shared/constants";
+import { dashboard_page, start_page } from "shared/constants";
 import { usePhaseGate } from "shared/hooks";
 import { toNormalizedError } from "shared/api";
 import {
@@ -407,7 +407,7 @@ export function useToneGate(): UseToneGateResult {
   const passCtaLabel = track === null ? PASS_CTA_CHOOSE_TRACK : PASS_CTA_DASHBOARD;
 
   const handlePassCta = useCallback(() => {
-    navigate(track === null ? learn_goal_router : dashboard_page);
+    navigate(track === null ? start_page : dashboard_page);
   }, [navigate, track]);
 
   const currentDrill = drills[drillIndex] ?? null;

@@ -1,0 +1,10 @@
+/* PageLinks.css — a row of page links (BEM: .page-links) */
+
+/* A 44px target both ways, whatever the label length. */
+.page-links__link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--sp-control-height);
+  min-width: var(--sp-control-height);
+}

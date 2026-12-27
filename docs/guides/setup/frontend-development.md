@@ -49,7 +49,7 @@ apps/frontend/
 â”‚   â”‚   â”œâ”€â”€ review/            # SRS review queue (ReviewCard, ReviewPromptCard, reviewService)
 â”‚   â”‚   â””â”€â”€ word-hub/          # WordHub, DefinitionList, MeasureWordSection
 â”‚   â”œâ”€â”€ pages/                 # Route orchestrators (DashboardPage, LoginPage, ProgressPage, RegisterPage, feature pages)
-â”‚   â”œâ”€â”€ router/                # Router.tsx, LearnRoutes.tsx, PracticesRoutes.tsx
+â”‚   â”œâ”€â”€ router/                # Router.tsx, LearnRoutes.tsx, legacyRedirects.ts, LegacyRedirect.tsx
 â”‚   â”œâ”€â”€ shared/
 â”‚   â”‚   â”œâ”€â”€ api/               # axiosClient (aliased as `services`)
 â”‚   â”‚   â”œâ”€â”€ components/        # Button, Input, Switch, LoadingScreen, etc.
@@ -285,39 +285,37 @@ BrowserRouter
 
 ## Routing
 
-**Router Setup:** `src/router/Router.tsx`
+**Router Setup:** `src/router/Router.tsx` nests every route under `AppLayout` (the top bar and the
+five tabs). `LearnRoutes.tsx` exports `learnRoutes`, a pathless `LearnLayout` group for the content
+and study pages. An excerpt:
 
 ```typescript
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import { DashboardPage } from "../pages/DashboardPage";
-import { FlashCardPage } from "../pages/FlashCardPage";
-import { LearnRoutes } from "./LearnRoutes";
-
-export function Router() {
-  return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<DashboardPage />} />
-        <Route path="/learn/*" element={<LearnRoutes />} />
-        <Route path="/quiz/*" element={<QuizPage />} />
-      </Routes>
-    </BrowserRouter>
-  );
-}
+<Routes>
+  <Route path={root} element={<AppLayout />}>
+    <Route index element={<DashboardPage />} />
+    {learnRoutes}
+    <Route path={session_page} element={<ReviewPage />} />
+    <Route path={progress_page} element={<ProgressPage />} />
+    {LEGACY_REDIRECTS.map(({ from, to }) => (
+      <Route key={from} path={from} element={<LegacyRedirect to={to} />} />
+    ))}
+    <Route path="*" element={<NotFoundPage />} />
+  </Route>
+</Routes>
 ```
 
-**Route Constants:** `src/shared/constants/paths.ts`
+**Route Constants:** `src/shared/constants/paths.ts` holds every address as a named constant. Never
+write an address as a string elsewhere. An excerpt:
 
 ```typescript
-export const ROUTES = {
-  HOME: "/",
-  LOGIN: "/login",
-  REGISTER: "/register",
-  DASHBOARD: "/dashboard",
-  FLASHCARD: "/learn/flashcard",
-  QUIZ: "/quiz",
-} as const;
+const dashboard_page = "/";
+const read_page = "/read";
+const speak_page = "/speak";
+const hsk_page = "/hsk";
+const session_page = "/session";
 ```
+
+A moved address gets one line in `src/router/legacyRedirects.ts`.
 
 ---
 

@@ -111,12 +111,7 @@ const ROUTE_OVERRIDES: Record<string, string> = {
  * Pages that cannot be rendered as their own surface. Each one is a decision a reviewer can
  * argue with — an unexplained skip is exactly the failure this test exists to prevent.
  */
-const EXCLUDED: Record<string, string> = {
-  "/learn":
-    "Redirect alias: the `LearnRoutes` index is `<Navigate to='/learn/foundations'>`, so it has no page component of its own (inventory status: diverges).",
-  "/learn/basic":
-    "Redirect alias: `LearnRoutes` maps `basic` to `<Navigate to='/learn/foundations'>`; that surface is checked at `/learn/foundations` (inventory status: diverges).",
-};
+const EXCLUDED: Record<string, string> = {};
 
 type AllowlistEntry = {
   rule: string;

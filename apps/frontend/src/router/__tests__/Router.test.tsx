@@ -1,7 +1,7 @@
 /**
  * @file router/__tests__/Router.test.tsx
  * @description Tests for the main application router route wiring.
- * VisFix W6b: /dashboard must render the dashboard as an alias of /.
+ * Moved addresses are covered by `legacyRedirects.test.tsx`.
  *
  * AppLayout and page modules are mocked so the test focuses purely on route
  * matching (which element renders for which path) without pulling in auth,
@@ -29,11 +29,15 @@ vi.mock("../../pages/dashboard/DashboardPage", () => ({
 }));
 
 vi.mock("../LearnRoutes", () => ({
-  LearnRoutes: () => null,
+  learnRoutes: null,
 }));
 
-vi.mock("../PracticesRoutes", () => ({
-  PracticesRoutes: () => null,
+vi.mock("../../pages/practices/ReviewPage", () => ({
+  ReviewPage: () => null,
+}));
+
+vi.mock("../../pages/practices/QuizPage", () => ({
+  QuizPage: () => null,
 }));
 
 vi.mock("../../pages/LibraryPage", () => ({
@@ -66,7 +70,7 @@ describe("MainRoutes", () => {
     expect(screen.getByTestId("dashboard-page")).toBeInTheDocument();
   });
 
-  it("renders the dashboard at /dashboard (alias)", () => {
+  it("redirects /dashboard to /", () => {
     renderRouter("/dashboard");
     expect(screen.getByTestId("dashboard-page")).toBeInTheDocument();
   });

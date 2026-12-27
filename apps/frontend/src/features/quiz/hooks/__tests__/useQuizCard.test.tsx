@@ -2,7 +2,7 @@
  * @file features/quiz/hooks/__tests__/useQuizCard.test.tsx
  * @description Story 26-1 — the quiz engine tells the truth about phases.
  *
- * The Practices card used to render only the *current* phase's quizzes, so a
+ * The quiz card used to render only the *current* phase's quizzes, so a
  * learner past Phase 1 lost every earlier assessment, a Phase-3 learner got an
  * empty list (no `PHASE_CONFIGS[3]`), and Phase 4's payload was byte-identical
  * to Phase 2's. These tests pin the four behaviours that fix it:

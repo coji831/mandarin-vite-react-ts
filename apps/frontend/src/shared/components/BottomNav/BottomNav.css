@@ -1,0 +1,58 @@
+/* BottomNav.css — phone tab bar (BEM: .bottom-nav).
+   Below --breakpoint-md (768px) the bar replaces the rail; SideNav.css uses the same query. */
+
+.bottom-nav {
+  display: none;
+  flex-shrink: 0;
+  background: var(--card);
+  border-top: 1px solid var(--hairline);
+}
+
+@media not all and (min-width: 768px) {
+  .bottom-nav {
+    display: flex;
+  }
+}
+
+.bottom-nav__link {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 52px;
+  padding: var(--space-xs) 0;
+  border-top: 2px solid transparent;
+  color: var(--ink-3);
+  font-size: var(--font-sm);
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.bottom-nav__link:hover {
+  color: var(--ink-1);
+}
+
+.bottom-nav__link:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+
+/* Current tab: weight, top edge and background, never colour alone. */
+.bottom-nav__link[aria-current="page"] {
+  border-top-color: var(--accent-ink);
+  background: var(--accent-tint);
+  color: var(--accent-ink);
+  font-weight: var(--fw-700);
+}
+
+@media (forced-colors: active) {
+  .bottom-nav__link {
+    border-top: 4px solid Canvas;
+  }
+
+  .bottom-nav__link[aria-current="page"] {
+    border-top-color: Highlight;
+  }
+}

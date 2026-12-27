@@ -1,16 +1,16 @@
 /**
  * @file router/__tests__/LearnRoutes.toneGate.test.tsx
- * @description Route tests for `/learn/tone-gate` (Epic 31 Story 31-8): the
+ * @description Route tests for `/start/tone` (Epic 31 Story 31-8): the
  * path constant is exposed, the route renders ToneGatePage for guest and
  * registered visitors with no guard and no redirect (Q10).
  */
 import { screen } from "@testing-library/react";
-import { Route, Routes } from "react-router-dom";
+import { Routes } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 import type { AuthContextValue } from "features/auth";
-import { learn_tone_gate } from "shared/constants";
+import { start_tone } from "shared/constants";
 import { renderWithProviders } from "src/test-utils";
-import { LearnRoutes } from "../LearnRoutes";
+import { learnRoutes } from "../LearnRoutes";
 
 vi.mock("../../pages/learn/tone-gate/ToneGatePage", () => ({
   ToneGatePage: () => <div>ToneGatePage page</div>,
@@ -21,17 +21,12 @@ vi.mock("../../pages/learn/foundations/FoundationsPage", () => ({
 }));
 
 function renderAtToneGate(auth: Partial<AuthContextValue>) {
-  return renderWithProviders(
-    <Routes>
-      <Route path="/learn/*" element={<LearnRoutes />} />
-    </Routes>,
-    { route: "/learn/tone-gate", auth },
-  );
+  return renderWithProviders(<Routes>{learnRoutes}</Routes>, { route: "/start/tone", auth });
 }
 
-describe("LearnRoutes — /learn/tone-gate", () => {
+describe("learnRoutes — /start/tone", () => {
   it("exposes the approved route constant", () => {
-    expect(learn_tone_gate).toBe("/learn/tone-gate");
+    expect(start_tone).toBe("/start/tone");
   });
 
   it.each([

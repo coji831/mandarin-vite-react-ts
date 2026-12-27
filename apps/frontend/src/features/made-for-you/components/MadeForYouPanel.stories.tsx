@@ -1,7 +1,7 @@
 /**
  * MadeForYouPanel stories — the Made-for-You panel states (Epic 44 / Story 44-07).
  * States: default, loading, populated, empty, error, guest, quota exhausted, offline, disabled submit.
- * This is a component story, not a page story: the page (/learn/made-for-you) has no story.
+ * This is a component story, not a page story: the page (/read/made-for-you) has no story.
  */
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { GeneratedItem } from "@mandarin/shared-types";

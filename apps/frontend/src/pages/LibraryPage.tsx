@@ -14,11 +14,28 @@
  * navigation), and declares its own <h1>. The item currently open in the hub
  * carries a non-colour "current" cue (check glyph + weight), not just a hue.
  */
-import { ContentBrowser, PageHeader, PageShell, PageStack } from "shared/components";
+import { ContentBrowser, PageHeader, PageLinks, PageShell, PageStack } from "shared/components";
 import type { ContentItem } from "shared/components";
+import {
+  library_foundations,
+  library_foundations_reference,
+  library_grammar,
+  library_idioms,
+  library_radicals,
+  library_sounds,
+} from "shared/constants";
 import { openHub } from "shared/hub-entry";
 import { useHubStore } from "shared/store";
 import { libraryContentSource, type LibraryItemMetadata } from "features/library";
+
+const SECTION_LINKS = [
+  { label: "Radicals", to: library_radicals },
+  { label: "Grammar", to: library_grammar },
+  { label: "Sounds", to: library_sounds },
+  { label: "Idioms", to: library_idioms },
+  { label: "Foundations", to: library_foundations },
+  { label: "Foundations reference", to: library_foundations_reference },
+];
 
 export default function LibraryPage() {
   // The peek's current entity gives the grid its "open" cue.
@@ -38,6 +55,7 @@ export default function LibraryPage() {
           title="Library"
           description="Everything you can open — radicals, grammar patterns and idioms. Tap a card to look it up."
         />
+        <PageLinks label="Library sections" links={SECTION_LINKS} />
         <ContentBrowser
           contentSource={libraryContentSource}
           defaultTab="all"

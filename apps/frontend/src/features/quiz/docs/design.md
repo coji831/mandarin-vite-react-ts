@@ -24,11 +24,11 @@ audience: agents
 
 Quiz sessions use a single-page pattern with phase-based routing. All quiz types go through the same page and are distinguished by `?type=` query parameter.
 
-| Route                                               | Component         | Purpose                                              |
-| --------------------------------------------------- | ----------------- | ---------------------------------------------------- |
-| `/practices/quiz?type=<strategy>`                   | `QuizSessionPage` | Active quiz session                                  |
-| `/practices/quiz?type=comprehension&passageId=<id>` | `QuizSessionPage` | Passage comprehension session (`passageId` required) |
-| `/practices/quiz`                                   | `QuizPage`        | Fallback — no strategy selected                      |
+| Route                                          | Component         | Purpose                                              |
+| ---------------------------------------------- | ----------------- | ---------------------------------------------------- |
+| `/test/quiz?type=<strategy>`                   | `QuizSessionPage` | Active quiz session                                  |
+| `/test/quiz?type=comprehension&passageId=<id>` | `QuizSessionPage` | Passage comprehension session (`passageId` required) |
+| `/test/quiz`                                   | `QuizPage`        | Quiz picker — the `QuizCard` entry surface           |
 
 Story 35-12: comprehension is passage-based. The `passageId` query param is the
 route-scoped source (also added to `SEARCH_PARAMS.passageId`) and is threaded
@@ -44,7 +44,7 @@ not invent a passage-selection route or cross-import the readers feature.
 The quiz system uses the **Strategy Pattern**:
 
 - `QuizStrategy` interface in `types/engine.ts` defines the contract
-- Strategies registered in `engine/strategies/quizStrategyRegistry.ts` (8):
+- Strategies registered in `engine/strategies/quizStrategyRegistry.ts`, with their ids listed in `shared/constants/quizTypes.ts` (8):
   - `audio-to-pinyin-tone`, `ime-simulator`, `radical-gate`, `cloze`, `sentence-building`, `listening-dictation`, `tone-judgment`, `comprehension`
 - Each strategy implements `generateQuestions()` and `evaluateAnswer()`
 - **Note:** `audio-to-type` and `pinyin-to-char` are **not** registered strategies — the registry contains only the eight above. The tone-sandhi drill (`SandhiDrill`) is a **foundations widget** (`features/foundations/components/tones/SandhiDrill.tsx`) served by its own `GET /v1/quiz/sandhi-drill/questions` endpoint — an explicit non-registry exception, not a quiz strategy (Story 21.17)
@@ -70,7 +70,7 @@ The quiz system uses the **Strategy Pattern**:
 | `PhaseGateBadge`            | Custom in `components/results/`                   | Phase gate pass/fail badge                                              |
 | `Timer`                     | Custom in `components/`                           | Countdown timer per question                                            |
 | `QuizProgressBar`           | Custom (composes `shared/components/ProgressBar`) | Score progress bar with pass/fail threshold                             |
-| `QuizCard`                  | Custom in `components/`                           | Question card wrapper                                                   |
+| `QuizCard`                  | Custom in `components/`                           | Quiz picker on the `/test/quiz` entry surface                           |
 | `AudioPlayer`               | Custom in `components/`                           | Audio playback for aural questions                                      |
 | `AnswerInput`               | Custom in `components/`                           | Text input for pinyin/character answers                                 |
 | `PinyinToneInput`           | Custom in `components/inputs/`                    | Combined pinyin + tone input                                            |

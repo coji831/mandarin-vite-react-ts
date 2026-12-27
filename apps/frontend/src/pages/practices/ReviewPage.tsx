@@ -3,10 +3,10 @@
  * Phase 1 Review — URL-driven router for picker vs session.
  *
  * URL states:
- *   /practices/review                         → shows ReviewPicker (Browse — the entry surface)
- *   /practices/review?type=T&filter=F         → shows ReviewView (Focus — the session)
- *   /practices/review?type=T                  → shows ReviewPicker with type pre-selected
- *   /practices/review?filter=F                → shows ReviewPicker (no type pre-selected)
+ *   /session                         → shows ReviewPicker (Browse — the entry surface)
+ *   /session?type=T&filter=F         → shows ReviewView (Focus — the session)
+ *   /session?type=T                  → shows ReviewPicker with type pre-selected
+ *   /session?filter=F                → shows ReviewPicker (no type pre-selected)
  *
  * Epic 35 / Story 35-3 (D7): `T` is a canonical `SRS_ITEM_TYPES` queue value
  * (`pinyin-syllable`, `tone-syllable`, `radical`, `character-radical`,
@@ -30,12 +30,7 @@
  */
 import { useNavigate } from "react-router-dom";
 import { normalizeReviewItemType } from "@mandarin/shared-constants";
-import {
-  SEARCH_PARAMS,
-  practices_page,
-  practices_review,
-  withSearchParams,
-} from "shared/constants";
+import { SEARCH_PARAMS, session_page, withSearchParams } from "shared/constants";
 import { usePhaseGate, useSearchParamState } from "shared/hooks";
 import { PageHeader, PageShell, PageStack } from "shared/components";
 import { ReviewView, ReviewPicker, WRITING_SUBSET_COPY } from "../../features/review";
@@ -65,7 +60,7 @@ export function ReviewPage() {
       <PageShell archetype="detail">
         <PageStack size="default">
           <ReviewView
-            onBack={() => navigate(practices_page)}
+            onBack={() => navigate(session_page)}
             presetType={presetType}
             presetSource={presetSource}
           />
@@ -88,7 +83,7 @@ export function ReviewPage() {
         <ReviewPicker
           presetType={presetType}
           onStart={(source: ReviewSource, type: string) =>
-            navigate(withSearchParams(practices_review, { type, filter: source }))
+            navigate(withSearchParams(session_page, { type, filter: source }))
           }
         />
       </PageStack>

@@ -9,8 +9,8 @@
  *
  * Conventions (see Architect proposal, Issue 4):
  *   - kebab-case lowercase, single-word, route-scoped (each route owns its params)
- *   - omit-when-default → canonical shareable URLs (e.g. `/learn/radicals`,
- *     not `/learn/radicals?view=browse`)
+ *   - omit-when-default → canonical shareable URLs (e.g. `/library/radicals`,
+ *     not `/library/radicals?view=browse`)
  *   - enums validate against a whitelist via `parse`; invalid → default
  *   - transient entity params (`radical`) self-clear with `replace`
  *
@@ -30,7 +30,7 @@ export const SEARCH_PARAMS = {
   type: "type",
   filter: "filter",
   /**
-   * `/practices/quiz?type=comprehension&passageId=…` — the passage the
+   * `/test/quiz?type=comprehension&passageId=…` — the passage the
    * comprehension questions are generated from (Story 35-12; backend requires
    * it for `type=comprehension`).
    */
@@ -42,12 +42,12 @@ export const SEARCH_PARAMS = {
   phase: "phase",
   page: "page",
   /**
-   * `/learn/foundations` — the Blueprint step on screen (`?step=tones`).
+   * `/library/foundations` — the Blueprint step on screen (`?step=tones`).
    * Deep-linkable so any step is reachable without walking the ones before it.
    */
   step: "step",
   /**
-   * `/learn/speaking` — the speaking format chosen by the inbound link:
+   * `/speak` — the speaking format chosen by the inbound link:
    * `shadowing` (A1, default) | `read-aloud` (A2).
    */
   format: "format",
@@ -105,8 +105,8 @@ export function buildSearchParams(
  * optional so callers can pass a possibly-undefined `defaultParams`.
  *
  * @example
- * withSearchParams(practices_quiz, { type: "ime-simulator" }) → "/practices/quiz?type=ime-simulator"
- * withSearchParams(practices_quiz, {}) → "/practices/quiz"
+ * withSearchParams(test_quiz, { type: "ime-simulator" }) → "/test/quiz?type=ime-simulator"
+ * withSearchParams(test_quiz, {}) → "/test/quiz"
  */
 export function withSearchParams(path: string, params?: SearchParamInput): string {
   const search = buildSearchParams(new URLSearchParams(), params);

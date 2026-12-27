@@ -1,12 +1,12 @@
 /**
  * @file pages/learn/foundations/FoundationsReferencePage.tsx
  * @description The dense FOUNDATIONS REFERENCE — the 409-cell index, at
- * `/learn/foundations/reference` (rework-proposal §3).
+ * `/library/foundations/reference` (rework-proposal §3).
  *
- * This is the surface the old `/learn/foundations` tab bar was: five sibling
+ * This is the surface the old `/library/foundations` tab bar was: five sibling
  * references (Pinyin, Tones, Strokes, Animations, Pictographs). It survives
  * intact and stays searchable/scan-able — but it is no longer the first-run
- * task. The Blueprint (`/learn/foundations`, wizard/Focus) is, and the two link
+ * task. The Blueprint (`/library/foundations`, wizard/Focus) is, and the two link
  * to each other: the Blueprint's header offers "Reference" on every step, and
  * this page's header offers "Blueprint" back. A one-way link made the reference
  * feel like an escape hatch rather than the destination it is.
@@ -29,10 +29,10 @@ import {
 } from "@mandarin/shared-constants";
 import { useNavigate } from "react-router-dom";
 import { Tabs } from "@coji831/spine-react";
-import { Button, PageHeader, PageShell, PageStack } from "shared/components";
+import { Button, Icon, PageHeader, PageShell, PageStack } from "shared/components";
 import type { TabConfig } from "@coji831/spine-react";
 import type { IconName } from "shared/components";
-import { learn_foundations, SEARCH_PARAMS } from "shared/constants";
+import { library_foundations, SEARCH_PARAMS } from "shared/constants";
 import { useSearchParamState } from "shared/hooks";
 import { PictographGallery, FoundationsProgressBar } from "features/foundations";
 import { PivotReadiness } from "features/readers/components";
@@ -52,14 +52,14 @@ const SECTION_ICONS: Record<FoundationSectionId, IconName> = {
 const PICTOGRAPH_TAB: TabConfig = {
   id: "pictographs",
   label: "Pictographs",
-  icon: "image",
+  icon: <Icon name="image" size={16} aria-hidden />,
 };
 
 const TABS_CONFIG: TabConfig[] = [
   ...FOUNDATION_SECTIONS.map((id) => ({
     id,
     label: FOUNDATION_SECTION_LABELS[id],
-    icon: SECTION_ICONS[id],
+    icon: <Icon name={SECTION_ICONS[id]} size={16} aria-hidden />,
   })),
   PICTOGRAPH_TAB,
 ];
@@ -90,7 +90,7 @@ export function FoundationsReferencePage({
           {/* The pair is mutual: the Blueprint links here from every step, and
               this page links back — the reference is a destination, not a dead
               end reached by accident. */}
-          <Button variant="ghost" size="sm" onClick={() => navigate(learn_foundations)}>
+          <Button variant="ghost" size="sm" onClick={() => navigate(library_foundations)}>
             Blueprint
           </Button>
         </PageHeader>

@@ -65,3 +65,6 @@ docs/guides/design/css-class-catalog.md
 docs/epics/**/evidence/**/*.png
 # Prettier has no parser for PowerShell.
 *.ps1
+
+# Exported wireframes: a built file, replaced whole
+docs/design/

@@ -1,6 +1,6 @@
 /**
  * @file features/tone-gate/components/ToneGateWizard.tsx
- * @description The tone-gate wizard surface at `/learn/tone-gate` (Epic 31
+ * @description The tone-gate wizard surface at `/start/tone` (Epic 31
  * Story 31-8, moved Epic 29 Story 29-6): wizard/focus archetype, `Step N of 4`
  * eyebrow + live `role="status"` region + `Progress`, one task per step, one
  * primary CTA per step, resumable, server-driven result.

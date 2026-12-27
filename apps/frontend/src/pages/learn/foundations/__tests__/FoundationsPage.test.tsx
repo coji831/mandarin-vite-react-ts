@@ -1,6 +1,6 @@
 /**
  * @file pages/learn/foundations/__tests__/FoundationsPage.test.tsx
- * @description Tests for the Blueprint (`/learn/foundations`, §3): the first-run
+ * @description Tests for the Blueprint (`/library/foundations`, §3): the first-run
  * path is ONE sequential task — a seven-step wizard with a stepper, one primary
  * Continue at the bottom of each step, and no tab bar of sibling references.
  *
@@ -88,7 +88,7 @@ function LocationProbe() {
   return <div data-testid="location">{location.pathname + location.search}</div>;
 }
 
-function renderBlueprint(initialEntry = "/learn/foundations") {
+function renderBlueprint(initialEntry = "/library/foundations") {
   return render(
     <MemoryRouter initialEntries={[initialEntry]}>
       <FoundationsPage />
@@ -131,7 +131,7 @@ describe("FoundationsPage (the Blueprint)", () => {
     expect(screen.queryByRole("tab")).toBeNull();
 
     await userEvent.click(screen.getByRole("button", { name: "Reference" }));
-    expect(screen.getByTestId("location")).toHaveTextContent("/learn/foundations/reference");
+    expect(screen.getByTestId("location")).toHaveTextContent("/library/foundations/reference");
   });
 
   it("advances one step per Continue press", async () => {
@@ -192,7 +192,7 @@ describe("FoundationsPage (the Blueprint)", () => {
     });
 
     it("deep-links any step directly via ?step=", async () => {
-      renderBlueprint("/learn/foundations?step=tones");
+      renderBlueprint("/library/foundations?step=tones");
 
       const tonesStep = BLUEPRINT_STEPS.find((step) => step.id === "tones");
       expect(
@@ -225,7 +225,7 @@ describe("FoundationsPage (the Blueprint)", () => {
     });
 
     it("marks completion once, then offers the reference as the CTA", async () => {
-      renderBlueprint("/learn/foundations?step=characters");
+      renderBlueprint("/library/foundations?step=characters");
       await screen.findByRole("heading", {
         level: 1,
         name: BLUEPRINT_STEPS[BLUEPRINT_STEPS.length - 1].title,
@@ -233,7 +233,7 @@ describe("FoundationsPage (the Blueprint)", () => {
 
       await userEvent.click(screen.getByRole("button", { name: "Finish the Blueprint" }));
 
-      expect(screen.getByTestId("location")).toHaveTextContent("/learn/foundations/reference");
+      expect(screen.getByTestId("location")).toHaveTextContent("/library/foundations/reference");
       expect(readBlueprintPosition().completedAt).not.toBeNull();
     });
 

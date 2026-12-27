@@ -3,7 +3,7 @@
  * Phase 1 Gate Quiz — Phase → strategy configuration registry
  *
  * Maps phase IDs to their review, quiz, and practice configurations.
- * Used by PracticesPage to render phase-appropriate action buttons.
+ * Used by the quiz card to render phase-appropriate action buttons.
  *
  * All numeric config (passThreshold, tierRules, questionCount, timeLimitMinutes)
  * comes from the backend at runtime — not hardcoded here.
@@ -141,7 +141,7 @@ export function getPhaseQuizzes(phaseId: number): PhaseQuizConfig[] {
   return PHASE_CONFIGS[phaseId]?.quizzes ?? [];
 }
 
-/** A quiz config flattened with its owning phase, for the Practices card. */
+/** A quiz config flattened with its owning phase, for the quiz card. */
 export interface PhaseQuizEntry extends PhaseQuizConfig {
   phase: number;
   tier: number;

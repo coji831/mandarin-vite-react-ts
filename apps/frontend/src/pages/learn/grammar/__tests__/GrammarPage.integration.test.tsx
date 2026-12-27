@@ -62,7 +62,7 @@ describe("GrammarPage (integration + MSW)", () => {
     server.use(...grammarHandlers.default());
     usePhaseGate(2);
 
-    renderWithProviders(<GrammarPage />, { route: "/learn/grammar" });
+    renderWithProviders(<GrammarPage />, { route: "/library/grammar" });
 
     // Loading skeleton first
     expect(screen.getByLabelText("Loading grammar patterns")).toBeInTheDocument();
@@ -77,7 +77,7 @@ describe("GrammarPage (integration + MSW)", () => {
     server.use(...grammarHandlers.default());
     usePhaseGate(2);
 
-    renderWithProviders(<GrammarPage />, { route: "/learn/grammar" });
+    renderWithProviders(<GrammarPage />, { route: "/library/grammar" });
     await waitFor(() => expect(screen.getByText("吗 yes/no questions")).toBeInTheDocument());
 
     fireEvent.click(screen.getByRole("button", { name: "HSK 4" }));
@@ -94,7 +94,7 @@ describe("GrammarPage (integration + MSW)", () => {
     server.use(...grammarHandlers.default());
     usePhaseGate(2);
 
-    renderWithProviders(<GrammarPage />, { route: "/learn/grammar" });
+    renderWithProviders(<GrammarPage />, { route: "/library/grammar" });
     await waitFor(() => expect(screen.getByText("吗 yes/no questions")).toBeInTheDocument());
 
     fireEvent.click(screen.getByRole("button", { name: "Phase 4" }));
@@ -142,7 +142,7 @@ describe("GrammarPage (integration + MSW)", () => {
     );
     usePhaseGate(2);
 
-    renderWithProviders(<GrammarPage />, { route: "/learn/grammar" });
+    renderWithProviders(<GrammarPage />, { route: "/library/grammar" });
     await waitFor(() => expect(screen.getByText("吗 yes/no questions")).toBeInTheDocument());
 
     fireEvent.change(screen.getByRole("searchbox", { name: SEARCH_LABEL }), {
@@ -162,7 +162,7 @@ describe("GrammarPage (integration + MSW)", () => {
     server.use(...grammarHandlers.default());
     usePhaseGate(2);
 
-    renderWithProviders(<GrammarPage />, { route: "/learn/grammar" });
+    renderWithProviders(<GrammarPage />, { route: "/library/grammar" });
 
     await waitFor(() => expect(screen.getByText("吗 yes/no questions")).toBeInTheDocument());
 
@@ -180,7 +180,7 @@ describe("GrammarPage (integration + MSW)", () => {
     server.use(...grammarHandlers.empty());
     usePhaseGate(2);
 
-    renderWithProviders(<GrammarPage />, { route: "/learn/grammar" });
+    renderWithProviders(<GrammarPage />, { route: "/library/grammar" });
 
     await waitFor(() => expect(screen.getByText("No grammar patterns found")).toBeInTheDocument());
   });
@@ -194,7 +194,7 @@ describe("GrammarPage (integration + MSW)", () => {
     );
 
     renderWithProviders(<GrammarPage />, {
-      route: "/learn/grammar",
+      route: "/library/grammar",
       auth: { isAuthenticated: false, user: null },
     });
 
@@ -211,7 +211,7 @@ describe("GrammarPage (integration + MSW)", () => {
     server.use(...grammarHandlers.error());
     usePhaseGate(2);
 
-    renderWithProviders(<GrammarPage />, { route: "/learn/grammar" });
+    renderWithProviders(<GrammarPage />, { route: "/library/grammar" });
 
     // ErrorScreen renders the title (heading) + the message — query the heading.
     await waitFor(() =>

@@ -3,7 +3,7 @@
  * @description Pinned copy for the Standard HSK review surfaces
  * (Epic 35 / Story 35-15, D11 / AC9).
  *
- * Single source for the writing-subset line rendered on the `/practices/review`
+ * Single source for the writing-subset line rendered on the `/session`
  * overview entry and in `ReviewComplete` — only when
  * `phaseGate.track === "standard_hsk"`. The string is exact (en dash U+2013 in
  * `1–2`, colon after "Subset", parentheses around the 80 % clause); never

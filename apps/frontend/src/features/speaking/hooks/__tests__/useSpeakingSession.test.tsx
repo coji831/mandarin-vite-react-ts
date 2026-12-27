@@ -92,7 +92,7 @@ function deferred<T>() {
   return { promise, resolve };
 }
 
-let route = "/learn/speaking";
+let route = "/speak";
 let lastLocation = "";
 
 function LocationProbe() {
@@ -112,7 +112,7 @@ function wrapper({ children }: { children: ReactNode }) {
 
 beforeAll(() => server.listen({ onUnhandledRequest: "error" }));
 beforeEach(() => {
-  route = "/learn/speaking";
+  route = "/speak";
   lastLocation = "";
   server.use(
     http.get(TONES_URL, () => HttpResponse.json(POOL)),
@@ -147,13 +147,13 @@ describe("useSpeakingSession — load, format and prompt state", () => {
   });
 
   it("reads ?format=read-aloud and falls back to shadowing for an invalid value", async () => {
-    route = "/learn/speaking?format=read-aloud";
+    route = "/speak?format=read-aloud";
     const first = await readyHook();
     expect(first.result.current.format).toBe("read-aloud");
     expect(first.result.current.eyebrow).toBe("Read aloud · 1 of 2");
     expect(first.result.current.instruction).toBe("Read aloud");
 
-    route = "/learn/speaking?format=unknown";
+    route = "/speak?format=unknown";
     const second = await readyHook();
     expect(second.result.current.format).toBe("shadowing");
   });
@@ -314,7 +314,7 @@ describe("useSpeakingSession — scoring, retry and quota", () => {
 });
 
 describe("useSpeakingSession — prompt advance and exit", () => {
-  it("advances to the next prompt, resets the take/verdict, then exits to /learn", async () => {
+  it("advances to the next prompt, resets the take/verdict, then exits to foundations", async () => {
     const { result } = await readyHook();
 
     act(() => result.current.handleTake(makeTake("take-1")));
@@ -335,12 +335,12 @@ describe("useSpeakingSession — prompt advance and exit", () => {
     expect(result.current.primaryAction.label).toBe("Back to Learn");
 
     act(() => result.current.primaryAction.onClick());
-    expect(lastLocation).toBe("/learn");
+    expect(lastLocation).toBe("/library/foundations");
   });
 
-  it("handleExit navigates to /learn", async () => {
+  it("handleExit navigates to foundations", async () => {
     const { result } = await readyHook();
     act(() => result.current.handleExit());
-    expect(lastLocation).toBe("/learn");
+    expect(lastLocation).toBe("/library/foundations");
   });
 });

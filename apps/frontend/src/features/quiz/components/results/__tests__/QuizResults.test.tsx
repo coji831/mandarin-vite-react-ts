@@ -127,7 +127,7 @@ describe("QuizResults — guest lane (Epic 26 §26.4.5)", () => {
       (el.textContent ?? "").trim(),
     );
     expect(primaries).toEqual(["Create an account to save your progress"]);
-    expect(screen.getByRole("button", { name: "Back to Practices" }).className).toContain(
+    expect(screen.getByRole("button", { name: "Back to quizzes" }).className).toContain(
       "sp-btn-ghost",
     );
     expect(screen.getByText(/not saved anywhere/i)).toBeInTheDocument();
@@ -161,7 +161,7 @@ describe("QuizResults — registered identities (Epic 26 §26.2.3)", () => {
 
     const slot = screen.getByRole("group", { name: "Next step" });
     expect(slot.querySelectorAll("button")).toHaveLength(1);
-    expect(slot.querySelector(".sp-btn-primary")).toHaveTextContent("Back to Practices");
+    expect(slot.querySelector(".sp-btn-primary")).toHaveTextContent("Back to quizzes");
     expect(slot.querySelector(".sp-btn-ghost")).toBeNull();
   });
 
@@ -175,7 +175,7 @@ describe("QuizResults — registered identities (Epic 26 §26.2.3)", () => {
       const user = userEvent.setup();
       seedResults(7, strategyType);
       render(
-        <MemoryRouter initialEntries={[`/practices/quiz?type=${strategyType}`]}>
+        <MemoryRouter initialEntries={[`/test/quiz?type=${strategyType}`]}>
           <QuizResults />
           <LocationProbe />
         </MemoryRouter>,
@@ -184,7 +184,7 @@ describe("QuizResults — registered identities (Epic 26 §26.2.3)", () => {
       await user.click(screen.getByRole("button", { name: "Review what you missed" }));
 
       expect(screen.getByTestId("location")).toHaveTextContent(
-        `/practices/review?type=${canonical}&filter=recent`,
+        `/session?type=${canonical}&filter=recent`,
       );
     },
   );

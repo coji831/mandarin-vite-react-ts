@@ -7,7 +7,7 @@
  *
  * - Data: `useRecommendations` (readers feature). Guest, empty and error all hide
  *   the section, with no empty or error copy.
- * - Card: spine `Card` with `href` to the reader route (`learn_readers/:passageId`).
+ * - Card: spine `Card` with `href` to the reader route (`read_page/:passageId`).
  *   Its anchor is the title link, and the HSK level rides on the card's badge.
  *   Spine `Card` has no actions slot, so the dismiss control is composed beside it
  *   inside the same grid cell. Nothing interactive nests inside the anchor.
@@ -19,7 +19,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { Card, Skeleton } from "@coji831/spine-react";
 import { Button, PageGrid } from "shared/components";
-import { learn_readers } from "shared/constants";
+import { read_page } from "shared/constants";
 // Subpaths, not the readers barrel: `features/readers` re-exports ReadersPage (a
 // route page), and the dashboard must not pull the reader route into its module graph.
 import { RECOMMENDATION_LIMIT, useRecommendations } from "features/readers/hooks";
@@ -30,9 +30,9 @@ import { useHanzi } from "shared/hooks";
 const HEADING_ID = "recommendation-strip-title";
 const SKELETON_SLOTS = [0, 1, 2] as const;
 
-/** The reader detail route for one passage (`/learn/readers/:passageId`). */
+/** The reader detail route for one passage (`/read/:passageId`). */
 function readerPath(passageId: string): string {
-  return `${learn_readers}/${encodeURIComponent(passageId)}`;
+  return `${read_page}/${encodeURIComponent(passageId)}`;
 }
 
 export function RecommendationStrip() {

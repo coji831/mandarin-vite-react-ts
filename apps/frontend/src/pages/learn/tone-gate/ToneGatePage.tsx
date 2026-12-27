@@ -1,6 +1,6 @@
 /**
  * @file pages/learn/tone-gate/ToneGatePage.tsx
- * @description Thin route container for `/learn/tone-gate` (Epic 31 Story
+ * @description Thin route container for `/start/tone` (Epic 31 Story
  * 31-8, moved Epic 29 Story 29-6). The wizard surface, state and services live
  * in `features/tone-gate`; this page is the route target AND the provider that
  * fills the step-3 recorder slot with 31-6's `PitchRecorder` through the thin

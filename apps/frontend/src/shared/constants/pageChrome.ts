@@ -14,7 +14,13 @@
  *   - The route -> archetype table lives here (route strings must match
  *     `.github/page-inventory.json` `route` values exactly — the
  *     `design-audit:foundation` chrome check parses this table for parity).
+ *   - Which tab is current, and which screens have no tabs at all, read the
+ *     one list in `tabs.ts` (Epic 50 Story 50-2). A hidden screen renders
+ *     neither rail nor bar, whatever its mode.
  */
+import { normalizeReviewItemType } from "@mandarin/shared-constants";
+import { isQuizType } from "./quizTypes";
+import { TAB_HIDDEN_SCREENS, TABS, type TabId } from "./tabs";
 
 export type PageMode = "browse" | "focus" | "auth";
 export type RailState = "expanded" | "collapsed" | "none";
@@ -43,8 +49,8 @@ export function modeForArchetype(archetype: string | null | undefined): PageMode
 /**
  * chromeForMode — the mode -> chrome law.
  *   focus  -> rail collapsed (icon rail) + recessed top bar
- *   auth   -> rail none + standard top bar (AppLayout keeps the UserMenu
- *             reachable on auth pages — page-archetypes.md lists `top-bar: none`
+ *   auth   -> rail none + standard top bar (AppLayout keeps the top bar
+ *             on auth pages — page-archetypes.md lists `top-bar: none`
  *             for the archetype, but the app deliberately keeps the top bar so
  *             auth pages are never a dead end; the chrome consequence here
  *             records what the app actually renders.)
@@ -78,30 +84,32 @@ type RouteArchetypeEntry = {
  */
 const ROUTE_ARCHETYPES: RouteArchetypeEntry[] = [
   { path: "/", exact: true, archetype: "overview" }, // DashboardPage
-  { path: "/dashboard", exact: true, archetype: "overview" }, // dashboard alias
-  { path: "/practices", exact: true, archetype: "overview" }, // PracticesPage
-  // Review + Quiz are ONE route with two surfaces (rework-proposal §4/§7): the
-  // picker/empty entry is Browse, and the SESSION (every session param present)
-  // is Focus — see SESSION_QUERY_ROUTES below. The archetype here is therefore
-  // the no-query one; the ledger records the same value.
-  { path: "/practices/review", exact: true, archetype: "overview" }, // ReviewPage (picker)
-  { path: "/practices/quiz", exact: true, archetype: "empty" }, // QuizPage (no ?type=)
+  // Review is ONE route with two surfaces (rework-proposal §4/§7), as is the
+  // quiz: the picker/empty entry is Browse, and the SESSION (every session param
+  // present) is Focus — see SESSION_QUERY_ROUTES below. The archetype here is
+  // therefore the no-query one; the ledger records the same value.
+  { path: "/session", exact: true, archetype: "overview" }, // ReviewPage (picker)
+  { path: "/test/quiz", exact: true, archetype: "empty" }, // QuizPage (no ?type=)
+  { path: "/test/mock", exact: true, archetype: "detail" }, // ExamMockPage (Epic 46 46-7)
+  { path: "/test/results", exact: true, archetype: "reports" }, // ExamResultsPage (Epic 46 46-7)
+  { path: "/start", exact: true, archetype: "wizard" }, // GoalRouterPage (Epic 30)
+  { path: "/start/tone", exact: true, archetype: "wizard" }, // ToneGatePage (Epic 31 31-8)
+  { path: "/read", exact: true, archetype: "overview" }, // ReadersPage (the list)
+  { path: "/read/made-for-you", exact: true, archetype: "detail" }, // MadeForYouPage (Epic 44 44-07)
+  { path: "/read/", archetype: "detail" }, // ReaderPage (a reading session is Focus)
+  { path: "/speak", exact: true, archetype: "detail" }, // SpeakingPage (Epic 31 31-7)
+  { path: "/speak/prompt", exact: true, archetype: "detail" }, // SpeakingPromptPage (Epic 37 37-6)
+  { path: "/hsk", exact: true, archetype: "list" }, // ExamPrepPage (Epic 46 46-7)
+  { path: "/hsk/bridge", exact: true, archetype: "wizard" }, // BridgeTransitionPage (Epic 41 41-8)
+  { path: "/write", exact: true, archetype: "wizard" }, // WritingPracticePage (Epic 36 36-3)
   { path: "/library", archetype: "list" }, // LibraryPage
-  { path: "/learn", archetype: "overview" }, // Learn subtree (radicals/grammar/… — all Browse)
-  { path: "/learn/foundations", exact: true, archetype: "wizard" }, // FoundationsPage (Blueprint)
-  { path: "/learn/foundations/reference", exact: true, archetype: "reports" }, // reference index
-  { path: "/learn/goal-router", exact: true, archetype: "wizard" }, // GoalRouterPage (Epic 30)
-  { path: "/learn/tone-gate", exact: true, archetype: "wizard" }, // ToneGatePage (Epic 31 31-8)
-  { path: "/learn/speaking", exact: true, archetype: "detail" }, // SpeakingPage (Epic 31 31-7)
-  { path: "/learn/speaking-prompt", exact: true, archetype: "detail" }, // SpeakingPromptPage (Epic 37 37-6)
-  { path: "/learn/writing-practice", exact: true, archetype: "wizard" }, // WritingPracticePage (Epic 36 36-3)
-  { path: "/learn/bridge/transition", exact: true, archetype: "wizard" }, // BridgeTransitionPage (Epic 41 41-8)
-  { path: "/learn/assistant", exact: true, archetype: "detail" }, // AssistantPage (Epic 43 43-08)
-  { path: "/learn/made-for-you", exact: true, archetype: "detail" }, // MadeForYouPage (Epic 44 44-07)
-  { path: "/learn/exam-prep", exact: true, archetype: "list" }, // ExamPrepPage (Epic 46 46-7)
-  { path: "/learn/exam-prep/mock", exact: true, archetype: "detail" }, // ExamMockPage (Epic 46 46-7)
-  { path: "/learn/exam-prep/results", exact: true, archetype: "reports" }, // ExamResultsPage (Epic 46 46-7)
-  { path: "/learn/readers/", archetype: "detail" }, // ReaderPage (a reading session is Focus)
+  { path: "/library/radicals", exact: true, archetype: "overview" }, // RadicalsPage
+  { path: "/library/grammar", exact: true, archetype: "overview" }, // GrammarPage
+  { path: "/library/sounds", exact: true, archetype: "overview" }, // PhoneticClustersPage
+  { path: "/library/idioms", exact: true, archetype: "overview" }, // ChengyuPage
+  { path: "/library/foundations", exact: true, archetype: "wizard" }, // FoundationsPage (Blueprint)
+  { path: "/library/foundations/reference", exact: true, archetype: "reports" }, // reference index
+  { path: "/assistant", exact: true, archetype: "detail" }, // AssistantPage (Epic 43 43-08)
   { path: "/progress", archetype: "settings" }, // ProgressPage
   { path: "/profile", archetype: "profile" }, // ProfilePage
   { path: "/settings", archetype: "settings" }, // SettingsPage
@@ -112,54 +120,47 @@ const ROUTE_ARCHETYPES: RouteArchetypeEntry[] = [
  * Routes whose mode depends on the QUERY, because one route hosts two surfaces
  * (rework-proposal §4 + §7): a picker/empty entry surface (Browse) and a live
  * session (Focus). A session is `detail`/Focus by the dual-mode chrome law, and
- * the learner has not started one until every required param is present.
- * `requiredParams.length === 0` would make every visit a session — never do it.
+ * the learner has not started one until the query holds values the page accepts:
+ * anything else renders the picker.
  */
 type SessionQueryEntry = {
   path: string;
-  /** Archetype while no session param is present (the entry surface). */
+  /** Archetype while the query starts no session (the entry surface). */
   entryArchetype: string;
-  /** Archetype once EVERY `requiredParams` key is present (the session). */
+  /** Archetype of the session. */
   sessionArchetype: string;
-  requiredParams: string[];
+  /** The test the page applies before it renders a session. */
+  startsSession: (params: URLSearchParams) => boolean;
 };
 
 const SESSION_QUERY_ROUTES: SessionQueryEntry[] = [
   {
-    path: "/practices/review",
+    path: "/session",
     entryArchetype: "overview",
     sessionArchetype: "detail",
-    // ReviewPage only auto-starts when BOTH are present.
-    requiredParams: ["type", "filter"],
+    // ReviewPage only auto-starts with a known type AND a filter.
+    startsSession: (params) =>
+      normalizeReviewItemType(params.get("type")) !== null && Boolean(params.get("filter")),
   },
   {
-    path: "/practices/quiz",
+    path: "/test/quiz",
     entryArchetype: "empty",
     sessionArchetype: "detail",
-    requiredParams: ["type"],
+    // QuizPage renders the picker for an unregistered type.
+    startsSession: (params) => isQuizType(params.get("type")),
   },
 ];
-
-/** True when `search` carries every param in `requiredParams` (non-empty values). */
-function hasSessionParams(search: string, requiredParams: string[]): boolean {
-  if (requiredParams.length === 0) return false;
-  const params = new URLSearchParams(search);
-  return requiredParams.every((key) => {
-    const value = params.get(key);
-    return value !== null && value !== "";
-  });
-}
 
 /** Resolve a route pathname (+ optional query) to its declared archetype. */
 export function resolveArchetype(pathname: string, search = ""): string {
   // Query-dependent override FIRST for the two routes that host two surfaces:
   // the no-query reading is the table's declared archetype (the ledger records
-  // that), and a complete session query promotes the route to its session
+  // that), and a valid session query promotes the route to its session
   // archetype. Evaluated before the table lookup so an EXACT table entry cannot
   // short-circuit it.
   const sessionRoute = SESSION_QUERY_ROUTES.find((r) => r.path === pathname);
   if (sessionRoute) {
-    return hasSessionParams(search, sessionRoute.requiredParams)
+    return sessionRoute.startsSession(new URLSearchParams(search))
       ? sessionRoute.sessionArchetype
       : sessionRoute.entryArchetype;
   }
@@ -176,8 +177,40 @@ export function resolveArchetype(pathname: string, search = ""): string {
 /**
  * Resolve a route pathname to its mode (browse | focus | auth).
  * `search` is required for the two routes that host a session on a query
- * (`/practices/review`, `/practices/quiz`) — AppLayout passes `location.search`.
+ * (`/session`, `/test/quiz`) — AppLayout passes `location.search`.
  */
 export function resolvePageMode(pathname: string, search = ""): PageMode {
   return modeForArchetype(resolveArchetype(pathname, search));
+}
+
+/** A trailing slash reaches the same route, so it must resolve the same way. */
+function trimSlash(pathname: string): string {
+  return pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+}
+
+function covers(root: string, pathname: string, subPages: boolean): boolean {
+  if (pathname === root) return true;
+  return subPages && pathname.startsWith(`${root}/`);
+}
+
+/** The tab that owns `pathname`, or null (library, settings, not found, ...). */
+export function resolveCurrentTab(pathname: string): TabId | null {
+  const path = trimSlash(pathname);
+  const tab = TABS.find((t) => t.owns.some((root) => covers(root, path, root !== "/")));
+  return tab?.id ?? null;
+}
+
+/**
+ * On a screen without tabs, the address its Close link leads to; null on every
+ * screen that shows the tabs.
+ */
+export function resolveTabHiddenExit(pathname: string, search = ""): string | null {
+  const path = trimSlash(pathname);
+  const screen = TAB_HIDDEN_SCREENS.find((s) => covers(s.path, path, s.subPages === true));
+  if (!screen) return null;
+  if (screen.sessionOnly) {
+    const session = SESSION_QUERY_ROUTES.find((r) => r.path === screen.path);
+    if (!session?.startsSession(new URLSearchParams(search))) return null;
+  }
+  return screen.closeTo;
 }

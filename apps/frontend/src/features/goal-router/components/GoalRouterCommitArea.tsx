@@ -13,7 +13,7 @@ import { Link } from "react-router-dom";
 import type { GoalDecision, GoalDecisionResponse } from "@mandarin/shared-types";
 import { Badge, Box, TextLink } from "@coji831/spine-react";
 import { Button, GuestUpsell, Icon } from "shared/components";
-import { dashboard_page, learn_goal_router, login_page, register_page } from "shared/constants";
+import { dashboard_page, start_page, login_page, register_page } from "shared/constants";
 import {
   BACK_LABEL,
   BACK_TO_DASHBOARD_LABEL,
@@ -104,10 +104,10 @@ function GuestSaved({ containerRef }: { containerRef: RefObject<HTMLDivElement |
         icon="save"
         ctaLabel={GUEST_UPSELL_CTA}
         to={register_page}
-        state={{ from: learn_goal_router }}
+        state={{ from: start_page }}
       />
       <TextLink asChild>
-        <Link to={login_page} state={{ from: learn_goal_router }}>
+        <Link to={login_page} state={{ from: start_page }}>
           {SIGN_IN_LABEL}
         </Link>
       </TextLink>

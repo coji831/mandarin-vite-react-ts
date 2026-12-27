@@ -3,11 +3,12 @@
  *
  * Root layout for the entire application.
  *
- * Story 22.4: composes AppTopBar (account UserMenu) + SideNav (Learn group,
- * desktop-collapsible rail) + <main> Outlet. The sidebar is hidden
- * on /auth/* (standalone auth pages), but the TopBar + UserMenu remain so auth
- * pages are never a dead-end. Sidebar collapse state is persisted via
- * localStorage.
+ * Story 22.4: composes the Menu + the five tabs + <main>
+ * Outlet. Sidebar collapse state is persisted via localStorage.
+ *
+ * Epic 50 Story 50-2: the tabs are a left rail (SideNav) above 767px and a
+ * bottom bar (BottomNav) below. The screens listed in `constants/tabs.ts`
+ * render neither; there the top bar holds a Close link instead.
  *
  * Story 25-3 / A25: the shell renders chrome + <Outlet /> only and reads NO
  * phase for navigation — `usePhaseGate`/`effectivePhase` and the SideNav
@@ -37,17 +38,23 @@
  * UIUX D-5) rather than falsely reporting it as granted.
  */
 import { useState } from "react";
+import type { NotFoundContext } from "shared/hooks";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { Alert } from "@coji831/spine-react";
 
-import { login_page, practices_page, progress_page } from "../constants/paths";
-import { resolvePageMode, chromeForMode } from "../constants/pageChrome";
-import { LEARN_NAV_ITEMS } from "../constants/learnNav";
-import { AppTopBar, ErrorCaptureConsentBanner, SideNav, type NavItem } from "shared/components";
+import { login_page } from "../constants/paths";
+import {
+  resolvePageMode,
+  chromeForMode,
+  resolveCurrentTab,
+  resolveTabHiddenExit,
+} from "../constants/pageChrome";
+import { TABS } from "../constants/tabs";
+import { AppTopBar, BottomNav, ErrorCaptureConsentBanner, SideNav } from "shared/components";
 import { getConsentStatus, setConsentStatus as persistConsentStatus } from "shared/errors";
 // NOTE (deliberate exception): AppLayout (shared) imports from features for the
 // two app-wide surfaces that MUST be mounted once at the shell — the account
-// chrome from `features/auth` (`user`, `isAuthenticated`, `logout`) and the
+// chrome from `features/auth` (`isAuthenticated`, `sessionExpired`) and the
 // lexical hub peek sheet from `features/lexical-hub/components`. Post-A25
 // (Story 25-3) the shell reads no phase, so sign-in state here is account chrome,
 // not gating. Both shared → feature inversions are intentional and should NOT be
@@ -62,7 +69,7 @@ export { AppLayout };
 const SIDEBAR_COLLAPSE_KEY = "mandarin:sidebar-collapsed";
 
 function AppLayout({ initialCollapsed }: { initialCollapsed?: boolean } = {}) {
-  const { user, isAuthenticated, logout, sessionExpired } = useAuth();
+  const { isAuthenticated, sessionExpired } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -109,39 +116,27 @@ function AppLayout({ initialCollapsed }: { initialCollapsed?: boolean } = {}) {
   // Mode-aware chrome (dual-mode chrome law, page-archetypes.md §0): the mode
   // comes from the page's archetype, not per-page hacks. Focus = rail collapsed
   // + recessed top bar; Browse = rail expanded + standard top bar; auth = no rail
-  // (the UserMenu top bar remains so auth pages are never a dead-end).
+  // (the top bar remains, with its Close link, so auth pages are never a dead end).
   const mode = resolvePageMode(location.pathname, location.search);
   const chrome = chromeForMode(mode);
   const isFocusMode = mode === "focus";
 
-  // Don't show sidebar on auth pages — both login and register render standalone
-  // (previously only login was hidden, so Register showed the nav when authed).
+  // Screens without tabs (tabs.ts) show a Close link in the top bar instead.
+  const closeTo = resolveTabHiddenExit(location.pathname, location.search);
+  const showTabs = closeTo === null;
+  // The not-found page reports itself: an unknown address that no tab owns marks Today,
+  // and the screen carries no Menu (wireframe `#notfound`).
+  const [isNotFound, setNotFound] = useState(false);
+  const showMenu = showTabs && !isNotFound;
+  const currentTab = resolveCurrentTab(location.pathname) ?? (isNotFound ? "today" : null);
   const isAuthPage = mode === "auth";
-
-  const navItems: NavItem[] = [
-    { path: "/", label: "Dashboard", icon: "dashboard", exact: true },
-    {
-      path: "/learn",
-      label: "Learn",
-      icon: "learn",
-      exact: false,
-      children: LEARN_NAV_ITEMS,
-    },
-    { path: practices_page, label: "Practices", icon: "practice", exact: false },
-    { path: "/library", label: "Library", icon: "book", exact: false },
-    { path: progress_page, label: "Progress", icon: "progress", exact: false },
-  ];
 
   return (
     <div className="app-layout flex">
-      {!isAuthPage && (
+      {showTabs && (
         <SideNav
-          navItems={navItems}
-          currentPath={location.pathname}
-          // Full location (pathname + search) so SideNav can apply the
-          // same-path guard (Story 22.5) — preserves `?tab`/`?view` sub-state
-          // on same-page sidebar clicks.
-          location={{ pathname: location.pathname, search: location.search }}
+          tabs={TABS}
+          currentTab={currentTab}
           // Focus mode forces the collapsed icon rail (dual-mode chrome law);
           // Browse keeps the user's persisted collapse choice. The manual
           // collapse toggle is Browse-only — Focus chrome is fixed.
@@ -151,12 +146,13 @@ function AppLayout({ initialCollapsed }: { initialCollapsed?: boolean } = {}) {
       )}
 
       <div className="app-main flex flex-col flex-1">
-        <AppTopBar
-          user={user}
-          isAuthenticated={isAuthenticated}
-          logout={logout}
-          variant={chrome.topbar === "recessed" ? "recessed" : "standard"}
-        />
+        {!showTabs && (
+          <AppTopBar
+            isAuthenticated={isAuthenticated}
+            variant={chrome.topbar === "recessed" ? "recessed" : "standard"}
+            closeTo={closeTo}
+          />
+        )}
         {consentStatus === "undecided" && (
           <ErrorCaptureConsentBanner
             onAllow={handleAllowErrorReports}
@@ -176,9 +172,19 @@ function AppLayout({ initialCollapsed }: { initialCollapsed?: boolean } = {}) {
             Sign in again to keep saving your work.
           </Alert>
         )}
-        <main className="app-content flex flex-col flex-1">
-          <Outlet />
+        <main className={`app-content flex flex-col flex-1${showMenu ? " app-content--menu" : ""}`}>
+          {/* Inside the scroll area, so Menu sits on the title row and scrolls with it. */}
+          {showMenu && (
+            <AppTopBar
+              isAuthenticated={isAuthenticated}
+              variant={chrome.topbar === "recessed" ? "recessed" : "standard"}
+              className="app-top-bar--inline"
+            />
+          )}
+          <Outlet context={{ setNotFound } satisfies NotFoundContext} />
         </main>
+        {/* In the flex flow after <main>, so it never covers content or focus. */}
+        {showTabs && <BottomNav tabs={TABS} currentTab={currentTab} />}
       </div>
       {/* The hub peek lives OUTSIDE .app-content and portals to <body>: it must
           never be a child of a page's scroll container. */}

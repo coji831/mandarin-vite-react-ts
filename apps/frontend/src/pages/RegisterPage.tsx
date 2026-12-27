@@ -3,7 +3,7 @@
  * Split from AuthPage during frontend modulith migration
  *
  * Story 22.4: after a successful registration the user returns to the page
- * they came from (`location.state.from`, set by the UserMenu CTAs) with a
+ * they came from (`location.state.from`, set by the top menu's account links) with a
  * dashboard fallback; already-authenticated users are redirected off /auth/*.
  *
  * Story 22.4 follow-up (Issue 1): single effect-driven navigation. The old

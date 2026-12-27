@@ -137,7 +137,7 @@ export function ToneJudgmentView({
           description="This phase has no rule-anchored items available right now."
           action={
             <Button variant="secondary" onClick={onExit ?? NOOP}>
-              Back to Practices
+              Back to quizzes
             </Button>
           }
         />

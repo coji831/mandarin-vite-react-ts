@@ -30,6 +30,9 @@ Two structural modes:
 
 Every route declares its mode as part of its page archetype — never ad hoc.
 
+The rail is a bottom bar at 767px and below (same five tabs). The screens listed in
+`apps/frontend/src/shared/constants/tabs.ts` render neither, whatever their mode, and the top bar holds a Close link instead of the Menu.
+
 ### The 6 non-negotiables (5 + page-anatomy law)
 
 1. **Dual-mode chrome law** — Browse = rail expanded + standard top bar; Focus = rail collapsed + recessed top bar. Enforced via the page's declared mode (archetype), not per-page taste.
@@ -466,7 +469,7 @@ generation: "pick archetype → per-epic design spec (archetype: notifications) 
 archetype: reports
 mode: browse
 epics: [40, 41, 46, 47]
-pages: /learn/foundations/reference (existing, `reports`); 40 readiness diagnostic, 41 carryover summary, 47 metrics surface, 46 exam results
+pages: /library/foundations/reference (existing, `reports`); 40 readiness diagnostic, 41 carryover summary, 47 metrics surface, 46 exam results
 chrome:
   rail: expanded
   top-bar: standard
@@ -572,7 +575,7 @@ generation: "pick archetype → per-epic design spec (archetype: not-found) → 
 archetype: wizard
 mode: focus
 epics: [30, 36]
-pages: /learn/goal-router (GoalRouterPage — first wizard consumer; `conforms` in `.github/page-inventory.json`)
+pages: /start (GoalRouterPage — first wizard consumer; `conforms` in `.github/page-inventory.json`)
 chrome:
   rail: collapsed (icon rail)
   top-bar: recessed; step position in the top bar

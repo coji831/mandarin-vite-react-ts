@@ -32,7 +32,7 @@ function NavigateProbe() {
   return null;
 }
 
-function renderSheet(props: { forceModal?: boolean } = {}, route = "/learn/grammar") {
+function renderSheet(props: { forceModal?: boolean } = {}, route = "/library/grammar") {
   return render(
     <MemoryRouter initialEntries={[route]}>
       <NavigateProbe />
@@ -307,7 +307,7 @@ describe("HubSheet — a real navigation ends the peek", () => {
     scroller.scrollTop = 0;
 
     // A rail click: the origin path stamped at open is no longer where we are.
-    act(() => navigator.to?.("/learn/radicals"));
+    act(() => navigator.to?.("/library/radicals"));
 
     await waitFor(() => expect(useHubStore.getState().peek).toBeNull());
     expect(scroller.scrollTop).toBe(0);

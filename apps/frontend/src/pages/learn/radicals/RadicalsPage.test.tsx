@@ -19,7 +19,7 @@ import { useHubStore } from "shared/store";
  * the guest phase fallback (Story 25-2), so an AuthContext is required. The
  * default provider is an authenticated learner, matching these smoke tests.
  */
-function renderWithRouter(ui: ReactNode, initialRoute = "/learn/radicals") {
+function renderWithRouter(ui: ReactNode, initialRoute = "/library/radicals") {
   return renderWithProviders(<>{ui}</>, { route: initialRoute });
 }
 
@@ -184,7 +184,7 @@ describe("RadicalsPage", () => {
 
   describe("URL-driven view/mode (Story 22.4 follow-up)", () => {
     it("seeds trees view from ?view=trees", async () => {
-      renderWithRouter(<RadicalsPage />, "/learn/radicals?view=trees");
+      renderWithRouter(<RadicalsPage />, "/library/radicals?view=trees");
       await waitFor(() => {
         expect(screen.queryByText(/loading radicals/i)).not.toBeInTheDocument();
       });
@@ -193,7 +193,7 @@ describe("RadicalsPage", () => {
     });
 
     it("seeds phonetic mode from ?view=trees&mode=phonetic", async () => {
-      renderWithRouter(<RadicalsPage />, "/learn/radicals?view=trees&mode=phonetic");
+      renderWithRouter(<RadicalsPage />, "/library/radicals?view=trees&mode=phonetic");
       await waitFor(() => {
         expect(screen.queryByText(/loading radicals/i)).not.toBeInTheDocument();
       });
@@ -202,7 +202,7 @@ describe("RadicalsPage", () => {
     });
 
     it("falls back to browse when ?view= is invalid", async () => {
-      renderWithRouter(<RadicalsPage />, "/learn/radicals?view=bogus");
+      renderWithRouter(<RadicalsPage />, "/library/radicals?view=bogus");
       await waitFor(() => {
         expect(screen.queryByText(/loading radicals/i)).not.toBeInTheDocument();
       });
@@ -219,7 +219,7 @@ describe("RadicalsPage", () => {
           <RadicalsPage />
           <LocationSearchProbe />
         </div>,
-        "/learn/radicals?radical=rad_0001",
+        "/library/radicals?radical=rad_0001",
       );
 
       await waitFor(() => expect(openSpy).toHaveBeenCalled());

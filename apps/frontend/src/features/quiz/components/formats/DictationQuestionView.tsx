@@ -109,7 +109,7 @@ export function DictationQuestionView({
           description="This phase has no audio items available right now."
           action={
             <Button variant="secondary" onClick={onExit ?? NOOP}>
-              Back to Practices
+              Back to quizzes
             </Button>
           }
         />

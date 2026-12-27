@@ -6,7 +6,9 @@
 
 /* ─── Tab Container ─── */
 .pinyin-tab {
-  width: 900px;
+  width: 100%;
+  max-width: 900px;
+  min-width: 0; /* the chart scrolls inside its own wrapper */
 }
 
 /* ─── Tip Header ─── */

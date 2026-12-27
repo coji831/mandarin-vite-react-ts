@@ -62,7 +62,7 @@ describe("ChengyuPage (integration + MSW)", () => {
   it("renders idioms fetched from the API (loading → grid)", async () => {
     server.use(...chengyuHandlers.default());
 
-    renderWithProviders(<ChengyuPage />, { route: "/learn/chengyu" });
+    renderWithProviders(<ChengyuPage />, { route: "/library/idioms" });
 
     // Loading skeleton first
     expect(screen.getByLabelText("Loading chengyu idioms")).toBeInTheDocument();
@@ -81,7 +81,7 @@ describe("ChengyuPage (integration + MSW)", () => {
   it("filters by era when an era chip is clicked", async () => {
     server.use(...chengyuHandlers.default());
 
-    renderWithProviders(<ChengyuPage />, { route: "/learn/chengyu" });
+    renderWithProviders(<ChengyuPage />, { route: "/library/idioms" });
     await waitFor(() => expect(screen.getByText("破釜沉舟")).toBeInTheDocument());
 
     fireEvent.click(screen.getByRole("button", { name: "Han" }));
@@ -95,7 +95,7 @@ describe("ChengyuPage (integration + MSW)", () => {
   it("filters by theme when a theme option is selected from the Dropdown", async () => {
     server.use(...chengyuHandlers.default());
 
-    renderWithProviders(<ChengyuPage />, { route: "/learn/chengyu" });
+    renderWithProviders(<ChengyuPage />, { route: "/library/idioms" });
     await waitFor(() => expect(screen.getByText("破釜沉舟")).toBeInTheDocument());
 
     // Open the theme Dropdown and pick "hypocrisy" (only 叶公好龙 carries it)
@@ -155,7 +155,7 @@ describe("ChengyuPage (integration + MSW)", () => {
       }),
     );
 
-    renderWithProviders(<ChengyuPage />, { route: "/learn/chengyu" });
+    renderWithProviders(<ChengyuPage />, { route: "/library/idioms" });
     await waitFor(() => expect(screen.getByText("破釜沉舟")).toBeInTheDocument());
 
     fireEvent.change(screen.getByRole("searchbox", { name: SEARCH_LABEL }), {
@@ -174,7 +174,7 @@ describe("ChengyuPage (integration + MSW)", () => {
     const all = Array.from({ length: 25 }, (_, i) => makeIdiom(i + 1));
     server.use(paginatedListHandler(all));
 
-    renderWithProviders(<ChengyuPage />, { route: "/learn/chengyu" });
+    renderWithProviders(<ChengyuPage />, { route: "/library/idioms" });
 
     // Page 1: 20 cards + results summary + page indicator; prev disabled, next enabled.
     await waitFor(() => expect(screen.getByText("成语1")).toBeInTheDocument());
@@ -213,7 +213,7 @@ describe("ChengyuPage (integration + MSW)", () => {
     const all = Array.from({ length: 25 }, (_, i) => makeIdiom(i + 1));
     server.use(paginatedListHandler(all));
 
-    renderWithProviders(<ChengyuPage />, { route: "/learn/chengyu" });
+    renderWithProviders(<ChengyuPage />, { route: "/library/idioms" });
     await waitFor(() => expect(screen.getByText("成语1")).toBeInTheDocument());
 
     // Advance to page 2.
@@ -231,7 +231,7 @@ describe("ChengyuPage (integration + MSW)", () => {
   it("renders the empty state when no idioms match", async () => {
     server.use(...chengyuHandlers.empty());
 
-    renderWithProviders(<ChengyuPage />, { route: "/learn/chengyu" });
+    renderWithProviders(<ChengyuPage />, { route: "/library/idioms" });
 
     await waitFor(() => expect(screen.getByText("No idioms found")).toBeInTheDocument());
 
@@ -244,7 +244,7 @@ describe("ChengyuPage (integration + MSW)", () => {
   it("renders the error state with a working retry", async () => {
     server.use(...chengyuHandlers.error());
 
-    renderWithProviders(<ChengyuPage />, { route: "/learn/chengyu" });
+    renderWithProviders(<ChengyuPage />, { route: "/library/idioms" });
 
     await waitFor(() =>
       expect(

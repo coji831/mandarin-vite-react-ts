@@ -1,7 +1,7 @@
 /**
  * @file components/GrammarHub.tsx
  * @description Grammar pattern detail hub — rendered inside the routed LexicalHub
- * session page (`/learn/hub/grammar/:id`), never inside a dialog.
+ * session page (its own `grammar` address), never inside a dialog.
  *
  * Shows structure, explanation, and examples (Chinese / pinyin / English).
  * - Example sentences play via `useAudioItemPlayback().play(chinese, { textIsChinese: true })`

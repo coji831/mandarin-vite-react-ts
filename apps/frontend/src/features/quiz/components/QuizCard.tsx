@@ -1,7 +1,7 @@
 /**
  * QuizCard
  *
- * Presentational quiz card for the Practices index page: the phase label, one
+ * Presentational quiz card for the quiz entry page: the phase label, one
  * labelled CTA PER assessment, and the phase timeline. All data arrives via
  * props - no hook calls.
  *

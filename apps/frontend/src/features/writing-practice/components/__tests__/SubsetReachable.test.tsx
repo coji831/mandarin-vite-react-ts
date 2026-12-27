@@ -33,7 +33,7 @@ const seedSubset = (): string[] => {
 
 function renderPage(search: string) {
   return render(
-    <MemoryRouter initialEntries={[`/learn/writing-practice${search}`]}>
+    <MemoryRouter initialEntries={[`/write${search}`]}>
       <WritingPracticePage />
     </MemoryRouter>,
   );

@@ -53,7 +53,7 @@ const preview: Preview = {
       let content = <Story />;
 
       // Split layoutPath into pathname and search so query params work
-      // e.g. "/learn/radicals?radical=rad_0001" → pathname="/learn/radicals", search="?radical=rad_0001"
+      // e.g. "/library/radicals?radical=rad_0001" → pathname="/library/radicals", search="?radical=rad_0001"
       const [layoutPathname, layoutSearch] = layoutPath.split("?");
       const layoutSearchParam = layoutSearch ? `?${layoutSearch}` : "";
 

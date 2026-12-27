@@ -1,11 +1,11 @@
 /**
  * @file router/__tests__/LearnRoutes.chengyu.test.tsx
  * @description Integration test (Testing Trophy, INTEGRATION tier) —
- * `/learn/chengyu` is OPEN to every visitor (Story 25-3 / A25; BM-1 §3, L6).
+ * `/library/idioms` is OPEN to every visitor (Story 25-3 / A25; BM-1 §3, L6).
  * Story 23.3: Chengyu UI — inverted by Story 25-3.
  *
  * - guest at currentPhase 3 → ChengyuPage renders (the old PhaseGate redirect
- *   to `/learn/foundations` is deleted)
+ *   to `/library/foundations` is deleted)
  * - currentPhase 4 → ChengyuPage renders (unchanged)
  *
  * The MSW gate handler is kept deliberately: it serves a guest-shaped gate
@@ -16,11 +16,11 @@
  */
 import { screen, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
-import { Route, Routes } from "react-router-dom";
+import { Routes } from "react-router-dom";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { server, chengyuHandlers } from "src/mocks/server";
 import { renderWithProviders } from "src/test-utils";
-import { LearnRoutes } from "../LearnRoutes";
+import { learnRoutes } from "../LearnRoutes";
 
 // FoundationsPage fetches pinyin data on mount — stub it so the assertion
 // targets the route's page, not unrelated network calls.
@@ -59,16 +59,11 @@ beforeAll(() => server.listen({ onUnhandledRequest: "error" }));
 afterEach(() => server.resetHandlers());
 afterAll(() => server.close());
 
-describe("LearnRoutes — /learn/chengyu is un-gated (A25)", () => {
-  // The real app mounts LearnRoutes under `/learn/*` (Router.tsx) — replicate
-  // that wiring so LearnRoutes' internal Routes match `/learn/chengyu`.
+describe("learnRoutes — /library/idioms is un-gated (A25)", () => {
+  // The real app nests learnRoutes (Router.tsx) — replicate
+  // that wiring so learnRoutes match `/library/idioms`.
   function renderAtChengyuRoute() {
-    renderWithProviders(
-      <Routes>
-        <Route path="/learn/*" element={<LearnRoutes />} />
-      </Routes>,
-      { route: "/learn/chengyu" },
-    );
+    renderWithProviders(<Routes>{learnRoutes}</Routes>, { route: "/library/idioms" });
   }
 
   it("renders the ChengyuPage below the former Phase-4 wall (no gate, no redirect)", async () => {

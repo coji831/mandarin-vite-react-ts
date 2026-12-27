@@ -51,7 +51,7 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 const VALID_PAYLOAD: ClientErrorPayload = {
   name: "TypeError",
   message: "Cannot read properties of undefined (reading 'x')",
-  route: "/learn/speaking",
+  route: "/speak",
   source: "unhandledrejection",
   requestId: "0b0e6f5c-7c3e-4f0e-9d5a-2f4f6a1b2c3d",
 };

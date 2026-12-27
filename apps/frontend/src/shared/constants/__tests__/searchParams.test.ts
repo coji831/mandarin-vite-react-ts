@@ -9,33 +9,33 @@ import { buildSearchParams, withSearchParams } from "../searchParams";
 
 describe("withSearchParams", () => {
   it("appends query params to a bare path", () => {
-    expect(withSearchParams("/practices/quiz", { type: "ime-simulator" })).toBe(
-      "/practices/quiz?type=ime-simulator",
+    expect(withSearchParams("/test/quiz", { type: "ime-simulator" })).toBe(
+      "/test/quiz?type=ime-simulator",
     );
   });
 
   it("omits null/undefined/empty values (canonical bare URL)", () => {
     expect(
-      withSearchParams("/learn/radicals", {
+      withSearchParams("/library/radicals", {
         view: "trees",
         mode: null,
         q: undefined,
         page: "",
       }),
-    ).toBe("/learn/radicals?view=trees");
+    ).toBe("/library/radicals?view=trees");
   });
 
   it("returns the bare path when params is empty", () => {
-    expect(withSearchParams("/learn/foundations", {})).toBe("/learn/foundations");
+    expect(withSearchParams("/library/foundations", {})).toBe("/library/foundations");
   });
 
   it("returns the bare path when every value is omitted", () => {
-    expect(withSearchParams("/learn/foundations", { tab: null })).toBe("/learn/foundations");
+    expect(withSearchParams("/library/foundations", { tab: null })).toBe("/library/foundations");
   });
 
   it("appends with & when the path already has a query string", () => {
-    expect(withSearchParams("/learn/foundations?tab=tones", { q: "ai" })).toBe(
-      "/learn/foundations?tab=tones&q=ai",
+    expect(withSearchParams("/library/foundations?tab=tones", { q: "ai" })).toBe(
+      "/library/foundations?tab=tones&q=ai",
     );
   });
 

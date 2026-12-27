@@ -34,7 +34,7 @@ import { ClassificationBadge } from "shared/components";
 import { useHanzi } from "shared/hooks";
 import { RADICAL_GLYPH_CATEGORY } from "../../engine/constants";
 import { useAuth } from "features/auth";
-import { practices_page, register_page, withSearchParams } from "shared/constants";
+import { register_page, session_page, test_quiz, withSearchParams } from "shared/constants";
 
 /** Format seconds to M:SS */
 function formatTime(seconds: number): string {
@@ -53,8 +53,6 @@ const REVIEW_TYPE_BY_STRATEGY: Record<string, string> = {
   "ime-simulator": "character-radical",
   "radical-gate": "radical",
 };
-
-const PRACTICES_REVIEW_PATH = "/practices/review";
 
 /**
  * The formats whose answer categories `CategoryBreakdown` models (`pinyin`,
@@ -111,12 +109,12 @@ export function QuizResults() {
   // ── Identities (§26.2.3) — the slot's contents, never sibling buttons ────
   const missedCount = Math.max(0, totalQuestions - correct);
   const reviewType = REVIEW_TYPE_BY_STRATEGY[strategyType] ?? "pinyin-syllable";
-  const reviewHref = withSearchParams(PRACTICES_REVIEW_PATH, {
+  const reviewHref = withSearchParams(session_page, {
     type: reviewType,
     filter: "recent",
   });
 
-  const goToPractices = () => navigate(practices_page);
+  const goToQuizzes = () => navigate(test_quiz);
 
   const primary = isGuest
     ? {
@@ -125,11 +123,11 @@ export function QuizResults() {
       }
     : missedCount > 0
       ? { label: "Review what you missed", onClick: () => navigate(reviewHref) }
-      : { label: "Back to Practices", onClick: goToPractices };
+      : { label: "Back to quizzes", onClick: goToQuizzes };
 
   // A guest keeps the way out as the single ghost; a registered perfect score has
   // nothing left to offer, and inventing a second action breaks the one-CTA law.
-  const secondaryLabel = isGuest || missedCount > 0 ? "Back to Practices" : null;
+  const secondaryLabel = isGuest || missedCount > 0 ? "Back to quizzes" : null;
 
   const note = isGuest
     ? GUEST_NOTE
@@ -237,7 +235,7 @@ export function QuizResults() {
         }
         secondary={
           secondaryLabel ? (
-            <Button variant="ghost" size="lg" onClick={goToPractices}>
+            <Button variant="ghost" size="lg" onClick={goToQuizzes}>
               {secondaryLabel}
             </Button>
           ) : undefined

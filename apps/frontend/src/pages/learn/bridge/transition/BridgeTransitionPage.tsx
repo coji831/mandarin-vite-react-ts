@@ -1,10 +1,10 @@
 /**
  * @file pages/learn/bridge/transition/BridgeTransitionPage.tsx
- * @description Thin route container for `/learn/bridge/transition` (Epic 41 / Story 41-8). The
+ * @description Thin route container for `/hsk/bridge` (Epic 41 / Story 41-8). The
  * wizard state lives in `features/bridge` (`useBridgeTransition`); the gap queue for step 2 lives in
  * `useBridgeQueue`. The track gate comes from `useAudioFirstTrack`: only a Fast Casual learner has a
  * switch to make. This page wires all three to the presentational `TransitionWizard`. Unguarded: a
- * guest sees nothing (the wizard and the queue render null).
+ * guest sees the title and a sign-in line (the queue renders null).
  */
 import { useAudioFirstTrack } from "features/audio-first";
 import { TransitionWizard, useBridgeQueue, useBridgeTransition } from "features/bridge";

@@ -1,6 +1,5 @@
 /* LearnLayout.css - Learn section layout
-   Story 22.4: the TopNav tab bar was removed (tabs live in the sidebar Learn
-   group); this layout is now a scroll container around the outlet. */
+   Story 22.4: the TopNav tab bar was removed; this layout is now a scroll container around the outlet. */
 
 .learn-layout {
   min-height: 0; /* flex ancestor — required for internal scroll to work (scroll chain rule) */

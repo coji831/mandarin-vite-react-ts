@@ -24,7 +24,7 @@ Open each surface and record its outcome: "verified current" is a result, silenc
 - **Names** (components, hooks, services, scripts) exist in `src/`.
 - **Counts** are measured now, never carried forward.
 - **The data source** is what the code reads, guest fallback included.
-- **Links** resolve, **dates** are current, and any tooling a doc names is the tooling installed.
+- **Links** resolve, **dates** are current, and any tooling a doc names is installed.
 
 ## Steps
 
@@ -40,7 +40,7 @@ Open each surface and record its outcome: "verified current" is a result, silenc
    and the surface table; tick the met AC boxes (`- [x]`; an unmet AC stays `[ ]` beside its deferral
    reason); extract the practice to `docs/knowledge-base/` while it is still true.
 5. **Carry-forward goes into the receiving epic's own file**, not only into the close-out.
-6. Every count a doc asserts is measured. Raw output goes to `logs/` via `npm run logs:capture`.
+6. Raw output goes to `logs/` via `npm run logs:capture`.
 
 ## Archive — a batch runbook, not a phase
 
@@ -53,8 +53,8 @@ Open each surface and record its outcome: "verified current" is a result, silenc
 
 ## Exit gate
 
-Tier 2 green (every row pass, or an owner-accepted exception named in the table; gates 11-12 included),
-no mandatory-field `TBD`, the verification table and surface table recorded, the README AC boxes
-matching the ACs.
+Tier 2 green (every row passes or is an owner-accepted exception named in the table; gates 11-12 too),
+no mandatory-field `TBD`, the verification table and surface table recorded, README AC boxes matching
+the story ACs.
 
-Hand off to `ship-pr`.
+Hand off to `ship-pr`. Epics 50 on: **stop**, no merge before the owner's audit.

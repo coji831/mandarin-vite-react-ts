@@ -1,7 +1,7 @@
 /**
  * @file features/speaking/types/index.ts
  * @description Public types for the speaking practice surface at
- * `/learn/speaking` (Epic 31 Story 31-7; README Design note §1).
+ * `/speak` (Epic 31 Story 31-7; README Design note §1).
  *
  * The scoring seam is the declared `POST /v1/speaking/attempts` route
  * (`ROUTE_PATTERNS.speakingAttempts`, Story 31-2); the response shape is the

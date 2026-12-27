@@ -56,6 +56,12 @@ list, which only exists so you know what you are missing.
 The AI-slop tells are reported, not gated, by `npm run design-audit` (`slop-*`, `accent-budget`,
 `rounded-card-tell`, `centered-column-tell`, `eyebrow-pill-tell`), so they are not restated here.
 
+## The wireframe
+
+A screen built from `docs/design/ui-redesign/wireframes.html` matches its frame, not only its labels. Differences
+follow the must, should, won't, spine-issue rule in `docs/planning/epics-50-58.md`, "Differences from the
+wireframe"; `npm run e2e --workspace=@mandarin/frontend` checks them.
+
 ## The gates
 
 The canonical table is in the `quality-gates` skill (Tier 2), and the design rows there are the ones that
