@@ -12,6 +12,7 @@ const startMock = vi.fn();
 const fetchAttempts = vi.fn();
 const fetchPrediction = vi.fn();
 let authed = true;
+let fastCasual = false;
 
 vi.mock("features/exam-prep/services", () => ({
   startMock: (...a: unknown[]) => startMock(...a),
@@ -23,7 +24,10 @@ vi.mock("features/exam-prep/services", () => ({
 vi.mock("features/auth", () => ({
   useAuth: () => ({ isAuthenticated: authed, isLoading: false }),
 }));
-vi.mock("features/audio-first", () => ({ useOnlineStatus: () => true }));
+vi.mock("features/audio-first", () => ({
+  useOnlineStatus: () => true,
+  useAudioFirstTrack: () => ({ isFastCasual: fastCasual }),
+}));
 vi.mock("shared/hooks", async (importOriginal) => ({
   ...(await importOriginal<typeof import("shared/hooks")>()),
   useAudioItemPlayback: () => ({ play: vi.fn() }),
@@ -51,6 +55,7 @@ beforeEach(() => {
   fetchAttempts.mockReset().mockResolvedValue(HISTORY);
   fetchPrediction.mockReset().mockResolvedValue(PREDICTION);
   authed = true;
+  fastCasual = false;
   useExamSessionStore.setState({ guestAttempts: [] });
   useExamSessionStore.getState().reset();
 });
@@ -62,6 +67,16 @@ describe("ExamPrepPage", () => {
     expect(screen.getByText("Listening")).toBeTruthy();
     expect(container.querySelectorAll(".sp-btn-primary")).toHaveLength(1);
     expect(startMock).not.toHaveBeenCalled();
+  });
+
+  it("links the study-path switch for a Fast Casual learner only", () => {
+    const name = "Switch your study path";
+    const { unmount } = renderAt("/hsk");
+    expect(screen.queryByRole("link", { name })).toBeNull();
+    unmount();
+    fastCasual = true;
+    renderAt("/hsk");
+    expect(screen.getByRole("link", { name })).toBeTruthy();
   });
 
   it("Start mock starts a mock and moves to the timed mock", async () => {

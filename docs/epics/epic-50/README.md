@@ -170,12 +170,17 @@ changed code. Area 9: the example names a route that exists (`/speak`). 0 findin
 
 ### For the auditor
 
+After the outside audit (2026-12-27), compared by laying the wireframe over the app: Menu sits on the title row, the
+bottom tabs are text only, the sheet shows Close, the not-found page is title and button, Sign out wording is
+correct, only Fast Casual learners see the study-path switch and a standard learner's gate page has a heading. Still
+open: `/library/sounds` and `/library/foundations/reference` cut off content at 320 px; the reference tabs show icon
+names.
+
 Differences from the plan or the wireframe, none signed off:
 
 - Sign out and Profile moved to Settings; the wireframe's note assumed Sign out was already there.
 - The not-found page keeps Menu and marks no tab current; the wireframe marks Today.
 - The menu has no Feedback entry (epic 57).
-- The sheet's Close control is an icon, not the word.
 - Some pages are three taps away through the menu; story 50-4's requirement says one or two.
 - The screen check runs with no backend and a stubbed signed-in session, so a "Your session ended" banner can show
   behind the signed-in menu. Tab screens are compared for the shell only.

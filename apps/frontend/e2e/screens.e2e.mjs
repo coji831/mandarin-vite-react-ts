@@ -56,7 +56,7 @@ const SCREENS = [
     address: "/no-such-page",
     state: { auth: "guest" },
     differs: {
-      menuButton: { built: true, why: "the top bar keeps Menu on the not-found page" },
+      menuButton: { built: true, why: "the not-found page keeps Menu" },
       currentTab: { built: null, why: "no tab is current on an unknown address (story 50-2)" },
     },
   },

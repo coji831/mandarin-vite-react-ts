@@ -35,6 +35,17 @@ vi.mock("features/auth/context/AuthContext", async (importOriginal) => ({
   }),
 }));
 
+// The study-path switch is linked for a signed-in Fast Casual learner only.
+vi.mock("features/audio-first", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("features/audio-first")>()),
+  useAudioFirstTrack: () => ({
+    isFastCasual: auth.signedIn,
+    isLoading: false,
+    status: auth.signedIn ? "fast_casual" : "unknown",
+    refetch: () => {},
+  }),
+}));
+
 vi.mock("shared/api/axiosClient", async (importOriginal) => {
   const down = () => Promise.reject(new Error("offline"));
   return {
@@ -57,7 +68,7 @@ vi.mock("features/exam-prep/services", async (importOriginal) => {
   };
 });
 
-import { admin_telemetry_kpis, auth_page, profile_page } from "shared/constants";
+import { admin_telemetry_kpis, auth_page, hsk_bridge, profile_page } from "shared/constants";
 import MainRoutes from "../Router";
 import { LegacyRedirect } from "../LegacyRedirect";
 
@@ -191,8 +202,8 @@ describe("every page stays reachable", () => {
     expect(unreached(await walk())).toEqual([]);
   }, 60000);
 
-  it("reaches every page but the profile as a guest", async () => {
+  it("reaches every page but the profile and the study-path switch as a guest", async () => {
     auth.signedIn = false;
-    expect(unreached(await walk())).toEqual([profile_page]);
+    expect(unreached(await walk())).toEqual([hsk_bridge, profile_page]);
   }, 60000);
 });

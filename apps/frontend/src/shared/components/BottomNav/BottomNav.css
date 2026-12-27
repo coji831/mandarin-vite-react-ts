@@ -17,15 +17,14 @@
 .bottom-nav__link {
   display: flex;
   flex: 1 1 0;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
   min-width: 0;
-  min-height: var(--sp-control-height);
+  min-height: 52px;
   padding: var(--space-xs) 0;
   border-top: 2px solid transparent;
   color: var(--ink-3);
-  font-size: var(--font-xs);
+  font-size: var(--font-sm);
   text-align: center;
   text-decoration: none;
   overflow-wrap: anywhere;

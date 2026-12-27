@@ -3,7 +3,7 @@
  *
  * Root layout for the entire application.
  *
- * Story 22.4: composes AppTopBar (the Menu) + the five tabs + <main>
+ * Story 22.4: composes the Menu + the five tabs + <main>
  * Outlet. Sidebar collapse state is persisted via localStorage.
  *
  * Epic 50 Story 50-2: the tabs are a left rail (SideNav) above 767px and a
@@ -141,11 +141,13 @@ function AppLayout({ initialCollapsed }: { initialCollapsed?: boolean } = {}) {
       )}
 
       <div className="app-main flex flex-col flex-1">
-        <AppTopBar
-          isAuthenticated={isAuthenticated}
-          variant={chrome.topbar === "recessed" ? "recessed" : "standard"}
-          closeTo={closeTo ?? undefined}
-        />
+        {!showTabs && (
+          <AppTopBar
+            isAuthenticated={isAuthenticated}
+            variant={chrome.topbar === "recessed" ? "recessed" : "standard"}
+            closeTo={closeTo}
+          />
+        )}
         {consentStatus === "undecided" && (
           <ErrorCaptureConsentBanner
             onAllow={handleAllowErrorReports}
@@ -165,7 +167,15 @@ function AppLayout({ initialCollapsed }: { initialCollapsed?: boolean } = {}) {
             Sign in again to keep saving your work.
           </Alert>
         )}
-        <main className="app-content flex flex-col flex-1">
+        <main className={`app-content flex flex-col flex-1${showTabs ? " app-content--menu" : ""}`}>
+          {/* Inside the scroll area, so Menu sits on the title row and scrolls with it. */}
+          {showTabs && (
+            <AppTopBar
+              isAuthenticated={isAuthenticated}
+              variant={chrome.topbar === "recessed" ? "recessed" : "standard"}
+              className="app-top-bar--inline"
+            />
+          )}
           <Outlet />
         </main>
         {/* In the flex flow after <main>, so it never covers content or focus. */}

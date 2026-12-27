@@ -17,11 +17,36 @@
   animation: sheet-enter-side var(--transition-normal);
 }
 
-/* The close control is spine's 28px icon button; give it a full touch target. */
+.sheet .sp-modal__header,
+.sheet .sp-modal__body {
+  padding-inline: var(--space-md);
+}
+
+.sheet .sp-modal__title {
+  font-size: var(--sp-font-xl);
+  font-weight: var(--sp-fw-700);
+}
+
+.sheet .sp-modal__divider {
+  display: none;
+}
+
+/* Spine's close control is an "✕" icon button with the name "Close"; show that
+   name, as the wireframe does, with a full touch target. */
 .sheet .sp-modal__header .sp-btn-icon {
   flex-shrink: 0;
-  width: var(--sp-control-height);
+  width: auto;
+  min-width: 72px;
   height: var(--sp-control-height);
+  padding-inline: var(--space-md);
+  border: 1px solid var(--sp-edge-control);
+  font-size: 0;
+}
+
+.sheet .sp-modal__header .sp-btn-icon::after {
+  content: "Close";
+  font-size: var(--sp-font-sm);
+  font-weight: var(--sp-fw-600);
 }
 
 /* The body scrolls, so the header and its Close control stay on screen. */

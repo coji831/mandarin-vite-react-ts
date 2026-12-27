@@ -9,7 +9,6 @@
 import { Link } from "react-router-dom";
 import type { Tab, TabId } from "shared/constants";
 import { useSamePathGuard } from "shared/hooks";
-import { Icon } from "../Icon/Icon";
 import "./BottomNav.css";
 
 export type BottomNavProps = {
@@ -31,7 +30,6 @@ export function BottomNav({ tabs, currentTab }: BottomNavProps) {
           aria-current={tab.id === currentTab ? "page" : undefined}
           onClick={guardSamePath(tab.path)}
         >
-          <Icon name={tab.icon} size={20} />
           <span>{tab.label}</span>
         </Link>
       ))}

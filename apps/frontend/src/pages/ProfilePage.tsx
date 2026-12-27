@@ -16,7 +16,7 @@ export function ProfilePage() {
         <Box variant="card" className="w-full flex-col gap-md" padding="lg">
           <h1 className="text-primary font-2xl fw-600 m-0">Profile</h1>
           <p className="text-tertiary font-md m-0">
-            Your profile page is coming soon. You can log out anytime from the account menu.
+            Your profile page is coming soon. Sign out is in Settings.
           </p>
         </Box>
       </PageStack>

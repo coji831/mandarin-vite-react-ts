@@ -7,6 +7,7 @@
 import { Button } from "@coji831/spine-react";
 import { useCallback } from "react";
 import { useNavigate } from "react-router-dom";
+import { useAudioFirstTrack } from "features/audio-first";
 import { ExamPartPicker, useExamPicker } from "features/exam-prep";
 import { PageHeader, PageLinks, PageShell, PageStack } from "shared/components";
 import { hsk_bridge, test_mock, test_quiz, write_page } from "shared/constants";
@@ -14,8 +15,10 @@ import { hsk_bridge, test_mock, test_quiz, write_page } from "shared/constants";
 const PRACTICE_LINKS = [
   { label: "Writing practice", to: write_page },
   { label: "Quiz", to: test_quiz },
-  { label: "Switch your study path", to: hsk_bridge },
 ];
+
+/** Only a Fast Casual learner has a path to switch. */
+const BRIDGE_LINK = { label: "Switch your study path", to: hsk_bridge };
 
 export function ExamPrepPage() {
   const navigate = useNavigate();
@@ -23,6 +26,8 @@ export function ExamPrepPage() {
   const picker = useExamPicker(onStarted);
   const busy = picker.status === "loading";
   const defaultPart = picker.lastPart ?? picker.parts[0];
+  const { isFastCasual } = useAudioFirstTrack();
+  const links = isFastCasual ? [...PRACTICE_LINKS, BRIDGE_LINK] : PRACTICE_LINKS;
 
   return (
     <PageShell archetype="list" aria-busy={busy}>
@@ -40,7 +45,7 @@ export function ExamPrepPage() {
             Start mock
           </Button>
         </PageHeader>
-        <PageLinks label="More HSK practice" links={PRACTICE_LINKS} />
+        <PageLinks label="More HSK practice" links={links} />
         <ExamPartPicker
           status={picker.status}
           parts={picker.parts}

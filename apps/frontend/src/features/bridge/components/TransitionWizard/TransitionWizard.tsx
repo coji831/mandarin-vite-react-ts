@@ -95,7 +95,7 @@ export function TransitionWizard({
     return (
       <PageShell archetype="wizard" aria-label={TRANSITION_SECTION_LABEL}>
         <PageStack size="default">
-          <Empty title={TRACK_GATE_TITLE} description={TRACK_GATE_DESCRIPTION} />
+          <PageHeader title={TRACK_GATE_TITLE} description={TRACK_GATE_DESCRIPTION} />
         </PageStack>
       </PageShell>
     );

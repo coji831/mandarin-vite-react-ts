@@ -1,7 +1,7 @@
 ---
 purpose: "Every utility, pattern and animation class the three stylesheets declare, with its first declarations"
 status: active
-last-verified: 2026-12-23
+last-verified: 2026-12-27
 audience: agent
 type: guide
 ---

@@ -162,10 +162,11 @@ describe("AppLayout composition (Story 22.4)", () => {
     mockGuest();
     const { container } = renderAppLayout("/");
 
-    // <main> holds the routed page and nothing else — no injected region.
+    // <main> holds the Menu and the routed page and nothing else — no injected region.
     const main = screen.getByText("page content").closest("main");
     expect(main).not.toBeNull();
-    expect(main!.children).toHaveLength(1);
+    // The Menu row sits in the scroll area (wireframe title row), then the page.
+    expect(Array.from(main!.children).map((el) => el.tagName)).toEqual(["HEADER", "DIV"]);
     expect(main!.querySelector("[class*='guest'], [data-testid*='guest']")).toBeNull();
 
     // The shell is chrome + <Outlet />: the rail and the main column, nothing else.
@@ -221,7 +222,7 @@ describe("AppLayout mode-aware chrome (dual-mode chrome law)", () => {
 describe("AppLayout error-capture consent banner host (Story 33-7)", () => {
   const bannerTitle = () => screen.queryByText("Help improve PinyinPal");
 
-  it("renders the banner between AppTopBar and <main> only while undecided", () => {
+  it("renders the banner above <main> only while undecided", () => {
     localStorage.removeItem(ERROR_CAPTURE_CONSENT_STORAGE_KEY);
     const { container } = renderAppLayout("/");
 
@@ -230,12 +231,11 @@ describe("AppLayout error-capture consent banner host (Story 33-7)", () => {
     expect(screen.getByRole("button", { name: "Allow error reports" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "No thanks" })).toBeInTheDocument();
 
-    // DOM order inside .app-main: AppTopBar (header) → banner root → main.
+    // DOM order inside .app-main: banner root → main.
     const appMain = container.querySelector(".app-main")!;
     const children = Array.from(appMain.children);
-    expect(children[0].tagName).toBe("HEADER");
-    expect(children[1]).toContainElement(status);
-    expect(children[2].tagName).toBe("MAIN");
+    expect(children[0]).toContainElement(status);
+    expect(children[1].tagName).toBe("MAIN");
     expect(status.closest("main")).toBeNull();
   });
 
