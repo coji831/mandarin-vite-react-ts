@@ -7,7 +7,7 @@ type: story
 
 # Story 51-4: Today everyday and HSK views
 
-**Status:** planned
+**Status:** completed
 
 ## Requirement
 
@@ -45,11 +45,28 @@ card, the full-width primary Start, then the secondary block. Tabs at the bottom
 
 ## Verification
 
-| Command             | Result                         |
-| ------------------- | ------------------------------ |
-| `npm run test:full` | Pending: filled at story close |
+| Command                                                                                             | Result                                                                                                                                                                                                                                                        |
+| --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run test:full` (run with `NODE_OPTIONS=--no-experimental-webstorage`)                          | Pass: 367 files / 3727 tests, 315 files / 2519 tests, 1 file / 16 tests. The reachability gate (`pageReachability.test.tsx`) was red until the setup links were kept on `/`; green after.                                                                     |
+| `npm run build`                                                                                     | Pass (frontend type-check and build; backend and shared packages build).                                                                                                                                                                                      |
+| `npm run lint`                                                                                      | Pass, 0 errors (34 warnings, all in files outside this story).                                                                                                                                                                                                |
+| `npm run lint:css --workspace=@mandarin/frontend`                                                   | Pass, 0 errors (6 warnings: `!important` in existing stylesheets outside this story).                                                                                                                                                                         |
+| `npm run design-audit:foundation`                                                                   | Pass: 0 page-anatomy findings; no finding names a file this story touched.                                                                                                                                                                                    |
+| `npm run check:registry-stories`, `npm run check:module-boundaries`, `npm run check:page-inventory` | Pass.                                                                                                                                                                                                                                                         |
+| `npm run format:check`                                                                              | Touched files clean. Four backend files (`*-openapi.test.ts`, `openapi.yaml`) from 51-1 and 51-2 are not formatted; not touched here.                                                                                                                         |
+| Dashboard and Today tests (`src/pages/__tests__/Dashboard.test.tsx`, `src/features/today`)          | Pass: loading skeleton, signed-in Today (focus `aria-pressed`, Start), guest keeps the guest dashboard; focus toggle, HSK shortcuts, Start to `/session`, step-list failure draws no card; `today-back` notice, plan, Start small and See everything waiting. |
 
 ## Status
 
-- Commits: —
-- Not done / limitations: a guest keeps the current dashboard on `/` until 52.
+- Commits: recorded by `npm run epic:close`.
+- Built: `features/today` (`TodayView` for everyday and HSK; `TodayBackView`; `useTodayView`; `dailyStepListService`; `stepLine`); `/` renders `TodayView` for a signed-in learner; `Button` forwards `aria-pressed`; the dashboard feature design doc records the split.
+- Not done / limitations:
+  - A guest keeps the current dashboard on `/` until 52.
+  - `today-back` is built and tested but not reached from `/`: no endpoint or type gives the frontend the learner's last activity date, so the 3-day gap (question 5) has no source. Wiring it needs that source (a later decision).
+  - The step list has two kinds (`review_due`, `new_words`). The wireframe copy "Read 1 short story · Use 1 word" (everyday) and "Write 5 characters · Read 1 passage" (HSK) has no kind in the list, so those lines are not drawn. Adding kinds is a 51-2 change.
+  - Loading, error and empty screens are story 51-5: the plan card is not drawn while the list loads or after it fails, and an empty list shows "Nothing due today" with no run counts (the `today-done` card, 51-5).
+  - "Study setup" links (`/start`, `/start/tone`) stay below Today on `/`, because `pageReachability` needs them. They are not in the wireframe frame; this is a difference to record at epic close.
+  - The focus save-failure (`saveFailed`) is returned by `useFocus` but not drawn; 51-5 owns the error treatment.
+  - `DashboardSections`, `DashboardWelcome` and `DailyPlanStrip` are no longer mounted on `/` for a signed-in learner; their components remain (and their own tests) until a cleanup.
+  - Button: the repo wrapper now forwards `aria-pressed`, which the focus toggle needs.
+  - The Menu is the global `AppTopBar`; the title row does not add a second Menu.

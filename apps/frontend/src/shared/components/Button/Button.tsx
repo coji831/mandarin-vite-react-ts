@@ -56,6 +56,7 @@ export type ButtonProps = {
   "aria-label"?: string;
   "aria-selected"?: boolean;
   "aria-expanded"?: boolean;
+  "aria-pressed"?: boolean;
   "aria-disabled"?: boolean;
   role?: string;
   id?: string;
@@ -97,6 +98,7 @@ export function Button({
   "aria-label": ariaLabel,
   "aria-selected": ariaSelected,
   "aria-expanded": ariaExpanded,
+  "aria-pressed": ariaPressed,
   "aria-disabled": ariaDisabled,
   role,
   id,
@@ -124,6 +126,7 @@ export function Button({
       aria-label={ariaLabel}
       aria-selected={ariaSelected}
       aria-expanded={ariaExpanded}
+      aria-pressed={ariaPressed}
       aria-disabled={ariaDisabled}
       role={role}
       id={id}
