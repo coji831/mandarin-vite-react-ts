@@ -11,3 +11,5 @@ export type { UseWordSheetResult } from "./hooks";
 export { useSessionRun } from "./hooks/useSessionRun";
 export type { UseSessionRunResult, RunLoadStatus, RatingStatus } from "./hooks/useSessionRun";
 export type { RunStep } from "./utils/runStep";
+export { fetchSavedRun } from "./services/sessionRunService";
+export { runStepsLeft } from "./utils/runResume";

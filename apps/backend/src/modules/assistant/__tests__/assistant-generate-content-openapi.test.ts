@@ -132,8 +132,8 @@ describe("OpenAPI assistant generate/content schemas", () => {
 describe("OpenAPI header counts after the assistant route", () => {
   it("counts the new path and lists the assistant module", () => {
     const description = spec.info?.description ?? "";
-    expect(description).toContain("87 route paths");
-    expect(description).toContain("26 backend modules");
+    expect(description).toContain("88 route paths");
+    expect(description).toContain("27 backend modules");
     expect(description).toContain("assistant");
   });
 });

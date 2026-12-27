@@ -3,7 +3,7 @@
  * @description Unit test for the Today screen precedence (Epic 51 / Story 51-5).
  */
 import { describe, it, expect } from "vitest";
-import type { DailyStepList } from "@mandarin/shared-types";
+import type { DailyStepList, SessionRunSnapshot } from "@mandarin/shared-types";
 import { resolveTodayScreen } from "../todayScreen";
 
 const DUE: DailyStepList = {
@@ -50,5 +50,62 @@ describe("resolveTodayScreen", () => {
     expect(resolveTodayScreen({ online: false, stepListStatus: "ready", stepList: DUE })).toBe(
       "offline",
     );
+  });
+});
+
+// Story 51-9: a saved run shows the resume screen after the step list's loading and error states.
+const SAVED: SessionRunSnapshot = {
+  itemIndex: 1,
+  step: "read",
+  updatedAt: "2026-12-27T10:00:00.000Z",
+};
+
+describe("resolveTodayScreen with a saved run (story 51-9)", () => {
+  it("shows the resume screen when a run is saved, even with nothing due", () => {
+    expect(
+      resolveTodayScreen({
+        online: true,
+        stepListStatus: "ready",
+        stepList: NOTHING_DUE,
+        savedRun: SAVED,
+      }),
+    ).toBe("resume");
+  });
+
+  it("shows the plan when no run is saved", () => {
+    expect(
+      resolveTodayScreen({ online: true, stepListStatus: "ready", stepList: DUE, savedRun: null }),
+    ).toBe("ready");
+  });
+
+  it("holds the loading screen while the saved run is still loading", () => {
+    expect(
+      resolveTodayScreen({
+        online: true,
+        stepListStatus: "ready",
+        stepList: DUE,
+        savedRun: null,
+        savedRunStatus: "loading",
+      }),
+    ).toBe("loading");
+  });
+
+  it("offline wins over a saved run, and a failed step list wins over it too", () => {
+    expect(
+      resolveTodayScreen({
+        online: false,
+        stepListStatus: "ready",
+        stepList: DUE,
+        savedRun: SAVED,
+      }),
+    ).toBe("offline");
+    expect(
+      resolveTodayScreen({
+        online: true,
+        stepListStatus: "failed",
+        stepList: null,
+        savedRun: SAVED,
+      }),
+    ).toBe("error");
   });
 });

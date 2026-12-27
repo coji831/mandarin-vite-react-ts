@@ -3,9 +3,10 @@
  * @description The daily run on bare `/session` (Epic 51 / Stories 51-6 to 51-8): front, answer or miss, read, the write
  *   step when due, write result and sentence, in order, for each due item; then the new word (newWord, newAnswer and the
  *   same read, write and sentence) when there is one; then the summary. The hook loads the items and moves the steps;
- *   this component picks the frame and the body for the step.
+ *   this component picks the frame and the body for the step. Story 51-9: a rating kept on this device shows the
+ *   save-failure frame on the post-rating steps (`session-savefail`); a held rating shows the sign-in ended screen.
  */
-import { Skeleton } from "@coji831/spine-react";
+import { Alert, Skeleton } from "@coji831/spine-react";
 import { Button, PageShell, PageStack } from "shared/components";
 import { RUN_COPY } from "../constants/runCopy";
 import { useSessionRun } from "../hooks/useSessionRun";
@@ -14,6 +15,7 @@ import { AnswerBody, FrontBody, MissBody, ReadBody } from "./RunSteps";
 import { NewAnswerBody, NewWordBody } from "./NewWordSteps";
 import { SentenceStep } from "./SentenceStep";
 import { SessionSummary } from "./SessionSummary";
+import { SignInEndedView } from "./PersistenceStates";
 import { WriteBody, WriteResultBody } from "./WriteSteps";
 
 export function SessionRunView() {
@@ -36,6 +38,18 @@ export function SessionRunView() {
   }
 
   const { item, step } = run;
+  if (run.sessionExpired) {
+    return <SignInEndedView />;
+  }
+  // A rating kept on this device after the post-rating steps shows the save-failure frame until "Try again".
+  const postRating = step === "readRated" || step === "miss";
+  if (postRating && run.ratingStatus === "kept") {
+    return (
+      <RunFrame step={step} main={{ label: RUN_COPY.tryAgain, onClick: run.retryRating }}>
+        <Alert tone="neutral" title={RUN_COPY.saveFailed} />
+      </RunFrame>
+    );
+  }
   if (step === "summary") {
     return (
       <SessionSummary

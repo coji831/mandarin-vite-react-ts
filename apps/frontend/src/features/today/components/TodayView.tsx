@@ -4,7 +4,8 @@
  *   screen: loading, error and done are the state views in `TodayStateViews`; offline and ready draw the everyday or
  *   HSK frame: the title row (the global Menu sits in `AppTopBar`), the offline notice when offline, the focus toggle,
  *   the plan card when steps are due, the full-width primary Start (to `session_page`), then the secondary block:
- *   "Practise speaking" for everyday, "HSK shortcuts" for HSK.
+ *   "Practise speaking" for everyday, "HSK shortcuts" for HSK. A saved daily run shows the resume screen instead
+ *   (`TodayResumeView`, story 51-9).
  *
  * The HSK shortcuts link to the existing pages until epic 55 rebuilds them (question 10).
  */
@@ -18,13 +19,30 @@ import { useTodayView } from "../hooks/useTodayView";
 import { resolveTodayScreen } from "../utils/todayScreen";
 import { stepLine } from "../utils/stepLine";
 import { TodayDoneView, TodayErrorView, TodayLoadingView } from "./TodayStateViews";
+import { TodayResumeView } from "./TodayResumeView";
 
 export function TodayView() {
-  const { focus, setFocus, stepList, stepListStatus, online, reloadStepList } = useTodayView();
-  const screen = resolveTodayScreen({ online, stepListStatus, stepList });
+  const {
+    focus,
+    setFocus,
+    stepList,
+    stepListStatus,
+    online,
+    reloadStepList,
+    savedRun,
+    savedRunStatus,
+  } = useTodayView();
+  const screen = resolveTodayScreen({
+    online,
+    stepListStatus,
+    stepList,
+    savedRun,
+    savedRunStatus,
+  });
 
   if (screen === "loading") return <TodayLoadingView />;
   if (screen === "error") return <TodayErrorView onRetry={reloadStepList} />;
+  if (screen === "resume" && savedRun) return <TodayResumeView savedRun={savedRun} />;
   if (screen === "done") return <TodayDoneView />;
   return (
     <TodayPlanView

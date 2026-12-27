@@ -108,6 +108,7 @@ export declare const ROUTE_PATTERNS: {
   readonly assistantTurnEvents: (turnId: string) => string;
   readonly preferencesScript: string;
   readonly preferencesFocus: string;
+  readonly sessionRun: string;
 };
 
 // HSK Levels

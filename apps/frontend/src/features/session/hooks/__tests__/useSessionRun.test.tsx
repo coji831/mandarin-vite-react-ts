@@ -3,7 +3,8 @@
  * @description Tests for the daily run's state: the load (ready, failed, reload), the step transitions, the loop over
  *   the due items (one per front step, the summary when the queue is empty) and the rating status (sending, saved,
  *   kept). The run service and the auth hook are mocked.
- * Epic 51 / Story 51-6.
+ * Epic 51 / Story 51-6, extended in 51-9: the saved position (restore, save, clear), the sign-in ended state and the
+ * save-failure retry.
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { act, renderHook, waitFor } from "@testing-library/react";
@@ -15,6 +16,10 @@ const mocks = vi.hoisted(() => ({
   fetchNewRunWord: vi.fn(),
   recordRunRating: vi.fn(),
   recordRunWrite: vi.fn(),
+  resendKeptRatings: vi.fn(),
+  fetchSavedRun: vi.fn(),
+  saveRunPosition: vi.fn(),
+  clearSavedRun: vi.fn(),
   auth: { isAuthenticated: true, user: { id: "user-1" } },
 }));
 
@@ -24,6 +29,12 @@ vi.mock("../../services/runService", () => ({
   fetchNewRunWord: mocks.fetchNewRunWord,
   recordRunRating: mocks.recordRunRating,
   recordRunWrite: mocks.recordRunWrite,
+  resendKeptRatings: mocks.resendKeptRatings,
+}));
+vi.mock("../../services/sessionRunService", () => ({
+  fetchSavedRun: mocks.fetchSavedRun,
+  saveRunPosition: mocks.saveRunPosition,
+  clearSavedRun: mocks.clearSavedRun,
 }));
 vi.mock("../../../auth", () => ({
   useAuth: () => mocks.auth,
@@ -56,7 +67,11 @@ describe("useSessionRun", () => {
     mocks.fetchRunItems.mockResolvedValue([item]);
     mocks.fetchRunPassage.mockResolvedValue(null);
     mocks.fetchNewRunWord.mockResolvedValue(null);
-    mocks.recordRunRating.mockResolvedValue(true);
+    mocks.recordRunRating.mockResolvedValue("saved");
+    mocks.fetchSavedRun.mockResolvedValue(null);
+    mocks.saveRunPosition.mockResolvedValue(null);
+    mocks.clearSavedRun.mockResolvedValue(undefined);
+    mocks.resendKeptRatings.mockResolvedValue("saved");
   });
 
   it("loads the due items and starts on the front step of the first", async () => {
@@ -135,7 +150,7 @@ describe("useSessionRun", () => {
   });
 
   it("moves to read-rated on Good and reports kept when the outbox keeps it", async () => {
-    mocks.recordRunRating.mockResolvedValueOnce(false);
+    mocks.recordRunRating.mockResolvedValueOnce("kept");
     const { result } = renderHook(() => useSessionRun());
     await waitFor(() => expect(result.current.loadStatus).toBe("ready"));
     act(() => result.current.showAnswer());
@@ -200,6 +215,10 @@ describe("useSessionRun write step (epic 51 / story 51-7)", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    mocks.fetchSavedRun.mockResolvedValue(null);
+    mocks.saveRunPosition.mockResolvedValue(null);
+    mocks.clearSavedRun.mockResolvedValue(undefined);
+    mocks.resendKeptRatings.mockResolvedValue("saved");
     mocks.auth.isAuthenticated = true;
     mocks.fetchRunItems.mockResolvedValue([subsetItem]);
     mocks.fetchRunPassage.mockResolvedValue(null);
@@ -300,10 +319,14 @@ const newWord: ReviewItem = {
 describe("useSessionRun new word and summary (epic 51 / story 51-8)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mocks.fetchSavedRun.mockResolvedValue(null);
+    mocks.saveRunPosition.mockResolvedValue(null);
+    mocks.clearSavedRun.mockResolvedValue(undefined);
+    mocks.resendKeptRatings.mockResolvedValue("saved");
     mocks.fetchRunItems.mockResolvedValue([item]);
     mocks.fetchRunPassage.mockResolvedValue({ title: "Tea", knownWordRatio: 0.96, sentence: null });
     mocks.fetchNewRunWord.mockResolvedValue(newWord);
-    mocks.recordRunRating.mockResolvedValue(true);
+    mocks.recordRunRating.mockResolvedValue("saved");
   });
 
   it("adds the new word after the due items, and starts on newWord for it", async () => {
@@ -397,5 +420,126 @@ describe("useSessionRun new word and summary (epic 51 / story 51-8)", () => {
       mocks.auth.isAuthenticated = true;
       mocks.auth.user = { id: "user-1" } as typeof mocks.auth.user;
     }
+  });
+
+  describe("saved position (story 51-9)", () => {
+    it("restores the saved item and step for a signed-in learner", async () => {
+      mocks.fetchRunItems.mockResolvedValueOnce([item, second]);
+      mocks.fetchSavedRun.mockResolvedValueOnce({
+        itemIndex: 1,
+        step: "read",
+        updatedAt: "2026-12-27T10:00:00.000Z",
+      });
+      const { result } = renderHook(() => useSessionRun());
+      await waitFor(() => expect(result.current.loadStatus).toBe("ready"));
+      expect(result.current.item).toEqual(second);
+      expect(result.current.step).toBe("read");
+      expect(mocks.fetchSavedRun).toHaveBeenCalled();
+    });
+
+    it("starts the run at the first item when the saved item is past the queue", async () => {
+      mocks.fetchSavedRun.mockResolvedValueOnce({
+        itemIndex: 5,
+        step: "sentence",
+        updatedAt: "2026-12-27T10:00:00.000Z",
+      });
+      const { result } = renderHook(() => useSessionRun());
+      await waitFor(() => expect(result.current.loadStatus).toBe("ready"));
+      expect(result.current.item).toEqual(item);
+      expect(result.current.step).toBe("front");
+    });
+
+    it("restores a new-word step only onto the new word; a due item falls back to front", async () => {
+      const newWord: ReviewItem = { ...item, id: "w3", itemId: "word-xin", front: "xīn" };
+      mocks.fetchNewRunWord.mockResolvedValueOnce(newWord);
+      mocks.fetchSavedRun.mockResolvedValueOnce({
+        itemIndex: 0,
+        step: "newAnswer",
+        updatedAt: "2026-12-27T10:00:00.000Z",
+      });
+      const { result } = renderHook(() => useSessionRun());
+      await waitFor(() => expect(result.current.loadStatus).toBe("ready"));
+      expect(result.current.item).toEqual(item);
+      expect(result.current.step).toBe("front");
+    });
+
+    it("saves each change of position, but not the first frame of a fresh run", async () => {
+      const { result } = renderHook(() => useSessionRun());
+      await waitFor(() => expect(result.current.loadStatus).toBe("ready"));
+      expect(mocks.saveRunPosition).not.toHaveBeenCalled();
+
+      act(() => result.current.showAnswer());
+
+      await waitFor(() =>
+        expect(mocks.saveRunPosition).toHaveBeenCalledWith({ itemIndex: 0, step: "answer" }),
+      );
+    });
+
+    it("clears the saved run when the run reaches the summary", async () => {
+      mocks.fetchNewRunWord.mockResolvedValueOnce(null);
+      const { result } = renderHook(() => useSessionRun());
+      await waitFor(() => expect(result.current.loadStatus).toBe("ready"));
+      act(() => result.current.skipToRead());
+      act(() => result.current.readDone());
+      act(() => result.current.finish());
+
+      expect(result.current.step).toBe("summary");
+      await waitFor(() => expect(mocks.clearSavedRun).toHaveBeenCalledTimes(1));
+      expect(mocks.saveRunPosition).not.toHaveBeenCalledWith(
+        expect.objectContaining({ step: "summary" }),
+      );
+    });
+
+    it("a guest run reads and saves nothing on the server", async () => {
+      mocks.auth.isAuthenticated = false;
+      mocks.auth.user = null as unknown as typeof mocks.auth.user;
+      try {
+        const { result } = renderHook(() => useSessionRun());
+        await waitFor(() => expect(result.current.loadStatus).toBe("ready"));
+        act(() => result.current.showAnswer());
+        expect(mocks.fetchSavedRun).not.toHaveBeenCalled();
+        expect(mocks.saveRunPosition).not.toHaveBeenCalled();
+      } finally {
+        mocks.auth.isAuthenticated = true;
+        mocks.auth.user = { id: "user-1" } as typeof mocks.auth.user;
+      }
+    });
+
+    it("a saved run that cannot be read starts the run as a fresh one", async () => {
+      mocks.fetchSavedRun.mockRejectedValueOnce(new Error("down"));
+      const { result } = renderHook(() => useSessionRun());
+      await waitFor(() => expect(result.current.loadStatus).toBe("ready"));
+      expect(result.current.step).toBe("front");
+    });
+  });
+
+  describe("sign-in ended and save failure (story 51-9)", () => {
+    it("marks the session expired when the rating is held for a sign-in", async () => {
+      mocks.recordRunRating.mockResolvedValueOnce("expired");
+      const { result } = renderHook(() => useSessionRun());
+      await waitFor(() => expect(result.current.loadStatus).toBe("ready"));
+      act(() => result.current.showAnswer());
+
+      act(() => result.current.rate("good"));
+
+      await waitFor(() => expect(result.current.sessionExpired).toBe(true));
+      expect(result.current.ratingStatus).toBe("kept");
+    });
+
+    it("Try again resends the kept ratings and goes to read", async () => {
+      mocks.recordRunRating.mockResolvedValueOnce("kept");
+      mocks.resendKeptRatings.mockResolvedValueOnce("saved");
+      const { result } = renderHook(() => useSessionRun());
+      await waitFor(() => expect(result.current.loadStatus).toBe("ready"));
+      act(() => result.current.showAnswer());
+      act(() => result.current.rate("good"));
+      await waitFor(() => expect(result.current.ratingStatus).toBe("kept"));
+
+      act(() => result.current.retryRating());
+
+      expect(result.current.step).toBe("read");
+      expect(mocks.resendKeptRatings).toHaveBeenCalledWith("user-1");
+      await waitFor(() => expect(result.current.ratingStatus).toBe("saved"));
+    });
   });
 });

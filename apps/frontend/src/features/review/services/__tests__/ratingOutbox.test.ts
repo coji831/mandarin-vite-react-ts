@@ -22,6 +22,7 @@ import {
   addPendingRating,
   readPendingRatings,
   sendPendingRatings,
+  sendPendingRatingsReport,
   type PendingRating,
 } from "../ratingOutbox";
 
@@ -94,5 +95,36 @@ describe("ratingOutbox", () => {
 
     expect(await sendPendingRatings(USER)).toBe(0);
     expect(readPendingRatings(USER)).toEqual([]);
+  });
+
+  // Story 51-9: the report tells a run whether the send stopped on an expired sign-in.
+  describe("sendPendingRatingsReport", () => {
+    it("reports authFailed and keeps the entry when the sign-in has ended (401)", async () => {
+      addPendingRating(USER, review);
+      mocks.recordRating.mockRejectedValueOnce(httpError(401));
+
+      expect(await sendPendingRatingsReport(USER)).toEqual({ left: 1, authFailed: true });
+      expect(readPendingRatings(USER)).toEqual([review]);
+    });
+
+    it("reports not authFailed for a transient failure, which keeps the entry", async () => {
+      addPendingRating(USER, review);
+      mocks.recordRating.mockRejectedValueOnce(httpError(500));
+
+      expect(await sendPendingRatingsReport(USER)).toEqual({ left: 1, authFailed: false });
+    });
+
+    it("reports a clean send with nothing left", async () => {
+      addPendingRating(USER, review);
+
+      expect(await sendPendingRatingsReport(USER)).toEqual({ left: 0, authFailed: false });
+    });
+
+    it("drops a permanent rejection without marking the sign-in ended", async () => {
+      addPendingRating(USER, review);
+      mocks.recordRating.mockRejectedValueOnce(httpError(400));
+
+      expect(await sendPendingRatingsReport(USER)).toEqual({ left: 0, authFailed: false });
+    });
   });
 });

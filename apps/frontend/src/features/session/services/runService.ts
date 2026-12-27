@@ -10,7 +10,11 @@ import type { SentenceData } from "../../readers/components/SentenceDisplay";
 import { fetchPassageDetail, fetchPassages } from "../../readers/services/passageService";
 import { reviewService } from "../../review/services/reviewService";
 import { fetchGuestReviewItems, recordGuestRating } from "../../review/services/guestReviewSource";
-import { addPendingRating, sendPendingRatings } from "../../review/services/ratingOutbox";
+import {
+  addPendingRating,
+  sendPendingRatings,
+  sendPendingRatingsReport,
+} from "../../review/services/ratingOutbox";
 import type { PendingRating } from "../../review/services/ratingOutbox";
 import type { Rating, ReviewItem } from "../../review/types";
 
@@ -79,17 +83,29 @@ export async function fetchRunPassage(): Promise<RunPassage | null> {
 }
 
 /**
- * Keeps one rating on this device, then sends the queue. Resolves true when nothing is left unsent. A signed-out run
- * keeps the rating in memory only (guest), so it resolves true.
+ * How a run rating settled: `saved` (sent, or a guest's in-memory rating), `kept` (on this device, not sent yet) or
+ * `expired` (not sent, and the sign-in has ended, so the answers wait for a sign-in).
+ */
+export type RatingOutcome = "saved" | "kept" | "expired";
+
+async function settleOutbox(userId: string): Promise<RatingOutcome> {
+  const report = await sendPendingRatingsReport(userId);
+  if (report.left === 0) return "saved";
+  return report.authFailed ? "expired" : "kept";
+}
+
+/**
+ * Keeps one rating on this device, then sends the queue. A signed-out run keeps the rating in memory only (guest), so it
+ * is `saved`. Otherwise the outcome says whether it was sent, kept for a later try, or held for a sign-in (51-9).
  */
 export async function recordRunRating(
   userId: string | null,
   item: ReviewItem,
   rating: Rating,
-): Promise<boolean> {
+): Promise<RatingOutcome> {
   if (userId === null) {
     recordGuestRating(item.itemId, rating);
-    return true;
+    return "saved";
   }
   const entry: PendingRating = {
     itemType: item.itemType,
@@ -97,8 +113,13 @@ export async function recordRunRating(
     rating,
     skillDimension: item.skillDimension,
   };
-  if (!addPendingRating(userId, entry)) return false;
-  return (await sendPendingRatings(userId)) === 0;
+  if (!addPendingRating(userId, entry)) return "kept";
+  return settleOutbox(userId);
+}
+
+/** The save-failure screen's "Try again": sends the kept ratings again (51-9). */
+export function resendKeptRatings(userId: string): Promise<RatingOutcome> {
+  return settleOutbox(userId);
 }
 
 /**

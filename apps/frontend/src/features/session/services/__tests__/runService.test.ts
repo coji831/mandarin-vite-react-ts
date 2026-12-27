@@ -1,7 +1,8 @@
 /**
  * @file features/session/services/__tests__/runService.test.ts
- * @description Tests for the daily run's rating path (Epic 51 / Story 51-6): a signed-in rating is kept through the
- *   outbox and resolves saved only when the queue is empty; a guest rating stays in memory.
+ * @description Tests for the daily run's rating path (Epic 51 / Story 51-6, extended in 51-9): a signed-in rating is kept
+ *   through the outbox and resolves saved only when the queue is empty; a guest rating stays in memory. A send stopped by
+ *   an expired sign-in resolves expired, and the save-failure "Try again" resends the kept ratings.
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import type { ReviewItem } from "../../../review/types";
@@ -9,6 +10,7 @@ import type { ReviewItem } from "../../../review/types";
 const mocks = vi.hoisted(() => ({
   addPendingRating: vi.fn(),
   sendPendingRatings: vi.fn(),
+  sendPendingRatingsReport: vi.fn(),
   recordGuestRating: vi.fn(),
   fetchGuestReviewItems: vi.fn(),
   fetchItems: vi.fn(),
@@ -19,6 +21,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock("../../../review/services/ratingOutbox", () => ({
   addPendingRating: mocks.addPendingRating,
   sendPendingRatings: mocks.sendPendingRatings,
+  sendPendingRatingsReport: mocks.sendPendingRatingsReport,
 }));
 vi.mock("../../../review/services/guestReviewSource", () => ({
   recordGuestRating: mocks.recordGuestRating,
@@ -39,6 +42,7 @@ import {
   RUN_ITEM_COUNT,
   recordRunRating,
   recordRunWrite,
+  resendKeptRatings,
 } from "../runService";
 
 const item: ReviewItem = {
@@ -57,9 +61,9 @@ describe("recordRunRating", () => {
 
   it("keeps a signed-in rating with its skill dimension and resolves saved when the queue is empty", async () => {
     mocks.addPendingRating.mockReturnValue(true);
-    mocks.sendPendingRatings.mockResolvedValue(0);
+    mocks.sendPendingRatingsReport.mockResolvedValue({ left: 0, authFailed: false });
 
-    await expect(recordRunRating("user-1", item, "good")).resolves.toBe(true);
+    await expect(recordRunRating("user-1", item, "good")).resolves.toBe("saved");
 
     expect(mocks.addPendingRating).toHaveBeenCalledWith("user-1", {
       itemType: "word",
@@ -71,23 +75,49 @@ describe("recordRunRating", () => {
 
   it("resolves kept when an earlier rating is still unsent", async () => {
     mocks.addPendingRating.mockReturnValue(true);
-    mocks.sendPendingRatings.mockResolvedValue(1);
+    mocks.sendPendingRatingsReport.mockResolvedValue({ left: 1, authFailed: false });
 
-    await expect(recordRunRating("user-1", item, "again")).resolves.toBe(false);
+    await expect(recordRunRating("user-1", item, "again")).resolves.toBe("kept");
+  });
+
+  it("resolves expired when the send stopped on an expired sign-in", async () => {
+    mocks.addPendingRating.mockReturnValue(true);
+    mocks.sendPendingRatingsReport.mockResolvedValue({ left: 1, authFailed: true });
+
+    await expect(recordRunRating("user-1", item, "good")).resolves.toBe("expired");
   });
 
   it("resolves kept when the device cannot keep the rating", async () => {
     mocks.addPendingRating.mockReturnValue(false);
 
-    await expect(recordRunRating("user-1", item, "easy")).resolves.toBe(false);
-    expect(mocks.sendPendingRatings).not.toHaveBeenCalled();
+    await expect(recordRunRating("user-1", item, "easy")).resolves.toBe("kept");
+    expect(mocks.sendPendingRatingsReport).not.toHaveBeenCalled();
   });
 
   it("keeps a guest rating in memory and never queues it", async () => {
-    await expect(recordRunRating(null, item, "good")).resolves.toBe(true);
+    await expect(recordRunRating(null, item, "good")).resolves.toBe("saved");
 
     expect(mocks.recordGuestRating).toHaveBeenCalledWith("word-ni", "good");
     expect(mocks.addPendingRating).not.toHaveBeenCalled();
+  });
+});
+
+describe("resendKeptRatings", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("sends the kept ratings again and resolves saved once the queue is empty", async () => {
+    mocks.sendPendingRatingsReport.mockResolvedValue({ left: 0, authFailed: false });
+    await expect(resendKeptRatings("user-1")).resolves.toBe("saved");
+    expect(mocks.sendPendingRatingsReport).toHaveBeenCalledWith("user-1");
+  });
+
+  it("resolves kept when the send still fails, and expired when the sign-in has ended", async () => {
+    mocks.sendPendingRatingsReport.mockResolvedValueOnce({ left: 1, authFailed: false });
+    await expect(resendKeptRatings("user-1")).resolves.toBe("kept");
+    mocks.sendPendingRatingsReport.mockResolvedValueOnce({ left: 1, authFailed: true });
+    await expect(resendKeptRatings("user-1")).resolves.toBe("expired");
   });
 });
 

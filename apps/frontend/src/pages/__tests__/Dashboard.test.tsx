@@ -21,6 +21,7 @@ const RECOMMENDATIONS_URL = "http://localhost:3001/api/v1/readers/recommendation
 const READERS_PASSAGES_URL = "http://localhost:3001/api/v1/readers/passages";
 const DAILY_STEPS_URL = "http://localhost:3001/api/v1/assistant/daily-steps";
 const FOCUS_URL = "http://localhost:3001/api/v1/preferences/focus";
+const SESSION_RUN_URL = "http://localhost:3001/api/v1/session/run";
 
 // Mock usePhaseGate
 vi.mock("shared/hooks", async (importOriginal) => ({
@@ -78,6 +79,7 @@ describe("Dashboard Page", () => {
         }),
       ),
       http.get(FOCUS_URL, () => HttpResponse.json({ success: true, data: { focus: "everyday" } })),
+      http.get(SESSION_RUN_URL, () => HttpResponse.json({ success: true, data: { run: null } })),
     );
     // "Next to read" strip (Epic 39 / Story 39-7): no suggestions, so the section stays hidden.
     server.use(

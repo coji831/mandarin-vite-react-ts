@@ -83,17 +83,37 @@ async function sendOne(entry: PendingRating): Promise<void> {
   );
 }
 
-/** Sends in order and stops at the first failure that may pass later. */
-export async function sendPendingRatings(userId: string): Promise<number> {
+export interface PendingSendReport {
+  /** Entries still kept on this device after the send stopped. */
+  left: number;
+  /** True when the send stopped because the sign-in has ended (401, or a 403 that is an auth failure). */
+  authFailed: boolean;
+}
+
+/**
+ * Sends in order and stops at the first failure that may pass later. Reports whether it stopped on an auth failure, so
+ * a run can show the expired state (51-9).
+ */
+export async function sendPendingRatingsReport(userId: string): Promise<PendingSendReport> {
   const queue = readPendingRatings(userId);
+  let authFailed = false;
   while (queue.length > 0) {
     try {
       await sendOne(queue[0]);
     } catch (error) {
+      if (isAuthFailure(toNormalizedError(error, "Failed to save rating"))) {
+        authFailed = true;
+        break;
+      }
       if (!isPermanent(error)) break;
     }
     queue.shift();
     write(userId, queue);
   }
-  return queue.length;
+  return { left: queue.length, authFailed };
+}
+
+/** Sends in order and returns how many entries are still kept on this device. */
+export async function sendPendingRatings(userId: string): Promise<number> {
+  return (await sendPendingRatingsReport(userId)).left;
 }

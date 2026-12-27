@@ -7,11 +7,15 @@
  *
  * `stepList` is null until the list loads. A failed load sets `stepListStatus` to `failed`; `reloadStepList` sets it
  * back to `loading` and fetches again (the "Try again" action on the error screen).
+ *
+ * `savedRun` is the learner's saved daily run (story 51-9), or null. A failed read is treated as no saved run, so Today
+ * still shows the plan.
  */
 import { useCallback, useEffect, useState } from "react";
-import type { DailyStepList, Focus } from "@mandarin/shared-types";
+import type { DailyStepList, Focus, SessionRunSnapshot } from "@mandarin/shared-types";
 import { useOnlineStatus } from "features/audio-first";
 import { useFocus } from "features/focus";
+import { fetchSavedRun } from "features/session";
 import { fetchDailyStepList } from "../services/dailyStepListService";
 
 export type TodayStepListStatus = "loading" | "ready" | "failed";
@@ -23,6 +27,8 @@ export interface UseTodayViewResult {
   stepListStatus: TodayStepListStatus;
   online: boolean;
   reloadStepList: () => void;
+  savedRun: SessionRunSnapshot | null;
+  savedRunStatus: TodayStepListStatus;
 }
 
 type StepListSnapshot = {
@@ -30,13 +36,34 @@ type StepListSnapshot = {
   stepList: DailyStepList | null;
 };
 
+type SavedRunSnapshot = {
+  status: TodayStepListStatus;
+  run: SessionRunSnapshot | null;
+};
+
 const LOADING_SNAPSHOT: StepListSnapshot = { status: "loading", stepList: null };
+const LOADING_RUN: SavedRunSnapshot = { status: "loading", run: null };
 
 export function useTodayView(): UseTodayViewResult {
   const { focus, setFocus } = useFocus(false);
   const online = useOnlineStatus();
   const [snapshot, setSnapshot] = useState<StepListSnapshot>(LOADING_SNAPSHOT);
   const [attempt, setAttempt] = useState(0);
+  const [savedSnapshot, setSavedSnapshot] = useState<SavedRunSnapshot>(LOADING_RUN);
+
+  useEffect(() => {
+    let active = true;
+    fetchSavedRun()
+      .then((run) => {
+        if (active) setSavedSnapshot({ status: "ready", run });
+      })
+      .catch(() => {
+        if (active) setSavedSnapshot({ status: "ready", run: null });
+      });
+    return () => {
+      active = false;
+    };
+  }, [attempt]);
 
   useEffect(() => {
     let active = true;
@@ -54,6 +81,7 @@ export function useTodayView(): UseTodayViewResult {
 
   const reloadStepList = useCallback(() => {
     setSnapshot(LOADING_SNAPSHOT);
+    setSavedSnapshot(LOADING_RUN);
     setAttempt((n) => n + 1);
   }, []);
 
@@ -64,5 +92,7 @@ export function useTodayView(): UseTodayViewResult {
     stepListStatus: snapshot.status,
     online,
     reloadStepList,
+    savedRun: savedSnapshot.run,
+    savedRunStatus: savedSnapshot.status,
   };
 }

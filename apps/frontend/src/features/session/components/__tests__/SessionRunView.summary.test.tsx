@@ -24,6 +24,11 @@ vi.mock("../../services/runService", () => ({
   recordRunRating: mocks.recordRunRating,
   recordRunWrite: mocks.recordRunWrite,
 }));
+vi.mock("../../services/sessionRunService", () => ({
+  fetchSavedRun: vi.fn(async () => null),
+  saveRunPosition: vi.fn(async () => null),
+  clearSavedRun: vi.fn(async () => undefined),
+}));
 vi.mock("../../../auth", () => ({
   useAuth: () => ({ isAuthenticated: true, user: { id: "user-1" } }),
 }));
@@ -53,7 +58,7 @@ describe("SessionRunView new word and summary (story 51-8)", () => {
     mocks.fetchRunItems.mockResolvedValue([]);
     mocks.fetchRunPassage.mockResolvedValue(null);
     mocks.fetchNewRunWord.mockResolvedValue(newWord);
-    mocks.recordRunRating.mockResolvedValue(true);
+    mocks.recordRunRating.mockResolvedValue("saved");
   });
 
   it("shows the new word on Step 1 of 4, then the summary after its sentence", async () => {

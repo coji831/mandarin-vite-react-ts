@@ -4,7 +4,7 @@
  *   card and the Start route (Epic 51 / Story 51-4), and the loading, error, offline and done states (Story 51-5).
  *   Data comes through MSW; navigation through a memory router.
  */
-import { describe, it, expect, beforeAll, afterAll, afterEach, vi } from "vitest";
+import { describe, it, expect, beforeAll, afterAll, afterEach, vi, beforeEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
@@ -15,6 +15,7 @@ import { DONE_TITLE, ERROR_TITLE, LOADING_TITLE, OFFLINE_TITLE } from "../../con
 
 const DAILY_STEPS_URL = "http://localhost:3001/api/v1/assistant/daily-steps";
 const FOCUS_URL = "http://localhost:3001/api/v1/preferences/focus";
+const SESSION_RUN_URL = "http://localhost:3001/api/v1/session/run";
 
 const STEP_LIST = {
   success: true,
@@ -49,6 +50,11 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 afterAll(() => server.close());
+beforeEach(() => {
+  server.use(
+    http.get(SESSION_RUN_URL, () => HttpResponse.json({ success: true, data: { run: null } })),
+  );
+});
 
 describe("TodayView", () => {
   it("shows the everyday view with the plan card and the speaking button", async () => {
@@ -221,5 +227,64 @@ describe("TodayView", () => {
     expect(screen.queryByRole("button", { name: "Start" })).toBeNull();
     await user.click(screen.getByRole("button", { name: "Practise speaking" }));
     expect(await screen.findByRole("heading", { name: "Speak" })).toBeInTheDocument();
+  });
+
+  // Story 51-9: a saved run shows the resume screen; "Continue session" resumes it at /session.
+  it("shows the resume screen with the steps left when a run is saved, and Continue goes to the run", async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.get(DAILY_STEPS_URL, () => HttpResponse.json(STEP_LIST)),
+      http.get(FOCUS_URL, () => HttpResponse.json({ success: true, data: { focus: "everyday" } })),
+      http.get(SESSION_RUN_URL, () =>
+        HttpResponse.json({
+          success: true,
+          data: {
+            run: { itemIndex: 0, step: "front", updatedAt: "2026-12-27T10:00:00.000Z" },
+          },
+        }),
+      ),
+    );
+
+    renderToday();
+
+    expect(
+      await screen.findByRole("heading", { name: "Your session is saved" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("19 steps left")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Practise speaking" })).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Continue session" }));
+    expect(screen.getByRole("heading", { level: 1, name: "Session run" })).toBeInTheDocument();
+  });
+
+  it("Read something on the resume screen goes to the reader", async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.get(DAILY_STEPS_URL, () => HttpResponse.json(STEP_LIST)),
+      http.get(FOCUS_URL, () => HttpResponse.json({ success: true, data: { focus: "everyday" } })),
+      http.get(SESSION_RUN_URL, () =>
+        HttpResponse.json({
+          success: true,
+          data: { run: { itemIndex: 3, step: "sentence", updatedAt: "2026-12-27T10:00:00.000Z" } },
+        }),
+      ),
+    );
+
+    renderToday();
+
+    await user.click(await screen.findByRole("button", { name: "Read something" }));
+    expect(screen.getByRole("heading", { level: 1, name: "Read" })).toBeInTheDocument();
+  });
+
+  it("a saved run that cannot be read leaves the plan on screen", async () => {
+    server.use(
+      http.get(DAILY_STEPS_URL, () => HttpResponse.json(STEP_LIST)),
+      http.get(FOCUS_URL, () => HttpResponse.json({ success: true, data: { focus: "everyday" } })),
+      http.get(SESSION_RUN_URL, () => HttpResponse.json({ success: false }, { status: 500 })),
+    );
+
+    renderToday();
+
+    expect(await screen.findByRole("button", { name: "Practise speaking" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Your session is saved" })).toBeNull();
   });
 });

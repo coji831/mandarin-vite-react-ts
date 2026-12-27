@@ -111,3 +111,27 @@ export interface FocusEnvelope {
   success: true;
   data: FocusData;
 }
+
+/** A saved daily run (epic 51 / story 51-9): the position and when it last changed (ISO 8601). */
+export interface SessionRunSnapshot {
+  itemIndex: number;
+  step: string;
+  updatedAt: string;
+}
+
+/** Request body of `PUT /v1/session/run`: the position to save. Unknown fields are rejected. */
+export interface SessionRunUpdate {
+  itemIndex: number;
+  step: string;
+}
+
+/** The saved run data: `run` is null when the learner has no saved run. */
+export interface SessionRunData {
+  run: SessionRunSnapshot | null;
+}
+
+/** Wire envelope for `GET`, `PUT` and `DELETE /v1/session/run` (`{ success, data }`). */
+export interface SessionRunEnvelope {
+  success: true;
+  data: SessionRunData;
+}

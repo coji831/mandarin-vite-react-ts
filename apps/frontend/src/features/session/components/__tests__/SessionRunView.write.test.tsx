@@ -25,6 +25,11 @@ vi.mock("../../services/runService", () => ({
   recordRunRating: mocks.recordRunRating,
   recordRunWrite: mocks.recordRunWrite,
 }));
+vi.mock("../../services/sessionRunService", () => ({
+  fetchSavedRun: vi.fn(async () => null),
+  saveRunPosition: vi.fn(async () => null),
+  clearSavedRun: vi.fn(async () => undefined),
+}));
 vi.mock("../../../auth", () => ({
   useAuth: () => ({ isAuthenticated: true, user: { id: "user-1" } }),
 }));
@@ -79,7 +84,7 @@ describe("SessionRunView write step", () => {
     mocks.fetchRunItems.mockResolvedValue([item]);
     mocks.fetchRunPassage.mockResolvedValue(null);
     mocks.fetchNewRunWord.mockResolvedValue(null);
-    mocks.recordRunRating.mockResolvedValue(true);
+    mocks.recordRunRating.mockResolvedValue("saved");
     mocks.recordRunWrite.mockResolvedValue(true);
   });
 

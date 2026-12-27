@@ -3,7 +3,7 @@
  * @description Integration test for the Today data hook: the step list and the stored focus, both through MSW
  *   (Epic 51 / Story 51-4), the online state and the reload action (Story 51-5).
  */
-import { describe, it, expect, beforeAll, afterAll, afterEach, vi } from "vitest";
+import { describe, it, expect, beforeAll, afterAll, afterEach, vi, beforeEach } from "vitest";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { server } from "src/mocks/server";
@@ -11,6 +11,7 @@ import { useTodayView } from "../useTodayView";
 
 const DAILY_STEPS_URL = "http://localhost:3001/api/v1/assistant/daily-steps";
 const FOCUS_URL = "http://localhost:3001/api/v1/preferences/focus";
+const SESSION_RUN_URL = "http://localhost:3001/api/v1/session/run";
 
 beforeAll(() => server.listen({ onUnhandledRequest: "error" }));
 afterEach(() => {
@@ -18,6 +19,11 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 afterAll(() => server.close());
+beforeEach(() => {
+  server.use(
+    http.get(SESSION_RUN_URL, () => HttpResponse.json({ success: true, data: { run: null } })),
+  );
+});
 
 describe("useTodayView", () => {
   it("loads the step list and the stored focus", async () => {
