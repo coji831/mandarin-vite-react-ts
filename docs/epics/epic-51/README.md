@@ -1,3 +1,10 @@
+---
+purpose: "Epic 51 plan: Today and daily session, the /session run, word sheet, focus store and persistence"
+status: planned
+last-verified: 2026-12-27
+type: epic
+---
+
 # Epic 51: Today and daily session
 
 **Status:** planned
@@ -35,7 +42,7 @@ HSK new, resume, write and quiz pages -> epic 55; menu and Sheet close -> epic 5
 
 - **Daily step list** — type in `packages/shared-types`, shape `{ steps: [{ kind, count, estimateMinutes }],
 totalEstimateMinutes }`, with a GET route whose path is set in story 51-2 — owned by 51; consumed by 54 and 55.
-- **Focus** — type `'everyday' | 'hsk'`, stored per user with a guest fallback (open question 2) — owned by 51;
+- **Focus** — type `'everyday' | 'hsk'`, stored per user, with a guest value in local storage (decided, question 2) — owned by 51;
   consumed by 52 and 55.
 - **Word sheet** — component (opens in the shared `Sheet` from epic 50; saves through the existing `useSaveWord`) — owned by 51; consumed by 54
   and 57.
@@ -76,7 +83,7 @@ Frames are read from the wireframe at 360px.
 - [ ] No hardcoded colour, spacing, size, duration or `z-index` in the new CSS; every value reads `var(--token)`.
 - [ ] The screen check (`screens.e2e.mjs`, `EPIC` = 51) covers all 26 ids; each is also laid over the wireframe.
 - [ ] Every owned screen matches its frame, controls (variant and text), states and value sources as recorded in the
-      story docs' "Screens" tables. A default that differs needs the owner's sign-off first (open questions 2 to 11).
+      story docs' "Screens" tables. The owner's answers to open questions 2 to 11 are in Decisions; a change to one needs the owner's sign-off first.
 
 ## Data the wireframe shows
 
@@ -87,10 +94,10 @@ Frames are read from the wireframe at 360px.
 | "3 words moved up"                                            | ratings of this run that lengthened a card's interval                                                                 |
 | "next review tomorrow, about 10 words"                        | the learner's `SrsCardState` rows due the next day                                                                    |
 | "8 strokes written, 9 needed"                                 | strokes on the canvas against the character's stroke data, compared in the browser                                    |
-| the miss tip ("Keep the first low...") and "Play slowly" text | no source yet: open question 9; the tip stays in scope (51-6, Must)                                                   |
-| "About N minutes", "Review N words"                           | the fixed per-step rule in 51-2 (no endpoint yet): open question 3                                                    |
+| the miss tip ("Keep the first low...") and "Play slowly" text | the tip is a static string in 51-6 (Must); its source is named later (question 9)                                     |
+| "About N minutes", "Review N words"                           | the fixed per-step rule in 51-2, summed and not rounded (decided, question 3)                                         |
 | "Speaking this week: 20 of 60 minutes"                        | epic 56 owns the value; no source yet, so it is a later-epic difference                                               |
-| focus (`everyday` / `hsk`)                                    | the focus store in 51-1: per user; guest fallback is open question 2                                                  |
+| focus (`everyday` / `hsk`)                                    | the focus store in 51-1: a user column; a guest value in local storage (decided, question 2)                          |
 | rating that fails to send                                     | `apps/frontend/src/features/review/services/ratingOutbox.ts`; not yet wired to Today or the session flow (51-5, 51-9) |
 
 ## Deferrals
@@ -115,31 +122,38 @@ Pending: filled at close by `epic-close`.
 
 ## Decisions
 
-### Open owner questions
+### Owner questions (decided)
 
-Each has a recommended default; none is decided until the owner says so.
+The owner answered each question. Each answer is the decision of record; the story docs follow it.
 
-1. **Server-side persistence for resume.** Default: one session row per user, created in 51-9.
-2. **Where focus is stored.** Default: a user column; a guest value in local storage.
-3. **The rule behind "About N minutes".** Default: fixed minutes per step, summed.
-4. **Whether to split 51.** The work is 26 screens and a migration. Today (51-1, 2, 4, 5) could merge first.
-5. **When `today-back` shows.** Default: no activity for 3 days or more.
-6. **What a learner with nothing due and no run sees.** Default: the `today-done` card without the run counts.
-7. **The "Speaking this week" minutes** are epic 56. Default: ship the "Practise speaking" button now.
-8. **The write step outside the writing subset.** Default: skip the step when no due character is in the subset.
-9. **The miss tip.** No content source exists. Default: keep the tip in scope as a Must in 51-6, with "Play slowly";
-   the owner names a source, or signs off the drop, before the tip is removed.
-10. **HSK shortcuts before epic 55.** Writing, Mock exam and Words left link to the existing pages until 55 rebuilds
-    them. Default: show the shortcuts before 55 ships, and class the target difference as Later epic 55.
-11. **Close target on `session-new`.** The wireframe sends Close to `hsk-resume`, an epic 55 screen. Default: until 55
-    ships, Close goes to `today-everyday`; the difference is classed Later epic 55.
+1. **Server-side persistence for resume.**
+   Decided: yes, one session row per user, created in 51-9.
+2. **Where focus is stored.**
+   Decided: a user column for a signed-in learner; a guest value in local storage.
+3. **The rule behind "About N minutes".**
+   Decided: fixed minutes per step, summed. The total is not rounded to 5.
+4. **Whether to split 51.** The work is 26 screens and a migration.
+   Decided: no split; epic 51 stays one epic.
+5. **When `today-back` shows.**
+   Decided: with no activity for 3 days or more.
+6. **What a learner with nothing due and no run sees.**
+   Decided: the `today-done` card; no run counts are shown.
+7. **The "Speaking this week" minutes** are epic 56.
+   Decided: ship the "Practise speaking" button now; the minutes card waits for epic 56.
+8. **The write step outside the writing subset.**
+   Decided: skip the write step when no due character is in the writing subset.
+9. **The miss tip.** No content source exists.
+   Decided: keep the tip in 51-6 as a static string; a content source is named later.
+10. **HSK shortcuts before epic 55.** Writing, Mock exam and Words left link to the existing pages until 55 rebuilds them.
+    Decided: show the shortcuts on `today-hsk`, linked to the existing pages; classed as a later-epic-55 difference.
+11. **Close target on `session-new`.** The wireframe sends Close to `hsk-resume`, an epic 55 screen.
+    Decided: until epic 55 ships, Close goes to `today-everyday`; classed as a later-epic-55 difference.
 
 ### Differences from the wireframe
 
 What will still differ when the epic is done, classed per
 [`docs/planning/epics-50-58.md`](../../planning/epics-50-58.md#differences-from-the-wireframe). Anything else in
-these 26 screens is in scope and must match. The miss tip is not listed: it is in scope (51-6) until the owner signs
-off a drop (open question 9).
+these 26 screens is in scope and must match. The miss tip is not listed: it is kept in scope (51-6) as a static string; its content source is named later (question 9).
 
 | Screen                                 | Difference                                                                  | Class         |
 | -------------------------------------- | --------------------------------------------------------------------------- | ------------- |

@@ -21,16 +21,16 @@ and `made_for_you` with no time estimate. This story adds a separate step list; 
 
 - [ ] A type `{ steps: [{ kind, count, estimateMinutes }], totalEstimateMinutes }` lives in `packages/shared-types`.
 - [ ] A GET route for the list is added to `ROUTE_PATTERNS` (path set here) and documented in this story.
-- [ ] `estimateMinutes` comes from one fixed per-step constant (open question 3); the total is the plain sum (the wireframe shows 12).
+- [ ] `estimateMinutes` comes from one fixed per-step constant (decided, question 3); the total is the plain sum, not rounded to 5 (the wireframe shows 12).
 
 ### Screens
 
 This story owns no screen. It records the step list the Today and run screens read.
 
-| Screen                                                       | Frame                       | Controls (variant · text → target) | States                                                                                                                                                                   | Value sources                                                                                                                    |
-| ------------------------------------------------------------ | --------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
-| `today-everyday`, `today-hsk`, `today-back`, `today-offline` | plan card                   | none (the card reads the list)     | the card has no own state; screen states are in 51-5                                                                                                                     | "About 12 minutes" and "Review 14 words · …": `totalEstimateMinutes`, `steps[].count`, the fixed per-step rule (open question 3) |
-| `session-front` (`Step 1 of 4`)                              | progress bar and step label | none                               | Progress set: default, hover, focus, pressed, disabled, loading, empty, error, success; in use: default; the rest not applicable (a read-only bar has no control states) | `steps` length (4) and the current step index                                                                                    |
+| Screen                                                       | Frame                       | Controls (variant · text → target) | States                                                                                                                                                                   | Value sources                                                                                                                        |
+| ------------------------------------------------------------ | --------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `today-everyday`, `today-hsk`, `today-back`, `today-offline` | plan card                   | none (the card reads the list)     | the card has no own state; screen states are in 51-5                                                                                                                     | "About 12 minutes" and "Review 14 words · …": `totalEstimateMinutes`, `steps[].count`, the fixed per-step rule (decided, question 3) |
+| `session-front` (`Step 1 of 4`)                              | progress bar and step label | none                               | Progress set: default, hover, focus, pressed, disabled, loading, empty, error, success; in use: default; the rest not applicable (a read-only bar has no control states) | `steps` length (4) and the current step index                                                                                        |
 
 ### Rules
 
@@ -46,4 +46,4 @@ This story owns no screen. It records the step list the Today and run screens re
 ## Status
 
 - Commits: —
-- Not done / limitations: the estimate rule is a constant until owner question 3 is answered.
+- Not done / limitations: the rule is decided (question 3: fixed minutes per step, summed); the per-step minute values are not recorded in this pack yet.

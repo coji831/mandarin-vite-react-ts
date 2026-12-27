@@ -35,7 +35,7 @@ Run frame as in 51-6 (Close, "Step 3 of 4", `Progress`, main button at the botto
 ### Rules
 
 - No stroke coordinates are sent; the stroke count is compared in the browser.
-- Only characters in the writing subset are asked (open question 8).
+- Only characters in the writing subset are asked. When no due character is in the subset, the write step is skipped (decided, question 8).
 
 ## Verification
 
