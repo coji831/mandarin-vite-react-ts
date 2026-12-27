@@ -172,9 +172,8 @@ changed code. Area 9: the example names a route that exists (`/speak`). 0 findin
 
 After the outside audit (2026-12-27), compared by laying the wireframe over the app: Menu sits on the title row, the
 bottom tabs are text only, the sheet shows Close, the not-found page is title and button, Sign out wording is
-correct, only Fast Casual learners see the study-path switch and a standard learner's gate page has a heading. Still
-open: `/library/sounds` and `/library/foundations/reference` cut off content at 320 px; the reference tabs show icon
-names.
+correct, only Fast Casual learners see the study-path switch and a standard learner's gate page has a heading. The two Library pages that cut off content at 320 px
+(sounds, foundations reference) are fixed, as are the reference tabs, which printed icon names.
 
 Differences from the plan or the wireframe, none signed off:
 

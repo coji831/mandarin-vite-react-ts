@@ -29,7 +29,7 @@ import {
 } from "@mandarin/shared-constants";
 import { useNavigate } from "react-router-dom";
 import { Tabs } from "@coji831/spine-react";
-import { Button, PageHeader, PageShell, PageStack } from "shared/components";
+import { Button, Icon, PageHeader, PageShell, PageStack } from "shared/components";
 import type { TabConfig } from "@coji831/spine-react";
 import type { IconName } from "shared/components";
 import { library_foundations, SEARCH_PARAMS } from "shared/constants";
@@ -52,14 +52,14 @@ const SECTION_ICONS: Record<FoundationSectionId, IconName> = {
 const PICTOGRAPH_TAB: TabConfig = {
   id: "pictographs",
   label: "Pictographs",
-  icon: "image",
+  icon: <Icon name="image" size={16} aria-hidden />,
 };
 
 const TABS_CONFIG: TabConfig[] = [
   ...FOUNDATION_SECTIONS.map((id) => ({
     id,
     label: FOUNDATION_SECTION_LABELS[id],
-    icon: SECTION_ICONS[id],
+    icon: <Icon name={SECTION_ICONS[id]} size={16} aria-hidden />,
   })),
   PICTOGRAPH_TAB,
 ];

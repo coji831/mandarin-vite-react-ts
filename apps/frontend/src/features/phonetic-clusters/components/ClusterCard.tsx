@@ -48,7 +48,7 @@ export const ClusterCard = React.memo(function ClusterCard({ cluster }: ClusterC
     <article className="cluster-card flex-col p-md radius-md border-1 border-surface bg-surface-dark">
       {/* Collapsible header — collapsed by default */}
       <div
-        className="cluster-card__toggle flex items-center gap-md cursor-pointer radius-md"
+        className="cluster-card__toggle flex flex-wrap items-center gap-md cursor-pointer radius-md mb-sm"
         role="button"
         tabIndex={0}
         aria-expanded={isExpanded}
