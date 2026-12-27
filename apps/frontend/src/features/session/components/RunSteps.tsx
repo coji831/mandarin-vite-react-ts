@@ -55,6 +55,9 @@ export function AnswerBody({
   );
 }
 
+/**
+ * stub: "Play slowly" plays at normal speed. No slow-playback source exists yet; replaced by epic 54 (the reader owns playback).
+ */
 export function MissBody({ item, saved }: { item: ReviewItem; saved: boolean }) {
   const tone = item.correctTone ?? 0;
   const pinyin = markPinyin(item.plainPinyin ?? item.front, tone);
@@ -77,6 +80,10 @@ export function MissBody({ item, saved }: { item: ReviewItem; saved: boolean }) 
   );
 }
 
+/**
+ * The read step shows the first library passage (stub: replaced by epic 54, which owns the passage source). "Show meaning"
+ * reveals the sentence pinyin, since the passage has no sentence translation (stub: replaced by epic 54).
+ */
 export function ReadBody({
   passage,
   rated,

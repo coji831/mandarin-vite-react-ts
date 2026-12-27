@@ -13,8 +13,11 @@ import { addPendingRating, sendPendingRatings } from "../../review/services/rati
 import type { PendingRating } from "../../review/services/ratingOutbox";
 import type { Rating, ReviewItem } from "../../review/types";
 
-/** The canonical SRS queue the run's card is drawn from (Epic 35 `word`). */
+/** The canonical SRS queue the run's items are drawn from (Epic 35 `word`). */
 export const RUN_ITEM_TYPE = "word";
+
+/** The fixed number of due items one run takes (chosen for 51-6; the run loops over them, one per front step). */
+export const RUN_ITEM_COUNT = 5;
 
 export type RunPassage = {
   title: string;
@@ -24,15 +27,17 @@ export type RunPassage = {
   sentence: SentenceData | null;
 };
 
-/** The first due item of the run's queue, or null when nothing is due. */
-export async function fetchRunItem(isAuthenticated: boolean): Promise<ReviewItem | null> {
-  const items = isAuthenticated
-    ? await reviewService.fetchItems("due", RUN_ITEM_TYPE, 1)
-    : await fetchGuestReviewItems(RUN_ITEM_TYPE, 1);
-  return items[0] ?? null;
+/** Up to `RUN_ITEM_COUNT` due items, in queue order. An empty array when nothing is due. */
+export async function fetchRunItems(isAuthenticated: boolean): Promise<ReviewItem[]> {
+  return isAuthenticated
+    ? reviewService.fetchItems("due", RUN_ITEM_TYPE, RUN_ITEM_COUNT)
+    : fetchGuestReviewItems(RUN_ITEM_TYPE, RUN_ITEM_COUNT);
 }
 
-/** The first passage of the library, with its first sentence. Null when the library is empty. */
+/**
+ * The first passage of the library, with its first sentence. Null when the library is empty.
+ * stub: replaced by epic 54. The reader owns the passage source; until then the run reads the first library passage.
+ */
 export async function fetchRunPassage(): Promise<RunPassage | null> {
   const passages = await fetchPassages();
   const first = passages[0];

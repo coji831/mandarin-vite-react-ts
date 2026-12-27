@@ -50,32 +50,39 @@ under them; the main button full width at the bottom; "Skip this" above it. No t
 
 ## Verification
 
-| Command                                                             | Result                                                                                                                                                                                                                                  |
-| ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `NODE_OPTIONS=--no-experimental-webstorage npm run test:full`       | passes: 367/367 backend files (3727 tests), 321/321 frontend files (2567 tests), 1/1 shared-utils file (16 tests); the frontend run began before the hook test was added, and the `features/session` folder re-run passes 49/49 with it |
-| `npm run build`                                                     | passes (`tsc -b` and vite)                                                                                                                                                                                                              |
-| `npm run check:page-inventory`                                      | PASS, 30 entries (30 conform, 0 diverge); `/session` is now `SessionPage`, and `ReviewPage` has its own `/session?type=&filter=` entry                                                                                                  |
-| `npm run check:module-boundaries`, `npm run check:registry-stories` | pass                                                                                                                                                                                                                                    |
-| `npm run lint` (frontend `eslint .`)                                | 0 errors in the touched files; the frontend warnings are pre-existing                                                                                                                                                                   |
-| `npm run format:check`                                              | the touched files pass; `docs/epics/epic-51/README.md` warns, unchanged by this story (pre-existing)                                                                                                                                    |
-| `npm run lint:css --workspace=@mandarin/frontend`                   | 0 errors; the 6 warnings are in `SandhiDrill.css`, not touched here                                                                                                                                                                     |
-| `npm run design-audit`                                              | no findings in the new code except one warning: uniform gap rhythm on `RunSteps.tsx` (a judgement warning, not an error)                                                                                                                |
+| Command                                                                                                              | Result                                                                                                                                                                                                                                |
+| -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `NODE_OPTIONS=--no-experimental-webstorage npm run test:full`                                                        | passes: 367/367 backend files (3727 tests), 322/322 frontend files (2576 tests), 1/1 shared-utils file (16 tests); run with NODE_OPTIONS=--no-experimental-webstorage (Node 26 exposes a global localStorage that breaks jsdom tests) |
+| `NODE_OPTIONS=--no-experimental-webstorage npx vitest run src/features/session src/pages/session` (in apps/frontend) | 9/9 files, 61/61 tests: the loop, the step order, the rating outbox, the run service, the two stubs                                                                                                                                   |
+| `npm run build`                                                                                                      | passes (`tsc -b` and vite)                                                                                                                                                                                                            |
+| `npm run check:page-inventory`                                                                                       | PASS, 30 entries (30 conform, 0 diverge)                                                                                                                                                                                              |
+| `npm run check:module-boundaries`, `npm run check:registry-stories`                                                  | pass                                                                                                                                                                                                                                  |
+| `npm run lint` (both workspaces)                                                                                     | 0 errors; the warnings are pre-existing and outside the session folder                                                                                                                                                                |
+| `npm run format:check`                                                                                               | all matched files pass                                                                                                                                                                                                                |
+| `npm run lint:css --workspace=@mandarin/frontend`                                                                    | 0 errors; the 6 warnings are in `SandhiDrill.css`, not touched here                                                                                                                                                                   |
+| `npm run design-audit`                                                                                               | no findings in `features/session`; the repo-wide total (278 errors) is outside this story's files                                                                                                                                     |
 
 ## Status
 
 - Commits: recorded by `npm run epic:close`
-- Landed: the `/session` run for bare `/session` (`SessionPage` picks the run or the existing `ReviewPage` by query): front,
-  answer or miss, read, read-rated and sentence, in order, with "Step n of 4", the `Progress` bar, Close to Today, the
-  main button and "Skip this"; each rating goes through `ratingOutbox` (kept when it does not send); the word sheet from
-  51-3 opens from a tapped word; the summary is a one-line placeholder that 51-8 replaces.
+- Landed: the `/session` run for bare `/session` (`SessionPage` picks the run or the existing `ReviewPage` by query).
+  The run loops over a fixed batch of due items (`RUN_ITEM_COUNT` = 5, from the existing review service, signed in or
+  guest). Each item goes front, answer or miss, read, read-rated and sentence, in that order; the next item starts on
+  front; the summary placeholder shows when the queue is done (and at once when nothing is due). "Step n of 4" is the
+  fixed four steps. Each rating goes through `ratingOutbox` (kept when it does not send); the word sheet from 51-3
+  opens from a tapped word; Close goes to Today; the main button and "Skip this" sit as in the frame.
 - Route decision: bare `/session` is the daily run (epic README, "Routes"). `/session?type=&filter=` keeps `ReviewPage`
-  unchanged. The `pageChrome` rule for `/session` now starts a session on a bare query, so the run is Focus with the tabs
+  unchanged. The `pageChrome` rule for `/session` starts a session on a bare query, so the run is Focus with the tabs
   hidden; a `?type=` alone keeps the picker in Browse.
-- Not done / limitations: the write step is 51-7 (read goes straight to sentence); the summary is 51-8; "Report" is epic
-  57 (not drawn). Premises not verified: the run has one card (no loop over due items, since the frame reads "Step n of 4"
-  as a fixed four); the card is the first due `word` item and the read passage is the first library passage (no
-  selection source exists); "Show meaning" reveals the sentence pinyin, since no sentence translation is in the data; the
-  tone line and "Play slowly" use the item's one tone number and its character (no slow-playback source); the step list
-  is not read for the count (the wireframe shows 4 steps, the step list returns 2 kinds today); "Answer kept on this
-  device" is a 51-6 string for a rating the outbox could not send (51-9 owns the save-failure screens).
-- Stubs: the summary placeholder (`SessionRunView`, `summary` step, replaced by 51-8).
+- Not done / limitations: the write step is 51-7 (read goes straight to sentence); the summary is 51-8; "Report" is
+  epic 57 (not drawn); the step list is not read for the count (the wireframe shows 4 steps; the step list returns 2
+  kinds today). The item count 5 is a value chosen for this story, not an owner decision; confirm or change it. An
+  empty queue at the start shows the front with "Nothing is due" and a disabled "Show answer", as before.
+  "Answer kept on this device" is a 51-6 string for a rating the outbox could not send (51-9 owns the save-failure
+  screens). Per-item progress: the bar counts the four steps of the current item, not the whole batch.
+- Stubs (recorded in the epic README Differences table):
+  - the summary placeholder (`SessionRunView`, `summary` step), replaced by 51-8;
+  - the read passage is the first library passage (`fetchRunPassage`), replaced by epic 54 (the reader owns the passage source);
+  - "Show meaning" reveals the sentence pinyin, since no sentence translation exists in the data: stub, replaced by epic 54;
+  - "Play slowly" plays the character at normal speed, since no slow-playback source exists: stub, replaced by epic 54.
+    The stubs are pinned by `components/__tests__/RunSteps.test.tsx` and `services/__tests__/runService.test.ts`.

@@ -1,7 +1,8 @@
 /**
  * @file features/session/hooks/__tests__/useSessionRun.test.tsx
- * @description Tests for the daily run's state: the load (ready, failed, reload), the step transitions and the rating
- *   status (sending, saved, kept). The run service and the auth hook are mocked.
+ * @description Tests for the daily run's state: the load (ready, failed, reload), the step transitions, the loop over
+ *   the due items (one per front step, the summary when the queue is empty) and the rating status (sending, saved,
+ *   kept). The run service and the auth hook are mocked.
  * Epic 51 / Story 51-6.
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
@@ -9,14 +10,14 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReviewItem } from "../../../review/types";
 
 const mocks = vi.hoisted(() => ({
-  fetchRunItem: vi.fn(),
+  fetchRunItems: vi.fn(),
   fetchRunPassage: vi.fn(),
   recordRunRating: vi.fn(),
   auth: { isAuthenticated: true, user: { id: "user-1" } },
 }));
 
 vi.mock("../../services/runService", () => ({
-  fetchRunItem: mocks.fetchRunItem,
+  fetchRunItems: mocks.fetchRunItems,
   fetchRunPassage: mocks.fetchRunPassage,
   recordRunRating: mocks.recordRunRating,
 }));
@@ -37,35 +38,44 @@ const item: ReviewItem = {
   meaning: "you",
 };
 
+const second: ReviewItem = {
+  ...item,
+  id: "w2",
+  itemId: "word-hao",
+  front: "hǎo",
+  plainPinyin: "hao",
+};
+
 describe("useSessionRun", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mocks.fetchRunItem.mockResolvedValue(item);
+    mocks.fetchRunItems.mockResolvedValue([item]);
     mocks.fetchRunPassage.mockResolvedValue(null);
     mocks.recordRunRating.mockResolvedValue(true);
   });
 
-  it("loads the card and starts on the front step", async () => {
+  it("loads the due items and starts on the front step of the first", async () => {
+    mocks.fetchRunItems.mockResolvedValueOnce([item, second]);
     const { result } = renderHook(() => useSessionRun());
     expect(result.current.loadStatus).toBe("loading");
 
     await waitFor(() => expect(result.current.loadStatus).toBe("ready"));
     expect(result.current.item).toEqual(item);
     expect(result.current.step).toBe("front");
-    expect(mocks.fetchRunItem).toHaveBeenCalledWith(true);
+    expect(mocks.fetchRunItems).toHaveBeenCalledWith(true);
   });
 
   it("reports failed when the load rejects, and reload tries again", async () => {
-    mocks.fetchRunItem.mockRejectedValueOnce(new Error("down"));
+    mocks.fetchRunItems.mockRejectedValueOnce(new Error("down"));
     const { result } = renderHook(() => useSessionRun());
     await waitFor(() => expect(result.current.loadStatus).toBe("failed"));
 
     act(() => result.current.reload());
     await waitFor(() => expect(result.current.loadStatus).toBe("ready"));
-    expect(mocks.fetchRunItem).toHaveBeenCalledTimes(2);
+    expect(mocks.fetchRunItems).toHaveBeenCalledTimes(2);
   });
 
-  it("walks the steps front, answer, read, sentence and then the summary", async () => {
+  it("walks the steps front, answer, read, sentence in order for one item", async () => {
     const { result } = renderHook(() => useSessionRun());
     await waitFor(() => expect(result.current.loadStatus).toBe("ready"));
 
@@ -75,6 +85,33 @@ describe("useSessionRun", () => {
     expect(result.current.step).toBe("read");
     act(() => result.current.readDone());
     expect(result.current.step).toBe("sentence");
+  });
+
+  it("loops over the queue: each item starts on front, and the summary follows the last one", async () => {
+    mocks.fetchRunItems.mockResolvedValueOnce([item, second]);
+    const { result } = renderHook(() => useSessionRun());
+    await waitFor(() => expect(result.current.loadStatus).toBe("ready"));
+
+    act(() => result.current.skipToRead());
+    act(() => result.current.readDone());
+    act(() => result.current.finish());
+    expect(result.current.step).toBe("front");
+    expect(result.current.item).toEqual(second);
+
+    act(() => result.current.skipToRead());
+    act(() => result.current.readDone());
+    act(() => result.current.finish());
+    expect(result.current.step).toBe("summary");
+  });
+
+  it("moves to the summary at once when nothing is due", async () => {
+    mocks.fetchRunItems.mockResolvedValueOnce([]);
+    const { result } = renderHook(() => useSessionRun());
+    await waitFor(() => expect(result.current.loadStatus).toBe("ready"));
+    expect(result.current.item).toBeNull();
+
+    act(() => result.current.skipToRead());
+    act(() => result.current.readDone());
     act(() => result.current.finish());
     expect(result.current.step).toBe("summary");
   });
@@ -115,8 +152,28 @@ describe("useSessionRun", () => {
     await waitFor(() => expect(result.current.ratingStatus).toBe("kept"));
   });
 
+  it("clears the rating status when the next item starts, and ignores a late settle from the earlier one", async () => {
+    mocks.fetchRunItems.mockResolvedValueOnce([item, second]);
+    let settleFirst: (sent: boolean) => void = () => undefined;
+    mocks.recordRunRating.mockImplementationOnce(
+      () => new Promise<boolean>((resolve) => (settleFirst = resolve)),
+    );
+    const { result } = renderHook(() => useSessionRun());
+    await waitFor(() => expect(result.current.loadStatus).toBe("ready"));
+    act(() => result.current.rate("good"));
+    expect(result.current.ratingStatus).toBe("sending");
+
+    act(() => result.current.readDone());
+    act(() => result.current.finish());
+    expect(result.current.ratingStatus).toBe("idle");
+    expect(result.current.lastRating).toBeNull();
+
+    await act(async () => settleFirst(true));
+    expect(result.current.ratingStatus).toBe("idle");
+  });
+
   it("does not rate when there is no card", async () => {
-    mocks.fetchRunItem.mockResolvedValueOnce(null);
+    mocks.fetchRunItems.mockResolvedValueOnce([]);
     const { result } = renderHook(() => useSessionRun());
     await waitFor(() => expect(result.current.loadStatus).toBe("ready"));
 

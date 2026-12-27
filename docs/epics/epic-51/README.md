@@ -155,19 +155,22 @@ What will still differ when the epic is done, classed per
 [`docs/planning/epics-50-58.md`](../../planning/epics-50-58.md#differences-from-the-wireframe). Anything else in
 these 26 screens is in scope and must match. The miss tip is not listed: it is kept in scope (51-6) as a static string; its content source is named later (question 9).
 
-| Screen                                 | Difference                                                                  | Class         |
-| -------------------------------------- | --------------------------------------------------------------------------- | ------------- |
-| `today-everyday`                       | no "Speaking this week" minutes                                             | Later epic 56 |
-| `today-hsk`                            | "HSK shortcuts" (Writing, Mock exam, Words left) link to the existing pages | Later epic 55 |
-| `session-new`                          | Close goes to `today-everyday`, not `hsk-resume`                            | Later epic 55 |
-| `session-answer`, `session-new-answer` | no "Report"                                                                 | Later epic 57 |
-| `session-summary`                      | no "Save by creating an account"                                            | Later epic 52 |
-| Menu                                   | no Feedback entry                                                           | Later epic 57 |
+| Screen                                 | Difference                                                                              | Class                     |
+| -------------------------------------- | --------------------------------------------------------------------------------------- | ------------------------- |
+| `today-everyday`                       | no "Speaking this week" minutes                                                         | Later epic 56             |
+| `today-hsk`                            | "HSK shortcuts" (Writing, Mock exam, Words left) link to the existing pages             | Later epic 55             |
+| `session-new`                          | Close goes to `today-everyday`, not `hsk-resume`                                        | Later epic 55             |
+| `session-answer`, `session-new-answer` | no "Report"                                                                             | Later epic 57             |
+| `session-summary`                      | no "Save by creating an account"                                                        | Later epic 52             |
+| Menu                                   | no Feedback entry                                                                       | Later epic 57             |
 | `today-back`                           | not reached from `/`: no last-activity source, the activity check returns "no activity" | stub: replaced by epic 53 |
-| `today-everyday`                       | "Read 1 short story · Use 1 word" not drawn: the step list has no Read kind | stub: replaced by epic 54 |
-| `today-hsk`                            | "Write 5 characters" not drawn: the step list has no Write kind             | stub: replaced by epic 55 |
-| `today-hsk`                            | "Read 1 passage" not drawn: the step list has no Read kind                   | stub: replaced by epic 54 |
-| `/` (Today)                            | "Study setup" links (`/start`, `/start/tone`) stay below Today              | stub: replaced by epic 52 |
+| `today-everyday`                       | "Read 1 short story · Use 1 word" not drawn: the step list has no Read kind             | stub: replaced by epic 54 |
+| `today-hsk`                            | "Write 5 characters" not drawn: the step list has no Write kind                         | stub: replaced by epic 55 |
+| `today-hsk`                            | "Read 1 passage" not drawn: the step list has no Read kind                              | stub: replaced by epic 54 |
+| `/` (Today)                            | "Study setup" links (`/start`, `/start/tone`) stay below Today                          | stub: replaced by epic 52 |
+| `session-read`                         | the passage is the first library passage (no passage selection source yet)              | stub: replaced by epic 54 |
+| `session-read`                         | "Show meaning" reveals the sentence pinyin (no sentence translation in the data)        | stub: replaced by epic 54 |
+| `session-miss`                         | "Play slowly" plays at normal speed (no slow-playback source)                           | stub: replaced by epic 54 |
 
 The per-step minutes (`review_due` 8, `new_words` 4, story 51-2) are confirmed by the owner and kept. They replace
 nothing and are not a wireframe difference, so they have no row here.

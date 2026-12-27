@@ -10,6 +10,10 @@ const mocks = vi.hoisted(() => ({
   addPendingRating: vi.fn(),
   sendPendingRatings: vi.fn(),
   recordGuestRating: vi.fn(),
+  fetchGuestReviewItems: vi.fn(),
+  fetchItems: vi.fn(),
+  fetchPassages: vi.fn(),
+  fetchPassageDetail: vi.fn(),
 }));
 
 vi.mock("../../../review/services/ratingOutbox", () => ({
@@ -18,10 +22,17 @@ vi.mock("../../../review/services/ratingOutbox", () => ({
 }));
 vi.mock("../../../review/services/guestReviewSource", () => ({
   recordGuestRating: mocks.recordGuestRating,
-  fetchGuestReviewItems: vi.fn(),
+  fetchGuestReviewItems: mocks.fetchGuestReviewItems,
+}));
+vi.mock("../../../review/services/reviewService", () => ({
+  reviewService: { fetchItems: mocks.fetchItems },
+}));
+vi.mock("../../../readers/services/passageService", () => ({
+  fetchPassages: mocks.fetchPassages,
+  fetchPassageDetail: mocks.fetchPassageDetail,
 }));
 
-import { recordRunRating } from "../runService";
+import { fetchRunItems, fetchRunPassage, RUN_ITEM_COUNT, recordRunRating } from "../runService";
 
 const item: ReviewItem = {
   id: "w1",
@@ -70,5 +81,57 @@ describe("recordRunRating", () => {
 
     expect(mocks.recordGuestRating).toHaveBeenCalledWith("word-ni", "good");
     expect(mocks.addPendingRating).not.toHaveBeenCalled();
+  });
+});
+
+describe("fetchRunItems", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("takes the fixed run count of due word items for a signed-in learner", async () => {
+    mocks.fetchItems.mockResolvedValue([item]);
+
+    await expect(fetchRunItems(true)).resolves.toEqual([item]);
+    expect(mocks.fetchItems).toHaveBeenCalledWith("due", "word", RUN_ITEM_COUNT);
+    expect(RUN_ITEM_COUNT).toBe(5);
+  });
+
+  it("takes the same count from the guest queue", async () => {
+    mocks.fetchGuestReviewItems.mockResolvedValue([item]);
+
+    await expect(fetchRunItems(false)).resolves.toEqual([item]);
+    expect(mocks.fetchGuestReviewItems).toHaveBeenCalledWith("word", RUN_ITEM_COUNT);
+  });
+});
+
+describe("fetchRunPassage (stub: replaced by epic 54)", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("reads the first library passage and its first sentence", async () => {
+    mocks.fetchPassages.mockResolvedValue([
+      { id: "p1", knownWordRatio: 0.96 },
+      { id: "p2", knownWordRatio: 0.5 },
+    ]);
+    mocks.fetchPassageDetail.mockResolvedValue({
+      title: "Tea",
+      sentences: [{ index: 0, text: "你好", pinyin: "nǐ hǎo", words: [] }],
+    });
+
+    await expect(fetchRunPassage()).resolves.toEqual({
+      title: "Tea",
+      knownWordRatio: 0.96,
+      sentence: { index: 0, text: "你好", pinyin: "nǐ hǎo", words: [] },
+    });
+    expect(mocks.fetchPassageDetail).toHaveBeenCalledWith("p1");
+  });
+
+  it("resolves null when the library is empty", async () => {
+    mocks.fetchPassages.mockResolvedValue([]);
+
+    await expect(fetchRunPassage()).resolves.toBeNull();
+    expect(mocks.fetchPassageDetail).not.toHaveBeenCalled();
   });
 });
