@@ -28,7 +28,7 @@ import { LegacyRedirect } from "./LegacyRedirect";
 import { LEGACY_REDIRECTS } from "./legacyRedirects";
 import { AppLayout } from "../shared/layouts/AppLayout";
 import { DashboardPage } from "../pages/dashboard/DashboardPage";
-import { ReviewPage } from "../pages/practices/ReviewPage";
+import { SessionPage } from "../pages/session/SessionPage";
 import { QuizPage } from "../pages/practices/QuizPage";
 import LibraryPage from "../pages/LibraryPage";
 import { ProgressPage } from "../pages/ProgressPage";
@@ -45,8 +45,8 @@ function MainRoutes() {
       <Route path={root} element={<AppLayout />}>
         <Route index element={<DashboardPage />} />
         {learnRoutes}
-        {/* Review is open to a guest (BM-1): the queue is session-local. */}
-        <Route path={session_page} element={<ReviewPage />} />
+        {/* Bare /session is the daily run (51-6); ?type=&filter= keeps the review (epic 57 replaces it). Open to a guest. */}
+        <Route path={session_page} element={<SessionPage />} />
         <Route path={test_quiz} element={<QuizPage />} />
         <Route path={library_page} element={<LibraryPage />} />
         <Route path={progress_page} element={<ProgressPage />} />

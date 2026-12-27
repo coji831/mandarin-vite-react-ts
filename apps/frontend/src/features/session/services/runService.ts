@@ -1,0 +1,82 @@
+/**
+ * @file features/session/services/runService.ts
+ * @description Data for the daily run (Epic 51 / Story 51-6). The only module the run reads from: the card item comes
+ *   from the review queue (signed in) or the guest queue, the read passage from the readers library, and a rating is
+ *   kept through `ratingOutbox` so an unsent rating is sent again. The hook calls these functions; components never
+ *   touch `apiClient`.
+ */
+import type { SentenceData } from "../../readers/components/SentenceDisplay";
+import { fetchPassageDetail, fetchPassages } from "../../readers/services/passageService";
+import { reviewService } from "../../review/services/reviewService";
+import { fetchGuestReviewItems, recordGuestRating } from "../../review/services/guestReviewSource";
+import { addPendingRating, sendPendingRatings } from "../../review/services/ratingOutbox";
+import type { PendingRating } from "../../review/services/ratingOutbox";
+import type { Rating, ReviewItem } from "../../review/types";
+
+/** The canonical SRS queue the run's card is drawn from (Epic 35 `word`). */
+export const RUN_ITEM_TYPE = "word";
+
+export type RunPassage = {
+  title: string;
+  /** The stored 0 to 1 ratio, or null when the library entry has none. */
+  knownWordRatio: number | null;
+  /** The first sentence, which is the one the read step shows. Null when the passage has no sentence. */
+  sentence: SentenceData | null;
+};
+
+/** The first due item of the run's queue, or null when nothing is due. */
+export async function fetchRunItem(isAuthenticated: boolean): Promise<ReviewItem | null> {
+  const items = isAuthenticated
+    ? await reviewService.fetchItems("due", RUN_ITEM_TYPE, 1)
+    : await fetchGuestReviewItems(RUN_ITEM_TYPE, 1);
+  return items[0] ?? null;
+}
+
+/** The first passage of the library, with its first sentence. Null when the library is empty. */
+export async function fetchRunPassage(): Promise<RunPassage | null> {
+  const passages = await fetchPassages();
+  const first = passages[0];
+  if (!first) return null;
+  const detail = await fetchPassageDetail(first.id);
+  const sentence = detail.sentences[0];
+  return {
+    title: detail.title,
+    knownWordRatio: first.knownWordRatio ?? null,
+    sentence: sentence
+      ? {
+          index: sentence.index,
+          text: sentence.text,
+          pinyin: sentence.pinyin,
+          words: sentence.words.map((word) => ({
+            glyph: word.glyph,
+            isKnown: word.isKnown,
+            hskLevel: word.hskLevel ?? undefined,
+            pinyin: word.pinyin ?? undefined,
+          })),
+        }
+      : null,
+  };
+}
+
+/**
+ * Keeps one rating on this device, then sends the queue. Resolves true when nothing is left unsent. A signed-out run
+ * keeps the rating in memory only (guest), so it resolves true.
+ */
+export async function recordRunRating(
+  userId: string | null,
+  item: ReviewItem,
+  rating: Rating,
+): Promise<boolean> {
+  if (userId === null) {
+    recordGuestRating(item.itemId, rating);
+    return true;
+  }
+  const entry: PendingRating = {
+    itemType: item.itemType,
+    itemId: item.itemId,
+    rating,
+    skillDimension: item.skillDimension,
+  };
+  if (!addPendingRating(userId, entry)) return false;
+  return (await sendPendingRatings(userId)) === 0;
+}

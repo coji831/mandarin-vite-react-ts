@@ -53,7 +53,6 @@ describe("chromeForMode", () => {
 describe("resolvePageMode", () => {
   it("resolves the Browse exemplars", () => {
     expect(resolvePageMode("/")).toBe("browse");
-    expect(resolvePageMode("/session")).toBe("browse");
     expect(resolvePageMode("/test/quiz")).toBe("browse");
     expect(resolvePageMode("/library")).toBe("browse");
     expect(resolvePageMode("/progress")).toBe("browse");
@@ -63,6 +62,7 @@ describe("resolvePageMode", () => {
     // A session is a route with a bounded start/end, so it is Focus. The two
     // practice sessions live on a query (rework-proposal §4/§7), so the query
     // is what decides the mode.
+    expect(resolvePageMode("/session")).toBe("focus"); // the daily run (51-6)
     expect(resolvePageMode("/session", "?type=character-radical&filter=due")).toBe("focus");
     expect(resolvePageMode("/test/quiz", "?type=audio-to-pinyin-tone")).toBe("focus");
     expect(resolvePageMode("/library/foundations")).toBe("focus"); // Blueprint = wizard
@@ -80,7 +80,6 @@ describe("resolvePageMode", () => {
   it("keeps the entry surface of a session route in Browse until the session starts", () => {
     // Choosing a deck (or landing on the quiz with no type) is not a change of
     // intent — the picker stays Browse so the rail never collapses mid-choice.
-    expect(resolvePageMode("/session")).toBe("browse");
     expect(resolvePageMode("/session", "?type=character-radical")).toBe("browse");
     expect(resolvePageMode("/test/quiz")).toBe("browse");
   });
@@ -100,7 +99,7 @@ describe("resolvePageMode", () => {
     ["/", "overview"],
     ["/start", "wizard"],
     ["/start/tone", "wizard"],
-    ["/session", "overview"],
+    ["/session", "detail"],
     ["/test/quiz", "empty"],
     ["/test/mock", "detail"],
     ["/test/results", "reports"],
@@ -179,6 +178,7 @@ describe("resolveTabHiddenExit", () => {
     ["/start", "", "/"],
     ["/start/", "", "/"],
     ["/start/tone", "", "/"],
+    ["/session", "", "/"],
     ["/session", "?type=radical&filter=due", "/"],
     ["/test/quiz", "?type=cloze", "/hsk"],
     ["/session", "?type=tones&filter=due", "/"],
@@ -193,7 +193,6 @@ describe("resolveTabHiddenExit", () => {
 
   it.each([
     ["/", ""],
-    ["/session", ""],
     ["/session", "?type=radical"],
     ["/session", "?type=bogus&filter=due"],
     ["/session", "?type=radical&filter="],

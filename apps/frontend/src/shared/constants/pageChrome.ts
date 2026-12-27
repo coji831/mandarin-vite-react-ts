@@ -138,9 +138,12 @@ const SESSION_QUERY_ROUTES: SessionQueryEntry[] = [
     path: "/session",
     entryArchetype: "overview",
     sessionArchetype: "detail",
-    // ReviewPage only auto-starts with a known type AND a filter.
+    // Bare /session is the daily run (51-6): a session with no review query. The review
+    // (?type= or ?filter=) auto-starts only with a known type AND a filter; any other query
+    // renders the picker.
     startsSession: (params) =>
-      normalizeReviewItemType(params.get("type")) !== null && Boolean(params.get("filter")),
+      (!params.has("type") && !params.has("filter")) ||
+      (normalizeReviewItemType(params.get("type")) !== null && Boolean(params.get("filter"))),
   },
   {
     path: "/test/quiz",

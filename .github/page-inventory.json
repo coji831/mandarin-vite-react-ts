@@ -121,17 +121,34 @@
       "status": "conforms"
     },
     {
-      "route": "/session",
+      "route": "/session?type=&filter=",
       "component": "ReviewPage",
-      "archetype": "overview",
-      "mode": "browse",
+      "archetype": "detail",
+      "mode": "focus",
       "chrome": {
-        "rail": "expanded",
-        "topbar": "standard"
+        "rail": "collapsed",
+        "topbar": "recessed"
       },
       "anatomy": {
         "shell": "PageShell",
-        "measure": "overview",
+        "measure": "detail",
+        "gutter": "default",
+        "header": "PageHeader"
+      },
+      "status": "conforms"
+    },
+    {
+      "route": "/session",
+      "component": "SessionPage",
+      "archetype": "detail",
+      "mode": "focus",
+      "chrome": {
+        "rail": "collapsed",
+        "topbar": "recessed"
+      },
+      "anatomy": {
+        "shell": "PageShell",
+        "measure": "detail",
         "gutter": "default",
         "header": "PageHeader"
       },
