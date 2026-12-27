@@ -6,7 +6,7 @@ info:
     Production backend API for Mandarin vocabulary learning and AI-powered
     conversation generation. All endpoints are versioned under /api/v1.
 
-    This reference documents the full NestJS 11 route surface: 86 route paths
+    This reference documents the full NestJS 11 route surface: 87 route paths
     across the 26 backend modules (activity, ai, assistant, audio, auth, characters,
     chengyu, exam-prep, foundations, goal-router, grammar, health, mnemonics,
     observability, phonetic-clusters, preferences, progression, quiz, radicals, readers,
@@ -377,6 +377,57 @@ components:
             - true
         data:
           $ref: "#/components/schemas/ContentDailyPlanSummary"
+
+    DailyStep:
+      type: object
+      description: One step of the daily step list.
+      additionalProperties: false
+      required:
+        - kind
+        - count
+        - estimateMinutes
+      properties:
+        kind:
+          type: string
+          enum:
+            - review_due
+            - new_words
+        count:
+          type: integer
+          minimum: 1
+        estimateMinutes:
+          type: integer
+          minimum: 1
+
+    DailyStepList:
+      type: object
+      description: The daily step list. `totalEstimateMinutes` is the plain sum of the steps, not rounded.
+      additionalProperties: false
+      required:
+        - steps
+        - totalEstimateMinutes
+      properties:
+        steps:
+          type: array
+          items:
+            $ref: "#/components/schemas/DailyStep"
+        totalEstimateMinutes:
+          type: integer
+          minimum: 0
+
+    DailyStepListEnvelope:
+      type: object
+      description: Success envelope for `GET /v1/assistant/daily-steps`.
+      required:
+        - success
+        - data
+      properties:
+        success:
+          type: boolean
+          enum:
+            - true
+        data:
+          $ref: "#/components/schemas/DailyStepList"
 
     NudgePreference:
       type: object
@@ -5987,6 +6038,29 @@ paths:
                 $ref: "#/components/schemas/ContentDailyPlanEnvelope"
         "500":
           description: Unexpected failure (LOAD_ERROR); the plan is not returned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+  /v1/assistant/daily-steps:
+    get:
+      summary: Daily step list with fixed time estimates
+      tags:
+        - Assistant
+      description: |
+        The daily step list for the caller (Epic 51 Story 51-2). Each step (`review_due`, `new_words`) is listed
+        only when its rule-scheduled count is above zero. `estimateMinutes` is a fixed value per step kind, and
+        `totalEstimateMinutes` is their plain sum. The counts come from the same rule as the daily plan, with no model
+        call and no quota. A guest gets the empty list with no read.
+      responses:
+        "200":
+          description: The daily step list; the empty list when nothing is due or the caller is a guest
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DailyStepListEnvelope"
+        "500":
+          description: Unexpected failure (LOAD_ERROR); the step list is not returned
           content:
             application/json:
               schema:

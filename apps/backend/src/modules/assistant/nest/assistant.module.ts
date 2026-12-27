@@ -64,6 +64,10 @@ import {
 } from "../services/GenerateContentService.js";
 import { DailyPlanWordPoolRepository } from "../repositories/DailyPlanWordPoolRepository.js";
 import { DailyPlanService, createDailyPlanService } from "../services/DailyPlanService.js";
+import {
+  DailyStepListService,
+  createDailyStepListService,
+} from "../services/DailyStepListService.js";
 import { C17JudgeService, createC17JudgeService } from "../services/C17JudgeService.js";
 import { C17_JUDGE_DEFAULT_DAILY_CALL_CAP } from "../types/c17-judge.js";
 import { NudgePreferenceRepository } from "../repositories/NudgePreferenceRepository.js";
@@ -247,7 +251,22 @@ import { NudgePreferenceNestController } from "./nudge-preference-nest.controlle
         NudgePreferenceRepository,
       ],
     },
+    {
+      provide: DailyStepListService,
+      useFactory: (
+        reviews: ReviewRepository,
+        wordPool: DailyPlanWordPoolRepository,
+        studiedSet: StudiedSetLoader,
+      ) => createDailyStepListService({ reviews, wordPool, studiedSet }),
+      inject: [ReviewRepository, DailyPlanWordPoolRepository, StudiedSetLoader],
+    },
   ],
-  exports: [ExplainService, AssistantFeedbackService, GenerateContentService, DailyPlanService],
+  exports: [
+    ExplainService,
+    AssistantFeedbackService,
+    GenerateContentService,
+    DailyPlanService,
+    DailyStepListService,
+  ],
 })
 export class AssistantModule {}

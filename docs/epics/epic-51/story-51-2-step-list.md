@@ -7,7 +7,7 @@ type: story
 
 # Story 51-2: Daily step list and route
 
-**Status:** planned
+**Status:** completed
 
 ## Requirement
 
@@ -19,9 +19,10 @@ and `made_for_you` with no time estimate. This story adds a separate step list; 
 
 ### Acceptance criteria
 
-- [ ] A type `{ steps: [{ kind, count, estimateMinutes }], totalEstimateMinutes }` lives in `packages/shared-types`.
-- [ ] A GET route for the list is added to `ROUTE_PATTERNS` (path set here) and documented in this story.
-- [ ] `estimateMinutes` comes from one fixed per-step constant (decided, question 3); the total is the plain sum, not rounded to 5 (the wireframe shows 12).
+- [x] A type `{ steps: [{ kind, count, estimateMinutes }], totalEstimateMinutes }` lives in `packages/shared-types`
+      (`DailyStepList`, `DailyStep`, `DailyStepKind`, `DailyStepListEnvelope` in `assistant-content.ts`).
+- [x] A GET route for the list is added to `ROUTE_PATTERNS` (path set here) and documented in this story.
+- [x] `estimateMinutes` comes from one fixed per-step constant (decided, question 3); the total is the plain sum, not rounded to 5 (the wireframe shows 12).
 
 ### Screens
 
@@ -37,13 +38,36 @@ This story owns no screen. It records the step list the Today and run screens re
 - Consumed by 54 and 55; the shape is a seam contract and changes only with those epics named in the epic file.
 - Guest request returns the safe everyday default (guest screens are 52).
 
+### Route and rule
+
+- Route: `GET /v1/assistant/daily-steps` (`ROUTE_PATTERNS.assistantDailyStepList`), `OptionalAuthGuard`, served by
+  `AssistantNestController.dailyStepList`, body `{ success: true, data: DailyStepList }`, 500 `LOAD_ERROR`.
+- Service: `DailyStepListService` (`services/DailyStepListService.ts`) reads the same counts as the daily plan and runs
+  them through the shared `scheduleDailyPlanTasks` rule. The step mapping is the pure `buildDailyStepList`
+  (`types/daily-step-list.ts`).
+- Per-step minutes, one named constant `DAILY_STEP_ESTIMATE_MINUTES`: `review_due` 8, `new_words` 4. A step is listed
+  only when its count is above zero; `made_for_you` is not a step.
+- Guest: the empty list `{ steps: [], totalEstimateMinutes: 0 }`, with no read.
+
 ## Verification
 
-| Command             | Result                         |
-| ------------------- | ------------------------------ |
-| `npm run test:full` | Pending: filled at story close |
+| Command                                                       | Result                                                                                                            |
+| ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `npx prettier --write <touched files>`                        | done; `npm run format:check` passes                                                                               |
+| `npm run lint`                                                | 0 errors, 33 warnings (none in the touched files' new code)                                                       |
+| `npm run lint:css --workspace=@mandarin/frontend`             | 0 errors, 6 warnings (not in touched files)                                                                       |
+| `npm run typecheck --workspace=@mandarin/backend`             | passes                                                                                                            |
+| `npm run build`                                               | passes                                                                                                            |
+| `NODE_OPTIONS=--no-experimental-webstorage npm run test:full` | passes: 367/367 backend files (3727 tests), 308/308 frontend files (2491 tests), 1/1 shared-utils file (16 tests) |
+
+The route adds one path, so the openapi header count moved from 86 to 87 route paths, and the three tests that assert
+it were updated with it.
 
 ## Status
 
-- Commits: —
-- Not done / limitations: the rule is decided (question 3: fixed minutes per step, summed); the per-step minute values are not recorded in this pack yet.
+- Commits: recorded by `npm run epic:close`
+- Landed: the step list type in `packages/shared-types`, the `GET /v1/assistant/daily-steps` route with its openapi entry
+  and optional-auth inventory row, the rule and service, and their tests.
+- Not done / limitations: the per-step minutes (8 and 4) are the values chosen for this story, since the pack did not
+  record them; they are not yet checked against the wireframe copy. The guest default is the empty list, which is the
+  reading of "safe everyday default" used here.

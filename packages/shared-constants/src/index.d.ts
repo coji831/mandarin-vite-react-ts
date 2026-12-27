@@ -102,6 +102,7 @@ export declare const ROUTE_PATTERNS: {
   readonly assistantFeedback: string;
   readonly assistantGenerateContent: string;
   readonly assistantDailyPlan: string;
+  readonly assistantDailyStepList: string;
   readonly assistantNudgePreference: string;
   readonly assistantTurns: string;
   readonly assistantTurnEvents: (turnId: string) => string;
