@@ -7,7 +7,7 @@ type: story
 
 # Story 51-1: Focus store
 
-**Status:** planned
+**Status:** completed
 
 ## Requirement
 
@@ -19,9 +19,9 @@ fields are `track` (`fast_casual` | `standard_hsk`) and `goalObjective` on the l
 
 ### Acceptance criteria
 
-- [ ] A focus type `'everyday' | 'hsk'` is exported from the shared package and read by one hook.
-- [ ] A signed-in learner's focus is stored per user in a user column (decided, question 2).
-- [ ] A guest's focus is kept in local storage and falls back to `everyday` when unset; no crash.
+- [x] A focus type `'everyday' | 'hsk'` is exported from the shared package and read by one hook.
+- [x] A signed-in learner's focus is stored per user in a user column (decided, question 2).
+- [x] A guest's focus is kept in local storage and falls back to `everyday` when unset; no crash.
 
 ### Screens
 
@@ -39,11 +39,19 @@ This story owns no screen. It records the focus control the Today screens use (`
 
 ## Verification
 
-| Command             | Result                         |
-| ------------------- | ------------------------------ |
-| `npm run test:full` | Pending: filled at story close |
+| Command                                                                                         | Result                                                                                                            |
+| ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `npx prisma validate` (apps/backend)                                                            | valid                                                                                                             |
+| `npx prisma migrate diff --from-schema <HEAD schema> --to-schema prisma/schema.prisma --script` | `ALTER TABLE "User" ADD COLUMN "focusPreference" TEXT;`, additive and nullable; the migration file is this output |
+| `npm run format:check`                                                                          | pass                                                                                                              |
+| `npm run lint`                                                                                  | 0 errors; 33 warnings, none in touched files                                                                      |
+| `npm run lint:css --workspace=@mandarin/frontend`                                               | 0 errors; 6 warnings, none in touched files                                                                       |
+| `npm run build`                                                                                 | pass                                                                                                              |
+| `npm run typecheck --workspace=@mandarin/backend`                                               | pass                                                                                                              |
+| `npm run test:full` (run with `NODE_OPTIONS=--no-experimental-webstorage`, see Status)          | pass: 364 + 308 + 1 test files; 3711 + 2491 + 16 tests                                                            |
 
 ## Status
 
-- Commits: —
-- Not done / limitations: store only; the toggle UI is 51-4.
+- Commits: recorded by `npm run epic:close`.
+- Landed: the `focusPreference` user column (migration `20261227120000_add_user_focus_preference`); the `Focus` type in `packages/shared-types`; `GET` and `PUT /v1/preferences/focus` in the preferences module; the `useFocus` hook with a guest value in local storage; the route constant `preferencesFocus`; the OpenAPI path; unit tests. The route count in the OpenAPI header and in three route-count tests moved from 85 to 86.
+- Not done / limitations: store only; the toggle UI is 51-4. The gates ran on Node 26.15.1, which exposes a global `localStorage` that breaks jsdom tests (AuthContext tests fail the same way); the run needs `NODE_OPTIONS=--no-experimental-webstorage`. This is not yet in `docs/guides/testing/known-failures.md`.

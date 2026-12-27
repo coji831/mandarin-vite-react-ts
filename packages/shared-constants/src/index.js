@@ -107,6 +107,7 @@ export const ROUTE_PATTERNS = {
   assistantTurns: "/v1/assistant/turns",
   assistantTurnEvents: (turnId) => `/v1/assistant/turns/${turnId}/events`,
   preferencesScript: "/v1/preferences/script",
+  preferencesFocus: "/v1/preferences/focus",
 };
 
 // HSK Levels

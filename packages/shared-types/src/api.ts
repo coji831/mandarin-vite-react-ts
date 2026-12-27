@@ -94,3 +94,20 @@ export interface ScriptPreferenceEnvelope {
   success: true;
   data: ScriptPreferenceData;
 }
+
+/** The focus the Today screen shows: everyday words or HSK (epic 51 / story 51-1). */
+export type Focus = "everyday" | "hsk";
+
+/** A learner's focus. A learner with no stored choice reads as `everyday`. */
+export interface FocusData {
+  focus: Focus;
+}
+
+/** Request body of `PUT /v1/preferences/focus`. */
+export type FocusUpdate = FocusData;
+
+/** Wire envelope for `GET` and `PUT /v1/preferences/focus` (`{ success, data }`). */
+export interface FocusEnvelope {
+  success: true;
+  data: FocusData;
+}

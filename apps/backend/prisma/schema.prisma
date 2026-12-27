@@ -25,6 +25,8 @@ model User {
   encryptedPiiProfile String?             @map("encrypted_pii_profile")
   // Epic 49 / Story 49-2: display script choice; null reads as "simplified".
   scriptPreference  String?
+  // Epic 51 / Story 51-1: the everyday or HSK focus; null reads as "everyday".
+  focusPreference   String?
   createdAt         DateTime            @default(now())
   updatedAt         DateTime            @updatedAt
   deletedAt         DateTime?

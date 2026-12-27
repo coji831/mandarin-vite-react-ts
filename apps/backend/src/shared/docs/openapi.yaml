@@ -6,7 +6,7 @@ info:
     Production backend API for Mandarin vocabulary learning and AI-powered
     conversation generation. All endpoints are versioned under /api/v1.
 
-    This reference documents the full NestJS 11 route surface: 85 route paths
+    This reference documents the full NestJS 11 route surface: 86 route paths
     across the 26 backend modules (activity, ai, assistant, audio, auth, characters,
     chengyu, exam-prep, foundations, goal-router, grammar, health, mnemonics,
     observability, phonetic-clusters, preferences, progression, quiz, radicals, readers,
@@ -447,6 +447,46 @@ components:
             - true
         data:
           $ref: "#/components/schemas/ScriptPreference"
+
+    Focus:
+      type: string
+      enum:
+        - everyday
+        - hsk
+
+    FocusData:
+      type: object
+      description: The learner's focus. Nothing stored reads as `everyday`.
+      additionalProperties: false
+      required:
+        - focus
+      properties:
+        focus:
+          $ref: "#/components/schemas/Focus"
+
+    FocusUpdate:
+      type: object
+      description: Request body of `PUT /v1/preferences/focus`. Unknown fields are rejected.
+      additionalProperties: false
+      required:
+        - focus
+      properties:
+        focus:
+          $ref: "#/components/schemas/Focus"
+
+    FocusEnvelope:
+      type: object
+      description: Success envelope for `GET` and `PUT /v1/preferences/focus`.
+      required:
+        - success
+        - data
+      properties:
+        success:
+          type: boolean
+          enum:
+            - true
+        data:
+          $ref: "#/components/schemas/FocusData"
 
     GenerateContentRequest:
       type: object
@@ -6090,6 +6130,80 @@ paths:
                 $ref: "#/components/schemas/ErrorEnvelope"
         "500":
           description: Failed to save script preference (INTERNAL_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+  /v1/preferences/focus:
+    get:
+      summary: Read the signed-in learner's focus
+      tags:
+        - Preferences
+      security:
+        - cookieAuth: []
+      description: |
+        Guarded by `RequireAuthGuard`: a guest gets 401. A learner with nothing stored reads as `everyday`.
+      responses:
+        "200":
+          description: The stored focus
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FocusEnvelope"
+        "401":
+          description: Guest or missing token (AUTH_REQUIRED)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "500":
+          description: Failed to load focus preference (LOAD_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+    put:
+      summary: Save the signed-in learner's focus
+      tags:
+        - Preferences
+      security:
+        - cookieAuth: []
+      description: |
+        Guarded by `RequireAuthGuard` and `DenyAdminStudyWriteGuard`: a guest gets 401, an admin gets 403,
+        and neither writes.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FocusUpdate"
+      responses:
+        "200":
+          description: The focus as stored
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FocusEnvelope"
+        "400":
+          description: Invalid body (VALIDATION_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "401":
+          description: Guest or missing token (AUTH_REQUIRED)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "403":
+          description: Admin token (FORBIDDEN)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "500":
+          description: Failed to save focus preference (INTERNAL_ERROR)
           content:
             application/json:
               schema:
