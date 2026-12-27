@@ -10,8 +10,11 @@
  * Mode "mini": compact player for embedding (e.g. Character Hub)
  *
  * Extracted from features/foundations to shared/components/CharacterStroke.
+ * Epic 51 / Story 51-7: `onStrokeCount` reports the character's stroke total once its stroke data has loaded, so a
+ * consumer can compare a learner's strokes with it (the write step). It never fires while the data is missing.
  */
 
+import { useEffect, useRef } from "react";
 import { Box } from "@coji831/spine-react";
 import { Button, Icon } from "shared/components";
 import { useAudioItemPlayback } from "shared/hooks";
@@ -33,6 +36,8 @@ export type CharacterStrokePlayerProps = {
   autoPlay?: boolean;
   /** Additional class names */
   className?: string;
+  /** Called once with the stroke total when the character's stroke data has loaded. */
+  onStrokeCount?: (totalStrokes: number) => void;
 };
 
 export function CharacterStrokePlayer({
@@ -41,6 +46,7 @@ export function CharacterStrokePlayer({
   placeholderSize,
   autoPlay = true,
   className = "",
+  onStrokeCount,
 }: CharacterStrokePlayerProps) {
   const {
     canvasRef,
@@ -59,6 +65,13 @@ export function CharacterStrokePlayer({
     handleSpeedChange,
     handleStrokeSelect,
   } = useHanziWriter(character, autoPlay);
+
+  // A ref keeps an inline callback from re-firing the effect on every render.
+  const strokeCountRef = useRef(onStrokeCount);
+  strokeCountRef.current = onStrokeCount;
+  useEffect(() => {
+    if (isReady && totalStrokes > 0) strokeCountRef.current?.(totalStrokes);
+  }, [isReady, totalStrokes]);
 
   const { play } = useAudioItemPlayback();
   // ── Mini mode: compact player for embedding ──────────────────────

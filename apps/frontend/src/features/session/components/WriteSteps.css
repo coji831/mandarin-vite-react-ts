@@ -1,0 +1,11 @@
+/**
+ * @file features/session/components/WriteSteps.css
+ * @description The write canvas frame (Epic 51 / Story 51-7). The frame is the size of the stroke canvas so the
+ *   writing-practice overlay, which is absolutely positioned on it, sits exactly over the guide. The size is a fixed
+ *   layout value (the same canvas size the writing-practice trace frame uses), not a scale step.
+ */
+.write-step__frame {
+  --canvas-size: 160px;
+  width: var(--canvas-size);
+  min-height: var(--canvas-size);
+}

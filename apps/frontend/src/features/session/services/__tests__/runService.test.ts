@@ -32,7 +32,13 @@ vi.mock("../../../readers/services/passageService", () => ({
   fetchPassageDetail: mocks.fetchPassageDetail,
 }));
 
-import { fetchRunItems, fetchRunPassage, RUN_ITEM_COUNT, recordRunRating } from "../runService";
+import {
+  fetchRunItems,
+  fetchRunPassage,
+  RUN_ITEM_COUNT,
+  recordRunRating,
+  recordRunWrite,
+} from "../runService";
 
 const item: ReviewItem = {
   id: "w1",
@@ -133,5 +139,40 @@ describe("fetchRunPassage (stub: replaced by epic 54)", () => {
 
     await expect(fetchRunPassage()).resolves.toBeNull();
     expect(mocks.fetchPassageDetail).not.toHaveBeenCalled();
+  });
+});
+
+describe("recordRunWrite (epic 51 / story 51-7)", () => {
+  beforeEach(() => {
+    mocks.addPendingRating.mockReset();
+    mocks.sendPendingRatings.mockReset();
+  });
+
+  it("keeps the write self-grade as a handwriting entry and resolves saved when the queue is empty", async () => {
+    mocks.addPendingRating.mockReturnValue(true);
+    mocks.sendPendingRatings.mockResolvedValue(0);
+
+    await expect(recordRunWrite("user-1", "大", "got_it")).resolves.toBe(true);
+
+    expect(mocks.addPendingRating).toHaveBeenCalledWith("user-1", {
+      itemType: "character",
+      itemId: "大",
+      handwriting: { mode: "clean_recall", selfGrade: "got_it" },
+    });
+    expect(mocks.sendPendingRatings).toHaveBeenCalledWith("user-1");
+  });
+
+  it("resolves kept when the queue still holds entries after the send", async () => {
+    mocks.addPendingRating.mockReturnValue(true);
+    mocks.sendPendingRatings.mockResolvedValue(1);
+
+    await expect(recordRunWrite("user-1", "大", "needs_practice")).resolves.toBe(false);
+  });
+
+  it("resolves kept without a send when the device cannot keep the entry", async () => {
+    mocks.addPendingRating.mockReturnValue(false);
+
+    await expect(recordRunWrite("user-1", "大", "needs_practice")).resolves.toBe(false);
+    expect(mocks.sendPendingRatings).not.toHaveBeenCalled();
   });
 });

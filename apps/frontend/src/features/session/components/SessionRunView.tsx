@@ -1,8 +1,8 @@
 /**
  * @file features/session/components/SessionRunView.tsx
- * @description The daily run on bare `/session` (Epic 51 / Story 51-6): front, answer or miss, read, read-rated and
- *   sentence, in order, then the summary placeholder that 51-8 replaces. The hook loads the card and the passage and
- *   moves the steps; this component picks the frame and the body for the current step.
+ * @description The daily run on bare `/session` (Epic 51 / Stories 51-6 and 51-7): front, answer or miss, read, the
+ *   write step when due, write result, and sentence, in order, then the summary placeholder that 51-8 replaces. The
+ *   hook loads the card and the passage and moves the steps; this component picks the frame and the body for the step.
  */
 import { Skeleton } from "@coji831/spine-react";
 import { Button, PageShell, PageStack } from "shared/components";
@@ -11,6 +11,7 @@ import { useSessionRun } from "../hooks/useSessionRun";
 import { RunFrame, type RunFrameProps } from "./RunFrame";
 import { AnswerBody, FrontBody, MissBody, ReadBody } from "./RunSteps";
 import { SentenceStep } from "./SentenceStep";
+import { WriteBody, WriteResultBody } from "./WriteSteps";
 
 export function SessionRunView() {
   const run = useSessionRun();
@@ -88,6 +89,34 @@ function frameFor(
         },
         body: (
           <ReadBody passage={run.passage} rated={step === "readRated" ? run.ratingStatus : null} />
+        ),
+      };
+    case "write":
+      return {
+        props: {
+          step,
+          onSkip: run.skipWrite,
+          main: {
+            label: RUN_COPY.check,
+            onClick: run.checkWrite,
+            disabled: run.write.needed === null,
+          },
+        },
+        body: item ? <WriteBody item={item} write={run.write} /> : null,
+      };
+    case "writeResult":
+      return {
+        props: {
+          step,
+          main: { label: RUN_COPY.continue, onClick: run.writeContinue },
+        },
+        body: (
+          <WriteResultBody
+            character={item?.character ?? ""}
+            result={run.write.result}
+            status={run.write.status}
+            onTryAgain={run.tryAgainWrite}
+          />
         ),
       };
     case "sentence":

@@ -13,6 +13,7 @@ const mocks = vi.hoisted(() => ({
   fetchRunItems: vi.fn(),
   fetchRunPassage: vi.fn(),
   recordRunRating: vi.fn(),
+  recordRunWrite: vi.fn(),
   auth: { isAuthenticated: true, user: { id: "user-1" } },
 }));
 
@@ -20,6 +21,7 @@ vi.mock("../../services/runService", () => ({
   fetchRunItems: mocks.fetchRunItems,
   fetchRunPassage: mocks.fetchRunPassage,
   recordRunRating: mocks.recordRunRating,
+  recordRunWrite: mocks.recordRunWrite,
 }));
 vi.mock("../../../auth", () => ({
   useAuth: () => mocks.auth,
@@ -181,5 +183,101 @@ describe("useSessionRun", () => {
 
     expect(mocks.recordRunRating).not.toHaveBeenCalled();
     expect(result.current.step).toBe("front");
+  });
+});
+
+describe("useSessionRun write step (epic 51 / story 51-7)", () => {
+  const subsetItem: ReviewItem = {
+    ...item,
+    id: "c1",
+    itemType: "word",
+    itemId: "大",
+    character: "大",
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.auth.isAuthenticated = true;
+    mocks.fetchRunItems.mockResolvedValue([subsetItem]);
+    mocks.fetchRunPassage.mockResolvedValue(null);
+    mocks.recordRunWrite.mockResolvedValue(true);
+  });
+
+  it("moves from read to the write step for a subset character", async () => {
+    const { result } = renderHook(() => useSessionRun());
+    await waitFor(() => expect(result.current.loadStatus).toBe("ready"));
+
+    act(() => result.current.readDone());
+
+    expect(result.current.step).toBe("write");
+  });
+
+  it("skips the write step for a character outside the subset", async () => {
+    mocks.fetchRunItems.mockResolvedValueOnce([{ ...item, character: "你好" }]);
+    const { result } = renderHook(() => useSessionRun());
+    await waitFor(() => expect(result.current.loadStatus).toBe("ready"));
+
+    act(() => result.current.readDone());
+
+    expect(result.current.step).toBe("sentence");
+  });
+
+  it("skips the write step for a guest", async () => {
+    mocks.auth.isAuthenticated = false;
+    const { result } = renderHook(() => useSessionRun());
+    await waitFor(() => expect(result.current.loadStatus).toBe("ready"));
+
+    act(() => result.current.readDone());
+
+    expect(result.current.step).toBe("sentence");
+  });
+
+  it("Skip this on the write step goes to sentence without a save", async () => {
+    const { result } = renderHook(() => useSessionRun());
+    await waitFor(() => expect(result.current.loadStatus).toBe("ready"));
+    act(() => result.current.readDone());
+
+    act(() => result.current.skipWrite());
+
+    expect(result.current.step).toBe("sentence");
+    expect(mocks.recordRunWrite).not.toHaveBeenCalled();
+  });
+
+  it("Check does nothing while the stroke total is unknown (stub: stroke data)", async () => {
+    const { result } = renderHook(() => useSessionRun());
+    await waitFor(() => expect(result.current.loadStatus).toBe("ready"));
+    act(() => result.current.readDone());
+
+    act(() => result.current.checkWrite());
+
+    expect(result.current.step).toBe("write");
+    expect(mocks.recordRunWrite).not.toHaveBeenCalled();
+  });
+
+  it("Check moves to the write result and saves; Try again returns to the write step", async () => {
+    const { result } = renderHook(() => useSessionRun());
+    await waitFor(() => expect(result.current.loadStatus).toBe("ready"));
+    act(() => result.current.readDone());
+    act(() => result.current.write.setNeeded(9));
+
+    act(() => result.current.checkWrite());
+
+    expect(result.current.step).toBe("writeResult");
+    expect(mocks.recordRunWrite).toHaveBeenCalledWith("user-1", "大", "needs_practice");
+
+    act(() => result.current.tryAgainWrite());
+    expect(result.current.step).toBe("write");
+  });
+
+  it("Continue on the write result goes to sentence", async () => {
+    const { result } = renderHook(() => useSessionRun());
+    await waitFor(() => expect(result.current.loadStatus).toBe("ready"));
+    act(() => result.current.readDone());
+    act(() => result.current.write.setNeeded(1));
+    act(() => result.current.checkWrite());
+
+    act(() => result.current.writeContinue());
+
+    expect(result.current.step).toBe("sentence");
   });
 });

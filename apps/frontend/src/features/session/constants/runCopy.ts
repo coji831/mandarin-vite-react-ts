@@ -40,6 +40,17 @@ export const RUN_COPY = {
   loadError: "Could not load today's run.",
   tryAgain: "Try again",
   summaryPlaceholder: "The summary comes next.",
+  writePrompt: "Write it from memory",
+  showStrokes: "Show strokes",
+  strokesHint: "The strokes of the character play here, one at a time.",
+  clear: "Clear",
+  check: "Check",
+  notQuite: "Not quite",
+  gotIt: "Got it",
+  strokesWritten: (written: number, needed: number) =>
+    `${written} strokes written, ${needed} needed.`,
+  savedWrite: "Saved; it comes back tomorrow.",
+  keptWrite: "Kept on this device; it will send again.",
 } as const;
 
 export const TONE_LABELS: Readonly<Record<number, string>> = {

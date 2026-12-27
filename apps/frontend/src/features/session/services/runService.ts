@@ -5,6 +5,7 @@
  *   kept through `ratingOutbox` so an unsent rating is sent again. The hook calls these functions; components never
  *   touch `apiClient`.
  */
+import type { HandwritingRateRequest } from "@mandarin/shared-types";
 import type { SentenceData } from "../../readers/components/SentenceDisplay";
 import { fetchPassageDetail, fetchPassages } from "../../readers/services/passageService";
 import { reviewService } from "../../review/services/reviewService";
@@ -81,6 +82,25 @@ export async function recordRunRating(
     itemId: item.itemId,
     rating,
     skillDimension: item.skillDimension,
+  };
+  if (!addPendingRating(userId, entry)) return false;
+  return (await sendPendingRatings(userId)) === 0;
+}
+
+/**
+ * Keeps the write step's self-grade (Epic 51 / Story 51-7) through `ratingOutbox` as a handwriting entry, then sends
+ * the queue. Resolves true when nothing is left unsent. Only signed-in learners reach it (the handwriting endpoint is
+ * authenticated), so the user id is required. No stroke coordinates are sent: the grade is the stroke-count verdict.
+ */
+export async function recordRunWrite(
+  userId: string,
+  character: string,
+  selfGrade: HandwritingRateRequest["self_grade"],
+): Promise<boolean> {
+  const entry: PendingRating = {
+    itemType: "character",
+    itemId: character,
+    handwriting: { mode: "clean_recall", selfGrade },
   };
   if (!addPendingRating(userId, entry)) return false;
   return (await sendPendingRatings(userId)) === 0;

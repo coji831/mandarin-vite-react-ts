@@ -7,9 +7,21 @@
 import type { Rating } from "../../review/types";
 import { RUN_STEP_COUNT } from "../constants/runCopy";
 
-export type RunStep = "front" | "answer" | "miss" | "read" | "readRated" | "sentence" | "summary";
+export type RunStep =
+  | "front"
+  | "answer"
+  | "miss"
+  | "read"
+  | "readRated"
+  | "write"
+  | "writeResult"
+  | "sentence"
+  | "summary";
 
-/** The step number shown as "Step n of 4"; answer and miss share step 2, read and read-rated share step 3. */
+/**
+ * The step number shown as "Step n of 4"; answer and miss share step 2, and read, read-rated, write and write-result
+ * share step 3 (the write step adds no count to the frame).
+ */
 export function runStepNumber(step: RunStep): number {
   switch (step) {
     case "front":
@@ -19,6 +31,8 @@ export function runStepNumber(step: RunStep): number {
       return 2;
     case "read":
     case "readRated":
+    case "write":
+    case "writeResult":
       return 3;
     case "sentence":
     case "summary":
