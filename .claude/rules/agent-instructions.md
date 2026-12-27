@@ -31,8 +31,7 @@ the user already approved for commit earlier in the same session.
 Every routed page composes `AppLayout`/`LearnLayout` -> `PageShell` -> `PageHeader` -> `PageStack` ->
 `PageGrid`. `.github/page-inventory.json` is the anatomy ledger (`check:page-inventory`), and
 `docs/guides/design/page-archetypes.md` defines the archetypes and their measures.
-`npm run design-audit:foundation` runs spine's own audit over the local checkout (`SPINE_ROOT`, the
-`.github/workflows/spine-foundation.yml` job) and fails on exactly three rules: `missing-layout-token`,
+`npm run design-audit:foundation` runs spine's own audit over the local checkout (`SPINE_ROOT`) and fails on exactly three rules: `missing-layout-token`,
 `page-scoped-layout-css`, `page-scoped-grid`.
 
 ## The design system is spine

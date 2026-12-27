@@ -397,8 +397,11 @@ async function checkLastItemAboveBar(browser, viewport) {
       const rect = last.getBoundingClientRect();
       // With no bar on screen nothing bounds the item, which is a failure, not a pass.
       const bar = document.querySelector(".bottom-nav")?.getBoundingClientRect();
-      const hits = [rect.top + 2, rect.bottom - 2].every((y) =>
-        last.contains(document.elementFromPoint(rect.x + rect.width / 2, y)),
+      // Line by line: the middle of the outer box can miss the text of a link that wraps.
+      const hits = [...last.getClientRects()].every((line) =>
+        [line.top + 2, line.bottom - 2].every((y) =>
+          last.contains(document.elementFromPoint(line.x + line.width / 2, y)),
+        ),
       );
       return {
         name: last.textContent.trim() || last.getAttribute("aria-label") || last.tagName,

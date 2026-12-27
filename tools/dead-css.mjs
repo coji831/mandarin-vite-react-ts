@@ -17,9 +17,8 @@
  * appeared **nowhere outside its own stylesheet** (12 of 46 candidates). The 13 that a helper or a
  * lookup table produced were kept, because a report is a hypothesis and a deletion is a fact.
  *
- * State: 0 findings, and `--check` is therefore wired — as `check:dead-css` (root) and as a step in
- * `.github/workflows/design-gates.yml`, which is currently dispatch-only, so a push can still land
- * dead CSS until that workflow is restored. Run it directly before touching stylesheets.
+ * `--check` is wired as `check:dead-css` (root). No workflow runs it, so run it before touching
+ * stylesheets.
  *
  * Run: `npm run dead-css -w apps/frontend` (paths resolve from this file, so cwd does not matter).
  *

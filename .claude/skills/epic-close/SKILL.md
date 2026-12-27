@@ -26,6 +26,8 @@ Open each surface and record its outcome: "verified current" is a result, silenc
 - **The data source** is what the code reads, guest fallback included.
 - **Links** resolve, **dates** are current, and any tooling a doc names is installed.
 
+**Wireframed:** `screens.e2e.mjs` `EPIC` = this epic; no open must/should.
+
 ## Steps
 
 1. **Tier 2 gates** (`quality-gates`); a pre-existing red is matched against
@@ -46,9 +48,7 @@ Open each surface and record its outcome: "verified current" is a result, silenc
 
 - Move the pair together: `docs/business-requirements/epic-NN-<slug>/` and its
   `docs/issue-implementation/` mirror both go under `archive/`.
-- Archived docs are records: `**/archive/**` is prettier-ignored and exempt from the front-matter
-  contract and freshness scan.
-- Never delete an epic's record to tidy a listing.
+- Archived docs are records, never deleted: `**/archive/**` is prettier- and freshness-exempt.
 - Regenerate the map after the move and let `check:system-map` pass.
 
 ## Exit gate

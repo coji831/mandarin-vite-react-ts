@@ -6,7 +6,7 @@ Notes that cost a run when missed:
 
 - **Gate 9 (Design audit) is parked, 2026-12-13.** It reads `SPINE_ROOT` (default
   `C:/CodeProjects/Personal/spine`), so it ran only on a machine with a spine checkout;
-  `spine-foundation.yml` is dispatch-only for it. Its foundation subset exits 0 (`page-anatomy findings:
+  no workflow runs it. Its foundation subset exits 0 (`page-anatomy findings:
   0 of 665 total`, measured 2026-11-01 and 2026-12-13); the unfiltered `--full` run is a
   pinned-baseline measurement, not a gate (`269 error(s), 396 warning(s)`).
 - **`check:reflow` was deleted, 2026-12-13.** Its selector read a `story` field `.github/page-inventory.json`
@@ -21,10 +21,8 @@ Notes that cost a run when missed:
   prints the full table either way. A new rule with a broad `paths` glob is a finding on the next run.
   The ceilings are a ratchet: lower one in the commit that earns it, never raise one to make room.
 - **`check:system-map` is a drift gate, not an owner exception.** It was red on 2026-12-13 (epic-status work: the map and `docs/coverage.md` went stale). It passes on 2026-12-19 after the epic-37 close regenerated them. When it is red again, the sources changed without a regenerate: run `npm run generate:system-map` and commit the output with the change that moved the sources. Do not hand-edit the map.
-- **Which gates run automatically is a decision (owner, 2026-12-13).** `ci.yml` runs gates 1, 2, 4, 6, 10
-  and 21 only. The rest are dispatch-only (`design-gates`, `rule-budget`, `storybook-checks`,
-  `frontend-audit`) or run by hand (`closure`, `solar-parity`, `spine-parity`, `doc-links`, the content
-  validators). Run the ones your change touches; do not wire them all into CI.
+- **Which gates run automatically is a decision (owner, 2026-12-27).** `ci.yml` runs gates 1, 2, 4, 6, 10,
+  21 and 24. `storybook-checks` is dispatch-only; the rest are run by hand (`npm run check` for row 13).
 - **`check:doc-links` is a ratchet, not a chase to zero.** Debt is pinned by identity (`file` + `target`) in
   `.github/doc-links-baseline.json`. A break not in the baseline is red and named on its own; a pinned entry
   that no longer breaks is red and asks you to lower it. Re-pin deliberately with
