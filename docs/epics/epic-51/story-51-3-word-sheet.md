@@ -13,7 +13,8 @@ type: story
 
 **As a** learner, **I want** to open a word from a session and save it, **so that** I can review it later.
 
-Depends on the shared `Sheet` (`apps/frontend/src/shared/components/Sheet/Sheet.tsx`, epic 50 story 50-3).
+Depends on the shared `Sheet` (`apps/frontend/src/shared/components/Sheet/Sheet.tsx`, epic 50 story 50-3). The `Sheet` is
+repo-owned, not spine.
 
 ### Acceptance criteria
 
@@ -23,6 +24,18 @@ Depends on the shared `Sheet` (`apps/frontend/src/shared/components/Sheet/Sheet.
 - [ ] Lookup and save reuse `useWordLookup` and `useSaveWord`; no new save route. Saving, saved, error, offline and
       sign-in states follow `useSaveWord`.
 - [ ] Screens covered: `session-word-ni`, `session-word-xihuan`, `session-word-he`, `session-word-cha`, `session-word-ma`.
+
+### Screens
+
+Each sheet has the same frame; the word, pinyin, gloss and title change.
+
+| Screen                | Frame (title row · gloss line · actions)                 | Controls (variant · text → target)                                                                      | States                                                                                                                                          | Value sources                                                                               |
+| --------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `session-word-ni`     | 你 nǐ · Close · "you (in this sentence)"                 | `Button` `secondary` "Close" → `session-read`; `Button` `secondary` "Play"; `Button` `secondary` "Save" | Button set: default, hover, focus, pressed, disabled, loading. Save: saving, saved, error, offline, sign-in from `useSaveWord` (owner confirms) | gloss from `useWordLookup`; save through `useSaveWord`; Play through `useAudioItemPlayback` |
+| `session-word-xihuan` | 喜欢 xǐhuan · Close · "to like (in this sentence)"       | as above                                                                                                | as above                                                                                                                                        | as above                                                                                    |
+| `session-word-he`     | 喝 hē · Close · "to drink (in this sentence)"            | as above                                                                                                | as above                                                                                                                                        | as above                                                                                    |
+| `session-word-cha`    | 茶 chá · Close · "tea (in this sentence)"                | as above                                                                                                | as above                                                                                                                                        | as above                                                                                    |
+| `session-word-ma`     | 吗 ma · Close · "makes it a question (in this sentence)" | as above                                                                                                | as above                                                                                                                                        | as above                                                                                    |
 
 ### Rules
 

@@ -75,17 +75,23 @@ Frames are read from the wireframe at 360px.
       `session-expired`.
 - [ ] No hardcoded colour, spacing, size, duration or `z-index` in the new CSS; every value reads `var(--token)`.
 - [ ] The screen check (`screens.e2e.mjs`, `EPIC` = 51) covers all 26 ids; each is also laid over the wireframe.
+- [ ] Every owned screen matches its frame, controls (variant and text), states and value sources as recorded in the
+      story docs' "Screens" tables. A default that differs needs the owner's sign-off first (open questions 2 to 11).
 
 ## Data the wireframe shows
 
-| Line                                                          | Source                                                                             |
-| ------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| "96% words you know"                                          | the passage's stored `knownWordRatio`                                              |
-| "120 left at HSK 1"                                           | `Word.hskLevel` 1 rows with no review record for the learner                       |
-| "3 words moved up"                                            | ratings of this run that lengthened a card's interval                              |
-| "next review tomorrow, about 10 words"                        | the learner's `SrsCardState` rows due the next day                                 |
-| "8 strokes written, 9 needed"                                 | strokes on the canvas against the character's stroke data, compared in the browser |
-| the miss tip ("Keep the first low...") and "Play slowly" text | no source yet: open question 9                                                     |
+| Line                                                          | Source                                                                                                                |
+| ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| "96% words you know"                                          | the passage's stored `knownWordRatio`                                                                                 |
+| "120 left at HSK 1"                                           | `Word.hskLevel` 1 rows with no review record for the learner                                                          |
+| "3 words moved up"                                            | ratings of this run that lengthened a card's interval                                                                 |
+| "next review tomorrow, about 10 words"                        | the learner's `SrsCardState` rows due the next day                                                                    |
+| "8 strokes written, 9 needed"                                 | strokes on the canvas against the character's stroke data, compared in the browser                                    |
+| the miss tip ("Keep the first low...") and "Play slowly" text | no source yet: open question 9; the tip stays in scope (51-6, Must)                                                   |
+| "About N minutes", "Review N words"                           | the fixed per-step rule in 51-2 (no endpoint yet): open question 3                                                    |
+| "Speaking this week: 20 of 60 minutes"                        | epic 56 owns the value; no source yet, so it is a later-epic difference                                               |
+| focus (`everyday` / `hsk`)                                    | the focus store in 51-1: per user; guest fallback is open question 2                                                  |
+| rating that fails to send                                     | `apps/frontend/src/features/review/services/ratingOutbox.ts`; not yet wired to Today or the session flow (51-5, 51-9) |
 
 ## Deferrals
 
@@ -121,21 +127,28 @@ Each has a recommended default; none is decided until the owner says so.
 6. **What a learner with nothing due and no run sees.** Default: the `today-done` card without the run counts.
 7. **The "Speaking this week" minutes** are epic 56. Default: ship the "Practise speaking" button now.
 8. **The write step outside the writing subset.** Default: skip the step when no due character is in the subset.
-9. **The miss tip.** No content source exists. Default: show the tone line and "Play slowly", and ship the tip only
-   with the owner's sign-off to drop it or a named source.
+9. **The miss tip.** No content source exists. Default: keep the tip in scope as a Must in 51-6, with "Play slowly";
+   the owner names a source, or signs off the drop, before the tip is removed.
+10. **HSK shortcuts before epic 55.** Writing, Mock exam and Words left link to the existing pages until 55 rebuilds
+    them. Default: show the shortcuts before 55 ships, and class the target difference as Later epic 55.
+11. **Close target on `session-new`.** The wireframe sends Close to `hsk-resume`, an epic 55 screen. Default: until 55
+    ships, Close goes to `today-everyday`; the difference is classed Later epic 55.
 
 ### Differences from the wireframe
 
 What will still differ when the epic is done, classed per
 [`docs/planning/epics-50-58.md`](../../planning/epics-50-58.md#differences-from-the-wireframe). Anything else in
-these 26 screens is in scope and must match.
+these 26 screens is in scope and must match. The miss tip is not listed: it is in scope (51-6) until the owner signs
+off a drop (open question 9).
 
-| Screen                                 | Difference                       | Class         |
-| -------------------------------------- | -------------------------------- | ------------- |
-| `today-everyday`                       | no "Speaking this week" minutes  | Later epic 56 |
-| `session-answer`, `session-new-answer` | no "Report"                      | Later epic 57 |
-| `session-summary`                      | no "Save by creating an account" | Later epic 52 |
-| Menu                                   | no Feedback entry                | Later epic 57 |
+| Screen                                 | Difference                                                                  | Class         |
+| -------------------------------------- | --------------------------------------------------------------------------- | ------------- |
+| `today-everyday`                       | no "Speaking this week" minutes                                             | Later epic 56 |
+| `today-hsk`                            | "HSK shortcuts" (Writing, Mock exam, Words left) link to the existing pages | Later epic 55 |
+| `session-new`                          | Close goes to `today-everyday`, not `hsk-resume`                            | Later epic 55 |
+| `session-answer`, `session-new-answer` | no "Report"                                                                 | Later epic 57 |
+| `session-summary`                      | no "Save by creating an account"                                            | Later epic 52 |
+| Menu                                   | no Feedback entry                                                           | Later epic 57 |
 
 No spine issue is needed: audio, recording, handwriting and tappable words are covered by components the app has.
 
@@ -158,6 +171,15 @@ first pass.
 | Sentence      | `Input`; `usePitchCapture` for Record and Play mine, no scoring                                                 |
 | Word sheet    | repo `Sheet`; `useWordLookup`, `useSaveWord`; Play and Save both `secondary`                                    |
 
-**State list per control:** every control shows default, hover, focus-visible, active, disabled, loading, empty,
-error. A control with no state in a given row (for example `empty` on the Start button) is marked not applicable in the
-screen check.
+The repo `Sheet` (`apps/frontend/src/shared/components/Sheet/Sheet.tsx`) is repo-owned, not spine; the owner confirms
+this placement. Every component named above was checked to exist in `apps/frontend/src`.
+
+**State list per control** (spine sets, as the UI/UX pass recorded them; each is re-checked against the spine contract
+at build): Button: default, hover, focus, pressed, disabled, loading. Input: default, hover, focus, disabled, error.
+Progress: default, hover, focus, pressed, disabled, loading, empty, error, success. Alert and Skeleton are not
+interactive; the screen-level states carry their state. Each story's "Screens" table lists the rows that apply to a
+screen; a row that does not apply carries its reason. The owner confirms the loading, empty and error rows.
+
+**Screen-level states:** loading (`today-loading`), error (`today-error`, `session-savefail`), offline
+(`today-offline`), resume (`today-resume`), expired (`session-expired`), empty (`today-done`). No guest state is here;
+guest states are epic 52.

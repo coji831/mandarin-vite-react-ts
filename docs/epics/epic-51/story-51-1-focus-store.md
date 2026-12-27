@@ -23,6 +23,15 @@ fields are `track` (`fast_casual` | `standard_hsk`) and `goalObjective` on the l
 - [ ] A signed-in learner's focus is stored per user (open question 2: user column by default).
 - [ ] A guest's focus is kept in local storage and falls back to `everyday` when unset; no crash.
 
+### Screens
+
+This story owns no screen. It records the focus control the Today screens use (`today-everyday`, `today-hsk`,
+`today-offline`; `today-back` has no toggle).
+
+| Screen                                         | Frame                                 | Controls (variant · text → target)                                                                    | States                                                                                 | Value sources                                                                |
+| ---------------------------------------------- | ------------------------------------- | ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `today-everyday`, `today-hsk`, `today-offline` | focus toggle row, under the title row | `Button` `control-active` "Everyday" (`aria-pressed`) → stays; `Button` `control` "HSK" → `today-hsk` | Button set: default, hover, focus, pressed, disabled, loading (owner confirms loading) | focus store: `'everyday' \| 'hsk'`, per user; guest fallback open question 2 |
+
 ### Rules
 
 - No state inside a `components/` directory; the store lives in a store or hook module.

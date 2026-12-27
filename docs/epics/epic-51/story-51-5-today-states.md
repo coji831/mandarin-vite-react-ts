@@ -21,9 +21,19 @@ type: story
 - [ ] `today-offline`: the wireframe notice ("Answers are kept on this device and sent later") above the plan card and
       Start. Ratings that cannot be sent go to `ratingOutbox`.
 
+### Screens
+
+| Screen          | Frame                                                                                              | Controls (variant · text → target)                                                                 | States                                                                                                                                                                   | Value sources                                                                                                                                             |
+| --------------- | -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `today-loading` | title row, alert "Loading your session…", two spine `Skeleton` cards                               | none                                                                                               | screen state: loading (owner confirms). Button rows not applicable: no button is shown while loading                                                                     | none while loading; the step list (51-2) arrives later                                                                                                    |
+| `today-error`   | title row, alert "We could not load your session. Your progress is safe."                          | `Button` `primary` "Try again" → `today-everyday`; `Button` `secondary` "Read something" → `read`  | screen state: error (owner confirms). Button set: default, hover, focus, pressed, disabled, loading                                                                      | none; the message is fixed text                                                                                                                           |
+| `today-done`    | card "Done for today", "14 reviewed · 3 words moved up · next review tomorrow"                     | `Button` `secondary` "Read something" → `read`; `Button` `secondary` "Practise speaking" → `speak` | screen state: empty (owner question 6: the card without run counts when nothing is due and no run exists). Button set: default, hover, focus, pressed, disabled, loading | "14 reviewed": ratings of this run; "3 words moved up": ratings that lengthened an interval; "next review tomorrow": `SrsCardState` rows due the next day |
+| `today-offline` | alert "You are offline. Answers are kept on this device and sent later."; card as `today-everyday` | `Button` `primary` "Start" → `session-front`                                                       | screen state: offline. Button set: default, hover, focus, pressed, disabled, loading                                                                                     | ratings that cannot be sent: `ratingOutbox` (`apps/frontend/src/features/review/services/ratingOutbox.ts`)                                                |
+
 ### Rules
 
-- Every control lists its states: default, hover, focus-visible, active, disabled, loading, empty, error.
+- Every control lists its states: default, hover, focus, pressed, disabled, loading (Button); a row that does not apply
+  carries its reason in the table.
 
 ## Verification
 
