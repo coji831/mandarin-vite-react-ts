@@ -33,6 +33,7 @@ vi.mock("../../../readers/services/passageService", () => ({
 }));
 
 import {
+  fetchNewRunWord,
   fetchRunItems,
   fetchRunPassage,
   RUN_ITEM_COUNT,
@@ -174,5 +175,30 @@ describe("recordRunWrite (epic 51 / story 51-7)", () => {
 
     await expect(recordRunWrite("user-1", "大", "needs_practice")).resolves.toBe(false);
     expect(mocks.sendPendingRatings).not.toHaveBeenCalled();
+  });
+});
+
+describe("fetchNewRunWord (story 51-8)", () => {
+  beforeEach(() => {
+    mocks.fetchItems.mockReset();
+  });
+
+  it("returns null for a guest without reading the word queue", async () => {
+    expect(await fetchNewRunWord(false)).toBeNull();
+    expect(mocks.fetchItems).not.toHaveBeenCalled();
+  });
+
+  it("returns the first unstudied word from the all-word scan", async () => {
+    const studied = { ...item, id: "w1", studyCount: 2 };
+    const fresh = { ...item, id: "w9", studyCount: 0 };
+    mocks.fetchItems.mockResolvedValueOnce([studied, fresh]);
+
+    expect(await fetchNewRunWord(true)).toEqual(fresh);
+    expect(mocks.fetchItems).toHaveBeenCalledWith("all", "word", 50);
+  });
+
+  it("returns null when every scanned word has been studied", async () => {
+    mocks.fetchItems.mockResolvedValueOnce([{ ...item, studyCount: 1 }]);
+    expect(await fetchNewRunWord(true)).toBeNull();
   });
 });

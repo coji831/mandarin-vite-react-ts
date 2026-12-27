@@ -12,6 +12,7 @@ import type { ReviewItem } from "../../../review/types";
 const mocks = vi.hoisted(() => ({
   fetchRunItems: vi.fn(),
   fetchRunPassage: vi.fn(),
+  fetchNewRunWord: vi.fn(),
   recordRunRating: vi.fn(),
   recordRunWrite: vi.fn(),
   auth: { isAuthenticated: true, user: { id: "user-1" } },
@@ -20,6 +21,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock("../../services/runService", () => ({
   fetchRunItems: mocks.fetchRunItems,
   fetchRunPassage: mocks.fetchRunPassage,
+  fetchNewRunWord: mocks.fetchNewRunWord,
   recordRunRating: mocks.recordRunRating,
   recordRunWrite: mocks.recordRunWrite,
 }));
@@ -53,6 +55,7 @@ describe("useSessionRun", () => {
     vi.clearAllMocks();
     mocks.fetchRunItems.mockResolvedValue([item]);
     mocks.fetchRunPassage.mockResolvedValue(null);
+    mocks.fetchNewRunWord.mockResolvedValue(null);
     mocks.recordRunRating.mockResolvedValue(true);
   });
 
@@ -279,5 +282,120 @@ describe("useSessionRun write step (epic 51 / story 51-7)", () => {
     act(() => result.current.writeContinue());
 
     expect(result.current.step).toBe("sentence");
+  });
+});
+
+const newWord: ReviewItem = {
+  ...item,
+  id: "w3",
+  itemId: "word-pengyou",
+  front: "péngyou",
+  character: "朋友",
+  plainPinyin: "pengyou",
+  correctTone: 2,
+  meaning: "friend",
+  studyCount: 0,
+};
+
+describe("useSessionRun new word and summary (epic 51 / story 51-8)", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.fetchRunItems.mockResolvedValue([item]);
+    mocks.fetchRunPassage.mockResolvedValue({ title: "Tea", knownWordRatio: 0.96, sentence: null });
+    mocks.fetchNewRunWord.mockResolvedValue(newWord);
+    mocks.recordRunRating.mockResolvedValue(true);
+  });
+
+  it("adds the new word after the due items, and starts on newWord for it", async () => {
+    const { result } = renderHook(() => useSessionRun());
+    await waitFor(() => expect(result.current.loadStatus).toBe("ready"));
+
+    act(() => result.current.skipToRead());
+    act(() => result.current.readDone());
+    act(() => result.current.finish());
+    expect(result.current.step).toBe("newWord");
+    expect(result.current.item).toEqual(newWord);
+  });
+
+  it("starts on newWord when nothing is due but a new word exists", async () => {
+    mocks.fetchRunItems.mockResolvedValueOnce([]);
+    const { result } = renderHook(() => useSessionRun());
+    await waitFor(() => expect(result.current.loadStatus).toBe("ready"));
+
+    expect(result.current.step).toBe("newWord");
+    expect(result.current.item).toEqual(newWord);
+  });
+
+  it("Show answer on the new word goes to newAnswer; Again goes to read, Good to read-rated", async () => {
+    mocks.fetchRunItems.mockResolvedValueOnce([]);
+    const { result } = renderHook(() => useSessionRun());
+    await waitFor(() => expect(result.current.loadStatus).toBe("ready"));
+
+    act(() => result.current.showAnswer());
+    expect(result.current.step).toBe("newAnswer");
+    act(() => result.current.rate("again"));
+    expect(result.current.step).toBe("read");
+  });
+
+  it("Good on the new word goes to read-rated and keeps the rating", async () => {
+    mocks.fetchRunItems.mockResolvedValueOnce([]);
+    const { result } = renderHook(() => useSessionRun());
+    await waitFor(() => expect(result.current.loadStatus).toBe("ready"));
+
+    act(() => result.current.showAnswer());
+    act(() => result.current.rate("good"));
+    expect(result.current.step).toBe("readRated");
+    expect(mocks.recordRunRating).toHaveBeenCalledWith("user-1", newWord, "good");
+  });
+
+  it("the summary counts the rated items and the passage reads finished", async () => {
+    const { result } = renderHook(() => useSessionRun());
+    await waitFor(() => expect(result.current.loadStatus).toBe("ready"));
+    expect(result.current.summary).toEqual({ reviewed: 0, storiesRead: 0 });
+
+    act(() => result.current.showAnswer());
+    act(() => result.current.rate("good"));
+    act(() => result.current.readDone());
+    act(() => result.current.finish());
+    act(() => result.current.showAnswer());
+    act(() => result.current.rate("easy"));
+    act(() => result.current.readDone());
+    act(() => result.current.finish());
+    act(() => result.current.skipToRead());
+    act(() => result.current.readDone());
+    act(() => result.current.finish());
+
+    expect(result.current.step).toBe("summary");
+    expect(result.current.summary).toEqual({ reviewed: 2, storiesRead: 1 });
+  });
+
+  it("reload starts a new run with the counts cleared", async () => {
+    const { result } = renderHook(() => useSessionRun());
+    await waitFor(() => expect(result.current.loadStatus).toBe("ready"));
+    act(() => result.current.showAnswer());
+    act(() => result.current.rate("good"));
+    expect(result.current.summary.reviewed).toBe(1);
+
+    act(() => result.current.reload());
+    await waitFor(() => expect(result.current.loadStatus).toBe("ready"));
+    expect(result.current.step).toBe("front");
+    expect(result.current.summary).toEqual({ reviewed: 0, storiesRead: 0 });
+  });
+
+  it("a guest run has no new word, so it ends on the summary after the due items", async () => {
+    mocks.auth.isAuthenticated = false;
+    mocks.auth.user = null as unknown as typeof mocks.auth.user;
+    mocks.fetchNewRunWord.mockResolvedValueOnce(null);
+    try {
+      const { result } = renderHook(() => useSessionRun());
+      await waitFor(() => expect(result.current.loadStatus).toBe("ready"));
+      act(() => result.current.skipToRead());
+      act(() => result.current.readDone());
+      act(() => result.current.finish());
+      expect(result.current.step).toBe("summary");
+    } finally {
+      mocks.auth.isAuthenticated = true;
+      mocks.auth.user = { id: "user-1" } as typeof mocks.auth.user;
+    }
   });
 });

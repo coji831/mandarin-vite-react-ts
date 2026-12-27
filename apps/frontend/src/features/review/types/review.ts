@@ -48,6 +48,8 @@ export type ReviewItem = {
   category?: string;
   nextReview?: string;
   intervalDays?: number;
+  /** How many times the learner has studied this item; 0 for an unstudied word (the run's new word). */
+  studyCount?: number;
   /** The hanzi character for display (falls back to `front`) */
   character?: string;
   /** Pinyin without tone marks (e.g., "hao"). Phase 3: prefer `plainPinyin`. */

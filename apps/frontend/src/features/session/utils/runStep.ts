@@ -1,8 +1,8 @@
 /**
  * @file features/session/utils/runStep.ts
- * @description The daily run's step machine (Epic 51 / Story 51-6). Pure transitions: front, answer, miss, read,
- *   read-rated and sentence, then the summary placeholder that 51-8 replaces. The write step (51-7) is not in the
- *   machine yet: read goes to sentence.
+ * @description The daily run's step machine (Epic 51 / Stories 51-6 to 51-8). Pure transitions: front, answer, miss,
+ *   read, read-rated, write, write-result and sentence for a due item; newWord and newAnswer for the unstudied word the
+ *   run adds at the end; then the summary. A new word's Again goes to read (not miss), per the 51-8 frame.
  */
 import type { Rating } from "../../review/types";
 import { RUN_STEP_COUNT } from "../constants/runCopy";
@@ -16,6 +16,8 @@ export type RunStep =
   | "write"
   | "writeResult"
   | "sentence"
+  | "newWord"
+  | "newAnswer"
   | "summary";
 
 /**
@@ -25,7 +27,9 @@ export type RunStep =
 export function runStepNumber(step: RunStep): number {
   switch (step) {
     case "front":
+    case "newWord":
       return 1;
+    case "newAnswer":
     case "answer":
     case "miss":
       return 2;
@@ -43,6 +47,11 @@ export function runStepNumber(step: RunStep): number {
 /** Where a rating leads: Again goes to the miss step, Good and Easy to read-rated. */
 export function stepAfterRating(rating: Rating): RunStep {
   return rating === "again" ? "miss" : "readRated";
+}
+
+/** Where a new word's rating leads: Again goes to read (the new word has no miss step), Good and Easy to read-rated. */
+export function stepAfterNewRating(rating: Rating): RunStep {
+  return rating === "again" ? "read" : "readRated";
 }
 
 /** Progress as a percentage of the four steps, for the progress bar. */

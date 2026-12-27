@@ -1,18 +1,25 @@
 /**
  * @file features/session/hooks/useSessionRun.ts
- * @description State of the daily run (Epic 51 / Stories 51-6 and 51-7): the due items and the read passage (loaded
- *   together), the item index, the current step, and the rating status. The run loops over the items: each one goes
- *   through front, answer or miss, read, then the write step when due (signed in, subset character), then sentence;
- *   the next item starts on front, and when the queue is done the run moves to the summary placeholder. A rating moves
- *   the run at once and is kept through `recordRunRating`; its status is "sending" until the outbox settles, then
- *   "saved" or "kept". The write step's state is in `useWriteStep`. The hook calls the run service only.
+ * @description State of the daily run (Epic 51 / Stories 51-6 to 51-8): the due items, the read passage and the new word
+ *   (loaded together), the item index, the current step, and the rating status. The queue is the due items, then the
+ *   new word when there is one. Each due item goes through front, answer or miss, read, then the write step when due
+ *   (signed in, subset character), then sentence. The new word goes through newWord, newAnswer, read (or read-rated),
+ *   the write step when due, then sentence. When the queue is done the run moves to the summary, which reads the counts
+ *   this hook keeps: the ratings made and the passage reads finished. A rating moves the run at once and is kept
+ *   through `recordRunRating`; its status is "sending" until the outbox settles, then "saved" or "kept". The write
+ *   step's state is in `useWriteStep`. The hook calls the run service only.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "../../auth";
 import type { Rating, ReviewItem } from "../../review/types";
-import { stepAfterRating, type RunStep } from "../utils/runStep";
+import { stepAfterNewRating, stepAfterRating, type RunStep } from "../utils/runStep";
 import { isWriteDue } from "../utils/writeStep";
-import { fetchRunItems, fetchRunPassage, recordRunRating } from "../services/runService";
+import {
+  fetchNewRunWord,
+  fetchRunItems,
+  fetchRunPassage,
+  recordRunRating,
+} from "../services/runService";
 import type { RunPassage } from "../services/runService";
 import { useWriteStep, type UseWriteStepResult } from "./useWriteStep";
 
@@ -27,6 +34,8 @@ export interface UseSessionRunResult {
   step: RunStep;
   ratingStatus: RatingStatus;
   lastRating: Rating | null;
+  /** The run's totals for the summary: the items rated, and the stories read (0 or 1: the run reads one passage). */
+  summary: { reviewed: number; storiesRead: number };
   showAnswer: () => void;
   /** Front "Skip this": goes to read without a rating. */
   skipToRead: () => void;
@@ -49,9 +58,15 @@ export interface UseSessionRunResult {
   reload: () => void;
 }
 
-type LoadSnapshot = { status: RunLoadStatus; items: ReviewItem[]; passage: RunPassage | null };
+type LoadSnapshot = {
+  status: RunLoadStatus;
+  items: ReviewItem[];
+  passage: RunPassage | null;
+  newWord: ReviewItem | null;
+};
 
-const LOADING: LoadSnapshot = { status: "loading", items: [], passage: null };
+const LOADING: LoadSnapshot = { status: "loading", items: [], passage: null, newWord: null };
+const FAILED: LoadSnapshot = { status: "failed", items: [], passage: null, newWord: null };
 
 export function useSessionRun(): UseSessionRunResult {
   const { isAuthenticated, user } = useAuth();
@@ -62,17 +77,26 @@ export function useSessionRun(): UseSessionRunResult {
   const [step, setStep] = useState<RunStep>("front");
   const [ratingStatus, setRatingStatus] = useState<RatingStatus>("idle");
   const [lastRating, setLastRating] = useState<Rating | null>(null);
+  const [ratedCount, setRatedCount] = useState(0);
+  const [readsFinished, setReadsFinished] = useState(0);
   // Each rating gets a sequence number so a late settle from an earlier item cannot overwrite a newer status.
   const ratingSeq = useRef(0);
 
   useEffect(() => {
     let active = true;
-    Promise.all([fetchRunItems(isAuthenticated), fetchRunPassage()])
-      .then(([items, passage]) => {
-        if (active) setSnapshot({ status: "ready", items, passage });
+    Promise.all([
+      fetchRunItems(isAuthenticated),
+      fetchRunPassage(),
+      fetchNewRunWord(isAuthenticated),
+    ])
+      .then(([items, passage, newWord]) => {
+        if (!active) return;
+        setSnapshot({ status: "ready", items, passage, newWord });
+        // With nothing due, a new word is the first step of the run.
+        setStep(items.length === 0 && newWord ? "newWord" : "front");
       })
       .catch(() => {
-        if (active) setSnapshot({ status: "failed", items: [], passage: null });
+        if (active) setSnapshot(FAILED);
       });
     return () => {
       active = false;
@@ -83,10 +107,15 @@ export function useSessionRun(): UseSessionRunResult {
     setSnapshot(LOADING);
     setIndex(0);
     setStep("front");
+    setRatedCount(0);
+    setReadsFinished(0);
     setAttempt((n) => n + 1);
   }, []);
 
-  const item = snapshot.items[index] ?? null;
+  // The queue: the due items, then the new word when there is one (the new word is always the last entry).
+  const queue = snapshot.newWord ? [...snapshot.items, snapshot.newWord] : snapshot.items;
+  const item = queue[index] ?? null;
+  const isNewItem = snapshot.newWord !== null && index === snapshot.items.length;
   const write = useWriteStep(item, userId);
 
   const rate = useCallback(
@@ -94,8 +123,9 @@ export function useSessionRun(): UseSessionRunResult {
       if (!item) return;
       const seq = ++ratingSeq.current;
       setLastRating(rating);
+      setRatedCount((n) => n + 1);
       setRatingStatus("sending");
-      setStep(stepAfterRating(rating));
+      setStep(isNewItem ? stepAfterNewRating(rating) : stepAfterRating(rating));
       recordRunRating(userId, item, rating)
         .then((sent) => {
           if (seq === ratingSeq.current) setRatingStatus(sent ? "saved" : "kept");
@@ -104,21 +134,23 @@ export function useSessionRun(): UseSessionRunResult {
           if (seq === ratingSeq.current) setRatingStatus("kept");
         });
     },
-    [item, userId],
+    [item, isNewItem, userId],
   );
 
-  // Finishing an item starts the next one on front; with the queue done, the run ends on the summary.
+  // Finishing an item starts the next one (on newWord when it is the new word); with the queue done, the run ends on
+  // the summary.
   const finish = useCallback(() => {
     ratingSeq.current++;
     setRatingStatus("idle");
     setLastRating(null);
-    if (index + 1 < snapshot.items.length) {
+    if (index + 1 < queue.length) {
+      const nextIsNew = snapshot.newWord !== null && index + 1 === snapshot.items.length;
       setIndex(index + 1);
-      setStep("front");
+      setStep(nextIsNew ? "newWord" : "front");
     } else {
       setStep("summary");
     }
-  }, [index, snapshot.items.length]);
+  }, [index, queue.length, snapshot.items.length, snapshot.newWord]);
 
   return {
     loadStatus: snapshot.status,
@@ -127,11 +159,16 @@ export function useSessionRun(): UseSessionRunResult {
     step,
     ratingStatus,
     lastRating,
-    showAnswer: () => setStep("answer"),
+    summary: {
+      reviewed: ratedCount,
+      storiesRead: snapshot.passage !== null && readsFinished > 0 ? 1 : 0,
+    },
+    showAnswer: () => setStep(isNewItem ? "newAnswer" : "answer"),
     skipToRead: () => setStep("read"),
     rate,
     continueFromMiss: () => setStep("read"),
     readDone: () => {
+      setReadsFinished((n) => n + 1);
       if (item && isWriteDue(item, isAuthenticated)) {
         write.reset();
         setStep("write");

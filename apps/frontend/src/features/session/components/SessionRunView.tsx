@@ -1,8 +1,9 @@
 /**
  * @file features/session/components/SessionRunView.tsx
- * @description The daily run on bare `/session` (Epic 51 / Stories 51-6 and 51-7): front, answer or miss, read, the
- *   write step when due, write result, and sentence, in order, then the summary placeholder that 51-8 replaces. The
- *   hook loads the card and the passage and moves the steps; this component picks the frame and the body for the step.
+ * @description The daily run on bare `/session` (Epic 51 / Stories 51-6 to 51-8): front, answer or miss, read, the write
+ *   step when due, write result and sentence, in order, for each due item; then the new word (newWord, newAnswer and the
+ *   same read, write and sentence) when there is one; then the summary. The hook loads the items and moves the steps;
+ *   this component picks the frame and the body for the step.
  */
 import { Skeleton } from "@coji831/spine-react";
 import { Button, PageShell, PageStack } from "shared/components";
@@ -10,7 +11,9 @@ import { RUN_COPY } from "../constants/runCopy";
 import { useSessionRun } from "../hooks/useSessionRun";
 import { RunFrame, type RunFrameProps } from "./RunFrame";
 import { AnswerBody, FrontBody, MissBody, ReadBody } from "./RunSteps";
+import { NewAnswerBody, NewWordBody } from "./NewWordSteps";
 import { SentenceStep } from "./SentenceStep";
+import { SessionSummary } from "./SessionSummary";
 import { WriteBody, WriteResultBody } from "./WriteSteps";
 
 export function SessionRunView() {
@@ -32,15 +35,14 @@ export function SessionRunView() {
     );
   }
 
-  const { item, passage, step } = run;
+  const { item, step } = run;
   if (step === "summary") {
-    // Placeholder: the summary is story 51-8, which replaces this view.
     return (
-      <PageShell archetype="detail">
-        <PageStack size="default">
-          <p className="font-sm text-secondary m-0">{RUN_COPY.summaryPlaceholder}</p>
-        </PageStack>
-      </PageShell>
+      <SessionSummary
+        reviewed={run.summary.reviewed}
+        storiesRead={run.summary.storiesRead}
+        onOneMoreRound={run.reload}
+      />
     );
   }
 
@@ -65,6 +67,20 @@ function frameFor(
           main: { label: RUN_COPY.showAnswer, onClick: run.showAnswer, disabled: !hasItem },
         },
         body: <FrontBody hasItem={hasItem} />,
+      };
+    case "newWord":
+      return {
+        props: {
+          step,
+          onSkip: run.skipToRead,
+          main: { label: RUN_COPY.showAnswer, onClick: run.showAnswer, disabled: !hasItem },
+        },
+        body: item ? <NewWordBody item={item} /> : null,
+      };
+    case "newAnswer":
+      return {
+        props: { step },
+        body: item ? <NewAnswerBody item={item} onRate={run.rate} /> : null,
       };
     case "answer":
       return {

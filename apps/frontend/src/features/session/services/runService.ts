@@ -35,6 +35,20 @@ export async function fetchRunItems(isAuthenticated: boolean): Promise<ReviewIte
     : fetchGuestReviewItems(RUN_ITEM_TYPE, RUN_ITEM_COUNT);
 }
 
+/** How many words the new-word scan reads from the word queue before it stops looking for an unstudied one. */
+export const NEW_WORD_SCAN_COUNT = 50;
+
+/**
+ * The run's new word: the first word the learner has not studied yet (`studyCount` 0) in the word queue. Signed in
+ * only; a guest run has no new word (guest screens are epic 52). Null when none is found in the scan.
+ * stub: the "N left at HSK 1" count is not drawn; the HSK count source belongs to epic 55.
+ */
+export async function fetchNewRunWord(isAuthenticated: boolean): Promise<ReviewItem | null> {
+  if (!isAuthenticated) return null;
+  const items = await reviewService.fetchItems("all", RUN_ITEM_TYPE, NEW_WORD_SCAN_COUNT);
+  return items.find((item) => (item.studyCount ?? 0) === 0) ?? null;
+}
+
 /**
  * The first passage of the library, with its first sentence. Null when the library is empty.
  * stub: replaced by epic 54. The reader owns the passage source; until then the run reads the first library passage.

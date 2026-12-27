@@ -13,6 +13,7 @@ const mocks = vi.hoisted(() => ({
   strokeTotal: null as number | null,
   fetchRunItems: vi.fn(),
   fetchRunPassage: vi.fn(),
+  fetchNewRunWord: vi.fn(),
   recordRunRating: vi.fn(),
   recordRunWrite: vi.fn(),
 }));
@@ -20,6 +21,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock("../../services/runService", () => ({
   fetchRunItems: mocks.fetchRunItems,
   fetchRunPassage: mocks.fetchRunPassage,
+  fetchNewRunWord: mocks.fetchNewRunWord,
   recordRunRating: mocks.recordRunRating,
   recordRunWrite: mocks.recordRunWrite,
 }));
@@ -76,6 +78,7 @@ describe("SessionRunView write step", () => {
     mocks.strokeTotal = null;
     mocks.fetchRunItems.mockResolvedValue([item]);
     mocks.fetchRunPassage.mockResolvedValue(null);
+    mocks.fetchNewRunWord.mockResolvedValue(null);
     mocks.recordRunRating.mockResolvedValue(true);
     mocks.recordRunWrite.mockResolvedValue(true);
   });
