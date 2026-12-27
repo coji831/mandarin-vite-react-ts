@@ -1,14 +1,16 @@
 /**
  * @file features/today/hooks/useTodayView.ts
- * @description The Today screen's data (Epic 51 / Story 51-4). Reads the learner's focus through `useFocus` (a signed-in
- *   learner, so the focus is the stored one) and the daily step list through `fetchDailyStepList`. The hook calls the
- *   services; it never touches `apiClient`.
+ * @description The Today screen's data (Epic 51 / Story 51-4, extended in 51-5). Reads the learner's focus through
+ *   `useFocus` (a signed-in learner, so the focus is the stored one), the daily step list through
+ *   `fetchDailyStepList`, and the device's online state through `useOnlineStatus`. The hook calls the services; it
+ *   never touches `apiClient`.
  *
- * `stepList` is null until the list loads. A failed load sets `stepListStatus` to `failed`; the loading and error
- * screens are story 51-5.
+ * `stepList` is null until the list loads. A failed load sets `stepListStatus` to `failed`; `reloadStepList` sets it
+ * back to `loading` and fetches again (the "Try again" action on the error screen).
  */
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { DailyStepList, Focus } from "@mandarin/shared-types";
+import { useOnlineStatus } from "features/audio-first";
 import { useFocus } from "features/focus";
 import { fetchDailyStepList } from "../services/dailyStepListService";
 
@@ -19,6 +21,8 @@ export interface UseTodayViewResult {
   setFocus: (next: Focus) => Promise<void>;
   stepList: DailyStepList | null;
   stepListStatus: TodayStepListStatus;
+  online: boolean;
+  reloadStepList: () => void;
 }
 
 type StepListSnapshot = {
@@ -30,7 +34,9 @@ const LOADING_SNAPSHOT: StepListSnapshot = { status: "loading", stepList: null }
 
 export function useTodayView(): UseTodayViewResult {
   const { focus, setFocus } = useFocus(false);
+  const online = useOnlineStatus();
   const [snapshot, setSnapshot] = useState<StepListSnapshot>(LOADING_SNAPSHOT);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -44,6 +50,11 @@ export function useTodayView(): UseTodayViewResult {
     return () => {
       active = false;
     };
+  }, [attempt]);
+
+  const reloadStepList = useCallback(() => {
+    setSnapshot(LOADING_SNAPSHOT);
+    setAttempt((n) => n + 1);
   }, []);
 
   return {
@@ -51,5 +62,7 @@ export function useTodayView(): UseTodayViewResult {
     setFocus,
     stepList: snapshot.stepList,
     stepListStatus: snapshot.status,
+    online,
+    reloadStepList,
   };
 }

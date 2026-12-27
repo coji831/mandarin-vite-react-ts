@@ -7,7 +7,7 @@ type: story
 
 # Story 51-5: Today states
 
-**Status:** planned
+**Status:** completed
 
 ## Requirement
 
@@ -38,11 +38,24 @@ type: story
 
 ## Verification
 
-| Command             | Result                         |
-| ------------------- | ------------------------------ |
-| `npm run test:full` | Pending: filled at story close |
+| Command                                                                                                                                                   | Result                                                                                                                                                                                                                                                                                                                                                          |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `NODE_OPTIONS=--no-experimental-webstorage npx vitest run src/features/today src/pages/__tests__/Dashboard.test.tsx` (from `apps/frontend`)               | Pass: 7 files, 33 tests. Covers the state precedence (`todayScreen.test.ts`), loading notice, error notice with Try again (reloads the list) and Read something, offline notice above the plan card with Start kept, done card with no run counts and Practise speaking, the reload and online hook (`useTodayView.test.tsx`), and the Dashboard loading shell. |
+| `npm run build`                                                                                                                                           | Pass: workspace type-check and build (gate 4).                                                                                                                                                                                                                                                                                                                  |
+| `npm run lint`                                                                                                                                            | Pass: 0 errors; the touched files add no warnings.                                                                                                                                                                                                                                                                                                              |
+| `npm run lint:css --workspace=@mandarin/frontend`                                                                                                         | Pass: 0 errors; no stylesheet changed.                                                                                                                                                                                                                                                                                                                          |
+| `npx prettier --check apps/frontend/src/features/today apps/frontend/src/features/dashboard/docs/design.md docs/epics/epic-51/story-51-5-today-states.md` | Pass (gate 1).                                                                                                                                                                                                                                                                                                                                                  |
+| `npm run design-audit`                                                                                                                                    | No error in the touched files. One advisory warning on `features/today/components/TodayView.tsx` (uniform `gap-sm` rhythm), inherited from 51-4. Repo-wide totals are the pre-existing backlog (KF-006).                                                                                                                                                        |
+| `npm run test:full`                                                                                                                                       | Not run at this story; run at epic close (gate 6).                                                                                                                                                                                                                                                                                                              |
 
 ## Status
 
-- Commits: —
-- Not done / limitations: `today-resume` is 51-9.
+- Commits: recorded by `npm run epic:close`.
+- Built: `features/today/utils/todayScreen.ts` (`resolveTodayScreen`: offline, loading, error, done, ready); `TodayStateViews` (`today-loading`, `today-error`, `today-done`); `TodayView` draws the offline notice above the everyday or HSK frame; `useTodayView` returns `online` and `reloadStepList`; copy in `constants/copy.ts`.
+- Decided (owner questions 5 and 6): `today-done` shows "Done for today" with no run counts, because no run exists until 51-6; the done card replaces the 51-4 "Nothing due today" line.
+- Not done / limitations:
+  - `today-resume` is 51-9.
+  - The run counts ("14 reviewed · 3 words moved up · next review tomorrow") are not drawn: they need a run (51-6) and the `SrsCardState` source (51-8).
+  - No rating is produced on Today in this story, so `ratingOutbox` is not written here; the offline notice only tells the learner that answers are kept. Wiring the outbox belongs to the run (51-6) and the session flow (51-9).
+  - The `today-back` stub is not reached from `/` (epic 53 owns the activity source).
+  - The focus save-failure treatment that 51-4 deferred to 51-5 is not drawn: the screen states above do not include it, and the wireframe has no frame for it.

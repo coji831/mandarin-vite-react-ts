@@ -1,28 +1,56 @@
 /**
  * @file features/today/components/TodayView.tsx
- * @description The signed-in Today screen on `/` (Epic 51 / Story 51-4): the everyday and HSK views. The frame is the
- *   title row (the global Menu sits in `AppTopBar`), the focus toggle, the plan card, the full-width primary Start
- *   (to `session_page`), then the secondary block: "Practise speaking" for everyday, "HSK shortcuts" for HSK.
+ * @description The signed-in Today screen on `/` (Epic 51 / Stories 51-4 and 51-5). `resolveTodayScreen` picks the
+ *   screen: loading, error and done are the state views in `TodayStateViews`; offline and ready draw the everyday or
+ *   HSK frame: the title row (the global Menu sits in `AppTopBar`), the offline notice when offline, the focus toggle,
+ *   the plan card when steps are due, the full-width primary Start (to `session_page`), then the secondary block:
+ *   "Practise speaking" for everyday, "HSK shortcuts" for HSK.
  *
- * The plan card reads the daily step list (`GET /v1/assistant/daily-steps`). While the list loads or after it fails,
- * the card is not drawn: the loading and error screens are story 51-5. The HSK shortcuts link to the existing pages
- * until epic 55 rebuilds them (question 10).
+ * The HSK shortcuts link to the existing pages until epic 55 rebuilds them (question 10).
  */
 import { useNavigate } from "react-router-dom";
-import { Box } from "@coji831/spine-react";
+import { Alert, Box } from "@coji831/spine-react";
 import type { DailyStep, DailyStepList, Focus } from "@mandarin/shared-types";
 import { Button, PageHeader, PageStack } from "shared/components";
 import { hsk_page, session_page, speak_page, test_mock, write_page } from "shared/constants";
+import { OFFLINE_TITLE } from "../constants/copy";
 import { useTodayView } from "../hooks/useTodayView";
+import { resolveTodayScreen } from "../utils/todayScreen";
 import { stepLine } from "../utils/stepLine";
+import { TodayDoneView, TodayErrorView, TodayLoadingView } from "./TodayStateViews";
 
 export function TodayView() {
+  const { focus, setFocus, stepList, stepListStatus, online, reloadStepList } = useTodayView();
+  const screen = resolveTodayScreen({ online, stepListStatus, stepList });
+
+  if (screen === "loading") return <TodayLoadingView />;
+  if (screen === "error") return <TodayErrorView onRetry={reloadStepList} />;
+  if (screen === "done") return <TodayDoneView />;
+  return (
+    <TodayPlanView
+      focus={focus}
+      setFocus={setFocus}
+      stepList={stepList}
+      offline={screen === "offline"}
+    />
+  );
+}
+
+interface TodayPlanViewProps {
+  focus: Focus;
+  setFocus: (next: Focus) => Promise<void>;
+  stepList: DailyStepList | null;
+  offline: boolean;
+}
+
+function TodayPlanView({ focus, setFocus, stepList, offline }: TodayPlanViewProps) {
   const navigate = useNavigate();
-  const { focus, setFocus, stepList, stepListStatus } = useTodayView();
 
   return (
     <PageStack size="default">
       <PageHeader title="Today" />
+
+      {offline ? <Alert tone="warn" title={OFFLINE_TITLE} /> : null}
 
       <div role="group" aria-label="Focus" className="flex gap-sm">
         <Button
@@ -41,7 +69,7 @@ export function TodayView() {
         </Button>
       </div>
 
-      {stepListStatus === "ready" && stepList ? <TodayPlanCard stepList={stepList} /> : null}
+      {stepList && stepList.steps.length > 0 ? <TodayPlanCard stepList={stepList} /> : null}
 
       <Button variant="primary" size="lg" className="w-full" onClick={() => navigate(session_page)}>
         Start
@@ -78,11 +106,9 @@ function TodayPlanCard({ stepList }: { stepList: DailyStepList }) {
   return (
     <Box as="section" variant="card" padding="lg" aria-labelledby="today-plan-title">
       <h2 id="today-plan-title" className="font-lg fw-600 text-primary m-0">
-        {lines.length === 0
-          ? "Nothing due today"
-          : `About ${stepList.totalEstimateMinutes} minutes`}
+        About {stepList.totalEstimateMinutes} minutes
       </h2>
-      {lines.length > 0 ? <p className="font-sm text-secondary m-0">{lines.join(" · ")}</p> : null}
+      <p className="font-sm text-secondary m-0">{lines.join(" · ")}</p>
     </Box>
   );
 }
