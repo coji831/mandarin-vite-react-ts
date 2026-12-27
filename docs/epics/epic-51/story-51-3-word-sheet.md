@@ -1,13 +1,13 @@
 ---
 purpose: "Story 51-3: word sheet component opened in the shared Sheet"
-status: active
+status: completed
 last-verified: 2026-12-27
 type: story
 ---
 
 # Story 51-3: Word sheet
 
-**Status:** planned
+**Status:** completed
 
 ## Requirement
 
@@ -44,11 +44,16 @@ Each sheet has the same frame; the word, pinyin, gloss and title change.
 
 ## Verification
 
-| Command             | Result                         |
-| ------------------- | ------------------------------ |
-| `npm run test:full` | Pending: filled at story close |
+| Command                                                   | Result                                                                                                      |
+| --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `npm run test:full`                                       | Pass, exit 0: 367 files / 3727 tests, 310 files / 2507 tests (frontend), srs-core 16 / 16                   |
+| `npm run build`                                           | Pass: `tsc -b` and `vite build` for the frontend                                                            |
+| `npm run lint`                                            | 0 errors (session files clean)                                                                              |
+| `npx prettier --check apps/frontend/src/features/session` | Pass                                                                                                        |
+| `npx vitest run src/features/session`                     | 16 passed (hook and component tests, run from apps/frontend with NODE_OPTIONS=--no-experimental-webstorage) |
 
 ## Status
 
-- Commits: —
-- Not done / limitations: Save is disabled for a learner with no track, as in the reader.
+- Commits: recorded by `npm run epic:close`.
+- Landed: `WordSheet` in `apps/frontend/src/features/session/components/` opens in the shared `Sheet`; state is in `useWordSheet` (composes `useWordLookup`, `useSaveWord`, `useAudioItemPlayback`); Storybook stories for Ready, No definition, Loading and No track.
+- Not done / limitations: Save is disabled for a learner with no track, as in the reader. Close is the Sheet header Close (spine Modal), not a separate Button. A lookup error shows a "Try again" button, which the Screens table does not list. No screen route yet (later story).
