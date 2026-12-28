@@ -94,7 +94,7 @@ Frames are read from the wireframe at 360px.
 | "3 words moved up"                                            | ratings of this run that lengthened a card's interval                                        |
 | "next review tomorrow, about 10 words"                        | the learner's `SrsCardState` rows due the next day                                           |
 | "8 strokes written, 9 needed"                                 | strokes on the canvas against the character's stroke data, compared in the browser           |
-| the miss tip ("Keep the first low...") and "Play slowly" text | the tip is a static string in 51-6 (Must); its source is named later (question 9)            |
+| the miss tip ("Keep the first low...") and "Play slowly" text | fixed tips chosen by the word's tones (question 9, revised 2026-12-28)                       |
 | "About N minutes", "Review N words"                           | the fixed per-step rule in 51-2, summed and not rounded (decided, question 3)                |
 | "Speaking this week: 20 of 60 minutes"                        | epic 56 owns the value; no source yet, so it is a later-epic difference                      |
 | focus (`everyday` / `hsk`)                                    | the focus store in 51-1: a user column; a guest value in local storage (decided, question 2) |
@@ -120,6 +120,11 @@ None. This epic adds no deploy step that an owner runs outside the epic.
 
 Pending: filled at close by `epic-close`.
 
+2026-12-28, before close: format, lint (no errors), build, `npm run check`, commit messages, type checks, `test:full`
+and the screen check pass. One sign-in test file (`AuthContext.phaseGateEviction`, untouched by this epic) failed once
+in each of two full runs and passed in the third. A run was walked on a throwaway database for a new account and an
+HSK account. Not checked: audio playback, recording, the guest run.
+
 ## Decisions
 
 ### Owner questions (decided)
@@ -144,6 +149,7 @@ The owner answered each question. Each answer is the decision of record; the sto
    Decided: skip the write step when no due character is in the writing subset.
 9. **The miss tip.** No content source exists.
    Decided: keep the tip in 51-6 as a static string; a content source is named later.
+   Revised 2026-12-28: one short fixed tip per tone, chosen by the word's tones (`missTip`); still no content source.
 10. **HSK shortcuts before epic 55.** Writing, Mock exam and Words left link to the existing pages until 55 rebuilds them.
     Decided: show the shortcuts on `today-hsk`, linked to the existing pages; classed as a later-epic-55 difference.
 11. **Close target on `session-new`.** The wireframe sends Close to `hsk-resume`, an epic 55 screen.
@@ -153,24 +159,25 @@ The owner answered each question. Each answer is the decision of record; the sto
 
 What will still differ when the epic is done, classed per
 [`docs/planning/epics-50-58.md`](../../planning/epics-50-58.md#differences-from-the-wireframe). Anything else in
-these 26 screens is in scope and must match. The miss tip is not listed: it is kept in scope (51-6) as a static string; its content source is named later (question 9).
+these 26 screens is in scope and must match. The miss tip is not listed: it is kept in scope (51-6) as fixed wording per tone (question 9).
 
-| Screen                                  | Difference                                                                                                      | Class                   |
-| --------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ----------------------- |
-| `today-everyday`                        | no "Speaking this week" minutes                                                                                 | Later epic 56           |
-| `today-hsk`                             | "HSK shortcuts" link to the existing pages                                                                      | Later epic 55           |
-| `session-new`                           | Close goes to everyday Today, not `hsk-resume`                                                                  | Later epic 55           |
-| `session-answer`, `session-new-answer`  | "Report" is drawn disabled (no feedback page yet)                                                               | Later epic 57           |
-| `session-summary`                       | "Save by creating an account" is drawn for guests only                                                          | Later epic 52           |
-| Menu                                    | no Feedback entry                                                                                               | Later epic 57           |
-| `session-read`, `session-read-rated`    | the passage is the first library passage                                                                        | Later epic 54           |
-| `session-read`, `session-read-rated`    | "Show meaning" shows the sentence pinyin (no translation in the data)                                           | Later epic 54           |
-| `session-read`, `session-read-rated`    | the shared reader's word buttons are under 44px                                                                 | Later epic 54           |
-| `session-write`, `session-write-result` | only the writing subset is written, so the frame's 茶 is skipped; Check waits for the stroke data               | Later epic 55           |
-| `/` (Today)                             | "Study setup" links stay below Today                                                                            | Later epic 52           |
-| Today, run                              | the card and the run take at most 20 due words; "Start small" takes 8; a guest run takes 5                      | To confirm by the owner |
-| `session-summary`, `today-done`         | "moved up" counts studied words rated Good or Easy; the done line is kept on this device only                   | To confirm by the owner |
-| Today, a new account                    | nothing is offered until something has been studied, so it reads "Done for today" (the epic 44 rule, unchanged) | To confirm by the owner |
+| Screen                                  | Difference                                                                                         | Class                        |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------- | ---------------------------- |
+| `today-everyday`                        | no "Speaking this week" minutes                                                                    | Later epic 56                |
+| `today-hsk`                             | "HSK shortcuts" link to the existing pages                                                         | Later epic 55                |
+| `session-new`                           | Close goes to everyday Today, not `hsk-resume`                                                     | Later epic 55                |
+| `session-answer`, `session-new-answer`  | "Report" is drawn disabled (no feedback page yet)                                                  | Later epic 57                |
+| `session-summary`                       | "Save by creating an account" is drawn for guests only                                             | Later epic 52                |
+| Menu                                    | no Feedback entry                                                                                  | Later epic 57                |
+| `session-read`, `session-read-rated`    | the passage is the first library passage                                                           | Later epic 54                |
+| `session-read`, `session-read-rated`    | "Show meaning" shows the sentence pinyin (no translation in the data)                              | Later epic 54                |
+| `session-read`, `session-read-rated`    | the shared reader's word buttons are under 44px                                                    | Later epic 54                |
+| `session-write`, `session-write-result` | only the writing subset is written, so the frame's 茶 is skipped; Check waits for the stroke data  | Later epic 55                |
+| `/` (Today)                             | "Study setup" links stay below Today                                                               | Later epic 52                |
+| Today, run                              | the card and the run take at most 20 due words; "Start small" takes 8; a guest run takes 5         | Owner-confirmed (2026-12-28) |
+| `session-summary`, `today-done`         | "moved up" counts studied words rated Good or Easy; the done line is kept on this device only      | To confirm by the owner      |
+| Run, everyday focus                     | no write step, so the frames read "of 3"; the wireframe draws four steps, which is the HSK run     | Owner-accepted (2026-12-28)  |
+| `session-miss`                          | the tip changes with the word's tones; the frame's sentence is the one for a 3rd then neutral tone | Owner-accepted (2026-12-28)  |
 
 The per-step minutes (`review_due` 8, `new_words` 4, story 51-2) are confirmed by the owner and kept. They replace
 nothing and are not a wireframe difference, so they have no row here.
@@ -180,8 +187,15 @@ One spine issue: the `Alert` action button is under 44px (coji831/spine#16); Tod
 
 ### Run order (2026-12-28)
 
-The run reviews every word (due, then new) once, then reads once, writes the due characters, and asks for one
-sentence. The saved run keeps its words (`SessionRun.state`), so a resume shows the same ones.
+The run reviews every word (due, then new) once, then reads once, writes the due characters (HSK focus only), and
+asks for one sentence. The saved run keeps its words (`SessionRun.state`), so a resume shows the same ones. A new
+account is offered new words from its first day (the daily plan's own cold-start rule is unchanged).
+
+### Open fault: a writing result is lost without a passed tone check
+
+`POST /v1/study/handwriting/rate` requires a passed tone check, which the learner may skip. It answers 403, the rating
+outbox treats that as permanent and drops the entry, and the result screen still reads "Saved; it comes back
+tomorrow." Seen on a local run, 2026-12-28. **Not fixed.** The same screen also reads "1 strokes".
 
 ## Design note (UI epics only)
 
