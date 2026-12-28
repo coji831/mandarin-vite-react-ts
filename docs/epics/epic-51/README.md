@@ -53,15 +53,15 @@ totalEstimateMinutes }`, with a GET route whose path is set in story 51-2 — ow
 
 | #     | Story                                                                   | Status    | Commit |
 | ----- | ----------------------------------------------------------------------- | --------- | ------ |
-| 51-1  | [Focus store](story-51-1-focus-store.md)                                | planned   | —      |
-| 51-2  | [Daily step list and route](story-51-2-step-list.md)                    | planned   | —      |
-| 51-3  | [Word sheet](story-51-3-word-sheet.md)                                  | planned   | —      |
-| 51-4  | [Today everyday and HSK views](story-51-4-today-views.md)               | planned   | —      |
-| 51-5  | [Today states](story-51-5-today-states.md)                              | planned   | —      |
-| 51-6  | [Run core](story-51-6-run-core.md)                                      | planned   | —      |
-| 51-7  | [Write step](story-51-7-write-step.md)                                  | planned   | —      |
+| 51-1  | [Focus store](story-51-1-focus-store.md)                                | completed | —      |
+| 51-2  | [Daily step list and route](story-51-2-step-list.md)                    | completed | —      |
+| 51-3  | [Word sheet](story-51-3-word-sheet.md)                                  | completed | —      |
+| 51-4  | [Today everyday and HSK views](story-51-4-today-views.md)               | completed | —      |
+| 51-5  | [Today states](story-51-5-today-states.md)                              | completed | —      |
+| 51-6  | [Run core](story-51-6-run-core.md)                                      | completed | —      |
+| 51-7  | [Write step](story-51-7-write-step.md)                                  | completed | —      |
 | 51-8  | [Summary and new words](story-51-8-summary-new.md)                      | completed | —      |
-| 51-9  | [Persistence: resume, save failure, expired](story-51-9-persistence.md) | planned   | —      |
+| 51-9  | [Persistence: resume, save failure, expired](story-51-9-persistence.md) | completed | —      |
 | 51-10 | [Screen check](story-51-10-screen-check.md)                             | completed | —      |
 
 ## Acceptance criteria
@@ -87,18 +87,18 @@ Frames are read from the wireframe at 360px.
 
 ## Data the wireframe shows
 
-| Line                                                          | Source                                                                                                                |
-| ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| "96% words you know"                                          | the passage's stored `knownWordRatio`                                                                                 |
-| "120 left at HSK 1"                                           | `Word.hskLevel` 1 rows with no review record for the learner                                                          |
-| "3 words moved up"                                            | ratings of this run that lengthened a card's interval                                                                 |
-| "next review tomorrow, about 10 words"                        | the learner's `SrsCardState` rows due the next day                                                                    |
-| "8 strokes written, 9 needed"                                 | strokes on the canvas against the character's stroke data, compared in the browser                                    |
-| the miss tip ("Keep the first low...") and "Play slowly" text | the tip is a static string in 51-6 (Must); its source is named later (question 9)                                     |
-| "About N minutes", "Review N words"                           | the fixed per-step rule in 51-2, summed and not rounded (decided, question 3)                                         |
-| "Speaking this week: 20 of 60 minutes"                        | epic 56 owns the value; no source yet, so it is a later-epic difference                                               |
-| focus (`everyday` / `hsk`)                                    | the focus store in 51-1: a user column; a guest value in local storage (decided, question 2)                          |
-| rating that fails to send                                     | `apps/frontend/src/features/review/services/ratingOutbox.ts`; not yet wired to Today or the session flow (51-5, 51-9) |
+| Line                                                          | Source                                                                                       |
+| ------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| "96% words you know"                                          | the passage's stored `knownWordRatio`                                                        |
+| "120 left at HSK 1"                                           | `Word.hskLevel` 1 rows with no review record for the learner                                 |
+| "3 words moved up"                                            | ratings of this run that lengthened a card's interval                                        |
+| "next review tomorrow, about 10 words"                        | the learner's `SrsCardState` rows due the next day                                           |
+| "8 strokes written, 9 needed"                                 | strokes on the canvas against the character's stroke data, compared in the browser           |
+| the miss tip ("Keep the first low...") and "Play slowly" text | the tip is a static string in 51-6 (Must); its source is named later (question 9)            |
+| "About N minutes", "Review N words"                           | the fixed per-step rule in 51-2, summed and not rounded (decided, question 3)                |
+| "Speaking this week: 20 of 60 minutes"                        | epic 56 owns the value; no source yet, so it is a later-epic difference                      |
+| focus (`everyday` / `hsk`)                                    | the focus store in 51-1: a user column; a guest value in local storage (decided, question 2) |
+| rating that fails to send                                     | `apps/frontend/src/features/review/services/ratingOutbox.ts`, used by the run (51-9)         |
 
 ## Deferrals
 
@@ -155,34 +155,34 @@ What will still differ when the epic is done, classed per
 [`docs/planning/epics-50-58.md`](../../planning/epics-50-58.md#differences-from-the-wireframe). Anything else in
 these 26 screens is in scope and must match. The miss tip is not listed: it is kept in scope (51-6) as a static string; its content source is named later (question 9).
 
-| Screen                                  | Difference                                                                                                                                                                                                                                      | Class                                                       |
-| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| `today-everyday`                        | no "Speaking this week" minutes                                                                                                                                                                                                                 | Later epic 56                                               |
-| `today-hsk`                             | "HSK shortcuts" (Writing, Mock exam, Words left) link to the existing pages                                                                                                                                                                     | Later epic 55                                               |
-| `session-new`                           | Close goes to `today-everyday`, not `hsk-resume`                                                                                                                                                                                                | Later epic 55                                               |
-| `session-new-answer`                    | "Report" drawn disabled; enabled by epic 57                                                                                                                                                                                                     | Later epic 57                                               |
-| `session-summary`                       | no "Save by creating an account"                                                                                                                                                                                                                | Later epic 52                                               |
-| Menu                                    | no Feedback entry                                                                                                                                                                                                                               | Later epic 57                                               |
-| `session-read`, `session-read-rated`    | sentence word buttons and Play are under 44px: the shared reader `SentenceDisplay` controls (exempted in `screens.e2e.mjs`, rebuilt in epic 54)                                                                                                 | Later epic 54                                               |
-| `session-front`                         | Close from the first step goes to Today in its everyday state; the wireframe sends it to `today-resume`. A run that has not moved leaves no saved row (51-9), so Today shows no resume screen. Owner keeps this; the wireframe is to be updated | Owner-accepted: wireframe to be updated (owner, 2026-12-28) |
-| `today-back`                            | not reached from `/`: no last-activity source, the activity check returns "no activity"                                                                                                                                                         | stub: replaced by epic 53                                   |
-| `today-everyday`                        | "Read 1 short story · Use 1 word" not drawn: the step list has no Read kind                                                                                                                                                                     | stub: replaced by epic 54                                   |
-| `today-hsk`                             | "Write 5 characters" not drawn: the step list has no Write kind                                                                                                                                                                                 | stub: replaced by epic 55                                   |
-| `today-hsk`                             | "Read 1 passage" not drawn: the step list has no Read kind                                                                                                                                                                                      | stub: replaced by epic 54                                   |
-| `/` (Today)                             | "Study setup" links (`/start`, `/start/tone`) stay below Today                                                                                                                                                                                  | stub: replaced by epic 52                                   |
-| `session-read`                          | the passage is the first library passage (no passage selection source yet)                                                                                                                                                                      | stub: replaced by epic 54                                   |
-| `session-read`                          | "Show meaning" reveals the sentence pinyin (no sentence translation in the data)                                                                                                                                                                | stub: replaced by epic 54                                   |
-| `session-miss`                          | "Play slowly" plays at normal speed (no slow-playback source)                                                                                                                                                                                   | stub: replaced by epic 54                                   |
-| `session-write`, `session-write-result` | Check stays disabled while the character's stroke total has not loaded (stroke data from the hanzi-writer CDN; no HSK writing source yet)                                                                                                       | stub: replaced by epic 55                                   |
-| `session-write`                         | the write step is skipped for a guest (the handwriting rating is signed-in only)                                                                                                                                                                | stub: replaced by epic 52                                   |
-| `session-summary`                       | "3 moved up" and "about 10 words" are not drawn; "Next review: tomorrow" is drawn with no count (the run keeps only the rating answer, and no endpoint counts the next day's `SrsCardState` rows)                                               | stub: replaced by epic 53                                   |
-| `session-new`                           | "New word · N left at HSK 1" shows "New word" only (no HSK 1 count source); the word is the first unstudied word of the word queue, not filtered to HSK 1; signed-in only                                                                       | stub: replaced by epic 55                                   |
-| `session-new-answer`                    | "Report" is drawn disabled (opens feedback, not yet built)                                                                                                                                                                                      | stub: replaced by epic 57                                   |
+| Screen                                  | Difference                                                                                                      | Class                                                |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| `today-everyday`                        | no "Speaking this week" minutes                                                                                 | Later epic 56                                        |
+| `today-hsk`                             | "HSK shortcuts" link to the existing pages                                                                      | Later epic 55                                        |
+| `session-new`                           | Close goes to everyday Today, not `hsk-resume`                                                                  | Later epic 55                                        |
+| `session-answer`, `session-new-answer`  | "Report" is drawn disabled (no feedback page yet)                                                               | Later epic 57                                        |
+| `session-summary`                       | "Save by creating an account" is drawn for guests only                                                          | Later epic 52                                        |
+| Menu                                    | no Feedback entry                                                                                               | Later epic 57                                        |
+| `session-read`, `session-read-rated`    | the passage is the first library passage                                                                        | Later epic 54                                        |
+| `session-read`, `session-read-rated`    | "Show meaning" shows the sentence pinyin (no translation in the data)                                           | Later epic 54                                        |
+| `session-read`, `session-read-rated`    | the shared reader's word buttons are under 44px                                                                 | Later epic 54                                        |
+| `session-write`, `session-write-result` | only the writing subset is written, so the frame's 茶 is skipped; Check waits for the stroke data               | Later epic 55                                        |
+| `/` (Today)                             | "Study setup" links stay below Today                                                                            | Later epic 52                                        |
+| `session-front`                         | Close goes to everyday Today, not `today-resume`: a run that has not moved saves nothing                        | Owner-accepted (2026-12-28); wireframe to be updated |
+| Today, run                              | the card and the run take at most 20 due words; "Start small" takes 8; a guest run takes 5                      | To confirm by the owner                              |
+| `session-summary`, `today-done`         | "moved up" counts studied words rated Good or Easy; the done line is kept on this device only                   | To confirm by the owner                              |
+| Today, a new account                    | nothing is offered until something has been studied, so it reads "Done for today" (the epic 44 rule, unchanged) | To confirm by the owner                              |
 
 The per-step minutes (`review_due` 8, `new_words` 4, story 51-2) are confirmed by the owner and kept. They replace
 nothing and are not a wireframe difference, so they have no row here.
 
-No spine issue is needed: audio, recording, handwriting and tappable words are covered by components the app has.
+One spine issue: the `Alert` action button is under 44px (coji831/spine#16); Today's error notice passes a full-size
+`Button` as the alert's content until it is fixed.
+
+### Run order (2026-12-28)
+
+The run reviews every word (due, then new) once, then reads once, writes the due characters, and asks for one
+sentence. The saved run keeps its words (`SessionRun.state`), so a resume shows the same ones.
 
 ## Design note (UI epics only)
 
