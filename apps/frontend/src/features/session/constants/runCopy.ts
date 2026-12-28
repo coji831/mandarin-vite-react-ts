@@ -25,6 +25,7 @@ export const RUN_COPY = {
   answerSaved: "Answer saved",
   answerKept: "Answer kept on this device; it will send again",
   playSlowly: "Play slowly",
+  audioUnavailable: "Audio is unavailable right now.",
   continue: "Continue",
   noItem: "Nothing is due in this run right now.",
   noPassage: "No passage to read yet.",

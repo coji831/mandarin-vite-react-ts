@@ -5,11 +5,11 @@
  * playback path:
  * - `useWordLookup` supplies the pinyin and gloss for the glyph;
  * - `useSaveWord` saves the looked-up word through the existing review write;
- * - `useAudioItemPlayback` plays the glyph (Play).
+ * - `useRunAudio` plays the glyph (Play).
  * Save is allowed only when the lookup grants a save dimension, as in the reader:
  * a learner with no track cannot save until they choose a goal.
  */
-import { useAudioItemPlayback } from "shared/hooks";
+import { useRunAudio } from "./useRunAudio";
 import { useSaveWord, useWordLookup } from "../../readers/hooks";
 import type { UseWordLookupResult, UseSaveWordResult } from "../../readers/hooks";
 import type { WordLookupResponse } from "../../readers/types/api";
@@ -24,7 +24,7 @@ export type UseWordSheetResult = {
   /** True while the glyph's audio is loading. */
   isPlayLoading: boolean;
   /** Audio error text, or null. */
-  playError: string | null;
+  playUnavailable: boolean;
   /** Plays the glyph's pronunciation. */
   play: () => void;
 };
@@ -34,15 +34,15 @@ export function useWordSheet(glyph: string): UseWordSheetResult {
   const word = lookup.data;
   const saveAllowed = word !== null && word.saveDimension !== null;
   const save = useSaveWord(word?.wordId ?? null, saveAllowed);
-  const tts = useAudioItemPlayback();
+  const audio = useRunAudio();
 
   return {
     lookup,
     word,
     saveAllowed,
     save,
-    isPlayLoading: tts.isLoading,
-    playError: tts.error,
-    play: () => tts.play(glyph),
+    isPlayLoading: audio.isLoading,
+    playUnavailable: audio.unavailable,
+    play: () => audio.play(glyph),
   };
 }

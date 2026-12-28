@@ -93,6 +93,6 @@ describe("useWordSheet", () => {
   it("plays the glyph through the shared playback", async () => {
     const { result } = renderHook(() => useWordSheet("你"));
     act(() => result.current.play());
-    expect(mocks.play).toHaveBeenCalledWith("你");
+    expect(mocks.play).toHaveBeenCalledWith("你", { textIsChinese: true });
   });
 });

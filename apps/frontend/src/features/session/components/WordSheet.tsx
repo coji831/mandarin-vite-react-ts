@@ -15,6 +15,7 @@ import { Link } from "react-router-dom";
 import { Sheet } from "shared/components";
 import { login_page, start_page } from "shared/constants";
 import { useHanzi } from "shared/hooks";
+import { RUN_COPY } from "../constants/runCopy";
 import { useWordSheet } from "../hooks/useWordSheet";
 import "./RunFrame.css";
 
@@ -69,7 +70,6 @@ function WordSheetContent({ isOpen, onClose, glyph }: WordSheetProps) {
             size="md"
             loading={sheet.isPlayLoading}
             aria-busy={sheet.isPlayLoading || undefined}
-            disabled={sheet.playError !== null}
             onClick={sheet.play}
           >
             Play
@@ -88,7 +88,11 @@ function WordSheetContent({ isOpen, onClose, glyph }: WordSheetProps) {
 
         {/* Status is always rendered so the announcement is not inserted with its text. */}
         <p role="status" className="font-xs text-secondary text-center m-0">
-          {isSaved ? "Added to your review queue." : ""}
+          {sheet.playUnavailable
+            ? RUN_COPY.audioUnavailable
+            : isSaved
+              ? "Added to your review queue."
+              : ""}
         </p>
         {save.state === "error" && (
           <p role="alert" className="font-xs text-center m-0">

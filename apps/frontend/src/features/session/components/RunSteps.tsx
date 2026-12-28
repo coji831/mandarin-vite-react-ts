@@ -8,8 +8,6 @@ import { useState, type ReactNode } from "react";
 import { Alert } from "@coji831/spine-react";
 import type { SessionRunItem } from "@mandarin/shared-types";
 import { Button } from "shared/components";
-import { useAudioItemPlayback } from "shared/hooks";
-import { getAudioManager } from "shared/audio";
 import { SentenceDisplay } from "../../readers";
 import type { SentenceData } from "../../readers/components/SentenceDisplay";
 import { PLAYBACK_SPEEDS } from "../../readers/constants";
@@ -17,9 +15,19 @@ import type { Rating } from "../../review/types";
 import { RUN_COPY } from "../constants/runCopy";
 import { readPinyin, toneNames } from "../utils/pinyinMarks";
 import { missTip } from "../utils/missTip";
+import { useRunAudio } from "../hooks/useRunAudio";
 import type { RatingStatus } from "../hooks/useSessionRun";
 import type { RunPassage } from "../services/runService";
 import { WordSheet } from "./WordSheet";
+
+/** Says that a Play button made no sound. Always rendered, so the text is announced when it arrives. */
+function AudioStatusLine({ unavailable }: { unavailable: boolean }) {
+  return (
+    <p role="status" className="font-sm text-secondary text-center m-0">
+      {unavailable ? RUN_COPY.audioUnavailable : ""}
+    </p>
+  );
+}
 
 /** The word under review, large and centred. */
 export function RunWord({ item }: { item: SessionRunItem }) {
@@ -87,21 +95,22 @@ export function RatingActions({ onRate }: { onRate: (rating: Rating) => void }) 
 
 export function MissBody({ item, saved }: { item: SessionRunItem; saved: boolean }) {
   const { marked, tones } = readPinyin(item.pinyin);
-  const { play, isLoading } = useAudioItemPlayback();
-  const playSlowly = () => {
-    // The shared manager keeps its rate, so it is set back when another button plays at normal speed.
-    getAudioManager().setRate(PLAYBACK_SPEEDS[0]);
-    play(item.character, { textIsChinese: true });
-  };
+  const { play, isLoading, unavailable } = useRunAudio();
   return (
     <section className="flex-col gap-sm">
       <RunWord item={item} />
       <p className="font-lg fw-600 text-primary m-0">{`${marked}: ${toneNames(tones)}`}</p>
       <Alert tone="neutral" title={missTip(tones)}>
-        <Button variant="secondary" className="w-full" disabled={isLoading} onClick={playSlowly}>
+        <Button
+          variant="secondary"
+          className="w-full"
+          disabled={isLoading}
+          onClick={() => play(item.character, PLAYBACK_SPEEDS[0])}
+        >
           {RUN_COPY.playSlowly}
         </Button>
       </Alert>
+      <AudioStatusLine unavailable={unavailable} />
       {saved ? <p className="font-sm text-secondary m-0">{RUN_COPY.savedAsAgain}</p> : null}
     </section>
   );
@@ -155,17 +164,13 @@ export function ReadBody({
 
 /** "Play" for the passage sentence, at normal speed. */
 export function PlayPassage({ text }: { text: string }) {
-  const { play, isLoading } = useAudioItemPlayback();
+  const { play, isLoading, unavailable } = useRunAudio();
   return (
-    <Button
-      variant="secondary"
-      disabled={isLoading}
-      onClick={() => {
-        getAudioManager().setRate(1);
-        play(text, { textIsChinese: true });
-      }}
-    >
-      {RUN_COPY.play}
-    </Button>
+    <>
+      <AudioStatusLine unavailable={unavailable} />
+      <Button variant="secondary" disabled={isLoading} onClick={() => play(text)}>
+        {RUN_COPY.play}
+      </Button>
+    </>
   );
 }

@@ -31,7 +31,7 @@ function setSheet(overrides: Partial<UseWordSheetResult> & Record<string, unknow
     saveAllowed: true,
     save: { state: "idle", save: vi.fn() },
     isPlayLoading: false,
-    playError: null,
+    playUnavailable: false,
     play: vi.fn(),
   };
   mocks.sheet = { ...base, ...overrides };
@@ -86,6 +86,12 @@ describe("WordSheet", () => {
     renderSheet();
     expect(screen.getByRole("button", { name: "Saved" })).toBeDisabled();
     expect(screen.getByRole("status")).toHaveTextContent("Added to your review queue.");
+  });
+
+  it("says so when Play could make no sound", () => {
+    setSheet({ playUnavailable: true });
+    renderSheet();
+    expect(screen.getByText("Audio is unavailable right now.")).toBeTruthy();
   });
 
   it("shows the save error as an alert", () => {
