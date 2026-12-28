@@ -63,7 +63,10 @@ export function LoginPage() {
   return (
     <PageShell archetype="auth">
       <PageStack size="default">
-        <LoginForm onSwitchToRegister={handleSwitchToRegister} />
+        <LoginForm
+          onSwitchToRegister={handleSwitchToRegister}
+          onClose={() => navigate(dashboard_page)}
+        />
       </PageStack>
     </PageShell>
   );

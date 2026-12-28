@@ -21,7 +21,7 @@ async function submit(email: string) {
   render(<LoginForm />);
   await user.type(screen.getByLabelText("Email"), email);
   await user.type(screen.getByLabelText("Password"), "wrong-password");
-  await user.click(screen.getByRole("button", { name: /login/i }));
+  await user.click(screen.getByRole("button", { name: /sign in/i }));
 }
 
 describe("LoginForm", () => {
@@ -34,7 +34,7 @@ describe("LoginForm", () => {
     await submit("user@example.com");
 
     const alert = await screen.findByRole("alert");
-    expect(alert).toHaveTextContent("Wrong email or password.");
+    expect(alert).toHaveTextContent("That email and password do not match.");
     expect(screen.getByLabelText("Email")).toHaveValue("user@example.com");
   });
 
@@ -51,6 +51,15 @@ describe("LoginForm", () => {
     await submit("user@example.com");
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Login failed");
+  });
+
+  it("calls onClose from the Close control on the title row", async () => {
+    const onClose = vi.fn();
+    const user = userEvent.setup();
+    render(<LoginForm onClose={onClose} />);
+    await user.click(screen.getByRole("button", { name: "Close" }));
+
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 
   it("shows no alert before a failed submission", () => {

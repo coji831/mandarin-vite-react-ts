@@ -160,6 +160,32 @@ const SCREENS = [
   },
   { id: "register", address: "/auth/register", state: { auth: "guest" } },
   { id: "login", address: "/auth/login", state: { auth: "guest" } },
+  // A create-account request refused for a taken email (the stub answers USER_EXISTS).
+  {
+    id: "register-error",
+    address: "/auth/register",
+    state: {
+      auth: "guest",
+      registerError: true,
+      fill: {
+        Email: "learner@example.test",
+        Password: "Aa1b".repeat(2).slice(0, 8),
+        "Confirm Password": "Aa1b".repeat(2).slice(0, 8),
+      },
+      submit: "Create account",
+    },
+  },
+  // A sign-in refused for the wrong details (the stub answers INVALID_CREDENTIALS).
+  {
+    id: "login-error",
+    address: "/auth/login",
+    state: {
+      auth: "guest",
+      loginError: true,
+      fill: { Email: "learner@example.test", Password: "Aa1b".repeat(4).slice(0, 14) },
+      submit: "Sign in",
+    },
+  },
   { id: "today-hsk", address: "/", state: { auth: "user", focus: "hsk", hskWords: true } },
   { id: "today-back", address: "/", state: { auth: "user", away: 3 } },
   {
@@ -183,6 +209,8 @@ const SCREENS = [
     address: "/",
     state: { auth: "user", firstRun: { startSkipped: false, toneCheckSkipped: true } },
   },
+  // Signed up, but the guest sample's rating was refused on the carry (the stub answers 503 for the rating).
+  { id: "today-carry-failed", address: "/", state: { auth: "user", carryFailed: true } },
   { id: "session-front", address: "/session", state: { auth: "user", focus: "hsk" } },
   {
     id: "session-answer",

@@ -12,10 +12,12 @@ import "./AuthForm.css";
 
 type LoginFormProps = {
   onSwitchToRegister?: () => void;
+  /** Called by the Close control on the title row (Epic 52 / Story 52-4: Close goes to `/`). */
+  onClose?: () => void;
   onSuccess?: () => void;
 };
 
-export function LoginForm({ onSwitchToRegister, onSuccess }: LoginFormProps) {
+export function LoginForm({ onSwitchToRegister, onClose, onSuccess }: LoginFormProps) {
   const { login } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -41,7 +43,14 @@ export function LoginForm({ onSwitchToRegister, onSuccess }: LoginFormProps) {
     <form className="p-xl flex-center min-w-0" onSubmit={handleSubmit}>
       <Box variant="elevated" padding="xl" className="auth-form-container w-full flex-col gap-lg">
         {/* h1: the auth card owns the page title (the page renders no PageHeader) */}
-        <h1 className="text-primary font-2xl fw-600 tracking-tight text-center">Login</h1>
+        <div className="flex-center gap-sm">
+          {onClose && (
+            <Button variant="secondary" onClick={onClose}>
+              Close
+            </Button>
+          )}
+          <h1 className="text-primary font-2xl fw-600 tracking-tight text-center">Sign in</h1>
+        </div>
 
         {error && (
           <Box
@@ -86,7 +95,7 @@ export function LoginForm({ onSwitchToRegister, onSuccess }: LoginFormProps) {
         </div>
 
         <Button variant="primary" type="submit" loading={isLoading} disabled={isLoading}>
-          {isLoading ? "Logging in..." : "Login"}
+          {isLoading ? "Logging in..." : "Sign in"}
         </Button>
 
         {onSwitchToRegister && (

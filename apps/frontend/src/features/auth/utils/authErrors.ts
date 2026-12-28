@@ -21,8 +21,8 @@ export class AuthError extends Error {
 export const TOO_MANY_TRIES_NOTICE = "Too many tries. Wait a minute.";
 
 const NOTICE_BY_CODE: Readonly<Record<string, string>> = {
-  USER_EXISTS: "An account with this email already exists.",
-  INVALID_CREDENTIALS: "Wrong email or password.",
+  USER_EXISTS: "That email already has an account.",
+  INVALID_CREDENTIALS: "That email and password do not match.",
 };
 
 /** Builds an `AuthError` from a refused response, reading the server's `code` when it sends one. */

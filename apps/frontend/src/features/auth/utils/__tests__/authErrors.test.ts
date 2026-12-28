@@ -44,12 +44,12 @@ describe("readAuthError", () => {
 describe("authNotice", () => {
   it("maps USER_EXISTS to the taken-email notice", () => {
     const notice = authNotice(new AuthError(409, "USER_EXISTS", "x"), "Registration failed");
-    expect(notice).toBe("An account with this email already exists.");
+    expect(notice).toBe("That email already has an account.");
   });
 
   it("maps INVALID_CREDENTIALS to the wrong-password notice", () => {
     const notice = authNotice(new AuthError(401, "INVALID_CREDENTIALS", "x"), "Login failed");
-    expect(notice).toBe("Wrong email or password.");
+    expect(notice).toBe("That email and password do not match.");
   });
 
   it("shows the rate-limit notice for any 429, whatever its code", () => {

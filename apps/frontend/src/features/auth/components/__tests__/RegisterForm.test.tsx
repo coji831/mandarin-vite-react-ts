@@ -24,7 +24,7 @@ async function fillAndSubmit(onSuccess?: () => void) {
   await user.type(screen.getByLabelText("Email"), "new@example.com");
   await user.type(screen.getByLabelText("Password"), VALID_PASSWORD);
   await user.type(screen.getByLabelText("Confirm Password"), VALID_PASSWORD);
-  await user.click(screen.getByRole("button", { name: /register/i }));
+  await user.click(screen.getByRole("button", { name: /create account/i }));
 }
 
 describe("RegisterForm", () => {
@@ -37,7 +37,7 @@ describe("RegisterForm", () => {
     await fillAndSubmit();
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "An account with this email already exists.",
+      "That email already has an account.",
     );
     expect(screen.getByLabelText("Email")).toHaveValue("new@example.com");
   });
@@ -50,6 +50,15 @@ describe("RegisterForm", () => {
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Too many tries. Wait a minute.");
     expect(screen.getByLabelText("Email")).toHaveValue("new@example.com");
+  });
+
+  it("calls onClose from the Close control on the title row", async () => {
+    const onClose = vi.fn();
+    const user = userEvent.setup();
+    render(<RegisterForm onClose={onClose} />);
+    await user.click(screen.getByRole("button", { name: "Close" }));
+
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 
   it("calls onSuccess once the account is created", async () => {
