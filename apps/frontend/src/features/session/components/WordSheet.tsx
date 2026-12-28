@@ -16,6 +16,7 @@ import { Sheet } from "shared/components";
 import { login_page, start_page } from "shared/constants";
 import { useHanzi } from "shared/hooks";
 import { useWordSheet } from "../hooks/useWordSheet";
+import "./RunFrame.css";
 
 export type WordSheetProps = {
   isOpen: boolean;
@@ -62,7 +63,7 @@ function WordSheetContent({ isOpen, onClose, glyph }: WordSheetProps) {
           </div>
         )}
 
-        <div className="flex-center gap-sm">
+        <div className="run-row">
           <Button
             variant="secondary"
             size="md"
