@@ -38,7 +38,7 @@ export function SessionSummary({
     RUN_COPY.storiesReadCount(storiesRead),
   ];
   return (
-    <PageShell archetype="detail" className="run-frame">
+    <PageShell archetype="detail" className="run-frame flex-col">
       <PageStack size="default">
         <h1 className="font-2xl fw-600 tracking-tight text-primary m-0">{RUN_COPY.sessionDone}</h1>
         <Box as="section" variant="card" padding="lg">

@@ -81,8 +81,9 @@ function TodayPlanView({ focus, setFocus, stepList, offline, writeCount }: Today
       {offline ? <Alert tone="neutral" title={OFFLINE_TITLE} /> : null}
 
       {offline ? null : (
-        <div role="group" aria-label="Focus" className="today-row">
+        <div role="group" aria-label="Focus" className="today-row flex gap-sm">
           <Button
+            className="flex-1 min-w-0"
             variant={focus === "everyday" ? "control-active" : "control"}
             aria-pressed={focus === "everyday"}
             onClick={() => void setFocus("everyday")}
@@ -90,6 +91,7 @@ function TodayPlanView({ focus, setFocus, stepList, offline, writeCount }: Today
             Everyday
           </Button>
           <Button
+            className="flex-1 min-w-0"
             variant={focus === "hsk" ? "control-active" : "control"}
             aria-pressed={focus === "hsk"}
             onClick={() => void setFocus("hsk")}
@@ -119,14 +121,26 @@ function TodayPlanView({ focus, setFocus, stepList, offline, writeCount }: Today
           <h2 id="today-hsk-shortcuts-title" className="font-md text-primary m-0">
             HSK shortcuts
           </h2>
-          <div className="today-row">
-            <Button variant="secondary" onClick={() => navigate(write_page)}>
+          <div className="today-row flex gap-sm">
+            <Button
+              variant="secondary"
+              className="flex-1 min-w-0"
+              onClick={() => navigate(write_page)}
+            >
               Writing
             </Button>
-            <Button variant="secondary" onClick={() => navigate(test_mock)}>
+            <Button
+              variant="secondary"
+              className="flex-1 min-w-0"
+              onClick={() => navigate(test_mock)}
+            >
               Mock exam
             </Button>
-            <Button variant="secondary" onClick={() => navigate(hsk_page)}>
+            <Button
+              variant="secondary"
+              className="flex-1 min-w-0"
+              onClick={() => navigate(hsk_page)}
+            >
               Words left
             </Button>
           </div>

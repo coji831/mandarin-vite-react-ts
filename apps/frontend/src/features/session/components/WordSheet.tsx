@@ -64,10 +64,11 @@ function WordSheetContent({ isOpen, onClose, glyph }: WordSheetProps) {
           </div>
         )}
 
-        <div className="run-row">
+        <div className="flex gap-sm">
           <Button
             variant="secondary"
             size="md"
+            className="flex-1"
             loading={sheet.isPlayLoading}
             aria-busy={sheet.isPlayLoading || undefined}
             onClick={sheet.play}
@@ -77,6 +78,7 @@ function WordSheetContent({ isOpen, onClose, glyph }: WordSheetProps) {
           <Button
             variant="secondary"
             size="md"
+            className="flex-1"
             onClick={save.save}
             disabled={!saveAllowed || isSaving || isSaved}
             loading={isSaving}

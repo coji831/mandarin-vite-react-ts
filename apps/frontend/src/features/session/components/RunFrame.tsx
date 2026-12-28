@@ -53,7 +53,7 @@ export function RunFrame({
 }: RunFrameProps) {
   const navigate = useNavigate();
   return (
-    <PageShell archetype="detail" className="run-frame">
+    <PageShell archetype="detail" className="run-frame flex-col">
       <PageStack size="default">
         <div className="flex justify-between gap-sm">
           <Button variant="secondary" onClick={() => navigate(dashboard_page)}>

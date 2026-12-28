@@ -41,9 +41,10 @@ export function WriteBody({ item, write }: { item: SessionRunItem; write: UseWri
       </div>
       {showStrokes ? <p className="font-sm text-secondary m-0">{RUN_COPY.strokesHint}</p> : null}
       <div className="run-frame__push" />
-      <div className="run-row">
+      <div className="flex gap-sm">
         <Button
           variant="secondary"
+          className="flex-1"
           aria-expanded={showStrokes}
           onClick={() => setShowStrokes((open) => !open)}
         >
@@ -51,6 +52,7 @@ export function WriteBody({ item, write }: { item: SessionRunItem; write: UseWri
         </Button>
         <Button
           variant="secondary"
+          className="flex-1"
           disabled={write.strokes.length === 0}
           onClick={write.clearStrokes}
         >
@@ -89,7 +91,7 @@ export function WriteResultBody({
       <p className="font-lg fw-600 text-primary m-0">
         {matched ? RUN_COPY.gotIt : RUN_COPY.notQuite}
       </p>
-      <p className="run-hanzi font-4xl fw-600 text-primary m-0" lang="zh-Hans">
+      <p className="text-center font-4xl fw-600 text-primary m-0" lang="zh-Hans">
         {character}
       </p>
       <p className="font-sm text-secondary m-0">{line}</p>

@@ -32,7 +32,7 @@ function AudioStatusLine({ unavailable }: { unavailable: boolean }) {
 /** The word under review, large and centred. */
 export function RunWord({ item }: { item: SessionRunItem }) {
   return (
-    <p className="run-hanzi font-4xl fw-600 text-primary m-0" lang="zh-Hans">
+    <p className="text-center font-4xl fw-600 text-primary m-0" lang="zh-Hans">
       {item.character}
     </p>
   );
@@ -78,14 +78,14 @@ export function RatingActions({ onRate }: { onRate: (rating: Rating) => void }) 
       <Button variant="secondary" disabled>
         {RUN_COPY.report}
       </Button>
-      <div className="run-row">
-        <Button variant="secondary" onClick={() => onRate("again")}>
+      <div className="flex gap-sm">
+        <Button variant="secondary" className="flex-1" onClick={() => onRate("again")}>
           {RUN_COPY.again}
         </Button>
-        <Button variant="secondary" onClick={() => onRate("good")}>
+        <Button variant="secondary" className="flex-1" onClick={() => onRate("good")}>
           {RUN_COPY.good}
         </Button>
-        <Button variant="secondary" onClick={() => onRate("easy")}>
+        <Button variant="secondary" className="flex-1" onClick={() => onRate("easy")}>
           {RUN_COPY.easy}
         </Button>
       </div>

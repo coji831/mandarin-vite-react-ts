@@ -5,29 +5,14 @@
  */
 .run-frame,
 .run-frame > .page-stack {
-  display: flex;
   flex: 1 0 auto;
-  flex-direction: column;
 }
 
 .run-frame__push {
   margin-top: auto;
 }
 
-.run-row {
-  display: flex;
-  gap: var(--space-sm);
-}
-
-.run-row > * {
-  flex: 1;
-}
-
 /* The read step has its own "Play" at the bottom, so the shared sentence's button is not drawn here. */
 .run-frame .sentence-display__play-btn {
   display: none;
-}
-
-.run-hanzi {
-  text-align: center;
 }

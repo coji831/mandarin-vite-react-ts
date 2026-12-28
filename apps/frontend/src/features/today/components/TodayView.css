@@ -2,13 +2,6 @@
  * @file features/today/components/TodayView.css
  * @description Button rows on Today that split the width, as the wireframe draws them.
  */
-.today-row {
-  display: flex;
-  gap: var(--space-sm);
-}
-
 .today-row > * {
-  flex: 1;
-  min-width: 0;
   white-space: normal;
 }

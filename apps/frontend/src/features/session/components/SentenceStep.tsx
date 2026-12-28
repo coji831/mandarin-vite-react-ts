@@ -27,15 +27,17 @@ export function SentenceStep({ word }: { word: string }) {
         onChange={(event) => setSentence(event.target.value)}
       />
       <div className="run-frame__push" />
-      <div className="run-row">
+      <div className="flex gap-sm">
         <Button
           variant="secondary"
+          className="flex-1"
           onClick={() => (capture.isRecording ? capture.stop() : void capture.start())}
         >
           {capture.isRecording ? RUN_COPY.stopRecording : RUN_COPY.record}
         </Button>
         <Button
           variant="secondary"
+          className="flex-1"
           disabled={take === null || capture.isPlaying}
           onClick={() => take && capture.play(take.audio)}
         >
