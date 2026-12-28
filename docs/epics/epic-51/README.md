@@ -123,7 +123,7 @@ Pending: filled at close by `epic-close`.
 2026-12-28, before close: format, lint (no errors), build, `npm run check`, commit messages, type checks, `test:full`
 and the screen check pass. One sign-in test file (`AuthContext.phaseGateEviction`, untouched by this epic) failed once
 in each of two full runs and passed in the third. A run was walked on a throwaway database for a new account and an
-HSK account. `test:integration` passes (the three new write routes are listed as study writes). Not checked: audio playback, recording, the guest run.
+HSK account. `test:integration` passes (the three new write routes are listed as study writes). A second pass then walked the guest run, recording and playback (fake microphone) and a denied microphone; its findings are fixed. Not checked: real speech sound, a real microphone.
 
 ## Decisions
 
