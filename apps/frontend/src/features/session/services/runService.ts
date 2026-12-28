@@ -30,13 +30,21 @@ export const SMALL_RUN_ITEM_COUNT = 8;
 
 export type RunQueue = { items: SessionRunItem[]; newWordsLeft: number };
 
+/** The stored meaning without the dictionary's classifier notes ("CL:個|个[ge4]"). */
+export function cleanMeaning(meaning: string): string {
+  return meaning
+    .split(/;\s*/)
+    .filter((part) => !part.startsWith("CL:"))
+    .join("; ");
+}
+
 function toRunItem(item: ReviewItem, isNew: boolean): SessionRunItem {
   return {
     id: item.id,
     itemId: item.itemId,
     character: item.character ?? item.front,
     pinyin: item.pinyin ?? item.plainPinyin ?? item.pinyinPlain ?? "",
-    meaning: item.meaning ?? "",
+    meaning: cleanMeaning(item.meaning ?? ""),
     isNew,
     skillDimension: item.skillDimension ?? null,
   };

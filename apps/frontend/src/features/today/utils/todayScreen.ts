@@ -20,6 +20,8 @@ export interface ResolveTodayScreenInput {
   savedRun?: SessionRunSnapshot | null;
   /** Status of the saved-run read; a run still loading holds the loading screen. Defaults to ready. */
   savedRunStatus?: TodayStepListStatus;
+  /** True when a run was finished today on this device. */
+  finishedToday?: boolean;
 }
 
 /**
@@ -32,12 +34,17 @@ export function resolveTodayScreen({
   stepList,
   savedRun = null,
   savedRunStatus = "ready",
+  finishedToday = false,
 }: ResolveTodayScreenInput): TodayScreen {
   if (!online) return "offline";
   if (stepListStatus === "loading" || savedRunStatus === "loading") return "loading";
   if (stepListStatus === "failed") return "error";
   if (savedRun) return "resume";
   if (stepList && stepList.steps.length === 0) return "done";
+  // After a finished run only new words may be left; they wait for tomorrow.
+  if (finishedToday && stepList && !stepList.steps.some((step) => step.kind === "review_due")) {
+    return "done";
+  }
   if ((stepList?.daysSinceLastReview ?? 0) >= BACK_AFTER_DAYS) return "back";
   return "ready";
 }

@@ -119,3 +119,22 @@ describe("resolveTodayScreen with a saved run (story 51-9)", () => {
     ).toBe("error");
   });
 });
+
+describe("resolveTodayScreen after a finished run", () => {
+  const list = (kind: "review_due" | "new_words") => ({
+    steps: [{ kind, count: 5, estimateMinutes: 4 }],
+    totalEstimateMinutes: 4,
+    newWordsLeft: 100,
+    dueTomorrow: 0,
+    daysSinceLastReview: 0,
+  });
+  const base = { online: true, stepListStatus: "ready" as const, finishedToday: true };
+
+  it("is done when only new words are left", () => {
+    expect(resolveTodayScreen({ ...base, stepList: list("new_words") })).toBe("done");
+  });
+
+  it("still offers words that are due", () => {
+    expect(resolveTodayScreen({ ...base, stepList: list("review_due") })).toBe("ready");
+  });
+});

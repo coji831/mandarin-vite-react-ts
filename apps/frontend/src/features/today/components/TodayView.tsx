@@ -9,6 +9,8 @@
  *
  * The HSK shortcuts link to the existing pages until epic 55 rebuilds them (question 10).
  */
+import { useAuth } from "features/auth";
+import { readRunSummary } from "features/session";
 import { useNavigate } from "react-router-dom";
 import { Alert, Box } from "@coji831/spine-react";
 import type { DailyStepList, Focus } from "@mandarin/shared-types";
@@ -35,12 +37,14 @@ export function TodayView() {
     savedRun,
     savedRunStatus,
   } = useTodayView();
+  const { user } = useAuth();
   const screen = resolveTodayScreen({
     online,
     stepListStatus,
     stepList,
     savedRun,
     savedRunStatus,
+    finishedToday: user ? readRunSummary(user.id) !== null : false,
   });
 
   if (screen === "loading") return <TodayLoadingView />;
