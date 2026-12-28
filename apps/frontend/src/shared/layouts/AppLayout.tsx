@@ -13,7 +13,7 @@
  * Story 25-3 / A25: the shell renders chrome + <Outlet /> only and reads NO
  * phase for navigation — `usePhaseGate`/`effectivePhase` and the SideNav
  * `phaseGate`/`requiredPhase` props are gone. Guest state is Browse-only and
- * lives on the dashboard (`features/dashboard` DashboardGuest), never here:
+ * lives on the dashboard (guest Today, `features/first-visit`), never here:
  * chrome is inherited by every route, so a guest region in this file would
  * occupy Focus surfaces permanently. Don't add one.
  *

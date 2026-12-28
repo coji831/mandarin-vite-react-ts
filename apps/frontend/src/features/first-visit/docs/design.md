@@ -52,3 +52,26 @@ Focus and goal writes reuse `features/focus` (`putFocus`) and `features/goal-rou
 ## Not in this feature
 
 - The Menu entries and Today notes read the skip (stories 52-4 and 52-7).
+
+## Guest Today and the sample (story 52-5)
+
+| Piece                            | Role                                                                                      |
+| -------------------------------- | ----------------------------------------------------------------------------------------- |
+| `components/GuestToday.tsx`      | container for `/` as a guest: owns `useGuestSampleDone`, navigates                        |
+| `components/GuestTodayView.tsx`  | presentational `today-guest` (offer) and `today-guest-done` (done state)                  |
+| `components/GuestSample.tsx`     | container for `/session` as a guest: owns `useGuestSample`; a finished device goes to `/` |
+| `components/GuestSampleView.tsx` | presentational card, answer, sentence and summary frames                                  |
+| `hooks/useGuestSample.ts`        | the step (front, answer, read, summary), the meaning toggle, Skip, rating and Finish      |
+| `hooks/useGuestSampleDone.ts`    | whether this device has a finished sample, read once at mount                             |
+| `services/guestSampleStorage.ts` | the record in `localStorage` (`mandarin:guest-sample`), validated on read                 |
+| `types.ts`                       | `GuestSampleRecord`: `{ word, rating, doneAt, userId? }`                                  |
+
+- The sample is one fixed word (茶, chá, tea) and one fixed sentence; it calls no API, so it has no load error.
+- Nothing is written until Finish. Close part way returns to `/` and keeps nothing.
+- "Skip this" on the card goes to the sentence with `rating: null`. "Again" and "Good" keep the rating; no request carries it.
+- Finish saves the record once and shows the summary. A device with a record opens `today-guest-done` on `/`, and `/session`
+  sends it there.
+- A record from an earlier day still reads as done. A record with a `userId` is another account's and reads as absent.
+- Storage that is blocked or full degrades to no record without throwing.
+- Guests have no path to listening practice: no link on either guest frame.
+- `/session?type=` and `/session?filter=` keep the review for everyone (`SessionPage`).

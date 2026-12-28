@@ -14,7 +14,7 @@ provenance: source: Vercel precision-minimal — why: airy whitespace, strong ty
 ## 1. User flow
 
 - **Signed-in learner (Epic 51 / Story 51-4):** `/` renders `features/today` `TodayView` (the everyday and HSK Today screens). Its loading, error, offline and done states (Story 51-5) are chosen by `resolveTodayScreen` in `features/today/utils/todayScreen.ts`. The phase bullets below for a signed-in learner are no longer mounted on `/`; their components stay in this feature until a cleanup. Guests keep the guest bullet until epic 52.
-- **Guest (`DashboardGuest`):** header "Welcome to PinyinPal!" ("Start learning Mandarin — no account needed") with the one primary "Start the Blueprint ▸" → foundations; `ToneDemoCard` ("Hear your tone"; ghost "Practise the four tones" → the four-tones reference step); ghost "Create an account to keep your progress" → register. No daily-plan strip.
+- **Guest (`GuestToday`, Epic 52 / Story 52-5):** the sample offer "Today" with "Learn a few words now. No account needed.", card "Sample: 2 minutes", primary "Try it" → `/session` (the sample), secondary "Create account" and "I have an account"; once this device has finished the sample, the done state (card "Sample done", primary "Create account", "Sign in", "Read something"). Lives in `features/first-visit`; no daily-plan strip, no setup links.
 - **Authed phase 1 (`DashboardWelcome`):** header "Welcome to PinyinPal!" + streak → primary "Start with Pinyin Basics ▸" → foundations; "Next to read" strip (`RecommendationStrip`, Epic 39 / Story 39-7; below the header CTA, hidden when empty, on error, or dismissed away); `ToneDemoCard`; dashed panel "The Blueprint is seven steps" (honest empty state). No daily-plan strip.
 - **Authed phase 2+ (`DashboardSections`):** `PageHeader` (eyebrow = phase title, title "Welcome back", streak description) → primary "Continue: {next step} ▸" → foundations; "Next to read" strip (`RecommendationStrip`, Epic 39 / Story 39-7; hidden when empty, on error, or dismissed away); `ToneDemoCard`; `DailyPlanStrip` (hidden for guests; `fast_casual` shows the audio-first mix from the server bands); resume section "Pick up where you left off" (latest activity row, or honest empty text). No destination tile grid — the rail carries every Learn surface.
 - **Edge (phase 4):** same `DashboardSections` shape with the phase-4 title ("Advanced Fluidity") and next step ("chengyu practice"); a phase outside 1–4 falls back to "Self-Directed Study".
@@ -33,7 +33,7 @@ The dashboard shows previews only (phase eyebrow, next step, streak, server band
 | Phase 3           | authed, phase 3              | —                                                                                     | `Dashboard.test.tsx` — `DashboardSections`                                                                                                          |
 | Edge (Phase 4)    | authed, phase 4              | —                                                                                     | no dedicated test; `DashboardPage` maps phase 4 to "Advanced Fluidity" / "chengyu practice"                                                         |
 | Error             | phase-gate fetch fails (500) | — (`mswHandlers.progression.phaseGateError()` exists in `.storybook/msw-handlers.ts`) | `usePhaseGate` resolves `phaseGate=null` → page **gracefully degrades to the phase-1 welcome** (no crash); inline error+retry is a Phase-B decision |
-| Guest             | unauthenticated              | —                                                                                     | `Dashboard.test.tsx` — `DashboardGuest`; no daily-plan strip                                                                                        |
+| Guest             | unauthenticated              | —                                                                                     | `Dashboard.test.tsx` — `GuestToday` (first-visit); no daily-plan strip                                                                              |
 
 No DashboardPage Storybook story exists. The only dashboard stories are the daily-plan strip's props-based states (`Features/Dashboard/DailyPlanStrip` in `components/DailyPlanStrip.stories.tsx`: Default — populated, Loading, Empty — no track, Gated — tone check required, Error — load failed, Edge — degraded band shortfall). The strip's `hidden` state renders nothing and is covered by `DailyPlanStrip.test.tsx`.
 
@@ -44,7 +44,7 @@ Reference archetype `overview` (page-archetypes §1); the page is a single colum
 | Region           | Component                                                                                                                                                 |
 | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Page shell       | `PageShell` archetype `overview`, `as="div"` (AppLayout owns `<main>`)                                                                                    |
-| Section rhythm   | `PageStack` (size `default`, shared by `DashboardGuest` / `DashboardWelcome` / `DashboardSections`)                                                       |
+| Section rhythm   | `PageStack` (size `default`, shared by `GuestToday` / `DashboardWelcome` / `DashboardSections`)                                                           |
 | Header           | `PageHeader` (title/eyebrow/description + ≤1 primary `Button` top-right)                                                                                  |
 | Wedge card       | `ToneDemoCard` — `Box variant="card-elevated"` + `.tone-demo-card` (left accent rule), `h2` + ghost `Button`                                              |
 | Daily-plan strip | `DailyPlanStrip` → `DailyPlanStripView` (`Box as="section" variant="card" padding="lg"`, `Badge`, `Chip`, `Button`, `Skeleton`, `Empty`, `Alert`, `Icon`) |
@@ -90,7 +90,7 @@ Anatomy (page-anatomy law — there is no page-scoped layout CSS):
 | Layer    | Where                                                                                                                                  | Owns                                                                                                                          |
 | -------- | -------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | Shell    | `PageShell archetype="overview" as="div"` (`DashboardPage`)                                                                            | overview measure (960px), page gutters; loading adds `role="region"`, `aria-busy="true"` and `aria-label="Loading dashboard"` |
-| Rhythm   | `PageStack size="default"` (`DashboardGuest`, `DashboardWelcome`, `DashboardSections`)                                                 | 32px between-section rhythm                                                                                                   |
+| Rhythm   | `PageStack size="default"` (`GuestToday`, `DashboardWelcome`, `DashboardSections`)                                                     | 32px between-section rhythm                                                                                                   |
 | Header   | `PageHeader` (each variant)                                                                                                            | the page's single `<h1>` + eyebrow/description + the one primary CTA                                                          |
 | Sections | `ToneDemoCard`, `DailyPlanStrip` (`Box as="section"` labelled by its `h2`), resume `section[aria-labelledby="dashboard-resume-title"]` | one focal point per section in a single column                                                                                |
 
@@ -125,7 +125,7 @@ Anatomy (page-anatomy law — there is no page-scoped layout CSS):
 ```
 DashboardPage            — Route container (`pages/dashboard/DashboardPage.tsx`)
   │                        PageShell(overview) + phase gate + guest/auth split
-  ├── DashboardGuest     — Guest landing (BM-2 wedge first; no daily-plan strip)
+  ├── (guest Today: `GuestToday` in features/first-visit; no daily-plan strip)
   │     ├── PageHeader + primary "Start the Blueprint"
   │     ├── ToneDemoCard
   │     └── ghost "Create an account to keep your progress"
@@ -212,7 +212,7 @@ features/dashboard/
 ├── index.ts                     — barrel
 ├── components/
 │   ├── DashboardWelcome.tsx     — Phase 1 welcome (dashed focal card)
-│   ├── DashboardGuest.tsx       — Guest landing (BM-2 wedge + register ghost)
+│   ├── (guest Today: first-visit/components/GuestToday.tsx)
 │   ├── DashboardSections.tsx    — Phase 2+ (header, wedge, daily-plan strip, resume row)
 │   ├── RecommendationStrip.tsx  — "Next to read" strip (Epic 39 / Story 39-7; spine Card + dismiss)
 │   ├── RecommendationStrip.css  — heading focus ring

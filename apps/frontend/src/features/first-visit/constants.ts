@@ -86,3 +86,47 @@ export function listeningProgressLabel(pairNumber: number, total: number): strin
 export function listeningAnswerLine(right: boolean, reading: string): string {
   return `${right ? LISTENING_RIGHT_PREFIX : LISTENING_WRONG_PREFIX} It was ${reading}.`;
 }
+
+/*
+ * Guest sample (Epic 52 / Story 52-5): one fixed word and one fixed sentence, no API. The copy is the approved wireframe
+ * copy (`today-guest`, `guest-front`, `guest-answer`, `guest-read`, `guest-summary`, `today-guest-done`).
+ */
+export const GUEST_SAMPLE = {
+  word: "茶",
+  pinyin: "chá",
+  meaning: "tea",
+  sentence: "你喜欢喝茶吗？",
+  sentenceMeaning: "Do you like drinking tea?",
+} as const;
+
+export const GUEST_SAMPLE_COPY = {
+  close: "Close",
+  stepOf: (step: number) => `Step ${step} of 2`,
+  progressLabel: "Sample progress",
+  prompt: "What does it mean, and how is it said?",
+  skip: "Skip this",
+  showAnswer: "Show answer",
+  again: "Again",
+  good: "Good",
+  readHeading: "Read",
+  showMeaning: "Show meaning",
+  finish: "Finish",
+  doneHeading: "Sample done",
+  doneCount: "1 word seen · 1 story read",
+  backToToday: "Back to Today",
+  keepAccount: "Keep these: create account",
+} as const;
+
+export const GUEST_TODAY_COPY = {
+  title: "Today",
+  intro: "Learn a few words now. No account needed.",
+  sampleLength: "Sample: 2 minutes",
+  sampleContent: "1 word · 1 short story",
+  tryIt: "Try it",
+  createAccount: "Create account",
+  haveAccount: "I have an account",
+  doneSummary: "Sample done: 1 word · 1 story",
+  doneKept: "Kept on this device only",
+  signIn: "Sign in",
+  readSomething: "Read something",
+} as const;

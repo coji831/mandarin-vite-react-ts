@@ -7,7 +7,7 @@ type: story
 
 # Story 52-5: Guest Today and sample
 
-**Status:** planned
+**Status:** completed
 
 ## Requirement
 
@@ -15,9 +15,9 @@ type: story
 
 ### Acceptance criteria
 
-- [ ] Guest Today offers the sample; after it, `today-guest-done` shows.
-- [ ] The sample runs card, answer, sentence, summary and needs no account.
-- [ ] Skip this on the card opens the sentence with no rating; Close part way returns to guest Today and keeps nothing.
+- [x] Guest Today offers the sample; after it, `today-guest-done` shows.
+- [x] The sample runs card, answer, sentence, summary and needs no account.
+- [x] Skip this on the card opens the sentence with no rating; Close part way returns to guest Today and keeps nothing.
 
 ### Screens
 
@@ -36,11 +36,18 @@ type: story
 
 ## Verification
 
-| Command             | Result  |
-| ------------------- | ------- |
-| `npm run test:full` | pending |
+| Command                                                                             | Result                                                                               |
+| ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `npm run test:full`                                                                 | pass: 374/374 files, 342/342 files, 1/1 file (3788 and 2723 tests; exit 0)           |
+| `npm run check`                                                                     | pass: 13 of 13 gates (doc links, spine canary, design parity, closure, env template) |
+| `npm run build`                                                                     | pass (frontend workspace, type-check included)                                       |
+| `npm run lint`                                                                      | pass: 0 errors, 34 pre-existing warnings                                             |
+| `npm run design-audit`                                                              | no findings in the touched files beyond advisory warnings                            |
+| `npm run check:registry-stories`, `check:module-boundaries`, `check:page-inventory` | pass                                                                                 |
 
 ## Status
 
 - Commits: —
-- Not done / limitations: —
+- Landed: guest Today and the one-word sample; `DashboardGuest` removed.
+- Not done / limitations: `screens.e2e.mjs` still marks the guest frames as built in 52 (story 52-8). The carry step is
+  story 52-6.

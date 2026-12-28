@@ -10,7 +10,7 @@
  * and the SideNav phase props are deleted), every tab is an ordinary
  * link for every visitor, and there is no guest region/banner/badge here —
  * guest state lives on the Browse dashboard (`features/dashboard`
- * `DashboardGuest`).
+ * guest Today in `features/first-visit`).
  *
  * Auth-page behavior (VisFix W5): Login AND Register must both render
  * standalone (no main nav sidebar), but the AppTopBar remains, with its Close link.

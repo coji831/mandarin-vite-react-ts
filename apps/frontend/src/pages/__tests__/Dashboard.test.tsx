@@ -1,8 +1,8 @@
 /**
  * Integration Tests for the `/` route (Dashboard page)
  *
- * Epic 51 / Story 51-4: a signed-in learner gets the Today screen (`TodayView`); a guest keeps the guest dashboard
- * until epic 52. These tests pin the page's choice between the two and the loading skeleton. The Today screen's own
+ * Epic 51 / Story 51-4: a signed-in learner gets the Today screen (`TodayView`); a guest gets guest Today (Epic 52 / Story 52-5).
+ * These tests pin the page's choice between the two and the loading skeleton. The Today screen's own
  * behaviour is in `features/today/components/__tests__/TodayView.test.tsx`.
  */
 
@@ -124,7 +124,7 @@ describe("Dashboard Page", () => {
     expect(screen.queryByText(/Welcome to PinyinPal/i)).toBeNull();
   });
 
-  it("should show the guest dashboard, not Today, for a guest", () => {
+  it("should show guest Today with the sample offer, not Today, for a guest", () => {
     (usePhaseGate as ReturnType<typeof vi.fn>).mockReturnValue({
       phaseGate: { ...makePhaseGate({ isGuest: true, currentPhase: 1 }), track: null },
       isLoading: false,
@@ -137,7 +137,7 @@ describe("Dashboard Page", () => {
 
     renderWithProviders(<DashboardPage />);
 
-    expect(screen.getByText(/Welcome to PinyinPal/i)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Try it" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Start" })).toBeNull();
     expect(screen.queryByRole("heading", { name: "Today's standard plan" })).toBeNull();
   });

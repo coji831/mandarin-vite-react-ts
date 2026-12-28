@@ -104,7 +104,7 @@ mandarin-vite-react-ts/
 
 - **Features** (`src/features/`): Self-contained modules
   - **Auth**: User authentication and session management (LoginForm, RegisterForm, AuthContext)
-  - **Dashboard**: Learning statistics and activity overview (DashboardGuest, DashboardSections, DashboardWelcome); the `DailyPlanStrip` (`useDailyPlan`) renders today's banded Standard HSK plan from `GET /v1/study/queue` (Epic 35)
+  - **Dashboard**: Learning statistics and activity overview (DashboardSections, DashboardWelcome; the guest Today is `GuestToday` in first-visit); the `DailyPlanStrip` (`useDailyPlan`) renders today's banded Standard HSK plan from `GET /v1/study/queue` (Epic 35)
   - **Foundations**: Phase 1 learning path with Pinyin, Tones, Strokes, and Animations reference content
   - **Grammar** (`features/grammar`): searchable, HSK/phase-tagged grammar pattern reference — list/detail via `GET /v1/grammar/patterns` (+ `/patterns/:id`), detail panel in the LexicalHub `GrammarHub`, example-sentence audio, and word→Character Hub cross-linking
   - **Chengyu** (`features/chengyu`): searchable idiom (成语) reference — list/detail via `GET /v1/chengyu/idioms` (+ `/idioms/:id`), detail panel in the LexicalHub `ChengyuHub`, and the `/library/idioms` library page (open to every visitor — phase is sequencing metadata, never a route gate)

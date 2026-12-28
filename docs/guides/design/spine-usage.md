@@ -7,7 +7,7 @@ audience: agents
 ---
 
 <!--
-spine-canary: spine-react 0.10.0 · spine-tokens 0.4.0 · 193 files import @coji831/spine-react directly · 28 local exports · 60 registry entries
+spine-canary: spine-react 0.10.0 · spine-tokens 0.4.0 · 196 files import @coji831/spine-react directly · 28 local exports · 60 registry entries
 
 Why: `npm run check:doc-links` re-derives those five values from `apps/frontend/package.json`, the source
 tree under `apps/frontend/src`, `apps/frontend/src/shared/components/index.tsx` and
