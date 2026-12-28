@@ -1,16 +1,13 @@
 /**
  * @file pages/learn/tone-gate/ToneGatePage.tsx
- * @description Thin route container for `/start/tone` (Epic 31 Story
- * 31-8, moved Epic 29 Story 29-6). The wizard surface, state and services live
- * in `features/tone-gate`; this page is the route target AND the provider that
- * fills the step-3 recorder slot with 31-6's `PitchRecorder` through the thin
- * `PitchRecorderSlot` adapter (README Design note §4).
+ * @description Thin route container for `/start/tone` (Epic 52 / Story 52-3). The route is the listening practice, the
+ *   tone step: intro frames, then 20 pairs from `GET /v1/tone-gate/drills`. The practice and its state live in
+ *   `features/first-visit`. The spoken tone check (Epic 31) is no longer routed; its code stays in `features/tone-gate`.
  *
- * No guard: the gate is reachable by guest and registered learners (Q10), and
- * the guest quota is enforced by the server, not a route guard.
+ * Guests are sent to `/` by `RegisteredOnlyRoute` in `router/LearnRoutes.tsx`.
  */
-import { PitchRecorderSlot, ToneGateWizard } from "features/tone-gate";
+import { ListeningPractice } from "features/first-visit";
 
 export function ToneGatePage() {
-  return <ToneGateWizard recorderSlot={PitchRecorderSlot} />;
+  return <ListeningPractice />;
 }

@@ -7,7 +7,7 @@ type: story
 
 # Story 52-3: Listening practice
 
-**Status:** planned
+**Status:** completed
 
 ## Requirement
 
@@ -17,9 +17,9 @@ This is the tone step of epic 52. The spoken check needs a tone scorer, which is
 
 ### Acceptance criteria
 
-- [ ] `/start/tone` shows these frames in order; the spoken check is not reachable and its code stays.
-- [ ] Each pair plays, takes a choice and shows right or wrong before the next; no answer is sent or saved.
-- [ ] Do this later records the skip and opens `today-tone-reminder`; Finish practice clears it and opens Today.
+- [x] `/start/tone` shows these frames in order; the spoken check is not reachable and its code stays.
+- [x] Each pair plays, takes a choice and shows right or wrong before the next; no answer is sent or saved.
+- [x] Do this later records the skip and opens `today-tone-reminder`; Finish practice clears it and opens Today.
 
 ### Screens
 
@@ -42,11 +42,35 @@ This is the tone step of epic 52. The spoken check needs a tone scorer, which is
 
 ## Verification
 
-| Command             | Result  |
-| ------------------- | ------- |
-| `npm run test:full` | pending |
+| Command                                                                             | Result                                                                                                                       |
+| ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `npm run test:full` (`NODE_OPTIONS=--no-experimental-webstorage`)                   | pass: backend 374 files / 3788 tests; frontend 338 files / 2691 tests; shared-utils 1 file / 16 tests                        |
+| `npm run typecheck`                                                                 | pass (backend, shared-utils, srs-core)                                                                                       |
+| `npm run build --workspace=@mandarin/frontend`                                      | pass (frontend type-check included)                                                                                          |
+| `npm run lint`                                                                      | pass for frontend: 0 errors, 34 warnings; the backend workspace has 6 errors in quiz and review nest files, not touched here |
+| `npm run format:check`                                                              | pass                                                                                                                         |
+| `npm run check`                                                                     | pass: 13 of 13 gates (the spine canary count moved 192 to 193 and the system map was regenerated)                            |
+| `npm run design-audit:foundation`                                                   | pass: no page-anatomy, mode/chrome or session/route findings                                                                 |
+| `npm run design-audit`                                                              | one warning on `ListeningPracticeView` (uniform gap rhythm, reported, not gated)                                             |
+| `npm run check:registry-stories`, `check:page-inventory`, `check:module-boundaries` | pass                                                                                                                         |
+
+Not run here: `npm run test-storybook` (no story added: a feature component has no story, the storybook rule), and
+`npm run e2e:screens` (the epic close runs `screens.e2e.mjs`). `npm run test:integration --workspace=@mandarin/backend`
+is not run: the story is not the epic's last.
 
 ## Status
 
 - Commits: —
-- Not done / limitations: —
+- Landed: `/start/tone` is the listening practice in `features/first-visit`: intro and tones frames, then 20 pairs from
+  `GET /v1/tone-gate/drills`. Each pair speaks its two characters through the shared audio hook (text to speech, one
+  character at a time), offers two readings in random order, and is checked locally with a right or wrong line. The
+  spoken check is no longer routed; its code stays in `features/tone-gate` and its slot test renders the wizard
+  directly. Do this later and Finish practice write the `toneCheck` skip, then open Today. The tone-error frame has
+  Try again and Do this later. Leaving starts again at pair 1. Tests cover the pair flow, the no-request rule, the
+  writes and navigation, the load error and retry, random order, the audio unavailable notice and restart on leave.
+- Not done / limitations:
+  - The seed audit is not done: "all 40 syllables listened to, misread character replaced in seed data" needs a person
+    listening to the audio, so the rule stays open for the owner.
+  - Do this later opens the Today route (`/`), as the story allows; `today-tone-reminder` is the note 52-7 adds to that
+    page, so until 52-7 the reminder is not shown.
+  - The drill's `audioRef` is not used: the audio is text to speech of each character, as the decision records.

@@ -8,7 +8,7 @@
  */
 export { ToneGateWizard, PitchRecorderSlot } from "./components";
 export type { ToneGateWizardProps } from "./components";
-export { getToneGateStatus } from "./services/toneGateService";
+export { getToneGateDrills, getToneGateStatus } from "./services/toneGateService";
 export {
   TONE_GATE_STORAGE_KEY,
   clearToneGateProgress,

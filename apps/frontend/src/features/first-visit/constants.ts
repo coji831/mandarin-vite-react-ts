@@ -1,6 +1,6 @@
 /**
  * @file features/first-visit/constants.ts
- * @description Start-screen choices and copy (Epic 52 / Story 52-2). A choice maps to one learner focus and one goal
+ * @description Start-screen choices and copy (Epic 52 / Story 52-2) and listening-practice copy (Story 52-3). A choice maps to one learner focus and one goal
  *   answer set: Everyday talk is `everyday`, HSK exam is `certification`; both use horizon `open` and handwriting `some`,
  *   so the standard HSK track stays open for both.
  */
@@ -49,3 +49,40 @@ export const START_SAVE_FAILED = "We could not save your choice.";
 export const START_CONTINUE_LABEL = "Continue";
 export const START_RETRY_LABEL = "Try again";
 export const START_SKIP_LABEL = "Skip";
+
+/*
+ * Listening practice (Epic 52 / Story 52-3): the tone step. Copy is the approved wireframe copy; the pairs come from
+ * `GET /v1/tone-gate/drills`. The practice locks nothing and passes nothing.
+ */
+export const LISTENING_TITLE = "Listening practice";
+export const LISTENING_INTRO_SUBTITLE = "Initials and finals";
+export const LISTENING_INTRO_TEXT = "Review the initials and finals used in the pairs.";
+export const LISTENING_INTRO_CARDS = ["Initials: b, d, t, h, m", "Finals: a, i, u, ang"] as const;
+export const LISTENING_TONES_SUBTITLE = "Four tones and neutral";
+export const LISTENING_TONES_TEXT = "Review the four tones and the neutral tone before you listen.";
+export const LISTENING_TONES_LINE = "mā · má · mǎ · mà · ma";
+/** The five tone syllables of the second intro frame, spoken one at a time (妈 mā, 麻 má, 马 mǎ, 骂 mà, 吗 ma). */
+export const LISTENING_TONE_SAMPLE = ["妈", "麻", "马", "骂", "吗"] as const;
+export const LISTENING_PAIR_TEXT = "Play, then pick what you hear. Nothing is scored.";
+export const LISTENING_PLAY_LABEL = "Play";
+export const LISTENING_BACK_LABEL = "Back";
+export const LISTENING_LATER_LABEL = "Do this later";
+export const LISTENING_CONTINUE_LABEL = "Continue";
+export const LISTENING_TRY_AGAIN_LABEL = "Try again";
+export const LISTENING_CHECK_LABEL = "Check";
+export const LISTENING_NEXT_LABEL = "Next pair";
+export const LISTENING_FINISH_LABEL = "Finish practice";
+export const LISTENING_LOAD_FAILED = "We could not load the practice.";
+export const LISTENING_AUDIO_UNAVAILABLE = "Audio is unavailable right now.";
+export const LISTENING_CHOICE_GROUP_LABEL = "What did you hear?";
+export const LISTENING_RIGHT_PREFIX = "Right.";
+export const LISTENING_WRONG_PREFIX = "Not quite.";
+
+export function listeningProgressLabel(pairNumber: number, total: number): string {
+  return `${LISTENING_TITLE}: ${pairNumber} of ${total}`;
+}
+
+/** The answer line after Check: right or wrong in text, then the reading that was right. */
+export function listeningAnswerLine(right: boolean, reading: string): string {
+  return `${right ? LISTENING_RIGHT_PREFIX : LISTENING_WRONG_PREFIX} It was ${reading}.`;
+}

@@ -1,7 +1,8 @@
 /**
  * @file components/__tests__/PitchRecorderSlot.integration.test.tsx
  * @description Integration test wiring the real registered `PitchRecorder`
- * behind the step-3 provider slot through `ToneGatePage` (Epic 31 Story 31-8;
+ * behind the step-3 provider slot through `ToneGateWizard` (Epic 31 Story 31-8;
+ * the spoken check is no longer routed at `/start/tone`, its code and this test stay;
  * README Design note §4): mocked `getUserMedia` / `AudioContext` /
  * `MediaRecorder` capture a take, the wizard posts it with the take id as the
  * Idempotency-Key, and the server verdict renders through the recorder. Also
@@ -13,7 +14,8 @@ import { http, HttpResponse } from "msw";
 import { MemoryRouter } from "react-router-dom";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { AuthContext, type AuthContextValue } from "features/auth";
-import { ToneGatePage } from "src/pages/learn/tone-gate/ToneGatePage";
+import { PitchRecorderSlot } from "../PitchRecorderSlot";
+import { ToneGateWizard } from "../ToneGateWizard";
 import type { PitchVerdict } from "shared/components";
 import { server } from "src/mocks/server";
 import type { ToneGateDrill } from "../../types";
@@ -111,11 +113,11 @@ function installAudioMocks() {
   });
 }
 
-function renderToneGatePage() {
+function renderSpokenCheck() {
   return render(
     <AuthContext.Provider value={GUEST_AUTH}>
       <MemoryRouter initialEntries={["/start/tone"]}>
-        <ToneGatePage />
+        <ToneGateWizard recorderSlot={PitchRecorderSlot} />
       </MemoryRouter>
     </AuthContext.Provider>,
   );
@@ -163,7 +165,7 @@ afterEach(() => {
 });
 afterAll(() => server.close());
 
-describe("ToneGatePage — real PitchRecorder behind the provider slot", () => {
+describe("Spoken tone check — real PitchRecorder behind the provider slot", () => {
   it("records a take, posts it with the take id as Idempotency-Key, and renders the server verdict", async () => {
     const user = userEvent.setup();
     let receivedKey: string | null = null;
@@ -177,7 +179,7 @@ describe("ToneGatePage — real PitchRecorder behind the provider slot", () => {
       }),
     );
 
-    renderToneGatePage();
+    renderSpokenCheck();
     await goToStep3(user);
 
     // The adapter mapped the slot prompt + target 1:1 onto PitchRecorder.
@@ -224,7 +226,7 @@ describe("ToneGatePage — real PitchRecorder behind the provider slot", () => {
       }),
     );
 
-    renderToneGatePage();
+    renderSpokenCheck();
     await goToStep3(user);
 
     await user.click(screen.getByRole("button", { name: "Record" }));

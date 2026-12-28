@@ -83,7 +83,7 @@ export const learnRoutes = (
         </RegisteredOnlyRoute>
       }
     />
-    {/* Listening practice route (Epic 52 / Story 52-3 replaces the page here); guests are sent to `/`. */}
+    {/* Listening practice, the tone step (Epic 52 / Story 52-3): the spoken check is no longer routed; guests go to `/`. */}
     <Route
       path={start_tone}
       element={
