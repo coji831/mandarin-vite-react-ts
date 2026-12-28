@@ -120,7 +120,7 @@ export function RegisterForm({ onSwitchToLogin, onClose, onSuccess }: RegisterFo
 
         <div>
           <label htmlFor="displayName" className="auth-form-label text-secondary font-sm fw-500">
-            Display Name (Optional)
+            Display name (optional)
           </label>
           <Input
             id="displayName"
@@ -157,7 +157,7 @@ export function RegisterForm({ onSwitchToLogin, onClose, onSuccess }: RegisterFo
             htmlFor="confirmPassword"
             className="auth-form-label text-secondary font-sm fw-500"
           >
-            Confirm Password
+            Confirm password
           </label>
           <Input
             id="confirmPassword"
@@ -177,7 +177,7 @@ export function RegisterForm({ onSwitchToLogin, onClose, onSuccess }: RegisterFo
 
         {onSwitchToLogin && (
           <div className="text-center text-tertiary font-sm">
-            Already have an account? <TextLink onClick={onSwitchToLogin}>Login</TextLink>
+            Already have an account? <TextLink onClick={onSwitchToLogin}>Sign in instead</TextLink>
           </div>
         )}
       </Box>

@@ -23,7 +23,7 @@ async function fillAndSubmit(onSuccess?: () => void) {
   render(<RegisterForm onSuccess={onSuccess} />);
   await user.type(screen.getByLabelText("Email"), "new@example.com");
   await user.type(screen.getByLabelText("Password"), VALID_PASSWORD);
-  await user.type(screen.getByLabelText("Confirm Password"), VALID_PASSWORD);
+  await user.type(screen.getByLabelText("Confirm password"), VALID_PASSWORD);
   await user.click(screen.getByRole("button", { name: /create account/i }));
 }
 
@@ -73,5 +73,12 @@ describe("RegisterForm", () => {
     });
     expect(onSuccess).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("uses the wireframe labels for the optional name and the confirmation", () => {
+    render(<RegisterForm onSwitchToLogin={vi.fn()} />);
+    expect(screen.getByLabelText("Display name (optional)")).toBeInTheDocument();
+    expect(screen.getByLabelText("Confirm password")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Sign in instead" })).toBeInTheDocument();
   });
 });

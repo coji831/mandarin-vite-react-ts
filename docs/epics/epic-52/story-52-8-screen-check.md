@@ -24,13 +24,16 @@ type: story
 
 ## Verification
 
-| Command                                                       | Result                                                                                                      |
-| ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `npx prettier --write` on the touched files (in apps/frontend) | pass                                                                                                        |
-| `npx eslint` on the touched files (in apps/frontend)          | pass: exit 0, no output                                                                                     |
-| `node --check apps/frontend/e2e/screens.e2e.mjs`              | pass                                                                                                        |
-| `npm run e2e:screens` (EPIC 52)                               | not run: the script has no filter and runs every screen at three viewports (owner rule: scoped checks only) |
-| vitest, `src/features/auth`, `TodayCarryNotice.test.tsx`, `src/pages/__tests__` (scoped)                   | pass: 17 files, 75 tests                                                                                    |
+| Command                                                                                                   | Result                                                                                                      |
+| --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `npx prettier --write` on the touched files (in apps/frontend)                                            | pass                                                                                                        |
+| `npx eslint` on the touched files (in apps/frontend)                                                      | pass: exit 0, no output                                                                                     |
+| `node --check apps/frontend/e2e/screens.e2e.mjs`                                                          | pass                                                                                                        |
+| `npm run e2e:screens` (EPIC 52)                                                                           | not run: the script has no filter and runs every screen at three viewports (owner rule: scoped checks only) |
+| vitest, `src/features/auth`, `TodayCarryNotice.test.tsx`, `src/pages/__tests__` (scoped)                  | pass: 17 files, 75 tests                                                                                    |
+| vitest, scoped to `LoginForm`, `RegisterForm`, `LoginPage`, `RegisterPage` tests (after the label change) | pass: 4 files, 22 tests                                                                                     |
+| `npx prettier --write` and `npx eslint` on the label-change files (in apps/frontend)                      | pass: no output                                                                                             |
+| `node --check apps/frontend/e2e/screens.e2e.mjs` (after the label change)                                 | pass                                                                                                        |
 
 ## Status
 
@@ -45,13 +48,19 @@ type: story
   `login-error` "That email and password do not match."; the 429 notice is unchanged. Create account and sign in show
   the frame headings and primary labels ("Create account", "Sign in"), and draw the Close control on the title row
   (Close goes to `/`, per Story 52-4).
-- Not done / limitations: the `register` and `login` secondary buttons ("Sign in instead", "Create account") and the
-  field labels ("Confirm password", "Display name (optional)") still differ from the built wording; the owner asked
-  only for headings and primary labels. The check will report those until the owner signs them off or they are aligned.
-  The `register-error` and `login-error` entries fill and submit the form, so the stubs answer the refused request.
+- Labels aligned to the wireframe (owner decision, "the WIREFRAME wording wins for the remaining register and login
+  labels"): register secondary link "Login" -> "Sign in instead"; login secondary link "Register" -> "Create account";
+  field labels "Confirm Password" -> "Confirm password" and "Display Name (Optional)" -> "Display name (optional)".
+  The `register-error` entry's `fill` key follows the new label. Unit tests cover the new wording.
+- Not done / limitations: the e2e check has not been run for these entries (owner rule: scoped checks only), so it is
+  not confirmed that the register and login entries now pass the text comparison. The login secondary is a link with
+  the sentence "Don't have an account?" in front of it; the frame shows only the button, so that prose is a remaining
+  difference the owner has not classed. The `register-error` and `login-error` entries fill and submit the form, so
+  the stubs answer the refused request.
 - Not verified: no `e2e:screens` run, so no entry has been run; no visual verification was performed. Whether the
   listening pages show the header Menu is assumed from the wizard shell and not checked.
-- AC 1 is not met (the register and login secondary and field-label differences above). AC 2 is not met: the e2e file
+- AC 1 is not ticked: the label differences are aligned in code, but the entries have not been run through
+  `e2e:screens`, so the text comparison is unverified. AC 2 is not met: the e2e file
   is plain `.mjs` and is not type-checked; no shared type exists for drills (the fakes follow the frontend
   `ToneGateDrill` mirror of the server DTO), and the existing fakes are untyped. No AC ticked; the story stays planned
   and README row 52-8 stays planned.

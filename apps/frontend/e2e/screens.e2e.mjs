@@ -170,7 +170,7 @@ const SCREENS = [
       fill: {
         Email: "learner@example.test",
         Password: "Aa1b".repeat(2).slice(0, 8),
-        "Confirm Password": "Aa1b".repeat(2).slice(0, 8),
+        "Confirm password": "Aa1b".repeat(2).slice(0, 8),
       },
       submit: "Create account",
     },

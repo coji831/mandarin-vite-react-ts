@@ -66,4 +66,9 @@ describe("LoginForm", () => {
     render(<LoginForm />);
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
+
+  it("labels the secondary link to the register form as Create account", () => {
+    render(<LoginForm onSwitchToRegister={vi.fn()} />);
+    expect(screen.getByRole("button", { name: "Create account" })).toBeInTheDocument();
+  });
 });

@@ -100,7 +100,7 @@ export function LoginForm({ onSwitchToRegister, onClose, onSuccess }: LoginFormP
 
         {onSwitchToRegister && (
           <div className="text-center text-tertiary font-sm">
-            Don't have an account? <TextLink onClick={onSwitchToRegister}>Register</TextLink>
+            Don't have an account? <TextLink onClick={onSwitchToRegister}>Create account</TextLink>
           </div>
         )}
       </Box>
