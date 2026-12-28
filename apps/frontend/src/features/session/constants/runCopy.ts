@@ -8,6 +8,8 @@
 export const RUN_STEP_COUNT = 4;
 
 export const RUN_COPY = {
+  /** The page heading every run frame carries, visually hidden (the wireframe's `h1.sp-sr-only`). */
+  title: "Review",
   close: "Close",
   skip: "Skip this",
   stepPrefix: "Step",

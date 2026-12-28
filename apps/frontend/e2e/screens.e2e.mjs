@@ -39,7 +39,7 @@ const VIEWPORTS = [
 const OVERLAY = VIEWPORTS.find((v) => v.name === "360");
 const TARGET_MIN = 44;
 /** The epic being built. Raise it with each epic: entries waiting for it then fail until they are built. */
-const EPIC = 50;
+const EPIC = 51;
 const SPINE_ISSUE = /^https:\/\/github\.com\/coji831\/spine\/issues\/\d+$/;
 /** A guest page taller than a phone screen, ending in a focusable control. */
 const LONG_PAGE = "/settings";
@@ -54,6 +54,16 @@ const LONG_PAGE = "/settings";
  * A `deferred` entry that has appeared, a `differs` that no longer differs, or a built value other than
  * the recorded one, fails the run.
  */
+/**
+ * Sentence words and the sentence's Play are the shared reader's `SentenceDisplay` controls. They are 30 to 40 px tall
+ * inside a sentence (above the 24 px floor of SC 2.5.8); the reader owns the sentence and rebuilds it in epic 54.
+ */
+const READER_TARGETS = {
+  match: /"(?:.+ — tap for word details|Play sentence \d+)" is /,
+  epic: 54,
+  why: "shared reader sentence controls (SentenceDisplay), rebuilt in epic 54",
+};
+
 const SCREENS = [
   { id: "menu", address: "/", state: { auth: "user", menu: true }, deferred: { Feedback: 57 } },
   {
@@ -63,7 +73,101 @@ const SCREENS = [
     deferred: { Feedback: 57 },
   },
   { id: "notfound", address: "/no-such-page", state: { auth: "guest" } },
-  { id: "today-everyday", address: "/", state: { auth: "guest" }, rebuiltIn: 51 },
+  { id: "today-everyday", address: "/", state: { auth: "user" } },
+  // The guest `/` (the dashboard) keeps its place until epic 52 builds guest Today.
+  { id: "today-guest", address: "/", state: { auth: "guest" }, rebuiltIn: 52 },
+  { id: "today-hsk", address: "/", state: { auth: "user", focus: "hsk" } },
+  {
+    id: "today-back",
+    address: "/",
+    state: { auth: "user" },
+    // The back screen is not reached from `/`: there is no last-activity source yet (question 5).
+    differs: {
+      "main button": {
+        built: ["Start"],
+        epic: 53,
+        why: "no last-activity source; `/` never shows today-back",
+      },
+    },
+  },
+  { id: "today-done", address: "/", state: { auth: "user", steps: "empty" } },
+  { id: "today-loading", address: "/", state: { auth: "user", steps: "loading" } },
+  { id: "today-error", address: "/", state: { auth: "user", steps: "error" } },
+  { id: "today-offline", address: "/", state: { auth: "user", offline: true } },
+  { id: "today-resume", address: "/", state: { auth: "user", savedRun: "answer" } },
+  { id: "session-front", address: "/session", state: { auth: "user" } },
+  { id: "session-answer", address: "/session", state: { auth: "user", savedRun: "answer" } },
+  { id: "session-miss", address: "/session", state: { auth: "user", savedRun: "miss" } },
+  {
+    id: "session-read",
+    address: "/session",
+    state: { auth: "user", savedRun: "read" },
+    smallTargetsLater: [READER_TARGETS],
+  },
+  {
+    id: "session-read-rated",
+    address: "/session",
+    state: { auth: "user", savedRun: "readRated" },
+    smallTargetsLater: [READER_TARGETS],
+  },
+  { id: "session-write", address: "/session", state: { auth: "user", savedRun: "write" } },
+  {
+    id: "session-write-result",
+    address: "/session",
+    state: { auth: "user", savedRun: "writeResult" },
+  },
+  { id: "session-sentence", address: "/session", state: { auth: "user", savedRun: "sentence" } },
+  // The summary is reached by finishing the last item: the sentence step of the new word (index 2, after the two due
+  // items), then "Finish".
+  {
+    id: "session-summary",
+    address: "/session",
+    state: { auth: "user", savedRun: "sentence", atIndex: 2, press: ["Finish"] },
+  },
+  // Both reach their screen by a rating: the rating cannot be sent, so it is kept (save failure) or held (expired).
+  {
+    id: "session-savefail",
+    address: "/session",
+    state: { auth: "user", savefail: true, press: ["Show answer", "Good"] },
+  },
+  {
+    id: "session-expired",
+    address: "/session",
+    state: {
+      auth: "user",
+      expired: true,
+      press: ["Show answer", "Good"],
+      waitForButton: "Sign in and continue",
+    },
+  },
+  { id: "session-new", address: "/session", state: { auth: "user", savedRun: "newWord" } },
+  { id: "session-new-answer", address: "/session", state: { auth: "user", savedRun: "newAnswer" } },
+  // A word sheet is the read step with its word tapped: `openWord` is the glyph the learner taps.
+  {
+    id: "session-word-ni",
+    address: "/session",
+    state: { auth: "user", savedRun: "read", openWord: "你" },
+  },
+  {
+    id: "session-word-xihuan",
+    address: "/session",
+    state: { auth: "user", savedRun: "read", openWord: "喜欢" },
+  },
+  {
+    id: "session-word-he",
+    address: "/session",
+    state: { auth: "user", savedRun: "read", openWord: "喝" },
+  },
+  {
+    id: "session-word-cha",
+    address: "/session",
+    state: { auth: "user", savedRun: "read", openWord: "茶" },
+  },
+  {
+    id: "session-word-ma",
+    address: "/session",
+    state: { auth: "user", savedRun: "read", openWord: "吗" },
+  },
   { id: "read", address: "/read", state: { auth: "guest" }, rebuiltIn: 54 },
   {
     id: "speak",
@@ -82,6 +186,12 @@ function checkReasons() {
   const bad = [];
   for (const screen of SCREENS) {
     const later = (epic) => Number.isInteger(epic) && epic > EPIC;
+    for (const exempt of screen.smallTargetsLater ?? []) {
+      if (!later(exempt.epic))
+        bad.push(
+          `${screen.id}: small-target exemption is for epic ${exempt.epic}, not after ${EPIC}`,
+        );
+    }
     if (screen.rebuiltIn !== undefined && !later(screen.rebuiltIn))
       bad.push(`${screen.id}: rebuiltIn ${screen.rebuiltIn} is not after epic ${EPIC}`);
     for (const [label, epic] of Object.entries(screen.deferred ?? {})) {
@@ -153,8 +263,93 @@ async function readWireframes(browser) {
   return expected;
 }
 
-/** Stubs every API call: a guest is refused; a signed-in user gets a profile and nothing else. */
-async function stubApi(page, auth) {
+/** The daily step list a signed-in learner gets; `state.steps` picks the empty, loading or error variant. */
+const DAILY_STEPS = {
+  steps: [
+    { kind: "review_due", count: 8, estimateMinutes: 8 },
+    { kind: "new_words", count: 4, estimateMinutes: 4 },
+  ],
+  totalEstimateMinutes: 12,
+};
+
+/** The due review items the run takes; the learner has studied each before (studyCount above 0). */
+const DUE_ITEMS = [
+  {
+    id: "r1",
+    itemType: "word",
+    itemId: "w_xihuan",
+    front: "喜欢",
+    back: "to like",
+    character: "喜欢",
+    plainPinyin: "xihuan",
+    studyCount: 3,
+    skillDimension: "digital_recognition",
+  },
+  {
+    id: "r2",
+    itemType: "word",
+    itemId: "w_he",
+    front: "喝",
+    back: "to drink",
+    character: "喝",
+    plainPinyin: "he",
+    studyCount: 2,
+    skillDimension: "digital_recognition",
+  },
+];
+/** The unstudied word the run's new-word step shows (studyCount 0). */
+const NEW_WORD = {
+  id: "r3",
+  itemType: "word",
+  itemId: "w_pengyou",
+  front: "朋友",
+  back: "friend",
+  character: "朋友",
+  plainPinyin: "pengyou",
+  studyCount: 0,
+  skillDimension: "digital_recognition",
+};
+/** The first library passage: the read step shows its first sentence, "你喜欢喝茶吗？". Every word is unknown, so each can be tapped. */
+const PASSAGE = { id: "p1", title: "Tea time", hskLevel: 1, knownWordRatio: 0.96 };
+const PASSAGE_DETAIL = {
+  id: "p1",
+  title: "Tea time",
+  hskLevel: 1,
+  sentences: [
+    {
+      index: 0,
+      text: "你喜欢喝茶吗？",
+      pinyin: "nǐ xǐhuan hē chá ma?",
+      words: [
+        { glyph: "你", isKnown: false, hskLevel: 1, pinyin: "nǐ" },
+        { glyph: "喜欢", isKnown: false, hskLevel: 1, pinyin: "xǐhuan" },
+        { glyph: "喝", isKnown: false, hskLevel: 1, pinyin: "hē" },
+        { glyph: "茶", isKnown: false, hskLevel: 1, pinyin: "chá" },
+        { glyph: "吗", isKnown: false, hskLevel: 1, pinyin: "ma" },
+        { glyph: "？", isKnown: true },
+      ],
+    },
+  ],
+};
+/** Word lookups by glyph: the pinyin and gloss a tapped word shows in its sheet. */
+const WORD_LOOKUP = {
+  你: { pinyin: "nǐ", toneNumbers: [3], gloss: "you" },
+  喜欢: { pinyin: "xǐhuan", toneNumbers: [3, 1], gloss: "to like" },
+  喝: { pinyin: "hē", toneNumbers: [1], gloss: "to drink" },
+  茶: { pinyin: "chá", toneNumbers: [2], gloss: "tea" },
+  吗: { pinyin: "ma", toneNumbers: [0], gloss: "makes it a question" },
+};
+/** The item index a saved run points at: the new word follows the due items. */
+function savedRunIndex(step) {
+  return step === "newWord" || step === "newAnswer" ? DUE_ITEMS.length : 0;
+}
+
+/**
+ * Stubs every API call: a guest is refused; a signed-in user gets the profile, focus, daily step list, review items,
+ * passage, word lookups and saved run that `state` names, and nothing else.
+ */
+async function stubApi(page, state) {
+  const auth = state.auth;
   await page.route(/\/v1\//, async (route) => {
     const req = route.request();
     if (!["fetch", "xhr"].includes(req.resourceType())) return route.continue();
@@ -173,9 +368,66 @@ async function stubApi(page, auth) {
       });
     if (req.method() === "OPTIONS") return route.fulfill({ status: 204, headers, body: "" });
     if (auth === "user") {
-      if (new URL(req.url()).pathname.endsWith("/v1/auth/me")) {
+      const path = new URL(req.url()).pathname;
+      if (path.endsWith("/v1/auth/me")) {
         const user = { id: "u-e2e", email: "learner@example.test", displayName: "Learner" };
         return json(200, { success: true, data: { user } });
+      }
+      if (path.endsWith("/v1/auth/refresh")) {
+        // An expired sign-in: the refresh is refused, so a held rating waits for a sign-in.
+        if (state.expired) return json(401, { code: "UNAUTHENTICATED", message: "sign-in ended" });
+        const user = { id: "u-e2e", email: "learner@example.test", displayName: "Learner" };
+        return json(200, { success: true, data: { user, accessToken: "e2e.refresh.e2e" } });
+      }
+      if (path.endsWith("/v1/preferences/focus")) {
+        return json(200, { success: true, data: { focus: state.focus ?? "everyday" } });
+      }
+      if (path.endsWith("/v1/assistant/daily-steps")) {
+        if (state.steps === "error")
+          return json(503, { code: "UNAVAILABLE", message: "not stubbed" });
+        // Left pending on purpose: the loading state is what the screen shows.
+        if (state.steps === "loading") return;
+        const list = state.steps === "empty" ? { steps: [], totalEstimateMinutes: 0 } : DAILY_STEPS;
+        return json(200, { success: true, data: list });
+      }
+      if (path.endsWith("/v1/session/run")) {
+        if (state.savefail && req.method() === "PUT")
+          return json(503, { code: "UNAVAILABLE", message: "not stubbed" });
+        const run = state.savedRun
+          ? {
+              itemIndex: state.atIndex ?? savedRunIndex(state.savedRun),
+              step: state.savedRun,
+              updatedAt: "2026-12-27T09:00:00.000Z",
+            }
+          : null;
+        return json(200, { success: true, data: { run } });
+      }
+      if (path.endsWith("/v1/review/items")) {
+        // The "all" source adds the unstudied word the new-word step draws from.
+        const all = new URL(req.url()).searchParams.get("source") === "all";
+        return json(200, all ? [...DUE_ITEMS, NEW_WORD] : DUE_ITEMS);
+      }
+      if (path.endsWith("/v1/readers/passages")) {
+        return json(200, { success: true, data: [PASSAGE] });
+      }
+      if (path.endsWith(`/v1/readers/passages/${PASSAGE.id}`)) {
+        return json(200, { success: true, data: PASSAGE_DETAIL });
+      }
+      if (path.includes("/v1/readers/words/") && req.method() === "GET") {
+        const glyph = decodeURIComponent(path.split("/").pop());
+        const word = WORD_LOOKUP[glyph];
+        if (!word) return json(404, { code: "NOT_FOUND", message: "no word row" });
+        return json(200, {
+          success: true,
+          data: { glyph, wordId: `w_${glyph}`, ...word, saveDimension: "digital_recognition" },
+        });
+      }
+      if (path.includes("/v1/readers/words/") && req.method() === "POST") {
+        return json(200, { success: true, data: {} });
+      }
+      // An expired sign-in refuses the rating too, so the rating is held for a sign-in (not kept on this device).
+      if (path.endsWith("/v1/review/result") && req.method() === "POST" && state.expired) {
+        return json(401, { code: "UNAUTHENTICATED", message: "sign-in ended" });
       }
       return json(503, { code: "UNAVAILABLE", message: "not stubbed" });
     }
@@ -191,17 +443,33 @@ async function openScreen(browser, viewport, address, state) {
   await context.addInitScript((signedIn) => {
     // The consent banner is not part of any screen; answer it before the app reads it.
     localStorage.setItem("mandarin:error-capture-consent:v1", "denied");
-    if (signedIn) localStorage.setItem("accessToken", "e2e-token");
+    // A JWT-shaped token far from expiry, so the app does not start a refresh the stubs do not answer.
+    const payload = btoa(JSON.stringify({ exp: 4102444800 }));
+    if (signedIn) localStorage.setItem("accessToken", `e2e.${payload}.e2e`);
   }, state.auth === "user");
   const page = await context.newPage();
-  await stubApi(page, state.auth);
+  await stubApi(page, state);
   await page.goto(`${BASE_URL}${address}`);
   // h2: a full-page error state (Speak with no backend) has no h1.
   await page.locator("main :is(h1, h2)").first().waitFor();
   await page.waitForLoadState("networkidle");
+  if (state.offline) await context.setOffline(true);
   if (state.menu) {
     await page.getByRole("button", { name: "Menu", exact: true }).click();
     await page.getByRole("dialog", { name: "Menu" }).waitFor();
+  }
+  // A rating the learner makes on the way to the screen (its save then fails or the sign-in has ended).
+  for (const name of state.press ?? []) {
+    await page.getByRole("button", { name, exact: true }).click();
+  }
+  // The rating's outcome arrives after the press: wait for the screen it leads to, not the step it left.
+  if (state.waitForButton) {
+    await page.getByRole("button", { name: state.waitForButton, exact: true }).waitFor();
+  }
+  if (state.openWord) {
+    // The read step's tappable word opens the word sheet; the sheet is checked once its lookup has loaded.
+    await page.getByRole("button", { name: `${state.openWord} — tap for word details` }).click();
+    await page.getByRole("dialog").getByText("(in this sentence)").waitFor();
   }
   return { context, page };
 }
@@ -231,7 +499,8 @@ function readApp(page) {
       menuButton: all(document, "header button").some((el) => text(el) === "Menu"),
       menu: dialog && {
         entries: all(dialog, "nav a").map(text),
-        notes: all(dialog, "p").map(text),
+        // An empty line (the sheet's live region for save status) is not a note.
+        notes: all(dialog, "p").map(text).filter(Boolean),
       },
       primary: all(dialog ?? document.querySelector("main"), ".sp-btn-primary").map(text),
     };
@@ -330,7 +599,8 @@ function compare(failures, label, actual, expected, source = "wireframe") {
 function compareUnlessRecorded(failures, screen, label, actual, expected) {
   const recorded = screen.differs?.[label];
   if (!recorded) return compare(failures, label, actual, expected);
-  if (actual === expected) failures.push(`${label}: recorded as different but now matches`);
+  if (JSON.stringify(actual) === JSON.stringify(expected))
+    failures.push(`${label}: recorded as different but now matches`);
   else compare(failures, label, actual, recorded.built, "recorded difference");
 }
 
@@ -353,12 +623,20 @@ async function checkScreen(page, screen, wanted, viewport) {
   } else {
     compareUnlessRecorded(failures, screen, "menuButton", built.menuButton, wanted.menuButton);
   }
-  if (!screen.rebuiltIn) compare(failures, "main button", built.primary, wanted.primary);
+  if (!screen.rebuiltIn) {
+    compareUnlessRecorded(failures, screen, "main button", built.primary, wanted.primary);
+  }
   if (viewport.phone) {
     failures.push(...(await checkFrame(page, screen, wanted)));
     failures.push(...(await sidewaysScroll(page)).map((line) => `sideways scroll: ${line}`));
   }
-  failures.push(...(await smallTargets(page)).map((line) => `target under 44 px: ${line}`));
+  // A recorded small target (a later epic's control) is reported once in the run notes, not as a failure.
+  const exempt = screen.smallTargetsLater ?? [];
+  failures.push(
+    ...(await smallTargets(page))
+      .filter((line) => !exempt.some((entry) => entry.match.test(line)))
+      .map((line) => `target under 44 px: ${line}`),
+  );
   return failures;
 }
 
@@ -476,6 +754,9 @@ async function main() {
     await mkdir(SHOTS, { recursive: true });
     let failed = 0;
     for (const screen of SCREENS) {
+      for (const exempt of screen.smallTargetsLater ?? []) {
+        console.log(`  note ${screen.id} small targets (later epic ${exempt.epic}): ${exempt.why}`);
+      }
       for (const [check, { why }] of Object.entries(screen.differs ?? {})) {
         console.log(`  note ${screen.id} differs (${check}): ${why}`);
       }
@@ -484,7 +765,17 @@ async function main() {
       }
       const wanted = wireframes.get(screen.id);
       for (const viewport of VIEWPORTS) {
-        const { context, page } = await openScreen(browser, viewport, screen.address, screen.state);
+        let opened;
+        try {
+          opened = await openScreen(browser, viewport, screen.address, screen.state);
+        } catch (error) {
+          // A screen that never shows its heading is a failure of that screen, not of the run.
+          failed += report(`${screen.id} @ ${viewport.name}`, [
+            `did not load: ${error.message.split("\n")[0]}`,
+          ]);
+          continue;
+        }
+        const { context, page } = opened;
         try {
           const failures = await checkScreen(page, screen, wanted, viewport);
           const path = `${SHOTS}${screen.id}-${viewport.name}.png`;

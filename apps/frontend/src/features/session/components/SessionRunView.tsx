@@ -21,6 +21,11 @@ import { WriteBody, WriteResultBody } from "./WriteSteps";
 export function SessionRunView() {
   const run = useSessionRun();
 
+  // A held rating ends the sign-in and wins over the load state: the sign-out reloads the run as a guest, and that
+  // reload can fail or be pending while the expired screen must show (51-9).
+  if (run.sessionExpired) {
+    return <SignInEndedView />;
+  }
   if (run.loadStatus === "loading") {
     return <Skeleton variant="line" width="100%" height="120px" />;
   }
@@ -38,9 +43,6 @@ export function SessionRunView() {
   }
 
   const { item, step } = run;
-  if (run.sessionExpired) {
-    return <SignInEndedView />;
-  }
   // A rating kept on this device after the post-rating steps shows the save-failure frame until "Try again".
   const postRating = step === "readRated" || step === "miss";
   if (postRating && run.ratingStatus === "kept") {

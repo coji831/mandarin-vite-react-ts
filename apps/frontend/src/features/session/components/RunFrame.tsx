@@ -27,11 +27,23 @@ export type RunFrameProps = {
   children: ReactNode;
 };
 
+/**
+ * The frame's heading per step, as the wireframe names it (`session-read` "Read", `session-write` "Write it from memory",
+ * `session-sentence` "Use it"). Other steps keep "Review", which the wireframe also uses for front, answer and miss.
+ */
+const HEADING_BY_STEP: Partial<Record<RunStep, string>> = {
+  read: RUN_COPY.readHeading,
+  readRated: RUN_COPY.readHeading,
+  write: RUN_COPY.writePrompt,
+  sentence: RUN_COPY.useIt,
+};
+
 export function RunFrame({ step, onSkip, main, children }: RunFrameProps) {
   const navigate = useNavigate();
   return (
     <PageShell archetype="detail">
       <PageStack size="default">
+        <h1 className="sr-only">{HEADING_BY_STEP[step] ?? RUN_COPY.title}</h1>
         <div className="flex justify-between gap-sm">
           <Button variant="secondary" onClick={() => navigate(dashboard_page)}>
             {RUN_COPY.close}

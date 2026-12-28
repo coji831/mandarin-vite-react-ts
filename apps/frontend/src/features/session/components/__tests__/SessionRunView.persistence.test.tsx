@@ -100,4 +100,19 @@ describe("SessionRunView persistence states (story 51-9)", () => {
     await user.click(screen.getByRole("button", { name: "Sign in and continue" }));
     expect(screen.getByRole("heading", { name: "Sign in page" })).toBeInTheDocument();
   });
+
+  it("shows the sign-in ended screen even when the run reload that the sign-out started has failed", () => {
+    // The sign-out flips isAuthenticated, so the run reloads as a guest; that reload can fail while the held rating
+    // has already ended the sign-in. The expired screen wins over the load state (51-9, screen session-expired).
+    hook.run = runWith({
+      step: "front",
+      ratingStatus: "kept",
+      sessionExpired: true,
+      loadStatus: "failed",
+    });
+    renderView();
+
+    expect(screen.getByText("Your sign-in ended. Your answers are kept.")).toBeInTheDocument();
+    expect(screen.queryByText("Could not load today's run.")).toBeNull();
+  });
 });

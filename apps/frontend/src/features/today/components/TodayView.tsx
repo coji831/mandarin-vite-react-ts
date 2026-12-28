@@ -70,7 +70,7 @@ function TodayPlanView({ focus, setFocus, stepList, offline }: TodayPlanViewProp
 
       {offline ? <Alert tone="warn" title={OFFLINE_TITLE} /> : null}
 
-      <div role="group" aria-label="Focus" className="flex gap-sm">
+      <div role="group" aria-label="Focus" className="flex flex-wrap gap-sm">
         <Button
           variant={focus === "everyday" ? "control-active" : "control"}
           aria-pressed={focus === "everyday"}
@@ -102,7 +102,7 @@ function TodayPlanView({ focus, setFocus, stepList, offline }: TodayPlanViewProp
           <h2 id="today-hsk-shortcuts-title" className="font-lg fw-600 text-primary m-0">
             HSK shortcuts
           </h2>
-          <div className="flex gap-sm">
+          <div className="flex flex-wrap gap-sm">
             <Button variant="secondary" onClick={() => navigate(write_page)}>
               Writing
             </Button>

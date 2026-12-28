@@ -222,6 +222,22 @@ describe("AppLayout mode-aware chrome (dual-mode chrome law)", () => {
     expect(mainNavs()).toHaveLength(0);
   });
 
+  it("draws the sign-in-ended banner on other pages, but not on the daily run that has its own sign-in action", () => {
+    // The expired run screen (51-9) draws "Sign in and continue" itself; the banner would be a second control.
+    mockUseAuth.mockReturnValue({
+      user: null,
+      isAuthenticated: false,
+      sessionExpired: true,
+      logout: vi.fn(),
+    });
+    const { unmount } = renderAppLayout("/session");
+    expect(screen.queryByText("Your session ended")).not.toBeInTheDocument();
+    unmount();
+
+    renderAppLayout("/progress");
+    expect(screen.getByText("Your session ended")).toBeInTheDocument();
+  });
+
   it("keeps the review picker in Browse until a session starts", () => {
     // §4: choosing a deck is not a change of intent — with a review param that does not
     // start a session, the rail stays expanded and the top bar stays standard.

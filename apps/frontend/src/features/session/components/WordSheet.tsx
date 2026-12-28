@@ -56,7 +56,7 @@ function WordSheetContent({ isOpen, onClose, glyph }: WordSheetProps) {
                 ? "You are offline. Word details need a connection."
                 : "Could not load this word."}
             </p>
-            <Button variant="secondary" size="sm" onClick={lookup.retry}>
+            <Button variant="secondary" size="md" onClick={lookup.retry}>
               Try again
             </Button>
           </div>
@@ -65,7 +65,7 @@ function WordSheetContent({ isOpen, onClose, glyph }: WordSheetProps) {
         <div className="flex-center gap-sm">
           <Button
             variant="secondary"
-            size="sm"
+            size="md"
             loading={sheet.isPlayLoading}
             aria-busy={sheet.isPlayLoading || undefined}
             disabled={sheet.playError !== null}
@@ -75,7 +75,7 @@ function WordSheetContent({ isOpen, onClose, glyph }: WordSheetProps) {
           </Button>
           <Button
             variant="secondary"
-            size="sm"
+            size="md"
             onClick={save.save}
             disabled={!saveAllowed || isSaving || isSaved}
             loading={isSaving}

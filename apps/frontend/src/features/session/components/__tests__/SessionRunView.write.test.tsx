@@ -74,7 +74,8 @@ async function reachWriteStep() {
   fireEvent.click(await screen.findByRole("button", { name: "Show answer" }));
   fireEvent.click(screen.getByRole("button", { name: "Good" }));
   fireEvent.click(screen.getByRole("button", { name: "I understood it" }));
-  await screen.findByText("Write it from memory");
+  // The frame heading repeats this prompt (story 51-10), so the body prompt is the element to wait for.
+  await screen.findByText("Write it from memory", { selector: "p" });
 }
 
 describe("SessionRunView write step", () => {
