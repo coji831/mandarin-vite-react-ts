@@ -7,7 +7,7 @@ type: story
 
 # Story 52-7: Today notes for skipped steps
 
-**Status:** planned
+**Status:** completed
 
 ## Requirement
 
@@ -15,8 +15,8 @@ type: story
 
 ### Acceptance criteria
 
-- [ ] `today-nofocus` shows after Skip and `today-tone-reminder` after Do this later, never for an account with no recorded skip.
-- [ ] The "Study setup" links under Today are removed, and the signed-in Menu has "Learning goal" (`/start`) and
+- [x] `today-nofocus` shows after Skip and `today-tone-reminder` after Do this later, never for an account with no recorded skip.
+- [x] The "Study setup" links under Today are removed, and the signed-in Menu has "Learning goal" (`/start`) and
       "Listening practice" (`/start/tone`).
 
 ### Screens
@@ -35,11 +35,17 @@ type: story
 
 ## Verification
 
-| Command             | Result  |
-| ------------------- | ------- |
-| `npm run test:full` | pending |
+| Command                                                                                                                                                                     | Result                                                         |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| `NODE_OPTIONS=--no-experimental-webstorage npx vitest run src/features/first-visit/services src/features/today src/pages/__tests__/Dashboard.test.tsx` (in `apps/frontend`) | pass: 12 files, 91 tests                                       |
+| `NODE_OPTIONS=--no-experimental-webstorage npx vitest run src/router/__tests__/pageReachability.test.tsx src/shared/components/AppTopBar` (in `apps/frontend`)              | pass: 3 files, 21 tests                                        |
+| `npm run check:page-inventory`                                                                                                                                              | pass: 30 entries (30 conform, 0 diverge)                       |
+| `npx eslint` on the touched frontend files (in `apps/frontend`)                                                                                                             | pass, exit 0                                                   |
+| `npm run design-audit`                                                                                                                                                      | exit 1 on the repo-wide baseline; no finding in a touched file |
+
+Not run, per the owner's scoped-check rule: `npm run test:full`, the full `npm run check`, and the frontend build.
 
 ## Status
 
 - Commits: —
-- Not done / limitations: —
+- Not done / limitations: the focus note has no focus toggle, so a learner saves a focus from the start screen it links to. The notes read the skip once per Today mount; a save on another screen shows on the next mount.

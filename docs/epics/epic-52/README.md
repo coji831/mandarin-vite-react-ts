@@ -86,7 +86,7 @@ Give a visitor something to learn before asking for an account, and take a new l
 | 52-4 | [Create account and sign in](story-52-4-account.md)        | completed | —      |
 | 52-5 | [Guest Today and sample](story-52-5-guest.md)              | completed | —      |
 | 52-6 | [Carry the sample into the account](story-52-6-carry.md)   | completed | —      |
-| 52-7 | [Today notes for skipped steps](story-52-7-today-notes.md) | planned   | —      |
+| 52-7 | [Today notes for skipped steps](story-52-7-today-notes.md) | completed | —      |
 | 52-8 | [Screen check](story-52-8-screen-check.md)                 | planned   | —      |
 
 ## Acceptance criteria

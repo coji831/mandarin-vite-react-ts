@@ -8,6 +8,12 @@ import { ROUTE_PATTERNS } from "@mandarin/shared-constants";
 import type { FirstRunState, FirstRunStep, FirstRunUpdate } from "@mandarin/shared-types";
 import { apiClient } from "shared/api";
 
+/** GET /v1/preferences/first-run: the learner's skipped steps (Epic 52 / Story 52-7 reads them for Today's notes). */
+export async function fetchFirstRunState(): Promise<FirstRunState> {
+  const response = await apiClient.get<FirstRunState>(ROUTE_PATTERNS.preferencesFirstRun);
+  return response.data;
+}
+
 /** PUT /v1/preferences/first-run: sets (`skipped: true`) or clears one step's skip and returns the stored state. */
 export async function putFirstRunSkip(
   step: FirstRunStep,

@@ -11,18 +11,12 @@
  */
 import { usePhaseGate } from "shared/hooks";
 import { Skeleton } from "@coji831/spine-react";
-import { PageLinks, PageShell, PageStack } from "shared/components";
-import { start_page, start_tone } from "shared/constants";
+import { PageShell, PageStack } from "shared/components";
 import { useAuth } from "features/auth";
 import { GuestToday } from "features/first-visit";
 import { TodayView } from "features/today";
 
 export { DashboardPage };
-
-const SETUP_LINKS = [
-  { label: "Learning goal", to: start_page },
-  { label: "Tone check", to: start_tone },
-];
 
 function DashboardPage() {
   const { isAuthenticated, isLoading: authLoading } = useAuth();
@@ -50,14 +44,10 @@ function DashboardPage() {
   }
 
   if (isAuthenticated) {
-    // The setup links keep /start and /start/tone reachable from `/` (pageReachability gate). They sit below the Today
-    // frame and are not part of the wireframe; the difference is recorded in the story doc.
+    // The Menu reaches /start and /start/tone for a signed-in learner (Epic 52 / Story 52-4), so Today has no setup links.
     return (
       <PageShell archetype="overview" as="div">
         <TodayView />
-        <PageStack size="default">
-          <PageLinks label="Study setup" links={SETUP_LINKS} />
-        </PageStack>
       </PageShell>
     );
   }

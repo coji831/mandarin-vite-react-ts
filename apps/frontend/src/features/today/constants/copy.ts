@@ -12,6 +12,11 @@ export const RESUME_READ = "Read something";
 export const CARRY_FAILED_TITLE =
   "We could not save your sample to your account. It is kept on this device.";
 export const CARRY_RETRY_LABEL = "Try again";
+/** Today notes for skipped steps (Epic 52 / Story 52-7). The copy follows the approved wireframe. */
+export const NOTE_FOCUS_TITLE = "Set what you are learning for, any time.";
+export const NOTE_FOCUS_LABEL = "Choose focus";
+export const NOTE_LISTENING_TITLE = "You skipped listening practice. It takes 2 minutes.";
+export const NOTE_LISTENING_LABEL = "Do it now";
 
 /** "N steps left", with the singular for one step. */
 export function resumeStepsLeft(count: number): string {

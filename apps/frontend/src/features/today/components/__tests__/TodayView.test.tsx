@@ -11,11 +11,25 @@ import { http, HttpResponse } from "msw";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { server } from "src/mocks/server";
 import { TodayView } from "../TodayView";
-import { DONE_TITLE, ERROR_TITLE, LOADING_TITLE, OFFLINE_TITLE } from "../../constants/copy";
+import {
+  DONE_TITLE,
+  ERROR_TITLE,
+  LOADING_TITLE,
+  NOTE_FOCUS_LABEL,
+  NOTE_FOCUS_TITLE,
+  NOTE_LISTENING_LABEL,
+  NOTE_LISTENING_TITLE,
+  OFFLINE_TITLE,
+} from "../../constants/copy";
 
 const DAILY_STEPS_URL = "http://localhost:3001/api/v1/assistant/daily-steps";
 const FOCUS_URL = "http://localhost:3001/api/v1/preferences/focus";
 const SESSION_RUN_URL = "http://localhost:3001/api/v1/session/run";
+const FIRST_RUN_URL = "http://localhost:3001/api/v1/preferences/first-run";
+const NO_SKIPS = { startSkipped: false, toneCheckSkipped: false };
+
+/** The stored skipped steps the first-run GET returns; a test changes it to model a save or a finished practice. */
+let storedFirstRun = NO_SKIPS;
 
 const STEP_LIST = {
   success: true,
@@ -44,6 +58,8 @@ function renderToday(path = "/") {
         <Route path="/test/mock" element={<h1>Mock exam</h1>} />
         <Route path="/hsk" element={<h1>HSK words</h1>} />
         <Route path="/read" element={<h1>Read</h1>} />
+        <Route path="/start" element={<h1>Learning goal</h1>} />
+        <Route path="/start/tone" element={<h1>Listening practice page</h1>} />
       </Routes>
     </MemoryRouter>,
   );
@@ -56,8 +72,10 @@ afterEach(() => {
 });
 afterAll(() => server.close());
 beforeEach(() => {
+  storedFirstRun = NO_SKIPS;
   server.use(
     http.get(SESSION_RUN_URL, () => HttpResponse.json({ success: true, data: { run: null } })),
+    http.get(FIRST_RUN_URL, () => HttpResponse.json(storedFirstRun)),
   );
 });
 
@@ -316,5 +334,127 @@ describe("TodayView", () => {
 
     expect(await screen.findByRole("button", { name: "Practise speaking" })).toBeInTheDocument();
     expect(screen.queryByText("Your session is saved")).toBeNull();
+  });
+
+  // Story 52-7: the skipped-step notes on the plan view.
+  describe("skipped-step notes", () => {
+    function serveStepsAndFocus(focus: "everyday" | "hsk" = "everyday") {
+      server.use(
+        http.get(DAILY_STEPS_URL, () => HttpResponse.json(STEP_LIST)),
+        http.get(FOCUS_URL, () => HttpResponse.json({ success: true, data: { focus } })),
+      );
+    }
+
+    it("shows the focus note after the start question was skipped, with no focus toggle", async () => {
+      const user = userEvent.setup();
+      storedFirstRun = { startSkipped: true, toneCheckSkipped: false };
+      serveStepsAndFocus();
+
+      renderToday();
+
+      expect(await screen.findByText(NOTE_FOCUS_TITLE)).toBeInTheDocument();
+      expect(screen.queryByRole("group", { name: "Focus" })).toBeNull();
+      expect(screen.queryByText(NOTE_LISTENING_TITLE)).toBeNull();
+      await user.click(screen.getByRole("button", { name: NOTE_FOCUS_LABEL }));
+      expect(await screen.findByRole("heading", { name: "Learning goal" })).toBeInTheDocument();
+    });
+
+    it("shows the listening note after the tone step was skipped, beside the focus toggle", async () => {
+      const user = userEvent.setup();
+      storedFirstRun = { startSkipped: false, toneCheckSkipped: true };
+      serveStepsAndFocus();
+
+      renderToday();
+
+      expect(await screen.findByText(NOTE_LISTENING_TITLE)).toBeInTheDocument();
+      expect(screen.getByRole("group", { name: "Focus" })).toBeInTheDocument();
+      expect(screen.queryByText(NOTE_FOCUS_TITLE)).toBeNull();
+      await user.click(screen.getByRole("button", { name: NOTE_LISTENING_LABEL }));
+      expect(
+        await screen.findByRole("heading", { name: "Listening practice page" }),
+      ).toBeInTheDocument();
+    });
+
+    it("shows one note at a time: the focus note when both steps were skipped", async () => {
+      storedFirstRun = { startSkipped: true, toneCheckSkipped: true };
+      serveStepsAndFocus();
+
+      renderToday();
+
+      expect(await screen.findByText(NOTE_FOCUS_TITLE)).toBeInTheDocument();
+      expect(screen.queryByText(NOTE_LISTENING_TITLE)).toBeNull();
+    });
+
+    it("shows no note for an account with no recorded skip", async () => {
+      serveStepsAndFocus();
+
+      renderToday();
+
+      expect(await screen.findByRole("heading", { name: "About 12 minutes" })).toBeInTheDocument();
+      expect(screen.queryByText(NOTE_FOCUS_TITLE)).toBeNull();
+      expect(screen.queryByText(NOTE_LISTENING_TITLE)).toBeNull();
+      expect(screen.getByRole("group", { name: "Focus" })).toBeInTheDocument();
+    });
+
+    it("shows the plan with no note when the skipped steps cannot be read", async () => {
+      serveStepsAndFocus();
+      server.use(
+        http.get(FIRST_RUN_URL, () => HttpResponse.json({ code: "LOAD_ERROR" }, { status: 500 })),
+      );
+
+      renderToday();
+
+      expect(await screen.findByRole("heading", { name: "About 12 minutes" })).toBeInTheDocument();
+      expect(screen.queryByText(NOTE_FOCUS_TITLE)).toBeNull();
+      expect(screen.queryByText(NOTE_LISTENING_TITLE)).toBeNull();
+    });
+
+    it("draws no note on the offline view", async () => {
+      vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+      storedFirstRun = { startSkipped: false, toneCheckSkipped: true };
+      serveStepsAndFocus();
+
+      renderToday();
+
+      expect(await screen.findByText(OFFLINE_TITLE)).toBeInTheDocument();
+      expect(screen.queryByText(NOTE_LISTENING_TITLE)).toBeNull();
+    });
+
+    it("clears the listening note once a focus is saved from the toggle", async () => {
+      const user = userEvent.setup();
+      storedFirstRun = { startSkipped: false, toneCheckSkipped: true };
+      serveStepsAndFocus();
+      server.use(
+        http.put(FOCUS_URL, async ({ request }) => {
+          const body = (await request.json()) as { focus: string };
+          // The server clears both skipped steps when a focus is saved (story 52-2).
+          storedFirstRun = NO_SKIPS;
+          return HttpResponse.json({ success: true, data: { focus: body.focus } });
+        }),
+      );
+
+      renderToday();
+      expect(await screen.findByText(NOTE_LISTENING_TITLE)).toBeInTheDocument();
+
+      await user.click(screen.getByRole("button", { name: "HSK" }));
+
+      await waitFor(() => expect(screen.queryByText(NOTE_LISTENING_TITLE)).toBeNull());
+      expect(screen.getByRole("heading", { name: "HSK shortcuts" })).toBeInTheDocument();
+    });
+
+    it("does not show the listening note once finishing practice has cleared it", async () => {
+      storedFirstRun = { startSkipped: false, toneCheckSkipped: true };
+      serveStepsAndFocus();
+      const first = renderToday();
+      expect(await screen.findByText(NOTE_LISTENING_TITLE)).toBeInTheDocument();
+      first.unmount();
+
+      // Finish practice clears the tone skip on the server, then opens Today again.
+      storedFirstRun = NO_SKIPS;
+      renderToday();
+
+      expect(await screen.findByRole("heading", { name: "About 12 minutes" })).toBeInTheDocument();
+      expect(screen.queryByText(NOTE_LISTENING_TITLE)).toBeNull();
+    });
   });
 });

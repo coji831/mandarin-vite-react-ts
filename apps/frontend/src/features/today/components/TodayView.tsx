@@ -6,7 +6,9 @@
  *   the plan card when steps are due, the full-width primary Start (to `session_page`), then the secondary block:
  *   "Practise speaking" for everyday, "HSK shortcuts" for HSK. A saved daily run shows the resume screen instead
  *   (`TodayResumeView`, story 51-9). A guest sample rating still waiting for the account shows the carry-failed notice
- *   above the plan card, with Try again (Epic 52 / Story 52-6).
+ *   above the plan card, with Try again (Epic 52 / Story 52-6). A skipped first-visit step shows one note above the plan
+ *   card, on the plan view only: the focus note after the start question was skipped (no focus toggle), or the
+ *   listening note after the tone step was skipped (Epic 52 / Story 52-7).
  *
  * The HSK shortcuts link to the existing pages until epic 55 rebuilds them (question 10).
  */
@@ -17,10 +19,27 @@ import { useNavigate } from "react-router-dom";
 import { Alert, Box } from "@coji831/spine-react";
 import type { DailyStepList, Focus } from "@mandarin/shared-types";
 import { Button, PageHeader, PageStack } from "shared/components";
-import { hsk_page, session_page, speak_page, test_mock, write_page } from "shared/constants";
-import { CARRY_FAILED_TITLE, CARRY_RETRY_LABEL, OFFLINE_TITLE } from "../constants/copy";
+import {
+  hsk_page,
+  session_page,
+  speak_page,
+  start_page,
+  start_tone,
+  test_mock,
+  write_page,
+} from "shared/constants";
+import {
+  CARRY_FAILED_TITLE,
+  CARRY_RETRY_LABEL,
+  NOTE_FOCUS_LABEL,
+  NOTE_FOCUS_TITLE,
+  NOTE_LISTENING_LABEL,
+  NOTE_LISTENING_TITLE,
+  OFFLINE_TITLE,
+} from "../constants/copy";
 import { useTodayView } from "../hooks/useTodayView";
 import { resolveTodayScreen } from "../utils/todayScreen";
+import { resolveTodayNote, type TodayNote } from "../utils/todayNote";
 import { planLine } from "../utils/stepLine";
 import { TodayBackView } from "./TodayBackView";
 import "./TodayView.css";
@@ -38,9 +57,11 @@ export function TodayView() {
     reloadStepList,
     savedRun,
     savedRunStatus,
+    firstRun,
   } = useTodayView();
   const { user } = useAuth();
   const carry = useGuestSampleCarry(user?.id ?? null);
+  const note = resolveTodayNote({ carryFailed: carry.failed, firstRun });
   const screen = resolveTodayScreen({
     online,
     stepListStatus,
@@ -65,6 +86,7 @@ export function TodayView() {
       carryFailed={carry.failed}
       carrySending={carry.sending}
       onRetryCarry={() => void carry.retry()}
+      note={note}
     />
   );
 }
@@ -79,6 +101,8 @@ interface TodayPlanViewProps {
   carryFailed: boolean;
   carrySending: boolean;
   onRetryCarry: () => void;
+  /** The one skipped-step note (Epic 52 / Story 52-7), or null. Drawn on the plan view only. */
+  note: TodayNote | null;
 }
 
 function TodayPlanView({
@@ -90,8 +114,11 @@ function TodayPlanView({
   carryFailed,
   carrySending,
   onRetryCarry,
+  note,
 }: TodayPlanViewProps) {
   const navigate = useNavigate();
+  // The focus note means no focus is saved yet, so it draws no focus toggle (wireframe `today-nofocus`).
+  const showNote = !offline && note !== null;
 
   return (
     <PageStack size="default">
@@ -108,7 +135,7 @@ function TodayPlanView({
         </Box>
       ) : null}
 
-      {offline ? null : (
+      {offline || note === "focus" ? null : (
         <div role="group" aria-label="Focus" className="today-row flex gap-sm">
           <Button
             className="flex-1 min-w-0"
@@ -128,6 +155,24 @@ function TodayPlanView({
           </Button>
         </div>
       )}
+
+      {showNote && note === "focus" ? (
+        <Box as="section" variant="card" padding="lg" aria-label="Choose focus">
+          <Alert tone="neutral" title={NOTE_FOCUS_TITLE} />
+          <Button variant="secondary" onClick={() => navigate(start_page)}>
+            {NOTE_FOCUS_LABEL}
+          </Button>
+        </Box>
+      ) : null}
+
+      {showNote && note === "listening" ? (
+        <Box as="section" variant="card" padding="lg" aria-label="Listening practice">
+          <Alert tone="neutral" title={NOTE_LISTENING_TITLE} />
+          <Button variant="secondary" onClick={() => navigate(start_tone)}>
+            {NOTE_LISTENING_LABEL}
+          </Button>
+        </Box>
+      ) : null}
 
       {stepList && stepList.steps.length > 0 ? (
         <TodayPlanCard

@@ -49,9 +49,15 @@ Focus and goal writes reuse `features/focus` (`putFocus`) and `features/goal-rou
 - A guest at `/start/tone` is sent to `/` by `RegisteredOnlyRoute`.
 - Audio that cannot play shows the unavailable notice; Play stays available.
 
-## Not in this feature
+## Today notes for skipped steps (story 52-7)
 
-- The Menu entries and Today notes read the skip (stories 52-4 and 52-7).
+- `features/today` reads the skip with `fetchFirstRunState` (`GET /v1/preferences/first-run`), on mount and again after a
+  focus is saved. A failed read shows Today with no note.
+- One note at a time, on the plan view only (not loading, error, offline, resume, back or done): carry failed, then the
+  focus note (`startSkipped`, no focus toggle, links to `/start`), then the listening note (`toneCheckSkipped`, beside the
+  focus toggle, links to `/start/tone`). The chooser is `features/today/utils/todayNote.ts`.
+- Finishing practice clears the tone skip on the server, so Today no longer shows the listening note.
+- The Menu entries for the two steps are in `AppTopBar` (story 52-4).
 
 ## Guest Today and the sample (story 52-5)
 
