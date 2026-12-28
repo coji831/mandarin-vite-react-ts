@@ -113,7 +113,13 @@ describe("ReviewRepository — P0-1 cross-tenant leak stopgap (Story 24-1 + 24-1
           simplified: { not: null },
           wordHskLevels: { some: { hskLevel: { in: [1, 2] } } },
         },
-        select: { id: true, simplified: true, pinyin: true, meaning: true },
+        select: {
+          id: true,
+          simplified: true,
+          pinyin: true,
+          meaning: true,
+          wordHskLevels: { select: { hskLevel: true } },
+        },
         orderBy: { id: "asc" },
       });
       expect(result).toEqual(pool);

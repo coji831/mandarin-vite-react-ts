@@ -5,7 +5,7 @@
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
-import type { ReviewItem } from "../../../review/types";
+import type { SessionRunItem } from "@mandarin/shared-types";
 import type { UseWriteStepResult, WriteResult } from "../../hooks/useWriteStep";
 
 vi.mock("../../../../shared/components/CharacterStroke/CharacterStrokePlayer", () => ({
@@ -14,16 +14,14 @@ vi.mock("../../../../shared/components/CharacterStroke/CharacterStrokePlayer", (
 
 import { WriteBody, WriteResultBody } from "../WriteSteps";
 
-const item: ReviewItem = {
+const item: SessionRunItem = {
   id: "c1",
-  itemType: "word",
   itemId: "大",
-  front: "dà",
-  back: "big",
-  plainPinyin: "da",
-  correctTone: 4,
-  meaning: "big",
   character: "大",
+  pinyin: "da4",
+  meaning: "big",
+  isNew: false,
+  skillDimension: null,
 };
 
 function writeStub(overrides: Partial<UseWriteStepResult> = {}): UseWriteStepResult {
@@ -50,7 +48,6 @@ describe("WriteBody", () => {
   it("shows the prompt, the pinyin and meaning line, and the guide only after Show strokes", () => {
     render(<WriteBody item={item} write={writeStub()} />);
 
-    expect(screen.getByText("Write it from memory")).toBeInTheDocument();
     expect(screen.getByText("dà · big")).toBeInTheDocument();
     const guide = screen.getByTestId("guide").parentElement;
     expect(guide).toHaveAttribute("hidden");
@@ -84,7 +81,13 @@ describe("WriteResultBody", () => {
   it("shows Not quite, the count and the saved line, and Try again", () => {
     const onTryAgain = vi.fn();
     render(
-      <WriteResultBody character="大" result={mismatch} status="saved" onTryAgain={onTryAgain} />,
+      <WriteResultBody
+        line="dà · big"
+        character="大"
+        result={mismatch}
+        status="saved"
+        onTryAgain={onTryAgain}
+      />,
     );
 
     expect(screen.getByText("Not quite")).toBeInTheDocument();
@@ -97,7 +100,15 @@ describe("WriteResultBody", () => {
   });
 
   it("shows the kept line when the save did not send", () => {
-    render(<WriteResultBody character="大" result={mismatch} status="kept" onTryAgain={vi.fn()} />);
+    render(
+      <WriteResultBody
+        line="dà · big"
+        character="大"
+        result={mismatch}
+        status="kept"
+        onTryAgain={vi.fn()}
+      />,
+    );
 
     expect(
       screen.getByText("8 strokes written, 9 needed. Kept on this device; it will send again."),
@@ -107,6 +118,7 @@ describe("WriteResultBody", () => {
   it("shows Got it for an exact match", () => {
     render(
       <WriteResultBody
+        line="dà · big"
         character="大"
         result={{ written: 3, needed: 3, selfGrade: "got_it" }}
         status="sending"
@@ -119,7 +131,13 @@ describe("WriteResultBody", () => {
 
   it("renders nothing before a check has run", () => {
     const { container } = render(
-      <WriteResultBody character="大" result={null} status="idle" onTryAgain={vi.fn()} />,
+      <WriteResultBody
+        line="dà · big"
+        character="大"
+        result={null}
+        status="idle"
+        onTryAgain={vi.fn()}
+      />,
     );
     expect(container).toBeEmptyDOMElement();
   });

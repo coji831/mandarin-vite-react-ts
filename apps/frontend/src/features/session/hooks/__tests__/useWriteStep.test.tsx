@@ -6,7 +6,7 @@
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { act, renderHook, waitFor } from "@testing-library/react";
-import type { ReviewItem } from "../../../review/types";
+import type { SessionRunItem } from "@mandarin/shared-types";
 
 const mocks = vi.hoisted(() => ({ recordRunWrite: vi.fn() }));
 
@@ -16,13 +16,14 @@ vi.mock("../../services/runService", () => ({
 
 import { useWriteStep } from "../useWriteStep";
 
-const item: ReviewItem = {
+const item: SessionRunItem = {
   id: "c1",
-  itemType: "word",
   itemId: "大",
-  front: "dà",
-  back: "big",
   character: "大",
+  pinyin: "da4",
+  meaning: "big",
+  isNew: false,
+  skillDimension: null,
 };
 
 function drawStrokes(result: ReturnType<typeof useWriteStep>, count: number) {

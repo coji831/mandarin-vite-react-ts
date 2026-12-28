@@ -7,7 +7,10 @@
 import type { DailyStepList, SessionRunSnapshot } from "@mandarin/shared-types";
 import type { TodayStepListStatus } from "../hooks/useTodayView";
 
-export type TodayScreen = "loading" | "offline" | "error" | "resume" | "done" | "ready";
+export type TodayScreen = "loading" | "offline" | "error" | "resume" | "back" | "done" | "ready";
+
+/** Days without a review after which Today offers a small session (Epic 51 question 5). */
+export const BACK_AFTER_DAYS = 3;
 
 export interface ResolveTodayScreenInput {
   online: boolean;
@@ -35,5 +38,6 @@ export function resolveTodayScreen({
   if (stepListStatus === "failed") return "error";
   if (savedRun) return "resume";
   if (stepList && stepList.steps.length === 0) return "done";
+  if ((stepList?.daysSinceLastReview ?? 0) >= BACK_AFTER_DAYS) return "back";
   return "ready";
 }

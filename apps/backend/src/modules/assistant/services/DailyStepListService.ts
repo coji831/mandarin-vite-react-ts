@@ -13,14 +13,21 @@ import type { DailyPlanWordPoolRepository } from "../repositories/DailyPlanWordP
 import type { StudiedSetLoader } from "./StudiedSetLoader.js";
 import { scheduleDailyPlanTasks } from "./DailyPlanRuleScheduler.js";
 import { wordIdsFromStudiedKeys } from "../types/guardian.js";
-import { EMPTY_DAILY_STEP_LIST, buildDailyStepList } from "../types/daily-step-list.js";
+import {
+  EMPTY_DAILY_STEP_LIST,
+  RUN_REVIEW_CAP,
+  buildDailyStepList,
+} from "../types/daily-step-list.js";
+import { SKILL_DIMENSIONS } from "@mandarin/shared-constants";
 import type { AIUsageContext } from "../../ai/index.js";
 
 export interface DailyStepListServiceDeps {
-  reviews: Pick<ReviewRepository, "countDue">;
-  wordPool: Pick<DailyPlanWordPoolRepository, "findHsk12WordIds">;
+  reviews: Pick<ReviewRepository, "findByUserAndTypes">;
+  wordPool: Pick<DailyPlanWordPoolRepository, "findHsk12WordIds" | "findHsk1WordIds">;
   studiedSet: Pick<StudiedSetLoader, "load">;
 }
+
+const DAY_MS = 86_400_000;
 
 export class DailyStepListService {
   constructor(private readonly deps: DailyStepListServiceDeps) {}
@@ -32,19 +39,41 @@ export class DailyStepListService {
     }
 
     const userId = actor.userId;
-    const studiedKeys = await this.deps.studiedSet.load({ userId });
-    const studiedWordIds = wordIdsFromStudiedKeys(studiedKeys);
-    const [reviewDueCount, hsk12WordIds] = await Promise.all([
-      this.deps.reviews.countDue(userId, ""),
+    const [studiedKeys, rows, hsk12WordIds, hsk1WordIds] = await Promise.all([
+      this.deps.studiedSet.load({ userId }),
+      this.deps.reviews.findByUserAndTypes(userId, ["word"]),
       this.deps.wordPool.findHsk12WordIds(),
+      this.deps.wordPool.findHsk1WordIds(),
     ]);
-    const unstudiedWordCount = hsk12WordIds.filter((wordId) => !studiedWordIds.has(wordId)).length;
+    const studiedWordIds = wordIdsFromStudiedKeys(studiedKeys);
+    // The run reviews words on their recognition schedule, so the card counts exactly those rows.
+    const pool = new Set(hsk12WordIds);
+    const schedule = rows.filter(
+      (row) => row.skillDimension === SKILL_DIMENSIONS.DIGITAL_RECOGNITION && pool.has(row.itemId),
+    );
+    const scheduledIds = new Set(schedule.map((row) => row.itemId));
+    const isNew = (wordId: string) => !scheduledIds.has(wordId) && !studiedWordIds.has(wordId);
+
+    const now = Date.now();
+    const dueAt = schedule.map((row) =>
+      row.nextReview ? new Date(row.nextReview).getTime() : now,
+    );
+    const lastReviews = schedule.flatMap((row) =>
+      row.lastReviewed ? [new Date(row.lastReviewed).getTime()] : [],
+    );
+
     const tasks = scheduleDailyPlanTasks({
-      reviewDueCount,
-      unstudiedWordCount,
-      hasStudiedVocabulary: studiedWordIds.size > 0,
+      reviewDueCount: Math.min(dueAt.filter((at) => at <= now).length, RUN_REVIEW_CAP),
+      unstudiedWordCount: hsk12WordIds.filter(isNew).length,
+      hasStudiedVocabulary: studiedWordIds.size > 0 || schedule.length > 0,
     });
-    return buildDailyStepList(tasks);
+    return {
+      ...buildDailyStepList(tasks),
+      newWordsLeft: hsk1WordIds.filter(isNew).length,
+      dueTomorrow: dueAt.filter((at) => at > now && at <= now + DAY_MS).length,
+      daysSinceLastReview:
+        lastReviews.length === 0 ? null : Math.floor((now - Math.max(...lastReviews)) / DAY_MS),
+    };
   }
 }
 

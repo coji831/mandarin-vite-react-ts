@@ -6,23 +6,21 @@
  */
 import { useNavigate } from "react-router-dom";
 import { Alert } from "@coji831/spine-react";
-import { Button, PageShell, PageStack } from "shared/components";
 import { login_page, session_page } from "shared/constants";
 import { RUN_COPY } from "../constants/runCopy";
+import { RunFrame } from "./RunFrame";
 
 export function SignInEndedView() {
   const navigate = useNavigate();
   return (
-    <PageShell archetype="detail">
-      <PageStack size="default">
-        <Alert tone="neutral" title={RUN_COPY.signInEnded} />
-        <Button
-          variant="primary"
-          onClick={() => navigate(login_page, { state: { from: session_page } })}
-        >
-          {RUN_COPY.signInAndContinue}
-        </Button>
-      </PageStack>
-    </PageShell>
+    <RunFrame
+      step="front"
+      main={{
+        label: RUN_COPY.signInAndContinue,
+        onClick: () => navigate(login_page, { state: { from: session_page } }),
+      }}
+    >
+      <Alert tone="neutral" title={RUN_COPY.signInEnded} />
+    </RunFrame>
   );
 }

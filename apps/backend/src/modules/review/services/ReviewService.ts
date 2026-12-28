@@ -75,6 +75,41 @@ export function srsKey(
   return `${itemType}:${itemId}:${skillDimension ?? ""}`;
 }
 
+/**
+ * The daily run's word queue, in a stable order so Today's card and the run agree (Epic 51).
+ *   - "scheduled": words with an SRS row that is due, the longest overdue first.
+ *   - "new": words with no SRS row, HSK 1 before HSK 2.
+ */
+function buildRunWordItems(
+  words: readonly ReviewWordSource[],
+  srsByKey: ReadonlyMap<string, SrsRecord>,
+  now: Date,
+  source: "scheduled" | "new",
+  limit: number,
+): ReviewItemOutput[] {
+  const dimension = SKILL_DIMENSIONS.DIGITAL_RECOGNITION;
+  const rowOf = (word: ReviewWordSource) =>
+    srsByKey.get(srsKey("word", word.id, dimension)) ?? null;
+  const picked =
+    source === "new"
+      ? words
+          .filter((word) => rowOf(word) === null)
+          .sort((a, b) => lowestHskLevel(a) - lowestHskLevel(b) || a.id.localeCompare(b.id))
+      : words
+          .map((word) => ({ word, dueAt: rowOf(word)?.nextReview }))
+          .filter((entry) => entry.dueAt && new Date(entry.dueAt) <= now)
+          .sort((a, b) => new Date(a.dueAt!).getTime() - new Date(b.dueAt!).getTime())
+          .map((entry) => entry.word);
+  return picked
+    .slice(0, limit)
+    .map((word) => buildWordItem(word, rowOf(word), now, now, "all", dimension))
+    .filter((item): item is ReviewItemOutput => item !== null);
+}
+
+function lowestHskLevel(word: ReviewWordSource): number {
+  return Math.min(...(word.wordHskLevels ?? []).map((entry) => entry.hskLevel), 99);
+}
+
 /** Strip tone digits/marks per syllable so a multi-syllable word stays plain. */
 function plainWordPinyin(pinyin: string | null): string {
   if (!pinyin) return "";
@@ -347,6 +382,7 @@ function buildWordItem(
     category: "words",
     character: simplified || null,
     meaning: word.meaning || null,
+    pinyin: pinyin || null,
     pinyinPlain: plainWordPinyin(word.pinyin),
     correctTone: null,
     skillDimension,
@@ -440,6 +476,7 @@ export class ReviewService {
    *   - "due": No ReviewItem record exists (new) OR nextReview <= now
    *   - "recent": lastReviewed within 7 days
    *   - "all": Skip filter — return everything
+   *   - "scheduled" / "new": the daily run's word queue (word type only), in a stable order
    *
    * @param userId
    * @param options
@@ -491,6 +528,9 @@ export class ReviewService {
     const loadWordLane = async (): Promise<ReviewItemOutput[]> => {
       const words = await this.reviewRepository.findWordReviewPool();
       const skillDimension = SKILL_DIMENSIONS.DIGITAL_RECOGNITION;
+      if (source === "scheduled" || source === "new") {
+        return buildRunWordItems(words, srsByKey, now, source, requestedLimit);
+      }
       return collectUpTo(
         words,
         (word) => {

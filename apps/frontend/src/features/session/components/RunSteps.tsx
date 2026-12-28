@@ -4,43 +4,72 @@
  *   main and skip buttons come from `RunFrame`; these render the content. Read uses the reader's `SentenceDisplay`
  *   and `useAudioItemPlayback`; a tapped word opens the session word sheet (51-3).
  */
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Box } from "@coji831/spine-react";
+import type { SessionRunItem } from "@mandarin/shared-types";
 import { Button } from "shared/components";
 import { useAudioItemPlayback } from "shared/hooks";
+import { getAudioManager } from "shared/audio";
 import { SentenceDisplay } from "../../readers";
 import type { SentenceData } from "../../readers/components/SentenceDisplay";
-import type { Rating, ReviewItem } from "../../review/types";
+import { PLAYBACK_SPEEDS } from "../../readers/constants";
+import type { Rating } from "../../review/types";
 import { RUN_COPY } from "../constants/runCopy";
-import { markPinyin, toneLabel } from "../utils/pinyinMarks";
+import { readPinyin, toneNames } from "../utils/pinyinMarks";
 import type { RatingStatus } from "../hooks/useSessionRun";
 import type { RunPassage } from "../services/runService";
 import { WordSheet } from "./WordSheet";
 
-export function FrontBody({ hasItem }: { hasItem: boolean }) {
+/** The word under review, large and centred. */
+export function RunWord({ item }: { item: SessionRunItem }) {
+  return (
+    <p className="run-hanzi font-4xl fw-600 text-primary m-0" lang="zh-Hans">
+      {item.character}
+    </p>
+  );
+}
+
+/** "xǐhuan · to like" */
+export function pinyinLine(item: SessionRunItem): string {
+  const { marked } = readPinyin(item.pinyin);
+  return item.meaning ? `${marked} · ${item.meaning}` : marked;
+}
+
+export function FrontBody({
+  item,
+  note,
+}: {
+  item: SessionRunItem | null;
+  /** A line under the prompt ("New word · 120 left at HSK 1"). */
+  note?: ReactNode;
+}) {
+  if (!item) return <p className="font-lg fw-600 text-primary m-0">{RUN_COPY.noItem}</p>;
   return (
     <section className="flex-col gap-sm">
-      <p className="font-lg fw-600 text-primary m-0">
-        {hasItem ? RUN_COPY.promptFront : RUN_COPY.noItem}
-      </p>
+      <RunWord item={item} />
+      <p className="font-md text-primary m-0">{RUN_COPY.promptFront}</p>
+      {note}
     </section>
   );
 }
 
-export function AnswerBody({
-  item,
-  onRate,
-}: {
-  item: ReviewItem;
-  onRate: (rating: Rating) => void;
-}) {
-  const pinyin = markPinyin(item.plainPinyin ?? item.front, item.correctTone ?? 0);
+export function AnswerBody({ item }: { item: SessionRunItem }) {
   return (
     <section className="flex-col gap-sm">
-      <p className="font-lg fw-600 text-primary m-0">
-        {item.meaning ? `${pinyin} · ${item.meaning}` : pinyin}
-      </p>
-      <div className="flex gap-sm">
+      <RunWord item={item} />
+      <p className="font-lg fw-600 text-primary m-0">{pinyinLine(item)}</p>
+    </section>
+  );
+}
+
+/** "Report" (disabled: feedback is epic 57) above Again, Good and Easy, at the bottom of the answer screens. */
+export function RatingActions({ onRate }: { onRate: (rating: Rating) => void }) {
+  return (
+    <>
+      <Button variant="secondary" disabled>
+        {RUN_COPY.report}
+      </Button>
+      <div className="run-row">
         <Button variant="secondary" onClick={() => onRate("again")}>
           {RUN_COPY.again}
         </Button>
@@ -51,28 +80,26 @@ export function AnswerBody({
           {RUN_COPY.easy}
         </Button>
       </div>
-    </section>
+    </>
   );
 }
 
-/**
- * stub: "Play slowly" plays at normal speed. No slow-playback source exists yet; replaced by epic 54 (the reader owns playback).
- */
-export function MissBody({ item, saved }: { item: ReviewItem; saved: boolean }) {
-  const tone = item.correctTone ?? 0;
-  const pinyin = markPinyin(item.plainPinyin ?? item.front, tone);
+export function MissBody({ item, saved }: { item: SessionRunItem; saved: boolean }) {
+  const { marked, tones } = readPinyin(item.pinyin);
   const { play, isLoading } = useAudioItemPlayback();
+  const playSlowly = () => {
+    // The shared manager keeps its rate, so it is set back when another button plays at normal speed.
+    getAudioManager().setRate(PLAYBACK_SPEEDS[0]);
+    play(item.character, { textIsChinese: true });
+  };
   return (
     <section className="flex-col gap-sm">
-      <p className="font-lg fw-600 text-primary m-0">{`${pinyin}: ${toneLabel(tone)}`}</p>
+      <RunWord item={item} />
+      <p className="font-lg fw-600 text-primary m-0">{`${marked}: ${toneNames(tones)}`}</p>
       <Box as="section" variant="card" padding="lg">
         <p className="font-sm text-secondary m-0">{RUN_COPY.missTip}</p>
       </Box>
-      <Button
-        variant="secondary"
-        disabled={!item.character || isLoading}
-        onClick={() => item.character && play(item.character, { textIsChinese: true })}
-      >
+      <Button variant="secondary" disabled={isLoading} onClick={playSlowly}>
         {RUN_COPY.playSlowly}
       </Button>
       {saved ? <p className="font-sm text-secondary m-0">{RUN_COPY.savedAsAgain}</p> : null}
@@ -81,8 +108,8 @@ export function MissBody({ item, saved }: { item: ReviewItem; saved: boolean }) 
 }
 
 /**
- * The read step shows the first library passage (stub: replaced by epic 54, which owns the passage source). "Show meaning"
- * reveals the sentence pinyin, since the passage has no sentence translation (stub: replaced by epic 54).
+ * The read step shows the first library passage (stub: replaced by epic 54, which owns the passage source). "Show
+ * meaning" reveals the sentence pinyin, since the passage has no sentence translation (stub: replaced by epic 54).
  */
 export function ReadBody({
   passage,
@@ -92,7 +119,6 @@ export function ReadBody({
   /** The rating status on read-rated; null on the plain read step. */
   rated: RatingStatus | null;
 }) {
-  const { play, isLoading } = useAudioItemPlayback();
   const [showMeaning, setShowMeaning] = useState(false);
   const [openGlyph, setOpenGlyph] = useState<string | null>(null);
 
@@ -109,32 +135,37 @@ export function ReadBody({
         <p className="font-sm text-secondary m-0">{`${knownPercent}% ${RUN_COPY.wordsKnownSuffix}`}</p>
       )}
       <SentenceDisplay sentence={sentence} onPopoverOpen={(glyph) => setOpenGlyph(glyph)} />
-      <div className="flex gap-sm">
-        <Button
-          variant="secondary"
-          aria-expanded={showMeaning}
-          onClick={() => setShowMeaning((open) => !open)}
-        >
-          {RUN_COPY.showMeaning}
-        </Button>
-        <Button
-          variant="secondary"
-          disabled={isLoading}
-          onClick={() => play(sentence.text, { textIsChinese: true })}
-        >
-          {RUN_COPY.play}
-        </Button>
-      </div>
+      <Button
+        variant="secondary"
+        aria-expanded={showMeaning}
+        onClick={() => setShowMeaning((open) => !open)}
+      >
+        {RUN_COPY.showMeaning}
+      </Button>
       {showMeaning ? <p className="font-sm text-secondary m-0">{sentence.pinyin ?? ""}</p> : null}
       {rated === "saved" ? (
         <p className="font-sm text-secondary m-0">{RUN_COPY.answerSaved}</p>
-      ) : null}
-      {rated === "kept" ? (
-        <p className="font-sm text-secondary m-0">{RUN_COPY.answerKept}</p>
       ) : null}
       {openGlyph !== null ? (
         <WordSheet isOpen onClose={() => setOpenGlyph(null)} glyph={openGlyph} />
       ) : null}
     </section>
+  );
+}
+
+/** "Play" for the passage sentence, at normal speed. */
+export function PlayPassage({ text }: { text: string }) {
+  const { play, isLoading } = useAudioItemPlayback();
+  return (
+    <Button
+      variant="secondary"
+      disabled={isLoading}
+      onClick={() => {
+        getAudioManager().setRate(1);
+        play(text, { textIsChinese: true });
+      }}
+    >
+      {RUN_COPY.play}
+    </Button>
   );
 }

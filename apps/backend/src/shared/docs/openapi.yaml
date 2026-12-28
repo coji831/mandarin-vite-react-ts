@@ -408,6 +408,9 @@ components:
       required:
         - steps
         - totalEstimateMinutes
+        - newWordsLeft
+        - dueTomorrow
+        - daysSinceLastReview
       properties:
         steps:
           type: array
@@ -415,6 +418,17 @@ components:
             $ref: "#/components/schemas/DailyStep"
         totalEstimateMinutes:
           type: integer
+          minimum: 0
+        newWordsLeft:
+          type: integer
+          minimum: 0
+          description: HSK 1 words the learner has not started.
+        dueTomorrow:
+          type: integer
+          minimum: 0
+        daysSinceLastReview:
+          type: integer
+          nullable: true
           minimum: 0
 
     DailyStepListEnvelope:
@@ -548,6 +562,7 @@ components:
       required:
         - itemIndex
         - step
+        - state
         - updatedAt
       properties:
         itemIndex:
@@ -556,6 +571,10 @@ components:
         step:
           type: string
           description: The run step the position rests on.
+        state:
+          type: object
+          nullable: true
+          description: The run's words and counts so far (SessionRunState).
         updatedAt:
           type: string
           format: date-time
@@ -567,7 +586,11 @@ components:
       required:
         - itemIndex
         - step
+        - state
       properties:
+        state:
+          type: object
+          description: The run's words and counts so far (SessionRunState).
         itemIndex:
           type: integer
           minimum: 0
@@ -3493,7 +3516,7 @@ paths:
           required: false
           schema:
             type: string
-          description: Source filter — due | recent | all (default due)
+          description: Source filter — due | recent | all (default due); scheduled | new for the daily run (type word)
         - name: type
           in: query
           required: false

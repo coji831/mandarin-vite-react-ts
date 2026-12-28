@@ -18,6 +18,15 @@ import { SessionRunRepository } from "../SessionRunRepository.js";
 
 const UPDATED = new Date("2026-12-27T10:00:00.000Z");
 
+const STATE = {
+  items: [],
+  reviewed: 0,
+  movedUp: 0,
+  storiesRead: 0,
+  writeIndex: 0,
+  newWordsLeft: 0,
+};
+
 describe("SessionRunRepository", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -28,11 +37,12 @@ describe("SessionRunRepository", () => {
     expect(await new SessionRunRepository().find("u1")).toEqual({
       itemIndex: 3,
       step: "miss",
+      state: null,
       updatedAt: "2026-12-27T10:00:00.000Z",
     });
     expect(sessionRun.findUnique).toHaveBeenCalledWith({
       where: { userId: "u1" },
-      select: { itemIndex: true, step: true, updatedAt: true },
+      select: { itemIndex: true, step: true, state: true, updatedAt: true },
     });
   });
 
@@ -42,14 +52,28 @@ describe("SessionRunRepository", () => {
   });
 
   it("upserts the single row for the user", async () => {
-    sessionRun.upsert.mockResolvedValue({ itemIndex: 1, step: "read", updatedAt: UPDATED });
-    const saved = await new SessionRunRepository().upsert("u1", { itemIndex: 1, step: "read" });
-    expect(saved).toEqual({ itemIndex: 1, step: "read", updatedAt: "2026-12-27T10:00:00.000Z" });
+    sessionRun.upsert.mockResolvedValue({
+      itemIndex: 1,
+      step: "read",
+      state: STATE,
+      updatedAt: UPDATED,
+    });
+    const saved = await new SessionRunRepository().upsert("u1", {
+      itemIndex: 1,
+      step: "read",
+      state: STATE,
+    });
+    expect(saved).toEqual({
+      itemIndex: 1,
+      step: "read",
+      state: STATE,
+      updatedAt: "2026-12-27T10:00:00.000Z",
+    });
     expect(sessionRun.upsert).toHaveBeenCalledWith({
       where: { userId: "u1" },
-      create: { userId: "u1", itemIndex: 1, step: "read" },
-      update: { itemIndex: 1, step: "read" },
-      select: { itemIndex: true, step: true, updatedAt: true },
+      create: { userId: "u1", itemIndex: 1, step: "read", state: STATE },
+      update: { itemIndex: 1, step: "read", state: STATE },
+      select: { itemIndex: true, step: true, state: true, updatedAt: true },
     });
   });
 
@@ -63,7 +87,8 @@ describe("SessionRunRepository", () => {
     ["find", (repo: SessionRunRepository) => repo.find("u1"), "Failed to load session run"],
     [
       "upsert",
-      (repo: SessionRunRepository) => repo.upsert("u1", { itemIndex: 0, step: "front" }),
+      (repo: SessionRunRepository) =>
+        repo.upsert("u1", { itemIndex: 0, step: "front", state: STATE }),
       "Failed to save session run",
     ],
     ["remove", (repo: SessionRunRepository) => repo.remove("u1"), "Failed to clear session run"],

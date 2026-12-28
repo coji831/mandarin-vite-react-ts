@@ -1,0 +1,28 @@
+/**
+ * @file features/session/components/RunFrame.css
+ * @description The run frame fills the screen so its buttons sit at the bottom (wireframe), and its button rows split
+ *   the width.
+ */
+.run-frame,
+.run-frame > .page-stack {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+
+.run-frame__push {
+  margin-top: auto;
+}
+
+.run-row {
+  display: flex;
+  gap: var(--space-sm);
+}
+
+.run-row > * {
+  flex: 1;
+}
+
+.run-hanzi {
+  text-align: center;
+}

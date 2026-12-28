@@ -33,7 +33,7 @@ describe("TodayBackView", () => {
     expect(
       screen.getByText("Welcome back. Here is a small session; the rest can wait."),
     ).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "About 8 minutes" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "About 5 minutes" })).toBeInTheDocument();
     expect(screen.getByText("Review 8 words")).toBeInTheDocument();
     expect(screen.queryByRole("group", { name: "Focus" })).toBeNull();
   });

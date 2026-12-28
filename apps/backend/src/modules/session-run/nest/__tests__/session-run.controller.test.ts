@@ -20,6 +20,25 @@ function guest(): Request {
   return { headers: {}, cookies: {} } as unknown as Request;
 }
 
+const STATE = {
+  items: [
+    {
+      id: "w1",
+      itemId: "w1",
+      character: "喜欢",
+      pinyin: "xi3 huan5",
+      meaning: "to like",
+      isNew: false,
+      skillDimension: "digital_recognition",
+    },
+  ],
+  reviewed: 0,
+  movedUp: 0,
+  storiesRead: 0,
+  writeIndex: 0,
+  newWordsLeft: 120,
+};
+
 describe("SessionRunNestController (Story 51-9)", () => {
   let get: ReturnType<typeof vi.fn>;
   let save: ReturnType<typeof vi.fn>;
@@ -52,11 +71,13 @@ describe("SessionRunNestController (Story 51-9)", () => {
   it("PUT saves a valid position and returns it", async () => {
     const run = { itemIndex: 0, step: "readRated", updatedAt: "2026-12-28T00:00:00.000Z" };
     save.mockResolvedValueOnce({ run });
-    expect(await controller.put({ itemIndex: 0, step: "readRated" }, authed("u1"))).toEqual({
+    expect(
+      await controller.put({ itemIndex: 0, step: "readRated", state: STATE }, authed("u1")),
+    ).toEqual({
       success: true,
       data: { run },
     });
-    expect(save).toHaveBeenCalledWith("u1", { itemIndex: 0, step: "readRated" });
+    expect(save).toHaveBeenCalledWith("u1", { itemIndex: 0, step: "readRated", state: STATE });
   });
 
   it("DELETE clears the run and returns { run: null }", async () => {
@@ -74,6 +95,8 @@ describe("SessionRunNestController (Story 51-9)", () => {
     [{ itemIndex: 1.5, step: "front" }, "itemIndex must be an integer from 0 to 999"],
     [{ itemIndex: "1", step: "front" }, "itemIndex must be an integer from 0 to 999"],
     [{ itemIndex: 0, step: "front", extra: true }, 'unknown field "extra"'],
+    [{ itemIndex: 0, step: "front" }, "state is not a valid run state"],
+    [{ itemIndex: 0, step: "front", state: { items: [{}] } }, "state is not a valid run state"],
     [["front"], "body must be an object"],
     [null, "body must be an object"],
   ])("PUT rejects %j with a 400 that names the problem", async (body, detail) => {
@@ -92,9 +115,9 @@ describe("SessionRunNestController (Story 51-9)", () => {
   it("a guest gets 401 AUTH_REQUIRED before the handler runs", async () => {
     await expect(controller.get(guest())).rejects.toThrow(UnauthorizedException);
     await expect(controller.clear(guest())).rejects.toThrow(UnauthorizedException);
-    await expect(controller.put({ itemIndex: 0, step: "front" }, guest())).rejects.toThrow(
-      UnauthorizedException,
-    );
+    await expect(
+      controller.put({ itemIndex: 0, step: "front", state: STATE }, guest()),
+    ).rejects.toThrow(UnauthorizedException);
     expect(get).not.toHaveBeenCalled();
     expect(save).not.toHaveBeenCalled();
     expect(clear).not.toHaveBeenCalled();
@@ -110,7 +133,7 @@ describe("SessionRunNestController (Story 51-9)", () => {
   it("maps a store failure on PUT and DELETE to INTERNAL_ERROR", async () => {
     save.mockRejectedValueOnce(new Error("db down"));
     await expect(
-      controller.put({ itemIndex: 0, step: "front" }, authed("u1")),
+      controller.put({ itemIndex: 0, step: "front", state: STATE }, authed("u1")),
     ).rejects.toMatchObject({
       response: { code: "INTERNAL_ERROR", message: "Failed to save session run" },
     });

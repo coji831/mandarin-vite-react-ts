@@ -34,6 +34,7 @@ import {
   MAX_SAVED_ITEM_INDEX,
   SAVEABLE_RUN_STEPS,
   isItemIndex,
+  parseRunState,
   isSaveableStep,
 } from "../types/session-run.js";
 
@@ -51,18 +52,28 @@ function parseUpdateBody(body: unknown): SessionRunUpdate {
   if (typeof body !== "object" || body === null || Array.isArray(body)) {
     throw invalid("body must be an object");
   }
-  const unknownKey = Object.keys(body).find((key) => key !== "itemIndex" && key !== "step");
+  const unknownKey = Object.keys(body).find(
+    (key) => key !== "itemIndex" && key !== "step" && key !== "state",
+  );
   if (unknownKey !== undefined) {
     throw invalid(`unknown field "${unknownKey}"`);
   }
-  const { itemIndex, step } = body as { itemIndex?: unknown; step?: unknown };
+  const { itemIndex, step, state } = body as {
+    itemIndex?: unknown;
+    step?: unknown;
+    state?: unknown;
+  };
   if (!isItemIndex(itemIndex)) {
     throw invalid(`itemIndex must be an integer from 0 to ${MAX_SAVED_ITEM_INDEX}`);
   }
   if (!isSaveableStep(step)) {
     throw invalid(`step must be one of ${SAVEABLE_RUN_STEPS.join(", ")}`);
   }
-  return { itemIndex, step };
+  const parsed = parseRunState(state);
+  if (parsed === null) {
+    throw invalid("state is not a valid run state");
+  }
+  return { itemIndex, step, state: parsed };
 }
 
 function requireUserId(req: Request): string {

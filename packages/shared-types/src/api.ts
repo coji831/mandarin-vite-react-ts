@@ -112,10 +112,37 @@ export interface FocusEnvelope {
   data: FocusData;
 }
 
+/** One word of a daily run, as saved with the run so a resume shows the same words. */
+export interface SessionRunItem {
+  id: string;
+  itemId: string;
+  character: string;
+  pinyin: string;
+  meaning: string;
+  /** True for a word the learner has not reviewed before. */
+  isNew: boolean;
+  skillDimension: string | null;
+}
+
+/** What a daily run has done so far. */
+export interface SessionRunState {
+  items: SessionRunItem[];
+  /** Ratings made. */
+  reviewed: number;
+  /** Words reviewed before and rated Good or Easy. */
+  movedUp: number;
+  storiesRead: number;
+  /** The word the write step is on. */
+  writeIndex: number;
+  newWordsLeft: number;
+}
+
 /** A saved daily run (epic 51 / story 51-9): the position and when it last changed (ISO 8601). */
 export interface SessionRunSnapshot {
   itemIndex: number;
   step: string;
+  /** Null for a row saved before the run kept its words; such a run starts again. */
+  state: SessionRunState | null;
   updatedAt: string;
 }
 
@@ -123,6 +150,7 @@ export interface SessionRunSnapshot {
 export interface SessionRunUpdate {
   itemIndex: number;
   step: string;
+  state: SessionRunState;
 }
 
 /** The saved run data: `run` is null when the learner has no saved run. */

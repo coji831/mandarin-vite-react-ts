@@ -11,18 +11,21 @@
  */
 import { useNavigate } from "react-router-dom";
 import { Alert, Box } from "@coji831/spine-react";
-import type { DailyStep, DailyStepList, Focus } from "@mandarin/shared-types";
+import type { DailyStepList, Focus } from "@mandarin/shared-types";
 import { Button, PageHeader, PageStack } from "shared/components";
 import { hsk_page, session_page, speak_page, test_mock, write_page } from "shared/constants";
 import { OFFLINE_TITLE } from "../constants/copy";
 import { useTodayView } from "../hooks/useTodayView";
 import { resolveTodayScreen } from "../utils/todayScreen";
-import { stepLine } from "../utils/stepLine";
+import { planLine } from "../utils/stepLine";
+import { TodayBackView } from "./TodayBackView";
+import "./TodayView.css";
 import { TodayDoneView, TodayErrorView, TodayLoadingView } from "./TodayStateViews";
 import { TodayResumeView } from "./TodayResumeView";
 
 export function TodayView() {
   const {
+    writeCount,
     focus,
     setFocus,
     stepList,
@@ -43,9 +46,11 @@ export function TodayView() {
   if (screen === "loading") return <TodayLoadingView />;
   if (screen === "error") return <TodayErrorView onRetry={reloadStepList} />;
   if (screen === "resume" && savedRun) return <TodayResumeView savedRun={savedRun} />;
+  if (screen === "back" && stepList) return <TodayBackView stepList={stepList} />;
   if (screen === "done") return <TodayDoneView />;
   return (
     <TodayPlanView
+      writeCount={writeCount}
       focus={focus}
       setFocus={setFocus}
       stepList={stepList}
@@ -59,50 +64,58 @@ interface TodayPlanViewProps {
   setFocus: (next: Focus) => Promise<void>;
   stepList: DailyStepList | null;
   offline: boolean;
+  writeCount: number;
 }
 
-function TodayPlanView({ focus, setFocus, stepList, offline }: TodayPlanViewProps) {
+function TodayPlanView({ focus, setFocus, stepList, offline, writeCount }: TodayPlanViewProps) {
   const navigate = useNavigate();
 
   return (
     <PageStack size="default">
       <PageHeader title="Today" />
 
-      {offline ? <Alert tone="warn" title={OFFLINE_TITLE} /> : null}
+      {offline ? <Alert tone="neutral" title={OFFLINE_TITLE} /> : null}
 
-      <div role="group" aria-label="Focus" className="flex flex-wrap gap-sm">
-        <Button
-          variant={focus === "everyday" ? "control-active" : "control"}
-          aria-pressed={focus === "everyday"}
-          onClick={() => void setFocus("everyday")}
-        >
-          Everyday
-        </Button>
-        <Button
-          variant={focus === "hsk" ? "control-active" : "control"}
-          aria-pressed={focus === "hsk"}
-          onClick={() => void setFocus("hsk")}
-        >
-          HSK
-        </Button>
-      </div>
+      {offline ? null : (
+        <div role="group" aria-label="Focus" className="today-row">
+          <Button
+            variant={focus === "everyday" ? "control-active" : "control"}
+            aria-pressed={focus === "everyday"}
+            onClick={() => void setFocus("everyday")}
+          >
+            Everyday
+          </Button>
+          <Button
+            variant={focus === "hsk" ? "control-active" : "control"}
+            aria-pressed={focus === "hsk"}
+            onClick={() => void setFocus("hsk")}
+          >
+            HSK
+          </Button>
+        </div>
+      )}
 
-      {stepList && stepList.steps.length > 0 ? <TodayPlanCard stepList={stepList} /> : null}
+      {stepList && stepList.steps.length > 0 ? (
+        <TodayPlanCard
+          minutes={stepList.totalEstimateMinutes}
+          line={planLine(stepList, focus, writeCount)}
+        />
+      ) : null}
 
       <Button variant="primary" size="lg" className="w-full" onClick={() => navigate(session_page)}>
         Start
       </Button>
 
-      {focus === "everyday" ? (
+      {offline ? null : focus === "everyday" ? (
         <Button variant="secondary" onClick={() => navigate(speak_page)}>
           Practise speaking
         </Button>
       ) : (
-        <section aria-labelledby="today-hsk-shortcuts-title" className="flex flex-col gap-sm">
-          <h2 id="today-hsk-shortcuts-title" className="font-lg fw-600 text-primary m-0">
+        <Box as="section" variant="card" padding="lg" aria-labelledby="today-hsk-shortcuts-title">
+          <h2 id="today-hsk-shortcuts-title" className="font-md text-primary m-0">
             HSK shortcuts
           </h2>
-          <div className="flex flex-wrap gap-sm">
+          <div className="today-row">
             <Button variant="secondary" onClick={() => navigate(write_page)}>
               Writing
             </Button>
@@ -113,20 +126,19 @@ function TodayPlanView({ focus, setFocus, stepList, offline }: TodayPlanViewProp
               Words left
             </Button>
           </div>
-        </section>
+        </Box>
       )}
     </PageStack>
   );
 }
 
-function TodayPlanCard({ stepList }: { stepList: DailyStepList }) {
-  const lines = stepList.steps.map((step: DailyStep) => stepLine(step));
+export function TodayPlanCard({ minutes, line }: { minutes: number; line: string }) {
   return (
     <Box as="section" variant="card" padding="lg" aria-labelledby="today-plan-title">
       <h2 id="today-plan-title" className="font-lg fw-600 text-primary m-0">
-        About {stepList.totalEstimateMinutes} minutes
+        About {minutes} minutes
       </h2>
-      <p className="font-sm text-secondary m-0">{lines.join(" · ")}</p>
+      <p className="font-sm text-secondary m-0">{line}</p>
     </Box>
   );
 }

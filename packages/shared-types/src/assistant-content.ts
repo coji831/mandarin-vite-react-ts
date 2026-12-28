@@ -88,6 +88,12 @@ export interface DailyStep {
 export interface DailyStepList {
   steps: DailyStep[];
   totalEstimateMinutes: number;
+  /** HSK 1 words the learner has not started. */
+  newWordsLeft: number;
+  /** Reviewed words that fall due within the next day. */
+  dueTomorrow: number;
+  /** Whole days since the last word review; null when there has been none. */
+  daysSinceLastReview: number | null;
 }
 
 /** Wire envelope for `GET /v1/assistant/daily-steps` (`{ success, data }`). */

@@ -1,13 +1,14 @@
 /**
  * @file features/session/components/__tests__/RunSteps.test.tsx
- * @description Pins the stubs on the run's step bodies (Epic 51 / Story 51-6): "Play slowly" plays the character at
- *   normal speed (stub: replaced by epic 54), and "Show meaning" reveals the sentence pinyin (stub: replaced by epic 54).
+ * @description The run's step bodies (Epic 51 / Story 51-6): "Play slowly" plays at the slowest reader speed, and "Show meaning" reveals the sentence pinyin (stub: replaced by epic 54).
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
-import type { ReviewItem } from "../../../review/types";
+import type { SessionRunItem } from "@mandarin/shared-types";
 
-const mocks = vi.hoisted(() => ({ play: vi.fn() }));
+const mocks = vi.hoisted(() => ({ play: vi.fn(), setRate: vi.fn() }));
+
+vi.mock("shared/audio", () => ({ getAudioManager: () => ({ setRate: mocks.setRate }) }));
 
 vi.mock("shared/hooks", () => ({
   useAudioItemPlayback: () => ({ play: mocks.play, isLoading: false }),
@@ -18,27 +19,27 @@ vi.mock("../../../readers", () => ({
 
 import { MissBody, ReadBody } from "../RunSteps";
 
-const item: ReviewItem = {
+const item: SessionRunItem = {
   id: "w1",
-  itemType: "word",
   itemId: "word-ni",
-  front: "nǐ",
-  back: "you",
-  plainPinyin: "ni",
-  correctTone: 3,
   character: "你",
+  pinyin: "ni3",
+  meaning: "you",
+  isNew: false,
+  skillDimension: null,
 };
 
-describe("run step stubs (epic 54 replaces them)", () => {
+describe("run step bodies", () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  it("Play slowly plays the character through the normal playback path", () => {
+  it("Play slowly plays the character at the slowest reader speed", () => {
     render(<MissBody item={item} saved={false} />);
 
     fireEvent.click(screen.getByRole("button", { name: "Play slowly" }));
 
+    expect(mocks.setRate).toHaveBeenCalledWith(0.75);
     expect(mocks.play).toHaveBeenCalledWith("你", { textIsChinese: true });
   });
 

@@ -9,6 +9,7 @@ import type { ContentDailyPlanTask } from "@mandarin/shared-types";
 import {
   DAILY_STEP_ESTIMATE_MINUTES,
   EMPTY_DAILY_STEP_LIST,
+  RUN_REVIEW_CAP,
   buildDailyStepList,
 } from "../types/daily-step-list.js";
 import { DailyStepListService } from "../services/DailyStepListService.js";
@@ -62,57 +63,89 @@ describe("buildDailyStepList (Story 51-2 rule)", () => {
       { kind: "made_for_you", count: null, available: false },
     ];
 
-    expect(buildDailyStepList(tasks)).toEqual(EMPTY_DAILY_STEP_LIST);
+    expect(buildDailyStepList(tasks)).toEqual({ steps: [], totalEstimateMinutes: 0 });
   });
 });
 
 describe("DailyStepListService (Story 51-2)", () => {
+  const DAY = 86_400_000;
+  const row = (itemId: string, dueInDays: number, reviewedDaysAgo = 4) => ({
+    id: itemId,
+    itemType: "word",
+    itemId,
+    skillDimension: "digital_recognition",
+    studyCount: 1,
+    correctCount: 1,
+    intervalDays: 1,
+    nextReview: new Date(Date.now() + dueInDays * DAY - 60_000),
+    lastReviewed: new Date(Date.now() - reviewedDaysAgo * DAY - 60_000),
+  });
+
   function makeService(options: {
-    reviewDue?: number;
+    rows?: ReturnType<typeof row>[];
     hsk12Ids?: string[];
+    hsk1Ids?: string[];
     studiedKeys?: string[];
   }) {
-    const countDue = vi.fn(async () => options.reviewDue ?? 0);
+    const findByUserAndTypes = vi.fn(async () => options.rows ?? []);
     const findHsk12WordIds = vi.fn(async () => options.hsk12Ids ?? []);
+    const findHsk1WordIds = vi.fn(async () => options.hsk1Ids ?? []);
     const load = vi.fn(async () => new Set(options.studiedKeys ?? []));
     const service = new DailyStepListService({
-      reviews: { countDue },
-      wordPool: { findHsk12WordIds },
+      // The service reads only the schedule fields of a row.
+      reviews: { findByUserAndTypes: findByUserAndTypes as never },
+      wordPool: { findHsk12WordIds, findHsk1WordIds },
       studiedSet: { load },
     });
-    return { service, countDue, findHsk12WordIds, load };
+    return { service, findByUserAndTypes, findHsk12WordIds, load };
   }
 
   it("returns the empty list to a guest with no read", async () => {
-    const { service, countDue, findHsk12WordIds, load } = makeService({ reviewDue: 9 });
+    const { service, findByUserAndTypes, findHsk12WordIds, load } = makeService({});
 
     await expect(service.getStepList(GUEST_ACTOR)).resolves.toEqual(EMPTY_DAILY_STEP_LIST);
 
     expect(load).not.toHaveBeenCalled();
-    expect(countDue).not.toHaveBeenCalled();
+    expect(findByUserAndTypes).not.toHaveBeenCalled();
     expect(findHsk12WordIds).not.toHaveBeenCalled();
   });
 
-  it("returns the empty list on a cold start (no studied vocabulary, nothing due)", async () => {
-    const { service } = makeService({ reviewDue: 0, hsk12Ids: ["w-a", "w-b"], studiedKeys: [] });
+  it("lists no step on a cold start, and still counts the HSK 1 words left", async () => {
+    const { service } = makeService({ hsk12Ids: ["w-a", "w-b"], hsk1Ids: ["w-a"] });
 
-    await expect(service.getStepList(USER_ACTOR)).resolves.toEqual(EMPTY_DAILY_STEP_LIST);
+    await expect(service.getStepList(USER_ACTOR)).resolves.toEqual({
+      ...EMPTY_DAILY_STEP_LIST,
+      newWordsLeft: 1,
+    });
   });
 
-  it("lists the due review step and the capped new-word step for a learner", async () => {
-    const { service, countDue } = makeService({
-      reviewDue: 14,
-      hsk12Ids: ["w-hello", "w-a", "w-b", "w-c", "w-d", "w-e", "w-f"],
-      studiedKeys: ["word:w-hello", "grammar:gr_0001"],
+  it("counts the due words on their schedule, the new words and tomorrow's", async () => {
+    const ids = ["w-a", "w-b", "w-c", "w-d", "w-e", "w-f", "w-g", "w-h", "w-i"];
+    const { service, findByUserAndTypes } = makeService({
+      rows: [row("w-a", 0), row("w-b", -2), row("w-c", 1, 3), row("w-other", 0)],
+      hsk12Ids: ids,
+      hsk1Ids: ids,
     });
 
     await expect(service.getStepList(USER_ACTOR)).resolves.toEqual({
       steps: [
-        { kind: "review_due", count: 14, estimateMinutes: 8 },
+        { kind: "review_due", count: 2, estimateMinutes: 8 },
         { kind: "new_words", count: 5, estimateMinutes: 4 },
       ],
       totalEstimateMinutes: 12,
+      newWordsLeft: 6,
+      dueTomorrow: 1,
+      daysSinceLastReview: 3,
     });
-    expect(countDue).toHaveBeenCalledWith("user-1", "");
+    expect(findByUserAndTypes).toHaveBeenCalledWith("user-1", ["word"]);
+  });
+
+  it("caps the due words one run takes", async () => {
+    const ids = Array.from({ length: RUN_REVIEW_CAP + 5 }, (_, i) => `w-${i}`);
+    const { service } = makeService({ rows: ids.map((id) => row(id, 0)), hsk12Ids: ids });
+
+    const list = await service.getStepList(USER_ACTOR);
+
+    expect(list.steps[0]).toMatchObject({ kind: "review_due", count: RUN_REVIEW_CAP });
   });
 });

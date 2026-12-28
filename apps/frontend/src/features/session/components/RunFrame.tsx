@@ -11,6 +11,7 @@ import { Button, PageShell, PageStack } from "shared/components";
 import { dashboard_page } from "shared/constants";
 import { RUN_COPY, RUN_STEP_COUNT } from "../constants/runCopy";
 import { runProgressPercent, runStepNumber, type RunStep } from "../utils/runStep";
+import "./RunFrame.css";
 
 export type RunMainAction = {
   label: string;
@@ -24,13 +25,12 @@ export type RunFrameProps = {
   onSkip?: () => void;
   /** The main button; omitted where the screen has none (the answer row). */
   main?: RunMainAction;
+  /** Controls that sit at the bottom, above "Skip this" (the rating row, the record row). */
+  actions?: ReactNode;
   children: ReactNode;
 };
 
-/**
- * The frame's heading per step, as the wireframe names it (`session-read` "Read", `session-write` "Write it from memory",
- * `session-sentence` "Use it"). Other steps keep "Review", which the wireframe also uses for front, answer and miss.
- */
+/** The steps with a visible heading in the wireframe; the others carry a hidden "Review". */
 const HEADING_BY_STEP: Partial<Record<RunStep, string>> = {
   read: RUN_COPY.readHeading,
   readRated: RUN_COPY.readHeading,
@@ -38,12 +38,11 @@ const HEADING_BY_STEP: Partial<Record<RunStep, string>> = {
   sentence: RUN_COPY.useIt,
 };
 
-export function RunFrame({ step, onSkip, main, children }: RunFrameProps) {
+export function RunFrame({ step, onSkip, main, actions, children }: RunFrameProps) {
   const navigate = useNavigate();
   return (
-    <PageShell archetype="detail">
+    <PageShell archetype="detail" className="run-frame">
       <PageStack size="default">
-        <h1 className="sr-only">{HEADING_BY_STEP[step] ?? RUN_COPY.title}</h1>
         <div className="flex justify-between gap-sm">
           <Button variant="secondary" onClick={() => navigate(dashboard_page)}>
             {RUN_COPY.close}
@@ -55,7 +54,18 @@ export function RunFrame({ step, onSkip, main, children }: RunFrameProps) {
 
         <Progress value={runProgressPercent(step)} aria-label={RUN_COPY.progressLabel} />
 
+        <h1
+          className={
+            HEADING_BY_STEP[step] ? "font-2xl fw-600 tracking-tight text-primary m-0" : "sr-only"
+          }
+        >
+          {HEADING_BY_STEP[step] ?? RUN_COPY.title}
+        </h1>
+
         {children}
+
+        <div className="run-frame__push" />
+        {actions}
 
         {onSkip ? (
           <Button variant="secondary" onClick={onSkip}>

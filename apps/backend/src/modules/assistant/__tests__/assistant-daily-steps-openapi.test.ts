@@ -58,7 +58,13 @@ describe("OpenAPI daily step list route (Story 51-2)", () => {
     expect(envelope?.required).toEqual(["success", "data"]);
     expect(envelope?.properties?.data).toEqual({ $ref: "#/components/schemas/DailyStepList" });
     const list = spec.components?.schemas?.DailyStepList;
-    expect(list?.required).toEqual(["steps", "totalEstimateMinutes"]);
+    expect(list?.required).toEqual([
+      "steps",
+      "totalEstimateMinutes",
+      "newWordsLeft",
+      "dueTomorrow",
+      "daysSinceLastReview",
+    ]);
   });
 
   it("closes the step kinds to review_due and new_words", () => {

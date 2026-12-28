@@ -25,4 +25,17 @@ export class DailyPlanWordPoolRepository {
       throw new Error("Failed to load HSK word pool", { cause: error });
     }
   }
+
+  /** The ids of every HSK 1 word: the run's "N left at HSK 1" (Epic 51). */
+  async findHsk1WordIds(): Promise<string[]> {
+    try {
+      const rows = await prisma.word.findMany({
+        where: { wordHskLevels: { some: { hskLevel: 1 } } },
+        select: { id: true },
+      });
+      return rows.map((row) => row.id);
+    } catch (error) {
+      throw new Error("Failed to load HSK word pool", { cause: error });
+    }
+  }
 }

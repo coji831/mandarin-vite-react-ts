@@ -29,19 +29,28 @@ describe("SessionRunService", () => {
     vi.mocked(store.find).mockResolvedValueOnce({
       itemIndex: 2,
       step: "read",
+      state: null as never,
       updatedAt: "2026-12-27T10:00:00.000Z",
     });
     expect(await new SessionRunService(store).get("u1")).toEqual({
-      run: { itemIndex: 2, step: "read", updatedAt: "2026-12-27T10:00:00.000Z" },
+      run: { itemIndex: 2, step: "read", state: null, updatedAt: "2026-12-27T10:00:00.000Z" },
     });
   });
 
   it("saves the position and returns it as stored", async () => {
     const store = fakeStore();
-    const result = await new SessionRunService(store).save("u1", { itemIndex: 1, step: "answer" });
-    expect(store.upsert).toHaveBeenCalledWith("u1", { itemIndex: 1, step: "answer" });
+    const result = await new SessionRunService(store).save("u1", {
+      itemIndex: 1,
+      step: "answer",
+      state: null as never,
+    });
+    expect(store.upsert).toHaveBeenCalledWith("u1", {
+      itemIndex: 1,
+      step: "answer",
+      state: null as never,
+    });
     expect(result).toEqual({
-      run: { itemIndex: 1, step: "answer", updatedAt: "2026-12-28T00:00:00.000Z" },
+      run: { itemIndex: 1, step: "answer", state: null, updatedAt: "2026-12-28T00:00:00.000Z" },
     });
   });
 
@@ -60,9 +69,9 @@ describe("SessionRunService", () => {
     await expect(service.get(userId as string)).rejects.toThrow(
       "Failed to access session run: userId is required",
     );
-    await expect(service.save(userId as string, { itemIndex: 0, step: "front" })).rejects.toThrow(
-      "Failed to access session run",
-    );
+    await expect(
+      service.save(userId as string, { itemIndex: 0, step: "front", state: null as never }),
+    ).rejects.toThrow("Failed to access session run");
     await expect(service.clear(userId as string)).rejects.toThrow("Failed to access session run");
     expect(store.find).not.toHaveBeenCalled();
     expect(store.upsert).not.toHaveBeenCalled();

@@ -6,6 +6,7 @@
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import type { ReviewItem } from "../../../review/types";
+import type { SessionRunItem } from "@mandarin/shared-types";
 
 const mocks = vi.hoisted(() => ({
   addPendingRating: vi.fn(),
@@ -16,6 +17,11 @@ const mocks = vi.hoisted(() => ({
   fetchItems: vi.fn(),
   fetchPassages: vi.fn(),
   fetchPassageDetail: vi.fn(),
+  fetchDailyStepList: vi.fn(),
+}));
+
+vi.mock("../../../today/services/dailyStepListService", () => ({
+  fetchDailyStepList: mocks.fetchDailyStepList,
 }));
 
 vi.mock("../../../review/services/ratingOutbox", () => ({
@@ -36,23 +42,83 @@ vi.mock("../../../readers/services/passageService", () => ({
 }));
 
 import {
-  fetchNewRunWord,
-  fetchRunItems,
+  fetchDueTomorrow,
   fetchRunPassage,
-  RUN_ITEM_COUNT,
+  fetchRunQueue,
   recordRunRating,
   recordRunWrite,
   resendKeptRatings,
 } from "../runService";
 
-const item: ReviewItem = {
+const item: SessionRunItem = {
   id: "w1",
-  itemType: "word",
   itemId: "word-ni",
-  front: "nǐ",
-  back: "you",
+  character: "你",
+  pinyin: "ni3",
+  meaning: "you",
+  isNew: false,
   skillDimension: "digital_recognition",
 };
+
+const reviewItem = (id: string): ReviewItem => ({
+  id,
+  itemType: "word",
+  itemId: id,
+  front: "你",
+  back: "you",
+  character: "你",
+  pinyin: "ni3",
+  meaning: "you",
+});
+
+describe("fetchRunQueue", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.fetchDailyStepList.mockResolvedValue({
+      steps: [
+        { kind: "review_due", count: 14, estimateMinutes: 8 },
+        { kind: "new_words", count: 4, estimateMinutes: 4 },
+      ],
+      newWordsLeft: 120,
+      dueTomorrow: 10,
+    });
+    mocks.fetchItems.mockImplementation(async (source: string) => [reviewItem(source)]);
+  });
+
+  it("takes the step list's counts: due words, then new ones", async () => {
+    const queue = await fetchRunQueue(true, false);
+
+    expect(mocks.fetchItems).toHaveBeenCalledWith("scheduled", "word", 14);
+    expect(mocks.fetchItems).toHaveBeenCalledWith("new", "word", 4);
+    expect(queue.newWordsLeft).toBe(120);
+    expect(queue.items.map((i) => [i.id, i.isNew, i.pinyin])).toEqual([
+      ["scheduled", false, "ni3"],
+      ["new", true, "ni3"],
+    ]);
+  });
+
+  it("takes a few due words and nothing new for a small run", async () => {
+    await fetchRunQueue(true, true);
+
+    expect(mocks.fetchItems).toHaveBeenCalledTimes(1);
+    expect(mocks.fetchItems).toHaveBeenCalledWith("scheduled", "word", 8);
+  });
+
+  it("uses the guest queue without reading the step list", async () => {
+    mocks.fetchGuestReviewItems.mockResolvedValue([reviewItem("g")]);
+
+    const queue = await fetchRunQueue(false, false);
+
+    expect(queue.items).toHaveLength(1);
+    expect(mocks.fetchDailyStepList).not.toHaveBeenCalled();
+  });
+
+  it("reads tomorrow's count, or zero when it cannot", async () => {
+    await expect(fetchDueTomorrow()).resolves.toBe(10);
+    mocks.fetchDailyStepList.mockRejectedValue(new Error("offline"));
+    await expect(fetchDueTomorrow()).resolves.toBe(0);
+  });
+});
 
 describe("recordRunRating", () => {
   beforeEach(() => {
@@ -121,27 +187,6 @@ describe("resendKeptRatings", () => {
   });
 });
 
-describe("fetchRunItems", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
-  it("takes the fixed run count of due word items for a signed-in learner", async () => {
-    mocks.fetchItems.mockResolvedValue([item]);
-
-    await expect(fetchRunItems(true)).resolves.toEqual([item]);
-    expect(mocks.fetchItems).toHaveBeenCalledWith("due", "word", RUN_ITEM_COUNT);
-    expect(RUN_ITEM_COUNT).toBe(5);
-  });
-
-  it("takes the same count from the guest queue", async () => {
-    mocks.fetchGuestReviewItems.mockResolvedValue([item]);
-
-    await expect(fetchRunItems(false)).resolves.toEqual([item]);
-    expect(mocks.fetchGuestReviewItems).toHaveBeenCalledWith("word", RUN_ITEM_COUNT);
-  });
-});
-
 describe("fetchRunPassage (stub: replaced by epic 54)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -205,30 +250,5 @@ describe("recordRunWrite (epic 51 / story 51-7)", () => {
 
     await expect(recordRunWrite("user-1", "大", "needs_practice")).resolves.toBe(false);
     expect(mocks.sendPendingRatings).not.toHaveBeenCalled();
-  });
-});
-
-describe("fetchNewRunWord (story 51-8)", () => {
-  beforeEach(() => {
-    mocks.fetchItems.mockReset();
-  });
-
-  it("returns null for a guest without reading the word queue", async () => {
-    expect(await fetchNewRunWord(false)).toBeNull();
-    expect(mocks.fetchItems).not.toHaveBeenCalled();
-  });
-
-  it("returns the first unstudied word from the all-word scan", async () => {
-    const studied = { ...item, id: "w1", studyCount: 2 };
-    const fresh = { ...item, id: "w9", studyCount: 0 };
-    mocks.fetchItems.mockResolvedValueOnce([studied, fresh]);
-
-    expect(await fetchNewRunWord(true)).toEqual(fresh);
-    expect(mocks.fetchItems).toHaveBeenCalledWith("all", "word", 50);
-  });
-
-  it("returns null when every scanned word has been studied", async () => {
-    mocks.fetchItems.mockResolvedValueOnce([{ ...item, studyCount: 1 }]);
-    expect(await fetchNewRunWord(true)).toBeNull();
   });
 });

@@ -25,8 +25,13 @@ const STEP_LIST = {
       { kind: "new_words", count: 4, estimateMinutes: 4 },
     ],
     totalEstimateMinutes: 12,
+    newWordsLeft: 120,
+    dueTomorrow: 10,
+    daysSinceLastReview: 0,
   },
 };
+
+vi.mock("features/auth", () => ({ useAuth: () => ({ user: null }) }));
 
 function renderToday(path = "/") {
   return render(
@@ -67,7 +72,9 @@ describe("TodayView", () => {
 
     expect(await screen.findByRole("heading", { name: "About 12 minutes" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 1, name: "Today" })).toBeInTheDocument();
-    expect(screen.getByText("Review 14 words · Learn 4 new words")).toBeInTheDocument();
+    expect(
+      screen.getByText("Review 18 words · Read 1 short story · Use 1 word"),
+    ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Practise speaking" })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "HSK shortcuts" })).toBeNull();
   });
@@ -208,6 +215,8 @@ describe("TodayView", () => {
     expect(await screen.findByText(OFFLINE_TITLE)).toBeInTheDocument();
     expect(await screen.findByRole("heading", { name: "About 12 minutes" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Start" })).toBeInTheDocument();
+    expect(screen.queryByRole("group", { name: "Focus" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Practise speaking" })).toBeNull();
     expect(screen.queryByText(ERROR_TITLE)).toBeNull();
   });
 
@@ -229,8 +238,25 @@ describe("TodayView", () => {
     expect(await screen.findByRole("heading", { name: "Speak" })).toBeInTheDocument();
   });
 
+  it("offers a small session after three days away", async () => {
+    server.use(
+      http.get(DAILY_STEPS_URL, () =>
+        HttpResponse.json({
+          success: true,
+          data: { ...STEP_LIST.data, daysSinceLastReview: 3 },
+        }),
+      ),
+      http.get(FOCUS_URL, () => HttpResponse.json({ success: true, data: { focus: "everyday" } })),
+    );
+
+    renderToday();
+
+    expect(await screen.findByRole("button", { name: "Start small" })).toBeInTheDocument();
+    expect(screen.getByText("Review 8 words")).toBeInTheDocument();
+  });
+
   // Story 51-9: a saved run shows the resume screen; "Continue session" resumes it at /session.
-  it("shows the resume screen with the steps left when a run is saved, and Continue goes to the run", async () => {
+  it("shows the resume screen with the parts left when a run is saved, and Continue goes to the run", async () => {
     const user = userEvent.setup();
     server.use(
       http.get(DAILY_STEPS_URL, () => HttpResponse.json(STEP_LIST)),
@@ -239,7 +265,12 @@ describe("TodayView", () => {
         HttpResponse.json({
           success: true,
           data: {
-            run: { itemIndex: 0, step: "front", updatedAt: "2026-12-27T10:00:00.000Z" },
+            run: {
+              itemIndex: 0,
+              step: "front",
+              state: null,
+              updatedAt: "2026-12-27T10:00:00.000Z",
+            },
           },
         }),
       ),
@@ -247,10 +278,9 @@ describe("TodayView", () => {
 
     renderToday();
 
-    expect(
-      await screen.findByRole("heading", { name: "Your session is saved" }),
-    ).toBeInTheDocument();
-    expect(screen.getByText("19 steps left")).toBeInTheDocument();
+    expect(await screen.findByText("Your session is saved")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Today" })).toBeInTheDocument();
+    expect(screen.getByText("Review, reading, one sentence")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Practise speaking" })).toBeNull();
     await user.click(screen.getByRole("button", { name: "Continue session" }));
     expect(screen.getByRole("heading", { level: 1, name: "Session run" })).toBeInTheDocument();
@@ -285,6 +315,6 @@ describe("TodayView", () => {
     renderToday();
 
     expect(await screen.findByRole("button", { name: "Practise speaking" })).toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: "Your session is saved" })).toBeNull();
+    expect(screen.queryByText("Your session is saved")).toBeNull();
   });
 });

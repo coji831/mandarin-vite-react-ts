@@ -16,6 +16,8 @@ export interface ReviewItemOutput {
   category: string;
   character: string | null;
   meaning: string | null;
+  /** The word's stored pinyin with its tones (numbered or marked); word items only. */
+  pinyin?: string | null;
   pinyinPlain: string;
   correctTone: number | null;
   studyCount: number;
@@ -39,6 +41,8 @@ export interface ReviewWordSource {
   simplified: string | null;
   pinyin: string | null;
   meaning: string | null;
+  /** The word's HSK levels; the run introduces level 1 words first. */
+  wordHskLevels?: Array<{ hskLevel: number }>;
 }
 
 /**

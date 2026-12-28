@@ -149,7 +149,7 @@ function AppLayout({ initialCollapsed }: { initialCollapsed?: boolean } = {}) {
       )}
 
       <div className="app-main flex flex-col flex-1">
-        {!showTabs && (
+        {!showTabs && !isDailyRun && (
           <AppTopBar
             isAuthenticated={isAuthenticated}
             variant={chrome.topbar === "recessed" ? "recessed" : "standard"}

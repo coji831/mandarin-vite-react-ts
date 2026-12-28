@@ -1,30 +1,31 @@
 /**
  * @file features/session/utils/__tests__/pinyinMarks.test.ts
- * @description Unit tests for the tone marks on the run's answer and miss lines (Epic 51 / Story 51-6).
+ * @description Reading stored pinyin: numbered or marked syllables to tone marks and tone names.
  */
-import { describe, it, expect } from "vitest";
-import { markPinyin, toneLabel } from "../pinyinMarks";
+import { describe, expect, it } from "vitest";
+import { readPinyin, toneNames } from "../pinyinMarks";
 
-describe("markPinyin", () => {
+describe("readPinyin", () => {
   it.each([
-    ["hao", 3, "hǎo"], // a takes the mark
-    ["mei", 2, "méi"], // no a or e: the last vowel
-    ["hen", 1, "hēn"], // e takes the mark
-    ["dou", 1, "dōu"], // ou marks the o
-    ["lv", 4, "lǜ"], // v is written as ü
-  ])("marks %s tone %i as %s", (plain, tone, marked) => {
-    expect(markPinyin(plain, tone)).toBe(marked);
-  });
-
-  it.each([0, 5])("leaves tone %i unmarked", (tone) => {
-    expect(markPinyin("hao", tone)).toBe("hao");
+    ["xi3 huan5", "xǐhuan", [3, 5]],
+    ["peng2 you5", "péngyou", [2, 5]],
+    ["he1", "hē", [1]],
+    ["hao3", "hǎo", [3]],
+    ["dou1", "dōu", [1]],
+    ["lv4", "lǜ", [4]],
+    ["lu:4", "lǜ", [4]],
+    ["ma0", "ma", [5]],
+    ["nǐ hǎo", "nǐhǎo", [3, 3]],
+    ["", "", []],
+  ])("reads %s", (raw, marked, tones) => {
+    expect(readPinyin(raw)).toEqual({ marked, tones });
   });
 });
 
-describe("toneLabel", () => {
-  it("names tones 1 to 4 and treats every other value as neutral", () => {
-    expect(toneLabel(3)).toBe("3rd tone");
-    expect(toneLabel(0)).toBe("neutral tone");
-    expect(toneLabel(5)).toBe("neutral tone");
+describe("toneNames", () => {
+  it("names one or more syllables", () => {
+    expect(toneNames([3, 5])).toBe("3rd tone, then neutral");
+    expect(toneNames([1])).toBe("1st tone");
+    expect(toneNames([5])).toBe("neutral tone");
   });
 });

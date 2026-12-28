@@ -1,23 +1,25 @@
 /**
  * @file features/today/components/TodayResumeView.tsx
- * @description The resume screen on `/` (Epic 51 / Story 51-9, `today-resume`): "Your session is saved", the steps left, the
+ * @description The resume screen on `/` (Epic 51 / Story 51-9, `today-resume`): "Your session is saved", the parts left, the
  *   primary "Continue session" (to `/session`, which restores the saved position) and "Read something" (to `/read`).
  */
 import { useNavigate } from "react-router-dom";
 import type { SessionRunSnapshot } from "@mandarin/shared-types";
-import { runStepsLeft } from "features/session";
+import { Box } from "@coji831/spine-react";
+import { remainingParts } from "features/session";
 import { Button, PageHeader, PageStack } from "shared/components";
 import { read_page, session_page } from "shared/constants";
-import { RESUME_CONTINUE, RESUME_READ, RESUME_TITLE, resumeStepsLeft } from "../constants/copy";
+import { RESUME_CONTINUE, RESUME_READ, RESUME_TITLE } from "../constants/copy";
 
 export function TodayResumeView({ savedRun }: { savedRun: SessionRunSnapshot }) {
   const navigate = useNavigate();
-  const stepsLeft = runStepsLeft(savedRun.itemIndex, savedRun.step);
-
   return (
     <PageStack size="default">
-      <PageHeader title={RESUME_TITLE} />
-      <p className="font-sm text-secondary m-0">{resumeStepsLeft(stepsLeft)}</p>
+      <PageHeader title="Today" />
+      <p className="font-md text-success m-0">{RESUME_TITLE}</p>
+      <Box as="section" variant="card" padding="lg">
+        <p className="font-md text-primary m-0">{remainingParts(savedRun)}</p>
+      </Box>
       <Button variant="primary" size="lg" className="w-full" onClick={() => navigate(session_page)}>
         {RESUME_CONTINUE}
       </Button>

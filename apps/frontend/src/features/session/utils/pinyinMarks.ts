@@ -1,8 +1,8 @@
 /**
  * @file features/session/utils/pinyinMarks.ts
- * @description Tone marks for the run's answer and miss lines (Epic 51 / Story 51-6). Marks the tone vowel of a plain
- *   pinyin syllable: a or e first, then "ou" marks the o, otherwise the last vowel. Tones 1 to 4 are marked; 0 or 5
- *   (neutral) stay plain. The item carries one tone number, so this marks one syllable.
+ * @description Reads a word's stored pinyin for the run (Epic 51 / Story 51-6): tone marks and the tone names. The
+ *   stored form is numbered syllables ("xi3 huan5"); already marked pinyin is accepted. A marked syllable goes on the
+ *   a or e first, then the o of "ou", otherwise the last vowel.
  */
 import { NEUTRAL_TONE_LABEL, TONE_LABELS } from "../constants/runCopy";
 
@@ -30,18 +30,44 @@ function toneVowelIndex(syllable: string): number {
   return -1;
 }
 
-/** Plain pinyin with the tone mark on its tone vowel; `v` is written as ü. */
-export function markPinyin(plain: string, tone: number): string {
-  const syllable = plain.toLowerCase().replace(/v/g, "ü");
-  if (tone < 1 || tone > 4) return syllable;
-  const index = toneVowelIndex(syllable);
-  if (index < 0) return syllable;
-  const marks = TONE_MARKS[syllable[index]];
-  if (!marks) return syllable;
-  return syllable.slice(0, index) + marks[tone - 1] + syllable.slice(index + 1);
+function markedTone(syllable: string): number {
+  for (const marks of Object.values(TONE_MARKS)) {
+    const tone = marks.findIndex((mark) => syllable.includes(mark));
+    if (tone >= 0) return tone + 1;
+  }
+  return 5;
 }
 
-/** "3rd tone" for tones 1 to 4, "neutral tone" for 0 and 5 and any other value. */
-export function toneLabel(tone: number): string {
-  return TONE_LABELS[tone] ?? NEUTRAL_TONE_LABEL;
+function readSyllable(raw: string): { text: string; tone: number } {
+  const lower = raw.toLowerCase().replace(/u:|v/g, "ü");
+  const numbered = /^(.*?)([0-5])$/.exec(lower);
+  if (!numbered) return { text: lower, tone: markedTone(lower) };
+  const [, syllable, digit] = numbered;
+  const tone = Number(digit) || 5;
+  const index = toneVowelIndex(syllable);
+  const marks = index < 0 ? undefined : TONE_MARKS[syllable[index]];
+  if (tone > 4 || !marks) return { text: syllable, tone };
+  return { text: syllable.slice(0, index) + marks[tone - 1] + syllable.slice(index + 1), tone };
+}
+
+export type ReadPinyin = {
+  /** The marked pinyin with its syllables joined, as the wireframe writes it ("xǐhuan"). */
+  marked: string;
+  /** One tone per syllable; 5 is neutral. */
+  tones: number[];
+};
+
+export function readPinyin(pinyin: string): ReadPinyin {
+  const syllables = pinyin.trim().split(/\s+/).filter(Boolean).map(readSyllable);
+  return {
+    marked: syllables.map((syllable) => syllable.text).join(""),
+    tones: syllables.map((syllable) => syllable.tone),
+  };
+}
+
+/** "3rd tone, then neutral"; one syllable reads "3rd tone" or "neutral tone". */
+export function toneNames(tones: readonly number[]): string {
+  return tones
+    .map((tone, i) => TONE_LABELS[tone] ?? (i === 0 ? NEUTRAL_TONE_LABEL : "neutral"))
+    .join(", then ");
 }

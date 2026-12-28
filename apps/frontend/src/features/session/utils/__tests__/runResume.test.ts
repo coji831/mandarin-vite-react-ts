@@ -1,42 +1,61 @@
 /**
  * @file features/session/utils/__tests__/runResume.test.ts
- * @description Story 51-9: the step a saved position restores to, and the "steps left" count for Today's resume screen.
+ * @description Story 51-9: the position a saved run resumes on, and the parts it still has for Today's resume card.
  */
 import { describe, expect, it } from "vitest";
-import { restoreStep, runStepsLeft } from "../runResume";
+import type { SessionRunSnapshot } from "@mandarin/shared-types";
+import { remainingParts, restorePosition } from "../runResume";
 
-describe("restoreStep", () => {
-  it("restores a due item to the saved step", () => {
-    expect(restoreStep("read", false)).toBe("read");
-    expect(restoreStep("readRated", false)).toBe("readRated");
+const word = (character: string, isNew: boolean) => ({
+  id: character,
+  itemId: character,
+  character,
+  pinyin: "",
+  meaning: "",
+  isNew,
+  skillDimension: null,
+});
+
+const saved = (step: string, itemIndex = 0, characters = ["喜欢", "朋友"]): SessionRunSnapshot => ({
+  itemIndex,
+  step,
+  updatedAt: "2026-12-28T09:00:00.000Z",
+  state: {
+    items: characters.map((c, i) => word(c, i === 1)),
+    reviewed: 0,
+    movedUp: 0,
+    storiesRead: 0,
+    writeIndex: 0,
+    newWordsLeft: 0,
+  },
+});
+
+describe("restorePosition", () => {
+  it("keeps a step that fits the word", () => {
+    expect(restorePosition(saved("answer"))?.step).toBe("answer");
+    expect(restorePosition(saved("newAnswer", 1))?.step).toBe("newAnswer");
+    expect(restorePosition(saved("sentence"))?.step).toBe("sentence");
   });
 
-  it("restores a new word to a new-word step", () => {
-    expect(restoreStep("newAnswer", true)).toBe("newAnswer");
-    expect(restoreStep("sentence", true)).toBe("sentence");
+  it("moves a review step that does not fit to the word's first step", () => {
+    expect(restorePosition(saved("newAnswer"))?.step).toBe("front");
+    expect(restorePosition(saved("answer", 1))?.step).toBe("newWord");
+    expect(restorePosition(saved("bogus"))?.step).toBe("front");
   });
 
-  it("falls back to the item's first step when the saved step does not fit the item", () => {
-    expect(restoreStep("newAnswer", false)).toBe("front");
-    expect(restoreStep("newWord", false)).toBe("front");
-    expect(restoreStep("answer", true)).toBe("newWord");
-    expect(restoreStep("bogus", false)).toBe("front");
+  it("resumes nothing without words or past their end", () => {
+    expect(restorePosition({ ...saved("front"), state: null })).toBeNull();
+    expect(restorePosition(saved("front", 9))).toBeNull();
   });
 });
 
-describe("runStepsLeft", () => {
-  it("counts the rest of the current item plus the full items after it (4 steps each)", () => {
-    // Front of item 0: 3 steps left here, then items 1 to 4 (4 items x 4 steps).
-    expect(runStepsLeft(0, "front")).toBe(19);
-    // Read (step 3) of item 2: 1 step left here, then items 3 and 4.
-    expect(runStepsLeft(2, "read")).toBe(9);
-  });
-
-  it("is zero on the last step of the last item", () => {
-    expect(runStepsLeft(4, "sentence")).toBe(0);
-  });
-
-  it("does not count items past the batch", () => {
-    expect(runStepsLeft(9, "front")).toBe(3);
+describe("remainingParts", () => {
+  it("names what is left, with writing only when a word is written", () => {
+    expect(remainingParts(saved("answer"))).toBe("Review, reading, one sentence");
+    expect(remainingParts(saved("front", 0, ["大"]))).toBe(
+      "Review, reading, writing, one sentence",
+    );
+    expect(remainingParts(saved("read"))).toBe("Reading, one sentence");
+    expect(remainingParts(saved("sentence"))).toBe("One sentence");
   });
 });

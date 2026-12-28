@@ -5,7 +5,8 @@
  *   kept through `ratingOutbox` so an unsent rating is sent again. The hook calls these functions; components never
  *   touch `apiClient`.
  */
-import type { HandwritingRateRequest } from "@mandarin/shared-types";
+import type { HandwritingRateRequest, SessionRunItem } from "@mandarin/shared-types";
+import { fetchDailyStepList } from "../../today/services/dailyStepListService";
 import type { SentenceData } from "../../readers/components/SentenceDisplay";
 import { fetchPassageDetail, fetchPassages } from "../../readers/services/passageService";
 import { reviewService } from "../../review/services/reviewService";
@@ -21,36 +22,61 @@ import type { Rating, ReviewItem } from "../../review/types";
 /** The canonical SRS queue the run's items are drawn from (Epic 35 `word`). */
 export const RUN_ITEM_TYPE = "word";
 
-/** The fixed number of due items one run takes (chosen for 51-6; the run loops over them, one per front step). */
-export const RUN_ITEM_COUNT = 5;
+/** The words a guest run takes; a signed-in run takes the step list's counts. */
+export const GUEST_RUN_ITEM_COUNT = 5;
 
-export type RunPassage = {
-  title: string;
-  /** The stored 0 to 1 ratio, or null when the library entry has none. */
-  knownWordRatio: number | null;
-  /** The first sentence, which is the one the read step shows. Null when the passage has no sentence. */
-  sentence: SentenceData | null;
-};
+/** The most due words a "Start small" run takes, with no new word. */
+export const SMALL_RUN_ITEM_COUNT = 8;
 
-/** Up to `RUN_ITEM_COUNT` due items, in queue order. An empty array when nothing is due. */
-export async function fetchRunItems(isAuthenticated: boolean): Promise<ReviewItem[]> {
-  return isAuthenticated
-    ? reviewService.fetchItems("due", RUN_ITEM_TYPE, RUN_ITEM_COUNT)
-    : fetchGuestReviewItems(RUN_ITEM_TYPE, RUN_ITEM_COUNT);
+export type RunQueue = { items: SessionRunItem[]; newWordsLeft: number };
+
+function toRunItem(item: ReviewItem, isNew: boolean): SessionRunItem {
+  return {
+    id: item.id,
+    itemId: item.itemId,
+    character: item.character ?? item.front,
+    pinyin: item.pinyin ?? item.plainPinyin ?? item.pinyinPlain ?? "",
+    meaning: item.meaning ?? "",
+    isNew,
+    skillDimension: item.skillDimension ?? null,
+  };
 }
 
-/** How many words the new-word scan reads from the word queue before it stops looking for an unstudied one. */
-export const NEW_WORD_SCAN_COUNT = 50;
-
 /**
- * The run's new word: the first word the learner has not studied yet (`studyCount` 0) in the word queue. Signed in
- * only; a guest run has no new word (guest screens are epic 52). Null when none is found in the scan.
- * stub: the "N left at HSK 1" count is not drawn; the HSK count source belongs to epic 55.
+ * The run's words: the due ones, then the new ones, in the counts Today's card states. A "small" run takes a few due
+ * words and nothing new.
  */
-export async function fetchNewRunWord(isAuthenticated: boolean): Promise<ReviewItem | null> {
-  if (!isAuthenticated) return null;
-  const items = await reviewService.fetchItems("all", RUN_ITEM_TYPE, NEW_WORD_SCAN_COUNT);
-  return items.find((item) => (item.studyCount ?? 0) === 0) ?? null;
+export async function fetchRunQueue(isAuthenticated: boolean, small: boolean): Promise<RunQueue> {
+  if (!isAuthenticated) {
+    const items = await fetchGuestReviewItems(RUN_ITEM_TYPE, GUEST_RUN_ITEM_COUNT);
+    return { items: items.map((item) => toRunItem(item, false)), newWordsLeft: 0 };
+  }
+  const list = await fetchDailyStepList();
+  const countOf = (kind: string) => list.steps.find((step) => step.kind === kind)?.count ?? 0;
+  const dueCount = small
+    ? Math.min(countOf("review_due"), SMALL_RUN_ITEM_COUNT)
+    : countOf("review_due");
+  const newCount = small ? 0 : countOf("new_words");
+  const [due, fresh] = await Promise.all([
+    dueCount > 0 ? reviewService.fetchItems("scheduled", RUN_ITEM_TYPE, dueCount) : [],
+    newCount > 0 ? reviewService.fetchItems("new", RUN_ITEM_TYPE, newCount) : [],
+  ]);
+  return {
+    items: [
+      ...due.map((item) => toRunItem(item, false)),
+      ...fresh.map((item) => toRunItem(item, true)),
+    ],
+    newWordsLeft: list.newWordsLeft,
+  };
+}
+
+/** The reviewed words that fall due tomorrow, for the summary. Zero when the count cannot be read. */
+export async function fetchDueTomorrow(): Promise<number> {
+  try {
+    return (await fetchDailyStepList()).dueTomorrow;
+  } catch {
+    return 0;
+  }
 }
 
 /**
@@ -100,7 +126,7 @@ async function settleOutbox(userId: string): Promise<RatingOutcome> {
  */
 export async function recordRunRating(
   userId: string | null,
-  item: ReviewItem,
+  item: SessionRunItem,
   rating: Rating,
 ): Promise<RatingOutcome> {
   if (userId === null) {
@@ -108,10 +134,10 @@ export async function recordRunRating(
     return "saved";
   }
   const entry: PendingRating = {
-    itemType: item.itemType,
+    itemType: RUN_ITEM_TYPE,
     itemId: item.itemId,
     rating,
-    skillDimension: item.skillDimension,
+    skillDimension: item.skillDimension as PendingRating["skillDimension"],
   };
   if (!addPendingRating(userId, entry)) return "kept";
   return settleOutbox(userId);

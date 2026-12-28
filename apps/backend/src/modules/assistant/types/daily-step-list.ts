@@ -24,13 +24,24 @@ export const DAILY_STEP_ESTIMATE_MINUTES: Readonly<Record<DailyStepKind, number>
 };
 
 /** The empty step list: no step is due, and it is also the guest default. */
-export const EMPTY_DAILY_STEP_LIST: DailyStepList = { steps: [], totalEstimateMinutes: 0 };
+export const EMPTY_DAILY_STEP_LIST: DailyStepList = {
+  steps: [],
+  totalEstimateMinutes: 0,
+  newWordsLeft: 0,
+  dueTomorrow: 0,
+  daysSinceLastReview: null,
+};
+
+/** The most due words one run takes, so the card never promises more than a sitting. */
+export const RUN_REVIEW_CAP = 20;
 
 /**
  * Builds the step list from the daily plan tasks. A step is listed only when its task is available with a count above
  * zero. `made_for_you` is not a step of the run, so it is never listed.
  */
-export function buildDailyStepList(tasks: readonly ContentDailyPlanTask[]): DailyStepList {
+export function buildDailyStepList(
+  tasks: readonly ContentDailyPlanTask[],
+): Pick<DailyStepList, "steps" | "totalEstimateMinutes"> {
   const steps: DailyStep[] = [];
   for (const kind of Object.keys(DAILY_STEP_ESTIMATE_MINUTES) as DailyStepKind[]) {
     const task = tasks.find((candidate) => candidate.kind === kind);

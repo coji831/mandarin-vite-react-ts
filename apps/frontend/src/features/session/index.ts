@@ -12,4 +12,7 @@ export { useSessionRun } from "./hooks/useSessionRun";
 export type { UseSessionRunResult, RunLoadStatus, RatingStatus } from "./hooks/useSessionRun";
 export type { RunStep } from "./utils/runStep";
 export { fetchSavedRun } from "./services/sessionRunService";
-export { runStepsLeft } from "./utils/runResume";
+export { remainingParts } from "./utils/runResume";
+export { readRunSummary } from "./utils/runSummaryStore";
+export { countWriteWords } from "./utils/runResume";
+export { fetchRunQueue, SMALL_RUN_ITEM_COUNT } from "./services/runService";

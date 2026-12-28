@@ -119,8 +119,6 @@ describe("AppLayout tabs (Epic 50 Story 50-2)", () => {
   it.each([
     ["/start", "/"],
     ["/start/tone", "/"],
-    ["/session", "/"],
-    ["/session?type=radical&filter=due", "/"],
     ["/test/quiz?type=cloze", "/hsk"],
     ["/test/mock", "/hsk"],
     ["/test/results", "/hsk"],
@@ -215,10 +213,10 @@ describe("AppLayout mode-aware chrome (dual-mode chrome law)", () => {
 
   it("runs the daily run on bare /session in Focus, with the tabs hidden", () => {
     // Bare /session is the daily run (51-6): a session with no review query, so the
-    // rail is forced to the icon rail and the top bar recedes.
+    // rail is hidden, and the run draws its own Close, so there is no top bar.
     const { container } = renderAppLayout("/session");
     expect(screen.queryByRole("button", { name: "Collapse sidebar" })).not.toBeInTheDocument();
-    expect(container.querySelector(".app-top-bar--recessed")).toBeInTheDocument();
+    expect(container.querySelector(".app-top-bar")).not.toBeInTheDocument();
     expect(mainNavs()).toHaveLength(0);
   });
 

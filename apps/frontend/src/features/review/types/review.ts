@@ -59,6 +59,8 @@ export type ReviewItem = {
    * back-compat alias so legacy payloads keep working).
    */
   pinyinPlain?: string;
+  /** Stored pinyin with its tones ("xi3 huan5" or marked); word items only. */
+  pinyin?: string | null;
   /** Correct tone number (0-4) */
   correctTone?: number;
   /** English meaning */

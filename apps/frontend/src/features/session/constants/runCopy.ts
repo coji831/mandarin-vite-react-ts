@@ -4,7 +4,7 @@
  *   wireframe frames named in the story's Screens table.
  */
 
-/** The run has four steps on the frame: front, answer or miss, read and sentence. */
+/** The run has four steps on the frame: review, read, write and sentence. */
 export const RUN_STEP_COUNT = 4;
 
 export const RUN_COPY = {
@@ -52,6 +52,11 @@ export const RUN_COPY = {
   saveAccount: "Save by creating an account",
   backToToday: "Back to Today",
   newWord: "New word",
+  leftAtHsk1: "left at HSK 1",
+  sayWith: (word: string) => `Say or type a sentence with ${word}.`,
+  movedUpCount: (count: number) => `${count} moved up`,
+  nextReviewCount: (count: number) =>
+    `Next review: tomorrow, about ${count} ${count === 1 ? "word" : "words"}`,
   readHeading: "Read",
   writePrompt: "Write it from memory",
   showStrokes: "Show strokes",

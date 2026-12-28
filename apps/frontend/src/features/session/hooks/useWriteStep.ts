@@ -7,9 +7,8 @@
  *   data never loads, `needed` stays null and Check cannot run (stub: replaced by epic 55, which owns HSK writing).
  */
 import { useCallback, useRef, useState } from "react";
-import type { HandwritingRateRequest } from "@mandarin/shared-types";
+import type { HandwritingRateRequest, SessionRunItem } from "@mandarin/shared-types";
 import { useTraceCycle, type TracePoint, type TraceStroke } from "../../writing-practice";
-import type { ReviewItem } from "../../review/types";
 import { recordRunWrite } from "../services/runService";
 import { writeSelfGrade } from "../utils/writeStep";
 import type { RatingStatus } from "./useSessionRun";
@@ -39,7 +38,10 @@ export interface UseWriteStepResult {
   reset: () => void;
 }
 
-export function useWriteStep(item: ReviewItem | null, userId: string | null): UseWriteStepResult {
+export function useWriteStep(
+  item: SessionRunItem | null,
+  userId: string | null,
+): UseWriteStepResult {
   const cycle = useTraceCycle(item?.character ?? "");
   const [needed, setNeededState] = useState<number | null>(null);
   const [result, setResult] = useState<WriteResult | null>(null);

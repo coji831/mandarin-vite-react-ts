@@ -15,7 +15,7 @@ import { useCallback, useEffect, useState } from "react";
 import type { DailyStepList, Focus, SessionRunSnapshot } from "@mandarin/shared-types";
 import { useOnlineStatus } from "features/audio-first";
 import { useFocus } from "features/focus";
-import { fetchSavedRun } from "features/session";
+import { fetchRunQueue, fetchSavedRun, countWriteWords } from "features/session";
 import { fetchDailyStepList } from "../services/dailyStepListService";
 
 export type TodayStepListStatus = "loading" | "ready" | "failed";
@@ -29,6 +29,8 @@ export interface UseTodayViewResult {
   reloadStepList: () => void;
   savedRun: SessionRunSnapshot | null;
   savedRunStatus: TodayStepListStatus;
+  /** The characters the run will ask to write, for the HSK card; 0 until known. */
+  writeCount: number;
 }
 
 type StepListSnapshot = {
@@ -79,6 +81,20 @@ export function useTodayView(): UseTodayViewResult {
     };
   }, [attempt]);
 
+  const [writeCount, setWriteCount] = useState(0);
+  useEffect(() => {
+    if (focus !== "hsk") return;
+    let active = true;
+    fetchRunQueue(true, false)
+      .then((queue) => {
+        if (active) setWriteCount(countWriteWords(queue.items));
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [focus, attempt]);
+
   const reloadStepList = useCallback(() => {
     setSnapshot(LOADING_SNAPSHOT);
     setSavedSnapshot(LOADING_RUN);
@@ -86,6 +102,7 @@ export function useTodayView(): UseTodayViewResult {
   }, []);
 
   return {
+    writeCount,
     focus,
     setFocus,
     stepList: snapshot.stepList,

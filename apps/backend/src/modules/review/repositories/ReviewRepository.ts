@@ -235,7 +235,13 @@ export class ReviewRepository {
         simplified: { not: null },
         wordHskLevels: { some: { hskLevel: { in: [1, 2] } } },
       },
-      select: { id: true, simplified: true, pinyin: true, meaning: true },
+      select: {
+        id: true,
+        simplified: true,
+        pinyin: true,
+        meaning: true,
+        wordHskLevels: { select: { hskLevel: true } },
+      },
       orderBy: { id: "asc" },
     });
   }

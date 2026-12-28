@@ -1,164 +1,208 @@
 /**
  * @file features/session/hooks/useSessionRun.ts
- * @description State of the daily run (Epic 51 / Stories 51-6 to 51-8): the due items, the read passage and the new word
- *   (loaded together), the item index, the current step, and the rating status. The queue is the due items, then the
- *   new word when there is one. Each due item goes through front, answer or miss, read, then the write step when due
- *   (signed in, subset character), then sentence. The new word goes through newWord, newAnswer, read (or read-rated),
- *   the write step when due, then sentence. When the queue is done the run moves to the summary, which reads the counts
- *   this hook keeps: the ratings made and the passage reads finished. A rating moves the run at once and is kept
- *   through `recordRunRating`; its status is "sending" until the outbox settles, then "saved" or "kept". The write
- *   step's state is in `useWriteStep`. The hook calls the run service only.
+ * @description State of the daily run (Epic 51 / Stories 51-6 to 51-9). The run reviews every word first (front, answer
+ *   or miss; newWord and newAnswer for an unstudied one), then reads one passage, writes the due characters (signed in,
+ *   subset characters), asks for one sentence and ends on the summary. A rating moves the run at once and is kept
+ *   through `recordRunRating`; one that could not be sent shows the save-failure screen until it is retried, and one
+ *   held because the sign-in ended sets `sessionExpired`.
  *
- * Story 51-9: a signed-in learner's position is saved on each change (`saveRunPosition`) and restored when the run loads
- * (`restoreStep`); the saved row is cleared when the run reaches the summary. A rating that could not be sent is kept
- * (`kept`); a rating held because the sign-in ended sets `sessionExpired`. A saved position the queue no longer reaches
- * restores nothing: the run starts at the first item.
+ * A signed-in learner's run (its words, counts and position) is saved on each change and restored on the next load, so
+ * a resumed run has the same words. The saved row is cleared when the run reaches the summary.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { SessionRunItem, SessionRunState } from "@mandarin/shared-types";
 import { useAuth } from "../../auth";
-import type { Rating, ReviewItem } from "../../review/types";
-import { stepAfterNewRating, stepAfterRating, type RunStep } from "../utils/runStep";
-import { isWriteDue } from "../utils/writeStep";
+import type { Rating } from "../../review/types";
+import { reviewStep, type RunStep } from "../utils/runStep";
+import { restorePosition, writeItems } from "../utils/runResume";
+import { saveRunSummary } from "../utils/runSummaryStore";
 import {
-  fetchNewRunWord,
-  fetchRunItems,
+  fetchDueTomorrow,
   fetchRunPassage,
+  fetchRunQueue,
   recordRunRating,
+  resendKeptRatings,
+  type RatingOutcome,
+  type RunPassage,
 } from "../services/runService";
-import type { RunPassage } from "../services/runService";
-import { useWriteStep, type UseWriteStepResult } from "./useWriteStep";
 import { clearSavedRun, fetchSavedRun, saveRunPosition } from "../services/sessionRunService";
-import { restoreStep } from "../utils/runResume";
-import { resendKeptRatings, type RatingOutcome } from "../services/runService";
+import { useWriteStep, type UseWriteStepResult } from "./useWriteStep";
 
 export type RunLoadStatus = "loading" | "ready" | "failed";
 export type RatingStatus = "idle" | "sending" | "saved" | "kept";
 
 export interface UseSessionRunResult {
   loadStatus: RunLoadStatus;
-  /** The item the run is on, or null when nothing is due. */
-  item: ReviewItem | null;
+  /** The word the current step is about, or null when the run has none. */
+  item: SessionRunItem | null;
   passage: RunPassage | null;
   step: RunStep;
   ratingStatus: RatingStatus;
   lastRating: Rating | null;
+  /** The word last rated, for the save-failure screen. */
+  ratedItem: SessionRunItem | null;
   /** True when a rating was held because the sign-in ended: the expired screen (51-9). */
   sessionExpired: boolean;
-  /** The run's totals for the summary: the items rated, and the stories read (0 or 1: the run reads one passage). */
-  summary: { reviewed: number; storiesRead: number };
+  newWordsLeft: number;
+  summary: { reviewed: number; movedUp: number; storiesRead: number; dueTomorrow: number };
   showAnswer: () => void;
-  /** Front "Skip this": goes to read without a rating. */
-  skipToRead: () => void;
+  /** Review "Skip this": goes to the next word without a rating. */
+  skipWord: () => void;
   rate: (rating: Rating) => void;
-  /** Miss "Continue" goes to read. */
+  /** Miss "Continue" goes to the next word. */
   continueFromMiss: () => void;
-  /** Read "I understood it" and "Skip this" go to the write step when it is due, else to sentence. */
+  /** Read "I understood it" counts the story and leaves the read step. */
   readDone: () => void;
+  skipRead: () => void;
   write: UseWriteStepResult;
-  /** Write "Check": compares the strokes and moves to the write result. */
   checkWrite: () => void;
-  /** Write "Skip this" goes to sentence without a save. */
-  skipWrite: () => void;
-  /** Write result "Try again" returns to the write step with a clear canvas. */
+  /** Write "Skip this" and result "Continue" go to the next character, then to the sentence. */
+  nextWrite: () => void;
   tryAgainWrite: () => void;
-  /** Write result "Continue" goes to sentence. */
-  writeContinue: () => void;
-  /** Save-failure "Try again": sends the kept ratings again, then goes to read (51-9). */
+  /** Save-failure "Try again": sends the kept ratings again. */
   retryRating: () => void;
-  /** Sentence "Finish" and "Skip this" move to the next item, or to the summary when the queue is empty. */
+  /** Sentence "Finish" and "Skip this" end the run. */
   finish: () => void;
   reload: () => void;
 }
 
-type LoadSnapshot = {
-  status: RunLoadStatus;
-  items: ReviewItem[];
-  passage: RunPassage | null;
-  newWord: ReviewItem | null;
+const EMPTY_STATE: SessionRunState = {
+  items: [],
+  reviewed: 0,
+  movedUp: 0,
+  storiesRead: 0,
+  writeIndex: 0,
+  newWordsLeft: 0,
 };
 
-/** The saved run for a signed-in learner, or null. A failed read is treated as no saved run (the run still starts). */
-function loadSavedRun(isAuthenticated: boolean) {
-  return isAuthenticated ? fetchSavedRun().catch(() => null) : Promise.resolve(null);
-}
+type Position = { state: SessionRunState; index: number; step: RunStep };
 
-const LOADING: LoadSnapshot = { status: "loading", items: [], passage: null, newWord: null };
-const FAILED: LoadSnapshot = { status: "failed", items: [], passage: null, newWord: null };
+const START: Position = { state: EMPTY_STATE, index: 0, step: "front" };
 
-export function useSessionRun(): UseSessionRunResult {
+export function useSessionRun(small = false): UseSessionRunResult {
   const { isAuthenticated, user } = useAuth();
   const userId = isAuthenticated ? (user?.id ?? null) : null;
-  const [snapshot, setSnapshot] = useState<LoadSnapshot>(LOADING);
+  const [loadStatus, setLoadStatus] = useState<RunLoadStatus>("loading");
+  const [passage, setPassage] = useState<RunPassage | null>(null);
+  const [run, setRun] = useState<Position>(START);
   const [attempt, setAttempt] = useState(0);
-  const [index, setIndex] = useState(0);
-  const [step, setStep] = useState<RunStep>("front");
   const [ratingStatus, setRatingStatus] = useState<RatingStatus>("idle");
   const [lastRating, setLastRating] = useState<Rating | null>(null);
+  const [ratedItem, setRatedItem] = useState<SessionRunItem | null>(null);
   const [sessionExpired, setSessionExpired] = useState(false);
-  const [ratedCount, setRatedCount] = useState(0);
-  const [readsFinished, setReadsFinished] = useState(0);
-  // Each rating gets a sequence number so a late settle from an earlier item cannot overwrite a newer status.
+  const [dueTomorrow, setDueTomorrow] = useState(0);
+  // Each rating gets a sequence number so a late settle from an earlier word cannot overwrite a newer status.
   const ratingSeq = useRef(0);
+  // True once the learner has moved, so a run that was only opened leaves no saved row.
+  const moved = useRef(false);
 
   useEffect(() => {
     let active = true;
     (async () => {
       try {
-        const [items, passage, newWord] = await Promise.all([
-          fetchRunItems(isAuthenticated),
+        // "One more short round" starts a new run; only the first load resumes a saved one.
+        const resume = isAuthenticated && attempt === 0;
+        const [saved, nextPassage] = await Promise.all([
+          resume ? fetchSavedRun().catch(() => null) : null,
           fetchRunPassage(),
-          fetchNewRunWord(isAuthenticated),
         ]);
-        const saved = await loadSavedRun(isAuthenticated);
-        if (!active) return;
-        setSnapshot({ status: "ready", items, passage, newWord });
-        const queueLength = newWord ? items.length + 1 : items.length;
-        if (saved && saved.itemIndex < queueLength) {
-          // A saved position restores to its item and step; a saved item the queue no longer reaches starts the run.
-          const isNewItem = newWord !== null && saved.itemIndex === items.length;
-          setIndex(saved.itemIndex);
-          setStep(restoreStep(saved.step, isNewItem));
-          return;
+        let position = saved ? restorePosition(saved) : null;
+        if (!position) {
+          const queue = await fetchRunQueue(isAuthenticated, small);
+          position = {
+            state: { ...EMPTY_STATE, ...queue },
+            index: 0,
+            step: reviewStep(queue.items[0]?.isNew ?? false),
+          };
         }
-        // With nothing due, a new word is the first step of the run.
-        setStep(items.length === 0 && newWord ? "newWord" : "front");
+        if (!active) return;
+        setPassage(nextPassage);
+        setRun(position);
+        setLoadStatus("ready");
       } catch {
-        if (active) setSnapshot(FAILED);
+        if (active) setLoadStatus("failed");
       }
     })();
     return () => {
       active = false;
     };
-  }, [attempt, isAuthenticated]);
+  }, [attempt, isAuthenticated, small]);
 
-  // Saves each change of position for a signed-in learner. The run's first frame is not saved: a run that has not moved
-  // leaves no row, so Today shows the resume screen only for a run that was left part way.
+  const { state, index, step } = run;
+
   useEffect(() => {
-    if (snapshot.status !== "ready" || userId === null || step === "summary") return;
-    if (index === 0 && (step === "front" || step === "newWord")) return;
-    void saveRunPosition({ itemIndex: index, step }).catch(() => undefined);
-  }, [snapshot.status, userId, index, step]);
+    if (loadStatus !== "ready" || userId === null || step === "summary" || !moved.current) return;
+    void saveRunPosition({ itemIndex: index, step, state }).catch(() => undefined);
+  }, [loadStatus, userId, index, step, state]);
 
-  // A finished run clears its saved row.
+  // A finished run clears its saved row, keeps its counts for Today's done screen and reads tomorrow's count.
   useEffect(() => {
     if (step !== "summary" || userId === null) return;
+    let active = true;
+    saveRunSummary(userId, { reviewed: state.reviewed, movedUp: state.movedUp });
     void clearSavedRun().catch(() => undefined);
-  }, [step, userId]);
+    void fetchDueTomorrow().then((count) => {
+      if (active) setDueTomorrow(count);
+    });
+    return () => {
+      active = false;
+    };
+  }, [step, userId, state.reviewed, state.movedUp]);
+
+  const move = useCallback((next: (current: Position) => Position) => {
+    moved.current = true;
+    setRun(next);
+  }, []);
+
+  const goTo = useCallback(
+    (nextStep: RunStep) => move((current) => ({ ...current, step: nextStep })),
+    [move],
+  );
 
   const reload = useCallback(() => {
-    setSnapshot(LOADING);
-    setIndex(0);
-    setStep("front");
-    setRatedCount(0);
-    setReadsFinished(0);
+    moved.current = false;
+    ratingSeq.current++;
+    setLoadStatus("loading");
+    setRun(START);
+    setRatingStatus("idle");
+    setLastRating(null);
+    setRatedItem(null);
+    setDueTomorrow(0);
     setAttempt((n) => n + 1);
   }, []);
 
-  // The queue: the due items, then the new word when there is one (the new word is always the last entry).
-  const queue = snapshot.newWord ? [...snapshot.items, snapshot.newWord] : snapshot.items;
-  const item = queue[index] ?? null;
-  const isNewItem = snapshot.newWord !== null && index === snapshot.items.length;
-  const write = useWriteStep(item, userId);
+  const toWrite = state.items.length > 0 && isAuthenticated ? writeItems(state) : [];
+  const writing = step === "write" || step === "writeResult";
+  const sentenceWord = state.items.find((word) => word.isNew) ?? state.items[0];
+  const item =
+    (writing
+      ? toWrite[state.writeIndex]
+      : step === "sentence"
+        ? sentenceWord
+        : state.items[index]) ?? null;
+  const write = useWriteStep(writing ? item : null, userId);
+
+  // The next word's first step, or the read step once every word is done.
+  const nextWord = (current: Position, readStep: RunStep = "read"): Position => {
+    const next = current.index + 1;
+    if (next < current.state.items.length) {
+      return { ...current, index: next, step: reviewStep(current.state.items[next].isNew) };
+    }
+    return { ...current, step: readStep };
+  };
+
+  const afterRead = (storyRead: boolean) => {
+    write.reset();
+    move((current) => ({
+      ...current,
+      state: {
+        ...current.state,
+        writeIndex: 0,
+        storiesRead: storyRead && passage !== null ? 1 : current.state.storiesRead,
+      },
+      step: toWrite.length > 0 ? "write" : current.state.items.length > 0 ? "sentence" : "summary",
+    }));
+  };
 
   // Applies a settled rating to the status; a held rating also marks the sign-in as ended (51-9).
   const settleRating = useCallback((outcome: RatingOutcome) => {
@@ -166,95 +210,82 @@ export function useSessionRun(): UseSessionRunResult {
     if (outcome === "expired") setSessionExpired(true);
   }, []);
 
-  const rate = useCallback(
-    (rating: Rating) => {
-      if (!item) return;
-      const seq = ++ratingSeq.current;
-      setLastRating(rating);
-      setRatedCount((n) => n + 1);
-      setRatingStatus("sending");
-      setStep(isNewItem ? stepAfterNewRating(rating) : stepAfterRating(rating));
-      recordRunRating(userId, item, rating)
-        .then((outcome) => {
-          if (seq === ratingSeq.current) settleRating(outcome);
-        })
-        .catch(() => {
-          if (seq === ratingSeq.current) setRatingStatus("kept");
-        });
-    },
-    [item, isNewItem, userId, settleRating],
-  );
+  const trackRating = (sending: Promise<RatingOutcome>) => {
+    const seq = ++ratingSeq.current;
+    setRatingStatus("sending");
+    sending
+      .then((outcome) => {
+        if (seq === ratingSeq.current) settleRating(outcome);
+      })
+      .catch(() => {
+        if (seq === ratingSeq.current) setRatingStatus("kept");
+      });
+  };
 
-  // Finishing an item starts the next one (on newWord when it is the new word); with the queue done, the run ends on
-  // the summary.
-  const finish = useCallback(() => {
-    ratingSeq.current++;
-    setRatingStatus("idle");
-    setLastRating(null);
-    if (index + 1 < queue.length) {
-      const nextIsNew = snapshot.newWord !== null && index + 1 === snapshot.items.length;
-      setIndex(index + 1);
-      setStep(nextIsNew ? "newWord" : "front");
-    } else {
-      setStep("summary");
-    }
-  }, [index, queue.length, snapshot.items.length, snapshot.newWord]);
+  const rate = (rating: Rating) => {
+    if (!item) return;
+    setLastRating(rating);
+    setRatedItem(item);
+    move((current) => {
+      const counted: Position = {
+        ...current,
+        state: {
+          ...current.state,
+          reviewed: current.state.reviewed + 1,
+          movedUp: current.state.movedUp + (!item.isNew && rating !== "again" ? 1 : 0),
+        },
+      };
+      // A missed word shows its tone before the run goes on; a new word has no miss step.
+      if (rating === "again" && !item.isNew) return { ...counted, step: "miss" };
+      return nextWord(counted, rating === "again" ? "read" : "readRated");
+    });
+    trackRating(recordRunRating(userId, item, rating));
+  };
 
   return {
-    loadStatus: snapshot.status,
+    loadStatus,
     item,
-    passage: snapshot.passage,
+    passage,
     step,
     ratingStatus,
     lastRating,
+    ratedItem,
     sessionExpired,
+    newWordsLeft: state.newWordsLeft,
     summary: {
-      reviewed: ratedCount,
-      storiesRead: snapshot.passage !== null && readsFinished > 0 ? 1 : 0,
+      reviewed: state.reviewed,
+      movedUp: state.movedUp,
+      storiesRead: state.storiesRead,
+      dueTomorrow,
     },
-    showAnswer: () => setStep(isNewItem ? "newAnswer" : "answer"),
-    skipToRead: () => setStep("read"),
+    showAnswer: () => goTo(item?.isNew ? "newAnswer" : "answer"),
+    skipWord: () => move((current) => nextWord(current)),
     rate,
-    continueFromMiss: () => setStep("read"),
-    readDone: () => {
-      setReadsFinished((n) => n + 1);
-      if (item && isWriteDue(item, isAuthenticated)) {
-        write.reset();
-        setStep("write");
-      } else {
-        setStep("sentence");
-      }
-    },
+    continueFromMiss: () => move((current) => nextWord(current)),
+    readDone: () => afterRead(true),
+    skipRead: () => afterRead(false),
     write,
     checkWrite: () => {
-      if (write.check()) setStep("writeResult");
+      if (write.check()) goTo("writeResult");
     },
-    skipWrite: () => {
+    nextWrite: () => {
       write.reset();
-      setStep("sentence");
+      move((current) => {
+        const next = current.state.writeIndex + 1;
+        return next < toWrite.length
+          ? { ...current, state: { ...current.state, writeIndex: next }, step: "write" }
+          : { ...current, step: "sentence" };
+      });
     },
     tryAgainWrite: () => {
       write.tryAgain();
-      setStep("write");
-    },
-    writeContinue: () => {
-      write.reset();
-      setStep("sentence");
+      goTo("write");
     },
     retryRating: () => {
-      setStep("read");
       if (userId === null) return;
-      const seq = ++ratingSeq.current;
-      setRatingStatus("sending");
-      resendKeptRatings(userId)
-        .then((outcome) => {
-          if (seq === ratingSeq.current) settleRating(outcome);
-        })
-        .catch(() => {
-          if (seq === ratingSeq.current) setRatingStatus("kept");
-        });
+      trackRating(resendKeptRatings(userId));
     },
-    finish,
+    finish: () => goTo("summary"),
     reload,
   };
 }
