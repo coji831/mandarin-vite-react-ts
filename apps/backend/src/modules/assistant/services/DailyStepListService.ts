@@ -65,7 +65,9 @@ export class DailyStepListService {
     const tasks = scheduleDailyPlanTasks({
       reviewDueCount: Math.min(dueAt.filter((at) => at <= now).length, RUN_REVIEW_CAP),
       unstudiedWordCount: hsk12WordIds.filter(isNew).length,
-      hasStudiedVocabulary: studiedWordIds.size > 0 || schedule.length > 0,
+      // The daily plan holds new words back until something is studied; the run is where a new account starts, so
+      // it offers them from the first day.
+      hasStudiedVocabulary: true,
     });
     return {
       ...buildDailyStepList(tasks),

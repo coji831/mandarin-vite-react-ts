@@ -110,11 +110,13 @@ describe("DailyStepListService (Story 51-2)", () => {
     expect(findHsk12WordIds).not.toHaveBeenCalled();
   });
 
-  it("lists no step on a cold start, and still counts the HSK 1 words left", async () => {
+  it("offers a new account its first new words", async () => {
     const { service } = makeService({ hsk12Ids: ["w-a", "w-b"], hsk1Ids: ["w-a"] });
 
     await expect(service.getStepList(USER_ACTOR)).resolves.toEqual({
       ...EMPTY_DAILY_STEP_LIST,
+      steps: [{ kind: "new_words", count: 2, estimateMinutes: 4 }],
+      totalEstimateMinutes: 4,
       newWordsLeft: 1,
     });
   });
