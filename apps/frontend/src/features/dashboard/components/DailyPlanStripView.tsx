@@ -24,9 +24,6 @@ import {
   FAST_CASUAL_TRACK_LABEL,
   ERROR_FALLBACK,
   ERROR_TITLE,
-  GATED_DESCRIPTION,
-  GATED_LABEL,
-  GATED_TITLE,
   RETRY_LABEL,
   START_SESSION_LABEL,
 } from "../constants";
@@ -48,8 +45,6 @@ export type DailyPlanStripViewProps = {
   onStart?: () => void;
   /** No-track CTA — opens the goal router. */
   onChooseTrack?: () => void;
-  /** Gated CTA — opens the tone gate. */
-  onTakeToneGate?: () => void;
   /** Error retry — re-runs the queue request. */
   onRetry?: () => void;
 };
@@ -62,7 +57,6 @@ export function DailyPlanStripView({
   errorMessage,
   onStart,
   onChooseTrack,
-  onTakeToneGate,
   onRetry,
 }: DailyPlanStripViewProps) {
   if (state === "hidden") return null;
@@ -138,19 +132,6 @@ export function DailyPlanStripView({
           action={
             <Button variant="secondary" size="sm" onClick={onChooseTrack}>
               {CHOOSE_TRACK_LABEL}
-            </Button>
-          }
-        />
-      ) : null}
-
-      {state === "gated" ? (
-        <Empty
-          icon={<Icon name="lock" aria-hidden />}
-          title={GATED_TITLE}
-          description={GATED_DESCRIPTION}
-          action={
-            <Button variant="ghost" size="sm" onClick={onTakeToneGate}>
-              {GATED_LABEL}
             </Button>
           }
         />

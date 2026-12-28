@@ -153,8 +153,7 @@ DashboardPage            — Route container (`pages/dashboard/DashboardPage.tsx
   composed review+quiz session route exists yet, so the CTA invents none).
 - **States (closed):** `loading` (Skeleton + `aria-busy`, disabled Start), `populated`,
   `no-track` (`activeTrack: null` → `Empty` "Choose your study track" + secondary
-  "Open the goal router" → `/start`), `gated` (403 `TONE_GATE_REQUIRED` → `Empty`
-  "Pass the tone check to open your study queue" + ghost "Take the tone gate" → `/start/tone`),
+  "Open the goal router" → `/start`),
   `error` (`Alert tone="error"` + ghost "Try again"), `edge` (`degraded: true` → text note with the
   server band values, never fabricated anchors), `hidden` (guest — not rendered).
 - **No `Progress`** (the response carries no completion state), no gradient/glass/glow/emoji, all
@@ -196,7 +195,7 @@ No feature stores (no Zustand/Context here) for the rest of the dashboard. `Dash
 auth via `useAuth()` and the track via `usePhaseGate()` and calls `fetchStudyQueue()`
 (`features/dashboard/services/studyQueueService.ts`) → `GET /v1/study/queue`
 (`ROUTE_PATTERNS.studyQueue`; the dashboard calls it with no `limit`, server default 20). The hook
-maps 403 `TONE_GATE_REQUIRED` → `gated`, `activeTrack: null` → `no-track`, `fast_casual` → `populated` (server bands, heading "Today's audio-first plan"), guest → `hidden` (no request), any other failure → `error` with
+maps `activeTrack: null` → `no-track`, `fast_casual` → `populated` (server bands, heading "Today's audio-first plan"), guest → `hidden` (no request), any other failure → `error` with
 retry, and exposes the server `degraded` flag. No polling or real-time subscriptions.
 
 ## Responsive scope
@@ -219,14 +218,14 @@ features/dashboard/
 │   ├── RecommendationStrip.css  — heading focus ring
 │   ├── DailyPlanStrip.tsx       — daily-plan container (useDailyPlan + navigation)
 │   ├── DailyPlanStripView.tsx   — props-based state surface (no hooks/services)
-│   ├── DailyPlanStrip.stories.tsx — props-based states: default/loading/empty/gated/error/degraded
+│   ├── DailyPlanStrip.stories.tsx — props-based states: default/loading/empty/error/degraded
 │   ├── ToneDemoCard.tsx / .css  — BM-2 wedge card
 │   └── __tests__/               — Component + RTL integration tests
 ├── hooks/
-│   ├── useDailyPlan.ts          — daily-plan state machine (loading/populated/no-track/gated/hidden/error)
+│   ├── useDailyPlan.ts          — daily-plan state machine (loading/populated/no-track/hidden/error)
 │   └── __tests__/
 ├── services/
-│   ├── studyQueueService.ts     — GET /v1/study/queue (typed 403 TONE_GATE_REQUIRED marker)
+│   ├── studyQueueService.ts     — GET /v1/study/queue (no tone-gate lock since Epic 52)
 │   └── __tests__/
 ├── constants/dailyPlan.ts       — pinned strip copy
 ├── types/dailyPlan.ts           — DailyPlanState union

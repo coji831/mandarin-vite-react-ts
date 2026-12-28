@@ -65,21 +65,12 @@ import { ProgressionModule } from "../../progression/nest/progression.module.js"
         progressionService: ProgressionService,
         activityService: ActivityService,
         reviewService: ReviewService,
-        learnerTrackService: LearnerTrackService,
-      ) =>
-        new QuizService(
-          quizRepository,
-          progressionService,
-          activityService,
-          reviewService,
-          learnerTrackService,
-        ),
+      ) => new QuizService(quizRepository, progressionService, activityService, reviewService),
       inject: [
         QuizRepository,
         forwardRef(() => ProgressionService) as never,
         ActivityService,
         ReviewService,
-        forwardRef(() => LearnerTrackService) as never,
       ],
     },
     { provide: SandhiDrillService, useFactory: () => new SandhiDrillService() },

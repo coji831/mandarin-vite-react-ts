@@ -1,29 +1,27 @@
 /**
  * @file apps/backend/src/modules/review/services/__tests__/HandwritingRatingService.test.ts
  * @description Story 36-2 service tests: the handwriting write carries
- * `skillDimension: "handwriting"` and no other dimension; track/subset rejection.
+ * `skillDimension: "handwriting"` and no other dimension; subset rejection.
+ * Epic 52 / Story 52-1: no track check, so `fast_casual` writes too.
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import {
   HandwritingRatingService,
-  HandwritingSuppressedError,
   InvalidHandwritingSubsetError,
 } from "../HandwritingRatingService.js";
 
 const recordRating = vi.fn();
-const findTrack = vi.fn();
 const findCharacterForHandwriting = vi.fn();
 const findWordForHandwriting = vi.fn();
 
 const service = new HandwritingRatingService(
   { recordRating },
-  { findTrack, findCharacterForHandwriting, findWordForHandwriting },
+  { findCharacterForHandwriting, findWordForHandwriting },
 );
 
 describe("HandwritingRatingService.rate (Story 36-2)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    findTrack.mockResolvedValue("standard_hsk");
     recordRating.mockResolvedValue({ ok: true });
   });
 
@@ -120,8 +118,8 @@ describe("HandwritingRatingService.rate (Story 36-2)", () => {
     expect(recordRating.mock.calls[1][1].itemId).toBe("w_1");
   });
 
-  it("rejects fast_casual before any subset lookup or write", async () => {
-    findTrack.mockResolvedValue("fast_casual");
+  it("saves a subset character for a fast_casual learner (writing is open, Story 52-1)", async () => {
+    findCharacterForHandwriting.mockResolvedValue({ id: "ch_1", isHskHandwritingSubset: true });
     await expect(
       service.rate("u1", {
         itemType: "character",
@@ -129,8 +127,10 @@ describe("HandwritingRatingService.rate (Story 36-2)", () => {
         mode: "guided_trace",
         self_grade: "got_it",
       }),
-    ).rejects.toBeInstanceOf(HandwritingSuppressedError);
-    expect(findCharacterForHandwriting).not.toHaveBeenCalled();
-    expect(recordRating).not.toHaveBeenCalled();
+    ).resolves.toEqual({ ok: true });
+    expect(recordRating).toHaveBeenCalledWith(
+      "u1",
+      expect.objectContaining({ skillDimension: "handwriting", rating: "good" }),
+    );
   });
 });

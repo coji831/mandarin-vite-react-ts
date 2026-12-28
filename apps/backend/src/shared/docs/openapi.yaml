@@ -6847,11 +6847,8 @@ paths:
       tags:
         - Study
       description: |
-        Guarded track-specific study queue (`OptionalAuthGuard,
-        RequireToneGateGuard`). Registered learners must have
-        `PhaseGate.toneGatePassed === true`; guests must present the
-        server-signed HttpOnly `toneGateToken` cookie — otherwise 403
-        `TONE_GATE_REQUIRED`. For `standard_hsk` the composer allocates the
+        Track-specific study queue, open to every caller (`OptionalAuthGuard`;
+        no tone-gate lock, Epic 52 / Story 52-1). For `standard_hsk` the composer allocates the
         three study bands at their midpoint anchors (45 % / 42.5 % / 12.5 %)
         with largest-remainder integer rounding, spills shortages in band order
         (`listening_speaking → reading_recognition → writing`) and sets
@@ -6878,12 +6875,6 @@ paths:
                 $ref: "#/components/schemas/StudyQueueResponse"
         "400":
           description: Invalid limit (VALIDATION_ERROR)
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorEnvelope"
-        "403":
-          description: Tone gate not passed (TONE_GATE_REQUIRED)
           content:
             application/json:
               schema:

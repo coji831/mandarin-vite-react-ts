@@ -3,8 +3,8 @@
  *
  * The story renders the presentational `DailyPlanStripView` with literal props:
  * no hooks, no services, no router, no API. States follow the design note
- * Surface 1 vocabulary: default (populated), loading, empty (no track), gated,
- * error and edge (degraded band shortfall). `hidden` (guest) renders nothing and is
+ * Surface 1 vocabulary: default (populated), loading, empty (no track), error
+ * and edge (degraded band shortfall). `hidden` (guest) renders nothing and is
  * covered by the RTL suite instead of a story.
  */
 import type { Meta, StoryObj } from "@storybook/react-vite";
@@ -117,7 +117,6 @@ const meta: Meta<DailyPlanStripViewProps> = {
   args: {
     onStart: noop,
     onChooseTrack: noop,
-    onTakeToneGate: noop,
     onRetry: noop,
   },
 };
@@ -144,13 +143,6 @@ export const Empty: Story = {
   name: "Empty — no track",
   args: {
     state: "no-track",
-  },
-};
-
-export const Gated: Story = {
-  name: "Gated — tone check required",
-  args: {
-    state: "gated",
   },
 };
 

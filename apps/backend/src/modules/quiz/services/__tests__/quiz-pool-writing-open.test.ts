@@ -1,9 +1,9 @@
 /**
- * @file apps/backend/src/modules/quiz/services/__tests__/quiz-pool-suppression.test.ts
- * @description Epic 38 / Story 38-3: the quiz pool holds no writing format for
- * `fast_casual`. No registered format writes the handwriting dimension today
- * (asserted below); a format that declares it is refused for `fast_casual` and
- * served to `standard_hsk`, a learner without a track, and a guest.
+ * @file apps/backend/src/modules/quiz/services/__tests__/quiz-pool-writing-open.test.ts
+ * @description Epic 52 / Story 52-1: the quiz pool serves a writing format to
+ * every learner, `fast_casual` included. The writing refusal (Epic 38 / Story
+ * 38-3) is removed. No registered format writes the handwriting dimension
+ * today (asserted below); a format that declares it is served to all callers.
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { SKILL_DIMENSIONS } from "@mandarin/shared-constants";
@@ -21,7 +21,6 @@ vi.mock("../../../../shared/infrastructure/database/client.js", () => ({
 
 import { QuizService } from "../QuizService.js";
 import { getRegisteredTypes, getStrategy } from "../../strategies/index.js";
-import { HandwritingSuppressedError } from "../../../review/index.js";
 import type { QuizStrategy } from "../../types/index.js";
 
 const writingQuestions = [{ id: "w1" }, { id: "w2" }];
@@ -43,8 +42,7 @@ vi.mock("../../strategies/index.js", async (importOriginal) => {
   };
 });
 
-describe("quiz pool write suppression (Story 38-3)", () => {
-  const getTrack = vi.fn();
+describe("quiz pool writing format is open (Story 52-1)", () => {
   let service: QuizService;
 
   beforeEach(() => {
@@ -54,7 +52,6 @@ describe("quiz pool write suppression (Story 38-3)", () => {
       { updatePhaseGate: vi.fn() },
       { record: vi.fn() } as never,
       { recordRating: vi.fn() },
-      { getTrack },
     );
   });
 
@@ -64,25 +61,16 @@ describe("quiz pool write suppression (Story 38-3)", () => {
     }
   });
 
-  it("refuses a writing format for fast_casual", async () => {
-    getTrack.mockResolvedValue("fast_casual");
-    await expect(
-      service.generateQuestions("handwriting-test-format", 10, undefined, "user-1"),
-    ).rejects.toBeInstanceOf(HandwritingSuppressedError);
-    expect(writingStrategy.generateQuestions).not.toHaveBeenCalled();
-  });
-
-  it.each(["standard_hsk", null])("serves a writing format to a %s learner", async (track) => {
-    getTrack.mockResolvedValue(track);
-    await expect(
-      service.generateQuestions("handwriting-test-format", 10, undefined, "user-1"),
-    ).resolves.toEqual(writingQuestions);
-  });
-
-  it("serves a guest without a track lookup", async () => {
+  it("serves a writing format to a fast_casual learner", async () => {
     await expect(service.generateQuestions("handwriting-test-format", 10)).resolves.toEqual(
       writingQuestions,
     );
-    expect(getTrack).not.toHaveBeenCalled();
+    expect(writingStrategy.generateQuestions).toHaveBeenCalledTimes(1);
+  });
+
+  it("serves a writing format with the requested count applied", async () => {
+    await expect(service.generateQuestions("handwriting-test-format", 1)).resolves.toEqual([
+      writingQuestions[0],
+    ]);
   });
 });

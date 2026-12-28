@@ -7,7 +7,6 @@
  *     No composed review+quiz session route exists yet; the review entry is
  *     where a session starts, so the CTA stays honest and invents no route.
  *   - Choose track → `/start` (`start_page`).
- *   - Take the tone gate → `/start/tone` (`start_tone`).
  *
  * Mounted by `DashboardSections` after `ToneDemoCard` (authenticated phase 2+);
  * hidden for guests (the view renders nothing for the `hidden` state, so the
@@ -15,7 +14,7 @@
  * from the server bands (Epic 38 / Story 38-8).
  */
 import { useNavigate } from "react-router-dom";
-import { start_page, start_tone, session_page } from "shared/constants";
+import { start_page, session_page } from "shared/constants";
 import { useDailyPlan } from "../hooks";
 import { DailyPlanStripView } from "./DailyPlanStripView";
 
@@ -32,7 +31,6 @@ export function DailyPlanStrip() {
       errorMessage={errorMessage}
       onStart={() => navigate(session_page)}
       onChooseTrack={() => navigate(start_page)}
-      onTakeToneGate={() => navigate(start_tone)}
       onRetry={retry}
     />
   );

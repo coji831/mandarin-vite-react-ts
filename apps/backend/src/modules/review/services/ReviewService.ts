@@ -24,10 +24,6 @@ import {
 import { DEFAULT_PARAMS, next, type SrsGrade, type SrsParams } from "@mandarin/srs-core";
 import { projectWordRecognition } from "./RecognitionProjection.js";
 import { srsCardColumns, srsRowToCard } from "./srsCardMapping.js";
-import {
-  HandwritingSuppressedError,
-  WRITING_SUPPRESSED_TRACK,
-} from "./handwriting-suppressed.error.js";
 import type {
   ContentItem,
   IReviewRepository,
@@ -437,11 +433,6 @@ function audioSpokenMasteryUpdate(
   };
 }
 
-/** Reads the learner's stored track (`null` = not chosen). */
-export interface ReviewTrackReader {
-  findTrack(userId: string): Promise<string | null>;
-}
-
 /** Reads the learner's FSRS parameters (`UserSrsParamsRepository.findParams`, Story 45-03). */
 export interface SrsParamsReader {
   findParams(userId: string): Promise<SrsParams>;
@@ -450,18 +441,15 @@ export interface SrsParamsReader {
 export class ReviewService {
   private reviewRepository: IReviewRepository;
   private activityService: ActivityService;
-  private trackReader: ReviewTrackReader | null;
   private paramsReader: SrsParamsReader | null;
 
   constructor(
     reviewRepository: IReviewRepository,
     activityService: ActivityService,
-    trackReader: ReviewTrackReader | null = null,
     paramsReader: SrsParamsReader | null = null,
   ) {
     this.reviewRepository = reviewRepository;
     this.activityService = activityService;
-    this.trackReader = trackReader;
     this.paramsReader = paramsReader;
   }
 
@@ -714,13 +702,6 @@ export class ReviewService {
       throw new Error(
         `Failed to record rating: skillDimension must be one of '${SKILL_DIMENSION_VALUES.join("', '")}'`,
       );
-    }
-
-    // Epic 38 / Story 38-3: the server closes writing for `fast_casual` on
-    // every rating path, not only `POST /v1/study/handwriting/rate`.
-    if (skillDimension === SKILL_DIMENSIONS.HANDWRITING && this.trackReader) {
-      const track = await this.trackReader.findTrack(userId);
-      if (track === WRITING_SUPPRESSED_TRACK) throw new HandwritingSuppressedError();
     }
 
     const current = await this.reviewRepository.findByUserAndItem(

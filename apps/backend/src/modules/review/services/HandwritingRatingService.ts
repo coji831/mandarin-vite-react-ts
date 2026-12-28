@@ -2,9 +2,9 @@
  * @file apps/backend/src/modules/review/services/HandwritingRatingService.ts
  * @description Handwriting self-grade rating (Epic 36 / Story 36-2).
  *
- * Order of checks: the `fast_casual` track suppresses handwriting (403), then
- * subset enforcement (422: a character, or any character of a word, outside
- * `Character.isHskHandwritingSubset`). On success the self-grade is written
+ * Subset enforcement (422: a character, or any character of a word, outside
+ * `Character.isHskHandwritingSubset`). No track check: `fast_casual` may save a
+ * writing result (Epic 52 / Story 52-1). On success the self-grade is written
  * through `ReviewService.recordRating` with `skillDimension: "handwriting"` and
  * no other dimension. `POST /v1/review/result` is untouched.
  */
@@ -12,12 +12,6 @@ import { SKILL_DIMENSIONS } from "@mandarin/shared-constants";
 import type { HandwritingRepository } from "../repositories/HandwritingRepository.js";
 import type { ReviewService } from "./ReviewService.js";
 import type { RatingResult } from "../types/review.js";
-import {
-  HandwritingSuppressedError,
-  WRITING_SUPPRESSED_TRACK,
-} from "./handwriting-suppressed.error.js";
-
-export { HandwritingSuppressedError };
 
 export const HANDWRITING_ITEM_TYPES = ["character", "word"] as const;
 export const HANDWRITING_MODES = ["guided_trace", "clean_recall"] as const;
@@ -51,14 +45,11 @@ export class HandwritingRatingService {
     private readonly reviewService: Pick<ReviewService, "recordRating">,
     private readonly handwritingRepository: Pick<
       HandwritingRepository,
-      "findTrack" | "findCharacterForHandwriting" | "findWordForHandwriting"
+      "findCharacterForHandwriting" | "findWordForHandwriting"
     >,
   ) {}
 
   async rate(userId: string, input: HandwritingRateInput): Promise<RatingResult> {
-    const track = await this.handwritingRepository.findTrack(userId);
-    if (track === WRITING_SUPPRESSED_TRACK) throw new HandwritingSuppressedError();
-
     const canonicalId = await this.resolveSubsetItemId(input.itemType, input.itemId);
     if (canonicalId === null) throw new InvalidHandwritingSubsetError();
 

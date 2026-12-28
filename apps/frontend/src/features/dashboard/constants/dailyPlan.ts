@@ -38,11 +38,6 @@ export const CHOOSE_TRACK_DESCRIPTION =
   "Pick a track in the goal router to get a daily plan built for you.";
 export const CHOOSE_TRACK_LABEL = "Open the goal router";
 
-/** Gated empty state (403 `TONE_GATE_REQUIRED`). */
-export const GATED_TITLE = "Pass the tone check to open your study queue";
-export const GATED_DESCRIPTION = "The standard plan unlocks once you pass the tone check.";
-export const GATED_LABEL = "Take the tone gate";
-
 /** Error state (any failure other than the tone gate). */
 export const ERROR_TITLE = "Could not load today's plan";
 export const ERROR_FALLBACK = "We could not load today's plan. Try again.";

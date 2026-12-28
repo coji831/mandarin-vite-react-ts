@@ -72,7 +72,6 @@ import type { Request } from "express";
 import crypto from "node:crypto";
 import type { IAIQuota } from "@mandarin/shared-types";
 import { ERROR_MESSAGES } from "@mandarin/shared-constants";
-import { HandwritingSuppressedError } from "../../review/index.js";
 import { createLogger } from "../../../shared/utils/logger.js";
 import { currentRequestId } from "../../../shared/observability/request-context.js";
 import { areTonesEquivalent, normalizePinyinForComparison } from "@mandarin/shared-utils";
@@ -357,20 +356,9 @@ export class QuizNestController {
 
     try {
       const questionCount = parseInt(count, 10);
-      const questions = await this.quizService.generateQuestions(
-        type,
-        questionCount,
-        passageId,
-        req.userId,
-      );
+      const questions = await this.quizService.generateQuestions(type, questionCount, passageId);
       return questions;
     } catch (err) {
-      if (err instanceof HandwritingSuppressedError) {
-        throw new ForbiddenException({
-          code: "HANDWRITING_SUPPRESSED",
-          message: ERROR_MESSAGES.HANDWRITING_SUPPRESSED,
-        });
-      }
       logger.error("Failed to generate questions", err);
       throw new InternalServerErrorException({
         code: "LOAD_ERROR",

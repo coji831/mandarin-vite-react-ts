@@ -283,7 +283,7 @@ const OPTIONAL_AUTH_ROUTES: OptionalAuthRouteRow[] = [
     path: "/v1/study/queue",
     handler: "src/modules/study/nest/study-nest.controller.ts#getQueue",
     guestBehaviour:
-      "requires the server-signed HttpOnly `toneGateToken` cookie (403 `TONE_GATE_REQUIRED` without it); with a valid token returns 200 `activeTrack: null` with empty `bands`/`blocks` and `degraded: false` — no SRS read, no fabrication",
+      "open to guests (no tone-gate lock, Epic 52 / Story 52-1): 200 `activeTrack: null` with empty `bands`/`blocks` and `degraded: false` — no SRS read, no fabrication",
     reaches:
       "none for guests (StudyQueueService short-circuits to the composer's guest branch); StudyQueueRepository.findLearnerProfile is reached only for registered callers",
   },

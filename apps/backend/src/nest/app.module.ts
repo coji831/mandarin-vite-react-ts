@@ -147,10 +147,9 @@ import { AppExceptionFilter } from "./exception.filter.js";
     // tier or route gate). Siblings of /v1/speaking/attempts on distinct paths.
     SpeakingGuardrailModule,
     // Study (Epic 35 / Story 35-5): `GET /v1/study/queue?limit=` with the
-    // calibrated `OptionalAuthGuard, RequireToneGateGuard` — the one guarded
-    // track-specific study-queue route; returns the banded
-    // `StudyQueueResponse`. Path /v1/study/* shares no prefix with any other
-    // module.
+    // calibrated `OptionalAuthGuard` (no tone-gate lock, Epic 52 / Story 52-1);
+    // returns the banded `StudyQueueResponse`. Path /v1/study/* shares no prefix
+    // with any other module.
     StudyModule,
     // Activity (Epic 32 / Story 32-3): the single ActivityEvent write path
     // (`ActivityService.record`, non-blocking, strict Zod + recursive no-PII).

@@ -19,7 +19,6 @@ import {
 import { HTTP_CODE_METADATA } from "@nestjs/common/constants";
 import type { Request } from "express";
 import { QuizNestController } from "../quiz-nest.controller.js";
-import { HandwritingSuppressedError } from "../../../review/index.js";
 import {
   QuizAnswerValidationError,
   QuizAttemptForbiddenError,
@@ -612,7 +611,6 @@ describe("QuizNestController (Story 24-13)", () => {
         "audio-to-pinyin-tone",
         20,
         undefined,
-        "user123",
       );
       expect(result).toEqual([{ id: "q1" }]);
     });
@@ -626,7 +624,6 @@ describe("QuizNestController (Story 24-13)", () => {
         "ime-simulator",
         25,
         undefined,
-        "user123",
       );
     });
 
@@ -635,12 +632,7 @@ describe("QuizNestController (Story 24-13)", () => {
 
       const result = await controller.getQuestions("comprehension", "5", "p_00001", makeReq());
 
-      expect(mockQuizService.generateQuestions).toHaveBeenCalledWith(
-        "comprehension",
-        5,
-        "p_00001",
-        "user123",
-      );
+      expect(mockQuizService.generateQuestions).toHaveBeenCalledWith("comprehension", 5, "p_00001");
       expect(result).toEqual([{ id: "comp-1" }]);
     });
 
@@ -677,20 +669,13 @@ describe("QuizNestController (Story 24-13)", () => {
       expect(mockQuizService.generateQuestions).not.toHaveBeenCalled();
     });
 
-    it("HandwritingSuppressedError → 403 HANDWRITING_SUPPRESSED (Story 38-3)", async () => {
-      mockQuizService.generateQuestions.mockRejectedValue(new HandwritingSuppressedError());
+    it("serves a writing format to a fast_casual learner (no HANDWRITING_SUPPRESSED, Story 52-1)", async () => {
+      mockQuizService.generateQuestions.mockResolvedValue([{ id: "w1" }]);
 
-      const err = await controller.getQuestions("x", "10", undefined, makeReq()).then(
-        () => {
-          throw new Error("expected rejection");
-        },
-        (e: unknown) => e,
-      );
+      const result = await controller.getQuestions("x", "10", undefined, makeReq());
 
-      expect(err).toBeInstanceOf(ForbiddenException);
-      expect((err as ForbiddenException).getResponse()).toMatchObject({
-        code: "HANDWRITING_SUPPRESSED",
-      });
+      expect(result).toEqual([{ id: "w1" }]);
+      expect(mockQuizService.generateQuestions).toHaveBeenCalledWith("x", 10, undefined);
     });
 
     it("strategy error → 500 LOAD_ERROR envelope", async () => {
