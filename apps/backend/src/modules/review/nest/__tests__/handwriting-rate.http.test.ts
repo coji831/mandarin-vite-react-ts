@@ -2,9 +2,8 @@
  * @file apps/backend/src/modules/review/nest/__tests__/handwriting-rate.http.test.ts
  * @description Story 36-2 hermetic HTTP contract + guard test for
  * `POST /v1/study/handwriting/rate`: 422 `INVALID_SYLLABUS_OR_SUBSET`, 403
- * `HANDWRITING_SUPPRESSED`, 400 body validation, 200 write, and the
- * `RequireToneGateGuard` wrapping (metadata + a 403 `TONE_GATE_REQUIRED`
- * from the real guard). Real controller, service and guards; fixture repos.
+ * `HANDWRITING_SUPPRESSED`, 400 body validation, 200 write, and no tone gate
+ * on the route (metadata + a 200 for a learner who has not passed). Real controller, service and guards; fixture repos.
  */
 import { describe, it, expect, beforeAll, afterAll, beforeEach, vi } from "vitest";
 import type { Server } from "node:http";
@@ -156,29 +155,23 @@ describe("POST /v1/study/handwriting/rate (Story 36-2, hermetic)", () => {
     expect(res.status).toBe(401);
   });
 
-  describe("RequireToneGateGuard wrapping", () => {
-    it("registers RequireAuthGuard, DenyAdminStudyWriteGuard, ReleaseFlagGuard, then RequireToneGateGuard on the route", () => {
+  describe("practice stays open without the tone gate (BM-3: study queues only)", () => {
+    it("registers RequireAuthGuard, DenyAdminStudyWriteGuard, then ReleaseFlagGuard on the route", () => {
       const guards = Reflect.getMetadata(
         "__guards__",
         HandwritingNestController.prototype.rate,
       ) as unknown[];
-      expect(guards).toEqual([
-        RequireAuthGuard,
-        DenyAdminStudyWriteGuard,
-        ReleaseFlagGuard,
-        RequireToneGateGuard,
-      ]);
+      expect(guards).toEqual([RequireAuthGuard, DenyAdminStudyWriteGuard, ReleaseFlagGuard]);
     });
 
-    it("returns 403 TONE_GATE_REQUIRED for a learner who has not passed the gate", async () => {
+    it("saves the rating of a learner who has not passed the gate", async () => {
       isToneGatePassed.mockResolvedValue(false);
       const res = await request(server)
         .post(ROUTE)
         .set("Authorization", authHeader)
         .send(validBody);
-      expect(res.status).toBe(403);
-      expect(res.body.code).toBe("TONE_GATE_REQUIRED");
-      expect(recordRating).not.toHaveBeenCalled();
+      expect(res.status).toBe(200);
+      expect(recordRating).toHaveBeenCalled();
     });
   });
 });

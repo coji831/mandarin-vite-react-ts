@@ -191,11 +191,17 @@ The run reviews every word (due, then new) once, then reads once, writes the due
 asks for one sentence. The saved run keeps its words (`SessionRun.state`), so a resume shows the same ones. A new
 account is offered new words from its first day (the daily plan's own cold-start rule is unchanged).
 
-### Open fault: a writing result is lost without a passed tone check
+### Writing save without a tone check (fixed 2026-12-28)
 
-`POST /v1/study/handwriting/rate` requires a passed tone check, which the learner may skip. It answers 403, the rating
-outbox treats that as permanent and drops the entry, and the result screen still reads "Saved; it comes back
-tomorrow." Seen on a local run, 2026-12-28. **Not fixed.** The same screen also reads "1 strokes".
+`POST /v1/study/handwriting/rate` required a passed tone check, so a learner without one lost each writing result while
+the screen read "Saved". The requirement is removed: BM-3 (story 29-4) closes only the track study queues. Sign-in, the
+admin refusal and the writing release flag stay. The outbox still reads "Saved" after any other permanent refusal.
+The same screen reads "1 strokes".
+
+### Open fault: three new write routes are not classified
+
+The integration test `admin-study-write-refusal` fails: `PUT` and `DELETE /v1/session/run` and
+`PUT /v1/preferences/focus` are listed neither as study writes nor as named exclusions. **Not fixed.**
 
 ## Design note (UI epics only)
 
