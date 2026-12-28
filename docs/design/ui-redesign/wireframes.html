@@ -146,6 +146,7 @@
   --sp-duration-spin-xs: 600ms;
   --sp-duration-shimmer: 1080ms;
   --sp-duration-instant: 0.01ms;
+  --sp-duration-caret: 1000ms;
   --sp-transition-fast: 120ms ease-out;
   --sp-transition-normal: 240ms ease-out;
   --sp-transition-slow: 360ms ease-out;
@@ -2260,6 +2261,12 @@
     gap: var(--sp-space-sm);
     padding: var(--sp-space-md) var(--sp-space-lg);
   }
+  .sp-modal__close-text {
+    width: auto;
+    min-height: var(--sp-control-height);
+    padding-inline: var(--sp-space-md);
+    font-size: var(--sp-font-sm);
+  }
   .sp-modal__title {
     margin: 0;
     font-size: var(--sp-font-md);
@@ -2283,6 +2290,18 @@
     gap: var(--sp-space-xs);
     padding: var(--sp-space-md) var(--sp-space-lg);
   }
+  .sp-modal-backdrop--bottom {
+    align-items: flex-end;
+    padding: 0;
+  }
+  .sp-modal--bottom {
+    width: 100%;
+    max-width: 100%;
+    max-height: 85vh;
+    border-radius: var(--sp-radius-sm) var(--sp-radius-sm) 0 0;
+    border-bottom: 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
   @keyframes modal-enter {
     from {
       opacity: 0;
@@ -2297,6 +2316,152 @@
     .sp-modal {
       animation: none;
     }
+  }
+}
+
+/* src/BottomNav.css */
+@layer spine {
+  .sp-bottom-nav {
+    border-top: var(--sp-width-hairline) solid var(--sp-hairline);
+    background: var(--sp-card);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .sp-bottom-nav__list {
+    display: flex;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .sp-bottom-nav__item {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .sp-bottom-nav__link {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sp-space-xs);
+    min-height: var(--sp-control-height);
+    padding: var(--sp-space-xs);
+    color: var(--sp-ink-2);
+    font-size: var(--sp-font-xs);
+    text-decoration: none;
+  }
+  .sp-bottom-nav__link:hover {
+    color: var(--sp-ink-1);
+  }
+  .sp-bottom-nav__link:focus-visible {
+    outline: var(--sp-width-focus) solid var(--sp-focus-ring);
+    outline-offset: -2px;
+  }
+  .sp-bottom-nav__link[aria-current=page] {
+    color: var(--sp-ink-1);
+    font-weight: var(--sp-fw-600);
+    box-shadow: inset 0 var(--sp-width-focus) 0 0 var(--sp-accent-ink, currentColor);
+  }
+  .sp-bottom-nav__icon {
+    display: inline-flex;
+    vertical-align: middle;
+  }
+  .sp-bottom-nav__label {
+    overflow-wrap: anywhere;
+    text-align: center;
+    line-height: var(--sp-lh-tight);
+  }
+}
+
+/* src/Transcript.css */
+@layer spine {
+  .sp-transcript {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-space-md);
+    min-height: 0;
+    overflow-y: auto;
+    padding: var(--sp-space-sm);
+  }
+  .sp-transcript:focus-visible {
+    outline: var(--sp-width-focus) solid var(--sp-focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+/* src/StreamingCaret.css */
+@layer spine {
+  .sp-streaming-caret {
+    display: inline-block;
+    width: 0.5em;
+    height: 1em;
+    margin-inline-start: 0.125em;
+    vertical-align: text-bottom;
+    background: currentColor;
+    animation: caret-blink var(--sp-duration-caret) steps(1, end) infinite;
+  }
+  @keyframes caret-blink {
+    0%, 50% {
+      opacity: 1;
+    }
+    50.01%, 100% {
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sp-streaming-caret {
+      animation: none;
+    }
+  }
+}
+
+/* src/TurnBubble.css */
+@layer spine {
+  .sp-turn {
+    display: flex;
+    max-width: 100%;
+  }
+  .sp-turn--user {
+    justify-content: flex-end;
+  }
+  .sp-turn__body {
+    max-width: min(100%, var(--sp-measure-prose));
+    padding: var(--sp-space-sm) var(--sp-space-md);
+    border: var(--sp-width-hairline) solid var(--sp-hairline);
+    border-radius: var(--sp-radius-sm);
+    background: var(--sp-card);
+    color: var(--sp-ink-1);
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+  .sp-turn__who {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .sp-turn__error {
+    margin: var(--sp-space-xs) 0 0;
+    color: var(--sp-danger-ink);
+    font-size: var(--sp-font-sm);
+  }
+  .sp-turn--error .sp-turn__body {
+    border-color: var(--sp-edge-danger);
+  }
+}
+
+/* src/StreamingLiveRegion.css */
+@layer spine {
+  .sp-streaming-live {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
   }
 }
 
@@ -3291,7 +3456,7 @@ nav a:focus-visible { outline: var(--sp-width-focus) solid var(--sp-focus-ring);
 <figure id="tone-nomic" data-group="First run" data-tab=""><figcaption><b>tone-nomic</b> No microphone: listening check</figcaption><div class="phone"><main><h1>Tone check by ear</h1><div class="note sp-box sp-box-surface sp-box-p-md sp-alert sp-alert--neutral" role="status"><span class="sp-alert__icon" aria-hidden="true"><svg class="sp-icon sp-icon--md" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM12 11v6M12 7.5h.01"/></svg></span><div class="sp-alert__body"><p class="sp-alert__title">No microphone, so pick what you hear instead.</p></div></div><button class="btn sec sp-btn sp-btn-secondary sp-btn-md" type="button">Play</button><div class="row"><label class="btn sec pick sp-btn sp-btn-secondary sp-btn-md"><input type="radio" name="ear" value="lǎoshī">lǎoshī</label><label class="btn sec pick sp-btn sp-btn-secondary sp-btn-md"><input type="radio" name="ear" value="láoshì">láoshì</label></div><div class="push"></div><a class="btn sec sp-btn sp-btn-secondary sp-btn-md" href="#today-tone-reminder" data-go="today-tone-reminder">Do this later</a><a class="btn pri sp-btn sp-btn-primary sp-btn-md" href="#tone-nomic-2" data-go="tone-nomic-2">Next pair</a></main></div></figure>
 <figure id="tone-2" data-group="First run" data-tab=""><figcaption><b>tone-2</b> Tone check, last pair</figcaption><div class="phone"><main><h1>Tone check: 2 of 2</h1><p class="">Listen, then say the pair.</p><p class="hz" lang="zh-Hans">喜欢</p><p class="py">xǐhuan · to like</p><div class="push"></div><div class="row"><button class="btn sec sp-btn sp-btn-secondary sp-btn-md" type="button">Play</button><button class="btn sec sp-btn sp-btn-secondary sp-btn-md" type="button">Record</button></div><a class="btn sec sp-btn sp-btn-secondary sp-btn-md" href="#today-tone-reminder" data-go="today-tone-reminder">Do this later</a><a class="btn pri sp-btn sp-btn-primary sp-btn-md" href="#today-everyday" data-go="today-everyday">Finish check</a></main></div></figure>
 <figure id="tone-nomic-2" data-group="First run" data-tab=""><figcaption><b>tone-nomic-2</b> Listening check, last pair</figcaption><div class="phone"><main><h1>Tone check by ear: 2 of 2</h1><button class="btn sec sp-btn sp-btn-secondary sp-btn-md" type="button">Play</button><div class="row"><label class="btn sec pick sp-btn sp-btn-secondary sp-btn-md"><input type="radio" name="ear2" value="xǐhuan">xǐhuan</label><label class="btn sec pick sp-btn sp-btn-secondary sp-btn-md"><input type="radio" name="ear2" value="xīhuān">xīhuān</label></div><div class="push"></div><a class="btn sec sp-btn sp-btn-secondary sp-btn-md" href="#today-tone-reminder" data-go="today-tone-reminder">Do this later</a><a class="btn pri sp-btn sp-btn-primary sp-btn-md" href="#today-everyday" data-go="today-everyday">Finish check</a></main></div></figure></div></section><section><h2>Session</h2><div class="grid">
-<figure id="session-front" data-group="Session" data-tab=""><figcaption><b>session-front</b> Review: recall first, no answer shown</figcaption><div class="phone"><main><h1 class="sp-sr-only">Review</h1><div class="row"><a class="btn sec sp-btn sp-btn-secondary sp-btn-md" href="#today-resume" data-go="today-resume">Close</a><span class="count">Step 1 of 4</span></div><progress max="4" value="1">1 of 4</progress><p class="hz" lang="zh-Hans">喜欢</p><p class="">What does it mean, and how is it said?</p><div class="push"></div><a class="btn sec sp-btn sp-btn-secondary sp-btn-md" href="#session-read" data-go="session-read">Skip this</a><a class="btn pri sp-btn sp-btn-primary sp-btn-md" href="#session-answer" data-go="session-answer">Show answer</a></main></div></figure>
+<figure id="session-front" data-group="Session" data-tab=""><figcaption><b>session-front</b> Review: recall first, no answer shown</figcaption><div class="phone"><main><h1 class="sp-sr-only">Review</h1><div class="row"><a class="btn sec sp-btn sp-btn-secondary sp-btn-md" href="#today-everyday" data-go="today-everyday">Close</a><span class="count">Step 1 of 4</span></div><progress max="4" value="1">1 of 4</progress><p class="hz" lang="zh-Hans">喜欢</p><p class="">What does it mean, and how is it said?</p><div class="push"></div><a class="btn sec sp-btn sp-btn-secondary sp-btn-md" href="#session-read" data-go="session-read">Skip this</a><a class="btn pri sp-btn sp-btn-primary sp-btn-md" href="#session-answer" data-go="session-answer">Show answer</a></main></div></figure>
 <figure id="session-answer" data-group="Session" data-tab=""><figcaption><b>session-answer</b> Review: answer and rating</figcaption><div class="phone"><main><h1 class="sp-sr-only">Review</h1><div class="row"><a class="btn sec sp-btn sp-btn-secondary sp-btn-md" href="#today-resume" data-go="today-resume">Close</a><span class="count">Step 1 of 4</span></div><progress max="4" value="1">1 of 4</progress><p class="hz" lang="zh-Hans">喜欢</p><p class="py">xǐhuan · to like</p><div class="push"></div><a class="btn sec sp-btn sp-btn-secondary sp-btn-md" href="#feedback" data-go="feedback">Report</a><div class="row"><a class="btn sec sp-btn sp-btn-secondary sp-btn-md" href="#session-miss" data-go="session-miss">Again</a><a class="btn sec sp-btn sp-btn-secondary sp-btn-md" href="#session-read-rated" data-go="session-read-rated">Good</a><a class="btn sec sp-btn sp-btn-secondary sp-btn-md" href="#session-read-rated" data-go="session-read-rated">Easy</a></div></main></div></figure>
 <figure id="session-miss" data-group="Session" data-tab=""><figcaption><b>session-miss</b> After a miss: why and how to fix</figcaption><div class="phone"><main><h1 class="sp-sr-only">Review</h1><div class="row"><a class="btn sec sp-btn sp-btn-secondary sp-btn-md" href="#today-resume" data-go="today-resume">Close</a><span class="count">Step 1 of 4</span></div><progress max="4" value="1">1 of 4</progress><p class="hz" lang="zh-Hans">喜欢</p><p class="py">xǐhuan: 3rd tone, then neutral</p><div class="note sp-box sp-box-surface sp-box-p-md sp-alert sp-alert--neutral" role="status"><span class="sp-alert__icon" aria-hidden="true"><svg class="sp-icon sp-icon--md" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM12 11v6M12 7.5h.01"/></svg></span><div class="sp-alert__body"><p class="sp-alert__title">Keep the first low and let the second fall short and light.</p><button class="btn sec sp-btn sp-btn-secondary sp-btn-md" type="button">Play slowly</button></div></div><p class="ok">Saved as Again</p><div class="push"></div><a class="btn pri sp-btn sp-btn-primary sp-btn-md" href="#session-read" data-go="session-read">Continue</a></main></div></figure>
 <figure id="session-read" data-group="Session" data-tab=""><figcaption><b>session-read</b> Reading step</figcaption><div class="phone"><main><div class="row"><a class="btn sec sp-btn sp-btn-secondary sp-btn-md" href="#today-resume" data-go="today-resume">Close</a><span class="count">Step 2 of 4</span></div><progress max="4" value="2">2 of 4</progress><h1>Read</h1><p class="ok">96% words you know</p><div class="words" lang="zh-Hans"><a class="btn word" href="#session-word-ni" data-go="session-word-ni">你</a><a class="btn word" href="#session-word-xihuan" data-go="session-word-xihuan">喜欢</a><a class="btn word" href="#session-word-he" data-go="session-word-he">喝</a><a class="btn word" href="#session-word-cha" data-go="session-word-cha">茶</a><span class="tail"><a class="btn word" href="#session-word-ma" data-go="session-word-ma">吗</a><span class="q">？</span></span></div><details><summary class="btn sec sp-btn sp-btn-secondary sp-btn-md">Show meaning</summary><p>Do you like drinking tea?</p></details><div class="push"></div><div class="row"><button class="btn sec sp-btn sp-btn-secondary sp-btn-md" type="button">Play</button></div><a class="btn sec sp-btn sp-btn-secondary sp-btn-md" href="#session-write" data-go="session-write">Skip this</a><a class="btn pri sp-btn sp-btn-primary sp-btn-md" href="#session-write" data-go="session-write">I understood it</a></main></div></figure>

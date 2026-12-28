@@ -155,23 +155,22 @@ What will still differ when the epic is done, classed per
 [`docs/planning/epics-50-58.md`](../../planning/epics-50-58.md#differences-from-the-wireframe). Anything else in
 these 26 screens is in scope and must match. The miss tip is not listed: it is kept in scope (51-6) as a static string; its content source is named later (question 9).
 
-| Screen                                  | Difference                                                                                                      | Class                                                |
-| --------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| `today-everyday`                        | no "Speaking this week" minutes                                                                                 | Later epic 56                                        |
-| `today-hsk`                             | "HSK shortcuts" link to the existing pages                                                                      | Later epic 55                                        |
-| `session-new`                           | Close goes to everyday Today, not `hsk-resume`                                                                  | Later epic 55                                        |
-| `session-answer`, `session-new-answer`  | "Report" is drawn disabled (no feedback page yet)                                                               | Later epic 57                                        |
-| `session-summary`                       | "Save by creating an account" is drawn for guests only                                                          | Later epic 52                                        |
-| Menu                                    | no Feedback entry                                                                                               | Later epic 57                                        |
-| `session-read`, `session-read-rated`    | the passage is the first library passage                                                                        | Later epic 54                                        |
-| `session-read`, `session-read-rated`    | "Show meaning" shows the sentence pinyin (no translation in the data)                                           | Later epic 54                                        |
-| `session-read`, `session-read-rated`    | the shared reader's word buttons are under 44px                                                                 | Later epic 54                                        |
-| `session-write`, `session-write-result` | only the writing subset is written, so the frame's 茶 is skipped; Check waits for the stroke data               | Later epic 55                                        |
-| `/` (Today)                             | "Study setup" links stay below Today                                                                            | Later epic 52                                        |
-| `session-front`                         | Close goes to everyday Today, not `today-resume`: a run that has not moved saves nothing                        | Owner-accepted (2026-12-28); wireframe to be updated |
-| Today, run                              | the card and the run take at most 20 due words; "Start small" takes 8; a guest run takes 5                      | To confirm by the owner                              |
-| `session-summary`, `today-done`         | "moved up" counts studied words rated Good or Easy; the done line is kept on this device only                   | To confirm by the owner                              |
-| Today, a new account                    | nothing is offered until something has been studied, so it reads "Done for today" (the epic 44 rule, unchanged) | To confirm by the owner                              |
+| Screen                                  | Difference                                                                                                      | Class                   |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ----------------------- |
+| `today-everyday`                        | no "Speaking this week" minutes                                                                                 | Later epic 56           |
+| `today-hsk`                             | "HSK shortcuts" link to the existing pages                                                                      | Later epic 55           |
+| `session-new`                           | Close goes to everyday Today, not `hsk-resume`                                                                  | Later epic 55           |
+| `session-answer`, `session-new-answer`  | "Report" is drawn disabled (no feedback page yet)                                                               | Later epic 57           |
+| `session-summary`                       | "Save by creating an account" is drawn for guests only                                                          | Later epic 52           |
+| Menu                                    | no Feedback entry                                                                                               | Later epic 57           |
+| `session-read`, `session-read-rated`    | the passage is the first library passage                                                                        | Later epic 54           |
+| `session-read`, `session-read-rated`    | "Show meaning" shows the sentence pinyin (no translation in the data)                                           | Later epic 54           |
+| `session-read`, `session-read-rated`    | the shared reader's word buttons are under 44px                                                                 | Later epic 54           |
+| `session-write`, `session-write-result` | only the writing subset is written, so the frame's 茶 is skipped; Check waits for the stroke data               | Later epic 55           |
+| `/` (Today)                             | "Study setup" links stay below Today                                                                            | Later epic 52           |
+| Today, run                              | the card and the run take at most 20 due words; "Start small" takes 8; a guest run takes 5                      | To confirm by the owner |
+| `session-summary`, `today-done`         | "moved up" counts studied words rated Good or Easy; the done line is kept on this device only                   | To confirm by the owner |
+| Today, a new account                    | nothing is offered until something has been studied, so it reads "Done for today" (the epic 44 rule, unchanged) | To confirm by the owner |
 
 The per-step minutes (`review_due` 8, `new_words` 4, story 51-2) are confirmed by the owner and kept. They replace
 nothing and are not a wireframe difference, so they have no row here.
