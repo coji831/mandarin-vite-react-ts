@@ -1,0 +1,34 @@
+---
+purpose: "Story 52-9: screen check"
+status: active
+last-verified: 2026-12-28
+type: story
+---
+
+# Story 52-9: Screen check
+
+**Status:** planned
+
+## Requirement
+
+**As a** builder, **I want** the screen check to cover epic 52, **so that** a missing frame fails.
+
+### Acceptance criteria
+
+- [ ] `EPIC` is 52 and all 27 ids are listed; each compares its text.
+- [ ] Its fake data uses the shared types' field names.
+
+### Rules
+
+- Every wireframe difference in the check names an epic, a spine issue or the owner's sign-off.
+
+## Verification
+
+| Command             | Result  |
+| ------------------- | ------- |
+| `npm run test:full` | pending |
+
+## Status
+
+- Commits: —
+- Not done / limitations: —
