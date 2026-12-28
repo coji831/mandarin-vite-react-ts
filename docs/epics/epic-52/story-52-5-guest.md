@@ -1,11 +1,11 @@
 ---
-purpose: "Story 52-6: guest today and sample"
+purpose: "Story 52-5: guest today and sample"
 status: active
 last-verified: 2026-12-28
 type: story
 ---
 
-# Story 52-6: Guest Today and sample
+# Story 52-5: Guest Today and sample
 
 **Status:** planned
 

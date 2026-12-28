@@ -1,5 +1,5 @@
 ---
-purpose: "Epic 52 plan: first visit, guest sample, account, skippable goal and tone check"
+purpose: "Epic 52 plan: first visit, guest sample, account, skippable goal and listening practice"
 status: active
 last-verified: 2026-12-28
 type: epic
@@ -15,54 +15,54 @@ Give a visitor something to learn before asking for an account, and take a new l
 
 ## Scope
 
-**In:** 27 screens (the epic 52 row of the [screen map](../../planning/epics-50-58.md#screen-map)).
+**In:** 22 screens (the epic 52 row of the [screen map](../../planning/epics-50-58.md#screen-map)).
 **Out:** Progress counts -> 53; reader screens -> 54; HSK pages -> 55; Settings, Library, Profile -> 57.
 
 ## Seam contracts
 
 - `User.startSkippedAt`, `User.toneCheckSkippedAt` — nullable dates — owned by 52; read by Today.
-- `GET /v1/preferences/first-run` -> `{ startSkipped, toneCheckSkipped }`; `PUT` sets one — owned by 52.
-- Guest sample record — `localStorage`, `{ word, rating, doneAt }` — owned by 52; read by guest Today and the carry step.
+- `GET /v1/preferences/first-run` -> `{ startSkipped, toneCheckSkipped }`; `PUT` sets or clears one — owned by 52.
+- Guest sample record — `localStorage`, `{ word, rating, doneAt, userId? }` — owned by 52; read by guest Today and the carry step.
 
 ## Requirements: build, stub or blocked
 
-| Requirement                                    | Mark           | Note                                                             |
-| ---------------------------------------------- | -------------- | ---------------------------------------------------------------- |
-| Tone check with 20 pairs, scoring, guest limit | build on reuse | `features/tone-gate`, `POST /v1/tone-gate/attempts`              |
-| Listening practice                             | build          | client only; reads `GET /v1/tone-gate/drills`                    |
-| Goal choice                                    | build on reuse | `POST /v1/goal-router/decisions` and `PUT /v1/preferences/focus` |
-| Minutes a day                                  | dropped        | nothing uses it (owner, 2026-12-28)                              |
-| Guest sample                                   | build          | one fixed word and sentence, no new API                          |
-| Carry the sample rating                        | build on reuse | `POST /v1/review/result`                                         |
-| "Speaking this week", Feedback entry           | blocked        | epics 56 and 57                                                  |
+| Requirement                          | Mark           | Note                                                             |
+| ------------------------------------ | -------------- | ---------------------------------------------------------------- |
+| Spoken tone check                    | blocked        | no tone scorer is configured (Epic 31 M2)                        |
+| Listening practice, the tone step    | build          | reads `GET /v1/tone-gate/drills`; audio from text to speech      |
+| Goal choice                          | build on reuse | `POST /v1/goal-router/decisions` and `PUT /v1/preferences/focus` |
+| Minutes a day                        | dropped        | nothing uses it (owner, 2026-12-28)                              |
+| Guest sample                         | build          | one fixed word and sentence, no new API                          |
+| Carry the sample rating              | build on reuse | `POST /v1/review/result`                                         |
+| "Speaking this week", Feedback entry | blocked        | epics 56 and 57                                                  |
 
 ## Data and guards
 
-| Value          | Endpoint and fields                                                    | Storage                                      | Guard                             | Limit, expiry                        |
-| -------------- | ---------------------------------------------------------------------- | -------------------------------------------- | --------------------------------- | ------------------------------------ |
-| focus          | `PUT /v1/preferences/focus` `{ focus }`                                | `User.focusPreference`; guest `localStorage` | signed in                         | none                                 |
-| track          | `POST /v1/goal-router/decisions` `{ objective, horizon, handwriting }` | `PhaseGate`                                  | signed in, not admin              | none                                 |
-| skipped steps  | `GET`/`PUT /v1/preferences/first-run`                                  | two new `User` columns (migration)           | signed in; write refused to admin | cleared by saving a focus or passing |
-| tone result    | `GET /v1/tone-gate/status`, `POST /v1/tone-gate/attempts`              | `PhaseGate.toneGatePassed`; guest cookie     | optional sign-in, not admin       | guest daily limit, as built          |
-| sample         | none                                                                   | guest sample record                          | none                              | one per device                       |
-| carried rating | `POST /v1/review/result` `{ itemType: "word", itemId, rating }`        | `SrsCardState`                               | signed in, not admin              | sent once; record cleared on success |
+| Value          | Endpoint and fields                                                                                    | Storage                                      | Guard                             | Limit, expiry                                   |
+| -------------- | ------------------------------------------------------------------------------------------------------ | -------------------------------------------- | --------------------------------- | ----------------------------------------------- |
+| focus          | `PUT /v1/preferences/focus` `{ focus }`                                                                | `User.focusPreference`; guest `localStorage` | signed in                         | none                                            |
+| track          | `POST /v1/goal-router/decisions` `{ objective, horizon, handwriting }`                                 | `PhaseGate`                                  | signed in, not admin              | none                                            |
+| skipped steps  | `GET`/`PUT /v1/preferences/first-run`                                                                  | two new `User` columns (migration)           | signed in; write refused to admin | cleared by saving a focus or finishing practice |
+| drills         | `GET /v1/tone-gate/drills`                                                                             | `ToneGateDrill`                              | none (public)                     | 20 rows                                         |
+| drill audio    | `POST /v1/tts` per character                                                                           | cache                                        | optional sign-in                  | generated audio quota                           |
+| sample         | none                                                                                                   | guest sample record                          | none                              | one per device                                  |
+| carried rating | `POST /v1/review/result` `{ itemType: "word", itemId, rating, skillDimension: "digital_recognition" }` | `SrsCardState`                               | signed in, not admin              | sent once; record cleared on success            |
 
 ## How flows repeat
 
-- Tone check: 20 pairs one at a time; progress is kept on the device and resumes; the result comes once, after pair 20.
-- Listening practice: the same 20 pairs; each shows right or wrong before the next; nothing is saved.
+- Listening practice: 20 pairs one at a time; each shows right or wrong before the next; leaving part way starts again.
 - Guest sample: one word (card, answer, sentence), once; a finished sample opens `today-guest-done`.
 
 ## States
 
 | State            | Where                                                                                                |
 | ---------------- | ---------------------------------------------------------------------------------------------------- |
-| Guest            | `today-guest`, `today-guest-done`, the sample, tone check with a daily limit                         |
+| Guest            | `today-guest`, `today-guest-done`, the sample; no path to the listening practice                     |
 | New account      | `start`; after Skip, `today-nofocus`; after Do this later, `today-tone-reminder`                     |
 | Error            | `start-savefail`, `tone-error`, `register-error`, `login-error`, `guest-error`, `today-carry-failed` |
 | Loading          | `today-loading` for Today; buttons show their loading state on submit                                |
-| Offline          | Sign in, create account and scoring show their error state                                           |
-| Stale saved data | A tone check left part way resumes; a guest sample from an earlier day stays done                    |
+| Offline          | Sign in, create account and the practice load show their error state                                 |
+| Stale saved data | A guest sample from an earlier day stays done; a record marked for another account is ignored        |
 
 ## Impact
 
@@ -75,29 +75,29 @@ Give a visitor something to learn before asking for an account, and take a new l
 
 ## Stories
 
-| #    | Story                                                              | Status  | Commit |
-| ---- | ------------------------------------------------------------------ | ------- | ------ |
-| 52-1 | [No locks between study paths](story-52-1-no-walls.md)             | planned | —      |
-| 52-2 | [Start screen and skipped steps](story-52-2-start.md)              | planned | —      |
-| 52-3 | [Tone check screens](story-52-3-tone-check.md)                     | planned | —      |
-| 52-4 | [Listening practice without a microphone](story-52-4-listening.md) | planned | —      |
-| 52-5 | [Create account and sign in](story-52-5-account.md)                | planned | —      |
-| 52-6 | [Guest Today and sample](story-52-6-guest.md)                      | planned | —      |
-| 52-7 | [Carry the sample into the account](story-52-7-carry.md)           | planned | —      |
-| 52-8 | [Today notes for skipped steps](story-52-8-today-notes.md)         | planned | —      |
-| 52-9 | [Screen check](story-52-9-screen-check.md)                         | planned | —      |
+| #    | Story                                                      | Status  | Commit |
+| ---- | ---------------------------------------------------------- | ------- | ------ |
+| 52-1 | [No locks between study paths](story-52-1-no-walls.md)     | planned | —      |
+| 52-2 | [Start screen and skipped steps](story-52-2-start.md)      | planned | —      |
+| 52-3 | [Listening practice](story-52-3-listening.md)              | planned | —      |
+| 52-4 | [Create account and sign in](story-52-4-account.md)        | planned | —      |
+| 52-5 | [Guest Today and sample](story-52-5-guest.md)              | planned | —      |
+| 52-6 | [Carry the sample into the account](story-52-6-carry.md)   | planned | —      |
+| 52-7 | [Today notes for skipped steps](story-52-7-today-notes.md) | planned | —      |
+| 52-8 | [Screen check](story-52-8-screen-check.md)                 | planned | —      |
 
 ## Acceptance criteria
 
 - [ ] A guest finishes the sample and keeps it on the device; creating an account moves the rating over.
-- [ ] A new account can skip both steps and start a run; nothing is locked by the tone check or the chosen path.
+- [ ] A new account can skip both steps and start a run; nothing is locked by the tone step or the chosen path.
 - [ ] After either goal choice, saving a word works.
-- [ ] The 27 screens match their frames, controls, states and value sources; `screens.e2e.mjs` runs with `EPIC` = 52.
+- [ ] The 22 screens match their frames, controls, states and value sources; `screens.e2e.mjs` runs with `EPIC` = 52.
 
 ## Deferrals
 
 - Minutes a day -> no epic; returns when something sizes a run by it.
 - Feedback entry, Settings fields -> epic 57.
+- The spoken tone check -> when Epic 31 M2 configures a scorer.
 
 ## Launch preconditions
 
@@ -113,8 +113,8 @@ Give a visitor something to learn before asking for an account, and take a new l
 
 Owner, 2026-12-28:
 
-- The tone check is the built 20 pairs; it locks nothing.
-- Without a microphone: a listening practice that saves and passes nothing, so the reminder stays.
+- The tone step is the listening practice (replaces the spoken 20-pair check, which has no scorer). It locks nothing
+  and passes nothing.
 - The start screen asks the goal only.
 - The guest sample is one fixed word and sentence, and its rating moves to a new account.
 - The skipped-step notes show only after a skip.
@@ -129,6 +129,19 @@ Approved by the owner with this plan, 2026-12-28:
 - "Do this later" is recorded and shows its note the same way Skip does.
 - A rate-limited sign in or create account shows "Too many tries. Wait a minute." (no frame draws it).
 
+Changed after the independent plan audit; approved by the owner, 2026-12-28:
+
+- Finish practice opens Today and clears the reminder, which now reads "You skipped listening practice".
+- Drill audio is text to speech of each character.
+- Sign in and create account read the server's error code.
+
+## Open from the plan audit
+
+Not yet in the plan (its Should findings): saving a word after Skip; where existing accounts and guests open the goal
+choice once "Study setup" is gone; guest targets; register ignoring the return address; Today notes against the other
+Today states; guest sample gaps; the list of `/start` callers; a Skip whose save fails; the writing refusals to name in
+52-1; Close bar and password text differences.
+
 ## Differences from the wireframe
 
 | Screen     | Difference        | Class         |
@@ -137,5 +150,5 @@ Approved by the owner with this plan, 2026-12-28:
 
 ## Design note
 
-**Approved by the owner with this plan, 2026-12-28.** Components: spine `Button` (primary, secondary), `Input`, `Alert`, `Progress`, `Skeleton`;
-repo `PitchRecorderSlot`, `LoginForm`, `RegisterForm`. Each is re-checked against its spine states at build.
+**Approved by the owner with the first plan, 2026-12-28; and the listening screens 2026-12-28.** Components: spine `Button` (primary, secondary), `Input`, `Alert`, `Progress`, `Skeleton`;
+repo `LoginForm`, `RegisterForm`. Each is re-checked against its spine states at build.

@@ -1,11 +1,11 @@
 ---
-purpose: "Story 52-9: screen check"
+purpose: "Story 52-8: screen check"
 status: active
 last-verified: 2026-12-28
 type: story
 ---
 
-# Story 52-9: Screen check
+# Story 52-8: Screen check
 
 **Status:** planned
 
@@ -15,7 +15,7 @@ type: story
 
 ### Acceptance criteria
 
-- [ ] `EPIC` is 52 and all 27 ids are listed; each compares its text.
+- [ ] `EPIC` is 52 and all 22 ids are listed; each compares its text.
 - [ ] Its fake data uses the shared types' field names.
 
 ### Rules

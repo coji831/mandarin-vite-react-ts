@@ -1,11 +1,11 @@
 ---
-purpose: "Story 52-7: carry the sample into the account"
+purpose: "Story 52-6: carry the sample into the account"
 status: active
 last-verified: 2026-12-28
 type: story
 ---
 
-# Story 52-7: Carry the sample into the account
+# Story 52-6: Carry the sample into the account
 
 **Status:** planned
 
@@ -15,8 +15,9 @@ type: story
 
 ### Acceptance criteria
 
-- [ ] After sign up, the sample rating and the guest focus are saved to the account, once.
-- [ ] A failure shows `today-carry-failed`; Try again resends; the record is cleared only on success.
+- [ ] Sign up marks the sample record with the new user id and saves its rating before `/start` opens.
+- [ ] The guest focus is saved only when the guest chose one, and only at that first attempt.
+- [ ] A failure shows `today-carry-failed`; Try again resends the rating only; the record is cleared on success.
 
 ### Screens
 
@@ -27,6 +28,10 @@ type: story
 ### Rules
 
 - The word id comes from the word lookup, never a fixed id.
+- The body is `{ itemType: "word", itemId, rating, skillDimension: "digital_recognition" }`, so the run does not offer
+  茶 as new.
+- The notice and the resend happen only for the user id on the record. `readGuestFocus()` answers `everyday` when
+  nothing was stored, so the carry checks that the key exists.
 - Signing in to an existing account carries nothing.
 
 ## Verification

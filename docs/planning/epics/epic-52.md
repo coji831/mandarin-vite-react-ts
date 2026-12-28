@@ -10,10 +10,9 @@ dependencies: [50, 51]
 # Epic 52 — First visit
 
 **Goal:** a visitor learns one word before signing up, and a new learner reaches Today through a goal choice and a
-tone check they can both skip.
+tone step they can both skip.
 
-**Boundary — IN:** guest Today and the guest sample; create account and sign in; `/start`; the tone check and a
-listening practice without a microphone; the Today notes for a skipped step; removing the locks between study paths.
+**Boundary — IN:** guest Today and the guest sample; create account and sign in; `/start`; a listening practice for tones; the Today notes for a skipped step; removing the locks between study paths.
 
 **Boundary — NON-GOALS (OUT):** Progress counts (epic 53); reader screens (54); HSK pages (55); settings, library and
 the rest of the account screens (57).

@@ -1,11 +1,11 @@
 ---
-purpose: "Story 52-5: create account and sign in"
+purpose: "Story 52-4: create account and sign in"
 status: active
 last-verified: 2026-12-28
 type: story
 ---
 
-# Story 52-5: Create account and sign in
+# Story 52-4: Create account and sign in
 
 **Status:** planned
 
@@ -28,7 +28,8 @@ type: story
 
 ### Rules
 
-- The existing auth service and its rate limit are unchanged.
+- The notice comes from the server's `code` (`USER_EXISTS`, `INVALID_CREDENTIALS`) or status 429. `AuthContext` reads
+  `error.error` today, which the server never sends, so it changes; the server and its rate limit do not.
 
 ## Verification
 
