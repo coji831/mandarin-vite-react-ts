@@ -39,7 +39,7 @@ const VIEWPORTS = [
 const OVERLAY = VIEWPORTS.find((v) => v.name === "360");
 const TARGET_MIN = 44;
 /** The epic being built. Raise it with each epic: entries waiting for it then fail until they are built. */
-const EPIC = 51;
+const EPIC = 52;
 const SPINE_ISSUE = /^https:\/\/github\.com\/coji831\/spine\/issues\/\d+$/;
 /** A guest page taller than a phone screen, ending in a focusable control. */
 const LONG_PAGE = "/settings";
@@ -69,7 +69,7 @@ const SCREENS = [
     id: "menu",
     address: "/",
     state: { auth: "user", menu: true },
-    deferred: { Feedback: 57, "Learning goal": 52, "Listening practice": 52 },
+    deferred: { Feedback: 57 },
   },
   {
     id: "menu-guest",
@@ -84,8 +84,33 @@ const SCREENS = [
     state: { auth: "user" },
     textDiffers: [{ text: "Speaking this week", epic: 56 }],
   },
-  // The guest `/` (the dashboard) keeps its place until epic 52 builds guest Today.
-  { id: "today-guest", address: "/", state: { auth: "guest" }, rebuiltIn: 52 },
+  // Guest Today (epic 52 / story 52-5) is built: the guest `/` is compared with its frame.
+  { id: "today-guest", address: "/", state: { auth: "guest" } },
+  // Epic 52: the start screen, listening practice error state, guest sample and the account screens.
+  { id: "start", address: "/start", state: { auth: "user" } },
+  { id: "tone-error", address: "/start/tone", state: { auth: "user" } },
+  { id: "guest-front", address: "/session", state: { auth: "guest" } },
+  {
+    id: "guest-answer",
+    address: "/session",
+    state: { auth: "guest", press: ["Show answer"] },
+  },
+  {
+    id: "guest-read",
+    address: "/session",
+    state: { auth: "guest", press: ["Show answer", "Good"], waitForButton: "Show meaning" },
+  },
+  {
+    id: "guest-summary",
+    address: "/session",
+    state: {
+      auth: "guest",
+      press: ["Show answer", "Good", "Finish"],
+      waitForButton: "Keep these: create account",
+    },
+  },
+  { id: "register", address: "/auth/register", state: { auth: "guest" } },
+  { id: "login", address: "/auth/login", state: { auth: "guest" } },
   { id: "today-hsk", address: "/", state: { auth: "user", focus: "hsk", hskWords: true } },
   { id: "today-back", address: "/", state: { auth: "user", away: 3 } },
   {
@@ -152,8 +177,9 @@ const SCREENS = [
       press: ["Finish"],
       waitForText: "about 10 words",
     },
-    // The account button belongs to the guest summary.
-    textDiffers: [{ text: "Save by creating an account", epic: 52 }],
+    // The account button belongs to the guest summary (guest-summary). The signed-in summary does not show
+    // it in epic 52, and the plan does not change that: owner decision, 2026-12-28.
+    textDiffers: [{ text: "Save by creating an account", signedOff: "2026-12-28" }],
   },
   // Both reach their screen by a rating: the rating cannot be sent, so it is kept (save failure) or held (expired).
   {
