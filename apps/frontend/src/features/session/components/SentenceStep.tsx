@@ -15,7 +15,7 @@ export function SentenceStep({ word }: { word: string }) {
   const capture = usePitchCapture({ onTake: setTake });
 
   return (
-    <section className="flex-col gap-sm">
+    <>
       {word ? <p className="font-md text-primary m-0">{RUN_COPY.sayWith(word)}</p> : null}
       <label htmlFor="run-sentence" className="font-sm text-secondary">
         {RUN_COPY.yourSentence}
@@ -26,6 +26,7 @@ export function SentenceStep({ word }: { word: string }) {
         value={sentence}
         onChange={(event) => setSentence(event.target.value)}
       />
+      <div className="run-frame__push" />
       <div className="run-row">
         <Button
           variant="secondary"
@@ -42,6 +43,6 @@ export function SentenceStep({ word }: { word: string }) {
         </Button>
       </div>
       {capture.error ? <p className="font-sm text-secondary m-0">{capture.error.message}</p> : null}
-    </section>
+    </>
   );
 }

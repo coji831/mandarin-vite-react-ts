@@ -82,7 +82,7 @@ describe("run order", () => {
     expect(run.current.item).toEqual(written);
     act(() => run.current.nextWrite());
     expect(run.current.step).toBe("sentence");
-    expect(run.current.item).toEqual(fresh);
+    expect(run.current.item).toEqual(first);
 
     act(() => run.current.finish());
     expect(run.current.step).toBe("summary");

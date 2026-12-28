@@ -113,7 +113,7 @@ function frameFor(run: Run): {
     case "miss":
       return {
         props: { step, main: { label: RUN_COPY.continue, onClick: run.continueFromMiss } },
-        body: item ? <MissBody item={item} saved={run.ratingStatus !== "idle"} /> : null,
+        body: item ? <MissBody item={item} saved={run.ratingStatus !== "sending"} /> : null,
       };
     case "read":
     case "readRated":
@@ -132,6 +132,7 @@ function frameFor(run: Run): {
       return {
         props: {
           step,
+          bodyPushes: true,
           onSkip: run.nextWrite,
           main: {
             label: RUN_COPY.check,
@@ -143,7 +144,11 @@ function frameFor(run: Run): {
       };
     case "writeResult":
       return {
-        props: { step, main: { label: RUN_COPY.continue, onClick: run.nextWrite } },
+        props: {
+          step,
+          bodyPushes: true,
+          main: { label: RUN_COPY.continue, onClick: run.nextWrite },
+        },
         body: (
           <WriteResultBody
             character={item?.character ?? ""}
@@ -156,7 +161,12 @@ function frameFor(run: Run): {
       };
     case "sentence":
       return {
-        props: { step, onSkip: run.finish, main: { label: RUN_COPY.finish, onClick: run.finish } },
+        props: {
+          step,
+          bodyPushes: true,
+          onSkip: run.finish,
+          main: { label: RUN_COPY.finish, onClick: run.finish },
+        },
         body: <SentenceStep word={item?.character ?? ""} />,
       };
     case "summary":

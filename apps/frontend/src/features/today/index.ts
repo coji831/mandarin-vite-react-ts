@@ -8,6 +8,6 @@ export type { TodayBackViewProps } from "./components/TodayBackView";
 export { useTodayView } from "./hooks/useTodayView";
 export type { TodayStepListStatus, UseTodayViewResult } from "./hooks/useTodayView";
 export { fetchDailyStepList } from "./services/dailyStepListService";
-export { stepLine } from "./utils/stepLine";
+export { planLine } from "./utils/stepLine";
 export { resolveTodayScreen } from "./utils/todayScreen";
 export type { TodayScreen, ResolveTodayScreenInput } from "./utils/todayScreen";

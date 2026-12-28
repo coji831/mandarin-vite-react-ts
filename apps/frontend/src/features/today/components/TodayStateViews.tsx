@@ -33,7 +33,12 @@ export function TodayErrorView({ onRetry }: TodayErrorViewProps) {
   return (
     <PageStack size="default">
       <PageHeader title="Today" />
-      <Alert tone="neutral" title={ERROR_TITLE} action={{ label: "Try again", onClick: onRetry }} />
+      {/* Spine's Alert action is 24px tall (coji831/spine#16); a full-size button sits in the notice. */}
+      <Alert tone="neutral" title={ERROR_TITLE}>
+        <Button variant="primary" size="lg" className="w-full" onClick={onRetry}>
+          Try again
+        </Button>
+      </Alert>
       <Button variant="secondary" onClick={() => navigate(read_page)}>
         Read something
       </Button>

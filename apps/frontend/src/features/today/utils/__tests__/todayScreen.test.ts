@@ -9,8 +9,17 @@ import { resolveTodayScreen } from "../todayScreen";
 const DUE: DailyStepList = {
   steps: [{ kind: "review_due", count: 3, estimateMinutes: 8 }],
   totalEstimateMinutes: 8,
+  newWordsLeft: 0,
+  dueTomorrow: 0,
+  daysSinceLastReview: null,
 };
-const NOTHING_DUE: DailyStepList = { steps: [], totalEstimateMinutes: 0 };
+const NOTHING_DUE: DailyStepList = {
+  steps: [],
+  totalEstimateMinutes: 0,
+  newWordsLeft: 0,
+  dueTomorrow: 0,
+  daysSinceLastReview: null,
+};
 
 describe("resolveTodayScreen", () => {
   it("shows loading while online and the list is in flight", () => {
@@ -57,6 +66,7 @@ describe("resolveTodayScreen", () => {
 const SAVED: SessionRunSnapshot = {
   itemIndex: 1,
   step: "read",
+  state: null,
   updatedAt: "2026-12-27T10:00:00.000Z",
 };
 

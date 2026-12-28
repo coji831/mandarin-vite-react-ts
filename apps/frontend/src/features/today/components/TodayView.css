@@ -9,4 +9,6 @@
 
 .today-row > * {
   flex: 1;
+  min-width: 0;
+  white-space: normal;
 }

@@ -27,6 +27,8 @@ export type RunFrameProps = {
   main?: RunMainAction;
   /** Controls that sit at the bottom, above "Skip this" (the rating row, the record row). */
   actions?: ReactNode;
+  /** True when the body places its own bottom row after a `run-frame__push`. */
+  bodyPushes?: boolean;
   children: ReactNode;
 };
 
@@ -38,7 +40,7 @@ const HEADING_BY_STEP: Partial<Record<RunStep, string>> = {
   sentence: RUN_COPY.useIt,
 };
 
-export function RunFrame({ step, onSkip, main, actions, children }: RunFrameProps) {
+export function RunFrame({ step, onSkip, main, actions, bodyPushes, children }: RunFrameProps) {
   const navigate = useNavigate();
   return (
     <PageShell archetype="detail" className="run-frame">
@@ -64,7 +66,7 @@ export function RunFrame({ step, onSkip, main, actions, children }: RunFrameProp
 
         {children}
 
-        <div className="run-frame__push" />
+        {bodyPushes ? null : <div className="run-frame__push" />}
         {actions}
 
         {onSkip ? (

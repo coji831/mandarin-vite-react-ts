@@ -5,7 +5,7 @@
  *   and `useAudioItemPlayback`; a tapped word opens the session word sheet (51-3).
  */
 import { useState, type ReactNode } from "react";
-import { Box } from "@coji831/spine-react";
+import { Alert } from "@coji831/spine-react";
 import type { SessionRunItem } from "@mandarin/shared-types";
 import { Button } from "shared/components";
 import { useAudioItemPlayback } from "shared/hooks";
@@ -96,12 +96,11 @@ export function MissBody({ item, saved }: { item: SessionRunItem; saved: boolean
     <section className="flex-col gap-sm">
       <RunWord item={item} />
       <p className="font-lg fw-600 text-primary m-0">{`${marked}: ${toneNames(tones)}`}</p>
-      <Box as="section" variant="card" padding="lg">
-        <p className="font-sm text-secondary m-0">{RUN_COPY.missTip}</p>
-      </Box>
-      <Button variant="secondary" disabled={isLoading} onClick={playSlowly}>
-        {RUN_COPY.playSlowly}
-      </Button>
+      <Alert tone="neutral" title={RUN_COPY.missTip}>
+        <Button variant="secondary" className="w-full" disabled={isLoading} onClick={playSlowly}>
+          {RUN_COPY.playSlowly}
+        </Button>
+      </Alert>
       {saved ? <p className="font-sm text-secondary m-0">{RUN_COPY.savedAsAgain}</p> : null}
     </section>
   );
@@ -143,7 +142,7 @@ export function ReadBody({
         {RUN_COPY.showMeaning}
       </Button>
       {showMeaning ? <p className="font-sm text-secondary m-0">{sentence.pinyin ?? ""}</p> : null}
-      {rated === "saved" ? (
+      {rated !== null && rated !== "sending" ? (
         <p className="font-sm text-secondary m-0">{RUN_COPY.answerSaved}</p>
       ) : null}
       {openGlyph !== null ? (

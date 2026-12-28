@@ -28,7 +28,9 @@ export function countWriteWords(items: SessionRunState["items"]): number {
 export function restorePosition(saved: SessionRunSnapshot): RunPosition | null {
   const { state, itemIndex } = saved;
   if (!state || state.items.length === 0 || itemIndex >= state.items.length) return null;
-  const step = saved.step === "writeResult" ? "write" : saved.step;
+  let step = saved.step === "writeResult" ? "write" : saved.step;
+  // A write step with no character left to write has nothing to show.
+  if (step === "write" && state.writeIndex >= writeItems(state).length) step = "sentence";
   const isNew = state.items[itemIndex].isNew;
   if (LATER_STEPS.includes(step)) return { state, index: itemIndex, step: step as RunStep };
   const fits =

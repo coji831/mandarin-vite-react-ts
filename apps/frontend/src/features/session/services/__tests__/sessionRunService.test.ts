@@ -31,8 +31,14 @@ describe("sessionRunService", () => {
 
   it("saveRunPosition sends the position to PUT /v1/session/run", async () => {
     client.put.mockResolvedValue({ data: { success: true, data: { run: RUN } } });
-    expect(await saveRunPosition({ itemIndex: 2, step: "read" })).toEqual(RUN);
-    expect(client.put).toHaveBeenCalledWith("/v1/session/run", { itemIndex: 2, step: "read" });
+    expect(await saveRunPosition({ itemIndex: 2, step: "read", state: null as never })).toEqual(
+      RUN,
+    );
+    expect(client.put).toHaveBeenCalledWith("/v1/session/run", {
+      itemIndex: 2,
+      step: "read",
+      state: null,
+    });
   });
 
   it("clearSavedRun deletes the row at DELETE /v1/session/run", async () => {

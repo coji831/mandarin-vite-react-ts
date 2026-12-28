@@ -5,7 +5,7 @@
  *   run of a few due words) and the secondary "See everything waiting" (to `progress_page`).
  */
 import { useNavigate } from "react-router-dom";
-import { Box } from "@coji831/spine-react";
+import { Alert, Box } from "@coji831/spine-react";
 import type { DailyStepList } from "@mandarin/shared-types";
 import { Button, PageHeader, PageStack } from "shared/components";
 import { progress_page, session_page } from "shared/constants";
@@ -26,11 +26,7 @@ export function TodayBackView({ stepList }: TodayBackViewProps) {
     <PageStack size="default">
       <PageHeader title="Today" />
 
-      <Box as="section" variant="surface" padding="md" role="status">
-        <p className="font-sm text-secondary m-0">
-          Welcome back. Here is a small session; the rest can wait.
-        </p>
-      </Box>
+      <Alert tone="neutral" title="Welcome back. Here is a small session; the rest can wait." />
 
       <Box as="section" variant="card" padding="lg" aria-labelledby="today-back-plan-title">
         <h2 id="today-back-plan-title" className="font-lg fw-600 text-primary m-0">

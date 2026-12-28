@@ -43,6 +43,11 @@ describe("restorePosition", () => {
     expect(restorePosition(saved("bogus"))?.step).toBe("front");
   });
 
+  it("skips a write step that has nothing to write", () => {
+    expect(restorePosition(saved("write"))?.step).toBe("sentence");
+    expect(restorePosition(saved("writeResult", 0, ["大"]))?.step).toBe("write");
+  });
+
   it("resumes nothing without words or past their end", () => {
     expect(restorePosition({ ...saved("front"), state: null })).toBeNull();
     expect(restorePosition(saved("front", 9))).toBeNull();

@@ -79,6 +79,14 @@ export async function fetchDueTomorrow(): Promise<number> {
   }
 }
 
+export type RunPassage = {
+  title: string;
+  /** The stored 0 to 1 ratio, or null when the library entry has none. */
+  knownWordRatio: number | null;
+  /** The first sentence, which is the one the read step shows. Null when the passage has no sentence. */
+  sentence: SentenceData | null;
+};
+
 /**
  * The first passage of the library, with its first sentence. Null when the library is empty.
  * stub: replaced by epic 54. The reader owns the passage source; until then the run reads the first library passage.
@@ -137,7 +145,7 @@ export async function recordRunRating(
     itemType: RUN_ITEM_TYPE,
     itemId: item.itemId,
     rating,
-    skillDimension: item.skillDimension as PendingRating["skillDimension"],
+    skillDimension: item.skillDimension as ReviewItem["skillDimension"],
   };
   if (!addPendingRating(userId, entry)) return "kept";
   return settleOutbox(userId);

@@ -73,24 +73,21 @@ const SCREENS = [
     deferred: { Feedback: 57 },
   },
   { id: "notfound", address: "/no-such-page", state: { auth: "guest" } },
-  { id: "today-everyday", address: "/", state: { auth: "user" } },
+  {
+    id: "today-everyday",
+    address: "/",
+    state: { auth: "user" },
+    textDiffers: [{ text: "Speaking this week", epic: 56 }],
+  },
   // The guest `/` (the dashboard) keeps its place until epic 52 builds guest Today.
   { id: "today-guest", address: "/", state: { auth: "guest" }, rebuiltIn: 52 },
   { id: "today-hsk", address: "/", state: { auth: "user", focus: "hsk" } },
+  { id: "today-back", address: "/", state: { auth: "user", away: 3 } },
   {
-    id: "today-back",
+    id: "today-done",
     address: "/",
-    state: { auth: "user" },
-    // The back screen is not reached from `/`: there is no last-activity source yet (question 5).
-    differs: {
-      "main button": {
-        built: ["Start"],
-        epic: 53,
-        why: "no last-activity source; `/` never shows today-back",
-      },
-    },
+    state: { auth: "user", steps: "empty", finishedToday: true },
   },
-  { id: "today-done", address: "/", state: { auth: "user", steps: "empty" } },
   { id: "today-loading", address: "/", state: { auth: "user", steps: "loading" } },
   { id: "today-error", address: "/", state: { auth: "user", steps: "error" } },
   { id: "today-offline", address: "/", state: { auth: "user", offline: true } },
@@ -110,25 +107,46 @@ const SCREENS = [
     state: { auth: "user", savedRun: "readRated" },
     smallTargetsLater: [READER_TARGETS],
   },
-  { id: "session-write", address: "/session", state: { auth: "user", savedRun: "write" } },
+  {
+    id: "session-write",
+    address: "/session",
+    state: { auth: "user", savedRun: "write" },
+    textDiffers: [{ text: "chá · tea", epic: 55 }],
+  },
+  // A write result is not saved, so it is reached by drawing a stroke and checking it.
   {
     id: "session-write-result",
     address: "/session",
-    state: { auth: "user", savedRun: "writeResult" },
+    state: { auth: "user", savedRun: "write", draw: true },
+    textDiffers: [
+      { text: "chá · tea", epic: 55 },
+      { text: "8 strokes written", epic: 55 },
+      { text: "茶", epic: 55 },
+    ],
   },
   { id: "session-sentence", address: "/session", state: { auth: "user", savedRun: "sentence" } },
-  // The summary is reached by finishing the last item: the sentence step of the new word (index 2, after the two due
-  // items), then "Finish".
   {
     id: "session-summary",
     address: "/session",
-    state: { auth: "user", savedRun: "sentence", atIndex: 2, press: ["Finish"] },
+    state: {
+      auth: "user",
+      savedRun: "sentence",
+      press: ["Finish"],
+      waitForText: "about 10 words",
+    },
+    // The account button belongs to the guest summary.
+    textDiffers: [{ text: "Save by creating an account", epic: 52 }],
   },
   // Both reach their screen by a rating: the rating cannot be sent, so it is kept (save failure) or held (expired).
   {
     id: "session-savefail",
     address: "/session",
-    state: { auth: "user", savefail: true, press: ["Show answer", "Good"] },
+    state: {
+      auth: "user",
+      savefail: true,
+      press: ["Show answer", "Good"],
+      waitForButton: "Try again",
+    },
   },
   {
     id: "session-expired",
@@ -198,6 +216,10 @@ function checkReasons() {
       if (!later(epic))
         bad.push(`${screen.id}: "${label}" is deferred to ${epic}, not after ${EPIC}`);
     }
+    for (const entry of screen.textDiffers ?? []) {
+      if (!later(entry.epic) && !/\d{4}-\d{2}-\d{2}/.test(entry.signedOff ?? ""))
+        bad.push(`${screen.id}: "${entry.text}" needs a later epic or signedOff`);
+    }
     for (const [check, entry] of Object.entries(screen.differs ?? {})) {
       const reasons = [
         later(entry.epic),
@@ -241,6 +263,12 @@ async function readWireframes(browser) {
           notes: all(sheet, "p").map(text),
         },
         primary: all(root, ".sp-btn-primary").map(text),
+        // Every line of the frame a learner reads; content behind a closed `details` is not on screen.
+        texts: all(root, "h1:not(.sp-sr-only), p, label, .count")
+          .filter((el) => !el.closest("details, nav"))
+          .map(text)
+          .filter(Boolean),
+        buttons: all(root, "a.btn, button.btn").map(text),
       };
     });
     // Sized like the 360 px build, so the two line up when laid over each other.
@@ -266,49 +294,53 @@ async function readWireframes(browser) {
 /** The daily step list a signed-in learner gets; `state.steps` picks the empty, loading or error variant. */
 const DAILY_STEPS = {
   steps: [
-    { kind: "review_due", count: 8, estimateMinutes: 8 },
+    { kind: "review_due", count: 10, estimateMinutes: 8 },
     { kind: "new_words", count: 4, estimateMinutes: 4 },
   ],
   totalEstimateMinutes: 12,
+  newWordsLeft: 120,
+  dueTomorrow: 10,
+  daysSinceLastReview: 0,
 };
 
-/** The due review items the run takes; the learner has studied each before (studyCount above 0). */
-const DUE_ITEMS = [
-  {
-    id: "r1",
-    itemType: "word",
-    itemId: "w_xihuan",
-    front: "喜欢",
-    back: "to like",
-    character: "喜欢",
-    plainPinyin: "xihuan",
-    studyCount: 3,
-    skillDimension: "digital_recognition",
-  },
-  {
-    id: "r2",
-    itemType: "word",
-    itemId: "w_he",
-    front: "喝",
-    back: "to drink",
-    character: "喝",
-    plainPinyin: "he",
-    studyCount: 2,
-    skillDimension: "digital_recognition",
-  },
-];
-/** The unstudied word the run's new-word step shows (studyCount 0). */
-const NEW_WORD = {
-  id: "r3",
+/** A review item as the server sends it: numbered `pinyin`, plain `pinyinPlain`, no tone number. */
+const reviewItem = (id, character, pinyin, meaning) => ({
+  id,
   itemType: "word",
-  itemId: "w_pengyou",
-  front: "朋友",
-  back: "friend",
-  character: "朋友",
-  plainPinyin: "pengyou",
-  studyCount: 0,
+  itemId: id,
+  front: character,
+  back: `${pinyin} — ${meaning}`,
+  character,
+  pinyin,
+  pinyinPlain: pinyin.replace(/[0-9]/g, ""),
+  correctTone: null,
+  meaning,
+  studyCount: 3,
   skillDimension: "digital_recognition",
-};
+});
+const DUE_ITEMS = [
+  reviewItem("w_xihuan", "喜欢", "xi3 huan5", "to like"),
+  reviewItem("w_he", "喝", "he1", "to drink"),
+];
+const NEW_WORD = { ...reviewItem("w_pengyou", "朋友", "peng2 you5", "friend"), studyCount: 0 };
+
+/** One word of a saved run. */
+const runItem = (item, isNew = false) => ({
+  id: item.id,
+  itemId: item.itemId,
+  character: item.character,
+  pinyin: item.pinyin,
+  meaning: item.meaning,
+  isNew,
+  skillDimension: item.skillDimension,
+});
+const RUN_WORDS = [...DUE_ITEMS.map((item) => runItem(item)), runItem(NEW_WORD, true)];
+/** The write frames show 茶, which the writing subset lacks (epic 55), so a saved write step holds 大. */
+const WRITTEN = runItem(reviewItem("w_da", "大", "da4", "big"));
+/** Five subset words: the HSK card's "Write 5 characters". */
+const HSK_ITEMS = ["大", "人", "一", "中", "上"].map((c, i) =>
+  reviewItem(`w_hsk${i}`, c, "da4", "big"),
+);
 /** The first library passage: the read step shows its first sentence, "你喜欢喝茶吗？". Every word is unknown, so each can be tapped. */
 const PASSAGE = { id: "p1", title: "Tea time", hskLevel: 1, knownWordRatio: 0.96 };
 const PASSAGE_DETAIL = {
@@ -339,9 +371,25 @@ const WORD_LOOKUP = {
   茶: { pinyin: "chá", toneNumbers: [2], gloss: "tea" },
   吗: { pinyin: "ma", toneNumbers: [0], gloss: "makes it a question" },
 };
-/** The item index a saved run points at: the new word follows the due items. */
-function savedRunIndex(step) {
-  return step === "newWord" || step === "newAnswer" ? DUE_ITEMS.length : 0;
+/** The saved run `state.savedRun` names: the step, its word and the counts so far. */
+function savedRun(state) {
+  if (!state.savedRun) return null;
+  const step = state.savedRun;
+  const isNew = step === "newWord" || step === "newAnswer";
+  const items = step.startsWith("write") ? [WRITTEN] : RUN_WORDS;
+  return {
+    itemIndex: state.atIndex ?? (isNew ? DUE_ITEMS.length : 0),
+    step,
+    state: {
+      items,
+      reviewed: 14,
+      movedUp: 3,
+      storiesRead: 1,
+      writeIndex: 0,
+      newWordsLeft: 120,
+    },
+    updatedAt: "2026-12-27T09:00:00.000Z",
+  };
 }
 
 /**
@@ -387,25 +435,26 @@ async function stubApi(page, state) {
           return json(503, { code: "UNAVAILABLE", message: "not stubbed" });
         // Left pending on purpose: the loading state is what the screen shows.
         if (state.steps === "loading") return;
-        const list = state.steps === "empty" ? { steps: [], totalEstimateMinutes: 0 } : DAILY_STEPS;
+        const list =
+          state.steps === "empty"
+            ? { ...DAILY_STEPS, steps: [], totalEstimateMinutes: 0 }
+            : {
+                ...DAILY_STEPS,
+                totalEstimateMinutes: state.focus === "hsk" ? 15 : 12,
+                daysSinceLastReview: state.away ?? 0,
+              };
         return json(200, { success: true, data: list });
       }
       if (path.endsWith("/v1/session/run")) {
         if (state.savefail && req.method() === "PUT")
           return json(503, { code: "UNAVAILABLE", message: "not stubbed" });
-        const run = state.savedRun
-          ? {
-              itemIndex: state.atIndex ?? savedRunIndex(state.savedRun),
-              step: state.savedRun,
-              updatedAt: "2026-12-27T09:00:00.000Z",
-            }
-          : null;
+        const run = savedRun(state);
         return json(200, { success: true, data: { run } });
       }
       if (path.endsWith("/v1/review/items")) {
-        // The "all" source adds the unstudied word the new-word step draws from.
-        const all = new URL(req.url()).searchParams.get("source") === "all";
-        return json(200, all ? [...DUE_ITEMS, NEW_WORD] : DUE_ITEMS);
+        const source = new URL(req.url()).searchParams.get("source");
+        const due = state.focus === "hsk" ? HSK_ITEMS : DUE_ITEMS;
+        return json(200, source === "new" ? [NEW_WORD] : due);
       }
       if (path.endsWith("/v1/readers/passages")) {
         return json(200, { success: true, data: [PASSAGE] });
@@ -447,6 +496,14 @@ async function openScreen(browser, viewport, address, state) {
     const payload = btoa(JSON.stringify({ exp: 4102444800 }));
     if (signedIn) localStorage.setItem("accessToken", `e2e.${payload}.e2e`);
   }, state.auth === "user");
+  if (state.finishedToday) {
+    await context.addInitScript(() => {
+      localStorage.setItem(
+        "mandarin:run-summary:v1:u-e2e",
+        JSON.stringify({ reviewed: 14, movedUp: 3, date: new Date().toDateString() }),
+      );
+    });
+  }
   const page = await context.newPage();
   await stubApi(page, state);
   await page.goto(`${BASE_URL}${address}`);
@@ -466,6 +523,18 @@ async function openScreen(browser, viewport, address, state) {
   if (state.waitForButton) {
     await page.getByRole("button", { name: state.waitForButton, exact: true }).waitFor();
   }
+  if (state.draw) {
+    const area = page.getByRole("group", { name: "writing area" });
+    await area.waitFor();
+    const box = await area.boundingBox();
+    await page.mouse.move(box.x + 30, box.y + 80);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 130, box.y + 80, { steps: 8 });
+    await page.mouse.up();
+    // Check enables once the character's stroke data has loaded.
+    await page.getByRole("button", { name: "Check", exact: true }).click();
+  }
+  if (state.waitForText) await page.getByText(state.waitForText).waitFor();
   if (state.openWord) {
     // The read step's tappable word opens the word sheet; the sheet is checked once its lookup has loaded.
     await page.getByRole("button", { name: `${state.openWord} — tap for word details` }).click();
@@ -503,6 +572,10 @@ function readApp(page) {
         notes: all(dialog, "p").map(text).filter(Boolean),
       },
       primary: all(dialog ?? document.querySelector("main"), ".sp-btn-primary").map(text),
+      text: (dialog ?? document.querySelector("main")).innerText,
+      buttons: all(dialog ?? document.body, "button, a[href]").map(
+        (el) => el.getAttribute("aria-label") ?? text(el),
+      ),
     };
   });
 }
@@ -518,7 +591,8 @@ async function checkFrame(page, screen, wanted) {
     const title = box(document.querySelector("main h1"));
     const close = document.querySelector('[role="dialog"] button[aria-label="Close"]');
     const primary = document.querySelector("main .sp-btn-primary");
-    const column = primary?.closest(".page-stack");
+    // A button inside a notice fills the notice, not the page column.
+    const column = primary?.closest(".sp-alert__body") ?? primary?.closest(".page-stack");
     return {
       menuOnTitleRow: Boolean(menu && title && title.top < menu.bottom && title.bottom > menu.top),
       tabIcons: document.querySelectorAll(".bottom-nav svg").length,
@@ -535,6 +609,32 @@ async function checkFrame(page, screen, wanted) {
   if (!screen.rebuiltIn && !wanted.menu && wanted.primary.length > 0) {
     compare(failures, "main button is full width", frame.fullWidth, true);
   }
+  return failures;
+}
+
+/**
+ * Every line and button of the frame is on the built screen, unless `screen.textDiffers` records it with a later epic
+ * or the owner's sign-off. Spaces are ignored: the build splits some lines into elements. "Close" appears once.
+ */
+function checkText(screen, wanted, built) {
+  const flat = (value) => value.replace(/\s+/g, "");
+  const failures = [];
+  const recorded = screen.textDiffers ?? [];
+  const excused = (line) => recorded.some((entry) => line.includes(entry.text));
+  const shown = flat(built.text);
+  for (const line of wanted.texts) {
+    if (!excused(line) && !shown.includes(flat(line))) failures.push(`text missing: "${line}"`);
+  }
+  const labels = built.buttons.map(flat);
+  for (const label of wanted.buttons) {
+    if (!excused(label) && !labels.some((built) => built.includes(flat(label))))
+      failures.push(`button missing: "${label}"`);
+  }
+  const closes = (list) => list.filter((label) => label === "Close").length;
+  if (closes(built.buttons) !== closes(wanted.buttons))
+    failures.push(
+      `Close controls: built ${closes(built.buttons)}, wireframe ${closes(wanted.buttons)}`,
+    );
   return failures;
 }
 
@@ -625,6 +725,9 @@ async function checkScreen(page, screen, wanted, viewport) {
   }
   if (!screen.rebuiltIn) {
     compareUnlessRecorded(failures, screen, "main button", built.primary, wanted.primary);
+  }
+  if (!screen.rebuiltIn && !wanted.menu) {
+    failures.push(...checkText(screen, wanted, built));
   }
   if (viewport.phone) {
     failures.push(...(await checkFrame(page, screen, wanted)));

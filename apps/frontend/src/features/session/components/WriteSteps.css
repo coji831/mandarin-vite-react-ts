@@ -9,5 +9,5 @@
   width: var(--canvas-size);
   min-height: var(--canvas-size);
   margin-inline: auto;
-  border: 1px dashed var(--text-secondary);
+  border: 1px dashed var(--ink-2);
 }

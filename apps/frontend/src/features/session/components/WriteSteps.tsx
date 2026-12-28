@@ -19,7 +19,7 @@ import "./WriteSteps.css";
 export function WriteBody({ item, write }: { item: SessionRunItem; write: UseWriteStepResult }) {
   const [showStrokes, setShowStrokes] = useState(false);
   return (
-    <section className="flex-col gap-sm">
+    <>
       <p className="font-sm text-secondary m-0">{pinyinLine(item)}</p>
       <div className="write-step__frame relative" role="group" aria-label="writing area">
         {/* The guide stays mounted (its stroke total is needed for Check) and is only hidden until "Show strokes". */}
@@ -40,6 +40,7 @@ export function WriteBody({ item, write }: { item: SessionRunItem; write: UseWri
         />
       </div>
       {showStrokes ? <p className="font-sm text-secondary m-0">{RUN_COPY.strokesHint}</p> : null}
+      <div className="run-frame__push" />
       <div className="run-row">
         <Button
           variant="secondary"
@@ -56,7 +57,7 @@ export function WriteBody({ item, write }: { item: SessionRunItem; write: UseWri
           {RUN_COPY.clear}
         </Button>
       </div>
-    </section>
+    </>
   );
 }
 
@@ -84,7 +85,7 @@ export function WriteResultBody({
   if (!result) return null;
   const matched = result.selfGrade === "got_it";
   return (
-    <section className="flex-col gap-sm">
+    <>
       <p className="font-lg fw-600 text-primary m-0">
         {matched ? RUN_COPY.gotIt : RUN_COPY.notQuite}
       </p>
@@ -93,9 +94,10 @@ export function WriteResultBody({
       </p>
       <p className="font-sm text-secondary m-0">{line}</p>
       <Alert tone="neutral" title={resultTitle(result, status)} />
+      <div className="run-frame__push" />
       <Button variant="secondary" onClick={onTryAgain}>
         {RUN_COPY.tryAgain}
       </Button>
-    </section>
+    </>
   );
 }

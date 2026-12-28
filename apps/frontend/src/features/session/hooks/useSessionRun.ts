@@ -173,7 +173,7 @@ export function useSessionRun(small = false): UseSessionRunResult {
 
   const toWrite = state.items.length > 0 && isAuthenticated ? writeItems(state) : [];
   const writing = step === "write" || step === "writeResult";
-  const sentenceWord = state.items.find((word) => word.isNew) ?? state.items[0];
+  const sentenceWord = state.items[0];
   const item =
     (writing
       ? toWrite[state.writeIndex]

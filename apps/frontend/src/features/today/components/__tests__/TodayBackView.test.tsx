@@ -12,6 +12,9 @@ import { TodayBackView } from "../TodayBackView";
 const STEP_LIST = {
   steps: [{ kind: "review_due" as const, count: 8, estimateMinutes: 8 }],
   totalEstimateMinutes: 8,
+  newWordsLeft: 0,
+  dueTomorrow: 0,
+  daysSinceLastReview: null,
 };
 
 function renderBack() {
