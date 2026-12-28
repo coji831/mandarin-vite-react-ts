@@ -69,6 +69,12 @@ describe("run step bodies", () => {
     expect(screen.getByText("Audio is unavailable right now.").getAttribute("role")).toBe("status");
   });
 
+  it("says the passage did not load, not that there is none", () => {
+    render(<ReadBody passage={null} failed rated={null} />);
+
+    expect(screen.getByText("The passage could not load.")).toBeTruthy();
+  });
+
   it("Show meaning reveals the sentence pinyin", () => {
     render(
       <ReadBody

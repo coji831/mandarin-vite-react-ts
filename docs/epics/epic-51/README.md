@@ -179,6 +179,9 @@ these 26 screens is in scope and must match. The miss tip is not listed: it is k
 | Run, everyday focus                        | no write step, so the frames read "of 3"; the wireframe draws four steps, which is the HSK run     | Owner-accepted (2026-12-28)  |
 | `session-miss`                             | the tip changes with the word's tones; the frame's sentence is the one for a 3rd then neutral tone | Owner-accepted (2026-12-28)  |
 | `session-miss`, `session-read`, word sheet | "Audio is unavailable right now." shows when a Play button can make no sound; no frame draws it    | To confirm by the owner      |
+| `session-read`                             | "The passage could not load." replaces the passage on a failed load; no frame draws it             | To confirm by the owner      |
+| `session-summary`                          | no "Next review" line for a guest, or when nothing is due tomorrow                                 | Owner-accepted (2026-12-28)  |
+| `today-resume`                             | a run left from an earlier day is not offered again                                                | Owner-accepted (2026-12-28)  |
 
 The per-step minutes (`review_due` 8, `new_words` 4, story 51-2) are confirmed by the owner and kept. They replace
 nothing and are not a wireframe difference, so they have no row here.

@@ -25,7 +25,13 @@ describe("SessionSummary (story 51-8)", () => {
 
   it("shows Session done, the run's counts and tomorrow's review", () => {
     render(
-      <SessionSummary {...props} reviewed={14} storiesRead={1} onOneMoreRound={onOneMoreRound} />,
+      <SessionSummary
+        {...props}
+        signedIn
+        reviewed={14}
+        storiesRead={1}
+        onOneMoreRound={onOneMoreRound}
+      />,
     );
 
     expect(screen.getByRole("heading", { name: "Session done" })).toBeTruthy();
@@ -33,7 +39,7 @@ describe("SessionSummary (story 51-8)", () => {
     expect(screen.getByText("Next review: tomorrow, about 10 words")).toBeTruthy();
   });
 
-  it("leaves the count out when nothing is due tomorrow, and the account button for a learner", () => {
+  it("says no next review when nothing is due tomorrow, and the account button for a learner", () => {
     render(
       <SessionSummary
         reviewed={0}
@@ -46,8 +52,16 @@ describe("SessionSummary (story 51-8)", () => {
     );
 
     expect(screen.getByText("0 reviewed · 0 moved up · 0 stories read")).toBeTruthy();
-    expect(screen.getByText("Next review: tomorrow")).toBeTruthy();
+    expect(screen.queryByText(/Next review/)).toBeNull();
     expect(screen.queryByRole("button", { name: "Save by creating an account" })).toBeNull();
+  });
+
+  it("says no next review to a guest, whose ratings are not kept", () => {
+    render(
+      <SessionSummary {...props} reviewed={5} storiesRead={1} onOneMoreRound={onOneMoreRound} />,
+    );
+
+    expect(screen.queryByText(/Next review/)).toBeNull();
   });
 
   it("One more short round starts a new run", () => {

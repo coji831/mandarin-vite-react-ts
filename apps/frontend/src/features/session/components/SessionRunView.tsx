@@ -133,7 +133,11 @@ function frameFor(run: Run): {
           actions: run.passage?.sentence ? <PlayPassage text={run.passage.sentence.text} /> : null,
         },
         body: (
-          <ReadBody passage={run.passage} rated={step === "readRated" ? run.ratingStatus : null} />
+          <ReadBody
+            passage={run.passage}
+            failed={run.passageFailed}
+            rated={step === "readRated" ? run.ratingStatus : null}
+          />
         ),
       };
     case "write":

@@ -212,3 +212,13 @@ describe("saved run", () => {
     expect(run.current.item).toEqual(first);
   });
 });
+
+describe("reading passage", () => {
+  it("runs the words when the passage cannot load", async () => {
+    mocks.fetchRunPassage.mockRejectedValue(new Error("offline"));
+    const run = await ready();
+    expect(run.current.item).toEqual(first);
+    expect(run.current.passage).toBeNull();
+    expect(run.current.passageFailed).toBe(true);
+  });
+});

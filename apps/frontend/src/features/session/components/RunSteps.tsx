@@ -122,9 +122,11 @@ export function MissBody({ item, saved }: { item: SessionRunItem; saved: boolean
  */
 export function ReadBody({
   passage,
+  failed = false,
   rated,
 }: {
   passage: RunPassage | null;
+  failed?: boolean;
   /** The rating status on read-rated; null on the plain read step. */
   rated: RatingStatus | null;
 }) {
@@ -132,7 +134,11 @@ export function ReadBody({
   const [openGlyph, setOpenGlyph] = useState<string | null>(null);
 
   if (!passage || !passage.sentence) {
-    return <p className="font-sm text-secondary m-0">{RUN_COPY.noPassage}</p>;
+    return (
+      <p className="font-sm text-secondary m-0">
+        {failed ? RUN_COPY.passageFailed : RUN_COPY.noPassage}
+      </p>
+    );
   }
   const sentence: SentenceData = passage.sentence;
   const knownPercent =

@@ -37,6 +37,8 @@ export interface UseSessionRunResult {
   /** The word the current step is about, or null when the run has none. */
   item: SessionRunItem | null;
   passage: RunPassage | null;
+  /** True when the passage could not be loaded; the run goes on without it. */
+  passageFailed: boolean;
   step: RunStep;
   ratingStatus: RatingStatus;
   lastRating: Rating | null;
@@ -87,6 +89,7 @@ export function useSessionRun(small = false): UseSessionRunResult {
   const userId = isAuthenticated ? (user?.id ?? null) : null;
   const [loadStatus, setLoadStatus] = useState<RunLoadStatus>("loading");
   const [passage, setPassage] = useState<RunPassage | null>(null);
+  const [passageFailed, setPassageFailed] = useState(false);
   const [run, setRun] = useState<Position>(START);
   const [writes, setWrites] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -108,7 +111,8 @@ export function useSessionRun(small = false): UseSessionRunResult {
         const resume = isAuthenticated && attempt === 0;
         const [saved, nextPassage, focus] = await Promise.all([
           resume ? fetchSavedRun().catch(() => null) : null,
-          fetchRunPassage(),
+          // "failed" is kept apart from an empty library (null).
+          fetchRunPassage().catch(() => "failed" as const),
           isAuthenticated ? fetchFocus().catch(() => "everyday" as const) : readGuestFocus(),
         ]);
         const hsk = focus === "hsk";
@@ -122,7 +126,8 @@ export function useSessionRun(small = false): UseSessionRunResult {
           };
         }
         if (!active) return;
-        setPassage(nextPassage);
+        setPassage(nextPassage === "failed" ? null : nextPassage);
+        setPassageFailed(nextPassage === "failed");
         setWrites(hsk);
         setRun(position);
         setLoadStatus("ready");
@@ -253,6 +258,7 @@ export function useSessionRun(small = false): UseSessionRunResult {
     loadStatus,
     item,
     passage,
+    passageFailed,
     step,
     ratingStatus,
     lastRating,

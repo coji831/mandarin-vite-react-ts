@@ -43,9 +43,10 @@ export function SessionSummary({
         <h1 className="font-2xl fw-600 tracking-tight text-primary m-0">{RUN_COPY.sessionDone}</h1>
         <Box as="section" variant="card" padding="lg">
           <p className="font-md text-primary m-0">{counts.join(" · ")}</p>
-          <p className="font-sm text-secondary m-0">
-            {dueTomorrow > 0 ? RUN_COPY.nextReviewCount(dueTomorrow) : RUN_COPY.nextReviewTomorrow}
-          </p>
+          {/* A guest's ratings are not kept, so nothing of theirs falls due. */}
+          {signedIn && dueTomorrow > 0 ? (
+            <p className="font-sm text-secondary m-0">{RUN_COPY.nextReviewCount(dueTomorrow)}</p>
+          ) : null}
         </Box>
         <div className="run-frame__push" />
         <Button variant="secondary" onClick={onOneMoreRound}>
