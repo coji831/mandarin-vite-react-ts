@@ -123,7 +123,7 @@ Pending: filled at close by `epic-close`.
 2026-12-28, before close: format, lint (no errors), build, `npm run check`, commit messages, type checks, `test:full`
 and the screen check pass. One sign-in test file (`AuthContext.phaseGateEviction`, untouched by this epic) failed once
 in each of two full runs and passed in the third. A run was walked on a throwaway database for a new account and an
-HSK account. Not checked: audio playback, recording, the guest run.
+HSK account. `test:integration` passes (the three new write routes are listed as study writes). Not checked: audio playback, recording, the guest run.
 
 ## Decisions
 
@@ -197,11 +197,6 @@ account is offered new words from its first day (the daily plan's own cold-start
 the screen read "Saved". The requirement is removed: BM-3 (story 29-4) closes only the track study queues. Sign-in, the
 admin refusal and the writing release flag stay. The outbox still reads "Saved" after any other permanent refusal.
 The same screen reads "1 strokes".
-
-### Open fault: three new write routes are not classified
-
-The integration test `admin-study-write-refusal` fails: `PUT` and `DELETE /v1/session/run` and
-`PUT /v1/preferences/focus` are listed neither as study writes nor as named exclusions. **Not fixed.**
 
 ## Design note (UI epics only)
 
