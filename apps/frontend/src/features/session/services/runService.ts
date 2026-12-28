@@ -57,7 +57,11 @@ function toRunItem(item: ReviewItem, isNew: boolean): SessionRunItem {
 export async function fetchRunQueue(isAuthenticated: boolean, small: boolean): Promise<RunQueue> {
   if (!isAuthenticated) {
     const items = await fetchGuestReviewItems(RUN_ITEM_TYPE, GUEST_RUN_ITEM_COUNT);
-    return { items: items.map((item) => toRunItem(item, false)), newWordsLeft: 0 };
+    // A guest item carries its tone marks on `front`; `plainPinyin` has none and would read as neutral.
+    return {
+      items: items.map((item) => toRunItem({ ...item, pinyin: item.front }, false)),
+      newWordsLeft: 0,
+    };
   }
   const list = await fetchDailyStepList();
   const countOf = (kind: string) => list.steps.find((step) => step.kind === kind)?.count ?? 0;

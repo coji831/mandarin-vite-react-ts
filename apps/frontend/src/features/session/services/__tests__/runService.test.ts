@@ -85,6 +85,25 @@ describe("fetchRunQueue", () => {
     mocks.fetchItems.mockImplementation(async (source: string) => [reviewItem(source)]);
   });
 
+  it("a guest's word keeps its tone marks", async () => {
+    mocks.fetchGuestReviewItems.mockResolvedValue([
+      {
+        id: "guest-word-爸",
+        itemType: "word",
+        itemId: "爸",
+        front: "bà",
+        back: "ba",
+        plainPinyin: "ba",
+        character: "爸",
+        correctTone: 4,
+      },
+    ]);
+
+    const queue = await fetchRunQueue(false, false);
+
+    expect(queue.items[0].pinyin).toBe("bà");
+  });
+
   it("takes the step list's counts: due words, then new ones", async () => {
     const queue = await fetchRunQueue(true, false);
 
