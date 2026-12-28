@@ -9,6 +9,8 @@ user-invocable: true
 One story is one commit: code, tests and the story doc together. Review fixes are amended into that
 commit before it lands; there are no follow-up fix commits.
 
+Work on the epic branch, never on `main`.
+
 ## Before you touch code
 
 1. **Find the pattern that already exists.** Search for a sibling implementation first; a second way to do
@@ -24,10 +26,10 @@ commit before it lands; there are no follow-up fix commits.
 - Types are real, not `any`; a new public symbol has a named interface.
 - A new component has a registry entry, a story and its state set.
 
-## A wireframed screen
+## The roadmap's build checks
 
-Add it to `apps/frontend/e2e/screens.e2e.mjs`; run gate 24. Class each overlay difference in the epic
-README, "Differences from the wireframe" (rule: `docs/planning/epics-50-58.md`).
+Do what the epic's roadmap (`docs/planning/epics-*.md`) asks of each story, such as the screen checks and how a
+difference from a binding reference is recorded.
 
 ## The story doc
 

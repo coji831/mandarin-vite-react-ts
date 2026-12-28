@@ -210,6 +210,31 @@ function parseRouteTable(source) {
   return entries;
 }
 
+/**
+ * Parse the SESSION_QUERY_ROUTES literals from pageChrome.ts: a route that hosts a
+ * session on a query, with the archetype its session takes.
+ */
+function parseSessionRoutes(source) {
+  const entries = [];
+  const re =
+    /path:\s*["'`]([^"'`]+)["'`]\s*,\s*entryArchetype:\s*["'][a-z-]+["']\s*,\s*sessionArchetype:\s*["']([a-z-]+)["']/g;
+  let m;
+  while ((m = re.exec(source)) !== null) {
+    entries.push({ path: m[1], archetype: m[2] });
+  }
+  return entries;
+}
+
+/**
+ * Resolve a ledger route that carries a query (e.g. "/session?type=&filter="). The ledger
+ * query marks the session form of the route, so its mode is the session archetype the
+ * code declares for that path. Returns null when the code declares no session form.
+ */
+function resolveSessionFormMode(sessionEntries, pathname) {
+  const session = sessionEntries.find((r) => r.path === pathname);
+  return session ? modeForArchetype(session.archetype) : null;
+}
+
 /** Resolve a pathname against the parsed frontend route table (exact first, then longest prefix). */
 function resolveFrontendMode(entries, pathname) {
   const exact = entries.find((r) => r.exact && pathname === r.path);
@@ -283,10 +308,21 @@ function runChromeCheck() {
       message: "pageChrome.ts route→archetype table could not be parsed (format changed?)",
     });
   } else {
+    const sessionEntries = parseSessionRoutes(pageChromeSource);
     for (const page of pages) {
       if (page.status !== "conforms" || page.archetype == null) continue;
-      const frontendMode = resolveFrontendMode(routeEntries, page.route);
-      if (frontendMode !== page.mode) {
+      const queryAt = page.route.indexOf("?");
+      const frontendMode =
+        queryAt === -1
+          ? resolveFrontendMode(routeEntries, page.route)
+          : resolveSessionFormMode(sessionEntries, page.route.slice(0, queryAt));
+      if (frontendMode == null) {
+        chromeFindings.push({
+          file: PAGE_CHROME_PATH,
+          line: lineOf(pageChromeSource, "SESSION_QUERY_ROUTES"),
+          message: `route "${page.route}" carries a session query but pageChrome.ts declares no session form for its path`,
+        });
+      } else if (frontendMode !== page.mode) {
         chromeFindings.push({
           file: PAGE_CHROME_PATH,
           line: lineOf(pageChromeSource, `path: "${page.route}"`),

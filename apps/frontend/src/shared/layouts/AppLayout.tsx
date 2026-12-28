@@ -42,7 +42,7 @@ import type { NotFoundContext } from "shared/hooks";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { Alert } from "@coji831/spine-react";
 
-import { login_page } from "../constants/paths";
+import { login_page, session_page } from "../constants/paths";
 import {
   resolvePageMode,
   chromeForMode,
@@ -130,6 +130,9 @@ function AppLayout({ initialCollapsed }: { initialCollapsed?: boolean } = {}) {
   const showMenu = showTabs && !isNotFound;
   const currentTab = resolveCurrentTab(location.pathname) ?? (isNotFound ? "today" : null);
   const isAuthPage = mode === "auth";
+  // The daily run (bare /session) draws its own sign-in action on the expired screen (51-9), so the top banner is not
+  // drawn there: one sign-in control per screen, at the primary size.
+  const isDailyRun = closeTo !== null && location.pathname === session_page;
 
   return (
     <div className="app-layout flex">
@@ -146,7 +149,7 @@ function AppLayout({ initialCollapsed }: { initialCollapsed?: boolean } = {}) {
       )}
 
       <div className="app-main flex flex-col flex-1">
-        {!showTabs && (
+        {!showTabs && !isDailyRun && (
           <AppTopBar
             isAuthenticated={isAuthenticated}
             variant={chrome.topbar === "recessed" ? "recessed" : "standard"}
@@ -159,7 +162,7 @@ function AppLayout({ initialCollapsed }: { initialCollapsed?: boolean } = {}) {
             onDecline={handleDeclineErrorReports}
           />
         )}
-        {sessionExpired && !isAuthPage && (
+        {sessionExpired && !isAuthPage && !isDailyRun && (
           <Alert
             tone="warn"
             title="Your session ended"

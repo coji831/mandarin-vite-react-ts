@@ -6,33 +6,24 @@ user-invocable: true
 
 # Phase 1 — Plan an epic
 
-One pack under `docs/epics/epic-NN/`: the epic `README.md` + one story doc per story; a UI epic's
-design note is the README's `## Design note (UI epics only)` section. Templates:
-`docs/templates/epic-readme-template.md`, `story-template.md`; a structural change edits the template.
+One pack under `docs/epics/epic-NN/`, from `docs/templates/` (`epic-readme-template.md`, `story-template.md`;
+a structural change edits the template). Keep one epic's screens, routes, gaps and decisions out of this skill.
 
-1. **Readiness first**: `npm run epic:ready -- NN`. BLOCKED → stop: do not plan, no branch. Else read
-   the roadmap row in `docs/planning/epics-*.md` and the epic file under `docs/planning/epics/`.
-   Plan-level pre-answers and the epic's `## BR pre-answers` settle what they answer — do not ask the
-   owner. On disagreement the `Dependencies:` line and the epic file win (clause 8).
-2. **Re-measure every premise an amendment names** — read its premises again from the tree.
-3. **Write the README**: goal, scope in/out, seam contracts (the types, routes, events it owns), story
-   table, AC, each deferral closed by an epic number, a named satellite, an `EXP-0x` id or `not v1`.
-4. **One short story doc per story**: Requirement (statement, AC, rules) in ~ten lines; status one word
-   of `planned`, `in-progress`, `completed`, `parked`, `retired`, `deferred`.
-5. **Name the edge cases**: guest, empty, error, loading, offline.
-6. **Design note (README section) only if the epic has UI**: component set per surface + state list
-   (default, hover, focus-visible, active, disabled, loading, empty, error). Resolve to a
-   `@coji831/spine-react` export (`spine://components/{name}`) or spine token first — the barrel holds
-   only this repo's components; a spine gap (audio, ink, tokenized text) is a spine change or a scope
-   question, not a local build.
-
-7. **Wireframed**: list screens owned and affected; AC name placement and control look, spine
-   components included.
+1. **Ready**: `npm run epic:ready -- NN`. BLOCKED → stop: no plan, no branch.
+2. **Branch** before writing: `epic-<num>-<slug>` from `origin/main`.
+3. **Sources**: the epic file, its roadmap (`docs/planning/epics-*.md`) and every reference they name. The
+   `Dependencies:` line and epic file win (clause 8). Re-read amended premises.
+4. **Requirements**: open each referenced item; record behaviour, text, controls, states, and each value's source.
+5. **Search the repo** for each: reuse, build or gap. A gap in a dependency is that dependency's change or a scope
+   question, not a local copy.
+6. **Impact**: every caller of what is replaced, and what each kind of user sees.
+7. **Conflicts**: a default never contradicts a binding reference. That, or a value with no source, is an owner
+   question.
+8. **Write** README and short story docs; name guest, empty, error, loading and offline; design note only if UI.
+9. **Check**: `npm run format:all`, `generate:system-map`, `check`. Every command named exists.
 
 ## Exit gate
 
-The owner has approved the scope and, when there is UI, the design. The plan is one commit.
-
-Epics 50 onward: **stop** after the plan and wait for the owner's plan review; do not start building.
+Owner approval of scope and any design; one plan commit on the branch. Stop where the roadmap says.
 
 Hand off to `epic-build`.

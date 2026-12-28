@@ -53,9 +53,9 @@ per story. The mirrored business-requirements / issue-implementation pair stays 
 
 ## Verification (at close)
 
-| Gate   | Command              | Result                          |
-| ------ | -------------------- | ------------------------------- |
-| Tier 2 | `quality-gates` 6-20 | <pass, or the key failure line> |
+| Gate   | Command                | Result                          |
+| ------ | ---------------------- | ------------------------------- |
+| Tier 2 | `quality-gates` Tier 2 | <pass, or the key failure line> |
 
 ## Decisions
 

@@ -23,6 +23,7 @@ import { ExplainService } from "../../services/ExplainService.js";
 import { AssistantFeedbackService } from "../../services/AssistantFeedbackService.js";
 import { GenerateContentService } from "../../services/GenerateContentService.js";
 import { DailyPlanService } from "../../services/DailyPlanService.js";
+import { DailyStepListService } from "../../services/DailyStepListService.js";
 import { ExplainGenerationError } from "../../types/explain.js";
 import type { AssistantFeedbackStore, NewAssistantFeedbackRow } from "../../types/feedback.js";
 
@@ -64,6 +65,7 @@ describe("AssistantNestController", () => {
       new AssistantFeedbackService(store),
       { generate: vi.fn() } as unknown as GenerateContentService,
       { getPlan: vi.fn() } as unknown as DailyPlanService,
+      { getStepList: vi.fn() } as unknown as DailyStepListService,
     );
   });
 

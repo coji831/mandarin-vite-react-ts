@@ -15,6 +15,7 @@ import { ExplainService } from "../../services/ExplainService.js";
 import { AssistantFeedbackService } from "../../services/AssistantFeedbackService.js";
 import { GenerateContentService } from "../../services/GenerateContentService.js";
 import { DailyPlanService } from "../../services/DailyPlanService.js";
+import { DailyStepListService } from "../../services/DailyStepListService.js";
 
 /** Nest's `@UseGuards` metadata key (`@nestjs/common/constants` GUARDS_METADATA). */
 const GUARDS_METADATA = "__guards__";
@@ -49,6 +50,7 @@ describe("AssistantNestController GET /v1/assistant/daily-plan (Story 44-04)", (
       { submit: vi.fn() } as unknown as AssistantFeedbackService,
       { generate: vi.fn() } as unknown as GenerateContentService,
       { getPlan } as unknown as DailyPlanService,
+      { getStepList: vi.fn() } as unknown as DailyStepListService,
     );
   });
 

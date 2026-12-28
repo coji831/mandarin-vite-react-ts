@@ -13,6 +13,8 @@
  *     envelopes and charge nothing.
  *   - `GET /v1/assistant/daily-plan` → `@UseGuards(OptionalAuthGuard)`. The rule-scheduled daily plan with a cached
  *     summary (Epic 44 / Story 44-04). A guest gets the rule-only plan with no model call and no quota.
+ *   - `GET /v1/assistant/daily-steps` → `@UseGuards(OptionalAuthGuard)`. The daily step list with fixed time estimates
+ *     (Epic 51 / Story 51-2). A guest gets the empty list with no read.
  *
  * Input is validated here at the boundary (fail-fast). Error bodies follow the global
  * `AppExceptionFilter` envelope `{ code, message, requestId }`; messages use "Failed to {action}
@@ -41,6 +43,7 @@ import type { Request } from "express";
 import { HSK_LEVELS } from "@mandarin/shared-constants";
 import type {
   ContentDailyPlanEnvelope,
+  DailyStepListEnvelope,
   ExplainRequest,
   ExplainResponse,
   FeedbackRequest,
@@ -58,6 +61,7 @@ import { ExplainService } from "../services/ExplainService.js";
 import { AssistantFeedbackService } from "../services/AssistantFeedbackService.js";
 import { GenerateContentService } from "../services/GenerateContentService.js";
 import { DailyPlanService } from "../services/DailyPlanService.js";
+import { DailyStepListService } from "../services/DailyStepListService.js";
 import { ExplainGenerationError } from "../types/explain.js";
 import { FEEDBACK_EXPLAIN_ID_MAX_LENGTH, FEEDBACK_NOTE_MAX_LENGTH } from "../types/feedback.js";
 import {
@@ -229,6 +233,7 @@ export class AssistantNestController {
     @Inject(AssistantFeedbackService) private readonly feedbackService: AssistantFeedbackService,
     @Inject(GenerateContentService) private readonly contentService: GenerateContentService,
     @Inject(DailyPlanService) private readonly dailyPlanService: DailyPlanService,
+    @Inject(DailyStepListService) private readonly dailyStepListService: DailyStepListService,
   ) {}
 
   /**
@@ -371,6 +376,29 @@ export class AssistantNestController {
       throw new InternalServerErrorException({
         code: "LOAD_ERROR",
         message: "Failed to load daily plan",
+      });
+    }
+  }
+
+  /**
+   * GET /v1/assistant/daily-steps
+   * The daily step list for the caller (Epic 51 / Story 51-2): the steps of the run with fixed per-step estimates and
+   * their sum. A guest gets the empty list with no read.
+   */
+  @Get("daily-steps")
+  @UseGuards(OptionalAuthGuard)
+  async dailyStepList(@Req() req: Request): Promise<DailyStepListEnvelope> {
+    try {
+      const data = await this.dailyStepListService.getStepList(buildAIUsageContext(req));
+      return { success: true, data };
+    } catch (err) {
+      if (err instanceof HttpException) {
+        throw err;
+      }
+      logger.error("Failed to load daily step list", err);
+      throw new InternalServerErrorException({
+        code: "LOAD_ERROR",
+        message: "Failed to load daily step list",
       });
     }
   }

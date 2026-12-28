@@ -1,57 +1,24 @@
 /**
  * DashboardPage
  *
- * Main landing page (Wireframe Sections 8.3/8.5). Thin container: fetches phase
- * gate state, owns the page anatomy (PageShell overview measure), and delegates
- * rendering to feature components that own their own PageStack rhythm.
+ * The `/` route (Epic 51 / Story 51-4). Thin container that owns the page anatomy (PageShell overview measure) and
+ * chooses the body by identity:
+ * - signed-in learner: `TodayView` (the everyday and HSK Today screens, Epic 51)
+ * - guest: `DashboardGuest` (the BM-2 wedge leads; registration is the outcome). The guest keeps this until epic 52.
  *
- * Phase variants:
- * - guest: DashboardGuest (the BM-2 wedge leads; registration is the outcome)
- * - Phase 1: DashboardWelcome
- * - Phase 2+: DashboardSections
- *
- * Rework (§8): every variant now carries ONE primary CTA plus the tone-demo
- * wedge. The wedge's CTA is not live yet (no grading engine), so it lands on the
- * closest real surface — the four tones step of the Blueprint.
+ * Rework (§8): the guest's wedge CTA lands on the closest real surface. The phase-based dashboard sections are no
+ * longer rendered on `/`; their components remain in `features/dashboard` until a later cleanup.
  */
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { usePhaseGate } from "shared/hooks";
 import { Skeleton } from "@coji831/spine-react";
 import { PageLinks, PageShell, PageStack } from "shared/components";
 import { ContentPlanStrip } from "features/content-plan";
-import { library_foundations, start_page, start_tone } from "shared/constants";
-import { DashboardWelcome, DashboardSections } from "features/dashboard";
+import { start_page, start_tone } from "shared/constants";
 import { DashboardGuest } from "features/dashboard";
 import { useAuth } from "features/auth";
+import { TodayView } from "features/today";
 
 export { DashboardPage };
-
-type ActivityItem = {
-  icon: "review" | "quiz" | "book" | "progress" | "flame" | "star" | "zap";
-  text: string;
-};
-
-/** Phase titles, keyed by the 1-based phase number the API returns. */
-const PHASE_TITLES: Record<number, string> = {
-  1: "The Blueprint",
-  2: "The Core 300",
-  3: "The Network",
-  4: "Advanced Fluidity",
-};
-
-const PHASE_NEXT: Record<number, string> = {
-  1: "the four tones",
-  2: "your first radicals",
-  3: "graded readers",
-  4: "chengyu practice",
-};
-
-/** Fallback title for a phase number outside the 4-phase course. */
-const PHASE_FALLBACK_TITLE = "Self-Directed Study";
-
-/** The tone drill that stands in for the (not yet live) grading demo. */
-const TONE_DRILL_PATH = `${library_foundations}/reference?tab=tones`;
 
 const SETUP_LINKS = [
   { label: "Learning goal", to: start_page },
@@ -59,17 +26,8 @@ const SETUP_LINKS = [
 ];
 
 function DashboardPage() {
-  const navigate = useNavigate();
   const { isAuthenticated, isLoading: authLoading } = useAuth();
-  const { phaseGate, isLoading: phaseLoading } = usePhaseGate();
-  const [streakDays] = useState(0);
-  const [activities] = useState<ActivityItem[]>([]);
-
-  const currentPhase = phaseGate?.currentPhase ?? 1;
-  const phaseTitle = PHASE_TITLES[currentPhase] ?? PHASE_FALLBACK_TITLE;
-  const nextStep = PHASE_NEXT[currentPhase] ?? PHASE_NEXT[1];
-
-  const openToneDrill = () => navigate(TONE_DRILL_PATH);
+  const { isLoading: phaseLoading } = usePhaseGate();
 
   if (phaseLoading || authLoading) {
     // Loading skeleton — dims equal final content (D.8: no CLS).
@@ -92,26 +50,22 @@ function DashboardPage() {
     );
   }
 
+  if (isAuthenticated) {
+    // The setup links keep /start and /start/tone reachable from `/` (pageReachability gate). They sit below the Today
+    // frame and are not part of the wireframe; the difference is recorded in the story doc.
+    return (
+      <PageShell archetype="overview" as="div">
+        <TodayView />
+        <PageStack size="default">
+          <PageLinks label="Study setup" links={SETUP_LINKS} />
+        </PageStack>
+      </PageShell>
+    );
+  }
+
   return (
     <PageShell archetype="overview" as="div">
-      {!isAuthenticated ? (
-        <DashboardGuest />
-      ) : currentPhase === 1 ? (
-        <DashboardWelcome
-          streakDays={streakDays}
-          onStartLearning={() => navigate(library_foundations)}
-          onTryToneDemo={openToneDrill}
-        />
-      ) : (
-        <DashboardSections
-          phaseTitle={phaseTitle}
-          nextStep={nextStep}
-          streakDays={streakDays}
-          lastActivity={activities[0] ?? null}
-          onContinueLearning={() => navigate(library_foundations)}
-          onTryToneDemo={openToneDrill}
-        />
-      )}
+      <DashboardGuest />
       <PageStack size="default">
         <ContentPlanStrip />
         <PageLinks label="Study setup" links={SETUP_LINKS} />

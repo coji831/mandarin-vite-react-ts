@@ -58,9 +58,8 @@ The AI-slop tells are reported, not gated, by `npm run design-audit` (`slop-*`, 
 
 ## The wireframe
 
-A screen built from `docs/design/ui-redesign/wireframes.html` matches its frame, not only its labels. Differences
-follow the must, should, won't, spine-issue rule in `docs/planning/epics-50-58.md`, "Differences from the
-wireframe"; `npm run e2e --workspace=@mandarin/frontend` checks them.
+Where the epic's roadmap names a wireframe, a screen matches its frame, not only its labels. The roadmap says
+which file binds, how differences are classed and which check covers them.
 
 ## The gates
 

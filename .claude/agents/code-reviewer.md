@@ -27,9 +27,8 @@ You are a cross-cutting code reviewer for the mandarin-vite-react-ts monorepo. Y
 4. **Cross-domain leaks** — frontend importing backend internals or vice versa
 5. **Test gaps** — new files in `features/` or `modules/` missing corresponding `__tests__/` test files
 6. **Doc↔code truth-check** — any BR/impl/design doc or verification artifact that claims behavior, endpoints, route names, or component names which no longer match code (stale renames, removed features, ghost modules, dangling links, stale dates). The **Docs Writer** agent owns the write-side truth-check (`epic-close` skill); you are the final verification layer — confirm it was run and catch anything missed.
-7. **Wireframe differences** (epic 50 on, UI changes) — the epic README's "Differences from the wireframe" table
-   exists and each row has a class. Open the images in `verification-artifacts/screens/`; an unlisted
-   difference is a HIGH finding.
+7. **Binding references** (where the epic's roadmap names one) — the differences are recorded as the roadmap
+   says. Compare the evidence it asks for; an unlisted difference is a HIGH finding.
 
 ## Output Format
 

@@ -103,10 +103,13 @@ export const ROUTE_PATTERNS = {
   assistantFeedback: "/v1/assistant/feedback",
   assistantGenerateContent: "/v1/assistant/generate/content",
   assistantDailyPlan: "/v1/assistant/daily-plan",
+  assistantDailyStepList: "/v1/assistant/daily-steps",
   assistantNudgePreference: "/v1/assistant/nudge-preference",
   assistantTurns: "/v1/assistant/turns",
   assistantTurnEvents: (turnId) => `/v1/assistant/turns/${turnId}/events`,
   preferencesScript: "/v1/preferences/script",
+  preferencesFocus: "/v1/preferences/focus",
+  sessionRun: "/v1/session/run",
 };
 
 // HSK Levels

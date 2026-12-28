@@ -118,6 +118,15 @@ const OPTIONAL_AUTH_ROUTES: OptionalAuthRouteRow[] = [
   },
   {
     verb: "GET",
+    path: "/v1/assistant/daily-steps",
+    handler: "src/modules/assistant/nest/assistant-nest.controller.ts#dailyStepList",
+    guestBehaviour:
+      "empty step list: a guest has no studied set and no due rows, so the handler makes no read and returns { steps: [], totalEstimateMinutes: 0 }",
+    reaches:
+      "DailyStepListService.getStepList → StudiedSetLoader.load, ReviewRepository.countDue (registered owner only) and DailyPlanWordPoolRepository.findHsk12WordIds; no model call, no quota call and no cache write",
+  },
+  {
+    verb: "GET",
     path: "/v1/mnemonics/:character",
     handler: "src/modules/mnemonics/nest/mnemonics-nest.controller.ts#getMnemonic",
     guestBehaviour:

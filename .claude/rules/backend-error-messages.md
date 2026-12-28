@@ -14,12 +14,12 @@ paths:
 2. **Identify the resource** — What was being operated on? (quiz attempt, review item, phase gate, pinyin pool)
 3. **Construct the message** — Format: `"Failed to {action} {resource}"` (e.g., `"Failed to create quiz attempt"`)
 4. **Pick the error code** — Match the action to the code table below
-5. **Return the JSON shape** — Always `{ error: string, code: string }` — never add extra fields
+5. **Return the JSON shape** — Always `{ code: string, message: string }` (the envelope `nest/exception.filter.ts` writes) — never add extra fields
 
 ```typescript
 // Step-by-step: Controller error handler
 res.status(400).json({
-  error: "Failed to create quiz attempt", // Steps 1-3
+  message: "Failed to create quiz attempt", // Steps 1-3
   code: "VALIDATION_ERROR", // Step 4
 });
 ```
@@ -49,7 +49,7 @@ All error messages must follow: `"Failed to {action} {resource}"`
 ```typescript
 // ✅ DO — Consistent error JSON
 res.status(400).json({
-  error: "Failed to load review items",
+  message: "Failed to load review items",
   code: "LOAD_ERROR",
 });
 

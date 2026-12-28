@@ -68,6 +68,40 @@ export interface ContentDailyPlanTask {
   available: boolean;
 }
 
+/** The step kinds of the daily step list (Epic 51 / Story 51-2). Each kind is one step of the run. */
+export type DailyStepKind = "review_due" | "new_words";
+
+/**
+ * One step of the daily step list. `count` is the number of items the step runs over, and `estimateMinutes` is the
+ * fixed per-step estimate from the rule in `DAILY_STEP_ESTIMATE_MINUTES` (Epic 51 Q3).
+ */
+export interface DailyStep {
+  kind: DailyStepKind;
+  count: number;
+  estimateMinutes: number;
+}
+
+/**
+ * The daily step list for `GET /v1/assistant/daily-steps`. `totalEstimateMinutes` is the plain sum of the steps'
+ * `estimateMinutes`, not rounded. A step with no items is not listed.
+ */
+export interface DailyStepList {
+  steps: DailyStep[];
+  totalEstimateMinutes: number;
+  /** HSK 1 words the learner has not started. */
+  newWordsLeft: number;
+  /** Reviewed words that fall due within the next day. */
+  dueTomorrow: number;
+  /** Whole days since the last word review; null when there has been none. */
+  daysSinceLastReview: number | null;
+}
+
+/** Wire envelope for `GET /v1/assistant/daily-steps` (`{ success, data }`). */
+export interface DailyStepListEnvelope {
+  success: true;
+  data: DailyStepList;
+}
+
 /**
  * A practice nudge (Story 44-05). Null unless the rule matches at request time. `message` is null in the `control`
  * variant, which is measured and not shown.

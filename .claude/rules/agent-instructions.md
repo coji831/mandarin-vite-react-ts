@@ -52,15 +52,15 @@ one commit) -> `epic-close` (surface table, truth-check, Tier 2) -> `ship-pr` (o
 per epic, one commit per story or step; `.claude/skills-registry.json` indexes the skills. Archive is a
 batch runbook in `epic-close`, not a phase.
 
-**Running gates is not optional.** The one gate table is `quality-gates`: Tier 1 (rows 1-5, 21) on every
-change, Tier 2 (rows 6-20) at a close. A brief quotes the surface table in `epic-close` rather than
+**Running gates is not optional.** The one gate table is `quality-gates`: Tier 1 on every
+change, Tier 2 at a close. A brief quotes the surface table in `epic-close` rather than
 summarising it, and a carry-forward goes into the receiving epic's own file.
 
 ## The architecture
 
 React + TypeScript via Vite in `apps/frontend`, NestJS 11 + Prisma in `apps/backend`, JWT in httpOnly
 cookies. Routes are constants in `apps/frontend/src/shared/constants/paths.ts`. Business truth:
-`docs/business/business-model.md`. The epic plan: `docs/planning/epics-25-49.md` and one file per epic
+`docs/business/business-model.md`. The epic roadmaps: `docs/planning/epics-*.md` and one file per epic
 under `docs/planning/epics/`.
 
 ## Naming and commits

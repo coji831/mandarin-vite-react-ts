@@ -119,7 +119,6 @@ describe("AppLayout tabs (Epic 50 Story 50-2)", () => {
   it.each([
     ["/start", "/"],
     ["/start/tone", "/"],
-    ["/session?type=radical&filter=due", "/"],
     ["/test/quiz?type=cloze", "/hsk"],
     ["/test/mock", "/hsk"],
     ["/test/results", "/hsk"],
@@ -134,7 +133,7 @@ describe("AppLayout tabs (Epic 50 Story 50-2)", () => {
   });
 
   it("has no Close link where the tabs show", () => {
-    renderAppLayout("/session");
+    renderAppLayout("/session?type=radical");
     expect(screen.queryByRole("link", { name: "Close" })).not.toBeInTheDocument();
   });
 
@@ -212,10 +211,35 @@ describe("AppLayout mode-aware chrome (dual-mode chrome law)", () => {
     expect(container.querySelector(".app-top-bar--recessed")).toBeInTheDocument();
   });
 
-  it("keeps the review picker in Browse until a session starts", () => {
-    // §4: choosing a deck is not a change of intent — the rail stays expanded
-    // and the top bar stays standard with no session params in the URL.
+  it("runs the daily run on bare /session in Focus, with the tabs hidden", () => {
+    // Bare /session is the daily run (51-6): a session with no review query, so the
+    // rail is hidden, and the run draws its own Close, so there is no top bar.
     const { container } = renderAppLayout("/session");
+    expect(screen.queryByRole("button", { name: "Collapse sidebar" })).not.toBeInTheDocument();
+    expect(container.querySelector(".app-top-bar")).not.toBeInTheDocument();
+    expect(mainNavs()).toHaveLength(0);
+  });
+
+  it("draws the sign-in-ended banner on other pages, but not on the daily run that has its own sign-in action", () => {
+    // The expired run screen (51-9) draws "Sign in and continue" itself; the banner would be a second control.
+    mockUseAuth.mockReturnValue({
+      user: null,
+      isAuthenticated: false,
+      sessionExpired: true,
+      logout: vi.fn(),
+    });
+    const { unmount } = renderAppLayout("/session");
+    expect(screen.queryByText("Your session ended")).not.toBeInTheDocument();
+    unmount();
+
+    renderAppLayout("/progress");
+    expect(screen.getByText("Your session ended")).toBeInTheDocument();
+  });
+
+  it("keeps the review picker in Browse until a session starts", () => {
+    // §4: choosing a deck is not a change of intent — with a review param that does not
+    // start a session, the rail stays expanded and the top bar stays standard.
+    const { container } = renderAppLayout("/session?type=radical");
     expect(screen.getByRole("button", { name: "Collapse sidebar" })).toBeInTheDocument();
     expect(container.querySelector(".app-top-bar--recessed")).not.toBeInTheDocument();
   });

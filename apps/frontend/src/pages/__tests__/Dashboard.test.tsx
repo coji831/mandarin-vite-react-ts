@@ -1,12 +1,9 @@
 /**
- * Integration Tests for Dashboard Page
- * Wireframe Sections 8.3/8.5
+ * Integration Tests for the `/` route (Dashboard page)
  *
- * Rework (§8): the dashboard is ONE primary CTA + the BM-2 wedge card + the
- * Standard HSK daily-plan strip (Epic 35 Story 35-8) + one resume row. The
- * four QuickTiles and the Current Phase card are gone (the rail already carries
- * every one of those destinations), so these tests pin the new shape instead:
- * one primary, the wedge, the strip after the wedge, and no tile grid.
+ * Epic 51 / Story 51-4: a signed-in learner gets the Today screen (`TodayView`); a guest keeps the guest dashboard
+ * until epic 52. These tests pin the page's choice between the two and the loading skeleton. The Today screen's own
+ * behaviour is in `features/today/components/__tests__/TodayView.test.tsx`.
  */
 
 import { describe, it, expect, vi, beforeEach, beforeAll, afterEach, afterAll } from "vitest";
@@ -17,14 +14,14 @@ import { BrowserRouter } from "react-router-dom";
 import { server } from "src/mocks/server";
 import { DashboardPage } from "../dashboard/DashboardPage";
 import { usePhaseGate } from "shared/hooks";
-import {
-  makePhaseGate,
-  makeStandardPlan,
-} from "../../features/dashboard/__tests__/dailyPlanFixtures";
+import { makePhaseGate } from "../../features/dashboard/__tests__/dailyPlanFixtures";
 
 const STUDY_QUEUE_URL = "http://localhost:3001/api/v1/study/queue";
 const RECOMMENDATIONS_URL = "http://localhost:3001/api/v1/readers/recommendations";
 const READERS_PASSAGES_URL = "http://localhost:3001/api/v1/readers/passages";
+const DAILY_STEPS_URL = "http://localhost:3001/api/v1/assistant/daily-steps";
+const FOCUS_URL = "http://localhost:3001/api/v1/preferences/focus";
+const SESSION_RUN_URL = "http://localhost:3001/api/v1/session/run";
 
 // Mock usePhaseGate
 vi.mock("shared/hooks", async (importOriginal) => ({
@@ -66,7 +63,24 @@ describe("Dashboard Page", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockUseAuth.mockReturnValue(AUTHENTICATED_USER);
-    server.use(http.get(STUDY_QUEUE_URL, () => HttpResponse.json(makeStandardPlan())));
+    (usePhaseGate as ReturnType<typeof vi.fn>).mockReturnValue({
+      phaseGate: { currentPhase: 2, updatedAt: "2026-01-01" },
+      isLoading: false,
+    });
+    server.use(
+      http.get(STUDY_QUEUE_URL, () => HttpResponse.json({ data: [] })),
+      http.get(DAILY_STEPS_URL, () =>
+        HttpResponse.json({
+          success: true,
+          data: {
+            steps: [{ kind: "review_due", count: 14, estimateMinutes: 8 }],
+            totalEstimateMinutes: 8,
+          },
+        }),
+      ),
+      http.get(FOCUS_URL, () => HttpResponse.json({ success: true, data: { focus: "everyday" } })),
+      http.get(SESSION_RUN_URL, () => HttpResponse.json({ success: true, data: { run: null } })),
+    );
     // "Next to read" strip (Epic 39 / Story 39-7): no suggestions, so the section stays hidden.
     server.use(
       http.get(RECOMMENDATIONS_URL, () => HttpResponse.json({ data: [] })),
@@ -93,103 +107,24 @@ describe("Dashboard Page", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Dashboard" })).toBeInTheDocument();
   });
 
-  it("should show Phase 1 welcome with the Blueprint CTA", async () => {
-    (usePhaseGate as ReturnType<typeof vi.fn>).mockReturnValue({
-      phaseGate: { currentPhase: 1, updatedAt: "2026-01-01" },
-      isLoading: false,
-    });
-
+  it("should show the Today screen for a signed-in learner, with the focus toggle and one Start", async () => {
     renderWithProviders(<DashboardPage />);
 
     await waitFor(() => {
-      expect(screen.getByText(/Welcome to PinyinPal/i)).toBeInTheDocument();
+      expect(screen.getByRole("heading", { level: 1, name: "Today" })).toBeInTheDocument();
     });
-    expect(screen.getByRole("button", { name: "Start with Pinyin Basics" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Hear your tone" })).toBeInTheDocument();
-  });
-
-  it("should show Phase 2+ with ONE primary CTA and no tile grid", async () => {
-    (usePhaseGate as ReturnType<typeof vi.fn>).mockReturnValue({
-      phaseGate: { currentPhase: 2, updatedAt: "2026-01-01" },
-      isLoading: false,
-    });
-
-    renderWithProviders(<DashboardPage />);
-
-    await waitFor(() => {
-      expect(screen.getByText(/Welcome back/i)).toBeInTheDocument();
-    });
-    // The phase title is an eyebrow, not a card.
-    expect(screen.getByText("The Core 300")).toBeInTheDocument();
-    // Exactly one primary action on the page.
-    const primaries = document.querySelectorAll(".sp-btn-primary");
-    expect(primaries).toHaveLength(1);
-  });
-
-  it("should not render the removed QuickTile destinations", async () => {
-    (usePhaseGate as ReturnType<typeof vi.fn>).mockReturnValue({
-      phaseGate: { currentPhase: 2, updatedAt: "2026-01-01" },
-      isLoading: false,
-    });
-
-    renderWithProviders(<DashboardPage />);
-
-    await waitFor(() => {
-      expect(screen.getByText(/Welcome back/i)).toBeInTheDocument();
-    });
-    expect(screen.queryByText(/Review Characters/i)).toBeNull();
-    expect(screen.queryByText(/Take Phase Quiz/i)).toBeNull();
-    expect(screen.queryByText(/Study Radicals/i)).toBeNull();
-    expect(screen.queryByText(/View Progress/i)).toBeNull();
-  });
-
-  it("should lead with the BM-2 wedge card", async () => {
-    (usePhaseGate as ReturnType<typeof vi.fn>).mockReturnValue({
-      phaseGate: { currentPhase: 3, updatedAt: "2026-01-01" },
-      isLoading: false,
-    });
-
-    renderWithProviders(<DashboardPage />);
-
-    await waitFor(() => {
-      expect(screen.getByRole("heading", { name: "Hear your tone" })).toBeInTheDocument();
-    });
-    expect(screen.getByRole("button", { name: /Continue:/ })).toBeInTheDocument();
-  });
-
-  it("mounts the daily-plan strip after the tone wedge on phase 2+", async () => {
-    (usePhaseGate as ReturnType<typeof vi.fn>).mockReturnValue({
-      phaseGate: { ...makePhaseGate(), currentPhase: 2 },
-      isLoading: false,
-    });
-
-    renderWithProviders(<DashboardPage />);
-
-    await waitFor(() =>
-      expect(screen.getByRole("heading", { name: "Today's standard plan" })).toBeInTheDocument(),
+    expect(screen.getByRole("button", { name: "Everyday" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
     );
-    await waitFor(() => expect(screen.getByText("20 items")).toBeInTheDocument());
-
-    const headings = screen.getAllByRole("heading").map((heading) => heading.textContent);
-    expect(headings.indexOf("Hear your tone")).toBeLessThan(
-      headings.indexOf("Today's standard plan"),
-    );
-    // The strip adds no primary CTA — PageHeader keeps the only one.
-    expect(document.querySelectorAll(".sp-btn-primary")).toHaveLength(1);
+    expect(screen.getByRole("button", { name: "HSK" })).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByRole("button", { name: "Start" })).toBeInTheDocument();
+    // The phase-based dashboard sections are not drawn on `/` for a signed-in learner.
+    expect(screen.queryByText(/Welcome back/i)).toBeNull();
+    expect(screen.queryByText(/Welcome to PinyinPal/i)).toBeNull();
   });
 
-  it("does not mount the daily-plan strip on the phase 1 welcome", () => {
-    (usePhaseGate as ReturnType<typeof vi.fn>).mockReturnValue({
-      phaseGate: { currentPhase: 1, updatedAt: "2026-01-01" },
-      isLoading: false,
-    });
-
-    renderWithProviders(<DashboardPage />);
-
-    expect(screen.queryByRole("heading", { name: "Today's standard plan" })).toBeNull();
-  });
-
-  it("does not mount the daily-plan strip for guests", () => {
+  it("should show the guest dashboard, not Today, for a guest", () => {
     (usePhaseGate as ReturnType<typeof vi.fn>).mockReturnValue({
       phaseGate: { ...makePhaseGate({ isGuest: true, currentPhase: 1 }), track: null },
       isLoading: false,
@@ -203,6 +138,7 @@ describe("Dashboard Page", () => {
     renderWithProviders(<DashboardPage />);
 
     expect(screen.getByText(/Welcome to PinyinPal/i)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Start" })).toBeNull();
     expect(screen.queryByRole("heading", { name: "Today's standard plan" })).toBeNull();
   });
 });

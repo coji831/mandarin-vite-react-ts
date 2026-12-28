@@ -3,9 +3,9 @@
  * @description `POST /v1/study/handwriting/rate` (Epic 36 / Story 36-2;
  * `ROUTE_PATTERNS.studyHandwritingRate`).
  *
- * Guards: `RequireAuthGuard` (user-scoped write; guests get the existing 401)
- * then `RequireToneGateGuard` (BM-3, Epic 29: a learner who has not passed the
- * tone gate gets 403 `TONE_GATE_REQUIRED`).
+ * Guards: `RequireAuthGuard` (user-scoped write; guests get the existing 401),
+ * the admin refusal and the writing release flag. No tone gate: BM-3 closes only
+ * the track study queues, and a practice rating refused here would be lost.
  *
  * Errors: 400 `VALIDATION_ERROR` (body), 403 `HANDWRITING_SUPPRESSED`
  * (`fast_casual` track), 422 `INVALID_SYLLABUS_OR_SUBSET` (non-subset
@@ -30,7 +30,6 @@ import { ERROR_MESSAGES } from "@mandarin/shared-constants";
 import { createLogger } from "../../../shared/utils/logger.js";
 import { RequireAuthGuard } from "../../../nest/guards/require-auth.guard.js";
 import { DenyAdminStudyWriteGuard } from "../../../nest/guards/deny-admin-study-write.guard.js";
-import { RequireToneGateGuard } from "../../../nest/guards/require-tone-gate.guard.js";
 import { ReleaseFlagGuard, RequireReleaseFlag } from "../../release-flags/index.js";
 import {
   HANDWRITING_ITEM_TYPES,
@@ -80,7 +79,7 @@ export class HandwritingNestController {
 
   @Post("rate")
   @HttpCode(200)
-  @UseGuards(RequireAuthGuard, DenyAdminStudyWriteGuard, ReleaseFlagGuard, RequireToneGateGuard)
+  @UseGuards(RequireAuthGuard, DenyAdminStudyWriteGuard, ReleaseFlagGuard)
   @RequireReleaseFlag("writing_surface_enabled")
   async rate(@Body() body: unknown, @Req() req: Request): Promise<unknown> {
     const userId = req.userId as string;

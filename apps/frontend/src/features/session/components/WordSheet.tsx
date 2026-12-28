@@ -1,0 +1,126 @@
+/**
+ * @file features/session/components/WordSheet.tsx
+ * @description The word sheet of a session (Epic 51 / Story 51-3): one word opened in the
+ * shared `Sheet` (epic 50). Frame: the word and pinyin in the title row (Close is the
+ * sheet's header Close), the gloss with "(in this sentence)", then Play and Save, both
+ * `Button` `secondary`. State lives in `useWordSheet`; this component renders it.
+ *
+ * The sheet is keyed by glyph, so a save or lookup state never carries from one word to
+ * the next. States: lookup loading, ready, missing ("No definition yet"), error and
+ * offline; Save: default, saving, saved, error, offline, unauthorized (sign-in link) and
+ * the no-track case (link to choose a goal), as the reader's `WordPopover`.
+ */
+import { Button, Skeleton, TextLink } from "@coji831/spine-react";
+import { Link } from "react-router-dom";
+import { Sheet } from "shared/components";
+import { login_page, start_page } from "shared/constants";
+import { useHanzi } from "shared/hooks";
+import { RUN_COPY } from "../constants/runCopy";
+import { useWordSheet } from "../hooks/useWordSheet";
+import "./RunFrame.css";
+
+export type WordSheetProps = {
+  isOpen: boolean;
+  onClose: () => void;
+  /** The glyph the learner opened, exactly as the session shows it. */
+  glyph: string;
+};
+
+export function WordSheet(props: WordSheetProps) {
+  return <WordSheetContent key={props.glyph} {...props} />;
+}
+
+function WordSheetContent({ isOpen, onClose, glyph }: WordSheetProps) {
+  const sheet = useWordSheet(glyph);
+  const { text, lang } = useHanzi();
+  const { lookup, word, saveAllowed, save } = sheet;
+
+  const shownGlyph = text(glyph);
+  const title = word?.pinyin ? `${shownGlyph} ${word.pinyin}` : shownGlyph;
+  const isSaving = save.state === "saving";
+  const isSaved = save.state === "saved";
+  const needsTrack = word !== null && word.saveDimension === null;
+
+  return (
+    <Sheet isOpen={isOpen} onClose={onClose} title={title}>
+      <div className="flex-col gap-sm">
+        <p lang={lang} className="font-sm text-secondary m-0">
+          {lookup.status === "loading" && <Skeleton variant="line" width="120px" height="14px" />}
+          {lookup.status === "ready" && word?.gloss && `${text(word.gloss)} (in this sentence)`}
+          {(lookup.status === "missing" || (lookup.status === "ready" && !word?.gloss)) &&
+            "No definition yet"}
+        </p>
+
+        {(lookup.status === "error" || lookup.status === "offline") && (
+          <div className="flex-col gap-xs" role="alert">
+            <p className="font-sm text-secondary m-0">
+              {lookup.status === "offline"
+                ? "You are offline. Word details need a connection."
+                : "Could not load this word."}
+            </p>
+            <Button variant="secondary" size="md" onClick={lookup.retry}>
+              Try again
+            </Button>
+          </div>
+        )}
+
+        <div className="flex gap-sm">
+          <Button
+            variant="secondary"
+            size="md"
+            className="flex-1"
+            loading={sheet.isPlayLoading}
+            aria-busy={sheet.isPlayLoading || undefined}
+            onClick={sheet.play}
+          >
+            Play
+          </Button>
+          <Button
+            variant="secondary"
+            size="md"
+            className="flex-1"
+            onClick={save.save}
+            disabled={!saveAllowed || isSaving || isSaved}
+            loading={isSaving}
+            aria-busy={isSaving || undefined}
+          >
+            {isSaved ? "Saved" : "Save"}
+          </Button>
+        </div>
+
+        {/* Status is always rendered so the announcement is not inserted with its text. */}
+        <p role="status" className="font-xs text-secondary text-center m-0">
+          {sheet.playUnavailable
+            ? RUN_COPY.audioUnavailable
+            : isSaved
+              ? "Added to your review queue."
+              : ""}
+        </p>
+        {save.state === "error" && (
+          <p role="alert" className="font-xs text-center m-0">
+            Could not save this word. Try again.
+          </p>
+        )}
+        {save.state === "offline" && (
+          <p role="alert" className="font-xs text-center m-0">
+            You are offline. Save when you reconnect.
+          </p>
+        )}
+        {save.state === "unauthorized" && (
+          <p role="alert" className="font-xs text-secondary text-center m-0">
+            <TextLink asChild>
+              <Link to={login_page}>Sign in to save this word</Link>
+            </TextLink>
+          </p>
+        )}
+        {needsTrack && (
+          <p className="font-xs text-secondary text-center m-0">
+            <TextLink asChild>
+              <Link to={start_page}>Choose your learning goal to save words</Link>
+            </TextLink>
+          </p>
+        )}
+      </div>
+    </Sheet>
+  );
+}

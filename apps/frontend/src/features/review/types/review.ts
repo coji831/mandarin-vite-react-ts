@@ -48,6 +48,8 @@ export type ReviewItem = {
   category?: string;
   nextReview?: string;
   intervalDays?: number;
+  /** How many times the learner has studied this item; 0 for an unstudied word (the run's new word). */
+  studyCount?: number;
   /** The hanzi character for display (falls back to `front`) */
   character?: string;
   /** Pinyin without tone marks (e.g., "hao"). Phase 3: prefer `plainPinyin`. */
@@ -57,6 +59,8 @@ export type ReviewItem = {
    * back-compat alias so legacy payloads keep working).
    */
   pinyinPlain?: string;
+  /** Stored pinyin with its tones ("xi3 huan5" or marked); word items only. */
+  pinyin?: string | null;
   /** Correct tone number (0-4) */
   correctTone?: number;
   /** English meaning */

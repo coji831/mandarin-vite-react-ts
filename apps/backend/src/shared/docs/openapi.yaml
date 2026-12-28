@@ -6,11 +6,11 @@ info:
     Production backend API for Mandarin vocabulary learning and AI-powered
     conversation generation. All endpoints are versioned under /api/v1.
 
-    This reference documents the full NestJS 11 route surface: 85 route paths
-    across the 26 backend modules (activity, ai, assistant, audio, auth, characters,
+    This reference documents the full NestJS 11 route surface: 88 route paths
+    across the 27 backend modules (activity, ai, assistant, audio, auth, characters,
     chengyu, exam-prep, foundations, goal-router, grammar, health, mnemonics,
     observability, phonetic-clusters, preferences, progression, quiz, radicals, readers,
-    review, speaking-guardrail, speech-scoring, study, tone-gate, words — pinyin lives under
+    review, session-run, speaking-guardrail, speech-scoring, study, tone-gate, words — pinyin lives under
     foundations).
 
     Authentication model (per route):
@@ -80,6 +80,8 @@ tags:
     description: HSK mock exams by exam part with deterministic scoring (stateless, no persistence)
   - name: Preferences
     description: Registered learner display preferences
+  - name: Session
+    description: The saved daily run (Epic 51 / Story 51-9)
 
 components:
   securitySchemes:
@@ -378,6 +380,71 @@ components:
         data:
           $ref: "#/components/schemas/ContentDailyPlanSummary"
 
+    DailyStep:
+      type: object
+      description: One step of the daily step list.
+      additionalProperties: false
+      required:
+        - kind
+        - count
+        - estimateMinutes
+      properties:
+        kind:
+          type: string
+          enum:
+            - review_due
+            - new_words
+        count:
+          type: integer
+          minimum: 1
+        estimateMinutes:
+          type: integer
+          minimum: 1
+
+    DailyStepList:
+      type: object
+      description: The daily step list. `totalEstimateMinutes` is the plain sum of the steps, not rounded.
+      additionalProperties: false
+      required:
+        - steps
+        - totalEstimateMinutes
+        - newWordsLeft
+        - dueTomorrow
+        - daysSinceLastReview
+      properties:
+        steps:
+          type: array
+          items:
+            $ref: "#/components/schemas/DailyStep"
+        totalEstimateMinutes:
+          type: integer
+          minimum: 0
+        newWordsLeft:
+          type: integer
+          minimum: 0
+          description: HSK 1 words the learner has not started.
+        dueTomorrow:
+          type: integer
+          minimum: 0
+        daysSinceLastReview:
+          type: integer
+          nullable: true
+          minimum: 0
+
+    DailyStepListEnvelope:
+      type: object
+      description: Success envelope for `GET /v1/assistant/daily-steps`.
+      required:
+        - success
+        - data
+      properties:
+        success:
+          type: boolean
+          enum:
+            - true
+        data:
+          $ref: "#/components/schemas/DailyStepList"
+
     NudgePreference:
       type: object
       description: A registered learner's practice-nudge choice. A learner with no row is opted out with no timezone.
@@ -447,6 +514,126 @@ components:
             - true
         data:
           $ref: "#/components/schemas/ScriptPreference"
+
+    Focus:
+      type: string
+      enum:
+        - everyday
+        - hsk
+
+    FocusData:
+      type: object
+      description: The learner's focus. Nothing stored reads as `everyday`.
+      additionalProperties: false
+      required:
+        - focus
+      properties:
+        focus:
+          $ref: "#/components/schemas/Focus"
+
+    FocusUpdate:
+      type: object
+      description: Request body of `PUT /v1/preferences/focus`. Unknown fields are rejected.
+      additionalProperties: false
+      required:
+        - focus
+      properties:
+        focus:
+          $ref: "#/components/schemas/Focus"
+
+    FocusEnvelope:
+      type: object
+      description: Success envelope for `GET` and `PUT /v1/preferences/focus`.
+      required:
+        - success
+        - data
+      properties:
+        success:
+          type: boolean
+          enum:
+            - true
+        data:
+          $ref: "#/components/schemas/FocusData"
+
+    SessionRunSnapshot:
+      type: object
+      description: A saved daily run's position and when it last changed (Epic 51 / Story 51-9).
+      additionalProperties: false
+      required:
+        - itemIndex
+        - step
+        - state
+        - updatedAt
+      properties:
+        itemIndex:
+          type: integer
+          minimum: 0
+        step:
+          type: string
+          description: The run step the position rests on.
+        state:
+          type: object
+          nullable: true
+          description: The run's words and counts so far (SessionRunState).
+        updatedAt:
+          type: string
+          format: date-time
+
+    SessionRunUpdate:
+      type: object
+      description: Request body of `PUT /v1/session/run`. Unknown fields are rejected; `step` is a saveable run step (not `summary`).
+      additionalProperties: false
+      required:
+        - itemIndex
+        - step
+        - state
+      properties:
+        state:
+          type: object
+          description: The run's words and counts so far (SessionRunState).
+        itemIndex:
+          type: integer
+          minimum: 0
+          maximum: 999
+        step:
+          type: string
+          enum:
+            - front
+            - answer
+            - miss
+            - read
+            - readRated
+            - write
+            - writeResult
+            - sentence
+            - newWord
+            - newAnswer
+
+    SessionRunData:
+      type: object
+      description: The saved run. `run` is null when the learner has no saved run.
+      additionalProperties: false
+      required:
+        - run
+      properties:
+        run:
+          nullable: true
+          allOf:
+            - $ref: "#/components/schemas/SessionRunSnapshot"
+
+    SessionRunEnvelope:
+      type: object
+      description: Success envelope for `GET`, `PUT` and `DELETE /v1/session/run`.
+      required:
+        - success
+        - data
+      properties:
+        success:
+          type: boolean
+          enum:
+            - true
+        data:
+          $ref: "#/components/schemas/SessionRunData"
 
     GenerateContentRequest:
       type: object
@@ -3329,7 +3516,7 @@ paths:
           required: false
           schema:
             type: string
-          description: Source filter — due | recent | all (default due)
+          description: Source filter — due | recent | all (default due); scheduled | new for the daily run (type word)
         - name: type
           in: query
           required: false
@@ -5951,6 +6138,29 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorEnvelope"
+  /v1/assistant/daily-steps:
+    get:
+      summary: Daily step list with fixed time estimates
+      tags:
+        - Assistant
+      description: |
+        The daily step list for the caller (Epic 51 Story 51-2). Each step (`review_due`, `new_words`) is listed
+        only when its rule-scheduled count is above zero. `estimateMinutes` is a fixed value per step kind, and
+        `totalEstimateMinutes` is their plain sum. The counts come from the same rule as the daily plan, with no model
+        call and no quota. A guest gets the empty list with no read.
+      responses:
+        "200":
+          description: The daily step list; the empty list when nothing is due or the caller is a guest
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DailyStepListEnvelope"
+        "500":
+          description: Unexpected failure (LOAD_ERROR); the step list is not returned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
   /v1/assistant/nudge-preference:
     get:
       summary: Read the signed-in learner's practice-nudge preference
@@ -6090,6 +6300,188 @@ paths:
                 $ref: "#/components/schemas/ErrorEnvelope"
         "500":
           description: Failed to save script preference (INTERNAL_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+  /v1/preferences/focus:
+    get:
+      summary: Read the signed-in learner's focus
+      tags:
+        - Preferences
+      security:
+        - cookieAuth: []
+      description: |
+        Guarded by `RequireAuthGuard`: a guest gets 401. A learner with nothing stored reads as `everyday`.
+      responses:
+        "200":
+          description: The stored focus
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FocusEnvelope"
+        "401":
+          description: Guest or missing token (AUTH_REQUIRED)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "500":
+          description: Failed to load focus preference (LOAD_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+    put:
+      summary: Save the signed-in learner's focus
+      tags:
+        - Preferences
+      security:
+        - cookieAuth: []
+      description: |
+        Guarded by `RequireAuthGuard` and `DenyAdminStudyWriteGuard`: a guest gets 401, an admin gets 403,
+        and neither writes.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FocusUpdate"
+      responses:
+        "200":
+          description: The focus as stored
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FocusEnvelope"
+        "400":
+          description: Invalid body (VALIDATION_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "401":
+          description: Guest or missing token (AUTH_REQUIRED)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "403":
+          description: Admin token (FORBIDDEN)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "500":
+          description: Failed to save focus preference (INTERNAL_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+  /v1/session/run:
+    get:
+      summary: Read the signed-in learner's saved daily run
+      tags:
+        - Session
+      security:
+        - cookieAuth: []
+      description: |
+        Guarded by `RequireAuthGuard`: a guest gets 401. `run` is null when no run is saved.
+      responses:
+        "200":
+          description: The saved run, or null
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SessionRunEnvelope"
+        "401":
+          description: Guest or missing token (AUTH_REQUIRED)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "500":
+          description: Failed to load session run (LOAD_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+    put:
+      summary: Save the signed-in learner's position in the daily run
+      tags:
+        - Session
+      security:
+        - cookieAuth: []
+      description: |
+        Guarded by `RequireAuthGuard` and `DenyAdminStudyWriteGuard`: a guest gets 401, an admin gets 403, and
+        neither writes. One row per learner: a save replaces the row.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SessionRunUpdate"
+      responses:
+        "200":
+          description: The position as stored
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SessionRunEnvelope"
+        "400":
+          description: Invalid body (VALIDATION_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "401":
+          description: Guest or missing token (AUTH_REQUIRED)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "403":
+          description: Admin token (FORBIDDEN)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "500":
+          description: Failed to save session run (INTERNAL_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+    delete:
+      summary: Clear the signed-in learner's saved daily run
+      tags:
+        - Session
+      security:
+        - cookieAuth: []
+      description: |
+        Guarded by `RequireAuthGuard` and `DenyAdminStudyWriteGuard`. Called when the run finishes; clearing a run that
+        is not saved is not an error.
+      responses:
+        "200":
+          description: The run is cleared (run is null)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SessionRunEnvelope"
+        "401":
+          description: Guest or missing token (AUTH_REQUIRED)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "403":
+          description: Admin token (FORBIDDEN)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "500":
+          description: Failed to clear session run (INTERNAL_ERROR)
           content:
             application/json:
               schema:

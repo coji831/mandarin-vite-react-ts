@@ -1,0 +1,18 @@
+/**
+ * @file features/session/components/RunFrame.css
+ * @description The run frame fills the screen so its buttons sit at the bottom (wireframe), and its button rows split
+ *   the width.
+ */
+.run-frame,
+.run-frame > .page-stack {
+  flex: 1 0 auto;
+}
+
+.run-frame__push {
+  margin-top: auto;
+}
+
+/* The read step has its own "Play" at the bottom, so the shared sentence's button is not drawn here. */
+.run-frame .sentence-display__play-btn {
+  display: none;
+}
