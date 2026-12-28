@@ -121,10 +121,10 @@ The rows are in `docs/epics/epic-51/README.md`, "Differences from the wireframe"
 - `session-read`, `session-read-rated`: sentence word buttons and Play under 44px, Later epic 54 (exempted in the harness).
 - `session-front`: Close from the first step goes to Today in its everyday state, not `today-resume`. Close targets `/`
   (Today); Today shows the resume state only when a run was left part way (51-9: a run that has not moved leaves no
-  saved row). **Open Should, owner decision**: matching the wireframe would mean saving the first step, which reverses
-  the 51-9 rule. Not changed here.
+  saved row). **Owner-accepted (owner, 2026-12-28)**: the owner keeps the current behaviour, which keeps the 51-9 rule.
+  The decision is recorded in the epic README, "Differences from the wireframe"; the wireframe is to be updated.
 
 ## Status
 
 - Commits: one commit, `test(epic-51): check the epic 51 screens against the wireframe` (SHA derived by `epic:close`).
-- Not done / limitations: the `session-front` Close target (open Should above); `check:doc-links` not run here (Tier 2).
+- Not done / limitations: the `session-front` Close target is kept as built (owner decision, 2026-12-28, recorded in the epic README); the wireframe is to be updated by the owner. `check:doc-links` not run here (Tier 2).

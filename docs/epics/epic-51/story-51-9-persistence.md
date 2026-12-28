@@ -64,6 +64,8 @@ Depends on 51-2. Decided (question 1): yes, one session row per user, created he
   row exists; a kept rating shows `session-savefail` on the post-rating steps, "Try again" resends the outbox and goes to read;
   a rating held for an expired sign-in shows `session-expired`. Guests read and save nothing on the server.
 - Not done / limitations:
+  - Owner decision (2026-12-28), recorded in the epic README: Close from the first step goes to Today in its everyday state,
+    and a run that has not moved leaves no saved row, so Today shows no resume screen. The wireframe is to be updated.
   - Owner question 1 says the saved run also holds the unconfirmed ratings. The scope named the position and the time only,
     so unconfirmed ratings stay in the device outbox (`ratingOutbox`), not in the row.
   - "Steps left" on `today-resume` is an estimate: the row does not hold the queue length, so it counts the fixed batch of
