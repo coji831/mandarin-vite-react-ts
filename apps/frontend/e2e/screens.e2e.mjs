@@ -93,43 +93,56 @@ const SCREENS = [
   { id: "today-offline", address: "/", state: { auth: "user", offline: true } },
   { id: "today-resume", address: "/", state: { auth: "user", savedRun: "answer" } },
   { id: "session-front", address: "/session", state: { auth: "user" } },
-  { id: "session-answer", address: "/session", state: { auth: "user", savedRun: "answer" } },
-  { id: "session-miss", address: "/session", state: { auth: "user", savedRun: "miss" } },
+  {
+    id: "session-answer",
+    address: "/session",
+    state: { auth: "user", focus: "hsk", savedRun: "answer" },
+  },
+  {
+    id: "session-miss",
+    address: "/session",
+    state: { auth: "user", focus: "hsk", savedRun: "miss" },
+  },
   {
     id: "session-read",
     address: "/session",
-    state: { auth: "user", savedRun: "read" },
+    state: { auth: "user", focus: "hsk", savedRun: "read" },
     smallTargetsLater: [READER_TARGETS],
   },
   {
     id: "session-read-rated",
     address: "/session",
-    state: { auth: "user", savedRun: "readRated" },
+    state: { auth: "user", focus: "hsk", savedRun: "readRated" },
     smallTargetsLater: [READER_TARGETS],
   },
   {
     id: "session-write",
     address: "/session",
-    state: { auth: "user", savedRun: "write" },
+    state: { auth: "user", focus: "hsk", savedRun: "write" },
     textDiffers: [{ text: "chá · tea", epic: 55 }],
   },
   // A write result is not saved, so it is reached by drawing a stroke and checking it.
   {
     id: "session-write-result",
     address: "/session",
-    state: { auth: "user", savedRun: "write", draw: true },
+    state: { auth: "user", focus: "hsk", savedRun: "write", draw: true },
     textDiffers: [
       { text: "chá · tea", epic: 55 },
       { text: "8 strokes written", epic: 55 },
       { text: "茶", epic: 55 },
     ],
   },
-  { id: "session-sentence", address: "/session", state: { auth: "user", savedRun: "sentence" } },
+  {
+    id: "session-sentence",
+    address: "/session",
+    state: { auth: "user", focus: "hsk", savedRun: "sentence" },
+  },
   {
     id: "session-summary",
     address: "/session",
     state: {
       auth: "user",
+      focus: "hsk",
       savedRun: "sentence",
       press: ["Finish"],
       waitForText: "about 10 words",
@@ -143,6 +156,7 @@ const SCREENS = [
     address: "/session",
     state: {
       auth: "user",
+      focus: "hsk",
       savefail: true,
       press: ["Show answer", "Good"],
       waitForButton: "Try again",
@@ -153,38 +167,47 @@ const SCREENS = [
     address: "/session",
     state: {
       auth: "user",
+      focus: "hsk",
       expired: true,
       press: ["Show answer", "Good"],
       waitForButton: "Sign in and continue",
     },
   },
-  { id: "session-new", address: "/session", state: { auth: "user", savedRun: "newWord" } },
-  { id: "session-new-answer", address: "/session", state: { auth: "user", savedRun: "newAnswer" } },
+  {
+    id: "session-new",
+    address: "/session",
+    state: { auth: "user", focus: "hsk", savedRun: "newWord" },
+  },
+  {
+    id: "session-new-answer",
+    address: "/session",
+    state: { auth: "user", focus: "hsk", savedRun: "newAnswer" },
+  },
   // A word sheet is the read step with its word tapped: `openWord` is the glyph the learner taps.
   {
     id: "session-word-ni",
     address: "/session",
-    state: { auth: "user", savedRun: "read", openWord: "你" },
+    state: { auth: "user", focus: "hsk", savedRun: "read", openWord: "你" },
   },
   {
     id: "session-word-xihuan",
     address: "/session",
-    state: { auth: "user", savedRun: "read", openWord: "喜欢" },
+    state: { auth: "user", focus: "hsk", savedRun: "read", openWord: "喜欢" },
   },
   {
     id: "session-word-he",
     address: "/session",
-    state: { auth: "user", savedRun: "read", openWord: "喝" },
+    state: { auth: "user", focus: "hsk", savedRun: "read", openWord: "喝" },
   },
   {
     id: "session-word-cha",
     address: "/session",
-    state: { auth: "user", savedRun: "read", openWord: "茶" },
+    state: { auth: "user", focus: "hsk", savedRun: "read", openWord: "茶" },
   },
   {
     id: "session-word-ma",
     address: "/session",
-    state: { auth: "user", savedRun: "read", openWord: "吗" },
+    state: { auth: "user", focus: "hsk", savedRun: "read", openWord: "吗" },
   },
   { id: "read", address: "/read", state: { auth: "guest" }, rebuiltIn: 54 },
   {

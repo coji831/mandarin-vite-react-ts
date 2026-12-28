@@ -49,7 +49,7 @@ export function TodayView() {
 
   if (screen === "loading") return <TodayLoadingView />;
   if (screen === "error") return <TodayErrorView onRetry={reloadStepList} />;
-  if (screen === "resume" && savedRun) return <TodayResumeView savedRun={savedRun} />;
+  if (screen === "resume" && savedRun) return <TodayResumeView savedRun={savedRun} focus={focus} />;
   if (screen === "back" && stepList) return <TodayBackView stepList={stepList} />;
   if (screen === "done") return <TodayDoneView />;
   return (

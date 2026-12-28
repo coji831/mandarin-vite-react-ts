@@ -4,21 +4,23 @@
  *   primary "Continue session" (to `/session`, which restores the saved position) and "Read something" (to `/read`).
  */
 import { useNavigate } from "react-router-dom";
-import type { SessionRunSnapshot } from "@mandarin/shared-types";
 import { Box } from "@coji831/spine-react";
+import type { Focus, SessionRunSnapshot } from "@mandarin/shared-types";
 import { remainingParts } from "features/session";
 import { Button, PageHeader, PageStack } from "shared/components";
 import { read_page, session_page } from "shared/constants";
 import { RESUME_CONTINUE, RESUME_READ, RESUME_TITLE } from "../constants/copy";
 
-export function TodayResumeView({ savedRun }: { savedRun: SessionRunSnapshot }) {
+export type TodayResumeViewProps = { savedRun: SessionRunSnapshot; focus: Focus };
+
+export function TodayResumeView({ savedRun, focus }: TodayResumeViewProps) {
   const navigate = useNavigate();
   return (
     <PageStack size="default">
       <PageHeader title="Today" />
       <p className="font-md text-success m-0">{RESUME_TITLE}</p>
       <Box as="section" variant="card" padding="lg">
-        <p className="font-md text-primary m-0">{remainingParts(savedRun)}</p>
+        <p className="font-md text-primary m-0">{remainingParts(savedRun, focus === "hsk")}</p>
       </Box>
       <Button variant="primary" size="lg" className="w-full" onClick={() => navigate(session_page)}>
         {RESUME_CONTINUE}

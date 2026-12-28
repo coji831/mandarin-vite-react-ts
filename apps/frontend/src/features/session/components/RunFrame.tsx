@@ -9,8 +9,8 @@ import { useNavigate } from "react-router-dom";
 import { Progress } from "@coji831/spine-react";
 import { Button, PageShell, PageStack } from "shared/components";
 import { dashboard_page } from "shared/constants";
-import { RUN_COPY, RUN_STEP_COUNT } from "../constants/runCopy";
-import { runProgressPercent, runStepNumber, type RunStep } from "../utils/runStep";
+import { RUN_COPY } from "../constants/runCopy";
+import { runProgressPercent, runStepNumber, runStepTotal, type RunStep } from "../utils/runStep";
 import "./RunFrame.css";
 
 export type RunMainAction = {
@@ -29,6 +29,8 @@ export type RunFrameProps = {
   actions?: ReactNode;
   /** True when the body places its own bottom row after a `run-frame__push`. */
   bodyPushes?: boolean;
+  /** False for an everyday run, which has no write step. */
+  writes?: boolean;
   children: ReactNode;
 };
 
@@ -40,7 +42,15 @@ const HEADING_BY_STEP: Partial<Record<RunStep, string>> = {
   sentence: RUN_COPY.useIt,
 };
 
-export function RunFrame({ step, onSkip, main, actions, bodyPushes, children }: RunFrameProps) {
+export function RunFrame({
+  step,
+  onSkip,
+  main,
+  actions,
+  bodyPushes,
+  writes = true,
+  children,
+}: RunFrameProps) {
   const navigate = useNavigate();
   return (
     <PageShell archetype="detail" className="run-frame">
@@ -50,11 +60,11 @@ export function RunFrame({ step, onSkip, main, actions, bodyPushes, children }: 
             {RUN_COPY.close}
           </Button>
           <p className="font-sm text-secondary m-0">
-            {`${RUN_COPY.stepPrefix} ${runStepNumber(step)} ${RUN_COPY.stepOf} ${RUN_STEP_COUNT}`}
+            {`${RUN_COPY.stepPrefix} ${runStepNumber(step, writes)} ${RUN_COPY.stepOf} ${runStepTotal(writes)}`}
           </p>
         </div>
 
-        <Progress value={runProgressPercent(step)} aria-label={RUN_COPY.progressLabel} />
+        <Progress value={runProgressPercent(step, writes)} aria-label={RUN_COPY.progressLabel} />
 
         <h1
           className={

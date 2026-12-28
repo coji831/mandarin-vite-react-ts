@@ -10,11 +10,12 @@ import { login_page, session_page } from "shared/constants";
 import { RUN_COPY } from "../constants/runCopy";
 import { RunFrame } from "./RunFrame";
 
-export function SignInEndedView() {
+export function SignInEndedView({ writes }: { writes: boolean }) {
   const navigate = useNavigate();
   return (
     <RunFrame
       step="front"
+      writes={writes}
       main={{
         label: RUN_COPY.signInAndContinue,
         onClick: () => navigate(login_page, { state: { from: session_page } }),

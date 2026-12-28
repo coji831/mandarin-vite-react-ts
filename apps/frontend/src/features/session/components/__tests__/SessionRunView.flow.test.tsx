@@ -24,6 +24,10 @@ const mocks = vi.hoisted(() => ({
 vi.mock("../../services/runService", () => mocks);
 vi.mock("../../services/sessionRunService", () => mocks);
 vi.mock("../../../auth", () => ({ useAuth: () => mocks.auth }));
+vi.mock("../../../focus", () => ({
+  fetchFocus: () => Promise.resolve("hsk"),
+  readGuestFocus: () => "hsk",
+}));
 
 import { SessionRunView } from "../SessionRunView";
 

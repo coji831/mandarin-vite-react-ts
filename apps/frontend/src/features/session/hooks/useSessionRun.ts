@@ -1,8 +1,8 @@
 /**
  * @file features/session/hooks/useSessionRun.ts
  * @description State of the daily run (Epic 51 / Stories 51-6 to 51-9). The run reviews every word first (front, answer
- *   or miss; newWord and newAnswer for an unstudied one), then reads one passage, writes the due characters (signed in,
- *   subset characters), asks for one sentence and ends on the summary. A rating moves the run at once and is kept
+ *   or miss; newWord and newAnswer for an unstudied one), then reads one passage, writes the due characters (HSK focus,
+ *   signed in, subset characters), asks for one sentence and ends on the summary. A rating moves the run at once and is kept
  *   through `recordRunRating`; one that could not be sent shows the save-failure screen until it is retried, and one
  *   held because the sign-in ended sets `sessionExpired`.
  *
@@ -12,6 +12,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { SessionRunItem, SessionRunState } from "@mandarin/shared-types";
 import { useAuth } from "../../auth";
+import { fetchFocus, readGuestFocus } from "../../focus";
 import type { Rating } from "../../review/types";
 import { reviewStep, type RunStep } from "../utils/runStep";
 import { restorePosition, writeItems } from "../utils/runResume";
@@ -44,6 +45,8 @@ export interface UseSessionRunResult {
   /** True when a rating was held because the sign-in ended: the expired screen (51-9). */
   sessionExpired: boolean;
   newWordsLeft: number;
+  /** True for HSK focus: the run has a write step. */
+  writes: boolean;
   summary: { reviewed: number; movedUp: number; storiesRead: number; dueTomorrow: number };
   showAnswer: () => void;
   /** Review "Skip this": goes to the next word without a rating. */
@@ -85,6 +88,7 @@ export function useSessionRun(small = false): UseSessionRunResult {
   const [loadStatus, setLoadStatus] = useState<RunLoadStatus>("loading");
   const [passage, setPassage] = useState<RunPassage | null>(null);
   const [run, setRun] = useState<Position>(START);
+  const [writes, setWrites] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [ratingStatus, setRatingStatus] = useState<RatingStatus>("idle");
   const [lastRating, setLastRating] = useState<Rating | null>(null);
@@ -102,11 +106,13 @@ export function useSessionRun(small = false): UseSessionRunResult {
       try {
         // "One more short round" starts a new run; only the first load resumes a saved one.
         const resume = isAuthenticated && attempt === 0;
-        const [saved, nextPassage] = await Promise.all([
+        const [saved, nextPassage, focus] = await Promise.all([
           resume ? fetchSavedRun().catch(() => null) : null,
           fetchRunPassage(),
+          isAuthenticated ? fetchFocus().catch(() => "everyday" as const) : readGuestFocus(),
         ]);
-        let position = saved ? restorePosition(saved) : null;
+        const hsk = focus === "hsk";
+        let position = saved ? restorePosition(saved, hsk) : null;
         if (!position) {
           const queue = await fetchRunQueue(isAuthenticated, small);
           position = {
@@ -117,6 +123,7 @@ export function useSessionRun(small = false): UseSessionRunResult {
         }
         if (!active) return;
         setPassage(nextPassage);
+        setWrites(hsk);
         setRun(position);
         setLoadStatus("ready");
       } catch {
@@ -171,7 +178,7 @@ export function useSessionRun(small = false): UseSessionRunResult {
     setAttempt((n) => n + 1);
   }, []);
 
-  const toWrite = state.items.length > 0 && isAuthenticated ? writeItems(state) : [];
+  const toWrite = writes && state.items.length > 0 && isAuthenticated ? writeItems(state) : [];
   const writing = step === "write" || step === "writeResult";
   const sentenceWord = state.items[0];
   const item =
@@ -252,6 +259,7 @@ export function useSessionRun(small = false): UseSessionRunResult {
     ratedItem,
     sessionExpired,
     newWordsLeft: state.newWordsLeft,
+    writes,
     summary: {
       reviewed: state.reviewed,
       movedUp: state.movedUp,

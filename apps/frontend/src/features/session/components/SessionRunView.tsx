@@ -43,7 +43,7 @@ export function SessionRunView() {
   // A held rating ends the sign-in and wins over the load state: the sign-out reloads the run as a guest, and that
   // reload can fail or be pending while the expired screen must show (51-9).
   if (run.sessionExpired) {
-    return <SignInEndedView />;
+    return <SignInEndedView writes={run.writes} />;
   }
   if (run.loadStatus !== "ready") {
     return (
@@ -74,7 +74,11 @@ export function SessionRunView() {
   // A rating kept on this device shows the save-failure frame, with the word it was for, until "Try again" sends it.
   if (run.ratingStatus === "kept" && run.ratedItem) {
     return (
-      <RunFrame step="answer" main={{ label: RUN_COPY.tryAgain, onClick: run.retryRating }}>
+      <RunFrame
+        writes={run.writes}
+        step="answer"
+        main={{ label: RUN_COPY.tryAgain, onClick: run.retryRating }}
+      >
         <RunWord item={run.ratedItem} />
         <p className="font-lg fw-600 text-primary m-0">{pinyinLine(run.ratedItem)}</p>
         <Alert tone="neutral" title={RUN_COPY.saveFailed} />
@@ -83,7 +87,11 @@ export function SessionRunView() {
   }
 
   const frame = frameFor(run);
-  return <RunFrame {...frame.props}>{frame.body}</RunFrame>;
+  return (
+    <RunFrame writes={run.writes} {...frame.props}>
+      {frame.body}
+    </RunFrame>
+  );
 }
 
 type Run = ReturnType<typeof useSessionRun>;

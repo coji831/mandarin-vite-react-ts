@@ -25,12 +25,14 @@ export function countWriteWords(items: SessionRunState["items"]): number {
  * The position a saved row resumes on, or null when the row has no words to resume. A write result is not kept, so it
  * resumes on its write step. A review step that does not fit its word resumes on that word's first step.
  */
-export function restorePosition(saved: SessionRunSnapshot): RunPosition | null {
+export function restorePosition(saved: SessionRunSnapshot, writes = true): RunPosition | null {
   const { state, itemIndex } = saved;
   if (!state || state.items.length === 0 || itemIndex >= state.items.length) return null;
   let step = saved.step === "writeResult" ? "write" : saved.step;
   // A write step with no character left to write has nothing to show.
-  if (step === "write" && state.writeIndex >= writeItems(state).length) step = "sentence";
+  if (step === "write" && (!writes || state.writeIndex >= writeItems(state).length)) {
+    step = "sentence";
+  }
   const isNew = state.items[itemIndex].isNew;
   if (LATER_STEPS.includes(step)) return { state, index: itemIndex, step: step as RunStep };
   const fits =
@@ -39,13 +41,13 @@ export function restorePosition(saved: SessionRunSnapshot): RunPosition | null {
 }
 
 /** "Review, reading, one sentence": the parts of the run a saved row still has. */
-export function remainingParts(saved: SessionRunSnapshot): string {
+export function remainingParts(saved: SessionRunSnapshot, writes = true): string {
   const current = runStepNumber(saved.step as RunStep) || 1;
-  const writes = saved.state ? writeItems(saved.state).length > 0 : false;
+  const toWrite = writes && saved.state ? writeItems(saved.state).length > 0 : false;
   const parts = [
     ...(current <= 1 ? ["Review"] : []),
     ...(current <= 2 ? ["reading"] : []),
-    ...(current <= 3 && writes ? ["writing"] : []),
+    ...(current <= 3 && toWrite ? ["writing"] : []),
     "one sentence",
   ];
   const line = parts.join(", ");

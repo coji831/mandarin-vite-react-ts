@@ -19,7 +19,11 @@ const mocks = vi.hoisted(() => ({
   saveRunPosition: vi.fn(),
   clearSavedRun: vi.fn(),
   auth: { isAuthenticated: true, user: { id: "user-1" } },
+  fetchFocus: vi.fn(),
+  readGuestFocus: vi.fn(),
 }));
+
+vi.mock("../../../focus", () => mocks);
 
 vi.mock("../../services/runService", () => mocks);
 vi.mock("../../services/sessionRunService", () => mocks);
@@ -57,7 +61,22 @@ beforeEach(() => {
   mocks.saveRunPosition.mockResolvedValue(null);
   mocks.clearSavedRun.mockResolvedValue(undefined);
   mocks.resendKeptRatings.mockResolvedValue("saved");
+  mocks.fetchFocus.mockResolvedValue("hsk");
+  mocks.readGuestFocus.mockReturnValue("everyday");
   localStorage.clear();
+});
+
+describe("everyday focus", () => {
+  it("skips the write step and counts three steps", async () => {
+    mocks.fetchFocus.mockResolvedValue("everyday");
+    const run = await ready();
+    expect(run.current.writes).toBe(false);
+    act(() => run.current.skipWord());
+    act(() => run.current.skipWord());
+    act(() => run.current.skipWord());
+    act(() => run.current.readDone());
+    expect(run.current.step).toBe("sentence");
+  });
 });
 
 describe("run order", () => {
