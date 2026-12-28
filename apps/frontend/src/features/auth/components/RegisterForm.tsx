@@ -5,6 +5,7 @@
 
 import { useState, FormEvent } from "react";
 import { useAuth } from "../context/AuthContext";
+import type { User } from "../types/auth";
 import { Box, Input, TextLink } from "@coji831/spine-react";
 import { Button } from "shared/components";
 import { authNotice } from "../utils/authErrors";
@@ -12,7 +13,8 @@ import "./AuthForm.css";
 
 type RegisterFormProps = {
   onSwitchToLogin?: () => void;
-  onSuccess?: () => void;
+  /** Called with the created account once the form has been accepted. */
+  onSuccess?: (user: User) => void;
 };
 
 export function RegisterForm({ onSwitchToLogin, onSuccess }: RegisterFormProps) {
@@ -60,12 +62,12 @@ export function RegisterForm({ onSwitchToLogin, onSuccess }: RegisterFormProps) 
     setIsLoading(true);
 
     try {
-      await register({
+      const created = await register({
         email,
         password,
         displayName: displayName.trim() || undefined,
       });
-      onSuccess?.();
+      onSuccess?.(created);
     } catch (err) {
       setError(authNotice(err, "Registration failed"));
     } finally {

@@ -39,7 +39,13 @@ const GUEST_AUTH: AuthContextValue = {
   isLoading: false,
   isAuthenticated: false,
   login: async () => {},
-  register: async () => {},
+  register: async () => ({
+    id: "u-test",
+    email: "test@example.com",
+    displayName: null,
+    createdAt: "",
+    updatedAt: "",
+  }),
   logout: async () => {},
   refreshTokens: async () => "guest-token",
 };

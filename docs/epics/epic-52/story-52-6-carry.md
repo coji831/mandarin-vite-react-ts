@@ -7,7 +7,7 @@ type: story
 
 # Story 52-6: Carry the sample into the account
 
-**Status:** planned
+**Status:** completed
 
 ## Requirement
 
@@ -15,9 +15,9 @@ type: story
 
 ### Acceptance criteria
 
-- [ ] Sign up marks the sample record with the new user id and saves its rating before `/start` opens.
-- [ ] The guest focus is saved only when the guest chose one, and only at that first attempt.
-- [ ] A failure shows `today-carry-failed`; Try again resends the rating only; the record is cleared on success.
+- [x] Sign up marks the sample record with the new user id and saves its rating before `/start` opens.
+- [x] The guest focus is saved only when the guest chose one, and only at that first attempt.
+- [x] A failure shows `today-carry-failed`; Try again resends the rating only; the record is cleared on success.
 
 ### Screens
 
@@ -37,11 +37,18 @@ type: story
 
 ## Verification
 
-| Command             | Result  |
-| ------------------- | ------- |
-| `npm run test:full` | pending |
+| Command                                                        | Result                                                                                   |
+| -------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `npm run test:full`                                            | pass; all suites green (frontend 344 files, 2744 tests)                                  |
+| `npm run build`                                                | pass (`tsc -b` and `vite build`)                                                         |
+| `npm run check`                                                | pass; 13 of 13 gates                                                                     |
+| `npm run design-audit:foundation`                              | pass; 0 page-anatomy findings                                                            |
+| `npm run design-audit`                                         | no finding in the files this story touches; the remaining findings predate the story     |
+| `npm run lint`                                                 | frontend 0 errors; 6 errors in backend controllers and modules this story does not touch |
+| focused suites (first-visit, today, focus, auth, RegisterPage) | pass; 30 files, 168 tests                                                                |
 
 ## Status
 
 - Commits: —
-- Not done / limitations: —
+- Not done / limitations: the create-account ordering (carry before `/start`) is covered by the service tests and
+  by the page code path, not by a dedicated RegisterPage test. Backend lint errors predate this story.

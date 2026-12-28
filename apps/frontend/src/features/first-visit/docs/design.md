@@ -75,3 +75,19 @@ Focus and goal writes reuse `features/focus` (`putFocus`) and `features/goal-rou
 - Storage that is blocked or full degrades to no record without throwing.
 - Guests have no path to listening practice: no link on either guest frame.
 - `/session?type=` and `/session?filter=` keep the review for everyone (`SessionPage`).
+
+## Carry the sample into the account (story 52-6)
+
+| Piece                                     | Role                                                                                                        |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `pages/RegisterPage.tsx`                  | after a created account: carry (focus once, then rating), then `/start`; a failed send still opens `/start` |
+| `services/guestSampleCarryService.ts`     | `carryGuestSample` (first attempt), `resendCarryRating` (Try again), `isCarryWaiting`; one send in flight   |
+| `services/guestSampleStorage.ts`          | `readStoredGuestSample`, `markGuestSample` (unmarked records only), `clearGuestSample`                      |
+| `hooks/useGuestSampleCarry.ts`            | `failed`, `sending`, `send`, `retry`; `failed` starts true when a rating for this account waits             |
+| `features/today/components/TodayView.tsx` | the carry-failed notice above the plan card, with Try again                                                 |
+
+- The guest focus is saved once, at the first attempt, and only when the guest chose one (`hasGuestFocus`). Try again never sends it again.
+- The rating goes to `POST /v1/review/result` as `{ itemType: "word", itemId, rating, skillDimension: "digital_recognition" }`.
+  The `itemId` is the `wordId` from `GET /v1/readers/words/:glyph` for 茶, never a fixed id.
+- The record is cleared only when the rating lands. A skipped card (`rating: null`) sends nothing and is cleared.
+- A record marked for another account is ignored. Signing in to an existing account carries nothing.

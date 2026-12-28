@@ -43,7 +43,13 @@ function authValue(userId: string | null): AuthContextValue {
     isLoading: false,
     isAuthenticated: userId !== null,
     login: async () => {},
-    register: async () => {},
+    register: async () => ({
+      id: "u-test",
+      email: "test@example.com",
+      displayName: null,
+      createdAt: "",
+      updatedAt: "",
+    }),
     logout: async () => {},
     refreshTokens: async () => "",
   };

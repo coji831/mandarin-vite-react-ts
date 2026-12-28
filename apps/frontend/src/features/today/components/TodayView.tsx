@@ -5,18 +5,20 @@
  *   HSK frame: the title row (the global Menu sits in `AppTopBar`), the offline notice when offline, the focus toggle,
  *   the plan card when steps are due, the full-width primary Start (to `session_page`), then the secondary block:
  *   "Practise speaking" for everyday, "HSK shortcuts" for HSK. A saved daily run shows the resume screen instead
- *   (`TodayResumeView`, story 51-9).
+ *   (`TodayResumeView`, story 51-9). A guest sample rating still waiting for the account shows the carry-failed notice
+ *   above the plan card, with Try again (Epic 52 / Story 52-6).
  *
  * The HSK shortcuts link to the existing pages until epic 55 rebuilds them (question 10).
  */
 import { useAuth } from "features/auth";
+import { useGuestSampleCarry } from "features/first-visit";
 import { readRunSummary } from "features/session";
 import { useNavigate } from "react-router-dom";
 import { Alert, Box } from "@coji831/spine-react";
 import type { DailyStepList, Focus } from "@mandarin/shared-types";
 import { Button, PageHeader, PageStack } from "shared/components";
 import { hsk_page, session_page, speak_page, test_mock, write_page } from "shared/constants";
-import { OFFLINE_TITLE } from "../constants/copy";
+import { CARRY_FAILED_TITLE, CARRY_RETRY_LABEL, OFFLINE_TITLE } from "../constants/copy";
 import { useTodayView } from "../hooks/useTodayView";
 import { resolveTodayScreen } from "../utils/todayScreen";
 import { planLine } from "../utils/stepLine";
@@ -38,6 +40,7 @@ export function TodayView() {
     savedRunStatus,
   } = useTodayView();
   const { user } = useAuth();
+  const carry = useGuestSampleCarry(user?.id ?? null);
   const screen = resolveTodayScreen({
     online,
     stepListStatus,
@@ -59,6 +62,9 @@ export function TodayView() {
       setFocus={setFocus}
       stepList={stepList}
       offline={screen === "offline"}
+      carryFailed={carry.failed}
+      carrySending={carry.sending}
+      onRetryCarry={() => void carry.retry()}
     />
   );
 }
@@ -69,9 +75,22 @@ interface TodayPlanViewProps {
   stepList: DailyStepList | null;
   offline: boolean;
   writeCount: number;
+  /** The guest sample rating is still waiting to be saved to the account (Epic 52 / Story 52-6). */
+  carryFailed: boolean;
+  carrySending: boolean;
+  onRetryCarry: () => void;
 }
 
-function TodayPlanView({ focus, setFocus, stepList, offline, writeCount }: TodayPlanViewProps) {
+function TodayPlanView({
+  focus,
+  setFocus,
+  stepList,
+  offline,
+  writeCount,
+  carryFailed,
+  carrySending,
+  onRetryCarry,
+}: TodayPlanViewProps) {
   const navigate = useNavigate();
 
   return (
@@ -79,6 +98,15 @@ function TodayPlanView({ focus, setFocus, stepList, offline, writeCount }: Today
       <PageHeader title="Today" />
 
       {offline ? <Alert tone="neutral" title={OFFLINE_TITLE} /> : null}
+
+      {carryFailed ? (
+        <Box as="section" variant="card" padding="lg" aria-label="Sample not saved">
+          <Alert tone="neutral" title={CARRY_FAILED_TITLE} />
+          <Button variant="secondary" loading={carrySending} onClick={onRetryCarry}>
+            {CARRY_RETRY_LABEL}
+          </Button>
+        </Box>
+      ) : null}
 
       {offline ? null : (
         <div role="group" aria-label="Focus" className="today-row flex gap-sm">

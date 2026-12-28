@@ -15,6 +15,8 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { RegisterForm, useAuth } from "../features/auth";
+import type { User } from "../features/auth";
+import { useGuestSampleCarry } from "../features/first-visit";
 import { auth_page, dashboard_page, login_page, start_page } from "shared/constants";
 import { PageShell, PageStack } from "shared/components";
 
@@ -44,6 +46,7 @@ export function RegisterPage() {
   const from = useMemo(() => resolveFrom(location.state), [location.state]);
   // Set by the create-account success, which runs before the auth state commits.
   const createdRef = useRef(false);
+  const carry = useGuestSampleCarry(null);
 
   // "Already authed" visits go back to `from`. A just-created account is sent to
   // the start screen by `handleCreated`, so this effect skips it.
@@ -59,9 +62,11 @@ export function RegisterPage() {
   // Forward `location.state` (carries `from`) so Login can honor it.
   const handleSwitchToLogin = () => navigate(login_page, { state: location.state });
 
-  // A new account opens the start screen whatever page it came from (Epic 52 / 52-4).
-  const handleCreated = () => {
+  // A new account carries the guest sample rating before the start screen opens (Epic 52 / 52-6). A failed carry keeps
+  // the rating on the device for Today's carry-failed notice; it never blocks the move to `/start`.
+  const handleCreated = async (user: User) => {
     createdRef.current = true;
+    await carry.send(user.id);
     navigate(start_page, { replace: true });
   };
 

@@ -47,7 +47,7 @@ vi.mock("features/auth", () => ({
     onSuccess,
     onSwitchToLogin,
   }: {
-    onSuccess?: () => void;
+    onSuccess?: (user: { id: string }) => void;
     onSwitchToLogin?: () => void;
   }) => (
     <div>
@@ -55,7 +55,7 @@ vi.mock("features/auth", () => ({
         type="button"
         onClick={() => {
           authStore.setAuthenticated(true);
-          onSuccess?.();
+          onSuccess?.({ id: "u-test" });
         }}
       >
         register-success

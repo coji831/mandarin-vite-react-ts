@@ -37,7 +37,13 @@ const defaultAuthValue: AuthContextValue = {
   isLoading: false,
   isAuthenticated: true,
   login: async () => {},
-  register: async () => {},
+  register: async () => ({
+    id: "u-story",
+    email: "story@example.com",
+    displayName: null,
+    createdAt: "",
+    updatedAt: "",
+  }),
   logout: async () => {},
   refreshTokens: async () => "mock-token",
 };

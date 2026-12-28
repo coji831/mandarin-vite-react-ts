@@ -235,9 +235,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // guest → user: evict BOTH buckets (the guest gate must not survive the
       // sign-up) before `setUser` triggers `usePhaseGate`'s refetch.
       clearPhaseGateCache();
-      setUser(await resolveSignedInUser(userData));
+      const created = await resolveSignedInUser(userData);
+      setUser(created);
       hadSessionRef.current = true;
       setSessionExpired(false);
+      return created;
     } finally {
       setIsLoading(false);
     }
