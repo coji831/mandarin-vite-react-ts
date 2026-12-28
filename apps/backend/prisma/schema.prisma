@@ -27,6 +27,10 @@ model User {
   scriptPreference  String?
   // Epic 51 / Story 51-1: the everyday or HSK focus; null reads as "everyday".
   focusPreference   String?
+  // Epic 52 / Story 52-2: when the learner skipped the start question; null means not skipped.
+  startSkippedAt    DateTime?
+  // Epic 52 / Story 52-2: when the learner skipped the listening practice; null means not skipped.
+  toneCheckSkippedAt DateTime?
   createdAt         DateTime            @default(now())
   updatedAt         DateTime            @updatedAt
   deletedAt         DateTime?

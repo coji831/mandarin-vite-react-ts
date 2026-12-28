@@ -292,7 +292,7 @@
     },
     {
       "route": "/start",
-      "component": "GoalRouterPage",
+      "component": "StartPage",
       "archetype": "wizard",
       "mode": "focus",
       "chrome": {

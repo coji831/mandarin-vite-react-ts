@@ -7,7 +7,7 @@ type: story
 
 # Story 52-2: Start screen and skipped steps
 
-**Status:** planned
+**Status:** completed
 
 ## Requirement
 
@@ -15,12 +15,12 @@ type: story
 
 ### Acceptance criteria
 
-- [ ] Continue saves focus and track, then opens the listening practice.
-- [ ] Skip records the skip, sets the standard HSK track when the account has none, and opens Today; a failed Skip
+- [x] Continue saves focus and track, then opens the listening practice.
+- [x] Skip records the skip, sets the standard HSK track when the account has none, and opens Today; a failed Skip
       write still opens Today.
-- [ ] Opened from a "choose your learning goal" link, Continue returns there.
-- [ ] A guest at `/start` or `/start/tone` is sent to `/`.
-- [ ] A failed save shows `start-savefail` and keeps the choice.
+- [x] Opened from a "choose your learning goal" link, Continue returns there.
+- [x] A guest at `/start` or `/start/tone` is sent to `/`.
+- [x] A failed save shows `start-savefail` and keeps the choice.
 
 ### Screens
 
@@ -38,11 +38,21 @@ type: story
 
 ## Verification
 
-| Command             | Result  |
-| ------------------- | ------- |
-| `npm run test:full` | pending |
+| Command                                                                             | Result                                                                                                          |
+| ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `npm run test:full` (`NODE_OPTIONS=--no-experimental-webstorage`)                   | pass: backend 374 files / 3788 tests; frontend 335 files / 2667 tests; shared-utils 1 file / 16 tests           |
+| `npm run typecheck --workspace=@mandarin/backend`                                   | pass                                                                                                            |
+| `npm run build`                                                                     | pass (frontend type-check included)                                                                             |
+| `npm run lint`                                                                      | pass: 0 errors, 34 warnings; the backend workspace has 6 errors in quiz and review nest files, not touched here |
+| `npm run format:check`                                                              | pass                                                                                                            |
+| `npm run check`                                                                     | pass: 13 of 13 gates                                                                                            |
+| `npm run design-audit:foundation`                                                   | pass: no page-anatomy, mode/chrome or session/route findings                                                    |
+| `npm run check:page-inventory`, `check:registry-stories`, `check:module-boundaries` | pass                                                                                                            |
+
+Not run here: `npm run test-storybook` (no story changed; a merge gate) and `npm run test:integration --workspace=@mandarin/backend` (the story is not the epic's last).
 
 ## Status
 
 - Commits: —
-- Not done / limitations: —
+- Landed: the start screen at `/start` (choice of Everyday talk or HSK exam, Skip, Continue, Try again after a failed save) on the registered-only route; the focus and goal writes on Continue; the skip write on Skip; the guest redirect on `/start` and `/start/tone`; the return to the linking page; `features/first-visit` with its services, hook and tests.
+- Not done / limitations: the choice is a radio group, not the frame's pill pair; `/start/tone` still renders the earlier tone-gate page until story 52-3 replaces it; the Menu entries and the Today notes belong to stories 52-4 and 52-7; the `GoalRouterWizard` files stay unrouted until a later story removes them; the migration `20261228141959_add_user_first_run_skips` is not applied to the Neon database and needs an owner-run deploy before the endpoints work there.

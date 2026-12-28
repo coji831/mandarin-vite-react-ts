@@ -112,6 +112,21 @@ export interface FocusEnvelope {
   data: FocusData;
 }
 
+/** The two skippable first-visit steps (epic 52 / story 52-2). */
+export type FirstRunStep = "start" | "toneCheck";
+
+/** Whether the signed-in learner skipped each first-visit step. Nothing recorded reads as `false`. */
+export interface FirstRunState {
+  startSkipped: boolean;
+  toneCheckSkipped: boolean;
+}
+
+/** Request body of `PUT /v1/preferences/first-run`: sets (`skipped: true`) or clears one step's skip. */
+export interface FirstRunUpdate {
+  step: FirstRunStep;
+  skipped: boolean;
+}
+
 /** One word of a daily run, as saved with the run so a resume shows the same words. */
 export interface SessionRunItem {
   id: string;

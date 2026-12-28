@@ -11,7 +11,7 @@
  * the no-track case (link to choose a goal), as the reader's `WordPopover`.
  */
 import { Button, Skeleton, TextLink } from "@coji831/spine-react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { Sheet } from "shared/components";
 import { login_page, start_page } from "shared/constants";
 import { useHanzi } from "shared/hooks";
@@ -31,6 +31,7 @@ export function WordSheet(props: WordSheetProps) {
 }
 
 function WordSheetContent({ isOpen, onClose, glyph }: WordSheetProps) {
+  const location = useLocation();
   const sheet = useWordSheet(glyph);
   const { text, lang } = useHanzi();
   const { lookup, word, saveAllowed, save } = sheet;
@@ -116,7 +117,9 @@ function WordSheetContent({ isOpen, onClose, glyph }: WordSheetProps) {
         {needsTrack && (
           <p className="font-xs text-secondary text-center m-0">
             <TextLink asChild>
-              <Link to={start_page}>Choose your learning goal to save words</Link>
+              <Link to={start_page} state={{ from: location.pathname + location.search }}>
+                Choose your learning goal to save words
+              </Link>
             </TextLink>
           </p>
         )}

@@ -11,7 +11,7 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 
 | Area | Documented | Partial | Undocumented | Active | Total |
 | --- | --- | --- | --- | --- | --- |
-| A1 Frontend Features | 6 | 5 | 21 | 32 | 32 |
+| A1 Frontend Features | 7 | 5 | 21 | 33 | 33 |
 | A2 Frontend Pages | 30 | 0 | 0 | 30 | 30 |
 | A3 Frontend Shared | 1 | 1 | 11 | 13 | 13 |
 | A4 Backend Modules | 23 | 11 | 1 | 35 | 35 |
@@ -25,7 +25,7 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 
 <a id="a1"></a>
 
-## A1 — Frontend Features (32)  ·  score 6/32 documented · 5 partial · 21 undocumented
+## A1 — Frontend Features (33)  ·  score 7/33 documented · 5 partial · 21 undocumented
 
 | Unit | Code | Doc | Status | Debt | Gate |
 | --- | --- | --- | --- | --- | --- |
@@ -39,6 +39,7 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 | dashboard | ✅ | apps/frontend/src/features/dashboard/docs/design.md | documented | — | module-boundaries |
 | exam-prep | ✅ | — | **undocumented** | **write features/exam-prep/docs/design.md** | module-boundaries |
 | explain | ✅ | — | **undocumented** | **write features/explain/docs/design.md** | module-boundaries |
+| first-visit | ✅ | apps/frontend/src/features/first-visit/docs/design.md | documented | — | module-boundaries |
 | focus | ✅ | — | **undocumented** | **write features/focus/docs/design.md** | module-boundaries |
 | foundations | ✅ | apps/frontend/src/features/foundations/docs/design.md | **partial** ⚠️ review (last-verified 2026-10-30 > 6 weeks) | — | module-boundaries |
 | goal-router | ✅ | apps/frontend/src/features/goal-router/docs/design.md | documented | — | module-boundaries |

@@ -36,7 +36,7 @@
  */
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Box, Button, Icon, Skeleton, TextLink } from "@coji831/spine-react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { start_page, login_page } from "shared/constants";
 import { openHub } from "shared/store";
 import { useAudioItemPlayback, useHanzi } from "shared/hooks";
@@ -49,6 +49,7 @@ import "./WordPopover.css";
 const SINGLE_HAN_CHARACTER = /^\p{Script=Han}$/u;
 
 export function WordPopover({ explainSlot }: { explainSlot?: ReactNode } = {}) {
+  const location = useLocation();
   const popoverRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
 
@@ -281,7 +282,9 @@ export function WordPopover({ explainSlot }: { explainSlot?: ReactNode } = {}) {
           {needsTrack && (
             <p className="font-xs text-secondary text-center m-0">
               <TextLink asChild>
-                <Link to={start_page}>Choose your learning goal to save words</Link>
+                <Link to={start_page} state={{ from: location.pathname + location.search }}>
+                  Choose your learning goal to save words
+                </Link>
               </TextLink>
             </p>
           )}

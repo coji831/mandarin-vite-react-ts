@@ -19,11 +19,12 @@ export class FocusPreferenceRepository implements FocusStore {
     }
   }
 
+  /** Saves the focus and clears both first-visit skips in the same write (epic 52 / story 52-2). */
   async save(userId: string, focus: Focus): Promise<void> {
     try {
       await prisma.user.update({
         where: { id: userId },
-        data: { focusPreference: focus },
+        data: { focusPreference: focus, startSkippedAt: null, toneCheckSkippedAt: null },
         select: { id: true },
       });
     } catch (error) {
