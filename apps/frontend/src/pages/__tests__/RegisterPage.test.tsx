@@ -1,10 +1,10 @@
 /**
  * @file pages/__tests__/RegisterPage.test.tsx
- * @description Tests for RegisterPage return-to-origin behavior (Story 22.4
- * follow-up, Issue 1): after a successful registration the user returns to
- * `location.state.from`, with a dashboard fallback when `from` is absent,
- * non-relative, or points back at /auth/*; the Register ⇄ Login switch
- * forwards `from`; authed users are redirected away from /auth/register.
+ * @description Tests for RegisterPage navigation (Epic 52 / Story 52-4): a newly
+ * created account opens `/start` whatever `location.state.from` says; the
+ * Register ⇄ Login switch forwards `from`; an already-authed visit is
+ * redirected to `from` (dashboard fallback when absent, non-relative, or
+ * pointing back at /auth/*).
  *
  * `features/auth` is mocked with a MUTABLE store. The stub RegisterForm flips
  * `isAuthenticated` false→true (replacing the snapshot so useSyncExternalStore
@@ -91,44 +91,31 @@ function renderRegisterPage(entry: string | { pathname: string; state?: { from?:
   );
 }
 
-describe("RegisterPage return-to-origin", () => {
+describe("RegisterPage create-account navigation", () => {
   beforeEach(() => {
     authStore.reset();
   });
 
-  it("navigates to `location.state.from` on the false→true auth transition", async () => {
+  it("opens /start after create, whatever page the visitor came from", async () => {
     const user = userEvent.setup();
     renderRegisterPage({ pathname: "/auth/register", state: { from: "/library/grammar" } });
     await user.click(screen.getByRole("button", { name: "register-success" }));
-    expect(await screen.findByText("Grammar Page")).toBeInTheDocument();
+    expect(await screen.findByText("Goal Router Page")).toBeInTheDocument();
+    expect(screen.queryByText("Grammar Page")).not.toBeInTheDocument();
   });
 
-  it("returns to the goal router after registration when `from` is /start", async () => {
+  it("opens /start after create when `from` is absent", async () => {
     const user = userEvent.setup();
-    renderRegisterPage({ pathname: "/auth/register", state: { from: "/start" } });
+    renderRegisterPage("/auth/register");
     await user.click(screen.getByRole("button", { name: "register-success" }));
     expect(await screen.findByText("Goal Router Page")).toBeInTheDocument();
   });
 
-  it("falls back to the dashboard when `from` is absent", async () => {
-    const user = userEvent.setup();
-    renderRegisterPage("/auth/register");
-    await user.click(screen.getByRole("button", { name: "register-success" }));
-    expect(await screen.findByText("Dashboard Page")).toBeInTheDocument();
-  });
-
-  it("falls back to the dashboard when `from` points back at /auth/*", async () => {
+  it("opens /start after create when `from` points back at /auth/*", async () => {
     const user = userEvent.setup();
     renderRegisterPage({ pathname: "/auth/register", state: { from: "/auth/login" } });
     await user.click(screen.getByRole("button", { name: "register-success" }));
-    expect(await screen.findByText("Dashboard Page")).toBeInTheDocument();
-  });
-
-  it("falls back to the dashboard when `from` is non-relative (//host or http://…)", async () => {
-    const user = userEvent.setup();
-    renderRegisterPage({ pathname: "/auth/register", state: { from: "//evil.example" } });
-    await user.click(screen.getByRole("button", { name: "register-success" }));
-    expect(await screen.findByText("Dashboard Page")).toBeInTheDocument();
+    expect(await screen.findByText("Goal Router Page")).toBeInTheDocument();
   });
 
   it("forwards `location.state` (from) when switching to Login", async () => {

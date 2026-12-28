@@ -65,8 +65,36 @@ describe("AppTopBar menu", () => {
   it("lists the signed-in items in wireframe order", () => {
     renderBar();
     const dialog = openMenu();
-    expect(itemNames(dialog)).toEqual(["Library", "Assistant", "Settings"]);
+    expect(itemNames(dialog)).toEqual([
+      "Library",
+      "Assistant",
+      "Learning goal",
+      "Listening practice",
+      "Settings",
+    ]);
     expect(within(dialog).getByText("Signed in. Sign out is in Settings.")).toBeInTheDocument();
+  });
+
+  it("links the learning goal and listening practice entries to their routes", () => {
+    renderBar();
+    const dialog = openMenu();
+    expect(within(dialog).getByRole("link", { name: "Learning goal" })).toHaveAttribute(
+      "href",
+      "/start",
+    );
+    expect(within(dialog).getByRole("link", { name: "Listening practice" })).toHaveAttribute(
+      "href",
+      "/start/tone",
+    );
+  });
+
+  it("shows neither the goal choice nor listening practice to a guest", () => {
+    renderBar({ isAuthenticated: false });
+    const dialog = openMenu();
+    expect(within(dialog).queryByRole("link", { name: "Learning goal" })).not.toBeInTheDocument();
+    expect(
+      within(dialog).queryByRole("link", { name: "Listening practice" }),
+    ).not.toBeInTheDocument();
   });
 
   it("lists the guest items in wireframe order, with no feedback entry", () => {

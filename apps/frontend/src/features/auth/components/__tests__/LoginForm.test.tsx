@@ -1,32 +1,56 @@
 /**
  * @file features/auth/components/__tests__/LoginForm.test.tsx
- * @description Tests for LoginForm — login error announced via role="alert" (WCAG).
- * VisFix W4: the error box is a live region (role="alert") so screen readers
- * announce "Failed to authenticate" immediately.
+ * @description Tests for LoginForm (Epic 52 / Story 52-4): the notice is announced via role="alert" (WCAG) and comes
+ * from the server's error code or a 429; the typed email is kept after a failed attempt.
  */
 
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { LoginForm } from "../LoginForm";
+import { AuthError } from "../../utils/authErrors";
+
+const { loginMock } = vi.hoisted(() => ({ loginMock: vi.fn() }));
 
 vi.mock("../../context/AuthContext", () => ({
-  useAuth: () => ({
-    login: vi.fn().mockRejectedValue(new Error("Invalid email or password")),
-  }),
+  useAuth: () => ({ login: loginMock }),
 }));
 
-describe("LoginForm", () => {
-  it("renders the login error inside an alert live region", async () => {
-    const user = userEvent.setup();
-    render(<LoginForm />);
+async function submit(email: string) {
+  const user = userEvent.setup();
+  render(<LoginForm />);
+  await user.type(screen.getByLabelText("Email"), email);
+  await user.type(screen.getByLabelText("Password"), "wrong-password");
+  await user.click(screen.getByRole("button", { name: /login/i }));
+}
 
-    await user.type(screen.getByLabelText("Email"), "user@example.com");
-    await user.type(screen.getByLabelText("Password"), "wrong-password");
-    await user.click(screen.getByRole("button", { name: /login/i }));
+describe("LoginForm", () => {
+  beforeEach(() => {
+    loginMock.mockReset();
+  });
+
+  it("shows the wrong-password notice from the INVALID_CREDENTIALS code and keeps the email", async () => {
+    loginMock.mockRejectedValue(new AuthError(401, "INVALID_CREDENTIALS", "Login failed"));
+    await submit("user@example.com");
 
     const alert = await screen.findByRole("alert");
-    expect(alert).toHaveTextContent("Invalid email or password");
+    expect(alert).toHaveTextContent("Wrong email or password.");
+    expect(screen.getByLabelText("Email")).toHaveValue("user@example.com");
+  });
+
+  it("shows the rate-limit notice on a 429 and keeps the email", async () => {
+    loginMock.mockRejectedValue(new AuthError(429, "RATE_LIMIT_EXCEEDED", "Login failed"));
+    await submit("user@example.com");
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Too many tries. Wait a minute.");
+    expect(screen.getByLabelText("Email")).toHaveValue("user@example.com");
+  });
+
+  it("falls back to the generic notice for a failure with no known code", async () => {
+    loginMock.mockRejectedValue(new Error("Network down"));
+    await submit("user@example.com");
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Login failed");
   });
 
   it("shows no alert before a failed submission", () => {

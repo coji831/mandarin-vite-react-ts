@@ -7,6 +7,7 @@ import { useState, FormEvent } from "react";
 import { useAuth } from "../context/AuthContext";
 import { Box, Input, TextLink } from "@coji831/spine-react";
 import { Button } from "shared/components";
+import { authNotice } from "../utils/authErrors";
 import "./AuthForm.css";
 
 type LoginFormProps = {
@@ -30,7 +31,7 @@ export function LoginForm({ onSwitchToRegister, onSuccess }: LoginFormProps) {
       await login({ email, password });
       onSuccess?.();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Login failed");
+      setError(authNotice(err, "Login failed"));
     } finally {
       setIsLoading(false);
     }

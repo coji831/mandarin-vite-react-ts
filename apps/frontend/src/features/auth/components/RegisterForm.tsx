@@ -7,6 +7,7 @@ import { useState, FormEvent } from "react";
 import { useAuth } from "../context/AuthContext";
 import { Box, Input, TextLink } from "@coji831/spine-react";
 import { Button } from "shared/components";
+import { authNotice } from "../utils/authErrors";
 import "./AuthForm.css";
 
 type RegisterFormProps = {
@@ -66,7 +67,7 @@ export function RegisterForm({ onSwitchToLogin, onSuccess }: RegisterFormProps) 
       });
       onSuccess?.();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Registration failed");
+      setError(authNotice(err, "Registration failed"));
     } finally {
       setIsLoading(false);
     }
@@ -79,7 +80,11 @@ export function RegisterForm({ onSwitchToLogin, onSuccess }: RegisterFormProps) 
         <h1 className="text-primary font-2xl fw-600 tracking-tight text-center">Create Account</h1>
 
         {error && (
-          <Box variant="error" className="auth-form-error bg-error-bg text-error font-sm">
+          <Box
+            variant="error"
+            role="alert"
+            className="auth-form-error bg-error-bg text-error font-sm"
+          >
             {error}
           </Box>
         )}

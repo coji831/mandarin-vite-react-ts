@@ -45,12 +45,12 @@ Both pages are centered-card layouts with a clean, minimal design.
 
 ### States per form
 
-| State       | Handling                                                      |
-| ----------- | ------------------------------------------------------------- |
-| **Default** | Empty form with email/password fields                         |
-| **Loading** | Submit button shows spinner (`loading` prop), fields disabled |
-| **Error**   | Inline error message above the form                           |
-| **Success** | Redirect to dashboard after login/register                    |
+| State       | Handling                                                                                                                                                                                   |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Default** | Empty form with email/password fields                                                                                                                                                      |
+| **Loading** | Submit button shows spinner (`loading` prop), fields disabled                                                                                                                              |
+| **Error**   | Inline alert above the form; the notice comes from the server's error code (`USER_EXISTS`, `INVALID_CREDENTIALS`) or a 429 (`Too many tries. Wait a minute.`), and the typed email is kept |
+| **Success** | Login returns to the page it came from; a new account opens `/start` (Epic 52 / Story 52-4)                                                                                                |
 
 ---
 

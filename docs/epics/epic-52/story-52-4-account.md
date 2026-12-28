@@ -7,7 +7,7 @@ type: story
 
 # Story 52-4: Create account and sign in
 
-**Status:** planned
+**Status:** completed
 
 ## Requirement
 
@@ -15,8 +15,8 @@ type: story
 
 ### Acceptance criteria
 
-- [ ] A new account opens `/start` whatever page it came from; sign in returns to where it came from.
-- [ ] A wrong password, a taken email and too many tries each show a notice and keep the typed email.
+- [x] A new account opens `/start` whatever page it came from; sign in returns to where it came from.
+- [x] A wrong password, a taken email and too many tries each show a notice and keep the typed email.
 
 ### Screens
 
@@ -33,11 +33,20 @@ type: story
 
 ## Verification
 
-| Command             | Result  |
-| ------------------- | ------- |
-| `npm run test:full` | pending |
+| Command                                                                             | Result                                                |
+| ----------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| `npm run test:full`                                                                 | pass: 374 + 340 + 1 files, 3788 + 2703 + 16 tests     |
+| `npm run test-storybook --workspace=@mandarin/frontend`                             | pass: 69 files, 299 tests                             |
+| `npm run check`                                                                     | pass: 13 of 13 gates                                  |
+| `npm run build` (frontend type-check and build)                                     | pass                                                  |
+| `npm run typecheck --workspace=@mandarin/backend`                                   | pass                                                  |
+| `npm run lint`                                                                      | 0 errors, 34 warnings (none new in the touched files) |
+| `npm run design-audit:foundation`                                                   | pass                                                  |
+| `npm run check:registry-stories`, `check:module-boundaries`, `check:page-inventory` | pass                                                  |
 
 ## Status
 
+- **Status:** completed. Create account and sign in use the server's error code and the 429 notice; a new account
+  opens `/start`; the Menu adds the learning goal and listening practice entries for signed-in users.
 - Commits: —
-- Not done / limitations: —
+- Not done / limitations: none against the ACs. The six backend eslint errors named in the brief did not appear in this run (`npm run lint` reports 0 errors).

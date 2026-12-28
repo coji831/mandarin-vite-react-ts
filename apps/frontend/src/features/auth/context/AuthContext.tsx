@@ -27,6 +27,7 @@ import { clearLogoutCallback, requestAccessToken, setLogoutCallback } from "serv
 import { clearPhaseGateCache, purgeLegacyPhaseGateResidue } from "shared/services";
 import type { AuthContextValue, LoginCredentials, RegisterData, User } from "../types";
 import { authService } from "../services";
+import { readAuthError } from "../utils/authErrors";
 
 export const AuthContext = createContext<AuthContextValue | null>(null);
 
@@ -194,8 +195,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       });
 
       if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.error || "Login failed");
+        throw await readAuthError(response, "Login failed");
       }
 
       const data = await response.json();
@@ -225,8 +225,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       });
 
       if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.error || "Registration failed");
+        throw await readAuthError(response, "Registration failed");
       }
 
       const responseData = await response.json();
