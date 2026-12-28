@@ -2,7 +2,7 @@
  * @file apps/backend/src/modules/assistant/__tests__/DailyStepListService.test.ts
  * @description Daily step list tests (Epic 51 / Story 51-2). The pure rule (`buildDailyStepList`): the fixed per-step
  *   estimates, the plain sum, the skipped zero-count steps and `made_for_you` never listed. The service with fakes: the
- *   guest path makes no read, a cold start is the empty list, and a learner's counts run through the shared scheduler.
+ *   guest path makes no read, a new account is offered new words, and a learner's counts run through the shared scheduler.
  */
 import { describe, it, expect, vi } from "vitest";
 import type { ContentDailyPlanTask } from "@mandarin/shared-types";

@@ -26,7 +26,6 @@ export const RUN_COPY = {
   answerKept: "Answer kept on this device; it will send again",
   playSlowly: "Play slowly",
   continue: "Continue",
-  missTip: "Keep the first low and let the second fall short and light.",
   noItem: "Nothing is due in this run right now.",
   noPassage: "No passage to read yet.",
   wordsKnownSuffix: "words you know",

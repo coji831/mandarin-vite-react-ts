@@ -16,6 +16,7 @@ import { PLAYBACK_SPEEDS } from "../../readers/constants";
 import type { Rating } from "../../review/types";
 import { RUN_COPY } from "../constants/runCopy";
 import { readPinyin, toneNames } from "../utils/pinyinMarks";
+import { missTip } from "../utils/missTip";
 import type { RatingStatus } from "../hooks/useSessionRun";
 import type { RunPassage } from "../services/runService";
 import { WordSheet } from "./WordSheet";
@@ -96,7 +97,7 @@ export function MissBody({ item, saved }: { item: SessionRunItem; saved: boolean
     <section className="flex-col gap-sm">
       <RunWord item={item} />
       <p className="font-lg fw-600 text-primary m-0">{`${marked}: ${toneNames(tones)}`}</p>
-      <Alert tone="neutral" title={RUN_COPY.missTip}>
+      <Alert tone="neutral" title={missTip(tones)}>
         <Button variant="secondary" className="w-full" disabled={isLoading} onClick={playSlowly}>
           {RUN_COPY.playSlowly}
         </Button>

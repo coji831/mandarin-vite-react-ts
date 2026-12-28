@@ -81,7 +81,7 @@ const SCREENS = [
   },
   // The guest `/` (the dashboard) keeps its place until epic 52 builds guest Today.
   { id: "today-guest", address: "/", state: { auth: "guest" }, rebuiltIn: 52 },
-  { id: "today-hsk", address: "/", state: { auth: "user", focus: "hsk" } },
+  { id: "today-hsk", address: "/", state: { auth: "user", focus: "hsk", hskWords: true } },
   { id: "today-back", address: "/", state: { auth: "user", away: 3 } },
   {
     id: "today-done",
@@ -92,7 +92,7 @@ const SCREENS = [
   { id: "today-error", address: "/", state: { auth: "user", steps: "error" } },
   { id: "today-offline", address: "/", state: { auth: "user", offline: true } },
   { id: "today-resume", address: "/", state: { auth: "user", savedRun: "answer" } },
-  { id: "session-front", address: "/session", state: { auth: "user" } },
+  { id: "session-front", address: "/session", state: { auth: "user", focus: "hsk" } },
   {
     id: "session-answer",
     address: "/session",
@@ -476,7 +476,7 @@ async function stubApi(page, state) {
       }
       if (path.endsWith("/v1/review/items")) {
         const source = new URL(req.url()).searchParams.get("source");
-        const due = state.focus === "hsk" ? HSK_ITEMS : DUE_ITEMS;
+        const due = state.hskWords ? HSK_ITEMS : DUE_ITEMS;
         return json(200, source === "new" ? [NEW_WORD] : due);
       }
       if (path.endsWith("/v1/readers/passages")) {
