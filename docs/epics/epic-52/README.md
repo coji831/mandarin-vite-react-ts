@@ -151,6 +151,27 @@ story rules, approved by the owner 2026-12-28:
 | Screen     | Difference        | Class         |
 | ---------- | ----------------- | ------------- |
 | Guest menu | no Feedback entry | Later epic 57 |
+| Login      | "Don't have an account?" line above the link; the frame shows only the button | Open, owner to class or remove |
+| Auth design doc | `features/auth/docs/design.md` still describes the old "Register" and "Login" links | Doc drift, to fix |
+
+## Open items for external audit
+
+Recorded 2026-12-28 for an external audit. Status as of the last build; none is closed.
+
+- **Epic status:** README `Status` is `planned`. Acceptance criteria 1 (21 screens match frames) and 2 (e2e fake data uses shared types) are not met. The epic is not closed.
+- **Screen check (story 52-8):** `npm run e2e:screens` with `EPIC=52` has never been run. No screen has been checked visually against its frame. The e2e entries for the 21 ids were added from code reading.
+- **e2e fixtures:** `apps/frontend/e2e/screens.e2e.mjs` is untyped `.mjs`; its fake data is not checked against the shared types. No shared drill type exists.
+- **Copy and labels:** the built copy was aligned to the wireframe for the error notices, the register and login headings, buttons, links and field labels. The login page still has the "Don't have an account?" line (see Differences).
+- **Signed-in session summary:** the "Save by creating an account" button is kept off the signed-in summary under a dated note (`signedOff: 2026-12-28`). The wireframe draws it there.
+- **Database migration:** `apps/backend/prisma/migrations/20261228141959_add_user_first_run_skips` (the two nullable `User` columns) is not applied to the Neon database. The launch precondition needs an owner-run migrate deploy before the first-run endpoints work there.
+- **Unplanned database changes:** a `prisma migrate dev` run during story 52-2 applied three pre-existing migrations to the Neon database (`20261227120000_add_user_focus_preference`, `20261228120000_add_session_run`, `20261228130000_add_session_run_state`). The owner accepted them; they are not from this epic.
+- **Node version:** tests were run on Node v26 with `NODE_OPTIONS=--no-experimental-webstorage`; the repo pins Node 24. The owner accepted v26.
+- **Seed audit (story 52-3):** the rule "all 40 syllables listened to, misread character replaced in seed data" is not done. It needs a person to listen to the audio.
+- **Listening practice Play:** the tones frame's Play speaks five tone syllables (妈 麻 马 骂 吗). The wireframe does not say what Play speaks; this is an engineer's choice awaiting review.
+- **Backend lint:** six pre-existing ESLint errors (unused variables) in `quiz` and `review` nest files were reported during 52-1 and 52-2; they did not reproduce in a later run. Unverified.
+- **Integration tests:** `learner-chain-e2e.test.ts` (52-1) and the `npm run test:integration` run were not executed; they need a disposable `TEST_DATABASE_URL`.
+- **Commit permission:** commits were made under "keep commits local" until the owner said "commit allowed" for the register and login label change (`46644530`), and for the earlier local commits in the same reply.
+- **Leftovers from story 52-1:** `ERROR_MESSAGES.TONE_GATE_REQUIRED` and `HANDWRITING_SUPPRESSED` remain in `packages/shared-constants` unused; `DailyPlanStrip` is still unrouted and not deleted.
 
 ## Design note
 
