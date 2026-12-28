@@ -12,10 +12,13 @@ import type {
 } from "@mandarin/shared-types";
 import { apiClient } from "shared/api";
 
-/** GET /v1/session/run: the saved run, or null when none is saved. */
+/** GET /v1/session/run: the run saved today, or null. A run left from an earlier day is not resumed. */
 export async function fetchSavedRun(): Promise<SessionRunSnapshot | null> {
   const response = await apiClient.get<SessionRunEnvelope>(ROUTE_PATTERNS.sessionRun);
-  return response.data.data.run;
+  const run = response.data.data.run;
+  // Days are the learner's own, so the two dates are compared in local time.
+  const today = new Date().toDateString();
+  return run && new Date(run.updatedAt).toDateString() === today ? run : null;
 }
 
 /** PUT /v1/session/run: saves the position; the server keeps one row per learner. */

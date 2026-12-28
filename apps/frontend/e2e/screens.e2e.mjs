@@ -411,7 +411,8 @@ function savedRun(state) {
       writeIndex: 0,
       newWordsLeft: 120,
     },
-    updatedAt: "2026-12-27T09:00:00.000Z",
+    // Only a run saved today is resumed.
+    updatedAt: new Date().toISOString(),
   };
 }
 

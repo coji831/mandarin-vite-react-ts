@@ -269,7 +269,7 @@ describe("TodayView", () => {
               itemIndex: 0,
               step: "front",
               state: null,
-              updatedAt: "2026-12-27T10:00:00.000Z",
+              updatedAt: new Date().toISOString(),
             },
           },
         }),
@@ -294,7 +294,7 @@ describe("TodayView", () => {
       http.get(SESSION_RUN_URL, () =>
         HttpResponse.json({
           success: true,
-          data: { run: { itemIndex: 3, step: "sentence", updatedAt: "2026-12-27T10:00:00.000Z" } },
+          data: { run: { itemIndex: 3, step: "sentence", updatedAt: new Date().toISOString() } },
         }),
       ),
     );
