@@ -27,6 +27,7 @@ type: story
 
 ### Rules
 
+- A sample with no rating (skipped card) sends nothing and is cleared.
 - The word id comes from the word lookup, never a fixed id.
 - The body is `{ itemType: "word", itemId, rating, skillDimension: "digital_recognition" }`, so the run does not offer
   茶 as new.

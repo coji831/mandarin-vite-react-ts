@@ -15,7 +15,7 @@ Give a visitor something to learn before asking for an account, and take a new l
 
 ## Scope
 
-**In:** 22 screens (the epic 52 row of the [screen map](../../planning/epics-50-58.md#screen-map)).
+**In:** 21 screens (the epic 52 row of the [screen map](../../planning/epics-50-58.md#screen-map)).
 **Out:** Progress counts -> 53; reader screens -> 54; HSK pages -> 55; Settings, Library, Profile -> 57.
 
 ## Seam contracts
@@ -55,22 +55,25 @@ Give a visitor something to learn before asking for an account, and take a new l
 
 ## States
 
-| State            | Where                                                                                                |
-| ---------------- | ---------------------------------------------------------------------------------------------------- |
-| Guest            | `today-guest`, `today-guest-done`, the sample; no path to the listening practice                     |
-| New account      | `start`; after Skip, `today-nofocus`; after Do this later, `today-tone-reminder`                     |
-| Error            | `start-savefail`, `tone-error`, `register-error`, `login-error`, `guest-error`, `today-carry-failed` |
-| Loading          | `today-loading` for Today; buttons show their loading state on submit                                |
-| Offline          | Sign in, create account and the practice load show their error state                                 |
-| Stale saved data | A guest sample from an earlier day stays done; a record marked for another account is ignored        |
+| State            | Where                                                                                         |
+| ---------------- | --------------------------------------------------------------------------------------------- |
+| Guest            | `today-guest`, `today-guest-done`, the sample; no path to the listening practice              |
+| New account      | `start`; after Skip, `today-nofocus`; after Do this later, `today-tone-reminder`              |
+| Error            | `start-savefail`, `tone-error`, `register-error`, `login-error`, `today-carry-failed`         |
+| Loading          | `today-loading` for Today; buttons show their loading state on submit                         |
+| Offline          | Sign in, create account and the practice load show their error state                          |
+| Stale saved data | A guest sample from an earlier day stays done; a record marked for another account is ignored |
 
 ## Impact
 
 - `/` for a guest: `DashboardGuest` is replaced by guest Today.
 - `/session` for a guest: the 5-word run is replaced by the sample; `?type=` review is unchanged.
-- `/start`: the 4-question goal wizard is replaced by one question. Callers to check: `DailyPlanStrip`,
-  `WordPopover`, `WordSheet`, `TransitionSteps`, `GoalRouterCommitArea`.
-- Register: a new account goes to `/start` instead of Today; sign in still returns to where it came from.
+- `/start`, `/start/tone`: one question and the listening practice; guests are sent to `/`.
+- Callers of those two routes: `DashboardPage` "Study setup" links (removed), `WordPopover`, `WordSheet`,
+  `TransitionSteps`, the legacy redirects, `goal-router-capture.e2e.mjs`; unreachable after this epic:
+  `GoalRouterWizard`, `GoalRouterCommitArea`, `useToneGate`; unrouted: `DailyPlanStrip`.
+- Menu (epic 50's screen): two signed-in entries are added.
+- Register: a new account goes to `/start`; sign in still returns to where it came from.
 - Existing accounts see no new note: the notes need a recorded skip.
 
 ## Stories
@@ -91,7 +94,7 @@ Give a visitor something to learn before asking for an account, and take a new l
 - [ ] A guest finishes the sample and keeps it on the device; creating an account moves the rating over.
 - [ ] A new account can skip both steps and start a run; nothing is locked by the tone step or the chosen path.
 - [ ] After either goal choice, saving a word works.
-- [ ] The 22 screens match their frames, controls, states and value sources; `screens.e2e.mjs` runs with `EPIC` = 52.
+- [ ] The 21 screens match their frames, controls, states and value sources; `screens.e2e.mjs` runs with `EPIC` = 52.
 
 ## Deferrals
 
@@ -135,12 +138,13 @@ Changed after the independent plan audit; approved by the owner, 2026-12-28:
 - Drill audio is text to speech of each character.
 - Sign in and create account read the server's error code.
 
-## Open from the plan audit
+Settled from the audit's other findings, 2026-12-28. The first two are the owner's answers; the rest are in the
+story rules, approved by the owner 2026-12-28:
 
-Not yet in the plan (its Should findings): saving a word after Skip; where existing accounts and guests open the goal
-choice once "Study setup" is gone; guest targets; register ignoring the return address; Today notes against the other
-Today states; guest sample gaps; the list of `/start` callers; a Skip whose save fails; the writing refusals to name in
-52-1; Close bar and password text differences.
+- Skip sets the standard HSK track when the account has none, so saving a word works.
+- Existing accounts open the goal choice and listening practice from two Menu entries.
+- Guests are sent from `/start` to `/`; the sample has no load error and `guest-error` is dropped.
+- Today's skip notes show only on the plan view, one at a time.
 
 ## Differences from the wireframe
 

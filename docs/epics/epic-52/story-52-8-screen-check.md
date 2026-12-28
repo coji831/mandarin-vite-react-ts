@@ -15,7 +15,7 @@ type: story
 
 ### Acceptance criteria
 
-- [ ] `EPIC` is 52 and all 22 ids are listed; each compares its text.
+- [ ] `EPIC` is 52 and all 21 ids; the two new Menu entries lose their `deferred` mark are listed; each compares its text.
 - [ ] Its fake data uses the shared types' field names.
 
 ### Rules

@@ -38,6 +38,7 @@ This is the tone step of epic 52. The spoken check needs a tone scorer, which is
 - The wrong choice is the two readings swapped; the order of the two choices is random.
 - Before the story closes, all 40 syllables are listened to; a misread character is replaced in the seed data.
 - Leaving part way starts again at pair 1; nothing is kept on the device.
+- No Close bar above these screens: the frames draw none.
 
 ## Verification
 

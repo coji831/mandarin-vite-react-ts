@@ -15,16 +15,16 @@ type: story
 
 ### Acceptance criteria
 
-- [ ] A new account opens `/start`; sign in returns to where it came from.
+- [ ] A new account opens `/start` whatever page it came from; sign in returns to where it came from.
 - [ ] A wrong password, a taken email and too many tries each show a notice and keep the typed email.
 
 ### Screens
 
-| Screen                 | Frame                                     | Controls (variant · text → target)                                                                                                     | States                | Value sources                   |
-| ---------------------- | ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | --------------------- | ------------------------------- |
-| `register`             | Close and title on one row, form, buttons | Close -> `/`; fields Email, Password, Confirm password, Display name (optional); primary · Create account; secondary · Sign in instead | loading, field errors | password rule of the built form |
-| `register-error`       | as `register` with a notice               | same                                                                                                                                   | error                 | server answer                   |
-| `login`, `login-error` | Close and title, form, buttons            | Email, Password; primary · Sign in; secondary · Create account                                                                         | loading, error        | server answer                   |
+| Screen                 | Frame                                     | Controls (variant · text → target)                                                                                                     | States                | Value sources                                            |
+| ---------------------- | ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | --------------------- | -------------------------------------------------------- |
+| `register`             | Close and title on one row, form, buttons | Close -> `/`; fields Email, Password, Confirm password, Display name (optional); primary · Create account; secondary · Sign in instead | loading, field errors | password rule; field errors use the built form's wording |
+| `register-error`       | as `register` with a notice               | same                                                                                                                                   | error                 | server answer                                            |
+| `login`, `login-error` | Close and title, form, buttons            | Email, Password; primary · Sign in; secondary · Create account                                                                         | loading, error        | server answer                                            |
 
 ### Rules
 

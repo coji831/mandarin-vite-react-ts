@@ -65,7 +65,12 @@ const READER_TARGETS = {
 };
 
 const SCREENS = [
-  { id: "menu", address: "/", state: { auth: "user", menu: true }, deferred: { Feedback: 57 } },
+  {
+    id: "menu",
+    address: "/",
+    state: { auth: "user", menu: true },
+    deferred: { Feedback: 57, "Learning goal": 52, "Listening practice": 52 },
+  },
   {
     id: "menu-guest",
     address: "/",

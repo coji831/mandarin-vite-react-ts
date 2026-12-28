@@ -15,20 +15,25 @@ type: story
 
 ### Acceptance criteria
 
-- [ ] Continue saves focus and track, then opens the tone check.
-- [ ] Skip records the skip and opens Today.
+- [ ] Continue saves focus and track, then opens the listening practice.
+- [ ] Skip records the skip, sets the standard HSK track when the account has none, and opens Today; a failed Skip
+      write still opens Today.
+- [ ] Opened from a "choose your learning goal" link, Continue returns there.
+- [ ] A guest at `/start` or `/start/tone` is sent to `/`.
 - [ ] A failed save shows `start-savefail` and keeps the choice.
 
 ### Screens
 
-| Screen           | Frame                                                       | Controls (variant · text → target)                                                                         | States                                | Value sources                  |
-| ---------------- | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------- | ------------------------------ |
-| `start`          | title, question, one pair of choices; buttons at the bottom | choice · Everyday talk / HSK exam; secondary · Skip -> `today-nofocus`; primary · Continue -> `tone-intro` | default, pressed, loading on Continue | choice preset to Everyday talk |
-| `start-savefail` | as `start` with a notice                                    | secondary · Skip; primary · Try again                                                                      | error                                 | the failed request             |
+| Screen           | Frame                                                       | Controls (variant · text → target)                                                                         | States                                | Value sources                   |
+| ---------------- | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------- | ------------------------------- |
+| `start`          | title, question, one pair of choices; buttons at the bottom | choice · Everyday talk / HSK exam; secondary · Skip -> `today-nofocus`; primary · Continue -> `tone-intro` | default, pressed, loading on Continue | saved focus, else Everyday talk |
+| `start-savefail` | as `start` with a notice                                    | secondary · Skip; primary · Try again                                                                      | error                                 | the failed request              |
 
 ### Rules
 
-- Guests keep the choice on the device and write no track.
+- The server sets the default track on the skip write; it never replaces a track the account already has.
+- Opened from the Menu, the choice is preset to the saved focus.
+- No Close bar above these screens: the frames draw none.
 - Both writes succeed or the screen reports a failure.
 
 ## Verification
