@@ -1,9 +1,9 @@
 ---
 purpose: "Epic 51 plan: one Start that runs what is due, under the Today tab"
-status: planned
-last-verified: 2026-12-27
+status: completed-with-gaps
+last-verified: 2026-12-28
 type: planning
-epic-status: planned
+epic-status: completed-with-gaps
 dependencies: [50]
 ---
 

@@ -62,7 +62,7 @@ The per-class status vocabulary lives in
 Generated full tree — every tracked leaf (purpose · status · link), nested layer → small branch. `review` = stale > 6 weeks (machine override); scanned .md leaves must carry YAML front-matter (purpose/status/last-verified) — absence is a hard `check:system-map` failure; HTML leaves use a `<!-- last-verified: -->` marker.
 
 - [Layer 1 · Product / Business — review · 5 leaves](#layer-1)
-- [Layer 2 · Planning — planned · 37 leaves](#layer-2)
+- [Layer 2 · Planning — review · 37 leaves](#layer-2)
 - [Layer 3 · Architecture / Decisions — planned · 8 leaves](#layer-3)
 - [Layer 4 · Design System — review · 10 leaves](#layer-4)
 - [Layer 5 · Docs / Guides — review · 133 leaves](#layer-5)
@@ -88,7 +88,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 
 </details>
 
-<details id="layer-2"><summary>Layer 2 · Planning — planned · 37 leaves</summary>
+<details id="layer-2"><summary>Layer 2 · Planning — review · 37 leaves</summary>
 
 #### Planning
 
@@ -131,7 +131,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | Release readiness — minimal RBAC, end-to-end verification across every CR/PS path, feature flags, gated rollout and rollback. Carries MVP-14, 16, 17 and VER-01..04. | ratified | [docs/planning/epics/epic-48.md](planning/epics/epic-48.md) |
 | Traditional Characters — the pre-existing deferred epic, renumbered from 41. Not scheduled; kept so its scope and its re-derivation condition survive the rescope. | ratified | [docs/planning/epics/epic-49.md](planning/epics/epic-49.md) |
 | Shell: five tabs, new addresses with redirects, the top menu and the screen check the redesign epics build on | ratified | [docs/planning/epics/epic-50.md](planning/epics/epic-50.md) |
-| Epic 51 plan: one Start that runs what is due, under the Today tab | planned | [docs/planning/epics/epic-51.md](planning/epics/epic-51.md) |
+| Epic 51 plan: one Start that runs what is due, under the Today tab | completed | [docs/planning/epics/epic-51.md](planning/epics/epic-51.md) |
 
 #### Business requirements
 
@@ -205,7 +205,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | --- | --- | --- |
 | Complete guide for running the NestJS backend locally, understanding architecture, and following development best practices | active | [docs/guides/setup/backend-development.md](guides/setup/backend-development.md) |
 | Comprehensive PostgreSQL and Prisma setup for local development and production | active | [docs/guides/setup/database.md](guides/setup/database.md) |
-| Comprehensive guide for frontend development with React, TypeScript, and Vite | **review** | [docs/guides/setup/frontend-development.md](guides/setup/frontend-development.md) |
+| Comprehensive guide for frontend development with React, TypeScript, and Vite | active | [docs/guides/setup/frontend-development.md](guides/setup/frontend-development.md) |
 | Configure ESLint, Prettier, and TypeScript checking in the project | **review** | [docs/guides/setup/linting.md](guides/setup/linting.md) |
 | Configure Redis for caching, session management, and rate limiting | **review** | [docs/guides/setup/redis.md](guides/setup/redis.md) |
 | Monorepo-wide ESLint, Prettier, TypeScript, and Vitest configuration standards | **review** | [docs/guides/setup/tooling-standards.md](guides/setup/tooling-standards.md) |

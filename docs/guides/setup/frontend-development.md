@@ -1,7 +1,7 @@
 ﻿---
 purpose: "Comprehensive guide for frontend development with React, TypeScript, and Vite"
 status: active
-last-verified: 2026-08-02
+last-verified: 2026-12-28
 type: guide
 audience: frontend
 ---
@@ -294,7 +294,7 @@ and study pages. An excerpt:
   <Route path={root} element={<AppLayout />}>
     <Route index element={<DashboardPage />} />
     {learnRoutes}
-    <Route path={session_page} element={<ReviewPage />} />
+    <Route path={session_page} element={<SessionPage />} />
     <Route path={progress_page} element={<ProgressPage />} />
     {LEGACY_REDIRECTS.map(({ from, to }) => (
       <Route key={from} path={from} element={<LegacyRedirect to={to} />} />

@@ -1,7 +1,7 @@
 ---
 purpose: "Story 51-3: word sheet component opened in the shared Sheet"
 status: completed
-last-verified: 2026-12-27
+last-verified: 2026-12-28
 type: story
 ---
 

@@ -38,18 +38,18 @@ their frames, controls, states and value sources, and classes each difference in
 Final run: `npm run e2e:screens`, 104 PASS lines, 0 FAIL, exit 0, run time 2m56s (earlier runs: 4m32s, and 2m55s
 before the last fix). Each line is `screen @ viewport`: 320 and 360 are the phone widths, desktop is the desktop layout.
 
-| Command                                                       | Result                                                                                                              |
-| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `npm run e2e:screens` (final, after the fixes below)          | exit 0, 104 PASS, 0 FAIL, 2m56s; every screen below is PASS at all viewports it lists                               |
-| `npm run e2e:screens` (run 1, before the fixes)               | exit 1, 3 FAIL: `session-expired` at 320, 360 and desktop ("did not load": the sign-in button never showed), 4m32s  |
-| `npm run e2e:screens` (run 2, after the session fix)          | exit 1, 3 FAIL: `session-expired` at 320, 360 and desktop ("Sign in again" banner link is 93x24, under 44px), 2m55s |
-| `npm run format:check`                                        | exit 0                                                                                                              |
-| `npm run lint`                                                | exit 0: 0 errors, 33 warnings; none in a file this story touched                                                    |
-| `npm run lint:css --workspace=@mandarin/frontend`             | exit 0: 0 errors, 6 warnings (`declaration-no-important`, in files this story did not touch)                        |
-| `npm run build`                                               | exit 0                                                                                                              |
-| `NODE_OPTIONS=--no-experimental-webstorage npm run test:full` | exit 0: frontend 371 files / 3762 tests, backend 334 / 2681, shared-utils 1 / 16; all pass                          |
-| `npx vitest run` (session, review, layouts)                   | 41 files / 323 tests pass, after the RunFrame and AppLayout changes                                                 |
-| `npm run check:doc-links`                                     | not run in this story (Tier 2, gate 13); the red canary is the pre-existing spine one from 51-9, not this story     |
+| Command                                                       | Result                                                                                                                   |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `npm run e2e:screens` (final, after the fixes below)          | exit 0, 104 PASS, 0 FAIL, 2m56s; every screen below is PASS at all viewports it lists                                    |
+| `npm run e2e:screens` (run 1, before the fixes)               | exit 1, 3 FAIL: `session-expired` at 320, 360 and desktop ("did not load": the sign-in button never showed), 4m32s       |
+| `npm run e2e:screens` (run 2, after the session fix)          | exit 1, 3 FAIL: `session-expired` at 320, 360 and desktop ("Sign in again" banner link is 93x24, under 44px), 2m55s      |
+| `npm run format:check`                                        | exit 0                                                                                                                   |
+| `npm run lint`                                                | exit 0: 0 errors, 33 warnings; none in a file this story touched                                                         |
+| `npm run lint:css --workspace=@mandarin/frontend`             | exit 0: 0 errors, 6 warnings (`declaration-no-important`, in files this story did not touch)                             |
+| `npm run build`                                               | exit 0                                                                                                                   |
+| `NODE_OPTIONS=--no-experimental-webstorage npm run test:full` | exit 0: frontend 333 files / 2661 tests, backend 371 / 3765, srs-core 1 / 16 (re-measured 2026-12-28 at close); all pass |
+| `npx vitest run` (session, review, layouts)                   | 41 files / 323 tests pass, after the RunFrame and AppLayout changes                                                      |
+| `npm run check:doc-links`                                     | not run in this story (Tier 2, gate 13); the red canary is the pre-existing spine one from 51-9, not this story          |
 
 Per-screen result of the final run (`screen @ 320 / 360 / desktop`):
 

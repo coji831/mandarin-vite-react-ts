@@ -58,7 +58,7 @@ Depends on 51-2. Decided (question 1): yes, one session row per user, created he
 - Landed: the `SessionRun` table (one row per user: `itemIndex`, `step`, `updatedAt`), migration `20261228120000_add_session_run`;
   the `session-run` backend module with `GET`, `PUT` and `DELETE /v1/session/run` (`RequireAuthGuard`, the writes also
   `DenyAdminStudyWriteGuard`, `{ success, data }` envelope, `VALIDATION_ERROR` for a bad body); the route constant
-  `sessionRun`, the wire types, the OpenAPI path and the `Session` tag; the header counts (88 route paths, 27 backend modules).
+  `sessionRun`, the wire types, the OpenAPI path and the `Session` tag; the header counts. Re-measured 2026-12-28: the spec has 88 path keys (matches the header's "88 route paths"), but the header's "27 backend modules" does not match the 35 folders under `apps/backend/src/modules/`; the header text is pinned by tests and is not edited here.
   Frontend: the run saves its position on each change for a signed-in learner, restores it when `/session` loads, and clears
   the row at the summary; a restored item past the queue starts the run at the first item; Today shows `today-resume` when a
   row exists; a kept rating shows `session-savefail` on the post-rating steps, "Try again" resends the outbox and goes to read;
