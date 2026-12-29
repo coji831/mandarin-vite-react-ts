@@ -49,7 +49,13 @@ function makeAuthValue(isAuthenticated: boolean): AuthContextValue {
     isLoading: false,
     isAuthenticated,
     login: async () => undefined,
-    register: async () => undefined,
+    register: async () => ({
+      id: "u-test",
+      email: "test@example.com",
+      displayName: null,
+      createdAt: "",
+      updatedAt: "",
+    }),
     logout: async () => undefined,
     refreshTokens: async () => "mock-token",
   };

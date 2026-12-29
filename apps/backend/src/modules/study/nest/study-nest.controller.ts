@@ -3,11 +3,9 @@
  * @description NestJS controller for the study module (Epic 35 / Story 35-5).
  *
  * Route (`ROUTE_PATTERNS.studyQueue`):
- *   - `GET /v1/study/queue?limit=` with
- *     `@UseGuards(OptionalAuthGuard, RequireToneGateGuard)`. Registered
- *     learners need `PhaseGate.toneGatePassed === true`; guests need the
- *     server-signed HttpOnly `toneGateToken` cookie — otherwise 403
- *     `TONE_GATE_REQUIRED`.
+ *   - `GET /v1/study/queue?limit=` with `@UseGuards(OptionalAuthGuard)`. Open
+ *     to every caller: no tone pass is required, for a registered learner or a
+ *     guest (Epic 52 / Story 52-1).
  *
  * Fail-fast at the controller boundary: `limit` defaults to 20 and must be an
  * integer in 10–50, else 400 `VALIDATION_ERROR`. Unexpected failures map to
@@ -28,7 +26,6 @@ import type { Request } from "express";
 import type { StudyQueueResponse } from "@mandarin/shared-types";
 import { createLogger } from "../../../shared/utils/logger.js";
 import { OptionalAuthGuard } from "../../../nest/guards/optional-auth.guard.js";
-import { RequireToneGateGuard } from "../../../nest/guards/require-tone-gate.guard.js";
 import { StudyQueueService } from "../services/StudyQueueService.js";
 import type { StudyQueueIdentity } from "../types/index.js";
 
@@ -65,9 +62,9 @@ export function parseStudyQueueLimit(raw: unknown): number {
 export class StudyNestController {
   constructor(@Inject(StudyQueueService) private readonly studyQueueService: StudyQueueService) {}
 
-  /** GET /v1/study/queue — guarded by OptionalAuthGuard + RequireToneGateGuard. */
+  /** GET /v1/study/queue — optional sign-in; no tone-gate lock. */
   @Get("queue")
-  @UseGuards(OptionalAuthGuard, RequireToneGateGuard)
+  @UseGuards(OptionalAuthGuard)
   async getQueue(
     @Query("limit") limitQuery: unknown,
     @Req() req: Request,

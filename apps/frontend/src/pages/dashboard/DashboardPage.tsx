@@ -1,29 +1,22 @@
 /**
  * DashboardPage
  *
- * The `/` route (Epic 51 / Story 51-4). Thin container that owns the page anatomy (PageShell overview measure) and
- * chooses the body by identity:
+ * The `/` route (Epic 51 / Story 51-4; Epic 52 / Story 52-5). Thin container that owns the page anatomy (PageShell overview
+ * measure) and chooses the body by identity:
  * - signed-in learner: `TodayView` (the everyday and HSK Today screens, Epic 51)
- * - guest: `DashboardGuest` (the BM-2 wedge leads; registration is the outcome). The guest keeps this until epic 52.
+ * - guest: `GuestToday` (the sample offer, or the done state once the sample is finished on this device; Epic 52)
  *
- * Rework (§8): the guest's wedge CTA lands on the closest real surface. The phase-based dashboard sections are no
- * longer rendered on `/`; their components remain in `features/dashboard` until a later cleanup.
+ * Rework (§8): the phase-based dashboard sections are no longer rendered on `/`; their components remain in
+ * `features/dashboard` until a later cleanup.
  */
 import { usePhaseGate } from "shared/hooks";
 import { Skeleton } from "@coji831/spine-react";
-import { PageLinks, PageShell, PageStack } from "shared/components";
-import { ContentPlanStrip } from "features/content-plan";
-import { start_page, start_tone } from "shared/constants";
-import { DashboardGuest } from "features/dashboard";
+import { PageShell, PageStack } from "shared/components";
 import { useAuth } from "features/auth";
+import { GuestToday } from "features/first-visit";
 import { TodayView } from "features/today";
 
 export { DashboardPage };
-
-const SETUP_LINKS = [
-  { label: "Learning goal", to: start_page },
-  { label: "Tone check", to: start_tone },
-];
 
 function DashboardPage() {
   const { isAuthenticated, isLoading: authLoading } = useAuth();
@@ -51,25 +44,17 @@ function DashboardPage() {
   }
 
   if (isAuthenticated) {
-    // The setup links keep /start and /start/tone reachable from `/` (pageReachability gate). They sit below the Today
-    // frame and are not part of the wireframe; the difference is recorded in the story doc.
+    // The Menu reaches /start and /start/tone for a signed-in learner (Epic 52 / Story 52-4), so Today has no setup links.
     return (
       <PageShell archetype="overview" as="div">
         <TodayView />
-        <PageStack size="default">
-          <PageLinks label="Study setup" links={SETUP_LINKS} />
-        </PageStack>
       </PageShell>
     );
   }
 
   return (
     <PageShell archetype="overview" as="div">
-      <DashboardGuest />
-      <PageStack size="default">
-        <ContentPlanStrip />
-        <PageLinks label="Study setup" links={SETUP_LINKS} />
-      </PageStack>
+      <GuestToday />
     </PageShell>
   );
 }

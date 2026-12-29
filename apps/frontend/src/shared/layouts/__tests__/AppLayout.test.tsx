@@ -10,7 +10,7 @@
  * and the SideNav phase props are deleted), every tab is an ordinary
  * link for every visitor, and there is no guest region/banner/badge here —
  * guest state lives on the Browse dashboard (`features/dashboard`
- * `DashboardGuest`).
+ * guest Today in `features/first-visit`).
  *
  * Auth-page behavior (VisFix W5): Login AND Register must both render
  * standalone (no main nav sidebar), but the AppTopBar remains, with its Close link.
@@ -116,15 +116,21 @@ describe("AppLayout tabs (Epic 50 Story 50-2)", () => {
     },
   );
 
+  it.each(["/start", "/start/tone", "/auth/login", "/auth/register"])(
+    "renders no tabs and no Close bar on %s, which draws its own way out",
+    (path) => {
+      renderAppLayout(path);
+      expect(mainNavs()).toHaveLength(0);
+      expect(screen.queryByRole("link", { name: "Close" })).toBeNull();
+      expect(screen.getByText("page content")).toBeInTheDocument();
+    },
+  );
+
   it.each([
-    ["/start", "/"],
-    ["/start/tone", "/"],
     ["/test/quiz?type=cloze", "/hsk"],
     ["/test/mock", "/hsk"],
     ["/test/results", "/hsk"],
     ["/speak/prompt", "/speak"],
-    ["/auth/login", "/"],
-    ["/auth/register", "/"],
   ])("renders no tabs on %s and gives a Close link to %s", (path, exit) => {
     renderAppLayout(path);
     expect(mainNavs()).toHaveLength(0);

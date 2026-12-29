@@ -6,7 +6,6 @@
  *   - guest → `hidden` (no queue request is issued);
  *   - in-flight gate / queue → `loading`;
  *   - `activeTrack: null` → `no-track` (honest empty + goal-router CTA);
- *   - 403 `TONE_GATE_REQUIRED` → `gated` (tone-gate CTA);
  *   - any other failure → `error` (Alert + retry);
  *   - `standard_hsk` / `fast_casual` → `populated` with the server bands and
  *     `degraded` flag exposed (Epic 38 / Story 38-8: the fast_casual rail shows
@@ -21,7 +20,7 @@ import { useAuth } from "features/auth";
 import { toNormalizedError } from "shared/api";
 import { usePhaseGate } from "shared/hooks";
 import { ERROR_FALLBACK } from "../constants";
-import { StudyQueueGatedError, fetchStudyQueue, isToneGateRequiredError } from "../services";
+import { fetchStudyQueue } from "../services";
 import type { DailyPlanState } from "../types";
 
 export type UseDailyPlanResult = {
@@ -101,10 +100,6 @@ export function useDailyPlan(): UseDailyPlanResult {
       })
       .catch((error: unknown) => {
         if (cancelled) return;
-        if (error instanceof StudyQueueGatedError || isToneGateRequiredError(error)) {
-          setSnapshot({ status: "gated", plan: null, errorMessage: null });
-          return;
-        }
         setSnapshot({ status: "error", plan: null, errorMessage: resolveErrorMessage(error) });
       });
 

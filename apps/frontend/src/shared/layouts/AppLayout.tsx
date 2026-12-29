@@ -13,7 +13,7 @@
  * Story 25-3 / A25: the shell renders chrome + <Outlet /> only and reads NO
  * phase for navigation — `usePhaseGate`/`effectivePhase` and the SideNav
  * `phaseGate`/`requiredPhase` props are gone. Guest state is Browse-only and
- * lives on the dashboard (`features/dashboard` DashboardGuest), never here:
+ * lives on the dashboard (guest Today, `features/first-visit`), never here:
  * chrome is inherited by every route, so a guest region in this file would
  * occupy Focus surfaces permanently. Don't add one.
  *
@@ -48,6 +48,7 @@ import {
   chromeForMode,
   resolveCurrentTab,
   resolveTabHiddenExit,
+  hasOwnExit,
 } from "../constants/pageChrome";
 import { TABS } from "../constants/tabs";
 import { AppTopBar, BottomNav, ErrorCaptureConsentBanner, SideNav } from "shared/components";
@@ -149,7 +150,7 @@ function AppLayout({ initialCollapsed }: { initialCollapsed?: boolean } = {}) {
       )}
 
       <div className="app-main flex flex-col flex-1">
-        {!showTabs && !isDailyRun && (
+        {!showTabs && !isDailyRun && !hasOwnExit(location.pathname) && (
           <AppTopBar
             isAuthenticated={isAuthenticated}
             variant={chrome.topbar === "recessed" ? "recessed" : "standard"}

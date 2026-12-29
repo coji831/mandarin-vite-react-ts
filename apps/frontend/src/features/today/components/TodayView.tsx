@@ -5,20 +5,41 @@
  *   HSK frame: the title row (the global Menu sits in `AppTopBar`), the offline notice when offline, the focus toggle,
  *   the plan card when steps are due, the full-width primary Start (to `session_page`), then the secondary block:
  *   "Practise speaking" for everyday, "HSK shortcuts" for HSK. A saved daily run shows the resume screen instead
- *   (`TodayResumeView`, story 51-9).
+ *   (`TodayResumeView`, story 51-9). A guest sample rating still waiting for the account shows the carry-failed notice
+ *   above the plan card, with Try again (Epic 52 / Story 52-6). A skipped first-visit step shows one note above the plan
+ *   card, on the plan view only: the focus note after the start question was skipped (no focus toggle), or the
+ *   listening note after the tone step was skipped (Epic 52 / Story 52-7).
  *
  * The HSK shortcuts link to the existing pages until epic 55 rebuilds them (question 10).
  */
 import { useAuth } from "features/auth";
+import { useGuestSampleCarry } from "features/first-visit";
 import { readRunSummary } from "features/session";
 import { useNavigate } from "react-router-dom";
 import { Alert, Box } from "@coji831/spine-react";
 import type { DailyStepList, Focus } from "@mandarin/shared-types";
 import { Button, PageHeader, PageStack } from "shared/components";
-import { hsk_page, session_page, speak_page, test_mock, write_page } from "shared/constants";
-import { OFFLINE_TITLE } from "../constants/copy";
+import {
+  hsk_page,
+  session_page,
+  speak_page,
+  start_page,
+  start_tone,
+  test_mock,
+  write_page,
+} from "shared/constants";
+import {
+  CARRY_FAILED_TITLE,
+  CARRY_RETRY_LABEL,
+  NOTE_FOCUS_LABEL,
+  NOTE_FOCUS_TITLE,
+  NOTE_LISTENING_LABEL,
+  NOTE_LISTENING_TITLE,
+  OFFLINE_TITLE,
+} from "../constants/copy";
 import { useTodayView } from "../hooks/useTodayView";
 import { resolveTodayScreen } from "../utils/todayScreen";
+import { resolveTodayNote, type TodayNote } from "../utils/todayNote";
 import { planLine } from "../utils/stepLine";
 import { TodayBackView } from "./TodayBackView";
 import "./TodayView.css";
@@ -36,8 +57,11 @@ export function TodayView() {
     reloadStepList,
     savedRun,
     savedRunStatus,
+    firstRun,
   } = useTodayView();
   const { user } = useAuth();
+  const carry = useGuestSampleCarry(user?.id ?? null);
+  const note = resolveTodayNote({ carryFailed: carry.failed, firstRun });
   const screen = resolveTodayScreen({
     online,
     stepListStatus,
@@ -59,6 +83,10 @@ export function TodayView() {
       setFocus={setFocus}
       stepList={stepList}
       offline={screen === "offline"}
+      carryFailed={carry.failed}
+      carrySending={carry.sending}
+      onRetryCarry={() => void carry.retry()}
+      note={note}
     />
   );
 }
@@ -69,10 +97,28 @@ interface TodayPlanViewProps {
   stepList: DailyStepList | null;
   offline: boolean;
   writeCount: number;
+  /** The guest sample rating is still waiting to be saved to the account (Epic 52 / Story 52-6). */
+  carryFailed: boolean;
+  carrySending: boolean;
+  onRetryCarry: () => void;
+  /** The one skipped-step note (Epic 52 / Story 52-7), or null. Drawn on the plan view only. */
+  note: TodayNote | null;
 }
 
-function TodayPlanView({ focus, setFocus, stepList, offline, writeCount }: TodayPlanViewProps) {
+function TodayPlanView({
+  focus,
+  setFocus,
+  stepList,
+  offline,
+  writeCount,
+  carryFailed,
+  carrySending,
+  onRetryCarry,
+  note,
+}: TodayPlanViewProps) {
   const navigate = useNavigate();
+  // The focus note means no focus is saved yet, so it draws no focus toggle (wireframe `today-nofocus`).
+  const showNote = !offline && note !== null;
 
   return (
     <PageStack size="default">
@@ -80,7 +126,15 @@ function TodayPlanView({ focus, setFocus, stepList, offline, writeCount }: Today
 
       {offline ? <Alert tone="neutral" title={OFFLINE_TITLE} /> : null}
 
-      {offline ? null : (
+      {carryFailed ? (
+        <Alert tone="neutral" title={CARRY_FAILED_TITLE}>
+          <Button variant="secondary" loading={carrySending} onClick={onRetryCarry}>
+            {CARRY_RETRY_LABEL}
+          </Button>
+        </Alert>
+      ) : null}
+
+      {offline || carryFailed || note === "focus" ? null : (
         <div role="group" aria-label="Focus" className="today-row flex gap-sm">
           <Button
             className="flex-1 min-w-0"
@@ -101,6 +155,22 @@ function TodayPlanView({ focus, setFocus, stepList, offline, writeCount }: Today
         </div>
       )}
 
+      {showNote && note === "focus" ? (
+        <Alert tone="neutral" title={NOTE_FOCUS_TITLE}>
+          <Button variant="secondary" onClick={() => navigate(start_page)}>
+            {NOTE_FOCUS_LABEL}
+          </Button>
+        </Alert>
+      ) : null}
+
+      {showNote && note === "listening" ? (
+        <Alert tone="neutral" title={NOTE_LISTENING_TITLE}>
+          <Button variant="secondary" onClick={() => navigate(start_tone)}>
+            {NOTE_LISTENING_LABEL}
+          </Button>
+        </Alert>
+      ) : null}
+
       {stepList && stepList.steps.length > 0 ? (
         <TodayPlanCard
           minutes={stepList.totalEstimateMinutes}
@@ -113,9 +183,12 @@ function TodayPlanView({ focus, setFocus, stepList, offline, writeCount }: Today
       </Button>
 
       {offline ? null : focus === "everyday" ? (
-        <Button variant="secondary" onClick={() => navigate(speak_page)}>
-          Practise speaking
-        </Button>
+        // The note frames draw Start as the last control.
+        carryFailed || note !== null ? null : (
+          <Button variant="secondary" onClick={() => navigate(speak_page)}>
+            Practise speaking
+          </Button>
+        )
       ) : (
         <Box as="section" variant="card" padding="lg" aria-labelledby="today-hsk-shortcuts-title">
           <h2 id="today-hsk-shortcuts-title" className="font-md text-primary m-0">

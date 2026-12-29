@@ -1,17 +1,17 @@
 /**
  * @file apps/backend/src/modules/study/nest/__tests__/study-queue.http.test.ts
  * @description Route-matrix queue-half HTTP contract test (Epic 35 / Story
- *   35-5; moved Epic 29 AC2) against the real `GET /v1/study/queue` route.
+ *   35-5; moved Epic 29 AC2; opened Epic 52 / Story 52-1) against the real
+ *   `GET /v1/study/queue` route.
  *
  * Hermetic Nest app (no DB): the real `StudyNestController` + real
- * `OptionalAuthGuard` / `RequireToneGateGuard` + real `StudyQueueService` +
- * real `StudyQueueComposer` run behind fixture providers:
- *   - unpassed registered learner → 403 `TONE_GATE_REQUIRED` with the
- *     `["code","message","requestId"]` envelope keys;
- *   - fixture-passed learner (`PhaseGate.toneGatePassed = true`) → 200 banded
- *     `standard_hsk` queue;
- *   - guest without the signed gate token → 403;
- *   - guest with a valid signed token → 200 `activeTrack: null`, empty blocks;
+ * `OptionalAuthGuard` + real `StudyQueueService` + real `StudyQueueComposer`
+ * run behind fixture providers:
+ *   - registered learner with no tone pass → 200 banded `standard_hsk` queue
+ *     (no tone-gate lock);
+ *   - fast_casual learner with no tone pass → 200 spoken-first queue;
+ *   - guest with no cookie, or a tampered cookie → 200 `activeTrack: null`,
+ *     empty blocks;
  *   - invalid limit → 400 `VALIDATION_ERROR`; provider failure → 500
  *     `LOAD_FAILED`.
  */
@@ -21,7 +21,6 @@ import type { INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import request from "supertest";
 import cookieParser from "cookie-parser";
-import { ERROR_MESSAGES } from "@mandarin/shared-constants";
 
 vi.mock("../../../../shared/utils/logger.js", () => ({
   createLogger: vi.fn(() => ({ info: vi.fn(), warn: vi.fn(), error: vi.fn() })),
@@ -40,26 +39,10 @@ const { StudyQueueComposer } = await import("../../services/StudyQueueComposer.j
 const { StudyQueueRepository } = await import("../../repositories/StudyQueueRepository.js");
 const { STUDY_CANDIDATE_PROVIDER } = await import("../../types/index.js");
 const { OptionalAuthGuard } = await import("../../../../nest/guards/optional-auth.guard.js");
-const { RequireToneGateGuard, TONE_GATE_REQUIRED_ERROR } =
-  await import("../../../../nest/guards/require-tone-gate.guard.js");
 const { AppExceptionFilter } = await import("../../../../nest/exception.filter.js");
-const { ToneGatePassRepository } =
-  await import("../../../../shared/infrastructure/repositories/ToneGatePassRepository.js");
-const { TONE_GATE_TOKEN_COOKIE, ToneGateTokenService } =
-  await import("../../../../shared/infrastructure/security/ToneGateTokenService.js");
 const { JwtService } = await import("../../../../shared/infrastructure/security/JwtService.js");
 
 const jwtService = new JwtService();
-const tokenService = new ToneGateTokenService(jwtService);
-
-/** In-memory PhaseGate fixture state: `toneGatePassed` per user. */
-const fixtureToneGatePassed = new Map<string, boolean>([
-  ["unpassed-user", false],
-  ["passed-user", true],
-  ["failing-user", true],
-  ["casual-user", true],
-  ["casual-unpassed-user", false],
-]);
 
 function buildPools(size: number) {
   const make = (prefix: string, skillDimension: string, kind: string, itemType: string) =>
@@ -82,18 +65,12 @@ function buildPools(size: number) {
 
 const findLearnerProfile = vi.fn();
 const loadCandidates = vi.fn();
-const isToneGatePassed = vi.fn();
 
-describe("GET /v1/study/queue — route-matrix queue half (Story 35-5, hermetic)", () => {
+describe("GET /v1/study/queue — route-matrix queue half (Story 35-5, opened by Story 52-1)", () => {
   let app: INestApplication;
   let server: Server;
 
   beforeAll(async () => {
-    // Fixture PhaseGate reads: passed learners are passed, unpassed are not.
-    isToneGatePassed.mockImplementation(async (userId: string) =>
-      Promise.resolve(fixtureToneGatePassed.get(userId) === true),
-    );
-
     findLearnerProfile.mockImplementation(async (identity: { userId: string }) => {
       if (identity.userId === "failing-user") {
         throw new Error("fixture repository failure");
@@ -125,11 +102,8 @@ describe("GET /v1/study/queue — route-matrix queue half (Story 35-5, hermetic)
             new StudyQueueService(repository as never, composer as never, pivotStatus as never),
           inject: [StudyQueueRepository, StudyQueueComposer, PivotStatusService],
         },
-        { provide: ToneGatePassRepository, useValue: { isToneGatePassed } },
-        { provide: ToneGateTokenService, useValue: tokenService },
         { provide: JwtService, useValue: jwtService },
         OptionalAuthGuard,
-        RequireToneGateGuard,
       ],
     }).compile();
 
@@ -147,7 +121,6 @@ describe("GET /v1/study/queue — route-matrix queue half (Story 35-5, hermetic)
   beforeEach(() => {
     findLearnerProfile.mockClear();
     loadCandidates.mockClear();
-    isToneGatePassed.mockClear();
   });
 
   function expectErrorEnvelope(res: request.Response, status: number, code: string): void {
@@ -162,30 +135,14 @@ describe("GET /v1/study/queue — route-matrix queue half (Story 35-5, hermetic)
     expect(Object.keys(res.body).sort()).toEqual(["code", "message", "requestId"]);
   }
 
-  function expectToneGateRequired(res: request.Response): void {
-    expectErrorEnvelope(res, 403, TONE_GATE_REQUIRED_ERROR.code);
-    expect(res.body.message).toBe(ERROR_MESSAGES.TONE_GATE_REQUIRED);
-  }
-
   function bearer(userId: string): string {
     return jwtService.generateAccessToken(userId);
   }
 
-  it("registered learner without toneGatePassed → 403 TONE_GATE_REQUIRED", async () => {
+  it("registered learner with no tone pass → 200 banded standard_hsk queue", async () => {
     const res = await request(server)
       .get("/v1/study/queue")
-      .set("Authorization", `Bearer ${bearer("unpassed-user")}`);
-
-    expectToneGateRequired(res);
-    expect(isToneGatePassed).toHaveBeenCalledWith("unpassed-user");
-    expect(findLearnerProfile).not.toHaveBeenCalled();
-    expect(loadCandidates).not.toHaveBeenCalled();
-  });
-
-  it("fixture-passed learner (PhaseGate.toneGatePassed = true) → 200 banded queue", async () => {
-    const res = await request(server)
-      .get("/v1/study/queue")
-      .set("Authorization", `Bearer ${bearer("passed-user")}`);
+      .set("Authorization", `Bearer ${bearer("standard-user")}`);
 
     expect(res.status).toBe(200);
     expect(res.body.activeTrack).toBe("standard_hsk");
@@ -201,21 +158,10 @@ describe("GET /v1/study/queue — route-matrix queue half (Story 35-5, hermetic)
       reading_recognition: { min: 0.4, max: 0.45 },
       writing: { min: 0.1, max: 0.15 },
     });
-    expect(findLearnerProfile).toHaveBeenCalledWith({ userId: "passed-user" });
-    expect(isToneGatePassed).toHaveBeenCalledWith("passed-user");
+    expect(findLearnerProfile).toHaveBeenCalledWith({ userId: "standard-user" });
   });
 
-  it("fast_casual learner without toneGatePassed → 403 TONE_GATE_REQUIRED", async () => {
-    const res = await request(server)
-      .get("/v1/study/queue")
-      .set("Authorization", `Bearer ${bearer("casual-unpassed-user")}`);
-
-    expectToneGateRequired(res);
-    expect(findLearnerProfile).not.toHaveBeenCalled();
-    expect(loadCandidates).not.toHaveBeenCalled();
-  });
-
-  it("fast_casual learner past the tone gate → 200 spoken-first queue, no writing or grammar", async () => {
+  it("fast_casual learner with no tone pass → 200 spoken-first queue, no writing or grammar", async () => {
     const res = await request(server)
       .get("/v1/study/queue")
       .set("Authorization", `Bearer ${bearer("casual-user")}`);
@@ -239,10 +185,10 @@ describe("GET /v1/study/queue — route-matrix queue half (Story 35-5, hermetic)
     expect(loadCandidates).toHaveBeenCalledWith(expect.objectContaining({ includeWriting: false }));
   });
 
-  it("honours the limit bounds 10 and 50 for a passed learner", async () => {
+  it("honours the limit bounds 10 and 50 for a registered learner", async () => {
     const minRes = await request(server)
       .get("/v1/study/queue?limit=10")
-      .set("Authorization", `Bearer ${bearer("passed-user")}`);
+      .set("Authorization", `Bearer ${bearer("standard-user")}`);
     expect(minRes.status).toBe(200);
     expect(
       minRes.body.bands.reduce((sum: number, band: { count: number }) => sum + band.count, 0),
@@ -250,7 +196,7 @@ describe("GET /v1/study/queue — route-matrix queue half (Story 35-5, hermetic)
 
     const maxRes = await request(server)
       .get("/v1/study/queue?limit=50")
-      .set("Authorization", `Bearer ${bearer("passed-user")}`);
+      .set("Authorization", `Bearer ${bearer("standard-user")}`);
     expect(maxRes.status).toBe(200);
     expect(
       maxRes.body.bands.reduce((sum: number, band: { count: number }) => sum + band.count, 0),
@@ -260,7 +206,7 @@ describe("GET /v1/study/queue — route-matrix queue half (Story 35-5, hermetic)
   it("rejects an out-of-range limit with 400 VALIDATION_ERROR before loading the queue", async () => {
     const res = await request(server)
       .get("/v1/study/queue?limit=9")
-      .set("Authorization", `Bearer ${bearer("passed-user")}`);
+      .set("Authorization", `Bearer ${bearer("standard-user")}`);
 
     expectErrorEnvelope(res, 400, "VALIDATION_ERROR");
     expect(res.body.message).toBe("Failed to validate study queue limit");
@@ -268,26 +214,8 @@ describe("GET /v1/study/queue — route-matrix queue half (Story 35-5, hermetic)
     expect(loadCandidates).not.toHaveBeenCalled();
   });
 
-  it("guest without the signed gate token → 403 TONE_GATE_REQUIRED", async () => {
+  it("guest with no cookie → 200 activeTrack null with empty blocks", async () => {
     const res = await request(server).get("/v1/study/queue");
-
-    expectToneGateRequired(res);
-    expect(isToneGatePassed).not.toHaveBeenCalled();
-    expect(findLearnerProfile).not.toHaveBeenCalled();
-  });
-
-  it("guest with a tampered gate token → 403 TONE_GATE_REQUIRED", async () => {
-    const res = await request(server)
-      .get("/v1/study/queue")
-      .set("Cookie", `${TONE_GATE_TOKEN_COOKIE}=${tokenService.signToken()}x`);
-
-    expectToneGateRequired(res);
-  });
-
-  it("guest with a valid signed token → 200 activeTrack null with empty blocks", async () => {
-    const res = await request(server)
-      .get("/v1/study/queue")
-      .set("Cookie", `${TONE_GATE_TOKEN_COOKIE}=${tokenService.signToken()}`);
 
     expect(res.status).toBe(200);
     expect(res.body).toEqual({
@@ -304,6 +232,16 @@ describe("GET /v1/study/queue — route-matrix queue half (Story 35-5, hermetic)
     // Guest path reaches no per-user repository read and no candidate load.
     expect(findLearnerProfile).not.toHaveBeenCalled();
     expect(loadCandidates).not.toHaveBeenCalled();
+  });
+
+  it("guest with a tampered tone cookie → 200 the same guest queue (the cookie no longer gates)", async () => {
+    const res = await request(server)
+      .get("/v1/study/queue")
+      .set("Cookie", "toneGateToken=not-a-valid-token");
+
+    expect(res.status).toBe(200);
+    expect(res.body.activeTrack).toBeNull();
+    expect(res.body.blocks).toEqual([]);
   });
 
   it("maps an unexpected repository failure to 500 LOAD_FAILED", async () => {

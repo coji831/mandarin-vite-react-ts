@@ -16,6 +16,8 @@ import {
   login_page,
   register_page,
   settings_page,
+  start_page,
+  start_tone,
 } from "shared/constants";
 import { Sheet } from "../Sheet/Sheet";
 
@@ -26,11 +28,19 @@ const GUEST_ITEMS: MenuItem[] = [
   { label: "Sign in", to: login_page, keepsOrigin: true },
 ];
 
+/** Shown to every visitor. */
 const ITEMS: MenuItem[] = [
   { label: "Library", to: library_page },
   { label: "Assistant", to: assistant_page },
-  { label: "Settings", to: settings_page },
 ];
+
+/** Signed-in only: a guest has no path to the goal choice or listening practice (Epic 52). */
+const SIGNED_IN_ITEMS: MenuItem[] = [
+  { label: "Learning goal", to: start_page },
+  { label: "Listening practice", to: start_tone },
+];
+
+const SETTINGS_ITEM: MenuItem = { label: "Settings", to: settings_page };
 
 type TopMenuLinksProps = {
   isAuthenticated: boolean;
@@ -44,7 +54,9 @@ export function TopMenuLinks({ isAuthenticated, onSelect }: TopMenuLinksProps) {
   const current = location.pathname.replace(/(.)\/+$/, "$1");
   // Login and Register send the visitor back to the page they were on.
   const from = location.pathname + location.search;
-  const items = isAuthenticated ? ITEMS : [...GUEST_ITEMS, ...ITEMS];
+  const items = isAuthenticated
+    ? [...ITEMS, ...SIGNED_IN_ITEMS, SETTINGS_ITEM]
+    : [...GUEST_ITEMS, ...ITEMS, SETTINGS_ITEM];
 
   return (
     <div className="flex flex-col gap-sm">

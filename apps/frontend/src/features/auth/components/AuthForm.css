@@ -3,22 +3,6 @@
  * Uses CSS variables from globals.css
  */
 
-.auth-form-container {
-  min-height: 60vh;
-}
-
 .auth-form-label {
   display: block; /* structural: label element is block by intent */
 }
-
-.auth-form-input:focus {
-  box-shadow: 0 0 0 3px var(--accent-tint);
-}
-
-.auth-form-input::placeholder {
-  color: var(
-    --ink-3
-  ); /* ::placeholder pseudo-element — utility class can't target pseudo-elements */
-}
-
-/* Responsive adjustments */

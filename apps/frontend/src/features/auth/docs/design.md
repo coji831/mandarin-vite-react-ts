@@ -35,22 +35,22 @@ Both pages are centered-card layouts with a clean, minimal design.
 
 ## Components
 
-| Component        | Source                     | Notes                                                  |
-| ---------------- | -------------------------- | ------------------------------------------------------ |
-| `LoginForm`      | Custom in `components/`    | Email + password fields, submit, link to register      |
-| `RegisterForm`   | Custom in `components/`    | Email + password + display name, submit, link to login |
-| `ProtectedRoute` | Custom in `components/`    | Route guard — redirects to login if unauthenticated    |
-| `Button`         | `shared/components/Button` | Submit button (variant="primary")                      |
-| `Input`          | `shared/components/Input`  | Email, password, display name inputs                   |
+| Component        | Source                     | Notes                                                      |
+| ---------------- | -------------------------- | ---------------------------------------------------------- |
+| `LoginForm`      | Custom in `components/`    | Email + password fields, submit, "Create account"          |
+| `RegisterForm`   | Custom in `components/`    | Email + password + display name, submit, "Sign in instead" |
+| `ProtectedRoute` | Custom in `components/`    | Route guard — redirects to login if unauthenticated        |
+| `Button`         | `shared/components/Button` | Submit button (variant="primary")                          |
+| `Input`          | `shared/components/Input`  | Email, password, display name inputs                       |
 
 ### States per form
 
-| State       | Handling                                                      |
-| ----------- | ------------------------------------------------------------- |
-| **Default** | Empty form with email/password fields                         |
-| **Loading** | Submit button shows spinner (`loading` prop), fields disabled |
-| **Error**   | Inline error message above the form                           |
-| **Success** | Redirect to dashboard after login/register                    |
+| State       | Handling                                                                                                                                                                                   |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Default** | Empty form with email/password fields                                                                                                                                                      |
+| **Loading** | Submit button shows spinner (`loading` prop), fields disabled                                                                                                                              |
+| **Error**   | Inline alert above the form; the notice comes from the server's error code (`USER_EXISTS`, `INVALID_CREDENTIALS`) or a 429 (`Too many tries. Wait a minute.`), and the typed email is kept |
+| **Success** | Login returns to the page it came from; a new account opens `/start` (Epic 52 / Story 52-4)                                                                                                |
 
 ---
 
@@ -95,11 +95,11 @@ Both pages are centered-card layouts with a clean, minimal design.
 
 ## Visual Acceptance Criteria
 
-- [ ] Centered card layout with max-width container
-- [ ] Login form has email + password fields + submit + "Register" link
-- [ ] Register form has email + password + display name + submit + "Login" link
+- [ ] Close and the title on one row; no card and no top bar
+- [ ] Login form has email + password fields + "Sign in" + "Create account" button
+- [ ] Register form has email + password + display name + confirm password + "Sign in instead" button
 - [ ] Loading state disables fields and shows spinner on button
-- [ ] Error state shows inline error message
+- [ ] Error state shows a neutral notice above the main button
 - [ ] All colors reference CSS variables (no hardcoded hex values)
 - [ ] WCAG AA contrast ratios
 - [ ] ARIA labels on all form inputs and buttons

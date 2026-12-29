@@ -6,6 +6,7 @@
  * the identifiers exercised by consumer tests are public.
  */
 export { GoalRouterWizard } from "./components";
+export { submitGoalDecision } from "./services/goalRouterService";
 export {
   GOAL_ROUTER_STORAGE_KEY,
   readGuestGoalChoice,

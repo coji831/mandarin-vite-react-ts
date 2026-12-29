@@ -2,18 +2,13 @@
  * @file services/__tests__/studyQueueService.test.ts
  * @description Integration tests for the daily-plan service (Epic 35 / Story
  * 35-8; service + MSW + real `apiClient`): the `GET ROUTE_PATTERNS.studyQueue`
- * request, optional limit, the typed 403 `TONE_GATE_REQUIRED` mapping and the
- * generic failure pass-through.
+ * request, optional limit, and the failure pass-through to the error state
+ * (Epic 52 / Story 52-1 removed the tone-gate mapping).
  */
 import { http, HttpResponse } from "msw";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { server } from "src/mocks/server";
-import {
-  StudyQueueGatedError,
-  fetchStudyQueue,
-  isToneGateRequiredError,
-  TONE_GATE_REQUIRED_CODE,
-} from "../studyQueueService";
+import { fetchStudyQueue } from "../studyQueueService";
 import { makeStandardPlan } from "../../__tests__/dailyPlanFixtures";
 
 const STUDY_QUEUE_URL = "http://localhost:3001/api/v1/study/queue";
@@ -54,27 +49,7 @@ describe("fetchStudyQueue", () => {
     expect(seenLimit).toBe("15");
   });
 
-  it("maps 403 TONE_GATE_REQUIRED to StudyQueueGatedError", async () => {
-    server.use(
-      http.get(STUDY_QUEUE_URL, () =>
-        HttpResponse.json(
-          {
-            code: TONE_GATE_REQUIRED_CODE,
-            message: "Failed to access gated study queue",
-            requestId: "req-gated",
-          },
-          { status: 403 },
-        ),
-      ),
-    );
-
-    const error = await fetchStudyQueue().catch((caught: unknown) => caught);
-
-    expect(error).toBeInstanceOf(StudyQueueGatedError);
-    expect(isToneGateRequiredError(error)).toBe(true);
-  });
-
-  it("propagates other failures unchanged (not gated)", async () => {
+  it("propagates a 500 failure unchanged for the error state", async () => {
     server.use(
       http.get(STUDY_QUEUE_URL, () =>
         HttpResponse.json(
@@ -86,30 +61,6 @@ describe("fetchStudyQueue", () => {
 
     const error = await fetchStudyQueue().catch((caught: unknown) => caught);
 
-    expect(error).not.toBeInstanceOf(StudyQueueGatedError);
-    expect(isToneGateRequiredError(error)).toBe(false);
     expect((error as { status?: number }).status).toBe(500);
-  });
-});
-
-describe("isToneGateRequiredError", () => {
-  it("is false for a 403 with a different server code", async () => {
-    server.use(
-      http.get(STUDY_QUEUE_URL, () =>
-        HttpResponse.json(
-          { code: "FORBIDDEN", message: "Nope", requestId: "req-other" },
-          { status: 403 },
-        ),
-      ),
-    );
-
-    const error = await fetchStudyQueue().catch((caught: unknown) => caught);
-
-    expect(isToneGateRequiredError(error)).toBe(false);
-  });
-
-  it("is false for non-object inputs", () => {
-    expect(isToneGateRequiredError(null)).toBe(false);
-    expect(isToneGateRequiredError("TONE_GATE_REQUIRED")).toBe(false);
   });
 });

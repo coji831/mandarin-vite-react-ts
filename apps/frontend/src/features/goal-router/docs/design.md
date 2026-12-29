@@ -1,5 +1,5 @@
 ---
-purpose: Design spec for the goal-router wizard at /start — four steps, shared decision matrix, guest local storage + sign-in handoff, read-only loop previews
+purpose: Design spec for the goal-router wizard (unrouted since Epic 52 story 52-2, previously at /start) — four steps, shared decision matrix, guest local storage + sign-in handoff, read-only loop previews
 status: active
 last-verified: 2026-12-18
 type: design
@@ -14,9 +14,9 @@ type: design
 
 ## Route and archetype
 
-| Route    | Shell                                 | Archetype                      | Mode / chrome                                                  |
-| -------- | ------------------------------------- | ------------------------------ | -------------------------------------------------------------- |
-| `/start` | `GoalRouterPage` → `GoalRouterWizard` | existing **`wizard`** (720 px) | Focus: collapsed rail, recessed top bar; no guard, no redirect |
+| Route    | Shell                                                                                                                    | Archetype | Mode / chrome |
+| -------- | ------------------------------------------------------------------------------------------------------------------------ | --------- | ------------- |
+| `/start` | retired in Epic 52 (story 52-2): `StartPage` → `features/first-visit` replaces the route; `GoalRouterWizard` is unrouted | —         | —             |
 
 The wizard surface composes shared/spine primitives only (`PageShell`, `PageStack`, `PageHeader`,
 `Progress`, `Box`, `Badge`, `Chip`, `Empty`, `Skeleton`, `Alert`, `Button`, `Icon`, `TextLink`). No

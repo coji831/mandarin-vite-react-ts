@@ -1,9 +1,9 @@
 /**
  * @file apps/backend/src/modules/review/nest/__tests__/handwriting-rate.http.test.ts
  * @description Story 36-2 hermetic HTTP contract + guard test for
- * `POST /v1/study/handwriting/rate`: 422 `INVALID_SYLLABUS_OR_SUBSET`, 403
- * `HANDWRITING_SUPPRESSED`, 400 body validation, 200 write, and no tone gate
- * on the route (metadata + a 200 for a learner who has not passed). Real controller, service and guards; fixture repos.
+ * `POST /v1/study/handwriting/rate`: 422 `INVALID_SYLLABUS_OR_SUBSET`, 400 body
+ * validation, 200 write for every track (writing is open since Story 52-1), and
+ * no tone gate on the route. Real controller, service and guards; fixture repos.
  */
 import { describe, it, expect, beforeAll, afterAll, beforeEach, vi } from "vitest";
 import type { Server } from "node:http";
@@ -25,23 +25,16 @@ process.env.JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET ?? "test-jwt-ref
 const { HandwritingNestController } = await import("../handwriting-nest.controller.js");
 const { HandwritingRatingService } = await import("../../services/HandwritingRatingService.js");
 const { RequireAuthGuard } = await import("../../../../nest/guards/require-auth.guard.js");
-const { RequireToneGateGuard } = await import("../../../../nest/guards/require-tone-gate.guard.js");
 const { DenyAdminStudyWriteGuard } =
   await import("../../../../nest/guards/deny-admin-study-write.guard.js");
 const { ReleaseFlagEvaluator, ReleaseFlagGuard } = await import("../../../release-flags/index.js");
 const { AppExceptionFilter } = await import("../../../../nest/exception.filter.js");
-const { ToneGatePassRepository } =
-  await import("../../../../shared/infrastructure/repositories/ToneGatePassRepository.js");
-const { ToneGateTokenService } =
-  await import("../../../../shared/infrastructure/security/ToneGateTokenService.js");
 const { JwtService } = await import("../../../../shared/infrastructure/security/JwtService.js");
 
 const jwtService = new JwtService();
 const recordRating = vi.fn();
-const findTrack = vi.fn();
 const findCharacterForHandwriting = vi.fn();
 const findWordForHandwriting = vi.fn();
-const isToneGatePassed = vi.fn();
 
 const ROUTE = ROUTE_PATTERNS.studyHandwritingRate;
 const validBody = {
@@ -64,17 +57,14 @@ describe("POST /v1/study/handwriting/rate (Story 36-2, hermetic)", () => {
           provide: HandwritingRatingService,
           useValue: new HandwritingRatingService(
             { recordRating },
-            { findTrack, findCharacterForHandwriting, findWordForHandwriting },
+            { findCharacterForHandwriting, findWordForHandwriting },
           ),
         },
-        { provide: ToneGatePassRepository, useValue: { isToneGatePassed } },
-        { provide: ToneGateTokenService, useValue: new ToneGateTokenService(jwtService) },
         { provide: JwtService, useValue: jwtService },
         // Hermetic: the writing-surface flag is ON for every case here; the flag itself is proved
         // against the database in tests/integration/release-flag-gated-surfaces.test.ts.
         { provide: ReleaseFlagEvaluator, useValue: { isEnabled: async () => true } },
         RequireAuthGuard,
-        RequireToneGateGuard,
         ReleaseFlagGuard,
       ],
     }).compile();
@@ -93,8 +83,6 @@ describe("POST /v1/study/handwriting/rate (Story 36-2, hermetic)", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    isToneGatePassed.mockResolvedValue(true);
-    findTrack.mockResolvedValue("standard_hsk");
     findCharacterForHandwriting.mockResolvedValue({ id: "ch_1001", isHskHandwritingSubset: true });
     recordRating.mockResolvedValue({ ok: true });
   });
@@ -116,15 +104,6 @@ describe("POST /v1/study/handwriting/rate (Story 36-2, hermetic)", () => {
       .send({ ...validBody, itemType: "word", itemId: "w_1" });
     expect(res.status).toBe(422);
     expect(res.body.code).toBe("INVALID_SYLLABUS_OR_SUBSET");
-  });
-
-  it("returns 403 HANDWRITING_SUPPRESSED on the fast_casual track", async () => {
-    findTrack.mockResolvedValue("fast_casual");
-    const res = await request(server).post(ROUTE).set("Authorization", authHeader).send(validBody);
-    expect(res.status).toBe(403);
-    expect(res.body.code).toBe("HANDWRITING_SUPPRESSED");
-    expect(res.body.message).toBe(ERROR_MESSAGES.HANDWRITING_SUPPRESSED);
-    expect(recordRating).not.toHaveBeenCalled();
   });
 
   it("returns 400 VALIDATION_ERROR for an invalid body", async () => {
@@ -155,7 +134,7 @@ describe("POST /v1/study/handwriting/rate (Story 36-2, hermetic)", () => {
     expect(res.status).toBe(401);
   });
 
-  describe("practice stays open without the tone gate (BM-3: study queues only)", () => {
+  describe("writing stays open without the tone gate (Story 52-1)", () => {
     it("registers RequireAuthGuard, DenyAdminStudyWriteGuard, then ReleaseFlagGuard on the route", () => {
       const guards = Reflect.getMetadata(
         "__guards__",
@@ -164,14 +143,16 @@ describe("POST /v1/study/handwriting/rate (Story 36-2, hermetic)", () => {
       expect(guards).toEqual([RequireAuthGuard, DenyAdminStudyWriteGuard, ReleaseFlagGuard]);
     });
 
-    it("saves the rating of a learner who has not passed the gate", async () => {
-      isToneGatePassed.mockResolvedValue(false);
+    it("saves the writing rating of a fast_casual learner", async () => {
       const res = await request(server)
         .post(ROUTE)
         .set("Authorization", authHeader)
         .send(validBody);
       expect(res.status).toBe(200);
-      expect(recordRating).toHaveBeenCalled();
+      expect(recordRating).toHaveBeenCalledWith(
+        "user-1",
+        expect.objectContaining({ skillDimension: "handwriting" }),
+      );
     });
   });
 });

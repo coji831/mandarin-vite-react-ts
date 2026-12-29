@@ -6,7 +6,7 @@ info:
     Production backend API for Mandarin vocabulary learning and AI-powered
     conversation generation. All endpoints are versioned under /api/v1.
 
-    This reference documents the full NestJS 11 route surface: 88 route paths
+    This reference documents the full NestJS 11 route surface: 89 route paths
     across the 27 backend modules (activity, ai, assistant, audio, auth, characters,
     chengyu, exam-prep, foundations, goal-router, grammar, health, mnemonics,
     observability, phonetic-clusters, preferences, progression, quiz, radicals, readers,
@@ -554,6 +554,42 @@ components:
             - true
         data:
           $ref: "#/components/schemas/FocusData"
+
+    FirstRunStep:
+      type: string
+      enum:
+        - start
+        - toneCheck
+
+    FirstRunState:
+      type: object
+      description: >-
+        The learner's skipped first-visit steps (`GET` and `PUT /v1/preferences/first-run`). A step with no recorded
+        skip reads as `false`. Plain object, not wrapped in an envelope.
+      additionalProperties: false
+      required:
+        - startSkipped
+        - toneCheckSkipped
+      properties:
+        startSkipped:
+          type: boolean
+        toneCheckSkipped:
+          type: boolean
+
+    FirstRunUpdate:
+      type: object
+      description: >-
+        Request body of `PUT /v1/preferences/first-run`. Sets (`skipped: true`) or clears (`skipped: false`) one step.
+        Unknown fields are rejected. A `start` skip with no track on the account also sets the standard HSK track.
+      additionalProperties: false
+      required:
+        - step
+        - skipped
+      properties:
+        step:
+          $ref: "#/components/schemas/FirstRunStep"
+        skipped:
+          type: boolean
 
     SessionRunSnapshot:
       type: object
@@ -6378,6 +6414,82 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorEnvelope"
+  /v1/preferences/first-run:
+    get:
+      summary: Read the signed-in learner's skipped first-visit steps
+      tags:
+        - Preferences
+      security:
+        - cookieAuth: []
+      description: |
+        Guarded by `RequireAuthGuard`: a guest gets 401. Returns `{ startSkipped, toneCheckSkipped }`.
+      responses:
+        "200":
+          description: The skipped steps
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FirstRunState"
+        "401":
+          description: Guest or missing token (AUTH_REQUIRED)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "500":
+          description: Failed to load first-run preference (LOAD_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+    put:
+      summary: Set or clear one skipped first-visit step
+      tags:
+        - Preferences
+      security:
+        - cookieAuth: []
+      description: |
+        Guarded by `RequireAuthGuard` and `DenyAdminStudyWriteGuard`: a guest gets 401, an admin gets 403, and neither
+        writes. A `start` skip records the skip and, when the account has no track, sets the standard HSK track through
+        the goal-router decision (horizon `open`, handwriting `some`, objective `not_sure`). An existing track is never
+        replaced. Returns the stored `{ startSkipped, toneCheckSkipped }`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FirstRunUpdate"
+      responses:
+        "200":
+          description: The skipped steps as stored
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FirstRunState"
+        "400":
+          description: Invalid body (VALIDATION_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "401":
+          description: Guest or missing token (AUTH_REQUIRED)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "403":
+          description: Admin token (FORBIDDEN)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "500":
+          description: Failed to save first-run preference (INTERNAL_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
   /v1/session/run:
     get:
       summary: Read the signed-in learner's saved daily run
@@ -6847,11 +6959,8 @@ paths:
       tags:
         - Study
       description: |
-        Guarded track-specific study queue (`OptionalAuthGuard,
-        RequireToneGateGuard`). Registered learners must have
-        `PhaseGate.toneGatePassed === true`; guests must present the
-        server-signed HttpOnly `toneGateToken` cookie — otherwise 403
-        `TONE_GATE_REQUIRED`. For `standard_hsk` the composer allocates the
+        Track-specific study queue, open to every caller (`OptionalAuthGuard`;
+        no tone-gate lock, Epic 52 / Story 52-1). For `standard_hsk` the composer allocates the
         three study bands at their midpoint anchors (45 % / 42.5 % / 12.5 %)
         with largest-remainder integer rounding, spills shortages in band order
         (`listening_speaking → reading_recognition → writing`) and sets
@@ -6878,12 +6987,6 @@ paths:
                 $ref: "#/components/schemas/StudyQueueResponse"
         "400":
           description: Invalid limit (VALIDATION_ERROR)
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorEnvelope"
-        "403":
-          description: Tone gate not passed (TONE_GATE_REQUIRED)
           content:
             application/json:
               schema:

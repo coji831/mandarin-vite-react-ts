@@ -7,11 +7,9 @@
  * application service via explicit `useFactory` providers (tsx/esbuild emits
  * no decorator metadata in the dev loop).
  *
- * `GuardsModule` supplies `OptionalAuthGuard` + `RequireToneGateGuard` and
- * re-exports `SharedModule`, which resolves the guard's
- * `ToneGatePassRepository` + `ToneGateTokenService` (+ `JwtService`) — no
- * duplicated guard logic in this module. `SharedModule` is also imported
- * directly for the shared Prisma/Redis provider graph.
+ * `GuardsModule` supplies `OptionalAuthGuard` and re-exports `SharedModule`.
+ * `SharedModule` is also imported directly for the shared Prisma/Redis
+ * provider graph.
  */
 import { Module } from "@nestjs/common";
 import { StudyNestController } from "./study-nest.controller.js";

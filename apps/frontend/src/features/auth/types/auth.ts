@@ -41,7 +41,8 @@ export type AuthContextValue = {
   /** A signed-in session ended without the user signing out. */
   sessionExpired?: boolean;
   login: (credentials: LoginCredentials) => Promise<void>;
-  register: (data: RegisterData) => Promise<void>;
+  /** Resolves to the created account, so a caller can act on its id before the page changes (Epic 52 / 52-6). */
+  register: (data: RegisterData) => Promise<User>;
   logout: () => Promise<void>;
   refreshTokens: () => Promise<string>;
 };

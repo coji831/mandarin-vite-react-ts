@@ -1,24 +1,25 @@
 ---
 purpose: Locked business model — demo-guest + data-driven learning road
 status: ratified
-last-verified: 2026-12-16
+last-verified: 2026-12-28
 type: business
 ---
 
 # PinyinPal Business Model — Demo-Guest + Data-Driven Learning Road
 
 **Status:** RATIFIED — owner-approved 2026-08-14
-**Last Updated:** December 16, 2026
+**Last Updated:** December 28, 2026
 **Change policy:** RATIFIED rules change only on owner approval → new BM-<n> decision → Change Log row → Last Updated bump, all in one commit. OPEN (planning-reference) items editable with a Last Updated bump only.
 
 ## Change Log
 
-| Date       | Change                                                                                                                                     | Decision ID | Approval           |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ----------- | ------------------ |
-| 2026-08-15 | Initial ratified version — demo-guest + data-driven learning road                                                                          | BM-1        | Owner (2026-08-14) |
-| 2026-10-26 | Premium surface → per-syllable tone measurement; pricing direction (tone-grading = paywall anchor, 17+ day trial, demo-quota-as-trial)     | BM-2        | Owner (2026-10-26) |
-| 2026-12-12 | One-time foundation prerequisite permitted: the Pinyin/tone module before track-specific study queues. Not a content wall, not a paid wall | BM-3        | Owner (2026-12-12) |
-| 2026-12-12 | Dual-path product shape adopted: two tracks over one vocabulary layer, data-threshold pivot, L3/L4 unbuilt in v1, L7 clarified             | BM-4        | Owner (2026-12-12) |
+| Date       | Change                                                                                                                                                                               | Decision ID | Approval           |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------- | ------------------ |
+| 2026-08-15 | Initial ratified version — demo-guest + data-driven learning road                                                                                                                    | BM-1        | Owner (2026-08-14) |
+| 2026-10-26 | Premium surface → per-syllable tone measurement; pricing direction (tone-grading = paywall anchor, 17+ day trial, demo-quota-as-trial)                                               | BM-2        | Owner (2026-10-26) |
+| 2026-12-12 | One-time foundation prerequisite permitted: the Pinyin/tone module before track-specific study queues. Not a content wall, not a paid wall                                           | BM-3        | Owner (2026-12-12) |
+| 2026-12-12 | Dual-path product shape adopted: two tracks over one vocabulary layer, data-threshold pivot, L3/L4 unbuilt in v1, L7 clarified                                                       | BM-4        | Owner (2026-12-12) |
+| 2026-12-28 | No locks between study paths: the tone gate and the writing refusal are removed, so every learner reaches the study queues and writing. Replaces BM-3 and the one-way bridge of BM-4 | BM-5        | Owner (2026-12-28) |
 
 ---
 
@@ -42,7 +43,7 @@ This document is the **RATIFIED business model** for PinyinPal, owner-approved *
 
 **Owned HSK-aligned depth** (grammar/tone/characters — 2025 finalized-syllabus rebase) that casual-first Duolingo Chinese doesn't cover, with **conversation + per-syllable tone measurement as the premium AI surface** — the one thing no rival documents (HelloChinese/SuperChinese ship pronunciation help; tone grading is the unoccupied wedge) — exactly where the market puts the paywall (Duolingo Max, Speak, Praktika). **The demo of those premium surfaces IS the acquisition story**: guests can _feel_ tone-graded ASR, run a conversation session, and use AI generation before registering — converting at the premium surfaces.
 
-- **Wedge:** "bridge casual + serious HSK," Mandarin-specific, 2025-syllabus aligned. **BM-4 makes the bridge a product shape, not a slogan:** two tracks over one vocabulary layer (Fast Casual, 80/20/0 and spoken-first; Standard HSK, balanced and certification-first), with a pivot at 200–300 mastered spoken words and a one-way bridge into HSK. The evidence base is desk research — 16 sources, no learner interviews — so the pedagogy is adopted and the three product shapes are held provisionally.
+- **Wedge:** "bridge casual + serious HSK," Mandarin-specific, 2025-syllabus aligned. **BM-4 makes the bridge a product shape, not a slogan:** two tracks over one vocabulary layer (Fast Casual, 80/20/0 and spoken-first; Standard HSK, balanced and certification-first), with a pivot at 200–300 mastered spoken words. BM-5 removes the one-way bridge: a learner moves between tracks without a lock. The evidence base is desk research — 16 sources, no learner interviews — so the pedagogy is adopted and the three product shapes are held provisionally.
 - **Framing:** a **deliberate departure toward the Speak/Praktika free-trial pattern** — a _bounded demo_, not "durable free full access" (V3 not violated).
 
 ---
@@ -51,24 +52,24 @@ This document is the **RATIFIED business model** for PinyinPal, owner-approved *
 
 The ratified access model (finalized §2.1-style; replaces the earlier Phase-1-lock + P11-locked cells):
 
-| Capability                                                         | Guest — **demo quota** (session-local)                                                     | Registered user                                | Future Pro (reference only, O1) |
-| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ | ---------------------------------------------- | ------------------------------- |
-| Learn — all content (both tracks; foundations → chengyu)           | ✅ browse/demo (no lock) — except track-specific study queues, which require the BM-3 gate | ✅ all                                         | ✅                              |
-| Practices — every quiz format                                      | ✅ demo, session-local (bounded)                                                           | ✅ persisted attempts                          | ✅ advanced formats             |
-| Review (SRS)                                                       | ✅ session-local, all item types (bounded)                                                 | ✅ full persisted queue                        | ✅                              |
-| AI generation (mnemonics · quiz-feedback · passage · Made-for-You) | 🔀 **demo quota** (5 / 3 / 1 / 1 per day)                                                  | ✅ free-for-now (per-user daily caps, AS6/P14) | unlimited                       |
-| ASR speaking (N1: A1 shadowing + A2 read-aloud)                    | 🔀 **demo quota** (3 + 3 tries/day)                                                        | ✅ free scoring                                | unlimited                       |
-| Conversation (E.2, text SSE)                                       | 🔀 **demo quota** (1 session ≤ 5 turns/day)                                                | ✅ free                                        | unlimited                       |
-| TTS                                                                | ✅ cache-first free reads; generated audio quota'd                                         | ✅                                             | ✅                              |
-| **Persistence** (progress / SRS / streaks / HSK scores)            | ❌ session-local → **the registration incentive**                                          | ✅                                             | ✅                              |
-| HSK exam-prep (N3)                                                 | ✅ free (deterministic content — no vendor cost)                                           | ✅ persisted scores                            | ✅                              |
+| Capability                                                         | Guest — **demo quota** (session-local)             | Registered user                                | Future Pro (reference only, O1) |
+| ------------------------------------------------------------------ | -------------------------------------------------- | ---------------------------------------------- | ------------------------------- |
+| Learn — all content (both tracks; foundations → chengyu)           | ✅ browse/demo (no lock, BM-5)                     | ✅ all                                         | ✅                              |
+| Practices — every quiz format                                      | ✅ demo, session-local (bounded)                   | ✅ persisted attempts                          | ✅ advanced formats             |
+| Review (SRS)                                                       | ✅ session-local, all item types (bounded)         | ✅ full persisted queue                        | ✅                              |
+| AI generation (mnemonics · quiz-feedback · passage · Made-for-You) | 🔀 **demo quota** (5 / 3 / 1 / 1 per day)          | ✅ free-for-now (per-user daily caps, AS6/P14) | unlimited                       |
+| ASR speaking (N1: A1 shadowing + A2 read-aloud)                    | 🔀 **demo quota** (3 + 3 tries/day)                | ✅ free scoring                                | unlimited                       |
+| Conversation (E.2, text SSE)                                       | 🔀 **demo quota** (1 session ≤ 5 turns/day)        | ✅ free                                        | unlimited                       |
+| TTS                                                                | ✅ cache-first free reads; generated audio quota'd | ✅                                             | ✅                              |
+| **Persistence** (progress / SRS / streaks / HSK scores)            | ❌ session-local → **the registration incentive**  | ✅                                             | ✅                              |
+| HSK exam-prep (N3)                                                 | ✅ free (deterministic content — no vendor cost)   | ✅ persisted scores                            | ✅                              |
 
 Only remaining 🔒 is **persistence** — now the _primary_ register incentive alongside quota-lifting (replaces the old "Phase-2–4 locked" lever).
 
-**BM-3 prerequisite (recorded 2026-12-16).** The Learn row's one exception is the shared Pinyin and tone
-gate: track-specific study queues open only after it is passed — one-time, free, passable by every
-visitor, server-side on the learner record (BM-3, owner-approved 2026-12-12). Every other Learn surface
-stays un-gated.
+**No locks between study paths (BM-5, owner-approved 2026-12-28).** The Learn row has no exception: no
+tone gate stands before the track-specific study queues, and a `fast_casual` learner can save a writing
+result. This replaces the BM-3 prerequisite (the one-time Pinyin and tone gate, recorded 2026-12-12), which
+is retired. Every Learn surface stays un-gated for guests and registered learners alike.
 
 ---
 
@@ -184,7 +185,7 @@ Worst-case guest spend/day at the ratified quotas = **penny-scale**; cost-per-gu
 - **FV23 retirement** — guest Phase-2 free-set subsumed (L1).
 - **P8/P10/P16/P18 re-framing** — ASR/conversation guest cell → demo quota.
 - Soft-readiness / P1-flag-kept (L2/L8).
-- **Foundation prerequisite permitted (BM-3)** — one onboarding gate, passable by every visitor, no payment involved; L2 unchanged.
+- **Foundation prerequisite permitted (BM-3)** — one onboarding gate, passable by every visitor, no payment involved; L2 unchanged. Superseded by BM-5 (2026-12-28): no gate.
 - P0-2 re-based (decision 8).
 
 ### B.2 STILL OPEN (business — to confirm/close before or during future planning)
@@ -256,12 +257,13 @@ These are implementation/planning items, deliberately excluded from the ratified
 
 ### C.4 Change Log
 
-| Date       | Change                                                                                                                                     | Decision ID | Approval           |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ----------- | ------------------ |
-| 2026-08-15 | Initial ratified version — demo-guest + data-driven learning road                                                                          | BM-1        | Owner (2026-08-14) |
-| 2026-10-26 | Premium surface → per-syllable tone measurement; pricing direction (tone-grading = paywall anchor, 17+ day trial, demo-quota-as-trial)     | BM-2        | Owner (2026-10-26) |
-| 2026-12-12 | One-time foundation prerequisite permitted: the Pinyin/tone module before track-specific study queues. Not a content wall, not a paid wall | BM-3        | Owner (2026-12-12) |
-| 2026-12-12 | Dual-path product shape adopted: two tracks over one vocabulary layer, data-threshold pivot, L3/L4 unbuilt in v1, L7 clarified             | BM-4        | Owner (2026-12-12) |
+| Date       | Change                                                                                                                                                                               | Decision ID | Approval           |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------- | ------------------ |
+| 2026-08-15 | Initial ratified version — demo-guest + data-driven learning road                                                                                                                    | BM-1        | Owner (2026-08-14) |
+| 2026-10-26 | Premium surface → per-syllable tone measurement; pricing direction (tone-grading = paywall anchor, 17+ day trial, demo-quota-as-trial)                                               | BM-2        | Owner (2026-10-26) |
+| 2026-12-12 | One-time foundation prerequisite permitted: the Pinyin/tone module before track-specific study queues. Not a content wall, not a paid wall                                           | BM-3        | Owner (2026-12-12) |
+| 2026-12-12 | Dual-path product shape adopted: two tracks over one vocabulary layer, data-threshold pivot, L3/L4 unbuilt in v1, L7 clarified                                                       | BM-4        | Owner (2026-12-12) |
+| 2026-12-28 | No locks between study paths: the tone gate and the writing refusal are removed, so every learner reaches the study queues and writing. Replaces BM-3 and the one-way bridge of BM-4 | BM-5        | Owner (2026-12-28) |
 
 ---
 

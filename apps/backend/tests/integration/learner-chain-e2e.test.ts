@@ -259,7 +259,7 @@ describe("learner chain through the real app against the test database (Epic 48 
     expect(history.map((row) => row.track)).toContain("standard_hsk");
   });
 
-  it("step 2 tone gate: the gated queue is refused until the gate is passed, then passes through the attempts route", async () => {
+  it("step 2 tone gate: the queue answers before the gate is passed (Story 52-1), and the gate still passes through the attempts route", async () => {
     const drillsRes = await request(app.getHttpServer()).get(api("/v1/tone-gate/drills"));
     expect(drillsRes.status).toBe(200);
     drills = drillsRes.body as { id: string }[];
@@ -268,8 +268,7 @@ describe("learner chain through the real app against the test database (Epic 48 
     const before = await request(app.getHttpServer())
       .get(api("/v1/study/queue"))
       .set("Authorization", `Bearer ${learnerToken}`);
-    expect(before.status).toBe(403);
-    expect(before.body.code).toBe("TONE_GATE_REQUIRED");
+    expect(before.status).toBe(200);
 
     const totalDrills = drills.length;
     let last: request.Response | undefined;
@@ -352,7 +351,7 @@ describe("learner chain through the real app against the test database (Epic 48 
       .send({ itemType: "character", itemId: reviewCharacterId, rating: "good" });
     expect(rated.status).toBe(200);
 
-    const suppressed = await request(app.getHttpServer())
+    const handwritingRated = await request(app.getHttpServer())
       .post(api("/v1/study/handwriting/rate"))
       .set("Authorization", `Bearer ${learnerToken}`)
       .send({
@@ -361,8 +360,7 @@ describe("learner chain through the real app against the test database (Epic 48 
         mode: "guided_trace",
         self_grade: "got_it",
       });
-    expect(suppressed.status).toBe(403);
-    expect(suppressed.body.code).toBe("HANDWRITING_SUPPRESSED");
+    expect(handwritingRated.status).toBe(200);
 
     const history = await prisma.learnerTrackHistory.count({
       where: { userId: learnerId, track: "fast_casual" },

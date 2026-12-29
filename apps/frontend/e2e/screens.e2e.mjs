@@ -39,7 +39,7 @@ const VIEWPORTS = [
 const OVERLAY = VIEWPORTS.find((v) => v.name === "360");
 const TARGET_MIN = 44;
 /** The epic being built. Raise it with each epic: entries waiting for it then fail until they are built. */
-const EPIC = 51;
+const EPIC = 52;
 const SPINE_ISSUE = /^https:\/\/github\.com\/coji831\/spine\/issues\/\d+$/;
 /** A guest page taller than a phone screen, ending in a focusable control. */
 const LONG_PAGE = "/settings";
@@ -65,7 +65,12 @@ const READER_TARGETS = {
 };
 
 const SCREENS = [
-  { id: "menu", address: "/", state: { auth: "user", menu: true }, deferred: { Feedback: 57 } },
+  {
+    id: "menu",
+    address: "/",
+    state: { auth: "user", menu: true },
+    deferred: { Feedback: 57 },
+  },
   {
     id: "menu-guest",
     address: "/",
@@ -79,8 +84,118 @@ const SCREENS = [
     state: { auth: "user" },
     textDiffers: [{ text: "Speaking this week", epic: 56 }],
   },
-  // The guest `/` (the dashboard) keeps its place until epic 52 builds guest Today.
-  { id: "today-guest", address: "/", state: { auth: "guest" }, rebuiltIn: 52 },
+  // Guest Today (epic 52 / story 52-5) is built: the guest `/` is compared with its frame.
+  { id: "today-guest", address: "/", state: { auth: "guest" } },
+  // A guest who finished the sample: the sample record is on this device.
+  { id: "today-guest-done", address: "/", state: { auth: "guest", guestSample: "done" } },
+  // Epic 52: the start screen, listening practice error state, guest sample and the account screens.
+  { id: "start", address: "/start", state: { auth: "user" } },
+  {
+    id: "tone-error",
+    address: "/start/tone",
+    state: {
+      auth: "user",
+      press: ["Continue", "Continue"],
+      waitForText: "We could not load the practice.",
+    },
+  },
+  // The focus save fails on Continue: the choice is kept and the primary becomes Try again.
+  {
+    id: "start-savefail",
+    address: "/start",
+    state: { auth: "user", focusSaveFail: true, press: ["Continue"], waitForButton: "Try again" },
+  },
+  // Listening practice (story 52-3): the drills load from `GET /v1/tone-gate/drills`, and the pairs run in order.
+  { id: "tone-intro", address: "/start/tone", state: { auth: "user", drills: true } },
+  {
+    id: "tone-intro-2",
+    address: "/start/tone",
+    state: { auth: "user", drills: true, press: ["Continue"], waitForButton: "Back" },
+  },
+  {
+    id: "tone",
+    address: "/start/tone",
+    state: {
+      auth: "user",
+      drills: true,
+      press: ["Continue", "Continue"],
+      waitForText: "Listening practice: 1 of 20",
+    },
+  },
+  // The learner picks the wrong reading of pair 1 and checks it.
+  {
+    id: "tone-checked",
+    address: "/start/tone",
+    state: {
+      auth: "user",
+      drills: true,
+      press: ["Continue", "Continue"],
+      pick: "má mā",
+      waitForText: "Not quite. It was mā má.",
+    },
+  },
+  // All 20 pairs answered; the last one is right, so the last frame offers Finish practice.
+  {
+    id: "tone-2",
+    address: "/start/tone",
+    state: {
+      auth: "user",
+      drills: true,
+      press: ["Continue", "Continue"],
+      answerAll: true,
+      waitForText: "Right. It was bā bà.",
+    },
+  },
+  { id: "guest-front", address: "/session", state: { auth: "guest" } },
+  {
+    id: "guest-answer",
+    address: "/session",
+    state: { auth: "guest", press: ["Show answer"] },
+  },
+  {
+    id: "guest-read",
+    address: "/session",
+    state: { auth: "guest", press: ["Show answer", "Good"], waitForButton: "Show meaning" },
+  },
+  {
+    id: "guest-summary",
+    address: "/session",
+    state: {
+      auth: "guest",
+      press: ["Show answer", "Good", "Finish"],
+      waitForButton: "Keep these: create account",
+    },
+  },
+  { id: "register", address: "/auth/register", state: { auth: "guest" } },
+  { id: "login", address: "/auth/login", state: { auth: "guest" } },
+  // A create-account request refused for a taken email (the stub answers USER_EXISTS).
+  {
+    id: "register-error",
+    address: "/auth/register",
+    state: {
+      auth: "guest",
+      registerError: true,
+      fill: {
+        Email: "learner@example.test",
+        Password: "Aa1b".repeat(2).slice(0, 8),
+        "Confirm password": "Aa1b".repeat(2).slice(0, 8),
+      },
+      submit: "Create account",
+      waitForText: "That email already has an account.",
+    },
+  },
+  // A sign-in refused for the wrong details (the stub answers INVALID_CREDENTIALS).
+  {
+    id: "login-error",
+    address: "/auth/login",
+    state: {
+      auth: "guest",
+      loginError: true,
+      fill: { Email: "learner@example.test", Password: "Aa1b".repeat(4).slice(0, 14) },
+      submit: "Sign in",
+      waitForText: "That email and password do not match.",
+    },
+  },
   { id: "today-hsk", address: "/", state: { auth: "user", focus: "hsk", hskWords: true } },
   { id: "today-back", address: "/", state: { auth: "user", away: 3 } },
   {
@@ -92,6 +207,20 @@ const SCREENS = [
   { id: "today-error", address: "/", state: { auth: "user", steps: "error" } },
   { id: "today-offline", address: "/", state: { auth: "user", offline: true } },
   { id: "today-resume", address: "/", state: { auth: "user", savedRun: "answer" } },
+  // Skipped first-visit steps (story 52-7): the focus note when the start question was skipped, the listening note
+  // when the tone step was skipped. The focus note draws no focus toggle.
+  {
+    id: "today-nofocus",
+    address: "/",
+    state: { auth: "user", firstRun: { startSkipped: true, toneCheckSkipped: false } },
+  },
+  {
+    id: "today-tone-reminder",
+    address: "/",
+    state: { auth: "user", firstRun: { startSkipped: false, toneCheckSkipped: true } },
+  },
+  // Signed up, but the guest sample's rating was refused on the carry (the stub answers 503 for the rating).
+  { id: "today-carry-failed", address: "/", state: { auth: "user", carryFailed: true } },
   { id: "session-front", address: "/session", state: { auth: "user", focus: "hsk" } },
   {
     id: "session-answer",
@@ -147,8 +276,9 @@ const SCREENS = [
       press: ["Finish"],
       waitForText: "about 10 words",
     },
-    // The account button belongs to the guest summary.
-    textDiffers: [{ text: "Save by creating an account", epic: 52 }],
+    // The account button belongs to the guest summary (guest-summary). The signed-in summary does not show
+    // it in epic 52, and the plan does not change that: owner decision, 2026-12-28.
+    textDiffers: [{ text: "Save by creating an account", signedOff: "2026-12-28" }],
   },
   // Both reach their screen by a rating: the rating cannot be sent, so it is kept (save failure) or held (expired).
   {
@@ -347,6 +477,55 @@ const DUE_ITEMS = [
 ];
 const NEW_WORD = { ...reviewItem("w_pengyou", "朋友", "peng2 you5", "friend"), studyCount: 0 };
 
+/**
+ * The 20 listening-practice drills: the body of `GET /v1/tone-gate/drills`, a list of `ToneGateDrill` (the frontend
+ * mirror of the server's `ToneGateDrillDto`). Drill 1 is 妈麻 (mā má) and drill 20 is 八爸 (bā bà): the screens name them.
+ * Each row is [id, chinese, firstPinyin, secondPinyin, firstTone, secondTone, tonePattern].
+ * @type {import("../src/features/tone-gate/types").ToneGateDrill[]}
+ */
+const TONE_DRILLS = [
+  ["gate-01", "妈麻", "mā", "má", 1, 2, "1+2"],
+  ["gate-02", "马骂", "mǎ", "mà", 3, 4, "3+4"],
+  ["gate-03", "天田", "tiān", "tián", 1, 2, "1+2"],
+  ["gate-04", "猪煮", "zhū", "zhǔ", 1, 3, "1+3"],
+  ["gate-05", "开快", "kāi", "kuài", 1, 4, "1+4"],
+  ["gate-06", "三山", "sān", "shān", 1, 1, "1+1"],
+  ["gate-07", "高狗", "gāo", "gǒu", 1, 3, "1+3"],
+  ["gate-08", "书熟", "shū", "shú", 1, 2, "1+2"],
+  ["gate-09", "车扯", "chē", "chě", 1, 3, "1+3"],
+  ["gate-10", "好号", "hǎo", "hào", 3, 4, "3+4"],
+  ["gate-11", "老牢", "lǎo", "láo", 3, 2, "3+2"],
+  ["gate-12", "米蜜", "mǐ", "mì", 3, 4, "3+4"],
+  ["gate-13", "走奏", "zǒu", "zòu", 3, 4, "3+4"],
+  ["gate-14", "有右", "yǒu", "yòu", 3, 4, "3+4"],
+  ["gate-15", "你泥", "nǐ", "ní", 3, 2, "3+2"],
+  ["gate-16", "白拜", "bái", "bài", 2, 4, "2+4"],
+  ["gate-17", "来赖", "lái", "lài", 2, 4, "2+4"],
+  ["gate-18", "人韧", "rén", "rèn", 2, 4, "2+4"],
+  ["gate-19", "吃尺", "chī", "chǐ", 1, 3, "1+3"],
+  ["gate-20", "八爸", "bā", "bà", 1, 4, "1+4"],
+].map(([id, chinese, firstPinyin, secondPinyin, firstTone, secondTone, tonePattern]) => ({
+  id,
+  chinese,
+  firstPinyin,
+  secondPinyin,
+  firstTone,
+  secondTone,
+  tonePattern,
+  audioRef: `tone-gate/${id}.mp3`,
+}));
+/** The reading a learner should pick for a drill: first syllable, then second (as the screen shows it). */
+const readingOf = (drill) => `${drill.firstPinyin} ${drill.secondPinyin}`;
+
+/** The guest sample record a state starts with (`guestSample`, or a carry waiting for `carryFailed`), or null. */
+function guestSampleFor(state) {
+  const doneAt = new Date().toISOString();
+  if (state.carryFailed)
+    return JSON.stringify({ word: "茶", rating: "good", doneAt, userId: "u-e2e" });
+  if (state.guestSample === "done") return JSON.stringify({ word: "茶", rating: "good", doneAt });
+  return null;
+}
+
 /** One word of a saved run. */
 const runItem = (item, isNew = false) => ({
   id: item.id,
@@ -439,6 +618,14 @@ async function stubApi(page, state) {
         body: JSON.stringify(body),
       });
     if (req.method() === "OPTIONS") return route.fulfill({ status: 204, headers, body: "" });
+    // A guest's sign-in or create-account request is refused with the server's code (`registerError`, `loginError`).
+    if (auth === "guest" && req.method() === "POST") {
+      const path = new URL(req.url()).pathname;
+      if (path.endsWith("/v1/auth/register") && state.registerError)
+        return json(409, { code: "USER_EXISTS", message: "not stubbed" });
+      if (path.endsWith("/v1/auth/login") && state.loginError)
+        return json(401, { code: "INVALID_CREDENTIALS", message: "not stubbed" });
+    }
     if (auth === "user") {
       const path = new URL(req.url()).pathname;
       if (path.endsWith("/v1/auth/me")) {
@@ -452,7 +639,19 @@ async function stubApi(page, state) {
         return json(200, { success: true, data: { user, accessToken: "e2e.refresh.e2e" } });
       }
       if (path.endsWith("/v1/preferences/focus")) {
+        if (state.focusSaveFail && req.method() === "PUT")
+          return json(503, { code: "UNAVAILABLE", message: "not stubbed" });
+        // An unset focus reads as everyday on the server, so the stub sends that.
         return json(200, { success: true, data: { focus: state.focus ?? "everyday" } });
+      }
+      // Skipped first-visit steps: the body is the stored state, nothing skipped unless the state says so.
+      if (path.endsWith("/v1/preferences/first-run")) {
+        return json(200, state.firstRun ?? { startSkipped: false, toneCheckSkipped: false });
+      }
+      // Listening practice drills: only the tone states load them; tone-error keeps them unavailable.
+      if (path.endsWith("/v1/tone-gate/drills")) {
+        if (!state.drills) return json(503, { code: "UNAVAILABLE", message: "not stubbed" });
+        return json(200, TONE_DRILLS);
       }
       if (path.endsWith("/v1/assistant/daily-steps")) {
         if (state.steps === "error")
@@ -513,13 +712,17 @@ async function openScreen(browser, viewport, address, state) {
     viewport: { width: viewport.width, height: viewport.height },
     reducedMotion: "reduce",
   });
-  await context.addInitScript((signedIn) => {
-    // The consent banner is not part of any screen; answer it before the app reads it.
-    localStorage.setItem("mandarin:error-capture-consent:v1", "denied");
-    // A JWT-shaped token far from expiry, so the app does not start a refresh the stubs do not answer.
-    const payload = btoa(JSON.stringify({ exp: 4102444800 }));
-    if (signedIn) localStorage.setItem("accessToken", `e2e.${payload}.e2e`);
-  }, state.auth === "user");
+  await context.addInitScript(
+    ({ signedIn, sample }) => {
+      // The consent banner is not part of any screen; answer it before the app reads it.
+      localStorage.setItem("mandarin:error-capture-consent:v1", "denied");
+      // A JWT-shaped token far from expiry, so the app does not start a refresh the stubs do not answer.
+      const payload = btoa(JSON.stringify({ exp: 4102444800 }));
+      if (signedIn) localStorage.setItem("accessToken", `e2e.${payload}.e2e`);
+      if (sample) localStorage.setItem("mandarin:guest-sample", sample);
+    },
+    { signedIn: state.auth === "user", sample: guestSampleFor(state) },
+  );
   if (state.finishedToday) {
     await context.addInitScript(() => {
       localStorage.setItem(
@@ -543,6 +746,11 @@ async function openScreen(browser, viewport, address, state) {
   for (const name of state.press ?? []) {
     await page.getByRole("button", { name, exact: true }).click();
   }
+  // A form the learner fills in before it submits (a refused sign-in or create-account request).
+  for (const [label, value] of Object.entries(state.fill ?? {})) {
+    await page.getByLabel(label, { exact: true }).fill(value);
+  }
+  if (state.submit) await page.getByRole("button", { name: state.submit, exact: true }).click();
   // The rating's outcome arrives after the press: wait for the screen it leads to, not the step it left.
   if (state.waitForButton) {
     await page.getByRole("button", { name: state.waitForButton, exact: true }).waitFor();
@@ -557,6 +765,23 @@ async function openScreen(browser, viewport, address, state) {
     await page.mouse.up();
     // Check enables once the character's stroke data has loaded.
     await page.getByRole("button", { name: "Check", exact: true }).click();
+  }
+  // A listening pair: the learner picks one reading and checks it (`pick`), or answers all 20 pairs (`answerAll`).
+  if (state.pick) {
+    await page.getByRole("radio", { name: state.pick, exact: true }).check();
+    await page.getByRole("button", { name: "Check", exact: true }).click();
+  }
+  if (state.answerAll) {
+    for (let pair = 1; pair <= TONE_DRILLS.length; pair += 1) {
+      await page.getByText(`Listening practice: ${pair} of ${TONE_DRILLS.length}`).waitFor();
+      await page
+        .getByRole("radio", { name: readingOf(TONE_DRILLS[pair - 1]), exact: true })
+        .check();
+      await page.getByRole("button", { name: "Check", exact: true }).click();
+      if (pair < TONE_DRILLS.length) {
+        await page.getByRole("button", { name: "Next pair", exact: true }).click();
+      }
+    }
   }
   if (state.waitForText) await page.getByText(state.waitForText).waitFor();
   if (state.openWord) {

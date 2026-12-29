@@ -84,13 +84,13 @@ describe("OpenAPI study queue route (Epic 35 / Story 35-5)", () => {
     expect(limit?.schema?.default).toBe(20);
   });
 
-  it("references StudyQueueResponse and the 400/403/500 error envelopes", () => {
+  it("references StudyQueueResponse and the 400/500 error envelopes", () => {
     expect(responseSchema("200")?.$ref).toBe("#/components/schemas/StudyQueueResponse");
-    for (const status of ["400", "403", "500"]) {
+    for (const status of ["400", "500"]) {
       expect(responseSchema(status)?.$ref, status).toBe("#/components/schemas/ErrorEnvelope");
     }
     expect(operation?.responses?.["400"]?.description).toContain("VALIDATION_ERROR");
-    expect(operation?.responses?.["403"]?.description).toContain("TONE_GATE_REQUIRED");
+    expect(operation?.responses?.["403"]).toBeUndefined();
     expect(operation?.responses?.["500"]?.description).toContain("LOAD_FAILED");
   });
 
@@ -179,8 +179,8 @@ describe("OpenAPI study queue route (Epic 35 / Story 35-5)", () => {
 
   it("keeps the header route/module counts truthful", () => {
     const description = spec.info?.description ?? "";
-    expect(Object.keys(spec.paths ?? {})).toHaveLength(88);
-    expect(description).toContain("88 route paths");
+    expect(Object.keys(spec.paths ?? {})).toHaveLength(89);
+    expect(description).toContain("89 route paths");
     expect(description).toContain("27 backend modules");
     expect(description).toContain("study");
   });

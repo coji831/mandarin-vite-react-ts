@@ -1,8 +1,8 @@
 /**
  * Integration Tests for the `/` route (Dashboard page)
  *
- * Epic 51 / Story 51-4: a signed-in learner gets the Today screen (`TodayView`); a guest keeps the guest dashboard
- * until epic 52. These tests pin the page's choice between the two and the loading skeleton. The Today screen's own
+ * Epic 51 / Story 51-4: a signed-in learner gets the Today screen (`TodayView`); a guest gets guest Today (Epic 52 / Story 52-5).
+ * These tests pin the page's choice between the two and the loading skeleton. The Today screen's own
  * behaviour is in `features/today/components/__tests__/TodayView.test.tsx`.
  */
 
@@ -22,6 +22,7 @@ const READERS_PASSAGES_URL = "http://localhost:3001/api/v1/readers/passages";
 const DAILY_STEPS_URL = "http://localhost:3001/api/v1/assistant/daily-steps";
 const FOCUS_URL = "http://localhost:3001/api/v1/preferences/focus";
 const SESSION_RUN_URL = "http://localhost:3001/api/v1/session/run";
+const FIRST_RUN_URL = "http://localhost:3001/api/v1/preferences/first-run";
 
 // Mock usePhaseGate
 vi.mock("shared/hooks", async (importOriginal) => ({
@@ -80,6 +81,9 @@ describe("Dashboard Page", () => {
       ),
       http.get(FOCUS_URL, () => HttpResponse.json({ success: true, data: { focus: "everyday" } })),
       http.get(SESSION_RUN_URL, () => HttpResponse.json({ success: true, data: { run: null } })),
+      http.get(FIRST_RUN_URL, () =>
+        HttpResponse.json({ startSkipped: false, toneCheckSkipped: false }),
+      ),
     );
     // "Next to read" strip (Epic 39 / Story 39-7): no suggestions, so the section stays hidden.
     server.use(
@@ -124,7 +128,7 @@ describe("Dashboard Page", () => {
     expect(screen.queryByText(/Welcome to PinyinPal/i)).toBeNull();
   });
 
-  it("should show the guest dashboard, not Today, for a guest", () => {
+  it("should show guest Today with the sample offer, not Today, for a guest", () => {
     (usePhaseGate as ReturnType<typeof vi.fn>).mockReturnValue({
       phaseGate: { ...makePhaseGate({ isGuest: true, currentPhase: 1 }), track: null },
       isLoading: false,
@@ -137,7 +141,7 @@ describe("Dashboard Page", () => {
 
     renderWithProviders(<DashboardPage />);
 
-    expect(screen.getByText(/Welcome to PinyinPal/i)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Try it" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Start" })).toBeNull();
     expect(screen.queryByRole("heading", { name: "Today's standard plan" })).toBeNull();
   });

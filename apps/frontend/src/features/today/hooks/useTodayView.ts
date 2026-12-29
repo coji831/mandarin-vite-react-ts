@@ -10,11 +10,20 @@
  *
  * `savedRun` is the learner's saved daily run (story 51-9), or null. A failed read is treated as no saved run, so Today
  * still shows the plan.
+ *
+ * `firstRun` is the learner's skipped first-visit steps (Epic 52 / Story 52-7), or null when they cannot be read. It is
+ * read again after `setFocus`, since saving a focus clears the start skip on the server.
  */
 import { useCallback, useEffect, useState } from "react";
-import type { DailyStepList, Focus, SessionRunSnapshot } from "@mandarin/shared-types";
+import type {
+  DailyStepList,
+  Focus,
+  FirstRunState,
+  SessionRunSnapshot,
+} from "@mandarin/shared-types";
 import { useOnlineStatus } from "features/audio-first";
 import { useFocus } from "features/focus";
+import { fetchFirstRunState } from "features/first-visit";
 import { fetchRunQueue, fetchSavedRun, countWriteWords } from "features/session";
 import { fetchDailyStepList } from "../services/dailyStepListService";
 
@@ -31,6 +40,8 @@ export interface UseTodayViewResult {
   savedRunStatus: TodayStepListStatus;
   /** The characters the run will ask to write, for the HSK card; 0 until known. */
   writeCount: number;
+  /** The learner's skipped steps (Story 52-7), or null when they could not be read: Today then shows no note. */
+  firstRun: FirstRunState | null;
 }
 
 type StepListSnapshot = {
@@ -95,6 +106,30 @@ export function useTodayView(): UseTodayViewResult {
     };
   }, [focus, attempt]);
 
+  const [firstRun, setFirstRun] = useState<FirstRunState | null>(null);
+  useEffect(() => {
+    let active = true;
+    fetchFirstRunState()
+      .then((state) => {
+        if (active) setFirstRun(state);
+      })
+      .catch(() => {
+        if (active) setFirstRun(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [attempt]);
+
+  // Saving a focus clears the start skip on the server (story 52-2), so the notes are read again after it.
+  const setFocusAndRefreshNotes = useCallback(
+    async (next: Focus) => {
+      await setFocus(next);
+      setFirstRun(await fetchFirstRunState().catch(() => null));
+    },
+    [setFocus],
+  );
+
   const reloadStepList = useCallback(() => {
     setSnapshot(LOADING_SNAPSHOT);
     setSavedSnapshot(LOADING_RUN);
@@ -103,8 +138,9 @@ export function useTodayView(): UseTodayViewResult {
 
   return {
     writeCount,
+    firstRun,
     focus,
-    setFocus,
+    setFocus: setFocusAndRefreshNotes,
     stepList: snapshot.stepList,
     stepListStatus: snapshot.status,
     online,

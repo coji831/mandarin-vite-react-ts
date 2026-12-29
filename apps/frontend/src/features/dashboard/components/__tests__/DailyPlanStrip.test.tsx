@@ -1,8 +1,8 @@
 /**
  * @file components/__tests__/DailyPlanStrip.test.tsx
  * @description RTL integration tests for the dashboard daily-plan strip
- * container (Epic 35 / Story 35-8): loading, populated, no-track empty, gated
- * (403 mapping), error + retry, degraded edge, hidden for `fast_casual` and
+ * container (Epic 35 / Story 35-8): loading, populated, no-track empty,
+ * error + retry, degraded edge, hidden for `fast_casual` and
  * hidden for guests — with MSW-mocked HTTP and real routing.
  */
 import { render, screen, waitFor } from "@testing-library/react";
@@ -37,7 +37,13 @@ const GUEST_AUTH: AuthContextValue = {
   isLoading: false,
   isAuthenticated: false,
   login: async () => {},
-  register: async () => {},
+  register: async () => ({
+    id: "u-test",
+    email: "test@example.com",
+    displayName: null,
+    createdAt: "",
+    updatedAt: "",
+  }),
   logout: async () => {},
   refreshTokens: async () => "guest-token",
 };
@@ -133,34 +139,6 @@ describe("DailyPlanStrip", () => {
 
     await user.click(cta);
     expect(screen.getByTestId("location")).toHaveTextContent("/start");
-  });
-
-  it("renders the gated state on 403 TONE_GATE_REQUIRED and routes to the tone gate", async () => {
-    const user = userEvent.setup();
-    server.use(
-      http.get(STUDY_QUEUE_URL, () =>
-        HttpResponse.json(
-          {
-            code: "TONE_GATE_REQUIRED",
-            message: "Failed to access gated study queue",
-            requestId: "req-gated",
-          },
-          { status: 403 },
-        ),
-      ),
-    );
-
-    renderStrip();
-
-    await waitFor(() =>
-      expect(screen.getByText("Pass the tone check to open your study queue")).toBeInTheDocument(),
-    );
-    const cta = screen.getByRole("button", { name: "Take the tone gate" });
-    expect(cta.className).toContain("sp-btn-ghost");
-    expect(screen.queryByRole("alert")).toBeNull();
-
-    await user.click(cta);
-    expect(screen.getByTestId("location")).toHaveTextContent("/start/tone");
   });
 
   it("renders the error state with an Alert and retries into the populated state", async () => {

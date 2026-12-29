@@ -10,7 +10,7 @@
  * States: authenticated (Today current / no tab current) · collapsed rail · guest ·
  * mobile. A25 / Story 25-3: the shell reads no phase for navigation, so there
  * is no phase-locked shell story — chrome + <Outlet /> only, and guest state
- * lives on the dashboard (`DashboardGuest`).
+ * lives on the dashboard (guest Today, `features/first-visit`).
  * A lexical lookup is a PEEK, not a route (rework epic-25): HubSheet is mounted
  * by the shell but portals to <body> and renders nothing until a peek is open,
  * so no shell story needs hub content.

@@ -40,10 +40,9 @@ import { ActivityService } from "../../activity/index.js";
       useFactory: (
         repository: ReviewRepository,
         activityService: ActivityService,
-        handwritingRepository: HandwritingRepository,
         paramsRepository: UserSrsParamsRepository,
-      ) => new ReviewService(repository, activityService, handwritingRepository, paramsRepository),
-      inject: [ReviewRepository, ActivityService, HandwritingRepository, UserSrsParamsRepository],
+      ) => new ReviewService(repository, activityService, paramsRepository),
+      inject: [ReviewRepository, ActivityService, UserSrsParamsRepository],
     },
     {
       provide: HandwritingRatingService,

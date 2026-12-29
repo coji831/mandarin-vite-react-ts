@@ -55,17 +55,17 @@ The per-class status vocabulary lives in
 **Last Updated:** December 15, 2026
 
 <!-- system-map:generated -->
-<!-- generated 2026-12-28 by scripts/generate-system-map.mjs — DO NOT EDIT; run `npm run generate:system-map` -->
+<!-- generated 2026-12-29 by scripts/generate-system-map.mjs — DO NOT EDIT; run `npm run generate:system-map` -->
 
 ## The tree
 
 Generated full tree — every tracked leaf (purpose · status · link), nested layer → small branch. `review` = stale > 6 weeks (machine override); scanned .md leaves must carry YAML front-matter (purpose/status/last-verified) — absence is a hard `check:system-map` failure; HTML leaves use a `<!-- last-verified: -->` marker.
 
 - [Layer 1 · Product / Business — review · 5 leaves](#layer-1)
-- [Layer 2 · Planning — review · 37 leaves](#layer-2)
+- [Layer 2 · Planning — review · 38 leaves](#layer-2)
 - [Layer 3 · Architecture / Decisions — planned · 8 leaves](#layer-3)
 - [Layer 4 · Design System — review · 10 leaves](#layer-4)
-- [Layer 5 · Docs / Guides — review · 133 leaves](#layer-5)
+- [Layer 5 · Docs / Guides — review · 134 leaves](#layer-5)
 - [Layer 6 · Agentic System — active · 35 leaves](#layer-6)
 - [Layer 7 · Working / Evidence — active · 1 leaves](#layer-7)
 
@@ -88,7 +88,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 
 </details>
 
-<details id="layer-2"><summary>Layer 2 · Planning — review · 37 leaves</summary>
+<details id="layer-2"><summary>Layer 2 · Planning — review · 38 leaves</summary>
 
 #### Planning
 
@@ -132,6 +132,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | Traditional Characters — the pre-existing deferred epic, renumbered from 41. Not scheduled; kept so its scope and its re-derivation condition survive the rescope. | ratified | [docs/planning/epics/epic-49.md](planning/epics/epic-49.md) |
 | Shell: five tabs, new addresses with redirects, the top menu and the screen check the redesign epics build on | ratified | [docs/planning/epics/epic-50.md](planning/epics/epic-50.md) |
 | Epic 51 plan: one Start that runs what is due, under the Today tab | completed | [docs/planning/epics/epic-51.md](planning/epics/epic-51.md) |
+| Epic 52 plan: a first visit that gives value, then a skippable goal and tone check | ratified | [docs/planning/epics/epic-52.md](planning/epics/epic-52.md) |
 
 #### Business requirements
 
@@ -188,7 +189,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 
 </details>
 
-<details id="layer-5"><summary>Layer 5 · Docs / Guides — review · 133 leaves</summary>
+<details id="layer-5"><summary>Layer 5 · Docs / Guides — review · 134 leaves</summary>
 
 #### Getting started
 
@@ -388,8 +389,9 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | Design spec for login/register pages and JWT token-based authentication UI | **review** | [apps/frontend/src/features/auth/docs/design.md](../apps/frontend/src/features/auth/docs/design.md) |
 | Design spec for the slide-up character detail hub (glyph, readings, radicals, mnemonics, common words) | **review** | [apps/frontend/src/features/character-hub/docs/design.md](../apps/frontend/src/features/character-hub/docs/design.md) |
 | Design spec for the Dashboard demo (overview) — guest + authenticated landing | active | [apps/frontend/src/features/dashboard/docs/design.md](../apps/frontend/src/features/dashboard/docs/design.md) |
+| Design spec for the first-visit start screen, its skipped steps and the listening practice (Epic 52 / Stories 52-2, 52-3) | active | [apps/frontend/src/features/first-visit/docs/design.md](../apps/frontend/src/features/first-visit/docs/design.md) |
 | Design doc for the Phase-1 foundations learning path — the Blueprint wizard plus the pinyin/tones/strokes/animations/pictographs reference index | **review** | [apps/frontend/src/features/foundations/docs/design.md](../apps/frontend/src/features/foundations/docs/design.md) |
-| Design spec for the goal-router wizard at /start — four steps, shared decision matrix, guest local storage + sign-in handoff, read-only loop previews | active | [apps/frontend/src/features/goal-router/docs/design.md](../apps/frontend/src/features/goal-router/docs/design.md) |
+| Design spec for the goal-router wizard (unrouted since Epic 52 story 52-2, previously at /start) — four steps, shared decision matrix, guest local storage + sign-in handoff, read-only loop previews | active | [apps/frontend/src/features/goal-router/docs/design.md](../apps/frontend/src/features/goal-router/docs/design.md) |
 | Quiz feature design spec: layout, strategy architecture, components, tokens and visual acceptance | active | [apps/frontend/src/features/quiz/docs/design.md](../apps/frontend/src/features/quiz/docs/design.md) |
 | Design spec for the radicals browser, trees, and detail views (phase 2/3) | **review** | [apps/frontend/src/features/radicals/docs/design.md](../apps/frontend/src/features/radicals/docs/design.md) |
 | Design spec for graded readers — passage library, sentence-by-sentence reading, per-sentence audio, progress autosave | **review** | [apps/frontend/src/features/readers/docs/design.md](../apps/frontend/src/features/readers/docs/design.md) |
@@ -450,7 +452,7 @@ _16 instruction leaves · 0 on disk._
 | --- | --- | --- |
 | Adding a quality gate without breaking parity: which skill the row goes in, the npm script, the solar command, and the checks that prove it is runnable. | active | [.claude/skills/add-a-gate/SKILL.md](../.claude/skills/add-a-gate/SKILL.md) |
 | Run this skill when auditing backend code. Covers error message format, architecture boundaries, input validation, DI compliance, Prisma safety, test coverage, API contracts, and security. | active | [.claude/skills/backend-audit/SKILL.md](../.claude/skills/backend-audit/SKILL.md) |
-| Phase 2 of the lifecycle: building one story — the pre-implementation checks, the change, the story doc's verification table, the Tier 1 gates and the one commit per story. | active | [.claude/skills/epic-build/SKILL.md](../.claude/skills/epic-build/SKILL.md) |
+| Phase 2 of the lifecycle: build one story — checks, change, verification table, Tier 1 gates, one commit. | active | [.claude/skills/epic-build/SKILL.md](../.claude/skills/epic-build/SKILL.md) |
 | Phase 3 of the lifecycle: closing an epic — the surface-by-surface truth-check, Tier 2 gates, the verification table, and the archive batch runbook. | active | [.claude/skills/epic-close/SKILL.md](../.claude/skills/epic-close/SKILL.md) |
 | Phase 1: plan an epic — scope, binding text, the epic README + story docs, a design note for UI epics. | active | [.claude/skills/epic-plan/SKILL.md](../.claude/skills/epic-plan/SKILL.md) |
 | Run this skill when auditing frontend code — UI, components, pages, or full userflows. Part 1 covers the 12 UIUX fundamentals + the AI-slop checklist (first-class); Parts 2–4 cover architecture & data, verification, and integration so ALL frontend development is audited. Use after implementing a frontend feature, before closing a UI story, or when reviewing any frontend change. | active | [.claude/skills/frontend-audit/SKILL.md](../.claude/skills/frontend-audit/SKILL.md) |
@@ -481,7 +483,7 @@ Full-system documentation coverage per area. Detail + doc-debt queue live in the
 
 | Area | Documented | Partial | Undocumented | Active | Deep-link |
 | --- | --- | --- | --- | --- | --- |
-| A1 Frontend Features | 6 | 5 | 21 | 32 | [coverage.md](coverage.md#a1) |
+| A1 Frontend Features | 7 | 5 | 21 | 33 | [coverage.md](coverage.md#a1) |
 | A2 Frontend Pages | 30 | 0 | 0 | 30 | [coverage.md](coverage.md#a2) |
 | A3 Frontend Shared | 1 | 1 | 11 | 13 | [coverage.md](coverage.md#a3) |
 | A4 Backend Modules | 23 | 11 | 1 | 35 | [coverage.md](coverage.md#a4) |

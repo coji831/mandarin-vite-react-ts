@@ -68,7 +68,14 @@ vi.mock("features/exam-prep/services", async (importOriginal) => {
   };
 });
 
-import { admin_telemetry_kpis, auth_page, hsk_bridge, profile_page } from "shared/constants";
+import {
+  admin_telemetry_kpis,
+  auth_page,
+  hsk_bridge,
+  profile_page,
+  start_page,
+  start_tone,
+} from "shared/constants";
 import MainRoutes from "../Router";
 import { LegacyRedirect } from "../LegacyRedirect";
 
@@ -202,8 +209,9 @@ describe("every page stays reachable", () => {
     expect(unreached(await walk())).toEqual([]);
   }, 60000);
 
-  it("reaches every page but the profile and the study-path switch as a guest", async () => {
+  // Epic 52 / Story 52-5: guest Today no longer links the setup pages; a guest at /start or /start/tone goes to `/`.
+  it("reaches every page but the profile, the study-path switch and the setup pages as a guest", async () => {
     auth.signedIn = false;
-    expect(unreached(await walk())).toEqual([hsk_bridge, profile_page]);
+    expect(unreached(await walk())).toEqual([start_page, start_tone, hsk_bridge, profile_page]);
   }, 60000);
 });

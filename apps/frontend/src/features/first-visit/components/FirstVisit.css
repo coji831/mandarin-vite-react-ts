@@ -1,0 +1,38 @@
+/**
+ * @file features/first-visit/components/FirstVisit.css
+ * @description The first-visit frames (wireframe): the screen is filled so the buttons sit at the bottom, a pair of
+ *   choices splits the width, and Hanzi is large in the hanzi face.
+ */
+.first-visit,
+.first-visit > .page-stack {
+  flex: 1 0 auto;
+}
+
+.first-visit__push {
+  margin-top: auto;
+}
+
+.first-visit__hanzi {
+  font-family: var(--font-hanzi);
+}
+
+.choice-pair .sp-radio-group__option {
+  flex: 1 1 0;
+  /* Local override: the spine RadioGroup option takes no className, so the global justify-center cannot reach it. */
+  justify-content: center;
+  min-height: 2.75rem;
+}
+
+/* The fill and the tick show the choice, as the frames draw it; the radio itself stays for assistive tech. */
+.choice-pair .sp-radio-group__marker {
+  display: none;
+}
+
+.choice-pair .sp-radio-group__option--selected .sp-radio-group__label::before {
+  content: "✓ " / "";
+}
+
+.choice-pair .sp-radio-group__option:has(input:focus-visible) {
+  outline: var(--sp-width-focus) solid var(--sp-focus-ring);
+  outline-offset: 2px;
+}

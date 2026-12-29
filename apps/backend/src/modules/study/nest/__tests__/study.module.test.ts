@@ -2,9 +2,9 @@
  * @file apps/backend/src/modules/study/nest/__tests__/study.module.test.ts
  * @description Nest DI wiring test for `StudyModule` (Epic 35 / Story 35-5):
  *   the module compiles on its own, resolves the controller and composer
- *   services, binds the candidate-provider seam, and satisfies
- *   `RequireToneGateGuard`'s dependencies through `GuardsModule`/`SharedModule`
- *   without duplicating guard logic.
+ *   services, binds the candidate-provider seam, and satisfies the optional
+ *   auth guard through `GuardsModule`/`SharedModule` (Epic 52 / Story 52-1
+ *   removed the tone-gate guard).
  */
 import { describe, it, expect } from "vitest";
 import { Test } from "@nestjs/testing";
@@ -24,14 +24,9 @@ const { StudyQueueCandidateProvider } =
   await import("../../services/StudyQueueCandidateProvider.js");
 const { STUDY_CANDIDATE_PROVIDER } = await import("../../types/index.js");
 const { OptionalAuthGuard } = await import("../../../../nest/guards/optional-auth.guard.js");
-const { RequireToneGateGuard } = await import("../../../../nest/guards/require-tone-gate.guard.js");
-const { ToneGatePassRepository } =
-  await import("../../../../shared/infrastructure/repositories/ToneGatePassRepository.js");
-const { ToneGateTokenService } =
-  await import("../../../../shared/infrastructure/security/ToneGateTokenService.js");
 
 describe("StudyModule DI wiring (Epic 35 / Story 35-5)", () => {
-  it("resolves the controller, composer stack and guard dependencies", async () => {
+  it("resolves the controller, composer stack and optional auth guard", async () => {
     const moduleRef = await Test.createTestingModule({
       imports: [StudyModule],
     }).compile();
@@ -46,9 +41,6 @@ describe("StudyModule DI wiring (Epic 35 / Story 35-5)", () => {
       // GuardsModule + SharedModule satisfy the guard providers without
       // re-registering them in StudyModule.
       expect(moduleRef.get(OptionalAuthGuard)).toBeInstanceOf(OptionalAuthGuard);
-      expect(moduleRef.get(RequireToneGateGuard)).toBeInstanceOf(RequireToneGateGuard);
-      expect(moduleRef.get(ToneGatePassRepository)).toBeInstanceOf(ToneGatePassRepository);
-      expect(moduleRef.get(ToneGateTokenService)).toBeInstanceOf(ToneGateTokenService);
     } finally {
       await moduleRef.close();
     }

@@ -575,7 +575,7 @@ generation: "pick archetype → per-epic design spec (archetype: not-found) → 
 archetype: wizard
 mode: focus
 epics: [30, 36]
-pages: /start (GoalRouterPage — first wizard consumer; `conforms` in `.github/page-inventory.json`)
+pages: /start (StartPage, Epic 52 — a wizard consumer; `conforms` in `.github/page-inventory.json`)
 chrome:
   rail: collapsed (icon rail)
   top-bar: recessed; step position in the top bar

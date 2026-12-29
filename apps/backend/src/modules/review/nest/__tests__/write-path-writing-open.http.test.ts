@@ -1,10 +1,10 @@
 /**
- * @file apps/backend/src/modules/review/nest/__tests__/write-path-suppression.http.test.ts
- * @description Epic 38 / Story 38-3 suppression matrix: both write routes
- * (`POST /v1/review/result`, `POST /v1/study/handwriting/rate`) against the
- * `fast_casual` and `standard_hsk` tracks and the handwriting and
- * `digital_recognition` dimensions. Real controllers, real `ReviewService` and
- * `HandwritingRatingService`; fixture repositories.
+ * @file apps/backend/src/modules/review/nest/__tests__/write-path-writing-open.http.test.ts
+ * @description Epic 52 / Story 52-1: both write routes (`POST /v1/review/result`,
+ * `POST /v1/study/handwriting/rate`) save a handwriting rating for every track,
+ * `fast_casual` included. The writing refusal (Epic 38 / Story 38-3) is removed.
+ * Real controllers, real `ReviewService` and `HandwritingRatingService`; fixture
+ * repositories.
  */
 import { describe, it, expect, beforeAll, afterAll, beforeEach, vi } from "vitest";
 import type { Server } from "node:http";
@@ -12,7 +12,7 @@ import type { INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import request from "supertest";
 import cookieParser from "cookie-parser";
-import { ERROR_MESSAGES, ROUTE_PATTERNS } from "@mandarin/shared-constants";
+import { ROUTE_PATTERNS } from "@mandarin/shared-constants";
 
 vi.mock("../../../../shared/utils/logger.js", () => ({
   createLogger: vi.fn(() => ({ info: vi.fn(), warn: vi.fn(), error: vi.fn() })),
@@ -29,28 +29,20 @@ const { ReviewService } = await import("../../services/ReviewService.js");
 const { HandwritingRatingService } = await import("../../services/HandwritingRatingService.js");
 const { RequireAuthGuard } = await import("../../../../nest/guards/require-auth.guard.js");
 const { ReleaseFlagEvaluator, ReleaseFlagGuard } = await import("../../../release-flags/index.js");
-const { RequireToneGateGuard } = await import("../../../../nest/guards/require-tone-gate.guard.js");
 const { AppExceptionFilter } = await import("../../../../nest/exception.filter.js");
-const { ToneGatePassRepository } =
-  await import("../../../../shared/infrastructure/repositories/ToneGatePassRepository.js");
-const { ToneGateTokenService } =
-  await import("../../../../shared/infrastructure/security/ToneGateTokenService.js");
 const { JwtService } = await import("../../../../shared/infrastructure/security/JwtService.js");
 
 const jwtService = new JwtService();
-const findTrack = vi.fn();
 const upsert = vi.fn();
 const findByUserAndItem = vi.fn();
-const isToneGatePassed = vi.fn();
 const activityRecord = vi.fn();
 
-const trackReader = {
-  findTrack,
+const handwritingRepository = {
   findCharacterForHandwriting: vi.fn(),
   findWordForHandwriting: vi.fn(),
 };
 
-describe("write-path suppression matrix (Story 38-3)", () => {
+describe("write paths save handwriting for every track (Story 52-1)", () => {
   let app: INestApplication;
   let server: Server;
   let authHeader: string;
@@ -59,7 +51,6 @@ describe("write-path suppression matrix (Story 38-3)", () => {
     const reviewService = new ReviewService(
       { findByUserAndItem, upsert } as never,
       { record: activityRecord } as never,
-      trackReader,
     );
     const moduleRef = await Test.createTestingModule({
       controllers: [ReviewNestController, HandwritingNestController],
@@ -67,16 +58,13 @@ describe("write-path suppression matrix (Story 38-3)", () => {
         { provide: ReviewService, useValue: reviewService },
         {
           provide: HandwritingRatingService,
-          useValue: new HandwritingRatingService(reviewService, trackReader),
+          useValue: new HandwritingRatingService(reviewService, handwritingRepository),
         },
-        { provide: ToneGatePassRepository, useValue: { isToneGatePassed } },
-        { provide: ToneGateTokenService, useValue: new ToneGateTokenService(jwtService) },
         { provide: JwtService, useValue: jwtService },
         // Hermetic: the writing-surface flag is ON; the flag is proved against the database in
         // tests/integration/release-flag-gated-surfaces.test.ts.
         { provide: ReleaseFlagEvaluator, useValue: { isEnabled: async () => true } },
         RequireAuthGuard,
-        RequireToneGateGuard,
         ReleaseFlagGuard,
       ],
     }).compile();
@@ -95,10 +83,9 @@ describe("write-path suppression matrix (Story 38-3)", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    isToneGatePassed.mockResolvedValue(true);
     findByUserAndItem.mockResolvedValue(null);
     upsert.mockResolvedValue({});
-    trackReader.findCharacterForHandwriting.mockResolvedValue({
+    handwritingRepository.findCharacterForHandwriting.mockResolvedValue({
       id: "ch_1001",
       isHskHandwritingSubset: true,
     });
@@ -117,68 +104,30 @@ describe("write-path suppression matrix (Story 38-3)", () => {
     self_grade: "got_it",
   };
 
-  it("POST /v1/review/result rejects handwriting for fast_casual", async () => {
-    findTrack.mockResolvedValue("fast_casual");
+  it("POST /v1/review/result saves a handwriting rating", async () => {
     const res = await request(server)
       .post(ROUTE_PATTERNS.reviewResult)
       .set("Authorization", authHeader)
       .send(reviewBody("handwriting"));
-    expect(res.status).toBe(403);
-    expect(res.body.code).toBe("HANDWRITING_SUPPRESSED");
-    expect(res.body.message).toBe(ERROR_MESSAGES.HANDWRITING_SUPPRESSED);
-    expect(upsert).not.toHaveBeenCalled();
+    expect(res.status).toBe(200);
+    expect(upsert).toHaveBeenCalledTimes(1);
   });
 
-  it("POST /v1/study/handwriting/rate rejects handwriting for fast_casual with the same code", async () => {
-    findTrack.mockResolvedValue("fast_casual");
+  it("POST /v1/study/handwriting/rate saves a handwriting rating", async () => {
     const res = await request(server)
       .post(ROUTE_PATTERNS.studyHandwritingRate)
       .set("Authorization", authHeader)
       .send(rateBody);
-    expect(res.status).toBe(403);
-    expect(res.body.code).toBe("HANDWRITING_SUPPRESSED");
-    expect(upsert).not.toHaveBeenCalled();
+    expect(res.status).toBe(200);
+    expect(upsert).toHaveBeenCalledTimes(1);
   });
 
-  it("POST /v1/review/result still records a non-writing dimension for fast_casual", async () => {
-    findTrack.mockResolvedValue("fast_casual");
+  it("POST /v1/review/result still records a non-writing dimension", async () => {
     const res = await request(server)
       .post(ROUTE_PATTERNS.reviewResult)
       .set("Authorization", authHeader)
       .send(reviewBody("digital_recognition"));
     expect(res.status).toBe(200);
     expect(upsert).toHaveBeenCalledTimes(1);
-  });
-
-  it.each(["standard_hsk", null])(
-    "a %s learner is unaffected on both routes",
-    async (track: string | null) => {
-      findTrack.mockResolvedValue(track);
-      const review = await request(server)
-        .post(ROUTE_PATTERNS.reviewResult)
-        .set("Authorization", authHeader)
-        .send(reviewBody("handwriting"));
-      expect(review.status).toBe(200);
-      const rate = await request(server)
-        .post(ROUTE_PATTERNS.studyHandwritingRate)
-        .set("Authorization", authHeader)
-        .send(rateBody);
-      expect(rate.status).toBe(200);
-      expect(upsert).toHaveBeenCalledTimes(2);
-    },
-  );
-
-  it("re-admits writing on the next request after a switch to standard_hsk", async () => {
-    findTrack.mockResolvedValueOnce("fast_casual").mockResolvedValueOnce("standard_hsk");
-    const first = await request(server)
-      .post(ROUTE_PATTERNS.reviewResult)
-      .set("Authorization", authHeader)
-      .send(reviewBody("handwriting"));
-    const second = await request(server)
-      .post(ROUTE_PATTERNS.reviewResult)
-      .set("Authorization", authHeader)
-      .send(reviewBody("handwriting"));
-    expect(first.status).toBe(403);
-    expect(second.status).toBe(200);
   });
 });

@@ -17,6 +17,15 @@ export function readGuestFocus(): Focus {
   }
 }
 
+/** True when the guest chose a focus on this device (the key exists). A missing key reads as the default, not a choice. */
+export function hasGuestFocus(): boolean {
+  try {
+    return localStorage.getItem(GUEST_FOCUS_KEY) !== null;
+  } catch {
+    return false;
+  }
+}
+
 export function writeGuestFocus(focus: Focus): void {
   try {
     localStorage.setItem(GUEST_FOCUS_KEY, focus);

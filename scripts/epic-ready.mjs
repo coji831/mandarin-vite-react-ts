@@ -10,7 +10,7 @@
  *
  * WHAT IT DOES
  *   reads docs/planning/epics/epic-NN.md front-matter:
- *     epic-status   planned | in-progress | completed | deferred
+ *     epic-status   planned | in-progress | completed | completed-with-gaps | deferred
  *     dependencies  [29, 30]   (the machine-readable mirror of the Dependencies: line)
  *
  * Usage:
@@ -26,7 +26,8 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const EPICS = path.join(ROOT, "docs/planning/epics");
-const CLOSED = "completed";
+// A close with owner-accepted gaps is still a close: its gaps are recorded in the epic's own pack.
+const CLOSED = new Set(["completed", "completed-with-gaps"]);
 
 const USAGE = `Usage:
   node scripts/epic-ready.mjs --epic 31
@@ -61,7 +62,7 @@ function analyse(n) {
     if (d >= n) problems.push(`dependency ${d} is not behind the epic (clause 9)`);
     const de = readEpic(d);
     if (!de) problems.push(`dependency ${d} has no epic file`);
-    else if (de.status !== CLOSED) problems.push(`dependency ${d} is ${de.status}, not ${CLOSED}`);
+    else if (!CLOSED.has(de.status)) problems.push(`dependency ${d} is ${de.status}, not closed`);
   }
   const depStatus = (e.deps || []).map((d) => `${d} (${(readEpic(d) || {}).status || "missing"})`);
   return { ...e, depStatus, problems };
@@ -70,16 +71,15 @@ function analyse(n) {
 function row(n) {
   const e = analyse(n);
   if (e.error) return `${n}  ERROR  ${e.error}`;
-  const mark =
-    e.status === CLOSED
-      ? "done"
-      : e.status === "in-progress"
-        ? "in progress"
-        : e.status === "deferred"
-          ? "deferred"
-          : e.problems.length
-            ? `BLOCKED: ${e.problems[0]}`
-            : "ready";
+  const mark = CLOSED.has(e.status)
+    ? "done"
+    : e.status === "in-progress"
+      ? "in progress"
+      : e.status === "deferred"
+        ? "deferred"
+        : e.problems.length
+          ? `BLOCKED: ${e.problems[0]}`
+          : "ready";
   return `${String(n).padStart(2)}  ${e.status.padEnd(11)}  ${mark.padEnd(48)}  ${e.title}`;
 }
 
@@ -107,14 +107,11 @@ if (target === null) {
     rows.push(row(n));
     if (!next) {
       const e = analyse(n);
-      if (e.status !== CLOSED && !e.error && e.status === "planned" && e.problems.length === 0)
-        next = n;
+      if (!e.error && e.status === "planned" && e.problems.length === 0) next = n;
     }
   }
   console.log(rows.join("\n"));
-  console.log(
-    "\nclause 9: a dependency sits behind the epic and must be `completed` before it starts.",
-  );
+  console.log("\nclause 9: a dependency sits behind the epic and must be closed before it starts.");
   console.log(next ? `START HERE: epic ${next}` : "nothing is ready to start");
   process.exit(0);
 }
@@ -136,5 +133,5 @@ if (e.problems.length) {
   console.log("  BLOCKED — do not plan this epic, do not cut a branch.");
   process.exit(1);
 }
-console.log("  ✓ READY — every dependency is completed.");
+console.log("  ✓ READY — every dependency is closed.");
 process.exit(0);

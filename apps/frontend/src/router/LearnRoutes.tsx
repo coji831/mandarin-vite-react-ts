@@ -56,7 +56,8 @@ import {
   ChengyuPage,
 } from "../pages/learn/foundations";
 import { PhoneticClustersPage } from "../pages/learn/phonetic-clusters/PhoneticClustersPage";
-import { GoalRouterPage } from "../pages/learn/goal-router/GoalRouterPage";
+import { RegisteredOnlyRoute } from "../features/first-visit";
+import { StartPage } from "../pages/learn/start/StartPage";
 import { ToneGatePage } from "../pages/learn/tone-gate/ToneGatePage";
 import { WritingPracticePage } from "../pages/learn/writing-practice/WritingPracticePage";
 import { SpeakingPage } from "../pages/learn/speaking/SpeakingPage";
@@ -73,10 +74,24 @@ export const learnRoutes = (
   <Route element={<LearnLayout />}>
     <Route path={library_foundations} element={<FoundationsPage />} />
     <Route path={library_foundations_reference} element={<FoundationsReferencePage />} />
-    {/* Goal router wizard (Epic 30) — reachable by guest and registered; no guard. */}
-    <Route path={start_page} element={<GoalRouterPage />} />
-    {/* Tone-gate wizard (Epic 31 Story 31-8) — unguarded (Q10); no redirect. */}
-    <Route path={start_tone} element={<ToneGatePage />} />
+    {/* Start screen (Epic 52 / Story 52-2): signed-in learners only; a guest is sent to `/`. */}
+    <Route
+      path={start_page}
+      element={
+        <RegisteredOnlyRoute>
+          <StartPage />
+        </RegisteredOnlyRoute>
+      }
+    />
+    {/* Listening practice, the tone step (Epic 52 / Story 52-3): the spoken check is no longer routed; guests go to `/`. */}
+    <Route
+      path={start_tone}
+      element={
+        <RegisteredOnlyRoute>
+          <ToneGatePage />
+        </RegisteredOnlyRoute>
+      }
+    />
     {/* Speaking practice (Epic 31 Story 31-7) — unguarded (A25); format via ?format= */}
     <Route path={speak_page} element={<SpeakingPage />} />
     {/* Speaking guardrail prompt (Epic 37 Story 37-6) — unguarded; guest logs stay local. */}

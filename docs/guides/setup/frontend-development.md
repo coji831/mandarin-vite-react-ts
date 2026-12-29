@@ -39,7 +39,7 @@ apps/frontend/
 â”‚   â”œâ”€â”€ features/              # Feature modules (primary organization)
 â”‚   â”‚   â”œâ”€â”€ auth/              # LoginForm, RegisterForm, ProtectedRoute, AuthContext
 â”‚   â”‚   â”œâ”€â”€ character-hub/     # CharacterDetailHub slide-up overlay + mnemonicStore
-â”‚   â”‚   â”œâ”€â”€ dashboard/         # DashboardGuest, DashboardSections, DashboardWelcome
+â”‚   â”‚   â”œâ”€â”€ dashboard/         # DashboardSections, DashboardWelcome (guest Today: first-visit)
 â”‚   â”‚   â”œâ”€â”€ foundations/       # Pinyin/tones/strokes reference pages, foundationsService
 â”‚   â”‚   â”œâ”€â”€ lexical-hub/       # LexicalHub overlay (entityHubRegistry)
 â”‚   â”‚   â”œâ”€â”€ phonetic-clusters/ # Phonetic cluster reference pages

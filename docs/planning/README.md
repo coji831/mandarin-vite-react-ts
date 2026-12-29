@@ -41,8 +41,9 @@ _start order_, never for _closing_. The eight clauses hold for every epic file u
    line is lower than N — the number **is** the build order, so a prerequisite is always earlier in it
    and the plan reads top to bottom. An epic starts only when every dependency is closed. Both checks
    are mechanical: each epic file's front-matter carries `epic-status` (`planned` / `in-progress` /
-   `completed` / `deferred`) and `dependencies` (the machine-readable mirror of its line), and
-   `npm run epic:ready -- NN` fails on a dependency that is not behind the epic or not `completed`.
+   `completed` / `completed-with-gaps` / `deferred`) and `dependencies` (the machine-readable mirror of its line), and
+   `npm run epic:ready -- NN` fails on a dependency that is not behind the epic or not closed. Closed is
+   `completed`, or `completed-with-gaps` with the gaps recorded in the epic's pack.
 
 ## Contents
 

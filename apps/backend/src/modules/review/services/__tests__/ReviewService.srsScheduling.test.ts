@@ -30,7 +30,6 @@ describe("ReviewService.recordRating — FSRS scheduling (Epic 45 / Story 45-04)
     service = new ReviewService(
       { findByUserAndItem, upsert } as never,
       { recordWithin: activityRecord } as never,
-      null,
       paramsReader,
     );
   });

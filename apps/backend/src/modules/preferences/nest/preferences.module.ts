@@ -6,16 +6,27 @@
  */
 import { Module } from "@nestjs/common";
 import { GuardsModule } from "../../../nest/guards/guards.module.js";
+import { GoalRouterModule } from "../../goal-router/nest/goal-router.module.js";
+import { GoalRouterService } from "../../goal-router/index.js";
+import { ProgressionModule } from "../../progression/nest/progression.module.js";
+import { LearnerTrackService } from "../../progression/index.js";
 import { FocusPreferenceRepository } from "../repositories/FocusPreferenceRepository.js";
 import { FocusPreferenceService } from "../services/FocusPreferenceService.js";
+import { FirstRunPreferenceRepository } from "../repositories/FirstRunPreferenceRepository.js";
+import { FirstRunPreferenceService } from "../services/FirstRunPreferenceService.js";
 import { ScriptPreferenceRepository } from "../repositories/ScriptPreferenceRepository.js";
 import { ScriptPreferenceService } from "../services/ScriptPreferenceService.js";
+import { FirstRunPreferenceNestController } from "./first-run-preference-nest.controller.js";
 import { FocusPreferenceNestController } from "./focus-preference-nest.controller.js";
 import { ScriptPreferenceNestController } from "./script-preference-nest.controller.js";
 
 @Module({
-  imports: [GuardsModule],
-  controllers: [ScriptPreferenceNestController, FocusPreferenceNestController],
+  imports: [GuardsModule, ProgressionModule, GoalRouterModule],
+  controllers: [
+    ScriptPreferenceNestController,
+    FocusPreferenceNestController,
+    FirstRunPreferenceNestController,
+  ],
   providers: [
     { provide: ScriptPreferenceRepository, useFactory: () => new ScriptPreferenceRepository() },
     {
@@ -28,6 +39,16 @@ import { ScriptPreferenceNestController } from "./script-preference-nest.control
       provide: FocusPreferenceService,
       useFactory: (store: FocusPreferenceRepository) => new FocusPreferenceService(store),
       inject: [FocusPreferenceRepository],
+    },
+    { provide: FirstRunPreferenceRepository, useFactory: () => new FirstRunPreferenceRepository() },
+    {
+      provide: FirstRunPreferenceService,
+      useFactory: (
+        store: FirstRunPreferenceRepository,
+        learnerTrackService: LearnerTrackService,
+        goalRouterService: GoalRouterService,
+      ) => new FirstRunPreferenceService(store, learnerTrackService, goalRouterService),
+      inject: [FirstRunPreferenceRepository, LearnerTrackService, GoalRouterService],
     },
   ],
 })

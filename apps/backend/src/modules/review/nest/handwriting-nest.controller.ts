@@ -7,15 +7,13 @@
  * the admin refusal and the writing release flag. No tone gate: BM-3 closes only
  * the track study queues, and a practice rating refused here would be lost.
  *
- * Errors: 400 `VALIDATION_ERROR` (body), 403 `HANDWRITING_SUPPRESSED`
- * (`fast_casual` track), 422 `INVALID_SYLLABUS_OR_SUBSET` (non-subset
+ * Errors: 400 `VALIDATION_ERROR` (body), 422 `INVALID_SYLLABUS_OR_SUBSET` (non-subset
  * character, or word containing one), 500 `UPDATE_FAILED`.
  */
 import {
   BadRequestException,
   Body,
   Controller,
-  ForbiddenException,
   HttpCode,
   Inject,
   InternalServerErrorException,
@@ -36,7 +34,6 @@ import {
   HANDWRITING_MODES,
   HANDWRITING_SELF_GRADES,
   HandwritingRatingService,
-  HandwritingSuppressedError,
   InvalidHandwritingSubsetError,
   type HandwritingRateInput,
 } from "../services/HandwritingRatingService.js";
@@ -91,12 +88,6 @@ export class HandwritingNestController {
     try {
       return await this.handwritingRatingService.rate(userId, input);
     } catch (error) {
-      if (error instanceof HandwritingSuppressedError) {
-        throw new ForbiddenException({
-          code: "HANDWRITING_SUPPRESSED",
-          message: ERROR_MESSAGES.HANDWRITING_SUPPRESSED,
-        });
-      }
       if (error instanceof InvalidHandwritingSubsetError) {
         throw new UnprocessableEntityException({
           code: "INVALID_SYLLABUS_OR_SUBSET",

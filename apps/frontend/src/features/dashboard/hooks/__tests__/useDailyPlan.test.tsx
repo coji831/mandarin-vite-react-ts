@@ -1,7 +1,7 @@
 /**
  * @file hooks/__tests__/useDailyPlan.test.tsx
  * @description Hook tests for `useDailyPlan` (Epic 35 / Story 35-8): the
- * daily-plan state machine — loading → populated / no-track / gated / hidden /
+ * daily-plan state machine — loading → populated / no-track / hidden /
  * error + retry — with MSW-mocked HTTP and the `degraded` flag exposed.
  *
  * `hidden` covers the guest lane (phase gate
@@ -39,7 +39,13 @@ const GUEST_AUTH: AuthContextValue = {
   isLoading: false,
   isAuthenticated: false,
   login: async () => {},
-  register: async () => {},
+  register: async () => ({
+    id: "u-test",
+    email: "test@example.com",
+    displayName: null,
+    createdAt: "",
+    updatedAt: "",
+  }),
   logout: async () => {},
   refreshTokens: async () => "guest-token",
 };
@@ -95,29 +101,6 @@ describe("useDailyPlan", () => {
     await waitFor(() => expect(result.current.status).toBe("no-track"));
     expect(result.current.plan?.activeTrack).toBeNull();
     expect(result.current.degraded).toBe(false);
-  });
-
-  it("maps 403 TONE_GATE_REQUIRED to the gated state", async () => {
-    server.use(
-      http.get(STUDY_QUEUE_URL, () =>
-        HttpResponse.json(
-          {
-            code: "TONE_GATE_REQUIRED",
-            message: "Failed to access gated study queue",
-            requestId: "req-gated",
-          },
-          { status: 403 },
-        ),
-      ),
-    );
-
-    const { result } = renderHook(() => useDailyPlan(), {
-      wrapper: wrapperFor(USER_AUTH),
-    });
-
-    await waitFor(() => expect(result.current.status).toBe("gated"));
-    expect(result.current.errorMessage).toBeNull();
-    expect(result.current.plan).toBeNull();
   });
 
   it("populates for a fast_casual phase gate from the server bands", async () => {
