@@ -43,6 +43,7 @@ const EXPECTED_TRANSFORMED = {
       index: 0,
       text: "你好。",
       pinyin: "nǐ hǎo.",
+      translation: null,
       words: [
         {
           glyph: "你",

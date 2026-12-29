@@ -1,197 +1,150 @@
 /**
  * @file ReadingView.tsx
- * @description Sentence-by-sentence reader for a single passage.
+ * @description The reader (Epic 54 / Story 54-3): one text, sentence by sentence, on the paper
+ * register. Presentational: the page owns data, audio and the word sheet and passes them in.
  *
- * Phase 2: AudioControlBar rendered internally — no audioControlBar prop.
- *   SentenceDisplay is rendered as children by the parent (ReaderPage).
- * Phase D1: AudioControlBar reads the SHARED presentational audio store; the
- *   transport callbacks (onTogglePlay/onStop/onSpeedChange) come from the
- *   parent's useAudioManager instance.
- * Story 21.7: Added restore flow — on mount calls restoreSession, scrolls to saved
- *   sentence. Uses useAutoSaveProgress for debounced auto-save.
+ * Frames: `reader` (Back, Show pinyin, words, Show meaning, Play / Pause, Slower, Finish reading),
+ * `reader-loading` (Back, "Loading…") and `reader-error` (Back, "This text could not be loaded."
+ * with Try again). Only "Finish reading" marks a text finished; reaching the last sentence or the
+ * end of audio does not.
  *
- * Rework (§2): long-form reading is the PAPER register (ADR-011) — the reader
- * declares `surface="paper"` and this view paints the reading sheet in paper
- * ink while the transport bar keeps its instrument card, so controls stay
- * legible and the chrome never paints the reading register. The passage also
- * ends properly now: `Finish reading` is the CTA at the last sentence (the exit
- * is not the accomplishment), and only after finishing do `Next passage` and
- * `Back to library` appear.
- *
- * Rework (§2 close-out): reading POSITION is observed against the viewport. The
- * sentence list is not a scroll container here — the page is — so a container
- * root reported every sentence visible on mount, which declared the passage
- * finished before the learner had read a line and pulled the page to the last
- * sentence. Watching the viewport makes `currentSentence` real progress, so the
- * completion CTA can only appear once the last sentence is actually reached.
- *
- * Per-passage signal: the header states the passage's real size (`wordCount`,
- * the same number the library card prints). It does NOT print a known-word
- * percentage — `knownWordRatio` is written once at generation and never
- * updated, so it is a stored constant, not a measurement (see the read list in ReadList).
- *
- * Covers: default, loading (skeleton), error (retry), completion.
+ * The scroll position is observed against the viewport and reported as the current sentence, so
+ * reopening an unfinished text returns there (restored by the page through `restoreToSentence`).
  */
 import { useEffect, useRef, useState } from "react";
-import { Badge, Box, Empty, Skeleton, Switch } from "@coji831/spine-react";
-import { Button, ErrorScreen } from "shared/components";
+import { Alert, Box, Button, Switch } from "@coji831/spine-react";
 import { useHanzi } from "shared/hooks";
-import { useReadingStore } from "../stores";
-import { useAutoSaveProgress } from "../hooks";
-import { AudioControlBar } from "./AudioControlBar";
-import { ReaderCoachmark } from "./ReaderCoachmark";
-import { ImeDrill } from "./ImeDrill";
-import type { SentenceData } from "./SentenceDisplay";
-import type { PlaybackSpeed } from "../constants/audio";
-import { showsPinyinTranscript } from "../constants/readerMode";
-import type { ReaderMode } from "../types/api";
+import { SentenceDisplay, type SentenceData } from "./SentenceDisplay";
 import "./ReadingView.css";
 
 export interface PassageDetail {
   id: string;
   title: string;
   hskLevel: number;
-  /** Real word count from the API (the same number the library card prints). */
+  /** Real word count from the API. */
   wordCount?: number;
-  /**
-   * Server render mode (Story 39-4). Absent or unknown fails closed: no Pinyin
-   * transcript, no pinyin toggle, no pills.
-   */
-  mode?: ReaderMode;
+  /** Server render mode. Kept on the model; the reader's look does not depend on it. */
+  mode?: string;
   sentences: SentenceData[];
 }
 
-/** ADR-011 register: "instrument" is the dark task surface, "paper" the reader. */
-export type ReadingSurface = "instrument" | "paper";
-
 export type ReadingViewProps = {
-  passage: PassageDetail;
-  onBack: () => void;
-  children?: React.ReactNode;
+  /** The loaded text, or null while loading or after a failed load. */
+  passage: PassageDetail | null;
   isLoading: boolean;
   hasError: boolean;
   onRetry: () => void;
-  /**
-   * Callback fired when the passage reaches the final sentence.
-   * Parent uses this to call readingStore.markCompleted(passageId).
-   */
-  onComplete?: () => void;
-  /** `Finish reading` — the completion CTA at the last sentence. */
-  onFinish?: () => void;
-  /** `Next passage` — offered only once the passage is finished. */
-  onNextPassage?: () => void;
-  /** Title of the next passage, shown on the `Next passage` button. */
-  nextPassageTitle?: string;
-  /** Reading register (default instrument). */
-  surface?: ReadingSurface;
-  /**
-   * Fired as sentences become the reader's position (the highest sentence
-   * currently on screen). The passage can only end — and the `Finish reading`
-   * CTA can only appear — if something reports progress, and scrolling IS
-   * reading.
-   */
-  onSentenceVisible?: (index: number) => void;
-  /** Play/pause callback from the main useAudioManager instance. */
-  onTogglePlay?: () => void;
-  /** Stop callback from the main useAudioManager instance. */
-  onStop?: () => void;
-  /** Speed change callback from the main useAudioManager instance. */
-  onSpeedChange?: (speed: PlaybackSpeed) => void;
-  /**
-   * Shows the pinned "0% Handwriting" Badge beside the coachmark (Epic 40 / Story 40-7).
-   * The parent decides: true only for a signed-in Fast Casual learner.
-   */
-  showHandwritingBadge?: boolean;
-  /**
-   * The character for the Pinyin-IME drill (Epic 40 / Story 40-7). Null or absent hides
-   * the drill. The parent decides: only on the Fast Casual track.
-   */
-  imeDrillGlyph?: string | null;
+  onBack: () => void;
+
+  /** "Show pinyin" (controlled; off at each open). */
+  showPinyin: boolean;
+  onShowPinyinChange: (visible: boolean) => void;
+  /** "Show meaning" (controlled; reveals each sentence's translation). */
+  showMeaning: boolean;
+  onShowMeaningChange: (visible: boolean) => void;
+
+  /** Sentence the audio is playing, or null. */
+  activeSentence: number | null;
+  /** The transport is playing (the Play control reads "Pause"). */
+  isPlaying: boolean;
+  isAudioLoading: boolean;
+  /** Audio failed for this text ("Audio is not available right now."). */
+  audioUnavailable: boolean;
+  onTogglePlay: () => void;
+  onSlower: () => void;
+
+  /** A word was tapped; the page opens the word sheet. */
+  onWordOpen: (glyph: string, rect: DOMRect) => void;
+  /** Reported as the reader's position (the highest sentence on screen). */
+  onSentenceVisible: (index: number) => void;
+  /** Sentence to scroll to once, when an unfinished text is reopened. */
+  restoreToSentence: number | null;
+
+  /** "Finish reading" (the only way a text is marked finished). */
+  onFinish: () => void;
+  isFinishing: boolean;
+  finishFailed: boolean;
 };
 
-const SKELETON_ROW_COUNT = 5;
+export function ReadingView(props: ReadingViewProps) {
+  const { passage, isLoading, hasError } = props;
+  if (hasError) return <ReadingErrorState onBack={props.onBack} onRetry={props.onRetry} />;
+  if (isLoading || !passage) return <ReadingLoadingState onBack={props.onBack} />;
+  return <ReadingBody {...props} passage={passage} />;
+}
 
-export function ReadingView({
+function ReadingLoadingState({ onBack }: { onBack: () => void }) {
+  return (
+    <div className="w-full flex-col gap-md" role="status">
+      <div className="flex-align-center gap-sm">
+        <Button variant="secondary" size="md" onClick={onBack}>
+          Back
+        </Button>
+        <h1 className="reading-view__title font-xl fw-600 m-0 flex-1">Read</h1>
+      </div>
+      <Box variant="card" padding="md">
+        <p className="font-sm m-0">Loading…</p>
+      </Box>
+    </div>
+  );
+}
+
+function ReadingErrorState({ onBack, onRetry }: { onBack: () => void; onRetry: () => void }) {
+  return (
+    <div className="w-full flex-col gap-md">
+      <div className="flex-align-center gap-sm">
+        <Button variant="secondary" size="md" onClick={onBack}>
+          Back
+        </Button>
+        <h1 className="reading-view__title font-xl fw-600 m-0 flex-1">Read</h1>
+      </div>
+      <Alert tone="neutral" title="This text could not be loaded.">
+        <Button variant="primary" size="md" onClick={onRetry}>
+          Try again
+        </Button>
+      </Alert>
+    </div>
+  );
+}
+
+type ReadingBodyProps = ReadingViewProps & { passage: PassageDetail };
+
+function ReadingBody({
   passage,
   onBack,
-  children,
-  isLoading,
-  hasError,
-  onRetry,
-  onComplete,
-  onFinish,
-  onNextPassage,
-  nextPassageTitle,
-  surface = "instrument",
-  onSentenceVisible,
+  showPinyin,
+  onShowPinyinChange,
+  showMeaning,
+  onShowMeaningChange,
+  activeSentence,
+  isPlaying,
+  isAudioLoading,
+  audioUnavailable,
   onTogglePlay,
-  onStop,
-  onSpeedChange,
-  showHandwritingBadge = false,
-  imeDrillGlyph = null,
-}: ReadingViewProps) {
+  onSlower,
+  onWordOpen,
+  onSentenceVisible,
+  restoreToSentence,
+  onFinish,
+  isFinishing,
+  finishFailed,
+}: ReadingBodyProps) {
   const { text, lang } = useHanzi();
-  // Story 21.7: Restore session on mount
-  const restoreSession = useReadingStore((s) => s.restoreSession);
-  const currentSentence = useReadingStore((s) => s.currentSentence);
-  const pinyinVisible = useReadingStore((s) => s.pinyinVisible);
-  const setPinyinVisible = useReadingStore((s) => s.setPinyinVisible);
-  // Story 39-4: the toggle is offered only where the server mode has a Pinyin
-  // transcript. Hidden (not disabled) in clean_hanzi and on a missing mode.
-  const offersPinyinToggle = showsPinyinTranscript(passage.mode);
   const sentencesRef = useRef<HTMLDivElement>(null);
-  const lastRestoredRef = useRef<string | null>(null);
-  const [hasFinished, setHasFinished] = useState(false);
+  const restoredRef = useRef(false);
+  const [sentencesId] = useState(() => `reader-sentences-${passage.id}`);
 
-  // VisFix W6b: Completion reached once the user is on/past the final sentence.
-  const isComplete =
-    passage.sentences.length > 0 && currentSentence >= passage.sentences.length - 1;
-
-  /**
-   * The one per-passage signal this header may state: how big the passage is.
-   * Both parts are real payload data (level + word count). No known-word
-   * percentage: the API's `knownWordRatio` is a stored constant written at
-   * generation, and the per-word `isKnown` flags stay false until the backend
-   * resolves word ids — so a ratio here would be a number nobody measured.
-   */
-  const metaLabel = passage.wordCount
-    ? `HSK ${passage.hskLevel} · ${passage.wordCount} words`
-    : `HSK ${passage.hskLevel}`;
-
-  // Auto-save hook (Story 21.7)
-  useAutoSaveProgress();
-
-  // Restore the saved reading position — once per passage. Progress afterwards
-  // is the learner's own scrolling; yanking the page on every position change
-  // would fight the hand that is reading.
+  // Scroll back to the saved sentence once per mount.
   useEffect(() => {
-    if (lastRestoredRef.current === passage.id) return;
-    lastRestoredRef.current = passage.id;
-    setHasFinished(false);
-
+    if (restoredRef.current || restoreToSentence === null || restoreToSentence <= 0) return;
+    restoredRef.current = true;
     const root = sentencesRef.current;
-    void restoreSession(passage.id).then(() => {
-      const savedIndex = useReadingStore.getState().currentSentence;
-      if (savedIndex <= 0 || !root) return;
-      const sentenceEl = root.querySelector(`[data-sentence-index="${savedIndex}"]`);
-      sentenceEl?.scrollIntoView({ behavior: "smooth", block: "center" });
-    });
-  }, [passage.id, restoreSession]);
+    const target = root?.querySelector(`[data-sentence-index="${restoreToSentence}"]`);
+    target?.scrollIntoView({ block: "center" });
+  }, [restoreToSentence]);
 
-  // On final sentence — mark as completed
-  useEffect(() => {
-    if (passage.sentences.length > 0 && currentSentence >= passage.sentences.length - 1) {
-      onComplete?.();
-    }
-  }, [currentSentence, passage.sentences.length, onComplete]);
-
-  /**
-   * Reading position: the highest sentence at least half on screen is the
-   * reader's place in the passage. The ROOT is the viewport, not the sentence
-   * list: the list is not a scroll box (the page is), so a container root marks
-   * every sentence visible the moment the view mounts — which both fakes the
-   * completion state and auto-scrolls the reader to the end.
-   */
+  // Reading position: the highest sentence at least half on screen. The viewport is the
+  // root, because the page scrolls and the list is not a scroll box of its own.
   const onSentenceVisibleRef = useRef(onSentenceVisible);
   useEffect(() => {
     onSentenceVisibleRef.current = onSentenceVisible;
@@ -199,7 +152,7 @@ export function ReadingView({
 
   useEffect(() => {
     const root = sentencesRef.current;
-    if (!root || !onSentenceVisible) return;
+    if (!root) return;
     const targets = root.querySelectorAll<HTMLElement>("[data-sentence-index]");
     if (targets.length === 0) return;
 
@@ -210,7 +163,7 @@ export function ReadingView({
           .map((entry) => Number((entry.target as HTMLElement).dataset.sentenceIndex))
           .filter((index) => Number.isFinite(index));
         if (visible.length > 0) {
-          onSentenceVisibleRef.current?.(Math.max(...visible));
+          onSentenceVisibleRef.current(Math.max(...visible));
         }
       },
       { root: null, threshold: [0.5] },
@@ -218,172 +171,88 @@ export function ReadingView({
 
     targets.forEach((target) => observer.observe(target));
     return () => observer.disconnect();
-  }, [onSentenceVisible, passage.id, passage.sentences.length]);
+  }, [passage.id, passage.sentences.length]);
 
-  const isPaper = surface === "paper";
-
-  // Error state
-  if (hasError) {
-    return (
-      <>
-        {/* The reading route IS the page, so it owns the page's single <h1>
-            even while failing (axe page-has-heading-one). */}
-        <h1 className="sr-only">Unable to load passage</h1>
-        <ErrorScreen
-          error="Failed to load this passage. Please try again."
-          onRetry={onRetry}
-          title="Unable to load passage"
-        />
-      </>
-    );
-  }
-
-  // Loading state
-  if (isLoading) {
-    return (
-      <div className="reading-view flex-col gap-md" role="status" aria-label="Loading passage">
-        <h1 className="sr-only">Loading passage</h1>
-        <div className="reading-view__header flex-align-center gap-sm">
-          <Skeleton variant="custom" width="36px" height="36px" className="radius-md" />
-          <Skeleton variant="line" width="200px" height="24px" />
-          <Skeleton variant="custom" width="60px" height="24px" className="radius-pill" />
-        </div>
-        <div className="flex-col gap-md">
-          {Array.from({ length: SKELETON_ROW_COUNT }, (_, i) => (
-            <div key={i} className="flex-col gap-xs">
-              <Skeleton variant="line" width="100%" height="20px" />
-              <Skeleton variant="line" width="60%" height="14px" />
-            </div>
-          ))}
-        </div>
-      </div>
-    );
-  }
-
-  const handleFinish = () => {
-    setHasFinished(true);
-    onFinish?.();
-  };
-
-  const body = (
-    <>
-      {/* Passage Header: back button + title + HSK badge */}
-      <div className="reading-view__header flex-align-center gap-sm shrink-0">
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={onBack}
-          aria-label="Leave this passage"
-          className="reading-view__back-btn shrink-0 font-sm gap-xs"
-        >
-          ← Back
+  return (
+    <div className="reading-view--paper w-full flex-col gap-md p-lg radius-md">
+      <div className="flex-align-center gap-sm shrink-0">
+        <Button variant="secondary" size="md" onClick={onBack}>
+          Back
         </Button>
         <h1
-          lang={lang}
-          className="reading-view__title overflow-hidden whitespace-nowrap text-ellipsis font-xl fw-600 m-0 flex-1"
+          lang={lang || undefined}
+          className="reading-view__title overflow-hidden font-xl fw-600 m-0 flex-1"
         >
           {text(passage.title)}
         </h1>
-        {/* On paper the shared Badge's dark-register surface would fail contrast,
-            so the level is plain meta ink inside the sheet. */}
-        {isPaper ? (
-          <span className="reading-view__level font-xs fw-600 shrink-0">{metaLabel}</span>
+      </div>
+
+      <div className="flex-align-center shrink-0">
+        <Switch label="Show pinyin" checked={showPinyin} onChange={onShowPinyinChange} />
+      </div>
+
+      <div id={sentencesId} className="flex-col gap-md" ref={sentencesRef}>
+        {passage.sentences.length === 0 ? (
+          <p className="font-sm m-0">This passage has no sentences yet.</p>
         ) : (
-          <Badge variant="surface" className="shrink-0">
-            {metaLabel}
-          </Badge>
+          passage.sentences.map((sentence) => (
+            <SentenceDisplay
+              key={sentence.index}
+              sentence={sentence}
+              isActive={activeSentence === sentence.index}
+              showPinyin={showPinyin}
+              showMeaning={showMeaning}
+              onWordOpen={onWordOpen}
+            />
+          ))
         )}
       </div>
 
-      {/* AudioControlBar — instrument card even on the paper plane: a transport
-          is chrome, and its controls must clear contrast against the sheet. */}
-      <AudioControlBar
-        totalSentences={passage.sentences.length}
-        onTogglePlay={onTogglePlay}
-        onStop={onStop}
-        onSpeedChange={onSpeedChange}
-      />
+      <div className="flex-align-center flex-wrap gap-sm">
+        <Button
+          variant="secondary"
+          size="md"
+          aria-expanded={showMeaning}
+          aria-controls={sentencesId}
+          onClick={() => onShowMeaningChange(!showMeaning)}
+        >
+          Show meaning
+        </Button>
+        <Button
+          variant="secondary"
+          size="md"
+          onClick={onTogglePlay}
+          disabled={isAudioLoading || passage.sentences.length === 0}
+          loading={isAudioLoading}
+        >
+          {isPlaying ? "Pause" : "Play"}
+        </Button>
+        <Button
+          variant="secondary"
+          size="md"
+          onClick={onSlower}
+          disabled={isAudioLoading || passage.sentences.length === 0}
+        >
+          Slower
+        </Button>
+      </div>
 
-      {/* Pinyin toggle — session-local (readingStore, not persisted). Spine Switch. */}
-      {offersPinyinToggle && (
-        <div className="flex-align-center shrink-0">
-          <Switch label="Show pinyin" checked={pinyinVisible} onChange={setPinyinVisible} />
-        </div>
+      {audioUnavailable && (
+        <p role="status" className="font-xs text-secondary m-0">
+          Audio is not available right now.
+        </p>
       )}
 
-      {/* Sentences — scrollable (rendered from parent via children) */}
-      <div
-        className="reading-view__sentences flex-col flex-1 overflow-y-auto min-h-0"
-        ref={sentencesRef}
-      >
-        {/* Empty passage — spine Empty in place of the sentence list. */}
-        {passage.sentences.length === 0 ? (
-          <Empty title="This passage has no sentences yet" />
-        ) : (
-          <>
-            {/* First-visit coachmark (Story 39-5): inline above the first sentence,
-                with the pinned 0% Handwriting Badge beside it on Fast Casual (Story 40-7). */}
-            <div className="flex-align-center flex-wrap gap-sm">
-              <ReaderCoachmark />
-              {showHandwritingBadge && <Badge variant="accent">0% Handwriting</Badge>}
-            </div>
-            {children}
-            {imeDrillGlyph && <ImeDrill key={imeDrillGlyph} glyph={imeDrillGlyph} />}
-          </>
-        )}
-
-        {/* Completion — the CTA is the accomplishment, then the way on. */}
-        {isComplete && (
-          <div
-            className="reading-view__completion flex-col-center gap-md p-2xl text-center shrink-0"
-            role="status"
-            aria-label="Passage complete"
-          >
-            <p className="font-sm m-0">
-              You finished reading “<span lang={lang}>{text(passage.title)}</span>”.
-            </p>
-            {hasFinished ? (
-              <div className="flex-row gap-sm flex-wrap items-center justify-center">
-                {onNextPassage && (
-                  <Button variant="primary" size="md" onClick={onNextPassage}>
-                    Next passage{nextPassageTitle ? ": " : ""}
-                    {nextPassageTitle && <span lang={lang}>{text(nextPassageTitle)}</span>}
-                  </Button>
-                )}
-                {/* The way on is primary. On the last passage in the list there
-                    is no next one, so the exit IS the way on — otherwise a
-                    finished reader would be left with no primary at all. */}
-                <Button variant={onNextPassage ? "ghost" : "primary"} size="md" onClick={onBack}>
-                  Back to library
-                </Button>
-              </div>
-            ) : (
-              <Button variant="primary" size="md" onClick={handleFinish}>
-                Finish reading
-              </Button>
-            )}
-          </div>
+      <div className="shrink-0">
+        <Button variant="primary" size="md" onClick={onFinish} loading={isFinishing}>
+          Finish reading
+        </Button>
+        {finishFailed && (
+          <p role="alert" className="font-sm m-0 mt-xs">
+            Could not save that you finished. Try again.
+          </p>
         )}
       </div>
-    </>
-  );
-
-  if (isPaper) {
-    // The sheet is the reading plane; PageShell already painted the paper plane.
-    return (
-      <div className="reading-view reading-view--paper w-full flex-col gap-md p-lg radius-md">
-        {body}
-      </div>
-    );
-  }
-
-  return (
-    <Box
-      variant="dark-alt"
-      padding="md"
-      className="reading-view w-full flex-col gap-md animate-fade-in min-h-0"
-    >
-      {body}
-    </Box>
+    </div>
   );
 }

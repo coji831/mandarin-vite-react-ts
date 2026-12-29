@@ -63,6 +63,7 @@ function transformPassageResponse(data: PassageDetailApiResponse | null): Passag
       index: s.index,
       text: s.text,
       pinyin: s.pinyin,
+      translation: s.translation ?? null,
       words: s.words.map(mapWord),
     })),
   };

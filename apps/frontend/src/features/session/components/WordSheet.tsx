@@ -11,10 +11,12 @@
  * the no-track case (link to choose a goal), as the reader's `WordPopover`.
  */
 import { Button, Skeleton, TextLink } from "@coji831/spine-react";
+import type { ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Sheet } from "shared/components";
 import { login_page, start_page } from "shared/constants";
 import { useHanzi } from "shared/hooks";
+import { useRecordReveal } from "../../readers/hooks/useRecordReveal";
 import { RUN_COPY } from "../constants/runCopy";
 import { useWordSheet } from "../hooks/useWordSheet";
 import "./RunFrame.css";
@@ -24,15 +26,29 @@ export type WordSheetProps = {
   onClose: () => void;
   /** The glyph the learner opened, exactly as the session shows it. */
   glyph: string;
+  /**
+   * Log the pinyin reveal once the word is known (Epic 40 / Story 40-4). The reader sets it for a
+   * signed-in learner; a guest makes no reveal request.
+   */
+  recordReveal?: boolean;
+  /** The Explain disclosure for the looked-up word (Epic 42 / 42-7). Absent when the caller has none. */
+  renderExplain?: (wordId: string) => ReactNode;
 };
 
 export function WordSheet(props: WordSheetProps) {
   return <WordSheetContent key={props.glyph} {...props} />;
 }
 
-function WordSheetContent({ isOpen, onClose, glyph }: WordSheetProps) {
+function WordSheetContent({
+  isOpen,
+  onClose,
+  glyph,
+  recordReveal = false,
+  renderExplain,
+}: WordSheetProps) {
   const location = useLocation();
   const sheet = useWordSheet(glyph);
+  useRecordReveal(sheet.word?.wordId ?? null, recordReveal);
   const { text, lang } = useHanzi();
   const { lookup, word, saveAllowed, save } = sheet;
 
@@ -114,6 +130,8 @@ function WordSheetContent({ isOpen, onClose, glyph }: WordSheetProps) {
             </TextLink>
           </p>
         )}
+        {word && renderExplain && renderExplain(word.wordId)}
+
         {needsTrack && (
           <p className="font-xs text-secondary text-center m-0">
             <TextLink asChild>

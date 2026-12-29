@@ -4882,7 +4882,7 @@ paths:
                         type: array
                         description: |
                           Each sentence carries `translation` (English; null for a generated passage).
-                          Each sentence omits `pinyin` in `clean_hanzi`. Each word carries
+                          Each sentence carries `pinyin` in every mode. Each word omits `pinyin` in `clean_hanzi`, and carries
                           `pillEligible` (true only in `rolling_preview` on an audio_spoken-mastered word)
                           and `pillRank` (pill order; anchors first; null when not eligible).
                       segments:

@@ -94,6 +94,7 @@ export interface PassageSentence {
  *
  * `pinyin` is ABSENT, not null, in `clean_hanzi` (Epic 39 / Story 39-2 prerequisite):
  * reveal data comes only from the on-demand word lookup, never from the passage.
+ * The sentence `pinyin` is served in every mode (Epic 54 / Story 54-3).
  */
 export interface PassageViewWord extends Omit<EnrichedWord, "pinyin"> {
   pinyin?: string | null;
@@ -134,8 +135,8 @@ export interface WordSaveData {
 }
 
 /**
- * A sentence as served (Epic 39 / Story 39-2). `pinyin` is ABSENT, not empty, in
- * `clean_hanzi`: the server omits the key rather than leaving it for CSS to hide.
+ * A sentence as served (Epic 39 / Story 39-2). `pinyin` is present in every mode (Epic 54 /
+ * Story 54-3); the optional type keeps a passage without it readable.
  */
 export interface PassageViewSentence extends Omit<EnrichedSentence, "pinyin" | "words"> {
   pinyin?: string;

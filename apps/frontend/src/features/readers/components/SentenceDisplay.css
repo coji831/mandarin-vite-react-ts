@@ -1,46 +1,25 @@
 /**
  * @file SentenceDisplay.css
- * @description Styles for SentenceDisplay component.
- * Story 21.4: Reading UI + LexicalHub Phase 1
- * Story 21.5: Audio Sync — active sentence highlight via audioStore currentIndex.
- * VisFix: Container is no longer a button — per-sentence play button on the right.
+ * @description Styles for SentenceDisplay (Epic 54 / Story 54-3).
+ * Story 21.5: the active sentence is highlighted while the audio plays it.
  */
-
-.sentence-display:last-child {
-  border-bottom: none;
-}
 
 .sentence-display__text {
   overflow-wrap: anywhere;
-  /* reading prose — closest sanctioned tier is --lh-relaxed (1.6); airier 1.8 would need a new ADR token */
+  /* reading prose — closest sanctioned tier is --lh-relaxed (1.6) */
   line-height: var(--lh-relaxed);
 }
 
-.sentence-word {
-  display: inline;
+/* Word buttons clear 44px high (the spine control height) on both axes. The button
+   inherits the sentence type so the text reads as prose, not as a control. */
+.sentence-display .sentence-word {
+  min-height: var(--sp-control-height);
+  padding-inline: var(--space-xs);
   font-size: inherit;
   line-height: inherit;
 }
 
-/* UI-FIX-05: a single hanzi is the smallest tap target. It clears the touch floor
-   on both axes and gets horizontal padding from the spacing scale. Specificity
-   (0,2,0) beats .btn-inline-text on the unknown-token button. */
-.sentence-word.sentence-word--single {
-  display: inline-block; /* local override: .btn-inline-text sets display: inline at (0,1,0); a utility loses that tie */
-  min-width: var(--size-touch);
-  min-height: var(--size-touch);
-  padding-inline: var(--space-xs);
-  vertical-align: middle;
-}
-
-/* Stronger specificity (0,2,0) to override .btn-inline-text's color: inherit */
-.sentence-word.sentence-word--unknown {
-  color: var(
-    --accent-ink
-  ); /* double-class selector for specificity — text-accent/text-primary-light won't match .btn-inline-text's color:inherit */
-}
-
-/* ─── Audio Active State ──────────────────────────────────── */
+/* ─── Audio active state ─────────────────────────────────── */
 
 .sentence-display--active {
   --active-border-width: 3px;
@@ -50,35 +29,6 @@
   border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
 }
 
-/* ─── Per-sentence audio button ──────────────────────────── */
-
-.sentence-display__row {
-  min-width: 0; /* allow the text body to shrink instead of overflowing */
-}
-
-.sentence-display__body {
-  min-width: 0; /* flex-shrink guard — text wraps within remaining width, no overflow */
-}
-
-.sentence-display__play-btn {
-  /* compact icon button — mirrors AudioControlBar transport button sizing */
-  min-width: var(--size-well);
-  min-height: var(--size-well);
-  padding: 0;
-  font-size: var(--font-md);
-  justify-content: center;
-  /* no-motion rule — readers audio UI stays motion-free */
-  transition: none;
-}
-
-/* ─── Rolling pill (Story 39-4) ───────────────────────────── */
-
-/* Inline pinyin annotation after a pillEligible token, rolling_preview only.
-   Layout, type, ink and sharp corners are global utilities on the element
-   (inline-block, font-xs, lh-normal, text-secondary, radius-sm); this block
-   owns only the token-sized inset and the tint. Never above the hanzi. */
-.sentence-word__pill {
-  margin-inline-start: var(--space-xs);
-  padding-inline: var(--space-xs);
-  background-color: var(--surface-light-5);
+.sentence-display__meaning {
+  overflow-wrap: anywhere;
 }

@@ -11,24 +11,12 @@
  * Phase 2 (candidates-as-data): the passage resolver is retired — `./audio`
  *   now builds the passage `AudioBehavior` contract (buildPassageAudioBehavior).
  */
-export {
-  ReadList,
-  SentenceDisplay,
-  ReadingView,
-  WordPopover,
-  AudioControlBar,
-  PivotPreviewPanel,
-  ImeDrill,
-  PivotReadiness,
-} from "./components";
+export { ReadList, SentenceDisplay, ReadingView, PivotReadiness } from "./components";
 export type {
-  PivotPreviewPanelProps,
   ReadListProps,
   SentenceDisplayProps,
   ReadingViewProps,
-  ReadingSurface,
   PassageDetail,
-  AudioControlBarProps,
 } from "./components";
 
 // Page component — imported directly, not through components barrel
@@ -38,17 +26,14 @@ export { ReadersPage } from "../../pages/learn/readers/ReadersPage";
 export {
   usePassages,
   usePassageDetail,
-  useGeneratePassage,
   useAutoSaveProgress,
   useRecommendations,
   RECOMMENDATION_LIMIT,
+  useFinishPassage,
   usePivotStatus,
-  useImeDrill,
   useWordLookup,
   useReadList,
 } from "./hooks";
-export { pickDrillGlyph } from "./utils/imeDrill";
-export type { UsePivotStatusResult, UseImeDrillResult } from "./hooks";
 
 // Audio (Phase 0: readers-owned passage resolver — shared/audio stays feature-free)
 export * from "./audio";
@@ -69,12 +54,7 @@ export { READ_LEVELS, DEFAULT_READ_LEVEL, orderReadList, readListDetail } from "
 export type { ReadersMode } from "./stores";
 
 // Services
-export {
-  fetchPassages,
-  fetchPassageDetail,
-  generatePassage,
-  fetchPassageAudio,
-} from "./services/passageService";
+export { fetchPassages, fetchPassageDetail, fetchPassageAudio } from "./services/passageService";
 export { readingProgressService } from "./services/readingProgressService";
 
 // Types

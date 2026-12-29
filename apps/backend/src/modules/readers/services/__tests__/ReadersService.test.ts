@@ -386,19 +386,19 @@ describe("ReadersService", () => {
       expect(plain).toMatchObject({ pillEligible: false, pillRank: null });
     });
 
-    it("standard_hsk: clean_hanzi, sentence pinyin key omitted (not blanked), no pills despite mastery", async () => {
+    it("standard_hsk: clean_hanzi, sentence pinyin kept in every mode, no pills despite mastery", async () => {
       mockLearnerTrack.getTrack.mockResolvedValue("standard_hsk");
 
       const result = await service.getPassage("passage-1", "user-1");
 
       expect(result.mode).toBe("clean_hanzi");
       for (const sentence of result.enrichedSentences) {
-        expect(Object.keys(sentence)).not.toContain("pinyin");
+        expect(typeof sentence.pinyin).toBe("string");
       }
       expect(pillEligibleIds(result.enrichedSentences)).toEqual([]);
     });
 
-    it("clean_hanzi: no word-level or sentence-level pinyin, and no ruby or rt key anywhere in the payload", async () => {
+    it("clean_hanzi: no word-level pinyin, sentence pinyin kept, and no ruby or rt key anywhere in the payload", async () => {
       mockLearnerTrack.getTrack.mockResolvedValue("standard_hsk");
 
       const result = await service.getPassage("passage-1", "user-1");
@@ -407,8 +407,8 @@ describe("ReadersService", () => {
       for (const word of allWords(result.enrichedSentences)) {
         expect(Object.keys(word)).not.toContain("pinyin");
       }
+      expect(result.enrichedSentences.every((s) => typeof s.pinyin === "string")).toBe(true);
       const keys = collectKeys(result);
-      expect(keys).not.toContain("pinyin");
       expect(keys).not.toContain("ruby");
       expect(keys).not.toContain("rt");
     });
@@ -440,8 +440,8 @@ describe("ReadersService", () => {
 
       expect(mockPivotSignal.isPivotReached).toHaveBeenCalledWith("user-1");
       expect(result.mode).toBe("clean_hanzi");
-      for (const sentence of result.enrichedSentences) {
-        expect(Object.keys(sentence)).not.toContain("pinyin");
+      for (const word of allWords(result.enrichedSentences)) {
+        expect(Object.keys(word)).not.toContain("pinyin");
       }
       expect(pillEligibleIds(result.enrichedSentences)).toEqual([]);
     });
@@ -532,7 +532,7 @@ describe("ReadersService", () => {
       }
     });
 
-    it("generatePassage serves the same server-derived mode and omits clean_hanzi pinyin", async () => {
+    it("generatePassage serves the same server-derived mode and omits clean_hanzi word pinyin", async () => {
       mockLearnerTrack.getTrack.mockResolvedValue("standard_hsk");
       mockRepository.countUserGenerated.mockResolvedValue(0);
       mockRepository.getUserCharacterCoverage.mockResolvedValue([]);
@@ -545,8 +545,8 @@ describe("ReadersService", () => {
       const result = await service.generatePassage("我的爱好", "user-1");
 
       expect(result.mode).toBe("clean_hanzi");
-      for (const sentence of result.enrichedSentences) {
-        expect(Object.keys(sentence)).not.toContain("pinyin");
+      for (const word of allWords(result.enrichedSentences)) {
+        expect(Object.keys(word)).not.toContain("pinyin");
       }
     });
   });

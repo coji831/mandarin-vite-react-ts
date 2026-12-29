@@ -35,8 +35,10 @@ export type WordApiResponse = {
 export type SentenceApiResponse = {
   index: number;
   text: string;
-  /** Absent (not empty) in `clean_hanzi`. */
+  /** Sentence pinyin; present in every mode (Epic 54 / Story 54-3). */
   pinyin?: string;
+  /** English translation; null when the passage has none (Epic 54 / Story 54-1). */
+  translation?: string | null;
   words: WordApiResponse[];
 };
 

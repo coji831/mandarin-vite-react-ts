@@ -25,16 +25,6 @@ export async function fetchPassageDetail(id: string): Promise<PassageDetailApiRe
   return response.data.data ?? response.data;
 }
 
-/** POST /v1/readers/generate — trigger passage generation on demand. */
-export async function generatePassage(hskLevel?: number): Promise<{ id: string }> {
-  const response = await apiClient.post(
-    ROUTE_PATTERNS.readersGenerate,
-    hskLevel !== undefined ? { hskLevel } : {},
-    { timeout: 30000 },
-  );
-  return response.data.data ?? response.data;
-}
-
 /** POST /v1/readers/passages/:id/audio — fetch TTS audio URLs for a passage. */
 export async function fetchPassageAudio(passageId: string): Promise<PassageAudioResponse> {
   const response = await apiClient.post(

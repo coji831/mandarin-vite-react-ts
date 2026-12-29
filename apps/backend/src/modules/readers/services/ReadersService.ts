@@ -370,9 +370,11 @@ export class ReadersService {
    *   eligible, since the client draws a pill only with pinyin). Eligible tokens are ranked with `Word.isFoundationalAnchor`
    *   first (ordering only, no cap); the sort is stable, so reading order holds
    *   within each class.
-   * - `clean_hanzi`: the sentence `pinyin` key and every word's `pinyin` key are
-   *   removed, not blanked. Reveal data comes only from the word lookup.
-   * - every other mode: no pills; sentence and word `pinyin` are kept.
+   * - `clean_hanzi`: every word's `pinyin` key is removed, not blanked; word reveal
+   *   data comes only from the word lookup. The sentence `pinyin` is kept in every
+   *   mode (Epic 54 / Story 54-3): the reader's "Show pinyin" control offers it to
+   *   every learner, and the mode no longer changes the reader's look.
+   * - no mode other than `rolling_preview` carries pills.
    */
   private async buildPassageView(
     sentences: EnrichedSentence[],
@@ -414,10 +416,6 @@ export class ReadersService {
         }
         return { ...word, ...pill };
       });
-      if (mode === READER_MODES.CLEAN_HANZI) {
-        const { pinyin: _pinyin, ...withoutPinyin } = sentence;
-        return { ...withoutPinyin, words };
-      }
       return { ...sentence, words };
     });
 

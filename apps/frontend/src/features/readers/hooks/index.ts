@@ -1,25 +1,20 @@
 /**
  * @file index.ts
  * @description Barrel exports for readers feature hooks.
- * Phase D1: usePassageAudio + useAudioPlayer removed — readers audio is now
- *   driven by the shared useAudioManager + the readers-owned passage audio
- *   behavior (features/readers/audio, Phase 0 TTS detachment).
- * Phase 2 (candidates-as-data): buildPassageAudioBehavior produces the
- *   AudioBehavior contract; the shared manager is a pure transport.
+ * Epic 54 / Story 54-3: the reader's hooks are `usePassageDetail`, `useAutoSaveProgress`,
+ * `useWordLookup`, `useSaveWord`, `useRecordReveal` and `useFinishPassage`.
  */
 export { usePassages } from "./usePassages";
 export { useReadList } from "./useReadList";
 export { usePassageDetail } from "./usePassageDetail";
-export { useGeneratePassage } from "./useGeneratePassage";
 export { useAutoSaveProgress } from "./useAutoSaveProgress";
 export { useWordLookup } from "./useWordLookup";
 export type { WordLookupStatus, UseWordLookupResult } from "./useWordLookup";
 export { useSaveWord } from "./useSaveWord";
 export type { SaveWordState, UseSaveWordResult } from "./useSaveWord";
 export { useRecommendations, RECOMMENDATION_LIMIT } from "./useRecommendations";
+export { useRecordReveal } from "./useRecordReveal";
 export { usePivotStatus } from "./usePivotStatus";
 export type { PivotStatusState, UsePivotStatusResult } from "./usePivotStatus";
-export { useRecordReveal } from "./useRecordReveal";
-
-export { useImeDrill } from "./useImeDrill";
-export type { UseImeDrillResult, ImeDrillState, ImeDrillOutcome } from "./useImeDrill";
+export { useFinishPassage } from "./useFinishPassage";
+export type { FinishStatus, UseFinishPassageResult } from "./useFinishPassage";

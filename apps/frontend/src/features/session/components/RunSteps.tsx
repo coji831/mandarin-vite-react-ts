@@ -8,6 +8,7 @@ import { useState, type ReactNode } from "react";
 import { Alert } from "@coji831/spine-react";
 import type { SessionRunItem } from "@mandarin/shared-types";
 import { Button } from "shared/components";
+import { useAudioStore } from "shared/store";
 import { SentenceDisplay } from "../../readers";
 import type { SentenceData } from "../../readers/components/SentenceDisplay";
 import { PLAYBACK_SPEEDS } from "../../readers/constants";
@@ -132,6 +133,7 @@ export function ReadBody({
 }) {
   const [showMeaning, setShowMeaning] = useState(false);
   const [openGlyph, setOpenGlyph] = useState<string | null>(null);
+  const playingIndex = useAudioStore((s) => s.currentIndex);
 
   if (!passage || !passage.sentence) {
     return (
@@ -149,7 +151,13 @@ export function ReadBody({
       {knownPercent === null ? null : (
         <p className="font-sm text-secondary m-0">{`${knownPercent}% ${RUN_COPY.wordsKnownSuffix}`}</p>
       )}
-      <SentenceDisplay sentence={sentence} onPopoverOpen={(glyph) => setOpenGlyph(glyph)} />
+      <SentenceDisplay
+        sentence={sentence}
+        isActive={playingIndex === sentence.index}
+        showPinyin={false}
+        showMeaning={false}
+        onWordOpen={(glyph) => setOpenGlyph(glyph)}
+      />
       <Button
         variant="secondary"
         aria-expanded={showMeaning}

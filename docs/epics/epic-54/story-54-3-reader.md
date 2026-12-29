@@ -1,6 +1,6 @@
 # Story 54-3: Reader
 
-**Status:** planned
+**Status:** completed
 
 ## Requirement
 
@@ -36,11 +36,34 @@ Replaces `ReadingView` at `/read/:passageId`.
 
 ## Verification
 
-| Command             | Result |
-| ------------------- | ------ |
-| `npm run test:full` | —      |
+Node v26.15.1 for every command. Frontend and backend unit runs use no database; the backend integration
+suite was not run (no `TEST_DATABASE_URL` in this shell).
+
+| Command                                                | Result                                                                                 |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------------- |
+| `npx tsc --noEmit -p tsconfig.app.json` (frontend)     | exit 0                                                                                 |
+| `npx tsc --noEmit -p tsconfig.json` (backend)          | exit 0                                                                                 |
+| `npx vitest run --project=!storybook` (frontend, full) | 338 files, 2646 tests passed                                                           |
+| `npx vitest run` (backend, unit)                       | 380 files, 3846 tests passed                                                           |
+| `npx eslint` on the touched frontend files             | 0 errors; 1 pre-existing warning in `RunSteps.tsx` (exports predate this story)        |
+| `npx stylelint` on the touched CSS                     | exit 0                                                                                 |
+| `npm run design-audit:foundation`                      | exit 0, 0 page-anatomy findings                                                        |
+| `npm run design-audit`                                 | no finding names a touched reader or session file                                      |
+| `npm run check:page-inventory`                         | PASS, 31 entries conform                                                               |
+| `npm run format:check`                                 | pass                                                                                   |
+| `npm run check` (13 gates)                             | 13 passed                                                                              |
+| `npm run test:full`                                    | the frontend and backend unit suites above; the root script was not run as one command |
+| `npm run test:integration` (backend)                   | not run: no disposable `TEST_DATABASE_URL`                                             |
+| `EPIC=54 npm run e2e:screens`                          | not run                                                                                |
 
 ## Status
 
-- Commits: —
-- Not done / limitations: —
+- Commits: the story commit on `epic-54-reading` (SHA set by `epic:close`)
+- Completed: the reader at `/read/:passageId` follows the `reader`, `reader-loading` and `reader-error` frames. Every word is a button at least 44px high; punctuation stays with the word before it. "Show meaning" reveals translations; "Play" / "Pause" and "Slower" drive the shared audio and highlight the sentence being played. "Show pinyin" is one control, off at each open. "Finish reading" is the only completion (signed-in marks it, a guest returns); a failed save keeps the reader. Opening a word records the pinyin reveal for a signed-in learner, and the word sheet keeps Explain. The scroll position is still saved as the current sentence. The pinyin pills, pivot panel, Stop, per-sentence play, coachmark, generation, bookmarks, readiness panel and handwriting badge are off the reader screen. The backend serves sentence pinyin in every mode (word pinyin stays out of `clean_hanzi`).
+- Differences from the frames: the HSK badge in the header is not shown (the frame has none); "Finish reading" is always offered (the frame shows it unconditionally; the old reader offered it only at the last sentence); the Show meaning control keeps its label and reports state with `aria-expanded`; the controls sit below the sentence list, which the single-sentence frame does not show; the loading frame is a plain "Loading…" card, not a skeleton; the speed pills are not on the reader (the frame has none).
+- Not done / limitations:
+  - The `not found` ("This text is not available.", "Back to Read") and `offline` states from the screen table have no frame. They are not built: a failed load shows the `reader-error` frame. Needs an owner answer before they are added.
+  - The character sheet and its frames belong to 54-4; the reader opens the existing `WordSheet` only.
+  - No Storybook story for `ReadingView` or `SentenceDisplay` (neither had one); the page and component tests cover the states.
+  - Not walked on a real backend or a phone; the disposable-database integration suite and `e2e:screens` were not run.
+  - The readers store keeps its coachmark slice (no longer read by any component); removing it is left for a later cleanup.
