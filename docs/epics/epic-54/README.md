@@ -45,7 +45,7 @@ Screens owned: `read` `read-guest` `read-empty` `read-loading` `read-error` `rea
 | 54-2 | Read list                       | planned   | —        |
 | 54-3 | Reader                          | planned   | —        |
 | 54-4 | Word and character sheets       | planned   | —        |
-| 54-5 | Pinyin typing                   | planned   | —        |
+| 54-5 | Pinyin typing                   | committed | 12ef991c |
 | 54-6 | Read step in the daily run      | planned   | —        |
 | 54-7 | Screen check                    | planned   | —        |
 
@@ -75,6 +75,13 @@ Screens owned: `read` `read-guest` `read-empty` `read-loading` `read-error` `rea
 | `reader`              | the playing sentence is highlighted, not the single word                        | won't | owner, 54   |
 | `char-ni`, `char-cha` | every radical part links to `/library/radicals` (the frames link only 口)       | won't | owner, 54-4 |
 | `word-xihuan`         | one "Character X" button per Hanzi, so 欢 has one too (the frame shows 喜 only) | won't | owner, 54-4 |
+
+## Build log
+
+- 2026-12-30: Story 54-5 (pinyin typing) is committed as 12ef991c "feat(epic-54): pinyin typing practice". The working tree is clean.
+- 2026-12-30: The 54-5 frontend-engineer subagent reported "completed" but never delivered its final report; it was waiting on its own background work. Treated as a stalled subagent. Its commit is on the branch.
+- 2026-12-30: The 54-5 story doc has a filled Verification table and Status "completed", but its Commits line is still "—" and has not been updated to 12ef991c.
+- 2026-12-30: The owner paused the build after 54-5. Stories 54-6 and 54-7 have not started. Commits are allowed for all stories (owner).
 
 ## Verification (at close)
 
