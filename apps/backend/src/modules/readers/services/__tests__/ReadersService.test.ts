@@ -326,6 +326,18 @@ describe("ReadersService", () => {
       mockSegmenterService.getWordHskLevel.mockReturnValue(1);
     });
 
+    it("carries each sentence's translation from enrichment into the view (Epic 54 / Story 54-1)", async () => {
+      mockSegmenterService.enrichSentences.mockReturnValue([
+        { ...enrichedFixture()[0], translation: "I am a student." },
+        { ...enrichedFixture()[1], translation: null },
+      ]);
+
+      const result = await service.getPassage("passage-1");
+
+      expect(result.enrichedSentences[0].translation).toBe("I am a student.");
+      expect(result.enrichedSentences[1].translation).toBeNull();
+    });
+
     it("guest: pinyin_assisted, no pills, sentence pinyin kept, no track or evidence lookup", async () => {
       const result = await service.getPassage("passage-1");
 

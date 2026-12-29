@@ -31,6 +31,8 @@ export interface EnrichedSentence {
   index: number;
   text: string;
   pinyin: string;
+  /** English translation of the sentence; null when the passage has none (generated passages). */
+  translation: string | null;
   words: EnrichedWord[];
 }
 
@@ -70,6 +72,8 @@ export interface PassageContent {
 export interface PassageSentence {
   index: number;
   text: string;
+  /** English translation; absent on passages seeded before translations existed. */
+  translation?: string | null;
 }
 
 /**

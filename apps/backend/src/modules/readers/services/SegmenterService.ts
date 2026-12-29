@@ -260,7 +260,7 @@ export class SegmenterService {
    * When knownWordIds is provided, sets isKnown=true for words in the set.
    */
   enrichSentences(
-    sentences: Array<{ index: number; text: string }>,
+    sentences: Array<{ index: number; text: string; translation?: string | null }>,
     segments: WordSegment[],
     knownWordIds?: Set<string>,
   ): EnrichedSentence[] {
@@ -334,6 +334,7 @@ export class SegmenterService {
         index: sentence.index,
         text: sentence.text,
         pinyin: sentencePinyinParts.join(" "),
+        translation: sentence.translation ?? null,
         words: sentenceWords,
       };
     });

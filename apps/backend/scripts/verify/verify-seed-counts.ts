@@ -74,7 +74,8 @@ export interface SeedCountEvaluation {
 // HSK source): 99 are distinct-level tags and 50 are same-level duplicates.
 // Since Epic 27 / Story 27-6 the key is @@id([wordId, hskLevel]), so the 99
 // multi-level tags survive and only the 50 same-level duplicates collapse:
-// 10,943 words + 99 = 11,042 rows. skipDuplicates handles the rest.
+// 10,959 words (10,943 + 16 added by Epic 54 / Story 54-1) + 99 = 11,058 rows.
+// skipDuplicates handles the rest.
 export const EXPECTED_TABLE_COUNTS: Record<string, number> = {
   Character: 103006,
   Radical: 20,
@@ -86,13 +87,13 @@ export const EXPECTED_TABLE_COUNTS: Record<string, number> = {
   PinyinSyllable: 2045,
   MeasureWord: 52,
   Component: 1777,
-  Passage: 6,
-  Word: 10943, // 11092 entries - 149 duplicate IDs
+  Passage: 18, // six original texts + 12 Epic 54 / Story 54-1 HSK 1-2 texts
+  Word: 10959, // 11092 entries - 149 duplicate IDs + 16 Story 54-1 dictionary additions
   CharacterReading: 15582,
   CharacterRadical: 2798,
   CharacterHskLevel: 2971,
-  WordHskLevel: 11042, // 10,943 distinct words + 99 multi-level tags (Epic 27)
-  WordCharacter: 21715, // 22047 entries - 332 @@unique violations
+  WordHskLevel: 11058, // 10,959 distinct words + 99 multi-level tags (Epic 27; +16 Story 54-1)
+  WordCharacter: 21752, // 22047 entries - 332 @@unique violations (+37 rows for the 16 Story 54-1 words)
   PinyinCharacterMapping: 11798, // 11797 genuine CEDICT-derived + 1 synthesized curated row (bai → 掰)
   MeasureWordWord: 135,
   CharacterComponent: 15742,

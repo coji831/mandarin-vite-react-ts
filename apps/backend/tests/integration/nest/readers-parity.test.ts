@@ -440,6 +440,23 @@ describe.skipIf(!db.available)("Nest readers regression (integration, DB)", () =
       expect(typeof res.nestRes.body.data.hskProfile).toBe("object");
     });
 
+    it("GET /api/v1/readers/passages/:id — every sentence carries its translation (Epic 54 / Story 54-1)", async () => {
+      expect(passageId).toBeTruthy();
+      const res = await getBoth(`/api/v1/readers/passages/${passageId}`);
+      const sentences = res.nestRes.body.data.sentences as Array<{ translation: unknown }>;
+      expect(sentences.length).toBeGreaterThan(0);
+      for (const sentence of sentences) {
+        expect(typeof sentence.translation).toBe("string");
+        expect(String(sentence.translation).length).toBeGreaterThan(0);
+      }
+    });
+
+    it("GET /api/v1/readers/passages/p_00001 — the first sentence's translation survives enrichment", async () => {
+      const res = await getBoth("/api/v1/readers/passages/p_00001");
+      expect(res.nestRes.status).toBe(200);
+      expect(res.nestRes.body.data.sentences[0].translation).toBe("I am a student.");
+    });
+
     it("GET /api/v1/readers/passages/nonexistent-id — 404 NOT_FOUND envelope", async () => {
       const res = await getBoth("/api/v1/readers/passages/nonexistent-id");
       expectParity4xx(res, 404, "NOT_FOUND");

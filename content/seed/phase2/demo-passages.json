@@ -7,6 +7,7 @@
       "sentences": [
         {
           "text": "我是学生。",
+          "translation": "I am a student.",
           "words": [
             "我",
             "是",
@@ -15,6 +16,7 @@
         },
         {
           "text": "我喜欢学习中文。",
+          "translation": "I like studying Chinese.",
           "words": [
             "我",
             "喜欢",
@@ -24,6 +26,7 @@
         },
         {
           "text": "我每天看书。",
+          "translation": "I read books every day.",
           "words": [
             "我",
             "每天",
@@ -33,6 +36,7 @@
         },
         {
           "text": "我的老师很好。",
+          "translation": "My teacher is very nice.",
           "words": [
             "我",
             "的",
@@ -56,6 +60,7 @@
       "sentences": [
         {
           "text": "我有一个好朋友。",
+          "translation": "I have a good friend.",
           "words": [
             "我",
             "有",
@@ -66,6 +71,7 @@
         },
         {
           "text": "他每天去学校学习。",
+          "translation": "He goes to school every day to study.",
           "words": [
             "他",
             "每天",
@@ -76,6 +82,7 @@
         },
         {
           "text": "我们一起看书和写字。",
+          "translation": "We read and write characters together.",
           "words": [
             "我们",
             "一起",
@@ -88,6 +95,7 @@
         },
         {
           "text": "他的中文很好。",
+          "translation": "His Chinese is very good.",
           "words": [
             "他",
             "的",
@@ -111,6 +119,7 @@
       "sentences": [
         {
           "text": "这个周末我打算去游泳。",
+          "translation": "I plan to go swimming this weekend.",
           "words": [
             "这个",
             "周末",
@@ -122,6 +131,7 @@
         },
         {
           "text": "天气很好，太阳很大。",
+          "translation": "The weather is nice and the sun is strong.",
           "words": [
             "天气",
             "很好",
@@ -131,6 +141,7 @@
         },
         {
           "text": "我朋友也想去，但是他太忙了。",
+          "translation": "My friend also wants to go, but he is too busy.",
           "words": [
             "我",
             "朋友",
@@ -144,6 +155,7 @@
         },
         {
           "text": "我们决定下次一起去。",
+          "translation": "We decided to go together next time.",
           "words": [
             "我们",
             "决定",
@@ -167,6 +179,7 @@
       "sentences": [
         {
           "text": "健康的生活对每个人都很重要。",
+          "translation": "A healthy life is important to everyone.",
           "words": [
             "健康",
             "的",
@@ -180,6 +193,7 @@
         },
         {
           "text": "我们应该每天运动，吃健康的食物。",
+          "translation": "We should exercise every day and eat healthy food.",
           "words": [
             "我们",
             "应该",
@@ -193,6 +207,7 @@
         },
         {
           "text": "早睡早起也是一个好习惯。",
+          "translation": "Going to bed early and getting up early is also a good habit.",
           "words": [
             "早睡",
             "早起",
@@ -204,6 +219,7 @@
         },
         {
           "text": "只要坚持，身体就会越来越好。",
+          "translation": "If you keep at it, your body will get better and better.",
           "words": [
             "只要",
             "坚持",
@@ -228,6 +244,7 @@
       "sentences": [
         {
           "text": "随着经济的发展，环境问题越来越严重。",
+          "translation": "With economic development, environmental problems are getting more and more serious.",
           "words": [
             "随着",
             "经济",
@@ -241,6 +258,7 @@
         },
         {
           "text": "我们应该采取行动保护我们的地球。",
+          "translation": "We should act to protect our planet.",
           "words": [
             "我们",
             "应该",
@@ -254,6 +272,7 @@
         },
         {
           "text": "减少使用塑料袋，节约用水用电，这些都是简单有效的方法。",
+          "translation": "Cutting down on plastic bags and saving water and electricity are simple and effective methods.",
           "words": [
             "减少",
             "使用",
@@ -273,6 +292,7 @@
         },
         {
           "text": "每个人都可以为环境保护贡献一份力量。",
+          "translation": "Everyone can contribute to environmental protection.",
           "words": [
             "每个人",
             "都",
@@ -300,6 +320,7 @@
       "sentences": [
         {
           "text": "春节是中国最重要的传统节日。",
+          "translation": "The Spring Festival is China's most important traditional festival.",
           "words": [
             "春节",
             "是",
@@ -313,6 +334,7 @@
         },
         {
           "text": "无论身在何处，人们都会想方设法回家团聚。",
+          "translation": "Wherever they are, people find a way to go home for the reunion.",
           "words": [
             "无论",
             "身在",
@@ -326,6 +348,7 @@
         },
         {
           "text": "除夕之夜，全家人围坐在一起吃年夜饭，观看春节联欢晚会。",
+          "translation": "On New Year's Eve the whole family sits together to eat the New Year's Eve dinner and watch the Spring Festival Gala.",
           "words": [
             "除夕",
             "之",
@@ -344,6 +367,7 @@
         },
         {
           "text": "这种深厚的文化传统已经延续了数千年。",
+          "translation": "This deep cultural tradition has continued for thousands of years.",
           "words": [
             "这种",
             "深厚",
@@ -361,6 +385,755 @@
     "metadata": {
       "wordCount": 38,
       "uniqueChars": 47
+    }
+  },
+  {
+    "id": "p_00007",
+    "title": "茶店",
+    "hskLevel": 1,
+    "content": {
+      "sentences": [
+        {
+          "text": "你好！你喝茶吗？",
+          "translation": "Hello! Do you drink tea?",
+          "words": [
+            "你好",
+            "你",
+            "喝茶",
+            "吗"
+          ]
+        },
+        {
+          "text": "我喝茶，你呢？",
+          "translation": "I drink tea. What about you?",
+          "words": [
+            "我",
+            "喝茶",
+            "你",
+            "呢"
+          ]
+        },
+        {
+          "text": "我也喝茶。",
+          "translation": "I drink tea too.",
+          "words": [
+            "我",
+            "也",
+            "喝茶"
+          ]
+        },
+        {
+          "text": "这个茶多少钱？",
+          "translation": "How much is this tea?",
+          "words": [
+            "这个",
+            "茶",
+            "多少",
+            "钱"
+          ]
+        },
+        {
+          "text": "十块钱一杯。",
+          "translation": "Ten kuai a cup.",
+          "words": [
+            "十",
+            "块",
+            "钱",
+            "一",
+            "杯"
+          ]
+        }
+      ]
+    },
+    "metadata": {
+      "wordCount": 20,
+      "uniqueChars": 17
+    }
+  },
+  {
+    "id": "p_00008",
+    "title": "周末",
+    "hskLevel": 1,
+    "content": {
+      "sentences": [
+        {
+          "text": "今天是星期六。",
+          "translation": "Today is Saturday.",
+          "words": [
+            "今天",
+            "是",
+            "星期六"
+          ]
+        },
+        {
+          "text": "我想在家看书。",
+          "translation": "I want to stay home and read.",
+          "words": [
+            "我",
+            "想",
+            "在家",
+            "看书"
+          ]
+        },
+        {
+          "text": "你来吗？",
+          "translation": "Are you coming?",
+          "words": [
+            "你",
+            "来",
+            "吗"
+          ]
+        },
+        {
+          "text": "我们明天早上一起吃饭。",
+          "translation": "We will eat together tomorrow morning.",
+          "words": [
+            "我们",
+            "明天",
+            "早上",
+            "一起",
+            "吃饭"
+          ]
+        },
+        {
+          "text": "好，明天见！",
+          "translation": "OK, see you tomorrow!",
+          "words": [
+            "好",
+            "明天",
+            "见"
+          ]
+        }
+      ]
+    },
+    "metadata": {
+      "wordCount": 18,
+      "uniqueChars": 25
+    }
+  },
+  {
+    "id": "p_00009",
+    "title": "小红的短信",
+    "hskLevel": 1,
+    "content": {
+      "sentences": [
+        {
+          "text": "我是小红。",
+          "translation": "I am Xiao Hong.",
+          "words": [
+            "我",
+            "是",
+            "小",
+            "红"
+          ]
+        },
+        {
+          "text": "我今天在家。",
+          "translation": "I am at home today.",
+          "words": [
+            "我",
+            "今天",
+            "在家"
+          ]
+        },
+        {
+          "text": "你下午来我家吗？",
+          "translation": "Will you come to my home this afternoon?",
+          "words": [
+            "你",
+            "下午",
+            "来",
+            "我",
+            "家",
+            "吗"
+          ]
+        },
+        {
+          "text": "我们一起吃饭。",
+          "translation": "We will eat together.",
+          "words": [
+            "我们",
+            "一起",
+            "吃饭"
+          ]
+        },
+        {
+          "text": "谢谢你！",
+          "translation": "Thank you!",
+          "words": [
+            "谢谢",
+            "你"
+          ]
+        }
+      ]
+    },
+    "metadata": {
+      "wordCount": 18,
+      "uniqueChars": 19
+    }
+  },
+  {
+    "id": "p_00010",
+    "title": "学校通知",
+    "hskLevel": 1,
+    "content": {
+      "sentences": [
+        {
+          "text": "明天没有课。",
+          "translation": "There is no class tomorrow.",
+          "words": [
+            "明天",
+            "没有",
+            "课"
+          ]
+        },
+        {
+          "text": "请你们下午三点来学校。",
+          "translation": "Please come to school at three in the afternoon.",
+          "words": [
+            "请",
+            "你们",
+            "下午",
+            "三",
+            "点",
+            "来",
+            "学校"
+          ]
+        },
+        {
+          "text": "这里不能吃东西。",
+          "translation": "No eating here.",
+          "words": [
+            "这里",
+            "不能",
+            "吃",
+            "东西"
+          ]
+        },
+        {
+          "text": "谢谢你们！",
+          "translation": "Thank you all!",
+          "words": [
+            "谢谢",
+            "你们"
+          ]
+        }
+      ]
+    },
+    "metadata": {
+      "wordCount": 16,
+      "uniqueChars": 23
+    }
+  },
+  {
+    "id": "p_00011",
+    "title": "我的家",
+    "hskLevel": 1,
+    "content": {
+      "sentences": [
+        {
+          "text": "我家有爸爸和妈妈。",
+          "translation": "My family has a dad and a mom.",
+          "words": [
+            "我",
+            "家",
+            "有",
+            "爸爸",
+            "和",
+            "妈妈"
+          ]
+        },
+        {
+          "text": "还有哥哥和我。",
+          "translation": "There is also my older brother and me.",
+          "words": [
+            "还有",
+            "哥哥",
+            "和",
+            "我"
+          ]
+        },
+        {
+          "text": "我们都很好。",
+          "translation": "We are all well.",
+          "words": [
+            "我们",
+            "都",
+            "很",
+            "好"
+          ]
+        },
+        {
+          "text": "我很喜欢我的家。",
+          "translation": "I like my home very much.",
+          "words": [
+            "我",
+            "很",
+            "喜欢",
+            "我",
+            "的",
+            "家"
+          ]
+        }
+      ]
+    },
+    "metadata": {
+      "wordCount": 20,
+      "uniqueChars": 15
+    }
+  },
+  {
+    "id": "p_00012",
+    "title": "今天的天气",
+    "hskLevel": 1,
+    "content": {
+      "sentences": [
+        {
+          "text": "今天天气很好。",
+          "translation": "The weather is nice today.",
+          "words": [
+            "今天",
+            "天气",
+            "很",
+            "好"
+          ]
+        },
+        {
+          "text": "早上很冷，下午很热。",
+          "translation": "It is cold in the morning and hot in the afternoon.",
+          "words": [
+            "早上",
+            "很",
+            "冷",
+            "下午",
+            "很",
+            "热"
+          ]
+        },
+        {
+          "text": "我们出去走走吧。",
+          "translation": "Let's go out for a walk.",
+          "words": [
+            "我们",
+            "出去",
+            "走",
+            "走",
+            "吧"
+          ]
+        },
+        {
+          "text": "明天会下雨。",
+          "translation": "It will rain tomorrow.",
+          "words": [
+            "明天",
+            "会",
+            "下雨"
+          ]
+        }
+      ]
+    },
+    "metadata": {
+      "wordCount": 18,
+      "uniqueChars": 20
+    }
+  },
+  {
+    "id": "p_00013",
+    "title": "生日的邀请",
+    "hskLevel": 2,
+    "content": {
+      "sentences": [
+        {
+          "text": "明天是我的生日。",
+          "translation": "Tomorrow is my birthday.",
+          "words": [
+            "明天",
+            "是",
+            "我",
+            "的",
+            "生日"
+          ]
+        },
+        {
+          "text": "你能来我家吗？",
+          "translation": "Can you come to my home?",
+          "words": [
+            "你",
+            "能",
+            "来",
+            "我",
+            "家",
+            "吗"
+          ]
+        },
+        {
+          "text": "我们一起吃饭，唱歌。",
+          "translation": "We will eat and sing together.",
+          "words": [
+            "我们",
+            "一起",
+            "吃饭",
+            "唱歌"
+          ]
+        },
+        {
+          "text": "你可以带一本书来吗？",
+          "translation": "Can you bring a book?",
+          "words": [
+            "你",
+            "可以",
+            "带",
+            "一",
+            "本",
+            "书",
+            "来",
+            "吗"
+          ]
+        },
+        {
+          "text": "谢谢你！",
+          "translation": "Thank you!",
+          "words": [
+            "谢谢",
+            "你"
+          ]
+        }
+      ]
+    },
+    "metadata": {
+      "wordCount": 25,
+      "uniqueChars": 25
+    }
+  },
+  {
+    "id": "p_00014",
+    "title": "这个周末",
+    "hskLevel": 2,
+    "content": {
+      "sentences": [
+        {
+          "text": "这个周末我打算去公园。",
+          "translation": "This weekend I plan to go to the park.",
+          "words": [
+            "这个",
+            "周末",
+            "我",
+            "打算",
+            "去",
+            "公园"
+          ]
+        },
+        {
+          "text": "天气很好，我们可以一起运动。",
+          "translation": "The weather is nice, and we can exercise together.",
+          "words": [
+            "天气",
+            "很",
+            "好",
+            "我们",
+            "可以",
+            "一起",
+            "运动"
+          ]
+        },
+        {
+          "text": "我朋友想去看电影，但是他太忙了。",
+          "translation": "My friend wants to see a movie, but he is too busy.",
+          "words": [
+            "我",
+            "朋友",
+            "想",
+            "去",
+            "看",
+            "电影",
+            "但是",
+            "他",
+            "太",
+            "忙",
+            "了"
+          ]
+        },
+        {
+          "text": "我们下个星期再去。",
+          "translation": "We will go next week.",
+          "words": [
+            "我们",
+            "下个星期",
+            "再",
+            "去"
+          ]
+        }
+      ]
+    },
+    "metadata": {
+      "wordCount": 28,
+      "uniqueChars": 37
+    }
+  },
+  {
+    "id": "p_00015",
+    "title": "超市的活动",
+    "hskLevel": 2,
+    "content": {
+      "sentences": [
+        {
+          "text": "本超市今天有活动。",
+          "translation": "Our supermarket has a sale today.",
+          "words": [
+            "本",
+            "超市",
+            "今天",
+            "有",
+            "活动"
+          ]
+        },
+        {
+          "text": "牛奶和面包都很便宜。",
+          "translation": "Milk and bread are both very cheap.",
+          "words": [
+            "牛奶",
+            "和",
+            "面包",
+            "都",
+            "很",
+            "便宜"
+          ]
+        },
+        {
+          "text": "牛奶一瓶五块五。",
+          "translation": "Milk is five kuai fifty a bottle.",
+          "words": [
+            "牛奶",
+            "一",
+            "瓶",
+            "五",
+            "块",
+            "五"
+          ]
+        },
+        {
+          "text": "买东西请排队。",
+          "translation": "Please line up to buy things.",
+          "words": [
+            "买东西",
+            "请",
+            "排队"
+          ]
+        },
+        {
+          "text": "谢谢你们来。",
+          "translation": "Thank you for coming.",
+          "words": [
+            "谢谢",
+            "你们",
+            "来"
+          ]
+        }
+      ]
+    },
+    "metadata": {
+      "wordCount": 23,
+      "uniqueChars": 31
+    }
+  },
+  {
+    "id": "p_00016",
+    "title": "医院的通知",
+    "hskLevel": 2,
+    "content": {
+      "sentences": [
+        {
+          "text": "明天上午九点医院开门。",
+          "translation": "The hospital opens at nine tomorrow morning.",
+          "words": [
+            "明天",
+            "上午",
+            "九",
+            "点",
+            "医院",
+            "开门"
+          ]
+        },
+        {
+          "text": "如果你生病，请先打电话。",
+          "translation": "If you are sick, please call first.",
+          "words": [
+            "如果",
+            "你",
+            "生病",
+            "请",
+            "先",
+            "打电话"
+          ]
+        },
+        {
+          "text": "生病的人要多喝水。",
+          "translation": "People who are sick should drink more water.",
+          "words": [
+            "生病",
+            "的",
+            "人",
+            "要",
+            "多",
+            "喝",
+            "水"
+          ]
+        },
+        {
+          "text": "谢谢你们。",
+          "translation": "Thank you all.",
+          "words": [
+            "谢谢",
+            "你们"
+          ]
+        }
+      ]
+    },
+    "metadata": {
+      "wordCount": 21,
+      "uniqueChars": 28
+    }
+  },
+  {
+    "id": "p_00017",
+    "title": "学习中文",
+    "hskLevel": 2,
+    "content": {
+      "sentences": [
+        {
+          "text": "我最近学习中文。",
+          "translation": "I have been studying Chinese recently.",
+          "words": [
+            "我",
+            "最近",
+            "学习",
+            "中文"
+          ]
+        },
+        {
+          "text": "每天我练习写字和说话。",
+          "translation": "Every day I practice writing characters and speaking.",
+          "words": [
+            "每天",
+            "我",
+            "练习",
+            "写字",
+            "和",
+            "说话"
+          ]
+        },
+        {
+          "text": "我的老师很认真，也很高兴。",
+          "translation": "My teacher is very serious and very happy.",
+          "words": [
+            "我",
+            "的",
+            "老师",
+            "很",
+            "认真",
+            "也",
+            "很",
+            "高兴"
+          ]
+        },
+        {
+          "text": "我明年想去中国旅游。",
+          "translation": "I want to travel to China next year.",
+          "words": [
+            "我",
+            "明年",
+            "想",
+            "去",
+            "中国",
+            "旅游"
+          ]
+        },
+        {
+          "text": "你也一起学吗？",
+          "translation": "Will you study together too?",
+          "words": [
+            "你",
+            "也",
+            "一起",
+            "学",
+            "吗"
+          ]
+        }
+      ]
+    },
+    "metadata": {
+      "wordCount": 29,
+      "uniqueChars": 35
+    }
+  },
+  {
+    "id": "p_00018",
+    "title": "咖啡店见面",
+    "hskLevel": 2,
+    "content": {
+      "sentences": [
+        {
+          "text": "我们在咖啡店见面吧。",
+          "translation": "Let's meet at the coffee shop.",
+          "words": [
+            "我们",
+            "在",
+            "咖啡店",
+            "见面",
+            "吧"
+          ]
+        },
+        {
+          "text": "你想喝茶还是牛奶？",
+          "translation": "Do you want tea or milk?",
+          "words": [
+            "你",
+            "想",
+            "喝茶",
+            "还是",
+            "牛奶"
+          ]
+        },
+        {
+          "text": "我先去，你到了就给我发短信。",
+          "translation": "I'll go first; text me when you arrive.",
+          "words": [
+            "我",
+            "先",
+            "去",
+            "你",
+            "到了",
+            "就",
+            "给",
+            "我",
+            "发短信"
+          ]
+        },
+        {
+          "text": "我在窗边等你。",
+          "translation": "I'll wait for you by the window.",
+          "words": [
+            "我",
+            "在",
+            "窗",
+            "边",
+            "等",
+            "你"
+          ]
+        },
+        {
+          "text": "一会儿见！",
+          "translation": "See you soon!",
+          "words": [
+            "一会儿",
+            "见"
+          ]
+        }
+      ]
+    },
+    "metadata": {
+      "wordCount": 27,
+      "uniqueChars": 32
     }
   }
 ]

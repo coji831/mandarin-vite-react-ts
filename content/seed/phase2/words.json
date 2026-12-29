@@ -207573,5 +207573,319 @@
     ],
     "hskNo": 5636,
     "usage": ""
+  },
+  {
+    "id": "w_11093",
+    "simplified": "每天",
+    "pinyin": "mei3 tian1",
+    "meaning": "every day",
+    "hskLevel": 1,
+    "frequencyRank": null,
+    "wordClass": null,
+    "characters": [
+      "ch_27599",
+      "ch_22825"
+    ],
+    "sequenceOrder": [
+      1,
+      2
+    ],
+    "hskNo": null,
+    "usage": ""
+  },
+  {
+    "id": "w_11094",
+    "simplified": "一个",
+    "pinyin": "yi1 ge5",
+    "meaning": "a; an; one; the whole (afternoon, summer vacation etc)",
+    "hskLevel": 2,
+    "frequencyRank": null,
+    "wordClass": null,
+    "characters": [
+      "ch_19968",
+      "ch_20010"
+    ],
+    "sequenceOrder": [
+      1,
+      2
+    ],
+    "hskNo": null,
+    "usage": ""
+  },
+  {
+    "id": "w_11095",
+    "simplified": "你好",
+    "pinyin": "ni3 hao3",
+    "meaning": "hello; hi",
+    "hskLevel": 1,
+    "frequencyRank": null,
+    "wordClass": null,
+    "characters": [
+      "ch_20320",
+      "ch_1001"
+    ],
+    "sequenceOrder": [
+      1,
+      2
+    ],
+    "hskNo": null,
+    "usage": ""
+  },
+  {
+    "id": "w_11096",
+    "simplified": "喝茶",
+    "pinyin": "he1 cha2",
+    "meaning": "to drink tea; to get engaged; to have a serious conversation; (fig.) to have a meeting with state security agents (to be warned to behave \"responsibly\")",
+    "hskLevel": 1,
+    "frequencyRank": null,
+    "wordClass": null,
+    "characters": [
+      "ch_21917",
+      "ch_33590"
+    ],
+    "sequenceOrder": [
+      1,
+      2
+    ],
+    "hskNo": null,
+    "usage": ""
+  },
+  {
+    "id": "w_11097",
+    "simplified": "这个",
+    "pinyin": "zhe4 ge5",
+    "meaning": "(pronoun) this; (adjective) this",
+    "hskLevel": 1,
+    "frequencyRank": null,
+    "wordClass": null,
+    "characters": [
+      "ch_36825",
+      "ch_20010"
+    ],
+    "sequenceOrder": [
+      1,
+      2
+    ],
+    "hskNo": null,
+    "usage": ""
+  },
+  {
+    "id": "w_11098",
+    "simplified": "星期六",
+    "pinyin": "xing1 qi1 liu4",
+    "meaning": "Saturday",
+    "hskLevel": 1,
+    "frequencyRank": null,
+    "wordClass": null,
+    "characters": [
+      "ch_26143",
+      "ch_26399",
+      "ch_20845"
+    ],
+    "sequenceOrder": [
+      1,
+      2,
+      3
+    ],
+    "hskNo": null,
+    "usage": ""
+  },
+  {
+    "id": "w_11099",
+    "simplified": "看书",
+    "pinyin": "kan4 shu1",
+    "meaning": "to read; to study",
+    "hskLevel": 1,
+    "frequencyRank": null,
+    "wordClass": null,
+    "characters": [
+      "ch_30475",
+      "ch_20070"
+    ],
+    "sequenceOrder": [
+      1,
+      2
+    ],
+    "hskNo": null,
+    "usage": ""
+  },
+  {
+    "id": "w_11100",
+    "simplified": "不能",
+    "pinyin": "bu4 neng2",
+    "meaning": "cannot; must not; should not",
+    "hskLevel": 1,
+    "frequencyRank": null,
+    "wordClass": null,
+    "characters": [
+      "ch_19981",
+      "ch_33021"
+    ],
+    "sequenceOrder": [
+      1,
+      2
+    ],
+    "hskNo": null,
+    "usage": ""
+  },
+  {
+    "id": "w_11101",
+    "simplified": "下个星期",
+    "pinyin": "xia4 ge4 xing1 qi1",
+    "meaning": "next week",
+    "hskLevel": 2,
+    "frequencyRank": null,
+    "wordClass": null,
+    "characters": [
+      "ch_19979",
+      "ch_20010",
+      "ch_26143",
+      "ch_26399"
+    ],
+    "sequenceOrder": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "hskNo": null,
+    "usage": ""
+  },
+  {
+    "id": "w_11102",
+    "simplified": "买东西",
+    "pinyin": "mai3 dong1 xi5",
+    "meaning": "to do one's shopping",
+    "hskLevel": 2,
+    "frequencyRank": null,
+    "wordClass": null,
+    "characters": [
+      "ch_20080",
+      "ch_19996",
+      "ch_35199"
+    ],
+    "sequenceOrder": [
+      1,
+      2,
+      3
+    ],
+    "hskNo": null,
+    "usage": ""
+  },
+  {
+    "id": "w_11103",
+    "simplified": "开门",
+    "pinyin": "kai1 men2",
+    "meaning": "(lit. and fig.) to open a door; to open for business",
+    "hskLevel": 2,
+    "frequencyRank": null,
+    "wordClass": null,
+    "characters": [
+      "ch_24320",
+      "ch_38376"
+    ],
+    "sequenceOrder": [
+      1,
+      2
+    ],
+    "hskNo": null,
+    "usage": ""
+  },
+  {
+    "id": "w_11104",
+    "simplified": "写字",
+    "pinyin": "xie3 zi4",
+    "meaning": "to write (by hand); to practice calligraphy",
+    "hskLevel": 2,
+    "frequencyRank": null,
+    "wordClass": null,
+    "characters": [
+      "ch_20889",
+      "ch_23383"
+    ],
+    "sequenceOrder": [
+      1,
+      2
+    ],
+    "hskNo": null,
+    "usage": ""
+  },
+  {
+    "id": "w_11105",
+    "simplified": "咖啡店",
+    "pinyin": "ka1 fei1 dian4",
+    "meaning": "café; coffee shop",
+    "hskLevel": 2,
+    "frequencyRank": null,
+    "wordClass": null,
+    "characters": [
+      "ch_21654",
+      "ch_21857",
+      "ch_24215"
+    ],
+    "sequenceOrder": [
+      1,
+      2,
+      3
+    ],
+    "hskNo": null,
+    "usage": ""
+  },
+  {
+    "id": "w_11106",
+    "simplified": "到了",
+    "pinyin": "dao4 liao3",
+    "meaning": "at last; finally; in the end",
+    "hskLevel": 2,
+    "frequencyRank": null,
+    "wordClass": null,
+    "characters": [
+      "ch_21040",
+      "ch_20102"
+    ],
+    "sequenceOrder": [
+      1,
+      2
+    ],
+    "hskNo": null,
+    "usage": ""
+  },
+  {
+    "id": "w_11107",
+    "simplified": "发短信",
+    "pinyin": "fa1 duan3 xin4",
+    "meaning": "to send a text message",
+    "hskLevel": 2,
+    "frequencyRank": null,
+    "wordClass": null,
+    "characters": [
+      "ch_21457",
+      "ch_30701",
+      "ch_20449"
+    ],
+    "sequenceOrder": [
+      1,
+      2,
+      3
+    ],
+    "hskNo": null,
+    "usage": ""
+  },
+  {
+    "id": "w_11108",
+    "simplified": "窗",
+    "pinyin": "chuang1",
+    "meaning": "window; CL:扇[shan4]",
+    "hskLevel": 2,
+    "frequencyRank": null,
+    "wordClass": null,
+    "characters": [
+      "ch_31383"
+    ],
+    "sequenceOrder": [
+      1
+    ],
+    "hskNo": null,
+    "usage": ""
   }
 ]

@@ -149,7 +149,7 @@ interface Phase2Passage {
   id: string;
   title: string;
   hskLevel: number;
-  content: { sentences: Array<{ text: string; words: string[] }> };
+  content: { sentences: Array<{ text: string; translation?: string; words: string[] }> };
   metadata: { wordCount: number; uniqueChars: number };
 }
 
@@ -376,6 +376,7 @@ async function main() {
     const enrichedSentences = (p.content?.sentences || []).map((s, si) => ({
       index: si,
       text: s.text,
+      translation: s.translation ?? null,
       words: (s.words || []).map((w: string) => ({ glyph: w, wordId: null })),
     }));
     return {

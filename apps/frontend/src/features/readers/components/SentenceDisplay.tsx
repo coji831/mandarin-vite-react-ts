@@ -44,6 +44,8 @@ export type SentenceData = {
   text: string;
   /** Absent in clean_hanzi; the transcript line is not rendered without it. */
   pinyin?: string;
+  /** English translation; null or absent when the passage has none. */
+  translation?: string | null;
   words: SentenceWord[];
 };
 
