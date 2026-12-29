@@ -67,6 +67,8 @@ describe("ReadersService", () => {
       findAudioSpokenWordEvidence: vi.fn(async () => []),
       findFoundationalAnchorWordIds: vi.fn(async () => []),
       findWordByGlyph: vi.fn(async () => null),
+      findStudiedWordRows: vi.fn(async () => []),
+      findCompletedPassageIds: vi.fn(async () => []),
     };
 
     mockLearnerTrack = { getTrack: vi.fn(async () => null) };
@@ -698,13 +700,15 @@ describe("ReadersService", () => {
       const forUserA = await service.listPassages(undefined, "user-a");
 
       expect(mockRepository.findPassages).toHaveBeenCalledWith(undefined, "user-a");
-      expect(forUserA).toEqual([sharedPassage]);
+      expect(forUserA).toEqual([{ ...sharedPassage, knownShare: 0, completed: false }]);
     });
 
-    it("listPassages: a guest gets exactly what the repository returns for no identity", async () => {
+    it("listPassages: a guest gets the repository's passages with no share and not finished", async () => {
       mockRepository.findPassages.mockResolvedValue([sharedPassage]);
 
-      await expect(service.listPassages(2)).resolves.toEqual([sharedPassage]);
+      await expect(service.listPassages(2)).resolves.toEqual([
+        { ...sharedPassage, knownShare: null, completed: false },
+      ]);
       expect(mockRepository.findPassages).toHaveBeenCalledWith(2, undefined);
     });
 

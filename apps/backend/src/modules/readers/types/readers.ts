@@ -62,6 +62,16 @@ export interface PassageRecord {
   updatedAt: Date;
 }
 
+/**
+ * One item of `GET /v1/readers/passages` (Epic 54 / Story 54-2). `knownShare` is the
+ * share of the passage's Hanzi word tokens whose word is in the caller's studied set
+ * (0-1), or `null` for a guest. `completed` is true once the caller finished the text.
+ */
+export interface PassageListItem extends PassageRecord {
+  knownShare: number | null;
+  completed: boolean;
+}
+
 /** Passage content JSON structure. */
 export interface PassageContent {
   sentences: PassageSentence[];

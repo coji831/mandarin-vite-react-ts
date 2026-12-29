@@ -60,6 +60,22 @@ export function hanziTokenWordIds(segments: readonly WordSegment[]): Array<strin
 }
 
 /**
+ * The share (0-1) of a passage's Hanzi tokens whose word is in the studied set. The same
+ * token rule as `rankRecommendations`: a token counts only when it maps to a word, and a
+ * passage with no Hanzi token reads 0.
+ */
+export function knownShareOf(
+  tokenWordIds: ReadonlyArray<string | null>,
+  studiedKeys: ReadonlySet<string>,
+): number {
+  if (tokenWordIds.length === 0) return 0;
+  const known = tokenWordIds.filter(
+    (wordId) => wordId !== null && studiedKeys.has(`word:${wordId}`),
+  ).length;
+  return known / tokenWordIds.length;
+}
+
+/**
  * Rank candidate passages by the share of their tokens in the studied set.
  *
  * `studiedKeys` is the `getStudiedSet` output, keyed `word:<wordId>`. A passage
