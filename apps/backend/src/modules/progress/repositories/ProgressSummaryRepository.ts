@@ -1,0 +1,62 @@
+/**
+ * @file apps/backend/src/modules/progress/repositories/ProgressSummaryRepository.ts
+ * @description Read-only Prisma queries for the Progress summary (Epic 53 / Story 53-2): the HSK 1 word and writing-list
+ *   sets, and the learner's correct recognition and handwriting answers over them. A read only.
+ */
+import { SKILL_DIMENSIONS } from "@mandarin/shared-constants";
+import { prisma } from "../../../shared/infrastructure/database/client.js";
+
+export class ProgressSummaryRepository {
+  /** The HSK 1 word ids, each once even when a word is tagged at several levels. */
+  async levelOneWordIds(): Promise<string[]> {
+    const rows = await prisma.wordHskLevel.findMany({
+      where: { hskLevel: 1 },
+      select: { wordId: true },
+      distinct: ["wordId"],
+    });
+    return rows.map((row) => row.wordId);
+  }
+
+  /** The HSK 1 handwriting writing-list character ids. */
+  async writingListCharacterIds(): Promise<string[]> {
+    const rows = await prisma.characterHskLevel.findMany({
+      where: { hskLevel: 1, character: { isHskHandwritingSubset: true } },
+      select: { characterId: true },
+    });
+    return rows.map((row) => row.characterId);
+  }
+
+  /** How many of the given words the learner has answered correctly at least once on recognition. */
+  async countReadWords(userId: string, wordIds: readonly string[]): Promise<number> {
+    if (wordIds.length === 0) return 0;
+    const rows = await prisma.srsCardState.findMany({
+      where: {
+        userId,
+        itemType: "word",
+        skillDimension: SKILL_DIMENSIONS.DIGITAL_RECOGNITION,
+        itemId: { in: [...wordIds] },
+        correctCount: { gt: 0 },
+      },
+      select: { itemId: true },
+      distinct: ["itemId"],
+    });
+    return rows.length;
+  }
+
+  /** How many of the given characters the learner has answered correctly at least once on handwriting. */
+  async countWrittenCharacters(userId: string, characterIds: readonly string[]): Promise<number> {
+    if (characterIds.length === 0) return 0;
+    const rows = await prisma.srsCardState.findMany({
+      where: {
+        userId,
+        itemType: "character",
+        skillDimension: SKILL_DIMENSIONS.HANDWRITING,
+        itemId: { in: [...characterIds] },
+        correctCount: { gt: 0 },
+      },
+      select: { itemId: true },
+      distinct: ["itemId"],
+    });
+    return rows.length;
+  }
+}

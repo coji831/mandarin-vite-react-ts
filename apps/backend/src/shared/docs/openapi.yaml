@@ -6,10 +6,10 @@ info:
     Production backend API for Mandarin vocabulary learning and AI-powered
     conversation generation. All endpoints are versioned under /api/v1.
 
-    This reference documents the full NestJS 11 route surface: 89 route paths
-    across the 27 backend modules (activity, ai, assistant, audio, auth, characters,
+    This reference documents the full NestJS 11 route surface: 90 route paths
+    across the 28 backend modules (activity, ai, assistant, audio, auth, characters,
     chengyu, exam-prep, foundations, goal-router, grammar, health, mnemonics,
-    observability, phonetic-clusters, preferences, progression, quiz, radicals, readers,
+    observability, phonetic-clusters, preferences, progress, progression, quiz, radicals, readers,
     review, session-run, speaking-guardrail, speech-scoring, study, tone-gate, words — pinyin lives under
     foundations).
 
@@ -6837,6 +6837,85 @@ paths:
                 $ref: "#/components/schemas/ErrorEnvelope"
         "500":
           description: Failed to submit mock exam (INTERNAL_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /v1/progress/summary:
+    get:
+      summary: The signed-in learner's Progress counts
+      tags:
+        - Progress
+      security:
+        - cookieAuth: []
+      description: |
+        Guarded by `RequireAuthGuard`: a guest gets 401. `tzOffsetMinutes` is minutes east of UTC (UTC+7 is 420) and
+        must be a whole number from -840 to 840; a missing or out-of-range value is 400. The week starts Monday 00:00 in
+        that offset. `hear` and `say` are null until epic 56 records them. A failed read is 500 and shows no counts.
+      parameters:
+        - name: tzOffsetMinutes
+          in: query
+          required: true
+          schema:
+            type: integer
+            minimum: -840
+            maximum: 840
+      responses:
+        "200":
+          description: Progress summary
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [success, data]
+                properties:
+                  success:
+                    type: boolean
+                    enum: [true]
+                  data:
+                    type: object
+                    required: [level, words, characters, week, hasActivity]
+                    properties:
+                      level:
+                        type: integer
+                        enum: [1]
+                      words:
+                        type: object
+                        required: [total, read, hear, say]
+                        properties:
+                          total: { type: integer }
+                          read: { type: integer }
+                          hear: { type: "null" }
+                          say: { type: "null" }
+                      characters:
+                        type: object
+                        required: [total, write]
+                        properties:
+                          total: { type: integer }
+                          write: { type: integer }
+                      week:
+                        type: object
+                        required: [days, reviews]
+                        properties:
+                          days: { type: integer }
+                          reviews: { type: integer }
+                      hasActivity:
+                        type: boolean
+        "400":
+          description: Missing or out-of-range tzOffsetMinutes (VALIDATION_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "401":
+          description: Guest or missing token (AUTH_REQUIRED)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "500":
+          description: Failed to load progress summary (LOAD_ERROR)
           content:
             application/json:
               schema:

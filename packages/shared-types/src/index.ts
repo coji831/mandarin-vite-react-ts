@@ -860,6 +860,7 @@ export * from "./api.ts";
 
 // Epic 44 generated-content shapes (Story 44-02)
 export * from "./assistant-content.ts";
+export * from "./progress.ts";
 
 // Epic 47 KPI report contract (Story 47-9): GET /v1/admin/telemetry/kpis
 export * from "./telemetry-kpi.ts";

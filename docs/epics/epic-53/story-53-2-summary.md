@@ -7,7 +7,7 @@ type: story
 
 # Story 53-2: Progress numbers
 
-**Status:** planned
+**Status:** completed
 
 ## Requirement
 
@@ -30,7 +30,20 @@ type: story
 
 | Command | Result |
 | ------- | ------ |
+| `npm run check` (13 gates) | 13 pass |
+| `apps/backend`: `tsc --noEmit` | clean |
+| `apps/backend`: `vitest run` | 377 files, 3826 tests pass |
+| `apps/backend`: `test:integration`, disposable `pinyinpal_test`, seeded | 68 files, 567 tests pass |
+| prettier `--check` and eslint on changed files | clean |
 
 ## Status
 
+- Completed. Landed: `GET /v1/progress/summary?tzOffsetMinutes=` (signed in; guest 401; missing or out-of-range offset
+  400; failed read 500 with no counts); the `ProgressSummary` type in shared-types; the OpenAPI path; HSK 1 word and
+  writing-list counts over distinct ids (497 words and 72 writing-list characters in the seeded test database, read
+  from it, not hard-coded); week days and reviews from Monday 00:00 in the learner's offset, both sides of UTC.
+- Tests: unit tests for the week boundary east and west, the offset range, `hasActivity`; HTTP tests for the status
+  codes; a real-database test that a study action just before Monday 00:00 local is excluded and just after is included.
+- Inventory updates that the new route and module required: the OpenAPI header counts (90 route paths, 28 modules),
+  the optional-auth inventory (the progress repository reads `srsCardState` only behind `RequireAuthGuard`).
 - Commits: —

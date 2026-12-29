@@ -1,0 +1,38 @@
+/**
+ * @file packages/shared-types/src/progress.ts
+ * @description The Progress summary for `GET /v1/progress/summary` (Epic 53 / Story 53-2). `hear` and `say` are `null`
+ *   until epic 56 records listening and speaking per word; no screen shows a number for them.
+ */
+
+/** The counts the Progress page draws. `level` is fixed at HSK 1 until epic 55 adds the HSK goal. */
+export interface ProgressSummary {
+  level: 1;
+  words: {
+    /** HSK 1 words, each counted once even when tagged at several levels. */
+    total: number;
+    /** HSK 1 words with a correct recognition answer. */
+    read: number;
+    hear: null;
+    say: null;
+  };
+  characters: {
+    /** Characters on the HSK 1 handwriting writing list. */
+    total: number;
+    /** Writing-list characters with a correct handwriting answer. */
+    write: number;
+  };
+  week: {
+    /** Distinct local dates with study activity since Monday 00:00 local. */
+    days: number;
+    /** Card ratings since Monday 00:00 local. */
+    reviews: number;
+  };
+  /** False only when the learner has no study activity and every count is zero. */
+  hasActivity: boolean;
+}
+
+/** Wire envelope for `GET /v1/progress/summary`. */
+export interface ProgressSummaryEnvelope {
+  success: true;
+  data: ProgressSummary;
+}

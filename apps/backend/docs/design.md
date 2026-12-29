@@ -206,7 +206,7 @@ hand-rolled `container.ts` composition root:
 
 - `src/nest/main.ts` — production entry (`node dist/nest/main.js`): runs
   `validateConfig()`, then `NestFactory.create(AppModule, { bodyParser: false })`
-- `src/nest/app.module.ts` — root module: imports 27 feature modules directly (`modules/pivot` is reached through the progression, readers, study and telemetry modules; `modules/retrieval` has no Nest module) plus
+- `src/nest/app.module.ts` — root module: imports 28 feature modules directly (`modules/pivot` is reached through the progression, readers, study and telemetry modules; `modules/retrieval` has no Nest module) plus
   `SharedModule` (which imports `DatabaseModule`) and `GuardsModule` (auth
   guards); registers the global `AppExceptionFilter` via `APP_FILTER`
 - `src/nest/configure-app.ts` — Express-adapter config: `/api` prefix, CORS

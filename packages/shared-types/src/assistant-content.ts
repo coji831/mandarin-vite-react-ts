@@ -92,7 +92,7 @@ export interface DailyStepList {
   newWordsLeft: number;
   /** Reviewed words that fall due within the next day. */
   dueTomorrow: number;
-  /** Whole days since the last word review; null when there has been none. */
+  /** Whole days since the last study activity; null when there has been none. */
   daysSinceLastActivity: number | null;
 }
 
