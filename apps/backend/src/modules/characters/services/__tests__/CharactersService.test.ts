@@ -166,6 +166,7 @@ describe("CharactersService", () => {
       findFrequencyList: vi.fn(),
       // Radical reference lookup (Radical table — all-in-DB)
       findRadicalsByIds: vi.fn(),
+      findRadicalGlyphs: vi.fn(),
     };
 
     service = new CharactersService(mockRepository);
@@ -348,16 +349,27 @@ describe("CharactersService", () => {
   describe("getDecomposition", () => {
     it("should return ordered component list for a character", async () => {
       mockRepository.findDecomposition.mockResolvedValue(mockDecompositionComponents);
+      mockRepository.findRadicalGlyphs.mockResolvedValue([]);
 
       const result = await service.getDecomposition("河");
 
       expect(result).toEqual({
         glyph: "河",
         components: [
-          { glyph: "氵", type: "semantic", meaning: "water" },
-          { glyph: "可", type: "phonetic", meaning: "can/allow" },
+          { glyph: "氵", type: "semantic", meaning: "water", isRadical: false },
+          { glyph: "可", type: "phonetic", meaning: "can/allow", isRadical: false },
         ],
       });
+    });
+
+    it("flags a part as a radical when its glyph is a curated radical", async () => {
+      mockRepository.findDecomposition.mockResolvedValue(mockDecompositionComponents);
+      mockRepository.findRadicalGlyphs.mockResolvedValue(["氵"]);
+
+      const result = await service.getDecomposition("河");
+
+      expect(mockRepository.findRadicalGlyphs).toHaveBeenCalledWith(["氵", "可"]);
+      expect(result.components.map((c) => c.isRadical)).toEqual([true, false]);
     });
 
     it("should throw CharacterNotFoundError when character does not exist", async () => {

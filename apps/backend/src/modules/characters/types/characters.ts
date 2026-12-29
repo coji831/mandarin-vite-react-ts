@@ -45,6 +45,8 @@ export interface DecompositionComponent {
   type: string;
   meaning: string | null;
   pinyin?: string;
+  /** True when the part is a curated Kangxi radical (the Radical table). */
+  isRadical: boolean;
 }
 
 /**

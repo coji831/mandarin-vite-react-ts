@@ -178,10 +178,16 @@ export class CharactersService {
       }
     }
 
+    // A part is a radical when its glyph is one of the curated Kangxi radicals.
+    const radicalGlyphs = new Set(
+      await this.repository.findRadicalGlyphs(components.map((cc) => cc.component.glyph)),
+    );
+
     const mappedComponents: DecompositionComponent[] = components.map((cc) => ({
       glyph: cc.component.glyph,
       type: cc.function || "remaining",
       meaning: cc.component.meaning,
+      isRadical: radicalGlyphs.has(cc.component.glyph),
     }));
 
     return { glyph, components: mappedComponents };

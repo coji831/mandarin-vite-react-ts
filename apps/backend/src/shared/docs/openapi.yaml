@@ -4039,7 +4039,8 @@ paths:
         - Characters
       description: |
         Returns the decomposition tree — constituent components with types.
-        Public.
+        Each component carries `isRadical`, true when the part is a curated Kangxi radical
+        (Epic 54 / Story 54-4). Public.
       parameters:
         - name: glyph
           in: path
@@ -4054,6 +4055,24 @@ paths:
             application/json:
               schema:
                 type: object
+                properties:
+                  glyph:
+                    type: string
+                  components:
+                    type: array
+                    items:
+                      type: object
+                      required: [glyph, type, meaning, isRadical]
+                      properties:
+                        glyph:
+                          type: string
+                        type:
+                          type: string
+                        meaning:
+                          type: string
+                          nullable: true
+                        isRadical:
+                          type: boolean
         "400":
           description: Invalid character glyph (VALIDATION_ERROR)
           content:

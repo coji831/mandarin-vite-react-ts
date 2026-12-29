@@ -127,6 +127,22 @@ export class CharactersRepository {
   }
 
   /**
+   * Of the given glyphs, return those that are curated Kangxi radicals (Radical table).
+   * Backs the `isRadical` flag on the decomposition response.
+   *
+   * @param glyphs - Component glyphs to test (e.g. ["口", "马"])
+   * @returns The subset of `glyphs` that are radicals; empty when none are
+   */
+  async findRadicalGlyphs(glyphs: string[]): Promise<string[]> {
+    if (glyphs.length === 0) return [];
+    const rows = await prisma.radical.findMany({
+      where: { glyph: { in: glyphs } },
+      select: { glyph: true },
+    });
+    return rows.map((r) => r.glyph);
+  }
+
+  /**
    * Find a character by its glyph, including all related data.
    *
    * @param glyph - The character glyph (e.g., "好")
