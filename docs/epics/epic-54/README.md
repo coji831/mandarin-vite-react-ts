@@ -1,6 +1,6 @@
 ---
-status: planned
-last-verified: 2026-12-29
+status: in-progress
+last-verified: 2026-12-30
 type: epic
 ---
 
@@ -39,15 +39,15 @@ Screens owned: `read` `read-guest` `read-empty` `read-loading` `read-error` `rea
 
 ## Stories
 
-| #    | Story                           | Status  | Commit |
-| ---- | ------------------------------- | ------- | ------ |
-| 54-1 | Reading texts with translations | planned | —      |
-| 54-2 | Read list                       | planned | —      |
-| 54-3 | Reader                          | planned | —      |
-| 54-4 | Word and character sheets       | planned | —      |
-| 54-5 | Pinyin typing                   | planned | —      |
-| 54-6 | Read step in the daily run      | planned | —      |
-| 54-7 | Screen check                    | planned | —      |
+| #    | Story                           | Status    | Commit   |
+| ---- | ------------------------------- | --------- | -------- |
+| 54-1 | Reading texts with translations | completed | 5aad419e |
+| 54-2 | Read list                       | planned   | —        |
+| 54-3 | Reader                          | planned   | —        |
+| 54-4 | Word and character sheets       | planned   | —        |
+| 54-5 | Pinyin typing                   | planned   | —        |
+| 54-6 | Read step in the daily run      | planned   | —        |
+| 54-7 | Screen check                    | planned   | —        |
 
 ## Acceptance criteria
 

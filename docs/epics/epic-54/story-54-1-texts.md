@@ -1,6 +1,6 @@
 # Story 54-1: Reading texts with translations
 
-**Status:** completed except the owner-read AC (open until the owner reads the 12 new texts)
+**Status:** completed
 
 ## Requirement
 
@@ -15,7 +15,7 @@ original texts are one per level; `content/seed/phase1/demo-passages.json` is un
 - [x] 12 new texts (6 at HSK 1, 6 at HSK 2), 3-8 sentences, everyday situations (tea shop, weekend plan, a message, a notice), appended after the existing six.
 - [x] Each sentence of all 18 has `translation`; the seed keeps the field and a second run writes nothing.
 - [x] A test fails when a sentence has no translation, or a word of an HSK 1-2 text has no dictionary entry.
-- [ ] The owner reads the new Chinese and English before the story closes.
+- [x] The owner reads the new Chinese and English before the story closes (approved by the owner, 2026-12-30).
 - [x] `GET /v1/readers/passages/:id` returns each sentence's `translation` (the segmenter's enrichment dropped it); a backend test and the shared type cover it.
 
 ### Rules
@@ -86,7 +86,7 @@ Node v26.15.1 for every row (`node -v`). Integration runs used a disposable Post
 
 ## Status
 
-- Commits: —
+- Commits: 5aad419e
 - What landed: 12 new texts (6 HSK 1, 6 HSK 2) appended after the six originals in `demo-passages.json`, each sentence with
   `translation`; English for the six originals; the seed passes `translation` through (`seed.ts`); the segmenter's
   `enrichSentences` keeps `translation` so `GET /v1/readers/passages/:id` returns it (`SegmenterService.ts`, backend
@@ -101,7 +101,7 @@ Node v26.15.1 for every row (`node -v`). Integration runs used a disposable Post
 - Words above the text's level: none, except 红 in the name 小红 (allowed for names).
 - Locked counts updated for the added words: `hsk-exam-counts.fixture.ts` (re-measured) and `verify-seed-counts.ts`.
 - Not done / limitations:
-  - The owner has not read the 12 new texts; the AC stays open until the owner says the Chinese and English are fine.
+  - The owner approved the 12 new texts and their translations on 2026-12-30; no open items for this story.
   - Not run: Node 24 (the `engines` version; only Node 26.15.1 is installed and no nvm or volta was found); `npm run test:full`
     (frontend suites); `npm run e2e:screens` (screens change in 54-7); `npm test` changed scope (covered by the full backend run).
   - Pre-existing failure, not in known-failures: `comprehension-gate` ("grades the typed comprehension answer ...") fails on
