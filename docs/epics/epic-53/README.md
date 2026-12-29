@@ -124,8 +124,11 @@ No criterion needs a person to judge sound or speech.
 - **Any study action counts (2026-12-29)** — owner; "reviews" counts card ratings only; the week starts Monday.
 - **Past exams list scores only (2026-12-29)** — owner.
 - **Level 1 is fixed** until epic 55 adds the HSK goal; the frame draws "HSK 1".
-- **Sandhi drill pass mark is 0.6 (2026-12-29)** — owner, asked at build time: a drill saved with score/total is
-  `passed` at 60% or more, the same bar as the comprehension quiz.
+- **Sandhi drill pass mark is 0.7 (2026-12-29)** — owner, after the wireframe audit: the drill screen says 70%, so a
+  drill saved with score/total is `passed` at 70% or more. Replaces the 0.6 chosen at build time.
+- **Loading a passage is not study (2026-12-29)** — owner, after the wireframe audit: `reader_tokens_opened` is not on
+  the study-activity list, because the daily run loads a passage before the learner reads it. Reading counts through
+  an opened word (`pinyin_reveal_logged`) and the reading session.
 
 ## Design note
 

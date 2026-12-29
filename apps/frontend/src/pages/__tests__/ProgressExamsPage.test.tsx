@@ -72,7 +72,7 @@ describe("ProgressExamsPage frames (Epic 53 / Story 53-4)", () => {
   it("an ended sign-in shows the expired frame, not the redirect", () => {
     authState = { isAuthenticated: false, isLoading: false, sessionExpired: true };
     renderPage();
-    expect(screen.getByText("Sign-in ended")).toBeInTheDocument();
+    expect(screen.getByText("Sign in to see this again.")).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Progress stub" })).not.toBeInTheDocument();
     expect(fetchExams).not.toHaveBeenCalled();
   });

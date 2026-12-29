@@ -59,6 +59,29 @@ vi.mock("features/readers/services/passageService", async (importOriginal) => ({
   fetchPassages: async () => [{ id: "p-1", title: "First passage", hskLevel: 1, wordCount: 3 }],
 }));
 
+// Today draws Start from a loaded step list, and Progress its past-exams button from a loaded summary.
+vi.mock("features/today/services/dailyStepListService", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("features/today/services/dailyStepListService")>()),
+  fetchDailyStepList: async () => ({
+    steps: [{ kind: "review_due", count: 1, estimateMinutes: 1 }],
+    totalEstimateMinutes: 1,
+    newWordsLeft: 1,
+    dueTomorrow: 0,
+    daysSinceLastActivity: null,
+  }),
+}));
+
+vi.mock("features/progress/services/progressSummaryService", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("features/progress/services/progressSummaryService")>()),
+  fetchProgressSummary: async () => ({
+    level: 1,
+    words: { total: 1, read: 0, hear: null, say: null },
+    characters: { total: 1, write: 0 },
+    week: { days: 0, reviews: 0 },
+    hasActivity: true,
+  }),
+}));
+
 vi.mock("features/exam-prep/services", async (importOriginal) => {
   const { MOCK, SCORE } = await import("features/exam-prep/__fixtures__/examFixtures");
   return {
@@ -73,6 +96,7 @@ import {
   auth_page,
   hsk_bridge,
   profile_page,
+  progress_exams_page,
   start_page,
   start_tone,
 } from "shared/constants";
@@ -133,6 +157,19 @@ async function click(element: HTMLElement) {
 
 /** The real controls that lead on from a page, for pages no link can open. */
 const ACTIONS: Record<string, (found: (path: string) => void) => Promise<void>> = {
+  // Today starts the run from a button: Start when signed in, the sample for a guest.
+  "/": async (found) => {
+    const start = screen.queryByRole("button", { name: /^(Start|Try)/ });
+    if (!start) return;
+    await click(start);
+    found(pathname);
+  },
+  "/progress": async (found) => {
+    const history = screen.queryByRole("button", { name: "Quizzes and past exams" });
+    if (!history) return;
+    await click(history);
+    found(pathname);
+  },
   "/read": async (found) => {
     const card = screen.queryByRole("button", { name: /First passage/ });
     if (!card) return;
@@ -210,8 +247,14 @@ describe("every page stays reachable", () => {
   }, 60000);
 
   // Epic 52 / Story 52-5: guest Today no longer links the setup pages; a guest at /start or /start/tone goes to `/`.
-  it("reaches every page but the profile, the study-path switch and the setup pages as a guest", async () => {
+  it("reaches every page but the profile, the study-path switch, the setup pages and past exams as a guest", async () => {
     auth.signedIn = false;
-    expect(unreached(await walk())).toEqual([start_page, start_tone, hsk_bridge, profile_page]);
+    expect(unreached(await walk())).toEqual([
+      start_page,
+      start_tone,
+      hsk_bridge,
+      progress_exams_page,
+      profile_page,
+    ]);
   }, 60000);
 });

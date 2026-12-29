@@ -7,14 +7,15 @@
 import { TAXONOMY_ONLY_EVENT_NAME } from "@mandarin/shared-types";
 
 /**
- * ActivityEvent types that count as study: card ratings, finished quizzes, reading, speaking, listening practice. The
+ * ActivityEvent types that count as study: card ratings, finished quizzes, an opened word, speaking, listening practice.
+ * Loading a passage (`reader_tokens_opened`) does not count, because the daily run loads one before the learner reads
+ * it; opening the reader counts through its reading session. The
  * two taxonomy-only names come from the shared-types handles, the documented way for a consumer to name them.
  */
 export const STUDY_ACTIVITY_EVENT_TYPES = [
   "review_rating",
   "quiz_completed",
   TAXONOMY_ONLY_EVENT_NAME.speakingSessionLogged,
-  "reader_tokens_opened",
   TAXONOMY_ONLY_EVENT_NAME.pinyinRevealLogged,
   "listening_practice_completed",
 ] as const;

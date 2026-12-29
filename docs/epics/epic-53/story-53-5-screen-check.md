@@ -36,7 +36,7 @@ type: story
 | `apps/backend`: `test:integration`, disposable `pinyinpal_test`, seeded     | 69 files, 568 tests pass (last run, after story 53-4)                                                                             |
 | `apps/backend`: `vitest run`                                                | 377 files, 3826 tests pass                                                                                                        |
 | `apps/frontend`: `tsc` (app config)                                         | clean                                                                                                                             |
-| `apps/frontend`: full `vitest run` vs untouched HEAD                        | 617 failing tests, the same set as HEAD; none new                                                                                 |
+| `apps/frontend`: full `vitest run` vs untouched HEAD                        | rerun on Node 24: no failures (the failures seen at build time came from Node 26)                                                 |
 | Real backend walk, disposable DB, dev servers (backend 3001, frontend 5173) | see below                                                                                                                         |
 
 Real-backend walk:
@@ -70,11 +70,14 @@ Limits and follow-ups:
 - The screen check's Progress numbers are the wireframe frame's own (300 words, 180 read, and so on), so its text
   compares line for line; real numbers come from the seed, as the walk above shows.
 - No Storybook story was added for the new state views, as for the Today state views.
-- Pre-existing red, not this epic's: the frontend unit suite's 617 failures (the test environment has no `localStorage`
-  for the client) and the 34 lint warnings. Neither is in known-failures.
+- The 617 frontend failures seen at build time came from running on Node 26; on Node 24 the suite passes. The lint
+  warnings are pre-existing.
 
 ## Status
 
 - Completed. The screen check covers the 53 frames; the real-backend walk is recorded above; the Progress pages,
   the exams page and the today-back target are fixed where the frames and the plan say.
+- Wireframe audit fixes (2026-12-29): notices are neutral, titled with the frame's line, with their button inside; Back
+  sits on the exams title row; loading draws the frames' cards; the reachability test reaches the run and past exams
+  through their buttons.
 - Commits: —

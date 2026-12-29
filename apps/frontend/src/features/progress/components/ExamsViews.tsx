@@ -5,7 +5,7 @@
  *   score are stored.
  */
 import { useNavigate } from "react-router-dom";
-import { Alert, Box, Skeleton } from "@coji831/spine-react";
+import { Alert, Box } from "@coji831/spine-react";
 import { Button, PageHeader } from "shared/components";
 import { hsk_page, login_page, progress_page, test_quiz } from "shared/constants";
 import type { ExamAttemptRow, QuizAttemptRow } from "../types/studyHistory";
@@ -14,8 +14,8 @@ import { examPartName, formatHistoryDate, quizName } from "../utils/studyHistory
 export function ExamsTitleRow() {
   const navigate = useNavigate();
   return (
-    <div className="flex-col gap-sm">
-      <Button variant="secondary" onClick={() => navigate(progress_page)}>
+    <div className="flex gap-sm items-center">
+      <Button variant="secondary" className="shrink-0" onClick={() => navigate(progress_page)}>
         Back
       </Button>
       <PageHeader title="Quizzes and past exams" />
@@ -77,7 +77,7 @@ export function ExamsListView({
 export function ExamsEmptyView() {
   return (
     <>
-      <Alert tone="info" title="No exams or quizzes yet." />
+      <Alert tone="neutral" title="No exams or quizzes yet." />
       <ExamsActions />
     </>
   );
@@ -85,44 +85,37 @@ export function ExamsEmptyView() {
 
 export function ExamsLoadingView() {
   return (
-    <div className="flex-col gap-md" role="status" aria-label="Loading past exams">
-      <Skeleton variant="card" height="120px" />
-      <Skeleton variant="card" height="120px" />
-      <p className="font-sm text-secondary m-0">Loading…</p>
+    <div role="status" aria-label="Loading past exams">
+      <Box variant="card-elevated" className="w-full">
+        <p className="font-sm text-secondary m-0">Loading…</p>
+      </Box>
     </div>
   );
 }
 
 /** A failed read shows no rows. Offline has no retry: the page loads again when the device is back. */
 export function ExamsErrorView({ offline, onRetry }: { offline: boolean; onRetry: () => void }) {
+  if (offline) {
+    return (
+      <Alert tone="neutral" title="You are offline. Past exams load when you are back online." />
+    );
+  }
   return (
-    <>
-      <Alert tone="error" title="Could not load">
-        <p className="font-sm m-0">
-          {offline
-            ? "You are offline. Past exams load when you are back online."
-            : "Your results could not be loaded."}
-        </p>
-      </Alert>
-      {!offline && (
-        <Button variant="primary" className="w-full" onClick={onRetry}>
-          Try again
-        </Button>
-      )}
-    </>
+    <Alert tone="neutral" title="Your results could not be loaded.">
+      <Button variant="primary" size="lg" className="w-full" onClick={onRetry}>
+        Try again
+      </Button>
+    </Alert>
   );
 }
 
 export function ExamsExpiredView() {
   const navigate = useNavigate();
   return (
-    <>
-      <Alert tone="warn" title="Sign-in ended">
-        <p className="font-sm m-0">Sign in to see this again.</p>
-      </Alert>
-      <Button variant="primary" className="w-full" onClick={() => navigate(login_page)}>
+    <Alert tone="neutral" title="Sign in to see this again.">
+      <Button variant="primary" size="lg" className="w-full" onClick={() => navigate(login_page)}>
         Sign in
       </Button>
-    </>
+    </Alert>
   );
 }

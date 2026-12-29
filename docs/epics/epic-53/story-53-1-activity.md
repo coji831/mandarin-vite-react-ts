@@ -22,7 +22,7 @@ type: story
 
 ### Rules
 
-- Sources: `ActivityEvent` types `review_rating`, `quiz_completed`, `speaking_session_logged`, `reader_tokens_opened`, `pinyin_reveal_logged`, `listening_practice_completed`; `ExamAttempt.completedAt`; `ReadingSession.lastAccessedAt` and `completedAt`.
+- Sources: `ActivityEvent` types `review_rating`, `quiz_completed`, `speaking_session_logged`, `pinyin_reveal_logged`, `listening_practice_completed`; `ExamAttempt.completedAt`; `ReadingSession.lastAccessedAt` and `completedAt`.
 - A reading session keeps only its latest time per passage, so an earlier day of the same passage counts only through its events.
 - The sandhi drill posts `quizType: "sandhi-drill"` with `score` and `total` to `POST /v1/quiz/attempts`, which ignores them today. The server completes the attempt when both are present: `total` 1..100, `score` 0..`total`, else 400.
 - The reader lives in `modules/progress` (README, seam contracts).
@@ -31,26 +31,25 @@ type: story
 
 ## Verification
 
-| Command                                                                 | Result                                                                  |
-| ----------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| `npm run check` (13 gates)                                              | 13 pass                                                                 |
-| `apps/backend`: `tsc --noEmit`                                          | clean                                                                   |
-| `apps/backend`: `vitest run`                                            | 375 files, 3803 tests pass                                              |
-| `apps/backend`: `test:integration`, disposable `pinyinpal_test`, seeded | 67 files, 563 tests pass                                                |
-| `apps/frontend`: `tsc`                                                  | clean                                                                   |
-| `apps/frontend`: `vitest run src/features/today`                        | 26 failed, 31 passed, same as untouched HEAD (pre-existing, see Status) |
-| eslint on changed backend and frontend files                            | clean                                                                   |
-| prettier `--check` on changed files                                     | clean                                                                   |
+| Command                                                                 | Result                                                                                  |
+| ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `npm run check` (13 gates)                                              | 13 pass                                                                                 |
+| `apps/backend`: `tsc --noEmit`                                          | clean                                                                                   |
+| `apps/backend`: `vitest run`                                            | 375 files, 3803 tests pass                                                              |
+| `apps/backend`: `test:integration`, disposable `pinyinpal_test`, seeded | 67 files, 563 tests pass                                                                |
+| `apps/frontend`: `tsc`                                                  | clean                                                                                   |
+| `apps/frontend`: `vitest run src/features/today`                        | pass; rerun on Node 24: no failures (the failures seen at build time came from Node 26) |
+| eslint on changed backend and frontend files                            | clean                                                                                   |
+| prettier `--check` on changed files                                     | clean                                                                                   |
 
 ## Status
 
 - Completed. Landed: `modules/progress` study-activity reader (events, mock exams, reading sessions); the sixth study
   event `listening_practice_completed`; `toneCheck` saves record it; a sandhi drill with score and total is saved as a
-  completed attempt and records `quiz_completed` (pass mark 0.6, owner decision); `daysSinceLastActivity` replaces
+  completed attempt and records `quiz_completed` (pass mark 0.7, owner decision); `daysSinceLastActivity` replaces
   `daysSinceLastReview` and reads the reader; the speaking guardrail reads the reader; `SrsReadingActivityReader` and
   `countReviewLogsBetween` are removed.
 - Deviation: the README seam names the review barrel as a reader source. `review_rating` events already live in
   ActivityEvent, so no review read was needed and none was added.
-- Pre-existing red: `features/today` has 26 failing tests on untouched HEAD (copy and loading-state mismatches). They
-  are not in known-failures and are not in 53-1's scope; the same count holds with this change.
+- The 26 `features/today` failures seen at build time came from running on Node 26. On Node 24 they pass.
 - Commits: —

@@ -56,7 +56,7 @@ describe("ProgressPage frames (Epic 53 / Story 53-3)", () => {
   it("shows the ended-sign-in frame, never the guest frame", () => {
     authState = { isAuthenticated: false, isLoading: false, sessionExpired: true };
     renderPage();
-    expect(screen.getByText("Sign-in ended")).toBeInTheDocument();
+    expect(screen.getByText("Sign in to see this again.")).toBeInTheDocument();
     expect(screen.queryByText("Create an account to see your progress.")).not.toBeInTheDocument();
     expect(fetchMock).not.toHaveBeenCalled();
   });
@@ -99,7 +99,7 @@ describe("ProgressPage frames (Epic 53 / Story 53-3)", () => {
       hasActivity: false,
     });
     renderPage();
-    expect(await screen.findByText("Nothing yet")).toBeInTheDocument();
+    expect(await screen.findByText("Finish one session to see progress here.")).toBeInTheDocument();
     expect(screen.queryByText("HSK 1, of 497 words:")).not.toBeInTheDocument();
   });
 

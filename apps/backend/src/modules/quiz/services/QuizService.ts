@@ -31,7 +31,7 @@ const logger = createLogger("QuizService");
 
 /** The sandhi drill quiz type and its pass mark (owner decision, Epic 53 / Story 53-1). */
 export const SANDHI_DRILL_QUIZ_TYPE = "sandhi-drill";
-export const SANDHI_DRILL_PASS_THRESHOLD = 0.6;
+export const SANDHI_DRILL_PASS_THRESHOLD = 0.7;
 
 import type { QuizAttempt, QuizAttemptAnswer } from "@prisma/client";
 

@@ -5,7 +5,7 @@
  */
 import { useNavigate } from "react-router-dom";
 import type { ProgressSummary } from "@mandarin/shared-types";
-import { Alert, Box, Skeleton } from "@coji831/spine-react";
+import { Alert, Box } from "@coji831/spine-react";
 import { Button } from "shared/components";
 import {
   hsk_page,
@@ -53,9 +53,12 @@ export function ProgressSummaryView({ summary }: { summary: ProgressSummary }) {
 export function ProgressLoadingView() {
   return (
     <div className="flex-col gap-md" role="status" aria-label="Loading progress">
-      <Skeleton variant="card" height="160px" />
-      <Skeleton variant="card" height="120px" />
-      <p className="font-sm text-secondary m-0">Loading…</p>
+      <Box variant="card-elevated" className="w-full">
+        <p className="font-sm text-secondary m-0">Loading…</p>
+      </Box>
+      <Box variant="card-elevated" className="w-full">
+        <p className="font-sm text-secondary m-0">Loading…</p>
+      </Box>
     </div>
   );
 }
@@ -63,64 +66,58 @@ export function ProgressLoadingView() {
 export function ProgressGuestView() {
   const navigate = useNavigate();
   return (
-    <>
-      <Alert tone="info" title="Create an account to see your progress." />
-      <div className="flex-col gap-sm">
-        <Button variant="primary" className="w-full" onClick={() => navigate(register_page)}>
+    <Alert tone="neutral" title="Create an account to see your progress.">
+      <span className="flex-col gap-sm">
+        <Button
+          variant="primary"
+          size="lg"
+          className="w-full"
+          onClick={() => navigate(register_page)}
+        >
           Create account
         </Button>
-        <Button variant="secondary" onClick={() => navigate(login_page)}>
+        <Button variant="secondary" className="w-full" onClick={() => navigate(login_page)}>
           Sign in
         </Button>
-      </div>
-    </>
+      </span>
+    </Alert>
   );
 }
 
 export function ProgressEmptyView() {
   const navigate = useNavigate();
   return (
-    <>
-      <Alert tone="info" title="Nothing yet">
-        <p className="font-sm m-0">Finish one session to see progress here.</p>
-      </Alert>
-      <Button variant="primary" className="w-full" onClick={() => navigate(session_page)}>
+    <Alert tone="neutral" title="Finish one session to see progress here.">
+      <Button variant="primary" size="lg" className="w-full" onClick={() => navigate(session_page)}>
         Start
       </Button>
-    </>
+    </Alert>
   );
 }
 
 /** A failed read says so and shows no numbers. Offline has no retry: the page loads again when the device is back. */
 export function ProgressErrorView({ offline, onRetry }: { offline: boolean; onRetry: () => void }) {
+  if (offline) {
+    return (
+      <Alert tone="neutral" title="You are offline. Progress loads when you are back online." />
+    );
+  }
   return (
-    <>
-      <Alert tone="error" title="Could not load">
-        <p className="font-sm m-0">
-          {offline
-            ? "You are offline. Progress loads when you are back online."
-            : "Your progress could not be loaded."}
-        </p>
-      </Alert>
-      {!offline && (
-        <Button variant="primary" className="w-full" onClick={onRetry}>
-          Try again
-        </Button>
-      )}
-    </>
+    <Alert tone="neutral" title="Your progress could not be loaded.">
+      <Button variant="primary" size="lg" className="w-full" onClick={onRetry}>
+        Try again
+      </Button>
+    </Alert>
   );
 }
 
 export function ProgressExpiredView() {
   const navigate = useNavigate();
   return (
-    <>
-      <Alert tone="warn" title="Sign-in ended">
-        <p className="font-sm m-0">Sign in to see this again.</p>
-      </Alert>
-      <Button variant="primary" className="w-full" onClick={() => navigate(login_page)}>
+    <Alert tone="neutral" title="Sign in to see this again.">
+      <Button variant="primary" size="lg" className="w-full" onClick={() => navigate(login_page)}>
         Sign in
       </Button>
-    </>
+    </Alert>
   );
 }

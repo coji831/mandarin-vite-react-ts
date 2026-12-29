@@ -1,7 +1,7 @@
 /**
  * @file apps/backend/src/modules/quiz/services/__tests__/sandhi-drill-attempt.test.ts
  * @description Epic 53 / Story 53-1: a finished sandhi drill is saved as one completed attempt with its score and total,
- *   records `quiz_completed`, and is refused when its score or total is out of range. The pass mark is 0.6 (owner
+ *   records `quiz_completed`, and is refused when its score or total is out of range. The pass mark is 0.7 (owner
  *   decision). The repository, progression and activity services are fakes.
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
@@ -38,8 +38,8 @@ describe("QuizService.createSandhiDrillAttempt (Epic 53 / Story 53-1)", () => {
     );
   });
 
-  it("uses a 0.6 pass mark", () => {
-    expect(SANDHI_DRILL_PASS_THRESHOLD).toBe(0.6);
+  it("uses a 0.7 pass mark", () => {
+    expect(SANDHI_DRILL_PASS_THRESHOLD).toBe(0.7);
   });
 
   it.each([
@@ -91,17 +91,17 @@ describe("QuizService.createSandhiDrillAttempt (Epic 53 / Story 53-1)", () => {
     });
   });
 
-  it("passes at exactly 60% and fails just below it", async () => {
+  it("passes at exactly 70% and fails just below it", async () => {
+    await quizService.createSandhiDrillAttempt("u1", { score: 7, total: 10 });
     await quizService.createSandhiDrillAttempt("u1", { score: 6, total: 10 });
-    await quizService.createSandhiDrillAttempt("u1", { score: 5, total: 10 });
 
     expect(repository.completeQuizAttempt).toHaveBeenNthCalledWith(1, "att-1", {
-      totalScore: 6,
+      totalScore: 7,
       maxScore: 10,
       passed: true,
     });
     expect(repository.completeQuizAttempt).toHaveBeenNthCalledWith(2, "att-1", {
-      totalScore: 5,
+      totalScore: 6,
       maxScore: 10,
       passed: false,
     });
