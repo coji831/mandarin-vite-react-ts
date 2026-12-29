@@ -31,16 +31,16 @@ type: story
 
 ## Verification
 
-| Command | Result |
-| ------- | ------ |
-| `npm run check` (13 gates) | 13 pass |
-| `apps/backend`: `tsc --noEmit` | clean |
-| `apps/backend`: `vitest run` | 375 files, 3803 tests pass |
-| `apps/backend`: `test:integration`, disposable `pinyinpal_test`, seeded | 67 files, 563 tests pass |
-| `apps/frontend`: `tsc` | clean |
-| `apps/frontend`: `vitest run src/features/today` | 26 failed, 31 passed, same as untouched HEAD (pre-existing, see Status) |
-| eslint on changed backend and frontend files | clean |
-| prettier `--check` on changed files | clean |
+| Command                                                                 | Result                                                                  |
+| ----------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `npm run check` (13 gates)                                              | 13 pass                                                                 |
+| `apps/backend`: `tsc --noEmit`                                          | clean                                                                   |
+| `apps/backend`: `vitest run`                                            | 375 files, 3803 tests pass                                              |
+| `apps/backend`: `test:integration`, disposable `pinyinpal_test`, seeded | 67 files, 563 tests pass                                                |
+| `apps/frontend`: `tsc`                                                  | clean                                                                   |
+| `apps/frontend`: `vitest run src/features/today`                        | 26 failed, 31 passed, same as untouched HEAD (pre-existing, see Status) |
+| eslint on changed backend and frontend files                            | clean                                                                   |
+| prettier `--check` on changed files                                     | clean                                                                   |
 
 ## Status
 

@@ -52,6 +52,8 @@ const assistant_page = "/assistant";
 
 // Progress tab
 const progress_page = "/progress";
+// Past mock exams and quizzes, owned by the Progress tab (Epic 53 / Story 53-4).
+const progress_exams_page = "/progress/exams";
 
 // Account pages (Story 22.4) — thin placeholder routes reached from the top menu and Settings.
 const profile_page = "/profile";
@@ -90,6 +92,7 @@ export {
   library_foundations_reference,
   assistant_page,
   progress_page,
+  progress_exams_page,
   profile_page,
   settings_page,
   auth_page,

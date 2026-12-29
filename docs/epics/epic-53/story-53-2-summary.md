@@ -28,13 +28,13 @@ type: story
 
 ## Verification
 
-| Command | Result |
-| ------- | ------ |
-| `npm run check` (13 gates) | 13 pass |
-| `apps/backend`: `tsc --noEmit` | clean |
-| `apps/backend`: `vitest run` | 377 files, 3826 tests pass |
-| `apps/backend`: `test:integration`, disposable `pinyinpal_test`, seeded | 68 files, 567 tests pass |
-| prettier `--check` and eslint on changed files | clean |
+| Command                                                                 | Result                     |
+| ----------------------------------------------------------------------- | -------------------------- |
+| `npm run check` (13 gates)                                              | 13 pass                    |
+| `apps/backend`: `tsc --noEmit`                                          | clean                      |
+| `apps/backend`: `vitest run`                                            | 377 files, 3826 tests pass |
+| `apps/backend`: `test:integration`, disposable `pinyinpal_test`, seeded | 68 files, 567 tests pass   |
+| prettier `--check` and eslint on changed files                          | clean                      |
 
 ## Status
 

@@ -7,7 +7,7 @@ type: story
 
 # Story 53-3: Progress screen
 
-**Status:** planned
+**Status:** completed
 
 ## Requirement
 
@@ -40,9 +40,23 @@ type: story
 
 ## Verification
 
-| Command | Result |
-| ------- | ------ |
+| Command                                                                        | Result                                                                                  |
+| ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------- |
+| `apps/frontend`: `tsc` (app config)                                            | clean                                                                                   |
+| `apps/frontend`: `vitest run src/pages/__tests__/ProgressPage.test.tsx`        | 8 of 8 pass                                                                             |
+| eslint on the progress feature, the page and its test, and the route constants | clean                                                                                   |
+| `apps/frontend`: full `vitest run` vs untouched HEAD                           | same 617 failing tests; none new (the working tree's failing set is a subset of HEAD's) |
 
 ## Status
 
+- Completed. Landed: `ProgressPage` decides the frame in order (auth resolving, ended sign-in, guest, offline, loading,
+  failed, empty, counts); `useProgressSummary(enabled)` reads only for a signed-in, online learner, through
+  `progressSummaryService`; `ProgressViews` holds the summary and the five state frames with the wireframe copy;
+  `ProgressSummaryCard` and the foundation and radical hook are removed; `progress_exams_page` (`/progress/exams`) is a
+  route constant, its page arrives in 53-4.
+- Deviations: the page test mocks the summary service rather than MSW. The client reads `localStorage`, which the unit
+  jsdom in this repo does not provide, so every request made through the client fails in tests (see the pre-existing
+  red below). No Storybook story was added for the new state views; the Today state views have none either.
+- Pre-existing red, not in this story's scope: `features/today` (26 failing tests) and the frontend suite's 617 failing
+  tests fail identically on untouched HEAD, for the same `localStorage` reason. They are not in known-failures.
 - Commits: —

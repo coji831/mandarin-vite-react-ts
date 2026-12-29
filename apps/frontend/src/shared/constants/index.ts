@@ -29,6 +29,7 @@ export {
   library_foundations_reference,
   assistant_page,
   progress_page,
+  progress_exams_page,
   profile_page,
   settings_page,
   auth_page,

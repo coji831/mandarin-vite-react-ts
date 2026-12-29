@@ -1,11 +1,15 @@
 /**
  * @file index.ts
- * @description Barrel exports for the progress feature (Progress page data +
- * its one populated card). Re-exports only — no inline definitions.
+ * @description Barrel exports for the Progress feature (Epic 53 / Story 53-3). Re-exports only.
  */
-
 export { useProgressSummary } from "./hooks/useProgressSummary";
-export type { ProgressSummary } from "./hooks/useProgressSummary";
-
-export { ProgressSummaryCard } from "./components/ProgressSummaryCard";
-export type { ProgressSummaryCardProps } from "./components/ProgressSummaryCard";
+export type { ProgressSummaryStatus, UseProgressSummaryResult } from "./hooks/useProgressSummary";
+export { fetchProgressSummary, localTzOffsetMinutes } from "./services/progressSummaryService";
+export {
+  ProgressEmptyView,
+  ProgressErrorView,
+  ProgressExpiredView,
+  ProgressGuestView,
+  ProgressLoadingView,
+  ProgressSummaryView,
+} from "./components/ProgressViews";
