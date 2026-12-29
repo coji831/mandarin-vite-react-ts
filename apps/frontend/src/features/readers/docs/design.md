@@ -20,10 +20,11 @@ The feature folder is `features/readers/` (not `graded-readers`).
 
 ## Layout & Routes
 
-| Route              | Component (page container)            | Purpose                                                |
-| ------------------ | ------------------------------------- | ------------------------------------------------------ |
-| `/read`            | `pages/learn/readers/ReadersPage.tsx` | Library view (list archetype)                          |
-| `/read/:passageId` | `pages/learn/readers/ReadersPage.tsx` | One reading session (detail archetype, paper register) |
+| Route              | Component (page container)            | Purpose                                                                             |
+| ------------------ | ------------------------------------- | ----------------------------------------------------------------------------------- |
+| `/read`            | `pages/learn/readers/ReadersPage.tsx` | Library view (list archetype)                                                       |
+| `/read/:passageId` | `pages/learn/readers/ReadersPage.tsx` | One reading session (detail archetype, paper register)                              |
+| `/read/typing`     | `pages/learn/readers/TypingPage.tsx`  | The Pinyin typing drill (Epic 54 / Story 54-5): reads only, nothing typed is stored |
 
 `ReadersPage` (the reader) and `ReadListPage` (the list) have **no phase gate** (never called `usePhaseGate`): `/read` renders for every visitor, including a Phase-1 guest — phase is sequencing metadata only. Guests can browse the 6 demo passages read-only (no generate / sessions / bookmarks).
 
@@ -36,6 +37,8 @@ The feature folder is `features/readers/` (not `graded-readers`).
 | `SentenceDisplay`  | `components/SentenceDisplay.tsx` | One sentence: every word a button at least 44px high (`--sp-control-height`) that opens the word sheet; punctuation stays with the word before it; pinyin and translation lines controlled by the page; the playing sentence is highlighted.                                                                                                                                        |
 | `useFinishPassage` | `hooks/useFinishPassage.ts`      | "Finish reading": the only action that marks a text finished (`POST /v1/readers/sessions/:id/complete`, signed-in only). A failed save keeps the reader in place.                                                                                                                                                                                                                   |
 | `ReadList`         | `components/ReadList.tsx`        | The read list at `/read` (Epic 54 / 54-2): HSK 1-6 chips, text cards (signed-in: "Title · N% known", guest: title, finished: "Title · Read"), loading, error (offline copy), and empty-level states with "Show an easier level"; props only                                                                                                                                         |
+| `TypingDrill`      | `components/TypingDrill.tsx`     | The typing drill at `/read/typing` (Epic 54 / 54-5): one Hanzi word, Pinyin field, Show answer (pinyin, then meaning), Next (hidden on the last word), Back and Done; loading, error and no-words states; props only                                                                                                                                                                |
+| `useTypingDrill`   | `hooks/useTypingDrill.ts`        | Drill state and reads (Epic 54 / 54-5): the level words from GET passages and GET passages/:id, the meaning from GET words/:glyph on first reveal only; no write                                                                                                                                                                                                                    |
 | `PivotReadiness`   | `components/PivotReadiness.tsx`  | Readiness diagnostic on `/library/foundations/reference` (Epic 40 / Story 40-7). Container over `usePivotStatus`, rendering the presentational `PivotReadinessView` (Storybook surface). One sentence from pivot-status, Empty when the ratio is null, never a score. A failed refresh shows the last known status with a neutral notice; only a browser-offline state says offline |
 | `usePivotStatus`   | `hooks/usePivotStatus.ts`        | Pivot status from `GET /v1/progression/pivot-status` (Epic 40 / Story 40-6). States `idle`/`loading`/`ready`/`error`; only `ready` reports `pivoted` or the preview. Acknowledgment is a POST followed by a status refresh; a failed acknowledgment is `acknowledgeFailed`, separate from the status state                                                                          |
 

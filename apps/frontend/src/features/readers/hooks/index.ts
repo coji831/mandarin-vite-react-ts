@@ -24,3 +24,5 @@ export type {
 } from "./useCharacterDecomposition";
 export { useFinishPassage } from "./useFinishPassage";
 export type { FinishStatus, UseFinishPassageResult } from "./useFinishPassage";
+export { useTypingDrill } from "./useTypingDrill";
+export type { TypingDrillStatus, UseTypingDrillResult } from "./useTypingDrill";

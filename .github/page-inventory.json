@@ -87,6 +87,23 @@
       "status": "conforms"
     },
     {
+      "route": "/read/typing",
+      "component": "TypingPage",
+      "archetype": "detail",
+      "mode": "focus",
+      "chrome": {
+        "rail": "collapsed",
+        "topbar": "recessed"
+      },
+      "anatomy": {
+        "shell": "PageShell",
+        "measure": "detail",
+        "gutter": "default",
+        "header": "PageHeader"
+      },
+      "status": "conforms"
+    },
+    {
       "route": "/library/radicals",
       "component": "RadicalsPage",
       "archetype": "list",

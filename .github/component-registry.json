@@ -495,6 +495,14 @@
         "states": ["signed-in", "guest", "loading", "error", "error-offline", "empty-level"]
       }
     },
+    "TypingDrill": {
+      "description": "The Pinyin typing drill at /read/typing (Epic 54 / Story 54-5): one Hanzi word, a Pinyin field, Show answer (pinyin and meaning), Next (hidden on the last word), Back and Done. Practice only: nothing typed is checked or stored. Props only; useTypingDrill holds the state.",
+      "importPath": "features/readers/components/TypingDrill",
+      "storybook": {
+        "storyFile": "apps/frontend/src/features/readers/components/TypingDrill.stories.tsx",
+        "states": ["word", "answer-shown", "last-word", "loading", "error", "no-words"]
+      }
+    },
     "ChatTranscript": {
       "description": "Local transcript log (Epic 43 / 43-08). role=log with aria-live off; aria-busy while a turn streams; focusable scroll region. Spine gap stand-in: swap for spine transcript once shipped. States: default, loading, empty, error.",
       "importPath": "features/assistant/components",

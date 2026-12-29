@@ -1,6 +1,6 @@
 # Story 54-5: Pinyin typing
 
-**Status:** planned
+**Status:** completed
 
 ## Requirement
 
@@ -28,11 +28,26 @@ New route `/read/typing`; `ImeDrill` leaves the reader.
 
 ## Verification
 
-| Command             | Result |
-| ------------------- | ------ |
-| `npm run test:full` | —      |
+Node v26.15.1 (the repo engines field names Node 24; these runs used 26).
+
+| Command                                                                                                    | Result                                                     |
+| ---------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `npx vitest run` (apps/frontend): typingDrill, useTypingDrill, TypingDrill, ReadListPage, pageReachability | pass                                                       |
+| `npx vitest run --project='!storybook'` (apps/frontend, full)                                              | 344 files, 2687 tests pass                                 |
+| `npx vitest run --project storybook` on the TypingDrill and ReadList stories                               | 12 tests pass                                              |
+| `npx tsc -p tsconfig.app.json --noEmit` (apps/frontend)                                                    | pass                                                       |
+| `npm run lint` (apps/frontend)                                                                             | 0 errors; warnings only in files not touched               |
+| `npm run check:registry-stories`                                                                           | 45 shared components pass                                  |
+| `npm run check:page-inventory`                                                                             | 32 entries, 0 diverge                                      |
+| `npm run design-audit:foundation`                                                                          | pass                                                       |
+| `npm run design-audit`                                                                                     | exits 1 on 273 spine-owned findings; none in touched files |
+| `npx prettier --write` on touched files                                                                    | done                                                       |
+| `npm run test:integration` (apps/backend)                                                                  | not run: no backend change                                 |
+| `npm run e2e:screens`                                                                                      | not run: needs a running app and a disposable database     |
 
 ## Status
 
+**Status:** completed.
+
 - Commits: —
-- Not done / limitations: —
+- Not done / limitations: the reveal shows pinyin from the text and the meaning from the word lookup, and a failed or missing lookup omits the meaning. Spine-react has no `TextInput`, so the Pinyin field is spine `FormField` with `Input`. "Show answer" is a toggle (`aria-expanded`) where the frame shows a disclosure.

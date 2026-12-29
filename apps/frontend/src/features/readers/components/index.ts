@@ -13,3 +13,5 @@ export { ReadingView } from "./ReadingView";
 export type { ReadingViewProps, PassageDetail } from "./ReadingView";
 export { CharacterSheet } from "./CharacterSheet";
 export type { CharacterSheetProps } from "./CharacterSheet";
+export { TypingDrill } from "./TypingDrill";
+export type { TypingDrillProps } from "./TypingDrill";

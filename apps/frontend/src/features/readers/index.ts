@@ -17,6 +17,7 @@ export {
   ReadingView,
   PivotReadiness,
   CharacterSheet,
+  TypingDrill,
 } from "./components";
 export type {
   ReadListProps,
@@ -40,6 +41,7 @@ export {
   useWordLookup,
   useReadList,
   useCharacterDecomposition,
+  useTypingDrill,
 } from "./hooks";
 
 // Audio (Phase 0: readers-owned passage resolver — shared/audio stays feature-free)
@@ -58,6 +60,8 @@ export {
   READ_LEVEL_STORAGE_KEY,
 } from "./stores";
 export { READ_LEVELS, DEFAULT_READ_LEVEL, orderReadList, readListDetail } from "./utils/readList";
+export { pickTypingWords, TYPING_WORD_LIMIT } from "./utils/typingDrill";
+export type { TypingWord } from "./utils/typingDrill";
 export type { ReadersMode } from "./stores";
 
 // Services

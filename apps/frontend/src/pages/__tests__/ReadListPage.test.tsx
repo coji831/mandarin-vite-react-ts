@@ -2,13 +2,12 @@
  * @file pages/__tests__/ReadListPage.test.tsx
  * @description The read list at `/read` (Epic 54 / Story 54-2): HSK chips remembered on the
  * device, the guest and signed-in lines, the empty, loading and error states, and the routes
- * the controls go to. "Practise typing Pinyin" lands on the list until story 54-5, never on the
- * reader.
+ * the controls go to. "Practise typing Pinyin" opens the typing drill (Story 54-5), never the reader.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Route, Routes } from "react-router-dom";
 import { renderWithProviders } from "src/test-utils";
 import { showTraditionalScript } from "src/mocks/scriptMapFixture";
 import { useScriptStore } from "shared/store";
@@ -59,7 +58,7 @@ function renderListPage(auth: { isAuthenticated: boolean } = { isAuthenticated: 
   return renderWithProviders(
     <Routes>
       <Route path="/read" element={<ReadListPage />} />
-      <Route path="/read/typing" element={<Navigate to="/read" replace />} />
+      <Route path="/read/typing" element={<p>TYPING</p>} />
       <Route path="/read/:passageId" element={<p>READER</p>} />
     </Routes>,
     { route: "/read", auth: auth as never },
@@ -192,13 +191,13 @@ describe("ReadListPage (Epic 54 / Story 54-2)", () => {
     expect(screen.queryByRole("button", { name: "Show an easier level" })).not.toBeInTheDocument();
   });
 
-  it("Practise typing Pinyin goes to the list, not the reader, until story 54-5", async () => {
+  it("Practise typing Pinyin opens the typing drill, not the reader", async () => {
     renderListPage();
 
     await userEvent.click(screen.getByRole("button", { name: "Practise typing Pinyin" }));
 
     expect(screen.queryByText("READER")).not.toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Read" })).toBeInTheDocument();
+    expect(screen.getByText("TYPING")).toBeInTheDocument();
   });
 
   it("shows a title in traditional when the script preference is traditional", () => {

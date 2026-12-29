@@ -172,6 +172,13 @@ const ACTIONS: Record<string, (found: (path: string) => void) => Promise<void>> 
     found(pathname);
   },
   "/read": async (found) => {
+    // The typing drill (Story 54-5) opens from a button on the list, not from a link.
+    const typing = screen.queryByRole("button", { name: "Practise typing Pinyin" });
+    if (typing) {
+      await click(typing);
+      found(pathname);
+      await visit("/read");
+    }
     const card = screen.queryByRole("button", { name: /Open .*First passage/ });
     if (!card) return;
     await click(card);

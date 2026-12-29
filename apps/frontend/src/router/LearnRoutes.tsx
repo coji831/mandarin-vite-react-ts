@@ -26,7 +26,7 @@
  * (rework-proposal §0.6) — the sheet is mounted once in AppLayout and hops live
  * in a store stack.
  */
-import { Navigate, Route } from "react-router-dom";
+import { Route } from "react-router-dom";
 import {
   assistant_page,
   hsk_bridge,
@@ -66,6 +66,7 @@ import { ReadersPage } from "../features/readers";
 import { BridgeTransitionPage } from "../pages/learn/bridge/transition/BridgeTransitionPage";
 import { AssistantPage } from "../pages/learn/assistant/AssistantPage";
 import { ReadListPage } from "../pages/learn/readers/ReadListPage";
+import { TypingPage } from "../pages/learn/readers/TypingPage";
 import { ExamPrepPage } from "../pages/learn/exam-prep/ExamPrepPage";
 import { ExamMockPage } from "../pages/learn/exam-prep/ExamMockPage";
 import { ExamResultsPage } from "../pages/learn/exam-prep/ExamResultsPage";
@@ -102,8 +103,8 @@ export const learnRoutes = (
     <Route path={library_grammar} element={<GrammarPage />} />
     <Route path={library_sounds} element={<PhoneticClustersPage />} />
     <Route path={read_page} element={<ReadListPage />} />
-    {/* Typing practice lands in story 54-5. Until then it goes to the list, not the reader. */}
-    <Route path={read_typing} element={<Navigate to={read_page} replace />} />
+    {/* Pinyin typing drill (Epic 54 / Story 54-5): reads only, nothing typed is stored. */}
+    <Route path={read_typing} element={<TypingPage />} />
     {/* One reading session = one addressable surface (detail / Focus). */}
     <Route path={`${read_page}/:passageId`} element={<ReadersPage />} />
     <Route path={library_idioms} element={<ChengyuPage />} />
