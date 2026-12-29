@@ -33,7 +33,6 @@ import {
   BadRequestException,
   Body,
   Controller,
-  ForbiddenException,
   Get,
   HttpCode,
   Inject,
@@ -45,7 +44,7 @@ import {
   UseGuards,
 } from "@nestjs/common";
 import type { Request } from "express";
-import { ERROR_MESSAGES, isSkillDimension } from "@mandarin/shared-constants";
+import { isSkillDimension } from "@mandarin/shared-constants";
 import { createLogger } from "../../../shared/utils/logger.js";
 import { ReviewService } from "../services/ReviewService.js";
 import type { RatingInput } from "../types/review.js";

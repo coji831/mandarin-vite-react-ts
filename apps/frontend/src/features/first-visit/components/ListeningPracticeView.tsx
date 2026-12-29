@@ -31,6 +31,7 @@ import {
 } from "../constants";
 import type { UseListeningPracticeResult } from "../hooks/useListeningPractice";
 import type { ListeningChoiceKey } from "../utils/listeningChoices";
+import "./FirstVisit.css";
 
 export type ListeningPracticeViewProps = UseListeningPracticeResult;
 
@@ -59,18 +60,16 @@ export function ListeningPracticeView(props: ListeningPracticeViewProps) {
 
   if (frame === "pair") {
     return (
-      <PageShell archetype="wizard">
+      <PageShell archetype="wizard" className="first-visit flex-col">
         <PageStack size="default">
           <PageHeader
             title={listeningProgressLabel(pairNumber, total)}
             description={LISTENING_PAIR_TEXT}
           />
 
-          <div className="flex items-center gap-sm flex-wrap">
-            <Button variant="secondary" disabled={leaving} onClick={props.playPair}>
-              {LISTENING_PLAY_LABEL}
-            </Button>
-          </div>
+          <Button variant="secondary" disabled={leaving} onClick={props.playPair}>
+            {LISTENING_PLAY_LABEL}
+          </Button>
 
           {audioUnavailable && <Alert tone="neutral" title={LISTENING_AUDIO_UNAVAILABLE} />}
 
@@ -82,6 +81,7 @@ export function ListeningPracticeView(props: ListeningPracticeViewProps) {
             name="listening-choice"
             aria-labelledby={choiceGroupId}
             layout="horizontal"
+            className="choice-pair"
             disabled={checked || leaving}
             options={choices.map((choice) => ({ value: choice.key, label: choice.label }))}
             value={selected}
@@ -91,30 +91,43 @@ export function ListeningPracticeView(props: ListeningPracticeViewProps) {
           />
 
           {checked && answerRight !== null && (
-            <Box variant="card" className="flex flex-col gap-sm">
-              <p role="status">{listeningAnswerLine(answerRight, correctReading)}</p>
-              <p>{pairCharacters.join(" ")}</p>
-            </Box>
+            <>
+              <p role="status" className="font-lg text-primary m-0">
+                {listeningAnswerLine(answerRight, correctReading)}
+              </p>
+              <p className="first-visit__hanzi font-4xl text-primary m-0" lang="zh-Hans">
+                {pairCharacters.join(" ")}
+              </p>
+            </>
           )}
 
-          <div className="flex items-center gap-sm flex-wrap">
+          <div className="first-visit__push" />
+          {checked && isLastPair ? null : (
             <Button variant="secondary" disabled={leaving} onClick={() => void props.doLater()}>
               {LISTENING_LATER_LABEL}
             </Button>
-            {checked ? (
-              <Button variant="primary" disabled={leaving} onClick={props.advance}>
-                {isLastPair ? LISTENING_FINISH_LABEL : LISTENING_NEXT_LABEL}
-              </Button>
-            ) : (
-              <Button
-                variant="primary"
-                disabled={selected === null || leaving}
-                onClick={props.check}
-              >
-                {LISTENING_CHECK_LABEL}
-              </Button>
-            )}
-          </div>
+          )}
+          {checked ? (
+            <Button
+              variant="primary"
+              size="lg"
+              className="w-full"
+              disabled={leaving}
+              onClick={props.advance}
+            >
+              {isLastPair ? LISTENING_FINISH_LABEL : LISTENING_NEXT_LABEL}
+            </Button>
+          ) : (
+            <Button
+              variant="primary"
+              size="lg"
+              className="w-full"
+              disabled={selected === null || leaving}
+              onClick={props.check}
+            >
+              {LISTENING_CHECK_LABEL}
+            </Button>
+          )}
         </PageStack>
       </PageShell>
     );
@@ -122,23 +135,24 @@ export function ListeningPracticeView(props: ListeningPracticeViewProps) {
 
   if (frame === "error") {
     return (
-      <PageShell archetype="wizard">
+      <PageShell archetype="wizard" className="first-visit flex-col">
         <PageStack size="default">
           <PageHeader title={LISTENING_TITLE} />
           <Alert tone="neutral" title={LISTENING_LOAD_FAILED} />
-          <div className="flex items-center gap-sm flex-wrap">
-            <Button variant="secondary" disabled={busy} onClick={() => void props.doLater()}>
-              {LISTENING_LATER_LABEL}
-            </Button>
-            <Button
-              variant="primary"
-              disabled={busy}
-              loading={loading}
-              onClick={() => void props.startDrills()}
-            >
-              {LISTENING_TRY_AGAIN_LABEL}
-            </Button>
-          </div>
+          <div className="first-visit__push" />
+          <Button variant="secondary" disabled={busy} onClick={() => void props.doLater()}>
+            {LISTENING_LATER_LABEL}
+          </Button>
+          <Button
+            variant="primary"
+            size="lg"
+            className="w-full"
+            disabled={busy}
+            loading={loading}
+            onClick={() => void props.startDrills()}
+          >
+            {LISTENING_TRY_AGAIN_LABEL}
+          </Button>
         </PageStack>
       </PageShell>
     );
@@ -146,7 +160,7 @@ export function ListeningPracticeView(props: ListeningPracticeViewProps) {
 
   if (frame === "tones") {
     return (
-      <PageShell archetype="wizard">
+      <PageShell archetype="wizard" className="first-visit flex-col">
         <PageStack size="default">
           <PageHeader title={LISTENING_TITLE} description={LISTENING_TONES_SUBTITLE} />
           <p className="text-muted">{LISTENING_TONES_TEXT}</p>
@@ -154,32 +168,33 @@ export function ListeningPracticeView(props: ListeningPracticeViewProps) {
             <p>{LISTENING_TONES_LINE}</p>
           </Box>
           {audioUnavailable && <Alert tone="neutral" title={LISTENING_AUDIO_UNAVAILABLE} />}
-          <div className="flex items-center gap-sm flex-wrap">
-            <Button variant="secondary" disabled={busy} onClick={props.playTones}>
-              {LISTENING_PLAY_LABEL}
-            </Button>
-            <Button variant="secondary" disabled={busy} onClick={props.goToIntro}>
-              {LISTENING_BACK_LABEL}
-            </Button>
-            <Button variant="secondary" disabled={busy} onClick={() => void props.doLater()}>
-              {LISTENING_LATER_LABEL}
-            </Button>
-            <Button
-              variant="primary"
-              disabled={busy}
-              loading={loading}
-              onClick={() => void props.startDrills()}
-            >
-              {LISTENING_CONTINUE_LABEL}
-            </Button>
-          </div>
+          <div className="first-visit__push" />
+          <Button variant="secondary" disabled={busy} onClick={props.playTones}>
+            {LISTENING_PLAY_LABEL}
+          </Button>
+          <Button variant="secondary" disabled={busy} onClick={props.goToIntro}>
+            {LISTENING_BACK_LABEL}
+          </Button>
+          <Button variant="secondary" disabled={busy} onClick={() => void props.doLater()}>
+            {LISTENING_LATER_LABEL}
+          </Button>
+          <Button
+            variant="primary"
+            size="lg"
+            className="w-full"
+            disabled={busy}
+            loading={loading}
+            onClick={() => void props.startDrills()}
+          >
+            {LISTENING_CONTINUE_LABEL}
+          </Button>
         </PageStack>
       </PageShell>
     );
   }
 
   return (
-    <PageShell archetype="wizard">
+    <PageShell archetype="wizard" className="first-visit flex-col">
       <PageStack size="default">
         <PageHeader title={LISTENING_TITLE} description={LISTENING_INTRO_SUBTITLE} />
         <p className="text-muted">{LISTENING_INTRO_TEXT}</p>
@@ -188,14 +203,19 @@ export function ListeningPracticeView(props: ListeningPracticeViewProps) {
             <p>{line}</p>
           </Box>
         ))}
-        <div className="flex items-center gap-sm flex-wrap">
-          <Button variant="secondary" disabled={leaving} onClick={() => void props.doLater()}>
-            {LISTENING_LATER_LABEL}
-          </Button>
-          <Button variant="primary" disabled={leaving} onClick={props.goToTones}>
-            {LISTENING_CONTINUE_LABEL}
-          </Button>
-        </div>
+        <div className="first-visit__push" />
+        <Button variant="secondary" disabled={leaving} onClick={() => void props.doLater()}>
+          {LISTENING_LATER_LABEL}
+        </Button>
+        <Button
+          variant="primary"
+          size="lg"
+          className="w-full"
+          disabled={leaving}
+          onClick={props.goToTones}
+        >
+          {LISTENING_CONTINUE_LABEL}
+        </Button>
       </PageStack>
     </PageShell>
   );

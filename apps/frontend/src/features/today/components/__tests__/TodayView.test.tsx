@@ -420,15 +420,15 @@ describe("TodayView", () => {
       expect(screen.queryByText(NOTE_LISTENING_TITLE)).toBeNull();
     });
 
-    it("clears the listening note once a focus is saved from the toggle", async () => {
+    it("keeps the listening note when a focus is saved from the toggle", async () => {
       const user = userEvent.setup();
       storedFirstRun = { startSkipped: false, toneCheckSkipped: true };
       serveStepsAndFocus();
       server.use(
         http.put(FOCUS_URL, async ({ request }) => {
           const body = (await request.json()) as { focus: string };
-          // The server clears both skipped steps when a focus is saved (story 52-2).
-          storedFirstRun = NO_SKIPS;
+          // A focus save clears the start skip only; the listening skip stays.
+          storedFirstRun = { startSkipped: false, toneCheckSkipped: true };
           return HttpResponse.json({ success: true, data: { focus: body.focus } });
         }),
       );
@@ -438,8 +438,8 @@ describe("TodayView", () => {
 
       await user.click(screen.getByRole("button", { name: "HSK" }));
 
-      await waitFor(() => expect(screen.queryByText(NOTE_LISTENING_TITLE)).toBeNull());
-      expect(screen.getByRole("heading", { name: "HSK shortcuts" })).toBeInTheDocument();
+      expect(await screen.findByRole("heading", { name: "HSK shortcuts" })).toBeInTheDocument();
+      expect(screen.getByText(NOTE_LISTENING_TITLE)).toBeInTheDocument();
     });
 
     it("does not show the listening note once finishing practice has cleared it", async () => {

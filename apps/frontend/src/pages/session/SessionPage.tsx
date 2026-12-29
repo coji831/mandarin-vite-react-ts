@@ -16,7 +16,7 @@ import { ReviewPage } from "../practices/ReviewPage";
 
 export function SessionPage() {
   const [params] = useSearchParams();
-  const { isAuthenticated, isLoading } = useAuth();
+  const { isAuthenticated, isLoading, sessionExpired } = useAuth();
   const isReview = params.has(SEARCH_PARAMS.type) || params.has(SEARCH_PARAMS.filter);
 
   if (isReview) return <ReviewPage />;
@@ -29,5 +29,6 @@ export function SessionPage() {
       </PageShell>
     );
   }
-  return isAuthenticated ? <SessionRunView /> : <GuestSample />;
+  // An ended sign-in is not a guest: the run stays, so it can offer "Sign in and continue" (51-9).
+  return isAuthenticated || sessionExpired ? <SessionRunView /> : <GuestSample />;
 }

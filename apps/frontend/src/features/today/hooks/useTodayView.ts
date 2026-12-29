@@ -12,7 +12,7 @@
  * still shows the plan.
  *
  * `firstRun` is the learner's skipped first-visit steps (Epic 52 / Story 52-7), or null when they cannot be read. It is
- * read again after `setFocus`, since saving a focus clears the skips on the server.
+ * read again after `setFocus`, since saving a focus clears the start skip on the server.
  */
 import { useCallback, useEffect, useState } from "react";
 import type {
@@ -121,7 +121,7 @@ export function useTodayView(): UseTodayViewResult {
     };
   }, [attempt]);
 
-  // Saving a focus clears the learner's skipped steps on the server (story 52-2), so the notes are read again after it.
+  // Saving a focus clears the start skip on the server (story 52-2), so the notes are read again after it.
   const setFocusAndRefreshNotes = useCallback(
     async (next: Focus) => {
       await setFocus(next);

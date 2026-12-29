@@ -39,7 +39,7 @@ landed). No SHA (`epic:close` derives it) and no implementation prose.
 The story's AC is true against the code, the Tier 1 gates pass (`quality-gates`), and the owner has said
 **"commit allowed"** — an ambiguous "go ahead" is not permission. Then make the one commit.
 
-Before the last story hands off: walk every change that crosses client and server on a real backend, as each
-kind of user, and get `npm run check` and `npm run test:integration --workspace=@mandarin/backend` green.
+Before the last handoff: walk client-server changes on a real backend as each user kind; run `check`, `lint`,
+`format:check`, backend `test:integration` and, for screen changes, `e2e:screens`. Report any not run.
 
 Hand off to the next story, or to `epic-close` when this was the epic's last.

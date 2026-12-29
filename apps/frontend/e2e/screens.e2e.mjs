@@ -90,7 +90,15 @@ const SCREENS = [
   { id: "today-guest-done", address: "/", state: { auth: "guest", guestSample: "done" } },
   // Epic 52: the start screen, listening practice error state, guest sample and the account screens.
   { id: "start", address: "/start", state: { auth: "user" } },
-  { id: "tone-error", address: "/start/tone", state: { auth: "user" } },
+  {
+    id: "tone-error",
+    address: "/start/tone",
+    state: {
+      auth: "user",
+      press: ["Continue", "Continue"],
+      waitForText: "We could not load the practice.",
+    },
+  },
   // The focus save fails on Continue: the choice is kept and the primary becomes Try again.
   {
     id: "start-savefail",
@@ -173,6 +181,7 @@ const SCREENS = [
         "Confirm password": "Aa1b".repeat(2).slice(0, 8),
       },
       submit: "Create account",
+      waitForText: "That email already has an account.",
     },
   },
   // A sign-in refused for the wrong details (the stub answers INVALID_CREDENTIALS).
@@ -184,6 +193,7 @@ const SCREENS = [
       loginError: true,
       fill: { Email: "learner@example.test", Password: "Aa1b".repeat(4).slice(0, 14) },
       submit: "Sign in",
+      waitForText: "That email and password do not match.",
     },
   },
   { id: "today-hsk", address: "/", state: { auth: "user", focus: "hsk", hskWords: true } },

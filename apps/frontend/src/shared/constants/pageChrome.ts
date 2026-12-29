@@ -219,3 +219,11 @@ export function resolveTabHiddenExit(pathname: string, search = ""): string | nu
   }
   return screen.closeTo;
 }
+
+/** True on a screen that draws its own way out (`tabs.ts`, `ownExit`), so the shell adds no Close bar. */
+export function hasOwnExit(pathname: string): boolean {
+  const path = trimSlash(pathname);
+  return TAB_HIDDEN_SCREENS.some(
+    (s) => s.ownExit === true && covers(s.path, path, s.subPages === true),
+  );
+}

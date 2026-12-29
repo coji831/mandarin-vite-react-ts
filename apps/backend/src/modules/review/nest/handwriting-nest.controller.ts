@@ -14,7 +14,6 @@ import {
   BadRequestException,
   Body,
   Controller,
-  ForbiddenException,
   HttpCode,
   Inject,
   InternalServerErrorException,

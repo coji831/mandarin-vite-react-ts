@@ -36,7 +36,7 @@ describe("FocusPreferenceRepository", () => {
     await new FocusPreferenceRepository().save("u1", "everyday");
     expect(user.update).toHaveBeenCalledWith({
       where: { id: "u1" },
-      data: { focusPreference: "everyday", startSkippedAt: null, toneCheckSkippedAt: null },
+      data: { focusPreference: "everyday", startSkippedAt: null },
       select: { id: true },
     });
   });

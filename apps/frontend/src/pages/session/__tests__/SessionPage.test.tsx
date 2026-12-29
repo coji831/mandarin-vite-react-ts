@@ -10,7 +10,7 @@ import { MemoryRouter } from "react-router-dom";
 import { SessionPage } from "../SessionPage";
 
 const auth = vi.hoisted(() => ({
-  value: { isAuthenticated: true, isLoading: false },
+  value: { isAuthenticated: true, isLoading: false, sessionExpired: false },
 }));
 
 vi.mock("../../../features/auth", () => ({
@@ -36,7 +36,7 @@ function renderAt(url: string) {
 
 describe("SessionPage", () => {
   beforeEach(() => {
-    auth.value = { isAuthenticated: true, isLoading: false };
+    auth.value = { isAuthenticated: true, isLoading: false, sessionExpired: false };
   });
 
   it("renders the daily run on bare /session for a signed-in learner", () => {
@@ -45,10 +45,17 @@ describe("SessionPage", () => {
   });
 
   it("renders the one-word sample on bare /session for a guest", () => {
-    auth.value = { isAuthenticated: false, isLoading: false };
+    auth.value = { isAuthenticated: false, isLoading: false, sessionExpired: false };
     renderAt("/session");
     expect(screen.getByText("guest sample")).toBeInTheDocument();
     expect(screen.queryByText("daily run")).toBeNull();
+  });
+
+  it("keeps the daily run when the sign-in ends, not the guest sample", () => {
+    auth.value = { isAuthenticated: false, isLoading: false, sessionExpired: true };
+    renderAt("/session");
+    expect(screen.getByText("daily run")).toBeInTheDocument();
+    expect(screen.queryByText("guest sample")).toBeNull();
   });
 
   it.each(["/session?type=word", "/session?filter=due"])("keeps the review for %s", (url) => {
@@ -59,7 +66,7 @@ describe("SessionPage", () => {
   it.each(["/session?type=word", "/session?filter=due"])(
     "keeps the review for a guest at %s",
     (url) => {
-      auth.value = { isAuthenticated: false, isLoading: false };
+      auth.value = { isAuthenticated: false, isLoading: false, sessionExpired: false };
       renderAt(url);
       expect(screen.getByText("review")).toBeInTheDocument();
     },

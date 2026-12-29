@@ -45,28 +45,24 @@ export function GuestTodayView({
           <Button variant="primary" size="lg" className="w-full" onClick={onCreateAccount}>
             {GUEST_TODAY_COPY.createAccount}
           </Button>
-          <div className="flex items-center gap-sm flex-wrap">
-            <Button variant="secondary" onClick={onSignIn}>
-              {GUEST_TODAY_COPY.signIn}
-            </Button>
-            <Button variant="secondary" onClick={onRead}>
-              {GUEST_TODAY_COPY.readSomething}
-            </Button>
-          </div>
+          <Button variant="secondary" onClick={onSignIn}>
+            {GUEST_TODAY_COPY.signIn}
+          </Button>
+          <Button variant="secondary" onClick={onRead}>
+            {GUEST_TODAY_COPY.readSomething}
+          </Button>
         </div>
       ) : (
         <div className="flex-col gap-sm">
           <Button variant="primary" size="lg" className="w-full" onClick={onTry}>
             {GUEST_TODAY_COPY.tryIt}
           </Button>
-          <div className="flex items-center gap-sm flex-wrap">
-            <Button variant="secondary" onClick={onCreateAccount}>
-              {GUEST_TODAY_COPY.createAccount}
-            </Button>
-            <Button variant="secondary" onClick={onSignIn}>
-              {GUEST_TODAY_COPY.haveAccount}
-            </Button>
-          </div>
+          <Button variant="secondary" onClick={onCreateAccount}>
+            {GUEST_TODAY_COPY.createAccount}
+          </Button>
+          <Button variant="secondary" onClick={onSignIn}>
+            {GUEST_TODAY_COPY.haveAccount}
+          </Button>
         </div>
       )}
     </PageStack>

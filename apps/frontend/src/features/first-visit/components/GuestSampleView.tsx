@@ -9,6 +9,7 @@ import { Button, PageShell, PageStack } from "shared/components";
 import type { Rating } from "../../review/types";
 import { GUEST_SAMPLE, GUEST_SAMPLE_COPY } from "../constants";
 import type { GuestSampleStep } from "../hooks/useGuestSample";
+import "./FirstVisit.css";
 
 export interface GuestSampleViewProps {
   step: GuestSampleStep;
@@ -39,7 +40,7 @@ export function GuestSampleView({
 }: GuestSampleViewProps) {
   if (step === "summary") {
     return (
-      <PageShell archetype="detail">
+      <PageShell archetype="detail" className="first-visit flex-col">
         <PageStack size="default">
           <h1 className="font-2xl fw-600 tracking-tight text-primary m-0">
             {GUEST_SAMPLE_COPY.doneHeading}
@@ -47,14 +48,13 @@ export function GuestSampleView({
           <Box as="section" variant="card" padding="md">
             <p className="font-md text-primary m-0">{GUEST_SAMPLE_COPY.doneCount}</p>
           </Box>
-          <div className="flex-col gap-sm">
-            <Button variant="secondary" onClick={onBackToToday}>
-              {GUEST_SAMPLE_COPY.backToToday}
-            </Button>
-            <Button variant="primary" size="lg" className="w-full" onClick={onCreateAccount}>
-              {GUEST_SAMPLE_COPY.keepAccount}
-            </Button>
-          </div>
+          <div className="first-visit__push" />
+          <Button variant="secondary" onClick={onBackToToday}>
+            {GUEST_SAMPLE_COPY.backToToday}
+          </Button>
+          <Button variant="primary" size="lg" className="w-full" onClick={onCreateAccount}>
+            {GUEST_SAMPLE_COPY.keepAccount}
+          </Button>
         </PageStack>
       </PageShell>
     );
@@ -63,7 +63,7 @@ export function GuestSampleView({
   const stepNumber = step === "read" ? 2 : 1;
 
   return (
-    <PageShell archetype="detail">
+    <PageShell archetype="detail" className="first-visit flex-col">
       <PageStack size="default">
         <div className="flex justify-between gap-sm">
           <Button variant="secondary" onClick={onClose}>
@@ -79,11 +79,11 @@ export function GuestSampleView({
         {step === "front" ? (
           <>
             <h1 className="sr-only">Review</h1>
-            <p className="font-3xl fw-600 text-primary m-0" lang="zh-Hans">
+            <p className="first-visit__hanzi font-4xl fw-600 text-primary m-0" lang="zh-Hans">
               {GUEST_SAMPLE.word}
             </p>
             <p className="font-md text-secondary m-0">{GUEST_SAMPLE_COPY.prompt}</p>
-            <div className="flex-1" />
+            <div className="first-visit__push" />
             <Button variant="secondary" onClick={onSkip}>
               {GUEST_SAMPLE_COPY.skip}
             </Button>
@@ -96,11 +96,11 @@ export function GuestSampleView({
         {step === "answer" ? (
           <>
             <h1 className="sr-only">Review</h1>
-            <p className="font-3xl fw-600 text-primary m-0" lang="zh-Hans">
+            <p className="first-visit__hanzi font-4xl fw-600 text-primary m-0" lang="zh-Hans">
               {GUEST_SAMPLE.word}
             </p>
             <p className="font-lg fw-600 text-primary m-0">{PINYIN_LINE}</p>
-            <div className="flex-1" />
+            <div className="first-visit__push" />
             <div className="flex gap-sm">
               <Button variant="secondary" className="flex-1" onClick={() => onRate("again")}>
                 {GUEST_SAMPLE_COPY.again}
@@ -117,7 +117,7 @@ export function GuestSampleView({
             <h1 className="font-2xl fw-600 tracking-tight text-primary m-0">
               {GUEST_SAMPLE_COPY.readHeading}
             </h1>
-            <p className="font-xl fw-600 text-primary m-0" lang="zh-Hans">
+            <p className="first-visit__hanzi font-4xl text-primary m-0" lang="zh-Hans">
               {GUEST_SAMPLE.sentence}
             </p>
             <Button variant="secondary" aria-expanded={meaningShown} onClick={onToggleMeaning}>
@@ -126,7 +126,7 @@ export function GuestSampleView({
             {meaningShown ? (
               <p className="font-md text-secondary m-0">{GUEST_SAMPLE.sentenceMeaning}</p>
             ) : null}
-            <div className="flex-1" />
+            <div className="first-visit__push" />
             <Button variant="primary" size="lg" className="w-full" onClick={onFinish}>
               {GUEST_SAMPLE_COPY.finish}
             </Button>

@@ -98,8 +98,8 @@ describe("useTodayView", () => {
       http.get(FOCUS_URL, () => HttpResponse.json({ success: true, data: { focus: "everyday" } })),
       http.get(FIRST_RUN_URL, () => HttpResponse.json(stored)),
       http.put(FOCUS_URL, () => {
-        // The server clears both skipped steps when a focus is saved (story 52-2).
-        stored = { startSkipped: false, toneCheckSkipped: false };
+        // The server clears the start skip when a focus is saved; the listening skip stays.
+        stored = { startSkipped: false, toneCheckSkipped: true };
         return HttpResponse.json({ success: true, data: { focus: "hsk" } });
       }),
     );
@@ -113,7 +113,7 @@ describe("useTodayView", () => {
       await result.current.setFocus("hsk");
     });
 
-    expect(result.current.firstRun).toEqual({ startSkipped: false, toneCheckSkipped: false });
+    expect(result.current.firstRun).toEqual({ startSkipped: false, toneCheckSkipped: true });
   });
 
   it("reports no skipped steps when the first-run read fails", async () => {

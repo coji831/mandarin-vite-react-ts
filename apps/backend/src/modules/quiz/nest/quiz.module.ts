@@ -30,7 +30,6 @@ import { SandhiDrillService } from "../strategies/SandhiDrillService.js";
 // class at callback time. No runtime cycle: ProgressionService imports QuizService
 // as a type only, so the service module is side-effect-free.
 import { ProgressionService } from "../../progression/services/ProgressionService.js";
-import { LearnerTrackService } from "../../progression/services/LearnerTrackService.js";
 import { GuardsModule } from "../../../nest/guards/guards.module.js";
 import { ActivityModule } from "../../activity/nest/activity.module.js";
 import { ActivityService } from "../../activity/index.js";

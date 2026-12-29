@@ -64,15 +64,17 @@ export type TabHiddenScreen = {
   subPages?: boolean;
   /** Hidden only once the session is running (see `pageChrome` session-query routes). */
   sessionOnly?: boolean;
+  /** The screen draws its own way out, so no top bar with Close is added above it. */
+  ownExit?: boolean;
 };
 
 export const TAB_HIDDEN_SCREENS: TabHiddenScreen[] = [
-  { path: start_page, closeTo: dashboard_page },
-  { path: start_tone, closeTo: dashboard_page },
+  { path: start_page, closeTo: dashboard_page, ownExit: true },
+  { path: start_tone, closeTo: dashboard_page, ownExit: true },
   { path: session_page, closeTo: dashboard_page, sessionOnly: true },
   { path: test_quiz, closeTo: hsk_page, sessionOnly: true },
   { path: test_mock, closeTo: hsk_page },
   { path: test_results, closeTo: hsk_page },
   { path: speak_prompt, closeTo: speak_page },
-  { path: auth_page, closeTo: dashboard_page, subPages: true },
+  { path: auth_page, closeTo: dashboard_page, subPages: true, ownExit: true },
 ];

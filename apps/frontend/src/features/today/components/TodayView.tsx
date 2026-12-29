@@ -127,15 +127,14 @@ function TodayPlanView({
       {offline ? <Alert tone="neutral" title={OFFLINE_TITLE} /> : null}
 
       {carryFailed ? (
-        <Box as="section" variant="card" padding="lg" aria-label="Sample not saved">
-          <Alert tone="neutral" title={CARRY_FAILED_TITLE} />
+        <Alert tone="neutral" title={CARRY_FAILED_TITLE}>
           <Button variant="secondary" loading={carrySending} onClick={onRetryCarry}>
             {CARRY_RETRY_LABEL}
           </Button>
-        </Box>
+        </Alert>
       ) : null}
 
-      {offline || note === "focus" ? null : (
+      {offline || carryFailed || note === "focus" ? null : (
         <div role="group" aria-label="Focus" className="today-row flex gap-sm">
           <Button
             className="flex-1 min-w-0"
@@ -157,21 +156,19 @@ function TodayPlanView({
       )}
 
       {showNote && note === "focus" ? (
-        <Box as="section" variant="card" padding="lg" aria-label="Choose focus">
-          <Alert tone="neutral" title={NOTE_FOCUS_TITLE} />
+        <Alert tone="neutral" title={NOTE_FOCUS_TITLE}>
           <Button variant="secondary" onClick={() => navigate(start_page)}>
             {NOTE_FOCUS_LABEL}
           </Button>
-        </Box>
+        </Alert>
       ) : null}
 
       {showNote && note === "listening" ? (
-        <Box as="section" variant="card" padding="lg" aria-label="Listening practice">
-          <Alert tone="neutral" title={NOTE_LISTENING_TITLE} />
+        <Alert tone="neutral" title={NOTE_LISTENING_TITLE}>
           <Button variant="secondary" onClick={() => navigate(start_tone)}>
             {NOTE_LISTENING_LABEL}
           </Button>
-        </Box>
+        </Alert>
       ) : null}
 
       {stepList && stepList.steps.length > 0 ? (
@@ -186,9 +183,12 @@ function TodayPlanView({
       </Button>
 
       {offline ? null : focus === "everyday" ? (
-        <Button variant="secondary" onClick={() => navigate(speak_page)}>
-          Practise speaking
-        </Button>
+        // The note frames draw Start as the last control.
+        carryFailed || note !== null ? null : (
+          <Button variant="secondary" onClick={() => navigate(speak_page)}>
+            Practise speaking
+          </Button>
+        )
       ) : (
         <Box as="section" variant="card" padding="lg" aria-labelledby="today-hsk-shortcuts-title">
           <h2 id="today-hsk-shortcuts-title" className="font-md text-primary m-0">

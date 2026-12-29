@@ -19,6 +19,7 @@ import {
   isStartChoice,
   type StartChoice,
 } from "../constants";
+import "./FirstVisit.css";
 
 export interface StartScreenViewProps {
   choice: StartChoice;
@@ -49,7 +50,7 @@ export function StartScreenView({
   const questionId = useId();
 
   return (
-    <PageShell archetype="wizard">
+    <PageShell archetype="wizard" className="first-visit flex-col">
       <PageStack size="default">
         <PageHeader title={START_QUESTION} description={START_DESCRIPTION} />
 
@@ -61,6 +62,7 @@ export function StartScreenView({
           name="start-goal"
           aria-labelledby={questionId}
           layout="horizontal"
+          className="choice-pair"
           disabled={disabled}
           options={CHOICE_OPTIONS}
           value={choice}
@@ -71,14 +73,20 @@ export function StartScreenView({
 
         {saveFailed && <Alert tone="neutral" title={START_SAVE_FAILED} />}
 
-        <div className="flex items-center gap-sm flex-wrap">
-          <Button variant="secondary" disabled={disabled} onClick={onSkip}>
-            {START_SKIP_LABEL}
-          </Button>
-          <Button variant="primary" disabled={disabled} loading={saving} onClick={onContinue}>
-            {saveFailed ? START_RETRY_LABEL : START_CONTINUE_LABEL}
-          </Button>
-        </div>
+        <div className="first-visit__push" />
+        <Button variant="secondary" disabled={disabled} onClick={onSkip}>
+          {START_SKIP_LABEL}
+        </Button>
+        <Button
+          variant="primary"
+          size="lg"
+          className="w-full"
+          disabled={disabled}
+          loading={saving}
+          onClick={onContinue}
+        >
+          {saveFailed ? START_RETRY_LABEL : START_CONTINUE_LABEL}
+        </Button>
       </PageStack>
     </PageShell>
   );

@@ -42,7 +42,7 @@ Give a visitor something to learn before asking for an account, and take a new l
 | -------------- | ------------------------------------------------------------------------------------------------------ | -------------------------------------------- | --------------------------------- | ----------------------------------------------- |
 | focus          | `PUT /v1/preferences/focus` `{ focus }`                                                                | `User.focusPreference`; guest `localStorage` | signed in                         | none                                            |
 | track          | `POST /v1/goal-router/decisions` `{ objective, horizon, handwriting }`                                 | `PhaseGate`                                  | signed in, not admin              | none                                            |
-| skipped steps  | `GET`/`PUT /v1/preferences/first-run`                                                                  | two new `User` columns (migration)           | signed in; write refused to admin | cleared by saving a focus or finishing practice |
+| skipped steps  | `GET`/`PUT /v1/preferences/first-run`                                                                  | two new `User` columns (migration)           | signed in; write refused to admin | goal skip: saving a focus; tone skip: finishing |
 | drills         | `GET /v1/tone-gate/drills`                                                                             | `ToneGateDrill`                              | none (public)                     | 20 rows                                         |
 | drill audio    | `POST /v1/tts` per character                                                                           | cache                                        | optional sign-in                  | generated audio quota                           |
 | sample         | none                                                                                                   | guest sample record                          | none                              | one per device                                  |
@@ -151,27 +151,29 @@ story rules, approved by the owner 2026-12-28:
 | Screen     | Difference        | Class         |
 | ---------- | ----------------- | ------------- |
 | Guest menu | no Feedback entry | Later epic 57 |
-| Login      | "Don't have an account?" line above the link; the frame shows only the button | Open, owner to class or remove |
-| Auth design doc | `features/auth/docs/design.md` still describes the old "Register" and "Login" links | Doc drift, to fix |
 
-## Open items for external audit
+## Audit findings, fixed 2026-12-29
 
-Recorded 2026-12-28 for an external audit. Status as of the last build; none is closed.
+An external audit at `d41d3e83` found these. The owner agreed the answers below on 2026-12-29.
 
-- **Epic status:** README `Status` is `planned`. Acceptance criteria 1 (21 screens match frames) and 2 (e2e fake data uses shared types) are not met. The epic is not closed.
-- **Screen check (story 52-8):** `npm run e2e:screens` with `EPIC=52` has never been run. No screen has been checked visually against its frame. The e2e entries for the 21 ids were added from code reading.
-- **e2e fixtures:** `apps/frontend/e2e/screens.e2e.mjs` is untyped `.mjs`; its fake data is not checked against the shared types. No shared drill type exists.
-- **Copy and labels:** the built copy was aligned to the wireframe for the error notices, the register and login headings, buttons, links and field labels. The login page still has the "Don't have an account?" line (see Differences).
-- **Signed-in session summary:** the "Save by creating an account" button is kept off the signed-in summary under a dated note (`signedOff: 2026-12-28`). The wireframe draws it there.
-- **Database migration:** `apps/backend/prisma/migrations/20261228141959_add_user_first_run_skips` (the two nullable `User` columns) is not applied to the Neon database. The launch precondition needs an owner-run migrate deploy before the first-run endpoints work there.
-- **Unplanned database changes:** a `prisma migrate dev` run during story 52-2 applied three pre-existing migrations to the Neon database (`20261227120000_add_user_focus_preference`, `20261228120000_add_session_run`, `20261228130000_add_session_run_state`). The owner accepted them; they are not from this epic.
-- **Node version:** tests were run on Node v26 with `NODE_OPTIONS=--no-experimental-webstorage`; the repo pins Node 24. The owner accepted v26.
-- **Seed audit (story 52-3):** the rule "all 40 syllables listened to, misread character replaced in seed data" is not done. It needs a person to listen to the audio.
-- **Listening practice Play:** the tones frame's Play speaks five tone syllables (妈 麻 马 骂 吗). The wireframe does not say what Play speaks; this is an engineer's choice awaiting review.
-- **Backend lint:** six pre-existing ESLint errors (unused variables) in `quiz` and `review` nest files were reported during 52-1 and 52-2; they did not reproduce in a later run. Unverified.
-- **Integration tests:** `learner-chain-e2e.test.ts` (52-1) and the `npm run test:integration` run were not executed; they need a disposable `TEST_DATABASE_URL`.
-- **Commit permission:** commits were made under "keep commits local" until the owner said "commit allowed" for the register and login label change (`46644530`), and for the earlier local commits in the same reply.
-- **Leftovers from story 52-1:** `ERROR_MESSAGES.TONE_GATE_REQUIRED` and `HANDWRITING_SUPPRESSED` remain in `packages/shared-constants` unused; `DailyPlanStrip` is still unrouted and not deleted.
+- An ended sign-in during a run now stays on the run, not the guest sample.
+- Start, listening practice, guest and account screens follow their frames: buttons stacked at the bottom, one
+  Close, choices as two halves, no account card.
+- Today's notes are one notice each, with no extra controls under them.
+- A focus save clears the goal skip only; the listening reminder stays until the practice is finished.
+- Play on the tones frame speaks 妈 麻 马 骂 吗.
+- Six unused imports, the admin write-refusal list and this file's format are fixed.
+
+Not run after the fixes: `test:integration`, `e2e:screens`, and a walk on a real backend.
+
+## Open items
+
+- **Status:** `planned`; acceptance criterion 4 (screens match their frames) waits for a green `e2e:screens` run.
+- **Seed audit (story 52-3):** a person listens to the 40 drill syllables.
+- **Database migration:** `20261228141959_add_user_first_run_skips` is applied to Neon before the deploy.
+- **e2e fixtures:** `screens.e2e.mjs` is untyped, so its fake data is not checked against the shared types.
+- **Leftovers from story 52-1:** unused `TONE_GATE_REQUIRED` and `HANDWRITING_SUPPRESSED` messages; unrouted `DailyPlanStrip`.
+- **Signed-in session summary:** no "Save by creating an account" button (`signedOff: 2026-12-28`).
 
 ## Design note
 

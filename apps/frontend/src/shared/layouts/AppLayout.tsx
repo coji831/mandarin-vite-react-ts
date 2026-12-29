@@ -48,6 +48,7 @@ import {
   chromeForMode,
   resolveCurrentTab,
   resolveTabHiddenExit,
+  hasOwnExit,
 } from "../constants/pageChrome";
 import { TABS } from "../constants/tabs";
 import { AppTopBar, BottomNav, ErrorCaptureConsentBanner, SideNav } from "shared/components";
@@ -149,7 +150,7 @@ function AppLayout({ initialCollapsed }: { initialCollapsed?: boolean } = {}) {
       )}
 
       <div className="app-main flex flex-col flex-1">
-        {!showTabs && !isDailyRun && (
+        {!showTabs && !isDailyRun && !hasOwnExit(location.pathname) && (
           <AppTopBar
             isAuthenticated={isAuthenticated}
             variant={chrome.topbar === "recessed" ? "recessed" : "standard"}

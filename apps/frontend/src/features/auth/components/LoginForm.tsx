@@ -5,7 +5,7 @@
 
 import { useState, FormEvent } from "react";
 import { useAuth } from "../context/AuthContext";
-import { Box, Input, TextLink } from "@coji831/spine-react";
+import { Alert, Input } from "@coji831/spine-react";
 import { Button } from "shared/components";
 import { authNotice } from "../utils/authErrors";
 import "./AuthForm.css";
@@ -40,70 +40,71 @@ export function LoginForm({ onSwitchToRegister, onClose, onSuccess }: LoginFormP
   };
 
   return (
-    <form className="p-xl flex-center min-w-0" onSubmit={handleSubmit}>
-      <Box variant="elevated" padding="xl" className="auth-form-container w-full flex-col gap-lg">
-        {/* h1: the auth card owns the page title (the page renders no PageHeader) */}
-        <div className="flex-center gap-sm">
-          {onClose && (
-            <Button variant="secondary" onClick={onClose}>
-              Close
-            </Button>
-          )}
-          <h1 className="text-primary font-2xl fw-600 tracking-tight text-center">Sign in</h1>
-        </div>
-
-        {error && (
-          <Box
-            variant="error"
-            role="alert"
-            className="auth-form-error bg-error-bg text-error font-sm"
-          >
-            {error}
-          </Box>
+    <form className="flex flex-col gap-md p-md min-w-0 w-full" onSubmit={handleSubmit}>
+      {/* h1: the form owns the page title (the page renders no PageHeader and no top bar) */}
+      <div className="flex items-center gap-sm">
+        {onClose && (
+          <Button variant="secondary" onClick={onClose}>
+            Close
+          </Button>
         )}
+        <h1 className="text-primary font-2xl fw-600 tracking-tight m-0">Sign in</h1>
+      </div>
 
-        <div>
-          <label htmlFor="email" className="auth-form-label text-secondary font-sm fw-500">
-            Email
-          </label>
-          <Input
-            id="email"
-            type="email"
-            className="p-sm transition-normal w-full font-md text-primary bg-surface-dark radius-md"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-            disabled={isLoading}
-            placeholder="your.email@example.com"
-          />
+      <div>
+        <label htmlFor="email" className="auth-form-label text-secondary font-sm fw-500">
+          Email
+        </label>
+        <Input
+          id="email"
+          type="email"
+          className="p-sm transition-normal w-full font-md text-primary bg-surface-dark radius-md"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          autoComplete="email"
+          required
+          disabled={isLoading}
+        />
+      </div>
+
+      <div>
+        <label htmlFor="password" className="auth-form-label text-secondary font-sm fw-500">
+          Password
+        </label>
+        <Input
+          id="password"
+          type="password"
+          className="p-sm transition-normal w-full font-md text-primary bg-surface-dark radius-md"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          autoComplete="current-password"
+          required
+          disabled={isLoading}
+        />
+      </div>
+
+      {error && (
+        <div role="alert">
+          <Alert tone="neutral" title={error} />
         </div>
+      )}
 
-        <div>
-          <label htmlFor="password" className="auth-form-label text-secondary font-sm fw-500">
-            Password
-          </label>
-          <Input
-            id="password"
-            type="password"
-            className="p-sm transition-normal w-full font-md text-primary bg-surface-dark radius-md"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            disabled={isLoading}
-            placeholder="••••••••"
-          />
-        </div>
+      <Button
+        variant="primary"
+        size="lg"
+        className="w-full"
+        type="submit"
+        loading={isLoading}
+        disabled={isLoading}
+      >
+        {isLoading ? "Logging in..." : "Sign in"}
+      </Button>
 
-        <Button variant="primary" type="submit" loading={isLoading} disabled={isLoading}>
-          {isLoading ? "Logging in..." : "Sign in"}
+      {onSwitchToRegister && (
+        <Button variant="secondary" onClick={onSwitchToRegister}>
+          Create account
         </Button>
-
-        {onSwitchToRegister && (
-          <div className="text-center text-tertiary font-sm">
-            Don't have an account? <TextLink onClick={onSwitchToRegister}>Create account</TextLink>
-          </div>
-        )}
-      </Box>
+      )}
     </form>
   );
 }
