@@ -104,6 +104,8 @@ export default defineConfig({
         test: {
           globals: true,
           environment: "jsdom",
+          // Node 25+ defines its own localStorage, which hides jsdom's. Node 24 accepts the flag too.
+          execArgv: ["--no-experimental-webstorage"],
           setupFiles: "./src/setupTests.ts",
           css: true,
           // Include all test files
