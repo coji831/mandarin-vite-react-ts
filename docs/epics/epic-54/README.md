@@ -1,0 +1,100 @@
+---
+status: planned
+last-verified: 2026-12-29
+type: epic
+---
+
+# Epic 54: Reading
+
+**Status:** planned
+
+## Goal
+
+A learner reads a short real-life text, taps any word for its meaning, hears it and saves it. Today there are six
+four-sentence passages with no translation, under a screen built around generation, bookmarks and readiness panels.
+
+## Scope
+
+**In:** the 20 screens below; 12 new HSK 1-2 texts and translations for all 18; the read step of the daily run;
+taking the reader off the old word popover.
+
+**Out:** HSK goal -> 55; "Report" -> 57; removing the shared hub sheet -> 57; library pages -> 57; word-level audio
+highlight (no timing data).
+
+Screens owned: `read` `read-guest` `read-empty` `read-loading` `read-error` `reader` `reader-loading` `reader-error`
+`typing` `word-ni` `word-xihuan` `word-he` `word-cha` `word-ma` `char-ni` `char-xihuan` `char-he` `char-cha`
+`char-ma` `char-nosave`. Screens affected: `session-read`, `session-read-rated`, `session-word-*`, `today-*`, `progress`.
+
+## Seam contracts
+
+- `GET /v1/readers/passages?hskLevel=` (guest or signed in) -> each item adds `knownShare: number | null` (share of
+  Hanzi word tokens the caller knows, by `knownWords.ts`; `null` for a guest) and `completed: boolean`. Curated texts
+  only (`generatedById` is null).
+- `GET /v1/readers/passages/:id` -> each sentence adds `translation: string | null`.
+- `Passage.content.sentences[].translation` — stored in the existing JSON column; no migration.
+- `DailyStepKind` adds `"read"` (`packages/shared-types`). Word counts in Today and the run sum only
+  `review_due` and `new_words`.
+- Reading level: a device setting, HSK 1 by default; epic 55's goal may set its default.
+- Sheets: the reader uses `WordSheet` (epic 51) and adds a character sheet; epic 57 reuses both.
+
+## Stories
+
+| #    | Story                           | Status  | Commit |
+| ---- | ------------------------------- | ------- | ------ |
+| 54-1 | Reading texts with translations | planned | —      |
+| 54-2 | Read list                       | planned | —      |
+| 54-3 | Reader                          | planned | —      |
+| 54-4 | Word and character sheets       | planned | —      |
+| 54-5 | Pinyin typing                   | planned | —      |
+| 54-6 | Read step in the daily run      | planned | —      |
+| 54-7 | Screen check                    | planned | —      |
+
+## Acceptance criteria
+
+- [ ] A guest and a signed-in learner open a text, tap a word, hear it and finish the text on a phone.
+- [ ] Every sentence of all 18 texts has a translation; the owner has read the 12 new texts.
+- [ ] A finished text counts in Progress and drops the read step for the day.
+- [ ] `EPIC=54 npm run e2e:screens --workspace=@mandarin/frontend` passes and every frame is laid over the build.
+
+## Deferrals
+
+- "Report" on the word sheet -> 57 (its screen).
+- Removing the lexical hub sheet and its invalid `animation` (`HubSheet.css:15`) -> 57: library, grammar, radical and
+  review screens still open it.
+- Word-level highlight while audio plays -> not scheduled (no timing data).
+
+## Launch preconditions
+
+- **Seed the texts (OPERATING):** the owner runs the content seed against production after the merge; until then
+  production shows the old six with no translation.
+
+## Differences from the wireframe
+
+| Screen   | Difference                                               | Class | Where     |
+| -------- | -------------------------------------------------------- | ----- | --------- |
+| `reader` | the playing sentence is highlighted, not the single word | won't | owner, 54 |
+
+## Verification (at close)
+
+| Gate   | Command                | Result |
+| ------ | ---------------------- | ------ |
+| Tier 2 | `quality-gates` Tier 2 | —      |
+
+## Decisions
+
+- **Texts, 2026-12-29** — owner: write about 12 short real-life HSK 1-2 texts with translations; translate the six.
+- **Old reader extras, 2026-12-29** — owner: generation, bookmarks, recommendations, readiness panel, coachmark and
+  handwriting badge leave the screens; their backend stays. "Show pinyin" stays as one added control.
+- **Highlight, 2026-12-29** — owner: highlight the sentence being played.
+- **Typing, 2026-12-29** — owner: build the frame (type, reveal); practice only, nothing scored or stored.
+- **Level, 2026-12-29** — owner: HSK level chips on the list, HSK 1 first, remembered on the device.
+- **Report, 2026-12-29** — owner: leave the button out until 57.
+- **Hub sheet, 2026-12-29** (owner approved with this plan) — the roadmap says 54 removes it; other screens still use it, so 54 only
+  takes the reader off it.
+
+## Design note
+
+Spine `Box`, `Button`, `Alert`, `Switch`, `TextInput`, `Skeleton`; the shared `Sheet`, `WordSheet` and level chips. No
+new spine component. Word buttons are at least 44px high. States per screen are in the stories. Frames approved:
+new `read-guest`, `read-loading`, `read-error`, `reader-loading`, `reader-error`, `char-nosave`; changed `read` (level
+chips), `reader` (Show pinyin), `typing` (Next), the word sheets (no Report).

@@ -62,7 +62,7 @@ The per-class status vocabulary lives in
 Generated full tree — every tracked leaf (purpose · status · link), nested layer → small branch. `review` = stale > 6 weeks (machine override); scanned .md leaves must carry YAML front-matter (purpose/status/last-verified) — absence is a hard `check:system-map` failure; HTML leaves use a `<!-- last-verified: -->` marker.
 
 - [Layer 1 · Product / Business — review · 5 leaves](#layer-1)
-- [Layer 2 · Planning — review · 39 leaves](#layer-2)
+- [Layer 2 · Planning — review · 40 leaves](#layer-2)
 - [Layer 3 · Architecture / Decisions — planned · 8 leaves](#layer-3)
 - [Layer 4 · Design System — review · 10 leaves](#layer-4)
 - [Layer 5 · Docs / Guides — review · 134 leaves](#layer-5)
@@ -88,7 +88,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 
 </details>
 
-<details id="layer-2"><summary>Layer 2 · Planning — review · 39 leaves</summary>
+<details id="layer-2"><summary>Layer 2 · Planning — review · 40 leaves</summary>
 
 #### Planning
 
@@ -134,6 +134,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | Epic 51 plan: one Start that runs what is due, under the Today tab | completed | [docs/planning/epics/epic-51.md](planning/epics/epic-51.md) |
 | Epic 52 plan: a first visit that gives value, then a skippable goal and tone check | ratified | [docs/planning/epics/epic-52.md](planning/epics/epic-52.md) |
 | Epic 53 plan: Progress counts what the learner did, and past exams and quizzes are listed | ratified | [docs/planning/epics/epic-53.md](planning/epics/epic-53.md) |
+| Epic 54 plan: reading with tappable words, meanings, word and character sheets, and Pinyin typing | ratified | [docs/planning/epics/epic-54.md](planning/epics/epic-54.md) |
 
 #### Business requirements
 
