@@ -91,9 +91,9 @@ Give a visitor something to learn before asking for an account, and take a new l
 
 ## Acceptance criteria
 
-- [ ] A guest finishes the sample and keeps it on the device; creating an account moves the rating over. Not walked: the guest-to-account rating carry-over check.
-- [ ] A new account can skip both steps and start a run; nothing is locked by the tone step or the chosen path. Not walked: a run started from Today after skipping.
-- [ ] After either goal choice, saving a word works. Not walked: saving a word after a goal choice.
+- [x] A guest finishes the sample and keeps it on the device; creating an account moves the rating over. Met: local walk on the audit database (2026-12-29). The guest record held 茶 `good` before sign-up and was cleared after; the new account's `SrsCardState` holds `w_00036` (茶) with `studyCount` 1 and `correctCount` 1, created at registration.
+- [x] A new account can skip both steps and start a run; nothing is locked by the tone step or the chosen path. Met: the walk skipped listening with "Do this later", Today showed the skipped-listening note, and Start ran a session to "Session done".
+- [x] After either goal choice, saving a word works. Met: after choosing Everyday talk, saving 学 from the passage popover showed "Saved" and "Added to your review queue"; the `SrsCardState` row was written for the account.
 - [x] The 21 screens match their frames, controls, states and value sources; `screens.e2e.mjs` runs with `EPIC` = 52. Met: `e2e:screens` with `EPIC=52` gave 164 PASS, 0 FAIL, exit 0 after `6ba14637`.
 
 ## Deferrals
