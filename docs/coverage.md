@@ -12,9 +12,9 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 | Area | Documented | Partial | Undocumented | Active | Total |
 | --- | --- | --- | --- | --- | --- |
 | A1 Frontend Features | 7 | 5 | 21 | 33 | 33 |
-| A2 Frontend Pages | 30 | 0 | 0 | 30 | 30 |
+| A2 Frontend Pages | 31 | 0 | 0 | 31 | 31 |
 | A3 Frontend Shared | 1 | 1 | 11 | 13 | 13 |
-| A4 Backend Modules | 23 | 11 | 1 | 35 | 35 |
+| A4 Backend Modules | 24 | 11 | 1 | 36 | 36 |
 | A5 Backend Shared / Infra | 8 | 0 | 0 | 8 | 8 |
 | A6 Packages | 0 | 0 | 4 | 4 | 4 |
 | A7 Content / Data | 0 | 9 | 0 | 9 | 9 |
@@ -65,7 +65,7 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 
 <a id="a2"></a>
 
-## A2 — Frontend Pages (30)  ·  score 30/30 documented · 0 partial · 0 undocumented
+## A2 — Frontend Pages (31)  ·  score 31/31 documented · 0 partial · 0 undocumented
 
 | Unit | Code | Doc | Status | Debt | Gate |
 | --- | --- | --- | --- | --- | --- |
@@ -78,6 +78,7 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 | /session?type=&filter= | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
 | /session | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
 | /test/quiz | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
+| /progress/exams | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
 | /progress | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
 | /auth/login | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
 | /auth/register | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
@@ -122,7 +123,7 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 
 <a id="a4"></a>
 
-## A4 — Backend Modules (35)  ·  score 23/35 documented · 11 partial · 1 undocumented
+## A4 — Backend Modules (36)  ·  score 24/36 documented · 11 partial · 1 undocumented
 
 | Unit | Code | Doc | Status | Debt | Gate |
 | --- | --- | --- | --- | --- | --- |
@@ -147,6 +148,7 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 | phonetic-clusters | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |
 | pivot | ✅ | apps/backend/docs/design.md | **partial** ⚠️ design.md line + epic docs; no API spec (per-domain or shared openapi.yaml) | — | module-boundaries |
 | preferences | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |
+| progress | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |
 | progression | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |
 | quiz | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |
 | radicals | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |
@@ -355,7 +357,7 @@ Priority: (1) shipped + `undocumented` → (2) `partial` with declared gaps → 
 
 ## Flags
 
-- ⚠️ backend/docs/design.md count-truth: declares 34/35 modules (missing: session-run)
+- ⚠️ backend/docs/design.md count-truth: declares 35/36 modules (missing: session-run)
 - ⚠️ shared/components/README.md lists 7 of 45 shared components — stale
 - ⚠️ A1 auth: review (2026-07-20 > 6 weeks)
 - ⚠️ A1 character-hub: review (2026-07-22 > 6 weeks)

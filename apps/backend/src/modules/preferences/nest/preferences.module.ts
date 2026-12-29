@@ -6,6 +6,8 @@
  */
 import { Module } from "@nestjs/common";
 import { GuardsModule } from "../../../nest/guards/guards.module.js";
+import { ActivityModule } from "../../activity/nest/activity.module.js";
+import { ActivityService } from "../../activity/index.js";
 import { GoalRouterModule } from "../../goal-router/nest/goal-router.module.js";
 import { GoalRouterService } from "../../goal-router/index.js";
 import { ProgressionModule } from "../../progression/nest/progression.module.js";
@@ -21,7 +23,7 @@ import { FocusPreferenceNestController } from "./focus-preference-nest.controlle
 import { ScriptPreferenceNestController } from "./script-preference-nest.controller.js";
 
 @Module({
-  imports: [GuardsModule, ProgressionModule, GoalRouterModule],
+  imports: [GuardsModule, ProgressionModule, GoalRouterModule, ActivityModule],
   controllers: [
     ScriptPreferenceNestController,
     FocusPreferenceNestController,
@@ -47,8 +49,14 @@ import { ScriptPreferenceNestController } from "./script-preference-nest.control
         store: FirstRunPreferenceRepository,
         learnerTrackService: LearnerTrackService,
         goalRouterService: GoalRouterService,
-      ) => new FirstRunPreferenceService(store, learnerTrackService, goalRouterService),
-      inject: [FirstRunPreferenceRepository, LearnerTrackService, GoalRouterService],
+        activity: ActivityService,
+      ) => new FirstRunPreferenceService(store, learnerTrackService, goalRouterService, activity),
+      inject: [
+        FirstRunPreferenceRepository,
+        LearnerTrackService,
+        GoalRouterService,
+        ActivityService,
+      ],
     },
   ],
 })

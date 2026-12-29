@@ -172,6 +172,23 @@
       "status": "conforms"
     },
     {
+      "route": "/progress/exams",
+      "component": "ProgressExamsPage",
+      "archetype": "settings",
+      "mode": "browse",
+      "chrome": {
+        "rail": "expanded",
+        "topbar": "standard"
+      },
+      "anatomy": {
+        "shell": "PageShell",
+        "measure": "settings",
+        "gutter": "default",
+        "header": "PageHeader"
+      },
+      "status": "conforms"
+    },
+    {
       "route": "/progress",
       "component": "ProgressPage",
       "archetype": "settings",

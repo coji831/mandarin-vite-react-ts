@@ -6,15 +6,22 @@
  * only when the account has no track yet, so a track the account already has is never replaced.
  */
 import type { FirstRunState, FirstRunUpdate } from "@mandarin/shared-types";
+import type { ActivityService } from "../../activity/index.js";
 import type { GoalRouterService } from "../../goal-router/index.js";
 import type { LearnerTrackService } from "../../progression/index.js";
 import { SKIP_TRACK_ANSWERS, type FirstRunStore } from "../types/first-run-preference.js";
 
 export class FirstRunPreferenceService {
+  /**
+   * `activity` receives `listening_practice_completed` when a finished listening practice (`toneCheck`, not skipped)
+   * is saved (Epic 53 / Story 53-1). The production module always injects it; the optional slot keeps the older
+   * construction sites valid.
+   */
   constructor(
     private readonly store: FirstRunStore,
     private readonly learnerTrackService: Pick<LearnerTrackService, "getTrack">,
     private readonly goalRouterService: Pick<GoalRouterService, "decideForUser">,
+    private readonly activity?: Pick<ActivityService, "record">,
   ) {}
 
   /** The learner's skipped steps; a step with no recorded skip reads as not skipped. */
@@ -37,6 +44,9 @@ export class FirstRunPreferenceService {
       }
     }
     await this.store.setSkip(userId, update.step, update.skipped ? new Date() : null);
+    if (update.step === "toneCheck" && !update.skipped) {
+      this.activity?.record(userId, { type: "listening_practice_completed", payload: {} });
+    }
     return this.get(userId);
   }
 }

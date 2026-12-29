@@ -45,6 +45,6 @@ export function resolveTodayScreen({
   if (finishedToday && stepList && !stepList.steps.some((step) => step.kind === "review_due")) {
     return "done";
   }
-  if ((stepList?.daysSinceLastReview ?? 0) >= BACK_AFTER_DAYS) return "back";
+  if ((stepList?.daysSinceLastActivity ?? 0) >= BACK_AFTER_DAYS) return "back";
   return "ready";
 }

@@ -63,7 +63,7 @@ describe("OpenAPI daily step list route (Story 51-2)", () => {
       "totalEstimateMinutes",
       "newWordsLeft",
       "dueTomorrow",
-      "daysSinceLastReview",
+      "daysSinceLastActivity",
     ]);
   });
 

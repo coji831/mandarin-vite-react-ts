@@ -16,6 +16,7 @@ import {
   test_quiz,
   library_page,
   progress_page,
+  progress_exams_page,
   login_page,
   register_page,
   profile_page,
@@ -32,6 +33,7 @@ import { SessionPage } from "../pages/session/SessionPage";
 import { QuizPage } from "../pages/practices/QuizPage";
 import LibraryPage from "../pages/LibraryPage";
 import { ProgressPage } from "../pages/ProgressPage";
+import { ProgressExamsPage } from "../pages/ProgressExamsPage";
 import { LoginPage } from "../pages/LoginPage";
 import { RegisterPage } from "../pages/RegisterPage";
 import { ProfilePage } from "../pages/ProfilePage";
@@ -50,6 +52,7 @@ function MainRoutes() {
         <Route path={test_quiz} element={<QuizPage />} />
         <Route path={library_page} element={<LibraryPage />} />
         <Route path={progress_page} element={<ProgressPage />} />
+        <Route path={progress_exams_page} element={<ProgressExamsPage />} />
         <Route path={profile_page} element={<ProfilePage />} />
         <Route path={settings_page} element={<SettingsPage />} />
         <Route path={login_page} element={<LoginPage />} />

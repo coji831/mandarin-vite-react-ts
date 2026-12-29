@@ -26,3 +26,4 @@ export {
 } from "./schemas/activity-event.schema.js";
 export type { ActivityEventParseResult } from "./schemas/activity-event.schema.js";
 export type { ActivityEventInput, ActivityEventRecord } from "@mandarin/shared-types";
+export { ActivityStudyReads } from "./services/ActivityStudyReads.js";

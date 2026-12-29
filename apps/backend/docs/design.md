@@ -1,14 +1,14 @@
 ---
 purpose: "Backend modulith architecture — modules, shared infrastructure, layer responsibilities"
 status: active
-last-verified: 2026-12-23
-covers: activity, ai, assistant, audio, audit, auth, bridge, carryover-weight, characters, chengyu, curriculum-hsk-admin, exam-prep, foundations, goal-router, grammar, health, mnemonics, observability, phonetic-clusters, pivot, preferences, progression, quiz, radicals, readers, release-flags, retrieval, review, speaking-guardrail, speech-scoring, study, telemetry, tone-gate, words
+last-verified: 2026-12-29
+covers: activity, ai, assistant, audio, audit, auth, bridge, carryover-weight, characters, chengyu, curriculum-hsk-admin, exam-prep, foundations, goal-router, grammar, health, mnemonics, observability, phonetic-clusters, pivot, preferences, progress, progression, quiz, radicals, readers, release-flags, retrieval, review, speaking-guardrail, speech-scoring, study, telemetry, tone-gate, words
 type: architecture
 ---
 
 # Backend Design
 
-**Last Updated:** December 23, 2026
+**Last Updated:** December 29, 2026
 
 ## Purpose
 
@@ -53,6 +53,7 @@ src/
 │   ├── phonetic-clusters/        ← DB-driven phonetic cluster browser
 │   ├── preferences/              ← Learner display preferences: GET and PUT /v1/preferences/script (49-2)
 │   ├── pivot/                    ← Pivot module barrel: the neutral cross-module surface for pivot status (Epic 40, Story 40-5)
+│   ├── progress/                 ← Study activity: the one reader of what the learner studied (events, mock exams, reading), read by Today and the speaking guardrail (53-1)
 │   ├── progression/              ← Clean Architecture (learner progression)
 │   ├── quiz/                     ← Clean Architecture (strategies/, services/, repositories/)
 │   ├── radicals/                 ← Simple CRUD (radical data)
@@ -124,7 +125,7 @@ src/
 
 ### Key Features
 
-- **Modular Monolith**: 34 self-contained modules under `modules/`, each owning its domain
+- **Modular Monolith**: 36 self-contained modules under `modules/`, each owning its domain
 - **Dependency Injection**: NestJS `@Module` DI — feature modules declare their controllers/providers and import shared infrastructure via `SharedModule`/`DatabaseModule`; services receive dependencies via constructor injection
 - **Fail-Open Caching**: Redis failures degrade gracefully to live API calls
 - **Repository Pattern**: All database access through repositories (abstracts Prisma)
@@ -205,7 +206,7 @@ hand-rolled `container.ts` composition root:
 
 - `src/nest/main.ts` — production entry (`node dist/nest/main.js`): runs
   `validateConfig()`, then `NestFactory.create(AppModule, { bodyParser: false })`
-- `src/nest/app.module.ts` — root module: imports 27 feature modules directly (`modules/pivot` is reached through the progression, readers, study and telemetry modules; `modules/retrieval` has no Nest module) plus
+- `src/nest/app.module.ts` — root module: imports 28 feature modules directly (`modules/pivot` is reached through the progression, readers, study and telemetry modules; `modules/retrieval` has no Nest module) plus
   `SharedModule` (which imports `DatabaseModule`) and `GuardsModule` (auth
   guards); registers the global `AppExceptionFilter` via `APP_FILTER`
 - `src/nest/configure-app.ts` — Express-adapter config: `/api` prefix, CORS

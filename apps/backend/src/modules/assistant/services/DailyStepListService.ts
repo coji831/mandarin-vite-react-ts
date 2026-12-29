@@ -20,11 +20,14 @@ import {
 } from "../types/daily-step-list.js";
 import { SKILL_DIMENSIONS } from "@mandarin/shared-constants";
 import type { AIUsageContext } from "../../ai/index.js";
+import type { StudyActivityReader } from "../../progress/index.js";
 
 export interface DailyStepListServiceDeps {
   reviews: Pick<ReviewRepository, "findByUserAndTypes">;
   wordPool: Pick<DailyPlanWordPoolRepository, "findHsk12WordIds" | "findHsk1WordIds">;
   studiedSet: Pick<StudiedSetLoader, "load">;
+  /** The study-activity reader: `daysSinceLastActivity` reads it (Epic 53 / Story 53-1). */
+  studyActivity: Pick<StudyActivityReader, "latest">;
 }
 
 const DAY_MS = 86_400_000;
@@ -58,9 +61,7 @@ export class DailyStepListService {
     const dueAt = schedule.map((row) =>
       row.nextReview ? new Date(row.nextReview).getTime() : now,
     );
-    const lastReviews = schedule.flatMap((row) =>
-      row.lastReviewed ? [new Date(row.lastReviewed).getTime()] : [],
-    );
+    const lastStudy = await this.deps.studyActivity.latest(userId);
 
     const tasks = scheduleDailyPlanTasks({
       reviewDueCount: Math.min(dueAt.filter((at) => at <= now).length, RUN_REVIEW_CAP),
@@ -73,8 +74,8 @@ export class DailyStepListService {
       ...buildDailyStepList(tasks),
       newWordsLeft: hsk1WordIds.filter(isNew).length,
       dueTomorrow: dueAt.filter((at) => at > now && at <= now + DAY_MS).length,
-      daysSinceLastReview:
-        lastReviews.length === 0 ? null : Math.floor((now - Math.max(...lastReviews)) / DAY_MS),
+      daysSinceLastActivity:
+        lastStudy === null ? null : Math.floor((now - lastStudy.getTime()) / DAY_MS),
     };
   }
 }

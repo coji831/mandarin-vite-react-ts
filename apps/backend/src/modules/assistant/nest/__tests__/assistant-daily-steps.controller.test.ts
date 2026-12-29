@@ -26,7 +26,7 @@ const STEP_LIST: DailyStepList = {
   totalEstimateMinutes: 12,
   newWordsLeft: 120,
   dueTomorrow: 10,
-  daysSinceLastReview: 0,
+  daysSinceLastActivity: 0,
 };
 
 function authedRequest(userId: string): Request {

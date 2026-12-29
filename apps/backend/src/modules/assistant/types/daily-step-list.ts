@@ -29,7 +29,7 @@ export const EMPTY_DAILY_STEP_LIST: DailyStepList = {
   totalEstimateMinutes: 0,
   newWordsLeft: 0,
   dueTomorrow: 0,
-  daysSinceLastReview: null,
+  daysSinceLastActivity: null,
 };
 
 /** The most due words one run takes, so the card never promises more than a sitting. */

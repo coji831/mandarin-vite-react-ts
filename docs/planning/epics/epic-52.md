@@ -3,7 +3,7 @@ purpose: "Epic 52 plan: a first visit that gives value, then a skippable goal an
 status: ratified
 last-verified: 2026-12-28
 type: planning
-epic-status: planned
+epic-status: completed
 dependencies: [50, 51]
 ---
 

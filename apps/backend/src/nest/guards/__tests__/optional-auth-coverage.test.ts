@@ -1487,6 +1487,8 @@ describe("OptionalAuthGuard coverage inventory (Story 25-1)", () => {
     expect(srsFiles).toEqual([
       "src/modules/bridge/repositories/BridgeRepository.ts",
       "src/modules/pivot/repositories/PivotRepository.ts",
+      // Epic 53 / Story 53-2: `GET /v1/progress/summary` is `RequireAuthGuard` (a guest gets 401 before any read).
+      "src/modules/progress/repositories/ProgressSummaryRepository.ts",
       "src/modules/readers/repositories/ReadersRepository.ts",
       "src/modules/review/repositories/ReviewRepository.ts",
       "src/modules/study/repositories/StudyQueueRepository.ts",

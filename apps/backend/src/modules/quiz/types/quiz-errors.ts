@@ -32,3 +32,11 @@ export class QuizAttemptForbiddenError extends Error {
     this.name = "QuizAttemptForbiddenError";
   }
 }
+
+/** A sandhi drill result whose score or total is outside 0..total, or total outside 1..100 (Epic 53 / Story 53-1). */
+export class InvalidSandhiDrillResultError extends Error {
+  constructor() {
+    super("Failed to create quiz attempt: sandhi drill result is out of range");
+    this.name = "InvalidSandhiDrillResultError";
+  }
+}

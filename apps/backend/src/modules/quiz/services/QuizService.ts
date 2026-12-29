@@ -15,6 +15,7 @@ import type { ComprehensionQuestion } from "../strategies/ComprehensionQuizStrat
 import { isAcceptedComprehensionAnswer } from "../utils/comprehension-answer.js";
 import { parseFailedItemFields } from "../validation/failed-item.js";
 import {
+  InvalidSandhiDrillResultError,
   QuizAnswerValidationError,
   QuizAttemptForbiddenError,
   QuizAttemptNotFoundError,
@@ -27,6 +28,10 @@ import {
 import type { ComprehensionPassage, QuizStrategy } from "../types/index.js";
 
 const logger = createLogger("QuizService");
+
+/** The sandhi drill quiz type and its pass mark (owner decision, Epic 53 / Story 53-1). */
+export const SANDHI_DRILL_QUIZ_TYPE = "sandhi-drill";
+export const SANDHI_DRILL_PASS_THRESHOLD = 0.7;
 
 import type { QuizAttempt, QuizAttemptAnswer } from "@prisma/client";
 
@@ -141,6 +146,49 @@ export class QuizService {
       metadata,
       passageId,
     });
+  }
+
+  /**
+   * Save a finished sandhi drill (Epic 53 / Story 53-1): one completed attempt with the score and total,
+   * and a `quiz_completed` activity event. The pass mark is `SANDHI_DRILL_PASS_THRESHOLD` (owner decision).
+   */
+  async createSandhiDrillAttempt(
+    userId: string,
+    input: { score: number; total: number; metadata?: unknown },
+  ): Promise<QuizAttempt> {
+    const { score, total, metadata } = input;
+    if (!Number.isInteger(total) || total < 1 || total > 100)
+      throw new InvalidSandhiDrillResultError();
+    if (!Number.isInteger(score) || score < 0 || score > total) {
+      throw new InvalidSandhiDrillResultError();
+    }
+
+    const attempt = await this.quizRepository.createQuizAttempt({
+      userId,
+      quizType: SANDHI_DRILL_QUIZ_TYPE,
+      phase: 1,
+      metadata,
+      passageId: null,
+    });
+    const passed = score / total >= SANDHI_DRILL_PASS_THRESHOLD;
+    const completed = await this.quizRepository.completeQuizAttempt(attempt.id, {
+      totalScore: score,
+      maxScore: total,
+      passed,
+    });
+    const payload: QuizCompletedPayload = {
+      quizType: SANDHI_DRILL_QUIZ_TYPE,
+      passed,
+      totalScore: score,
+      maxScore: total,
+      accuracy: score / total,
+    };
+    try {
+      this.activityService.record(userId, { type: "quiz_completed", payload });
+    } catch (err) {
+      logger.warn("Failed to record quiz_completed activity event", err);
+    }
+    return completed;
   }
 
   async submitAnswer(

@@ -6,7 +6,18 @@
 import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
+
+/** The session route in this test: a heading, and the query string the screen navigated with. */
+function SessionEcho() {
+  const { search } = useLocation();
+  return (
+    <>
+      <h1>Session run</h1>
+      <p data-testid="session-search">{search}</p>
+    </>
+  );
+}
 import { TodayBackView } from "../TodayBackView";
 
 const STEP_LIST = {
@@ -14,7 +25,7 @@ const STEP_LIST = {
   totalEstimateMinutes: 8,
   newWordsLeft: 0,
   dueTomorrow: 0,
-  daysSinceLastReview: null,
+  daysSinceLastActivity: null,
 };
 
 function renderBack() {
@@ -22,8 +33,7 @@ function renderBack() {
     <MemoryRouter initialEntries={["/"]}>
       <Routes>
         <Route path="/" element={<TodayBackView stepList={STEP_LIST} />} />
-        <Route path="/session" element={<h1>Session run</h1>} />
-        <Route path="/progress" element={<h1>Progress</h1>} />
+        <Route path="/session" element={<SessionEcho />} />
       </Routes>
     </MemoryRouter>,
   );
@@ -50,12 +60,13 @@ describe("TodayBackView", () => {
     expect(await screen.findByRole("heading", { name: "Session run" })).toBeInTheDocument();
   });
 
-  it("opens Progress from See everything waiting", async () => {
+  it("opens the due-word review from See everything waiting", async () => {
     const user = userEvent.setup();
     renderBack();
 
     await user.click(screen.getByRole("button", { name: "See everything waiting" }));
 
-    expect(await screen.findByRole("heading", { name: "Progress" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Session run" })).toBeInTheDocument();
+    expect(screen.getByTestId("session-search")).toHaveTextContent("?type=word&filter=due");
   });
 });

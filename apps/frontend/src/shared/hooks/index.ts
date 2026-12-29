@@ -30,3 +30,4 @@ export { useHanzi } from "./useHanzi";
 export type { UseHanziResult } from "./useHanzi";
 export { useSamePathGuard } from "./useSamePathGuard";
 export { useReportNotFound, type NotFoundContext } from "./useReportNotFound";
+export { useHideMenu, type MenuContext } from "./useHideMenu";

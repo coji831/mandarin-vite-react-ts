@@ -361,14 +361,4 @@ export class ReviewRepository {
       },
     });
   }
-
-  /**
-   * Count ReviewLog rows for a user in `[from, to)`. Read-only; consumed by the
-   * speaking guardrail (Epic 37) to tell "learning but not speaking" from "away".
-   */
-  async countReviewLogsBetween(userId: string, from: Date, to: Date): Promise<number> {
-    return this.db.reviewLog.count({
-      where: { userId, timestamp: { gte: from, lt: to } },
-    });
-  }
 }

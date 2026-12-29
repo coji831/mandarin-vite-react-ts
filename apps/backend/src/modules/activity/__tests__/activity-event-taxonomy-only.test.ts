@@ -40,6 +40,7 @@ const EXPECTED_ACTIVITY_EVENT_TYPES = [
   "track_selected",
   "reader_tokens_opened",
   "typing_candidate_wrong",
+  "listening_practice_completed",
 ];
 
 const TAXONOMY_ONLY_MEMBERS = [...TAXONOMY_ONLY_ACTIVITY_EVENT_TYPES];
@@ -61,14 +62,14 @@ function withPayloadOverride(event: ActivityEventInput, overrides: Record<string
   return { type: event.type, payload };
 }
 
-describe("ActivityEvent 15-member union parity (Story 32-6)", () => {
+describe("ActivityEvent 16-member union parity (Story 32-6)", () => {
   it("discriminated union keys match ACTIVITY_EVENT_TYPES exactly (both directions)", () => {
     const unionKeys = activityEventSchema.options.map(
       (option) => option.shape.type.value as string,
     );
 
-    expect(unionKeys).toHaveLength(15);
-    expect(new Set(unionKeys).size).toBe(15);
+    expect(unionKeys).toHaveLength(16);
+    expect(new Set(unionKeys).size).toBe(16);
     expect([...unionKeys].sort()).toEqual([...ACTIVITY_EVENT_TYPES].sort());
     expect([...ACTIVITY_EVENT_TYPES]).toEqual(EXPECTED_ACTIVITY_EVENT_TYPES);
 

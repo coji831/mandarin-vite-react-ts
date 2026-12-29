@@ -53,3 +53,26 @@ export class ExamAttemptRepository implements ExamAttemptStore {
     }
   }
 }
+
+/** The completed-exam times a study-activity reader needs (Epic 53 / Story 53-1). A read only. */
+export class ExamAttemptTimeReader {
+  /** The `completedAt` of one learner's mock exams in `[from, to)`, oldest first. */
+  async completedTimesBetween(userId: string, from: Date, to: Date): Promise<Date[]> {
+    const rows = await prisma.examAttempt.findMany({
+      where: { userId, completedAt: { gte: from, lt: to } },
+      select: { completedAt: true },
+      orderBy: { completedAt: "asc" },
+    });
+    return rows.map((row) => row.completedAt);
+  }
+
+  /** The latest `completedAt` of one learner's mock exams, or null when there is none. */
+  async latestCompletedTime(userId: string): Promise<Date | null> {
+    const row = await prisma.examAttempt.findFirst({
+      where: { userId },
+      select: { completedAt: true },
+      orderBy: { completedAt: "desc" },
+    });
+    return row ? row.completedAt : null;
+  }
+}

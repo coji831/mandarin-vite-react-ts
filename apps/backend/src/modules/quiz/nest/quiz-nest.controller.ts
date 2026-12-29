@@ -74,7 +74,8 @@ import type { IAIQuota } from "@mandarin/shared-types";
 import { createLogger } from "../../../shared/utils/logger.js";
 import { currentRequestId } from "../../../shared/observability/request-context.js";
 import { areTonesEquivalent, normalizePinyinForComparison } from "@mandarin/shared-utils";
-import { QuizService } from "../services/QuizService.js";
+import { QuizService, SANDHI_DRILL_QUIZ_TYPE } from "../services/QuizService.js";
+import { InvalidSandhiDrillResultError } from "../types/quiz-errors.js";
 import { parseFailedItemFields } from "../validation/failed-item.js";
 import {
   QuizAnswerValidationError,
@@ -127,10 +128,44 @@ export class QuizNestController {
   @UseGuards(OptionalAuthGuard, DenyAdminStudyWriteGuard)
   async createQuizAttempt(
     @Body()
-    body: { quizType?: string; phase?: number; metadata?: unknown; passageId?: string },
+    body: {
+      quizType?: string;
+      phase?: number;
+      metadata?: unknown;
+      passageId?: string;
+      score?: unknown;
+      total?: unknown;
+    },
     @Req() req: Request,
   ): Promise<unknown> {
     const userId = req.userId;
+    // A sandhi drill result (Epic 53 / Story 53-1) with both score and total is saved as a completed attempt.
+    if (
+      body.quizType === SANDHI_DRILL_QUIZ_TYPE &&
+      body.score !== undefined &&
+      body.total !== undefined &&
+      userId
+    ) {
+      try {
+        return await this.quizService.createSandhiDrillAttempt(userId, {
+          score: body.score as number,
+          total: body.total as number,
+          metadata: body.metadata,
+        });
+      } catch (error) {
+        if (error instanceof InvalidSandhiDrillResultError) {
+          throw new BadRequestException({
+            code: "VALIDATION_ERROR",
+            message: "Failed to create quiz attempt",
+          });
+        }
+        logger.error("Error creating sandhi drill attempt", error);
+        throw new InternalServerErrorException({
+          code: "INTERNAL_ERROR",
+          message: "Failed to create quiz attempt",
+        });
+      }
+    }
     try {
       if (!userId) {
         // Guest user — return mock attempt (no persistence, no tracking)

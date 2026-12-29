@@ -28,6 +28,7 @@ const EXPECTED_EVENT_TYPES = [
   "track_selected",
   "reader_tokens_opened",
   "typing_candidate_wrong",
+  "listening_practice_completed",
 ];
 
 const VALID_EVENTS = {
@@ -77,8 +78,8 @@ const VALID_EVENTS = {
 } as const;
 
 describe("ActivityEvent taxonomy contract (shared-types)", () => {
-  it("exports exactly the 15 closed taxonomy members in README order", () => {
-    expect(ACTIVITY_EVENT_TYPES).toHaveLength(15);
+  it("exports exactly the 16 closed taxonomy members in README order", () => {
+    expect(ACTIVITY_EVENT_TYPES).toHaveLength(16);
     expect([...ACTIVITY_EVENT_TYPES]).toEqual(EXPECTED_EVENT_TYPES);
   });
 

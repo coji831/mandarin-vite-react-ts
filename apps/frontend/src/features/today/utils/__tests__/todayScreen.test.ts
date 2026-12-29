@@ -11,14 +11,14 @@ const DUE: DailyStepList = {
   totalEstimateMinutes: 8,
   newWordsLeft: 0,
   dueTomorrow: 0,
-  daysSinceLastReview: null,
+  daysSinceLastActivity: null,
 };
 const NOTHING_DUE: DailyStepList = {
   steps: [],
   totalEstimateMinutes: 0,
   newWordsLeft: 0,
   dueTomorrow: 0,
-  daysSinceLastReview: null,
+  daysSinceLastActivity: null,
 };
 
 describe("resolveTodayScreen", () => {
@@ -126,7 +126,7 @@ describe("resolveTodayScreen after a finished run", () => {
     totalEstimateMinutes: 4,
     newWordsLeft: 100,
     dueTomorrow: 0,
-    daysSinceLastReview: 0,
+    daysSinceLastActivity: 0,
   });
   const base = { online: true, stepListStatus: "ready" as const, finishedToday: true };
 

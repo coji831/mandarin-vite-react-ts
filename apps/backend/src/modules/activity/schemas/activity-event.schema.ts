@@ -24,6 +24,7 @@ import type {
   ConversationTurnPayload,
   GatePassedPayload,
   LearningTrack,
+  ListeningPracticeCompletedPayload,
   PinyinRevealLoggedPayload,
   QuizCompletedPayload,
   RegisterCtaShownPayload,
@@ -308,6 +309,16 @@ export const typingCandidateWrongEventSchema = z
   })
   .strict();
 
+/** A finished listening practice (Epic 53 / Story 53-1): the base fields only. */
+export const listeningPracticeCompletedPayloadSchema = activityEventPayloadBaseSchema;
+
+export const listeningPracticeCompletedEventSchema = z
+  .object({
+    type: z.literal("listening_practice_completed"),
+    payload: listeningPracticeCompletedPayloadSchema,
+  })
+  .strict();
+
 export const activityEventSchema = z.discriminatedUnion("type", [
   conversationStartedEventSchema,
   conversationTurnEventSchema,
@@ -324,6 +335,7 @@ export const activityEventSchema = z.discriminatedUnion("type", [
   trackSelectedEventSchema,
   readerTokensOpenedEventSchema,
   typingCandidateWrongEventSchema,
+  listeningPracticeCompletedEventSchema,
 ]);
 
 // ─── Recursive no-PII rule (Epic 32 / Story 32-3) ───────────────────────────
@@ -473,6 +485,12 @@ export type ActivityEventSchemaContractCheck = [
   Expect<IsSame<z.infer<typeof quizCompletedPayloadSchema>, QuizCompletedPayload>>,
   Expect<IsSame<z.infer<typeof gatePassedPayloadSchema>, GatePassedPayload>>,
   Expect<IsSame<z.infer<typeof trackSelectedPayloadSchema>, TrackSelectedPayload>>,
+  Expect<
+    IsSame<
+      z.infer<typeof listeningPracticeCompletedPayloadSchema>,
+      ListeningPracticeCompletedPayload
+    >
+  >,
   Expect<IsSame<z.infer<typeof learningTrackSchema>, LearningTrack>>,
   Expect<IsSame<z.infer<typeof activityEventSchema>, ActivityEventInput>>,
 ];
