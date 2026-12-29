@@ -40,7 +40,7 @@ export function LoginForm({ onSwitchToRegister, onClose, onSuccess }: LoginFormP
   };
 
   return (
-    <form className="flex flex-col gap-md p-md min-w-0 w-full" onSubmit={handleSubmit}>
+    <form className="flex flex-col gap-md min-w-0 w-full" onSubmit={handleSubmit}>
       {/* h1: the form owns the page title (the page renders no PageHeader and no top bar) */}
       <div className="flex items-center gap-sm">
         {onClose && (
