@@ -410,7 +410,7 @@ components:
         - totalEstimateMinutes
         - newWordsLeft
         - dueTomorrow
-        - daysSinceLastReview
+        - daysSinceLastActivity
       properties:
         steps:
           type: array
@@ -426,7 +426,7 @@ components:
         dueTomorrow:
           type: integer
           minimum: 0
-        daysSinceLastReview:
+        daysSinceLastActivity:
           type: integer
           nullable: true
           minimum: 0

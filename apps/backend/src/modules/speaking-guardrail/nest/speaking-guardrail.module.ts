@@ -11,15 +11,16 @@ import { Module } from "@nestjs/common";
 import { SpeakingGuardrailNestController } from "./speaking-guardrail-nest.controller.js";
 import { SpeakingGuardrailRepository } from "../repositories/SpeakingGuardrailRepository.js";
 import { SpeakingGuardrailService } from "../services/SpeakingGuardrailService.js";
-import { SrsReadingActivityReader } from "../services/LearningActivityReader.js";
 import { GuardsModule } from "../../../nest/guards/guards.module.js";
 import { ReleaseFlagsModule } from "../../release-flags/index.js";
 import { ActivityService } from "../../activity/index.js";
 import { ActivityModule } from "../../activity/nest/activity.module.js";
 import { LearnerTrackService } from "../../progression/index.js";
 import { ProgressionModule } from "../../progression/nest/progression.module.js";
-import { ReadersRepository } from "../../readers/index.js";
-import { ReviewRepository } from "../../review/index.js";
+import { ActivityStudyReads } from "../../activity/index.js";
+import { ExamAttemptTimeReader } from "../../exam-prep/index.js";
+import { ReadingSessionTimeReader } from "../../readers/index.js";
+import { StudyActivityReader } from "../../progress/index.js";
 
 @Module({
   imports: [GuardsModule, ProgressionModule, ActivityModule, ReleaseFlagsModule],
@@ -36,10 +37,11 @@ import { ReviewRepository } from "../../review/index.js";
         new SpeakingGuardrailService(repository, {
           learnerTrack,
           activity,
-          learningActivity: new SrsReadingActivityReader(
-            new ReviewRepository(),
-            new ReadersRepository(),
-          ),
+          learningActivity: new StudyActivityReader({
+            events: new ActivityStudyReads(),
+            exams: new ExamAttemptTimeReader(),
+            readings: new ReadingSessionTimeReader(),
+          }),
         }),
       inject: [SpeakingGuardrailRepository, LearnerTrackService, ActivityService],
     },

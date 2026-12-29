@@ -97,7 +97,7 @@ existing banner over `progress-expired` or `exams-expired`; guest -> `progress-g
 
 | #    | Story                                         | Status  | Commit |
 | ---- | --------------------------------------------- | ------- | ------ |
-| 53-1 | [Study activity](story-53-1-activity.md)      | planned | —      |
+| 53-1 | [Study activity](story-53-1-activity.md)      | completed | —    |
 | 53-2 | [Progress numbers](story-53-2-summary.md)     | planned | —      |
 | 53-3 | [Progress screen](story-53-3-screen.md)       | planned | —      |
 | 53-4 | [Past exams and quizzes](story-53-4-exams.md) | planned | —      |
@@ -124,6 +124,8 @@ No criterion needs a person to judge sound or speech.
 - **Any study action counts (2026-12-29)** — owner; "reviews" counts card ratings only; the week starts Monday.
 - **Past exams list scores only (2026-12-29)** — owner.
 - **Level 1 is fixed** until epic 55 adds the HSK goal; the frame draws "HSK 1".
+- **Sandhi drill pass mark is 0.6 (2026-12-29)** — owner, asked at build time: a drill saved with score/total is
+  `passed` at 60% or more, the same bar as the comprehension quiz.
 
 ## Design note
 

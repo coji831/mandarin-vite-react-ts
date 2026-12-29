@@ -2,7 +2,7 @@
 purpose: "Backend modulith architecture — modules, shared infrastructure, layer responsibilities"
 status: active
 last-verified: 2026-12-23
-covers: activity, ai, assistant, audio, audit, auth, bridge, carryover-weight, characters, chengyu, curriculum-hsk-admin, exam-prep, foundations, goal-router, grammar, health, mnemonics, observability, phonetic-clusters, pivot, preferences, progression, quiz, radicals, readers, release-flags, retrieval, review, speaking-guardrail, speech-scoring, study, telemetry, tone-gate, words
+covers: activity, ai, assistant, audio, audit, auth, bridge, carryover-weight, characters, chengyu, curriculum-hsk-admin, exam-prep, foundations, goal-router, grammar, health, mnemonics, observability, phonetic-clusters, pivot, preferences, progress, progression, quiz, radicals, readers, release-flags, retrieval, review, speaking-guardrail, speech-scoring, study, telemetry, tone-gate, words
 type: architecture
 ---
 
@@ -53,6 +53,7 @@ src/
 │   ├── phonetic-clusters/        ← DB-driven phonetic cluster browser
 │   ├── preferences/              ← Learner display preferences: GET and PUT /v1/preferences/script (49-2)
 │   ├── pivot/                    ← Pivot module barrel: the neutral cross-module surface for pivot status (Epic 40, Story 40-5)
+│   ├── progress/                 ← Study activity: the one reader of what the learner studied (events, mock exams, reading), read by Today and the speaking guardrail (53-1)
 │   ├── progression/              ← Clean Architecture (learner progression)
 │   ├── quiz/                     ← Clean Architecture (strategies/, services/, repositories/)
 │   ├── radicals/                 ← Simple CRUD (radical data)

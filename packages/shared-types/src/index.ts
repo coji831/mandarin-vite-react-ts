@@ -444,6 +444,7 @@ export const ACTIVITY_EVENT_TYPES = [
   "track_selected",
   "reader_tokens_opened",
   "typing_candidate_wrong",
+  "listening_practice_completed",
 ] as const;
 
 export type ActivityEventType = (typeof ACTIVITY_EVENT_TYPES)[number];
@@ -556,6 +557,9 @@ export interface ReaderTokensOpenedPayload extends ActivityEventPayloadBase {
   tokenCount: number;
 }
 
+/** A finished listening practice (Epic 53 / Story 53-1). It carries no fields beyond the base. */
+export type ListeningPracticeCompletedPayload = ActivityEventPayloadBase;
+
 /** A wrong Pinyin-IME candidate (Story 40-5: homophone clusters). The candidate is not stored. */
 export interface TypingCandidateWrongPayload extends ActivityEventPayloadBase {
   itemId: string;
@@ -578,7 +582,8 @@ export type ActivityEventInput =
   | { type: "register_cta_shown"; payload: RegisterCtaShownPayload }
   | { type: "track_selected"; payload: TrackSelectedPayload }
   | { type: "reader_tokens_opened"; payload: ReaderTokensOpenedPayload }
-  | { type: "typing_candidate_wrong"; payload: TypingCandidateWrongPayload };
+  | { type: "typing_candidate_wrong"; payload: TypingCandidateWrongPayload }
+  | { type: "listening_practice_completed"; payload: ListeningPracticeCompletedPayload };
 
 /** Persisted ActivityEvent row as read by consumers (server-time anchored). */
 export type ActivityEventRecord = ActivityEventInput & {

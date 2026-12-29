@@ -453,7 +453,7 @@ const DAILY_STEPS = {
   totalEstimateMinutes: 12,
   newWordsLeft: 120,
   dueTomorrow: 10,
-  daysSinceLastReview: 0,
+  daysSinceLastActivity: 0,
 };
 
 /** A review item as the server sends it: numbered `pinyin`, plain `pinyinPlain`, no tone number. */
@@ -664,7 +664,7 @@ async function stubApi(page, state) {
             : {
                 ...DAILY_STEPS,
                 totalEstimateMinutes: state.focus === "hsk" ? 15 : 12,
-                daysSinceLastReview: state.away ?? 0,
+                daysSinceLastActivity: state.away ?? 0,
               };
         return json(200, { success: true, data: list });
       }

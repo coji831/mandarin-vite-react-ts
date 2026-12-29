@@ -86,18 +86,26 @@ describe("DailyStepListService (Story 51-2)", () => {
     hsk12Ids?: string[];
     hsk1Ids?: string[];
     studiedKeys?: string[];
+    /** Days since the learner last studied; null = never (Epic 53 / Story 53-1). */
+    lastStudyDaysAgo?: number | null;
   }) {
     const findByUserAndTypes = vi.fn(async () => options.rows ?? []);
     const findHsk12WordIds = vi.fn(async () => options.hsk12Ids ?? []);
     const findHsk1WordIds = vi.fn(async () => options.hsk1Ids ?? []);
     const load = vi.fn(async () => new Set(options.studiedKeys ?? []));
+    const latest = vi.fn(async () =>
+      options.lastStudyDaysAgo == null
+        ? null
+        : new Date(Date.now() - options.lastStudyDaysAgo * DAY - 60_000),
+    );
     const service = new DailyStepListService({
       // The service reads only the schedule fields of a row.
       reviews: { findByUserAndTypes: findByUserAndTypes as never },
       wordPool: { findHsk12WordIds, findHsk1WordIds },
       studiedSet: { load },
+      studyActivity: { latest },
     });
-    return { service, findByUserAndTypes, findHsk12WordIds, load };
+    return { service, findByUserAndTypes, findHsk12WordIds, load, latest };
   }
 
   it("returns the empty list to a guest with no read", async () => {
@@ -127,6 +135,7 @@ describe("DailyStepListService (Story 51-2)", () => {
       rows: [row("w-a", 0), row("w-b", -2), row("w-c", 1, 3), row("w-other", 0)],
       hsk12Ids: ids,
       hsk1Ids: ids,
+      lastStudyDaysAgo: 3,
     });
 
     await expect(service.getStepList(USER_ACTOR)).resolves.toEqual({
@@ -137,7 +146,7 @@ describe("DailyStepListService (Story 51-2)", () => {
       totalEstimateMinutes: 12,
       newWordsLeft: 6,
       dueTomorrow: 1,
-      daysSinceLastReview: 3,
+      daysSinceLastActivity: 3,
     });
     expect(findByUserAndTypes).toHaveBeenCalledWith("user-1", ["word"]);
   });

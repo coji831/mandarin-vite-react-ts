@@ -7,3 +7,4 @@ export { ReadersService } from "./services/ReadersService.js";
 export { ReadersRepository } from "./repositories/ReadersRepository.js";
 export { SegmenterService } from "./services/SegmenterService.js";
 export { ReadersAudioService } from "./services/ReadersAudioService.js";
+export { ReadingSessionTimeReader } from "./repositories/ReadingSessionTimeReader.js";

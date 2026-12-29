@@ -41,7 +41,7 @@ const STEP_LIST = {
     totalEstimateMinutes: 12,
     newWordsLeft: 120,
     dueTomorrow: 10,
-    daysSinceLastReview: 0,
+    daysSinceLastActivity: 0,
   },
 };
 
@@ -261,7 +261,7 @@ describe("TodayView", () => {
       http.get(DAILY_STEPS_URL, () =>
         HttpResponse.json({
           success: true,
-          data: { ...STEP_LIST.data, daysSinceLastReview: 3 },
+          data: { ...STEP_LIST.data, daysSinceLastActivity: 3 },
         }),
       ),
       http.get(FOCUS_URL, () => HttpResponse.json({ success: true, data: { focus: "everyday" } })),

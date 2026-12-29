@@ -14,6 +14,10 @@ import { ActivityModule, ActivityService } from "../../activity/index.js";
 import { SharedModule } from "../../../nest/shared/shared.module.js";
 import { CacheService } from "../../../shared/infrastructure/cache/CacheService.js";
 import { ReviewRepository } from "../../review/index.js";
+import { ActivityStudyReads } from "../../activity/index.js";
+import { ExamAttemptTimeReader } from "../../exam-prep/index.js";
+import { ReadingSessionTimeReader } from "../../readers/index.js";
+import { StudyActivityReader } from "../../progress/index.js";
 import {
   AiModule,
   AI_GATEWAY,
@@ -257,7 +261,17 @@ import { NudgePreferenceNestController } from "./nudge-preference-nest.controlle
         reviews: ReviewRepository,
         wordPool: DailyPlanWordPoolRepository,
         studiedSet: StudiedSetLoader,
-      ) => createDailyStepListService({ reviews, wordPool, studiedSet }),
+      ) =>
+        createDailyStepListService({
+          reviews,
+          wordPool,
+          studiedSet,
+          studyActivity: new StudyActivityReader({
+            events: new ActivityStudyReads(),
+            exams: new ExamAttemptTimeReader(),
+            readings: new ReadingSessionTimeReader(),
+          }),
+        }),
       inject: [ReviewRepository, DailyPlanWordPoolRepository, StudiedSetLoader],
     },
   ],

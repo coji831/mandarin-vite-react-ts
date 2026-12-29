@@ -29,7 +29,7 @@ const STEP_LIST = {
     totalEstimateMinutes: 8,
     newWordsLeft: 120,
     dueTomorrow: 10,
-    daysSinceLastReview: 0,
+    daysSinceLastActivity: 0,
   },
 };
 

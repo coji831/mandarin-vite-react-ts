@@ -97,6 +97,36 @@ export class ActivityEventRepository {
   }
 
   /**
+   * The creation times of one learner's events of the given types in `[from, to)`, oldest first (Epic 53 / Story
+   * 53-1: the study-activity reader). An empty type list reads nothing.
+   */
+  async studyTimesBetween(
+    userId: string,
+    types: readonly string[],
+    from: Date,
+    to: Date,
+  ): Promise<Date[]> {
+    if (types.length === 0) return [];
+    const rows = await prisma.activityEvent.findMany({
+      where: { userId, type: { in: [...types] }, createdAt: { gte: from, lt: to } },
+      select: { createdAt: true },
+      orderBy: { createdAt: "asc" },
+    });
+    return rows.map((row) => row.createdAt);
+  }
+
+  /** The latest creation time of one learner's events of the given types, or null (Epic 53 / Story 53-1). */
+  async latestStudyTime(userId: string, types: readonly string[]): Promise<Date | null> {
+    if (types.length === 0) return null;
+    const row = await prisma.activityEvent.findFirst({
+      where: { userId, type: { in: [...types] } },
+      select: { createdAt: true },
+      orderBy: { createdAt: "desc" },
+    });
+    return row ? row.createdAt : null;
+  }
+
+  /**
    * List one learner's events of one type created at or after `since`, oldest first (Epic 45 /
    * Story 45-05 fitting-job read: `createdAt` and `payload` only). A read only.
    */

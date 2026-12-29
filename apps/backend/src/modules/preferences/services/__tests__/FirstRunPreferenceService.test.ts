@@ -141,3 +141,55 @@ describe("FirstRunPreferenceService.set", () => {
     expect(store.setSkip).not.toHaveBeenCalled();
   });
 });
+
+describe("FirstRunPreferenceService.set: listening practice (Epic 53 / Story 53-1)", () => {
+  function activityFake() {
+    return { record: vi.fn() };
+  }
+
+  it("a finished listening practice records listening_practice_completed", async () => {
+    const store = storeOf(null, null);
+    const activity = activityFake();
+    const service = new FirstRunPreferenceService(
+      store,
+      trackOf("standard_hsk"),
+      goalRouterFake(),
+      activity,
+    );
+
+    await service.set("u1", { step: "toneCheck", skipped: false });
+
+    expect(activity.record).toHaveBeenCalledWith("u1", {
+      type: "listening_practice_completed",
+      payload: {},
+    });
+  });
+
+  it("a skipped listening practice records no activity", async () => {
+    const activity = activityFake();
+    const service = new FirstRunPreferenceService(
+      storeOf(null, null),
+      trackOf("standard_hsk"),
+      goalRouterFake(),
+      activity,
+    );
+
+    await service.set("u1", { step: "toneCheck", skipped: true });
+
+    expect(activity.record).not.toHaveBeenCalled();
+  });
+
+  it("a start step records no listening activity", async () => {
+    const activity = activityFake();
+    const service = new FirstRunPreferenceService(
+      storeOf(null, null),
+      trackOf("standard_hsk"),
+      goalRouterFake(),
+      activity,
+    );
+
+    await service.set("u1", { step: "start", skipped: false });
+
+    expect(activity.record).not.toHaveBeenCalled();
+  });
+});

@@ -14,7 +14,7 @@ const STEP_LIST = {
   totalEstimateMinutes: 8,
   newWordsLeft: 0,
   dueTomorrow: 0,
-  daysSinceLastReview: null,
+  daysSinceLastActivity: null,
 };
 
 function renderBack() {
