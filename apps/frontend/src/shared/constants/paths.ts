@@ -27,8 +27,6 @@ const test_results = "/test/results";
 const read_page = "/read";
 // Placeholder until story 54-5 builds typing; it lands on the list, never on the reader.
 const read_typing = "/read/typing";
-// Retired page (Epic 54 / 54-2). Kept only for the content-plan control that still names it.
-const read_made_for_you = "/read/made-for-you";
 
 // Speak tab
 const speak_page = "/speak";
@@ -81,7 +79,6 @@ export {
   test_results,
   read_page,
   read_typing,
-  read_made_for_you,
   speak_page,
   speak_prompt,
   hsk_page,

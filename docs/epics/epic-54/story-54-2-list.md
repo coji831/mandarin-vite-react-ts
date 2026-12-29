@@ -15,7 +15,7 @@ Replaces `ReaderLibrary` at `/read`.
 - [x] Unfinished texts come first, then by known share, highest first; a finished text says "Read".
 - [x] A level with no text shows the empty notice; its button selects the nearest lower level that has one.
 - [x] `GET /v1/readers/passages` returns `knownShare` and `completed` per text, with backend tests for a guest, a new account (0) and a learner with studied words.
-- [x] The `/read/made-for-you` page and its route are removed; `/learn/made-for-you` redirects to `/read`. Partly: the content-plan strip still has an "Open Made for you" control that names `/read/made-for-you` (it lands on `/read`); see Not done.
+- [x] The `/read/made-for-you` page and its route are removed; `/learn/made-for-you` redirects to `/read`. The content-plan strip's "Open Made for you" control opens `/read` (owner decision); see Not done.
 
 ### Screens
 
@@ -58,7 +58,7 @@ Node `v26.15.1` for every run. Backend commit `c0d102b0`; frontend commit is thi
 - Interpretation: a finished text says "Read" in place of "N% known" after its title. A guest sees the title only.
 - Not done / limitations:
   - The frame's in-page "Menu" is not built; the app top bar already has the Menu on every page.
-  - `ContentPlanStrip` still has an "Open Made for you" control that names `/read/made-for-you` (it lands on `/read`). The owner has not decided whether it stays, changes or goes.
+  - `ContentPlanStrip` keeps its "Open Made for you" control and now opens `/read` (owner decision, 2026-12-29). The label is unchanged because no frame covers that screen; retitling it is a later decision.
   - `read-loading` uses the frame's "Loading…" text rather than a spine `Skeleton`.
   - Not checked in a browser: the 44px height of the level chips and cards, and the `e2e:screens` run.
   - The backend list reads every curated text's segments on first use (cached per passage); no timing was measured.
