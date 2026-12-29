@@ -3,7 +3,7 @@ purpose: "Epic 53 plan: Progress counts what the learner did, and past exams and
 status: ratified
 last-verified: 2026-12-29
 type: planning
-epic-status: planned
+epic-status: completed-with-gaps
 dependencies: [50, 51]
 ---
 
