@@ -14,6 +14,7 @@ Source: `content/seed/phase1/demo-passages.json` (six texts, one per level), see
 - [ ] Each sentence of all 18 has `translation`; the seed keeps the field and a second run writes nothing.
 - [ ] A test fails when a sentence has no translation, or a word of an HSK 1-2 text has no dictionary entry.
 - [ ] The owner reads the new Chinese and English before the story closes.
+- [ ] `GET /v1/readers/passages/:id` returns each sentence's `translation` (the segmenter's enrichment drops it today); a backend test and the shared type cover it.
 
 ### Rules
 

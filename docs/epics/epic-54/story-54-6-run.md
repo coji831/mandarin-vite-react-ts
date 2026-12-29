@@ -14,6 +14,9 @@ Replaces the three epic 51 stubs: the first library passage, pinyin as "meaning"
 - [ ] The run shows that text's first sentence, its translation behind "Show meaning", and "Play slowly".
 - [ ] Completing the step marks nothing finished; the text stays on the list until it is read in the reader.
 - [ ] Today's review count does not include the read step; "Read 1 short story" shows only when the step exists.
+- [ ] With nothing to review, Today's plan line has no "Review 0 words" part and the run opens at the read step.
+- [ ] `GET /v1/assistant/daily-steps` takes `tzOffsetMinutes` (minutes east of UTC, default 0) to decide "finished today".
+- [ ] The run's "% words you know" uses the `knownShare` rule, not the stored `knownWordRatio`.
 
 ### Screens
 

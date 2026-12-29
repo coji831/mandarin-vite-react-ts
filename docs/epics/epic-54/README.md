@@ -16,7 +16,7 @@ four-sentence passages with no translation, under a screen built around generati
 ## Scope
 
 **In:** the 20 screens below; 12 new HSK 1-2 texts and translations for all 18; the read step of the daily run;
-taking the reader off the old word popover.
+taking the reader off the old word popover; removing the "Made for you" page.
 
 **Out:** HSK goal -> 55; "Report" -> 57; removing the shared hub sheet -> 57; library pages -> 57; word-level audio
 highlight (no timing data).
@@ -92,9 +92,15 @@ Screens owned: `read` `read-guest` `read-empty` `read-loading` `read-error` `rea
 - **Hub sheet, 2026-12-29** (owner approved with this plan) — the roadmap says 54 removes it; other screens still use it, so 54 only
   takes the reader off it.
 
+- **Explain, 2026-12-29** — owner accepted the audit recommendation: the word sheet keeps it.
+- **Known share, 2026-12-29** — owner: studied words only; a new account reads 0%.
+- **Pinyin, 2026-12-29** — owner: "Show pinyin" for everyone, off at open; pills and the pivot panel leave the screen, so
+  the reader looks the same in every mode (epic 40's clean-Hanzi switch no longer changes it).
+- **Made for you, 2026-12-29** — owner: the page and route are removed; the backend stays.
+
 ## Design note
 
 Spine `Box`, `Button`, `Alert`, `Switch`, `TextInput`, `Skeleton`; the shared `Sheet`, `WordSheet` and level chips. No
 new spine component. Word buttons are at least 44px high. States per screen are in the stories. Frames approved:
 new `read-guest`, `read-loading`, `read-error`, `reader-loading`, `reader-error`, `char-nosave`; changed `read` (level
-chips), `reader` (Show pinyin), `typing` (Next), the word sheets (no Report).
+chips), `reader` (Show pinyin), `typing` (Next), the word sheets (no Report, adds Explain).
