@@ -80,9 +80,10 @@ Screens owned: `read` `read-guest` `read-empty` `read-loading` `read-error` `rea
 
 - 2026-12-30: Story 54-5 (pinyin typing) is committed as 12ef991c "feat(epic-54): pinyin typing practice". The working tree is clean.
 - 2026-12-30: The 54-5 frontend-engineer subagent reported "completed" but its final report was missing for a time; it was waiting on its own background work. Treated as a stalled subagent. It reported later, after the owner asked for a check. Its commit is 12ef991c.
-- 2026-12-30: Cause of the 54-5 stall (verified): the subagent was stuck for about 44 minutes on a shell command that ran `find / -path "*@coji831/spine-react*" -name package.json -maxdepth 8` (a whole-disk search) plus a grep, to locate the spine-react package and TextInput usage. It finally reported after the owner asked for a check. Its commit 12ef991c is on the branch.
+- 2026-12-30: Cause of the 54-5 stall: the 54-5 frontend-engineer subagent stalled on a shell command that ran `find /` with `-path "*@coji831/spine-react*" -name package.json -maxdepth 8` (a whole-disk search) plus a grep, to locate the spine-react package and TextInput usage. The owner stopped that command by hand. The subagent then delivered its final report. Its commit 12ef991c is on the branch.
 - 2026-12-30: The 54-5 story doc has a filled Verification table and Status "completed", but its Commits line is still "—" and has not been updated to 12ef991c.
 - 2026-12-30: The owner paused the build after 54-5. Stories 54-6 and 54-7 have not started. Commits are allowed for all stories (owner).
+- 2026-12-30: Lesson: subagents must not run whole-disk searches; locate packages with the repo's node_modules paths only.
 
 ## Verification (at close)
 
