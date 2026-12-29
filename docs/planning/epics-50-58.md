@@ -70,14 +70,14 @@ that file and adds its screens.
 
 The screens are in [`docs/design/ui-redesign/wireframes.html`](../design/ui-redesign/wireframes.html); open it in a
 browser. Each id below is a screen there (`wireframes.html#<id>`). The wireframe decides layout, flow and wording;
-spine decides the look. All 115 screens have one owner.
+spine decides the look. All 117 screens have one owner.
 
 | Epic | Screens | Ids                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | ---- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 50   | 3       | `menu` `menu-guest` `notfound`, plus the tabs and top bar on every screen                                                                                                                                                                                                                                                                                                                                                                                  |
 | 51   | 26      | `today-everyday` `today-hsk` `today-back` `today-done` `today-loading` `today-error` `today-offline` `today-resume` `session-front` `session-answer` `session-miss` `session-read` `session-read-rated` `session-write` `session-write-result` `session-sentence` `session-summary` `session-savefail` `session-expired` `session-new` `session-new-answer` `session-word-ni` `session-word-xihuan` `session-word-he` `session-word-cha` `session-word-ma` |
 | 52   | 21      | `today-guest` `today-guest-done` `today-nofocus` `today-tone-reminder` `today-carry-failed` `start` `start-savefail` `tone-intro` `tone-intro-2` `tone` `tone-checked` `tone-2` `tone-error` `guest-front` `guest-answer` `guest-read` `guest-summary` `register` `register-error` `login` `login-error`                                                                                                                                                   |
-| 53   | 9       | `progress` `progress-empty` `progress-guest` `progress-loading` `progress-error` `exams` `exams-empty` `exams-loading` `exams-error`                                                                                                                                                                                                                                                                                                                       |
+| 53   | 11      | `progress` `progress-empty` `progress-guest` `progress-loading` `progress-error` `progress-expired` `exams` `exams-empty` `exams-loading` `exams-error` `exams-expired`                                                                                                                                                                                                                                                                                    |
 | 54   | 14      | `read` `read-empty` `reader` `typing` `word-ni` `word-xihuan` `word-he` `word-cha` `word-ma` `char-ni` `char-xihuan` `char-he` `char-cha` `char-ma`                                                                                                                                                                                                                                                                                                        |
 | 55   | 14      | `hsk` `hsk-new` `hsk-resume` `hsk-guest` `hsk-grammar` `write` `write-result` `test-intro` `test-question` `test-leave` `test-results` `quick-intro` `quick-question` `quick-result`                                                                                                                                                                                                                                                                       |
 | 56   | 7       | `speak` `speak-guest` `speak-prompt` `speak-nomic` `speak-later` `speak-log` `speak-saved`                                                                                                                                                                                                                                                                                                                                                                 |
@@ -101,6 +101,12 @@ spine decides the look. All 115 screens have one owner.
   BM-3 and the one-way bridge in BM-4, and changes only by a BM decision.
 - **Phone width, contrast and keyboard use** are met in each epic; 58 takes only what is left.
 - **51 may split** in two when planned.
+
+## Carried from epic 53
+
+- **55:** "See results" on a past exam; count "Write" on the HSK page over the same writing list as Progress.
+- **56:** record listening and speaking per word, so Progress can count "Hear" and "Say".
+- **57:** the due-word review that "See everything waiting" opens moves with the review screens.
 
 ## Carried from epic 50
 

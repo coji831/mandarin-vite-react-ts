@@ -22,7 +22,8 @@ type: story
 ### Rules
 
 - Run it before the handoff; a check that was never run is not done.
-- Fixtures for the new responses are typed or checked against the shared types.
+- The screen check is untyped `.mjs`: the response shapes are checked by the backend and frontend tests, and the walk on a real backend confirms the page reads them.
+- `today-back` checks that "See everything waiting" opens the due-word review.
 
 ## Verification
 

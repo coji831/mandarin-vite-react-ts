@@ -16,7 +16,8 @@ type: story
 ### Acceptance criteria
 
 - [ ] `GET /v1/progress/summary` returns the README shape for the signed-in learner only; 401 for a guest.
-- [ ] The counts follow the README source table; `say` is `null`.
+- [ ] The counts follow the README source table; `hear` and `say` are `null`.
+- [ ] `tzOffsetMinutes` is minutes east of UTC; tests cover both sides of Monday 00:00 local, east and west.
 - [ ] A missing or out-of-range `tzOffsetMinutes` (beyond -840..840) is 400.
 
 ### Rules
