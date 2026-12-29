@@ -13,3 +13,16 @@ export {
   ProgressLoadingView,
   ProgressSummaryView,
 } from "./components/ProgressViews";
+export { useStudyHistory, HISTORY_LIMIT } from "./hooks/useStudyHistory";
+export type { StudyHistoryStatus, UseStudyHistoryResult } from "./hooks/useStudyHistory";
+export { fetchExamAttempts, fetchQuizAttempts } from "./services/studyHistoryService";
+export type { ExamAttemptRow, QuizAttemptRow } from "./types/studyHistory";
+export {
+  ExamsEmptyView,
+  ExamsErrorView,
+  ExamsExpiredView,
+  ExamsListView,
+  ExamsLoadingView,
+  ExamsTitleRow,
+} from "./components/ExamsViews";
+export { formatHistoryDate, quizName, examPartName } from "./utils/studyHistoryFormat";

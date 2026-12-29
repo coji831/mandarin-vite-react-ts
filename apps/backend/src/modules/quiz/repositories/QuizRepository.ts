@@ -29,8 +29,16 @@ export class QuizRepository {
     return prisma.quizAttempt.findUnique({ where: { id } });
   }
 
+  /**
+   * The learner's completed quiz attempts, newest `completedAt` first, at most 20 (Epic 53 / Story 53-4). An attempt
+   * still in progress is not listed.
+   */
   async findQuizAttemptsByUser(userId: string): Promise<QuizAttempt[]> {
-    return prisma.quizAttempt.findMany({ where: { userId }, orderBy: { createdAt: "desc" } });
+    return prisma.quizAttempt.findMany({
+      where: { userId, completedAt: { not: null } },
+      orderBy: { completedAt: "desc" },
+      take: 20,
+    });
   }
 
   async completeQuizAttempt(

@@ -7,7 +7,7 @@ type: story
 
 # Story 53-4: Past exams and quizzes
 
-**Status:** planned
+**Status:** completed
 
 ## Requirement
 
@@ -41,9 +41,26 @@ type: story
 
 ## Verification
 
-| Command | Result |
-| ------- | ------ |
+| Command                                                                      | Result                                                  |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------- |
+| `npm run check` (13 gates)                                                   | 13 pass                                                 |
+| `apps/backend`: `tsc --noEmit`                                               | clean                                                   |
+| `apps/backend`: `vitest run`                                                 | 377 files, 3826 tests pass                              |
+| `apps/backend`: `test:integration`, disposable `pinyinpal_test`, seeded      | 69 files, 568 tests pass (the quiz list suite included) |
+| `apps/frontend`: `tsc` (app config)                                          | clean                                                   |
+| `apps/frontend`: `vitest run src/pages/__tests__/ProgressExamsPage.test.tsx` | 9 of 9 pass                                             |
+| eslint on the progress feature, the exams page, the router and the constants | clean                                                   |
 
 ## Status
 
+- Completed. Landed: `/progress/exams` (`ProgressExamsPage`) with its guard (guest redirected to `/progress`; an ended
+  sign-in shows the expired frame, not the redirect); the rows, newest first, at most 20 of each; mock rows "HSK N mock ·
+  score of total" with part and date; quiz rows with name, score of maximum and date; the Back row, "New mock exam" and
+  "Take a quiz" controls; no "See results"; if either read fails the whole page shows the error frame.
+- `GET /v1/quiz/attempts` now returns completed attempts only, newest `completedAt` first, at most 20. Its callers were
+  checked before the change: the backend controller and its test; the frontend `getQuizAttempts` has no caller. The
+  exam history is not changed on the server; the page takes the newest 20.
+- Choices made here, not in the plan: the learner-facing quiz names ("Tone quiz", "Typing quiz", "Reading quiz" and so
+  on; "Quiz" for an unknown type); the part names "Listening" and "Reading". The owner should confirm the copy.
+- Page inventory: `/progress/exams` is listed as `ProgressExamsPage` with the settings archetype, as `/progress` is.
 - Commits: —

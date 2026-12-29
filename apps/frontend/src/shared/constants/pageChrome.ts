@@ -113,6 +113,7 @@ const ROUTE_ARCHETYPES: RouteArchetypeEntry[] = [
   { path: "/library/foundations/reference", exact: true, archetype: "reports" }, // reference index
   { path: "/assistant", exact: true, archetype: "detail" }, // AssistantPage (Epic 43 43-08)
   { path: "/progress", archetype: "settings" }, // ProgressPage
+  { path: "/progress/exams", exact: true, archetype: "settings" }, // ProgressExamsPage (Epic 53 / 53-4)
   { path: "/profile", archetype: "profile" }, // ProfilePage
   { path: "/settings", archetype: "settings" }, // SettingsPage
   { path: "/auth", archetype: "auth" }, // Login/Register (no rail)
