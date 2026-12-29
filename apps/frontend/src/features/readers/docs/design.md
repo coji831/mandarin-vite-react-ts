@@ -25,14 +25,13 @@ The feature folder is `features/readers/` (not `graded-readers`).
 | `/read`            | `pages/learn/readers/ReadersPage.tsx` | Library view (list archetype)                          |
 | `/read/:passageId` | `pages/learn/readers/ReadersPage.tsx` | One reading session (detail archetype, paper register) |
 
-`ReadersPage` has **no phase gate** (never called `usePhaseGate`): `/read` renders for every visitor, including a Phase-1 guest — phase is sequencing metadata only. Guests can browse the 6 demo passages read-only (no generate / sessions / bookmarks).
+`ReadersPage` (the reader) and `ReadListPage` (the list) have **no phase gate** (never called `usePhaseGate`): `/read` renders for every visitor, including a Phase-1 guest — phase is sequencing metadata only. Guests can browse the 6 demo passages read-only (no generate / sessions / bookmarks).
 
 ## Components
 
 | Component           | Source                             | Notes                                                                                                                                                                                                                                                                                                                                                                               |
 | ------------------- | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ReaderLibrary`     | `components/ReaderLibrary.tsx`     | HSK filter pills + passage card grid (3/2/1-col responsive); loading/error/empty/filtered-empty states                                                                                                                                                                                                                                                                              |
-| `PassageCard`       | `components/PassageCard.tsx`       | HSK badge, title, word count, bookmark toggle, completion checkmark (no known-word percentage — `knownWordRatio` is a stored constant, not a measurement)                                                                                                                                                                                                                           |
+| `ReadList`          | `components/ReadList.tsx`          | The read list at `/read` (Epic 54 / 54-2): HSK 1-6 chips, text cards (signed-in: "Title · N% known", guest: title, finished: "Title · Read"), loading, error (offline copy), and empty-level states with "Show an easier level"; props only                                                                                                                                         |
 | `ReadingView`       | `components/ReadingView.tsx`       | Sentence-by-sentence layout; integrates `AudioControlBar` + `SentenceDisplay`; drives `useAutoSaveProgress`; observes reading POSITION against the viewport and reveals `Finish reading` only at the last sentence                                                                                                                                                                  |
 | `SentenceDisplay`   | `components/SentenceDisplay.tsx`   | Per-sentence row (highlighted text + pinyin); per-sentence play button (shared `Icon`) routes `play(index, "single")` through the shared AudioManager; active highlight from the shared `audioStore`                                                                                                                                                                                |
 | `WordPopover`       | `components/WordPopover.tsx`       | Glance-tier word reveal: pinyin with tone numbers, gloss and TTS replay from `useWordLookup`; one-tap Save through `useSaveWord` (`POST /v1/readers/words/:wordId/save`, no body; `saveDimension` from the lookup only enables Save; guest sees sign-in prompt; 401 shows a sign-in link); `View Details` opens the LexicalHub; audio pauses while open                             |
@@ -71,7 +70,8 @@ TTS is **on-demand**, not batch pre-generated (Tier-1 GCS batch pre-gen is NOT i
 ## Data Flow
 
 ```
-ReaderLibrary / ReadingView (ReadersPage)
+ReadListPage → useReadList → ReadList (/read)
+ReadersPage → ReadingView (/read/:passageId)
   ├── passageService.fetchPassages()  → GET /v1/readers/passages (optionalAuth; guests see 6 demos)
   ├── passageService.fetchPassage(id) → GET /v1/readers/passages/:id (pre-segmented sentences)
   ├── buildPassageAudioBehavior → useAudioManager({ behavior }) → shared AudioManager (pure transport)

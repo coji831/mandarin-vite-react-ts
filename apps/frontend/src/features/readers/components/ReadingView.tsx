@@ -28,7 +28,7 @@
  * Per-passage signal: the header states the passage's real size (`wordCount`,
  * the same number the library card prints). It does NOT print a known-word
  * percentage — `knownWordRatio` is written once at generation and never
- * updated, so it is a stored constant, not a measurement (see PassageCard).
+ * updated, so it is a stored constant, not a measurement (see the read list in ReadList).
  *
  * Covers: default, loading (skeleton), error (retry), completion.
  */

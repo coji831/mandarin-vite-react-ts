@@ -4,10 +4,8 @@
  * Phase 2: AudioControlBarProps simplified, SentenceDisplayProps updated
  *   (audio props removed — reads audioStore directly).
  */
-export { PassageCard } from "./PassageCard";
-export type { PassageCardProps } from "./PassageCard";
-export { ReaderLibrary } from "./ReaderLibrary";
-export type { ReaderLibraryProps, PassageSummary } from "./ReaderLibrary";
+export { ReadList } from "./ReadList";
+export type { ReadListProps } from "./ReadList";
 export { SentenceDisplay } from "./SentenceDisplay";
 export type { SentenceDisplayProps, SentenceData } from "./SentenceDisplay";
 export { ReadingView } from "./ReadingView";

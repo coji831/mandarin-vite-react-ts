@@ -54,6 +54,22 @@ export type WordLookupResponse = {
   saveDimension: SkillDimension | null;
 };
 
+/**
+ * One item of GET /v1/readers/passages?hskLevel= (Epic 54 / Story 54-2). `knownShare` is
+ * the 0-1 share of Hanzi word tokens the caller knows (studied words only), `null` for a
+ * guest. `completed` is true once the caller finished the text.
+ */
+export type PassageSummary = {
+  id: string;
+  title: string;
+  hskLevel: number;
+  wordCount?: number;
+  /** The stored 0-1 ratio from generation time. Not a learner measure; see `knownShare`. */
+  knownWordRatio?: number;
+  knownShare: number | null;
+  completed: boolean;
+};
+
 /** Raw response body for GET /v1/readers/passages/:id (inner data shape). */
 export type PassageDetailApiResponse = {
   id: string;

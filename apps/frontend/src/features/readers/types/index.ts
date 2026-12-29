@@ -6,7 +6,7 @@
  * Story 39-4: ReaderMode
  */
 
-export type { PassageSummary } from "../components/ReaderLibrary";
+export type { PassageSummary } from "./api";
 export type { PassageDetail } from "../components/ReadingView";
 
 // Audio types (Story 21.5)

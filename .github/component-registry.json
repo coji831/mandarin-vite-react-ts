@@ -487,6 +487,14 @@
         "states": ["default", "loading", "error", "edge"]
       }
     },
+    "ReadList": {
+      "description": "The read list at /read (Epic 54 / Story 54-2): HSK 1-6 chips, text cards with the known share (signed-in) or title only (guest), and loading, error, offline and empty-level states. Props only; the page wires the data.",
+      "importPath": "features/readers/components/ReadList",
+      "storybook": {
+        "storyFile": "apps/frontend/src/features/readers/components/ReadList.stories.tsx",
+        "states": ["signed-in", "guest", "loading", "error", "error-offline", "empty-level"]
+      }
+    },
     "ChatTranscript": {
       "description": "Local transcript log (Epic 43 / 43-08). role=log with aria-live off; aria-busy while a turn streams; focusable scroll region. Spine gap stand-in: swap for spine transcript once shipped. States: default, loading, empty, error.",
       "importPath": "features/assistant/components",

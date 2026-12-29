@@ -8,6 +8,7 @@
  *   AudioBehavior contract; the shared manager is a pure transport.
  */
 export { usePassages } from "./usePassages";
+export { useReadList } from "./useReadList";
 export { usePassageDetail } from "./usePassageDetail";
 export { useGeneratePassage } from "./useGeneratePassage";
 export { useAutoSaveProgress } from "./useAutoSaveProgress";

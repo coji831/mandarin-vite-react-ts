@@ -17,7 +17,6 @@ import {
   library_idioms,
   library_radicals,
   library_sounds,
-  read_made_for_you,
   read_page,
   session_page,
   speak_page,
@@ -48,7 +47,9 @@ export const LEGACY_REDIRECTS: LegacyRedirectEntry[] = [
   { from: "/learn/exam-prep/results", to: test_results },
   { from: "/learn/readers", to: read_page },
   { from: "/learn/readers/:passageId", to: `${read_page}/:passageId` },
-  { from: "/learn/made-for-you", to: read_made_for_you },
+  // Made for you is removed (Epic 54 / 54-2); both its old addresses land on the list.
+  { from: "/learn/made-for-you", to: read_page },
+  { from: "/read/made-for-you", to: read_page },
   { from: "/learn/speaking", to: speak_page },
   { from: "/learn/speaking-prompt", to: speak_prompt },
   { from: "/learn/exam-prep", to: hsk_page },

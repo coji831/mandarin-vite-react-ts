@@ -471,19 +471,18 @@ Two inline token styles are used in **exactly one feature** each. Per the
 SHARED-ONLY-IF-CROSS-FEATURE rule they stay local (no shared component), but are
 documented here as known patterns:
 
-### Bookmark ★ / ☆ (readers library only)
+### Bookmark ★ / ☆ (retired with the readers library)
 
-`PassageCard.tsx` — bookmarked state renders `★` with `.text-warning`; the
-add-bookmark affordance renders `☆` with `.text-tertiary op-50 hover-op-100`.
-Semantics: toggle indicator, not a shared "star badge". The Radicals feature's `★`
-is a different semantic (recommended / mastered marker) and is not reused.
+Epic 54 / Story 54-2 removed the library grid (`PassageCard`) that drew the bookmark
+star. The read list (`ReadList`) shows a text's title, share and "Read" only. The
+Radicals feature's `★` is a different semantic and was never shared with readers.
 
-### Completion ✓ (readers library only)
+### Completion (readers read list)
 
-`PassageCard.tsx` — completed passages render `✓` with `.text-success` and
-`aria-label="Completed"`. Other features' `text-success` (quiz pass/fail,
-review results, foundations correct-answer) are conditional correctness states,
-not the library completion indicator — not reused.
+The read list says "Read" after a text's title when the learner finished it (Epic 54 /
+Story 54-2). This is text, not a `✓` glyph, so no icon token is involved. Other
+features' `text-success` (quiz pass/fail, review results, foundations correct-answer)
+are conditional correctness states and are not reused here.
 
 If a second feature ever needs a bookmark-star or completion-check indicator,
 promote it to a shared `Badge`/icon variant at that time (update registry +

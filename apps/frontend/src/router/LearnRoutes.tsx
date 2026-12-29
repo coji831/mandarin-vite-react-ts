@@ -26,7 +26,7 @@
  * (rework-proposal §0.6) — the sheet is mounted once in AppLayout and hops live
  * in a store stack.
  */
-import { Route } from "react-router-dom";
+import { Navigate, Route } from "react-router-dom";
 import {
   assistant_page,
   hsk_bridge,
@@ -37,7 +37,7 @@ import {
   library_idioms,
   library_radicals,
   library_sounds,
-  read_made_for_you,
+  read_typing,
   read_page,
   speak_page,
   speak_prompt,
@@ -65,7 +65,7 @@ import { SpeakingPromptPage } from "../pages/learn/speaking-prompt/SpeakingPromp
 import { ReadersPage } from "../features/readers";
 import { BridgeTransitionPage } from "../pages/learn/bridge/transition/BridgeTransitionPage";
 import { AssistantPage } from "../pages/learn/assistant/AssistantPage";
-import { MadeForYouPage } from "../pages/learn/made-for-you/MadeForYouPage";
+import { ReadListPage } from "../pages/learn/readers/ReadListPage";
 import { ExamPrepPage } from "../pages/learn/exam-prep/ExamPrepPage";
 import { ExamMockPage } from "../pages/learn/exam-prep/ExamMockPage";
 import { ExamResultsPage } from "../pages/learn/exam-prep/ExamResultsPage";
@@ -101,7 +101,9 @@ export const learnRoutes = (
     <Route path={library_radicals} element={<RadicalsPage />} />
     <Route path={library_grammar} element={<GrammarPage />} />
     <Route path={library_sounds} element={<PhoneticClustersPage />} />
-    <Route path={read_page} element={<ReadersPage />} />
+    <Route path={read_page} element={<ReadListPage />} />
+    {/* Typing practice lands in story 54-5. Until then it goes to the list, not the reader. */}
+    <Route path={read_typing} element={<Navigate to={read_page} replace />} />
     {/* One reading session = one addressable surface (detail / Focus). */}
     <Route path={`${read_page}/:passageId`} element={<ReadersPage />} />
     <Route path={library_idioms} element={<ChengyuPage />} />
@@ -109,8 +111,6 @@ export const learnRoutes = (
     <Route path={hsk_bridge} element={<BridgeTransitionPage />} />
     {/* Assistant conversation panel (Epic 43 Story 43-08) — unguarded; guests are quota-capped server-side. */}
     <Route path={assistant_page} element={<AssistantPage />} />
-    {/* Made-for-You lesson (Epic 44 Story 44-07): unguarded; guests are quota-capped server-side. */}
-    <Route path={read_made_for_you} element={<MadeForYouPage />} />
     {/* HSK exam prep (Epic 46 Story 46-7): picker, timed mock, results; unguarded, guests score session-locally. */}
     <Route path={hsk_page} element={<ExamPrepPage />} />
     <Route path={test_mock} element={<ExamMockPage />} />

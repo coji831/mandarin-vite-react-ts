@@ -72,6 +72,7 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 | / | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
 | /library | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
 | /read | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
+| /read/:passageId | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
 | /library/radicals | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
 | /library/grammar | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
 | /library/idioms | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
@@ -94,7 +95,6 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 | /test/mock | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
 | /test/results | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
 | /admin/telemetry | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
-| /read/made-for-you | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
 | /speak | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
 | /speak/prompt | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
 | /write | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |

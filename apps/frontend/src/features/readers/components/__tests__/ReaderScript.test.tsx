@@ -8,7 +8,6 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useScriptStore } from "shared/store";
 import { showTraditionalScript } from "src/mocks/scriptMapFixture";
-import { PassageCard } from "../PassageCard";
 import { SentenceDisplay, type SentenceData } from "../SentenceDisplay";
 
 const SENTENCE: SentenceData = {
@@ -34,15 +33,5 @@ describe("reader script preference", () => {
     await userEvent.click(screen.getByRole("button", { name: "學習 — tap for word details" }));
 
     expect(onPopoverOpen).toHaveBeenCalledWith("学习", expect.anything());
-  });
-
-  it("shows a passage title in traditional, and unchanged when simplified", () => {
-    const { rerender } = render(<PassageCard title="学习" hskLevel={1} onClick={() => {}} />);
-    expect(screen.getByRole("heading", { name: "学习" })).not.toHaveAttribute("lang");
-
-    showTraditionalScript();
-    rerender(<PassageCard title="学习" hskLevel={2} onClick={() => {}} />);
-
-    expect(screen.getByRole("heading", { name: "學習" })).toHaveAttribute("lang", "zh-Hant");
   });
 });
