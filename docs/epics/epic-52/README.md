@@ -1,7 +1,7 @@
 ---
 purpose: "Epic 52 plan: first visit, guest sample, account, skippable goal and listening practice"
 status: active
-last-verified: 2026-12-28
+last-verified: 2026-12-29
 type: epic
 ---
 
@@ -91,10 +91,10 @@ Give a visitor something to learn before asking for an account, and take a new l
 
 ## Acceptance criteria
 
-- [ ] A guest finishes the sample and keeps it on the device; creating an account moves the rating over.
-- [ ] A new account can skip both steps and start a run; nothing is locked by the tone step or the chosen path.
-- [ ] After either goal choice, saving a word works.
-- [ ] The 21 screens match their frames, controls, states and value sources; `screens.e2e.mjs` runs with `EPIC` = 52.
+- [ ] A guest finishes the sample and keeps it on the device; creating an account moves the rating over. Not walked: the guest-to-account rating carry-over check.
+- [ ] A new account can skip both steps and start a run; nothing is locked by the tone step or the chosen path. Not walked: a run started from Today after skipping.
+- [ ] After either goal choice, saving a word works. Not walked: saving a word after a goal choice.
+- [x] The 21 screens match their frames, controls, states and value sources; `screens.e2e.mjs` runs with `EPIC` = 52. Met: `e2e:screens` with `EPIC=52` gave 164 PASS, 0 FAIL, exit 0 after `6ba14637`.
 
 ## Deferrals
 
@@ -108,9 +108,41 @@ Give a visitor something to learn before asking for an account, and take a new l
 
 ## Verification (at close)
 
-| Gate   | Command                | Result  |
-| ------ | ---------------------- | ------- |
-| Tier 2 | `quality-gates` Tier 2 | pending |
+Run 2026-12-29 on branch `epic-52-first-visit`, HEAD after commit `6ba14637`.
+
+| Gate                  | Command                                                                | Result                                                                                                                                                                                                    |
+| --------------------- | ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tier 2 row 13         | `npm run check` (13 gates)                                             | pass                                                                                                                                                                                                      |
+| registry stories      | `npm run check:registry-stories`                                       | pass (45 shared components)                                                                                                                                                                               |
+| module boundaries     | `npm run check:module-boundaries`                                      | pass                                                                                                                                                                                                      |
+| page inventory        | `npm run check:page-inventory`                                         | pass (30 entries)                                                                                                                                                                                         |
+| gate 10 typecheck     | backend typecheck                                                      | exit 0                                                                                                                                                                                                    |
+| gate 6 unit           | `npm run test:full`, `NODE_OPTIONS=--no-experimental-webstorage`       | exit 0; the flag is needed on Node 26 (KF-011)                                                                                                                                                            |
+| integration           | `npm run test:integration` (apps/backend)                              | 65/65 files, 554/554 tests, exit 0; disposable container `pinyinpal-audit-db` on localhost:5433, not Neon                                                                                                 |
+| gate 7 storybook      | `npm run test-storybook`                                               | 69/69 files, 299/299 tests, exit 0                                                                                                                                                                        |
+| gate 9 design (foundation) | `npm run design-audit:foundation`                                 | exit 0                                                                                                                                                                                                    |
+| design (repo-wide)    | `npm run design-audit`                                                 | 278 errors, none in epic 52 files; baseline not compared to main (open item)                                                                                                                              |
+| gate 24 screens       | `npm run e2e:screens` with `EPIC=52`                                   | 164 PASS, 0 FAIL, exit 0 (re-run after `6ba14637`)                                                                                                                                                        |
+| class catalog         | `npm run check:class-catalog`                                          | exit 0                                                                                                                                                                                                    |
+| gate 11 frontend audit | frontend audit                                                        | first run FAIL (two design-audit errors in `FirstVisit.css`), fixed in `6ba14637`; first-visit design-audit count now 0; repo-wide lint 0 errors; residual findings in open items                       |
+| gate 12 backend audit | backend audit                                                          | PASS, no HIGH findings; 2 MEDIUM tracked in open items                                                                                                                                                    |
+| gate 21 commit message | `npm run check:commit-message`                                        | 18 checked, 0 findings, 3 warnings (two docs commits touch `apps/frontend/e2e/screens.e2e.mjs`; commit count note)                                                                                        |
+| device walk (manual)  | local backend on `pinyinpal-audit-db`, not Neon                        | walked: guest sample completes; new account, goal step, listening skipped, lands on Today with the skipped-listening note; sign out then sign in keeps state; mobile 375 px Today with bottom navigation; desktop checked. Not walked: a run started from Today after skipping; saving a word after a goal choice; the tone drill (20 items); a full keyboard pass over every screen; the guest-to-account rating carry-over check |
+| epic close check      | `npm run epic:close -- --check`                                        | fails with 12 findings, none on epic 52: owner-ack lines missing for `epic-status` flips on epics 37-45, 47, 48, 50 and epic 40 gate 11 not recorded PASS; epic 52 is `planned` and AC1-3 are open (see below) |
+| system map            | `npm run generate:system-map`, then `npm run check:system-map`         | recorded in the surface table below                                                                                                                                                                       |
+
+### Surface table (at close)
+
+| Surface                                          | Outcome                                                                                                                                                                                                                                                                                  |
+| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `docs/architecture.md`                           | verified current for the epic 52 lines: `GET /v1/study/queue` has no tone-gate lock since epic 52; the first-visit feature folder exists; the state pattern is Zustand with `AuthContext`. Other lines not re-measured in this run (open item).                                       |
+| `README.md`, `apps/backend/README.md`, `apps/frontend/README.md` | verified current: no epic 52 reference; not re-measured in this run                                                                                                                                                                                                      |
+| `docs/knowledge-base/`, `docs/guides/`           | no extraction this run; KF-011 in `docs/guides/testing/known-failures.md` is the existing record of the Node 26 flag. Branch changes to `.claude/rules/` and `docs/guides/design/` were not opened in this run (open item)                                                          |
+| `docs/coverage.md`, `docs/README.md`             | regenerated with `npm run generate:system-map`; `check:system-map` result in the verification table                                                                                                                                                                       |
+| Epic and story docs                              | epic `status: active` and `**Status:** planned` kept (owner decides closure); stories 52-1 and 52-8 `planned`, 52-2 to 52-7 `completed`; story Commit column still `—`, to be filled by the close sweep                                                                          |
+| `.claude/rules/`, `.claude/skills/` changed on the branch | not opened in this run; the rules and skills the close used were read as they stand                                                                                                                                                                                       |
+
+Route check: `GET` and `PUT /v1/preferences/first-run` are declared in `apps/backend/src/modules/preferences/nest/first-run-preference-nest.controller.ts` and match `ROUTE_PATTERNS.preferencesFirstRun`.
 
 ## Decisions
 
@@ -168,7 +200,14 @@ Not run after the fixes: `test:integration`, `e2e:screens`, and a walk on a real
 
 ## Open items
 
-- **Status:** `planned`; acceptance criterion 4 (screens match their frames) waits for a green `e2e:screens` run.
+- **Status:** `planned`, kept until the owner decides closure. AC4 is met (`e2e:screens` EPIC=52 green). AC1 to AC3 stay open: the walk did not cover run start after skip, saving a word after a goal choice, the tone drill, the full keyboard pass, or the guest rating carry-over. Stories 52-1 and 52-8 are still `planned`.
+- **Backend audit, MEDIUM:** `FirstRunPreferenceService` writes the track before the skip (non-atomic on failure); the preferences module imports goal-router and progression across modules.
+- **Backend audit, LOW:** `FocusPreferenceRepository.save` clears `startSkippedAt` (a side effect in the repository); unused `_req` parameter in `quiz-nest.controller.ts:342`; `apps/backend/docs/api/README.md` not checked against the new route.
+- **Frontend audit residuals, MEDIUM/LOW:** view components with no story (StartScreenView, GuestSampleView, GuestTodayView, ListeningPracticeView, RunFrame, RunSteps, SessionRunView, SessionSummary, WriteSteps, NewWordSteps, SentenceStep, TodayBackView, TodayResumeView, TodayStateViews, TodayView, RegisteredOnlyRoute, PersistenceStates); confirm whether stories are required. `WriteSteps.css` literals (`--canvas-size: 160px`, 1px dashed border); `FirstVisit.css` `outline-offset: 2px` literal; stale `#646cff` in `LoginForm.tsx` and `RegisterForm.tsx` header comments; `justify-content: center` kept on the spine RadioGroup option with a comment (spine RadioGroup takes no className).
+- **Repo-wide design-audit:** 278 errors, none in epic 52 files; baseline not compared to main.
+- **Node version:** tests need Node 24, or `NODE_OPTIONS=--no-experimental-webstorage` on Node 26 (KF-011).
+- **System map warning:** `check:system-map` passes, but warns that `apps/backend/docs/design.md` declares 34/35 modules (missing `session-run`). Not in epic 52's scope; not changed in this run.
+- **epic:close check:** 12 findings on epics 37 to 50 (owner-ack lines, epic 40 gate 11), none on epic 52; not changed in this run.
 - **Seed audit (story 52-3):** a person listens to the 40 drill syllables.
 - **Database migration:** `20261228141959_add_user_first_run_skips` is applied to Neon before the deploy.
 - **e2e fixtures:** `screens.e2e.mjs` is untyped, so its fake data is not checked against the shared types.
