@@ -7,7 +7,7 @@ type: story
 
 # Story 52-8: Screen check
 
-**Status:** planned
+**Status:** completed
 
 ## Requirement
 
