@@ -79,7 +79,10 @@ export function GuestSampleView({
         {step === "front" ? (
           <>
             <h1 className="sr-only">Review</h1>
-            <p className="first-visit__hanzi font-4xl fw-600 text-primary m-0" lang="zh-Hans">
+            <p
+              className="first-visit__hanzi font-4xl fw-600 text-center text-primary m-0"
+              lang="zh-Hans"
+            >
               {GUEST_SAMPLE.word}
             </p>
             <p className="font-md text-secondary m-0">{GUEST_SAMPLE_COPY.prompt}</p>
@@ -96,7 +99,10 @@ export function GuestSampleView({
         {step === "answer" ? (
           <>
             <h1 className="sr-only">Review</h1>
-            <p className="first-visit__hanzi font-4xl fw-600 text-primary m-0" lang="zh-Hans">
+            <p
+              className="first-visit__hanzi font-4xl fw-600 text-center text-primary m-0"
+              lang="zh-Hans"
+            >
               {GUEST_SAMPLE.word}
             </p>
             <p className="font-lg fw-600 text-primary m-0">{PINYIN_LINE}</p>
@@ -117,7 +123,7 @@ export function GuestSampleView({
             <h1 className="font-2xl fw-600 tracking-tight text-primary m-0">
               {GUEST_SAMPLE_COPY.readHeading}
             </h1>
-            <p className="first-visit__hanzi font-4xl text-primary m-0" lang="zh-Hans">
+            <p className="first-visit__hanzi font-4xl text-center text-primary m-0" lang="zh-Hans">
               {GUEST_SAMPLE.sentence}
             </p>
             <Button variant="secondary" aria-expanded={meaningShown} onClick={onToggleMeaning}>

@@ -14,11 +14,11 @@
 
 .first-visit__hanzi {
   font-family: var(--font-hanzi);
-  text-align: center;
 }
 
 .choice-pair .sp-radio-group__option {
   flex: 1 1 0;
+  /* Local override: the spine RadioGroup option takes no className, so the global justify-center cannot reach it. */
   justify-content: center;
   min-height: 2.75rem;
 }

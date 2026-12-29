@@ -95,7 +95,10 @@ export function ListeningPracticeView(props: ListeningPracticeViewProps) {
               <p role="status" className="font-lg text-primary m-0">
                 {listeningAnswerLine(answerRight, correctReading)}
               </p>
-              <p className="first-visit__hanzi font-4xl text-primary m-0" lang="zh-Hans">
+              <p
+                className="first-visit__hanzi font-4xl text-center text-primary m-0"
+                lang="zh-Hans"
+              >
                 {pairCharacters.join(" ")}
               </p>
             </>
