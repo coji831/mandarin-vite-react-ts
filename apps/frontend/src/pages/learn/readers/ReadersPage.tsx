@@ -5,7 +5,9 @@
  * Data flow: `usePassageDetail` loads the text; the shared AudioManager plays it through the
  * readers-owned passage audio behavior; `readingStore` holds the position, the pinyin toggle and
  * the open word; `WordSheet` (epic 51) opens a tapped word, and the Explain disclosure rides in its
- * slot. "Finish reading" is the only action that marks a text finished (`useFinishPassage`).
+ * slot. A word's "Character X" buttons open `CharacterSheet` (Epic 54 / Story 54-4); focus returns to
+ * the word when the sheets close. "Finish reading" is the only action that marks a text finished
+ * (`useFinishPassage`).
  *
  * The reader no longer changes its look by server mode: "Show pinyin" is one control, offered to
  * every reader and off at each open. Generation, bookmarks, recommendations, the readiness panel,
@@ -22,6 +24,7 @@ import type { AudioBehavior, PlayableItem } from "shared/audio";
 import { useAudioStore } from "shared/store";
 import {
   buildPassageAudioBehavior,
+  CharacterSheet,
   PLAYBACK_SPEEDS,
   ReadingView,
   useAutoSaveProgress,
@@ -32,6 +35,10 @@ import {
 import { useAuth } from "../../../features/auth";
 import { ExplainSlot } from "../../../features/explain";
 import { WordSheet } from "../../../features/session";
+import type { WordSource } from "../../../features/session";
+
+/** The open character sheet: the character and the word it was opened from. */
+type CharacterSheetState = { glyph: string; source: WordSource };
 
 /** Stable empty items reference: a mount without a passage clears the manager's items. */
 const EMPTY_ITEMS: PlayableItem[] = [];
@@ -54,6 +61,9 @@ export function ReadersPage() {
 
   const [showMeaning, setShowMeaning] = useState(false);
   const [restoredSentence, setRestoredSentence] = useState<number | null>(null);
+  const [characterSheet, setCharacterSheet] = useState<CharacterSheetState | null>(null);
+  /** The word token focused when the first sheet opened; focus returns there on the last close. */
+  const wordTrigger = useRef<HTMLElement | null>(null);
 
   useAutoSaveProgress();
 
@@ -98,10 +108,11 @@ export function ReadersPage() {
   const { status: audioStatus, currentIndex: audioIndex, error: audioError } = audio;
   const { play, pause, restart, setRate } = audio;
 
-  // Pause while a word sheet is open; resume from the same sentence when it closes.
+  // Pause while a word or character sheet is open; resume from the same sentence when it closes.
+  const sheetOpen = popover.glyph !== null || characterSheet !== null;
   const wasPlayingBeforeSheet = useRef(false);
   useEffect(() => {
-    if (popover.glyph) {
+    if (sheetOpen) {
       if (audioStatus === "playing") {
         wasPlayingBeforeSheet.current = true;
         pause();
@@ -110,7 +121,7 @@ export function ReadersPage() {
       wasPlayingBeforeSheet.current = false;
       if (audioIndex !== null) restart();
     }
-  }, [popover.glyph, audioStatus, pause, restart, audioIndex]);
+  }, [sheetOpen, audioStatus, pause, restart, audioIndex]);
 
   // Pause when the tab is hidden.
   useEffect(() => {
@@ -149,7 +160,26 @@ export function ReadersPage() {
   };
 
   const handleWordOpen = (glyph: string, rect: DOMRect) => {
+    if (!sheetOpen) {
+      const active = document.activeElement;
+      wordTrigger.current = active instanceof HTMLElement ? active : null;
+    }
     openPopover(glyph, rect);
+  };
+
+  /** A character replaces the word sheet; the word sheet closes first. */
+  const handleOpenCharacter = (character: string, source: WordSource) => {
+    closePopover();
+    setCharacterSheet({ glyph: character, source });
+  };
+
+  /** Close returns to the text: focus goes back to the word that opened the sheets. */
+  const handleCloseCharacter = () => {
+    setCharacterSheet(null);
+    const trigger = wordTrigger.current;
+    requestAnimationFrame(() => {
+      if (trigger?.isConnected) trigger.focus();
+    });
   };
 
   // The paper register is the reading surface. Loading and error stay on the instrument plane.
@@ -196,6 +226,16 @@ export function ReadersPage() {
                 />
               ) : null
             }
+            onOpenCharacter={handleOpenCharacter}
+          />
+        )}
+
+        {characterSheet && (
+          <CharacterSheet
+            isOpen
+            glyph={characterSheet.glyph}
+            source={characterSheet.source}
+            onClose={handleCloseCharacter}
           />
         )}
       </PageStack>

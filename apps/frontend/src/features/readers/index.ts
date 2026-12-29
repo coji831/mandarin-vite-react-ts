@@ -11,7 +11,13 @@
  * Phase 2 (candidates-as-data): the passage resolver is retired — `./audio`
  *   now builds the passage `AudioBehavior` contract (buildPassageAudioBehavior).
  */
-export { ReadList, SentenceDisplay, ReadingView, PivotReadiness } from "./components";
+export {
+  ReadList,
+  SentenceDisplay,
+  ReadingView,
+  PivotReadiness,
+  CharacterSheet,
+} from "./components";
 export type {
   ReadListProps,
   SentenceDisplayProps,
@@ -33,6 +39,7 @@ export {
   usePivotStatus,
   useWordLookup,
   useReadList,
+  useCharacterDecomposition,
 } from "./hooks";
 
 // Audio (Phase 0: readers-owned passage resolver — shared/audio stays feature-free)
@@ -55,6 +62,7 @@ export type { ReadersMode } from "./stores";
 
 // Services
 export { fetchPassages, fetchPassageDetail, fetchPassageAudio } from "./services/passageService";
+export { fetchCharacterDecomposition } from "./services/characterDecompositionService";
 export { readingProgressService } from "./services/readingProgressService";
 
 // Types

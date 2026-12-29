@@ -21,6 +21,13 @@ import { RUN_COPY } from "../constants/runCopy";
 import { useWordSheet } from "../hooks/useWordSheet";
 import "./RunFrame.css";
 
+/** The word a character sheet was opened from: "From <word> (pinyin, gloss)". */
+export type WordSource = {
+  glyph: string;
+  pinyin: string | null;
+  gloss: string | null;
+};
+
 export type WordSheetProps = {
   isOpen: boolean;
   onClose: () => void;
@@ -33,7 +40,14 @@ export type WordSheetProps = {
   recordReveal?: boolean;
   /** The Explain disclosure for the looked-up word (Epic 42 / 42-7). Absent when the caller has none. */
   renderExplain?: (wordId: string) => ReactNode;
+  /**
+   * Opens the character sheet for one character of the word (Epic 54 / Story 54-4), one button
+   * per Hanzi. Only the reader passes it; the session run's sheet has no character buttons.
+   */
+  onOpenCharacter?: (character: string, source: WordSource) => void;
 };
+
+const HANZI = /\p{Script=Han}/u;
 
 export function WordSheet(props: WordSheetProps) {
   return <WordSheetContent key={props.glyph} {...props} />;
@@ -45,6 +59,7 @@ function WordSheetContent({
   glyph,
   recordReveal = false,
   renderExplain,
+  onOpenCharacter,
 }: WordSheetProps) {
   const location = useLocation();
   const sheet = useWordSheet(glyph);
@@ -57,6 +72,8 @@ function WordSheetContent({
   const isSaving = save.state === "saving";
   const isSaved = save.state === "saved";
   const needsTrack = word !== null && word.saveDimension === null;
+  const characters = Array.from(glyph).filter((ch) => HANZI.test(ch));
+  const source: WordSource = { glyph, pinyin: word?.pinyin ?? null, gloss: word?.gloss ?? null };
 
   return (
     <Sheet isOpen={isOpen} onClose={onClose} title={title}>
@@ -104,6 +121,22 @@ function WordSheetContent({
             {isSaved ? "Saved" : "Save"}
           </Button>
         </div>
+
+        {onOpenCharacter && characters.length > 0 && (
+          <div className="flex gap-sm">
+            {characters.map((character) => (
+              <Button
+                key={character}
+                variant="secondary"
+                size="md"
+                className="flex-1"
+                onClick={() => onOpenCharacter(character, source)}
+              >
+                {`Character ${text(character)}`}
+              </Button>
+            ))}
+          </div>
+        )}
 
         {/* Status is always rendered so the announcement is not inserted with its text. */}
         <p role="status" className="font-xs text-secondary text-center m-0">

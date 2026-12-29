@@ -32,6 +32,7 @@ The feature folder is `features/readers/` (not `graded-readers`).
 | Component          | Source                           | Notes                                                                                                                                                                                                                                                                                                                                                                               |
 | ------------------ | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `ReadingView`      | `components/ReadingView.tsx`     | The reader (Epic 54 / Story 54-3): Back, Show pinyin (Switch), sentences, Show meaning, Play / Pause, Slower, Finish reading. Presentational; loading and error frames inside it. Observes reading POSITION against the viewport.                                                                                                                                                   |
+| `CharacterSheet`   | `components/CharacterSheet.tsx`  | The character sheet of the reader (Epic 54 / Story 54-4): one character in the shared `Sheet`, "From <word>", the parts (a radical part links to `/library/radicals`), Play and Save. Save uses the one-character word lookup; no row gives "No card for this character yet". Parts come from `useCharacterDecomposition`.                                                          |
 | `SentenceDisplay`  | `components/SentenceDisplay.tsx` | One sentence: every word a button at least 44px high (`--sp-control-height`) that opens the word sheet; punctuation stays with the word before it; pinyin and translation lines controlled by the page; the playing sentence is highlighted.                                                                                                                                        |
 | `useFinishPassage` | `hooks/useFinishPassage.ts`      | "Finish reading": the only action that marks a text finished (`POST /v1/readers/sessions/:id/complete`, signed-in only). A failed save keeps the reader in place.                                                                                                                                                                                                                   |
 | `ReadList`         | `components/ReadList.tsx`        | The read list at `/read` (Epic 54 / 54-2): HSK 1-6 chips, text cards (signed-in: "Title · N% known", guest: title, finished: "Title · Read"), loading, error (offline copy), and empty-level states with "Show an easier level"; props only                                                                                                                                         |
@@ -66,7 +67,7 @@ TTS is **on-demand**, not batch pre-generated (Tier-1 GCS batch pre-gen is NOT i
 
 ```
 ReadListPage → useReadList → ReadList (/read)
-ReadersPage → ReadingView (/read/:passageId); WordSheet (features/session) for a tapped word
+ReadersPage → ReadingView (/read/:passageId); WordSheet (features/session) for a tapped word; CharacterSheet for one character of it (Epic 54 / Story 54-4)
   ├── passageService.fetchPassages()  → GET /v1/readers/passages (optionalAuth; guests see 6 demos)
   ├── passageService.fetchPassage(id) → GET /v1/readers/passages/:id (pre-segmented sentences)
   ├── buildPassageAudioBehavior → useAudioManager({ behavior }) → shared AudioManager (pure transport)
@@ -87,6 +88,6 @@ Reading progress: Zustand (`readingStore`) updates immediately → debounced (2s
 ## Dependencies
 
 - `@mandarin/shared-constants` — `ROUTE_PATTERNS.readers*` route patterns
-- `features/session` — `WordSheet` (epic 51) for a tapped word; the Explain slot rides in it
+- `features/session` — `WordSheet` (epic 51) for a tapped word; the Explain slot rides in it; the character buttons are an optional `onOpenCharacter` the reader passes
 - `@coji831/spine-react` — `Button`, `Alert`, `Box`, `Switch` imported at the call site
 - Phase: sequencing metadata only — the readers route is **not** phase-gated (guests at Phase 1 render it like any other learner)

@@ -4,7 +4,7 @@
  *   daily run on bare `/session`.
  */
 export { WordSheet } from "./components";
-export type { WordSheetProps } from "./components";
+export type { WordSheetProps, WordSource } from "./components";
 export { SessionRunView } from "./components/SessionRunView";
 export { useWordSheet } from "./hooks";
 export type { UseWordSheetResult } from "./hooks";

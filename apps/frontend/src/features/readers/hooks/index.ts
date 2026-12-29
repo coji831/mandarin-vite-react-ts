@@ -2,7 +2,8 @@
  * @file index.ts
  * @description Barrel exports for readers feature hooks.
  * Epic 54 / Story 54-3: the reader's hooks are `usePassageDetail`, `useAutoSaveProgress`,
- * `useWordLookup`, `useSaveWord`, `useRecordReveal` and `useFinishPassage`.
+ * `useWordLookup`, `useSaveWord`, `useRecordReveal` and `useFinishPassage`; Story 54-4 adds
+ * `useCharacterDecomposition` for the character sheet.
  */
 export { usePassages } from "./usePassages";
 export { useReadList } from "./useReadList";
@@ -16,5 +17,10 @@ export { useRecommendations, RECOMMENDATION_LIMIT } from "./useRecommendations";
 export { useRecordReveal } from "./useRecordReveal";
 export { usePivotStatus } from "./usePivotStatus";
 export type { PivotStatusState, UsePivotStatusResult } from "./usePivotStatus";
+export { useCharacterDecomposition } from "./useCharacterDecomposition";
+export type {
+  CharacterDecompositionStatus,
+  UseCharacterDecompositionResult,
+} from "./useCharacterDecomposition";
 export { useFinishPassage } from "./useFinishPassage";
 export type { FinishStatus, UseFinishPassageResult } from "./useFinishPassage";

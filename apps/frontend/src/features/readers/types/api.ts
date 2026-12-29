@@ -138,3 +138,20 @@ export type CharacterHomophonesResponse = {
 export type TypingVerifyResponse = {
   is_correct: boolean;
 };
+
+/**
+ * One part of GET /v1/characters/:glyph/decomposition (Epic 54 / Story 54-4). `isRadical` is
+ * true when the part is a curated Kangxi radical; such a part links to the radical library.
+ */
+export type CharacterComponentApiResponse = {
+  glyph: string;
+  type: string;
+  meaning: string | null;
+  isRadical: boolean;
+};
+
+/** Response body for GET /v1/characters/:glyph/decomposition (unwrapped from `data`). */
+export type CharacterDecompositionResponse = {
+  glyph: string;
+  components: CharacterComponentApiResponse[];
+};

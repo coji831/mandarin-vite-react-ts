@@ -1,6 +1,6 @@
 # Story 54-4: Word and character sheets
 
-**Status:** planned
+**Status:** completed
 
 ## Requirement
 
@@ -34,11 +34,24 @@ The reader drops `WordPopover` and uses `WordSheet` from epic 51.
 
 ## Verification
 
-| Command             | Result |
-| ------------------- | ------ |
-| `npm run test:full` | —      |
+Node v26.15.1 for every row (`node -v`). Integration ran against a disposable local Postgres (pgvector/pgvector:pg17) in Docker, not the Neon `test` branch: `TEST_DATABASE_URL` was not set in the shell and the env files were not read.
+
+| Command                                                                                             | Result                                                       |
+| --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| `apps/backend`: `npx vitest run src/modules/characters`                                             | 33 passed (3 files)                                          |
+| `apps/backend`: `npm run test:integration -- character-decomposition-radical`                       | 2 passed (1 file)                                            |
+| `apps/backend`: `npx tsc --noEmit`                                                                  | no errors                                                    |
+| `apps/backend`: `npx eslint` on the changed characters module and the new integration test          | no errors (the test file is outside the lint config)         |
+| `apps/frontend`: `npx tsc --noEmit -p .`                                                            | no errors                                                    |
+| `apps/frontend`: `npx eslint src/features/readers src/features/session src/pages/learn/readers`     | no errors; 1 existing warning in `RunSteps.tsx`              |
+| `apps/frontend`: `npx vitest run src/features/readers src/features/session src/pages/learn/readers` | 49 files, 360 tests passed (includes the new story test)     |
+| `npx prettier --check` on every touched file                                                        | all formatted                                                |
+| `npm run design-audit`                                                                              | repo-wide findings predate this story; none in touched files |
+
+Not run: `npm run test:full`, `npm run check`, `npm run lint` and `npm run format:check` across the repo, `npm run test:integration` as a full suite, `e2e:screens`. Not measured: the 44px target height of the Character buttons.
 
 ## Status
 
-- Commits: —
-- Not done / limitations: —
+- Commits: 2 (the backend decomposition flag, then the frontend sheets).
+- Completed: the reader's word sheet offers one "Character X" button per Hanzi (`onOpenCharacter`, reader only); the character sheet shows the From line, parts, radical links, Play and Save; Save on no card is disabled with "No card for this character yet"; focus returns to the word when the sheets close; `GET /v1/characters/:glyph/decomposition` returns `isRadical` per part.
+- Not done / limitations: the offline state of the character sheet is coded but has no story (MSW cannot simulate offline); no test covers the reader's pause and focus-return wiring in `ReadersPage`; the differences from the frames (radical links on `char-ni` and `char-cha`, the 欢 button on `word-xihuan`) are recorded in the epic README.

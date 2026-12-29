@@ -70,9 +70,11 @@ Screens owned: `read` `read-guest` `read-empty` `read-loading` `read-error` `rea
 
 ## Differences from the wireframe
 
-| Screen   | Difference                                               | Class | Where     |
-| -------- | -------------------------------------------------------- | ----- | --------- |
-| `reader` | the playing sentence is highlighted, not the single word | won't | owner, 54 |
+| Screen                | Difference                                                                      | Class | Where       |
+| --------------------- | ------------------------------------------------------------------------------- | ----- | ----------- |
+| `reader`              | the playing sentence is highlighted, not the single word                        | won't | owner, 54   |
+| `char-ni`, `char-cha` | every radical part links to `/library/radicals` (the frames link only 口)       | won't | owner, 54-4 |
+| `word-xihuan`         | one "Character X" button per Hanzi, so 欢 has one too (the frame shows 喜 only) | won't | owner, 54-4 |
 
 ## Verification (at close)
 
