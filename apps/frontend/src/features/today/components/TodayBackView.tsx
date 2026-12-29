@@ -2,13 +2,13 @@
  * @file features/today/components/TodayBackView.tsx
  * @description The "welcome back" Today screen (`today-back`, Epic 51 / Story 51-4), shown after 3 or more days with no
  *   review (question 5). It has no focus toggle: a neutral notice, the small plan card, the primary "Start small" (a
- *   run of a few due words) and the secondary "See everything waiting" (to `progress_page`).
+ *   run of a few due words) and the secondary "See everything waiting" (to the due-word review until epic 57).
  */
 import { useNavigate } from "react-router-dom";
 import { Alert, Box } from "@coji831/spine-react";
 import type { DailyStepList } from "@mandarin/shared-types";
 import { Button, PageHeader, PageStack } from "shared/components";
-import { progress_page, session_page } from "shared/constants";
+import { session_page } from "shared/constants";
 import { SMALL_RUN_ITEM_COUNT } from "features/session";
 
 /** The time shown for a small session: review only. */
@@ -44,7 +44,7 @@ export function TodayBackView({ stepList }: TodayBackViewProps) {
         Start small
       </Button>
 
-      <Button variant="secondary" onClick={() => navigate(progress_page)}>
+      <Button variant="secondary" onClick={() => navigate(`${session_page}?type=word&filter=due`)}>
         See everything waiting
       </Button>
     </PageStack>

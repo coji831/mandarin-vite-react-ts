@@ -77,9 +77,7 @@ export function ExamsListView({
 export function ExamsEmptyView() {
   return (
     <>
-      <Alert tone="info" title="Nothing taken yet">
-        <p className="font-sm m-0">A mock exam or a quiz appears here once it is finished.</p>
-      </Alert>
+      <Alert tone="info" title="No exams or quizzes yet." />
       <ExamsActions />
     </>
   );
@@ -90,36 +88,41 @@ export function ExamsLoadingView() {
     <div className="flex-col gap-md" role="status" aria-label="Loading past exams">
       <Skeleton variant="card" height="120px" />
       <Skeleton variant="card" height="120px" />
+      <p className="font-sm text-secondary m-0">Loading…</p>
     </div>
   );
 }
 
+/** A failed read shows no rows. Offline has no retry: the page loads again when the device is back. */
 export function ExamsErrorView({ offline, onRetry }: { offline: boolean; onRetry: () => void }) {
   return (
-    <Alert
-      tone="error"
-      title={offline ? "You are offline" : "Your past exams could not be loaded"}
-      action={offline ? undefined : { label: "Try again", onClick: onRetry }}
-    >
-      <p className="font-sm m-0">
-        {offline
-          ? "Past exams load again when you are back online."
-          : "No results are shown, so none can be wrong."}
-      </p>
-    </Alert>
+    <>
+      <Alert tone="error" title="Could not load">
+        <p className="font-sm m-0">
+          {offline
+            ? "You are offline. Past exams load when you are back online."
+            : "Your results could not be loaded."}
+        </p>
+      </Alert>
+      {!offline && (
+        <Button variant="primary" className="w-full" onClick={onRetry}>
+          Try again
+        </Button>
+      )}
+    </>
   );
 }
 
 export function ExamsExpiredView() {
   const navigate = useNavigate();
   return (
-    <Alert tone="warn" title="Your session ended">
-      <p className="font-sm m-0">Sign in again to see your past exams.</p>
-      <div className="mt-sm">
-        <Button variant="primary" onClick={() => navigate(login_page)}>
-          Sign in
-        </Button>
-      </div>
-    </Alert>
+    <>
+      <Alert tone="warn" title="Sign-in ended">
+        <p className="font-sm m-0">Sign in to see this again.</p>
+      </Alert>
+      <Button variant="primary" className="w-full" onClick={() => navigate(login_page)}>
+        Sign in
+      </Button>
+    </>
   );
 }

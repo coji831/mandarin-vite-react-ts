@@ -56,15 +56,15 @@ describe("ProgressPage frames (Epic 53 / Story 53-3)", () => {
   it("shows the ended-sign-in frame, never the guest frame", () => {
     authState = { isAuthenticated: false, isLoading: false, sessionExpired: true };
     renderPage();
-    expect(screen.getByText("Your session ended")).toBeInTheDocument();
-    expect(screen.queryByText("Create an account to see your progress")).not.toBeInTheDocument();
+    expect(screen.getByText("Sign-in ended")).toBeInTheDocument();
+    expect(screen.queryByText("Create an account to see your progress.")).not.toBeInTheDocument();
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it("shows the guest frame with the invite, and sends no request", () => {
     authState = { isAuthenticated: false, isLoading: false, sessionExpired: false };
     renderPage();
-    expect(screen.getByText("Create an account to see your progress")).toBeInTheDocument();
+    expect(screen.getByText("Create an account to see your progress.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Create account" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Sign in" })).toBeInTheDocument();
     expect(fetchMock).not.toHaveBeenCalled();
@@ -99,7 +99,7 @@ describe("ProgressPage frames (Epic 53 / Story 53-3)", () => {
       hasActivity: false,
     });
     renderPage();
-    expect(await screen.findByText("Nothing studied yet")).toBeInTheDocument();
+    expect(await screen.findByText("Nothing yet")).toBeInTheDocument();
     expect(screen.queryByText("HSK 1, of 497 words:")).not.toBeInTheDocument();
   });
 
@@ -107,7 +107,7 @@ describe("ProgressPage frames (Epic 53 / Story 53-3)", () => {
     const user = userEvent.setup();
     fetchMock.mockRejectedValueOnce(new Error("failed"));
     renderPage();
-    expect(await screen.findByText("Your progress could not be loaded")).toBeInTheDocument();
+    expect(await screen.findByText("Your progress could not be loaded.")).toBeInTheDocument();
     expect(screen.queryByText(/HSK 1, of/)).not.toBeInTheDocument();
     expect(screen.queryByText(/Read 0/)).not.toBeInTheDocument();
 
@@ -119,7 +119,7 @@ describe("ProgressPage frames (Epic 53 / Story 53-3)", () => {
   it("offline shows the offline error frame with no numbers and no retry, and sends no request", () => {
     Object.defineProperty(window.navigator, "onLine", { value: false, configurable: true });
     renderPage();
-    expect(screen.getByText("You are offline")).toBeInTheDocument();
+    expect(screen.getByText(/You are offline/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Try again" })).not.toBeInTheDocument();
     expect(screen.queryByText(/HSK 1, of/)).not.toBeInTheDocument();
   });

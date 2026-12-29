@@ -55,6 +55,7 @@ export function ProgressLoadingView() {
     <div className="flex-col gap-md" role="status" aria-label="Loading progress">
       <Skeleton variant="card" height="160px" />
       <Skeleton variant="card" height="120px" />
+      <p className="font-sm text-secondary m-0">Loading…</p>
     </div>
   );
 }
@@ -62,60 +63,64 @@ export function ProgressLoadingView() {
 export function ProgressGuestView() {
   const navigate = useNavigate();
   return (
-    <Alert tone="info" title="Create an account to see your progress">
-      <p className="font-sm m-0">Your study is counted once you are signed in.</p>
-      <div className="flex-col gap-sm mt-sm">
-        <Button variant="primary" onClick={() => navigate(register_page)}>
+    <>
+      <Alert tone="info" title="Create an account to see your progress." />
+      <div className="flex-col gap-sm">
+        <Button variant="primary" className="w-full" onClick={() => navigate(register_page)}>
           Create account
         </Button>
         <Button variant="secondary" onClick={() => navigate(login_page)}>
           Sign in
         </Button>
       </div>
-    </Alert>
+    </>
   );
 }
 
 export function ProgressEmptyView() {
   const navigate = useNavigate();
   return (
-    <Alert tone="info" title="Nothing studied yet">
-      <p className="font-sm m-0">Finish a session and your counts appear here.</p>
-      <div className="mt-sm">
-        <Button variant="primary" onClick={() => navigate(session_page)}>
-          Start
-        </Button>
-      </div>
-    </Alert>
+    <>
+      <Alert tone="info" title="Nothing yet">
+        <p className="font-sm m-0">Finish one session to see progress here.</p>
+      </Alert>
+      <Button variant="primary" className="w-full" onClick={() => navigate(session_page)}>
+        Start
+      </Button>
+    </>
   );
 }
 
+/** A failed read says so and shows no numbers. Offline has no retry: the page loads again when the device is back. */
 export function ProgressErrorView({ offline, onRetry }: { offline: boolean; onRetry: () => void }) {
   return (
-    <Alert
-      tone="error"
-      title={offline ? "You are offline" : "Your progress could not be loaded"}
-      action={offline ? undefined : { label: "Try again", onClick: onRetry }}
-    >
-      <p className="font-sm m-0">
-        {offline
-          ? "Progress loads again when you are back online."
-          : "No numbers are shown, so none can be wrong."}
-      </p>
-    </Alert>
+    <>
+      <Alert tone="error" title="Could not load">
+        <p className="font-sm m-0">
+          {offline
+            ? "You are offline. Progress loads when you are back online."
+            : "Your progress could not be loaded."}
+        </p>
+      </Alert>
+      {!offline && (
+        <Button variant="primary" className="w-full" onClick={onRetry}>
+          Try again
+        </Button>
+      )}
+    </>
   );
 }
 
 export function ProgressExpiredView() {
   const navigate = useNavigate();
   return (
-    <Alert tone="warn" title="Your session ended">
-      <p className="font-sm m-0">Sign in again to see your progress.</p>
-      <div className="mt-sm">
-        <Button variant="primary" onClick={() => navigate(login_page)}>
-          Sign in
-        </Button>
-      </div>
-    </Alert>
+    <>
+      <Alert tone="warn" title="Sign-in ended">
+        <p className="font-sm m-0">Sign in to see this again.</p>
+      </Alert>
+      <Button variant="primary" className="w-full" onClick={() => navigate(login_page)}>
+        Sign in
+      </Button>
+    </>
   );
 }

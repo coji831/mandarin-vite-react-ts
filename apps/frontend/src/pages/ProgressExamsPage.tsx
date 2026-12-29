@@ -10,6 +10,7 @@ import { PageShell, PageStack } from "shared/components";
 import { progress_page } from "shared/constants";
 import { useAuth } from "features/auth";
 import { useOnlineStatus } from "features/audio-first";
+import { useHideMenu } from "shared/hooks";
 import {
   ExamsEmptyView,
   ExamsErrorView,
@@ -23,6 +24,7 @@ import {
 export { ProgressExamsPage };
 
 function ProgressExamsPage() {
+  useHideMenu();
   const { isAuthenticated, isLoading: authLoading, sessionExpired } = useAuth();
   const online = useOnlineStatus();
   const history = useStudyHistory(isAuthenticated && !authLoading && online);

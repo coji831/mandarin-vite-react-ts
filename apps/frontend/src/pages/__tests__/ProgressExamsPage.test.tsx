@@ -72,7 +72,7 @@ describe("ProgressExamsPage frames (Epic 53 / Story 53-4)", () => {
   it("an ended sign-in shows the expired frame, not the redirect", () => {
     authState = { isAuthenticated: false, isLoading: false, sessionExpired: true };
     renderPage();
-    expect(screen.getByText("Your session ended")).toBeInTheDocument();
+    expect(screen.getByText("Sign-in ended")).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Progress stub" })).not.toBeInTheDocument();
     expect(fetchExams).not.toHaveBeenCalled();
   });
@@ -87,7 +87,7 @@ describe("ProgressExamsPage frames (Epic 53 / Story 53-4)", () => {
   it("offline shows the offline frame with no rows and no retry", () => {
     Object.defineProperty(window.navigator, "onLine", { value: false, configurable: true });
     renderPage();
-    expect(screen.getByText("You are offline")).toBeInTheDocument();
+    expect(screen.getByText(/You are offline/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Try again" })).not.toBeInTheDocument();
     expect(fetchExams).not.toHaveBeenCalled();
   });
@@ -122,7 +122,7 @@ describe("ProgressExamsPage frames (Epic 53 / Story 53-4)", () => {
     fetchExams.mockResolvedValue([]);
     fetchQuizzes.mockResolvedValue([]);
     renderPage();
-    expect(await screen.findByText("Nothing taken yet")).toBeInTheDocument();
+    expect(await screen.findByText("No exams or quizzes yet.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "New mock exam" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Take a quiz" })).toBeInTheDocument();
   });
@@ -131,7 +131,7 @@ describe("ProgressExamsPage frames (Epic 53 / Story 53-4)", () => {
     const user = userEvent.setup();
     fetchQuizzes.mockRejectedValueOnce(new Error("quiz read failed"));
     renderPage();
-    expect(await screen.findByText("Your past exams could not be loaded")).toBeInTheDocument();
+    expect(await screen.findByText("Your results could not be loaded.")).toBeInTheDocument();
     expect(screen.queryByText("HSK 1 mock · 32 of 40")).not.toBeInTheDocument();
     expect(screen.queryByText("Tone quiz · 17 of 20")).not.toBeInTheDocument();
 

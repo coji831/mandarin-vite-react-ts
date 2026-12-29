@@ -38,11 +38,11 @@
  * UIUX D-5) rather than falsely reporting it as granted.
  */
 import { useState } from "react";
-import type { NotFoundContext } from "shared/hooks";
+import type { MenuContext, NotFoundContext } from "shared/hooks";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { Alert } from "@coji831/spine-react";
 
-import { login_page, session_page } from "../constants/paths";
+import { login_page, progress_exams_page, progress_page, session_page } from "../constants/paths";
 import {
   resolvePageMode,
   chromeForMode,
@@ -128,12 +128,16 @@ function AppLayout({ initialCollapsed }: { initialCollapsed?: boolean } = {}) {
   // The not-found page reports itself: an unknown address that no tab owns marks Today,
   // and the screen carries no Menu (wireframe `#notfound`).
   const [isNotFound, setNotFound] = useState(false);
-  const showMenu = showTabs && !isNotFound;
+  // A page with its own title row (Epic 53 / Story 53-4) reports that it draws no Menu; its tabs stay.
+  const [menuHidden, setMenuHidden] = useState(false);
+  const showMenu = showTabs && !isNotFound && !menuHidden;
   const currentTab = resolveCurrentTab(location.pathname) ?? (isNotFound ? "today" : null);
   const isAuthPage = mode === "auth";
   // The daily run (bare /session) draws its own sign-in action on the expired screen (51-9), so the top banner is not
   // drawn there: one sign-in control per screen, at the primary size.
   const isDailyRun = closeTo !== null && location.pathname === session_page;
+  const pageDrawsSignIn =
+    location.pathname === progress_page || location.pathname === progress_exams_page;
 
   return (
     <div className="app-layout flex">
@@ -167,11 +171,19 @@ function AppLayout({ initialCollapsed }: { initialCollapsed?: boolean } = {}) {
           <Alert
             tone="warn"
             title="Your session ended"
-            action={{
-              label: "Sign in again",
-              onClick: () =>
-                navigate(login_page, { state: { from: location.pathname + location.search } }),
-            }}
+            // The Progress pages draw their own primary Sign in in the page frame, so the banner keeps its message
+            // only: one sign-in control per screen (Epic 53 / Story 53-3).
+            action={
+              pageDrawsSignIn
+                ? undefined
+                : {
+                    label: "Sign in again",
+                    onClick: () =>
+                      navigate(login_page, {
+                        state: { from: location.pathname + location.search },
+                      }),
+                  }
+            }
           >
             Sign in again to keep saving your work.
           </Alert>
@@ -185,7 +197,9 @@ function AppLayout({ initialCollapsed }: { initialCollapsed?: boolean } = {}) {
               className="app-top-bar--inline"
             />
           )}
-          <Outlet context={{ setNotFound } satisfies NotFoundContext} />
+          <Outlet
+            context={{ setNotFound, setMenuHidden } satisfies NotFoundContext & MenuContext}
+          />
         </main>
         {/* In the flex flow after <main>, so it never covers content or focus. */}
         {showTabs && <BottomNav tabs={TABS} currentTab={currentTab} />}

@@ -39,7 +39,7 @@ const VIEWPORTS = [
 const OVERLAY = VIEWPORTS.find((v) => v.name === "360");
 const TARGET_MIN = 44;
 /** The epic being built. Raise it with each epic: entries waiting for it then fail until they are built. */
-const EPIC = 52;
+const EPIC = 53;
 const SPINE_ISSUE = /^https:\/\/github\.com\/coji831\/spine\/issues\/\d+$/;
 /** A guest page taller than a phone screen, ending in a focusable control. */
 const LONG_PAGE = "/settings";
@@ -349,7 +349,17 @@ const SCREENS = [
     differs: { menuOnTitleRow: { built: false, epic: 56, why: "the error state has no title" } },
   },
   { id: "hsk", address: "/hsk", state: { auth: "guest" }, rebuiltIn: 55 },
-  { id: "progress", address: "/progress", state: { auth: "guest" }, rebuiltIn: 53 },
+  { id: "progress", address: "/progress", state: { auth: "user", progress: "numbers" } },
+  { id: "progress-empty", address: "/progress", state: { auth: "user", progress: "empty" } },
+  { id: "progress-guest", address: "/progress", state: { auth: "guest" } },
+  { id: "progress-loading", address: "/progress", state: { auth: "user", progress: "loading" } },
+  { id: "progress-error", address: "/progress", state: { auth: "user", progress: "error" } },
+  { id: "progress-expired", address: "/progress", state: { auth: "user", expired: true } },
+  { id: "exams", address: "/progress/exams", state: { auth: "user", history: "rows" } },
+  { id: "exams-empty", address: "/progress/exams", state: { auth: "user", history: "empty" } },
+  { id: "exams-loading", address: "/progress/exams", state: { auth: "user", history: "loading" } },
+  { id: "exams-error", address: "/progress/exams", state: { auth: "user", history: "error" } },
+  { id: "exams-expired", address: "/progress/exams", state: { auth: "user", expired: true } },
 ];
 
 /** Every recorded difference waits for a later epic, a spine issue or the owner's sign-off. */
@@ -474,6 +484,48 @@ const reviewItem = (id, character, pinyin, meaning) => ({
 const DUE_ITEMS = [
   reviewItem("w_xihuan", "喜欢", "xi3 huan5", "to like"),
   reviewItem("w_he", "喝", "he1", "to drink"),
+];
+
+/**
+ * The Progress summary a signed-in learner gets (Epic 53). The numbers are the wireframe frame's own, so the frame's
+ * copy compares line for line; `state.progress` picks the empty, loading or error variant.
+ */
+const PROGRESS_SUMMARY = {
+  level: 1,
+  words: { total: 300, read: 180, hear: null, say: null },
+  characters: { total: 72, write: 20 },
+  week: { days: 5, reviews: 48 },
+  hasActivity: true,
+};
+const PROGRESS_EMPTY = {
+  level: 1,
+  words: { total: 300, read: 0, hear: null, say: null },
+  characters: { total: 72, write: 0 },
+  week: { days: 0, reviews: 0 },
+  hasActivity: false,
+};
+
+/** Past mock exams and quizzes (Epic 53): the frame's two rows, dated in the current year as the frame reads them. */
+const HISTORY_YEAR = new Date().getFullYear();
+const EXAM_ROWS = [
+  {
+    id: "exam-1",
+    level: 1,
+    part: "listening",
+    score: 32,
+    total: 40,
+    scaledScore: 80,
+    completedAt: `${HISTORY_YEAR}-12-28T10:00:00`,
+  },
+];
+const QUIZ_ROWS = [
+  {
+    id: "quiz-1",
+    quizType: "audio-to-pinyin-tone",
+    totalScore: 17,
+    maxScore: 20,
+    completedAt: `${HISTORY_YEAR}-12-27T10:00:00`,
+  },
 ];
 const NEW_WORD = { ...reviewItem("w_pengyou", "朋友", "peng2 you5", "friend"), studyCount: 0 };
 
@@ -652,6 +704,33 @@ async function stubApi(page, state) {
       if (path.endsWith("/v1/tone-gate/drills")) {
         if (!state.drills) return json(503, { code: "UNAVAILABLE", message: "not stubbed" });
         return json(200, TONE_DRILLS);
+      }
+      // Progress (Epic 53): `state.progress` picks the variant; the summary read is the only one the page makes.
+      if (path.endsWith("/v1/progress/summary")) {
+        // An ended sign-in: the read is refused, the refresh is refused too, so the page shows the expired frame.
+        if (state.expired) return json(401, { code: "UNAUTHENTICATED", message: "sign-in ended" });
+        if (state.progress === "error")
+          return json(503, { code: "UNAVAILABLE", message: "not stubbed" });
+        if (state.progress === "loading") return;
+        return json(200, {
+          success: true,
+          data: state.progress === "empty" ? PROGRESS_EMPTY : PROGRESS_SUMMARY,
+        });
+      }
+      // Past exams and quizzes (Epic 53): `state.history` picks the variant; both reads fail together on error.
+      if (path.endsWith("/v1/exam-prep/attempts")) {
+        if (state.expired) return json(401, { code: "UNAUTHENTICATED", message: "sign-in ended" });
+        if (state.history === "error")
+          return json(503, { code: "UNAVAILABLE", message: "not stubbed" });
+        if (state.history === "loading") return;
+        return json(200, { success: true, data: state.history === "empty" ? [] : EXAM_ROWS });
+      }
+      if (path.endsWith("/v1/quiz/attempts") && req.method() === "GET") {
+        if (state.expired) return json(401, { code: "UNAUTHENTICATED", message: "sign-in ended" });
+        if (state.history === "error")
+          return json(503, { code: "UNAVAILABLE", message: "not stubbed" });
+        if (state.history === "loading") return;
+        return json(200, state.history === "empty" ? [] : QUIZ_ROWS);
       }
       if (path.endsWith("/v1/assistant/daily-steps")) {
         if (state.steps === "error")

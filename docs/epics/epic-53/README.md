@@ -101,7 +101,7 @@ existing banner over `progress-expired` or `exams-expired`; guest -> `progress-g
 | 53-2 | [Progress numbers](story-53-2-summary.md)     | completed | —      |
 | 53-3 | [Progress screen](story-53-3-screen.md)       | completed | —      |
 | 53-4 | [Past exams and quizzes](story-53-4-exams.md) | completed | —      |
-| 53-5 | [Screen check](story-53-5-screen-check.md)    | planned   | —      |
+| 53-5 | [Screen check](story-53-5-screen-check.md)    | completed | —      |
 
 ## Acceptance criteria
 
