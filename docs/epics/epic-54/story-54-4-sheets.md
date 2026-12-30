@@ -52,6 +52,6 @@ Not run: `npm run test:full`, `npm run check`, `npm run lint` and `npm run forma
 
 ## Status
 
-- Commits: 2 (the backend decomposition flag, then the frontend sheets).
+- Commits: f8412cd2 (the backend decomposition flag), 4d7c50ab (the frontend sheets).
 - Completed: the reader's word sheet offers one "Character X" button per Hanzi (`onOpenCharacter`, reader only); the character sheet shows the From line, parts, radical links, Play and Save; Save on no card is disabled with "No card for this character yet"; focus returns to the word when the sheets close; `GET /v1/characters/:glyph/decomposition` returns `isRadical` per part.
 - Not done / limitations: the offline state of the character sheet is coded but has no story (MSW cannot simulate offline); no test covers the reader's pause and focus-return wiring in `ReadersPage`; the differences from the frames (radical links on `char-ni` and `char-cha`, the 欢 button on `word-xihuan`) are recorded in the epic README.
