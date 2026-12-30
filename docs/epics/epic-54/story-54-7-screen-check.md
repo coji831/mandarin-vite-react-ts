@@ -51,4 +51,4 @@ Harness: after the screens, two flows run at 360 px through the visible controls
 
 - Commits: —
 - Not done / limitations: `test:full` not run; `word-*` and `char-*` `Menu` detection now keys on the sheet heading.
-- Follow-up (out of scope, not fixed): `apps/frontend/src/features/readers/services/wordLookupService.ts` line 71 (`isUnauthorizedFailure`) reads `response.status` for the 401 check. It has the same shape bug as the 404 path fixed in 57e825a7, so a 401 is not recognised there.
+- Follow-up (out of scope, not fixed): `apps/frontend/src/features/readers/services/wordLookupService.ts` line 71 (`isUnauthorizedFailure`) reads `response.status` for the 401 check. It has the same shape bug as the 404 path fixed in d3fcec20, so a 401 is not recognised there.

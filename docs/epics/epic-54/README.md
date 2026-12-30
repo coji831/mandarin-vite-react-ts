@@ -42,12 +42,12 @@ Screens owned: `read` `read-guest` `read-empty` `read-loading` `read-error` `rea
 | #    | Story                           | Status    | Commit                       |
 | ---- | ------------------------------- | --------- | ---------------------------- |
 | 54-1 | Reading texts with translations | completed | 5aad419e                     |
-| 54-2 | Read list                       | completed | c0d102b0, 0dcf13f5, e1115721 |
-| 54-3 | Reader                          | completed | dbe738fd                     |
-| 54-4 | Word and character sheets       | completed | ba07b2a2, d05901ef           |
-| 54-5 | Pinyin typing                   | completed | 12ef991c                     |
-| 54-6 | Read step in the daily run      | completed | 463f2f1d                     |
-| 54-7 | Screen check                    | completed | 57e825a7, 2983bc65           |
+| 54-2 | Read list                       | completed | c0d102b0, 0dcf13f5, 48638c33 |
+| 54-3 | Reader                          | completed | d635aab1                     |
+| 54-4 | Word and character sheets       | completed | f8412cd2, 4d7c50ab           |
+| 54-5 | Pinyin typing                   | completed | c5ee1994                     |
+| 54-6 | Read step in the daily run      | completed | 60fc99d5                     |
+| 54-7 | Screen check                    | completed | d3fcec20, 8137ff24           |
 
 ## Acceptance criteria
 
@@ -78,12 +78,12 @@ Screens owned: `read` `read-guest` `read-empty` `read-loading` `read-error` `rea
 
 ## Build log
 
-- 2026-12-30: Story 54-5 (pinyin typing) is committed as 12ef991c "feat(epic-54): pinyin typing practice". The working tree is clean.
-- 2026-12-30: The 54-5 frontend-engineer subagent reported "completed" but its final report was missing for a time; it was waiting on its own background work. Treated as a stalled subagent. It reported later, after the owner asked for a check. Its commit is 12ef991c.
-- 2026-12-30: Cause of the 54-5 stall: the 54-5 frontend-engineer subagent stalled on a shell command that ran `find /` with `-path "*@coji831/spine-react*" -name package.json -maxdepth 8` (a whole-disk search) plus a grep, to locate the spine-react package and TextInput usage. The owner stopped that command by hand. The subagent then delivered its final report. Its commit 12ef991c is on the branch.
-- 2026-12-30: The 54-5 story doc's Commits line is set to 12ef991c.
-- 2026-12-30: The owner paused the build after 54-5, then allowed all stories to commit. Story 54-6 is committed as 463f2f1d "feat(epic-54): read step in the daily run"; 54-7 as 57e825a7 "feat(epic-54): screen check for the reading screens" and 2983bc65 "feat(epic-54): reachability and keyboard walk in the screen check".
-- 2026-12-30: A wireframe audit of b9bfae8d found the build not ready to merge. Fixed with the owner's approval:
+- 2026-12-30: Story 54-5 (pinyin typing) is committed as c5ee1994 "feat(epic-54): pinyin typing practice". The working tree is clean.
+- 2026-12-30: The 54-5 frontend-engineer subagent reported "completed" but its final report was missing for a time; it was waiting on its own background work. Treated as a stalled subagent. It reported later, after the owner asked for a check. Its commit is c5ee1994.
+- 2026-12-30: Cause of the 54-5 stall: the 54-5 frontend-engineer subagent stalled on a shell command that ran `find /` with `-path "*@coji831/spine-react*" -name package.json -maxdepth 8` (a whole-disk search) plus a grep, to locate the spine-react package and TextInput usage. The owner stopped that command by hand. The subagent then delivered its final report. Its commit c5ee1994 is on the branch.
+- 2026-12-30: The 54-5 story doc's Commits line is set to c5ee1994.
+- 2026-12-30: The owner paused the build after 54-5, then allowed all stories to commit. Story 54-6 is committed as 60fc99d5 "feat(epic-54): read step in the daily run"; 54-7 as d3fcec20 "feat(epic-54): screen check for the reading screens" and 8137ff24 "feat(epic-54): reachability and keyboard walk in the screen check".
+- 2026-12-30: A wireframe audit of b9916feb found the build not ready to merge. Fixed with the owner's approval:
   typing words in clean-Hanzi mode, the radical part of a character, the guest sign-in line, the missing and
   offline text states, the reader, typing and list layouts, four lint errors, three `check` gates and a flaky test.
   The three gates were not failing on `main`.

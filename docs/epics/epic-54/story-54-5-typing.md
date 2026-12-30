@@ -49,5 +49,5 @@ Node v26.15.1 (the repo engines field names Node 24; these runs used 26).
 
 **Status:** completed.
 
-- Commits: 12ef991c
+- Commits: c5ee1994
 - Not done / limitations: the reveal shows pinyin from the text and the meaning from the word lookup, and a failed or missing lookup omits the meaning. Spine-react has no `TextInput`, so the Pinyin field is spine `FormField` with `Input`. "Show answer" is a toggle (`aria-expanded`) where the frame shows a disclosure.
