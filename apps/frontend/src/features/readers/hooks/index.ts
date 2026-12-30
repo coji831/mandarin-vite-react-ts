@@ -9,6 +9,8 @@ export { usePassages } from "./usePassages";
 export { useReadList } from "./useReadList";
 export { usePassageDetail } from "./usePassageDetail";
 export { useAutoSaveProgress } from "./useAutoSaveProgress";
+export { useReadingPosition } from "./useReadingPosition";
+export type { UseReadingPositionOptions, UseReadingPositionResult } from "./useReadingPosition";
 export { useWordLookup } from "./useWordLookup";
 export type { WordLookupStatus, UseWordLookupResult } from "./useWordLookup";
 export { useSaveWord } from "./useSaveWord";

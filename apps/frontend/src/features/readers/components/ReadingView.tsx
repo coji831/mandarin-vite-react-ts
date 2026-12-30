@@ -11,9 +11,9 @@
  * The scroll position is observed against the viewport and reported as the current sentence, so
  * reopening an unfinished text returns there (restored by the page through `restoreToSentence`).
  */
-import { useEffect, useRef, useState } from "react";
 import { Alert, Box, Button, Switch } from "@coji831/spine-react";
 import { useHanzi } from "shared/hooks";
+import { useReadingPosition } from "../hooks/useReadingPosition";
 import { SentenceDisplay, type SentenceData } from "./SentenceDisplay";
 import "./ReadingView.css";
 
@@ -130,48 +130,12 @@ function ReadingBody({
   finishFailed,
 }: ReadingBodyProps) {
   const { text, lang } = useHanzi();
-  const sentencesRef = useRef<HTMLDivElement>(null);
-  const restoredRef = useRef(false);
-  const [sentencesId] = useState(() => `reader-sentences-${passage.id}`);
-
-  // Scroll back to the saved sentence once per mount.
-  useEffect(() => {
-    if (restoredRef.current || restoreToSentence === null || restoreToSentence <= 0) return;
-    restoredRef.current = true;
-    const root = sentencesRef.current;
-    const target = root?.querySelector(`[data-sentence-index="${restoreToSentence}"]`);
-    target?.scrollIntoView({ block: "center" });
-  }, [restoreToSentence]);
-
-  // Reading position: the highest sentence at least half on screen. The viewport is the
-  // root, because the page scrolls and the list is not a scroll box of its own.
-  const onSentenceVisibleRef = useRef(onSentenceVisible);
-  useEffect(() => {
-    onSentenceVisibleRef.current = onSentenceVisible;
-  }, [onSentenceVisible]);
-
-  useEffect(() => {
-    const root = sentencesRef.current;
-    if (!root) return;
-    const targets = root.querySelectorAll<HTMLElement>("[data-sentence-index]");
-    if (targets.length === 0) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting && entry.intersectionRatio >= 0.5)
-          .map((entry) => Number((entry.target as HTMLElement).dataset.sentenceIndex))
-          .filter((index) => Number.isFinite(index));
-        if (visible.length > 0) {
-          onSentenceVisibleRef.current(Math.max(...visible));
-        }
-      },
-      { root: null, threshold: [0.5] },
-    );
-
-    targets.forEach((target) => observer.observe(target));
-    return () => observer.disconnect();
-  }, [passage.id, passage.sentences.length]);
+  const { sentencesRef, sentencesId } = useReadingPosition({
+    passageId: passage.id,
+    sentenceCount: passage.sentences.length,
+    restoreToSentence,
+    onSentenceVisible,
+  });
 
   return (
     <div className="reading-view--paper w-full flex-col gap-md p-lg radius-md">
