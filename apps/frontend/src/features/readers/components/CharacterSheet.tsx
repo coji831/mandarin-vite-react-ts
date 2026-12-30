@@ -69,7 +69,7 @@ function CharacterSheetContent({ isOpen, onClose, glyph, source }: CharacterShee
         </p>
 
         {decomposition.status === "loading" && (
-          <Skeleton variant="line" width="160px" height="14px" />
+          <Skeleton variant="line" width="calc(var(--space-xl) * 5)" height="var(--font-sm)" />
         )}
         {decomposition.status === "ready" && decomposition.parts.length > 0 && (
           <div className="flex-col gap-xs">
