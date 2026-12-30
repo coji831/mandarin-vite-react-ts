@@ -1,12 +1,12 @@
 ---
-status: in-progress
+status: completed-with-gaps
 last-verified: 2026-12-30
 type: epic
 ---
 
 # Epic 54: Reading
 
-**Status:** in-progress
+**Status:** completed-with-gaps
 
 ## Goal
 
@@ -51,10 +51,10 @@ Screens owned: `read` `read-guest` `read-empty` `read-loading` `read-error` `rea
 
 ## Acceptance criteria
 
-- [ ] A guest and a signed-in learner open a text, tap a word, hear it and finish the text on a phone.
-- [ ] Every sentence of all 18 texts has a translation; the owner has read the 12 new texts.
-- [ ] A finished text counts in Progress and drops the read step for the day.
-- [ ] `EPIC=54 npm run e2e:screens --workspace=@mandarin/frontend` passes and every frame is laid over the build.
+- [ ] A guest and a signed-in learner open a text, tap a word, hear it and finish the text on a phone. (Deferred: see Deferrals.)
+- [x] Every sentence of all 18 texts has a translation; the owner has read the 12 new texts.
+- [x] A finished text counts in Progress and drops the read step for the day.
+- [x] `EPIC=54 npm run e2e:screens --workspace=@mandarin/frontend` passes and every frame is laid over the build.
 
 ## Deferrals
 
@@ -62,6 +62,15 @@ Screens owned: `read` `read-guest` `read-empty` `read-loading` `read-error` `rea
 - Removing the lexical hub sheet and its invalid `animation` (`HubSheet.css:15`) -> 57: library, grammar, radical and
   review screens still open it.
 - Word-level highlight while audio plays -> not scheduled (no timing data).
+- AC 1 (phone walk: hear a word and finish a text, guest and signed-in) -> not verified at this close. The screen check
+  (`e2e:screens`, 320 / 360 px and desktop) stubs the API and checks frames, tabs, reachability and a keyboard walk. It
+  does not play audio, does not finish a text, and was not walked on a real phone. Owner to walk it on a phone, or open
+  a follow-up.
+- Gate 21 (commit message) is red on three commit subjects of this branch: 34a5226 (75 characters), e1f25f5 (78),
+  ae21b91 (75); the limit is 72. Not fixed: the brief forbids amending, and rewording needs a history rewrite. Owner to
+  accept the exception or reword at merge. Gate 21 passes on the base commit ad534651.
+- Audit gates 11 (frontend audit skill) and 12 (backend audit skill) were not run at this close. Owner to run them, or
+  accept them as not run.
 
 ## Launch preconditions
 
@@ -88,12 +97,55 @@ Screens owned: `read` `read-guest` `read-empty` `read-loading` `read-error` `rea
   offline text states, the reader, typing and list layouts, four lint errors, three `check` gates and a flaky test.
   The three gates were not failing on `main`.
 - 2026-12-30: Lesson: subagents must not run whole-disk searches; locate packages with the repo's node_modules paths only.
+- 2026-12-30: Close run at HEAD `1d92de17`. The Tier 2 record is in Verification. Status `completed-with-gaps`: AC 2, 3 and 4 ticked; AC 1 deferred, with the gate 21, audit and integration notes in Deferrals.
 
 ## Verification (at close)
 
-| Gate   | Command                | Result |
-| ------ | ---------------------- | ------ |
-| Tier 2 | `quality-gates` Tier 2 | —      |
+All rows ran on `node -v` v26.15.1 (`engines` is `>=24`), HEAD `1d92de17`, on the local container `pinyinpal-audit-db`
+(disposable `pinyinpal_test`) for integration.
+
+| Gate                  | Command                                                                                                             | Result                                                                                                                                                                                                                            |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1 Format              | `npm run format:check`                                                                                              | PASS (exit 0)                                                                                                                                                                                                                     |
+| 2 Lint                | `npm run lint`                                                                                                      | PASS (exit 0)                                                                                                                                                                                                                     |
+| 3 CSS lint            | `npm run lint:css --workspace=@mandarin/frontend`                                                                   | PASS (exit 0)                                                                                                                                                                                                                     |
+| 4 Build               | `npm run build`                                                                                                     | PASS (exit 0)                                                                                                                                                                                                                     |
+| 10 Backend type-check | `npm run typecheck --workspace=@mandarin/backend`                                                                   | PASS (exit 0)                                                                                                                                                                                                                     |
+| 21 Commit message     | `npm run check:commit-message`                                                                                      | FAIL: three subjects over 72 characters (34a5226, e1f25f5, ae21b91). Passes on the base commit ad534651, so branch-introduced. Owner decision (see Deferrals).                                                                    |
+| 6 Full tests          | `npm run test:full`                                                                                                 | PASS (exit 0); no Node 26 `localStorage` failure reproduced (KF-011 not hit here)                                                                                                                                                 |
+| 6 Integration         | `npm run test:integration --workspace=@mandarin/backend` (`TEST_DATABASE_URL`, `DATABASE_URL` set to the container) | 571 of 572 pass. One fails: `comprehension-gate.test.ts` `phase3To4Gate.passed` (expected false to be true). Identical on base ad534651 (base run: 542 pass, 1 fail, 25 skipped of 568). Pre-existing, not an epic 54 regression. |
+| 7 Storybook           | `npm run test-storybook --workspace=@mandarin/frontend`                                                             | PASS (70 files, 305 tests)                                                                                                                                                                                                        |
+| 7 Ledgers             | `npm run check:registry-stories`; `npm run check:module-boundaries`; `npm run check:page-inventory`                 | PASS (each exit 0)                                                                                                                                                                                                                |
+| 13 Docs and contracts | `npm run check`                                                                                                     | PASS (exit 0); includes system map, doc links, design parity, spine parity, class catalog, load, solar parity, content validators, closure, env template                                                                          |
+| 13 System map         | `npm run check:system-map`                                                                                          | PASS (exit 0)                                                                                                                                                                                                                     |
+| 13 Doc links          | `npm run check:doc-links`                                                                                           | PASS (exit 0)                                                                                                                                                                                                                     |
+| 13 Env template       | `npm run check:env-template`                                                                                        | PASS (exit 0)                                                                                                                                                                                                                     |
+| 24 Screens            | `EPIC=54 npm run e2e:screens --workspace=@mandarin/frontend`                                                        | PASS: 253 frame checks, none failing, at 320, 360 and desktop; frames laid over the build in `verification-artifacts/screens/` (git-ignored)                                                                                      |
+| 9 Design audit        | not run                                                                                                             | Parked, 2026-12-13 (`tier2-notes.md`)                                                                                                                                                                                             |
+| 11 Frontend audit     | not run                                                                                                             | Skill not run at this close. Owner decision (see Deferrals).                                                                                                                                                                      |
+| 12 Backend audit      | not run                                                                                                             | Skill not run at this close. Owner decision (see Deferrals).                                                                                                                                                                      |
+
+Integration setup note: the disposable `pinyinpal_test` was re-seeded from the current `apps/backend/prisma/seed.ts`
+before the final run. Before that, the two `readers-parity` translation tests failed because the test database held the
+old six passages with no translation; after the re-seed they pass. The container stopped once mid-run and was restarted
+with `docker start`; the 20-file "cannot reach the database" run was discarded, and the base comparison was rerun.
+
+**Surface table (re-opened by name at this close).**
+
+| Surface                                | Outcome                                                                                                                                                                                                                                                                                    |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `docs/architecture.md`                 | Verified current for the made-for-you removal (line 124 says the page and route left in 54; the feature folder remains). Readers feature and its endpoints not re-walked line by line.                                                                                                     |
+| `README.md`, `apps/*/README.md`        | Verified current: no reference to the made-for-you page or `WordPopover`.                                                                                                                                                                                                                  |
+| `docs/guides/`, `docs/knowledge-base/` | Open: `docs/guides/adr/composition-portals-focus.md` still describes `WordPopover` as shipped (dated decision record, not edited here). Open: `docs/guides/getting-started/project-overview.md` feature list omits `first-visit`, `focus`, `session` and `today`. Both flagged, not fixed. |
+| `docs/coverage.md`, `docs/README.md`   | Verified current: `check:system-map` passes at HEAD (`docs/README.md` is generated and exempt).                                                                                                                                                                                            |
+| Epic and story docs                    | This close record and the epic front-matter updated. Story docs: commit ids already present; not re-opened line by line.                                                                                                                                                                   |
+| `.claude/rules/`                       | Verified unchanged in this epic (no rule file in the `ad534651..HEAD` diff).                                                                                                                                                                                                               |
+
+Truth-check: endpoints in the seam contracts (`/v1/readers/passages`, `/v1/readers/passages/:id`) match
+`ROUTE_PATTERNS` in `packages/shared-constants/src/index.js`. Modules measured now: 36 folders in `apps/backend/src/modules/`
+and 34 in `apps/frontend/src/features/`. Passages come from Prisma (`passage` table, seeded from
+`content/seed/phase2/demo-passages.json`, 18 texts and 79 sentences, all with `translation`). Tooling named here is Vitest
+and Playwright, both present in `package.json`.
 
 ## Decisions
 
