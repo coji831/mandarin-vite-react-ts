@@ -23,7 +23,8 @@ vi.mock("shared/audio", () => ({
   getAudioManager: () => ({ setRate: mocks.setRate, on: mocks.on }),
 }));
 
-vi.mock("shared/hooks", () => ({
+// useRunAudio (shared) reads useAudioItemPlayback from its own folder, so mock the module itself.
+vi.mock("shared/hooks/useAudioItemPlayback", () => ({
   useAudioItemPlayback: () => ({ play: mocks.play, isLoading: false }),
 }));
 vi.mock("../../../readers/components/SentenceDisplay", () => ({

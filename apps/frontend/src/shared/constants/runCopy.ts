@@ -1,5 +1,5 @@
 /**
- * @file features/session/constants/runCopy.ts
+ * @file shared/constants/runCopy.ts
  * @description Copy of the daily run screens (Epic 51 / Story 51-6). Strings only; the wording follows the
  *   wireframe frames named in the story's Screens table.
  */

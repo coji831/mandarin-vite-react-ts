@@ -9,15 +9,12 @@ import { Alert } from "@coji831/spine-react";
 import type { SessionRunItem } from "@mandarin/shared-types";
 import { Button } from "shared/components";
 import { useAudioStore } from "shared/store";
-// Direct file imports, not the readers barrel: the readers barrel exports the components barrel,
-// which reaches back into the session feature, so a barrel import here closes a module cycle.
-import { SentenceDisplay, type SentenceData } from "../../readers/components/SentenceDisplay";
-import { PLAYBACK_SPEEDS } from "../../readers/constants/audio";
+import { PLAYBACK_SPEEDS, SentenceDisplay, type SentenceData } from "features/readers";
 import type { Rating } from "../../review/types";
-import { RUN_COPY } from "../constants/runCopy";
+import { RUN_COPY } from "shared/constants";
 import { readPinyin, toneNames } from "../utils/pinyinMarks";
 import { missTip } from "../utils/missTip";
-import { useRunAudio } from "../hooks/useRunAudio";
+import { useRunAudio } from "shared/hooks";
 import type { RatingStatus } from "../hooks/useSessionRun";
 import type { RunPassage } from "../services/runService";
 import { WordSheet } from "./WordSheet";

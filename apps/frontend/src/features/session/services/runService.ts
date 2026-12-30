@@ -7,9 +7,12 @@
  */
 import type { HandwritingRateRequest, SessionRunItem } from "@mandarin/shared-types";
 import { fetchDailyStepList } from "../../today/services/dailyStepListService";
-import type { SentenceData } from "../../readers/components/SentenceDisplay";
-import { fetchPassageDetail, fetchPassages } from "../../readers/services/passageService";
-import type { PassageSummary } from "../../readers/types";
+import {
+  fetchPassageDetail,
+  fetchPassages,
+  type PassageSummary,
+  type SentenceData,
+} from "features/readers";
 import { reviewService } from "../../review/services/reviewService";
 import { fetchGuestReviewItems, recordGuestRating } from "../../review/services/guestReviewSource";
 import {

@@ -17,6 +17,9 @@ export type {
   PassageAudioResponse,
 } from "./audio";
 
+// The word a character sheet was opened from (Epic 54 / Story 54-4)
+export type { WordSource } from "./wordSource";
+
 // API response types
 export type {
   ReaderMode,

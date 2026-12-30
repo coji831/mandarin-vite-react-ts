@@ -5,14 +5,18 @@
  * playback path:
  * - `useWordLookup` supplies the pinyin and gloss for the glyph;
  * - `useSaveWord` saves the looked-up word through the existing review write;
- * - `useRunAudio` plays the glyph (Play).
+ * - `useRunAudio` (shared) plays the glyph (Play).
  * Save is allowed only when the lookup grants a save dimension, as in the reader:
  * a learner with no track cannot save until they choose a goal.
  */
-import { useRunAudio } from "./useRunAudio";
-import { useSaveWord, useWordLookup } from "../../readers/hooks";
-import type { UseWordLookupResult, UseSaveWordResult } from "../../readers/hooks";
-import type { WordLookupResponse } from "../../readers/types/api";
+import { useRunAudio } from "shared/hooks";
+import {
+  useSaveWord,
+  useWordLookup,
+  type UseSaveWordResult,
+  type UseWordLookupResult,
+  type WordLookupResponse,
+} from "features/readers";
 
 export type UseWordSheetResult = {
   lookup: UseWordLookupResult;

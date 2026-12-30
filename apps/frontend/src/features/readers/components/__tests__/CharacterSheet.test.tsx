@@ -22,7 +22,10 @@ vi.mock("../../hooks/useSaveWord", () => ({ useSaveWord: () => mocks.save }));
 vi.mock("../../hooks/useCharacterDecomposition", () => ({
   useCharacterDecomposition: () => mocks.decomposition,
 }));
-vi.mock("../../../session/hooks/useRunAudio", () => ({ useRunAudio: () => mocks.audio }));
+vi.mock("shared/hooks", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("shared/hooks")>()),
+  useRunAudio: () => mocks.audio,
+}));
 
 const WORD_XIHUAN = {
   glyph: "喜",

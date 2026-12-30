@@ -7,7 +7,7 @@ import { useState } from "react";
 import { Input } from "@coji831/spine-react";
 import { Button, type PitchTake } from "shared/components";
 import { usePitchCapture } from "shared/hooks";
-import { RUN_COPY } from "../constants/runCopy";
+import { RUN_COPY } from "shared/constants";
 
 export function SentenceStep({ word }: { word: string }) {
   const [sentence, setSentence] = useState("");

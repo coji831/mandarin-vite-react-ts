@@ -5,7 +5,7 @@
  *   from `RunFrame` and `RatingActions`.
  */
 import type { SessionRunItem } from "@mandarin/shared-types";
-import { RUN_COPY } from "../constants/runCopy";
+import { RUN_COPY } from "shared/constants";
 import { AnswerBody, FrontBody } from "./RunSteps";
 
 export function NewWordBody({ item, left }: { item: SessionRunItem; left: number }) {

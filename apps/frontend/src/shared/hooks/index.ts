@@ -27,6 +27,7 @@ export type {
   SearchParamsBatch,
 } from "./useSearchParamState";
 export { useHanzi } from "./useHanzi";
+export { useRunAudio } from "./useRunAudio";
 export type { UseHanziResult } from "./useHanzi";
 export { useSamePathGuard } from "./useSamePathGuard";
 export { useReportNotFound, type NotFoundContext } from "./useReportNotFound";

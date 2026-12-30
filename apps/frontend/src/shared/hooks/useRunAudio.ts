@@ -1,10 +1,10 @@
 /**
- * @file features/session/hooks/useRunAudio.ts
+ * @file shared/hooks/useRunAudio.ts
  * @description Audio for the run's Play buttons (Epic 51). The shared manager skips an item it cannot sound (refused or
  *   rate-limited speech request, or no browser speech to fall back on) without setting an error, so this reports it.
  */
 import { useCallback, useEffect, useState } from "react";
-import { useAudioItemPlayback } from "shared/hooks";
+import { useAudioItemPlayback } from "./useAudioItemPlayback";
 import { getAudioManager } from "shared/audio";
 
 export function useRunAudio() {

@@ -7,7 +7,7 @@
 import { useNavigate } from "react-router-dom";
 import { Alert } from "@coji831/spine-react";
 import { login_page, session_page } from "shared/constants";
-import { RUN_COPY } from "../constants/runCopy";
+import { RUN_COPY } from "shared/constants";
 import type { RunShape } from "../utils/runStep";
 import { RunFrame } from "./RunFrame";
 

@@ -12,14 +12,10 @@
 import { Button, Skeleton, TextLink } from "@coji831/spine-react";
 import { Link, useLocation } from "react-router-dom";
 import { Sheet } from "shared/components";
-import { library_radicals, login_page, start_page } from "shared/constants";
-import { useHanzi } from "shared/hooks";
-// Direct file imports, not the session barrel: the session barrel exports SessionRunView, which
-// imports this feature's barrel, so a barrel import here closes a module cycle.
-import { RUN_COPY } from "../../session/constants/runCopy";
-import { useRunAudio } from "../../session/hooks/useRunAudio";
-import type { WordSource } from "../../session/components/WordSheet";
+import { RUN_COPY, library_radicals, login_page, start_page } from "shared/constants";
+import { useHanzi, useRunAudio } from "shared/hooks";
 import type { CharacterComponentApiResponse } from "../types/api";
+import type { WordSource } from "../types";
 import { useCharacterDecomposition } from "../hooks/useCharacterDecomposition";
 import { useSaveWord } from "../hooks/useSaveWord";
 import { useWordLookup } from "../hooks/useWordLookup";

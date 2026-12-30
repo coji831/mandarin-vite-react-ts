@@ -38,6 +38,7 @@ export {
   admin_telemetry_kpis,
 } from "./paths";
 export { isQuizType } from "./quizTypes";
+export { RUN_COPY, TONE_LABELS, NEUTRAL_TONE_LABEL } from "./runCopy";
 export type { QuizTypeId } from "./quizTypes";
 export { TABS, TAB_HIDDEN_SCREENS } from "./tabs";
 export type { Tab, TabId, TabHiddenScreen } from "./tabs";

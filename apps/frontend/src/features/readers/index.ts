@@ -36,10 +36,13 @@ export {
   useFinishPassage,
   usePivotStatus,
   useWordLookup,
+  useSaveWord,
+  useRecordReveal,
   useReadList,
   useCharacterDecomposition,
   useTypingDrill,
 } from "./hooks";
+export type { UseWordLookupResult, UseSaveWordResult } from "./hooks";
 
 // Audio (Phase 0: readers-owned passage resolver — shared/audio stays feature-free)
 export * from "./audio";
@@ -76,4 +79,5 @@ export type {
   SentenceAudioMap,
   PassageAudioResponse,
 } from "./types";
-export type { PassageDetailApiResponse } from "./types/api";
+export type { PassageDetailApiResponse, WordLookupResponse } from "./types/api";
+export type { WordSource } from "./types";

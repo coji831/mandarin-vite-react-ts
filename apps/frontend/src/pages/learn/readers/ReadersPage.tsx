@@ -31,11 +31,11 @@ import {
   useFinishPassage,
   usePassageDetail,
   useReadingStore,
+  type WordSource,
 } from "../../../features/readers";
 import { useAuth } from "../../../features/auth";
 import { ExplainSlot } from "../../../features/explain";
 import { WordSheet } from "../../../features/session";
-import type { WordSource } from "../../../features/session";
 
 /** The open character sheet: the character and the word it was opened from. */
 type CharacterSheetState = { glyph: string; source: WordSource };
