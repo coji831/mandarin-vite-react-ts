@@ -1,0 +1,5 @@
+#!/bin/sh
+# Format of the staged files only (CI checks the changed files the same way).
+staged=$(git diff --cached --name-only --diff-filter=ACMR -- apps packages docs scripts .github '*.md' '*.json')
+[ -z "$staged" ] && exit 0
+echo "$staged" | tr '\n' '\0' | xargs -0 npx --no-install prettier --check --ignore-unknown

@@ -200,6 +200,9 @@ jobs:
             npm run format:check
           fi
 
+      - name: Repo checks (the set epic close runs)
+        run: npm run check
+
       - name: Lint
         run: npm run lint
 

@@ -63,6 +63,8 @@ if (action === "off") {
   run(`${compose} down --volumes`);
   fs.rmSync(ENV_FILE, { force: true });
 } else if (action === "up") {
+  // The commit hooks are part of the same machine setup.
+  run("git config core.hooksPath .githooks");
   run(`${compose} up -d --wait`);
   const exists = spawnSync(
     `${compose} exec -T db psql -U app -d app -At -c "select 1 from pg_database where datname = 'app_test'"`,
