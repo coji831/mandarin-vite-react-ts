@@ -24,6 +24,7 @@ import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { chromium } from "playwright";
+import { compareLayout, readLayout } from "./layout.mjs";
 
 const PORT = 5197;
 const BASE_URL = process.env.E2E_BASE_URL ?? `http://localhost:${PORT}`;
@@ -37,6 +38,8 @@ const VIEWPORTS = [
   { name: "360", width: 360, height: 740, phone: true },
   { name: "desktop", width: 1280, height: 800, phone: false },
 ];
+/** `LAYOUT=1` also compares rows, equal widths and centring (a report while building, not yet a gate). */
+const LAYOUT = process.env.LAYOUT === "1";
 /** The viewport the wireframe is laid over. */
 const OVERLAY = VIEWPORTS.find((v) => v.name === "360");
 const TARGET_MIN = 44;
@@ -504,7 +507,9 @@ async function readWireframes(browser) {
       });
     }, OVERLAY);
     const shot = await figure.locator(".phone").screenshot();
-    expected.set(id, { ...data, shot });
+    const content = figure.locator(".phone .scrim, .phone main").first();
+    const layout = (await content.count()) ? await content.evaluate(readLayout) : {};
+    expected.set(id, { ...data, shot, layout });
   }
   await context.close();
   assert.equal(
@@ -1201,6 +1206,10 @@ async function checkScreen(page, screen, wanted, viewport) {
   if (viewport.phone) {
     failures.push(...(await checkFrame(page, screen, wanted)));
     failures.push(...(await sidewaysScroll(page)).map((line) => `sideways scroll: ${line}`));
+  }
+  if (LAYOUT && viewport.name === OVERLAY.name && !screen.rebuiltIn && !wanted.menu) {
+    const content = page.locator('[role="dialog"], main').last();
+    failures.push(...compareLayout(wanted.layout, await content.evaluate(readLayout)));
   }
   // A recorded small target (a later epic's control) is reported once in the run notes, not as a failure.
   const exempt = screen.smallTargetsLater ?? [];
