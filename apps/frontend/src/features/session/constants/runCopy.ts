@@ -4,9 +4,6 @@
  *   wireframe frames named in the story's Screens table.
  */
 
-/** The run has four steps on the frame: review, read, write and sentence. */
-export const RUN_STEP_COUNT = 4;
-
 export const RUN_COPY = {
   /** The page heading every run frame carries, visually hidden (the wireframe's `h1.sp-sr-only`). */
   title: "Review",

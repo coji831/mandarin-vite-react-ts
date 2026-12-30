@@ -14,7 +14,7 @@ import type { SessionRunItem, SessionRunState } from "@mandarin/shared-types";
 import { useAuth } from "../../auth";
 import { fetchFocus, readGuestFocus } from "../../focus";
 import type { Rating } from "../../review/types";
-import { reviewStep, type RunStep } from "../utils/runStep";
+import { reviewStep, type RunShape, type RunStep } from "../utils/runStep";
 import { restorePosition, writeItems } from "../utils/runResume";
 import { saveRunSummary } from "../utils/runSummaryStore";
 import {
@@ -47,8 +47,8 @@ export interface UseSessionRunResult {
   /** True when a rating was held because the sign-in ended: the expired screen (51-9). */
   sessionExpired: boolean;
   newWordsLeft: number;
-  /** True for HSK focus: the run has a write step. */
-  writes: boolean;
+  /** The parts of the run on screen; the step numbers and the progress bar count them (Story 54-6). */
+  shape: RunShape;
   summary: { reviewed: number; movedUp: number; storiesRead: number; dueTomorrow: number };
   showAnswer: () => void;
   /** Review "Skip this": goes to the next word without a rating. */
@@ -112,18 +112,21 @@ export function useSessionRun(small = false): UseSessionRunResult {
         const [saved, nextPassage, focus] = await Promise.all([
           resume ? fetchSavedRun().catch(() => null) : null,
           // "failed" is kept apart from an empty library (null).
-          fetchRunPassage().catch(() => "failed" as const),
+          fetchRunPassage(isAuthenticated).catch(() => "failed" as const),
           isAuthenticated ? fetchFocus().catch(() => "everyday" as const) : readGuestFocus(),
         ]);
         const hsk = focus === "hsk";
         let position = saved ? restorePosition(saved, hsk) : null;
         if (!position) {
           const queue = await fetchRunQueue(isAuthenticated, small);
-          position = {
-            state: { ...EMPTY_STATE, ...queue },
-            index: 0,
-            step: reviewStep(queue.items[0]?.isNew ?? false),
-          };
+          // With nothing due or new, the run opens at the read step when a text is shown (Story 54-6).
+          const firstStep: RunStep =
+            queue.items.length > 0
+              ? reviewStep(queue.items[0].isNew)
+              : nextPassage !== null
+                ? "read"
+                : "summary";
+          position = { state: { ...EMPTY_STATE, ...queue }, index: 0, step: firstStep };
         }
         if (!active) return;
         setPassage(nextPassage === "failed" ? null : nextPassage);
@@ -184,6 +187,12 @@ export function useSessionRun(small = false): UseSessionRunResult {
   }, []);
 
   const toWrite = writes && state.items.length > 0 && isAuthenticated ? writeItems(state) : [];
+  // The parts on screen. The read part is shown when a text is, or when its loading failed (the run says so).
+  const shape: RunShape = {
+    review: state.items.length > 0,
+    read: passage !== null || passageFailed,
+    writes: toWrite.length > 0,
+  };
   const writing = step === "write" || step === "writeResult";
   const sentenceWord = state.items[0];
   const item =
@@ -194,13 +203,20 @@ export function useSessionRun(small = false): UseSessionRunResult {
         : state.items[index]) ?? null;
   const write = useWriteStep(writing ? item : null, userId);
 
-  // The next word's first step, or the read step once every word is done.
+  // The part after the read step, or in its place when the read step is not shown: write, then sentence, then summary.
+  const partAfterRead = (s: SessionRunState): RunStep => {
+    const hasWrite = writes && s.items.length > 0 && isAuthenticated && writeItems(s).length > 0;
+    if (hasWrite) return "write";
+    return s.items.length > 0 ? "sentence" : "summary";
+  };
+
+  // The next word's first step, or, once every word is done, the read step (or the part after it when none is shown).
   const nextWord = (current: Position, readStep: RunStep = "read"): Position => {
     const next = current.index + 1;
     if (next < current.state.items.length) {
       return { ...current, index: next, step: reviewStep(current.state.items[next].isNew) };
     }
-    return { ...current, step: readStep };
+    return { ...current, step: shape.read ? readStep : partAfterRead(current.state) };
   };
 
   const afterRead = (storyRead: boolean) => {
@@ -212,7 +228,7 @@ export function useSessionRun(small = false): UseSessionRunResult {
         writeIndex: 0,
         storiesRead: storyRead && passage !== null ? 1 : current.state.storiesRead,
       },
-      step: toWrite.length > 0 ? "write" : current.state.items.length > 0 ? "sentence" : "summary",
+      step: partAfterRead(current.state),
     }));
   };
 
@@ -265,7 +281,7 @@ export function useSessionRun(small = false): UseSessionRunResult {
     ratedItem,
     sessionExpired,
     newWordsLeft: state.newWordsLeft,
-    writes,
+    shape,
     summary: {
       reviewed: state.reviewed,
       movedUp: state.movedUp,

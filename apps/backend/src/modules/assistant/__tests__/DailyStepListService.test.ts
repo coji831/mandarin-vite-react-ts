@@ -11,6 +11,9 @@ import {
   EMPTY_DAILY_STEP_LIST,
   RUN_REVIEW_CAP,
   buildDailyStepList,
+  localDayStartMs,
+  parseDailyStepTzOffset,
+  readStepAvailable,
 } from "../types/daily-step-list.js";
 import { DailyStepListService } from "../services/DailyStepListService.js";
 import type { AIUsageContext } from "../../ai/types/ai-usage.js";
@@ -24,7 +27,7 @@ const GUEST_ACTOR: AIUsageContext = {
 
 describe("buildDailyStepList (Story 51-2 rule)", () => {
   it("uses one fixed estimate per step kind", () => {
-    expect(DAILY_STEP_ESTIMATE_MINUTES).toEqual({ review_due: 8, new_words: 4 });
+    expect(DAILY_STEP_ESTIMATE_MINUTES).toEqual({ review_due: 8, new_words: 4, read: 3 });
   });
 
   it("lists both steps with their fixed estimates and sums them without rounding", () => {
@@ -88,6 +91,9 @@ describe("DailyStepListService (Story 51-2)", () => {
     studiedKeys?: string[];
     /** Days since the learner last studied; null = never (Epic 53 / Story 53-1). */
     lastStudyDaysAgo?: number | null;
+    /** The curated HSK 1 texts, and the finished rows (Epic 54 / Story 54-6). */
+    passages?: Array<{ id: string; generatedById: string | null }>;
+    finished?: Array<{ passageId: string; completedAt: Date | null }>;
   }) {
     const findByUserAndTypes = vi.fn(async () => options.rows ?? []);
     const findHsk12WordIds = vi.fn(async () => options.hsk12Ids ?? []);
@@ -98,14 +104,20 @@ describe("DailyStepListService (Story 51-2)", () => {
         ? null
         : new Date(Date.now() - options.lastStudyDaysAgo * DAY - 60_000),
     );
+    const findPassages = vi.fn(async () => options.passages ?? []);
+    const findCompletedPassageRows = vi.fn(async () => options.finished ?? []);
     const service = new DailyStepListService({
       // The service reads only the schedule fields of a row.
       reviews: { findByUserAndTypes: findByUserAndTypes as never },
       wordPool: { findHsk12WordIds, findHsk1WordIds },
       studiedSet: { load },
       studyActivity: { latest },
+      readers: {
+        findPassages: findPassages as never,
+        findCompletedPassageRows: findCompletedPassageRows as never,
+      },
     });
-    return { service, findByUserAndTypes, findHsk12WordIds, load, latest };
+    return { service, findByUserAndTypes, findHsk12WordIds, load, latest, findPassages };
   }
 
   it("returns the empty list to a guest with no read", async () => {
@@ -158,5 +170,130 @@ describe("DailyStepListService (Story 51-2)", () => {
     const list = await service.getStepList(USER_ACTOR);
 
     expect(list.steps[0]).toMatchObject({ kind: "review_due", count: RUN_REVIEW_CAP });
+  });
+
+  it("lists one read step when a curated HSK 1 text is unfinished (Story 54-6)", async () => {
+    const { service, findPassages } = makeService({
+      passages: [
+        { id: "p-1", generatedById: null },
+        { id: "p-2", generatedById: null },
+      ],
+    });
+
+    const list = await service.getStepList(USER_ACTOR);
+
+    expect(list.steps).toEqual([{ kind: "read", count: 1, estimateMinutes: 3 }]);
+    expect(list.totalEstimateMinutes).toBe(3);
+    expect(findPassages).toHaveBeenCalledWith(1, "user-1");
+  });
+
+  it("drops the read step once every curated HSK 1 text is finished", async () => {
+    const { service } = makeService({
+      passages: [{ id: "p-1", generatedById: null }],
+      finished: [{ passageId: "p-1", completedAt: new Date(Date.now() - 3 * DAY) }],
+    });
+
+    expect((await service.getStepList(USER_ACTOR)).steps).toEqual([]);
+  });
+
+  it("drops the read step when a text was finished today in the caller's local day", async () => {
+    // 00:30 on the caller's day at UTC+9 is 15:30 UTC the day before; finished 20 minutes ago is inside that day.
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date("2026-12-30T00:30:00+09:00"));
+      const finishedAt = new Date("2026-12-30T00:10:00+09:00");
+      const { service } = makeService({
+        passages: [
+          { id: "p-1", generatedById: null },
+          { id: "p-2", generatedById: null },
+        ],
+        finished: [{ passageId: "p-1", completedAt: finishedAt }],
+      });
+
+      expect((await service.getStepList(USER_ACTOR, 540)).steps).toEqual([]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("offers the read step again when the only finish was on an earlier local day", async () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date("2026-12-30T12:00:00Z"));
+      const { service } = makeService({
+        passages: [
+          { id: "p-1", generatedById: null },
+          { id: "p-2", generatedById: null },
+        ],
+        // The caller's day starts at 15:00 UTC on 29 Dec (UTC+9). 14:50 UTC is 23:50 local on 29 Dec, the day before.
+        finished: [{ passageId: "p-1", completedAt: new Date("2026-12-29T14:50:00Z") }],
+      });
+
+      expect((await service.getStepList(USER_ACTOR, 540)).steps).toEqual([
+        { kind: "read", count: 1, estimateMinutes: 3 },
+      ]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("does not offer a read step from a generated text", async () => {
+    const { service } = makeService({ passages: [{ id: "gen-1", generatedById: "user-1" }] });
+
+    expect((await service.getStepList(USER_ACTOR)).steps).toEqual([]);
+  });
+
+  it("does not read passages for a guest", async () => {
+    const { service, findPassages } = makeService({
+      passages: [{ id: "p-1", generatedById: null }],
+    });
+
+    await service.getStepList(GUEST_ACTOR);
+
+    expect(findPassages).not.toHaveBeenCalled();
+  });
+});
+
+describe("read step rule (Story 54-6)", () => {
+  it("localDayStartMs gives the caller's local midnight in UTC", () => {
+    // 2026-12-30T00:30 at UTC+9 is 2026-12-29T15:30Z; the local day starts 2026-12-29T15:00Z.
+    const now = Date.parse("2026-12-29T15:30:00Z");
+    expect(localDayStartMs(now, 540)).toBe(Date.parse("2026-12-29T15:00:00Z"));
+    expect(localDayStartMs(now, 0)).toBe(Date.parse("2026-12-29T00:00:00Z"));
+  });
+
+  it("parseDailyStepTzOffset defaults to 0 and rejects what is not a whole number from -840 to 840", () => {
+    expect(parseDailyStepTzOffset(undefined)).toBe(0);
+    expect(parseDailyStepTzOffset("540")).toBe(540);
+    expect(parseDailyStepTzOffset("-840")).toBe(-840);
+    expect(parseDailyStepTzOffset("841")).toBeNull();
+    expect(parseDailyStepTzOffset("9.5")).toBeNull();
+    expect(parseDailyStepTzOffset(["540"])).toBeNull();
+  });
+
+  it("readStepAvailable is false with no curated text and true for an unfinished one", () => {
+    const nowMs = Date.parse("2026-12-30T12:00:00Z");
+    expect(
+      readStepAvailable({ curatedPassageIds: [], finished: [], nowMs, tzOffsetMinutes: 0 }),
+    ).toBe(false);
+    expect(
+      readStepAvailable({ curatedPassageIds: ["p-1"], finished: [], nowMs, tzOffsetMinutes: 0 }),
+    ).toBe(true);
+  });
+
+  it("buildDailyStepList lists the read step last, with 3 minutes, and only when offered", () => {
+    const tasks: ContentDailyPlanTask[] = [
+      { kind: "review_due", count: 2, available: true },
+      { kind: "new_words", count: 1, available: true },
+    ];
+    expect(buildDailyStepList(tasks, { readAvailable: true })).toEqual({
+      steps: [
+        { kind: "review_due", count: 2, estimateMinutes: 8 },
+        { kind: "new_words", count: 1, estimateMinutes: 4 },
+        { kind: "read", count: 1, estimateMinutes: 3 },
+      ],
+      totalEstimateMinutes: 15,
+    });
+    expect(buildDailyStepList(tasks).steps.map((s) => s.kind)).toEqual(["review_due", "new_words"]);
   });
 });

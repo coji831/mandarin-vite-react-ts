@@ -89,7 +89,8 @@ describe("SessionRunView", () => {
     await userEvent.click(screen.getByRole("button", { name: "Good" }));
 
     expect(await screen.findByRole("button", { name: "Sign in and continue" })).toBeInTheDocument();
-    expect(screen.getByText("Step 1 of 4")).toBeInTheDocument();
+    // No text is left in this run, so the read part is not shown and the count is of the two parts that are (Story 54-6).
+    expect(screen.getByText("Step 1 of 2")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Close" })).toBeInTheDocument();
   });
 });

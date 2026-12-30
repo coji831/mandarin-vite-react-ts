@@ -90,9 +90,7 @@ describe("TodayView", () => {
 
     expect(await screen.findByRole("heading", { name: "About 12 minutes" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 1, name: "Today" })).toBeInTheDocument();
-    expect(
-      screen.getByText("Review 18 words · Read 1 short story · Use 1 word"),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Review 18 words · Use 1 word")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Practise speaking" })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "HSK shortcuts" })).toBeNull();
   });

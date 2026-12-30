@@ -1,6 +1,6 @@
 /**
  * @file features/session/components/__tests__/RunSteps.test.tsx
- * @description The run's step bodies (Epic 51 / Story 51-6): "Play slowly" plays at the slowest reader speed, and "Show meaning" reveals the sentence pinyin (stub: replaced by epic 54).
+ * @description The run's step bodies (Epic 51 / Story 51-6): "Play slowly" plays at the slowest reader speed, and "Show meaning" reveals the sentence translation (Epic 54 / Story 54-6).
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, act } from "@testing-library/react";
@@ -75,20 +75,54 @@ describe("run step bodies", () => {
     expect(screen.getByText("The passage could not load.")).toBeTruthy();
   });
 
-  it("Show meaning reveals the sentence pinyin", () => {
+  it("Show meaning reveals the sentence translation, not its pinyin (Story 54-6)", () => {
     render(
       <ReadBody
         passage={{
           title: "Tea",
-          knownWordRatio: 0.96,
+          knownShare: 0.96,
+          translation: "Hello",
           sentence: { index: 0, text: "你好", pinyin: "nǐ hǎo", words: [] },
         }}
         rated={null}
       />,
     );
 
-    expect(screen.queryByText("nǐ hǎo")).toBeNull();
+    expect(screen.queryByText("Hello")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Show meaning" }));
-    expect(screen.getByText("nǐ hǎo")).toBeTruthy();
+    expect(screen.getByText("Hello")).toBeTruthy();
+    expect(screen.queryByText("nǐ hǎo")).toBeNull();
+  });
+
+  it("leaves out the Show meaning control when the text has no translation", () => {
+    render(
+      <ReadBody
+        passage={{
+          title: "Tea",
+          knownShare: 0.96,
+          translation: null,
+          sentence: { index: 0, text: "你好", pinyin: "nǐ hǎo", words: [] },
+        }}
+        rated={null}
+      />,
+    );
+
+    expect(screen.queryByRole("button", { name: "Show meaning" })).toBeNull();
+  });
+
+  it("shows the share of known words from knownShare", () => {
+    render(
+      <ReadBody
+        passage={{
+          title: "Tea",
+          knownShare: 0.96,
+          translation: null,
+          sentence: { index: 0, text: "你好", pinyin: "nǐ hǎo", words: [] },
+        }}
+        rated={null}
+      />,
+    );
+
+    expect(screen.getByText("96% words you know")).toBeTruthy();
   });
 });

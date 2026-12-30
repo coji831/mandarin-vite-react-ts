@@ -68,8 +68,11 @@ export interface ContentDailyPlanTask {
   available: boolean;
 }
 
-/** The step kinds of the daily step list (Epic 51 / Story 51-2). Each kind is one step of the run. */
-export type DailyStepKind = "review_due" | "new_words";
+/**
+ * The step kinds of the daily step list (Epic 51 / Story 51-2; `read` from Epic 54 / Story 54-6). Each kind is one step
+ * of the run. Word counts in Today and the run sum only `review_due` and `new_words`.
+ */
+export type DailyStepKind = "review_due" | "new_words" | "read";
 
 /**
  * One step of the daily step list. `count` is the number of items the step runs over, and `estimateMinutes` is the

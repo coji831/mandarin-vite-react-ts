@@ -53,7 +53,12 @@ async function ready(small = false) {
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.fetchRunQueue.mockResolvedValue({ items: [first, written, fresh], newWordsLeft: 120 });
-  mocks.fetchRunPassage.mockResolvedValue({ title: "Tea", knownWordRatio: 1, sentence: null });
+  mocks.fetchRunPassage.mockResolvedValue({
+    title: "Tea",
+    knownShare: 1,
+    translation: null,
+    sentence: null,
+  });
   mocks.fetchDueTomorrow.mockResolvedValue(10);
   mocks.recordRunRating.mockResolvedValue("saved");
   mocks.recordRunWrite.mockResolvedValue(true);
@@ -70,7 +75,7 @@ describe("everyday focus", () => {
   it("skips the write step and counts three steps", async () => {
     mocks.fetchFocus.mockResolvedValue("everyday");
     const run = await ready();
-    expect(run.current.writes).toBe(false);
+    expect(run.current.shape.writes).toBe(false);
     act(() => run.current.skipWord());
     act(() => run.current.skipWord());
     act(() => run.current.skipWord());
@@ -220,5 +225,63 @@ describe("reading passage", () => {
     expect(run.current.item).toEqual(first);
     expect(run.current.passage).toBeNull();
     expect(run.current.passageFailed).toBe(true);
+  });
+});
+
+describe("run parts on screen (Epic 54 / Story 54-6)", () => {
+  it("opens at the read step when nothing is due or new and a text is shown", async () => {
+    mocks.fetchFocus.mockResolvedValue("everyday");
+    mocks.fetchRunQueue.mockResolvedValue({ items: [], newWordsLeft: 0 });
+    const run = await ready();
+
+    expect(run.current.step).toBe("read");
+    expect(run.current.shape).toEqual({ review: false, read: true, writes: false });
+  });
+
+  it("ends a read-only run on the summary once the text is read", async () => {
+    mocks.fetchFocus.mockResolvedValue("everyday");
+    mocks.fetchRunQueue.mockResolvedValue({ items: [], newWordsLeft: 0 });
+    const run = await ready();
+
+    act(() => run.current.readDone());
+
+    expect(run.current.step).toBe("summary");
+  });
+
+  it("skips the read step when no text is left, going from the words to the sentence", async () => {
+    mocks.fetchFocus.mockResolvedValue("everyday");
+    mocks.fetchRunPassage.mockResolvedValue(null);
+    const run = await ready();
+
+    expect(run.current.shape.read).toBe(false);
+    act(() => run.current.skipWord());
+    act(() => run.current.skipWord());
+    act(() => run.current.skipWord());
+
+    expect(run.current.step).toBe("sentence");
+  });
+
+  it("skips the read step for an HSK run and goes from the words to the write step", async () => {
+    mocks.fetchRunPassage.mockResolvedValue(null);
+    const run = await ready();
+
+    act(() => run.current.skipWord());
+    act(() => run.current.skipWord());
+    act(() => run.current.skipWord());
+
+    expect(run.current.shape).toEqual({ review: true, read: false, writes: true });
+    expect(run.current.step).toBe("write");
+  });
+
+  it("keeps the read step after the words when a text is shown", async () => {
+    mocks.fetchFocus.mockResolvedValue("everyday");
+    const run = await ready();
+
+    act(() => run.current.skipWord());
+    act(() => run.current.skipWord());
+    act(() => run.current.skipWord());
+
+    expect(run.current.step).toBe("read");
+    expect(run.current.shape.read).toBe(true);
   });
 });

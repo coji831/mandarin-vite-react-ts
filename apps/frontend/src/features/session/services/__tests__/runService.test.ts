@@ -206,33 +206,85 @@ describe("resendKeptRatings", () => {
   });
 });
 
-describe("fetchRunPassage (stub: replaced by epic 54)", () => {
+describe("fetchRunPassage (Epic 54 / Story 54-6)", () => {
+  const READ_LIST = {
+    steps: [{ kind: "read", count: 1, estimateMinutes: 3 }],
+    totalEstimateMinutes: 3,
+    newWordsLeft: 0,
+    dueTomorrow: 0,
+    daysSinceLastActivity: null,
+  };
+  const DETAIL = {
+    title: "At the tea shop",
+    sentences: [
+      {
+        index: 0,
+        text: "你好",
+        pinyin: "nǐ hǎo",
+        translation: "Hello",
+        words: [],
+      },
+    ],
+  };
+
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  it("reads the first library passage and its first sentence", async () => {
+  it("gives a signed-in learner the first unfinished HSK 1 text, with its share and translation", async () => {
+    mocks.fetchDailyStepList.mockResolvedValue(READ_LIST);
     mocks.fetchPassages.mockResolvedValue([
-      { id: "p1", knownWordRatio: 0.96 },
-      { id: "p2", knownWordRatio: 0.5 },
+      { id: "p1", knownShare: 0.96, completed: true },
+      { id: "p2", knownShare: 0.5, completed: false },
     ]);
-    mocks.fetchPassageDetail.mockResolvedValue({
-      title: "Tea",
-      sentences: [{ index: 0, text: "你好", pinyin: "nǐ hǎo", words: [] }],
-    });
+    mocks.fetchPassageDetail.mockResolvedValue(DETAIL);
 
-    await expect(fetchRunPassage()).resolves.toEqual({
-      title: "Tea",
-      knownWordRatio: 0.96,
+    await expect(fetchRunPassage(true)).resolves.toEqual({
+      title: "At the tea shop",
+      knownShare: 0.5,
+      translation: "Hello",
       sentence: { index: 0, text: "你好", pinyin: "nǐ hǎo", words: [] },
     });
+    expect(mocks.fetchPassages).toHaveBeenCalledWith(1);
+    expect(mocks.fetchPassageDetail).toHaveBeenCalledWith("p2");
+  });
+
+  it("gives no text when the step list has no read step, without reading the library", async () => {
+    mocks.fetchDailyStepList.mockResolvedValue({ ...READ_LIST, steps: [] });
+
+    await expect(fetchRunPassage(true)).resolves.toBeNull();
+    expect(mocks.fetchPassages).not.toHaveBeenCalled();
+  });
+
+  it("gives no text when every HSK 1 text is finished", async () => {
+    mocks.fetchDailyStepList.mockResolvedValue(READ_LIST);
+    mocks.fetchPassages.mockResolvedValue([{ id: "p1", knownShare: 0.9, completed: true }]);
+
+    await expect(fetchRunPassage(true)).resolves.toBeNull();
+    expect(mocks.fetchPassageDetail).not.toHaveBeenCalled();
+  });
+
+  it("gives a guest the current sample: the first library passage, with no share", async () => {
+    mocks.fetchPassages.mockResolvedValue([{ id: "p1", knownShare: null, completed: false }]);
+    mocks.fetchPassageDetail.mockResolvedValue({
+      ...DETAIL,
+      sentences: [{ index: 0, text: "你好", pinyin: "nǐ hǎo", translation: null, words: [] }],
+    });
+
+    await expect(fetchRunPassage(false)).resolves.toEqual({
+      title: "At the tea shop",
+      knownShare: null,
+      translation: null,
+      sentence: { index: 0, text: "你好", pinyin: "nǐ hǎo", words: [] },
+    });
+    expect(mocks.fetchDailyStepList).not.toHaveBeenCalled();
     expect(mocks.fetchPassageDetail).toHaveBeenCalledWith("p1");
   });
 
-  it("resolves null when the library is empty", async () => {
+  it("resolves null for a guest when the library is empty", async () => {
     mocks.fetchPassages.mockResolvedValue([]);
 
-    await expect(fetchRunPassage()).resolves.toBeNull();
+    await expect(fetchRunPassage(false)).resolves.toBeNull();
     expect(mocks.fetchPassageDetail).not.toHaveBeenCalled();
   });
 });

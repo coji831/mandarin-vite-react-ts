@@ -9,17 +9,26 @@ function plural(count: number, singular: string): string {
   return `${count} ${count === 1 ? singular : `${singular}s`}`;
 }
 
-/** The words one run reviews. */
+/** The words one run reviews: the review and new-word steps only; the read step is not a word (Story 54-6). */
 export function runWordCount(stepList: DailyStepList): number {
-  return stepList.steps.reduce((sum, step) => sum + step.count, 0);
+  return stepList.steps.reduce((sum, step) => (step.kind === "read" ? sum : sum + step.count), 0);
 }
 
-/** "Review 14 words · Read 1 short story · Use 1 word"; the HSK line names its writing and passage. */
+/**
+ * "Review 14 words · Read 1 short story · Use 1 word"; the HSK line names its writing and passage. The review part is
+ * left out when no word is due or new, and the read part only when the run has a read step (Story 54-6).
+ */
 export function planLine(stepList: DailyStepList, focus: Focus, writeCount: number): string {
-  const review = `Review ${plural(runWordCount(stepList), "word")}`;
-  const rest =
-    focus === "hsk"
-      ? [...(writeCount > 0 ? [`Write ${plural(writeCount, "character")}`] : []), "Read 1 passage"]
-      : ["Read 1 short story", "Use 1 word"];
-  return [review, ...rest].join(" · ");
+  const words = runWordCount(stepList);
+  const hasRead = stepList.steps.some((step) => step.kind === "read");
+  const parts: string[] = [];
+  if (words > 0) parts.push(`Review ${plural(words, "word")}`);
+  if (focus === "hsk") {
+    if (writeCount > 0) parts.push(`Write ${plural(writeCount, "character")}`);
+    if (hasRead) parts.push("Read 1 passage");
+  } else {
+    if (hasRead) parts.push("Read 1 short story");
+    parts.push("Use 1 word");
+  }
+  return parts.join(" · ");
 }

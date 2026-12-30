@@ -394,6 +394,7 @@ components:
           enum:
             - review_due
             - new_words
+            - read
         count:
           type: integer
           minimum: 1
@@ -6204,7 +6205,25 @@ paths:
         only when its rule-scheduled count is above zero. `estimateMinutes` is a fixed value per step kind, and
         `totalEstimateMinutes` is their plain sum. The counts come from the same rule as the daily plan, with no model
         call and no quota. A guest gets the empty list with no read.
+
+        The `read` step (Epic 54 Story 54-6) is listed, with count 1, when the caller has an unfinished curated HSK 1
+        text and has finished none today. "Today" is the caller's local day from `tzOffsetMinutes`.
+      parameters:
+        - name: tzOffsetMinutes
+          in: query
+          required: false
+          description: Minutes east of UTC for the caller's local day. Missing is 0. A value outside -840 to 840 is a 400 VALIDATION_ERROR.
+          schema:
+            type: integer
+            minimum: -840
+            maximum: 840
       responses:
+        "400":
+          description: tzOffsetMinutes is not a whole number of minutes from -840 to 840 (VALIDATION_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
         "200":
           description: The daily step list; the empty list when nothing is due or the caller is a guest
           content:

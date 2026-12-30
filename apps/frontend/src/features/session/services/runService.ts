@@ -9,6 +9,7 @@ import type { HandwritingRateRequest, SessionRunItem } from "@mandarin/shared-ty
 import { fetchDailyStepList } from "../../today/services/dailyStepListService";
 import type { SentenceData } from "../../readers/components/SentenceDisplay";
 import { fetchPassageDetail, fetchPassages } from "../../readers/services/passageService";
+import type { PassageSummary } from "../../readers/types";
 import { reviewService } from "../../review/services/reviewService";
 import { fetchGuestReviewItems, recordGuestRating } from "../../review/services/guestReviewSource";
 import {
@@ -93,25 +94,39 @@ export async function fetchDueTomorrow(): Promise<number> {
 
 export type RunPassage = {
   title: string;
-  /** The stored 0 to 1 ratio, or null when the library entry has none. */
-  knownWordRatio: number | null;
+  /** The learner's share of known words, 0 to 1 (`knownShare`, studied words only); null for a guest. */
+  knownShare: number | null;
+  /** The English translation of the first sentence, behind "Show meaning"; null when the passage has none. */
+  translation: string | null;
   /** The first sentence, which is the one the read step shows. Null when the passage has no sentence. */
   sentence: SentenceData | null;
 };
 
+/** The HSK level of the run's read step (Epic 54 / Story 54-6): HSK 1 until epic 55 stores a goal. */
+export const RUN_READ_HSK_LEVEL = 1;
+
 /**
- * The first passage of the library, with its first sentence. Null when the library is empty.
- * stub: replaced by epic 54. The reader owns the passage source; until then the run reads the first library passage.
+ * The text the read step shows (Epic 54 / Story 54-6). A signed-in learner gets the first unfinished HSK 1 text, and only
+ * when the step list offers a read step; the server decides that (unfinished text, none finished today). A guest keeps
+ * the current sample: the first library passage. Null when there is nothing to read.
  */
-export async function fetchRunPassage(): Promise<RunPassage | null> {
-  const passages = await fetchPassages();
-  const first = passages[0];
+export async function fetchRunPassage(isAuthenticated: boolean): Promise<RunPassage | null> {
+  let first: PassageSummary | undefined;
+  if (isAuthenticated) {
+    const list = await fetchDailyStepList();
+    if (!list.steps.some((step) => step.kind === "read")) return null;
+    const passages = await fetchPassages(RUN_READ_HSK_LEVEL);
+    first = passages.find((passage) => !passage.completed);
+  } else {
+    first = (await fetchPassages())[0];
+  }
   if (!first) return null;
   const detail = await fetchPassageDetail(first.id);
   const sentence = detail.sentences[0];
   return {
     title: detail.title,
-    knownWordRatio: first.knownWordRatio ?? null,
+    knownShare: first.knownShare ?? null,
+    translation: sentence?.translation ?? null,
     sentence: sentence
       ? {
           index: sentence.index,
