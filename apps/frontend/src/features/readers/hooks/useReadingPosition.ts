@@ -32,14 +32,18 @@ export function useReadingPosition({
   const restoredRef = useRef(false);
   const sentencesId = `reader-sentences-${passageId}`;
 
-  // Scroll back to the saved sentence once per mount.
+  // Scroll back to the saved sentence once per mount. The flag is set only when the target is
+  // rendered: a sentence list that is not there yet (or lacks the index) leaves it unset, and the
+  // effect runs again when the count changes, so a later render still restores.
   useEffect(() => {
     if (restoredRef.current || restoreToSentence === null || restoreToSentence <= 0) return;
+    const target = sentencesRef.current?.querySelector<HTMLElement>(
+      `[data-sentence-index="${restoreToSentence}"]`,
+    );
+    if (!target) return;
     restoredRef.current = true;
-    const root = sentencesRef.current;
-    const target = root?.querySelector(`[data-sentence-index="${restoreToSentence}"]`);
-    target?.scrollIntoView({ block: "center" });
-  }, [restoreToSentence]);
+    target.scrollIntoView({ block: "center" });
+  }, [restoreToSentence, sentenceCount]);
 
   // The latest callback is read through a ref so a new callback identity does not rebuild the observer.
   const onSentenceVisibleRef = useRef(onSentenceVisible);
