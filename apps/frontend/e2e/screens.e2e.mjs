@@ -1278,6 +1278,120 @@ async function checkLastItemAboveBar(browser, viewport) {
   }
 }
 
+/** The phone width the reading flows run at: the bottom bar is the navigation there. */
+const FLOW_VIEWPORT = VIEWPORTS.find((v) => v.name === "360");
+
+/** Runs one step of a flow; a step that throws becomes one failure line naming the step. */
+async function flowStep(failures, label, action) {
+  try {
+    await action();
+  } catch (error) {
+    failures.push(`${label}: ${error.message.split("\n")[0]}`);
+    return false;
+  }
+  return true;
+}
+
+/**
+ * Reachability (Story 54-7 AC1): from Today, through the visible buttons only, a learner reaches the
+ * read list, a text (the reader) and the typing page, and goes back from the reader to the list.
+ */
+async function checkReachability(browser) {
+  const failures = [];
+  const { context, page } = await openScreen(browser, FLOW_VIEWPORT, "/", { auth: "user" });
+  try {
+    const pathname = () => new URL(page.url()).pathname;
+    const expectPath = (wanted) => {
+      if (pathname() !== wanted) throw new Error(`expected ${wanted}, at ${pathname()}`);
+    };
+    const bottomBar = page.getByRole("navigation", { name: "Main navigation" });
+    if (
+      await flowStep(failures, "open the Read tab", async () => {
+        await bottomBar.getByRole("link", { name: "Read", exact: true }).click();
+        await page.waitForURL(/\/read$/);
+        await page.getByRole("button", { name: "Open At the tea shop", exact: true }).waitFor();
+        expectPath("/read");
+      })
+    ) {
+      await flowStep(failures, "open a text from the list", async () => {
+        await page.getByRole("button", { name: "Open At the tea shop", exact: true }).click();
+        await page.waitForURL(/\/read\/p1$/);
+        await page.getByRole("button", { name: "Back", exact: true }).waitFor();
+        expectPath("/read/p1");
+      });
+      await flowStep(failures, "go back from the reader to the list", async () => {
+        await page.getByRole("button", { name: "Back", exact: true }).click();
+        await page.waitForURL(/\/read$/);
+        expectPath("/read");
+      });
+      await flowStep(failures, "open the typing page from the list", async () => {
+        await page.getByRole("button", { name: "Practise typing Pinyin", exact: true }).click();
+        await page.waitForURL(/\/read\/typing$/);
+        await page.getByRole("button", { name: "Show answer", exact: true }).waitFor();
+        expectPath("/read/typing");
+      });
+    }
+  } finally {
+    await context.close();
+  }
+  return failures;
+}
+
+/**
+ * Keyboard walk (Story 54-7 AC2): with the Tab and Enter keys only (no mouse), the learner goes from the
+ * read list to a text, opens a word, opens its character, closes the character sheet and goes back to the list.
+ */
+async function checkKeyboardWalk(browser) {
+  const failures = [];
+  const { context, page } = await openScreen(browser, FLOW_VIEWPORT, "/read", { auth: "user" });
+  /** Tab until the named control has focus; a control that never takes focus fails the step. */
+  const tabTo = async (role, name) => {
+    const target = page.getByRole(role, { name, exact: true }).first();
+    for (let presses = 0; presses < 80; presses += 1) {
+      if (
+        (await target.count()) > 0 &&
+        (await target.evaluate((el) => el === document.activeElement))
+      ) {
+        return;
+      }
+      await page.keyboard.press("Tab");
+    }
+    throw new Error(`Tab never reached ${role} "${name}"`);
+  };
+  const press = async (role, name) => {
+    await tabTo(role, name);
+    await page.keyboard.press("Enter");
+  };
+  try {
+    await flowStep(failures, "list to reader by keyboard", async () => {
+      await press("button", "Open At the tea shop");
+      await page.waitForURL(/\/read\/p1$/);
+      await page.getByRole("button", { name: "Back", exact: true }).waitFor();
+    });
+    await flowStep(failures, "reader to word sheet by keyboard", async () => {
+      await press("button", "喜欢");
+      await page.getByRole("dialog").getByText("(in this sentence)").waitFor();
+    });
+    await flowStep(failures, "word sheet to character sheet by keyboard", async () => {
+      await press("button", "Character 喜");
+      await page.getByText("喜 · character").waitFor();
+      await page.getByText("Parts:").waitFor();
+    });
+    await flowStep(failures, "close the character sheet by keyboard", async () => {
+      await press("button", "Close");
+      await page.getByText("喜 · character").waitFor({ state: "hidden" });
+    });
+    await flowStep(failures, "back to the list by keyboard", async () => {
+      await press("button", "Back");
+      await page.waitForURL(/\/read$/);
+      await page.getByRole("button", { name: "Open At the tea shop", exact: true }).waitFor();
+    });
+  } finally {
+    await context.close();
+  }
+  return failures;
+}
+
 async function waitForServer(url, timeoutMs = 60000) {
   const end = Date.now() + timeoutMs;
   while (Date.now() < end) {
@@ -1365,6 +1479,11 @@ async function main() {
         await checkLastItemAboveBar(browser, viewport),
       );
     }
+    failed += report("reachability through the buttons @ 360", await checkReachability(browser));
+    failed += report(
+      "keyboard walk: list, reader, word sheet, character sheet, back @ 360",
+      await checkKeyboardWalk(browser),
+    );
     console.log(`  screenshots: ${SHOTS}`);
     assert.equal(failed, 0, `${failed} screen check failure(s)`);
   } finally {
