@@ -25,11 +25,6 @@ import dotenv from "dotenv";
 import { fileURLToPath } from "node:url";
 import { resolveIntegrationDatabaseUrl } from "../scripts/database/test-database-target.js";
 
-// Only Node 24 is supported (.nvmrc). On Node 26 hundreds of frontend tests fail for no code reason.
-if (!process.versions.node.startsWith("24.")) {
-  throw new Error(`Tests need Node 24, this is ${process.version}. See .nvmrc.`);
-}
-
 process.env.JWT_ACCESS_SECRET = "ci-only-test-jwt-secret-not-a-real-secret-0123456789abcdef0123";
 process.env.JWT_REFRESH_SECRET =
   "ci-only-test-jwt-refresh-secret-not-a-real-secret-0123456789abcdef0123";

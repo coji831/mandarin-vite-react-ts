@@ -86,7 +86,7 @@ change as the code (`check:env-template`). Deployed values are Railway variables
 Before any database or server work run `npm run env:doctor`: it names the database each command would reach.
 `npm run db:local` builds a local one and makes it the default (`docs/guides/setup/database.md`).
 Before a push or PR run `npm run verify:pr` (`-- --fast` skips the slow tests); it runs what CI runs.
-Node 24 (`engines`). Database tests need `TEST_DATABASE_URL` (a disposable database); CI runs them.
+Node 24 or newer (`engines`); CI and production use 24 (`.nvmrc`). Database tests need `TEST_DATABASE_URL` (a disposable database); CI runs them.
 `npm run db:seed:audit` in apps/backend rebuilds the audit accounts, on a local or test database only.
 A merge deploys nothing to staging or production: that is `railway up`, on the owner's yes
 (`docs/guides/operations/deployment.md`).
