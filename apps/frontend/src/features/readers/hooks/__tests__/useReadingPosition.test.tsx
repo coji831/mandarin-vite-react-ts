@@ -4,7 +4,7 @@
  * mount, keeps a restore pending while the target is not rendered, and reports the highest sentence at
  * least half on screen through an IntersectionObserver.
  */
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import { render } from "@testing-library/react";
 import { useReadingPosition, type UseReadingPositionOptions } from "../useReadingPosition";
 
@@ -74,13 +74,13 @@ const baseProps: Harness = {
 };
 
 describe("useReadingPosition", () => {
-  let scrollIntoView: ReturnType<typeof vi.fn>;
+  let scrollIntoView: Mock<(options?: ScrollIntoViewOptions) => void>;
   const originalScrollIntoView = Element.prototype.scrollIntoView;
 
   beforeEach(() => {
     observers.length = 0;
     vi.stubGlobal("IntersectionObserver", FakeIntersectionObserver);
-    scrollIntoView = vi.fn();
+    scrollIntoView = vi.fn<(options?: ScrollIntoViewOptions) => void>();
     Element.prototype.scrollIntoView = scrollIntoView;
   });
 
