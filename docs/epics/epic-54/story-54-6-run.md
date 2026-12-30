@@ -48,7 +48,7 @@ Node v26.15.1 for every row.
 
 ## Status
 
-- Commits: —
+- Commits: `60fc99d5` (the read step in the daily run); `a8663b70` (the docs commit that set this story's base commit ids).
 - Not done / limitations:
   - The read button reads "Play", as the frame shows, not "Play slowly" as the AC text says (owner decision). The AC text is left as written.
   - The read step's time estimate is 3 minutes (owner decision).

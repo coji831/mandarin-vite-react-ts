@@ -34,7 +34,7 @@ Replaces `ReaderLibrary` at `/read`.
 
 ## Verification
 
-Node `v26.15.1` for every run. Backend commit `c0d102b0`; frontend commit is this story's second commit.
+Node `v26.15.1` for every run. Backend commit `c0d102b0`; frontend commit `0dcf13f5`.
 
 | Command                                                                                                                                                          | Result                                                                                                                                       |
 | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -52,7 +52,7 @@ Node `v26.15.1` for every run. Backend commit `c0d102b0`; frontend commit is thi
 
 ## Status
 
-- Commits: backend `c0d102b0` (list contract); frontend in this story's second commit.
+- Commits: backend `c0d102b0` (list contract); frontend `0dcf13f5` (read list with level chips and known share); `48638c33` (open the read list from the made-for-you control).
 - Built: `GET /v1/readers/passages` adds `knownShare` and `completed`; `ReadListPage` at `/read` with `useReadList`, the `ReadList` component (chips, cards, loading, error, offline, empty-level); the level store remembered on the device; the reader page's library mode removed; `/read/made-for-you` and its page removed, with `/learn/made-for-you` and `/read/made-for-you` redirecting to `/read`.
 - Typing decision (owner): "Practise typing Pinyin" points at `/read/typing` as a placeholder until 54-5. The route redirects to `/read`, so it never opens the reader with the id `typing`.
 - Interpretation: a finished text says "Read" in place of "N% known" after its title. A guest sees the title only.
