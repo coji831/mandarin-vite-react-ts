@@ -55,7 +55,7 @@ reason.
 ## Dialog Focus Management (WCAG 2.4.3)
 
 - On open, move focus INTO the dialog: give the container `tabIndex={-1}` and
-  call `.focus()` in a mount effect (see `WordPopover`).
+  call `.focus()` in a mount effect (see `WordSheet` and `CharacterSheet`, both on the shared `Sheet`).
 - On close, return focus to the trigger: capture `document.activeElement` on
   mount, restore it in the effect cleanup (only if the trigger is still in the
   document).

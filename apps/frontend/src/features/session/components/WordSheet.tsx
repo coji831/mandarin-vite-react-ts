@@ -8,7 +8,7 @@
  * The sheet is keyed by glyph, so a save or lookup state never carries from one word to
  * the next. States: lookup loading, ready, missing ("No definition yet"), error and
  * offline; Save: default, saving, saved, error, offline, unauthorized (sign-in link) and
- * the no-track case (link to choose a goal), as the reader's `WordPopover`.
+ * the no-track case (link to choose a goal), as `CharacterSheet` does on the reader.
  */
 import { Button, Skeleton, TextLink } from "@coji831/spine-react";
 import type { ReactNode } from "react";

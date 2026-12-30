@@ -25,7 +25,6 @@ const test_results = "/test/results";
 
 // Read tab
 const read_page = "/read";
-// Placeholder until story 54-5 builds typing; it lands on the list, never on the reader.
 const read_typing = "/read/typing";
 
 // Speak tab

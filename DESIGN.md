@@ -374,14 +374,14 @@ Rules:
 
 **Policy (A.2/A.3 — precision-minimal refinement, corrected 2026-12-13):** the amber family is **`--shadow-xp-glow` only**, and it is spent on XP-completion celebration (sole read: `ExampleCharCell.css:42`). **Resting elevation is `none`**: the six elevation shadows moved to `none` on 2026-10-24 (`tokens.elevation` above), so there is no neutral shadow family left to assign, and `--shadow-md/lg/sm`, `--shadow-elevated-1..3` and `--surface-border-subtle` are **retired names** recorded in `tools/spine-token-names.json`.
 
-| Surface                                                           | Elevation                                                  | Hairline?       |
-| ----------------------------------------------------------------- | ---------------------------------------------------------- | --------------- |
-| Browse cards (Box `dark`/`card`, quick-access tiles, focal cards) | **none**                                                   | ✅ `--hairline` |
-| Dropdown menu, WordPopover, `box-elevated`, `card-raised`         | **none**                                                   | ✅ `--hairline` |
-| Modal surface, future toasts                                      | **none**                                                   | ✅ `--hairline` |
-| Focus-task surfaces (Review/Quiz task cards)                      | **none** (flat — ADR-004)                                  | ✅ `--hairline` |
-| Hover-lift (`.hover-lift`, `.hover-lift-md`, `.hover-lift-sm`)    | **none** — `translateY(-2px)`, and the rules set no shadow | —               |
-| XP completion (`.progress-fill[100%]`, `ExampleCharCell`)         | amber `--shadow-xp-glow`                                   | —               |
+| Surface                                                                 | Elevation                                                  | Hairline?       |
+| ----------------------------------------------------------------------- | ---------------------------------------------------------- | --------------- |
+| Browse cards (Box `dark`/`card`, quick-access tiles, focal cards)       | **none**                                                   | ✅ `--hairline` |
+| Dropdown menu, WordSheet, CharacterSheet, `box-elevated`, `card-raised` | **none**                                                   | ✅ `--hairline` |
+| Modal surface, future toasts                                            | **none**                                                   | ✅ `--hairline` |
+| Focus-task surfaces (Review/Quiz task cards)                            | **none** (flat — ADR-004)                                  | ✅ `--hairline` |
+| Hover-lift (`.hover-lift`, `.hover-lift-md`, `.hover-lift-sm`)          | **none** — `translateY(-2px)`, and the rules set no shadow | —               |
+| XP completion (`.progress-fill[100%]`, `ExampleCharCell`)               | amber `--shadow-xp-glow`                                   | —               |
 
 The hairline column is `--hairline` for Mandarin's own CSS (`globals.css`) and `--sp-hairline` inside spine's components; both are the same role, and `.border-surface-subtle` emits the former.
 
