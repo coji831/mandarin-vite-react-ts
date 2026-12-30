@@ -23,6 +23,7 @@
     "format:check": "prettier --check \"docs/**\" \"apps/**\" \"packages/**\" \"scripts/**\" \".github/**\" \"*.md\" \"*.json\"",
     "db:local": "node scripts/db-local.mjs",
     "verify:pr": "node scripts/verify-pr.mjs",
+    "smoke": "node scripts/smoke.mjs",
     "story:check": "node scripts/story-check.mjs",
     "env:doctor": "node scripts/env-doctor.mjs",
     "format:check:changed": "node scripts/check-format-changed.mjs",
