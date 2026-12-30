@@ -41,7 +41,7 @@ describe("fetchCharacterDecomposition", () => {
   });
 
   it("resolves to null when the character has no row (404)", async () => {
-    mockGet.mockRejectedValue({ response: { status: 404 } });
+    mockGet.mockRejectedValue({ status: 404 });
 
     expect(await fetchCharacterDecomposition("欢")).toBeNull();
   });

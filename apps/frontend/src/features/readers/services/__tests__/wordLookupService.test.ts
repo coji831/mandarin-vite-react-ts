@@ -49,7 +49,7 @@ describe("wordLookupService", () => {
     });
 
     it("resolves to null for a 404 (no word row), not an error", async () => {
-      mockGet.mockRejectedValue({ response: { status: 404 } });
+      mockGet.mockRejectedValue({ status: 404 });
 
       await expect(fetchWordLookup("喜")).resolves.toBeNull();
     });

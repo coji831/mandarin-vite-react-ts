@@ -28,7 +28,7 @@ export async function fetchWordLookup(glyph: string): Promise<WordLookupResponse
     });
     return response.data.data ?? response.data;
   } catch (error) {
-    if ((error as { response?: { status?: number } }).response?.status === 404) {
+    if ((error as { status?: number }).status === 404) {
       return null;
     }
     throw error;

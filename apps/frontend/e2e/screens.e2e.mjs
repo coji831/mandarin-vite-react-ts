@@ -28,6 +28,8 @@ import { chromium } from "playwright";
 const PORT = 5197;
 const BASE_URL = process.env.E2E_BASE_URL ?? `http://localhost:${PORT}`;
 const WIREFRAMES = new URL("../../../docs/design/ui-redesign/wireframes.html", import.meta.url);
+/** `SCREEN=id,id` runs only the listed screens (a check while building; the full run has none). */
+const ONLY = process.env.SCREEN ? process.env.SCREEN.split(",") : null;
 const SHOTS = fileURLToPath(new URL("../../../verification-artifacts/screens/", import.meta.url));
 
 const VIEWPORTS = [
@@ -38,8 +40,12 @@ const VIEWPORTS = [
 /** The viewport the wireframe is laid over. */
 const OVERLAY = VIEWPORTS.find((v) => v.name === "360");
 const TARGET_MIN = 44;
-/** The epic being built. Raise it with each epic: entries waiting for it then fail until they are built. */
-const EPIC = 53;
+/**
+ * The epic being built, from `EPIC=<n>` (default 54). Entries waiting for a later epic fail until that epic is built,
+ * so the run is always the one for the epic named.
+ */
+const EPIC = Number(process.env.EPIC ?? 54);
+assert.ok(Number.isInteger(EPIC), `EPIC must be an epic number, got "${process.env.EPIC}"`);
 const SPINE_ISSUE = /^https:\/\/github\.com\/coji831\/spine\/issues\/\d+$/;
 /** A guest page taller than a phone screen, ending in a focusable control. */
 const LONG_PAGE = "/settings";
@@ -54,16 +60,6 @@ const LONG_PAGE = "/settings";
  * A `deferred` entry that has appeared, a `differs` that no longer differs, or a built value other than
  * the recorded one, fails the run.
  */
-/**
- * Sentence words and the sentence's Play are the shared reader's `SentenceDisplay` controls. They are 30 to 40 px tall
- * inside a sentence (above the 24 px floor of SC 2.5.8); the reader owns the sentence and rebuilds it in epic 54.
- */
-const READER_TARGETS = {
-  match: /"(?:.+ — tap for word details|Play sentence \d+)" is /,
-  epic: 54,
-  why: "shared reader sentence controls (SentenceDisplay), rebuilt in epic 54",
-};
-
 const SCREENS = [
   {
     id: "menu",
@@ -236,13 +232,11 @@ const SCREENS = [
     id: "session-read",
     address: "/session",
     state: { auth: "user", focus: "hsk", savedRun: "read" },
-    smallTargetsLater: [READER_TARGETS],
   },
   {
     id: "session-read-rated",
     address: "/session",
     state: { auth: "user", focus: "hsk", savedRun: "readRated" },
-    smallTargetsLater: [READER_TARGETS],
   },
   {
     id: "session-write",
@@ -339,7 +333,73 @@ const SCREENS = [
     address: "/session",
     state: { auth: "user", focus: "hsk", savedRun: "read", openWord: "吗" },
   },
-  { id: "read", address: "/read", state: { auth: "guest" }, rebuiltIn: 54 },
+  // Story 54-2 (read list): the signed-in list shows the share of known words; the guest list shows titles only.
+  { id: "read", address: "/read", state: { auth: "user" } },
+  { id: "read-guest", address: "/read", state: { auth: "guest" } },
+  // HSK 3 has no text in the stub, so the level offers an easier one (the frame has HSK 3 chosen).
+  {
+    id: "read-empty",
+    address: "/read",
+    state: { auth: "user", listState: "empty", press: ["HSK 3"] },
+  },
+  { id: "read-loading", address: "/read", state: { auth: "user", listState: "loading" } },
+  {
+    id: "read-error",
+    address: "/read",
+    state: { auth: "user", listState: "error", waitForButton: "Try again" },
+  },
+  // Story 54-3 (reader) at `/read/:passageId`; "Show pinyin" is off at each open.
+  { id: "reader", address: "/read/p1", state: { auth: "user" } },
+  { id: "reader-loading", address: "/read/p1", state: { auth: "user", detailState: "loading" } },
+  {
+    id: "reader-error",
+    address: "/read/p1",
+    state: { auth: "user", detailState: "error", waitForButton: "Try again" },
+  },
+  // Story 54-5 (pinyin typing): nothing is typed or stored, so a reveal is all the frame shows.
+  { id: "typing", address: "/read/typing", state: { auth: "user", press: ["Show answer"] } },
+  // Story 54-4 (word and character sheets): the word is tapped in the reader, a character is opened from its sheet.
+  { id: "word-ni", address: "/read/p1", state: { auth: "user", openWord: "你" } },
+  { id: "word-xihuan", address: "/read/p1", state: { auth: "user", openWord: "喜欢" } },
+  { id: "word-he", address: "/read/p1", state: { auth: "user", openWord: "喝" } },
+  { id: "word-cha", address: "/read/p1", state: { auth: "user", openWord: "茶" } },
+  { id: "word-ma", address: "/read/p1", state: { auth: "user", openWord: "吗" } },
+  {
+    id: "char-ni",
+    address: "/read/p1",
+    state: { auth: "user", openWord: "你", openCharacter: "你" },
+  },
+  {
+    id: "char-xihuan",
+    address: "/read/p1",
+    state: { auth: "user", openWord: "喜欢", openCharacter: "喜" },
+  },
+  {
+    id: "char-he",
+    address: "/read/p1",
+    state: { auth: "user", openWord: "喝", openCharacter: "喝" },
+  },
+  {
+    id: "char-cha",
+    address: "/read/p1",
+    state: { auth: "user", openWord: "茶", openCharacter: "茶" },
+  },
+  {
+    id: "char-ma",
+    address: "/read/p1",
+    state: { auth: "user", openWord: "吗", openCharacter: "吗" },
+  },
+  // 欢 is not in the word table, so its character sheet has no card.
+  {
+    id: "char-nosave",
+    address: "/read/p1",
+    state: {
+      auth: "user",
+      openWord: "喜欢",
+      openCharacter: "欢",
+      characterText: "No card for this character yet",
+    },
+  },
   {
     id: "speak",
     address: "/speak",
@@ -419,7 +479,8 @@ async function readWireframes(browser) {
         tabs: all(node, 'nav[aria-label="tabs"] a').map(text),
         currentTab: current ? text(current) : null,
         menuButton: all(node, "main a.btn").some((a) => !a.closest(".sheet") && text(a) === "Menu"),
-        menu: sheet && {
+        // The Menu sheet is the one headed "Menu"; a word or character sheet has actions, not entries, so it is not one.
+        menu: sheet?.querySelector("h2")?.textContent.trim() === "Menu" && {
           entries: all(sheet, "a.btn")
             .map(text)
             .filter((label) => label !== "Close"),
@@ -459,6 +520,8 @@ const DAILY_STEPS = {
   steps: [
     { kind: "review_due", count: 10, estimateMinutes: 8 },
     { kind: "new_words", count: 4, estimateMinutes: 4 },
+    // The read step (Epic 54 / Story 54-6): one text, estimated at 3 minutes (owner decision).
+    { kind: "read", count: 1, estimateMinutes: 3 },
   ],
   totalEstimateMinutes: 12,
   newWordsLeft: 120,
@@ -588,26 +651,38 @@ const runItem = (item, isNew = false) => ({
   isNew,
   skillDimension: item.skillDimension,
 });
-const RUN_WORDS = [...DUE_ITEMS.map((item) => runItem(item)), runItem(NEW_WORD, true)];
 /** The write frames show 茶, which the writing subset lacks (epic 55), so a saved write step holds 大. */
-const WRITTEN = runItem(reviewItem("w_da", "大", "da4", "big"));
+const WRITE_DUE = reviewItem("w_da", "大", "da4", "big");
+const WRITTEN = runItem(WRITE_DUE);
+/** The HSK focus run holds a writing-subset character (大), so its write step is on screen (four steps in all). */
+const RUN_WORDS = [...DUE_ITEMS.map((item) => runItem(item)), runItem(NEW_WORD, true), WRITTEN];
 /** Five subset words: the HSK card's "Write 5 characters". */
 const HSK_ITEMS = ["大", "人", "一", "中", "上"].map((c, i) =>
   reviewItem(`w_hsk${i}`, c, "da4", "big"),
 );
-/** The first library passage: the read step shows its first sentence, "你喜欢喝茶吗？". Every word is unknown, so each can be tapped. */
-const PASSAGE = { id: "p1", title: "Tea time", hskLevel: 1, knownWordRatio: 0.96 };
+/**
+ * The HSK 1 texts the read list shows, titled as the `read` frame reads them. The signed-in list carries the share of
+ * known words; a guest's share is null (`guestPassages`).
+ */
+const PASSAGES = [
+  { id: "p1", title: "At the tea shop", hskLevel: 1, knownShare: 0.96, completed: false },
+  { id: "p2", title: "A weekend plan", hskLevel: 1, knownShare: 0.88, completed: false },
+];
+const guestPassages = () => PASSAGES.map((passage) => ({ ...passage, knownShare: null }));
+/** The first text: the reader shows its first sentence, "你喜欢喝茶吗？", with its translation. Every word is unknown. */
 const PASSAGE_DETAIL = {
   id: "p1",
-  title: "Tea time",
+  title: "At the tea shop",
   hskLevel: 1,
   sentences: [
     {
       index: 0,
       text: "你喜欢喝茶吗？",
       pinyin: "nǐ xǐhuan hē chá ma?",
+      translation: "Do you like drinking tea?",
       words: [
-        { glyph: "你", isKnown: false, hskLevel: 1, pinyin: "nǐ" },
+        // Known, so the typing drill (which asks unknown words first) starts on 喜欢, as its frame shows.
+        { glyph: "你", isKnown: true, hskLevel: 1, pinyin: "nǐ" },
         { glyph: "喜欢", isKnown: false, hskLevel: 1, pinyin: "xǐhuan" },
         { glyph: "喝", isKnown: false, hskLevel: 1, pinyin: "hē" },
         { glyph: "茶", isKnown: false, hskLevel: 1, pinyin: "chá" },
@@ -621,10 +696,23 @@ const PASSAGE_DETAIL = {
 const WORD_LOOKUP = {
   你: { pinyin: "nǐ", toneNumbers: [3], gloss: "you" },
   喜欢: { pinyin: "xǐhuan", toneNumbers: [3, 1], gloss: "to like" },
+  // 喜 is a word of its own, so its character sheet has a card. 欢 has none (the lookup answers 404).
+  喜: { pinyin: "xǐ", toneNumbers: [3], gloss: "happy" },
   喝: { pinyin: "hē", toneNumbers: [1], gloss: "to drink" },
   茶: { pinyin: "chá", toneNumbers: [2], gloss: "tea" },
   吗: { pinyin: "ma", toneNumbers: [0], gloss: "makes it a question" },
 };
+/** The parts of a character, as `GET /v1/characters/:glyph/decomposition` lists them (`isRadical` links to the radicals). */
+const part = (glyph, meaning, isRadical) => ({ glyph, type: "component", meaning, isRadical });
+const COMPONENTS = {
+  你: [part("亻", "person", true), part("尔", null, false)],
+  喜: [part("吉", null, false), part("口", "mouth", true)],
+  喝: [part("口", "mouth", true), part("曷", null, false)],
+  茶: [part("艹", "grass", true), part("人", "person", true), part("木", "tree", true)],
+  吗: [part("口", "mouth", true), part("马", "horse", false)],
+  欢: [part("欠", "to owe", false)],
+};
+
 /** The saved run `state.savedRun` names: the step, its word and the counts so far. */
 function savedRun(state) {
   if (!state.savedRun) return null;
@@ -670,6 +758,31 @@ async function stubApi(page, state) {
         body: JSON.stringify(body),
       });
     if (req.method() === "OPTIONS") return route.fulfill({ status: 204, headers, body: "" });
+    // The read list and reader are open to a guest, and so is the character decomposition (Epic 54).
+    const url = new URL(req.url()).pathname;
+    if (url.endsWith("/v1/readers/passages") && req.method() === "GET") {
+      if (state.listState === "loading") return;
+      if (state.listState === "error")
+        return json(503, { code: "UNAVAILABLE", message: "not stubbed" });
+      if (state.listState === "empty") return json(200, { success: true, data: [] });
+      return json(200, {
+        success: true,
+        data: auth === "user" ? PASSAGES : guestPassages(),
+      });
+    }
+    if (url.includes("/v1/readers/passages/") && req.method() === "GET") {
+      if (state.detailState === "loading") return;
+      if (state.detailState === "error")
+        return json(503, { code: "UNAVAILABLE", message: "not stubbed" });
+      // Every listed text has a detail (the typing drill reads all of them); the reader text is the first.
+      const id = decodeURIComponent(url.split("/").pop());
+      return json(200, { success: true, data: { ...PASSAGE_DETAIL, id } });
+    }
+    if (url.endsWith("/decomposition") && url.includes("/v1/characters/")) {
+      // `/api/v1/characters/:glyph/decomposition`: the glyph is the segment before `decomposition`.
+      const glyph = decodeURIComponent(url.split("/").at(-2));
+      return json(200, { success: true, data: { glyph, components: COMPONENTS[glyph] ?? [] } });
+    }
     // A guest's sign-in or create-account request is refused with the server's code (`registerError`, `loginError`).
     if (auth === "guest" && req.method() === "POST") {
       const path = new URL(req.url()).pathname;
@@ -755,14 +868,12 @@ async function stubApi(page, state) {
       }
       if (path.endsWith("/v1/review/items")) {
         const source = new URL(req.url()).searchParams.get("source");
-        const due = state.hskWords ? HSK_ITEMS : DUE_ITEMS;
+        const due = state.hskWords
+          ? HSK_ITEMS
+          : state.focus === "hsk"
+            ? [...DUE_ITEMS, WRITE_DUE]
+            : DUE_ITEMS;
         return json(200, source === "new" ? [NEW_WORD] : due);
-      }
-      if (path.endsWith("/v1/readers/passages")) {
-        return json(200, { success: true, data: [PASSAGE] });
-      }
-      if (path.endsWith(`/v1/readers/passages/${PASSAGE.id}`)) {
-        return json(200, { success: true, data: PASSAGE_DETAIL });
       }
       if (path.includes("/v1/readers/words/") && req.method() === "GET") {
         const glyph = decodeURIComponent(path.split("/").pop());
@@ -865,8 +976,18 @@ async function openScreen(browser, viewport, address, state) {
   if (state.waitForText) await page.getByText(state.waitForText).waitFor();
   if (state.openWord) {
     // The read step's tappable word opens the word sheet; the sheet is checked once its lookup has loaded.
-    await page.getByRole("button", { name: `${state.openWord} — tap for word details` }).click();
+    await page.getByRole("button", { name: state.openWord, exact: true }).click();
     await page.getByRole("dialog").getByText("(in this sentence)").waitFor();
+  }
+  if (state.openCharacter) {
+    // A character is opened from its word sheet (one "Character X" button per Hanzi); it replaces that sheet.
+    await page
+      .getByRole("button", { name: `Character ${state.openCharacter}`, exact: true })
+      .click();
+    await page.getByText(`${state.openCharacter} · character`).waitFor();
+    // The parts load after the sheet opens; the frame shows them, so wait for them before reading the sheet.
+    await page.getByText("Parts:").waitFor();
+    if (state.characterText) await page.getByText(state.characterText).waitFor();
   }
   return { context, page };
 }
@@ -918,14 +1039,25 @@ async function checkFrame(page, screen, wanted) {
     );
     const title = box(document.querySelector("main h1"));
     const close = document.querySelector('[role="dialog"] button[aria-label="Close"]');
-    const primary = document.querySelector("main .sp-btn-primary");
-    // A button inside a notice fills the notice, not the page column.
-    const column = primary?.closest(".sp-alert__body") ?? primary?.closest(".page-stack");
+    // A level chip (`aria-pressed`) is a selector, not the page's main button, so it is not asked to fill the column.
+    const primary = document.querySelector("main .sp-btn-primary:not([aria-pressed])");
+    // A main button fills the content box of the element it sits in (a notice body or a padded card included).
+    const column = primary?.parentElement;
+    const contentWidth = (el) => {
+      const s = getComputedStyle(el);
+      return (
+        el.getBoundingClientRect().width -
+        ["paddingLeft", "paddingRight", "borderLeftWidth", "borderRightWidth"].reduce(
+          (sum, key) => sum + parseFloat(s[key]),
+          0,
+        )
+      );
+    };
     return {
       menuOnTitleRow: Boolean(menu && title && title.top < menu.bottom && title.bottom > menu.top),
       tabIcons: document.querySelectorAll(".bottom-nav svg").length,
       closeText: close ? getComputedStyle(close, "::after").content.replaceAll('"', "") : null,
-      fullWidth: Boolean(column && box(primary).width >= box(column).width - 1),
+      fullWidth: primary ? Boolean(column && box(primary).width >= contentWidth(column) - 1) : null,
     };
   });
   // A sheet covers the title row, so menu screens are not compared on it.
@@ -934,7 +1066,7 @@ async function checkFrame(page, screen, wanted) {
   }
   compare(failures, "icons in the tabs", frame.tabIcons, 0);
   if (wanted.menu) compare(failures, "sheet close text", frame.closeText, "Close");
-  if (!screen.rebuiltIn && !wanted.menu && wanted.primary.length > 0) {
+  if (!screen.rebuiltIn && !wanted.menu && frame.fullWidth !== null) {
     compare(failures, "main button is full width", frame.fullWidth, true);
   }
   return failures;
@@ -1035,6 +1167,15 @@ function compareUnlessRecorded(failures, screen, label, actual, expected) {
 async function checkScreen(page, screen, wanted, viewport) {
   const failures = [];
   const built = await readApp(page);
+  if (process.env.E2E_DUMP)
+    console.log(
+      "DUMP",
+      JSON.stringify({
+        buttons: built.buttons,
+        primary: built.primary,
+        text: built.text.slice(0, 600),
+      }),
+    );
   compare(failures, "tabs shown, in order", built.tabs, wanted.tabs);
   if (wanted.tabs.length > 0) {
     compareUnlessRecorded(failures, screen, "currentTab", built.currentTab, wanted.currentTab);
@@ -1184,7 +1325,7 @@ async function main() {
     await waitForServer(BASE_URL);
     await mkdir(SHOTS, { recursive: true });
     let failed = 0;
-    for (const screen of SCREENS) {
+    for (const screen of SCREENS.filter((s) => !ONLY || ONLY.includes(s.id))) {
       for (const exempt of screen.smallTargetsLater ?? []) {
         console.log(`  note ${screen.id} small targets (later epic ${exempt.epic}): ${exempt.why}`);
       }

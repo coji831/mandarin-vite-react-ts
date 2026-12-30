@@ -19,7 +19,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { PageShell, PageStack } from "shared/components";
 import { read_page } from "shared/constants";
-import { useAudioManager } from "shared/hooks";
+import { useAudioManager, useHideMenu } from "shared/hooks";
 import type { AudioBehavior, PlayableItem } from "shared/audio";
 import { useAudioStore } from "shared/store";
 import {
@@ -44,6 +44,7 @@ type CharacterSheetState = { glyph: string; source: WordSource };
 const EMPTY_ITEMS: PlayableItem[] = [];
 
 export function ReadersPage() {
+  useHideMenu();
   const navigate = useNavigate();
   const { passageId } = useParams<{ passageId?: string }>();
   const { isAuthenticated } = useAuth();

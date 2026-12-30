@@ -14,6 +14,7 @@
    inherits the sentence type so the text reads as prose, not as a control. */
 .sentence-display .sentence-word {
   min-height: var(--sp-control-height);
+  min-width: var(--sp-control-height);
   padding-inline: var(--space-xs);
   font-size: inherit;
   line-height: inherit;

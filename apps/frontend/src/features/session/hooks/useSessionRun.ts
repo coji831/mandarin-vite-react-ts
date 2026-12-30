@@ -186,7 +186,11 @@ export function useSessionRun(small = false): UseSessionRunResult {
     setAttempt((n) => n + 1);
   }, []);
 
-  const toWrite = writes && state.items.length > 0 && isAuthenticated ? writeItems(state) : [];
+  // A learner whose sign-in ended keeps the write step (the run still has its parts); a guest never gets it.
+  const toWrite =
+    writes && state.items.length > 0 && (isAuthenticated || sessionExpired)
+      ? writeItems(state)
+      : [];
   // The parts on screen. The read part is shown when a text is, or when its loading failed (the run says so).
   const shape: RunShape = {
     review: state.items.length > 0,

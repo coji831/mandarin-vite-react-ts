@@ -64,7 +64,7 @@ function ReadListStatus({ isOffline, onRetry }: { isOffline: boolean; onRetry: (
   return (
     <Alert tone="neutral" title="Texts could not be loaded.">
       {isOffline && <p className="m-0">You are offline. Texts load when you are back online.</p>}
-      <Button variant="primary" size="md" onClick={onRetry}>
+      <Button variant="primary" size="md" className="w-full" onClick={onRetry}>
         Try again
       </Button>
     </Alert>
@@ -103,7 +103,7 @@ export function ReadList({
     content = (
       <Alert tone="neutral" title="No passage at your level yet.">
         {level > READ_LEVELS[0] && (
-          <Button variant="primary" size="md" onClick={onShowEasierLevel}>
+          <Button variant="primary" size="md" className="w-full" onClick={onShowEasierLevel}>
             Show an easier level
           </Button>
         )}

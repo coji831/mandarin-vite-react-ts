@@ -9,9 +9,11 @@
 import { useNavigate } from "react-router-dom";
 import { PageHeader, PageShell, PageStack } from "shared/components";
 import { read_page } from "shared/constants";
+import { useHideMenu } from "shared/hooks";
 import { TypingDrill, useReadLevelStore, useTypingDrill } from "../../../features/readers";
 
 export function TypingPage() {
+  useHideMenu();
   const navigate = useNavigate();
   const level = useReadLevelStore((s) => s.level);
   const drill = useTypingDrill(level);

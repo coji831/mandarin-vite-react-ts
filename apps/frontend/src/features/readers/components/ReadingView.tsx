@@ -99,7 +99,7 @@ function ReadingErrorState({ onBack, onRetry }: { onBack: () => void; onRetry: (
         <h1 className="reading-view__title font-xl fw-600 m-0 flex-1">Read</h1>
       </div>
       <Alert tone="neutral" title="This text could not be loaded.">
-        <Button variant="primary" size="md" onClick={onRetry}>
+        <Button variant="primary" size="md" className="w-full" onClick={onRetry}>
           Try again
         </Button>
       </Alert>
@@ -237,6 +237,8 @@ function ReadingBody({
         </Button>
       </div>
 
+      <p className="font-sm text-secondary m-0">The sentence being played is highlighted.</p>
+
       {audioUnavailable && (
         <p role="status" className="font-xs text-secondary m-0">
           Audio is not available right now.
@@ -244,7 +246,13 @@ function ReadingBody({
       )}
 
       <div className="shrink-0">
-        <Button variant="primary" size="md" onClick={onFinish} loading={isFinishing}>
+        <Button
+          variant="primary"
+          size="md"
+          className="w-full"
+          onClick={onFinish}
+          loading={isFinishing}
+        >
           Finish reading
         </Button>
         {finishFailed && (
