@@ -21,6 +21,8 @@
     "format": "npm run format --workspaces --if-present",
     "format:all": "prettier --write \"docs/**\" \"apps/**\" \"packages/**\" \"scripts/**\" \".github/**\" \"*.md\" \"*.json\"",
     "format:check": "prettier --check \"docs/**\" \"apps/**\" \"packages/**\" \"scripts/**\" \".github/**\" \"*.md\" \"*.json\"",
+    "db:local": "node scripts/db-local.mjs",
+    "env:doctor": "node scripts/env-doctor.mjs",
     "format:check:changed": "node scripts/check-format-changed.mjs",
     "generate:script-map": "node scripts/generate-script-map.mjs",
     "cleanup:radical-content": "npx tsx scripts/cleanup-radical-content.ts",

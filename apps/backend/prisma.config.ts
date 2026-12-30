@@ -5,6 +5,8 @@ import path from "path";
 import { fileURLToPath } from "url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+// .env.db.local (npm run db:local) goes first: dotenv keeps the first value it sees.
+dotenv.config({ path: path.resolve(__dirname, "../../.env.db.local"), quiet: true });
 // Load from root .env.local (same as backend config)
 dotenv.config({ path: path.resolve(__dirname, "../../.env.local"), quiet: true });
 

@@ -44,6 +44,11 @@ function bindIntegrationDatabase(): void {
 // Load the monorepo-root .env.local explicitly (tests/ → apps/backend → apps → repo root).
 // `quiet: true` keeps dotenv's "injected env" line out of the test output.
 if (process.env.LOAD_ROOT_ENV === "true") {
+  // The local database (npm run db:local) wins over .env.local.
+  dotenv.config({
+    path: fileURLToPath(new URL("../../../.env.db.local", import.meta.url)),
+    quiet: true,
+  });
   dotenv.config({
     path: fileURLToPath(new URL("../../../.env.local", import.meta.url)),
     quiet: true,

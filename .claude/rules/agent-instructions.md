@@ -83,6 +83,8 @@ Docs pair by name: `docs/business-requirements/epic-<num>-<slug>/README.md` with
 `.env.example` is the source of truth for variable names: add, rename or remove one there in the same
 change as the code (`check:env-template`). Deployed values are Railway variables; never read `.env.local`.
 
+Before any database or server work run `npm run env:doctor`: it names the database each command would reach.
+`npm run db:local` builds a local one and makes it the default (`docs/guides/setup/database.md`).
 Node 24 (`engines`). Database tests need `TEST_DATABASE_URL` (a disposable database); CI runs them.
 `npm run db:seed:audit` in apps/backend rebuilds the audit accounts, on a local or test database only.
 A merge deploys nothing to staging or production: that is `railway up`, on the owner's yes

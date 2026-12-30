@@ -298,6 +298,21 @@ SELECT * FROM users;  # Query data
 
 ---
 
+## Local database, one command
+
+```bash
+npm run db:local          # start, migrate, seed, rebuild the audit accounts
+npm run db:local -- off   # go back to .env.local
+npm run db:local -- down  # stop the containers and delete their data
+```
+
+Needs Docker. It runs the Postgres and Redis images CI uses (`compose.db.yaml`, ports 5434 and 6380) and
+writes `.env.db.local`, which the backend, Prisma and the tests load before `.env.local`. While that file
+exists, a command with nothing set reaches only this machine, including `npm run test:integration` (database
+`app_test`). `npm run env:doctor` prints which database a command would reach.
+
+---
+
 ## Test Database (Neon branch `test`)
 
 Integration tests (`npm run test:integration`, run in `apps/backend`) write to a separate, disposable Neon branch named `test`. `dev` is branched from `main` and `test` from `dev`, all in the Neon project `pinyin-pal-nonprod`. `main` is staging's database: never point a local variable at it. Integration runs never target the dev branch, staging or production.
