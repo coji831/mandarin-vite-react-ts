@@ -26,9 +26,6 @@ export type {
   PassageDetail,
 } from "./components";
 
-// Page component — imported directly, not through components barrel
-export { ReadersPage } from "../../pages/learn/readers/ReadersPage";
-
 // Hooks
 export {
   usePassages,

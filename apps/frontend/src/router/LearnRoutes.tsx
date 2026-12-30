@@ -62,7 +62,7 @@ import { ToneGatePage } from "../pages/learn/tone-gate/ToneGatePage";
 import { WritingPracticePage } from "../pages/learn/writing-practice/WritingPracticePage";
 import { SpeakingPage } from "../pages/learn/speaking/SpeakingPage";
 import { SpeakingPromptPage } from "../pages/learn/speaking-prompt/SpeakingPromptPage";
-import { ReadersPage } from "../features/readers";
+import { ReadersPage } from "../pages/learn/readers/ReadersPage";
 import { BridgeTransitionPage } from "../pages/learn/bridge/transition/BridgeTransitionPage";
 import { AssistantPage } from "../pages/learn/assistant/AssistantPage";
 import { ReadListPage } from "../pages/learn/readers/ReadListPage";

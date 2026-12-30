@@ -26,7 +26,7 @@ vi.mock("shared/audio", () => ({
 vi.mock("shared/hooks", () => ({
   useAudioItemPlayback: () => ({ play: mocks.play, isLoading: false }),
 }));
-vi.mock("../../../readers", () => ({
+vi.mock("../../../readers/components/SentenceDisplay", () => ({
   SentenceDisplay: () => null,
 }));
 

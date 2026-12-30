@@ -14,7 +14,11 @@ import { Link, useLocation } from "react-router-dom";
 import { Sheet } from "shared/components";
 import { library_radicals, login_page, start_page } from "shared/constants";
 import { useHanzi } from "shared/hooks";
-import { RUN_COPY, useRunAudio, type WordSource } from "../../session";
+// Direct file imports, not the session barrel: the session barrel exports SessionRunView, which
+// imports this feature's barrel, so a barrel import here closes a module cycle.
+import { RUN_COPY } from "../../session/constants/runCopy";
+import { useRunAudio } from "../../session/hooks/useRunAudio";
+import type { WordSource } from "../../session/components/WordSheet";
 import type { CharacterComponentApiResponse } from "../types/api";
 import { useCharacterDecomposition } from "../hooks/useCharacterDecomposition";
 import { useSaveWord } from "../hooks/useSaveWord";
