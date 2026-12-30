@@ -27,7 +27,9 @@ vi.mock("shared/audio", () => ({
 vi.mock("shared/hooks/useAudioItemPlayback", () => ({
   useAudioItemPlayback: () => ({ play: mocks.play, isLoading: false }),
 }));
-vi.mock("../../../readers/components/SentenceDisplay", () => ({
+// RunSteps imports SentenceDisplay from the readers barrel, so mock the barrel and keep its other exports.
+vi.mock("features/readers", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("features/readers")>()),
   SentenceDisplay: () => null,
 }));
 
