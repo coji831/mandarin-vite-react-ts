@@ -12,10 +12,11 @@
 import { Button, Skeleton, TextLink } from "@coji831/spine-react";
 import { Link, useLocation } from "react-router-dom";
 import { Sheet } from "shared/components";
-import { RUN_COPY, library_radicals, login_page, start_page } from "shared/constants";
+import { library_radicals, login_page, start_page } from "shared/constants";
 import { useHanzi, useRunAudio } from "shared/hooks";
 import type { CharacterComponentApiResponse } from "../types/api";
 import type { WordSource } from "../types";
+import { READERS_COPY } from "../constants";
 import { useCharacterDecomposition } from "../hooks/useCharacterDecomposition";
 import { useSaveWord } from "../hooks/useSaveWord";
 import { useWordLookup } from "../hooks/useWordLookup";
@@ -136,7 +137,7 @@ function CharacterSheetContent({
         {/* Status is always rendered so the announcement is not inserted with its text. */}
         <p role="status" className="font-xs text-secondary text-center m-0">
           {audio.unavailable
-            ? RUN_COPY.audioUnavailable
+            ? READERS_COPY.audioUnavailable
             : isSaved
               ? "Added to your review queue."
               : ""}

@@ -6,5 +6,6 @@
  * Story 39-4: render-mode predicates.
  */
 export { PLAYBACK_SPEEDS } from "./audio";
+export { READERS_COPY } from "./copy";
 export type { PlaybackSpeed } from "./audio";
 export { isReaderMode, showsPinyinTranscript, showsPills } from "./readerMode";

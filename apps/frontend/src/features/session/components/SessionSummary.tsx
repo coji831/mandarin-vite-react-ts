@@ -9,7 +9,7 @@ import { Box } from "@coji831/spine-react";
 import { useNavigate } from "react-router-dom";
 import { Button, PageShell, PageStack } from "shared/components";
 import { dashboard_page, register_page } from "shared/constants";
-import { RUN_COPY } from "shared/constants";
+import { RUN_COPY } from "../constants/runCopy";
 import "./RunFrame.css";
 
 export type SessionSummaryProps = {

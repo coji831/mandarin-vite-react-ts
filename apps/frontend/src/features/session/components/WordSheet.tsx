@@ -17,7 +17,7 @@ import { Sheet } from "shared/components";
 import { login_page, start_page } from "shared/constants";
 import { useHanzi } from "shared/hooks";
 import { useRecordReveal, type WordSource } from "features/readers";
-import { RUN_COPY } from "shared/constants";
+import { RUN_COPY } from "../constants/runCopy";
 import { useWordSheet } from "../hooks/useWordSheet";
 import "./RunFrame.css";
 

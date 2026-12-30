@@ -9,7 +9,7 @@ import { Alert, Skeleton } from "@coji831/spine-react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Button, PageShell, PageStack } from "shared/components";
 import { dashboard_page } from "shared/constants";
-import { RUN_COPY } from "shared/constants";
+import { RUN_COPY } from "../constants/runCopy";
 import { useSessionRun } from "../hooks/useSessionRun";
 import { useAuth } from "../../auth";
 import { RunFrame, type RunFrameProps } from "./RunFrame";

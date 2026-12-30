@@ -11,7 +11,7 @@ import { Button } from "shared/components";
 import { useAudioStore } from "shared/store";
 import { PLAYBACK_SPEEDS, SentenceDisplay, type SentenceData } from "features/readers";
 import type { Rating } from "../../review/types";
-import { RUN_COPY } from "shared/constants";
+import { RUN_COPY } from "../constants/runCopy";
 import { readPinyin, toneNames } from "../utils/pinyinMarks";
 import { missTip } from "../utils/missTip";
 import { useRunAudio } from "shared/hooks";

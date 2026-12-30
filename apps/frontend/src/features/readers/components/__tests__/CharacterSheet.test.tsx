@@ -141,6 +141,12 @@ describe("CharacterSheet", () => {
     expect(play).toHaveBeenCalledWith("喜");
   });
 
+  it("says audio is unavailable in the status line when the audio failed", () => {
+    setState({ audio: { play: vi.fn(), isLoading: false, unavailable: true } });
+    renderSheet();
+    expect(screen.getByRole("status")).toHaveTextContent("Audio is unavailable right now.");
+  });
+
   it("calls onClose from the sheet's Close control", async () => {
     const onClose = renderSheet();
     await userEvent.click(screen.getByRole("button", { name: "Close" }));

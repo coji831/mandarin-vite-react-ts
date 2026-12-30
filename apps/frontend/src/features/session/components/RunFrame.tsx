@@ -9,7 +9,7 @@ import { useNavigate } from "react-router-dom";
 import { Progress } from "@coji831/spine-react";
 import { Button, PageShell, PageStack } from "shared/components";
 import { dashboard_page } from "shared/constants";
-import { RUN_COPY } from "shared/constants";
+import { RUN_COPY } from "../constants/runCopy";
 import {
   FULL_RUN_SHAPE,
   runProgressPercent,

@@ -4,7 +4,7 @@
  *   stored form is numbered syllables ("xi3 huan5"); already marked pinyin is accepted. A marked syllable goes on the
  *   a or e first, then the o of "ou", otherwise the last vowel.
  */
-import { NEUTRAL_TONE_LABEL, TONE_LABELS } from "shared/constants";
+import { NEUTRAL_TONE_LABEL, TONE_LABELS } from "../constants/runCopy";
 
 const TONE_MARKS: Readonly<Record<string, readonly string[]>> = {
   a: ["ā", "á", "ǎ", "à"],
