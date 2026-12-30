@@ -1,7 +1,7 @@
 ---
 purpose: Design spec for graded readers — passage library, sentence-by-sentence reading, per-sentence audio, progress autosave
 status: active
-last-verified: 2026-10-29
+last-verified: 2026-12-30
 type: design
 ---
 
@@ -91,6 +91,6 @@ Reading progress: Zustand (`readingStore`) updates immediately → debounced (2s
 ## Dependencies
 
 - `@mandarin/shared-constants` — `ROUTE_PATTERNS.readers*` route patterns
-- `features/session` — `WordSheet` (epic 51) for a tapped word; the Explain slot rides in it; the character buttons are an optional `onOpenCharacter` the reader passes
+- No dependency on `features/session`. The page (`pages/learn/readers/ReadersPage.tsx`) imports `WordSheet` from `features/session` for a tapped word and wires it to the reader; the Explain slot rides in it, and the character buttons are an optional `onOpenCharacter` the reader passes
 - `@coji831/spine-react` — `Button`, `Alert`, `Box`, `Switch` imported at the call site
 - Phase: sequencing metadata only — the readers route is **not** phase-gated (guests at Phase 1 render it like any other learner)
