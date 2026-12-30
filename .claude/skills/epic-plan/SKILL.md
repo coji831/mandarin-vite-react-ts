@@ -26,6 +26,6 @@ a structural change edits the template). Keep one epic's screens, routes, gaps a
 
 ## Exit gate
 
-No open owner question; owner approval of scope and any design; one plan commit on the branch. Stop where the roadmap says.
+`references/plan-checks.md` done; no open owner question; owner approval of scope and any design; one plan commit on the branch. Stop where the roadmap says.
 
 Hand off to `epic-build`.

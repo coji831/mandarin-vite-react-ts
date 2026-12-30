@@ -316,6 +316,10 @@ function ownerAckFindings(epicId) {
   return findings;
 }
 
+// An epic does not close over a question nobody was asked (epic 54 left a screen unbuilt that way).
+const OPEN_QUESTION = /needs (an )?owner('s)? (answer|decision)/i;
+const OPEN_QUESTION_FROM = 55;
+
 function check(dirs) {
   const findings = [];
   console.log(`\n🔍 Epic close check — ${dirs.length} epic folder(s)`);
@@ -349,6 +353,12 @@ function check(dirs) {
         for (const gate of closeGateFindings(text)) {
           findings.push(`${rel} gate ${gate} audit is not recorded as PASS in the close record`);
         }
+      }
+      if (closed && epicNum >= OPEN_QUESTION_FROM) {
+        lines.forEach((line, i) => {
+          if (OPEN_QUESTION.test(line))
+            findings.push(`${rel}:${i + 1} open owner question in a closed epic: ask it`);
+        });
       }
       if (PACK_STORY.test(rel) && isCompletedStatus(storyStatus(text))) {
         for (const ac of untickedACs(text)) {
