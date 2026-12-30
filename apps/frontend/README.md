@@ -68,7 +68,7 @@ Radical browser, detail cards, and dual radical/phonetic trees.
 
 ### Readers
 
-Graded readers — passage browsing/reading, reading sessions, bookmarks, and in-text word lookup via `WordPopover` → LexicalHub.
+Graded readers (Epic 54): the read list at `/read` (`ReadList`, HSK level chips), the reader at `/read/:passageId` (`ReadingView` with `SentenceDisplay`, sentence highlight, Show pinyin, Show meaning, audio and Finish reading), the Pinyin typing drill at `/read/typing` (`TypingDrill`), and the character sheet (`CharacterSheet`). A tapped word opens the shared `WordSheet` from the session feature; its Character buttons open `CharacterSheet`.
 
 ### Goal Router
 
